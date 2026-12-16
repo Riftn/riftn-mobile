@@ -33,6 +33,11 @@ const BAR = 100;
 
 let shownThisOpen = false;
 
+/** True once the jump has claimed this app open (the December intro steps aside). */
+export function riftnMoveIntroShownThisOpen(): boolean {
+  return shownThisOpen;
+}
+
 type Star = { ang: number; r: number; z: number };
 
 function seg(p: number, x: number, y: number) {

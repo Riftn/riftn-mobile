@@ -302,7 +302,8 @@ export type AppStackParamList = {
   [ScreenNames.PlayCoin]: { symbol: string };
   [ScreenNames.StreamWich]: undefined;
   [ScreenNames.Gratitude]: { game?: string } | undefined;
-  [ScreenNames.Debates]: { debate?: string } | undefined;
+  /** `moveLine` + `topic`: a Public Chat moderator starting a debate from that chat line. */
+  [ScreenNames.Debates]: { debate?: string; moveLine?: string; topic?: string } | undefined;
   [ScreenNames.Moderation]: { tab?: string } | undefined;
   [ScreenNames.NftMarketPro]: { c?: string; tab?: string } | undefined;
   [ScreenNames.Spend]: { game?: string } | undefined;
@@ -337,7 +338,7 @@ export type AppStackParamList = {
   [ScreenNames.Usernames]: { handle?: string; tab?: "browse" | "mine" | "sell" | "offers" } | undefined;
   /** `handle` is the shared-listing deep link (`dehub.io/accounts?handle=x`). */
   [ScreenNames.Accounts]: { handle?: string } | undefined;
-  [ScreenNames.Fractions]: { tab?: "browse" | "nfts" | "portfolio" | "activity"; scope?: "all"; view?: string; chain?: string; contract?: string; token?: string } | undefined;
+  [ScreenNames.Fractions]: { tab?: "collect" | "mine" | "marketplace" | "browse" | "nfts" | "drops" | "accounts" | "usernames" | "portfolio" | "activity"; sub?: string; scope?: "all"; view?: string; make?: string; chain?: string; contract?: string; token?: string } | undefined;
   /** `chain`/`contract`/`token` open one NFT (dehub.io/nfts?chain=&contract=&token=). */
   [ScreenNames.NftMarket]: { chain?: string; contract?: string; token?: string; tab?: string } | undefined;
   [ScreenNames.Packs]: { kind: PackKind } | undefined;

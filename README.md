@@ -1,8 +1,15 @@
-# DeHub Mobile
+# Riftn Mobile
 
 [![CI](https://github.com/Riftn/riftn-mobile/actions/workflows/ci.yml/badge.svg)](https://github.com/Riftn/riftn-mobile/actions/workflows/ci.yml)
 
-> Decentralized social media app — stream, post, tip, and trade on-chain.
+[Riftn](https://riftn.com) · [User guide](https://riftn.com/docs/dapps) · [Riftn Git](https://git.riftn.com/Riftn/riftn-mobile) · [GitHub mirror](https://github.com/Riftn/riftn-mobile)
+
+Riftn for Android and iOS uses Expo and React Native.
+
+- Choose Scroller for wide-screen feed navigation and select one of nine accent colours.
+- Tap the centre of a live stream or replay to show playback controls. Use Share in the player to copy a link to the live stream or replay. Shorts keeps the action row at the bottom on phones.
+- Confirm with your wallet to unlock encrypted messages when prompted.
+- Open Buy to compare Peer estimates for USDC on Base by amount, currency and payment platform. Review the net amount, fees and any deposit requirement. With a verified account, you can review and confirm offers that release automatically and require no security deposit. The $RIFT launch list is separate.
 
 | Stack | Version |
 |-------|---------|
@@ -10,11 +17,11 @@
 | Expo SDK | 55 |
 | React | 19.2.0 |
 | TypeScript | 5.x |
-| Node | 20+ |
+| Node | 22 |
 
 ## Prerequisites
 
-- **Node.js 20+** and **npm**
+- **Node.js 22** and **npm**
 - **Xcode 16+** (iOS) or **Android Studio** (Android)
 - **JDK 17** for Android. Set JAVA_HOME and Android Studio’s Gradle JDK to a local JDK 17 installation before running Gradle.
 - **EAS CLI** — `npm i -g eas-cli` (>= 16.19.0)
@@ -24,7 +31,7 @@
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/Riftn/riftn-mobile.git && cd riftn-mobile
+git clone https://git.riftn.com/Riftn/riftn-mobile.git && cd riftn-mobile
 
 # 2. Install dependencies
 npm ci
@@ -67,7 +74,7 @@ Create a `.env` file in the project root. Required variables:
 | `STRIPE_PUBLISHABLE_KEY` | Stripe payments key |
 | `TENOR_API_KEY` | Tenor GIF API key |
 | `SUPABASE_EDGE_BASE_URL` | Supabase edge functions URL |
-| `APP_ORIGIN` | Deep link origin (`dehub.io`) |
+| `APP_ORIGIN` | Deep link origin (`riftn.com`) |
 | `LEGACY_APP_ORIGIN` | Legacy deep link origin |
 | `AUTH_PROVIDER` | Auth provider identifier |
 | `DEBUG` | Enable debug logging |
@@ -113,9 +120,8 @@ rotate the key in Supabase instead.
 `screens/CreatorScreen.tsx` opens the native Creator studio for image, video,
 audio, and 3D generation. Its composer is implemented by
 `components/Assistant/CreatorStudioControls.tsx`, with the model catalog and
-generation settings kept in step with dehubweb's `CreatorStudio.tsx`.
-Native composer changes reach installed apps through the production and
-preview update channels. Creator Flow and the media editor remain native too.
+generation settings kept in step with the web client's `CreatorStudio.tsx`.
+Creator Flow and the media editor remain native too.
 
 ## Testing
 
@@ -126,19 +132,13 @@ npm run test:coverage  # With coverage report
 npm run test:ci        # CI mode (coverage + junit)
 ```
 
-**321 tests** across 17 suites covering libs, services, and hooks.
-
 See [docs/testing.md](docs/testing.md) for the full testing guide — writing tests, adding mocks, and coverage thresholds.
 
 ## CI Pipeline
 
-GitHub Actions runs automatically on push/PR to `main` and `develop`:
+Submit changes against `main` on Riftn Git. Hosted checks cover lint, types, guardrails and four Jest groups. Coverage limits apply to the combined results.
 
-| Job | What it does |
-|-----|-------------|
-| **Lint & Typecheck** | `tsc --noEmit` |
-| **Test** | Jest with coverage, uploads report artifact |
-| **Publish Results** | Enforces coverage thresholds |
+After merge, the public mirror has its own checks. Compatible JavaScript and asset changes can reach existing builds through EAS Update. Changes to native dependencies or runtime compatibility require a new binary.
 
 ## EAS Builds
 

@@ -42,6 +42,9 @@ import { openInApp } from "../../libs/links.utils";
 import { findDehubLinks, stripDehubLinkMatches } from "../../libs/dehub-links";
 import { stripBold } from "../../libs/bold-markup";
 import { formatCount } from "../../libs/format-count";
+import { useNavigation } from "@react-navigation/native";
+import { ThemeIcon, useKitColors } from "../page/PageKit";
+import { ScreenNames } from "../../navigation/ScreenNames";
 
 const formatTime = (iso: string): string => formatClockTime(new Date(iso));
 
@@ -121,6 +124,37 @@ const renderLinkedText = (text: string, openProfile: (username: string) => void,
   });
   return expandEmojiTokens(linked, { fontSize });
 };
+
+/**
+ * Public Chat: "Moved to debate" under a line a moderator moved, opening the
+ * debate. A kit chip, fill on an inner View so the press repaint keeps it.
+ */
+function MovedToDebateChip({ debate, textScale }: { debate: { id: string; title: string }; textScale: number }) {
+  const { t } = useI18n();
+  const c = useKitColors();
+  const navigation = useNavigation<any>();
+  const label = t("publicChat.movedToDebate");
+  return (
+    <Pressable
+      onPress={() => navigation.navigate(ScreenNames.Debates, { debate: debate.id })}
+      accessibilityRole="link"
+      accessibilityLabel={debate.title ? `${label}: ${debate.title}` : label}
+      hitSlop={{ top: 6, bottom: 6 }}
+      style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1, alignSelf: "flex-start", maxWidth: "100%", marginTop: 4 })}
+    >
+      <View style={{
+        flexDirection: "row", alignItems: "center", gap: 6, minHeight: 30, paddingHorizontal: 10, borderRadius: 10,
+        backgroundColor: c.chipBg, ...(c.isMinimal ? { borderWidth: 1, borderColor: c.hairline } : null),
+      }}>
+        <ThemeIcon icon="debates" size={16} style={{ flexShrink: 0 }} />
+        <Text numberOfLines={1} style={{ flexShrink: 0, fontSize: 12 * textScale, fontWeight: "600", color: c.chipInk }}>{label}</Text>
+        {debate.title ? (
+          <Text numberOfLines={1} style={{ flexShrink: 1, fontSize: 12 * textScale, color: c.chipInk, opacity: 0.8 }}>{debate.title}</Text>
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}
 
 const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
   message,
@@ -458,6 +492,8 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
             <ImageViewerModal images={viewing} onClose={() => setViewing(null)} allowDownload />
           </>
         )}
+
+        {message.movedToDebate?.id ? <MovedToDebateChip debate={message.movedToDebate} textScale={textScale} /> : null}
 
         {reactionEntries.length > 0 && (
           <View className="flex-row flex-wrap gap-1 mt-1">
