@@ -5044,6 +5044,7 @@
     "requestOptions": "అభ్యర్థన ఎంపికలు",
     "deviceInfoNoErrors": "ఏదీ లేదు",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} విడుదలైనవి ({{sp}}) · {{votes}} అప్‌వోట్‌లు ({{vp}}) · {{comments}} వ్యాఖ్యలు ({{cp}}) · {{replies}} Build ప్రత్యుత్తరాలు ({{rp}})",
       "commentCap": "ప్రతి వ్యవధిలో వ్యాఖ్యల ద్వారా గరిష్ఠంగా {{n}} పాయింట్లు పొందవచ్చు. Build‌కు గరిష్ఠంగా {{r}} పాయింట్ల వరకు, బిల్డ్ ప్రత్యుత్తరాల ద్వారా అదనంగా పాయింట్లు పొందవచ్చు.",
       "showEveryone_other": "అన్ని {{count}} బిల్డర్లను చూపించు",
       "showEveryone_one": "{{count}} బిల్డర్‌ని చూపించు",

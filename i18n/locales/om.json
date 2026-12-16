@@ -5057,6 +5057,7 @@
     "requestOptions": "Filannoowwan gaafachuu",
     "deviceInfoNoErrors": "Homaa",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} gadhiifame ({{sp}}) · {{votes}} sagalee deeggarsaa ({{vp}}) · {{comments}} yaada ({{cp}}) · {{replies}} deebii Build ({{rp}})",
       "commentCap": "Yaad-dhowwannaan yeroo tokko keessatti hanga {{n}} qabxii argamsiisuu danda’a. Deebiiwwan ijaaraman dabalataan lakkaa’amu; Ijaarsa tokkoof hanga {{r}} qabxiitti.",
       "showEveryone_other": "Ijaartota {{count}} hunda agarsiisi",
       "showEveryone_one": "{{count}} ijaaraa agarsiisi",

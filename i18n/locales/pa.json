@@ -5044,6 +5044,7 @@
     "requestOptions": "ਬੇਨਤੀ ਵਿਕਲਪ",
     "deviceInfoNoErrors": "ਕੋਈ ਨਹੀਂ",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} ਪ੍ਰਕਾਸ਼ਿਤ ({{sp}}) · {{votes}} ਅਪਵੋਟ ({{vp}}) · {{comments}} ਟਿੱਪਣੀਆਂ ({{cp}}) · {{replies}} Build ਜਵਾਬ ({{rp}})",
       "commentCap": "ਟਿੱਪਣੀਆਂ ਨਾਲ ਹਰ ਮਿਆਦ ਵਿੱਚ ਵੱਧ ਤੋਂ ਵੱਧ {{n}} ਅੰਕ ਮਿਲਦੇ ਹਨ। ਬਿਲਡ ਜਵਾਬਾਂ ਦੇ ਅੰਕ ਇਸ ਤੋਂ ਇਲਾਵਾ ਗਿਣੇ ਜਾਂਦੇ ਹਨ, ਹਰ ਬਿਲਡ ਲਈ ਵੱਧ ਤੋਂ ਵੱਧ {{r}} ਅੰਕ।",
       "showEveryone_other": "ਸਾਰੇ {{count}} ਨਿਰਮਾਤਾ ਦਿਖਾਓ",
       "showEveryone_one": "{{count}} ਬਿਲਡਰ ਦਿਖਾਓ",

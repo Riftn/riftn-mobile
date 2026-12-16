@@ -5031,6 +5031,7 @@
     "requestOptions": "संसोधन के विकल्प",
     "deviceInfoNoErrors": "कोई नहीं",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} प्रकाशित ({{sp}}) · {{votes}} अपवोट ({{vp}}) · {{comments}} टिप्पणियाँ ({{cp}}) · {{replies}} Build जवाब ({{rp}})",
       "commentCap": "हर अवधि में टिप्पणी से {{n}} अंक तक मिल सकेला। बिल्ड के जवाब अलग से गिनल जालें, हर बिल्ड पर {{r}} अंक तक।",
       "showEveryone_other": "सभे {{count}} बिल्डर देखाईं",
       "showEveryone_one": "{{count}} बिल्डर देखाईं",

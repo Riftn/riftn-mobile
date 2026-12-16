@@ -5044,6 +5044,7 @@
     "requestOptions": "Параметры запыту",
     "deviceInfoNoErrors": "Няма",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} выпушчана ({{sp}}) · {{votes}} галасоў за ({{vp}}) · {{comments}} каментарыяў ({{cp}}) · {{replies}} адказаў у Build ({{rp}})",
       "commentCap": "За каментары можна зарабіць да {{n}} балаў за перыяд. Адказы Build улічваюцца дадаткова — да {{r}} балаў за кожны Build.",
       "showEveryone_other": "Пакажыце ўсіх будаўнікоў {{count}}",
       "showEveryone_one": "Паказаць {{count}} канструктар",

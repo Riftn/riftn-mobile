@@ -5044,6 +5044,7 @@
     "deleteCommentA11y": "Сэтгэгдэл устгах",
     "deviceInfoNoErrors": "Одоогоор байхгүй",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} гаргасан ({{sp}}) · {{votes}} дэмжсэн санал ({{vp}}) · {{comments}} сэтгэгдэл ({{cp}}) · {{replies}} Build хариулт ({{rp}})",
       "commentCap": "Сэтгэгдлүүд нэг хугацаанд {{n}} хүртэл оноо авна. Build хариултууд нэмэлтээр тооцогдож, нэг Build тутамд {{r}} хүртэл оноо өгнө.",
       "showEveryone_other": "Бүх {{count}} бүтээгчийг харуулах",
       "showEveryone_one": "{{count}} бүтээгчийг харуул",

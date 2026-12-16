@@ -5030,6 +5030,7 @@
     "requestOptions": "خيارات الطلب",
     "deviceInfoNoErrors": "لا شيء",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} إطلاق ({{sp}}) · {{votes}} تصويت إيجابي ({{vp}}) · {{comments}} تعليق ({{cp}}) · {{replies}} رد على Build ({{rp}})",
       "commentCap": "التعليقات بتكسب لحد {{n}} نقطة في كل فترة. ردود البناء بتتحسب فوقهم، لحد {{r}} نقطة لكل بناء.",
       "showEveryone_other": "اعرض كل المنشئين {{count}}",
       "showEveryone_one": "اعرض {{count}} المنشئ",

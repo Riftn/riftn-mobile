@@ -5307,6 +5307,7 @@
     "requestOptions": "Pilihan permohonan",
     "deviceInfoNoErrors": "Tiada",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} dilancarkan ({{sp}}) · {{votes}} undian naik ({{vp}}) · {{comments}} komen ({{cp}}) · {{replies}} balasan Build ({{rp}})",
       "commentCap": "Komen memperoleh sehingga {{n}} mata setiap tempoh. Balasan Build dikira sebagai tambahan, sehingga {{r}} mata bagi setiap Build.",
       "showEveryone_other": "Tunjukkan semua pembina {{count}}",
       "showEveryone_one": "Tunjukkan pembina {{count}}",

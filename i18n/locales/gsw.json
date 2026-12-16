@@ -5030,6 +5030,7 @@
     "requestOptions": "Uuswahl vo de Optione",
     "deviceInfoNoErrors": "Keini",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} veröffentlicht ({{sp}}) · {{votes}} Upvotes ({{vp}}) · {{comments}} Kommentär ({{cp}}) · {{replies}} Build-Antworte ({{rp}})",
       "commentCap": "Für Kommentare git’s pro Periode bis zu {{n}} Pünkt. Build-Antworte zähled zusätzlich, bis zu {{r}} Pünkt pro Build.",
       "showEveryone_other": "Alli {{count}} Builder aazeige",
       "showEveryone_one": "{{count}} Builder azeige",
