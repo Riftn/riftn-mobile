@@ -1,6 +1,6 @@
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import { canShareToMoment } from "../components/Stories/post-moment";
-import { cancelStoryPostReturn, openPostMoment } from "../store/stories.store";
+import { openPostMoment } from "../store/stories.store";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../hooks/useRiftTipCredits";
 import { tokenLabel } from '../libs/token-label';
 import { usePurchaseOfferVisible } from "../config/storefront";
@@ -3154,7 +3154,6 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
                 if (!navigation.canGoBack()) return start();
                 // The native transparent viewer can cover the global Moments
                 // host on iOS. Remove it before presenting the composer.
-                cancelStoryPostReturn();
                 stopPlayback();
                 let done = false;
                 const finish = () => {

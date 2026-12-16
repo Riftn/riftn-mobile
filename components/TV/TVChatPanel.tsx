@@ -43,6 +43,7 @@ import { useUser, useAuthActions } from "../../context/AuthContext";
 import { useRoomChat, type ChatRoom, type TvChatMessage } from "../../hooks/useTvChat";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import EmojiSheet from "../Upload/EmojiSheet";
+import LiveChatEmojiButton from "../LiveChat/LiveChatEmojiButton";
 import WhenOpened from "../ui/WhenOpened";
 import { InlineEmoji, expandEmojiTokens } from "../common/EmojiText";
 import { ReactionArrivalScope, ReactionGlyph, RollingCount, useReactionHost } from "../ChatReactions/ReactionArrival";
@@ -278,6 +279,8 @@ interface TVChatPanelProps {
   transparent?: boolean;
   /** Labels for a room that isn't live chat (a recording's comments). */
   labels?: { title?: string; placeholder?: string; empty?: string; signIn?: string };
+  /** Adds the public chat's emoji button to the composer. */
+  showEmojiPicker?: boolean;
 }
 
 const TVChatPanel: React.FC<TVChatPanelProps> = ({
@@ -288,6 +291,7 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
   room,
   transparent = false,
   labels,
+  showEmojiPicker = false,
 }) => {
   const { t } = useTranslation();
   const user = useUser();
@@ -298,6 +302,7 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
   const menu = useMessageMenu<HeldLine>();
 
   const [text, setText] = useSurfaceDraft("components/TV/TVChatPanel.tsx:text", "", channelId);
+  const inputRef = useRef<TextInput>(null);
   const [replyTo, setReplyTo] = useDraftState<TvChatMessage | null>(`tv:${channelId}:reply`, null);
   const [sending, setSending] = useState(false);
   // Message whose full emoji picker is open.
@@ -500,6 +505,7 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
         {isSignedIn ? (
           <>
             <TextInput
+              ref={inputRef}
               value={text}
               onChangeText={(v) => v.length <= MAX_LEN && setText(v)}
               placeholder={labels?.placeholder ?? t("tv.typeHere")}
@@ -508,6 +514,14 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
               multiline
               maxLength={MAX_LEN}
             />
+            {showEmojiPicker && (
+              <View style={styles.emojiSlot}>
+                <LiveChatEmojiButton
+                  inputRef={inputRef}
+                  onSelect={(emoji) => setText((prev) => (prev + emoji).slice(0, MAX_LEN))}
+                />
+              </View>
+            )}
             <Pressable
               onPress={handleSend}
               disabled={!text.trim() || sending}
@@ -650,6 +664,10 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.06)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.08)",
+  },
+  emojiSlot: {
+    height: 36,
+    justifyContent: "center",
   },
   sendBtn: {
     width: 36,

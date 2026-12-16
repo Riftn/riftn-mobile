@@ -75,6 +75,8 @@ export enum ScreenNames {
   TvRequests = 'TvRequests',
   SignInTv = 'SignInTv',
   ShortsViewer = 'ShortsViewer',
+  /** The Moments viewer: a page over the app, so a post it opens goes on top of it. */
+  StoryViewer = 'StoryViewer',
   ImageFeed = 'ImageFeed',
   // Stages discovery is a screen; only the live room and the create form are
   // modals (StagesModalsHost in App.tsx), the same split web has between

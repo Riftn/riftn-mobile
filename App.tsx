@@ -143,7 +143,6 @@ import { watchTransformOrigin } from "./libs/cdnImage";
 import { setEdgeToEdgeMedia as publishEdgeToEdgeMedia, useEdgeToEdgeMedia } from "./libs/edgeToEdgeMedia";
 import DarkRoomStrips from "./components/DarkRoomStrips";
 import { FIRST_SCREEN_MAX_WAIT_MS, whenFirstScreenReady } from "./libs/firstScreenReady";
-import { handleStoryPostRoute } from "./store/stories.store";
 import { focusedRouteKey, revealNavChrome } from "./libs/nav-chrome-reveal";
 
 const logger = createLogger("App");
@@ -651,6 +650,7 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
     const name = navigationRef.getCurrentRoute()?.name;
     publishEdgeToEdgeMedia(
       name === ScreenNames.ShortsViewer ||
+      name === ScreenNames.StoryViewer ||
       name === ScreenNames.LiveViewer ||
       name === ScreenNames.ImageFeed
     );
@@ -670,9 +670,6 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
         if (focusedKey !== focusedKeyRef.current) {
           // Retained screens can lose their native drag-end when covered.
           if (focusedKeyRef.current) interruptScrolling();
-          const name = navigationRef.getCurrentRoute()?.name;
-          handleStoryPostRoute(focusedKey, name === ScreenNames.PostResolver || name === ScreenNames.FeedDetail ||
-            name === ScreenNames.ShortsViewer, (user?.walletAddress || user?.address || "").toLowerCase());
           focusedKeyRef.current = focusedKey;
           revealNavChrome();
         }
@@ -683,7 +680,7 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
         logger.error("Navigation state change error", error);
       }
     },
-    [onStateChange, syncMediaInsets, user?.walletAddress, user?.address]
+    [onStateChange, syncMediaInsets]
   );
 
   // The navigator only mounts once boot is genuinely done — RootNavigator
