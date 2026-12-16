@@ -8,6 +8,11 @@ export function isDecember(now: Date): boolean {
   return now.getMonth() === 11;
 }
 
+/** The home logo follows the local date, even when the intro is off. */
+export function isChristmasDay(now: Date = new Date()): boolean {
+  return isDecember(now) && now.getDate() === 25;
+}
+
 /** Whether to play the intro now: December, and not switched off in Settings. */
 export function christmasIntroDue(now: Date, enabled: boolean): boolean {
   return enabled && isDecember(now);

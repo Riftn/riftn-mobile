@@ -263,6 +263,15 @@ it('shows Glossary in the drawer and opens it through search', () => {
   } });
 });
 
+it('opens Music as a page of its own, so Back returns to the menu', () => {
+  const view = render(<AppDrawer visible onClose={jest.fn()} />);
+  fireEvent.changeText(view.getByLabelText('sidebar.searchMenu'), 'nav.music');
+  fireEvent.press(view.getByLabelText('nav.music'));
+  expect(mockDispatch).toHaveBeenCalledWith({ type: 'NAVIGATE', payload: {
+    name: 'App', params: { screen: 'Music', params: undefined },
+  } });
+});
+
 it('leaves Home and the feed tabs off the resting menu but finds Home by search', () => {
   const view = render(<AppDrawer visible onClose={jest.fn()} />);
   for (const label of ['nav.home', 'feed.videos', 'feed.images', 'feed.music', 'feed.live']) expect(view.queryByLabelText(label)).toBeNull();

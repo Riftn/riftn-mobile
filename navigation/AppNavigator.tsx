@@ -338,6 +338,12 @@ function AppNavigatorContent() {
           name={ScreenNames.ConnectClaude}
           getComponent={() => deferredScreen('../screens/ConnectGuideScreen#default', () => require("../screens/ConnectGuideScreen").default)}
         />
+        {/* Music opened from the menu: a page of its own, so Back returns to
+            the menu like every other menu page. Home's Music tab is untouched. */}
+        <Stack.Screen
+          name={ScreenNames.Music}
+          getComponent={() => deferredScreen('../screens/MusicScreen#default', () => require("../screens/MusicScreen").default)}
+        />
         <Stack.Screen
           name={ScreenNames.Arcade}
           getComponent={() => deferredScreen('../screens/ArcadeScreen#default', () => require("../screens/ArcadeScreen").default)}

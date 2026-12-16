@@ -284,6 +284,7 @@ export type AppStackParamList = {
   [ScreenNames.ConnectChatGPT]: undefined;
   [ScreenNames.ConnectClaude]: undefined;
   [ScreenNames.Arcade]: undefined;
+  [ScreenNames.Music]: undefined;
   /** `slug` keys into ARCADE_GAMES; an unknown one renders the "no such game" panel. */
   /** `onAir`: opened from the producer while live; the corner pill goes back to it. */
   [ScreenNames.ArcadeGame]: { slug: string; lobby?: string; room?: string; symbol?: string; view?: string; onAir?: boolean };

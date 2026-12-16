@@ -212,9 +212,10 @@ const NAV_ITEMS: DrawerItem[] = [
   { icon: "Bot", labelKey: "nav.agents", screen: ScreenNames.Agents },
   { icon: "Megaphone", labelKey: "nav.ads", screen: ScreenNames.Ads, requiresAuth: true, storefrontHidden: true },
   { icon: "Tv", labelKey: "nav.tv", screen: ScreenNames.TV, storefrontHidden: true },
-  // Music videos, tracks and radio, next to Live TV as on web. The app's Music
-  // page is Home's Music tab (MusicFeed / CinematicMusic), so it opens there.
-  { icon: "Music", labelKey: "nav.music", screen: ScreenNames.Home, params: { feedTab: "feed-audio" }, tab: true },
+  // Music videos, tracks and radio, next to Live TV as on web. Its own page
+  // (the same MusicFeed / CinematicMusic as Home's Music tab), so Back from it
+  // returns to the menu and Home keeps the feed tab it was on (Requests d76d54ec).
+  { icon: "Music", labelKey: "nav.music", screen: ScreenNames.Music },
   { icon: "LayoutGrid", labelKey: "miniApps.store.title", screen: ScreenNames.Apps, storefrontHidden: true },
   // Sits between Stores and Glossary, as on the web sidebar. Only the games
   // that work on a touchscreen are listed — see config/arcade-games.
