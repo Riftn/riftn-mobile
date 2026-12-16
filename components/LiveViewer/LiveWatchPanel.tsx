@@ -9,15 +9,23 @@ export function livePanelWidth(width: number) {
   return width >= 1024 ? Math.min(416, Math.max(368, Math.round(width * 0.3))) : 0;
 }
 
+// Contained video is centered between equal bands above and below it.
+// A cover crop and a picture that already fills the height have no bands.
+export function liveChatInset(width: number, height: number, size: { width: number; height: number }, cover: boolean) {
+  if (cover || width <= 0 || height <= 0 || size.width <= 0 || size.height <= 0) return 0;
+  return Math.max(0, (height - width * size.height / size.width) / 2);
+}
+
 interface Props {
   width: number;
+  verticalInset: number;
   open: boolean;
   onToggle: () => void;
   onOptions: () => void;
   children: React.ReactNode;
 }
 
-export default function LiveWatchPanel({ width, open, onToggle, onOptions, children }: Props) {
+export default function LiveWatchPanel({ width, verticalInset, open, onToggle, onOptions, children }: Props) {
   const { t } = useTranslation();
   const safe = useSafeAreaInsets();
   const right = Math.max(12, safe.right);
@@ -30,7 +38,11 @@ export default function LiveWatchPanel({ width, open, onToggle, onOptions, child
           <Icon name="MessageSquare" size={20} color="#fff" />
         </Pressable>
       )}
-      <View style={[styles.room, { top: Math.max(12, safe.top), bottom, right, width: width - right }, !open && styles.hidden]}>
+      <View style={[styles.room, {
+        top: Math.max(12, safe.top, verticalInset),
+        bottom: Math.max(bottom, verticalInset),
+        right, width: width - right,
+      }, !open && styles.hidden]}>
         {open && (
           <View style={styles.header}>
             <Text numberOfLines={1} style={styles.title}>{t("live.liveChat")}</Text>
