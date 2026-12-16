@@ -5,6 +5,11 @@ const feeds = new Set<symbol>();
 const panels = new Set<symbol>();
 const listeners = new Set<Listener>();
 const startListeners = new Set<Listener>();
+// Ambient rendering can yield on first contact, before a drag is recognised.
+// A tap must never mark a list as scrolling or defer foreground work.
+const contactListeners = new Set<Listener>();
+export const subscribeFeedContact = (fn: Listener) => subscribe(contactListeners, fn);
+export const notifyFeedContact = () => contactListeners.forEach(fn => fn());
 const motionListeners = new Set<Listener>();
 const idleListeners = new Set<Listener>();
 const interruptions = new Set<Listener>();
