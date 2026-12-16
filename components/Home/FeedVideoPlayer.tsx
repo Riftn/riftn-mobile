@@ -1488,6 +1488,17 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
     [videoDuration]
   );
 
+  // A timestamp in the post's discussion seeks this player in place. The feed
+  // may already own the element again by the time a tap arrives.
+  useEffect(() => {
+    if (!postPage || tokenId == null || !canPlay || !ownsVideo || !(videoDuration > 0) || !Number.isFinite(videoDuration)) return;
+    const seek = (seconds: number) => {
+      if (ownsPlayerRef.current() && seconds >= 0 && seconds < videoDuration) handleSeek(seconds / videoDuration);
+    };
+    patchPostStage(tokenId, { video: { duration: videoDuration, seek } });
+    return () => patchPostStage(tokenId, { video: undefined });
+  }, [postPage, tokenId, canPlay, ownsVideo, videoDuration, handleSeek]);
+
   const handleSeekCommit = useCallback(
     (ratio: number) => {
       handleSeek(ratio);

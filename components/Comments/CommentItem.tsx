@@ -1,6 +1,8 @@
 import { publicReplyUrl } from "../../config/links";
 import { outsideImage } from "../../libs/outside-image";
 import { commentTextImageUrls } from "../../libs/comment-image-links";
+import { commentTime } from "../../libs/video-comment-time";
+import { usePostStage } from "../../libs/postStage";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
 import { TOKEN_SPENDING_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
 import { COMMENT_ICON_SIZE } from '../Home/feed-icon-size';
@@ -95,6 +97,20 @@ function isOtherLanguage(lang: string | null | undefined, readerLang: string): b
 const ICON_MUTED = "#6F7174";
 const ICON_ACTIVE = "#F9FBFF";
 const COMMENT_BODY_TEXT = { fontSize: 16, color: "#C2C4C7", lineHeight: 22 } as const;
+
+function CommentTimeLink({ tokenId, label, seconds }: { tokenId: string | number; label: string; seconds: number }) {
+  const { video } = usePostStage(tokenId);
+  if (!video || seconds >= video.duration) return <Text>{label}</Text>;
+  return (
+    <Text
+      accessibilityRole="link"
+      style={{ fontWeight: "700", textDecorationLine: "underline" }}
+      onPress={(event) => { event.stopPropagation(); video.seek(seconds); }}
+    >
+      {label}
+    </Text>
+  );
+}
 const COMMENT_CLAMP_LINES = 8;
 
 function formatTipTotal(n: number): string {
@@ -826,6 +842,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
 
           {assetFreeContent ? (() => {
             // One emoji + **bold** pass over the whole comment, so a bold run can hold a mention or link.
+            const time = commentTime(assetFreeContent);
             const body = expandEmojiTokens(parsedContent.flatMap<React.ReactNode>((part, idx) =>
               part.isMention ? [
                 <Text
@@ -836,6 +853,9 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
                 >
                   {part.text}
                 </Text>,
+              ] : idx === 0 && time && tokenId != null ? [
+                <CommentTimeLink key="time" tokenId={tokenId} {...time} />,
+                ...renderLinkEmojis(part.text.slice(time.label.length), { keyPrefix: `lk-${idx}` }),
               ] : renderLinkEmojis(part.text, { keyPrefix: `lk-${idx}` })
             ), { fontSize: 16, keyPrefix: "em" });
             const clamped = textOverflows && !textExpanded;
