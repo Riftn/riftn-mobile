@@ -5044,6 +5044,7 @@
     "requestOptions": "Имконоти дархост",
     "deviceInfoNoErrors": "Ҳеҷ",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} нашр шуд ({{sp}}) · {{votes}} овози тарафдор ({{vp}}) · {{comments}} шарҳ ({{cp}}) · {{replies}} ҷавоби Build ({{rp}})",
       "commentCap": "Шарҳҳо дар ҳар давра то {{n}} хол медиҳанд. Ҷавобҳои сохташуда илова ҳисоб мешаванд — барои ҳар як Сохт то {{r}} хол.",
       "showEveryone_other": "Ҳамаи сохтмончиёни {{count}}-ро нишон диҳед.",
       "showEveryone_one": "Нишон додани созандаи {{count}}",

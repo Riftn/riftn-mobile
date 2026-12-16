@@ -5100,6 +5100,7 @@
     "requestOptions": "বিকল্পগুলি অনুরোধ করুন",
     "deviceInfoNoErrors": "কোনটিই নয়",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} প্রকাশিত ({{sp}}) · {{votes}} আপভোট ({{vp}}) · {{comments}} মন্তব্য ({{cp}}) · {{replies}} Build উত্তর ({{rp}})",
       "commentCap": "প্রতি সময়সীমাত কমেন্টে {{n}} পয়েন্ট পর্যন্ত পাওয়া যায়। Build-এ রিপ্লাই বানাইলে তার লগে আরও {{r}} পয়েন্ট পর্যন্ত যোগ অয়, প্রতি Build-এ।",
       "showEveryone_other": "সব {{count}} নির্মাণকারী দেখাও",
       "showEveryone_one": "{{count}} বিল্ডার দেখাও",

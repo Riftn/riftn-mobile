@@ -13,7 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, PageTabs, ThemeIcon } from "../components/page/PageKit";
 import FinanceSection from "../components/Stats/FinanceSection";
 import TrafficSection from "../components/Stats/TrafficSection";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
@@ -160,7 +160,17 @@ const MISSION_PERIODS: Record<MissionKey, string> = {
   agents: "insights.agentsHint",
 };
 
-/** One open mission: the count, the bar to the next rung, and the whole ladder under it. */
+const MISSION_ICONS: Record<MissionKey, string> = {
+  activeDaily: "stats",
+  registered: "subscriptions",
+  activeMonthly: "communities",
+  agents: "assistant",
+};
+
+/**
+ * One open mission as its own raised card: theme icon tile, title, the
+ * percent, and the bar to the next rung. The whole ladder sits under it.
+ */
 function MissionCard({ mission }: { mission: Mission }) {
   const { t } = useTranslation();
   const { colors, accent, isLight } = useAppTheme();
@@ -172,29 +182,41 @@ function MissionCard({ mission }: { mission: Mission }) {
   const percent = Math.min(100, mission.percent ?? 0);
   const complete = mission.done || (mission.value != null && mission.value >= mission.target);
   return (
-    <PageSection title={title}>
-      {/* The stage sits under the title, not beside it, so a long title never gets cut. */}
-      <Text style={[styles.caption, muted]}>
-        {(mission.done ? t("insights.allDone") : t("insights.stage", { n: mission.stage, total: mission.steps.length })) + " · " + t(MISSION_PERIODS[mission.key])}
-      </Text>
-      {mission.value == null ? <Text style={[styles.caption, muted]}>{t("insights.missing")}</Text> : (
-        <>
-          {/* Thin rail lit in the theme colour; System Light draws it in ink, unlit, for contrast. */}
-          <View style={styles.barRow}>
-            <View style={[styles.track, { backgroundColor: isLight ? colors.muted : `rgba(${accent[0]},${accent[1]},${accent[2]},0.16)` }]}
+    <PageSection>
+      <View style={[styles.missionCard, {
+        backgroundColor: isLight ? "hsla(240,8%,7%,0.04)" : "hsla(0,0%,100%,0.06)",
+        borderColor: complete ? `rgba(${accent[0]},${accent[1]},${accent[2]},0.45)` : colors.border,
+      }]}>
+        <View style={styles.missionHead}>
+          <View style={[styles.missionTile, { backgroundColor: isLight ? "hsla(240,8%,7%,0.06)" : "hsla(0,0%,100%,0.08)" }]}>
+            <ThemeIcon icon={MISSION_ICONS[mission.key]} size={28} />
+          </View>
+          <View style={styles.missionText}>
+            <Text style={[styles.missionTitle, ink]}>{title}</Text>
+            <Text style={[styles.missionSub, muted]}>
+              {t(MISSION_PERIODS[mission.key]) + " · " + (mission.done ? t("insights.allDone") : t("insights.stage", { n: mission.stage, total: mission.steps.length }))}
+            </Text>
+          </View>
+          {mission.value != null ? (
+            <Text style={[styles.missionPercent, { color: isLight ? colors.foreground : accentColor }]}>{percent}%</Text>
+          ) : null}
+        </View>
+        {mission.value == null ? <Text style={[styles.caption, muted, styles.gapTop]}>{t("insights.missing")}</Text> : (
+          <>
+            <View style={[styles.track, styles.missionTrack, { backgroundColor: isLight ? colors.muted : `rgba(${accent[0]},${accent[1]},${accent[2]},0.16)` }]}
               accessibilityRole="progressbar" accessibilityLabel={title}
               accessibilityValue={{ min: 0, max: mission.target, now: Math.min(mission.target, mission.value) }}>
-              <View style={[styles.fill, { width: `${percent}%` }, isLight ? { backgroundColor: colors.foreground } : glowLine(accentColor, 8)]} />
+              <View style={[styles.fill, styles.missionFill, { width: `${percent}%` }, isLight ? { backgroundColor: colors.foreground } : glowLine(accentColor, 8)]} />
             </View>
-            {complete ? <Icon name="Check" size={16} color={isLight ? colors.foreground : accentColor} /> : null}
-            <Text style={[styles.barPercent, ink]}>{percent}%</Text>
-            <Text style={[styles.barCount, muted]}>{formatCount(mission.value)} / {formatCount(mission.target)}</Text>
-          </View>
-          <Text style={[styles.caption, ink, styles.gapTop]}>
-            {mission.remaining ? t("insights.toGo", { remaining: formatCount(mission.remaining) }) : t("insights.targetMet")}
-          </Text>
-        </>
-      )}
+            <View style={styles.missionFoot}>
+              <Text style={[styles.barCount, ink, { flex: 1 }]}>
+                {mission.remaining ? t("insights.toGo", { remaining: formatCount(mission.remaining) }) : t("insights.targetMet")}
+              </Text>
+              <Text style={[styles.barPercent, ink]}>{formatCount(mission.value)} / {formatCount(mission.target)}</Text>
+            </View>
+          </>
+        )}
+      </View>
       {mission.best ? (
         <Text style={[styles.metricHint, muted]}>
           {t("insights.best", { value: formatCount(mission.best.value), date: formatDate(mission.best.date, false) })}
@@ -427,6 +449,16 @@ const styles = StyleSheet.create({
   barCount: { fontSize: 12, fontVariant: ["tabular-nums"] },
   fill: { height: 6, borderRadius: 3 },
   ladder: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 12 },
+  missionCard: { borderRadius: 16, borderWidth: 1, padding: 12 },
+  missionHead: { flexDirection: "row", alignItems: "center", gap: 12 },
+  missionTile: { width: 48, height: 48, borderRadius: 12, alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  missionText: { flex: 1, minWidth: 0 },
+  missionTitle: { fontSize: 15, fontWeight: "600", lineHeight: 20 },
+  missionSub: { fontSize: 12, lineHeight: 17, marginTop: 2 },
+  missionPercent: { fontSize: 20, fontWeight: "600", fontVariant: ["tabular-nums"], flexShrink: 0 },
+  missionTrack: { flex: 0, height: 8, borderRadius: 4, marginTop: 12 },
+  missionFill: { height: 8, borderRadius: 4 },
+  missionFoot: { flexDirection: "row", alignItems: "baseline", gap: 12, marginTop: 8 },
   rung: { flexDirection: "row", alignItems: "center", gap: 4, height: 28, paddingHorizontal: 8, borderRadius: 8, borderWidth: 1 },
   rungLabel: { fontSize: 12, fontVariant: ["tabular-nums"] },
   rungOpen: { fontWeight: "600" },

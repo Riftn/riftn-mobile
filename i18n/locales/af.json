@@ -5054,6 +5054,7 @@
     "requestOptions": "Versoek opsies",
     "deviceInfoNoErrors": "Geen",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} gepubliseer ({{sp}}) · {{votes}} opstemme ({{vp}}) · {{comments}} kommentaar ({{cp}}) · {{replies}} Build-antwoorde ({{rp}})",
       "commentCap": "Opmerkings verdien tot {{n}} punte per tydperk. Bou-antwoorde tel boonop, tot {{r}} punte per bouwerk.",
       "showEveryone_other": "Wys alle {{count}} bouers",
       "showEveryone_one": "Wys {{count}} bouer",

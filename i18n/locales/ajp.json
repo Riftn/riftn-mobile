@@ -5031,6 +5031,7 @@
     "requestOptions": "خيارات الطلب",
     "deviceInfoNoErrors": "لا شيء",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} إطلاق ({{sp}}) · {{votes}} تصويت إيجابي ({{vp}}) · {{comments}} تعليق ({{cp}}) · {{replies}} رد على Build ({{rp}})",
       "commentCap": "التعليقات بتكسب لحد {{n}} نقطة بكل فترة. الردود البنّاءة بتنحسب زيادة، لحد {{r}} نقطة لكل ردّ بنّاء.",
       "showEveryone_other": "فرجيني كل البنّائين {{count}}",
       "showEveryone_one": "ورّيني البيلدر {{count}}",

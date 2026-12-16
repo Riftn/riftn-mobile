@@ -5044,6 +5044,7 @@
     "requestOptions": "विनंती पर्याय",
     "deviceInfoNoErrors": "काहीही नाही",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} प्रकाशित ({{sp}}) · {{votes}} अपव्होट ({{vp}}) · {{comments}} टिप्पण्या ({{cp}}) · {{replies}} Build उत्तरे ({{rp}})",
       "commentCap": "प्रत्येक कालावधीत टिप्पण्यांमधून कमाल {{n}} गुण मिळू शकतात. Build प्रतिसादांचे गुण याव्यतिरिक्त मोजले जातात; प्रत्येक Build साठी कमाल {{r}} गुण मिळू शकतात.",
       "showEveryone_other": "सर्व {{count}} बांधकाम व्यावसायिक दाखवा",
       "showEveryone_one": "{{count}} बिल्डर दाखवा",

@@ -5031,6 +5031,7 @@
     "requestOptions": "Anmodningsmuligheder",
     "deviceInfoNoErrors": "Ingen",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} udgivet ({{sp}}) · {{votes}} op-stemmer ({{vp}}) · {{comments}} kommentarer ({{cp}}) · {{replies}} Build-svar ({{rp}})",
       "commentCap": "Kommentarer giver op til {{n}} point pr. periode. Build-svar tæller oveni, op til {{r}} point pr. Build.",
       "showEveryone_other": "Vis alle {{count}} bygherrer",
       "showEveryone_one": "Vis {{count}}-builderen",

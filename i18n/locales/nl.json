@@ -4330,6 +4330,7 @@
     "sendCommentA11y": "Opmerking verzenden",
     "requestOptions": "Aanvraagopties",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} gepubliceerd ({{sp}}) · {{votes}} upvotes ({{vp}}) · {{comments}} reacties ({{cp}}) · {{replies}} Build-antwoorden ({{rp}})",
       "showEveryone_other": "Toon alle {{count}} bouwers",
       "showEveryone_one": "Toon {{count}} builder",
       "infoReply": "voor je eerste antwoord na elk assistentbericht op je eigen voorstel (maximaal {{n}} per voorstel)",

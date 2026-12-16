@@ -5070,6 +5070,7 @@
     "requestOptions": "Prašymo parinktys",
     "deviceInfoNoErrors": "Nėra",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} išleista ({{sp}}) · {{votes}} teigiamų balsų ({{vp}}) · {{comments}} komentarų ({{cp}}) · {{replies}} Build atsakymų ({{rp}})",
       "commentCap": "Už komentarus per laikotarpį galima gauti iki {{n}} taškų. Atsakymai į statybų įrašus suteikia papildomų taškų – iki {{r}} taškų už kiekvieną statybą.",
       "showEveryone_other": "Rodyti visus {{count}} kūrėjus",
       "showEveryone_one": "Rodyti {{count}} kūrėją",

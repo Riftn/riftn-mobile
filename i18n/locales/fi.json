@@ -5031,6 +5031,7 @@
     "requestOptions": "Pyyntövaihtoehdot",
     "deviceInfoNoErrors": "Ei mitään",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} julkaistu ({{sp}}) · {{votes}} positiivista ääntä ({{vp}}) · {{comments}} kommenttia ({{cp}}) · {{replies}} Build-vastausta ({{rp}})",
       "commentCap": "Kommentit ansaitsevat enintään {{n}} pistettä jaksoa kohden. Rakentavat vastaukset kerryttävät pisteitä tämän lisäksi, enintään {{r}} pistettä per rakentava vastaus.",
       "showEveryone_other": "Näytä kaikki {{count}} rakentajat",
       "showEveryone_one": "Näytä {{count}} rakentaja",

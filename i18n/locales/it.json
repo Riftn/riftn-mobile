@@ -5094,6 +5094,7 @@
     "requestOptions": "Opzioni richiesta",
     "deviceInfoNoErrors": "Nessuno",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} pubblicate ({{sp}}) · {{votes}} voti positivi ({{vp}}) · {{comments}} commenti ({{cp}}) · {{replies}} risposte su Build ({{rp}})",
       "commentCap": "I commenti fruttano fino a {{n}} punti per periodo. Le risposte di Build valgono in aggiunta, fino a {{r}} punti per Build.",
       "showEveryone_other": "Mostra tutti i costruttori {{count}}",
       "showEveryone_one": "Mostra {{count}} builder",

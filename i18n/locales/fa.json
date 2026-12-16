@@ -5051,6 +5051,7 @@
     "requestOptions": "گزینه‌های درخواست",
     "deviceInfoNoErrors": "هیچکدام",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} منتشرشده ({{sp}}) · {{votes}} رأی مثبت ({{vp}}) · {{comments}} نظر ({{cp}}) · {{replies}} پاسخ در Build ({{rp}})",
       "commentCap": "دیدگاه‌ها در هر دوره تا سقف {{n}} امتیاز دارند. پاسخ‌های بیلد هم به آن اضافه می‌شوند و برای هر بیلد تا سقف {{r}} امتیاز دارند.",
       "showEveryone_other": "همه سازندگان {{count}} را نشان بده",
       "showEveryone_one": "{{count}} سازنده را نشان بده",

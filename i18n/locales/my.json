@@ -5056,6 +5056,7 @@
     "requestOptions": "တောင်းဆိုရန် ရွေးချယ်စရာများ",
     "deviceInfoNoErrors": "မရှိပါ",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} ထုတ်ဝေပြီး ({{sp}}) · {{votes}} ထောက်ခံမဲ ({{vp}}) · {{comments}} မှတ်ချက် ({{cp}}) · {{replies}} Build အကြောင်းပြန်ချက် ({{rp}})",
       "commentCap": "မှတ်ချက်များမှ ကာလတစ်ခုလျှင် အမှတ် {{n}} အထိ ရနိုင်သည်။ Build တစ်ခုလျှင် Build replies မှ အမှတ် {{r}} အထိ ထပ်ပေါင်းရနိုင်သည်။",
       "showEveryone_other": "{{count}} တည်ဆောက်သူအားလုံးကို ပြပါ",
       "showEveryone_one": "{{count}} ဘီလ်ဒါကို ပြပါ",

@@ -4349,6 +4349,7 @@
     "sendCommentA11y": "Send comment",
     "requestOptions": "Request options",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} shipped ({{sp}}) · {{votes}} upvotes ({{vp}}) · {{comments}} comments ({{cp}}) · {{replies}} Build replies ({{rp}})",
       "showEveryone_other": "Show all {{count}} builders",
       "showEveryone_one": "Show {{count}} builder",
       "replyBreakdown": "{{shipped}} shipped ({{sp}}) · {{votes}} upvotes ({{vp}}) · {{comments}} comments + {{replies}} replies ({{cp}})",

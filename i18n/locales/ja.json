@@ -4950,6 +4950,7 @@
     "promptAttachment": "添付ファイル {{number}}",
     "deviceInfoNoErrors": "なし",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}}件公開 ({{sp}}) · {{votes}}件の高評価 ({{vp}}) · {{comments}}件のコメント ({{cp}}) · {{replies}}件のBuild返信 ({{rp}})",
       "commentCap": "コメントで獲得できるのは期間ごとに最大{{n}}ポイントです。Buildへの返信はそれとは別に、Buildごとに最大{{r}}ポイントまで加算されます。",
       "showEveryone_other": "{{count}}人のビルダーをすべて表示",
       "showEveryone_one": "{{count}}人のビルダーを表示",
