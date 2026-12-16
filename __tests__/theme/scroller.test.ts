@@ -86,3 +86,12 @@ it('leaves live previews and warnings on filters and keeps video tools off still
   expect(viewer).toContain('player={(home ? scrollerVideo');
   expect(viewer).toContain('scrollerVideo || scrollerSoundtrack ? volume : undefined');
 });
+
+it('keeps selected menu tiles distinct at every Scroller accent', () => {
+  for (const color of SCROLLER_COLORS) {
+    const skin = tintSkin(getThemeSkin('scroller')!, themeAccent('scroller', { scroller: color.hue }, []));
+    expect(skin.stripActive.borderColor).toBe(skin.tabIconActive);
+    expect(skin.card.backgroundColor).not.toBe(skin.page);
+    expect(skin.stripActive.backgroundColor).not.toBe(skin.strip.backgroundColor);
+  }
+});

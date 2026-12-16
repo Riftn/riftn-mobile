@@ -253,7 +253,7 @@ const palettes: Record<AppThemeName, ThemeColors> = {
   winter: winterColors,
   war: warColors,
   scroller: canvasColors('#000000', {
-    foreground: '#FFFFFF', card: '#1C1C1E', border: '#333333',
+    foreground: '#FFFFFF', card: '#161618', cardForeground: '#FAFAFA', border: '#343438', mutedForeground: '#BABAC2',
     accent: '#C1FF39', accentSecondary: '#C1FF39', accentForeground: '#000000',
   }),
   osaka: osakaColors,
