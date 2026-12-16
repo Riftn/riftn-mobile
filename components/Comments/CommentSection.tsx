@@ -2160,22 +2160,21 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
                     </Pressable>
                   )}
                   <View style={{ flex: 1 }} />
-                  {inputText.trim().length > 0 && (
-                    <Animated.View entering={TOOL_FADE_IN} exiting={TOOL_FADE_OUT}>
-                      <Pressable
-                        onPress={() => void translator.translate()}
-                        onLongPress={translator.openPicker}
-                        disabled={translator.busy}
-                        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                        accessibilityRole="button"
-                        accessibilityLabel={t("common.translate")}
-                        testID="comment-translate"
-                        style={bareTool}
-                      >
-                        {translator.busy ? <ActivityIndicator size="small" color="#A6A9AC" /> : <Icon name="Languages" size={19} color="#8B8D90" />}
-                      </Pressable>
-                    </Animated.View>
-                  )}
+                  {/* Translate stays in the tool row while the box is open, dimmed
+                      until there is text, so it can be found before typing
+                      (Requests 87658128). Long press picks the language. */}
+                  <Pressable
+                    onPress={() => void translator.translate()}
+                    onLongPress={translator.openPicker}
+                    disabled={translator.busy}
+                    hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("common.translate")}
+                    testID="comment-translate"
+                    style={bareTool}
+                  >
+                    {translator.busy ? <ActivityIndicator size="small" color="#A6A9AC" /> : <Icon name="Languages" size={19} color={inputText.trim() ? "#8B8D90" : "#52525B"} />}
+                  </Pressable>
                   {!editingComment && inputText.trim().length > 0 && (
                     <Animated.View entering={TOOL_FADE_IN} exiting={TOOL_FADE_OUT}>
                       <Pressable
