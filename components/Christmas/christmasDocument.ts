@@ -817,6 +817,7 @@ function playChristmasScene(canvas, scene, greeting, rtl) {
   }
 
   const makeScene = scene === 'midnight-flyby' ? flyby : spiral;
+  const playbackRate = 0.65;
   let width, height, paint, start, request, last = -Infinity;
 
   function frame(now) {
@@ -839,10 +840,11 @@ function playChristmasScene(canvas, scene, greeting, rtl) {
     if (paint && now - last >= 1000 / 30 - 1) {
       last = now;
       ctx.save();
-      paint(ctx, elapsed / 1000);
+      paint(ctx, elapsed * playbackRate / 1000);
       ctx.restore();
     }
-    if (elapsed < 1950) request = requestAnimationFrame(frame);
+    // Keep snow and lights moving until the host finishes fading out.
+    request = requestAnimationFrame(frame);
   }
   frame(performance.now());
   return () => cancelAnimationFrame(request);
