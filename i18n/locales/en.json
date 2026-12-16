@@ -4944,6 +4944,13 @@
     "playAdVideo": "Play ad video"
   },
   "peerBuy": {
+    "crypto": "Crypto",
+    "euro": "Euro",
+    "all": "All methods",
+    "back": "Back",
+    "funding": "Peer sends USDC to your Base wallet. Buying Tokens is a separate step.",
+    "paused": "Crypto purchases are paused. You can still check rates.",
+    "near": "NEAR Intents",
     "title": "Peer · USDC on Base",
     "note": "Use a verified account. Only automatic release offers without a security deposit can be purchased here.",
     "amount": "Amount in {{currency}}",

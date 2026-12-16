@@ -4957,6 +4957,13 @@
     "topUpExplanation": "Je tokens worden on-chain overgemaakt naar de Riftn advertentie schatkist, daarna wordt je saldo bijgeschreven na onafhankelijke on-chain verificatie."
   },
   "peerBuy": {
+    "crypto": "Crypto",
+    "euro": "Euro",
+    "all": "Alle methoden",
+    "back": "Terug",
+    "funding": "Peer stuurt USDC naar je wallet op Base. Tokens koop je in een aparte stap.",
+    "paused": "Kopen met crypto is gepauzeerd. Je kunt de koersen wel bekijken.",
+    "near": "NEAR Intents",
     "title": "Peer · USDC op Base",
     "note": "Gebruik een geverifieerde rekening. Alleen automatische vrijgave zonder borg is beschikbaar.",
     "amount": "Bedrag in {{currency}}",
