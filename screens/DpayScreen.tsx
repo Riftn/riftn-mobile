@@ -253,10 +253,9 @@ const DpayScreen: React.FC = () => {
         )}
 
         {/* Tab content */}
-        {activeTab === "buy" && DIGITAL_PURCHASES_ENABLED && <PeerEstimate />}
-        {/* While sales are closed, Buy Tokens is the launch list. */}
-        {activeTab === "buy" && DHB_SALES_PAUSED && <TokenLaunchNotify />}
-        {activeTab === "buy" && !DHB_SALES_PAUSED && (
+        {activeTab === "buy" && DIGITAL_PURCHASES_ENABLED && <PeerEstimate appTokens={appTokensOn} />}
+        {activeTab === "buy" && !appTokensOn && DHB_SALES_PAUSED && <TokenLaunchNotify />}
+        {activeTab === "buy" && !appTokensOn && !DHB_SALES_PAUSED && (
           <>
             <PageSection>
               <DpayInfoCards transfersTotal={transfersTotal ?? undefined} supplyAmount={supplyAmount ?? undefined} />
