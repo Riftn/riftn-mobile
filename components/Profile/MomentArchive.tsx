@@ -157,7 +157,7 @@ function ArchiveItems({ address, canSeeMature, picking, coverId, saving, onPick,
         const day = created.toLocaleDateString(lang, { day: 'numeric' });
         const month = created.toLocaleDateString(lang, { month: 'short' });
         const stats = ([
-          [item.viewCount, t('stories.viewsCount', { formatted: formatCount(item.viewCount) })],
+          [item.viewCount, t('stories.viewsCount', { count: item.viewCount ?? 0, formatted: formatCount(item.viewCount) })],
           [item.likeCount, t('postInfo.likes', { defaultValue: 'Likes' })],
           [item.replyCount, t('stories.replies')],
         ] as const).filter(([count]) => typeof count === 'number');

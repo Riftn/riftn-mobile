@@ -1,7 +1,7 @@
 import { ReactionGlyph, RollingCount, useReactionHost } from "../ChatReactions/ReactionArrival";
 import { formatClockTime } from "../../libs/date.util";
 import { useAppPrefs, useChatTextScale } from "../../hooks/useAppPrefs";
-import * as Haptics from "expo-haptics";
+import { Haptics } from "../../libs/haptics";
 import { useTranslation as _useCopy } from 'react-i18next';
 import BadgeArtwork from "../common/BadgeArtwork";
 import ChatPetBadge from "../Pet/ChatPetBadge";
@@ -465,6 +465,9 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
               <TouchableOpacity
                 key={emoji}
                 onPress={() => (isMe && onShowReactors ? onShowReactors(message._id) : onSelectReaction?.(message._id, emoji))}
+                // Holding a reaction under anyone's line opens who left it.
+                onLongPress={onShowReactors ? () => onShowReactors(message._id) : undefined}
+                delayLongPress={350}
                 // A bright ring marks your own reaction; theme passes repaint the fill.
                 style={addrs.includes(myAddress) ? { borderWidth: 1.5, borderColor: "#F9FBFF" } : undefined}
                 className={`flex-row items-center rounded-full px-2 py-0.5 ${

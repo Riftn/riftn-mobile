@@ -49,7 +49,7 @@ import LiveOverlayLayer from "../LiveOverlay/LiveOverlayLayer";
 import ReplayOverlayLayer from "../LiveOverlay/ReplayOverlayLayer";
 import { useStreamOverlay } from "../../hooks/useStreamOverlay";
 import { REPLACES_BUILT_IN_CELEBRATION } from "../../libs/live-overlay/registry";
-import GiftModal from "../Tip/GiftModal";
+import GiftModal, { recordGiftWithRetry } from "../Tip/GiftModal";
 import { openMessageReport } from "../common/MessageReportHost";
 import StreamShopOverlay from "../LiveViewer/StreamShopOverlay";
 import ShopBoard from "../common/ShopBoard";
@@ -99,7 +99,8 @@ import LiveLoadingPoster from "../LiveViewer/LiveLoadingPoster";
 import LiveEventBanner from "../LiveViewer/LiveEventBanner";
 import type { EventBannerData } from "../LiveViewer/LiveEventBanner";
 import { hlsUrlFor, isBigEvent, liveThumbnailFor } from "../../libs/live-ingest";
-import { isSharedLivePlayerPlaying, markBigEventLive, useSharedLivePlayer } from "../../libs/sharedLivePlayer";
+import { useAutoLight } from "../../libs/useAutoLight";
+import { isSharedLiveReady, onLiveStall, isSharedLivePlayerPlaying, markBigEventLive, useSharedLivePlayer } from "../../libs/sharedLivePlayer";
 import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, setLightChoice, waitForLightCopy } from "../../libs/liveLightCopy";
 import { useWhepStream } from "../../hooks/useWhepStream";
 import { closeLiveMini, closeOtherLiveMini, getLiveMini, handBackLiveMiniPlayer, openLiveMini, takeLiveMiniSeat, type LiveMini } from "../../libs/live-mini";
@@ -644,9 +645,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   /*
    * The light copy (about 480p, 1 Mbps) for weak connections. The full
    * stream keeps playing while the server starts it; the viewer swaps over
-   * once its playlist answers (libs/liveLightCopy.ts). Only when the viewer
-   * picks it in the options sheet.
+   * once its playlist answers.
    */
+  const viewerFocused = useIsFocused();
+  const [timeshifted, setTimeshifted] = useState(false);
   const lightUrl = useMemo(
     () => (isPlayable && !isPlayingReplay && !bigEvent && streamEntity?.provider === "mediamtx"
       ? lightCopyUrlFor(buildHlsFromPlayback(playbackId, streamEntity?.provider))
@@ -655,23 +657,29 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   );
   const [lightPick, setLightPick] = useState(lightChoice);
   useEffect(() => onLightChoice(setLightPick), []);
-  // Only the viewer turns the light copy on, from the options sheet. It
-  // never switches itself on (mobile data or stalls), so a live always opens
-  // at full quality.
-  const wantLight = !!lightUrl && lightPick === "light";
-  const [lightOn, setLightOn] = useState(false);
+  const failedLight = useRef<string | null>(null);
+  const [readyLight, setReadyLight] = useState<string | null>(null);
+  const lightOn = !!lightUrl && readyLight === lightUrl;
+  const activeLive = viewerFocused && !external && isLiveEffective && !isEndedEffective && !isPausedEffective;
+  const autoQuality = useAutoLight(
+    lightPick === "auto" && !external && isLiveEffective && !isEndedEffective ? lightUrl : null,
+    lightOn,
+    () => activeLive && !timeshifted && AppState.currentState === "active" && isSharedLivePlayerPlaying(lightUrl),
+  );
+  const wantLight = lightPick === "light" || autoQuality.wanted;
   useEffect(() => {
-    if (!wantLight || !lightUrl) {
-      setLightOn(false);
+    if (!wantLight || !lightUrl || isEndedEffective) {
+      failedLight.current = null;
+      setReadyLight(null);
       return;
     }
-    if (lightOn) return;
+    if (failedLight.current === lightUrl || lightOn || !activeLive || timeshifted) return;
     let cancelled = false;
     void waitForLightCopy(lightUrl, () => cancelled).then((ready) => {
-      if (ready && !cancelled) setLightOn(true);
+      if (ready && !cancelled && AppState.currentState === "active") setReadyLight(lightUrl);
     });
     return () => { cancelled = true; };
-  }, [wantLight, lightUrl, lightOn]);
+  }, [wantLight, lightUrl, lightOn, activeLive, timeshifted, isEndedEffective]);
   // The server runs the copy only while someone keeps asking for it.
   useEffect(() => (lightOn && lightUrl ? keepLightCopy(lightUrl) : undefined), [lightOn, lightUrl]);
 
@@ -684,6 +692,14 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     markBigEventLive(liveUrl, bigEvent);
     return liveUrl || null;
   }, [external, externalUrl, trustedUrl, isLiveEffective, isPlayable, isPlayingReplay, replayUrl, playbackId, streamEntity?.provider, bigEvent, lightOn, lightUrl]);
+  const noteStall = useRef(autoQuality.stall);
+  noteStall.current = autoQuality.stall;
+  useEffect(() => {
+    if (!activeLive || !lightUrl || timeshifted || lightPick !== "auto") return;
+    return onLiveStall(effectiveVideoUrl, () => {
+      if (AppState.currentState === "active") noteStall.current();
+    });
+  }, [activeLive, lightUrl, timeshifted, lightPick, effectiveVideoUrl]);
   const isScheduledEffective =
     !isLiveEffective && !isEndedEffective && isScheduledStatus;
   // Offline when not live, not ended, and not scheduled
@@ -1675,7 +1691,6 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
    * transport. Any failure — no route, a hostile network, a stream that is not
    * really on air — falls straight back to the HLS ladder.
    */
-  const viewerFocused = useIsFocused();
   /*
    * Pause, rewind and back-to-live. The server keeps the last few minutes of
    * every live, which the HLS player can move about in. WebRTC (iPhone) keeps
@@ -1683,7 +1698,6 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
    * opens it at the same spot; back to live swaps WebRTC back in.
    */
   const liveControlRef = useRef<LiveControl | null>(null);
-  const [timeshifted, setTimeshifted] = useState(false);
   const [liveStart, setLiveStart] = useState<{ paused: boolean; behind: number; at: number } | null>(null);
   const timeshiftState = useRef({ active: false, pausedAt: null as number | null, estimate: 0, baseline: null as number | null });
   const timeshiftedRef = useRef(false);
@@ -1702,8 +1716,12 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // goes to WebRTC instead, even when the feed's HLS player was handed over.
   const [hlsTroubleUrl, setHlsTroubleUrl] = useState<string | null>(null);
   const onHlsTrouble = useCallback(() => {
-    if (Platform.OS === "ios" && iosLiveUrl) setHlsTroubleUrl(iosLiveUrl);
-  }, [iosLiveUrl]);
+    if (lightOn) {
+      failedLight.current = lightUrl;
+      setReadyLight(null);
+    }
+    else if (Platform.OS === "ios" && iosLiveUrl) setHlsTroubleUrl(iosLiveUrl);
+  }, [iosLiveUrl, lightOn, lightUrl]);
   const hlsFailedHere = !!iosLiveUrl && hlsTroubleUrl === iosLiveUrl;
   // An encoder that sends a keyframe every four seconds or more (OBS on
   // "auto") leaves WebRTC waiting that long for a picture, with HLS only
@@ -1726,6 +1744,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   }, [slowKeyframeSec, streamId]);
   const skipWhep = !!streamId && skipWhepFor === streamId;
   const whepLive = useWhepStream({
+    standbyReady: () => !hlsFailedHere && isSharedLiveReady(iosLiveUrl),
     // Android plays this same HLS ladder in the home card. Prefer that proven
     // path here too: an attached WHEP track can negotiate without rendering a
     // frame, leaving the viewer black while the feed keeps playing.
@@ -3073,7 +3092,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           onFloat={canMinimise ? floatLive : undefined}
           chatOverlay={canToggleChatOverlay ? { visible: showChatOverlay, onToggle: () => setShowChatOverlay((visible) => !visible) } : undefined}
           lighterVideo={lightUrl && isLiveEffective && !isEndedEffective
-            ? { on: lightOn || lightPick === "light", onToggle: () => setLightChoice(lightOn || lightPick === "light" ? "source" : "light") }
+            ? { pick: lightPick, select: setLightChoice }
             : undefined}
           onFollowChange={(following) => setIsFollowing(following)}
           onDeleteSuccess={() => {
@@ -3137,6 +3156,27 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             tokenId={((streamEntity?.tokenId as number) || (tokenId as number)) || undefined}
             recipientName={(streamEntity as any)?.user?.displayName || (streamEntity as any)?.user?.username || undefined}
             tipContext={((streamEntity?.tokenId as number) || (tokenId as number)) ? "content" : "user"}
+            onSuccess={(amount, _txHash, paid) => {
+              // A Tokens gift: play it here and record it on the stream with
+              // the tip's receipt, so the rest of the room sees it too.
+              const receipt = paid?.receipt;
+              if (!receipt) return;
+              try {
+                onGiftOptimistic({ amount, message: paid?.message, txHash: receipt });
+              } catch {}
+              if (!streamId) return;
+              recordGiftWithRetry(String(streamId), {
+                address: String(user?.walletAddress || user?.address || "").toLowerCase(),
+                amount,
+                message: paid?.message,
+                recipient: ((streamEntity?.address as string) || (minterProp as string) || "") as string,
+                selectedTier: tierFromAmount(amount).name,
+                tokenAddress: "app-dhb",
+                tokenId: ((streamEntity?.tokenId as number) || (tokenId as number)) || undefined,
+                transactionHash: receipt,
+                timestamp: Date.now(),
+              });
+            }}
           />
         ) : null
       ) : creditTips ? (

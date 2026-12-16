@@ -563,6 +563,8 @@
     "you": "Vous",
     "spot": {
       "views": "{{n}} vues",
+      "views_one": "{{n}} vue",
+      "views_other": "{{n}} vues",
       "listening": "{{n}} à l'écoute",
       "moments": "{{n}} Moments",
       "oneMoment": "1 Moment",
@@ -745,6 +747,8 @@
     "text": "Texte",
     "typeSomething": "Écrivez quelque chose",
     "viewsCount": "{{formatted}} vues",
+    "viewsCount_one": "{{formatted}} vue",
+    "viewsCount_other": "{{formatted}} vues",
     "viewersCount": "{{formatted}} spectateurs",
     "watchedTimes": "Vu {{formatted}} fois",
     "playsShort": "{{formatted}}×",
@@ -2795,6 +2799,8 @@
     "showFollowCountsDesc": "Affiche combien d'abonnés tu as et combien de personnes tu suis. Le désactiver masque aussi les deux listes.",
     "menuLayout": "Disposition du menu",
     "menuLayoutDesc": "Comment le menu regroupe ses pages",
+    "tapVibration": "Vibration au toucher",
+    "tapVibrationDesc": "Une courte vibration quand vous touchez la barre du bas et d'autres boutons",
     "menuLayoutTabs": "Onglets",
     "menuLayoutTabsDesc": "Un groupe à la fois, avec de grandes icônes",
     "menuLayoutSections": "Sections",
@@ -7415,6 +7421,7 @@
     "asSpoken": "Comme parlé",
     "cancelConfirm": "Annuler « {{title}} » ? Le lien cesse de fonctionner.",
     "deleteRecordingConfirm": "Supprimer l'enregistrement de ce salon audio ?",
+    "deleteStageConfirm": "Supprimer ce salon audio ? Cette action est irréversible.",
     "deleteStage": "Supprimer le salon audio",
     "end": "Raccrocher",
     "endSpaceConfirm": "Terminer « {{title}} » ? Il sera retiré de l'antenne pour tout le monde.",
@@ -18081,6 +18088,9 @@
     "3129e320b599": "Nous n'avons pas encore pu créer de transcription pour cette vidéo."
   },
   "liveQuality": {
+    "auto": "Auto",
+    "source": "Qualité maximale",
+    "saver": "Économie de données",
     "lighter": "Vidéo plus légère (économise les données)"
   },
   "liveOverlay": {

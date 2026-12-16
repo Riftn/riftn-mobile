@@ -23,7 +23,7 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from "react-native-reanimated";
-import * as Haptics from "expo-haptics";
+import { Haptics } from "../../libs/haptics";
 import { useNavigation } from "@react-navigation/native";
 
 const COLUMNS = 3;

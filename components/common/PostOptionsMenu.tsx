@@ -219,7 +219,10 @@ export interface PostOptionsMenuProps {
   onFloat?: () => void;
   chatOverlay?: { visible: boolean; onToggle: () => void };
   /** Live streams: switch between the light (about 480p) copy and the full stream. */
-  lighterVideo?: { on: boolean; onToggle: () => void };
+  lighterVideo?: {
+    pick: "auto" | "source" | "light";
+    select: (quality: "auto" | "source" | "light") => void;
+  };
   onRemix?: (mode: 'green-screen' | 'collab' | 'sound' | 'cut') => void;
   /** Open the post's info page. Hosts that can navigate pass this. */
   onInfoPress?: () => void;
@@ -930,14 +933,16 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
               onPress={chatOverlay.onToggle}
             />
           ) : null}
-          {lighterVideo ? (
-            <OptionSwitchRow
-              icon="Gauge"
-              label={t("liveQuality.lighter", { defaultValue: "Lighter video (saves data)" })}
-              checked={lighterVideo.on}
-              onPress={lighterVideo.onToggle}
+          {lighterVideo && (["auto", "source", "light"] as const).map((quality) => (
+            <OptionRow
+              key={quality}
+              icon={lighterVideo.pick === quality ? "Check" : "Gauge"}
+              label={quality === "auto" ? t("liveQuality.auto", { defaultValue: "Auto" })
+                : quality === "source" ? t("liveQuality.source", { defaultValue: "Highest quality" })
+                  : t("liveQuality.saver", { defaultValue: "Data saver" })}
+              onPress={() => lighterVideo.select(quality)}
             />
-          ) : null}
+          ))}
           {player ? <PlayerRowsBlock player={player} onClose={onClose} /> : null}
           {quick ? <QuickBlock quick={quick} onClose={onClose} /> : null}
           {/* Bookmark / pin / post info — first, as in the web drawer. A host
