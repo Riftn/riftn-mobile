@@ -6,11 +6,12 @@ import { APP_THEMES } from '../../theme/colors';
 import { getThemeSkin } from '../../theme/skins';
 import { themeAccent, tintSkin } from '../../theme/themeColor';
 
-it('keeps Scroller available in Settings but outside first-run choices', () => {
-  expect(APP_THEMES).toContain('scroller');
+it('groups Scroller and Immersive last in Settings and excludes both from setup', () => {
+  expect(APP_THEMES.slice(-2)).toEqual(['scroller', 'immersive']);
   const choices = APP_THEMES.filter(value => !isBuildingTheme(value));
   expect(choices).toContain('system');
   expect(choices).not.toContain('scroller');
+  expect(choices).not.toContain('immersive');
   expect(choices).not.toContain('colourful');
   const read = (file: string) => readFileSync(resolve(__dirname, '../..', file), 'utf8');
   expect(read('screens/auth/OnboardingScreen.tsx')).toContain('!isBuildingTheme(value)');
