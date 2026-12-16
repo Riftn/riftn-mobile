@@ -1,4 +1,23 @@
 {
+  "downloads": {
+    "title": "التنزيلات",
+    "saving": "جارٍ حفظ «{{title}}»",
+    "preparingTitle": "جارٍ تجهيز «{{title}}»",
+    "savingMany_one": "جارٍ حفظ {{count}} فيديو · المتبقي {{left}}",
+    "savingMany_other": "جارٍ حفظ {{count}} فيديوهات · المتبقي {{left}}",
+    "saved": "تم الحفظ في الصور",
+    "failed": "تعذّر حفظ الفيديو",
+    "failedMany_one": "تعذّر حفظ {{count}} فيديو",
+    "failedMany_other": "تعذّر حفظ {{count}} فيديوهات",
+    "retry": "إعادة المحاولة",
+    "open": "فتح",
+    "cancel": "إلغاء التنزيل",
+    "dismiss": "إغلاق",
+    "showAll": "عرض كل التنزيلات",
+    "waiting": "في الانتظار",
+    "preparing": "جارٍ التجهيز",
+    "size": "{{received}} من {{total}} ميغابايت"
+  },
   "insights": {
     "boardTitle": "مهام المجتمع",
     "boardIntro": "ما نسعى إليه معًا. عند إنجاز مهمة، تبدأ المهمة التالية.",
