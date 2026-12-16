@@ -38,7 +38,7 @@ it('queues a quote without a wallet mint choice or a required signing leg', () =
   const hook = useUploadPost();
   expect(hook.enqueueQuoteJob({ bodyText: 'My quote', description: 'My quote', categories: [],
     pickedVideo: null, pickedAudio: null, pickedImages: [], coverUri: null, thumbnailUri: null, quotedTokenId: 7 })).toBe(true);
-  expect(queued()).toMatchObject({ isQuote: true, mintOptOut: true, quotedTokenId: 7, walletAddress: '0xaccount' });
+  expect(queued()).toMatchObject({ isQuote: true, mintOptOut: true, quotedTokenId: 7, walletAddress: '0xaccount', payload: { description: 'My quote' } });
 });
 
 it('posts an off-chain entity share without requiring gas on the current network', () => {
