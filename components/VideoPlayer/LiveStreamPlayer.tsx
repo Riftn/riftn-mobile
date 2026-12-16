@@ -121,7 +121,7 @@ import { ShareLinks } from "../../navigation/linking.config";
 import { videoNeedsAccess } from "../../libs/video-access";
 import LiveWhosHereSheet from "../LiveViewer/LiveWhosHereSheet";
 import LiveRotateButton from "../LiveViewer/LiveRotateButton";
-import LiveWatchPanel, { livePanelWidth } from "../LiveViewer/LiveWatchPanel";
+import LiveWatchPanel, { liveChatInset, livePanelWidth } from "../LiveViewer/LiveWatchPanel";
 import LiveClearedChat from "../LiveViewer/LiveClearedChat";
 import { useLiveAudience } from "../../hooks/useLiveAudience";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -2041,7 +2041,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   );
   const roomIndex = rooms.findIndex((room) => room.streamId === streamId);
   const [landscape, setLandscape] = useState(false);
-  const coverPortrait = !landscape && isLiveEffective && !isEndedEffective &&
+  const { width, height } = useWindowDimensions();
+  const panelWidth = livePanelWidth(width, videoSize);
+  const coverPortrait = !panelWidth && !landscape && isLiveEffective && !isEndedEffective &&
     videoSize.width > 0 && videoSize.height > videoSize.width;
   const canSwitch = browseLive && !landscape && rooms.length > 1 && roomIndex >= 0;
   useEffect(() => {
@@ -2083,8 +2085,6 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     });
   }, [canSwitch, chromeHidden, navigation, roomIndex, rooms]);
 
-  const { width, height } = useWindowDimensions();
-  const panelWidth = livePanelWidth(width);
   const [closedRoom, setClosedRoom] = useState<string | null>(null);
   const roomKey = String(streamId ?? tokenId ?? "");
   const panelOpen = panelWidth > 0 && closedRoom !== roomKey;
@@ -3075,6 +3075,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 
       {panelWidth > 0 && (
         <LiveWatchPanel width={panelWidth} open={panelOpen}
+          verticalInset={liveChatInset(pictureWidth, viewportHeight || height, videoSize, !!coverPortrait)}
           onOptions={() => setShowOptionsMenu(true)}
           onToggle={togglePanel}>
           {conversation}
