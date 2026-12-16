@@ -100,6 +100,12 @@ export default function CompareScreen() {
               <Pressable accessibilityRole="link" onPress={() => { void openExternalLink('https://riftn.com/guides/bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy'); }} style={styles.link}>
                 <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('creatorGuide', 'Compare feeds and creator income')}</Text>
               </Pressable>
+              <Pressable accessibilityRole="link" onPress={() => { void openExternalLink('https://riftn.com/guides/riftn-vs-hive-blog-vs-3speak-creator-rewards'); }} style={styles.link}>
+                <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('rewardsGuide', 'Compare creator rewards on Riftn, Hive Blog and 3Speak')}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="link" onPress={() => { void openExternalLink('https://riftn.com/guides/social-networks-with-chronological-feeds-2026'); }} style={styles.link}>
+                <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('timelineGuide', 'Find a chronological feed')}</Text>
+              </Pressable>
               <Pressable accessibilityRole="link" onPress={() => { void openExternalLink('https://riftn.com/guides/protect-your-live-community'); }} style={styles.link}>
                 <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('protectGuide', 'Check why a stream disappeared')}</Text>
               </Pressable>
