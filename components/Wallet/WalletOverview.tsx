@@ -205,7 +205,8 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           </>}
         </View>
         {peerAddress && <View style={s.sectionGap}>
-          <KitButton variant="quiet" label={t('wallet.peer.title', { defaultValue: 'Buy USDC with Peer' }) + ' · Base'} onPress={() => setPeerOwner(peerAddress)} />
+          <KitButton variant="quiet" label={t('wallet.peer.title', { defaultValue: 'Buy USDC with Peer' }) + ' · Base'} onPress={onBuy} />
+          <KitButton variant="quiet" label={t('wallet.peer.more', { defaultValue: 'All payment methods' }) + ' ↗'} onPress={() => setPeerOwner(peerAddress)} />
         </View>}
         {DIGITAL_PURCHASES_ENABLED && !!riftCredits && (riftCredits.balance > 0 || riftCredits.received > 0) && (
           <View style={s.sectionGap}>
