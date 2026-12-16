@@ -242,8 +242,8 @@ function Overview({ data, onSource, onWallet }: { data: EarningsSummary; onSourc
         <Change now={data.totals.net} before={data.previous?.net} />
         <View style={styles.grid}>
           <Tile label={t("earnings.gross", { defaultValue: "Gross" })} value={money(data.totals.gross)} sub={t("earnings.payments", { n: formatCount(data.totals.count), defaultValue: "{{n}} payments" })} />
-          <Tile label={t("earnings.fees", { defaultValue: "Riftn fees" })} value={`−${money(data.totals.fees)}`} sub={t("earnings.feesSub", { defaultValue: "by your badge tier" })} />
-          <Tile label={t("earnings.holders", { defaultValue: "To fraction holders" })} value={`−${money(data.totals.holders)}`} sub={t("earnings.holdersSub", { defaultValue: "their share of your posts" })} />
+          <Tile label={t("earnings.fees", { defaultValue: "Riftn fees" })} value={`${data.totals.fees ? "−" : ""}${money(data.totals.fees)}`} sub={t("earnings.feesSub", { defaultValue: "by your badge tier" })} />
+          <Tile label={t("earnings.holders", { defaultValue: "To fraction holders" })} value={`${data.totals.holders ? "−" : ""}${money(data.totals.holders)}`} sub={t("earnings.holdersSub", { defaultValue: "their share of your posts" })} />
           <Tile label={t("earnings.pending", { defaultValue: "Pending" })} value={money(data.totals.pending)} sub={t("earnings.pendingSub", { defaultValue: "not sent to you yet" })} />
           <Tile label={t("earnings.perDay", { defaultValue: "Average per day" })} value={money(perDay)} sub={t("earnings.perMonth", { amount: money(perDay * 30), defaultValue: "{{amount}} per 30 days" })} />
           <Tile label={t("earnings.supporters", { defaultValue: "People who paid" })} value={formatCount(data.totals.payers)} />
@@ -356,8 +356,8 @@ function TxRow({ tx, first }: { tx: EarningsTx; first: boolean }) {
       {open ? (
         <View style={styles.details}>
           {line(t("earnings.gross", { defaultValue: "Gross" }), money(tx.gross))}
-          {line(t("earnings.fees", { defaultValue: "Riftn fees" }), `−${money(tx.fee)}`)}
-          {line(t("earnings.holders", { defaultValue: "To fraction holders" }), `−${money(tx.holders)}`)}
+          {line(t("earnings.fees", { defaultValue: "Riftn fees" }), `${tx.fee ? "−" : ""}${money(tx.fee)}`)}
+          {line(t("earnings.holders", { defaultValue: "To fraction holders" }), `${tx.holders ? "−" : ""}${money(tx.holders)}`)}
           {line(t("earnings.net", { defaultValue: "Net" }), money(tx.net), true)}
           {line(t("earnings.paidTo", { defaultValue: "Paid to" }), tx.paidTo === "wallet" ? t("earnings.paidWallet", { defaultValue: "Your wallet" }) : t("earnings.paidBalance", { defaultValue: "Your Tokens balance" }))}
           {line(t("earnings.reference", { defaultValue: "Reference" }), tx.id)}

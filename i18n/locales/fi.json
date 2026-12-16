@@ -1,4 +1,7 @@
 {
+  "insights": {
+    "allMembers": "Kaikki jäsenet"
+  },
   "dmVideo": {
     "cover": "Kansikuva",
     "trim": "Leikkaa",
