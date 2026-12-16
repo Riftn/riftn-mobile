@@ -205,6 +205,7 @@ import { isAuthorBlocked, useBlockedAuthorsVersion } from "../libs/blocked-autho
 import LiveShortSlide from "../components/Shorts/LiveShortSlide";
 import ReelStillSlide from "../components/Shorts/ReelStillSlide";
 import { isReelSlide, isReelVideo, reelStillOf } from "../libs/profileReel";
+import { quoteTargetId } from "../libs/quoteComposer";
 import { ShareLinks } from "../navigation/linking.config";
 import { requestAudioFocus, releaseAudioFocus } from "../libs/audioFocus";
 import { requestFeedVideoFocus, releaseFeedVideoFocus } from "../libs/feedVideoFocus";
@@ -1711,16 +1712,18 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     else requireAuth(run);
   }, [tokenId, reposted, repostCount, engagementKey, requireAuth, t, viewerSignedIn]);
 
+  const quoteId = quoteTargetId(tokenId, isPublicShort, (item as any).quotePolicy, isOwnShort);
   const handleQuote = useCallback(() => {
+    if (quoteId == null) return;
     const go = () => {
       navigation.navigate(ScreenNames.Upload, {
-        quotedTokenId: tokenId,
+        quotedTokenId: quoteId,
         quotedPost: item as any,
       });
     };
     if (viewerSignedIn) go();
     else requireAuth(go);
-  }, [navigation, tokenId, item, requireAuth, viewerSignedIn]);
+  }, [navigation, quoteId, item, requireAuth, viewerSignedIn]);
 
   const handleCopyLink = useCallback(() => {
     if (tokenId == null) return;
@@ -3102,7 +3105,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
           onRepost={() => handleRepost(true)}
           onUndoRepost={() => handleRepost(false)}
           onQuote={handleQuote}
-          canQuote={isPublicShort && ((item as any).quotePolicy !== "nobody" || isOwnShort)}
+          canQuote={quoteId != null}
           canRepost={isPublicShort}
           onCopyLink={handleCopyLink}
           // As on a feed post: send this short straight into a conversation.
