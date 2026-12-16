@@ -14,6 +14,7 @@ import { useWebSocketApi } from "./WebSocketContext";
 import { DMSocketEvent } from "../services/enums/dm-socket-events.enum";
 import {
   dmActions,
+  dmState,
   hydrateDmFromStorage,
   useDmContacts,
   useDmMessages,
@@ -226,6 +227,16 @@ export const DMProvider: React.FC<{ children: React.ReactNode }> = ({ children }
       }),
     );
 
+    // A 1:1 chat deleted for both (by the other person, or by you on another
+    // device) leaves the saved list wherever you are in the app, not only
+    // while the Messages screen is open.
+    unsubs.push(
+      ws.on(DMSocketEvent.ConversationDeleted, (payload: { dmId?: string; forEveryone?: boolean }) => {
+        if (owner !== dmGeneration()) return;
+        if (payload?.forEveryone && payload.dmId) dmActions.removeConversation(payload.dmId);
+      }),
+    );
+
     unsubs.push(
       ws.on(DMSocketEvent.ForwardMessage, (payload: any) => {
         if (owner !== dmGeneration()) return;
@@ -316,10 +327,13 @@ export const DMProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     setContactsLoading(true);
     setContactsError(null);
     try {
+      const before = Object.keys(dmState.contactsById);
       const contacts = await getContactsByAddress(address);
       if (owner !== dmGeneration()) return;
       if (Array.isArray(contacts)) {
         dmActions.upsertContacts(contacts);
+        // The server's list is the whole list, so anything it left out is gone.
+        dmActions.pruneContacts(before, contacts.map((c) => c._id));
         // The embedded previews are the newest lines of each thread; open the
         // encrypted ones now that the contact rows (and so the peers) are known.
         await Promise.all(

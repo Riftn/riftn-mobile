@@ -4532,6 +4532,16 @@
     "returnHome": "Return Home"
   },
   "profile": {
+    "ownerQueue": {
+      "scheduledEmpty": "Schedule a post while making it and it waits here until it goes out. Only you can see it.",
+      "scheduledEmptyTitle": "Nothing scheduled",
+      "keepEditing": "Keep editing",
+      "savedAt": "Saved {{when}}",
+      "draftsEmpty": "Posts you save for later wait here. Only you can see them.",
+      "onlyYou": "Only you can see this"
+    },
+    "tabScheduled": "Scheduled",
+    "tabDrafts": "Drafts",
     "sortMostLiked": "Most liked",
     "sortMostViewed": "Most viewed",
     "sortOldest": "Oldest",
@@ -9858,6 +9868,7 @@
   },
   "dm": {
     "trayAsk": "Ask @assistant",
+    "chatDeletedForBoth": "This chat was deleted",
     "videoNotePlay": "Play video note",
     "videoNotePause": "Pause video note",
     "videoNoteFailed": "This video note can't play",

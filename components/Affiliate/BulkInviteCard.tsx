@@ -13,6 +13,7 @@ import SkeletonBlock from "../Feed/SkeletonBlock";
 import { KitButton, PageEmpty, PageSection, useKitColors } from "../page/PageKit";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { appLocale } from "../../libs/date.util";
+import { useAppTheme } from "../../context/ThemeContext";
 import {
   AFFILIATE_INVITE_MAX,
   loadAffiliateInvites,
@@ -38,6 +39,9 @@ function shortDate(iso: string | null): string {
 export default function BulkInviteCard({ senderName, focusKey }: { senderName: string | null; focusKey: number }) {
   const { t, i18n } = useTranslation();
   const kit = useKitColors();
+  // Status red is not a grey, so System Light leaves it alone: pick the ink that reads on white.
+  const { isLight } = useAppTheme();
+  const errorInk = isLight ? styles.errorLight : styles.error;
   const [state, setState] = useState<AffiliateInviteState | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [text, setText] = useState("");
@@ -116,7 +120,7 @@ export default function BulkInviteCard({ senderName, focusKey }: { senderName: s
         <>
           <View style={styles.labelRow}>
             <Text style={styles.fieldLabel}>{t("affiliateInvite.fieldLabel")}</Text>
-            <Text style={[styles.fieldLabel, tooMany && styles.error]}>
+            <Text style={[styles.fieldLabel, tooMany && errorInk]}>
               {t("affiliateInvite.counter", { n: count, max: AFFILIATE_INVITE_MAX })}
             </Text>
           </View>
@@ -140,11 +144,11 @@ export default function BulkInviteCard({ senderName, focusKey }: { senderName: s
             {t("affiliateInvite.rules")}
           </Text>
           {parsed.invalid.length > 0 && (
-            <Text style={[styles.sub, styles.error]}>{t("affiliateInvite.invalid", { list: parsed.invalid.slice(0, 3).join(", ") })}</Text>
+            <Text style={[styles.sub, errorInk]}>{t("affiliateInvite.invalid", { list: parsed.invalid.slice(0, 3).join(", ") })}</Text>
           )}
-          {tooMany && <Text style={[styles.sub, styles.error]}>{t("affiliateInvite.tooMany", { max: AFFILIATE_INVITE_MAX })}</Text>}
+          {tooMany && <Text style={[styles.sub, errorInk]}>{t("affiliateInvite.tooMany", { max: AFFILIATE_INVITE_MAX })}</Text>}
           {overToday && (
-            <Text style={[styles.sub, styles.error]}>
+            <Text style={[styles.sub, errorInk]}>
               {remaining > 0 ? t("affiliateInvite.overToday", { n: remaining }) : t("affiliateInvite.limitReached")}
             </Text>
           )}
@@ -214,7 +218,7 @@ export default function BulkInviteCard({ senderName, focusKey }: { senderName: s
             </View>
           )}
           {visible < invites.length && (
-            <Pressable style={styles.showMore} onPress={() => setVisible((v) => v + LIST_PAGE_SIZE)} accessibilityRole="button">
+            <Pressable style={({ pressed }) => [styles.showMore, pressed && styles.pressed]} onPress={() => setVisible((v) => v + LIST_PAGE_SIZE)} accessibilityRole="button">
               <Text style={styles.showMoreText}>{t("affiliateInvite.showMore", { n: invites.length - visible })}</Text>
             </Pressable>
           )}
@@ -228,6 +232,7 @@ const styles = StyleSheet.create({
   sub: { color: "#A1A1AA", fontSize: 12.5, lineHeight: 18, marginTop: 8 },
   sectionSub: { marginTop: -6 },
   error: { color: "#F87171" },
+  errorLight: { color: "#991B1B" },
   skeleton: { height: 148, borderRadius: 10, marginTop: 12, backgroundColor: "rgba(255,255,255,0.08)" },
   labelRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 12, marginBottom: 6 },
   fieldLabel: { color: "#A1A1AA", fontSize: 12, fontWeight: "600" },
@@ -263,6 +268,7 @@ const styles = StyleSheet.create({
   rowEmail: { flex: 1, color: "#E4E4E7", fontSize: 13 },
   rowJoined: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
   rowInvited: { color: "#A1A1AA", fontSize: 12 },
-  showMore: { alignItems: "center", paddingVertical: 12, marginTop: 4 },
+  showMore: { alignItems: "center", justifyContent: "center", minHeight: 44, paddingVertical: 12, marginTop: 4 },
+  pressed: { opacity: 0.85 },
   showMoreText: { color: "#A1A1AA", fontSize: 13, fontWeight: "600" },
 });
