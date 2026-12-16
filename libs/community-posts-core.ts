@@ -1,22 +1,6 @@
 export type CommunityPostShare = { token_id: number; shared_by: string; created_at: string };
 
-export function communityPostTarget(input: string): { tokenId?: string; newPostId?: string } | null {
-  const direct = validCommunityPostId(input.trim());
-  if (direct) return { tokenId:direct };
-  try {
-    const url = new URL(input.startsWith('/') ? input : /^https?:\/\//i.test(input) ? input : `https://${input}`, 'https://dehub.io');
-    if (!['https:','http:'].includes(url.protocol) || !['riftn.com','www.riftn.com','dehub.io','www.dehub.io','legacy.dehub.io'].includes(url.hostname.toLowerCase())) return null;
-    const match = url.pathname.match(/^\/(?:app\/)?(post|posts|video|newpost)\/(\d+)\/?$/);
-    const id = validCommunityPostId(match?.[2]);
-    return match && id ? match[1]==='newpost' ? {newPostId:id} : {tokenId:id} : null;
-  } catch { return null; }
-}
-
-export function validCommunityPostId(value: unknown): string | null {
-  const raw = String(value ?? '');
-  const id = Number(raw);
-  return /^\d+$/.test(raw) && Number.isSafeInteger(id) && id > 0 ? String(id) : null;
-}
+export { parsePostTarget as communityPostTarget, validPostId as validCommunityPostId } from './post-target';
 
 /** Resolve originals in small batches; one deleted post must not hide the rest. */
 export async function resolveCommunityPosts<T>(ids: string[], fetchPost: (id: string) => Promise<T>): Promise<T[]> {
