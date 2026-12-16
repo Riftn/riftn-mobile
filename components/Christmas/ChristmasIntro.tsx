@@ -15,6 +15,7 @@ import { getAppPrefs } from "../../hooks/useAppPrefs";
 import { christmasIntroDue, christmasIntroPlan } from "../../libs/christmasIntro";
 import { IS_APP_STORE_BUILD } from "../../config/storefront";
 import { riftnMoveIntroShownThisOpen } from "../common/RiftnMoveIntro";
+import { claimChristmasIntroOnce } from "./christmasSeen";
 
 const PLAY_MS = 5000;
 const FADE_MS = 350;
@@ -91,6 +92,7 @@ export default function ChristmasIntro() {
       // The once-per-install DeHub to Riftn jump owns this open when it plays.
       const moveSeen = IS_APP_STORE_BUILD ? "1" : await AsyncStorage.getItem("riftn.moveIntro.v1.seen").catch(() => "1");
       if (cancelled || riftnMoveIntroShownThisOpen() || moveSeen !== "1") return;
+      if (!(await claimChristmasIntroOnce()) || cancelled) return;
       shownThisOpen = true;
       setVisible(true);
     };

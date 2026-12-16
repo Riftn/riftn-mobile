@@ -18,6 +18,28 @@ export function christmasIntroDue(now: Date, enabled: boolean): boolean {
   return enabled && isDecember(now);
 }
 
+/** The account flag in `customs`, shared with web (src/lib/christmas-intro). */
+export const CHRISTMAS_INTRO_SEEN_FIELD = 'xmasIntroSeen';
+/** This phone's mark, set the moment the intro starts. Holds the year. */
+export const CHRISTMAS_INTRO_SEEN_KEY = 'riftn.xmasIntroSeen';
+
+/** The season a "seen" mark belongs to: the local year, so next December plays once more. */
+export function christmasSeason(now: Date = new Date()): string {
+  return String(now.getFullYear());
+}
+
+/** A stored device mark or account value counts for this season only. */
+export function christmasIntroSeenValue(value: unknown, now: Date = new Date()): boolean {
+  return value != null && String(value) === christmasSeason(now);
+}
+
+export function christmasIntroSeenOnAccount(
+  customs: Record<string, unknown> | null | undefined,
+  now: Date = new Date(),
+): boolean {
+  return christmasIntroSeenValue(customs?.[CHRISTMAS_INTRO_SEEN_FIELD], now);
+}
+
 /** Use the local calendar, including on devices either side of UTC midnight. */
 export function christmasIntroPlan(now: Date) {
   const day = now.getDate();
