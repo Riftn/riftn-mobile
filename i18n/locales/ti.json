@@ -5044,6 +5044,7 @@
     "requestOptions": "ኣማራጺታት ሕተታ",
     "deviceInfoNoErrors": "ወላሓደ",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} ዝተዘርግሑ ({{sp}}) · {{votes}} ደገፍቲ ድምጺ ({{vp}}) · {{comments}} ርእይቶታት ({{cp}}) · {{replies}} መልስታት Build ({{rp}})",
       "commentCap": "ኣስተያየታት ኣብ ነፍሲ ወከፍ ግዜ ክሳብ {{n}} ነጥቢ የኽስብ። መልስታት ኣብ ልዕሊኡ ይውሰኻ፣ ንነፍሲ ወከፍ Build ክሳብ {{r}} ነጥቢ።",
       "showEveryone_other": "ኩሎም {{count}} ሃነጽቲ ኣርእይ",
       "showEveryone_one": "{{count}} ሃናጺ ኣርእይ",

@@ -5088,6 +5088,7 @@
     "requestOptions": "მოთხოვნის ვარიანტები",
     "deviceInfoNoErrors": "არცერთი",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} გამოქვეყნებული ({{sp}}) · {{votes}} მხარდაჭერა ({{vp}}) · {{comments}} კომენტარი ({{cp}}) · {{replies}} Build პასუხი ({{rp}})",
       "commentCap": "კომენტარებით ყოველ პერიოდში {{n}} ქულამდე შეგიძლიათ დააგროვოთ. Build-ზე პასუხების შექმნით დამატებითი ქულები გროვდება — თითო Build-ზე {{r}} ქულამდე.",
       "showEveryone_other": "ყველა {{count}} მშენებლის ჩვენება",
       "showEveryone_one": "აჩვენე {{count}} შემქმნელი",

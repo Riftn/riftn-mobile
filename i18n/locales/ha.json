@@ -5027,6 +5027,7 @@
     "requestOptions": "Neman zaɓuɓɓuka",
     "deviceInfoNoErrors": "Babu",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} an fitar ({{sp}}) · {{votes}} ƙuri'un goyon baya ({{vp}}) · {{comments}} sharhi ({{cp}}) · {{replies}} amsoshin Build ({{rp}})",
       "commentCap": "Ana samun maki har zuwa {{n}} a kowane lokaci ta hanyar yin sharhi. Amsoshin Build suna ƙara ƙarin maki, har zuwa {{r}} maki ga kowane Build.",
       "showEveryone_other": "Nuna duk masu gini {{count}}",
       "showEveryone_one": "Nuna {{count}} mai gini",

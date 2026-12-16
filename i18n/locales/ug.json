@@ -5043,6 +5043,7 @@
     "requestOptions": "تاللانمىلارنى سوراش",
     "deviceInfoNoErrors": "يوق",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} ئېلان قىلىندى ({{sp}}) · {{votes}} قوللاش بېلىتى ({{vp}}) · {{comments}} باھا ({{cp}}) · {{replies}} Build جاۋابى ({{rp}})",
       "commentCap": "ئىنكاسلار ھەر بىر مەزگىلدە ئەڭ كۆپ بولغاندا {{n}} نومۇرغا ئېرىشىدۇ. قۇرۇلۇشقا بېرىلگەن جاۋابلار بۇنىڭ ئۈستىگە قوشۇلىدۇ، ھەر بىر قۇرۇلۇش ئۈچۈن ئەڭ كۆپ بولغاندا {{r}} نومۇر.",
       "showEveryone_other": "بارلىق {{count}} قۇرغۇچىلارنى كۆرسەت",
       "showEveryone_one": "{{count}} قۇرغۇچىنى كۆرسەت",

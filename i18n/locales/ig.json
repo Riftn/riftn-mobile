@@ -5030,6 +5030,7 @@
     "requestOptions": "Arịrịọ nhọrọ",
     "deviceInfoNoErrors": "Ọ dịghị ihe",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} ewepụtara ({{sp}}) · {{votes}} votu nkwado ({{vp}}) · {{comments}} nkọwa ({{cp}}) · {{replies}} azịza Build ({{rp}})",
       "commentCap": "Nkwupụta na-enweta ihe ruru {{n}} isi n’oge ọ bụla. Azịza Build na-agbakwụnye isi ọzọ, ruo ihe ruru {{r}} isi kwa Build.",
       "showEveryone_other": "Gosi ndị niile na-ewu {{count}}.",
       "showEveryone_one": "Gosi {{count}} onye na-ewu ụlọ",

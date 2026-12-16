@@ -5031,6 +5031,7 @@
     "requestOptions": "Опции за заявка",
     "deviceInfoNoErrors": "Нито едно",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} публикувани ({{sp}}) · {{votes}} гласа за ({{vp}}) · {{comments}} коментара ({{cp}}) · {{replies}} отговора в Build ({{rp}})",
       "commentCap": "Коментарите носят до {{n}} точки за период. Отговорите в Build се броят допълнително, до {{r}} точка за Build.",
       "showEveryone_other": "Покажи всички {{count}} строители",
       "showEveryone_one": "Покажи {{count}} строителя",

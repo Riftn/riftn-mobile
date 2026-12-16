@@ -5042,6 +5042,7 @@
     "requestOptions": "Fursadaha codsiga",
     "deviceInfoNoErrors": "Midna",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} la sii daayay ({{sp}}) · {{votes}} codad taageero ({{vp}}) · {{comments}} faallooyin ({{cp}}) · {{replies}} jawaabaha Build ({{rp}})",
       "commentCap": "Faallooyinku waxay kasban karaan ilaa {{n}} dhibcood muddada kasta. Jawaabaha Build-ku waxay ku darsamayaan dhibcahaas, ilaa {{r}} dhibic Build kasta.",
       "showEveryone_other": "Muuji dhammaan {{count}} dhisayaasha",
       "showEveryone_one": "Muuji {{count}} dhise",

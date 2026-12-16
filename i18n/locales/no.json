@@ -5044,6 +5044,7 @@
     "requestOptions": "Forespørselsalternativer",
     "deviceInfoNoErrors": "Ingen",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} publisert ({{sp}}) · {{votes}} oppstemmer ({{vp}}) · {{comments}} kommentarer ({{cp}}) · {{replies}} Build-svar ({{rp}})",
       "commentCap": "Kommentarer gir opptil {{n}} poeng per periode. Byggsvar gir ekstra poeng, opptil {{r}} poeng per bygg.",
       "showEveryone_other": "Vis alle {{count}} byggere",
       "showEveryone_one": "Vis {{count}}-byggeren",
