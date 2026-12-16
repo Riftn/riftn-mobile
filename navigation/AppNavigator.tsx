@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import { useUser } from "../context/AuthContext";
 import { getAvatarUrl } from "../libs/misc";
 import { warmFeedImage } from "../components/common/SmartImage";
@@ -21,7 +21,7 @@ import { storefrontRoute, tokenRoute } from "../components/common/StorefrontGate
 import AppWideTabBar from "./AppWideTabBar";
 import TeamSessionPill from "../components/TeamSessionPill";
 import { navigationRef } from "../App";
-import { noteNavigationAction, notePageBackCancelled, notePageLeaving, notePageShown, onNavigationState, subscribePageEvents } from "../libs/returnTrip";
+import { noteNavigationAction, notePageBackCancelled, notePageLeaving, notePageShown, onNavigationState, subscribePageEvents, takePeekCancel } from "../libs/returnTrip";
 import { TabBarHideProvider } from "../context/TabBarHideContext";
 import ChatRouteShell from "../components/DM/ChatRouteShell";
 import CoveredPageFade from "./CoveredPageFade";
@@ -529,9 +529,11 @@ function AppNavigatorContent() {
           name={ScreenNames.GovernanceProposal}
           getComponent={() => storefrontRoute(deferredScreen('../screens/GovernanceProposalScreen#default', () => require("../screens/GovernanceProposalScreen").default), (p) => `/app/governance/${encodeURIComponent(String(p?.proposalId ?? ""))}`)}
         />
+        {/* Read-only on iOS (DaoScreen hides contributing), so riftn.com/dao
+            links that open the app land on the real page, not a dead end. */}
         <Stack.Screen
           name={ScreenNames.Dao}
-          getComponent={() => storefrontRoute(deferredScreen('../screens/DaoScreen#default', () => require("../screens/DaoScreen").default), "/dao")}
+          getComponent={() => deferredScreen('../screens/DaoScreen#default', () => require("../screens/DaoScreen").default)}
         />
         {/* Public: the ladder is worth reading before you hold a badge, which
             is the whole point of the screen. Not in the App Store build, where
@@ -990,14 +992,47 @@ const MENU_TRIP_LISTENERS = ({ route }: { route: { key: string } }) => ({
 });
 
 /**
+ * iPhone swipes back from anywhere on the page, so a small sideways drag
+ * (chip rows, selecting text) starts a back swipe that is then let go. The
+ * menu used to cover the page the moment any swipe started and vanish when
+ * it was let go, which read as the page jumping to the menu and back. It now
+ * comes up only once a swipe has lasted a moment.
+ */
+const MENU_PEEK_DELAY_MS = 450;
+
+/**
  * Back from a page the menu (or the nav bar over Settings) opened goes back
  * there instead of Home: see libs/returnTrip.
  */
 function useReturnTrips(openDrawer: () => void, closeDrawer: () => void) {
-  useEffect(() => subscribePageEvents((event) => {
-    if (event.kind === "back-start") openDrawer();
-    else if (event.kind === "back-cancel") closeDrawer();
-  }), [openDrawer, closeDrawer]);
+  const peekTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearPeek = useCallback(() => {
+    if (peekTimer.current) clearTimeout(peekTimer.current);
+    peekTimer.current = null;
+  }, []);
+  useEffect(() => {
+    const off = subscribePageEvents((event) => {
+      if (event.kind === "back-start") {
+        clearPeek();
+        peekTimer.current = setTimeout(() => {
+          peekTimer.current = null;
+          openDrawer();
+        }, MENU_PEEK_DELAY_MS);
+      } else if (event.kind === "back-cancel") {
+        if (peekTimer.current) {
+          // Let go before the menu showed: nothing to close.
+          clearPeek();
+          takePeekCancel();
+        } else {
+          closeDrawer();
+        }
+      }
+    });
+    return () => {
+      off();
+      clearPeek();
+    };
+  }, [openDrawer, closeDrawer, clearPeek]);
   useEffect(() => {
     const offAction = navigationRef.addListener("__unsafe_action__", (e: any) => {
       noteNavigationAction(e?.data?.action?.type, e?.data?.noop);
@@ -1006,6 +1041,7 @@ function useReturnTrips(openDrawer: () => void, closeDrawer: () => void) {
       if (!navigationRef.isReady()) return;
       const origin = onNavigationState(navigationRef.getRootState() as any);
       if (!origin) return;
+      clearPeek();
       if (origin.kind === "menu") openDrawer();
       else (navigationRef.navigate as (name: string, params?: Record<string, unknown>) => void)(origin.name, origin.params);
     });
@@ -1013,7 +1049,7 @@ function useReturnTrips(openDrawer: () => void, closeDrawer: () => void) {
       offAction();
       offState();
     };
-  }, [openDrawer]);
+  }, [openDrawer, clearPeek]);
 }
 
 /**

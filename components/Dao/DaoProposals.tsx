@@ -423,7 +423,7 @@ export default function DaoProposals({ focusedId }: { focusedId?: string } = {})
     <>
       <PageSection
         title={t("copy.554f86eedd6d", { defaultValue: "DAO proposals" })}
-        action={<KitButton variant="quiet" label={t("copy.1cbd9e713d93", { defaultValue: "Propose" })} onPress={() => requireAuth(() => setProposeOpen(true))} />}
+        action={DIGITAL_PURCHASES_ENABLED ? <KitButton variant="quiet" label={t("copy.1cbd9e713d93", { defaultValue: "Propose" })} onPress={() => requireAuth(() => setProposeOpen(true))} /> : undefined}
       >
         <Text style={[styles.faint, { marginBottom: 10 }]}>
           {t("copy.37bd766fa812", { defaultValue: "Anyone can propose. Contributors accept or reject with their recorded contribution weight." })}
