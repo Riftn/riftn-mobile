@@ -120,7 +120,11 @@ const PostResolverScreen: React.FC = () => {
     if (tokenId && !/^\d+$/.test(tokenId) && !/^[a-f\d]{24}$/i.test(tokenId) && /[a-z]/i.test(tokenId)) {
       const resolved = await resolveArticleSlug(tokenId);
       if (resolved) {
-        navigation.replace(ScreenNames.FeedDetail, { tokenId: String(resolved.tokenId), commentId });
+        const target = String(resolved.tokenId);
+        const { peekPendingChatLink, setPendingChatLink } = await import('../libs/chatMessageLink');
+        const jump = peekPendingChatLink(`stream:${tokenId}`);
+        if (jump) setPendingChatLink({ kind: 'stream', tokenId: target }, jump.messageId);
+        await openPost(target, commentId);
       } else {
         logger.warn("Article slug did not resolve — going home", { tokenId });
         toastError(t("common.postNotFound"));
