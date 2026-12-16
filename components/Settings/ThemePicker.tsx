@@ -21,8 +21,8 @@ import {
 } from 'react-native';
 import { Image } from 'expo-image';
 import { Asset } from 'expo-asset';
-import { SvgXml } from 'react-native-svg';
-import { winterSky, winterSwatch } from '../../theme/winterSky';
+import winterPreview from '../../assets/winter/preview.json';
+import { winterSwatch } from '../../theme/winterSky';
 import { useTranslation } from 'react-i18next';
 import { scrollerColor } from '../../theme/scrollerColors';
 import { useAppTheme } from '../../context/ThemeContext';
@@ -83,7 +83,6 @@ export const RING: Partial<Record<AppThemeName, string>> = {
   hacker: '#39ff88',
 };
 
-const WINTER_SAMPLE = winterSky(true);
 const CARD_W = 112;
 const CARD_H = 164;
 const GAP = 12;
@@ -187,14 +186,9 @@ export const ThemeSample: React.FC<{
           backgroundColor: s.page,
         }}
       >
-        {value === 'winter' ? (
-          <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
-            <SvgXml xml={WINTER_SAMPLE} width="100%" height="100%" />
-          </View>
-        ) : null}
-        {s.image ? (
+        {s.image || value === 'winter' ? (
           <Image
-            source={previewUri ? { uri: previewUri } : s.image}
+            source={value === 'winter' ? winterPreview : previewUri ? { uri: previewUri } : s.image}
             contentFit="cover"
             style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
           />
