@@ -4374,6 +4374,16 @@
     "returnHome": "العودة للرئيسية"
   },
   "profile": {
+    "ownerQueue": {
+      "scheduledEmpty": "جدول منشورًا أثناء إنشائه وسينتظر هنا حتى يُنشر. أنت وحدك تراه.",
+      "scheduledEmptyTitle": "لا شيء مجدول",
+      "keepEditing": "متابعة التعديل",
+      "savedAt": "حُفظت {{when}}",
+      "draftsEmpty": "المنشورات التي تحفظها لوقت لاحق تنتظرك هنا. أنت وحدك تراها.",
+      "onlyYou": "أنت وحدك ترى هذا"
+    },
+    "tabScheduled": "المجدولة",
+    "tabDrafts": "المسودات",
     "sortMostLiked": "الأكثر إعجابًا",
     "sortMostViewed": "الأكثر مشاهدة",
     "sortOldest": "الأقدم",
@@ -9694,6 +9704,7 @@
   },
   "dm": {
     "trayAsk": "اسأل @assistant",
+    "chatDeletedForBoth": "تم حذف هذه الدردشة",
     "videoNotePlay": "تشغيل الرسالة المرئية",
     "videoNotePause": "إيقاف الرسالة المرئية مؤقتًا",
     "videoNoteFailed": "لا يمكن تشغيل هذه الرسالة المرئية",
