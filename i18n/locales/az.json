@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Bu aralığı müqayisə etmək üçün kifayət qədər tarixçə yoxdur", "total": "Cəmi", "previous": "Əvvəlki dövr", "change": "Əvvəlki dövrlə müqayisədə {{abs}} ({{pct}}%)", "compare": "Əvvəlki dövrlə müqayisə et"},
   "collected": {
     "removeShown": "{{name}}-ı pul kisəndən çıxar",
     "oldestFirst": "Ən köhnələr əvvəl",
@@ -8067,6 +8068,7 @@
     "noVoice": "Cihazınızda bu dil üçün səs yoxdur."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Alovlanır", "buzzing": "Coşqulu", "warming": "Qızışır", "quiet": "Sakit", "title": "İzdiham enerjisi"},
     "lowerHand": "Əlini aşağı sal",
     "raiseHand": "Əlini qaldır",
     "join": "Qoşul",
@@ -8935,6 +8937,7 @@
       "title": "Gəlirin hara getdiyi"
     },
     "chart": {
+      "visitors": "ziyarətçi",
       "daily": "Gündəlik ziyarətçi",
       "dailyHint": "gündəlik unikal ziyarətçi",
       "empty": "Bu dövr üçün hələ məlumat yoxdur"

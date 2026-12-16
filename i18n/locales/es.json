@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "No hay suficiente historial para comparar este rango", "total": "Total", "previous": "Período anterior", "change": "{{abs}} ({{pct}}%) frente al período anterior", "compare": "Comparar con el período anterior"},
   "downloads": {
     "title": "Descargas",
     "saving": "Guardando «{{title}}»",
@@ -7485,6 +7486,7 @@
     "filedOn": "Abierto el {{date}}"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "En llamas", "buzzing": "Animado", "warming": "Calentando", "quiet": "Tranquilo", "title": "Energía del público"},
     "lowerHand": "Bajar la mano",
     "raiseHand": "Levantar la mano",
     "join": "Unirse",
@@ -8493,6 +8495,7 @@
       "activeHint": "activo"
     },
     "chart": {
+      "visitors": "visitantes",
       "daily": "Visitantes por día",
       "dailyHint": "visitantes únicos por día",
       "empty": "Aún no hay datos para este periodo"

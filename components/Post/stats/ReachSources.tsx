@@ -81,10 +81,21 @@ export function DayStepper({ label, value, min, max, onChange }: { label: string
   );
 }
 
-export default function ReachSources({ stats, range }: { stats: Pick<PostStats, "sources" | "engaged" | "daily">; range: ReachRangeId }) {
+export default function ReachSources({ stats, range, custom: shared, onCustom }: {
+  stats: Pick<PostStats, "sources" | "engaged" | "daily">;
+  range: ReachRangeId;
+  /** The custom range, when the screen keeps one across tabs. */
+  custom?: CustomDays;
+  onCustom?: (next: CustomDays) => void;
+}) {
   const { t, i18n } = useTranslation();
   const days = stats.daily?.days ?? [];
-  const [custom, setCustom] = useState<CustomDays>(() => defaultCustomDays(days));
+  const [own, setOwn] = useState<CustomDays>(() => defaultCustomDays(days));
+  const custom = shared ?? own;
+  const setCustom = (next: CustomDays | ((c: CustomDays) => CustomDays)) => {
+    const value = typeof next === "function" ? next(custom) : next;
+    (onCustom ?? setOwn)(value);
+  };
   const w = useMemo(() => reachWindow(stats, range, custom), [stats, range, custom]);
   const sources = stats.sources;
   if (!sources || !w) return null;

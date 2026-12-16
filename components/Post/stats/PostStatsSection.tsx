@@ -4,7 +4,7 @@ import { tokenLabel } from '../../../libs/token-label';
  * can be told apart is split into members (signed in) and signed out. Same
  * sections as web's PostStatsPanel.
  */
-import React from "react";
+import React, { useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { formatPostDate } from "../../../i18n/post-timestamp";
@@ -16,11 +16,13 @@ import { getBestTimes, type PostStats, type PostWatchSummary } from "../../../se
 import { DIGITAL_PURCHASES_ENABLED } from "../../../config/storefront";
 import { TokenWord } from "../../common/TokenAmount";
 import { usePostStats } from "./PostStatsSheet";
-import ReachSources from "./ReachSources";
-import { rangeForDays, type StatsRange } from "../../../libs/reach-sources";
+import ReachSources, { DayStepper } from "./ReachSources";
+import { defaultCustomDays, rangeForDays, type StatsRange } from "../../../libs/reach-sources";
+import { lastIndexes, previousSlice, shiftDay, windowIndexes, type DayWindow } from "../../../libs/chart-compare";
+import { ChartChange, CompareToggle, TrendChart } from "../../charts/TrendChart";
 import EarningsDashboard from "./EarningsDashboard";
 import { asReaction, reactionMeta } from "../../../libs/reactions";
-import { AreaChart, BadgeBreakdown, ChartLegend, SplitBar, StatTile, StatsCard, TileGrid, VsUsual, fmt, fmtDuration, s } from "./StatsParts";
+import { BadgeBreakdown, SplitBar, StatTile, StatsCard, TileGrid, VsUsual, fmt, fmtDuration, s } from "./StatsParts";
 
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 const HOURS = ["00", "03", "06", "09", "12", "15", "18", "21"];
@@ -72,42 +74,112 @@ function weightedPeople(t: (k: string, o?: any) => string, people: number): stri
 /**
  * The picked date range. Overview shows viewers and likes with a per-day
  * chart; Earnings shows only the tips, so the two tabs never repeat each other.
+ * Each total carries its change against the same number of days just before.
  */
-function RangeSummary({ daily, postedAt, range, part }: { daily: NonNullable<PostStats["daily"]>; postedAt: string; range: StatsRange; part: "overview" | "earnings" }) {
-  const { t } = useTranslation();
-  const signedIn = sliceRange(daily.signedIn, range);
-  const signedOut = sliceRange(daily.signedOut, range);
+function RangeSummary({ daily, postedAt, range, custom, onCustom, part }: {
+  daily: NonNullable<PostStats["daily"]>;
+  postedAt: string;
+  range: StatsRange;
+  custom: DayWindow;
+  onCustom: (w: DayWindow) => void;
+  part: "overview" | "earnings";
+}) {
+  const { t, i18n } = useTranslation();
+  const [compare, setCompare] = useState(false);
+  const days = daily.days ?? [];
+  const len = Math.max(days.length, daily.signedIn?.length ?? 0);
+  const [start, end] = range === "custom"
+    ? (windowIndexes(days, custom) ?? ([len, len] as [number, number]))
+    : lastIndexes(len, range === "all" ? null : range === "24h" ? 1 : Number(range));
+  // The series starts on the post's own first day when the post is younger
+  // than it, so the days before that were truly zero rather than unknown.
+  const padBefore = !!days[0] && days[0] <= postedAt.slice(0, 10);
+  const cut = (list?: number[]) => (list ?? []).slice(start, end);
+  const before = (list?: number[]) => (range === "all" ? null : previousSlice(list ?? [], start, end, padBefore));
+  const signedIn = cut(daily.signedIn);
+  const signedOut = cut(daily.signedOut);
   const views = sum(signedIn) + sum(signedOut);
-  const likers = sum(sliceRange(daily.likes, range));
-  const likes = daily.likesWeighted ? Math.max(likers, sum(sliceRange(daily.likesWeighted, range))) : likers;
-  const tips = sum(sliceRange(daily.tips, range));
+  const prevIn = before(daily.signedIn);
+  const prevOut = before(daily.signedOut);
+  const prevViews = prevIn && prevOut ? sum(prevIn) + sum(prevOut) : null;
+  const likers = sum(cut(daily.likes));
+  const likes = daily.likesWeighted ? Math.max(likers, sum(cut(daily.likesWeighted))) : likers;
+  const prevLikersList = before(daily.likes);
+  const prevLikesList = daily.likesWeighted ? before(daily.likesWeighted) : prevLikersList;
+  const prevLikes = prevLikersList ? Math.max(sum(prevLikersList), prevLikesList ? sum(prevLikesList) : 0) : null;
+  const tips = sum(cut(daily.tips));
+  const prevTipsList = before(daily.tips);
+  const prevTips = prevTipsList ? sum(prevTipsList) : null;
   const olderThanSeries = Date.now() - new Date(postedAt).getTime() > 90 * 86_400_000;
-  const title = range === "all" ? t("postStats.rangeTitleAll") : t("postStats.rangeTitleDays", { n: range });
+  const shortDay = (d: string) => formatPostDate(new Date(`${d}T12:00:00Z`), i18n.language, { day: "numeric", month: "short" });
+  const longDay = (d: string) => formatPostDate(new Date(`${d}T12:00:00Z`), i18n.language, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const title = range === "all"
+    ? t("postStats.rangeTitleAll")
+    : range === "custom"
+      ? t("postStats.rangeTitleCustom", { from: shortDay(custom.from), to: shortDay(custom.to) })
+      : t("postStats.rangeTitleDays", { n: range });
   const note = range === "all" && olderThanSeries ? <Text style={s.sub}>{t("postStats.range90Note")}</Text> : null;
+  const noHistory = range !== "all" && prevViews == null ? <Text style={s.sub}>{t("charts.noPrevious")}</Text> : null;
+  const first = days[0] ?? custom.from;
+  const lastDay = days[days.length - 1] ?? custom.to;
+  const picker = range === "custom" && days.length ? (
+    <View style={{ flexDirection: "row", gap: 8 }}>
+      <DayStepper label={t("postStats.customFrom")} value={custom.from} min={first} max={custom.to} onChange={(from) => onCustom({ ...custom, from })} />
+      <DayStepper label={t("postStats.customTo")} value={custom.to} min={custom.from} max={lastDay} onChange={(to) => onCustom({ ...custom, to })} />
+    </View>
+  ) : null;
   if (part === "earnings") {
     if (!DIGITAL_PURCHASES_ENABLED) return null;
     return (
       <StatsCard title={title} aside={t("postStats.rangeTotals")}>
-        <StatTile label={t("postStats.rangeTips")} value={<>{tips.toLocaleString()} <TokenWord size={16} /></>} />
+        {picker}
+        <StatTile label={t("postStats.rangeTips")} value={<>{tips.toLocaleString()} <TokenWord size={16} /></>} sub={<ChartChange now={tips} before={prevTips} format={(n) => n.toLocaleString()} size={11} />} />
         {note}
       </StatsCard>
     );
   }
+  const dayList = days.slice(start, end);
+  const span = end - start;
   return (
     <StatsCard title={title} aside={t("postStats.rangeTotals")}>
+      {picker}
       <TileGrid cols={2}>
-        <StatTile label={t("postStats.rangeViewers")} value={fmt(views)} />
-        <StatTile label={t("postInfo.likes")} value={fmt(likes)} sub={daily.likesWeighted ? weightedPeople(t, likers) : undefined} />
+        <StatTile label={t("postStats.rangeViewers")} value={fmt(views)} sub={<ChartChange now={views} before={prevViews} format={fmt} size={11} />} />
+        <StatTile
+          label={t("postInfo.likes")}
+          value={fmt(likes)}
+          sub={(
+            <View style={{ gap: 2 }}>
+              {daily.likesWeighted ? <Text style={s.sub}>{weightedPeople(t, likers)}</Text> : null}
+              <ChartChange now={likes} before={prevLikes} format={fmt} size={11} />
+            </View>
+          )}
+        />
       </TileGrid>
       {views > 0 && signedIn.length > 1 ? (
         <>
-          <Text style={s.muted}>{t("postStats.perDayChart")}</Text>
-          <AreaChart series={[signedIn, signedOut]} height={80} />
-          <ChartLegend items={[{ label: t("postStats.members") }, { label: t("postStats.visitors"), faint: true }]} />
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+            <Text style={s.muted}>{t("postStats.perDayChart")}</Text>
+            {range !== "all" ? <CompareToggle on={compare} onChange={setCompare} disabled={prevViews == null} /> : null}
+          </View>
+          <TrendChart
+            height={96}
+            label={title}
+            format={fmt}
+            parts={[t("postStats.members"), t("postStats.visitors")]}
+            points={signedIn.map((v, i) => ({
+              tick: dayList[i] ? shortDay(dayList[i]) : "",
+              title: dayList[i] ? longDay(dayList[i]) : "",
+              values: [v, signedOut[i] ?? 0],
+            }))}
+            previous={compare && prevIn && prevOut ? prevIn.map((v, i) => v + (prevOut[i] ?? 0)) : null}
+            previousTitles={compare ? dayList.map((d) => longDay(shiftDay(d, -span))) : undefined}
+          />
         </>
       ) : views === 0 ? (
         <Text style={s.muted}>{t("postStats.rangeNoData")}</Text>
       ) : null}
+      {noHistory}
       {note}
     </StatsCard>
   );
@@ -191,6 +263,8 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
 }) {
   const { t, i18n } = useTranslation();
   const { data, isLoading, isError } = usePostStats(tokenId);
+  // One custom range for Overview and Reach, so switching tabs keeps it.
+  const [pickedDays, setPickedDays] = useState<DayWindow | null>(null);
   const best = useQuery({ queryKey: ["post-stats-best-times"], queryFn: getBestTimes, staleTime: 10 * 60_000, retry: false, enabled: part === "all" || part === "audience" });
   const show = (...parts: StatsPart[]) => part === "all" || parts.includes(part);
 
@@ -198,6 +272,9 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
   if (isError || !data) return null;
 
   const { reach, engagement, watching, followers, money, usual, hourly } = data;
+  const custom = pickedDays ?? defaultCustomDays(data.daily?.days ?? []);
+  const hourLabel = (i: number, opts: Intl.DateTimeFormatOptions) =>
+    formatPostDate(new Date(new Date(hourly.start).getTime() + i * 3_600_000), i18n.language, opts);
   const total = hourly.signedIn.map((v, i) => v + (hourly.signedOut[i] ?? 0));
   const peakIdx = total.indexOf(Math.max(...total));
   const peakAt = new Date(new Date(hourly.start).getTime() + peakIdx * 3_600_000);
@@ -225,12 +302,19 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
       {part === "earnings" && data.earnings ? (
         DIGITAL_PURCHASES_ENABLED ? <EarningsDashboard earnings={data.earnings} range={rangeForDays(range)} people={reach.people} /> : null
       ) : data.daily && (part === "overview" || part === "earnings") ? (
-        <RangeSummary daily={data.daily} postedAt={data.postedAt} range={rangeForDays(range)} part={part} />
+        <RangeSummary
+          daily={data.daily}
+          postedAt={data.postedAt}
+          range={part === "overview" && range !== "24h" ? range : rangeForDays(range)}
+          custom={custom}
+          onCustom={setPickedDays}
+          part={part}
+        />
       ) : null}
 
       {show("reach") ? (
       <>
-      {part === "reach" && data.sources ? <ReachSources stats={data} range={range} /> : null}
+      {part === "reach" && data.sources ? <ReachSources stats={data} range={range} custom={custom} onCustom={setPickedDays} /> : null}
       <StatsCard title={t("postStats.reach")}>
         <TileGrid cols={3}>
           {views != null ? (
@@ -257,8 +341,17 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
         title={t("postStats.first48")}
         aside={total[peakIdx] > 0 ? t("postStats.peak", { time: formatPostDate(peakAt, i18n.language, { weekday: "short", hour: "numeric" }), n: fmt(total[peakIdx]) }) : undefined}
       >
-        <AreaChart series={[hourly.signedIn, hourly.signedOut]} height={96} />
-        <ChartLegend items={[{ label: t("postStats.members") }, { label: t("postStats.visitors"), faint: true }]} />
+        <TrendChart
+          height={96}
+          label={t("postStats.first48")}
+          format={fmt}
+          parts={[t("postStats.members"), t("postStats.visitors")]}
+          points={hourly.signedIn.map((v, i) => ({
+            tick: hourLabel(i, { weekday: "short", hour: "numeric" }),
+            title: hourLabel(i, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }),
+            values: [v, hourly.signedOut[i] ?? 0],
+          }))}
+        />
       </StatsCard>
 
       {data.duration ? (
@@ -277,12 +370,18 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
               <StatTile label={t("postStats.totalWatch")} value={fmtTotalTime(watch.avgSeconds * watch.plays)} sub={t("postStats.totalWatchSub", { n: fmt(watch.plays) })} />
               <View style={s.inner}>
                 <Text style={s.muted}>{t("postStats.stillWatching")}</Text>
-                <AreaChart series={[watch.retention]} height={80} marker={watch.biggestDropAt != null ? Math.round(watch.biggestDropAt / 5) : null} />
-                <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                  <Text style={s.sub}>0:00</Text>
-                  <Text style={s.sub}>{fmtDuration(data.duration / 2)}</Text>
-                  <Text style={s.sub}>{fmtDuration(data.duration)}</Text>
-                </View>
+                <TrendChart
+                  height={80}
+                  label={t("postStats.stillWatching")}
+                  format={(v) => `${Math.round(v)}%`}
+                  parts={[t("postStats.stillWatching")]}
+                  legend={false}
+                  marker={watch.biggestDropAt != null ? Math.round(watch.biggestDropAt / 5) : null}
+                  points={watch.retention.map((v, i, all) => {
+                    const at = fmtDuration(all.length > 1 ? (i / (all.length - 1)) * (data.duration ?? 0) : 0);
+                    return { tick: at, title: at, values: [v] };
+                  })}
+                />
               </View>
               <View style={{ gap: 6 }}>
                 <View style={{ flexDirection: "row", gap: 12 }}>

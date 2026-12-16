@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Awukho umlando owanele wokuqhathanisa lolu hlu", "total": "Isamba", "previous": "Isikhathi esedlule", "change": "{{abs}} ({{pct}}%) uma kuqhathaniswa nesikhathi esedlule", "compare": "Qhathanisa nesikhathi esedlule"},
   "collected": {
     "removeShown": "Susa i-{{name}} esikhwameni sakho semali",
     "oldestFirst": "Okudala kakhulu kuqala",
@@ -8098,6 +8099,7 @@
     "noVoice": "Idivayisi yakho ayinalo izwi lalolu limi."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Kuvutha", "buzzing": "Kuyagubha", "warming": "Kuyashisa kancane", "quiet": "Kuthule", "title": "Amandla esixuku"},
     "lowerHand": "Yehlisa isandla",
     "raiseHand": "Phakamisa isandla",
     "join": "Joyina",
@@ -8966,6 +8968,7 @@
       "title": "Lapho imali engenayo iye khona"
     },
     "chart": {
+      "visitors": "izivakashi",
       "daily": "Izivakashi ngosuku",
       "dailyHint": "izivakashi ezihlukile ngosuku",
       "empty": "Ayikho idatha yale nkathi okwamanje"

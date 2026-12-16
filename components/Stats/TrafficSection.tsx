@@ -7,16 +7,18 @@
  * configured) and renders as its own state; a failed request hides the
  * section rather than taking the member numbers below it down too.
  */
-import React, { useMemo } from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import React, { useMemo, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import Svg, { Line, Polyline } from "react-native-svg";
 import { PageSection } from "../page/PageKit";
 import { getCountryFlag } from "../../libs/radio-browser";
 import { correctVisitors, smoothToday, summarizeTraffic, type SiteStatsBreakdownDay, type SiteStatsDay, type SiteStatsZone } from "../../libs/site-traffic";
 
 import { formatCount } from '../../libs/format-count';
+import { appLocale } from '../../libs/date.util';
+import { lastIndexes, previousSlice, windowIndexes, type DayWindow } from '../../libs/chart-compare';
+import { ChartChange, CompareToggle, TrendChart } from '../charts/TrendChart';
 const ENDPOINT = "https://riftn.com/api/stats";
 
 type SiteStats =
@@ -32,34 +34,25 @@ async function fetchSiteStats(): Promise<SiteStats> {
 
 const compact = (n: number) => formatCount(n);
 
-function VisitorsChart({ rows }: { rows: SiteStatsDay[] }) {
-  const { width } = useWindowDimensions();
-  const { t } = useTranslation();
-  const w = Math.max(260, width - 48);
-  const h = 150;
-  if (rows.length < 2) return <Text style={styles.empty}>{t("stats.chart.empty")}</Text>;
-  const max = Math.max(1, ...rows.map((r) => r.visitors));
-  const pts = rows.map((r, i) => `${(i / (rows.length - 1)) * w},${h - 8 - (r.visitors / max) * (h - 16)}`).join(" ");
-  return (
-    <View>
-      <Svg width={w} height={h}>
-        <Line x1="0" y1={h - 1} x2={w} y2={h - 1} stroke="#383A3D" />
-        <Polyline points={pts} fill="none" stroke="#F4F4F5" strokeWidth={2} />
-      </Svg>
-      <View style={styles.chartLabels}>
-        <Text style={styles.chartLabel}>{rows[0].date}</Text>
-        <Text style={styles.chartLabel}>{rows[rows.length - 1].date}</Text>
-      </View>
-    </View>
-  );
+function dayLabel(date: string, long = false): string {
+  try {
+    return new Date(`${date}T12:00:00Z`).toLocaleDateString(appLocale() || "en", long
+      ? { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }
+      : { day: "numeric", month: "short", timeZone: "UTC" });
+  } catch {
+    return date;
+  }
 }
 
-function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
+const average = (list: number[]) => (list.length ? list.reduce((a, b) => a + b, 0) / list.length : 0);
+
+function Tile({ label, value, hint, change }: { label: string; value: string; hint?: string; change?: React.ReactNode }) {
   return (
     <View style={styles.metric}>
       <Text style={styles.metricLabel}>{label}</Text>
       <Text style={styles.metricValue}>{value}</Text>
       {hint ? <Text style={styles.metricHint}>{hint}</Text> : null}
+      {change ? <View style={{ marginTop: 3 }}>{change}</View> : null}
     </View>
   );
 }
@@ -77,11 +70,39 @@ function ShareRow({ label, value, total }: { label: string; value: number; total
   );
 }
 
-export default function TrafficSection({ days }: { days: number | null }) {
+export default function TrafficSection({ days, custom }: { days: number | null; /** A picked custom range; overrides `days`. */ custom?: DayWindow | null }) {
   const { t } = useTranslation();
+  const [compare, setCompare] = useState(false);
   const query = useQuery({ queryKey: ["site-stats"], queryFn: fetchSiteStats, staleTime: 45_000, refetchInterval: 60_000, retry: 1 });
   const data = query.data;
-  const view = useMemo(() => (data?.ok ? summarizeTraffic(correctVisitors(data.daily, data.zones), data.breakdown, days) : null), [data, days]);
+  const view = useMemo(() => {
+    if (!data?.ok) return null;
+    const daily = correctVisitors(data.daily, data.zones);
+    const [start, end] = custom
+      ? windowIndexes(daily.map((d) => d.date), custom) ?? ([daily.length, daily.length] as [number, number])
+      : lastIndexes(daily.length, days);
+    const picked = daily.slice(start, end);
+    const breakdown = custom
+      ? data.breakdown.filter((b) => b.date >= custom.from && b.date <= custom.to)
+      : days == null ? data.breakdown : data.breakdown.slice(-days);
+    const allTime = !custom && days == null;
+    const prevVisitors = allTime ? null : previousSlice(daily.map((d) => d.visitors), start, end);
+    const prevPageViews = allTime ? null : previousSlice(daily.map((d) => d.pageViews), start, end);
+    const prevDays = prevVisitors ? daily.slice(start - (end - start), start) : [];
+    const rows = smoothToday(picked);
+    return {
+      ...summarizeTraffic(picked, breakdown, null),
+      rows,
+      // "Today" is always the newest day, whatever range is picked.
+      today: daily[daily.length - 1]?.visitors ?? 0,
+      allTime,
+      prevVisitors,
+      prevTitles: prevDays.map((d) => dayLabel(d.date, true)),
+      prevPageViews: prevPageViews ? prevPageViews.reduce((a, b) => a + b, 0) : null,
+      avgVisitors: average(rows.map((r) => r.visitors)),
+      prevAvgVisitors: prevVisitors ? average(prevVisitors) : null,
+    };
+  }, [data, days, custom]);
 
   if (query.isError || !data) return null;
   if (!data.ok || !view) {
@@ -100,12 +121,31 @@ export default function TrafficSection({ days }: { days: number | null }) {
       <PageSection title={t("stats.definitions.visitorsTerm")}>
         <View style={styles.grid}>
           <Tile label={t("stats.tile.visitorsToday")} value={compact(view.today)} hint={t("stats.tile.soFarToday")} />
-          <Tile label={t("stats.tile.pageViews")} value={compact(view.pageViews)} hint={t("stats.tile.inRange")} />
+          <Tile label={t("stats.tile.pageViews")} value={compact(view.pageViews)} hint={t("stats.tile.inRange")} change={<ChartChange now={view.pageViews} before={view.prevPageViews} format={compact} size={11} />} />
           <Tile label={t("stats.tile.requestsLabel")} value={compact(view.requests)} hint={t("stats.tile.inRange")} />
         </View>
       </PageSection>
-      <PageSection title={t("stats.chart.daily")} action={<Text style={styles.metricHint}>{t("stats.chart.dailyHint")}</Text>}>
-        <VisitorsChart rows={smoothToday(view.rows)} />
+      <PageSection title={t("stats.chart.daily")} action={view.allTime ? undefined : <CompareToggle on={compare} onChange={setCompare} disabled={!view.prevVisitors} />}>
+        <Text style={styles.metricHint}>{t("stats.chart.dailyHint")}</Text>
+        {/* Average per day, never a sum: unique counts overlap. */}
+        <ChartChange now={Math.round(view.avgVisitors)} before={view.prevAvgVisitors == null ? null : Math.round(view.prevAvgVisitors)} format={compact} size={11} />
+        {view.rows.length < 2 ? (
+          <Text style={styles.empty}>{t("stats.chart.empty")}</Text>
+        ) : (
+          <View style={{ marginTop: 10 }}>
+            <TrendChart
+              height={150}
+              label={t("stats.chart.daily")}
+              format={compact}
+              parts={[t("stats.chart.visitors")]}
+              legend={compare && !!view.prevVisitors}
+              points={view.rows.map((r) => ({ tick: dayLabel(r.date), title: dayLabel(r.date, true), values: [r.visitors] }))}
+              previous={compare ? view.prevVisitors : null}
+              previousTitles={view.prevTitles}
+            />
+          </View>
+        )}
+        {!view.allTime && !view.prevVisitors ? <Text style={styles.metricHint}>{t("charts.noPrevious")}</Text> : null}
       </PageSection>
       {view.countries.length > 0 && (
         <PageSection title={t("stats.countries.title")} action={<Text style={styles.metricHint}>{t("stats.countries.window", { days: view.breakdownDays })}</Text>}>

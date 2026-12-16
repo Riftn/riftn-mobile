@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Kulang ang history para ikumpara ang saklaw na ito", "total": "Kabuuan", "previous": "Nakaraang panahon", "change": "{{abs}} ({{pct}}%) kumpara sa nakaraang panahon", "compare": "Ikumpara sa nakaraang panahon"},
   "collected": {
     "removeShown": "Alisin ang {{name}} sa iyong wallet",
     "oldestFirst": "Pinakaluma muna",
@@ -8133,6 +8134,7 @@
     "noVoice": "Walang boses ang iyong device para sa wikang ito."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Nag-aapoy", "buzzing": "Masigla", "warming": "Umiinit", "quiet": "Tahimik", "title": "Enerhiya ng madla"},
     "lowerHand": "Ibaba ang kamay",
     "raiseHand": "Itaas ang kamay",
     "join": "Sumali",
@@ -9001,6 +9003,7 @@
       "title": "Saan napunta ang kita"
     },
     "chart": {
+      "visitors": "mga bisita",
       "daily": "Mga bisita kada araw",
       "dailyHint": "mga natatanging bisita kada araw",
       "empty": "Wala pang datos para sa panahong ito"

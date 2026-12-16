@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Nedostatok histórie na porovnanie tohto rozsahu", "total": "Spolu", "previous": "Predchádzajúce obdobie", "change": "{{abs}} ({{pct}}%) oproti predchádzajúcemu obdobiu", "compare": "Porovnať s predchádzajúcim obdobím"},
   "collected": {
     "removeShown": "Odstrániť {{name}} z peňaženky",
     "oldestFirst": "Najstaršie ako prvé",
@@ -8191,6 +8192,7 @@
     "noVoice": "Vaše zariadenie nemá hlas pre tento jazyk."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Horí to", "buzzing": "Bzučí to", "warming": "Rozohrieva sa", "quiet": "Ticho", "title": "Energia davu"},
     "lowerHand": "Spustiť ruku",
     "raiseHand": "Zdvihnúť ruku",
     "join": "Pripojiť sa",
@@ -9059,6 +9061,7 @@
       "title": "Kam sa vybralo príjmy"
     },
     "chart": {
+      "visitors": "návštevníci",
       "daily": "Návštevníci za deň",
       "dailyHint": "jedineční návštevníci za deň",
       "empty": "Pre toto obdobie zatiaľ nie sú údaje"

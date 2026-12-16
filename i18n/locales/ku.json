@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Dîrok têrê nake ku vê navberê bide ber hev", "total": "Tevahî", "previous": "Heyama berê", "change": "{{abs}} ({{pct}}%) li gorî heyama berê", "compare": "Bi heyama berê re bide ber hev"},
   "notes": {
     "yourPhoto": "Wêneya te",
     "hideStatus": "Rewşê veşêre",
@@ -9504,6 +9505,7 @@
     "creatorVoiceSoon": "Ji bo niha dengê cîhaza te ye. Dengê xwe yê afirîner hîn tê amadekirin."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Agir e", "buzzing": "Bi coş", "warming": "Germ dibe", "quiet": "Bêdeng", "title": "Enerjiya girseyê"},
     "lowerHand": "Destê xwe daxîne",
     "raiseHand": "Destê xwe bilind bike",
     "join": "Tevlî bibe",
@@ -10518,6 +10520,7 @@
       "title": "Dahat çû ku derê"
     },
     "chart": {
+      "visitors": "serdanker",
       "daily": "Serdankerên rojane",
       "dailyHint": "serdankerên yekta yên rojane",
       "empty": "Ji bo vê demê hîn dane tune"

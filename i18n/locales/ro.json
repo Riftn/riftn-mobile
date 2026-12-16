@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Istoric insuficient pentru a compara acest interval", "total": "Total", "previous": "Perioada anterioară", "change": "{{abs}} ({{pct}}%) față de perioada anterioară", "compare": "Compară cu perioada anterioară"},
   "collected": {
     "removeShown": "Retrage {{name}} din portofel",
     "oldestFirst": "Cele mai vechi primele",
@@ -8105,6 +8106,7 @@
     "noVoice": "Dispozitivul tău nu are o voce pentru această limbă."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "În flăcări", "buzzing": "Freamătă", "warming": "Se încălzește", "quiet": "Liniște", "title": "Energia publicului"},
     "lowerHand": "Coboară mâna",
     "raiseHand": "Ridică mâna",
     "join": "Alătură-te",
@@ -8973,6 +8975,7 @@
       "title": "Unde a mers venitul"
     },
     "chart": {
+      "visitors": "vizitatori",
       "daily": "Vizitatori pe zi",
       "dailyHint": "vizitatori unici pe zi",
       "empty": "Încă nu există date pentru acest interval"
