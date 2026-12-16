@@ -22,7 +22,6 @@ import { PageSection, PageTabs } from "../components/page/PageKit";
 import DpayInfoCards from "../components/Dpay/DpayInfoCards";
 import DpayTopUpForm from "../components/Dpay/DpayTopUpForm";
 import PeerEstimate from "../components/Dpay/PeerEstimate";
-import NearIntentBuy from "../components/Dpay/NearIntentBuy";
 import DpayTransactions from "../components/Dpay/DpayTransactions";
 import DpayAbout from "../components/Dpay/DpayAbout";
 import StakingTab from "../components/Wallet/StakingTab";
@@ -262,11 +261,8 @@ const DpayScreen: React.FC = () => {
             <PageSection>
               <DpayInfoCards transfersTotal={transfersTotal ?? undefined} supplyAmount={supplyAmount ?? undefined} />
             </PageSection>
-            {/* The top-up form and NEAR buy are shared with the gift and buy
-                sheets and draw their own cards. */}
             <View className="px-4 py-3">
               <DpayTopUpForm initialPrice={initialPrice ?? undefined} supplyData={supplyData ?? undefined} />
-              <NearIntentBuy />
             </View>
             <DpayTransactions />
             <DpayAbout />
