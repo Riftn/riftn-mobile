@@ -22,7 +22,7 @@ it("keeps phone chat on the picture and reserves the side panel immediately on w
   expect(livePanelWidth(1920)).toBe(416);
 });
 
-it("groups stream options with close and leaves a way back to the same room", () => {
+it("shows only options in the header and reopens the same room after it was hidden", () => {
   const onOptions = jest.fn();
   const onToggle = jest.fn();
   const panel = (open: boolean) => (
@@ -34,14 +34,15 @@ it("groups stream options with close and leaves a way back to the same room", ()
   act(() => { tree = create(panel(true)); });
   const room = tree.root.findAllByType(Text).find(node => node.props.children === "Room")!;
   const buttons = () => tree.root.findAllByType(Pressable);
-  expect(buttons().map(b => b.props.accessibilityLabel)).toEqual(["postOptions.options", "liveViewer.hideChat"]);
-  act(() => { buttons()[0].props.onPress(); buttons()[1].props.onPress(); });
+  expect(buttons().map(b => b.props.accessibilityLabel)).toEqual(["postOptions.options"]);
+  act(() => { buttons()[0].props.onPress(); });
   expect(onOptions).toHaveBeenCalledTimes(1);
+  expect(onToggle).not.toHaveBeenCalled();
   act(() => { tree.update(panel(false)); });
   expect(buttons().map(b => b.props.accessibilityLabel)).toEqual(["liveViewer.showChat"]);
   act(() => { buttons()[0].props.onPress(); });
   expect(tree.root.findByType(Text)).toBe(room);
-  expect(onToggle).toHaveBeenCalledTimes(2);
+  expect(onToggle).toHaveBeenCalledTimes(1);
   act(() => { tree.update(panel(true)); });
   expect(tree.root.findAllByType(Text)).toContain(room);
   act(() => { tree.unmount(); });

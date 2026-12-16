@@ -37,9 +37,6 @@ export default function LiveWatchPanel({ width, open, onToggle, onOptions, child
             <Pressable accessibilityRole="button" accessibilityLabel={t("postOptions.options")} onPress={onOptions} style={styles.button}>
               <Icon name="EllipsisVertical" size={20} color="#fff" />
             </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={t("liveViewer.hideChat")} onPress={onToggle} style={styles.button}>
-              <Icon name="X" size={18} color="#fff" />
-            </Pressable>
           </View>
         )}
         {children}

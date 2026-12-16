@@ -138,7 +138,19 @@ const SKINS: Partial<Record<AppThemeName, ThemeSkin>> = {
   hazy: { ...glass, page: '#0A0714' },
   swarms: { ...glass, page: '#03080D' },
   lavalamp: { ...glass, page: '#120704' },
-  winter: { ...glass, page: '#05070A' },
+  winter: {
+    ...glass,
+    page: '#071423',
+    tint: { pill: .15, card: .13, cardAlpha: .72 },
+    card: {
+      ...glass.card, backgroundColor: 'rgba(9,26,44,0.82)',
+      borderColor: 'rgba(185,227,255,0.19)', borderTopColor: 'rgba(222,246,255,0.36)',
+    },
+    strip: { ...glass.strip, borderColor: 'rgba(185,227,255,0.22)' },
+    stripActive: { ...glass.stripActive, backgroundColor: 'rgba(155,211,251,0.18)' },
+    barBorder: { ...glass.barBorder, borderColor: 'rgba(185,227,255,0.25)' },
+    tabIcon: '#B0C5D7', tabIconActive: '#EFF9FF', barIcon: '#B0C5D7', barIconActive: '#EFF9FF',
+  },
   island: { ...glass, page: '#1A2A4A' },
   horror: {
     ...glass,
