@@ -256,6 +256,9 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
   // Long comments open clamped with "see more" under them.
   const [textOverflows, setTextOverflows] = useState(false);
   const [textExpanded, setTextExpanded] = useState(false);
+  // iOS can keep drawing the body at a width it had before the sheet settled:
+  // one line runs off the edge and the next is blank. Redraw on a new width.
+  const [bodyWidth, setBodyWidth] = useState(0);
   const highlightOpacity = useSharedValue(landsNow ? 1 : 0);
   const landProgress = useSharedValue(landsNow ? 0 : 1);
   useEffect(() => {
@@ -860,7 +863,13 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
             ), { fontSize: 16, keyPrefix: "em" });
             const clamped = textOverflows && !textExpanded;
             return (
-              <View style={{ alignSelf: "stretch", minWidth: 0, marginTop: 3 }}>
+              <View
+                style={{ alignSelf: "stretch", minWidth: 0, marginTop: 3 }}
+                onLayout={(e) => {
+                  const w = Math.round(e.nativeEvent.layout.width);
+                  setBodyWidth((prev) => (prev === w ? prev : w));
+                }}
+              >
                 {/* Unclamped copy, never seen, that only counts the lines the
                     comment needs at this width. */}
                 <View
@@ -877,11 +886,11 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
                     every comment's text left iOS drawing it on a stale layout:
                     the last line ran off the right edge and the rest vanished. */}
                 {landsNow ? (
-                  <Animated.Text style={[COMMENT_BODY_TEXT, highlightAnimStyle]} numberOfLines={clamped ? COMMENT_CLAMP_LINES : undefined}>
+                  <Animated.Text key={bodyWidth} style={[COMMENT_BODY_TEXT, highlightAnimStyle]} numberOfLines={clamped ? COMMENT_CLAMP_LINES : undefined}>
                     {body}
                   </Animated.Text>
                 ) : (
-                  <Text style={COMMENT_BODY_TEXT} numberOfLines={clamped ? COMMENT_CLAMP_LINES : undefined}>
+                  <Text key={bodyWidth} style={COMMENT_BODY_TEXT} numberOfLines={clamped ? COMMENT_CLAMP_LINES : undefined}>
                     {body}
                   </Text>
                 )}
