@@ -121,7 +121,7 @@ import { ShareLinks } from "../../navigation/linking.config";
 import { videoNeedsAccess } from "../../libs/video-access";
 import LiveWhosHereSheet from "../LiveViewer/LiveWhosHereSheet";
 import LiveRotateButton from "../LiveViewer/LiveRotateButton";
-import LiveWatchPanel, { livePanelWidth } from "../LiveViewer/LiveWatchPanel";
+import LiveWatchPanel, { liveChatInset, livePanelWidth } from "../LiveViewer/LiveWatchPanel";
 import LiveClearedChat from "../LiveViewer/LiveClearedChat";
 import { useLiveAudience } from "../../hooks/useLiveAudience";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -3075,6 +3075,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 
       {panelWidth > 0 && (
         <LiveWatchPanel width={panelWidth} open={panelOpen}
+          verticalInset={liveChatInset(pictureWidth, viewportHeight || height, videoSize, !!coverPortrait)}
           onOptions={() => setShowOptionsMenu(true)}
           onToggle={togglePanel}>
           {conversation}
