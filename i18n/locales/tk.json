@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Bu aralygy deňeşdirmek üçin ýeterlik taryh ýok", "total": "Jemi", "previous": "Öňki döwür", "change": "Öňki döwre görä {{abs}} ({{pct}}%)", "compare": "Öňki döwür bilen deňeşdir"},
   "collected": {
     "removeShown": "{{name}}-y gapjygyňyzdan aýyryň",
     "oldestFirst": "Ilki iň köne",
@@ -8082,6 +8083,7 @@
     "noVoice": "Enjamyňyzda bu dil üçin ses ýok."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Ot ýaly", "buzzing": "Joşýar", "warming": "Gyzyşýar", "quiet": "Asuda", "title": "Mähelläniň energiýasy"},
     "lowerHand": "Elini aşak düşür",
     "raiseHand": "Elini galdyr",
     "join": "Goşul",
@@ -8950,6 +8952,7 @@
       "title": "Sen nirä barýarsyň?"
     },
     "chart": {
+      "visitors": "myhmanlar",
       "daily": "Gün başyna myhmanlar",
       "dailyHint": "gün başyna täkrarsyz myhmanlar",
       "empty": "Bu wagt aralygy üçin heniz maglumat ýok"

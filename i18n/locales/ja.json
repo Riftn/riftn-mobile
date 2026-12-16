@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "この期間を比較するのに十分な履歴がありません", "total": "合計", "previous": "前の期間", "change": "前の期間比 {{abs}} ({{pct}}%)", "compare": "前の期間と比較"},
   "collected": {
     "removeShown": "ウォレットから {{name}} を取り出す",
     "oldestFirst": "古い順",
@@ -8038,6 +8039,7 @@
     "filedOn": "{{date}} に作成"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "大盛況", "buzzing": "にぎやか", "warming": "盛り上がり中", "quiet": "静か", "title": "会場の熱気"},
     "lowerHand": "手を下げる",
     "raiseHand": "手を挙げる",
     "join": "参加する",
@@ -8846,6 +8848,7 @@
       "activeHint": "有効"
     },
     "chart": {
+      "visitors": "訪問者",
       "daily": "1 日あたりの訪問者",
       "dailyHint": "1 日あたりのユニーク訪問者",
       "empty": "この期間のデータはまだありません"

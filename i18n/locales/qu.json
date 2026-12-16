@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Kay pachata tupachinapaq mana aswan willakuy kanchu", "total": "Llapan", "previous": "Ñawpaq pacha", "change": "{{abs}} ({{pct}}%) ñawpaq pachawan", "compare": "Ñawpaq pachawan tupachiy"},
   "collected": {
     "removeShown": "Qullqi qipiykimanta {{name}} hurquy",
     "oldestFirst": "Unay kaqkuna ñawpaqpi",
@@ -8116,6 +8117,7 @@
     "noVoice": "Antaykiqa manam kay simipaq kunkayuqchu."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Ninapi", "buzzing": "Kusikuypi", "warming": "Q'uñirichkan", "quiet": "Upallalla", "title": "Runakunap kallpan"},
     "lowerHand": "Makita uraykachiy",
     "raiseHand": "Makita wichaykachiy",
     "join": "Yaykuy",
@@ -8984,6 +8986,7 @@
       "title": "Maymanmi qullqi rirqan"
     },
     "chart": {
+      "visitors": "watukuqkuna",
       "daily": "Watukuqkuna sapa punchaw",
       "dailyHint": "sapa punchaw huk kaq watukuqkuna",
       "empty": "Kay pachapaq manaraq willay kanchu"
