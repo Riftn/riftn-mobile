@@ -109,7 +109,7 @@ import TapReactionLayer from "./components/Home/TapReactionLayer";
 import UploadRuntimeHost from "./components/Upload/UploadRuntimeHost";
 import PostLandingOverlay from "./components/Upload/PostLandingOverlay";
 import RiftnMoveIntro from "./components/common/RiftnMoveIntro";
-import ChristmasIntro from "./components/Christmas/ChristmasIntro";
+import ChristmasIntroOnce from "./components/Christmas/ChristmasIntroOnce";
 import { setUploadCacheKey, hydrateUploadStore, clearUploadStore } from "./store/upload.store";
 import { CallProvider } from "./context/CallContext";
 import CallModalsHost from "./components/Call/CallModalsHost";
@@ -889,7 +889,7 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
       {/* Once per install: the jump from DeHub to Riftn, after the preloader lifts. */}
       <RiftnMoveIntro />
       {/* December: a short snowy intro as the preloader lifts (off in Settings). */}
-      <ChristmasIntro />
+      <ChristmasIntroOnce />
     </>
   );
 };
