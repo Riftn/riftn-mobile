@@ -610,7 +610,8 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
   }
   // Never on your own: the server refuses a self-report.
   if (!isOwnComment && onReport) a11yActions.push({ name: "report", label: t("comments.reportComment") });
-  if (isOwnComment && onDelete) a11yActions.push({ name: "delete", label: t("common.delete") });
+  // onHide is only passed to the post owner, who may delete any comment on it.
+  if ((isOwnComment || onHide) && onDelete) a11yActions.push({ name: "delete", label: t("common.delete") });
 
   const handleAccessibilityAction = (event: AccessibilityActionEvent) => {
     switch (event.nativeEvent.actionName) {
