@@ -130,7 +130,7 @@ describe('post media presentation', () => {
     expect(list).toContain('if (!answersTabPress || !isFocused || !active) return;');
   });
 
-  it('contains photos and crops full-width videos within 55% of the screen', () => {
+  it('keeps photos and videos within 55% of the screen and shares the picture fit', () => {
     const containedImage = readSource('components', 'Home', 'ContainedFeedImage.tsx');
     const video = readSource('components', 'Home', 'FeedVideoPlayer.tsx');
 
@@ -144,9 +144,10 @@ describe('post media presentation', () => {
     expect(video).toContain('const INLINE_MAX_SCREEN = 0.55;');
     expect(video).toContain('screenHeight * INLINE_MAX_SCREEN');
     expect(video).toContain('return fullWidth;');
-    expect(video.match(/const cropMedia = !postPage \|\| fillsPicture/g)).toHaveLength(2);
-    expect(video).toContain('const cover = !postPage || fillsPicture(ratio, frameWidth, boxH)');
-    expect(video).toContain('Math.abs(ratio * height / width - 1) < 0.02');
+    expect(video.match(/const posterFit = feedVideoFit/g)).toHaveLength(2);
+    expect(video.match(/contentFit=\{posterFit\}/g)).toHaveLength(2);
+    expect(video).toContain('feedVideoBox(measuredAspect, frameWidth, pictureHeight, videoFit)');
+    expect(video).toContain('contentFit={pictureBox ? "fill" : videoFit}');
     expect(video).toContain('const frameWidth = inlineWidth ?? mediaBoxWidth(windowSize, isMinimal, mediaAspect, postPage, splitControls, lineGain)');
     expect(video).toContain('width: frameWidth');
     expect(video).toContain('height: frameHeight');
