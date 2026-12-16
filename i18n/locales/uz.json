@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Muqova surati: {{creator}}, {{license}}, {{source}} orqali", "coverNote": "Internetdan bepul foydalaniladigan suratlar. Egasi mualliflikni ko'rsatishni so'rasa, u maqolangiz oxiriga qo'shiladi."},
   "textFeed": {"searchPlaceholder": "Matnli postlarni qidirish"},
   "charts": {"noPrevious": "Bu oraliqni solishtirish uchun tarix yetarli emas", "total": "Jami", "previous": "Oldingi davr", "change": "Oldingi davrga nisbatan {{abs}} ({{pct}}%)", "compare": "Oldingi davr bilan solishtirish"},
   "collected": {

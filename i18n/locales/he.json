@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "תמונת שער: {{creator}}, {{license}}, דרך {{source}}", "coverNote": "תמונות חופשיות לשימוש מהרשת. כשהבעלים מבקש קרדיט, הוא מתווסף לסוף המאמר שלך."},
   "textFeed": {"searchPlaceholder": "חיפוש בפוסטים טקסטואליים"},
   "charts": {"noPrevious": "אין מספיק היסטוריה כדי להשוות את הטווח הזה", "total": "סה״כ", "previous": "התקופה הקודמת", "change": "{{abs}} ({{pct}}%) לעומת התקופה הקודמת", "compare": "השוואה לתקופה הקודמת"},
   "collected": {

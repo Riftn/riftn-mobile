@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "ਕਵਰ ਫੋਟੋ: {{creator}}, {{license}}, {{source}} ਰਾਹੀਂ", "coverNote": "ਵੈੱਬ ਤੋਂ ਮੁਫ਼ਤ ਵਰਤੋਂ ਲਈ ਫੋਟੋਆਂ। ਜਦੋਂ ਮਾਲਕ ਸਿਹਰਾ ਮੰਗਦਾ ਹੈ, ਤਾਂ ਇਹ ਤੁਹਾਡੇ ਲੇਖ ਦੇ ਅੰਤ ਵਿੱਚ ਜੋੜ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ।"},
   "textFeed": {"searchPlaceholder": "ਟੈਕਸਟ ਪੋਸਟਾਂ ਖੋਜੋ"},
   "charts": {"noPrevious": "ਇਸ ਮਿਆਦ ਦੀ ਤੁਲਨਾ ਲਈ ਲੋੜੀਂਦਾ ਇਤਿਹਾਸ ਨਹੀਂ ਹੈ", "total": "ਕੁੱਲ", "previous": "ਪਿਛਲੀ ਮਿਆਦ", "change": "ਪਿਛਲੀ ਮਿਆਦ ਦੇ ਮੁਕਾਬਲੇ {{abs}} ({{pct}}%)", "compare": "ਪਿਛਲੀ ਮਿਆਦ ਨਾਲ ਤੁਲਨਾ ਕਰੋ"},
   "collected": {

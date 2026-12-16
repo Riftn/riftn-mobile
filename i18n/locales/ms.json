@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Foto muka depan: {{creator}}, {{license}}, melalui {{source}}", "coverNote": "Foto percuma dari web. Apabila pemilik meminta kredit, ia ditambah di hujung artikel anda."},
   "textFeed": {"searchPlaceholder": "Cari siaran teks"},
   "charts": {"noPrevious": "Sejarah tidak mencukupi untuk membandingkan julat ini", "total": "Jumlah", "previous": "Tempoh sebelumnya", "change": "{{abs}} ({{pct}}%) berbanding tempoh sebelumnya", "compare": "Bandingkan dengan tempoh sebelumnya"},
   "collected": {

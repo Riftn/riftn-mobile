@@ -333,6 +333,10 @@ const NavButton = memo<{
     <Icon name={navCentre === "camera" ? "Camera" : "Plus"} size={navCentre === "camera" ? 24 : 28} color={color} />
   );
   const scale = useRef(new NativeAnimated.Value(1)).current;
+  // Tapped tab: the icon alone swells a touch and settles, skipped under reduced motion.
+  const pop = useRef(new NativeAnimated.Value(1)).current;
+  const reducedMotion = useReducedMotion();
+  useEffect(() => () => pop.stopAnimation(), [pop]);
   const iconColor = tint
     ? isActive ? tint.hi : tint.ink
     : isMinimal
@@ -343,8 +347,16 @@ const NavButton = memo<{
 
   const handlePress = useCallback(() => {
     haptic.select();
+    if (!isCenter && !reducedMotion) {
+      pop.stopAnimation();
+      pop.setValue(1);
+      NativeAnimated.sequence([
+        NativeAnimated.timing(pop, { toValue: 1.12, duration: 120, easing: NativeEasing.out(NativeEasing.quad), useNativeDriver: true, isInteraction: false }),
+        NativeAnimated.timing(pop, { toValue: 1, duration: 180, easing: NativeEasing.inOut(NativeEasing.quad), useNativeDriver: true, isInteraction: false }),
+      ]).start();
+    }
     onPress(routeName);
-  }, [onPress, routeName]);
+  }, [onPress, routeName, isCenter, reducedMotion, pop]);
 
   const handlePressIn = useCallback(() => {
     NativeAnimated.spring(scale, { toValue: 0.88, damping: 15, stiffness: 300, useNativeDriver: true, isInteraction: false }).start();
@@ -475,6 +487,7 @@ const NavButton = memo<{
               : undefined,
         ]}
       >
+        <NativeAnimated.View style={{ transform: [{ scale: pop }] }}>
         {routeName === ScreenNames.AIChat ? <AssistantNavIcon size={22} color={iconColor} /> : routeName === ScreenNames.DM ? (
           <MessagesTabIcon unread={badgeCount} size={22} color={iconColor} strokeWidth={2}
             letterColor={isLight ? '#dc3545' : '#ff6874'} />
@@ -484,6 +497,7 @@ const NavButton = memo<{
           color={iconColor}
           strokeWidth={icon === "House" || icon === "MessageEnvelope" || icon === "Search" || isActive ? 2 : 1.75}
         /></View>}
+        </NativeAnimated.View>
       {badgeCount > 0 && routeName !== ScreenNames.DM && (
         <View style={styles.badgeAnchor} pointerEvents="none">
           <View style={[styles.badge, { backgroundColor: colors.accent }]}>

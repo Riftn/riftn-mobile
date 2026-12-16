@@ -493,6 +493,8 @@
     "chipNow": "Espacées · maintenant"
   },
   "freeImages": {
+    "coverNote": "Photos libres d'utilisation issues du web. Lorsque l'auteur demande à être crédité, la mention est ajoutée à la fin de votre article.",
+    "coverCredit": "Photo de couverture : {{creator}}, {{license}}, via {{source}}",
     "title": "Images gratuites",
     "search": "Chercher des photos gratuites",
     "note": "Photos libres d'utilisation. Le crédit est ajouté quand l'auteur le demande.",

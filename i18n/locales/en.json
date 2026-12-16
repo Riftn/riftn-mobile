@@ -493,6 +493,8 @@
     "chipNow": "Spaced · now"
   },
   "freeImages": {
+    "coverNote": "Free to use photos from the web. When the owner asks for a credit, it is added to the end of your article.",
+    "coverCredit": "Cover photo: {{creator}}, {{license}}, via {{source}}",
     "title": "Free images",
     "search": "Search free photos",
     "note": "Free to use photos. A credit is added when the owner asks for one.",

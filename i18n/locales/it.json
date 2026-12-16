@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Foto di copertina: {{creator}}, {{license}}, tramite {{source}}", "coverNote": "Foto gratuite dal web. Quando il proprietario chiede di essere citato, il credito viene aggiunto alla fine del tuo articolo."},
   "textFeed": {"searchPlaceholder": "Cerca post di testo"},
   "charts": {"noPrevious": "Cronologia insufficiente per confrontare questo intervallo", "total": "Totale", "previous": "Periodo precedente", "change": "{{abs}} ({{pct}}%) rispetto al periodo precedente", "compare": "Confronta con il periodo precedente"},
   "collected": {

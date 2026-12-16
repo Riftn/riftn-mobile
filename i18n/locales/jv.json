@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Foto sampul: {{creator}}, {{license}}, liwat {{source}}", "coverNote": "Foto gratis saka web. Yen sing duwe njaluk kredit, kredit kasebut ditambahake ing pungkasan artikelmu."},
   "textFeed": {"searchPlaceholder": "Golek kiriman teks"},
   "charts": {"noPrevious": "Riwayat durung cukup kanggo mbandhingake rentang iki", "total": "Gunggung", "previous": "Periode sadurunge", "change": "{{abs}} ({{pct}}%) dibandhingake periode sadurunge", "compare": "Bandhingake karo periode sadurunge"},
   "collected": {

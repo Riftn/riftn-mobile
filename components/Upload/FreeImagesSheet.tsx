@@ -25,7 +25,7 @@ interface Props {
   onClose: () => void;
   /** Starting search, usually the first words of the post. */
   initialQuery?: string;
-  /** Article covers and their link previews have no credit field. */
+  /** Article covers: the credit comes back as a markdown line for the body. */
   forArticleCover?: boolean;
   /** The downloaded photo plus its credit line when the owner asks for one. */
   onPick: (image: FreeImagePick, credit: string | null) => void;
@@ -105,7 +105,7 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
     const controller = new AbortController();
     setLoading(true);
     const results = forArticleCover
-      ? searchFreeCoverPhotos(submitted, controller.signal)
+      ? searchFreeCoverPhotos(submitted, controller.signal, true)
       : searchFreeAssets({ kind: "photo", query: submitted, signal: controller.signal })
         .then(result => result.items.filter(asset => /^image\/(jpeg|png|webp)/.test(asset.mimeType) || !asset.mimeType));
     results
@@ -130,9 +130,15 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
         return;
       }
       if (res.status < 200 || res.status >= 300) throw new Error(`download ${res.status}`);
-      const credit = asset.attributionRequired && asset.creator
-        ? t("freeImages.credit", { creator: asset.creator, license: asset.license })
-        : null;
+      const credit = !asset.attributionRequired || !asset.creator ? null
+        : forArticleCover
+          ? `_${t("freeImages.coverCredit", {
+            creator: asset.creator.replace(/[[\]_*]/g, ""),
+            license: asset.license,
+            source: `[${asset.source}](${asset.landingUrl})`,
+            interpolation: { escapeValue: false },
+          })}_`
+          : t("freeImages.credit", { creator: asset.creator, license: asset.license });
       onPick({ uri: res.uri, width: asset.width || 1080, height: asset.height || 1080, fileName: `free-image.${ext}`, mimeType: mime }, credit);
       close();
     } catch {
@@ -182,7 +188,7 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
                 style={[styles.searchInput, SEARCH_INPUT_CLEAR, { color: themeColors.foreground }]}
               />
             </View>
-            {!forArticleCover && <Text style={[styles.searchNote, { color: themeColors.mutedForeground }]}>{t("freeImages.note")}</Text>}
+            <Text style={[styles.searchNote, { color: themeColors.mutedForeground }]}>{t(forArticleCover ? "freeImages.coverNote" : "freeImages.note")}</Text>
           </View>
           {loading ? (
             <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><ActivityIndicator color={themeColors.foreground} /></View>

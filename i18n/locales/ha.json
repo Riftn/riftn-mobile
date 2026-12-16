@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Hoton bango: {{creator}}, {{license}}, ta hanyar {{source}}", "coverNote": "Hotuna kyauta daga yanar gizo. Idan mai shi ya nemi a ambace shi, za a ƙara hakan a ƙarshen labarinka."},
   "textFeed": {"searchPlaceholder": "Nemi rubutattun posts"},
   "charts": {"noPrevious": "Babu isasshen tarihi don kwatanta wannan lokaci", "total": "Jimilla", "previous": "Lokacin baya", "change": "{{abs}} ({{pct}}%) idan aka kwatanta da lokacin baya", "compare": "Kwatanta da lokacin baya"},
   "collected": {

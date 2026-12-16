@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Qata siq'i: {{creator}}, {{license}}, {{source}} nisqawan", "coverNote": "Webmanta mana qullqiyuq siq'ikuna. Dueño sutinta churanata mañakuptinqa, qillqaykiq tukukuyninpi yapakun."},
   "textFeed": {"searchPlaceholder": "Qillqa willakuykunata maskay"},
   "charts": {"noPrevious": "Kay pachata tupachinapaq mana aswan willakuy kanchu", "total": "Llapan", "previous": "Ñawpaq pacha", "change": "{{abs}} ({{pct}}%) ñawpaq pachawan", "compare": "Ñawpaq pachawan tupachiy"},
   "collected": {

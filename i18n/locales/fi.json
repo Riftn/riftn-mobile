@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Kansikuva: {{creator}}, {{license}}, lähde {{source}}", "coverNote": "Vapaasti käytettäviä kuvia verkosta. Kun omistaja pyytää mainintaa, se lisätään artikkelisi loppuun."},
   "textFeed": {"searchPlaceholder": "Hae tekstijulkaisuja"},
   "charts": {"noPrevious": "Historiaa ei ole tarpeeksi tämän aikavälin vertailuun", "total": "Yhteensä", "previous": "Edellinen jakso", "change": "{{abs}} ({{pct}}%) edelliseen jaksoon verrattuna", "compare": "Vertaa edelliseen jaksoon"},
   "collected": {

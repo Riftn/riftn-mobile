@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "ຮູບໜ້າປົກ: {{creator}}, {{license}}, ຜ່ານ {{source}}", "coverNote": "ຮູບພາບທີ່ໃຊ້ໄດ້ຟຣີຈາກເວັບ. ເມື່ອເຈົ້າຂອງຂໍໃຫ້ລະບຸເຄຣດິດ, ມັນຈະຖືກເພີ່ມໃສ່ທ້າຍບົດຄວາມຂອງທ່ານ."},
   "textFeed": {"searchPlaceholder": "ຊອກຫາໂພສຂໍ້ຄວາມ"},
   "charts": {"noPrevious": "ບໍ່ມີປະຫວັດພຽງພໍເພື່ອປຽບທຽບຊ່ວງນີ້", "total": "ທັງໝົດ", "previous": "ໄລຍະກ່ອນ", "change": "{{abs}} ({{pct}}%) ທຽບກັບໄລຍະກ່ອນ", "compare": "ປຽບທຽບກັບໄລຍະກ່ອນ"},
   "collected": {
