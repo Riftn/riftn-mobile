@@ -11,6 +11,13 @@ describe("post page when the post fails to load", () => {
     detail.indexOf("const handleUserPress"),
   );
 
+  it("waits for the post before drawing media, text or comment placeholders", () => {
+    const pending = detail.slice(detail.indexOf(") : loading ? ("), detail.indexOf(") : privateError ? ("));
+    expect(pending).toContain("<RouteBusyMark />");
+    expect(pending.match(/<SkeletonBlock\b/g)).toHaveLength(2);
+    expect(detail).toContain("const commentsPending = hasItem &&");
+  });
+
   it("tells a removed post apart from a failed load", () => {
     expect(fetchBody).toContain('setLoadError(status === 404 || status === 410 ? "notFound" : "failed")');
     // Cleared on every attempt, so a retry starts from the skeleton.
