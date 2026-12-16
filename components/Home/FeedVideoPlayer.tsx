@@ -186,6 +186,8 @@ interface FeedVideoPlayerProps {
   tokenId: string | number | undefined;
   /** Width/height the backend probed at upload; frames the card before anything is measured. */
   storedAspect?: number;
+  /** The upload size includes rotation, even if a native track reports coded dimensions. */
+  storedAspectShown?: boolean;
   /**
    * Playback failed for good. A gated post's signed URL may have lapsed; the
    * card fetches a fresh one and the player resumes where it stopped.
@@ -339,6 +341,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   duration,
   tokenId,
   storedAspect,
+  storedAspectShown,
   onPlaybackFailed,
   isContentGated,
   isPPVLocked,
@@ -673,16 +676,18 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   // be a custom cover of another shape.
   const [videoSize, setVideoSize] = useState<{ tokenId: unknown; ratio: number } | null>(null);
   const videoAspect = videoSize && Object.is(videoSize.tokenId, tokenId) ? videoSize.ratio : null;
-  const thumbAspect = useMediaAspect(thumbnail, tokenId, THIN_MIN_RATIO, storedAspect);
+  const thumbAspect = useMediaAspect(thumbnail, tokenId, THIN_MIN_RATIO, storedAspect, storedAspectShown);
   const posterAspect = getMeasuredMediaAspect(thumbnail);
   // Until this player reports a size, the shape the clip had last time wins
   // over the thumbnail, exactly as the poster row reads it (useMediaAspect).
   // Using the thumbnail alone flipped the card to the cover's shape each time
   // a row went from poster to player, and back once the clip loaded: the
   // jump on every tab swipe and every scroll a video entered.
-  const measuredAspect = videoAspect ?? knownVideoAspect(tokenId) ?? posterAspect ?? storedAspect ?? null;
-  const mediaAspect = useFeedFrameAspect(`video:${tokenId ?? thumbnail}`, videoAspect ? clampAspect(videoAspect, THIN_MIN_RATIO) : thumbAspect, isVisible, !postPage,
-    measuredAspect == null ? undefined : clampAspect(measuredAspect, THIN_MIN_RATIO));
+  const displayAspect = storedAspectShown ? storedAspect : undefined;
+  const measuredAspect = displayAspect ?? videoAspect ?? knownVideoAspect(tokenId) ?? posterAspect ?? storedAspect ?? null;
+  const candidate = !displayAspect && videoAspect ? clampAspect(videoAspect, THIN_MIN_RATIO) : thumbAspect;
+  const mediaAspect = useFeedFrameAspect(`video:${tokenId ?? thumbnail}`, candidate, isVisible, !postPage,
+    measuredAspect == null ? undefined : candidate);
   const { isMinimal: minimalTheme, isLight } = useAppTheme();
   // The cinematic system feed runs media edge to edge exactly like minimal,
   // with its own chrome over the top and bottom bands.
@@ -721,14 +726,14 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   // size to the native view, which then cropped for "cover" from the wrong
   // shape and rotated: the picture zoomed ~1.8x the moment it started.
   const coverBox = useMemo(() => {
-    const ratio = videoAspect ?? measuredAspect;
+    const ratio = measuredAspect;
     const boxH = pictureHeight;
     if (!ratio || !(ratio > 0) || !(frameWidth > 0) || !(boxH > 0)) return null;
     const cover = !postPage || fillsPicture(ratio, frameWidth, boxH);
     const width = cover ? Math.max(frameWidth, boxH * ratio) : Math.min(frameWidth, boxH * ratio);
     const height = width / ratio;
     return { position: 'absolute' as const, width, height, left: (frameWidth - width) / 2, top: (boxH - height) / 2 };
-  }, [videoAspect, measuredAspect, pictureHeight, frameWidth, postPage]);
+  }, [measuredAspect, pictureHeight, frameWidth, postPage]);
   const stripOpacity = useRef(new Animated.Value(1)).current;
 
   const hideControlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -931,7 +936,9 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   // at load and only report a size once a rendition is selected, so both
   // events feed it, plus whatever a handed-over player already knows.
   useEffect(() => {
-    if (!player) return;
+    // A native track can report the coded size before rotation. Never let it
+    // replace an upright size or start an unnecessary MP4 probe for that clip.
+    if (!player || displayAspect) return;
     let cancelled = false;
     const commit = (ratio: number) => {
       if (cancelled || !ownsPlayerRef.current()) return;
@@ -945,8 +952,10 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
       if (Platform.OS !== 'web' && fileUrl && posterAspect && (ratio < 1) !== (posterAspect < 1)) {
         // Hold the measured poster shape until the display matrix resolves;
         // the encoded landscape size must not widen a rotated portrait clip.
-        commit(posterAspect);
-        void videoQuarterTurn(fileUrl).then(rotated => commit(rotated === null ? posterAspect : rotated ? 1 / ratio : ratio));
+        // Do not persist an unverified cover as a playback measurement.
+        void videoQuarterTurn(fileUrl).then(rotated => {
+          if (rotated !== null) commit(rotated ? 1 / ratio : ratio);
+        });
       } else if (Platform.OS !== 'web' && fileUrl && !posterAspect && ratio > 1) {
         // No poster measured yet to contradict it, and a phone-shot portrait
         // clip (and its HLS ladder) still reports the sideways size. Committing
@@ -962,7 +971,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
     try { subs.push(player.addListener("videoTrackChange", ({ videoTrack }: any) => take(videoTrack?.size))); } catch {}
     try { subs.push(player.addListener("sourceLoad", ({ availableVideoTracks }: any) => take(availableVideoTracks?.[0]?.size))); } catch {}
     return () => { cancelled = true; subs.forEach((sub) => { try { sub.remove(); } catch {} }); };
-  }, [player, tokenId, posterAspect, videoUrl, mp4Url]);
+  }, [player, tokenId, posterAspect, videoUrl, mp4Url, displayAspect]);
 
   useEffect(() => {
     if (!player) return;
@@ -1436,7 +1445,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
     const muted = isMuted;
     preparePostMediaNavigation(videoUrl);
     // Wide clips open sideways; full screen grows out of this box.
-    const ratio = videoAspect ?? measuredAspect;
+    const ratio = measuredAspect;
     const open = (from?: { x: number; y: number; width: number; height: number }) =>
       navigation.navigate(ScreenNames.FullscreenVideo as never, {
         videoUrl, downloadUrl: mp4Url, startTime: time, isMuted: muted, thumbnail,
@@ -1453,7 +1462,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
       clearTimeout(fallback);
       open(width > 0 && height > 0 ? { x, y, width, height } : undefined);
     });
-  }, [isMuted, videoUrl, mp4Url, thumbnail, tokenId, isSignedIn, stopPlayback, navigation, creatorUsername, downloadTitle, storyboard, soundtrackUrl, videoAspect, measuredAspect]);
+  }, [isMuted, videoUrl, mp4Url, thumbnail, tokenId, isSignedIn, stopPlayback, navigation, creatorUsername, downloadTitle, storyboard, soundtrackUrl, measuredAspect]);
 
   // Video posts: the player's buttons are bare icons with a soft shadow,
   // mute in the top corner, with subtitles, speed, loop and picture in picture
@@ -2496,10 +2505,10 @@ const FeedVideoPlayerActive = memo(FeedVideoPlayerComponent);
  * same box, the same thumbnail, the same duration badge, and no player at all.
  * The full component mounts the moment the row scrolls into view.
  */
-const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "tokenId" | "storedAspect" | "thumbnail" | "duration" | "hideControls" | "onPress" | "postPage" | "onBack" | "isVisible" | "onTapReaction" | "inlineWidth"> & { feedPreview?: boolean; active?: boolean; onUnmute?: () => void; children?: React.ReactNode }> = memo(
-  ({ tokenId, storedAspect, thumbnail, duration, hideControls, onPress, onTapReaction, postPage = false, onBack, feedPreview = false, isVisible, active = false, onUnmute, children, inlineWidth }) => {
+const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "tokenId" | "storedAspect" | "storedAspectShown" | "thumbnail" | "duration" | "hideControls" | "onPress" | "postPage" | "onBack" | "isVisible" | "onTapReaction" | "inlineWidth"> & { feedPreview?: boolean; active?: boolean; onUnmute?: () => void; children?: React.ReactNode }> = memo(
+  ({ tokenId, storedAspect, storedAspectShown, thumbnail, duration, hideControls, onPress, onTapReaction, postPage = false, onBack, feedPreview = false, isVisible, active = false, onUnmute, children, inlineWidth }) => {
     const { t } = useTranslation();
-    const measuredAspect = useMediaAspect(thumbnail, tokenId, THIN_MIN_RATIO, storedAspect);
+    const measuredAspect = useMediaAspect(thumbnail, tokenId, THIN_MIN_RATIO, storedAspect, storedAspectShown);
     const posterAspect = getMeasuredMediaAspect(thumbnail) ?? storedAspect ?? null;
     const mediaAspect = useFeedFrameAspect(`video:${tokenId ?? thumbnail}`, measuredAspect, isVisible, !postPage,
       posterAspect == null ? undefined : measuredAspect);
@@ -2684,6 +2693,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
       inlineWidth={props.inlineWidth}
       tokenId={props.tokenId}
       storedAspect={props.storedAspect}
+      storedAspectShown={props.storedAspectShown}
       isVisible={props.isVisible}
       thumbnail={props.thumbnail}
       duration={props.duration}
