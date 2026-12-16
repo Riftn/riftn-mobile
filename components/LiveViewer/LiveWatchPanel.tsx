@@ -32,6 +32,7 @@ export default function LiveWatchPanel({ width, verticalInset, open, onToggle, o
   const safe = useSafeAreaInsets();
   const right = Math.max(12, safe.right);
   const bottom = Math.max(12, safe.bottom);
+  const corner = Math.max(12, safe.top, safe.right);
   return (
     <>
       {!open && (
@@ -48,13 +49,16 @@ export default function LiveWatchPanel({ width, verticalInset, open, onToggle, o
         {open && (
           <View style={styles.header}>
             <Text numberOfLines={1} style={styles.title}>{t("live.liveChat")}</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel={t("postOptions.options")} onPress={onOptions} style={styles.button}>
-              <Icon name="EllipsisVertical" size={20} color="#fff" />
-            </Pressable>
           </View>
         )}
         {children}
       </View>
+      {open && (
+        <Pressable accessibilityRole="button" accessibilityLabel={t("postOptions.options")} onPress={onOptions}
+          style={[styles.button, { position: "absolute", top: corner, right: corner }]}>
+          <Icon name="EllipsisVertical" size={20} color="#fff" />
+        </Pressable>
+      )}
     </>
   );
 }
@@ -63,7 +67,7 @@ const styles = StyleSheet.create({
   room: { position: "absolute", paddingBottom: 12 },
   hidden: { display: "none" },
   header: {
-    flexDirection: "row", alignItems: "center", paddingLeft: 16, paddingRight: 4, paddingVertical: 4,
+    flexDirection: "row", alignItems: "center", paddingLeft: 16, paddingRight: 60, minHeight: 52,
   },
   title: { flex: 1, fontSize: 17, fontWeight: "700", color: "#fff" },
   button: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
