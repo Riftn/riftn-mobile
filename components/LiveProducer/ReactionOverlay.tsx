@@ -3,6 +3,7 @@ import { View, Text, useWindowDimensions } from 'react-native';
 import Animated, {
   useSharedValue, useAnimatedStyle, useReducedMotion,
   withTiming, withSequence, cancelAnimation, Easing,
+  type SharedValue,
 } from 'react-native-reanimated';
 import {
   LIVE_REACTION_EMOJI, REACTION_LANE_WIDTH, COMBO_GAP_MS,
@@ -11,6 +12,7 @@ import {
 } from '../../libs/live-reaction-flow';
 import { useReactionParticles, type ReactionFlow } from '../../hooks/useReactions';
 import { useLikeCounterPoint } from '../../libs/live-like-count';
+import { LiveHeartGlyph } from './LiveHeartGlyph';
 
 export type ReactionType = LiveReactionType;
 export type FloatingReaction = ReactionParticle;
@@ -22,7 +24,8 @@ const FloatingBubble = memo(({ item, lane }: { item: FloatingReaction; lane: Fou
   const seed = Number(item.id);
   const own = !!item.own;
   const size = fountainSize(seed, own, !!item.big);
-  const box = Math.round(size * 1.3);
+  // The heart draws its glow past its own outline, so its box is roomier.
+  const box = Math.round(size * (item.type === 'HEART' ? 1.6 : 1.3));
   useEffect(() => {
     progress.value = withTiming(1, { duration: fountainDuration(seed, own), easing: Easing.linear });
     return () => cancelAnimation(progress);
@@ -44,14 +47,53 @@ const FloatingBubble = memo(({ item, lane }: { item: FloatingReaction; lane: Fou
   // fades that texture: without it every frame of a fading emoji with a
   // shadow was redrawn through an offscreen layer, which is where the climb
   // stuttered on mid-range phones with a video playing under it.
-  return <Animated.View renderToHardwareTextureAndroid
-    style={[{
-      position: 'absolute', left: lane.fromX - box / 2, top: lane.fromY - box / 2,
-      width: box, height: box, alignItems: 'center', justifyContent: 'center',
-      zIndex: own ? 2 : 1,
-    }, style]}>
-    <Text allowFontScaling={false} style={{ fontSize: size, lineHeight: size * 1.2, textShadowColor: 'rgba(0,0,0,0.45)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 2 } }}>
-      {LIVE_REACTION_EMOJI[item.type]}
+  return <>
+    <Animated.View renderToHardwareTextureAndroid
+      style={[{
+        position: 'absolute', left: lane.fromX - box / 2, top: lane.fromY - box / 2,
+        width: box, height: box, alignItems: 'center', justifyContent: 'center',
+        zIndex: own ? 2 : 1,
+      }, style]}>
+      {item.type === 'HEART' ? <LiveHeartGlyph size={size} /> : (
+        <Text allowFontScaling={false} style={{ fontSize: size, lineHeight: size * 1.2, textShadowColor: 'rgba(0,0,0,0.45)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 2 } }}>
+          {LIVE_REACTION_EMOJI[item.type]}
+        </Text>
+      )}
+    </Animated.View>
+    {item.value ? <ValueTag value={item.value} seed={seed} size={size} lane={lane} progress={progress} /> : null}
+  </>;
+});
+
+/**
+ * "+14" riding a badge holder's own reaction: what their tap adds to the
+ * likes. Same path as the reaction, just above it and upright, and gone as it
+ * reaches the counter. Plain bold white with the counter's text shadow.
+ */
+const ValueTag = memo(({ value, seed, size, lane, progress }: {
+  value: number; seed: number; size: number; lane: FountainLane; progress: SharedValue<number>;
+}) => {
+  const reducedMotion = useReducedMotion();
+  const style = useAnimatedStyle(() => {
+    const pose = fountainPose(seed, true, progress.value, lane);
+    if (reducedMotion) return { opacity: pose.opacity };
+    return {
+      opacity: pose.opacity,
+      transform: [
+        { translateX: pose.x },
+        { translateY: pose.y },
+        { scale: 0.72 + 0.28 * Math.min(1, pose.scale) },
+      ],
+    };
+  });
+  return <Animated.View style={[{
+    position: 'absolute', left: lane.fromX - 40, top: lane.fromY - size * 0.95 - 10,
+    width: 80, height: 20, alignItems: 'center', justifyContent: 'center', zIndex: 3,
+  }, style]}>
+    <Text allowFontScaling={false} style={{
+      color: 'hsla(0, 0%, 100%, 1)', fontSize: 15, lineHeight: 19, fontWeight: '800', fontVariant: ['tabular-nums'],
+      textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 3, textShadowOffset: { width: 0, height: 1 },
+    }}>
+      +{value}
     </Text>
   </Animated.View>;
 });
