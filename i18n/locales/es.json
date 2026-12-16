@@ -1,4 +1,23 @@
 {
+  "downloads": {
+    "title": "Descargas",
+    "saving": "Guardando «{{title}}»",
+    "preparingTitle": "Preparando «{{title}}»",
+    "savingMany_one": "Guardando {{count}} vídeo · pendientes: {{left}}",
+    "savingMany_other": "Guardando {{count}} vídeos · pendientes: {{left}}",
+    "saved": "Guardado en Fotos",
+    "failed": "No se pudo guardar el vídeo",
+    "failedMany_one": "No se pudo guardar {{count}} vídeo",
+    "failedMany_other": "No se pudieron guardar {{count}} vídeos",
+    "retry": "Reintentar",
+    "open": "Abrir",
+    "cancel": "Cancelar descarga",
+    "dismiss": "Cerrar",
+    "showAll": "Ver todas las descargas",
+    "waiting": "En espera",
+    "preparing": "Preparándolo",
+    "size": "{{received}} de {{total}} MB"
+  },
   "insights": {
     "boardTitle": "Misiones de la comunidad",
     "boardIntro": "Lo que buscamos juntos. Cuando se cumple una misión, se abre la siguiente.",
