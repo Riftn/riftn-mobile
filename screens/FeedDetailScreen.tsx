@@ -77,7 +77,7 @@ import type { PostReaction } from "../libs/reactions";
 import PostDetailContinuation from "../components/Advertising/PostDetailContinuation";
 import { createDrawGate } from "../libs/drawGate";
 import { DarkRoomProvider, useAppTheme } from "../context/ThemeContext";
-import { MINIMAL_INSET, MINIMAL_TAB_LINE } from "../theme/minimal";
+import { MINIMAL_TAB_LINE } from "../theme/minimal";
 import { peekPostDetailSeed, postWarmKey, takeWarmRequest } from "../libs/navPrefetch";
 import { useTransitionSettled } from "../hooks/useTransitionSettled";
 import CommentsStageHeader from "../components/Comments/CommentsStageHeader";
@@ -352,9 +352,6 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
    * it expired, because the collapse rule read the highlight.)
    */
   const focusCommentId = commentIdParam != null ? String(commentIdParam) : undefined;
-  // The opener (a notification) may already know the post's kind, so the
-  // skeleton can leave out the picture block a text post will never have.
-  const postTypeHint: string | undefined = embedded ? undefined : route?.params?.postType;
   // Opened over the notifications drawer, iOS presents this page as a modal of
   // its own, outside the app's safe area frame: the top pill then sat under
   // the status bar, where a tap on Back never lands, and with no swipe back on
@@ -1836,21 +1833,11 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
       ) : loading ? (
         <View className="px-4 pt-4">
           <RouteBusyMark />
-          {/* Minimal inline skeleton — just header + content placeholder */}
+          {/* The post can be any shape. Only reserve the creator row. */}
           <View className="flex-row items-center">
             <SkeletonBlock className="w-9 h-9" style={{ borderRadius: avatarRadius(36) }} />
-            <View className="ml-3 flex-1">
-              <SkeletonBlock className="w-24 h-3.5 rounded" />
-              <SkeletonBlock className="w-16 h-2.5 rounded mt-1.5" />
-            </View>
+            <SkeletonBlock className="ml-3 w-24 h-3.5 rounded" />
           </View>
-          {/* Minimal: the media block bleeds past the inset to both screen edges. */}
-          {postTypeHint !== "feed-simple" && <SkeletonBlock
-            className="mt-3 h-48 rounded-xl"
-            style={isMinimal ? { marginHorizontal: -MINIMAL_INSET, backgroundColor: "rgba(255,255,255,0.04)" } : undefined}
-          />}
-          <SkeletonBlock className="mt-3 w-3/4 h-3.5 rounded" />
-          <SkeletonBlock className="mt-2 w-1/2 h-3 rounded" />
         </View>
       ) : privateError ? (
         <View className="items-center justify-center px-6 py-16">
@@ -1942,7 +1929,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
       )}
     </View>
   ), [showAllCommentsRow, hasItem, tokenId, transitionSettled, handleContinuationLayout, profileFeed, continuationLoadSignal, morePostsGate]);
-  const commentsPending = loading || (!transitionSettled && !embedded && !noComments && !loadError);
+  const commentsPending = hasItem && (loading || (!transitionSettled && !embedded && !noComments && !loadError));
   const listEmpty = useMemo(() => (leanPost ? null : commentsPending ? (
     <View className="px-4 py-3">
       <CommentsSkeleton />
