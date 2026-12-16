@@ -5057,6 +5057,9 @@
     "requestOptions": "Igénylési lehetőségek",
     "deviceInfoNoErrors": "Egyik sem",
     "topBuilders": {
+      "commentCap": "A hozzászólások időszakonként legfeljebb {{n}} pontot érnek. A Build-válaszok ezen felül számítanak, Buildenként legfeljebb {{r}} ponttal.",
+      "showEveryone_other": "Mutasd az összes {{count}} építőt",
+      "showEveryone_one": "Mutasd a {{count}} építőt",
       "month": "Ez a hónap",
       "allTime": "Az egész időtartam",
       "shipped": "Kiszállítva",

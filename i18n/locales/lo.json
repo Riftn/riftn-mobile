@@ -5042,6 +5042,9 @@
     "requestOptions": "ທາງເລືອກການຮ້ອງຂໍ",
     "deviceInfoNoErrors": "ບໍ່​ມີ",
     "topBuilders": {
+      "commentCap": "ຄຳເຫັນໄດ້ຄະແນນສູງສຸດ {{n}} ຄະແນນຕໍ່ຮອບ. ຄຳຕອບຕໍ່ Build ຈະນັບເພີ່ມຕ່າງຫາກ, ສູງສຸດ {{r}} ຄະແນນຕໍ່ Build.",
+      "showEveryone_other": "ສະແດງຜູ້ສ້າງ {{count}} ທັງໝົດ",
+      "showEveryone_one": "ສະແດງ {{count}} ຜູ້ສ້າງ",
       "month": "ເດືອນນີ້",
       "allTime": "ຕະຫຼອດເວລາ",
       "shipped": "ສົ່ງແລ້ວ",

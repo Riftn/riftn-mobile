@@ -5045,6 +5045,9 @@
     "requestOptions": "निवेदनीयानि विकल्पानि",
     "deviceInfoNoErrors": "कोई नहीं",
     "topBuilders": {
+      "commentCap": "प्रत्येक अवधौ टिप्पण्यः {{n}} अङ्कान् यावत् अर्जयन्ति। Build-प्रत्युत्तराणि अतिरिक्ततया गण्यन्ते, प्रत्येकं Build-प्रति {{r}} अङ्कान् यावत्।",
+      "showEveryone_other": "सर्वान् {{count}} निर्मातॄन् दर्शयतु",
+      "showEveryone_one": "{{count}} निर्मातारं दर्शयतु",
       "month": "अस्मिन् मासे",
       "allTime": "सारा समय",
       "shipped": "प्रेषितम्",

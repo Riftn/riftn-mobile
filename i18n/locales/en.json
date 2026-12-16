@@ -4349,6 +4349,8 @@
     "sendCommentA11y": "Send comment",
     "requestOptions": "Request options",
     "topBuilders": {
+      "showEveryone_other": "Show all {{count}} builders",
+      "showEveryone_one": "Show {{count}} builder",
       "replyBreakdown": "{{shipped}} shipped ({{sp}}) · {{votes}} upvotes ({{vp}}) · {{comments}} comments + {{replies}} replies ({{cp}})",
       "discussionCap": "Comments and replies together earn up to {{n}} points per period.",
       "commentCap": "Comments earn up to {{n}} points per period. Build replies count on top, up to {{r}} points per Build.",

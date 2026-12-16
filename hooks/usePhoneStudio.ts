@@ -256,7 +256,9 @@ export function usePhoneStudio({ streamId, enabled, startedAt, micMuted, setMicM
 
   const mutedByScene = useRef(false);
   const setScene = useCallback(
-    (next: SceneId) => {
+    (picked: SceneId) => {
+      // Tapping the card that is up takes it down and brings the camera back.
+      const next: SceneId = picked === scene ? "chatting" : picked;
       if (next === scene) return;
       setSceneState(next);
       setSceneStartedAt(Date.now());
@@ -274,6 +276,15 @@ export function usePhoneStudio({ streamId, enabled, startedAt, micMuted, setMicM
     },
     [scene, micMuted, setMicMuted],
   );
+
+  // A countdown card comes down by itself at zero, so the camera returns
+  // instead of sitting behind "0:00".
+  const countdownEndsAt = cardOn && SCENES[scene].countdown && countdownMinutes > 0 ? sceneStartedAt + countdownMinutes * 60_000 : 0;
+  useEffect(() => {
+    if (!countdownEndsAt) return;
+    const id = setTimeout(() => setScene("chatting"), Math.max(0, countdownEndsAt - Date.now()));
+    return () => clearTimeout(id);
+  }, [countdownEndsAt, setScene]);
 
   // A creator who unmutes by hand during a card owns the mic again.
   useEffect(() => {

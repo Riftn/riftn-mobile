@@ -5044,6 +5044,9 @@
     "deleteCommentA11y": "Сэтгэгдэл устгах",
     "deviceInfoNoErrors": "Одоогоор байхгүй",
     "topBuilders": {
+      "commentCap": "Сэтгэгдлүүд нэг хугацаанд {{n}} хүртэл оноо авна. Build хариултууд нэмэлтээр тооцогдож, нэг Build тутамд {{r}} хүртэл оноо өгнө.",
+      "showEveryone_other": "Бүх {{count}} бүтээгчийг харуулах",
+      "showEveryone_one": "{{count}} бүтээгчийг харуул",
       "month": "Энэ сар",
       "allTime": "Бүх цаг",
       "shipped": "Хэрэгжүүлсэн",

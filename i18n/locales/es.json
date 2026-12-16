@@ -4143,6 +4143,8 @@
     "sendCommentA11y": "Enviar comentario",
     "requestOptions": "Opciones de solicitud",
     "topBuilders": {
+      "showEveryone_other": "Mostrar todos los constructores {{count}}",
+      "showEveryone_one": "Mostrar {{count}} creador",
       "replyBreakdown": "{{shipped}} entregas ({{sp}}) · {{votes}} votos a favor ({{vp}}) · {{comments}} comentarios + {{replies}} respuestas ({{cp}})",
       "discussionCap": "Los comentarios y las respuestas suman hasta {{n}} puntos por período.",
       "commentCap": "Los comentarios suman hasta {{n}} puntos por período. Las respuestas en tu propuesta cuentan aparte, hasta {{r}} puntos por propuesta.",

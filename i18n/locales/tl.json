@@ -5097,6 +5097,9 @@
     "requestOptions": "Mga opsyon sa kahilingan",
     "deviceInfoNoErrors": "Wala",
     "topBuilders": {
+      "commentCap": "Kumikita ng hanggang {{n}} puntos bawat panahon ang mga komento. Bukod pa rito ang mga tugon sa Build, hanggang {{r}} puntos bawat Build.",
+      "showEveryone_other": "Ipakita ang lahat ng {{count}} tagapagtayo",
+      "showEveryone_one": "Ipakita ang builder na {{count}}",
       "month": "Ngayong buwan",
       "allTime": "Lahat ng oras",
       "shipped": "Ipinadala",

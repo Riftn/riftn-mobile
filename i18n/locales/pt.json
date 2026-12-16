@@ -4974,6 +4974,9 @@
     "promptAttachment": "Anexo {{number}}",
     "deviceInfoNoErrors": "Nenhum",
     "topBuilders": {
+      "commentCap": "Os comentários rendem até {{n}} pontos por período. As respostas do Build contam à parte, até {{r}} pontos por Build.",
+      "showEveryone_other": "Mostre todos os construtores {{count}}",
+      "showEveryone_one": "Mostrar {{count}} construtor",
       "month": "Este mês",
       "allTime": "Todo o tempo",
       "shipped": "Entregues",

@@ -5029,6 +5029,9 @@
     "requestOptions": "የጥያቄ አማራጮች",
     "deviceInfoNoErrors": "ምንም",
     "topBuilders": {
+      "commentCap": "አስተያየቶች በየወቅቱ እስከ {{n}} ነጥብ ያስገኛሉ። የBuild ምላሾች በተጨማሪ ይቆጠራሉ፤ ለእያንዳንዱ Build እስከ {{r}} ነጥብ።",
+      "showEveryone_other": "ሁሉንም {{count}} ገንቢዎች አሳይ",
+      "showEveryone_one": "{{count}} ገንቢን አሳይ",
       "month": "በዚህ ወር",
       "allTime": "ሁልጊዜ",
       "shipped": "የተጠናቀቁ",

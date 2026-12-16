@@ -5034,6 +5034,9 @@
     "requestOptions": "Request options",
     "deviceInfoNoErrors": "Nothing",
     "topBuilders": {
+      "showEveryone_other": "Show all {{count}} builders",
+      "commentCap": "Comments fit earn reach {{n}} points for each period. Build replies dey count on top, reach {{r}} points for each Build.",
+      "showEveryone_one": "Show {{count}} builder",
       "month": "Dis month",
       "shipped": "Don land",
       "comments": "Comment Dem",

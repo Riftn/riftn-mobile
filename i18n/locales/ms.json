@@ -5307,6 +5307,9 @@
     "requestOptions": "Pilihan permohonan",
     "deviceInfoNoErrors": "Tiada",
     "topBuilders": {
+      "commentCap": "Komen memperoleh sehingga {{n}} mata setiap tempoh. Balasan Build dikira sebagai tambahan, sehingga {{r}} mata bagi setiap Build.",
+      "showEveryone_other": "Tunjukkan semua pembina {{count}}",
+      "showEveryone_one": "Tunjukkan pembina {{count}}",
       "month": "Bulan ini",
       "allTime": "Semua masa",
       "shipped": "Dihantar",

@@ -29,6 +29,7 @@ import { TrendChart } from "../components/charts/TrendChart";
 import { shiftDay, type DayWindow } from "../libs/chart-compare";
 import { missionBoard, type Mission, type MissionKey } from "../components/Stats/growthReport";
 import { useAppTheme } from "../context/ThemeContext";
+import { glowLine } from "../components/ui/glow";
 
 type Range = "7d" | "30d" | "1y" | "all" | "custom";
 
@@ -162,11 +163,14 @@ const MISSION_PERIODS: Record<MissionKey, string> = {
 /** One open mission: the count, the bar to the next rung, and the whole ladder under it. */
 function MissionCard({ mission }: { mission: Mission }) {
   const { t } = useTranslation();
-  const { colors } = useAppTheme();
+  const { colors, accent, isLight } = useAppTheme();
   const formatDate = useMissionDate();
   const ink = { color: colors.foreground };
   const muted = { color: colors.mutedForeground };
   const title = t("insights.goal", { target: formatCount(mission.target), label: t(MISSION_LABELS[mission.key]) });
+  const accentColor = `rgb(${accent[0]},${accent[1]},${accent[2]})`;
+  const percent = Math.min(100, mission.percent ?? 0);
+  const complete = mission.done || (mission.value != null && mission.value >= mission.target);
   return (
     <PageSection title={title}>
       {/* The stage sits under the title, not beside it, so a long title never gets cut. */}
@@ -175,13 +179,16 @@ function MissionCard({ mission }: { mission: Mission }) {
       </Text>
       {mission.value == null ? <Text style={[styles.caption, muted]}>{t("insights.missing")}</Text> : (
         <>
-          <View style={styles.valueRow}>
-            <Text style={[styles.metricValue, ink]}>{formatCount(mission.value)}</Text>
-            <Text style={[styles.caption, muted]}>{mission.percent}%</Text>
-          </View>
-          <View style={[styles.track, { backgroundColor: colors.muted }]} accessibilityRole="progressbar" accessibilityLabel={title}
-            accessibilityValue={{ min: 0, max: mission.target, now: Math.min(mission.target, mission.value) }}>
-            <View style={[styles.fill, { width: `${mission.percent ?? 0}%`, backgroundColor: colors.foreground }]} />
+          {/* Thin rail lit in the theme colour; System Light draws it in ink, unlit, for contrast. */}
+          <View style={styles.barRow}>
+            <View style={[styles.track, { backgroundColor: isLight ? colors.muted : `rgba(${accent[0]},${accent[1]},${accent[2]},0.16)` }]}
+              accessibilityRole="progressbar" accessibilityLabel={title}
+              accessibilityValue={{ min: 0, max: mission.target, now: Math.min(mission.target, mission.value) }}>
+              <View style={[styles.fill, { width: `${percent}%` }, isLight ? { backgroundColor: colors.foreground } : glowLine(accentColor, 8)]} />
+            </View>
+            {complete ? <Icon name="Check" size={16} color={isLight ? colors.foreground : accentColor} /> : null}
+            <Text style={[styles.barPercent, ink]}>{percent}%</Text>
+            <Text style={[styles.barCount, muted]}>{formatCount(mission.value)} / {formatCount(mission.target)}</Text>
           </View>
           <Text style={[styles.caption, ink, styles.gapTop]}>
             {mission.remaining ? t("insights.toGo", { remaining: formatCount(mission.remaining) }) : t("insights.targetMet")}
@@ -414,8 +421,10 @@ export default function StatsScreen() {
 const styles = StyleSheet.create({
   caption: { fontSize: 13, color: "#C4C4CA", lineHeight: 19 },
   gapTop: { marginTop: 8 },
-  valueRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12, marginTop: 6, marginBottom: 8 },
-  track: { height: 6, borderRadius: 3, overflow: "hidden" },
+  barRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 12 },
+  track: { flex: 1, minWidth: 0, height: 6, borderRadius: 3 },
+  barPercent: { fontSize: 12, fontWeight: "600", fontVariant: ["tabular-nums"] },
+  barCount: { fontSize: 12, fontVariant: ["tabular-nums"] },
   fill: { height: 6, borderRadius: 3 },
   ladder: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 12 },
   rung: { flexDirection: "row", alignItems: "center", gap: 4, height: 28, paddingHorizontal: 8, borderRadius: 8, borderWidth: 1 },

@@ -103,6 +103,7 @@ function WinterBackdrop() {
             contentFit="cover"
             cachePolicy="memory"
             allowDownscaling
+            transition={250}
           />
           <LinearGradient colors={SHADE} locations={[0, .32, .72, 1]} style={StyleSheet.absoluteFill} />
           <SnowLayer {...size} seconds={seconds} />

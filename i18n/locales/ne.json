@@ -5056,6 +5056,9 @@
     "requestOptions": "अनुरोध विकल्पहरू",
     "deviceInfoNoErrors": "केही छैन",
     "topBuilders": {
+      "commentCap": "प्रत्येक अवधिमा टिप्पणीबाट {{n}} अङ्कसम्म कमाउन सकिन्छ। Build जवाफहरू त्यसमा थपिन्छन्, प्रत्येक Build मा {{r}} अङ्कसम्म।",
+      "showEveryone_other": "सबै {{count}} निर्माणकर्ताहरू देखाउनुहोस्",
+      "showEveryone_one": "{{count}} बिल्डर देखाउनुहोस्",
       "month": "यो महिना",
       "allTime": "जहिले पनि",
       "shipped": "पठाइयो",

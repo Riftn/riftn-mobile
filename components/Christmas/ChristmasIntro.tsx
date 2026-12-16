@@ -19,6 +19,9 @@ import { claimChristmasIntroOnce } from "./christmasSeen";
 
 const PLAY_MS = 4500;
 const FADE_MS = 350;
+const SHOW_MS = 280;
+// Give up quietly if the scene has not painted by then, so it never holds up an open.
+const READY_MS = 1500;
 let shownThisOpen = false;
 
 function ChristmasScene({ onDone }: { onDone: () => void }) {
@@ -36,25 +39,43 @@ function ChristmasScene({ onDone }: { onDone: () => void }) {
     return { html: christmasDocument(scene, greeting, rtl) };
   }, [scene, greeting, rtl]);
 
-  const fade = useSharedValue(1);
+  // The app stays visible and usable underneath until the scene has painted.
+  const fade = useSharedValue(0);
+  const [shown, setShown] = useState(false);
   const closing = useRef(false);
   const close = () => {
     if (closing.current) return;
     closing.current = true;
+    if (!shown) { onDone(); return; }
     fade.value = withTiming(0, { duration: FADE_MS, easing: Easing.in(Easing.quad) }, (done) => {
       if (done) runOnJS(onDone)();
     });
   };
+  const closeRef = useRef(close);
+  closeRef.current = close;
+
+  const reveal = () => {
+    if (shown || closing.current) return;
+    setShown(true);
+    fade.value = withTiming(1, { duration: SHOW_MS, easing: Easing.out(Easing.quad) });
+  };
 
   useEffect(() => {
-    const timer = setTimeout(close, PLAY_MS);
-    const back = BackHandler.addEventListener("hardwareBackPress", () => { close(); return true; });
+    if (shown) return;
+    const timer = setTimeout(() => closeRef.current(), READY_MS);
+    return () => clearTimeout(timer);
+  }, [shown]);
+
+  useEffect(() => {
+    if (!shown) return;
+    const timer = setTimeout(() => closeRef.current(), PLAY_MS);
+    const back = BackHandler.addEventListener("hardwareBackPress", () => { closeRef.current(); return true; });
     return () => { clearTimeout(timer); back.remove(); };
-  }, []);
+  }, [shown]);
 
   const rootStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, styles.root, rootStyle]}>
+    <Animated.View pointerEvents={shown ? "auto" : "none"} accessibilityElementsHidden={!shown} importantForAccessibility={shown ? "auto" : "no-hide-descendants"} style={[StyleSheet.absoluteFill, styles.root, rootStyle]}>
       <View style={StyleSheet.absoluteFill} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <WebView
           source={source}
@@ -65,9 +86,10 @@ function ChristmasScene({ onDone }: { onDone: () => void }) {
           allowFileAccess={false}
           scrollEnabled={false}
           bounces={false}
-          onError={close}
-          onContentProcessDidTerminate={close}
-          onRenderProcessGone={close}
+          onMessage={({ nativeEvent }) => { if (nativeEvent.data === "painted") reveal(); }}
+          onError={() => closeRef.current()}
+          onContentProcessDidTerminate={() => closeRef.current()}
+          onRenderProcessGone={() => closeRef.current()}
           style={styles.scene}
         />
       </View>
@@ -88,7 +110,8 @@ export default function ChristmasIntro() {
       if (cancelled || shownThisOpen) return;
       if (!bootRevealed) { timer = setTimeout(attempt, 80); return; }
       const prefs = getAppPrefs();
-      if (!prefs.animations || !christmasIntroDue(new Date(), prefs.christmasIntro)) return;
+      const now = new Date();
+      if (!prefs.animations || !christmasIntroDue(now, prefs.christmasIntro)) return;
       // The once-per-install DeHub to Riftn jump owns this open when it plays.
       const moveSeen = IS_APP_STORE_BUILD ? "1" : await AsyncStorage.getItem("riftn.moveIntro.v1.seen").catch(() => "1");
       if (cancelled || riftnMoveIntroShownThisOpen() || moveSeen !== "1") return;

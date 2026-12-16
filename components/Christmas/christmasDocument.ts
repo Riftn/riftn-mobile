@@ -1240,5 +1240,7 @@ export function christmasDocument(scene: string, greeting: string, rtl: boolean)
 ${sceneScript}
 const canvas = document.getElementById("scene");
 playChristmasScene(canvas, '${scene === "midnight-flyby" ? "midnight-flyby" : "golden-spiral"}', canvas.textContent, ${rtl ? "true" : "false"});
+// The first frame is drawn synchronously; the host fades in only after it.
+setTimeout(function () { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage("painted"); }, 0);
 </script>`;
 }

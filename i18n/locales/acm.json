@@ -5029,6 +5029,9 @@
     "requestOptions": "خيارات الطلب",
     "deviceInfoNoErrors": "لا شيء",
     "topBuilders": {
+      "commentCap": "التعليقات تربح لحد {{n}} نقطة بكل فترة. ردود الـBuild تنحسب زيادة، لحد {{r}} نقطة بكل Build.",
+      "showEveryone_other": "اعرض كل البنّائين بـ {{count}}",
+      "showEveryone_one": "ورّيني البيلدر {{count}}",
       "month": "هالشهر",
       "allTime": "كل الأوقات",
       "shipped": "منفّذة",

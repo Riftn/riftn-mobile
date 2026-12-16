@@ -5030,6 +5030,9 @@
     "requestOptions": "خيارات الطلب",
     "deviceInfoNoErrors": "لا شيء",
     "topBuilders": {
+      "commentCap": "التعليقات بتكسب لحد {{n}} نقطة في كل فترة. ردود البناء بتتحسب فوقهم، لحد {{r}} نقطة لكل بناء.",
+      "showEveryone_other": "اعرض كل المنشئين {{count}}",
+      "showEveryone_one": "اعرض {{count}} المنشئ",
       "month": "الشهر ده",
       "allTime": "كل الوقت",
       "shipped": "اتنفذت",

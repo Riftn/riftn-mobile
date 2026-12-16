@@ -4330,6 +4330,8 @@
     "sendCommentA11y": "Opmerking verzenden",
     "requestOptions": "Aanvraagopties",
     "topBuilders": {
+      "showEveryone_other": "Toon alle {{count}} bouwers",
+      "showEveryone_one": "Toon {{count}} builder",
       "infoReply": "voor je eerste antwoord na elk assistentbericht op je eigen voorstel (maximaal {{n}} per voorstel)",
       "discussionCap": "Reacties en antwoorden leveren samen maximaal {{n}} punten per periode op.",
       "commentCap": "Reacties leveren maximaal {{n}} punten per periode op. Antwoorden op je eigen voorstel tellen daarbovenop, maximaal {{r}} punten per voorstel.",

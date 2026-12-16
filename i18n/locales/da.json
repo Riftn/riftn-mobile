@@ -5031,6 +5031,9 @@
     "requestOptions": "Anmodningsmuligheder",
     "deviceInfoNoErrors": "Ingen",
     "topBuilders": {
+      "commentCap": "Kommentarer giver op til {{n}} point pr. periode. Build-svar tæller oveni, op til {{r}} point pr. Build.",
+      "showEveryone_other": "Vis alle {{count}} bygherrer",
+      "showEveryone_one": "Vis {{count}}-builderen",
       "month": "Denne måned",
       "allTime": "Hele tiden",
       "shipped": "Leveret",
