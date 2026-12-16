@@ -5032,6 +5032,7 @@
     "requestOptions": "Cela ongakhetha kukho",
     "deviceInfoNoErrors": "Akukho",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} kukhishiwe ({{sp}}) · {{votes}} amavoti okweseka ({{vp}}) · {{comments}} amazwana ({{cp}}) · {{replies}} izimpendulo ze-Build ({{rp}})",
       "commentCap": "Amazwana athola amaphuzu afinyelela ku-{{n}} ngesikhathi ngasinye. Izimpendulo ze-Build zibalwa ngaphezu kwalokho, zifinyelela ku-{{r}} amaphuzu nge-Build ngayinye.",
       "showEveryone_other": "Bonisa bonke abakhi be-{{count}}",
       "showEveryone_one": "Bonisa {{count}} umakhi",

@@ -5078,6 +5078,7 @@
     "requestOptions": "Omba machaguo",
     "deviceInfoNoErrors": "Hakuna",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} zimetolewa ({{sp}}) · {{votes}} kura za kuunga ({{vp}}) · {{comments}} maoni ({{cp}}) · {{replies}} majibu ya Build ({{rp}})",
       "commentCap": "Maoni hupata hadi pointi {{n}} kwa kila kipindi. Majibu ya Build huongezwa juu ya hizo, hadi pointi {{r}} kwa kila Build.",
       "showEveryone_other": "Onyesha wajenzi wote wa {{count}}",
       "showEveryone_one": "Onyesha {{count}} mjenzi",

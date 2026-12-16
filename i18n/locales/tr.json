@@ -4998,6 +4998,7 @@
     "sendCommentA11y": "Yorum gönder",
     "requestOptions": "İstek seçenekleri",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} yayınlandı ({{sp}}) · {{votes}} beğeni ({{vp}}) · {{comments}} yorum ({{cp}}) · {{replies}} Build yanıtı ({{rp}})",
       "showEveryone_other": "{{count}} geliştiriciyi göster",
       "showEveryone_one": "{{count}} geliştiriciyi göster",
       "infoReply": "kendi önerinizde her asistan mesajından sonraki ilk yanıtınız için (öneri başına en fazla {{n}})",

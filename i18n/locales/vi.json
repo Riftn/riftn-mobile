@@ -5105,6 +5105,7 @@
     "requestOptions": "Tùy chọn yêu cầu",
     "deviceInfoNoErrors": "Không có",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} đã phát hành ({{sp}}) · {{votes}} lượt ủng hộ ({{vp}}) · {{comments}} bình luận ({{cp}}) · {{replies}} phản hồi Build ({{rp}})",
       "commentCap": "Bình luận kiếm được tối đa {{n}} điểm mỗi kỳ. Các câu trả lời trong Build được tính thêm, tối đa {{r}} điểm mỗi Build.",
       "showEveryone_other": "Hiển thị tất cả người xây dựng {{count}}",
       "showEveryone_one": "Hiển thị trình tạo {{count}}",

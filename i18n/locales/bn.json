@@ -5050,6 +5050,7 @@
     "requestOptions": "বিকল্পগুলি অনুরোধ করুন",
     "deviceInfoNoErrors": "কোনটিই নয়",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} প্রকাশিত ({{sp}}) · {{votes}} আপভোট ({{vp}}) · {{comments}} মন্তব্য ({{cp}}) · {{replies}} Build উত্তর ({{rp}})",
       "commentCap": "প্রতি সময়কালে কমেন্ট থেকে সর্বোচ্চ {{n}} পয়েন্ট পাওয়া যায়। বিল্ডের উত্তরের পয়েন্ট এর সঙ্গে যোগ হয়—প্রতি বিল্ডে সর্বোচ্চ {{r}} পয়েন্ট।",
       "showEveryone_other": "সব {{count}} নির্মাতাকে দেখান",
       "showEveryone_one": "{{count}} নির্মাতাকে দেখান",

@@ -5057,6 +5057,7 @@
     "requestOptions": "විකල්ප ඉල්ලන්න",
     "deviceInfoNoErrors": "කිසිවක් නැත",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} නිකුත් කළ ({{sp}}) · {{votes}} උඩු ඡන්ද ({{vp}}) · {{comments}} අදහස් ({{cp}}) · {{replies}} Build පිළිතුරු ({{rp}})",
       "commentCap": "අදහස් සඳහා එක් කාලපරිච්ඡේදයකට ලකුණු {{n}} දක්වා උපයාගත හැකිය. ගොඩනැගීමේ පිළිතුරු ද ඊට අමතරව ගණන් ගැනේ; එක් ගොඩනැගීමකට ලකුණු {{r}} දක්වා.",
       "showEveryone_other": "සියලුම {{count}} තනන්නන් පෙන්වන්න",
       "showEveryone_one": "{{count}} සාදන්නා පෙන්වන්න",

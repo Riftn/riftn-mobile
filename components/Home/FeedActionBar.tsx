@@ -382,7 +382,9 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
   // bookmark · info. There is no thumbs-down: 👎 is the last pick in the
   // tray behind the like.
   return (
-    <View className={`${leftHanded ? "flex-row-reverse" : "flex-row"} items-center justify-between pt-2`}>
+    <View
+      style={themeValue.theme === "winter" ? { backgroundColor: "rgba(5,18,33,0.76)", borderRadius: 12, paddingBottom: 8 } : undefined}
+      className={`${leftHanded ? "flex-row-reverse" : "flex-row"} items-center justify-between pt-2`}>
       {onTip ? (
         <AnimatedActionButton
           onPress={onTip}

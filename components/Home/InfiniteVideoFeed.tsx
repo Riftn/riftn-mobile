@@ -68,7 +68,7 @@ import { isPostDeletedSync, useDeletedPostsVersion, warmDeletedPosts } from "../
 import { isDislikeGoneSync, useDislikedPostsVersion } from "../../libs/disliked-posts-store";
 import { DislikeVanish } from "./DislikeVanish";
 import { createFeedPageReader, nextFeedPage } from "../../libs/feed-pages";
-import { captureScrollStopTouch } from "../../libs/scrollActivity";
+import { captureScrollStopTouch, notifyFeedContact } from "../../libs/scrollActivity";
 import {
   createFeedVisibilityStore,
   useRowVisibility,
@@ -1554,9 +1554,10 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
 
   // Handle touch start to close filter panel immediately
   const handleTouchStart = useCallback(() => {
+    if (appTheme === "winter") notifyFeedContact();
     flingSettle.cancel();
     onScrollBegin?.();
-  }, [onScrollBegin, flingSettle]);
+  }, [appTheme, onScrollBegin, flingSettle]);
 
   // HomeScreen draws the bead over the header, joined to the pill.
   const beadOwner = useRef(Symbol("new-posts-bead")).current;

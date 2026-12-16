@@ -5054,6 +5054,7 @@
     "requestOptions": "Safidin'ny Fangatahana",
     "deviceInfoNoErrors": "Tsy misy",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} navoaka ({{sp}}) · {{votes}} vato fanohanana ({{vp}}) · {{comments}} fanehoan-kevitra ({{cp}}) · {{replies}} valiny Build ({{rp}})",
       "commentCap": "Mahazo hatramin’ny {{n}} isa isaky ny fe-potoana ny fanehoan-kevitra. Isaina ho fanampiny ny valiny ao amin’ny Build, hatramin’ny {{r}} isa isaky ny Build.",
       "showEveryone_other": "Asehoy daholo ireo mpanorina {{count}}",
       "showEveryone_one": "Asehoy ny mpanamboatra {{count}}",

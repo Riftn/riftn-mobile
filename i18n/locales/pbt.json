@@ -5044,6 +5044,7 @@
     "requestOptions": "د غوښتنې انتخابونه",
     "deviceInfoNoErrors": "هیڅ نه",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} خپاره شوي ({{sp}}) · {{votes}} مثبتې رایې ({{vp}}) · {{comments}} تبصرې ({{cp}}) · {{replies}} د Build ځوابونه ({{rp}})",
       "commentCap": "نظرونه په هره دوره کې تر {{n}} نمرو پورې درکوي. د Build ځوابونه ورسره جمع کېږي، او د هر Build لپاره تر {{r}} نمرو پورې رسېږي.",
       "showEveryone_other": "ټول {{count}} جوړوونکي وښایئ",
       "showEveryone_one": "{{count}} جوړوونکی وښیه",

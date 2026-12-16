@@ -5043,6 +5043,7 @@
     "requestOptions": "ವಿನಂತಿಯ ಆಯ್ಕೆಗಳು",
     "deviceInfoNoErrors": "ಯಾವುದೂ ಇಲ್ಲ",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} ಪ್ರಕಟಿತ ({{sp}}) · {{votes}} ಅಪ್‌ವೋಟ್‌ಗಳು ({{vp}}) · {{comments}} ಕಾಮೆಂಟ್‌ಗಳು ({{cp}}) · {{replies}} Build ಉತ್ತರಗಳು ({{rp}})",
       "commentCap": "ಕಾಮೆಂಟ್‌ಗಳಿಗೆ ಪ್ರತಿ ಅವಧಿಗೆ ಗರಿಷ್ಠ {{n}} ಪಾಯಿಂಟ್‌ಗಳು ಸಿಗುತ್ತವೆ. ಬಿಲ್ಡ್ ಪ್ರತಿಗಳಿಗೆ ಪ್ರತಿ ಬಿಲ್ಡ್‌ಗೆ ಗರಿಷ್ಠ {{r}} ಪಾಯಿಂಟ್‌ಗಳು ಹೆಚ್ಚುವರಿಯಾಗಿ ಸಿಗುತ್ತವೆ.",
       "showEveryone_other": "ಎಲ್ಲಾ {{count}} ನಿರ್ಮಾಪಕರನ್ನು ತೋರಿಸಿ",
       "showEveryone_one": "{{count}} ಬಿಲ್ಡರ್ ತೋರಿಸು",

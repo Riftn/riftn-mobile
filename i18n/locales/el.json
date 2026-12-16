@@ -5051,6 +5051,7 @@
     "requestOptions": "Επιλογές αιτήματος",
     "deviceInfoNoErrors": "Κανένα",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} δημοσιεύσεις ({{sp}}) · {{votes}} θετικές ψήφοι ({{vp}}) · {{comments}} σχόλια ({{cp}}) · {{replies}} απαντήσεις στο Build ({{rp}})",
       "commentCap": "Τα σχόλια αποφέρουν έως {{n}} πόντους ανά περίοδο. Οι απαντήσεις Build προσθέτουν επιπλέον πόντους, έως {{r}} πόντους ανά Build.",
       "showEveryone_other": "Εμφάνισε όλους τους κατασκευαστές {{count}}",
       "showEveryone_one": "Εμφάνιση {{count}} builder",

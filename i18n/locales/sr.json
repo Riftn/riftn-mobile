@@ -5070,6 +5070,7 @@
     "requestOptions": "Опције захтева",
     "deviceInfoNoErrors": "Ниједно",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} објављено ({{sp}}) · {{votes}} гласова за ({{vp}}) · {{comments}} коментара ({{cp}}) · {{replies}} Build одговора ({{rp}})",
       "commentCap": "Коментари доносе до {{n}} поена по периоду. Одговори на Буилд доносе додатне поене, до {{r}} поена по Буилд-у.",
       "showEveryone_other": "Прикажи све {{count}} градитеље",
       "showEveryone_one": "Прикажи {{count}} градитељ",
