@@ -131,7 +131,7 @@ function playChristmasScene(canvas, scene, greeting, rtl) {
     const s = 192,
       t = document.createElement('canvas');
     t.width = t.height = s;
-    const ctx = t.getContext('2d'),
+    const ctx = t.getContext('2d', { willReadFrequently: scene === 'midnight-flyby' }),
       im = ctx.createImageData(s, s),
       data = im.data;
     const r = rng(seed);
@@ -147,11 +147,13 @@ function playChristmasScene(canvas, scene, greeting, rtl) {
     c.restore();
   }
 
+  // Rasterize the detailed Christmas Eve scenery once in software. Queuing
+  // all the pine branches on the moving canvas can stall the entire flyby.
   function layer(w, h, k, fn) {
     const t = document.createElement('canvas');
     t.width = Math.round(w * k);
     t.height = Math.round(h * k);
-    const c = t.getContext('2d');
+    const c = t.getContext('2d', { willReadFrequently: scene === 'midnight-flyby' });
     c.scale(t.width / w, t.height / h);
     fn(c);
     return t;
