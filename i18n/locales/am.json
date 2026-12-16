@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "{{topic}} ድምጸ-ከል ተደርጓል። ያሉት ልጥፎች ከምግቦችዎ ተደብቀዋል።", "muteHint": "ይህ መለያ ያላቸውን ልጥፎች ከምግቦችዎ ደብቅ። በማንኛውም ጊዜ በድምጸ-ከል ቃላት ውስጥ ይቀልብሱ።", "mute": "{{topic}}ን ድምጸ-ከል አድርግ", "fewerHint": "ይህን ልጥፍ ደብቅና እንደሱ ያሉትን ያነሱ አሳይ", "fewer": "እንደዚህ ያሉ ያነሱ", "moreDone": "ገባኝ። ስለ {{topic}} ተጨማሪ ልጥፎችን ያያሉ።", "moreCreatorHint": "{{name}}ን ይከተሉ", "moreTopicHint": "ልጥፎቹ የሚከተሉትን ምግብ እንዲደርሱ {{topic}}ን ይከተሉ", "more": "እንደዚህ ያሉ ተጨማሪ", "tuneTitle": "ምግብዎን ያስተካክሉ", "reasonDiscover": "ከሚከተሏቸው ውጪ ፈጣሪዎችን እንዲያገኙ ለማገዝ ነው።", "reasonRecent": "ባለፈው ቀን ውስጥ ተለጥፏል።", "reasonNewCreator": "ሰዎች እንዲያገኙት የምናግዘው ከአዲስ ፈጣሪ ነው።", "reasonPopular": "ብዙ ሰዎች እየወደዱትና አስተያየት እየሰጡበት ነው።", "reasonTopic": "ስለ {{topic}} ነው።", "reasonFollowedTag": "{{topic}}ን ይከተላሉ።", "reasonFollowing": "{{name}}ን ይከተላሉ።", "reasonBoosted": "ከፍ ተደርጓል፦ አንድ ሰው ለብዙ ሰዎች እንዲታይ ከፍሏል።", "subtitle": "ይህ ልጥፍ በምግብዎ ውስጥ ያለበት ዋና ምክንያቶች።", "title": "ይህን ለምን አያለሁ?", "menu": "ይህን ለምን አያለሁ?"},
   "charts": {"noPrevious": "ይህን ክልል ለማወዳደር በቂ ታሪክ የለም", "total": "ጠቅላላ", "previous": "ያለፈው ጊዜ", "change": "{{abs}} ({{pct}}%) ከቀደመው ጊዜ ጋር ሲነጻጸር", "compare": "ከቀደመው ጊዜ ጋር አወዳድር"},
   "collected": {
     "removeShown": "ከኪስ ቦርሳዎ {{name}} ያውጡ",

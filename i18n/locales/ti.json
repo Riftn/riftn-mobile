@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "{{topic}} ጸቒጡ። ዘለዎ ጽሑፋት ካብ ፊድካ ተሓቢኦም።", "muteHint": "እዚ ታግ ዘለዎም ጽሑፋት ካብ ፊድካ ሕባእ። ኣብ ዝጸቐጡ ቃላት ኣብ ዝኾነ ግዜ ክትመልሶ ትኽእል።", "mute": "{{topic}} ኣጽቅጥ", "fewerHint": "ነዚ ጽሑፍ ሕባእ ከምኡ ዝበለ ድማ ውሑድ ርአ", "fewer": "ከምዚ ዝበለ ውሑድ", "moreDone": "ተረዲኡኒ። ብዛዕባ {{topic}} ዝያዳ ጽሑፋት ክትርኢ ኢኻ።", "moreCreatorHint": "ን{{name}} ስዓብ", "moreTopicHint": "ጽሑፋቱ ናብ ዝስዕቦ ፊድካ ምእንቲ ክበጽሑ ን{{topic}} ስዓብ", "more": "ከምዚ ዝበለ ተወሳኺ", "tuneTitle": "ፊድካ ኣስተኻኽል", "reasonDiscover": "ካብቶም ትስዕቦም ወጻኢ ፈጠርቲ ንኽትረክብ ክሕግዘካ ኣብዚ ኣሎ።", "reasonRecent": "ኣብ ዝሓለፈ ሓደ መዓልቲ እዩ ተለጢፉ።", "reasonNewCreator": "ሰባት ክረኽብዎ ንሕግዞ ዘለና ሓድሽ ፈጣሪ እዩ።", "reasonPopular": "ብዙሓት ሰባት ይፈትውዎን ርእይቶ ይህቡሉን ኣለዉ።", "reasonTopic": "ብዛዕባ {{topic}} እዩ።", "reasonFollowedTag": "ን{{topic}} ትስዕብ ኢኻ።", "reasonFollowing": "ን{{name}} ትስዕብ ኢኻ።", "reasonBoosted": "ተደፊኡ እዩ: ሓደ ሰብ ንብዙሓት ሰባት ንኽርአ ከፊሉ።", "subtitle": "እዚ ጽሑፍ ኣብ ፊድካ ዝኾነሉ ቀንዲ ምኽንያታት።", "title": "ስለምንታይ እዚ ይርኢ ኣለኹ?", "menu": "ስለምንታይ እዚ ይርኢ ኣለኹ?"},
   "charts": {"noPrevious": "ነዚ ግዜ ንምውድዳር እኹል ታሪኽ የለን", "total": "ጠቕላላ", "previous": "ዝሓለፈ ግዜ", "change": "{{abs}} ({{pct}}%) ምስ ዝሓለፈ ግዜ", "compare": "ምስ ዝሓለፈ ግዜ ኣወዳድር"},
   "collected": {
     "removeShown": "{{name}} ካብ ቦርሳኻ ኣውጽእ",
