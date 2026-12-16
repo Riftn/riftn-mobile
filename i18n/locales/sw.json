@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Hakuna historia ya kutosha kulinganisha kipindi hiki", "total": "Jumla", "previous": "Kipindi kilichopita", "change": "{{abs}} ({{pct}}%) dhidi ya kipindi kilichopita", "compare": "Linganisha na kipindi kilichopita"},
   "collected": {
     "removeShown": "Ondoa {{name}} kwenye pochi yako",
     "oldestFirst": "Ya zamani zaidi kwanza",
@@ -8114,6 +8115,7 @@
     "noVoice": "Kifaa chako hakina sauti ya lugha hii."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Moto kabisa", "buzzing": "Inachangamka", "warming": "Inapamba moto", "quiet": "Kimya", "title": "Nguvu ya umati"},
     "lowerHand": "Shusha mkono",
     "raiseHand": "Inua mkono",
     "join": "Jiunge",
@@ -8982,6 +8984,7 @@
       "title": "Kwenye nini mapato yalipokoma"
     },
     "chart": {
+      "visitors": "wageni",
       "daily": "Wageni kwa siku",
       "dailyHint": "wageni wa kipekee kwa siku",
       "empty": "Bado hakuna data kwa kipindi hiki"

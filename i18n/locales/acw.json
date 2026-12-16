@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "لا يوجد سجل كافٍ لمقارنة هذا النطاق", "total": "الإجمالي", "previous": "الفترة السابقة", "change": "{{abs}} ({{pct}}%) مقارنة بالفترة السابقة", "compare": "قارن بالفترة السابقة"},
   "collected": {
     "removeShown": "شيل {{name}} من محفظتك",
     "oldestFirst": "الأقدم أول",
@@ -8067,6 +8068,7 @@
     "noVoice": "جهازك ما فيه صوت لهذي اللغة."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "مشتعل", "buzzing": "متحمس", "warming": "يسخن", "quiet": "هادئ", "title": "طاقة الجمهور"},
     "lowerHand": "نزّل يدك",
     "raiseHand": "ارفع يدك",
     "join": "انضمّ",
@@ -8935,6 +8937,7 @@
       "teamDetail": "{{gross}} دخل؛ {{passed}} منها اتنقل لالحاملين"
     },
     "chart": {
+      "visitors": "زوار",
       "daily": "الزوار في اليوم",
       "dailyHint": "زوار فريدين في اليوم",
       "empty": "لسة ما فيه بيانات لهالفترة"

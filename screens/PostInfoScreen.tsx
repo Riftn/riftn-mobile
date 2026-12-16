@@ -118,8 +118,11 @@ export default function PostInfoScreen() {
   // Owner only: Post Info is split into tabs; one date range across them.
   const [infoTab, setInfoTab] = useState<StatsPart | "ownership">("overview");
   const [statsRange, setStatsRange] = useState<StatsRange>("30");
-  // 24 hours and Custom are Reach-only ranges (the other tabs count by the day).
-  const shownRange: StatsRange = infoTab === "reach" ? statsRange : rangeForDays(statsRange);
+  // 24 hours is Reach-only and Custom is Reach and Overview; Earnings counts
+  // in fixed windows.
+  const shownRange: StatsRange = infoTab === "reach"
+    ? statsRange
+    : infoTab === "overview" && statsRange !== "24h" ? statsRange : rangeForDays(statsRange);
   const [savingVisibility, setSavingVisibility] = useState(false);
   const [buying, setBuying] = useState<FractionListing | null>(null);
   const [selling, setSelling] = useState<SellTarget | null>(null);
@@ -327,6 +330,7 @@ export default function PostInfoScreen() {
                   { id: "30", label: t("postStats.range30") },
                   { id: "90", label: t("postStats.range90") },
                   { id: "all", label: t("postStats.rangeAll") },
+                  ...(infoTab === "overview" ? [{ id: "custom" as const, label: t("postStats.rangeCustom") }] : []),
                 ]}
               />
             ) : null}

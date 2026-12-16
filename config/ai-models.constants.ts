@@ -53,6 +53,7 @@ export interface ChatModelOption {
 export const CHAT_MODEL_OPTIONS: ChatModelOption[] = [
   { id: 'auto', name: 'Auto', get description() { return _translateCopy("copy.4a9fd15a895c", { defaultValue: "Riftn trained model" }); }, emoji: '✨' },
   { id: 'gemini-4-hydrogen', name: 'Gemini 4 Hydrogen', get description() { return _translateCopy("copy.98f96a4d8578", { defaultValue: "Fast & free" }); }, emoji: '⚡' },
+  { id: 'gemini-4-neon', name: 'Gemini 4 Neon', get description() { return _translateCopy("copy.5386ea5db81c"); }, emoji: '🌟' },
   { id: 'gemini-4-carbon', name: 'Gemini 4 Carbon', get description() { return _translateCopy("copy.6157bb4bd99f", { defaultValue: "Best reasoning $$" }); }, emoji: '💎' },
   { id: 'gpt-5-mini', name: 'GPT-5 Mini', get description() { return _translateCopy("copy.af4707aebdfa", { defaultValue: "OpenAI $" }); }, emoji: '🧠' },
   { id: 'grok-4', name: 'Grok 4', get description() { return _translateCopy("copy.362058144c4a", { defaultValue: "xAI flagship $$$" }); }, emoji: '🔮' },

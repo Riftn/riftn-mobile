@@ -254,7 +254,10 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
   // glowing. Rows already there never move.
   const landsNow = useRef(comment.id < 0 || landing).current;
   // Long comments open clamped with "see more" under them.
-  const [textOverflows, setTextOverflows] = useState(false);
+  // Unknown until the hidden copy is measured. A long comment stays clamped
+  // from its first frame, so it never paints in full and then snaps shut,
+  // which shook the thread and threw the scroll position on iPhone.
+  const [textOverflows, setTextOverflows] = useState<boolean | null>(null);
   const [textExpanded, setTextExpanded] = useState(false);
   const highlightOpacity = useSharedValue(landsNow ? 1 : 0);
   const landProgress = useSharedValue(landsNow ? 0 : 1);
@@ -858,7 +861,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
                 ...renderLinkEmojis(part.text.slice(time.label.length), { keyPrefix: `lk-${idx}` }),
               ] : renderLinkEmojis(part.text, { keyPrefix: `lk-${idx}` })
             ), { fontSize: 16, keyPrefix: "em" });
-            const clamped = textOverflows && !textExpanded;
+            const clamped = textOverflows !== false && !textExpanded;
             return (
               <View style={{ alignSelf: "stretch", minWidth: 0, marginTop: 3 }}>
                 {/* Unclamped copy, never seen, that only counts the lines the
@@ -885,7 +888,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
                     {body}
                   </Text>
                 )}
-                {textOverflows && (
+                {textOverflows === true && (
                   <Pressable
                     onPress={() => setTextExpanded((open) => !open)}
                     accessibilityRole="button"

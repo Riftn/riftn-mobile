@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "未有足夠紀錄比較呢個範圍", "total": "總數", "previous": "上一段時間", "change": "比上一段時間 {{abs}}（{{pct}}%）", "compare": "同上一段時間比較"},
   "collected": {
     "removeShown": "將 {{name}} 從你個銀包拎走",
     "oldestFirst": "最舊排喺最前",
@@ -8087,6 +8088,7 @@
     "noVoice": "你部機冇呢種語言嘅語音。"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "爆晒", "buzzing": "好熱鬧", "warming": "熱緊", "quiet": "靜", "title": "現場氣氛"},
     "lowerHand": "放低隻手",
     "raiseHand": "舉起隻手",
     "join": "加入",
@@ -8955,6 +8957,7 @@
       "title": "收入去咗邊"
     },
     "chart": {
+      "visitors": "訪客",
       "daily": "每日訪客",
       "dailyHint": "每日獨立訪客",
       "empty": "呢段時間仲未有數據"

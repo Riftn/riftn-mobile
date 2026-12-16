@@ -6,7 +6,7 @@
  * link cards, long-press menu and likers sheet. Replies thread one visible
  * level deep with the same line through the avatars. The composer takes what
  * a post comment takes: text with @mentions, a photo, video or audio file, a
- * GIF, an emoji or a voice note.
+ * GIF or an emoji. The mic dictates into the box; it never sends audio.
  *
  * Data lives in Supabase (hooks/useFeatureRequestThread), shared with web.
  */
@@ -23,7 +23,8 @@ import CommentMenuHost, { useCommentMenu } from "../Comments/CommentMenuHost";
 import CommentLikersSheet from "../Comments/CommentLikersSheet";
 import { CommentLoadError } from "../Comments/CommentLoadError";
 import { useCommentAttachPicker } from "../Comments/useCommentAttachPicker";
-import { useVoiceRecorder, VoiceNoteRecordingOverlay, type VoiceNoteResult } from "../Comments/VoiceNoteRecorder";
+import { useDictation } from "./HoldToTalkButton";
+import { useUser } from "../../context/AuthContext";
 import { COMPOSER, composerStyles } from "../Comments/composerLayout";
 import GifPicker from "../DM/GifPicker";
 import WhenOpened from "../ui/WhenOpened";
@@ -239,12 +240,16 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
     setMedia(extraPhotos[0] ?? null);
     setExtraPhotos((list) => list.slice(1));
   }, [extraPhotos]);
-  const recorder = useVoiceRecorder({
-    onRecordingComplete: useCallback((result: VoiceNoteResult) => {
-      setMedia({ type: "audio", uri: result.uri, durationMs: result.durationMs });
-    }, []),
-    onCancel: useCallback(() => {}, []),
+  const user = useUser();
+  const dictation = useDictation({
+    wallet: (user?.walletAddress || user?.address)?.toLowerCase(),
+    onText: (spoken) => setText((current) => {
+      const joined = current.trim() ? `${current.replace(/\s+$/, "")} ${spoken}` : spoken;
+      return joined.slice(0, MAX_REPLY_LENGTH);
+    }),
+    beforeStart: () => { if (isAuthed) return false; openSignIn(); return true; },
   });
+  const dictating = dictation.recording || dictation.locked || dictation.working;
 
   const send = useCallback(() => requireAuth(() => {
     const content = text.trim();
@@ -367,8 +372,6 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
         <Pressable onPress={() => openSignIn()} style={styles.signIn}>
           <Text style={styles.signInText}>{t("features.signInToComment")}</Text>
         </Pressable>
-      ) : recorder.isRecording ? (
-        <VoiceNoteRecordingOverlay recorder={recorder} />
       ) : media && (media.type === "audio" || media.type === "audiofile") ? (
         <CommentMediaPreview media={media} onRemove={() => setMedia(null)} onSend={send} sending={submit.isPending} />
       ) : (
@@ -446,7 +449,7 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
               onSelectionChange={mentions.handleSelectionChange}
               onContentSizeChange={growing.onContentSizeChange}
               scrollEnabled={growing.scrollEnabled}
-              placeholder={editing ? t("comments.editPlaceholder") : media ? t("dm.addCaption") : replyTo ? t("comments.replyPlaceholder") : t("features.addComment")}
+              placeholder={dictation.working ? t("features.voiceWorking") : dictation.recording || dictation.locked ? t("features.voiceTapDone") : editing ? t("comments.editPlaceholder") : media ? t("dm.addCaption") : replyTo ? t("comments.replyPlaceholder") : t("features.addComment")}
               placeholderTextColor="#6F7174"
               style={[styles.input, growing.sizeStyle()]}
               maxLength={MAX_REPLY_LENGTH}
@@ -462,15 +465,24 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
               <Text style={{ fontSize: 18 }}>🙂</Text>
             </Pressable>
           </View>
-          {!text.trim() && !editing && !media ? (
+          {(!text.trim() || dictating) && !editing && !media ? (
             <Pressable
-              onPress={() => requireAuth(() => { Keyboard.dismiss(); void recorder.startRecording(); })}
+              testID="request-comment-dictate"
+              onPress={() => { Keyboard.dismiss(); dictation.toggle(); }}
+              disabled={dictation.working}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel={t("comments.recordVoice")}
+              accessibilityState={{ busy: dictation.working, selected: dictation.recording }}
+              accessibilityLabel={dictation.recording || dictation.locked ? t("features.voiceTapDone") : t("copy.a7c1e0f4b2d9")}
               style={composerStyles.iconControl}
             >
-              <Icon name="Mic" size={20} color="#8B8D90" />
+              {dictation.working ? (
+                <ActivityIndicator size="small" color="#8B8D90" />
+              ) : dictation.recording || dictation.locked ? (
+                <View style={styles.dictateLive}><View style={styles.dictateDot} /></View>
+              ) : (
+                <Icon name="Mic" size={20} color="#8B8D90" />
+              )}
             </Pressable>
           ) : (
             <Pressable
@@ -495,7 +507,7 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
         </>
       )}
 
-      {isAuthed && !!text.trim() && !media && !recorder.isRecording && (
+      {isAuthed && !!text.trim() && !media && !dictating && (
         <View style={styles.translateRow}>
           <Pressable
             onPress={() => void translator.translate(replyLang)}
@@ -626,6 +638,8 @@ const styles = StyleSheet.create({
   inputColumn: { flex: 1, minWidth: 0, flexShrink: 1, flexDirection: "column", justifyContent: "center" },
   input: { width: "100%", color: "#F9FBFF", fontSize: 14, maxHeight: 140, paddingVertical: 0, paddingHorizontal: 0, textAlignVertical: "center" },
   gifGlyph: { color: "#8B8D90", fontSize: 12, fontWeight: "700" },
+  dictateLive: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: "hsla(0, 84%, 60%, 0.15)", borderWidth: 1, borderColor: "hsla(0, 84%, 60%, 0.45)" },
+  dictateDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#EF4444" },
   sendBtn: { width: COMPOSER.control, height: COMPOSER.control, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   signIn: { marginTop: 6, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.05)" },
   signInText: { color: "#A1A1AA", fontSize: 12 },

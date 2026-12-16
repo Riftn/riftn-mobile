@@ -19,4 +19,10 @@ describe('translation backpressure', () => {
     expect(() => cooldown.assertReady('one')).toThrow();
     expect(() => cooldown.assertReady('two')).not.toThrow();
   });
+  it('keeps a provider refusal on that text only', async () => {
+    const cooldown = new TranslationCooldown();
+    await cooldown.observe('one', failure('TRANSLATION_PROVIDER_UNAVAILABLE', '30'));
+    expect(() => cooldown.assertReady('one')).toThrow();
+    expect(() => cooldown.assertReady('two')).not.toThrow();
+  });
 });

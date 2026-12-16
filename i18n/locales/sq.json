@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Nuk ka histori të mjaftueshme për të krahasuar këtë interval", "total": "Gjithsej", "previous": "Periudha e mëparshme", "change": "{{abs}} ({{pct}}%) ndaj periudhës së mëparshme", "compare": "Krahaso me periudhën e mëparshme"},
   "collected": {
     "removeShown": "Hiqe {{name}} nga portofoli yt",
     "oldestFirst": "Më të vjetrat në fillim",
@@ -8111,6 +8112,7 @@
     "noVoice": "Pajisja juaj nuk ka zë për këtë gjuhë."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Në flakë", "buzzing": "Gumëzhin", "warming": "Po ngrohet", "quiet": "Qetë", "title": "Energjia e turmës"},
     "lowerHand": "Ule dorën",
     "raiseHand": "Ngrije dorën",
     "join": "Bashkohu",
@@ -8979,6 +8981,7 @@
       "title": "Ku shkuan të ardhurat"
     },
     "chart": {
+      "visitors": "vizitorë",
       "daily": "Vizitorë në ditë",
       "dailyHint": "vizitorë unikë në ditë",
       "empty": "Ende nuk ka të dhëna për këtë periudhë"

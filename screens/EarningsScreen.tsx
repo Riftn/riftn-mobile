@@ -23,6 +23,7 @@ import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubR
 import { FractionArt } from "../components/Fractions/FractionTile";
 import { TokenAmount } from "../components/common/TokenAmount";
 import { DayStepper } from "../components/Post/stats/ReachSources";
+import { ChartChange, CompareToggle, TrendChart } from "../components/charts/TrendChart";
 import { useAuthState } from "../context/AuthContext";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { formatCount } from "../libs/format-count";
@@ -126,25 +127,6 @@ function shortDay(day: string): string {
   }
 }
 
-function Change({ now, before }: { now: number; before: number | null | undefined }) {
-  const { t } = useTranslation();
-  if (before == null) return null;
-  let text: string;
-  let color = MUTED;
-  if (before <= 0) {
-    if (now <= 0) return null;
-    text = t("earnings.newThisPeriod", { defaultValue: "New this period" });
-  } else {
-    const pct = Math.round(((now - before) / before) * 100);
-    if (pct === 0) text = t("earnings.same", { defaultValue: "Same as before" });
-    else {
-      text = `${pct > 0 ? "▲" : "▼"} ${t("earnings.vsBefore", { pct: Math.abs(pct) > 999 ? "999+" : Math.abs(pct), defaultValue: "{{pct}}% vs previous period" })}`;
-      color = pct > 0 ? "#34D399" : "#F87171";
-    }
-  }
-  return <Text style={[styles.change, { color }]} numberOfLines={1}>{text}</Text>;
-}
-
 function Tile({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
   const end = useRtlRows();
   return (
@@ -156,40 +138,36 @@ function Tile({ label, value, sub }: { label: string; value: React.ReactNode; su
   );
 }
 
-function bucketLabel(key: string, month: boolean): string {
+function bucketLabel(key: string, month: boolean, long = false): string {
   try {
-    if (month) return new Date(`${key}-15T12:00:00Z`).toLocaleDateString(appLocale() || "en", { month: "short", timeZone: "UTC" });
-    return new Date(`${key}T12:00:00Z`).toLocaleDateString(appLocale() || "en", { day: "numeric", month: "short", timeZone: "UTC" });
+    if (month) return new Date(`${key}-15T12:00:00Z`).toLocaleDateString(appLocale() || "en", { month: "short", year: long ? "numeric" : undefined, timeZone: "UTC" });
+    return new Date(`${key}T12:00:00Z`).toLocaleDateString(appLocale() || "en", long
+      ? { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }
+      : { day: "numeric", month: "short", timeZone: "UTC" });
   } catch {
     return key;
   }
 }
 
-function Chart({ data }: { data: EarningsSummary }) {
+/** Net per day or month as bars; the period before, when asked for, as a dashed line. */
+function Chart({ data, previous }: { data: EarningsSummary; previous: EarningsSummary | null }) {
   const { t } = useTranslation();
-  const c = useKitColors();
-  const max = Math.max(0, ...data.buckets.map((b) => b.net));
+  const max = Math.max(0, ...data.buckets.map((b) => b.net), ...(previous?.buckets.map((b) => b.net) ?? []));
   if (max <= 0) return <Text style={styles.emptyLine}>{t("earnings.chartEmpty", { defaultValue: "Nothing earned in this range yet." })}</Text>;
   const month = data.granularity === "month";
-  const first = data.buckets[0].key;
-  const last = data.buckets[data.buckets.length - 1].key;
+  // Lined up bucket by bucket; the two ranges are the same length.
+  const prev = previous && previous.granularity === data.granularity ? previous.buckets.slice(-data.buckets.length) : null;
   return (
-    <View>
-      <View style={styles.chart}>
-        {data.buckets.map((b) => {
-          const h = b.net > 0 ? Math.max(4, Math.round((b.net / max) * CHART_HEIGHT)) : 2;
-          return (
-            <View key={b.key} style={styles.barCol} accessible accessibilityLabel={`${bucketLabel(b.key, month)}: ${money(b.net)}`}>
-              <View style={[styles.bar, { height: h, backgroundColor: b.net > 0 ? c.activeBg : "rgba(255,255,255,0.28)" }]} />
-            </View>
-          );
-        })}
-      </View>
-      <View style={styles.chartAxis}>
-        <Text style={styles.axisText}>{bucketLabel(first, month)}</Text>
-        <Text style={styles.axisText}>{bucketLabel(last, month)}</Text>
-      </View>
-    </View>
+    <TrendChart
+      kind="bars"
+      height={CHART_HEIGHT}
+      label={month ? t("earnings.byMonth") : t("earnings.byDay")}
+      format={money}
+      parts={[t("earnings.net")]}
+      points={data.buckets.map((b) => ({ tick: bucketLabel(b.key, month), title: bucketLabel(b.key, month, true), values: [b.net] }))}
+      previous={prev ? prev.map((b) => b.net) : null}
+      previousTitles={prev ? prev.map((b) => bucketLabel(b.key, month, true)) : undefined}
+    />
   );
 }
 
@@ -231,7 +209,15 @@ function SourceMix({ data, onPick }: { data: EarningsSummary; onPick: (s: Earnin
   );
 }
 
-function Overview({ data, onSource, onWallet }: { data: EarningsSummary; onSource: (s: EarningSource) => void; onWallet: () => void }) {
+function Overview({ data, previous, compare, onCompare, onSource, onWallet }: {
+  data: EarningsSummary;
+  /** The period before, fetched only while comparing. */
+  previous: EarningsSummary | null;
+  compare: boolean;
+  onCompare: (on: boolean) => void;
+  onSource: (s: EarningSource) => void;
+  onWallet: () => void;
+}) {
   const { t } = useTranslation();
   const perDay = data.range.days > 0 ? data.totals.net / data.range.days : 0;
   return (
@@ -239,7 +225,7 @@ function Overview({ data, onSource, onWallet }: { data: EarningsSummary; onSourc
       <PageSection>
         <Text style={styles.tileLabel}>{t("earnings.netEarned", { defaultValue: "Net earned" })}</Text>
         <TokenAmount amount={money(data.totals.net)} size={22} style={styles.hero} numberOfLines={1} />
-        <Change now={data.totals.net} before={data.previous?.net} />
+        <ChartChange now={data.totals.net} before={data.previous?.net} format={money} />
         <View style={styles.grid}>
           <Tile label={t("earnings.gross", { defaultValue: "Gross" })} value={money(data.totals.gross)} sub={t("earnings.payments", { n: formatCount(data.totals.count), defaultValue: "{{n}} payments" })} />
           <Tile label={t("earnings.fees", { defaultValue: "Riftn fees" })} value={`${data.totals.fees ? "−" : ""}${money(data.totals.fees)}`} sub={t("earnings.feesSub", { defaultValue: "by your badge tier" })} />
@@ -253,8 +239,11 @@ function Overview({ data, onSource, onWallet }: { data: EarningsSummary; onSourc
           </Pressable>
         </View>
       </PageSection>
-      <PageSection title={data.granularity === "month" ? t("earnings.byMonth", { defaultValue: "Net per month" }) : t("earnings.byDay", { defaultValue: "Net per day" })}>
-        <Chart data={data} />
+      <PageSection
+        title={data.granularity === "month" ? t("earnings.byMonth", { defaultValue: "Net per month" }) : t("earnings.byDay", { defaultValue: "Net per day" })}
+        action={data.previousRange ? <CompareToggle on={compare} onChange={onCompare} /> : undefined}
+      >
+        <Chart data={data} previous={compare ? previous : null} />
       </PageSection>
       <PageSection title={t("earnings.whereFrom", { defaultValue: "Where it came from" })}>
         <SourceMix data={data} onPick={onSource} />
@@ -418,6 +407,7 @@ export default function EarningsScreen() {
   const [custom, setCustom] = useState({ from: daysAgo(29), to: localDay(new Date()) });
   const [source, setSource] = useState<EarningSource | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [compare, setCompare] = useState(false);
   const range = useMemo(() => presetRange(preset, custom), [preset, custom]);
 
   const { data, isLoading, refetch, isRefetching } = useQuery({
@@ -426,6 +416,15 @@ export default function EarningsScreen() {
     enabled: !!isSignedIn,
     staleTime: 60_000,
     placeholderData: keepPreviousData,
+  });
+  // The same-length range just before, for the dashed line. Same endpoint,
+  // only while comparing.
+  const previousRange = data?.previousRange ?? null;
+  const previous = useQuery({
+    queryKey: ["earnings", previousRange, tz],
+    queryFn: () => getEarnings(previousRange!, tz),
+    enabled: !!isSignedIn && compare && !!previousRange,
+    staleTime: 60_000,
   });
 
   const openSource = (s: EarningSource) => {
@@ -493,7 +492,7 @@ export default function EarningsScreen() {
             action={<KitButton label={t("common.retry", { defaultValue: "Retry" })} onPress={() => refetch()} />}
           />
         ) : tab === "overview" ? (
-          <Overview data={data} onSource={openSource} onWallet={() => navigation.navigate(ScreenNames.Dpay, { initialTab: "wallet" })} />
+          <Overview data={data} previous={previous.data ?? null} compare={compare} onCompare={setCompare} onSource={openSource} onWallet={() => navigation.navigate(ScreenNames.Dpay, { initialTab: "wallet" })} />
         ) : tab === "sources" ? (
           <Sources data={data} onSource={openSource} onFractions={() => navigation.navigate(ScreenNames.FractionEarnings)} />
         ) : tab === "posts" ? (
