@@ -181,15 +181,15 @@ describe('live stage modal in long languages', () => {
     const controls = between(source, '{/* Controls', '{canSpeak && (');
     expect(controls).toContain('flexWrap: "wrap"');
     const guest = between(source, '{isGuest && (', '{isListenerRole && (');
-    expect(guest).toContain('minHeight: 56');
-    expect(guest).not.toMatch(/\bheight: 56/);
+    expect(guest).toContain('minHeight: 48');
+    expect(guest).not.toMatch(/\bheight: 48/);
     expect(guest).toContain('flexShrink: 1');
     expect(guest).toContain('numberOfLines={2}');
     expect(guest).toContain('textAlign: "center"');
   });
 
-  it('wraps the header status line under the title', () => {
-    expect(source).toContain('flexDirection: "row", flexWrap: "wrap", alignItems: "center", marginTop: 3, columnGap: 8, rowGap: 4');
+  it('wraps the live status line under the title', () => {
+    expect(source).toContain('flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "center", marginTop: 6, columnGap: 8, rowGap: 4');
   });
 });
 

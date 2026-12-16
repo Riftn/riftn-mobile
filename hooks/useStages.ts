@@ -33,6 +33,7 @@ import { openStagesHub } from "../libs/openStagesHub";
 import { watchStages, type StageChange } from "../libs/stage-broadcast";
 import { useFrontRow } from './useSuperpowers';
 import { askToEndStage } from "../components/Stages/confirmEndStage";
+import { setStageLevel } from "../libs/stage-level";
 import { ensureAiConsent, hasAiConsent } from "../libs/ai-consent";
 
 const log = createLogger("useStages");
@@ -633,7 +634,7 @@ export function useStages(): UseStagesReturn {
       const active = speakers
         .filter((s: any) => (s.volume || 0) > 10)
         .map((s: any) => s.uid as number);
-      // This report lands twice a second for as long as the room is open. The
+      // This report lands several times a second for as long as the room is open. The
       // list sits in the stage context, so a new array each time re-rendered
       // every reader of it (mini players, link cards, the rails) at that rate
       // even with nobody talking. Keep the old one while the speakers are the same.
@@ -642,6 +643,13 @@ export function useStages(): UseStagesReturn {
       ));
       // uid 0 is the local user in Agora's volume report.
       if (active.includes(0)) touchStageSpeech();
+      // Loudest voice right now drives the moving lines around the speaker.
+      let loudest = 0;
+      for (const s of speakers) {
+        if ((s.uid === 0 || s.uid == null) && isMutedRef.current) continue; // a muted mic is silent to the room
+        loudest = Math.max(loudest, s.volume || 0);
+      }
+      setStageLevel(loudest / 255);
     },
   });
 
@@ -673,8 +681,8 @@ export function useStages(): UseStagesReturn {
       }
 
       engine.enableAudio();
-      // Report audio levels every 500ms so SpeakerCard animations update smoothly
-      engine.enableAudioVolumeIndication(500, 3, false);
+      // Report audio levels every 120 ms so the speaker lines follow each word
+      engine.enableAudioVolumeIndication(120, 3, false);
       if (role !== "listener") {
         // Start muted — host/speaker must press unmute to be heard (matches web UX)
         engine.muteLocalAudioStream(true);
@@ -754,6 +762,7 @@ export function useStages(): UseStagesReturn {
     setVoiceEffect("none");
     setPlayingSoundId(null);
     setActiveSpeakerUids([]);
+    setStageLevel(0);
     setScreenShareUid(null);
     return savedRecPath;
   }, []);
