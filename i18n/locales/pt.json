@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Retire {{name}} da sua carteira",
+    "oldestFirst": "Mais antigos primeiro",
+    "newestFirst": "Mais recentes primeiro"
+  },
   "insights": {
     "allMembers": "Todos os membros"
   },
@@ -5323,6 +5328,7 @@
     "articleViews": "{{views}} visualizações"
   },
   "tv": {
+    "filterCountry": "País",
     "title": "TV",
     "subtitle": "Canais gratuitos de todo o mundo",
     "channelCount": "{{count}} canais gratuitos em todo o mundo",
@@ -8074,6 +8080,9 @@
     "filedOn": "Aberto em {{date}}"
   },
   "stages": {
+    "lowerHand": "Baixar a mão",
+    "raiseHand": "Levantar a mão",
+    "join": "Entrar",
     "previewFailed": "Não foi possível reproduzir a prévia na sala de áudio",
     "allStages": "Todas as salas de áudio",
     "addToCalendar": "Adicionar ao calendário",

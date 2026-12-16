@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "شيل {{name}} من محفظتك",
+    "oldestFirst": "الأقدم أول شي",
+    "newestFirst": "الأحدث أول شي"
+  },
   "insights": {
     "allMembers": "كل الأعضاء"
   },
@@ -5378,6 +5383,7 @@
     "unavailable": "البروفايل مو متاح"
   },
   "tv": {
+    "filterCountry": "البلد",
     "title": "تلفزيون",
     "subtitle": "قنوات مجانية من كل العالم",
     "channelCount": "{{count}} قناة مجانية بالعالم كله",
@@ -8059,6 +8065,9 @@
     "noVoice": "جهازك ما بيه صوت لهاي اللغة."
   },
   "stages": {
+    "lowerHand": "نزّل إيدك",
+    "raiseHand": "ارفع إيدك",
+    "join": "انضم",
     "previewFailed": "ما بيشوفش التايم بريديو على الستيدج",
     "allStages": "كل الغرف الصوتية",
     "addToCalendar": "إضافة إلى التقويم",

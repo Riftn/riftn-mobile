@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Ukloni {{name}} iz svog novčanika",
+    "oldestFirst": "Najstarije prvo",
+    "newestFirst": "Najnovije prvo"
+  },
   "insights": {
     "allMembers": "Svi članovi"
   },
@@ -5406,6 +5411,7 @@
     "unavailable": "Profil nije dostupan"
   },
   "tv": {
+    "filterCountry": "Država",
     "title": "TV",
     "subtitle": "Besplatni kanali iz cijelog svijeta",
     "channelCount": "{{count}} besplatnih kanala diljem svijeta",
@@ -8087,6 +8093,9 @@
     "noVoice": "Vaš uređaj nema glas za ovaj jezik."
   },
   "stages": {
+    "lowerHand": "Spusti ruku",
+    "raiseHand": "Podigni ruku",
+    "join": "Pridruži se",
     "previewFailed": "Nije moguće reproducirati pregled u audio sobi",
     "allStages": "Sve audio sobe",
     "addToCalendar": "Dodajte u kalendar",

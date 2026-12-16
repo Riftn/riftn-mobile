@@ -6656,6 +6656,7 @@
     "photoSelectionCancelled": "Hilbijartina wêneyê hate betalkirin"
   },
   "tv": {
+    "filterCountry": "Welat",
     "title": "TV",
     "subtitle": "Kanalên belaş ji seranserê cîhanê",
     "channelCount": "{{count}} kanalên belaş li seranserê cîhanê",
@@ -9503,6 +9504,9 @@
     "creatorVoiceSoon": "Ji bo niha dengê cîhaza te ye. Dengê xwe yê afirîner hîn tê amadekirin."
   },
   "stages": {
+    "lowerHand": "Destê xwe daxîne",
+    "raiseHand": "Destê xwe bilind bike",
+    "join": "Tevlî bibe",
     "previewFailed": "Pêşdîtin li ser sehneyê nehat lêxistin",
     "allStages": "Hemû sehne",
     "addToCalendar": "Li salnameyê zêde bike",
@@ -19594,6 +19598,9 @@
     "kitRow": "Podcastek te heye? Amûrên podcasteran veke"
   },
   "collected": {
+    "removeShown": "{{name}} ji berîka xwe derxe",
+    "oldestFirst": "Herî kevn pêşî",
+    "newestFirst": "Nûtirîn pêşî",
     "tab": "Komkirî",
     "walletTitle": "NFT",
     "all": "Hemû",

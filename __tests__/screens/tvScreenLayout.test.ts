@@ -5,19 +5,18 @@ const source = readFileSync(join(__dirname, "..", "..", "screens", "TVScreen.tsx
 
 describe("Live TV layout", () => {
   it("defers the country list and bounds channel rendering", () => {
-    expect(source).toMatch(/queryFn: getAvailableCountries,\s*enabled: visible/);
+    expect(source).toMatch(/queryFn: getAvailableCountries,\s*enabled: panel === "filters"/);
     expect(source.match(/windowSize=\{5\}/g)).toHaveLength(2);
     expect(source).toContain("encodeURIComponent(channel.id)");
   });
 
-  // RN gives a horizontal ScrollView flexGrow 1 / flexShrink 1 by default, so
-  // with no style of its own the country strip split the spare height with the
-  // loader (and short grids) and floated the chips mid-screen.
-  // The strip is the page kit's PageTabs now; a plain wrapping View keeps it
-  // from taking part in the column's flex.
-  it("keeps the country strip one row high", () => {
-    expect(source).toMatch(/<View style=\{styles\.chipScroll\}>\s*<PageTabs/);
-    expect(source).toMatch(/chipScroll:\s*\{\s*flexGrow:\s*0,\s*flexShrink:\s*0\s*\}/);
+  // Search and the filter chip live in one row above the picture, and their
+  // dropdown is drawn at the screen root: Android does not deliver taps to a
+  // child drawn outside its parent's bounds.
+  it("keeps search and the filter chip in the top row", () => {
+    expect(source).toContain("<TVTopBar");
+    expect(source).toMatch(/top=\{insets\.top \+ BAR_HEIGHT\}/);
+    expect(source).not.toContain("<Modal");
   });
 
   // The player is an edge-to-edge Modal: on Android the keyboard height leaves

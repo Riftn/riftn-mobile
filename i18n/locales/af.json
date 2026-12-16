@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Haal {{name}} van jou beursie af",
+    "oldestFirst": "Oudste eerste",
+    "newestFirst": "Nuutste eerste"
+  },
   "insights": {
     "allMembers": "Alle lede"
   },
@@ -5409,6 +5414,7 @@
     "unavailable": "Profiel nie beskikbaar nie"
   },
   "tv": {
+    "filterCountry": "Land",
     "title": "TV",
     "subtitle": "Gratis kanale van regoor die wêreld",
     "channelCount": "{{count}} gratis kanale wêreldwyd",
@@ -8094,6 +8100,9 @@
     "noVoice": "Jou toestel het geen stem vir hierdie taal nie."
   },
   "stages": {
+    "lowerHand": "Laat sak jou hand",
+    "raiseHand": "Steek jou hand op",
+    "join": "Sluit aan",
     "previewFailed": "Kon nie voorskou in die oudiokamer speel nie",
     "allStages": "Alle oudiokamers",
     "addToCalendar": "Voeg by kalender",

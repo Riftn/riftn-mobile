@@ -41,6 +41,7 @@ const NO_BAR = new Set<string>([
   ScreenNames.ImageViewer,
   ScreenNames.FullscreenVideo,
   ScreenNames.ShortsViewer,
+  ScreenNames.StoryViewer,
   ScreenNames.VideoPlayer,
   ScreenNames.LiveViewer,
   ScreenNames.LiveAttendeeProfile,

@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "{{name}} ni hamyoningizdan olib tashlang",
+    "oldestFirst": "Eng eskisi birinchi",
+    "newestFirst": "Eng yangisi birinchi"
+  },
   "insights": {
     "allMembers": "Barcha a’zolar"
   },
@@ -5416,6 +5421,7 @@
     "sortNewest": "Eng yangisi"
   },
   "tv": {
+    "filterCountry": "Mamlakat",
     "title": "Televizor",
     "subtitle": "Butun dunyodan bepul kanallar",
     "channelCount": "Butun dunyo bo'ylab {{count}} ta bepul kanal",
@@ -8097,6 +8103,9 @@
     "noVoice": "Qurilmangizda bu til uchun ovoz yo‘q."
   },
   "stages": {
+    "lowerHand": "Qo'lni tushirish",
+    "raiseHand": "Qo'lni ko'tarish",
+    "join": "Qo'shilish",
     "previewFailed": "Oʻynash mumkin emas edi: sahna oldida eshittirish mumkin emas edi",
     "allStages": "Barcha audio xonalar",
     "addToCalendar": "Kalendarga qoʻshing",

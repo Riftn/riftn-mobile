@@ -52,8 +52,10 @@ const PostResolverScreen: React.FC = () => {
    * is where that comment is.
    */
   const openPost = useCallback(async (target: string, focusComment?: string) => {
+    // From a Moment the post stays presented over the Moments viewer.
+    const overStory = route.params?.fromStory ? { overDrawer: true } : {};
     if (focusComment) {
-      navigation.replace(ScreenNames.FeedDetail, { tokenId: target, commentId: focusComment });
+      navigation.replace(ScreenNames.FeedDetail, { tokenId: target, commentId: focusComment, ...overStory });
       return;
     }
     let post: any = null;
@@ -66,7 +68,7 @@ const PostResolverScreen: React.FC = () => {
     if (post && typeof post === "object") seedPostDetail(target, post);
     const isVideo = post?.postType === "video" || post?.postType === "short";
     if (!isVideo || !canOpenPostVideoViewer(post)) {
-      navigation.replace(ScreenNames.FeedDetail, { tokenId: target });
+      navigation.replace(ScreenNames.FeedDetail, { tokenId: target, ...overStory });
       return;
     }
     logger.info("Opening shared video in the Shorts viewer", { tokenId: target });
@@ -84,7 +86,7 @@ const PostResolverScreen: React.FC = () => {
       ];
       return CommonActions.reset({ index: routes.length - 1, routes });
     });
-  }, [navigation]);
+  }, [navigation, route.params?.fromStory]);
 
   const resolve = useCallback(async () => {
     // The slug carries no tokenId, and everything downstream keys on one.

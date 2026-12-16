@@ -64,8 +64,7 @@ import {
   type ShelfEntry,
   type StoryItem,
 } from "../../services/stories.service";
-import { focusedRouteKey } from "../../libs/nav-chrome-reveal";
-import { rememberStoryPost, storiesState, openFilterInCreator, openStoryCreator, openStoryViewer } from "../../store/stories.store";
+import { openFilterInCreator, openStoryCreator, openStoryViewer } from "../../store/stories.store";
 import { getFilter } from "../../services/made-filters.service";
 import { ageLabel, avatarOf, nameOf, startIndex } from "./story-utils";
 import StoryComments from "./StoryComments";
@@ -110,6 +109,7 @@ export default function StoryViewer({
   index: firstIndex,
   resumeItem,
   openComments = false,
+  covered = false,
   onOpenProfile,
   onClose,
 }: {
@@ -117,6 +117,8 @@ export default function StoryViewer({
   index: number;
   resumeItem?: number;
   openComments?: boolean;
+  /** A page opened from the Moment (its shared post) is on top: hold it where it is. */
+  covered?: boolean;
   onOpenProfile: (address: string) => void;
   onClose: () => void;
 }) {
@@ -175,12 +177,8 @@ export default function StoryViewer({
   const [reply, setReply] = useState("");
   const [liked, setLiked] = useState<Record<string, boolean>>({});
   const [openingOriginal, setOpeningOriginal] = useState(false);
-  /** A tap on a shared post is opening it under the viewer; the viewer closes once it is there. */
+  /** A tap on a shared post is opening it over the viewer, which stays where it is under it. */
   const openingPost = useRef(false);
-  const postTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => {
-    if (postTimer.current) clearTimeout(postTimer.current);
-  }, []);
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const [bursts, setBursts] = useState<number[]>([]);
   const [sending, setSending] = useState(false);
@@ -211,9 +209,18 @@ export default function StoryViewer({
     retry: false,
   });
   const appForeground = useSyncExternalStore(visualActivity.subscribe, visualActivity.isAppForeground, () => true);
-  const paused = !appForeground || held || typing || sending || sheet !== null || openingOriginal || !loaded;
+  const paused = covered || !appForeground || held || typing || sending || sheet !== null || openingOriginal || !loaded;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
+  // Back from the post: the Moment carries on from where it was held.
+  const wasCovered = useRef(covered);
+  useEffect(() => {
+    if (wasCovered.current === covered) return;
+    wasCovered.current = covered;
+    if (covered) return;
+    openingPost.current = false;
+    setHeld(false);
+  }, [covered]);
 
   // ── Moving through moments ──
   const goAuthor = useCallback(
@@ -309,17 +316,21 @@ export default function StoryViewer({
     try { if (videoUri) player.pause(); } catch {}
     try { if (songUri) song.pause(); } catch {}
   };
+  const [stop] = useState(() => () => stopStoryMedia.current());
+  // The post on top may have played its own sound: the Moment takes it back.
+  useEffect(() => {
+    if (!covered) requestAudioFocus(stop);
+  }, [covered, stop]);
   useLayoutEffect(() => {
     revokeAllFeedVideo();
     stopActivePreview();
     try { getPictureInPicturePlayer()?.pause(); } catch {}
-    const stop = () => stopStoryMedia.current();
     requestAudioFocus(stop);
     return () => {
       stop();
       releaseAudioFocus(stop);
     };
-  }, []);
+  }, [stop]);
 
   useEffect(() => {
     if (!songUri) return;
@@ -579,31 +590,20 @@ export default function StoryViewer({
     }
     if (openingPost.current) return;
     const tokenId = String(item.postTokenId);
-    const originalViewer = storiesState.viewer;
-    rememberStoryPost(focusedRouteKey(navigation.getState?.()), me, list, authorIdx, itemIdx);
     openingPost.current = true;
     setHeld(true);
-    // Reuse the source already loaded for the card. Cold taps still resolve normally.
+    // The post goes on top of the viewer, presented the same way so it is not
+    // placed under it; the viewer stays open beneath, and Back shows it again
+    // on the same Moment. Reuse the source already loaded for the card. Cold
+    // taps still resolve normally.
     const video = details?.videoPost;
     if (video && canOpenPostVideoViewer(video)) {
       navigation.navigate(ScreenNames.ShortsViewer as never, postVideoViewerParams(video, tokenId) as never);
     } else if (linkedKind === "video") {
       navigation.navigate(ScreenNames.PostResolver as never, { tokenId, fromStory: true } as never);
     } else {
-      navigation.navigate(ScreenNames.FeedDetail as never, { tokenId } as never);
+      navigation.navigate(ScreenNames.FeedDetail as never, { tokenId, overDrawer: true } as never);
     }
-    const startedAt = Date.now();
-    const settle = () => {
-      const top = focusedRouteName(navigation.getState?.());
-      const landed = top != null && top !== ScreenNames.PostResolver && Date.now() - startedAt >= 280;
-      if (landed || Date.now() - startedAt >= 1600) {
-        postTimer.current = null;
-        if (storiesState.viewer === originalViewer) onClose();
-        return;
-      }
-      postTimer.current = setTimeout(settle, 60);
-    };
-    postTimer.current = setTimeout(settle, 60);
   };
   const media = item.type === "video" && videoUri ? (
     <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={mediaFit} nativeControls={false} surfaceType="textureView" />
@@ -1245,16 +1245,3 @@ const styles = StyleSheet.create({
   viewerName: { flex: 1, minWidth: 0, overflow: "hidden", color: "#fff", fontSize: 14 },
   sheetRowDisabled: { opacity: 0.65 },
 });
-
-/** The name of the screen on top, through nested navigators. */
-function focusedRouteName(state: any): string | null {
-  let current = state;
-  let name: string | null = null;
-  while (current && Array.isArray(current.routes)) {
-    const route = current.routes[current.index ?? current.routes.length - 1];
-    if (!route) break;
-    name = route.name ?? name;
-    current = route.state;
-  }
-  return name;
-}

@@ -534,6 +534,8 @@ const StageCardEmbed: React.FC<{
       title={data.title}
       subtitle={subtitle}
       meta={`@${data.host_username || String(data.host_wallet_address || '').slice(0, 6)}`}
+      // Same Join pill as web's stage card, so a live room reads as one to step into.
+      cta={isLive ? t('stages.join') : undefined}
       imageUri={data.cover_image_url}
       bannerUri={data.cover_image_url}
       bannerFallback={<GeneratedStageCover stage={data} />}

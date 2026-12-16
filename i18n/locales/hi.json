@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "अपने वॉलेट से {{name}} हटाएँ",
+    "oldestFirst": "सबसे पुराना पहले",
+    "newestFirst": "सबसे नया पहले"
+  },
   "insights": {
     "allMembers": "सभी सदस्य"
   },
@@ -5432,6 +5437,7 @@
     "mutualsMany": "{{count}} म्यूचुअल:"
   },
   "tv": {
+    "filterCountry": "देश",
     "title": "टीवी",
     "subtitle": "दुनिया भर के मुफ़्त चैनल",
     "channelCount": "दुनिया भर के {{count}} मुफ़्त चैनल",
@@ -8163,6 +8169,9 @@
     "filedOn": "{{date}} को दर्ज किया गया"
   },
   "stages": {
+    "lowerHand": "हाथ नीचे करें",
+    "raiseHand": "हाथ उठाएँ",
+    "join": "शामिल हों",
     "previewFailed": "ऑडियो रूम में प्रीव्यू नहीं चल सका",
     "allStages": "सभी ऑडियो रूम",
     "addToCalendar": "कैलेंडर में जोड़ें",

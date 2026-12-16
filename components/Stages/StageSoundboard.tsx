@@ -78,6 +78,7 @@ const StageSoundboard: React.FC = () => {
   const { user } = useAuth();
   const [customSounds, setCustomSounds] = useState<CustomSound[]>([]);
   const [isUploading, setIsUploading] = useState(false);
+  const [open, setOpen] = useState(true);
 
   // Custom sounds live in a per-wallet folder in the bucket, as on web.
   const folder = (user?.walletAddress || user?.address || "").toLowerCase() || undefined;
@@ -200,16 +201,26 @@ const StageSoundboard: React.FC = () => {
         paddingTop: 10,
       }}
     >
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-        <Text
-          style={{
-            color: "rgba(255,255,255,0.4)",
-            fontSize: 10,
-            fontWeight: "600",
-            textTransform: "uppercase",
-            letterSpacing: 1,
-          }}
-        >{_copy("copy.02a867e195e5", { defaultValue: "🎛️ Soundboard" })}</Text>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: open ? 8 : 0 }}>
+        {/* Same fold as the music deck: tap the heading to tuck the pads away. */}
+        <TouchableOpacity
+          onPress={() => setOpen((v) => !v)}
+          style={{ flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 24 }}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          accessibilityLabel={_copy("copy.02a867e195e5", { defaultValue: "🎛️ Soundboard" })}
+        >
+          <Text
+            style={{
+              color: "rgba(255,255,255,0.4)",
+              fontSize: 10,
+              fontWeight: "600",
+              textTransform: "uppercase",
+              letterSpacing: 1,
+            }}
+          >{_copy("copy.02a867e195e5", { defaultValue: "🎛️ Soundboard" })}</Text>
+          <Icon name={open ? "ChevronUp" : "ChevronDown"} size={14} color="rgba(255,255,255,0.5)" />
+        </TouchableOpacity>
         {!!playingSoundId && (
           <TouchableOpacity
             onPress={stopSoundEffect}
@@ -232,6 +243,7 @@ const StageSoundboard: React.FC = () => {
         )}
       </View>
 
+      {open && (<>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: 2 }}>
         {BUILT_IN_SOUNDS.map((sound) => {
           const active = playingSoundId === sound.id;
@@ -313,6 +325,7 @@ const StageSoundboard: React.FC = () => {
           </TouchableOpacity>
         </ScrollView>
       )}
+      </>)}
     </View>
   );
 };
