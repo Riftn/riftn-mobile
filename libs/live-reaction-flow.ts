@@ -20,6 +20,11 @@ export interface ReactionParticle {
   big?: boolean;
   /** The viewer's own tap: the big one in front. */
   own?: boolean;
+  /**
+   * What the viewer's own tap is worth when their badge counts it more than
+   * once ("+14" for a Megalodon). Rides the reaction into the like counter.
+   */
+  value?: number;
 }
 
 /** How often the room's queue lets more emoji go. */
@@ -170,6 +175,17 @@ export const MAX_ACTIVE = 28;
  * playing seconds after the room went quiet, so the oldest give way.
  */
 export const MAX_PENDING = 48;
+/**
+ * The most "+14" value tags in the air at once. Each tap gets one, but a
+ * hammered button past this keeps only the newest few, so they stay readable.
+ */
+export const MAX_VALUE_TAGS = 5;
+
+/** A tap's worth as its tag reads: whole, 2..14, or nothing for a plain tap. */
+export function reactionValue(weight: unknown): number | undefined {
+  const n = Math.floor(Number(weight));
+  return Number.isFinite(n) && n > 1 ? Math.min(14, n) : undefined;
+}
 
 /** A small FIFO fountain. Bound both the picture and the backlog during a raid. */
 export class ReactionFlowQueue {
@@ -201,7 +217,17 @@ export class ReactionFlowQueue {
     this.active = this.active.filter(item => item.expiresAt > now);
     if (this.active.length >= MAX_ACTIVE) this.active.shift();
     const seed = ++this.sequence;
-    this.active.push({ id: String(seed), type, big, own: true, expiresAt: now + fountainDuration(seed, true) });
+    const value = reactionValue(weight);
+    if (value) {
+      // Keep the newest few tags; older taps still fly, just without theirs.
+      let tagged = this.active.filter(item => item.value).length;
+      this.active = this.active.map(item => {
+        if (!item.value || tagged < MAX_VALUE_TAGS) return item;
+        tagged -= 1;
+        return { ...item, value: undefined };
+      });
+    }
+    this.active.push({ id: String(seed), type, big, own: true, value, expiresAt: now + fountainDuration(seed, true) });
     // A badge holder's tap trails one more, never a backlog of them.
     if (big && this.pending.length < 12) this.pending.push({ type, big });
     return true;
