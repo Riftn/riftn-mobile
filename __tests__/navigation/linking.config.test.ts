@@ -40,7 +40,7 @@ jest.mock('../../libs/deeplink.events', () => ({
 }));
 
 import { getStateFromPath as defaultGetStateFromPath } from '@react-navigation/native';
-import { closeProfileSheetForLink, emitProfileDeepLink } from '../../libs/deeplink.events';
+import { closeProfileSheetForLink, emitProfileDeepLink, emitStageDeepLink } from '../../libs/deeplink.events';
 import linkingConfig, { ShareLinks, parseDeepLink } from '../../navigation/linking.config';
 import * as Linking from 'expo-linking';
 import { clearSignInPageOpened, markSignInPageOpened, takeHeldCallback } from '../../libs/oauth-cold-start';
@@ -194,6 +194,20 @@ describe('getStateFromPath — one-segment paths', () => {
   });
 });
 
+describe('shared media', () => {
+  it('keeps the exact moment, reply mode and station', () => {
+    const media = (path: string) => resolve(path).routes[0].state.routes[0].state.routes[0].params.sharedMedia;
+    const id = 'a'.repeat(24);
+    expect(media('/app/moment/' + id + '?reply=1')).toEqual({ kind: 'moment', id, reply: true });
+    const station = '01234567-89ab-cdef-0123-456789abcdef';
+    expect(media('/app/music?station=' + station)).toEqual({ kind: 'station', id: station });
+  });
+  it('carries quote times into recordings', () => {
+    resolve('/stages/12?t=41');
+    expect(emitStageDeepLink).toHaveBeenCalledWith({ shortId: 12, startSeconds: 41 });
+  });
+});
+
 describe('parseDeepLink', () => {
   it('reports a .eth handle as a profile', () => {
     expect(parseDeepLink('https://dehub.io/mal.eth')).toEqual({
@@ -296,6 +310,7 @@ describe('ShareLinks', () => {
   it('shares the canonical broadcast slug with a stable fallback', () => {
     expect(ShareLinks.stream(42, 'chill-mix')).toBe('https://riftn.com/app/post/chill-mix');
     expect(ShareLinks.stream(42, '../bad')).toBe(ShareLinks.post(42));
+    expect(ShareLinks.stream(42, 'soundtrack-5-untitled-test-mp3')).toBe('https://riftn.com/posts/42');
     expect(ShareLinks.stream(42)).toBe(ShareLinks.post(42));
   });
   it('offers the ENS URL alongside the username one, never instead of it', () => {

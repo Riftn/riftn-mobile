@@ -316,7 +316,7 @@ export type AppStackParamList = {
   [ScreenNames.Events]: { eventNumber?: string } | undefined;
   [ScreenNames.Stages]: undefined;
   /** `space` paints the page at once; the row is still re-read by `spaceId`. */
-  [ScreenNames.StageRecording]: { spaceId: string; space?: AudioSpace };
+  [ScreenNames.StageRecording]: { spaceId: string; startSeconds?: number; space?: AudioSpace };
   [ScreenNames.Careers]: undefined;
   [ScreenNames.Raffle]: undefined;
   /** With no `filmId` the search hub; with one, that title (`filmType` is `film` or `series`). */
@@ -397,6 +397,7 @@ export type AppStackNavigationProp<T extends keyof AppStackParamList> = Composit
 export type BottomTabParamList = {
   [ScreenNames.Home]: {
     /** Return from a retained post pill to the existing feed and selected tab. */
+    sharedMedia?: { kind: "moment" | "station"; id: string; reply?: boolean };
     feedTab?: import("../components/Home/FeedFilterPanel").PostTypeOption;
     openFeedFilters?: boolean;
   } | undefined;
