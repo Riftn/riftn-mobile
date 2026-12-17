@@ -194,6 +194,22 @@ describe('getStateFromPath — one-segment paths', () => {
   });
 });
 
+describe('shared desktop destinations', () => {
+  it.each([
+    ['/messages', '/app/messages'],
+    ['/chat', '/app/messages'],
+    ['/app/chat', '/app/messages'],
+    ['/communities/music', '/app/communities/music'],
+    ['/posts/42/b/7', '/app/post/42?c=7'],
+    ['/governance', '/app/governance'],
+  ])('opens %s without treating a destination as a profile', (url, expected) => {
+    jest.clearAllMocks();
+    resolve(url);
+    expect(fallback).toHaveBeenCalledWith(expected, {});
+    expect(emitProfile).not.toHaveBeenCalled();
+  });
+});
+
 describe('shared media', () => {
   it('keeps the exact moment, reply mode and station', () => {
     const media = (path: string) => resolve(path).routes[0].state.routes[0].state.routes[0].params.sharedMedia;
