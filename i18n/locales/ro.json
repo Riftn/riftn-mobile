@@ -1,4 +1,6 @@
 {
+  "chat": {"fileTooBig": "Fișierul depășește {{size}} MB. Alege unul mai mic.", "photoUploading": "Se încarcă fotografia"},
+  "whySeeing": {"menu": "De ce văd asta?", "title": "De ce văd asta?", "subtitle": "Principalele motive pentru care această postare e în feedul tău.", "reasonBoosted": "Este promovată: cineva a plătit ca să fie arătată mai multor oameni.", "reasonFollowing": "Îl urmărești pe {{name}}.", "reasonFollowedTag": "Urmărești {{topic}}.", "reasonTopic": "Este despre {{topic}}.", "reasonPopular": "Mulți oameni o apreciază și o comentează.", "reasonNewCreator": "Este de la un creator mai nou pe care îi ajutăm pe oameni să-l descopere.", "reasonRecent": "A fost publicată în ultima zi.", "reasonDiscover": "Este aici ca să te ajute să găsești creatori dincolo de cei pe care îi urmărești.", "tuneTitle": "Ajustează-ți feedul", "more": "Mai multe ca asta", "moreTopicHint": "Urmărește {{topic}} ca postările să ajungă în feedul Urmăriți", "moreCreatorHint": "Urmărește-l pe {{name}}", "moreDone": "Am înțeles. Vei vedea mai multe postări despre {{topic}}.", "fewer": "Mai puține ca asta", "fewerHint": "Ascunde această postare și vezi mai puține similare", "mute": "Dezactivează {{topic}}", "muteHint": "Ascunde postările cu această etichetă din feeduri. Anulează oricând în Cuvinte dezactivate.", "muteDone": "{{topic}} a fost dezactivat. Postările cu el sunt ascunse din feedurile tale."},
   "audienceWeeks": {"title": "Public pe săptămâni", "last7": "ultimele 7 zile", "new": "Noi", "returning": "Recurenți", "regular": "Fideli", "followers": "Urmăritori", "followersShare": "{{pct}}% dintre spectatori", "perWeek": "Spectatori pe săptămână", "howCounted": "Noi: îți văd postările prima dată. Recurenți: le-au mai văzut. Fideli: au vizionat în 3 din ultimele 4 săptămâni. Urmăritori: spectatori care te urmăresc. Doar spectatori conectați.", "soonTitle": "Publicul pe săptămâni vine în curând", "soonBody": "Spectatorii noi, recurenți și fideli și urmăritorii vor apărea aici săptămână de săptămână.", "empty": "Încă niciun spectator conectat în aceste săptămâni.", "loadFailed": "Nu s-a putut încărca publicul"},
   "freeImages": {"coverCredit": "Fotografie de copertă: {{creator}}, {{license}}, prin {{source}}", "coverNote": "Fotografii gratuite de pe web. Când proprietarul cere menționarea autorului, aceasta este adăugată la finalul articolului tău."},
   "textFeed": {"searchPlaceholder": "Caută postări text"},
@@ -8831,6 +8833,9 @@
     "displayNameHint": "Numele tău public afișat pe profil. Opțional — lasă câmpul gol ca să se folosească numele de utilizator."
   },
   "events": {
+    "changeCover": "Schimbă imaginea",
+    "removeCover": "Elimină imaginea",
+    "coverUploadFailed": "Imaginea nu a putut fi încărcată. Încearcă alta sau elimin-o.",
     "deleteConfirmBody": "Acest lucru elimină evenimentul, lista de invitați și chat-ul pentru toată lumea. Acțiunea nu poate fi anulată.",
     "deleteConfirmTitle": "Ștergeți acest eveniment?",
     "youreApproved": "Ești aprobat",

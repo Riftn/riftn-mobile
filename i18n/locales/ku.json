@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"menu": "Ez çima vê dibînim?", "title": "Ez çima vê dibînim?", "subtitle": "Sedemên sereke yên ku ev şandî di feeda te de ye.", "reasonBoosted": "Ew hatiye pêşxistin: kesekî pere da ku ji bêtir kesan re were nîşandan.", "reasonFollowing": "Tu {{name}} dişopînî.", "reasonFollowedTag": "Tu {{topic}} dişopînî.", "reasonTopic": "Ew li ser {{topic}} e.", "reasonPopular": "Gelek kes jê hez dikin û şîrove lê dikin.", "reasonNewCreator": "Ew ji afirînerekî nû ye ku em alîkariya mirovan dikin ku wî kifş bikin.", "reasonRecent": "Ew di roja dawî de hate weşandin.", "reasonDiscover": "Ew li vir e da ku alîkariya te bike afirînerên ji yên ku tu dişopînî wêdetir bibînî.", "tuneTitle": "Feeda xwe eyar bike", "more": "Bêtir ên wiha", "moreTopicHint": "{{topic}} bişopîne da ku şandiyên wê bigihîjin feeda Şopandinê", "moreCreatorHint": "{{name}} bişopîne", "moreDone": "Baş e. Tu yê bêtir şandiyan li ser {{topic}} bibînî.", "fewer": "Kêmtir ên wiha", "fewerHint": "Vê şandiyê veşêre û kêmtir ên wekî wê bibîne", "mute": "{{topic}} bêdeng bike", "muteHint": "Şandiyên bi vê etîketê ji feedên xwe veşêre. Her dem di Peyvên bêdengkirî de vegerîne.", "muteDone": "{{topic}} hate bêdengkirin. Şandiyên pê re ji feedên te hatin veşartin."},
   "audienceWeeks": {"title": "Temaşevan li gorî hefteyê", "last7": "7 rojên dawî", "new": "Nû", "returning": "Vegerok", "regular": "Birêkûpêk", "followers": "Şopîner", "followersShare": "{{pct}}% ji temaşevanan", "perWeek": "Temaşevan her hefte", "howCounted": "Nû: cara yekem şandiyên te dibînin. Vegerok: berê dîtine. Birêkûpêk: di 3 ji 4 hefteyên dawî de temaşe kirine. Şopîner: temaşevanên ku te dişopînin. Tenê temaşevanên têketî.", "soonTitle": "Temaşevan li gorî hefteyê di demek nêzîk de tê", "soonBody": "Temaşevanên nû, vegerok û birêkûpêk û şopîner dê li vir hefte bi hefte xuya bibin.", "empty": "Hîn di van hefteyan de temaşevanên têketî tune ne.", "loadFailed": "Temaşevanên te nehatin barkirin"},
   "textFeed": {"searchPlaceholder": "Li şandiyên nivîsê bigere"},
   "charts": {"noPrevious": "Dîrok têrê nake ku vê navberê bide ber hev", "total": "Tevahî", "previous": "Heyama berê", "change": "{{abs}} ({{pct}}%) li gorî heyama berê", "compare": "Bi heyama berê re bide ber hev"},
@@ -10357,6 +10358,9 @@
     "displayNameHint": "Navê te yê giştî li ser profîla te. Ne mecbûrî ye — vala bihêle da ku navê te yê bikarhêner were bikaranîn."
   },
   "events": {
+    "coverUploadFailed": "Wêne nehat barkirin. Yekî din biceribîne an wê rake.",
+    "removeCover": "Wêneyê rake",
+    "changeCover": "Wêneyê biguherîne",
     "addCoverPhoto": "Wêneyê bergê lê zêde bike",
     "coverImage": "Wêneyê bergê",
     "createEvent": "Bûyerekê biafirîne",
@@ -19715,6 +19719,8 @@
     "inThreeDays": "Piştî 3 rojan, 8 êvar"
   },
   "chat": {
+    "photoUploading": "Wêne tê barkirin",
+    "fileTooBig": "Ev pel ji {{size}} MB mezintir e. Yekî biçûktir hilbijêre.",
     "groupTyping": {
       "many": "{{name}} û {{others}} kesên din dinivîsin…",
       "one": "{{name}} dinivîse…",

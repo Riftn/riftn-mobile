@@ -49,6 +49,7 @@ import LockPriceRow from "./LockPriceRow";
 
 /** Per-kind caps, matching the backend's DM limits. */
 const DM_ATTACH_LIMITS = { image: 10 * 1024 * 1024, video: 50 * 1024 * 1024, audio: 20 * 1024 * 1024 } as const;
+import { fileTooBigMessage, shrinkPickedPhoto } from "../../libs/photo-upload-prep";
 import GifPicker from "./GifPicker";
 import ChatAttachSheet, { type ChatAttachOption } from "./ChatAttachSheet";
 import WhenOpened from "../ui/WhenOpened";
@@ -601,7 +602,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
         for (const asset of result.assets) {
           if (asset.type === "video" || (asset.mimeType || "").startsWith("video/")) {
             if (asset.fileSize && asset.fileSize > DM_ATTACH_LIMITS.video) {
-              toastError(t("dm.attachTooLarge", { defaultValue: "That file is over the {{size}} MB limit.", size: DM_ATTACH_LIMITS.video / 1024 / 1024 }));
+              toastError(fileTooBigMessage(DM_ATTACH_LIMITS.video));
               continue;
             }
             let thumb: string | undefined;
@@ -624,7 +625,14 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
             continue;
           }
           if (asset.fileSize && asset.fileSize > DM_ATTACH_LIMITS.image) {
-            toastError(t("dm.attachTooLarge", { defaultValue: "That file is over the {{size}} MB limit.", size: DM_ATTACH_LIMITS.image / 1024 / 1024 }));
+            // Too big as picked: shrink it the way post photos are, and only
+            // refuse it if it is still over the cap after that.
+            const small = await shrinkPickedPhoto({ uri: asset.uri, width: asset.width, height: asset.height, mimeType: asset.mimeType, fileName: asset.fileName, fileSize: asset.fileSize });
+            if (small.uri === asset.uri || (small.fileSize && small.fileSize > DM_ATTACH_LIMITS.image)) {
+              toastError(fileTooBigMessage(DM_ATTACH_LIMITS.image));
+              continue;
+            }
+            picked.push({ type: "image", uri: small.uri, mimeType: small.mimeType || "image/jpeg", width: small.width || undefined, height: small.height || undefined, size: small.fileSize || undefined });
             continue;
           }
           picked.push({ type: "image", uri: asset.uri, mimeType: asset.mimeType || "image/jpeg", width: asset.width || undefined, height: asset.height || undefined, size: asset.fileSize || undefined });
@@ -681,12 +689,17 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
       const file = await clipboardImageFile();
       setClipImage(false);
       if (!file) return;
+      let photo = { uri: file.uri, width: file.width, height: file.height, size: file.size };
       if (file.size && file.size > DM_ATTACH_LIMITS.image) {
-        toastError(t("dm.attachTooLarge", { defaultValue: "That file is over the {{size}} MB limit.", size: DM_ATTACH_LIMITS.image / 1024 / 1024 }));
-        return;
+        const small = await shrinkPickedPhoto({ uri: file.uri, width: file.width, height: file.height, mimeType: "image/jpeg", fileSize: file.size });
+        if (small.uri === file.uri || (small.fileSize && small.fileSize > DM_ATTACH_LIMITS.image)) {
+          toastError(fileTooBigMessage(DM_ATTACH_LIMITS.image));
+          return;
+        }
+        photo = { uri: small.uri, width: small.width, height: small.height, size: small.fileSize ?? undefined };
       }
       haptic.tap();
-      addToStudio([{ type: "image", uri: file.uri, mimeType: "image/jpeg", width: file.width, height: file.height, size: file.size }]);
+      addToStudio([{ type: "image", uri: photo.uri, mimeType: "image/jpeg", width: photo.width, height: photo.height, size: photo.size }]);
     } catch (e) {
       console.error("[ChatInputBar] paste image error", e);
     }
@@ -703,8 +716,15 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
       const size = asset.size ?? 0;
       if (top === "image" || top === "video" || top === "audio") {
         const cap = DM_ATTACH_LIMITS[top];
+        if (size > cap && top === "image" && mime !== "image/gif") {
+          const small = await shrinkPickedPhoto({ uri: asset.uri, mimeType: mime, fileName: asset.name, fileSize: size });
+          if (small.uri !== asset.uri && small.fileSize && small.fileSize <= cap) {
+            addToStudio([{ type: "image", uri: small.uri, mimeType: small.mimeType || "image/jpeg", width: small.width || undefined, height: small.height || undefined, size: small.fileSize }]);
+            return;
+          }
+        }
         if (size > cap) {
-          toastError(t("dm.attachTooLarge", { defaultValue: "That file is over the {{size}} MB limit.", size: cap / 1024 / 1024 }));
+          toastError(fileTooBigMessage(cap));
           return;
         }
         let thumb: string | undefined;

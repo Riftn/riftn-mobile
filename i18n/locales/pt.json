@@ -1,4 +1,6 @@
 {
+  "chat": {"fileTooBig": "Esse arquivo passa de {{size}} MB. Escolha um menor.", "photoUploading": "Enviando foto"},
+  "whySeeing": {"menu": "Por que estou vendo isto?", "title": "Por que estou vendo isto?", "subtitle": "Os principais motivos de esta publicação estar no seu feed.", "reasonBoosted": "Está impulsionada: alguém pagou para mostrá-la a mais pessoas.", "reasonFollowing": "Você segue {{name}}.", "reasonFollowedTag": "Você segue {{topic}}.", "reasonTopic": "É sobre {{topic}}.", "reasonPopular": "Muitas pessoas estão curtindo e comentando.", "reasonNewCreator": "É de um criador mais recente que estamos ajudando as pessoas a descobrir.", "reasonRecent": "Foi publicada no último dia.", "reasonDiscover": "Está aqui para ajudar você a encontrar criadores além dos que você segue.", "tuneTitle": "Ajuste seu feed", "more": "Mais como isto", "moreTopicHint": "Siga {{topic}} para que as publicações cheguem ao seu feed Seguindo", "moreCreatorHint": "Seguir {{name}}", "moreDone": "Entendido. Você verá mais publicações sobre {{topic}}.", "fewer": "Menos como isto", "fewerHint": "Ocultar esta publicação e ver menos parecidas", "mute": "Silenciar {{topic}}", "muteHint": "Oculte publicações com esta tag dos seus feeds. Desfaça quando quiser em Palavras silenciadas.", "muteDone": "{{topic}} silenciado. Publicações com ele estão ocultas dos seus feeds."},
   "audienceWeeks": {"title": "Público por semana", "last7": "últimos 7 dias", "new": "Novos", "returning": "Recorrentes", "regular": "Habituais", "followers": "Seguidores", "followersShare": "{{pct}}% dos espectadores", "perWeek": "Espectadores por semana", "howCounted": "Novos: veem seus posts pela primeira vez. Recorrentes: já os viram antes. Habituais: assistiram em 3 das últimas 4 semanas. Seguidores: espectadores que seguem você. Apenas espectadores conectados.", "soonTitle": "Público por semana chega em breve", "soonBody": "Espectadores novos, recorrentes e habituais e seguidores aparecerão aqui semana a semana.", "empty": "Ainda não há espectadores conectados nessas semanas.", "loadFailed": "Não foi possível carregar seu público"},
   "freeImages": {"coverCredit": "Foto de capa: {{creator}}, {{license}}, via {{source}}", "coverNote": "Fotos de uso livre da web. Quando o proprietário pede crédito, ele é adicionado ao final do seu artigo."},
   "textFeed": {"searchPlaceholder": "Pesquisar publicações de texto"},
@@ -8806,6 +8808,9 @@
     "displayNameHint": "Seu nome público exibido no perfil. Opcional — deixe em branco para usar seu nome de usuário."
   },
   "events": {
+    "changeCover": "Alterar imagem",
+    "removeCover": "Remover imagem",
+    "coverUploadFailed": "Não foi possível enviar a imagem. Tente outra ou remova-a.",
     "deleteConfirmBody": "Isso remove o evento, a lista de convidados e o chat para todos. Não pode ser desfeito.",
     "deleteConfirmTitle": "Eliminar este evento?",
     "youreApproved": "Você foi aprovado",

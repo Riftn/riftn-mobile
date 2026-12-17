@@ -1,4 +1,6 @@
 {
+  "chat": {"fileTooBig": "Daardie lêer is groter as {{size}} MB. Kies 'n kleiner een.", "photoUploading": "Foto word opgelaai"},
+  "whySeeing": {"menu": "Hoekom sien ek dit?", "title": "Hoekom sien ek dit?", "subtitle": "Die hoofredes waarom hierdie plasing in jou voer is.", "reasonBoosted": "Dit is ’n hupstoot gegee: iemand het betaal om dit aan meer mense te wys.", "reasonFollowing": "Jy volg {{name}}.", "reasonFollowedTag": "Jy volg {{topic}}.", "reasonTopic": "Dit gaan oor {{topic}}.", "reasonPopular": "Baie mense hou daarvan en lewer kommentaar daarop.", "reasonNewCreator": "Dit is van ’n nuwer skepper wat ons mense help ontdek.", "reasonRecent": "Dit is in die afgelope dag geplaas.", "reasonDiscover": "Dit is hier om jou te help om skeppers buiten dié wat jy volg te vind.", "tuneTitle": "Pas jou voer aan", "more": "Meer soos dié", "moreTopicHint": "Volg {{topic}} sodat sy plasings jou Volg-voer bereik", "moreCreatorHint": "Volg {{name}}", "moreDone": "Reg so. Jy sal meer plasings oor {{topic}} sien.", "fewer": "Minder soos dié", "fewerHint": "Versteek hierdie plasing en sien minder soortgelykes", "mute": "Demp {{topic}}", "muteHint": "Versteek plasings met hierdie etiket uit jou voere. Ontdoen enige tyd in Gedempte woorde.", "muteDone": "{{topic}} gedemp. Plasings daarmee word uit jou voere versteek."},
   "audienceWeeks": {"title": "Gehoor per week", "last7": "laaste 7 dae", "new": "Nuut", "returning": "Terugkerend", "regular": "Gereeld", "followers": "Volgers", "followersShare": "{{pct}}% van kykers", "perWeek": "Kykers per week", "howCounted": "Nuut: sien jou plasings vir die eerste keer. Terugkerend: het dit al gesien. Gereeld: het in 3 van die laaste 4 weke gekyk. Volgers: kykers wat jou volg. Slegs aangemelde kykers.", "soonTitle": "Gehoor per week kom binnekort", "soonBody": "Nuwe, terugkerende en gereelde kykers en volgers sal hier week vir week verskyn.", "empty": "Nog geen aangemelde kykers in hierdie weke nie.", "loadFailed": "Kon nie jou gehoor laai nie"},
   "freeImages": {"coverCredit": "Voorbladfoto: {{creator}}, {{license}}, via {{source}}", "coverNote": "Gratis foto's van die web. Wanneer die eienaar erkenning vra, word dit aan die einde van jou artikel bygevoeg."},
   "textFeed": {"searchPlaceholder": "Soek teksplasings"},
@@ -8826,6 +8828,9 @@
     "displayNameHint": "Jou openbare naam op jou profiel. Opsioneel — laat dit leeg om jou gebruikernaam te gebruik."
   },
   "events": {
+    "changeCover": "Verander prent",
+    "removeCover": "Verwyder prent",
+    "coverUploadFailed": "Kon nie die prent oplaai nie. Probeer 'n ander een of verwyder dit.",
     "deleteConfirmBody": "Dit verwyder die geleentheid, sy gaste lys en sy chat vir almal. Dit kan nie ongedaan gemaak word nie.",
     "deleteConfirmTitle": "Skrap hierdie okkasie?",
     "youreApproved": "Jy is goedgekeur",

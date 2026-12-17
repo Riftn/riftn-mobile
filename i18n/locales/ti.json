@@ -1,4 +1,6 @@
 {
+  "chat": {"fileTooBig": "እዚ ፋይል ካብ {{size}} MB ይዓቢ። ዝነኣሰ ምረጹ።", "photoUploading": "ስእሊ ይጽዓን ኣሎ"},
+  "whySeeing": {"menu": "ስለምንታይ እዚ ይርኢ ኣለኹ?", "title": "ስለምንታይ እዚ ይርኢ ኣለኹ?", "subtitle": "እዚ ጽሑፍ ኣብ ፊድካ ዝኾነሉ ቀንዲ ምኽንያታት።", "reasonBoosted": "ተደፊኡ እዩ: ሓደ ሰብ ንብዙሓት ሰባት ንኽርአ ከፊሉ።", "reasonFollowing": "ን{{name}} ትስዕብ ኢኻ።", "reasonFollowedTag": "ን{{topic}} ትስዕብ ኢኻ።", "reasonTopic": "ብዛዕባ {{topic}} እዩ።", "reasonPopular": "ብዙሓት ሰባት ይፈትውዎን ርእይቶ ይህቡሉን ኣለዉ።", "reasonNewCreator": "ሰባት ክረኽብዎ ንሕግዞ ዘለና ሓድሽ ፈጣሪ እዩ።", "reasonRecent": "ኣብ ዝሓለፈ ሓደ መዓልቲ እዩ ተለጢፉ።", "reasonDiscover": "ካብቶም ትስዕቦም ወጻኢ ፈጠርቲ ንኽትረክብ ክሕግዘካ ኣብዚ ኣሎ።", "tuneTitle": "ፊድካ ኣስተኻኽል", "more": "ከምዚ ዝበለ ተወሳኺ", "moreTopicHint": "ጽሑፋቱ ናብ ዝስዕቦ ፊድካ ምእንቲ ክበጽሑ ን{{topic}} ስዓብ", "moreCreatorHint": "ን{{name}} ስዓብ", "moreDone": "ተረዲኡኒ። ብዛዕባ {{topic}} ዝያዳ ጽሑፋት ክትርኢ ኢኻ።", "fewer": "ከምዚ ዝበለ ውሑድ", "fewerHint": "ነዚ ጽሑፍ ሕባእ ከምኡ ዝበለ ድማ ውሑድ ርአ", "mute": "{{topic}} ኣጽቅጥ", "muteHint": "እዚ ታግ ዘለዎም ጽሑፋት ካብ ፊድካ ሕባእ። ኣብ ዝጸቐጡ ቃላት ኣብ ዝኾነ ግዜ ክትመልሶ ትኽእል።", "muteDone": "{{topic}} ጸቒጡ። ዘለዎ ጽሑፋት ካብ ፊድካ ተሓቢኦም።"},
   "audienceWeeks": {"title": "ተዓዘብቲ ብሰሙን", "last7": "ዝሓለፉ 7 መዓልታት", "new": "ሓደሽቲ", "returning": "ዝተመልሱ", "regular": "ስሩዓት", "followers": "ሰዓብቲ", "followersShare": "{{pct}}% ካብ ተዓዘብቲ", "perWeek": "ተዓዘብቲ ብሰሙን", "howCounted": "ሓደሽቲ: ንመጀመርታ ግዜ ጽሑፋትካ ዝርእዩ። ዝተመልሱ: ቅድሚ ሕጂ ዝረኣዩ። ስሩዓት: ኣብ 3 ካብ ዝሓለፉ 4 ሰሙናት ዝረኣዩ። ሰዓብቲ: ዝስዕቡኻ ተዓዘብቲ። ዝኣተዉ ተዓዘብቲ ጥራይ።", "soonTitle": "ተዓዘብቲ ብሰሙን ቀልጢፉ ይመጽእ ኣሎ", "soonBody": "ሓደሽቲ፣ ዝተመልሱን ስሩዓትን ተዓዘብትን ሰዓብትን ኣብዚ ሰሙን ብሰሙን ክረኣዩ እዮም።", "empty": "ኣብዞም ሰሙናት ክሳብ ሕጂ ዝኣተወ ተዓዛቢ የለን።", "loadFailed": "ተዓዘብትኻ ክጽዕኑ ኣይከኣሉን"},
   "freeImages": {"coverCredit": "ስእሊ ሽፋን: {{creator}}, {{license}}, ብመንገዲ {{source}}", "coverNote": "ካብ መርበብ ብነጻ ዝጥቀሙሎም ስእልታት። ዋናኡ ክጥቀስ ምስ ዝሓትት፡ ኣብ መወዳእታ ጽሑፍካ ይውሰኽ።"},
   "textFeed": {"searchPlaceholder": "ጽሑፋዊ ልጥፋት ድለ"},
@@ -8811,6 +8813,9 @@
     "displayNameHint": "ኣብ መለለዪኻ ዝረአ ህዝባዊ ስምካ። ግዴታ ኣይኮነን — ባዶ እንተ ገዲፍካዮ ስም ተጠቃሚኻ ክንጥቀም ኢና።"
   },
   "events": {
+    "changeCover": "ስእሊ ቀይር",
+    "removeCover": "ስእሊ ኣልግስ",
+    "coverUploadFailed": "ስእሊ ክጽዓን ኣይከኣለን። ካልእ ፈትን ወይ ኣልግሶ።",
     "deleteConfirmBody": "እዚ ነቲ ፍጻመ ፡ ዝርዝር ኣጋይሽኡን ዝርርብኡን ንኹሉ የጥፍኦ ። ክጠፍእ ኣይክእልን እዩ ።",
     "deleteConfirmTitle": "ነዚ ፍጻመ እዚ ትሰርሖዶ ፧",
     "youreApproved": "ተቐቢልካ ኢኻ",

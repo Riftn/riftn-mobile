@@ -1,4 +1,6 @@
 {
+  "chat": {"fileTooBig": "Die Datei ist größer als {{size}} MB. Wähle eine kleinere.", "photoUploading": "Foto wird hochgeladen"},
+  "whySeeing": {"menu": "Warum sehe ich das?", "title": "Warum sehe ich das?", "subtitle": "Die wichtigsten Gründe, warum dieser Beitrag in deinem Feed ist.", "reasonBoosted": "Er wird beworben: Jemand hat bezahlt, damit ihn mehr Leute sehen.", "reasonFollowing": "Du folgst {{name}}.", "reasonFollowedTag": "Du folgst {{topic}}.", "reasonTopic": "Es geht um {{topic}}.", "reasonPopular": "Viele Leute liken und kommentieren ihn.", "reasonNewCreator": "Er stammt von einem neuen Creator, den wir bekannter machen wollen.", "reasonRecent": "Er wurde in den letzten 24 Stunden gepostet.", "reasonDiscover": "Er hilft dir, Creator jenseits derer zu finden, denen du folgst.", "tuneTitle": "Feed anpassen", "more": "Mehr davon", "moreTopicHint": "Folge {{topic}}, damit die Beiträge in deinem Gefolgt-Feed landen", "moreCreatorHint": "{{name}} folgen", "moreDone": "Alles klar. Du siehst mehr Beiträge zu {{topic}}.", "fewer": "Weniger davon", "fewerHint": "Diesen Beitrag ausblenden und weniger ähnliche sehen", "mute": "{{topic}} stummschalten", "muteHint": "Beiträge mit diesem Tag in deinen Feeds ausblenden. Jederzeit unter Stummgeschaltete Wörter rückgängig machen.", "muteDone": "{{topic}} stummgeschaltet. Beiträge damit werden in deinen Feeds ausgeblendet."},
   "audienceWeeks": {"title": "Publikum nach Woche", "last7": "letzte 7 Tage", "new": "Neu", "returning": "Wiederkehrend", "regular": "Regelmäßig", "followers": "Follower", "followersShare": "{{pct}}% der Zuschauer", "perWeek": "Zuschauer pro Woche", "howCounted": "Neu: sehen deine Beiträge zum ersten Mal. Wiederkehrend: haben sie schon gesehen. Regelmäßig: in 3 der letzten 4 Wochen zugesehen. Follower: Zuschauer, die dir folgen. Nur angemeldete Zuschauer.", "soonTitle": "Publikum nach Woche kommt in Kürze", "soonBody": "Neue, wiederkehrende und regelmäßige Zuschauer sowie Follower werden hier Woche für Woche angezeigt.", "empty": "In diesen Wochen noch keine angemeldeten Zuschauer.", "loadFailed": "Dein Publikum konnte nicht geladen werden"},
   "freeImages": {"coverCredit": "Titelbild: {{creator}}, {{license}}, über {{source}}", "coverNote": "Kostenlos nutzbare Fotos aus dem Web. Wenn der Urheber eine Namensnennung wünscht, wird sie am Ende deines Artikels ergänzt."},
   "textFeed": {"searchPlaceholder": "Textbeiträge durchsuchen"},
@@ -8845,6 +8847,9 @@
     "displayNameHint": "Dein öffentlicher Name in deinem Profil. Optional — lass das Feld leer, um deinen Benutzernamen zu verwenden."
   },
   "events": {
+    "changeCover": "Bild ändern",
+    "removeCover": "Bild entfernen",
+    "coverUploadFailed": "Das Bild konnte nicht hochgeladen werden. Versuch ein anderes oder entferne es.",
     "deleteConfirmBody": "Dadurch werden das Ereignis, seine Gästeliste und sein Chat für alle entfernt. Es kann nicht rückgängig gemacht werden.",
     "deleteConfirmTitle": "Dieses Ereignis löschen?",
     "youreApproved": "Sie sind genehmigt",

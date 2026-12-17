@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"menu": "¿Por qué veo esto?", "title": "¿Por qué veo esto?", "subtitle": "Los principales motivos por los que esta publicación está en tu feed.", "reasonBoosted": "Está promocionada: alguien pagó para mostrarla a más personas.", "reasonFollowing": "Sigues a {{name}}.", "reasonFollowedTag": "Sigues {{topic}}.", "reasonTopic": "Trata sobre {{topic}}.", "reasonPopular": "A mucha gente le gusta y la comenta.", "reasonNewCreator": "Es de un creador nuevo que ayudamos a la gente a descubrir.", "reasonRecent": "Se publicó en el último día.", "reasonDiscover": "Está aquí para ayudarte a encontrar creadores más allá de los que sigues.", "tuneTitle": "Ajusta tu feed", "more": "Más como esto", "moreTopicHint": "Sigue {{topic}} para que sus publicaciones lleguen a tu feed de Siguiendo", "moreCreatorHint": "Seguir a {{name}}", "moreDone": "Entendido. Verás más publicaciones sobre {{topic}}.", "fewer": "Menos como esto", "fewerHint": "Oculta esta publicación y ve menos parecidas", "mute": "Silenciar {{topic}}", "muteHint": "Oculta de tus feeds las publicaciones con esta etiqueta. Deshazlo cuando quieras en Palabras silenciadas.", "muteDone": "{{topic}} silenciado. Las publicaciones con él están ocultas en tus feeds."},
   "audienceWeeks": {"title": "Audiencia por semana", "last7": "últimos 7 días", "new": "Nuevos", "returning": "Recurrentes", "regular": "Habituales", "followers": "Seguidores", "followersShare": "{{pct}}% de los espectadores", "perWeek": "Espectadores por semana", "howCounted": "Nuevos: ven tus publicaciones por primera vez. Recurrentes: ya las han visto. Habituales: vieron en 3 de las últimas 4 semanas. Seguidores: espectadores que te siguen. Solo espectadores con sesión iniciada.", "soonTitle": "La audiencia por semana llega pronto", "soonBody": "Aquí verás semana a semana a los espectadores nuevos, recurrentes y habituales, y a los seguidores.", "empty": "Aún no hay espectadores con sesión iniciada en estas semanas.", "loadFailed": "No se pudo cargar tu audiencia"},
   "textFeed": {"searchPlaceholder": "Buscar publicaciones de texto"},
   "charts": {"noPrevious": "No hay suficiente historial para comparar este rango", "total": "Total", "previous": "Período anterior", "change": "{{abs}} ({{pct}}%) frente al período anterior", "compare": "Comparar con el período anterior"},
@@ -250,6 +251,8 @@
     "inThreeDays": "En 3 días, 20:00"
   },
   "chat": {
+    "photoUploading": "Subiendo foto",
+    "fileTooBig": "Ese archivo supera los {{size}} MB. Elige uno más pequeño.",
     "groupTyping": {
       "many": "{{name}} y {{others}} más están escribiendo…",
       "one": "{{name}} está escribiendo…",
@@ -8411,6 +8414,9 @@
     "displayNameHint": "Tu nombre público en tu perfil. Opcional: déjalo en blanco para usar tu nombre de usuario."
   },
   "events": {
+    "coverUploadFailed": "No se pudo subir la imagen. Prueba con otra o quítala.",
+    "removeCover": "Quitar imagen",
+    "changeCover": "Cambiar imagen",
     "deleteConfirmBody": "Esto elimina el evento, su lista de invitados y su chat para todos. No se puede deshacer.",
     "deleteConfirmTitle": "¿Eliminar este evento?",
     "youreApproved": "Estás aprobado",

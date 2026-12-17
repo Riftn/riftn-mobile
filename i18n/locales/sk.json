@@ -1,4 +1,6 @@
 {
+  "chat": {"fileTooBig": "Súbor má viac ako {{size}} MB. Vyberte menší.", "photoUploading": "Nahráva sa fotka"},
+  "whySeeing": {"menu": "Prečo to vidím?", "title": "Prečo to vidím?", "subtitle": "Hlavné dôvody, prečo je tento príspevok vo vašom feede.", "reasonBoosted": "Je propagovaný: niekto zaplatil, aby ho videlo viac ľudí.", "reasonFollowing": "Sledujete {{name}}.", "reasonFollowedTag": "Sledujete {{topic}}.", "reasonTopic": "Je o {{topic}}.", "reasonPopular": "Veľa ľudí ho lajkuje a komentuje.", "reasonNewCreator": "Je od novšieho tvorcu, ktorého pomáhame ľuďom objaviť.", "reasonRecent": "Bol uverejnený za posledný deň.", "reasonDiscover": "Je tu, aby vám pomohol nájsť tvorcov aj mimo tých, ktorých sledujete.", "tuneTitle": "Prispôsobte si feed", "more": "Viac takýchto", "moreTopicHint": "Sledujte {{topic}}, aby sa príspevky dostali do feedu Sledované", "moreCreatorHint": "Sledovať {{name}}", "moreDone": "Rozumiem. Uvidíte viac príspevkov o {{topic}}.", "fewer": "Menej takýchto", "fewerHint": "Skryť tento príspevok a zobrazovať menej podobných", "mute": "Stlmiť {{topic}}", "muteHint": "Skryte príspevky s touto značkou vo svojich feedoch. Kedykoľvek to vrátite v Stlmených slovách.", "muteDone": "{{topic}} stlmené. Príspevky s ním sú vo vašich feedoch skryté."},
   "audienceWeeks": {"title": "Publikum podľa týždňov", "last7": "posledných 7 dní", "new": "Noví", "returning": "Vracajúci sa", "regular": "Pravidelní", "followers": "Sledovatelia", "followersShare": "{{pct}}% divákov", "perWeek": "Diváci za týždeň", "howCounted": "Noví: vidia vaše príspevky prvýkrát. Vracajúci sa: videli ich už predtým. Pravidelní: pozerali v 3 z posledných 4 týždňov. Sledovatelia: diváci, ktorí vás sledujú. Iba prihlásení diváci.", "soonTitle": "Publikum podľa týždňov už čoskoro", "soonBody": "Noví, vracajúci sa a pravidelní diváci a sledovatelia sa tu zobrazia týždeň po týždni.", "empty": "V týchto týždňoch zatiaľ nie sú žiadni prihlásení diváci.", "loadFailed": "Publikum sa nepodarilo načítať"},
   "freeImages": {"coverCredit": "Titulná fotka: {{creator}}, {{license}}, cez {{source}}", "coverNote": "Fotky z webu na voľné použitie. Ak majiteľ požaduje uvedenie autora, pridá sa na koniec vášho článku."},
   "textFeed": {"searchPlaceholder": "Hľadať textové príspevky"},
@@ -8917,6 +8919,9 @@
     "displayNameHint": "Vaše verejné meno v profile. Nepovinné — ak ho necháte prázdne, použije sa vaše používateľské meno."
   },
   "events": {
+    "changeCover": "Zmeniť obrázok",
+    "removeCover": "Odstrániť obrázok",
+    "coverUploadFailed": "Obrázok sa nepodarilo nahrať. Skúste iný alebo ho odstráňte.",
     "deleteConfirmBody": "Tým sa odstráni udalosť, jej zoznam hostí a chat pre všetkých. Nedá sa vrátiť späť.",
     "deleteConfirmTitle": "Odstrániť túto udalosť?",
     "youreApproved": "Bolo schválené",

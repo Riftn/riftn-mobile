@@ -1,4 +1,6 @@
 {
+  "chat": {"fileTooBig": "See fail on üle {{size}} MB. Vali väiksem.", "photoUploading": "Foto üleslaadimine"},
+  "whySeeing": {"menu": "Miks ma seda näen?", "title": "Miks ma seda näen?", "subtitle": "Peamised põhjused, miks see postitus sinu voos on.", "reasonBoosted": "See on võimendatud: keegi maksis, et seda rohkematele inimestele näidata.", "reasonFollowing": "Sa jälgid kasutajat {{name}}.", "reasonFollowedTag": "Sa jälgid teemat {{topic}}.", "reasonTopic": "See räägib teemast {{topic}}.", "reasonPopular": "Paljud inimesed märgivad selle meeldivaks ja kommenteerivad.", "reasonNewCreator": "See on uuemalt loojalt, keda aitame inimestel avastada.", "reasonRecent": "See postitati viimase päeva jooksul.", "reasonDiscover": "See aitab sul leida loojaid peale nende, keda jälgid.", "tuneTitle": "Häälesta oma voogu", "more": "Rohkem selliseid", "moreTopicHint": "Jälgi teemat {{topic}}, et selle postitused jõuaksid sinu Jälgitavate voogu", "moreCreatorHint": "Jälgi kasutajat {{name}}", "moreDone": "Selge. Näed rohkem postitusi teemal {{topic}}.", "fewer": "Vähem selliseid", "fewerHint": "Peida see postitus ja näita vähem sarnaseid", "mute": "Vaigista {{topic}}", "muteHint": "Peida selle sildiga postitused oma voogudest. Saad selle igal ajal tagasi võtta jaotises Vaigistatud sõnad.", "muteDone": "{{topic}} vaigistatud. Seda sisaldavad postitused on sinu voogudest peidetud."},
   "audienceWeeks": {"title": "Publik nädalate kaupa", "last7": "viimased 7 päeva", "new": "Uued", "returning": "Naasvad", "regular": "Püsivad", "followers": "Jälgijad", "followersShare": "{{pct}}% vaatajatest", "perWeek": "Vaatajaid nädalas", "howCounted": "Uued: näevad sinu postitusi esimest korda. Naasvad: on neid varem näinud. Püsivad: vaatasid 3 viimasest 4 nädalast. Jälgijad: vaatajad, kes sind jälgivad. Ainult sisselogitud vaatajad.", "soonTitle": "Publik nädalate kaupa tuleb peagi", "soonBody": "Uued, naasvad ja püsivad vaatajad ning jälgijad kuvatakse siin nädala kaupa.", "empty": "Nendel nädalatel pole veel sisselogitud vaatajaid.", "loadFailed": "Sinu publikut ei õnnestunud laadida"},
   "freeImages": {"coverCredit": "Kaanefoto: {{creator}}, {{license}}, allikas {{source}}", "coverNote": "Tasuta kasutatavad fotod veebist. Kui omanik soovib autori äramärkimist, lisatakse see sinu artikli lõppu."},
   "textFeed": {"searchPlaceholder": "Otsi tekstipostitusi"},
@@ -8793,6 +8795,9 @@
     "displayNameHint": "Sinu avalik nimi profiilil. Valikuline — jäta tühjaks, et kasutada oma kasutajanime."
   },
   "events": {
+    "changeCover": "Muuda pilti",
+    "removeCover": "Eemalda pilt",
+    "coverUploadFailed": "Pildi üleslaadimine ebaõnnestus. Proovi mõnda teist või eemalda see.",
     "deleteConfirmBody": "See eemaldab sündmuse, selle külaliste nimekirja ja vestluse kõigi jaoks. Seda ei saa tagasi võtta.",
     "deleteConfirmTitle": "Kas kustutada see sündmus?",
     "youreApproved": "Olete heaks kiidetud",

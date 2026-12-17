@@ -1,4 +1,6 @@
 {
+  "chat": {"fileTooBig": "Fayil ɗin ya wuce {{size}} MB. Zaɓi ƙarami.", "photoUploading": "Ana loda hoto"},
+  "whySeeing": {"menu": "Me ya sa nake ganin wannan?", "title": "Me ya sa nake ganin wannan?", "subtitle": "Manyan dalilan da ya sa wannan rubutu yake a shafinka.", "reasonBoosted": "An tallata shi: wani ya biya don a nuna shi ga mutane da yawa.", "reasonFollowing": "Kana bin {{name}}.", "reasonFollowedTag": "Kana bin {{topic}}.", "reasonTopic": "Game da {{topic}} ne.", "reasonPopular": "Mutane da yawa suna son shi kuma suna sharhi a kai.", "reasonNewCreator": "Daga sabon mahalicci ne da muke taimaka wa mutane su gano.", "reasonRecent": "An wallafa shi a cikin kwana na ƙarshe.", "reasonDiscover": "Yana nan ne don taimaka maka samun mahalicci bayan waɗanda kake bi.", "tuneTitle": "Daidaita shafinka", "more": "Ƙarin irin wannan", "moreTopicHint": "Bi {{topic}} don rubuce-rubucensa su isa shafin Waɗanda kake bi", "moreCreatorHint": "Bi {{name}}", "moreDone": "To. Za ka ga ƙarin rubuce-rubuce game da {{topic}}.", "fewer": "Ƙasa da irin wannan", "fewerHint": "Ɓoye wannan rubutu kuma ka ga ƙasa da irinsa", "mute": "Yi shiru da {{topic}}", "muteHint": "Ɓoye rubuce-rubuce masu wannan alama daga shafukanka. Soke a kowane lokaci a Kalmomin da aka yi shiru.", "muteDone": "An yi shiru da {{topic}}. An ɓoye rubuce-rubucen da ke ɗauke da shi daga shafukanka."},
   "audienceWeeks": {"title": "Masu kallo a kowane mako", "last7": "kwanaki 7 da suka wuce", "new": "Sababbi", "returning": "Masu dawowa", "regular": "Na yau da kullum", "followers": "Mabiya", "followersShare": "{{pct}}% na masu kallo", "perWeek": "Masu kallo a mako", "howCounted": "Sababbi: karo na farko suna ganin rubuce-rubucenka. Masu dawowa: sun gan su a baya. Na yau da kullum: sun kalla a makonni 3 cikin 4 na ƙarshe. Mabiya: masu kallo da ke binka. Masu kallo da suka shiga kawai.", "soonTitle": "Masu kallo a kowane mako na zuwa nan ba da jimawa ba", "soonBody": "Sababbi, masu dawowa da masu kallo na yau da kullum da mabiya za su bayyana a nan mako-mako.", "empty": "Babu masu kallo da suka shiga a waɗannan makonni tukuna.", "loadFailed": "An kasa loda masu kallonka"},
   "freeImages": {"coverCredit": "Hoton bango: {{creator}}, {{license}}, ta hanyar {{source}}", "coverNote": "Hotuna kyauta daga yanar gizo. Idan mai shi ya nemi a ambace shi, za a ƙara hakan a ƙarshen labarinka."},
   "textFeed": {"searchPlaceholder": "Nemi rubutattun posts"},
@@ -8789,6 +8791,9 @@
     "displayNameHint": "Sunanka na jama'a a bayananka. Ba dole ba ne — ka bar shi a wofi don a yi amfani da sunan mai amfani naka."
   },
   "events": {
+    "changeCover": "Canza hoto",
+    "removeCover": "Cire hoto",
+    "coverUploadFailed": "Ba a iya loda hoton ba. Gwada wani ko ka cire shi.",
     "deleteConfirmBody": "Wannan yana kawar da taron, jerin baƙi da tattaunawarsa ga kowa da kowa. Ba za a iya cire shi ba.",
     "deleteConfirmTitle": "Share wannan taron?",
     "youreApproved": "An yarda da ku",

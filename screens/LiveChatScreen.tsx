@@ -66,7 +66,9 @@ import {
   unpinMessage as unpinMessageApi,
   uploadLiveChatImage,
 } from "../services/livechat.service";
-import { openImagePicker } from "../libs/assets.util";
+import * as ImagePicker from "expo-image-picker";
+import { optionalSkia } from "../libs/skia";
+import { fileTooBigMessage, shrinkPickedPhoto } from "../libs/photo-upload-prep";
 import { clipboardImageFile } from "../libs/clipboard-image";
 import { runWithPermissions } from "../libs/permissions.util";
 import { toastError, toastSuccess } from "../libs/toast";
@@ -111,6 +113,14 @@ const MAINTAIN_POSITION = { minIndexForVisible: 0 } as const;
 
 /** Older pages Public Chat may pull in at open to reach where you left off. */
 const MAX_READ_SPOT_PAGES = 10;
+
+/** The public chat upload takes pictures up to 10 MB (dm-upload-media). */
+const CHAT_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
+
+/** Build's photo editor, for crop & draw before a picture is sent. Skia, so older installs skip it. */
+const PhotoStudio = optionalSkia(
+  () => require("../components/Upload/PhotoStudio").default as typeof import("../components/Upload/PhotoStudio").default,
+);
 /** Longest the list stays hidden waiting for the unread line before it opens at the newest. */
 const REVEAL_CAP_MS = 1800;
 
@@ -287,6 +297,8 @@ const LiveChatScreen: React.FC = () => {
    */
   const [attachment, setAttachment] = useState<{ uri: string; url?: string; name?: string; mime?: string } | null>(null);
   const [attachmentBusy, setAttachmentBusy] = useState(false);
+  /** The picked picture is open in the photo editor. */
+  const [editingPhoto, setEditingPhoto] = useState(false);
   /** Identifies the pick an upload belongs to, so a replaced one cannot win. */
   const attachmentToken = useRef(0);
   const messageMenu = useMessageMenu<{
@@ -668,16 +680,17 @@ const LiveChatScreen: React.FC = () => {
    * HEIC — an uncropped pick was rejected at the edge with a message nobody
    * would have understood.
    */
-  const attachUri = useCallback(async (uri: string, file?: { name: string; mime: string }) => {
+  const attachUri = useCallback(async (uri: string, file?: { name: string; mime: string }, imageMime?: string) => {
     const token = ++attachmentToken.current;
-    setAttachment({ uri, ...file });
+    const picture = imageMime ? { mime: imageMime } : {};
+    setAttachment({ uri, ...picture, ...file });
     setAttachmentBusy(true);
     try {
       const name = uri.split("/").pop() || "photo.jpg";
-      const { url } = await uploadLiveChatImage(uri, file?.mime ?? "image/jpeg", file?.name ?? name, myAddress);
+      const { url } = await uploadLiveChatImage(uri, file?.mime ?? imageMime ?? "image/jpeg", file?.name ?? name, myAddress);
       // A second pick while this one was in flight owns the composer now.
       if (token !== attachmentToken.current) return;
-      setAttachment({ uri, url, ...file });
+      setAttachment({ uri, url, ...picture, ...file });
     } catch (e) {
       console.error("[LiveChat] image upload failed", e);
       if (token !== attachmentToken.current) return;
@@ -701,8 +714,12 @@ const LiveChatScreen: React.FC = () => {
         return;
       }
       const limit = video ? 25 : 10;
-      if (size === 0 || (size && size > limit * 1024 * 1024)) {
+      if (size === 0) {
         toastError(t("liveChat.fileSize", { defaultValue: "Choose a non-empty file up to {{size}} MB.", size: limit }));
+        return;
+      }
+      if (size && size > limit * 1024 * 1024) {
+        toastError(fileTooBigMessage(limit * 1024 * 1024));
         return;
       }
       await attachUri(uri, { name, mime: video || audio ? mime : "application/octet-stream" });
@@ -711,44 +728,57 @@ const LiveChatScreen: React.FC = () => {
     }
   }, [attachUri, t]);
 
+  /**
+   * Shrink a picture the way post photos are, check it against the upload's
+   * cap, and start it uploading. Shared by the picker, paste and the editor.
+   */
+  const attachPhoto = useCallback(async (photo: { uri: string; width?: number; height?: number; mimeType?: string | null; fileName?: string | null; fileSize?: number | null }) => {
+    const out = await shrinkPickedPhoto(photo);
+    if (out.fileSize && out.fileSize > CHAT_IMAGE_MAX_BYTES) {
+      toastError(fileTooBigMessage(CHAT_IMAGE_MAX_BYTES));
+      return;
+    }
+    await attachUri(out.uri, undefined, out.mimeType || "image/jpeg");
+  }, [attachUri]);
+
+  /** The same library picker as "Attach images" on Build. */
   const handlePickImage = useCallback(async () => {
     await runWithPermissions(["photos"], async () => {
-      let uri: string | null = null;
       try {
-        // Sent whole, like a DM photo: no crop step.
-        uri = await openImagePicker({ quality: 0.85, maxSide: 2048 });
+        const pick = await ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ["images"],
+          quality: 0.85,
+          // iPhone photos come back as JPEG rather than HEIC.
+          preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
+        });
+        const asset = pick.canceled ? null : pick.assets?.[0];
+        if (!asset?.uri) return;
+        await attachPhoto({ uri: asset.uri, width: asset.width, height: asset.height, mimeType: asset.mimeType, fileName: asset.fileName, fileSize: asset.fileSize });
       } catch (e: unknown) {
-        const err = e as { code?: string };
-        if (err?.code !== "E_PICKER_CANCELLED") {
-          console.error("[LiveChat] image picker error", e);
-        }
-        return;
+        console.error("[LiveChat] image picker error", e);
       }
-      if (!uri) return;
-      await attachUri(uri);
     });
-  }, [attachUri]);
+  }, [attachPhoto]);
 
   /** A copied screenshot or picture, uploaded the same way as a pick. */
   const handlePasteImage = useCallback(async () => {
     try {
       const file = await clipboardImageFile();
       if (!file) return;
-      if (file.size && file.size > 10 * 1024 * 1024) {
-        toastError(t("dm.attachTooLarge", { defaultValue: "That file is over the {{size}} MB limit.", size: 10 }));
-        return;
-      }
-      await attachUri(file.uri);
+      await attachPhoto({ uri: file.uri, width: file.width, height: file.height, fileSize: file.size });
     } catch (e) {
       console.error("[LiveChat] paste image error", e);
     }
-  }, [attachUri, t]);
+  }, [attachPhoto]);
 
   const handleRemoveAttachment = useCallback(() => {
     attachmentToken.current += 1;
     setAttachment(null);
     setAttachmentBusy(false);
   }, []);
+
+  /** Crop & draw, like Build; only for a still picture, never a GIF or a file. */
+  const canEditAttachment = !!PhotoStudio && !!attachment && !attachment.name && attachment.mime !== "image/gif";
 
   const handleSend = useCallback(
     async (content: string, replyTo?: string, audioUrl?: string, audioDuration?: number) => {
@@ -1574,12 +1604,27 @@ const LiveChatScreen: React.FC = () => {
             onPasteImage={handlePasteImage}
             attachmentUri={attachment?.uri ?? null}
             onRemoveAttachment={handleRemoveAttachment}
+            onEditAttachment={canEditAttachment ? () => setEditingPhoto(true) : undefined}
             attachmentBusy={attachmentBusy}
           />
           )}
         </Animated.View>
       </View>
       </View>
+
+      {PhotoStudio && editingPhoto && attachment && (
+        <PhotoStudio
+          photos={[{ baseUri: attachment.uri, mimeType: attachment.mime }]}
+          startIndex={0}
+          startTab="crop"
+          onClose={() => setEditingPhoto(false)}
+          onDone={(results) => {
+            setEditingPhoto(false);
+            const r = results[0];
+            if (r) void attachPhoto({ uri: r.uri, width: r.width, height: r.height, mimeType: r.mimeType, fileName: r.fileName });
+          }}
+        />
+      )}
 
       <WhenOpened open={showGifPicker}>
         {() => {

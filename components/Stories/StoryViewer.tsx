@@ -383,8 +383,13 @@ export default function StoryViewer({
     () => {
       // A drag that starts in the status bar strip or on the home bar is
       // the phone's own swipe (Notification Centre, Home): leave it be.
-      const canDrag = (g: { y0: number }) => !sheet && !typing && !openingOriginal
-        && g.y0 > edgeTop && g.y0 < Dimensions.get("window").height - edgeBottom;
+      // y0 is only filled in once the drag is granted, so the start point
+      // is worked out from where the finger is now and how far it has come.
+      const canDrag = (g: { moveY: number; dy: number }) => {
+        const startY = g.moveY - g.dy;
+        return !sheet && !typing && !openingOriginal
+          && startY > edgeTop && startY < Dimensions.get("window").height - edgeBottom;
+      };
       return PanResponder.create({
         // A clear downward drag is taken before the tap zones, the shared
         // post card or a video can keep it, so swipe-down always closes.

@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"menu": "Why am I seeing this?", "title": "Why am I seeing this?", "subtitle": "The main reasons this post is in your feed.", "reasonBoosted": "It's boosted: someone paid to show it to more people.", "reasonFollowing": "You follow {{name}}.", "reasonFollowedTag": "You follow {{topic}}.", "reasonTopic": "It's about {{topic}}.", "reasonPopular": "Lots of people are liking and commenting on it.", "reasonNewCreator": "It's from a newer creator we're helping people discover.", "reasonRecent": "It was posted in the last day.", "reasonDiscover": "It's here to help you find creators beyond the ones you follow.", "tuneTitle": "Tune your feed", "more": "More like this", "moreTopicHint": "Follow {{topic}} so its posts reach your Following feed", "moreCreatorHint": "Follow {{name}}", "moreDone": "Got it. You'll see more posts about {{topic}}.", "fewer": "Fewer like this", "fewerHint": "Hide this post and see fewer like it", "mute": "Mute {{topic}}", "muteHint": "Hide posts with this tag from your feeds. Undo any time in Muted words.", "muteDone": "Muted {{topic}}. Posts with it are hidden from your feeds."},
   "audienceWeeks": {"title": "Audience by week", "last7": "last 7 days", "new": "New", "returning": "Returning", "regular": "Regular", "followers": "Followers", "followersShare": "{{pct}}% of viewers", "perWeek": "Viewers per week", "howCounted": "New: first time seeing your posts. Returning: seen them before. Regular: viewed in 3 of the last 4 weeks. Followers: viewers who follow you. Signed-in viewers only.", "soonTitle": "Audience by week is coming shortly", "soonBody": "New, returning and regular viewers and followers will show here week by week.", "empty": "No signed-in viewers in these weeks yet.", "loadFailed": "Couldn't load your audience"},
   "textFeed": {"searchPlaceholder": "Search text posts"},
   "charts": {"noPrevious": "Not enough history to compare this range", "total": "Total", "previous": "Previous period", "change": "{{abs}} ({{pct}}%) vs previous period", "compare": "Compare with previous period"},
@@ -250,6 +251,8 @@
     "inThreeDays": "In 3 days, 8 PM"
   },
   "chat": {
+    "photoUploading": "Uploading photo",
+    "fileTooBig": "That file is over {{size}} MB. Pick a smaller one.",
     "groupTyping": {
       "many": "{{name}} and {{others}} others are typing…",
       "one": "{{name}} is typing…",
@@ -8602,6 +8605,9 @@
     "displayNameHint": "Your public name on your profile. Optional — leave it blank to use your username."
   },
   "events": {
+    "coverUploadFailed": "Couldn't upload the picture. Try another one or remove it.",
+    "removeCover": "Remove picture",
+    "changeCover": "Change picture",
     "youreApproved": "You're approved",
     "youAreCreator": "You're the creator",
     "typeMessage": "Type a message...",

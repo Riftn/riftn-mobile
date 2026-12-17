@@ -1,4 +1,6 @@
 {
+  "chat": {"fileTooBig": "Skedari kalon {{size}} MB. Zgjidh një më të vogël.", "photoUploading": "Po ngarkohet fotoja"},
+  "whySeeing": {"menu": "Pse po e shoh këtë?", "title": "Pse po e shoh këtë?", "subtitle": "Arsyet kryesore pse ky postim është në furnizimin tënd.", "reasonBoosted": "Është promovuar: dikush pagoi për ta shfaqur te më shumë njerëz.", "reasonFollowing": "Ti ndjek {{name}}.", "reasonFollowedTag": "Ti ndjek {{topic}}.", "reasonTopic": "Bën fjalë për {{topic}}.", "reasonPopular": "Shumë njerëz po e pëlqejnë dhe komentojnë.", "reasonNewCreator": "Është nga një krijues më i ri që po i ndihmojmë njerëzit ta zbulojnë.", "reasonRecent": "U postua gjatë ditës së fundit.", "reasonDiscover": "Është këtu për të të ndihmuar të gjesh krijues përtej atyre që ndjek.", "tuneTitle": "Përshtat furnizimin tënd", "more": "Më shumë si ky", "moreTopicHint": "Ndiq {{topic}} që postimet të arrijnë te furnizimi Ndjekur", "moreCreatorHint": "Ndiq {{name}}", "moreDone": "U kuptua. Do të shohësh më shumë postime për {{topic}}.", "fewer": "Më pak si ky", "fewerHint": "Fshih këtë postim dhe shih më pak të ngjashëm", "mute": "Hesht {{topic}}", "muteHint": "Fshih postimet me këtë etiketë nga furnizimet. Zhbëje kurdo te Fjalët e heshtura.", "muteDone": "{{topic}} u heshtua. Postimet me të janë fshehur nga furnizimet e tua."},
   "audienceWeeks": {"title": "Audienca sipas javëve", "last7": "7 ditët e fundit", "new": "Të rinj", "returning": "Të rikthyer", "regular": "Të rregullt", "followers": "Ndjekës", "followersShare": "{{pct}}% e shikuesve", "perWeek": "Shikues në javë", "howCounted": "Të rinj: shohin postimet e tua për herë të parë. Të rikthyer: i kanë parë më parë. Të rregullt: kanë parë në 3 nga 4 javët e fundit. Ndjekës: shikues që të ndjekin. Vetëm shikues të identifikuar.", "soonTitle": "Audienca sipas javëve vjen së shpejti", "soonBody": "Shikuesit e rinj, të rikthyer dhe të rregullt dhe ndjekësit do të shfaqen këtu javë pas jave.", "empty": "Ende nuk ka shikues të identifikuar në këto javë.", "loadFailed": "Audienca nuk u ngarkua"},
   "freeImages": {"coverCredit": "Foto e kopertinës: {{creator}}, {{license}}, nëpërmjet {{source}}", "coverNote": "Foto falas nga uebi. Kur pronari kërkon përmendje, ajo shtohet në fund të artikullit tënd."},
   "textFeed": {"searchPlaceholder": "Kërko postime me tekst"},
@@ -8837,6 +8839,9 @@
     "displayNameHint": "Emri yt publik në profil. Opsional — lëre bosh dhe do të përdoret emri yt i përdoruesit."
   },
   "events": {
+    "changeCover": "Ndrysho foton",
+    "removeCover": "Hiq foton",
+    "coverUploadFailed": "Fotoja nuk u ngarkua dot. Provo një tjetër ose hiqe.",
     "deleteConfirmBody": "Kjo fshin ngjarjen, listën e të ftuarve dhe bisedën e saj për të gjithë. Nuk mund të zhbëhet.",
     "deleteConfirmTitle": "Dëshiron ta fshish këtë ngjarje?",
     "youreApproved": "U miratove",
