@@ -145,8 +145,13 @@ import { setEdgeToEdgeMedia as publishEdgeToEdgeMedia, useEdgeToEdgeMedia } from
 import DarkRoomStrips from "./components/DarkRoomStrips";
 import { FIRST_SCREEN_MAX_WAIT_MS, whenFirstScreenReady } from "./libs/firstScreenReady";
 import { focusedRouteKey, revealNavChrome } from "./libs/nav-chrome-reveal";
+import { tabBarDraggedAway } from "./libs/tab-bar-presence";
 
 const logger = createLogger("App");
+
+/** Full-screen players with no bottom bar of their own. */
+const FULL_SCREEN_VIEWERS = new Set<string>([ScreenNames.LiveViewer, ScreenNames.StoryViewer, ScreenNames.ShortsViewer]);
+const isFullScreenViewer = (name: string | undefined) => !!name && FULL_SCREEN_VIEWERS.has(name);
 markLaunchPhase('appModuleReady');
 armPerfTraceForLaunch();
 
@@ -659,6 +664,7 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
 
   // Handle navigation state change with error protection
   const focusedKeyRef = useRef<string | undefined>(undefined);
+  const focusedNameRef = useRef<string | undefined>(undefined);
   const handleStateChange = useCallback(
     (state: NavigationState | undefined) => {
       blockQuickActions();
@@ -673,6 +679,14 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
           if (focusedKeyRef.current) interruptScrolling();
           focusedKeyRef.current = focusedKey;
           revealNavChrome();
+          // A swipe down to close a profile opened over a live or a story can
+          // start on that profile's bar and put the bar away on every page,
+          // so leaving the viewer landed on a page with no bottom bar.
+          const name = navigationRef.getCurrentRoute()?.name;
+          if (isFullScreenViewer(focusedNameRef.current) && !isFullScreenViewer(name)) {
+            tabBarDraggedAway.value = 0;
+          }
+          focusedNameRef.current = name;
         }
         markNavigationSettled(navigationRef.getCurrentRoute());
         recordScreenView(navigationRef.getCurrentRoute()?.name);

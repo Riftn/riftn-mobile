@@ -109,6 +109,7 @@ import { hlsUrlFor, isBigEvent, liveThumbnailFor } from "../../libs/live-ingest"
 import { markBigEventLive } from "../../libs/sharedLivePlayer";
 import { extractReplayUrl, replayDurationSec } from "../../libs/live-replay";
 import GlassTipSheet from "../Tip/GlassTipSheet";
+import { useSentTipTotal } from "../../hooks/useSentTipTotal";
 import PPVSheet from "../PPV/PPVSheet";
 import FeedGatePreview from "./FeedGatePreview";
 import UnlockReveal from "../common/UnlockReveal";
@@ -643,7 +644,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // tail traded a real zero for a stream's audience figures, which measure
   // something else entirely (see the live chips below).
   const views = resolveViewCount(item);
-  const totalTips = (item as any).totalTips || (item as any).tips || 0;
+  // Moves the moment this phone sends a tip, not on the next feed fetch.
+  const totalTips = useSentTipTotal(tokenId, (item as any).totalTips || (item as any).tips || 0);
   const isAudioPost = contentType === "audio";
   const isVideo = contentType === "video" || contentType === "short";
   const isShort = contentType === "short";

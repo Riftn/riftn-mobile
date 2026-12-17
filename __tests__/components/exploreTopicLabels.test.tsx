@@ -10,6 +10,10 @@ import { fireEvent, render } from '@testing-library/react-native';
 import { ExploreCategoryWords } from '../../components/Search/ExploreCleanList';
 import tr from '../../i18n/locales/tr.json';
 
+jest.mock('../../context/ThemeContext', () => ({
+  useAppTheme: () => ({ theme: 'system', skin: null, isLight: false }),
+}));
+
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: () => 'Sizin için',

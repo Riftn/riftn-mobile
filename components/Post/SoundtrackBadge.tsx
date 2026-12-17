@@ -10,7 +10,8 @@ import { postMediaIsTransferring } from "../../libs/post-media-session";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { requestAudioFocus, releaseAudioFocus } from "../../libs/audioFocus";
 import { configureForDuckedPlayback } from "../../libs/audioSession";
-import { clock, playableSoundUrl, soundCredit, soundWindowCorrection } from "../../libs/soundWindow";
+import { clock, playableSoundUrl, soundCredit, soundWindow, soundWindowCorrection } from "../../libs/soundWindow";
+import { directStreamUrl, forgetDirectStream, resolveStreamUrl } from "../../libs/streamDirect";
 
 interface Props {
   title: string;
@@ -89,8 +90,9 @@ const SoundtrackBadge: React.FC<Props> = ({ title, creator, url, isVisible = tru
   const fail = useCallback(() => {
     pause();
     loadedUrl.current = null;
+    forgetDirectStream(url);
     setError(true);
-  }, [pause]);
+  }, [pause, url]);
 
   useEffect(() => {
     if (!player || !ownsAudio) return;
@@ -121,6 +123,52 @@ const SoundtrackBadge: React.FC<Props> = ({ title, creator, url, isVisible = tru
   }, [url]);
 
   useEffect(() => { if (!isVisible || !focused) pause(); }, [isVisible, focused, pause]);
+
+  // Warm up the post on screen: after a short look (not a fling past), load
+  // the song from its direct link and park it at the start of its part, so a
+  // tap plays at once instead of walking redirects and seeking first. The
+  // player stays paused and silent; it is let go when the post leaves.
+  const warmed = useRef(false);
+  useEffect(() => {
+    if (withVideo || !isVisible || !focused || !url) return;
+    let cancelled = false;
+    let subscription: { remove: () => void } | null = null;
+    const timer = setTimeout(() => {
+      void resolveStreamUrl(url).then((direct) => {
+        if (cancelled || session.value || wanted.current || !ownsPlayer() || AppState.currentState !== "active") return;
+        let audio: ReturnType<typeof createAudioPlayer>;
+        try { audio = createAudioPlayer({ uri: playableSoundUrl(direct) }); } catch { return; }
+        audio.loop = true;
+        session.value = audio;
+        loadedUrl.current = url;
+        warmed.current = true;
+        const start = soundWindow(url)?.start ?? 0;
+        if (start > 0) {
+          subscription = audio.addListener("playbackStatusUpdate", (status) => {
+            if (!status.isLoaded) return;
+            subscription?.remove();
+            subscription = null;
+            if (!wanted.current && (status.currentTime ?? 0) < start - 0.75) void audio.seekTo(start).catch(() => {});
+          });
+        }
+        refresh(version => version + 1);
+      });
+    }, 300);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      subscription?.remove();
+      // Never played: let the warm player go with the post.
+      const audio = session.value;
+      if (warmed.current && audio && !wanted.current && ownsPlayer()) {
+        warmed.current = false;
+        try { audio.remove(); } catch { /* already gone */ }
+        session.value = null;
+        loadedUrl.current = null;
+        refresh(version => version + 1);
+      }
+    };
+  }, [withVideo, isVisible, focused, url, session, ownsPlayer]);
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => { if (state !== "active") pause(); });
     return () => subscription.remove();
@@ -163,16 +211,17 @@ const SoundtrackBadge: React.FC<Props> = ({ title, creator, url, isVisible = tru
       if (!ownsPlayer() || generation.current !== attempt || !wanted.current || !active.current) return;
       let audio = session.value;
       if (!audio) {
-        audio = createAudioPlayer({ uri: playableSoundUrl(url) });
+        audio = createAudioPlayer({ uri: playableSoundUrl(directStreamUrl(url) ?? url) });
         session.value = audio;
         loadedUrl.current = url;
         refresh(version => version + 1);
       }
       if (loadedUrl.current !== url) {
-        audio.replace({ uri: playableSoundUrl(url) });
+        audio.replace({ uri: playableSoundUrl(directStreamUrl(url) ?? url) });
         loadedUrl.current = url;
       }
       audio.loop = true;
+      warmed.current = false;
       audio.play();
     } catch {
       if (generation.current === attempt) fail();

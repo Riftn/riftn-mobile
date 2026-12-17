@@ -15,6 +15,7 @@ import { useOnDemandTranslate } from "../../hooks/useOnDemandTranslate";
 import { Pressable, Text, TextInput, View, ActivityIndicator } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
+import { PostLikeIcon } from "../ui/PostLikeIcon";
 import SmartImage from "../common/SmartImage";
 import GlassTipSheet from "../Tip/GlassTipSheet";
 import { TipGemIcon } from "../Home/TipGemIcon";
@@ -202,7 +203,7 @@ function NotificationCommentCardBase({ item, viewerAddress, onOpen, onEngaged, t
             accessibilityLabel={t("reactionInfo.labels.like")}
             style={{ flexDirection: "row", alignItems: "center", gap: 5, height: 32, paddingHorizontal: 8 }}
           >
-            <Icon name="ThumbsUp" size={17} color={liked ? activeInk : MUTED} fill={liked ? activeInk : undefined} strokeWidth={1.8} />
+            <PostLikeIcon size={17} color={liked ? activeInk : MUTED} fill={liked ? activeInk : undefined} strokeWidth={1.8} />
             {likes > 0 && <Text style={{ fontSize: 13, color: liked ? activeInk : MUTED }}>{formatCount(likes)}</Text>}
           </Pressable>
           {TOKEN_SPENDING_ENABLED && !!author && (

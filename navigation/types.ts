@@ -281,6 +281,11 @@ export type AppStackParamList = {
   [ScreenNames.Migrate]: undefined;
   [ScreenNames.Glossary]: undefined;
   [ScreenNames.MyFiles]: undefined;
+  /** Riftn Books: the shelf, one book, the reader (chapter `no`) and publishing (`edit` = a book's slug). */
+  [ScreenNames.Books]: undefined;
+  [ScreenNames.Book]: { slug: string };
+  [ScreenNames.BookReader]: { slug: string; no: number };
+  [ScreenNames.BookPublish]: { edit?: string } | undefined;
   [ScreenNames.Compare]: { platform?: string; category?: string; q?: string; view?: string } | undefined;
   /** `section` opens that guide section first, e.g. fraction-ownership. */
   [ScreenNames.Guide]: { section?: string } | undefined;

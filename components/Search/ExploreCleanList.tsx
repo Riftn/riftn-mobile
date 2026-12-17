@@ -15,6 +15,7 @@
  * posts follow below it.
  */
 import { LiveDot } from "../common/LiveDot";
+import { useAppTheme } from "../../context/ThemeContext";
 import React, { memo, useCallback, useMemo, useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -66,15 +67,19 @@ const CategoryWord = memo(function CategoryWord({ id, name, active, onChange }: 
   active: boolean;
   onChange: (category: string | null) => void;
 }) {
+  const { theme, skin, isLight } = useAppTheme();
+  const scroller = theme === "scroller" && skin;
+  const ink = isLight ? "#161618" : "#FFFFFF";
+  const muted = isLight ? "#616168" : "#A1A1AA";
   return (
     <Pressable onPress={() => onChange(id)} style={styles.word} hitSlop={WORD_HIT_SLOP} accessibilityRole="tab" accessibilityState={{ selected: active }}>
       <Text
         className={active ? "text-white" : "text-theme-neutrals-500"}
-        style={active ? styles.wordTextOn : styles.wordText}
+        style={[active ? styles.wordTextOn : styles.wordText, scroller ? { color: active ? ink : muted } : null]}
       >
         {id === null ? name : <TopicWord name={name} />}
       </Text>
-      {active ? <View className="bg-white" style={styles.underline} /> : null}
+      {active ? <View className="bg-white" style={[styles.underline, scroller ? { backgroundColor: scroller.tabIconActive } : null]} /> : null}
     </Pressable>
   );
 });

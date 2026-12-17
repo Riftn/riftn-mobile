@@ -35,6 +35,7 @@ import BellRingIcon from "lucide-react-native/dist/esm/icons/bell-ring";
 import BitcoinIcon from "lucide-react-native/dist/esm/icons/bitcoin";
 import BlendIcon from "lucide-react-native/dist/esm/icons/blend";
 import BoldIcon from "lucide-react-native/dist/esm/icons/bold";
+import BookIcon from "lucide-react-native/dist/esm/icons/book";
 import BookOpenIcon from "lucide-react-native/dist/esm/icons/book-open";
 import BookmarkIcon from "lucide-react-native/dist/esm/icons/bookmark";
 import BotIcon from "lucide-react-native/dist/esm/icons/bot";
@@ -379,6 +380,7 @@ export const iconRegistry = {
   Bitcoin: BitcoinIcon,
   Blend: BlendIcon,
   Bold: BoldIcon,
+  Book: BookIcon,
   BookOpen: BookOpenIcon,
   Bookmark: BookmarkIcon,
   Bot: BotIcon,

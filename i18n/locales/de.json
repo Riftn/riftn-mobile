@@ -9809,6 +9809,8 @@
       "rule": "Nur Streams, die zehn Minuten oder länger dauern und mindestens einen Zuschauer haben, zählen für dein Level.",
       "streak": "{{count}} Wochen Streak",
       "bestStreak": "Bester Streak {{count}} Wochen",
+      "bestStreak_one": "Bester Streak {{count}} Woche",
+      "bestStreak_other": "Bester Streak {{count}} Wochen",
       "hours": "{{hours}} qualifizierende Stunden",
       "minutes": "{{count}} Minuten",
       "viewers": "{{count}} Zuschauer",

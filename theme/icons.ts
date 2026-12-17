@@ -12,7 +12,7 @@ const PNG_KEYS = new Set([
   'signal-flare', 'flak-jacket', 'precision-strike', 'harpoon', 'team-up', 'front-row', 'deep-current',
 ]);
 export const THEME_ICON_KEYS = [
-  'accounts', 'ads', 'arcade', 'assistant', 'audio', 'bookmarks', 'boost', 'bounties',
+  'accounts', 'ads', 'arcade', 'assistant', 'audio', 'bookmarks', 'books', 'boost', 'bounties',
   'bridge', 'buy', 'careers', 'command', 'comment-anchor', 'communities', 'dao',
   'debates', 'deep-current', 'email', 'events', 'features', 'files', 'flak-jacket', 'fractions', 'front-row',
   'glossary', 'governance', 'harpoon', 'home', 'images', 'live', 'lock', 'market', 'messages', 'moderation', 'nftmarket', 'nfts',

@@ -282,6 +282,15 @@ it('opens Music as a page of its own, so Back returns to the menu', () => {
   } });
 });
 
+it('opens Books from the menu search', () => {
+  const view = render(<AppDrawer visible onClose={jest.fn()} />);
+  fireEvent.changeText(view.getByLabelText('sidebar.searchMenu'), 'books.navTile');
+  fireEvent.press(view.getByLabelText('books.navTile'));
+  expect(mockDispatch).toHaveBeenCalledWith({ type: 'NAVIGATE', payload: {
+    name: 'App', params: { screen: 'Books', params: undefined },
+  } });
+});
+
 it('leaves Home and the feed tabs off the resting menu but finds Home by search', () => {
   const view = render(<AppDrawer visible onClose={jest.fn()} />);
   for (const label of ['nav.home', 'feed.videos', 'feed.images', 'feed.music', 'feed.live']) expect(view.queryByLabelText(label)).toBeNull();

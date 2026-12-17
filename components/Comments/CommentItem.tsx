@@ -63,9 +63,12 @@ import {
   resolveThumbReaction,
   resolveThumbCount,
   dislikesOutnumberLikes,
+  heartTapReaction,
   type PostReaction,
   type ReactionCounts,
 } from "../../libs/reactions";
+import { useAppPrefs } from "../../hooks/useAppPrefs";
+import { HeartIcon } from "../ui/HeartIcon";
 
 /** The tray for a host that can only send a plain like or dislike. */
 const PLAIN_PAIR: readonly PostReaction[] = ["like", "dislike"];
@@ -354,6 +357,9 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
   const thumbAnimated = !!thumbGlyph && thumbGlyph === myReaction;
   const thumbDown = thumbGlyph === "dislike";
   const thumbMine = thumbDown ? myReaction === "dislike" || disliked : liked;
+  /** Same heart as a post's action bar: what a tap casts, or null for the thumb. */
+  const { postHeart } = useAppPrefs();
+  const heartTap = heartTapReaction(postHeart && reactionsEnabled, myReaction, liked, disliked);
 
   // Address is the identity; the name is only ever evidence. A commenter with
   // no address makes no claim either way.
@@ -528,8 +534,8 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
 
   /** A plain tap casts whatever the thumb is wearing — see reactionForTap. */
   const handleLikePress = useCallback(
-    () => handleReact(reactionForTap(true, myReaction, reactionCounts)),
-    [handleReact, myReaction, reactionCounts],
+    () => handleReact(heartTap ?? reactionForTap(true, myReaction, reactionCounts)),
+    [handleReact, heartTap, myReaction, reactionCounts],
   );
   const handleDislikePress = useCallback(
     () => handleReact(reactionForTap(false, myReaction)),
@@ -1052,14 +1058,14 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
                           reaction: t(`reactionInfo.labels.${myReaction}`),
                         })
                       : t("comments.holdToReact", {
-                          reaction: t(`reactionInfo.labels.${leadReaction ?? "like"}`),
+                          reaction: t(`reactionInfo.labels.${heartTap ?? leadReaction ?? "like"}`),
                         })
                 }
                 accessibilityState={{ selected: liked || disliked }}
                 style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
               >
                 <Animated.View style={likeAnimStyle}>
-                  {thumbGlyph && !thumbDown ? (
+                  {thumbGlyph && !thumbDown && !heartTap ? (
                     <ReactionEmoji
                       reaction={thumbGlyph}
                       animate={thumbAnimated}
@@ -1068,6 +1074,8 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
                       // centred without lineHeight, which Android adds above the glyph.
                       textStyle={{ fontSize: 17, height: 21, width: 26, marginHorizontal: -4, textAlign: "center", textAlignVertical: "center", includeFontPadding: false }}
                     />
+                  ) : heartTap ? (
+                    <HeartIcon liked={thumbMine} size={COMMENT_ICON_SIZE.like} color={ICON_MUTED} />
                   ) : thumbMine ? (
                     <ThumbNod down={thumbDown}>
                       <Icon
