@@ -6433,6 +6433,7 @@
     "requestSeeIt": "See it on Build"
   },
   "comments": {
+    "attachUploadFailed": "Faayilii sana maxxansuun hin danda'amne. Walqunnamtii kee mirkaneessiitii irra deebi'ii yaali.",
     "reportComment": "Yaada gabaasaa",
     "reportCommentTitle": "Yaada kana gabaasi",
     "reportCommentDescription": "Yaada kana irratti maaltu akka dogoggora ta'e nuuf himaa moderators keenyas ni gamaaggamu.",
@@ -10531,6 +10532,8 @@
     "costsNote": "Tokens Riftn keessatti kan kaffalamu, al tokko, osoo batch hin jalqabin dura. Warri baajii qaban xiqqaa kaffalu — hir’inni kee caqasa irratti hojiirra oola. Yoo viidiyoon tokko galchuu hin dandeenye, qoodni isaa gara godaansa itti aanutti deebi'ee galfama."
   },
   "calls": {
+    "reconnecting": "Irra deebi'ee walqunnamaa jira...",
+    "ringing": "Bilbilaa jira...",
     "voiceCall": "Bilbila sagalee Riftn",
     "videoCall": "Bilbila viidiyoo Riftn",
     "incoming": "Bilbila dhufu",

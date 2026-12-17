@@ -6324,6 +6324,7 @@
     "requestSeeIt": "ビルドで見る"
   },
   "comments": {
+    "attachUploadFailed": "ファイルを添付できませんでした。接続を確認して、もう一度お試しください。",
     "reportComment": "コメントを報告",
     "reportCommentTitle": "このコメントを報告する",
     "reportCommentDescription": "このコメントのどこに問題があるかを教えてください。モデレーターが確認します。",
@@ -10517,6 +10518,8 @@
     "placeholder": "youtube.com/ @ you、tiktok.com/ @ you、vimeo.com/you…"
   },
   "calls": {
+    "reconnecting": "再接続中…",
+    "ringing": "呼び出し中…",
     "voiceCall": "Riftn音声通話",
     "videoCall": "Riftnビデオ通話",
     "incoming": "着信コール",

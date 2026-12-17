@@ -6451,6 +6451,7 @@
     "requestSeeIt": "Ruwanapi qaway"
   },
   "comments": {
+    "attachUploadFailed": "Manam chay willañiqita yapayta atikurqanchu. Tinkiyniykita qhawariy, hukmanta kallpachakuy.",
     "reportComment": "Commentario nisqamanta willakuy",
     "reportCommentTitle": "Kay rimayta willay",
     "reportCommentDescription": "Willawayku ima mana allin kasqanmanta kay comentario nisqapi, chaymantataq moderadorniyku qhawarinqaku.",
@@ -10549,6 +10550,8 @@
     "costsNote": "Riftn tokens-wan qullqichasqa, huk kuti, t'aqasqa qallariqtin. Badge kapuqniyuqkuna aswantan pisita paganku — pisiyachiyniykiqa qillqasqamanmi churakun. Sichus huk videota mana apamuy atikunchu, chay rakiyqa qatiq astakunaykipaq kutichisqa kanqa."
   },
   "calls": {
+    "reconnecting": "Hukmanta tinkichkan...",
+    "ringing": "Waqachkan...",
     "voiceCall": "Riftn kunkawan waqyay",
     "videoCall": "Riftn videollamada nisqa",
     "incoming": "Llamada yaykuq",

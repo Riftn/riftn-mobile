@@ -6449,6 +6449,7 @@
     "requestSeeIt": "Tazama hapo juu kwenye Jenga"
   },
   "comments": {
+    "attachUploadFailed": "Imeshindikana kuambatisha faili hilo. Angalia muunganisho wako kisha ujaribu tena.",
     "reportComment": "Ripoti maoni",
     "reportCommentTitle": "Ripoti maoni haya",
     "reportCommentDescription": "Tuambie ni nini kibaya na maoni haya na wasimamizi wetu watayatathmini.",
@@ -10547,6 +10548,8 @@
     "costsNote": "Linalipwa kwa tokeni za Riftn, mara moja, kabla ya kundi kuanza. Wamiliki wa beji hulipa kidogo — punguzo lako linaongezwa kwenye nukuu. Ikiwa video haiwezi kuingizwa, sehemu yake inarejeshwa kuelekea uhamishaji wako unaofuata."
   },
   "calls": {
+    "reconnecting": "Inaunganisha upya...",
+    "ringing": "Inaita...",
     "voiceCall": "Simu ya sauti ya Riftn",
     "videoCall": "Simu ya video ya Riftn",
     "incoming": "Simu inayoingia",

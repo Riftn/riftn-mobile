@@ -6468,6 +6468,7 @@
     "requestSeeIt": "Tingnan ito sa Build"
   },
   "comments": {
+    "attachUploadFailed": "Hindi ma-attach ang file na iyan. Tingnan ang iyong koneksyon at subukan ulit.",
     "reportComment": "Mag - ulat ng komento",
     "reportCommentTitle": "Iulat ang komentong ito",
     "reportCommentDescription": "Sabihin sa amin kung ano ang mali sa komentong ito at susuriin ito ng aming mga moderator.",
@@ -10566,6 +10567,8 @@
     "costsNote": "Binayaran gamit ang Riftn tokens, isang beses, bago magsimula ang batch. Mas mababa ang bayad ng mga badge holder — ang iyong diskwento ay ia-apply sa quote. Kung hindi ma-import ang isang video, ang bahagi nito ay ibabalik patungo sa iyong susunod na migration."
   },
   "calls": {
+    "reconnecting": "Kumokonekta ulit...",
+    "ringing": "Nagri-ring...",
     "videoCall": "Video call sa Riftn",
     "incoming": "Papasok na tawag",
     "calling": "Tumatawag...",

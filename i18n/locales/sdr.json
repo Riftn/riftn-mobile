@@ -5961,6 +5961,7 @@
     "optionPickOne": "एगो जवाब चुना"
   },
   "comments": {
+    "attachUploadFailed": "वह फ़ाइल अटैच नहीं हो सकी। अपना कनेक्शन जाँचें और फिर से कोशिश करें।",
     "showAll": "Nang show ko tanan nga mga komento",
     "kidsOnlyThread": "ई पोस्ट बच्चन के लिए छै। सिर्फ किड्स मोड ई पर कमेंट कर सकत छै।",
     "editFailed": "Uređivanje komentara nije uspelo",
@@ -9903,6 +9904,8 @@
     "placeholder": "youtube.com/@you, tiktok.com/@you, vimeo.com/you…"
   },
   "calls": {
+    "reconnecting": "फिर से कनेक्ट हो रहा है...",
+    "ringing": "घंटी जा रही है...",
     "voiceCall": "Riftn आवाज कॉल",
     "videoCall": "Riftn वीडियो कॉल",
     "incoming": "आने वाली कॉल",

@@ -13,6 +13,11 @@ export default function ThemeSurface({ radius = 0, material = true }: { radius?:
   if (theme === 'scroller' && material) {
     return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.card, borderRadius: radius }]} />;
   }
+  // A frosted theme (Winter) keeps its flush bars in the cards' frost instead
+  // of a solid page-colour slab over its sky.
+  if (!material && skin?.pillTint) {
+    return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: skin.pillTint, borderRadius: radius, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: String(skin.card.borderTopColor ?? 'rgba(255,255,255,0.18)') }]} />;
+  }
   return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: skin?.page ?? colors?.background ?? '#010305', borderRadius: radius, overflow: 'hidden' }]}>
     {material ? <ChromeSurface radius={radius} /> : null}
   </View>;

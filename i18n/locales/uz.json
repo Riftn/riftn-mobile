@@ -6438,6 +6438,7 @@
     "requestSeeIt": "Uni Qurishda ko‘ring"
   },
   "comments": {
+    "attachUploadFailed": "Faylni biriktirib bo‘lmadi. Ulanishni tekshirib, qayta urinib ko‘ring.",
     "reportComment": "Fikr haqida xabar berish",
     "reportCommentTitle": "Bu izoh haqida xabar bering",
     "reportCommentDescription": "Ushbu izohda nima noto'g'ri ekanligini bizga ayting, shunda moderatorlarimiz uni ko'rib chiqadilar.",
@@ -10536,6 +10537,8 @@
     "costsNote": "Riftn tokenlarida to'langan, bir marta, partiya boshlanishidan oldin. Belgilangan foydalanuvchilar kamroq to'laydi — chegirmangiz keyingi migratsiyangiz uchun hisoblanadi. Agar video import qilinmasa, uning ulushi keyingi migratsiyangiz uchun qaytariladi."
   },
   "calls": {
+    "reconnecting": "Qayta ulanmoqda...",
+    "ringing": "Jiringlamoqda...",
     "voiceCall": "Riftn ovozli qo'ng'irog'i",
     "videoCall": "Riftn video qo'ng'irog'i",
     "incoming": "Kiruvchi qo'ng'iroq",

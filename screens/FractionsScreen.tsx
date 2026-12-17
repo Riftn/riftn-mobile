@@ -9,21 +9,20 @@
  * buying from a listing, settling an open trade and answering an offer all
  * sign from the wallet the app already holds, so they belong here.
  *
- * The menu calls this screen Market. The username market is its Usernames
- * tab (route param `tab: "usernames"`) and the account market its Accounts tab
- * (`tab: "accounts"`); the Usernames and Accounts screens still exist for
- * links. The NFT market is the NFTs tab here (route param `tab: "nfts"`). iOS keeps
- * only that tab: fraction trading is left out of the App Store build, and the
- * market is view only there.
- *
- * Four tabs, as on web (Requests 01a530f5, 6392636a, a34d8323):
- *   - NFTs & Fractions (no `tab`): Fractions, NFTs and Drops, each in a fixed
- *     row with "See all". Nothing else is mixed in.
+ * The menu calls this screen Market. Four tabs, as on web (Request 01a530f5):
+ *   - NFTs (no `tab`, or `tab: "nfts"`): the NFT market, its own sections in
+ *     `view` (Browse, Create, Earn, Yours, Rankings, Activity).
+ *   - Fractions (`tab: "fractions"`): every fraction listing.
  *   - Mine (`tab: "mine"`, part in `sub`): owned, created, for sale, on auction.
- *   - Marketplace (`tab: "marketplace"`): Accounts, Usernames and Stores.
- *   - Activity (`tab: "activity"`): the tape. The drawer has no Activity row.
- * "See all" opens one part in full under its tab; back returns to the tab.
- * The old `tab: "portfolio"` opens Mine. iOS still shows the NFT market only.
+ *   - Activity (`tab: "activity"`): the whole market tape. The drawer has no
+ *     Activity row.
+ * Old links keep working: `browse` opens Fractions, `portfolio` opens Mine,
+ * `collect` and `marketplace` open NFTs, `drops` opens the weekly drop under
+ * Fractions. Accounts and usernames have their own screens and drawer rows, so
+ * `tab: "accounts" | "usernames"` opens those.
+ *
+ * iOS keeps only the NFT market, view only: fraction trading is left out of
+ * the App Store build (guideline 3.1.1).
  */
 import React, { useEffect, useState } from "react";
 import { View, StyleSheet, Pressable, Text } from "react-native";
@@ -37,7 +36,6 @@ import BrowseFractionsTab from "../components/Fractions/BrowseFractionsTab";
 import MineView, { asMinePart } from "../components/Fractions/MineView";
 import ActivityTab from "../components/Fractions/ActivityTab";
 import DropsTab from "../components/Collect/DropsTab";
-import FractionsOverview, { type OverviewSection } from "../components/Fractions/FractionsOverview";
 import type { NftTarget } from "../services/nft-market.service";
 import BuyFractionSheet from "../components/Fractions/BuyFractionSheet";
 import SellFractionsSheet, { type SellTarget } from "../components/Fractions/SellFractionsSheet";
@@ -48,8 +46,6 @@ import { ShareLinks } from "../navigation/linking.config";
 import { theme } from "../theme";
 import { PageTabs } from "../components/page/PageKit";
 import { NftMarketView } from "./NftMarketScreen";
-import { UsernamesBody, useUsernamesTabs, asUsernamesTab, type UsernamesTab } from "./UsernamesScreen";
-import { AccountsBody, useAccountsTabs, asAccountsTab, type AccountsTab } from "./AccountsScreen";
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
 import {
   DEFAULT_FRACTION_CHAIN,
@@ -59,34 +55,34 @@ import {
 } from "../hooks/useFractionMarket";
 
 /** The Market's tabs. */
-type Group = "collect" | "mine" | "marketplace" | "activity";
-/** One part of a tab, shown in full. Stores opens its own screen. */
-type Part = "browse" | "nfts" | "drops" | "accounts" | "usernames";
+type Group = "nfts" | "fractions" | "mine" | "activity";
+/** One part of a tab, shown in full: the weekly drop, under Fractions. */
+type Part = "drops";
 type View_ = Group | Part;
 const GROUP_OF: Record<View_, Group> = {
-  collect: "collect", browse: "collect", nfts: "collect", drops: "collect",
+  nfts: "nfts",
+  fractions: "fractions", drops: "fractions",
   mine: "mine",
-  marketplace: "marketplace", accounts: "marketplace", usernames: "marketplace",
   activity: "activity",
+};
+/** Old `tab` values and the tab they open now. */
+const OLD_TABS: Record<string, View_> = {
+  collect: "nfts", marketplace: "nfts", browse: "fractions", portfolio: "mine",
 };
 /** Tab artwork: theme icon keys (theme/icons.ts). */
 const GROUP_TABS: { key: Group; icon: string; labelKey: string; fallback: string }[] = [
-  { key: "collect", icon: "nfts", labelKey: "fractions.tabCollect", fallback: "NFTs & Fractions" },
+  { key: "nfts", icon: "nfts", labelKey: "nftMarket.shortTitle", fallback: "NFTs" },
+  { key: "fractions", icon: "fractions", labelKey: "fractions.title", fallback: "Fractions" },
   { key: "mine", icon: "wallet", labelKey: "fractions.tabMine", fallback: "Mine" },
-  { key: "marketplace", icon: "stores", labelKey: "fractions.tabMarketplace", fallback: "Marketplace" },
   { key: "activity", icon: "stats", labelKey: "fractions.tabActivity", fallback: "Activity" },
 ];
-const SECTIONS: Record<"collect" | "marketplace", OverviewSection[]> = {
-  collect: ["browse", "nfts", "drops"],
-  marketplace: ["accounts", "usernames", "stores"],
-};
 /** The App Store build keeps the NFT market only, view only (guideline 3.1.1). */
 const NFTS_ONLY = !DIGITAL_PURCHASES_ENABLED;
 const viewOf = (asked: unknown): View_ => {
   if (NFTS_ONLY) return "nfts";
-  // Portfolio became the Mine tab.
-  if (asked === "portfolio") return "mine";
-  return typeof asked === "string" && Object.prototype.hasOwnProperty.call(GROUP_OF, asked) ? (asked as View_) : "collect";
+  if (typeof asked !== "string" || !asked) return "nfts";
+  if (Object.prototype.hasOwnProperty.call(OLD_TABS, asked)) return OLD_TABS[asked];
+  return Object.prototype.hasOwnProperty.call(GROUP_OF, asked) ? (asked as View_) : "nfts";
 };
 const NFT_PARAMS = { view: undefined, chain: undefined, contract: undefined, token: undefined };
 
@@ -103,13 +99,13 @@ export default function FractionsScreen() {
   useEffect(() => {
     if (route.params?.tab) setView(viewOf(route.params.tab));
   }, [route.params?.tab]);
+  // Accounts and usernames have their own screens now.
+  useEffect(() => {
+    const asked = route.params?.tab;
+    if (NFTS_ONLY || (asked !== "accounts" && asked !== "usernames")) return;
+    navigation.replace(asked === "accounts" ? ScreenNames.Accounts : ScreenNames.Usernames, route.params?.sub ? { tab: route.params.sub } : undefined);
+  }, [route.params?.tab, route.params?.sub, navigation]);
   const [nftOpen, setNftOpen] = useState<NftTarget | undefined>(undefined);
-  // The Usernames part's own tabs (Browse, Mine, Sell, Offers).
-  const usernameTabs = useUsernamesTabs();
-  const [usernameTab, setUsernameTab] = useState<UsernamesTab>(() => asUsernamesTab(route.params?.sub) ?? "browse");
-  // The Accounts part's own tabs (Browse, Sell).
-  const accountTabs = useAccountsTabs();
-  const [accountTab, setAccountTab] = useState<AccountsTab>(() => asAccountsTab(route.params?.sub) ?? "browse");
   const openFull = (next: View_) => {
     setNftOpen(undefined);
     setView(next);
@@ -121,10 +117,6 @@ export default function FractionsScreen() {
   };
   const onTab = (next: Group) => {
     if (next !== view) openGroup(next);
-  };
-  const onSeeAll = (id: OverviewSection) => {
-    if (id === "stores") navigation.navigate(ScreenNames.Stores);
-    else if (id !== "portfolio" && id !== "activity") openFull(id);
   };
   const openNft = (n: NftTarget) => {
     setNftOpen(n);
@@ -149,16 +141,6 @@ export default function FractionsScreen() {
     setView("nfts");
     setNftKey((k) => k + 1);
   };
-  // Selling a handle or a whole account opens that part's Sell tab.
-  const startSale = (to: "usernames" | "accounts") => {
-    setCreateOpen(false);
-    navigation.setParams({ tab: undefined, scope: undefined, ...NFT_PARAMS });
-    setNftOpen(undefined);
-    if (to === "usernames") setUsernameTab("sell");
-    else setAccountTab("sell");
-    setView(to);
-  };
-  const canSell = !nftsOnly;
   const startFraction = () => startMaker("fraction");
   const startNft = () => startMaker("nft");
   const [buying, setBuying] = useState<FractionListing | null>(null);
@@ -188,7 +170,7 @@ export default function FractionsScreen() {
     <View style={styles.root}>
       <ScreenHeader
         title={t("nav.market", { defaultValue: "Market" })}
-        subtitle={view === "browse" ? t("fractions.perUpload") : view === "usernames" ? t("usernames.subtitle") : view === "accounts" ? t("accounts.subtitle") : undefined}
+        subtitle={view === "fractions" ? t("fractions.perUpload") : undefined}
         icon={nftsOnly ? "nfts" : "market"}
         onBackPress={part && !nftsOnly ? () => openGroup(group) : undefined}
         rightContent={
@@ -222,45 +204,11 @@ export default function FractionsScreen() {
       />
 
       <View style={styles.body}>
-        {view === "collect" || view === "marketplace" ? (
-          <FractionsOverview
-            key={view}
-            sections={SECTIONS[view]}
-            titles={{
-              browse: t("fractions.title"),
-              nfts: t("nftMarket.shortTitle", { defaultValue: "NFTs" }),
-              drops: t("collect.dropsTab", { defaultValue: "Drops" }),
-              accounts: t("screens.accounts"),
-              usernames: t("screens.usernames"),
-              stores: t("screens.stores"),
-            }}
-            onSeeAll={onSeeAll}
-            onOpenListing={setBuying}
-            onOpenNft={openNft}
-            onOpenPost={openPost}
-            onSignIn={signIn}
-          />
-        ) : view === "nfts" ? (
+        {view === "nfts" ? (
           <NftMarketView key={nftKey} embedded initialOpen={nftOpen} />
-        ) : view === "accounts" ? (
-          <>
-            {/* flexGrow: 0, or the sideways tab row stretches down the screen. */}
-            <View style={styles.tabsWrap}>
-              <PageTabs value={accountTab} onChange={setAccountTab} tabs={accountTabs} size="sm" />
-            </View>
-            <AccountsBody tab={accountTab} />
-          </>
-        ) : view === "usernames" ? (
-          <>
-            {/* flexGrow: 0, or the sideways tab row stretches down the screen. */}
-            <View style={styles.tabsWrap}>
-              <PageTabs value={usernameTab} onChange={setUsernameTab} tabs={usernameTabs} size="sm" />
-            </View>
-            <UsernamesBody tab={usernameTab} onTab={setUsernameTab} />
-          </>
         ) : view === "drops" ? (
           <DropsTab signedIn={!!wallet} onOpenPost={openPost} />
-        ) : view === "browse" ? (
+        ) : view === "fractions" ? (
           <BrowseFractionsTab onOpenListing={setBuying} />
         ) : view === "mine" ? (
           <MineView
@@ -326,14 +274,6 @@ export default function FractionsScreen() {
       <MakeOfferSheet target={offering} onClose={() => setOffering(null)} />
       <GlassModal visible={createOpen} onClose={() => setCreateOpen(false)} presentation="bottom" dragFromContent>
         <Text style={styles.sheetTitle}>{t("fractions.create", { defaultValue: "Create" })}</Text>
-        <Pressable onPress={startFraction} accessibilityRole="button" style={styles.createRow}>
-          <Icon name="PieChart" size={20} color="#fff" />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.createTitle}>{t("fractions.createFraction", { defaultValue: "Fraction" })}</Text>
-            <Text style={styles.createHint}>{t("nftCreate.kindFractionHint", { defaultValue: "Split into 1K pieces people can buy and sell" })}</Text>
-          </View>
-          <Icon name="ChevronRight" size={18} color="rgba(255,255,255,0.4)" />
-        </Pressable>
         <Pressable onPress={startNft} accessibilityRole="button" style={styles.createRow}>
           <Icon name="Gem" size={20} color="#fff" />
           <View style={{ flex: 1 }}>
@@ -342,26 +282,14 @@ export default function FractionsScreen() {
           </View>
           <Icon name="ChevronRight" size={18} color="rgba(255,255,255,0.4)" />
         </Pressable>
-        {canSell ? (
-          <Pressable onPress={() => startSale("usernames")} accessibilityRole="button" style={styles.createRow}>
-            <Icon name="AtSign" size={20} color="#fff" />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.createTitle}>{t("fractions.createUsername", { defaultValue: "Username" })}</Text>
-              <Text style={styles.createHint}>{t("fractions.createUsernameHint", { defaultValue: "Put a handle you own up for sale" })}</Text>
-            </View>
-            <Icon name="ChevronRight" size={18} color="rgba(255,255,255,0.4)" />
-          </Pressable>
-        ) : null}
-        {canSell ? (
-          <Pressable onPress={() => startSale("accounts")} accessibilityRole="button" style={styles.createRow}>
-            <Icon name="UserRound" size={20} color="#fff" />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.createTitle}>{t("fractions.createAccount", { defaultValue: "Account" })}</Text>
-              <Text style={styles.createHint}>{t("fractions.createAccountHint", { defaultValue: "Sell your whole account" })}</Text>
-            </View>
-            <Icon name="ChevronRight" size={18} color="rgba(255,255,255,0.4)" />
-          </Pressable>
-        ) : null}
+        <Pressable onPress={startFraction} accessibilityRole="button" style={styles.createRow}>
+          <Icon name="PieChart" size={20} color="#fff" />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.createTitle}>{t("fractions.createFraction", { defaultValue: "Fraction" })}</Text>
+            <Text style={styles.createHint}>{t("nftCreate.kindFractionHint", { defaultValue: "Split into 1K pieces people can buy and sell" })}</Text>
+          </View>
+          <Icon name="ChevronRight" size={18} color="rgba(255,255,255,0.4)" />
+        </Pressable>
       </GlassModal>
     </View>
   );
@@ -370,7 +298,6 @@ export default function FractionsScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   body: { flex: 1 },
-  tabsWrap: { marginBottom: 8, flexGrow: 0 },
   actions: { flexDirection: "row", alignItems: "center", gap: 8 },
   createRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 14 },
   createTitle: { color: "#fff", fontSize: 15, fontWeight: "600" },

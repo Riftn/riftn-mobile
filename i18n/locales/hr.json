@@ -6428,6 +6428,7 @@
     "requestSeeIt": "Pogledajte ga na Build"
   },
   "comments": {
+    "attachUploadFailed": "Datoteku nije moguće priložiti. Provjeri vezu i pokušaj ponovno.",
     "reportComment": "Prijavi komentar",
     "reportCommentTitle": "Prijavi ovaj komentar",
     "reportCommentDescription": "Recite nam što nije u redu s ovim komentarom i naši će ga moderatori pregledati.",
@@ -10534,6 +10535,8 @@
     "costsNote": "Plaćeno u Riftn tokenima, jednom, prije početka serije. Vlasnici bedževa plaćaju manje — vaš popust se primjenjuje na ponudu. Ako se videozapis ne može uvesti, njegov udio se vraća na vašu sljedeću migraciju."
   },
   "calls": {
+    "reconnecting": "Ponovno povezivanje...",
+    "ringing": "Zvoni...",
     "voiceCall": "Riftn glasovni poziv",
     "videoCall": "Riftn videopoziv",
     "incoming": "Dolazni poziv",

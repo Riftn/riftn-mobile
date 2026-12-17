@@ -408,7 +408,8 @@ const FeedNavBar: React.FC<FeedNavBarProps> = ({
             // Keep the theme's existing outline and texture over shared frost.
             <>
                 <FrostedPill
-                  tint={glassTint(String(skin.strip.backgroundColor), 0.22)}
+                  tint={skin.pillTint ?? glassTint(String(skin.strip.backgroundColor), 0.22)}
+                  base={skin.pillTint ? null : undefined}
                   borderRadius={Number(skin.strip.borderRadius ?? 0)}
                   bordered={false}
                 />

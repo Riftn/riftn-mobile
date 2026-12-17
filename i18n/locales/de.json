@@ -6389,6 +6389,7 @@
     "requestSeeIt": "In Bauen ansehen"
   },
   "comments": {
+    "attachUploadFailed": "Die Datei konnte nicht angehängt werden. Prüfe deine Verbindung und versuche es erneut.",
     "reportComment": "Berichtskommentar",
     "reportCommentTitle": "Diesen Kommentar melden",
     "reportCommentDescription": "Teilen Sie uns mit, was mit diesem Kommentar nicht stimmt, und unsere Moderatoren werden ihn überprüfen.",
@@ -10598,6 +10599,8 @@
     "costsNote": "Bezahlt in Riftn-Token, einmalig, bevor der Batch beginnt. Badge-Inhaber zahlen weniger – dein Rabatt wird auf das Angebot angewendet. Wenn ein Video nicht importiert werden kann, wird sein Anteil auf deine nächste Migration gutgeschrieben."
   },
   "calls": {
+    "reconnecting": "Verbindung wird wiederhergestellt...",
+    "ringing": "Klingelt...",
     "voiceCall": "Riftn-Sprachanruf",
     "videoCall": "Riftn-Videoanruf",
     "incoming": "Eingehender Anruf",

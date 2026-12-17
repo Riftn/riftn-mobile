@@ -6402,6 +6402,7 @@
     "requestSeeIt": "Delengen ing Build"
   },
   "comments": {
+    "attachUploadFailed": "Ora bisa nglampirake berkas kuwi. Priksa sambunganmu lan coba maneh.",
     "reportComment": "Laporaen komentar",
     "reportCommentTitle": "Laporaen komentar iki",
     "reportCommentDescription": "Caturana apa sing salah saka komentar iki lan para moderator kita bakal mriksa.",
@@ -10507,6 +10508,8 @@
     "costsNote": "Dibayar nganggo token Riftn, sepisan, sadurunge batch diwiwiti. Sing duwe badge mbayar luwih murah — diskon sampeyan ditrapake ing kutipan. Yen video ora bisa diimpor, bageane bakal dikreditake maneh menyang migrasi sabanjure."
   },
   "calls": {
+    "reconnecting": "Nyambung maneh...",
+    "ringing": "Muni...",
     "voiceCall": "Riftn panggilan swara",
     "videoCall": "Riftn panggilan video",
     "incoming": "Panggilan mlebu",

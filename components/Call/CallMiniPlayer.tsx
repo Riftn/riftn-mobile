@@ -21,7 +21,7 @@ import { usePeerIdentity } from "./usePeerIdentity";
  */
 const CallMiniPlayer: React.FC = () => {
   const {
-    isCallActive, isConnecting, isRinging, isMinimized, isMuted, peerAddress,
+    isCallActive, isConnecting, isRinging, peerReached, isReconnecting, isMinimized, isMuted, peerAddress,
     endCall, toggleMute, setMinimized, currentCall,
   } = useCall();
   const { t } = useTranslation();
@@ -30,7 +30,9 @@ const CallMiniPlayer: React.FC = () => {
 
   if (!isMinimized || (!isCallActive && !isConnecting)) return null;
 
-  const fallback = isRinging ? t("calls.calling") : t("calls.connecting");
+  const fallback = isRinging
+    ? t(peerReached ? "calls.ringing" : "calls.calling")
+    : isReconnecting ? t("calls.reconnecting") : t("calls.connecting");
   // A group call folds to its name.
   const isGroup = !!currentCall?.group_id;
   const name = isGroup ? currentCall?.group_name || peer.name : peer.name;
