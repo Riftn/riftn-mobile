@@ -42,6 +42,19 @@ export const CLIP_MIN_S = 3;
 export const CLIP_MAX_S = 60;
 export const CLIP_LENGTH_SLACK = 1e-6;
 
+/** No single request may hang the sheet: one that has not answered by now counts as dropped. */
+export const CLIP_REQUEST_TIMEOUT_MS = 20_000;
+/** How long the sheet waits on the grab and on the cut before it offers Retry. */
+export const CLIP_WAIT_MS: Partial<Record<LiveClipStatus, number>> = { capturing: 45_000, rendering: 120_000 };
+
+function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("Clip request timed out")), ms);
+  });
+  return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
+}
+
 async function call<T>(body: Record<string, unknown>, signedIn: boolean): Promise<T> {
   const headers: Record<string, string> = {};
   if (signedIn) {
@@ -49,7 +62,7 @@ async function call<T>(body: Record<string, unknown>, signedIn: boolean): Promis
     if (!token) throw new Error("Sign in to clip this stream.");
     headers["x-dehub-token"] = token;
   }
-  const { data, error } = await supabase.functions.invoke("live-clips", { body, headers });
+  const { data, error } = await withTimeout(supabase.functions.invoke("live-clips", { body, headers }), CLIP_REQUEST_TIMEOUT_MS);
   if (data?.error) throw new Error(String(data.error));
   if (error) {
     // A non-2xx answer carries the reason in its body.
