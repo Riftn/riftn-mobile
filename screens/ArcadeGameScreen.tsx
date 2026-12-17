@@ -438,6 +438,13 @@ const ArcadeGameScreen = () => {
           source?: string; type?: string; text?: string; latitude?: number; longitude?: number;
           key?: string; body?: Record<string, unknown>; requestId?: string; ev?: string; data?: unknown;
         };
+        if (slug === 'kings-gambit' && d.source === 'chess-game' && d.type === 'online') {
+          const page = new URL(event.nativeEvent.url);
+          if (page.origin === new URL(WEBSITE_LINK).origin && ['/chess-game/crown.html', '/chess-game/crown'].includes(page.pathname)) {
+            navigation.navigate(ScreenNames.ArcadeChessOnline);
+          }
+          return;
+        }
         if (slug === 'trenchstar' && d.source === 'chartopia-cover') {
           const page = new URL(e.nativeEvent.url);
           const pending = pendingFrame.current;
@@ -542,7 +549,7 @@ const ArcadeGameScreen = () => {
         // Not our JSON. A page is free to post whatever it likes at itself.
       }
     },
-    [game?.readySource, game?.socialPresence, game?.online, arenaFromGame, link, user, slug, t],
+    [game?.readySource, game?.socialPresence, game?.online, arenaFromGame, link, user, slug, t, navigation],
   );
 
   /**
