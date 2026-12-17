@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { DhbCoin } from "../common/DhbCoin";
 import type { LaunchpadToken, LaunchpadTrade } from "../../services/launchpad.service";
+import { PersonName } from "../../components/common/PersonName";
 
 /** Status is a database slug; the reader wants their own language. */
 export const STATUS_KEYS: Record<string, string> = {
@@ -187,7 +188,7 @@ export function LiveActivity({ trades }: { trades: LaunchpadTrade[] }) {
             size={14}
             color={trade.side === "buy" ? "#FFFFFF" : "rgba(255,255,255,0.6)"}
           />
-          <Text style={styles.mono} numberOfLines={1}>{shortAddress(trade.trader_address)}</Text>
+          <Text style={styles.mono} numberOfLines={1}><PersonName address={trade.trader_address} /></Text>
           <Text style={styles.muted}>{t(trade.side === "buy" ? "launchpad.bought" : "launchpad.sold")}</Text>
           <Text style={styles.tradeAmount}>
             {Number(trade.dhb_in).toFixed(2)} <DhbCoin size={11} />

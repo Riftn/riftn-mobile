@@ -1,4 +1,5 @@
 import { apiClient } from "../libs";
+import { personName } from "../libs/person-name";
 
 /**
  * Stream pets on the stream API, the app side of web's stream-pet.ts. A
@@ -126,7 +127,7 @@ export const parseFeeder = (r: any): PetFeeder => ({
   snacks: r?.snacks == null ? undefined : num(r.snacks),
 });
 
-export const feederName = (f: PetFeeder) => f.displayName || (f.username ? `@${f.username}` : `${f.address.slice(0, 6)}…`);
+export const feederName = (f: PetFeeder) => personName(f);
 
 export async function getMyPet(): Promise<{ pet: StreamPet | null; feeders: PetFeeder[] }> {
   const res = body(await apiClient.get<any>("/live-overlay/mine/pet", { isAuthRequired: true }));

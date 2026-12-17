@@ -5,7 +5,6 @@ import SmartImage from "../common/SmartImage";
 import Icon from "../ui/Icon";
 import { getNFT } from "../../services/nft.service";
 import { getAvatarUrl, buildFeedImageUrls } from "../../libs/misc";
-import { truncateAddress } from "../../libs/strings.util";
 import { nftToReplyPost, resolveReplyPostThumbnail } from "../../libs/replyPostDisplay";
 import { translateCopy as _translateCopy } from "../../i18n/copy";
 
@@ -52,7 +51,7 @@ const resolveMeta = (raw: any, tokenId: string): PostMeta => {
     r.minterUser?.username ||
     r.minterDisplayName ||
     r.minterUsername ||
-    (r.minter ? truncateAddress(r.minter, 4, 4) : "");
+    "";
   const rawAvatar = r.minterUser?.avatarImageUrl || r.minterAvatarUrl || "";
   // Feed posts often have a blank-ish name (" ") — trim before falling back,
   // and use the description like the web card does before the generic label.

@@ -7,7 +7,6 @@ import { useUser } from "../../context/AuthContext";
 import { dmState } from "../../store/dm.store";
 import { getOtherParticipant, type DmConversation } from "../../services/dm/dm.types";
 import { getAvatarUrl } from "../../libs/misc";
-import { truncateAddress } from "../../libs/strings.util";
 import { usePerfProbe } from "../../libs/perfTrace";
 
 type ShellPeer = { displayName?: string; username?: string; avatarImageUrl?: string; address?: string };
@@ -47,7 +46,7 @@ export default function ChatRouteShell({ route }: ChatRouteShellProps) {
   const title = params?.title
     || peer?.displayName
     || peer?.username
-    || (address ? truncateAddress(address) : t("copy.460b3a7da007", { defaultValue: "Chat" }));
+    || t("copy.460b3a7da007", { defaultValue: "Chat" });
   const avatarUrl = getAvatarUrl(peer?.avatarImageUrl);
   const avatarUri = avatarUrl && avatarUrl !== "default-avatar" ? avatarUrl : undefined;
   return (

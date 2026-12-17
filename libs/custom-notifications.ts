@@ -33,6 +33,7 @@ import { getAccountSummaries } from "../services/user.service";
 import { withWalletHeader } from "./supabase-wallet-client";
 import type { NotificationItem } from "../services/user.service";
 import { stageLiveSentence, stageReminderSentence } from "./stage-notifications";
+import { personName } from "../libs/person-name";
 
 /** Rows older than this are not worth merging into a bell that pages 30 at a time. */
 const CUSTOM_NOTIFICATION_LIMIT = 30;
@@ -74,8 +75,6 @@ export type CustomNotificationItem = NotificationItem & {
   customCommentId?: string;
 };
 
-const shortAddress = (address: string): string =>
-  address ? `${address.slice(0, 6)}…${address.slice(-4)}` : String(i18n.t('digest.someone'));
 
 /**
  * Address → profile, resolved once per session.
@@ -263,7 +262,7 @@ const composeReferenceContent = (row: CustomNotificationRow, actor: string): str
 
 const composeContent = (row: CustomNotificationRow, resolvedUsername?: string | null): string => {
   const actor =
-    row.actor_username?.trim() || resolvedUsername?.trim() || shortAddress(row.actor_address);
+    personName({ username: row.actor_username }, '') || personName({ username: resolvedUsername });
   if (COMMUNITY_TYPES.has(row.type)) return composeCommunityContent(row, actor);
   const composed = composeReferenceContent(row, actor);
   if (composed) return composed;

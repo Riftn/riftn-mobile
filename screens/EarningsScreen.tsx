@@ -43,6 +43,7 @@ import {
   type EarningsSummary,
   type EarningsTx,
 } from "../services/earnings.service";
+import { personName, personHandle } from "../libs/person-name";
 
 type Preset = "today" | "yesterday" | "7" | "30" | "90" | "month" | "year" | "all" | "custom";
 const PRESETS: Preset[] = ["today", "yesterday", "7", "30", "90", "month", "year", "all", "custom"];
@@ -318,7 +319,7 @@ function Posts({ data, onPost }: { data: EarningsSummary; onPost: (tokenId: numb
 function TxRow({ tx, first }: { tx: EarningsTx; first: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const who = tx.from ? (tx.from.username ? `@${tx.from.username}` : `${tx.from.address.slice(0, 6)}…`) : null;
+  const who = tx.from ? personHandle(tx.from, personName(tx.from)) : null;
   const what = [tx.post?.name || tx.note, who].filter(Boolean).join(" · ");
   let when = tx.at;
   try {

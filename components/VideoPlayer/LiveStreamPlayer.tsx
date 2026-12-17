@@ -150,6 +150,7 @@ import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 
 import EmojiSheet from "../Upload/EmojiSheet";
 import DeleteMessageSheet, { resolveDelete, type DeleteRequest } from "../DM/DeleteMessageSheet";
 import { hideLineForMe, useHiddenLines } from "../../libs/public-chat-hidden";
+import { personName, someone } from "../../libs/person-name";
 
 /** Swipe-to-clear distances, the shorts viewer's numbers. */
 /** A tip stays for as long as its coins take to reach the streamer. */
@@ -2274,7 +2275,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         meta: {
           kind: "pointsGift",
           pointsAmount: amount,
-          recipientName: g.to?.displayName || g.to?.username || String(g.to?.address || "").slice(0, 6),
+          recipientName: personName(g.to),
           username: g.from?.displayName || g.from?.username,
           avatarImageUrl: g.from?.avatarImageUrl,
         },
@@ -2369,8 +2370,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       },
       replyTo: m.replyTo || m.replyToContent
         ? {
-            name: m.replyTo?.sender?.displayName || m.replyTo?.sender?.username || m.replyTo?.senderUsername
-              || (m.replyTo?.senderAddress || m.replyToSenderAddress || "").slice(0, 8),
+            name: personName({ displayName: m.replyTo?.sender?.displayName, username: m.replyTo?.sender?.username || m.replyTo?.senderUsername }),
             content: m.replyTo?.content || m.replyToContent || "",
           }
         : undefined,
@@ -2523,7 +2523,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       if (giving && pointsEnabled && heldAddress && heldAddress !== me && heldAddress !== givingCreator) holdTiles.push({
         key: "give-points", icon: "Star", label: t("livePoints.give.title"),
         onPress: () => {
-          const target = { to: held.activity.user?.username || heldAddress, name: heldName || heldAddress.slice(0, 6) };
+          const target = { to: held.activity.user?.username || heldAddress, name: heldName || someone() };
           afterClose(() => { setGiveTarget(target); setGiveOpen(true); });
         },
       });
@@ -2598,7 +2598,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     };
     return (
       <HoldSheet
-        preview={{ sender: heldName || heldAddress.slice(0, 8), text: held?.activity.meta?.gifUrl ? "GIF" : heldText }}
+        preview={{ sender: heldName || someone(), text: held?.activity.meta?.gifUrl ? "GIF" : heldText }}
         inline={Platform.OS === "android"}
         keyboardInset="auto"
         visible={!!held}

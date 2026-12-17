@@ -34,6 +34,7 @@ import GlassModal from '../ui/GlassModal';
 import { SheetScrollView } from '../ui/DraggableSheet';
 import Icon from '../ui/Icon';
 import SuperPowerIcon from './SuperPowerIcon';
+import { personName, personHandle } from "../../libs/person-name";
 
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 // Pooled totals decide the team badge, so show the exact whole amount, never rounded up.
@@ -52,7 +53,7 @@ interface Named {
 
 function memberName(account: Named) {
   return account.displayName
-    || (account.username ? `@${account.username.replace(/^@/, '')}` : `${account.address.slice(0, 6)}...${account.address.slice(-4)}`);
+    || personHandle(account, personName(account));
 }
 
 function errorText(error: any, fallback: string) {

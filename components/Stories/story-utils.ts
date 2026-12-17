@@ -1,6 +1,7 @@
 import type { ShelfEntry, StoryAuthor, StoryItem } from "../../services/stories.service";
 import { getAvatarUrl } from "../../libs/misc";
 import i18n from "i18next";
+import { personName } from "../../libs/person-name";
 
 // One answer per language: building an Intl formatter is slow on Hermes, and
 // the viewer asks for this word on every tick of a fresh moment. null = the
@@ -48,7 +49,7 @@ export function startIndex(entry: ShelfEntry): number {
   return i >= 0 ? i : 0;
 }
 
-export const nameOf = (a: StoryAuthor) => a.displayName || a.username || `${a.address.slice(0, 6)}…`;
+export const nameOf = (a: StoryAuthor) => personName(a);
 
 export function avatarOf(a: StoryAuthor, size = 48): string | null {
   if (!a.avatarImageUrl) return null;

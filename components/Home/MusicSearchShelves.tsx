@@ -26,6 +26,7 @@ import { searchStageRecordings, type RankedStage } from "../../libs/stage-search
 import { searchRadio } from "../../libs/music-search";
 import { getPrimaryTags, type RadioStation } from "../../libs/radio-browser";
 import { toggleRadioStation, useRadioPlayer } from "../../libs/radio-player";
+import { PersonName } from "../../components/common/PersonName";
 
 const STATION_LIMIT = 24;
 const STATUS_ORDER: Record<string, number> = { live: 0, scheduled: 1 };
@@ -125,7 +126,7 @@ const MusicSearchShelves: React.FC<{ stages: RankedStage[]; stations: RadioStati
                   ) : null}
                 </KeepDarkScope>
                 <Text numberOfLines={1} style={[styles.cardTitle, { color: fg }]}>{space.title}</Text>
-                <Text numberOfLines={1} style={[styles.cardSub, { color: dim }]}>@{space.host_username || String(space.host_wallet_address || "").slice(0, 6)}</Text>
+                <Text numberOfLines={1} style={[styles.cardSub, { color: dim }]}><PersonName handle address={space.host_wallet_address} person={{ username: space.host_username }} /></Text>
               </Pressable>
             ))}
           </ScrollView>

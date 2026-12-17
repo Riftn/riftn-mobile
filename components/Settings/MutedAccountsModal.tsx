@@ -7,8 +7,8 @@ import { SheetScrollView } from '../ui/DraggableSheet';
 import Avatar from '../common/Avatar';
 import { getMuteList, unmuteUser, type MuteListItem } from '../../services/mute.service';
 import { getAvatarUrl } from '../../libs/misc';
-import { truncateAddress } from '../../libs/strings.util';
 import { toastSuccess, toastError } from '../../libs';
+import { personName } from "../../libs/person-name";
 
 export type MutedAccountsModalProps = {
   visible: boolean;
@@ -73,7 +73,7 @@ const MutedAccountsModal: React.FC<MutedAccountsModalProps> = ({ visible, onClos
     try {
       await unmuteUser(item.address);
       setItems(prev => prev.filter(i => i.address !== item.address));
-      toastSuccess(t('settings.unmutedUser', { name: item.displayName || item.username || truncateAddress(item.address, 4, 4) }));
+      toastSuccess(t('settings.unmutedUser', { name: personName(item) }));
     } catch (e) {
       console.error('[MutedAccountsModal] unmute error', e);
       toastError(t('settings.failedUnmute'));
@@ -84,7 +84,7 @@ const MutedAccountsModal: React.FC<MutedAccountsModalProps> = ({ visible, onClos
 
   const renderItem = useCallback(({ item }: ListRenderItemInfo<MuteListItem>) => {
     const avatar = getAvatarUrl(item.avatarImageUrl || '');
-    const label = item.displayName || item.username || truncateAddress(item.address, 5, 5);
+    const label = personName(item);
     return (
       <View className="px-4 py-3 border-b border-theme-neutrals-800 flex-row items-center">
         <Avatar

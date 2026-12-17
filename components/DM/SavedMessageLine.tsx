@@ -9,6 +9,7 @@ import { isEncryptedContent } from '../../libs/dm-e2ee/crypto';
 import { decryptMessageInPlace } from '../../libs/dm-e2ee/keys';
 import type { DmMessage, DmUser } from '../../services/dm/dm.types';
 import type { SavedMessage } from '../../services/dm/saved-messages';
+import { personName } from "../../libs/person-name";
 
 const MUTED = '#A1A1AA';
 /** Written dark: System Light's tone pass turns it to ink. */
@@ -122,7 +123,7 @@ export default function SavedMessageLine({ item, pinned = false, onMenu }: {
   const mine = message?.author === 'me';
   const sender = message && typeof message.sender === 'object' ? message.sender as DmUser : null;
   const name = mine ? t('savedFolders.you', { defaultValue: 'You' })
-    : sender?.displayName || sender?.username || (sender?.address ? `${sender.address.slice(0, 6)}…${sender.address.slice(-4)}` : '');
+    : personName(sender);
   const text = message && !message.undecryptable ? message.content?.trim() || '' : '';
   const openMenu = () => onMenu(text, message === null);
   const actions = (

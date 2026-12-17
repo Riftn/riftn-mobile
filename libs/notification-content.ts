@@ -1,4 +1,5 @@
 import { formatCount } from "./format-count";
+import { personName } from "../libs/person-name";
 
 type NotificationContent = {
   type: string;
@@ -146,8 +147,7 @@ export function localizedNotificationContent(
   // Joined through the reader's invite link. A brand new account often has
   // no handle yet, so a bare address is shortened rather than shown whole.
   if (item.type === 'affiliate_joined') {
-    const who = item.actor?.displayName || item.actorUsername || item.actor?.username
-      || (item.actorAddress ? `${item.actorAddress.slice(0, 6)}…${item.actorAddress.slice(-4)}` : name);
+    const who = personName(item.actor, '') || personName({ username: item.actorUsername }, name);
     return t('notifications.custom.affiliateJoined', { name: who });
   }
   if (item.type === 'work_application_reply') {

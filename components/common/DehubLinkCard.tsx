@@ -61,6 +61,7 @@ import { arcadeArt, arcadeSlugOf, sharedLink } from '../../libs/arcadeCard';
 import { formatCount } from '../../libs/format-count';
 import { avatarRadius } from "../../libs/avatar-shape";
 import { parseFollowLists } from '../../libs/profile-privacy';
+import { personName, personHandle, someone } from "../../libs/person-name";
 
 /** How many cards one message or caption may draw before the rest stay as text. */
 export const MAX_CARDS_PER_MESSAGE = 2;
@@ -461,7 +462,7 @@ const ProposalCardEmbed: React.FC<{ proposalId: string; onOpen: () => void; fall
       : null;
   const author = data.author_username
     ? `@${data.author_username}`
-    : `${data.author_wallet_address.slice(0, 6)}...${data.author_wallet_address.slice(-4)}`;
+    : someone();
 
   return (
     <RowCard
@@ -533,7 +534,7 @@ const StageCardEmbed: React.FC<{
       eyebrow={isLive ? t('stages.liveNow') : isEnded ? t('linkCard.stage') : isOverdue ? t('stages.startingSoon') : t('linkCard.upcomingStage')}
       title={data.title}
       subtitle={subtitle}
-      meta={`@${data.host_username || String(data.host_wallet_address || '').slice(0, 6)}`}
+      meta={data.host_username ? `@${data.host_username}` : someone()}
       // Same Join pill as web's stage card, so a live room reads as one to step into.
       cta={isLive ? t('stages.join') : undefined}
       imageUri={data.cover_image_url}
@@ -815,7 +816,7 @@ const ArcadeCardEmbed: React.FC<{ slug: string; pagePath: string; path: string; 
   const own = page && page.path.replace(/^\/app/, '') === pagePath.replace(/^\/app/, '');
   const title = known ? t(known[0], known[1]) : own && page ? t(page.labelKey, page.labelKey) : ARCADE_BRANDS[slug] ?? humanize(slug);
   const player = card?.player ?? null;
-  const name = player ? (player.username ? `@${player.username}` : player.displayName || `${player.address.slice(0, 6)}…`) : null;
+  const name = player ? personHandle(player, personName(player)) : null;
   const avatar = player?.avatarImageUrl ? getAvatarUrl(player.avatarImageUrl, 36) : null;
   const hasScore = card?.best != null && card.best > 0;
   const scoreLabel = card?.unit === 'coins' ? t('arcadeCard.mined', 'Coins mined') : t('arcadeCard.best', 'Best score');

@@ -30,6 +30,7 @@ import type { UserReference, ChatHoldLayout } from "../LiveViewer/LiveViewerChat
 import { ReactionArrivalScope, ReactionGlyph, RollingCount, useReactionHost } from "../ChatReactions/ReactionArrival";
 import { PointsIcon } from "../LiveViewer/PointsIcon";
 import LiveChatEmojiButton from "../LiveChat/LiveChatEmojiButton";
+import { usePersonName } from "../../hooks/usePersonName";
 
 const CHAT_MAX_LENGTH = 240;
 
@@ -70,13 +71,9 @@ interface ProducerFloatingChatProps {
   me?: string;
 }
 
-/** Shortened wallet address display */
-const shortAddr = (addr?: string): string =>
-  addr ? `${addr.slice(0, 4)}...${addr.slice(-4)}` : "";
-
-/** Resolve display name from user ref or meta fallback. */
-const resolveDisplayName = (a: ProducerChatActivity): string =>
-  a.user?.displayName || a.user?.username || a.meta?.username || shortAddr(a.user?.address || a.address) || _translateCopy("copy.04f8996da763", { defaultValue: "user" });
+/** Display name from user ref or meta fallback; looked up by address when neither has one. */
+const useActivityName = (a: ProducerChatActivity): string =>
+  usePersonName(a.user?.address || a.address, { displayName: a.user?.displayName, username: a.user?.username || a.meta?.username }, _translateCopy("copy.04f8996da763", { defaultValue: "user" }));
 
 /** Resolve the avatar from user ref or meta fallback, re-based onto the CDN. */
 const resolveAvatarUrl = (a: ProducerChatActivity): string =>
@@ -386,7 +383,7 @@ const ChatBubble: React.FC<{
 }> = memo(
   ({ item, onUserPress, onHold, onShowReactors, me }) => {
     const { t } = useTranslation();
-    const displayName = resolveDisplayName(item);
+    const displayName = useActivityName(item);
     const avatarUrl = resolveAvatarUrl(item);
     const profileId = resolveProfileId(item);
 

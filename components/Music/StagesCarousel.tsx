@@ -29,10 +29,11 @@ import SectionHeader from "./SectionHeader";
 import StageCoverArt from "../Stages/StageCoverArt";
 
 import { formatCount } from '../../libs/format-count';
+import { someone } from "../../libs/person-name";
 export const StageCard: React.FC<{ space: AudioSpace; onPress: () => void; wide?: boolean }> = ({ space, onPress, wide = false }) => {
   const { t } = useTranslation();
   const heads = Math.max(1, (space.speaker_count || 1) + (space.listener_count || 0));
-  const host = space.host_username || String(space.host_wallet_address || "").slice(0, 6);
+  const host = space.host_username || someone();
 
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.85} style={[styles.card, wide && styles.cardWide]}>

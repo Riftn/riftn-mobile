@@ -49,6 +49,7 @@ import type { AppStackParamList } from "../navigation/types";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { useBrowseUsernames, USERNAME_SORTS } from "../hooks/useUsernameMarket";
 import type { UsernameListing, UsernameSort } from "../services/username-market.service";
+import { PersonName } from "../components/common/PersonName";
 
 /** Vertical gap between listing rows. */
 const ROW_GAP = 10;
@@ -130,7 +131,7 @@ const UsernameCard: React.FC<{
             name={seller.displayName || seller.address}
           />
           <Text style={styles.sellerName} numberOfLines={1}>
-            {seller.displayName || shortAddress(seller.address)}
+            <PersonName address={seller.address} person={seller} />
           </Text>
           {/* getBadgeUrl returns a bundled asset id, not a URL — `source` takes
               it directly and `{ uri: … }` is a type error. */}
@@ -157,10 +158,6 @@ const UsernameCard: React.FC<{
     </PageSection>
   );
 };
-
-function shortAddress(address: string): string {
-  return `${address.slice(0, 6)}…${address.slice(-4)}`;
-}
 
 export type UsernamesTab = "browse" | "mine" | "sell" | "offers";
 

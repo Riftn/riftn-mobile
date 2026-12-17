@@ -35,6 +35,7 @@ import {
   type GamePlayer, type PlayCoin, type PlayCoinsOverview,
 } from '../services/games.service';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
+import { personName, personHandle } from "../libs/person-name";
 
 const INK = '#FFFFFF';
 const MUTED = '#A1A1AA';
@@ -44,7 +45,7 @@ const FIELD_EDGE = 'hsla(0, 0%, 100%, 0.12)';
 const num = (n: number) => formatCount(Math.floor(n));
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 const nameOf = (p: GamePlayer | null | undefined) =>
-  !p ? '' : p.username ? `@${p.username}` : p.displayName || `${p.address.slice(0, 6)}…`;
+  !p ? '' : personHandle(p, personName(p));
 
 /** SillyCoin and StreamWich: round cuts of their Arcade art (served by the website). */
 const GAME_ART: Record<string, { art: string; screen: ScreenNames }> = {
