@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "每週觀眾", "last7": "過去 7 日", "new": "新觀眾", "returning": "回頭", "regular": "常客", "followers": "追蹤者", "followersShare": "{{pct}}% 觀眾", "perWeek": "每週觀眾人數", "howCounted": "新觀眾：第一次睇你嘅帖。回頭：之前睇過。常客：最近 4 個星期入面有 3 個星期睇過。追蹤者：追蹤你嘅觀眾。只計已登入觀眾。", "soonTitle": "每週觀眾就快推出", "soonBody": "新、回頭同常客觀眾同追蹤者會喺度逐個星期顯示。", "empty": "呢幾個星期仲未有已登入嘅觀眾。", "loadFailed": "載入唔到你嘅觀眾"},
   "freeImages": {"coverCredit": "封面相片：{{creator}}，{{license}}，來自 {{source}}", "coverNote": "嚟自網上嘅免費相片。如果擁有者要求註明出處，就會加喺你篇文章嘅結尾。"},
   "textFeed": {"searchPlaceholder": "搜尋文字帖文"},
   "charts": {"noPrevious": "未有足夠紀錄比較呢個範圍", "total": "總數", "previous": "上一段時間", "change": "比上一段時間 {{abs}}（{{pct}}%）", "compare": "同上一段時間比較"},

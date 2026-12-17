@@ -124,6 +124,26 @@ export interface PostStats {
   usual: { posts: number; people: number; likes: number; comments: number; reposts: number; saves: number } | null;
   /** The Earnings tab. Missing on older API builds, null when it couldn't be read. */
   earnings?: PostEarnings | null;
+  /** Who watched it, week by week. Missing on older API builds. */
+  audience?: AudienceWeeks | null;
+}
+
+/**
+ * Member viewers split by how well they know the creator, per rolling 7-day
+ * window ending today (oldest first, so the last entry is the last 7 days).
+ * newViewers + returning + regular = every member who viewed that week;
+ * followers is the part of them who follow the creator. Same as web.
+ */
+export interface AudienceWeeks {
+  /** First day of each 7-day window, `YYYY-MM-DD`. */
+  weeks: string[];
+  /** First time viewing any of the creator's posts. */
+  newViewers: number[];
+  /** Viewed before, but not in 3 of the last 4 weeks. */
+  returning: number[];
+  /** Viewed in 3 or more of the last 4 weeks, this one included. */
+  regular: number[];
+  followers: number[];
 }
 
 export interface PostEarningsTotals {
@@ -175,6 +195,21 @@ export async function getPostStats(tokenId: string | number): Promise<PostStats>
 export async function getBestTimes(): Promise<BestTimes> {
   const res = await apiClient.get<{ result: BestTimes }>("/post-stats/best-times", { quiet: true });
   return res.result;
+}
+
+/**
+ * Earnings > Audience: your member viewers per week, new, returning, regular
+ * and followers. Null while the server doesn't have it yet.
+ */
+export async function getMyAudience(timeZone: string, weeks = 12): Promise<AudienceWeeks | null> {
+  try {
+    const res = await apiClient.get<{ result: AudienceWeeks }>(`/post-stats/audience?tz=${encodeURIComponent(timeZone)}&weeks=${weeks}`, { quiet: true });
+    return res?.result?.weeks ? res.result : null;
+  } catch (err) {
+    const status = (err as { status?: number })?.status;
+    if (status === 400 || status === 404) return null;
+    throw err;
+  }
 }
 
 /** Signed in or out: the token goes along when there is one. */

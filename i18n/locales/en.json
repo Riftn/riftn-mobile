@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Audience by week", "last7": "last 7 days", "new": "New", "returning": "Returning", "regular": "Regular", "followers": "Followers", "followersShare": "{{pct}}% of viewers", "perWeek": "Viewers per week", "howCounted": "New: first time seeing your posts. Returning: seen them before. Regular: viewed in 3 of the last 4 weeks. Followers: viewers who follow you. Signed-in viewers only.", "soonTitle": "Audience by week is coming shortly", "soonBody": "New, returning and regular viewers and followers will show here week by week.", "empty": "No signed-in viewers in these weeks yet.", "loadFailed": "Couldn't load your audience"},
   "textFeed": {"searchPlaceholder": "Search text posts"},
   "charts": {"noPrevious": "Not enough history to compare this range", "total": "Total", "previous": "Previous period", "change": "{{abs}} ({{pct}}%) vs previous period", "compare": "Compare with previous period"},
   "downloads": {
