@@ -28,6 +28,8 @@ const DOWN = "#F87171";
 const PAD_TOP = 6;
 const PAD_BOTTOM = 2;
 const TIP_WIDTH = 168;
+/** Fill strength of each stacked part, solid first. */
+const shade = (k: number) => (k ? (k === 1 ? 0.4 : 0.2) : 1);
 /** How long the label stays after the finger lifts. */
 const LINGER_MS = 3000;
 
@@ -213,11 +215,11 @@ export function TrendChart({
                   const bw = Math.max(1, Math.min(28, slot * 0.72));
                   return (
                     <Rect key={`b${i}-${k}`} x={X(i) - bw / 2} y={top > base ? Y(top) : Y(base) - h} width={bw} height={h} rx={Math.min(3, bw / 3)}
-                      fill={INK} fillOpacity={(a == null || a === i ? 1 : 0.55) * (k ? 0.4 : top > base ? 1 : 0.3)} />
+                      fill={INK} fillOpacity={(a == null || a === i ? 1 : 0.55) * (k ? shade(k) : top > base ? 1 : 0.3)} />
                   );
                 }))
               : Array.from({ length: depth }, (_, k) => (
-                  <Path key={`a${k}`} d={area(k)} fill={k ? INK : `url(#${gradId})`} fillOpacity={k ? 0.12 : 1} />
+                  <Path key={`a${k}`} d={area(k)} fill={k ? INK : `url(#${gradId})`} fillOpacity={k ? shade(k) * 0.3 : 1} />
                 ))}
             {prev && prev.length > 1 ? (
               <Path d={line(prev)} fill="none" stroke={INK} strokeOpacity={0.5} strokeWidth={1.6} strokeDasharray="4 3" strokeLinejoin="round" />
@@ -244,7 +246,7 @@ export function TrendChart({
               <>
                 {parts.map((name, k) => (
                   <View key={name} style={styles.tipRow}>
-                    <View style={[styles.swatch, { opacity: k ? 0.4 : 1 }]} />
+                    <View style={[styles.swatch, { opacity: shade(k) }]} />
                     <Text style={[styles.tipText, { flex: 1 }]} numberOfLines={1}>{name}</Text>
                     <Text style={styles.tipValue}>{format(points[a].values[k] ?? 0)}</Text>
                   </View>
@@ -281,7 +283,7 @@ export function TrendChart({
         <View style={styles.legend}>
           {parts.map((name, k) => (
             <View key={name} style={styles.legendItem}>
-              <View style={[styles.swatch, { opacity: k ? 0.4 : 1 }]} />
+              <View style={[styles.swatch, { opacity: shade(k) }]} />
               <Text style={styles.legendText}>{name}</Text>
             </View>
           ))}

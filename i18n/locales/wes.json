@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Audience by week", "last7": "last 7 days", "new": "New", "returning": "Dey come back", "regular": "Regular", "followers": "Followers", "followersShare": "{{pct}}% of viewers", "perWeek": "Viewers every week", "howCounted": "New: first time wey dem see your posts. Dey come back: don see dem before. Regular: watch for 3 of the last 4 weeks. Followers: viewers wey follow you. Na only viewers wey sign in.", "soonTitle": "Audience by week dey come soon", "soonBody": "New, dey-come-back and regular viewers and followers go show here week by week.", "empty": "No viewer wey sign in for these weeks yet.", "loadFailed": "We no fit load your audience"},
   "freeImages": {"coverCredit": "Cover foto: {{creator}}, {{license}}, from {{source}}", "coverNote": "Free foto dem from di web. If di owner wan make una credit am, e go dey added for di end of your article."},
   "textFeed": {"searchPlaceholder": "Find text posts"},
   "charts": {"noPrevious": "History no reach to compare dis range", "total": "Total", "previous": "Last period", "change": "{{abs}} ({{pct}}%) vs di last period", "compare": "Compare wit di last period"},
