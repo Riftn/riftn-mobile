@@ -6417,6 +6417,7 @@
     "requestSeeIt": "Ony Gurnamak sahypasynda görüň"
   },
   "comments": {
+    "attachUploadFailed": "Bu faýly goşup bolmady. Baglanyşygyňy barla we täzeden synan.",
     "reportComment": "Komentary habar beriň",
     "reportCommentTitle": "Bu barada gürrüň beriň",
     "reportCommentDescription": "Bu pikirde näme nädogry bolandygyny aýt we biziň moderatorlarymyz ony barlap görerler.",
@@ -10515,6 +10516,8 @@
     "costsNote": "Riftn tokenlerinde töleg, bir gezek, toparyň başlanmazdan öň. Nyşan eýeleri az töleýärler — siziň aksiýaňyz kwotanyňyza ulanylýar. Wideo import edilip bilinmese, onuň paýy siziň indiki göçümiňize yzyna geçirilýär."
   },
   "calls": {
+    "reconnecting": "Täzeden birikdirilýär...",
+    "ringing": "Jaň kakylýar...",
     "voiceCall": "Riftn sesli çakylyk",
     "videoCall": "Riftn video çakylygy",
     "incoming": "Gelýän çakylyk",

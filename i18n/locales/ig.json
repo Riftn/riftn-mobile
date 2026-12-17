@@ -6401,6 +6401,7 @@
     "requestSeeIt": "Lee ya na Mepụta"
   },
   "comments": {
+    "attachUploadFailed": "Enweghị ike itinye faịlụ ahụ. Lelee njikọ gị ma nwaa ọzọ.",
     "reportComment": "Report okwu",
     "reportCommentTitle": "Kpesa okwu a",
     "reportCommentDescription": "Gwa anyị ihe dị njọ n 'okwu a ma ndị nhazi anyị ga-enyocha ya.",
@@ -10507,6 +10508,8 @@
     "costsNote": "Akara Riftn, otu ugbo, tupu nnukwu ihe amalite. Ndị ji akara na-akwụ obere ego — a na-etinye ego ị na-enweta na nkwupụta ahụ. Ọ bụrụ na enweghị ike ibubata vidiyo, a na-eweghachi òkè ya na njem ọzọ gị."
   },
   "calls": {
+    "reconnecting": "Na-ejikọ ọzọ...",
+    "ringing": "Ọ na-akụ...",
     "voiceCall": "Riftn olu oku",
     "videoCall": "Riftn video oku",
     "incoming": "Oku na-abata",

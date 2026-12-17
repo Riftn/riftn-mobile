@@ -6440,6 +6440,7 @@
     "requestSeeIt": "Vezi pe Construire"
   },
   "comments": {
+    "attachUploadFailed": "Fișierul nu a putut fi atașat. Verifică-ți conexiunea și încearcă din nou.",
     "reportComment": "Raportează un comentariu",
     "reportCommentTitle": "Raportează acest comentariu",
     "reportCommentDescription": "Spune-ne ce este în neregulă cu acest comentariu și moderatorii noștri îl vor examina.",
@@ -10538,6 +10539,8 @@
     "costsNote": "Plătit în tokenuri Riftn, o singură dată, înainte de începerea lotului. Deținătorii de insigne plătesc mai puțin — reducerea ta este aplicată cotației. Dacă un videoclip nu poate fi importat, partea sa este rambursată pentru următoarea migrare."
   },
   "calls": {
+    "reconnecting": "Se reconectează...",
+    "ringing": "Sună...",
     "voiceCall": "Apel vocal Riftn",
     "videoCall": "Apel video Riftn",
     "incoming": "Apel primit",

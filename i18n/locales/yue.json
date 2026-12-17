@@ -6422,6 +6422,7 @@
     "requestSeeIt": "喺建立睇吓佢"
   },
   "comments": {
+    "attachUploadFailed": "附加唔到呢個檔案。請檢查網絡連線再試一次。",
     "rowA11yLabel": "{{name}}, {{time}}: {{text}}",
     "reportComment": "舉報留言",
     "reportCommentTitle": "舉報此留言",
@@ -10520,6 +10521,8 @@
     "costsNote": "以 Riftn 代幣支付，一次性支付，喺批次開始前。持有徽章嘅人可以享有折扣 — 你嘅折扣已應用於報價。如果影片無法匯入，其份額將會退還至你下次遷移。"
   },
   "calls": {
+    "reconnecting": "重新連線緊…",
+    "ringing": "響緊鈴…",
     "voiceCall": "Riftn 語音通話",
     "videoCall": "Riftn 視像通話",
     "incoming": "來電",

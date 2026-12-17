@@ -6402,6 +6402,7 @@
     "requestSeeIt": "Katso se Buildissa"
   },
   "comments": {
+    "attachUploadFailed": "Tiedoston liittäminen epäonnistui. Tarkista yhteys ja yritä uudelleen.",
     "reportComment": "Ilmoita kommentista",
     "reportCommentTitle": "Ilmoita tästä kommentista",
     "reportCommentDescription": "Kerro meille, mikä tässä kommentissa on vikana, ja moderaattorimme tarkistavat sen.",
@@ -10508,6 +10509,8 @@
     "costsNote": "Maksettu Riftn-tokeneilla, kerran, ennen erän alkua. Merkin haltijat maksavat vähemmän – alennuksesi sovelletaan tarjoukseen. Jos videota ei voida tuoda, sen osuus hyvitetään takaisin seuraavaan siirtoosi."
   },
   "calls": {
+    "reconnecting": "Yhdistetään uudelleen...",
+    "ringing": "Soi...",
     "voiceCall": "Riftn-äänipuhelu",
     "videoCall": "Riftn-videopuhelu",
     "incoming": "Saapuva puhelu",

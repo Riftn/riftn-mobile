@@ -6420,6 +6420,7 @@
     "requestSeeIt": "ኣብ ቀይጽ ርኣዮ"
   },
   "comments": {
+    "attachUploadFailed": "እቲ ፋይል ክተሓሓዝ ኣይከኣለን። ርክብካ ኣረጋግጽን ደጊምካ ፈትንን።",
     "rowA11yLabel": "{{name}}, {{time}}: {{text}}",
     "reportComment": "ርእይቶታት ኣቕርብ",
     "reportCommentTitle": "ነዚ ርእይቶ እዚ ኣመልኪቱ",
@@ -10518,6 +10519,8 @@
     "costsNote": "ብ Riftn ቶክን ተኸፊሉ፣ ሓደ ግዜ፣ ቅድሚ እቲ ጕጅለ ምጅማሩ። እቶም ባጅ ዝሓዙ ይቕረብ እዮም — እቲ ቅትለትካ ንዕኡ እዩ ዝውዕል። ቪድዮ እንተዘይተመሓላለፈ፣ እቲ ድርሻኡ ናብ ዝመጽእ ናይ ምፍልላይ ናይ ባጀትካ ይምለስ።"
   },
   "calls": {
+    "reconnecting": "ዳግማይ ይራኸብ ኣሎ...",
+    "ringing": "ይድውል ኣሎ...",
     "voiceCall": "Riftn ናይ ድምጺ ጻውዒት",
     "videoCall": "Riftn ቪድዮ ጻውዒት",
     "incoming": "መእተዊ ጻውዒት",

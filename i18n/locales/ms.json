@@ -6678,6 +6678,7 @@
     "requestSeeIt": "Lihat ia di Bina"
   },
   "comments": {
+    "attachUploadFailed": "Tidak dapat melampirkan fail itu. Semak sambungan anda dan cuba lagi.",
     "kidsOnlyThread": "Siaran ini untuk kanak-kanak. Hanya Mod Kanak-kanak boleh mengulas.",
     "reportComment": "Laporkan komen",
     "reportCommentTitle": "Laporkan komen ini",
@@ -10776,6 +10777,8 @@
     "costsNote": "Dibayar dalam token Riftn, sekali, sebelum kumpulan bermula. Pemegang lencana membayar lebih kurang — diskaun anda dikenakan pada sebut harga. Jika video tidak dapat diimport, bahagiannya akan dikreditkan semula untuk migrasi anda yang seterusnya."
   },
   "calls": {
+    "reconnecting": "Menyambung semula...",
+    "ringing": "Berdering...",
     "voiceCall": "Panggilan suara Riftn",
     "videoCall": "Panggilan video Riftn",
     "incoming": "Panggilan masuk",

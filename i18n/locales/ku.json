@@ -768,6 +768,17 @@
     "signInAction": "Têkeve hesabê",
     "dayA11y": "{{day}}: {{count}} {{metric}}"
   },
+  "chatBubble": {
+    "orange": "Porteqalî",
+    "pink": "Pembe",
+    "green": "Kesk",
+    "teal": "Şînkesk",
+    "blue": "Şîn",
+    "violet": "Mor",
+    "default": "Standard",
+    "onlyYou": "Peyamên te di vê sohbetê de reng dike. Tenê tu li ser vê cîhazê dibînî.",
+    "title": "Rengê balonê"
+  },
   "insights": {
     "allMembers": "Hemû endam",
     "boardTitle": "Mîsyonên civakê",
@@ -3910,7 +3921,7 @@
     "activity": "Çalakî",
     "playcoins": "Pereyên lîstikê",
     "launchpad": "Launchpad",
-    "nfts": "NFT",
+    "nfts": "NFT û beş",
     "fractions": "Perçe",
     "home": "Destpêk",
     "explore": "Keşf bike",
@@ -7709,6 +7720,7 @@
     "menuSettings": "Mîhengên pêşekê"
   },
   "comments": {
+    "attachUploadFailed": "Ev pel nehat pêvekirin. Girêdana xwe kontrol bike û dîsa biceribîne.",
     "showAll": "Hemû şîroveyan nîşan bide",
     "discardTitle": "Şîroveya xwe bavêjî?",
     "discardBody": "Wek reşnivîs hat tomarkirin, ji ber vê dema tu vegerî ew ê li vir be.",
@@ -11308,6 +11320,7 @@
     "groupChatFailed": "Çata komê nehat çêkirin. Dîsa biceribîne."
   },
   "live": {
+    "swipeHint": "Ji bo weşana zindî ya din ber bi jor ve bikişîne",
     "isLiveNow": "{{name}} zindî ye",
     "justChatting": "Tenê sohbet",
     "loadStreamsFailed": "Weşan nehatin barkirin. Ji kerema xwe dîsa biceribîne.",
@@ -12223,6 +12236,8 @@
     "costsNote": "Bi tokenên Riftn, carekê, berî ku kom dest pê bike tê dayîn. Xwediyên nîşanan kêmtir didin — daxistina te li ser bihayê pêşniyarkirî tê sepandin. Ger vîdyoyek neyê têxistin, para wê ji bo koçkirina te ya din vedigere hesabê te."
   },
   "calls": {
+    "reconnecting": "Ji nû ve tê girêdan...",
+    "ringing": "Lê dixe...",
     "backgroundPhoto": "Wêneya te",
     "calling": "Gazîkirin...",
     "tryAgain": "Dîsa biceribîne",

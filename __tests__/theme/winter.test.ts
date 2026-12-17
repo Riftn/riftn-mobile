@@ -13,6 +13,8 @@ it('matches the Winter sample and keeps a dark page under frosted controls', () 
   expect(skin.tabIcon).toBe(palette.mutedForeground);
   expect(skin.barIconActive).toBe(palette.foreground);
   expect(skin.card.backgroundColor).toMatch(/,0\.64\)$/);
+  // The tab pill, bottom bar and chat composer share the cards' frost.
+  expect(skin.pillTint).toBe(skin.card.backgroundColor);
 });
 
 it('ships separate full-size Winter views and a small picker image for offline use', () => {

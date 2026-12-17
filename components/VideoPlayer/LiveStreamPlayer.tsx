@@ -146,7 +146,8 @@ import GivePointsSheet, { type GiveTarget } from "../LiveViewer/GivePointsSheet"
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getMyStreamPoints, getStreamRewards } from "../../services/live-rewards.service";
 import { captureLiveClip, type LiveClip } from "../../services/live-clips.service";
-import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import EmojiSheet from "../Upload/EmojiSheet";
 import DeleteMessageSheet, { resolveDelete, type DeleteRequest } from "../DM/DeleteMessageSheet";
 import { hideLineForMe, useHiddenLines } from "../../libs/public-chat-hidden";
@@ -155,6 +156,7 @@ import { hideLineForMe, useHiddenLines } from "../../libs/public-chat-hidden";
 /** A tip stays for as long as its coins take to reach the streamer. */
 const coinFlightDuration = (amount: number) => coinFlightPlan(amount).totalMs;
 const LIVE_DRAG_CLAIM = 16;
+const LIVE_SWIPE_HINT_KEY = "riftn.liveSwipeHint";
 const LIVE_DRAG_RELEASE = 6;
 const LIVE_HIDE_SWIPE = 40;
 
@@ -2054,7 +2056,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // their picture, so the next live opens on its own frame and starts at once.
   useEffect(() => {
     if (!canSwitch) return;
-    const neighbours = [rooms[(roomIndex + 1) % rooms.length], rooms[(roomIndex - 1 + rooms.length) % rooms.length]];
+    const neighbours = [rooms[roomIndex + 1], rooms[roomIndex - 1]];
     for (const room of neighbours) {
       if (!room || room.streamId === streamId) continue;
       prefetchLiveStream(room.streamId);
@@ -2062,9 +2064,19 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     }
   }, [canSwitch, roomIndex, rooms, streamId]);
   const switching = useRef(false);
+  // No live above or below: the picture gives a short bounce instead of wrapping round.
+  const edgeBounce = useSharedValue(0);
+  const edgeBounceStyle = useAnimatedStyle(() => ({ transform: [{ translateY: edgeBounce.value }] }));
   const switchRoom = useCallback((direction: 1 | -1) => {
     if (!canSwitch || switching.current || !navigation.isFocused() || Keyboard.isVisible()) return;
-    const index = (roomIndex + direction + rooms.length) % rooms.length;
+    const index = roomIndex + direction;
+    if (index < 0 || index >= rooms.length) {
+      edgeBounce.value = withSequence(
+        withTiming(direction * -28, { duration: 120 }),
+        withSpring(0, { damping: 14, stiffness: 220 }),
+      );
+      return;
+    }
     switching.current = true;
     // Swap the room in place. Replacing the screen closed the whole sheet and
     // opened a new one, so Home flashed through between two lives.
@@ -2083,7 +2095,27 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       swipeFrom: direction,
       startWithControlsHidden: chromeHidden,
     });
-  }, [canSwitch, chromeHidden, navigation, roomIndex, rooms]);
+  }, [canSwitch, chromeHidden, edgeBounce, navigation, roomIndex, rooms]);
+  // A one-time pointer to the swipe, the first time there is a next live.
+  const [swipeHint, setSwipeHint] = useState(false);
+  const hasNextRoom = canSwitch && roomIndex < rooms.length - 1;
+  useEffect(() => {
+    if (!hasNextRoom || chromeHidden) return;
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    AsyncStorage.getItem(LIVE_SWIPE_HINT_KEY)
+      .then((seen) => {
+        if (!alive || seen) return;
+        void AsyncStorage.setItem(LIVE_SWIPE_HINT_KEY, "1").catch(() => {});
+        setSwipeHint(true);
+        timer = setTimeout(() => setSwipeHint(false), 3500);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+      if (timer) clearTimeout(timer);
+    };
+  }, [hasNextRoom, chromeHidden]);
 
   const [closedRoom, setClosedRoom] = useState<string | null>(null);
   const roomKey = String(streamId ?? tokenId ?? "");
@@ -2749,7 +2781,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     <View className="flex-1 dark-surface bg-black"
       onLayout={(event) => setViewportHeight(event.nativeEvent.layout.height)}>
       {/* Shrink the picture and all its controls together without replacing the player. */}
-      <View style={[StyleSheet.absoluteFill, { right: pictureInset }]}>
+      <Animated.View style={[StyleSheet.absoluteFill, { right: pictureInset }, edgeBounceStyle]}>
         {whepLive.stream ? (
           /* WebRTC is carrying the picture. The chrome below is drawn over
              whatever renders it, so this swaps in without touching any of it. */
@@ -2806,7 +2838,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         ) : (
           <View className="flex-1 dark-surface bg-black" />
         )}
-      </View>
+      </Animated.View>
 
       {externalUrl && isPlayable && isLiveEffective && trustedUrl !== externalUrl && (
         <View style={{ position: "absolute", top: "35%", left: 24, right: 24, zIndex: 110 }} className="bg-black/90 p-5 rounded-xl">
@@ -2850,6 +2882,13 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           <LiveTimeshiftBar timeshift={timeshift} />
         ) : null}
 
+        {swipeHint && !chromeHidden ? (
+          <View pointerEvents="none" testID="live-swipe-hint" style={{ position: "absolute", left: 24, right: 24, top: "40%", alignItems: "center", zIndex: 5 }}>
+            <View className="dark-surface" style={{ borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: "rgba(0,0,0,0.65)" }}>
+              <Text style={{ color: "#fff", fontSize: 14, fontWeight: "500" }}>{t("live.swipeHint")}</Text>
+            </View>
+          </View>
+        ) : null}
         {/* The picture takes room swipes wherever chat and controls leave it
             exposed. The lower clear gesture is only needed in a single room. */}
         {!chromeHidden && (

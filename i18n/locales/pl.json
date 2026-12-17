@@ -6451,6 +6451,7 @@
     "requestSeeIt": "Zobacz w Buduj"
   },
   "comments": {
+    "attachUploadFailed": "Nie udało się załączyć pliku. Sprawdź połączenie i spróbuj ponownie.",
     "reportComment": "Zgłoś komentarz",
     "reportCommentTitle": "Zgłoś ten komentarz",
     "reportCommentDescription": "Powiedz nam, co jest nie tak z tym komentarzem, a nasi moderatorzy go sprawdzą.",
@@ -10587,6 +10588,8 @@
     "costsNote": "Zapłacono tokenami Riftn, raz, przed rozpoczęciem partii. Posiadacze odznak płacą mniej — Twój rabat jest stosowany do wyceny. Jeśli wideo nie może zostać zaimportowane, jego udział jest zwracany na poczet Twojej następnej migracji."
   },
   "calls": {
+    "reconnecting": "Ponowne łączenie...",
+    "ringing": "Dzwoni...",
     "voiceCall": "Rozmowa głosowa Riftn",
     "videoCall": "Rozmowa wideo Riftn",
     "incoming": "Połączenie przychodzące",

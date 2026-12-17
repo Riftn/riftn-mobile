@@ -383,7 +383,6 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
   // tray behind the like.
   return (
     <View
-      style={themeValue.theme === "winter" ? { backgroundColor: "rgba(5,18,33,0.76)", borderRadius: 12, paddingBottom: 8 } : undefined}
       className={`${leftHanded ? "flex-row-reverse" : "flex-row"} items-center justify-between pt-2`}>
       {onTip ? (
         <AnimatedActionButton

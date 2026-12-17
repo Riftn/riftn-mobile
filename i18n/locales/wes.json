@@ -6419,6 +6419,7 @@
     "requestSeeIt": "See am for Build"
   },
   "comments": {
+    "attachUploadFailed": "We no fit attach dat file. Check ya connection an try again.",
     "reportComment": "Report di comment",
     "reportCommentTitle": "Report dis comment",
     "reportCommentDescription": "Tell us wetin dey wrong wit dis comment and our moderators go check am.",
@@ -10494,6 +10495,8 @@
     "costsNote": "Pay in Riftn tok, one time, before batch start. Badge holder pay less - discount go apply to quote. If video no fit import, share go back to you for next migration."
   },
   "calls": {
+    "reconnecting": "E di connect again...",
+    "ringing": "E di ring...",
     "voiceCall": "Riftn vois kol",
     "videoCall": "Riftn vidio kol",
     "incoming": "Kol di kam",

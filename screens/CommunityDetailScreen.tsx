@@ -70,6 +70,7 @@ import { useChatPrefs, isPrefMuted } from "../hooks/useChatPrefs";
 import OnlineDot from "../components/common/OnlineDot";
 import { roomChatId } from "../services/dm/dm.api";
 import { ChatBackgroundEditor, ChatBackgroundLayer } from "../components/DM/ChatBackground";
+import ChatBubbleColorSheet from "../components/DM/ChatBubbleColorSheet";
 import WhenOpened from "../components/ui/WhenOpened";
 import CommunityDescription from "../components/Communities/CommunityDescription";
 import { TopHolders } from "../components/Communities/TopHolders";
@@ -112,6 +113,7 @@ const CommunityDetailScreen: React.FC = () => {
   // A community's chat joins the Messages list only when the member adds it.
   const { byId: chatPrefs, update: updateChatPref } = useChatPrefs(!!walletAddress);
   const [backgroundOpen, setBackgroundOpen] = useState(false);
+  const [bubbleColorOpen, setBubbleColorOpen] = useState(false);
 
   const [community, setCommunity] = useState<Community | null>(null);
   const [members, setMembers] = useState<CommunityMember[]>([]);
@@ -773,6 +775,13 @@ const CommunityDetailScreen: React.FC = () => {
             </TouchableOpacity>
           )}
           {isMember && !!walletAddress && (
+            // Your own bubbles in this chat, in a colour only you see.
+            <TouchableOpacity style={styles.secondaryBtn} testID="community-chat-bubble-color" onPress={() => setBubbleColorOpen(true)}>
+              <Icon name="Palette" size={16} color="#fff" />
+              <Text style={styles.secondaryBtnText}>{t("chatBubble.title")}</Text>
+            </TouchableOpacity>
+          )}
+          {isMember && !!walletAddress && (
             // Every photo, GIF and voice note sent in this chat.
             <TouchableOpacity style={styles.secondaryBtn} testID="community-chat-media" onPress={() => navigation.navigate(ScreenNames.ChatMedia, { communityId: community.id })}>
               <Icon name="Images" size={16} color="#fff" />
@@ -1108,6 +1117,11 @@ const CommunityDetailScreen: React.FC = () => {
           walletAddress={walletAddress}
           onSave={(background) => updateChatPref(roomChatId(community.id), { background })}
         />
+        )}
+      </WhenOpened>
+      <WhenOpened open={bubbleColorOpen}>
+        {() => (
+          <ChatBubbleColorSheet chatId={roomChatId(community.id)} visible={bubbleColorOpen} onClose={() => setBubbleColorOpen(false)} />
         )}
       </WhenOpened>
       <CommunityShareMenu open={shareOpen} onClose={() => setShareOpen(false)} community={community} wallet={walletAddress} canInvite={abilities.can('add_members')} isMember={isMember} />

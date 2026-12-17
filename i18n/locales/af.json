@@ -6435,6 +6435,7 @@
     "requestSeeIt": "Sien dit op Build"
   },
   "comments": {
+    "attachUploadFailed": "Kon nie daardie lêer aanheg nie. Gaan jou verbinding na en probeer weer.",
     "reportComment": "Rapporteer kommentaar",
     "reportCommentTitle": "Rapporteer hierdie kommentaar",
     "reportCommentDescription": "Vertel ons wat fout is met hierdie kommentaar en ons moderators sal dit hersien.",
@@ -10541,6 +10542,8 @@
     "costsNote": "Betaal in Riftn tokens, een keer, voordat die bondel begin. Badgehouers betaal minder — jou afslag word op die kwotasie toegepas. Indien 'n video nie ingevoer kan word nie, word sy deel teruggestuur na jou volgende migrasie."
   },
   "calls": {
+    "reconnecting": "Herkoppel...",
+    "ringing": "Lui...",
     "voiceCall": "Riftn-stemoproep",
     "videoCall": "Riftn-video-oproep",
     "incoming": "Inkomende oproep",
