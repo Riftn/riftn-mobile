@@ -2048,6 +2048,8 @@
     "postCount_other": "{{count}} berichten"
   },
   "settings": {
+    "doubleTapReactionDesc": "Tik twee keer op een bericht om deze te sturen. Houd ingedrukt om een andere reactie te kiezen.",
+    "doubleTapReaction": "Reactie met dubbeltikken",
     "cacheCleared": "Cache gewist. Probeer het opnieuw.",
     "clearCache": "Cache wissen",
     "walletScreenLockActive": "Deze wallet gebruikt de schermvergrendeling van je telefoon. Voeg een vingerafdruk of gezichtsontgrendeling toe in je telefooninstellingen om biometrie te gebruiken.",
@@ -5788,6 +5790,7 @@
     "requestSeeIt": "Bekijk op Bouwen"
   },
   "comments": {
+    "attachUploadFailed": "Kan dat bestand niet bijvoegen. Controleer je verbinding en probeer het opnieuw.",
     "reportComment": "Opmerking melden",
     "reportCommentTitle": "Deze opmerking melden",
     "reportCommentDescription": "Vertel ons wat er mis is met deze reactie en onze moderators zullen deze beoordelen.",
@@ -7959,6 +7962,7 @@
     "failed": "Kon niet van account wisselen. Controleer de privésleutel en probeer het opnieuw."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Kan die Signal Flare niet versturen", "tooManyRunning": "Je kunt {{max}} boosts tegelijk actief of in de wachtrij hebben", "matureBlocked": "Posts voor volwassenen kunnen niet naar de openbare feed worden geboost", "ownPostsOnly": "Je kunt alleen je eigen posts boosten", "publicOnly": "Alleen openbare posts kunnen worden geboost", "postUnavailable": "Die post is niet beschikbaar", "notAvailable": "Die superkracht is nog niet beschikbaar", "unlocksAt": "{{power}} wordt ontgrendeld bij {{tier}}", "needsBadge": "SuperPowers vereisen een staking-badge. Stake tokens om ze te ontgrendelen.", "notificationNoSchedule": "Meldingskrachten worden direct verstuurd en kunnen niet worden ingepland", "boostsUsedUp": "Je hebt alle {{total}} boosts van deze cyclus gebruikt. Nieuwe op {{date}}.", "flaresUsedUp": "Je hebt alle {{total}} Signal Flares van deze cyclus gebruikt. Nieuwe op {{date}}.", "flareAlreadySent": "Je hebt al een flare voor die post verstuurd", "flareCooldown": "Je kunt elke 24 uur één Signal Flare versturen"},
     "homePost": "Besteed het vanuit een van je eigen berichten — het optiemenu, dan Boost.",
     "homeGift": "Besteed het aan het bericht van iemand anders — het optiemenu, dan Boost.",
     "homeComment": "Besteed het aan je eigen reactie, in de thread van iemand anders.",
@@ -8549,6 +8553,9 @@
     "displayNameHint": "Je openbare naam die op je profiel staat. Optioneel — laat leeg om je gebruikersnaam te gebruiken."
   },
   "events": {
+    "coverUploadFailed": "De afbeelding kon niet worden geüpload. Probeer een andere of verwijder hem.",
+    "removeCover": "Afbeelding verwijderen",
+    "changeCover": "Afbeelding wijzigen",
     "deleteConfirmBody": "Dit verwijdert het evenement, de gastenlijst en de chat voor iedereen. Het kan niet ongedaan worden gemaakt.",
     "deleteConfirmTitle": "Dit evenement verwijderen?",
     "youreApproved": "Je bent goedgekeurd",
@@ -10459,6 +10466,8 @@
     "costsNote": "Betaald in Riftn tokens, eenmalig, voordat de batch begint. Badgehouders betalen minder — je korting wordt toegepast op de offerte. Als een video niet kan worden geïmporteerd, wordt het aandeel ervan teruggestort op je volgende migratie."
   },
   "calls": {
+    "reconnecting": "Opnieuw verbinden...",
+    "ringing": "Gaat over...",
     "removedByMod": "Een moderator heeft je uit dit gesprek gehaald",
     "removedFor": "Je kunt over {{count}} min weer meedoen.",
     "mutedByMod": "Een moderator heeft je gedempt",
@@ -19870,6 +19879,7 @@
     "neverLink": "Het Riftn-team stuurt je nooit een link via DM om je profiel of wallet te repareren. Open geen links, koppel je wallet niet en onderteken niets. Blokkeer en meld dit account."
   },
   "chatTextSize": {
+    "preview": "Hallo daar!",
     "title": "Tekstgrootte",
     "small": "Klein",
     "default": "Standaard",

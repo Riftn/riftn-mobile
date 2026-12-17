@@ -3248,6 +3248,8 @@
     "postCount_other": "{{count}} ọkwa"
   },
   "settings": {
+    "doubleTapReactionDesc": "Pịa post ugboro abụọ iji zipu nke a. Jide ya iji họrọ mmeghachi ọzọ.",
+    "doubleTapReaction": "Mmeghachi omume pịa ugboro abụọ",
     "glass": "Dị ka iko",
     "shortsEnabled": "Akpụkpọ ụkwụ",
     "shortsEnabledDesc": "Gosi mkpirisi nri taabụ na mkpirisi carousels na Home.",
@@ -6399,6 +6401,7 @@
     "requestSeeIt": "Lee ya na Mepụta"
   },
   "comments": {
+    "attachUploadFailed": "Enweghị ike itinye faịlụ ahụ. Lelee njikọ gị ma nwaa ọzọ.",
     "reportComment": "Report okwu",
     "reportCommentTitle": "Kpesa okwu a",
     "reportCommentDescription": "Gwa anyị ihe dị njọ n 'okwu a ma ndị nhazi anyị ga-enyocha ya.",
@@ -8378,6 +8381,7 @@
     "failed": "Enweghị ike ịgbanwe akaụntụ. Biko lelee igodo nzuzo ma nwaa ọzọ."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Enweghị ike iziga Signal Flare ahụ", "tooManyRunning": "Ị nwere ike inwe boost {{max}} na-arụ ọrụ ma ọ bụ n'ahịrị n'otu oge", "matureBlocked": "A pụghị ime boost post ndị okenye na feed ọha", "ownPostsOnly": "Ị nwere ike ime boost naanị post nke gị", "publicOnly": "Ọ bụ naanị post ọha ka a ga-eme boost", "postUnavailable": "Post ahụ adịghị", "notAvailable": "Ike pụrụ iche ahụ adịbeghị", "unlocksAt": "{{power}} na-emeghe na {{tier}}", "needsBadge": "SuperPowers chọrọ baajị staking. Stake token iji kpọghee ha.", "notificationNoSchedule": "A na-eziga ike ọkwa ozugbo, a pụghị ịhazi oge ha", "boostsUsedUp": "Ị jirila boost gị niile {{total}} n'okirikiri a. Ndị ọzọ na {{date}}.", "flaresUsedUp": "Ị jirila Signal Flares gị niile {{total}} n'okirikiri a. Ndị ọzọ na {{date}}.", "flareAlreadySent": "Ị ezigalarị flare maka post ahụ", "flareCooldown": "Ị nwere ike iziga otu Signal Flare n'ime awa 24 ọ bụla"},
     "homePost": "Jiri ya site na otu n'ime posts gị — akwụkwọ nhọrọ, wee Bụkwuo elu.",
     "homeGift": "Jiri ya na post onye ọzọ — akwụkwọ nhọrọ, wee Bụkwuo elu.",
     "homeComment": "Jiri ya na nkọwa nke gị, na eri onye ọzọ.",
@@ -8793,6 +8797,9 @@
     "displayNameHint": "Aha ọha gị na profaịlụ gị. Ọ bụ nhọrọ — hapụ ya oghere ka e jiri aha onye ọrụ gị."
   },
   "events": {
+    "coverUploadFailed": "Enweghị ike ibugo foto ahụ. Nwaa ọzọ ma ọ bụ wepụ ya.",
+    "removeCover": "Wepụ foto",
+    "changeCover": "Gbanwee foto",
     "deleteConfirmBody": "Nke a na-ewepụ ihe omume ahụ, ndepụta ndị ọbịa ya na nkata ya maka mmadụ niile. Agaghị emezigharị ya.",
     "deleteConfirmTitle": "Hichaa mmemme a?",
     "youreApproved": "Ị na-mma",
@@ -10501,6 +10508,8 @@
     "costsNote": "Akara Riftn, otu ugbo, tupu nnukwu ihe amalite. Ndị ji akara na-akwụ obere ego — a na-etinye ego ị na-enweta na nkwupụta ahụ. Ọ bụrụ na enweghị ike ibubata vidiyo, a na-eweghachi òkè ya na njem ọzọ gị."
   },
   "calls": {
+    "reconnecting": "Na-ejikọ ọzọ...",
+    "ringing": "Ọ na-akụ...",
     "voiceCall": "Riftn olu oku",
     "videoCall": "Riftn video oku",
     "incoming": "Oku na-abata",
@@ -16441,6 +16450,7 @@
     "theirMessages": "Ozi ha"
   },
   "chatTextSize": {
+    "preview": "Ndewo!",
     "title": "Ogo ederede",
     "default": "Dìfọ́ọ̀ltụ",
     "larger": "Ka ibu",

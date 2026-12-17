@@ -3274,6 +3274,8 @@
     "postCount_other": "{{count}} postów"
   },
   "settings": {
+    "doubleTapReactionDesc": "Dotknij dwukrotnie posta, aby ją wysłać. Przytrzymaj, aby wybrać inną reakcję.",
+    "doubleTapReaction": "Reakcja dwukrotnym dotknięciem",
     "loginLook": {
       "title": "Ekran logowania",
       "desc": "Jak logo i hasło Riftn poruszają się na ekranie logowania na tym urządzeniu.",
@@ -6449,6 +6451,7 @@
     "requestSeeIt": "Zobacz w Buduj"
   },
   "comments": {
+    "attachUploadFailed": "Nie udało się załączyć pliku. Sprawdź połączenie i spróbuj ponownie.",
     "reportComment": "Zgłoś komentarz",
     "reportCommentTitle": "Zgłoś ten komentarz",
     "reportCommentDescription": "Powiedz nam, co jest nie tak z tym komentarzem, a nasi moderatorzy go sprawdzą.",
@@ -8428,6 +8431,7 @@
     "failed": "Nie udało się przełączyć konta. Sprawdź klucz prywatny i spróbuj ponownie."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Nie udało się wysłać tego Signal Flare", "tooManyRunning": "Możesz mieć naraz maksymalnie {{max}} aktywnych lub oczekujących boostów", "matureBlocked": "Postów dla dorosłych nie można boostować w publicznym feedzie", "ownPostsOnly": "Możesz boostować tylko własne posty", "publicOnly": "Boostować można tylko publiczne posty", "postUnavailable": "Ten post jest niedostępny", "notAvailable": "Ta supermoc nie jest jeszcze dostępna", "unlocksAt": "{{power}} odblokowuje się na poziomie {{tier}}", "needsBadge": "SuperPowers wymagają odznaki stakingu. Stakuj tokeny, aby je odblokować.", "notificationNoSchedule": "Moce powiadomień są wysyłane od razu i nie można ich zaplanować", "boostsUsedUp": "Wykorzystałeś wszystkie boosty ({{total}}) w tym cyklu. Kolejne {{date}}.", "flaresUsedUp": "Wykorzystałeś wszystkie Signal Flare ({{total}}) w tym cyklu. Kolejne {{date}}.", "flareAlreadySent": "Już wysłałeś flare dla tego posta", "flareCooldown": "Możesz wysłać jeden Signal Flare co 24 godziny"},
     "homePost": "Wykorzystaj je z jednego ze swoich postów — arkusz opcji, a następnie Wzmocnij.",
     "homeGift": "Wykorzystaj je w poście kogoś innego — arkusz opcji, a następnie Wzmocnij.",
     "homeComment": "Wykorzystaj je w swoim komentarzu, w wątku kogoś innego.",
@@ -8843,6 +8847,9 @@
     "displayNameHint": "Twoja publiczna nazwa widoczna w profilu. Opcjonalnie — zostaw puste, aby używać nazwy użytkownika."
   },
   "events": {
+    "coverUploadFailed": "Nie udało się przesłać zdjęcia. Spróbuj innego lub je usuń.",
+    "removeCover": "Usuń zdjęcie",
+    "changeCover": "Zmień zdjęcie",
     "deleteConfirmBody": "Spowoduje to usunięcie wydarzenia, listy gości i czatu dla wszystkich. Tego nie da się cofnąć.",
     "deleteConfirmTitle": "Usunąć to wydarzenie?",
     "youreApproved": "Jesteś zatwierdzony",
@@ -10581,6 +10588,8 @@
     "costsNote": "Zapłacono tokenami Riftn, raz, przed rozpoczęciem partii. Posiadacze odznak płacą mniej — Twój rabat jest stosowany do wyceny. Jeśli wideo nie może zostać zaimportowane, jego udział jest zwracany na poczet Twojej następnej migracji."
   },
   "calls": {
+    "reconnecting": "Ponowne łączenie...",
+    "ringing": "Dzwoni...",
     "voiceCall": "Rozmowa głosowa Riftn",
     "videoCall": "Rozmowa wideo Riftn",
     "incoming": "Połączenie przychodzące",
@@ -16448,6 +16457,7 @@
     "openToUnlock": "Otwórz, aby odblokować"
   },
   "chatTextSize": {
+    "preview": "Cześć!",
     "title": "Rozmiar tekstu",
     "small": "Mały",
     "default": "Domyślny",

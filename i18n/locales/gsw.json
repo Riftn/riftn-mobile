@@ -3247,6 +3247,8 @@
     "postCount_other": "{{count}} Posts"
   },
   "settings": {
+    "doubleTapReactionDesc": "En Biitrag doppelt aatippe zum si schicke. Druckt halte zum e anderi Reaktion uswähle.",
+    "doubleTapReaction": "Reaktion mit Doppeltippe",
     "glass": "Glässe",
     "shortsEnabled": "Kurzfilme",
     "shortsEnabledDesc": "Zeig den Shorts-Feed-Tab und die Shorts-Carousels auf der Startseite.",
@@ -6429,6 +6431,7 @@
     "requestSeeIt": "Lueg das uf Build"
   },
   "comments": {
+    "attachUploadFailed": "D Datei het nöd chöne aaghänkt wärde. Prüef dini Verbindig und probier's nomal.",
     "reportComment": "Kommentar melde",
     "reportCommentTitle": "Melde disä Kommentar",
     "reportCommentDescription": "Säg üs, was a dim Kommentär falsch isch und üsi Moderatorä lueged druf.",
@@ -8408,6 +8411,7 @@
     "failed": "D Konte händ nid chönne gwächslet wärde. Prüef de private Schlüssel und probiers nomol."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Dä Signal Flare het nöd chöne gschickt wärde", "tooManyRunning": "Du chasch {{max}} Boosts glichzitig am Laufe oder i de Warteschlange ha", "matureBlocked": "Biträg für Erwachseni chönd nöd in öffentliche Feed boostet wärde", "ownPostsOnly": "Du chasch nur dini eigene Biträg booste", "publicOnly": "Nur öffentlichi Biträg chönd boostet wärde", "postUnavailable": "Dä Bitrag isch nöd verfüegbar", "notAvailable": "Die Superpower isch no nöd verfüegbar", "unlocksAt": "{{power}} wird bi {{tier}} freigschalte", "needsBadge": "SuperPowers bruuched es Staking-Badge. Stake Token, zum sie freizschalte.", "notificationNoSchedule": "Benachrichtigungs-Powers wärded sofort gschickt und chönd nöd plant wärde", "boostsUsedUp": "Du hesch alli {{total}} Boosts i däm Zyklus bruucht. Neui am {{date}}.", "flaresUsedUp": "Du hesch alli {{total}} Signal Flares i däm Zyklus bruucht. Neui am {{date}}.", "flareAlreadySent": "Du hesch für dä Bitrag scho en Flare gschickt", "flareCooldown": "Du chasch all 24 Stund ei Signal Flare schicke"},
     "homePost": "Gib's us dim eigete Post us – die Optionä, denn Boost.",
     "homeGift": "Gib's us em Post vo öpper anders us – die Optionä, denn Boost.",
     "homeComment": "Gib's us dim eigete Kommentar, i öpper anders sinere Thread.",
@@ -8823,6 +8827,9 @@
     "displayNameHint": "Din öffentliche Name im Profil. Freiwillig — lahn s Fäld leer, denn wird din Benutzername bruucht."
   },
   "events": {
+    "coverUploadFailed": "S Bild het nöd chöne ufeglade werde. Probier es anders oder entfern s.",
+    "removeCover": "Bild entferne",
+    "changeCover": "Bild ändere",
     "private": "Privat",
     "deleteConfirmBody": "Das löscht dä Aalass, sini Gäschteliischte und sin Chat für alli. Das cha nöd rückgängig gmacht wärde.",
     "deleteConfirmTitle": "Dä Aalass lösche?",
@@ -10530,6 +10537,8 @@
     "costsNote": "Bezahlt mit Riftn Tokens, einisch, bevors Batch aafangt. Badge-Halter zahled weniger — din Rabatt wird uf d Offerte agwendet. Wenn es Video nöd cha importiert werde, wird sini Anteil zrugg uf din nächsti Migratiion guetgsproche."
   },
   "calls": {
+    "reconnecting": "Verbindig wird wiederhergstellt...",
+    "ringing": "Es lüütet...",
     "voiceCall": "Riftn Spraacharuef",
     "videoCall": "Riftn Videochaall",
     "incoming": "Iichommender Aruef",
@@ -16470,6 +16479,7 @@
     "theirMessages": "Ihri Nachrichtä"
   },
   "chatTextSize": {
+    "preview": "Grüezi!",
     "title": "Textgrösse",
     "default": "Standard",
     "larger": "Grosser",

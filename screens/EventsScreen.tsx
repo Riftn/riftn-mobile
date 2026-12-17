@@ -18,9 +18,11 @@ import { useTranslation } from "react-i18next";
 import { formatEventRange } from "../libs/date.util";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, PageTabs, ThemeIcon } from "../components/page/PageKit";
 import { useUser, useAuthState, useAuthActions } from "../context/AuthContext";
 import { theme } from "../theme";
+import { themeIconUrl } from "../theme/icons";
+import { useAppTheme } from "../context/ThemeContext";
 import { toastInfo, toastError } from "../libs";
 import { DhbCoin } from "../components/common/DhbCoin";
 import EventDetailSheet from "../components/Events/EventDetailSheet";
@@ -48,6 +50,14 @@ interface EventCardProps {
   onOpen: (event: CommunityEvent) => void;
 }
 
+/** Theme artwork for events, or the plain calendar glyph where a theme has none. */
+function EventTileIcon() {
+  const { theme: appTheme } = useAppTheme();
+  return themeIconUrl(appTheme, "events")
+    ? <ThemeIcon icon="events" size={28} />
+    : <Icon name="CalendarDays" size={22} color={theme.colors.accent} />;
+}
+
 export const EventCard: React.FC<EventCardProps> = ({ event, rsvp, onRsvp, onOpen }) => {
   const showPurchaseOffer = usePurchaseOfferVisible();
   const { t } = useTranslation();
@@ -57,38 +67,42 @@ export const EventCard: React.FC<EventCardProps> = ({ event, rsvp, onRsvp, onOpe
   return (
     <PageSection flush>
       <Pressable onPress={() => onOpen(event)} accessibilityRole="button" accessibilityLabel={event.title}>
-        {event.cover_image_url ? (
+        {!!event.cover_image_url && (
           <Image source={storageImageSource(event.cover_image_url, windowWidth)} style={styles.cover} contentFit="cover" transition={150} />
-        ) : (
-          <View style={[styles.cover, styles.coverPlaceholder]}>
-            <Icon name="CalendarDays" size={32} color="#3F3F46" />
-          </View>
         )}
 
-        <View style={styles.cardBody}>
-          <Text style={styles.dateText}>{formatEventRange(new Date(event.starts_at), event.ends_at)}</Text>
-          <View style={styles.titleRow}>
-            {event.is_private && <Icon name="Lock" size={13} color="#A1A1AA" />}
-            <Text style={[styles.eventTitle, { flex: 1 }]} numberOfLines={2}>{event.title}</Text>
-          </View>
-
-          {!!event.location && (
-            <View style={styles.locationRow}>
-              <Icon name="MapPin" size={13} color="#808089" />
-              <Text style={styles.locationText} numberOfLines={1}>{event.location}</Text>
+        {/* No picture: a compact card with a small themed tile, not an empty box. */}
+        <View style={event.cover_image_url ? styles.cardBody : styles.cardBodyCompact}>
+          {!event.cover_image_url && (
+            <View style={styles.iconTile}>
+              <EventTileIcon />
             </View>
           )}
+          <View style={styles.cardText}>
+            <Text style={styles.dateText}>{formatEventRange(new Date(event.starts_at), event.ends_at)}</Text>
+            <View style={styles.titleRow}>
+              {event.is_private && <Icon name="Lock" size={13} color="#A1A1AA" />}
+              <Text style={[styles.eventTitle, { flex: 1 }]} numberOfLines={2}>{event.title}</Text>
+            </View>
 
-          <View style={styles.metaRow}>
-            <Text style={styles.metaText}>{t("events.goingCount", { count: event.going_count || 0 })}</Text>
-            <Text style={styles.metaDot}>·</Text>
-            <Text style={styles.metaText}>{t("events.interestedCount", { count: event.interested_count || 0 })}</Text>
-            {(event.gate_fee ?? 0) > 0 && showPurchaseOffer && (
-              <>
-                <Text style={styles.metaDot}>·</Text>
-                <Text style={styles.gateFee}>{event.gate_fee} <DhbCoin size={12} /></Text>
-              </>
+            {!!event.location && (
+              <View style={styles.locationRow}>
+                <Icon name="MapPin" size={13} color="#808089" />
+                <Text style={styles.locationText} numberOfLines={1}>{event.location}</Text>
+              </View>
             )}
+
+            <View style={styles.metaRow}>
+              <Text style={styles.metaText}>{t("events.goingCount", { count: event.going_count || 0 })}</Text>
+              <Text style={styles.metaDot}>·</Text>
+              <Text style={styles.metaText}>{t("events.interestedCount", { count: event.interested_count || 0 })}</Text>
+              {(event.gate_fee ?? 0) > 0 && showPurchaseOffer && (
+                <>
+                  <Text style={styles.metaDot}>·</Text>
+                  <Text style={styles.gateFee}>{event.gate_fee} <DhbCoin size={12} /></Text>
+                </>
+              )}
+            </View>
           </View>
         </View>
       </Pressable>
@@ -294,8 +308,10 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 64 },
   cover: { width: "100%", height: 150, backgroundColor: "#18181B" },
-  coverPlaceholder: { alignItems: "center", justifyContent: "center" },
-  cardBody: { padding: 16, gap: 6 },
+  cardBody: { padding: 16 },
+  cardBodyCompact: { padding: 16, flexDirection: "row", alignItems: "flex-start", gap: 12 },
+  cardText: { flex: 1, minWidth: 0, gap: 6 },
+  iconTile: { width: 48, height: 48, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.06)" },
   dateText: { color: theme.colors.accent, fontSize: 12, fontWeight: "600" },
   eventTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "700", lineHeight: 20 },
   locationRow: { flexDirection: "row", alignItems: "center", gap: 5 },

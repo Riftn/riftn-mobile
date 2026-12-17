@@ -3248,6 +3248,8 @@
     "postCount_other": "{{count}} opslag"
   },
   "settings": {
+    "doubleTapReactionDesc": "Dobbelttryk på et opslag for at sende den. Hold nede for at vælge en anden reaktion.",
+    "doubleTapReaction": "Dobbelttryk-reaktion",
     "glass": "Glasagtig",
     "shortsEnabled": "Kortfilm",
     "shortsEnabledDesc": "Vis fanen Shorts feed og Shorts carousels på Home.",
@@ -6404,6 +6406,7 @@
     "requestSeeIt": "Se det på Build"
   },
   "comments": {
+    "attachUploadFailed": "Filen kunne ikke vedhæftes. Tjek din forbindelse, og prøv igen.",
     "reportComment": "Indberet kommentar",
     "reportCommentTitle": "Indberet denne kommentar",
     "reportCommentDescription": "Fortæl os, hvad der er galt med denne kommentar, så gennemgår vores moderatorer den.",
@@ -8383,6 +8386,7 @@
     "failed": "Kunne ikke skifte konto. Tjek den private nøgle og prøv igen."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Kunne ikke sende den Signal Flare", "tooManyRunning": "Du kan have {{max}} boosts kørende eller i kø på én gang", "matureBlocked": "Opslag for voksne kan ikke boostes til det offentlige feed", "ownPostsOnly": "Du kan kun booste dine egne opslag", "publicOnly": "Kun offentlige opslag kan boostes", "postUnavailable": "Det opslag er ikke tilgængeligt", "notAvailable": "Den superkraft er ikke tilgængelig endnu", "unlocksAt": "{{power}} låses op ved {{tier}}", "needsBadge": "SuperPowers kræver et staking-badge. Stake tokens for at låse dem op.", "notificationNoSchedule": "Notifikationskræfter sendes med det samme og kan ikke planlægges", "boostsUsedUp": "Du har brugt alle dine {{total}} boosts i denne periode. Flere den {{date}}.", "flaresUsedUp": "Du har brugt alle dine {{total}} Signal Flares i denne periode. Flere den {{date}}.", "flareAlreadySent": "Du har allerede sendt en flare for det opslag", "flareCooldown": "Du kan sende én Signal Flare hver 24. time"},
     "homePost": "Brug den fra et af dine egne opslag — valgmulighedsarket, derefter Boost.",
     "homeGift": "Brug den på en andens opslag — valgmulighedsarket, derefter Boost.",
     "homeComment": "Brug den på din egen kommentar, i en andens tråd.",
@@ -8798,6 +8802,9 @@
     "displayNameHint": "Dit offentlige navn på din profil. Valgfrit — lad feltet stå tomt for at bruge dit brugernavn."
   },
   "events": {
+    "coverUploadFailed": "Billedet kunne ikke uploades. Prøv et andet, eller fjern det.",
+    "removeCover": "Fjern billede",
+    "changeCover": "Skift billede",
     "deleteConfirmBody": "Dette fjerner begivenheden, dens gæsteliste og dens chat for alle. Det kan ikke fortrydes.",
     "deleteConfirmTitle": "Vil du slette denne begivenhed?",
     "youreApproved": "Du er godkendt",
@@ -10506,6 +10513,8 @@
     "costsNote": "Betalt i Riftn tokens, én gang, før batchen starter. Badge-indehavere betaler mindre — din rabat anvendes på tilbuddet. Hvis en video ikke kan importeres, krediteres dens andel tilbage til din næste migrering."
   },
   "calls": {
+    "reconnecting": "Genopretter forbindelse...",
+    "ringing": "Ringer...",
     "voiceCall": "Riftn-taleopkald",
     "videoCall": "Riftn videoopkald",
     "incoming": "Indgående opkald",
@@ -16451,6 +16460,7 @@
     "theirMessages": "Vedkommendes beskeder"
   },
   "chatTextSize": {
+    "preview": "Hej med dig!",
     "title": "Tekststørrelse",
     "default": "Standard",
     "larger": "Større",

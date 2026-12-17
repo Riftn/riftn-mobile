@@ -3290,6 +3290,8 @@
     "postCount_other": "{{count}} postingan"
   },
   "settings": {
+    "doubleTapReactionDesc": "Ketuk dua kali postingan untuk mengirim ini. Tahan untuk memilih reaksi lain.",
+    "doubleTapReaction": "Reaksi ketuk dua kali",
     "loginLook": {
       "title": "Layar masuk",
       "desc": "Cara logo dan slogan Riftn bergerak di layar masuk pada perangkat ini.",
@@ -6463,6 +6465,7 @@
     "requestSeeIt": "Lihat di Bangun"
   },
   "comments": {
+    "attachUploadFailed": "Gagal melampirkan file. Periksa koneksimu dan coba lagi.",
     "reportComment": "Laporkan komentar",
     "reportCommentTitle": "Laporkan komentar ini",
     "reportCommentDescription": "Beri tahu kami apa yang salah dengan komentar ini dan moderator kami akan meninjaunya.",
@@ -8491,6 +8494,7 @@
     "failed": "Tidak dapat mengganti akun. Periksa kunci privat dan coba lagi."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Tidak bisa mengirim Signal Flare itu", "tooManyRunning": "Kamu bisa punya {{max}} boost berjalan atau antre sekaligus", "matureBlocked": "Postingan dewasa tidak bisa di-boost ke feed publik", "ownPostsOnly": "Kamu hanya bisa mem-boost postinganmu sendiri", "publicOnly": "Hanya postingan publik yang bisa di-boost", "postUnavailable": "Postingan itu tidak tersedia", "notAvailable": "Superpower itu belum tersedia", "unlocksAt": "{{power}} terbuka di {{tier}}", "needsBadge": "SuperPowers butuh lencana staking. Stake token untuk membukanya.", "notificationNoSchedule": "Kekuatan notifikasi dikirim langsung dan tidak bisa dijadwalkan", "boostsUsedUp": "Kamu sudah memakai semua {{total}} boost siklus ini. Tambahan pada {{date}}.", "flaresUsedUp": "Kamu sudah memakai semua {{total}} Signal Flare siklus ini. Tambahan pada {{date}}.", "flareAlreadySent": "Kamu sudah mengirim flare untuk postingan itu", "flareCooldown": "Kamu bisa mengirim satu Signal Flare setiap 24 jam"},
     "homePost": "Gunakan dari salah satu postingan Anda sendiri — lembar opsi, lalu Tingkatkan.",
     "homeGift": "Gunakan pada postingan orang lain — lembar opsi, lalu Tingkatkan.",
     "homeComment": "Gunakan pada komentar Anda sendiri, di utas orang lain.",
@@ -8906,6 +8910,9 @@
     "displayNameHint": "Nama publik di profilmu. Opsional — kosongkan saja untuk memakai nama penggunamu."
   },
   "events": {
+    "coverUploadFailed": "Gambar gagal diunggah. Coba gambar lain atau hapus.",
+    "removeCover": "Hapus gambar",
+    "changeCover": "Ganti gambar",
     "deleteConfirmBody": "Ini akan menghapus acara, daftar tamunya, dan obrolan untuk semua orang. Itu tidak bisa dibatalkan.",
     "deleteConfirmTitle": "Hapus acara ini?",
     "youreApproved": "Anda sudah disetujui",
@@ -10652,6 +10659,8 @@
     "costsNote": "Dibayar dalam token Riftn, sekali, sebelum batch dimulai. Pemegang lencana membayar lebih sedikit — diskon Anda diterapkan pada kutipan. Jika video tidak dapat diimpor, bagiannya akan dikreditkan kembali ke migrasi Anda berikutnya."
   },
   "calls": {
+    "reconnecting": "Menyambungkan ulang...",
+    "ringing": "Berdering...",
     "voiceCall": "Panggilan suara Riftn",
     "videoCall": "Panggilan video Riftn",
     "incoming": "Panggilan masuk",
@@ -16402,6 +16411,7 @@
     "openToUnlock": "Buka untuk membuka kunci"
   },
   "chatTextSize": {
+    "preview": "Halo!",
     "title": "Ukuran teks",
     "small": "Kecil",
     "default": "Default",

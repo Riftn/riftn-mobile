@@ -3278,6 +3278,8 @@
     "postCount_other": "{{count}} įrašai"
   },
   "settings": {
+    "doubleTapReactionDesc": "Dukart bakstelėkite įrašą, kad tai išsiųstumėte. Palaikykite, kad pasirinktumėte kitą reakciją.",
+    "doubleTapReaction": "Reakcija dukart bakstelėjus",
     "glass": "Stiklas",
     "shortsEnabled": "Šortai",
     "shortsEnabledDesc": "Rodyti skirtuką „Shorts feed“ ir „Shorts carousels“ pagrindiniame puslapyje.",
@@ -6444,6 +6446,7 @@
     "requestSeeIt": "Peržiūrėti „Build“"
   },
   "comments": {
+    "attachUploadFailed": "Nepavyko prisegti failo. Patikrink ryšį ir bandyk dar kartą.",
     "reportComment": "Pranešti apie komentarą",
     "reportCommentTitle": "Pranešti apie šį komentarą",
     "reportCommentDescription": "Papasakokite, kas negerai su šiuo komentaru, ir mūsų moderatoriai jį peržiūrės.",
@@ -8423,6 +8426,7 @@
     "failed": "Nepavyko perjungti paskyros. Patikrinkite privatų raktą ir bandykite dar kartą."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Nepavyko išsiųsti šio Signal Flare", "tooManyRunning": "Vienu metu galite turėti iki {{max}} veikiančių ar laukiančių paspartinimų", "matureBlocked": "Suaugusiesiems skirtų įrašų negalima paspartinti viešame sraute", "ownPostsOnly": "Galite paspartinti tik savo įrašus", "publicOnly": "Paspartinti galima tik viešus įrašus", "postUnavailable": "Šis įrašas neprieinamas", "notAvailable": "Ši supergalia dar neprieinama", "unlocksAt": "{{power}} atrakinama pasiekus {{tier}}", "needsBadge": "SuperPowers reikalauja staking ženklelio. Užstatykite žetonus, kad juos atrakintumėte.", "notificationNoSchedule": "Pranešimų galios siunčiamos iš karto ir negali būti suplanuotos", "boostsUsedUp": "Šiame cikle išnaudojote visus {{total}} paspartinimus. Daugiau {{date}}.", "flaresUsedUp": "Šiame cikle išnaudojote visus {{total}} Signal Flare. Daugiau {{date}}.", "flareAlreadySent": "Šiam įrašui jau išsiuntėte flare", "flareCooldown": "Vieną Signal Flare galite siųsti kas 24 valandas"},
     "homePost": "Panaudokite jį iš savo įrašo – parinkčių lapelyje, tada „Boost“.",
     "homeGift": "Panaudokite jį kito asmens įraše – parinkčių lapelyje, tada „Boost“.",
     "homeComment": "Panaudokite jį savo komentare, kito asmens temoje.",
@@ -8838,6 +8842,9 @@
     "displayNameHint": "Jūsų viešas vardas profilyje. Neprivaloma — palikite tuščią, kad būtų naudojamas jūsų naudotojo vardas."
   },
   "events": {
+    "coverUploadFailed": "Nepavyko įkelti paveikslėlio. Bandykite kitą arba jį pašalinkite.",
+    "removeCover": "Pašalinti paveikslėlį",
+    "changeCover": "Keisti paveikslėlį",
     "deleteConfirmBody": "Tai pašalina įvykį, jo svečių sąrašą ir pokalbį visiems. Tai negali būti anuliuota.",
     "deleteConfirmTitle": "Ištrinti šį įvykį?",
     "youreApproved": "Jums leista",
@@ -10538,6 +10545,8 @@
     "costsNote": "Sumokėta Riftn žetonais, vieną kartą, prieš prasidedant partijai. Ženkliukų turėtojai moka mažiau – jūsų nuolaida taikoma kainai. Jei vaizdo įrašo nepavyksta importuoti, jo dalis grąžinama į jūsų kitą migraciją."
   },
   "calls": {
+    "reconnecting": "Jungiamasi iš naujo...",
+    "ringing": "Skambina...",
     "voiceCall": "Riftn balso skambutis",
     "videoCall": "Riftn vaizdo skambutis",
     "incoming": "Gautas skambutis",
@@ -16452,6 +16461,7 @@
     "theirMessages": "Jų pranešimai"
   },
   "chatTextSize": {
+    "preview": "Labas!",
     "title": "Teksto dydis",
     "default": "Numatytasis",
     "larger": "Didesnis",

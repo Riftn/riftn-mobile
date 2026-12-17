@@ -3147,6 +3147,8 @@
     "postCount_other": "{{count}} 條帖子"
   },
   "settings": {
+    "doubleTapReactionDesc": "點兩下貼文即可送出此回應。長按可選擇其他回應。",
+    "doubleTapReaction": "點兩下回應",
     "loginLook": {
       "title": "登入介面",
       "desc": "此裝置上登入介面中 Riftn 標誌和標語的動態效果。",
@@ -6323,6 +6325,7 @@
     "requestSeeIt": "在“構建”中檢視"
   },
   "comments": {
+    "attachUploadFailed": "無法附加這個檔案。請檢查網路連線後再試一次。",
     "reportComment": "報告評論",
     "reportCommentTitle": "舉報此評論",
     "reportCommentDescription": "告訴我們此評論有什麼問題，我們的主持人將對其進行稽核。",
@@ -8351,6 +8354,7 @@
     "failed": "無法切換賬戶。請檢查私鑰後重試。"
   },
   "superpowers": {
+    "errors": {"flareFailed": "無法發送這個 Signal Flare", "tooManyRunning": "你最多可同時執行或排隊 {{max}} 個推廣", "matureBlocked": "成人內容貼文無法推廣到公開動態", "ownPostsOnly": "你只能推廣自己的貼文", "publicOnly": "只有公開貼文可以推廣", "postUnavailable": "這則貼文無法使用", "notAvailable": "這項超能力尚未開放", "unlocksAt": "{{power}} 於 {{tier}} 解鎖", "needsBadge": "SuperPowers 需要質押徽章。質押代幣即可解鎖。", "notificationNoSchedule": "通知類能力會立即發送，無法排程", "boostsUsedUp": "本週期的 {{total}} 次推廣已全部用完。{{date}} 恢復。", "flaresUsedUp": "本週期的 {{total}} 次 Signal Flare 已全部用完。{{date}} 恢復。", "flareAlreadySent": "你已為這則貼文發送過 flare", "flareCooldown": "每 24 小時可發送一次 Signal Flare"},
     "homePost": "從你自己的帖子中花費——選項表，然後“推廣”。",
     "homeGift": "在別人的帖子中花費——選項表，然後“推廣”。",
     "homeComment": "在你自己評論的別人的帖子中花費。",
@@ -8766,6 +8770,9 @@
     "displayNameHint": "顯示在你個人資料上的公開名稱。選填——留空則使用你的使用者名稱。"
   },
   "events": {
+    "coverUploadFailed": "無法上傳圖片。請換一張或將其移除。",
+    "removeCover": "移除圖片",
+    "changeCover": "更換圖片",
     "deleteConfirmBody": "這將刪除事件、其訪客列表和每個人的聊天。此操作無法撤消。",
     "deleteConfirmTitle": "刪除此活動？",
     "youreApproved": "你已獲批准",
@@ -10504,6 +10511,8 @@
     "placeholder": "youtube.com/ @ you、tiktok.com/ @ you、vimeo.com/you…"
   },
   "calls": {
+    "reconnecting": "正在重新連線…",
+    "ringing": "正在響鈴…",
     "voiceCall": "Riftn語音通話",
     "videoCall": "Riftn視訊通話",
     "incoming": "來電",
@@ -16381,6 +16390,7 @@
     "openToUnlock": "開啟即可解鎖"
   },
   "chatTextSize": {
+    "preview": "你好！",
     "title": "文字大小",
     "small": "小",
     "default": "預設",

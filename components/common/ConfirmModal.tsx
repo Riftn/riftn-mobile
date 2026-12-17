@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation as _useCopy } from "react-i18next";
-import { Text, View, TouchableOpacity, ActivityIndicator } from "react-native";
+import { Text, View, TouchableOpacity, Pressable, ActivityIndicator } from "react-native";
 import GlassModal from "../ui/GlassModal";
 import Icon, { type IconName } from "../ui/Icon";
 
@@ -20,14 +20,19 @@ export type ConfirmModalProps = {
 
 const kindBg: Record<NonNullable<ConfirmModalProps["confirmKind"]>, string> = {
   primary: "bg-theme-accent",
-  danger: "bg-white/15 border border-white/25",
+  danger: "",
   neutral: "bg-theme-neutrals-700",
 };
+
+// Danger is a solid red key that deepens while pressed and while busy. Written
+// as hsla so the System Light tone pass leaves the white label alone.
+const DANGER_FILL = "#DC2626";
+const DANGER_FILL_DEEP = "#991B1B";
 
 // Near-white accent fill needs dark content; dark fills keep white content.
 const kindContent: Record<NonNullable<ConfirmModalProps["confirmKind"]>, string> = {
   primary: "#09090B",
-  danger: "#FFFFFF",
+  danger: "hsla(0,0%,100%,1)",
   neutral: "#FFFFFF",
 };
 
@@ -66,19 +71,41 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
           >
             <Text className="text-theme-neutrals-100 text-sm">{cancelText ?? _copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            className={`${kindBg[confirmKind]} min-h-[44px] flex-row items-center gap-2 px-4 py-2 rounded-xl active:opacity-80`}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: !!loading, busy: !!loading }}
-            onPress={onConfirm}
-            disabled={!!loading}
-          >
-            {loading ? <ActivityIndicator size="small" color={kindContent[confirmKind]} /> :
-              confirmIcon && <Icon name={confirmIcon} size={18} color={kindContent[confirmKind]} />}
-            <Text className="text-sm font-semibold" style={{ color: kindContent[confirmKind] }}>
-              {confirmText ?? _copy("copy.eebdd24a77d9", { defaultValue: "Confirm" })}
-            </Text>
-          </TouchableOpacity>
+          {confirmKind === "danger" ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !!loading, busy: !!loading }}
+              onPress={onConfirm}
+              disabled={!!loading}
+            >
+              {({ pressed }) => (
+                <View
+                  className="min-h-[44px] flex-row items-center gap-2 px-4 py-2 rounded-xl"
+                  style={{ backgroundColor: pressed || loading ? DANGER_FILL_DEEP : DANGER_FILL }}
+                >
+                  {loading ? <ActivityIndicator size="small" color={kindContent.danger} /> :
+                    confirmIcon && <Icon name={confirmIcon} size={18} color={kindContent.danger} />}
+                  <Text className="text-sm font-semibold" style={{ color: kindContent.danger }}>
+                    {confirmText ?? _copy("copy.eebdd24a77d9", { defaultValue: "Confirm" })}
+                  </Text>
+                </View>
+              )}
+            </Pressable>
+          ) : (
+            <TouchableOpacity
+              className={`${kindBg[confirmKind]} min-h-[44px] flex-row items-center gap-2 px-4 py-2 rounded-xl active:opacity-80`}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !!loading, busy: !!loading }}
+              onPress={onConfirm}
+              disabled={!!loading}
+            >
+              {loading ? <ActivityIndicator size="small" color={kindContent[confirmKind]} /> :
+                confirmIcon && <Icon name={confirmIcon} size={18} color={kindContent[confirmKind]} />}
+              <Text className="text-sm font-semibold" style={{ color: kindContent[confirmKind] }}>
+                {confirmText ?? _copy("copy.eebdd24a77d9", { defaultValue: "Confirm" })}
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
       </View>
     </GlassModal>

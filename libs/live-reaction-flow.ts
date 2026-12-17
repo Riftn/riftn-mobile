@@ -181,6 +181,11 @@ export const MAX_PENDING = 48;
  */
 export const MAX_VALUE_TAGS = 5;
 
+/** The most taps one room message stands for; the server holds the same limit. */
+export const MAX_TAPS_PER_MESSAGE = 6;
+/** The most emoji one room message releases, badge cluster included. */
+export const MAX_PER_MESSAGE = 9;
+
 /** A tap's worth as its tag reads: whole, 2..14, or nothing for a plain tap. */
 export function reactionValue(weight: unknown): number | undefined {
   const n = Math.floor(Number(weight));
@@ -193,12 +198,19 @@ export class ReactionFlowQueue {
   private active: ReactionParticle[] = [];
   private sequence = 0;
 
-  enqueue(value: unknown, weight = 1): void {
+  /**
+   * `taps` is how many likes one room message stands for: a fast thumb's taps
+   * travel a few at a time, and each one is its own emoji for everyone
+   * watching, not just one per message.
+   */
+  enqueue(value: unknown, weight = 1, taps = 1): void {
     const type = liveReactionType(value);
     if (!type) return;
     const safeWeight = Number.isFinite(weight) ? Math.max(1, Math.min(14, weight)) : 1;
-    // One reaction, one emoji. A badge holder's sends a small cluster.
-    const count = safeWeight > 1 ? 2 + Math.floor(Math.log2(safeWeight)) : 1;
+    const safeTaps = Number.isFinite(taps) ? Math.max(1, Math.min(MAX_TAPS_PER_MESSAGE, Math.floor(taps))) : 1;
+    // One tap, one emoji. A badge holder's adds a small cluster on top.
+    const extra = safeWeight > 1 ? 1 + Math.floor(Math.log2(safeWeight)) : 0;
+    const count = Math.min(MAX_PER_MESSAGE, safeTaps + extra);
     for (let i = 0; i < count; i++) this.pending.push({ type, big: safeWeight > 1 });
     // Keep recent applause rather than replaying stale reactions.
     if (this.pending.length > MAX_PENDING) this.pending.splice(0, this.pending.length - MAX_PENDING);

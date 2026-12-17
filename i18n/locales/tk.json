@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} ýazgy"
   },
   "settings": {
+    "doubleTapReactionDesc": "Muny ibermek üçin ýazga iki gezek basyň. Başga reaksiýa saýlamak üçin basyp saklaň.",
+    "doubleTapReaction": "Iki gezek basma reaksiýasy",
     "glass": "Glassy",
     "shortsEnabled": "Gysgaça",
     "shortsEnabledDesc": "Kısa videolar seklini göstirin ve Ev sayfasında Shorts karekodlarını görselleştirin.",
@@ -6415,6 +6417,7 @@
     "requestSeeIt": "Ony Gurnamak sahypasynda görüň"
   },
   "comments": {
+    "attachUploadFailed": "Bu faýly goşup bolmady. Baglanyşygyňy barla we täzeden synan.",
     "reportComment": "Komentary habar beriň",
     "reportCommentTitle": "Bu barada gürrüň beriň",
     "reportCommentDescription": "Bu pikirde näme nädogry bolandygyny aýt we biziň moderatorlarymyz ony barlap görerler.",
@@ -8394,6 +8397,7 @@
     "failed": "Hasaplary çalşyp bolmady. Hususy açary barlaň we täzeden synanyşyň."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Bu Signal Flare iberilmedi", "tooManyRunning": "Bir wagtda {{max}} güýçlendirme işleýän ýa-da nobatda bolup biler", "matureBlocked": "Ulular üçin ýazgylary köpçülikleýin lenta güýçlendirip bolmaýar", "ownPostsOnly": "Diňe öz ýazgylaryňyzy güýçlendirip bilersiňiz", "publicOnly": "Diňe köpçülikleýin ýazgylary güýçlendirip bolýar", "postUnavailable": "Bu ýazgy elýeterli däl", "notAvailable": "Bu supergüýç entek elýeterli däl", "unlocksAt": "{{power}} {{tier}} derejesinde açylýar", "needsBadge": "SuperPowers üçin staking nyşany gerek. Açmak üçin token stake ediň.", "notificationNoSchedule": "Habarnama güýçleri derrew iberilýär we meýilleşdirip bolmaýar", "boostsUsedUp": "Bu tapgyrda ähli {{total}} güýçlendirmäňizi ulandyňyz. Täzeleri {{date}}.", "flaresUsedUp": "Bu tapgyrda ähli {{total}} Signal Flare-iňizi ulandyňyz. Täzeleri {{date}}.", "flareAlreadySent": "Bu ýazgy üçin eýýäm flare iberdiňiz", "flareCooldown": "Her 24 sagatda bir Signal Flare iberip bilersiňiz"},
     "homePost": "Özüňiziň postuňyzdan sarp ediň — opsiýalar tabşyrygy, soňra güýçlendiriň.",
     "homeGift": "Başga biriniň postuna sarp ediň — opsiýalar tabşyrygy, soňra güýçlendiriň.",
     "homeComment": "Özüňiziň bellikleriňize, başga biriniň mowzugynda sarp ediň.",
@@ -8809,6 +8813,9 @@
     "displayNameHint": "Profiliňizdäki köpçülik adyňyz. Hökmany däl — boş goýsaňyz, ulanyjy adyňyz ulanylar."
   },
   "events": {
+    "coverUploadFailed": "Suraty ýükläp bolmady. Başgasyny synap görüň ýa-da ony aýyryň.",
+    "removeCover": "Suraty aýyr",
+    "changeCover": "Suraty üýtget",
     "edit": "Düzelt",
     "deleteConfirmBody": "Bu çäräni, onuň myhman sanawyny we söhbetdeşligini hemmeler üçin aýyrýar. Muny yzyna gaýtaryp bolmaýar.",
     "deleteConfirmTitle": "Bu çäräni pozmalymy?",
@@ -10509,6 +10516,8 @@
     "costsNote": "Riftn tokenlerinde töleg, bir gezek, toparyň başlanmazdan öň. Nyşan eýeleri az töleýärler — siziň aksiýaňyz kwotanyňyza ulanylýar. Wideo import edilip bilinmese, onuň paýy siziň indiki göçümiňize yzyna geçirilýär."
   },
   "calls": {
+    "reconnecting": "Täzeden birikdirilýär...",
+    "ringing": "Jaň kakylýar...",
     "voiceCall": "Riftn sesli çakylyk",
     "videoCall": "Riftn video çakylygy",
     "incoming": "Gelýän çakylyk",
@@ -16449,6 +16458,7 @@
     "theirMessages": "Onuň habarları"
   },
   "chatTextSize": {
+    "preview": "Salam!",
     "title": "Tekstiň ölçegi",
     "default": "Öňki",
     "larger": "Has uly",

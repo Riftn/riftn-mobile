@@ -3274,6 +3274,8 @@
     "postCount_other": "{{count}} objave"
   },
   "settings": {
+    "doubleTapReactionDesc": "Dvaput dodirnite objavu da je pošaljete. Zadržite za odabir druge reakcije.",
+    "doubleTapReaction": "Reakcija dvostrukim dodirom",
     "glass": "Staklena",
     "shortsEnabled": "Kratke hlače",
     "shortsEnabledDesc": "Prikaži karticu Kratke hlače i vrtuljke kratkih hlača na početnoj stranici.",
@@ -6426,6 +6428,7 @@
     "requestSeeIt": "Pogledajte ga na Build"
   },
   "comments": {
+    "attachUploadFailed": "Datoteku nije moguće priložiti. Provjeri vezu i pokušaj ponovno.",
     "reportComment": "Prijavi komentar",
     "reportCommentTitle": "Prijavi ovaj komentar",
     "reportCommentDescription": "Recite nam što nije u redu s ovim komentarom i naši će ga moderatori pregledati.",
@@ -8405,6 +8408,7 @@
     "failed": "Račun nije bilo moguće promijeniti. Provjeri privatni ključ i pokušaj ponovno."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Slanje tog Signal Flarea nije uspjelo", "tooManyRunning": "Istodobno možete imati do {{max}} aktivnih boostova ili boostova na čekanju", "matureBlocked": "Objave za odrasle ne mogu se boostati u javni feed", "ownPostsOnly": "Možete boostati samo svoje objave", "publicOnly": "Samo javne objave mogu se boostati", "postUnavailable": "Ta objava nije dostupna", "notAvailable": "Ta supermoć još nije dostupna", "unlocksAt": "{{power}} se otključava na razini {{tier}}", "needsBadge": "SuperPowers zahtijevaju staking značku. Uložite tokene da ih otključate.", "notificationNoSchedule": "Moći obavijesti šalju se odmah i ne mogu se zakazati", "boostsUsedUp": "Iskoristili ste svih {{total}} boostova u ovom ciklusu. Novi {{date}}.", "flaresUsedUp": "Iskoristili ste svih {{total}} Signal Flareova u ovom ciklusu. Novi {{date}}.", "flareAlreadySent": "Već ste poslali flare za tu objavu", "flareCooldown": "Možete poslati jedan Signal Flare svaka 24 sata"},
     "homePost": "Potrošite ga iz vlastite objave — na listi opcija, zatim pojačajte.",
     "homeGift": "Potrošite ga na tuđu objavu — na listi opcija, zatim pojačajte.",
     "homeComment": "Potrošite ga na vlastiti komentar, u tuđoj temi.",
@@ -8820,6 +8824,9 @@
     "displayNameHint": "Tvoje javno ime na profilu. Nije obavezno — ostavi prazno i koristit će se tvoje korisničko ime."
   },
   "events": {
+    "coverUploadFailed": "Slika se nije mogla prenijeti. Pokušaj s drugom ili je ukloni.",
+    "removeCover": "Ukloni sliku",
+    "changeCover": "Promijeni sliku",
     "deleteConfirmBody": "Time se događaj, popis gostiju i chat uklanjaju za sve sudionike. Ne može se poništiti.",
     "deleteConfirmTitle": "Želite li izbrisati ovaj događaj?",
     "youreApproved": "Odobren si",
@@ -10528,6 +10535,8 @@
     "costsNote": "Plaćeno u Riftn tokenima, jednom, prije početka serije. Vlasnici bedževa plaćaju manje — vaš popust se primjenjuje na ponudu. Ako se videozapis ne može uvesti, njegov udio se vraća na vašu sljedeću migraciju."
   },
   "calls": {
+    "reconnecting": "Ponovno povezivanje...",
+    "ringing": "Zvoni...",
     "voiceCall": "Riftn glasovni poziv",
     "videoCall": "Riftn videopoziv",
     "incoming": "Dolazni poziv",
@@ -16442,6 +16451,7 @@
     "theirMessages": "Njihove poruke"
   },
   "chatTextSize": {
+    "preview": "Bok!",
     "title": "Velicina teksta",
     "default": "Zadano",
     "larger": "Veće",

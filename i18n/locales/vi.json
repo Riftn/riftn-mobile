@@ -3291,6 +3291,8 @@
     "postCount_other": "{{count}} bài đăng"
   },
   "settings": {
+    "doubleTapReactionDesc": "Chạm hai lần vào bài viết để gửi cảm xúc này. Nhấn giữ để chọn cảm xúc khác.",
+    "doubleTapReaction": "Bày tỏ cảm xúc bằng chạm hai lần",
     "loginLook": {
       "title": "Màn hình đăng nhập",
       "desc": "Cách logo và khẩu hiệu Riftn chuyển động trên màn hình đăng nhập của thiết bị này.",
@@ -6475,6 +6477,7 @@
     "requestSeeIt": "Xem trên Xây dựng"
   },
   "comments": {
+    "attachUploadFailed": "Không thể đính kèm tệp đó. Hãy kiểm tra kết nối và thử lại.",
     "reportComment": "Báo cáo bình luận",
     "reportCommentTitle": "Báo cáo nhận xét này",
     "reportCommentDescription": "Hãy cho chúng tôi biết nhận xét này có vấn đề gì và người kiểm duyệt của chúng tôi sẽ xem xét.",
@@ -8454,6 +8457,7 @@
     "failed": "Không thể chuyển tài khoản. Vui lòng kiểm tra khóa riêng và thử lại."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Không thể gửi Signal Flare đó", "tooManyRunning": "Bạn có thể có {{max}} lượt đẩy đang chạy hoặc chờ cùng lúc", "matureBlocked": "Bài viết người lớn không thể được đẩy lên bảng tin công khai", "ownPostsOnly": "Bạn chỉ có thể đẩy bài viết của chính mình", "publicOnly": "Chỉ bài viết công khai mới có thể được đẩy", "postUnavailable": "Bài viết đó không khả dụng", "notAvailable": "Siêu năng lực đó chưa khả dụng", "unlocksAt": "{{power}} mở khóa ở {{tier}}", "needsBadge": "SuperPowers cần huy hiệu staking. Hãy stake token để mở khóa.", "notificationNoSchedule": "Sức mạnh thông báo được gửi ngay và không thể hẹn giờ", "boostsUsedUp": "Bạn đã dùng hết {{total}} lượt đẩy bài trong chu kỳ này. Có thêm vào {{date}}.", "flaresUsedUp": "Bạn đã dùng hết {{total}} Signal Flare trong chu kỳ này. Có thêm vào {{date}}.", "flareAlreadySent": "Bạn đã gửi flare cho bài viết đó rồi", "flareCooldown": "Bạn có thể gửi một Signal Flare mỗi 24 giờ"},
     "homePost": "Dùng nó từ một bài đăng của riêng bạn — bảng tùy chọn, sau đó Tăng cường.",
     "homeGift": "Dùng nó cho bài đăng của người khác — bảng tùy chọn, sau đó Tăng cường.",
     "homeComment": "Dùng nó cho bình luận của riêng bạn, trong chuỗi của người khác.",
@@ -8869,6 +8873,9 @@
     "displayNameHint": "Tên công khai trên hồ sơ của bạn. Không bắt buộc — để trống để dùng tên người dùng của bạn."
   },
   "events": {
+    "coverUploadFailed": "Không thể tải ảnh lên. Hãy thử ảnh khác hoặc xóa nó.",
+    "removeCover": "Xóa ảnh",
+    "changeCover": "Đổi ảnh",
     "deleteConfirmBody": "Thao tác này sẽ xóa sự kiện, danh sách khách mời và cuộc trò chuyện cho tất cả mọi người. Không thể hoàn tác.",
     "deleteConfirmTitle": "Xóa sự kiện này?",
     "youreApproved": "Bạn đã được phê duyệt",
@@ -10607,6 +10614,8 @@
     "costsNote": "Đã thanh toán bằng token Riftn, một lần, trước khi lô bắt đầu. Người giữ huy hiệu được giảm giá — chiết khấu của bạn được áp dụng cho báo giá. Nếu một video không thể nhập, phần chia sẻ của nó sẽ được ghi có lại cho lần di chuyển tiếp theo của bạn."
   },
   "calls": {
+    "reconnecting": "Đang kết nối lại...",
+    "ringing": "Đang đổ chuông...",
     "voiceCall": "Cuộc gọi thoại Riftn",
     "videoCall": "Cuộc gọi video Riftn",
     "incoming": "Cuộc gọi đến",
@@ -16481,6 +16490,7 @@
     "openToUnlock": "Mở để mở khóa"
   },
   "chatTextSize": {
+    "preview": "Xin chào!",
     "title": "Cỡ chữ",
     "small": "Nhỏ",
     "default": "Mặc định",

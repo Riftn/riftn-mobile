@@ -3248,6 +3248,8 @@
     "postCount_other": "{{count}} lahatsoratra"
   },
   "settings": {
+    "doubleTapReactionDesc": "Kitiho indroa ny lahatsoratra hanandefasana ity. Tazony hisafidianana fihetseham-po hafa.",
+    "doubleTapReaction": "Fihetseham-po amin'ny fikitihana indroa",
     "glass": "MiaLouisAmy",
     "shortsEnabled": "Fohy",
     "shortsEnabledDesc": "Asehoy ny tabilao Shorts sy ny karousely Shorts ao amin'ny Pejy fandraisana.",
@@ -6423,6 +6425,7 @@
     "requestSeeIt": "Jereo ao amin'ny Manangana"
   },
   "comments": {
+    "attachUploadFailed": "Tsy voapiraka ilay rakitra. Hamarino ny fifandraisanao ary andramo indray.",
     "reportComment": "Tatitra momba ny tatitra",
     "reportCommentTitle": "Tatitra ity fanehoan-kevitra ity",
     "reportCommentDescription": "Lazao anay izay tsy mety amin'ity fanehoan-kevitra ity ary handinika izany ny mpandrindra.",
@@ -8402,6 +8405,7 @@
     "failed": "Tsy afaka nanova kaonty. Jereo ny lakile manokana ary andramo indray."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Tsy afaka nandefa io Signal Flare io", "tooManyRunning": "Afaka manana boost {{max}} mandeha na miandry miaraka ianao", "matureBlocked": "Tsy azo atao boost any amin'ny feed ho an'ny besinimaro ny lahatsoratra ho an'ny olon-dehibe", "ownPostsOnly": "Ny lahatsoratrao ihany no azonao atao boost", "publicOnly": "Ny lahatsoratra ho an'ny besinimaro ihany no azo atao boost", "postUnavailable": "Tsy misy io lahatsoratra io", "notAvailable": "Mbola tsy misy io hery manokana io", "unlocksAt": "Misokatra amin'ny {{tier}} ny {{power}}", "needsBadge": "Mila mari-pamantarana staking ny SuperPowers. Manaova stake token hamohana azy ireo.", "notificationNoSchedule": "Alefa avy hatrany ny herin'ny fampandrenesana ary tsy azo omanina mialoha", "boostsUsedUp": "Efa nampiasainao avokoa ireo boost {{total}} anao tamin'ity tsingerina ity. Hafa indray amin'ny {{date}}.", "flaresUsedUp": "Efa nampiasainao avokoa ireo Signal Flare {{total}} anao tamin'ity tsingerina ity. Hafa indray amin'ny {{date}}.", "flareAlreadySent": "Efa nandefa flare ho an'io lahatsoratra io ianao", "flareCooldown": "Afaka mandefa Signal Flare iray isaky ny 24 ora ianao"},
     "homePost": "Ampiasao amin'ny iray amin'ny lahatsoratrao manokana — ny takelaka safidy, avy eo Boost.",
     "homeGift": "Ampiasao amin'ny lahatsoratry ny olona hafa — ny takelaka safidy, avy eo Boost.",
     "homeComment": "Ampiasao amin'ny fanehoan-kevitrao manokana, ao anaty kofehy an'ny olon-kafa.",
@@ -8817,6 +8821,9 @@
     "displayNameHint": "Ny anaranao ampahibemaso miseho amin'ny mombamomba anao. Tsy voatery — avelao ho banga mba hampiasana ny anaram-pikambanao."
   },
   "events": {
+    "coverUploadFailed": "Tsy afaka nampakatra ny sary. Andramo sary hafa na esory izy.",
+    "removeCover": "Esory ny sary",
+    "changeCover": "Ovay ny sary",
     "goingWithCount": "Mandeha ({{count}})",
     "deleteConfirmBody": "Izany dia manala ny hetsika, ny lisitry ny vahiny ary ny resaka momba azy ho an'ny rehetra. Tsy azo averina izany.",
     "deleteConfirmTitle": "Hofafana ity hetsika ity?",
@@ -10517,6 +10524,8 @@
     "costsNote": "Nalefa tamin'ny marika Riftn, indray mandeha, alohan'ny hanombohan'ny batch. Ny mpihazona badge dia mandoa vola kely kokoa — ny fihenam-bidy nomena anao dia ampiharina amin'ny teny nalaina. Raha tsy azo ampidirina ny video, ny anjarany dia averina ho an'ny fifindranao manaraka."
   },
   "calls": {
+    "reconnecting": "Mifandray indray...",
+    "ringing": "Maneno...",
     "voiceCall": "Antso an-tariby Riftn",
     "videoCall": "Antso horonan-tsary Riftn",
     "incoming": "Antso an-telefaona",
@@ -16533,6 +16542,7 @@
     "theirMessages": "Hafatra azy ireo"
   },
   "chatTextSize": {
+    "preview": "Manao ahoana!",
     "title": "Haben'ny Tab",
     "default": "Ny tso_tra ampiasaina",
     "larger": "Lehibe kokoa",

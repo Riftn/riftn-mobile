@@ -3246,6 +3246,8 @@
     "postCount_other": "{{count}} ልጥፎች"
   },
   "settings": {
+    "doubleTapReactionDesc": "ይህንን ለመላክ ልጥፍን ሁለቴ መታ ያድርጉ። ሌላ ምላሽ ለመምረጥ ተጭነው ይያዙ።",
+    "doubleTapReaction": "ሁለቴ መታ የማድረግ ምላሽ",
     "socialLinksDesc": "X, Instagram, TikTok, YouTube, Discord, Telegram",
     "glass": "ግላሲ",
     "shortsEnabled": "ጫማዎች",
@@ -6428,6 +6430,7 @@
     "requestSeeIt": "በBuild ላይ ይመልከቱት"
   },
   "comments": {
+    "attachUploadFailed": "ያንን ፋይል ማያያዝ አልተቻለም። ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።",
     "reportComment": "አስተያየት ሪፖርት ያድርጉ",
     "reportCommentTitle": "ይህንን አስተያየት ሪፖርት ያድርጉ",
     "reportCommentDescription": "በዚህ አስተያየት ላይ ምን ስህተት እንዳለ ይንገሩን እና አስተባባሪዎቻችን ይገመግሙታል ።",
@@ -8407,6 +8410,7 @@
     "failed": "መለያዎችን መቀየር አልተቻለም። እባክዎ የግል ቁልፉን ያረጋግጡና እንደገና ይሞክሩ።"
   },
   "superpowers": {
+    "errors": {"flareFailed": "ያንን Signal Flare መላክ አልተቻለም", "tooManyRunning": "በአንድ ጊዜ {{max}} ማበልጸጊያዎች በሂደት ወይም በወረፋ ሊኖሩዎት ይችላሉ", "matureBlocked": "የአዋቂ ልጥፎች ወደ ይፋዊ ምግብ ሊበለጽጉ አይችሉም", "ownPostsOnly": "ማበልጸግ የሚችሉት የራስዎን ልጥፎች ብቻ ነው", "publicOnly": "ማበልጸግ የሚቻለው ይፋዊ ልጥፎችን ብቻ ነው", "postUnavailable": "ያ ልጥፍ አይገኝም", "notAvailable": "ያ ልዕለ ኃይል ገና አይገኝም", "unlocksAt": "{{power}} በ{{tier}} ይከፈታል", "needsBadge": "SuperPowers የstaking ባጅ ያስፈልጋቸዋል። ለመክፈት ቶከኖችን stake ያድርጉ።", "notificationNoSchedule": "የማሳወቂያ ኃይሎች ወዲያውኑ ይላካሉ፤ መርሐግብር ሊወጣላቸው አይችልም", "boostsUsedUp": "በዚህ ዙር ሁሉንም {{total}} ማበልጸጊያዎች ተጠቅመዋል። ተጨማሪ በ{{date}}።", "flaresUsedUp": "በዚህ ዙር ሁሉንም {{total}} Signal Flares ተጠቅመዋል። ተጨማሪ በ{{date}}።", "flareAlreadySent": "ለዚህ ልጥፍ አስቀድመው flare ልከዋል", "flareCooldown": "በየ24 ሰዓቱ አንድ Signal Flare መላክ ይችላሉ"},
     "homePost": "ከራስህ ልጥፍ — አማራጮች ወረቀት፣ ከዚያም አሳድግ።",
     "homeGift": "በሌላ ሰው ልጥፍ ላይ አውጣው — አማራጮች ወረቀት፣ ከዚያም አሳድግ።",
     "homeComment": "በራስህ አስተያየት ላይ፣ በሌላ ሰው ክር ውስጥ አውጣው።",
@@ -8822,6 +8826,9 @@
     "displayNameHint": "በመገለጫዎ ላይ የሚታየው ይፋዊ ስምዎ። አማራጭ ነው — የተጠቃሚ ስምዎን ለመጠቀም ባዶ ይተዉት።"
   },
   "events": {
+    "coverUploadFailed": "ስዕሉን መስቀል አልተቻለም። ሌላ ይሞክሩ ወይም ያስወግዱት።",
+    "removeCover": "ስዕሉን አስወግድ",
+    "changeCover": "ስዕሉን ቀይር",
     "deleteConfirmBody": "ይህ ዝግጅቱን ፣ የእንግዳ ዝርዝሩን እና ለሁሉም ሰው ውይይቱን ያስወግዳል ። ሊወገድ አይችልም ።",
     "deleteConfirmTitle": "ይህን ክስተት ሰርዝ?",
     "youreApproved": "ተፈቅዶላችኋል",
@@ -10530,6 +10537,8 @@
     "costsNote": "በRiftn ማስመሰያዎች ተከፍሏል፣ አንድ ጊዜ፣ ከመጀመሩ በፊት። የባጅ ባለቤቶች ይቀንሳሉ — ቅናሽዎ በቀጠሮው ላይ ይተገበራል። ቪዲዮ ማስመጣት ካልቻለ፣ ድርሻው ወደ ቀጣዩ ፍልሰትዎ ይመለሳል።"
   },
   "calls": {
+    "reconnecting": "እንደገና በመገናኘት ላይ...",
+    "ringing": "እየደወለ ነው...",
     "voiceCall": "Riftn የድምፅ ጥሪ",
     "videoCall": "Riftn የቪዲዮ ጥሪ",
     "incoming": "ገቢ ጥሪ",
@@ -16469,6 +16478,7 @@
     "theirMessages": "የእነሱ መልዕክቶች"
   },
   "chatTextSize": {
+    "preview": "ሰላም!",
     "title": "የጽሑፍ መጠን",
     "default": "ነባሪ",
     "larger": "ትልቅ",

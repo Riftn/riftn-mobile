@@ -3248,6 +3248,8 @@
     "postCount_other": "{{count}} postitust"
   },
   "settings": {
+    "doubleTapReactionDesc": "Puuduta postitust kaks korda, et see saata. Hoia all, et valida muu reaktsioon.",
+    "doubleTapReaction": "Topeltpuudutuse reaktsioon",
     "glass": "Klaasjas",
     "shortsEnabled": "Lühikesed püksid",
     "shortsEnabledDesc": "Näita vahekaarti Shorts feed (Lühikesed püksid) ja Shorts carousels (Lühikesed karuss",
@@ -6400,6 +6402,7 @@
     "requestSeeIt": "Vaadake seda Buildis"
   },
   "comments": {
+    "attachUploadFailed": "Faili ei õnnestunud lisada. Kontrolli ühendust ja proovi uuesti.",
     "reportComment": "Teata kommentaarist",
     "reportCommentTitle": "Teata sellest kommentaarist",
     "reportCommentDescription": "Ütle meile, mis selle kommentaariga valesti on, ja meie moderaatorid vaatavad selle üle.",
@@ -8379,6 +8382,7 @@
     "failed": "Kontot ei õnnestunud vahetada. Kontrolli privaatvõtit ja proovi uuesti."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Seda Signal Flare'i ei õnnestunud saata", "tooManyRunning": "Sul võib korraga olla {{max}} võimendust käimas või järjekorras", "matureBlocked": "Täiskasvanutele mõeldud postitusi ei saa avalikku voogu võimendada", "ownPostsOnly": "Saad võimendada ainult oma postitusi", "publicOnly": "Võimendada saab ainult avalikke postitusi", "postUnavailable": "See postitus pole saadaval", "notAvailable": "See supervõime pole veel saadaval", "unlocksAt": "{{power}} avaneb tasemel {{tier}}", "needsBadge": "SuperPowers vajavad panustamismärki. Ava need tokenite panustamisega.", "notificationNoSchedule": "Teavitusvõimed saadetakse kohe ja neid ei saa ajastada", "boostsUsedUp": "Oled selles tsüklis kasutanud kõik oma {{total}} võimendust. Uued {{date}}.", "flaresUsedUp": "Oled selles tsüklis kasutanud kõik oma {{total}} Signal Flare'i. Uued {{date}}.", "flareAlreadySent": "Oled sellele postitusele juba flare'i saatnud", "flareCooldown": "Saad saata ühe Signal Flare'i iga 24 tunni järel"},
     "homePost": "Kuluta seda oma postitusest – valikute lehelt, seejärel nuppu Boost.",
     "homeGift": "Kuluta seda kellegi teise postitusele – valikute lehelt, seejärel nuppu Boost.",
     "homeComment": "Kuluta seda oma kommentaarile, kellegi teise teemas.",
@@ -8794,6 +8798,9 @@
     "displayNameHint": "Sinu avalik nimi profiilil. Valikuline — jäta tühjaks, et kasutada oma kasutajanime."
   },
   "events": {
+    "coverUploadFailed": "Pildi üleslaadimine ebaõnnestus. Proovi mõnda teist või eemalda see.",
+    "removeCover": "Eemalda pilt",
+    "changeCover": "Muuda pilti",
     "deleteConfirmBody": "See eemaldab sündmuse, selle külaliste nimekirja ja vestluse kõigi jaoks. Seda ei saa tagasi võtta.",
     "deleteConfirmTitle": "Kas kustutada see sündmus?",
     "youreApproved": "Olete heaks kiidetud",
@@ -10502,6 +10509,8 @@
     "costsNote": "Makstud Riftn tokenitega, üks kord, enne kui partii algab. Badge'i omanikud maksavad vähem — sinu allahindlus rakendub hinnapakkumisele. Kui videot ei saa importida, krediteeritakse selle osa sinu järgmise migratsiooni eest tagasi."
   },
   "calls": {
+    "reconnecting": "Ühendan uuesti...",
+    "ringing": "Heliseb...",
     "voiceCall": "Riftni häälkõne",
     "videoCall": "Riftni videokõne",
     "incoming": "Sissetulev kõne",
@@ -16442,6 +16451,7 @@
     "theirMessages": "Tema sõnumid"
   },
   "chatTextSize": {
+    "preview": "Tere!",
     "title": "Teksti suurus",
     "default": "Vaikimisi",
     "larger": "Suurem",

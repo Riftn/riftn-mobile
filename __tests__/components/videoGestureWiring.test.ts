@@ -123,13 +123,14 @@ describe('video gesture wiring', () => {
     expect(fullscreen).toContain('onPress={handleCycleSpeed}');
   });
 
-  it('wires double Like and triple Love through the feed video player', () => {
+  it('wires the double tap reaction and triple Love through the feed video player', () => {
     const player = readSource('components', 'Home', 'FeedVideoPlayer.tsx');
     const card = readSource('components', 'Home', 'FeedCard.tsx');
 
-    expect(player).toContain('showTapReactionAnimation("like", locationX, locationY, pageX, pageY);');
+    expect(player).toContain('const reaction = doubleTapReaction();');
+    expect(player).toContain('showTapReactionAnimation(reaction, locationX, locationY, pageX, pageY);');
     expect(player).toContain('showTapReactionAnimation("love", locationX, locationY, pageX, pageY);');
-    expect(player).toContain('onTapReaction("like");');
+    expect(player).toContain('onTapReaction(reaction);');
     expect(player).toContain('onTapReaction("love");');
     expect(card).toContain('onTapReaction={handleVideoTapReaction}');
   });

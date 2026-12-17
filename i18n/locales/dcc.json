@@ -3246,6 +3246,8 @@
     "postCount_other": "{{count}} پوسٹس"
   },
   "settings": {
+    "doubleTapReactionDesc": "یہ بھیجنے کے لیے کسی پوسٹ پر ڈبل ٹیپ کریں۔ کوئی اور ری ایکشن چننے کے لیے دبا کر رکھیں۔",
+    "doubleTapReaction": "ڈبل ٹیپ ری ایکشن",
     "glass": "ہلکے پانی کی طرح",
     "shortsEnabled": "شورتس",
     "shortsEnabledDesc": "ہوم پر شارٹس فیڈ ٹیب اور شارٹس کیروسلز دکھائیں۔",
@@ -6398,6 +6400,7 @@
     "requestSeeIt": "دیکھو اس کو بِلڈ پر"
   },
   "comments": {
+    "attachUploadFailed": "یہ فائل منسلک نہیں ہو سکی۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔",
     "showAll": "سارے تبصرے دکھاؤ",
     "discardTitle": "اپنا تبصرہ چھوڑ دینا ہے؟",
     "discardBody": "یہ مسودے میں محفوظ ہے، واپس آنے پر یہیں ملے گا۔",
@@ -8365,6 +8368,7 @@
     "failed": "اکاؤنٹ نئیں بدل سکے۔ پرائیویٹ کی چیک کر کے دوبارہ کوشش کرو۔"
   },
   "superpowers": {
+    "errors": {"flareFailed": "یہ Signal Flare نہیں بھیجا جا سکا", "tooManyRunning": "آپ ایک وقت میں {{max}} بوسٹ چلتے ہوئے یا قطار میں رکھ سکتے ہیں", "matureBlocked": "بالغ پوسٹس عوامی فیڈ پر بوسٹ نہیں کی جا سکتیں", "ownPostsOnly": "آپ صرف اپنی پوسٹس بوسٹ کر سکتے ہیں", "publicOnly": "صرف عوامی پوسٹس بوسٹ کی جا سکتی ہیں", "postUnavailable": "یہ پوسٹ دستیاب نہیں ہے", "notAvailable": "یہ سپر پاور ابھی دستیاب نہیں ہے", "unlocksAt": "{{power}} {{tier}} پر ان لاک ہوتا ہے", "needsBadge": "SuperPowers کے لیے اسٹیکنگ بیج ضروری ہے۔ انہیں ان لاک کرنے کے لیے ٹوکن اسٹیک کریں۔", "notificationNoSchedule": "نوٹیفکیشن پاورز فوراً بھیجی جاتی ہیں اور شیڈول نہیں کی جا سکتیں", "boostsUsedUp": "آپ اس سائیکل کے اپنے تمام {{total}} بوسٹ استعمال کر چکے ہیں۔ مزید {{date}} کو۔", "flaresUsedUp": "آپ اس سائیکل کے اپنے تمام {{total}} Signal Flares استعمال کر چکے ہیں۔ مزید {{date}} کو۔", "flareAlreadySent": "آپ اس پوسٹ کے لیے پہلے ہی flare بھیج چکے ہیں", "flareCooldown": "آپ ہر 24 گھنٹے میں ایک Signal Flare بھیج سکتے ہیں"},
     "getDhb": "ٹوکن خریدیں",
     "unlocksAt": "کھلتا ہے",
     "openToEveryone": "سب کے لیے کھلا",
@@ -8780,6 +8784,9 @@
     "displayNameHint": "تمارا عوامی نام جو پروفائل پر دکھتا ہے۔ اختیاری — خالی چھوڑ دیو تو تمارا یوزرنیم استعمال ہوتا۔"
   },
   "events": {
+    "coverUploadFailed": "تصویر اپ لوڈ نہیں ہو سکی۔ کوئی دوسری آزمائیں یا اسے ہٹا دیں۔",
+    "removeCover": "تصویر ہٹائیں",
+    "changeCover": "تصویر تبدیل کریں",
     "addCoverPhoto": "کور فوٹو شامل کرو",
     "coverImage": "کور امیج",
     "createEvent": "ایونٹ بناؤ",
@@ -14119,6 +14126,8 @@
     "deleteAccount": "اپنا اکاؤنٹ اور ڈیٹا حذف کریں"
   },
   "calls": {
+    "reconnecting": "دوبارہ جڑ رہا ہے...",
+    "ringing": "گھنٹی جا رہی ہے...",
     "voiceCall": "ڈی ہب وائس کال",
     "videoCall": "ڈی ہب ویڈیو کال",
     "incoming": "آنے والی کال",
@@ -16433,6 +16442,7 @@
     "theirMessages": "ان کے پیغام"
   },
   "chatTextSize": {
+    "preview": "ہیلو!",
     "title": "متن کا سائز",
     "default": "ڈیفالٹ",
     "larger": "بڑا",

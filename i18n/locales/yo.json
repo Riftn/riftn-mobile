@@ -3252,6 +3252,8 @@
     "postCount_other": "{{count}} awọn ifiweranṣẹ"
   },
   "settings": {
+    "doubleTapReactionDesc": "Tẹ ìfiránṣẹ́ lẹ́ẹ̀mejì láti fi èyí ránṣẹ́. Tẹ̀ mọ́lẹ̀ láti yan ìfèsì míràn.",
+    "doubleTapReaction": "Ìfèsì títẹ̀ lẹ́ẹ̀mejì",
     "glass": "Gilasi",
     "shortsEnabled": "Àwọn ìgò kéékèèké",
     "shortsEnabledDesc": "Fihan taabu ifunni Shorts ati awọn carousel Shorts lori Ile.",
@@ -6418,6 +6420,7 @@
     "requestSeeIt": "Rí i lórí Kíkọ́"
   },
   "comments": {
+    "attachUploadFailed": "A kò lè so fáìlì yẹn mọ́. Ṣàyẹ̀wò ìsopọ̀ rẹ kí o sì tún gbìyànjú.",
     "reportComment": "Iroyin asọye",
     "reportCommentTitle": "Sọ asọye yii",
     "reportCommentDescription": "Sọ fún wa ohun tí kò dára pẹ̀lú àlàyé yìí àti pé àwọn olùṣàkóso wa yóò ṣe àgbéyẹ̀wò rẹ̀.",
@@ -8397,6 +8400,7 @@
     "failed": "Kò lè yí àkọọ́lẹ̀ padà. Jọ̀wọ́ ṣàyẹ̀wò kọ́kọ́rọ́ àdáni kí o sì gbìyànjú lẹ́ẹ̀kan sí i."
   },
   "superpowers": {
+    "errors": {"flareFailed": "A kò lè fi Signal Flare yẹn ránṣẹ́", "tooManyRunning": "O lè ní boost {{max}} tí ń ṣiṣẹ́ tàbí tí ó wà ní ìlà ní ẹ̀ẹ̀kan", "matureBlocked": "A kò lè boost àwọn ìfìwéránṣẹ́ àgbàlagbà sí feed gbangba", "ownPostsOnly": "Àwọn ìfìwéránṣẹ́ tìrẹ nìkan ni o lè boost", "publicOnly": "Àwọn ìfìwéránṣẹ́ gbangba nìkan ni a lè boost", "postUnavailable": "Ìfìwéránṣẹ́ yẹn kò sí", "notAvailable": "Agbára àrà yẹn kò tíì sí", "unlocksAt": "{{power}} ń ṣí ní {{tier}}", "needsBadge": "SuperPowers nílò àmì staking. Ṣe stake àwọn token láti ṣí wọn.", "notificationNoSchedule": "Àwọn agbára ìfitónilétí ni a ń fi ránṣẹ́ lẹ́sẹ̀kẹsẹ̀, a kò sì lè ṣètò àkókò wọn", "boostsUsedUp": "O ti lo gbogbo boost rẹ {{total}} ní àyíká yìí. Míràn ní {{date}}.", "flaresUsedUp": "O ti lo gbogbo Signal Flares rẹ {{total}} ní àyíká yìí. Míràn ní {{date}}.", "flareAlreadySent": "O ti fi flare ránṣẹ́ fún ìfìwéránṣẹ́ yẹn tẹ́lẹ̀", "flareCooldown": "O le fi Signal Flare kan ránṣẹ́ ní gbogbo wákàtí 24"},
     "homePost": "Lo o lati ọkan ninu awọn ifiweranṣẹ tirẹ — iwe aṣayan, lẹhinna Pọ̀.",
     "homeGift": "Lo o lori ifiweranṣẹ ẹni miiran — iwe aṣayan, lẹhinna Pọ̀.",
     "homeComment": "Lo o lori asọye tirẹ, ninu okun ẹni miiran.",
@@ -8812,6 +8816,9 @@
     "displayNameHint": "Orúkọ gbogbogbò rẹ lórí profáìlì rẹ. Kò pọn dandan — tí o bá fi sílẹ̀ ní òfo, a máa lo orúkọ oníṣàmúlò rẹ."
   },
   "events": {
+    "coverUploadFailed": "A kò lè gbé àwòrán náà sókè. Gbìyànjú òmíràn tàbí yọ ọ́ kúrò.",
+    "removeCover": "Yọ àwòrán kúrò",
+    "changeCover": "Yí àwòrán padà",
     "requestPendingReview": "Ìbéèrè rẹ wà nínú ìdúró — ẹlẹ́dàá yóò ṣàyẹ̀wò rẹ̀",
     "deleteConfirmBody": "Èyí mú ìṣẹ̀lẹ̀ náà kúrò, àtòjọ àwọn àlejò rẹ̀ àti ìjíròrò rẹ̀ fún gbogbo ènìyàn. A kò lè mú un kúrò.",
     "deleteConfirmTitle": "Pa ìṣẹ̀lẹ̀ yìí rẹ́?",
@@ -10512,6 +10519,8 @@
     "costsNote": "San pẹlu àmì Riftn, lẹ̀ẹ̀kan, ṣaaju kí ìpele náà tó bẹ̀rẹ̀. Àwọn tó ní àmì-ìdánilẹ́kọ̀ọ́ san díẹ̀ - ìdáwọ́là rẹ ni a fi sí ìwọ̀n náà. Tí a kò bá lè fi fídíò kan wọlé, ìpín rẹ̀ ni a ó fi padà sí ìṣíwọ̀ tókù rẹ."
   },
   "calls": {
+    "reconnecting": "Ń tún so pọ̀...",
+    "ringing": "Ó ń dún...",
     "voiceCall": "Ìpè ohùn Riftn",
     "videoCall": "Fídíò Riftn",
     "incoming": "Ipe ti n bọ",
@@ -16452,6 +16461,7 @@
     "theirMessages": "Awọn ifiranṣẹ wọn"
   },
   "chatTextSize": {
+    "preview": "Ẹ n lẹ!",
     "title": "Ìtóbi ọ̀rọ̀",
     "default": "Àṣìṣe",
     "larger": "Tóbi jù",

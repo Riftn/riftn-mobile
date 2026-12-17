@@ -212,7 +212,7 @@ it('does not join or end a ring that is already closed or answered elsewhere', a
   await act(async () => { await result.current.acceptCall(); });
   expect(mockUpdate).toHaveBeenCalledWith({ status: 'connected' }, 'id', session.id, 'status', 'ringing');
   expect(mockUpdate).not.toHaveBeenCalledWith({ status: 'ended' }, 'id', session.id);
-  expect(mockToken).not.toHaveBeenCalled();
+  expect(engine.joinChannel).not.toHaveBeenCalled();
   expect(result.current.currentCall).toBeNull();
 });
 
