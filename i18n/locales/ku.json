@@ -19723,6 +19723,8 @@
     "inThreeDays": "Piştî 3 rojan, 8 êvar"
   },
   "chat": {
+    "photoUploading": "Wêne tê barkirin",
+    "fileTooBig": "Ev pel ji {{size}} MB mezintir e. Yekî biçûktir hilbijêre.",
     "groupTyping": {
       "many": "{{name}} û {{others}} kesên din dinivîsin…",
       "one": "{{name}} dinivîse…",

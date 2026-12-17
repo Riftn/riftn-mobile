@@ -251,6 +251,8 @@
     "inThreeDays": "بعد 3 أيام، 8 مساءً"
   },
   "chat": {
+    "photoUploading": "جارٍ رفع الصورة",
+    "fileTooBig": "هذا الملف أكبر من {{size}} ميغابايت. اختر ملفًا أصغر.",
     "groupTyping": {
       "many": "{{name}} و{{others}} آخرون يكتبون…",
       "one": "{{name}} يكتب…",

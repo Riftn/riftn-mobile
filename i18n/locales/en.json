@@ -251,6 +251,8 @@
     "inThreeDays": "In 3 days, 8 PM"
   },
   "chat": {
+    "photoUploading": "Uploading photo",
+    "fileTooBig": "That file is over {{size}} MB. Pick a smaller one.",
     "groupTyping": {
       "many": "{{name}} and {{others}} others are typing…",
       "one": "{{name}} is typing…",
