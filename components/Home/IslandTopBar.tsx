@@ -19,6 +19,7 @@ import FeedPillPullEffect from './FeedPillPullEffect';
 import type { HomePullMotion } from '../../context/HomePullRefreshContext';
 import { HeaderAccountButton } from "./HeaderAccountButton";
 import { avatarRadius } from "../../libs/avatar-shape";
+import { useAppTheme } from "../../context/ThemeContext";
 
 // Use the same padded artwork and image box as the web capsule.
 const MARK = require("../../assets/web-icons/dehub-island-logo.png");
@@ -50,21 +51,24 @@ const AVATAR_RADIUS = avatarRadius(AVATAR_SIZE);
  * and back on a scroll up). Laid out as a crest, three columns with the mark
  * dead centre: [avatar] [mark] [bell]. It hugs
  * its contents, with both side columns as wide as the wider one. The mark
- * opens and closes the feed menu under it (IslandFeedMenu); the avatar opens
- * the drawer; signed out, the mark and the bell ask you to log in.
+ * goes Home (on Home: back to the top with a fresh feed); the avatar opens
+ * the drawer; signed out, the bell asks you to log in.
  */
 export const IslandCapsule = memo(function IslandCapsule({
   activeIndex,
   menuOpen,
   onSelectFeed,
-  onToggleMenu,
+  onLogoPress,
   onAvatarPress,
   pullMotion,
 }: {
   activeIndex: number;
   menuOpen: boolean;
   onSelectFeed?: (index: number) => void;
-  onToggleMenu: () => void;
+  /** Old feed-menu toggle; the mark no longer opens a menu. */
+  onToggleMenu?: () => void;
+  /** The mark: Home, or on Home back to the top with a fresh feed. */
+  onLogoPress: () => void;
   /** Avatar: opens the drawer. */
   onAvatarPress?: () => void;
   pullMotion?: HomePullMotion;
@@ -77,6 +81,7 @@ export const IslandCapsule = memo(function IslandCapsule({
   const user = useUser();
   const navigation = useNavigation<any>();
   const { width: screenWidth } = useWindowDimensions();
+  const { colors } = useAppTheme();
   const unread = user?.notificationCount || 0;
   const { requireAuth } = useAuthActions();
   // Signed out, the centre mark and the bell ask you to log in first.
@@ -89,8 +94,6 @@ export const IslandCapsule = memo(function IslandCapsule({
     [navigation, requireAuth],
   );
   const feedNavItems = useFeedNavItems();
-  const tab = feedNavItems[activeIndex] ?? feedNavItems[0];
-  const label = tab.tooltip;
   const rail = useRef<ScrollView>(null);
   const positions = useRef<number[]>([]);
   useEffect(() => {
@@ -99,11 +102,11 @@ export const IslandCapsule = memo(function IslandCapsule({
   }, [activeIndex, screenWidth]);
   if (onSelectFeed) {
     return (
-      <View style={styles.phoneHeader}>
+      <View style={[styles.phoneHeader, { backgroundColor: colors.background }]}>
         <View style={styles.actions}>
           <DockLogoTarget tint="#FFFFFF" style={styles.brand}>
-            <ElectricLogo refreshing={refreshing} pullDistance={pullMotion?.distance} onPress={onToggleMenu}
-              source={WORDMARK} width={96} height={32} tint="#FFFFFF" label={BRAND_NAME} expanded={menuOpen} />
+            <ElectricLogo refreshing={refreshing} pullDistance={pullMotion?.distance} onPress={onLogoPress}
+              source={WORDMARK} width={96} height={32} tint="#FFFFFF" label={BRAND_NAME} />
           </DockLogoTarget>
           <View style={{ flex: 1 }} />
           <Pressable onPress={isSignedIn ? onLeftPress : onAvatarPress} style={styles.action} accessibilityRole="button" accessibilityLabel={t("common.openMenu")}>
@@ -121,9 +124,6 @@ export const IslandCapsule = memo(function IslandCapsule({
           </Pressable>
         </View>
         <ScrollView ref={rail} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.topics}>
-          <Pressable onPress={onToggleMenu} accessibilityRole="button" accessibilityLabel={t("common.openMenu")} style={styles.action}>
-            <Icon name="Plus" size={20} color="#fff" />
-          </Pressable>
           {feedNavItems.map((item, index) => (
             <Pressable key={item.postType} accessibilityRole="tab" accessibilityState={{ selected: index === activeIndex }}
               onLayout={e => { positions.current[index] = e.nativeEvent.layout.x; }}
@@ -164,9 +164,8 @@ export const IslandCapsule = memo(function IslandCapsule({
           </View>
         </View>
         <DockLogoTarget tint="#FFFFFF" style={styles.mark}>
-        <ElectricLogo refreshing={refreshing} pullDistance={pullMotion?.distance} onPress={isSignedIn ? onToggleMenu : onLeftPress} source={MARK} width={42}
-          height={MARK_HEIGHT} tint="#FFFFFF" label={isSignedIn ? `${BRAND_NAME}, ${label}` : t("screens.signIn")}
-          expanded={isSignedIn ? menuOpen : undefined} style={styles.mark}
+        <ElectricLogo refreshing={refreshing} pullDistance={pullMotion?.distance} onPress={onLogoPress} source={MARK} width={42}
+          height={MARK_HEIGHT} tint="#FFFFFF" label={BRAND_NAME} style={styles.mark}
           hitSlop={{ top: 8, bottom: 8, left: 2, right: 2 }} />
         </DockLogoTarget>
         <View style={[styles.right, { width: side }]}>
@@ -253,7 +252,7 @@ export const IslandFeedMenu = memo(function IslandFeedMenu({
 });
 
 const styles = StyleSheet.create({
-  phoneHeader: { height: PHONE_FEED_HEIGHT, backgroundColor: "#0f0f0f", zIndex: 2 },
+  phoneHeader: { height: PHONE_FEED_HEIGHT, zIndex: 2 },
   actions: { height: 50, flexDirection: "row", alignItems: "center", paddingLeft: 15, paddingRight: 4 },
   brand: { width: 96, height: 44, justifyContent: "center" },
   action: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
