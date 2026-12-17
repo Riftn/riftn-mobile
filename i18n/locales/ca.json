@@ -3248,6 +3248,8 @@
     "postCount_other": "{{count}} publicacions"
   },
   "settings": {
+    "doubleTapReactionDesc": "Fes doble toc en una publicació per enviar-la. Mantén premut per triar una altra reacció.",
+    "doubleTapReaction": "Reacció amb doble toc",
     "glass": "Glassat",
     "shortsEnabled": "Pantalons curts",
     "shortsEnabledDesc": "Mostra la pestanya Alimentació de pantalons curts i els carrusels de pantalons curts a la pàgina d'inici.",
@@ -8379,6 +8381,7 @@
     "failed": "No s'ha pogut canviar de compte. Comprova la clau privada i torna-ho a provar."
   },
   "superpowers": {
+    "errors": {"flareFailed": "No s'ha pogut enviar aquest Signal Flare", "tooManyRunning": "Pots tenir {{max}} impulsos actius o en cua alhora", "matureBlocked": "Les publicacions per a adults no es poden impulsar al feed públic", "ownPostsOnly": "Només pots impulsar les teves pròpies publicacions", "publicOnly": "Només es poden impulsar publicacions públiques", "postUnavailable": "Aquesta publicació no està disponible", "notAvailable": "Aquest superpoder encara no està disponible", "unlocksAt": "{{power}} es desbloqueja a {{tier}}", "needsBadge": "Els SuperPowers necessiten una insígnia de staking. Fes staking de tokens per desbloquejar-los.", "notificationNoSchedule": "Els poders de notificació s'envien immediatament i no es poden programar", "boostsUsedUp": "Has fet servir els {{total}} impulsos d'aquest cicle. Més el {{date}}.", "flaresUsedUp": "Has fet servir els {{total}} Signal Flares d'aquest cicle. Més el {{date}}.", "flareAlreadySent": "Ja has enviat un flare per a aquesta publicació", "flareCooldown": "Pots enviar un Signal Flare cada 24 hores"},
     "homePost": "Gasta'l des d'una de les teves publicacions: el full d'opcions, després Boost.",
     "homeGift": "Gasta'l en la publicació d'algú altre: el full d'opcions, després Boost.",
     "homeComment": "Gasta'l en el teu propi comentari, en el fil d'algú altre.",
@@ -8794,6 +8797,9 @@
     "displayNameHint": "El teu nom públic al perfil. Opcional: deixa'l en blanc per fer servir el teu nom d'usuari."
   },
   "events": {
+    "coverUploadFailed": "No s'ha pogut pujar la imatge. Prova'n una altra o elimina-la.",
+    "removeCover": "Elimina la imatge",
+    "changeCover": "Canvia la imatge",
     "deleteConfirmBody": "Això elimina l'esdeveniment, la llista de convidats i el xat per a tothom. No es pot desfer.",
     "deleteConfirmTitle": "Vols eliminar aquest esdeveniment?",
     "youreApproved": "Estàs aprovat",

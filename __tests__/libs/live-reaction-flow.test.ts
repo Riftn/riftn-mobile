@@ -29,6 +29,17 @@ describe('live reaction flow', () => {
     expect(drain(ordinary)).toHaveLength(1);
     expect(drain(badge)).toHaveLength(5);
   });
+  it('floats one emoji per tap when a fast thumb sends several in one message', () => {
+    const several = new ReactionFlowQueue();
+    several.enqueue('HEART', 1, 4);
+    expect(drain(several)).toHaveLength(4);
+    const capped = new ReactionFlowQueue();
+    capped.enqueue('HEART', 1, 50);
+    expect(drain(capped)).toHaveLength(6);
+    const badge = new ReactionFlowQueue();
+    badge.enqueue('HEART', 14, 6);
+    expect(drain(badge)).toHaveLength(9);
+  });
   it('keeps up with a busy room: a burst plays out while it is happening', () => {
     const queue = new ReactionFlowQueue();
     for (let i = 0; i < 21; i++) queue.enqueue(i % 2 ? 'LIKE' : 'HEART');

@@ -3248,6 +3248,8 @@
     "postCount_other": "{{count}} julkaisua"
   },
   "settings": {
+    "doubleTapReactionDesc": "Lähetä tämä napauttamalla julkaisua kahdesti. Valitse toinen reaktio painamalla pitkään.",
+    "doubleTapReaction": "Kaksoisnapautusreaktio",
     "glass": "Lasimainen",
     "shortsEnabled": "Shortsit",
     "shortsEnabledDesc": "Näytä Shorts-syötteen välilehti ja Shorts-karusellit etusivulla.",
@@ -8379,6 +8381,7 @@
     "failed": "Tiliä ei voitu vaihtaa. Tarkista yksityinen avain ja yritä uudelleen."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Signal Flarea ei voitu lähettää", "tooManyRunning": "Sinulla voi olla kerralla {{max}} tehostusta käynnissä tai jonossa", "matureBlocked": "Aikuisille tarkoitettuja julkaisuja ei voi tehostaa julkiseen syötteeseen", "ownPostsOnly": "Voit tehostaa vain omia julkaisujasi", "publicOnly": "Vain julkisia julkaisuja voi tehostaa", "postUnavailable": "Tämä julkaisu ei ole saatavilla", "notAvailable": "Tämä supervoima ei ole vielä saatavilla", "unlocksAt": "{{power}} avautuu tasolla {{tier}}", "needsBadge": "SuperPowers vaativat staking-merkin. Avaa ne stakeamalla tokeneita.", "notificationNoSchedule": "Ilmoitusvoimat lähetetään heti, eikä niitä voi ajastaa", "boostsUsedUp": "Olet käyttänyt kaikki {{total}} tehostusta tällä jaksolla. Lisää {{date}}.", "flaresUsedUp": "Olet käyttänyt kaikki {{total}} Signal Flarea tällä jaksolla. Lisää {{date}}.", "flareAlreadySent": "Olet jo lähettänyt flaren tälle julkaisulle", "flareCooldown": "Voit lähettää yhden Signal Flaren 24 tunnin välein"},
     "homePost": "Käytä sitä omasta julkaisustasi – valintaikkunasta, sitten Boost.",
     "homeGift": "Käytä sitä jonkun muun julkaisussa – valintaikkunasta, sitten Boost.",
     "homeComment": "Käytä sitä omassa kommentissasi, jonkun muun ketjussa.",
@@ -8794,6 +8797,9 @@
     "displayNameHint": "Julkinen nimesi profiilissasi. Valinnainen — jätä tyhjäksi, niin käytetään käyttäjätunnustasi."
   },
   "events": {
+    "coverUploadFailed": "Kuvan lataaminen epäonnistui. Kokeile toista tai poista se.",
+    "removeCover": "Poista kuva",
+    "changeCover": "Vaihda kuva",
     "deleteConfirmBody": "Tämä poistaa tapahtuman, sen vieraslistan ja chatin kaikilta. Sitä ei voi kumota.",
     "deleteConfirmTitle": "Poistetaanko tämä tapahtuma?",
     "youreApproved": "Sinut on hyväksytty",
