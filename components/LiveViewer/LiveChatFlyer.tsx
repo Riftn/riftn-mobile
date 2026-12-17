@@ -49,6 +49,16 @@ export default function LiveChatFlyer({ name, nameColor, avatarUri }: Props) {
       finishing.current = f.id;
       const id = f.id;
       setTimeout(() => { shown.value = 0; finishFlight(id); }, 170);
+    } else if (f.arrived && !f.row && finishing.current !== f.id) {
+      // Landed but the real line never said where it is: fade out instead of
+      // sitting over other messages until the 5 s fallback.
+      const id = f.id;
+      setTimeout(() => {
+        if (finishing.current === id) return;
+        finishing.current = id;
+        shown.value = withTiming(0, { duration: 160 });
+        setTimeout(() => finishFlight(id), 170);
+      }, 450);
     }
   }), [shown, tx, ty]);
 
