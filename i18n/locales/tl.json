@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} mga post"
   },
   "settings": {
+    "christmasDecor": "Mga dekorasyong pamasko",
+    "christmasDecorDesc": "Mga pampaskong icon at ilaw hanggang 6 Enero",
     "doubleTapReactionDesc": "I-double tap ang post para ipadala ito. Pindutin nang matagal para pumili ng ibang reaksyon.",
     "doubleTapReaction": "Reaksyon sa double tap",
     "loginLook": {
@@ -5466,6 +5468,16 @@
     "sortAZ": "A hanggang Z",
     "sortMostChannels": "Pinakamaraming channel",
     "filterThemes": "Mga tema",
+    "filterMovies": "Pelikula",
+    "filterSports": "Palakasan",
+    "themeBusiness": "Negosyo",
+    "themeEntertainment": "Libangan",
+    "themeEducation": "Edukasyon",
+    "themeKids": "Pambata",
+    "themeMusic": "Musika",
+    "themeNews": "Balita",
+    "themeReligious": "Relihiyon",
+    "themeOther": "Iba pa",
     "filterCountries": "Mga bansa",
     "filterCountry": "Bansa",
     "title": "TV",

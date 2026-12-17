@@ -3275,6 +3275,8 @@
     "postCount_other": "{{count}} पोस्ट"
   },
   "settings": {
+    "christmasDecor": "क्रिसमस सजावट",
+    "christmasDecorDesc": "6 जनवरी तक त्योहारी आइकन और रोशनी",
     "doubleTapReactionDesc": "यह भेजने के लिए किसी पोस्ट पर डबल टैप करें। दूसरा रिएक्शन चुनने के लिए दबाकर रखें।",
     "doubleTapReaction": "डबल टैप रिएक्शन",
     "loginLook": {
@@ -5452,6 +5454,16 @@
     "sortAZ": "A से Z",
     "sortMostChannels": "सबसे ज़्यादा चैनल",
     "filterThemes": "थीम",
+    "filterMovies": "फ़िल्में",
+    "filterSports": "खेल",
+    "themeBusiness": "बिज़नेस",
+    "themeEntertainment": "मनोरंजन",
+    "themeEducation": "शिक्षा",
+    "themeKids": "बच्चे",
+    "themeMusic": "संगीत",
+    "themeNews": "समाचार",
+    "themeReligious": "धार्मिक",
+    "themeOther": "अन्य",
     "filterCountries": "देश",
     "filterCountry": "देश",
     "title": "टीवी",

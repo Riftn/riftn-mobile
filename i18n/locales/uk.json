@@ -3275,6 +3275,8 @@
     "postCount_other": "{{count}} дописів"
   },
   "settings": {
+    "christmasDecor": "Різдвяні прикраси",
+    "christmasDecorDesc": "Святкові значки й гірлянди до 6 січня",
     "doubleTapReactionDesc": "Двічі торкніться допису, щоб надіслати її. Утримуйте, щоб вибрати іншу реакцію.",
     "doubleTapReaction": "Реакція подвійним дотиком",
     "loginLook": {
@@ -5803,6 +5805,16 @@
     "sortAZ": "Від А до Я",
     "sortMostChannels": "Найбільше каналів",
     "filterThemes": "Теми",
+    "filterMovies": "Фільми",
+    "filterSports": "Спорт",
+    "themeBusiness": "Бізнес",
+    "themeEntertainment": "Розваги",
+    "themeEducation": "Освіта",
+    "themeKids": "Дитячі",
+    "themeMusic": "Музика",
+    "themeNews": "Новини",
+    "themeReligious": "Релігія",
+    "themeOther": "Інше",
     "filterCountries": "Країни",
     "filterCountry": "Країна",
     "title": "ТВ",

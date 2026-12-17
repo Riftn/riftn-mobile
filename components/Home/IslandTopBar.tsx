@@ -10,6 +10,7 @@ import DockLogoTarget from "../common/DockLogoTarget";
 import Avatar from "../common/Avatar";
 import Icon, { type IconName } from "../ui/Icon";
 import NotificationBell from "../common/NotificationBell";
+import { XmasHat, useChristmasDecor } from "../Christmas/XmasDecor";
 import NavPillSurface, { NAV_PILL_RADIUS, NAV_PILL_SHADOW } from "../ui/NavPillSurface";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { useUser, useAuthState, useAuthActions } from "../../context/AuthContext";
@@ -73,6 +74,8 @@ export const IslandCapsule = memo(function IslandCapsule({
   const pillId = useRef(Symbol("feed-pill")).current;
   useEffect(() => { setFeedPillMounted(pillId, true); return () => setFeedPillMounted(pillId, false); }, [pillId]);
   const { t } = useTranslation();
+  // Christmas decorations: a Santa hat on your avatar (the bell wears its own).
+  const xmas = useChristmasDecor();
   const { isSignedIn } = useAuthState();
   const user = useUser();
   const navigation = useNavigation<any>();
@@ -107,8 +110,12 @@ export const IslandCapsule = memo(function IslandCapsule({
           </DockLogoTarget>
           <View style={{ flex: 1 }} />
           <Pressable onPress={isSignedIn ? onLeftPress : onAvatarPress} style={styles.action} accessibilityRole="button" accessibilityLabel={t("common.openMenu")}>
-            {isSignedIn ? <Avatar uri={getAvatarUrl(user?.avatarImageUrl)} size={26} name={user?.displayName || user?.username} />
-              : <Icon name="LayoutGrid" size={22} color="#fff" />}
+            {isSignedIn ? (
+              <View>
+                <Avatar uri={getAvatarUrl(user?.avatarImageUrl)} size={26} name={user?.displayName || user?.username} />
+                {xmas ? <XmasHat box={26} /> : null}
+              </View>
+            ) : <Icon name="LayoutGrid" size={22} color="#fff" />}
           </Pressable>
           <Pressable onPress={() => requireAuth(() => navigation.navigate(ScreenNames.DM))} style={styles.action} accessibilityRole="button" accessibilityLabel={t("nav.messages")}>
             <Icon name="MessageEnvelope" size={22} color="#fff" />
@@ -159,6 +166,7 @@ export const IslandCapsule = memo(function IslandCapsule({
                   name={user?.displayName || user?.username}
                 />
               </View>
+              {xmas ? <XmasHat box={AVATAR_SIZE} /> : null}
             </Pressable>}
             {!isSignedIn && <HeaderAccountButton action="signup" color="#FFFFFF" />}
           </View>

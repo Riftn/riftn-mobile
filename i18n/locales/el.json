@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} αναρτήσεις"
   },
   "settings": {
+    "christmasDecor": "Χριστουγεννιάτικος στολισμός",
+    "christmasDecorDesc": "Γιορτινά εικονίδια και λαμπάκια έως τις 6 Ιανουαρίου",
     "doubleTapReactionDesc": "Πατήστε δύο φορές μια ανάρτηση για να τη στείλετε. Κρατήστε πατημένο για άλλη αντίδραση.",
     "doubleTapReaction": "Αντίδραση με διπλό πάτημα",
     "loginLook": {
@@ -5420,6 +5422,16 @@
     "sortAZ": "Α έως Ω",
     "sortMostChannels": "Περισσότερα κανάλια",
     "filterThemes": "Θέματα",
+    "filterMovies": "Ταινίες",
+    "filterSports": "Αθλητικά",
+    "themeBusiness": "Επιχειρήσεις",
+    "themeEntertainment": "Ψυχαγωγία",
+    "themeEducation": "Εκπαίδευση",
+    "themeKids": "Παιδικά",
+    "themeMusic": "Μουσική",
+    "themeNews": "Ειδήσεις",
+    "themeReligious": "Θρησκευτικά",
+    "themeOther": "Άλλα",
     "filterCountries": "Χώρες",
     "filterCountry": "Χώρα",
     "title": "TV",

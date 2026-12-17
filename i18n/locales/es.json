@@ -2891,6 +2891,8 @@
     "christmasIntroDesc": "Una intro corta con nieve al abrir la app en diciembre",
     "christmasIntroCountdown": "Se acerca la Navidad...",
     "christmasIntroGreeting": "Felices fiestas",
+    "christmasDecor": "Decoración navideña",
+    "christmasDecorDesc": "Iconos y luces festivos hasta el 6 de enero",
     "activityPrivacy": "Ocultar transacciones de Actividad",
     "activityPrivacyHelp": "Oculta las transacciones pasadas y futuras del feed público de Actividad. Los registros en cadena siguen siendo públicos.",
     "phoneEmailDesc": "Añade un correo para iniciar sesión con tu teléfono o con tu correo."
@@ -4641,6 +4643,14 @@
     "filterYourChannels": "Tus canales",
     "filterMovies": "Películas",
     "filterSports": "Deportes",
+    "themeBusiness": "Negocios",
+    "themeEntertainment": "Entretenimiento",
+    "themeEducation": "Educación",
+    "themeKids": "Infantil",
+    "themeMusic": "Música",
+    "themeNews": "Noticias",
+    "themeReligious": "Religión",
+    "themeOther": "Otros",
     "starChannel": "Añadir {{name}} a Tus canales",
     "unstarChannel": "Quitar {{name}} de Tus canales"
   },

@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} پست"
   },
   "settings": {
+    "christmasDecor": "تزئینات کریسمس",
+    "christmasDecorDesc": "آیکون‌ها و چراغ‌های جشن تا ۶ ژانویه",
     "doubleTapReactionDesc": "برای ارسال این واکنش روی پست دو ضربه بزنید. برای انتخاب واکنش دیگر نگه دارید.",
     "doubleTapReaction": "واکنش با دو ضربه",
     "loginLook": {
@@ -5420,6 +5422,16 @@
     "sortAZ": "الف تا ی",
     "sortMostChannels": "بیشترین کانال",
     "filterThemes": "موضوع‌ها",
+    "filterMovies": "فیلم",
+    "filterSports": "ورزش",
+    "themeBusiness": "کسب‌وکار",
+    "themeEntertainment": "سرگرمی",
+    "themeEducation": "آموزش",
+    "themeKids": "کودک",
+    "themeMusic": "موسیقی",
+    "themeNews": "اخبار",
+    "themeReligious": "مذهبی",
+    "themeOther": "سایر",
     "filterCountries": "کشورها",
     "filterCountry": "کشور",
     "title": "تلویزیون",

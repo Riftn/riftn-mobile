@@ -3253,6 +3253,8 @@
     "postCount_other": "{{count}} inlägg"
   },
   "settings": {
+    "christmasDecor": "Juldekorationer",
+    "christmasDecorDesc": "Festliga ikoner och ljus till och med 6 januari",
     "doubleTapReactionDesc": "Dubbeltryck på ett inlägg för att skicka den. Håll ned för att välja en annan reaktion.",
     "doubleTapReaction": "Dubbeltryck-reaktion",
     "loginLook": {
@@ -5438,6 +5440,16 @@
     "sortAZ": "A till Ö",
     "sortMostChannels": "Flest kanaler",
     "filterThemes": "Teman",
+    "filterMovies": "Filmer",
+    "filterSports": "Sport",
+    "themeBusiness": "Ekonomi",
+    "themeEntertainment": "Underhållning",
+    "themeEducation": "Utbildning",
+    "themeKids": "Barn",
+    "themeMusic": "Musik",
+    "themeNews": "Nyheter",
+    "themeReligious": "Religion",
+    "themeOther": "Övrigt",
     "filterCountries": "Länder",
     "filterCountry": "Land",
     "title": "TV",

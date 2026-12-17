@@ -3275,6 +3275,8 @@
     "postCount_other": "{{count}} פוסטים"
   },
   "settings": {
+    "christmasDecor": "קישוטי חג המולד",
+    "christmasDecorDesc": "אייקונים ואורות חגיגיים עד 6 בינואר",
     "doubleTapReactionDesc": "הקישו פעמיים על פוסט כדי לשלוח את זה. לחצו לחיצה ארוכה כדי לבחור תגובה אחרת.",
     "doubleTapReaction": "תגובה בהקשה כפולה",
     "loginLook": {
@@ -5446,6 +5448,16 @@
     "sortAZ": "א עד ת",
     "sortMostChannels": "הכי הרבה ערוצים",
     "filterThemes": "נושאים",
+    "filterMovies": "סרטים",
+    "filterSports": "ספורט",
+    "themeBusiness": "עסקים",
+    "themeEntertainment": "בידור",
+    "themeEducation": "חינוך",
+    "themeKids": "ילדים",
+    "themeMusic": "מוזיקה",
+    "themeNews": "חדשות",
+    "themeReligious": "דת",
+    "themeOther": "אחר",
     "filterCountries": "מדינות",
     "filterCountry": "מדינה",
     "title": "טלוויזיה",

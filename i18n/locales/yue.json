@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} 個帖子"
   },
   "settings": {
+    "christmasDecor": "聖誕裝飾",
+    "christmasDecorDesc": "節日圖示同燈飾，直至1月6號",
     "doubleTapReactionDesc": "撳兩下帖子就會送出呢個回應。長撳可以揀其他回應。",
     "doubleTapReaction": "撳兩下回應",
     "loginLook": {
@@ -5420,6 +5422,16 @@
     "sortAZ": "A 至 Z",
     "sortMostChannels": "頻道最多",
     "filterThemes": "主題",
+    "filterMovies": "電影",
+    "filterSports": "體育",
+    "themeBusiness": "商業",
+    "themeEntertainment": "娛樂",
+    "themeEducation": "教育",
+    "themeKids": "兒童",
+    "themeMusic": "音樂",
+    "themeNews": "新聞",
+    "themeReligious": "宗教",
+    "themeOther": "其他",
     "filterCountries": "國家/地區",
     "filterCountry": "國家",
     "title": "電視",

@@ -3292,6 +3292,8 @@
     "postCount_other": "{{count}} bài đăng"
   },
   "settings": {
+    "christmasDecor": "Trang trí Giáng sinh",
+    "christmasDecorDesc": "Biểu tượng và đèn lễ hội đến hết ngày 6 tháng 1",
     "doubleTapReactionDesc": "Chạm hai lần vào bài viết để gửi cảm xúc này. Nhấn giữ để chọn cảm xúc khác.",
     "doubleTapReaction": "Bày tỏ cảm xúc bằng chạm hai lần",
     "loginLook": {
@@ -5474,6 +5476,16 @@
     "sortAZ": "A đến Z",
     "sortMostChannels": "Nhiều kênh nhất",
     "filterThemes": "Chủ đề",
+    "filterMovies": "Phim",
+    "filterSports": "Thể thao",
+    "themeBusiness": "Kinh doanh",
+    "themeEntertainment": "Giải trí",
+    "themeEducation": "Giáo dục",
+    "themeKids": "Thiếu nhi",
+    "themeMusic": "Âm nhạc",
+    "themeNews": "Tin tức",
+    "themeReligious": "Tôn giáo",
+    "themeOther": "Khác",
     "filterCountries": "Quốc gia",
     "filterCountry": "Quốc gia",
     "title": "TV",

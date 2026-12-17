@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} siaran"
   },
   "settings": {
+    "christmasDecor": "Hiasan Krismas",
+    "christmasDecorDesc": "Ikon dan lampu perayaan hingga 6 Januari",
     "doubleTapReactionDesc": "Ketik dua kali hantaran untuk menghantar ini. Tahan untuk memilih reaksi lain.",
     "doubleTapReaction": "Reaksi ketik dua kali",
     "loginLook": {
@@ -5676,6 +5678,16 @@
     "sortAZ": "A hingga Z",
     "sortMostChannels": "Saluran terbanyak",
     "filterThemes": "Tema",
+    "filterMovies": "Filem",
+    "filterSports": "Sukan",
+    "themeBusiness": "Perniagaan",
+    "themeEntertainment": "Hiburan",
+    "themeEducation": "Pendidikan",
+    "themeKids": "Kanak-kanak",
+    "themeMusic": "Muzik",
+    "themeNews": "Berita",
+    "themeReligious": "Agama",
+    "themeOther": "Lain-lain",
     "filterCountries": "Negara",
     "filterCountry": "Negara",
     "title": "TV",
