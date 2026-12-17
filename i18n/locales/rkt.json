@@ -3250,6 +3250,8 @@
     "postCount_other": "{{count}} টি পোস্ট"
   },
   "settings": {
+    "doubleTapReactionDesc": "এটি পাঠাতে কোনো পোস্টে ডাবল ট্যাপ করুন। অন্য রিঅ্যাকশন বেছে নিতে চেপে ধরে রাখুন।",
+    "doubleTapReaction": "ডাবল ট্যাপ রিঅ্যাকশন",
     "smsDepositAction": "{{dhb}} টোকেন পাঠাও",
     "smsDialogIntro": "টেক্সট পাঠাতে পয়সা লাগে, তাই এই চ্যানেলটি তোমার ডিহাব টোকেন দিয়ে টপ আপ করা ক্রেডিট চালায়।",
     "smsNotificationsDescReady": "{{phone}}-এ পাঠানো — প্রতিটি {{dhb}} টোকেন, বাকি {{count}}",
@@ -8547,6 +8549,7 @@
     "failed": "একাউন্ট বদলানো গেইল না। প্রাইভেট কী দেখি আবার চেষ্টা করো।"
   },
   "superpowers": {
+    "errors": {"flareFailed": "এই Signal Flare পাঠানো যায়নি", "tooManyRunning": "আপনি একসাথে {{max}}টি বুস্ট চালু বা সারিতে রাখতে পারেন", "matureBlocked": "প্রাপ্তবয়স্ক পোস্ট পাবলিক ফিডে বুস্ট করা যায় না", "ownPostsOnly": "আপনি শুধু নিজের পোস্ট বুস্ট করতে পারেন", "publicOnly": "শুধু পাবলিক পোস্ট বুস্ট করা যায়", "postUnavailable": "এই পোস্টটি উপলব্ধ নয়", "notAvailable": "এই সুপারপাওয়ারটি এখনও উপলব্ধ নয়", "unlocksAt": "{{power}} আনলক হয় {{tier}}-এ", "needsBadge": "SuperPowers-এর জন্য স্টেকিং ব্যাজ লাগবে। আনলক করতে টোকেন স্টেক করুন।", "notificationNoSchedule": "নোটিফিকেশন পাওয়ার সঙ্গে সঙ্গে পাঠানো হয় এবং শিডিউল করা যায় না", "boostsUsedUp": "এই চক্রে আপনি আপনার সব {{total}}টি বুস্ট ব্যবহার করেছেন। আরও পাবেন {{date}} তারিখে।", "flaresUsedUp": "এই চক্রে আপনি আপনার সব {{total}}টি Signal Flare ব্যবহার করেছেন। আরও পাবেন {{date}} তারিখে।", "flareAlreadySent": "আপনি এই পোস্টের জন্য ইতিমধ্যে একটি flare পাঠিয়েছেন", "flareCooldown": "আপনি প্রতি 24 ঘণ্টায় একটি Signal Flare পাঠাতে পারেন"},
     "getDhb": "টোকেন কিনেন",
     "unlocksAt": "খুলে",
     "openToEveryone": "সগারে লাগি খোলা",

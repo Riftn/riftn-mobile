@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} ýazgy"
   },
   "settings": {
+    "doubleTapReactionDesc": "Muny ibermek üçin ýazga iki gezek basyň. Başga reaksiýa saýlamak üçin basyp saklaň.",
+    "doubleTapReaction": "Iki gezek basma reaksiýasy",
     "glass": "Glassy",
     "shortsEnabled": "Gysgaça",
     "shortsEnabledDesc": "Kısa videolar seklini göstirin ve Ev sayfasında Shorts karekodlarını görselleştirin.",
@@ -8394,6 +8396,7 @@
     "failed": "Hasaplary çalşyp bolmady. Hususy açary barlaň we täzeden synanyşyň."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Bu Signal Flare iberilmedi", "tooManyRunning": "Bir wagtda {{max}} güýçlendirme işleýän ýa-da nobatda bolup biler", "matureBlocked": "Ulular üçin ýazgylary köpçülikleýin lenta güýçlendirip bolmaýar", "ownPostsOnly": "Diňe öz ýazgylaryňyzy güýçlendirip bilersiňiz", "publicOnly": "Diňe köpçülikleýin ýazgylary güýçlendirip bolýar", "postUnavailable": "Bu ýazgy elýeterli däl", "notAvailable": "Bu supergüýç entek elýeterli däl", "unlocksAt": "{{power}} {{tier}} derejesinde açylýar", "needsBadge": "SuperPowers üçin staking nyşany gerek. Açmak üçin token stake ediň.", "notificationNoSchedule": "Habarnama güýçleri derrew iberilýär we meýilleşdirip bolmaýar", "boostsUsedUp": "Bu tapgyrda ähli {{total}} güýçlendirmäňizi ulandyňyz. Täzeleri {{date}}.", "flaresUsedUp": "Bu tapgyrda ähli {{total}} Signal Flare-iňizi ulandyňyz. Täzeleri {{date}}.", "flareAlreadySent": "Bu ýazgy üçin eýýäm flare iberdiňiz", "flareCooldown": "Her 24 sagatda bir Signal Flare iberip bilersiňiz"},
     "homePost": "Özüňiziň postuňyzdan sarp ediň — opsiýalar tabşyrygy, soňra güýçlendiriň.",
     "homeGift": "Başga biriniň postuna sarp ediň — opsiýalar tabşyrygy, soňra güýçlendiriň.",
     "homeComment": "Özüňiziň bellikleriňize, başga biriniň mowzugynda sarp ediň.",

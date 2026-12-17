@@ -3147,6 +3147,8 @@
     "postCount_other": "{{count}} 条帖子"
   },
   "settings": {
+    "doubleTapReactionDesc": "双击帖子即可发送此回应。长按可选择其他回应。",
+    "doubleTapReaction": "双击回应",
     "loginLook": {
       "title": "登录界面",
       "desc": "此设备上登录界面中 Riftn 标志和标语的动态效果。",
@@ -8352,6 +8354,7 @@
     "failed": "无法切换账户。请检查私钥后重试。"
   },
   "superpowers": {
+    "errors": {"flareFailed": "无法发送该 Signal Flare", "tooManyRunning": "你最多可同时运行或排队 {{max}} 个助推", "matureBlocked": "成人内容帖子无法助推到公共信息流", "ownPostsOnly": "你只能助推自己的帖子", "publicOnly": "只有公开帖子可以助推", "postUnavailable": "该帖子不可用", "notAvailable": "该超能力暂不可用", "unlocksAt": "{{power}} 在 {{tier}} 解锁", "needsBadge": "SuperPowers 需要质押徽章。质押代币即可解锁。", "notificationNoSchedule": "通知类能力会立即发送，无法定时", "boostsUsedUp": "本周期的 {{total}} 次助推已全部用完。{{date}} 恢复。", "flaresUsedUp": "本周期的 {{total}} 次 Signal Flare 已全部用完。{{date}} 恢复。", "flareAlreadySent": "你已为该帖子发送过 flare", "flareCooldown": "每 24 小时可发送一次 Signal Flare"},
     "homePost": "从你自己的帖子中花费——选项表，然后“推广”。",
     "homeGift": "在别人的帖子中花费——选项表，然后“推广”。",
     "homeComment": "在你自己评论的别人的帖子中花费。",

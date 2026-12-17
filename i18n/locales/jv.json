@@ -3248,6 +3248,8 @@
     "postCount_other": "{{count}} kiriman"
   },
   "settings": {
+    "doubleTapReactionDesc": "Tutul kiriman ping pindho kanggo ngirim iki. Tahan kanggo milih reaksi liyane.",
+    "doubleTapReaction": "Reaksi tutul ping pindho",
     "glass": "Kaca-kaca",
     "shortsEnabled": "Video cekak",
     "shortsEnabledDesc": "Tampilake tab feed Shorts lan baris geser Shorts ing Ngarep.",
@@ -8379,6 +8381,7 @@
     "failed": "Ora bisa ganti akun. Priksa kunci pribadi lan coba maneh."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Ora bisa ngirim Signal Flare kuwi", "tooManyRunning": "Sampeyan bisa duwe {{max}} boost mlaku utawa antri bebarengan", "matureBlocked": "Kiriman diwasa ora bisa di-boost menyang feed umum", "ownPostsOnly": "Sampeyan mung bisa nge-boost kiriman dhewe", "publicOnly": "Mung kiriman umum sing bisa di-boost", "postUnavailable": "Kiriman kuwi ora kasedhiya", "notAvailable": "Superpower kuwi durung kasedhiya", "unlocksAt": "{{power}} kabukak ing {{tier}}", "needsBadge": "SuperPowers butuh lencana staking. Stake token kanggo mbukak.", "notificationNoSchedule": "Kekuwatan notifikasi dikirim langsung lan ora bisa dijadwal", "boostsUsedUp": "Sampeyan wis nggunakake kabeh {{total}} boost ing siklus iki. Tambah maneh ing {{date}}.", "flaresUsedUp": "Sampeyan wis nggunakake kabeh {{total}} Signal Flare ing siklus iki. Tambah maneh ing {{date}}.", "flareAlreadySent": "Sampeyan wis ngirim flare kanggo kiriman kuwi", "flareCooldown": "Sampeyan bisa ngirim siji Signal Flare saben 24 jam"},
     "homePost": "Ginaké saka salah sawijining kirimanmu dhéwé — lembar pilihan, banjur Boost.",
     "homeGift": "Ginaké ing kirimané wong liya — lembar pilihan, banjur Boost.",
     "homeComment": "Ginaké ing komentaré dhéwé, ing utasé wong liya.",

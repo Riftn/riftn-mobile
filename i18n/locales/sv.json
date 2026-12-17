@@ -3252,6 +3252,8 @@
     "postCount_other": "{{count}} inlägg"
   },
   "settings": {
+    "doubleTapReactionDesc": "Dubbeltryck på ett inlägg för att skicka den. Håll ned för att välja en annan reaktion.",
+    "doubleTapReaction": "Dubbeltryck-reaktion",
     "loginLook": {
       "title": "Inloggningsskärm",
       "desc": "Hur Riftn-logotypen och sloganen rör sig på inloggningsskärmen på den här enheten.",
@@ -8421,6 +8423,7 @@
     "failed": "Kunde inte byta konto. Kontrollera den privata nyckeln och försök igen."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Kunde inte skicka den Signal Flare", "tooManyRunning": "Du kan ha {{max}} boostar igång eller i kö samtidigt", "matureBlocked": "Inlägg för vuxna kan inte boostas till det offentliga flödet", "ownPostsOnly": "Du kan bara boosta dina egna inlägg", "publicOnly": "Bara offentliga inlägg kan boostas", "postUnavailable": "Det inlägget är inte tillgängligt", "notAvailable": "Den superkraften är inte tillgänglig än", "unlocksAt": "{{power}} låses upp vid {{tier}}", "needsBadge": "SuperPowers kräver ett staking-märke. Staka tokens för att låsa upp dem.", "notificationNoSchedule": "Aviseringskrafter skickas direkt och kan inte schemaläggas", "boostsUsedUp": "Du har använt alla {{total}} boostar den här perioden. Fler den {{date}}.", "flaresUsedUp": "Du har använt alla {{total}} Signal Flares den här perioden. Fler den {{date}}.", "flareAlreadySent": "Du har redan skickat en flare för det inlägget", "flareCooldown": "Du kan skicka en Signal Flare var 24:e timme"},
     "homePost": "Använd den från ett av dina egna inlägg — alternativmenyn, sedan Boost.",
     "homeGift": "Använd den på någons annans inlägg — alternativmenyn, sedan Boost.",
     "homeComment": "Använd den på din egen kommentar, i någons annans tråd.",

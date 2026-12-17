@@ -3248,6 +3248,8 @@
     "postCount_other": "{{count}} plasings"
   },
   "settings": {
+    "doubleTapReactionDesc": "Dubbeltik 'n plasing om dit te stuur. Hou in om 'n ander reaksie te kies.",
+    "doubleTapReaction": "Dubbeltik-reaksie",
     "glass": "Glasagtig",
     "shortsEnabled": "Kortbroek",
     "shortsEnabledDesc": "Wys die Kortbroek voer oortjie en Kortbroek karousels op die huis.",
@@ -8412,6 +8414,7 @@
     "failed": "Kon nie rekeninge wissel nie. Kontroleer die privaat sleutel en probeer weer."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Kon nie daardie Signal Flare stuur nie", "tooManyRunning": "Jy kan {{max}} boosts gelyktydig aan die gang of in die tou hê", "matureBlocked": "Volwasse plasings kan nie na die openbare stroom geboost word nie", "ownPostsOnly": "Jy kan slegs jou eie plasings boost", "publicOnly": "Slegs openbare plasings kan geboost word", "postUnavailable": "Daardie plasing is nie beskikbaar nie", "notAvailable": "Daardie superkrag is nog nie beskikbaar nie", "unlocksAt": "{{power}} word ontsluit by {{tier}}", "needsBadge": "SuperPowers benodig 'n staking-kenteken. Stake tokens om hulle te ontsluit.", "notificationNoSchedule": "Kennisgewingkragte word onmiddellik gestuur en kan nie geskeduleer word nie", "boostsUsedUp": "Jy het al {{total}} van jou boosts hierdie siklus gebruik. Meer op {{date}}.", "flaresUsedUp": "Jy het al {{total}} van jou Signal Flares hierdie siklus gebruik. Meer op {{date}}.", "flareAlreadySent": "Jy het reeds 'n flare vir daardie plasing gestuur", "flareCooldown": "Jy kan elke 24 uur een Signal Flare stuur"},
     "homePost": "Spandeer dit vanaf een van jou eie plasings — die opsiesblad, dan Versterk.",
     "homeGift": "Spandeer dit op iemand anders se plasing — die opsiesblad, dan Versterk.",
     "homeComment": "Spandeer dit op jou eie opmerking, in iemand anders se draad.",

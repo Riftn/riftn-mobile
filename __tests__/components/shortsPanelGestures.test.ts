@@ -24,7 +24,7 @@ function viewer(overrides: Record<string, unknown> = {}) {
     restorePanStart: { value: { x: 0, y: 0 } }, pagerGesture: {},
     setOverlaysHidden: jest.fn(), setAutoHidden: jest.fn(), resetTapSequence: jest.fn(),
     longPressActiveRef: { current: false }, pickerOpen: { current: false }, closeTray: jest.fn(),
-    commitTapReaction: jest.fn(), showTapReactionAnimation: jest.fn(),
+    commitTapReaction: jest.fn(), showTapReactionAnimation: jest.fn(), doubleTapReaction: () => 'love',
     continuesTapGesture: () => false, lastTapRef: { current: 0 }, tapCountRef: { current: 0 },
     tapTimerRef: { current: null }, singleTapToggledPlaybackRef: { current: false },
     togglePlayPauseRef: { current: jest.fn() }, TAP_GESTURE_WINDOW_MS: 260,
@@ -115,13 +115,13 @@ describe('shorts panel gestures', () => {
     expect(v.togglePlayPauseRef.current).not.toHaveBeenCalled();
   });
 
-  it('a double tap above or below the centre likes and puts the buttons back', () => {
+  it('a double tap above or below the centre sends the double tap reaction and puts the buttons back', () => {
     let tapped = false;
     const v = viewer({ overlaysHidden: false, continuesTapGesture: () => { const again = tapped; tapped = true; return again; } });
     v.handleScreenTap(200, 150);
     v.handleScreenTap(200, 150);
     expect(v.setOverlaysHidden).toHaveBeenLastCalledWith(false);
-    expect(v.showTapReactionAnimation).toHaveBeenCalledWith('like', 200, 150);
+    expect(v.showTapReactionAnimation).toHaveBeenCalledWith('love', 200, 150);
   });
 
   it.each([[40, -1], [370, 1]])('a double tap on a side jumps instead of liking: %s', (x, side) => {

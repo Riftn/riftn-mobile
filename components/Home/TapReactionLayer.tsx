@@ -1,6 +1,7 @@
 import React, { memo, useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View, useWindowDimensions } from "react-native";
 import Icon from "../ui/Icon";
+import { ReactionEmoji } from "./ReactionEmoji";
 import { subscribeTapBursts, type TapBurst } from "../../libs/tap-reaction-layer";
 import { TAP_LIKE_ANIMATION_MS, TAP_LOVE_ANIMATION_MS } from "../../libs/tap-gesture";
 
@@ -70,6 +71,7 @@ const BurstView = memo(function BurstView({ burst, x, y, reduceMotion, onDone }:
 }) {
   const progress = useRef(new Animated.Value(0)).current;
   const love = burst.reaction === "love";
+  const emoji = !love && burst.reaction !== "like";
 
   useEffect(() => {
     const animation = Animated.timing(progress, {
@@ -104,12 +106,16 @@ const BurstView = memo(function BurstView({ burst, x, y, reduceMotion, onDone }:
           ],
         }}
       >
-        <Icon
-          name={love ? "Heart" : "ThumbsUp"}
-          size={love ? 72 : 64}
-          color={love ? "#F43F5E" : "#0EA5E9"}
-          fill={love ? "#F43F5E" : "#0EA5E9"}
-        />
+        {emoji ? (
+          <ReactionEmoji reaction={burst.reaction} animate size={SIZE} textStyle={{ fontSize: 54, lineHeight: SIZE }} />
+        ) : (
+          <Icon
+            name={love ? "Heart" : "ThumbsUp"}
+            size={love ? 72 : 64}
+            color={love ? "#F43F5E" : "#0EA5E9"}
+            fill={love ? "#F43F5E" : "#0EA5E9"}
+          />
+        )}
       </Animated.View>
       {love && !reduceMotion && LOVE_BLOOM.map((spark, index) => (
         <Animated.View

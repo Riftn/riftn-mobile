@@ -2048,6 +2048,8 @@
     "postCount_other": "{{count}} berichten"
   },
   "settings": {
+    "doubleTapReactionDesc": "Tik twee keer op een bericht om deze te sturen. Houd ingedrukt om een andere reactie te kiezen.",
+    "doubleTapReaction": "Reactie met dubbeltikken",
     "cacheCleared": "Cache gewist. Probeer het opnieuw.",
     "clearCache": "Cache wissen",
     "walletScreenLockActive": "Deze wallet gebruikt de schermvergrendeling van je telefoon. Voeg een vingerafdruk of gezichtsontgrendeling toe in je telefooninstellingen om biometrie te gebruiken.",
@@ -7959,6 +7961,7 @@
     "failed": "Kon niet van account wisselen. Controleer de privésleutel en probeer het opnieuw."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Kan die Signal Flare niet versturen", "tooManyRunning": "Je kunt {{max}} boosts tegelijk actief of in de wachtrij hebben", "matureBlocked": "Posts voor volwassenen kunnen niet naar de openbare feed worden geboost", "ownPostsOnly": "Je kunt alleen je eigen posts boosten", "publicOnly": "Alleen openbare posts kunnen worden geboost", "postUnavailable": "Die post is niet beschikbaar", "notAvailable": "Die superkracht is nog niet beschikbaar", "unlocksAt": "{{power}} wordt ontgrendeld bij {{tier}}", "needsBadge": "SuperPowers vereisen een staking-badge. Stake tokens om ze te ontgrendelen.", "notificationNoSchedule": "Meldingskrachten worden direct verstuurd en kunnen niet worden ingepland", "boostsUsedUp": "Je hebt alle {{total}} boosts van deze cyclus gebruikt. Nieuwe op {{date}}.", "flaresUsedUp": "Je hebt alle {{total}} Signal Flares van deze cyclus gebruikt. Nieuwe op {{date}}.", "flareAlreadySent": "Je hebt al een flare voor die post verstuurd", "flareCooldown": "Je kunt elke 24 uur één Signal Flare versturen"},
     "homePost": "Besteed het vanuit een van je eigen berichten — het optiemenu, dan Boost.",
     "homeGift": "Besteed het aan het bericht van iemand anders — het optiemenu, dan Boost.",
     "homeComment": "Besteed het aan je eigen reactie, in de thread van iemand anders.",

@@ -3248,6 +3248,8 @@
     "postCount_other": "{{count}} mga post"
   },
   "settings": {
+    "doubleTapReactionDesc": "I-double tap ang post para ipadala ito. Pindutin nang matagal para pumili ng ibang reaksyon.",
+    "doubleTapReaction": "Reaksyon sa double tap",
     "loginLook": {
       "title": "Screen ng pag-sign in",
       "desc": "Kung paano gumagalaw ang logo at slogan ng Riftn sa screen ng pag-sign in sa device na ito.",
@@ -8445,6 +8447,7 @@
     "failed": "Hindi mapalitan ang account. Pakisuri ang private key at subukang muli."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Hindi maipadala ang Signal Flare na iyon", "tooManyRunning": "Maaari kang magkaroon ng {{max}} boost na tumatakbo o nakapila nang sabay", "matureBlocked": "Hindi maaaring i-boost sa pampublikong feed ang mga post para sa mature", "ownPostsOnly": "Sarili mong mga post lang ang maaari mong i-boost", "publicOnly": "Mga pampublikong post lang ang maaaring i-boost", "postUnavailable": "Hindi available ang post na iyon", "notAvailable": "Hindi pa available ang superpower na iyon", "unlocksAt": "Mau-unlock ang {{power}} sa {{tier}}", "needsBadge": "Kailangan ng SuperPowers ng staking badge. Mag-stake ng tokens para ma-unlock ang mga ito.", "notificationNoSchedule": "Agad ipinapadala ang notification powers at hindi maaaring i-schedule", "boostsUsedUp": "Nagamit mo na ang lahat ng {{total}} boost mo ngayong cycle. Madadagdagan sa {{date}}.", "flaresUsedUp": "Nagamit mo na ang lahat ng {{total}} Signal Flare mo ngayong cycle. Madadagdagan sa {{date}}.", "flareAlreadySent": "Nakapagpadala ka na ng flare para sa post na iyon", "flareCooldown": "Maaari kang magpadala ng isang Signal Flare bawat 24 oras"},
     "homePost": "Gamitin ito mula sa isa sa iyong sariling mga post — ang sheet ng mga opsyon, pagkatapos ay i-Boost.",
     "homeGift": "Gamitin ito sa post ng ibang tao — ang sheet ng mga opsyon, pagkatapos ay i-Boost.",
     "homeComment": "Gamitin ito sa iyong sariling komento, sa thread ng iba.",

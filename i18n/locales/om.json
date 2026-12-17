@@ -3252,6 +3252,8 @@
     "postCount_other": "{{count}} maxxansa"
   },
   "settings": {
+    "doubleTapReactionDesc": "Kana erguuf maxxansa irratti lama tuqi. Deebii biraa filachuuf qabadhu.",
+    "doubleTapReaction": "Deebii lama tuquu",
     "glass": "Glassy jedhamuun beekama",
     "shortsEnabled": "Gabaabduu",
     "shortsEnabledDesc": "Tabii feedii Shorts fi kaaruseelii Shorts fuula jalqabaa irratti argisiisi.",
@@ -8410,6 +8412,7 @@
     "failed": "Akkaawuntii jijjiiruun hin dandaʼamne. Furtuu dhuunfaa mirkaneessii irra deebi'ii yaali."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Signal Flare sana erguun hin danda'amne", "tooManyRunning": "Yeroo tokkotti boost {{max}} hojii irra ykn tarree irra qabaachuu dandeessa", "matureBlocked": "Maxxansoota ga'eessotaa gara feed ummataatti boost gochuun hin danda'amu", "ownPostsOnly": "Maxxansoota kee qofa boost gochuu dandeessa", "publicOnly": "Maxxansoota ummataa qofatu boost ta'uu danda'a", "postUnavailable": "Maxxansi sun hin argamu", "notAvailable": "Humni addaa sun ammallee hin argamu", "unlocksAt": "{{power}} {{tier}} irratti bana", "needsBadge": "SuperPowers mallattoo staking barbaadu. Banuuf token stake godhi.", "notificationNoSchedule": "Humnoonni beeksisaa battalumatti ergamu, sagantaan itti qabamuu hin danda'u", "boostsUsedUp": "Boost kee {{total}} hunda marsaa kana keessatti fayyadamteetta. Kan biraa {{date}}.", "flaresUsedUp": "Signal Flares kee {{total}} hunda marsaa kana keessatti fayyadamteetta. Kan biraa {{date}}.", "flareAlreadySent": "Maxxansa sanaaf duraan flare ergiteetta", "flareCooldown": "Sa'aatii 24 hundaatti Signal Flare tokko erguu dandeessa"},
     "homePost": "Isin keessan irraa barreessitan irraa itti dabalaa — filannoo isheetii, achiin booda dabalaa.",
     "homeGift": "Isin biraa namoota biroon irratti dabarsaa — filannoo isaa, achiin booda Boost godhaa.",
     "homeComment": "Isinuma irratti, suura namoota biroo keessatti.",

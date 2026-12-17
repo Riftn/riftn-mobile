@@ -3252,6 +3252,8 @@
     "postCount_other": "{{count}} پوسټونه"
   },
   "settings": {
+    "doubleTapReactionDesc": "د دې لېږلو لپاره پر پوسټ دوه ځلي ټک وهئ. د بل غبرګون غوره کولو لپاره یې ونیسئ.",
+    "doubleTapReaction": "د دوه ځلي ټکولو غبرګون",
     "glass": "د ګیلیکسي فولډ",
     "shortsEnabled": "کټوټې",
     "shortsEnabledDesc": "په کور کې د لنډ خواړو ټب او لنډ کاروزیلونه وښایاست.",
@@ -8397,6 +8399,7 @@
     "failed": "حسابونه بدل نشول. مهرباني وکړئ شخصي کیلي وګورئ او بیا هڅه وکړئ."
   },
   "superpowers": {
+    "errors": {"flareFailed": "دا Signal Flare ونه لېږل شو", "tooManyRunning": "تاسو کولی شئ په یو وخت کې {{max}} بوسټونه روان یا په کتار کې ولرئ", "matureBlocked": "د لویانو پوسټونه عامه فیډ ته بوسټ نشي کېدای", "ownPostsOnly": "تاسو یوازې خپل پوسټونه بوسټ کولی شئ", "publicOnly": "یوازې عامه پوسټونه بوسټ کېدای شي", "postUnavailable": "دا پوسټ شتون نه لري", "notAvailable": "دا سوپر ځواک لا شتون نه لري", "unlocksAt": "{{power}} په {{tier}} کې خلاصېږي", "needsBadge": "SuperPowers د سټیکینګ بیج ته اړتیا لري. د خلاصولو لپاره ټوکنونه سټیک کړئ.", "notificationNoSchedule": "د خبرتیا ځواکونه سمدستي لېږل کېږي او مهالوېش یې نشي کېدای", "boostsUsedUp": "تاسو د دې دورې ټول {{total}} بوسټونه کارولي دي. نور په {{date}}.", "flaresUsedUp": "تاسو د دې دورې ټول {{total}} Signal Flares کارولي دي. نور په {{date}}.", "flareAlreadySent": "تاسو د دې پوسټ لپاره دمخه flare لېږلی دی", "flareCooldown": "تاسو کولی شئ هر 24 ساعته یو Signal Flare واستوئ"},
     "homePost": "له خپلو پوسټونو څخه یې ولګوئ — د انتخابونو پاڼه، بیا بوسټ.",
     "homeGift": "د بل چا په پوسټ ولګوئ — د انتخابونو پاڼه، بیا بوسټ.",
     "homeComment": "د بل چا په تار کې، په خپل نظر ولګوئ.",

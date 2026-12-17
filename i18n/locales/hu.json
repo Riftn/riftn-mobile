@@ -3274,6 +3274,8 @@
     "postCount_other": "{{count}} bejegyzés"
   },
   "settings": {
+    "doubleTapReactionDesc": "Koppints duplán egy bejegyzésre a küldéséhez. Tartsd lenyomva másik reakció választásához.",
+    "doubleTapReaction": "Dupla koppintásos reakció",
     "glass": "Üveges",
     "shortsEnabled": "Rövidnadrágok",
     "shortsEnabledDesc": "A Shorts hírfolyam lap és a Shorts-sávok megjelenítése a Kezdőlapon.",
@@ -8409,6 +8411,7 @@
     "failed": "Nem sikerült fiókot váltani. Ellenőrizd a privát kulcsot, és próbáld újra."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Nem sikerült elküldeni ezt a Signal Flare-t", "tooManyRunning": "Egyszerre {{max}} boost futhat vagy várakozhat", "matureBlocked": "Felnőtt tartalmú bejegyzések nem boostolhatók a nyilvános hírfolyamba", "ownPostsOnly": "Csak a saját bejegyzéseidet boostolhatod", "publicOnly": "Csak nyilvános bejegyzések boostolhatók", "postUnavailable": "Ez a bejegyzés nem érhető el", "notAvailable": "Ez a szuperképesség még nem érhető el", "unlocksAt": "{{power}} a(z) {{tier}} szinten nyílik meg", "needsBadge": "A SuperPowers-hez staking jelvény kell. Stake-elj tokeneket a feloldásukhoz.", "notificationNoSchedule": "Az értesítési képességek azonnal kimennek, és nem ütemezhetők", "boostsUsedUp": "Ebben a ciklusban felhasználtad mind a(z) {{total}} boostodat. Újabbak: {{date}}.", "flaresUsedUp": "Ebben a ciklusban felhasználtad mind a(z) {{total}} Signal Flare-edet. Újabbak: {{date}}.", "flareAlreadySent": "Ehhez a bejegyzéshez már küldtél flare-t", "flareCooldown": "24 óránként egy Signal Flare-t küldhetsz"},
     "homePost": "Költsd el a saját bejegyzésedből – a beállítások lapon, majd a „Boost”.",
     "homeGift": "Költsd el valaki más bejegyzésére – a beállítások lapon, majd a „Boost”.",
     "homeComment": "Költsd el a saját hozzászólásodra, valaki más témájában.",

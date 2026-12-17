@@ -3245,6 +3245,8 @@
     "nothingTrending": "Nothing dey trend for this window yet."
   },
   "settings": {
+    "doubleTapReactionDesc": "Double tap post to send dis one. Hold am to pick another reaction.",
+    "doubleTapReaction": "Double tap reaction",
     "badgeDelegationEarn": "Stake Riftn tokens to earn badge, and e go come with one slot for every tier wey you climb.",
     "badgeDelegationNoBadge": "Delegation slots dey come with staking badge. Stake Riftn tokens to earn one.",
     "channelSpeedCount": "{{count}} channel(s) dey play for dem own speed.",
@@ -8386,6 +8388,7 @@
     "failed": "We no fit switch account. Abeg check di private key and try again."
   },
   "superpowers": {
+    "errors": {"flareFailed": "E no fit send that Signal Flare", "tooManyRunning": "You fit get {{max}} boosts wey dey run or dey wait for line at once", "matureBlocked": "Mature posts no fit get boost enter public feed", "ownPostsOnly": "Na only your own posts you fit boost", "publicOnly": "Na only public posts fit get boost", "postUnavailable": "That post no dey available", "notAvailable": "That superpower never ready yet", "unlocksAt": "{{power}} go unlock for {{tier}}", "needsBadge": "SuperPowers need staking badge. Stake tokens to unlock dem.", "notificationNoSchedule": "Notification powers dey send sharp sharp, you no fit schedule dem", "boostsUsedUp": "You don use all {{total}} of your boosts this cycle. More go come on {{date}}.", "flaresUsedUp": "You don use all {{total}} of your Signal Flares this cycle. More go come on {{date}}.", "flareAlreadySent": "You don already send flare for that post", "flareCooldown": "You fit send one Signal Flare every 24 hours"},
     "spendFor": "{{power}} wey go last {{minutes}} minutes",
     "anyBadgeHolder": "Anybody dey hold badge go get SuperPowers. Buy Riftn tokens to unlock badge — no need stake.",
     "holdToUnlock": "Buy Riftn tokens to unlock badge and SuperPowers. Anybody dey hold badge go get dem — no need stake.",

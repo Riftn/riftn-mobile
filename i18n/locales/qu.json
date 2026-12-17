@@ -3252,6 +3252,8 @@
     "postCount_other": "{{count}} kaqkuna"
   },
   "settings": {
+    "doubleTapReactionDesc": "Kayta kachanapaq huk willakuyta iskay kutita llamiy. Huk kutichiyta akllanapaq ñit'iykuy.",
+    "doubleTapReaction": "Iskay kuti llamiy kutichiy",
     "glass": "Vidrioyuq",
     "shortsEnabled": "Uchuy videokuna",
     "shortsEnabledDesc": "Shorts feed tab nisqata hinaspa Shorts carousels nisqakunata Home nisqapi qaway.",
@@ -8428,6 +8430,7 @@
     "failed": "Cuentakunata mana tikrayta atikunchu. Clave privadata qhaway hinaspa yapamanta yanay."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Manam chay Signal Flare-ta kachayta atikurqanchu", "tooManyRunning": "Huk kutilla {{max}} boost-kunata purichkaqta utaq suyachkaqta hapiyta atinki", "matureBlocked": "Kuraqkunapaq willakuykunaqa manam llaqta feed-man boost ruwakuyta atinchu", "ownPostsOnly": "Kikiykipa willakuykunallatam boost ruwayta atinki", "publicOnly": "Llaqtapaq willakuykunallam boost ruwakuyta atin", "postUnavailable": "Chay willakuyqa manam kanchu", "notAvailable": "Chay sinchi atiyqa manaraq kanchu", "unlocksAt": "{{power}} {{tier}}-pi kichakun", "needsBadge": "SuperPowers staking unanchata munan. Kichanaykipaq token-kunata stake ruway.", "notificationNoSchedule": "Willakuy atiykunaqa chaylla kachakun, manam pachanpi churakuyta atinchu", "boostsUsedUp": "Kay muyupi llapan {{total}} boost-ykita ña llamk'achirqanki. Astawan {{date}} p'unchawpi.", "flaresUsedUp": "Kay muyupi llapan {{total}} Signal Flares-ykita ña llamk'achirqanki. Astawan {{date}} p'unchawpi.", "flareAlreadySent": "Ña chay willakuypaq flare-ta kacharqanki", "flareCooldown": "Sapa 24 horas huk Signal Flare-ta kachayta atinki"},
     "homePost": "Sut'inmanta llamk'achiy imaymana kaqkunata mask'aspa, chaymantaqa \"Boost\" nisqata akllay.",
     "homeGift": "Huk runap kaqninpi llamk'achiy imaymana kaqkunata mask'aspa, chaymantaqa \"Boost\" nisqata akllay.",
     "homeComment": "Huk runap kaqninpi qhawariqniyki ukhupi llamk'achiy.",

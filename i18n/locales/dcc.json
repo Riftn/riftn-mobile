@@ -3246,6 +3246,8 @@
     "postCount_other": "{{count}} پوسٹس"
   },
   "settings": {
+    "doubleTapReactionDesc": "یہ بھیجنے کے لیے کسی پوسٹ پر ڈبل ٹیپ کریں۔ کوئی اور ری ایکشن چننے کے لیے دبا کر رکھیں۔",
+    "doubleTapReaction": "ڈبل ٹیپ ری ایکشن",
     "glass": "ہلکے پانی کی طرح",
     "shortsEnabled": "شورتس",
     "shortsEnabledDesc": "ہوم پر شارٹس فیڈ ٹیب اور شارٹس کیروسلز دکھائیں۔",
@@ -8365,6 +8367,7 @@
     "failed": "اکاؤنٹ نئیں بدل سکے۔ پرائیویٹ کی چیک کر کے دوبارہ کوشش کرو۔"
   },
   "superpowers": {
+    "errors": {"flareFailed": "یہ Signal Flare نہیں بھیجا جا سکا", "tooManyRunning": "آپ ایک وقت میں {{max}} بوسٹ چلتے ہوئے یا قطار میں رکھ سکتے ہیں", "matureBlocked": "بالغ پوسٹس عوامی فیڈ پر بوسٹ نہیں کی جا سکتیں", "ownPostsOnly": "آپ صرف اپنی پوسٹس بوسٹ کر سکتے ہیں", "publicOnly": "صرف عوامی پوسٹس بوسٹ کی جا سکتی ہیں", "postUnavailable": "یہ پوسٹ دستیاب نہیں ہے", "notAvailable": "یہ سپر پاور ابھی دستیاب نہیں ہے", "unlocksAt": "{{power}} {{tier}} پر ان لاک ہوتا ہے", "needsBadge": "SuperPowers کے لیے اسٹیکنگ بیج ضروری ہے۔ انہیں ان لاک کرنے کے لیے ٹوکن اسٹیک کریں۔", "notificationNoSchedule": "نوٹیفکیشن پاورز فوراً بھیجی جاتی ہیں اور شیڈول نہیں کی جا سکتیں", "boostsUsedUp": "آپ اس سائیکل کے اپنے تمام {{total}} بوسٹ استعمال کر چکے ہیں۔ مزید {{date}} کو۔", "flaresUsedUp": "آپ اس سائیکل کے اپنے تمام {{total}} Signal Flares استعمال کر چکے ہیں۔ مزید {{date}} کو۔", "flareAlreadySent": "آپ اس پوسٹ کے لیے پہلے ہی flare بھیج چکے ہیں", "flareCooldown": "آپ ہر 24 گھنٹے میں ایک Signal Flare بھیج سکتے ہیں"},
     "getDhb": "ٹوکن خریدیں",
     "unlocksAt": "کھلتا ہے",
     "openToEveryone": "سب کے لیے کھلا",

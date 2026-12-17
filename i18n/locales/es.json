@@ -2048,6 +2048,8 @@
     "postCount_other": "{{count}} publicaciones"
   },
   "settings": {
+    "doubleTapReactionDesc": "Toca dos veces una publicación para enviarla. Mantén pulsado para elegir otra reacción.",
+    "doubleTapReaction": "Reacción con doble toque",
     "cacheCleared": "Caché borrada. Inténtalo de nuevo.",
     "clearCache": "Borrar caché",
     "walletScreenLockActive": "Esta cartera usa el bloqueo de pantalla de tu teléfono para verificar. Añade huella o desbloqueo facial en los ajustes del teléfono para usar biometría.",
@@ -7822,6 +7824,7 @@
     "failed": "No se pudo cambiar de cuenta. Revisa la clave privada e inténtalo de nuevo."
   },
   "superpowers": {
+    "errors": {"flareFailed": "No se pudo enviar esa Signal Flare", "tooManyRunning": "Puedes tener {{max}} impulsos activos o en cola a la vez", "matureBlocked": "Las publicaciones para adultos no se pueden impulsar al feed público", "ownPostsOnly": "Solo puedes impulsar tus propias publicaciones", "publicOnly": "Solo se pueden impulsar publicaciones públicas", "postUnavailable": "Esa publicación no está disponible", "notAvailable": "Ese superpoder aún no está disponible", "unlocksAt": "{{power}} se desbloquea en {{tier}}", "needsBadge": "Los SuperPowers necesitan una insignia de staking. Haz staking de tokens para desbloquearlos.", "notificationNoSchedule": "Los poderes de notificación se envían al instante y no se pueden programar", "boostsUsedUp": "Has usado tus {{total}} impulsos de este ciclo. Más el {{date}}.", "flaresUsedUp": "Has usado tus {{total}} Signal Flares de este ciclo. Más el {{date}}.", "flareAlreadySent": "Ya enviaste una flare para esa publicación", "flareCooldown": "Puedes enviar una Signal Flare cada 24 horas"},
     "homePost": "Gástalo desde una de tus propias publicaciones — la hoja de opciones, luego Impulsar.",
     "homeGift": "Gástalo en la publicación de otra persona — la hoja de opciones, luego Impulsar.",
     "homeComment": "Gástalo en tu propio comentario, en el hilo de otra persona.",

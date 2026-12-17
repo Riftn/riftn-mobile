@@ -40,6 +40,7 @@ import {
   type SuperPowerKey,
 } from "../../services/superpower.service";
 import { toastError, toastPromise, toastSuccess } from "../../libs";
+import { superpowerErrorText } from "../../libs/superpower-error-text";
 import SuperPowerIcon from "./SuperPowerIcon";
 import { appLocale } from "../../libs/date.util";
 import BuyDhbSheet from "../Dpay/BuyDhbSheet";
@@ -156,10 +157,18 @@ export default function BoostSheet({
           }
           onClose();
         },
-        // The server writes these sentences for a person to read — "That
-        // account is private and cannot be targeted", "You have used all 2 of
-        // your boosts this cycle". Show its words rather than a generic failure.
-        onError: (error: any) => toastError(error?.message || t("superpowers.boostPostFailed")),
+        // Known server sentences are translated; unknown ones fall back to a translated line.
+        onError: (error: any) =>
+          toastError(
+            superpowerErrorText(
+              error,
+              t,
+              i18n.language,
+              chosen === "signal_flare" || chosen === "harpoon"
+                ? "superpowers.errors.flareFailed"
+                : "superpowers.boostPostFailed",
+            ),
+          ),
       },
     );
   };

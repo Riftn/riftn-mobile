@@ -3252,6 +3252,8 @@
     "postCount_other": "{{count}} pou"
   },
   "settings": {
+    "doubleTapReactionDesc": "Pātohia rua tētahi pānui hei tuku i tēnei. Pupuritia kia kōwhiri i tētahi atu tauhohe.",
+    "doubleTapReaction": "Tauhohe pāto rua",
     "glass": "Glassy",
     "shortsEnabled": "Poto",
     "shortsEnabledDesc": "Whakaatuhia te ripa kai Shorts me nga carousels Shorts i te kaainga.",
@@ -8397,6 +8399,7 @@
     "failed": "Kāore i taea te whakawhiti pūkete. Tirohia te kī tūmataiti, ka ngana anō."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Kāore i taea te tuku i taua Signal Flare", "tooManyRunning": "Ka taea e koe te whai {{max}} boost e rere ana, e tatari ana rānei i te wā kotahi", "matureBlocked": "Kāore e taea te boost i ngā pānui pakeke ki te whāngai tūmatanui", "ownPostsOnly": "Ko ō ake pānui anake ka taea e koe te boost", "publicOnly": "Ko ngā pānui tūmatanui anake ka taea te boost", "postUnavailable": "Kāore taua pānui i te wātea", "notAvailable": "Kāore anō taua mana nui kia wātea", "unlocksAt": "Ka tuwhera a {{power}} ki {{tier}}", "needsBadge": "Me whai tohu staking ngā SuperPowers. Me stake i ngā token hei whakatuwhera i a rātou.", "notificationNoSchedule": "Ka tukuna tonutia ngā mana whakamōhio, ā, kāore e taea te whakarite wā", "boostsUsedUp": "Kua pau i a koe ō boost {{total}} katoa i tēnei huringa. He mea anō hei te {{date}}.", "flaresUsedUp": "Kua pau i a koe ō Signal Flares {{total}} katoa i tēnei huringa. He mea anō hei te {{date}}.", "flareAlreadySent": "Kua tukuna kētia e koe he flare mō taua pānui", "flareCooldown": "Ka taea e koe te tuku kotahi Signal Flare ia 24 haora"},
     "homePost": "Whakamahia mai i tētahi o ō ake whakairinga — te pepa kōwhiringa, kātahi ka Whakanui.",
     "homeGift": "Whakamahia ki te whakairinga a tētahi atu — te pepa kōwhiringa, kātahi ka Whakanui.",
     "homeComment": "Whakamahia ki tō ake kōrero, i roto i te miro a tētahi atu.",

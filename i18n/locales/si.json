@@ -3252,6 +3252,8 @@
     "postCount_other": "{{count}} පළ කිරීම්"
   },
   "settings": {
+    "doubleTapReactionDesc": "මෙය යැවීමට පළ කිරීමක් මත දෙවරක් තට්ටු කරන්න. වෙනත් ප්‍රතිචාරයක් තේරීමට ඔබාගෙන සිටින්න.",
+    "doubleTapReaction": "දෙවරක් තට්ටු කිරීමේ ප්‍රතිචාරය",
     "importProgress": "{{total}} න් {{done}} යොදමින්…",
     "socialLinksDesc": "X, Instagram, TikTok, YouTube, Discord, Telegram",
     "glass": "ග්ලැසියර",
@@ -8410,6 +8412,7 @@
     "failed": "ගිණුම මාරු කළ නොහැකි විය. පුද්ගලික යතුර පරීක්ෂා කර නැවත උත්සාහ කරන්න."
   },
   "superpowers": {
+    "errors": {"flareFailed": "එම Signal Flare එක යැවිය නොහැකි විය", "tooManyRunning": "ඔබට එකවර බූස්ට් {{max}}ක් ක්‍රියාත්මකව හෝ පෝලිමේ තබා ගත හැක", "matureBlocked": "වැඩිහිටි පෝස්ටු පොදු ෆීඩ් එකට බූස්ට් කළ නොහැක", "ownPostsOnly": "ඔබට ඔබේම පෝස්ටු පමණක් බූස්ට් කළ හැක", "publicOnly": "පොදු පෝස්ටු පමණක් බූස්ට් කළ හැක", "postUnavailable": "එම පෝස්ටුව ලබා ගත නොහැක", "notAvailable": "එම සුපිරි බලය තවම ලබා ගත නොහැක", "unlocksAt": "{{power}} {{tier}} හිදී අගුළු හැරේ", "needsBadge": "SuperPowers සඳහා ස්ටේකිං ලාංඡනයක් අවශ්‍යයි. ඒවා අගුළු හැරීමට ටෝකන ස්ටේක් කරන්න.", "notificationNoSchedule": "දැනුම්දීම් බලයන් වහාම යවන අතර කාලසටහන් කළ නොහැක", "boostsUsedUp": "ඔබ මෙම චක්‍රයේ ඔබේ බූස්ට් {{total}}ම භාවිත කර ඇත. තවත් {{date}} දින.", "flaresUsedUp": "ඔබ මෙම චක්‍රයේ ඔබේ Signal Flares {{total}}ම භාවිත කර ඇත. තවත් {{date}} දින.", "flareAlreadySent": "ඔබ දැනටමත් එම පෝස්ටුවට flare එකක් යවා ඇත", "flareCooldown": "ඔබට සෑම පැය 24කට වරක් Signal Flare එකක් යැවිය හැක"},
     "homePost": "ඔබේම පළ කිරීමකින් එය වියදම් කරන්න — විකල්ප පත්‍රිකාව, ඉන්පසු Boost.",
     "homeGift": "අන් අයගේ පළ කිරීමක එය වියදම් කරන්න — විකල්ප පත්‍රිකාව, ඉන්පසු Boost.",
     "homeComment": "අන් අයගේ නූලක, ඔබේම අදහසක එය වියදම් කරන්න.",

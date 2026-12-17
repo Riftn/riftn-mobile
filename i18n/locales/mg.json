@@ -3248,6 +3248,8 @@
     "postCount_other": "{{count}} lahatsoratra"
   },
   "settings": {
+    "doubleTapReactionDesc": "Kitiho indroa ny lahatsoratra hanandefasana ity. Tazony hisafidianana fihetseham-po hafa.",
+    "doubleTapReaction": "Fihetseham-po amin'ny fikitihana indroa",
     "glass": "MiaLouisAmy",
     "shortsEnabled": "Fohy",
     "shortsEnabledDesc": "Asehoy ny tabilao Shorts sy ny karousely Shorts ao amin'ny Pejy fandraisana.",
@@ -8402,6 +8404,7 @@
     "failed": "Tsy afaka nanova kaonty. Jereo ny lakile manokana ary andramo indray."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Tsy afaka nandefa io Signal Flare io", "tooManyRunning": "Afaka manana boost {{max}} mandeha na miandry miaraka ianao", "matureBlocked": "Tsy azo atao boost any amin'ny feed ho an'ny besinimaro ny lahatsoratra ho an'ny olon-dehibe", "ownPostsOnly": "Ny lahatsoratrao ihany no azonao atao boost", "publicOnly": "Ny lahatsoratra ho an'ny besinimaro ihany no azo atao boost", "postUnavailable": "Tsy misy io lahatsoratra io", "notAvailable": "Mbola tsy misy io hery manokana io", "unlocksAt": "Misokatra amin'ny {{tier}} ny {{power}}", "needsBadge": "Mila mari-pamantarana staking ny SuperPowers. Manaova stake token hamohana azy ireo.", "notificationNoSchedule": "Alefa avy hatrany ny herin'ny fampandrenesana ary tsy azo omanina mialoha", "boostsUsedUp": "Efa nampiasainao avokoa ireo boost {{total}} anao tamin'ity tsingerina ity. Hafa indray amin'ny {{date}}.", "flaresUsedUp": "Efa nampiasainao avokoa ireo Signal Flare {{total}} anao tamin'ity tsingerina ity. Hafa indray amin'ny {{date}}.", "flareAlreadySent": "Efa nandefa flare ho an'io lahatsoratra io ianao", "flareCooldown": "Afaka mandefa Signal Flare iray isaky ny 24 ora ianao"},
     "homePost": "Ampiasao amin'ny iray amin'ny lahatsoratrao manokana — ny takelaka safidy, avy eo Boost.",
     "homeGift": "Ampiasao amin'ny lahatsoratry ny olona hafa — ny takelaka safidy, avy eo Boost.",
     "homeComment": "Ampiasao amin'ny fanehoan-kevitrao manokana, ao anaty kofehy an'ny olon-kafa.",

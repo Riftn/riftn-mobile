@@ -3250,6 +3250,8 @@
     "postCount_other": "{{count}} ໂພສ"
   },
   "settings": {
+    "doubleTapReactionDesc": "ແຕະໂພສສອງເທື່ອເພື່ອສົ່ງອັນນີ້. ກົດຄ້າງໄວ້ເພື່ອເລືອກການຕອບສະໜອງອື່ນ.",
+    "doubleTapReaction": "ການຕອບສະໜອງແຕະສອງເທື່ອ",
     "socialLinksDesc": "X, Instagram, TikTok, YouTube, Discord, Telegram",
     "smsPricePerMessage": "ໂທເຄັນ {{dhb}} (${{usd}})",
     "glass": "ແບບແກ້ວ",
@@ -8395,6 +8397,7 @@
     "failed": "ບໍ່ສາມາດສະຫຼັບບັນຊີໄດ້. ກະລຸນາກວດສອບກະແຈສ່ວນຕົວ ແລະ ລອງໃໝ່."
   },
   "superpowers": {
+    "errors": {"flareFailed": "ບໍ່ສາມາດສົ່ງ Signal Flare ນີ້ໄດ້", "tooManyRunning": "ທ່ານສາມາດມີ {{max}} ບູສທີ່ກຳລັງເຮັດວຽກ ຫຼື ລໍຖ້າພ້ອມກັນ", "matureBlocked": "ໂພສສຳລັບຜູ້ໃຫຍ່ບໍ່ສາມາດບູສໄປຫາຟີດສາທາລະນະໄດ້", "ownPostsOnly": "ທ່ານສາມາດບູສໄດ້ສະເພາະໂພສຂອງຕົນເອງ", "publicOnly": "ສາມາດບູສໄດ້ສະເພາະໂພສສາທາລະນະ", "postUnavailable": "ໂພສນີ້ບໍ່ພ້ອມໃຊ້ງານ", "notAvailable": "ພະລັງພິເສດນີ້ຍັງບໍ່ພ້ອມໃຊ້ງານ", "unlocksAt": "{{power}} ປົດລັອກທີ່ {{tier}}", "needsBadge": "SuperPowers ຕ້ອງການປ້າຍ staking. Stake ໂທເຄັນເພື່ອປົດລັອກ.", "notificationNoSchedule": "ພະລັງການແຈ້ງເຕືອນຖືກສົ່ງທັນທີ ແລະ ບໍ່ສາມາດຕັ້ງເວລາໄດ້", "boostsUsedUp": "ທ່ານໄດ້ໃຊ້ບູສທັງໝົດ {{total}} ຄັ້ງໃນຮອບນີ້ແລ້ວ. ເພີ່ມອີກໃນ {{date}}.", "flaresUsedUp": "ທ່ານໄດ້ໃຊ້ Signal Flare ທັງໝົດ {{total}} ຄັ້ງໃນຮອບນີ້ແລ້ວ. ເພີ່ມອີກໃນ {{date}}.", "flareAlreadySent": "ທ່ານໄດ້ສົ່ງ flare ສຳລັບໂພສນີ້ແລ້ວ", "flareCooldown": "ທ່ານສາມາດສົ່ງ Signal Flare ໄດ້ໜຶ່ງຄັ້ງທຸກ 24 ຊົ່ວໂມງ"},
     "homePost": "ໃຊ້ຈາກໂພສຂອງທ່ານເອງ — ແຜ່ນທາງເລືອກ, ຈາກນັ້ນ Boost.",
     "homeGift": "ໃຊ້ໃນໂພສຂອງຄົນອື່ນ — ແຜ່ນທາງເລືອກ, ຈາກນັ້ນ Boost.",
     "homeComment": "ໃຊ້ໃນຄຳເຫັນຂອງທ່ານເອງ, ໃນກະທູ້ຂອງຄົນອື່ນ.",
