@@ -6432,6 +6432,7 @@
     "requestSeeIt": "Lásd a Builden"
   },
   "comments": {
+    "attachUploadFailed": "Nem sikerült csatolni a fájlt. Ellenőrizd a kapcsolatot, és próbáld újra.",
     "reportComment": "Megjegyzés jelentése",
     "reportCommentTitle": "Hozzászólás jelentése",
     "reportCommentDescription": "Mondd el, mi a baj ezzel a hozzászólással, és moderátoraink átnézik.",
@@ -10537,6 +10538,8 @@
     "costsNote": "Riftn tokenekben fizetve, egyszer, a köteg indulása előtt. A badge birtokosok kevesebbet fizetnek — a kedvezményed a megadott árhoz igazodik. Ha egy videó nem importálható, annak megosztása jóváíródik a következő migrációdhoz."
   },
   "calls": {
+    "reconnecting": "Újracsatlakozás...",
+    "ringing": "Kicseng...",
     "voiceCall": "Riftn hanghívás",
     "videoCall": "Riftn videohívás",
     "incoming": "Bejövő hívás",

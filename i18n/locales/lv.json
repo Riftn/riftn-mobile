@@ -6420,6 +6420,7 @@
     "requestSeeIt": "Skatīt sadaļā Izveidot"
   },
   "comments": {
+    "attachUploadFailed": "Neizdevās pievienot failu. Pārbaudi savienojumu un mēģini vēlreiz.",
     "reportComment": "Ziņot par komentāru",
     "reportCommentTitle": "Ziņot par šo komentāru",
     "reportCommentDescription": "Pastāstiet mums, kas nav kārtībā ar šo komentāru, un mūsu moderatori to pārskatīs.",
@@ -10518,6 +10519,8 @@
     "costsNote": "Samaksāts Riftn žetonos, vienreiz, pirms sākas partija. Badge turētāji maksā mazāk — jūsu atlaide tiek piemērota piedāvājumam. Ja video nevar importēt, tā daļa tiek ieskaitīta atpakaļ jūsu nākamajai migrācijai."
   },
   "calls": {
+    "reconnecting": "Atkārtoti savienojas...",
+    "ringing": "Zvana...",
     "voiceCall": "Riftn balss zvans",
     "videoCall": "Riftn videozvans",
     "incoming": "Ienākošais zvans",

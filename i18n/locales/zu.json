@@ -6433,6 +6433,7 @@
     "requestSeeIt": "Bheka kuyo kuYakha"
   },
   "comments": {
+    "attachUploadFailed": "Ayikwazanga ukunamathisela lelo fayela. Hlola ukuxhumana kwakho bese uzama futhi.",
     "reportComment": "Bika ukuphawula",
     "reportCommentTitle": "Bika lokhu kuphawula",
     "reportCommentDescription": "Sitshele ukuthi yini engalungile ngalokhu kuphawula futhi abamenenja bethu bazoyibuyekeza.",
@@ -10531,6 +10532,8 @@
     "costsNote": "Amathokheni we-Riftn, kanye, ngaphambi kokuba iqembu liqale. Abanikazi bamabheji bakhokha kancane - isaphulelo sakho sisetshenziswa ku-quote. Uma ividiyo ingalethwa, isabelo sayo sibuyiselwa ku-migration yakho elandelayo."
   },
   "calls": {
+    "reconnecting": "Ixhuma kabusha...",
+    "ringing": "Iyakhala...",
     "voiceCall": "Ucingo lwezwi lwe-Riftn",
     "videoCall": "Ucingo lwevidiyo lwe-Riftn",
     "incoming": "Ucingo olungenayo",

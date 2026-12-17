@@ -6430,6 +6430,7 @@
     "requestSeeIt": "በBuild ላይ ይመልከቱት"
   },
   "comments": {
+    "attachUploadFailed": "ያንን ፋይል ማያያዝ አልተቻለም። ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።",
     "reportComment": "አስተያየት ሪፖርት ያድርጉ",
     "reportCommentTitle": "ይህንን አስተያየት ሪፖርት ያድርጉ",
     "reportCommentDescription": "በዚህ አስተያየት ላይ ምን ስህተት እንዳለ ይንገሩን እና አስተባባሪዎቻችን ይገመግሙታል ።",
@@ -10536,6 +10537,8 @@
     "costsNote": "በRiftn ማስመሰያዎች ተከፍሏል፣ አንድ ጊዜ፣ ከመጀመሩ በፊት። የባጅ ባለቤቶች ይቀንሳሉ — ቅናሽዎ በቀጠሮው ላይ ይተገበራል። ቪዲዮ ማስመጣት ካልቻለ፣ ድርሻው ወደ ቀጣዩ ፍልሰትዎ ይመለሳል።"
   },
   "calls": {
+    "reconnecting": "እንደገና በመገናኘት ላይ...",
+    "ringing": "እየደወለ ነው...",
     "voiceCall": "Riftn የድምፅ ጥሪ",
     "videoCall": "Riftn የቪዲዮ ጥሪ",
     "incoming": "ገቢ ጥሪ",

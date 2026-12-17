@@ -15,6 +15,8 @@ const VoiceCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
     currentCall,
     isConnecting,
     isRinging,
+    peerReached,
+    isReconnecting,
     isMuted,
     isSpeakerOn,
     endCall,
@@ -34,8 +36,10 @@ const VoiceCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
   if (!isVisible || isMinimized) return null;
 
   const status = isRinging
-    ? t("calls.calling")
-    : isConnecting
+    ? t(peerReached ? "calls.ringing" : "calls.calling")
+    : isReconnecting
+      ? t("calls.reconnecting")
+      : isConnecting
       ? t("calls.connecting")
       : <CallDuration fallback="00:00" />;
 

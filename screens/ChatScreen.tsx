@@ -89,6 +89,8 @@ import AssistantDmButtons from "../components/DM/AssistantDmButtons";
 import { isAssistantAddress } from "../libs/assistant";
 import ChatMenu from "../components/Chat/ChatMenu";
 import { ChatBackgroundEditor, ChatBackgroundLayer } from "../components/DM/ChatBackground";
+import ChatBubbleColorSheet from "../components/DM/ChatBubbleColorSheet";
+import { CHAT_BUBBLE_HEX, useChatBubbleColor } from "../libs/chat-bubble-color";
 import WhenOpened from "../components/ui/WhenOpened";
 import { translateDmAndAbove } from "../libs/dm-translation-store";
 import ConfirmBlockModal from "../components/common/ConfirmBlockModal";
@@ -382,6 +384,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   // Menu / block
   const [menuVisible, setMenuVisible] = useState(false);
   const [backgroundOpen, setBackgroundOpen] = useState(false);
+  const [bubbleColorOpen, setBubbleColorOpen] = useState(false);
   const [searchVisible, setSearchVisible] = useState(false);
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [confirmMode, setConfirmMode] = useState<"block" | "unblock">("block");
@@ -425,6 +428,8 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
 
 
   const currentConvId = convId || createdConvIdRef.current;
+  const bubbleColor = useChatBubbleColor(currentConvId ? String(currentConvId) : null);
+  const mineColor = bubbleColor ? CHAT_BUBBLE_HEX[bubbleColor] : null;
   const isChatFocused = useIsFocused();
   // A push for this chat stays quiet while it is on screen (push.service).
   useFocusEffect(
@@ -2527,6 +2532,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
             decrypting={item.undecryptable && e2eeRetrying}
             onDecrypt={item.undecryptable ? () => void retryEncryption(item._id) : undefined}
             isMine={mine}
+            mineColor={mineColor}
             groupFirst={!joins(older, item)}
             groupLast={!joins(item, newer)}
             onLongPress={onLongPressMessage}
@@ -2574,7 +2580,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         </View>
       );
     },
-    [isMine, messageList, onLongPressMessage, handleSwipeToReply, handleCameraReply, handleReplyPress, openVideo, peer.address, highlightedId, undecryptableRuns, expandUnreadable, retryEncryption, e2eeRetrying, address, toggleReaction, unreadAnchor, picking, pickedMsgs, togglePick],
+    [isMine, mineColor, messageList, onLongPressMessage, handleSwipeToReply, handleCameraReply, handleReplyPress, openVideo, peer.address, highlightedId, undecryptableRuns, expandUnreadable, retryEncryption, e2eeRetrying, address, toggleReaction, unreadAnchor, picking, pickedMsgs, togglePick],
   );
 
   // The temp id a line was drawn under stays its key after the send lands.
@@ -2663,6 +2669,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               onToggleTranslateOut={canTranslateOut ? () => void onToggleTranslateOut() : undefined}
               translateOut={translateOutOn}
               onBackground={currentConvId && address ? () => setBackgroundOpen(true) : undefined}
+              onBubbleColor={currentConvId ? () => setBubbleColorOpen(true) : undefined}
               onSearchChat={onSearchChat}
               onToggleFreeAccess={myDmStatus?.perMessageFee && myDmStatus.perMessageFee > 0 ? onToggleFreeAccess : undefined}
               peerHasFreeAccess={
@@ -2689,6 +2696,16 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
             current={chatBackground}
             walletAddress={address}
             onSave={(background) => (currentConvId ? updateChatPref(String(currentConvId), { background }) : undefined)}
+          />
+        )}
+      </WhenOpened>
+
+      <WhenOpened open={bubbleColorOpen && !!currentConvId}>
+        {() => (
+          <ChatBubbleColorSheet
+            chatId={String(currentConvId)}
+            visible={bubbleColorOpen}
+            onClose={() => setBubbleColorOpen(false)}
           />
         )}
       </WhenOpened>

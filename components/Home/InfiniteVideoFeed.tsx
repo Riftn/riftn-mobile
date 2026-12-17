@@ -43,6 +43,7 @@ import FeedCardSkeleton from "../Feed/FeedCardSkeleton";
 import { FeedSplitCommentsContext, type FeedSplitComments } from "./feedSplitComments";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
 import Icon from "../ui/Icon";
+import { homeRecoveryDelay } from "../../libs/homeRecoveryDelay";
 import { useTranslation } from "react-i18next";
 import useNewPostsSignal, { feedRowId } from "../../hooks/useNewPostsSignal";
 import { setNewPostsBead } from "../../libs/new-posts-bead";
@@ -689,6 +690,9 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     queryKey,
     queryFn: async ({ pageParam }) => {
       const response = await getUnifiedFeed({ ...(params || {}), limit: pageSize, page: pageParam });
+      if (response.status === false || !Array.isArray(response.result)) {
+        throw new Error("Invalid Home feed response");
+      }
       // Merging walks every cached feed page of every mounted list. The rows
       // this page renders are fresh already; the other lists can wait until the
       // finger is off the screen.
@@ -697,6 +701,15 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
       return response;
     },
     initialPageParam: 1,
+    refetchIntervalInBackground: false,
+    refetchInterval: active && isFocused && surfaceActive ? ({ state }) => {
+      const hasRows = !!state.data?.pages.some(page => page.result.length > 0);
+      if (hasRows) return false;
+      // Recheck a cached empty first page briefly. Never keep polling a
+      // successful empty result, including a filter with no matches.
+      if (state.status === "success" && state.dataUpdateCount < 4) return 3000;
+      return homeRecoveryDelay(state.status === "error", hasRows, state.errorUpdateCount);
+    } : false,
     getNextPageParam: (lastPage, _allPages, lastPageParam) => {
       return nextFeedPage(lastPage, lastPageParam, pageSize);
     },

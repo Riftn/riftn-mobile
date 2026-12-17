@@ -6402,6 +6402,7 @@
     "requestSeeIt": "Consulta-ho a Build"
   },
   "comments": {
+    "attachUploadFailed": "No s'ha pogut adjuntar el fitxer. Comprova la connexió i torna-ho a provar.",
     "reportComment": "Denuncia el comentari",
     "reportCommentTitle": "Denuncia aquest comentari",
     "reportCommentDescription": "Explica'ns què passa amb aquest comentari i els nostres moderadors ho revisaran.",
@@ -10508,6 +10509,8 @@
     "costsNote": "Pagat en toquens Riftn, una vegada, abans que comenci el lot. Els titulars de distintius paguen menys: el teu descompte s'aplica a la cotització. Si un vídeo no es pot importar, la seva part es reemborsarà per a la teva propera migració."
   },
   "calls": {
+    "reconnecting": "Reconnectant...",
+    "ringing": "Trucant...",
     "voiceCall": "Trucada de veu Riftn",
     "videoCall": "Videoconferència Riftn",
     "incoming": "Trucada entrant",

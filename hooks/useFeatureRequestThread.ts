@@ -12,6 +12,7 @@
  */
 import { ensureAiConsent, hasAiConsent } from "../libs/ai-consent";
 import { useEffect } from "react";
+import { Image } from "react-native";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../services/supabase";
@@ -227,6 +228,26 @@ export function useFeatureRequestThread(featureRequestId: string | null, private
   });
 }
 
+/** Marks an error as the attachment failing, not the comment. */
+const ATTACHMENT_FAILED = "attachmentUploadFailed";
+
+/**
+ * Full-size phone screenshots run to several MB, which is where storage
+ * starts answering 500. Shrink a photo the way post photos are before it goes.
+ */
+async function shrinkPhoto(uri: string, mimeType: string | undefined): Promise<{ uri: string; mimeType: string | undefined }> {
+  try {
+    const size = await new Promise<{ width: number; height: number }>((resolve) =>
+      Image.getSize(uri, (width, height) => resolve({ width, height }), () => resolve({ width: 0, height: 0 })),
+    );
+    const { prepareImageForUpload } = await import("../libs/assets.util");
+    const out = await prepareImageForUpload({ uri, mimeType, width: size.width, height: size.height });
+    return { uri: out.uri, mimeType: out.mimeType || mimeType };
+  } catch {
+    return { uri, mimeType };
+  }
+}
+
 /** Put one attachment in the shared `feature-media` bucket and return its URL. */
 async function uploadAttachment(media: MediaAttachment, wallet: string): Promise<{
   url: string;
@@ -235,16 +256,24 @@ async function uploadAttachment(media: MediaAttachment, wallet: string): Promise
 }> {
   if (media.type === "gif") return { url: media.url, type: "gif", duration: null };
   const fallback = media.type === "image" ? "jpg" : media.type === "video" ? "mp4" : "m4a";
-  const mimeType = "mimeType" in media ? media.mimeType : undefined;
+  let uri = media.uri;
+  let mimeType = "mimeType" in media ? media.mimeType : undefined;
+  if (media.type === "image") ({ uri, mimeType } = await shrinkPhoto(uri, mimeType));
   const fileName = media.type === "audiofile" ? media.name : undefined;
-  const ext = fileExtension({ uri: media.uri, mimeType, fileName }, fallback);
+  const ext = fileExtension({ uri, mimeType, fileName }, fallback);
   const path = `${wallet}/comment-${Date.now()}.${ext}`;
-  const url = await uploadLocalFileToBucket({
-    bucket: "feature-media",
-    path,
-    uri: media.uri,
-    contentType: mimeType || contentTypeForExtension(ext, media.type === "image" ? "image/jpeg" : "application/octet-stream"),
-  });
+  let url: string;
+  try {
+    url = await uploadLocalFileToBucket({
+      bucket: "feature-media",
+      path,
+      uri,
+      contentType: mimeType || contentTypeForExtension(ext, media.type === "image" ? "image/jpeg" : "application/octet-stream"),
+    });
+  } catch (error) {
+    log.warn("Comment attachment upload failed:", error);
+    throw Object.assign(new Error(error instanceof Error ? error.message : String(error)), { code: ATTACHMENT_FAILED });
+  }
   if (media.type === "image") return { url, type: "image", duration: null };
   if (media.type === "video") return { url, type: "video", duration: null };
   if (media.type === "audio") return { url, type: "voice", duration: Math.max(1, Math.round(media.durationMs / 1000)) };
@@ -399,6 +428,10 @@ export function useFeatureThreadActions(featureRequestId: string, feature: { tit
     },
     onError: (error) => {
       log.error("Post comment failed:", error);
+      if ((error as { code?: string } | null)?.code === ATTACHMENT_FAILED) {
+        toastError(t("comments.attachUploadFailed"));
+        return;
+      }
       toastError(error, t("copy.791ab06be905", { defaultValue: "Failed to post comment" }));
     },
   });

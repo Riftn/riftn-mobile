@@ -6470,6 +6470,7 @@
     "requestSeeIt": "빌드에서 보기"
   },
   "comments": {
+    "attachUploadFailed": "파일을 첨부하지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.",
     "reportComment": "댓글 신고",
     "reportCommentTitle": "이 댓글 신고하기",
     "reportCommentDescription": "이 댓글에 어떤 문제가 있는지 알려주시면 운영자가 검토할 것입니다.",
@@ -10655,6 +10656,8 @@
     "costsNote": "Riftn 토큰으로 결제, 배치 시작 전에 한 번. 배지 보유자는 더 적게 지불합니다 — 할인율이 견적에 적용됩니다. 동영상을 가져올 수 없는 경우 해당 공유 금액은 다음 마이그레이션으로 크레딧됩니다."
   },
   "calls": {
+    "reconnecting": "다시 연결하는 중...",
+    "ringing": "신호가 가는 중...",
     "voiceCall": "Riftn 음성 통화",
     "videoCall": "Riftn 영상 통화",
     "incoming": "수신 전화",
