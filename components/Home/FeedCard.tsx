@@ -139,6 +139,7 @@ import { useTranslation as useCopy } from "react-i18next";
 import { useImageTranslation } from "../../hooks/useImageTranslation";
 import { useKeyedState } from "../../hooks/useItemState";
 import { clampAspect, rememberVideoAspect, useMediaAspect } from "../../hooks/useMediaAspect";
+import { CINEMATIC_PHONE_MAX_WIDTH } from "../../hooks/useCinematicPhone";
 import { useFeedFrameAspect } from "../../hooks/useFeedFrameAspect";
 import { isTabletPortraitFeed } from "../../libs/tablet-portrait-feed";
 import { resolveViewCount } from "../../libs/numbers.util";
@@ -1842,12 +1843,13 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // A Music chart pick spans the chart's width at the video's own shape, like web.
   const tabletVideoWidth = desk ? SCREEN_WIDTH - 2 * FEED_SIDE
     : tabletPortrait ? Math.min((tabletColumnWidth - 24) * 0.44, SCREEN_HEIGHT * 0.65 * tabletAspect) : undefined;
-  // Video and live carry the author and buttons over the picture; a photo
-  // gets a plain header row above it instead, and nothing over it.
+  // Keep creator actions outside phone video frames, including reposts.
+  const phoneVideoRow = cinematicMedia && Math.min(SCREEN_WIDTH, SCREEN_HEIGHT) <= CINEMATIC_PHONE_MAX_WIDTH
+    && (contentType === "video" || contentType === "short");
   const measuredFirstVideoAspect = useMediaAspect(cinematicMedia && topChromeInset > 0 && isVideo ? thumbnail : null,
     tokenId, undefined, storedAspect, storedAspectShown);
   const firstVideoAspect = useFeedFrameAspect(`video:${tokenId ?? thumbnail}`, measuredFirstVideoAspect, isVisible, cinematicMedia && topChromeInset > 0 && isVideo && !immersive);
-  const firstVideoHeaderAbove = cinematicMedia && topChromeInset > 0 && isVideo && firstVideoAspect >= 1;
+  const firstVideoHeaderAbove = !phoneVideoRow && cinematicMedia && topChromeInset > 0 && isVideo && firstVideoAspect >= 1;
   const chipOverMedia = cinematicMedia && contentType !== "image" && !firstVideoHeaderAbove;
   // Match the landing video: only the first photo puts its identity below media.
   const firstImageHeaderBelow = cinematicMedia && contentType === "image" && topChromeInset > 0;
@@ -1864,9 +1866,9 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // The first post keeps the top of its picture clear under the capsule: its
   // author and buttons move to the bottom of the media instead, and badges
   // sit just under the capsule.
-  const firstVideoHeaderBelow = chipOverMedia && leadInset > 0 && (contentType === "video" || contentType === "short");
+  const videoHeaderBelow = chipOverMedia && (phoneVideoRow || leadInset > 0) && (contentType === "video" || contentType === "short");
   const chipAtBottom = chipOverMedia && leadInset > 0;
-  const mediaBand = chipAtBottom ? leadInset + 8 : CINEMATIC_TOP_BAND;
+  const mediaBand = phoneVideoRow ? 0 : chipAtBottom ? leadInset + 8 : CINEMATIC_TOP_BAND;
   // The player's own buttons, folded into one tools menu on the card.
   const [mediaTools, setMediaTools] = useState<MediaTool[] | null>(null);
   const [toolsOpen, setToolsOpen] = useKeyedState(postKey, false);
@@ -1878,13 +1880,13 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     () => (cinematicMedia
       ? {
           topInset: chipOverMedia ? mediaBand : 0,
-          controlsTop: firstVideoHeaderBelow || firstVideoHeaderAbove ? 6 : undefined,
-          bottomInset: chipAtBottom && !firstVideoHeaderBelow ? bottomBand : 0,
-          setTools: chipOverMedia && !firstVideoHeaderBelow ? setMediaTools : undefined,
+          controlsTop: videoHeaderBelow || firstVideoHeaderAbove ? 6 : undefined,
+          bottomInset: chipAtBottom && !videoHeaderBelow ? bottomBand : 0,
+          setTools: chipOverMedia && !videoHeaderBelow ? setMediaTools : undefined,
           setBarUp: chipAtBottom ? setMediaBarUp : undefined,
         }
       : null),
-    [cinematicMedia, chipOverMedia, chipAtBottom, firstVideoHeaderBelow, firstVideoHeaderAbove, mediaBand, bottomBand, setMediaBarUp],
+    [cinematicMedia, chipOverMedia, chipAtBottom, videoHeaderBelow, firstVideoHeaderAbove, mediaBand, bottomBand, setMediaBarUp],
   );
   // Media that already spans the screen: square, no top gap.
   const edgeMedia = immersive || cinematicMedia;
@@ -3227,11 +3229,11 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           </>
         ) : cinematicMedia ? (
           // Raised while the tools menu is open so it hangs over the caption.
-          <View style={{ backgroundColor: "#000", zIndex: toolsOpen ? 10 : 0 }}>
+          <View style={{ backgroundColor: "#000", paddingTop: phoneVideoRow && firstVideoAspect >= 1 ? leadInset : 0, zIndex: toolsOpen ? 10 : 0 }}>
             <FeedBleedContext.Provider value={feedBleed}>
               {renderContent()}
             </FeedBleedContext.Provider>
-            {!chipAtBottom && (contentType === "video" || contentType === "short") && (
+            {!videoHeaderBelow && !chipAtBottom && (contentType === "video" || contentType === "short") && (
               <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0.38)", "transparent"]}
                 style={{ position: "absolute", top: 0, left: 0, right: 0, height: 112 }} />
             )}
@@ -3242,7 +3244,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                 chipAtBottom
                   ? [styles.cinematicBottom, mediaBarUp && styles.cinematicBottomLifted]
                   : styles.cinematicTop,
-                firstVideoHeaderBelow && { position: "relative", left: 0, right: 0, bottom: 0, alignItems: "center", paddingHorizontal: CINEMATIC_TEXT_INSET, paddingTop: 10 },
+                videoHeaderBelow && { position: "relative", left: 0, right: 0, bottom: 0, alignItems: "center", paddingHorizontal: CINEMATIC_TEXT_INSET, paddingTop: 10 },
               ]}
             >
               <CinematicAuthorChip
@@ -3254,10 +3256,10 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                 meta={username ? `@${username.replace(/^@/, "")}` : ""}
                 onPress={handleUserPress}
               />
-              <View pointerEvents="box-none" style={chipAtBottom ? styles.cinematicBareButtons : styles.cinematicButtons}>
-                {isHidden && <CinematicIconButton icon="EyeOff" label={t("settings.hiddenOption")} bare={chipAtBottom} />}
-                {isOwnerPost && isSignedIn && tokenId != null && (firstVideoHeaderBelow || (contentType !== "video" && contentType !== "short")) && (
-                  <CinematicIconButton icon="Zap" label={t("feedCard.boostPost")} onPress={handleBoostPress} bare={chipAtBottom} />
+              <View pointerEvents="box-none" style={videoHeaderBelow || chipAtBottom ? styles.cinematicBareButtons : styles.cinematicButtons}>
+                {isHidden && <CinematicIconButton icon="EyeOff" label={t("settings.hiddenOption")} bare={videoHeaderBelow || chipAtBottom} />}
+                {isOwnerPost && isSignedIn && tokenId != null && (videoHeaderBelow || (contentType !== "video" && contentType !== "short")) && (
+                  <CinematicIconButton icon="Zap" label={t("feedCard.boostPost")} onPress={handleBoostPress} bare={videoHeaderBelow || chipAtBottom} />
                 )}
                 {mediaTools && mediaTools.length > 0 && (
                   <CinematicIconButton
@@ -3265,10 +3267,10 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                     label={t("settings.title")}
                     active={toolsOpen}
                     onPress={() => setToolsOpen(!toolsOpen)}
-                    bare={chipAtBottom}
+                    bare={videoHeaderBelow || chipAtBottom}
                   />
                 )}
-                {firstVideoHeaderBelow && (
+                {videoHeaderBelow && (
                   <CinematicIconButton icon="EllipsisVertical" label={t("player.moreOptions")} onPress={handleOpenOptions} bare alignEnd />
                 )}
               </View>
@@ -3356,7 +3358,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           </View>
         )}
         <View style={{ paddingHorizontal: CINEMATIC_TEXT_INSET }}>
-          {chipOverMedia && !firstVideoHeaderBelow ? (
+          {chipOverMedia && !videoHeaderBelow ? (
             // Options sit off the picture, at the top right of the caption,
             // inset from the edge like the text is on the left.
             <View style={[styles.captionOptions, { width: undefined, flexDirection: "row", alignItems: "center" }]}>
@@ -3380,7 +3382,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                 onPress={disablePress ? undefined : handleCaptionPress}
                 onHold={holdMenu}
               >
-                <View style={[{ paddingTop: 10 }, chipOverMedia && !firstVideoHeaderBelow && [styles.captionBesideOptions, (contentType === "video" || contentType === "short") && isOwnerPost && isSignedIn && tokenId != null && { paddingRight: 64 }]]}>
+                <View style={[{ paddingTop: 10 }, chipOverMedia && !videoHeaderBelow && [styles.captionBesideOptions, (contentType === "video" || contentType === "short") && isOwnerPost && isSignedIn && tokenId != null && { paddingRight: 64 }]]}>
                   <FeedCaption
                     tapExpand={captionTapExpand} resetKey={postKey}
                     statsTokenId={tokenId}
