@@ -144,7 +144,7 @@ const SKINS: Partial<Record<AppThemeName, ThemeSkin>> = {
     ...glass,
     page: '#071423',
     // The tab pill takes the bentos' own frost, not a thinner darker veil.
-    tint: { pill: .15, card: .10, cardAlpha: .64, pillAlpha: .64 },
+    tint: { pill: .15, card: .10, cardAlpha: .45, pillAlpha: .45 },
     card: {
       ...glass.card, backgroundColor: 'rgba(9,26,44,0.82)',
       borderColor: 'rgba(185,227,255,0.19)', borderTopColor: 'rgba(222,246,255,0.36)',
@@ -350,6 +350,18 @@ const SKINS: Partial<Record<AppThemeName, ThemeSkin>> = {
     brackets: null,
     mono: false,
   },
+};
+
+// Scroller Light keeps Scroller's chrome, written dark like every screen: the
+// light colour pass (libs/jsx/tone.js) turns its greys around as they render.
+// Pure black is the one value that pass keeps (it reads as a media well), so
+// the page and the bottom bar move a few steps off it (the pass keeps
+// anything at or under #020202) to come out white.
+SKINS['scroller-light'] = {
+  ...SKINS.scroller!,
+  page: '#030303',
+  barFill: { backgroundColor: '#030303' },
+  barBorder: { borderRadius: 0, borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.09)' },
 };
 
 /** The active theme's skin, or null for `system` and `minimal`. */

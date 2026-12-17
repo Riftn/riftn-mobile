@@ -8,6 +8,7 @@ import { useTranslation as usePostTranslation } from "../../hooks/useTranslation
 import { usePoll } from "../../hooks/usePolls";
 import { useFeedSurfaceActive } from "../../libs/visualActivity";
 import Icon from "../ui/Icon";
+import { PostLikeIcon } from "../ui/PostLikeIcon";
 import { useAppTheme } from "../../context/ThemeContext";
 import { resolveContentType } from "../Home/FeedCard";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
@@ -320,7 +321,7 @@ function PosterTile({ frame, cover, pinChip, views, ownerHold, onHold, isVisible
       <Text numberOfLines={5} style={[styles.words, { color: ink }]}>{words}</Text>
       <View style={styles.stats}>
         <View style={styles.stat}><Icon name="MessageSquare" size={10} color={sub} /><Text style={[styles.meta, { color: sub }]}>{formatCompactNumber(item.commentCount ?? 0)}</Text></View>
-        <View style={styles.stat}><Icon name="ThumbsUp" size={10} color={sub} /><Text style={[styles.meta, { color: sub }]}>{formatCompactNumber(likeCount)}</Text></View>
+        <View style={styles.stat}><PostLikeIcon size={10} color={sub} /><Text style={[styles.meta, { color: sub }]}>{formatCompactNumber(likeCount)}</Text></View>
       </View>
       <FormatMark kind={format} poster={palette} />
     </View>

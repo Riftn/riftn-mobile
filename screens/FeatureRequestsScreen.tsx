@@ -1,3 +1,5 @@
+import { Modal as NightOfficeModal } from "react-native";
+import { WebView as NightOffice } from "react-native-webview";
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import ThemePanel from '../components/ui/ThemePanel';
@@ -827,12 +829,13 @@ function TranslateRequestField({ text, setText, limit, disabled }: {
 }
 
 const PromptComposer: React.FC<{
+  receiveDraft: { current: ((text: string) => boolean) | null };
   focusRequest: number;
   bugReportFocus: number;
   onInputFocus: () => void;
   onSubmit: (v: { title: string; description: string; category: FeatureCategory; attachments: FeatureAttachment[]; isPrivate: boolean }) => Promise<unknown>;
   submitting: boolean;
-}> = ({ focusRequest, bugReportFocus, onInputFocus, onSubmit, submitting }) => {
+}> = ({ receiveDraft, focusRequest, bugReportFocus, onInputFocus, onSubmit, submitting }) => {
   const { t } = useTranslation();
   const { skin, isMinimal } = useAppTheme();
   const [title, setTitle] = useSurfaceDraft("screens/FeatureRequestsScreen.tsx:title", "");
@@ -859,6 +862,14 @@ const PromptComposer: React.FC<{
   const openSignIn = useOpenSignIn();
   const expansion = usePromptExpansion(description, setDescription, () => toastWarning(t("conversation.coach.rewriteFailed")));
   const valid = description.trim().length > 0 && description.length <= DESC_MAX && !expansion.busy;
+  React.useEffect(() => {
+    receiveDraft.current = text => {
+      if (submitting || expansion.busy || description.length + text.length + 1 > DESC_MAX) return false;
+      setDescription(previous => previous + (previous ? " " : "") + text);
+      return true;
+    };
+    return () => { receiveDraft.current = null; };
+  });
   const addSpoken = useCallback((spoken: string) => {
     setDescription(previous => {
       if (previous.length >= DESC_MAX) return previous;
@@ -1283,6 +1294,15 @@ function FeatureRequestsBoard() {
   };
   const showListError = tab === "shipped" ? shipped.isLoadingError : isError;
 
+  const [office, setOffice] = useState(false);
+  const [recipient, setRecipient] = useState("");
+  const receiveDraft = React.useRef<((text: string) => boolean) | null>(null);
+  const [officeText, setOfficeText] = useState("");
+  const closeOffice = () => {
+    setOffice(false);
+    setRecipient("");
+    setOfficeText("");
+  };
   const openSheet = useCallback(() => {
     changeTab("requests");
     setCategory((current) => (current === NOT_FEASIBLE ? "all" : current));
@@ -1386,6 +1406,49 @@ function FeatureRequestsBoard() {
               {t("features.promptSubtitle", "Build Riftn by talking to it.")}
             </Text>
           </View>
+          <Pressable accessibilityRole="button" accessibilityLabel={t("hq.enter", "Enter HQ")} onPress={() => setOffice(true)}
+            style={{ paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderColor: "#ffffff44", borderRadius: 22 }}>
+            <Text style={{color:"#fff",fontWeight:"600"}}>{t("hq.short", "HQ")}</Text>
+          </Pressable>
+          {office && <NightOfficeModal visible onRequestClose={closeOffice} animationType="slide">
+            <View style={{flex:1, backgroundColor:"#07141e",paddingTop:insets.top,paddingBottom:insets.bottom}}>
+              <Pressable accessibilityRole="button" onPress={closeOffice} style={{padding:12}}>
+                <Text style={{color:"#fff"}}>{t("hq.return","Back to Build")}</Text>
+              </Pressable>
+              <NightOffice source={{uri:"https://riftn.com/build?hq=app"}}
+                style={{flex:1,backgroundColor:"#07141e"}} startInLoadingState
+                originWhitelist={["https://riftn.com"]}
+                onShouldStartLoadWithRequest={({url}) => url === "https://riftn.com/build?hq=app" || url === "about:blank"}
+                onMessage={({nativeEvent:{url,data}}) => {
+                  if (!url.startsWith("https://riftn.com/")) return;
+                  if (data === "hq:exit") { closeOffice(); return; }
+                  if (!/^hq:draft:(Echo|Mira|Kai|Juno|Atlas)$/.test(data)) return;
+                  setRecipient(data.slice(9));
+                }} />
+              {!!recipient && <View style={{padding:14, gap:10}}>
+                <Text style={{color:"#aff"}}>{recipient}</Text>
+                <TextInput value={officeText} onChangeText={setOfficeText} maxLength={DESC_MAX}
+                  placeholder={t("hq.prompt","Describe a change for the team…")} placeholderTextColor="#adbcca"
+                  style={{color:"#fff", fontSize:16, padding:10, backgroundColor:"#142636",borderRadius:12}} />
+                <View style={{flexDirection:"row", justifyContent:"space-between",alignItems:"center"}}>
+                  <HoldToTalkButton wallet={user ? (user.walletAddress || user.address)?.toLowerCase() : undefined}
+                    beforeStart={() => { if (isAuthed) return false; closeOffice(); openSignIn(); return true; }}
+                    disabled={officeText.length >= DESC_MAX}
+                    onText={text => setOfficeText(prev => (prev + " " + text).trim().slice(0, DESC_MAX))} />
+                  <Pressable disabled={!officeText.trim()} style={{padding:10}} onPress={() => {
+                    if (!receiveDraft.current?.(recipient + " · " + officeText.trim())) {
+                      toastWarning(t("hq.busy","Check the length of your Build draft and try again."));
+                      return;
+                    }
+                    closeOffice();
+                    openSheet();
+                  }}>
+                    <Text style={{color:officeText.trim() ? "#aff" : "#aaa"}}>{t("hq.review","Review in Build")}</Text>
+                  </Pressable>
+                </View>
+              </View>}
+            </View>
+          </NightOfficeModal>}
           <PrimaryButton
             size="icon"
             title={t("features.submitDrawerTitle")}
@@ -1586,7 +1649,7 @@ function FeatureRequestsBoard() {
           }}
           ListHeaderComponent={<>
             <View style={tab !== "requests" || showNotFeasible ? { display: "none" } : undefined}>
-              <PromptComposer focusRequest={composerFocus} bugReportFocus={bugReportFocus} onInputFocus={revealListInput} submitting={submitMutation.isPending} onSubmit={async v => {
+              <PromptComposer receiveDraft={receiveDraft} focusRequest={composerFocus} bugReportFocus={bugReportFocus} onInputFocus={revealListInput} submitting={submitMutation.isPending} onSubmit={async v => {
                 const result = await submitMutation.mutateAsync(v);
                 setPerson(null); setCategory("all"); setSearch.complete(search, ""); setSort("newest");
                 return result;

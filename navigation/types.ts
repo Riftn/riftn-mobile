@@ -280,6 +280,7 @@ export type AppStackParamList = {
   [ScreenNames.Converter]: undefined;
   [ScreenNames.Migrate]: undefined;
   [ScreenNames.Glossary]: undefined;
+  [ScreenNames.MyFiles]: undefined;
   [ScreenNames.Compare]: { platform?: string; category?: string; q?: string; view?: string } | undefined;
   /** `section` opens that guide section first, e.g. fraction-ownership. */
   [ScreenNames.Guide]: { section?: string } | undefined;

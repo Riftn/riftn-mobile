@@ -21,6 +21,7 @@ import { GRAIN, glassTint, type ThemeSkin } from "../../theme/skins";
 import HudBrackets from "../theme/HudBrackets";
 import FrostedPill from "../ui/FrostedPill";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
+import MenuFrost, { MenuFrostAccent, frostControlFills, frostKind } from "./MenuFrost";
 import GlassModal from "../ui/GlassModal";
 import WhenOpened from "../ui/WhenOpened";
 import PrimaryButton from "../ui/PrimaryButton";
@@ -31,6 +32,7 @@ import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { Haptics } from "../../libs/haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, {
+  useReducedMotion,
   LinearTransition,
   useDerivedValue,
   useSharedValue,
@@ -83,6 +85,9 @@ import { applyMenuGroupOrder, saveMenuGroupOrder, useMenuGroupOrder } from "../.
 // wrong the way the old side drawer had to.
 
 const OPEN_TIMING = { duration: 300, easing: Easing.bezier(0.25, 0.1, 0.25, 1) };
+// Frost-over sheet: top corner radius, and the footer height kept clear of material.
+const FROST_RADIUS = 34;
+const FROST_KEEP_CLEAR = 92;
 const CLOSE_TIMING = { duration: 220, easing: Easing.bezier(0.25, 0.1, 0.25, 1) };
 const TAB_TIMING = { duration: 280, easing: Easing.bezier(0.16, 1, 0.3, 1) };
 /**
@@ -169,6 +174,7 @@ const NAV_ITEMS: DrawerItem[] = [
   { icon: "Trophy", labelKey: "nav.leaderboard", screen: ScreenNames.Leaderboard },
   { icon: "ChartColumn", labelKey: "nav.stats", screen: ScreenNames.Stats },
   { icon: "Bookmark", labelKey: "nav.bookmarks", screen: ScreenNames.MyLibrary, params: { initialTab: "saved" }, requiresAuth: true },
+  { icon: "Folder", labelKey: "myFiles.title", screen: ScreenNames.MyFiles, requiresAuth: true },
   { icon: "LayoutDashboard", labelKey: "nav.command", screen: ScreenNames.CommandCentre, requiresAuth: true, storefrontHidden: true, tokenFeature: true },
   // Passes initialTab explicitly so returning here from the Staking entry
   // (same screen, different tab) resets to Buy instead of keeping Stake.
@@ -259,7 +265,7 @@ const ICON_KEYS: Record<string, string> = {
   "nav.home": "home", "nav.profile": "profile", "nav.explore": "search", "nav.prompt": "wand",
   "nav.notifications": "notifications", "nav.messages": "messages", "nav.communities": "communities",
   "nav.assistant": "assistant", "nav.settings": "settings", "nav.leaderboard": "trophy",
-  "nav.stats": "stats", "nav.earnings": "buy", "nav.activity": "live", "nav.bookmarks": "bookmarks", "nav.command": "command", "nav.events": "events",
+  "nav.stats": "stats", "nav.earnings": "buy", "nav.activity": "live", "nav.bookmarks": "bookmarks", "myFiles.title": "files", "nav.command": "command", "nav.events": "events",
   "stats.feedback.title": "messages", "nav.stages": "stages", "nav.featureRequests": "features", "nav.staking": "staking",
   "nav.superpowers": "superpowers", "nav.governance": "governance", "nav.moderation": "moderation", "nav.dao": "dao",
   "screens.work": "bounties", "nav.careers": "careers", "screens.stores": "stores",
@@ -384,6 +390,8 @@ function TileIcon({ iconUrl, icon, big, colour, filtered }: Pick<TileProps, "ico
 }
 
 const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, iconColor, width, active, badgeCount = 0, disabled, soonLabel, skin, hud, square, lifted, onPress, onLongPress, tint }) => {
+  // Frosted sheet: no outlines, a soft fill, the accent when on.
+  const frostFill = React.useContext(MenuFrostAccent);
   const glyphColor = iconColor ?? (hud
     ? skin?.glow ?? "#22D3EE"
     : active ? skin?.tabIconActive ?? "#FFFFFF" : skin?.tabIcon ?? "rgba(255,255,255,0.9)");
@@ -406,6 +414,7 @@ const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, ic
         square && styles.square,
         disabled ? { opacity: 0.45 } : null,
         lifted && styles.tileLifted,
+        frostFill ? { borderWidth: 0, shadowOpacity: 0, elevation: 0, backgroundColor: active ? frostFill.active : frostFill.idle } : null,
         cfTile ? {
           backgroundColor: cfTile[1],
           borderColor: cfTile[2] + (active ? "f2" : "73"),
@@ -435,7 +444,7 @@ const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, ic
           />
         </>
       ) : null}
-      {Platform.OS !== "android" && skin?.grain ? (
+      {Platform.OS !== "android" && skin?.grain && !frostFill ? (
         <RNImage
           source={GRAIN}
           resizeMode="repeat"
@@ -546,6 +555,7 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
   surface: any;
 }) {
   const colourful = useAppTheme().themeChoice === COLOURFUL;
+  const frostFill = React.useContext(MenuFrostAccent);
   const [starSlot, setStarSlot] = useState<{ x: number; w: number } | null>(null);
   const [index, setIndex] = useState(0);
   useAnimatedReaction(() => Math.round(pos.value), (next, prev) => {
@@ -642,8 +652,8 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
     </TouchableOpacity>
   );
   return (
-    <View accessibilityRole="tablist" style={[styles.tabsBar, surface, square && styles.square]}>
-      <Animated.View pointerEvents="none" style={[styles.tabsPill, square && styles.square, pillTint ? { backgroundColor: pillTint + "8c", borderColor: pillTint, borderWidth: 1.5, shadowColor: pillTint, shadowOpacity: 0.6, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } } : null, pillStyle]} />
+    <View accessibilityRole="tablist" style={[styles.tabsBar, surface, square && styles.square, frostFill ? { borderWidth: 0, backgroundColor: frostFill.idle } : null]}>
+      <Animated.View pointerEvents="none" style={[styles.tabsPill, square && styles.square, pillTint ? { backgroundColor: pillTint + "8c", borderColor: pillTint, borderWidth: 1.5, shadowColor: pillTint, shadowOpacity: 0.6, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } } : null, frostFill ? { borderWidth: 0, backgroundColor: frostFill.active } : null, pillStyle]} />
       {starFirst && tab(ids[0], 0, false)}
       {reorder.order.map((id) => {
         const i = ids.indexOf(id);
@@ -736,6 +746,11 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   const androidGlass = Platform.OS === "android";
   const hud = themeName === "war";
   const square = !!skin?.square || appTheme.isMinimal;
+  // Canvas themes: the sheet opens clear and frosts over (MenuFrost), with no
+  // outline. System, System Light, Minimal and Colourful keep their sheet.
+  const frost = appTheme.themeChoice !== COLOURFUL && !appTheme.isLight ? frostKind(appTheme.theme, !!skin) : null;
+  const frostFills = useMemo(() => (frost ? frostControlFills(frost, appTheme.accent) : null), [frost, appTheme.accent]);
+  const reduceMotion = !!useReducedMotion();
   const [menuQuery, setMenuQuery] = useState("");
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [showSignOutOptions, setShowSignOutOptions] = useState(false);
@@ -786,8 +801,8 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // "Still closing" is a ref set while rendering, not state set from an effect:
   // the state cost a second render of the whole sheet right after every open,
   // in the first frames of the slide. Only the end of the close re-renders.
-  const closingLive = useRef(visible && !androidGlass);
-  if (visible && !androidGlass) closingLive.current = true;
+  const closingLive = useRef(visible && (!androidGlass || !!frost));
+  if (visible && (!androidGlass || !!frost)) closingLive.current = true;
   const [, endClosing] = useState(0);
   useEffect(() => {
     if (visible || !closingLive.current) return;
@@ -800,7 +815,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // One Android BlurView, even one outside the scroller, samples the
   // entire feed whenever the menu draws. Keep the same tinted material
   // throughout a gesture so it never flashes between captures.
-  const backdrop = useSheetBackdrop(!androidGlass && (visible || closingLive.current));
+  const backdrop = useSheetBackdrop(!androidGlass && !frost && (visible || closingLive.current));
 
   // Layout effect: the slide starts before this render is painted, so the
   // first frame of an open is already moving instead of a still sheet.
@@ -1562,7 +1577,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
           accessibilityLabel={t("common.close")}
           style={[StyleSheet.absoluteFill, { backgroundColor: "transparent" }]}
         >
-          <SheetBackdrop backdrop={backdrop} />
+          {frost ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.12)" }]} /> : <SheetBackdrop backdrop={backdrop} />}
         </TouchableOpacity>
       </Animated.View>
 
@@ -1579,6 +1594,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
           </Animated.View>
         )}
       </View>
+      <MenuFrostAccent.Provider value={frostFills}>
       <GestureDetector gesture={panGesture}>
       <Animated.View
         testID="app-menu-sheet"
@@ -1590,11 +1606,16 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
             borderColor: colourful ? "rgba(167,139,250,0.45)" : hairline,
             elevation: androidGlass ? 0 : 12,
           },
+          frost ? styles.sheetFrost : null,
           square && styles.square,
           sheetStyle,
         ]}
       >
-        {androidGlass ? (
+        {frost ? (
+          (visible || closingLive.current) ? (
+            <MenuFrost kind={frost} accent={appTheme.accent} width={screenWidth} height={SHEET_HEIGHT} keepClear={FROST_KEEP_CLEAR} still={reduceMotion} radius={square ? 0 : FROST_RADIUS} />
+          ) : null
+         ) : androidGlass ? (
           skin?.pillTint ? (
             // The theme's card frost, a little denser so the tiles read over the feed.
             <FrostedPill tint={glassTint(String(skin.card.backgroundColor), 0.86)} base={null} borderRadius={0} live={false} />
@@ -1603,10 +1624,10 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
           )
         ) : null}
         {/* Jungle's plank grain and War's HUD corners, as on the feed chrome. */}
-        {!androidGlass && skin?.grain ? (
+        {!androidGlass && skin?.grain && !frost ? (
           <RNImage source={GRAIN} resizeMode="repeat" style={StyleSheet.absoluteFill} />
         ) : null}
-        {skin?.brackets ? <HudBrackets color={skin.brackets} length={18} /> : null}
+        {skin?.brackets && !frost ? <HudBrackets color={skin.brackets} length={18} /> : null}
         {/* The sheet clips the glass to its top corners without an outer shadow. */}
           <View>
             <View style={styles.handleZone}>
@@ -1695,7 +1716,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
               accessibilityLabel={t("sidebar.searchMenu")}
               onPress={() => setSearchOpen(true)}
               activeOpacity={0.7}
-              style={[styles.searchButton, square && styles.square, searchField.surface]}
+              style={[styles.searchButton, square && styles.square, searchField.surface, frostFills ? { borderWidth: 0, backgroundColor: frostFills.idle } : null]}
             >
               <Icon name="Search" size={18} color="#D4D4D8" />
             </TouchableOpacity>
@@ -1713,7 +1734,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
             />
           </View>
         ) : (
-          <View style={[styles.searchWrap, square && styles.square, searchField.surface]}>
+          <View style={[styles.searchWrap, square && styles.square, searchField.surface, frostFills ? { borderWidth: 0, backgroundColor: frostFills.idle } : null]}>
             <Icon name="Search" size={16} color="#808089" />
             <TextInput
               ref={searchRef}
@@ -1957,7 +1978,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         </GestureDetector>
 
         {isSignedIn && (
-          <View style={[styles.footer, { borderTopColor: hairline }]}>
+          <View style={[styles.footer, { borderTopColor: frost ? "transparent" : hairline }]}>
             <View style={[styles.footerSide, { alignItems: "flex-start" }]}>
             <TouchableOpacity
               accessibilityRole="button"
@@ -1991,7 +2012,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                   accessibilityLabel={balanceHidden ? t("nav.wallet") : `${t("nav.wallet")} ${walletBalanceText}`}
                   onPress={() => navigate(ScreenNames.Dpay, { initialTab: "wallet" })}
                   activeOpacity={0.7}
-                  style={[styles.balanceChip, square && styles.square]}
+                  style={[styles.balanceChip, square && styles.square, frostFills ? { borderWidth: 0, backgroundColor: "rgba(255,255,255,0.07)" } : null]}
                 >
                   <DhbCoin size={16} />
                   {/* Compact from 10k up, so it always fits between Log out and Post. */}
@@ -2016,6 +2037,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         )}
       </Animated.View>
       </GestureDetector>
+      </MenuFrostAccent.Provider>
       <WhenOpened open={visible && favoritesEditOpen}>
         {() => (
           <GlassModal visible={visible && favoritesEditOpen} onClose={() => setFavoritesEditOpen(false)} scrollable>
@@ -2173,6 +2195,14 @@ const styles = StyleSheet.create({
   homeShortcut: {
     flexDirection: "row", alignItems: "center", gap: 6,
     borderWidth: 1, borderRadius: 24, paddingHorizontal: 12, paddingVertical: 8,
+  },
+  // Frost-over sheet: no outline, bleeds to the edges, big top corners.
+  sheetFrost: {
+    backgroundColor: "transparent",
+    borderWidth: 0,
+    elevation: 0,
+    borderTopLeftRadius: 34,
+    borderTopRightRadius: 34,
   },
   sheet: {
     position: "absolute",

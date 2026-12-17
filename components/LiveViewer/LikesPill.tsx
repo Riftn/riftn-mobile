@@ -1,7 +1,7 @@
 import React, { memo, useCallback, useEffect, useRef } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
-import Icon from "../ui/Icon";
+import { PostLikeIcon } from "../ui/PostLikeIcon";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import { setLikeCounterPoint } from "../../libs/live-like-count";
 import { TEXT_SHADOW } from "../common/ViewerChrome";
@@ -31,7 +31,7 @@ export const LikesPill = memo(({ count, streamId }: { count: number; streamId: s
   return (
     <View ref={box} onLayout={place} collapsable={false} style={styles.pill} testID="live-likes-counter">
       <Animated.View style={mark}>
-        <Icon name="ThumbsUp" size={12} color="rgba(255,255,255,0.85)" strokeWidth={2} />
+        <PostLikeIcon size={12} color="rgba(255,255,255,0.85)" strokeWidth={2} />
       </Animated.View>
       <Text style={styles.value}>{formatCompactNumber(Math.max(0, count))}</Text>
     </View>
