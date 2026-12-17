@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} julkaisua"
   },
   "settings": {
+    "christmasDecor": "Joulukoristeet",
+    "christmasDecorDesc": "Juhlavat kuvakkeet ja valot 6. tammikuuta asti",
     "doubleTapReactionDesc": "Lähetä tämä napauttamalla julkaisua kahdesti. Valitse toinen reaktio painamalla pitkään.",
     "doubleTapReaction": "Kaksoisnapautusreaktio",
     "glass": "Lasimainen",

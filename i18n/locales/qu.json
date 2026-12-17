@@ -3253,6 +3253,8 @@
     "postCount_other": "{{count}} kaqkuna"
   },
   "settings": {
+    "christmasDecor": "Navidad sumachiykuna",
+    "christmasDecorDesc": "Raymi unanchakuna k'anchaykunapas qhulla puquy 6 kama",
     "doubleTapReactionDesc": "Kayta kachanapaq huk willakuyta iskay kutita llamiy. Huk kutichiyta akllanapaq ñit'iykuy.",
     "doubleTapReaction": "Iskay kuti llamiy kutichiy",
     "glass": "Vidrioyuq",

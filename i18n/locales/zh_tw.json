@@ -3148,6 +3148,8 @@
     "postCount_other": "{{count}} 條帖子"
   },
   "settings": {
+    "christmasDecor": "聖誕裝飾",
+    "christmasDecorDesc": "節日圖示與燈飾，持續到1月6日",
     "doubleTapReactionDesc": "點兩下貼文即可送出此回應。長按可選擇其他回應。",
     "doubleTapReaction": "點兩下回應",
     "loginLook": {

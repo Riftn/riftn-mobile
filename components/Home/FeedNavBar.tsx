@@ -20,6 +20,7 @@ import { GRAIN, glassTint } from "../../theme/skins";
 import FrostedPill, { LIGHT_PILL_SHADOW } from "../ui/FrostedPill";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 import NavPillSurface from "../ui/NavPillSurface";
+import { XmasHomeIcon, XmasPillDecor, useChristmasDecor } from "../Christmas/XmasDecor";
 import HudBrackets from "../theme/HudBrackets";
 import { useSwipeBackAction } from '../../hooks/useSwipeBack';
 import { useAppPrefs } from '../../hooks/useAppPrefs';
@@ -144,7 +145,9 @@ const NavButton = memo<{
   minimal?: boolean;
   /** A canvas theme's icon colours (theme/skins.ts). */
   tint?: { on: string; off: string };
-}>(({ icon, label, active, postType, onPress, onLongPress, minimal = false, tint }) => {
+  /** Christmas decorations: Home gets snow on its roof. */
+  xmas?: boolean;
+}>(({ icon, label, active, postType, onPress, onLongPress, minimal = false, tint, xmas = false }) => {
   const handlePress = useCallback(() => onPress(postType), [onPress, postType]);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const cancelled = useRef(false);
@@ -181,12 +184,18 @@ const NavButton = memo<{
         <View style={STRETCH_STYLES.get(icon)}>
           {/* Selection recolours the icon without switching Android between
               the stroke-2 font renderer and SVG. */}
-          <Icon
+          {xmas && icon === "House" ? (
+            <XmasHomeIcon
+              size={16 * (FEED_NAV_ICON_SCALE[icon] ?? 1)}
+              color={tint ? (active ? tint.on : tint.off) : active ? "#FFFFFF" : minimal ? "#A1A1AA" : "#808089"}
+              strokeWidth={2}
+            />
+          ) : <Icon
             name={icon}
             size={16 * (FEED_NAV_ICON_SCALE[icon] ?? 1)}
             color={tint ? (active ? tint.on : tint.off) : active ? "#FFFFFF" : minimal ? "#A1A1AA" : "#808089"}
             strokeWidth={2}
-          />
+          />}
         </View>
       </View>
     )}
@@ -215,6 +224,8 @@ const FeedNavBar: React.FC<FeedNavBarProps> = ({
   const NAV_ITEMS = useFeedNavItems();
   const LAST_INDEX = NAV_ITEMS.length - 1;
   const { isMinimal, skin, isLight } = useAppTheme();
+  // Christmas decorations (Settings > Appearance): snowy Home, lights and a bow on the pill.
+  const xmas = useChristmasDecor();
   const tint = useMemo(
     () => (skin ? { on: skin.tabIconActive, off: skin.tabIcon } : undefined),
     [skin],
@@ -392,10 +403,12 @@ const FeedNavBar: React.FC<FeedNavBarProps> = ({
                   onPress={handleNavPress}
                   onLongPress={onActiveTabLongPress}
                   minimal
+                  xmas={xmas}
                 />
               </View>
             ))}
           </View>
+          {xmas ? <XmasPillDecor radius={0} ink="#FFFFFF" bow="sm" /> : null}
           {searchBar((activeIndex + 1) * buttonWidth)}
         </View>
       ) : (
@@ -489,9 +502,11 @@ const FeedNavBar: React.FC<FeedNavBarProps> = ({
                 onPress={handleNavPress}
                 onLongPress={onActiveTabLongPress}
                 tint={tint}
+                xmas={xmas}
               />
             ))}
           </View>
+          {xmas ? <XmasPillDecor radius={skin ? Number(skin.strip.borderRadius ?? 0) : NAV_PILL_RADIUS} ink={tint ? tint.on : "#FFFFFF"} bow="sm" /> : null}
           {lensRing}
           {searchBar(LEAD_SLOT_WIDTH + activeIndex * buttonWidth)}
         </View>

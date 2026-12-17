@@ -3279,6 +3279,8 @@
     "postCount_other": "{{count}}개의 게시물"
   },
   "settings": {
+    "christmasDecor": "크리스마스 장식",
+    "christmasDecorDesc": "1월 6일까지 축제 아이콘과 조명",
     "doubleTapReactionDesc": "게시물을 두 번 탭하면 이 반응을 보냅니다. 길게 눌러 다른 반응을 고르세요.",
     "doubleTapReaction": "두 번 탭 반응",
     "loginLook": {

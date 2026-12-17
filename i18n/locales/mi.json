@@ -3253,6 +3253,8 @@
     "postCount_other": "{{count}} pou"
   },
   "settings": {
+    "christmasDecor": "Ngā whakapaipai Kirihimete",
+    "christmasDecorDesc": "Ngā tohu me ngā rama hākari tae noa ki te 6 o Hānuere",
     "doubleTapReactionDesc": "Pātohia rua tētahi pānui hei tuku i tēnei. Pupuritia kia kōwhiri i tētahi atu tauhohe.",
     "doubleTapReaction": "Tauhohe pāto rua",
     "glass": "Glassy",

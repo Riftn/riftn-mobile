@@ -3275,6 +3275,8 @@
     "postCount_other": "{{count}} дописів"
   },
   "settings": {
+    "christmasDecor": "Різдвяні прикраси",
+    "christmasDecorDesc": "Святкові значки й гірлянди до 6 січня",
     "doubleTapReactionDesc": "Двічі торкніться допису, щоб надіслати її. Утримуйте, щоб вибрати іншу реакцію.",
     "doubleTapReaction": "Реакція подвійним дотиком",
     "loginLook": {

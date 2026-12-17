@@ -199,8 +199,8 @@ export const ThemeSample: React.FC<{
           <View
             style={{
               height: 12,
-              ...(value === 'immersive' ? { width: 52, alignSelf: 'center' as const } : {}),
-              borderRadius: s.square ? 0 : 6,
+              ...(value === 'immersive' ? { marginHorizontal: -7 } : {}),
+              borderRadius: value === 'immersive' ? 0 : s.square ? 0 : 6,
               backgroundColor: s.flat && value !== 'immersive' ? 'transparent' : s.bento,
               borderWidth: 1,
               borderColor: s.border,
@@ -217,14 +217,21 @@ export const ThemeSample: React.FC<{
               />
             ))}
           </View>
+          {value === 'immersive' && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 6 }}>
+              {[0, 1, 2, 3].map(i => (
+                <View key={i} style={{ flex: 1, height: i ? 2 : 6, borderRadius: 3, backgroundColor: i ? s.faint : s.line }} />
+              ))}
+            </View>
+          )}
           <MockPost s={s} media />
           <MockPost s={s} />
           <View style={{ flex: 1 }} />
           <View
             style={{
               height: 14,
-              marginHorizontal: 10,
-              borderRadius: s.square ? 0 : 7,
+              marginHorizontal: value === 'immersive' ? -7 : 10,
+              borderRadius: s.square || value === 'immersive' ? 0 : 7,
               backgroundColor: s.flat ? 'transparent' : s.bento,
               borderWidth: 1,
               borderColor: s.border,

@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} പോസ്റ്റുകൾ"
   },
   "settings": {
+    "christmasDecor": "ക്രിസ്മസ് അലങ്കാരങ്ങൾ",
+    "christmasDecorDesc": "ജനുവരി 6 വരെ ആഘോഷ ഐക്കണുകളും വിളക്കുകളും",
     "doubleTapReactionDesc": "ഇത് അയയ്ക്കാൻ പോസ്റ്റിൽ ഡബിൾ ടാപ്പ് ചെയ്യുക. മറ്റൊരു പ്രതികരണം തിരഞ്ഞെടുക്കാൻ അമർത്തിപ്പിടിക്കുക.",
     "doubleTapReaction": "ഡബിൾ ടാപ്പ് പ്രതികരണം",
     "importProgress": "{{total}}-ൽ {{done}} പ്രയോഗിക്കുന്നു…",

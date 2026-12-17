@@ -3291,6 +3291,8 @@
     "postCount_other": "{{count}} публикаций"
   },
   "settings": {
+    "christmasDecor": "Рождественские украшения",
+    "christmasDecorDesc": "Праздничные значки и гирлянды до 6 января",
     "doubleTapReactionDesc": "Дважды коснитесь публикации, чтобы отправить её. Удерживайте, чтобы выбрать другую реакцию.",
     "doubleTapReaction": "Реакция двойным касанием",
     "loginLook": {

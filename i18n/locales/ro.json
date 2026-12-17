@@ -3253,6 +3253,8 @@
     "postCount_other": "{{count}} postări"
   },
   "settings": {
+    "christmasDecor": "Decorațiuni de Crăciun",
+    "christmasDecorDesc": "Pictograme și luminițe festive până pe 6 ianuarie",
     "doubleTapReactionDesc": "Atinge de două ori o postare pentru a o trimite. Ține apăsat pentru a alege altă reacție.",
     "doubleTapReaction": "Reacție cu atingere dublă",
     "loginLook": {

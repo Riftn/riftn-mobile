@@ -3247,6 +3247,8 @@
     "postCount_other": "{{count}} پوسٹس"
   },
   "settings": {
+    "christmasDecor": "کرسمس کی سجاوٹ",
+    "christmasDecorDesc": "6 جنوری تک تہوار کے آئیکن اور روشنیاں",
     "doubleTapReactionDesc": "یہ بھیجنے کے لیے کسی پوسٹ پر ڈبل ٹیپ کریں۔ کوئی اور ری ایکشن چننے کے لیے دبا کر رکھیں۔",
     "doubleTapReaction": "ڈبل ٹیپ ری ایکشن",
     "glass": "ہلکے پانی کی طرح",

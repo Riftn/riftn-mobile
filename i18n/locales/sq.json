@@ -3279,6 +3279,8 @@
     "postCount_other": "{{count}} postime"
   },
   "settings": {
+    "christmasDecor": "Dekorime Krishtlindjesh",
+    "christmasDecorDesc": "Ikona dhe drita festive deri më 6 janar",
     "doubleTapReactionDesc": "Prek dy herë një postim për ta dërguar. Mbaje të shtypur për të zgjedhur një reagim tjetër.",
     "doubleTapReaction": "Reagim me prekje të dyfishtë",
     "glass": "Glashti",

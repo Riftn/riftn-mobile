@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} opslag"
   },
   "settings": {
+    "christmasDecor": "Julepynt",
+    "christmasDecorDesc": "Festlige ikoner og lys indtil 6. januar",
     "doubleTapReactionDesc": "Dobbelttryk på et opslag for at sende den. Hold nede for at vælge en anden reaktion.",
     "doubleTapReaction": "Dobbelttryk-reaktion",
     "glass": "Glasagtig",

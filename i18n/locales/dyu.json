@@ -3242,6 +3242,8 @@
     "postCount_other": "post {{count}}"
   },
   "settings": {
+    "christmasDecor": "Noɛli masiri",
+    "christmasDecorDesc": "Seli taamasiyɛnw ni yeelenw fo Zanwuye tile 6",
     "doubleTapReactionDesc": "Digi post kan siɲɛ fila ka nin ci. A digi k'a to yen ka reaksiyɔn wɛrɛ sugandi.",
     "doubleTapReaction": "Digi fila reaksiyɔn",
     "onChainPublicWarning": "Blockchain kan transaksiyɔnw bɛ jɛya bɛɛ ye. Tokɛn wala bonya wari cili bɛ se ka i ka wari-bɔrɔ adresi jira, hali transaksiyɔn minnu kɛra sani wari hakɛ dogoli cogoya ka daminɛ.",

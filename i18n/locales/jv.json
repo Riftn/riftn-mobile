@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} kiriman"
   },
   "settings": {
+    "christmasDecor": "Hiasan Natal",
+    "christmasDecorDesc": "Ikon lan lampu pesta nganti 6 Januari",
     "doubleTapReactionDesc": "Tutul kiriman ping pindho kanggo ngirim iki. Tahan kanggo milih reaksi liyane.",
     "doubleTapReaction": "Reaksi tutul ping pindho",
     "glass": "Kaca-kaca",

@@ -3275,6 +3275,8 @@
     "postCount_other": "{{count}} פוסטים"
   },
   "settings": {
+    "christmasDecor": "קישוטי חג המולד",
+    "christmasDecorDesc": "אייקונים ואורות חגיגיים עד 6 בינואר",
     "doubleTapReactionDesc": "הקישו פעמיים על פוסט כדי לשלוח את זה. לחצו לחיצה ארוכה כדי לבחור תגובה אחרת.",
     "doubleTapReaction": "תגובה בהקשה כפולה",
     "loginLook": {

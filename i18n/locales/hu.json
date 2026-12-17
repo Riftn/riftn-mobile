@@ -3275,6 +3275,8 @@
     "postCount_other": "{{count}} bejegyzés"
   },
   "settings": {
+    "christmasDecor": "Karácsonyi díszek",
+    "christmasDecorDesc": "Ünnepi ikonok és fények január 6-ig",
     "doubleTapReactionDesc": "Koppints duplán egy bejegyzésre a küldéséhez. Tartsd lenyomva másik reakció választásához.",
     "doubleTapReaction": "Dupla koppintásos reakció",
     "glass": "Üveges",

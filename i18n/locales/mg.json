@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} lahatsoratra"
   },
   "settings": {
+    "christmasDecor": "Haingon'ny Krismasy",
+    "christmasDecorDesc": "Kisary sy jiro fety hatramin'ny 6 Janoary",
     "doubleTapReactionDesc": "Kitiho indroa ny lahatsoratra hanandefasana ity. Tazony hisafidianana fihetseham-po hafa.",
     "doubleTapReaction": "Fihetseham-po amin'ny fikitihana indroa",
     "glass": "MiaLouisAmy",
