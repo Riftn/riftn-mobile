@@ -60,7 +60,7 @@ import { useTipAnimations } from "../hooks/useTipAnimations";
 import { useReactions } from "../hooks/useReactions";
 import { useStreamDetails } from "../hooks/useStreamDetails";
 import GlassModal from "../components/ui/GlassModal";
-import { appendReaction, confirmChatTip } from "../libs/live-chat-moments";
+import { appendReaction, capChatRows, confirmChatTip, localRowId } from "../libs/live-chat-moments";
 import { LivestreamEvents, StreamActivityType } from "../services/enums/livestream.enum";
 import { toastSuccess, toastError, toastInfo } from "../libs/toast";
 import { closeLiveMini } from "../libs/live-mini";
@@ -368,7 +368,7 @@ const LiveProducerScreen: React.FC = () => {
       try { rememberOptimistic(key); } catch {}
     }
     setChatActivities((prev) =>
-      prev.concat({ ...a, createdAt: a?.createdAt ?? Date.now() }).slice(-400)
+      capChatRows(prev.concat({ ...a, rowKey: a?.rowKey ?? localRowId(String(a?.status)), createdAt: a?.createdAt ?? Date.now() }))
     );
   }, [rememberOptimistic]);
 

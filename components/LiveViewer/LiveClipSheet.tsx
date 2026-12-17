@@ -15,7 +15,7 @@ import { copyToClipboard } from "../../libs/clipboard.utils";
 import { toastSuccess } from "../../libs/toast";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import {
-  CLIP_LENGTH_SLACK, CLIP_MAX_S, CLIP_MIN_S, clampRange, liveClipLink, postLiveClip, renderLiveClip, waitForClip, type LiveClip,
+  CLIP_LENGTH_SLACK, CLIP_MAX_S, CLIP_MIN_S, CLIP_WAIT_MS, clampRange, liveClipLink, postLiveClip, renderLiveClip, waitForClip, type LiveClip,
 } from "../../services/live-clips.service";
 
 interface Props {
@@ -23,8 +23,10 @@ interface Props {
   visible: boolean;
   onClose: () => void;
   wallet: string | null;
-  /** Shown while the first request is still out. */
+  /** Why the first request failed, while there is no clip yet. */
   error?: string | null;
+  /** Start the clip over: a fresh grab of the stream. */
+  onRetry?: () => void;
 }
 
 const fmt = (s: number) => {
@@ -122,7 +124,7 @@ function TrimBar({ lo, hi, start, end, onChange }: { lo: number; hi: number; sta
   );
 }
 
-export default function LiveClipSheet({ clip: initial, visible, onClose, wallet, error: startError }: Props) {
+export default function LiveClipSheet({ clip: initial, visible, onClose, wallet, error: startError, onRetry }: Props) {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const [clip, setClip] = useState<LiveClip | null>(initial);
@@ -130,6 +132,8 @@ export default function LiveClipSheet({ clip: initial, visible, onClose, wallet,
   const [title, setTitle] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Bumped by Retry while the clip is still cutting, to wait for it again.
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     setClip(initial);
@@ -148,7 +152,7 @@ export default function LiveClipSheet({ clip: initial, visible, onClose, wallet,
   useEffect(() => {
     if (!visible || !clipId || (status !== "capturing" && status !== "rendering")) return;
     let cancelled = false;
-    waitForClip(clipId, status, { isCancelled: () => cancelled })
+    waitForClip(clipId, status, { isCancelled: () => cancelled, timeoutMs: CLIP_WAIT_MS[status] })
       .then((next) => {
         if (cancelled || !next) return;
         setClip(next);
@@ -161,7 +165,7 @@ export default function LiveClipSheet({ clip: initial, visible, onClose, wallet,
       .catch((e: Error) => { if (!cancelled) setError(e.message); });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, clipId, status]);
+  }, [visible, clipId, status, attempt]);
 
   const windowRef = useRef<[number, number]>([0, 0]);
   if (clip) windowRef.current = [clip.windowStart, clip.windowEnd];
@@ -221,13 +225,36 @@ export default function LiveClipSheet({ clip: initial, visible, onClose, wallet,
     </TouchableOpacity>
   );
 
+  const retry = () => {
+    setError(null);
+    if (clip?.status === "rendering" || (clip?.status === "capturing" && !onRetry)) setAttempt((n) => n + 1);
+    else onRetry?.();
+  };
+  const canRetry = !!onRetry || clip?.status === "rendering" || clip?.status === "capturing";
+  // Never a spinner with no end: a failed start, a grab or cut that ran out of
+  // time, or a failed grab all land here with a way to try again.
+  const stuck = !clip ? !!startError : (clip.status === "capturing" || clip.status === "rendering") && !!error;
+  const failedPanel = (reason?: string | null) => (
+    <View className="items-center py-8" style={{ gap: 10 }}>
+      <Text className="text-theme-neutrals-100 text-[15px] font-semibold text-center">
+        {t("liveClips.failed", { defaultValue: "This clip could not be made." })}
+      </Text>
+      {reason ? <Text className="text-theme-neutrals-400 text-xs text-center">{reason}</Text> : null}
+      {canRetry ? (
+        <View className="flex-row self-stretch mt-2">
+          {button(t("common.retry"), retry, false, true)}
+        </View>
+      ) : null}
+    </View>
+  );
+
   let body: React.ReactNode = null;
-  if (!clip) body = startError
-    ? <Text className="text-theme-neutrals-400 text-sm text-center py-8">{startError}</Text>
-    : waiting(t("liveClips.starting", { defaultValue: "Starting your clip…" }));
+  if (stuck) body = failedPanel(clip ? error : startError);
+  else if (!clip) body = waiting(t("liveClips.starting", { defaultValue: "Starting your clip…" }));
   else if (clip.status === "capturing") body = waiting(t("liveClips.capturing", { defaultValue: "Grabbing the last minute of the stream…" }));
   else if (clip.status === "rendering") body = waiting(t("liveClips.rendering", { defaultValue: "Cutting your clip. This takes about half a minute…" }));
-  else if (clip.status === "failed" || clip.status === "dismissed") {
+  else if (clip.status === "failed") body = failedPanel(clip.error);
+  else if (clip.status === "dismissed") {
     body = <Text className="text-theme-neutrals-400 text-sm text-center py-8">{clip.error || t("liveClips.failed", { defaultValue: "This clip could not be made." })}</Text>;
   } else if (clip.status === "draft" && clip.sourceUrl) {
     body = (
@@ -292,7 +319,7 @@ export default function LiveClipSheet({ clip: initial, visible, onClose, wallet,
           {clip?.kind === "highlight" ? t("liveClips.highlightTitle", { defaultValue: "Highlight" }) : t("liveClips.title", { defaultValue: "Clip" })}
         </Text>
         {body}
-        {error ? <Text className="text-red-400 text-sm text-center mt-3">{error}</Text> : null}
+        {error && !stuck ? <Text className="text-red-400 text-sm text-center mt-3">{error}</Text> : null}
       </View>
     </GlassModal>
   );

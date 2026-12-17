@@ -91,7 +91,7 @@ import CommentLikersSheet from "../Comments/CommentLikersSheet";
 import HoldSheet, { HOLD_LIFT_TIMING, HOLD_SETTLE_TIMING, type HoldTile } from "../ui/HoldSheet";
 import { copyToClipboard } from "../../libs/clipboard.utils";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
-import { appendReaction, confirmChatTip } from "../../libs/live-chat-moments";
+import { appendReaction, capChatRows, confirmChatTip, localRowId } from "../../libs/live-chat-moments";
 import LiveViewerActionBar from "../LiveViewer/LiveViewerActionBar";
 import LiveViewerPills from "../LiveViewer/LiveViewerPills";
 import LiveViewerStatusOverlay from "../LiveViewer/LiveViewerStatusOverlay";
@@ -419,6 +419,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // Live chat activities and socket wiring
   type Activity = {
     id?: string;
+    rowKey?: string;
     status: StreamActivityType | "SYSTEM";
     address?: string;
     createdAt: number;
@@ -481,6 +482,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     ) => {
       const next: Activity = {
         id: a.id,
+        rowKey: localRowId(String(a.status)),
         status: a.status,
         address: a.address,
         createdAt: a.createdAt ?? Date.now(),
@@ -489,8 +491,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         optimistic: a.optimistic === true,
       };
       setActivities((prev: Activity[]) => {
-        const merged: Activity[] = prev.concat(next);
-        return merged.slice(-400) as Activity[];
+        return capChatRows(prev.concat(next));
       });
     },
     []
@@ -2128,6 +2129,16 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   useEffect(() => {
     setTransportVisible(false);
   }, [streamId, viewerFocused, isPlayingReplay]);
+  // Typing lifts the chat into the middle of the picture, where the pause
+  // button sits, so put the button away while the keyboard is up.
+  const [keysUp, setKeysUp] = useState(false);
+  useEffect(() => {
+    const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+    const show = Keyboard.addListener(showEvent, () => { setKeysUp(true); setTransportVisible(false); });
+    const hide = Keyboard.addListener(hideEvent, () => setKeysUp(false));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
 
   // The two gesture surfaces have different origins. Use window coordinates
   // so a tap just above or below their seam lands in the same center zone.
@@ -2816,7 +2827,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             onProgress={isPlayingReplay ? handleProgress : undefined}
             seekRef={isPlayingReplay ? seekRef : undefined}
             replayControls={isPlayingReplay ? {
-              visible: transportVisible && !chromeHidden,
+              visible: transportVisible && !chromeHidden && !keysUp,
               togglePlayRef: toggleReplayRef,
               onPlayStateChange: setReplayPlaying,
               onReady: handleReplayReady,
@@ -2928,7 +2939,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             pointerEvents="none"
           />
   
-          {transportVisible && isPlayable && !chromeHidden && (
+          {transportVisible && isPlayable && !chromeHidden && !keysUp && (
             <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, styles.centerControls]}>
               {isPlayingReplay ? (
                 <CenterControls
@@ -3220,6 +3231,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         onClose={() => setClipOpen(false)}
         clip={liveClip}
         error={clipStartError}
+        onRetry={startClip}
         wallet={(user?.walletAddress || user?.address || null) as string | null}
       />
 
