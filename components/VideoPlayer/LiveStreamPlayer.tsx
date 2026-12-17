@@ -91,7 +91,7 @@ import CommentLikersSheet from "../Comments/CommentLikersSheet";
 import HoldSheet, { HOLD_LIFT_TIMING, HOLD_SETTLE_TIMING, type HoldTile } from "../ui/HoldSheet";
 import { copyToClipboard } from "../../libs/clipboard.utils";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
-import { appendReaction, confirmChatTip } from "../../libs/live-chat-moments";
+import { appendReaction, capChatRows, confirmChatTip, localRowId } from "../../libs/live-chat-moments";
 import LiveViewerActionBar from "../LiveViewer/LiveViewerActionBar";
 import LiveViewerPills from "../LiveViewer/LiveViewerPills";
 import LiveViewerStatusOverlay from "../LiveViewer/LiveViewerStatusOverlay";
@@ -152,6 +152,7 @@ import EmojiSheet from "../Upload/EmojiSheet";
 import DeleteMessageSheet, { resolveDelete, type DeleteRequest } from "../DM/DeleteMessageSheet";
 import { hideLineForMe, useHiddenLines } from "../../libs/public-chat-hidden";
 import { personName, someone } from "../../libs/person-name";
+import { tipTotalWithSent, type SentTips } from "../../libs/tip-events";
 
 /** Swipe-to-clear distances, the shorts viewer's numbers. */
 /** A tip stays for as long as its coins take to reach the streamer. */
@@ -377,8 +378,21 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     "") as string;
   const resolvedViews = ((streamEntity?.totalViews as number | undefined) ??
     0) as number; // live viewers might come via socket elsewhere
-  const resolvedTotalTips = ((streamEntity?.totalTips as number | undefined) ??
+  const streamTotalTips = ((streamEntity?.totalTips as number | undefined) ??
     0) as number;
+  // Gifts that landed while watching (this viewer's and the room's), so the
+  // gift pill moves at once instead of on the next stream fetch.
+  const [liveTips, setLiveTips] = useState<SentTips>({ added: 0, base: null });
+  const streamTotalTipsRef = useRef(streamTotalTips);
+  streamTotalTipsRef.current = streamTotalTips;
+  const addLiveTip = useCallback((amount: number) => {
+    if (!(amount > 0)) return;
+    setLiveTips((prev) => ({ added: prev.added + amount, base: prev.base ?? streamTotalTipsRef.current }));
+  }, []);
+  useEffect(() => {
+    setLiveTips((prev) => (prev.base != null && streamTotalTips >= prev.base + prev.added ? { added: 0, base: null } : prev));
+  }, [streamTotalTips]);
+  const resolvedTotalTips = tipTotalWithSent(streamTotalTips, liveTips);
   const createdAtDate = useMemo(() => {
     if (createdAtProp) return new Date(createdAtProp);
     const fromStream =
@@ -419,6 +433,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // Live chat activities and socket wiring
   type Activity = {
     id?: string;
+    rowKey?: string;
     status: StreamActivityType | "SYSTEM";
     address?: string;
     createdAt: number;
@@ -481,6 +496,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     ) => {
       const next: Activity = {
         id: a.id,
+        rowKey: localRowId(String(a.status)),
         status: a.status,
         address: a.address,
         createdAt: a.createdAt ?? Date.now(),
@@ -489,8 +505,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         optimistic: a.optimistic === true,
       };
       setActivities((prev: Activity[]) => {
-        const merged: Activity[] = prev.concat(next);
-        return merged.slice(-400) as Activity[];
+        return capChatRows(prev.concat(next));
       });
     },
     []
@@ -525,6 +540,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const [ownerStatus, setOwnerStatus] = useState<
     "unknown" | "owner" | "viewer"
   >("unknown");
+  // A different stream starts its gift tally over.
+  useEffect(() => { setLiveTips({ added: 0, base: null }); }, [streamId]);
   const didJoinRef = useRef<boolean>(false);
   const didLeaveRef = useRef<boolean>(false);
   const releasePresenceRef = useRef<(() => void) | null>(null);
@@ -1102,6 +1119,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       // Gifts from other users: add once. The message is read out when the
       // tip is paid (TipConfirmed below), not here: this broadcast goes out
       // before anything is paid, with whatever the sender posted.
+      addLiveTip(amt);
       addActivity({
         status: StreamActivityType.TIP,
         address: sender,
@@ -1415,6 +1433,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const onGiftOptimistic = useCallback(
     ({ amount, message, txHash }: { amount: number; message?: string; txHash?: string }) => {
       if (txHash) ownGiftHashesRef.current.add(String(txHash).toLowerCase());
+      addLiveTip(amount);
       // The celebration the viewer just paid for plays now, on submission —
       // not when the backend has recorded it and echoed it back seconds
       // later. Their line is read out on the same beat, once.
@@ -1440,7 +1459,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         optimistic: true,
       });
     },
-    [user, addActivity, enqueueFromGift]
+    [user, addActivity, enqueueFromGift, addLiveTip]
   );
 
   // Send a reaction via socket
@@ -2128,6 +2147,16 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   useEffect(() => {
     setTransportVisible(false);
   }, [streamId, viewerFocused, isPlayingReplay]);
+  // Typing lifts the chat into the middle of the picture, where the pause
+  // button sits, so put the button away while the keyboard is up.
+  const [keysUp, setKeysUp] = useState(false);
+  useEffect(() => {
+    const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+    const show = Keyboard.addListener(showEvent, () => { setKeysUp(true); setTransportVisible(false); });
+    const hide = Keyboard.addListener(hideEvent, () => setKeysUp(false));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
 
   // The two gesture surfaces have different origins. Use window coordinates
   // so a tap just above or below their seam lands in the same center zone.
@@ -2816,7 +2845,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             onProgress={isPlayingReplay ? handleProgress : undefined}
             seekRef={isPlayingReplay ? seekRef : undefined}
             replayControls={isPlayingReplay ? {
-              visible: transportVisible && !chromeHidden,
+              visible: transportVisible && !chromeHidden && !keysUp,
               togglePlayRef: toggleReplayRef,
               onPlayStateChange: setReplayPlaying,
               onReady: handleReplayReady,
@@ -2928,7 +2957,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             pointerEvents="none"
           />
   
-          {transportVisible && isPlayable && !chromeHidden && (
+          {transportVisible && isPlayable && !chromeHidden && !keysUp && (
             <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, styles.centerControls]}>
               {isPlayingReplay ? (
                 <CenterControls

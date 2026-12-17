@@ -50,7 +50,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as ScreenOrientation from "expo-screen-orientation";
 import Icon from "../components/ui/Icon";
 import Avatar from "../components/common/Avatar";
+import { getArcadeGame } from "../config/arcade-games";
 import ScreenHeader from "../components/ScreenHeader";
+import { Image } from "expo-image";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { supabase } from "../services/supabase";
 import { useAuth } from "../context/AuthContext";
@@ -69,7 +71,7 @@ import {
 } from "../hooks/useWorkProfiles";
 
 /** `#online` holds the game's own menu back — the lobby here is the menu. */
-const FRAME_URL = `${WEBSITE_LINK}/chess-game/index.html#online`;
+const FRAME_URL = `${WEBSITE_LINK}/chess-game/crown.html#online`;
 const GAME_SOURCE = "chess-game";
 const HOST_SOURCE = "dehub-host";
 
@@ -607,7 +609,7 @@ const ArcadeChessOnlineScreen = () => {
           const next = payload.new as ChessMatch;
           setMatch((current) => (current && current.id === next.id ? next : current));
           if (next.status === "finished") {
-            postToFrame({ type: "result", winner: next.winner, reason: next.end_reason });
+            postToFrame({ type: "result", winner: next.winner, fen: next.fen, reason: next.end_reason });
           }
         },
       )
@@ -795,11 +797,13 @@ const ArcadeChessOnlineScreen = () => {
 
   return (
     <View className="bg-theme-background" style={styles.screen}>
-      <ScreenHeader title={t("arcade.chessOnline.title")} onBackPress={leaveScreen} />
+      <ScreenHeader title={getArcadeGame('kings-gambit')?.title ?? t("arcade.chessOnline.title")} onBackPress={leaveScreen} />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
         showsVerticalScrollIndicator={false}
       >
+        <Image source={{ uri: `${WEBSITE_LINK}/arcade/crownfall.svg` }} contentFit="cover"
+          style={{ width: "100%", aspectRatio: 3, marginBottom: 16 }} />
         <Text style={styles.intro}>
           {DIGITAL_PURCHASES_ENABLED ? t("arcade.chessOnlineIntro") : t("arcade.chessOnline.intro")}
         </Text>

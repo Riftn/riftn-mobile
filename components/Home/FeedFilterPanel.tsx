@@ -113,29 +113,33 @@ interface GlassPillProps {
   radius?: number;
 }
 
-const GlassPill: React.FC<GlassPillProps> = memo(({ label, selected, onPress, inactiveTextColor = "#a1a1aa", radius = PILL_BORDER_RADIUS }) => (
-  <TouchableOpacity
-    accessibilityRole="button"
-    accessibilityState={{ selected }}
-    onPress={onPress}
-    activeOpacity={0.7}
-    style={[
-      pillStyles.base,
-      { borderRadius: radius },
-      selected ? pillStyles.active : pillStyles.inactive,
-    ]}
-  >
-    {selected && <ChromeSurface tinted radius={radius} />}
-    <Text
+const GlassPill: React.FC<GlassPillProps> = memo(({ label, selected, onPress, inactiveTextColor = "#a1a1aa", radius = PILL_BORDER_RADIUS }) => {
+  const { skin } = useAppTheme();
+  return (
+    <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      activeOpacity={0.7}
       style={[
-        pillStyles.text,
-        selected ? pillStyles.textActive : { color: inactiveTextColor },
+        pillStyles.base,
+        { borderRadius: radius },
+        selected ? pillStyles.active : pillStyles.inactive,
       ]}
     >
-      {label}
-    </Text>
-  </TouchableOpacity>
-));
+      {selected && <ChromeSurface tinted radius={radius} />}
+      <Text
+        style={[
+          pillStyles.text,
+          selected ? pillStyles.textActive : { color: inactiveTextColor },
+          selected && skin ? { color: skin.centreIcon } : null,
+        ]}
+      >
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
+});
 
 const pillStyles = StyleSheet.create({
   base: {

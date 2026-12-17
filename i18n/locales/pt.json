@@ -9763,6 +9763,8 @@
       "rule": "Apenas transmissões com duração de dez minutos ou mais e com pelo menos um espectador contam para o seu nível.",
       "streak": "{{count}} semana de sequência",
       "bestStreak": "Melhor sequência {{count}} semanas",
+      "bestStreak_one": "Melhor sequência {{count}} semana",
+      "bestStreak_other": "Melhor sequência {{count}} semanas",
       "hours": "{{hours}} horas qualificatórias",
       "minutes": "{{count}} minutos",
       "viewers": "{{count}} espectadores",

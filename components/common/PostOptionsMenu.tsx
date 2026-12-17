@@ -263,6 +263,7 @@ export interface PostOptionsMenuProps {
    * Shorts: the player's own buttons at the top of the menu (loop, speed,
    * picture in picture, full screen, sound), as a video in the feed has them.
    */
+  shortsLayout?: { side: boolean; toggle: () => void };
   player?: PlayerRows;
   /** Scroller keeps feed filters and the active post in one native sheet. */
   scroller?: {
@@ -515,7 +516,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
   onInfoPress,
   onAskAi,
   linkText,
-  hideReportContent = false,  hideEdit = false,  isAudio = false,  canMarkSegments = false,  player,  scroller,  quick,  copyMedia,}) => {
+  hideReportContent = false,  hideEdit = false,  isAudio = false,  canMarkSegments = false,  player,  shortsLayout,  scroller,  quick,  copyMedia,}) => {
   const showPurchaseOffer = usePurchaseOfferVisible();
   usePerfProbe("PostOptionsMenu");
   const user = useUser();
@@ -1094,6 +1095,10 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
           {scroller?.header}
           {scroller?.filters ?? <>
           {scroller?.controls(action => openSubModal(() => { closeAll(); action(); }))}
+          {shortsLayout && (
+            <OptionSwitchRow icon="Ellipsis" label={t("shortsLayout.side")}
+              checked={shortsLayout.side} onPress={shortsLayout.toggle} />
+          )}
           {scroller && player ? <PlayerRowsBlock player={player} onClose={onClose} /> : null}
           {/* First row: any public post can go on a Moment straight from its card; the server refuses private accounts' posts. */}
           {numericTokenId != null && !Number.isNaN(numericTokenId) && canShareToMoment(post) && (

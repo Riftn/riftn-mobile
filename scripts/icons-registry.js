@@ -65,7 +65,7 @@ const SKIP_DIRS = new Set([
   "cosmic-echo-hero",
 ]);
 // These files contain display labels that can coincide with Lucide names.
-const SKIP_PATHS = new Set(["components/messages", "components/ui/iconRegistry.ts", "components/Stories/caption-fonts.ts", "config/viral-effects.ts", "libs/cinemaDirection.ts", "libs/platform-comparison.ts"]);
+const SKIP_PATHS = new Set(["components/messages", "libs/books-copy.ts", "components/ui/iconRegistry.ts", "components/Stories/caption-fonts.ts", "config/viral-effects.ts", "libs/cinemaDirection.ts", "libs/platform-comparison.ts"]);
 
 /** Canonical lucide name -> file slug, e.g. CircleAlert -> circle-alert. */
 function loadLucideNames() {

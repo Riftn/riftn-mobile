@@ -35,6 +35,7 @@ export const iconGlyphs: Partial<Record<string, string>> = {
   Bitcoin: "\ue05f",
   Blend: "\ue5a1",
   Bold: "\ue061",
+  Book: "\ue062",
   BookOpen: "\ue063",
   Bookmark: "\ue064",
   Bot: "\ue1bb",

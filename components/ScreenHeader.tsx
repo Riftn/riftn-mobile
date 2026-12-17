@@ -266,6 +266,7 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
         showBack={!!showBack}
         onBack={handleBack}
         iconUrl={iconUrl}
+        searchLead={theme === "scroller" && icon === "search"}
         leftContent={leftContent}
         titleAccessory={titleAccessory}
         titleBadge={titleBadge}
