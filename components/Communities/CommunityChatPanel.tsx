@@ -116,7 +116,7 @@ import { askAiAdmin, getCommunityMemberRow } from "../../services/communities.se
 import { MemberActionsSheet, canTargetMember } from "./manage/MemberActionsSheet";
 import { translateCopy as _translateCopy } from "../../i18n/copy";
 import { UnreadMarker, ThreadJumpButton } from "../DM/UnreadJump";
-import { sentBubbleColor } from "../DM/sentBubbleColor";
+import { CHAT_BUBBLE_HEX, GLOBAL_MINE_FILL, GLOBAL_THEIRS_FILL, useChatBubbleColor } from "../../libs/chat-bubble-color";
 import { useAppTheme } from "../../context/ThemeContext";
 import type { UnreadAnchor } from "../../libs/chatUnreadAnchor";
 import { anchorFromReadSpot, countFromLine, spotBefore } from "../../libs/chatReadPosition";
@@ -193,9 +193,11 @@ interface ChatRowProps {
   onShowReactors: (message: CommunityChatMessage, emoji: string) => void;
   onOpenProfile: (identifier: string, wallet?: string) => void;
   onJumpToMessage: (id: string) => Promise<void>;
+  /** This chat's Bubble colour for your own lines; unset keeps the theme look. */
+  mineColor?: string | null;
 }
 
-const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReact, onLongPress, onToggleReaction, onShowReactors, onOpenProfile, onJumpToMessage }) => {
+const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReact, onLongPress, onToggleReaction, onShowReactors, onOpenProfile, onJumpToMessage, mineColor }) => {
   const { t } = useTranslation();
 
   const rowRef = useRef<View>(null);
@@ -275,10 +277,10 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
       )}
 
       <View
-        className={`max-w-[75%] rounded-[20px] px-3 py-2 ${isMe
-          ? "rounded-br-[4px] dark-surface"
-          : "rounded-bl-[4px] bg-white/[0.1]"}`}
-        style={isMe ? { backgroundColor: sentBubbleColor(bubbleTheme) } : undefined}
+        className={`max-w-[75%] rounded-[18px] px-3 py-2 ${isMe
+          ? `rounded-br-[4px]${mineColor && bubbleTheme.isLight ? " dark-surface" : ""}`
+          : "rounded-bl-[4px]"}`}
+        style={isMe ? (mineColor ? { backgroundColor: mineColor } : GLOBAL_MINE_FILL) : GLOBAL_THEIRS_FILL}
       >
         <View className="flex-row items-baseline gap-1.5 mb-0.5 flex-wrap">
           <Text
@@ -530,6 +532,8 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     addReaction,
     removeReaction,
   } = useCommunityChat(community.id, { isPrivate: community.is_private });
+  const bubbleColor = useChatBubbleColor(roomChatId(community.id));
+  const mineColor = bubbleColor ? CHAT_BUBBLE_HEX[bubbleColor] : null;
 
   const [editing, setEditing] = useState<CommunityChatMessage | null>(null);
   const [text, setText] = useDraftState(editing ? `community:${community.id}:edit:${editing.id}` : `community:${community.id}:composer`, editing?.content ?? "");
@@ -1208,13 +1212,14 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
           onShowReactors={handleShowReactors}
           onOpenProfile={handleOpenProfile}
           onJumpToMessage={jumpFromRow}
+          mineColor={mineColor}
           onSwipeReply={handleSwipeReply}
           swipeEnabled={isMember}
           unreadCount={unreadAnchor?.id === item.id ? unreadAnchor.count : null}
         />
       );
     },
-    [t, myAddress, flashId, canSend, isMember, messageMenu, handleSwipeReply, handleToggleReaction, handleShowReactors, handleOpenProfile, jumpFromRow, unreadAnchor],
+    [t, myAddress, flashId, canSend, isMember, messageMenu, handleSwipeReply, handleToggleReaction, handleShowReactors, handleOpenProfile, jumpFromRow, unreadAnchor, mineColor],
   );
 
   // The list's handlers and header keep their identity between renders, so the

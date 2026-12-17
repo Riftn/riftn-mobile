@@ -58,7 +58,7 @@ export const LIGHT_BOTTOM_PILL_SHADOW = {
  *  change inside the feed (a playing video, a live ring) repaint and re-blur
  *  the whole window, which held Android scrolling at ~60 fps on a 120 Hz
  *  screen and kept idle pages drawing ~70 frames a second. */
-export default function FrostedPill({ tint, borderRadius, bordered = true, live = false }: { tint: string; borderRadius: number; bordered?: boolean; live?: boolean }) {
+export default function FrostedPill({ tint, borderRadius, bordered = true, live = false, base = "#18181B" }: { tint: string; borderRadius: number; bordered?: boolean; live?: boolean; /** Solid fill under the tint; null lets a see-through tint show the backdrop, like the theme's cards. */ base?: string | null }) {
   const target = useFrostedSource();
   const surfaceActive = useFeedSurfaceActive();
   const { isLight } = useAppTheme();
@@ -105,7 +105,7 @@ export default function FrostedPill({ tint, borderRadius, bordered = true, live 
     <View collapsable={false} pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius, overflow: "hidden" }]}>
       {/* BlurTargetView can deliver a frame after its source changes on a tab
           switch. Keep the same fallback painted beneath it during that gap. */}
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: "#18181B" }]} />
+      {base ? <View style={[StyleSheet.absoluteFill, { backgroundColor: base }]} /> : null}
       {blur ? (
         <FadingBlur>
           <BlurView

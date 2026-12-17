@@ -178,7 +178,7 @@ export const NAV_ENGLISH_NAMES: Record<string, string> = {
   "nav.creators": "Creators",
   "screens.stores": "Stores",
   "nav.market": "Market",
-  "nav.nfts": "NFTs",
+  "nav.nfts": "NFTs & Fractions",
   "screens.usernames": "Usernames",
   "screens.accounts": "Accounts",
   "nav.agents": "AI Agents",

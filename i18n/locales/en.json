@@ -22,6 +22,17 @@
     "preparing": "Getting it ready",
     "size": "{{received}} of {{total}} MB"
   },
+  "chatBubble": {
+    "orange": "Orange",
+    "pink": "Pink",
+    "green": "Green",
+    "teal": "Teal",
+    "blue": "Blue",
+    "violet": "Violet",
+    "default": "Default",
+    "onlyYou": "Colours your own messages in this chat. Only you see it, on this device.",
+    "title": "Bubble colour"
+  },
   "insights": {
     "boardTitle": "Community missions",
     "boardIntro": "What we are reaching for together. When a mission is reached, the next one opens.",
@@ -2051,7 +2062,7 @@
       "liveStudio": "go live, stream, streaming, OBS, overlays, alerts, widgets",
       "launchpad": "launch a token, create a coin, make a coin, meme coin, bonding curve, tokenise"
     },
-    "nfts": "NFTs",
+    "nfts": "NFTs & Fractions",
     "favorites": {
       "emptyTitle": "Add your favorites",
       "emptyHint": "Tap Edit and press + on the pages you use most, or hold any icon and drop it on the star.",
@@ -5778,6 +5789,7 @@
     "requestSeeIt": "See it on Build"
   },
   "comments": {
+    "attachUploadFailed": "Couldn't attach that file. Check your connection and try again.",
     "attachAudioFile": "Audio file",
     "attachMedia": "Attach a photo, video or audio",
     "attachPhotoOrVideo": "Photo or video",
@@ -9605,6 +9617,7 @@
     "creatorEarnsDirect": "Subscribers pay in Riftn tokens. Your share lands in your wallet the moment they subscribe, less the platform fee for your badge tier."
   },
   "live": {
+    "swipeHint": "Swipe up for the next live",
     "liveBadge": "LIVE",
     "bigEvent": "Big event",
     "bigEventHint": "For big audiences: viewers watch about 20 seconds behind, with fewer interruptions.",
@@ -10520,6 +10533,8 @@
     "yourChannelHint": "Paste your channel address — the handle on its own works too."
   },
   "calls": {
+    "reconnecting": "Reconnecting...",
+    "ringing": "Ringing...",
     "removedByMod": "A moderator removed you from this call",
     "removedFor": "You can join again in {{count}} min.",
     "mutedByMod": "A moderator muted you",

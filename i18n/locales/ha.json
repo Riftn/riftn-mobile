@@ -6398,6 +6398,7 @@
     "requestSeeIt": "Kalli shi a Build"
   },
   "comments": {
+    "attachUploadFailed": "Ba a iya haɗa wannan fayil ba. Duba haɗin ka ka sake gwadawa.",
     "reportComment": "Rahoto sharhi",
     "reportCommentTitle": "Rahoto wannan sharhi",
     "reportCommentDescription": "Faɗa mana abin da ba daidai ba ne tare da wannan sharhi kuma masu daidaita mu za su sake duba shi.",
@@ -10504,6 +10505,8 @@
     "costsNote": "An biya a cikin isassun Riftn, sau ɗaya, kafin a fara rukunin. Masu riƙe da lambobi suna biyan kuɗi kaɗan — ana amfani da ranginka a kan ƙididdigar. Idan ba za a iya shigo da bidiyo ba, ana mayar da rabonsa zuwa ga ƙaura ta gaba."
   },
   "calls": {
+    "reconnecting": "Ana sake haɗawa...",
+    "ringing": "Yana ƙara...",
     "voiceCall": "Riftn kiran murya",
     "videoCall": "Riftn kiran bidiyo",
     "incoming": "Kira mai shigowa",

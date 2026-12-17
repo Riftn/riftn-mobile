@@ -6,7 +6,7 @@ import { outsideImage } from "../../libs/outside-image";
 import { ReactionChips } from "./MessageReactions";
 import { useReactionHost } from "../ChatReactions/ReactionArrival";
 import CallNoteCard from "./CallNoteCard";
-import { sentBubbleColor } from "./sentBubbleColor";
+import { GLOBAL_MINE_FILL, GLOBAL_THEIRS_FILL } from "../../libs/chat-bubble-color";
 import { CF_ME, CF_THEM_BG, CF_THEM_LINE, GradientFill } from "./ColourfulChat";
 import { COLOURFUL } from "../../theme/colors";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -311,6 +311,8 @@ const PlainDmVideo: React.FC<{
 interface MessageBubbleProps {
   message: DmMessage;
   isMine: boolean;
+  /** This chat's Bubble colour for your own lines (libs/chat-bubble-color); unset keeps the theme look. */
+  mineColor?: string | null;
   showAvatar?: boolean;
   /**
    * Where this line sits in a run from one sender (back-to-back, within 5
@@ -363,6 +365,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   myAddress = "",
   onToggleReaction,
   callPeerAddress,
+  mineColor,
   onCameraReply,
   onDecrypt,
   decrypting = false,
@@ -903,9 +906,11 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
     ? (groupLast ? "rounded-br-[4px]" : "rounded-br-md")
     : (groupLast ? "rounded-bl-[4px]" : "rounded-bl-md");
   const topCorner = groupFirst ? "" : isMine ? " rounded-tr-md" : " rounded-tl-md";
+  // Public Chat's look: yours on a soft filled card with a hairline, theirs on
+  // the hairline alone. A chosen Bubble colour keeps white text in every theme.
   const bubbleBg = isMine
-    ? `${lightTheme ? "dark-surface " : ""}rounded-[20px] ${tailCorner}${topCorner}`
-    : `bg-white/[0.1] rounded-[20px] ${tailCorner}${topCorner}`;
+    ? `${lightTheme && mineColor ? "dark-surface " : ""}rounded-[18px] ${tailCorner}${topCorner}`
+    : `rounded-[18px] ${tailCorner}${topCorner}`;
 
   // A tap-to-open timed photo is a text tile, not a picture: its time and ticks go
   // on their own line under it, never on top of the countdown words.
@@ -919,16 +924,16 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   const activeBubbleBg = isMediaOnly
     ? (isPaidMsg
         ? bubbleBg + " overflow-hidden"  // full bubble bg for payment badge area
-        : `rounded-[20px] ${tailCorner}${topCorner} overflow-hidden`)
+        : `rounded-[18px] ${tailCorner}${topCorner} overflow-hidden`)
     : bubbleBg;
-  const mineFill = isMine && (!isMediaOnly || isPaidMsg)
-    ? { backgroundColor: sentBubbleColor(bubbleTheme) }
+  const plainFill = !isMediaOnly || isPaidMsg
+    ? (isMine ? (mineColor ? { backgroundColor: mineColor } : GLOBAL_MINE_FILL) : GLOBAL_THEIRS_FILL)
     : undefined;
   // Colourful: yours in the violet gradient, theirs indigo glass with a violet rim.
   const colourfulBubble = bubbleTheme.themeChoice === COLOURFUL && (!isMediaOnly || isPaidMsg);
   const bubbleFill = colourfulBubble
-    ? (isMine ? { backgroundColor: "#7A4CFF" } : { backgroundColor: CF_THEM_BG, borderWidth: 1, borderColor: CF_THEM_LINE })
-    : mineFill;
+    ? (isMine ? { backgroundColor: mineColor || "#7A4CFF" } : { backgroundColor: CF_THEM_BG, borderWidth: 1, borderColor: CF_THEM_LINE })
+    : plainFill;
 
   // These two returns sit below every hook above deliberately.
   //
@@ -1050,7 +1055,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
             className={`max-w-[75%] ${activeBubbleBg} overflow-hidden`}
             style={bubbleFill}
           >
-            {colourfulBubble && isMine ? <GradientFill colors={CF_ME} /> : null}
+            {colourfulBubble && isMine && !mineColor ? <GradientFill colors={CF_ME} /> : null}
             {/* Forwarded tag */}
             {message.isForwarded && !publicQuote && (
               <View className="flex-row items-center gap-1 px-3 pt-1.5">

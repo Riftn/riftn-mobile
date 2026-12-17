@@ -6418,6 +6418,7 @@
     "requestSeeIt": "Aragtaada ku saabsan Dhisidda"
   },
   "comments": {
+    "attachUploadFailed": "Faylkaas lama lifaaqi karin. Hubi xiriirkaaga oo isku day mar kale.",
     "reportComment": "Faallo ka soo sheeg",
     "reportCommentTitle": "Ka warbixi faalladan",
     "reportCommentDescription": "Noo sheeg waxa ka qaldan faalladan iyo moderators our dib u eegi doonaa.",
@@ -10516,6 +10517,8 @@
     "costsNote": "Waxaa lagu bixiyay calaamado Riftn, hal mar, ka hor inta aan la bilaabin. Kuwa haysta dallacaadda ayaa bixinaya wax yar — dallacaaddaada waxaa lagu dabaqayaa xigashada. Haddii aan la soo dejin karin muuqaal, saamigiisa waxaa lagu soo celinayaa soo guuritaankaaga xiga."
   },
   "calls": {
+    "reconnecting": "Dib ayaa loo xidhiidhinayaa...",
+    "ringing": "Wuu dhacayaa...",
     "voiceCall": "Riftn codka wicitaanka",
     "videoCall": "Riftn wicitaanka fiidiyowga",
     "incoming": "Wicitaanka soo socda",

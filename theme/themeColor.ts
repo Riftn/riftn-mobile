@@ -174,5 +174,6 @@ export function tintSkin(skin: ThemeSkin, accent: Rgb): ThemeSkin {
     },
     strip: withFill(skin.strip, rgba(pill, 1)),
     barFill: withFill(skin.barFill, rgba(pill, 1)),
+    ...(tint.pillAlpha != null ? { pillTint: rgba(card, tint.pillAlpha) } : {}),
   };
 }

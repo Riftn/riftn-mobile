@@ -6420,6 +6420,7 @@
     "requestSeeIt": "Rí i lórí Kíkọ́"
   },
   "comments": {
+    "attachUploadFailed": "A kò lè so fáìlì yẹn mọ́. Ṣàyẹ̀wò ìsopọ̀ rẹ kí o sì tún gbìyànjú.",
     "reportComment": "Iroyin asọye",
     "reportCommentTitle": "Sọ asọye yii",
     "reportCommentDescription": "Sọ fún wa ohun tí kò dára pẹ̀lú àlàyé yìí àti pé àwọn olùṣàkóso wa yóò ṣe àgbéyẹ̀wò rẹ̀.",
@@ -10518,6 +10519,8 @@
     "costsNote": "San pẹlu àmì Riftn, lẹ̀ẹ̀kan, ṣaaju kí ìpele náà tó bẹ̀rẹ̀. Àwọn tó ní àmì-ìdánilẹ́kọ̀ọ́ san díẹ̀ - ìdáwọ́là rẹ ni a fi sí ìwọ̀n náà. Tí a kò bá lè fi fídíò kan wọlé, ìpín rẹ̀ ni a ó fi padà sí ìṣíwọ̀ tókù rẹ."
   },
   "calls": {
+    "reconnecting": "Ń tún so pọ̀...",
+    "ringing": "Ó ń dún...",
     "voiceCall": "Ìpè ohùn Riftn",
     "videoCall": "Fídíò Riftn",
     "incoming": "Ipe ti n bọ",

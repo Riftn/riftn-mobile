@@ -6526,6 +6526,7 @@
     "requestSeeIt": "Pozri si to na Build"
   },
   "comments": {
+    "attachUploadFailed": "Súbor sa nepodarilo priložiť. Skontroluj pripojenie a skús to znova.",
     "reportComment": "Nahlásiť komentár",
     "reportCommentTitle": "Nahlásiť tento komentár",
     "reportCommentDescription": "Povedzte nám, čo je na tomto komentári zlé, a naši moderátori ho skontrolujú.",
@@ -10624,6 +10625,8 @@
     "costsNote": "Platené v tokenoch Riftn, raz, pred začiatkom dávky. Držitelia odznakov platia menej — vaša zľava sa aplikuje na ponuku. Ak sa video nedá importovať, jeho podiel sa pripíše späť k vašej ďalšej migrácii."
   },
   "calls": {
+    "reconnecting": "Obnovuje sa spojenie...",
+    "ringing": "Zvoní...",
     "voiceCall": "Hlasový hovor Riftn",
     "videoCall": "Videohovor Riftn",
     "incoming": "Prichádzajúci hovor",
