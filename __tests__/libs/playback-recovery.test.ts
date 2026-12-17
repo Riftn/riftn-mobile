@@ -85,6 +85,27 @@ describe('bounded playback recovery', () => {
     expect(options.play).toHaveBeenCalledTimes(3);
     expect(options.pause).not.toHaveBeenCalled();
   });
+  it('ignores duplicate ready events during backoff and defers a pending retry if the network drops', async () => {
+    let offline = false;
+    const play = jest.fn(async () => {});
+    const recovery = createPlaybackRecovery({
+      allowed: () => true, play, pause: jest.fn(), changed: jest.fn(), report: jest.fn(),
+      offline: () => offline, retryDelayMs: () => 1000,
+    });
+    recovery.start();
+    await Promise.resolve();
+    recovery.fail();
+    recovery.start();
+    offline = true;
+    jest.advanceTimersByTime(1000);
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(recovery.waitingForNetwork).toBe(true);
+    offline = false;
+    expect(recovery.online()).toBe(true);
+    expect(play).toHaveBeenCalledTimes(2);
+    recovery.stop();
+  });
+
   it('recovers a source error and reports the outcome without resetting the budget', async () => {
     const { options, recovery } = setup();
     recovery.start();

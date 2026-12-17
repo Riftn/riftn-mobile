@@ -42,8 +42,9 @@ export function createPlaybackRecovery(options: Options) {
   let retries = 0;
   let startedAt = 0;
   let replacing = false;
-  let recoveryReported = false;
   let lastReloadAt = 0;
+  let interruptedAt: number | undefined;
+  let hadProgress = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   /** A reload waiting out its retryDelayMs. */
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -59,6 +60,7 @@ export function createPlaybackRecovery(options: Options) {
   };
   const report = (event: string, reason?: string) => options.report(event, {
     reason, retries, elapsedMs: Date.now() - startedAt,
+    ...(interruptedAt == null ? {} : { interruptionMs: Date.now() - interruptedAt, hadProgress }),
   });
   const stop = () => {
     wanted = false;
@@ -70,7 +72,7 @@ export function createPlaybackRecovery(options: Options) {
     change('idle');
   };
   const arm = (timeout = options.timeoutMs) => {
-    if (timer || !allowed()) return;
+    if (timer || retryTimer || waitingForNetwork || !allowed()) return;
     timer = setTimeout(() => {
       timer = undefined;
       fail('timeout');
@@ -108,6 +110,7 @@ export function createPlaybackRecovery(options: Options) {
     // A reload is already waiting its turn; this is the same outage.
     if (retryTimer) return;
     clear();
+    interruptedAt ??= Date.now();
     if (options.offline?.()) {
       // Keep what is on screen and the spinner; the network coming back
       // (online()) carries on from here.
@@ -119,7 +122,8 @@ export function createPlaybackRecovery(options: Options) {
     if (retries < (options.maxRetries ?? 1)) {
       retries++;
       lastReloadAt = Date.now();
-      report('retry', reason);
+      // An endless live retry reports its first few, not every one.
+      if (retries <= 10) report('retry', reason);
       change('retrying');
       const delay = Math.max(0, options.retryDelayMs?.(retries) ?? 0);
       if (!delay) attempt(true);
@@ -128,6 +132,12 @@ export function createPlaybackRecovery(options: Options) {
         retryTimer = setTimeout(() => {
           retryTimer = undefined;
           if (ticket !== generation || !allowed()) return;
+          if (options.offline?.()) {
+            waitingForNetwork = true;
+            replacing = false;
+            change('loading');
+            return;
+          }
           attempt(true);
         }, delay);
       }
@@ -144,8 +154,9 @@ export function createPlaybackRecovery(options: Options) {
     if (wanted || !options.allowed()) return;
     wanted = true;
     retries = 0;
-    recoveryReported = false;
     startedAt = Date.now();
+    interruptedAt = undefined;
+    hadProgress = false;
     change('loading');
     arm();
   };
@@ -157,7 +168,7 @@ export function createPlaybackRecovery(options: Options) {
       watch();
       // Readiness may repeat the original play intent, but must not start a
       // second replacement or reset the retry budget.
-      if (fresh || !replacing) attempt(reload);
+      if (!retryTimer && !waitingForNetwork && (fresh || !replacing)) attempt(reload);
     },
     watch,
     stop,
@@ -185,12 +196,13 @@ export function createPlaybackRecovery(options: Options) {
       clear();
       clearRetry();
       waitingForNetwork = false;
-      if (retries && !recoveryReported) { recoveryReported = true; report('recovered'); }
+      if (interruptedAt != null) report('recovered');
+      interruptedAt = undefined;
+      hadProgress = true;
       // Only once it has run a while: a source that plays a moment and stops
       // again should run out of reloads, not loop through them forever.
       if (retries && options.resetRetriesOnProgress && Date.now() - lastReloadAt >= HEALTHY_AFTER_RELOAD_MS) {
         retries = 0;
-        recoveryReported = false;
       }
       change('playing');
     },

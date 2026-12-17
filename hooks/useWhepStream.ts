@@ -242,18 +242,19 @@ export function useWhepStream({ enabled, focused = true, stream, muted = false, 
       let lastMovedAt = Date.now();
       let checking = false;
       watchdog = setInterval(() => {
-        if (cancelled || checking) return;
+        if (cancelled) return;
         // A phone in the background stops drawing, and the count with it.
         if (AppState.currentState !== 'active' || pausedRef.current) {
           lastMovedAt = Date.now();
+          if (reconnectingSince) reconnectingSince = lastMovedAt;
           return;
         }
         const now = Date.now();
-        if (reconnectingSince && now - reconnectingSince >= WHEP_FROZEN_MS && lastMovedAt <= reconnectingSince) {
+        if (reconnectingSince && now - Math.max(reconnectingSince, lastMovedAt) >= WHEP_FROZEN_MS) {
           giveUp('reconnect timed out');
           return;
         }
-        if (!pictured) return;
+        if (!pictured || checking) return;
         checking = true;
         void session.framesDecoded().then((frames) => {
           checking = false;

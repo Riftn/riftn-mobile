@@ -248,6 +248,51 @@ describe('native playback recovery', () => {
       expect(player.play).toHaveBeenCalledTimes(plays);
     });
   });
+  it('recovers a silent live freeze without interrupting moving video or an intentional pause', async () => {
+    const { player, events } = setup();
+    const { result, unmount } = renderHook(() => usePlaybackRecovery(player as unknown as VideoPlayer, 'live', { component: 'Test', allowed: () => true, live: true }));
+    await act(async () => result.current.recovery.start());
+    player.playing = true;
+    act(() => events.get('timeUpdate')?.({ currentTime: 1 }));
+    for (let i = 1; i <= 6; i++) {
+      player.currentTime = i;
+      act(() => jest.advanceTimersByTime(2000));
+    }
+    expect(player.replaceAsync).not.toHaveBeenCalled();
+    await act(async () => { jest.advanceTimersByTime(6000); });
+    expect(player.replaceAsync).toHaveBeenCalledTimes(1);
+    act(() => result.current.recovery.stop());
+    act(() => events.get('playToEnd')?.({}));
+    act(() => jest.advanceTimersByTime(20_000));
+    expect(player.replaceAsync).toHaveBeenCalledTimes(1);
+    unmount();
+  });
+
+  it('keeps a live retryable past ten missing playlists and records recovery without its URL', async () => {
+    const { player, events } = setup();
+    const report = jest.requireMock('../../libs/errorReporter').reportError;
+    report.mockClear();
+    const { result, unmount } = renderHook(() => usePlaybackRecovery(player as unknown as VideoPlayer, 'https://example.org/private/index.m3u8', { component: 'Test', allowed: () => true, live: true }));
+    await act(async () => result.current.recovery.start());
+    for (let i = 0; i < 12; i++) {
+      await act(async () => {
+        events.get('playToEnd')?.({});
+        jest.advanceTimersByTime(3000);
+      });
+    }
+    expect(player.replaceAsync).toHaveBeenCalledTimes(12);
+    expect(result.current.phase).toBe('retrying');
+    player.playing = true;
+    act(() => events.get('timeUpdate')?.({ currentTime: 1 }));
+    expect(result.current.phase).toBe('playing');
+    expect(report).toHaveBeenCalledTimes(11);
+    expect(report).toHaveBeenLastCalledWith('Test', ['playback recovered'], expect.objectContaining({
+      metadata: expect.objectContaining({ live: true, retries: 12, hadProgress: false, interruptionMs: 36000 }),
+    }));
+    expect(JSON.stringify(report.mock.calls)).not.toContain('example.org');
+    unmount();
+  });
+
   it('picks a live back up when AVPlayer drops it on an empty buffer, and lets a real pause stand', async () => {
     const { player, events } = setup();
     Object.assign(player, { duration: 0, currentTime: 40, bufferedPosition: 40.4 });
