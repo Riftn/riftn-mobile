@@ -15,7 +15,7 @@ jest.mock('../../context/ThemeContext', () => ({
     const base = jest.requireActual('../../theme/skins').getThemeSkin(mockTheme);
     const colour = jest.requireActual('../../theme/themeColor');
     const accent = colour.themeAccent(mockTheme, {}, []);
-    return { skin: base && colour.tintSkin(base, accent), isMinimal: mockTheme === 'minimal', accent };
+    return { theme: mockTheme, skin: base && colour.tintSkin(base, accent), isMinimal: mockTheme === 'minimal', accent };
   },
 }));
 jest.mock('react-native', () => ({
@@ -49,7 +49,9 @@ it.each(APP_THEMES)('%s uses its own chrome on primary actions', (theme) => {
   if (skin) {
     expect(view.UNSAFE_queryByType('LinearGradient' as any)).toBeNull();
     const fill = view.UNSAFE_getByType('View' as any);
-    expect(flatten(fill.props.style)).toMatchObject(skin.centre);
+    expect(flatten(fill.props.style)).toMatchObject(
+      theme === 'scroller' ? { ...skin.centre, borderRadius: 6, borderWidth: 0 } : skin.centre,
+    );
     expect(flatten(view.UNSAFE_getByType('Text' as any).props.style).color).toBe(skin.centreIcon);
   } else if (theme === 'minimal') {
     expect(view.UNSAFE_queryByType('LinearGradient' as any)).toBeNull();

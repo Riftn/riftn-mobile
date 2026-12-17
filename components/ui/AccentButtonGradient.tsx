@@ -18,12 +18,12 @@ const AccentButtonGradient: React.FC<{
   /** Fixed brand surfaces such as maintenance use System's monochrome material. */
   neutral?: boolean;
 }> = ({ children, style, borderRadius = 12, neutral = false }) => {
-  const { skin, isMinimal } = useAppTheme();
+  const { skin, isMinimal, theme } = useAppTheme();
   if (isMinimal && !neutral) {
     return <View style={[style, { backgroundColor: "#000", borderRadius: 0, borderWidth: 1, borderColor: MINIMAL_HAIRLINE }]}>{children}</View>;
   }
   if (skin && !neutral) {
-    return <View style={[{ borderRadius, overflow: "hidden" }, style, skin.centre]}>{children}</View>;
+    return <View style={[{ borderRadius, overflow: "hidden" }, style, skin.centre, theme === "scroller" && { borderRadius, borderWidth: 0 }]}>{children}</View>;
   }
   return (
   <LinearGradient

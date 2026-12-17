@@ -6,9 +6,15 @@ export const SEARCH_INPUT_CLEAR = { backgroundColor: 'transparent', borderWidth:
 
 /** The same quiet inset search surface as web, with a deeper focused state. */
 export function useSearchFieldMaterial() {
-  const { isLight } = useAppTheme();
+  const { isLight, theme, skin } = useAppTheme();
   const [focused, setFocused] = useState(false);
-  const surface = useMemo<ViewStyle>(() => ({
+  const surface = useMemo<ViewStyle>(() => theme === 'scroller' && skin && !isLight ? {
+    backgroundColor: focused ? '#303035' : '#242427',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: focused ? skin.tabIconActive : 'transparent',
+    boxShadow: 'none',
+  } : ({
     // The theme colour pass supplies the matching ink wash in System Light.
     backgroundColor: focused ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.06)',
     borderWidth: 0,
@@ -19,7 +25,7 @@ export function useSearchFieldMaterial() {
       : focused
         ? 'inset 0px 2px 4px rgba(0,0,0,0.28), inset 0px -1px 0px rgba(255,255,255,0.05)'
         : 'inset 0px 1px 3px rgba(0,0,0,0.22), inset 0px -1px 0px rgba(255,255,255,0.035)',
-  }), [focused, isLight]);
+  }), [focused, isLight, theme, skin]);
   const onFocus = useCallback(() => setFocused(true), []);
   const onBlur = useCallback(() => setFocused(false), []);
   return { surface, onFocus, onBlur };
