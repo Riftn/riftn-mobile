@@ -2,15 +2,16 @@ import { SCROLLER_COLORS, scrollerColor } from '../../theme/scrollerColors';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { isBuildingTheme } from '../../theme/buildingTheme';
-import { APP_THEMES } from '../../theme/colors';
+import { APP_THEMES, LIGHT_PAIRS, effectiveTheme, isLightChoice } from '../../theme/colors';
 import { getThemeSkin } from '../../theme/skins';
 import { themeAccent, tintSkin } from '../../theme/themeColor';
 
 it('groups Scroller and Immersive last in Settings and excludes both from setup', () => {
-  expect(APP_THEMES.slice(-2)).toEqual(['scroller', 'immersive']);
+  expect(APP_THEMES.slice(-3)).toEqual(['scroller', 'scroller-light', 'immersive']);
   const choices = APP_THEMES.filter(value => !isBuildingTheme(value));
   expect(choices).toContain('system');
   expect(choices).not.toContain('scroller');
+  expect(choices).not.toContain('scroller-light');
   expect(choices).not.toContain('immersive');
   expect(choices).not.toContain('colourful');
   const read = (file: string) => readFileSync(resolve(__dirname, '../..', file), 'utf8');
@@ -107,4 +108,30 @@ it('uses the selected accent for tabs and search and a neutral surface after fol
     expect(skin.strip.backgroundColor).not.toBe(skin.centre.backgroundColor);
     expect(skin.tabIcon).toBe('#FFFFFF');
   }
+});
+
+it('shares the Shorts layout choice between the post menu and the visible slides', () => {
+  const viewer = readFileSync(resolve(__dirname, '../../screens/ShortsViewerScreen.tsx'), 'utf8');
+  expect(viewer).toContain('shortsLayout={{ side: preferSide, toggle: toggleLayout }}');
+  expect(viewer).toContain('preferSide={preferSide}');
+  expect(viewer).toContain('AsyncStorage.setItem(SHORTS_LAYOUT, next)');
+  expect(viewer).toContain('right: side ? EDGE + 56 : EDGE');
+  expect(viewer).toContain('style={side ? styles.actionCell : styles.actionRowCell}');
+});
+
+it('gives Scroller a light half and keeps the light toggle inside a theme', () => {
+  expect(effectiveTheme('scroller-light')).toBe('scroller');
+  expect(isLightChoice('scroller-light')).toBe(true);
+  expect(LIGHT_PAIRS).toEqual({ system: 'system-light', scroller: 'scroller-light' });
+  const read = (file: string) => readFileSync(resolve(__dirname, '../..', file), 'utf8');
+  const settings = read('screens/AccountSettingsScreen.tsx');
+  expect(settings).toContain('rightContent={canToggleMode ? (');
+  expect(settings).not.toContain('"system-light"');
+});
+
+it('gives selectable preview themes the same localized badge and accessible status', () => {
+  const picker = readFileSync(resolve(__dirname, '../../components/Settings/ThemePicker.tsx'), 'utf8');
+  expect(picker).toContain('isBuildingTheme(value) ? `${label}: ${previewLabel}` : label');
+  expect(picker).toContain('>{previewLabel}</Text>');
+  expect(picker).not.toContain('settings.themeBuilding');
 });

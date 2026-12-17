@@ -10,6 +10,8 @@ import {
   getThemeColors,
   setActiveTheme,
   SYSTEM_LIGHT,
+  SCROLLER_LIGHT,
+  isLightChoice,
   type AppThemeName,
   type ThemeColors,
 } from '../theme/colors';
@@ -125,7 +127,7 @@ const DARK_COLOR_VARS = {
 /** System Light's values for the same keys: ink #0B0B0D on white. */
 // Greys 300-600 are text greys in the dark-written screens; in light they sit
 // at 7:1+ on white (AAA), darkest first so the dark theme's order holds.
-export const SYSTEM_LIGHT_ROOT_VARS = vars({
+const SYSTEM_LIGHT_VALUES = {
   '--radius-sm': 4,
   '--radius': 3.5,
   '--radius-md': 6,
@@ -161,9 +163,10 @@ export const SYSTEM_LIGHT_ROOT_VARS = vars({
   '--color-theme-accent': '11 11 13',
   '--color-theme-accent-foreground': '255 255 255',
   '--color-theme-accent-secondary': '63 63 70',
-});
+};
+export const SYSTEM_LIGHT_ROOT_VARS = vars(SYSTEM_LIGHT_VALUES);
 
-export const SYSTEM_ROOT_VARS = vars({
+const SYSTEM_VALUES = {
   ...DARK_COLOR_VARS,
   '--radius-sm': 4,
   '--radius': 3.5,
@@ -176,7 +179,8 @@ export const SYSTEM_ROOT_VARS = vars({
   '--color-theme-background': '1 3 5',
   '--color-theme-neutrals-900': '1 3 5',
   '--color-zinc-950': '9 9 11',
-});
+};
+export const SYSTEM_ROOT_VARS = vars(SYSTEM_VALUES);
 
 /**
  * Colourful: System's layout on a midnight indigo page. Blacks and zinc
@@ -289,21 +293,28 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const pickedTheme: AppThemeName = halloweenDay && !prefs.halloweenOptOut ? HALLOWEEN_THEME : prefs.theme;
   const themeChoice: AppThemeName = pickedTheme;
   const theme = effectiveTheme(themeChoice);
-  const isLight = themeChoice === SYSTEM_LIGHT;
+  const isLight = isLightChoice(themeChoice);
   // Screens are written against the dark palette and System Light turns its
   // greys around as they render (libs/jsx/tone.js), so they get System's
   // colours here. `pageColors` is for what paints outside React: the status
   // bar, the window behind the app, the navigator's theme.
   const { themeHues, brandColors } = prefs;
-  const baseColors = getThemeColors(themeChoice === COLOURFUL ? COLOURFUL : theme);
+  // Scroller Light takes System's dark palette: Scroller's pure black is the
+  // one value the colour pass keeps, so its pages would stay black.
+  const baseColors = getThemeColors(themeChoice === COLOURFUL ? COLOURFUL : isLight && theme === 'scroller' ? 'system' : theme);
   const picked = theme === 'scroller' ? scrollerColor(themeHues.scroller).hex : null;
   const colors = useMemo(() => picked
     ? { ...baseColors, accent: picked, accentSecondary: picked }
     : baseColors, [baseColors, picked]);
-  const pageColors = picked ? colors : getThemeColors(themeChoice);
+  const lightPage = getThemeColors(themeChoice);
+  const pageColors = useMemo(() => {
+    if (!picked) return lightPage;
+    // Scroller Light: the status bar and window are white, with the picked accent.
+    return isLight ? { ...lightPage, accent: picked, accentSecondary: picked } : colors;
+  }, [picked, isLight, lightPage, colors]);
   const accent = useMemo(() => themeAccent(theme, themeHues, brandColors), [theme, themeHues, brandColors]);
   const accentKey = accent.join(',');
-  const baseSkin = getThemeSkin(theme);
+  const baseSkin = getThemeSkin(themeChoice === SCROLLER_LIGHT ? themeChoice : theme);
   // Theme tint: the pills and cards take the theme's colour (web #2088). One
   // object per theme + colour, so the surfaces setControlMaterial owns keep
   // their identity between renders.
@@ -351,7 +362,9 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // Android page wrappers stay clear, so nested headers and lists cannot
   // stack dark rectangles over the scene. Cards keep their own materials;
   // modal surfaces retain their solid fill (libs/jsx/surface.js).
-  else if (skin) setThemePass(skin.square, skin.material === 'glass' ? 'transparent' : canvasPageBackground(skin.page, Platform.OS), true, skin.page);
+  // Scroller Light pages fill like System Light's: the light variables and
+  // the colour pass paint them, not Scroller's black page.
+  else if (skin && !isLight) setThemePass(skin.square, skin.material === 'glass' ? 'transparent' : canvasPageBackground(skin.page, Platform.OS), true, skin.page);
   // Colourful: near-black page fills and page classes become midnight indigo.
   else if (themeChoice === COLOURFUL) setThemePass(false, COLOURFUL_PAGE, true);
   else setThemePass(false, null);
@@ -417,7 +430,7 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       themeHues, brandColors, setThemeHue, setBrandColors, accent,
     };
     // What a dark room (the live viewer) reads: System Light seen as System.
-    const darkRoom = isLight ? { ...own, themeChoice: 'system' as AppThemeName, isLight: false, pageColors: colors }
+    const darkRoom = isLight ? { ...own, themeChoice: theme, isLight: false, pageColors: colors }
       : themeChoice === COLOURFUL ? { ...own, themeChoice: 'system' as AppThemeName, colors: getThemeColors('system'), pageColors: getThemeColors('system') }
       : own;
     return { ...own, darkRoom };
@@ -456,6 +469,27 @@ export const DarkRoomProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   <DarkRoom.Provider value>{children}</DarkRoom.Provider>
 );
 
+/**
+ * Scroller Light's variables: System Light's (same iPhone rule as there, see
+ * useThemeRootStyle) with Scroller's accent on the accent tokens.
+ */
+const SCROLLER_LIGHT_ROOT_VARS = new Map<string, ReturnType<typeof vars>>();
+function scrollerLightRootVars(accentHex: string) {
+  let v = SCROLLER_LIGHT_ROOT_VARS.get(accentHex);
+  if (!v) {
+    const accent = hexTriplet(accentHex);
+    v = vars({
+      ...(Platform.OS === 'ios' ? SYSTEM_VALUES : SYSTEM_LIGHT_VALUES),
+      '--color-theme-accent': accent,
+      '--color-theme-accent-secondary': accent,
+      '--color-theme-accent-foreground': '0 0 0',
+    });
+    if (SCROLLER_LIGHT_ROOT_VARS.size > 20) SCROLLER_LIGHT_ROOT_VARS.clear();
+    SCROLLER_LIGHT_ROOT_VARS.set(accentHex, v);
+  }
+  return v;
+}
+
 /** Style for the app's root view: always a set of variables — see SYSTEM_ROOT_VARS. */
 export function useThemeRootStyle() {
   const { isMinimal, isLight, skin, theme, themeChoice } = useAppTheme();
@@ -467,6 +501,7 @@ export function useThemeRootStyle() {
   // #0B0B0B, ink text white). Where the light values reached a screen and
   // where they did not changed page by page, which is why some iPhone pages
   // were fine and Requests, profiles, settings and notifications were not.
+  if (isLight && skin) return scrollerLightRootVars(skin.tabIconActive);
   if (isLight) return Platform.OS === 'ios' ? SYSTEM_ROOT_VARS : SYSTEM_LIGHT_ROOT_VARS;
   return skin ? skinRootVars(theme, skin) : SYSTEM_ROOT_VARS;
 }

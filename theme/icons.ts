@@ -1,5 +1,5 @@
 import { WEBSITE_LINK } from '../config/links';
-import { isColourful } from './colors';
+import { isColourful, isLightTone } from './colors';
 
 /** Shared artwork revision used by the website and the native disk cache. */
 export const THEME_ICON_REVISION = '16';
@@ -14,7 +14,7 @@ const PNG_KEYS = new Set([
 export const THEME_ICON_KEYS = [
   'accounts', 'ads', 'arcade', 'assistant', 'audio', 'bookmarks', 'boost', 'bounties',
   'bridge', 'buy', 'careers', 'command', 'comment-anchor', 'communities', 'dao',
-  'debates', 'deep-current', 'email', 'events', 'features', 'flak-jacket', 'fractions', 'front-row',
+  'debates', 'deep-current', 'email', 'events', 'features', 'files', 'flak-jacket', 'fractions', 'front-row',
   'glossary', 'governance', 'harpoon', 'home', 'images', 'live', 'lock', 'market', 'messages', 'moderation', 'nftmarket', 'nfts',
   'notifications', 'paint', 'pinned', 'podcasters', 'posts', 'precision-strike', 'profile', 'search',
   'second-wind', 'settings', 'signal-flare', 'stages', 'staking', 'stats', 'stores',
@@ -42,6 +42,7 @@ export function themeIconUrl(theme: string, key: string): string | undefined {
     if (COLOURFUL_KEYS.has(k)) return `${WEBSITE_LINK}/theme-icons/colourful/${k}.webp?v=${THEME_ICON_REVISION}`;
     theme = 'system';
   }
+  if (theme === 'scroller-light' || (theme === 'scroller' && isLightTone())) theme = 'light';
   if (theme === 'scroller') theme = 'minimal';
   if (theme === 'immersive' || theme === 'system-light') theme = 'system';
   if (theme !== 'glass' && !RASTER_THEMES.has(theme)) return undefined;

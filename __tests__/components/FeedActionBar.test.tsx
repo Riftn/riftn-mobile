@@ -24,7 +24,7 @@ jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ isLight: 
 jest.mock('../../components/Home/ReactionPicker', () => 'ReactionPicker');
 jest.mock('../../components/Home/ReactionEmoji', () => ({ ReactionEmoji: 'ReactionEmoji' }));
 jest.mock('../../components/Home/ThumbNod', () => ({ ThumbNod: 'ThumbNod' }));
-const mockPrefs = { leftHanded: false, postHeart: false };
+const mockPrefs = { leftHanded: false, postHeart: true };
 jest.mock('../../hooks/useAppPrefs', () => ({ useAppPrefs: () => mockPrefs }));
 jest.mock('../../libs/haptics', () => ({ haptic: { tap: jest.fn(), press: jest.fn() } }));
 jest.mock('../../libs/reaction-tip', () => ({ maybeShowReactionTip: jest.fn(), markReactionTipSeen: jest.fn() }));
@@ -32,6 +32,7 @@ jest.mock('../../hooks/useViewerTippedPost', () => ({ useViewerTippedPost: () =>
 jest.mock('../../components/Home/TipGemIcon', () => ({ TipGemIcon: () => null }));
 jest.mock('../../components/Home/CommentedIcon', () => ({ CommentedIcon: () => null }));
 jest.mock('../../components/ui/DistributeIcon', () => ({ DistributeIcon: () => null }));
+jest.mock('../../components/ui/HeartIcon', () => ({ HeartIcon: 'HeartIcon' }));
 
 function props() {
   return {
@@ -42,6 +43,20 @@ function props() {
     onInfo: jest.fn(), onReact: jest.fn(),
   };
 }
+
+beforeEach(() => { mockPrefs.postHeart = true; });
+
+it('casts Love on a plain tap by default — the heart is the base reaction', () => {
+  const handlers = props();
+  const view = render(<FeedActionBar {...handlers} />);
+  expect(view.UNSAFE_getAllByType('HeartIcon' as any)).toHaveLength(1);
+  fireEvent.press(view.getByLabelText(/Love.*hold to react/));
+  expect(handlers.onReact).toHaveBeenCalledWith('love');
+  view.unmount();
+});
+
+describe('with the heart switched off (thumbs opt-out)', () => {
+beforeEach(() => { mockPrefs.postHeart = false; });
 
 it('preserves comment prefetch and opens the thread once after a tap', () => {
   const handlers = props();
@@ -122,21 +137,23 @@ it('shows the first dislike with no likes, then restores the like total when rem
   expect(view.getByLabelText(/Like.*hold to react, 0/)).toBeTruthy();
 });
 
+});
+
 it('uses the preferred heart over the crowd reaction and undoes a previous like by its real key', () => {
   const handlers = props();
   mockPrefs.postHeart = true;
   try {
     const view = render(<FeedActionBar {...handlers} reactionCounts={{ hot: 8 }} />);
-    const heart = () => view.UNSAFE_getAllByType('Icon' as any).find(node => node.props.name === 'Heart');
-    expect(heart()?.props.fill).toBeUndefined();
+    const heart = () => view.UNSAFE_getByType('HeartIcon' as any);
+    expect(heart().props.liked).toBe(false);
     fireEvent.press(view.getByLabelText(/Love.*hold to react, 3/));
     expect(handlers.onReact).toHaveBeenCalledWith('love');
     view.rerender(<FeedActionBar {...handlers} liked myReaction="like" />);
-    expect(heart()?.props.fill).toBe(heart()?.props.color);
+    expect(heart().props.liked).toBe(true);
     fireEvent.press(view.getByLabelText(/Like.*hold to change your reaction, 3/));
     expect(handlers.onReact).toHaveBeenLastCalledWith('like');
     view.unmount();
   } finally {
-    mockPrefs.postHeart = false;
+    mockPrefs.postHeart = true;
   }
 });

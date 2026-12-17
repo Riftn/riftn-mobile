@@ -15,6 +15,7 @@ import SmartImage from "../common/SmartImage";
 import { useTranslation } from "react-i18next";
 import Avatar from "../common/Avatar";
 import Icon from "../ui/Icon";
+import { PostLikeIcon } from "../ui/PostLikeIcon";
 import VoiceNotePlayer from "../Comments/VoiceNotePlayer";
 import { getAvatarUrl } from "../../libs/misc";
 import { buildCdnPath, getBadgeUrlFor, getBadgeHoverOpticalStyle as getBadgeOpticalStyle } from "../../libs/misc";
@@ -557,8 +558,7 @@ const UserReplyCardComponent: React.FC<UserReplyCardProps> = ({
               className="flex-row items-center gap-1.5 px-2 py-1.5"
             >
               <Animated.View style={{ transform: [{ scale: likeScale }] }}>
-                <Icon
-                  name="ThumbsUp"
+                <PostLikeIcon
                   size={15}
                   color={liked ? "#F9FBFF" : "#6F7174"}
                   fill={liked ? "#F9FBFF" : undefined}

@@ -7,6 +7,7 @@ import { VideoView, useVideoPlayer } from "expo-video";
 import { shareAudioWhenSilent } from "../../libs/videoAudioMixing";
 import { GRID_PREVIEW_BUFFER_OPTIONS } from "../../libs/videoBuffering";
 import Icon from "../ui/Icon";
+import { PostLikeIcon } from "../ui/PostLikeIcon";
 import { getShortsThumbnailUrl, getPlaybackUrl, getAvatarUrl, buildCdnPath, buildFeedImageUrls, getBadgeUrlFor, getBadgeHoverOpticalStyle } from "../../libs/misc";
 import { markHlsFailed, useHlsFallback } from "../../libs/hls-fallback";
 import Avatar from "../common/Avatar";
@@ -326,7 +327,7 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
                 <Text style={styles.statText}>{formatCompactNumber(views)}</Text>
               </View>
               <View style={styles.stat}>
-                <Icon name="ThumbsUp" size={9} strokeWidth={1.6} color="#EDEDED" />
+                <PostLikeIcon size={9} strokeWidth={1.6} color="#EDEDED" />
                 <Text style={styles.statText}>{formatCompactNumber(likes)}</Text>
               </View>
             </View>

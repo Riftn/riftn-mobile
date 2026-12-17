@@ -219,7 +219,7 @@ function AppNavigatorContent() {
     return () => { clearTimeout(timer); task?.cancel(); };
   }, [isAuthed]);
   const { isMinimal, isLight, skin } = useAppTheme();
-  const overDrawerFill = isMinimal ? '#000' : skin ? skin.page : isLight ? LIGHT_PAGE_FILL : '#010305';
+  const overDrawerFill = isMinimal ? '#000' : isLight ? LIGHT_PAGE_FILL : skin ? skin.page : '#010305';
 
   return (
     <TabBarHideProvider>
@@ -321,6 +321,10 @@ function AppNavigatorContent() {
         <Stack.Screen
           name={ScreenNames.Glossary}
           getComponent={() => deferredScreen('../screens/GlossaryScreen#default', () => require("../screens/GlossaryScreen").default)}
+        />
+        <Stack.Screen
+          name={ScreenNames.MyFiles}
+          getComponent={() => deferredScreen('../screens/MyFilesScreen#default', () => require("../screens/MyFilesScreen").default)}
         />
         <Stack.Screen name={ScreenNames.Compare} getComponent={() => storefrontRoute(deferredScreen('../screens/CompareScreen#default', () => require('../screens/CompareScreen').default), "/compare")} />
         <Stack.Screen
