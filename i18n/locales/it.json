@@ -6466,6 +6466,7 @@
     "requestSeeIt": "Vedilo in Costruisci"
   },
   "comments": {
+    "attachUploadFailed": "Impossibile allegare il file. Controlla la connessione e riprova.",
     "reportComment": "Commento report",
     "reportCommentTitle": "Segnala questo commento",
     "reportCommentDescription": "Dicci cosa c'è di sbagliato in questo commento e i nostri moderatori lo esamineranno.",
@@ -10659,6 +10660,8 @@
     "costsNote": "Pagato in token Riftn, una volta, prima che inizi il batch. I titolari di badge pagano meno: il tuo sconto viene applicato alla quotazione. Se un video non può essere importato, la sua quota viene accreditata sul tuo prossimo trasferimento."
   },
   "calls": {
+    "reconnecting": "Riconnessione...",
+    "ringing": "Squilla...",
     "voiceCall": "Chiamata vocale Riftn",
     "videoCall": "Videochiamata Riftn",
     "incoming": "Chiamata in arrivo",

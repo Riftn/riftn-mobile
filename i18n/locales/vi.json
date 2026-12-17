@@ -6477,6 +6477,7 @@
     "requestSeeIt": "Xem trên Xây dựng"
   },
   "comments": {
+    "attachUploadFailed": "Không thể đính kèm tệp đó. Hãy kiểm tra kết nối và thử lại.",
     "reportComment": "Báo cáo bình luận",
     "reportCommentTitle": "Báo cáo nhận xét này",
     "reportCommentDescription": "Hãy cho chúng tôi biết nhận xét này có vấn đề gì và người kiểm duyệt của chúng tôi sẽ xem xét.",
@@ -10613,6 +10614,8 @@
     "costsNote": "Đã thanh toán bằng token Riftn, một lần, trước khi lô bắt đầu. Người giữ huy hiệu được giảm giá — chiết khấu của bạn được áp dụng cho báo giá. Nếu một video không thể nhập, phần chia sẻ của nó sẽ được ghi có lại cho lần di chuyển tiếp theo của bạn."
   },
   "calls": {
+    "reconnecting": "Đang kết nối lại...",
+    "ringing": "Đang đổ chuông...",
     "voiceCall": "Cuộc gọi thoại Riftn",
     "videoCall": "Cuộc gọi video Riftn",
     "incoming": "Cuộc gọi đến",

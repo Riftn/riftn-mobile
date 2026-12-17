@@ -22,6 +22,17 @@
     "preparing": "Hazırlanıyor",
     "size": "{{received}} / {{total}} MB"
   },
+  "chatBubble": {
+    "orange": "Turuncu",
+    "pink": "Pembe",
+    "green": "Yeşil",
+    "teal": "Camgöbeği",
+    "blue": "Mavi",
+    "violet": "Mor",
+    "default": "Varsayılan",
+    "onlyYou": "Bu sohbetteki kendi mesajlarını renklendirir. Yalnızca sen, bu cihazda görürsün.",
+    "title": "Balon rengi"
+  },
   "insights": {
     "boardTitle": "Topluluk görevleri",
     "boardIntro": "Birlikte ulaşmaya çalıştıklarımız. Bir görev tamamlandığında sıradaki açılır.",
@@ -2732,7 +2743,7 @@
       "liveStudio": "canlı yayına geç, yayın yap, yayın, OBS, katmanlar, uyarılar, widget'lar",
       "launchpad": "token başlat, coin oluştur, memecoin, bağlanma eğrisi, tokenleştir"
     },
-    "nfts": "NFT'ler",
+    "nfts": "NFT'ler ve Parçalar",
     "fractions": "Paylar",
     "home": "Ana Sayfa",
     "explore": "Keşfet",
@@ -6462,6 +6473,7 @@
     "requestSeeIt": "İnşa Et’te gör"
   },
   "comments": {
+    "attachUploadFailed": "Dosya eklenemedi. Bağlantını kontrol edip tekrar dene.",
     "reportComment": "Yorumu bildir",
     "reportCommentTitle": "Bu yorumu bildir",
     "reportCommentDescription": "Bu yorumda neyin yanlış olduğunu bize bildirin, moderatörlerimiz bunu inceleyecektir.",
@@ -10271,6 +10283,7 @@
     "creatorEarnsDirect": "Aboneler Riftn tokenleri ile ödeme yapar. Payınız, abone oldukları anda cüzdanınıza düşer ve rozet seviyenizin platform ücreti düşülür."
   },
   "live": {
+    "swipeHint": "Sonraki canlı yayın için yukarı kaydır",
     "liveBadge": "CANLI",
     "bigEvent": "Büyük etkinlik",
     "bigEventHint": "Büyük kitleler için: izleyiciler yayını yaklaşık 20 saniye geriden, daha az kesintiyle izler.",
@@ -11186,6 +11199,8 @@
     "placeholder": "youtube.com/@you, tiktok.com/@you, vimeo.com/you…"
   },
   "calls": {
+    "reconnecting": "Yeniden bağlanıyor...",
+    "ringing": "Çalıyor...",
     "removedByMod": "Bir moderatör seni bu aramadan çıkardı",
     "removedFor": "{{count}} dk sonra tekrar katılabilirsin.",
     "mutedByMod": "Bir moderatör sesini kapattı",

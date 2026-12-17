@@ -6326,6 +6326,7 @@
     "requestSeeIt": "在“构建”中查看"
   },
   "comments": {
+    "attachUploadFailed": "无法附加该文件。请检查网络连接后重试。",
     "reportComment": "报告评论",
     "reportCommentTitle": "举报此评论",
     "reportCommentDescription": "告诉我们此评论有什么问题，我们的主持人将对其进行审核。",
@@ -10511,6 +10512,8 @@
     "placeholder": "youtube.com/ @ you、tiktok.com/ @ you、vimeo.com/you…"
   },
   "calls": {
+    "reconnecting": "正在重新连接…",
+    "ringing": "正在响铃…",
     "voiceCall": "Riftn语音通话",
     "videoCall": "Riftn视频通话",
     "incoming": "来电",

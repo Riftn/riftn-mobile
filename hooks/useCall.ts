@@ -18,6 +18,7 @@ import { revokeAllFeedVideo } from "../libs/feedVideoFocus";
 import { moderateCall, NO_CALL_MODERATION, readCallModeration, removedMinutesLeft, type CallModAction, type GroupCallModeration } from "../libs/groupCallModeration";
 import { holdGroupCallPresence, sendGroupCallMod, updateGroupCallPresence, readGroupCallRoster, groupCallLoad, groupCallChannel, groupCallUid, GROUP_CALL_MAX_RING, PUBLIC_CHAT_CALL_ID } from "../libs/groupCall";
 import { stopCallRingtone } from "../libs/call-ringtone";
+import { playRingback } from "../libs/call-ringback";
 import { isCallScreenUid, isScreenUid, screenOwnerUid } from "../libs/callScreenShare";
 import { toastError, toastInfo, toastWarning } from "../libs/toast";
 import i18n from "i18next";
@@ -73,6 +74,10 @@ export interface UseCallReturn {
   moderateGroupMember: (wallet: string, action: CallModAction) => Promise<boolean>;
   /** The caller's side while the other phone is still ringing. */
   isRinging: boolean;
+  /** While ringing: the other person's device has the call ("Ringing"), not just the server ("Calling"). */
+  peerReached: boolean;
+  /** Your own connection dropped and the call is trying to get back. */
+  isReconnecting: boolean;
   callSummary: CallSummary | null; dismissCallSummary: () => void;
   isCallActive: boolean; isIncoming: boolean; currentCall: CallSession | null;
   isConnecting: boolean; isMuted: boolean; isSpeakerOn: boolean; isCameraOff: boolean;
@@ -150,6 +155,12 @@ type CallMedia = {
 };
 /** The starter's own side of a group call has no row of its own. */
 const isSessionId = (id: string) => id !== "pending" && !id.startsWith("group:");
+/**
+ * How long a 1:1 call rings before the caller gives up, counted from the tap.
+ * Just inside the other phone's 45s ring window, so the call ends as "no
+ * answer" on this side instead of the callee's timeout reading as a decline.
+ */
+const CALL_RING_MS = 40_000;
 
 export function useCall(): UseCallReturn {
   const [isCallActive, setIsCallActive] = useState(false);
@@ -179,6 +190,14 @@ export function useCall(): UseCallReturn {
   const [localVideoEpoch, setLocalVideoEpoch] = useState(0);
   const [isMinimized, setMinimized] = useState(false);
   const [callSummary, setCallSummary] = useState<CallSummary | null>(null);
+  const [peerReached, setPeerReached] = useState(false);
+  const [isReconnecting, setIsReconnecting] = useState(false);
+  /** The engine is in the channel, so the caller's waiting tone can play through it. */
+  const [channelJoined, setChannelJoined] = useState(false);
+  /** Call credentials asked for while the phone rings, so answering skips that round trip. */
+  const tokenPrefetchRef = useRef<{ channel: string; request: ReturnType<typeof fetchAgoraToken> } | null>(null);
+  /** The caller's check on the ringing row: answered, declined, or reached the other device. */
+  const ringPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [groupParticipants, setGroupParticipants] = useState<GroupParticipant[]>([]);
   const [selfSpeaking, setSelfSpeaking] = useState(false);
   const [groupCamerasFull, setGroupCamerasFull] = useState(false);
@@ -241,6 +260,8 @@ export function useCall(): UseCallReturn {
   const clearTimeouts = useCallback(() => {
     if (callTimeoutRef.current) clearTimeout(callTimeoutRef.current);
     callTimeoutRef.current = null;
+    if (ringPollRef.current) clearInterval(ringPollRef.current);
+    ringPollRef.current = null;
   }, []);
   const markEnded = useCallback(async (call: CallSession | null, answered = true) => {
     if (!call) return;
@@ -295,6 +316,8 @@ export function useCall(): UseCallReturn {
     setPeerScreenUid(null); setPeerScreenOn(false); setGroupScreen(null);
     setIsIncoming(false); setIsConnecting(false); setMinimized(false);
     setIsCameraOff(true);
+    setPeerReached(false); setIsReconnecting(false); setChannelJoined(false);
+    tokenPrefetchRef.current = null;
     setGroupParticipants([]); setSelfSpeaking(false); setGroupCamerasFull(false);
     camerasFullRef.current = false; startCameraOffRef.current = false; camOnRef.current = false; groupPresenceRef.current = null;
     rosterRef.current = new Map(); speakingRef.current = new Set(); levelsRef.current = new Map();
@@ -449,7 +472,9 @@ export function useCall(): UseCallReturn {
     try {
       // The token does not depend on the moderation read below, so a group
       // call asks for both at once instead of one after the other.
-      const tokenRequest = fetchAgoraToken(channelName, "publisher", ownUid, userAddress);
+      const prefetched = !groupId && tokenPrefetchRef.current?.channel === channelName ? tokenPrefetchRef.current.request : null;
+      tokenPrefetchRef.current = null;
+      const tokenRequest = prefetched ?? fetchAgoraToken(channelName, "publisher", ownUid, userAddress);
       // A failure is raised where the token is awaited, further down.
       tokenRequest.catch(() => {});
       if (groupId && userAddress) {
@@ -637,6 +662,19 @@ export function useCall(): UseCallReturn {
           void endCall();
         },
       };
+      const joinedBefore = handler.onJoinChannelSuccess;
+      handler.onJoinChannelSuccess = (connection, elapsed) => {
+        joinedBefore?.(connection, elapsed);
+        if (current() && media && !media.closed) setChannelJoined(true);
+      };
+      // Agora rejoins by itself after a network drop; say so instead of
+      // freezing silently, and end the call if it gives up for good.
+      handler.onConnectionStateChanged = (_connection, state) => {
+        if (!current() || !media || media.closed) return;
+        const code = Number(state);
+        setIsReconnecting(code === 4);
+        if (code === 5) { log.warn("Call connection failed"); void endCall(); }
+      };
       media = { engine, handler, closed: false, remotes: new Map(), releasePresence: null };
       mediaRef.current = media;
       const initialized = engine.initialize({ appId: token.appId });
@@ -742,6 +780,22 @@ export function useCall(): UseCallReturn {
       setIsIncoming(true); setMinimized(false);
       visualActivity.setCall(true, true);
       revokeAllFeedVideo(); revokeAudioFocus();
+      if (!data.group_id) {
+        // Tell the caller this phone has the call: their screen moves from
+        // "Calling" to "Ringing". Also fetch the call credentials now, so
+        // answering only has to join.
+        void (async () => {
+          try {
+            const { error } = await callClient.from("call_sessions").update({ signaling_data: { delivered_at: new Date().toISOString() } })
+              .eq("id", data.id).eq("status", "ringing");
+            if (error) log.warn("Call delivery note failed", error);
+          } catch (error) { log.warn("Call delivery note failed", error); }
+        })();
+        const channel = `dm-call-${data.id}`;
+        const request = fetchAgoraToken(channel, "publisher", 0, userAddress);
+        request.catch(() => {});
+        tokenPrefetchRef.current = { channel, request };
+      }
       callTimeoutRef.current = setTimeout(() => {
         if (generationRef.current === ringGeneration && !joiningRef.current) void finishCall("missed");
       }, Math.max(0, 45_000 - age));
@@ -794,6 +848,7 @@ export function useCall(): UseCallReturn {
 
   const startCall = useCallback(async (recipientAddress: string, callType: "audio" | "video" = "audio") => {
     if (!userAddress || currentCallRef.current) return;
+    const ringStartedAt = Date.now();
     dismissCallSummary();
     const generation = ++generationRef.current;
     const pending: CallSession = {
@@ -827,7 +882,25 @@ export function useCall(): UseCallReturn {
           if (generationRef.current !== generation || startedAtRef.current != null) return;
           callMessageHandlerRef.current?.(callType === "video" ? "📵 Missed video call" : "📵 Missed voice call");
           void finishCall("no_answer");
-        }, 30_000);
+        }, Math.max(0, CALL_RING_MS - (Date.now() - ringStartedAt)));
+        // The realtime ping can be missed while the socket reconnects, so the
+        // ringing row is also read every 1.5s: a decline ends the wait, and the
+        // other phone's receipt turns "Calling" into "Ringing".
+        let checking = false;
+        ringPollRef.current = setInterval(async () => {
+          if (checking || generationRef.current !== generation || startedAtRef.current != null) return;
+          checking = true;
+          try {
+            const { data: row } = await callClient.from("call_sessions").select("status, signaling_data").eq("id", call.id).maybeSingle();
+            if (generationRef.current !== generation || startedAtRef.current != null) return;
+            if (row?.status === "ringing" && (row.signaling_data as { delivered_at?: string } | null)?.delivered_at) setPeerReached(true);
+            if (row?.status === "ended") remoteClosedRef.current();
+          } catch (error) {
+            log.warn("Call status check failed", error);
+          } finally {
+            checking = false;
+          }
+        }, 1500);
       }
     } catch (error) {
       if (generationRef.current === generation) { log.error("Call start failed", error); await endCall(); }
@@ -1074,6 +1147,15 @@ export function useCall(): UseCallReturn {
   }), [peerScreenUid]);
   const isRinging = !!currentCall && isConnecting && !isCallActive && currentCall.status === "ringing"
     && currentCall.caller_address === userAddress;
+  const peerReachedNow = isRinging && !currentCall?.group_id && peerReached;
+  // The caller's waiting tone: "calling" until the other phone has the call,
+  // then a ring. A group ring has no per-phone receipt, so it rings at once.
+  const ringbackKind = isRinging && channelJoined ? (peerReachedNow || currentCall?.group_id ? "ringing" : "calling") : null;
+  useEffect(() => {
+    const engine = mediaRef.current?.engine;
+    if (!ringbackKind || !engine || mediaRef.current?.closed) return;
+    return playRingback(engine, ringbackKind);
+  }, [ringbackKind]);
   const isGroupCall = !!currentCall?.group_id;
   const captionRoom = !currentCall || !isCallActive
     ? null
@@ -1125,7 +1207,7 @@ export function useCall(): UseCallReturn {
     captionRoom, captionSpeakers, tapMicrophone, setCallVolume,
     isGroupCall, groupParticipants, selfSpeaking, groupCamerasFull, startGroupCall, joinGroupCall, readGroupLevels,
     groupModeration, modMuted, moderateGroupMember,
-    isRinging, callSummary, dismissCallSummary,
+    isRinging, peerReached: peerReachedNow, isReconnecting, callSummary, dismissCallSummary,
     isCallActive, isIncoming, currentCall, isConnecting, isMuted, isSpeakerOn, isCameraOff,
     callStartedAt, remoteUid, peerAddress, localCanvas: LOCAL_CANVAS, remoteCanvas, localVideoEpoch, remoteVideoEpoch,
     startCall, endCall, acceptCall, rejectCall: endCall, acceptCallById, declineCallById, setNativeMute, toggleMute, toggleSpeaker, toggleCamera,
@@ -1133,7 +1215,7 @@ export function useCall(): UseCallReturn {
     callBackground, callBackgroundSupported, setCallBackground,
   }), [screenShown, peerScreenCanvas, peerScreenEpoch, groupScreenShown, groupScreenCanvas, groupScreenEpoch, callBackground, callBackgroundSupported, setCallBackground, captionRoom, captionSpeakers, tapMicrophone, setCallVolume, isGroupCall, groupParticipants, selfSpeaking, groupCamerasFull, startGroupCall, joinGroupCall, readGroupLevels,
     groupModeration, modMuted, moderateGroupMember,
-    isRinging, callSummary, dismissCallSummary, isCallActive, isIncoming, currentCall, isConnecting, isMuted, isSpeakerOn, isCameraOff,
+    isRinging, peerReachedNow, isReconnecting, callSummary, dismissCallSummary, isCallActive, isIncoming, currentCall, isConnecting, isMuted, isSpeakerOn, isCameraOff,
     callStartedAt, remoteUid, peerAddress, remoteCanvas, localVideoEpoch, remoteVideoEpoch, startCall, endCall, acceptCall, acceptCallById, declineCallById,
     setNativeMute, toggleMute, toggleSpeaker, toggleCamera, switchCamera, setCallMessageHandler, isMinimized]);
 }

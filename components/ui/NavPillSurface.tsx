@@ -30,7 +30,8 @@ export default function NavPillSurface({ borderRadius, opaque = false }: { borde
         <ChromeSurface radius={radius} />
       ) : glass ? (
         <FrostedPill
-          tint={glassTint(String(skin?.barFill.backgroundColor ?? styles.fill.backgroundColor), 0.22)}
+          tint={skin?.pillTint ?? glassTint(String(skin?.barFill.backgroundColor ?? styles.fill.backgroundColor), 0.22)}
+          base={skin?.pillTint ? null : undefined}
           borderRadius={radius}
           bordered={false}
         />

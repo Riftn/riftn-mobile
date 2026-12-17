@@ -6472,6 +6472,7 @@
     "requestSeeIt": "Смотреть в «Создание»"
   },
   "comments": {
+    "attachUploadFailed": "Не удалось прикрепить файл. Проверьте подключение и попробуйте снова.",
     "reportComment": "Комментарий к отчету",
     "reportCommentTitle": "Пожаловаться на этот комментарий",
     "reportCommentDescription": "Расскажите нам, что не так с этим комментарием, и наши модераторы рассмотрят его.",
@@ -10657,6 +10658,8 @@
     "placeholder": "youtube.com/@you, tiktok.com/@you, vimeo.com/you…"
   },
   "calls": {
+    "reconnecting": "Переподключение...",
+    "ringing": "Идёт вызов...",
     "voiceCall": "Голосовой вызов Riftn",
     "videoCall": "Видеозвонок Riftn",
     "incoming": "Входящий звонок",

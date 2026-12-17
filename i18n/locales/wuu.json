@@ -6402,6 +6402,7 @@
     "requestSeeIt": "勒“造”里向查看"
   },
   "comments": {
+    "attachUploadFailed": "无法附加该文件。请检查网络连接后重试。",
     "rowA11yLabel": "{{name}}, {{time}}: {{text}}",
     "reportComment": "举报评论",
     "reportCommentTitle": "举报此评论",
@@ -10500,6 +10501,8 @@
     "costsNote": "用 Riftn 代币支付，一次，在批次开始前。徽章持有者支付更少 — 倷个折扣会应用到报价上。如果一个视频无法导入，其份额会退还到倷个下一个迁移。"
   },
   "calls": {
+    "reconnecting": "正在重新连接…",
+    "ringing": "正在响铃…",
     "voiceCall": "Riftn 语音通话",
     "videoCall": "Riftn 视频通话",
     "incoming": "来电",

@@ -6446,6 +6446,7 @@
     "requestSeeIt": "Shihe te Ndërtimi"
   },
   "comments": {
+    "attachUploadFailed": "Skedari nuk u bashkëngjit dot. Kontrollo lidhjen dhe provo përsëri.",
     "reportComment": "Raporto komentin",
     "reportCommentTitle": "Raporto këtë koment",
     "reportCommentDescription": "Na thuaj se çfarë nuk shkon me këtë koment dhe moderatorët tanë do ta shqyrtojnë atë.",
@@ -10544,6 +10545,8 @@
     "costsNote": "Paguar në tokenë Riftn, një herë, para se të fillojë grupi. Mbajtësit e shenjave paguajnë më pak — zbritja juaj aplikohet në ofertë. Nëse një video nuk mund të importohet, pjesa e saj kreditohet përsëri për migrimin tuaj të ardhshëm."
   },
   "calls": {
+    "reconnecting": "Po rilidhet...",
+    "ringing": "Po bie zilja...",
     "voiceCall": "Telefonatë zanore nga Riftn",
     "videoCall": "Telefonatë me video nga Riftn",
     "incoming": "Telefonatë në hyrje",

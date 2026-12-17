@@ -6420,6 +6420,7 @@
     "requestSeeIt": "Tirohia i runga i te Hanga"
   },
   "comments": {
+    "attachUploadFailed": "Kāore i taea te tāpiri i taua kōnae. Tirohia tō hononga, ka ngana anō.",
     "reportComment": "Ngā kōrero pūrongo",
     "reportCommentTitle": "Whakapuaki i tenei korero",
     "reportCommentDescription": "Korero mai ki a matou he aha te he ki tenei korero, a ka arotakehia e o maatau kaiwhakawhanake.",
@@ -10518,6 +10519,8 @@
     "costsNote": "I utua ki ngā tohu Riftn, kotahi anō te wā, i mua i te tīmatanga o te rōpū. Ka iti ake te utu mō te hunga kei a rātou te tohu - ka whai mana tō hekenga ki te kōtaha. Ki te kore e taea te kawemai i tētahi ataata, ka whakahokia tō wāhanga ki tō hekenga e whai ake nei."
   },
   "calls": {
+    "reconnecting": "E hono anō ana...",
+    "ringing": "E tangi ana...",
     "voiceCall": "Te karanga reo o Riftn",
     "videoCall": "Te karanga ataata Riftn",
     "incoming": "Ko te karanga e haere mai ana",

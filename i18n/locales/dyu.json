@@ -6394,6 +6394,7 @@
     "requestSeeIt": "A filɛ Build kan"
   },
   "comments": {
+    "attachUploadFailed": "Dosiye nin ma se ka fara a kan. I ka ɛntɛrinɛti lajɛ ka segin a kan.",
     "reportComment": "Kɔrɔbɔli kumaw",
     "reportCommentTitle": "N'i be to ka kuma dɔ fara a kan",
     "reportCommentDescription": "An k'a fɔ an ye fɛɛn min man ɲi o kuma na ani an ka ladibagaw bena a sɛgɛsɛgɛ.",
@@ -10499,6 +10500,8 @@
     "how2": "I ka ɲi ka min ta, o sugandi ani i ka wari bɛɛ sara siɲɛ kelen. Fɛɛn o fɛɛn donna jamana wɛrɛ la, o bɛɛ banna ani a ma deli ka juru sara siɲɛ fila."
   },
   "calls": {
+    "reconnecting": "A bɛ ka segin ka jɛ...",
+    "ringing": "A bɛ ka wele...",
     "voiceCall": "O ye kumakanw ye.",
     "videoCall": "O ye videokanw ye.",
     "incoming": "O kɔ, u ye mɔgɔ dɔw weele ka na u",

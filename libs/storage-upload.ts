@@ -142,24 +142,36 @@ export async function uploadLocalFileToBucket({
   const { data: sessionData } = await supabase.auth.getSession().catch(() => ({ data: null }));
   const token = sessionData?.session?.access_token || env.SUPABASE_PUBLISHABLE_KEY;
 
-  try {
-    const result = await FileSystem.uploadAsync(
-      `${env.SUPABASE_URL}/storage/v1/object/${bucket}/${objectPath}`,
-      source,
-      {
-        httpMethod: "POST",
-        uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
-        headers: {
-          ...signedHeaders,
-          Authorization: `Bearer ${token}`,
-          apikey: env.SUPABASE_PUBLISHABLE_KEY,
-          "Content-Type": type,
-          "x-upsert": upsert ? "true" : "false",
-        },
+  const send = () => FileSystem.uploadAsync(
+    `${env.SUPABASE_URL}/storage/v1/object/${bucket}/${objectPath}`,
+    source,
+    {
+      httpMethod: "POST",
+      uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
+      headers: {
+        ...signedHeaders,
+        Authorization: `Bearer ${token}`,
+        apikey: env.SUPABASE_PUBLISHABLE_KEY,
+        "Content-Type": type,
+        "x-upsert": upsert ? "true" : "false",
       },
-    );
+    },
+  );
+
+  try {
+    let result = await send();
+    // Storage answers a dropped or slow body with a bare 500. One more try
+    // clears most of those; if the first try did land after all, the retry
+    // finds the object already there, which counts as done.
+    if (result.status >= 500) {
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+      const retry = await send();
+      result = !upsert && isDuplicate(retry) ? { ...retry, status: 200 } : retry;
+    }
     if (result.status < 200 || result.status >= 300) {
-      throw new Error(`Upload failed (${result.status}): ${describeBody(result.body)}`);
+      const err = new Error(`Upload failed (${result.status}): ${describeBody(result.body)}`) as Error & { status?: number };
+      err.status = result.status;
+      throw err;
     }
   } finally {
     if (scratch) {
@@ -168,6 +180,12 @@ export async function uploadLocalFileToBucket({
   }
 
   return supabase.storage.from(bucket).getPublicUrl(objectPath).data.publicUrl;
+}
+
+/** Storage reports an existing object as 409, or as 400 with a 409 inside. */
+function isDuplicate(result: { status: number; body: string }): boolean {
+  if (result.status === 409) return true;
+  return result.status === 400 && /"statusCode"\s*:\s*"?409|Duplicate|already exists/i.test(result.body || "");
 }
 
 /** Storage answers errors as JSON; surface its message, not the envelope. */

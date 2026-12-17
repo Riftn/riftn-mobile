@@ -6409,6 +6409,7 @@
     "requestSeeIt": "See it on Build"
   },
   "comments": {
+    "attachUploadFailed": "We no fit attach dat file. Check your connection come try again.",
     "editPlaceholder": "Change your comment...",
     "reportComment": "Report comment",
     "showAll": "Show all di comment dem",
@@ -10483,6 +10484,8 @@
     "costsNote": "Paid for Riftn tokens, one time, before batch start. Badge holders pay less - your discount dey apply to quote. If video no fit import, share go back to you for next migration."
   },
   "calls": {
+    "reconnecting": "E dey connect again...",
+    "ringing": "E dey ring...",
     "voiceCall": "Riftn voice call",
     "videoCall": "Riftn video call",
     "incoming": "Call dey enter",

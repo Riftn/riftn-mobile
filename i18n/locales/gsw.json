@@ -6431,6 +6431,7 @@
     "requestSeeIt": "Lueg das uf Build"
   },
   "comments": {
+    "attachUploadFailed": "D Datei het nöd chöne aaghänkt wärde. Prüef dini Verbindig und probier's nomal.",
     "reportComment": "Kommentar melde",
     "reportCommentTitle": "Melde disä Kommentar",
     "reportCommentDescription": "Säg üs, was a dim Kommentär falsch isch und üsi Moderatorä lueged druf.",
@@ -10536,6 +10537,8 @@
     "costsNote": "Bezahlt mit Riftn Tokens, einisch, bevors Batch aafangt. Badge-Halter zahled weniger — din Rabatt wird uf d Offerte agwendet. Wenn es Video nöd cha importiert werde, wird sini Anteil zrugg uf din nächsti Migratiion guetgsproche."
   },
   "calls": {
+    "reconnecting": "Verbindig wird wiederhergstellt...",
+    "ringing": "Es lüütet...",
     "voiceCall": "Riftn Spraacharuef",
     "videoCall": "Riftn Videochaall",
     "incoming": "Iichommender Aruef",
