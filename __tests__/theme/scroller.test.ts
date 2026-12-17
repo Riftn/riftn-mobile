@@ -107,3 +107,12 @@ it('uses the selected accent for tabs and search and a neutral surface after fol
     expect(skin.tabIcon).toBe('#FFFFFF');
   }
 });
+
+it('shares the Shorts layout choice between the post menu and the visible slides', () => {
+  const viewer = readFileSync(resolve(__dirname, '../../screens/ShortsViewerScreen.tsx'), 'utf8');
+  expect(viewer).toContain('shortsLayout={{ side: preferSide, toggle: toggleLayout }}');
+  expect(viewer).toContain('preferSide={preferSide}');
+  expect(viewer).toContain('AsyncStorage.setItem(SHORTS_LAYOUT, next)');
+  expect(viewer).toContain('right: side ? EDGE + 56 : EDGE');
+  expect(viewer).toContain('style={side ? styles.actionCell : styles.actionRowCell}');
+});

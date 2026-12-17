@@ -149,6 +149,7 @@ import ShortsTimeLabel from "../components/Shorts/ShortsTimeLabel";
 import ReactionInfoSheet from "../components/Home/ReactionInfoSheet";
 import ShareSheet from "../components/Home/ShareSheet";
 import ShareToDmSheet from "../components/DM/ShareToDmSheet";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import PostOptionsMenu from "../components/common/PostOptionsMenu";
 import BoostSheet from "../components/common/BoostSheet";
 import { useSuperpowers } from "../hooks/useSuperpowers";
@@ -340,7 +341,10 @@ const LOVE_BLOOM = [
   { x: 46, y: 4, size: 9 },
 ] as const;
 
+const SHORTS_LAYOUT = "shorts-button-position";
+
 interface ActionButtonProps {
+  side: boolean;
   icon: IconName;
   /** Drawn in place of the icon (the optional Distribute share glyph). */
   iconNode?: React.ReactNode;
@@ -366,6 +370,7 @@ interface ActionButtonProps {
 const LIKED_HEART = "#FF2D55";
 
 const ActionButton: React.FC<ActionButtonProps> = ({
+  side,
   icon,
   iconNode,
   glyph,
@@ -433,7 +438,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
       // row's width (~56pt), so it already clears the 44pt minimum on its own,
       // and slop here would make adjacent cells overlap and steal each other's
       // taps. If that minHeight ever goes, this needs slop instead.
-      style={scrollerAction ? styles.actionCell : styles.actionRowCell}
+      style={side ? styles.actionCell : styles.actionRowCell}
     >
       <Animated.View style={{ transform: [{ scale }] }}>
         {iconNode ? iconNode : glyph ? (
@@ -443,7 +448,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
             {/* Web's `w-5 h-5`. */}
             <Icon
               name={icon}
-              size={scrollerAction ? 25 : 20}
+              size={side ? 25 : 20}
               color={iconColor}
               strokeWidth={1.8}
               fill={active ? iconColor : "none"}
@@ -485,6 +490,7 @@ const PEEK_START_PT = 8;
 const PAGER_RESNAP_QUIET_MS = 220;
 
 interface ShortItemProps {
+  preferSide: boolean;
   scrollerActions?: React.Ref<ScrollerActions>;
   item: UnifiedFeedItem;
   /** Lets the pager start this short silently while it is dragged in. */
@@ -555,7 +561,7 @@ interface ShortItemProps {
 /** A playToEnd this soon after a short comes up belongs to the player's previous owner. */
 const STALE_END_MS = 1500;
 
-const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, volume, playbackRate, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onMore, onSave, toolsVisible, onRevealTools, onFeedMenu, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
+const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, volume, playbackRate, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onMore, onSave, toolsVisible, onRevealTools, onFeedMenu, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
   // A hold or pinch stops the pager. If this short goes (swiped past, the list
   // rebuilt) while one is still down, its "let go" never comes, so the pager
   // is freed as it leaves instead of staying stuck until the viewer closes.
@@ -2604,6 +2610,8 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
   // takes normal media taps and vertical swipes.
   const stackBottom = onFeedMenu ? (videoUrl ? SCRUB_HEIGHT + 4 : 14)
     : EDGE + (toolsVisible ? TOOLS_HEIGHT : 0) + (videoUrl ? SCRUB_HEIGHT : 12);
+  // Leave space for the header, creator and scrubber on short screens.
+  const side = preferSide && itemHeight - stackBottom >= (onFeedMenu ? 400 : 460);
   const caption = (
     <Pressable onPress={() => setCaptionExpanded((p) => !p)} hitSlop={8}>
       {shownTitle ? (
@@ -2635,7 +2643,7 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
 
   const actionButtons = (
     <>
-      <View style={scroller ? { position: "relative" } : { flex: 1 }}>
+      <View style={side ? { position: "relative" } : { flex: 1 }}>
         <MessageMenuHost key={String(tokenId)} menu={tray} onVisibilityChange={onTrayVisibility}>
           {(held, close) => (
             <ReactionPicker
@@ -2644,12 +2652,13 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
               counts={reactionCounts}
               onSelect={(reaction) => { close(); handleReaction(reaction); }}
               onClose={close}
-              align={scroller ? "right" : "left"}
+              align={side ? "right" : "left"}
               onShowInfo={isOwnShort && tokenId != null ? () => setShowReactionInfo(true) : undefined}
             />
           )}
         </MessageMenuHost>
         <ActionButton
+          side={side}
           icon={scroller || heartTap ? "Heart" : thumbDown ? "ThumbsDown" : "ThumbsUp"}
           glyph={thumbGlyph}
           glyphAnimated={!!thumbGlyph && thumbGlyph === myReaction}
@@ -2668,6 +2677,7 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
         />
       </View>
       <ActionButton
+        side={side}
         icon="MessageSquare"
         label={formatCompactNumber(commentCount)}
         onPress={handleComment}
@@ -2676,6 +2686,7 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
         accessibilityLabel={t("settings.comments")}
       />
       <ActionButton
+        side={side}
         icon="Share2"
         iconNode={shareIconStyle === "distribute" ? <DistributeIcon size={20} color={ICON_COLOR} strokeWidth={reposted ? 2.6 : 1.8} /> : undefined}
         active={reposted}
@@ -2687,6 +2698,7 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
       />
       {(showPurchaseOffer || TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && (
       <ActionButton
+        side={side}
         icon="Gem"
         label={formatCompactNumber(tipCount)}
         onPress={handleTip}
@@ -2695,9 +2707,9 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
         accessibilityLabel={t("comments.tip")}
       />
       )}
-      <ActionButton icon="Bookmark" label={onFeedMenu ? undefined : scroller ? " " : formatCompactNumber(saveCount)} active={isSaved} onPress={onSave} onLongPress={onFeedMenu} pagerGesture={pagerGesture}
+      <ActionButton side={side} icon="Bookmark" label={formatCompactNumber(saveCount)} active={isSaved} onPress={onSave} onLongPress={onFeedMenu} pagerGesture={pagerGesture}
         accessibilityLabel={isSaved ? t("postOptions.removeBookmark", "Remove bookmark") : t("postOptions.bookmark", "Bookmark")} />
-      {!onFeedMenu && <ActionButton icon="Ellipsis" onPress={onMore} pagerGesture={pagerGesture}
+      {!onFeedMenu && <ActionButton side={side} icon="Ellipsis" onPress={onMore} pagerGesture={pagerGesture}
         accessibilityLabel={t("player.moreOptions")} />}
     </>
   );
@@ -3034,7 +3046,7 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
             }}
             style={[
               styles.bottomStack,
-              { bottom: stackBottom, right: scroller ? EDGE + 56 : EDGE },
+              { bottom: stackBottom, right: side ? EDGE + 56 : EDGE },
             ]}
           >
             <View style={[styles.captionBlock, onFeedMenu && styles.scrollerCaption]}>
@@ -3056,7 +3068,7 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
                     load error, and carries a recyclingKey so a reused cell never
                     shows the previous creator's face. Web's equivalent is the
                     Avatar/AvatarFallback pair at w-12 h-12 rounded-xl. */}
-                {!scroller && <Avatar
+                {!side && <Avatar
                   uri={avatarUrl}
                   name={displayName}
                   // An animated avatar decoded every frame on each mounted
@@ -3086,6 +3098,13 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
                 </View>
               </View>
               </GestureDetector>
+                {!side && scroller && canFollow && (
+                  <Pressable accessibilityRole="button" accessibilityLabel={t("follow.follow")}
+                    onPress={followCreator} onLongPress={onFeedMenu} hitSlop={6}
+                    style={{ backgroundColor: appTheme.colors.accent, width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" }}>
+                    <Icon name="Plus" size={18} color="#000" />
+                  </Pressable>
+                )}
                 {(!scroller || onFeedMenu) && <View style={styles.viewCount}>
                     <Icon name="Eye" size={16} color={ICON_COLOR} strokeWidth={1.8} />
                     <Text style={styles.actionCount} numberOfLines={1}>{formatCompactNumber(views)}</Text>
@@ -3113,7 +3132,7 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
               {/* "Duet with @x", "3 reactions" and the rest, as web's Shorts viewer. */}
               <RemixCredits tokenId={tokenId} overlay enabled={!noVideo && isActive} />
             </View>
-            {!scroller && (
+            {!side && (
               <View testID="shorts-actions" className="dark-surface"
                 pointerEvents={scrubbing || autoHidden ? "none" : "box-none"}
                 style={[styles.actionRow, scrubbing && { opacity: 0 }]}>
@@ -3123,12 +3142,12 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
           </View>
         </GestureDetector>
 
-        {scroller && (
+        {side && (
           <View testID="shorts-actions" className="dark-surface"
             pointerEvents={scrubbing || autoHidden ? "none" : "box-none"}
             style={[styles.actionBar, {
               bottom: stackBottom,
-              gap: onFeedMenu ? Math.min(15, Math.max(2, (itemHeight - 470) / 18)) : 8,
+              gap: Math.min(15, Math.max(2, (itemHeight - stackBottom - (onFeedMenu ? 400 : 460)) / 8)),
             }, scrubbing && { opacity: 0 }]}>
             <View style={{ alignItems: "center", marginBottom: 10 }}>
               <Pressable onPress={handleUserPress} onLongPress={onFeedMenu} delayLongPress={400} accessibilityRole="button" accessibilityLabel={displayName}
@@ -3318,7 +3337,23 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   panel?: ScrollerPanel;
   filters?: React.ReactNode;
 }) => {
-  const { colors: viewerColors } = useAppTheme();
+  const { colors: viewerColors, theme } = useAppTheme();
+  const [position, setPosition] = useState<"side" | "bottom" | null>(null);
+  const preferSide = position ? position === "side" : theme === "scroller";
+  useEffect(() => {
+    let mounted = true;
+    AsyncStorage.getItem(SHORTS_LAYOUT).then(value => {
+      if (mounted && (value === "side" || value === "bottom")) {
+        setPosition(current => current ?? value);
+      }
+    }).catch(() => {});
+    return () => { mounted = false; };
+  }, []);
+  const toggleLayout = () => {
+    const next = preferSide ? "bottom" : "side";
+    setPosition(next);
+    void AsyncStorage.setItem(SHORTS_LAYOUT, next).catch(() => {});
+  };
   const { t: _copy } = _useCopy();
   const downloadVideo = useVideoDownload();
   const mediaInsets = useSafeAreaInsets();
@@ -4193,6 +4228,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
         fullscreenTick={fullscreenTick}
         onWideChange={handleWideChange}
         onCommentsVisibilityChange={setCommentsVisible}
+        preferSide={preferSide}
         optionsMenuOpen={index === activeIndex && showOptionsMenu}
         onSave={handleToggleSave}
         onMore={openOptions}
@@ -4206,7 +4242,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       />
       );
     },
-    [viewerPlaybackAllowed, home, handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
+    [preferSide, viewerPlaybackAllowed, home, handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
   );
 
   const keyExtractor = useCallback(
@@ -4488,6 +4524,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
         <PostOptionsMenu
           visible={showOptionsMenu}
           onClose={closeOptions}
+          shortsLayout={{ side: preferSide, toggle: toggleLayout }}
           scroller={home ? {
             header: <ScrollerTabs filtersOpen={panel === "filters"} onPost={openOptions} onFilters={home.openMenu} onClose={closeOptions} />,
             filters: panel === "filters" ? filters : undefined,
@@ -4874,7 +4911,7 @@ const styles = StyleSheet.create({
   actionCell: {
     width: 52, minHeight: 44, alignItems: "center", justifyContent: "center", gap: 2,
   },
-  // Below the caption on every theme but Scroller: one row, equal cells.
+  // Equal touch targets under the caption.
   actionRow: { flexDirection: "row", alignItems: "stretch", marginTop: 12 },
   actionRowCell: {
     flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", gap: 2,
