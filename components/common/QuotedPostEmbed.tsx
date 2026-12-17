@@ -22,7 +22,7 @@ import FeedCardHeader from "../Home/FeedCardHeader";
 import FeedGatePreview from "../Home/FeedGatePreview";
 import AudioPostPlayer from "../Home/AudioPostPlayer";
 import SoundtrackBadge from "../Post/SoundtrackBadge";
-import { parseSoundtrack, stripSoundtrackTag } from "../../libs/parseSoundtrack";
+import { closeCutSoundtrackTag, parseSoundtrack, stripSoundtrackTag } from "../../libs/parseSoundtrack";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_TAB_LINE } from "../../theme/minimal";
 
@@ -209,7 +209,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
     // A photo post with a song carries it as a [soundtrack:...] tag in its
     // description. The feed strips it and shows the song badge; the quote
     // showed the raw tag, a long code-like link, instead.
-    const soundtrack = parseSoundtrack(quotedPost.description);
+    const soundtrack = parseSoundtrack(closeCutSoundtrackTag(quotedPost.description));
     const text = stripSoundtrackTag(quotedPost.description) || quotedPost.name || quotedPost.title || "";
 
     const postType = quotedPost.postType;

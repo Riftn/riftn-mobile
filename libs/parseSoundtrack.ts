@@ -45,7 +45,15 @@ export function parseSoundtrack(description?: string | null): ParsedSoundtrack |
 
 export function stripSoundtrackTag(description?: string | null): string {
   if (!description) return "";
-  return description.replace(/\[soundtrack:[^\]]*\]/, "").trim();
+  // The API cuts a quoted post's description short, often inside the tag's
+  // song link, so an unclosed tag at the end goes too.
+  return description.replace(/\[soundtrack:[^\]]*(?:\]|$)/, "").trim();
+}
+
+/** Closes a song tag the API cut off, so the song can still be read from it. */
+export function closeCutSoundtrackTag(description?: string | null): string {
+  if (!description) return "";
+  return /\[soundtrack:[^\]]*$/.test(description) ? `${description}]` : description;
 }
 
 export function buildSoundtrackTag(sound: {
