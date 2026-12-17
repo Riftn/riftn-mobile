@@ -27,8 +27,9 @@ type PrimaryButtonProps = {
 const PrimaryButton: React.FC<PrimaryButtonProps> = ({
   title, accessibilityLabel, onPress, disabled, className, style, neutral = false, large = false, size, icon, loading = false, hitSlop, compact = false,
 }) => {
-  const { skin } = useAppTheme();
+  const { skin, theme } = useAppTheme();
   const iconOnly = size === "icon" || size === "iconRegular";
+  const scroller = theme === "scroller" && !neutral && !iconOnly;
   const blocked = disabled || loading;
   const foreground = skin && !neutral ? skin.centreIcon : "#FFFFFF";
   return (
@@ -41,11 +42,11 @@ const PrimaryButton: React.FC<PrimaryButtonProps> = ({
       hitSlop={hitSlop ?? (iconOnly ? 4 : undefined)}
       activeOpacity={0.85}
       className={`overflow-hidden ${large ? "rounded-2xl" : "rounded-xl"} ${blocked ? "opacity-60" : ""} ${className || ""}`}
-      style={compact && !iconOnly ? [{ flexShrink: 1, minWidth: 0 }, style] : style}
+      style={scroller || (compact && !iconOnly) ? [compact && { flexShrink: 1, minWidth: 0 }, scroller && styles.scroller, style] : style}
     >
       <AccentButtonGradient
         style={[styles.fill, size === "sm" && styles.fillSmall, iconOnly && styles.fillIcon, size === "iconRegular" && styles.fillRegularIcon, large && styles.fillLarge, compact && (iconOnly ? styles.fillCompactIcon : styles.fillCompact)]}
-        borderRadius={large ? 16 : 12}
+        borderRadius={scroller ? 6 : large ? 16 : 12}
         neutral={neutral}
       >
         {loading ? <ActivityIndicator size="small" color={foreground} /> : icon && <Icon name={icon} size={16} color={foreground} />}
@@ -60,6 +61,7 @@ const PrimaryButton: React.FC<PrimaryButtonProps> = ({
 };
 
 const styles = StyleSheet.create({
+  scroller: { borderRadius: 6, borderWidth: 0 },
   fill: {
     height: 40,
     paddingHorizontal: 16,

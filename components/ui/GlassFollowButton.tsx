@@ -28,7 +28,10 @@ const GlassFollowButton: FC<GlassFollowButtonProps> = ({
   style,
 }) => {
   const { t } = useTranslation();
-  const { skin } = useAppTheme();
+  const { skin, theme } = useAppTheme();
+  const scroller = theme === "scroller";
+  const settled = isPending || isFollowing;
+  const surface = scroller && settled ? skin?.strip : skin?.centre;
 
   if (isLoading) {
     return (
@@ -56,12 +59,14 @@ const GlassFollowButton: FC<GlassFollowButtonProps> = ({
       activeOpacity={0.85}
       onPress={onPress}
       className={className}
-      style={[btnStyles.wrapper, style, skin?.centre]}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={[btnStyles.wrapper, style, surface, scroller && btnStyles.scroller]}
       hitSlop={{ top: 6, bottom: 6 }}
     >
       <View style={btnStyles.content}>
         {iconNode}
-        <Text style={[btnStyles.label, { color: labelColor }, iconNode ? { marginLeft: 4 } : undefined]}>
+        <Text style={[btnStyles.label, scroller && btnStyles.strong, { color: labelColor }, iconNode ? { marginLeft: 4 } : undefined]}>
           {label}
         </Text>
       </View>
@@ -77,6 +82,7 @@ const btnStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.2)",
   },
+  scroller: { borderRadius: 6, borderWidth: 0 },
   content: {
     flex: 1,
     flexDirection: "row",
@@ -84,6 +90,7 @@ const btnStyles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 12,
   },
+  strong: { fontWeight: "700", fontSize: 13 },
   label: {
     fontSize: 12,
     fontWeight: "500",

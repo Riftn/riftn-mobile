@@ -58,6 +58,8 @@ export function GlowTabButton({ label, on, onPress, disabled, icon, accent }: {
   label: string; on: boolean; onPress: () => void; disabled?: boolean; icon?: React.ReactNode; accent?: string;
 }) {
   const themeAccent = useGlowAccent();
+  const { theme, skin } = useAppTheme();
+  const scroller = theme === "scroller";
   return (
     <Pressable
       accessibilityRole="tab"
@@ -69,8 +71,8 @@ export function GlowTabButton({ label, on, onPress, disabled, icon, accent }: {
     >
       <View style={TAB}>
         {icon}
-        <Text numberOfLines={1} style={{ color: on ? "#FFFFFF" : "#A1A1AA", fontSize: 13, fontWeight: "600" }}>{label}</Text>
-        {on && <View pointerEvents="none" style={[BEAM, glowLine(accent ?? themeAccent)]} />}
+        <Text numberOfLines={1} style={{ color: on ? "#FFFFFF" : "#A1A1AA", fontSize: scroller ? 14 : 13, fontWeight: scroller && on ? "700" : "600" }}>{label}</Text>
+        {on && <View pointerEvents="none" style={[BEAM, scroller ? { backgroundColor: skin?.tabIconActive ?? themeAccent, height: 3 } : glowLine(accent ?? themeAccent)]} />}
       </View>
     </Pressable>
   );
