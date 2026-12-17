@@ -40,7 +40,7 @@ import CinematicMusic from "../components/Music/CinematicMusic";
 import CinematicLive from "../components/Home/CinematicLive";
 import { CINEMATIC_PHONE_MAX_WIDTH, useCinematicPhone } from "../hooks/useCinematicPhone";
 import HomeHeader from "../components/HomeHeader";
-import { IslandCapsule, IslandFeedMenu, ISLAND_BAR_HEIGHT, ISLAND_CAPSULE_GAP } from "../components/Home/IslandTopBar";
+import { IslandCapsule, IslandFeedMenu, PHONE_FEED_HEIGHT, ISLAND_BAR_HEIGHT, ISLAND_CAPSULE_GAP } from "../components/Home/IslandTopBar";
 import NewPostsBead, { CHIP_GAP, CHIP_HEIGHT, type FeedDrawerFilters } from "../components/Home/NewPostsBead";
 import { useNewPostsBead } from "../libs/new-posts-bead";
 import FeedSearchResults from "../components/Home/FeedSearchResults";
@@ -903,9 +903,10 @@ function StandardHomeScreen() {
   const postSurfaceTop = clipOn && pillTopInHeader > 0
     ? Math.min(headerHeight, pillTopInHeader - 4 + NAV_PILL_RADIUS)
     : headerHeight;
-  const feedInset = island ? ISLAND_BAR_HEIGHT : headerHeight;
-  const mediaGridInset = island ? 0 : headerHeight;
-  const postFeedInset = island ? 0 : headerHeight;
+  const islandHeight = cinematicPhone ? PHONE_FEED_HEIGHT : ISLAND_BAR_HEIGHT;
+  const feedInset = island ? islandHeight : headerHeight;
+  const mediaGridInset = cinematicPhone ? islandHeight : island ? 0 : headerHeight;
+  const postFeedInset = cinematicPhone ? islandHeight : island ? 0 : headerHeight;
 
   // While words are typed the feed under the pill gives way to a results grid
   // that follows the same filters (libs/feed-search).
@@ -932,12 +933,12 @@ function StandardHomeScreen() {
       />
     </View>
   ) : null;
-  const postFeedFirstRowInset = island ? ISLAND_BAR_HEIGHT + 4 : 0;
+  const postFeedFirstRowInset = island && !cinematicPhone ? ISLAND_BAR_HEIGHT + 4 : 0;
   const showNavPill = !island || feedProfileVisible || !!imageFeed || !!feedPost;
   const newPostsBead = useNewPostsBead();
   // The pill's bottom edge. The chip's window starts there, so anything above
   // it is behind the pill.
-  const beadTop = island ? ISLAND_BAR_HEIGHT - ISLAND_CAPSULE_GAP : pillBottom;
+  const beadTop = island ? islandHeight - ISLAND_CAPSULE_GAP : pillBottom;
   // Dual hide: as the pill starts to hide, the drawer slides back under it
   // first; once the pill is back, the drawer waits a beat and pulls back out.
   const chipTuck = useSharedValue(0);
@@ -1665,6 +1666,7 @@ function StandardHomeScreen() {
         ) : null}
         {island ? (
           <IslandCapsule
+            onSelectFeed={cinematicPhone ? handleIslandSelect : undefined}
             activeIndex={activeIndex}
             menuOpen={islandMenuOpen}
             onToggleMenu={toggleIslandMenu}
@@ -1681,6 +1683,7 @@ function StandardHomeScreen() {
 
         {island && islandMenuOpen ? (
           <IslandFeedMenu
+            phone={cinematicPhone}
             activeIndex={activeIndex}
             onSelect={handleIslandSelect}
             onFilters={handleIslandFilters}
