@@ -146,6 +146,7 @@ export interface AppPrefs {
   chatOwnBubble: boolean;
   /** Messages: filled pill tabs, round unread counts, no lit bar. Off by default. */
   messagesPills: boolean;
+  /** Heart on posts, Shorts and comments, on by default; thumbs is the opt-out. */
   postHeart: boolean;
   /** The reaction a double tap on a post sends. Hold still opens the picker. */
   doubleTapReaction: PostReaction;
@@ -203,7 +204,7 @@ export const DEFAULT_APP_PREFS: AppPrefs = {
   halloweenOptOut: false,
   chatOwnBubble: false,
   messagesPills: false,
-  postHeart: false,
+  postHeart: true,
   doubleTapReaction: 'love',
   navBarColour: 'theme',
   navShrink: false,

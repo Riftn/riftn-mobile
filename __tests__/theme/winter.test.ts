@@ -12,7 +12,7 @@ it('matches the Winter sample and keeps a dark page under frosted controls', () 
   expect(skin.page).toBe(winterSwatch.page);
   expect(skin.tabIcon).toBe(palette.mutedForeground);
   expect(skin.barIconActive).toBe(palette.foreground);
-  expect(skin.card.backgroundColor).toMatch(/,0\.64\)$/);
+  expect(skin.card.backgroundColor).toMatch(/,0\.45\)$/);
   // The tab pill, bottom bar and chat composer share the cards' frost.
   expect(skin.pillTint).toBe(skin.card.backgroundColor);
 });

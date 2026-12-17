@@ -1,4 +1,5 @@
 import { tokenLabel } from '../libs/token-label';
+import { useAppPrefs } from "../hooks/useAppPrefs";
 /**
  * PostInfoScreen
  * ==============
@@ -109,6 +110,7 @@ const Stat: React.FC<{ icon: IconName; value: React.ReactNode; label: string; wi
 );
 
 export default function PostInfoScreen() {
+  const { postHeart } = useAppPrefs();
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
@@ -618,7 +620,7 @@ export default function PostInfoScreen() {
               <View style={styles.bar}><View style={[styles.barFill, { width: `${likeRatio}%` }]} /></View>
             </View>
             <View style={styles.grid}>
-              <Stat icon="ThumbsUp" value={formatCount(likes)} label={t("postInfo.likes")} />
+              <Stat icon={postHeart ? "Heart" : "ThumbsUp"} value={formatCount(likes)} label={t("postInfo.likes")} />
               <Stat icon="ThumbsDown" value={formatCount(dislikes)} label={t("postInfo.dislikes")} />
               <Stat icon="Eye" value={formatCount(views)} label={t("postInfo.views")} />
               <Stat icon="MessageSquare" value={formatCount(Number(comments) || 0)} label={t("postInfo.comments")} />

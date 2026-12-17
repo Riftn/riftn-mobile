@@ -87,6 +87,7 @@ export interface PillHeaderProps {
   onBack: () => void;
   backLabel: string;
   iconUrl?: string;
+  searchLead?: boolean;
   leftContent?: React.ReactNode;
   titleAccessory?: React.ReactNode;
   titleBadge?: React.ReactNode;
@@ -114,6 +115,7 @@ export default function PillHeader({
   onBack,
   backLabel,
   iconUrl,
+  searchLead,
   leftContent,
   titleAccessory,
   titleBadge,
@@ -124,7 +126,7 @@ export default function PillHeader({
   children,
 }: PillHeaderProps) {
   const { t } = useTranslation();
-  const { skin, isLight } = useAppTheme();
+  const { theme, skin, isLight } = useAppTheme();
   const reducedMotion = useReducedMotion();
   const controlled = drawerOpenProp !== undefined;
   const [drawerOpenState, setDrawerOpen] = useState(false);
@@ -149,8 +151,8 @@ export default function PillHeader({
     drawerProgress.value = drawerOpen ? withSpring(1, DRAWER_SPRING) : withTiming(0, { duration: 200 });
   }, [drawerOpen, reducedMotion, drawerProgress]);
   const { ref, pillStyle, contentStyle } = usePillGlide();
-  // Titles stay white like web's pill; only the icons take the theme's tint.
-  const ink = "#FFFFFF";
+  const scroller = theme === "scroller";
+  const ink = scroller && isLight ? "#161618" : "#FFFFFF";
   const softInk = skin ? skin.tabIcon : "#A1A1AA";
   const corner = skin ? Number(skin.strip.borderRadius ?? FEED_PILL_RADIUS) : FEED_PILL_RADIUS;
   // The open drawer reaches up behind the pill past its rounded bottom
@@ -189,6 +191,10 @@ export default function PillHeader({
                   <Icon name="ArrowLeft" size={16} color={softInk} strokeWidth={1.8} />
                 </View>
               </TouchableOpacity>
+            ) : searchLead ? (
+              <View style={styles.lead}>
+                <Icon name="Search" size={19} color={ink} strokeWidth={2} />
+              </View>
             ) : iconUrl ? (
               <View style={styles.lead}>
                 <Image source={{ uri: iconUrl }} style={styles.icon} contentFit="contain" cachePolicy="disk" />
@@ -255,10 +261,10 @@ export default function PillHeader({
           >
             <View pointerEvents="none" style={[styles.drawerMaterial, { borderBottomLeftRadius: corner, borderBottomRightRadius: corner }]}>
               <FeedPillSurface />
-              <LinearGradient
+              {!scroller && <LinearGradient
                 colors={isLight && !skin ? ["rgba(0,0,0,0.10)", "rgba(0,0,0,0)"] : ["rgba(0,0,0,0.45)", "rgba(0,0,0,0)"]}
                 style={[styles.drawerShade, { top: DRAWER_TUCK + behind }]}
-              />
+              />}
             </View>
             {built ? (
               <PageHeaderContext.Provider value>

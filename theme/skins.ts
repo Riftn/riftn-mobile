@@ -144,7 +144,7 @@ const SKINS: Partial<Record<AppThemeName, ThemeSkin>> = {
     ...glass,
     page: '#071423',
     // The tab pill takes the bentos' own frost, not a thinner darker veil.
-    tint: { pill: .15, card: .10, cardAlpha: .64, pillAlpha: .64 },
+    tint: { pill: .15, card: .10, cardAlpha: .45, pillAlpha: .45 },
     card: {
       ...glass.card, backgroundColor: 'rgba(9,26,44,0.82)',
       borderColor: 'rgba(185,227,255,0.19)', borderTopColor: 'rgba(222,246,255,0.36)',

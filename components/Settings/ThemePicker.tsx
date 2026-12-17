@@ -138,6 +138,7 @@ export const ThemeSample: React.FC<{
 }> = ({ value, label, active, ring, onPress, width = CARD_W, height = CARD_H }) => {
   const { t } = useTranslation();
   const { themeHues } = useAppTheme();
+  const previewLabel = t('welcome.preview', { defaultValue: 'Preview' });
   const base = SWATCHES[value];
   const s = value === 'scroller' || value === 'scroller-light' ? { ...base, accent: scrollerColor(themeHues.scroller).hex } : base;
   const [previewUri, setPreviewUri] = useState<string>();
@@ -160,7 +161,7 @@ export const ThemeSample: React.FC<{
       activeOpacity={0.8}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
-      accessibilityLabel={isBuildingTheme(value) ? `${label}: Building` : label}
+      accessibilityLabel={isBuildingTheme(value) ? `${label}: ${previewLabel}` : label}
       style={{ alignItems: 'center', width }}
     >
       {/* The ring sits outside the sample with a gap, as web's ring-offset
@@ -235,7 +236,7 @@ export const ThemeSample: React.FC<{
           </View>
         </View>
         {isBuildingTheme(value) && (
-          <Text style={{ position: 'absolute', top: 4, right: 4, color: '#fff', backgroundColor: '#18181b', borderRadius: 9, overflow: 'hidden', paddingHorizontal: 7, paddingVertical: 2, fontSize: 10, fontWeight: '600' }}>{t('settings.themeBuilding')}</Text>
+          <Text style={{ position: 'absolute', top: 4, right: 4, color: '#fff', backgroundColor: '#18181b', borderRadius: 9, overflow: 'hidden', paddingHorizontal: 7, paddingVertical: 2, fontSize: 10, fontWeight: '600' }}>{previewLabel}</Text>
         )}
       </View>
       </KeepDarkScope>

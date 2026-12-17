@@ -253,7 +253,8 @@ const SearchScreen: React.FC = () => {
   usePerfProbe("SearchScreen");
   const panelEvents = usePanelScrollEvents();
   const { t } = useTranslation();
-  const { isMinimal, isLight } = useAppTheme();
+  const { isMinimal, isLight, theme, skin } = useAppTheme();
+  const scroller = theme === "scroller" && skin;
   const insets = useSafeAreaInsets();
   // The header floats over the KeyboardAvoidingView rather than sitting above
   // it, so the view starts at the top of the screen and the only chrome above
@@ -1262,9 +1263,10 @@ const SearchScreen: React.FC = () => {
               <DeferredTextInput
                 ref={inputRef}
                 className="flex-1 text-white"
-                style={[SEARCH_INPUT_CLEAR, styles.pillInput]}
+                style={[SEARCH_INPUT_CLEAR, styles.pillInput, scroller ? { fontSize: 16, color: isLight ? "#161618" : "#FFFFFF" } : null]}
+                selectionColor={scroller ? scroller.tabIconActive : undefined}
                 placeholder={t("search.searchDehub")}
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={scroller && isLight ? "#616168" : "#9CA3AF"}
                 value={searchQuery}
                 onChangeText={(next) => {
                   // Emptied with the keyboard: back to Explore, as the old
