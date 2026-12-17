@@ -34,18 +34,18 @@ const DRY_BUFFER_SECONDS = 0.3;
  */
 const LIVE_DRY_BUFFER_SECONDS = 1;
 /**
- * Reloads a live may spend in a row before it shows "Playback unavailable".
- * The budget comes back once the picture has run again for a while, so a
- * long watch is not one hiccup away from a frozen screen.
+ * A live that is on air never gives up: no "Playback unavailable", no tap to
+ * retry. The first open often lands before the server has the iPhone (AAC)
+ * copy ready, and a dropout can last longer than any fixed budget; the player
+ * keeps its loading ring and reloads until it plays. Whether the live has
+ * ended is the stream's status to say, not the player's.
  */
-const LIVE_MAX_RETRIES = 10;
+const LIVE_MAX_RETRIES = Number.POSITIVE_INFINITY;
 /**
  * Spacing between a live's reloads: the first at once (a one-off hiccup),
- * then 1, 2, 4, and 8 s each. Ten reloads ride
- * out a dropout of about a minute (tunnels, lifts, Wi-Fi to 4G) and pick up at
- * the same distance behind live, instead of "Playback unavailable".
+ * then 0.5, 1 and 2 s, then every 3 s for as long as it takes.
  */
-const liveRetryDelayMs = (n: number) => (n <= 1 ? 0 : Math.min(8000, 1000 * 2 ** (n - 2)));
+const liveRetryDelayMs = (n: number) => (n <= 1 ? 0 : n === 2 ? 500 : n === 3 ? 1000 : n === 4 ? 2000 : 3000);
 /**
  * A short is asked to play the moment it is swiped to, often before any of it
  * has arrived. AVPlayer takes the request, calls itself playing and tries to
@@ -123,6 +123,8 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
    * for a pause. Read once, when the player and source are set up.
    */
   live?: boolean;
+  /** True while the broadcaster has paused the room. */
+  livePaused?: boolean;
 }) {
   const latest = useRef(options);
   latest.current = options;
@@ -133,7 +135,7 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
   const ask = useRef({ at: 0, asks: 0, moved: false, quietUntil: 0 });
   const watchStart = useRef<(() => void) | null>(null);
   const recovery = useMemo(() => createPlaybackRecovery({
-    allowed: () => !!source && latest.current.allowed(),
+    allowed: () => !!source && !(live && latest.current.livePaused) && latest.current.allowed(),
     rebufferTimeoutMs: live ? 5000 : undefined,
     maxRetries: live ? LIVE_MAX_RETRIES : 1,
     retryDelayMs: live ? liveRetryDelayMs : undefined,
@@ -179,7 +181,10 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
     report: (event, detail) => {
       require('../libs/errorReporter').reportError(latest.current.component, [`playback ${event}`], {
         level: event === 'failed' ? 'error' : 'info',
-        metadata: { ...detail, postId: latest.current.postId, source: playbackSourceIdentity(source ?? ''), status: player.status },
+        metadata: {
+          ...detail, postId: latest.current.postId, status: player.status,
+          ...(live ? { live: true, transport: 'hls' } : { source: playbackSourceIdentity(source ?? '') }),
+        },
       });
     },
   }), [player, source, live, completion]);
@@ -262,9 +267,31 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
       helped = null;
       startWatch = setInterval(startTick, START_TICK_MS);
     };
+    // A live can freeze without a loading or pause event. Check the native
+    // clock too, so a missing JS timeUpdate alone never interrupts playback.
+    let lastMotion = Date.now();
+    let lastClock = previousTime;
+    const liveWatch = live ? setInterval(() => {
+      const now = Date.now();
+      const clock = read(() => player.currentTime, NaN);
+      if (!inFront() || !latest.current.allowed() || latest.current.livePaused ||
+          recovery.phase !== 'playing' || recovery.replacing || !Number.isFinite(clock) ||
+          clock !== lastClock) {
+        lastMotion = now;
+      } else if (now - lastMotion >= 6000) {
+        lastMotion = now;
+        recovery.fail('clock-stalled');
+      }
+      lastClock = clock;
+    }, 2000) : undefined;
     const subs = [
       player.addListener('playToEnd', () => {
-        if (live || player.loop) return;
+        // The playlist can run out during a reconnect. Only the room can end a live.
+        if (live) {
+          if (recovery.wanted && !latest.current.livePaused) recovery.fail('playlist-ended');
+          return;
+        }
+        if (player.loop) return;
         completion.position = read(() => player.currentTime, 0);
         recovery.stop();
       }),
@@ -343,6 +370,10 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
           // window to move before the recovery reloads it. Every pause the
           // viewer makes goes through recovery.stop() first, so it never
           // gets here.
+          if (live && playedOut(player)) {
+            recovery.fail('playlist-ended');
+            return;
+          }
           if (live && ranDry(player, LIVE_DRY_BUFFER_SECONDS)) {
             waitThroughStalls(player);
             try { player.play(); } catch {}
@@ -353,7 +384,10 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
         }
       }),
       player.addListener('timeUpdate', ({ currentTime }) => {
-        if (read(() => player.playing, false) && currentTime !== previousTime) recovery.progress();
+        if (read(() => player.playing, false) && Number.isFinite(currentTime) && currentTime !== previousTime) {
+          if (live) lastMotion = Date.now();
+          recovery.progress();
+        }
         previousTime = currentTime;
       }),
     ];
@@ -372,6 +406,7 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
     });
     return () => {
       offOnline();
+      clearInterval(liveWatch);
       clearInterval(handover);
       endStartWatch();
       watchStart.current = null;
