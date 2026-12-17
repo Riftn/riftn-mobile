@@ -124,6 +124,17 @@ async function ensureCapturePermissions(): Promise<boolean> {
   return granted;
 }
 
+/*
+ * One capture size for both cameras. Without it each camera falls back to
+ * whatever its nearest format is, and the in-place flip copied the previous
+ * camera's actual format onto the next one, so switching front/back while
+ * live drifted to a different shape and the picture came back zoomed in.
+ */
+const CAMERA_CAPTURE = { width: 1280, height: 720, frameRate: 30 };
+function cameraVideo(facing: Facing) {
+  return { ...CAMERA_CAPTURE, facingMode: facing === "front" ? "user" : "environment" } as any;
+}
+
 // Utility: compute RTCView stream URL from MediaStream
 function computeStreamURL(ms: any): string | null {
   try {
@@ -278,7 +289,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
    * A camera look lives on the track, not on the session, so a flip that has to
    * fall back to a fresh getUserMedia drops it — and the creator would see
    * their look vanish for no reason they could act on. The in-place
-   * `_switchCamera` path keeps the same track and needs none of this; this
+   * `applyConstraints` flip keeps the same track and needs none of this; this
    * exists for the fallback.
    */
   const [videoTrackEpoch, setVideoTrackEpoch] = useState(0);
@@ -426,9 +437,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
       }
       try {
         const constraints = {
-          video: {
-            facingMode: facing === "front" ? "user" : "environment",
-          } as any,
+          video: cameraVideo(facing),
           audio: true,
         };
         dbg('getUserMedia() try', constraints);
@@ -1092,16 +1101,18 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
       const track: any =
         videoSenderRef.current?.track || currentVideoTrackRef.current || vLocal;
       if (!track) return false;
-      try {
-        const switcher =
-          (track as any).switchCamera || (track as any)._switchCamera;
-        if (typeof switcher === "function") {
-          dbg('switchCamera() available -> flipping in place');
-          switcher.call(track);
+      // Same track, same target size: the other camera opens at the format
+      // this one was asked for, not at whatever it actually landed on.
+      if (typeof track.applyConstraints === "function") {
+        try {
+          dbg('applyConstraints() -> flipping in place');
+          await track.applyConstraints(cameraVideo(facing));
           currentFacingRef.current = facing;
           return true;
+        } catch (e) {
+          dbg('applyConstraints() flip failed', e);
         }
-      } catch {}
+      }
       return false;
     };
 
@@ -1115,9 +1126,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
         if (flipped) { dbg('replaceTrack(): in-place flip succeeded'); return; }
 
         const s = await mediaDevices.getUserMedia({
-          video: {
-            facingMode: facing === "front" ? "user" : "environment",
-          } as any,
+          video: cameraVideo(facing),
         });
         dbg('replaceTrack(): acquired new stream for facing', { facing });
         if (cancelled) return;
@@ -1218,7 +1227,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
         }
         const wanted = currentFacingRef.current;
         const s: any = await mediaDevices.getUserMedia({
-          video: { facingMode: wanted === "front" ? "user" : "environment" } as any,
+          video: cameraVideo(wanted),
         });
         const newTrack = s.getVideoTracks?.()[0];
         if (!newTrack) return;

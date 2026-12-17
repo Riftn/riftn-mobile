@@ -62,6 +62,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'appearance', anchor: 'feed-separator', label: 'Bento cards', labelKey: 'settings.feedSeparatorBento', keywords: 'bento cards line divider separator borders spacing posts feed chat messages inbox plain list' },
   { tab: 'appearance', anchor: 'feed-post-backgrounds', label: 'Post backgrounds in feeds', labelKey: 'feedPostBg.title', keywords: 'post background backdrop text posts home feed profile colour wallpaper' },
   { tab: 'appearance', anchor: 'post-heart', label: 'Heart button on posts', labelKey: 'settings.postHeart', keywords: 'heart reaction like love posts shorts' },
+  { tab: 'appearance', anchor: 'double-tap-reaction', label: 'Double tap reaction', labelKey: 'settings.doubleTapReaction', keywords: 'double tap reaction heart love like emoji quick react posts shorts' },
   { tab: 'appearance', anchor: 'share-icon', label: 'Share icon', labelKey: 'settings.shareIcon', keywords: 'share button classic distribute' },
   { tab: 'appearance', anchor: 'bottom-bar-colour', label: 'Bottom bar colour', labelKey: 'settings.navBarColour', keywords: 'bottom bar nav navigation menu tab bar gold golden colour color glow yellow' },
   { tab: 'appearance', anchor: 'bottom-bar-shrink', label: 'Shrink bottom bar on scroll', labelKey: 'settings.navShrink', keywords: 'navigation fold collapse small compact home button scrolling' },

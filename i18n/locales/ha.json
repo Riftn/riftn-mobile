@@ -3244,6 +3244,8 @@
     "postCount_other": "Sako {{count}}"
   },
   "settings": {
+    "doubleTapReactionDesc": "Taɓa rubutu sau biyu don aika wannan. Riƙe don zaɓar wani martani.",
+    "doubleTapReaction": "Martani da taɓa sau biyu",
     "glass": "Kamar gilashi",
     "shortsEnabled": "Gajerun wando",
     "shortsEnabledDesc": "Nuna Shorts abinci shafin da Shorts carousels a kan Home.",
@@ -8375,6 +8377,7 @@
     "failed": "Ba a iya canza asusu ba. Da fatan za a duba maɓallin sirri a sake gwadawa."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Ba a iya aika wannan Signal Flare ba", "tooManyRunning": "Za ka iya samun ƙarfafawa {{max}} suna gudana ko a layi a lokaci ɗaya", "matureBlocked": "Ba za a iya ƙarfafa rubuce-rubucen manya zuwa ciyarwar jama'a ba", "ownPostsOnly": "Rubuce-rubucenka kaɗai za ka iya ƙarfafawa", "publicOnly": "Rubuce-rubucen jama'a kaɗai za a iya ƙarfafawa", "postUnavailable": "Wannan rubutun ba ya samuwa", "notAvailable": "Wannan babban ƙarfin bai samu ba tukuna", "unlocksAt": "{{power}} yana buɗewa a {{tier}}", "needsBadge": "SuperPowers suna buƙatar bajin staking. Yi staking na token don buɗe su.", "notificationNoSchedule": "Ana aika ƙarfin sanarwa nan take kuma ba za a iya tsara lokacinsu ba", "boostsUsedUp": "Ka yi amfani da duk ƙarfafawarka {{total}} a wannan zagaye. Ƙari a {{date}}.", "flaresUsedUp": "Ka yi amfani da duk Signal Flares ɗinka {{total}} a wannan zagaye. Ƙari a {{date}}.", "flareAlreadySent": "Ka riga ka aika flare don wannan rubutun", "flareCooldown": "Za ka iya aika Signal Flare guda ɗaya duk bayan awa 24"},
     "homePost": "Kashe shi daga ɗaya daga cikin post ɗinka—takardar zaɓi, sannan ka haɓaka.",
     "homeGift": "Kashe shi a kan post na wani—takardar zaɓi, sannan ka haɓaka.",
     "homeComment": "Kashe shi a kan tsokacinka, a cikin wata zaren wani.",
@@ -8790,6 +8793,9 @@
     "displayNameHint": "Sunanka na jama'a a bayananka. Ba dole ba ne — ka bar shi a wofi don a yi amfani da sunan mai amfani naka."
   },
   "events": {
+    "coverUploadFailed": "Ba a iya loda hoton ba. Gwada wani ko ka cire shi.",
+    "removeCover": "Cire hoto",
+    "changeCover": "Canza hoto",
     "deleteConfirmBody": "Wannan yana kawar da taron, jerin baƙi da tattaunawarsa ga kowa da kowa. Ba za a iya cire shi ba.",
     "deleteConfirmTitle": "Share wannan taron?",
     "youreApproved": "An yarda da ku",

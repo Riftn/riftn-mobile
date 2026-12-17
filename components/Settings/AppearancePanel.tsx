@@ -51,6 +51,7 @@ import { isChatReactionStyle } from '../../libs/chatReactionStyle';
 import { POST_LANDING_STYLES, isPostLandingStyle, type PostLandingStyle } from '../../libs/postLandingStyle';
 import { isFeedSeparator } from '../../libs/feedSeparator';
 import { isShareIconStyle } from '../../libs/shareIconStyle';
+import { POSITIVE_REACTION_LIST, asReaction, isPositiveReaction } from '../../libs/reactions';
 import { isDecember } from '../../libs/christmasIntro';
 import { MENU_LAYOUTS, MENU_LAYOUT_PREF_KEY, isMenuLayout, type MenuLayout } from '../../libs/menuLayout';
 import { saveAccountPrefs } from '../../libs/feed-interests';
@@ -108,6 +109,7 @@ const AppearancePanel: React.FC = () => {
   const [landingModalVisible, setLandingModalVisible] = useState(false);
   const [separatorModalVisible, setSeparatorModalVisible] = useState(false);
   const [shareIconModalVisible, setShareIconModalVisible] = useState(false);
+  const [doubleTapModalVisible, setDoubleTapModalVisible] = useState(false);
   const [navColourModalVisible, setNavColourModalVisible] = useState(false);
   const [navCentreModalVisible, setNavCentreModalVisible] = useState(false);
   const [deleteChoiceVisible, setDeleteChoiceVisible] = useState(false);
@@ -146,6 +148,7 @@ const AppearancePanel: React.FC = () => {
     { value: 'classic', label: t('settings.shareIconClassic', 'Classic'), description: t('settings.shareIconClassicDesc', 'Three linked dots') },
     { value: 'distribute', label: t('settings.shareIconDistribute', 'Distribute'), description: t('settings.shareIconDistributeDesc', 'A person in a circle with arrows pointing out') },
   ];
+  const doubleTapOptions = POSITIVE_REACTION_LIST.map((r) => ({ value: r.key, label: r.label }));
   // The bottom bar's colour and middle button: personal choices, theme and + by default.
   const navColourOptions = [
     { value: 'theme', label: t('settings.navBarTheme', 'Theme'), description: t('settings.navBarThemeDesc', 'Follows your theme') },
@@ -346,6 +349,17 @@ const AppearancePanel: React.FC = () => {
             description={t('settings.postHeartDesc', 'Tap to send Love on posts and Shorts. Hold to pick another reaction.')}
             value={prefs.postHeart}
             onValueChange={(v) => setAppPref('postHeart', v)}
+          />
+        </SettingsAnchor>
+        <Divider />
+        {/* What a double tap on a post sends; holding still opens the picker. */}
+        <SettingsAnchor id="double-tap-reaction">
+          <SettingsLinkRow
+            icon="ThumbsUp"
+            label={t('settings.doubleTapReaction')}
+            description={t('settings.doubleTapReactionDesc')}
+            value={doubleTapOptions.find((o) => o.value === prefs.doubleTapReaction)?.label}
+            onPress={() => setDoubleTapModalVisible(true)}
           />
         </SettingsAnchor>
         <Divider />
@@ -609,6 +623,18 @@ const AppearancePanel: React.FC = () => {
         options={shareIconOptions}
         onSelect={(value) => {
           if (isShareIconStyle(value)) setAppPref('shareIconStyle', value);
+        }}
+      />
+
+      <SettingsOptionModal
+        visible={doubleTapModalVisible}
+        onClose={() => setDoubleTapModalVisible(false)}
+        title={t('settings.doubleTapReaction')}
+        value={prefs.doubleTapReaction}
+        options={doubleTapOptions}
+        onSelect={(value) => {
+          const reaction = asReaction(value);
+          if (reaction && isPositiveReaction(reaction)) setAppPref('doubleTapReaction', reaction);
         }}
       />
 

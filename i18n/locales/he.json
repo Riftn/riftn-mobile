@@ -3274,6 +3274,8 @@
     "postCount_other": "{{count}} פוסטים"
   },
   "settings": {
+    "doubleTapReactionDesc": "הקישו פעמיים על פוסט כדי לשלוח את זה. לחצו לחיצה ארוכה כדי לבחור תגובה אחרת.",
+    "doubleTapReaction": "תגובה בהקשה כפולה",
     "loginLook": {
       "title": "מסך הכניסה",
       "desc": "איך הלוגו והסלוגן של Riftn זזים במסך הכניסה במכשיר הזה.",
@@ -8429,6 +8431,7 @@
     "failed": "לא ניתן היה להחליף חשבון. בדוק את המפתח הפרטי ונסה שוב."
   },
   "superpowers": {
+    "errors": {"flareFailed": "לא ניתן לשלוח את ה-Signal Flare הזה", "tooManyRunning": "אפשר להחזיק {{max}} בוסטים פעילים או בתור בו-זמנית", "matureBlocked": "אי אפשר לעשות בוסט לפוסטים למבוגרים בפיד הציבורי", "ownPostsOnly": "אפשר לעשות בוסט רק לפוסטים שלך", "publicOnly": "רק פוסטים ציבוריים יכולים לקבל בוסט", "postUnavailable": "הפוסט הזה לא זמין", "notAvailable": "כוח העל הזה עדיין לא זמין", "unlocksAt": "{{power}} נפתח ב-{{tier}}", "needsBadge": "SuperPowers דורשים תג סטייקינג. עשו סטייק לטוקנים כדי לפתוח אותם.", "notificationNoSchedule": "כוחות התראה נשלחים מיד ולא ניתן לתזמן אותם", "boostsUsedUp": "השתמשת בכל {{total}} הבוסטים שלך במחזור הזה. עוד ב-{{date}}.", "flaresUsedUp": "השתמשת בכל {{total}} ה-Signal Flares שלך במחזור הזה. עוד ב-{{date}}.", "flareAlreadySent": "כבר שלחת flare לפוסט הזה", "flareCooldown": "אפשר לשלוח Signal Flare אחד כל 24 שעות"},
     "homePost": "השתמש בו מאחת מהפוסטים שלך — גיליון האפשרויות, ואז Boost.",
     "homeGift": "השתמש בו על פוסט של מישהו אחר — גיליון האפשרויות, ואז Boost.",
     "homeComment": "השתמש בו על תגובה משלך, בשרשור של מישהו אחר.",
@@ -8844,6 +8847,9 @@
     "displayNameHint": "השם הפומבי שלך בפרופיל. לא חובה — אפשר להשאיר ריק כדי להשתמש בשם המשתמש שלך."
   },
   "events": {
+    "coverUploadFailed": "לא ניתן היה להעלות את התמונה. נסו תמונה אחרת או הסירו אותה.",
+    "removeCover": "הסרת תמונה",
+    "changeCover": "החלפת תמונה",
     "deleteConfirmBody": "פעולה זו מסירה את האירוע, את רשימת האורחים שלו ואת הצ'אט שלו לכולם. לא ניתן לבטל את הפעולה.",
     "deleteConfirmTitle": "מחק את האירוע הזה?",
     "youreApproved": "אתה אושרת",

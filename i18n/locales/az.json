@@ -3248,6 +3248,8 @@
     "postCount_other": "{{count}} paylaşım"
   },
   "settings": {
+    "doubleTapReactionDesc": "Bunu göndərmək üçün paylaşıma iki dəfə toxunun. Başqa reaksiya seçmək üçün basıb saxlayın.",
+    "doubleTapReaction": "İkiqat toxunma reaksiyası",
     "glass": "Şüşəli",
     "shortsEnabled": "Şort",
     "shortsEnabledDesc": "Evdə Şort qidalandırma tabını və Şort karusellərini göstərin.",
@@ -8379,6 +8381,7 @@
     "failed": "Hesabları dəyişmək mümkün olmadı. Şəxsi açarı yoxlayıb yenidən cəhd et."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Bu Signal Flare göndərilə bilmədi", "tooManyRunning": "Eyni anda {{max}} gücləndirmə işləyə və ya növbədə ola bilər", "matureBlocked": "Yetkin paylaşımlar ictimai lentə gücləndirilə bilməz", "ownPostsOnly": "Yalnız öz paylaşımlarınızı gücləndirə bilərsiniz", "publicOnly": "Yalnız açıq paylaşımlar gücləndirilə bilər", "postUnavailable": "Bu paylaşım mövcud deyil", "notAvailable": "Bu supergüc hələ mövcud deyil", "unlocksAt": "{{power}} {{tier}} səviyyəsində açılır", "needsBadge": "SuperPowers üçün staking nişanı lazımdır. Onları açmaq üçün token stake edin.", "notificationNoSchedule": "Bildiriş gücləri dərhal göndərilir və planlaşdırıla bilməz", "boostsUsedUp": "Bu dövrdə bütün {{total}} gücləndirmənizi istifadə etdiniz. Yeniləri {{date}} tarixində.", "flaresUsedUp": "Bu dövrdə bütün {{total}} Signal Flare-inizi istifadə etdiniz. Yeniləri {{date}} tarixində.", "flareAlreadySent": "Bu paylaşım üçün artıq flare göndərmisiniz", "flareCooldown": "Hər 24 saatda bir Signal Flare göndərə bilərsiniz"},
     "homePost": "Onunla öz paylaşımınızdan istifadə edin — parametrlər vərəqi, sonra \"Gücləndir\".",
     "homeGift": "Onunla başqasının paylaşımından istifadə edin — parametrlər vərəqi, sonra \"Gücləndir\".",
     "homeComment": "Onunla öz şərsinizdən, başqasının mövzusunda istifadə edin.",
@@ -8794,6 +8797,9 @@
     "displayNameHint": "Profilində görünən ictimai adın. İstəyə bağlıdır — istifadəçi adını işlətmək üçün boş burax."
   },
   "events": {
+    "coverUploadFailed": "Şəkil yüklənmədi. Başqasını sınayın və ya onu silin.",
+    "removeCover": "Şəkli sil",
+    "changeCover": "Şəkli dəyiş",
     "goingWithCount": "Gitməyi başlayır ({{count}})",
     "interestedWithCount": "Maraqlı ({{count}})",
     "deleteConfirmBody": "Bu, tədbiri, onun qonaq siyahısını və söhbətini hər kəs üçün silir. Geri qaytarmaq mümkün deyil.",

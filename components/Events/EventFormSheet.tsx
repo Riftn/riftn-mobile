@@ -1,6 +1,6 @@
 /**
  * Create or edit an event: port of dehubweb's CreateEventDrawer and
- * EditEventDrawer in one sheet. Cover photo, name, start and optional end,
+ * EditEventDrawer in one sheet. Cover photo (add, change or remove), name, start and optional end,
  * place and details. A new event can also be private (guests ask to attend)
  * or charge an entry fee in DHB; like web, those two are fixed once created.
  */
@@ -22,6 +22,8 @@ import { useUser } from "../../context/AuthContext";
 import { useSurfaceDraft } from "../../hooks/useSurfaceDraft";
 import { contentTypeForExtension, fileExtension, uploadLocalFileToBucket } from "../../libs/storage-upload";
 import { runWithPermissions } from "../../libs/permissions.util";
+import { prepareImageForUpload } from "../../libs/assets.util";
+import { KeepDarkScope } from "../../libs/jsx/tone";
 import { storageImageSource } from "../../libs/cdnImage";
 import { appLocale } from "../../libs/date.util";
 import { sanitizeAmountInput } from "../../libs/amount-input";
@@ -29,6 +31,8 @@ import { toastError, toastSuccess } from "../../libs/toast";
 import { createEvent, updateEvent, type CommunityEvent } from "../../services/events.service";
 
 const MAX_COVER_BYTES = 8 * 1024 * 1024;
+
+const COVER_UPLOAD_FAILED = "event-cover-upload-failed";
 
 interface Props {
   visible: boolean;
@@ -68,7 +72,9 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
   const [start, setStart] = useState<Date>(() => (event ? new Date(event.starts_at) : defaultStart()));
   const [end, setEnd] = useState<Date | null>(() => (event?.ends_at ? new Date(event.ends_at) : null));
   const [picker, setPicker] = useState<Picker>(null);
+  // A new pick waiting to upload; coverRemoved drops the saved picture on edit.
   const [coverUri, setCoverUri] = useState<string | null>(null);
+  const [coverRemoved, setCoverRemoved] = useState(false);
   const [isPrivate, setIsPrivate] = useState(false);
   const [hasFee, setHasFee] = useState(false);
   const [fee, setFee] = useSurfaceDraft("components/Events/EventFormSheet.tsx:fee", "", scope);
@@ -87,18 +93,51 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
       const pick = await ImagePicker.launchImageLibraryAsync({ mediaTypes, allowsEditing: true, aspect: [16, 9], quality: 0.85 });
       const asset = !pick.canceled ? pick.assets?.[0] : null;
       if (!asset?.uri) return;
-      if (typeof asset.fileSize === "number" && asset.fileSize > MAX_COVER_BYTES) {
+      // Phone photos are 4000px+; shrink to 2048 on the long side first.
+      const ready = await prepareImageForUpload(asset);
+      if (typeof ready.fileSize === "number" && ready.fileSize > MAX_COVER_BYTES) {
         setError(t("stages.coverTooLarge"));
         return;
       }
-      setCoverUri(asset.uri);
+      setCoverUri(ready.uri);
+      setCoverRemoved(false);
       setError("");
     });
+
+  const removeCover = () => {
+    setCoverUri(null);
+    setCoverRemoved(true);
+  };
+
+  const uploadCover = async (uri: string) => {
+    setUploading(true);
+    try {
+      const ext = fileExtension({ uri }, "jpg");
+      const url = await uploadLocalFileToBucket({
+        bucket: "community-media",
+        path: `events/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`,
+        uri,
+        contentType: contentTypeForExtension(ext, "image/jpeg"),
+      });
+      if (!url) throw new Error("cover");
+      return url;
+    } catch {
+      throw new Error(COVER_UPLOAD_FAILED);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const shownCover = coverUri ?? (coverRemoved ? null : event?.cover_image_url ?? null);
 
   const save = useMutation({
     mutationFn: async () => {
       if (!wallet) throw new Error("Not signed in");
       if (editing && event) {
+        // undefined leaves the saved picture alone.
+        let cover: string | null | undefined;
+        if (coverUri) cover = await uploadCover(coverUri);
+        else if (coverRemoved) cover = null;
         return updateEvent(
           event.id,
           {
@@ -107,28 +146,14 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
             location: location.trim() || null,
             starts_at: start.toISOString(),
             ends_at: end ? end.toISOString() : null,
+            ...(cover !== undefined ? { cover_image_url: cover } : {}),
           },
           wallet,
         );
       }
-      let cover_image_url: string | undefined;
-      if (coverUri) {
-        setUploading(true);
-        try {
-          const ext = fileExtension({ uri: coverUri }, "jpg");
-          cover_image_url =
-            (await uploadLocalFileToBucket({
-              bucket: "community-media",
-              path: `events/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`,
-              uri: coverUri,
-              contentType: contentTypeForExtension(ext, "image/jpeg"),
-            })) ?? undefined;
-        } catch {
-          // Same as web: a failed cover never costs the event.
-        } finally {
-          setUploading(false);
-        }
-      }
+      // A failed upload stops here with the picture still in the form, so it
+      // can be swapped or removed instead of the event saving without it.
+      const cover_image_url = coverUri ? await uploadCover(coverUri) : undefined;
       const feeAmount = hasFee ? Number(fee) || 0 : 0;
       return createEvent(
         {
@@ -160,15 +185,22 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
       setLocation.complete(location, "");
       setFee.complete(fee, "");
       setCoverUri(null);
+      setCoverRemoved(false);
       onClose();
       if (!editing) onCreated?.(saved);
     },
-    onError: () =>
+    onError: (err) => {
+      if ((err as Error)?.message === COVER_UPLOAD_FAILED) {
+        setError(t("events.coverUploadFailed"));
+        toastError(t("events.coverUploadFailed"));
+        return;
+      }
       toastError(
         editing
           ? t("copy.ab77f2abb3ae", { defaultValue: "Failed to update event" })
           : t("copy.d980d2b4ac8b", { defaultValue: "Failed to create event" }),
-      ),
+      );
+    },
   });
 
   const submit = () => {
@@ -222,24 +254,45 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
         <SheetScrollView style={rootStyle} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <Text style={styles.title}>{editing ? t("events.editEvent") : t("events.createEvent")}</Text>
 
-          {!editing && (
+          <View>
+            {label(t("events.coverImage"))}
             <View>
-              {label(t("events.coverImage"))}
-              <Pressable style={styles.cover} onPress={pickCover}>
-                {coverUri ? (
-                  <Image source={{ uri: coverUri }} style={StyleSheet.absoluteFill} contentFit="cover" />
+              <Pressable
+                style={styles.cover}
+                onPress={pickCover}
+                disabled={busy}
+                accessibilityRole="button"
+                accessibilityLabel={shownCover ? t("events.changeCover") : t("events.addCoverPhoto")}
+              >
+                {shownCover ? (
+                  <Image
+                    source={coverUri ? { uri: coverUri } : storageImageSource(shownCover, 600)}
+                    style={StyleSheet.absoluteFill}
+                    contentFit="cover"
+                  />
                 ) : (
                   <>
-                    <Icon name="ImagePlus" size={22} color="#71717A" />
+                    <Icon name="ImagePlus" size={22} color="#A1A1AA" />
                     <Text style={styles.faint}>{t("events.addCoverPhoto")}</Text>
                   </>
                 )}
               </Pressable>
+              {!!shownCover && (
+                <KeepDarkScope>
+                  <Pressable
+                    style={styles.coverRemove}
+                    onPress={removeCover}
+                    disabled={busy}
+                    hitSlop={6}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("events.removeCover")}
+                  >
+                    <Icon name="X" size={16} color="#FFFFFF" />
+                  </Pressable>
+                </KeepDarkScope>
+              )}
             </View>
-          )}
-          {editing && !!event?.cover_image_url && (
-            <Image source={storageImageSource(event.cover_image_url, 600)} style={styles.coverStatic} contentFit="cover" />
-          )}
+          </View>
 
           <View>
             {label(t("events.eventName"))}
@@ -360,7 +413,7 @@ const styles = StyleSheet.create({
   label: { color: "#A1A1AA", fontSize: 12, marginBottom: 6 },
   faint: { color: "#71717A", fontSize: 12 },
   cover: { height: 130, borderRadius: 14, borderWidth: 1, borderStyle: "dashed", borderColor: "rgba(255,255,255,0.14)", alignItems: "center", justifyContent: "center", gap: 6, overflow: "hidden" },
-  coverStatic: { height: 110, borderRadius: 14 },
+  coverRemove: { position: "absolute", top: 8, right: 8, width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.6)" },
   input: { color: "#fff", fontSize: 15, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)" },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   pickerBtn: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 11, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)" },
