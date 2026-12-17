@@ -3253,6 +3253,8 @@
     "postCount_other": "{{count}} maxxansa"
   },
   "settings": {
+    "christmasDecor": "Miidhagina Ayyaana Dhalootaa",
+    "christmasDecorDesc": "Mallattoo fi ibsaa ayyaanaa hanga Amajjii 6",
     "doubleTapReactionDesc": "Kana erguuf maxxansa irratti lama tuqi. Deebii biraa filachuuf qabadhu.",
     "doubleTapReaction": "Deebii lama tuquu",
     "glass": "Glassy jedhamuun beekama",

@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} منشورات"
   },
   "settings": {
+    "christmasDecor": "زينة الكريسمس",
+    "christmasDecorDesc": "أيقونات وأنوار احتفالية لما 6 يناير",
     "doubleTapReactionDesc": "انقر مرتين على منشور لإرسال هذا التفاعل. اضغط مطولًا لاختيار تفاعل آخر.",
     "doubleTapReaction": "التفاعل بالنقر المزدوج",
     "glass": "الزجاجي",

@@ -7,6 +7,7 @@ import DockLogoTarget from "./common/DockLogoTarget";
 import { useFeedPillRefreshing } from "../libs/feed-pill-refresh";
 import Avatar from "./common/Avatar";
 import NotificationBell from "./common/NotificationBell";
+import { XmasHat, useChristmasDecor } from "./Christmas/XmasDecor";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -42,6 +43,8 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({ onLogoPress, onMenuPress, onBac
   const user = useUser();
   const { colors, isMinimal, themeChoice } = useAppTheme();
   const colourful = themeChoice === "colourful";
+  // Christmas decorations: a Santa hat on your avatar (the bell wears its own).
+  const xmas = useChristmasDecor();
   // A hair inside the pill below. Minimal's tab strip runs edge to edge.
   const edge = (isMinimal ? 0 : NAV_PILL_SIDE_INSET) + PILL_INSET;
   const { t } = useTranslation();
@@ -99,6 +102,7 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({ onLogoPress, onMenuPress, onBac
           ) : (
             <View ref={ownAvatarRef} collapsable={false} style={ownAvatarHidden ? { opacity: 0 } : undefined}>
               <Avatar uri={avatarUrl} size={ICON} name={user?.displayName || user?.username} radius={AVATAR_RADIUS} />
+              {xmas ? <XmasHat box={ICON} ink={colors.foreground} /> : null}
             </View>
           )}
         </TouchableOpacity>}

@@ -3253,6 +3253,8 @@
     "postCount_other": "{{count}} पोस्ट"
   },
   "settings": {
+    "christmasDecor": "ख्रिसमस सजावट",
+    "christmasDecorDesc": "6 जानेवारीपर्यंत सणाचे आयकॉन आणि दिवे",
     "doubleTapReactionDesc": "हे पाठवण्यासाठी पोस्टवर डबल टॅप करा. दुसरी प्रतिक्रिया निवडण्यासाठी दाबून ठेवा.",
     "doubleTapReaction": "डबल टॅप प्रतिक्रिया",
     "glass": "ग्लॅसी",

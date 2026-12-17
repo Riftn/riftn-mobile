@@ -3148,6 +3148,8 @@
     "postCount_other": "{{count}} 件の投稿"
   },
   "settings": {
+    "christmasDecor": "クリスマスの飾り",
+    "christmasDecorDesc": "1月6日までお祝いのアイコンとライト",
     "doubleTapReactionDesc": "投稿をダブルタップするとこれを送信します。長押しで別のリアクションを選べます。",
     "doubleTapReaction": "ダブルタップでリアクション",
     "loginLook": {

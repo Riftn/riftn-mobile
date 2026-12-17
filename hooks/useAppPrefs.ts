@@ -97,6 +97,8 @@ const KEYS = {
   messagesGroups: 'riftn.messages.groups',
   // December snow intro on open (libs/christmasIntro), web's key.
   christmasIntro: 'riftn.christmasIntro',
+  // Christmas decorations until 6 January (libs/christmasDecor), web's key.
+  christmasDecor: 'riftn.christmasDecor',
   // Menu drawer grouping (libs/menuLayout), web's key.
   menuLayout: 'menu-layout',
 } as const;
@@ -159,6 +161,8 @@ export interface AppPrefs {
   messagesGroups: boolean;
   /** December snow intro when the app opens (libs/christmasIntro). On by default. */
   christmasIntro: boolean;
+  /** Christmas icons, hats, bow and lights on the nav (libs/christmasDecor). Off by default. */
+  christmasDecor: boolean;
 }
 
 /** Same defaults web falls back to when a key is absent. */
@@ -211,6 +215,7 @@ export const DEFAULT_APP_PREFS: AppPrefs = {
   navCentre: 'theme',
   messagesGroups: true,
   christmasIntro: true,
+  christmasDecor: false,
 };
 
 let cache: AppPrefs = { ...DEFAULT_APP_PREFS };
@@ -304,6 +309,7 @@ function init() {
         navCentre: get('navCentre') === 'riftn' ? 'riftn' : get('navCentre') === 'camera' ? 'camera' : get('navCentre') === 'plus' ? 'plus' : 'theme',
         messagesGroups: parseBool(get('messagesGroups'), DEFAULT_APP_PREFS.messagesGroups),
         christmasIntro: parseBool(get('christmasIntro'), DEFAULT_APP_PREFS.christmasIntro),
+        christmasDecor: parseBool(get('christmasDecor'), DEFAULT_APP_PREFS.christmasDecor),
         postLanding: (() => {
           const stored = get('postLanding');
           return isPostLandingStyle(stored) ? stored : DEFAULT_APP_PREFS.postLanding;

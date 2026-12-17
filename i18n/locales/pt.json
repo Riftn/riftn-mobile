@@ -3165,6 +3165,8 @@
     "postCount_other": "{{count}} postagens"
   },
   "settings": {
+    "christmasDecor": "Decorações de Natal",
+    "christmasDecorDesc": "Ícones e luzes festivos até 6 de janeiro",
     "doubleTapReactionDesc": "Toque duas vezes em uma publicação para enviá-la. Segure para escolher outra reação.",
     "doubleTapReaction": "Reação com toque duplo",
     "loginLook": {

@@ -3253,6 +3253,8 @@
     "postCount_other": "{{count}} पोस्ट"
   },
   "settings": {
+    "christmasDecor": "क्रिसमस के सजावट",
+    "christmasDecorDesc": "6 जनवरी तक तेवहारी आइकन आउ रोसनी",
     "doubleTapReactionDesc": "यह भेजने के लिए किसी पोस्ट पर डबल टैप करें। दूसरा रिएक्शन चुनने के लिए दबाकर रखें।",
     "doubleTapReaction": "डबल टैप रिएक्शन",
     "glass": "ग्लासी",

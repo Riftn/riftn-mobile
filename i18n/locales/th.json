@@ -3275,6 +3275,8 @@
     "postCount_other": "{{count}} โพสต์"
   },
   "settings": {
+    "christmasDecor": "ของตกแต่งคริสต์มาส",
+    "christmasDecorDesc": "ไอคอนและไฟประดับเทศกาลจนถึง 6 มกราคม",
     "doubleTapReactionDesc": "แตะโพสต์สองครั้งเพื่อส่งรีแอคชันนี้ กดค้างไว้เพื่อเลือกรีแอคชันอื่น",
     "doubleTapReaction": "รีแอคชันเมื่อแตะสองครั้ง",
     "loginLook": {

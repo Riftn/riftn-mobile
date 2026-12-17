@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} паведамленні"
   },
   "settings": {
+    "christmasDecor": "Калядныя ўпрыгожванні",
+    "christmasDecorDesc": "Святочныя значкі і гірлянды да 6 студзеня",
     "doubleTapReactionDesc": "Двойчы дакраніцеся да допісу, каб адправіць гэта. Утрымлівайце, каб выбраць іншую рэакцыю.",
     "doubleTapReaction": "Рэакцыя падвойным дотыкам",
     "socialLinksDesc": "X, Instagram, TikTok, YouTube, Discord, Telegram",

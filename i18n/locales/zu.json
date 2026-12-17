@@ -3249,6 +3249,8 @@
     "postCount_other": "okuthunyelwe okungu-{{count}}"
   },
   "settings": {
+    "christmasDecor": "Imihlobiso kaKhisimusi",
+    "christmasDecorDesc": "Izithonjana nezibani zemikhosi kuze kube umhla ka-6 Januwari",
     "doubleTapReactionDesc": "Thepha okuthunyelwe kabili ukuze uthumele lokhu. Bamba ukuze ukhethe okunye ukusabela.",
     "doubleTapReaction": "Ukusabela ngokuthepha kabili",
     "glass": "Glassy",

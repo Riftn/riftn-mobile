@@ -3292,6 +3292,8 @@
     "postCount_other": "{{count}} bài đăng"
   },
   "settings": {
+    "christmasDecor": "Trang trí Giáng sinh",
+    "christmasDecorDesc": "Biểu tượng và đèn lễ hội đến hết ngày 6 tháng 1",
     "doubleTapReactionDesc": "Chạm hai lần vào bài viết để gửi cảm xúc này. Nhấn giữ để chọn cảm xúc khác.",
     "doubleTapReaction": "Bày tỏ cảm xúc bằng chạm hai lần",
     "loginLook": {

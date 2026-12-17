@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} жазбалар"
   },
   "settings": {
+    "christmasDecor": "Рождестволық безендіру",
+    "christmasDecorDesc": "6 қаңтарға дейін мерекелік белгішелер мен шамдар",
     "doubleTapReactionDesc": "Мұны жіберу үшін жазбаны екі рет түртіңіз. Басқа реакция таңдау үшін басып тұрыңыз.",
     "doubleTapReaction": "Екі рет түрту реакциясы",
     "socialLinksDesc": "X, Instagram, TikTok, YouTube, Discord, Telegram",

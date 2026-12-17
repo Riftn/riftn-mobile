@@ -265,11 +265,24 @@ export const horrorColors = canvasColors('#070506', {
   accentForeground: '#FFFFFF',
 });
 
+// Immersive owns its neutral ramp even when the system chrome changes.
+export const immersiveColors: ThemeColors = {
+  background: '#000000', foreground: '#FFFFFF',
+  card: '#181818', cardForeground: '#FFFFFF', border: '#303030',
+  accent: '#FFFFFF', accentSecondary: '#AAAAAA', accentForeground: '#0F0F0F',
+  muted: '#292929', mutedForeground: '#AAAAAA',
+  destructive: '#F4F4F5', destructiveForeground: '#FFFFFF', success: '#F4F4F5',
+  neutrals: {
+    50: '#FAFAFA', 100: '#F9F9F9', 200: '#DEDEDE', 300: '#C4C4C4', 400: '#AAAAAA',
+    500: '#8C8C8C', 600: '#717171', 700: '#383838', 800: '#181818', 900: '#000000',
+  },
+};
+
 const palettes: Record<AppThemeName, ThemeColors> = {
   system: systemColors,
   'system-light': systemLightColors,
   colourful: colourfulColors,
-  immersive: systemColors,
+  immersive: immersiveColors,
   minimal: minimalColors,
   glass: canvasColors('#082a30', { card: '#103940', border: 'rgba(225,255,255,0.4)', accent: '#d7ffff' }),
   cosmic: cosmicColors,

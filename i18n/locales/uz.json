@@ -3253,6 +3253,8 @@
     "postCount_other": "{{count}} ta post"
   },
   "settings": {
+    "christmasDecor": "Rojdestvo bezaklari",
+    "christmasDecorDesc": "6-yanvargacha bayramona belgilar va chiroqlar",
     "doubleTapReactionDesc": "Buni yuborish uchun postni ikki marta bosing. Boshqa reaksiya tanlash uchun bosib turing.",
     "doubleTapReaction": "Ikki marta bosish reaksiyasi",
     "glass": "Shishasimon",

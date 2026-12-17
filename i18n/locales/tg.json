@@ -3253,6 +3253,8 @@
     "postCount_other": "{{count}} постҳо"
   },
   "settings": {
+    "christmasDecor": "Ороиши Мавлуди Исо",
+    "christmasDecorDesc": "Нишонаҳо ва чароғҳои идона то 6 январ",
     "doubleTapReactionDesc": "Барои фиристодани ин ба нашр ду бор ламс кунед. Барои интихоби вокуниши дигар пахш карда нигоҳ доред.",
     "doubleTapReaction": "Вокуниш бо ду бор ламс",
     "importDone": "Обуна: {{followed}}, басташуда: {{blocked}}, {{folders}} ҷузвдон сохта шуд.",

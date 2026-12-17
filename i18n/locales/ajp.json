@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} منشورات"
   },
   "settings": {
+    "christmasDecor": "زينة الميلاد",
+    "christmasDecorDesc": "أيقونات وأضواء احتفالية لحد 6 كانون الثاني",
     "doubleTapReactionDesc": "انقر مرتين على منشور لإرسال هذا التفاعل. اضغط مطولًا لاختيار تفاعل آخر.",
     "doubleTapReaction": "التفاعل بالنقر المزدوج",
     "glass": "الماء المالح",

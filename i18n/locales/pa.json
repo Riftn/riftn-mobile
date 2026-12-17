@@ -3253,6 +3253,8 @@
     "postCount_other": "{{count}} ਪੋਸਟਾਂ"
   },
   "settings": {
+    "christmasDecor": "ਕ੍ਰਿਸਮਸ ਸਜਾਵਟ",
+    "christmasDecorDesc": "6 ਜਨਵਰੀ ਤੱਕ ਤਿਉਹਾਰੀ ਆਈਕਨ ਅਤੇ ਲਾਈਟਾਂ",
     "doubleTapReactionDesc": "ਇਹ ਭੇਜਣ ਲਈ ਪੋਸਟ 'ਤੇ ਡਬਲ ਟੈਪ ਕਰੋ। ਹੋਰ ਪ੍ਰਤੀਕਿਰਿਆ ਚੁਣਨ ਲਈ ਦਬਾ ਕੇ ਰੱਖੋ।",
     "doubleTapReaction": "ਡਬਲ ਟੈਪ ਪ੍ਰਤੀਕਿਰਿਆ",
     "glass": "ਗਲੈਸੀ",

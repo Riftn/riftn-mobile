@@ -3248,6 +3248,8 @@
     "postCount_other": "{{count}} Posts"
   },
   "settings": {
+    "christmasDecor": "Wiehnachtsdeko",
+    "christmasDecorDesc": "Feschtlichi Symbol und Liechtli bis am 6. Januar",
     "doubleTapReactionDesc": "En Biitrag doppelt aatippe zum si schicke. Druckt halte zum e anderi Reaktion uswähle.",
     "doubleTapReaction": "Reaktion mit Doppeltippe",
     "glass": "Glässe",

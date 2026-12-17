@@ -3275,6 +3275,8 @@
     "postCount_other": "{{count}} գրառումներ"
   },
   "settings": {
+    "christmasDecor": "Սուրբ Ծննդյան զարդարանք",
+    "christmasDecorDesc": "Տոնական պատկերակներ և լույսեր մինչև հունվարի 6-ը",
     "doubleTapReactionDesc": "Կրկնակի հպեք գրառմանը՝ սա ուղարկելու համար։ Պահեք՝ այլ ռեակցիա ընտրելու համար։",
     "doubleTapReaction": "Կրկնակի հպման ռեակցիա",
     "glass": "Ապակեպատ",

@@ -3246,6 +3246,8 @@
     "nothingTrending": "Nothing dey trend for this window yet."
   },
   "settings": {
+    "christmasDecor": "Christmas decoration dem",
+    "christmasDecorDesc": "Festive icon and light dem until 6 January",
     "doubleTapReactionDesc": "Double tap post to send dis one. Hold am to pick another reaction.",
     "doubleTapReaction": "Double tap reaction",
     "badgeDelegationEarn": "Stake Riftn tokens to earn badge, and e go come with one slot for every tier wey you climb.",

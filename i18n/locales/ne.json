@@ -3253,6 +3253,8 @@
     "postCount_other": "{{count}} पोस्टहरू"
   },
   "settings": {
+    "christmasDecor": "क्रिसमस सजावट",
+    "christmasDecorDesc": "६ जनवरीसम्म चाडपर्वका आइकन र बत्तीहरू",
     "doubleTapReactionDesc": "यो पठाउन पोस्टमा डबल ट्याप गर्नुहोस्। अर्को प्रतिक्रिया छान्न थिचिराख्नुहोस्।",
     "doubleTapReaction": "डबल ट्याप प्रतिक्रिया",
     "glass": "गिलासयुक्त",

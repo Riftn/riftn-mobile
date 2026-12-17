@@ -3253,6 +3253,8 @@
     "postCount_other": "{{count}} inlägg"
   },
   "settings": {
+    "christmasDecor": "Juldekorationer",
+    "christmasDecorDesc": "Festliga ikoner och ljus till och med 6 januari",
     "doubleTapReactionDesc": "Dubbeltryck på ett inlägg för att skicka den. Håll ned för att välja en annan reaktion.",
     "doubleTapReaction": "Dubbeltryck-reaktion",
     "loginLook": {
