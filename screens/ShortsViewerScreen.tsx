@@ -2911,7 +2911,10 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
 
       {!!videoUrl && isActive && isPausedByUser && !showComments && (
         <View style={styles.pauseOverlay} pointerEvents="none">
-          <Icon name="Play" size={64} color="rgba(255,255,255,0.7)" />
+          <View style={styles.pausePlay}>
+            <ChromeFill top radius={32} />
+            <View style={styles.pausePlayGlyph}><Icon name="Play" size={32} color="#fff" fill="#fff" /></View>
+          </View>
         </View>
       )}
 
@@ -4439,7 +4442,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
                 accessibilityLabel={isMuted ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })}
                 {...volumePanResponder.panHandlers}
               >
-                <ChromeFill top />
+                <ChromeFill top radius={CHROME_SIZE / 2} />
                 <Icon name={isMuted ? "VolumeX" : "Volume2"} size={20} color="#fff" />
               </View>
             </ChromeTouchTarget>
@@ -4903,6 +4906,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "rgba(0,0,0,0.2)",
   },
+  pausePlay: {
+    width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center",
+  },
+  pausePlayGlyph: { marginLeft: 3 },
   seekFlash: {
     position: "absolute",
     zIndex: 50,
