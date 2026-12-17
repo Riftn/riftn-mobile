@@ -83,6 +83,8 @@ interface LiveChatInputProps {
   /** A picture chosen but not yet sent, shown as a strip above the field. */
   attachmentUri?: string | null;
   onRemoveAttachment?: () => void;
+  /** Opens crop & draw on that picture, as on Build. Left out when it cannot be edited. */
+  onEditAttachment?: () => void;
   /** True while that picture is being uploaded, so send stays pressed-out. */
   attachmentBusy?: boolean;
 }
@@ -109,6 +111,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
   onPasteImage,
   attachmentUri,
   onRemoveAttachment,
+  onEditAttachment,
   attachmentBusy,
 }) => {
   const { t: _copy } = _useCopy();
@@ -407,9 +410,9 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
 
       {attachmentUri && !recorder.isRecording && !uploadingVoice && (
         <View className="px-4 pt-2">
-          <View className="h-16 rounded-xl overflow-hidden bg-theme-neutrals-800" style={{ width: attachmentName ? "100%" : 64 }}>
-            {attachmentName ? <Text numberOfLines={2} className="px-4 py-2 text-white">{attachmentName}</Text> :
-            <SmartImage source={{ uri: attachmentUri }} recyclingKey={attachmentUri} style={{ width: 64, height: 64 }} contentFit="cover" />}
+          {attachmentName ? (
+          <View className="h-16 rounded-xl overflow-hidden bg-theme-neutrals-800" style={{ width: "100%" }}>
+            <Text numberOfLines={2} className="px-4 py-2 text-white">{attachmentName}</Text>
             {attachmentBusy && (
               <View className="absolute inset-0 items-center justify-center dark-surface bg-black/50">
                 <ActivityIndicator size="small" color="#F4F4F5" />
@@ -425,6 +428,27 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
               <Icon name="X" size={12} color="#09090B" />
             </TouchableOpacity>
           </View>
+          ) : (
+          // Same thumbnail as "Attach images" on Build: remove top right, crop & draw top left.
+          <View style={styles.photoThumb} className="bg-theme-neutrals-800">
+            <SmartImage source={{ uri: attachmentUri }} recyclingKey={attachmentUri} style={styles.photoFill} contentFit="cover" />
+            {attachmentBusy && (
+              <View className="absolute inset-0 items-center justify-center dark-surface bg-black/50" accessibilityRole="progressbar" accessibilityLabel={t('chat.photoUploading')}>
+                <ActivityIndicator size="small" color="#F4F4F5" />
+              </View>
+            )}
+            <TouchableOpacity className="dark-surface" style={styles.photoRemove} hitSlop={8} onPress={onRemoveAttachment}
+              accessibilityRole="button" accessibilityLabel={t('liveChat.removeAttachment', 'Remove attachment')}>
+              <View style={styles.photoChip}><Icon name="X" size={13} color="#FFFFFF" strokeWidth={2.4} /></View>
+            </TouchableOpacity>
+            {onEditAttachment && !attachmentBusy && (
+              <TouchableOpacity className="dark-surface" style={styles.photoEdit} hitSlop={8} onPress={onEditAttachment}
+                accessibilityRole="button" accessibilityLabel={t('upload.cropRotate')}>
+                <View style={styles.photoChip}><Icon name="Crop" size={13} color="#FFFFFF" strokeWidth={2.2} /></View>
+              </TouchableOpacity>
+            )}
+          </View>
+          )}
         </View>
       )}
 
@@ -623,5 +647,22 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
     </View>
   );
 };
+
+// Build's composer thumbnail and chips (FeatureRequestsScreen promptThumbnail / pickChip).
+const styles = {
+  photoThumb: { width: 112, height: 80, borderRadius: 10, overflow: "hidden" },
+  photoFill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
+  photoEdit: { position: "absolute", top: 4, left: 4, width: 26, height: 26 },
+  photoRemove: { position: "absolute", top: 4, right: 4, width: 26, height: 26 },
+  photoChip: {
+    flex: 1,
+    borderRadius: 13,
+    backgroundColor: "hsla(0,0%,0%,0.78)",
+    borderWidth: 1,
+    borderColor: "hsla(0,0%,100%,0.55)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+} as const;
 
 export default memo(LiveChatInput);

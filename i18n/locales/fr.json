@@ -262,6 +262,8 @@
     "inThreeDays": "Dans 3 jours, 20 h"
   },
   "chat": {
+    "photoUploading": "Envoi de la photo",
+    "fileTooBig": "Ce fichier dépasse {{size}} Mo. Choisis-en un plus petit.",
     "groupTyping": {
       "many": "{{name}} et {{others}} autres écrivent…",
       "one": "{{name}} écrit…",
