@@ -322,6 +322,10 @@ function AppNavigatorContent() {
           name={ScreenNames.Glossary}
           getComponent={() => deferredScreen('../screens/GlossaryScreen#default', () => require("../screens/GlossaryScreen").default)}
         />
+        <Stack.Screen
+          name={ScreenNames.MyFiles}
+          getComponent={() => deferredScreen('../screens/MyFilesScreen#default', () => require("../screens/MyFilesScreen").default)}
+        />
         <Stack.Screen name={ScreenNames.Compare} getComponent={() => storefrontRoute(deferredScreen('../screens/CompareScreen#default', () => require('../screens/CompareScreen').default), "/compare")} />
         <Stack.Screen
           name={ScreenNames.Guide}

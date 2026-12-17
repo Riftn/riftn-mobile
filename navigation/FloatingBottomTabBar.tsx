@@ -167,6 +167,7 @@ const SCROLL_NAV_ITEMS: ScrollNavItem[] = [
   { icon: "Landmark", labelKey: "nav.dao", screen: ScreenNames.Dao },
   { icon: "Trophy", labelKey: "nav.leaderboard", screen: ScreenNames.Leaderboard },
   { icon: "Bookmark", labelKey: "nav.bookmarks", screen: ScreenNames.MyLibrary, params: { initialTab: "saved" } },
+  { icon: "Folder", labelKey: "myFiles.title", screen: ScreenNames.MyFiles },
   // Native screen, not the website — the drawer has routed here for a while.
   { icon: "Lightbulb", labelKey: "nav.featureRequests", screen: ScreenNames.FeatureRequests },
   { icon: "MessageSquare", labelKey: "stats.feedback.title", screen: ScreenNames.Feedback },
