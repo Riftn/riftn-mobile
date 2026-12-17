@@ -8809,6 +8809,9 @@
     "displayNameHint": "Profiliňizdäki köpçülik adyňyz. Hökmany däl — boş goýsaňyz, ulanyjy adyňyz ulanylar."
   },
   "events": {
+    "coverUploadFailed": "Suraty ýükläp bolmady. Başgasyny synap görüň ýa-da ony aýyryň.",
+    "removeCover": "Suraty aýyr",
+    "changeCover": "Suraty üýtget",
     "edit": "Düzelt",
     "deleteConfirmBody": "Bu çäräni, onuň myhman sanawyny we söhbetdeşligini hemmeler üçin aýyrýar. Muny yzyna gaýtaryp bolmaýar.",
     "deleteConfirmTitle": "Bu çäräni pozmalymy?",

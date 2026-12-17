@@ -8794,6 +8794,9 @@
     "displayNameHint": "Sinu avalik nimi profiilil. Valikuline — jäta tühjaks, et kasutada oma kasutajanime."
   },
   "events": {
+    "coverUploadFailed": "Pildi üleslaadimine ebaõnnestus. Proovi mõnda teist või eemalda see.",
+    "removeCover": "Eemalda pilt",
+    "changeCover": "Muuda pilti",
     "deleteConfirmBody": "See eemaldab sündmuse, selle külaliste nimekirja ja vestluse kõigi jaoks. Seda ei saa tagasi võtta.",
     "deleteConfirmTitle": "Kas kustutada see sündmus?",
     "youreApproved": "Olete heaks kiidetud",

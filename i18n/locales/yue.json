@@ -8814,6 +8814,9 @@
     "displayNameHint": "喺你個人檔案顯示嘅公開名稱。可以唔填——留空就會用你嘅用戶名。"
   },
   "events": {
+    "coverUploadFailed": "上載唔到圖片。試吓另一張或者移除佢。",
+    "removeCover": "移除圖片",
+    "changeCover": "更換圖片",
     "deleteConfirmBody": "呢個操作會移除活動、佢嘅嘉賓名單同埋所有人嘅即時通訊。呢個係復原唔到嘅。",
     "deleteConfirmTitle": "刪除呢個活動？",
     "youreApproved": "你已獲批准",

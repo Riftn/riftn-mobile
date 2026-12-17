@@ -8794,6 +8794,9 @@
     "displayNameHint": "Julkinen nimesi profiilissasi. Valinnainen — jätä tyhjäksi, niin käytetään käyttäjätunnustasi."
   },
   "events": {
+    "coverUploadFailed": "Kuvan lataaminen epäonnistui. Kokeile toista tai poista se.",
+    "removeCover": "Poista kuva",
+    "changeCover": "Vaihda kuva",
     "deleteConfirmBody": "Tämä poistaa tapahtuman, sen vieraslistan ja chatin kaikilta. Sitä ei voi kumota.",
     "deleteConfirmTitle": "Poistetaanko tämä tapahtuma?",
     "youreApproved": "Sinut on hyväksytty",

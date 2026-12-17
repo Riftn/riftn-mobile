@@ -8823,6 +8823,9 @@
     "displayNameHint": "Din öffentliche Name im Profil. Freiwillig — lahn s Fäld leer, denn wird din Benutzername bruucht."
   },
   "events": {
+    "coverUploadFailed": "S Bild het nöd chöne ufeglade werde. Probier es anders oder entfern s.",
+    "removeCover": "Bild entferne",
+    "changeCover": "Bild ändere",
     "private": "Privat",
     "deleteConfirmBody": "Das löscht dä Aalass, sini Gäschteliischte und sin Chat für alli. Das cha nöd rückgängig gmacht wärde.",
     "deleteConfirmTitle": "Dä Aalass lösche?",

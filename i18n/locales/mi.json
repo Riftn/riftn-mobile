@@ -8812,6 +8812,9 @@
     "displayNameHint": "Tō ingoa tūmatanui e whakaatuhia ana i tō kōtaha. Kāore e herea — waiho kia wātea, ā, ka whakamahia tō ingoa kaiwhakamahi."
   },
   "events": {
+    "coverUploadFailed": "Kāore i taea te tukuake i te pikitia. Whakamātauria tētahi atu, tangohia rānei.",
+    "removeCover": "Tango pikitia",
+    "changeCover": "Huri pikitia",
     "interestedWithCount": "E hiahia ana ({{count}})",
     "deleteConfirmBody": "Ka tangohia e tenei te huihuinga, tona raarangi manuhiri me tona korerorero mo te katoa. Kaore e taea te whakakore.",
     "deleteConfirmTitle": "Ka whakakorea e koe tenei huihuinga?",

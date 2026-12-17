@@ -8836,6 +8836,9 @@
     "displayNameHint": "Ditt offentliga namn på profilen. Valfritt — lämna tomt för att använda ditt användarnamn."
   },
   "events": {
+    "coverUploadFailed": "Bilden kunde inte laddas upp. Prova en annan eller ta bort den.",
+    "removeCover": "Ta bort bild",
+    "changeCover": "Byt bild",
     "deleteConfirmBody": "Det här tar bort händelsen, dess gästlista och dess chatt för alla. Det går inte att ångra.",
     "deleteConfirmTitle": "Ta bort detta evenemang?",
     "youreApproved": "Du är godkänd",

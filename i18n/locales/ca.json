@@ -8794,6 +8794,9 @@
     "displayNameHint": "El teu nom públic al perfil. Opcional: deixa'l en blanc per fer servir el teu nom d'usuari."
   },
   "events": {
+    "coverUploadFailed": "No s'ha pogut pujar la imatge. Prova'n una altra o elimina-la.",
+    "removeCover": "Elimina la imatge",
+    "changeCover": "Canvia la imatge",
     "deleteConfirmBody": "Això elimina l'esdeveniment, la llista de convidats i el xat per a tothom. No es pot desfer.",
     "deleteConfirmTitle": "Vols eliminar aquest esdeveniment?",
     "youreApproved": "Estàs aprovat",

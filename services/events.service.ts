@@ -155,7 +155,7 @@ export interface EventInput {
   location?: string | null;
   starts_at: string;
   ends_at?: string | null;
-  cover_image_url?: string;
+  cover_image_url?: string | null;
   community_id?: string;
   creator_username?: string;
   creator_avatar?: string;
@@ -176,10 +176,10 @@ export async function createEvent(input: EventInput, walletAddress: string): Pro
   return data as CommunityEvent;
 }
 
-/** Edits match web's: name, dates, place and details. Fee and privacy stay as created. */
+/** Edits match web's: picture, name, dates, place and details. Fee and privacy stay as created. */
 export async function updateEvent(
   eventId: string,
-  updates: Pick<EventInput, "title" | "description" | "location" | "starts_at" | "ends_at">,
+  updates: Pick<EventInput, "title" | "description" | "location" | "starts_at" | "ends_at" | "cover_image_url">,
   walletAddress: string,
 ): Promise<CommunityEvent> {
   const { data, error } = await withWalletHeader(

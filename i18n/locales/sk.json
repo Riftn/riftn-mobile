@@ -8918,6 +8918,9 @@
     "displayNameHint": "Vaše verejné meno v profile. Nepovinné — ak ho necháte prázdne, použije sa vaše používateľské meno."
   },
   "events": {
+    "coverUploadFailed": "Obrázok sa nepodarilo nahrať. Skúste iný alebo ho odstráňte.",
+    "removeCover": "Odstrániť obrázok",
+    "changeCover": "Zmeniť obrázok",
     "deleteConfirmBody": "Tým sa odstráni udalosť, jej zoznam hostí a chat pre všetkých. Nedá sa vrátiť späť.",
     "deleteConfirmTitle": "Odstrániť túto udalosť?",
     "youreApproved": "Bolo schválené",

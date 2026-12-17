@@ -8906,6 +8906,9 @@
     "displayNameHint": "Nama publik di profilmu. Opsional — kosongkan saja untuk memakai nama penggunamu."
   },
   "events": {
+    "coverUploadFailed": "Gambar gagal diunggah. Coba gambar lain atau hapus.",
+    "removeCover": "Hapus gambar",
+    "changeCover": "Ganti gambar",
     "deleteConfirmBody": "Ini akan menghapus acara, daftar tamunya, dan obrolan untuk semua orang. Itu tidak bisa dibatalkan.",
     "deleteConfirmTitle": "Hapus acara ini?",
     "youreApproved": "Anda sudah disetujui",

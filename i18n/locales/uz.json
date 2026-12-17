@@ -8830,6 +8830,9 @@
     "displayNameHint": "Profilingizdagi ommaviy ismingiz. Ixtiyoriy — bo‘sh qoldirsangiz, foydalanuvchi nomingiz ishlatiladi."
   },
   "events": {
+    "coverUploadFailed": "Rasmni yuklab bo‘lmadi. Boshqasini sinab ko‘ring yoki uni olib tashlang.",
+    "removeCover": "Rasmni olib tashlash",
+    "changeCover": "Rasmni almashtirish",
     "deleteConfirmBody": "Bu tadbirni, undagi mehmonlar roʻyxatini va chatni hamma uchun olib tashlaydi. Buni bekor qilib boʻlmaydi.",
     "deleteConfirmTitle": "Bu tadbir oʻchirib tashlansinmi?",
     "youreApproved": "Siz roʻyxatdan oʻtishga ruxsat berildi",

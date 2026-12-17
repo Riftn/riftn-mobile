@@ -8549,6 +8549,9 @@
     "displayNameHint": "Je openbare naam die op je profiel staat. Optioneel — laat leeg om je gebruikersnaam te gebruiken."
   },
   "events": {
+    "coverUploadFailed": "De afbeelding kon niet worden geüpload. Probeer een andere of verwijder hem.",
+    "removeCover": "Afbeelding verwijderen",
+    "changeCover": "Afbeelding wijzigen",
     "deleteConfirmBody": "Dit verwijdert het evenement, de gastenlijst en de chat voor iedereen. Het kan niet ongedaan worden gemaakt.",
     "deleteConfirmTitle": "Dit evenement verwijderen?",
     "youreApproved": "Je bent goedgekeurd",

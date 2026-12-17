@@ -8795,6 +8795,9 @@
     "displayNameHint": "Your public nem for your profile. You no must put am — leave am empty and we go use your username."
   },
   "events": {
+    "coverUploadFailed": "We no fit upload the pikcha. Try another one or comot am.",
+    "removeCover": "Comot pikcha",
+    "changeCover": "Change pikcha",
     "descriptionPlaceholder": "Tell pipo about dis event...",
     "locationPlaceholder": "Put place or link",
     "payFeeForChat": "Pay entry fee make yu fit enter chat and RSVP",

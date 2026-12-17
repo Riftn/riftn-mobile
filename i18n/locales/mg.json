@@ -8817,6 +8817,9 @@
     "displayNameHint": "Ny anaranao ampahibemaso miseho amin'ny mombamomba anao. Tsy voatery — avelao ho banga mba hampiasana ny anaram-pikambanao."
   },
   "events": {
+    "coverUploadFailed": "Tsy afaka nampakatra ny sary. Andramo sary hafa na esory izy.",
+    "removeCover": "Esory ny sary",
+    "changeCover": "Ovay ny sary",
     "goingWithCount": "Mandeha ({{count}})",
     "deleteConfirmBody": "Izany dia manala ny hetsika, ny lisitry ny vahiny ary ny resaka momba azy ho an'ny rehetra. Tsy azo averina izany.",
     "deleteConfirmTitle": "Hofafana ity hetsika ity?",

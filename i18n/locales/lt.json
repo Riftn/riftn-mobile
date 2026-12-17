@@ -8838,6 +8838,9 @@
     "displayNameHint": "Jūsų viešas vardas profilyje. Neprivaloma — palikite tuščią, kad būtų naudojamas jūsų naudotojo vardas."
   },
   "events": {
+    "coverUploadFailed": "Nepavyko įkelti paveikslėlio. Bandykite kitą arba jį pašalinkite.",
+    "removeCover": "Pašalinti paveikslėlį",
+    "changeCover": "Keisti paveikslėlį",
     "deleteConfirmBody": "Tai pašalina įvykį, jo svečių sąrašą ir pokalbį visiems. Tai negali būti anuliuota.",
     "deleteConfirmTitle": "Ištrinti šį įvykį?",
     "youreApproved": "Jums leista",

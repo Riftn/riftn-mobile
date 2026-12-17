@@ -9270,6 +9270,9 @@
     "displayNameHint": "Profilindeki herkese açık adın. İsteğe bağlı — boş bırakırsan kullanıcı adın kullanılır."
   },
   "events": {
+    "coverUploadFailed": "Resim yüklenemedi. Başka birini deneyin veya kaldırın.",
+    "removeCover": "Resmi kaldır",
+    "changeCover": "Resmi değiştir",
     "deleteConfirmBody": "Bu, etkinliği, davetli listesini ve sohbeti herkes için kaldırır. Geri alınamaz.",
     "deleteConfirmTitle": "Bu etkinlik silinsin mi?",
     "youreApproved": "Onaylandınız",

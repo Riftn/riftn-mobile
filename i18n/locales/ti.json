@@ -8812,6 +8812,9 @@
     "displayNameHint": "ኣብ መለለዪኻ ዝረአ ህዝባዊ ስምካ። ግዴታ ኣይኮነን — ባዶ እንተ ገዲፍካዮ ስም ተጠቃሚኻ ክንጥቀም ኢና።"
   },
   "events": {
+    "coverUploadFailed": "ስእሊ ክጽዓን ኣይከኣለን። ካልእ ፈትን ወይ ኣልግሶ።",
+    "removeCover": "ስእሊ ኣልግስ",
+    "changeCover": "ስእሊ ቀይር",
     "deleteConfirmBody": "እዚ ነቲ ፍጻመ ፡ ዝርዝር ኣጋይሽኡን ዝርርብኡን ንኹሉ የጥፍኦ ። ክጠፍእ ኣይክእልን እዩ ።",
     "deleteConfirmTitle": "ነዚ ፍጻመ እዚ ትሰርሖዶ ፧",
     "youreApproved": "ተቐቢልካ ኢኻ",

@@ -9070,6 +9070,9 @@
     "displayNameHint": "Nama awam anda yang dipaparkan pada profil. Pilihan — biarkan kosong untuk menggunakan nama pengguna anda."
   },
   "events": {
+    "coverUploadFailed": "Gambar tidak dapat dimuat naik. Cuba yang lain atau buangkannya.",
+    "removeCover": "Buang gambar",
+    "changeCover": "Tukar gambar",
     "deleteConfirmBody": "Ini membuang acara, senarai tetamu dan sembangnya untuk semua orang. Ia tidak boleh dibatalkan.",
     "deleteConfirmTitle": "Hapuskan acara ini?",
     "youreApproved": "Anda telah diluluskan",

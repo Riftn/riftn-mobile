@@ -8843,6 +8843,9 @@
     "displayNameHint": "Perfilniykipi rikuchikuq sutiyki. Munaspallam — ch'usaqta saqiptiykiqa runa sutiykitam llamkachisaqku."
   },
   "events": {
+    "coverUploadFailed": "Manam siq'itaqa churakuyta atikurqanchu. Huktawan pruebay utaq qichuy.",
+    "removeCover": "Siq'ita qichuy",
+    "changeCover": "Siq'ita tikray",
     "deleteConfirmBody": "Kayqa ruwayta, invitado listanta chaymanta llapa runapaq rimanakuyninta hurqun. Manan kutichiyta atikunmanchu.",
     "deleteConfirmTitle": "¿Kay ruwayta chinkachiyta munankichu?",
     "youreApproved": "Qamqa aprobasqam kanki",

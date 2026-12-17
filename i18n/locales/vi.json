@@ -8869,6 +8869,9 @@
     "displayNameHint": "Tên công khai trên hồ sơ của bạn. Không bắt buộc — để trống để dùng tên người dùng của bạn."
   },
   "events": {
+    "coverUploadFailed": "Không thể tải ảnh lên. Hãy thử ảnh khác hoặc xóa nó.",
+    "removeCover": "Xóa ảnh",
+    "changeCover": "Đổi ảnh",
     "deleteConfirmBody": "Thao tác này sẽ xóa sự kiện, danh sách khách mời và cuộc trò chuyện cho tất cả mọi người. Không thể hoàn tác.",
     "deleteConfirmTitle": "Xóa sự kiện này?",
     "youreApproved": "Bạn đã được phê duyệt",

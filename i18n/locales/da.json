@@ -8798,6 +8798,9 @@
     "displayNameHint": "Dit offentlige navn på din profil. Valgfrit — lad feltet stå tomt for at bruge dit brugernavn."
   },
   "events": {
+    "coverUploadFailed": "Billedet kunne ikke uploades. Prøv et andet, eller fjern det.",
+    "removeCover": "Fjern billede",
+    "changeCover": "Skift billede",
     "deleteConfirmBody": "Dette fjerner begivenheden, dens gæsteliste og dens chat for alle. Det kan ikke fortrydes.",
     "deleteConfirmTitle": "Vil du slette denne begivenhed?",
     "youreApproved": "Du er godkendt",

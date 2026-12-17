@@ -8785,6 +8785,9 @@
     "displayNameHint": "Your public name wey dey show for your profile. E no by force — leave am empty and we go use your username."
   },
   "events": {
+    "coverUploadFailed": "We no fit upload the picture. Try another one or comot am.",
+    "removeCover": "Comot picture",
+    "changeCover": "Change picture",
     "eventNamePlaceholder": "Give your event name",
     "locationPlaceholder": "Put place or link",
     "needApproval": "Dem must approve you before you fit RSVP",

@@ -8860,6 +8860,9 @@
     "displayNameHint": "Ang pampublikong pangalan mo sa profile. Opsyonal — iwanang blangko para gamitin ang username mo."
   },
   "events": {
+    "coverUploadFailed": "Hindi ma-upload ang larawan. Sumubok ng iba o alisin ito.",
+    "removeCover": "Alisin ang larawan",
+    "changeCover": "Palitan ang larawan",
     "deleteConfirmBody": "Inaalis nito ang kaganapan, ang listahan ng bisita at ang chat nito para sa lahat. Hindi ito maaaring i-undo.",
     "deleteConfirmTitle": "Tanggalin ang kaganapang ito?",
     "youreApproved": "Aprubado ka na",

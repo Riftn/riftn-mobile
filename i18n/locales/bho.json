@@ -8794,6 +8794,9 @@
     "displayNameHint": "रउआ के सार्वजनिक नाम जे प्रोफाइल पर लउकेला। भरल जरूरी नइखे — खाली छोड़ दीं त रउआ के यूजरनेम इस्तेमाल होई।"
   },
   "events": {
+    "coverUploadFailed": "तस्वीर अपलोड नहीं हो सकी। कोई दूसरी आज़माएँ या इसे हटा दें।",
+    "removeCover": "तस्वीर हटाएँ",
+    "changeCover": "तस्वीर बदलें",
     "amount": "रकम",
     "entryFeeCoins_one": "{{count}} Coin प्रवेश शुल्क",
     "entryFeeCoins_other": "{{count}} Coin प्रवेश शुल्क",

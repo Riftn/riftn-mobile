@@ -8331,6 +8331,9 @@
     "createCollection": "कलेक्सन बनावा"
   },
   "events": {
+    "coverUploadFailed": "तस्वीर अपलोड नहीं हो सकी। कोई दूसरी आज़माएँ या इसे हटा दें।",
+    "removeCover": "तस्वीर हटाएँ",
+    "changeCover": "तस्वीर बदलें",
     "deleteConfirmTitle": "ई इवेंट के मिटाय देबा?",
     "deleteConfirmBody": "ई इवेंट, एकर मेहमान सूची आउर एकर चैट सब कर ले हटाय देई। एके वापस नी करल जाय सकेला।",
     "youAreCreator": "Tu es le créateur",

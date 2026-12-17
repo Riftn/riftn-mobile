@@ -8820,6 +8820,9 @@
     "displayNameHint": "Tvoje javno ime na profilu. Nije obavezno — ostavi prazno i koristit će se tvoje korisničko ime."
   },
   "events": {
+    "coverUploadFailed": "Slika se nije mogla prenijeti. Pokušaj s drugom ili je ukloni.",
+    "removeCover": "Ukloni sliku",
+    "changeCover": "Promijeni sliku",
     "deleteConfirmBody": "Time se događaj, popis gostiju i chat uklanjaju za sve sudionike. Ne može se poništiti.",
     "deleteConfirmTitle": "Želite li izbrisati ovaj događaj?",
     "youreApproved": "Odobren si",

@@ -8807,6 +8807,9 @@
     "displayNameHint": "Seu nome público exibido no perfil. Opcional — deixe em branco para usar seu nome de usuário."
   },
   "events": {
+    "coverUploadFailed": "Não foi possível enviar a imagem. Tente outra ou remova-a.",
+    "removeCover": "Remover imagem",
+    "changeCover": "Alterar imagem",
     "deleteConfirmBody": "Isso remove o evento, a lista de convidados e o chat para todos. Não pode ser desfeito.",
     "deleteConfirmTitle": "Eliminar este evento?",
     "youreApproved": "Você foi aprovado",

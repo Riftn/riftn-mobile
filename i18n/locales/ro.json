@@ -8832,6 +8832,9 @@
     "displayNameHint": "Numele tău public afișat pe profil. Opțional — lasă câmpul gol ca să se folosească numele de utilizator."
   },
   "events": {
+    "coverUploadFailed": "Imaginea nu a putut fi încărcată. Încearcă alta sau elimin-o.",
+    "removeCover": "Elimină imaginea",
+    "changeCover": "Schimbă imaginea",
     "deleteConfirmBody": "Acest lucru elimină evenimentul, lista de invitați și chat-ul pentru toată lumea. Acțiunea nu poate fi anulată.",
     "deleteConfirmTitle": "Ștergeți acest eveniment?",
     "youreApproved": "Ești aprobat",

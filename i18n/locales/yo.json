@@ -8812,6 +8812,9 @@
     "displayNameHint": "Orúkọ gbogbogbò rẹ lórí profáìlì rẹ. Kò pọn dandan — tí o bá fi sílẹ̀ ní òfo, a máa lo orúkọ oníṣàmúlò rẹ."
   },
   "events": {
+    "coverUploadFailed": "A kò lè gbé àwòrán náà sókè. Gbìyànjú òmíràn tàbí yọ ọ́ kúrò.",
+    "removeCover": "Yọ àwòrán kúrò",
+    "changeCover": "Yí àwòrán padà",
     "requestPendingReview": "Ìbéèrè rẹ wà nínú ìdúró — ẹlẹ́dàá yóò ṣàyẹ̀wò rẹ̀",
     "deleteConfirmBody": "Èyí mú ìṣẹ̀lẹ̀ náà kúrò, àtòjọ àwọn àlejò rẹ̀ àti ìjíròrò rẹ̀ fún gbogbo ènìyàn. A kò lè mú un kúrò.",
     "deleteConfirmTitle": "Pa ìṣẹ̀lẹ̀ yìí rẹ́?",

@@ -8825,6 +8825,9 @@
     "displayNameHint": "Igama lakho lomphakathi kuphrofayela yakho. Akuphoqelekile — lishiye lingenalutho ukuze kusetshenziswe igama lakho lomsebenzisi."
   },
   "events": {
+    "coverUploadFailed": "Asikwazanga ukulayisha isithombe. Zama esinye noma usisuse.",
+    "removeCover": "Susa isithombe",
+    "changeCover": "Shintsha isithombe",
     "deleteConfirmBody": "Lokhu kususa umcimbi, uhlu lwawo lwezivakashi kanye nengxoxo yawo yawo wonke umuntu. Ayikwazi ukuhlehliswa.",
     "deleteConfirmTitle": "Susa lo mcimbi?",
     "youreApproved": "Uvunyelwe",

@@ -8843,6 +8843,9 @@
     "displayNameHint": "Twoja publiczna nazwa widoczna w profilu. Opcjonalnie — zostaw puste, aby używać nazwy użytkownika."
   },
   "events": {
+    "coverUploadFailed": "Nie udało się przesłać zdjęcia. Spróbuj innego lub je usuń.",
+    "removeCover": "Usuń zdjęcie",
+    "changeCover": "Zmień zdjęcie",
     "deleteConfirmBody": "Spowoduje to usunięcie wydarzenia, listy gości i czatu dla wszystkich. Tego nie da się cofnąć.",
     "deleteConfirmTitle": "Usunąć to wydarzenie?",
     "youreApproved": "Jesteś zatwierdzony",

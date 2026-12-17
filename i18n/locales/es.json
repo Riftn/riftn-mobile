@@ -8412,6 +8412,9 @@
     "displayNameHint": "Tu nombre público en tu perfil. Opcional: déjalo en blanco para usar tu nombre de usuario."
   },
   "events": {
+    "coverUploadFailed": "No se pudo subir la imagen. Prueba con otra o quítala.",
+    "removeCover": "Quitar imagen",
+    "changeCover": "Cambiar imagen",
     "deleteConfirmBody": "Esto elimina el evento, su lista de invitados y su chat para todos. No se puede deshacer.",
     "deleteConfirmTitle": "¿Eliminar este evento?",
     "youreApproved": "Estás aprobado",

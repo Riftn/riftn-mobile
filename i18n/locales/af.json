@@ -8827,6 +8827,9 @@
     "displayNameHint": "Jou openbare naam op jou profiel. Opsioneel — laat dit leeg om jou gebruikernaam te gebruik."
   },
   "events": {
+    "coverUploadFailed": "Kon nie die prent oplaai nie. Probeer 'n ander een of verwyder dit.",
+    "removeCover": "Verwyder prent",
+    "changeCover": "Verander prent",
     "deleteConfirmBody": "Dit verwyder die geleentheid, sy gaste lys en sy chat vir almal. Dit kan nie ongedaan gemaak word nie.",
     "deleteConfirmTitle": "Skrap hierdie okkasie?",
     "youreApproved": "Jy is goedgekeur",

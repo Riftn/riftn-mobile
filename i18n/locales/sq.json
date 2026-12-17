@@ -8838,6 +8838,9 @@
     "displayNameHint": "Emri yt publik në profil. Opsional — lëre bosh dhe do të përdoret emri yt i përdoruesit."
   },
   "events": {
+    "coverUploadFailed": "Fotoja nuk u ngarkua dot. Provo një tjetër ose hiqe.",
+    "removeCover": "Hiq foton",
+    "changeCover": "Ndrysho foton",
     "deleteConfirmBody": "Kjo fshin ngjarjen, listën e të ftuarve dhe bisedën e saj për të gjithë. Nuk mund të zhbëhet.",
     "deleteConfirmTitle": "Dëshiron ta fshish këtë ngjarje?",
     "youreApproved": "U miratove",
