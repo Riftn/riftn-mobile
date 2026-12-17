@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import { DhbCoin } from "../common/DhbCoin";
 import SellerTrustBadge from "./SellerTrustBadge";
 import { FractionSheet, Note, Panel, PanelRow, PrimaryButton, QuantityPicker, sheetStyles } from "./SheetParts";
-import { fmt, shortAddress } from "./fractionFormat";
+import { fmt } from "./fractionFormat";
 import { useFractionPurchase, type FractionQuote } from "../../hooks/useFractionCheckout";
 import {
   TOTAL_FRACTIONS,
@@ -24,6 +24,7 @@ import {
   type FractionListing,
 } from "../../hooks/useFractionMarket";
 import { useTokenPrices } from "../../hooks/useStores";
+import { PersonName } from "../../components/common/PersonName";
 
 interface Props {
   listing: FractionListing | null;
@@ -157,7 +158,7 @@ const BuyFractionSheet: React.FC<Props> = ({ listing, onClose, onSignIn, onMakeO
 
       <Panel>
         <PanelRow label={t("fractions.seller")}>
-          <Text style={sheetStyles.value}>{shortAddress(listing.seller_address)}</Text>
+          <Text style={sheetStyles.value}><PersonName address={listing.seller_address} /></Text>
           <SellerTrustBadge stats={sellerStats} compact />
         </PanelRow>
         <PanelRow label={t("fractions.pricePerFraction")}>

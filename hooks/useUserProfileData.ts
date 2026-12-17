@@ -31,6 +31,7 @@ import { WEBSITE_LINK } from "../config";
 import { patchTipBadges, subscribeTipBadges } from '../libs/tip-badges';
 import { takeWarmRequest, warmRequest } from '../libs/navPrefetch';
 import { readProfileFromDisk, writeProfileToDisk } from '../libs/profile-disk-cache';
+import { someone } from "../libs/person-name";
 
 export interface RemoteUser {
   username?: string;
@@ -404,7 +405,7 @@ export const useUserProfileData = (
     const username = data?.username || address;
     const displayName =
       data?.displayName ||
-      (hasUsername ? username : truncateAddress(address || username, 4, 4));
+      (hasUsername ? username : someone());
     const shortAddr = address ? truncateAddress(address, 5, 5) : "";
     const joinedDate = formatJoinedDate(data?.createdAt);
     const disableActions = !hasUsername;

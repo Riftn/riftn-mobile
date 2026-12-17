@@ -17,6 +17,7 @@ import { getMyPosts } from "../../services/user.service";
 import { formatPrice } from "../NftMarket/NftTile";
 import { collect, timeLeft, type Auction, type DropItem, type MarketStats } from "../../services/collect.service";
 import { useFocusedInterval } from "../../hooks/useFocusedInterval";
+import { PersonName } from "../../components/common/PersonName";
 
 const money = (amount: number) => amount.toLocaleString(undefined, { maximumFractionDigits: amount >= 100 ? 0 : 2 });
 
@@ -222,7 +223,7 @@ export default function DropsTab({ signedIn, onOpenPost }: { signedIn: boolean; 
           {stats.data.topSellers.slice(0, 5).map((s, i) => (
             <View key={s.address} style={styles.applyRow}>
               <Text style={[styles.faint, { width: 16 }]}>{i + 1}</Text>
-              <Text style={[styles.name, { flex: 1 }]} numberOfLines={1}>{s.profile?.username ? `@${s.profile.username}` : `${s.address.slice(0, 6)}…${s.address.slice(-4)}`}</Text>
+              <Text style={[styles.name, { flex: 1 }]} numberOfLines={1}><PersonName handle address={s.address} person={s.profile} /></Text>
               <Text style={styles.muted}>{t("collect.nSales", { n: formatCount(s.sales), defaultValue: "{{n}} sales" })}</Text>
             </View>
           ))}

@@ -38,6 +38,7 @@ import {
   type GamePlayer, type StreamWichMe, type StreamWichSkin, type StreamWichState, type StreamWichUpgradeKind,
 } from '../services/games.service';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
+import { personName, personHandle } from "../libs/person-name";
 
 const NOTE_MAX = 80;
 /** Text outside the game card follows the theme (the tone pass flips this grey). */
@@ -47,7 +48,7 @@ const LIVE_DOT = 'hsla(0, 100%, 62%, 1)';
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 const short = (n: number) => formatCount(Math.floor(n));
 const nameOf = (p: GamePlayer | null | undefined) =>
-  !p ? '' : p.username ? `@${p.username}` : p.displayName || `${p.address.slice(0, 6)}…`;
+  !p ? '' : personHandle(p, personName(p));
 
 const UPGRADE_ICONS: Record<StreamWichUpgradeKind, string> = { mic: 'Mic', light: 'Lightbulb', cam: 'Camera', crew: 'Users', studio: 'Clapperboard' };
 const UPGRADE_ORDER: StreamWichUpgradeKind[] = ['mic', 'light', 'cam', 'crew', 'studio'];

@@ -17,6 +17,7 @@ import { CoAuthorFace } from "../common/CoAuthorBits";
 import { fractionImageFor, firstFeedImage } from "../../libs/fractionThumb";
 import { formatCount } from "../../libs/format-count";
 import type { CardPerson, CardRarity } from "../../services/cards.service";
+import { personHandle as nameHandle, personName as nameOf } from "../../libs/person-name";
 
 const PIPS: Record<CardRarity, number> = { common: 1, rare: 2, epic: 3, legendary: 4 };
 /** How strong the accent edge is, by rarity. */
@@ -31,7 +32,7 @@ export function rarityLabel(t: TFunction, rarity: CardRarity | null): string {
 
 export function personName(p: CardPerson | null | undefined): string {
   if (!p) return "";
-  return p.username ? `@${p.username}` : p.displayName || `${p.address.slice(0, 6)}…${p.address.slice(-4)}`;
+  return nameHandle(p, nameOf(p));
 }
 
 export const faceOf = (p: CardPerson) => ({

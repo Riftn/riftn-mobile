@@ -86,6 +86,7 @@ import * as ethersImport from "ethers";
 import { useRegisterOwnTabBar } from "../libs/tab-bar-presence";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import EarnNftStrip from "../components/Earn/EarnNft";
+import { personName, personHandle } from "../libs/person-name";
 
 const DEHUB_COIN = require("../assets/web-icons/dehub-coin.png");
 
@@ -934,8 +935,7 @@ const CommunityDetailScreen: React.FC = () => {
           renderItem={({ item: m }) => {
             const muted = !!m.muted_until && new Date(m.muted_until).getTime() > Date.now();
             const profile = memberProfiles[m.wallet_address.toLowerCase()];
-            const shortAddress = `${m.wallet_address.slice(0, 6)}…${m.wallet_address.slice(-4)}`;
-            const name = profile?.displayName || profile?.username || shortAddress;
+            const name = personName(profile);
             const avatar = getAvatarUrl(profile?.avatarImageUrl || "");
             return (
               <TouchableOpacity
@@ -966,7 +966,7 @@ const CommunityDetailScreen: React.FC = () => {
                       )}
                     </View>
                     <Text className="text-zinc-500 text-xs mt-0.5" numberOfLines={1}>
-                      {profile?.username ? `@${profile.username}` : shortAddress}
+                      {personHandle(profile)}
                     </Text>
                   </View>
                 </View>

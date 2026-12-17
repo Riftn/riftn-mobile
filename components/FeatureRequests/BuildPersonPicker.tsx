@@ -5,6 +5,7 @@ import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import { formatCount } from "../../libs/format-count";
 import { useFeatureRequestPeople } from "../../hooks/useFeatureRequests";
+import { personHandle, someone } from "../../libs/person-name";
 
 type Person = { wallet: string; username: string | null };
 
@@ -50,7 +51,7 @@ export default function BuildPersonPicker({ visible, onPick, onClose }: {
               style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", paddingVertical: 11, paddingHorizontal: 4, opacity: pressed ? 0.6 : 1 })}
             >
               <Text className="flex-1 text-sm text-theme-neutrals-100" numberOfLines={1}>
-                {p.username ? `@${p.username}` : `${p.wallet.slice(0, 6)}…${p.wallet.slice(-4)}`}
+                {personHandle(p, someone())}
               </Text>
               <Text className="text-xs text-theme-neutrals-500">{formatCount(p.count)}</Text>
             </Pressable>

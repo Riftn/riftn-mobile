@@ -34,6 +34,7 @@ import { useThemeRootStyle } from "../../context/ThemeContext";
 import { ShareLinks } from "../../navigation/linking.config";
 import * as FileSystem from "expo-file-system/legacy";
 import { Alert, Platform } from "react-native";
+import { someone } from "../../libs/person-name";
 
 interface Props {
   space: AudioSpace | null;
@@ -581,7 +582,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
       const entry = transcript?.speaker_map?.[speakerId];
       if (entry?.type === "ai") return entry.label || t("stages.aiVoice");
       if (entry?.type === "user" && entry.wallet) {
-        return `${entry.wallet.slice(0, 6)}…${entry.wallet.slice(-4)}`;
+        return someone();
       }
       const idx = fallbackSpeakerMap.get(speakerId) ?? 0;
       return t("stages.speakerN", { n: idx + 1 });

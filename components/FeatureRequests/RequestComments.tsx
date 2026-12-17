@@ -45,6 +45,7 @@ import {
   useFeatureThreadActions,
 } from "../../hooks/useFeatureRequestThread";
 import type { Comment } from "../../services/nft.service";
+import { personName, personHandle } from "../../libs/person-name";
 
 /** The Requests reply box's own Translate language: English unless changed. */
 const REQUEST_TRANSLATE_KEY = "riftn.requests.translateTo";
@@ -353,7 +354,7 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
           <Text style={styles.bannerText} numberOfLines={1}>
             {editing
               ? t("comments.editingComment")
-              : t("governance.discussion.replyingTo", { name: `@${replyTo?.user?.username || replyTo?.address?.slice(0, 8)}` })}
+              : t("governance.discussion.replyingTo", { name: personHandle(replyTo?.user, personName(replyTo?.user)) })}
           </Text>
           <Pressable onPress={cancelReplyOrEdit} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("common.cancel")}>
             <Icon name="X" size={14} color="#808089" />

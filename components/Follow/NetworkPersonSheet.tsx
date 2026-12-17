@@ -13,6 +13,7 @@ import { getAvatarUrl } from "../../libs/misc";
 import { FIELD_TEXT } from "../../theme/inputs";
 import { FAVORITES_GROUP_ID, MAX_GROUPS, MAX_GROUP_NAME, type FollowGroup } from "../../libs/follow-groups";
 import type { FollowListItem } from "../../services/user.service";
+import { personName } from "../../libs/person-name";
 
 const DANGER = "#EF4444";
 const MUTED = "#A1A1AA";
@@ -102,7 +103,7 @@ export default function NetworkPersonSheet({
   }, [person]);
 
   const user = person?.user;
-  const name = user ? user.displayName || user.username || user.address.slice(0, 8) : "";
+  const name = user ? personName(user) : "";
   const address = (user?.address || "").toLowerCase();
   const favorites = groups.find((g) => g.id === FAVORITES_GROUP_ID);
   const isFavorite = !!favorites?.members.includes(address);

@@ -171,7 +171,7 @@ const SuggestedAccountCardComponent: FC<SuggestedAccountCardProps> = ({
   const [isFollowing, setIsFollowing] = useState(false);
   const [isPending, setIsPending] = useState(false);
 
-  const username = account.username || account.address?.slice(0, 6) || _copy("copy.b23a6a8439c0", { defaultValue: "unknown" });
+  const username = account.username || _copy("copy.b23a6a8439c0", { defaultValue: "unknown" });
   const displayName = account.displayName || username;
   const avatarSrc = getAvatarUrl(account.avatarImageUrl || "");
   const displayAvatar =

@@ -41,6 +41,7 @@ import { formatCount } from '../libs/format-count';
 import { COLS, ROWS, drop, emptyBoard, perDrop, type ChestardBoard } from '../libs/chestard';
 import { chestardRoll, chestardStart, chestardState, type ChestardState, type GamePlayer } from '../services/games.service';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
+import { personName, personHandle } from "../libs/person-name";
 
 // Skia draws the snapshot; binaries without it just don't offer one.
 const snapshotLib = optionalSkia(() => require('../libs/chestardSnapshot') as typeof import('../libs/chestardSnapshot'));
@@ -77,7 +78,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const fallMs = (rowsFallen: number) => Math.round(150 + 24 * rowsFallen);
 /** Counters read short (1.2K); under 1,000 the score keeps the arcade zeros. */
 const scoreText = (n: number) => (n < 1000 ? String(n).padStart(6, '0') : formatCount(n));
-const nameOf = (p: GamePlayer) => (p.username ? `@${p.username}` : p.displayName || `${p.address.slice(0, 6)}…`);
+const nameOf = (p: GamePlayer) => personHandle(p, personName(p));
 
 function useSounds() {
   const [muted, setMuted] = useState(false);

@@ -38,6 +38,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { compactCount } from "../Music/CinematicMusic";
 import { watchingNow } from "../../libs/viewers.util";
 import { ScreenNames } from "../../navigation/ScreenNames";
+import { personName, personHandle } from "../../libs/person-name";
 
 export interface LiveNowItem {
   kind: "stage" | "stream";
@@ -66,7 +67,7 @@ export interface LiveNowItem {
   badge?: number;
 }
 
-const handleOf = (item: LiveNowItem) => `@${item.username || item.wallet?.slice(0, 6) || "?"}`;
+const handleOf = (item: LiveNowItem) => personHandle(item, personName(item));
 
 /**
  * Everyone live right now (Stages and video streams), people you follow

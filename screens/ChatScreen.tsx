@@ -161,7 +161,6 @@ import { getUserLanguage } from "../services/translation.service";
 import { getAccount, isFollowing as checkIsFollowing } from "../services/user.service";
 import { localTimeLine, useProfileLocalTime } from "../hooks/useProfileLocalTime";
 import { blockUser, unblockUser } from "../services/block.service";
-import { truncateAddress } from "../libs/strings.util";
 import { dmDraftKey } from "../libs/draft-cache";
 import { getAvatarUrl, getBadgeUrlFor, getBadgeHoverOpticalStyle } from "../libs/misc";
 import BadgeArtwork from "../components/common/BadgeArtwork";
@@ -177,6 +176,7 @@ import { clearPendingChatLink, copyChatMessageLink, peekPendingChatLink, toastNo
 import EmojiSheet from "../components/Upload/EmojiSheet";
 import CommentLikersSheet from "../components/Comments/CommentLikersSheet";
 import { avatarRadius } from "../libs/avatar-shape";
+import { personName } from "../libs/person-name";
 
 /** Safely extract a plain string ID from either a raw string or a populated Mongoose document. */
 function resolveConvId(...vals: unknown[]): string {
@@ -527,7 +527,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     localTimeLine(t as never, peerLocalTime, target?.customs?.publicTimeZone),
   ].filter(Boolean).join(" · ");
   const peerLabel = useMemo(
-    () => peer.displayName || peer.username || truncateAddress(peer.address) || t("copy.04f8996da763", { defaultValue: "user" }),
+    () => personName(peer, t("copy.04f8996da763", { defaultValue: "user" })),
     [peer, t],
   );
 
@@ -604,7 +604,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     route?.params?.title ||
     peer.displayName ||
     peer.username ||
-    (peer.address ? truncateAddress(peer.address) : t("copy.460b3a7da007", { defaultValue: "Chat" }));
+    t("copy.460b3a7da007", { defaultValue: "Chat" });
 
   // Build the combined list: optimistic + store (newest first for inverted FlatList)
   const messageList = useMemo(() => {

@@ -10,6 +10,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import { getHypeTrain, parseHypeTrain, type HypeTrain } from "../../services/live-hype.service";
 import { LivestreamEvents } from "../../services/enums/livestream.enum";
+import { personName } from "../../libs/person-name";
 
 const ENDED_HOLD_MS = 8000;
 
@@ -70,7 +71,7 @@ export function HypeTrainBody({ train }: { train: HypeTrain }) {
     : mmss(left);
   const progress = train.ended ? 1 : Math.min(1, train.into / Math.max(1, train.need));
   const top = train.top[0];
-  const topName = top ? top.displayName || top.username || (top.address ? `${top.address.slice(0, 6)}…` : "") : "";
+  const topName = top ? personName(top) : "";
 
   return (
     <View accessibilityRole="text" accessibilityLiveRegion="polite" className="dark-surface" style={styles.bar}>

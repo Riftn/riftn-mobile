@@ -52,7 +52,7 @@ const PinnedMessagesBar: React.FC<PinnedMessagesBarProps> = ({
   }, [current, onUnpin, safeIndex, count]);
 
   const senderName = useMemo(() => {
-    if (!current?.sender) return current?.senderAddress?.slice(0, 8) || t("liveChat.user");
+    if (!current?.sender) return t("liveChat.user");
     return current.sender.displayName || current.sender.username || t("liveChat.user");
   }, [current, t]);
 
