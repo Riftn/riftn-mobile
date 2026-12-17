@@ -16458,6 +16458,7 @@
     "theirMessages": "Алардын билдирүүлөрү"
   },
   "chatTextSize": {
+    "preview": "Салам!",
     "title": "Тексттин өлчөмү",
     "default": "Баштапкы",
     "larger": "Чоңураак",

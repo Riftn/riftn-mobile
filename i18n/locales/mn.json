@@ -16458,6 +16458,7 @@
     "position": "{{total}}-аас {{current}}"
   },
   "chatTextSize": {
+    "preview": "Сайн уу!",
     "title": "Усны хэмжээ",
     "default": "Анхны төлөв",
     "larger": "Илүү том",

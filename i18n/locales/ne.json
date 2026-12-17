@@ -16497,6 +16497,7 @@
     "theirMessages": "उनीहरूको सन्देशहरू"
   },
   "chatTextSize": {
+    "preview": "नमस्ते!",
     "title": "टेक्स्ट साइज",
     "default": "पूर्वनिर्धारित",
     "larger": "ठूलो",

@@ -16645,6 +16645,7 @@
     "theirMessages": "Ang kanilang mga mensahe"
   },
   "chatTextSize": {
+    "preview": "Kumusta!",
     "title": "Kabuuang sukat ng teksto",
     "default": "Pangkalahatang",
     "larger": "Mas malaki",

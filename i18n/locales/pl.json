@@ -16454,6 +16454,7 @@
     "openToUnlock": "Otwórz, aby odblokować"
   },
   "chatTextSize": {
+    "preview": "Cześć!",
     "title": "Rozmiar tekstu",
     "small": "Mały",
     "default": "Domyślny",

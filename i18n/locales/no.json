@@ -16463,6 +16463,7 @@
     "theirMessages": "Deres meldinger"
   },
   "chatTextSize": {
+    "preview": "Hei på deg!",
     "title": "Tekststørrelse",
     "default": "Misligholde",
     "larger": "Større",

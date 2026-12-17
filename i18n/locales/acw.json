@@ -16448,6 +16448,7 @@
     "theirMessages": "رسائلهم"
   },
   "chatTextSize": {
+    "preview": "مرحبًا!",
     "title": "حجم النص",
     "default": "الِافْتِتاحِي",
     "larger": "أكبر",

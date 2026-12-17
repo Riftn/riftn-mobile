@@ -5,12 +5,21 @@ import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { useStages } from "../../context/StageContext";
 import { useAppTheme } from "../../context/ThemeContext";
+import NavPillSurface, { NAV_PILL_RADIUS } from "../ui/NavPillSurface";
+import { TAB_BAR_PILL_HEIGHT } from "../../navigation/tabBarLayout";
 
-/** Lives beside the nav's scroll viewport, so scrolling never hides the room. */
+/** Gap between the nav pill and the chip, plus the chip itself. */
+export const STAGE_CHIP_GAP = 8;
+export const STAGE_CHIP_SPACE = TAB_BAR_PILL_HEIGHT + STAGE_CHIP_GAP;
+
+/**
+ * Its own square key beside the nav pill: same height and material as the
+ * pill, 8px clear of it, so it lines up on every screen width.
+ */
 export default function StageMiniPlayer() {
   const { currentSpace, isConnected, isModalOpen, openModal } = useStages();
   // Written dark; System Light turns it around as it renders (libs/jsx/tone.js).
-  const { colors, isMinimal } = useAppTheme();
+  const { colors, skin } = useAppTheme();
   const { t } = useTranslation();
   const reducedMotion = useReducedMotion();
   const pulse = useSharedValue(0);
@@ -34,11 +43,9 @@ export default function StageMiniPlayer() {
       accessibilityRole="button"
       accessibilityLabel={`${t("nav.stages")}: ${currentSpace.title}`}
       testID="stage-nav-chip"
-      style={[styles.chip, {
-        backgroundColor: isMinimal ? "#000" : "#18181B",
-        borderColor: "rgba(255,255,255,0.10)",
-      }]}
+      style={[styles.chip, { borderRadius: skin?.square ? 0 : Number(skin?.barBorder.borderRadius ?? NAV_PILL_RADIUS) }]}
     >
+      <NavPillSurface />
       <Animated.View style={pulseStyle} pointerEvents="none">
         <Icon name="Headphones" size={20} color={colors.foreground} />
       </Animated.View>
@@ -48,12 +55,10 @@ export default function StageMiniPlayer() {
 
 const styles = StyleSheet.create({
   chip: {
-    width: 44,
-    height: 44,
-    borderWidth: 1,
-    borderLeftWidth: 0,
-    borderTopRightRadius: 16,
-    borderBottomRightRadius: 16,
+    width: TAB_BAR_PILL_HEIGHT,
+    height: TAB_BAR_PILL_HEIGHT,
+    marginLeft: STAGE_CHIP_GAP,
+    overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
   },

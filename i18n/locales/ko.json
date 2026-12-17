@@ -16405,6 +16405,7 @@
     "openToUnlock": "열어서 잠금 해제하기"
   },
   "chatTextSize": {
+    "preview": "안녕하세요!",
     "title": "글자 크기",
     "small": "작게",
     "default": "기본",

@@ -16458,6 +16458,7 @@
     "theirMessages": "Viņu ziņojumi"
   },
   "chatTextSize": {
+    "preview": "Sveiki!",
     "title": "Teksta lielums",
     "default": "Noklusējuma",
     "larger": "Lielāks",

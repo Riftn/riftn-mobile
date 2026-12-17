@@ -16477,6 +16477,7 @@
     "theirMessages": "הודעותיהם"
   },
   "chatTextSize": {
+    "preview": "שלום!",
     "title": "גודל טקסט",
     "default": "ברירת מחדל",
     "larger": "גדול יותר",

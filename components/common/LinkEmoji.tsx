@@ -64,7 +64,7 @@ const UNDERLINE: TextStyle = { textDecorationLine: "underline" };
  * text is cut short ("see more"): it landed on top of the words at the start of
  * a line (Requests b8bc0b48). iOS keeps the 🔗 as text, which always flows.
  */
-const INLINE_ICON_SAFE = Platform?.OS !== "ios";
+export const INLINE_ICON_SAFE = Platform?.OS !== "ios";
 
 // The link scan runs the big TLD pattern over every word with a dot in it
 // ("ok." counts). Chat lines and comments call this on each render with the

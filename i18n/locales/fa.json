@@ -16503,6 +16503,7 @@
     "theirMessages": "پیام‌های آنها"
   },
   "chatTextSize": {
+    "preview": "سلام!",
     "title": "اندازه متن",
     "default": "پیش فرض",
     "larger": "بزرگتر",

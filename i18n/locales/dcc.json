@@ -16439,6 +16439,7 @@
     "theirMessages": "ان کے پیغام"
   },
   "chatTextSize": {
+    "preview": "ہیلو!",
     "title": "متن کا سائز",
     "default": "ڈیفالٹ",
     "larger": "بڑا",

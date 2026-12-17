@@ -16852,6 +16852,7 @@
     "openToUnlock": "Abrir para desbloquear"
   },
   "chatTextSize": {
+    "preview": "Olá!",
     "title": "Tamanho do texto",
     "small": "Pequeno",
     "default": "Padrão",

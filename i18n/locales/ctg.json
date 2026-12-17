@@ -16615,6 +16615,7 @@
     "theirMessages": "তাদের মেসেজ"
   },
   "chatTextSize": {
+    "preview": "হ্যালো!",
     "title": "টেক্সট সাইজ",
     "default": "ডিফল্ট",
     "larger": "লার্জার",

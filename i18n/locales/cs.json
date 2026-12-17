@@ -16477,6 +16477,7 @@
     "theirMessages": "Jejich zprávy"
   },
   "chatTextSize": {
+    "preview": "Ahoj!",
     "title": "Velikost textu",
     "default": "Výchozí",
     "larger": "Větší",

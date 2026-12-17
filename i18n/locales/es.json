@@ -19626,6 +19626,7 @@
     "neverLink": "El equipo de Riftn nunca te enviará por mensaje un enlace para arreglar tu perfil o tu billetera. No abras enlaces, no conectes tu billetera ni firmes nada. Bloquea y denuncia esta cuenta."
   },
   "chatTextSize": {
+    "preview": "¡Hola!",
     "title": "Tamaño del texto",
     "small": "Pequeño",
     "default": "Predeterminado",

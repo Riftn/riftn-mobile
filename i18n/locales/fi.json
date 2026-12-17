@@ -16453,6 +16453,7 @@
     "theirMessages": "Hänen viestinsä"
   },
   "chatTextSize": {
+    "preview": "Moikka!",
     "title": "Tekstin koko",
     "default": "Oletus",
     "larger": "Suurempi",

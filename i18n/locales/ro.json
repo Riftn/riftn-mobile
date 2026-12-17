@@ -16497,6 +16497,7 @@
     "theirMessages": "Mesajele lor"
   },
   "chatTextSize": {
+    "preview": "Salut!",
     "title": "Mărime text",
     "default": "Implicit",
     "larger": "Grupare",

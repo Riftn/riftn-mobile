@@ -16466,6 +16466,7 @@
     "theirMessages": "Ujumbe wao"
   },
   "chatTextSize": {
+    "preview": "Habari!",
     "title": "Ukubwa wa maandishi",
     "default": "Chaguo-msingi",
     "larger": "Kubwa zaidi",

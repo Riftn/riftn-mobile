@@ -16456,6 +16456,7 @@
     "theirMessages": "Az ő üzenetei"
   },
   "chatTextSize": {
+    "preview": "Szia!",
     "title": "Szövegméret",
     "default": "Alapértelmezett",
     "larger": "Nagyobb",

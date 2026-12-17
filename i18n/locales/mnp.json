@@ -16488,6 +16488,7 @@
     "position": "{{current}} / {{total}}"
   },
   "chatTextSize": {
+    "preview": "你好！",
     "title": "尺寸",
     "default": "默认",
     "larger": "較大",

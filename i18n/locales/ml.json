@@ -16440,6 +16440,7 @@
     "position": "{{total}}-ൽ {{current}}"
   },
   "chatTextSize": {
+    "preview": "നമസ്കാരം!",
     "title": "വാചക വലുപ്പം",
     "default": "സ്ഥിരസ്ഥിതി",
     "larger": "വലുത്",

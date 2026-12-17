@@ -16455,6 +16455,7 @@
     "theirMessages": "Њихове поруке"
   },
   "chatTextSize": {
+    "preview": "Здраво!",
     "title": "Величина текста",
     "default": "Подразумевано",
     "larger": "Веће",

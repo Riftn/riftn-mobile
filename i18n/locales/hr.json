@@ -16448,6 +16448,7 @@
     "theirMessages": "Njihove poruke"
   },
   "chatTextSize": {
+    "preview": "Bok!",
     "title": "Velicina teksta",
     "default": "Zadano",
     "larger": "Veće",

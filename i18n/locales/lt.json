@@ -16458,6 +16458,7 @@
     "theirMessages": "Jų pranešimai"
   },
   "chatTextSize": {
+    "preview": "Labas!",
     "title": "Teksto dydis",
     "default": "Numatytasis",
     "larger": "Didesnis",

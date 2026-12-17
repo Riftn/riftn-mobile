@@ -16458,6 +16458,7 @@
     "theirMessages": "तस्याः संदेशाः"
   },
   "chatTextSize": {
+    "preview": "नमस्ते!",
     "title": "पाठ का आकार",
     "default": "पूर्वनिर्धारितम्",
     "larger": "बृहत्तरम्",

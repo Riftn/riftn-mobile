@@ -16409,6 +16409,7 @@
     "openToUnlock": "Apri per sbloccare"
   },
   "chatTextSize": {
+    "preview": "Ciao!",
     "title": "Dimensione del testo",
     "small": "Piccolo",
     "default": "Predefinito",

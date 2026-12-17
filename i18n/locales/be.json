@@ -16488,6 +16488,7 @@
     "theirMessages": "Іх паведамленні"
   },
   "chatTextSize": {
+    "preview": "Прывітанне!",
     "title": "Памер тэксту",
     "default": "Па змаўчанні",
     "larger": "Большы",

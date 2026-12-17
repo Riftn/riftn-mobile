@@ -16503,6 +16503,7 @@
     "position": "{{total}} ішінен {{current}}"
   },
   "chatTextSize": {
+    "preview": "Сәлем!",
     "title": "Размер текста",
     "default": "Әдепкі",
     "larger": "Үлкен",

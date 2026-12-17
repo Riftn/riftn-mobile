@@ -16387,6 +16387,7 @@
     "openToUnlock": "開啟即可解鎖"
   },
   "chatTextSize": {
+    "preview": "你好！",
     "title": "文字大小",
     "small": "小",
     "default": "預設",

@@ -16456,6 +16456,7 @@
     "position": "{{total}} में से {{current}}"
   },
   "chatTextSize": {
+    "preview": "नमस्ते!",
     "title": "टेक्स्ट साइज़",
     "default": "डिफ़ॉल्ट लई",
     "larger": "अलग होलै जेकरा सेॅ बड़का",

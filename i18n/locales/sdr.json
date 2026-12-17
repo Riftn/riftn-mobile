@@ -15745,6 +15745,7 @@
     "placeholder": "मैसेज या लोग खोजा"
   },
   "chatTextSize": {
+    "preview": "नमस्ते!",
     "title": "Mətn ölçüsü",
     "small": "छोटा",
     "default": "डिफॉल्ट",

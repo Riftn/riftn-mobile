@@ -16457,6 +16457,7 @@
     "theirMessages": "ข้อความของพวกเขา"
   },
   "chatTextSize": {
+    "preview": "สวัสดี!",
     "title": "ขนาดตัวอักษร",
     "default": "มาตรฐาน",
     "larger": "ใหญ่ขึ้น",

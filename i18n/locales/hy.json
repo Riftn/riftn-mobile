@@ -16448,6 +16448,7 @@
     "theirMessages": "Նրանց հաղորդագրությունները"
   },
   "chatTextSize": {
+    "preview": "Բարև։",
     "title": "Շարքի չափը",
     "default": "Կանխադրված",
     "larger": "Ավելի մեծ",

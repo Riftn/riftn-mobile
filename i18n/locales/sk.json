@@ -16625,6 +16625,7 @@
     "theirMessages": "Ich správy"
   },
   "chatTextSize": {
+    "preview": "Ahoj!",
     "title": "Veľkosť textu",
     "default": "Predvolené",
     "larger": "Väčšie",

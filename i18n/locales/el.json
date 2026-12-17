@@ -16503,6 +16503,7 @@
     "theirMessages": "Τα μηνύματά τους"
   },
   "chatTextSize": {
+    "preview": "Γεια σου!",
     "title": "Μέγεθος κειμένου",
     "default": "Προεπιλογή",
     "larger": "Μεγαλύτερο",

@@ -16497,6 +16497,7 @@
     "position": "{{total}} න් {{current}}"
   },
   "chatTextSize": {
+    "preview": "ආයුබෝවන්!",
     "title": "පෙළ ප්‍රමාණය",
     "default": "පෙරනිමි",
     "larger": "විශාල",

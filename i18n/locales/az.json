@@ -16448,6 +16448,7 @@
     "theirMessages": "Onların mesajları"
   },
   "chatTextSize": {
+    "preview": "Salam!",
     "title": "Mətn ölçüsü",
     "default": "Standart",
     "larger": "Daha böyük",

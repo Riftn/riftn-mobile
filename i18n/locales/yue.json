@@ -16465,6 +16465,7 @@
     "position": "{{current}} / {{total}}"
   },
   "chatTextSize": {
+    "preview": "你好！",
     "title": "文字大小",
     "default": "預設",
     "larger": "放大",

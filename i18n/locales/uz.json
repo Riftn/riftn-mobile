@@ -16513,6 +16513,7 @@
     "theirMessages": "Ular xabarlarini koʻring"
   },
   "chatTextSize": {
+    "preview": "Salom!",
     "title": "Matn hajmi",
     "default": "Standart",
     "larger": "Kattaroq",

@@ -16458,6 +16458,7 @@
     "theirMessages": "Mesazhet e tyre"
   },
   "chatTextSize": {
+    "preview": "Përshëndetje!",
     "title": "Madhësia e tekstit",
     "default": "E paracaktuar",
     "larger": "Megjithmonë më i madh",

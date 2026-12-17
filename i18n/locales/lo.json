@@ -16456,6 +16456,7 @@
     "theirMessages": "ຂໍ້ມູນຂອງພວກເຂົາ"
   },
   "chatTextSize": {
+    "preview": "ສະບາຍດີ!",
     "title": "ຂະໜາດຂໍ້ຄວາມ",
     "default": "ຄ່າເລີ່ມຕົ້ນ",
     "larger": "ໃຫຍ່ກວ່າ",

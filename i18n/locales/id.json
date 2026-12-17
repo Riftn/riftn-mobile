@@ -16408,6 +16408,7 @@
     "openToUnlock": "Buka untuk membuka kunci"
   },
   "chatTextSize": {
+    "preview": "Halo!",
     "title": "Ukuran teks",
     "small": "Kecil",
     "default": "Default",

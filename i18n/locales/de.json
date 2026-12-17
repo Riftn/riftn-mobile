@@ -16459,6 +16459,7 @@
     "openToUnlock": "Zum Freischalten öffnen"
   },
   "chatTextSize": {
+    "preview": "Hallo!",
     "title": "Textgröße",
     "small": "Klein",
     "default": "Standard",

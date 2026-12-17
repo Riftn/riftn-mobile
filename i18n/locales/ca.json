@@ -16448,6 +16448,7 @@
     "theirMessages": "Els seus missatges"
   },
   "chatTextSize": {
+    "preview": "Hola!",
     "title": "Mida del text",
     "default": "Per defecte",
     "larger": "Més gran",

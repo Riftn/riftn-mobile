@@ -16487,6 +16487,7 @@
     "theirMessages": "Deras meddelanden"
   },
   "chatTextSize": {
+    "preview": "Hej där!",
     "title": "Textstorlek",
     "default": "Standard",
     "larger": "Större",

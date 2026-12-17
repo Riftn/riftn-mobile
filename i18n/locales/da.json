@@ -16457,6 +16457,7 @@
     "theirMessages": "Vedkommendes beskeder"
   },
   "chatTextSize": {
+    "preview": "Hej med dig!",
     "title": "Tekststørrelse",
     "default": "Standard",
     "larger": "Større",

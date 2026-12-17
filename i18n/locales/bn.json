@@ -16472,6 +16472,7 @@
     "theirMessages": "তাদের মেসেজগুলি"
   },
   "chatTextSize": {
+    "preview": "হ্যালো!",
     "title": "টেক্সটের আকার",
     "default": "ডিফল্ট",
     "larger": "আরও বড়",

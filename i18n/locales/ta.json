@@ -16462,6 +16462,7 @@
     "position": "{{total}} இல் {{current}}"
   },
   "chatTextSize": {
+    "preview": "வணக்கம்!",
     "title": "உரை அளவு",
     "default": "இயல்புநிலை",
     "larger": "பெரியது",

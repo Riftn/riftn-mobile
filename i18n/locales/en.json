@@ -1129,6 +1129,7 @@
     }
   },
   "chatTextSize": {
+    "preview": "Hello there",
     "title": "Text size",
     "small": "Small",
     "default": "Default",

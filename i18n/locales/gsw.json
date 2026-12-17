@@ -16476,6 +16476,7 @@
     "theirMessages": "Ihri Nachrichtä"
   },
   "chatTextSize": {
+    "preview": "Grüezi!",
     "title": "Textgrösse",
     "default": "Standard",
     "larger": "Grosser",

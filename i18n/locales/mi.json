@@ -16458,6 +16458,7 @@
     "theirMessages": "Ngā karere o rātou"
   },
   "chatTextSize": {
+    "preview": "Kia ora!",
     "title": "Rahi kuputuhi",
     "default": "Whakakorea",
     "larger": "Nui ake",

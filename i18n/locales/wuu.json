@@ -16440,6 +16440,7 @@
     "position": "第 {{current}} 个，共 {{total}} 个"
   },
   "chatTextSize": {
+    "preview": "你好！",
     "title": "文字大小",
     "default": "默認",
     "larger": "大眼点",

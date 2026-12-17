@@ -16443,6 +16443,7 @@
     "peopleHere": "People for dis chat"
   },
   "chatTextSize": {
+    "preview": "How far!",
     "title": "Size for text",
     "default": "Normal",
     "small": "Small",

@@ -16448,6 +16448,7 @@
     "theirMessages": "Tema sõnumid"
   },
   "chatTextSize": {
+    "preview": "Tere!",
     "title": "Teksti suurus",
     "default": "Vaikimisi",
     "larger": "Suurem",

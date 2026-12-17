@@ -19630,6 +19630,7 @@
     "neverLink": "L'équipe Riftn ne vous enverra jamais de lien en message privé pour réparer votre profil ou votre portefeuille. N'ouvrez aucun lien, ne connectez pas votre portefeuille et ne signez rien. Bloquez et signalez ce compte."
   },
   "chatTextSize": {
+    "preview": "Salut !",
     "title": "Taille du texte",
     "small": "Petit",
     "default": "Par défaut",
