@@ -22,6 +22,7 @@ export const APP_THEMES = [
   'horror',
   'colourful',
   'scroller',
+  'scroller-light',
   'immersive',
 ] as const;
 
@@ -154,8 +155,33 @@ export const colourfulColors: ThemeColors = {
   neutrals: { ...systemColors.neutrals, 700: '#3E3282', 800: '#1E1848', 900: COLOURFUL_PAGE },
 };
 
+/**
+ * Scroller Light: Scroller in daylight (web styles/scroller.css). It runs as
+ * `scroller`, so every Scroller layout branch applies, with `isLight` on: the
+ * dark-written screens turn ink on white through the same colour pass as
+ * System Light (libs/jsx/tone.js), and its skin swaps the black page for one
+ * that pass turns white. Video slides stay dark, as in every light theme.
+ */
+export const SCROLLER_LIGHT = 'scroller-light' as const;
+
+/** Saved picks that paint ink on white. */
+export function isLightChoice(choice: string): boolean {
+  return choice === SYSTEM_LIGHT || choice === SCROLLER_LIGHT;
+}
+
+/**
+ * The dark and light halves of the themes that have both. The light mode
+ * toggle only switches inside a pair; every other theme has no light mode,
+ * so the toggle is hidden there instead of jumping to another theme.
+ */
+export const LIGHT_PAIRS: Partial<Record<AppThemeName, AppThemeName>> = {
+  system: SYSTEM_LIGHT,
+  scroller: SCROLLER_LIGHT,
+};
+
 /** The theme the app runs a saved choice as: System Light and Colourful run as System. */
 export function effectiveTheme(choice: AppThemeName): AppThemeName {
+  if (choice === SCROLLER_LIGHT) return 'scroller';
   return choice === SYSTEM_LIGHT || choice === COLOURFUL ? 'system' : choice;
 }
 
@@ -256,6 +282,11 @@ const palettes: Record<AppThemeName, ThemeColors> = {
     foreground: '#FFFFFF', card: '#161618', cardForeground: '#FAFAFA', border: '#343438', mutedForeground: '#BABAC2',
     accent: '#C1FF39', accentSecondary: '#C1FF39', accentForeground: '#000000',
   }),
+  'scroller-light': {
+    ...systemLightColors,
+    card: '#F4F4F6', border: '#E0E0E5',
+    accent: '#C1FF39', accentSecondary: '#C1FF39', accentForeground: '#000000',
+  },
   osaka: osakaColors,
   jungle: jungleColors,
   island: islandColors,
@@ -282,7 +313,7 @@ export function setActiveTheme(name: AppThemeName, choice: AppThemeName = name):
 
 /** Whether the saved pick is System Light, for leaf components outside React context. */
 export function isLightTone(): boolean {
-  return activeChoice === SYSTEM_LIGHT;
+  return isLightChoice(activeChoice);
 }
 
 /** Whether the saved pick is Colourful, for leaf components outside React context. */

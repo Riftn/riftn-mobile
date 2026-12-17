@@ -48,6 +48,12 @@ describe('mobile app themes', () => {
       // The page colour is what every non-feed screen paints; it must be solid
       // hex (root variables are built from it) and match the palette.
       expect(skin!.page).toMatch(/^#[0-9A-F]{6}$/i);
+      // Scroller Light's skin is written dark for the light colour pass to
+      // turn around; its palette is what reaches the status bar: white.
+      if (name === 'scroller-light') {
+        expect(getThemeColors(name).background).toBe('#FFFFFF');
+        continue;
+      }
       expect(getThemeColors(name).background).toBe(skin!.page);
       expect(getThemeColors(name).neutrals[900]).toBe(skin!.page);
     }

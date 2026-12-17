@@ -219,7 +219,7 @@ function AppNavigatorContent() {
     return () => { clearTimeout(timer); task?.cancel(); };
   }, [isAuthed]);
   const { isMinimal, isLight, skin } = useAppTheme();
-  const overDrawerFill = isMinimal ? '#000' : skin ? skin.page : isLight ? LIGHT_PAGE_FILL : '#010305';
+  const overDrawerFill = isMinimal ? '#000' : isLight ? LIGHT_PAGE_FILL : skin ? skin.page : '#010305';
 
   return (
     <TabBarHideProvider>

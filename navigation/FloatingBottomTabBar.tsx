@@ -322,7 +322,7 @@ const NavButton = memo<{
 }>(({ icon, label, isActive, isCenter, routeName, onPress, index, tabW, animProgress, badgeCount = 0, onPressStart }) => {
   const { t: _copy } = _useCopy();
   // Written dark; System Light turns it around as it renders (libs/jsx/tone.js).
-  const { colors, isMinimal, skin, isLight, themeChoice } = useAppTheme();
+  const { colors, isMinimal, skin, isLight, themeChoice, theme } = useAppTheme();
   const { navCentre } = useAppPrefs();
   const tint = useNavTint();
   const useMark = navCentre === "riftn" || (navCentre === "theme" && themeChoice === COLOURFUL);
@@ -382,13 +382,16 @@ const NavButton = memo<{
     };
   }, [animProgress, index, scale]);
 
-  if (isCenter && themeChoice === "scroller") {
+  if (isCenter && theme === "scroller") {
     return (
       <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={handlePress}
         style={[styles.centerButton, { width: tabW }]}>
-        <View style={{ backgroundColor: colors.accent, width: 46, height: 35, borderRadius: 11, alignItems: "center", justifyContent: "center" }}>
-          <Icon name="Plus" size={26} color="#000" />
-        </View>
+        {/* The accent key keeps its black plus in Scroller Light too. */}
+        <KeepDarkScope>
+          <View style={{ backgroundColor: colors.accent, width: 46, height: 35, borderRadius: 11, alignItems: "center", justifyContent: "center" }}>
+            <Icon name="Plus" size={26} color="#000" />
+          </View>
+        </KeepDarkScope>
       </Pressable>
     );
   }
@@ -508,7 +511,7 @@ const NavButton = memo<{
         </View>
       )}
       </View>
-      {themeChoice === "scroller" && <Text numberOfLines={1} style={[styles.scrollerLabel, isActive && { color: colors.accent }]}>{label}</Text>}
+      {theme === "scroller" && <Text numberOfLines={1} style={[styles.scrollerLabel, isActive && { color: isLight ? accentInk(colors.accent) : colors.accent }]}>{label}</Text>}
     </NativeAnimatedPressable>
   );
 });
@@ -524,7 +527,7 @@ const ScrollNavButton = memo<{
   ({ icon, label, item, onPress, tabW, badgeCount = 0 }) => {
   const { t: _copy } = _useCopy();
     // Written dark; System Light turns it around as it renders (libs/jsx/tone.js).
-  const { colors, isMinimal, skin, themeChoice } = useAppTheme();
+  const { colors, isMinimal, skin, themeChoice, theme } = useAppTheme();
     const tint = useNavTint();
     const scale = useRef(new NativeAnimated.Value(1)).current;
     useEffect(() => () => scale.stopAnimation(), [scale]);
@@ -586,7 +589,7 @@ const ScrollNavButton = memo<{
           </View>
         )}
         </View>
-        {themeChoice === "scroller" && <Text numberOfLines={1} style={styles.scrollerLabel}>{label}</Text>}
+        {theme === "scroller" && <Text numberOfLines={1} style={styles.scrollerLabel}>{label}</Text>}
       </NativeAnimatedPressable>
     );
   },
@@ -1070,7 +1073,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
       style={[
         styles.outerWrap,
         { paddingBottom: bottomPadding },
-        edgeBar && { bottom: 0, paddingHorizontal: 0, paddingBottom: 0, backgroundColor: "#000", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#ffffff14" },
+        edgeBar && { bottom: 0, paddingHorizontal: 0, paddingBottom: 0, backgroundColor: scroller && isLight ? SCROLLER_LIGHT_BAR : "#000", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#ffffff14" },
         hideStyle,
       ]}
       pointerEvents={draggedAway ? "none" : "box-none"}
@@ -1083,7 +1086,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
           skin ? { borderRadius: skin.barBorder.borderRadius } : isLight && !isMinimal && !tint ? LIGHT_BOTTOM_PILL_SHADOW : null,
           isLight && !skin && !isMinimal ? styles.noLegacyShadow : null,
           tint ? tint.dock : null,
-          edgeBar && { maxWidth: 540, borderRadius: 0, backgroundColor: "#000" },
+          edgeBar && { maxWidth: 540, borderRadius: 0, backgroundColor: scroller && isLight ? SCROLLER_LIGHT_BAR : "#000" },
         ]}
       >
         {!edgeBar && <NavPillSurface />}
@@ -1185,6 +1188,18 @@ const DOCK_SHADOW = Platform.select({
   ios: { shadowColor: "#000", shadowOffset: { width: 0, height: -10 }, shadowOpacity: 0.1, shadowRadius: 6 },
   default: {},
 });
+
+// Scroller Light's bar: written dark like every screen and turned white by the
+// light colour pass, which keeps pure black (a media well) as it is.
+const SCROLLER_LIGHT_BAR = "#030303";
+
+/** The accent darkened for a label on white: Scroller's lime is too pale to read there. */
+function accentInk(hex: string): string {
+  const n = parseInt(hex.replace("#", "").slice(0, 6), 16);
+  if (!Number.isFinite(n)) return hex;
+  const ch = (v: number) => Math.round(v * 0.38).toString(16).padStart(2, "0");
+  return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
+}
 
 const styles = StyleSheet.create({
   dock: {
