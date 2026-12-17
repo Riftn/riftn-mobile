@@ -34,6 +34,7 @@ import {
   type GamePlayer, type GratitudeCheck, type GratitudeGame, type GratitudeLevel,
 } from '../services/games.service';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
+import { personName } from "../libs/person-name";
 
 const PAGE_URL = `${WEBSITE_LINK}/arcade/gratitude`;
 const DAY_CHOICES = [1, 2, 3, 5, 7];
@@ -45,7 +46,7 @@ const INK = '#FFFFFF';
 const FILL = '#27272A';
 // Hex on purpose: the System Light tone pass flips hex greys, so these read in both tones.
 
-const nameOf = (p: GamePlayer | null | undefined) => (p ? p.displayName || (p.username ? `@${p.username}` : `${p.address.slice(0, 6)}…`) : '');
+const nameOf = (p: GamePlayer | null | undefined) => (p ? personName(p) : '');
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** "2d 4h", "5h 20m", "12m" until the deadline; "0:42" on quick games. */

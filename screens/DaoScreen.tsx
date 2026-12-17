@@ -44,7 +44,6 @@ import DaoProposals from "../components/Dao/DaoProposals";
 import {
   DAO_TREASURY_ADDRESS,
   daoTxUrl,
-  shortAddress,
   formatDhb,
   formatShare,
   type DaoContributor,
@@ -53,6 +52,7 @@ import {
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import WebPurchaseLink from "../components/common/WebPurchaseLink";
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
+import { personName, personHandle } from "../libs/person-name";
 
 const QUICK_AMOUNTS = [100, 1_000, 10_000];
 
@@ -75,8 +75,8 @@ function useContributorProfile(address: string) {
   const username: string | undefined = data?.username || undefined;
   return {
     avatar: getAvatarUrl(data?.avatarImageUrl, 32),
-    name: data?.displayName || username || shortAddress(address),
-    handle: username ? `@${username}` : shortAddress(address),
+    name: personName({ displayName: data?.displayName, username }),
+    handle: personHandle({ username }),
   };
 }
 

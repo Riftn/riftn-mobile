@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getAgentWelcomeLog, getAgentWelcomes, setAgentWelcome, type AgentWelcome, type AgentWelcomeList } from '../services/agent-welcome.service';
 import { useUserProfileSheet } from '../context/UserProfileSheetContext';
+import { personHandle, someone } from "../libs/person-name";
 
 export const AGENT_WELCOMES_KEY = ['agent-welcomes'] as const;
 
@@ -80,7 +81,7 @@ export function AgentWelcomePanel({ agentName }: { agentName: string }) {
         <Text style={styles.text}>
           <Text style={styles.muted}>{new Date(entry.at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · </Text>
           {t(`agents.welcome.${entry.status === 'done' ? entry.kind === 'follow' ? 'followed' : 'messaged' : entry.status}`)}{' '}
-          {entry.target.username ? `@${entry.target.username}` : entry.target.address.slice(0, 8)}
+          {personHandle(entry.target, someone())}
           {entry.reason ? <Text style={styles.muted}> · {entry.reason}</Text> : null}
         </Text>
       </Pressable>)}

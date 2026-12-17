@@ -17,7 +17,7 @@ import { PageEmpty } from "../page/PageKit";
 import { DeHubRefreshControl } from "../Feed/DeHubRefreshControl";
 import FractionTile from "./FractionTile";
 import SellerTrustBadge from "./SellerTrustBadge";
-import { fmt, padGrid, shortAddress } from "./fractionFormat";
+import { fmt, padGrid } from "./fractionFormat";
 import { cdnImage } from "../../libs/cdnImage";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { useTokenPrices } from "../../hooks/useStores";
@@ -31,6 +31,7 @@ import {
   type FractionSellerStats,
   type MarketSort,
 } from "../../hooks/useFractionMarket";
+import { PersonName } from "../../components/common/PersonName";
 
 interface Props {
   onOpenListing: (listing: FractionListing) => void;
@@ -75,7 +76,7 @@ const ListingTile = memo(function ListingTile({ item, mine, dhbUsd, stats, onOpe
       <View style={styles.inline}>
         <Icon name="Users" size={11} color="#808089" />
         <Text style={styles.creator} numberOfLines={1}>
-          {item.creator_username || shortAddress(item.seller_address)}
+          <PersonName address={item.seller_address} person={{ username: item.creator_username }} />
         </Text>
       </View>
       {free ? (

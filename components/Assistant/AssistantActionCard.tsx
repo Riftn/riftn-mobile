@@ -23,6 +23,7 @@ import {
   type AssistantActionPerson,
 } from '../../services/assistantActions.service';
 import { avatarRadius } from "../../libs/avatar-shape";
+import { personName, personHandle } from "../../libs/person-name";
 
 type Choice = PostReaction | 'fitting';
 
@@ -46,7 +47,7 @@ function Person({ person }: { person: AssistantActionPerson }) {
           <Text style={s.avatarText}>{(person.username || '?').slice(0, 2).toUpperCase()}</Text>
         </View>
       )}
-      <Text style={s.name} numberOfLines={1}>{person.username ? `@${person.username}` : `${person.address.slice(0, 6)}…`}</Text>
+      <Text style={s.name} numberOfLines={1}>{personHandle(person, personName(person))}</Text>
     </View>
   );
 }

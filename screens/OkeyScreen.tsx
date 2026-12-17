@@ -34,6 +34,7 @@ import {
 } from '../services/games.service';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
 import { avatarRadius } from "../libs/avatar-shape";
+import { personHandle } from "../libs/person-name";
 
 const PAGE_URL = `${WEBSITE_LINK}/arcade/okey`;
 const OPEN_POINTS = 101;
@@ -46,7 +47,7 @@ const AMBER = 'hsla(43, 96%, 56%, 1)';
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 const seatName = (s: OkeySeatView | undefined, empty: string) =>
-  !s ? empty : s.bot ? `${s.name ?? 'Bot'}` : s.name || (s.username ? `@${s.username}` : s.address ? `${s.address.slice(0, 6)}…` : empty);
+  !s ? empty : s.bot ? `${s.name ?? 'Bot'}` : s.name || personHandle(s, empty);
 
 function Btn({ label, onPress, disabled, icon, tone = 'dark', small }: { label: string; onPress: () => void; disabled?: boolean; icon?: string; tone?: 'white' | 'dark' | 'amber' | 'felt'; small?: boolean }) {
   const bg = tone === 'white' ? WHITE : tone === 'amber' ? 'hsla(45, 96%, 64%, 1)' : tone === 'felt' ? 'hsla(0, 0%, 0%, 0.3)' : 'hsla(240, 4%, 16%, 1)';

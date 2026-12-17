@@ -19,12 +19,10 @@ import {
   FilmReviewsUnavailableError,
 } from "../../services/film-reviews.service";
 import type { JustWatchTitleDetail, ObjectType } from "../../services/justwatch.service";
+import { PersonName } from "../../components/common/PersonName";
 
 const MAX_BODY = 4000;
 
-function shortAddress(address: string) {
-  return `${address.slice(0, 6)}…${address.slice(-4)}`;
-}
 
 function Stars({ value, size = 14, onRate }: { value: number; size?: number; onRate?: (n: number) => void }) {
   const { t } = useTranslation();
@@ -210,7 +208,7 @@ export default function FilmReviews({
       {others.map((review) => (
         <View key={review.id} style={styles.review}>
           <View style={styles.reviewHead}>
-            <Text style={styles.address}>{shortAddress(review.address)}</Text>
+            <Text style={styles.address}><PersonName address={review.address} /></Text>
             <Stars value={review.rating} size={12} />
           </View>
           {!!review.body && <Text style={styles.reviewBody}>{review.body}</Text>}

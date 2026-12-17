@@ -22,6 +22,7 @@ import {
   useRevokeDelegation,
 } from '../../hooks/useBadgeDelegations';
 import { badgeImageFor, truncateAddress } from '../../libs';
+import { someone } from "../../libs/person-name";
 
 interface LendBadgeSheetProps {
   visible: boolean;
@@ -59,7 +60,7 @@ const LendBadgeSheet: React.FC<LendBadgeSheetProps> = ({
   const lentToThem = data?.granted.find(entry => entry.address.toLowerCase() === target) ?? null;
   const slotsFree = data ? Math.max(0, data.slots - data.slotsUsed) : 0;
   const canGrant = Boolean(data?.grantableTier) && slotsFree > 0;
-  const who = displayName || truncateAddress(address || '', 6, 4);
+  const who = displayName || someone();
 
   const source = badgeImageFor(lentToThem?.tier || tier || '');
 

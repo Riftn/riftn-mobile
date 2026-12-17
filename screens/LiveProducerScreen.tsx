@@ -76,6 +76,7 @@ import { useStreamerProgress } from "../hooks/useStreamerProgress";
 import { useGateToHome } from "../hooks/useGateToHome";
 import { appLocale } from "../libs/date.util";
 import { translateCopy as _translateCopy } from "../i18n/copy";
+import { personName } from "../libs/person-name";
 
 type RouteParams = {
   streamId?: string;
@@ -732,7 +733,7 @@ const LiveProducerScreen: React.FC = () => {
         meta: {
           kind: "pointsGift",
           pointsAmount: amount,
-          recipientName: g.to?.displayName || g.to?.username || String(g.to?.address || "").slice(0, 6),
+          recipientName: personName(g.to),
           username: g.from?.displayName || g.from?.username,
           avatarImageUrl: g.from?.avatarImageUrl,
         },

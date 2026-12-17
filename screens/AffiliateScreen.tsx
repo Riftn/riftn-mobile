@@ -76,6 +76,7 @@ import { formatCount } from "../libs/format-count";
 import { useAppTheme } from "../context/ThemeContext";
 import { minimalRow } from "../theme/minimal";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import { personName, someone } from "../libs/person-name";
 
 const AFFILIATES_PAGE_SIZE = 12;
 
@@ -196,7 +197,7 @@ const AffiliateRow: React.FC<{ entry: AffiliateReferralEntry; profile?: AccountS
   const { isMinimal } = useAppTheme();
 
   const username = profile?.username || null;
-  const name = profile?.displayName || username || truncateAddress(entry.address);
+  const name = personName({ displayName: profile?.displayName, username });
   const joined = formatReferralDate(entry.createdAt);
 
   return (
@@ -214,7 +215,7 @@ const AffiliateRow: React.FC<{ entry: AffiliateReferralEntry; profile?: AccountS
           {name}
         </Text>
         <Text style={styles.rowSub} numberOfLines={1}>
-          {username ? `@${username}` : truncateAddress(entry.address)}
+          {username ? `@${username}` : ''}
           {joined ? t("affiliate.joinedOn", { date: joined }) : ""}
           {entry.subId ? ` · sub=${entry.subId}` : ''}
         </Text>
@@ -281,7 +282,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
       const request = ++requestId.current;
       if (!statsRef.current) setLoading(true);
       try {
-        const fallbackName = `${wallet.slice(0, 6)}…${wallet.slice(-4)}`;
+        const fallbackName = someone();
         const s = await loadAffiliateStats(wallet, displayName ?? fallbackName);
         if (request !== requestId.current) return;
         setStats(s);

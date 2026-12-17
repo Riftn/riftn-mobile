@@ -18,7 +18,6 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import { usersSearch } from "../../services/user.service";
 import { useDebounceCallback } from "../../hooks/useDebounceCallback";
-import { truncateAddress } from "../../libs/strings.util";
 import Avatar from "../common/Avatar";
 import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
@@ -39,6 +38,7 @@ import { sendCommunityLine } from "../../services/dm/bulk-reply";
 import { useChatPrefs } from "../../hooks/useChatPrefs";
 import { chatsFromMemberships, communityKindOf } from "../../libs/community-kinds";
 import type { Community } from "../../types/community";
+import { personName } from "../../libs/person-name";
 
 /** Someone found by name who may not be in the inbox yet. */
 type Person = {
@@ -312,7 +312,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
       onClose();
       navigation.navigate(ScreenNames.Chat as never, {
         targetAddress: addr,
-        title: person.displayName || person.username || truncateAddress(addr),
+        title: personName(person),
         targetUser: person,
         sharedText: message ? `${message}\n${postUrl}` : postUrl,
       } as never);
@@ -322,7 +322,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
 
   const renderPerson = useCallback(
     (person: Person) => {
-      const name = person.displayName || person.username || truncateAddress(addrOf(person));
+      const name = personName(person);
       const avatar = getAvatarUrl(person.avatarImageUrl);
       const badgeImg = getBadgeUrlFor(person as any);
       return (

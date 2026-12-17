@@ -52,6 +52,7 @@ import {
 import { PackCover } from "../components/packs/PackPickerParts";
 import { KitButton, PageEmpty, PageSection } from "../components/page/PageKit";
 import { packErrorMessage, usePackWallet, usePacksNavigation } from "../components/packs/PackGate";
+import { usePersonName } from "../hooks/usePersonName";
 
 const KIND_LABEL: Record<PackKind, string> = {
   emoji: "creatorPacks.kind.emoji",
@@ -81,6 +82,7 @@ export default function PackScreen() {
   const invalidate = useInvalidatePacks();
 
   const { data: pack, isLoading } = usePackBySlug(slug);
+  const ownerName = usePersonName(pack?.owner);
   const items = usePackItems(pack ? [pack] : undefined);
   const saved = useSavedPacks(wallet);
   const isOwner = !!pack && !!wallet && pack.owner === wallet;
@@ -320,7 +322,7 @@ export default function PackScreen() {
               {kindLabel} · {t("creatorPacks.itemCount", { count: pack.item_count })} ·{" "}
               {t("creatorPacks.saveCount", { count: pack.save_count })}
             </Text>
-            <Text style={styles.metaSmall}>{t("creatorPacks.by", { owner: shortAddress(pack.owner) })}</Text>
+            <Text style={styles.metaSmall}>{t("creatorPacks.by", { owner: ownerName })}</Text>
           </View>
         </View>
 

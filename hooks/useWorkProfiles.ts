@@ -14,6 +14,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getAccount } from "../services/user.service";
 import { getAvatarUrl } from "../libs/misc";
+import { someone } from "../libs/person-name";
 
 export interface WorkProfile {
   username?: string;
@@ -49,7 +50,7 @@ export function workProfileName(
     return profile.displayName || profile.username!;
   }
   if (!wallet) return "anon";
-  return wallet.length > 12 ? `${wallet.slice(0, 6)}…${wallet.slice(-4)}` : wallet;
+  return someone();
 }
 
 /**

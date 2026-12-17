@@ -14,6 +14,7 @@ import { setting } from "../../libs/live-overlay/registry";
 import type { OverlaySubathon } from "../../libs/live-overlay/types";
 
 import { formatCount } from '../../libs/format-count';
+import { personName } from "../../libs/person-name";
 export interface SubathonState {
   running: boolean;
   endsAt: string | null;
@@ -147,7 +148,7 @@ export function PointsBoard({ settings, box }: { settings: Record<string, unknow
         <ListRow key={r.address} row={row} first={i === 0}>
           <Medal place={i + 1} size={row * 0.42} />
           <Text numberOfLines={1} style={{ flex: 1, color: "#fff", fontWeight: "600", fontSize: row * 0.4 }}>
-            {r.displayName || r.username || `${r.address.slice(0, 6)}…`}
+            {personName(r)}
           </Text>
           <Text style={{ color: "#fff", fontWeight: "800", fontSize: row * 0.4, fontVariant: ["tabular-nums"] }}>
             {t("liveOverlay.points", { count: r.points, formatted: formatCount(r.points) })}

@@ -142,6 +142,7 @@ import { useOpenSignIn } from "../hooks/useOpenSignIn";
 
 import { formatCount } from '../libs/format-count';
 import { BoldText } from "../libs/bold-markup";
+import { personHandle, someone } from "../libs/person-name";
 const TITLE_MAX = 100;
 const DEVICE_MAX = 300;
 
@@ -1487,7 +1488,7 @@ function FeatureRequestsBoard() {
           >
             <Icon name={person ? "X" : "User"} size={13} color={person ? "#FFFFFF" : "#A1A1AA"} />
             <Text numberOfLines={1} style={[styles.chipText, { flexShrink: 1 }, !!person && styles.chipTextActive]}>
-              {person ? (person.username ? `@${person.username}` : `${person.wallet.slice(0, 6)}…`) : t("features.byPerson", "By person")}
+              {person ? personHandle(person, someone()) : t("features.byPerson", "By person")}
             </Text>
           </Pressable>
         <ScrollView

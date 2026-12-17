@@ -17,6 +17,7 @@ import WhenOpened from "../ui/WhenOpened";
 
 import type { TranslateToggle } from "../ui/TranslateButton";
 import type { MessageLayout } from "../Chat/measureMessageRow";
+import { personName } from "../../libs/person-name";
 export type { MessageLayout } from "../Chat/measureMessageRow";
 
 interface LiveChatContextMenuProps {
@@ -269,7 +270,7 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
   return (
     <>
       <HoldSheet
-        preview={{ sender: message.sender?.displayName || message.sender?.username || message.senderAddress?.slice(0, 8), text: message.messageType === "gif" ? "GIF"
+        preview={{ sender: personName(message.sender), text: message.messageType === "gif" ? "GIF"
           : message.messageType === "audio" || message.messageType === "voice" ? t("dm.voiceNote")
           : message.messageType === "media" ? t("dm.mediaEmoji") : message.content }}
         visible

@@ -46,6 +46,7 @@ import { useNavigation } from "@react-navigation/native";
 import { ThemeIcon, useKitColors } from "../page/PageKit";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { useAppTheme } from "../../context/ThemeContext";
+import { personName } from "../../libs/person-name";
 
 const formatTime = (iso: string): string => formatClockTime(new Date(iso));
 
@@ -190,7 +191,7 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
   const avatarUrl = getAvatarUrl(sender?.avatarUrl || "");
   const displayName = isAssistant
     ? ASSISTANT_USERNAME
-    : sender?.displayName || sender?.username || message.senderAddress?.slice(0, 8) || t("liveChat.anon");
+    : personName(sender, t("liveChat.anon"));
   const badgeImg = isAssistant ? null : getBadgeUrlFor(sender);
   const isMod = sender?.isModerator && !isAssistant;
   // A touch more air between the name and the badge than the app-wide 3pt:
@@ -390,7 +391,6 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
                 {message.replyTo?.senderUsername ||
                   message.replyTo?.sender?.displayName ||
                   message.replyTo?.sender?.username ||
-                  message.replyToSenderAddress?.slice(0, 8) ||
                   _copy("copy.04f8996da763", { defaultValue: "user" })}
               </Text>
               <Text className="text-white/50" style={{ fontSize: 12.5 * textScale, lineHeight: Math.round(17 * textScale) }} numberOfLines={2}>

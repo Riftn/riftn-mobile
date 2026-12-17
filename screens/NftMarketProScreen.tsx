@@ -35,6 +35,7 @@ import {
   useDesk, useRankings, useRiftnRow, useTape, useWatchlist,
   type Lot, type ProBoard, type ProPeriod, type Ranked, type TapeKind,
 } from "../libs/market/proMarket";
+import { PersonName } from "../components/common/PersonName";
 
 type Tab = "collections" | "riftn" | "activity";
 const ROW_H = 58;
@@ -592,7 +593,7 @@ function Tape({ active }: { active: boolean }) {
             <Text numberOfLines={1} style={[styles.sub, { color: c.muted2 }]}>
               <Text style={{ color: tint[k] }}>{label[k]}</Text>
               {" · "}
-              {e.actor.username ? `@${e.actor.username}` : `${e.actor.address.slice(0, 6)}…`}
+              <PersonName handle address={e.actor.address} person={e.actor} />
             </Text>
           </View>
           <View style={styles.right}>

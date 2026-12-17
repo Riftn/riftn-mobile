@@ -24,6 +24,7 @@ import EarningsDashboard from "./EarningsDashboard";
 import AudienceWeeks from "./AudienceWeeks";
 import { asReaction, reactionMeta } from "../../../libs/reactions";
 import { BadgeBreakdown, SplitBar, StatTile, StatsCard, TileGrid, VsUsual, fmt, fmtDuration, s } from "./StatsParts";
+import { personName } from "../../../libs/person-name";
 
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 const HOURS = ["00", "03", "06", "09", "12", "15", "18", "21"];
@@ -487,7 +488,7 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
       {show("earnings") && money.topSupporters.length ? (
         <StatsCard title={t("postStats.topSupporters")} aside={`${fmt(money.tips)} ${tokenLabel()}`}>
           {money.topSupporters.map((p) => {
-            const name = p.displayName || p.username || `${p.address.slice(0, 6)}…`;
+            const name = personName(p);
             return (
               <View key={p.address} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                 <Avatar uri={getAvatarUrl(p.avatarImageUrl)} size={28} name={name} />

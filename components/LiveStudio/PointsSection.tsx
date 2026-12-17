@@ -11,6 +11,7 @@ import { getAvatarUrl } from "../../libs/misc";
 import { getPointsBoard } from "../../services/live.service";
 
 import { formatCount } from '../../libs/format-count';
+import { personName } from "../../libs/person-name";
 
 // Memoised: the studio screen re-renders on every drag frame and key typed in
 // its overlay editor, and this section's props do not change with those.
@@ -35,7 +36,7 @@ export const PointsSection = React.memo(function PointsSection({ address }: { ad
             <Text className="text-theme-neutrals-500 text-sm w-5 text-center">{i + 1}</Text>
             <Avatar uri={getAvatarUrl(r.avatarImageUrl, 28)} size={28} name={r.displayName || r.username} />
             <Text className="text-white text-sm flex-1" numberOfLines={1}>
-              {r.displayName || r.username || `${r.address.slice(0, 6)}…`}
+              {personName(r)}
             </Text>
             <Text className="text-theme-neutrals-300 text-sm">{t("liveOverlay.points", { count: r.points, formatted: formatCount(r.points) })}</Text>
           </View>

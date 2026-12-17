@@ -36,6 +36,7 @@ import { BoldText, stripBold } from "../../libs/bold-markup";
 import { getActivityShelfPreferences, useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
 import { ActivityShelfMenu, type ActivityTarget } from "../Stories/ActivityShelfMenu";
 import { avatarRadius } from "../../libs/avatar-shape";
+import { personName } from "../../libs/person-name";
 
 export const NOTES_QUERY_KEY = ["dm-notes"] as const;
 
@@ -48,7 +49,7 @@ function useVisibleNotes(enabled = true) {
   return React.useMemo(() => data ? { ...data, notes: visibleNotes(data.notes, dismissed) } : undefined, [data, dismissed]);
 }
 
-const nameOf = (a: StoryAuthor) => a.displayName || a.username || `${a.address.slice(0, 6)}…`;
+const nameOf = (a: StoryAuthor) => personName(a);
 /**
  * Note colours follow the theme: on System Light the ink goes dark and the
  * chip material goes to a faint ink wash, so nothing is white on white.

@@ -18,6 +18,7 @@ import { formatStreamDuration, getLastEndedStreamId, getStreamRecap, type Stream
 
 import { formatCount } from '../../libs/format-count';
 import BroadcasterViewersSheet from "../LiveProducer/BroadcasterViewersSheet";
+import { personName } from "../../libs/person-name";
 interface Props {
   address: string | null | undefined;
   /** A stream to recap instead, e.g. the one just ended. */
@@ -120,7 +121,7 @@ export const RecapSection = React.memo(function RecapSection({ address, streamId
               <Text className="text-theme-neutrals-500 text-sm w-4 text-center">{i + 1}</Text>
               <Avatar uri={getAvatarUrl(p.avatarImageUrl, 28)} size={28} name={p.displayName || p.username} />
               <Text className="text-white text-sm flex-1" numberOfLines={1}>
-                {p.displayName || p.username || `${p.address.slice(0, 6)}…`}
+                {personName(p)}
               </Text>
               <Text className="text-theme-neutrals-300 text-sm">{`${whole(p.total)} ${tokenLabel()}`}</Text>
             </View>

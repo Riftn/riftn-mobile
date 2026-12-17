@@ -21,6 +21,7 @@ import { hideLineForMe } from "../../libs/public-chat-hidden";
 import { addStreamModerator, banFromStreams, timeOutInStream } from "../../services/livechat.service";
 import type { ChatHoldLayout } from "../LiveViewer/LiveViewerChat";
 import type { ProducerChatActivity } from "./ProducerFloatingChat";
+import { someone } from "../../libs/person-name";
 
 const QUICK = ["\u{1F525}", "❤️", "\u{1F602}", "\u{1F440}", "\u{1F4AF}", "\u{1F64C}"];
 
@@ -108,7 +109,7 @@ export default function ProducerChatHold({ held, onClose, me, tokenId, reactions
   return (
     <>
       <HoldSheet
-        preview={{ sender: name || address.slice(0, 8), text: held?.activity.meta?.gifUrl ? "GIF" : text }}
+        preview={{ sender: name || someone(), text: held?.activity.meta?.gifUrl ? "GIF" : text }}
         inline={Platform.OS === "android"}
         keyboardInset="auto"
         visible={!!held && !!id}

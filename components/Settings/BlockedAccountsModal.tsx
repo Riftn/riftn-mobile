@@ -8,8 +8,8 @@ import Avatar from '../common/Avatar';
 import ConfirmBlockModal from '../common/ConfirmBlockModal';
 import { getBlockList, unblockUser, type BlockListItem } from '../../services/block.service';
 import { getAvatarUrl } from '../../libs/misc';
-import { truncateAddress } from '../../libs/strings.util';
 import { toastSuccess, toastError } from '../../libs';
+import { personName } from "../../libs/person-name";
 
 export type BlockedAccountsModalProps = {
   visible: boolean;
@@ -95,7 +95,7 @@ const BlockedAccountsModal: React.FC<BlockedAccountsModalProps> = ({ visible, on
       await unblockUser(unblockTarget.address);
       // Remove from local list
       setItems(prev => prev.filter(i => i.address !== unblockTarget.address));
-      toastSuccess(t('settings.unblockedUser', { name: unblockTarget.displayName || unblockTarget.username || truncateAddress(unblockTarget.address, 4, 4) }));
+      toastSuccess(t('settings.unblockedUser', { name: personName(unblockTarget) }));
     } catch (e) {
       console.error('[BlockedAccountsModal] unblock error', e);
       toastError(t('settings.failedUnblock'));
@@ -107,7 +107,7 @@ const BlockedAccountsModal: React.FC<BlockedAccountsModalProps> = ({ visible, on
 
   const renderItem = useCallback(({ item }: ListRenderItemInfo<BlockListItem>) => {
     const avatar = getAvatarUrl(item.avatarImageUrl || '');
-    const label = item.displayName || item.username || truncateAddress(item.address, 5, 5);
+    const label = personName(item);
 
     return (
       <View className="px-4 py-3 border-b border-theme-neutrals-800 flex-row items-center">
@@ -199,7 +199,7 @@ const BlockedAccountsModal: React.FC<BlockedAccountsModalProps> = ({ visible, on
       <ConfirmBlockModal
         visible={!!unblockTarget}
         mode="unblock"
-        targetLabel={unblockTarget?.displayName || unblockTarget?.username || (unblockTarget ? truncateAddress(unblockTarget.address, 4, 4) : '')}
+        targetLabel={unblockTarget ? personName(unblockTarget) : ''}
         onConfirm={handleConfirmUnblock}
         onCancel={closeConfirm}
         loading={unblockLoading}

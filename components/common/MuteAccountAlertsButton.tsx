@@ -5,6 +5,7 @@ import type { StoredProfile } from '../../libs/profiles';
 import { toastSuccess } from '../../libs/toast';
 import { setAccountMuted, useAccountMuted } from '../../services/push/device-accounts';
 import Icon from '../ui/Icon';
+import { personName, personHandle } from "../../libs/person-name";
 
 /**
  * Bell beside an account in the switcher: every signed-in account sends its
@@ -16,7 +17,7 @@ export default function MuteAccountAlertsButton({ profile, disabled }: {
 }) {
   const { t } = useTranslation();
   const muted = useAccountMuted(profile.address);
-  const name = profile.username ? `@${profile.username}` : profile.name || profile.address.slice(0, 8);
+  const name = personHandle(profile, personName(profile));
 
   const toggle = () => {
     setAccountMuted(profile.address, !muted);

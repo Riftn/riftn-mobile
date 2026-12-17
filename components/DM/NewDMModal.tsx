@@ -26,7 +26,6 @@ import { getFollowList, usersSearch } from "../../services/user.service";
 import { useDebounceCallback } from "../../hooks/useDebounceCallback";
 import Avatar from "../common/Avatar";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
-import { truncateAddress } from "../../libs/strings.util";
 import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import { useDM } from "../../hooks/useDM";
@@ -35,13 +34,14 @@ import { isAuthorBlocked, useBlockedAuthorsVersion } from "../../libs/blocked-au
 import { rankNewMessageSuggestions } from "../../libs/new-message-suggestions";
 import { FIELD_TEXT } from "../../theme/inputs";
 import { useTranslation } from "react-i18next";
+import { personName } from "../../libs/person-name";
 
 type Person = Partial<User> & { address?: string; followsYou?: boolean; followedAt?: string; followers?: number };
 
 const addrOf = (u: Person | undefined | null) =>
   String((u as any)?.walletAddress || (u as any)?.address || "").toLowerCase();
 const nameOf = (u: Person) =>
-  (u as any).displayName || (u as any).username || truncateAddress(addrOf(u));
+  personName(u as any);
 
 const MATCH_LIST_CONTENT = { paddingHorizontal: 12, paddingTop: 8, paddingBottom: 24 } as const;
 

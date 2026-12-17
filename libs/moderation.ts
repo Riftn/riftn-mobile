@@ -6,6 +6,7 @@
  */
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "./api.client";
+import { personName as nameOf } from "../libs/person-name";
 
 const BASE = "/decentralized-moderation";
 
@@ -166,5 +167,5 @@ export function useFileAppeal() {
 }
 
 export function personName(p: ModerationPerson): string {
-  return p.displayName || (p.username ? `@${p.username}` : `${p.address.slice(0, 6)}…${p.address.slice(-4)}`);
+  return nameOf(p);
 }

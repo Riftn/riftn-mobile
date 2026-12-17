@@ -12,6 +12,7 @@ import Avatar from "../common/Avatar";
 import { InlineEmoji } from "../common/EmojiText";
 import { getAvatarUrl } from "../../libs/misc";
 import { getAccountSummaries, type AccountSummary } from "../../services/user.service";
+import { personName } from "../../libs/person-name";
 
 export function ChatReactorsSheet({
   reactions,
@@ -75,7 +76,7 @@ export function ChatReactorsSheet({
                 </View>
                 {who.map((address) => {
                   const p = profiles[address.toLowerCase()];
-                  const name = p?.displayName || p?.username || `${address.slice(0, 6)}…${address.slice(-4)}`;
+                  const name = personName(p);
                   return (
                     <Pressable
                       key={address}
