@@ -24,6 +24,8 @@ import { FractionArt } from "../components/Fractions/FractionTile";
 import { TokenAmount } from "../components/common/TokenAmount";
 import { DayStepper } from "../components/Post/stats/ReachSources";
 import { ChartChange, CompareToggle, TrendChart } from "../components/charts/TrendChart";
+import AudienceWeeks from "../components/Post/stats/AudienceWeeks";
+import { getMyAudience } from "../services/post-stats.service";
 import { useAuthState } from "../context/AuthContext";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { formatCount } from "../libs/format-count";
@@ -44,7 +46,7 @@ import {
 
 type Preset = "today" | "yesterday" | "7" | "30" | "90" | "month" | "year" | "all" | "custom";
 const PRESETS: Preset[] = ["today", "yesterday", "7", "30", "90", "month", "year", "all", "custom"];
-type Tab = "overview" | "sources" | "posts" | "transactions";
+type Tab = "overview" | "sources" | "posts" | "transactions" | "audience";
 const CHART_HEIGHT = 140;
 const MUTED = "#A1A1AA";
 
@@ -395,6 +397,37 @@ function Transactions({ range, tz, source, setSource }: { range: EarningsRangeQu
   );
 }
 
+/** Who watched your posts, week by week. Has its own weeks, so no range picker. */
+function Audience({ tz, enabled }: { tz: string; enabled: boolean }) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const q = useQuery({
+    queryKey: ["my-audience", tz],
+    queryFn: () => getMyAudience(tz),
+    enabled,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+  return (
+    <ScrollView
+      contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: 4 }}
+      showsVerticalScrollIndicator={false}
+      refreshControl={<DeHubRefreshControl refreshing={q.isRefetching} onRefresh={q.refetch} tintColor={theme.colors.accent} />}
+    >
+      <PageSection
+        title={t("audienceWeeks.title")}
+        action={q.data?.weeks?.length ? <Text style={styles.rowMeta}>{t("audienceWeeks.last7")}</Text> : undefined}
+      >
+        {q.isLoading ? (
+          <View style={styles.center}><DeHubLoader size={56} /></View>
+        ) : (
+          <AudienceWeeks data={q.data} failed={q.isError} onRetry={() => void q.refetch()} />
+        )}
+      </PageSection>
+    </ScrollView>
+  );
+}
+
 export default function EarningsScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -449,6 +482,7 @@ export default function EarningsScreen() {
     { id: "sources" as const, label: t("earnings.tabSources", { defaultValue: "Sources" }) },
     { id: "posts" as const, label: t("earnings.tabPosts", { defaultValue: "Posts" }) },
     { id: "transactions" as const, label: t("earnings.tabTransactions", { defaultValue: "Transactions" }) },
+    { id: "audience" as const, label: t("postStats.audience") },
   ];
   const today = localDay(new Date());
 
@@ -461,6 +495,8 @@ export default function EarningsScreen() {
         action={<KitButton label={t("myWeek.signInAction", { defaultValue: "Sign in" })} onPress={() => openSignIn()} />}
       />
     );
+  } else if (tab === "audience") {
+    body = <Audience tz={tz} enabled={!!isSignedIn} />;
   } else {
     body = (
       <ScrollView

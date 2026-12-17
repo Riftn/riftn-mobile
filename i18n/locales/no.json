@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Publikum per uke", "last7": "siste 7 dager", "new": "Nye", "returning": "Tilbakevendende", "regular": "Faste", "followers": "Følgere", "followersShare": "{{pct}}% av seerne", "perWeek": "Seere per uke", "howCounted": "Nye: ser innleggene dine for første gang. Tilbakevendende: har sett dem før. Faste: så i 3 av de siste 4 ukene. Følgere: seere som følger deg. Kun innloggede seere.", "soonTitle": "Publikum per uke kommer snart", "soonBody": "Nye, tilbakevendende og faste seere og følgere vises her uke for uke.", "empty": "Ingen innloggede seere i disse ukene ennå.", "loadFailed": "Kunne ikke laste inn publikummet ditt"},
   "freeImages": {"coverCredit": "Forsidebilde: {{creator}}, {{license}}, via {{source}}", "coverNote": "Gratis bilder fra nettet. Når eieren ber om kreditering, legges den til på slutten av artikkelen din."},
   "textFeed": {"searchPlaceholder": "Søk i tekstinnlegg"},
   "charts": {"noPrevious": "Ikke nok historikk til å sammenligne dette tidsrommet", "total": "Totalt", "previous": "Forrige periode", "change": "{{abs}} ({{pct}}%) mot forrige periode", "compare": "Sammenlign med forrige periode"},

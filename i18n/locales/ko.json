@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "주별 시청자", "last7": "최근 7일", "new": "신규", "returning": "재방문", "regular": "단골", "followers": "팔로워", "followersShare": "시청자의 {{pct}}%", "perWeek": "주간 시청자", "howCounted": "신규: 내 게시물을 처음 본 사람. 재방문: 이전에 본 적 있는 사람. 단골: 최근 4주 중 3주 동안 시청한 사람. 팔로워: 나를 팔로우하는 시청자. 로그인한 시청자만 집계됩니다.", "soonTitle": "주별 시청자 기능이 곧 제공됩니다", "soonBody": "신규, 재방문, 단골 시청자와 팔로워가 여기에 주별로 표시됩니다.", "empty": "이 기간에는 아직 로그인한 시청자가 없습니다.", "loadFailed": "시청자 정보를 불러오지 못했습니다"},
   "freeImages": {"coverCredit": "커버 사진: {{creator}}, {{license}}, 출처 {{source}}", "coverNote": "웹에서 무료로 사용할 수 있는 사진입니다. 소유자가 출처 표기를 요청하면 글 끝에 추가됩니다."},
   "textFeed": {"searchPlaceholder": "텍스트 게시물 검색"},
   "charts": {"noPrevious": "이 기간을 비교할 기록이 충분하지 않습니다", "total": "합계", "previous": "이전 기간", "change": "이전 기간 대비 {{abs}} ({{pct}}%)", "compare": "이전 기간과 비교"},
