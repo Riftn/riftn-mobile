@@ -3,6 +3,8 @@ import { act, create, ReactTestRenderer } from 'react-test-renderer';
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({ Pressable: 'Pressable', StyleSheet: { create: (styles: unknown) => styles } }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
+jest.mock('../../components/ui/NavPillSurface', () => ({ __esModule: true, default: 'NavPillSurface', NAV_PILL_RADIUS: 22 }));
+jest.mock('../../navigation/tabBarLayout', () => ({ TAB_BAR_PILL_HEIGHT: 56 }));
 jest.mock('../../context/StageContext', () => ({ useStages: () => mockStage }));
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ colors: { foreground: '#fff', background: '#000' } }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));

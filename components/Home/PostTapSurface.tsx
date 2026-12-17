@@ -1,9 +1,10 @@
 import React, { memo, useEffect, useRef, useState } from "react";
 import { Pressable, Text, View, type GestureResponderEvent, type StyleProp, type ViewStyle } from "react-native";
-import { showTapBurst } from "../../libs/tap-reaction-layer";
+import { doubleTapReaction, showTapBurst, type TapBurstReaction } from "../../libs/tap-reaction-layer";
+import { reactionMeta } from "../../libs/reactions";
 import { TAP_GESTURE_WINDOW_MS, TAP_REACTION_RESOLUTION_MS } from "../../libs/tap-gesture";
 
-/** A tap anywhere on the media waits a moment for a second one: two taps like, three love. */
+/** A tap anywhere on the media waits a moment for a second one: two taps send your double tap reaction, three love. */
 function PostTapSurface({ children, onPress, onHold, onHoldEnd, holdDelayMs = 450, onReaction, style, resetKey, onPressIntent, accessibilityLabel, immediatePress = false }: {
   children: React.ReactNode;
   onPress?: () => void;
@@ -16,7 +17,7 @@ function PostTapSurface({ children, onPress, onHold, onHoldEnd, holdDelayMs = 45
   accessibilityLabel?: string;
   /** Navigating captions open on the first tap; media retain multi-tap reactions. */
   immediatePress?: boolean;
-  onReaction: (reaction: "like" | "love") => void;
+  onReaction: (reaction: TapBurstReaction) => void;
   style?: StyleProp<ViewStyle>;
   /** Which post this is, for a list that reuses one card for another. */
   resetKey?: string;
@@ -29,7 +30,7 @@ function PostTapSurface({ children, onPress, onHold, onHoldEnd, holdDelayMs = 45
   const moved = useRef(false);
   const callbacks = useRef({ onPress, onReaction });
   callbacks.current = { onPress, onReaction };
-  const [feedback, setFeedback] = useState<"like" | "love" | null>(null);
+  const [feedback, setFeedback] = useState<TapBurstReaction | null>(null);
   const reset = () => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
@@ -44,7 +45,7 @@ function PostTapSurface({ children, onPress, onHold, onHoldEnd, holdDelayMs = 45
     if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
     setFeedback(null);
   }, [resetKey]);
-  const showFeedback = (reaction: "like" | "love", at?: { x: number; y: number }) => {
+  const showFeedback = (reaction: TapBurstReaction, at?: { x: number; y: number }) => {
     // The root layer floats it over the card edge and bars; the centred emoji
     // below is only the fallback when that layer is not mounted.
     if (at && showTapBurst(reaction, at.x, at.y)) return;
@@ -96,8 +97,9 @@ function PostTapSurface({ children, onPress, onHold, onHoldEnd, holdDelayMs = 45
           onPressIntent?.();
           timer.current = setTimeout(() => { reset(); callbacks.current.onPress?.(); }, TAP_GESTURE_WINDOW_MS);
         } else if (count.current === 2) {
-          showFeedback("like", { x: pageX, y: pageY });
-          timer.current = setTimeout(() => { reset(); callbacks.current.onReaction("like"); }, TAP_REACTION_RESOLUTION_MS);
+          const reaction = doubleTapReaction();
+          showFeedback(reaction, { x: pageX, y: pageY });
+          timer.current = setTimeout(() => { reset(); callbacks.current.onReaction(reaction); }, TAP_REACTION_RESOLUTION_MS);
         } else {
           reset();
           showFeedback("love", { x: pageX, y: pageY });
@@ -108,7 +110,7 @@ function PostTapSurface({ children, onPress, onHold, onHoldEnd, holdDelayMs = 45
       {children}
       {feedback && (
         <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0, alignItems: "center", justifyContent: "center" }}>
-          <Text style={{ fontSize: 54 }}>{feedback === "love" ? "❤️" : "👍"}</Text>
+          <Text style={{ fontSize: 54 }}>{reactionMeta(feedback).emoji}</Text>
         </View>
       )}
     </Pressable>

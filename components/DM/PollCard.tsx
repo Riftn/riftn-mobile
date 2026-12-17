@@ -13,6 +13,8 @@ interface PollCardProps {
   pollOwnerAddress?: string;
   /** Translate the question and options into the reader's language. Off for private (direct message) polls. */
   autoTranslate?: boolean;
+  /** Whether the post around the poll is showing its translation; the poll follows it. */
+  postTranslated?: boolean;
 }
 
 const PollCard: React.FC<PollCardProps> = (props) => {
@@ -21,13 +23,13 @@ const PollCard: React.FC<PollCardProps> = (props) => {
   return <PollCardForViewer key={`${myAddress}:${props.tokenId}`} {...props} myAddress={myAddress} />;
 };
 
-const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ tokenId, pollOwnerAddress, autoTranslate = true, myAddress }) => {
+const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ tokenId, pollOwnerAddress, autoTranslate = true, postTranslated, myAddress }) => {
   const { t, i18n } = useTranslation();
   const { poll, loading, refetch } = usePoll(tokenId);
   const { vote, loading: voting } = useVoteOnPoll();
   const { removeVote, loading: removing } = useRemovePollVote();
   const { closePoll, loading: closing } = useClosePoll();
-  const translatedPoll = usePollTranslation(tokenId, poll?.question, poll?.options, autoTranslate && !!poll);
+  const translatedPoll = usePollTranslation(tokenId, poll?.question, poll?.options, autoTranslate && !!poll, postTranslated);
 
   const [selectedIndexes, setSelectedIndexes] = useState<number[]>([]);
   const [localVotedIndexes, setLocalVotedIndexes] = useState<number[] | null>(null);

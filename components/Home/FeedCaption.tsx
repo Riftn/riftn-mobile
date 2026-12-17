@@ -17,7 +17,7 @@ import { openCategoryFeed } from "../../libs/openCategoryFeed";
 import { expandEmojiTokens } from "../common/EmojiText";
 import { postRunStyle } from "../common/PostTextFormatting";
 import { createPostAcronymRegex, createPostLinkRegex, postTextRuns, stripPostAcronyms, stripPostLinks } from "../../libs/post-text-format";
-import { LINK_EMOJI, LinkGlyph } from "../common/LinkEmoji";
+import { INLINE_ICON_SAFE, LINK_EMOJI, LinkGlyph } from "../common/LinkEmoji";
 import { getActiveTheme, LIGHT_INK } from "../../theme/colors";
 import { useAppTheme } from "../../context/ThemeContext";
 import { getThemeSkin, MONO_TEXT } from "../../theme/skins";
@@ -363,7 +363,9 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
               accessibilityLabel={seg.url}
               suppressHighlighting
             >
-              {icon ? <LinkGlyph size={Math.round(fontSize * 1.05)} /> : seg.value}
+              {/* iOS misplaces an inline icon in a caption cut short by "see more"
+                  (it jumped to the line start above the words); the 🔗 flows as text. */}
+              {icon ? (INLINE_ICON_SAFE ? <LinkGlyph size={Math.round(fontSize * 1.05)} /> : LINK_EMOJI) : seg.value}
             </Text>
           );
         }

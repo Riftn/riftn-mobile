@@ -3147,6 +3147,8 @@
     "postCount_other": "{{count}} 件の投稿"
   },
   "settings": {
+    "doubleTapReactionDesc": "投稿をダブルタップするとこれを送信します。長押しで別のリアクションを選べます。",
+    "doubleTapReaction": "ダブルタップでリアクション",
     "loginLook": {
       "title": "サインイン画面",
       "desc": "この端末のサインイン画面で、Riftn のロゴとスローガンがどう動くか。",
@@ -8350,6 +8352,7 @@
     "failed": "アカウントを切り替えられませんでした。秘密鍵を確認してもう一度お試しください。"
   },
   "superpowers": {
+    "errors": {"flareFailed": "Signal Flare を送信できませんでした", "tooManyRunning": "同時に実行中または待機中にできるブーストは {{max}} 件までです", "matureBlocked": "成人向け投稿は公開フィードにブーストできません", "ownPostsOnly": "ブーストできるのは自分の投稿のみです", "publicOnly": "ブーストできるのは公開投稿のみです", "postUnavailable": "この投稿は利用できません", "notAvailable": "このスーパーパワーはまだ利用できません", "unlocksAt": "{{power}} は {{tier}} でアンロックされます", "needsBadge": "SuperPowers にはステーキングバッジが必要です。トークンをステーキングしてアンロックしてください。", "notificationNoSchedule": "通知系パワーはすぐに送信され、予約できません", "boostsUsedUp": "このサイクルのブースト {{total}} 回をすべて使い切りました。次は {{date}} です。", "flaresUsedUp": "このサイクルの Signal Flare {{total}} 回をすべて使い切りました。次は {{date}} です。", "flareAlreadySent": "この投稿にはすでに flare を送信しています", "flareCooldown": "Signal Flare は 24 時間に 1 回送信できます"},
     "homePost": "自分の投稿から使う — オプションシートを開き、「ブースト」を選択。",
     "homeGift": "他の人の投稿に使う — オプションシートを開き、「ブースト」を選択。",
     "homeComment": "他の人のスレッドにある自分のコメントに使う。",
@@ -8765,6 +8768,9 @@
     "displayNameHint": "プロフィールに表示される公開名です。任意です。空欄のままにするとユーザー名が使われます。"
   },
   "events": {
+    "coverUploadFailed": "画像をアップロードできませんでした。別の画像を試すか、削除してください。",
+    "removeCover": "画像を削除",
+    "changeCover": "画像を変更",
     "deleteConfirmBody": "これにより、イベント、ゲストリスト、全員のチャットが削除されます。元に戻すことはできません。",
     "deleteConfirmTitle": "このイベントを削除しますか？",
     "youreApproved": "承認されました",
@@ -16388,6 +16394,7 @@
     "openToUnlock": "開いてロックを解除する"
   },
   "chatTextSize": {
+    "preview": "こんにちは！",
     "title": "文字サイズ",
     "small": "小",
     "default": "標準",

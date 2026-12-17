@@ -23,6 +23,7 @@ import { DEFAULT_MENU_LAYOUT, isMenuLayout, type MenuLayout } from '../libs/menu
 import { CHAT_TEXT_SCALE, isChatTextSize, type ChatTextSize } from '../libs/chatTextSize';
 import { isChatDeleteChoice, type ChatDeleteChoice } from '../libs/chatDeleteChoice';
 import { isChatReactionStyle, type ChatReactionStyle } from '../libs/chatReactionStyle';
+import { asReaction, isPositiveReaction, type PostReaction } from '../libs/reactions';
 import { claimMinimalLaunch } from '../libs/minimalBootGuard';
 import { bootRevealed } from '../libs/bootReveal';
 import { getDefaultChainId, loadDefaultChains, subscribeDefaultChain } from '../libs/defaultChain';
@@ -86,6 +87,8 @@ const KEYS = {
   // Messages tabs as filled pills + round unread counts, web's key (lib/messages-pills).
   messagesPills: 'riftn.messages.pills',
   postHeart: 'riftn.posts.heart',
+  // What a double tap on a post sends, web's key (lib/double-tap-reaction).
+  doubleTapReaction: 'riftn.posts.doubleTapReaction',
   // Bottom bar look, web's keys (lib/nav-bar-style): 'theme' | 'gold' and 'plus' | 'camera'.
   navBarColour: 'riftn.nav.barColour',
   navShrink: 'riftn.nav.shrink',
@@ -144,6 +147,8 @@ export interface AppPrefs {
   /** Messages: filled pill tabs, round unread counts, no lit bar. Off by default. */
   messagesPills: boolean;
   postHeart: boolean;
+  /** The reaction a double tap on a post sends. Hold still opens the picker. */
+  doubleTapReaction: PostReaction;
   /** Bottom bar in the theme's colours, or gold (rim, icons, glow). Theme by default. */
   navBarColour: 'theme' | 'gold' | 'badge';
   /** The bottom bar's middle Create button uses the theme default unless an icon was selected. */
@@ -199,6 +204,7 @@ export const DEFAULT_APP_PREFS: AppPrefs = {
   chatOwnBubble: false,
   messagesPills: false,
   postHeart: false,
+  doubleTapReaction: 'love',
   navBarColour: 'theme',
   navShrink: false,
   navCentre: 'theme',
@@ -288,6 +294,10 @@ function init() {
         chatOwnBubble: parseBool(get('chatOwnBubble'), DEFAULT_APP_PREFS.chatOwnBubble),
         messagesPills: parseBool(get('messagesPills'), DEFAULT_APP_PREFS.messagesPills),
         postHeart: parseBool(get('postHeart'), DEFAULT_APP_PREFS.postHeart),
+        doubleTapReaction: (() => {
+          const stored = asReaction(get('doubleTapReaction'));
+          return stored && isPositiveReaction(stored) ? stored : DEFAULT_APP_PREFS.doubleTapReaction;
+        })(),
         navBarColour: get('navBarColour') === 'gold' ? 'gold' : get('navBarColour') === 'badge' ? 'badge' : 'theme',
         navShrink: parseBool(get('navShrink'), DEFAULT_APP_PREFS.navShrink),
         navCentre: get('navCentre') === 'riftn' ? 'riftn' : get('navCentre') === 'camera' ? 'camera' : get('navCentre') === 'plus' ? 'plus' : 'theme',

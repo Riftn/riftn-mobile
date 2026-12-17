@@ -3248,6 +3248,8 @@
     "postCount_other": "{{count}} příspěvků"
   },
   "settings": {
+    "doubleTapReactionDesc": "Dvojitým klepnutím na příspěvek ji odešlete. Podržením vyberete jinou reakci.",
+    "doubleTapReaction": "Reakce dvojitým klepnutím",
     "loginLook": {
       "title": "Přihlašovací obrazovka",
       "desc": "Jak se logo a slogan Riftn pohybují na přihlašovací obrazovce tohoto zařízení.",
@@ -8403,6 +8405,7 @@
     "failed": "Účet se nepodařilo přepnout. Zkontrolujte soukromý klíč a zkuste to znovu."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Tento Signal Flare se nepodařilo odeslat", "tooManyRunning": "Najednou můžete mít spuštěno nebo ve frontě až {{max}} boostů", "matureBlocked": "Příspěvky pro dospělé nelze boostovat do veřejného feedu", "ownPostsOnly": "Boostovat můžete jen své vlastní příspěvky", "publicOnly": "Boostovat lze pouze veřejné příspěvky", "postUnavailable": "Tento příspěvek není dostupný", "notAvailable": "Tato superschopnost zatím není dostupná", "unlocksAt": "{{power}} se odemyká na úrovni {{tier}}", "needsBadge": "SuperPowers vyžadují stakingový odznak. Odemkněte je stakováním tokenů.", "notificationNoSchedule": "Notifikační schopnosti se odesílají okamžitě a nelze je naplánovat", "boostsUsedUp": "V tomto cyklu jste vyčerpali všechny boosty ({{total}}). Další {{date}}.", "flaresUsedUp": "V tomto cyklu jste vyčerpali všechny Signal Flares ({{total}}). Další {{date}}.", "flareAlreadySent": "Pro tento příspěvek jste už flare poslali", "flareCooldown": "Signal Flare můžete poslat jednou za 24 hodin"},
     "homePost": "Použijte ho z jednoho ze svých vlastních příspěvků — list možností, pak Zvýšit.",
     "homeGift": "Použijte ho na příspěvek někoho jiného — list možností, pak Zvýšit.",
     "homeComment": "Použijte ho na svůj vlastní komentář, ve vlákně někoho jiného.",
@@ -8818,6 +8821,9 @@
     "displayNameHint": "Vaše veřejné jméno v profilu. Nepovinné — když ho necháte prázdné, použije se vaše uživatelské jméno."
   },
   "events": {
+    "coverUploadFailed": "Obrázek se nepodařilo nahrát. Zkuste jiný nebo ho odstraňte.",
+    "removeCover": "Odstranit obrázek",
+    "changeCover": "Změnit obrázek",
     "deleteConfirmBody": "Tím se odstraní událost, seznam hostů a chat pro všechny. Nelze ji vrátit zpět.",
     "deleteConfirmTitle": "Smazat tuto událost?",
     "youreApproved": "Jsi schválen/a",
@@ -16471,6 +16477,7 @@
     "theirMessages": "Jejich zprávy"
   },
   "chatTextSize": {
+    "preview": "Ahoj!",
     "title": "Velikost textu",
     "default": "Výchozí",
     "larger": "Větší",

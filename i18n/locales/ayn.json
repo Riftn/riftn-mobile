@@ -3248,6 +3248,8 @@
     "postCount_other": "{{count}} منشورات"
   },
   "settings": {
+    "doubleTapReactionDesc": "انقر مرتين على منشور لإرسال هذا التفاعل. اضغط مطولًا لاختيار تفاعل آخر.",
+    "doubleTapReaction": "التفاعل بالنقر المزدوج",
     "glass": "الزجاجي",
     "shortsEnabled": "فيديوهات قصيرة",
     "shortsEnabledDesc": "عرض تبويب فيديوهات القصيرة وملحقاتها على الصفحة الرئيسية.",
@@ -8379,6 +8381,7 @@
     "failed": "ما قدرنا نبدل الحسابات. تأكد من المفتاح الخاص وحاول مرة ثانية."
   },
   "superpowers": {
+    "errors": {"flareFailed": "تعذر إرسال Signal Flare", "tooManyRunning": "يمكنك تشغيل أو جدولة {{max}} تعزيزات في وقت واحد", "matureBlocked": "لا يمكن تعزيز منشورات البالغين إلى الخلاصة العامة", "ownPostsOnly": "يمكنك تعزيز منشوراتك فقط", "publicOnly": "يمكن تعزيز المنشورات العامة فقط", "postUnavailable": "هذا المنشور غير متاح", "notAvailable": "هذه القدرة الخارقة غير متاحة بعد", "unlocksAt": "يُفتح {{power}} عند {{tier}}", "needsBadge": "تحتاج SuperPowers إلى شارة تخزين. قم بتخزين الرموز لفتحها.", "notificationNoSchedule": "تُرسل قدرات الإشعارات فورًا ولا يمكن جدولتها", "boostsUsedUp": "لقد استخدمت كل التعزيزات الخاصة بك ({{total}}) في هذه الدورة. المزيد في {{date}}.", "flaresUsedUp": "لقد استخدمت كل Signal Flares الخاصة بك ({{total}}) في هذه الدورة. المزيد في {{date}}.", "flareAlreadySent": "لقد أرسلت بالفعل flare لهذا المنشور", "flareCooldown": "يمكنك إرسال Signal Flare واحد كل 24 ساعة"},
     "homePost": "صرفه من منشورك الخاص — ورقة الخيارات، ثم عزز.",
     "homeGift": "صرفه على منشور شخص آخر — ورقة الخيارات، ثم عزز.",
     "homeComment": "صرفه على تعليقك الخاص، في موضوع شخص آخر.",
@@ -8794,6 +8797,9 @@
     "displayNameHint": "اسمك العلني اللي يظهر في ملفك. اختياري — خليه فاضي ونستخدم اسم المستخدم حقك."
   },
   "events": {
+    "coverUploadFailed": "تعذّر رفع الصورة. جرّب صورة أخرى أو أزِلها.",
+    "removeCover": "إزالة الصورة",
+    "changeCover": "تغيير الصورة",
     "delete": "حذف",
     "details": "تفاصيل",
     "edit": "تعديل",
@@ -16441,6 +16447,7 @@
     "theirMessages": "رسائله"
   },
   "chatTextSize": {
+    "preview": "مرحبًا!",
     "title": "حجم النص",
     "default": "الافتراضي",
     "larger": "أكبر",

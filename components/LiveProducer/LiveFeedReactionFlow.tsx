@@ -53,7 +53,7 @@ export default function LiveFeedReactionFlow({
       if (data?.streamId !== streamId) return;
       // Already played on tap — the same reaction coming back round.
       if (data?.isOwnReaction) return;
-      addReaction(data.reactionType, undefined, data.weight);
+      addReaction(data.reactionType, undefined, data.weight, Math.floor(Number(data?.taps)) || 1);
     };
     if (isSignedIn) {
       const off = on(LivestreamEvents.StreamReaction, receive);

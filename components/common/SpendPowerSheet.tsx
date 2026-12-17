@@ -55,6 +55,7 @@ import { getNFT, getNFTs, getCategoriesCached } from "../../services/nft.service
 import { getUserReplies } from "../../services/user.service";
 import { supabase } from "../../services/supabase";
 import { getImageUrl, toastError, toastPromise, toastSuccess } from "../../libs";
+import { superpowerErrorText } from "../../libs/superpower-error-text";
 import SuperPowerIcon from "./SuperPowerIcon";
 import { appLocale } from "../../libs/date.util";
 
@@ -68,7 +69,7 @@ interface SpendPowerSheetProps {
 
 export default function SpendPowerSheet({ power, address, onClose }: SpendPowerSheetProps) {
   const { t: _copy } = _useCopy();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data: status } = useSuperpowers();
   const { data: ladder } = useSuperpowerLadder();
   const book = useBookBoost();
@@ -255,10 +256,18 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
           }
           onClose();
         },
-        // The server writes these sentences for a person to read — "Post in
-        // that category first", "That post is over 14 days old". Show them.
+        // Known server sentences are translated; unknown ones fall back to a translated line.
         onError: (error: any) =>
-          toastError(error?.message || t("superpowers.boostFailed", { defaultValue: "Could not spend that" })),
+          toastError(
+            superpowerErrorText(
+              error,
+              t,
+              i18n.language,
+              power.key === "signal_flare" || power.key === "harpoon"
+                ? "superpowers.errors.flareFailed"
+                : "superpowers.boostFailed",
+            ),
+          ),
       },
     );
   };
