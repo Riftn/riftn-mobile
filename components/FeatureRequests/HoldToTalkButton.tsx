@@ -25,10 +25,13 @@ export default function HoldToTalkButton(props: Props) {
   return focused ? <HoldToTalkControl {...props} /> : null;
 }
 
+type DictationOpts = Pick<Props, 'wallet' | 'onText' | 'disabled' | 'beforeStart'>;
+
 /**
- * Tap the mic, talk, tap again: the take is written up as tidy text.
+ * Tap the mic, talk, tap again: the take is written up as tidy text and
+ * handed to `onText`. Nothing is recorded as a voice note or sent.
  */
-function HoldToTalkControl({ wallet, onText, disabled, beforeStart }: Props) {
+export function useDictation({ wallet, onText, disabled, beforeStart }: DictationOpts) {
   const { t } = useTranslation();
   const [working, setWorking] = useState(false);
   const [locked, setLocked] = useState(false);
@@ -96,7 +99,13 @@ function HoldToTalkControl({ wallet, onText, disabled, beforeStart }: Props) {
     void recorder.startRecording();
   };
 
-  const seconds = Math.floor(recorder.elapsedMs / 1000);
+  return { recording, locked, working, seconds: Math.floor(recorder.elapsedMs / 1000), toggle };
+}
+
+function HoldToTalkControl({ wallet, onText, disabled, beforeStart }: Props) {
+  const { t } = useTranslation();
+  const { recording, locked, working, seconds, toggle } = useDictation({ wallet, onText, disabled, beforeStart });
+
   const label = working
     ? t('features.voiceWorking', 'Writing it up…')
     : recording || locked
