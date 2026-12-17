@@ -10,7 +10,8 @@ import { isPictureInPicturePlayer, canStartVideo } from '../libs/pictureInPictur
  * Live TV: one channel plays at the top and a sideways swipe changes channel.
  * A strip of channel logos sits under the picture, live chat under that.
  * A row above the picture holds back, channel search and the filter chip
- * (All, Your channels, Movies, Sports, then themes, then countries).
+ * (All, Your channels, then themes such as Movies, Sports and News, then
+ * countries).
  *
  * Streams are HLS (.m3u8) — the service filters out DRM and embed-only hosts
  * exactly as web does, so everything reaching this screen is playable by
@@ -63,11 +64,11 @@ import {
   getAvailableCountries,
   sortTVFilterOptions,
   reportBrokenChannel,
-  TV_FILTER_MOVIES,
-  TV_FILTER_SPORTS,
   TV_FILTER_STARRED,
+  themeOfFilter,
   type TVChannel,
   type TVFilterSort,
+  type TVTheme,
 } from "../services/liveTv.service";
 import { storage } from "../libs/storage";
 import { toggleChannelStar, useStarredChannelIds } from "../libs/tvStarred";
@@ -77,6 +78,19 @@ const H_PADDING = 12;
 const STRIP_ITEM = 56;
 const ROW_HEIGHT = 52;
 const TV_SORT_KEY = "tv-filter-sort";
+
+const THEME_KEYS: Record<TVTheme, string> = {
+  business: "tv.themeBusiness",
+  entertainment: "tv.themeEntertainment",
+  education: "tv.themeEducation",
+  kids: "tv.themeKids",
+  movies: "tv.filterMovies",
+  music: "tv.themeMusic",
+  news: "tv.themeNews",
+  religious: "tv.themeReligious",
+  sports: "tv.filterSports",
+  other: "tv.themeOther",
+};
 const SLIDE_EASING = Easing.bezier(0.45, 0, 0.1, 1);
 
 // Sound carries from one channel to the next once it has been turned off or on.
@@ -328,26 +342,29 @@ const TVTopBar: React.FC<{
     storage.set(TV_SORT_KEY, next);
   };
 
-  // All, then Your channels (once anything is starred), Movies, Sports, then
-  // themes, then countries. Group names come from the data; the pinned ones are ours.
+  // All, then Your channels (once anything is starred), then themes (Movies,
+  // Sports, News...), then countries. Country names come from the data; All
+  // and the themes are translated first so A to Z follows what the viewer reads.
   const options = useMemo(() => {
-    const base = sortTVFilterOptions(countries.data ?? [], sort).map((c) => ({
-      ...c,
-      label:
-        c.id === "all" ? t("tv.filterAll")
-          : c.id === TV_FILTER_MOVIES ? t("tv.filterMovies")
-            : c.id === TV_FILTER_SPORTS ? t("tv.filterSports")
-              : c.label,
-    }));
+    const translated = (countries.data ?? []).map((c) => {
+      const theme = themeOfFilter(c.id);
+      return {
+        ...c,
+        label: c.id === "all" ? t("tv.filterAll") : theme ? t(THEME_KEYS[theme]) : c.label,
+      };
+    });
+    const base = sortTVFilterOptions(translated, sort);
     if (!starred.ids.length || !base.length) return base;
     const [all, ...rest] = base;
     return [all, { id: TV_FILTER_STARRED, label: t("tv.filterYourChannels"), count: starred.ids.length }, ...rest];
   }, [countries.data, sort, starred.ids.length, t]);
 
+  const chipTheme = themeOfFilter(filter);
   const chipLabel = filter === "all"
     ? t("tv.filterCountry")
     : filter === TV_FILTER_STARRED ? t("tv.filterYourChannels")
-      : options.find((o) => o.id === filter)?.label ?? filter;
+      : chipTheme ? t(THEME_KEYS[chipTheme])
+        : options.find((o) => o.id === filter)?.label ?? filter;
   const chipOpen = panel === "filters";
 
   const close = () => {

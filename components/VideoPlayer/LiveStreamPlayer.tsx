@@ -3220,6 +3220,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         onClose={() => setClipOpen(false)}
         clip={liveClip}
         error={clipStartError}
+        onRetry={startClip}
         wallet={(user?.walletAddress || user?.address || null) as string | null}
       />
 
