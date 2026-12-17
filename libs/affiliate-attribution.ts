@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Application from 'expo-application';
+import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
 import { AppState, Platform } from 'react-native';
 import { normalizeSubReferral, referralFromUrl, type ReferralTouch } from './affiliate-subref';
@@ -13,6 +14,9 @@ const TTL = 90 * 86400_000;
 const VISITOR_KEY = 'dehub-affiliate-visitor';
 // Server and phone clocks can disagree a little.
 const CLOCK_GRACE_MS = 10 * 60_000;
+// The App Store keeps no referrer, so riftn.com/r/CODE copies the invite link
+// before sending an iPhone there. Only a fresh install looks for it.
+const FRESH_INSTALL_MS = 24 * 3600_000;
 let writes: Promise<unknown> = Promise.resolve();
 const attributed = new Set<string>();
 
@@ -81,12 +85,27 @@ export function captureAffiliateUrl(url: string, viewer?: string | null): Promis
  * value for the life of the install, which would revive an expired touch.
  */
 export async function captureInstallReferrer(): Promise<void> {
-  if (Platform.OS !== 'android') return;
+  if (Platform.OS !== 'android' && Platform.OS !== 'ios') return;
   if (await AsyncStorage.getItem(INSTALL_REFERRER_READ_KEY)) return;
-  const referrer = await Application.getInstallReferrerAsync();
-  if (referrer) await captureAffiliateUrl(`https://riftn.com/?${referrer.replace(/^[?&]+/, '')}`);
+  if (Platform.OS === 'ios') {
+    await captureClipboardInvite();
+  } else {
+    const referrer = await Application.getInstallReferrerAsync();
+    if (referrer) await captureAffiliateUrl(`https://riftn.com/?${referrer.replace(/^[?&]+/, '')}`);
+  }
   // A failed first-touch write must leave the Play referrer retryable.
   await AsyncStorage.setItem(INSTALL_REFERRER_READ_KEY, '1');
+}
+
+async function captureClipboardInvite(): Promise<void> {
+  const installed = await Application.getInstallationTimeAsync().catch(() => null);
+  if (!installed || Date.now() - installed.getTime() > FRESH_INSTALL_MS) return;
+  if (await readTouch()) return;
+  if (!await Clipboard.hasStringAsync().catch(() => false)) return;
+  const text = (await Clipboard.getStringAsync().catch(() => '')).trim();
+  if (!/^https?:\/\/[^/\s]+\/r\/[^\s]+$/i.test(text)) return;
+  const touch = referralFromUrl(text);
+  if (touch && !touch.liveShare) await captureAffiliateUrl(text);
 }
 
 export async function attributePendingReferral(wallet: string, accountCreatedAt?: string): Promise<void> {
