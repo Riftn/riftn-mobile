@@ -11,7 +11,8 @@ import { ReactionFlowQueue, REACTION_STEP_MS, type ReactionParticle } from '../l
  * draws the emoji listens to it.
  */
 export interface ReactionFlow {
-  add(type: unknown, weight?: number): void;
+  /** `taps`: how many likes one room message stands for; each floats its own emoji. */
+  add(type: unknown, weight?: number, taps?: number): void;
   /** The viewer's own tap: one emoji up at once, every tap (see ReactionFlowQueue.launch). */
   launch(type: unknown, weight?: number): void;
   remove(id: string): void;
@@ -45,8 +46,8 @@ export function createReactionFlow(now: () => number = Date.now): ReactionFlow {
   };
 
   return {
-    add(type, weight = 1) {
-      queue.enqueue(type, weight);
+    add(type, weight = 1, taps = 1) {
+      queue.enqueue(type, weight, taps);
       if (timer === null && queue.busy) step();
     },
     launch(type, weight = 1) {
@@ -82,7 +83,7 @@ export function useReactions() {
   const [flow] = useState(createReactionFlow);
   useEffect(() => () => flow.clear(), [flow]);
   const addReaction = useCallback(
-    (type: unknown, _username?: string, weight = 1) => flow.add(type, weight),
+    (type: unknown, _username?: string, weight = 1, taps = 1) => flow.add(type, weight, taps),
     [flow],
   );
   const launchReaction = useCallback((type: unknown, weight = 1) => flow.launch(type, weight), [flow]);

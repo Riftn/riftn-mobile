@@ -656,7 +656,7 @@ const LiveProducerScreen: React.FC = () => {
       setChatActivities(prev => appendReaction(prev, data));
       const type = data?.reactionType as import('../components/LiveProducer/ReactionOverlay').ReactionType;
       const username = data?.user?.displayName || data?.user?.username;
-      if (type) addReaction(type, username, data?.weight);
+      if (type) addReaction(type, username, data?.weight, Math.floor(Number(data?.taps)) || 1);
     });
     // Settings update (echoed back when we PATCH, or from admin)
     make(LivestreamEvents.SettingsUpdate, (data: any) => {

@@ -1141,7 +1141,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       setActivities(prev => appendReaction(prev, data));
       if (data?.isOwnReaction) return;
       const rUsername = data?.user?.displayName || data?.user?.username;
-      if (type) addReaction(type, rUsername, data?.weight);
+      if (type) addReaction(type, rUsername, data?.weight, Math.floor(Number(data?.taps)) || 1);
     });
     // The live's like total, sent as this viewer joins the room.
     bind("stream.likes" as any, (data: any) => {
