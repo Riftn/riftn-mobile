@@ -8846,6 +8846,9 @@
     "displayNameHint": "Dein öffentlicher Name in deinem Profil. Optional — lass das Feld leer, um deinen Benutzernamen zu verwenden."
   },
   "events": {
+    "coverUploadFailed": "Das Bild konnte nicht hochgeladen werden. Versuch ein anderes oder entferne es.",
+    "removeCover": "Bild entfernen",
+    "changeCover": "Bild ändern",
     "deleteConfirmBody": "Dadurch werden das Ereignis, seine Gästeliste und sein Chat für alle entfernt. Es kann nicht rückgängig gemacht werden.",
     "deleteConfirmTitle": "Dieses Ereignis löschen?",
     "youreApproved": "Sie sind genehmigt",

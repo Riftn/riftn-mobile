@@ -8793,6 +8793,9 @@
     "displayNameHint": "Aha ọha gị na profaịlụ gị. Ọ bụ nhọrọ — hapụ ya oghere ka e jiri aha onye ọrụ gị."
   },
   "events": {
+    "coverUploadFailed": "Enweghị ike ibugo foto ahụ. Nwaa ọzọ ma ọ bụ wepụ ya.",
+    "removeCover": "Wepụ foto",
+    "changeCover": "Gbanwee foto",
     "deleteConfirmBody": "Nke a na-ewepụ ihe omume ahụ, ndepụta ndị ọbịa ya na nkata ya maka mmadụ niile. Agaghị emezigharị ya.",
     "deleteConfirmTitle": "Hichaa mmemme a?",
     "youreApproved": "Ị na-mma",

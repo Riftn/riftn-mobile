@@ -8794,6 +8794,9 @@
     "displayNameHint": "Profilində görünən ictimai adın. İstəyə bağlıdır — istifadəçi adını işlətmək üçün boş burax."
   },
   "events": {
+    "coverUploadFailed": "Şəkil yüklənmədi. Başqasını sınayın və ya onu silin.",
+    "removeCover": "Şəkli sil",
+    "changeCover": "Şəkli dəyiş",
     "goingWithCount": "Gitməyi başlayır ({{count}})",
     "interestedWithCount": "Maraqlı ({{count}})",
     "deleteConfirmBody": "Bu, tədbiri, onun qonaq siyahısını və söhbətini hər kəs üçün silir. Geri qaytarmaq mümkün deyil.",

@@ -8812,6 +8812,9 @@
     "displayNameHint": "Tavs publiskais vārds profilā. Nav obligāts — atstāj tukšu, lai izmantotu savu lietotājvārdu."
   },
   "events": {
+    "coverUploadFailed": "Neizdevās augšupielādēt attēlu. Izmēģiniet citu vai noņemiet to.",
+    "removeCover": "Noņemt attēlu",
+    "changeCover": "Mainīt attēlu",
     "deleteConfirmBody": "Tādējādi pasākums, tā viesu saraksts un tērzēšana tiek noņemta visiem. To nevar atsaukt.",
     "deleteConfirmTitle": "Dzēst šo pasākumu?",
     "youreApproved": "Jums ir atļauja",

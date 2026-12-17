@@ -8794,6 +8794,9 @@
     "displayNameHint": "اسمك العلني يلي بيظهر بملفك. اختياري — خليه فاضي ومنستخدم اسم المستخدم تبعك."
   },
   "events": {
+    "coverUploadFailed": "تعذّر رفع الصورة. جرّب صورة أخرى أو أزِلها.",
+    "removeCover": "إزالة الصورة",
+    "changeCover": "تغيير الصورة",
     "goingWithCount": "جاي ({{count}})",
     "interestedWithCount": "مصنّف ({{count}})",
     "private": "شغّل",

@@ -8765,6 +8765,9 @@
     "displayNameHint": "プロフィールに表示される公開名です。任意です。空欄のままにするとユーザー名が使われます。"
   },
   "events": {
+    "coverUploadFailed": "画像をアップロードできませんでした。別の画像を試すか、削除してください。",
+    "removeCover": "画像を削除",
+    "changeCover": "画像を変更",
     "deleteConfirmBody": "これにより、イベント、ゲストリスト、全員のチャットが削除されます。元に戻すことはできません。",
     "deleteConfirmTitle": "このイベントを削除しますか？",
     "youreApproved": "承認されました",

@@ -8786,6 +8786,9 @@
     "displayNameHint": "I tɔgɔ min bɛ yira i ka profil kan. A tɛ wajibi ye — n'i y'a to lankolon, i ka baarakɛla tɔgɔ de bɛna ta."
   },
   "events": {
+    "coverUploadFailed": "Ja ma se ka bila. I ka dɔ wɛrɛ lajɛ walima k'a bɔ.",
+    "removeCover": "Ja bɔ",
+    "changeCover": "Ja falen",
     "interestedWithCount": "Interested ({{count}})",
     "deleteConfirmBody": "Nin bɛ ɲɔgɔnye ni a lajɛlibagaw ka tɔgɔlisi ani a baro bɔ mɔgɔ bɛɛ ye. A tɛ se ka segin kɔ.",
     "deleteConfirmTitle": "I b'a fɛ ka nin ɲɔgɔnye in jɔsi wa?",

@@ -8810,6 +8810,9 @@
     "displayNameHint": "Magacaaga dadweynaha ee boggaaga. Waa ikhtiyaari — haddii aad bannaan ka tagto, waxaa la isticmaalayaa magaca isticmaalahaaga."
   },
   "events": {
+    "coverUploadFailed": "Sawirka lama soo gelin karin. Isku day mid kale ama ka saar.",
+    "removeCover": "Ka saar sawirka",
+    "changeCover": "Beddel sawirka",
     "reply": "Ka jawaab",
     "deleteConfirmBody": "Tani waxay meesha ka saaraysaa dhacdada, liiska martida iyo wada sheekaysiga qof walba. Lagama noqon karo.",
     "deleteConfirmTitle": "Ka tirtir dhacdadan?",

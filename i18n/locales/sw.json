@@ -8841,6 +8841,9 @@
     "displayNameHint": "Jina lako la umma kwenye wasifu wako. Si lazima — ukiliacha wazi, tutatumia jina lako la mtumiaji."
   },
   "events": {
+    "coverUploadFailed": "Imeshindwa kupakia picha. Jaribu nyingine au uiondoe.",
+    "removeCover": "Ondoa picha",
+    "changeCover": "Badilisha picha",
     "deleteConfirmBody": "Hii huondoa tukio, orodha yake ya wageni na gumzo lake kwa kila mtu. Haiwezi kutenguliwa.",
     "deleteConfirmTitle": "Ungependa kufuta tukio hili?",
     "youreApproved": "Umeidhinishwa",

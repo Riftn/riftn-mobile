@@ -8824,6 +8824,9 @@
     "displayNameHint": "Nyilvános neved a profilodon. Nem kötelező — hagyd üresen, ha a felhasználónevedet szeretnéd használni."
   },
   "events": {
+    "coverUploadFailed": "Nem sikerült feltölteni a képet. Próbálj meg egy másikat, vagy távolítsd el.",
+    "removeCover": "Kép eltávolítása",
+    "changeCover": "Kép módosítása",
     "deleteConfirmBody": "Ez eltávolítja az eseményt, a vendéglistát és a csevegést mindenki számára. Nem lehet visszavonni.",
     "deleteConfirmTitle": "Törli ezt az eseményt?",
     "youreApproved": "Ön jóváhagyott",

@@ -8794,6 +8794,9 @@
     "displayNameHint": "Jeneng umummu ing profil. Ora wajib — kosongna wae yen arep nganggo jeneng panggunamu."
   },
   "events": {
+    "coverUploadFailed": "Gambar ora bisa diunggah. Jajal liyane utawa busak.",
+    "removeCover": "Busak gambar",
+    "changeCover": "Ganti gambar",
     "deleteConfirmBody": "Iki bakal mbusak acara, dhaptar tamu, lan obrolane kanggo kabeh wong. Iki ora bisa dibatalake.",
     "deleteConfirmTitle": "Busak acara iki?",
     "youreApproved": "Anda diizinkan",

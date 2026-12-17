@@ -8794,6 +8794,9 @@
     "displayNameHint": "显示在你个人资料上的公开名称。选填——留空则使用你的用户名。"
   },
   "events": {
+    "coverUploadFailed": "无法上传图片。请换一张或将其移除。",
+    "removeCover": "移除图片",
+    "changeCover": "更换图片",
     "deleteConfirmTitle": "刪除這隻活動？",
     "deleteConfirmBody": "這樣會幫所有人刪除活動、來賓名單和聊天，無法撤銷。",
     "youreApproved": "你已獲准",

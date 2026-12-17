@@ -8822,6 +8822,9 @@
     "displayNameHint": "በመገለጫዎ ላይ የሚታየው ይፋዊ ስምዎ። አማራጭ ነው — የተጠቃሚ ስምዎን ለመጠቀም ባዶ ይተዉት።"
   },
   "events": {
+    "coverUploadFailed": "ስዕሉን መስቀል አልተቻለም። ሌላ ይሞክሩ ወይም ያስወግዱት።",
+    "removeCover": "ስዕሉን አስወግድ",
+    "changeCover": "ስዕሉን ቀይር",
     "deleteConfirmBody": "ይህ ዝግጅቱን ፣ የእንግዳ ዝርዝሩን እና ለሁሉም ሰው ውይይቱን ያስወግዳል ። ሊወገድ አይችልም ።",
     "deleteConfirmTitle": "ይህን ክስተት ሰርዝ?",
     "youreApproved": "ተፈቅዶላችኋል",

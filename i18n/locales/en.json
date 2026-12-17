@@ -8603,6 +8603,9 @@
     "displayNameHint": "Your public name on your profile. Optional — leave it blank to use your username."
   },
   "events": {
+    "coverUploadFailed": "Couldn't upload the picture. Try another one or remove it.",
+    "removeCover": "Remove picture",
+    "changeCover": "Change picture",
     "youreApproved": "You're approved",
     "youAreCreator": "You're the creator",
     "typeMessage": "Type a message...",

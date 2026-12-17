@@ -8794,6 +8794,9 @@
     "displayNameHint": "显示辣侬个人资料上个公开名称。可以勿填——空了就用侬个用户名。"
   },
   "events": {
+    "coverUploadFailed": "无法上传图片。请换一张或将其移除。",
+    "removeCover": "移除图片",
+    "changeCover": "更换图片",
     "private": "私人",
     "deleteConfirmTitle": "刪脫搿個活動？",
     "deleteConfirmBody": "搿樣會對所有人刪脫活動、來賓名單搭聊天，呒沒辦法撤銷。",

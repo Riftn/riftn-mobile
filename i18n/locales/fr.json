@@ -8416,6 +8416,9 @@
     "displayNameHint": "Votre nom public sur votre profil. Facultatif — laissez-le vide pour utiliser votre nom d'utilisateur."
   },
   "events": {
+    "coverUploadFailed": "Impossible d'importer l'image. Essayez-en une autre ou supprimez-la.",
+    "removeCover": "Supprimer l'image",
+    "changeCover": "Changer l'image",
     "deleteConfirmBody": "Cela supprime l'événement, sa liste d'invités et son chat pour tout le monde. Cette action est irréversible.",
     "deleteConfirmTitle": "Supprimer cet événement ?",
     "youreApproved": "Vous êtes approuvé",

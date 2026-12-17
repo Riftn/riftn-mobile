@@ -10358,6 +10358,9 @@
     "displayNameHint": "Navê te yê giştî li ser profîla te. Ne mecbûrî ye — vala bihêle da ku navê te yê bikarhêner were bikaranîn."
   },
   "events": {
+    "coverUploadFailed": "Wêne nehat barkirin. Yekî din biceribîne an wê rake.",
+    "removeCover": "Wêneyê rake",
+    "changeCover": "Wêneyê biguherîne",
     "addCoverPhoto": "Wêneyê bergê lê zêde bike",
     "coverImage": "Wêneyê bergê",
     "createEvent": "Bûyerekê biafirîne",

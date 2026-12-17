@@ -8812,6 +8812,9 @@
     "displayNameHint": "Det offentlige navnet ditt som vises på profilen. Valgfritt — la feltet stå tomt for å bruke brukernavnet ditt."
   },
   "events": {
+    "coverUploadFailed": "Kunne ikke laste opp bildet. Prøv et annet, eller fjern det.",
+    "removeCover": "Fjern bilde",
+    "changeCover": "Bytt bilde",
     "deleteConfirmBody": "Dette fjerner arrangementet, gjestelisten og chatten for alle. Det kan ikke angres.",
     "deleteConfirmTitle": "Slette denne hendelsen?",
     "youreApproved": "Du er godkjent",
