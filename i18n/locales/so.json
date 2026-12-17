@@ -3250,6 +3250,8 @@
     "postCount_other": "{{count}} qoraallo"
   },
   "settings": {
+    "doubleTapReactionDesc": "Laba jeer taabo boost si aad tan u dirto. Hay si aad u doorato falcelin kale.",
+    "doubleTapReaction": "Falcelin laba taabasho",
     "glass": "Sida muraayad",
     "shortsEnabled": "Gaaban",
     "shortsEnabledDesc": "Muuji tab-ka Shorts-ka iyo Shorts-ka ku jira bogga hore.",
@@ -8395,6 +8397,7 @@
     "failed": "Lama beddeli karin akoonnada. Fadlan hubi furaha gaarka ah oo mar kale isku day."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Lama diri karin Signal Flare-kaas", "tooManyRunning": "Hal mar waxaad yeelan kartaa {{max}} boost oo socda ama safka ku jira", "matureBlocked": "Qoraallada dadka waaweyn looma boost gareyn karo feed-ka dadweynaha", "ownPostsOnly": "Waxaad boost gareyn kartaa qoraalladaada oo keliya", "publicOnly": "Qoraallada dadweynaha oo keliya ayaa la boost gareyn karaa", "postUnavailable": "Qoraalkaas lama heli karo", "notAvailable": "Awooddaas weyn weli lama heli karo", "unlocksAt": "{{power}} wuxuu ka furmaa {{tier}}", "needsBadge": "SuperPowers waxay u baahan yihiin calaamad staking. Stake garee tokens si aad u furto.", "notificationNoSchedule": "Awoodaha ogeysiiska isla markiiba ayaa la diraa, lamana jadwalayn karo", "boostsUsedUp": "Waxaad isticmaashay dhammaan {{total}} boost-kaaga wareeggan. Kuwo kale {{date}}.", "flaresUsedUp": "Waxaad isticmaashay dhammaan {{total}} Signal Flares-kaaga wareeggan. Kuwo kale {{date}}.", "flareAlreadySent": "Horey ayaad flare ugu dirtay qoraalkaas", "flareCooldown": "Waxaad diri kartaa hal Signal Flare 24-kii saacadoodba mar"},
     "homePost": "Ku bixi mid ka mid ah boostadaada - xaashida doorashada, ka dibna Boost.",
     "homeGift": "Ku bixi boostada qof kale - xaashida doorashada, ka dibna Boost.",
     "homeComment": "Ku bixi faallo kuu gaar ah, oo ku taal qoraal qof kale.",
@@ -8810,6 +8813,9 @@
     "displayNameHint": "Magacaaga dadweynaha ee boggaaga. Waa ikhtiyaari — haddii aad bannaan ka tagto, waxaa la isticmaalayaa magaca isticmaalahaaga."
   },
   "events": {
+    "coverUploadFailed": "Sawirka lama soo gelin karin. Isku day mid kale ama ka saar.",
+    "removeCover": "Ka saar sawirka",
+    "changeCover": "Beddel sawirka",
     "reply": "Ka jawaab",
     "deleteConfirmBody": "Tani waxay meesha ka saaraysaa dhacdada, liiska martida iyo wada sheekaysiga qof walba. Lagama noqon karo.",
     "deleteConfirmTitle": "Ka tirtir dhacdadan?",
@@ -16450,6 +16456,7 @@
     "theirMessages": "Farriimahooda"
   },
   "chatTextSize": {
+    "preview": "Salaan!",
     "title": "Cabbirka qoraalka",
     "default": "Naafo",
     "larger": "Ka weyn",

@@ -3248,6 +3248,8 @@
     "postCount_other": "{{count}} 個帖子"
   },
   "settings": {
+    "doubleTapReactionDesc": "撳兩下帖子就會送出呢個回應。長撳可以揀其他回應。",
+    "doubleTapReaction": "撳兩下回應",
     "loginLook": {
       "title": "登入畫面",
       "desc": "呢部裝置登入畫面入面 Riftn 標誌同標語點樣郁。",
@@ -8399,6 +8401,7 @@
     "failed": "無法切換帳戶。請檢查私鑰後再試。"
   },
   "superpowers": {
+    "errors": {"flareFailed": "發唔到呢個 Signal Flare", "tooManyRunning": "你最多可以同時有 {{max}} 個推廣進行緊或者排緊隊", "matureBlocked": "成人內容帖唔可以推廣到公開動態", "ownPostsOnly": "你淨係可以推廣自己嘅帖", "publicOnly": "淨係公開帖先可以推廣", "postUnavailable": "呢個帖用唔到", "notAvailable": "呢個超能力暫時未有", "unlocksAt": "{{power}} 喺 {{tier}} 解鎖", "needsBadge": "SuperPowers 需要質押徽章。質押代幣就可以解鎖。", "notificationNoSchedule": "通知類能力會即刻發出，唔可以預約", "boostsUsedUp": "你今個週期嘅 {{total}} 次推廣已經用晒。{{date}} 再有。", "flaresUsedUp": "你今個週期嘅 {{total}} 次 Signal Flare 已經用晒。{{date}} 再有。", "flareAlreadySent": "你已經為呢個帖發過 flare", "flareCooldown": "每 24 個鐘可以發一次 Signal Flare"},
     "homePost": "喺你嘅帖文度用 - 選項表，然後按「推廣」。",
     "homeGift": "喺其他人嘅帖文度用 - 選項表，然後按「推廣」。",
     "homeComment": "喺你喺其他人嘅討論串入面嘅留言度用。",
@@ -8814,6 +8817,9 @@
     "displayNameHint": "喺你個人檔案顯示嘅公開名稱。可以唔填——留空就會用你嘅用戶名。"
   },
   "events": {
+    "coverUploadFailed": "上載唔到圖片。試吓另一張或者移除佢。",
+    "removeCover": "移除圖片",
+    "changeCover": "更換圖片",
     "deleteConfirmBody": "呢個操作會移除活動、佢嘅嘉賓名單同埋所有人嘅即時通訊。呢個係復原唔到嘅。",
     "deleteConfirmTitle": "刪除呢個活動？",
     "youreApproved": "你已獲批准",
@@ -16459,6 +16465,7 @@
     "position": "{{current}} / {{total}}"
   },
   "chatTextSize": {
+    "preview": "你好！",
     "title": "文字大小",
     "default": "預設",
     "larger": "放大",

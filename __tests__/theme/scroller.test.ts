@@ -95,3 +95,15 @@ it('keeps selected menu tiles distinct at every Scroller accent', () => {
     expect(skin.stripActive.backgroundColor).not.toBe(skin.strip.backgroundColor);
   }
 });
+
+it('uses the selected accent for tabs and search and a neutral surface after following', () => {
+  const read = (file: string) => readFileSync(resolve(__dirname, '../..', file), 'utf8');
+  expect(read('components/ui/GlassFollowButton.tsx')).toContain('scroller && settled ? skin?.strip : skin?.centre');
+  expect(read('components/ui/GlowTabs.tsx')).toContain('backgroundColor: skin?.tabIconActive');
+  expect(read('hooks/useSearchFieldMaterial.ts')).toContain('borderColor: focused ? skin.tabIconActive');
+  for (const color of SCROLLER_COLORS) {
+    const skin = tintSkin(getThemeSkin('scroller')!, themeAccent('scroller', { scroller: color.hue }, []));
+    expect(skin.strip.backgroundColor).not.toBe(skin.centre.backgroundColor);
+    expect(skin.tabIcon).toBe('#FFFFFF');
+  }
+});

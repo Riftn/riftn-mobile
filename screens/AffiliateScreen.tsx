@@ -126,13 +126,22 @@ function InviteQr({ code }: { code: string }) {
 
 // ── Pieces ──────────────────────────────────────────────────────────────────
 
+/**
+ * Counters stay short (1K). When the short form hides the real figure, a tap
+ * on it shows the exact number, and the detail line under it carries it.
+ */
 const StatCard: React.FC<{
   icon: React.ComponentProps<typeof Icon>["name"];
   label: string;
   value: string | null;
   hint?: string;
-}> = ({ icon, label, value, hint }) => {
+  exact?: number | null;
+}> = ({ icon, label, value, hint, exact }) => {
   const { isMinimal } = useAppTheme();
+  const [showExact, setShowExact] = useState(false);
+  const exactText = exact == null ? null : new Intl.NumberFormat().format(exact); // exact-number
+  const shortened = !!exactText && value !== null && value !== exactText;
+  const detail = shortened ? [exactText, hint].filter(Boolean).join(" · ") : hint;
   return (
     <View style={[styles.statCard, isMinimal && minimalRow]}>
       <View style={styles.statHead}>
@@ -141,12 +150,25 @@ const StatCard: React.FC<{
       </View>
       {value === null ? (
         <SkeletonBlock style={styles.statSkeleton} />
+      ) : shortened ? (
+        <Pressable
+          onPress={() => setShowExact((v) => !v)}
+          accessibilityRole="button"
+          accessibilityLabel={`${label}: ${exactText}`}
+          accessibilityState={{ selected: showExact }}
+          hitSlop={8}
+          style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1, alignSelf: "flex-start" })}
+        >
+          <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+            {showExact ? exactText : value}
+          </Text>
+        </Pressable>
       ) : (
         <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
           {value}
         </Text>
       )}
-      {hint ? <Text style={styles.statHint}>{hint}</Text> : null}
+      {detail ? <Text style={styles.statHint}>{detail}</Text> : null}
     </View>
   );
 };
@@ -529,12 +551,14 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
             icon="ExternalLink"
             label={t("affiliate.pageViews")}
             value={statValue((s) => formatCount(s.totalViews))}
+            exact={stats && !loading ? stats.totalViews ?? 0 : null}
             hint={statsMissing ? undefined : t("affiliate.inLast30Days", { count: stats?.views30d ?? 0 })}
           />
           <StatCard
             icon="Users"
             label={t("affiliate.uniqueVisitors")}
             value={statValue((s) => formatCount(s.uniqueVisitors))}
+            exact={stats && !loading ? stats.uniqueVisitors ?? 0 : null}
             hint={
               statsMissing
                 ? undefined
@@ -549,12 +573,14 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
             icon="Users"
             label={t("affiliate.direct", "Direct")}
             value={statValue((s) => formatCount(s.referrals))}
+            exact={stats && !loading ? stats.referrals ?? 0 : null}
             hint={`${AFFILIATE_L1_COMMISSION_PCT}%`}
           />
           <StatCard
             icon="Users"
             label={t("affiliate.secondary", "Secondary")}
             value={statValue((s) => formatCount(s.l2Referrals))}
+            exact={stats && !loading ? stats.l2Referrals ?? 0 : null}
             hint={`${AFFILIATE_L2_COMMISSION_PCT}%`}
           />
           <StatCard

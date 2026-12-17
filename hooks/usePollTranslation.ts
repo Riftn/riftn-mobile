@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from './useTranslation';
 
 /**
@@ -11,6 +11,9 @@ import { useTranslation } from './useTranslation';
  * for one, the poll stays as written rather than pairing an answer with the
  * wrong option.
  *
+ * Follows the post's own Translate / See original when `postTranslated` is
+ * given, so a translated post never sits above a poll in the original.
+ *
  * Off for private polls (direct messages): those are not ours to send to a
  * translator unasked.
  */
@@ -19,6 +22,7 @@ export function usePollTranslation(
   question: string | undefined,
   options: { index: number; text: string }[] | undefined,
   enabled: boolean,
+  postTranslated?: boolean,
 ) {
   const lines = useMemo(
     () => (question || options?.length ? [question ?? '', ...(options ?? []).map(o => o.text)] : []),
@@ -28,7 +32,20 @@ export function usePollTranslation(
     () => ({ poll: enabled && lines.length > 1 ? lines.map(l => l.replace(/\s+/g, ' ').trim()).join('\n') : '' }),
     [enabled, lines],
   );
-  const { isTranslated, translatedTexts } = useTranslation(texts, null, enabled, true, `poll-${tokenId}`);
+  const { isTranslated, translatedTexts, handleTranslateSilently, handleShowOriginalSilently } =
+    useTranslation(texts, null, enabled, true, `poll-${tokenId}`);
+
+  const followedRef = useRef(false);
+  useEffect(() => {
+    if (postTranslated === undefined || !enabled || !texts.poll) return;
+    if (postTranslated && !followedRef.current) {
+      followedRef.current = true;
+      if (!isTranslated) handleTranslateSilently();
+    } else if (!postTranslated && followedRef.current) {
+      followedRef.current = false;
+      if (isTranslated) handleShowOriginalSilently();
+    }
+  }, [postTranslated, enabled, texts.poll]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return useMemo(() => {
     const translated = translatedTexts.poll;

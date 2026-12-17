@@ -7,7 +7,16 @@
  *
  * Positions are window coordinates (`pageX` / `pageY` of the tap).
  */
-export type TapBurstReaction = "like" | "love";
+import type { PostReaction } from "./reactions";
+import { getAppPrefs } from "../hooks/useAppPrefs";
+
+/** Double tap sends the reaction picked in Settings, triple tap sends love. */
+export type TapBurstReaction = PostReaction;
+
+/** What a double tap on a post sends (Settings > Appearance), the heart by default. */
+export function doubleTapReaction(): PostReaction {
+  return getAppPrefs().doubleTapReaction;
+}
 
 export interface TapBurst {
   reaction: TapBurstReaction;

@@ -3252,6 +3252,8 @@
     "postCount_other": "{{count}} postări"
   },
   "settings": {
+    "doubleTapReactionDesc": "Atinge de două ori o postare pentru a o trimite. Ține apăsat pentru a alege altă reacție.",
+    "doubleTapReaction": "Reacție cu atingere dublă",
     "loginLook": {
       "title": "Ecranul de conectare",
       "desc": "Cum se mișcă logoul și sloganul Riftn pe ecranul de conectare de pe acest dispozitiv.",
@@ -8417,6 +8419,7 @@
     "failed": "Contul nu a putut fi schimbat. Verifică cheia privată și încearcă din nou."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Nu s-a putut trimite acest Signal Flare", "tooManyRunning": "Poți avea {{max}} boosturi active sau în coadă în același timp", "matureBlocked": "Postările pentru adulți nu pot primi boost în feedul public", "ownPostsOnly": "Poți da boost doar propriilor postări", "publicOnly": "Doar postările publice pot primi boost", "postUnavailable": "Această postare nu este disponibilă", "notAvailable": "Această superputere nu este încă disponibilă", "unlocksAt": "{{power}} se deblochează la {{tier}}", "needsBadge": "SuperPowers necesită o insignă de staking. Pune tokenuri în staking pentru a le debloca.", "notificationNoSchedule": "Puterile de notificare se trimit imediat și nu pot fi programate", "boostsUsedUp": "Ai folosit toate cele {{total}} boosturi din acest ciclu. Altele pe {{date}}.", "flaresUsedUp": "Ai folosit toate cele {{total}} Signal Flares din acest ciclu. Altele pe {{date}}.", "flareAlreadySent": "Ai trimis deja un flare pentru această postare", "flareCooldown": "Poți trimite un Signal Flare la fiecare 24 de ore"},
     "homePost": "Cheltuiește-l dintr-una dintre propriile tale postări — foaia de opțiuni, apoi Boost.",
     "homeGift": "Cheltuiește-l pe postarea altcuiva — foaia de opțiuni, apoi Boost.",
     "homeComment": "Cheltuiește-l pe propriul tău comentariu, într-un fir al altcuiva.",
@@ -8832,6 +8835,9 @@
     "displayNameHint": "Numele tău public afișat pe profil. Opțional — lasă câmpul gol ca să se folosească numele de utilizator."
   },
   "events": {
+    "coverUploadFailed": "Imaginea nu a putut fi încărcată. Încearcă alta sau elimin-o.",
+    "removeCover": "Elimină imaginea",
+    "changeCover": "Schimbă imaginea",
     "deleteConfirmBody": "Acest lucru elimină evenimentul, lista de invitați și chat-ul pentru toată lumea. Acțiunea nu poate fi anulată.",
     "deleteConfirmTitle": "Ștergeți acest eveniment?",
     "youreApproved": "Ești aprobat",
@@ -16491,6 +16497,7 @@
     "theirMessages": "Mesajele lor"
   },
   "chatTextSize": {
+    "preview": "Salut!",
     "title": "Mărime text",
     "default": "Implicit",
     "larger": "Grupare",

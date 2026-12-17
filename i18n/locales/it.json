@@ -3290,6 +3290,8 @@
     "postCount_other": "{{count}} post"
   },
   "settings": {
+    "doubleTapReactionDesc": "Tocca due volte un post per inviarla. Tieni premuto per scegliere un'altra reazione.",
+    "doubleTapReaction": "Reazione con doppio tocco",
     "loginLook": {
       "title": "Schermata di accesso",
       "desc": "Come si muovono il logo e lo slogan di Riftn nella schermata di accesso su questo dispositivo.",
@@ -8492,6 +8494,7 @@
     "failed": "Impossibile cambiare account. Controlla la chiave privata e riprova."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Impossibile inviare quel Signal Flare", "tooManyRunning": "Puoi avere {{max}} boost attivi o in coda contemporaneamente", "matureBlocked": "I post per adulti non possono essere boostati nel feed pubblico", "ownPostsOnly": "Puoi boostare solo i tuoi post", "publicOnly": "Solo i post pubblici possono essere boostati", "postUnavailable": "Quel post non è disponibile", "notAvailable": "Questo superpotere non è ancora disponibile", "unlocksAt": "{{power}} si sblocca a {{tier}}", "needsBadge": "I SuperPowers richiedono un badge di staking. Metti in staking dei token per sbloccarli.", "notificationNoSchedule": "I poteri di notifica vengono inviati subito e non possono essere programmati", "boostsUsedUp": "Hai usato tutti i tuoi {{total}} boost di questo ciclo. Altri il {{date}}.", "flaresUsedUp": "Hai usato tutti i tuoi {{total}} Signal Flare di questo ciclo. Altri il {{date}}.", "flareAlreadySent": "Hai già inviato un flare per quel post", "flareCooldown": "Puoi inviare un Signal Flare ogni 24 ore"},
     "homePost": "Usalo da uno dei tuoi post — il foglio delle opzioni, poi Boost.",
     "homeGift": "Usalo sul post di qualcun altro — il foglio delle opzioni, poi Boost.",
     "homeComment": "Usalo sul tuo commento, in un thread di qualcun altro.",
@@ -8907,6 +8910,9 @@
     "displayNameHint": "Il tuo nome pubblico sul profilo. Facoltativo: lascialo vuoto per usare il tuo nome utente."
   },
   "events": {
+    "coverUploadFailed": "Impossibile caricare l'immagine. Provane un'altra o rimuovila.",
+    "removeCover": "Rimuovi immagine",
+    "changeCover": "Cambia immagine",
     "deleteConfirmBody": "Questo rimuove l'evento, la sua lista degli ospiti e la sua chat per tutti. Non può essere annullato.",
     "deleteConfirmTitle": "Eliminare questo evento?",
     "youreApproved": "Sei approvato",
@@ -16403,6 +16409,7 @@
     "openToUnlock": "Apri per sbloccare"
   },
   "chatTextSize": {
+    "preview": "Ciao!",
     "title": "Dimensione del testo",
     "small": "Piccolo",
     "default": "Predefinito",

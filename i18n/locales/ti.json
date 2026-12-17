@@ -3252,6 +3252,8 @@
     "postCount_other": "{{count}} ጽሑፋት"
   },
   "settings": {
+    "doubleTapReactionDesc": "እዚ ንምልኣኽ ኣብ ጽሑፍ ክልተ ግዜ ጠውቑ። ካልእ ግብረ-መልሲ ንምምራጽ ጠቒቕኩም ሓዙ።",
+    "doubleTapReaction": "ግብረ-መልሲ ክልተ ግዜ ምጥዋቕ",
     "importDone": "{{followed}} ተኸቲልካ፣ {{blocked}} ዓጊትካ፣ {{folders}} ማህደራት ተፈጢሮም።",
     "importProgress": "{{done}} ካብ {{total}} ይትግበር ኣሎ…",
     "kidsModeForgotPin": "ረሲዕካዮ? ኣብ ካልእ መሳርሒ ብዋሌትካ እቶ እሞ ኣገባብ ቆልዑ ኣጥፍኦ።",
@@ -8397,6 +8399,7 @@
     "failed": "ሕሳባት ክቕየሩ ኣይተኻእለን። በጃኻ ብሕታዊ መፍትሕ ኣረጋግጽ እሞ ደጊምካ ፈትን።"
   },
   "superpowers": {
+    "errors": {"flareFailed": "እቲ Signal Flare ክለኣኽ ኣይከኣለን", "tooManyRunning": "ኣብ ሓደ እዋን {{max}} ምድራኽ ዝሰርሑ ወይ ኣብ መስርዕ ክህልዉኹም ይኽእሉ", "matureBlocked": "ናይ ዓበይቲ ልጥፋት ናብ ህዝባዊ ፊድ ክድረኹ ኣይክእሉን", "ownPostsOnly": "ናይ ገዛእ ርእስኹም ልጥፋት ጥራይ ክትደርኹ ትኽእሉ", "publicOnly": "ህዝባዊ ልጥፋት ጥራይ እዮም ክድረኹ ዝኽእሉ", "postUnavailable": "እቲ ልጥፍ ኣይርከብን", "notAvailable": "እቲ ልዕለ ሓይሊ ገና ኣይተረኽበን", "unlocksAt": "{{power}} ኣብ {{tier}} ይኽፈት", "needsBadge": "SuperPowers ናይ staking ባጅ የድልዮም። ንምኽፋቶም ቶከናት stake ግበሩ።", "notificationNoSchedule": "ሓይልታት መፍለጢ ብቕጽበት ይለኣኹ፣ መደብ ክግበረሎም ኣይክእልን", "boostsUsedUp": "ኩሎም {{total}} ምድራኽ ናይዚ ዑደት ተጠቒምኩምሎም። ተወሳኺ ኣብ {{date}}።", "flaresUsedUp": "ኩሎም {{total}} Signal Flares ናይዚ ዑደት ተጠቒምኩምሎም። ተወሳኺ ኣብ {{date}}።", "flareAlreadySent": "ነዚ ልጥፍ ድሮ flare ሰዲድኩም ኢኹም", "flareCooldown": "ኣብ ነፍሲ ወከፍ 24 ሰዓት ሓደ Signal Flare ክትሰዱ ትኽእሉ"},
     "homePost": "ብገዛእ ርእስኻ ጽሑፍ - ኣብቲ ሉሕ አማራጺታት፣ ድሕሪኡ ድማ \"Boost\"።",
     "homeGift": "ኣብ ጽሑፍ ካልኦት ሰባት ወጽዕ - ኣብቲ ሉሕ አማራጺታት፣ ድሕሪኡ ድማ \"Boost\"።",
     "homeComment": "ኣብ ገዛእ ርእስኻ ጽሑፍ ኣብ ጸረ-ሓሳብ ካልኦት ሰባት።",
@@ -8812,6 +8815,9 @@
     "displayNameHint": "ኣብ መለለዪኻ ዝረአ ህዝባዊ ስምካ። ግዴታ ኣይኮነን — ባዶ እንተ ገዲፍካዮ ስም ተጠቃሚኻ ክንጥቀም ኢና።"
   },
   "events": {
+    "coverUploadFailed": "ስእሊ ክጽዓን ኣይከኣለን። ካልእ ፈትን ወይ ኣልግሶ።",
+    "removeCover": "ስእሊ ኣልግስ",
+    "changeCover": "ስእሊ ቀይር",
     "deleteConfirmBody": "እዚ ነቲ ፍጻመ ፡ ዝርዝር ኣጋይሽኡን ዝርርብኡን ንኹሉ የጥፍኦ ። ክጠፍእ ኣይክእልን እዩ ።",
     "deleteConfirmTitle": "ነዚ ፍጻመ እዚ ትሰርሖዶ ፧",
     "youreApproved": "ተቐቢልካ ኢኻ",
@@ -16452,6 +16458,7 @@
     "older": "ዝኣረገ ውጽኢት"
   },
   "chatTextSize": {
+    "preview": "ሰላም!",
     "title": "ዓቐን ጽሑፍ",
     "default": "ነቐፌታ",
     "larger": "ዝዓበየ",
