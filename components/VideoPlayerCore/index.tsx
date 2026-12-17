@@ -190,6 +190,8 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
   const [isReady, setIsReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(autoplay);
   const [playRequested, setPlayRequested] = useState(autoplay);
+  const liveRequested = useRef(playRequested);
+  liveRequested.current = playRequested;
   const [isMuted, setIsMuted] = useState(() => muted ?? getCachedMuted());
   const [showControls, setShowControls] = useState(!autoplay);
   const [duration, setDuration] = useState(0);
@@ -323,6 +325,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
   const { recovery, phase: playbackPhase } = usePlaybackRecovery(player, sourceUrl, {
     component: 'VideoPlayerCore', postId: tokenId,
     live: liveMode,
+    livePaused: liveMode && suppressLoadingFeedback,
     allowed: () => (navigation.isFocused() || isPictureInPicturePlayer(player)) && !visualActivity.isCallBusy() && canStartVideo(player),
   });
   // A live reloading after a dropout keeps its last frame with a spinner on it.
@@ -374,10 +377,14 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
     if (liveStartRef.current && player.status === 'readyToPlay') applyLiveStart();
   }, [player, applyLiveStart]);
   useEffect(() => {
-    if (autoplay && sourceUrl && !visualActivity.isCallBusy() && canStartVideo(player)) {
+    if (liveMode && suppressLoadingFeedback) {
+      recovery.stop();
+      return;
+    }
+    if ((liveMode ? liveRequested.current : autoplay) && sourceUrl && !visualActivity.isCallBusy() && canStartVideo(player)) {
       recovery.start();
     }
-  }, [player, autoplay, sourceUrl, recovery]);
+  }, [player, autoplay, sourceUrl, recovery, liveMode, suppressLoadingFeedback]);
 
   const stopPlayback = useCallback(() => {
     if (isPictureInPicturePlayer(player) && !visualActivity.isCallBusy()) return;

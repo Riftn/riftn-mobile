@@ -41,6 +41,11 @@ import { useTranslation } from "react-i18next";
 
 import Icon from "../ui/Icon";
 import LiveWebRtcView from "./LiveWebRtcView";
+import { getLiveStream } from "../../services/live.service";
+import { hasStreamEnded } from "../../libs/live-status";
+import { useLiveEnded } from "../../hooks/useLiveEnded";
+import { useLivePaused } from "../../hooks/useLivePaused";
+import { isOfflineNow, onBackOnline } from "../../libs/network-online";
 import { useWhepStream } from "../../hooks/useWhepStream";
 import Avatar from "../common/Avatar";
 import { KeepDarkScope } from "../../libs/jsx/tone";
@@ -156,47 +161,79 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
     return () => sub.remove();
   }, [entry.mode]);
 
-  // A live that ended stops sending; close rather than spin forever.
+  // An on-demand playlist can briefly disappear while the room stays live.
+  // The stream socket owns the end signal, including after a handoff.
+  const ended = useLiveEnded(entry.streamId);
+  const paused = useLivePaused(entry.streamId);
   useEffect(() => {
-    let stallTimer: ReturnType<typeof setTimeout> | null = null;
+    if (ended && getLiveMini()?.streamId === entry.streamId) {
+      toastInfo(t("liveViewer.streamHasEnded"));
+      closeLiveMini();
+    }
+  }, [ended, entry.streamId, t]);
+
+  useEffect(() => {
+    if (ended || paused) return;
     let cancelled = false;
-    const canPlay = () => !cancelled && wantsPlayback.current && !visualActivity.isCallBusy();
-    const check = async () => {
-      if (!canPlay()) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let lastTime = player.currentTime;
+    let nudged = false;
+    let nextStatusCheck = 0;
+    let progress = 0;
+    const canPlay = () => !cancelled && wantsPlayback.current && !visualActivity.isCallBusy() &&
+      getLiveMini()?.url === entry.url;
+    const schedule = (delay: number) => {
+      clearTimeout(timer);
+      timer = setTimeout(check, delay);
+    };
+    const check = () => {
+      if (!canPlay() || isOfflineNow()) return;
       try {
-        const res = await fetch(entry.url, { method: "GET" });
-        if (cancelled) return;
-        if (res.status === 404 || res.status === 410) {
-          toastInfo(t("liveViewer.streamHasEnded"));
-          closeLiveMini();
+        if (player.playing && player.currentTime !== lastTime) {
+          progress++;
+          lastTime = player.currentTime;
+          nudged = false;
+          schedule(STALL_CHECK_MS);
           return;
         }
-      } catch {}
-      if (!canPlay()) return;
-      try { player.replace(source); player.play(); } catch {}
+        if (!nudged && player.status === "readyToPlay" && !player.playing) {
+          nudged = true;
+          schedule(3000);
+          player.play();
+          return;
+        }
+        // A lost socket can miss the end event. Confirm independently without
+        // holding playback up or trusting a stale answer after video resumes.
+        if (Date.now() >= nextStatusCheck) {
+          nextStatusCheck = Date.now() + 30_000;
+          const ticket = progress;
+          void getLiveStream(entry.streamId).then((response) => {
+            const room = response && "result" in response ? response.result : response;
+            if (canPlay() && progress === ticket && hasStreamEnded(room)) {
+              toastInfo(t("liveViewer.streamHasEnded"));
+              closeLiveMini();
+            }
+          }).catch(() => undefined);
+        }
+        // A failed replace may emit no event. Keep a single fallback timer.
+        schedule(STALL_CHECK_MS);
+        player.replace(source);
+        player.play();
+      } catch { schedule(STALL_CHECK_MS); }
     };
-    const recover = (delay: number) => {
-      if (stallTimer) clearTimeout(stallTimer);
-      stallTimer = setTimeout(() => {
-        if (!canPlay()) return;
-        if (player.status === "readyToPlay" && !player.playing) {
-          try { player.play(); } catch {}
-        } else void check();
-      }, delay);
-    };
+    const online = onBackOnline(() => { if (canPlay()) schedule(1000); });
     setPlaying(player.playing);
     setReady(player.status === "readyToPlay");
-    if (!player.playing) recover(player.status === "readyToPlay" || player.status === "error" ? 3000 : STALL_CHECK_MS);
+    schedule(player.playing || player.status === "loading" ? STALL_CHECK_MS : 3000);
     const subs = [
       player.addListener("playingChange", ({ isPlaying }) => {
         setPlaying(isPlaying);
-        if (stallTimer) { clearTimeout(stallTimer); stallTimer = null; }
-        if (!isPlaying && canPlay()) recover(3000);
+        if (isPlaying) progress++;
+        if (canPlay()) schedule(isPlaying ? STALL_CHECK_MS : 3000);
       }),
       player.addListener("statusChange", ({ status }) => {
         if (status === "readyToPlay") setReady(true);
-        if (stallTimer) { clearTimeout(stallTimer); stallTimer = null; }
-        if (!player.playing && canPlay()) recover(status === "loading" ? STALL_CHECK_MS : 3000);
+        if (canPlay()) schedule(player.playing || status === "loading" ? STALL_CHECK_MS : 3000);
       }),
       player.addListener("videoTrackChange", ({ videoTrack }) => {
         const size = videoTrack?.size;
@@ -205,10 +242,11 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
     ];
     return () => {
       cancelled = true;
-      if (stallTimer) clearTimeout(stallTimer);
+      clearTimeout(timer);
+      online();
       subs.forEach((sub) => sub.remove());
     };
-  }, [player, entry.url, source, t]);
+  }, [player, entry.url, entry.streamId, source, ended, paused, t]);
 
   const togglePlay = useCallback(() => {
     try {
