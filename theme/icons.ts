@@ -1,5 +1,5 @@
 import { WEBSITE_LINK } from '../config/links';
-import { isColourful } from './colors';
+import { isColourful, isLightTone } from './colors';
 
 /** Shared artwork revision used by the website and the native disk cache. */
 export const THEME_ICON_REVISION = '16';
@@ -42,6 +42,7 @@ export function themeIconUrl(theme: string, key: string): string | undefined {
     if (COLOURFUL_KEYS.has(k)) return `${WEBSITE_LINK}/theme-icons/colourful/${k}.webp?v=${THEME_ICON_REVISION}`;
     theme = 'system';
   }
+  if (theme === 'scroller-light' || (theme === 'scroller' && isLightTone())) theme = 'light';
   if (theme === 'scroller') theme = 'minimal';
   if (theme === 'immersive' || theme === 'system-light') theme = 'system';
   if (theme !== 'glass' && !RASTER_THEMES.has(theme)) return undefined;

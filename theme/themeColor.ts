@@ -30,7 +30,7 @@ export const DEFAULT_THEME_HUES: Record<string, number> = {
 };
 
 export function hasThemeColor(theme: AppThemeName): boolean {
-  return theme === 'scroller' || theme in DEFAULT_THEME_HUES;
+  return theme === 'scroller' || theme === 'scroller-light' || theme in DEFAULT_THEME_HUES;
 }
 
 export type Rgb = [number, number, number];
@@ -111,7 +111,7 @@ export function themeColorAccent(value: number, brandColors: string[] = []): Rgb
 
 /** The colour the active theme's glass is tinted with, following its Theme Color. */
 export function themeAccent(theme: AppThemeName, hues: Record<string, number>, brandColors: string[]): Rgb {
-  if (theme === 'scroller') return hexToRgb(scrollerColor(hues.scroller).hex)!;
+  if (theme === 'scroller' || theme === 'scroller-light') return hexToRgb(scrollerColor(hues.scroller).hex)!;
   if (theme === 'glass') {
     const hue = hues.glass ?? DEFAULT_THEME_HUES.glass;
     if (hue >= 0) return hslToRgb(((Math.round(hue) % 360) + 360) % 360 / 360, 1, .45);

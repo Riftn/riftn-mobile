@@ -67,6 +67,7 @@ const SWATCHES: Record<AppThemeName, Swatch> = {
   winter: winterSwatch,
   war: { page: '#060a09', image: require('../../assets/theme-previews/war.webp'), bento: 'rgba(14,20,18,0.82)', border: 'rgba(79,227,224,0.4)', line: 'rgba(214,208,190,0.9)', faint: 'rgba(79,227,224,0.3)', accent: '#4fe3e0', square: true },
   scroller: { edge: true, page: '#000000', bento: '#1c1c1e', border: '#333333', line: '#ffffff', faint: '#888888', accent: '#c1ff39' },
+  'scroller-light': { edge: true, page: '#ffffff', bento: '#f1f1f3', border: '#e2e2e6', line: '#0b0b0d', faint: '#a1a1aa', accent: '#c1ff39' },
   osaka: { page: '#0a0812', image: require('../../assets/theme-previews/osaka.webp'), bento: 'rgba(17,14,28,0.8)', border: 'rgba(255,111,181,0.28)', line: 'rgba(236,233,245,0.9)', faint: 'rgba(176,170,196,0.35)', accent: '#ff6fb5' },
   island: { page: '#1a2a4a', image: require('../../assets/theme-previews/island.webp'), bento: 'rgba(220,245,255,0.16)', border: 'rgba(255,255,255,0.4)', line: 'rgba(255,255,255,0.9)', faint: 'rgba(255,255,255,0.4)', accent: '#ff7a8a' },
   hacker: { page: '#000000', image: require('../../assets/theme-previews/hacker.webp'), bento: 'rgba(0,8,3,0.88)', border: 'rgba(57,255,136,0.45)', line: 'rgba(57,255,136,0.95)', faint: 'rgba(57,255,136,0.28)', accent: '#39ff88', square: true },
@@ -138,7 +139,7 @@ export const ThemeSample: React.FC<{
   const { t } = useTranslation();
   const { themeHues } = useAppTheme();
   const base = SWATCHES[value];
-  const s = value === 'scroller' ? { ...base, accent: scrollerColor(themeHues.scroller).hex } : base;
+  const s = value === 'scroller' || value === 'scroller-light' ? { ...base, accent: scrollerColor(themeHues.scroller).hex } : base;
   const [previewUri, setPreviewUri] = useState<string>();
   useEffect(() => {
     if (Platform.OS !== 'android' || !s.image) return;
@@ -287,7 +288,7 @@ const ThemePicker: React.FC<{ appearance?: boolean }> = ({ appearance = false })
         <ThemeSample
           key={value}
           value={value}
-          label={value === 'scroller' ? SCROLLER_NAME : t(value === 'system-light' ? 'settings.systemLight' : `settings.${value}`)}
+          label={value === 'scroller' ? SCROLLER_NAME : value === 'scroller-light' ? `${SCROLLER_NAME} Light` : t(value === 'system-light' ? 'settings.systemLight' : `settings.${value}`)}
           active={themeChoice === value}
           ring={ring}
           onPress={() => setTheme(value)}
