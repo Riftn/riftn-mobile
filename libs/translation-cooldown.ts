@@ -14,7 +14,9 @@ export class TranslationCooldown {
     const raw = response.headers.get('retry-after');
     const seconds = raw && Number.isFinite(Number(raw)) ? Number(raw) : raw ? (Date.parse(raw) - Date.now()) / 1000 : 30;
     const until = Date.now() + Math.min(86400, Math.max(1, Number.isFinite(seconds) ? seconds : 30)) * 1000;
-    if (body.code === 'TRANSLATION_IN_PROGRESS') {
+    // Only a spent budget pauses every text. A line no provider could translate,
+    // or one already being prepared, must not block Translate on the others.
+    if (body.code === 'TRANSLATION_IN_PROGRESS' || body.code === 'TRANSLATION_PROVIDER_UNAVAILABLE') {
       if (this.keys.size >= 200) this.keys.delete(this.keys.keys().next().value!);
       this.keys.set(key, until);
     } else this.globalUntil = Math.max(this.globalUntil, until);
