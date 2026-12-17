@@ -690,7 +690,8 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   const { currentSpace, isConnected, isModalOpen } = useStages();
   const hasStageChip = !!currentSpace && isConnected && !isModalOpen && !isKidsMode;
   const scroller = theme === "scroller" && !isKidsMode;
-  const pillWidth = scroller ? Math.min(screenW - (hasStageChip ? STAGE_CHIP_SPACE : 0), 540) : Math.min((screenW - 16) * 0.72, 340, screenW - 16 - (hasStageChip ? STAGE_CHIP_SPACE : 0));
+  const edgeBar = scroller || (theme === "immersive" && !isKidsMode && screenW < 640);
+  const pillWidth = edgeBar ? Math.min(screenW - (hasStageChip ? STAGE_CHIP_SPACE : 0), 540) : Math.min((screenW - 16) * 0.72, 340, screenW - 16 - (hasStageChip ? STAGE_CHIP_SPACE : 0));
   const tabW = (pillWidth - NAV_EDGE_PAD * 2) / TABS.length;
   const user = useUser();
   const myUserId = ((user as any)?._id || (user as any)?.id) as string | undefined;
@@ -998,7 +999,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   // The bar slides away by default on both platforms. Only an explicit
   // iOS shortcut preference can fold it, and Scroller keeps its own dock.
   const { navShrink } = useAppPrefs();
-  const foldHome = !scroller && Platform.OS === 'ios' && navShrink &&
+  const foldHome = !edgeBar && Platform.OS === 'ios' && navShrink &&
     focusedRouteName === ScreenNames.Home && !docked &&
     !hasStageChip && !barReorder.draggingId;
   const reducedMotion = useReducedMotion();
@@ -1069,7 +1070,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
       style={[
         styles.outerWrap,
         { paddingBottom: bottomPadding },
-        scroller && { bottom: 0, paddingHorizontal: 0, paddingBottom: 0, backgroundColor: "#000", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#ffffff14" },
+        edgeBar && { bottom: 0, paddingHorizontal: 0, paddingBottom: 0, backgroundColor: "#000", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#ffffff14" },
         hideStyle,
       ]}
       pointerEvents={draggedAway ? "none" : "box-none"}
@@ -1082,10 +1083,10 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
           skin ? { borderRadius: skin.barBorder.borderRadius } : isLight && !isMinimal && !tint ? LIGHT_BOTTOM_PILL_SHADOW : null,
           isLight && !skin && !isMinimal ? styles.noLegacyShadow : null,
           tint ? tint.dock : null,
-          scroller && { maxWidth: 540, borderRadius: 0, backgroundColor: "#000" },
+          edgeBar && { maxWidth: 540, borderRadius: 0, backgroundColor: "#000" },
         ]}
       >
-        {!scroller && <NavPillSurface />}
+        {!edgeBar && <NavPillSurface />}
         {tint && !scroller ? (
           <KeepDarkScope>
             <View pointerEvents="none" style={[tint.surface, skin ? { borderRadius: skin.square ? 0 : skin.barBorder.borderRadius } : null]} />
