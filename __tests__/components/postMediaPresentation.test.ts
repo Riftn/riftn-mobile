@@ -83,6 +83,13 @@ describe('post media presentation', () => {
     expect(card).toContain('onAskAi={handleAiPress}');
   });
 
+  it('keeps phone video identities below playback without a contrast gradient', () => {
+    const card = readSource('components', 'Home', 'FeedCard.tsx');
+    expect(card).toContain('chipOverMedia && (phoneVideoRow || leadInset > 0)');
+    expect(card).toContain('videoHeaderBelow && { position: "relative"');
+    expect(card).toContain('!videoHeaderBelow && !chipAtBottom');
+  });
+
   it('puts the first post chrome in the bottom corners, lifting only over the player bar', () => {
     const card = readSource('components', 'Home', 'FeedCard.tsx');
     const player = readSource('components', 'Home', 'FeedVideoPlayer.tsx');
@@ -92,7 +99,7 @@ describe('post media presentation', () => {
     expect(card).toContain('setBarUp: chipAtBottom ? setMediaBarUp : undefined,');
     expect(card).toContain('[styles.cinematicBottom, mediaBarUp && styles.cinematicBottomLifted]');
     expect(card).toContain('cinematicBottom: { bottom: CINEMATIC_EDGE, right: 6, alignItems: "flex-end" },');
-    expect(card).toContain('bare={chipAtBottom}');
+    expect(card).toContain('bare={videoHeaderBelow || chipAtBottom}');
     expect(player).toContain('const barUp = !hideControls && (splitControls || showControls);');
     expect(player).toContain('setBarUp?.(barUp);');
     // No backing behind the bare icons, and a 32pt tap area.
