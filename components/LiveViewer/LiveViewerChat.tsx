@@ -22,6 +22,7 @@ import { useTranslation } from "../../hooks/useTranslation";
 import { useTranslation as useI18n } from "react-i18next";
 import TranslateButton, { type TranslateToggle } from "../ui/TranslateButton";
 import { stripBold } from "../../libs/bold-markup";
+import { usePersonName } from "../../hooks/usePersonName";
 
 /**
  * Messages ride the picture, not a pill.
@@ -124,12 +125,9 @@ export const colorForUser = (key?: string): string => {
   return USERNAME_PALETTE[hash % USERNAME_PALETTE.length];
 };
 
-const shortAddr = (addr?: string) =>
-  addr ? `${addr.slice(0, 4)}…${addr.slice(-4)}` : "";
-
-/** Resolve the best display name from an activity's user ref or meta fallback. */
-const resolveDisplayName = (a: ChatActivity): string =>
-  a.user?.displayName || a.user?.username || a.meta?.username || shortAddr(a.user?.address || a.address) || _translateCopy("copy.04f8996da763", { defaultValue: "user" });
+/** The best display name from an activity's user ref or meta fallback; looked up by address when neither has one. */
+const useActivityName = (a: ChatActivity): string =>
+  usePersonName(a.user?.address || a.address, { displayName: a.user?.displayName, username: a.user?.username || a.meta?.username }, _translateCopy("copy.04f8996da763", { defaultValue: "user" }));
 
 /**
  * Resolve the best avatar from an activity, as something fetchable.
@@ -161,7 +159,7 @@ interface ChatBubbleProps {
 
 const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, onShowReactors, me }) => {
   const { t } = useI18n();
-  const displayName = resolveDisplayName(a);
+  const displayName = useActivityName(a);
   const avatarUrl = resolveAvatarUrl(a);
   const profileId = resolveProfileId(a);
   // Same badge a comment row draws: balance and grandfathered lock together,

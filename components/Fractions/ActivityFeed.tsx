@@ -27,6 +27,7 @@ import {
   type MarketActivityPerson,
 } from "../../services/collect.service";
 import type { NftTarget } from "../../services/nft-market.service";
+import { personName } from "../../libs/person-name";
 
 const COIN = require("../../assets/web-icons/dehub-coin.png");
 
@@ -45,7 +46,7 @@ export function useMarketActivity(includePayments = false) {
   });
 }
 
-const nameOf = (p: MarketActivityPerson) => p.displayName || p.username || shortAddress(p.address);
+const nameOf = (p: MarketActivityPerson) => personName(p, shortAddress(p.address));
 
 /** Money keeps its exact number (no 1.2K); only trailing noise is trimmed. */
 const money = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: n >= 100 ? 0 : n >= 1 ? 2 : 4 });

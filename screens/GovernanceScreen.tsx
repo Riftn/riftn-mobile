@@ -26,6 +26,7 @@ import AccountBadge from "../components/common/AccountBadge";
 import { formatCompactNumber } from "../libs";
 import { getProposals, isMultipleChoice, type GovernanceProposal, type GovernanceTab } from "../services/governance.service";
 import ProposalOptionsList from "../components/Governance/ProposalOptionsList";
+import { someone } from "../libs/person-name";
 
 const TABS: { key: GovernanceTab; labelKey: string }[] = [
   { key: "active", labelKey: "governance.active" },
@@ -44,7 +45,7 @@ const ProposalCard: React.FC<{ proposal: GovernanceProposal; onPress: () => void
   const total = forW + againstW;
   const forPct = total > 0 ? Math.round((forW / total) * 100) : 0;
   const againstPct = total > 0 ? 100 - forPct : 0;
-  const username = proposal.author_username || `${proposal.author_wallet_address.slice(0, 6)}…${proposal.author_wallet_address.slice(-4)}`;
+  const username = proposal.author_username || someone();
 
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={proposal.title}>

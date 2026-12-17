@@ -19,11 +19,11 @@ import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
 import { DhbCoin } from "../common/DhbCoin";
 import { getAvatarUrl } from "../../libs/misc";
-import { truncateAddress } from "../../libs/strings.util";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import { useAppTheme } from "../../context/ThemeContext";
 import type { LiveAudience, LiveAudienceAccount } from "../../services/live.service";
 import { liveAccent } from "./liveAccent";
+import { personName } from "../../libs/person-name";
 
 const TEXT = "#F4F4F5";
 const MUTED = "#9A9AA2";
@@ -38,7 +38,7 @@ interface Props {
 }
 
 export const audienceName = (a: LiveAudienceAccount) =>
-  a.displayName || a.username || truncateAddress(a.address || "", 4, 4);
+  personName(a);
 
 const Row: React.FC<{
   account: LiveAudienceAccount;

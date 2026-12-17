@@ -14,6 +14,7 @@ import { getStoryComments, type StoryComment } from "../../services/stories.serv
 import { avatarOf } from "./story-utils";
 import { MomentHeart } from "./MomentIcons";
 import { BoldText } from "../../libs/bold-markup";
+import { personName } from "../../libs/person-name";
 
 const FLOATING = 4;
 
@@ -34,7 +35,7 @@ export function useMomentComments(itemId: string | undefined, signedIn: boolean,
   });
 }
 
-const nameOfComment = (c: StoryComment) => c.author.displayName || c.author.username || c.author.address.slice(0, 8);
+const nameOfComment = (c: StoryComment) => personName(c.author);
 
 function Face({ c }: { c: StoryComment }) {
   const [broken, setBroken] = useState(false);

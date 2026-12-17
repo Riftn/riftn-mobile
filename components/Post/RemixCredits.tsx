@@ -17,10 +17,10 @@ import Icon, { type IconName } from "../ui/Icon";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { useAppTheme } from "../../context/ThemeContext";
 import { getRemixInfo, NO_REMIX_INFO, type RemixInfo, type RemixKind } from "../../services/remix-links.service";
+import { personHandle, someone } from "../../libs/person-name";
 
 const ICON: Record<RemixKind, IconName> = { duet: "Film", stitch: "Scissors", react: "MonitorPlay" };
 
-const shortAddress = (address: string) => (address ? `${address.slice(0, 6)}…${address.slice(-4)}` : "");
 
 export function useRemixInfo(tokenId: string | number | null | undefined, enabled = true): RemixInfo {
   const [info, setInfo] = useState<RemixInfo>(NO_REMIX_INFO);
@@ -70,7 +70,7 @@ function RemixChips({ tokenId, overlay = false, onNavigate, style, info }: Omit<
 
   const chips: Array<{ key: string; kind: RemixKind; label: string; onPress: () => void }> = [];
   if (source) {
-    const name = source.username ? `@${source.username}` : shortAddress(source.address);
+    const name = personHandle(source, someone());
     const label = source.kind === "duet"
       ? (source.username
         ? t("duet.with", { username: source.username, defaultValue: "Duet with @{{username}}" })

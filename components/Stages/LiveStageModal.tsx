@@ -54,6 +54,7 @@ import { noteCrowdChat } from "../../libs/stage-crowd-energy";
 import type { TvChatMessage } from "../../hooks/useTvChat";
 
 import { formatCount } from '../../libs/format-count';
+import { personName, personHandle } from "../../libs/person-name";
 /**
  * Ceiling for a shared screen inside the sheet. A 16:9 box off the full width
  * is fine held upright, but the same box on a phone turned landscape is taller
@@ -151,7 +152,7 @@ interface SpeakerCardProps {
 const SpeakerCard = React.memo<SpeakerCardProps>(function SpeakerCard({ participant, isHost, isSpeaking, onRemove, reaction, onOpenProfile }) {
   const { t } = useTranslation();
   const { width: SW } = useWindowDimensions();
-  const name = participant.username || `${participant.wallet_address.slice(0, 6)}...`;
+  const name = personName(participant);
   const isParticipantHost = participant.role === "host";
   const speakingAnim = useRef(new Animated.Value(1)).current;
 
@@ -255,7 +256,7 @@ interface HandRequestRowProps {
 
 const HandRequestRow = React.memo<HandRequestRowProps>(function HandRequestRow({ request, onApprove }) {
   const { t } = useTranslation();
-  const name = request.username || `${request.wallet_address.slice(0, 8)}...`;
+  const name = personName(request);
   return (
     <View
       style={{
@@ -316,7 +317,7 @@ interface ListenerCardProps {
 const ListenerCard = React.memo<ListenerCardProps>(function ListenerCard({ participant, onInvite, reaction, onOpenProfile }) {
   const { t } = useTranslation();
   const { width: SW } = useWindowDimensions();
-  const name = participant.username || `${participant.wallet_address.slice(0, 6)}...`;
+  const name = personName(participant);
   return (
     <TouchableOpacity
       onPress={() => onOpenProfile?.(participant.username || participant.wallet_address)}
@@ -777,7 +778,7 @@ const LiveStageModal: React.FC = () => {
                   <Text style={{ color: stageInk, fontSize: 11, fontWeight: "800", letterSpacing: 0.6 }}>{t("stages.live")}</Text>
                 </View>
                 <Text style={{ color: "rgba(255,255,255,0.55)", fontSize: 13, flexShrink: 1 }} numberOfLines={1}>
-                  @{featured.username || `${featured.wallet_address.slice(0, 6)}...`}
+                  {personHandle(featured, personName(featured))}
                 </Text>
                 {isRecording && (
                   <Text style={{ color: "#F4F4F5", fontSize: 10, fontWeight: "700" }}>{_copy("copy.50a45e647dbb", { defaultValue: "REC" })}</Text>
@@ -865,7 +866,7 @@ const LiveStageModal: React.FC = () => {
                         </View>
                       </View>
                       <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 11, marginTop: 5 }} numberOfLines={1}>
-                        {face.username || `${face.address.slice(0, 6)}...`}
+                        {personName(face)}
                       </Text>
                     </View>
                   ))}

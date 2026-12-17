@@ -87,6 +87,7 @@ import { setPendingChatLink } from "../libs/chatMessageLink";
 import { ChatGroupsSwitch, ChatTabActions, ChatTabBar, ChatTabEditor, ChatTabsManager, confirmDeleteTab, type TabCandidate } from "../components/DM/ChatTabs";
 import { PUBLIC_CHAT_TAB_ID } from "../services/dm/dm.api";
 import { getAvatarUrl } from "../libs/misc";
+import { personName } from "../libs/person-name";
 const renderPullScroll = (props: React.ComponentProps<typeof PullRefreshScrollView>) => <PullRefreshScrollView {...props} />;
 
 // Cards sit apart; no divider lines (design B).
@@ -632,7 +633,7 @@ const DirectMessagesInner: React.FC = () => {
         return;
       }
       const title =
-        (u as any).displayName || (u as any).username || truncateAddress(addr);
+        personName(u as any);
       // Check existing conversation
       const existing = conversations.find((c: DmConversation) =>
         c.participants?.some(
@@ -753,7 +754,7 @@ const DirectMessagesInner: React.FC = () => {
       const avatar = getAvatarUrl(other?.avatarImageUrl);
       return {
         id: c._id,
-        name: other?.displayName || other?.username || truncateAddress(other?.address || "") || t("settings.unknown"),
+        name: personName(other, t("settings.unknown")),
         avatar: avatar && avatar !== "default-avatar" ? avatar : undefined,
         kind: t("chatTabs.kindDirect", { defaultValue: "Direct" }),
         round: true,

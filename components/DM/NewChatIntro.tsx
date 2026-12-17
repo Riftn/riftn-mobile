@@ -16,7 +16,6 @@ import Animated, { FadeIn } from "react-native-reanimated";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import Avatar from "../common/Avatar";
-import { truncateAddress } from "../../libs/strings.util";
 
 interface PeerInfo {
   address?: string;
@@ -65,7 +64,7 @@ const NewChatIntroComponent: React.FC<NewChatIntroProps> = ({
   const name =
     peer.displayName ||
     peer.username ||
-    (peer.address ? truncateAddress(peer.address) : t("dm.user"));
+    t("dm.user");
 
   return (
     <Animated.View
@@ -82,9 +81,9 @@ const NewChatIntroComponent: React.FC<NewChatIntroProps> = ({
             @{peer.username}
           </Text>
         ) : null}
-        {peer.address ? (
-          <Text className="text-theme-neutrals-500 text-[11px] mt-1 font-mono">
-            {truncateAddress(peer.address)}
+        {peer.username ? (
+          <Text className="text-theme-neutrals-500 text-[11px] mt-1">
+            @{peer.username}
           </Text>
         ) : null}
       </View>

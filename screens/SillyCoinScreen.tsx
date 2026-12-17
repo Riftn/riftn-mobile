@@ -46,6 +46,7 @@ import {
   type GamePlayer, type SillyMe, type SillyState, type SillyUpgrade, type SillyUpgradeKind,
 } from '../services/games.service';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
+import { personName, personHandle } from "../libs/person-name";
 
 const MAX_TAPS_PER_SECOND = 15;
 const SYNC_MS = 3000;
@@ -78,7 +79,7 @@ const short = (n: number) => formatCount(Math.floor(n));
 const full = (n: number) => Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); // exact-number
 type Num = (n: number) => string;
 const nameOf = (p: GamePlayer | null | undefined) =>
-  !p ? '' : p.username ? `@${p.username}` : p.displayName || `${p.address.slice(0, 6)}…`;
+  !p ? '' : personHandle(p, personName(p));
 const UPGRADE_ICONS: Record<SillyUpgradeKind, string> = {
   pick: 'Hammer', miner: 'Bot', rig: 'Zap', gpu: 'Cpu', excavator: 'Truck', farm: 'Server', quantum: 'Atom',
   lava: 'Flame', moon: 'Moon', asteroid: 'Orbit', dyson: 'Sun', portal: 'Disc3', timeloop: 'Hourglass', multiverse: 'Infinity',

@@ -17,6 +17,7 @@ import { fillOrder, nftMarket, offerOnNft, tokenBalance, wrapNative, type Market
 import { buildOffer } from "../../libs/market/seaport";
 import { collect, timeLeft, type Auction } from "../../services/collect.service";
 import { GlowTabButton } from "../ui/GlowTabs";
+import { PersonName } from "../../components/common/PersonName";
 
 const DURATIONS = [24, 72, 168] as const;
 
@@ -178,7 +179,7 @@ const AuctionBox: React.FC<Props> = ({ target, signer, canTrade, holds, standard
       <Text style={styles.meta}>{t("collect.bidCount", { n: formatCount(auction.bidCount ?? bids.length), defaultValue: "{{n}} bids" })}</Text>
       {bids.slice(0, 5).map((b) => (
         <View key={b.orderHash} style={styles.bidRow}>
-          <Text style={styles.meta}>{b.makerProfile?.username ? `@${b.makerProfile.username}` : `${b.maker.slice(0, 6)}…${b.maker.slice(-4)}`}</Text>
+          <Text style={styles.meta}><PersonName handle address={b.maker} person={b.makerProfile} /></Text>
           <Text style={sheetStyles.value}>{fmt(b.price)}</Text>
         </View>
       ))}

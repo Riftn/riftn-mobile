@@ -11,6 +11,7 @@ import { formatPostDate } from "../../../i18n/post-timestamp";
 import type { PostEarnings, PostEarningsMove } from "../../../services/post-stats.service";
 import { TokenWord } from "../../common/TokenAmount";
 import { StatsCard, TileGrid, fmt, s } from "./StatsParts";
+import { personName } from "../../../libs/person-name";
 
 export type EarningsRange = "7" | "30" | "90" | "all";
 
@@ -60,7 +61,7 @@ function Row({ label, value, strong, faint }: { label: React.ReactNode; value: R
 
 function MoveRow({ move, first }: { move: PostEarningsMove; first: boolean }) {
   const { t, i18n } = useTranslation();
-  const name = move.displayName || move.username || (move.from ? `${move.from.slice(0, 6)}…` : "");
+  const name = personName(move);
   const what =
     move.kind === "tip" ? t("postStats.moveTip", { name })
     : move.kind === "ppv" ? t("postStats.movePpv", { name })

@@ -88,10 +88,11 @@ import { hideLineForMe, useHiddenLines } from "../libs/public-chat-hidden";
 import DeleteMessageSheet, { resolveDelete, type DeleteRequest } from "../components/DM/DeleteMessageSheet";
 import { publicChatUnread } from "../hooks/usePublicChatUnread";
 import { HOLD_LIFT_TIMING, HOLD_SETTLE_TIMING } from "../components/ui/HoldSheet";
+import { personName } from "../libs/person-name";
 
 /** How a message author is named in the ban and unban prompts. */
 const senderName = (msg: LiveChatMessageData) =>
-  msg.sender?.displayName || msg.sender?.username || msg.senderAddress?.slice(0, 8) || "";
+  personName(msg.sender, "");
 
 /** Returns a readable date label for message grouping */
 const getDateLabel = (iso: string, t: TFunction, lang?: string): string => {

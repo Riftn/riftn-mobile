@@ -22,6 +22,7 @@ import { getAvatarUrl } from '../../libs/misc';
 import { listProfiles, subscribeProfilesChanged, type StoredProfile } from '../../libs/profiles';
 import { toastError } from '../../libs/toast';
 import type { TeamMembershipRow } from '../../services/team.service';
+import { someone } from "../../libs/person-name";
 
 /** Faces shown in the pill besides your own. */
 const MAX_OTHERS = 2;
@@ -237,7 +238,7 @@ export default function MenuAccountSwitcher({
                   name={label}
                 />
                 <View style={styles.rowText}>
-                  <Text style={styles.rowName} numberOfLines={1}>{label || team.owner.address.slice(0, 8)}</Text>
+                  <Text style={styles.rowName} numberOfLines={1}>{label || someone()}</Text>
                   <Text style={styles.rowSub} numberOfLines={1}>
                     {[team.owner.username && `@${team.owner.username}`, t('teamAccess.switcherTeam')].filter(Boolean).join(' · ')}
                   </Text>

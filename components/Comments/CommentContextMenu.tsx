@@ -11,6 +11,7 @@ import { WEBSITE_LINK } from "../../config";
 import type { TranslateToggle } from "../ui/TranslateButton";
 import HoldSheet, { type HoldReactionChip, type HoldTile } from "../ui/HoldSheet";
 import { reactionMeta, type PostReaction } from "../../libs/reactions";
+import { personName } from "../../libs/person-name";
 
 export interface CommentLayout {
   x: number;
@@ -214,7 +215,7 @@ const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
   return (
     <>
       <HoldSheet
-        preview={{ sender: comment.user?.displayName || comment.user?.username || comment.address?.slice(0, 8), text: comment.gifUrl ? "GIF" : comment.audioUrl ? t("dm.voiceNote") : comment.videoUrl ? t("dm.video") : comment.content || t("dm.photo") }}
+        preview={{ sender: personName(comment.user), text: comment.gifUrl ? "GIF" : comment.audioUrl ? t("dm.voiceNote") : comment.videoUrl ? t("dm.video") : comment.content || t("dm.photo") }}
         inline={Platform.OS === "android"}
         keyboardInset={keyboardInset}
         visible={visible}

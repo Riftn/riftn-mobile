@@ -21,6 +21,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { useIsScreenFocused } from "../../hooks/useFocusedInterval";
 import { MINIMAL_HAIRLINE } from "../../theme/minimal";
 import type { Comment } from "../../services/nft.service";
+import { personName } from "../../libs/person-name";
 
 /** At rest a light runs across the gold tags now and then (off with reduced motion). */
 type TipRailMotion = "none" | "shine";
@@ -159,7 +160,7 @@ const TipPill = memo(function TipPill({
           ? `rgba(255,255,255,${(0.14 + glow.value * 0.5).toFixed(3)})`
           : (isMinimal ? MINIMAL_HAIRLINE : "rgba(255,255,255,0.13)"),
   }));
-  const name = row.user?.displayName || row.user?.username || (row.address ? `${row.address.slice(0, 6)}…` : "");
+  const name = personName(row.user);
   const avatar = getAvatarUrl((row.user as any)?.avatarImageUrl || "");
   const hasAvatar = !!avatar && avatar !== "default-avatar";
   return (

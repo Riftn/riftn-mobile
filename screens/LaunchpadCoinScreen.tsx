@@ -28,7 +28,6 @@ import {
   FeeBreakdown,
   STATUS_KEYS,
   fmtUsd,
-  shortAddress,
 } from "../components/Launchpad/parts";
 import { useUser } from "../context/AuthContext";
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
@@ -41,6 +40,8 @@ import type { AppStackParamList } from "../navigation/types";
 import { launchpadKeys, useLaunchpadToken, useLaunchpadTrades } from "../hooks/useLaunchpad";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { chainLabel, mockLaunchpadTrade, type LaunchpadToken } from "../services/launchpad.service";
+import { PersonName } from "../components/common/PersonName";
+import { usePersonName } from "../hooks/usePersonName";
 
 const QUICK_AMOUNTS = ["1", "10", "100", "1000"];
 
@@ -154,6 +155,7 @@ export default function LaunchpadCoinScreen() {
   const tradesQuery = useLaunchpadTrades(mintId);
   const token = tokenQuery.data;
   const trades = tradesQuery.data ?? [];
+  const creatorName = usePersonName(token?.creator_address);
 
   // Chart scale — computed once, not per bar.
   const bars = useMemo(() => {
@@ -208,7 +210,7 @@ export default function LaunchpadCoinScreen() {
               {token.name} <Text style={styles.coinSymbol}>{`$${token.symbol}`}</Text>
             </Text>
             <Text style={styles.muted}>
-              {`${t("launchpad.byCreator", { creator: shortAddress(token.creator_address) })} · ${chainLabel(token.chain_id)}`}
+              {`${t("launchpad.byCreator", { creator: creatorName })} · ${chainLabel(token.chain_id)}`}
             </Text>
           </View>
           <BondingCurveProgress progressBps={token.progress_bps} size={64} />
@@ -267,7 +269,7 @@ export default function LaunchpadCoinScreen() {
                 {t(trade.side === "buy" ? "launchpad.sideBuy" : "launchpad.sideSell")}
               </Text>
               <Text style={[styles.tradeCell, styles.mono]} numberOfLines={1}>
-                {shortAddress(trade.trader_address)}
+                <PersonName address={trade.trader_address} />
               </Text>
               <Text style={[styles.tradeCell, { textAlign: "right" }]}>
                 {Number(trade.dhb_in).toFixed(2)} <DhbCoin size={11} />
