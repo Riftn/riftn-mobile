@@ -8,6 +8,8 @@ const SEARCH_DIRS = ["components", "screens", "navigation", "hooks", "libs", "co
 const ALLOWED = [
   // The feed search lens blurs the feed behind it while it waits for words.
   "components/Home/FeedSearchLens.tsx",
+  // The menu sheet frosts over on canvas themes (a drawer, like SheetGlass).
+  "components/Home/MenuFrost.tsx",
   "components/ui/ChromeSurface.tsx",
   // Drawers take web's liquid glass (bg-black/60 + backdrop blur), and the
   // page behind an open drawer is blurred by one shared backdrop.
