@@ -750,7 +750,6 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
     item.minterUser?.displayName ||
     item.minterDisplayName ||
     username ||
-    (minterAddress ? `${minterAddress.slice(0, 6)}…${minterAddress.slice(-4)}` : "") ||
     t("copy.b764cdc0eab7", { defaultValue: "Unknown" });
   // The title carries the caption in practice: UploadScreen puts the composer
   // body into `name` and leaves `description` empty unless the author fills in
@@ -3576,7 +3575,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
     activeItem?.minterUser?.displayName ||
     activeItem?.minterDisplayName ||
     activeUsername ||
-    (activeMinter ? `${activeMinter.slice(0, 6)}…${activeMinter.slice(-4)}` : "");
+    "";
   const userAddress = user?.address || user?.walletAddress || "";
   const isOwnerOfActive = !!(
     (activeItem as any)?.isOwner ||

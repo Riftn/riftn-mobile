@@ -31,6 +31,7 @@ import {
   type ChessGame, type ChessLevel, type ChessPickReveal, type GamePlayer,
 } from '../services/games.service';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
+import { personName } from "../libs/person-name";
 
 const PAGE_URL = `${WEBSITE_LINK}/arcade/correspondence-chess`;
 const DAY_CHOICES = [1, 2, 3, 5, 7];
@@ -40,7 +41,7 @@ const PICKED = 'hsla(160, 84%, 30%, 1)';
 const MUTED = 'hsla(240, 4%, 46%, 1)';
 const SOFT = 'hsla(240, 5%, 65%, 1)';
 
-const nameOf = (p: GamePlayer | null | undefined) => (p ? p.displayName || (p.username ? `@${p.username}` : `${p.address.slice(0, 6)}…`) : '');
+const nameOf = (p: GamePlayer | null | undefined) => (p ? personName(p) : '');
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** "2d 4h", "5h 20m", "12m" until the deadline. */

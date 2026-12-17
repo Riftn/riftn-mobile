@@ -3,6 +3,7 @@ import { supabase } from "../services/supabase";
 import { withWalletHeader } from "../libs/supabase-wallet-client";
 import { getAccountSummaries, type AccountSummary } from "../services/user.service";
 import { useIsScreenFocused } from "./useFocusedInterval";
+import { personName } from "../libs/person-name";
 
 /**
  * "Name joined" lines for a group chat. Nothing is written to the chat table:
@@ -56,7 +57,7 @@ export function useCommunityJoinLines(
             const p = byAddress.get(r.wallet_address.toLowerCase());
             return {
               wallet: r.wallet_address.toLowerCase(),
-              name: p?.displayName || p?.username || `${r.wallet_address.slice(0, 6)}…${r.wallet_address.slice(-4)}`,
+              name: personName(p),
               joinedAt: r.joined_at,
             };
           }),

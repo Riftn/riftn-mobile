@@ -41,6 +41,7 @@ import { expandEmojiTokens } from "../common/EmojiText";
 
 import { formatCommentTime } from '../../libs/comment-time';
 import { formatCount } from '../../libs/format-count';
+import { personName } from "../../libs/person-name";
 // A reply is shown as the thread it belongs to, the way the comments section
 // draws one: the post on top, the comment being answered when there is one,
 // then this user's reply, with a line running through the avatars. Every row
@@ -87,9 +88,6 @@ const parseMentions = (
   return parts.length > 0 ? parts : [{ text, isMention: false }];
 };
 
-const shortAddress = (address?: string): string =>
-  address ? `${address.slice(0, 6)}…${address.slice(-4)}` : "";
-
 /** The avatar helper answers a sentinel for "no avatar"; the Avatar wants undefined. */
 const avatarUriFor = (path?: string | null): string | undefined => {
   if (!path) return undefined;
@@ -113,7 +111,7 @@ interface AuthorDisplay {
  */
 function describeAuthor(author: UserReplyAuthor | null | undefined, fallbackAddress?: string): AuthorDisplay {
   const handle = author?.username || undefined;
-  const name = author?.displayName || handle || shortAddress(author?.address || fallbackAddress);
+  const name = personName({ displayName: author?.displayName, username: handle });
   return {
     name,
     handle,

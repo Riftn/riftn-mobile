@@ -16,6 +16,7 @@
  */
 
 import type { TFunction } from 'i18next';
+import { someone } from "../libs/person-name";
 
 export interface StageCoverSource {
   id?: string | null;
@@ -149,7 +150,7 @@ export function buildStageCover(stage: StageCoverSource, t: TFunction, locale?: 
   const host = stage.host_username
     ? `@${stage.host_username}`
     : stage.host_wallet_address
-      ? `@${stage.host_wallet_address.slice(0, 6)}`
+      ? someone()
       : '';
 
   const status = stageCoverStatus(stage);

@@ -15,6 +15,7 @@ import {
   type NotificationMutedAccount,
 } from "../../libs/notificationMute";
 import { Divider } from "./SettingsPrimitives";
+import { personName, personHandle } from "../../libs/person-name";
 
 /**
  * Settings > Notifications > Muted accounts: everyone muted with "Mute
@@ -61,7 +62,7 @@ export default function MutedNotificationAccounts() {
       )}
       <View className="-mx-4">
         {items.map((a, i) => {
-          const handle = a.username ? `@${a.username}` : `${a.address.slice(0, 6)}…${a.address.slice(-4)}`;
+          const handle = personHandle(a, personName(a));
           const avatar = getAvatarUrl(a.avatarImageUrl || "");
           return (
             <React.Fragment key={a.address}>

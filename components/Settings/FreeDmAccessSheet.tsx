@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { useUser, type User } from '../../context/AuthContext';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { getAvatarUrl } from '../../libs/misc';
-import { truncateAddress } from '../../libs/strings.util';
 import { toastError, toastSuccess } from '../../libs/toast';
 import { addFreeAccess, getFreeAccessList, removeFreeAccess, type FreeAccessUser } from '../../services/dm/dm.api';
 import { usersSearch } from '../../services/user.service';
@@ -14,6 +13,7 @@ import GlassModal from '../ui/GlassModal';
 import { SheetScrollView } from '../ui/DraggableSheet';
 import Icon from '../ui/Icon';
 import PrimaryButton from '../ui/PrimaryButton';
+import { personName } from "../../libs/person-name";
 
 export default function FreeDmAccessSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { t } = useTranslation();
@@ -148,7 +148,7 @@ export default function FreeDmAccessSheet({ visible, onClose }: { visible: boole
               </View>
             )}
             renderItem={({ item: user }) => {
-              const name = user.displayName || user.username || truncateAddress(user.address, 8, 6);
+              const name = personName(user);
               const selected = searching && grantedAddresses.has(user.address.toLowerCase());
               const busy = changeAccess.isPending && changeAccess.variables?.user.address === user.address;
 

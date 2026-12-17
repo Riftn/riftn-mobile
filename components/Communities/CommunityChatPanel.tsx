@@ -125,6 +125,7 @@ import { useChatReadPosition } from "../../hooks/useChatReadPosition";
 import { roomChatId } from "../../services/dm/dm.api";
 import DeleteMessageSheet, { resolveDelete, type DeleteRequest } from "../DM/DeleteMessageSheet";
 import { stripBold } from "../../libs/bold-markup";
+import { personName } from "../../libs/person-name";
 
 const REACTION_EMOJIS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
 const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
@@ -536,7 +537,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   const typerAddress = String(user?.address || user?.walletAddress || "").toLowerCase();
   const announce = useAnnounceTyping(
     isMember && typerAddress ? community.id : null,
-    typerAddress ? { address: typerAddress, name: user?.displayName || user?.username || typerAddress.slice(0, 6) } : null,
+    typerAddress ? { address: typerAddress, name: personName(user) } : null,
   );
   const typedOnce = useRef(false);
   useEffect(() => {
@@ -1687,7 +1688,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
             const sheetCanDelete = !!sheetFor.id;
             const actions = (
               <>
-                <ReplyTarget close={close} sender={sheetFor.display_name || sheetFor.username || sheetFor.wallet_address?.slice(0, 8)}
+                <ReplyTarget close={close} sender={personName(sheetFor)}
                   text={sheetFor.message_type === "gif" ? "GIF" : chatBodyText(sheetFor)} />
                 {canSend && (
                   <View style={styles.emojiRow}>

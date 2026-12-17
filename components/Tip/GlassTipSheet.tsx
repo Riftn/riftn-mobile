@@ -95,6 +95,7 @@ import { storefrontSheet, tokenSheet } from "../common/StorefrontGate";
 import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD } from "../../config/storefront";
 import RiftTipCreditSheet from "./RiftTipCreditSheet";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
+import { usePersonName } from "../../hooks/usePersonName";
 
 // ── Assets ───────────────────────────────────────────────────────────────────
 const DEHUB_COIN = require("../../assets/web-icons/dehub-coin.png");
@@ -757,11 +758,12 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
     useApp, user, queryClient,
     t, setAmount, amount]);
 
+  const recipientPersonName = usePersonName(toAddress, { displayName: recipientName });
+
   // ── Render nothing when fully closed ─────────────────────────────────────
   if (!visible && isFullyClosed) return null;
 
-  const recipientLabel =
-    recipientName || `${toAddress.slice(0, 6)}…${toAddress.slice(-4)}`;
+  const recipientLabel = recipientPersonName;
   const subheader =
     tipContext === "content"
       ? t("tip.toContent", "Tip content")

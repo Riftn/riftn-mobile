@@ -21,6 +21,7 @@ import { useEventChat, type EventChatMessage } from "../../hooks/useEventChat";
 import { formatRelativeFromNow } from "../../libs/date.util";
 import { MessageReportModal, type MessageReport } from "../common/MessageReportHost";
 import { BoldText, stripBold } from "../../libs/bold-markup";
+import { personName } from "../../libs/person-name";
 
 const QUICK_REACTIONS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
 const MAX_LEN = 500;
@@ -47,7 +48,7 @@ interface EventChatRowProps {
  * so without this every typed letter rebuilt up to 80 of these.
  */
 const EventChatRow = memo(function EventChatRow({ m, me, ago, onReact, onProfile, onHold }: EventChatRowProps) {
-  const name = m.display_name || m.username || `${m.wallet_address.slice(0, 6)}…`;
+  const name = personName(m);
   const row = useRef<View>(null);
   const hold = () => {
     measureMessageRow(row, layout => onHold({ message: m, layout }));
@@ -332,7 +333,7 @@ export default function EventChat({ eventId, restricted }: { eventId: string; re
         {(held, close) => held && (
           <MessageActionLayer replyDrawer keyboardInset="auto" onClose={close}>
             <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
-              <ReplyTarget close={close} sender={held.message.display_name || held.message.username || held.message.wallet_address?.slice(0, 8)} text={held.message.content} />
+              <ReplyTarget close={close} sender={personName(held.message)} text={held.message.content} />
             </View>
             <EventActions m={messages.find(m => m.id === held.message.id) ?? held.message} me={me}
               isSignedIn={isSignedIn} reportLabel={reportLabel} close={close} onReact={toggleReaction}

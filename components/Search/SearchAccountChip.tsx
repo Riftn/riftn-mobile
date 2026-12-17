@@ -40,7 +40,7 @@ const SearchAccountChip: FC<SearchAccountChipProps> = ({ account, onFollowChange
     isFollowRequestPending: !!account.isFollowRequestPending,
   });
 
-  const username = account.username || account.address?.slice(0, 6) || _copy("copy.b23a6a8439c0", { defaultValue: "unknown" });
+  const username = account.username || _copy("copy.b23a6a8439c0", { defaultValue: "unknown" });
   const displayName = account.displayName || username;
   const avatarSrc = getAvatarUrl(account.avatarImageUrl || "");
   const displayAvatar = avatarSrc && avatarSrc !== "default-avatar" ? avatarSrc : undefined;

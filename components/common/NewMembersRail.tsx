@@ -31,6 +31,7 @@ import {
 import { useAppTheme } from "../../context/ThemeContext";
 import { ExploreSection } from "../Search/ExploreSection";
 import ExploreFollowRow from "../Search/ExploreFollowRow";
+import { personHandle } from "../../libs/person-name";
 
 /** Rows shown before See all in Explore's clean list. */
 const ROWS_COLLAPSED = 4;
@@ -126,7 +127,7 @@ const NewMembersRail: FC<{ layout?: "rail" | "rows" }> = ({ layout = "rail" }) =
           const state = followStates[member.address.toLowerCase()];
           const isFollowed = state?.isFollowing ?? false;
           const isPending = state?.isFollowRequestPending ?? false;
-          const handle = member.username ? `@${member.username}` : `${member.address.slice(0, 6)}...`;
+          const handle = personHandle(member);
           return (
             <ExploreFollowRow
               key={member.address}

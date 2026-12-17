@@ -26,10 +26,10 @@ import Icon from "../ui/Icon";
 import { LinearGradient } from "expo-linear-gradient";
 import { CHROME_HIT_SLOP, EDGE, TEXT_SHADOW } from "../common/ViewerChrome";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
-import { truncateAddress } from "../../libs/strings.util";
 import { useNavigation } from "@react-navigation/native";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { useAuthActions } from "../../context/AuthContext";
+import { usePersonName } from "../../hooks/usePersonName";
 
 type Creator = {
   username?: string;
@@ -95,15 +95,12 @@ const LiveViewerHeader: React.FC<LiveViewerHeaderProps> = ({
     [creator?.avatarImageUrl]
   );
 
-  const displayName = useMemo(() => {
-    if (creatorLoading) return "…";
-    return (
-      creator?.displayName ||
-      creator?.username ||
-      truncateAddress(creator?.address || creator?.walletAddress || "", 4, 4) ||
-      (fallbackMinter ? String(fallbackMinter) : t("liveViewer.creator"))
-    );
-  }, [creator, creatorLoading, fallbackMinter, t]);
+  const resolvedCreatorName = usePersonName(
+    creator?.address || creator?.walletAddress || (typeof fallbackMinter === "string" ? fallbackMinter : ""),
+    creator,
+    t("liveViewer.creator"),
+  );
+  const displayName = creatorLoading ? "…" : resolvedCreatorName;
 
   const badgeImage = getBadgeUrlFor(creator as any);
 
