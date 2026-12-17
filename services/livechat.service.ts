@@ -1,6 +1,7 @@
 import { apiClient } from "../libs/api.client";
 import env from "../config/env";
 import { getAuthToken } from "../libs/auth.utils";
+import { retryUploadOnce } from "../libs/photo-upload-prep";
 import { translateCopy as _translateCopy } from '../i18n/copy';
 
 /* ─── Types ─────────────────────────────────────────────────── */
@@ -340,7 +341,8 @@ export async function uploadLiveChatImage(
   const form = new FormData();
   form.append("file", { uri: fileUri, name: fileName, type: mimeType } as any);
 
-  const res = await fetch(`${env.SUPABASE_URL}/functions/v1/dm-upload-media`, {
+  // Each try stores under a fresh name, so a retry after a lost answer is safe.
+  const res = await retryUploadOnce(() => fetch(`${env.SUPABASE_URL}/functions/v1/dm-upload-media`, {
     method: "POST",
     headers: {
       apikey: env.SUPABASE_PUBLISHABLE_KEY,
@@ -349,7 +351,7 @@ export async function uploadLiveChatImage(
       "x-dehub-token": token,
     },
     body: form,
-  });
+  }));
 
   const data = await res.json().catch(() => null);
   if (!res.ok || !data?.ok || !data?.url) {
