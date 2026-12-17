@@ -2,13 +2,15 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(), setItem: jest.fn(),
 }));
 jest.mock('expo-linking', () => ({ addEventListener: jest.fn(), getInitialURL: jest.fn() }));
-jest.mock('expo-application', () => ({ getInstallReferrerAsync: jest.fn() }));
+jest.mock('expo-application', () => ({ getInstallReferrerAsync: jest.fn(), getInstallationTimeAsync: jest.fn() }));
+jest.mock('expo-clipboard', () => ({ hasStringAsync: jest.fn(), getStringAsync: jest.fn() }));
 jest.mock('../../services/supabase', () => ({ supabase: { rpc: jest.fn() } }));
 jest.mock('../../libs/supabase-wallet-client', () => ({ withWalletHeader: (query: unknown) => query }));
 jest.mock('../../libs/wallet-session', () => ({ ensureWalletSession: jest.fn() }));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../../services/supabase';
 import * as Application from 'expo-application';
+import * as Clipboard from 'expo-clipboard';
 import { Platform } from 'react-native';
 import { attributePendingReferral, captureAffiliateUrl, captureInstallReferrer } from '../../libs/affiliate-attribution';
 import { ensureWalletSession } from '../../libs/wallet-session';
@@ -91,6 +93,31 @@ describe('Play install referrer', () => {
     await captureInstallReferrer();
     await attributePendingReferral('0x5555555555555555555555555555555555555555', justNow());
     expect(supabase.rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe('App Store invite on the clipboard', () => {
+  const originalOS = Platform.OS;
+  beforeEach(() => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
+    (Clipboard.hasStringAsync as jest.Mock).mockReset().mockResolvedValue(true);
+    (Clipboard.getStringAsync as jest.Mock).mockReset().mockResolvedValue('https://riftn.com/r/INVITER?sub=promo');
+  });
+  afterAll(() => { Object.defineProperty(Platform, 'OS', { configurable: true, value: originalOS }); });
+
+  it('credits a fresh install from the copied invite link, read only once', async () => {
+    (Application.getInstallationTimeAsync as jest.Mock).mockResolvedValue(new Date(Date.now() - 60_000));
+    await captureInstallReferrer();
+    await captureInstallReferrer();
+    expect(Clipboard.getStringAsync).toHaveBeenCalledTimes(1);
+    await attributePendingReferral('0x6666666666666666666666666666666666666666', justNow());
+    expect(supabase.rpc).toHaveBeenCalledWith('attribute_affiliate_referral', { p_code: 'INVITER', p_sub_id: 'promo' });
+  });
+
+  it('never reads the clipboard of an older install', async () => {
+    (Application.getInstallationTimeAsync as jest.Mock).mockResolvedValue(new Date(Date.now() - 30 * 86400_000));
+    await captureInstallReferrer();
+    expect(Clipboard.getStringAsync).not.toHaveBeenCalled();
   });
 });
 
