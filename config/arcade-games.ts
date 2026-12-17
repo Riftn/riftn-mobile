@@ -198,26 +198,20 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
   },
   {
     slug: 'kings-gambit',
-    get title() { return _translateCopy("copy.f0052e2e699b", { defaultValue: "King's Gambit" }); },
-    get tagline() { return _translateCopy("copy.2493f427a7d1", { defaultValue: "Cinematic 3D chess. Three civilisations, one board." }); },
-    get description() { return _translateCopy("copy.81631a8fce75", { defaultValue: "Chess with an army behind every piece. Three rigged civilisations march, strike and fall across a marble board in four battlegrounds, at three engine strengths." }); },
+    creator: 'riftn',
+    title: 'Crownfall',
+    tagline: 'Live 3D chess beneath an eclipse.',
+    description: 'Challenge a player online, face the computer or share the board with a friend. Command ivory and blue steel in this Riftn original.',
     get action() { return _translateCopy("copy.436e61016e26", { defaultValue: "Play" }); },
-    art: `${WEBSITE_LINK}/arcade/kings-gambit.webp`,
-    get artAlt() { return _translateCopy("copy.f5b17eee7801", { defaultValue: "Two armies of sculpted 3D chess figures facing each other across a lit board in King's Gambit" }); },
+    art: `${WEBSITE_LINK}/arcade/crownfall.svg`,
+    artAlt: 'Two kings beneath a golden eclipse over the spires of Crownfall',
     credit: {
       name: "King's Gambit",
       url: 'https://github.com/alexngdev99/rork-medieval-3d-chess',
       licence: 'MIT',
       licenceFile: 'LICENSE-KingsGambit',
     },
-    // The engine reads no settings from the URL: it detects a quality preset
-    // itself, steps down on sustained bad frame times, and remembers the
-    // player's override. There is nothing useful to pass in.
-    url: `${WEBSITE_LINK}/chess-game/index.html`,
-    // The game has a real loading screen with a real count ("carving 3 of 6
-    // figures"), driven by actual download completions. Its own readout is
-    // better than anything modelled out here, so this bar only covers the gap
-    // before the WebView's first paint — hence the short tau.
+    url: `${WEBSITE_LINK}/chess-game/crown.html`,
     bootTauMs: 6000,
   },
   {

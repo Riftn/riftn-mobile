@@ -490,10 +490,10 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
           const me = user?.walletAddress || user?.address;
           queryClient.setQueryData([APP_TOKENS_QUERY_KEY, me?.toLowerCase() ?? null], (old: any) => (old ? { ...old, balance: res.balance } : old));
           void queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
-          // The server wrote the tip's record with the tip itself, so the
-          // post's and comments' tip figures already include it.
+          // The server wrote the tip's record with the tip itself; the
+          // post's tip figure on screen moves by what was paid right now.
           if (commentId != null) emitPostTipped(commentTipKey(commentId));
-          else if (tokenId) emitPostTipped(tokenId);
+          else if (tokenId) emitPostTipped(tokenId, Number(res.amount) || numericAmount);
           const sentMessage = tipMessage.current;
           tipMessage.current = null;
           if (sentMessage) {
@@ -702,7 +702,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
             } catch {}
 
             if (commentId != null) emitPostTipped(commentTipKey(commentId));
-            else if (tokenId) emitPostTipped(tokenId);
+            else if (tokenId) emitPostTipped(tokenId, directToken ? undefined : numericAmount);
             const sentMessage = tipMessage.current;
             tipMessage.current = null;
             if (sentMessage) {

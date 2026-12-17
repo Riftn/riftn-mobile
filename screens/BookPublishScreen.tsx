@@ -1,0 +1,551 @@
+/**
+ * BookPublishScreen (riftn.com/app/books/new, ?edit=<slug>): publish a book
+ * in three steps, as on the web.
+ * 1. Pick a manuscript (EPUB, DOCX, Markdown, text) or paste it; the server
+ *    splits it into chapters you can rename, reorder or drop. Title,
+ *    description, genres, cover, the AI-written tick and age rating.
+ * 2. How readers get it: one book, serial or free; release, free chapters,
+ *    early access price and days, whole-book price, who reads free.
+ * 3. Fractions: link a post with fractions so holders read free and share
+ *    every sale.
+ * Publishing creates the book as a draft, saves each chapter in turn, then
+ * publishes it.
+ */
+import React, { useEffect, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import * as DocumentPicker from "expo-document-picker";
+import ScreenHeader from "../components/ScreenHeader";
+import Icon from "../components/ui/Icon";
+import CustomSwitch from "../components/ui/CustomSwitch";
+import { KitButton, PageEmpty } from "../components/page/PageKit";
+import { useAuthState } from "../context/AuthContext";
+import { useOpenSignIn } from "../hooks/useOpenSignIn";
+import { formatCount } from "../libs/format-count";
+import { toastError, toastSuccess } from "../libs/toast";
+import { ScreenNames } from "../navigation/ScreenNames";
+import type { AppStackParamList } from "../navigation/types";
+import {
+  booksApi, bookErrorText, type Book, type BookInput, type BookMode, type ImportResult, type SplitChapter,
+} from "../libs/books-api";
+import {
+  BOOK_FAINT, BOOK_INK, BOOK_MUTED, BookChip, BookCover, COVER_PALETTES, HeaderButton, bookInputStyle, booksStyles, genreLabel,
+  useBookColors, useBooksCopy,
+} from "../components/Books/BookParts";
+
+const GENRES = ["fantasy", "romance", "scifi", "mystery", "thriller", "horror", "literary", "nonfiction", "poetry", "kids"];
+const FREE_AFTER = [0, 1, 2, 3, 5, 7, 14, 30];
+const MAX_BYTES = 15 * 1024 * 1024;
+const FILE_TYPES = [
+  "application/epub+zip",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "text/plain",
+  "text/markdown",
+  "text/x-markdown",
+  "application/octet-stream",
+];
+
+type Step = 1 | 2 | 3;
+
+interface Draft {
+  title: string;
+  description: string;
+  genres: string[];
+  coverStyle: number;
+  aiWritten: boolean;
+  ageRating: "all" | "teen" | "18";
+  mode: BookMode;
+  schedule: string;
+  freeChapters: number;
+  earlyPrice: number;
+  freeAfterDays: number;
+  bookPrice: number | null;
+  badgeFree: boolean;
+  holdersFree: boolean;
+  coverPostId: string;
+}
+
+const EMPTY: Draft = {
+  title: "", description: "", genres: [], coverStyle: 0, aiWritten: false, ageRating: "all",
+  mode: "serial", schedule: "", freeChapters: 5, earlyPrice: 20, freeAfterDays: 3, bookPrice: 600,
+  badgeFree: true, holdersFree: true, coverPostId: "",
+};
+
+function postIdOf(v: string): number | null {
+  const m = v.trim().match(/(\d+)\s*$/) || v.match(/post\/(\d+)/);
+  return m ? Number(m[1]) : null;
+}
+
+export default function BookPublishScreen() {
+  const { params } = useRoute<RouteProp<AppStackParamList, ScreenNames.BookPublish>>();
+  const editSlug = params?.edit;
+  const tx = useBooksCopy();
+  const insets = useSafeAreaInsets();
+  const navigation = useNavigation<any>();
+  const { isSignedIn } = useAuthState();
+  const openSignIn = useOpenSignIn();
+  const c = useBookColors();
+  const [step, setStep] = useState<Step>(1);
+  const [draft, setDraft] = useState<Draft>(EMPTY);
+  const [chapters, setChapters] = useState<SplitChapter[]>([]);
+  const [fileName, setFileName] = useState("");
+  const [found, setFound] = useState<{ words: number; images: number } | null>(null);
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [paste, setPaste] = useState("");
+  const [reading, setReading] = useState(false);
+  const [saving, setSaving] = useState<{ done: number; total: number } | null>(null);
+  const [editing, setEditing] = useState<Book | null>(null);
+  const [renaming, setRenaming] = useState<number | null>(null);
+  const [renameText, setRenameText] = useState("");
+
+  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft((d) => ({ ...d, [k]: v }));
+
+  useEffect(() => {
+    if (!editSlug || !isSignedIn) return;
+    booksApi.detail(editSlug).then((d) => {
+      if (!d.viewer.isAuthor) { navigation.replace(ScreenNames.Book, { slug: editSlug }); return; }
+      const b = d.book;
+      setEditing(b);
+      setDraft({
+        title: b.title, description: b.description, genres: b.genres, coverStyle: b.coverStyle, aiWritten: b.aiWritten, ageRating: b.ageRating,
+        mode: b.mode, schedule: b.schedule, freeChapters: b.freeChapters, earlyPrice: b.earlyPrice, freeAfterDays: b.freeAfterDays,
+        bookPrice: b.bookPrice, badgeFree: b.badgeFree, holdersFree: b.holdersFree, coverPostId: b.coverPostId ? String(b.coverPostId) : "",
+      });
+    }).catch(() => toastError(tx("errGeneric")));
+  }, [editSlug, isSignedIn, navigation, tx]);
+
+  const takeResult = (r: ImportResult) => {
+    setChapters(r.chapters);
+    setFound({ words: r.words, images: r.images });
+    setDraft((d) => ({ ...d, title: d.title || (r.title === "pasted" ? "" : r.title) || "" }));
+  };
+
+  const pickFile = async () => {
+    if (reading) return;
+    try {
+      const res = await DocumentPicker.getDocumentAsync({ type: FILE_TYPES, copyToCacheDirectory: true, multiple: false });
+      if (res.canceled || !res.assets?.length) return;
+      const file = res.assets[0];
+      if (!/\.(epub|docx|md|markdown|txt)$/i.test(file.name || "")) { toastError(tx("unreadable")); return; }
+      if (file.size && file.size > MAX_BYTES) { toastError(tx("fileTooBig")); return; }
+      setFileName(file.name);
+      setReading(true);
+      takeResult(await booksApi.importFile({ uri: file.uri, name: file.name, mimeType: file.mimeType }));
+    } catch (err) {
+      setFileName("");
+      toastError(bookErrorText(err) || tx("unreadable"));
+    } finally { setReading(false); }
+  };
+
+  const splitPaste = async () => {
+    if (!paste.trim() || reading) return;
+    setReading(true);
+    try {
+      setFileName("");
+      takeResult(await booksApi.importText(paste));
+    } catch (err) { toastError(bookErrorText(err) || tx("unreadable")); } finally { setReading(false); }
+  };
+
+  const move = (i: number, by: -1 | 1) => setChapters((list) => {
+    const j = i + by;
+    if (j < 0 || j >= list.length) return list;
+    const next = [...list];
+    [next[i], next[j]] = [next[j], next[i]];
+    return next;
+  });
+
+  const commitRename = () => {
+    if (renaming === null) return;
+    const v = renameText.trim();
+    setChapters((l) => l.map((x, k) => (k === renaming ? { ...x, title: v || x.title } : x)));
+    setRenaming(null);
+  };
+
+  const input = (): BookInput => ({
+    title: draft.title.trim(),
+    description: draft.description.trim(),
+    genres: draft.genres,
+    coverStyle: draft.coverStyle,
+    aiWritten: draft.aiWritten,
+    ageRating: draft.ageRating,
+    mode: draft.mode,
+    schedule: draft.mode === "serial" ? draft.schedule.trim() : "",
+    freeChapters: draft.freeChapters,
+    earlyPrice: draft.earlyPrice,
+    freeAfterDays: draft.freeAfterDays,
+    bookPrice: draft.mode === "free" ? null : draft.bookPrice,
+    badgeFree: draft.badgeFree,
+    holdersFree: draft.holdersFree,
+    coverPostId: postIdOf(draft.coverPostId),
+  });
+
+  const save = async (publish: boolean) => {
+    if (!draft.title.trim()) { toastError(tx("needTitle")); setStep(1); return; }
+    if (!editing && !chapters.length) { toastError(tx("needChapters")); setStep(1); return; }
+    try {
+      if (editing) {
+        const b = await booksApi.update(editing.id, { ...input(), ...(publish ? { status: "published" as const } : {}) });
+        toastSuccess(publish ? tx("publishedToast") : tx("saved"));
+        navigation.replace(ScreenNames.Book, { slug: b?.slug || editing.slug });
+        return;
+      }
+      setSaving({ done: 0, total: chapters.length });
+      const book = await booksApi.create({ ...input(), status: "draft" });
+      let failed = 0;
+      for (let i = 0; i < chapters.length; i++) {
+        const ch = chapters[i];
+        try { await booksApi.addChapter(book.id, { title: ch.title, body: ch.body, no: i + 1, status: "published" }); } catch { failed++; }
+        setSaving({ done: i + 1, total: chapters.length });
+      }
+      if (failed) toastError(tx("someFailed"));
+      if (publish && failed < chapters.length) await booksApi.update(book.id, { status: "published" });
+      toastSuccess(publish ? tx("publishedToast") : tx("draftToast"));
+      navigation.replace(ScreenNames.Book, { slug: book.slug });
+    } catch (err) {
+      toastError(bookErrorText(err) || tx("errGeneric"));
+    } finally { setSaving(null); }
+  };
+
+  if (!isSignedIn) {
+    return (
+      <View className="bg-theme-background" style={styles.root}>
+        <ScreenHeader title={tx("newBook")} icon="books" />
+        <PageEmpty icon="books" title={tx("signInTitle")} body={tx("signInBody")} action={<KitButton label={tx("signIn")} onPress={() => openSignIn()} />} />
+      </View>
+    );
+  }
+
+  const title = step === 1 ? (editing ? tx("editTitle") : tx("newBook")) : step === 2 ? tx("howReadersGet") : tx("fractions");
+  const nextOk = step !== 1 || (!!draft.title.trim() && (!!editing || chapters.length > 0));
+  const coverPreview = { title: draft.title || tx("bookTitlePlaceholder"), coverStyle: draft.coverStyle, coverUrl: null, byline: "" };
+  const goNext = () => { if (nextOk) setStep((s) => (Math.min(3, s + 1) as Step)); };
+  const goBack = () => (step > 1 ? setStep((s) => (s - 1) as Step) : navigation.canGoBack() ? navigation.goBack() : navigation.navigate(ScreenNames.Books));
+
+  const row = (label: string, control: React.ReactNode) => (
+    <View style={[styles.row, { borderBottomColor: c.hairline }]}>
+      <Text style={styles.rowLabel}>{label}</Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 0 }}>{control}</View>
+    </View>
+  );
+  const num = (v: number, onChange: (n: number) => void, min = 0, max = 100000, width = 80) => (
+    <View style={[bookInputStyle(c.hairline, c.chipBg), { minHeight: 36, width, paddingHorizontal: 8, justifyContent: "center" }]}>
+      <TextInput
+        keyboardType="number-pad"
+        value={String(v)}
+        onChangeText={(s) => onChange(Math.min(max, Math.max(min, Number(s.replace(/\D/g, "")) || 0)))}
+        style={[booksStyles.input, { paddingVertical: 6, textAlign: "right", fontWeight: "600" }]}
+      />
+    </View>
+  );
+  const textInput = (value: string, onChange: (s: string) => void, placeholder: string, opts: { multiline?: boolean; max: number; label: string }) => (
+    <View style={[bookInputStyle(c.hairline, c.chipBg), { marginTop: 6 }]}>
+      <TextInput
+        value={value}
+        onChangeText={(s) => onChange(s.slice(0, opts.max))}
+        placeholder={placeholder}
+        placeholderTextColor="#71717A"
+        accessibilityLabel={opts.label}
+        multiline={opts.multiline}
+        textAlignVertical={opts.multiline ? "top" : "center"}
+        style={[booksStyles.input, opts.multiline && { minHeight: 84 }]}
+      />
+    </View>
+  );
+
+  const step1 = (
+    <>
+      {!editing ? (
+        <>
+          <Pressable onPress={pickFile} accessibilityRole="button" accessibilityLabel={tx("pickFile")} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+            <View style={[styles.drop, { borderColor: c.hairline }]}>
+              <Icon name="Upload" size={30} color={BOOK_INK} />
+              <Text style={styles.dropTitle}>{reading ? tx("readingFile") : tx("dropManuscript")}</Text>
+              <Text style={styles.meta13}>{tx("dropHint")}</Text>
+            </View>
+          </Pressable>
+          {found ? (
+            <View style={[styles.foundRow, { borderBottomColor: c.hairline }]}>
+              <BookCover book={coverPreview} width={44} rounded={6} />
+              <View style={{ flex: 1, minWidth: 0 }}>
+                {fileName ? <Text numberOfLines={1} style={styles.rowTitle}>{fileName}</Text> : null}
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                  <Icon name="Check" size={14} color={BOOK_MUTED} />
+                  <Text style={styles.meta13}>{tx("foundLine", { n: chapters.length, words: formatCount(found.words) })}</Text>
+                </View>
+              </View>
+            </View>
+          ) : (
+            <View style={{ marginTop: 12 }}>
+              <Pressable onPress={() => setPasteOpen((o) => !o)} accessibilityRole="button" hitSlop={6}>
+                <Text style={styles.linkText}>{tx("orPaste")}</Text>
+              </Pressable>
+              {pasteOpen ? (
+                <>
+                  <View style={[bookInputStyle(c.hairline, c.chipBg), { marginTop: 8 }]}>
+                    <TextInput
+                      value={paste}
+                      onChangeText={setPaste}
+                      multiline
+                      textAlignVertical="top"
+                      placeholder={tx("pastePlaceholder")}
+                      placeholderTextColor="#71717A"
+                      style={[booksStyles.input, { minHeight: 160 }]}
+                    />
+                  </View>
+                  <KitButton variant="quiet" label={tx("findChapters")} disabled={reading || !paste.trim()} onPress={splitPaste} style={{ marginTop: 8 }} />
+                </>
+              ) : null}
+            </View>
+          )}
+          {chapters.length ? (
+            <View style={{ marginTop: 16 }}>
+              <Text style={booksStyles.label}>{tx("chaptersFound")}</Text>
+              {chapters.map((ch, i) => (
+                <View key={`${i}-${ch.title}`} style={[styles.chapRow, { borderBottomColor: c.hairline }]}>
+                  <Text style={styles.chapNo}>{i + 1}</Text>
+                  {renaming === i ? (
+                    <View style={[bookInputStyle(c.hairline, c.chipBg), { flex: 1, minHeight: 36, justifyContent: "center" }]}>
+                      <TextInput
+                        autoFocus
+                        value={renameText}
+                        onChangeText={setRenameText}
+                        onBlur={commitRename}
+                        onSubmitEditing={commitRename}
+                        returnKeyType="done"
+                        accessibilityLabel={tx("rename")}
+                        style={[booksStyles.input, { paddingVertical: 6 }]}
+                      />
+                    </View>
+                  ) : (
+                    <Pressable
+                      onPress={() => { setRenaming(i); setRenameText(ch.title); }}
+                      accessibilityRole="button"
+                      accessibilityLabel={tx("rename")}
+                      style={{ flex: 1, minWidth: 0 }}
+                    >
+                      <Text numberOfLines={1} style={styles.chapTitle}>{ch.title}</Text>
+                      <Text style={styles.faint}>{formatCount(ch.words)}</Text>
+                    </Pressable>
+                  )}
+                  <IconBtn icon="ArrowUp" label={tx("moveUp")} disabled={i === 0} onPress={() => move(i, -1)} />
+                  <IconBtn icon="ArrowDown" label={tx("moveDown")} disabled={i === chapters.length - 1} onPress={() => move(i, 1)} />
+                  <IconBtn icon="X" label={tx("remove")} onPress={() => setChapters((l) => l.filter((_, k) => k !== i))} />
+                </View>
+              ))}
+            </View>
+          ) : null}
+        </>
+      ) : null}
+
+      <View style={{ marginTop: editing ? 0 : 20 }}>
+        <Text style={booksStyles.label}>{tx("bookTitle")}</Text>
+        {textInput(draft.title, (s) => set("title", s), tx("bookTitlePlaceholder"), { max: 140, label: tx("bookTitle") })}
+        <Text style={[booksStyles.label, { marginTop: 12 }]}>{tx("description")}</Text>
+        {textInput(draft.description, (s) => set("description", s), tx("descriptionPlaceholder"), { max: 2000, multiline: true, label: tx("description") })}
+        <Text style={[booksStyles.label, { marginTop: 12 }]}>{tx("genres")}</Text>
+        <View style={styles.wrap}>
+          {GENRES.map((g) => (
+            <BookChip
+              key={g}
+              active={draft.genres.includes(g)}
+              label={genreLabel(tx, g)}
+              onPress={() => set("genres", draft.genres.includes(g) ? draft.genres.filter((x) => x !== g) : [...draft.genres, g].slice(0, 3))}
+            />
+          ))}
+        </View>
+        <Text style={[booksStyles.label, { marginTop: 16 }]}>{tx("cover")}</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }} style={{ marginTop: 6 }}>
+          {COVER_PALETTES.map((_, i) => (
+            <Pressable
+              key={i}
+              onPress={() => set("coverStyle", i)}
+              accessibilityRole="button"
+              accessibilityLabel={tx("coverStyle", { n: i + 1 })}
+              accessibilityState={{ selected: draft.coverStyle === i }}
+            >
+              <View style={{ padding: 2, borderRadius: 8, borderWidth: 2, borderColor: draft.coverStyle === i ? "#FFFFFF" : "transparent" }}>
+                <BookCover book={{ ...coverPreview, coverStyle: i }} width={54} rounded={6} />
+              </View>
+            </Pressable>
+          ))}
+        </ScrollView>
+        <Text style={[booksStyles.label, { marginTop: 16 }]}>{tx("checks")}</Text>
+        {row(tx("aiTick"), <CustomSwitch value={draft.aiWritten} onValueChange={(v) => set("aiWritten", v)} accessibilityLabel={tx("aiTick")} />)}
+        <View style={[styles.rowStack, { borderBottomColor: c.hairline }]}>
+          <Text style={styles.rowLabel}>{tx("ageRating")}</Text>
+          <View style={{ flexDirection: "row", gap: 6, marginTop: 8 }}>
+            {(["all", "teen", "18"] as const).map((a) => (
+              <BookChip key={a} active={draft.ageRating === a} label={tx(a === "all" ? "age_all" : a === "teen" ? "age_teen" : "age_18")} onPress={() => set("ageRating", a)} />
+            ))}
+          </View>
+        </View>
+      </View>
+    </>
+  );
+
+  const step2 = (
+    <>
+      <View style={[styles.segment, { backgroundColor: c.chipBg, borderColor: c.hairline }]} accessibilityRole="tablist">
+        {(["book", "serial", "free"] as BookMode[]).map((m) => {
+          const on = draft.mode === m;
+          return (
+            <Pressable key={m} onPress={() => set("mode", m)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ flex: 1 }}>
+              <View style={[styles.segmentCell, on && { backgroundColor: c.activeBg }]}>
+                <Text style={{ color: on ? c.activeInk : "#D4D4D8", fontSize: 14, fontWeight: "600" }}>
+                  {tx(m === "book" ? "modeBook" : m === "serial" ? "modeSerial" : "modeFree")}
+                </Text>
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+      {draft.mode !== "free" ? (
+        <>
+          <Text style={[booksStyles.label, { marginTop: 16 }]}>{tx("release")}</Text>
+          {draft.mode === "serial" ? row(tx("newChapterWhen"), (
+            <View style={[bookInputStyle(c.hairline, c.chipBg), { minHeight: 36, width: 176, justifyContent: "center" }]}>
+              <TextInput
+                value={draft.schedule}
+                onChangeText={(s) => set("schedule", s.slice(0, 60))}
+                placeholder={tx("schedulePlaceholder")}
+                placeholderTextColor="#71717A"
+                accessibilityLabel={tx("newChapterWhen")}
+                style={[booksStyles.input, { paddingVertical: 6, textAlign: "right" }]}
+              />
+            </View>
+          )) : null}
+          {row(tx("freeToStart"), num(draft.freeChapters, (n) => set("freeChapters", n), 0, 100, 64))}
+          {draft.mode === "serial" ? row(tx("earlyPrice"), (
+            <>
+              {num(draft.earlyPrice, (n) => set("earlyPrice", n), 1, 10000)}
+              <Text style={styles.meta13}>{tx("tokens", { n: "" }).trim()}</Text>
+            </>
+          )) : null}
+          {draft.mode === "serial" ? (
+            <View style={[styles.rowStack, { borderBottomColor: c.hairline }]}>
+              <Text style={styles.rowLabel}>{tx("freeAfter")}</Text>
+              <View style={[styles.wrap, { marginTop: 8 }]}>
+                {FREE_AFTER.map((d) => (
+                  <BookChip key={d} active={draft.freeAfterDays === d} label={d === 0 ? tx("never") : tx("daysN", { n: d })} onPress={() => set("freeAfterDays", d)} />
+                ))}
+              </View>
+            </View>
+          ) : null}
+          {row(tx("wholeBookPrice"), (
+            <>
+              {draft.bookPrice !== null ? num(draft.bookPrice, (n) => set("bookPrice", n), 1, 100000) : null}
+              <BookChip active={draft.bookPrice === null} label={tx("notForSale")} onPress={() => set("bookPrice", draft.bookPrice === null ? 600 : null)} />
+            </>
+          ))}
+          <Text style={[booksStyles.label, { marginTop: 16 }]}>{tx("whoReadsFree")}</Text>
+          {row(tx("badgeHolders"), <CustomSwitch value={draft.badgeFree} onValueChange={(v) => set("badgeFree", v)} accessibilityLabel={tx("badgeHolders")} />)}
+          {row(tx("fractionHolders"), <CustomSwitch value={draft.holdersFree} onValueChange={(v) => set("holdersFree", v)} accessibilityLabel={tx("fractionHolders")} />)}
+        </>
+      ) : null}
+    </>
+  );
+
+  const step3 = (
+    <>
+      <Text style={styles.h1}>{tx("fractionsTitle")}</Text>
+      <Text style={[styles.meta13, { fontSize: 14, lineHeight: 20, marginTop: 4 }]}>{tx("fractionsBody")}</Text>
+      <Text style={[booksStyles.label, { marginTop: 16 }]}>{tx("fractionsPost")}</Text>
+      {textInput(draft.coverPostId, (s) => set("coverPostId", s), tx("fractionsPostPlaceholder"), { max: 300, label: tx("fractionsPost") })}
+      <Text style={[styles.faint, { marginTop: 4 }]}>{tx("fractionsLater")}</Text>
+      <Text style={[styles.rowLabel, { fontWeight: "600", marginTop: 20 }]}>{tx("everyHundred")}</Text>
+      <View style={styles.split}>
+        <View style={[styles.splitCell, { flex: 72, backgroundColor: "#FFFFFF" }]}>
+          <Text numberOfLines={1} style={[styles.splitLabel, { color: "#0B0B0C" }]}>{`${tx("you")} 72`}</Text>
+        </View>
+        <View style={[styles.splitCell, { flex: 18, backgroundColor: "#71717A" }]}>
+          <Text numberOfLines={1} style={[styles.splitLabel, { color: "#FFFFFF" }]}>{`${tx("holdersShare")} 18`}</Text>
+        </View>
+        <View style={[styles.splitCell, { flex: 10, backgroundColor: c.chipBg }]}>
+          <Text numberOfLines={1} style={[styles.splitLabel, { color: "#D4D4D8" }]}>{"10"}</Text>
+        </View>
+      </View>
+      <Text style={[styles.faint, { marginTop: 4 }]}>{tx("feeLine")}</Text>
+    </>
+  );
+
+  return (
+    <View className="bg-theme-background" style={styles.root}>
+      <ScreenHeader
+        title={title}
+        icon="books"
+        onBackPress={goBack}
+        rightContent={step < 3 ? (
+          <HeaderButton
+            label={tx("next")}
+            disabled={!nextOk}
+            onPress={goNext}
+            icon={<Icon name="ChevronRight" size={20} color={BOOK_INK} />}
+          />
+        ) : undefined}
+      />
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: insets.bottom + 48 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.steps} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {[1, 2, 3].map((s) => <View key={s} style={[styles.stepBar, { backgroundColor: s <= step ? "#FFFFFF" : c.hairline }]} />)}
+        </View>
+        {step === 1 ? step1 : step === 2 ? step2 : step3}
+        <View style={{ marginTop: 24, gap: 8 }}>
+          {step < 3 ? (
+            <KitButton label={tx("next")} disabled={!nextOk} onPress={goNext} />
+          ) : (
+            <>
+              <KitButton
+                label={saving ? tx("publishing", { done: saving.done, total: saving.total }) : editing && editing.status === "published" ? tx("save") : tx("publishBook")}
+                disabled={!!saving}
+                onPress={() => save(true)}
+              />
+              {!editing || editing.status !== "published" ? (
+                <KitButton variant="quiet" label={tx("saveDraft")} disabled={!!saving} onPress={() => save(false)} />
+              ) : null}
+            </>
+          )}
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+function IconBtn({ icon, label, onPress, disabled }: { icon: "ArrowUp" | "ArrowDown" | "X"; label: string; onPress: () => void; disabled?: boolean }) {
+  return (
+    <Pressable onPress={onPress} disabled={disabled} hitSlop={4} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => ({ opacity: disabled ? 0.3 : pressed ? 0.7 : 1 })}>
+      <View style={{ width: 32, height: 32, borderRadius: 8, alignItems: "center", justifyContent: "center" }}>
+        <Icon name={icon} size={16} color="#D4D4D8" />
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  steps: { flexDirection: "row", gap: 4, marginBottom: 12 },
+  stepBar: { flex: 1, height: 4, borderRadius: 2 },
+  drop: { alignItems: "center", borderRadius: 16, borderWidth: 1, borderStyle: "dashed", paddingHorizontal: 16, paddingVertical: 32 },
+  dropTitle: { color: BOOK_INK, fontSize: 15, fontWeight: "600", marginTop: 12, textAlign: "center" },
+  meta13: { color: BOOK_MUTED, fontSize: 13, marginTop: 2 },
+  faint: { color: BOOK_FAINT, fontSize: 12 },
+  linkText: { color: "#D4D4D8", fontSize: 14, fontWeight: "600" },
+  foundRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 12, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  rowTitle: { color: BOOK_INK, fontSize: 15, fontWeight: "600" },
+  chapRow: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
+  chapNo: { width: 28, color: BOOK_FAINT, fontSize: 13 },
+  chapTitle: { color: BOOK_INK, fontSize: 14 },
+  wrap: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 6 },
+  row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 52, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
+  rowStack: { paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  rowLabel: { color: "#D4D4D8", fontSize: 14, flexShrink: 1 },
+  segment: { flexDirection: "row", gap: 4, padding: 4, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth },
+  segmentCell: { height: 36, borderRadius: 8, alignItems: "center", justifyContent: "center" },
+  h1: { color: BOOK_INK, fontSize: 20, fontWeight: "700" },
+  split: { flexDirection: "row", height: 36, borderRadius: 8, overflow: "hidden", marginTop: 8 },
+  splitCell: { alignItems: "center", justifyContent: "center", paddingHorizontal: 2 },
+  splitLabel: { fontSize: 12, fontWeight: "600" },
+});

@@ -336,6 +336,13 @@ export const DeepLinkPaths = {
   PLAYCOINS: 'app/playcoins',
   MY_WEEK: 'app/week',
   FRACTION_EARNINGS: 'app/fraction-earnings',
+  // Riftn Books — dehub.io/app/books (web answers the bare /books and /book/... too;
+  // APP_PREFIXED below folds those onto these). The shelf is books, one book
+  // is book/:slug, so "new" can never be read as a slug.
+  BOOKS: 'app/books',
+  BOOK_PUBLISH: 'app/books/new',
+  BOOK: 'app/book/:slug',
+  BOOK_READER: 'app/book/:slug/:no',
   ARCADE_STREAMWICH: 'arcade/streamwich',
   ARCADE_GRATITUDE: 'arcade/gratitude',
   DEBATES: 'debates',
@@ -584,6 +591,13 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           [ScreenNames.PlayCoins]: DeepLinkPaths.PLAYCOINS,
           [ScreenNames.MyWeek]: DeepLinkPaths.MY_WEEK,
           [ScreenNames.FractionEarnings]: DeepLinkPaths.FRACTION_EARNINGS,
+          [ScreenNames.Books]: DeepLinkPaths.BOOKS,
+          [ScreenNames.BookPublish]: { path: DeepLinkPaths.BOOK_PUBLISH, parse: { edit: (edit: string) => edit } },
+          [ScreenNames.Book]: { path: DeepLinkPaths.BOOK, parse: { slug: (slug: string) => decodeURIComponent(slug) } },
+          [ScreenNames.BookReader]: {
+            path: DeepLinkPaths.BOOK_READER,
+            parse: { slug: (slug: string) => decodeURIComponent(slug), no: (no: string) => Math.max(1, parseInt(no, 10) || 1) },
+          },
           [ScreenNames.PlayCoin]: {
             path: DeepLinkPaths.ARCADE_PLAYCOIN,
             parse: { symbol: (symbol: string) => symbol.toUpperCase() },
@@ -839,7 +853,7 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     const APP_PREFIXED = new Set([
       'post', 'notifications', 'leaderboard', 'messages', 'communities',
       ...(DIGITAL_PURCHASES_ENABLED || segments.length === 1 ? ['stores'] : []), 'events', 'fractions', 'agents', 'bridge', 'launchpad',
-      'governance',
+      'governance', 'books', 'book',
     ]);
     // riftn.com/chat is web's full-screen Messages. The app's Messages is
     // already full screen, so the link lands there.

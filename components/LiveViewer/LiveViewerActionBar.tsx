@@ -50,6 +50,7 @@ import { launchFlight } from "../../libs/liveChatFlight";
 import { haptic } from "../../libs/haptics";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
+import { HeartIcon } from "../ui/HeartIcon";
 import type { ReactionType } from "../LiveProducer/ReactionOverlay";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import { useComposerKeyboard } from "../../hooks/useComposerKeyboard";
@@ -563,7 +564,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
             {/* Every tap is a like that floats up, so the thumb never
                 latches white: it pops on each tap instead. */}
             <Animated.View style={likePopStyle}>
-              <Icon name={postHeart ? "Heart" : "ThumbsUp"} size={19} color="#fff" strokeWidth={1.8} fill="none" />
+              {postHeart ? <HeartIcon size={19} color="#fff" /> : <Icon name="ThumbsUp" size={19} color="#fff" strokeWidth={1.8} fill="none" />}
             </Animated.View>
             {/* No tally. The icon is the control, and a number hung off
                 each of three buttons is three more figures on somebody

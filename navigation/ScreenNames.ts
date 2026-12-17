@@ -96,6 +96,10 @@ export enum ScreenNames {
   Migrate = 'Migrate',
   Glossary = 'Glossary',
   MyFiles = 'MyFiles',
+  Books = 'Books',
+  Book = 'BookDetails',
+  BookReader = 'BookReader',
+  BookPublish = 'BookPublish',
   Compare = 'Compare',
   Guide = 'Guide',
   // Connect AI — the hub (/connect) and one guide per assistant. The two

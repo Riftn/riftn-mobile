@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import SmartImage from "../common/SmartImage";
 import Icon from "../ui/Icon";
+import { PostLikeIcon } from "../ui/PostLikeIcon";
 import IosGlassPill from "../ui/IosGlassPill";
 import { StageGlassSquare, useStageBack } from "./PostStage";
 import { usePostStage } from "../../libs/postStage";
@@ -101,7 +102,7 @@ function PostStageMiniPlayerComponent({ tokenId, visible, onPress }: Props) {
             accessibilityState={{ selected: !!media.liked }}
             style={[styles.icon, styles.likeBox, { borderRadius: skin?.square ? 0 : 10 }]}
           >
-            <Icon name="ThumbsUp" size={18} color="#FFFFFF" fill={media.liked ? "#FFFFFF" : undefined} />
+            <PostLikeIcon size={18} color="#FFFFFF" fill={media.liked ? "#FFFFFF" : undefined} />
           </Pressable>
         ) : null}
       </View>

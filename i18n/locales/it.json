@@ -9870,6 +9870,8 @@
       "rule": "Solo gli stream di almeno dieci minuti con almeno uno spettatore contano per il tuo livello.",
       "streak": "Striscia di {{count}} settimane",
       "bestStreak": "Miglior striscia {{count}} settimane",
+      "bestStreak_one": "Miglior striscia {{count}} settimana",
+      "bestStreak_other": "Miglior striscia {{count}} settimane",
       "hours": "{{hours}} ore qualificanti",
       "minutes": "{{count}} minuti",
       "viewers": "{{count}} spettatori",
