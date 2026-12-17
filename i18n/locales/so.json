@@ -3251,6 +3251,8 @@
     "postCount_other": "{{count}} qoraallo"
   },
   "settings": {
+    "christmasDecor": "Qurxinta Kirismaska",
+    "christmasDecorDesc": "Astaamo iyo nalal dabaaldeg ilaa 6 Janaayo",
     "doubleTapReactionDesc": "Laba jeer taabo boost si aad tan u dirto. Hay si aad u doorato falcelin kale.",
     "doubleTapReaction": "Falcelin laba taabasho",
     "glass": "Sida muraayad",

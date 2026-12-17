@@ -3253,6 +3253,8 @@
     "postCount_other": "{{count}} පළ කිරීම්"
   },
   "settings": {
+    "christmasDecor": "නත්තල් සැරසිලි",
+    "christmasDecorDesc": "ජනවාරි 6 දක්වා උත්සව අයිකන සහ විදුලි පහන්",
     "doubleTapReactionDesc": "මෙය යැවීමට පළ කිරීමක් මත දෙවරක් තට්ටු කරන්න. වෙනත් ප්‍රතිචාරයක් තේරීමට ඔබාගෙන සිටින්න.",
     "doubleTapReaction": "දෙවරක් තට්ටු කිරීමේ ප්‍රතිචාරය",
     "importProgress": "{{total}} න් {{done}} යොදමින්…",

@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} पोस्ट"
   },
   "settings": {
+    "christmasDecor": "क्रिसमस के सजावट",
+    "christmasDecorDesc": "6 जनवरी ले तेवहारी आइकन आ रोशनी",
     "doubleTapReactionDesc": "यह भेजने के लिए किसी पोस्ट पर डबल टैप करें। दूसरा रिएक्शन चुनने के लिए दबाकर रखें।",
     "doubleTapReaction": "डबल टैप रिएक्शन",
     "glass": "ग्वाटेमाला क्वेट",

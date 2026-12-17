@@ -63,7 +63,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
     const { t } = useTranslation();
     const navigation = useNavigation<any>();
     const { hideUserProfile } = useUserProfileSheet();
-    const { isMinimal, skin } = useAppTheme();
+    const { isMinimal, skin, isLight } = useAppTheme();
 
     // `quotedTokenId` was documented as "fallback when quotedPost is null" but
     // was only ever used for navigation — it was never actually fetched, so
@@ -85,6 +85,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
     const [failedThumbs, setFailedThumbs] = useState<string[]>([]);
     const [photoWidth, setPhotoWidth] = useState(0);
     const [loadedPhoto, setLoadedPhoto] = useState<{ url: string; ratio: number }>();
+    const [soundPlaying, setSoundPlaying] = useState(false);
     const isRemoved = !!props.revoked || removed;
 
     const inlinePost = props.quotedPost;
@@ -250,8 +251,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
     const photoSource = cdnImageSource(photoUrl);
     const hintedRatio = hintedImageRatio(photoSource);
     const photoRatio = hintedRatio ?? (loadedPhoto && loadedPhoto.url === photoSource ? loadedPhoto.ratio : 1);
-    const fittedPhotoWidth = hintedRatio ? Math.min(photoWidth, 420 * hintedRatio) : photoWidth;
-    const preferredPhoto = showPhoto ? cdnImage(photoSource, { width: fittedPhotoWidth, quality: 88 }) : cdnImage(photoSource, { width: 96 });
+    const preferredPhoto = showPhoto ? cdnImage(photoSource, { width: photoWidth, quality: 88 }) : cdnImage(photoSource, { width: 96 });
     const legacyPhoto = showPhoto && postType === "feed-images" && imageUrls[0] && !/^https?:/i.test(imageUrls[0])
       ? getImageUrlApiSimple(imageUrls[0]) : undefined;
     const posterWidth = gated ? 96 : 480;
@@ -262,6 +262,10 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
     const thumbnailCandidates = isLivePost ? liveThumbnails() : isPhoto ? [preferredPhoto, legacyPhoto] : [posterUrl, fallbackPosterUrl];
     const thumbnailUrl = thumbnailCandidates.find((url) => url && !failedThumbs.includes(url));
     const waitingForPhotoWidth = showPhoto && photoWidth === 0;
+    const hasMediaFrame = !isAudioPost && !!(thumbnailUrl || gated);
+    // Like a feed card, the song rides on the media's bottom-left corner
+    // rather than sitting between the text and the picture.
+    const soundtrackOnMedia = !!soundtrack && !gated && hasMediaFrame;
 
     return (
       <TouchableOpacity
@@ -292,7 +296,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
             </Text>
           )}
 
-          {!!soundtrack && !gated && (
+          {!!soundtrack && !gated && !soundtrackOnMedia && (
             <View className="mt-2">
               <SoundtrackBadge title={soundtrack.title} creator={soundtrack.creator} url={soundtrack.url} />
             </View>
@@ -328,9 +332,10 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
           </View>
         )}
 
-        {!isAudioPost && (thumbnailUrl || gated) && (
+        {hasMediaFrame && (
+          <View className={soundPlaying && !isMinimal ? "pb-3" : undefined}>
           <View
-            className="w-full bg-theme-neutrals-800/40"
+            className={showPhoto ? "w-full overflow-hidden" : "w-full overflow-hidden bg-theme-neutrals-800/40"}
             style={{ aspectRatio: showPhoto ? photoRatio : 16 / 9, maxHeight: showPhoto ? 420 : 240 }}
             onLayout={showPhoto ? ({ nativeEvent }) => setPhotoWidth(nativeEvent.layout.width) : undefined}
           >
@@ -347,7 +352,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
                 source={{ uri: thumbnailUrl }}
                 recyclingKey={thumbnailUrl}
                 style={{ width: "100%", height: "100%" }}
-                contentFit={showPhoto ? "contain" : "cover"}
+                contentFit="cover"
                 onLoad={showPhoto && !hintedRatio ? ({ source }) => {
                   if (source.width && source.height) setLoadedPhoto({ url: photoSource, ratio: source.width / source.height });
                 } : undefined}
@@ -367,6 +372,18 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
                 <Text className="text-white text-xs font-medium">{formatCount(imageUrls.length)}</Text>
               </View>
             )}
+          </View>
+          {soundtrackOnMedia && (
+            <SoundtrackBadge
+              variant="overlay"
+              title={soundtrack!.title}
+              creator={soundtrack!.creator}
+              url={soundtrack!.url}
+              onPlayingChange={setSoundPlaying}
+              barInset={isMinimal ? 0 : 12}
+              isLight={isLight}
+            />
+          )}
           </View>
         )}
       </TouchableOpacity>

@@ -3279,6 +3279,8 @@
     "postCount_other": "{{count}} įrašai"
   },
   "settings": {
+    "christmasDecor": "Kalėdinės dekoracijos",
+    "christmasDecorDesc": "Šventinės piktogramos ir lemputės iki sausio 6 d.",
     "doubleTapReactionDesc": "Dukart bakstelėkite įrašą, kad tai išsiųstumėte. Palaikykite, kad pasirinktumėte kitą reakciją.",
     "doubleTapReaction": "Reakcija dukart bakstelėjus",
     "glass": "Stiklas",

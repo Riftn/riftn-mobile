@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} postitust"
   },
   "settings": {
+    "christmasDecor": "Jõulukaunistused",
+    "christmasDecorDesc": "Pidulikud ikoonid ja tuled kuni 6. jaanuarini",
     "doubleTapReactionDesc": "Puuduta postitust kaks korda, et see saata. Hoia all, et valida muu reaktsioon.",
     "doubleTapReaction": "Topeltpuudutuse reaktsioon",
     "glass": "Klaasjas",

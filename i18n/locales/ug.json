@@ -3253,6 +3253,8 @@
     "postCount_other": "{{count}} بېتىم"
   },
   "settings": {
+    "christmasDecor": "روژدېستۋو بېزەكلىرى",
+    "christmasDecorDesc": "6-يانۋارغىچە بايرام بەلگىلىرى ۋە چىراغلىرى",
     "doubleTapReactionDesc": "بۇنى ئەۋەتىش ئۈچۈن يازمىنى قوش چېكىڭ. باشقا ئىنكاس تاللاش ئۈچۈن بېسىپ تۇرۇڭ.",
     "doubleTapReaction": "قوش چېكىش ئىنكاسى",
     "glass": "شاپاقسىمان (Glassy)",

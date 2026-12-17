@@ -3254,6 +3254,8 @@
     "postCount_other": "{{count}} पोस्ट"
   },
   "settings": {
+    "christmasDecor": "क्रिस्मस-अलङ्काराः",
+    "christmasDecorDesc": "जनवरी ६ पर्यन्तम् उत्सवचिह्नानि दीपाः च",
     "doubleTapReactionDesc": "एतत् प्रेषयितुं प्रकाशने द्विवारं स्पृशतु। अन्यां प्रतिक्रियां चेतुं निपीड्य धारयतु।",
     "doubleTapReaction": "द्विस्पर्श-प्रतिक्रिया",
     "channelSpeedCount": "{{count}} वाहिन्यः स्व-वेगेन चलन्ति।",

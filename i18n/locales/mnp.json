@@ -3249,6 +3249,8 @@
     "trendingTopics": "热门话题"
   },
   "settings": {
+    "christmasDecor": "圣诞装饰",
+    "christmasDecorDesc": "节日图标和彩灯，到1月6日",
     "doubleTapReactionDesc": "双击帖子即可发送此回应。长按可选择其他回应。",
     "doubleTapReaction": "双击回应",
     "socialLinksDesc": "X, Instagram, TikTok, YouTube, Discord, Telegram",

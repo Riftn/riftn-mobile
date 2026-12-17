@@ -117,14 +117,15 @@ describe('post media presentation', () => {
     expect(suggested).toContain('return cinematic ? <View style={styles.lineOnly} /> : null;');
   });
 
-  it('opens a feed menu from the capsule instead of the tab pill', () => {
+  it('sends the capsule mark Home instead of opening a feed menu', () => {
     const home = readSource('screens', 'HomeScreen.tsx');
     const island = readSource('components', 'Home', 'IslandTopBar.tsx');
 
     expect(home).toContain('const showNavPill = !island || feedProfileVisible || !!imageFeed || !!feedPost;');
-    expect(home).toContain('<IslandFeedMenu');
-    expect(island).toContain('export const IslandFeedMenu = memo(function IslandFeedMenu({');
-    expect(island).toContain('t("filters.filters")');
+    expect(home).not.toContain('<IslandFeedMenu');
+    expect(home).toContain('onLogoPress={handleIslandLogo}');
+    expect(island).toContain('onPress={onLogoPress}');
+    expect(island).toContain('{ backgroundColor: colors.background }');
   });
 
   it('sends a Home tab press on another home feed back to the Home feed', () => {

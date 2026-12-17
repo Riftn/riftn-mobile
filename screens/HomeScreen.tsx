@@ -40,7 +40,7 @@ import CinematicMusic from "../components/Music/CinematicMusic";
 import CinematicLive from "../components/Home/CinematicLive";
 import { CINEMATIC_PHONE_MAX_WIDTH, useCinematicPhone } from "../hooks/useCinematicPhone";
 import HomeHeader from "../components/HomeHeader";
-import { IslandCapsule, IslandFeedMenu, PHONE_FEED_HEIGHT, ISLAND_BAR_HEIGHT, ISLAND_CAPSULE_GAP } from "../components/Home/IslandTopBar";
+import { IslandCapsule, PHONE_FEED_HEIGHT, ISLAND_BAR_HEIGHT, ISLAND_CAPSULE_GAP } from "../components/Home/IslandTopBar";
 import NewPostsBead, { CHIP_GAP, CHIP_HEIGHT, type FeedDrawerFilters } from "../components/Home/NewPostsBead";
 import { useNewPostsBead } from "../libs/new-posts-bead";
 import FeedSearchResults from "../components/Home/FeedSearchResults";
@@ -965,12 +965,6 @@ function StandardHomeScreen() {
     },
     [island],
   );
-  // The capsule's middle opens and closes the feed menu; opening it puts an
-  // open filter panel away.
-  const toggleIslandMenu = useCallback(() => {
-    setIslandMenuOpen((open) => !open);
-    setFilterPanelVisible(false);
-  }, []);
   const closeIslandMenu = useCallback(() => setIslandMenuOpen(false), []);
 
   useSwipeBackAction(closeIslandMenu, islandMenuOpen && !feedProfileVisible);
@@ -1236,6 +1230,19 @@ function StandardHomeScreen() {
       feedRefs.current[activeTabKey as FeedListType]?.current?.scrollToTopAndRefresh();
     }
   }, [showHeader, activeTabKey]);
+
+  // Immersive's mark: another feed goes back to the Home feed at its top; the
+  // Home feed itself scrolls up and refreshes.
+  const handleIslandLogo = useCallback(() => {
+    setIslandMenuOpen(false);
+    if (activeIndex !== 0) {
+      showHeader();
+      handleNavPostTypeChange("all");
+      feedRefs.current.all?.current?.scrollToTop();
+      return;
+    }
+    handleLogoPress();
+  }, [activeIndex, showHeader, handleNavPostTypeChange, handleLogoPress]);
 
   // The Home button in the bottom bar, pressed while Home is showing another
   // feed (Shorts, Images, Videos, Music, Live): back to the Home feed, at its
@@ -1669,7 +1676,7 @@ function StandardHomeScreen() {
             onSelectFeed={cinematicPhone ? handleIslandSelect : undefined}
             activeIndex={activeIndex}
             menuOpen={islandMenuOpen}
-            onToggleMenu={toggleIslandMenu}
+            onLogoPress={handleIslandLogo}
             onAvatarPress={openDrawer}
             pullMotion={homePull.motion}
           />
@@ -1681,16 +1688,6 @@ function StandardHomeScreen() {
           />
         )}
 
-        {island && islandMenuOpen ? (
-          <IslandFeedMenu
-            phone={cinematicPhone}
-            activeIndex={activeIndex}
-            onSelect={handleIslandSelect}
-            onFilters={handleIslandFilters}
-            onClose={closeIslandMenu}
-            onMenu={() => { closeIslandMenu(); openDrawer(); }}
-          />
-        ) : null}
 
         {showNavPill ? (
         <View onLayout={onNavLayout}>

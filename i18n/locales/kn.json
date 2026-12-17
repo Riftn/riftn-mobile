@@ -3252,6 +3252,8 @@
     "postCount_other": "{{count}} ಪೋಸ್ಟ್‌ಗಳು"
   },
   "settings": {
+    "christmasDecor": "ಕ್ರಿಸ್‌ಮಸ್ ಅಲಂಕಾರಗಳು",
+    "christmasDecorDesc": "ಜನವರಿ 6ರವರೆಗೆ ಹಬ್ಬದ ಐಕಾನ್‌ಗಳು ಮತ್ತು ದೀಪಗಳು",
     "doubleTapReactionDesc": "ಇದನ್ನು ಕಳುಹಿಸಲು ಪೋಸ್ಟ್ ಮೇಲೆ ಡಬಲ್ ಟ್ಯಾಪ್ ಮಾಡಿ. ಬೇರೆ ಪ್ರತಿಕ್ರಿಯೆ ಆರಿಸಲು ಒತ್ತಿ ಹಿಡಿಯಿರಿ.",
     "doubleTapReaction": "ಡಬಲ್ ಟ್ಯಾಪ್ ಪ್ರತಿಕ್ರಿಯೆ",
     "glass": "ಗ್ಲಾಸ್ಸಿ",

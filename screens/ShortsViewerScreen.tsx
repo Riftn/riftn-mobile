@@ -23,6 +23,7 @@ import StoryboardPreview from '../components/VideoPlayerCore/StoryboardPreview';
 import { takeFullscreenClosedUpright } from '../libs/turned-fullscreen';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { closeInAppVideoMini, finishInAppMiniRestore, getInAppVideoMini, openInAppVideoMini, subscribeInAppVideoMini } from '../libs/in-app-video-mini';
+import { immersiveWatchTop } from '../libs/immersiveWatch';
 import { containedPicture } from '../libs/live-overlay/layout';
 import { videoQuarterTurn } from '../libs/video-display-aspect';
 import { startsOnVideoPicture, commitsVideoMinimize, minimizeDrag, draggedPictureRect, pictureBoxTranslate } from '../libs/video-minimize-gesture';
@@ -542,7 +543,7 @@ interface ShortItemProps {
   /** Bumped when the top bar's full screen button is pressed. */
   fullscreenTick: number;
   /** Whether the short being watched is a wide clip, and on the plain stage, for the top bar's buttons. */
-  onWideChange: (wide: boolean, clean: boolean) => void;
+  onWideChange: (wide: boolean, watch: boolean) => void;
   onCommentsVisibilityChange: (visible: boolean) => void;
   /**
    * The viewer's options menu is open over this short. Its native sheet takes
@@ -596,6 +597,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
   const noVideo = !!photoMedia || !!reelStill;
   // Photo slides sit on a plain theme backdrop: white in System Light, black otherwise.
   const appTheme = useAppTheme();
+  const insets = useSafeAreaInsets();
   const scroller = appTheme.theme === "scroller";
   const photoBackdrop = appTheme.isLight ? LIGHT_PAGE_FILL : "#000";
   // A gated short's file is private: an entitled viewer plays a signed URL,
@@ -646,6 +648,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
   // and tap zones were sized for the launch orientation.
   const { t } = useCopy();
   const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useWindowDimensions();
+  const immersivePhone = appTheme.theme === "immersive" && !onFeedMenu && !noVideo && SCREEN_WIDTH < 640;
   const navigation = useNavigation<any>();
   // A still slide or lock card links on to the post page. Hand it this slide's
   // post to paint at once and start its fetch now, like a feed card does,
@@ -742,6 +745,8 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
     // left every swiped-to short on the texture. A clip the player has
     // already shown to be properly wide keeps the texture for the mini
     // player drag; it learns that on first play (remembered below).
+    // The first open must support handoff before the decoder reports a size.
+    if (immersivePhone && isFirst) return false;
     const aspect = knownVideoAspect(tokenId);
     return aspect == null || aspect < 1.2;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -899,16 +904,27 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
   // follows the theme: a plain stage with the video as a rounded card on
   // System, the picture's reflection on Osaka and Glass, and the picture's
   // own colours carried outward on every other theme.
-  const wideClip = !noVideo && intrinsicSize.height > 0 && intrinsicSize.width / intrinsicSize.height >= WIDE_CLIP_ASPECT;
+  const watchTop = immersivePhone && videoUrl
+    ? immersiveWatchTop(appTheme.theme, SCREEN_WIDTH, itemHeight, intrinsicSize.width, intrinsicSize.height, insets.top)
+    : 0;
+  const watchBottom = watchTop + (watchTop ? SCREEN_WIDTH * intrinsicSize.height / intrinsicSize.width : 0);
+  // The view, the two competing gestures and the handoff must use one rectangle.
+  const viewerPicture = useCallback((width: number, height: number, iw: number, ih: number) => {
+    'worklet';
+    const rect = containedPicture(width, height, iw, ih);
+    if (!watchTop) return rect;
+    return { ...rect, top: Math.min(watchTop, Math.max(0, height - rect.height)) };
+  }, [watchTop]);
+  const wideClip = !!watchTop || (!noVideo && intrinsicSize.height > 0 && intrinsicSize.width / intrinsicSize.height >= WIDE_CLIP_ASPECT);
   const wideStage = !wideClip ? null
-    : scroller || appTheme.theme === 'system' || appTheme.theme === 'minimal' ? 'clean' as const
+    : watchTop || scroller || appTheme.theme === 'system' || appTheme.theme === 'minimal' ? 'clean' as const
     : appTheme.theme === 'osaka' || appTheme.theme === 'glass' ? 'floor' as const
     : 'glow' as const;
   const cleanStage = wideStage === 'clean';
   const storyboard = useMemo(() => toStoryboard(item.storyboard), [item.storyboard]);
   const restPicture = useMemo(
-    () => containedPicture(SCREEN_WIDTH, itemHeight, intrinsicSize.width, intrinsicSize.height),
-    [SCREEN_WIDTH, itemHeight, intrinsicSize],
+    () => viewerPicture(SCREEN_WIDTH, itemHeight, intrinsicSize.width, intrinsicSize.height),
+    [SCREEN_WIDTH, itemHeight, intrinsicSize, viewerPicture],
   );
   // Two fingers zoom into the picture while they are down; it settles back
   // when they lift.
@@ -934,7 +950,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
     const shown = Math.min(splitHeight, Math.max(0, splitHeight - commentsSlide.value));
     const frameHeight = Math.max(0, itemHeight - (shown > 0 ? keyboardOffset : 0) - shown);
     const drag = minimizeDrag(miniDragY.value, SCREEN_WIDTH, itemHeight);
-    const picture = containedPicture(SCREEN_WIDTH, frameHeight, intrinsicSize.width, intrinsicSize.height);
+    const picture = viewerPicture(SCREEN_WIDTH, frameHeight, intrinsicSize.width, intrinsicSize.height);
     const boxed = (drag.translateY > 0 || miniHandingOff.value) && intrinsicSize.width > 0 && picture.width > 0;
     if (!boxed) {
       return {
@@ -953,18 +969,18 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
       opacity: miniHandoffFade.value,
       transform: [{ translateX: move.translateX }, { translateY: move.translateY }, { scale: drag.scale }],
     };
-  }, [SCREEN_WIDTH, itemHeight, splitHeight, keyboardOffset, intrinsicSize]);
+  }, [SCREEN_WIDTH, itemHeight, splitHeight, keyboardOffset, intrinsicSize, viewerPicture]);
   /** The full frame inside the picture box, so the video stays where it was. */
   const pictureContentStyle = useAnimatedStyle(() => {
     const shown = Math.min(splitHeight, Math.max(0, splitHeight - commentsSlide.value));
     const frameHeight = Math.max(0, itemHeight - (shown > 0 ? keyboardOffset : 0) - shown);
-    const picture = containedPicture(SCREEN_WIDTH, frameHeight, intrinsicSize.width, intrinsicSize.height);
+    const picture = viewerPicture(SCREEN_WIDTH, frameHeight, intrinsicSize.width, intrinsicSize.height);
     const boxed = (miniDragY.value > 0 || miniHandingOff.value) && intrinsicSize.width > 0 && picture.width > 0;
     return {
       position: 'absolute', width: SCREEN_WIDTH, height: frameHeight,
       left: boxed ? -picture.left : 0, top: boxed ? -picture.top : 0,
     };
-  }, [SCREEN_WIDTH, itemHeight, splitHeight, keyboardOffset, intrinsicSize]);
+  }, [SCREEN_WIDTH, itemHeight, splitHeight, keyboardOffset, intrinsicSize, viewerPicture]);
   /**
    * The video view sits in the picture rect, not the whole frame. A clip
    * stored sideways with a rotate flag reports its stored wide size to the
@@ -981,14 +997,14 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
     // and the mini player drag show the whole picture again.
     const rest = shown <= 0 && miniDragY.value <= 0 && !miniHandingOff.value;
     const iw = intrinsicSize.width, ih = intrinsicSize.height;
-    const fill = !scroller && rest && iw > 0 && ih > 0 && iw / ih < WIDE_CLIP_ASPECT;
+    const fill = !watchTop && !scroller && rest && iw > 0 && ih > 0 && iw / ih < WIDE_CLIP_ASPECT;
     const coverScale = fill ? Math.max(SCREEN_WIDTH / iw, frameHeight / ih) : 0;
     const picture = fill
       ? { width: iw * coverScale, height: ih * coverScale, left: (SCREEN_WIDTH - iw * coverScale) / 2, top: (frameHeight - ih * coverScale) / 2 }
-      : containedPicture(SCREEN_WIDTH, frameHeight, iw, ih);
+      : viewerPicture(SCREEN_WIDTH, frameHeight, iw, ih);
     // The rounded card is for the full frame at rest: it squares off for the
     // comments split and for the drag into the mini player.
-    const card = cleanStage && shown <= 0 && miniDragY.value <= 0 && !miniHandingOff.value && picture.width > CLEAN_STAGE_INSET * 4;
+    const card = !watchTop && cleanStage && shown <= 0 && miniDragY.value <= 0 && !miniHandingOff.value && picture.width > CLEAN_STAGE_INSET * 4;
     const fit = card ? (picture.width - CLEAN_STAGE_INSET * 2) / picture.width : 1;
     return {
       position: 'absolute', left: picture.left, top: picture.top, width: picture.width, height: picture.height,
@@ -996,7 +1012,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
       borderRadius: card ? CLEAN_STAGE_RADIUS / fit : 0,
       transform: [{ translateX: pinchX.value }, { translateY: pinchY.value }, { scale: fit * pinchScale.value }],
     };
-  }, [SCREEN_WIDTH, itemHeight, splitHeight, keyboardOffset, intrinsicSize, cleanStage, scroller]);
+  }, [SCREEN_WIDTH, itemHeight, splitHeight, keyboardOffset, intrinsicSize, cleanStage, scroller, viewerPicture, watchTop]);
   const pictureKnown = intrinsicSize.width > 0 && intrinsicSize.height > 0;
   // A tiny poster is enough to blur, and cheap to decode for every row.
   const backdropSource = item.postType === 'short' ? getShortsThumbnailUrl(tokenId, 120) : thumbnail;
@@ -2164,7 +2180,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
    * a native gesture activates it cancels the JS responder: the Pressable
    * never saw its press, and the tap hid the buttons instead of going back.
    */
-  const insets = useSafeAreaInsets();
+
   const topChromeBand = (onFeedMenu ? 0 : insets.top) + EDGE + CHROME_SIZE + CHROME_HIT_SLOP.bottom + 4;
 
   // The drag down has already slid the viewer off the bottom. If the route
@@ -2240,7 +2256,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
     // the picture sits inside it comes from the same math that draws it.
     frameRef.current.measureInWindow((x, y, width, height) => {
       if (width <= 0 || height <= 0 || !navigation.isFocused() || !ownsPlayerRef.current()) { cancel(); return; }
-      const picture = containedPicture(width, height, intrinsicSize.width, intrinsicSize.height);
+      const picture = viewerPicture(width, height, intrinsicSize.width, intrinsicSize.height);
       const drawn = draggedPictureRect(width, height, picture, minimizeDrag(miniDragY.value, width, itemHeight));
       const opened = openInAppVideoMini({
         player, session: videoSession, url: videoUrl, item,
@@ -2258,7 +2274,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
       miniReveal.value = withTiming(1, { duration: 160 });
       miniHandoffFade.value = withTiming(0, { duration: 120 });
     });
-  }, [player, videoSession, videoUrl, item, thumbnail, navigation, miniHandingOff, miniHandoffFade, miniDragY, miniReveal, captureViewerState, onChromeVisibilityChange, chromeVisible, intrinsicSize, itemHeight]);
+  }, [player, videoSession, videoUrl, item, thumbnail, navigation, miniHandingOff, miniHandoffFade, miniDragY, miniReveal, captureViewerState, onChromeVisibilityChange, chromeVisible, intrinsicSize, itemHeight, viewerPicture]);
 
   // Remembered so a landscape clip opens on the texture (and can be dragged
   // into the mini player) the next time it comes round.
@@ -2282,7 +2298,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
   // short before it, and taking it for a minimize dropped the viewer into the
   // mini player mid-swipe (Requests board). Picture in picture stays on its
   // button for those.
-  const canMinimize = isFirst && isActive && ownsVideo && !pipPlayer && !noVideo && !showComments && !captionExpanded
+  const canMinimize = isFirst && (!immersivePhone || !!watchTop) && isActive && ownsVideo && !pipPlayer && !noVideo && !showComments && !captionExpanded
     && !directSurface && intrinsicSize.width > 0 && intrinsicSize.height > 0 && intrinsicSize.width >= intrinsicSize.height;
   const minimizePan = useMemo(() => Gesture.Pan()
     .enabled(canMinimize)
@@ -2290,7 +2306,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
     .onTouchesDown((event, state) => {
       'worklet';
       const touch = event.allTouches[0];
-      const picture = containedPicture(SCREEN_WIDTH, itemHeight, intrinsicSize.width, intrinsicSize.height);
+      const picture = viewerPicture(SCREEN_WIDTH, itemHeight, intrinsicSize.width, intrinsicSize.height);
       if (event.numberOfTouches !== 1 || !touch || touch.y < topChromeBand
         || !startsOnVideoPicture(touch.x, touch.y, picture)) { state.fail(); return; }
       miniStart.value = { x: touch.x, y: touch.y };
@@ -2326,7 +2342,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
       runOnJS(onChromeVisibilityChange)(chromeVisible);
     })
     .blocksExternalGesture(pagerGesture),
-  [canMinimize, intrinsicSize, SCREEN_WIDTH,
+  [canMinimize, intrinsicSize, viewerPicture, SCREEN_WIDTH,
     itemHeight, topChromeBand, miniStart, miniHandingOff, miniDragY, miniReveal, minimizeFromDrag,
     onChromeVisibilityChange, chromeVisible, pagerGesture, resetTapSequence]);
 
@@ -2346,7 +2362,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
       const touch = event.allTouches[0];
       if (event.numberOfTouches !== 1 || !touch) { state.fail(); return; }
       if (touch.y < topChromeBand) { state.fail(); return; }
-      const picture = containedPicture(SCREEN_WIDTH, itemHeight, intrinsicSize.width, intrinsicSize.height);
+      const picture = viewerPicture(SCREEN_WIDTH, itemHeight, intrinsicSize.width, intrinsicSize.height);
       if (canMinimize && startsOnVideoPicture(touch.x, touch.y, picture)) { state.fail(); return; }
       dismissStart.value = { x: touch.x, y: touch.y };
     })
@@ -2374,7 +2390,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
     })
     .blocksExternalGesture(pagerGesture),
   [isFirst, isActive, showComments, captionExpanded, pipPlayer, topChromeBand, SCREEN_WIDTH, itemHeight,
-    intrinsicSize, canMinimize, dismissStart, dismissY, leaveViewer, resetTapSequence, pagerGesture]);
+    intrinsicSize, viewerPicture, canMinimize, dismissStart, dismissY, leaveViewer, resetTapSequence, pagerGesture]);
 
   // The pager stands still while two fingers are on the picture, and the tap
   // that ends a pinch is not a tap on the video.
@@ -2550,9 +2566,9 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
 
   useEffect(() => {
     if (!activeItem) return;
-    onWideChange(wideClip, cleanStage);
+    onWideChange(wideClip, !!watchTop);
     return () => onWideChange(false, false);
-  }, [activeItem, wideClip, cleanStage, onWideChange]);
+  }, [activeItem, wideClip, watchTop, onWideChange]);
 
   // Full screen is the wide player turned sideways, carrying on with the
   // same player from the same moment.
@@ -2831,6 +2847,22 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
           }}><Text style={{ color: '#fff' }}>{t('common.retry')}</Text></Pressable>}
         </Reanimated.View>
       </GestureDetector>
+      {!!watchTop && isActive && chromeVisible && !showComments && !captionExpanded && !pipPlayer && (
+        <View pointerEvents="box-none" style={{ position: "absolute", top: insets.top + 4, left: 68, right: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          {canMinimize ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={t("liveViewer.minimise")}
+              style={styles.backButton} onPress={() => {
+                if (miniHandingOff.value) return;
+                miniHandingOff.value = true;
+                minimizeFromDrag();
+              }}>
+              <Icon name="ChevronDown" size={24} color="#fff" />
+            </Pressable>
+          ) : <View />}
+          {!toolsVisible && <PictureInPictureButton videoRef={activeVideoRef} plain size={40} />}
+        </View>
+      )}
+
 
       {tapAnimReaction && (
         <View
@@ -2938,7 +2970,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
       )}
 
       {!!videoUrl && isActive && isPausedByUser && !showComments && (
-        <View style={styles.pauseOverlay} pointerEvents="none">
+        <View style={[styles.pauseOverlay, watchTop ? { top: watchTop, bottom: itemHeight - watchBottom } : null]} pointerEvents="none">
           <View style={styles.pausePlay}>
             <ChromeFill top radius={32} />
             <View style={styles.pausePlayGlyph}><Icon name="Play" size={32} color="#fff" fill="#fff" /></View>
@@ -3065,7 +3097,9 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
             }}
             style={[
               styles.bottomStack,
-              { bottom: stackBottom, right: side ? EDGE + 56 : EDGE },
+              watchTop && !captionExpanded && itemHeight - watchBottom - stackBottom > 300
+                ? { top: watchBottom + 16, right: EDGE }
+                : { bottom: stackBottom, right: side ? EDGE + 56 : EDGE },
             ]}
           >
             <View style={[styles.captionBlock, onFeedMenu && styles.scrollerCaption]}>
@@ -3589,10 +3623,10 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   // For the loop switch in the options menu.
   const isLoopingNow = useMediaLooping();
   const [activeWide, setActiveWide] = useState(false);
-  const [activeClean, setActiveClean] = useState(false);
-  const handleWideChange = useCallback((wide: boolean, clean: boolean) => {
+  const [activeWatch, setActiveWatch] = useState(false);
+  const handleWideChange = useCallback((wide: boolean, watch: boolean) => {
     setActiveWide(wide);
-    setActiveClean(clean);
+    setActiveWatch(watch);
   }, []);
   const [commentsVisible, setCommentsVisible] = useState(false);
   const topChromeOpacity = useRef(new Animated.Value(1)).current;
@@ -4415,9 +4449,9 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
               <Icon name="Search" size={24} color="#fff" />
             </Pressable>
           </>) : <ChromeTouchTarget>
-            <Pressable onPress={handleBack} hitSlop={CHROME_HIT_SLOP} style={styles.backButton} accessibilityLabel={t("profile.back")}>
+            <Pressable onPress={handleBack} hitSlop={CHROME_HIT_SLOP} style={styles.backButton} accessibilityLabel={activeWatch ? t("common.close") : t("profile.back")}>
               {/* A bare arrow like the action row's icons, no chip behind it. */}
-              <Icon name="ArrowLeft" size={24} color="#fff" />
+              <Icon name={activeWatch ? "X" : "ArrowLeft"} size={24} color="#fff" />
             </Pressable>
           </ChromeTouchTarget>}
 

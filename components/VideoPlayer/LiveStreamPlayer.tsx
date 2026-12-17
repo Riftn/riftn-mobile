@@ -158,6 +158,9 @@ import { tipTotalWithSent, type SentTips } from "../../libs/tip-events";
 /** A tip stays for as long as its coins take to reach the streamer. */
 const coinFlightDuration = (amount: number) => coinFlightPlan(amount).totalMs;
 const LIVE_DRAG_CLAIM = 16;
+/** The strip at the left edge an iPhone back swipe starts in, and how far it must go. */
+const LIVE_EDGE_WIDTH = 28;
+const LIVE_EDGE_CLOSE = 70;
 const LIVE_SWIPE_HINT_KEY = "riftn.liveSwipeHint";
 const LIVE_DRAG_RELEASE = 6;
 const LIVE_HIDE_SWIPE = 40;
@@ -2020,6 +2023,20 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       "worklet";
       if (success && e.translationY > LIVE_HIDE_SWIPE && e.translationY > Math.abs(e.translationX)) runOnJS(closeReplay)();
     }), [closeReplay]);
+  // The iPhone back swipe: a drag in from the left edge closes the viewer.
+  // The screen is a transparent modal, which has no edge swipe of its own.
+  const addEdgeClose = useCallback((gesture: ReturnType<typeof Gesture.Race>) => {
+    if (Platform.OS !== "ios") return gesture;
+    const edge = Gesture.Pan().maxPointers(1)
+      .hitSlop({ left: 0, width: LIVE_EDGE_WIDTH })
+      .activeOffsetX(LIVE_DRAG_CLAIM)
+      .failOffsetY([-LIVE_DRAG_CLAIM * 2, LIVE_DRAG_CLAIM * 2])
+      .onEnd((e, success) => {
+        "worklet";
+        if (success && (e.translationX > LIVE_EDGE_CLOSE || e.velocityX > 600)) runOnJS(closeReplay)();
+      });
+    return Gesture.Race(edge, gesture);
+  }, [closeReplay]);
   const hidePan = useMemo(
     () =>
       Gesture.Pan()
@@ -2090,6 +2107,11 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const switchRoom = useCallback((direction: 1 | -1) => {
     if (!canSwitch || switching.current || !navigation.isFocused() || Keyboard.isVisible()) return;
     const index = roomIndex + direction;
+    // Pulling down on the first live (nothing above it) closes the viewer.
+    if (index < 0 && direction === -1) {
+      closeReplay();
+      return;
+    }
     if (index < 0 || index >= rooms.length) {
       edgeBounce.value = withSequence(
         withTiming(direction * -28, { duration: 120 }),
@@ -2115,7 +2137,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       swipeFrom: direction,
       startWithControlsHidden: chromeHidden,
     });
-  }, [canSwitch, chromeHidden, edgeBounce, navigation, roomIndex, rooms]);
+  }, [canSwitch, chromeHidden, closeReplay, edgeBounce, navigation, roomIndex, rooms]);
   // A one-time pointer to the swipe, the first time there is a next live.
   const [swipeHint, setSwipeHint] = useState(false);
   const hasNextRoom = canSwitch && roomIndex < rooms.length - 1;
@@ -2174,7 +2196,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     }), [onPictureTap]);
   const pictureGesture = useMemo(() => {
     const tap = makePictureTap();
-    if (!canSwitch) return isPlayingReplay ? Gesture.Race(makeReplayClosePan(), tap) : tap;
+    // A single live closes on a pull down too, the same as the first of several.
+    if (!canSwitch) return addEdgeClose(isPlayingReplay || !landscape ? Gesture.Race(makeReplayClosePan(), tap) : Gesture.Race(tap));
     const pan = Gesture.Pan().maxPointers(1)
       .activeOffsetY([-LIVE_DRAG_CLAIM, LIVE_DRAG_CLAIM])
       .failOffsetX([-LIVE_DRAG_CLAIM, LIVE_DRAG_CLAIM])
@@ -2183,9 +2206,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         const direction = liveSwipeDirection(e.translationX, e.translationY);
         if (success && direction) runOnJS(switchRoom)(direction);
       });
-    return Gesture.Race(pan, tap);
-  }, [canSwitch, makePictureTap, switchRoom, isPlayingReplay, makeReplayClosePan]);
-  const hideGesture = useMemo(() => Gesture.Race(hidePan, makePictureTap()), [hidePan, makePictureTap]);
+    return addEdgeClose(Gesture.Race(pan, tap));
+  }, [canSwitch, makePictureTap, switchRoom, isPlayingReplay, makeReplayClosePan, landscape, addEdgeClose]);
+  const hideGesture = useMemo(() => addEdgeClose(Gesture.Race(hidePan, makePictureTap())), [hidePan, makePictureTap, addEdgeClose]);
 
   // Rotate, only while cleared. The binary already ships expo-screen-orientation
   // (the old immersive mode used it); a failed lock just leaves the layout as is.
@@ -2227,8 +2250,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         if (e.translationY < -LIVE_HIDE_SWIPE) runOnJS(show)();
       });
     const tap = makePictureTap();
-    return isPlayingReplay ? Gesture.Race(swipeUp, makeReplayClosePan(), tap) : Gesture.Race(swipeUp, tap);
-  }, [isPlayingReplay, makeReplayClosePan, makePictureTap]);
+    return addEdgeClose(isPlayingReplay ? Gesture.Race(swipeUp, makeReplayClosePan(), tap) : Gesture.Race(swipeUp, tap));
+  }, [isPlayingReplay, makeReplayClosePan, makePictureTap, addEdgeClose]);
 
   // Who's here: host, top tippers, most active, and everyone watching.
   const [audienceOpen, setAudienceOpen] = useState(false);

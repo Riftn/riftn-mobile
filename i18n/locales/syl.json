@@ -3257,6 +3257,8 @@
     "postCount_other": "{{count}} টি পোস্ট"
   },
   "settings": {
+    "christmasDecor": "বড়দিনর সাজ",
+    "christmasDecorDesc": "৬ জানুয়ারি তক উৎসবর আইকন আর বাতি",
     "doubleTapReactionDesc": "এটি পাঠাতে কোনো পোস্টে ডাবল ট্যাপ করুন। অন্য রিঅ্যাকশন বেছে নিতে চেপে ধরে রাখুন।",
     "doubleTapReaction": "ডাবল ট্যাপ রিঅ্যাকশন",
     "glass": "গ্ল্যাসি",

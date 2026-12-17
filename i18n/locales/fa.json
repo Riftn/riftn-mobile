@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} پست"
   },
   "settings": {
+    "christmasDecor": "تزئینات کریسمس",
+    "christmasDecorDesc": "آیکون‌ها و چراغ‌های جشن تا ۶ ژانویه",
     "doubleTapReactionDesc": "برای ارسال این واکنش روی پست دو ضربه بزنید. برای انتخاب واکنش دیگر نگه دارید.",
     "doubleTapReaction": "واکنش با دو ضربه",
     "loginLook": {

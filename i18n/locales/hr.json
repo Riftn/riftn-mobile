@@ -3275,6 +3275,8 @@
     "postCount_other": "{{count}} objave"
   },
   "settings": {
+    "christmasDecor": "Božićni ukrasi",
+    "christmasDecorDesc": "Blagdanske ikone i lampice do 6. siječnja",
     "doubleTapReactionDesc": "Dvaput dodirnite objavu da je pošaljete. Zadržite za odabir druge reakcije.",
     "doubleTapReaction": "Reakcija dvostrukim dodirom",
     "glass": "Staklena",

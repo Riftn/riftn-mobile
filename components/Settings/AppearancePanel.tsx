@@ -53,6 +53,7 @@ import { isFeedSeparator } from '../../libs/feedSeparator';
 import { isShareIconStyle } from '../../libs/shareIconStyle';
 import { POSITIVE_REACTION_LIST, asReaction, isPositiveReaction } from '../../libs/reactions';
 import { isDecember } from '../../libs/christmasIntro';
+import { isChristmasDecorSeason } from '../../libs/christmasDecor';
 import { MENU_LAYOUTS, MENU_LAYOUT_PREF_KEY, isMenuLayout, type MenuLayout } from '../../libs/menuLayout';
 import { saveAccountPrefs } from '../../libs/feed-interests';
 import { useUser } from '../../context/AuthContext';
@@ -373,6 +374,21 @@ const AppearancePanel: React.FC = () => {
                 description={t('settings.christmasIntroDesc')}
                 value={prefs.christmasIntro}
                 onValueChange={(v) => setAppPref('christmasIntro', v)}
+              />
+            </SettingsAnchor>
+            <Divider />
+          </>
+        ) : null}
+        {/* Christmas icons, hats, bow and lights; off by default, gone after 6 January (libs/christmasDecor). */}
+        {isChristmasDecorSeason(new Date()) ? (
+          <>
+            <SettingsAnchor id="christmas-decor">
+              <SettingsToggleRow
+                icon="Gift"
+                label={t('settings.christmasDecor')}
+                description={t('settings.christmasDecorDesc')}
+                value={prefs.christmasDecor}
+                onValueChange={(v) => setAppPref('christmasDecor', v)}
               />
             </SettingsAnchor>
             <Divider />

@@ -3250,6 +3250,8 @@
     "postCount_other": "{{count}} ýazgy"
   },
   "settings": {
+    "christmasDecor": "Roždestwo bezegleri",
+    "christmasDecorDesc": "6-njy ýanwara çenli baýramçylyk nyşanlary we çyralary",
     "doubleTapReactionDesc": "Muny ibermek üçin ýazga iki gezek basyň. Başga reaksiýa saýlamak üçin basyp saklaň.",
     "doubleTapReaction": "Iki gezek basma reaksiýasy",
     "glass": "Glassy",

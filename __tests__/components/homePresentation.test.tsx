@@ -28,9 +28,8 @@ it('keeps System boxed and preserves the phone layout only in Immersive, includi
   act(() => tree!.update(<Probe />));
   expect(cinematic).toBe(false);
   expect(isAppThemeName('immersive')).toBe(true);
-  // Shared colours must not turn the saved Immersive selection into System.
   expect(effectiveTheme('immersive')).toBe('immersive');
-  expect(getThemeColors('immersive')).toBe(getThemeColors('system'));
+  expect(getThemeColors('immersive')).not.toBe(getThemeColors('system'));
   act(() => tree!.unmount());
 });
 
