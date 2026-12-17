@@ -1441,11 +1441,12 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   }, [handleReaction, myReaction, reactionCounts]);
 
   const handleLikePress = useCallback(() => togglePolarity(true), [togglePolarity]);
-  const handleVideoTapReaction = useCallback((reaction: "like" | "love") => {
+  const handleVideoTapReaction = useCallback((reaction: PostReaction) => {
     // Media gestures only add or upgrade; they never toggle an existing vote
     // off when a deliberate play/pause tap happens to become a double tap.
+    // Only the triple tap's love replaces a positive reaction you already hold.
     if (myReaction === reaction) return;
-    if (reaction === "like" && liked) return;
+    if (reaction !== "love" && liked) return;
     handleReaction(reaction);
   }, [handleReaction, liked, myReaction]);
 
@@ -2917,7 +2918,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               {remixCredits}
               <LinkPreviewCard key={postKey} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} />
               <AssetRefCards refs={assetRefs} />
-              {tokenId != null && <PollCard key={postKey} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} />}
+              {tokenId != null && <PollCard key={postKey} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} />}
               {tokenId != null && hasQuiz && <QuizCard key={`quiz-${postKey}`} tokenId={Number(tokenId)} />}
               <ShopBoard key={postKey} tokenId={tokenId} links={localShopLinks ?? (item as any).shopLinks} listingCount={localShopListingCount ?? (item as any).shopListingCount} />
               <View style={{ marginTop: 'auto', paddingTop: 16 }}>
@@ -3039,7 +3040,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           </>
         )}
         {tokenId != null && !isLive && (
-          <PollCard key={postKey} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} />
+          <PollCard key={postKey} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} />
         )}
         {tokenId != null && hasQuiz && !isLive && <QuizCard key={`quiz-${postKey}`} tokenId={Number(tokenId)} />}
         {!isLive && (
@@ -3395,7 +3396,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           ) : null}
           {embeds}
           {tokenId != null && !isLive && (
-            <PollCard key={postKey} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} />
+            <PollCard key={postKey} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} />
           )}
           {tokenId != null && hasQuiz && !isLive && <QuizCard key={`quiz-${postKey}`} tokenId={Number(tokenId)} />}
           {!isLive && (
@@ -3661,7 +3662,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           preview, an open board), and they are small enough that a fresh one
           per post is simpler than resetting each. */}
       {tokenId != null && !isLive && !desk && (
-        <PollCard key={postKey} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} />
+        <PollCard key={postKey} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} />
       )}
       {tokenId != null && hasQuiz && !isLive && !desk && <QuizCard key={`quiz-${postKey}`} tokenId={Number(tokenId)} />}
 

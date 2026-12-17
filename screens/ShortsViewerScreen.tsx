@@ -167,6 +167,7 @@ import {
   resolveThumbCount,
   type PostReaction,
 } from "../libs/reactions";
+import { doubleTapReaction, type TapBurstReaction } from "../libs/tap-reaction-layer";
 import { ReactionEmoji } from "../components/Home/ReactionEmoji";
 import { ThumbNodIf } from "../components/Home/ThumbNod";
 import {
@@ -1063,7 +1064,7 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
    *  of a double tap (a like) can put it back. */
   const singleTapChromeRef = useRef<{ overlaysHidden: boolean; autoHidden: boolean } | null>(null);
   const tapAnimProgress = useRef(new Animated.Value(0)).current;
-  const [tapAnimReaction, setTapAnimReaction] = useState<"like" | "love" | null>(null);
+  const [tapAnimReaction, setTapAnimReaction] = useState<TapBurstReaction | null>(null);
   const [tapAnimPos, setTapAnimPos] = useState({ x: 0, y: 0 });
   const [tapAnimRun, setTapAnimRun] = useState(0);
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -1765,7 +1766,7 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
   const views = resolveViewCount(item);
 
   const showTapReactionAnimation = useCallback((
-    reaction: "like" | "love",
+    reaction: TapBurstReaction,
     x: number,
     y: number,
   ) => {
@@ -1796,11 +1797,12 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
   }, [tapAnimReaction, tapAnimRun, tapAnimProgress]);
 
   const commitTapReaction = useCallback((
-    reaction: "like" | "love",
+    reaction: TapBurstReaction,
   ) => {
     // Tap gestures add or upgrade, never toggle an existing reaction off.
+    // Only the triple tap's love replaces a positive reaction you already hold.
     if (myReaction === reaction) return;
-    if (reaction === "like" && liked) return;
+    if (reaction !== "love" && liked) return;
     handleReaction(reaction);
   }, [handleReaction, liked, myReaction]);
 
@@ -2034,13 +2036,14 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
       }
       // Feedback stays immediate. Only the request waits long enough for a
       // third tap to upgrade it, so the gesture never feels swallowed.
-      showTapReactionAnimation("like", pageX, pageY);
+      const reaction = doubleTapReaction();
+      showTapReactionAnimation(reaction, pageX, pageY);
       tapTimerRef.current = setTimeout(() => {
         tapTimerRef.current = null;
         if (tapCountRef.current !== 2) return;
         tapCountRef.current = 0;
         lastTapRef.current = 0;
-        commitTapReaction("like");
+        commitTapReaction(reaction);
       }, TAP_REACTION_RESOLUTION_MS);
       return;
     }
@@ -2843,12 +2846,16 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
               ],
             }}
           >
-            <Icon
-              name={tapAnimReaction === "love" ? "Heart" : "ThumbsUp"}
-              size={tapAnimReaction === "love" ? 72 : 64}
-              color={tapAnimReaction === "love" ? "#F43F5E" : "#0EA5E9"}
-              fill={tapAnimReaction === "love" ? "#F43F5E" : "#0EA5E9"}
-            />
+            {tapAnimReaction !== "love" && tapAnimReaction !== "like" ? (
+              <Text style={{ fontSize: 54, lineHeight: 64 }}>{reactionMeta(tapAnimReaction).emoji}</Text>
+            ) : (
+              <Icon
+                name={tapAnimReaction === "love" ? "Heart" : "ThumbsUp"}
+                size={tapAnimReaction === "love" ? 72 : 64}
+                color={tapAnimReaction === "love" ? "#F43F5E" : "#0EA5E9"}
+                fill={tapAnimReaction === "love" ? "#F43F5E" : "#0EA5E9"}
+              />
+            )}
           </Animated.View>
 
           {tapAnimReaction === "love" && LOVE_BLOOM.map((spark, index) => (

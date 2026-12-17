@@ -4139,6 +4139,8 @@
     "postCount_other": "{{count}} şandî"
   },
   "settings": {
+    "doubleTapReactionDesc": "Du caran li postekê bixe da ku vê bişînî. Bigire da ku reaksiyoneke din hilbijêrî.",
+    "doubleTapReaction": "Reaksiyona du caran lêxistin",
     "glass": "Camî",
     "shortsEnabled": "Kurte vîdyo",
     "shortsEnabledDesc": "Taba herika kurte vîdyoyan û karûselên kurte vîdyoyan li Destpêkê nîşan bide.",
@@ -9833,6 +9835,7 @@
     "failed": "Hesab nehat guhertin. Ji kerema xwe mifteya taybet kontrol bike û dîsa biceribîne."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Ev Signal Flare nehat şandin", "tooManyRunning": "Di heman demê de herî zêde {{max}} boost dikarin çalak an li rêzê bin", "matureBlocked": "Şandiyên mezinan nikarin li ser feeda giştî bên boostkirin", "ownPostsOnly": "Tu tenê dikarî şandiyên xwe boost bikî", "publicOnly": "Tenê şandiyên giştî dikarin bên boostkirin", "postUnavailable": "Ev şandî ne berdest e", "notAvailable": "Ev superhêz hîn ne berdest e", "unlocksAt": "{{power}} di {{tier}} de vedibe", "needsBadge": "SuperPowers nîşaneke staking hewce dikin. Ji bo vekirina wan tokenan stake bike.", "notificationNoSchedule": "Hêzên agahdariyê yekser têne şandin û nayên plankirin", "boostsUsedUp": "Te hemû {{total}} boostên xwe di vê çerxê de bi kar anîn. Yên din di {{date}} de.", "flaresUsedUp": "Te hemû {{total}} Signal Flareyên xwe di vê çerxê de bi kar anîn. Yên din di {{date}} de.", "flareAlreadySent": "Te berê ji bo vê şandiyê flare şandiye", "flareCooldown": "Tu dikarî her 24 saetan carekê Signal Flare bişînî"},
     "homePost": "Wê ji yek ji şandiyên xwe xerc bike — pelê vebijarkan, paşê Boost.",
     "homeGift": "Wê li ser şandiya kesekî din xerc bike — pelê vebijarkan, paşê Boost.",
     "homeComment": "Wê li ser şîroveya xwe, di mijara kesekî din de xerc bike.",
@@ -10358,6 +10361,9 @@
     "displayNameHint": "Navê te yê giştî li ser profîla te. Ne mecbûrî ye — vala bihêle da ku navê te yê bikarhêner were bikaranîn."
   },
   "events": {
+    "coverUploadFailed": "Wêne nehat barkirin. Yekî din biceribîne an wê rake.",
+    "removeCover": "Wêneyê rake",
+    "changeCover": "Wêneyê biguherîne",
     "addCoverPhoto": "Wêneyê bergê lê zêde bike",
     "coverImage": "Wêneyê bergê",
     "createEvent": "Bûyerekê biafirîne",
@@ -18400,6 +18406,7 @@
     "theirMessages": "Peyamên wan"
   },
   "chatTextSize": {
+    "preview": "Silav!",
     "title": "Mezinahiya nivîsê",
     "default": "Standard",
     "larger": "Mezintir",

@@ -2903,6 +2903,8 @@
     "postCount_other": "{{count}} gönderi"
   },
   "settings": {
+    "doubleTapReactionDesc": "Bunu göndermek için gönderiye çift dokunun. Başka bir tepki seçmek için basılı tutun.",
+    "doubleTapReaction": "Çift dokunma tepkisi",
     "cacheCleared": "Önbellek temizlendi. Tekrar dene.",
     "clearCache": "Önbelleği temizle",
     "walletScreenLockActive": "Bu cüzdan doğrulama için telefonunun ekran kilidini kullanır. Biyometri kullanmak için telefon ayarlarından parmak izi veya yüz tanıma ekle.",
@@ -8680,6 +8682,7 @@
     "failed": "Hesap değiştirilemedi. Lütfen özel anahtarı kontrol edip tekrar dene."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Bu Signal Flare gönderilemedi", "tooManyRunning": "Aynı anda en fazla {{max}} öne çıkarma çalışıyor veya sırada olabilir", "matureBlocked": "Yetişkin içerikli gönderiler herkese açık akışta öne çıkarılamaz", "ownPostsOnly": "Yalnızca kendi gönderilerini öne çıkarabilirsin", "publicOnly": "Yalnızca herkese açık gönderiler öne çıkarılabilir", "postUnavailable": "Bu gönderi kullanılamıyor", "notAvailable": "Bu süper güç henüz kullanılamıyor", "unlocksAt": "{{power}}, {{tier}} seviyesinde açılır", "needsBadge": "SuperPowers için bir staking rozeti gerekir. Kilidi açmak için token stake et.", "notificationNoSchedule": "Bildirim güçleri anında gönderilir ve zamanlanamaz", "boostsUsedUp": "Bu döngüdeki {{total}} öne çıkarma hakkının hepsini kullandın. Yenileri {{date}} tarihinde.", "flaresUsedUp": "Bu döngüdeki {{total}} Signal Flare hakkının hepsini kullandın. Yenileri {{date}} tarihinde.", "flareAlreadySent": "Bu gönderi için zaten bir flare gönderdin", "flareCooldown": "Her 24 saatte bir Signal Flare gönderebilirsin"},
     "homePost": "Kendi gönderilerinden birinden harca — seçenekler sayfası, sonra Yükselt.",
     "homeGift": "Başkalarının gönderilerinden birinden harca — seçenekler sayfası, sonra Yükselt.",
     "homeComment": "Kendi yorumunda, başkasının başlığında harca.",
@@ -9270,6 +9273,9 @@
     "displayNameHint": "Profilindeki herkese açık adın. İsteğe bağlı — boş bırakırsan kullanıcı adın kullanılır."
   },
   "events": {
+    "coverUploadFailed": "Resim yüklenemedi. Başka birini deneyin veya kaldırın.",
+    "removeCover": "Resmi kaldır",
+    "changeCover": "Resmi değiştir",
     "deleteConfirmBody": "Bu, etkinliği, davetli listesini ve sohbeti herkes için kaldırır. Geri alınamaz.",
     "deleteConfirmTitle": "Bu etkinlik silinsin mi?",
     "youreApproved": "Onaylandınız",
@@ -20484,6 +20490,7 @@
     "neverLink": "Riftn ekibi profilini veya cüzdanını düzeltmek için sana asla DM ile bağlantı göndermez. Bağlantıları açma, cüzdanını bağlama ve hiçbir şey imzalama. Bu hesabı engelle ve şikayet et."
   },
   "chatTextSize": {
+    "preview": "Merhaba!",
     "title": "Metin boyutu",
     "small": "Küçük",
     "default": "Varsayılan",

@@ -8,6 +8,8 @@ jest.mock('react-native', () => ({
   View: 'View', Text: 'Text', Pressable: 'Pressable',
   StyleSheet: { flatten: (style: unknown) => style },
 }));
+const mockPrefs: { doubleTapReaction: string } = { doubleTapReaction: 'love' };
+jest.mock('../../hooks/useAppPrefs', () => ({ getAppPrefs: () => mockPrefs }));
 
 describe('text and image post gestures', () => {
   beforeEach(() => jest.useFakeTimers());
@@ -49,14 +51,14 @@ describe('text and image post gestures', () => {
     expect(s.open).not.toHaveBeenCalled();
   });
 
-  it('likes on a double tap near the edge too, not only in the middle', () => {
+  it('reacts on a double tap near the edge too, not only in the middle', () => {
     const s = setup();
     const edgeTap = () => { fireEvent(s.surface, 'touchStart', s.event(12, 190)); fireEvent.press(s.surface, s.event(12, 190)); };
     edgeTap();
     act(() => jest.advanceTimersByTime(120));
     edgeTap();
     act(() => jest.advanceTimersByTime(360));
-    expect(s.react).toHaveBeenCalledWith('like');
+    expect(s.react).toHaveBeenCalledWith('love');
     expect(s.open).not.toHaveBeenCalled();
   });
 
@@ -70,14 +72,27 @@ describe('text and image post gestures', () => {
     expect(s.react).not.toHaveBeenCalled();
   });
 
-  it('double taps like without opening the image', () => {
+  it('double taps send the heart by default without opening the image', () => {
     const s = setup(); s.tap();
     act(() => jest.advanceTimersByTime(100)); s.tap();
-    expect(s.getByText('👍')).toBeTruthy();
+    expect(s.getByText('❤️')).toBeTruthy();
     act(() => jest.advanceTimersByTime(360));
-    expect(s.react).toHaveBeenCalledWith('like');
+    expect(s.react).toHaveBeenCalledWith('love');
     expect(s.react).toHaveBeenCalledTimes(1);
     expect(s.open).not.toHaveBeenCalled();
+  });
+
+  it('double taps send the reaction picked in Settings', () => {
+    mockPrefs.doubleTapReaction = 'hot';
+    try {
+      const s = setup(); s.tap();
+      act(() => jest.advanceTimersByTime(100)); s.tap();
+      act(() => jest.advanceTimersByTime(360));
+      expect(s.react).toHaveBeenCalledWith('hot');
+      expect(s.react).toHaveBeenCalledTimes(1);
+    } finally {
+      mockPrefs.doubleTapReaction = 'love';
+    }
   });
 
   it('triple taps send only love, never an intermediate like', () => {
@@ -118,8 +133,8 @@ describe('tap reactions float on the root layer', () => {
     const event = { nativeEvent: { pageX: 100, pageY: 90, locationX: 100, locationY: 90 }, stopPropagation: jest.fn() };
     fireEvent(surface, 'touchStart', event); fireEvent.press(surface, event);
     fireEvent(surface, 'touchStart', event); fireEvent.press(surface, event);
-    expect(bursts).toEqual([{ reaction: 'like', x: 100, y: 90 }]);
-    expect(view.queryByText('👍')).toBeNull();
+    expect(bursts).toEqual([{ reaction: 'love', x: 100, y: 90 }]);
+    expect(view.queryByText('❤️')).toBeNull();
     stop();
   });
 });

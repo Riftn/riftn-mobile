@@ -3274,6 +3274,8 @@
     "postCount_other": "machapisho {{count}}"
   },
   "settings": {
+    "doubleTapReactionDesc": "Gusa chapisho mara mbili kutuma hili. Shikilia kuchagua itikio jingine.",
+    "doubleTapReaction": "Itikio la kugusa mara mbili",
     "loginLook": {
       "title": "Skrini ya kuingia",
       "desc": "Jinsi nembo na kauli mbiu ya Riftn zinavyosonga kwenye skrini ya kuingia kwenye kifaa hiki.",
@@ -8426,6 +8428,7 @@
     "failed": "Imeshindwa kubadilisha akaunti. Tafadhali angalia ufunguo wa faragha na ujaribu tena."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Imeshindwa kutuma Signal Flare hiyo", "tooManyRunning": "Unaweza kuwa na boost {{max}} zinazoendelea au kwenye foleni kwa wakati mmoja", "matureBlocked": "Machapisho ya watu wazima hayawezi kupewa boost kwenye mlisho wa umma", "ownPostsOnly": "Unaweza kuboost machapisho yako tu", "publicOnly": "Machapisho ya umma pekee ndiyo yanaweza kupewa boost", "postUnavailable": "Chapisho hilo halipatikani", "notAvailable": "Nguvu hiyo kuu bado haipatikani", "unlocksAt": "{{power}} hufunguka katika {{tier}}", "needsBadge": "SuperPowers zinahitaji beji ya staking. Weka tokeni kwenye staking ili kuzifungua.", "notificationNoSchedule": "Nguvu za arifa hutumwa mara moja na haziwezi kuratibiwa", "boostsUsedUp": "Umetumia boost zako zote {{total}} katika mzunguko huu. Zaidi tarehe {{date}}.", "flaresUsedUp": "Umetumia Signal Flares zako zote {{total}} katika mzunguko huu. Zaidi tarehe {{date}}.", "flareAlreadySent": "Tayari umetuma flare kwa chapisho hilo", "flareCooldown": "Unaweza kutuma Signal Flare moja kila saa 24"},
     "homePost": "Tumia kutoka kwenye mojawapo ya machapisho yako — karatasi ya chaguo, kisha Boresha.",
     "homeGift": "Tumia kwenye chapisho la mtu mwingine — karatasi ya chaguo, kisha Boresha.",
     "homeComment": "Tumia kwenye maoni yako mwenyewe, katika uzi wa mtu mwingine.",
@@ -8841,6 +8844,9 @@
     "displayNameHint": "Jina lako la umma kwenye wasifu wako. Si lazima — ukiliacha wazi, tutatumia jina lako la mtumiaji."
   },
   "events": {
+    "coverUploadFailed": "Imeshindwa kupakia picha. Jaribu nyingine au uiondoe.",
+    "removeCover": "Ondoa picha",
+    "changeCover": "Badilisha picha",
     "deleteConfirmBody": "Hii huondoa tukio, orodha yake ya wageni na gumzo lake kwa kila mtu. Haiwezi kutenguliwa.",
     "deleteConfirmTitle": "Ungependa kufuta tukio hili?",
     "youreApproved": "Umeidhinishwa",
@@ -16460,6 +16466,7 @@
     "theirMessages": "Ujumbe wao"
   },
   "chatTextSize": {
+    "preview": "Habari!",
     "title": "Ukubwa wa maandishi",
     "default": "Chaguo-msingi",
     "larger": "Kubwa zaidi",
