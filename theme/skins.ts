@@ -352,6 +352,18 @@ const SKINS: Partial<Record<AppThemeName, ThemeSkin>> = {
   },
 };
 
+// Scroller Light keeps Scroller's chrome, written dark like every screen: the
+// light colour pass (libs/jsx/tone.js) turns its greys around as they render.
+// Pure black is the one value that pass keeps (it reads as a media well), so
+// the page and the bottom bar move a few steps off it (the pass keeps
+// anything at or under #020202) to come out white.
+SKINS['scroller-light'] = {
+  ...SKINS.scroller!,
+  page: '#030303',
+  barFill: { backgroundColor: '#030303' },
+  barBorder: { borderRadius: 0, borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.09)' },
+};
+
 /** The active theme's skin, or null for `system` and `minimal`. */
 export function getThemeSkin(theme: AppThemeName): ThemeSkin | null {
   return SKINS[theme] ?? null;

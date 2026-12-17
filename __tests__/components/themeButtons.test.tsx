@@ -82,7 +82,7 @@ it.each(APP_THEMES.filter(theme => !!getThemeSkin(theme)))('%s has no System gra
     expect(skin.centre.borderColor).toBe(getThemeSkin(theme)!.centre.borderColor);
   } else {
     expect(view.UNSAFE_queryByType('LinearGradient' as any)).toBeNull();
-    expect(skin.centre.backgroundColor).toBe(theme === 'scroller' ? '#C1FF39' : skin.card.backgroundColor);
+    expect(skin.centre.backgroundColor).toBe(theme === 'scroller' || theme === 'scroller-light' ? '#C1FF39' : skin.card.backgroundColor);
     expect(skin.centre.borderColor).toBe(skin.card.borderColor);
   }
   expect(view.UNSAFE_queryByType('BlurView' as any)).toBeNull();

@@ -35,7 +35,7 @@ import { ScreenNames } from "../navigation/ScreenNames";
 import { toastError } from "../libs";
 import { requestAccountDeactivation, requestAccountErasure } from "../services/accountErasure.service";
 import { Image } from "expo-image";
-import { colors, type AppThemeName } from "../theme/colors";
+import { colors, LIGHT_PAIRS, type AppThemeName } from "../theme/colors";
 import { useAppTheme } from "../context/ThemeContext";
 import ScreenHeader from '../components/ScreenHeader';
 import { PageTabs } from '../components/page/PageKit';
@@ -111,8 +111,6 @@ type TabKey =
   | "multipost"
   | "support";
 
-// Applying a theme can remount the settings tree.
-let previousDark: AppThemeName = "system";
 
 /**
  * Picking a theme remounts the screen tree, which dropped you on Profile. The
@@ -146,9 +144,14 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
   const { t } = useTranslation();
   const rtl = useRtlRows();
   const { theme, themeChoice, isLight, setTheme } = useAppTheme();
+  // The light mode toggle only switches within a theme that has both halves
+  // (System, Scroller); themes with no light mode don't show it.
+  const lightTwin = LIGHT_PAIRS[themeChoice];
+  const darkTwin = (Object.keys(LIGHT_PAIRS) as AppThemeName[]).find((dark) => LIGHT_PAIRS[dark] === themeChoice);
+  const canToggleMode = !!(lightTwin || darkTwin);
   const toggleMode = () => {
-    if (!isLight) previousDark = themeChoice;
-    setTheme(isLight ? previousDark : "system-light");
+    const next = isLight ? darkTwin : lightTwin;
+    if (next) setTheme(next);
   };
   // Opened from the menu, a render-time canGoBack() is still false; this
   // follows the stack once the push is saved.
@@ -247,7 +250,7 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
   const headerBento = (
     <ScreenHeader title={t("settings.title")} subtitle={t("settings.manageAccount")}
       icon="" canGoBack={canPop}
-      rightContent={
+      rightContent={canToggleMode ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={isLight ? t("common.darkMode", "Dark mode") : t("common.lightMode", "Light mode")}
@@ -258,7 +261,7 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
               white on System Light, so the moon drew white on the light pill. */}
           <Icon name={isLight ? "Moon" : "Sun"} size={20} color={colors.neutrals[100]} />
         </Pressable>
-      }
+      ) : undefined}
       leftContent={<Image source={themePageIcon(theme, 'settings')} style={{ width: 24, height: 24, marginRight: 2 }} contentFit="contain" />}
       tabs={
         <PageTabs
