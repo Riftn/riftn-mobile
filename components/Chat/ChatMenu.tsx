@@ -26,6 +26,7 @@ export type ChatMenuProps = {
   translateOut?: boolean;
   /** Your own photo behind this chat. */
   onBackground?: () => void;
+  onBubbleColor?: () => void;
   /** Toggle free access for the peer (creator only). */
   onToggleFreeAccess?: () => void;
   /** Report the person in this chat (App Review 1.2). */
@@ -67,6 +68,7 @@ const ChatMenu: React.FC<ChatMenuProps> = ({
   onToggleTranslateOut,
   translateOut,
   onBackground,
+  onBubbleColor,
   onToggleFreeAccess,
   peerHasFreeAccess,
   isCreator,
@@ -137,6 +139,18 @@ const ChatMenu: React.FC<ChatMenuProps> = ({
                   icon="Image"
                   label={t('chatBackground.menu', { defaultValue: 'Background' })}
                   onPress={() => { onClose(); onBackground(); }}
+                />
+                <View className="h-[1px]" style={{ backgroundColor: colors.border }} />
+              </>
+            )}
+
+            {onBubbleColor && (
+              <>
+                <MenuRow
+                  foreground={colors.foreground}
+                  icon="Palette"
+                  label={t('chatBubble.title')}
+                  onPress={() => { onClose(); onBubbleColor(); }}
                 />
                 <View className="h-[1px]" style={{ backgroundColor: colors.border }} />
               </>

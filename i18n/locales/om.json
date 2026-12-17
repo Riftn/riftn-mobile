@@ -1,4 +1,5 @@
 {
+  "chat": {"photoUploading": "Suuraan olkaa'amaa jira", "fileTooBig": "Faayiloon kun {{size}} MB caala. Kan xiqqaa filadhu."},
   "whySeeing": {"menu": "Maaliif kana arguun?", "title": "Maaliif kana arguun?", "subtitle": "Sababoota ijoo maxxansi kun feed kee keessa jiruuf.", "reasonBoosted": "Kun guddifameera: namni tokko namoota dabalataaf akka mul'atu kaffaleera.", "reasonFollowing": "{{name}} hordoftee jirta.", "reasonFollowedTag": "{{topic}} hordoftee jirta.", "reasonTopic": "Kun waa'ee {{topic}} ti.", "reasonPopular": "Namoonni baay'een jaallachaa fi yaada itti kennaa jiru.", "reasonNewCreator": "Kun uumaa haaraa namoonni akka argatan gargaaraa jirru irraayi.", "reasonRecent": "Kun guyyaa darbe keessa maxxanfame.", "reasonDiscover": "Kun uumtoota ati hordoftu ala jiran akka argattu si gargaaruuf asi jira.", "tuneTitle": "Feed kee sirreessi", "more": "Kana fakkaatu dabalataan", "moreTopicHint": "Maxxansi isaa feed Hordofaa kee akka ga'uuf {{topic}} hordofi", "moreCreatorHint": "{{name}} hordofi", "moreDone": "Tole. Maxxansoota waa'ee {{topic}} dabalataan ni argita.", "fewer": "Kana fakkaatu xiqqeessi", "fewerHint": "Maxxansa kana dhoksii kan fakkaatu xiqqeessi", "mute": "{{topic}} callisi", "muteHint": "Maxxansoota tagii kana qaban feed kee irraa dhoksi. Yeroo kamiyyuu Jechoota callifaman keessatti deebisi.", "muteDone": "{{topic}} callifameera. Maxxansoonni isa qaban feed kee irraa dhokfamaniiru."},
   "audienceWeeks": {"title": "Daawwattoota torbaniin", "last7": "guyyaa 7 darban", "new": "Haaraa", "returning": "Kan deebi'an", "regular": "Idilee", "followers": "Hordoftoota", "followersShare": "daawwattoota keessaa {{pct}}%", "perWeek": "Daawwattoota torbanitti", "howCounted": "Haaraa: yeroo jalqabaaf maxxansa kee arguu. Kan deebi'an: kanaan dura arganii. Idilee: torban 4 darban keessaa 3 keessatti ilaalan. Hordoftoota: daawwattoota si hordofan. Daawwattoota seenan qofa.", "soonTitle": "Daawwattoota torbaniin dhiyootti dhufa", "soonBody": "Daawwattoonni haaraa, kan deebi'anii fi idilee akkasumas hordoftoonni torbaan torbaaniin asitti mul'atu.", "empty": "Torbanoota kana keessa ammallee daawwataan seene hin jiru.", "loadFailed": "Daawwattoota kee fe'uu hin dandeenye"},
   "freeImages": {"coverCredit": "Suuraa haguugaa: {{creator}}, {{license}}, karaa {{source}}", "coverNote": "Suuraalee interneetii irraa bilisaan itti fayyadamuu dandeessan. Abbaan isaa akka maqaan isaa caqasamu yoo gaafate, dhuma barreeffama keetii irratti ida'ama."},
@@ -6433,6 +6434,7 @@
     "requestSeeIt": "See it on Build"
   },
   "comments": {
+    "attachUploadFailed": "Faayilii sana maxxansuun hin danda'amne. Walqunnamtii kee mirkaneessiitii irra deebi'ii yaali.",
     "reportComment": "Yaada gabaasaa",
     "reportCommentTitle": "Yaada kana gabaasi",
     "reportCommentDescription": "Yaada kana irratti maaltu akka dogoggora ta'e nuuf himaa moderators keenyas ni gamaaggamu.",
@@ -10531,6 +10533,8 @@
     "costsNote": "Tokens Riftn keessatti kan kaffalamu, al tokko, osoo batch hin jalqabin dura. Warri baajii qaban xiqqaa kaffalu — hir’inni kee caqasa irratti hojiirra oola. Yoo viidiyoon tokko galchuu hin dandeenye, qoodni isaa gara godaansa itti aanutti deebi'ee galfama."
   },
   "calls": {
+    "reconnecting": "Irra deebi'ee walqunnamaa jira...",
+    "ringing": "Bilbilaa jira...",
     "voiceCall": "Bilbila sagalee Riftn",
     "videoCall": "Bilbila viidiyoo Riftn",
     "incoming": "Bilbila dhufu",

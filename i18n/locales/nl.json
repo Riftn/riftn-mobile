@@ -22,6 +22,17 @@
     "preparing": "Wordt klaargemaakt",
     "size": "{{received}} van {{total}} MB"
   },
+  "chatBubble": {
+    "orange": "Oranje",
+    "pink": "Roze",
+    "green": "Groen",
+    "teal": "Blauwgroen",
+    "blue": "Blauw",
+    "violet": "Violet",
+    "default": "Standaard",
+    "onlyYou": "Kleurt je eigen berichten in deze chat. Alleen jij ziet het, op dit apparaat.",
+    "title": "Ballonkleur"
+  },
   "insights": {
     "boardTitle": "Communitymissies",
     "boardIntro": "Waar we samen naartoe werken. Zodra een missie is gehaald, opent de volgende.",
@@ -251,6 +262,8 @@
     "inThreeDays": "Over 3 dagen, 20:00"
   },
   "chat": {
+    "photoUploading": "Foto uploaden",
+    "fileTooBig": "Dit bestand is groter dan {{size}} MB. Kies een kleiner bestand.",
     "groupTyping": {
       "many": "{{name}} en {{others}} anderen zijn aan het typen…",
       "one": "{{name}} is aan het typen…",
@@ -1877,7 +1890,7 @@
       "liveStudio": "live gaan, streamen, streaming, OBS, overlays, meldingen, widgets",
       "launchpad": "token lanceren, munt maken, memecoin, bondingcurve, tokeniseren"
     },
-    "nfts": "NFT's",
+    "nfts": "NFT's en fracties",
     "fractions": "Fracties",
     "home": "Home",
     "explore": "Ontdekken",
@@ -5790,6 +5803,7 @@
     "requestSeeIt": "Bekijk op Bouwen"
   },
   "comments": {
+    "attachUploadFailed": "Kan dat bestand niet bijvoegen. Controleer je verbinding en probeer het opnieuw.",
     "reportComment": "Opmerking melden",
     "reportCommentTitle": "Deze opmerking melden",
     "reportCommentDescription": "Vertel ons wat er mis is met deze reactie en onze moderators zullen deze beoordelen.",
@@ -9550,6 +9564,7 @@
     "creatorEarnsDirect": "Abonnees betalen in Riftn-tokens. Je aandeel komt in je portemonnee terecht op het moment dat ze zich abonneren, minus de platformkosten voor je badge-niveau."
   },
   "live": {
+    "swipeHint": "Veeg omhoog voor de volgende live",
     "liveBadge": "LIVE",
     "bigEvent": "Groot evenement",
     "bigEventHint": "Voor een groot publiek: kijkers zien het ongeveer 20 seconden later, met minder onderbrekingen.",
@@ -10465,6 +10480,8 @@
     "costsNote": "Betaald in Riftn tokens, eenmalig, voordat de batch begint. Badgehouders betalen minder — je korting wordt toegepast op de offerte. Als een video niet kan worden geïmporteerd, wordt het aandeel ervan teruggestort op je volgende migratie."
   },
   "calls": {
+    "reconnecting": "Opnieuw verbinden...",
+    "ringing": "Gaat over...",
     "removedByMod": "Een moderator heeft je uit dit gesprek gehaald",
     "removedFor": "Je kunt over {{count}} min weer meedoen.",
     "mutedByMod": "Een moderator heeft je gedempt",

@@ -1,4 +1,5 @@
 {
+  "chat": {"photoUploading": "사진 업로드 중", "fileTooBig": "파일이 {{size}}MB를 초과합니다. 더 작은 파일을 선택하세요."},
   "whySeeing": {"menu": "이 게시물이 표시되는 이유", "title": "이 게시물이 표시되는 이유", "subtitle": "이 게시물이 피드에 표시되는 주요 이유입니다.", "reasonBoosted": "홍보 게시물입니다: 누군가 더 많은 사람에게 보여주기 위해 비용을 지불했습니다.", "reasonFollowing": "{{name}}님을 팔로우하고 있습니다.", "reasonFollowedTag": "{{topic}}을(를) 팔로우하고 있습니다.", "reasonTopic": "{{topic}}에 관한 게시물입니다.", "reasonPopular": "많은 사람이 좋아요를 누르고 댓글을 달고 있습니다.", "reasonNewCreator": "더 많은 사람이 발견할 수 있도록 돕고 있는 새 크리에이터의 게시물입니다.", "reasonRecent": "최근 하루 이내에 게시되었습니다.", "reasonDiscover": "팔로우하는 크리에이터 외에 다른 크리에이터를 찾을 수 있도록 표시됩니다.", "tuneTitle": "피드 조정", "more": "이런 게시물 더 보기", "moreTopicHint": "{{topic}}을(를) 팔로우하면 게시물이 팔로잉 피드에 표시됩니다", "moreCreatorHint": "{{name}}님 팔로우", "moreDone": "알겠습니다. {{topic}}에 관한 게시물이 더 표시됩니다.", "fewer": "이런 게시물 덜 보기", "fewerHint": "이 게시물을 숨기고 비슷한 게시물을 덜 보기", "mute": "{{topic}} 뮤트", "muteHint": "이 태그가 있는 게시물을 피드에서 숨깁니다. 뮤트한 단어에서 언제든지 취소할 수 있습니다.", "muteDone": "{{topic}}을(를) 뮤트했습니다. 해당 게시물은 피드에서 숨겨집니다."},
   "audienceWeeks": {"title": "주별 시청자", "last7": "최근 7일", "new": "신규", "returning": "재방문", "regular": "단골", "followers": "팔로워", "followersShare": "시청자의 {{pct}}%", "perWeek": "주간 시청자", "howCounted": "신규: 내 게시물을 처음 본 사람. 재방문: 이전에 본 적 있는 사람. 단골: 최근 4주 중 3주 동안 시청한 사람. 팔로워: 나를 팔로우하는 시청자. 로그인한 시청자만 집계됩니다.", "soonTitle": "주별 시청자 기능이 곧 제공됩니다", "soonBody": "신규, 재방문, 단골 시청자와 팔로워가 여기에 주별로 표시됩니다.", "empty": "이 기간에는 아직 로그인한 시청자가 없습니다.", "loadFailed": "시청자 정보를 불러오지 못했습니다"},
   "freeImages": {"coverCredit": "커버 사진: {{creator}}, {{license}}, 출처 {{source}}", "coverNote": "웹에서 무료로 사용할 수 있는 사진입니다. 소유자가 출처 표기를 요청하면 글 끝에 추가됩니다."},
@@ -6470,6 +6471,7 @@
     "requestSeeIt": "빌드에서 보기"
   },
   "comments": {
+    "attachUploadFailed": "파일을 첨부하지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.",
     "reportComment": "댓글 신고",
     "reportCommentTitle": "이 댓글 신고하기",
     "reportCommentDescription": "이 댓글에 어떤 문제가 있는지 알려주시면 운영자가 검토할 것입니다.",
@@ -10655,6 +10657,8 @@
     "costsNote": "Riftn 토큰으로 결제, 배치 시작 전에 한 번. 배지 보유자는 더 적게 지불합니다 — 할인율이 견적에 적용됩니다. 동영상을 가져올 수 없는 경우 해당 공유 금액은 다음 마이그레이션으로 크레딧됩니다."
   },
   "calls": {
+    "reconnecting": "다시 연결하는 중...",
+    "ringing": "신호가 가는 중...",
     "voiceCall": "Riftn 음성 통화",
     "videoCall": "Riftn 영상 통화",
     "incoming": "수신 전화",

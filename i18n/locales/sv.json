@@ -1,4 +1,5 @@
 {
+  "chat": {"photoUploading": "Laddar upp foto", "fileTooBig": "Filen är större än {{size}} MB. Välj en mindre."},
   "whySeeing": {"menu": "Varför ser jag det här?", "title": "Varför ser jag det här?", "subtitle": "De främsta skälen till att inlägget finns i ditt flöde.", "reasonBoosted": "Det är boostat: någon har betalat för att visa det för fler.", "reasonFollowing": "Du följer {{name}}.", "reasonFollowedTag": "Du följer {{topic}}.", "reasonTopic": "Det handlar om {{topic}}.", "reasonPopular": "Många gillar och kommenterar det.", "reasonNewCreator": "Det är från en nyare kreatör som vi hjälper folk att upptäcka.", "reasonRecent": "Det publicerades det senaste dygnet.", "reasonDiscover": "Det finns här för att hjälpa dig hitta kreatörer utöver dem du följer.", "tuneTitle": "Finjustera ditt flöde", "more": "Mer sånt här", "moreTopicHint": "Följ {{topic}} så hamnar inläggen i ditt Följer-flöde", "moreCreatorHint": "Följ {{name}}", "moreDone": "Uppfattat. Du kommer att se fler inlägg om {{topic}}.", "fewer": "Mindre sånt här", "fewerHint": "Dölj inlägget och se färre liknande", "mute": "Tysta {{topic}}", "muteHint": "Dölj inlägg med den här taggen i dina flöden. Ångra när som helst under Tystade ord.", "muteDone": "{{topic}} tystades. Inlägg med den döljs i dina flöden."},
   "audienceWeeks": {"title": "Publik per vecka", "last7": "senaste 7 dagarna", "new": "Nya", "returning": "Återkommande", "regular": "Regelbundna", "followers": "Följare", "followersShare": "{{pct}}% av tittarna", "perWeek": "Tittare per vecka", "howCounted": "Nya: ser dina inlägg för första gången. Återkommande: har sett dem förut. Regelbundna: tittade 3 av de senaste 4 veckorna. Följare: tittare som följer dig. Endast inloggade tittare.", "soonTitle": "Publik per vecka kommer snart", "soonBody": "Nya, återkommande och regelbundna tittare och följare visas här vecka för vecka.", "empty": "Inga inloggade tittare under dessa veckor än.", "loadFailed": "Det gick inte att läsa in din publik"},
   "freeImages": {"coverCredit": "Omslagsbild: {{creator}}, {{license}}, via {{source}}", "coverNote": "Fria bilder från webben. När ägaren ber om erkännande läggs det till i slutet av din artikel."},
@@ -6444,6 +6445,7 @@
     "requestSeeIt": "Se det på Bygg"
   },
   "comments": {
+    "attachUploadFailed": "Det gick inte att bifoga filen. Kontrollera anslutningen och försök igen.",
     "reportComment": "Rapportera kommentar",
     "reportCommentTitle": "Rapportera denna kommentar",
     "reportCommentDescription": "Berätta vad som är fel med den här kommentaren och våra moderatorer kommer att granska den.",
@@ -10542,6 +10544,8 @@
     "costsNote": "Betalt i Riftn-tokens, en gång, innan batchen startar. Badge-innehavare betalar mindre — din rabatt tillämpas på offerten. Om en video inte kan importeras, krediteras dess andel tillbaka till din nästa migrering."
   },
   "calls": {
+    "reconnecting": "Återansluter...",
+    "ringing": "Ringer...",
     "voiceCall": "Riftn-röstsamtal",
     "videoCall": "Riftn videosamtal",
     "incoming": "Inkommande samtal",

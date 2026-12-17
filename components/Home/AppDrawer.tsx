@@ -1595,7 +1595,12 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         ]}
       >
         {androidGlass ? (
-          <FrostedPill tint={glassTint(skin?.page ?? (colourful ? "#1A1446" : "#0B0B0E"), colourful ? 0.7 : 0.18)} borderRadius={0} live={false} />
+          skin?.pillTint ? (
+            // The theme's card frost, a little denser so the tiles read over the feed.
+            <FrostedPill tint={glassTint(String(skin.card.backgroundColor), 0.86)} base={null} borderRadius={0} live={false} />
+          ) : (
+            <FrostedPill tint={glassTint(skin?.page ?? (colourful ? "#1A1446" : "#0B0B0E"), colourful ? 0.7 : 0.18)} borderRadius={0} live={false} />
+          )
         ) : null}
         {/* Jungle's plank grain and War's HUD corners, as on the feed chrome. */}
         {!androidGlass && skin?.grain ? (

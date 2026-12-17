@@ -1,4 +1,5 @@
 {
+  "chat": {"photoUploading": "Foto bɛ ka bila", "fileTooBig": "Nin fichiye ka bon ni {{size}} MB ye. Fɛn dɔgɔman dɔ sugandi."},
   "whySeeing": {"menu": "Mun na n bɛ nin ye?", "title": "Mun na n bɛ nin ye?", "subtitle": "Kun bɛnnenw minnu na nin bila bɛ i ka fil kɔnɔ.", "reasonBoosted": "A sɔngɔ sarala: mɔgɔ dɔ ye wari sara walisa mɔgɔ caman k'a ye.", "reasonFollowing": "I bɛ {{name}} tugu.", "reasonFollowedTag": "I bɛ {{topic}} tugu.", "reasonTopic": "A bɛ {{topic}} kan.", "reasonPopular": "Mɔgɔ caman b'a fɛ ani u bɛ kuma a kan.", "reasonNewCreator": "A bɔra dabɔbaga kura dɔ fɛ, an bɛ mɔgɔw dɛmɛ k'a dɔn.", "reasonRecent": "A bilara tile laban kɔnɔ.", "reasonDiscover": "A bɛ yan walisa ka i dɛmɛ ka dabɔbagaw sɔrɔ minnu tɛ i ka tugulenw ye.", "tuneTitle": "I ka fil labɛn", "more": "Nin ɲɔgɔn caman", "moreTopicHint": "{{topic}} tugu walisa a ka bilaw ka se i ka tugulenw fil ma", "moreCreatorHint": "{{name}} tugu", "moreDone": "A ka ɲi. I bɛna bila caman ye {{topic}} kan.", "fewer": "Nin ɲɔgɔn dɔɔnin", "fewerHint": "Nin bila dogo ani a ɲɔgɔnw dɔɔnin ye", "mute": "{{topic}} makun", "muteHint": "Bila minnu bɛ nin tagi ye, olu dogo i ka filw kɔnɔ. A segin waati o waati Kuma makunnenw kɔnɔ.", "muteDone": "{{topic}} makunna. Bila minnu b'a ye, olu dogolen don i ka filw kɔnɔ."},
   "audienceWeeks": {"title": "Lajɛbagaw dɔgɔkun o dɔgɔkun", "last7": "tile 7 laban", "new": "Kura", "returning": "Seginbagaw", "regular": "Tuma bɛɛ", "followers": "Tugubagaw", "followersShare": "lajɛbagaw ka {{pct}}%", "perWeek": "Lajɛbagaw dɔgɔkun kɔnɔ", "howCounted": "Kura: u bɛ i ka bayɛlɛmaw ye siɲɛ fɔlɔ. Seginbagaw: u ye u ye ka kɔrɔ. Tuma bɛɛ: u ye dɔgɔkun 3 la dɔgɔkun 4 laban kɔnɔ. Tugubagaw: lajɛbaga minnu bɛ i tugu. Donnenbagaw dɔrɔn.", "soonTitle": "Lajɛbagaw dɔgɔkun o dɔgɔkun bɛ na sɔni", "soonBody": "Lajɛbaga kuraw, seginbagaw, tuma bɛɛ lajɛbagaw ani tugubagaw bɛna yira yan dɔgɔkun o dɔgɔkun.", "empty": "Donnen lajɛbaga si tɛ dɔgɔkun ninnu kɔnɔ fɔlɔ.", "loadFailed": "I ka lajɛbagaw ma se ka labɔ"},
   "freeImages": {"coverCredit": "Kunnafoni ja: {{creator}}, {{license}}, ka bɔ {{source}} la", "coverNote": "Ja minnu bɛ se ka baara kɛ ni u ye fu ka bɔ ɛntɛrinɛti kan. Ni a tigi y'a ɲini ko a tɔgɔ ka fɔ, o bɛ fara i ka sɛbɛn laban na."},
@@ -6394,6 +6395,7 @@
     "requestSeeIt": "A filɛ Build kan"
   },
   "comments": {
+    "attachUploadFailed": "Dosiye nin ma se ka fara a kan. I ka ɛntɛrinɛti lajɛ ka segin a kan.",
     "reportComment": "Kɔrɔbɔli kumaw",
     "reportCommentTitle": "N'i be to ka kuma dɔ fara a kan",
     "reportCommentDescription": "An k'a fɔ an ye fɛɛn min man ɲi o kuma na ani an ka ladibagaw bena a sɛgɛsɛgɛ.",
@@ -10499,6 +10501,8 @@
     "how2": "I ka ɲi ka min ta, o sugandi ani i ka wari bɛɛ sara siɲɛ kelen. Fɛɛn o fɛɛn donna jamana wɛrɛ la, o bɛɛ banna ani a ma deli ka juru sara siɲɛ fila."
   },
   "calls": {
+    "reconnecting": "A bɛ ka segin ka jɛ...",
+    "ringing": "A bɛ ka wele...",
     "voiceCall": "O ye kumakanw ye.",
     "videoCall": "O ye videokanw ye.",
     "incoming": "O kɔ, u ye mɔgɔ dɔw weele ka na u",

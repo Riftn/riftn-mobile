@@ -7,6 +7,7 @@ const mockWalletSession = jest.fn(); const mockPush = jest.fn();
 const mockCheck = jest.fn(); const mockCallPing = jest.fn(); const mockSubscription = jest.fn();
 let mockWallet = 'alice';
 jest.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: { walletAddress: mockWallet } }) }));
+jest.mock('../../libs/call-ringback', () => ({ ringbackWav: jest.fn(), playRingback: jest.fn(() => () => undefined) }));
 jest.mock('../../libs/logger', () => ({ createLogger: () => ({ warn: jest.fn(), error: jest.fn() }) }));
 jest.mock('../../libs/api.client', () => ({ apiClient: { post: (...args: unknown[]) => mockPush(...args) } }));
 jest.mock('../../libs/wallet-session', () => ({ ensureWalletSession: (...args: unknown[]) => mockWalletSession(...args) }));
@@ -212,7 +213,7 @@ it('does not join or end a ring that is already closed or answered elsewhere', a
   await act(async () => { await result.current.acceptCall(); });
   expect(mockUpdate).toHaveBeenCalledWith({ status: 'connected' }, 'id', session.id, 'status', 'ringing');
   expect(mockUpdate).not.toHaveBeenCalledWith({ status: 'ended' }, 'id', session.id);
-  expect(mockToken).not.toHaveBeenCalled();
+  expect(engine.joinChannel).not.toHaveBeenCalled();
   expect(result.current.currentCall).toBeNull();
 });
 

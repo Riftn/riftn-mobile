@@ -11,6 +11,7 @@ import { CHAIN_LABEL, listingPostTokenId, type MarketCollection, type MarketOrde
 import Icon from "../ui/Icon";
 import { NftArt, formatPrice } from "./NftTile";
 import { GlowTabButton, GlowTabs } from "../ui/GlowTabs";
+import { useMetaGrey } from "../../theme/metaGrey";
 
 const price = (o?: MarketOrder) => o ? formatPrice(quote(o).toString(), o.currencyDecimals) + " " + ppvTokenLabel(o.currencySymbol) : "—";
 
@@ -176,6 +177,9 @@ interface RowProps {
 export function BoardRow({ order, book, table, width, own, canTrade, selected, selecting, saved, onSave, onToggle, onOpen }: RowProps) {
   const { t } = useTranslation();
   const name = order.isCollection ? t("nftMarket.anyInCollection", { defaultValue: "Any in collection" }) : order.nftName || "#" + order.tokenId;
+  // Who listed it, like the creator line on a fraction tile.
+  const creator = order.makerProfile?.username ? "@" + order.makerProfile.username : order.makerProfile?.displayName || order.collectionName || null;
+  const metaGrey = useMetaGrey();
   const pick = canTrade && !own && book.section === "items" && (selecting || book.pro);
   const lot = (order.items?.length ?? 1) > 1 ? t("nftMarket.bundleBadge", { defaultValue: "Bundle ×{{n}}", n: order.items!.length }) : order.amount !== "1" ? "×" + order.amount : "";
   const check = pick && (
@@ -203,6 +207,7 @@ export function BoardRow({ order, book, table, width, own, canTrade, selected, s
         <NftArt uri={order.nftImage} postTokenId={listingPostTokenId(order)} width={width} style={s.art} />
         <KeepDarkScope><Text style={s.badge}>{CHAIN_LABEL[order.chainId]} {lot}</Text></KeepDarkScope>
         <Text numberOfLines={1} style={[s.heading, s.name]}>{name}</Text>
+        {creator ? <Text numberOfLines={1} style={[s.creator, { color: metaGrey }]}>{creator}</Text> : null}
         <View style={[s.line, s.meta]}>
           <Text numberOfLines={1} adjustsFontSizeToFit style={[s.heading, s.grow]}>{price(order)}</Text>
           {canTrade && !own && !selecting && <View style={s.buy}><Text style={s.text}>{t("nftMarket.buy", { defaultValue: "Buy" })}</Text></View>}
@@ -228,6 +233,7 @@ const s = StyleSheet.create({
   dark: { color: "#09090b", fontSize: 14, fontWeight: "700" },
   text: { color: "#fff", fontSize: 13, fontWeight: "500", fontVariant: ["tabular-nums"] },
   muted: { color: "#a1a1aa", fontSize: 12 },
+  creator: { fontSize: 12, marginHorizontal: 9, marginTop: 2 },
   heading: { color: "#fff", fontSize: 14, fontWeight: "700", fontVariant: ["tabular-nums"] },
   right: { textAlign: "right" },
   column: { width: "23%", textAlign: "right" },

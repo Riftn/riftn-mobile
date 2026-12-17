@@ -1,4 +1,5 @@
 {
+  "chat": {"photoUploading": "Memuat naik foto", "fileTooBig": "Fail melebihi {{size}} MB. Pilih yang lebih kecil."},
   "whySeeing": {"menu": "Mengapa saya melihat ini?", "title": "Mengapa saya melihat ini?", "subtitle": "Sebab utama siaran ini berada dalam suapan anda.", "reasonBoosted": "Ia dirangsang: seseorang membayar untuk menunjukkannya kepada lebih ramai orang.", "reasonFollowing": "Anda mengikuti {{name}}.", "reasonFollowedTag": "Anda mengikuti {{topic}}.", "reasonTopic": "Ia mengenai {{topic}}.", "reasonPopular": "Ramai orang menyukai dan mengulas siaran ini.", "reasonNewCreator": "Ia daripada pencipta baharu yang kami bantu orang temui.", "reasonRecent": "Ia disiarkan dalam sehari yang lalu.", "reasonDiscover": "Ia di sini untuk membantu anda menemui pencipta selain yang anda ikuti.", "tuneTitle": "Laraskan suapan anda", "more": "Lebih banyak seperti ini", "moreTopicHint": "Ikuti {{topic}} supaya siarannya sampai ke suapan Mengikuti anda", "moreCreatorHint": "Ikuti {{name}}", "moreDone": "Baik. Anda akan melihat lebih banyak siaran tentang {{topic}}.", "fewer": "Kurangkan seperti ini", "fewerHint": "Sembunyikan siaran ini dan lihat kurang yang serupa", "mute": "Senyapkan {{topic}}", "muteHint": "Sembunyikan siaran dengan tag ini daripada suapan anda. Buat asal bila-bila masa dalam Perkataan disenyapkan.", "muteDone": "{{topic}} disenyapkan. Siaran dengannya disembunyikan daripada suapan anda."},
   "audienceWeeks": {"title": "Penonton mengikut minggu", "last7": "7 hari lepas", "new": "Baharu", "returning": "Kembali", "regular": "Tetap", "followers": "Pengikut", "followersShare": "{{pct}}% penonton", "perWeek": "Penonton seminggu", "howCounted": "Baharu: kali pertama melihat siaran anda. Kembali: pernah melihatnya. Tetap: menonton dalam 3 daripada 4 minggu lepas. Pengikut: penonton yang mengikuti anda. Penonton yang log masuk sahaja.", "soonTitle": "Penonton mengikut minggu akan tiba tidak lama lagi", "soonBody": "Penonton baharu, kembali dan tetap serta pengikut akan dipaparkan di sini setiap minggu.", "empty": "Belum ada penonton log masuk dalam minggu-minggu ini.", "loadFailed": "Tidak dapat memuatkan penonton anda"},
   "freeImages": {"coverCredit": "Foto muka depan: {{creator}}, {{license}}, melalui {{source}}", "coverNote": "Foto percuma dari web. Apabila pemilik meminta kredit, ia ditambah di hujung artikel anda."},
@@ -6678,6 +6679,7 @@
     "requestSeeIt": "Lihat ia di Bina"
   },
   "comments": {
+    "attachUploadFailed": "Tidak dapat melampirkan fail itu. Semak sambungan anda dan cuba lagi.",
     "kidsOnlyThread": "Siaran ini untuk kanak-kanak. Hanya Mod Kanak-kanak boleh mengulas.",
     "reportComment": "Laporkan komen",
     "reportCommentTitle": "Laporkan komen ini",
@@ -10776,6 +10778,8 @@
     "costsNote": "Dibayar dalam token Riftn, sekali, sebelum kumpulan bermula. Pemegang lencana membayar lebih kurang — diskaun anda dikenakan pada sebut harga. Jika video tidak dapat diimport, bahagiannya akan dikreditkan semula untuk migrasi anda yang seterusnya."
   },
   "calls": {
+    "reconnecting": "Menyambung semula...",
+    "ringing": "Berdering...",
     "voiceCall": "Panggilan suara Riftn",
     "videoCall": "Panggilan video Riftn",
     "incoming": "Panggilan masuk",

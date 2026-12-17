@@ -1,4 +1,5 @@
 {
+  "chat": {"photoUploading": "Prijenos fotografije", "fileTooBig": "Datoteka je veća od {{size}} MB. Odaberi manju."},
   "whySeeing": {"menu": "Zašto ovo vidim?", "title": "Zašto ovo vidim?", "subtitle": "Glavni razlozi zašto je ova objava u vašem feedu.", "reasonBoosted": "Promovirana je: netko je platio da je vidi više ljudi.", "reasonFollowing": "Pratite {{name}}.", "reasonFollowedTag": "Pratite {{topic}}.", "reasonTopic": "Riječ je o temi {{topic}}.", "reasonPopular": "Mnogi je lajkaju i komentiraju.", "reasonNewCreator": "Od novijeg je autora kojeg pomažemo ljudima otkriti.", "reasonRecent": "Objavljena je u posljednja 24 sata.", "reasonDiscover": "Tu je da vam pomogne pronaći autore izvan onih koje pratite.", "tuneTitle": "Prilagodite svoj feed", "more": "Više ovakvih", "moreTopicHint": "Pratite {{topic}} da njegove objave stižu u vaš feed Praćeno", "moreCreatorHint": "Prati {{name}}", "moreDone": "Razumijem. Vidjet ćete više objava o temi {{topic}}.", "fewer": "Manje ovakvih", "fewerHint": "Sakrij ovu objavu i prikazuj manje sličnih", "mute": "Utišaj {{topic}}", "muteHint": "Sakrijte objave s ovom oznakom iz svojih feedova. Poništite bilo kada u Utišanim riječima.", "muteDone": "{{topic}} utišano. Objave s njim skrivene su iz vaših feedova."},
   "audienceWeeks": {"title": "Publika po tjednima", "last7": "zadnjih 7 dana", "new": "Novi", "returning": "Povratni", "regular": "Redoviti", "followers": "Pratitelji", "followersShare": "{{pct}}% gledatelja", "perWeek": "Gledatelji po tjednu", "howCounted": "Novi: prvi put vide vaše objave. Povratni: već su ih vidjeli. Redoviti: gledali su u 3 od zadnja 4 tjedna. Pratitelji: gledatelji koji vas prate. Samo prijavljeni gledatelji.", "soonTitle": "Publika po tjednima stiže uskoro", "soonBody": "Novi, povratni i redoviti gledatelji te pratitelji ovdje će se prikazivati tjedan po tjedan.", "empty": "U ovim tjednima još nema prijavljenih gledatelja.", "loadFailed": "Nije moguće učitati vašu publiku"},
   "freeImages": {"coverCredit": "Naslovna fotografija: {{creator}}, {{license}}, putem {{source}}", "coverNote": "Besplatne fotografije s weba. Kada vlasnik zatraži navođenje autora, ono se dodaje na kraj tvog članka."},
@@ -6428,6 +6429,7 @@
     "requestSeeIt": "Pogledajte ga na Build"
   },
   "comments": {
+    "attachUploadFailed": "Datoteku nije moguće priložiti. Provjeri vezu i pokušaj ponovno.",
     "reportComment": "Prijavi komentar",
     "reportCommentTitle": "Prijavi ovaj komentar",
     "reportCommentDescription": "Recite nam što nije u redu s ovim komentarom i naši će ga moderatori pregledati.",
@@ -10534,6 +10536,8 @@
     "costsNote": "Plaćeno u Riftn tokenima, jednom, prije početka serije. Vlasnici bedževa plaćaju manje — vaš popust se primjenjuje na ponudu. Ako se videozapis ne može uvesti, njegov udio se vraća na vašu sljedeću migraciju."
   },
   "calls": {
+    "reconnecting": "Ponovno povezivanje...",
+    "ringing": "Zvoni...",
     "voiceCall": "Riftn glasovni poziv",
     "videoCall": "Riftn videopoziv",
     "incoming": "Dolazni poziv",

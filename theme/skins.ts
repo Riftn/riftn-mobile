@@ -16,7 +16,9 @@ export interface ThemeSkin {
   material?: 'glass' | 'solid';
   /** How much of the theme colour tintSkin mixes in, and the card veil's opacity.
    *  Horror keeps its cards black iron with only a breath of crimson. */
-  tint?: { pill: number; card: number; cardAlpha: number };
+  tint?: { pill: number; card: number; cardAlpha: number; pillAlpha?: number };
+  /** Frost over the feed tab pill. Defaults to the strip colour, thin. */
+  pillTint?: string;
   /** Web runs a live canvas behind this theme; every screen shows it. */
   backdrop: true;
   /** Page colour. Page fills become a see-through veil of it (libs/jsx/shape.js). */
@@ -141,7 +143,8 @@ const SKINS: Partial<Record<AppThemeName, ThemeSkin>> = {
   winter: {
     ...glass,
     page: '#071423',
-    tint: { pill: .15, card: .10, cardAlpha: .64 },
+    // The tab pill takes the bentos' own frost, not a thinner darker veil.
+    tint: { pill: .15, card: .10, cardAlpha: .64, pillAlpha: .64 },
     card: {
       ...glass.card, backgroundColor: 'rgba(9,26,44,0.82)',
       borderColor: 'rgba(185,227,255,0.19)', borderTopColor: 'rgba(222,246,255,0.36)',

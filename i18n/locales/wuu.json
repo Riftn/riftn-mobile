@@ -1,4 +1,5 @@
 {
+  "chat": {"photoUploading": "正在上传照片", "fileTooBig": "文件超过 {{size}} MB，请选择更小的文件。"},
   "whySeeing": {"menu": "为什么我会看到这个？", "title": "为什么我会看到这个？", "subtitle": "这条帖子出现在你动态中的主要原因。", "reasonBoosted": "它被推广了：有人付费让更多人看到它。", "reasonFollowing": "你关注了 {{name}}。", "reasonFollowedTag": "你关注了 {{topic}}。", "reasonTopic": "它与 {{topic}} 有关。", "reasonPopular": "很多人在点赞和评论。", "reasonNewCreator": "它来自一位我们正在帮助大家发现的新创作者。", "reasonRecent": "它发布于过去一天内。", "reasonDiscover": "它在这里是为了帮你发现关注之外的创作者。", "tuneTitle": "调整你的动态", "more": "多推荐此类内容", "moreTopicHint": "关注 {{topic}}，让相关帖子出现在你的关注动态中", "moreCreatorHint": "关注 {{name}}", "moreDone": "知道了。你会看到更多关于 {{topic}} 的帖子。", "fewer": "少推荐此类内容", "fewerHint": "隐藏这条帖子，并减少类似内容", "mute": "屏蔽 {{topic}}", "muteHint": "在你的动态中隐藏带有此标签的帖子。随时可在屏蔽词中撤销。", "muteDone": "已屏蔽 {{topic}}。带有它的帖子已从你的动态中隐藏。"},
   "audienceWeeks": {"title": "每周受众", "last7": "过去 7 天", "new": "新观众", "returning": "回访", "regular": "常客", "followers": "关注者", "followersShare": "{{pct}}% 的观众", "perWeek": "每周观众", "howCounted": "新观众：首次看到你的帖子。回访：以前看过。常客：最近 4 周中有 3 周观看。关注者：关注你的观众。仅统计已登录观众。", "soonTitle": "每周受众即将推出", "soonBody": "新观众、回访观众、常客和关注者将按周显示在这里。", "empty": "这几周还没有已登录的观众。", "loadFailed": "无法加载你的受众"},
   "freeImages": {"coverCredit": "封面照片：{{creator}}，{{license}}，来自 {{source}}", "coverNote": "来自网络的免费图片。若所有者要求署名，署名会添加到你的文章末尾。"},
@@ -6402,6 +6403,7 @@
     "requestSeeIt": "勒“造”里向查看"
   },
   "comments": {
+    "attachUploadFailed": "无法附加该文件。请检查网络连接后重试。",
     "rowA11yLabel": "{{name}}, {{time}}: {{text}}",
     "reportComment": "举报评论",
     "reportCommentTitle": "举报此评论",
@@ -10500,6 +10502,8 @@
     "costsNote": "用 Riftn 代币支付，一次，在批次开始前。徽章持有者支付更少 — 倷个折扣会应用到报价上。如果一个视频无法导入，其份额会退还到倷个下一个迁移。"
   },
   "calls": {
+    "reconnecting": "正在重新连接…",
+    "ringing": "正在响铃…",
     "voiceCall": "Riftn 语音通话",
     "videoCall": "Riftn 视频通话",
     "incoming": "来电",
