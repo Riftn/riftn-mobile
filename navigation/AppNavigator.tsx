@@ -326,6 +326,23 @@ function AppNavigatorContent() {
           name={ScreenNames.MyFiles}
           getComponent={() => deferredScreen('../screens/MyFilesScreen#default', () => require("../screens/MyFilesScreen").default)}
         />
+        {/* Riftn Books: shelf, one book, the reader and publishing (riftn.com/app/books). */}
+        <Stack.Screen
+          name={ScreenNames.Books}
+          getComponent={() => deferredScreen('../screens/BooksScreen#default', () => require("../screens/BooksScreen").default)}
+        />
+        <Stack.Screen
+          name={ScreenNames.Book}
+          getComponent={() => deferredScreen('../screens/BookScreen#default', () => require("../screens/BookScreen").default)}
+        />
+        <Stack.Screen
+          name={ScreenNames.BookReader}
+          getComponent={() => deferredScreen('../screens/BookReaderScreen#default', () => require("../screens/BookReaderScreen").default)}
+        />
+        <Stack.Screen
+          name={ScreenNames.BookPublish}
+          getComponent={() => deferredScreen('../screens/BookPublishScreen#default', () => require("../screens/BookPublishScreen").default)}
+        />
         <Stack.Screen name={ScreenNames.Compare} getComponent={() => storefrontRoute(deferredScreen('../screens/CompareScreen#default', () => require('../screens/CompareScreen').default), "/compare")} />
         <Stack.Screen
           name={ScreenNames.Guide}

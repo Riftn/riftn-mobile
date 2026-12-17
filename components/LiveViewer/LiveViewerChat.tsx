@@ -57,6 +57,8 @@ export interface UserReference {
 
 export interface ChatActivity {
   id?: string;
+  /** List key for a line made on this phone; never a message id. */
+  rowKey?: string;
   status: StreamActivityType | "SYSTEM";
   address?: string;
   createdAt?: number;
@@ -398,6 +400,25 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
   }
 });
 
+// Every line keeps one key for its whole life, so a like burst growing or the
+// oldest lines being trimmed never remounts (and re-animates) the lines around it.
+const localKeys = new WeakMap<ChatActivity, string>();
+let localKeyCount = 0;
+function chatLineKey(a: ChatActivity): string {
+  if (a.id) return `id:${a.id}`;
+  if (a.rowKey) return a.rowKey;
+  // The stream-start line is rebuilt every render.
+  if (a.status === StreamActivityType.START) return "start";
+  let key = localKeys.get(a);
+  if (!key) {
+    localKeyCount += 1;
+    // exact-number: a list key, never shown
+    key = `local:${a.status}:${localKeyCount}`;
+    localKeys.set(a, key);
+  }
+  return key;
+}
+
 /**
  * A line that arrives while the chat is open glides up into place; a tip also
  * glows for a beat, the same landing a tip message gets under a post.
@@ -487,21 +508,11 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, hol
     [filteredActivities]
   );
 
-  // Keyed by position from the oldest line, so rows already on screen keep
-  // their key (and stay put) when a new one arrives at the bottom.
-  const total = reversed.length;
-  const keyExtractor = useCallback((a: ChatActivity, idx: number) => {
-    const t = a.createdAt || 0;
-    const who = (a.address || a.meta?.username || "").toLowerCase();
-    const contentKey =
-      (a.meta?.content ? String(a.meta?.content).slice(0, 16) : "") ||
-      String(a.meta?.amount || "");
-    return `${t}:${a.status}:${who}:${contentKey}:${total - 1 - idx}`;
-  }, [total]);
+  const keyExtractor = useCallback((a: ChatActivity) => chatLineKey(a), []);
 
   // Lines already there when the chat opened don't animate; later ones land.
   const seen = useRef<Set<string> | null>(null);
-  if (seen.current == null) seen.current = new Set(reversed.map((a, i) => keyExtractor(a, i)));
+  if (seen.current == null) seen.current = new Set(reversed.map((a) => keyExtractor(a)));
 
   // Your sent line that a flight from the box lands on (claimed once, by key).
   const flights = useRef(new Map<string, Flight>());
@@ -519,13 +530,13 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, hol
   }, []);
 
   const renderItem = useCallback(
-    ({ item, index }: { item: ChatActivity; index: number }) => {
+    ({ item }: { item: ChatActivity }) => {
       const mine = !!myAddress && String(item.user?.address || item.address || "").toLowerCase() === myAddress;
       const plain = <ChatBubble a={item} onUserPress={handleUserPress} onHold={onHold} onShowReactors={mine ? onShowReactors : undefined} me={myAddress} />;
       const bubble = highlightId && item.id === highlightId
         ? <View style={{ backgroundColor: "rgba(255,213,74,0.22)", borderRadius: 10, borderLeftWidth: 3, borderLeftColor: "rgba(255,213,74,0.9)" }}>{plain}</View>
         : plain;
-      const key = keyExtractor(item, index);
+      const key = keyExtractor(item);
       if (seen.current!.has(key)) return bubble;
       let flight = flights.current.get(key);
       if (!flight && mine && item.status === StreamActivityType.MESSAGE && !item.meta?.gifUrl) {

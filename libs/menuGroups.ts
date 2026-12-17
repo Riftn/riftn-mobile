@@ -19,7 +19,7 @@ export interface MenuGroupDef {
 
 const BASE_MENU_GROUPS: readonly (MenuGroupDef & { id: HomeMenuGroupId })[] = [
   { id: "main", labelKey: "nav.groups.main", fallback: "Main", keys: ["nav.profile", "nav.explore", "nav.notifications", "nav.messages", "nav.communities", "nav.bookmarks", "nav.assistant", "nav.wallet", "nav.settings"] },
-  { id: "create", labelKey: "nav.groups.create", fallback: "Create", keys: ["myFiles.title", "commandCentre.creator", "creator.editor", "nav.stages", "nav.tv", "nav.music", "nav.command", "nav.converter", "nav.migrate", "creatorPacks.title"] },
+  { id: "create", labelKey: "nav.groups.create", fallback: "Create", keys: ["myFiles.title", "books.navTile", "commandCentre.creator", "creator.editor", "nav.stages", "nav.tv", "nav.music", "nav.command", "nav.converter", "nav.migrate", "creatorPacks.title"] },
   { id: "discover", labelKey: "nav.groups.discover", fallback: "Discover", keys: ["network.friends", "nav.events", "nav.arcade", "nav.playcoins", "miniApps.store.title", "nav.leaderboard", "nav.stats", "nav.agents", "nav.creators"] },
   { id: "money", labelKey: "nav.groups.money", fallback: "Money", keys: ["nav.earnings", "nav.staking", "nav.superpowers", "nav.market", "nav.nfts", "screens.usernames", "screens.accounts", "screens.work", "nav.affiliate", "nav.ads", "screens.stores"] },
   { id: "riftn", labelKey: "nav.groups.riftn", fallback: "Riftn", keys: ["nav.featureRequests", "stats.feedback.title", "nav.governance", "nav.moderation", "nav.dao", "nav.careers", "nav.guide", "nav.glossary", "comparison.title", "nav.docs", "nav.blog", "nav.connectAi"] },
