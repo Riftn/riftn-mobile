@@ -61,7 +61,8 @@ it('keeps Home in the pager and reserves the root safe area once', () => {
   expect(viewer).toContain('followingOnly: home.following');
   expect(viewer).toContain('postType: home.postType');
   expect(viewer).toContain('home && { paddingBottom: TAB_BAR_PILL_HEIGHT }');
-  expect(read('navigation/FloatingBottomTabBar.tsx')).toContain('scroller && { bottom: 0, paddingHorizontal: 0, paddingBottom: 0');
+  expect(read('navigation/FloatingBottomTabBar.tsx')).toContain('const edgeBar = scroller ||');
+  expect(read('navigation/FloatingBottomTabBar.tsx')).toContain('edgeBar && { bottom: 0, paddingHorizontal: 0, paddingBottom: 0');
 });
 
 it('opens the current post from the picture, caption and action rail while keeping filters available', () => {
