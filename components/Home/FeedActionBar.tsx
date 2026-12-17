@@ -5,6 +5,7 @@ import React, { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Animated, View, Pressable, Text } from "react-native";
 import Icon from "../ui/Icon";
+import { HeartIcon } from "../ui/HeartIcon";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import ReactionPicker from "./ReactionPicker";
 import {
@@ -443,6 +444,7 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
           onPress={handleLikePress}
           onLongPress={reactionsEnabled ? openTray : undefined}
           iconName={heartTap ? "Heart" : thumbDown ? "ThumbsDown" : "ThumbsUp"}
+          iconNode={heartTap ? <HeartIcon liked={thumbMine} size={FEED_ICON_SIZE.like} color={grey} /> : undefined}
           iconSize={FEED_ICON_SIZE.like}
           glyph={thumbGlyph}
           glyphAnimated={!!thumbGlyph && thumbGlyph === myReaction}

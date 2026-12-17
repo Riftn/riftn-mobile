@@ -15,7 +15,10 @@ export const FEED_PILL_RADIUS = 12;
  * layers, so the two read as one pill in every theme.
  */
 export function FeedPillSurface() {
-  const { skin } = useAppTheme();
+  const { theme, skin } = useAppTheme();
+  if (theme === "scroller" && skin) {
+    return <View pointerEvents="none" style={[StyleSheet.absoluteFill, skin.strip]} />;
+  }
   if (!skin) {
     // The bottom bar's material, so the two bars read as one glass.
     return <NavPillSurface borderRadius={FEED_PILL_RADIUS} />;

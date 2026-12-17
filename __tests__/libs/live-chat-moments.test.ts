@@ -1,4 +1,4 @@
-import { appendReaction, confirmChatTip } from "../../libs/live-chat-moments";
+import { appendReaction, capChatRows, confirmChatTip } from "../../libs/live-chat-moments";
 
 it("counts taps, keeps people and emoji separate, and starts over after a pause", () => {
   const heart = { user: { address: "A" }, reactionType: "HEART", taps: 5, weight: 14 };
@@ -17,4 +17,23 @@ it("shows a missed tip once and uses the paid amount", () => {
   const updated = confirmChatTip(rows, { transactionHash: "0xabc", paidAmount: 9 });
   expect(updated).toHaveLength(1);
   expect(updated[0].meta.amount).toBe(9);
+});
+
+it("grows a like burst in place so the join lines around it stay put", () => {
+  const heart = { user: { address: "0xBob" }, reactionType: "HEART", taps: 1 };
+  let rows: any[] = [{ status: "JOINED", address: "0xbob", createdAt: 0 }];
+  rows = appendReaction(rows, heart, 1000);
+  rows = [...rows, { status: "JOINED", address: "0xamy", createdAt: 2000 }];
+  rows = appendReaction(rows, heart, 3000);
+  expect(rows.map(r => r.status)).toEqual(["JOINED", "REACTION", "JOINED"]);
+  expect(rows[1].meta.taps).toBe(2);
+  expect(rows[1].createdAt).toBe(1000);
+});
+
+it("trims likes before arrivals", () => {
+  const rows = [{ status: "JOINED", address: "0xamy" },
+    ...[1, 2, 3, 4, 5].map(i => ({ status: "REACTION", address: `0x${i}` }))];
+  const kept = capChatRows(rows, 3);
+  expect(kept).toHaveLength(3);
+  expect(kept[0].status).toBe("JOINED");
 });

@@ -169,6 +169,8 @@ const NAV_ITEMS: DrawerItem[] = [
   { icon: "Users", labelKey: "nav.communities", screen: ScreenNames.Communities },
   { icon: "Sparkles", labelKey: "nav.assistant", screen: ScreenNames.AIChat, tab: true },
   { icon: "SettingsCog", labelKey: "nav.settings", screen: ScreenNames.AccountSettings, requiresAuth: true },
+  // Riftn Books: read and publish books and serials. First in Create, as on web.
+  { icon: "BookOpen", labelKey: "books.navTile", screen: ScreenNames.Books },
   { icon: "Scissors", labelKey: "creator.editor", screen: ScreenNames.MediaEditor },
   { icon: "Creator", labelKey: "commandCentre.creator", screen: ScreenNames.Creator },
   { icon: "Trophy", labelKey: "nav.leaderboard", screen: ScreenNames.Leaderboard },
@@ -261,6 +263,7 @@ const DEFAULT_MENU_IDS = NAV_ITEMS.filter((item) => !item.searchOnly).map((item)
 // custom vectors for Editor and Creator.
 const ICON_KEYS: Record<string, string> = {
   "comparison.title": "glossary",
+  "books.navTile": "books",
   "creator.editor": "videos", "commandCentre.creator": "paint",
   "nav.home": "home", "nav.profile": "profile", "nav.explore": "search", "nav.prompt": "wand",
   "nav.notifications": "notifications", "nav.messages": "messages", "nav.communities": "communities",
