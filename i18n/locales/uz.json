@@ -3252,6 +3252,8 @@
     "postCount_other": "{{count}} ta post"
   },
   "settings": {
+    "doubleTapReactionDesc": "Buni yuborish uchun postni ikki marta bosing. Boshqa reaksiya tanlash uchun bosib turing.",
+    "doubleTapReaction": "Ikki marta bosish reaksiyasi",
     "glass": "Shishasimon",
     "shortsEnabled": "Shortilar",
     "shortsEnabledDesc": "Bosh sahifada Shorts tasmasi yorlig'ini va Shorts karusellarini ko'rsatish.",
@@ -8415,6 +8417,7 @@
     "failed": "Hisobni almashtirib bo‘lmadi. Shaxsiy kalitni tekshirib, qayta urinib ko‘ring."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Bu Signal Flare yuborilmadi", "tooManyRunning": "Bir vaqtda {{max}} ta bust ishlayotgan yoki navbatda bo‘lishi mumkin", "matureBlocked": "Kattalar uchun postlarni ommaviy lentaga bust qilib bo‘lmaydi", "ownPostsOnly": "Faqat o‘z postlaringizni bust qila olasiz", "publicOnly": "Faqat ommaviy postlarni bust qilish mumkin", "postUnavailable": "Bu post mavjud emas", "notAvailable": "Bu superkuch hali mavjud emas", "unlocksAt": "{{power}} {{tier}} darajasida ochiladi", "needsBadge": "SuperPowers uchun staking nishoni kerak. Ochish uchun tokenlarni stake qiling.", "notificationNoSchedule": "Bildirishnoma kuchlari darhol yuboriladi va rejalashtirib bo‘lmaydi", "boostsUsedUp": "Ushbu siklda barcha {{total}} ta bustdan foydalandingiz. Yangilari {{date}} kuni.", "flaresUsedUp": "Ushbu siklda barcha {{total}} ta Signal Flare’dan foydalandingiz. Yangilari {{date}} kuni.", "flareAlreadySent": "Bu post uchun allaqachon flare yuborgansiz", "flareCooldown": "Har 24 soatda bitta Signal Flare yuborishingiz mumkin"},
     "homePost": "Uni o‘zingizning postlaridan biridan sarflang — variantlar varag‘i, keyin esa Ko‘taring.",
     "homeGift": "Boshqa birovning postiga sarflang — variantlar varag‘i, keyin esa Ko‘taring.",
     "homeComment": "Boshqa birovning mavzusidagi o‘zingizning sharhingizga sarflang.",
@@ -8830,6 +8833,9 @@
     "displayNameHint": "Profilingizdagi ommaviy ismingiz. Ixtiyoriy — bo‘sh qoldirsangiz, foydalanuvchi nomingiz ishlatiladi."
   },
   "events": {
+    "coverUploadFailed": "Rasmni yuklab bo‘lmadi. Boshqasini sinab ko‘ring yoki uni olib tashlang.",
+    "removeCover": "Rasmni olib tashlash",
+    "changeCover": "Rasmni almashtirish",
     "deleteConfirmBody": "Bu tadbirni, undagi mehmonlar roʻyxatini va chatni hamma uchun olib tashlaydi. Buni bekor qilib boʻlmaydi.",
     "deleteConfirmTitle": "Bu tadbir oʻchirib tashlansinmi?",
     "youreApproved": "Siz roʻyxatdan oʻtishga ruxsat berildi",

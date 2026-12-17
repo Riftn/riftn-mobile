@@ -3251,6 +3251,8 @@
     "nothingTrending": "Nothing di trend for this window yet."
   },
   "settings": {
+    "doubleTapReactionDesc": "Double tap post to send dis one. Hold am to pick another reaction.",
+    "doubleTapReaction": "Double tap reaction",
     "showOnline": "Show wen I dey online",
     "smsCodeSent": "Code don go. E cost {{price}} tokens.",
     "smsNeedDhb": "Yu need {{dhb}} tokens fo unlock text notification dem.",
@@ -8396,6 +8398,7 @@
     "failed": "We no fit switch account. Abeg check di private key and try again."
   },
   "superpowers": {
+    "errors": {"flareFailed": "E no fit send that Signal Flare", "tooManyRunning": "You fit get {{max}} boosts wey dey run or dey wait for line at once", "matureBlocked": "Mature posts no fit get boost enter public feed", "ownPostsOnly": "Na only your own posts you fit boost", "publicOnly": "Na only public posts fit get boost", "postUnavailable": "That post no dey available", "notAvailable": "That superpower never ready yet", "unlocksAt": "{{power}} go unlock for {{tier}}", "needsBadge": "SuperPowers need staking badge. Stake tokens to unlock dem.", "notificationNoSchedule": "Notification powers dey send sharp sharp, you no fit schedule dem", "boostsUsedUp": "You don use all {{total}} of your boosts this cycle. More go come on {{date}}.", "flaresUsedUp": "You don use all {{total}} of your Signal Flares this cycle. More go come on {{date}}.", "flareAlreadySent": "You don already send flare for that post", "flareCooldown": "You fit send one Signal Flare every 24 hours"},
     "anyBadgeHolder": "Anybody hold badge go get SuperPowers. Buy Riftn token to unlock badge — stake no go be required.",
     "noPostsFound": "No post dey.",
     "getDhb": "Buy tokens",
@@ -8795,6 +8798,9 @@
     "displayNameHint": "Your public nem for your profile. You no must put am — leave am empty and we go use your username."
   },
   "events": {
+    "coverUploadFailed": "We no fit upload the pikcha. Try another one or comot am.",
+    "removeCover": "Comot pikcha",
+    "changeCover": "Change pikcha",
     "descriptionPlaceholder": "Tell pipo about dis event...",
     "locationPlaceholder": "Put place or link",
     "payFeeForChat": "Pay entry fee make yu fit enter chat and RSVP",

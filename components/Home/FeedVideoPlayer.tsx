@@ -108,7 +108,8 @@ import {
   TAP_LOVE_ANIMATION_MS,
   TAP_REACTION_RESOLUTION_MS,
 } from "../../libs/tap-gesture";
-import { showTapBurst } from "../../libs/tap-reaction-layer";
+import { doubleTapReaction, showTapBurst, type TapBurstReaction } from "../../libs/tap-reaction-layer";
+import { reactionMeta } from "../../libs/reactions";
 import { trackPlayerWatchTime } from "../../libs/watch-time";
 import { listenStart, listenStop } from "../../libs/now-playing";
 import { FEED_LINE_SIDE_GAIN, useFeedLineMode } from "../../libs/feedSeparator";
@@ -219,7 +220,7 @@ interface FeedVideoPlayerProps {
   onPress: () => void;
   onOpenViewer?: () => void;
   /** Double tap casts Like; triple tap upgrades it to Love. */
-  onTapReaction?: (reaction: "like" | "love") => void;
+  onTapReaction?: (reaction: TapBurstReaction) => void;
   onPPVPress?: () => void;
   onLockPress?: () => void;
   onBountyPress?: () => void;
@@ -468,7 +469,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   const surfaceWasPlayingRef = useRef(false);
   const surfaceWasUserStartedRef = useRef(false);
   const tapAnimProgress = useRef(new Animated.Value(0)).current;
-  const [tapAnimReaction, setTapAnimReaction] = useState<"like" | "love" | null>(null);
+  const [tapAnimReaction, setTapAnimReaction] = useState<TapBurstReaction | null>(null);
   const [tapAnimPos, setTapAnimPos] = useState({ x: 0, y: 0 });
   const [tapAnimRun, setTapAnimRun] = useState(0);
 
@@ -504,7 +505,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   }, [tapAnimReaction, tapAnimRun, tapAnimProgress]);
 
   const showTapReactionAnimation = useCallback((
-    reaction: "like" | "love",
+    reaction: TapBurstReaction,
     x: number,
     y: number,
     pageX?: number,
@@ -1219,10 +1220,11 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
         return;
       }
       if (surfaceTapCountRef.current === 2) {
-        showTapReactionAnimation("like", locationX, locationY, pageX, pageY);
+        const reaction = doubleTapReaction();
+        showTapReactionAnimation(reaction, locationX, locationY, pageX, pageY);
         surfaceTapTimerRef.current = setTimeout(() => {
           resetSurfaceTapSequence();
-          onTapReaction("like");
+          onTapReaction(reaction);
         }, TAP_REACTION_RESOLUTION_MS);
         return;
       }
@@ -1264,13 +1266,14 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
       handleVideoPress(
         surfaceWasPlayingRef.current && !surfaceWasUserStartedRef.current,
       );
-      showTapReactionAnimation("like", locationX, locationY, pageX, pageY);
+      const reaction = doubleTapReaction();
+      showTapReactionAnimation(reaction, locationX, locationY, pageX, pageY);
       surfaceTapTimerRef.current = setTimeout(() => {
         surfaceTapTimerRef.current = null;
         if (surfaceTapCountRef.current !== 2) return;
         surfaceTapCountRef.current = 0;
         lastSurfaceTapRef.current = 0;
-        onTapReaction("like");
+        onTapReaction(reaction);
       }, TAP_REACTION_RESOLUTION_MS);
       return;
     }
@@ -1976,12 +1979,16 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
               ],
             }}
           >
-            <Icon
-              name={tapAnimReaction === "love" ? "Heart" : "ThumbsUp"}
-              size={tapAnimReaction === "love" ? 72 : 64}
-              color={tapAnimReaction === "love" ? "#F43F5E" : "#0EA5E9"}
-              fill={tapAnimReaction === "love" ? "#F43F5E" : "#0EA5E9"}
-            />
+            {tapAnimReaction !== "love" && tapAnimReaction !== "like" ? (
+              <Text style={{ fontSize: 54, lineHeight: 64 }}>{reactionMeta(tapAnimReaction).emoji}</Text>
+            ) : (
+              <Icon
+                name={tapAnimReaction === "love" ? "Heart" : "ThumbsUp"}
+                size={tapAnimReaction === "love" ? 72 : 64}
+                color={tapAnimReaction === "love" ? "#F43F5E" : "#0EA5E9"}
+                fill={tapAnimReaction === "love" ? "#F43F5E" : "#0EA5E9"}
+              />
+            )}
           </Animated.View>
 
           {tapAnimReaction === "love" && LOVE_BLOOM.map((spark, index) => (

@@ -3252,6 +3252,8 @@
     "postCount_other": "{{count}} innlegg"
   },
   "settings": {
+    "doubleTapReactionDesc": "Dobbelttrykk på et innlegg for å sende den. Hold inne for å velge en annen reaksjon.",
+    "doubleTapReaction": "Dobbelttrykk-reaksjon",
     "glass": "Glassaktig",
     "shortsEnabled": "Kortfilmer",
     "shortsEnabledDesc": "Vis Shorts-feedfanen og Shorts-karusellene på startsiden.",
@@ -8397,6 +8399,7 @@
     "failed": "Kunne ikke bytte konto. Sjekk den private nøkkelen og prøv igjen."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Kunne ikke sende den Signal Flare", "tooManyRunning": "Du kan ha {{max}} boosts aktive eller i kø samtidig", "matureBlocked": "Innlegg for voksne kan ikke boostes til den offentlige feeden", "ownPostsOnly": "Du kan bare booste dine egne innlegg", "publicOnly": "Bare offentlige innlegg kan boostes", "postUnavailable": "Det innlegget er ikke tilgjengelig", "notAvailable": "Den superkraften er ikke tilgjengelig ennå", "unlocksAt": "{{power}} låses opp ved {{tier}}", "needsBadge": "SuperPowers krever et staking-merke. Stake tokens for å låse dem opp.", "notificationNoSchedule": "Varslingskrefter sendes umiddelbart og kan ikke planlegges", "boostsUsedUp": "Du har brukt alle {{total}} boosts i denne perioden. Flere {{date}}.", "flaresUsedUp": "Du har brukt alle {{total}} Signal Flares i denne perioden. Flere {{date}}.", "flareAlreadySent": "Du har allerede sendt en flare for det innlegget", "flareCooldown": "Du kan sende én Signal Flare hver 24. time"},
     "homePost": "Bruk den fra et av dine egne innlegg — arkfanen, deretter Boost.",
     "homeGift": "Bruk den på andres innlegg — arkfanen, deretter Boost.",
     "homeComment": "Bruk den på din egen kommentar, i andres tråd.",
@@ -8812,6 +8815,9 @@
     "displayNameHint": "Det offentlige navnet ditt som vises på profilen. Valgfritt — la feltet stå tomt for å bruke brukernavnet ditt."
   },
   "events": {
+    "coverUploadFailed": "Kunne ikke laste opp bildet. Prøv et annet, eller fjern det.",
+    "removeCover": "Fjern bilde",
+    "changeCover": "Bytt bilde",
     "deleteConfirmBody": "Dette fjerner arrangementet, gjestelisten og chatten for alle. Det kan ikke angres.",
     "deleteConfirmTitle": "Slette denne hendelsen?",
     "youreApproved": "Du er godkjent",

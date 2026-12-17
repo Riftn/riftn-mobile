@@ -2222,6 +2222,8 @@
     "postCount_other": "{{count}} posts"
   },
   "settings": {
+    "doubleTapReactionDesc": "Double tap a post to send this. Hold to pick another reaction.",
+    "doubleTapReaction": "Double tap reaction",
     "cacheCleared": "Cache cleared. Try again.",
     "clearCache": "Clear cache",
     "walletScreenLockActive": "This wallet uses your phone’s screen lock for verification. Add a fingerprint or face unlock in your phone settings to use biometrics.",
@@ -8013,6 +8015,7 @@
     "failed": "Could not switch accounts. Please check the private key and try again."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Could not send that Signal Flare", "tooManyRunning": "You can have {{max}} boosts running or queued at once", "matureBlocked": "Mature posts cannot be boosted onto the public feed", "ownPostsOnly": "You can only boost your own posts", "publicOnly": "Only public posts can be boosted", "postUnavailable": "That post is not available", "notAvailable": "That superpower is not available yet", "unlocksAt": "{{power}} unlocks at {{tier}}", "needsBadge": "SuperPowers need a staking badge. Stake tokens to unlock them.", "notificationNoSchedule": "Notification powers are sent immediately and cannot be scheduled", "boostsUsedUp": "You have used all {{total}} of your boosts this cycle. More on {{date}}.", "flaresUsedUp": "You have used all {{total}} of your Signal Flares this cycle. More on {{date}}.", "flareAlreadySent": "You have already sent a flare for that post", "flareCooldown": "You can send one Signal Flare every 24 hours"},
     "homePost": "Spend it from one of your own posts — the options sheet, then Boost.",
     "homeGift": "Spend it on somebody else’s post — the options sheet, then Boost.",
     "homeComment": "Spend it on your own comment, in somebody else’s thread.",
@@ -8603,6 +8606,9 @@
     "displayNameHint": "Your public name on your profile. Optional — leave it blank to use your username."
   },
   "events": {
+    "coverUploadFailed": "Couldn't upload the picture. Try another one or remove it.",
+    "removeCover": "Remove picture",
+    "changeCover": "Change picture",
     "youreApproved": "You're approved",
     "youAreCreator": "You're the creator",
     "typeMessage": "Type a message...",

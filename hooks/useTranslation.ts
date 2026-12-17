@@ -17,6 +17,10 @@ interface UseTranslationResult {
   isLoading: boolean;
   handleTranslate: () => void;
   handleShowOriginal: () => void;
+  /** Translate without toasts, for text that follows another control (a post's poll). */
+  handleTranslateSilently: () => void;
+  /** Back to the original without counting as a reader's "See original" tap. */
+  handleShowOriginalSilently: () => void;
   shouldShow: boolean;
   sourceLang: string | null;
   /** The language the text is in as far as it is known, also on short text (Translate offer, "Don't translate"). */
@@ -272,6 +276,15 @@ export function useTranslation(
     void runTranslate(false);
   }, [runTranslate, translatedTexts, setIsTranslated]);
 
+  const handleTranslateSilently = useCallback(() => {
+    if (translatedTexts !== NO_TEXTS) {
+      isTranslatedRef.current = true;
+      setIsTranslated(true);
+      return;
+    }
+    void runTranslate(true);
+  }, [runTranslate, translatedTexts, setIsTranslated]);
+
   const revertToOriginal = useCallback(() => {
     genRef.current += 1;
     inFlightRef.current = false;
@@ -360,5 +373,5 @@ export function useTranslation(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [readLanguages]);
 
-  return { isTranslated, translatedTexts, isLoading, handleTranslate, handleShowOriginal, shouldShow, sourceLang: combinedProse.length >= 60 ? knownLang || null : null, textLang };
+  return { isTranslated, translatedTexts, isLoading, handleTranslate, handleShowOriginal, handleTranslateSilently, handleShowOriginalSilently: revertToOriginal, shouldShow, sourceLang: combinedProse.length >= 60 ? knownLang || null : null, textLang };
 }

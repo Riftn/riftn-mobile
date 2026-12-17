@@ -3248,6 +3248,8 @@
     "postCount_other": "okuthunyelwe okungu-{{count}}"
   },
   "settings": {
+    "doubleTapReactionDesc": "Thepha okuthunyelwe kabili ukuze uthumele lokhu. Bamba ukuze ukhethe okunye ukusabela.",
+    "doubleTapReaction": "Ukusabela ngokuthepha kabili",
     "glass": "Glassy",
     "shortsEnabled": "Ama-Shorts",
     "shortsEnabledDesc": "Bonisa ithebhu yokuphakelayo yama-Shorts nama-carousel ama-Shorts ekhasini eliyisiqalo.",
@@ -8410,6 +8412,7 @@
     "failed": "Ayikwazanga ukushintsha ama-akhawunti. Sicela uhlole ukhiye oyimfihlo bese uzama futhi."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Ayikwazanga ukuthunyelwa leyo Signal Flare", "tooManyRunning": "Ungaba nama-boost angu-{{max}} asebenzayo noma alindile ngesikhathi esisodwa", "matureBlocked": "Okuthunyelwe kwabadala akukwazi ukwenziwa i-boost ku-feed yomphakathi", "ownPostsOnly": "Ungenza i-boost kokuthunyelwe kwakho kuphela", "publicOnly": "Okuthunyelwe komphakathi kuphela okungenziwa i-boost", "postUnavailable": "Lokho okuthunyelwe akutholakali", "notAvailable": "Lawo mandla amakhulu awakatholakali okwamanje", "unlocksAt": "I-{{power}} ivuleka ku-{{tier}}", "needsBadge": "I-SuperPowers idinga ibheji le-staking. Yenza i-stake ngamathokheni ukuze uyivule.", "notificationNoSchedule": "Amandla ezaziso athunyelwa ngokushesha futhi awakwazi ukuhlelelwa isikhathi", "boostsUsedUp": "Usuwasebenzise wonke ama-boost akho angu-{{total}} kulo mjikelezo. Amanye ngomhla ka-{{date}}.", "flaresUsedUp": "Usuzisebenzise zonke izi-Signal Flare zakho ezingu-{{total}} kulo mjikelezo. Ezinye ngomhla ka-{{date}}.", "flareAlreadySent": "Usuyithumele kakade i-flare yalokho okuthunyelwe", "flareCooldown": "Ungathumela i-Signal Flare eyodwa njalo emahoreni angu-24"},
     "homePost": "Yisebenzise kokuthunyelwe kwakho — ishidi lezinketho, bese u-Boost.",
     "homeGift": "Yisebenzise kokuthunyelwe komunye umuntu — ishidi lezinketho, bese u-Boost.",
     "homeComment": "Yisebenzise kumazwana akho, endaweni yomunye umuntu.",
@@ -8825,6 +8828,9 @@
     "displayNameHint": "Igama lakho lomphakathi kuphrofayela yakho. Akuphoqelekile — lishiye lingenalutho ukuze kusetshenziswe igama lakho lomsebenzisi."
   },
   "events": {
+    "coverUploadFailed": "Asikwazanga ukulayisha isithombe. Zama esinye noma usisuse.",
+    "removeCover": "Susa isithombe",
+    "changeCover": "Shintsha isithombe",
     "deleteConfirmBody": "Lokhu kususa umcimbi, uhlu lwawo lwezivakashi kanye nengxoxo yawo yawo wonke umuntu. Ayikwazi ukuhlehliswa.",
     "deleteConfirmTitle": "Susa lo mcimbi?",
     "youreApproved": "Uvunyelwe",
