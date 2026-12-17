@@ -153,7 +153,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
     if (isRemoved) {
       return (
         <View
-          className={isMinimal ? `${MINIMAL_QUOTE_CLASS} py-1` : "mt-3 rounded-xl border border-theme-neutrals-800 bg-theme-neutrals-800/30 p-3"}
+          className={isMinimal ? `${MINIMAL_QUOTE_CLASS} py-1` : "mt-3 rounded-xl border border-theme-neutrals-800 p-3"}
           style={isMinimal ? MINIMAL_QUOTE_STYLE : skin?.material === 'glass' ? skin.card : undefined}
         >
           <Text className="text-theme-neutrals-500 text-sm">{t("quotePolicy.removed")}</Text>
@@ -164,7 +164,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
     if (!isAvailable && isFetching) {
       return (
         <View
-          className={isMinimal ? `${MINIMAL_QUOTE_CLASS} py-1` : "mt-3 rounded-xl border border-theme-neutrals-800 bg-theme-neutrals-800/30 p-3"}
+          className={isMinimal ? `${MINIMAL_QUOTE_CLASS} py-1` : "mt-3 rounded-xl border border-theme-neutrals-800 p-3"}
           style={isMinimal ? MINIMAL_QUOTE_STYLE : skin?.material === 'glass' ? skin.card : undefined}
         >
           <View className="flex-row items-center gap-2">
@@ -178,7 +178,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
     if (!isAvailable) {
       return (
         <View
-          className={isMinimal ? `${MINIMAL_QUOTE_CLASS} py-1` : "mt-3 rounded-xl border border-theme-neutrals-800 bg-theme-neutrals-800/30 p-3"}
+          className={isMinimal ? `${MINIMAL_QUOTE_CLASS} py-1` : "mt-3 rounded-xl border border-theme-neutrals-800 p-3"}
           style={isMinimal ? MINIMAL_QUOTE_STYLE : skin?.material === 'glass' ? skin.card : undefined}
         >
           <View className="flex-row items-center gap-2">
@@ -267,7 +267,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
       <TouchableOpacity
         onPress={handlePress}
         activeOpacity={0.7}
-        className={isMinimal ? MINIMAL_QUOTE_CLASS : "mt-3 rounded-2xl border border-theme-neutrals-700 bg-theme-neutrals-800/30 overflow-hidden"}
+        className={isMinimal ? MINIMAL_QUOTE_CLASS : "mt-3 rounded-2xl border border-theme-neutrals-700 overflow-hidden"}
         style={isMinimal ? MINIMAL_QUOTE_STYLE : skin?.material === 'glass' ? skin.card : undefined}
       >
         {/* Content */}
