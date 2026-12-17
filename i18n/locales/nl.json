@@ -262,6 +262,8 @@
     "inThreeDays": "Over 3 dagen, 20:00"
   },
   "chat": {
+    "photoUploading": "Foto uploaden",
+    "fileTooBig": "Dit bestand is groter dan {{size}} MB. Kies een kleiner bestand.",
     "groupTyping": {
       "many": "{{name}} en {{others}} anderen zijn aan het typen…",
       "one": "{{name}} is aan het typen…",
