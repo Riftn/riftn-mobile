@@ -29,6 +29,7 @@ import {
 } from "../../services/live-rewards.service";
 
 import { formatCount } from '../../libs/format-count';
+import { personName } from "../../libs/person-name";
 const draftId = () => Math.random().toString(36).slice(2, 10);
 
 // Memoised: the studio screen re-renders on every drag frame and key typed in
@@ -168,7 +169,7 @@ export const RewardsSection = React.memo(function RewardsSection() {
         <Text className="text-theme-neutrals-500 text-sm">{t("livePoints.studio.queueEmpty")}</Text>
       ) : (
         [...pending, ...handled].map((r) => {
-          const name = r.viewer.displayName || r.viewer.username || `${r.viewer.address.slice(0, 6)}…`;
+          const name = personName(r.viewer);
           return (
             <View key={r.id} className={`flex-row items-start gap-3 rounded-xl border border-theme-neutrals-700 p-2.5 ${r.status === "pending" ? "" : "opacity-60"}`}>
               <Avatar uri={getAvatarUrl(r.viewer.avatarImageUrl, 32)} size={32} name={name} />

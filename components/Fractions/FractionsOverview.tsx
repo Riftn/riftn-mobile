@@ -57,6 +57,7 @@ import { tokenLabel } from "../../libs/token-label";
 import { useNavigation } from "@react-navigation/native";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { useBrowseListings, type StoreListing } from "../../hooks/useStores";
+import { personName, shortWallet } from "../../libs/person-name";
 
 export type OverviewSection = "browse" | "nfts" | "drops" | "accounts" | "usernames" | "stores" | "portfolio" | "activity";
 
@@ -407,7 +408,7 @@ const UsernamesRow = memo(function UsernamesRow({ onSignIn }: { onSignIn: () => 
                 </View>
               }
               title={`$${l.priceUsd.toLocaleString(appLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-              sub={l.seller.displayName || `${l.seller.address.slice(0, 6)}…${l.seller.address.slice(-4)}`}
+              sub={personName(l.seller, shortWallet(l.seller.address))}
             />
           ))}
         </Row>

@@ -44,6 +44,7 @@ import {
   type TeamPerson,
   type TeamRole,
 } from '../../services/team.service';
+import { personName } from "../../libs/person-name";
 
 export const TEAM_QUERY_KEY = ['team-overview'] as const;
 const DRAFTS_KEY = ['team-drafts'] as const;
@@ -84,7 +85,7 @@ function errorText(error: unknown, fallback: string): string {
   return message && message.length < 200 ? message : fallback;
 }
 
-const handle = (person: TeamPerson) => person.username || person.address.slice(0, 8);
+const handle = (person: TeamPerson) => personName({ username: person.username });
 
 function Face({ person, size = 40 }: { person: TeamPerson; size?: number }) {
   return (
@@ -100,7 +101,7 @@ function PersonLine({ person, extra }: { person: TeamPerson; extra?: string }) {
   return (
     <View className="flex-1 min-w-0">
       <Text className="text-white text-sm font-medium" numberOfLines={1}>
-        {person.displayName || person.username || person.address.slice(0, 8)}
+        {personName(person)}
       </Text>
       <Text className="text-theme-neutrals-400 text-[13px]" numberOfLines={1}>
         {[person.username && `@${person.username}`, extra].filter(Boolean).join(' · ')}

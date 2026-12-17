@@ -25,6 +25,8 @@ import ChartShelf from "./ChartShelf";
 import { useChartSearch } from "../../hooks/useChartSearch";
 import { STAGE_FIELDS, searchStageRecordings, type RankedStage } from "../../libs/stage-search";
 import { StageCard, styles } from "./StagesCarousel";
+import { PersonName } from "../../components/common/PersonName";
+import { someone } from "../../libs/person-name";
 
 type StagesChartSort = "live" | "upcoming" | "listened" | "recent";
 
@@ -72,7 +74,7 @@ const RecordedPanel: React.FC<{ space: RankedStage }> = ({ space }) => {
           />
           <View style={styles.hostText}>
             <Text style={styles.hostedBy}>{t("stages.hostedBy")}</Text>
-            <Text style={styles.hostName} numberOfLines={1}>@{space.host_username || String(space.host_wallet_address || "").slice(0, 6)}</Text>
+            <Text style={styles.hostName} numberOfLines={1}><PersonName handle address={space.host_wallet_address} person={{ username: space.host_username }} /></Text>
           </View>
           <Icon name="Play" size={18} color="#fff" />
         </View>
@@ -140,7 +142,7 @@ const StagesChart: React.FC = () => {
   // date, and the stage context re-renders this on every reaction in a room.
   const { rows, moreRows } = useMemo(() => {
     const subtitle = (space: RankedStage) => {
-      const host = space.host_username ? `@${space.host_username}` : String(space.host_wallet_address || "").slice(0, 6);
+      const host = space.host_username ? `@${space.host_username}` : someone();
       if (space.status === "live") return [host, t("music.listeningCount", { count: Math.max(1, (space.speaker_count || 1) + (space.listener_count || 0)) })].join(" · ");
       if (space.status === "scheduled") return [host, formatStageDate(space.scheduled_at)].filter(Boolean).join(" · ");
       if ((sort === "listened" || !spaces.includes(space)) && space.total_listens) return [host, t("audioPost.listens", { count: space.total_listens })].join(" · ");

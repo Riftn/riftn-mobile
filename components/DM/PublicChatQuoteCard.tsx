@@ -14,6 +14,7 @@ import Icon from "../ui/Icon";
 import { getAvatarUrl } from "../../libs/misc";
 import { openChatMention } from "../../libs/openChatMention";
 import type { DmPublicQuote } from "../../services/dm/dm.types";
+import { personName } from "../../libs/person-name";
 
 export function readPublicQuote(from: unknown): DmPublicQuote | null {
   if (!from || typeof from !== "object") return null;
@@ -44,8 +45,7 @@ export default function PublicChatQuoteCard({ quote, text, isMine, onLongPress, 
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const { width: screenW } = useWindowDimensions();
-  const name = quote.authorName || quote.authorUsername
-    || (quote.authorAddress ? `${quote.authorAddress.slice(0, 6)}…${quote.authorAddress.slice(-4)}` : "");
+  const name = personName({ name: quote.authorName, username: quote.authorUsername });
   const placeholder = text === "Photo" || text === "GIF";
   const ink = isMine ? "text-white" : "text-theme-neutrals-100";
   return (

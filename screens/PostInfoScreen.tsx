@@ -26,7 +26,7 @@ import { PostStyledText } from "../components/common/PostTextFormatting";
 import BuyFractionSheet from "../components/Fractions/BuyFractionSheet";
 import SellFractionsSheet, { type SellTarget } from "../components/Fractions/SellFractionsSheet";
 import MakeOfferSheet, { type OfferTarget } from "../components/Fractions/MakeOfferSheet";
-import { fmt, shortAddress } from "../components/Fractions/fractionFormat";
+import { fmt } from "../components/Fractions/fractionFormat";
 import { fractionImageFor } from "../libs/fractionThumb";
 import { deletePost, getNFT, getPpvSalesCount, togglePostVisibility } from "../services/nft.service";
 import ConfirmModal from "../components/common/ConfirmModal";
@@ -67,6 +67,8 @@ import { peekPostDetailSeed, takeWarmRequest } from "../libs/navPrefetch";
 
 import { formatCount } from '../libs/format-count';
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import { personName, personHandle } from "../libs/person-name";
+import { PersonName } from "../components/common/PersonName";
 const MEDALS: Record<number, number> = {
   1: require("../assets/badges/1-medal.png"),
   2: require("../assets/badges/2-medal.png"),
@@ -308,7 +310,7 @@ export default function PostInfoScreen() {
   const comments = post.commentCount ?? post.comment_count ?? 0;
   const likeRatio = likes + dislikes > 0 ? Math.round((likes / (likes + dislikes)) * 100) : 100;
   const postTips = Math.max(recordedTips, Number(post.totalTips) || 0);
-  const creatorName = post.minterDisplayName || post.mintername || shortAddress(minter);
+  const creatorName = personName({ displayName: post.minterDisplayName, username: post.mintername });
   const isLive = post.postType === "live" || post.isLive !== undefined;
   const showStatsPanel = isOwner && !!tokenId && !isLive;
   /** Visitors see every section in one list; the owner sees the picked tab. */
@@ -444,7 +446,7 @@ export default function PostInfoScreen() {
             <Avatar uri={getAvatarUrl(post.minterAvatarUrl || "")} size={44} name={creatorName} />
             <View style={{ flex: 1 }}>
               <Text style={styles.value} numberOfLines={1}>{creatorName}</Text>
-              <Text style={styles.mono} numberOfLines={1}>{shortAddress(minter)}</Text>
+              <Text style={styles.mono} numberOfLines={1}>{personHandle({ username: post.mintername })}</Text>
             </View>
             <Pressable onPress={() => copy(minter)} hitSlop={8}>
               <Icon name="Copy" size={18} color="rgba(255,255,255,0.6)" />
@@ -528,7 +530,7 @@ export default function PostInfoScreen() {
                       <Text style={styles.value}>${fmt(l.price_per_fraction)} <Text style={styles.muted}>{t("fractions.perFraction")}</Text></Text>
                     )}
                     <Text style={styles.muted}>
-                      {t("fractions.availableCount", { count: l.quantity - l.filled_quantity })} · {shortAddress(l.seller_address)}
+                      {t("fractions.availableCount", { count: l.quantity - l.filled_quantity })} · <PersonName address={l.seller_address} />
                     </Text>
                   </View>
                   <Icon name="ChevronRight" size={18} color="rgba(255,255,255,0.5)" />
@@ -571,7 +573,7 @@ export default function PostInfoScreen() {
                       </View>
                     )}
                     <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={[styles.value, styles.holderAddress]} numberOfLines={1}>{shortAddress(h.address)}</Text>
+                      <Text style={[styles.value, styles.holderAddress]} numberOfLines={1}><PersonName address={h.address} /></Text>
                       <Text style={styles.muted}>
                         {h.balance}/{editionSupply}
                         {t("copy.854cbbb4f34f", { defaultValue: " fractions (" })}

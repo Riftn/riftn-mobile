@@ -55,6 +55,7 @@ import type { TextLayer } from "./story-compose";
 import { madeFilterMatrix, PHOTO_BACKDROPS, PHOTO_LOOKS, type PhotoBackdrop, type PhotoLook } from "./story-effects";
 import { hasOverlay, type MadeFilter } from "../../services/made-filters.service";
 import { emptyDraft, FilterActions, FilterMaker, FilterRow, type MakerDraft } from "./MomentFilters";
+import { personName, personHandle } from "../../libs/person-name";
 
 const AUDIENCE_KEY = "riftn.stories.audience";
 /** The saved Close friends list, reused for "Only selected people". */
@@ -673,7 +674,7 @@ function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLife
               {closeFriends === null ? <ActivityIndicator color="#fff" /> : null}
               {(closeFriends ?? []).map(user => (
                 <TouchableOpacity key={user.address} style={[styles.chip, styles.darkGlass]} onPress={() => changeCloseFriends((closeFriends ?? []).filter(item => item.address !== user.address))}>
-                  <Text style={styles.chipText}>@{user.username || user.address.slice(0, 8)} ×</Text>
+                  <Text style={styles.chipText}>{personHandle(user, personName(user))} ×</Text>
                 </TouchableOpacity>
               ))}
               <TouchableOpacity style={[styles.chip, styles.darkGlass]} disabled={closeFriends === null || closeFriends.length >= 500} onPress={() => setPickingAudiencePerson(true)}>

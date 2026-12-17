@@ -51,6 +51,7 @@ import { useTranslation as useTextTranslation } from "../../hooks/useTranslation
 import TranslateButton from "../ui/TranslateButton";
 import { MessageReportModal, type MessageReport } from "../common/MessageReportHost";
 import { stripBold } from "../../libs/bold-markup";
+import { personName } from "../../libs/person-name";
 
 const REACTION_EMOJIS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
 const MAX_LEN = 500;
@@ -91,7 +92,7 @@ const ChatRow = React.memo<ChatRowProps>(({ message, myAddress, onToggleReaction
 
   const isMe = message.wallet_address?.toLowerCase() === myAddress;
   const displayName =
-    message.display_name || message.username || message.wallet_address?.slice(0, 8) || t("tv.anon");
+    personName(message, t("tv.anon"));
   const avatarUrl = getAvatarUrl(message.avatar_url || "");
   const badgeImg = getBadgeUrl(resolveBadgeBalance({ badgeBalance: message.badge_balance }), { username: message.username });
 
@@ -557,7 +558,7 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
           {(held, close) => held && (
             <MessageActionLayer replyDrawer keyboardInset="auto" onClose={close}>
               <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
-                <ReplyTarget close={close} sender={held.message.display_name || held.message.username || held.message.wallet_address?.slice(0, 8)} text={held.message.content} />
+                <ReplyTarget close={close} sender={personName(held.message)} text={held.message.content} />
               </View>
               <ChatPicker message={held.message} myAddress={myAddress} onReply={setReplyTo} onDelete={handleDelete}
                 canModerate={isHost} onToggleReaction={handleToggleReaction} onMoreReactions={setMoreFor}

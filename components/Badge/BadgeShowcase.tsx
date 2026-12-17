@@ -47,6 +47,7 @@ import { fetchBadgeSource } from "../../services/badge-delegation.service";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { WEBSITE_LINK } from "../../config/links";
 import { openInApp } from "../../libs/links.utils";
+import { personName } from "../../libs/person-name";
 
 /** The badges chapter of the docs: every tier, its threshold and what it grants. */
 const BADGE_DOCS_URL = `${WEBSITE_LINK}/docs/dapps#badges`;
@@ -625,7 +626,7 @@ function BadgeSourceLine({ holder, api }: { holder: string; api: ShowcaseApi }) 
     );
   }
   if (data.source === "lent" && data.grantor) {
-    const who = data.grantor.displayName || (data.grantor.username ? `@${data.grantor.username}` : `${data.grantor.address.slice(0, 6)}…`);
+    const who = personName(data.grantor);
     return (
       <View testID="badge-source-lent" style={[sourceStyles.chip, { alignSelf: "center", marginTop: 6 }]}>
         <Text numberOfLines={1} style={sourceStyles.text}>{t("badgeShowcase.sourceLent", { name: who })}</Text>

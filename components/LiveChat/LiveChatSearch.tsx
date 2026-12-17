@@ -15,6 +15,7 @@ import {
 } from "../../services/livechat.service";
 
 import { formatCount } from '../../libs/format-count';
+import { personName } from "../../libs/person-name";
 /** Where a chat's search reads from: the public chat by default, or a group's table. */
 export type ChatSearchSource = (params: { q?: string; from?: string; before?: string }) => Promise<LiveChatSearchResponse>;
 
@@ -43,7 +44,7 @@ export const chatSearchPerson = (p: {
   messageCount?: number;
 }): ChatSearchPerson => ({
   address: p.address,
-  name: p.displayName || p.username || `${p.address.slice(0, 6)}…`,
+  name: personName(p),
   avatarUrl: p.avatarUrl,
   messageCount: p.messageCount,
 });

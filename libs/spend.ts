@@ -1,3 +1,4 @@
+import { personName } from "../libs/person-name";
 export const SPEND_PATH = '/arcade/spend';
 
 // The 19 stops are ordered clockwise from START, as on Jesse Cochran's board.
@@ -74,7 +75,7 @@ export function spendSpace(index: number) {
 
 export function spendName(player: SpendPlayer | null | undefined) {
   if (!player) return '';
-  return player.displayName || (player.username ? '@' + player.username : player.address.slice(0, 8));
+  return personName(player);
 }
 
 // One formatter for the whole board: toLocaleString builds a new one on every

@@ -11,10 +11,10 @@ import { usersSearch } from "../../services/user.service";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { getAvatarUrl } from "../../libs/misc";
 import { storageImageSource } from "../../libs/cdnImage";
-import { truncateAddress } from "../../libs/strings.util";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import type { Community } from "../../types/community";
 import type { User } from "../../context/AuthContext";
+import { personName } from "../../libs/person-name";
 
 /*
  * What the chat list shows when a search matches none of your chats: the
@@ -25,7 +25,7 @@ import type { User } from "../../context/AuthContext";
 type Person = User & { dmSettings?: unknown; dmSetting?: unknown; displayName?: string; username?: string; avatarImageUrl?: string; address?: string; walletAddress?: string };
 
 const addrOf = (u: Person) => String(u.walletAddress || u.address || "").toLowerCase();
-const nameOf = (u: Person) => u.displayName || u.username || truncateAddress(addrOf(u));
+const nameOf = (u: Person) => personName(u);
 
 function dmOff(u: Person) {
   const raw = u.dmSettings || u.dmSetting;

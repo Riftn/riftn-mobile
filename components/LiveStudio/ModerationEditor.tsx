@@ -25,12 +25,13 @@ import {
   type StreamModerationSettings,
 } from "../../services/livechat.service";
 import { Chips, FIELD, Label } from "./WidgetSettingsForm";
+import { personName, someone } from "../../libs/person-name";
 
 export const myModerationKey = ["my-stream-moderation"] as const;
 
 const SLOW_MODE_CHOICES = [0, 5, 10, 30, 60, 120, 300];
 
-const nameOf = (p: StreamModerationPerson) => p.displayName || p.username || `${p.address.slice(0, 6)}…${p.address.slice(-4)}`;
+const nameOf = (p: StreamModerationPerson) => personName(p);
 
 function Row({ label, hint, value, onChange }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -249,7 +250,7 @@ const ModerationLog = React.memo(function ModerationLog({ data }: { data: MyStre
   const people = new Map([...data.moderators, ...data.banned].map((p) => [p.address, p]));
   const who = (address: string) => {
     const p = people.get(address);
-    return p ? nameOf(p) : `${address.slice(0, 6)}…${address.slice(-4)}`;
+    return p ? nameOf(p) : someone();
   };
   return (
     <View className="gap-1">

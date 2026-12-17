@@ -19,6 +19,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import MusicSearchShelves, { useMusicSearchShelves, type MusicSearchExtras } from "./MusicSearchShelves";
 import { avatarRadius } from "../../libs/avatar-shape";
+import { personName, personHandle } from "../../libs/person-name";
 
 /**
  * The grid the feed turns into while its pill is a search box, as on web:
@@ -438,7 +439,7 @@ const FeedSearchResultsGrid: React.FC<Props> = ({ tab, query, params, topInset, 
                   <View style={[styles.avatar, { borderColor: colors.border }]}>
                     {avatar !== "default-avatar" ? <Image source={{ uri: avatar }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
                   </View>
-                  <Text numberOfLines={1} style={[styles.personName, { color: fg }]}>@{a.username || a.address.slice(0, 6)}</Text>
+                  <Text numberOfLines={1} style={[styles.personName, { color: fg }]}>{personHandle(a, personName(a))}</Text>
                 </Pressable>
               );
             })}

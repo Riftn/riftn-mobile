@@ -26,7 +26,7 @@ export function SuggestedAccountRow({
   const [isFollowing, setIsFollowing] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const isOwnAccount = !!(myAddress && account.address && myAddress.toLowerCase() === account.address.toLowerCase());
-  const username = account.username || account.address?.slice(0, 6) || "";
+  const username = account.username || "";
   const avatarSrc = getAvatarUrl(account.avatarImageUrl || "");
 
   const follow = useCallback(() => {

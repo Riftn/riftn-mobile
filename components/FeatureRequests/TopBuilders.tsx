@@ -31,6 +31,7 @@ import {
 } from "../../libs/top-builders";
 
 import { formatCount } from '../../libs/format-count';
+import { personName } from "../../libs/person-name";
 const SHOWN = 8;
 /** Extra rows added per "Show more" tap once the full list is open. */
 const PAGE = 20;
@@ -194,7 +195,7 @@ function useMyWallet(): string | null {
 }
 
 function name(b: TopBuilder) {
-  return b.username || b.displayName || `${b.wallet.slice(0, 6)}…${b.wallet.slice(-4)}`;
+  return personName({ username: b.username }, '') || personName(b);
 }
 
 function pinFor(builders: TopBuilder[], me: string | null) {

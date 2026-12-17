@@ -57,6 +57,7 @@ import { translateCopy as _translateCopy } from "../../i18n/copy";
 import { formatCount } from '../../libs/format-count';
 import { isRadioShow } from '../../libs/stage-radio-show';
 import { supabase } from '../../services/supabase';
+import { personHandle, someone } from "../../libs/person-name";
 /** How long the stage ran, from its own timestamps. Mirrors web's row. */
 export function stageDuration(space: AudioSpace, clock = false): string | null {
   if (!space.started_at || !space.ended_at) return null;
@@ -120,7 +121,7 @@ export const shareStage = (space: AudioSpace, when?: string) => {
 
 const hostHandle = (space: AudioSpace, fallback: string) =>
   space.host_username ||
-  (space.host_wallet_address ? `${space.host_wallet_address.slice(0, 6)}…` : fallback);
+  fallback;
 
 /**
  * "Remind me" on an announced stage.
@@ -181,7 +182,7 @@ export const StageReminderFaces: React.FC<{ spaceId: string }> = ({ spaceId }) =
               style={[styles.face, i > 0 && styles.faceOverlap, { zIndex: faces.length - i }]}
               accessibilityRole="link"
               accessibilityLabel={t("liveViewer.openProfileOf", {
-                name: face.username ? `@${face.username}` : face.address.slice(0, 6),
+                name: personHandle(face, someone()),
               })}
             >
               <Avatar

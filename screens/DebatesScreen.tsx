@@ -34,11 +34,12 @@ import {
   removeDebate, setDebateSide, voteDebate,
   type Debate, type DebateBoard, type DebateMatch, type DebateSide, type DebateVolunteer, type Me, type VolunteerSide,
 } from '../libs/debates';
+import { personHandle, someone } from "../libs/person-name";
 
 const PAGE_URL = `${WEBSITE_LINK}/debates`;
 type Person = { wallet: string; username: string | null; avatar: string | null };
 
-const nameOf = (p: Person) => (p.username ? `@${p.username}` : `${p.wallet.slice(0, 6)}…`);
+const nameOf = (p: Person) => personHandle(p, someone());
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 function Face({ person, size = 36 }: { person: Person; size?: number }) {

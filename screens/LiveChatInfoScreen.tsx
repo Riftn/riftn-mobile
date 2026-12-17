@@ -29,6 +29,7 @@ import { getAvatarUrl, getBadgeUrlFor } from "../libs/misc";
 import { getAccountSummaries } from "../services/user.service";
 import { DhbCoin } from "../components/common/DhbCoin";
 import { IS_APP_STORE_BUILD } from "../config/storefront";
+import { PersonName } from "../components/common/PersonName";
 
 import { formatCount } from '../libs/format-count';
 /* ─── Types ─────────────────────────────────────────────────── */
@@ -359,7 +360,7 @@ const LiveChatInfoScreen: React.FC = () => {
                         style={{ transform: [{ rotate: "45deg" }] }}
                       />
                       <Text className="text-white/40 text-[11px]">
-                        {msg.sender?.displayName || msg.sender?.username || msg.senderAddress?.slice(0, 8)}
+                        <PersonName address={msg.senderAddress} person={msg.sender} />
                       </Text>
                     </View>
                     <Text className="text-white/70 text-sm" numberOfLines={2}>
