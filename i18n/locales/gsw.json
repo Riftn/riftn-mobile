@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Publikum nach Woche", "last7": "letzte 7 Tage", "new": "Neu", "returning": "Wiederkehrend", "regular": "Regelmäßig", "followers": "Follower", "followersShare": "{{pct}}% der Zuschauer", "perWeek": "Zuschauer pro Woche", "howCounted": "Neu: sehen deine Beiträge zum ersten Mal. Wiederkehrend: haben sie schon gesehen. Regelmäßig: in 3 der letzten 4 Wochen zugesehen. Follower: Zuschauer, die dir folgen. Nur angemeldete Zuschauer.", "soonTitle": "Publikum nach Woche kommt in Kürze", "soonBody": "Neue, wiederkehrende und regelmäßige Zuschauer sowie Follower werden hier Woche für Woche angezeigt.", "empty": "In diesen Wochen noch keine angemeldeten Zuschauer.", "loadFailed": "Dein Publikum konnte nicht geladen werden"},
   "freeImages": {"coverCredit": "Titelbild: {{creator}}, {{license}}, über {{source}}", "coverNote": "Kostenlos nutzbare Fotos aus dem Web. Wenn der Urheber eine Namensnennung wünscht, wird sie am Ende deines Artikels ergänzt."},
   "textFeed": {"searchPlaceholder": "Textbeiträge durchsuchen"},
   "charts": {"noPrevious": "Nicht genug Verlauf, um diesen Zeitraum zu vergleichen", "total": "Gesamt", "previous": "Vorheriger Zeitraum", "change": "{{abs}} ({{pct}}%) gegenüber dem vorherigen Zeitraum", "compare": "Mit vorherigem Zeitraum vergleichen"},
@@ -16468,6 +16469,7 @@
     "theirMessages": "Ihri Nachrichtä"
   },
   "chatTextSize": {
+    "preview": "Grüezi!",
     "title": "Textgrösse",
     "default": "Standard",
     "larger": "Grosser",

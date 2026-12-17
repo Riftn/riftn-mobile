@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "按周受众", "last7": "最近 7 天", "new": "新观众", "returning": "回访", "regular": "常客", "followers": "关注者", "followersShare": "占观众的 {{pct}}%", "perWeek": "每周观众", "howCounted": "新观众：首次看到你的帖子。回访：以前看过。常客：最近 4 周中有 3 周观看。关注者：关注你的观众。仅统计已登录的观众。", "soonTitle": "按周受众即将推出", "soonBody": "新观众、回访观众、常客和关注者将在这里按周显示。", "empty": "这几周还没有已登录的观众。", "loadFailed": "无法加载你的受众"},
   "freeImages": {"coverCredit": "封面照片：{{creator}}，{{license}}，来自 {{source}}", "coverNote": "来自网络的免费图片。若所有者要求署名，署名会添加到你的文章末尾。"},
   "textFeed": {"searchPlaceholder": "搜索文字帖子"},
   "charts": {"noPrevious": "历史数据不足，无法比较此时间范围", "total": "总计", "previous": "上一周期", "change": "较上一周期 {{abs}} ({{pct}}%)", "compare": "与上一周期比较"},
@@ -16487,6 +16488,7 @@
     "position": "{{current}} / {{total}}"
   },
   "chatTextSize": {
+    "preview": "你好！",
     "title": "文字大小",
     "default": "默认",
     "larger": "更大",

@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Publikum pr. uge", "last7": "sidste 7 dage", "new": "Nye", "returning": "Tilbagevendende", "regular": "Faste", "followers": "Følgere", "followersShare": "{{pct}}% af seerne", "perWeek": "Seere pr. uge", "howCounted": "Nye: ser dine opslag for første gang. Tilbagevendende: har set dem før. Faste: har set med i 3 af de sidste 4 uger. Følgere: seere, der følger dig. Kun seere, der er logget ind.", "soonTitle": "Publikum pr. uge kommer snart", "soonBody": "Nye, tilbagevendende og faste seere og følgere vises her uge for uge.", "empty": "Ingen seere, der er logget ind, i disse uger endnu.", "loadFailed": "Kunne ikke indlæse dit publikum"},
   "freeImages": {"coverCredit": "Forsidefoto: {{creator}}, {{license}}, via {{source}}", "coverNote": "Gratis billeder fra nettet. Når ejeren beder om kreditering, tilføjes den i slutningen af din artikel."},
   "textFeed": {"searchPlaceholder": "Søg i tekstopslag"},
   "charts": {"noPrevious": "Ikke nok historik til at sammenligne dette interval", "total": "I alt", "previous": "Forrige periode", "change": "{{abs}} ({{pct}}%) i forhold til forrige periode", "compare": "Sammenlign med forrige periode"},
@@ -16449,6 +16450,7 @@
     "theirMessages": "Vedkommendes beskeder"
   },
   "chatTextSize": {
+    "preview": "Hej med dig!",
     "title": "Tekststørrelse",
     "default": "Standard",
     "larger": "Større",

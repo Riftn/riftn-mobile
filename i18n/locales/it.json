@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Pubblico per settimana", "last7": "ultimi 7 giorni", "new": "Nuovi", "returning": "Di ritorno", "regular": "Abituali", "followers": "Follower", "followersShare": "{{pct}}% degli spettatori", "perWeek": "Spettatori a settimana", "howCounted": "Nuovi: vedono i tuoi post per la prima volta. Di ritorno: li hanno già visti. Abituali: hanno guardato in 3 delle ultime 4 settimane. Follower: spettatori che ti seguono. Solo spettatori che hanno effettuato l'accesso.", "soonTitle": "Il pubblico per settimana arriva a breve", "soonBody": "Qui vedrai settimana per settimana spettatori nuovi, di ritorno e abituali e follower.", "empty": "Ancora nessuno spettatore con accesso in queste settimane.", "loadFailed": "Impossibile caricare il tuo pubblico"},
   "freeImages": {"coverCredit": "Foto di copertina: {{creator}}, {{license}}, tramite {{source}}", "coverNote": "Foto gratuite dal web. Quando il proprietario chiede di essere citato, il credito viene aggiunto alla fine del tuo articolo."},
   "textFeed": {"searchPlaceholder": "Cerca post di testo"},
   "charts": {"noPrevious": "Cronologia insufficiente per confrontare questo intervallo", "total": "Totale", "previous": "Periodo precedente", "change": "{{abs}} ({{pct}}%) rispetto al periodo precedente", "compare": "Confronta con il periodo precedente"},
@@ -16401,6 +16402,7 @@
     "openToUnlock": "Apri per sbloccare"
   },
   "chatTextSize": {
+    "preview": "Ciao!",
     "title": "Dimensione del testo",
     "small": "Piccolo",
     "default": "Predefinito",

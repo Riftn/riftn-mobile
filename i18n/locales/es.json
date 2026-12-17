@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Audiencia por semana", "last7": "últimos 7 días", "new": "Nuevos", "returning": "Recurrentes", "regular": "Habituales", "followers": "Seguidores", "followersShare": "{{pct}}% de los espectadores", "perWeek": "Espectadores por semana", "howCounted": "Nuevos: ven tus publicaciones por primera vez. Recurrentes: ya las han visto. Habituales: vieron en 3 de las últimas 4 semanas. Seguidores: espectadores que te siguen. Solo espectadores con sesión iniciada.", "soonTitle": "La audiencia por semana llega pronto", "soonBody": "Aquí verás semana a semana a los espectadores nuevos, recurrentes y habituales, y a los seguidores.", "empty": "Aún no hay espectadores con sesión iniciada en estas semanas.", "loadFailed": "No se pudo cargar tu audiencia"},
   "textFeed": {"searchPlaceholder": "Buscar publicaciones de texto"},
   "charts": {"noPrevious": "No hay suficiente historial para comparar este rango", "total": "Total", "previous": "Período anterior", "change": "{{abs}} ({{pct}}%) frente al período anterior", "compare": "Comparar con el período anterior"},
   "downloads": {
@@ -19618,6 +19619,7 @@
     "neverLink": "El equipo de Riftn nunca te enviará por mensaje un enlace para arreglar tu perfil o tu billetera. No abras enlaces, no conectes tu billetera ni firmes nada. Bloquea y denuncia esta cuenta."
   },
   "chatTextSize": {
+    "preview": "¡Hola!",
     "title": "Tamaño del texto",
     "small": "Pequeño",
     "default": "Predeterminado",

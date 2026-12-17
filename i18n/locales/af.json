@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Gehoor per week", "last7": "laaste 7 dae", "new": "Nuut", "returning": "Terugkerend", "regular": "Gereeld", "followers": "Volgers", "followersShare": "{{pct}}% van kykers", "perWeek": "Kykers per week", "howCounted": "Nuut: sien jou plasings vir die eerste keer. Terugkerend: het dit al gesien. Gereeld: het in 3 van die laaste 4 weke gekyk. Volgers: kykers wat jou volg. Slegs aangemelde kykers.", "soonTitle": "Gehoor per week kom binnekort", "soonBody": "Nuwe, terugkerende en gereelde kykers en volgers sal hier week vir week verskyn.", "empty": "Nog geen aangemelde kykers in hierdie weke nie.", "loadFailed": "Kon nie jou gehoor laai nie"},
   "freeImages": {"coverCredit": "Voorbladfoto: {{creator}}, {{license}}, via {{source}}", "coverNote": "Gratis foto's van die web. Wanneer die eienaar erkenning vra, word dit aan die einde van jou artikel bygevoeg."},
   "textFeed": {"searchPlaceholder": "Soek teksplasings"},
   "charts": {"noPrevious": "Nie genoeg geskiedenis om hierdie tydperk te vergelyk nie", "total": "Totaal", "previous": "Vorige tydperk", "change": "{{abs}} ({{pct}}%) teenoor vorige tydperk", "compare": "Vergelyk met vorige tydperk"},
@@ -16565,6 +16566,7 @@
     "theirMessages": "Hulle boodskappe"
   },
   "chatTextSize": {
+    "preview": "Hallo daar!",
     "title": "Tekstgrootte",
     "default": "Verstek",
     "larger": "Groter",

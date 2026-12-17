@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Qhawaqkuna semana hina", "last7": "qhipa 7 p'unchaw", "new": "Musuq", "returning": "Kutimuq", "regular": "Sapa kuti", "followers": "Qatiqkuna", "followersShare": "qhawaqkunamanta {{pct}}%", "perWeek": "Semanapi qhawaqkuna", "howCounted": "Musuq: ñawpaq kutita qillqasqaykita rikun. Kutimuq: ñawpaqta rikurqanña. Sapa kuti: qhipa 4 semanamanta 3-pi qhawarqan. Qatiqkuna: qatisuqniyki qhawaqkuna. Yaykusqa qhawaqkunalla.", "soonTitle": "Qhawaqkuna semana hina pisi ratullamanta", "soonBody": "Musuq, kutimuq, sapa kuti qhawaqkuna qatiqkunapas kaypi semana semana rikhurinqa.", "empty": "Kay semanakunapi manaraq yaykusqa qhawaq kanchu.", "loadFailed": "Mana qhawaqkunaykita cargayta atikunchu"},
   "freeImages": {"coverCredit": "Qata siq'i: {{creator}}, {{license}}, {{source}} nisqawan", "coverNote": "Webmanta mana qullqiyuq siq'ikuna. Dueño sutinta churanata mañakuptinqa, qillqaykiq tukukuyninpi yapakun."},
   "textFeed": {"searchPlaceholder": "Qillqa willakuykunata maskay"},
   "charts": {"noPrevious": "Kay pachata tupachinapaq mana aswan willakuy kanchu", "total": "Llapan", "previous": "Ñawpaq pacha", "change": "{{abs}} ({{pct}}%) ñawpaq pachawan", "compare": "Ñawpaq pachawan tupachiy"},
@@ -16481,6 +16482,7 @@
     "theirMessages": "Paypa willayninkuna"
   },
   "chatTextSize": {
+    "preview": "Allillanchu!",
     "title": "Qillqap hatun kaynin",
     "default": "Ñawpaqchasqa",
     "larger": "Aswan hatun",

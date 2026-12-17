@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Pamirsa saben minggu", "last7": "7 dina pungkasan", "new": "Anyar", "returning": "Bali maneh", "regular": "Rutin", "followers": "Pandherek", "followersShare": "{{pct}}% saka pamirsa", "perWeek": "Pamirsa per minggu", "howCounted": "Anyar: pisanan ndeleng kiriman sampeyan. Bali maneh: wis tau ndeleng. Rutin: nonton ing 3 saka 4 minggu pungkasan. Pandherek: pamirsa sing ngetutake sampeyan. Mung pamirsa sing wis mlebu.", "soonTitle": "Pamirsa saben minggu bakal teka", "soonBody": "Pamirsa anyar, bali maneh lan rutin uga pandherek bakal katon ing kene saben minggu.", "empty": "Durung ana pamirsa sing mlebu ing minggu-minggu iki.", "loadFailed": "Ora bisa ngemot pamirsa sampeyan"},
   "freeImages": {"coverCredit": "Foto sampul: {{creator}}, {{license}}, liwat {{source}}", "coverNote": "Foto gratis saka web. Yen sing duwe njaluk kredit, kredit kasebut ditambahake ing pungkasan artikelmu."},
   "textFeed": {"searchPlaceholder": "Golek kiriman teks"},
   "charts": {"noPrevious": "Riwayat durung cukup kanggo mbandhingake rentang iki", "total": "Gunggung", "previous": "Periode sadurunge", "change": "{{abs}} ({{pct}}%) dibandhingake periode sadurunge", "compare": "Bandhingake karo periode sadurunge"},
@@ -16439,6 +16440,7 @@
     "theirMessages": "Pesan mereka"
   },
   "chatTextSize": {
+    "preview": "Halo!",
     "title": "Géngéngan tulisan",
     "default": "Kudu",
     "larger": "Luwih gedhe",

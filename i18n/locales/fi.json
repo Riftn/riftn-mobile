@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Yleisö viikoittain", "last7": "viimeiset 7 päivää", "new": "Uudet", "returning": "Palaavat", "regular": "Vakituiset", "followers": "Seuraajat", "followersShare": "{{pct}}% katsojista", "perWeek": "Katsojia viikossa", "howCounted": "Uudet: näkevät julkaisusi ensimmäistä kertaa. Palaavat: ovat nähneet ne aiemmin. Vakituiset: katsoivat 3 viimeisestä 4 viikosta. Seuraajat: katsojat, jotka seuraavat sinua. Vain kirjautuneet katsojat.", "soonTitle": "Yleisö viikoittain tulossa pian", "soonBody": "Uudet, palaavat ja vakituiset katsojat sekä seuraajat näkyvät täällä viikko viikolta.", "empty": "Näillä viikoilla ei vielä ole kirjautuneita katsojia.", "loadFailed": "Yleisön lataaminen epäonnistui"},
   "freeImages": {"coverCredit": "Kansikuva: {{creator}}, {{license}}, lähde {{source}}", "coverNote": "Vapaasti käytettäviä kuvia verkosta. Kun omistaja pyytää mainintaa, se lisätään artikkelisi loppuun."},
   "textFeed": {"searchPlaceholder": "Hae tekstijulkaisuja"},
   "charts": {"noPrevious": "Historiaa ei ole tarpeeksi tämän aikavälin vertailuun", "total": "Yhteensä", "previous": "Edellinen jakso", "change": "{{abs}} ({{pct}}%) edelliseen jaksoon verrattuna", "compare": "Vertaa edelliseen jaksoon"},
@@ -16445,6 +16446,7 @@
     "theirMessages": "Hänen viestinsä"
   },
   "chatTextSize": {
+    "preview": "Moikka!",
     "title": "Tekstin koko",
     "default": "Oletus",
     "larger": "Suurempi",

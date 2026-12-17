@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Həftələr üzrə auditoriya", "last7": "son 7 gün", "new": "Yeni", "returning": "Qayıdan", "regular": "Daimi", "followers": "İzləyicilər", "followersShare": "tamaşaçıların {{pct}}%", "perWeek": "Həftəlik tamaşaçılar", "howCounted": "Yeni: paylaşımlarınızı ilk dəfə görür. Qayıdan: əvvəl görüb. Daimi: son 4 həftənin 3-ündə baxıb. İzləyicilər: sizi izləyən tamaşaçılar. Yalnız daxil olmuş tamaşaçılar.", "soonTitle": "Həftələr üzrə auditoriya tezliklə gəlir", "soonBody": "Yeni, qayıdan və daimi tamaşaçılar və izləyicilər burada həftə-həftə görünəcək.", "empty": "Bu həftələrdə hələ daxil olmuş tamaşaçı yoxdur.", "loadFailed": "Auditoriyanızı yükləmək alınmadı"},
   "freeImages": {"coverCredit": "Örtük fotosu: {{creator}}, {{license}}, {{source}} vasitəsilə", "coverNote": "İnternetdən pulsuz istifadə olunan fotolar. Sahibi müəllifliyin göstərilməsini istədikdə, bu, məqalənizin sonuna əlavə olunur."},
   "textFeed": {"searchPlaceholder": "Mətn paylaşımlarında axtar"},
   "charts": {"noPrevious": "Bu aralığı müqayisə etmək üçün kifayət qədər tarixçə yoxdur", "total": "Cəmi", "previous": "Əvvəlki dövr", "change": "Əvvəlki dövrlə müqayisədə {{abs}} ({{pct}}%)", "compare": "Əvvəlki dövrlə müqayisə et"},
@@ -16440,6 +16441,7 @@
     "theirMessages": "Onların mesajları"
   },
   "chatTextSize": {
+    "preview": "Salam!",
     "title": "Mətn ölçüsü",
     "default": "Standart",
     "larger": "Daha böyük",

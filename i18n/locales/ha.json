@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Masu kallo a kowane mako", "last7": "kwanaki 7 da suka wuce", "new": "Sababbi", "returning": "Masu dawowa", "regular": "Na yau da kullum", "followers": "Mabiya", "followersShare": "{{pct}}% na masu kallo", "perWeek": "Masu kallo a mako", "howCounted": "Sababbi: karo na farko suna ganin rubuce-rubucenka. Masu dawowa: sun gan su a baya. Na yau da kullum: sun kalla a makonni 3 cikin 4 na ƙarshe. Mabiya: masu kallo da ke binka. Masu kallo da suka shiga kawai.", "soonTitle": "Masu kallo a kowane mako na zuwa nan ba da jimawa ba", "soonBody": "Sababbi, masu dawowa da masu kallo na yau da kullum da mabiya za su bayyana a nan mako-mako.", "empty": "Babu masu kallo da suka shiga a waɗannan makonni tukuna.", "loadFailed": "An kasa loda masu kallonka"},
   "freeImages": {"coverCredit": "Hoton bango: {{creator}}, {{license}}, ta hanyar {{source}}", "coverNote": "Hotuna kyauta daga yanar gizo. Idan mai shi ya nemi a ambace shi, za a ƙara hakan a ƙarshen labarinka."},
   "textFeed": {"searchPlaceholder": "Nemi rubutattun posts"},
   "charts": {"noPrevious": "Babu isasshen tarihi don kwatanta wannan lokaci", "total": "Jimilla", "previous": "Lokacin baya", "change": "{{abs}} ({{pct}}%) idan aka kwatanta da lokacin baya", "compare": "Kwatanta da lokacin baya"},
@@ -16436,6 +16437,7 @@
     "theirMessages": "Sakon su"
   },
   "chatTextSize": {
+    "preview": "Sannu!",
     "title": "Girman rubutu",
     "default": "Nakadashi",
     "larger": "Mafi Girma",

@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Haftalar bo'yicha auditoriya", "last7": "so'nggi 7 kun", "new": "Yangi", "returning": "Qaytgan", "regular": "Doimiy", "followers": "Obunachilar", "followersShare": "tomoshabinlarning {{pct}}%", "perWeek": "Haftalik tomoshabinlar", "howCounted": "Yangi: postlaringizni birinchi marta ko'rmoqda. Qaytgan: avval ko'rgan. Doimiy: so'nggi 4 haftaning 3 tasida ko'rgan. Obunachilar: sizni kuzatadigan tomoshabinlar. Faqat tizimga kirgan tomoshabinlar.", "soonTitle": "Haftalar bo'yicha auditoriya tez orada", "soonBody": "Yangi, qaytgan va doimiy tomoshabinlar hamda obunachilar shu yerda haftama-hafta ko'rsatiladi.", "empty": "Bu haftalarda hali tizimga kirgan tomoshabin yo'q.", "loadFailed": "Auditoriyangizni yuklab bo'lmadi"},
   "freeImages": {"coverCredit": "Muqova surati: {{creator}}, {{license}}, {{source}} orqali", "coverNote": "Internetdan bepul foydalaniladigan suratlar. Egasi mualliflikni ko'rsatishni so'rasa, u maqolangiz oxiriga qo'shiladi."},
   "textFeed": {"searchPlaceholder": "Matnli postlarni qidirish"},
   "charts": {"noPrevious": "Bu oraliqni solishtirish uchun tarix yetarli emas", "total": "Jami", "previous": "Oldingi davr", "change": "Oldingi davrga nisbatan {{abs}} ({{pct}}%)", "compare": "Oldingi davr bilan solishtirish"},
@@ -16505,6 +16506,7 @@
     "theirMessages": "Ular xabarlarini koʻring"
   },
   "chatTextSize": {
+    "preview": "Salom!",
     "title": "Matn hajmi",
     "default": "Standart",
     "larger": "Kattaroq",

@@ -21,6 +21,7 @@ import { defaultCustomDays, rangeForDays, type StatsRange } from "../../../libs/
 import { lastIndexes, previousSlice, shiftDay, windowIndexes, type DayWindow } from "../../../libs/chart-compare";
 import { ChartChange, CompareToggle, TrendChart } from "../../charts/TrendChart";
 import EarningsDashboard from "./EarningsDashboard";
+import AudienceWeeks from "./AudienceWeeks";
 import { asReaction, reactionMeta } from "../../../libs/reactions";
 import { BadgeBreakdown, SplitBar, StatTile, StatsCard, TileGrid, VsUsual, fmt, fmtDuration, s } from "./StatsParts";
 
@@ -450,6 +451,12 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
             })}
           </View>
         ) : null}
+      </StatsCard>
+      ) : null}
+
+      {show("audience") ? (
+      <StatsCard title={t("audienceWeeks.title")} aside={data.audience?.weeks?.length ? t("audienceWeeks.last7") : undefined}>
+        <AudienceWeeks data={data.audience} />
       </StatsCard>
       ) : null}
 

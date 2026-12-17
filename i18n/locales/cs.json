@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Publikum po týdnech", "last7": "posledních 7 dní", "new": "Noví", "returning": "Vracející se", "regular": "Pravidelní", "followers": "Sledující", "followersShare": "{{pct}}% diváků", "perWeek": "Diváci za týden", "howCounted": "Noví: vidí vaše příspěvky poprvé. Vracející se: už je viděli. Pravidelní: sledovali 3 z posledních 4 týdnů. Sledující: diváci, kteří vás sledují. Pouze přihlášení diváci.", "soonTitle": "Publikum po týdnech už brzy", "soonBody": "Noví, vracející se a pravidelní diváci a sledující se zde zobrazí týden po týdnu.", "empty": "V těchto týdnech zatím žádní přihlášení diváci.", "loadFailed": "Publikum se nepodařilo načíst"},
   "freeImages": {"coverCredit": "Titulní fotka: {{creator}}, {{license}}, přes {{source}}", "coverNote": "Fotky z webu k volnému použití. Pokud autor požaduje uvedení, přidá se na konec vašeho článku."},
   "textFeed": {"searchPlaceholder": "Hledat textové příspěvky"},
   "charts": {"noPrevious": "Pro porovnání tohoto rozsahu není dost historie", "total": "Celkem", "previous": "Předchozí období", "change": "{{abs}} ({{pct}}%) oproti předchozímu období", "compare": "Porovnat s předchozím obdobím"},
@@ -16469,6 +16470,7 @@
     "theirMessages": "Jejich zprávy"
   },
   "chatTextSize": {
+    "preview": "Ahoj!",
     "title": "Velikost textu",
     "default": "Výchozí",
     "larger": "Větší",

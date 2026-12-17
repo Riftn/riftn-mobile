@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Publik nädalate kaupa", "last7": "viimased 7 päeva", "new": "Uued", "returning": "Naasvad", "regular": "Püsivad", "followers": "Jälgijad", "followersShare": "{{pct}}% vaatajatest", "perWeek": "Vaatajaid nädalas", "howCounted": "Uued: näevad sinu postitusi esimest korda. Naasvad: on neid varem näinud. Püsivad: vaatasid 3 viimasest 4 nädalast. Jälgijad: vaatajad, kes sind jälgivad. Ainult sisselogitud vaatajad.", "soonTitle": "Publik nädalate kaupa tuleb peagi", "soonBody": "Uued, naasvad ja püsivad vaatajad ning jälgijad kuvatakse siin nädala kaupa.", "empty": "Nendel nädalatel pole veel sisselogitud vaatajaid.", "loadFailed": "Sinu publikut ei õnnestunud laadida"},
   "freeImages": {"coverCredit": "Kaanefoto: {{creator}}, {{license}}, allikas {{source}}", "coverNote": "Tasuta kasutatavad fotod veebist. Kui omanik soovib autori äramärkimist, lisatakse see sinu artikli lõppu."},
   "textFeed": {"searchPlaceholder": "Otsi tekstipostitusi"},
   "charts": {"noPrevious": "Selle vahemiku võrdlemiseks pole piisavalt ajalugu", "total": "Kokku", "previous": "Eelmine periood", "change": "{{abs}} ({{pct}}%) võrreldes eelmise perioodiga", "compare": "Võrdle eelmise perioodiga"},
@@ -16440,6 +16441,7 @@
     "theirMessages": "Tema sõnumid"
   },
   "chatTextSize": {
+    "preview": "Tere!",
     "title": "Teksti suurus",
     "default": "Vaikimisi",
     "larger": "Suurem",

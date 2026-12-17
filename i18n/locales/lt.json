@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Auditorija pagal savaites", "last7": "paskutinės 7 dienos", "new": "Nauji", "returning": "Grįžtantys", "regular": "Nuolatiniai", "followers": "Sekėjai", "followersShare": "{{pct}}% žiūrovų", "perWeek": "Žiūrovai per savaitę", "howCounted": "Nauji: jūsų įrašus mato pirmą kartą. Grįžtantys: juos jau matė. Nuolatiniai: žiūrėjo 3 iš paskutinių 4 savaičių. Sekėjai: žiūrovai, kurie jus seka. Tik prisijungę žiūrovai.", "soonTitle": "Auditorija pagal savaites jau netrukus", "soonBody": "Nauji, grįžtantys ir nuolatiniai žiūrovai bei sekėjai čia bus rodomi kas savaitę.", "empty": "Šiomis savaitėmis dar nėra prisijungusių žiūrovų.", "loadFailed": "Nepavyko įkelti jūsų auditorijos"},
   "freeImages": {"coverCredit": "Viršelio nuotrauka: {{creator}}, {{license}}, per {{source}}", "coverNote": "Nemokamos nuotraukos iš interneto. Kai savininkas prašo nurodyti autorių, tai pridedama jūsų straipsnio pabaigoje."},
   "textFeed": {"searchPlaceholder": "Ieškoti tekstinių įrašų"},
   "charts": {"noPrevious": "Nepakanka istorijos šiam intervalui palyginti", "total": "Iš viso", "previous": "Ankstesnis laikotarpis", "change": "{{abs}} ({{pct}}%), palyginti su ankstesniu laikotarpiu", "compare": "Palyginti su ankstesniu laikotarpiu"},
@@ -16450,6 +16451,7 @@
     "theirMessages": "Jų pranešimai"
   },
   "chatTextSize": {
+    "preview": "Labas!",
     "title": "Teksto dydis",
     "default": "Numatytasis",
     "larger": "Didesnis",

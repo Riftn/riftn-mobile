@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Közönség hetente", "last7": "elmúlt 7 nap", "new": "Új", "returning": "Visszatérő", "regular": "Rendszeres", "followers": "Követők", "followersShare": "a nézők {{pct}}%-a", "perWeek": "Nézők hetente", "howCounted": "Új: először látják a bejegyzéseidet. Visszatérő: már látták őket. Rendszeres: az utolsó 4 hétből 3-ban nézett. Követők: nézők, akik követnek. Csak bejelentkezett nézők.", "soonTitle": "A heti közönség hamarosan érkezik", "soonBody": "Az új, visszatérő és rendszeres nézők, valamint a követők itt jelennek meg hétről hétre.", "empty": "Ezekben a hetekben még nincs bejelentkezett néző.", "loadFailed": "Nem sikerült betölteni a közönségedet"},
   "freeImages": {"coverCredit": "Borítókép: {{creator}}, {{license}}, forrás: {{source}}", "coverNote": "Szabadon használható fotók a webről. Ha a tulajdonos feltüntetést kér, az a cikked végére kerül."},
   "textFeed": {"searchPlaceholder": "Szöveges bejegyzések keresése"},
   "charts": {"noPrevious": "Nincs elég előzmény ennek az időszaknak az összehasonlításához", "total": "Összesen", "previous": "Előző időszak", "change": "{{abs}} ({{pct}}%) az előző időszakhoz képest", "compare": "Összehasonlítás az előző időszakkal"},
@@ -16448,6 +16449,7 @@
     "theirMessages": "Az ő üzenetei"
   },
   "chatTextSize": {
+    "preview": "Szia!",
     "title": "Szövegméret",
     "default": "Alapértelmezett",
     "larger": "Nagyobb",

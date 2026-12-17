@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Hadhira kwa wiki", "last7": "siku 7 zilizopita", "new": "Wapya", "returning": "Wanaorudi", "regular": "Wa kawaida", "followers": "Wafuasi", "followersShare": "{{pct}}% ya watazamaji", "perWeek": "Watazamaji kwa wiki", "howCounted": "Wapya: wanaona machapisho yako kwa mara ya kwanza. Wanaorudi: wameyaona hapo awali. Wa kawaida: walitazama wiki 3 kati ya 4 zilizopita. Wafuasi: watazamaji wanaokufuata. Watazamaji walioingia pekee.", "soonTitle": "Hadhira kwa wiki inakuja hivi karibuni", "soonBody": "Watazamaji wapya, wanaorudi na wa kawaida pamoja na wafuasi wataonyeshwa hapa wiki kwa wiki.", "empty": "Bado hakuna watazamaji walioingia katika wiki hizi.", "loadFailed": "Imeshindwa kupakia hadhira yako"},
   "freeImages": {"coverCredit": "Picha ya jalada: {{creator}}, {{license}}, kupitia {{source}}", "coverNote": "Picha za bure kutoka mtandaoni. Mmiliki anapoomba kutajwa, hilo huongezwa mwishoni mwa makala yako."},
   "textFeed": {"searchPlaceholder": "Tafuta machapisho ya maandishi"},
   "charts": {"noPrevious": "Hakuna historia ya kutosha kulinganisha kipindi hiki", "total": "Jumla", "previous": "Kipindi kilichopita", "change": "{{abs}} ({{pct}}%) dhidi ya kipindi kilichopita", "compare": "Linganisha na kipindi kilichopita"},
@@ -16458,6 +16459,7 @@
     "theirMessages": "Ujumbe wao"
   },
   "chatTextSize": {
+    "preview": "Habari!",
     "title": "Ukubwa wa maandishi",
     "default": "Chaguo-msingi",
     "larger": "Kubwa zaidi",

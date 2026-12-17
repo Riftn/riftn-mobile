@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Audiens per minggu", "last7": "7 hari terakhir", "new": "Baru", "returning": "Kembali", "regular": "Rutin", "followers": "Pengikut", "followersShare": "{{pct}}% penonton", "perWeek": "Penonton per minggu", "howCounted": "Baru: pertama kali melihat postinganmu. Kembali: pernah melihatnya. Rutin: menonton di 3 dari 4 minggu terakhir. Pengikut: penonton yang mengikutimu. Hanya penonton yang masuk.", "soonTitle": "Audiens per minggu segera hadir", "soonBody": "Penonton baru, kembali, dan rutin serta pengikut akan tampil di sini minggu demi minggu.", "empty": "Belum ada penonton yang masuk di minggu-minggu ini.", "loadFailed": "Tidak dapat memuat audiensmu"},
   "freeImages": {"coverCredit": "Foto sampul: {{creator}}, {{license}}, via {{source}}", "coverNote": "Foto gratis dari web. Jika pemilik meminta kredit, kredit itu ditambahkan di akhir artikelmu."},
   "textFeed": {"searchPlaceholder": "Cari postingan teks"},
   "charts": {"noPrevious": "Riwayat belum cukup untuk membandingkan rentang ini", "total": "Total", "previous": "Periode sebelumnya", "change": "{{abs}} ({{pct}}%) dibanding periode sebelumnya", "compare": "Bandingkan dengan periode sebelumnya"},
@@ -16400,6 +16401,7 @@
     "openToUnlock": "Buka untuk membuka kunci"
   },
   "chatTextSize": {
+    "preview": "Halo!",
     "title": "Ukuran teks",
     "small": "Kecil",
     "default": "Default",

@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Haftalık kitle", "last7": "son 7 gün", "new": "Yeni", "returning": "Geri dönen", "regular": "Düzenli", "followers": "Takipçiler", "followersShare": "İzleyicilerin {{pct}}%", "perWeek": "Haftalık izleyici", "howCounted": "Yeni: gönderilerinizi ilk kez görüyor. Geri dönen: daha önce görmüş. Düzenli: son 4 haftanın 3'ünde izlemiş. Takipçiler: sizi takip eden izleyiciler. Yalnızca oturum açmış izleyiciler.", "soonTitle": "Haftalık kitle çok yakında", "soonBody": "Yeni, geri dönen ve düzenli izleyiciler ile takipçiler burada hafta hafta gösterilecek.", "empty": "Bu haftalarda henüz oturum açmış izleyici yok.", "loadFailed": "Kitleniz yüklenemedi"},
   "textFeed": {"searchPlaceholder": "Metin gönderilerinde ara"},
   "charts": {"noPrevious": "Bu aralığı karşılaştırmak için yeterli geçmiş yok", "total": "Toplam", "previous": "Önceki dönem", "change": "Önceki döneme göre {{abs}} ({{pct}}%)", "compare": "Önceki dönemle karşılaştır"},
   "downloads": {
@@ -20482,6 +20483,7 @@
     "neverLink": "Riftn ekibi profilini veya cüzdanını düzeltmek için sana asla DM ile bağlantı göndermez. Bağlantıları açma, cüzdanını bağlama ve hiçbir şey imzalama. Bu hesabı engelle ve şikayet et."
   },
   "chatTextSize": {
+    "preview": "Merhaba!",
     "title": "Metin boyutu",
     "small": "Küçük",
     "default": "Varsayılan",

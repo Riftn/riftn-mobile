@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"title": "Publiek per week", "last7": "afgelopen 7 dagen", "new": "Nieuw", "returning": "Terugkerend", "regular": "Vast", "followers": "Volgers", "followersShare": "{{pct}}% van de kijkers", "perWeek": "Kijkers per week", "howCounted": "Nieuw: ziet je posts voor het eerst. Terugkerend: heeft ze eerder gezien. Vast: keek in 3 van de laatste 4 weken. Volgers: kijkers die je volgen. Alleen ingelogde kijkers.", "soonTitle": "Publiek per week komt binnenkort", "soonBody": "Nieuwe, terugkerende en vaste kijkers en volgers verschijnen hier per week.", "empty": "Nog geen ingelogde kijkers in deze weken.", "loadFailed": "Kan je publiek niet laden"},
   "textFeed": {"searchPlaceholder": "Tekstberichten zoeken"},
   "charts": {"noPrevious": "Niet genoeg geschiedenis om deze periode te vergelijken", "total": "Totaal", "previous": "Vorige periode", "change": "{{abs}} ({{pct}}%) t.o.v. vorige periode", "compare": "Vergelijken met vorige periode"},
   "downloads": {
@@ -19868,6 +19869,7 @@
     "neverLink": "Het Riftn-team stuurt je nooit een link via DM om je profiel of wallet te repareren. Open geen links, koppel je wallet niet en onderteken niets. Blokkeer en meld dit account."
   },
   "chatTextSize": {
+    "preview": "Hallo daar!",
     "title": "Tekstgrootte",
     "small": "Klein",
     "default": "Standaard",
