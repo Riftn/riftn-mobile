@@ -45,6 +45,23 @@ import { blockUser, unblockUser } from "../../services/block.service";
 import { muteUser, unmuteUser } from "../../services/mute.service";
 import { setNotInterested } from "../../services/user.service";
 import { markNotInterested } from "../../libs/not-interested-store";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { followTag, getFollowedTags, unfollowTag } from "../../services/followed-tags.service";
+import { createKeywordFilter, deleteKeywordFilter } from "../../services/keyword-filter.service";
+import { KEYWORD_FILTERS_QUERY_KEY } from "../../hooks/useKeywordFilters";
+import { postTopics, whyReasons, type WhyReason, type WhyReasonKey } from "../../libs/why-seeing";
+
+const FOLLOWED_TAGS_KEY = ["followed-tags"] as const;
+const WHY_ICONS: Record<WhyReasonKey, IconName> = {
+  boosted: "Zap",
+  following: "UserCheck",
+  followedTag: "Hash",
+  topic: "Hash",
+  popular: "TrendingUp",
+  newCreator: "Rocket",
+  recent: "Clock",
+  discover: "Compass",
+};
 
 /**
  * Who this phone muted or blocked from a post menu since the app opened.
@@ -55,7 +72,7 @@ const mutedFromMenu = new Set<string>();
 const blockedFromMenu = new Map<string, boolean>();
 const followActionsInFlight = new Set<string>();
 import { useUser, useAuthActions } from "../../context/AuthContext";
-import { toastSuccess, toastError, toastInfo } from "../../libs";
+import { toastSuccess, toastError, toastInfo, toastWithAction } from "../../libs";
 import { WEBSITE_LINK } from "../../config";
 import { markPostDeleted } from "../../libs/deleted-posts-store";
 import { useMintExistingPost } from "../../hooks/useMintExistingPost";
@@ -819,6 +836,117 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
       .catch(() => toastError(t("common.tryAgain")));
   }, [tokenId, onClose, creatorDisplayName, t]);
 
+  /**
+   * "Why am I seeing this?": the sheet turns into the main reasons in place
+   * (libs/why-seeing), with quick controls under them that reuse the signals
+   * the app already sends: tag follows, Not interested, muted words.
+   */
+  const [whyOpen, setWhyOpen] = useState(false);
+  useEffect(() => { if (!visible) setWhyOpen(false); }, [visible]);
+  const queryClient = useQueryClient();
+  const { data: followedTags = [] } = useQuery({
+    queryKey: FOLLOWED_TAGS_KEY,
+    queryFn: getFollowedTags,
+    enabled: whyOpen && !!user,
+    staleTime: 5 * 60 * 1000,
+  });
+  const whyTopics = useMemo(
+    () => (whyOpen ? postTopics([post?.name, post?.description].filter(Boolean).join("\n"), Array.isArray(post?.category) ? post.category : null) : []),
+    [whyOpen, post?.name, post?.description, post?.category],
+  );
+  const whyList = useMemo(() => (whyOpen ? whyReasons({
+    signals: {
+      boosted: !!post?.__boosted,
+      createdAt: post?.createdAt,
+      likes: post?.likes ?? post?.totalVotes?.for,
+      comments: post?.commentCount,
+      views: post?.views,
+      authorFollowers: typeof post?.minterFollowers === "number" ? post.minterFollowers : null,
+    },
+    topics: whyTopics,
+    followedTags,
+    followingAuthor: isFollowing,
+    authorName: creatorDisplayName,
+  }) : []), [whyOpen, post, whyTopics, followedTags, isFollowing, creatorDisplayName]);
+  const whyNewTopic = whyTopics.find((topic) => !followedTags.includes(topic));
+  const whyTopic = whyTopics[0];
+  const whyText = (r: WhyReason) => {
+    switch (r.key) {
+      case "boosted": return t("whySeeing.reasonBoosted");
+      case "following": return t("whySeeing.reasonFollowing", { name: r.value ?? "" });
+      case "followedTag": return t("whySeeing.reasonFollowedTag", { topic: r.value });
+      case "topic": return t("whySeeing.reasonTopic", { topic: r.value });
+      case "popular": return t("whySeeing.reasonPopular");
+      case "newCreator": return t("whySeeing.reasonNewCreator");
+      case "recent": return t("whySeeing.reasonRecent");
+      default: return t("whySeeing.reasonDiscover");
+    }
+  };
+
+  const whyMore = useCallback(() => {
+    const topic = whyNewTopic;
+    if (!topic) { handleFollowToggle(); return; }
+    onClose();
+    requireAuth?.(async () => {
+      try {
+        await followTag(topic);
+        queryClient.setQueryData<string[]>(FOLLOWED_TAGS_KEY, (old) => [...(old ?? []), topic]);
+        toastWithAction("success", t("whySeeing.moreDone", { topic: `#${topic}` }), t("common.undo"), () => {
+          unfollowTag(topic)
+            .then(() => queryClient.setQueryData<string[]>(FOLLOWED_TAGS_KEY, (old) => (old ?? []).filter((x) => x !== topic)))
+            .catch(() => toastError(t("common.tryAgain")));
+        });
+      } catch {
+        toastError(t("common.tryAgain"));
+      }
+    });
+  }, [whyNewTopic, handleFollowToggle, onClose, requireAuth, queryClient, t]);
+
+  const whyFewer = useCallback(() => {
+    const id = Number(tokenId);
+    if (!Number.isFinite(id) || id <= 0) return;
+    onClose();
+    requireAuth?.(async () => {
+      try {
+        await setNotInterested(id);
+        markNotInterested(id);
+        toastWithAction("success", t("postOptions.notInterestedDone"), t("common.undo"), () => {
+          markNotInterested(id, false);
+          setNotInterested(id, true).catch(() => toastError(t("common.tryAgain")));
+        });
+      } catch {
+        toastError(t("common.tryAgain"));
+      }
+    });
+  }, [tokenId, onClose, requireAuth, t]);
+
+  const whyMute = useCallback(() => {
+    const id = Number(tokenId);
+    const topic = whyTopic;
+    if (!Number.isFinite(id) || id <= 0 || !topic) return;
+    onClose();
+    requireAuth?.(async () => {
+      let filterId: string | null = null;
+      try {
+        await setNotInterested(id);
+        markNotInterested(id);
+        await setNotInterested(id, false, { scope: "topic", topic });
+        const filter = await createKeywordFilter({ phrase: `#${topic}`, wholeWord: true, action: "hide", contexts: ["home", "public"], expiresIn: null });
+        filterId = filter?.id ?? null;
+        queryClient.invalidateQueries({ queryKey: KEYWORD_FILTERS_QUERY_KEY });
+      } catch {
+        toastError(t("common.tryAgain"));
+        return;
+      }
+      toastWithAction("success", t("whySeeing.muteDone", { topic: `#${topic}` }), t("common.undo"), () => {
+        markNotInterested(id, false);
+        Promise.all([filterId ? deleteKeywordFilter(filterId) : Promise.resolve(), setNotInterested(id, true)])
+          .then(() => queryClient.invalidateQueries({ queryKey: KEYWORD_FILTERS_QUERY_KEY }))
+          .catch(() => toastError(t("common.tryAgain")));
+      });
+    });
+  }, [tokenId, whyTopic, onClose, requireAuth, queryClient, t]);
+
   const handleConfirmBlock = useCallback(async () => {
     if (!creatorIdentifier) return;
     setBlockLoading(true);
@@ -895,7 +1023,51 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
           <View className="w-10 h-1 rounded-full bg-white/20" />
         </View>
 
-        {niTopics ? (
+        {whyOpen && !niTopics ? (
+          <View className="pb-6">
+            <Text style={{ color: "#F4F4F5" }} className="mx-6 mt-1 text-[17px] font-semibold">
+              {t("whySeeing.title")}
+            </Text>
+            <Text style={{ color: "#A1A1AA" }} className="mx-6 mt-1 mb-2 text-[13px]">
+              {t("whySeeing.subtitle")}
+            </Text>
+            {whyList.map((r) => (
+              <View key={r.key} className="mx-3 flex-row items-center px-3 py-2.5">
+                <View className="w-5 h-5 items-center justify-center mr-3">
+                  <Icon name={WHY_ICONS[r.key]} size={20} color="#E5E7EB" />
+                </View>
+                <Text style={{ color: "#E5E7EB" }} className="flex-1 text-[14px] leading-5">
+                  {whyText(r)}
+                </Text>
+              </View>
+            ))}
+            <View className="mx-5 my-1 h-px bg-white/10" />
+            <Text style={{ color: "#A1A1AA" }} className="mx-6 mb-1 mt-1 text-[13px] font-semibold">
+              {t("whySeeing.tuneTitle")}
+            </Text>
+            {(!!whyNewTopic || (!isFollowing && !isFollowRequestPending && !!creatorIdentifier)) && (
+              <OptionRow
+                icon="Plus"
+                label={t("whySeeing.more")}
+                sublabel={whyNewTopic
+                  ? t("whySeeing.moreTopicHint", { topic: `#${whyNewTopic}` })
+                  : t("whySeeing.moreCreatorHint", { name: creatorDisplayName })}
+                onPress={whyMore}
+              />
+            )}
+            {Number(tokenId) > 0 && (
+              <OptionRow icon="Minus" label={t("whySeeing.fewer")} sublabel={t("whySeeing.fewerHint")} onPress={whyFewer} />
+            )}
+            {Number(tokenId) > 0 && !!whyTopic && (
+              <OptionRow
+                icon="VolumeX"
+                label={t("whySeeing.mute", { topic: `#${whyTopic}` })}
+                sublabel={t("whySeeing.muteHint")}
+                onPress={whyMute}
+              />
+            )}
+          </View>
+        ) : niTopics ? (
           <View className="pb-6">
             <Text style={{ color: "#A1A1AA" }} className="mx-6 mb-1 mt-1 text-[13px] font-semibold">
               {t("postOptions.notInterestedAsk")}
@@ -1293,6 +1465,12 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
                   destructive red: it is the one most people actually want, and
                   it severs nothing. Only shown when not already blocked —
                   muting someone you have blocked would change nothing. */}
+              <OptionRow
+                icon="Info"
+                label={t("whySeeing.menu")}
+                onPress={() => setWhyOpen(true)}
+              />
+
               {Number(tokenId) > 0 && (
                 <OptionRow
                   icon="EyeOff"
