@@ -3275,6 +3275,8 @@
     "postCount_other": "machapisho {{count}}"
   },
   "settings": {
+    "christmasDecor": "Mapambo ya Krismasi",
+    "christmasDecorDesc": "Aikoni na taa za sikukuu hadi tarehe 6 Januari",
     "doubleTapReactionDesc": "Gusa chapisho mara mbili kutuma hili. Shikilia kuchagua itikio jingine.",
     "doubleTapReaction": "Itikio la kugusa mara mbili",
     "loginLook": {
@@ -5447,6 +5449,16 @@
     "sortAZ": "A hadi Z",
     "sortMostChannels": "Chaneli nyingi zaidi",
     "filterThemes": "Mandhari",
+    "filterMovies": "Filamu",
+    "filterSports": "Michezo",
+    "themeBusiness": "Biashara",
+    "themeEntertainment": "Burudani",
+    "themeEducation": "Elimu",
+    "themeKids": "Watoto",
+    "themeMusic": "Muziki",
+    "themeNews": "Habari",
+    "themeReligious": "Dini",
+    "themeOther": "Nyingine",
     "filterCountries": "Nchi",
     "filterCountry": "Nchi",
     "title": "Runinga",

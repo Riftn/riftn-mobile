@@ -3165,6 +3165,8 @@
     "postCount_other": "{{count}} postagens"
   },
   "settings": {
+    "christmasDecor": "Decorações de Natal",
+    "christmasDecorDesc": "Ícones e luzes festivos até 6 de janeiro",
     "doubleTapReactionDesc": "Toque duas vezes em uma publicação para enviá-la. Segure para escolher outra reação.",
     "doubleTapReaction": "Reação com toque duplo",
     "loginLook": {
@@ -5343,6 +5345,16 @@
     "sortAZ": "De A a Z",
     "sortMostChannels": "Mais canais",
     "filterThemes": "Temas",
+    "filterMovies": "Filmes",
+    "filterSports": "Esportes",
+    "themeBusiness": "Negócios",
+    "themeEntertainment": "Entretenimento",
+    "themeEducation": "Educação",
+    "themeKids": "Infantil",
+    "themeMusic": "Música",
+    "themeNews": "Notícias",
+    "themeReligious": "Religião",
+    "themeOther": "Outros",
     "filterCountries": "Países",
     "filterCountry": "País",
     "title": "TV",

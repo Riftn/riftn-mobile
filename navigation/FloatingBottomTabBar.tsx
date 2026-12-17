@@ -41,6 +41,7 @@ import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import Icon from "../components/ui/Icon";
 import AssistantNavIcon from '../components/ui/AssistantNavIcon';
 import MessagesTabIcon from '../components/common/MessagesTabIcon';
+import { XmasHat, XmasHomeIcon, XmasPillDecor, useChristmasDecor } from '../components/Christmas/XmasDecor';
 import type { IconName } from "../components/ui/Icon";
 import { ScreenNames } from "./ScreenNames";
 import { WEBSITE_LINK } from "../config/links";
@@ -324,9 +325,13 @@ const NavButton = memo<{
   // Written dark; System Light turns it around as it renders (libs/jsx/tone.js).
   const { colors, isMinimal, skin, isLight, themeChoice, theme } = useAppTheme();
   const { navCentre } = useAppPrefs();
+  // Christmas decorations (Settings > Appearance): snowy Home, a gift on Create.
+  const xmas = useChristmasDecor();
   const tint = useNavTint();
   const useMark = navCentre === "riftn" || (navCentre === "theme" && themeChoice === COLOURFUL);
-  const centreGlyph = (color: string) => useMark ? (
+  const centreGlyph = (color: string) => xmas ? (
+    <Icon name="Gift" size={26} color={color} />
+  ) : useMark ? (
     <Image source={require("../assets/web-icons/dehub-mark.png")} resizeMode="contain"
       style={{ width: 20, height: 24, tintColor: color }} />
   ) : (
@@ -389,7 +394,7 @@ const NavButton = memo<{
         {/* The accent key keeps its black plus in Scroller Light too. */}
         <KeepDarkScope>
           <View style={{ backgroundColor: colors.accent, width: 46, height: 35, borderRadius: 11, alignItems: "center", justifyContent: "center" }}>
-            <Icon name="Plus" size={26} color="#000" />
+            <Icon name={xmas ? "Gift" : "Plus"} size={xmas ? 24 : 26} color="#000" />
           </View>
         </KeepDarkScope>
       </Pressable>
@@ -494,7 +499,7 @@ const NavButton = memo<{
         {routeName === ScreenNames.AIChat ? <AssistantNavIcon size={22} color={iconColor} /> : routeName === ScreenNames.DM ? (
           <MessagesTabIcon unread={badgeCount} size={22} color={iconColor} strokeWidth={2}
             letterColor={isLight ? '#dc3545' : '#ff6874'} />
-        ) : <View><Icon
+        ) : xmas && icon === "House" ? <View><XmasHomeIcon size={22} color={iconColor} strokeWidth={2} /></View> : <View><Icon
           name={icon}
           size={icon === "House" || icon === "MessageEnvelope" || icon === "Search" ? 22 : 20}
           color={iconColor}
@@ -529,6 +534,8 @@ const ScrollNavButton = memo<{
     // Written dark; System Light turns it around as it renders (libs/jsx/tone.js).
   const { colors, isMinimal, skin, themeChoice, theme } = useAppTheme();
     const tint = useNavTint();
+    // Christmas decorations: the bell wears a Santa hat.
+    const xmas = useChristmasDecor();
     const scale = useRef(new NativeAnimated.Value(1)).current;
     useEffect(() => () => scale.stopAnimation(), [scale]);
 
@@ -579,6 +586,7 @@ const ScrollNavButton = memo<{
           color={tint ? tint.ink : isMinimal ? MINIMAL_TAB_TEXT : skin ? skin.barIcon : "rgba(255, 255, 255, 0.72)"}
           strokeWidth={1.75}
         />
+        {xmas && icon === "Bell" ? <XmasHat box={20} ink={tint ? tint.ink : isMinimal ? MINIMAL_TAB_TEXT : skin ? skin.barIcon : "rgba(255, 255, 255, 0.72)"} /> : null}
         {badgeCount > 0 && (
           <View style={styles.badgeAnchor} pointerEvents="none">
             <View style={[styles.badge, { backgroundColor: colors.accent }]}>
@@ -681,6 +689,8 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   // Written dark; System Light turns it around as it renders (libs/jsx/tone.js).
   const { colors, isMinimal, skin, isLight, theme } = useAppTheme();
   const tint = useNavTint();
+  // Christmas decorations: lights and a bow on the bar (Settings > Appearance).
+  const xmas = useChristmasDecor();
   const insets = useSafeAreaInsets();
   // Recalculate equal slots when the window or attached stage chip changes.
   const { width: screenW } = useWindowDimensions();
@@ -1172,6 +1182,12 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
             />
           </Reanimated.View>
         )}
+        {xmas ? (
+          <XmasPillDecor
+            radius={edgeBar || skin?.square ? 0 : Number(skin?.barBorder.borderRadius ?? NAV_PILL_RADIUS)}
+            ink={tint ? tint.ink : isMinimal ? MINIMAL_TAB_TEXT : skin ? skin.barIcon : "rgba(255, 255, 255, 0.72)"}
+          />
+        ) : null}
       </Reanimated.View>
       {hasStageChip && <StageMiniPlayer />}
       </Reanimated.View>

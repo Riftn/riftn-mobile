@@ -3275,6 +3275,8 @@
     "postCount_other": "{{count}} โพสต์"
   },
   "settings": {
+    "christmasDecor": "ของตกแต่งคริสต์มาส",
+    "christmasDecorDesc": "ไอคอนและไฟประดับเทศกาลจนถึง 6 มกราคม",
     "doubleTapReactionDesc": "แตะโพสต์สองครั้งเพื่อส่งรีแอคชันนี้ กดค้างไว้เพื่อเลือกรีแอคชันอื่น",
     "doubleTapReaction": "รีแอคชันเมื่อแตะสองครั้ง",
     "loginLook": {
@@ -5469,6 +5471,16 @@
     "sortAZ": "A ถึง Z",
     "sortMostChannels": "ช่องมากที่สุด",
     "filterThemes": "ธีม",
+    "filterMovies": "ภาพยนตร์",
+    "filterSports": "กีฬา",
+    "themeBusiness": "ธุรกิจ",
+    "themeEntertainment": "บันเทิง",
+    "themeEducation": "การศึกษา",
+    "themeKids": "เด็ก",
+    "themeMusic": "ดนตรี",
+    "themeNews": "ข่าว",
+    "themeReligious": "ศาสนา",
+    "themeOther": "อื่น ๆ",
     "filterCountries": "ประเทศ",
     "filterCountry": "ประเทศ",
     "title": "TV",

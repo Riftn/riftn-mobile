@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} টি পোস্ট"
   },
   "settings": {
+    "christmasDecor": "বড়দিনের সাজসজ্জা",
+    "christmasDecorDesc": "৬ জানুয়ারি পর্যন্ত উৎসবের আইকন ও আলো",
     "doubleTapReactionDesc": "এটি পাঠাতে কোনো পোস্টে ডাবল ট্যাপ করুন। অন্য রিঅ্যাকশন বেছে নিতে চেপে ধরে রাখুন।",
     "doubleTapReaction": "ডাবল ট্যাপ রিঅ্যাকশন",
     "loginLook": {
@@ -5419,6 +5421,16 @@
     "sortAZ": "A থেকে Z",
     "sortMostChannels": "সর্বাধিক চ্যানেল",
     "filterThemes": "থিম",
+    "filterMovies": "সিনেমা",
+    "filterSports": "খেলাধুলা",
+    "themeBusiness": "বিজনেস",
+    "themeEntertainment": "বিনোদন",
+    "themeEducation": "শিক্ষা",
+    "themeKids": "শিশু",
+    "themeMusic": "সঙ্গীত",
+    "themeNews": "খবর",
+    "themeReligious": "ধর্মীয়",
+    "themeOther": "অন্যান্য",
     "filterCountries": "দেশ",
     "filterCountry": "দেশ",
     "title": "টিভি",
