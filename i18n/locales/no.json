@@ -6420,6 +6420,7 @@
     "requestSeeIt": "Se det på Bygg"
   },
   "comments": {
+    "attachUploadFailed": "Kunne ikke legge ved filen. Sjekk tilkoblingen og prøv igjen.",
     "reportComment": "Rapportkommentar",
     "reportCommentTitle": "Rapporter denne kommentaren",
     "reportCommentDescription": "Fortell oss hva som er galt med denne kommentaren, så vil moderatorene våre gjennomgå den.",
@@ -10518,6 +10519,8 @@
     "costsNote": "Betalt i Riftn-tokens, én gang, før batchen starter. Badge-innehavere betaler mindre — rabatten din blir brukt på tilbudet. Hvis en video ikke kan importeres, blir dens andel kreditert tilbake mot din neste migrering."
   },
   "calls": {
+    "reconnecting": "Kobler til på nytt...",
+    "ringing": "Ringer...",
     "voiceCall": "Riftn-taleanrop",
     "videoCall": "Riftn-videosamtale",
     "incoming": "Innkommende anrop",

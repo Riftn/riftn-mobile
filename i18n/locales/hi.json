@@ -6455,6 +6455,7 @@
     "requestSeeIt": "\"बनाएं\" में देखें"
   },
   "comments": {
+    "attachUploadFailed": "वह फ़ाइल अटैच नहीं हो सकी। अपना कनेक्शन जाँचें और फिर से कोशिश करें।",
     "reportComment": "रिपोर्ट करें टिप्पणी",
     "reportCommentTitle": "इस टिप्पणी की रिपोर्ट करें",
     "reportCommentDescription": "हमें बताएं कि इस टिप्पणी में क्या गलत है और हमारे मॉडरेटर इसकी समीक्षा करेंगे।",
@@ -10648,6 +10649,8 @@
     "placeholder": "youtube.com/@you, tiktok.com/@you, vimeo.com/you..."
   },
   "calls": {
+    "reconnecting": "फिर से कनेक्ट हो रहा है...",
+    "ringing": "घंटी जा रही है...",
     "voiceCall": "डीहब वॉयस कॉल",
     "videoCall": "Riftn वीडियो कॉल",
     "incoming": "इनकमिंग कॉल",

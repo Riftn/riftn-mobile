@@ -6425,6 +6425,7 @@
     "requestSeeIt": "Jereo ao amin'ny Manangana"
   },
   "comments": {
+    "attachUploadFailed": "Tsy voapiraka ilay rakitra. Hamarino ny fifandraisanao ary andramo indray.",
     "reportComment": "Tatitra momba ny tatitra",
     "reportCommentTitle": "Tatitra ity fanehoan-kevitra ity",
     "reportCommentDescription": "Lazao anay izay tsy mety amin'ity fanehoan-kevitra ity ary handinika izany ny mpandrindra.",
@@ -10523,6 +10524,8 @@
     "costsNote": "Nalefa tamin'ny marika Riftn, indray mandeha, alohan'ny hanombohan'ny batch. Ny mpihazona badge dia mandoa vola kely kokoa — ny fihenam-bidy nomena anao dia ampiharina amin'ny teny nalaina. Raha tsy azo ampidirina ny video, ny anjarany dia averina ho an'ny fifindranao manaraka."
   },
   "calls": {
+    "reconnecting": "Mifandray indray...",
+    "ringing": "Maneno...",
     "voiceCall": "Antso an-tariby Riftn",
     "videoCall": "Antso horonan-tsary Riftn",
     "incoming": "Antso an-telefaona",

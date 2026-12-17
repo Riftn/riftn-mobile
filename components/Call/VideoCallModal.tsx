@@ -22,6 +22,8 @@ const VideoCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
     currentCall,
     isConnecting,
     isRinging,
+    peerReached,
+    isReconnecting,
     isMuted,
     isSpeakerOn,
     isCameraOff,
@@ -59,8 +61,10 @@ const VideoCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
 
   const live = !!remoteUid;
   const status = isRinging
-    ? t("calls.calling")
-    : isConnecting
+    ? t(peerReached ? "calls.ringing" : "calls.calling")
+    : isReconnecting
+      ? t("calls.reconnecting")
+      : isConnecting
       ? t("calls.connecting")
       : <CallDuration fallback="00:00" />;
   const footClearance = footHeight ? footHeight + 8 : Math.max(22, insets.bottom + 10) + 176;

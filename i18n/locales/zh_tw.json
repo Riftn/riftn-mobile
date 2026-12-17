@@ -6325,6 +6325,7 @@
     "requestSeeIt": "在“構建”中檢視"
   },
   "comments": {
+    "attachUploadFailed": "無法附加這個檔案。請檢查網路連線後再試一次。",
     "reportComment": "報告評論",
     "reportCommentTitle": "舉報此評論",
     "reportCommentDescription": "告訴我們此評論有什麼問題，我們的主持人將對其進行稽核。",
@@ -10510,6 +10511,8 @@
     "placeholder": "youtube.com/ @ you、tiktok.com/ @ you、vimeo.com/you…"
   },
   "calls": {
+    "reconnecting": "正在重新連線…",
+    "ringing": "正在響鈴…",
     "voiceCall": "Riftn語音通話",
     "videoCall": "Riftn視訊通話",
     "incoming": "來電",

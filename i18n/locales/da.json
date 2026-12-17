@@ -6406,6 +6406,7 @@
     "requestSeeIt": "Se det på Build"
   },
   "comments": {
+    "attachUploadFailed": "Filen kunne ikke vedhæftes. Tjek din forbindelse, og prøv igen.",
     "reportComment": "Indberet kommentar",
     "reportCommentTitle": "Indberet denne kommentar",
     "reportCommentDescription": "Fortæl os, hvad der er galt med denne kommentar, så gennemgår vores moderatorer den.",
@@ -10512,6 +10513,8 @@
     "costsNote": "Betalt i Riftn tokens, én gang, før batchen starter. Badge-indehavere betaler mindre — din rabat anvendes på tilbuddet. Hvis en video ikke kan importeres, krediteres dens andel tilbage til din næste migrering."
   },
   "calls": {
+    "reconnecting": "Genopretter forbindelse...",
+    "ringing": "Ringer...",
     "voiceCall": "Riftn-taleopkald",
     "videoCall": "Riftn videoopkald",
     "incoming": "Indgående opkald",

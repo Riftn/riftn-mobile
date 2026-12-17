@@ -22,6 +22,17 @@
     "preparing": "Préparation en cours",
     "size": "{{received}} sur {{total}} Mo"
   },
+  "chatBubble": {
+    "orange": "Orange",
+    "pink": "Rose",
+    "green": "Vert",
+    "teal": "Bleu canard",
+    "blue": "Bleu",
+    "violet": "Violet",
+    "default": "Par défaut",
+    "onlyYou": "Colore tes messages dans ce chat. Toi seul le vois, sur cet appareil.",
+    "title": "Couleur des bulles"
+  },
   "insights": {
     "boardTitle": "Missions de la communauté",
     "boardIntro": "Ce que nous visons ensemble. Dès qu'une mission est atteinte, la suivante s'ouvre.",
@@ -1877,7 +1888,7 @@
       "liveStudio": "passer en direct, diffuser, streaming, OBS, superpositions, alertes, widgets",
       "launchpad": "lancer un jeton, créer une monnaie, memecoin, courbe de liaison, tokeniser"
     },
-    "nfts": "NFT",
+    "nfts": "NFT et fractions",
     "fractions": "Fractions",
     "home": "Accueil",
     "explore": "Explorer",
@@ -5607,6 +5618,7 @@
     "requestSeeIt": "Voir dans Construire"
   },
   "comments": {
+    "attachUploadFailed": "Impossible de joindre ce fichier. Vérifie ta connexion et réessaie.",
     "reportComment": "Signaler un commentaire",
     "reportCommentTitle": "Signaler ce commentaire",
     "reportCommentDescription": "Dites-nous ce qui ne va pas avec ce commentaire et nos modérateurs l'examineront.",
@@ -9417,6 +9429,7 @@
     "creatorEarnsDirect": "Les abonnés paient en jetons Riftn. Votre part atterrit dans votre portefeuille au moment où ils s'abonnent, moins les frais de plateforme pour votre niveau de badge."
   },
   "live": {
+    "swipeHint": "Balaie vers le haut pour le live suivant",
     "liveBadge": "EN DIRECT",
     "bigEvent": "Grand événement",
     "bigEventHint": "Pour un large public : les spectateurs regardent avec environ 20 secondes de décalage, avec moins de coupures.",
@@ -10332,6 +10345,8 @@
     "costsNote": "Payé en tokens Riftn, une fois, avant le début du lot. Les détenteurs de badges paient moins — votre remise est appliquée au devis. Si une vidéo ne peut pas être importée, sa part est recréditée sur votre prochaine migration."
   },
   "calls": {
+    "reconnecting": "Reconnexion...",
+    "ringing": "Ça sonne...",
     "removedByMod": "Un modérateur t'a retiré de cet appel",
     "removedFor": "Tu pourras revenir dans {{count}} min.",
     "mutedByMod": "Un modérateur t'a coupé le micro",

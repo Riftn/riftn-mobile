@@ -22,6 +22,17 @@
     "preparing": "Preparándolo",
     "size": "{{received}} de {{total}} MB"
   },
+  "chatBubble": {
+    "orange": "Naranja",
+    "pink": "Rosa",
+    "green": "Verde",
+    "teal": "Verde azulado",
+    "blue": "Azul",
+    "violet": "Violeta",
+    "default": "Predeterminado",
+    "onlyYou": "Colorea tus mensajes en este chat. Solo lo ves tú, en este dispositivo.",
+    "title": "Color de burbuja"
+  },
   "insights": {
     "boardTitle": "Misiones de la comunidad",
     "boardIntro": "Lo que buscamos juntos. Cuando se cumple una misión, se abre la siguiente.",
@@ -1877,7 +1888,7 @@
       "liveStudio": "emitir en directo, transmitir, streaming, OBS, superposiciones, alertas, widgets",
       "launchpad": "lanzar un token, crear una moneda, memecoin, curva de vinculación, tokenizar"
     },
-    "nfts": "NFTs",
+    "nfts": "NFTs y fracciones",
     "fractions": "Fracciones",
     "home": "Inicio",
     "explore": "Explorar",
@@ -5603,6 +5614,7 @@
     "requestSeeIt": "Verlo en Construir"
   },
   "comments": {
+    "attachUploadFailed": "No se pudo adjuntar el archivo. Revisa tu conexión e inténtalo de nuevo.",
     "reportComment": "Denunciar comentario",
     "reportCommentTitle": "Denunciar este comentario",
     "reportCommentDescription": "Dinos qué hay de malo en este comentario y nuestros moderadores lo revisarán.",
@@ -9413,6 +9425,7 @@
     "creatorEarnsDirect": "Los suscriptores pagan en tokens Riftn. Tu acción llega a tu billetera en el momento en que se suscriben, menos la tarifa de la plataforma para tu nivel de insignia."
   },
   "live": {
+    "swipeHint": "Desliza hacia arriba para el siguiente directo",
     "liveBadge": "EN VIVO",
     "bigEvent": "Gran evento",
     "bigEventHint": "Para grandes audiencias: los espectadores lo ven unos 20 segundos por detrás, con menos interrupciones.",
@@ -10328,6 +10341,8 @@
     "placeholder": "youtube.com/@you, tiktok.com/@you, vimeo.com/you…"
   },
   "calls": {
+    "reconnecting": "Reconectando...",
+    "ringing": "Sonando...",
     "removedByMod": "Un moderador te sacó de esta llamada",
     "removedFor": "Podrás volver a unirte en {{count}} min.",
     "mutedByMod": "Un moderador te silenció",

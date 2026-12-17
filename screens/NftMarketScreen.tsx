@@ -14,7 +14,7 @@ import { ppvTokenLabel } from '../libs/token-label';
  * working; it hands straight over to Fractions with the same params.
  */
 import React, { useEffect, useMemo, useState } from "react";
-import { View, Text, StyleSheet, Pressable, FlatList, ScrollView, Alert, useWindowDimensions } from "react-native";
+import { View, Text, StyleSheet, Pressable, FlatList, ScrollView, Alert, TextInput, useWindowDimensions } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -28,8 +28,10 @@ import NftTile, { NftArt, formatPrice } from "../components/NftMarket/NftTile";
 import { useQueryClient } from "@tanstack/react-query";
 import { toastError, toastInfo, toastSuccess } from "../libs/toast";
 import { Discovery } from "../components/NftMarket/Discovery";
-import { BoardHeader, BoardRow } from "../components/NftMarket/MarketBoard";
-import { assetKey, orderByPrice, useMarketBook } from "../libs/market/useMarketBook";
+import { BoardRow } from "../components/NftMarket/MarketBoard";
+import { assetKey, orderByPrice, quote, useMarketBook } from "../libs/market/useMarketBook";
+import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from "../hooks/useSearchFieldMaterial";
+import { useMetaGrey } from "../theme/metaGrey";
 import { ethers } from "ethers";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useIsFocused } from "@react-navigation/native";
@@ -66,12 +68,13 @@ type ChainFilter = "all" | (typeof MARKET_CHAINS)[number];
 const DEHUB_ALL = "dehub:all";
 
 const TABS: { key: Tab; icon: string; labelKey: string; fallback: string }[] = [
-  { key: "rankings", icon: "stats", labelKey: "market.rankings", fallback: "Rankings" },
   { key: "browse", icon: "search", labelKey: "nftMarket.tabBrowse", fallback: "Browse" },
   { key: "create", icon: "nfts", labelKey: "nftMarket.tabCreate", fallback: "Create" },
   { key: "earn", icon: "nfts", labelKey: "nftMarket.tabEarn", fallback: "Earn" },
   { key: "mine", icon: "nfts", labelKey: "nftMarket.tabMine", fallback: "Yours" },
-  { key: "activity", icon: "stats", labelKey: "nftMarket.tabRecent", fallback: "Recent" },
+  { key: "rankings", icon: "stats", labelKey: "market.rankings", fallback: "Rankings" },
+  // NFT trades only; the Market's own Activity tab has the whole tape.
+  { key: "activity", icon: "stats", labelKey: "fractions.tabActivity", fallback: "Activity" },
 ];
 
 const pad = <T,>(items: T[], cols = 2): (T | null)[] => {
@@ -120,10 +123,13 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
   const tile2 = Math.ceil((screenW - 32 - 12) / 2);
   const { provider, account, chainId } = useWeb3Provider();
   const canTrade = DIGITAL_PURCHASES_ENABLED;
+  const searchMaterial = useSearchFieldMaterial();
+  const metaGrey = useMetaGrey();
 
   const [tab, setTab] = useState<Tab>(() => {
     const v = route.params?.view;
-    if (v === "rankings" || (!v && !initialOpen && !route.params?.contract && !route.params?.chain && !route.params?.make)) return "rankings";
+    // Browse is the first section and the default (Request 01a530f5).
+    if (v === "rankings") return "rankings";
     if (v === "sales" || v === "activity") return "activity";
     if (v === "earn" || route.params?.make === "earn") return "earn";
     return v === "mine" || (v === "create" && DIGITAL_PURCHASES_ENABLED) ? v : "browse";
@@ -141,7 +147,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [chain, setChain] = useState<ChainFilter>("all");
-  const [sort, setSort] = useState<"newest" | "price_asc">("newest");
+  const [sort, setSort] = useState<"newest" | "price_asc" | "price_desc">("newest");
   // Collections first: pick one from the trending row to see only its NFTs.
   const [coll, setColl] = useState<MarketCollection | null>(null);
   const [collOffer, setCollOffer] = useState<NftTarget | null>(null);
@@ -247,7 +253,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
   const titleOf = (name: string | null | undefined, tokenId: string) => name?.trim() || `#${tokenId}`;
   const listedItems = useMemo(() => {
     const items = listings.data?.pages.flatMap(p => p.items) ?? [];
-    return sort === "price_asc" ? orderByPrice(items) : items;
+    return sort === "newest" ? items : orderByPrice(items, sort === "price_desc");
   }, [listings.data, sort]);
   const book = useMarketBook(listedItems, coll, chain, dehubOnly, focused && tab === "browse", me);
   const gridMints = showcaseItems.filter(n => book.matches(n.name, n.contract, "#" + n.tokenId));
@@ -456,8 +462,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
       {tab === "browse" ? (
         <>
           <View style={styles.divider} />
-          <Chip label={t("nftMarket.newest", { defaultValue: "Newest" })} active={sort === "newest"} onPress={() => setSort("newest")} />
-          <Chip label={t("nftMarket.cheapest", { defaultValue: "Lowest price" })} active={sort === "price_asc"} onPress={() => setSort("price_asc")} />
+          <Chip label={t("nftMarket.dehubPostsName", { defaultValue: "Riftn Posts" })} active={dehubOnly} onPress={() => { setColl(null); setDehubOnly((v) => !v); }} />
         </>
       ) : null}
     </ScrollView>
@@ -465,22 +470,61 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
 
   const loading = <View style={styles.center}><DeHubLoader size={56} /></View>;
 
+  // Browse: the same layout as the Fractions grid. Search, sort chips, the
+  // listing count with the floor, then the cards. Prices stay in the coin
+  // each NFT is listed in (ETH, BNB, POL).
+  const floor = useMemo(() => {
+    // Mixed coins cannot be compared: use the coin most listings are in.
+    const byCoin = new Map<string, MarketOrder[]>();
+    for (const o of rows) {
+      if (!o.price || o.price === "0") continue;
+      const key = `${o.chainId}:${o.currencySymbol}`;
+      byCoin.set(key, [...(byCoin.get(key) ?? []), o]);
+    }
+    let best: MarketOrder[] = [];
+    for (const list of byCoin.values()) if (list.length > best.length) best = list;
+    if (!best.length) return null;
+    const cheapest = best.reduce((m, o) => (quote(o) < quote(m) ? o : m), best[0]);
+    return `${formatPrice(quote(cheapest).toString(), cheapest.currencyDecimals)} ${ppvTokenLabel(cheapest.currencySymbol)}`;
+  }, [rows]);
   const browseHeader = (
     <View style={styles.headerStack}>
       {showFilters ? chips : null}
-      <BoardHeader
-        book={book}
-        collections={allCollections}
-        current={pickedCollection}
-        onChange={pickCollection}
-        listings={listedItems}
-        image={showcaseItems[0]?.image}
-        reset={exitCart}
-        offer={canTrade && offerTarget ? () => setCollOffer(fromOrder(offerTarget)) : undefined}
-        canTrade={canTrade}
-        selecting={cartMode}
-        toggleSelect={() => cartMode ? exitCart() : setCartMode(true)}
-      />
+      <View style={[styles.searchWrap, searchMaterial.surface]}>
+        <Icon name="Search" size={15} color={metaGrey} />
+        <TextInput
+          value={book.search}
+          onChangeText={book.setSearch}
+          placeholder={t("fractions.searchPlaceholder")}
+          placeholderTextColor={metaGrey}
+          style={[styles.searchInput, SEARCH_INPUT_CLEAR]}
+          onFocus={searchMaterial.onFocus}
+          onBlur={searchMaterial.onBlur}
+          autoCapitalize="none"
+          autoCorrect={false}
+          returnKeyType="search"
+        />
+        {book.search.length > 0 ? (
+          <Pressable onPress={() => book.setSearch("")} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("common.clear", { defaultValue: "Clear" })}>
+            <Icon name="X" size={15} color={metaGrey} />
+          </Pressable>
+        ) : null}
+      </View>
+      <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={[styles.chipRow, { paddingTop: 0 }]}>
+        {(["newest", "price_asc", "price_desc"] as const).map((v) => (
+          <Chip
+            key={v}
+            label={t(v === "newest" ? "fractions.sortNewest" : v === "price_asc" ? "fractions.sortCheapest" : "fractions.sortPriciest")}
+            active={sort === v}
+            onPress={() => setSort(v)}
+          />
+        ))}
+      </ScrollView>
+      {floor ? (
+        <Text style={[styles.floorLine, { color: metaGrey }]}>
+          {t("fractions.listingsFloor", { count: rows.length })} <Text style={styles.floorValue}>{floor}</Text>
+        </Text>
+      ) : null}
     </View>
   );
 
@@ -711,7 +755,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
           accessibilityState={{ selected: showFilters }}
           accessibilityLabel={t("nftMarket.filters", { defaultValue: "Filters" })}
         >
-          <View style={[styles.islandBtn, (showFilters || chain !== "all" || sort !== "newest") && styles.islandBtnOn]}>
+          <View style={[styles.islandBtn, (showFilters || chain !== "all" || dehubOnly) && styles.islandBtnOn]}>
             <Icon name="SlidersHorizontal" size={18} color={theme.colors.accent} />
           </View>
         </Pressable>
@@ -798,6 +842,20 @@ const styles = StyleSheet.create({
   sectionRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 8 },
   sectionHint: { color: "#808089", fontSize: 11.5 },
   headerStack: { gap: 10 },
+  searchWrap: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: 12,
+    backgroundColor: "hsla(0,0%,100%,0.06)",
+    borderWidth: 1,
+    borderColor: "hsla(0,0%,100%,0.08)",
+  },
+  searchInput: { flex: 1, color: "#FFFFFF", fontSize: 14, padding: 0 },
+  floorLine: { fontSize: 12 },
+  floorValue: { color: "#FFFFFF", fontWeight: "600" },
   stats: { flexDirection: "row", gap: 6 },
   stat: { flex: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.08)" },
   statValue: { color: "#FFFFFF", fontSize: 19, fontWeight: "800", fontVariant: ["tabular-nums"] },

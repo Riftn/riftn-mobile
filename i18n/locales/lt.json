@@ -6446,6 +6446,7 @@
     "requestSeeIt": "Peržiūrėti „Build“"
   },
   "comments": {
+    "attachUploadFailed": "Nepavyko prisegti failo. Patikrink ryšį ir bandyk dar kartą.",
     "reportComment": "Pranešti apie komentarą",
     "reportCommentTitle": "Pranešti apie šį komentarą",
     "reportCommentDescription": "Papasakokite, kas negerai su šiuo komentaru, ir mūsų moderatoriai jį peržiūrės.",
@@ -10544,6 +10545,8 @@
     "costsNote": "Sumokėta Riftn žetonais, vieną kartą, prieš prasidedant partijai. Ženkliukų turėtojai moka mažiau – jūsų nuolaida taikoma kainai. Jei vaizdo įrašo nepavyksta importuoti, jo dalis grąžinama į jūsų kitą migraciją."
   },
   "calls": {
+    "reconnecting": "Jungiamasi iš naujo...",
+    "ringing": "Skambina...",
     "voiceCall": "Riftn balso skambutis",
     "videoCall": "Riftn vaizdo skambutis",
     "incoming": "Gautas skambutis",

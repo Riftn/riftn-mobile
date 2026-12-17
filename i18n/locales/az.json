@@ -6402,6 +6402,7 @@
     "requestSeeIt": "Bunu Build-də görün"
   },
   "comments": {
+    "attachUploadFailed": "Bu faylı əlavə etmək mümkün olmadı. Bağlantını yoxla və yenidən cəhd et.",
     "reportComment": "Şərh bildir",
     "reportCommentTitle": "Bu şərh haqqında məlumat verin",
     "reportCommentDescription": "Bu şərhin səhv olduğunu bizə bildirin. Moderatorlarımız onu nəzərdən keçirəcək.",
@@ -10508,6 +10509,8 @@
     "costsNote": "Riftn tokenləri ilə ödənilmişdir, bir dəfə, partiya başlamazdan əvvəl. Rozet sahibləri daha az ödəyirlər — sizin endiriminiz təklifə tətbiq olunur. Video idxal oluna bilmirsə, onun payı növbəti miqrasiyanız üçün geri kreditləşdirilir."
   },
   "calls": {
+    "reconnecting": "Yenidən qoşulur...",
+    "ringing": "Zəng çalır...",
     "voiceCall": "Riftn səsli zəng",
     "videoCall": "Riftn video zəngi",
     "incoming": "Gələn zəng",

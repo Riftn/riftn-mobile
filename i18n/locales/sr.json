@@ -6450,6 +6450,7 @@
     "requestSeeIt": "Vidi na izgradnji"
   },
   "comments": {
+    "attachUploadFailed": "Није могуће приложити датотеку. Провери везу и покушај поново.",
     "rowA11yLabel": "{{name}}, {{time}}: {{text}}",
     "showAll": "Сви коментари",
     "discardTitle": "Одбацити коментар?",
@@ -14215,6 +14216,8 @@
     "image": "Послата је слика"
   },
   "calls": {
+    "reconnecting": "Поновно повезивање...",
+    "ringing": "Звони...",
     "voiceCall": "Riftn гласовни позив",
     "videoCall": "Riftn video позив",
     "incoming": "Долазни позив",
