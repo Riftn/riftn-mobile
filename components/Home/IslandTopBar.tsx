@@ -1,6 +1,6 @@
 import { useFeedPillRefreshing, setFeedPillMounted } from '../../libs/feed-pill-refresh';
 import React, { memo, useCallback, useEffect, useRef } from "react";
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Animated from "react-native-reanimated";
 import { menuEnter, menuExit } from './feedDrawerMotion';
 import { useNavigation } from "@react-navigation/native";
@@ -22,21 +22,13 @@ import { avatarRadius } from "../../libs/avatar-shape";
 
 // Use the same padded artwork and image box as the web capsule.
 const MARK = require("../../assets/web-icons/dehub-island-logo.png");
+const WORDMARK = require("../../assets/web-icons/riftn-wordmark-white.png");
+export const PHONE_FEED_HEIGHT = 96;
 const MARK_HEIGHT = 36;
 export const ISLAND_CAPSULE_WIDTH = 147.5;
 const HIT = { top: 8, bottom: 8, left: 8, right: 8 };
 // The brand name, spoken for the mark. Not translated.
 const BRAND_NAME = "Riftn";
-
-// i18n keys for each tab's short name, by post type.
-const TAB_LABEL_KEYS: Record<string, string> = {
-  all: "feed.home",
-  short: "feed.shorts",
-  "feed-images": "feed.images",
-  video: "feed.videos",
-  "feed-audio": "feed.music",
-  live: "feed.live",
-};
 
 /** Height of the capsule. */
 const ISLAND_CAPSULE_HEIGHT = 44;
@@ -64,12 +56,14 @@ const AVATAR_RADIUS = avatarRadius(AVATAR_SIZE);
 export const IslandCapsule = memo(function IslandCapsule({
   activeIndex,
   menuOpen,
+  onSelectFeed,
   onToggleMenu,
   onAvatarPress,
   pullMotion,
 }: {
   activeIndex: number;
   menuOpen: boolean;
+  onSelectFeed?: (index: number) => void;
   onToggleMenu: () => void;
   /** Avatar: opens the drawer. */
   onAvatarPress?: () => void;
@@ -96,7 +90,53 @@ export const IslandCapsule = memo(function IslandCapsule({
   );
   const feedNavItems = useFeedNavItems();
   const tab = feedNavItems[activeIndex] ?? feedNavItems[0];
-  const label = t(TAB_LABEL_KEYS[tab.postType] ?? "feed.home");
+  const label = tab.tooltip;
+  const rail = useRef<ScrollView>(null);
+  const positions = useRef<number[]>([]);
+  useEffect(() => {
+    const x = positions.current[activeIndex];
+    if (x != null) rail.current?.scrollTo({ x: Math.max(0, x - screenWidth / 3), animated: true });
+  }, [activeIndex, screenWidth]);
+  if (onSelectFeed) {
+    return (
+      <View style={styles.phoneHeader}>
+        <View style={styles.actions}>
+          <DockLogoTarget tint="#FFFFFF" style={styles.brand}>
+            <ElectricLogo refreshing={refreshing} pullDistance={pullMotion?.distance} onPress={onToggleMenu}
+              source={WORDMARK} width={96} height={32} tint="#FFFFFF" label={BRAND_NAME} expanded={menuOpen} />
+          </DockLogoTarget>
+          <View style={{ flex: 1 }} />
+          <Pressable onPress={isSignedIn ? onLeftPress : onAvatarPress} style={styles.action} accessibilityRole="button" accessibilityLabel={t("common.openMenu")}>
+            {isSignedIn ? <Avatar uri={getAvatarUrl(user?.avatarImageUrl)} size={26} name={user?.displayName || user?.username} />
+              : <Icon name="LayoutGrid" size={22} color="#fff" />}
+          </Pressable>
+          <Pressable onPress={() => requireAuth(() => navigation.navigate(ScreenNames.DM))} style={styles.action} accessibilityRole="button" accessibilityLabel={t("nav.messages")}>
+            <Icon name="MessageEnvelope" size={22} color="#fff" />
+          </Pressable>
+          <Pressable onPress={onBellPress} style={styles.action} accessibilityRole="button" accessibilityLabel={t("nav.notifications")}>
+            <NotificationBell unread={unread} color="#FFFFFF" active={!menuOpen} />
+          </Pressable>
+          <Pressable onPress={() => navigation.navigate(ScreenNames.Explore)} style={styles.action} accessibilityRole="button" accessibilityLabel={t("common.search")}>
+            <Icon name="Search" size={22} color="#fff" />
+          </Pressable>
+        </View>
+        <ScrollView ref={rail} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.topics}>
+          <Pressable onPress={onToggleMenu} accessibilityRole="button" accessibilityLabel={t("common.openMenu")} style={styles.action}>
+            <Icon name="Plus" size={20} color="#fff" />
+          </Pressable>
+          {feedNavItems.map((item, index) => (
+            <Pressable key={item.postType} accessibilityRole="tab" accessibilityState={{ selected: index === activeIndex }}
+              onLayout={e => { positions.current[index] = e.nativeEvent.layout.x; }}
+              onPress={() => onSelectFeed(index)} style={styles.topic}>
+              <Text numberOfLines={1} style={[styles.topicText, index === activeIndex && styles.selectedTopic]}>
+                {item.tooltip}
+              </Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+      </View>
+    );
+  }
   const side = isSignedIn ? AVATAR_SIZE : 44;
   const capsuleWidth = ISLAND_CAPSULE_WIDTH + 2 * (side - AVATAR_SIZE);
   return (
@@ -156,12 +196,14 @@ export const IslandCapsule = memo(function IslandCapsule({
 export const IslandFeedMenu = memo(function IslandFeedMenu({
   activeIndex,
   onSelect,
+  phone = false,
   onFilters,
   onMenu,
   onClose,
 }: {
   activeIndex: number;
   onSelect: (index: number) => void;
+  phone?: boolean;
   onFilters: () => void;
   onMenu: () => void;
   onClose: () => void;
@@ -172,7 +214,7 @@ export const IslandFeedMenu = memo(function IslandFeedMenu({
   const navigation = useNavigation<any>();
   const feedNavItems = useFeedNavItems();
   return (
-    <Animated.View entering={menuEnter} exiting={menuExit} pointerEvents="box-none" style={styles.menuWrap}>
+    <Animated.View entering={menuEnter} exiting={menuExit} pointerEvents="box-none" style={[styles.menuWrap, phone && { top: PHONE_FEED_HEIGHT - ISLAND_CAPSULE_HEIGHT }]}>
       <View style={styles.menu}>
         <NavPillSurface />
         {feedNavItems.map((item, index) => {
@@ -187,7 +229,7 @@ export const IslandFeedMenu = memo(function IslandFeedMenu({
             >
               <Icon name={item.icon as IconName} size={16} color="#FFFFFF" strokeWidth={current ? 2.2 : 1.8} />
               <Text style={styles.menuLabel}>
-                {t(TAB_LABEL_KEYS[item.postType] ?? "feed.home")}
+                {item.tooltip}
               </Text>
               {current ? <Icon name="Check" size={16} color="#FFFFFF" strokeWidth={2.2} /> : null}
             </Pressable>
@@ -211,6 +253,14 @@ export const IslandFeedMenu = memo(function IslandFeedMenu({
 });
 
 const styles = StyleSheet.create({
+  phoneHeader: { height: PHONE_FEED_HEIGHT, backgroundColor: "#0f0f0f", zIndex: 2 },
+  actions: { height: 50, flexDirection: "row", alignItems: "center", paddingLeft: 15, paddingRight: 4 },
+  brand: { width: 96, height: 44, justifyContent: "center" },
+  action: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  topics: { alignItems: "center", paddingHorizontal: 4 },
+  topic: { height: 44, justifyContent: "center" },
+  topicText: { fontSize: 15, fontWeight: "600", color: "#fff", paddingHorizontal: 11, paddingVertical: 7 },
+  selectedTopic: { backgroundColor: "#292929", borderRadius: 19, overflow: "hidden" },
   wrap: {
     height: ISLAND_BAR_HEIGHT,
     zIndex: 2,

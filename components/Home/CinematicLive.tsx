@@ -49,7 +49,7 @@ import { buildCdnPath, getAvatarUrl } from "../../libs/misc";
 import { LIVE_GAMES, streamMatchesGame, type LiveGame } from "../../libs/live-games";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
-import { ISLAND_BAR_HEIGHT } from "./IslandTopBar";
+import { PHONE_FEED_HEIGHT } from "./IslandTopBar";
 import { compactCount } from "../Music/CinematicMusic";
 import { watchingNow } from "../../libs/viewers.util";
 import type { InfiniteVideoFeedHandle } from "./InfiniteVideoFeed";
@@ -66,7 +66,7 @@ const GRID_GAP = 10;
 const HAIRLINE = "rgba(255,255,255,0.12)";
 const MUTED = "#A1A1AA";
 /** Starts under the capsule: web's safe area + 3.75rem. */
-const TOP = ISLAND_BAR_HEIGHT + 8;
+const TOP = PHONE_FEED_HEIGHT + 8;
 
 /** A stream as the page draws it (web's mapApiLiveStreamToLocal). */
 interface Stream {
@@ -506,11 +506,11 @@ const CinematicLive: React.FC<CinematicLiveProps> = ({
             refreshing={refreshing}
             onRefresh={handleRefresh}
             tintColor="#FFFFFF"
-            progressViewOffset={ISLAND_BAR_HEIGHT}
+            progressViewOffset={PHONE_FEED_HEIGHT}
           />
         }
       />
-      <DeHubRefreshMark pill={active} refreshing={refreshing} topInset={ISLAND_BAR_HEIGHT} />
+      <DeHubRefreshMark pill={active} refreshing={refreshing} topInset={PHONE_FEED_HEIGHT} />
     </View>
   );
 };

@@ -60,7 +60,7 @@ import { secondsToHMMSS } from "../../libs/date.util";
 import { SHARE_ORIGIN } from "../../libs/dehub-links";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
-import { ISLAND_BAR_HEIGHT } from "../Home/IslandTopBar";
+import { PHONE_FEED_HEIGHT } from "../Home/IslandTopBar";
 import type { MusicFeedHandle } from "./MusicFeed";
 
 import { formatCount } from '../../libs/format-count';
@@ -82,7 +82,7 @@ const HAIRLINE = "rgba(255,255,255,0.12)";
 const MUTED = "#A1A1AA";
 const DIM = "#71717A";
 /** The station logo sits under the capsule: web's safe area + 4.5rem. */
-const HERO_LOGO_TOP = ISLAND_BAR_HEIGHT + 20;
+const HERO_LOGO_TOP = PHONE_FEED_HEIGHT + 20;
 const HERO_LOGO = 144;
 const HERO_MAX = 460;
 
@@ -623,11 +623,11 @@ const CinematicMusic: React.FC<CinematicMusicProps> = ({
             refreshing={refreshing}
             onRefresh={handleRefresh}
             tintColor="#FFFFFF"
-            progressViewOffset={ISLAND_BAR_HEIGHT}
+            progressViewOffset={PHONE_FEED_HEIGHT}
           />
         }
       />
-      <DeHubRefreshMark pill={active} refreshing={refreshing} topInset={ISLAND_BAR_HEIGHT} />
+      <DeHubRefreshMark pill={active} refreshing={refreshing} topInset={PHONE_FEED_HEIGHT} />
     </View>
   );
 };
