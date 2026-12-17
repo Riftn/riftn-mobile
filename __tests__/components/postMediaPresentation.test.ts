@@ -73,7 +73,7 @@ describe('post media presentation', () => {
     const list = readSource('components', 'Home', 'InfiniteVideoFeed.tsx');
     const card = readSource('components', 'Home', 'FeedCard.tsx');
 
-    expect(home).toContain('const postFeedInset = island ? 0 : headerHeight;');
+    expect(home).toContain('const postFeedInset = cinematicPhone ? islandHeight : island ? 0 : headerHeight;');
     expect(home).toContain('firstRowInset={postFeedFirstRowInset}');
     expect(list).toContain('topChromeInset={item.__listKey === firstRowKey ? firstCardInset : undefined}');
     // A video keeps running to the top; its chip and buttons move to the
