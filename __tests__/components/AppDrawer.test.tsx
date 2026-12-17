@@ -69,7 +69,17 @@ jest.mock('react-native-reanimated', () => ({
   Easing: { bezier: jest.fn() }, interpolate: jest.fn(),
   useDerivedValue: (fn: () => unknown) => ({ value: fn() }),
   LinearTransition: { duration: () => ({ easing: () => undefined }) },
+  useReducedMotion: () => false,
 }));
+jest.mock('../../components/Home/MenuFrost', () => {
+  const R = jest.requireActual('react');
+  return {
+    __esModule: true, default: 'MenuFrost',
+    MenuFrostAccent: R.createContext(null),
+    frostKind: (theme: string, hasSkin: boolean) => (hasSkin ? (['winter', 'hazy', 'osaka', 'jungle'].includes(theme) ? theme : 'plain') : null),
+    frostControlFills: () => ({ idle: 'rgba(255,255,255,0.055)', active: 'rgba(200,215,235,0.16)' }),
+  };
+});
 jest.mock('../../components/common/Avatar', () => 'Avatar');
 jest.mock('expo-image', () => ({ Image: 'Image' }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
