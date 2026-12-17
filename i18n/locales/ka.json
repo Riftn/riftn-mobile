@@ -3279,6 +3279,8 @@
     "postCount_other": "{{count}} პოსტი"
   },
   "settings": {
+    "christmasDecor": "საშობაო მორთულობა",
+    "christmasDecorDesc": "სადღესასწაულო ხატულები და განათება 6 იანვრამდე",
     "doubleTapReactionDesc": "ორჯერ შეეხეთ პოსტს ამის გასაგზავნად. ხანგრძლივად დააჭირეთ სხვა რეაქციის ასარჩევად.",
     "doubleTapReaction": "ორმაგი შეხების რეაქცია",
     "glass": "მინისებრი",

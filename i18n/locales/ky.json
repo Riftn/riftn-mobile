@@ -3253,6 +3253,8 @@
     "postCount_other": "{{count}} посттор"
   },
   "settings": {
+    "christmasDecor": "Рождество жасалгалары",
+    "christmasDecorDesc": "6-январга чейин майрамдык сүрөтчөлөр жана жарыктар",
     "doubleTapReactionDesc": "Муну жөнөтүү үчүн постту эки жолу басыңыз. Башка реакция тандоо үчүн басып туруңуз.",
     "doubleTapReaction": "Эки жолу басуу реакциясы",
     "socialLinksDesc": "X, Instagram, TikTok, YouTube, Discord, Telegram",

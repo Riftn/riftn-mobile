@@ -3247,6 +3247,8 @@
     "postCount_other": "{{count}} ልጥፎች"
   },
   "settings": {
+    "christmasDecor": "የገና ማስጌጫዎች",
+    "christmasDecorDesc": "የበዓል አዶዎችና መብራቶች እስከ ጃንዋሪ 6",
     "doubleTapReactionDesc": "ይህንን ለመላክ ልጥፍን ሁለቴ መታ ያድርጉ። ሌላ ምላሽ ለመምረጥ ተጭነው ይያዙ።",
     "doubleTapReaction": "ሁለቴ መታ የማድረግ ምላሽ",
     "socialLinksDesc": "X, Instagram, TikTok, YouTube, Discord, Telegram",

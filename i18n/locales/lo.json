@@ -3251,6 +3251,8 @@
     "postCount_other": "{{count}} ໂພສ"
   },
   "settings": {
+    "christmasDecor": "ການປະດັບຄຣິສມາສ",
+    "christmasDecorDesc": "ໄອຄອນ ແລະ ໄຟບຸນ ຈົນຮອດວັນທີ 6 ມັງກອນ",
     "doubleTapReactionDesc": "ແຕະໂພສສອງເທື່ອເພື່ອສົ່ງອັນນີ້. ກົດຄ້າງໄວ້ເພື່ອເລືອກການຕອບສະໜອງອື່ນ.",
     "doubleTapReaction": "ການຕອບສະໜອງແຕະສອງເທື່ອ",
     "socialLinksDesc": "X, Instagram, TikTok, YouTube, Discord, Telegram",

@@ -24,6 +24,7 @@ import FeedCardSkeleton from '../Feed/FeedCardSkeleton';
 import Icon from '../ui/Icon';
 import { isReelSlide } from '../../libs/profileReel';
 import { useProfileViewMode } from '../../libs/profileViewMode';
+import { useCinematicPhone } from '../../hooks/useCinematicPhone';
 import { GridDragHost } from './GridDrag';
 import { loadArrangeRows } from './ProfileArrangeSheet';
 import { moveInOrder, postsBefore } from '../../libs/profileGridMove';
@@ -165,6 +166,9 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
 
   const viewMode = useProfileViewMode();
   const isList = viewMode === 'list';
+  // Immersive phones: the list uses Home's cinematic cards (edge-to-edge
+  // media, the video row under the picture, hairlines), as the other tabs do.
+  const cinematic = useCinematicPhone() && !!listHeader;
   const tileWidth = Math.ceil(useWindowDimensions().width / 3);
 
   const cacheKey = useMemo(() => [
@@ -245,11 +249,12 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
       {listHeader}
       {pinnedPosts.map((item) => (
         <View key={`pinned-${item.tokenId}`} className="px-2">
-          <View className="flex-row items-center gap-1.5 px-2 pt-2 pb-1">
+          <View className={cinematic ? "flex-row items-center gap-1.5 px-2 pt-3" : "flex-row items-center gap-1.5 px-2 pt-2 pb-1"}>
             <Icon name="Pin" size={14} color="#9CA3AF" />
             <Text className="text-xs text-theme-neutrals-400">{t("profile.tabPinned", "Pinned")}</Text>
           </View>
           <FeedCard
+            cinematic={cinematic}
             item={item as UnifiedFeedItem}
             isVisible
             isAutoplayActive={false}
@@ -269,7 +274,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
         ))}
       </View>
     </>
-  ) : listHeader, [pinnedPosts, isList, listHeader, t, onBeforeNavigate, openTile, isOwnProfile, holdTile, tileWidth]);
+  ) : listHeader, [pinnedPosts, isList, listHeader, t, onBeforeNavigate, openTile, isOwnProfile, holdTile, tileWidth, cinematic]);
 
   // Reposts join the All tab the way they do on web (Requests df517431): the
   // latest 50, each placed by when it was reposted, wearing a Repost chip.
@@ -376,13 +381,16 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
   const renderListItem = useCallback(
     ({ item, isVisible, isAutoplayActive }: InfiniteFeedRenderItemInfo) => (
       <View className="px-2">
-        {(item as any).isRepost ? (
+        {(item as any).isRepost && !cinematic ? (
           <View className="flex-row items-center gap-1.5 px-2 pt-2 pb-1">
             <Icon name="Repeat2" size={14} color="#9CA3AF" />
             <Text className="text-xs text-theme-neutrals-400">{t("feedCard.reposted", "Reposted")}</Text>
           </View>
         ) : null}
         <FeedCard
+          cinematic={cinematic}
+          // In the cinematic card the Reposted line sits inside the post, as on Home.
+          showRepostLabel={cinematic && !!(item as any).isRepost}
           item={item as UnifiedFeedItem}
           isVisible={isVisible}
           isAutoplayActive={isAutoplayActive}
@@ -390,15 +398,15 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
         />
       </View>
     ),
-    [onBeforeNavigate, t],
+    [onBeforeNavigate, t, cinematic],
   );
 
   // Held between renders: the list folds these into its header, and a new
   // element there rebuilt that header on every render of this tab (a tile
   // held, a drag saving, any change to the signed-in account).
   const loadingComponent = useMemo(
-    () => (isList ? <View className="px-2"><FeedCardSkeleton count={3} /></View> : <GridSkeleton />),
-    [isList],
+    () => (isList ? <View className="px-2">{cinematic ? <FeedCardSkeleton count={3} cinematic edgeInset={8} /> : <FeedCardSkeleton count={3} />}</View> : <GridSkeleton />),
+    [isList, cinematic],
   );
   const emptyComponent = useMemo(
     () => (

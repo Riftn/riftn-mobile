@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} mga post"
   },
   "settings": {
+    "christmasDecor": "Mga dekorasyong pamasko",
+    "christmasDecorDesc": "Mga pampaskong icon at ilaw hanggang 6 Enero",
     "doubleTapReactionDesc": "I-double tap ang post para ipadala ito. Pindutin nang matagal para pumili ng ibang reaksyon.",
     "doubleTapReaction": "Reaksyon sa double tap",
     "loginLook": {

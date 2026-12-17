@@ -3253,6 +3253,8 @@
     "postCount_other": "{{count}} پوسټونه"
   },
   "settings": {
+    "christmasDecor": "د کرسمس سينګار",
+    "christmasDecorDesc": "د جنورۍ تر ۶ پورې د جشن نښې او څراغونه",
     "doubleTapReactionDesc": "د دې لېږلو لپاره پر پوسټ دوه ځلي ټک وهئ. د بل غبرګون غوره کولو لپاره یې ونیسئ.",
     "doubleTapReaction": "د دوه ځلي ټکولو غبرګون",
     "glass": "د ګیلیکسي فولډ",

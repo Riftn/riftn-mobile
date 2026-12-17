@@ -3253,6 +3253,8 @@
     "postCount_other": "{{count}} ziņas"
   },
   "settings": {
+    "christmasDecor": "Ziemassvētku rotājumi",
+    "christmasDecorDesc": "Svētku ikonas un gaismiņas līdz 6. janvārim",
     "doubleTapReactionDesc": "Divreiz pieskarieties ierakstam, lai to nosūtītu. Turiet, lai izvēlētos citu reakciju.",
     "doubleTapReaction": "Reakcija ar dubultpieskārienu",
     "glass": "Stiklains",

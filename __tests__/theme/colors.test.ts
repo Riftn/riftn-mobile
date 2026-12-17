@@ -85,3 +85,11 @@ describe('mobile app themes', () => {
     expect(toastTheme.textStyle.color).toBe('#FFFFFF');
   });
 });
+
+it('isolates Immersive page and neutral colours from System', () => {
+  const palette = getThemeColors('immersive');
+  expect(palette).not.toBe(systemColors);
+  expect(palette.neutrals).not.toBe(systemColors.neutrals);
+  expect(palette.background).toBe('#000000');
+  expect(palette.neutrals[900]).toBe(palette.background);
+});

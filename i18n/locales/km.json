@@ -3253,6 +3253,8 @@
     "postCount_other": "ការបង្ហោះ {{count}}"
   },
   "settings": {
+    "christmasDecor": "ការតុបតែងបុណ្យណូអែល",
+    "christmasDecorDesc": "រូបតំណាង និងភ្លើងបុណ្យ រហូតដល់ថ្ងៃទី 6 ខែមករា",
     "doubleTapReactionDesc": "ចុចពីរដងលើការបង្ហោះ ដើម្បីផ្ញើវា។ ចុចឱ្យជាប់ ដើម្បីជ្រើសប្រតិកម្មផ្សេង។",
     "doubleTapReaction": "ប្រតិកម្មដោយចុចពីរដង",
     "tokenBalanceAmount": "{{amount}} តូខឹន",

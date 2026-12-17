@@ -3253,6 +3253,8 @@
     "postCount_other": "{{count}} ጽሑፋት"
   },
   "settings": {
+    "christmasDecor": "ናይ ልደት ኣስላሕታት",
+    "christmasDecorDesc": "ናይ በዓል ምልክታትን መብራህትን ክሳብ 6 ጃንዋሪ",
     "doubleTapReactionDesc": "እዚ ንምልኣኽ ኣብ ጽሑፍ ክልተ ግዜ ጠውቑ። ካልእ ግብረ-መልሲ ንምምራጽ ጠቒቕኩም ሓዙ።",
     "doubleTapReaction": "ግብረ-መልሲ ክልተ ግዜ ምጥዋቕ",
     "importDone": "{{followed}} ተኸቲልካ፣ {{blocked}} ዓጊትካ፣ {{folders}} ማህደራት ተፈጢሮም።",

@@ -3253,6 +3253,8 @@
     "postCount_other": "{{count}} টি পোস্ট"
   },
   "settings": {
+    "christmasDecor": "বড়দিনর সাজ",
+    "christmasDecorDesc": "৬ জানুয়ারি পইযন্ত উৎসবর আইকন আর বাত্তি",
     "doubleTapReactionDesc": "এটি পাঠাতে কোনো পোস্টে ডাবল ট্যাপ করুন। অন্য রিঅ্যাকশন বেছে নিতে চেপে ধরে রাখুন।",
     "doubleTapReaction": "ডাবল ট্যাপ রিঅ্যাকশন",
     "channelSpeedCount": "{{count}} চ্যানেলগুলি তাদের নিজস্ব গতিতে খেলে।",

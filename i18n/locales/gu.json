@@ -3275,6 +3275,8 @@
     "postCount_other": "{{count}} પોસ્ટ્સ"
   },
   "settings": {
+    "christmasDecor": "નાતાલની સજાવટ",
+    "christmasDecorDesc": "6 જાન્યુઆરી સુધી તહેવારના આઇકન અને લાઇટ્સ",
     "doubleTapReactionDesc": "આ મોકલવા માટે પોસ્ટ પર ડબલ ટૅપ કરો. બીજું રિએક્શન પસંદ કરવા દબાવી રાખો.",
     "doubleTapReaction": "ડબલ ટૅપ રિએક્શન",
     "glass": "ગ્લાસી",

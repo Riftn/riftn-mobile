@@ -344,6 +344,12 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
   useEffect(() => {
     if (hasError) { setIsBuffering(false); onError?.(new Error('Playback unavailable')); }
   }, [hasError, onError]);
+  // Belt and braces: should a live ever land on failed, start it again.
+  useEffect(() => {
+    if (!hasError || !liveMode) return;
+    const timer = setTimeout(() => { setPlayRequested(true); recovery.start(); }, 3000);
+    return () => clearTimeout(timer);
+  }, [hasError, liveMode, recovery]);
   const troubleRef = useRef(onPlaybackTrouble);
   troubleRef.current = onPlaybackTrouble;
   useEffect(() => {
@@ -996,8 +1002,8 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
         </View>
       )}
 
-      {/* Error state */}
-      {hasError && (
+      {/* Error state. A live never shows one: it keeps its ring and retries. */}
+      {hasError && !liveMode && (
         <View style={{ zIndex: 30 }} className="absolute inset-0 items-center justify-center dark-surface bg-black/80">
           <Pressable accessibilityRole="button" accessibilityLabel={t('player.retry')}
             className="items-center p-4" onPress={() => { setPlayRequested(true); recovery.start(); }}>

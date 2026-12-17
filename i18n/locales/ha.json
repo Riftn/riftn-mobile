@@ -3245,6 +3245,8 @@
     "postCount_other": "Sako {{count}}"
   },
   "settings": {
+    "christmasDecor": "Kayan adon Kirsimeti",
+    "christmasDecorDesc": "Gumakan biki da fitilu har zuwa 6 ga Janairu",
     "doubleTapReactionDesc": "Taɓa rubutu sau biyu don aika wannan. Riƙe don zaɓar wani martani.",
     "doubleTapReaction": "Martani da taɓa sau biyu",
     "glass": "Kamar gilashi",

@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} публикации"
   },
   "settings": {
+    "christmasDecor": "Коледна украса",
+    "christmasDecorDesc": "Празнични икони и светлини до 6 януари",
     "doubleTapReactionDesc": "Докоснете публикация два пъти, за да изпратите това. Задръжте, за да изберете друга реакция.",
     "doubleTapReaction": "Реакция с двойно докосване",
     "glass": "Стъклен",

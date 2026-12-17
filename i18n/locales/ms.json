@@ -3249,6 +3249,8 @@
     "postCount_other": "{{count}} siaran"
   },
   "settings": {
+    "christmasDecor": "Hiasan Krismas",
+    "christmasDecorDesc": "Ikon dan lampu perayaan hingga 6 Januari",
     "doubleTapReactionDesc": "Ketik dua kali hantaran untuk menghantar ini. Tahan untuk memilih reaksi lain.",
     "doubleTapReaction": "Reaksi ketik dua kali",
     "loginLook": {

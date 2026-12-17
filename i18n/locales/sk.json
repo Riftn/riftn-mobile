@@ -3257,6 +3257,8 @@
     "postCount_other": "{{count}} príspevkov"
   },
   "settings": {
+    "christmasDecor": "Vianočná výzdoba",
+    "christmasDecorDesc": "Sviatočné ikony a svetielka do 6. januára",
     "doubleTapReactionDesc": "Dvojitým ťuknutím na príspevok ju odošlete. Podržaním vyberiete inú reakciu.",
     "doubleTapReaction": "Reakcia dvojitým ťuknutím",
     "glass": "Sklovité",
