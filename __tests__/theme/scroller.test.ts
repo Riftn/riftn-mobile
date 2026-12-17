@@ -2,15 +2,16 @@ import { SCROLLER_COLORS, scrollerColor } from '../../theme/scrollerColors';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { isBuildingTheme } from '../../theme/buildingTheme';
-import { APP_THEMES } from '../../theme/colors';
+import { APP_THEMES, LIGHT_PAIRS, effectiveTheme, isLightChoice } from '../../theme/colors';
 import { getThemeSkin } from '../../theme/skins';
 import { themeAccent, tintSkin } from '../../theme/themeColor';
 
 it('groups Scroller and Immersive last in Settings and excludes both from setup', () => {
-  expect(APP_THEMES.slice(-2)).toEqual(['scroller', 'immersive']);
+  expect(APP_THEMES.slice(-3)).toEqual(['scroller', 'scroller-light', 'immersive']);
   const choices = APP_THEMES.filter(value => !isBuildingTheme(value));
   expect(choices).toContain('system');
   expect(choices).not.toContain('scroller');
+  expect(choices).not.toContain('scroller-light');
   expect(choices).not.toContain('immersive');
   expect(choices).not.toContain('colourful');
   const read = (file: string) => readFileSync(resolve(__dirname, '../..', file), 'utf8');
@@ -95,6 +96,16 @@ it('keeps selected menu tiles distinct at every Scroller accent', () => {
     expect(skin.card.backgroundColor).not.toBe(skin.page);
     expect(skin.stripActive.backgroundColor).not.toBe(skin.strip.backgroundColor);
   }
+});
+
+it('gives Scroller a light half and keeps the light toggle inside a theme', () => {
+  expect(effectiveTheme('scroller-light')).toBe('scroller');
+  expect(isLightChoice('scroller-light')).toBe(true);
+  expect(LIGHT_PAIRS).toEqual({ system: 'system-light', scroller: 'scroller-light' });
+  const read = (file: string) => readFileSync(resolve(__dirname, '../..', file), 'utf8');
+  const settings = read('screens/AccountSettingsScreen.tsx');
+  expect(settings).toContain('rightContent={canToggleMode ? (');
+  expect(settings).not.toContain('"system-light"');
 });
 
 it('uses the selected accent for tabs and search and a neutral surface after following', () => {
