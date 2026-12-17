@@ -77,7 +77,17 @@ jest.mock('react-native-reanimated', () => ({
   Easing: { bezier: jest.fn() }, interpolate: jest.fn(() => 0),
   useDerivedValue: (fn: () => unknown) => ({ value: fn() }),
   LinearTransition: { duration: () => ({ easing: () => undefined }) },
+  useReducedMotion: () => false,
 }));
+jest.mock('../../components/Home/MenuFrost', () => {
+  const R = jest.requireActual('react');
+  return {
+    __esModule: true, default: 'MenuFrost',
+    MenuFrostAccent: R.createContext(null),
+    frostKind: (theme: string, hasSkin: boolean) => (hasSkin ? (['winter', 'hazy', 'osaka', 'jungle'].includes(theme) ? theme : 'plain') : null),
+    frostControlFills: () => ({ idle: 'rgba(255,255,255,0.055)', active: 'rgba(200,215,235,0.16)' }),
+  };
+});
 jest.mock('../../components/common/Avatar', () => 'Avatar');
 jest.mock('expo-image', () => ({ Image: 'Image' }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
@@ -121,18 +131,27 @@ beforeEach(() => {
 });
 
 it.each(APP_THEMES)(
-  'opens %s with glass, the shared backdrop and no elevation shadow', (theme) => {
+  'opens %s with glass (frost on canvas themes) and no elevation shadow', (theme) => {
     mockTheme = theme;
     const close = jest.fn();
     const view = render(<AppDrawer visible onClose={close} />);
     const sheetStyle = Object.assign({}, ...view.getByTestId('app-menu-sheet').props.style.filter(Boolean));
     expect(sheetStyle).toMatchObject({ backgroundColor: 'transparent', elevation: 0, overflow: 'hidden' });
-    expect(view.UNSAFE_getByType(FrostedPill).props.tint).toBe(glassTint(getThemeSkin(theme)?.page ?? '#0B0B0E', 0.18));
-    // The dismiss target paints nothing itself; the shared backdrop inside it
-    // carries the blur and the scrim.
     const dismiss = view.getByLabelText('common.close');
     expect(Object.assign({}, ...dismiss.props.style)).toMatchObject({ backgroundColor: 'transparent' });
-    expect(view.UNSAFE_getByType('SheetBackdrop' as any)).toBeTruthy();
+    if (getThemeSkin(theme)) {
+      // Canvas themes: the sheet frosts over in its own material, no outline,
+      // and the page behind only gets a light veil.
+      expect(sheetStyle).toMatchObject({ borderWidth: 0 });
+      expect(view.UNSAFE_getByType('MenuFrost' as any)).toBeTruthy();
+      expect(view.UNSAFE_queryByType(FrostedPill)).toBeNull();
+      expect(view.UNSAFE_queryByType('SheetBackdrop' as any)).toBeNull();
+    } else {
+      expect(view.UNSAFE_getByType(FrostedPill).props.tint).toBe(glassTint('#0B0B0E', 0.18));
+      // The dismiss target paints nothing itself; the shared backdrop inside it
+      // carries the blur and the scrim.
+      expect(view.UNSAFE_getByType('SheetBackdrop' as any)).toBeTruthy();
+    }
     fireEvent.press(dismiss);
     expect(close).toHaveBeenCalledTimes(1);
   },
