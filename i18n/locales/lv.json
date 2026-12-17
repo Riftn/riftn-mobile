@@ -3252,6 +3252,8 @@
     "postCount_other": "{{count}} ziņas"
   },
   "settings": {
+    "doubleTapReactionDesc": "Divreiz pieskarieties ierakstam, lai to nosūtītu. Turiet, lai izvēlētos citu reakciju.",
+    "doubleTapReaction": "Reakcija ar dubultpieskārienu",
     "glass": "Stiklains",
     "shortsEnabled": "Šorti",
     "shortsEnabledDesc": "Parādiet cilni Shorts feed (Šortu plūsma) un Shorts carousels (Šortu karuseļi) sākuma ekrānā",
@@ -8397,6 +8399,7 @@
     "failed": "Neizdevās mainīt kontu. Pārbaudi privāto atslēgu un mēģini vēlreiz."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Neizdevās nosūtīt šo Signal Flare", "tooManyRunning": "Vienlaikus varat izmantot vai rindā turēt līdz {{max}} pastiprinājumiem", "matureBlocked": "Ierakstus pieaugušajiem nevar pastiprināt publiskajā plūsmā", "ownPostsOnly": "Varat pastiprināt tikai savus ierakstus", "publicOnly": "Pastiprināt var tikai publiskus ierakstus", "postUnavailable": "Šis ieraksts nav pieejams", "notAvailable": "Šī superspēja vēl nav pieejama", "unlocksAt": "{{power}} tiek atbloķēts līmenī {{tier}}", "needsBadge": "SuperPowers nepieciešama staking nozīmīte. Iesaistiet žetonus, lai tos atbloķētu.", "notificationNoSchedule": "Paziņojumu spējas tiek nosūtītas uzreiz, un tās nevar ieplānot", "boostsUsedUp": "Šajā ciklā esat izmantojis visus {{total}} pastiprinājumus. Vairāk {{date}}.", "flaresUsedUp": "Šajā ciklā esat izmantojis visus {{total}} Signal Flare. Vairāk {{date}}.", "flareAlreadySent": "Šim ierakstam jau esat nosūtījis flare", "flareCooldown": "Vienu Signal Flare varat sūtīt reizi 24 stundās"},
     "homePost": "Tērē to no sava ieraksta — opciju lapa, tad Pastiprināt.",
     "homeGift": "Tērē to kāda cita ierakstā — opciju lapa, tad Pastiprināt.",
     "homeComment": "Tērē to savā komentārā, kāda cita pavedienā.",
@@ -8812,6 +8815,9 @@
     "displayNameHint": "Tavs publiskais vārds profilā. Nav obligāts — atstāj tukšu, lai izmantotu savu lietotājvārdu."
   },
   "events": {
+    "coverUploadFailed": "Neizdevās augšupielādēt attēlu. Izmēģiniet citu vai noņemiet to.",
+    "removeCover": "Noņemt attēlu",
+    "changeCover": "Mainīt attēlu",
     "deleteConfirmBody": "Tādējādi pasākums, tā viesu saraksts un tērzēšana tiek noņemta visiem. To nevar atsaukt.",
     "deleteConfirmTitle": "Dzēst šo pasākumu?",
     "youreApproved": "Jums ir atļauja",
@@ -16452,6 +16458,7 @@
     "theirMessages": "Viņu ziņojumi"
   },
   "chatTextSize": {
+    "preview": "Sveiki!",
     "title": "Teksta lielums",
     "default": "Noklusējuma",
     "larger": "Lielāks",

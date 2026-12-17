@@ -3164,6 +3164,8 @@
     "postCount_other": "{{count}} postagens"
   },
   "settings": {
+    "doubleTapReactionDesc": "Toque duas vezes em uma publicação para enviá-la. Segure para escolher outra reação.",
+    "doubleTapReaction": "Reação com toque duplo",
     "loginLook": {
       "title": "Tela de login",
       "desc": "Como o logo e o slogan da Riftn se movem na tela de login neste dispositivo.",
@@ -8392,6 +8394,7 @@
     "failed": "Não foi possível trocar de conta. Verifique a chave privada e tente novamente."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Não foi possível enviar esse Signal Flare", "tooManyRunning": "Você pode ter {{max}} impulsos ativos ou na fila ao mesmo tempo", "matureBlocked": "Posts adultos não podem ser impulsionados no feed público", "ownPostsOnly": "Você só pode impulsionar seus próprios posts", "publicOnly": "Só posts públicos podem ser impulsionados", "postUnavailable": "Esse post não está disponível", "notAvailable": "Esse superpoder ainda não está disponível", "unlocksAt": "{{power}} é desbloqueado em {{tier}}", "needsBadge": "Os SuperPowers precisam de um selo de staking. Faça staking de tokens para desbloqueá-los.", "notificationNoSchedule": "Poderes de notificação são enviados na hora e não podem ser agendados", "boostsUsedUp": "Você usou todos os seus {{total}} impulsos deste ciclo. Mais em {{date}}.", "flaresUsedUp": "Você usou todos os seus {{total}} Signal Flares deste ciclo. Mais em {{date}}.", "flareAlreadySent": "Você já enviou um flare para esse post", "flareCooldown": "Você pode enviar um Signal Flare a cada 24 horas"},
     "homePost": "Gaste-o de uma das suas próprias publicações — a folha de opções, depois Impulsionar.",
     "homeGift": "Gaste-o numa publicação de outra pessoa — a folha de opções, depois Impulsionar.",
     "homeComment": "Gaste-o no seu próprio comentário, num tópico de outra pessoa.",
@@ -8807,6 +8810,9 @@
     "displayNameHint": "Seu nome público exibido no perfil. Opcional — deixe em branco para usar seu nome de usuário."
   },
   "events": {
+    "coverUploadFailed": "Não foi possível enviar a imagem. Tente outra ou remova-a.",
+    "removeCover": "Remover imagem",
+    "changeCover": "Alterar imagem",
     "deleteConfirmBody": "Isso remove o evento, a lista de convidados e o chat para todos. Não pode ser desfeito.",
     "deleteConfirmTitle": "Eliminar este evento?",
     "youreApproved": "Você foi aprovado",
@@ -16846,6 +16852,7 @@
     "openToUnlock": "Abrir para desbloquear"
   },
   "chatTextSize": {
+    "preview": "Olá!",
     "title": "Tamanho do texto",
     "small": "Pequeno",
     "default": "Padrão",

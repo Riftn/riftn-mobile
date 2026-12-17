@@ -2048,6 +2048,8 @@
     "postCount_other": "{{count}} publications"
   },
   "settings": {
+    "doubleTapReactionDesc": "Appuyez deux fois sur une publication pour l'envoyer. Maintenez pour choisir une autre réaction.",
+    "doubleTapReaction": "Réaction par double appui",
     "cacheCleared": "Cache vidé. Réessayez.",
     "clearCache": "Vider le cache",
     "walletScreenLockActive": "Ce portefeuille utilise le verrouillage de l'écran de votre téléphone. Ajoutez une empreinte ou la reconnaissance faciale dans les réglages pour utiliser la biométrie.",
@@ -7826,6 +7828,7 @@
     "failed": "Impossible de changer de compte. Vérifiez la clé privée et réessayez."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Impossible d'envoyer ce Signal Flare", "tooManyRunning": "Vous pouvez avoir {{max}} boosts actifs ou en file d'attente à la fois", "matureBlocked": "Les publications pour adultes ne peuvent pas être boostées dans le fil public", "ownPostsOnly": "Vous ne pouvez booster que vos propres publications", "publicOnly": "Seules les publications publiques peuvent être boostées", "postUnavailable": "Cette publication n'est pas disponible", "notAvailable": "Ce superpouvoir n'est pas encore disponible", "unlocksAt": "{{power}} se débloque au niveau {{tier}}", "needsBadge": "Les SuperPowers nécessitent un badge de staking. Stakez des tokens pour les débloquer.", "notificationNoSchedule": "Les pouvoirs de notification sont envoyés immédiatement et ne peuvent pas être programmés", "boostsUsedUp": "Vous avez utilisé vos {{total}} boosts de ce cycle. Prochains le {{date}}.", "flaresUsedUp": "Vous avez utilisé vos {{total}} Signal Flares de ce cycle. Prochains le {{date}}.", "flareAlreadySent": "Vous avez déjà envoyé un flare pour cette publication", "flareCooldown": "Vous pouvez envoyer un Signal Flare toutes les 24 heures"},
     "homePost": "Dépensez-le à partir de l'une de vos propres publications — la feuille d'options, puis Boost.",
     "homeGift": "Dépensez-le sur la publication de quelqu'un d'autre — la feuille d'options, puis Boost.",
     "homeComment": "Dépensez-le sur votre propre commentaire, dans le fil de discussion de quelqu'un d'autre.",
@@ -8416,6 +8419,9 @@
     "displayNameHint": "Votre nom public sur votre profil. Facultatif — laissez-le vide pour utiliser votre nom d'utilisateur."
   },
   "events": {
+    "coverUploadFailed": "Impossible d'importer l'image. Essayez-en une autre ou supprimez-la.",
+    "removeCover": "Supprimer l'image",
+    "changeCover": "Changer l'image",
     "deleteConfirmBody": "Cela supprime l'événement, sa liste d'invités et son chat pour tout le monde. Cette action est irréversible.",
     "deleteConfirmTitle": "Supprimer cet événement ?",
     "youreApproved": "Vous êtes approuvé",
@@ -19624,6 +19630,7 @@
     "neverLink": "L'équipe Riftn ne vous enverra jamais de lien en message privé pour réparer votre profil ou votre portefeuille. N'ouvrez aucun lien, ne connectez pas votre portefeuille et ne signez rien. Bloquez et signalez ce compte."
   },
   "chatTextSize": {
+    "preview": "Salut !",
     "title": "Taille du texte",
     "small": "Petit",
     "default": "Par défaut",

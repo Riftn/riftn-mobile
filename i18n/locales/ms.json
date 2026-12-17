@@ -3248,6 +3248,8 @@
     "postCount_other": "{{count}} siaran"
   },
   "settings": {
+    "doubleTapReactionDesc": "Ketik dua kali hantaran untuk menghantar ini. Tahan untuk memilih reaksi lain.",
+    "doubleTapReaction": "Reaksi ketik dua kali",
     "loginLook": {
       "title": "Skrin log masuk",
       "desc": "Cara logo dan slogan Riftn bergerak pada skrin log masuk di peranti ini.",
@@ -8655,6 +8657,7 @@
     "failed": "Tidak dapat menukar akaun. Sila semak kunci peribadi dan cuba lagi."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Tidak dapat menghantar Signal Flare itu", "tooManyRunning": "Anda boleh ada {{max}} boost berjalan atau dalam baris gilir serentak", "matureBlocked": "Siaran dewasa tidak boleh di-boost ke suapan awam", "ownPostsOnly": "Anda hanya boleh boost siaran anda sendiri", "publicOnly": "Hanya siaran awam boleh di-boost", "postUnavailable": "Siaran itu tidak tersedia", "notAvailable": "Kuasa luar biasa itu belum tersedia", "unlocksAt": "{{power}} dibuka pada {{tier}}", "needsBadge": "SuperPowers memerlukan lencana staking. Stake token untuk membukanya.", "notificationNoSchedule": "Kuasa pemberitahuan dihantar serta-merta dan tidak boleh dijadualkan", "boostsUsedUp": "Anda telah menggunakan semua {{total}} boost kitaran ini. Lagi pada {{date}}.", "flaresUsedUp": "Anda telah menggunakan semua {{total}} Signal Flare kitaran ini. Lagi pada {{date}}.", "flareAlreadySent": "Anda sudah menghantar flare untuk siaran itu", "flareCooldown": "Anda boleh menghantar satu Signal Flare setiap 24 jam"},
     "homePost": "Belanjakan daripada salah satu siaran anda sendiri — helaian pilihan, kemudian Tingkatkan.",
     "homeGift": "Belanjakan pada siaran orang lain — helaian pilihan, kemudian Tingkatkan.",
     "homeComment": "Belanjakan pada ulasan anda sendiri, dalam benang orang lain.",
@@ -9070,6 +9073,9 @@
     "displayNameHint": "Nama awam anda yang dipaparkan pada profil. Pilihan — biarkan kosong untuk menggunakan nama pengguna anda."
   },
   "events": {
+    "coverUploadFailed": "Gambar tidak dapat dimuat naik. Cuba yang lain atau buangkannya.",
+    "removeCover": "Buang gambar",
+    "changeCover": "Tukar gambar",
     "deleteConfirmBody": "Ini membuang acara, senarai tetamu dan sembangnya untuk semua orang. Ia tidak boleh dibatalkan.",
     "deleteConfirmTitle": "Hapuskan acara ini?",
     "youreApproved": "Anda telah diluluskan",
@@ -16715,6 +16721,7 @@
     "theirMessages": "Mesej mereka"
   },
   "chatTextSize": {
+    "preview": "Helo!",
     "title": "Saiz teks",
     "default": "Lalai",
     "larger": "Lebih besar",

@@ -3208,6 +3208,8 @@
     "postCount_other": "{{count}} Beiträge"
   },
   "settings": {
+    "doubleTapReactionDesc": "Einen Beitrag doppelt antippen, um sie zu senden. Gedrückt halten, um eine andere Reaktion zu wählen.",
+    "doubleTapReaction": "Reaktion per Doppeltippen",
     "loginLook": {
       "title": "Anmeldebildschirm",
       "desc": "Wie sich das Riftn-Logo und der Slogan auf dem Anmeldebildschirm dieses Geräts bewegen.",
@@ -8431,6 +8433,7 @@
     "failed": "Konten konnten nicht gewechselt werden. Bitte prüfe den privaten Schlüssel und versuche es erneut."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Dieser Signal Flare konnte nicht gesendet werden", "tooManyRunning": "Du kannst {{max}} Boosts gleichzeitig laufen oder in der Warteschlange haben", "matureBlocked": "Beiträge für Erwachsene können nicht in den öffentlichen Feed geboostet werden", "ownPostsOnly": "Du kannst nur deine eigenen Beiträge boosten", "publicOnly": "Nur öffentliche Beiträge können geboostet werden", "postUnavailable": "Dieser Beitrag ist nicht verfügbar", "notAvailable": "Diese Superpower ist noch nicht verfügbar", "unlocksAt": "{{power}} wird bei {{tier}} freigeschaltet", "needsBadge": "SuperPowers benötigen ein Staking-Badge. Stake Token, um sie freizuschalten.", "notificationNoSchedule": "Benachrichtigungs-Powers werden sofort gesendet und können nicht geplant werden", "boostsUsedUp": "Du hast alle {{total}} Boosts in diesem Zyklus verbraucht. Neue am {{date}}.", "flaresUsedUp": "Du hast alle {{total}} Signal Flares in diesem Zyklus verbraucht. Neue am {{date}}.", "flareAlreadySent": "Du hast für diesen Beitrag bereits einen Flare gesendet", "flareCooldown": "Du kannst alle 24 Stunden einen Signal Flare senden"},
     "homePost": "Gib es von einem deiner eigenen Beiträge aus – das Optionsmenü, dann „Boost“.",
     "homeGift": "Gib es für den Beitrag von jemand anderem aus – das Optionsmenü, dann „Boost“.",
     "homeComment": "Gib es für deinen eigenen Kommentar in einem Thread von jemand anderem aus.",
@@ -8846,6 +8849,9 @@
     "displayNameHint": "Dein öffentlicher Name in deinem Profil. Optional — lass das Feld leer, um deinen Benutzernamen zu verwenden."
   },
   "events": {
+    "coverUploadFailed": "Das Bild konnte nicht hochgeladen werden. Versuch ein anderes oder entferne es.",
+    "removeCover": "Bild entfernen",
+    "changeCover": "Bild ändern",
     "deleteConfirmBody": "Dadurch werden das Ereignis, seine Gästeliste und sein Chat für alle entfernt. Es kann nicht rückgängig gemacht werden.",
     "deleteConfirmTitle": "Dieses Ereignis löschen?",
     "youreApproved": "Sie sind genehmigt",
@@ -16453,6 +16459,7 @@
     "openToUnlock": "Zum Freischalten öffnen"
   },
   "chatTextSize": {
+    "preview": "Hallo!",
     "title": "Textgröße",
     "small": "Klein",
     "default": "Standard",

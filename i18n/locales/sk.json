@@ -3256,6 +3256,8 @@
     "postCount_other": "{{count}} príspevkov"
   },
   "settings": {
+    "doubleTapReactionDesc": "Dvojitým ťuknutím na príspevok ju odošlete. Podržaním vyberiete inú reakciu.",
+    "doubleTapReaction": "Reakcia dvojitým ťuknutím",
     "glass": "Sklovité",
     "shortsEnabled": "Šorty",
     "shortsEnabledDesc": "Zobraziť kartu Shorts feed a Shorts carousels na Home.",
@@ -8503,6 +8505,7 @@
     "failed": "Účet sa nepodarilo prepnúť. Skontrolujte súkromný kľúč a skúste to znova."
   },
   "superpowers": {
+    "errors": {"flareFailed": "Tento Signal Flare sa nepodarilo odoslať", "tooManyRunning": "Naraz môžete mať spustených alebo v poradí až {{max}} boostov", "matureBlocked": "Príspevky pre dospelých sa nedajú boostovať do verejného feedu", "ownPostsOnly": "Boostovať môžete len vlastné príspevky", "publicOnly": "Boostovať sa dajú len verejné príspevky", "postUnavailable": "Tento príspevok nie je dostupný", "notAvailable": "Táto superschopnosť zatiaľ nie je dostupná", "unlocksAt": "{{power}} sa odomyká na úrovni {{tier}}", "needsBadge": "SuperPowers vyžadujú stakingový odznak. Odomknite ich stakovaním tokenov.", "notificationNoSchedule": "Notifikačné schopnosti sa odosielajú okamžite a nedajú sa naplánovať", "boostsUsedUp": "V tomto cykle ste minuli všetky boosty ({{total}}). Ďalšie {{date}}.", "flaresUsedUp": "V tomto cykle ste minuli všetky Signal Flares ({{total}}). Ďalšie {{date}}.", "flareAlreadySent": "Pre tento príspevok ste už flare poslali", "flareCooldown": "Signal Flare môžete poslať raz za 24 hodín"},
     "homePost": "Použite ho z vášho vlastného príspevku — možnosti, potom Zvýrazniť.",
     "homeGift": "Použite ho na príspevok niekoho iného — možnosti, potom Zvýrazniť.",
     "homeComment": "Použite ho na vlastný komentár v cudzej téme.",
@@ -8918,6 +8921,9 @@
     "displayNameHint": "Vaše verejné meno v profile. Nepovinné — ak ho necháte prázdne, použije sa vaše používateľské meno."
   },
   "events": {
+    "coverUploadFailed": "Obrázok sa nepodarilo nahrať. Skúste iný alebo ho odstráňte.",
+    "removeCover": "Odstrániť obrázok",
+    "changeCover": "Zmeniť obrázok",
     "deleteConfirmBody": "Tým sa odstráni udalosť, jej zoznam hostí a chat pre všetkých. Nedá sa vrátiť späť.",
     "deleteConfirmTitle": "Odstrániť túto udalosť?",
     "youreApproved": "Bolo schválené",
@@ -16619,6 +16625,7 @@
     "theirMessages": "Ich správy"
   },
   "chatTextSize": {
+    "preview": "Ahoj!",
     "title": "Veľkosť textu",
     "default": "Predvolené",
     "larger": "Väčšie",

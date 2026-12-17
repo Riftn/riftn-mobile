@@ -12,6 +12,7 @@ import { GestureDetector, type NativeGesture } from 'react-native-gesture-handle
 import ContainedFeedImage from './ContainedFeedImage';
 import { galleryDrawnSlides } from '../../libs/gallery-window';
 import PostTapSurface from './PostTapSurface';
+import type { TapBurstReaction } from '../../libs/tap-reaction-layer';
 
 type Frame = { x: number; width: number };
 
@@ -63,7 +64,7 @@ function FeedImageGallery({ images, width, fallbackWidth, active, prioritizeMedi
   prioritizeMedia: boolean;
   onLayout: (event: LayoutChangeEvent) => void;
   onImagePress: (index: number) => void;
-  onReaction: (reaction: 'like' | 'love') => void;
+  onReaction: (reaction: TapBurstReaction) => void;
   /** Post page: square corners and the taller 80%-of-screen cap. */
   postPage?: boolean;
 }) {
