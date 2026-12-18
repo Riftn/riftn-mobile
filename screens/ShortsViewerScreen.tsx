@@ -2762,7 +2762,13 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
       )}
       <ActionButton side={side} icon="Bookmark" label={formatCompactNumber(saveCount)} active={isSaved} onPress={onSave} onLongPress={onFeedMenu} pagerGesture={pagerGesture}
         accessibilityLabel={isSaved ? t("postOptions.removeBookmark", "Remove bookmark") : t("postOptions.bookmark", "Bookmark")} />
-      {!onFeedMenu && <ActionButton side={side} icon="Ellipsis" onPress={onMore} pagerGesture={pagerGesture}
+      {/* On the side rail the view count sits under the bookmark, where the
+          three dots were; the dots move to the top-right corner. */}
+      {side ? (
+        <ActionButton side={side} icon="Eye" label={formatCompactNumber(views)} pagerGesture={pagerGesture}
+          onPress={() => navigation.navigate(ScreenNames.PostInfo, { tokenId: String(tokenId) })}
+          onLongPress={onFeedMenu} accessibilityLabel={t("postInfo.title", "Post info")} />
+      ) : !onFeedMenu && <ActionButton side={side} icon="Ellipsis" onPress={onMore} pagerGesture={pagerGesture}
         accessibilityLabel={t("player.moreOptions")} />}
       {scroller && !!photoSongUrl && isActive && (
         <Pressable accessibilityRole="button"
@@ -3194,7 +3200,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
                     <Icon name="Plus" size={18} color="#000" />
                   </Pressable>
                 )}
-                {(!scroller || onFeedMenu) && <View style={styles.viewCount}>
+                {!side && (!scroller || onFeedMenu) && <View style={styles.viewCount}>
                     <Icon name="Eye" size={16} color={ICON_COLOR} strokeWidth={1.8} />
                     <Text style={styles.actionCount} numberOfLines={1}>{formatCompactNumber(views)}</Text>
                   </View>}
@@ -4594,6 +4600,15 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
               <Icon name={activeWatch ? "X" : "ArrowLeft"} size={24} color="#fff" />
             </Pressable>
           </ChromeTouchTarget>}
+          {/* With the side rail the three dots live up here, top right. */}
+          {!home && preferSide && !isLiveSlide(activeItem) && (
+            <ChromeTouchTarget>
+              <Pressable onPress={openOptions} hitSlop={CHROME_HIT_SLOP} style={styles.backButton}
+                accessibilityLabel={t("player.moreOptions")} testID="viewer-more-top">
+                <Icon name="Ellipsis" size={24} color="#fff" />
+              </Pressable>
+            </ChromeTouchTarget>
+          )}
 
         </View>
 
