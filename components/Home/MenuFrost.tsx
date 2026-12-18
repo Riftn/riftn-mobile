@@ -36,7 +36,7 @@ export const MenuFrostAccent = createContext<{ idle: string; active: string } | 
 
 export function frostKind(theme: AppThemeName, hasSkin: boolean): FrostKind | null {
   if (!hasSkin) return null;
-  return theme === "winter" || theme === "hazy" || theme === "osaka" || theme === "jungle" ? theme : "plain";
+  return theme === "hazy" || theme === "osaka" || theme === "jungle" ? theme : "plain";
 }
 
 const ACCENT: Record<Exclude<FrostKind, "plain">, [RGB, RGB]> = {

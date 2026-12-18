@@ -22,6 +22,7 @@ import { useSyncExternalStore } from 'react';
  */
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Platform } from "react-native";
 
 /** Web's localStorage key, verbatim. */
 const STORAGE_KEY = "video-preferences";
@@ -212,3 +213,24 @@ export function setCreatorPlaybackRates(rates: Record<string, number>) {
 
 const subscribeVolume = (fn: () => void) => { volumeListeners.add(fn); return () => volumeListeners.delete(fn); };
 export const useMediaVolume = () => useSyncExternalStore(subscribeVolume, getVolume, () => DEFAULTS.volume);
+
+/**
+ * 3x and 4x come after a player's own top speed, for skimming. The player plays
+ * the same file faster, so nothing extra is streamed.
+ *
+ * iOS plays our HLS ladders through AVPlayer, which only plays a stream past 2x
+ * when it carries an I-frame playlist, and ours do not: there it stutters or
+ * stops. iPhone and iPad stay on the ladder they had.
+ */
+export const FAST_PLAYBACK_RATES = [3, 4] as const;
+
+/** A player's speed ladder with the fast speeds this device can really play. */
+export function withFastRates(ladder: readonly number[]): readonly number[] {
+  return Platform.OS === "ios" ? ladder : [...ladder, ...FAST_PLAYBACK_RATES];
+}
+
+/** The speed after `current` on a player's ladder, wrapping back to the first. */
+export function nextPlaybackRate(ladder: readonly number[], current: number): number {
+  const rates = withFastRates(ladder);
+  return rates[(rates.indexOf(current) + 1) % rates.length];
+}
