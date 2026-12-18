@@ -36,6 +36,7 @@ import Animated, {
   runOnJS,
 } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { chatDoubleTapEmoji } from "../../libs/tap-reaction-layer";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Avatar from "../common/Avatar";
@@ -484,8 +485,9 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   const canDoubleTap = !isMine && !!myAddress && !!onToggleReaction
     && msgType === "msg" && hasText && !isCallMsg && !message.undecryptable
     && !optimistic._optimistic && !optimistic._tempId && !isUploading && !isUploadFailed;
+  // Sends the double tap reaction picked in Settings > Appearance (the heart by default).
   const addHeart = useCallback(() => {
-    onToggleReaction?.(message, "❤️", true);
+    onToggleReaction?.(message, chatDoubleTapEmoji(), true);
   }, [message, onToggleReaction]);
   const doubleTap = useMemo(() => Gesture.Tap()
     .enabled(canDoubleTap)
