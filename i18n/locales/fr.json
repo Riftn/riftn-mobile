@@ -495,6 +495,7 @@
   },
   "comparison": {
     "rewardsGuide": "Comparer les revenus sur Riftn, Hive Blog et 3Speak",
+    "paymentGuide": "Comparer les frais sur les pourboires et les abonnements",
     "timelineGuide": "Trouver un fil chronologique",
     "sortBy": "Trier par",
     "sortCategory": "Catégorie",
@@ -18232,7 +18233,7 @@
     "520cf6869b44": "Un identifiant unique pour toute transaction en chaîne. Ouvrez-le pour afficher les détails complets de la transaction sur un explorateur de chaînes de blocs.",
     "e17602050e02": "Les médias sociaux Nous",
     "e7d407e4fdfa": "Tous méritent",
-    "00d9b35a823e": "Monétisez instantanément, ne soyez jamais déplatformé, conservez jusqu'à 99 % des revenus et créez librement, sans censure ni manipulation de plateforme.",
+    "00d9b35a823e": "Démarrez gratuitement sans portefeuille. Choisissez Riftn pour diffuser avec paiement intégré ou Lens pour créer votre application. Sur les pourboires, abonnements et paiements à la séance éligibles, les frais standard de 10 % vous laissent 90 %. Au niveau Megalodon, les frais de 1 % vous laissent 99 % avant les autres coûts. Les 20 % de parrainage concernent séparément les activités éligibles.",
     "f2646a4f3723": "L'application",
     "91dbe5bafcdc": "Aucun algorithme qui favorise un côté de l'argument. Tout le monde est amplifié de manière égale et équitable avec du code open source.",
     "91e1d9085ab8": "Tout vous appartiendra,",
