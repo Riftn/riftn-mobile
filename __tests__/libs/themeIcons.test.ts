@@ -10,8 +10,10 @@ it('uses the transparent power artwork in the same active theme pack', () => {
 it('requests the active raster family with one shared cache revision', () => {
   for (const theme of APP_THEMES) {
     for (const key of ['home', 'usernames', 'tv', 'accounts', 'arcade', 'fractions', 'staking', 'command', 'superpowers', 'paint']) {
-      const vector = theme === 'glass' || theme === 'immersive';
-      expect(themeIconUrl(theme, key)).toContain(`/theme-icons/${theme === 'scroller' ? 'minimal' : theme === 'scroller-light' ? 'light' : theme === 'system-light' ? 'system' : theme}/${key}.${vector ? 'svg' : 'webp'}?v=${THEME_ICON_REVISION}`);
+      const vector = theme === 'glass';
+      const pack = theme === 'scroller' ? 'minimal' : theme === 'scroller-light' ? 'light'
+        : theme === 'system-light' || theme === 'immersive' ? 'system' : theme;
+      expect(themeIconUrl(theme, key)).toContain(`/theme-icons/${pack}/${key}.${vector ? 'svg' : 'webp'}?v=${THEME_ICON_REVISION}`);
     }
   }
 });

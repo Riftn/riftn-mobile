@@ -20,7 +20,7 @@ import type { ReelStill } from "../../libs/profileReel";
 import { postBgFromStored, postBgFromToken } from "../../libs/postBackgrounds";
 import { POST_BG_INK, PostBgLayer } from "../Profile/PostBackground";
 import ComicDeck from "../Home/ComicDeck";
-import { Ionicons } from "@expo/vector-icons";
+import MediaActionIcon from "../ui/MediaActionIcon";
 import { CHROME_RADIUS, CHROME_SIZE, ChromeFill, EDGE, TEXT_SHADOW } from "../common/ViewerChrome";
 import { parseTextToSegments } from "../Home/FeedCaption";
 import CashtagSheet from "../Home/CashtagSheet";
@@ -346,7 +346,7 @@ function LockedSlide({ still, onOpenPost }: Props) {
   return (
     <View style={[StyleSheet.absoluteFill, styles.center, { backgroundColor: "#0a0a0d" }]}>
       {still.cover ? <Image source={{ uri: still.cover }} style={[StyleSheet.absoluteFill, { opacity: 0.6 }]} blurRadius={40} contentFit="cover" /> : null}
-      <View style={styles.lockBadge} className="dark-surface"><ChromeFill top radius={16} /><Ionicons name="lock-closed" size={24} color="#fff" /></View>
+      <View style={styles.lockBadge} className="dark-surface"><ChromeFill top radius={16} /><MediaActionIcon name="lock-closed" size={24} color="#fff" /></View>
       <Text style={styles.lockText}>{t("profile.lockedPost", "Locked post")}</Text>
       <View style={{ marginTop: 16 }}>
         <ChromePill label={t("reel.openToUnlock", "Open to unlock")} onPress={onOpenPost} />
