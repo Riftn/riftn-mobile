@@ -551,9 +551,9 @@ function StandardHomeScreen() {
   const homeSlotPostType = useMemo<FeedPostType | undefined>(
     () =>
       ALL_TAB_ORDER.includes(filters.postType as TabKey)
-        ? undefined
+        ? (island ? "video" : undefined)
         : ((namedFeedFor(filters.postType)?.apiPostType ?? filters.postType) as FeedPostType),
-    [filters.postType],
+    [filters.postType, island],
   );
 
   // Each feed list has a hard-wired postType and its own stable query key.
@@ -1200,18 +1200,14 @@ function StandardHomeScreen() {
   } : null), [showFilterDrawer, drawerOnTab, filterLineItems, activePresetName, handleFilterPress, clearAllFilters, onlyTag, tagFollow.isSignedIn, tagFollow.following, tagFollow.pending, tagFollow.toggle]);
   // The drawer floats over the top of the feed; the feed leaves it room so the
   // first post sits the usual 12pt under it.
-  const feedHeader = useMemo(
-    () =>
-      showFilterDrawer ? (
-        <>
-          <View testID="feed-drawer-room" style={{ height: CHIP_HEIGHT }} />
-          {LIVE_STAGES_HEADER}
-        </>
-      ) : (
-        LIVE_STAGES_HEADER
-      ),
-    [showFilterDrawer],
-  );
+  // Keep the first frame directly under the topic row. Moments remain
+  // available on the image and text feeds, including their create shortcut.
+  const feedHeader = useMemo(() => (
+    <>
+      {showFilterDrawer && <View testID="feed-drawer-room" style={{ height: CHIP_HEIGHT }} />}
+      {LIVE_STAGES_HEADER}
+    </>
+  ), [showFilterDrawer]);
 
   const handleRefresh = useCallback(() => {
     showHeader();
@@ -1531,7 +1527,7 @@ function StandardHomeScreen() {
         showBoostSlot={feedType === "all" && !namedFeedFor(filters.postType)}
         // Home's View row: Posts, List or Grid (libs/feedViewMode).
         viewModeTab={feedType === "all" ? "home" : undefined}
-        headerComponent={feedHeader}
+        headerComponent={island && feedType === "all" ? (showFilterDrawer ? <View style={{ height: CHIP_HEIGHT }} /> : undefined) : feedHeader}
       />
     );
   };

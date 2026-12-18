@@ -43,6 +43,8 @@ import { CF_CARD, GradientFill, useColourful } from "../DM/ColourfulChat";
 import TotalReachPill from "../Profile/TotalReachPill";
 import ProfileLinksPill from "../Profile/ProfileLinksPill";
 import { useAppTheme } from "../../context/ThemeContext";
+import MediaProfileSummary from "../Profile/MediaProfileSummary";
+import { likesReceivedOf } from "../Profile/useProfileDislikesCount";
 import { useCinematicPhone } from "../../hooks/useCinematicPhone";
 import { useLiveTarget } from "../../hooks/useIsUserLive";
 import { openLiveTarget } from "../../libs/openLiveTarget";
@@ -174,7 +176,12 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
 }) => {
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
-  const { isMinimal, skin, colors } = useAppTheme();
+  const { theme, isMinimal, skin, colors } = useAppTheme();
+  const centered = theme === "scroller";
+  const media = centered || theme === "immersive";
+  const faceRadius = media ? PROFILE_AVATAR_SIZE / 2 : PROFILE_AVATAR_RADIUS;
+  const [expanded, setExpanded] = React.useState(false);
+  React.useEffect(() => setExpanded(false), [theme, address]);
   const colourful = useColourful();
   const coverHidden = useProfileCoverHidden();
   const avatarPop = useProfileAvatarPop();
@@ -245,7 +252,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   // 1px outline (s.minimalBtn), and grows the box to 44pt so the tap target
   // does not shrink with the slab.
   // Colourful: the round actions are indigo glass with a violet rim, not grey.
-  const glassLayers = colourful ? (
+  const glassLayers = media ? null : colourful ? (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.cfGlass]}>
       <GradientFill colors={CF_CARD} down />
     </View>
@@ -258,7 +265,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
       <View style={[StyleSheet.absoluteFill, s.glassOverlay]} />
     </>
   );
-  const btn = isMinimal ? [s.glassBtn, s.minimalBtn] : [s.glassBtn, skin?.centre];
+  const btn = media ? [s.glassBtn, { backgroundColor: "#27272a", borderRadius: centered ? 9 : 20 }] : isMinimal ? [s.glassBtn, s.minimalBtn] : [s.glassBtn, skin?.centre];
 
   const followingItem = stats?.find((s) => s.key === "following");
   const followersItem = stats?.find((s) => s.key === "followers");
@@ -292,7 +299,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
         disabled={disabled}
         accessibilityState={{ disabled, busy: followLoading }}
         activeOpacity={0.7}
-        style={[btn, gradientFollow && s.cfFollow, disabled && { opacity: followLoading ? 0.6 : 0.4 }]}
+        style={[btn, media && !isFollowing && !isFollowRequestPending && { backgroundColor: centered ? "#e12d55" : "#c82020" }, gradientFollow && s.cfFollow, disabled && { opacity: followLoading ? 0.6 : 0.4 }]}
       >
         {gradientFollow ? <GradientFill colors={CF_FOLLOW} style={{ borderRadius: BTN_RADIUS }} /> : glassLayers}
         <View style={s.glassBtnContent}>
@@ -327,51 +334,14 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   // Hold the picture or banner to copy it.
   const imageMenu = useProfileImageMenu();
 
-  return (
-    <View ref={profileRef} collapsable={false} onLayout={measureIdentity}>
-      <TouchableOpacity
-        activeOpacity={0.8}
-        onPress={() => onOpenImage("cover")}
-        onLongPress={() => imageMenu.open("cover")}
-        delayLongPress={450}
-        accessibilityRole="button"
-        accessibilityLabel={t("profile.viewCoverImage")}
-      >
-        {/* Align the cover with the full-width details and pinned community. */}
-        <View
-          ref={imageMenu.coverRef}
-          collapsable={false}
-          className={isMinimal || cinematicPhone ? "overflow-hidden" : "rounded-t-xl overflow-hidden"}
-          style={{ height: PROFILE_COVER_HEIGHT }}
-        >
-          {/* coverUrl is the unsized original (the viewer opens it too); expo-image
-              decodes it at banner size where ImageBackground decoded every pixel.
-              A cover in Supabase Storage is fetched at banner width as well. */}
-          <Animated.View style={[StyleSheet.absoluteFill, coverHidden]}>
-          <SmartImage
-            source={
-              coverUrl === "default-banner"
-                ? FallbackBanner
-                : { uri: storageImage(coverUrl as string, windowWidth) }
-            }
-            recyclingKey={coverUrl}
-            style={{ width: "100%", height: "100%" }}
-            contentFit="cover"
-          />
-          </Animated.View>
-        </View>
-      </TouchableOpacity>
-
-      <View className={featuredCommunity?.banner_url ? 'dark-surface' : undefined} style={{ paddingHorizontal: cinematicPhone ? 16 : 20, paddingBottom: featuredCommunity ? 16 : undefined }}>
-        <PinnedCommunityWash community={featuredCommunity} />
-        <View className="flex-row items-start justify-between" style={{ marginTop: -48 }}>
+  const avatar = (
           <Animated.View ref={imageMenu.avatarRef as any} collapsable={false} style={avatarPop}>
-          {colourful && <ColourfulAvatarRing size={PROFILE_AVATAR_SIZE} radius={PROFILE_AVATAR_RADIUS} />}
+          {colourful && <ColourfulAvatarRing size={PROFILE_AVATAR_SIZE} radius={faceRadius} />}
           <Avatar
             uri={avatarUrl || undefined}
             name={displayName}
             size={PROFILE_AVATAR_SIZE}
-            radius={PROFILE_AVATAR_RADIUS}
+            radius={faceRadius}
             style={{ borderWidth: 1.5, borderColor: colourful ? "#15123a" : "#18181b", backgroundColor: "#18181b" }}
             live={live}
             liveOrbit
@@ -379,12 +349,15 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
             onLongPress={() => imageMenu.open("avatar")}
           />
           {lobby.details}
-          {lobby.open && <LobbyOrbit size={PROFILE_AVATAR_SIZE} radius={PROFILE_AVATAR_RADIUS} />}
-          <MomentAvatarOutline peek={live ? null : moment} radius={PROFILE_AVATAR_RADIUS} orbit={{ size: PROFILE_AVATAR_SIZE }} />
-          <ProfilePullRing size={PROFILE_AVATAR_SIZE} radius={PROFILE_AVATAR_RADIUS} color={colors.accent} />
+          {lobby.open && <LobbyOrbit size={PROFILE_AVATAR_SIZE} radius={faceRadius} />}
+          <MomentAvatarOutline peek={live ? null : moment} radius={faceRadius} orbit={{ size: PROFILE_AVATAR_SIZE }} />
+          <ProfilePullRing size={PROFILE_AVATAR_SIZE} radius={faceRadius} color={colors.accent} />
           </Animated.View>
+  );
+  const actions = (
+    <>
           {(!isBlocked || !!onOpenOptions) && (
-            <View ref={actionsRef} collapsable={false} onLayout={measureIdentity} className="flex-row items-center gap-2 self-start" style={{ marginTop: 60, marginRight: cinematicPhone ? -4 : -8 }}>
+            <View ref={actionsRef} collapsable={false} onLayout={measureIdentity} className="flex-row items-center gap-2 self-start" style={media ? { alignSelf: centered ? "center" : "flex-start", flexWrap: "wrap", justifyContent: centered ? "center" : "flex-start" } : { marginTop: 60, marginRight: cinematicPhone ? -4 : -8 }}>
               {!isBlocked && renderFollowButton()}
               {!isBlocked && !!onMessage && (
                 <TouchableOpacity
@@ -431,14 +404,12 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
               )}
             </View>
           )}
-        </View>
-
-        <View className="mt-2">
-          {/* The name owns the full width and may take two lines. Social
-              links used to share this row and cut a long name to one line;
-              they now live in the Links pill at the bottom of the header. */}
-          <View className="flex-row flex-wrap items-end gap-x-1.5">
-            <Text ref={identityRef} onLayout={measureIdentity} className="text-white font-bold" numberOfLines={2} style={{ flexShrink: 1, fontSize: 24, lineHeight: 30 }}>{displayName}</Text>
+    </>
+  );
+  const identity = (
+    <>
+          <View className="flex-row flex-wrap items-end gap-x-1.5" style={centered && { justifyContent: "center" }}>
+            <Text ref={identityRef} onLayout={measureIdentity} className="text-white font-bold" numberOfLines={2} style={{ flexShrink: 1, fontSize: centered ? 19 : 24, lineHeight: centered ? 24 : 30, textAlign: centered ? "center" : "left" }}>{displayName}</Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 7, maxWidth: "100%" }}>
               {badgeLayout.beside.map(nameBadge)}
             </View>
@@ -447,13 +418,82 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
           {/* Wraps, so a long handle plus the .eth / follows-you / patron
               chips drop to a second line instead of running off the edge, and
               a handle too long for a line on its own truncates. */}
-          <View className="flex-row flex-wrap items-center mt-0.5 gap-2">
+          <View className="flex-row flex-wrap items-center mt-0.5 gap-2" style={centered && { justifyContent: "center" }}>
               {badgeLayout.under.map(nameBadge)}
             {!!username && (
               <TouchableOpacity onPress={handleCopyUsername} activeOpacity={0.7} style={{ flexShrink: 1, maxWidth: "100%" }}>
                 <Text className="text-zinc-400" style={{ fontSize: 16, lineHeight: 22 }} numberOfLines={1}>@{username}</Text>
               </TouchableOpacity>
             )}
+          </View>
+    </>
+  );
+  const bioBlock = (
+    <>
+          {!!displayBio && (
+            <View className={media ? undefined : "mt-3"}>
+              <ProfileBio text={displayBio} />
+            </View>
+          )}
+    </>
+  );
+
+  return (
+    <View ref={profileRef} collapsable={false} onLayout={measureIdentity}>
+      {(!centered || expanded) && (
+      <TouchableOpacity
+        activeOpacity={0.8}
+        onPress={() => onOpenImage("cover")}
+        onLongPress={() => imageMenu.open("cover")}
+        delayLongPress={450}
+        accessibilityRole="button"
+        accessibilityLabel={t("profile.viewCoverImage")}
+      >
+        {/* Align the cover with the full-width details and pinned community. */}
+        <View
+          ref={imageMenu.coverRef}
+          collapsable={false}
+          className={isMinimal || cinematicPhone ? "overflow-hidden" : "rounded-t-xl overflow-hidden"}
+          style={{ height: media ? 108 : PROFILE_COVER_HEIGHT }}
+        >
+          {/* coverUrl is the unsized original (the viewer opens it too); expo-image
+              decodes it at banner size where ImageBackground decoded every pixel.
+              A cover in Supabase Storage is fetched at banner width as well. */}
+          <Animated.View style={[StyleSheet.absoluteFill, coverHidden]}>
+          <SmartImage
+            source={
+              coverUrl === "default-banner"
+                ? FallbackBanner
+                : { uri: storageImage(coverUrl as string, windowWidth) }
+            }
+            recyclingKey={coverUrl}
+            style={{ width: "100%", height: "100%" }}
+            contentFit="cover"
+          />
+          </Animated.View>
+        </View>
+      </TouchableOpacity>
+      )}
+      {media && (
+        <MediaProfileSummary centered={centered} avatar={avatar} actions={actions}
+          identity={identity} bio={bioBlock} expanded={expanded} toggle={() => setExpanded(!expanded)}
+          following={followingItem?.value} followers={followersItem?.value} likes={likesReceivedOf(socials)}
+          onStatPress={onStatPress ? key => onStatPress(key) : undefined}
+        />
+      )}
+
+      <View style={{ paddingHorizontal: cinematicPhone ? 16 : 20, paddingBottom: featuredCommunity ? 16 : undefined }} className={featuredCommunity?.banner_url ? 'dark-surface' : undefined}>
+        {(!media || expanded) && <>
+        <PinnedCommunityWash community={featuredCommunity} />
+        {!media && (
+          <View className="flex-row items-start justify-between" style={{ marginTop: -48 }}>
+            {avatar}
+            {actions}
+          </View>
+        )}
+        <View className="mt-2">
+          {!media && identity}
+          <View className="flex-row items-center mt-0.5 gap-2 flex-wrap">
             {/* Beside the handle, never instead of it: the username is what
                 this account is called, while the .eth name is a claim on
                 something that can be sold or left to expire. */}
@@ -480,11 +520,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
             <BadgePatronChip lookupId={address || username} />
           </View>
 
-          {!!displayBio && (
-            <View className="mt-3">
-              <ProfileBio text={displayBio} />
-            </View>
-          )}
+          {!media && bioBlock}
 
           {/* The song under the bio: tap to play; may start by itself for visitors. */}
           <ProfileSongRow customs={customs} isOwn={!!isOwnProfile} />
@@ -500,6 +536,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
           ) : null}
 
           <View className="flex-row flex-wrap items-center mt-3" style={{ columnGap: 12, rowGap: 4 }}>
+            {!media && <>
             {followingItem && (
               <TouchableOpacity
                 onPress={onStatPress ? () => onStatPress("following") : undefined}
@@ -524,6 +561,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
                 </Text>
               </TouchableOpacity>
             )}
+            </>}
             {/* `socials` is the whole account record, so the self-reported
                 counts under its `customs` come along with the links. */}
             {followersItem && (
@@ -567,6 +605,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
 
         {/* The creator's stream pet, for everyone. Nothing for someone without one. */}
         {!isBlocked && <ProfilePetCard address={address} own={isOwnProfile} className="mt-3" />}
+        </>}
 
         {/* Followers can subscribe to the creator's pinned plans. */}
         {!isOwnProfile && !isBlocked && isFollowing && plansLoading && !hasPlans ? (

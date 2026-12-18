@@ -51,6 +51,7 @@ import { likesReceivedOf, useProfileDislikesCount, useProfileLikesCount } from "
 import { useTabBarScrollHide } from "../../hooks/useTabBarScrollHide";
 import { getDefaultProfileTab } from "../../libs/profile-default-tab";
 import { ProfileViewModeContext, getProfileViewDefault, useProfileViewState } from "../../libs/profileViewMode";
+import { useAppTheme } from "../../context/ThemeContext";
 import { useSaveProfileView } from "../../hooks/useSaveProfileView";
 
 type ProfileRoute = { key: string; title: string; icon: IconName };
@@ -70,7 +71,10 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
     [user],
   );
   // Your toolbar choice also sets the public default for your profile.
-  const profileView = useSaveProfileView(useProfileViewState(null, getProfileViewDefault(user)), true);
+  const { theme } = useAppTheme();
+  const savedView = useSaveProfileView(useProfileViewState(null, getProfileViewDefault(user)), true);
+  const scrollerView = useProfileViewState(address, "grid", "scroller:owner");
+  const profileView = theme === "scroller" ? scrollerView : savedView;
   // Your text-post backdrop on your own tiles (customs.postBg).
   const postBg = useResolvedPostBg(address, user?.customs);
   const rawArt = user?.avatarImageUrl ? getAvatarUrl(user.avatarImageUrl, 96) : "";
@@ -101,7 +105,7 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
   // Keep the header's layout for scroll position, but stop drawing its masked
   // artwork once the joined navigation fully covers it.
   const expandedHeaderStyle = useAnimatedStyle(() => ({ opacity: tabsStuck.value ? 0 : 1 }));
-  const ownDefaultTab = getDefaultProfileTab(user);
+  const ownDefaultTab = theme === "scroller" ? "home" : getDefaultProfileTab(user);
   const [activeKey, setActiveKey] = useState<string>(ownDefaultTab);
   // Your own profile opens on the tab you picked for visitors, so you see it
   // the way they do. Re-applied only when the account or the choice changes,

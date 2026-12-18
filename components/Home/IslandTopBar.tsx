@@ -115,7 +115,7 @@ export const IslandCapsule = memo(function IslandCapsule({
           <Pressable onPress={isSignedIn ? onLeftPress : onAvatarPress} style={styles.action} accessibilityRole="button" accessibilityLabel={t("common.openMenu")}>
             {isSignedIn ? (
               <View>
-                <Avatar uri={getAvatarUrl(user?.avatarImageUrl)} size={26} name={user?.displayName || user?.username} />
+                <Avatar uri={getAvatarUrl(user?.avatarImageUrl)} size={26} radius={13} name={user?.displayName || user?.username} />
                 {xmas ? <XmasHat box={26} /> : null}
               </View>
             ) : <Icon name="LayoutGrid" size={22} color="#fff" />}
@@ -266,8 +266,8 @@ const styles = StyleSheet.create({
   action: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   topics: { alignItems: "center", paddingHorizontal: 4 },
   topic: { height: 44, justifyContent: "center" },
-  topicText: { fontSize: 15, fontWeight: "600", color: "#fff", paddingHorizontal: 11, paddingVertical: 7 },
-  selectedTopic: { backgroundColor: "#292929", borderRadius: 19, overflow: "hidden" },
+  topicText: { fontSize: 14, fontWeight: "600", color: "#f5f5f5", paddingHorizontal: 12, paddingVertical: 7, backgroundColor: "#272727", borderRadius: 8, overflow: "hidden" },
+  selectedTopic: { backgroundColor: "#f5f5f5", color: "#101010" },
   wrap: {
     height: ISLAND_BAR_HEIGHT,
     zIndex: 2,

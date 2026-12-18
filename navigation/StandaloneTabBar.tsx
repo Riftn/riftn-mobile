@@ -70,7 +70,7 @@ const StandaloneTabBar: React.FC<{ onBeforeNavigate?: () => void; appWide?: bool
         navigationRef.navigate({ name: ScreenNames.Root, params: { screen: ScreenNames.ProfileTab }, pop: true } as never);
       } else if (TAB_ROUTES.some((r) => r.name === name)) {
         if (name !== ScreenNames.Home) armReturnFromPage();
-        navigationRef.navigate({ name: ScreenNames.Root, params: { screen: name }, pop: true } as never);
+        navigationRef.navigate({ name: ScreenNames.Root, params: { screen: name, params }, pop: true } as never);
       } else {
         (navigationRef.navigate as (screen: string, params?: Record<string, unknown>) => void)(name, params);
       }

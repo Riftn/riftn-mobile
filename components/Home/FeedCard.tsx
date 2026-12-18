@@ -1853,8 +1853,9 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const firstVideoAspect = useFeedFrameAspect(`video:${tokenId ?? thumbnail}`, measuredFirstVideoAspect, isVisible, cinematicMedia && topChromeInset > 0 && isVideo && !immersive);
   const firstVideoHeaderAbove = !phoneVideoRow && cinematicMedia && topChromeInset > 0 && isVideo && firstVideoAspect >= 1;
   const chipOverMedia = cinematicMedia && contentType !== "image" && !firstVideoHeaderAbove;
-  // Match the landing video: only the first photo puts its identity below media.
-  const firstImageHeaderBelow = cinematicMedia && contentType === "image" && topChromeInset > 0;
+  // Match video ordering on phones, including image results and reposts.
+  const firstImageHeaderBelow = cinematicMedia && contentType === "image" &&
+    (topChromeInset > 0 || Math.min(SCREEN_WIDTH, SCREEN_HEIGHT) <= CINEMATIC_PHONE_MAX_WIDTH);
   // Under the capsule the first thing in the post moves down: the repost or
   // boost labels when there are any, the author otherwise. A video still runs
   // to the top of the screen; only its chip and buttons move.

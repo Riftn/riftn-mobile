@@ -2822,6 +2822,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
           <ReelStillSlide
             still={reelStill}
             width={SCREEN_WIDTH}
+            sideRail={side}
             height={itemHeight}
             isActive={isActive}
             bgId={reelBgId}
