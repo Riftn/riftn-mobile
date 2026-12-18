@@ -8,6 +8,7 @@ import Animated, { cancelAnimation, Easing, runOnJS, useAnimatedStyle, useReduce
 import { useAppTheme } from "../../context/ThemeContext";
 import { groupMenuItems } from "../../libs/menuGroups";
 import { openInApp } from "../../libs/links.utils";
+import { closeProfileSheetForLink } from "../../libs/deeplink.events";
 import { filterNavRows } from "../../libs/navSearch";
 import { menuRoute, useAllowedMenuItems } from "../Home/AppDrawer";
 import Icon from "../ui/Icon";
@@ -37,6 +38,7 @@ export default function ScrollerProfileDrawer({ onClose }: { onClose: () => void
   const slide = useAnimatedStyle(() => ({ transform: [{ translateX: (1 - progress.value) * width }] }));
   const shade = useAnimatedStyle(() => ({ opacity: progress.value }));
   const start = useSharedValue(0);
+  const dragging = useSharedValue(false);
   const leaving = useSharedValue(false);
   const nextAction = useRef<(() => void) | undefined>(undefined);
   const finish = () => {
@@ -60,10 +62,12 @@ export default function ScrollerProfileDrawer({ onClose }: { onClose: () => void
     closePanel();
   };
   const pan = Gesture.Pan().activeOffsetX(12).failOffsetY([-10, 10])
-    .onStart(() => {
+    .onStart(event => {
       if (leaving.value) return;
       cancelAnimation(progress);
-      start.value = progress.value;
+      dragging.value = true;
+      // Ignore travel before the gesture won against vertical scrolling.
+      start.value = progress.value + event.translationX / width;
     })
     .onUpdate(event => {
       if (!leaving.value) progress.value = Math.max(0, Math.min(1, start.value - event.translationX / width));
@@ -72,6 +76,8 @@ export default function ScrollerProfileDrawer({ onClose }: { onClose: () => void
       if (event.translationX > width / 4 || event.velocityX > 650) closePanel();
     })
     .onFinalize(() => {
+      if (!dragging.value) return;
+      dragging.value = false;
       if (!leaving.value && progress.value < 1) {
         progress.value = withTiming(1, { duration: reduce ? 0 : 180, easing: Easing.out(Easing.cubic) });
       }
@@ -97,7 +103,12 @@ export default function ScrollerProfileDrawer({ onClose }: { onClose: () => void
                     style={({ pressed }) => [styles.row, pressed && { opacity: 0.55 }]}
                     onPress={() => dismiss(() => {
                       if (item.url) openInApp(item.url);
-                      else if (item.screen) navigation.dispatch(menuRoute(item.screen, item.params, item.tab));
+                      else if (item.screen) {
+                        // A visitor profile sits above the stack. Close it before
+                        // changing routes so Back can restore the same visitor.
+                        closeProfileSheetForLink();
+                        navigation.dispatch(menuRoute(item.screen, item.params, item.tab));
+                      }
                     })}>
                     <Icon name={item.icon} size={21} color={ink} />
                     <Text style={[styles.label, { color: ink }]}>{item.labelKey === "nav.settings" ? t("profileDrawer.settingsPrivacy") : t(item.labelKey)}</Text>
