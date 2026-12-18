@@ -44,7 +44,7 @@ function newer(current: LivePoll | null, incoming: LivePoll): boolean {
  * has already joined.
  */
 export function useStreamPoll(streamId: string | null | undefined, canVote: boolean, viewer?: string | null): Omit<PollState, "interactive"> {
-  const account = viewer?.toLowerCase();
+  const viewerAddress = viewer?.toLowerCase();
   const { on } = useWebSocket();
   const [poll, setPoll] = useState<LivePoll | null>(null);
   const [myVote, setMyVote] = useState<number | null>(null);
@@ -58,13 +58,13 @@ export function useStreamPoll(streamId: string | null | undefined, canVote: bool
     if (pollRef.current?.id !== incoming.id) {
       ballotVersion.current++;
       setVoting(false);
-      const key = account && `${account}.${incoming.id}`;
+      const key = viewerAddress && `${viewerAddress}.${incoming.id}`;
       setMyVote(key ? myVotes.get(key) ?? null : null);
       setProblem(null);
     }
     pollRef.current = incoming;
     setPoll(incoming);
-  }, [account]);
+  }, [viewerAddress]);
 
   useEffect(() => {
     pollRef.current = null;
@@ -102,7 +102,7 @@ export function useStreamPoll(streamId: string | null | undefined, canVote: bool
       voteInPoll(streamId, current.id, option)
         .then((res) => {
           if (!stillCurrent()) return;
-          if (account) myVotes.set(`${account}.${current.id}`, res.myVote);
+          if (viewerAddress) myVotes.set(`${viewerAddress}.${current.id}`, res.myVote);
           setMyVote(res.myVote);
           take(res.poll);
         })
@@ -118,7 +118,7 @@ export function useStreamPoll(streamId: string | null | undefined, canVote: bool
         })
         .finally(() => { if (stillCurrent()) setVoting(false); });
     },
-    [streamId, voting, myVote, take, account],
+    [streamId, voting, myVote, take, viewerAddress],
   );
 
   return { poll, myVote, vote: canVote ? vote : undefined, voting, problem };
