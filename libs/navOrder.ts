@@ -50,9 +50,12 @@ export const navOrderId = (labelKey: string) => SHARED_IDS[labelKey] ?? labelKey
  * Same list in riftn-web lib/nav-order (with web's own ids).
  */
 export const RETIRED_NAV_IDS: Readonly<Record<string, string>> = {
-  // Activity became the Market's Activity tab.
-  "nav.activity": navOrderId("nav.market"),
-  "nav.market": navOrderId("nav.market"),
+  // Activity became the market page's Activity tab.
+  "nav.activity": navOrderId("nav.nfts"),
+  // The separate Market row (once Fractions) folded into NFTs & Fractions,
+  // which opens the same screen.
+  "nav.market": navOrderId("nav.nfts"),
+  [navOrderId("nav.market")]: navOrderId("nav.nfts"),
 };
 
 /** The id to keep for a saved id: its new home if the row was retired. */

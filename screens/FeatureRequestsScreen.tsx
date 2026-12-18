@@ -125,6 +125,7 @@ import {
   useSetFeatureStatus,
   isFeatureStatusEditor,
   useFeatureDeviceInfoIds,
+  useSavedFeatureRows,
   featureAttachments,
   isVideoAttachment,
   MAX_FEATURE_ATTACHMENTS,
@@ -137,6 +138,7 @@ import {
   type FeatureSort,
   type FeatureStatus,
 } from "../hooks/useFeatureRequests";
+import { useSavedFeatureRequests } from "../libs/saved-feature-requests";
 import { Collapsible, CollapsibleChevron } from "../components/ui/Collapsible";
 import DeviceInfoPanel from "../components/FeatureRequests/DeviceInfoPanel";
 import { usePromptExpansion } from "../hooks/usePromptExpansion";
@@ -341,6 +343,8 @@ const FeatureCard: React.FC<{
   onHighlightMeasured?: (windowY: number, height: number) => void;
 }> = ({ feature, authorDisplayName, myVote, onVote, isAuthed, defaultCommentsOpen = false, highlightCommentId, onHighlightMeasured }) => {
   const { t } = useTranslation();
+  const { isSaved, toggle: toggleSaved } = useSavedFeatureRequests();
+  const saved = isSaved(feature.id);
   const { isMinimal, skin, colors } = useAppTheme();
   const user = useUser() as any;
   const { showUserProfile } = useUserProfileSheet();
@@ -539,6 +543,18 @@ const FeatureCard: React.FC<{
             <Text style={styles.time}>{timeAgo(feature.status === "in_progress" ? feature.updated_at || feature.created_at : feature.created_at, t)}</Text>
           </View>
         </View>
+        {!editing && (
+          <Pressable
+            onPress={() => toggleSaved(feature.id)}
+            hitSlop={8}
+            style={styles.menuBtn}
+            accessibilityRole="button"
+            accessibilityState={{ selected: saved }}
+            accessibilityLabel={saved ? t("buildSaved.unsave") : t("buildSaved.save")}
+          >
+            <Icon name="Bookmark" size={16} color={saved ? "#E4E4E7" : "#808089"} fill={saved ? "#E4E4E7" : undefined} />
+          </Pressable>
+        )}
         {(isAuthor || canSetStatus || isAuthed) && !editing && (
           <Pressable
             onPress={openMenu}
@@ -1065,6 +1081,10 @@ function FeatureRequestsBoard() {
   const user = useUser();
   const wallet = isAuthed ? (user?.walletAddress || user?.address)?.toLowerCase() : undefined;
   const [mineOnly, setMineOnly] = useState(false);
+  // Saved: the requests bookmarked on this device, on every tab.
+  const [savedOnly, setSavedOnly] = useState(false);
+  const { savedIds } = useSavedFeatureRequests();
+  const savedRows = useSavedFeatureRows(savedIds, savedOnly);
   // "By person": one poster's prompts on every tab. Wins over My prompts.
   const [person, setPerson] = useState<{ wallet: string; username: string | null } | null>(null);
   const [personPickerOpen, setPersonPickerOpen] = useState(false);
@@ -1194,7 +1214,7 @@ function FeatureRequestsBoard() {
       : rows,
     [sort],
   );
-  const isFiltering = !!authorWallet || debouncedSearch.trim().length > 0 || listCategory !== "all";
+  const isFiltering = savedOnly || !!authorWallet || debouncedSearch.trim().length > 0 || listCategory !== "all";
   const privateByStatus = useMemo(() => {
     const groups: Record<ReturnType<typeof promptSection>, FeatureRequest[]> = {
       requests: [], shipping: [], shipped: [], declined: [],
@@ -1209,19 +1229,23 @@ function FeatureRequestsBoard() {
   const privateRows = privateByStatus[section];
   const showLinked = !!focusedRequest && (!linkedSection || linkedSection === section);
   const privateRequests = useMemo(
-    () => sortRows(privateRows.filter(row => row.id !== focusedRequest?.id && matchesFilters(row))),
-    [privateRows, focusedRequest?.id, matchesFilters, sortRows],
+    // Saved rows already include the private ones that were saved.
+    () => savedOnly ? [] : sortRows(privateRows.filter(row => row.id !== focusedRequest?.id && matchesFilters(row))),
+    [savedOnly, privateRows, focusedRequest?.id, matchesFilters, sortRows],
   );
   const rawItems = useMemo(
     () =>
-      showNotFeasible
+      savedOnly
+        // Unsaving a card takes it off this list straight away.
+        ? sortRows((savedRows.data ?? []).filter(row => savedIds.includes(row.id) && promptSection(row.status) === section && matchesFilters(row)))
+        : showNotFeasible
         ? (notFeasible.data ?? []).filter(matchesFilters)
         : tab === "shipped"
           ? sortRows((shipped.data ?? []).filter(matchesFilters))
           : tab === "shipping"
             ? sortRows((inProgress.data ?? []).filter(matchesFilters))
             : requestItems,
-    [showNotFeasible, notFeasible.data, tab, shipped.data, inProgress.data, requestItems, matchesFilters, sortRows],
+    [savedOnly, savedRows.data, savedIds, section, showNotFeasible, notFeasible.data, tab, shipped.data, inProgress.data, requestItems, matchesFilters, sortRows],
   );
   const items = useMemo(
     () => (focusedRequest ? rawItems.filter((f) => f.id !== focusedRequest.id) : rawItems),
@@ -1357,7 +1381,9 @@ function FeatureRequestsBoard() {
   const noMatchCopy = debouncedSearch.trim()
     ? { title: t("features.noSearchResults"), body: "" }
     : { title: t("filters.noMatches"), body: "" };
-  const emptyCopy = showNotFeasible
+  const emptyCopy = savedOnly && !debouncedSearch.trim() && listCategory === "all"
+    ? { title: t("buildSaved.empty"), body: t("buildSaved.emptyHint") }
+    : showNotFeasible
     ? debouncedSearch.trim()
       ? noMatchCopy
       : {
@@ -1545,7 +1571,7 @@ function FeatureRequestsBoard() {
             <Pressable
               accessibilityRole="togglebutton"
               accessibilityState={{ checked: mineOnly }}
-              onPress={() => { setPerson(null); setMineOnly(previous => !previous); }}
+              onPress={() => { setPerson(null); setSavedOnly(false); setMineOnly(previous => !previous); }}
               style={[styles.chip, styles.mineFilter, mineOnly && styles.chipActive]}
             >
               <Text numberOfLines={1} style={[styles.chipText, mineOnly && styles.chipTextActive]}>
@@ -1553,6 +1579,17 @@ function FeatureRequestsBoard() {
               </Text>
             </Pressable>
           )}
+          <Pressable
+            accessibilityRole="togglebutton"
+            accessibilityState={{ checked: savedOnly }}
+            onPress={() => { setPerson(null); setMineOnly(false); setSavedOnly(previous => !previous); }}
+            style={[styles.chip, styles.savedFilter, savedOnly && styles.chipActive]}
+          >
+            <Icon name="Bookmark" size={14} color={savedOnly ? "#FFFFFF" : "#A1A1AA"} fill={savedOnly ? "#FFFFFF" : undefined} />
+            <Text numberOfLines={1} style={[styles.chipText, styles.savedFilterText, savedOnly && styles.chipTextActive]}>
+              {t("buildSaved.chip")}
+            </Text>
+          </Pressable>
         </View>
 
         {/* Requests / Shipping / Shipped */}
@@ -1788,7 +1825,7 @@ function FeatureRequestsBoard() {
       {personPickerOpen && (
         <BuildPersonPicker
           visible
-          onPick={(next) => { setPerson(next); setMineOnly(false); }}
+          onPick={(next) => { setPerson(next); setMineOnly(false); setSavedOnly(false); }}
           onClose={() => setPersonPickerOpen(false)}
         />
       )}
@@ -1871,7 +1908,9 @@ const styles = StyleSheet.create({
 
   // Search — 40pt with shared inset focus treatment.
   searchRow: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 12 },
-  mineFilter: { maxWidth: "48%", height: 40, borderColor: "#3F3F46" },
+  mineFilter: { maxWidth: "36%", height: 40, borderColor: "#3F3F46" },
+  savedFilter: { maxWidth: "30%", height: 40, borderColor: "#3F3F46", flexDirection: "row", alignItems: "center", gap: 5 },
+  savedFilterText: { flexShrink: 1 },
   searchWrap: {
     flex: 1,
     minWidth: 0,

@@ -1,6 +1,8 @@
 /**
- * Our token after an amount reads "100 [coin] Tokens" on web and app alike
+ * Our token after an amount reads "100 [coin]" on web and app alike
  * (web twin: TokenAmount / TokenText in src/components/app/DhbAmount.tsx).
+ * The coin is the whole mark: anyone who sees it knows what it is, so the
+ * word only lives on as the screen-reader label.
  * Both pieces sit inside a <Text>: React Native lays the coin <Image> inline.
  * Any other token keeps its own symbol as text.
  */
@@ -12,18 +14,13 @@ import { DhbCoin } from "./DhbCoin";
 
 const isOurs = (symbol?: string | null) => !symbol?.trim() || isDhbSymbol(symbol);
 
-/** The coin + "Tokens" (or the other token's symbol). Use inside a <Text>. */
+/** The coin (or the other token's symbol). Use inside a <Text>. */
 export function TokenWord({ symbol, size = 13, count }: { symbol?: string | null; size?: number; count?: number | string | null }) {
   if (!isOurs(symbol)) return <>{symbol}</>;
-  return (
-    <>
-      <DhbCoin size={size} label="" style={{ marginBottom: -2 }} />
-      {` ${tokensWord(count)}`}
-    </>
-  );
+  return <DhbCoin size={size} label={tokensWord(count)} style={{ marginBottom: -2 }} />;
 }
 
-/** "100 [coin] Tokens" as its own line of text. */
+/** "100 [coin]" as its own line of text. */
 export function TokenAmount({ amount, symbol, size, style, numberOfLines }: {
   amount: React.ReactNode;
   symbol?: string | null;
@@ -38,7 +35,7 @@ export function TokenAmount({ amount, symbol, size, style, numberOfLines }: {
   );
 }
 
-/** A translated string with TOKEN_MARK in it: each mark becomes the coin + "Tokens". Use inside a <Text>. */
+/** A translated string with TOKEN_MARK in it: each mark becomes the coin. Use inside a <Text>. */
 export function TokenText({ text, size }: { text: string; size?: number }) {
   const parts = String(text ?? "").split(TOKEN_MARK);
   if (parts.length === 1) return <>{text}</>;

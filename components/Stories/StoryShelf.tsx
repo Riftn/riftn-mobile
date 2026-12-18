@@ -27,8 +27,6 @@ import StoryCreateBar, { StoryCreateTile, useStoryFeedLineMode } from "./StoryCr
 import { useCreateBackground } from "../../libs/today-bar";
 import { storage } from "../../libs/storage";
 import { formatCount } from "../../libs/format-count";
-import { formatShortAgo } from "../../libs/date.util";
-import { useLiveAudience } from "../../hooks/useLiveAudience";
 import { useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
 import { ActivityShelfMenu, type ActivityTarget } from "./ActivityShelfMenu";
 import { avatarRadius } from "../../libs/avatar-shape";
@@ -182,7 +180,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
 
   const showMe = !!(storiesEnabled && me && (pending || ownWatchable));
   const shownOthers = storiesEnabled ? others : [];
-  // A single pill stretches across the row and can show live watcher avatars.
+  // With one tile up the row has nothing to scroll.
   const upCount = holding || isLoading ? 0 : (showMe ? 1 : 0) + eligibleLive.length + lobbies.length + shownOthers.length;
   const single = upCount === 1;
 
@@ -259,7 +257,7 @@ function ShelfScroll({ single, createIndex, showCreate, paused, children }: Reac
       bounces={false}
       overScrollMode="never"
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={[styles.row, single && styles.singleRow]}
+      contentContainerStyle={styles.row}
       style={[styles.wrap, thinLine && styles.thinLineGap]}
     >
       {showCreate ? <CreateTile index={createIndex} paused={paused || (!single && !createInView)} /> : null}
@@ -281,6 +279,9 @@ function usePillColors() {
 }
 
 const PILL_H = 52;
+/** A compact tile: face on top, name under it (room for a live tile's one line). */
+const TILE_W = 72;
+const TILE_H = 76;
 const FACE_SIZE = 36;
 const FACE_RADIUS = avatarRadius(FACE_SIZE);
 const FACE_INSET = (PILL_H - FACE_SIZE) / 2;
@@ -297,20 +298,19 @@ function CreateTile({ index, paused }: { index: number; paused: boolean }) {
   );
 }
 
-function Pill({ label, onPress, onMenu, single, children, extra }: {
+function Pill({ label, onPress, onMenu, children }: {
   label: string;
   onPress: () => void;
   onMenu: () => void;
-  /** The only thing up: the pill takes the row and shows its extras. */
+  /** Kept for callers; a compact tile never stretches across the row. */
   single?: boolean;
   children: React.ReactNode;
-  extra?: React.ReactNode;
 }) {
   const c = usePillColors();
   const { t } = useTranslation();
   return (
     <TouchableOpacity
-      style={[styles.pill, { borderColor: c.line, backgroundColor: c.fill }, single && styles.pillSingle]}
+      style={[styles.pill, { borderColor: c.line, backgroundColor: c.fill }]}
       activeOpacity={0.85}
       onPress={onPress}
       onLongPress={onMenu}
@@ -320,7 +320,6 @@ function Pill({ label, onPress, onMenu, single, children, extra }: {
       accessibilityLabel={label}
     >
       {children}
-      {single && extra ? <View style={styles.extra} pointerEvents="none">{extra}</View> : null}
     </TouchableOpacity>
   );
 }
@@ -351,37 +350,11 @@ function PillText({ name, line }: { name: React.ReactNode; line: string }) {
 function LoadingPill() {
   const c = usePillColors();
   return (
-    <View style={[styles.pill, styles.loadingPill, { borderColor: c.line }]}>
+    <View style={[styles.pill, { borderColor: c.line }]}>
       <View style={[styles.loadingFace, { backgroundColor: c.wash }]} />
       <View style={styles.loadingBars}>
         <View style={[styles.loadingBar, { backgroundColor: c.wash }]} />
-        <View style={[styles.loadingBar, styles.loadingBarShort, { backgroundColor: c.wash }]} />
       </View>
-    </View>
-  );
-}
-
-function momentsLine(t: (key: string, options?: Record<string, unknown>) => string, count: number) {
-  return count === 1
-    ? t("stories.spot.oneMoment", { defaultValue: "1 Moment" })
-    : t("stories.spot.moments", { n: formatCount(count), defaultValue: "{{n}} Moments" });
-}
-
-/** A few faces of who is watching a live, and how many more. */
-function LiveWatchers({ streamId }: { streamId: string }) {
-  const c = usePillColors();
-  const { data } = useLiveAudience(streamId);
-  const here = (data?.here ?? []).slice(0, 4);
-  if (!here.length) return null;
-  const more = Math.max(0, (data?.watching ?? 0) - here.length);
-  return (
-    <View style={styles.stack}>
-      {here.map((a, i) => (
-        <View key={a.address} style={[styles.watcher, { borderColor: c.gap }, i > 0 && styles.stackOverlap]}>
-          <Avatar uri={a.avatarImageUrl ? getAvatarUrl(a.avatarImageUrl, 48) ?? null : null} size={22} name={a.displayName || a.username || a.address} />
-        </View>
-      ))}
-      {more > 0 ? <Text style={[styles.more, { color: c.sub }]}>+{formatCount(more)}</Text> : null}
     </View>
   );
 }
@@ -410,11 +383,12 @@ function MeTile({
   const { t } = useTranslation();
   const c = usePillColors();
   const failed = pending?.state === "failed";
+  // Only while posting needs a word; no time or Moment count.
   const line = failed
     ? t("stories.tapRetry", { defaultValue: "Tap to retry" })
     : pending || processing
       ? t("stories.posting", { defaultValue: "Posting…" })
-      : momentsLine(t, entry?.items.length ?? 0);
+      : "";
   return (
     <Pill
       single={single}
@@ -452,7 +426,6 @@ function LiveTile({ item, single, onOpen, onMenu }: { item: LiveNowItem; single:
       label={`${item.title}, ${liveLabel}`}
       onPress={onOpen}
       onMenu={onMenu}
-      extra={item.kind === "stream" ? <LiveWatchers streamId={item.id} /> : null}
     >
       <PillFace live><LiveFace item={item} size={FACE_SIZE} radius={FACE_RADIUS} liveOrbit /></PillFace>
       <PillText
@@ -482,8 +455,8 @@ function TileIdentity({ displayName, fallback, lookup, badge }: {
   );
 }
 
+/** A person with Moments up: face, and the name centred under it. */
 function PersonTile({ entry, single, onOpen, onMenu }: { entry: ShelfEntry; single: boolean; onOpen: () => void; onMenu: () => void }) {
-  const { t } = useTranslation();
   const name = nameOf(entry.author);
   return (
     <Pill single={single} label={name} onPress={onOpen} onMenu={onMenu}>
@@ -492,7 +465,7 @@ function PersonTile({ entry, single, onOpen, onMenu }: { entry: ShelfEntry; sing
       </PillFace>
       <PillText
         name={<TileIdentity displayName={entry.author.displayName} fallback={name} lookup={entry.author.address} />}
-        line={[entry.latestAt ? formatShortAgo(entry.latestAt) : "", momentsLine(t, entry.items.length)].filter(Boolean).join(" · ")}
+        line=""
       />
     </Pill>
   );
@@ -503,40 +476,33 @@ const styles = StyleSheet.create({
   thinLineGap: { marginBottom: 0 },
   // Same size as the ringed faces in the pills, like the web row (Requests c6031b59).
   createKey: { width: FACE_SIZE + 7, height: FACE_SIZE + 7, borderRadius: FACE_RADIUS + 3.5, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
-  row: { flexGrow: 1, gap: 6, paddingVertical: 2, alignItems: "center" },
-  singleRow: { width: "100%" },
+  row: { flexGrow: 1, gap: 6, paddingVertical: 2, alignItems: "flex-start" },
+  // Compact tile (Requests 73144f86): the ringed face on top and the name
+  // centred under it, so more fit across the row. Face, ring and frame keep
+  // their sizes. The ring's top lines up with the + key beside it.
   pill: {
-    flexGrow: 1,
-    // Audience updates must not change the width of a pill during a swipe.
-    flexBasis: 150,
-    minWidth: 0,
-    height: PILL_H,
+    width: TILE_W,
+    height: TILE_H,
     borderRadius: PILL_RADIUS,
     borderWidth: 1,
-    flexDirection: "row",
+    flexDirection: "column",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: FACE_INSET - 3.5 - 1,
+    justifyContent: "flex-start",
+    gap: 3,
+    paddingTop: (PILL_H - (FACE_SIZE + 7)) / 2 - 1,
+    paddingHorizontal: 5,
     overflow: "hidden",
   },
-  pillSingle: { flex: 1, minWidth: 0 },
   ring: { width: FACE_SIZE + 7, height: FACE_SIZE + 7, borderRadius: FACE_RADIUS + 3.5, borderWidth: 1.5, padding: 2, alignItems: "center", justifyContent: "center" },
   faceSeen: { opacity: 0.8 },
-  text: { flexShrink: 1, minWidth: 0, gap: 1 },
-  nameRow: { flexDirection: "row", alignItems: "center", gap: 5, minWidth: 0 },
-  name: { flexShrink: 1, fontSize: 13.5, fontWeight: "700" },
-  line: { fontSize: 11.5, fontWeight: "500" },
-  identityBadge: { width: 14, height: 14 },
-  extra: { marginLeft: "auto", paddingLeft: 8 },
-  stack: { flexDirection: "row", alignItems: "center" },
-  stackOverlap: { marginLeft: -7 },
-  watcher: { borderWidth: 2, borderRadius: 9, overflow: "hidden" },
-  more: { marginLeft: 6, fontSize: 11, fontWeight: "700" },
-  loadingPill: { flexGrow: 0 },
-  loadingFace: { width: FACE_SIZE, height: FACE_SIZE, borderRadius: FACE_RADIUS, marginLeft: 2 },
-  loadingBars: { gap: 6 },
-  loadingBar: { width: 64, height: 8, borderRadius: 4 },
-  loadingBarShort: { width: 44 },
+  text: { width: "100%", minWidth: 0, alignItems: "center", gap: 1 },
+  nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 3, minWidth: 0, maxWidth: "100%" },
+  name: { flexShrink: 1, fontSize: 11.5, fontWeight: "700", textAlign: "center" },
+  line: { maxWidth: "100%", fontSize: 10, fontWeight: "500", textAlign: "center" },
+  identityBadge: { width: 12, height: 12 },
+  loadingFace: { width: FACE_SIZE, height: FACE_SIZE, borderRadius: FACE_RADIUS, marginTop: 3.5 },
+  loadingBars: { alignItems: "center", marginTop: 3.5 },
+  loadingBar: { width: 44, height: 8, borderRadius: 4 },
   progressTrack: { position: "absolute", left: 8, right: 8, bottom: 4, height: 2, borderRadius: 2, overflow: "hidden" },
   progressFill: { height: 2 },
   retry: { width: FACE_SIZE, height: FACE_SIZE, borderRadius: FACE_RADIUS, alignItems: "center", justifyContent: "center" },

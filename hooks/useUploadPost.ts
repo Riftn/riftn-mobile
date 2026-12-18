@@ -418,6 +418,8 @@ export function useUploadPost() {
           rewardPerPerson: p.monetization.bountyData.rewardPerPerson,
           viewers: p.monetization.bountyData.viewers,
           commenters: p.monetization.bountyData.commenters,
+          likes: p.monetization.bountyData.likes,
+          follows: p.monetization.bountyData.follows,
           ...(appBounty ? { paidWith: "app" as const } : {}),
         };
       }

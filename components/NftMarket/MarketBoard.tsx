@@ -12,6 +12,8 @@ import Icon from "../ui/Icon";
 import { NftArt, formatPrice } from "./NftTile";
 import { GlowTabButton, GlowTabs } from "../ui/GlowTabs";
 import { useMetaGrey } from "../../theme/metaGrey";
+import { usePersonName } from "../../hooks/usePersonName";
+import { shortWallet } from "../../libs/person-name";
 
 const price = (o?: MarketOrder) => o ? formatPrice(quote(o).toString(), o.currencyDecimals) + " " + ppvTokenLabel(o.currencySymbol) : "—";
 
@@ -174,12 +176,29 @@ interface RowProps {
   onOpen: () => void;
 }
 
+/**
+ * Who sold it, on a sale card: their name (looked up by wallet when the order
+ * carries no profile), then the wallet itself as a small grey line.
+ */
+function SellerLines({ address, known, grey }: { address: string; known: MarketOrder["makerProfile"] | null; grey: string }) {
+  const name = usePersonName(address, known ?? null, "");
+  const wallet = shortWallet(address);
+  return (
+    <>
+      {name && name !== wallet ? <Text numberOfLines={1} style={[s.creator, s.seller]}>{name}</Text> : null}
+      <Text numberOfLines={1} style={[s.wallet, { color: grey }]}>{wallet}</Text>
+    </>
+  );
+}
+
 export function BoardRow({ order, book, table, width, own, canTrade, selected, selecting, saved, onSave, onToggle, onOpen }: RowProps) {
   const { t } = useTranslation();
   const name = order.isCollection ? t("nftMarket.anyInCollection", { defaultValue: "Any in collection" }) : order.nftName || "#" + order.tokenId;
   // Who listed it, like the creator line on a fraction tile.
   const creator = order.makerProfile?.username ? "@" + order.makerProfile.username : order.makerProfile?.displayName || order.collectionName || null;
   const metaGrey = useMetaGrey();
+  // On a sale the seller is the listing's maker, or the taker of a filled offer.
+  const seller = book.section === "sales" ? (order.kind === "offer" ? order.taker : order.maker) : null;
   const pick = canTrade && !own && book.section === "items" && (selecting || book.pro);
   const lot = (order.items?.length ?? 1) > 1 ? t("nftMarket.bundleBadge", { defaultValue: "Bundle ×{{n}}", n: order.items!.length }) : order.amount !== "1" ? "×" + order.amount : "";
   const check = pick && (
@@ -207,7 +226,9 @@ export function BoardRow({ order, book, table, width, own, canTrade, selected, s
         <NftArt uri={order.nftImage} postTokenId={listingPostTokenId(order)} width={width} style={s.art} />
         <KeepDarkScope><Text style={s.badge}>{CHAIN_LABEL[order.chainId]} {lot}</Text></KeepDarkScope>
         <Text numberOfLines={1} style={[s.heading, s.name]}>{name}</Text>
-        {creator ? <Text numberOfLines={1} style={[s.creator, { color: metaGrey }]}>{creator}</Text> : null}
+        {seller ? (
+          <SellerLines address={seller} known={order.kind === "offer" ? null : order.makerProfile} grey={metaGrey} />
+        ) : creator ? <Text numberOfLines={1} style={[s.creator, { color: metaGrey }]}>{creator}</Text> : null}
         <View style={[s.line, s.meta]}>
           <Text numberOfLines={1} adjustsFontSizeToFit style={[s.heading, s.grow]}>{price(order)}</Text>
           {canTrade && !own && !selecting && <View style={s.buy}><Text style={s.text}>{t("nftMarket.buy", { defaultValue: "Buy" })}</Text></View>}
@@ -234,6 +255,8 @@ const s = StyleSheet.create({
   text: { color: "#fff", fontSize: 13, fontWeight: "500", fontVariant: ["tabular-nums"] },
   muted: { color: "#a1a1aa", fontSize: 12 },
   creator: { fontSize: 12, marginHorizontal: 9, marginTop: 2 },
+  seller: { color: "#fff", fontWeight: "600" },
+  wallet: { fontSize: 11, marginHorizontal: 9, marginTop: 1, fontVariant: ["tabular-nums"] },
   heading: { color: "#fff", fontSize: 14, fontWeight: "700", fontVariant: ["tabular-nums"] },
   right: { textAlign: "right" },
   column: { width: "23%", textAlign: "right" },

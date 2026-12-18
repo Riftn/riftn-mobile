@@ -29,8 +29,16 @@ export function ppvTokenLabel(symbol?: string | null, count?: number | string | 
 }
 
 /**
+ * What follows an amount that already sits beside the coin: nothing for our
+ * token (the coin says it), " SYMBOL" for any other token.
+ */
+export function afterCoin(symbol?: string | null): string {
+  return !symbol?.trim() || isDhbSymbol(symbol) ? '' : ` ${symbol}`;
+}
+
+/**
  * Stands in for the token word inside a translated string that is drawn with
- * <TokenText>, which swaps it for the coin + "Tokens". Plain-text places
+ * <TokenText>, which swaps it for the coin. Plain-text places
  * (toasts, alerts, push) use ppvTokenLabel instead.
  */
 export const TOKEN_MARK = '\u2063';

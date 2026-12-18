@@ -92,6 +92,8 @@ export const streamInfoKeys = {
   addBountyTokenSymbol: "addBountyTokenSymbol",
   addBountyFirstXViewers: "addBountyFirstXViewers",
   addBountyFirstXComments: "addBountyFirstXComments",
+  addBountyFirstXLikes: "addBountyFirstXLikes",
+  addBountyFirstXFollows: "addBountyFirstXFollows",
   addBountyAmount: "addBountyAmount",
   addBountyChainId: "addBountyChainId",
 };
