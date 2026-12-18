@@ -15,6 +15,11 @@ import { FIELD_TEXT } from "../../theme/inputs";
 import { formatCount } from "../../libs/format-count";
 import { getFollowList, type FollowListItem } from "../../services/user.service";
 import { FAVORITES_GROUP_ID, MAX_GROUPS, MAX_GROUP_NAME, type FollowGroup } from "../../libs/follow-groups";
+import Avatar from "../common/Avatar";
+import { getAvatarUrl } from "../../libs/misc";
+import { useKitColors } from "../page/PageKit";
+import ListBroadcastSheet from "./ListBroadcastSheet";
+import type { BroadcastKind } from "../../libs/list-broadcast";
 
 const MUTED = "#A1A1AA";
 const DANGER = "#EF4444";
@@ -57,6 +62,10 @@ interface Props {
   ItemSeparatorComponent: React.ComponentType<any>;
   /** Rows the screen removed (blocked) since the list loaded. */
   hidden: Set<string>;
+  /** Select and act: put picked people on another list, or take them off this one. */
+  onAddMembers: (id: string, addresses: string[]) => void;
+  onRemoveMembers: (id: string, addresses: string[]) => void;
+  onToast?: (message: string) => void;
 }
 
 export default function NetworkLists({
@@ -72,8 +81,16 @@ export default function NetworkLists({
   renderPerson,
   ItemSeparatorComponent,
   hidden,
+  onAddMembers,
+  onRemoveMembers,
+  onToast,
 }: Props) {
   const { t } = useTranslation();
+  const kit = useKitColors();
+  const [selectMode, setSelectMode] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [broadcast, setBroadcast] = useState<{ kind: BroadcastKind; recipients: string[]; audience: string } | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
   const [members, setMembers] = useState<FollowListItem[]>([]);
@@ -92,6 +109,7 @@ export default function NetworkLists({
   );
 
   useEffect(() => { onOpenList(open); }, [open, onOpenList]);
+  useEffect(() => { setSelectMode(false); setSelected([]); }, [openId]);
 
   // A list that was deleted elsewhere closes itself.
   useEffect(() => {
@@ -171,7 +189,50 @@ export default function NetworkLists({
   const closeOptions = () => setOptionsFor(null);
   const optionsIndex = optionsFor ? groups.findIndex((g) => g.id === optionsFor.id) : -1;
 
-  const renderMember = useCallback(({ item }: { item: FollowListItem }) => renderPerson(item), [renderPerson]);
+  const toggleSelected = useCallback((address: string) => {
+    const key = address.toLowerCase();
+    setSelected((prev) => (prev.includes(key) ? prev.filter((a) => a !== key) : [...prev, key]));
+  }, []);
+
+  const renderMember = useCallback(({ item }: { item: FollowListItem }) => {
+    if (!selectMode) return renderPerson(item);
+    const key = item.user.address.toLowerCase();
+    const on = selected.includes(key);
+    const name = item.user.displayName || item.user.username || item.user.address;
+    return (
+      <TouchableOpacity
+        onPress={() => toggleSelected(key)}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: on }}
+        accessibilityLabel={name}
+        className="flex-row items-center px-4 py-2.5"
+        style={{ gap: 12, backgroundColor: on ? "rgba(255,255,255,0.07)" : undefined }}
+      >
+        <View style={{ width: 20, height: 20, borderRadius: 6, borderWidth: 1, alignItems: "center", justifyContent: "center", borderColor: on ? kit.activeBg : "rgba(255,255,255,0.3)", backgroundColor: on ? kit.activeBg : "transparent" }}>
+          {on ? <Ionicons name="checkmark" size={14} color={kit.activeInk} /> : null}
+        </View>
+        <Avatar uri={getAvatarUrl(item.user.avatarImageUrl)} size={40} name={name} />
+        <View className="flex-1">
+          <Text className="text-white text-[14px] font-semibold" numberOfLines={1}>{name}</Text>
+          {item.user.username ? <Text className="text-theme-neutrals-400 text-[13px]" numberOfLines={1}>@{item.user.username.replace(/^@/, "")}</Text> : null}
+        </View>
+      </TouchableOpacity>
+    );
+  }, [renderPerson, selectMode, selected, toggleSelected, kit.activeBg, kit.activeInk]);
+
+  const actionChip = (key: string, icon: keyof typeof Ionicons.glyphMap, label: string, onPress: () => void, active?: boolean) => (
+    <TouchableOpacity
+      key={key}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      className="flex-1 flex-row items-center justify-center rounded-[10px]"
+      style={{ height: 36, gap: 6, backgroundColor: active ? "rgba(255,255,255,0.14)" : kit.chipBg, borderWidth: 1, borderColor: kit.hairline }}
+    >
+      <Ionicons name={icon} size={16} color="#fff" />
+      <Text className="text-white text-[13px] font-semibold" numberOfLines={1}>{label}</Text>
+    </TouchableOpacity>
+  );
 
   return (
     <View className="flex-1">
@@ -189,7 +250,12 @@ export default function NetworkLists({
               <Text className="text-theme-neutrals-400 text-[13px] font-medium ml-1">{t("network.allLists")}</Text>
             </TouchableOpacity>
             <View className="flex-row items-center mt-1">
-              <Text className="flex-1 text-white text-[18px] font-semibold" numberOfLines={1}>{labelOf(open)}</Text>
+              <View className="flex-1">
+                <Text className="text-white text-[18px] font-semibold" numberOfLines={1}>{labelOf(open)}</Text>
+                <Text className="text-theme-neutrals-400 text-[12px]" numberOfLines={1}>
+                  {t("network.peopleCount", { count: open.members.length, n: formatCount(open.members.length) })} · {t("network.privateList")}
+                </Text>
+              </View>
               <TouchableOpacity
                 onPress={() => openOptions(open)}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -200,6 +266,13 @@ export default function NetworkLists({
               </TouchableOpacity>
             </View>
           </View>
+          {open.members.length > 0 ? (
+            <View className="flex-row px-4 pb-2" style={{ gap: 8 }} accessibilityRole="toolbar">
+              {actionChip("message", "chatbubble-outline", t("network.listMessage"), () => setBroadcast({ kind: "message", recipients: open.members, audience: labelOf(open) }))}
+              {actionChip("share", "share-outline", t("network.listShare"), () => setBroadcast({ kind: "share", recipients: open.members, audience: labelOf(open) }))}
+              {actionChip("select", "checkmark-done-outline", selectMode ? t("common.cancel") : t("network.listSelect"), () => { setSelectMode((v) => !v); setSelected([]); }, selectMode)}
+            </View>
+          ) : null}
           <View className="px-4 pb-2">
             <View className="flex-row items-center bg-theme-neutrals-800/60 rounded-xl px-3 h-10">
               <Ionicons name="search" size={18} color={MUTED} />
@@ -243,6 +316,67 @@ export default function NetworkLists({
               }
             />
           )}
+          {selectMode ? (
+            <View className="flex-row items-center mx-2 mb-2 rounded-2xl p-1.5" style={{ gap: 4, backgroundColor: "rgba(9,9,11,0.92)", borderWidth: 1, borderColor: kit.hairline }}>
+              <TouchableOpacity
+                onPress={() => setSelected(selected.length === shown.length && shown.length > 0 ? [] : shown.map((m) => m.user.address.toLowerCase()))}
+                accessibilityRole="button"
+                className="px-3 justify-center rounded-xl"
+                style={{ height: 40 }}
+              >
+                <Text className="text-white text-[13px] font-semibold">
+                  {selected.length === shown.length && shown.length > 0 ? t("network.selectNone") : t("network.selectedCount", { count: selected.length })}
+                </Text>
+              </TouchableOpacity>
+              <View className="flex-1" />
+              {([
+                ["message", "chatbubble-outline", t("network.listMessage"), () => setBroadcast({ kind: "message", recipients: selected, audience: t("network.selectedPeople", { count: selected.length }) })],
+                ["share", "share-outline", t("network.listShare"), () => setBroadcast({ kind: "share", recipients: selected, audience: t("network.selectedPeople", { count: selected.length }) })],
+                ["add", "bookmark-outline", t("network.addToList"), () => setAddOpen(true)],
+                ["remove", "remove-circle-outline", t("network.removeSelected"), () => {
+                  const picked = [...selected];
+                  onRemoveMembers(open.id, picked);
+                  setSelected([]);
+                  onToast?.(t("network.removedManyFromList", { count: picked.length, list: labelOf(open) }));
+                }],
+              ] as const).map(([key, icon, label, run]) => (
+                <TouchableOpacity
+                  key={key}
+                  onPress={run}
+                  disabled={selected.length === 0}
+                  accessibilityRole="button"
+                  accessibilityLabel={label}
+                  className="items-center justify-center rounded-xl"
+                  style={{ width: 40, height: 40, opacity: selected.length === 0 ? 0.35 : 1 }}
+                >
+                  <Ionicons name={icon} size={19} color="#fff" />
+                </TouchableOpacity>
+              ))}
+            </View>
+          ) : null}
+          <GlassModal visible={addOpen} onClose={() => setAddOpen(false)} presentation="bottom" maxHeight="70%" scrollable>
+            <View className="pb-4">
+              <Text className="text-white text-[17px] font-semibold px-4 pt-2 pb-3" numberOfLines={1}>{t("network.addSelectedToList", { count: selected.length })}</Text>
+              {groups.filter((g) => g.id !== open.id).length === 0 ? (
+                <Text className="text-theme-neutrals-400 text-[13px] px-4 py-3">{t("network.noOtherLists")}</Text>
+              ) : groups.filter((g) => g.id !== open.id).map((g) => (
+                <TouchableOpacity
+                  key={g.id}
+                  onPress={() => {
+                    onAddMembers(g.id, selected);
+                    setAddOpen(false);
+                    onToast?.(t("network.addedToList", { count: selected.length, list: labelOf(g) }));
+                  }}
+                  accessibilityRole="button"
+                  className="flex-row items-center px-4"
+                  style={{ minHeight: 44 }}
+                >
+                  <Text className="flex-1 text-white text-[15px] font-medium" numberOfLines={1}>{labelOf(g)}</Text>
+                  <Text className="text-theme-neutrals-400 text-[12px]">{formatCount(g.members.length)}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </GlassModal>
         </>
       ) : (
         <FlatList
@@ -388,6 +522,13 @@ export default function NetworkLists({
           </View>
         ) : null}
       </GlassModal>
+      <ListBroadcastSheet
+        kind={broadcast?.kind ?? null}
+        audience={broadcast?.audience ?? ""}
+        recipients={broadcast?.recipients ?? []}
+        me={viewerAddress}
+        onClose={() => setBroadcast(null)}
+      />
     </View>
   );
 }

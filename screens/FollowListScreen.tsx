@@ -417,7 +417,7 @@ const FollowListScreen: React.FC = () => {
   const [reportTarget, setReportTarget] = useState<{ address: string; name: string } | null>(null);
   const [openList, setOpenList] = useState<FollowGroup | null>(null);
   const [hiddenRows, setHiddenRows] = useState<Set<string>>(() => new Set());
-  const { groups, createGroup, renameGroup, deleteGroup, toggleMember, toggleFavorite, moveGroup } =
+  const { groups, createGroup, renameGroup, deleteGroup, toggleMember, addMembers, removeMembers, toggleFavorite, moveGroup } =
     useFollowGroups(isOwner ? viewerAddress : null);
   const [showSortPicker, setShowSortPicker] = useState(false);
 
@@ -1547,6 +1547,9 @@ const FollowListScreen: React.FC = () => {
           renderPerson={renderListPerson}
           ItemSeparatorComponent={ItemSeparatorComponent}
           hidden={hiddenRows}
+          onAddMembers={addMembers}
+          onRemoveMembers={removeMembers}
+          onToast={toastInfo}
         />
       ) : !canViewList ? (
         <HiddenFollowersMessage username={username} />
