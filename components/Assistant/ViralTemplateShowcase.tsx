@@ -16,7 +16,8 @@ function Preview({ effect, width }: { effect: ViralTemplate; width: number }) {
   return <VideoView player={player} nativeControls contentFit="contain" style={{ width, height: Math.min(width * 4 / 3, 500) }} />;
 }
 
-export default function ViralTemplateShowcase({ onPick, compact = false }: { onPick: (effect: ViralTemplate) => void; compact?: boolean }) {
+/** `chip` = one Effects chip for the studio's look filters, opening the same library sheet. */
+export default function ViralTemplateShowcase({ onPick, compact = false, chip = false }: { onPick: (effect: ViralTemplate) => void; compact?: boolean; chip?: boolean }) {
   const { t } = useTranslation();
   const searchField = useSearchFieldMaterial();
   const { width } = useWindowDimensions();
@@ -33,16 +34,22 @@ export default function ViralTemplateShowcase({ onPick, compact = false }: { onP
     onPress={() => choose(effect)} className="mt-2 min-h-11 flex-row items-center justify-between rounded-lg border border-white/20 px-3 py-3">
     <Text className="text-sm font-semibold text-white">{t('viralTemplates.use')}</Text><Ionicons name="arrow-forward" color="white" size={16} />
   </Pressable>;
-  return <View className={compact ? 'px-4 py-2' : 'pb-8 pt-3'}>
-    {!compact && <View className="px-4">
+  return <View className={chip ? undefined : compact ? 'px-4 py-2' : 'pb-8 pt-3'}>
+    {chip && <Pressable accessibilityRole="button" onPress={() => { setLibrary(true); setPreview(null); }}>
+      <View className="h-8 flex-row items-center justify-center gap-1.5 rounded-lg border border-theme-neutrals-700 bg-theme-neutrals-800 px-3">
+        <Ionicons name="flash" size={13} color="#D4D4D8" />
+        <Text className="text-[13px] font-semibold text-theme-neutrals-100">{t('creator.effectsChip', { defaultValue: 'Effects' })}</Text>
+      </View>
+    </Pressable>}
+    {!compact && !chip && <View className="px-4">
       <Text className="text-sm text-theme-neutrals-400">{t('viralTemplates.eyebrow', { count: VIRAL_TEMPLATES.length })}</Text>
       <Text className="mt-2 text-[30px] font-black leading-[33px] text-theme-neutrals-100">{t('viralTemplates.title')}</Text>
       <Text className="mt-3 text-sm text-theme-neutrals-400">{t('viralTemplates.intro')}</Text>
     </View>}
-    <Pressable accessibilityRole="button" onPress={() => { setLibrary(true); setPreview(null); }} className={compact ? 'min-h-11 justify-center' : 'min-h-11 justify-center px-4 my-3'}>
+    {!chip && <Pressable accessibilityRole="button" onPress={() => { setLibrary(true); setPreview(null); }} className={compact ? 'min-h-11 justify-center' : 'min-h-11 justify-center px-4 my-3'}>
       <Text className="text-sm font-semibold text-theme-neutrals-100 underline">{t('viralTemplates.browse', { count: VIRAL_TEMPLATES.length })}</Text>
-    </Pressable>
-    {!compact && <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={cardWidth + 14} decelerationRate="fast" contentContainerStyle={{ paddingHorizontal: 16, gap: 14 }}>
+    </Pressable>}
+    {!compact && !chip && <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={cardWidth + 14} decelerationRate="fast" contentContainerStyle={{ paddingHorizontal: 16, gap: 14 }}>
       {featured.map(effect => <View key={effect.id} style={{ width: cardWidth }}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('viralTemplates.preview', { name: effect.displayName ?? effect.name })} onPress={() => { setPreview(effect); setLibrary(true); }}>
           <SmartImage source={{ uri: effect.poster }} recyclingKey={effect.id} contentFit="cover" style={{ width: cardWidth, height: cardWidth * 4 / 3, borderRadius: 12 }} />

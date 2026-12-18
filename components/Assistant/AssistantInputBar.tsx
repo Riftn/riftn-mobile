@@ -21,6 +21,8 @@ import AssistantVoiceNoteButton from './AssistantVoiceNoteButton';
 interface AssistantInputBarProps {
   readOnly?: boolean;
   controls?: React.ReactNode;
+  /** Creator Studio: settings above the prompt, one full-width Create under it. */
+  stacked?: boolean;
   value: string;
   onChangeText: (text: string) => void;
   onSelectionChange?: (e: NativeSyntheticEvent<TextInputSelectionChangeEventData>) => void;
@@ -56,6 +58,7 @@ const AssistantInputBar: React.FC<AssistantInputBarProps> = ({
   allowEmpty = false,
   readOnly = false,
   controls,
+  stacked = false,
   onVoicePress,
   voiceActive,
   onVoiceNote,
@@ -77,6 +80,41 @@ const AssistantInputBar: React.FC<AssistantInputBarProps> = ({
   const handleSubmit = useCallback(() => {
     if (canSend) submit();
   }, [canSend, submit]);
+
+  if (stacked) {
+    return (
+      <View style={s.container}>
+        {controls}
+        <View style={[s.inputRow, s.stackedInput]}>
+          <TextInput
+            style={[s.input, { marginBottom: 0, height: Math.min(Math.max(42, height), maxInputHeight) }]}
+            placeholder={placeholder}
+            placeholderTextColor="#8B8D90"
+            value={field.text}
+            onChangeText={field.onChangeText}
+            onSelectionChange={onSelectionChange}
+            onContentSizeChange={(e) => setHeight(e.nativeEvent.contentSize.height)}
+            multiline
+            editable={!readOnly && !disabled && !loading}
+          />
+        </View>
+        <TouchableOpacity
+          onPress={handleSubmit}
+          activeOpacity={0.85}
+          disabled={!canSend}
+          accessibilityRole="button"
+          accessibilityLabel={sendLabel ?? t('dm.sendMessage')}
+          accessibilityState={{ disabled: !canSend }}
+          style={{ marginTop: 8 }}
+        >
+          <View style={[s.stackedSend, { backgroundColor: canSend ? '#F9FBFF' : 'rgba(255,255,255,0.1)' }]}>
+            {loading && <ActivityIndicator size="small" color={canSend ? '#0B0C0D' : '#F4F4F5'} />}
+            <Text style={{ color: canSend ? '#0B0C0D' : '#8B8D90', fontSize: 14, fontWeight: '700' }}>{sendLabel ?? t('dm.sendMessage')}</Text>
+          </View>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   return (
     <View style={s.container}>
@@ -249,6 +287,22 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     flexShrink: 1,
+  },
+  stackedInput: {
+    marginTop: 8,
+    minHeight: 0,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: 10,
+  },
+  stackedSend: {
+    height: 44,
+    borderRadius: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
   },
   sendBtn: {
     width: 36,
