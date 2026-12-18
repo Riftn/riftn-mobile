@@ -1553,7 +1553,9 @@ export default function UploadScreen() {
       if (up) closeKeyboard();
       return up;
     }, [closeKeyboard]),
-    onSettleOpen: useCallback(() => bodyInputRef.current?.focus(), []),
+    onSettleOpen: useCallback(() => {
+      if (!isLiveMode) bodyInputRef.current?.focus();
+    }, [isLiveMode]),
   });
   photoDragHold.current = sheet.holdDrag;
 
@@ -1674,6 +1676,7 @@ export default function UploadScreen() {
   }, [pollEnabled, setPollDurationHours, setPollEnabled, setPollIsMultiple, setPollOptions, setPollQuestion, pollQuestion]);
 
   const handleToggleLiveMode = useCallback(() => {
+    Keyboard.dismiss();
     setIsLiveMode((prev) => {
       const next = !prev;
       if (next) {
@@ -2961,9 +2964,9 @@ export default function UploadScreen() {
     );
   }
 
-  // An iOS article and its settings share one scroll view, with the toolbar
-  // still docked below it. The shorter composers keep their own options pane.
+  // Keep the entire live form on one scroll surface above the fixed Go Live row.
   const articleOptionsInline = Platform.OS === "ios" && articleMode;
+  const inlineOptions = isLiveMode || articleOptionsInline;
   const postOptions = sheet.extrasReady ? (
     <View>
       {/* Mint sits in the list rather than in a card of its own, as
@@ -3334,7 +3337,7 @@ export default function UploadScreen() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 16 }}
-        showsVerticalScrollIndicator={articleOptionsInline}
+        showsVerticalScrollIndicator={inlineOptions}
         onScroll={sheet.onScroll}
         scrollEventThrottle={16}
       >
@@ -3475,7 +3478,8 @@ export default function UploadScreen() {
                 placeholderTextColor="#6F7174"
                 maxLength={TITLE_MAX}
                 blurOnSubmit={false}
-                returnKeyType="default"
+                returnKeyType={isLiveMode ? "next" : "default"}
+                onSubmitEditing={isLiveMode ? () => bodyInputRef.current?.focus() : undefined}
                 className="text-white text-lg font-medium mb-1"
               />
             )}
@@ -3507,7 +3511,7 @@ export default function UploadScreen() {
               returnKeyType="default"
               className="text-white text-base"
               style={{ textAlignVertical: "top" }}
-              autoFocus
+              autoFocus={!isLiveMode}
               scrollEnabled={false}
             /></GestureDetector>}
             {!articleMode && <PostFormatControls value={bodyText} inputRef={bodyInputRef}
@@ -3540,15 +3544,6 @@ export default function UploadScreen() {
 
             {!articleMode && <DraftAssetCards text={previewText} hidden={hideAssetCards} onHiddenChange={setHideAssetCards} />}
             {!articleMode && <LinkPreviewCard text={previewText} hidden={hiddenLinkPreviews} onRemove={closeLinkPreview} />}
-
-            {isLiveMode && (
-              <View className="mt-2 flex-row items-center">
-                <View className="w-2.5 h-2.5 rounded-full bg-white mr-2" />
-                <Text className="text-white/80 text-xs font-semibold uppercase tracking-wide">
-                  {t("upload.livestreamMode")}
-                </Text>
-              </View>
-            )}
 
             {isLiveMode && (
               <View className="mt-3">
@@ -4000,7 +3995,7 @@ export default function UploadScreen() {
           </View>
         </View>
         </Pressable>
-        {articleOptionsInline && (
+        {inlineOptions && (
           <View
             className="mt-4 px-4 pt-2"
             style={{ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: articleUi.line }}
@@ -4062,7 +4057,7 @@ export default function UploadScreen() {
           </Text>
         </>}
       </View>
-      {!articleOptionsInline && (
+      {!inlineOptions && (
         <View className="border-t border-white/10">
           <ScrollView
             style={{ maxHeight: writing && keysUp ? 72 : 180 }}

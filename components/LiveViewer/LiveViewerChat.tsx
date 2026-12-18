@@ -4,6 +4,8 @@ import { outsideImage } from "../../libs/outside-image";
 import { translateCopy as _translateCopy } from "../../i18n/copy";
 import { DhbCoin } from "../common/DhbCoin";
 import React, { memo, useCallback, useEffect, useMemo, useRef } from "react";
+import MaskedView from "@react-native-masked-view/masked-view";
+import { LinearGradient } from "expo-linear-gradient";
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from "react-native-reanimated";
 import { View, Text, FlatList, Pressable, TouchableOpacity } from "react-native";
 import { ReactionArrivalScope, ReactionGlyph, RollingCount, useReactionHost } from "../ChatReactions/ReactionArrival";
@@ -84,6 +86,7 @@ export interface ChatHoldLayout { x: number; y: number; width: number; height: n
 
 interface LiveViewerChatProps {
   fillPanel?: boolean;
+  overlayHeight?: number;
   /**
    * A long press on a line: Translate / Show original when the line is in
    * another language, plus the moderation actions for the stream's creator
@@ -100,22 +103,9 @@ interface LiveViewerChatProps {
   highlightId?: string | null;
 }
 
-/** Deterministic color palette for usernames (monochrome neutrals ramp) */
+/** Light name colors stay legible on the dark video scrim. */
 const USERNAME_PALETTE = [
-  "#F9FBFF",
-  "#D4D4D8",
-  "#DDE0E3",
-  "#F4F4F5",
-  "#D4D4D8",
-  "#D4D4D8",
-  "#D4D4D8",
-  "#C2C4C7",
-  "#D4D4D8",
-  "#D4D4D8",
-  "#D4D4D8",
-  "#F4F4F5",
-  "#D4D4D8",
-  "#D4D4D8",
+  "#96E6FF", "#FFD3A6", "#9EF4CE", "#E1C5FF", "#FFBBD5", "#FFEB96",
 ];
 
 export const colorForUser = (key?: string): string => {
@@ -207,10 +197,10 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
           onLongPress={onHold ? handleHold : undefined}
           delayLongPress={300}
           disabled={!onHold}
-          className="mb-2 self-start max-w-[92%] flex-row items-start"
+          className="mb-1.5 rounded-2xl bg-black/35 px-2 py-1 self-start max-w-[92%] flex-row items-start"
         >
           <TouchableOpacity onPress={handlePress} onLongPress={onHold ? handleHold : undefined} delayLongPress={300} activeOpacity={0.7} className="mr-1.5 mt-0.5">
-            <Avatar uri={avatarUrl} size={20} name={displayName} />
+            <Avatar uri={avatarUrl} size={23} radius={12} name={displayName} />
           </TouchableOpacity>
           <View className="flex-1 flex-shrink">
           {a.replyTo ? (
@@ -218,7 +208,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
               {"\u21B3 "}<Text className="font-semibold">{a.replyTo.name}</Text>{a.replyTo.content ? ` ${stripBold(a.replyTo.content)}` : ""}
             </Text>
           ) : null}
-          <Text style={MESSAGE_TEXT} className="text-[13px] leading-[18px]">
+          <Text style={MESSAGE_TEXT} className="text-[15px] leading-[21px]">
             <Text
               className="font-bold"
               style={{ color: colorForUser(displayName) }}
@@ -229,7 +219,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
             >
               {displayName}
               {badgeImg ? (
-                <BadgeArtwork source={badgeImg} style={getInlineBadgeOpticalStyle(badgeImg, 13)} contentFit="contain" />
+                <BadgeArtwork source={badgeImg} style={getInlineBadgeOpticalStyle(badgeImg, 15)} contentFit="contain" />
               ) : null}
               {creatorBadges ? <Text accessibilityLabel={creatorBadges.label} style={{ fontSize: 12 }}>{" "}{creatorBadges.emojis}</Text> : null}{" "}
             </Text>
@@ -352,6 +342,16 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
       );
 
     case "SYSTEM": {
+      if (a.meta?.kind === "follow") {
+        return (
+          <TouchableOpacity onPress={handlePress} className="flex-row items-center self-start mb-1.5 px-2 py-1 bg-black/40 rounded-2xl">
+            <Avatar uri={avatarUrl} size={20} name={displayName} />
+            <Text className="text-white text-[13px] ml-1.5 flex-shrink">
+              {t("liveOverlay.newFollower", { name: displayName })}
+            </Text>
+          </TouchableOpacity>
+        );
+      }
       // One viewer gave another channel points.
       if (a.meta?.kind === "pointsGift") {
         return (
@@ -468,7 +468,7 @@ const FlightLand = memo(function FlightLand({ flight, children }: { flight: Flig
   );
 });
 
-const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, holding = false, myAddress, onShowReactors, highlightId = null, fillPanel }) => {
+const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, holding = false, myAddress, onShowReactors, highlightId = null, fillPanel, overlayHeight = 220 }) => {
   const listRef = useRef<FlatList<ChatActivity> | null>(null);
   const { showUserProfile } = useUserProfileSheet();
 
@@ -496,7 +496,7 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, hol
         a.status === StreamActivityType.MESSAGE ||
         a.status === StreamActivityType.REACTION ||
         a.status === StreamActivityType.TIP ||
-        (a.status === "SYSTEM" && (a.meta?.kind === "reward" || a.meta?.kind === "pointsGift")) ||
+        (a.status === "SYSTEM" && (a.meta?.kind === "follow" || a.meta?.kind === "reward" || a.meta?.kind === "pointsGift")) ||
         a.status === StreamActivityType.START ||
         a.status === StreamActivityType.END
       );
@@ -561,13 +561,7 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, hol
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [highlightId]);
 
-  return (
-    /* The room, floating over the picture. 220 rather than 260: the bar
-       under it is one row now instead of two, and the extra height was
-       only ever covering more of the stream with nothing in it. */
-    /* Shrinks rather than pushing the reply box off the bottom when the
-       keyboard lifts the bar and the screen runs out of room. */
-    <ReactionArrivalScope style={fillPanel ? { flex: 1, minHeight: 0 } : { height: 220, flexShrink: 1, minHeight: 0 }} pointerEvents="box-none">
+  const list = (
       <FlatList
         ref={listRef}
         data={reversed}
@@ -585,6 +579,18 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, hol
         scrollEnabled={!holding}
         showsVerticalScrollIndicator={false}
       />
+  );
+  return (
+    <ReactionArrivalScope style={fillPanel ? { flex: 1, minHeight: 0 } : { height: overlayHeight, flexShrink: 1, minHeight: 0 }} pointerEvents="box-none">
+      {fillPanel ? list : (
+        <MaskedView
+          pointerEvents="box-none"
+          style={{ flex: 1 }}
+          maskElement={<LinearGradient style={{ flex: 1 }} colors={["transparent", "#000", "#000"]} locations={[0, 0.14, 1]} />}
+        >
+          {list}
+        </MaskedView>
+      )}
       <View ref={anchorRef} collapsable={false} pointerEvents="none"
         style={{ position: "absolute", left: 16, right: 16, bottom: 12, height: 1 }} />
     </ReactionArrivalScope>
