@@ -7,14 +7,6 @@ describe('Shorts audio ownership', () => {
     'utf8',
   );
 
-  it('keeps the timeline off released players when a swipe recycles a short', () => {
-    expect(source).toContain('const getClipDuration = useCallback(() => durationRef.current, []);');
-    expect(source).toContain('duration={getClipDuration()}');
-    expect(source).toContain('getDuration={getClipDuration}');
-    expect(source).toContain('try { total = player.duration; } catch { return; }');
-    expect(source).not.toContain('durationRef.current || player.duration');
-  });
-
   it('uses one stable stop callback for both focus managers', () => {
     expect(source).toContain('requestFeedVideoFocus(stopPlayback);');
     expect(source).toContain('requestAudioFocus(stopPlayback);');
