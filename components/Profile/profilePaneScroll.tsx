@@ -99,7 +99,8 @@ function withPaneScroll<P extends { contentOffset?: unknown; contentContainerSty
       [props.contentContainerStyle, minHeightStyle],
     );
     const extra = contentOffset && props.contentOffset === undefined ? { contentOffset } : null;
-    return <List {...(props as P)} {...events} {...extra} contentContainerStyle={style} ref={ref} />;
+    // Let the toolbar handle Close on the first tap while search has focus.
+    return <List keyboardShouldPersistTaps={minHeightStyle || contentOffset ? "handled" : undefined} {...(props as P)} {...events} {...extra} contentContainerStyle={style} ref={ref} />;
   });
   Wrapped.displayName = name;
   return Wrapped as unknown as React.ComponentType<P & { ref?: React.Ref<any> }>;

@@ -2031,7 +2031,7 @@
     "settingsPrivacy": "Instellingen en privacy"
   },
   "nav": {
-    "jackpot": "Kerstjackpot",
+    "jackpot": "Jackpot",
     "riftnGit": "Riftn Git",
     "market": "Markt",
     "earnings": "Inkomsten",
@@ -22209,9 +22209,9 @@
     "downloads": "Downloads",
     "dropHere": "Zet bestanden neer om te uploaden",
     "dropHint": "Tot 2 GB per bestand",
-    "emptyBody": "Upload documenten, muziek, video of iets anders. Alleen jij kunt ze zien tot je ze deelt.",
-    "emptyFoot": "5 GB gratis · geback-upt door community-opslag",
-    "emptyTitle": "Hier wonen je bestanden",
+    "emptyBody": "Upload elk bestand. Alleen jij ziet het tot je het deelt.",
+    "emptyFoot": "5 GB gratis. Elk bestand heeft een back-up.",
+    "emptyTitle": "Nog geen bestanden",
     "emptyTrash": "Prullenbak legen",
     "eraseNow": "Voorgoed verwijderen",
     "errFull": "Niet genoeg ruimte daarvoor.",
