@@ -94,8 +94,9 @@ function ScheduleSheetBody({ visible, onClose, scheduledDate, onSchedule, title,
     }
     return formatter.format(d);
   }, [formatters, locale]);
-  const [day, setDay] = useState<Date>(() => startOfDay(new Date()));
-  const [minutes, setMinutes] = useState(19 * 60 + 30);
+  const [initialSlot] = useState(() => scheduledDate ?? firstSlot(Math.max(minimumMinutes, 60)));
+  const [day, setDay] = useState<Date>(() => startOfDay(initialSlot));
+  const [minutes, setMinutes] = useState(() => initialSlot.getHours() * 60 + initialSlot.getMinutes());
   const [typed, setTyped] = useState("");
   const stripRef = useRef<ScrollView>(null);
   const [showFans, setShowFans] = useState(false);
@@ -219,7 +220,7 @@ function ScheduleSheetBody({ visible, onClose, scheduledDate, onSchedule, title,
         <View style={styles.close} />
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
+      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.body, kind === "live" && { gap: 10 }]}>
         {kind === "post" && !moving ? (
           <>
             <PostSpacingSection />
@@ -378,7 +379,7 @@ function ScheduleSheetBody({ visible, onClose, scheduledDate, onSchedule, title,
         </ScrollView>
 
         {/* Spin the hour and the minutes, like the iPhone clock. */}
-        <TimeWheel minutes={minutes} onChange={pickClock} locale={locale ?? undefined} />
+        <TimeWheel minutes={minutes} onChange={pickClock} locale={locale ?? undefined} compact={kind === "live"} />
 
         {!validTime ? (
           <Text accessibilityRole="alert" style={[styles.note, { color: "#FBBF24" }]}>
