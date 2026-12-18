@@ -195,6 +195,7 @@ const SectionLabel = ({ children, count }: { children: React.ReactNode; count?: 
 );
 
 interface LiveChatSearchProps {
+  filters?: string[];
   text: string;
   person: ChatSearchPerson | null;
   search: ChatSearch;
@@ -207,7 +208,7 @@ interface LiveChatSearchProps {
 }
 
 /** The search box and what it found, over the whole chat screen. */
-export default function LiveChatSearch({ text, person, search, activeId, onText, onPickPerson, onOpenResult, onClose }: LiveChatSearchProps) {
+export default function LiveChatSearch({ filters, text, person, search, activeId, onText, onPickPerson, onOpenResult, onClose }: LiveChatSearchProps) {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const inputRef = useRef<TextInput>(null);
@@ -227,6 +228,16 @@ export default function LiveChatSearch({ text, person, search, activeId, onText,
     return t("chatSearch.photo", { defaultValue: "Photo" });
   };
 
+  const filterRow = filters && !q ? (
+    <View className="flex-row flex-wrap px-4 pt-3" style={{ gap: 6 }}>
+      {filters.map(filter => (
+        <TouchableOpacity key={filter} accessibilityRole="button" className="rounded-full bg-white/10 px-3 py-2"
+          onPress={() => { onText(filter + " "); inputRef.current?.focus(); }}>
+          <Text className="text-xs text-zinc-200">{filter}</Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  ) : null;
   const header = idle ? (
     <>
       {recent.length ? (
@@ -345,7 +356,7 @@ export default function LiveChatSearch({ text, person, search, activeId, onText,
           keyExtractor={(p) => p.address}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          ListHeaderComponent={header}
+          ListHeaderComponent={<>{filterRow}{header}</>}
           initialNumToRender={20}
           contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
           renderItem={({ item: p }) => (
@@ -364,7 +375,7 @@ export default function LiveChatSearch({ text, person, search, activeId, onText,
         keyExtractor={(m) => m._id}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        ListHeaderComponent={header}
+        ListHeaderComponent={<>{filterRow}{header}</>}
         onEndReached={() => { void search.loadMore(); }}
         onEndReachedThreshold={0.6}
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}

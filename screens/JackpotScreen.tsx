@@ -18,6 +18,7 @@ import Avatar from "../components/common/Avatar";
 import { DhbCoin } from "../components/common/DhbCoin";
 import { KeepDarkScope } from "../libs/jsx/tone";
 import { KitButton, PageSection } from "../components/page/PageKit";
+import { JackpotInvite } from "../components/Jackpot/JackpotInvite";
 import { useAuthActions, useUser } from "../context/AuthContext";
 import { IS_APP_STORE_BUILD } from "../config/storefront";
 import { WEBSITE_LINK } from "../config/links";
@@ -211,6 +212,7 @@ export default function JackpotScreen() {
   const proof = useJackpotProof(!!data, data?.status);
   const [verify, setVerify] = useState<"idle" | "busy" | "ok" | "bad">("idle");
   const [confirming, setConfirming] = useState(false);
+  const [inviting, setInviting] = useState(false);
   const enter = useEnterJackpot();
   const clock = useCountdown(data?.drawAt, data?.offset ?? 0);
   const scrollRef = useRef<ScrollView>(null);
@@ -323,6 +325,9 @@ export default function JackpotScreen() {
                     </View>
                     <Text style={[styles.small, { marginTop: 8 }]}>{tx("drawTime", { date: drawDate })}</Text>
                     <View style={{ marginTop: 14 }}>{cta()}</View>
+                    {open && user && !data.you?.reason ? (
+                      <KitButton variant="quiet" label={tx("inviteButton")} onPress={() => setInviting((v) => !v)} style={{ marginTop: 8 }} />
+                    ) : null}
                   </>
                 ) : null}
 
@@ -384,7 +389,9 @@ export default function JackpotScreen() {
         ) : null}
 
         <View onLayout={e => { treeY.current = e.nativeEvent.layout.y; }}>
-          <PageSection title={tx("treeTitle")}>
+          {inviting && open && user ? <JackpotInvite onClose={() => setInviting(false)} /> : null}
+
+        <PageSection title={tx("treeTitle")}>
             <Text className="text-theme-neutrals-400" style={[styles.sectionBody, { marginBottom: 12 }]}>{tx("treeHintApp")}</Text>
             <KeepDarkScope>
               <JackpotTree tree={tree} me={me} winner={winner?.address} emptyText={tx("emptyTree")} title={tx("treeTitle")} />
