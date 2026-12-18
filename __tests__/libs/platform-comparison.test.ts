@@ -71,10 +71,10 @@ describe('platform comparison catalogue', () => {
     const social = FEATURES.filter(feature => inComparisonView(feature, 'social'));
     const lacking = FEATURES.filter(feature => inComparisonView(feature, 'lacks'));
     expect(social).toHaveLength(689);
-    expect(lacking).toHaveLength(250);
-    expect(featureTotals().dehub.yes).toBe(603);
+    expect(lacking).toHaveLength(249);
+    expect(featureTotals().dehub.yes).toBe(604);
     expect(featureTotals().youtube.yes).toBe(294);
-    expect(featureTotals(social).dehub.yes).toBe(439);
+    expect(featureTotals(social).dehub.yes).toBe(440);
     expect(featureTotals(social).youtube.yes).toBe(282);
     expect(lacking.every(feature => markFor(feature.dehub) !== 'yes')).toBe(true);
     expect(markFor({ status: 'not_documented', note: 'Not established.' })).toBe('unknown');

@@ -99,7 +99,7 @@ rtmp-ingest | Stream from OBS with a stream key | yt x ki tw fb ig? tt? ru dh
 screen-share-live | Share your screen on stream | yt tw? dh
 low-latency | Low-latency live mode | yt tw ki? dh
 live-1440p | 1440p or 4K live streams | yt tw? ki?
-channel-points | Channel points rewards | tw ki?
+channel-points | Channel points rewards | tw ki? dh
 drops | Game drops for watching | tw ki?
 paid-chat | Paid highlighted chat messages | yt ru fb? tt?
 super-stickers | Paid animated stickers in chat | yt
@@ -135,7 +135,7 @@ power-ups | Paid chat effects and power-ups | tw tt?
 pip | Picture-in-picture | yt x? ki tw fb tt dh
 background-play | Background playback | yt tw? ru? dh?
 casting | Cast to TV with Chromecast or AirPlay | yt tw ki? fb? ru?
-tv-apps | Smart TV apps | yt tw tt ru ki?
+tv-apps | Smart TV apps | yt tw tt ru ki? dh?
 console-apps | Game console apps | yt tw
 vr-app | VR headset app | yt fb?
 uhd-playback | 4K playback | yt fb? x?

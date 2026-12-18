@@ -3282,11 +3282,11 @@
     "colourful": "Renkli",
     "immersive": "Sürükleyici",
     "minimal": "Minimum",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kozmik Pikseller",
     "hazy": "Puslu Geceler",
     "swarms": "Sürüler",
     "lavalamp": "Lav Lambası",
-    "winter": "Winter Drops",
+    "winter": "Kış modu",
     "war": "Savaş",
     "osaka": "Osaka",
     "jungle": "Orman",
@@ -6582,6 +6582,8 @@
     "requestSeeIt": "İnşa Et’te gör"
   },
   "comments": {
+    "daysAgo_one": "{{count}} gün önce",
+    "daysAgo_other": "{{count}} gün önce",
     "attachUploadFailed": "Dosya eklenemedi. Bağlantını kontrol edip tekrar dene.",
     "reportComment": "Yorumu bildir",
     "reportCommentTitle": "Bu yorumu bildir",
@@ -23039,5 +23041,13 @@
     "wholeBookPrice": "Kitabın tamamı",
     "you": "Sen",
     "yourBook": "Kitabın"
+  },
+  "hiddenAccounts": {
+    "title": "Sessize alınanlar, engellenenler ve ilgilenmediklerin",
+    "desc": "Sessize aldığın veya engellediğin kişiler ve gönderilerini daha az gördüğün kişiler",
+    "notInterested": "İlgilenmiyorum",
+    "notInterestedHint": "Bu kişilerin gönderilerini daha az görürsün. Onlara asla söylenmez.",
+    "notInterestedEmpty": "Henüz kimse yok.",
+    "showAgain": "Yeniden göster"
   }
 }

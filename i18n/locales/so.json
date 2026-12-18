@@ -3448,11 +3448,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Fudud",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pixelada Koonka",
     "hazy": "Habeenno Ciiryaan ah",
     "swarms": "Raxan",
     "lavalamp": "Nalka lava",
-    "winter": "Winter Drops",
+    "winter": "Dhibcaha Jiilaalka",
     "war": "Dagaal",
     "osaka": "Osaka",
     "jungle": "Kayn",
@@ -6438,6 +6438,8 @@
     "requestSeeIt": "Aragtaada ku saabsan Dhisidda"
   },
   "comments": {
+    "daysAgo_one": "{{count}} maalin ka hor",
+    "daysAgo_other": "{{count}} maalmood ka hor",
     "attachUploadFailed": "Faylkaas lama lifaaqi karin. Hubi xiriirkaaga oo isku day mar kale.",
     "reportComment": "Faallo ka soo sheeg",
     "reportCommentTitle": "Ka warbixi faalladan",
@@ -17412,5 +17414,13 @@
     "unavailable": "Erayadan heestu hadda lama heli karo.",
     "credit": "Erayada heesta waxaa qoray @{{author}}",
     "allow": "U oggolow dadka kale inay erayadan ku abuuraan oo ku soo dhejiyaan heeso AI ah, iyagoo magacaaga xusaya."
+  },
+  "hiddenAccounts": {
+    "title": "La aamusiyey, la xannibay iyo xiiso la'aan",
+    "desc": "Dadka aad aamusisay ama xannibtay, iyo kuwa aad aragto qoraalladooda oo yar",
+    "notInterested": "Xiiso uma lihi",
+    "notInterestedHint": "Waxaad arkaysaa qoraallo yar oo dadkan ka yimid. Weligood looma sheego.",
+    "notInterestedEmpty": "Weli cidna halkan ma joogto.",
+    "showAgain": "Mar kale tus"
   }
 }

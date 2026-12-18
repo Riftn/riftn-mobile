@@ -132,7 +132,7 @@ import { translateCopy as _translateCopy } from "../../i18n/copy";
 import { EDGE } from "../common/ViewerChrome";
 import { speakTipMessage, setTipTtsEnabled } from "../../libs/tipTts";
 import { tierFromAmount } from "../../config/gift-tiers";
-import ViewerScrubBar from "../common/ViewerScrubBar";
+import ViewerScrubBar, { TALL_BAR_EXTRA_HEIGHT, TALL_BAR_EXTRA_LIFT } from "../common/ViewerScrubBar";
 import { bottomGestureGap } from "../../libs/system-edges";
 import LiveClipSheet from "../LiveViewer/LiveClipSheet";
 import { liveFirstPicture, liveViewerClosed, liveViewerFellBack, liveViewerHandedOver, liveViewerOpened } from "../../libs/liveStartClock";
@@ -617,7 +617,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     };
   }, [streamPaused, graceCountdown]);
 
-  // Treat PAUSED as "still live" — keep player mounted, chat open, tips/likes allowed
+  // During a publisher pause the room stays open while its media is detached.
   const isLiveEffective =
     !isEndedStatus && (socketStatus === "LIVE" || isPausedEffective || (isLiveStatus && socketStatus !== "ENDED"));
   const isEndedEffective = socketStatus === "ENDED" || isEndedStatus;
@@ -706,17 +706,19 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     return () => { cancelled = true; };
   }, [wantLight, lightUrl, lightOn, activeLive, timeshifted, isEndedEffective]);
   // The server runs the copy only while someone keeps asking for it.
-  useEffect(() => (lightOn && lightUrl ? keepLightCopy(lightUrl) : undefined), [lightOn, lightUrl]);
+  useEffect(() => (activeLive && lightOn && lightUrl ? keepLightCopy(lightUrl) : undefined), [activeLive, lightOn, lightUrl]);
 
   const effectiveVideoUrl = useMemo(() => {
     if (!isPlayable) return null;
     if (isPlayingReplay) return replayUrl;
+    // An ended room can wait for a replay. It must not reopen its live URL.
+    if (!isLiveEffective || isEndedEffective) return null;
     if (external) return externalUrl === trustedUrl && isLiveEffective ? externalUrl : null;
     if (lightOn && lightUrl) return lightUrl;
     const liveUrl = buildHlsFromPlayback(playbackId, streamEntity?.provider);
     markBigEventLive(liveUrl, bigEvent);
     return liveUrl || null;
-  }, [external, externalUrl, trustedUrl, isLiveEffective, isPlayable, isPlayingReplay, replayUrl, playbackId, streamEntity?.provider, bigEvent, lightOn, lightUrl]);
+  }, [external, externalUrl, trustedUrl, isLiveEffective, isEndedEffective, isPlayable, isPlayingReplay, replayUrl, playbackId, streamEntity?.provider, bigEvent, lightOn, lightUrl]);
   const noteStall = useRef(autoQuality.stall);
   noteStall.current = autoQuality.stall;
   useEffect(() => {
@@ -880,6 +882,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       subs.push(off);
     };
     bind(LivestreamEvents.StartStream, (data: any) => {
+      if (String(data?.streamId) !== String(streamId)) return;
       console.log(
         "[viewer] frontend received",
         LivestreamEvents.StartStream,
@@ -1522,6 +1525,11 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     if (isOwner) {
       setOwnerStatus("owner");
       if (streamEntity.provider === "external") return;
+      // Already on air, so another device is publishing it (a computer, most
+      // often). Watch it here like a viewer, with chat; stream settings stay
+      // on the broadcasting device. Opening the producer would start a second
+      // publisher on the same key and knock the real one off air.
+      if (status === "LIVE") return;
       navigation.replace(ScreenNames.LiveProducer as any, {
         streamId: streamEntity._id || streamId,
         tokenId: streamEntity.tokenId,
@@ -1826,7 +1834,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
    * the creator never sees a leave and a join. Only a live on air: a replay
    * or an ended stream just closes.
    */
-  const canMinimise = !!streamId && !!effectiveVideoUrl && isPlayable && isLiveEffective && !isEndedEffective && !isPlayingReplay;
+  const canMinimise = !!streamId && !!effectiveVideoUrl && isPlayable && isLiveEffective && !isPausedEffective && !isEndedEffective && !isPlayingReplay;
   const buildMini = (): Omit<LiveMini, "float" | "release"> | null => {
     if (!canMinimise || !streamId || !effectiveVideoUrl) return null;
     const handle = (creator?.username as string | undefined) || "";
@@ -1978,7 +1986,13 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // The timeline at the foot (replay scrubber or live timeshift) sits clear of
   // the home bar swipe (ViewerScrubBar); the room above it moves up with it.
   const hasTimeline = isPlayable && (isPlayingReplay || (isLiveEffective && !isEndedEffective && !isPausedEffective));
-  const timelineLift = hasTimeline ? bottomGestureGap(insets.bottom) : 0;
+  const timelineGap = hasTimeline ? bottomGestureGap(insets.bottom) : 0;
+  // A replay's bar is the tall one (a whole thumb, lifted a little further):
+  // the room above it climbs by the same amount.
+  const tallTimeline = hasTimeline && isPlayingReplay;
+  const timelineLift = tallTimeline
+    ? (timelineGap ? timelineGap + TALL_BAR_EXTRA_LIFT : 0) + TALL_BAR_EXTRA_HEIGHT
+    : timelineGap;
   const bottomPadding = EDGE + (isPlayingReplay && replayDurationMs > 0 ? 26 : 10) + timelineLift;
   const liveRoom = isLiveEffective && !isEndedEffective && !isPlayingReplay;
   const jumpReplay = useCallback((seconds: number) => {
@@ -2927,6 +2941,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             enabled={replayDurationMs > 0}
             replayDurationMs={chromeHidden ? undefined : replayDurationMs || undefined}
             onScrubbingChange={handleScrubbingChange}
+            tall
           />
         )}
         {/* A live's timeline: the last few minutes, live at the red end. */}
@@ -3213,10 +3228,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           isFollowing={isFollowing}
           currentTitle={resolvedTitle || ""}
           currentDescription={(streamEntity?.description as string) || ""}
-          // A stream's title and description are edited from the producer
-          // screen. Its content can be reported while live as long as the
-          // stream carries its post id, which is all that report needs.
-          hideEdit
+          // The host renames the live here, while it runs or on the replay:
+          // the title is the post's name. Needs the post id, as the report does.
+          hideEdit={!/^\d+$/.test(String(streamEntity?.tokenId || tokenId))}
           hideReportContent={isLiveEffective && !/^\d+$/.test(String(streamEntity?.tokenId || tokenId))}
           onClip={isLiveEffective && !isEndedEffective ? startClip : undefined}
           onFloat={canMinimise ? floatLive : undefined}

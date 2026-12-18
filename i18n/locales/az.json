@@ -3456,11 +3456,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimal",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmik Piksellər",
     "hazy": "Dumanlı gecələr",
     "swarms": "Swarms",
     "lavalamp": "Lava lampası",
-    "winter": "Winter Drops",
+    "winter": "Qış Damcıları",
     "war": "Müharibə",
     "osaka": "Osaka",
     "jungle": "Cəngəllik",
@@ -6422,6 +6422,8 @@
     "requestSeeIt": "Bunu Build-də görün"
   },
   "comments": {
+    "daysAgo_one": "{{count}} gün əvvəl",
+    "daysAgo_other": "{{count}} gün əvvəl",
     "attachUploadFailed": "Bu faylı əlavə etmək mümkün olmadı. Bağlantını yoxla və yenidən cəhd et.",
     "reportComment": "Şərh bildir",
     "reportCommentTitle": "Bu şərh haqqında məlumat verin",
@@ -17540,5 +17542,13 @@
     "seePost": "Paylaşıma bax",
     "ok": "Oldu",
     "assistantPrompt": "Paylaşımım ana lentdən çıxarılmasına səs verildi. Daha yaxşı məzmunu necə hazırlaya bilərəm?"
+  },
+  "hiddenAccounts": {
+    "title": "Səssiz, bloklanmış və maraqlanmıram",
+    "desc": "Səssizə aldığın və ya blokladığın, həmçinin daha az paylaşımını gördüyün insanlar",
+    "notInterested": "Maraqlanmıram",
+    "notInterestedHint": "Bu insanların paylaşımlarını daha az görürsən. Onlara heç vaxt bildirilmir.",
+    "notInterestedEmpty": "Hələ heç kim yoxdur.",
+    "showAgain": "Yenidən göstər"
   }
 }

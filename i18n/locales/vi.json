@@ -3525,11 +3525,11 @@
     "colourful": "Đầy màu sắc",
     "immersive": "Immersive",
     "minimal": "Tối giản",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Điểm ảnh Vũ trụ",
     "hazy": "Đêm mờ sương",
     "swarms": "Swarms",
     "lavalamp": "Đèn dung nham",
-    "winter": "Winter Drops",
+    "winter": "Giọt Mùa Đông",
     "war": "Chiến tranh",
     "osaka": "Osaka",
     "jungle": "Rừng rậm",
@@ -6497,6 +6497,8 @@
     "requestSeeIt": "Xem trên Xây dựng"
   },
   "comments": {
+    "daysAgo_one": "{{count}} ngày trước",
+    "daysAgo_other": "{{count}} ngày trước",
     "attachUploadFailed": "Không thể đính kèm tệp đó. Hãy kiểm tra kết nối và thử lại.",
     "reportComment": "Báo cáo bình luận",
     "reportCommentTitle": "Báo cáo nhận xét này",
@@ -17514,5 +17516,13 @@
     "seePost": "Xem bài đăng",
     "ok": "Được",
     "assistantPrompt": "Bài đăng của tôi đã bị loại khỏi bảng tin trang chủ. Làm thế nào để tôi tạo nội dung tốt hơn?"
+  },
+  "hiddenAccounts": {
+    "title": "Đã tắt tiếng, đã chặn và không quan tâm",
+    "desc": "Những người bạn đã tắt tiếng hoặc chặn, và những người bạn ít thấy bài đăng hơn",
+    "notInterested": "Không quan tâm",
+    "notInterestedHint": "Bạn sẽ thấy ít bài đăng hơn từ những người này. Họ không bao giờ được thông báo.",
+    "notInterestedEmpty": "Chưa có ai ở đây.",
+    "showAgain": "Hiển thị lại"
   }
 }

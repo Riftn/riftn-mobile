@@ -96,6 +96,7 @@ export default function UnlockSheet({ target, onClose, onDone }: { target: Unloc
             </View>
           ) : null}
           <KitButton
+            fit
             label={!isSignedIn ? tx("signInToUnlock") : whole ? tx("buyWhole", { n: formatCount(price) }) : tx("unlockChapter", { n: formatCount(price) })}
             icon={<Icon name="Lock" size={16} color={c.primaryInk} />}
             disabled={busy}

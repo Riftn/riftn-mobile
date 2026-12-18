@@ -1,5 +1,6 @@
 import ReplyTarget, { MoreActions } from "../Chat/ReplyTarget";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { haptic } from "../../libs/haptics";
 import { chatDoubleTapEmoji } from "../../libs/tap-reaction-layer";
 import { usePanelScrollEvents } from "../../hooks/useFeedScrollLifecycle";
 import { createUnreadJumpCount } from "../../libs/unreadJumpCount";
@@ -229,7 +230,7 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
     .enabled(canReact && !isMe && !!myAddress)
     .numberOfTaps(2)
     .maxDuration(220)
-    .maxDelay(300)
+    .maxDelay(250)
     .maxDistance(10)
     .runOnJS(true)
     .onEnd((_event, success) => {
@@ -237,6 +238,7 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
       const emoji = chatDoubleTapEmoji(REACTION_EMOJIS);
       // Only adds: a second double tap never takes the reaction back.
       if (reactions?.[emoji]?.some((a) => a?.toLowerCase() === myAddress)) return;
+      haptic.select();
       onToggleReaction(message.id, emoji);
     }), [canReact, isMe, myAddress, reactions, onToggleReaction, message.id]);
 

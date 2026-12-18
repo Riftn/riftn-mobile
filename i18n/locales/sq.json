@@ -3486,11 +3486,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimal",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pikselë Kozmikë",
     "hazy": "Netë të Mjegullta",
     "swarms": "Tufa",
     "lavalamp": "Llambë llave",
-    "winter": "Winter Drops",
+    "winter": "Pika Dimri",
     "war": "Luftë",
     "osaka": "Osaka",
     "jungle": "Xhungla",
@@ -6466,6 +6466,8 @@
     "requestSeeIt": "Shihe te Ndërtimi"
   },
   "comments": {
+    "daysAgo_one": "{{count}} ditë më parë",
+    "daysAgo_other": "{{count}} ditë më parë",
     "attachUploadFailed": "Skedari nuk u bashkëngjit dot. Kontrollo lidhjen dhe provo përsëri.",
     "reportComment": "Raporto komentin",
     "reportCommentTitle": "Raporto këtë koment",
@@ -17417,5 +17419,13 @@
     "unavailable": "Kënga këtu nuk është më disponueshme.",
     "credit": "Teksti i këngës nga @{{author}}",
     "allow": "Lejoju të tjerëve të krijojnë dhe publikojnë këngë me inteligjencë artificiale duke përdorur këto fjalë, duke të përmendur si autor."
+  },
+  "hiddenAccounts": {
+    "title": "Të heshtur, të bllokuar dhe pa interes",
+    "desc": "Njerëzit që i ke heshtur ose bllokuar, dhe ata nga të cilët sheh më pak postime",
+    "notInterested": "Nuk më intereson",
+    "notInterestedHint": "Sheh më pak postime nga këta njerëz. Atyre nuk u thuhet kurrë.",
+    "notInterestedEmpty": "Ende nuk ka njeri këtu.",
+    "showAgain": "Shfaq përsëri"
   }
 }

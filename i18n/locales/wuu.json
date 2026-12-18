@@ -6422,6 +6422,8 @@
     "requestSeeIt": "勒“造”里向查看"
   },
   "comments": {
+    "daysAgo_one": "{{count}} 天前",
+    "daysAgo_other": "{{count}} 天前",
     "attachUploadFailed": "无法附加该文件。请检查网络连接后重试。",
     "rowA11yLabel": "{{name}}, {{time}}: {{text}}",
     "reportComment": "举报评论",
@@ -17380,5 +17382,13 @@
   },
   "notes": {
     "replyTo": "回复 {{name}}…"
+  },
+  "hiddenAccounts": {
+    "title": "已静音、已屏蔽和不感兴趣",
+    "desc": "你静音或屏蔽的人，以及你少看其帖子的人",
+    "notInterested": "不感兴趣",
+    "notInterestedHint": "你会少看到这些人的帖子。他们不会收到通知。",
+    "notInterestedEmpty": "这里还没有人。",
+    "showAgain": "重新显示"
   }
 }

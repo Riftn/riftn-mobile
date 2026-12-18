@@ -6442,6 +6442,8 @@
     "requestSeeIt": "喺建立睇吓佢"
   },
   "comments": {
+    "daysAgo_one": "{{count}} 天前",
+    "daysAgo_other": "{{count}} 天前",
     "attachUploadFailed": "附加唔到呢個檔案。請檢查網絡連線再試一次。",
     "rowA11yLabel": "{{name}}, {{time}}: {{text}}",
     "reportComment": "舉報留言",
@@ -17409,5 +17411,13 @@
     "seePost": "睇帖",
     "ok": "OK",
     "assistantPrompt": "我篇帖畀人投票踢出咗首頁動態。點樣先可以整出更好嘅內容？"
+  },
+  "hiddenAccounts": {
+    "title": "已靜音、已封鎖同唔感興趣",
+    "desc": "你靜音或者封鎖咗嘅人，同埋你少睇佢哋帖文嘅人",
+    "notInterested": "唔感興趣",
+    "notInterestedHint": "你會少睇到呢啲人嘅帖文。佢哋唔會收到通知。",
+    "notInterestedEmpty": "暫時未有人。",
+    "showAgain": "再顯示"
   }
 }

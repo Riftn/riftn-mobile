@@ -6472,6 +6472,8 @@
     "requestSeeIt": "ראה זאת ב‑בנה"
   },
   "comments": {
+    "daysAgo_one": "{{count}} יום לפני",
+    "daysAgo_other": "{{count}} ימים לפני",
     "attachUploadFailed": "לא ניתן היה לצרף את הקובץ. בדקו את החיבור ונסו שוב.",
     "rowA11yLabel": "{{name}}, {{time}}: {{text}}",
     "reportComment": "דווח על תגובה",
@@ -17563,5 +17565,13 @@
     "seePost": "צפו בפוסט",
     "ok": "בסדר",
     "assistantPrompt": "הפוסט שלי הוסר מהפיד הראשי בעקבות הצבעת משתמשים. איך אוכל ליצור תוכן טוב יותר?"
+  },
+  "hiddenAccounts": {
+    "title": "מושתקים, חסומים ולא מעניין",
+    "desc": "אנשים שהשתקת או חסמת, ואלה שאת/ה רואה פחות פוסטים שלהם",
+    "notInterested": "לא מעניין אותי",
+    "notInterestedHint": "את/ה רואה פחות פוסטים מהאנשים האלה. הם אף פעם לא יודעים.",
+    "notInterestedEmpty": "אין כאן אף אחד עדיין.",
+    "showAgain": "הצג שוב"
   }
 }

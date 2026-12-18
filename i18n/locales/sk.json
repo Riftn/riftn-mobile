@@ -6546,6 +6546,8 @@
     "requestSeeIt": "Pozri si to na Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dní predtým",
+    "daysAgo_other": "{{count}} dní predtým",
     "attachUploadFailed": "Súbor sa nepodarilo priložiť. Skontroluj pripojenie a skús to znova.",
     "reportComment": "Nahlásiť komentár",
     "reportCommentTitle": "Nahlásiť tento komentár",
@@ -17578,5 +17580,13 @@
     "unavailable": "Tieto texty piesne už nie sú k dispozícii.",
     "credit": "Text piesne od @{{author}}",
     "allow": "Umožnite ostatným vytvárať a zverejňovať piesne s umelou inteligenciou s použitím týchto slov a uvádzať vás ako autora."
+  },
+  "hiddenAccounts": {
+    "title": "Stlmení, zablokovaní a nezaujíma ma",
+    "desc": "Ľudia, ktorých ste stlmili alebo zablokovali, a tí, od ktorých vidíte menej príspevkov",
+    "notInterested": "Nezaujíma ma",
+    "notInterestedHint": "Od týchto ľudí vidíte menej príspevkov. Nikdy sa to nedozvedia.",
+    "notInterestedEmpty": "Zatiaľ tu nikto nie je.",
+    "showAgain": "Znova zobrazovať"
   }
 }
