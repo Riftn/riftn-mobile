@@ -37,6 +37,8 @@ export interface Milestones {
   updatedAt: string;
   /** Football fan badge, only while the account stakes RIFT (Requests c82c50aa). */
   fanBadge?: FanBadge | null;
+  /** Event NFTs (Christmas Jackpot winner, "I was there"), winner first (Requests 71247c58). */
+  trophies?: Trophy[];
 }
 
 /** Profile setting in `customs`: `public`, or `hidden` (also when absent). */
@@ -73,4 +75,16 @@ export function useMilestones(address?: string | null, { refreshOnMount = false 
     gcTime: 30 * 60_000,
     retry: 1,
   });
+}
+
+export interface Trophy {
+  id: string;
+  kind: "jackpot_win" | "jackpot_entry";
+  slug: string;
+  name: string;
+  image: string;
+  /** `pending` while the mint is on its way. */
+  status: "pending" | "minted";
+  txUrl: string | null;
+  at: string;
 }

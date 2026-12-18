@@ -213,7 +213,7 @@ const s = StyleSheet.create({
   ink: { color: '#181A1E', fontSize: 14, fontWeight: '600' },
   compact: { width: '46%', borderBottomWidth: 1, borderColor: '#191B21' },
   darkMoney: { fontSize: 27, fontWeight: '700', color: '#111216' },
-  explain: { fontSize: 13, lineHeight: 19, color: '#515760' },
+  explain: { fontSize: 13, lineHeight: 19, color: '#181A1E' },
   price: { width: '18%', textAlign: 'right' },
   views: { width: '23%', textAlign: 'right', fontWeight: '700' },
   rateRow: { paddingVertical: 10, paddingHorizontal: 6, minHeight: 46, gap: 5, marginVertical: -6, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#D5D6D8' },
