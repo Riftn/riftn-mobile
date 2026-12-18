@@ -11,7 +11,9 @@ import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { LinearGradient } from "expo-linear-gradient";
 import { Image } from "expo-image";
-import { branches, useJackpotTree } from "../libs/useJackpotTree";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { focusPoint, frame, overview, zoomAt, type Viewport, useJackpotTree } from "../libs/useJackpotTree";
 import ScreenHeader from "../components/ScreenHeader";
 import Icon from "../components/ui/Icon";
 import Avatar from "../components/common/Avatar";
@@ -105,62 +107,176 @@ function JackpotTree({ tree, winner, me, emptyText, title }: {
   emptyText: string;
   title: string;
 }) {
-  const { page, count, visible, selected, go, select } = tree;
+  const { points, diameter, visible, selected, selectedIndex, focus, select, maxZoom } = tree;
+  const { t } = useTranslation();
   const [width, setWidth] = useState(0);
-  const size = Math.round(width * 0.13);
-  const arrow = (step: number) => count > 1 && (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${title} ${formatCount((page + step + count) % count + 1)} / ${formatCount(count)}`}
-      onPress={() => go(step)}
-      style={({ pressed }) => [styles.treeArrow, { opacity: pressed ? 0.6 : 1 }]}
-    >
-      <Icon name={step < 0 ? "ChevronLeft" : "ChevronRight"} size={20} color="#FFFFFF" />
-    </Pressable>
-  );
+  const height = width * 1.25;
+  const [rest, setRest] = useState(overview);
+  const live = useSharedValue(overview);
+  const start = useSharedValue(overview);
+  const anchor = useSharedValue({ x: 0, y: 0 });
+
+  const setFrame = React.useCallback((next: Viewport) => {
+    live.value = next;
+    setRest(next);
+  }, [live]);
+
+  useEffect(() => {
+    const point = points[selectedIndex];
+    if (!point) return;
+    const zoom = Math.min(maxZoom, Math.max(live.value.zoom, focus ? 16 / diameter : 1));
+    setFrame(focusPoint(point, zoom));
+  }, [points, selectedIndex, focus, diameter, maxZoom, live, setFrame]);
+
+  // Both fingers move the focal point. Keep animation on the UI thread and
+  // refresh the visible portraits only after a gesture settles.
+  const gesture = useMemo(() => {
+    const pinch = Gesture.Pinch()
+      .onStart(e => {
+        start.value = live.value;
+        anchor.value = { x: e.focalX / width, y: e.focalY / height };
+      })
+      .onUpdate(e => {
+        const { x, y } = anchor.value;
+        live.value = zoomAt(start.value, e.scale, maxZoom, x, y, e.focalX / width - x, e.focalY / height - y);
+      })
+      .onFinalize(() => { runOnJS(setRest)(live.value); });
+    const pan = Gesture.Pan()
+      .enabled(rest.zoom > 1)
+      .maxPointers(1)
+      .minDistance(4)
+      .onChange(e => {
+        if (e.numberOfPointers !== 1) return;
+        const v = live.value;
+        live.value = frame(v.zoom, v.x + e.changeX / width, v.y + e.changeY / height);
+      })
+      .onFinalize(() => { runOnJS(setRest)(live.value); });
+    return Gesture.Simultaneous(pinch, pan);
+  }, [width, height, live, start, anchor, maxZoom, rest.zoom]);
+
+  const transform = useAnimatedStyle(() => {
+    const v = live.value;
+    return { transform: [
+      { translateX: (v.x + (v.zoom - 1) / 2) * width },
+      { translateY: (v.y + (v.zoom - 1) / 2) * height },
+      { scale: v.zoom },
+    ] };
+  });
+  const size = width * diameter / 100;
+  const pixels = size * rest.zoom;
+  // At overview density one vector layer replaces thousands of avatar
+  // downloads. Keep gold markers for the current player and winner.
+  const markers = useMemo(() => {
+    if (visible.length <= 120) return null;
+    const paths = ["", "", "", ""];
+    const radius = diameter / 2;
+    visible.forEach((p, i) => {
+      const [x, y] = points[i];
+      const key = p.address.toLowerCase();
+      const color = key === me || key === winner?.toLowerCase() ? 3 : i % 3;
+      paths[color] += `M${x - radius} ${y * 1.25}a${radius} ${radius} 0 1 0 ${diameter} 0a${radius} ${radius} 0 1 0 ${-diameter} 0Z`;
+    });
+    return (
+      <Svg viewBox="0 0 100 125" width="100%" height="100%" pointerEvents="none" style={StyleSheet.absoluteFill}>
+        {paths.map((d, i) => d ? <Path key={i} d={d} fill={["#FA4764", "#41DFCC", "#72AAFF", GOLD][i]} /> : null)}
+      </Svg>
+    );
+  }, [visible, points, diameter, me, winner]);
+
+  const portraits = useMemo(() => {
+    if (!width || (markers && pixels < 17)) return null;
+    return visible.map((p, i) => {
+      const [x, y] = points[i];
+      const u = rest.x + rest.zoom * x / 100;
+      const v = rest.y + rest.zoom * y / 100;
+      if (markers && (u < -0.15 || v < -0.15 || u > 1.15 || v > 1.15)) return null;
+      const mine = p.address.toLowerCase() === me;
+      const won = p.address.toLowerCase() === winner?.toLowerCase();
+      const lit = selected === p;
+      const name = personName(p);
+      // Lay out at the displayed size so zoomed photos stay sharp.
+      return (
+        <Pressable
+          key={p.address}
+          accessibilityRole="button"
+          accessibilityLabel={name}
+          accessibilityState={{ selected: lit }}
+          onPress={() => select(p)}
+          style={({ pressed }) => ({
+            position: "absolute", left: `${x}%`, top: `${y}%`,
+            marginLeft: -pixels / 2, marginTop: -pixels / 2, width: pixels, height: pixels,
+            transform: [{ scale: 1 / rest.zoom }], opacity: pressed ? 0.75 : 1,
+          })}
+        >
+          {lit && <View style={[styles.halo, { borderRadius: pixels }]} />}
+          <View style={[styles.ornament, { borderRadius: pixels / 2 }]}>
+            <Avatar {...storedAvatarSources(p.avatar, p.address, Math.ceil(pixels))} size={pixels} radius={pixels / 2} name={name.replace("@", "")} />
+          </View>
+          <GlassBauble gold={mine || won} index={i} />
+          {won && <Text style={styles.treeStar}>★</Text>}
+        </Pressable>
+      );
+    });
+  }, [width, markers, pixels, visible, points, rest, me, winner, selected, select]);
+
+  const control = (inward: boolean) => {
+    const disabled = inward ? rest.zoom >= maxZoom : rest.zoom <= 1;
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t(inward ? "jackpotPage.zoomIn" : "jackpotPage.zoomOut")}
+        disabled={disabled}
+        onPress={() => setFrame(zoomAt(rest, inward ? 1.5 : 1 / 1.5, maxZoom))}
+        style={({ pressed }) => [styles.treeArrow, { opacity: disabled ? 0.4 : pressed ? 0.65 : 1 }]}
+      >
+        <Icon name={inward ? "Plus" : "Minus"} size={20} color="#FFFFFF" />
+      </Pressable>
+    );
+  };
   return (
     <View style={styles.treeBox}>
-      <View style={{ width: "100%", aspectRatio: 4 / 5 }} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
-        <Image source={require("../assets/jackpot-winter.png")} contentFit="fill" style={StyleSheet.absoluteFill} accessible={false} />
-        {size > 8 && visible.map((p, i) => {
-          const [x, y] = branches[i];
-          const mine = p.address.toLowerCase() === me;
-          const won = p.address.toLowerCase() === winner?.toLowerCase();
-          const lit = selected === p;
-          const name = personName(p);
-          return (
-            <Pressable
-              key={p.address}
-              accessibilityRole="button"
-              accessibilityLabel={name}
-              accessibilityState={{ selected: lit }}
-              onPress={() => select(p)}
-              hitSlop={Math.max(0, (44 - size) / 2)}
-              style={({ pressed }) => ({
-                position: "absolute", left: `${x}%`, top: `${y}%`,
-                marginLeft: -size / 2, marginTop: -size / 2, width: size, height: size,
-                opacity: pressed ? 0.75 : 1,
-              })}
-            >
-              {lit && <View style={styles.halo} />}
-              <View style={styles.ornament}>
-                <Avatar {...storedAvatarSources(p.avatar, p.address, size)} size={size} radius={size / 2} name={name.replace("@", "")} />
-              </View>
-              <GlassBauble gold={mine || won} index={i} />
-              {won && <Text style={styles.treeStar}>★</Text>}
-            </Pressable>
-          );
-        })}
+      <View style={{ width: "100%", aspectRatio: 4 / 5, overflow: "hidden" }} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
+        {width > 0 && (
+          <GestureDetector gesture={gesture}>
+            <View style={StyleSheet.absoluteFill} collapsable={false}>
+              <Animated.View style={[StyleSheet.absoluteFill, transform]}>
+                <Image source={require("../assets/jackpot-winter.png")} contentFit="fill" style={StyleSheet.absoluteFill} accessible={false} />
+                {markers}
+                {portraits}
+                {markers && pixels < 17 && (
+                  <Pressable
+                    accessible={false}
+                    style={StyleSheet.absoluteFill}
+                    onPress={({ nativeEvent }) => {
+                      const { locationX, locationY } = nativeEvent;
+                      let nearest = -1;
+                      let distance = Math.max(size, 20 / rest.zoom);
+                      points.forEach(([x, y]: readonly [number, number], i: number) => {
+                        const d = Math.hypot(locationX - x * width / 100, locationY - y * height / 100);
+                        if (d < distance) { nearest = i; distance = d; }
+                      });
+                      if (nearest >= 0) select(visible[nearest]);
+                    }}
+                  />
+                )}
+              </Animated.View>
+            </View>
+          </GestureDetector>
+        )}
         {!visible.length && <Text style={styles.treeEmpty}>{emptyText}</Text>}
       </View>
       <View style={styles.treeBar}>
-        {arrow(-1)}
         <View accessibilityLiveRegion="polite" style={{ flex: 1, alignItems: "center" }}>
-          {selected && <Text numberOfLines={1} style={{ color: "#FFE3A0", fontWeight: "700" }}>{personName(selected)}</Text>}
-          {count > 1 && <Text style={styles.treeCounter}>{formatCount(page + 1)} / {formatCount(count)}</Text>}
-          {!selected && count === 1 && <Text style={styles.treeCounter}>{title}</Text>}
+          <Text numberOfLines={1} style={{ color: selected ? "#FFE3A0" : "#FFFFFF", fontWeight: "700" }}>
+            {selected ? personName(selected) : title}
+          </Text>
         </View>
-        {arrow(1)}
+        {control(false)}
+        <Pressable accessibilityRole="button" accessibilityLabel={`${title} · 100%`} onPress={() => setFrame(overview)}
+          style={{ minWidth: 48, minHeight: 44, justifyContent: "center", alignItems: "center" }}>
+          <Text style={styles.treeCounter}>{Math.round(rest.zoom * 100)}%</Text>
+        </Pressable>
+        {control(true)}
       </View>
     </View>
   );
@@ -426,7 +542,7 @@ export default function JackpotScreen() {
           {inviting && open && user ? <JackpotInvite onClose={() => setInviting(false)} /> : null}
 
         <PageSection title={tx("treeTitle")}>
-            <Text className="text-theme-neutrals-400" style={[styles.sectionBody, { marginBottom: 12 }]}>{tx("treeHintApp")}</Text>
+            <Text className="text-theme-neutrals-400" style={[styles.sectionBody, { marginBottom: 12 }]}>{tx("treeHint")}</Text>
             <KeepDarkScope>
               <JackpotTree tree={tree} me={me} winner={winner?.address} emptyText={tx("emptyTree")} title={tx("treeTitle")} />
             </KeepDarkScope>
