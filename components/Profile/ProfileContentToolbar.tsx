@@ -1,7 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { glowLine } from "../ui/glow";
 import React from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Keyboard, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import Icon from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import { FIELD_TEXT } from "../../theme/inputs";
@@ -63,6 +63,8 @@ interface ProfileContentToolbarProps {
   onSortChange: (sort: ProfileSortMode) => void;
   search: string;
   onSearchChange: (search: string) => void;
+  /** Lift a covered search row in a full-screen profile sheet. */
+  revealSearch?: (distance: number) => (() => void) | undefined;
   filtersOpen: boolean;
   onFiltersToggle: () => void;
   /** How many filter rows are narrowing the list right now. 0 hides the badge. */
@@ -80,6 +82,7 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
   onSortChange,
   search,
   onSearchChange,
+  revealSearch,
   filtersOpen,
   onFiltersToggle,
   activeFilterCount,
@@ -104,6 +107,7 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
   const current = sortChoices.find((item) => item.key === sort) ?? SORT_MENU_LABELS[0];
   const searchInputRef = React.useRef<TextInput>(null);
   const closeAfterBlur = React.useRef(false);
+  const searchRow = React.useRef<View>(null);
   const viewMode = useProfileViewMode();
   const setProfileViewMode = useSetProfileViewMode();
 
@@ -112,6 +116,31 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
     const frame = requestAnimationFrame(() => searchInputRef.current?.focus());
     return () => cancelAnimationFrame(frame);
   }, [isSearchOpen]);
+
+  React.useEffect(() => {
+    if (!isSearchOpen || !revealSearch || Platform.OS !== "android") return;
+    let restore: (() => void) | undefined;
+    let visible = false;
+    const show = Keyboard.addListener("keyboardDidShow", ({ endCoordinates }) => {
+      visible = true;
+      searchRow.current?.measureInWindow((_x, y, _width, height) => {
+        if (!visible || restore || !searchInputRef.current?.isFocused()) return;
+        const overlap = y + height + 12 - endCoordinates.screenY;
+        if (overlap > 0) restore = revealSearch(overlap);
+      });
+    });
+    const reset = () => {
+      visible = false;
+      restore?.();
+      restore = undefined;
+    };
+    const hide = Keyboard.addListener("keyboardDidHide", reset);
+    return () => {
+      show.remove();
+      hide.remove();
+      reset();
+    };
+  }, [isSearchOpen, revealSearch]);
 
   const finishClose = () => {
     closeAfterBlur.current = false;
@@ -134,7 +163,7 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
     <View className="px-2 pb-2">
       {isSearchOpen ? (
         // The open search is a field drawn by a glowing Beam line, not a box.
-        <View style={styles.row}>
+        <View ref={searchRow} collapsable={false} style={styles.row}>
           <Icon name="Search" size={16} color={ink} />
           <TextInput
             ref={searchInputRef}
