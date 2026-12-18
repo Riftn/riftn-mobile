@@ -210,7 +210,7 @@ import { getLiveVideos } from "../services/live.service";
 import { interleaveLive, isLiveSlide, isVerticalFeedLive, LIVE_SLIDE_EVERY, LIVE_SLIDE_MAX, toLiveSlide } from "../libs/live-shorts";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../libs/blocked-authors";
 import LiveShortSlide from "../components/Shorts/LiveShortSlide";
-import ScrollerLive from "../components/Shorts/ScrollerLive";
+import ScrollerLive, { ScrollerRoom } from "../components/Shorts/ScrollerLive";
 import ReelStillSlide from "../components/Shorts/ReelStillSlide";
 import { feedPostBgEnabled, subscribeFeedPostBg } from "../libs/feed-post-bg-setting";
 import { isReelSlide, isReelVideo, reelStillOf } from "../libs/profileReel";
@@ -4349,12 +4349,27 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
     && !revealedWarnings.has(String(activeTokenId)) && !isContentWarningSeen(String(activeTokenId));
   const hasPost = !!activeItem && !isLiveSlide(activeItem) && activeItem.contentRating !== "mature" && !activeWarning;
   const scrollerVideo = !!home && showOptionsMenu && hasPost && isReelVideo(activeItem) && !reelStillOf(activeItem);
+  const leaveInlineRoom = useCallback(() => {
+    const current = activeIndexRef.current;
+    const target = current + 1 < itemsRef.current.length ? current + 1 : Math.max(0, current - 1);
+    const offset = target * containerHeight;
+    listRef.current?.scrollToOffset({ offset, animated: true });
+    settlePaging(offset);
+  }, [containerHeight, settlePaging]);
+
   const scrollerSoundtrack = !!home && showOptionsMenu && hasPost && activeItem.postType === "feed-images" && !reelStillOf(activeItem)
     && !!shortsPhotoMedia(activeItem, true)?.soundtrackUrl;
 
   const renderItem = useCallback(
     ({ item, index }: { item: UnifiedFeedItem; index: number }) => {
-      if (isLiveSlide(item)) return <LiveShortSlide onFeedMenu={home?.openMenu} slide={item} isActive={viewerPlaybackAllowed && index === activeIndex} height={containerHeight} />;
+      if (isLiveSlide(item)) {
+        const active = viewerPlaybackAllowed && index === activeIndex;
+        if (home && !item.replay) {
+          return <ScrollerRoom room={{ streamId: item.streamId, tokenId: item.tokenId, poster: item.thumbnail }}
+            active={active} height={containerHeight} onClose={leaveInlineRoom} />;
+        }
+        return <LiveShortSlide onFeedMenu={home?.openMenu} slide={item} isActive={active} height={containerHeight} />;
+      }
       if (item.contentRating === "mature") {
         const postId = item.tokenId ?? item.id;
         return (
@@ -4424,7 +4439,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       />
       );
     },
-    [toggleSound, preferSide, viewerPlaybackAllowed, home, handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
+    [leaveInlineRoom, toggleSound, preferSide, viewerPlaybackAllowed, home, handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
   );
 
   const keyExtractor = useCallback(

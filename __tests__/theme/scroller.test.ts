@@ -67,7 +67,7 @@ it('resolves saved Scroller colors and falls back to black and white for missing
   }
 });
 
-it('opens LIVE from Home and starts with a half-screen snap before full rooms', () => {
+it('opens LIVE from Home with the room playing under discovery and keeps the first snap separate', () => {
   const read = (file: string) => readFileSync(resolve(__dirname, '../..', file), 'utf8');
   const home = read('screens/ShortsViewerScreen.tsx');
   expect(home).toContain('onPress={home.openLive}');
@@ -76,7 +76,17 @@ it('opens LIVE from Home and starts with a half-screen snap before full rooms', 
   expect(home).toContain('selected && railStyles.current');
   expect(home).toContain('style={railStyles.line}');
   const live = read('components/Shorts/ScrollerLive.tsx');
-  expect(live).toContain('half + height * i');
+  expect(live).toContain('intro + height * i');
+  expect(live).toContain('swipeRooms(liveStreamRows(query.data), isAuthorBlocked)');
+  expect(live).toContain('useSettledAutoplay(allowed && active, room.streamId');
+  expect(live).toContain('key={room.streamId}');
+  expect(live).toContain('roomPreview={preview}');
+  expect(live).not.toContain('ScreenNames.LiveViewer');
+  expect(home).toContain('onClose={leaveInlineRoom}');
+  const player = read('components/VideoPlayer/LiveStreamPlayer.tsx');
+  expect(player).toContain('if (embedded) return Gesture.Race(tap)');
+  expect(player).toContain('if (!embedded) navigation.setOptions');
+  expect(player).toContain('onCloseRoom={onCloseRoom}');
   expect(live).toContain('snapToOffsets={stops}');
   expect(live).toContain('expanded ? rooms : rooms.slice(0, 1)');
   expect(live).toContain('onMomentumScrollEnd={e => settle(e.nativeEvent.contentOffset.y)}');

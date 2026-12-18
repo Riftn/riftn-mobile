@@ -61,6 +61,7 @@ interface LiveViewerHeaderProps {
   onToggleMute: () => void;
   /** Keeps the live playing in a small window while you use the app. */
   onMinimise?: () => void;
+  onCloseRoom?: () => void;
 }
 
 const LiveViewerHeader: React.FC<LiveViewerHeaderProps> = ({
@@ -78,6 +79,7 @@ const LiveViewerHeader: React.FC<LiveViewerHeaderProps> = ({
   isMuted,
   onToggleMute,
   onMinimise,
+  onCloseRoom,
 }) => {
   const navigation = useNavigation<any>();
   const { showUserProfile } = useUserProfileSheet();
@@ -239,7 +241,7 @@ const LiveViewerHeader: React.FC<LiveViewerHeaderProps> = ({
           </Pressable>
         ) : null}
         <Pressable
-          onPress={handleClose}
+          onPress={onCloseRoom ?? handleClose}
           hitSlop={CHROME_HIT_SLOP}
           style={styles.chromeButton}
           accessibilityRole="button"
