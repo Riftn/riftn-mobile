@@ -347,7 +347,7 @@ export const DeepLinkPaths = {
   ARCADE_GRATITUDE: 'arcade/gratitude',
   DEBATES: 'debates',
   MODERATION: 'moderation',
-  JACKPOT: 'jackpot',
+  JACKPOT: 'christmasjackpot',
   NFT_MARKET_PRO: 'nftmarket',
   ARCADE_SPEND: 'arcade/spend',
   ARCADE_CHESTARD: 'arcade/chestard',
@@ -892,7 +892,11 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     // The same the other way round: these routes are declared at the bare path
     // web canonicalises onto, so the /app spelling a link copied from the
     // address bar can still carry is folded back onto them.
-    const BARE_ROUTED = new Set(['usernames', 'accounts', 'packs', 'feedback', 'compare', 'nfts']);
+    // Older invitations used /app/jackpot. The bare /jackpot belongs to a player.
+    if (segments.length === 2 && segments[0] === 'app' && segments[1] === 'jackpot') {
+      return getStateFromPath(`/${DeepLinkPaths.JACKPOT}${queryString ? `?${queryString}` : ''}`, options);
+    }
+    const BARE_ROUTED = new Set(['usernames', 'accounts', 'packs', 'feedback', 'compare', 'nfts', DeepLinkPaths.JACKPOT]);
     if (segments[0] === 'app' && BARE_ROUTED.has(segments[1])) {
       const newPath = `/${segments.slice(1).join('/')}${queryString ? `?${queryString}` : ''}`;
       logger.info('/app section rewritten onto its bare route', { from: path, to: newPath });

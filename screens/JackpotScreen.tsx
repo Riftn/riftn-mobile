@@ -1,5 +1,5 @@
 /**
- * riftn.com/jackpot: the Christmas Jackpot. Everyone pays the same entry, one
+ * riftn.com/christmasjackpot: the Christmas Jackpot. Everyone pays the same entry, one
  * person drawn at midnight on Christmas Day (CET) takes the whole pot. Same as
  * web src/pages/app/JackpotPage.tsx: countdown, a tree where every player is
  * an ornament, one-tap entry, the live draw and the provably fair check.
@@ -41,7 +41,7 @@ import {
   type JackpotPerson,
 } from "../libs/jackpot";
 
-const PAGE_URL = `${WEBSITE_LINK}/jackpot`;
+const PAGE_URL = `${WEBSITE_LINK}/app/christmasjackpot`;
 const GOLD = "#F5C86B";
 const MUTED = "rgba(255,255,255,0.72)";
 
