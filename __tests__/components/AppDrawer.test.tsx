@@ -28,6 +28,7 @@ jest.mock('../../components/Home/MenuAccountSwitcher', () => ({ __esModule: true
 jest.mock('../../context/ThemeContext', () => ({
   useAppTheme: () => ({ isMinimal: false, isLight: false, colors: jest.requireActual('../../theme/colors').systemColors }),
 }));
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
 jest.mock('react-native', () => ({
   View: 'View', Text: 'Text', TextInput: 'TextInput', TouchableOpacity: 'TouchableOpacity', ScrollView: 'ScrollView', Image: 'Image',
   Platform: { OS: 'android' },
