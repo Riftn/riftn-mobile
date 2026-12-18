@@ -486,6 +486,8 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           [ScreenNames.Feedback]: 'feedback',
           // riftn.com/feedbuilder (was /prompt; folded in below).
           [ScreenNames.Prompt]: 'feedbuilder',
+          [ScreenNames.Advertise]: 'advertise',
+          [ScreenNames.Ads]: 'ads',
           [ScreenNames.Compare]: 'compare',
           [ScreenNames.Planned]: 'app/planned',
           // dehub.io/live-studio — the same page on the web.
@@ -811,6 +813,16 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     }
     if (appSegs.length === 1 && ['wallet', 'buy', 'stake'].includes(appSegs[0])) {
       return orOpenOnWeb(getStateFromPath(`/app/wallet?initialTab=${appSegs[0]}`, options));
+    }
+    if (appSegs.length === 1 && (appSegs[0] === 'advertise' || appSegs[0] === 'ads')) {
+      if (!DIGITAL_PURCHASES_ENABLED) {
+        if (segments[0] === 'app') return orOpenOnWeb(undefined);
+        if (iosWebPurchaseLinkAllowed()) {
+          void RNLinking.openURL('https://' + UNIVERSAL_LINK_DOMAINS[0] + '/' + pathOnly + (queryString ? '?' + queryString : ''));
+        }
+        return homeState();
+      }
+      return orOpenOnWeb(getStateFromPath('/' + appSegs[0] + (queryString ? '?' + queryString : ''), options));
     }
     // The Feed Builder lived at /prompt; both, with or without /app, open it.
     if (['prompt', 'feedbuilder'].includes(appSegs[0]) && appSegs.length === 1) {

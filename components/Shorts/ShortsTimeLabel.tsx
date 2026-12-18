@@ -16,7 +16,10 @@ function ShortsTimeLabel({ progress, getDuration }: {
   useEffect(() => {
     let last = "";
     const show = (ratio: number) => {
-      const total = getDuration();
+      // The clip's player can be released under the label during a swipe or
+      // a quick back; a failed read just leaves the label empty.
+      let total = 0;
+      try { total = getDuration(); } catch { total = 0; }
       const next = total > 0 ? `${formatTime(Math.max(0, Math.min(1, ratio)) * total)} / ${formatTime(total)}` : "";
       if (next !== last) {
         last = next;

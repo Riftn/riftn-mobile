@@ -443,7 +443,10 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
   const inputLift = keyboardHandled ? 0 : composerKeyboard.lift;
   // The open composer: text across the top, tools in one row under it. Same
   // for a comment, a reply and an edit, so a reply no longer looks different.
-  const composerOpen = inputText.length > 0 || !!replyingTo || !!editingComment;
+  // A photo, GIF or clip sits above the text box so a message can go with it
+  // (a voice note keeps its own player row with Send).
+  const attachedVisual = !!mediaAttachment && mediaAttachment.type !== "audio" && mediaAttachment.type !== "audiofile";
+  const composerOpen = inputText.length > 0 || !!replyingTo || !!editingComment || attachedVisual;
   // The Shorts split lifts this sheet itself; keep the screen pan off it.
   useSelfLiftingComposer(composerKeyboard.ref, keyboardHandled);
 
@@ -1301,6 +1304,10 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
    * empty tap opens nothing.
    */
   const handlePost = useCallback(async () => {
+    if (attachedVisual) {
+      void handleSendMedia();
+      return;
+    }
     if (!inputText.trim() || posting) return;
     if (commonGround && !isOwnThread && !editingComment && !commonGroundDone()) {
       setCommonGroundVisible(true);
@@ -1308,7 +1315,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     }
     coachReset();
     await submitComment();
-  }, [inputText, posting, commonGround, isOwnThread, editingComment, commonGroundDone, coachReset, submitComment]);
+  }, [attachedVisual, handleSendMedia, inputText, posting, commonGround, isOwnThread, editingComment, commonGroundDone, coachReset, submitComment]);
 
   const handleCommonGroundConfirm = useCallback(() => {
     markCommonGroundDone();
@@ -2069,7 +2076,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
           </View>
         ) : recorder.isRecording ? (
           <VoiceNoteRecordingOverlay recorder={recorder} />
-        ) : mediaAttachment ? (
+        ) : mediaAttachment && !attachedVisual ? (
           <CommentMediaPreview
             media={mediaAttachment}
             onChange={setMediaAttachment}
@@ -2078,6 +2085,17 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
             sending={mediaPosting}
           />
         ) : (
+          <View>
+          {mediaAttachment && attachedVisual ? (
+            <CommentMediaPreview
+              media={mediaAttachment}
+              onChange={setMediaAttachment}
+              onRemove={handleRemoveMedia}
+              onSend={handleSendMedia}
+              sending={mediaPosting}
+              hideSend
+            />
+          ) : null}
           <View style={{ padding: COMPOSER.gutter }}>
             {/* One box. Empty: one row, the field then paperclip and mic.
                 Typing (or aiming a reply/edit): the text gets the full width
@@ -2200,18 +2218,18 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
                     // Raw touch-start arrives before the keyboard/sheet responder
                     // negotiation that can swallow onPressIn and onPress.
                     onTouchStart={handlePostTouchStart}
-                    disabled={posting || !inputText.trim()}
+                    disabled={posting || mediaPosting || !(inputText.trim() || attachedVisual)}
                     accessibilityRole="button"
                     accessibilityLabel={t("comments.postComment")}
                     style={[
                       bareTool,
-                      { marginLeft: 4, backgroundColor: inputText.trim() ? "#F9FBFF" : "rgba(255,255,255,0.1)" },
+                      { marginLeft: 4, backgroundColor: inputText.trim() || attachedVisual ? "#F9FBFF" : "rgba(255,255,255,0.1)" },
                     ]}
                   >
-                    {posting ? (
+                    {posting || mediaPosting ? (
                       <ActivityIndicator size="small" color="#010305" />
                     ) : (
-                      <Icon name="Send" size={17} color={inputText.trim() ? "#010305" : "#6F7174"} />
+                      <Icon name="Send" size={17} color={inputText.trim() || attachedVisual ? "#010305" : "#6F7174"} />
                     )}
                   </Pressable>
                 </Animated.View>
@@ -2241,6 +2259,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
                 </View>
               )}
             </Animated.View>
+          </View>
           </View>
         )}
       </View>

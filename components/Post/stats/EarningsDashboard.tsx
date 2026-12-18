@@ -5,11 +5,11 @@
  * exact token figures; only people counts are shortened.
  */
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, View, type TextStyle } from "react-native";
 import { useTranslation } from "react-i18next";
 import { formatPostDate } from "../../../i18n/post-timestamp";
 import type { PostEarnings, PostEarningsMove } from "../../../services/post-stats.service";
-import { TokenWord } from "../../common/TokenAmount";
+import { CoinAmount } from "../../common/TokenAmount";
 import { StatsCard, TileGrid, fmt, s } from "./StatsParts";
 import { personName } from "../../../libs/person-name";
 
@@ -43,18 +43,23 @@ function MoneyTile({ label, amount, sub }: { label: string; amount: number; sub:
   return (
     <View style={s.tile}>
       <Text style={s.tileLabel}>{label}</Text>
-      <Text style={s.tileValue} numberOfLines={2}>{fmtTokens(amount)} <TokenWord size={16} /></Text>
+      <CoinAmount amount={fmtTokens(amount)} size={16} style={s.tileValue} />
       <Text style={s.sub}>{sub}</Text>
     </View>
   );
 }
 
-function Row({ label, value, strong, faint }: { label: React.ReactNode; value: React.ReactNode; strong?: boolean; faint?: boolean }) {
+function Row({ label, value, strong, faint, coin }: { label: React.ReactNode; value: React.ReactNode; strong?: boolean; faint?: boolean; coin?: boolean }) {
   const color = faint ? "rgba(255,255,255,0.7)" : "#FFFFFF";
+  const valueStyle: TextStyle = { color, fontSize: 14, fontWeight: strong || !faint ? "700" : "400", fontVariant: ["tabular-nums"] };
   return (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
       <View style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 8 }}>{label}</View>
-      <Text style={{ color, fontSize: 14, fontWeight: strong || !faint ? "700" : "400", fontVariant: ["tabular-nums"] }}>{value}</Text>
+      {coin ? (
+        <View style={{ flexShrink: 0, maxWidth: "60%" }}><CoinAmount amount={value} size={14} style={valueStyle} /></View>
+      ) : (
+        <Text style={valueStyle}>{value}</Text>
+      )}
     </View>
   );
 }
@@ -146,7 +151,8 @@ export default function EarningsDashboard({ earnings, range, people }: { earning
         <Row
           strong
           label={<Text style={{ color: "#FFFFFF", fontSize: 14, fontWeight: "700" }}>{t("postStats.earnNet")}</Text>}
-          value={<>{fmtTokens(totals.net)} <TokenWord size={14} /></>}
+          coin
+          value={fmtTokens(totals.net)}
         />
       </StatsCard>
 

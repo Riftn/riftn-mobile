@@ -24,6 +24,7 @@ import Icon from "../ui/Icon";
 import { getShortsFeed } from "../../services/feed.unified.service";
 import type { UnifiedFeedItem, ShortsFeedParams } from "../../services/feed.unified.service";
 import { ScreenNames } from "../../navigation/ScreenNames";
+import { useWarmVideoViewer } from "../../navigation/useWarmVideoViewer";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
 import { theme } from "../../theme";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
@@ -310,14 +311,23 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
     [onScrollOffset],
   );
 
-  const viewerData = useRef({ shapeItems, mergedParams, shuffleSeed });
-  viewerData.current = { shapeItems, mergedParams, shuffleSeed };
+  // Load the viewer screen before the first tap, so opening a short does not
+  // wait on the screen's code (the black frame before the picture).
+  useWarmVideoViewer(shapeItems.length > 0);
+
+  const posterWidth = useShortsCardSize().width;
+  const viewerData = useRef({ shapeItems, mergedParams, shuffleSeed, posterWidth });
+  viewerData.current = { shapeItems, mergedParams, shuffleSeed, posterWidth };
   const handleItemPress = useCallback((key: string) => {
     const current = viewerData.current;
-    if (!current.shapeItems.some((it) => itemKey(it) === key)) return;
+    const tapped = current.shapeItems.find((it) => itemKey(it) === key);
+    if (!tapped) return;
     navigation.navigate(ScreenNames.ShortsViewer, {
       initialItemKey: key,
       initialItems: current.shapeItems,
+      // The tile's own poster is already on disk: the viewer paints it on the
+      // first frame and the video fades in over it, instead of a black screen.
+      initialThumbnail: shortsPosterUri(tapped, current.posterWidth) || undefined,
       feedParams: { ...current.mergedParams, shuffleSeed: current.shuffleSeed },
     });
   }, [navigation]);
