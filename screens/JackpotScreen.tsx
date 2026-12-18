@@ -21,6 +21,7 @@ import { KitButton, PageSection, useKitColors } from "../components/page/PageKit
 import { CardFrost, useCardFrost } from "../components/theme/CardFrost";
 import { JackpotInvite } from "../components/Jackpot/JackpotInvite";
 import { useAuthActions, useUser } from "../context/AuthContext";
+import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { IS_APP_STORE_BUILD } from "../config/storefront";
 import { WEBSITE_LINK } from "../config/links";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -225,6 +226,8 @@ export default function JackpotScreen() {
   const winner = drawn ? data?.result?.winner : undefined;
   const tree = useJackpotTree(allPeople.data?.people ?? [], me, winner);
   const myPortrait = me && { address: me, username: user?.username, displayName: user?.displayName, avatar: user?.avatarImageUrl ?? user?.avatarUrl };
+  const { showUserProfile } = useUserProfileSheet();
+  const openPerson = (person: JackpotPerson) => showUserProfile(person.username || person.address, { source: "jackpot" });
   const locate = (person: JackpotPerson) => {
     tree.select(person);
     scrollRef.current?.scrollTo({ y: treeY.current, animated: false });
@@ -459,7 +462,7 @@ export default function JackpotScreen() {
           </View>
           {q && !people.isLoading && !list.length ? <Text className="text-theme-neutrals-400" style={styles.sectionBody}>{tx("noMatch")}</Text> : null}
           {list.slice(0, shownCount).map((p) => (
-            <Pressable key={p.address} accessibilityRole="button" onPress={() => locate(p)} style={styles.personRow}>
+            <Pressable key={p.address} accessibilityRole="link" accessibilityLabel={personName(p)} onPress={() => openPerson(p)} style={styles.personRow}>
               <Avatar {...storedAvatarSources(p.avatar, p.address, 36)} size={36} radius={18} name={personName(p).replace("@", "")} />
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text numberOfLines={1} className="text-theme-neutrals-100" style={{ fontSize: 14, fontWeight: "600" }}>{personName(p)}</Text>
