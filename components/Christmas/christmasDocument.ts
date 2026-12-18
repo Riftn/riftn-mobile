@@ -821,10 +821,23 @@ function playChristmasScene(canvas, scene, greeting, rtl) {
   const makeScene = scene === 'midnight-flyby' ? flyby : spiral;
   const playbackRate = 0.65;
   let width, height, paint, start, request, last = -Infinity;
+  // Measure synchronously for the first frame, then only after a resize.
+  // Reading clientWidth on every display tick can flush the page's layout
+  // while the feed mounts, even on ticks that never draw a frame.
+  let resizePending = true;
+  const observer = typeof ResizeObserver === 'function'
+    ? new ResizeObserver(() => { resizePending = true; })
+    : null;
 
   function frame(now) {
-    const w = canvas.clientWidth,
-      h = canvas.clientHeight;
+    if (now - last < 1000 / 30 - 1) {
+      request = requestAnimationFrame(frame);
+      return;
+    }
+    const measure = resizePending || !observer;
+    const w = measure ? canvas.clientWidth : width;
+    const h = measure ? canvas.clientHeight : height;
+    resizePending = !w || !h;
     if (w && h && (width !== w || height !== h)) {
       width = w;
       height = h;
@@ -839,7 +852,7 @@ function playChristmasScene(canvas, scene, greeting, rtl) {
     if (start === undefined) start = now;
     const elapsed = now - start;
     // Time-based motion never adds to the intro on slower devices.
-    if (paint && now - last >= 1000 / 30 - 1) {
+    if (paint && w && h) {
       last = now;
       ctx.save();
       paint(ctx, elapsed * playbackRate / 1000);
@@ -849,7 +862,11 @@ function playChristmasScene(canvas, scene, greeting, rtl) {
     request = requestAnimationFrame(frame);
   }
   frame(performance.now());
-  return () => cancelAnimationFrame(request);
+  observer?.observe(canvas);
+  return () => {
+    cancelAnimationFrame(request);
+    observer?.disconnect();
+  };
 }
 
 // Letter outlines from riftn-wordmark-white.svg, with a Christmas-only cross.
