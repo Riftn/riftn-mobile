@@ -139,7 +139,7 @@ import { useTranslation } from "../../hooks/useTranslation";
 import { useTranslation as useCopy } from "react-i18next";
 import { useImageTranslation } from "../../hooks/useImageTranslation";
 import { useKeyedState } from "../../hooks/useItemState";
-import { clampAspect, rememberVideoAspect, useMediaAspect } from "../../hooks/useMediaAspect";
+import { clampAspect, rememberVideoAspect, THIN_MIN_RATIO, useMediaAspect } from "../../hooks/useMediaAspect";
 import { CINEMATIC_PHONE_MAX_WIDTH } from "../../hooks/useCinematicPhone";
 import { useFeedFrameAspect } from "../../hooks/useFeedFrameAspect";
 import { isTabletPortraitFeed } from "../../libs/tablet-portrait-feed";
@@ -891,18 +891,19 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     [isLive, stream],
   );
   const replayKey = !isCurrentlyLive && replayUrl ? replayUrl : undefined;
-  const posterAspect = useMediaAspect(replayKey && hasThumb ? thumbnail : undefined, replayKey);
-  const [replaySize, setReplaySize] = useState<{ url: string; ratio: number }>();
-  const onReplayAspect = useCallback((url: string, ratio: number) => {
-    rememberVideoAspect(url, ratio);
-    setReplaySize({ url, ratio });
-  }, []);
-  const measuredReplayAspect = replaySize && replaySize.url === replayKey ? clampAspect(replaySize.ratio) : posterAspect;
-  // Recordings often have no upload dimensions. Fit playback to the same
-  // frame as the entering poster, including when the row is recycled.
-  const replayAspect = useFeedFrameAspect(`replay:${tokenId ?? replayKey}`, measuredReplayAspect, isVisible,
-    !!replayKey && !fullContent && !immersive);
   const livePlayableUrl = isCurrentlyLive ? livePreviewUrl : replayUrl || null;
+  const posterAspect = useMediaAspect(replayKey && hasThumb ? thumbnail : undefined, replayKey, THIN_MIN_RATIO);
+  const [streamSize, setStreamSize] = useState<{ url: string; ratio: number }>();
+  const onStreamAspect = useCallback((url: string, ratio: number) => {
+    if (url === replayKey) rememberVideoAspect(url, ratio);
+    setStreamSize(previous => previous?.url === url && previous.ratio === ratio ? previous : { url, ratio });
+  }, [replayKey]);
+  // A wide cover is only an estimate. Let the player correct it after a fling,
+  // keeping live and recorded dimensions separate when the broadcast ends.
+  const measuredStreamAspect = streamSize && streamSize.url === livePlayableUrl
+    ? clampAspect(streamSize.ratio, THIN_MIN_RATIO) : null;
+  const streamAspect = useFeedFrameAspect(`${replayKey ? "replay" : "live"}:${tokenId ?? livePlayableUrl}`,
+    measuredStreamAspect ?? posterAspect, isVisible, !!livePlayableUrl && !fullContent && !immersive, measuredStreamAspect);
 
   // --- Live stats ---
   // An audience, not a view count, and the two stream fields mean the opposite
@@ -2294,7 +2295,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       // the theme pass that styles neutral pressables as buttons gave the
       // whole screen the theme's control frame, a border around the picture.
       className={cinematicMedia ? "relative w-full overflow-hidden" : "relative w-full rounded-xl overflow-hidden"}
-      style={replayKey ? { aspectRatio: replayAspect } : { height: liveMediaHeight }}
+      style={replayKey || (isCurrentlyLive && streamAspect < 1) ? { aspectRatio: streamAspect } : { height: liveMediaHeight }}
     >
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#27272a" }]} />
       {livePlayableUrl && !isActuallyGated ? (
@@ -2308,7 +2309,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           isOwner={!!isOwnerPost}
           paused={livePaused}
           onViewerCount={onLiveViewerCount}
-          onReplayAspect={replayKey ? onReplayAspect : undefined}
+          replay={!!replayKey}
+          onStreamAspect={onStreamAspect}
           url={livePlayableUrl}
           thumbnail={hasThumb ? thumbnail : undefined}
           active={isVisible && isAutoplayActive && !livePaused}
