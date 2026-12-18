@@ -25,6 +25,7 @@ import EditPostModal from "../components/common/EditPostModal";
 import { PostStyledText } from "../components/common/PostTextFormatting";
 import BuyFractionSheet from "../components/Fractions/BuyFractionSheet";
 import SellFractionsSheet, { type SellTarget } from "../components/Fractions/SellFractionsSheet";
+import WholeSaleBanner from "../components/Fractions/WholeSaleBanner";
 import MakeOfferSheet, { type OfferTarget } from "../components/Fractions/MakeOfferSheet";
 import { fmt } from "../components/Fractions/fractionFormat";
 import { fractionImageFor } from "../libs/fractionThumb";
@@ -505,6 +506,7 @@ export default function PostInfoScreen() {
             title={t("postInfo.fractionOwnership")}
             right={<Text style={styles.faint}>{t("postInfo.total", { count: editionSupply })}</Text>}
           >
+            <WholeSaleBanner tokenId={String(tokenId)} />
             {!!myBalance && myBalance > 0 && (
               <View style={styles.rowBetween}>
                 <Text style={[styles.value, { flexShrink: 1 }]}>
