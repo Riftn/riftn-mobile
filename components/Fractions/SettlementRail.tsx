@@ -144,6 +144,10 @@ const SettlementRail: React.FC = () => {
               ? t("fractions.waitingOnOwner")
               : t(trade.status === "awaiting_delivery" ? "fractions.waitingOnSeller" : "fractions.waitingOnBuyer")
           }
+          // Your own free claim: take it back while the owner hasn't answered.
+          secondaryLabel={isFreeClaim(trade) && trade.status === "awaiting_delivery" ? t("fractions.cancelClaim") : undefined}
+          onSecondary={() => decline.mutate(trade)}
+          secondaryPending={decline.isPending && decline.variables?.id === trade.id}
         />
       ))}
     </View>
