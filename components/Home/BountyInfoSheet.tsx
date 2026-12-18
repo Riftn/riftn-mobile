@@ -340,6 +340,32 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
             </View>
           )}
 
+          {(["liker", "follower"] as const).map((type) => {
+            const slot = claimState.auto?.[type];
+            if (!slot || slot.seats <= 0) return null;
+            const yours = slot.mine
+              ? t("appTokens.bountyYouGotPaid")
+              : slot.myReleaseAt ? t("appTokens.bountyYoursOnHold") : null;
+            return (
+              <View key={type} style={styles.rewardRow}>
+                <View style={styles.rewardIconWrap}>
+                  <Icon name={type === "liker" ? "Heart" : "UserPlus"} size={16} color="#A6A9AC" />
+                </View>
+                <View style={styles.rewardTextWrap}>
+                  <Text style={styles.rewardTitle}>
+                    {t(type === "liker" ? "appTokens.bountyLikesPaid" : "appTokens.bountyFollowsPaid", {
+                      paid: formatCount(slot.paid), seats: formatCount(slot.seats),
+                    })}
+                  </Text>
+                  <Text style={styles.rewardSubtitle}>
+                    {slot.held > 0 ? t("appTokens.bountyOnHold", { held: formatCount(slot.held) }) : t("appTokens.bountyHoldShort")}
+                    {yours ? ` · ${yours}` : ""}
+                  </Text>
+                </View>
+              </View>
+            );
+          })}
+
           <View style={styles.perUserRow}>
             <Text style={styles.perUserLabel}>{t("drawers.rewardPerUser")}</Text>
             <View style={styles.perUserValueWrap}>

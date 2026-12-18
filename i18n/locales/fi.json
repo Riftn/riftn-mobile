@@ -6,6 +6,9 @@
     "allHint": "Värittää omat viestisi jokaisessa keskustelussa. Keskustelun oma väri menee silti edelle.",
     "resetTheme": "Palauta teeman oletus"
   },
+  "netError": {"friendly": "Yhteysongelma. Tarkista internetyhteys ja yritä uudelleen."},
+  "buildSaved": {"save": "Tallenna pyyntö", "unsave": "Poista tallennetuista", "chip": "Tallennetut", "empty": "Ei vielä tallennettuja", "emptyHint": "Napauta pyynnön kirjanmerkkiä pitääksesi sen täällä."},
+  "feedRepost": {"byName": "{{name}} jakoi uudelleen"},
   "chat": {"photoUploading": "Ladataan kuvaa", "fileTooBig": "Tiedosto on yli {{size}} Mt. Valitse pienempi."},
   "whySeeing": {"menu": "Miksi näen tämän?", "title": "Miksi näen tämän?", "subtitle": "Tärkeimmät syyt siihen, miksi tämä julkaisu on syötteessäsi.", "reasonBoosted": "Sitä on nostettu: joku maksoi näyttääkseen sen useammille.", "reasonFollowing": "Seuraat käyttäjää {{name}}.", "reasonFollowedTag": "Seuraat aihetta {{topic}}.", "reasonTopic": "Se käsittelee aihetta {{topic}}.", "reasonPopular": "Moni tykkää siitä ja kommentoi sitä.", "reasonNewCreator": "Se on uudemmalta tekijältä, jota autamme ihmisiä löytämään.", "reasonRecent": "Se julkaistiin viimeisen vuorokauden aikana.", "reasonDiscover": "Se auttaa sinua löytämään tekijöitä seuraamiesi ulkopuolelta.", "tuneTitle": "Säädä syötettäsi", "more": "Lisää tällaisia", "moreTopicHint": "Seuraa aihetta {{topic}}, niin sen julkaisut näkyvät Seuratut-syötteessäsi", "moreCreatorHint": "Seuraa käyttäjää {{name}}", "moreDone": "Selvä. Näet enemmän julkaisuja aiheesta {{topic}}.", "fewer": "Vähemmän tällaisia", "fewerHint": "Piilota tämä julkaisu ja näytä vähemmän samanlaisia", "mute": "Mykistä {{topic}}", "muteHint": "Piilota tämän tunnisteen julkaisut syötteistäsi. Peru milloin tahansa kohdassa Mykistetyt sanat.", "muteDone": "{{topic}} mykistetty. Sitä sisältävät julkaisut on piilotettu syötteistäsi."},
   "audienceWeeks": {"title": "Yleisö viikoittain", "last7": "viimeiset 7 päivää", "new": "Uudet", "returning": "Palaavat", "regular": "Vakituiset", "followers": "Seuraajat", "followersShare": "{{pct}}% katsojista", "perWeek": "Katsojia viikossa", "howCounted": "Uudet: näkevät julkaisusi ensimmäistä kertaa. Palaavat: ovat nähneet ne aiemmin. Vakituiset: katsoivat 3 viimeisestä 4 viikosta. Seuraajat: katsojat, jotka seuraavat sinua. Vain kirjautuneet katsojat.", "soonTitle": "Yleisö viikoittain tulossa pian", "soonBody": "Uudet, palaavat ja vakituiset katsojat sekä seuraajat näkyvät täällä viikko viikolta.", "empty": "Näillä viikoilla ei vielä ole kirjautuneita katsojia.", "loadFailed": "Yleisön lataaminen epäonnistui"},
@@ -3917,6 +3920,7 @@
     "themeColor": "Teeman väri",
     "themeColorDesc": "Valitse tälle teemalle oma väri",
     "themeColorReset": "Palauta",
+    "scrollerMono": "Mustavalkoinen",
     "themeColorWhite": "Valkoinen",
     "themeColorBlack": "Musta",
     "themeColorRainbow": "Sateenkaari",

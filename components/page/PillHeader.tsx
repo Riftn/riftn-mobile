@@ -152,7 +152,9 @@ export default function PillHeader({
   }, [drawerOpen, reducedMotion, drawerProgress]);
   const { ref, pillStyle, contentStyle } = usePillGlide();
   const media = theme === "scroller" || theme === "immersive";
-  const ink = media && isLight ? "#161618" : "#FFFFFF";
+  // Scroller is written dark like every screen: in Scroller Light the colour
+  // pass turns it to ink. Immersive has no colour pass, so it inks itself.
+  const ink = theme === "immersive" && isLight ? "#161618" : "#FFFFFF";
   const softInk = media ? ink : skin ? skin.tabIcon : "#A1A1AA";
   const corner = media ? 0 : skin ? Number(skin.strip.borderRadius ?? FEED_PILL_RADIUS) : FEED_PILL_RADIUS;
   const pageFill = media ? { backgroundColor: isLight ? "#FFFFFF" : theme === "scroller" ? "#000000" : "#0f0f0f" } : null;

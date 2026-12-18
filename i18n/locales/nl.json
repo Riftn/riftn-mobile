@@ -4,6 +4,9 @@
     "days": "Dagen",
     "hours": "Uren"
   },
+  "netError": {"friendly": "Verbindingsprobleem. Controleer je internet en probeer het opnieuw."},
+  "buildSaved": {"save": "Verzoek opslaan", "unsave": "Verwijderen uit opgeslagen", "chip": "Opgeslagen", "empty": "Nog niets opgeslagen", "emptyHint": "Tik op de bladwijzer bij een verzoek om het hier te bewaren."},
+  "feedRepost": {"byName": "{{name}} deelde opnieuw"},
   "hq": {
     "enter": "HQ binnengaan",
     "prompt": "Beschrijf een wijziging voor het team…",
@@ -2917,6 +2920,7 @@
     "themeColor": "Themakleur",
     "themeColorDesc": "Kies een eigen kleur voor dit thema",
     "themeColorReset": "Herstellen",
+    "scrollerMono": "Zwart-wit",
     "themeColorWhite": "Wit",
     "themeColorBlack": "Zwart",
     "themeColorRainbow": "Regenboog",
@@ -19507,6 +19511,16 @@
     "bountyViewersPaid": "{{paid}} van {{seats}} kijkers betaald",
     "bountyCommentersPaid": "{{paid}} van {{seats}} reageerders betaald",
     "bountyYouGotPaid": "Jij hebt de jouwe",
+    "bountyLikesToReward": "Likes om te belonen",
+    "bountyFollowsToReward": "Nieuwe volgers om te belonen",
+    "bountyNumberOfLikes": "Aantal likes",
+    "bountyNumberOfFollows": "Aantal nieuwe volgers",
+    "bountyHoldNote": "Likes en volgers worden na 24 uur uitbetaald, alleen als ze blijven. Verdieners hebben een account van minstens 7 dagen oud met een profielfoto nodig. Eén beloning per persoon.",
+    "bountyLikesPaid": "{{paid}} van {{seats}} likes betaald",
+    "bountyFollowsPaid": "{{paid}} van {{seats}} nieuwe volgers betaald",
+    "bountyOnHold": "{{held}} in de wacht",
+    "bountyYoursOnHold": "de jouwe wordt na 24 uur betaald als je hem houdt",
+    "bountyHoldShort": "Wordt na 24 uur betaald als het blijft",
     "bountyEnded": "Deze beloning is afgelopen. Wat niet is uitbetaald ging terug naar de plaatser.",
     "errorRateLimit": "Te veel verzendingen in het afgelopen uur. Probeer het later opnieuw.",
     "errorNoRecipient": "Geen Riftn-account gevonden",
@@ -21927,6 +21941,7 @@
     "sent": "Doorgestuurd",
     "failed": "Kon dat bericht niet doorsturen"
   },
+  "inviteClaim": {"title": "Heb je een uitnodigingscode?", "body": "Heeft iemand je uitgenodigd? Voeg hun code of link toe zodat zij het krijgen. Dit kan in je eerste 7 dagen.", "placeholder": "Code of uitnodigingslink", "add": "Toevoegen", "done": "Klaar. Degene die je uitnodigde krijgt het nu.", "unknown": "Die code bestaat niet. Controleer hem en probeer opnieuw.", "tooOld": "Uitnodigingscodes kun je alleen in je eerste 7 dagen toevoegen.", "already": "Je hebt al iemand die je uitnodigde.", "own": "Dat is je eigen code.", "failed": "Code toevoegen lukte niet. Probeer opnieuw.", "hide": "Verbergen"},
   "affiliateGuide": {
     "title": "Nieuw hier? Bekijk de gids van 2 minuten",
     "body": "Waar je uitnodigingslink staat, hoe je hem kopieert en deelt, en wat je verdient.",

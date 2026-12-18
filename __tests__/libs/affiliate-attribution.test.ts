@@ -147,3 +147,31 @@ describe('only new accounts count as joins', () => {
     expect(typeof visits[0][1].p_visitor_id).toBe('string');
   });
 });
+
+describe('lost invite log', () => {
+  const missCalls = () => (supabase.rpc as jest.Mock).mock.calls.filter(([name]) => name === 'report_affiliate_miss');
+
+  it('reports a regular invite the account was made before, once', async () => {
+    await captureAffiliateUrl('https://riftn.com/r/INVITER');
+    const wallet = '0x7777777777777777777777777777777777777777';
+    const before = new Date(Date.now() - 3600_000).toISOString();
+    await attributePendingReferral(wallet, before);
+    await attributePendingReferral(wallet, before);
+    expect(attributeCalls()).toHaveLength(0);
+    expect(missCalls()).toHaveLength(1);
+    expect(missCalls()[0][1]).toMatchObject({ p_wallet: wallet, p_code: 'INVITER', p_reason: 'client_created_before_link' });
+  });
+
+  it('reports a code that could not be sent for want of a session', async () => {
+    await captureAffiliateUrl('https://riftn.com/r/INVITER');
+    (ensureWalletSession as jest.Mock).mockResolvedValueOnce(null);
+    await expect(attributePendingReferral('0x8888888888888888888888888888888888888888', justNow())).rejects.toThrow('Sign in');
+    expect(missCalls()[0][1]).toMatchObject({ p_reason: 'client_no_session' });
+  });
+
+  it('skips accounts older than a week', async () => {
+    await captureAffiliateUrl('https://riftn.com/r/INVITER');
+    await attributePendingReferral('0x9999999999999999999999999999999999999999', new Date(Date.now() - 8 * 86400_000).toISOString());
+    expect(missCalls()).toHaveLength(0);
+  });
+});

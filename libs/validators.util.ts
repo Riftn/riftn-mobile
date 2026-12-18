@@ -291,7 +291,9 @@ export const getTotalBountyAmount = (
   const amt = Number(streamInfo?.[streamInfoKeys.addBountyAmount] || 0) || 0;
   const viewers = Number(streamInfo?.[streamInfoKeys.addBountyFirstXViewers] || 0) || 0;
   const comments = Number(streamInfo?.[streamInfoKeys.addBountyFirstXComments] || 0) || 0;
-  return amt * (viewers + comments);
+  const likes = Number(streamInfo?.[streamInfoKeys.addBountyFirstXLikes] || 0) || 0;
+  const follows = Number(streamInfo?.[streamInfoKeys.addBountyFirstXFollows] || 0) || 0;
+  return amt * (viewers + comments + likes + follows);
 };
 
 /** The whole "<field> for <feature> is invalid!" sentence for each field a mint checks. */

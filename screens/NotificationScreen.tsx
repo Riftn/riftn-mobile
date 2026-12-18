@@ -124,6 +124,7 @@ import {
 import { Collapsible, CollapsibleChevron } from "../components/ui/Collapsible";
 import { openMomentById } from '../libs/open-moment';
 import { avatarRadius } from "../libs/avatar-shape";
+import InviteCodeClaimCard from "../components/Affiliate/InviteCodeClaimCard";
 
 type NotificationTypeFilter = 'all' | 'likes' | 'follows' | 'comments' | 'reposts' | 'features' | 'communities' | 'stores' | 'subscriptions' | 'tips' | 'payments' | 'livestreams';
 
@@ -2922,6 +2923,9 @@ const NotificationScreen = () => {
         <NotificationCatchUp key={walletAddress} wallet={walletAddress} dismissedIds={dismissedIds}
           onOpenNotification={handleNotificationPress} onRefresh={onRefresh} />
       )}
+      {!selection && walletAddress && search === null ? (
+        <InviteCodeClaimCard style={{ marginHorizontal: 12, marginBottom: 8 }} />
+      ) : null}
       {showLoading ? (
         <FlatList
           data={skeletonData}

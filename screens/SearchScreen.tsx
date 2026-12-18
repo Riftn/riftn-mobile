@@ -1263,10 +1263,10 @@ const SearchScreen: React.FC = () => {
               <DeferredTextInput
                 ref={inputRef}
                 className="flex-1 text-white"
-                style={[SEARCH_INPUT_CLEAR, styles.pillInput, scroller ? { fontSize: 16, color: isLight ? "#161618" : "#FFFFFF" } : null]}
+                style={[SEARCH_INPUT_CLEAR, styles.pillInput, scroller ? { fontSize: 16, color: "#FFFFFF" } : null]}
                 selectionColor={scroller ? scroller.tabIconActive : undefined}
                 placeholder={t("search.searchDehub")}
-                placeholderTextColor={scroller && isLight ? "#616168" : "#9CA3AF"}
+                placeholderTextColor="#9CA3AF"
                 value={searchQuery}
                 onChangeText={(next) => {
                   // Emptied with the keyboard: back to Explore, as the old
