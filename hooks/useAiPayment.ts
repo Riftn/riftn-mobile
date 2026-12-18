@@ -40,6 +40,7 @@ import {
   type AiQuoteRequest,
 } from '../services/ai.service';
 import { getSubscriptionCredits } from '../services/credits.service';
+import { appTokensToAiCredits, getAppTokensConfig, getMyAppTokens, newAppTokenKey } from '../services/app-tokens.service';
 import { createLogger } from '../libs/logger';
 
 const log = createLogger('useAiPayment');
@@ -189,6 +190,34 @@ export interface JobPaymentState {
  * and says so plainly when it is neither, rather than signing a transfer the
  * verifier will never find.
  */
+/** The in-app token balance when in-app tokens are on (1 token = 1 DHB); 0 otherwise. */
+async function appTokenBalance(): Promise<number> {
+  try {
+    if (!(await getAppTokensConfig())?.enabled) return 0;
+    const balance = Number((await getMyAppTokens()).balance);
+    return Number.isFinite(balance) ? balance : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * Pay a job from the in-app balance: the tokens become Studio credits at the
+ * paywall's price and the job pays with credits. Works while the token
+ * contract is paused. False when the balance can't cover it.
+ */
+async function payWithAppTokens(priceDhb: number): Promise<boolean> {
+  const tokens = Math.ceil(priceDhb);
+  if ((await appTokenBalance()) < tokens) return false;
+  try {
+    await appTokensToAiCredits(tokens, newAppTokenKey());
+    return true;
+  } catch (err) {
+    if (/not enough tokens/i.test(String((err as Error)?.message))) return false;
+    throw err;
+  }
+}
+
 export function useJobPayment(enabled = true): JobPaymentState {
   const { t: _copy } = _useCopy();
   const { account, chainId } = useWeb3Provider();
@@ -235,10 +264,11 @@ export function useJobPayment(enabled = true): JobPaymentState {
       // and not for all three in a row.
       // Subscription tokens pay a job on their own too, so the paywall may go
       // ahead when they cover it. Still one source per job: the larger.
-      const [onChain, credits, receipts] = await Promise.all([
+      const [onChain, credits, receipts, appTokens] = await Promise.all([
         readOnChain(),
         getSubscriptionCredits(account).catch(() => null),
         listUnspentAiPayments(account).catch(() => []),
+        appTokenBalance(),
       ]);
       if (liveAccount.current !== account) return;
       const usd = credits?.usd ?? 0;
@@ -246,7 +276,7 @@ export function useJobPayment(enabled = true): JobPaymentState {
       setBalanceAccount(account);
       setBankedDhb(banked);
       setCreditsUsd(usd);
-      setWalletDhb(Math.max(onChain, (usd * 1_000_000) / USD_MICROS_PER_DHB, banked));
+      setWalletDhb(Math.max(onChain, (usd * 1_000_000) / USD_MICROS_PER_DHB, banked, appTokens));
     } finally {
       if (liveAccount.current === account) setIsLoading(false);
     }
@@ -272,6 +302,10 @@ export function useJobPayment(enabled = true): JobPaymentState {
       const coveredByCredits = await creditsCover(priceDhb, account);
       if (liveAccount.current !== account) throw new Error(i18n.t('paywall.paymentFailed'));
       if (coveredByCredits) return CREDITS_PAYMENT;
+
+      // Then the in-app balance: no signature, no transfer, no chain.
+      if (await payWithAppTokens(priceDhb)) return CREDITS_PAYMENT;
+      if (liveAccount.current !== account) throw new Error(i18n.t('paywall.paymentFailed'));
 
       // Money already sent for a job that never ran is spent before asking for
       // more. The server is the record — not this device — so a payment

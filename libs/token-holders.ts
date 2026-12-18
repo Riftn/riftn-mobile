@@ -3,8 +3,8 @@
  *
  * Every post is an ERC-1155 id with 1000 fractions. The addresses come from
  * the creator, everyone who traded it on the market, and the collection's
- * TransferSingle events over roughly the last two weeks on Base (the same as
- * web), then each address's current balance is read with balanceOf, so a
+ * TransferSingle and TransferBatch events over roughly the last two weeks on
+ * Base (the same as web), then each address's current balance is read with balanceOf, so a
  * seller who has since sold out drops off.
  */
 import { STREAM_COLLECTION_CONTRACT_ADDRESSES } from "../config/web3.constants";
@@ -19,15 +19,36 @@ export interface TokenHolder {
 export const TOTAL_FRACTIONS = 1000;
 /** keccak256("TransferSingle(address,address,address,uint256,uint256)") */
 const TRANSFER_SINGLE = "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62";
+/** keccak256("TransferBatch(address,address,address,uint256[],uint256[])") */
+const TRANSFER_BATCH = "0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb";
 /** balanceOf(address,uint256) */
 const BALANCE_OF = "0x00fdd58e";
 const RECENT_BLOCKS = BigInt(500_000);
 const ZERO = "0x0000000000000000000000000000000000000000";
 
-type Log = { topics: string[]; data: string };
+type Log = { topics: string[]; data: string; blockNumber?: string; transactionHash?: string };
 
 const pad = (hex: string) => hex.replace(/^0x/, "").padStart(64, "0");
 const topicAddress = (topic: string) => `0x${topic.slice(-40)}`.toLowerCase();
+
+/** How many of `id` one transfer event moved (single or batch). */
+function movedOf(log: Log, id: bigint): bigint {
+  const words = (log.data || "0x").slice(2).match(/.{64}/g) || [];
+  const word = (i: number) => BigInt(`0x${words[i] || "0"}`);
+  if (words.length < 2) return BigInt(0);
+  // The node only returns the two transfer events asked for, so anything that
+  // is not a batch is a single: data = id, value.
+  if (log.topics[0] !== TRANSFER_BATCH) return word(0) === id ? word(1) : BigInt(0);
+  // data = offset(ids), offset(values), then each array as length + items.
+  const idsAt = Number(word(0)) / 32;
+  const valuesAt = Number(word(1)) / 32;
+  const count = Number(word(idsAt));
+  let moved = BigInt(0);
+  for (let i = 0; i < count; i++) {
+    if (word(idsAt + 1 + i) === id) moved += word(valuesAt + 1 + i);
+  }
+  return moved;
+}
 
 /**
  * `known`: addresses that hold or have held it (the creator, everyone who
@@ -58,15 +79,15 @@ export async function getTokenHolders(
     const latest = BigInt(await rpc<string>(url, "eth_blockNumber", []));
     const from = latest > RECENT_BLOCKS ? latest - RECENT_BLOCKS : BigInt(0);
     logs = await rpc<Log[]>(url, "eth_getLogs", [
-      { address: contract, topics: [TRANSFER_SINGLE], fromBlock: `0x${from.toString(16)}`, toBlock: "latest" },
+      { address: contract, topics: [[TRANSFER_SINGLE, TRANSFER_BATCH]], fromBlock: `0x${from.toString(16)}`, toBlock: "latest" },
     ]);
   } catch {
     if (!addresses.size) throw new Error("holders unavailable");
   }
 
   for (const log of logs || []) {
-    // data = id (32 bytes) then value (32 bytes); id is not indexed.
-    if (!log.data || log.data.length < 66 || BigInt(log.data.slice(0, 66)) !== id) continue;
+    // ids live in data, not topics, for both event kinds.
+    if (movedOf(log, id) === BigInt(0)) continue;
     for (const topic of [log.topics[2], log.topics[3]]) {
       if (!topic) continue;
       const addr = topicAddress(topic);
@@ -95,4 +116,42 @@ export async function getTokenHolders(
     }
   }
   return holders.sort((a, b) => b.balance - a.balance);
+}
+
+/**
+ * A send of these fractions from `from` to `to` that already happened, newest
+ * first. Approving a claim or delivering a sale is the transfer, then the
+ * server reading it back; when the read-back fails the fractions have moved
+ * but the trade still waits, and sending again fails on an empty balance.
+ * This finds the earlier send so it can be confirmed instead.
+ */
+export async function findEarlierSend(
+  tokenId: number | string,
+  from: string,
+  to: string,
+  quantity: number,
+  chainId = 8453,
+): Promise<string | null> {
+  const contract = (STREAM_COLLECTION_CONTRACT_ADDRESSES as Record<number, string>)[chainId];
+  if (!contract) return null;
+  try {
+    const id = BigInt(tokenId);
+    const url = await rpcUrlFor(chainId);
+    const latest = BigInt(await rpc<string>(url, "eth_blockNumber", []));
+    const fromBlock = latest > RECENT_BLOCKS ? latest - RECENT_BLOCKS : BigInt(0);
+    const logs = await rpc<Log[]>(url, "eth_getLogs", [
+      {
+        address: contract,
+        topics: [[TRANSFER_SINGLE, TRANSFER_BATCH], null, `0x${pad(from.toLowerCase())}`, `0x${pad(to.toLowerCase())}`],
+        fromBlock: `0x${fromBlock.toString(16)}`,
+        toBlock: "latest",
+      },
+    ]);
+    const hit = (logs || [])
+      .filter((log) => log.transactionHash && movedOf(log, id) >= BigInt(quantity))
+      .sort((a, b) => Number(BigInt(b.blockNumber || "0x0") - BigInt(a.blockNumber || "0x0")))[0];
+    return hit?.transactionHash ?? null;
+  } catch {
+    return null;
+  }
 }

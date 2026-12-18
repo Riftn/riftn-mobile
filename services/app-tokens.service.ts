@@ -190,6 +190,14 @@ export function getAppBountyStatus(tokenId: string | number, signedIn: boolean):
 }
 
 /** A DHB number as the exact decimal string the server reads (up to 6 decimals). */
+/**
+ * Turn in-app tokens into Studio credits for one AI job (1 token = $0.001,
+ * the paywall's price). Keyed, so a retry never charges twice.
+ */
+export function appTokensToAiCredits(tokens: number, key: string): Promise<{ ok: true; tokens: number; usdMicros: number }> {
+  return apiClient.post("/subscription-credits/from-app-tokens", { tokens, key });
+}
+
 export function toTokenAmount(value: number): string {
   return (Math.floor(value * 1e6) / 1e6).toFixed(6).replace(/\.?0+$/, "");
 }
