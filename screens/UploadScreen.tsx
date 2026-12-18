@@ -1407,8 +1407,24 @@ export default function UploadScreen() {
     );
   }, [nav]);
 
+  /** The field the reader was last typing in, so an emoji goes there. */
+  const emojiFieldRef = useRef<"title" | "body">("body");
+  const titleSelectionRef = useRef({ start: 0, end: 0 });
   /** Emoji land at the caret, not appended, matching web's insertEmoji. */
   const handleInsertEmoji = useCallback((emoji: string) => {
+    if (emojiFieldRef.current === "title") {
+      setTitleText((prev) => {
+        const { start, end } = titleSelectionRef.current;
+        const safeStart = Math.min(Math.max(start, 0), prev.length);
+        const safeEnd = Math.min(Math.max(end, safeStart), prev.length);
+        const next = prev.slice(0, safeStart) + emoji + prev.slice(safeEnd);
+        if (next.length > TITLE_MAX) return prev;
+        const caret = safeStart + emoji.length;
+        titleSelectionRef.current = { start: caret, end: caret };
+        return next;
+      });
+      return;
+    }
     setBodyText((prev) => {
       const { start, end } = bodySelectionRef.current;
       const safeStart = Math.min(Math.max(start, 0), prev.length);
@@ -1419,7 +1435,7 @@ export default function UploadScreen() {
       bodySelectionRef.current = { start: caret, end: caret };
       return next;
     });
-  }, [DESCRIPTION_MAX, setBodyText]);
+  }, [DESCRIPTION_MAX, setBodyText, setTitleText]);
 
   const handleBodyChange = useCallback((text: string) => {
     if (text.length > DESCRIPTION_MAX) return;
@@ -3470,10 +3486,11 @@ export default function UploadScreen() {
             {showTitleInput && !articleMode && (
               <TextInput
                 ref={titleRef}
-                onFocus={startWriting}
+                onFocus={() => { emojiFieldRef.current = "title"; startWriting(); }}
                 onBlur={stopWriting}
                 value={titleText}
                 onChangeText={setTitleText}
+                onSelectionChange={(e) => { titleSelectionRef.current = e.nativeEvent.selection; }}
                 placeholder={t("features.titleLabel")}
                 placeholderTextColor="#6F7174"
                 maxLength={TITLE_MAX}
@@ -3485,7 +3502,7 @@ export default function UploadScreen() {
             )}
             {!articleMode && <GestureDetector gesture={sheet.text}><ComposerBodyInput
               ref={bodyInputRef}
-              onFocus={startWriting}
+              onFocus={() => { emojiFieldRef.current = "body"; startWriting(); }}
               onBlur={() => {
                 stopWriting();
                 hideBodySelectionMenu();

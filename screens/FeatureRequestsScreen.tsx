@@ -1121,13 +1121,15 @@ function FeatureRequestsBoard() {
   // iOS's automatic keyboard inset scrolls the list to the selection's text
   // coordinates. For a long prompt those may be far below its visible box.
   // Reveal the input frame once, then let the input scroll its own caret.
-  const revealListInput = useCallback(() => {
+  const revealListInput = useCallback((shortOnly?: unknown) => {
     if (!isIOS || listViewportHeight.current <= 0) return;
     const input = TextInput.State.currentlyFocusedInput();
     const content = listContentRef.current;
     if (!input || !content) return;
     input.measureLayout(content, (_x, y, _width, height) => {
       if (!height || TextInput.State.currentlyFocusedInput() !== input) return;
+      // On growth, only boxes that fit on screen: a long prompt scrolls its own caret.
+      if (shortOnly === true && height > listViewportHeight.current - 16) return;
       const current = scrollOffsetRef.current;
       const offset = featureInputScrollOffset(current, listViewportHeight.current, y, height);
       if (Math.abs(offset - current) > 1) listRef.current?.scrollToOffset({ offset, animated: false });
@@ -1725,6 +1727,10 @@ function FeatureRequestsBoard() {
           {...panelEvents}
           innerViewRef={listContentRef}
           onLayout={onListLayout}
+          // A reply box grows after it is focused (a picked video's preview
+          // sizes itself once loaded, the reply bar, more lines), which pushed
+          // the field back under the keyboard. Reveal it again on every growth.
+          onContentSizeChange={() => revealListInput(true)}
           onScroll={(e) => { scrollOffsetRef.current = e.nativeEvent.contentOffset.y; }}
           scrollEventThrottle={16}
           keyboardDismissMode="on-drag"
