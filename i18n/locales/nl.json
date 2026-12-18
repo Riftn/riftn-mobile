@@ -22597,5 +22597,10 @@
     "notInterestedHint": "Je ziet minder berichten van deze mensen. Ze krijgen het nooit te horen.",
     "notInterestedEmpty": "Nog niemand hier.",
     "showAgain": "Weer tonen"
+  },
+  "shorts": {
+    "pollKicker": "Peiling",
+    "openLink": "Link openen",
+    "quoted": "citeerde"
   }
 }

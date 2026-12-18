@@ -22350,5 +22350,10 @@
     "notInterestedHint": "Vous voyez moins de publications de ces personnes. Elles n'en sont jamais informées.",
     "notInterestedEmpty": "Personne pour l'instant.",
     "showAgain": "Afficher à nouveau"
+  },
+  "shorts": {
+    "pollKicker": "Sondage",
+    "openLink": "Ouvrir le lien",
+    "quoted": "a cité"
   }
 }
