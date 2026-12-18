@@ -132,7 +132,7 @@ import { translateCopy as _translateCopy } from "../../i18n/copy";
 import { EDGE } from "../common/ViewerChrome";
 import { speakTipMessage, setTipTtsEnabled } from "../../libs/tipTts";
 import { tierFromAmount } from "../../config/gift-tiers";
-import ViewerScrubBar from "../common/ViewerScrubBar";
+import ViewerScrubBar, { TALL_BAR_EXTRA_HEIGHT, TALL_BAR_EXTRA_LIFT } from "../common/ViewerScrubBar";
 import { bottomGestureGap } from "../../libs/system-edges";
 import LiveClipSheet from "../LiveViewer/LiveClipSheet";
 import { liveFirstPicture, liveViewerClosed, liveViewerFellBack, liveViewerHandedOver, liveViewerOpened } from "../../libs/liveStartClock";
@@ -1978,7 +1978,13 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // The timeline at the foot (replay scrubber or live timeshift) sits clear of
   // the home bar swipe (ViewerScrubBar); the room above it moves up with it.
   const hasTimeline = isPlayable && (isPlayingReplay || (isLiveEffective && !isEndedEffective && !isPausedEffective));
-  const timelineLift = hasTimeline ? bottomGestureGap(insets.bottom) : 0;
+  const timelineGap = hasTimeline ? bottomGestureGap(insets.bottom) : 0;
+  // A replay's bar is the tall one (a whole thumb, lifted a little further):
+  // the room above it climbs by the same amount.
+  const tallTimeline = hasTimeline && isPlayingReplay;
+  const timelineLift = tallTimeline
+    ? (timelineGap ? timelineGap + TALL_BAR_EXTRA_LIFT : 0) + TALL_BAR_EXTRA_HEIGHT
+    : timelineGap;
   const bottomPadding = EDGE + (isPlayingReplay && replayDurationMs > 0 ? 26 : 10) + timelineLift;
   const liveRoom = isLiveEffective && !isEndedEffective && !isPlayingReplay;
   const jumpReplay = useCallback((seconds: number) => {
@@ -2927,6 +2933,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             enabled={replayDurationMs > 0}
             replayDurationMs={chromeHidden ? undefined : replayDurationMs || undefined}
             onScrubbingChange={handleScrubbingChange}
+            tall
           />
         )}
         {/* A live's timeline: the last few minutes, live at the red end. */}

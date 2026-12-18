@@ -60,7 +60,7 @@ export async function saveMessageFile(url: string, name?: string, mime?: string)
   try {
     let local = url;
     if (!url.startsWith('file://')) {
-      const target = `${cacheRoot()}dehub_dl_${Date.now()}_${fileName}`;
+      const target = `${cacheRoot()}riftn_dl_${Date.now()}_${fileName}`;
       const res = await FileSystem.downloadAsync(url, target);
       if (res.status < 200 || res.status >= 300) {
         await FileSystem.deleteAsync(target, { idempotent: true }).catch(() => {});

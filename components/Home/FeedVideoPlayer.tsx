@@ -1923,7 +1923,13 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
           tokenId={tokenId}
           positionMs={captionPosMs}
           controlsVisible={splitControls || showControls}
-          bottomOffset={(splitControls ? stripHeight + 16 : showControls ? 56 : 16) + (bleed?.bottomInset ?? 0)}
+          bottomOffset={Math.max(
+            (splitControls ? stripHeight + 16 : showControls ? 56 : 16) + (bleed?.bottomInset ?? 0),
+            // A letterboxed picture: on its own lower edge, not in the bars.
+            videoFit === "contain" && measuredAspect && measuredAspect > 0
+              ? (splitControls ? stripHeight : 0) + Math.max(0, (pictureHeight - Math.min(pictureHeight, frameWidth / measuredAspect)) / 2) + 12
+              : 0,
+          )}
           player={player}
           isPlaying={isPlaying}
           hideButton={bareControls}

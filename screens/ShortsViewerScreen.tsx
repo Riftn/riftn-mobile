@@ -804,9 +804,12 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
   // Shorts were the one place a reader's own language stopped at the feed: the
   // card under the thumbnail came back translated, and opening it handed the
   // original straight back.
+  // A text post has no caption: its words are the slide, so those are what
+  // translate, with the same Translate / See original under it.
+  const slideText = reelStill?.kind === "text" ? reelStill.text ?? "" : "";
   const translationTexts = useMemo(
-    () => ({ title, description }),
-    [title, description],
+    () => (slideText ? { title, description, slide: slideText } : { title, description }),
+    [title, description, slideText],
   );
   const {
     isTranslated,
@@ -818,6 +821,10 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
   } = useTranslation(translationTexts, item.detectedLanguage, true, true);
   const shownTitle = (isTranslated ? translatedTexts.title : title) || "";
   const shownDescription = (isTranslated ? translatedTexts.description : description) || "";
+  const shownStill = useMemo(
+    () => (reelStill && slideText && isTranslated && translatedTexts.slide ? { ...reelStill, text: translatedTexts.slide } : reelStill),
+    [reelStill, slideText, isTranslated, translatedTexts.slide],
+  );
 
   const userAddress = user?.address || user?.walletAddress || "";
   // What one reaction from this viewer counts for — their badge multiplier.
@@ -2820,7 +2827,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
         </Reanimated.View>
         {reelStill && (
           <ReelStillSlide
-            still={reelStill}
+            still={shownStill ?? reelStill}
             width={SCREEN_WIDTH}
             height={itemHeight}
             isActive={isActive}
