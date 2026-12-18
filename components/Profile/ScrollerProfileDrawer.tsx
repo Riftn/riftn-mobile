@@ -1,9 +1,10 @@
-import React, { useEffect, useRef } from "react";
-import { Animated, Easing, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import React, { useRef } from "react";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
-import { useReducedMotion } from "react-native-reanimated";
+import Animated, { cancelAnimation, Easing, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import { useAppTheme } from "../../context/ThemeContext";
 import { groupMenuItems } from "../../libs/menuGroups";
 import { openInApp } from "../../libs/links.utils";
@@ -18,8 +19,7 @@ export default function ScrollerProfileDrawer({ onClose }: { onClose: () => void
   const insets = useSafeAreaInsets();
   const width = Math.min(420, useWindowDimensions().width * 0.85);
   const reduce = useReducedMotion();
-  const progress = useRef(new Animated.Value(reduce ? 1 : 0)).current;
-  const closing = useRef(false);
+  const progress = useSharedValue(reduce ? 1 : 0);
   const allowed = useAllowedMenuItems();
   const rows = filterNavRows(allowed, "", (key, fallback) => t(key, fallback))
     .filter(row => !row.disabled && (row.screen || row.url));
@@ -34,41 +34,60 @@ export default function ScrollerProfileDrawer({ onClose }: { onClose: () => void
   ];
   sections.splice(3, 0, { id: "settings", title: "", items: rows.filter(row => row.labelKey === "nav.settings") });
 
-  useEffect(() => {
-    const animation = Animated.timing(progress, { toValue: 1, duration: reduce ? 0 : 240, easing: Easing.out(Easing.cubic), useNativeDriver: true });
-    animation.start();
-    return () => animation.stop();
-  }, [progress, reduce]);
-
-  const dismiss = (next?: () => void) => {
-    if (closing.current) return;
-    closing.current = true;
-    Animated.timing(progress, { toValue: 0, duration: reduce ? 0 : 170, useNativeDriver: true }).start(() => {
-      onClose();
-      next?.();
+  const slide = useAnimatedStyle(() => ({ transform: [{ translateX: (1 - progress.value) * width }] }));
+  const shade = useAnimatedStyle(() => ({ opacity: progress.value }));
+  const start = useSharedValue(0);
+  const leaving = useSharedValue(false);
+  const nextAction = useRef<(() => void) | undefined>(undefined);
+  const finish = () => {
+    onClose();
+    nextAction.current?.();
+  };
+  const show = () => {
+    if (!leaving.value) progress.value = withTiming(1, { duration: reduce ? 0 : 280, easing: Easing.out(Easing.cubic) });
+  };
+  const closePanel = () => {
+    "worklet";
+    if (leaving.value) return;
+    leaving.value = true;
+    progress.value = withTiming(0, { duration: reduce ? 0 : 215, easing: Easing.inOut(Easing.quad) }, done => {
+      if (done) runOnJS(finish)();
     });
   };
-  const pan = PanResponder.create({
-    onMoveShouldSetPanResponder: (_, g) => g.dx > 12 && g.dx > Math.abs(g.dy) * 2,
-    onPanResponderMove: (_, g) => progress.setValue(Math.max(0, Math.min(1, 1 - g.dx / width))),
-    onPanResponderRelease: (_, g) => {
-      if (g.dx > width / 4 || g.vx > 0.65) dismiss();
-      else Animated.timing(progress, { toValue: 1, duration: reduce ? 0 : 130, useNativeDriver: true }).start();
-    },
-    onPanResponderTerminate: () => progress.setValue(1),
-  });
+  const dismiss = (next?: () => void) => {
+    if (leaving.value) return;
+    nextAction.current = next;
+    closePanel();
+  };
+  const pan = Gesture.Pan().activeOffsetX(12).failOffsetY([-10, 10])
+    .onStart(() => {
+      if (leaving.value) return;
+      cancelAnimation(progress);
+      start.value = progress.value;
+    })
+    .onUpdate(event => {
+      if (!leaving.value) progress.value = Math.max(0, Math.min(1, start.value - event.translationX / width));
+    })
+    .onEnd(event => {
+      if (event.translationX > width / 4 || event.velocityX > 650) closePanel();
+    })
+    .onFinalize(() => {
+      if (!leaving.value && progress.value < 1) {
+        progress.value = withTiming(1, { duration: reduce ? 0 : 180, easing: Easing.out(Easing.cubic) });
+      }
+    });
   const ink = colors.foreground;
   const secondary = isLight ? "#68686f" : "#aaaab2";
   return (
-    <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={() => dismiss()}>
-      <View style={styles.root} accessibilityViewIsModal>
-        <Animated.View style={[StyleSheet.absoluteFill, { opacity: progress }]}>
+    <Modal visible transparent hardwareAccelerated animationType="none" statusBarTranslucent onShow={show} onRequestClose={() => dismiss()}>
+      <GestureHandlerRootView style={styles.root} accessibilityViewIsModal>
+        <Animated.View style={[StyleSheet.absoluteFill, shade]}>
           <Pressable style={styles.scrim} accessibilityRole="button" accessibilityLabel={t("common.close")} onPress={() => dismiss()} />
         </Animated.View>
-        <Animated.View {...pan.panHandlers} style={{ width, flex: 1, backgroundColor: colors.background,
-          transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [width, 0] }) }] }}>
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{
-            paddingTop: insets.top + 12, paddingBottom: insets.bottom + 24, paddingHorizontal: 24,
+        <GestureDetector gesture={pan}>
+        <Animated.View style={[{ position: "absolute", right: 0, top: 0, bottom: 0, width, backgroundColor: colors.background }, slide]}>
+          <ScrollView showsVerticalScrollIndicator={false} style={{ marginTop: insets.top, marginBottom: insets.bottom }} contentContainerStyle={{
+            paddingTop: 12, paddingBottom: 24, paddingHorizontal: 24,
           }}>
             {sections.filter(section => section.items.length > 0).map((section, index) => (
               <View key={section.id} style={index ? [styles.group, { borderTopColor: colors.border }] : undefined}>
@@ -89,13 +108,14 @@ export default function ScrollerProfileDrawer({ onClose }: { onClose: () => void
             ))}
           </ScrollView>
         </Animated.View>
-      </View>
+        </GestureDetector>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, flexDirection: "row", justifyContent: "flex-end" },
+  root: { flex: 1 },
   scrim: { flex: 1, backgroundColor: "rgba(0,0,0,0.44)" },
   group: { marginTop: 6, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth },
   heading: { fontWeight: "600", fontSize: 13, lineHeight: 19, marginBottom: 3 },
