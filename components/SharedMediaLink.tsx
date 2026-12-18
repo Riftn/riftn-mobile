@@ -13,10 +13,18 @@ import { openStoryViewer } from '../store/stories.store';
 import { getStationsByUuid, type RadioStation } from '../libs/radio-browser';
 import { toastError } from '../libs/toast';
 import RadioStage from './Music/RadioStage';
+import { setMomentLinkHandler, type MomentLink } from '../libs/deeplink.events';
 
 export default function SharedMediaLink() {
   const { t } = useTranslation();
-  const link = useRoute<RouteProp<BottomTabParamList, typeof ScreenNames.Home>>().params?.sharedMedia;
+  const routeLink = useRoute<RouteProp<BottomTabParamList, typeof ScreenNames.Home>>().params?.sharedMedia;
+  // A moment tapped inside the app opens over the page it was tapped on.
+  const [tapped, setTapped] = useState<(MomentLink & { kind: 'moment' }) | null>(null);
+  useEffect(() => {
+    setMomentLinkHandler((next) => setTapped({ ...next, kind: 'moment' }));
+    return () => setMomentLinkHandler(null);
+  }, []);
+  const link = routeLink ?? tapped;
   const navigation = useNavigation<BottomTabNavigationProp<BottomTabParamList>>();
   const [station, setStation] = useState<RadioStation | null>(null);
   const user = useUser();
@@ -48,10 +56,12 @@ export default function SharedMediaLink() {
     void resolve().catch(() => {
       if (active) toastError(t(link.kind === 'moment' ? 'stories.originalUnavailable' : 'common.error'));
     }).finally(() => {
-      if (active) navigation.setParams({ sharedMedia: undefined });
+      if (!active) return;
+      if (routeLink) navigation.setParams({ sharedMedia: undefined });
+      else setTapped(null);
     });
     return () => { active = false; };
-  }, [link, address, mature, navigation, t]);
+  }, [link, routeLink, address, mature, navigation, t]);
   if (!station) return null;
   return (
     <Modal transparent visible onRequestClose={() => setStation(null)}>
