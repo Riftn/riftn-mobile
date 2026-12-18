@@ -72,4 +72,13 @@ describe('MP4 display orientation', () => {
     expect(fetch).toHaveBeenCalledTimes(2);
     expect(fetch).toHaveBeenLastCalledWith('clip-suffix', { headers: { Range: 'bytes=-131072' } });
   });
+
+  it('turns a size that still matches the stored file, never one already upright', async () => {
+    jest.spyOn(global, 'fetch').mockResolvedValue({
+      status: 206, arrayBuffer: async () => atom('moov', track(true)).buffer,
+    } as Response);
+    // Stored 1280x720 with a quarter turn: a 1280x720 report is the stored size, a 720x1280 one is already upright.
+    await expect(videoQuarterTurn('clip-ladder', { width: 1280, height: 720 })).resolves.toBe(true);
+    await expect(videoQuarterTurn('clip-ladder', { width: 720, height: 1280 })).resolves.toBe(false);
+  });
 });
