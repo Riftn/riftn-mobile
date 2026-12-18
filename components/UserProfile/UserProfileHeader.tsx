@@ -432,7 +432,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
     <>
           {!!displayBio && (
             <View className={media ? undefined : "mt-3"}>
-              <ProfileBio text={displayBio} />
+              <ProfileBio centered={centered} text={displayBio} />
             </View>
           )}
     </>

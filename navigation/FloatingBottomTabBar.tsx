@@ -500,7 +500,7 @@ const NavButton = memo<{
           styles.iconWrap,
           tint
             ? isActive ? tint.active : undefined
-            : isActive && !isMinimal && !(isLight && !skin)
+            : isActive && !isMinimal && theme !== "immersive" && theme !== "scroller" && !(isLight && !skin)
               ? skin?.glow ? glowStyle(skin.glow) : styles.activeGlow
               : undefined,
         ]}
@@ -526,7 +526,7 @@ const NavButton = memo<{
         </View>
       )}
       </View>
-      {theme === "scroller" && <Text numberOfLines={1} style={[styles.scrollerLabel, isActive && { color: isLight ? accentInk(colors.accent) : colors.accent }]}>{label}</Text>}
+      {(theme === "scroller" || theme === "immersive") && <Text numberOfLines={1} style={[styles.scrollerLabel, isActive && { color: isLight ? accentInk(colors.accent) : colors.accent }]}>{label}</Text>}
     </NativeAnimatedPressable>
   );
 });
@@ -596,7 +596,7 @@ const ScrollNavButton = memo<{
           color={tint ? tint.ink : isMinimal ? MINIMAL_TAB_TEXT : skin ? skin.barIcon : "rgba(255, 255, 255, 0.72)"}
           strokeWidth={1.75}
         />
-        {xmas && icon === "Bell" ? <XmasHat box={20} ink={tint ? tint.ink : isMinimal ? MINIMAL_TAB_TEXT : skin ? skin.barIcon : "rgba(255, 255, 255, 0.72)"} /> : null}
+        {xmas && theme !== "scroller" && theme !== "immersive" && icon === "Bell" ? <XmasHat box={20} ink={tint ? tint.ink : isMinimal ? MINIMAL_TAB_TEXT : skin ? skin.barIcon : "rgba(255, 255, 255, 0.72)"} /> : null}
         {badgeCount > 0 && (
           <View style={styles.badgeAnchor} pointerEvents="none">
             <View style={[styles.badge, { backgroundColor: colors.accent }]}>

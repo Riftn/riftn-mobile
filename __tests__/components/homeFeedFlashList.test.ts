@@ -37,7 +37,7 @@ function moduleScope() {
   const FlashList = { name: 'FlashList' };
   const scope = run(
     slice(feed, 'type FeedRow =', '// One row. Subscribes') +
-      '\n({ feedRowKey, feedRowType, HEADER_ROW, SUGGESTED_ROW, SUGGEST_AFTER_INDEX, AnimatedFlashList,' +
+      '\n({ feedRowKey, feedRowType, HEADER_ROW, MOMENTS_ROW, SUGGESTED_ROW, SUGGEST_AFTER_INDEX, AnimatedFlashList,' +
       ' NO_ROWS, rowsForList, heldOffset, firstPostIndex })',
     {
       Animated,
@@ -94,13 +94,15 @@ describe('home feed on FlashList: module scope', () => {
 });
 
 describe('home feed on FlashList: rows', () => {
-  const { HEADER_ROW, SUGGESTED_ROW, SUGGEST_AFTER_INDEX } = moduleScope();
-  const build = (feedItems: unknown[], showShortsCarousel = false, shortsBatches: unknown[][] = [[{}]], holdShortsSeats = false, viewMode = 'posts') =>
+  const { HEADER_ROW, MOMENTS_ROW, SUGGESTED_ROW, SUGGEST_AFTER_INDEX } = moduleScope();
+  const build = (feedItems: unknown[], showShortsCarousel = false, shortsBatches: unknown[][] = [[{}]], holdShortsSeats = false, viewMode = 'posts', afterFirstPost = false) =>
     run(slice(feed, '  const listData = useMemo<FeedRow[]>(', '  // Ticks are skipped while hidden') + '\nlistData', {
       useMemo: (fn: () => unknown) => fn(),
       gridRows: new WeakMap(),
       feedItems,
       HEADER_ROW,
+      MOMENTS_ROW,
+      afterFirstPost,
       SUGGESTED_ROW,
       SUGGEST_AFTER_INDEX,
       showShortsCarousel,
@@ -112,6 +114,16 @@ describe('home feed on FlashList: rows', () => {
       feedRowKey: (row: { tokenId?: number; __listKey: string }) => (row.tokenId != null ? `post-${row.tokenId}` : row.__listKey),
     });
   const post = (n: number) => ({ tokenId: n, __listKey: `k${n}` });
+
+  it('places Moments after the first video or complete grid row only on request', () => {
+    const posts = [0, 1, 2, 3].map(post);
+    for (const mode of ['posts', 'grid', 'list']) {
+      const rows = build(posts, false, [], false, mode, true);
+      expect(rows[0]).toBe(HEADER_ROW);
+      expect(rows[2]).toBe(MOMENTS_ROW);
+      expect(rows.filter((row: unknown) => row === MOMENTS_ROW)).toHaveLength(1);
+    }
+  });
 
   it('lays the Grid view out three posts a row, without the rails', () => {
     const rows = build([1, 2, 3, 4, 5, 6, 7].map(post), true, [[{}]], false, 'grid');
@@ -160,7 +172,7 @@ describe('home feed on FlashList: rows', () => {
     expect(build(empty)).toBe(empty);
     // The empty list still gets the header spacer, from ListHeaderComponent,
     // unless the list is still waiting for its first layout (NO_ROWS).
-    expect(feed).toContain('const listHeader = unshown || rows.length > 0 ? null : headerBlock;');
+    expect(feed).toContain('const listHeader = unshown || rows.length > 0 ? null : <>{headerBlock}{afterFirstPost}</>;');
     expect(feed).toContain('const unshown = rows === NO_ROWS;');
   });
 

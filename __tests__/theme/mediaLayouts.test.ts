@@ -24,5 +24,6 @@ it("keeps the first page independent of drag order and forwards Shorts from push
 
 it("reserves the action column and keeps the Immersive landing feed video first", () => {
   expect(source("components/Shorts/ReelStillSlide.tsx")).toContain("sideRail && { paddingRight: EDGE + 56 }");
-  expect(source("screens/HomeScreen.tsx")).toContain('island ? "video" : undefined');
+  expect(source("screens/HomeScreen.tsx")).toContain('videoHome ? "video" : undefined');
+  expect(source("components/Home/InfiniteVideoFeed.tsx")).toContain("if (i === 0 && afterFirstPost) rows.push(MOMENTS_ROW)");
 });

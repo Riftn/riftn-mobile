@@ -120,6 +120,7 @@ interface InfiniteVideoFeedProps {
   showPendingPost?: boolean;
   contentContainerStyle?: any;
   headerComponent?: React.ReactNode;
+  afterFirstPost?: React.ReactNode;
   headerInset?: number;
   /**
    * Chrome that floats over the top of the list without a spacer of its own
@@ -208,7 +209,7 @@ const LANDING_SWAP = {
   delete: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
 };
 
-type FeedRow = UnifiedFeedItem & { __listKey: string; __boosted?: boolean; __shortsIndex?: number; __synthetic?: "header" | "suggested" | "shorts" | "pending" | "gridrow"; __gridItems?: FeedRow[] };
+type FeedRow = UnifiedFeedItem & { __listKey: string; __boosted?: boolean; __shortsIndex?: number; __synthetic?: "header" | "moments" | "suggested" | "shorts" | "pending" | "gridrow"; __gridItems?: FeedRow[] };
 
 // Reanimated's wrapper, created once. It attaches the header worklet through
 // FlashList's getScrollableNode and gives FlashList a no-op onScroll; FlashList
@@ -230,6 +231,7 @@ const SUGGEST_AFTER_INDEX = 4;
 // The header and the suggested-accounts carousel are rows of their own, so a
 // recycled post cell is never asked to grow a carousel it did not have.
 const HEADER_ROW = { __listKey: "__feed-header", __synthetic: "header" } as FeedRow;
+const MOMENTS_ROW = { __listKey: "__feed-moments", __synthetic: "moments" } as FeedRow;
 const SUGGESTED_ROW = { __listKey: "__suggested-accounts", __synthetic: "suggested" } as FeedRow;
 // A post of the reader's own landing at the top (libs/postLanding).
 const PENDING_ROW = { __listKey: "__pending-post", __synthetic: "pending" } as FeedRow;
@@ -393,6 +395,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   showPendingPost = false,
   contentContainerStyle,
   headerComponent,
+  afterFirstPost,
   headerInset = 0,
   firstRowInset = 0,
   hideNewPosts = false,
@@ -1110,11 +1113,13 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
           gridRows.set(first, row);
         }
         rows.push(row);
+        if (i === 0 && afterFirstPost) rows.push(MOMENTS_ROW);
       }
       return rows;
     }
     feedItems.forEach((row, i) => {
       rows.push(row);
+      if (i === 0 && afterFirstPost) rows.push(MOMENTS_ROW);
       const shortsIndex = shortsBatchIndex(i + 1);
       // The rail has its row from the feed's first frame: empty tiles hold its
       // place until its posts arrive, so nothing under it is pushed down later.
@@ -1125,7 +1130,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
       if (i === SUGGEST_AFTER_INDEX) rows.push(SUGGESTED_ROW);
     });
     return rows;
-  }, [feedItems, showShortsCarousel, shortsBatches, shortsRotation.generation, holdShortsSeats, viewMode, gridRows]);
+  }, [feedItems, afterFirstPost, showShortsCarousel, shortsBatches, shortsRotation.generation, holdShortsSeats, viewMode, gridRows]);
 
   // Ticks are skipped while hidden, and FlashList only reports rows whose
   // index changed viewability, so a new page, a prepended boost or a filter
@@ -1481,6 +1486,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   const renderItem = useCallback<ListRenderItem<FeedRow>>(
     ({ item }) => {
       if (item.__synthetic === "header") return headerBlock;
+      if (item.__synthetic === "moments") return <View>{afterFirstPost}</View>;
       if (item.__synthetic === "gridrow") return <FeedGridRow tileWidth={Math.ceil(screenWidth / 3)} rowKey={item.__listKey} store={visibilityStore} items={item.__gridItems ?? []} onOpen={openViewItem} onHold={holdViewItem} />;
       if (item.__synthetic === "suggested") return <SuggestedAccountsSection />;
       if (item.__synthetic === "pending") {
@@ -1511,7 +1517,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     },
     // Stable across a tab switch on purpose: `active` and focus reach the rows
     // through the store (see setLive above), never through this callback.
-    [visibilityStore, feedScroller, onCategorySelect, headerBlock, headerComponent, firstCardInset, firstRowKey, beforeSuggestedKey, beforeShortsKeys, shortsBatches, shortsRotation.onViewerOpen, shortsRotation.offsets, landing, pendingRealItem, viewMode, openViewItem, holdViewItem, screenWidth],
+    [visibilityStore, feedScroller, onCategorySelect, headerBlock, afterFirstPost, headerComponent, firstCardInset, firstRowKey, beforeSuggestedKey, beforeShortsKeys, shortsBatches, shortsRotation.onViewerOpen, shortsRotation.offsets, landing, pendingRealItem, viewMode, openViewItem, holdViewItem, screenWidth],
   );
 
   // One fixed-height slot for all three footer states. Previously the footer
@@ -1563,7 +1569,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // over an empty state that is not true. An empty feed has no header row, so
   // the header rides ListHeaderComponent above the empty state.
   const unshown = rows === NO_ROWS;
-  const listHeader = unshown || rows.length > 0 ? null : headerBlock;
+  const listHeader = unshown || rows.length > 0 ? null : <>{headerBlock}{afterFirstPost}</>;
 
   // Handle touch start to close filter panel immediately
   const handleTouchStart = useCallback(() => {

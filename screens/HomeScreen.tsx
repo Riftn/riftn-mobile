@@ -378,6 +378,8 @@ function StandardHomeScreen() {
   // of the screen. Its chevron opens a feed menu rather than the tab pill;
   // the pill only comes back for a sub-view's back slot.
   const island = theme === "immersive" && !skin;
+  const kidsMode = useKidsModeLock();
+  const videoHome = island && !kidsMode;
   // Phones only (web's useCinematicPhone): the Music and Live tabs' own layouts.
   const cinematicPhone = useCinematicPhone();
   const [islandMenuOpen, setIslandMenuOpen] = useState(false);
@@ -551,9 +553,9 @@ function StandardHomeScreen() {
   const homeSlotPostType = useMemo<FeedPostType | undefined>(
     () =>
       ALL_TAB_ORDER.includes(filters.postType as TabKey)
-        ? (island ? "video" : undefined)
+        ? (videoHome ? "video" : undefined)
         : ((namedFeedFor(filters.postType)?.apiPostType ?? filters.postType) as FeedPostType),
-    [filters.postType, island],
+    [filters.postType, videoHome],
   );
 
   // Each feed list has a hard-wired postType and its own stable query key.
@@ -1200,8 +1202,7 @@ function StandardHomeScreen() {
   } : null), [showFilterDrawer, drawerOnTab, filterLineItems, activePresetName, handleFilterPress, clearAllFilters, onlyTag, tagFollow.isSignedIn, tagFollow.following, tagFollow.pending, tagFollow.toggle]);
   // The drawer floats over the top of the feed; the feed leaves it room so the
   // first post sits the usual 12pt under it.
-  // Keep the first frame directly under the topic row. Moments remain
-  // available on the image and text feeds, including their create shortcut.
+  // Immersive keeps Moments and shortcuts after the first video.
   const feedHeader = useMemo(() => (
     <>
       {showFilterDrawer && <View testID="feed-drawer-room" style={{ height: CHIP_HEIGHT }} />}
@@ -1527,7 +1528,8 @@ function StandardHomeScreen() {
         showBoostSlot={feedType === "all" && !namedFeedFor(filters.postType)}
         // Home's View row: Posts, List or Grid (libs/feedViewMode).
         viewModeTab={feedType === "all" ? "home" : undefined}
-        headerComponent={island && feedType === "all" ? (showFilterDrawer ? <View style={{ height: CHIP_HEIGHT }} /> : undefined) : feedHeader}
+        headerComponent={videoHome && feedType === "all" ? (showFilterDrawer ? <View style={{ height: CHIP_HEIGHT }} /> : undefined) : feedHeader}
+        afterFirstPost={videoHome && feedType === "all" ? LIVE_STAGES_HEADER : undefined}
       />
     );
   };

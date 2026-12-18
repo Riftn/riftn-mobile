@@ -34,7 +34,7 @@ import Animated, {
 import Icon from "../ui/Icon";
 import { SubscriptionDestinationContext, LinkedPlaylistContext, useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import AccentButtonGradient from "../ui/AccentButtonGradient";
-import { theme } from "../../theme";
+import { theme as palette } from "../../theme";
 import ImagesRoute from "../Profile/ImagesRoute";
 import PlanCard from "../Subscription/PlanCard";
 import VideosRoute from "../Profile/VideosRoute";
@@ -525,7 +525,7 @@ const UserProfileBottomContentTabsInner: React.FC<
       return (
         <View className="flex-1 items-center justify-center px-6 py-12">
           <View className={iconBox}>
-            <Icon name="Ban" size={40} color={theme.colors.neutrals[500]} />
+            <Icon name="Ban" size={40} color={palette.colors.neutrals[500]} />
           </View>
           {!youBlocked && (
             <Text className="text-white text-lg font-bold text-center mb-2">
@@ -544,7 +544,7 @@ const UserProfileBottomContentTabsInner: React.FC<
     return (
       <View className="flex-1 items-center justify-center px-6 py-12">
         <View className={iconBox}>
-          <Icon name="Lock" size={40} color={theme.colors.neutrals[500]} />
+          <Icon name="Lock" size={40} color={palette.colors.neutrals[500]} />
         </View>
         <Text className="text-white text-lg font-bold text-center mb-2">
           {t("follow.privateTitle")}

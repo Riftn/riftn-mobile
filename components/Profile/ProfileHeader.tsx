@@ -485,7 +485,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           {!!aboutText && (
             <View className={media ? undefined : "mt-3"}>
               {/* Your own bio is in your own words: no translate control, as on web. */}
-              <ProfileBio text={aboutText} />
+              <ProfileBio centered={centered} text={aboutText} />
             </View>
           )}
     </>
