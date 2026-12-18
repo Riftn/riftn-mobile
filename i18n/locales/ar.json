@@ -22412,5 +22412,10 @@
     "notInterestedHint": "ترى منشورات أقل من هؤلاء الأشخاص. لن يتم إخبارهم أبدًا.",
     "notInterestedEmpty": "لا أحد هنا بعد.",
     "showAgain": "إظهار مجددًا"
+  },
+  "shorts": {
+    "pollKicker": "استطلاع",
+    "openLink": "افتح الرابط",
+    "quoted": "اقتبس"
   }
 }

@@ -22346,5 +22346,10 @@
     "notInterestedHint": "Ves menos publicaciones de estas personas. Nunca se les avisa.",
     "notInterestedEmpty": "Todavía no hay nadie.",
     "showAgain": "Volver a mostrar"
+  },
+  "shorts": {
+    "pollKicker": "Encuesta",
+    "openLink": "Abrir enlace",
+    "quoted": "citó"
   }
 }
