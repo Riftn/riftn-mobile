@@ -3,17 +3,28 @@ import { resolve } from "path";
 
 const source = (path: string) => readFileSync(resolve(__dirname, "../..", path), "utf8");
 
+it("keeps Scroller tools on the permitted menu routes and page sections flat", () => {
+  const drawer = source("components/Profile/ScrollerProfileDrawer.tsx");
+  expect(drawer).toContain("useAllowedMenuItems()");
+  expect(drawer).toContain("menuRoute(item.screen, item.params, item.tab)");
+  expect(drawer).toContain("width * 0.85");
+  expect(source("components/page/PageKit.tsx")).toContain("const flat = c.flat || c.scroller;");
+});
+
 it("uses the same media summary on both profile entry points", () => {
   for (const file of ["Profile/ProfileHeader", "UserProfile/UserProfileHeader"]) {
     const header = source(`components/${file}.tsx`);
     expect(header).toContain("<MediaProfileSummary");
     expect(header).toContain("(!scroller || expanded)");
+    expect(header).toContain("numberOfLines={scroller && !expanded ? 3 : undefined}");
     expect(header).toContain("(!media || expanded)");
     expect(header).toContain("PROFILE_AVATAR_SIZE / 2");
   }
   expect(source("components/Communities/PinnedCommunities.tsx")).toContain("!media && renderHeader");
   const summary = source("components/Profile/MediaProfileSummary.tsx");
   expect(summary).toContain("{identity}{counts}");
+  expect(summary.split(") : (")[0]).toMatch(/\{bio\}\s*\{more\}/);
+  expect(source("components/Shorts/ShortsTimeLabel.tsx")).toContain("left: 0");
   expect(summary).toContain("{expanded && pins}");
   expect(source("screens/HomeScreen.tsx")).toContain("paddingBottom: free ? insets.bottom : 0");
   expect(source("components/Profile/ProfilePinnedBar.tsx")).toContain("!media && <NavPillSurface");

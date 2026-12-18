@@ -2006,6 +2006,12 @@
     "dropToPin": "Sleep hierheen om aan Home vast te pinnen",
     "dropToUnpin": "Sleep hierheen om van Home te verwijderen"
   },
+  "profileDrawer": {
+    "profileMenu": "Profielmenu",
+    "personalTools": "Persoonlijke tools",
+    "creationTools": "Creatieve en zakelijke tools",
+    "settingsPrivacy": "Instellingen en privacy"
+  },
   "nav": {
     "jackpot": "Kerstjackpot",
     "riftnGit": "Riftn Git",
