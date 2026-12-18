@@ -343,20 +343,10 @@ const AppearancePanel: React.FC = () => {
           <FeedPostBgRow />
         </SettingsAnchor>
         <Divider />
-        <SettingsAnchor id="post-heart">
-          <SettingsToggleRow
-            icon="Heart"
-            label={t('settings.postHeart', 'Heart button on posts')}
-            description={t('settings.postHeartDesc', 'Tap to send Love on posts and Shorts. Hold to pick another reaction.')}
-            value={prefs.postHeart}
-            onValueChange={(v) => setAppPref('postHeart', v)}
-          />
-        </SettingsAnchor>
-        <Divider />
         {/* What a double tap on a post sends; holding still opens the picker. */}
         <SettingsAnchor id="double-tap-reaction">
           <SettingsLinkRow
-            icon="ThumbsUp"
+            icon="Heart"
             label={t('settings.doubleTapReaction')}
             description={t('settings.doubleTapReactionDesc')}
             value={doubleTapOptions.find((o) => o.value === prefs.doubleTapReaction)?.label}
