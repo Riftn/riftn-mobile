@@ -22338,5 +22338,10 @@
     "notInterestedHint": "You see fewer posts from these people. They are never told.",
     "notInterestedEmpty": "Nobody here yet.",
     "showAgain": "Show again"
+  },
+  "shorts": {
+    "pollKicker": "Poll",
+    "openLink": "Open link",
+    "quoted": "quoted"
   }
 }
