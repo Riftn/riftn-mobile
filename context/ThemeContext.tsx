@@ -17,7 +17,7 @@ import {
 } from '../theme/colors';
 import { getThemeSkin, type ThemeSkin } from '../theme/skins';
 import { canvasPageBackground } from '../theme/pageBackground';
-import { scrollerColor } from '../theme/scrollerColors';
+import { isMonoAccent, onAccent, scrollerColor } from '../theme/scrollerColors';
 import { themeAccent, tintSkin, type Rgb } from '../theme/themeColor';
 import { setNavigationBarDarkIcons } from '../modules/system-bars';
 import { HALLOWEEN_THEME, isHalloweenDay, msUntilLocalMidnight } from '../libs/halloweenOverride';
@@ -29,8 +29,9 @@ const { setThemePass } = require('../libs/jsx/shape') as {
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { setControlMaterial } = require('../libs/jsx/controls');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { setLightTone, DarkRoom } = require('../libs/jsx/tone') as {
+const { setLightTone, setToneAccent, DarkRoom } = require('../libs/jsx/tone') as {
   setLightTone: (on: boolean) => void;
+  setToneAccent: (hex: string | null) => void;
   DarkRoom: React.Context<boolean>;
 };
 
@@ -303,14 +304,20 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // one value the colour pass keeps, so its pages would stay black.
   const baseColors = getThemeColors(themeChoice === COLOURFUL ? COLOURFUL : isLight && theme === 'scroller' ? 'system' : theme);
   const picked = theme === 'scroller' ? scrollerColor(themeHues.scroller).hex : null;
+  // Labels on the accent take black or white from its brightness. Written
+  // for the dark palette: in Scroller Light the colour pass and its accent
+  // fill rule (libs/jsx/tone.js) carry it over.
   const colors = useMemo(() => picked
-    ? { ...baseColors, accent: picked, accentSecondary: picked }
+    ? { ...baseColors, accent: picked, accentSecondary: picked, accentForeground: onAccent(picked) }
     : baseColors, [baseColors, picked]);
   const lightPage = getThemeColors(themeChoice);
   const pageColors = useMemo(() => {
     if (!picked) return lightPage;
     // Scroller Light: the status bar and window are white, with the picked accent.
-    return isLight ? { ...lightPage, accent: picked, accentSecondary: picked } : colors;
+    if (!isLight) return colors;
+    // Black and white is ink on the white page.
+    const fill = isMonoAccent(picked) ? '#0B0B0D' : picked;
+    return { ...lightPage, accent: fill, accentSecondary: fill, accentForeground: onAccent(fill) };
   }, [picked, isLight, lightPage, colors]);
   const accent = useMemo(() => themeAccent(theme, themeHues, brandColors), [theme, themeHues, brandColors]);
   const accentKey = accent.join(',');
@@ -318,9 +325,19 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // Theme tint: the pills and cards take the theme's colour (web #2088). One
   // object per theme + colour, so the surfaces setControlMaterial owns keep
   // their identity between renders.
-  const skin = useMemo(() => (baseSkin ? tintSkin(baseSkin, accent) : null),
+  const skin = useMemo(() => {
+    if (!baseSkin) return null;
+    const tinted = tintSkin(baseSkin, accent);
+    // Scroller Light: the selected tab is a pale tile (written dark, turned
+    // pale by the colour pass) under accent-ink text, not Scroller's dark
+    // tile, which stayed dark on the white page with the bright accent on it.
+    if (isLight && theme === 'scroller') {
+      return { ...tinted, stripActive: { ...tinted.stripActive, backgroundColor: '#2A2A2E' } };
+    }
+    return tinted;
+  },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [baseSkin, accentKey]);
+    [baseSkin, accentKey, isLight, theme]);
 
   const controlMaterial = useMemo(() => skin ? {
     surface: theme === 'scroller' ? skin.strip : skin.centre,
@@ -356,6 +373,9 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   setActiveTheme(theme, themeChoice);
   setLightTone(isLight);
+  // Scroller Light: the bright accent used as text or an icon on the white
+  // page is drawn darkened to 7:1 (libs/jsx/tone.js).
+  setToneAccent(isLight && picked && !isMonoAccent(picked) ? picked : null);
   // Inline StyleSheet radii and near-black page fills (see libs/jsx/shape.js).
   // Set during render so the children rendered below this already see it.
   if (theme === 'minimal') setThemePass(true, '#000');
@@ -477,12 +497,17 @@ const SCROLLER_LIGHT_ROOT_VARS = new Map<string, ReturnType<typeof vars>>();
 function scrollerLightRootVars(accentHex: string) {
   let v = SCROLLER_LIGHT_ROOT_VARS.get(accentHex);
   if (!v) {
-    const accent = hexTriplet(accentHex);
+    // Android draws these values as they are, so black and white is ink
+    // here with white on it. iPhone draws the dark values through the colour
+    // pass, which turns the white accent to ink by itself.
+    const ios = Platform.OS === 'ios';
+    const fill = !ios && isMonoAccent(accentHex) ? '#0B0B0D' : accentHex;
+    const accent = hexTriplet(fill);
     v = vars({
-      ...(Platform.OS === 'ios' ? SYSTEM_VALUES : SYSTEM_LIGHT_VALUES),
+      ...(ios ? SYSTEM_VALUES : SYSTEM_LIGHT_VALUES),
       '--color-theme-accent': accent,
       '--color-theme-accent-secondary': accent,
-      '--color-theme-accent-foreground': '0 0 0',
+      '--color-theme-accent-foreground': hexTriplet(ios ? '#000000' : onAccent(fill)),
     });
     if (SCROLLER_LIGHT_ROOT_VARS.size > 20) SCROLLER_LIGHT_ROOT_VARS.clear();
     SCROLLER_LIGHT_ROOT_VARS.set(accentHex, v);

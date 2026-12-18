@@ -89,6 +89,11 @@ export default function PullRefreshArea({ refreshing, onRefresh, enabled = true,
     .failOffsetY(-10)
     .failOffsetX([-16, 16])
     .simultaneousWithExternalGesture(native)
+    // A slanted swipe back drifts down past this pan's 10 pt before it is
+    // sideways enough to claim, and the pull then cancelled it under the
+    // arrow. The pull waits for the back drag to give up instead (it does
+    // within 14 pt of a plain downward pull).
+    .requireExternalGestureToFail(...(backPan ? [backPan] : []))
     .onTouchesDown((_event, state) => {
       if (scrollY.value > 1 || busy.value || holding.value) state.fail();
     })
@@ -121,7 +126,7 @@ export default function PullRefreshArea({ refreshing, onRefresh, enabled = true,
       if (pulling.value && !holding.value) pull.value = withTiming(0, { duration: PULL_CANCEL_MS, easing: pullSpringProgress });
       pulling.value = false;
       armed.value = false;
-    }), [enabled, native, scrollY, lastScrollAt, busy, holding, armed, pulling, pull, run]);
+    }), [enabled, native, backPan, scrollY, lastScrollAt, busy, holding, armed, pulling, pull, run]);
 
   const listStyle = useAnimatedStyle(() => ({ transform: [{ translateY: pull.value }] }));
   return (

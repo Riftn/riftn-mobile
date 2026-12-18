@@ -6,6 +6,9 @@
     "allHint": "为你在每个聊天中的消息上色。单个聊天自己设置的颜色仍然优先。",
     "resetTheme": "恢复为主题默认"
   },
+  "netError": {"friendly": "连接出了问题。请检查一下网络再试。"},
+  "buildSaved": {"save": "收藏请求", "unsave": "取消收藏", "chip": "已收藏", "empty": "还没有收藏", "emptyHint": "点一下请求上的书签就能存在这儿。"},
+  "feedRepost": {"byName": "{{name}} 转发了"},
   "chat": {"photoUploading": "正在上传照片", "fileTooBig": "文件超过 {{size}} MB，请选择更小的文件。"},
   "whySeeing": {"menu": "为什么我会看到这个？", "title": "为什么我会看到这个？", "subtitle": "这条帖子出现在你的动态中的主要原因。", "reasonBoosted": "它是推广内容：有人付费让更多人看到它。", "reasonFollowing": "你关注了 {{name}}。", "reasonFollowedTag": "你关注了 {{topic}}。", "reasonTopic": "它与 {{topic}} 有关。", "reasonPopular": "很多人在点赞和评论它。", "reasonNewCreator": "它来自一位我们正在帮助大家发现的新创作者。", "reasonRecent": "它发布于过去一天内。", "reasonDiscover": "它可以帮助你发现关注列表之外的创作者。", "tuneTitle": "调整你的动态", "more": "更多类似内容", "moreTopicHint": "关注 {{topic}}，让相关帖子出现在你的关注动态中", "moreCreatorHint": "关注 {{name}}", "moreDone": "知道了。你会看到更多关于 {{topic}} 的帖子。", "fewer": "减少类似内容", "fewerHint": "隐藏这条帖子，并减少类似内容", "mute": "屏蔽 {{topic}}", "muteHint": "在你的动态中隐藏带有此标签的帖子。可随时在“屏蔽词”中撤销。", "muteDone": "已屏蔽 {{topic}}。带有它的帖子已从你的动态中隐藏。"},
   "audienceWeeks": {"title": "按周受众", "last7": "最近 7 天", "new": "新观众", "returning": "回访", "regular": "常客", "followers": "关注者", "followersShare": "占观众的 {{pct}}%", "perWeek": "每周观众", "howCounted": "新观众：首次看到你的帖子。回访：以前看过。常客：最近 4 周中有 3 周观看。关注者：关注你的观众。仅统计已登录的观众。", "soonTitle": "按周受众即将推出", "soonBody": "新观众、回访观众、常客和关注者将在这里按周显示。", "empty": "这几周还没有已登录的观众。", "loadFailed": "无法加载你的受众"},
@@ -3905,6 +3908,7 @@
     "themeColor": "主题色",
     "themeColorDesc": "给这个主题挑个自定义颜色",
     "themeColorReset": "重置",
+    "scrollerMono": "黑白",
     "themeColorWhite": "白",
     "themeColorBlack": "黑",
     "themeColorRainbow": "彩虹",

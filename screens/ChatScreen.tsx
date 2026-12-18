@@ -75,7 +75,6 @@ import { scheduleDm } from "../services/dm/dm.scheduled";
 import { useQueryClient } from "@tanstack/react-query";
 import FullScreenVideoPlayer from "../components/common/FullScreenVideoPlayer";
 import type { DmVideoPlayExtra } from "../components/DM/MessageBubble";
-import { haptic } from "../libs/haptics";
 import { useVoiceRecorder, VoiceNoteRecordingOverlay } from "../components/Comments/VoiceNoteRecorder";
 import type { VoiceNoteResult } from "../components/Comments/VoiceNoteRecorder";
 import { useNoteMode, useVideoNoteRecorder, VideoNoteOverlay, NoteHoldHint, type NoteGesture } from "../components/DM/VideoNote";
@@ -1470,6 +1469,8 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     // Error
     unsubs.push(
       ws.on(DMSocketEvent.Error, (err: any) => {
+        // A refusal while a reaction is still unconfirmed takes it back off the line.
+        if (currentConvId && dmActions.hasLocalReactions(currentConvId)) dmActions.undoLocalReactions(currentConvId);
         const msg: string = err?.msg || t("copy.2fb0459cd6fb", { defaultValue: "Message failed" });
         if (/disturb|dnd|can't receive|disabled/i.test(msg)) {
           setDmDisabled(true);
@@ -1997,28 +1998,30 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   }, [storeMessages, isMine]);
 
   /**
-   * Toggle one emoji on any message in the thread, old or new. Shown at once,
-   * then the server's reactionUpdated echo replaces it with the real map; a
-   * socket error leaves the server's map in place on the next echo or fetch.
+   * Toggle one emoji on any message in the thread, old or new. Drawn at once
+   * and sent in the background; the server's reactionUpdated echo then
+   * replaces it with the real map. Until that echo, older copies of the line
+   * (a page load or chat list refresh racing the tap) cannot wipe it, and a
+   * refusal puts back what the line showed before (dmActions.reactLocally).
    */
   const toggleReaction = useCallback(
     (message: DmMessage, emoji: string, addOnly = false) => {
       if (!currentConvId || !address || !message?._id) return;
       const liveMessage = dmState.messagesByConversation[currentConvId]?.find((row) => row._id === message._id);
       if (!liveMessage) return;
+      const me = address.toLowerCase();
       const current = liveMessage.reactions || {};
-      const others = (current[emoji] || []).filter((a) => a.toLowerCase() !== address);
+      const others = (current[emoji] || []).filter((a) => a.toLowerCase() !== me);
       const mine = others.length !== (current[emoji] || []).length;
       if (addOnly && mine) return;
-      if (addOnly) haptic.select();
       const next = { ...current };
       if (mine) {
         if (others.length) next[emoji] = others;
         else delete next[emoji];
       } else {
-        next[emoji] = [...others, address];
+        next[emoji] = [...others, me];
       }
-      dmActions.applyReactions({ dmId: currentConvId, messageId: message._id, reactions: next });
+      dmActions.reactLocally({ dmId: currentConvId, messageId: message._id, reactions: next });
       ws.emitAuthed(mine ? DMSocketEvent.RemoveReaction : DMSocketEvent.AddReaction, {
         dmId: currentConvId,
         messageId: message._id,

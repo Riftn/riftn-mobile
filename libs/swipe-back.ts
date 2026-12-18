@@ -5,6 +5,24 @@ export function completesSwipeBack(distance: number, vertical: number, velocity:
     (distance >= minDistance || (distance >= 28 && velocity >= 650));
 }
 
+/**
+ * How many points sideways a back drag needs for each point of drift: 1.5
+ * lets a thumb swipe run up to about 33 degrees off horizontal.
+ */
+export const SWIPE_BACK_SLOPE = 1.5;
+
+/**
+ * Whether lifting the finger on a back drag that has already claimed the page
+ * goes back. Once the arrow has reached its trigger point, letting go always
+ * goes back, however much the finger drifted up or down and however slowly it
+ * lifted. Short of it, only a quick sideways flick does.
+ */
+export function releasesSwipeBack(distance: number, vertical: number, velocity: number, minDistance = 64): boolean {
+  'worklet';
+  if (distance >= minDistance) return true;
+  return distance >= 28 && velocity >= 650 && distance >= Math.abs(vertical) * SWIPE_BACK_SLOPE;
+}
+
 /** The leading strip where a drag always means back (the original edge swipe). */
 export const SWIPE_BACK_EDGE = 28;
 /** Further in, the page is dragged rather than its edge, so it asks for a longer pull. */

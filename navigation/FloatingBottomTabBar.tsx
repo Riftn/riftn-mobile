@@ -20,6 +20,7 @@ import NavPillSurface, { NAV_PILL_RADIUS } from "../components/ui/NavPillSurface
 import { LIGHT_BOTTOM_PILL_SHADOW } from "../components/ui/FrostedPill";
 import { glowIcon } from "../components/ui/glow";
 import { KeepDarkScope } from "../libs/jsx/tone";
+import { isMonoAccent, onAccent } from "../theme/scrollerColors";
 import Reanimated, {
   useReducedMotion,
   useSharedValue,
@@ -195,7 +196,9 @@ const SCROLL_NAV_ITEMS: ScrollNavItem[] = [
   { icon: "Tv", labelKey: "nav.tv", screen: ScreenNames.TV },
   { icon: "Store", labelKey: "screens.stores", screen: ScreenNames.Stores },
   { icon: "AtSign", labelKey: "screens.usernames", screen: ScreenNames.Usernames },
-  { icon: "MarketBasket", labelKey: "nav.market", screen: ScreenNames.Fractions },
+  // NFTs & Fractions, the one market entry. A saved bar that still holds the
+  // old Market id maps to it (libs/navOrder RETIRED_NAV_IDS).
+  { icon: "MarketBasket", labelKey: "nav.nfts", screen: ScreenNames.Fractions, params: { tab: "nfts" } },
   { icon: "IdCard", labelKey: "screens.accounts", screen: ScreenNames.Accounts },
   { icon: "Target", labelKey: "screens.work", screen: ScreenNames.Work },
   { icon: "Handshake", labelKey: "nav.affiliate", screen: ScreenNames.Affiliate },
@@ -399,13 +402,15 @@ const NavButton = memo<{
   }, [animProgress, index, scale]);
 
   if (isCenter && theme === "scroller") {
+    const centreFill = isLight && isMonoAccent(colors.accent) ? "#0B0B0D" : colors.accent;
     return (
       <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={handlePress}
         style={[styles.centerButton, { width: tabW }]}>
-        {/* The accent key keeps its black plus in Scroller Light too. */}
+        {/* Drawn as is in both halves: black and white is an ink key on
+            Scroller Light, and the plus takes black or white from the key. */}
         <KeepDarkScope>
-          <View style={{ backgroundColor: colors.accent, width: 46, height: 35, borderRadius: 11, alignItems: "center", justifyContent: "center" }}>
-            <Icon name={xmas ? "Gift" : "Plus"} size={xmas ? 24 : 26} color="#000" />
+          <View style={{ backgroundColor: centreFill, width: 46, height: 35, borderRadius: 11, alignItems: "center", justifyContent: "center" }}>
+            <Icon name={xmas ? "Gift" : "Plus"} size={xmas ? 24 : 26} color={onAccent(centreFill)} strokeWidth={2.4} />
           </View>
         </KeepDarkScope>
       </Pressable>
@@ -527,7 +532,7 @@ const NavButton = memo<{
         </View>
       )}
       </View>
-      {(theme === "scroller" || theme === "immersive") && <Text numberOfLines={1} style={[styles.scrollerLabel, isActive && { color: isLight ? accentInk(colors.accent) : colors.accent }]}>{label}</Text>}
+      {(theme === "scroller" || theme === "immersive") && <Text numberOfLines={1} style={[styles.scrollerLabel, isActive && { color: theme === "immersive" && isLight ? accentInk(colors.accent) : colors.accent }]}>{label}</Text>}
     </NativeAnimatedPressable>
   );
 });
@@ -1280,7 +1285,7 @@ const DOCK_SHADOW = Platform.select({
 // light colour pass, which keeps pure black (a media well) as it is.
 const SCROLLER_LIGHT_BAR = "#030303";
 
-/** The accent darkened for a label on white: Scroller's lime is too pale to read there. */
+/** The accent darkened for a label on white: Immersive Light has no colour pass. */
 function accentInk(hex: string): string {
   const n = parseInt(hex.replace("#", "").slice(0, 6), 16);
   if (!Number.isFinite(n)) return hex;

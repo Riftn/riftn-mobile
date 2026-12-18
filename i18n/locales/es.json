@@ -4,6 +4,9 @@
     "days": "Días",
     "hours": "Horas"
   },
+  "netError": {"friendly": "Problema de conexión. Comprueba tu conexión a internet e inténtalo de nuevo."},
+  "buildSaved": {"save": "Guardar solicitud", "unsave": "Quitar de guardados", "chip": "Guardados", "empty": "Aún no hay nada guardado", "emptyHint": "Toca el marcador de una solicitud para guardarla aquí."},
+  "feedRepost": {"byName": "{{name}} reposteó"},
   "hq": {
     "enter": "Entrar en la sede",
     "prompt": "Describe un cambio para el equipo…",
@@ -2917,6 +2920,7 @@
     "themeColor": "Color del tema",
     "themeColorDesc": "Elige un color personalizado para este tema",
     "themeColorReset": "Restablecer",
+    "scrollerMono": "Blanco y negro",
     "themeColorWhite": "Blanco",
     "themeColorBlack": "Negro",
     "themeColorRainbow": "Arcoíris",
@@ -19257,6 +19261,16 @@
     "bountyViewersPaid": "{{paid}} de {{seats}} espectadores pagados",
     "bountyCommentersPaid": "{{paid}} de {{seats}} comentaristas pagados",
     "bountyYouGotPaid": "Ya recibiste la tuya",
+    "bountyLikesToReward": "Me gusta a recompensar",
+    "bountyFollowsToReward": "Nuevos seguidores a recompensar",
+    "bountyNumberOfLikes": "Número de me gusta",
+    "bountyNumberOfFollows": "Número de nuevos seguidores",
+    "bountyHoldNote": "Los me gusta y seguimientos se pagan a las 24 horas, solo si se mantienen. Quien gana necesita una cuenta de al menos 7 días con foto de perfil. Una recompensa por persona.",
+    "bountyLikesPaid": "{{paid}} de {{seats}} me gusta pagados",
+    "bountyFollowsPaid": "{{paid}} de {{seats}} nuevos seguidores pagados",
+    "bountyOnHold": "{{held}} en espera",
+    "bountyYoursOnHold": "la tuya se paga en 24 horas si la mantienes",
+    "bountyHoldShort": "Se paga a las 24 horas si se mantiene",
     "bountyEnded": "Esta recompensa terminó. Lo no pagado volvió a quien publicó.",
     "errorRateLimit": "Demasiados envíos en la última hora. Inténtalo más tarde.",
     "errorNoRecipient": "No se encontró ninguna cuenta de Riftn",
@@ -21676,6 +21690,7 @@
     "sent": "Reenviado",
     "failed": "No se pudo reenviar ese mensaje"
   },
+  "inviteClaim": {"title": "¿Tienes un código de invitación?", "body": "Si alguien te invitó, añade su código o enlace para que reciba el crédito. Puedes hacerlo en tus primeros 7 días.", "placeholder": "Código o enlace de invitación", "add": "Añadir", "done": "Listo. Quien te invitó ya recibe el crédito.", "unknown": "Ese código no existe. Revísalo e inténtalo de nuevo.", "tooOld": "Los códigos de invitación solo se pueden añadir en tus primeros 7 días.", "already": "Ya tienes a alguien que te invitó.", "own": "Ese es tu propio código.", "failed": "No se pudo añadir el código. Inténtalo de nuevo.", "hide": "Ocultar"},
   "affiliateGuide": {
     "title": "¿Eres nuevo? Mira la guía de 2 minutos",
     "body": "Dónde está tu enlace de invitación, cómo copiarlo y compartirlo, y cuánto ganas.",

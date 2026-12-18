@@ -15,6 +15,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRoute } from "@react-navigation/native";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { useTranslation as useAutoTranslate } from "../hooks/useTranslation";
+import TranslateButton from "../components/ui/TranslateButton";
 import { formatEventRange } from "../libs/date.util";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
@@ -64,6 +66,10 @@ export const EventCard: React.FC<EventCardProps> = ({ event, rsvp, onRsvp, onOpe
   const { width: windowWidth } = useWindowDimensions();
   const going = rsvp === "going";
   const interested = rsvp === "interested";
+  // The title reads in the reader's language, the same way a post's does.
+  const titleTexts = useMemo(() => ({ title: event.title || "" }), [event.title]);
+  const translation = useAutoTranslate(titleTexts, undefined, !event.is_private, !event.is_private, event.id, { showSuccessToast: false });
+  const shownTitle = (translation.isTranslated && translation.translatedTexts.title) || event.title;
   return (
     <PageSection flush>
       <Pressable onPress={() => onOpen(event)} accessibilityRole="button" accessibilityLabel={event.title}>
@@ -82,8 +88,19 @@ export const EventCard: React.FC<EventCardProps> = ({ event, rsvp, onRsvp, onOpe
             <Text style={styles.dateText}>{formatEventRange(new Date(event.starts_at), event.ends_at)}</Text>
             <View style={styles.titleRow}>
               {event.is_private && <Icon name="Lock" size={13} color="#A1A1AA" />}
-              <Text style={[styles.eventTitle, { flex: 1 }]} numberOfLines={2}>{event.title}</Text>
+              <Text style={[styles.eventTitle, { flex: 1 }]} numberOfLines={2}>{shownTitle}</Text>
             </View>
+            {translation.shouldShow && translation.isTranslated && (
+              <TranslateButton
+                inline
+                isTranslated
+                isLoading={translation.isLoading}
+                detectedLanguage={translation.sourceLang}
+                textLang={translation.textLang}
+                onTranslate={translation.handleTranslate}
+                onShowOriginal={translation.handleShowOriginal}
+              />
+            )}
 
             {!!event.location && (
               <View style={styles.locationRow}>

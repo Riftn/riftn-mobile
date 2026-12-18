@@ -4,6 +4,9 @@
     "days": "Days",
     "hours": "Hours"
   },
+  "netError": {"friendly": "Connection problem. Please check your internet and try again."},
+  "buildSaved": {"save": "Save request", "unsave": "Remove from saved", "chip": "Saved", "empty": "Nothing saved yet", "emptyHint": "Tap the bookmark on a request to keep it here."},
+  "feedRepost": {"byName": "{{name}} reposted"},
   "hq": {
     "enter": "Enter HQ",
     "prompt": "Describe a change for the team…",
@@ -3158,6 +3161,7 @@
     "themeColor": "Theme Color",
     "themeColorDesc": "Pick a custom color for this theme",
     "themeColorReset": "Reset",
+    "scrollerMono": "Black and white",
     "themeColorWhite": "White",
     "themeColorBlack": "Black",
     "themeColorRainbow": "Rainbow",
@@ -19448,6 +19452,16 @@
     "bountyViewersPaid": "{{paid}} of {{seats}} viewers paid",
     "bountyCommentersPaid": "{{paid}} of {{seats}} commenters paid",
     "bountyYouGotPaid": "You got yours",
+    "bountyLikesToReward": "Likes to reward",
+    "bountyFollowsToReward": "New followers to reward",
+    "bountyNumberOfLikes": "Number of likes",
+    "bountyNumberOfFollows": "Number of new followers",
+    "bountyHoldNote": "Likes and follows pay out after 24 hours, only if they stay. Earners need an account at least 7 days old with a profile photo. One reward per person.",
+    "bountyLikesPaid": "{{paid}} of {{seats}} likes paid",
+    "bountyFollowsPaid": "{{paid}} of {{seats}} new followers paid",
+    "bountyOnHold": "{{held}} on hold",
+    "bountyYoursOnHold": "yours pays after 24 hours if you keep it",
+    "bountyHoldShort": "Pays after 24 hours if it stays",
     "bountyEnded": "This bounty has ended. Unpaid rewards went back to the poster.",
     "errorRateLimit": "Too many sends in the last hour. Try again later.",
     "errorNoRecipient": "No Riftn account found",
@@ -21668,6 +21682,7 @@
     "sent": "Forwarded",
     "failed": "Could not forward that message"
   },
+  "inviteClaim": {"title": "Got an invite code?", "body": "If someone invited you, add their code or link so they get the credit. You can do this in your first 7 days.", "placeholder": "Code or invite link", "add": "Add", "done": "Done. Your inviter now gets the credit.", "unknown": "That code doesn't exist. Check it and try again.", "tooOld": "Invite codes can only be added in your first 7 days.", "already": "You already have an inviter.", "own": "That's your own code.", "failed": "Couldn't add the code. Try again.", "hide": "Hide"},
   "affiliateGuide": {
     "title": "New here? Watch the 2-minute guide",
     "body": "Where your invite link is, how to copy and share it, and what you earn.",

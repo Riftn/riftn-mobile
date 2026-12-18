@@ -9,8 +9,9 @@ import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "
 import env from "../../config/env";
 import { isAllowedAttachment } from "../../libs/attachments";
 import { Linking, View, Text, TouchableOpacity, Pressable } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { GestureDetector } from "react-native-gesture-handler";
 import { chatDoubleTapEmoji } from "../../libs/tap-reaction-layer";
+import { chatDoubleTap, chatDoubleTapHaptic } from "../../libs/chat-double-tap";
 import SmartImage from "../common/SmartImage";
 import Animated, {
   useSharedValue,
@@ -268,19 +269,11 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
   // Appearance (the heart by default). Hold still opens the full picker.
   const canDoubleTap = !isMe && !!myAddress && !!onSelectReaction && !isSystem && !message.isDeleted;
   const reactions = message.reactions;
-  const doubleTap = useMemo(() => Gesture.Tap()
-    .enabled(canDoubleTap)
-    .numberOfTaps(2)
-    .maxDuration(220)
-    .maxDelay(250)
-    .maxDistance(10)
-    .runOnJS(true)
-    .onEnd((_event, success) => {
-      if (!success) return;
+  const doubleTap = useMemo(() => chatDoubleTap(canDoubleTap, () => {
       const emoji = chatDoubleTapEmoji(REACTION_EMOJIS);
       // Only adds: a second double tap never takes the reaction back.
       if (reactions?.[emoji]?.some((a) => a?.toLowerCase() === myAddress)) return;
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+      chatDoubleTapHaptic();
       onSelectReaction?.(message._id, emoji);
     }), [canDoubleTap, reactions, myAddress, onSelectReaction, message._id]);
   // Reactions display
