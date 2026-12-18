@@ -67,6 +67,7 @@ import { toastError, toastInfo } from "../../libs";
 import { openInApp } from "../../libs/links.utils";
 import { useTranslation } from "react-i18next";
 import { useAppTheme } from "../../context/ThemeContext";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { COLOURFUL, COLOURFUL_GROUPS, SYSTEM_LIGHT } from "../../theme/colors";
 import { themeIconUrl } from "../../theme/icons";
 import { ReorderItem, justDropped, useReorder, type ReorderCtx } from "../common/Reorder";
@@ -764,16 +765,21 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   const messagesUnread = dmUnread + (publicChatOnBar ? 0 : publicChatUnread);
   const { t } = useTranslation();
   const appTheme = useAppTheme();
+  const { bottom } = useSafeAreaInsets();
   const searchField = useSearchFieldMaterial();
   const themeName: string = appTheme.theme ?? (appTheme.isMinimal ? "minimal" : "system");
+  const mediaMenu = themeName === "scroller" || themeName === "immersive";
   const skin = appTheme.skin ?? null;
   const androidGlass = Platform.OS === "android";
   const hud = themeName === "war";
   const square = !!skin?.square || appTheme.isMinimal;
   // Canvas themes: the sheet opens clear and frosts over (MenuFrost), with no
   // outline. System, System Light, Minimal and Colourful keep their sheet.
-  const frost = appTheme.themeChoice !== COLOURFUL && !appTheme.isLight ? frostKind(appTheme.theme, !!skin) : null;
-  const frostFills = useMemo(() => (frost ? frostControlFills(frost, appTheme.accent) : null), [frost, appTheme.accent]);
+  const frost = !mediaMenu && appTheme.themeChoice !== COLOURFUL && !appTheme.isLight ? frostKind(appTheme.theme, !!skin) : null;
+  const frostFills = useMemo(() => {
+    if (mediaMenu) return { idle: "rgba(128,128,128,0.13)", active: "rgba(128,128,128,0.28)" };
+    return frost ? frostControlFills(frost, appTheme.accent) : null;
+  }, [mediaMenu, frost, appTheme.accent]);
   const reduceMotion = !!useReducedMotion();
   const [menuQuery, setMenuQuery] = useState("");
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -839,7 +845,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // One Android BlurView, even one outside the scroller, samples the
   // entire feed whenever the menu draws. Keep the same tinted material
   // throughout a gesture so it never flashes between captures.
-  const backdrop = useSheetBackdrop(!androidGlass && !frost && (visible || closingLive.current));
+  const backdrop = useSheetBackdrop(!mediaMenu && !androidGlass && !frost && (visible || closingLive.current));
   // The frost drawing is built while the menu is closed, not in the render
   // that opens it, and the theme's own animation (Winter's snow, the web
   // scenes) holds still while the sheet slides and frosts over.
@@ -1637,11 +1643,19 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
           styles.sheet,
           {
             height: SHEET_HEIGHT,
+            paddingBottom: bottom,
             backgroundColor: androidGlass ? "transparent" : skin?.page ?? (colourful ? "#1A1446" : "#0B0B0E"),
             borderColor: colourful ? "rgba(167,139,250,0.45)" : hairline,
             elevation: androidGlass ? 0 : 12,
           },
           frost ? styles.sheetFrost : null,
+          mediaMenu && {
+            backgroundColor: appTheme.isLight ? "#FFFFFF" : "#151515",
+            borderWidth: 0,
+            borderTopLeftRadius: 16,
+            borderTopRightRadius: 16,
+            elevation: 0,
+          },
           square && styles.square,
           sheetStyle,
         ]}
@@ -1650,7 +1664,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
           (visible || closingLive.current) ? (
             <MenuFrost kind={frost} accent={appTheme.accent} width={screenWidth} height={SHEET_HEIGHT} keepClear={FROST_KEEP_CLEAR} still={reduceMotion} radius={square ? 0 : FROST_RADIUS} />
           ) : null
-        ) : androidGlass ? (
+        ) : androidGlass && !mediaMenu ? (
           skin?.pillTint ? (
             // The theme's card frost, a little denser so the tiles read over the feed.
             <FrostedPill tint={glassTint(String(skin.card.backgroundColor), 0.86)} base={null} borderRadius={0} live={false} />
