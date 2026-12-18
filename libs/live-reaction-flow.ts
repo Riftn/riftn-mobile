@@ -169,11 +169,7 @@ export const COMBO_GAP_MS = 1100;
  * smear rather than applause, and every extra one is another layer to move.
  */
 export const MAX_ACTIVE = 28;
-/**
- * The most reactions waiting their turn. The room's applause has to land
- * while the moment is still on screen: a backlog longer than this would keep
- * playing seconds after the room went quiet, so the oldest give way.
- */
+/** Keep the queue bounded. Excess hearts use counters, not extra objects. */
 export const MAX_PENDING = 48;
 /**
  * The most "+14" value tags in the air at once. Each tap gets one, but a
@@ -195,6 +191,8 @@ export function reactionValue(weight: unknown): number | undefined {
 /** A small FIFO fountain. Bound both the picture and the backlog during a raid. */
 export class ReactionFlowQueue {
   private pending: { type: LiveReactionType; big: boolean }[] = [];
+  private hearts = 0;
+  private largeHearts = 0;
   private active: ReactionParticle[] = [];
   private sequence = 0;
 
@@ -212,8 +210,13 @@ export class ReactionFlowQueue {
     const extra = safeWeight > 1 ? 1 + Math.floor(Math.log2(safeWeight)) : 0;
     const count = Math.min(MAX_PER_MESSAGE, safeTaps + extra);
     for (let i = 0; i < count; i++) this.pending.push({ type, big: safeWeight > 1 });
-    // Keep recent applause rather than replaying stale reactions.
-    if (this.pending.length > MAX_PENDING) this.pending.splice(0, this.pending.length - MAX_PENDING);
+    while (this.pending.length > MAX_PENDING) {
+      const oldest = this.pending.shift()!;
+      if (oldest.type === 'HEART' || oldest.type === 'LIKE') {
+        if (oldest.big) this.largeHearts++;
+        else this.hearts++;
+      }
+    }
   }
 
   /**
@@ -247,17 +250,28 @@ export class ReactionFlowQueue {
 
   tick(now: number): ReactionParticle[] {
     this.active = this.active.filter(item => item.expiresAt > now);
-    // A busy room lets go faster, so a burst plays out while it is happening.
-    const count = Math.min(MAX_ACTIVE - this.active.length, this.pending.length > 12 ? 3 : 1);
-    for (let i = 0; i < count && this.pending.length; i++) {
-      const next = this.pending.shift()!;
+    // Drain bursts without allocating a growing list or crowding out local taps.
+    const waiting = this.pending.length + this.hearts + this.largeHearts;
+    const count = waiting > 24 ? 6 : waiting > 12 ? 3 : 1;
+    for (let i = 0; i < Math.min(count, waiting); i++) {
+      if (this.active.length >= MAX_ACTIVE) {
+        if (waiting <= 12) break;
+        const oldest = this.active.findIndex(item => !item.own);
+        if (oldest < 0) break;
+        this.active.splice(oldest, 1);
+      }
+      const next = this.largeHearts || this.hearts
+        ? { type: 'HEART' as const, big: this.largeHearts > 0 }
+        : this.pending.shift()!;
+      if (this.largeHearts) this.largeHearts--;
+      else if (this.hearts) this.hearts--;
       const seed = ++this.sequence;
       this.active.push({ id: String(seed), type: next.type, big: next.big, expiresAt: now + fountainDuration(seed, false) });
     }
     return [...this.active];
   }
 
-  get busy(): boolean { return this.pending.length > 0 || this.active.length > 0; }
+  get busy(): boolean { return this.hearts > 0 || this.largeHearts > 0 || this.pending.length > 0 || this.active.length > 0; }
   remove(id: string): void { this.active = this.active.filter(item => item.id !== id); }
-  clear(): void { this.pending = []; this.active = []; }
+  clear(): void { this.hearts = this.largeHearts = 0; this.pending = []; this.active = []; }
 }

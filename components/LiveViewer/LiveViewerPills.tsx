@@ -142,7 +142,7 @@ const LiveViewerPills: React.FC<Props> = ({
                 <View style={styles.faces}>
                   {faces.slice(0, 3).map((f, i) => (
                     <View key={i} style={[styles.face, i > 0 ? styles.faceOverlap : null]}>
-                      <Avatar uri={f.uri} size={18} name={f.name} />
+                      <Avatar uri={f.uri} size={18} radius={9} name={f.name} />
                     </View>
                   ))}
                 </View>

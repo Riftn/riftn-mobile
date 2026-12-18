@@ -685,7 +685,7 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
   );
 }
 
-function useAllowedMenuItems() {
+export function useAllowedMenuItems() {
   const { isSignedIn } = useAuthState();
   const user = useUser();
   return useMemo(() => NAV_ITEMS.filter(
@@ -696,7 +696,7 @@ function useAllowedMenuItems() {
     : item), [isSignedIn, user?.walletAddress, user?.address]);
 }
 
-function menuRoute(screen: string, params?: Record<string, any>, tab?: boolean) {
+export function menuRoute(screen: string, params?: Record<string, any>, tab?: boolean) {
   return CommonActions.navigate({
     name: ScreenNames.App,
     params: tab

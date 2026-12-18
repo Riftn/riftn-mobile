@@ -159,6 +159,7 @@ const LiveViewerHeader: React.FC<LiveViewerHeaderProps> = ({
           <Avatar
             uri={avatarUrl}
             size={36}
+            radius={18}
             onPress={handleOpenProfile}
             name={displayName}
             live={!!isLive}
@@ -287,6 +288,9 @@ const styles = StyleSheet.create({
   },
   avatarSlot: {
     margin: 2,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderColor: "rgba(255,255,255,0.86)",
   },
   creatorText: {
     flex: 1,
@@ -334,11 +338,11 @@ const styles = StyleSheet.create({
     bottom: -6,
     width: 20,
     height: 20,
-    borderRadius: 7,
+    borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
-    backgroundColor: "#27272A",
+    backgroundColor: "#E51950",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.5)",
     shadowColor: "#000",

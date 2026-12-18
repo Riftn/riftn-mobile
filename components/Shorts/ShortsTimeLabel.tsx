@@ -3,7 +3,7 @@ import { Animated, StyleSheet, Text } from "react-native";
 import { formatTime } from "../VideoPlayerCore/StoryboardPreview";
 
 /**
- * "0:12 / 0:45" over the right end of a short's timeline. It follows the
+ * "0:12 / 0:45" over the left end of a short's timeline. It follows the
  * timeline's own value, so a drag shows where it will land, and only renders
  * when the whole second changes, not on every clock tick.
  */
@@ -38,7 +38,7 @@ function ShortsTimeLabel({ progress, getDuration }: {
 const styles = StyleSheet.create({
   time: {
     position: "absolute",
-    right: 0,
+    left: 0,
     top: 0,
     color: "rgba(255,255,255,0.85)",
     fontSize: 11,

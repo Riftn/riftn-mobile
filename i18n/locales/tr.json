@@ -2861,6 +2861,12 @@
     "dropToPin": "Ana sayfaya sabitlemek için buraya bırak",
     "dropToUnpin": "Ana sayfadan kaldırmak için buraya bırak"
   },
+  "profileDrawer": {
+    "profileMenu": "Profil menüsü",
+    "personalTools": "Kişisel araçlar",
+    "creationTools": "İçerik üreticisi ve işletme araçları",
+    "settingsPrivacy": "Ayarlar ve gizlilik"
+  },
   "nav": {
     "jackpot": "Noel İkramiyesi",
     "riftnGit": "Riftn Git",
