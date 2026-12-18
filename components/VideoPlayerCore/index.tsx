@@ -41,7 +41,7 @@ import { liveFirstPicture } from '../../libs/liveStartClock';
 import { liveMiniOwnsPlayer } from '../../libs/live-mini';
 import type { LiveControl } from '../../libs/liveTimeshift';
 import { useCallInProgress, visualActivity } from '../../libs/visualActivity';
-import { getPlaybackRateFor, setPlaybackRate as persistPlaybackRate } from '../../libs/video-preferences';
+import { getPlaybackRateFor, nextPlaybackRate, setPlaybackRate as persistPlaybackRate } from '../../libs/video-preferences';
 import { useAppPrefs } from '../../hooks/useAppPrefs';
 import { useVideoSegments, segmentAt } from '../../hooks/useVideoSegments';
 import { registerVideoClock } from '../../libs/video-clock';
@@ -75,6 +75,9 @@ import { getCachedMuted, setMutedState } from '../../libs/videoMutedState';
 import { useVolumeUpUnmute } from '../../libs/volumeKeyUnmute';
 import { trackPlayerWatchTime } from '../../libs/watch-time';
 import { cdnMediaUrl, isMediaCdnUrl, probeMediaCdn, useMediaCdnReachable } from '../../libs/cdnImage';
+
+/** The speed button's steps; 3x and 4x follow where the device can play them. */
+const SPEED_LADDER = [1, 1.5, 2] as const;
 
 const logger = createLogger('VideoPlayerCore');
 
@@ -604,10 +607,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
 
   const toggleSpeed = useCallback(() => {
     const currentSpeed = getPlaybackRateFor(creator);
-    let nextSpeed = 1.0;
-    if (currentSpeed === 1.0) nextSpeed = 1.5;
-    else if (currentSpeed === 1.5) nextSpeed = 2.0;
-    else nextSpeed = 1.0;
+    const nextSpeed = nextPlaybackRate(SPEED_LADDER, currentSpeed);
     player.playbackRate = nextSpeed;
     setPlaybackRate(nextSpeed);
     // Remembered against the creator: this channel opens at this rate next

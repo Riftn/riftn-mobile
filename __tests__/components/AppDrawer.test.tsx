@@ -76,7 +76,7 @@ jest.mock('../../components/Home/MenuFrost', () => {
   return {
     __esModule: true, default: 'MenuFrost',
     MenuFrostAccent: R.createContext(null),
-    frostKind: (theme: string, hasSkin: boolean) => (hasSkin ? (['winter', 'hazy', 'osaka', 'jungle'].includes(theme) ? theme : 'plain') : null),
+    frostKind: (theme: string, hasSkin: boolean) => (hasSkin ? (['hazy', 'osaka', 'jungle'].includes(theme) ? theme : 'plain') : null),
     frostControlFills: () => ({ idle: 'rgba(255,255,255,0.055)', active: 'rgba(200,215,235,0.16)' }),
   };
 });
