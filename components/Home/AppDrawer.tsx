@@ -24,6 +24,7 @@ import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import MenuFrost, { MenuFrostAccent, frostControlFills, frostKind, prewarmMenuFrost } from "./MenuFrost";
 import { holdThemeBackdrop } from "../../libs/themeBackdrop";
 import GlassModal from "../ui/GlassModal";
+import { glowLine } from "../ui/glow";
 import WhenOpened from "../ui/WhenOpened";
 import PrimaryButton from "../ui/PrimaryButton";
 import { currentProfileId, listProfiles } from "../../libs/profiles";
@@ -66,7 +67,7 @@ import { toastError, toastInfo } from "../../libs";
 import { openInApp } from "../../libs/links.utils";
 import { useTranslation } from "react-i18next";
 import { useAppTheme } from "../../context/ThemeContext";
-import { COLOURFUL, COLOURFUL_GROUPS } from "../../theme/colors";
+import { COLOURFUL, COLOURFUL_GROUPS, SYSTEM_LIGHT } from "../../theme/colors";
 import { themeIconUrl } from "../../theme/icons";
 import { ReorderItem, justDropped, useReorder, type ReorderCtx } from "../common/Reorder";
 import { usePerfProbe, perfPropsEqual } from "../../libs/perfTrace";
@@ -571,7 +572,11 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
   square: boolean;
   surface: any;
 }) {
-  const colourful = useAppTheme().themeChoice === COLOURFUL;
+  const themeChoice = useAppTheme().themeChoice;
+  const colourful = themeChoice === COLOURFUL;
+  // System (dark and light): the lit word gets a thin underline on the bar's
+  // bottom edge, like the profile tabs, instead of the glass pill.
+  const beam = themeChoice === "system" || themeChoice === SYSTEM_LIGHT;
   const frostFill = React.useContext(MenuFrostAccent);
   const [starSlot, setStarSlot] = useState<{ x: number; w: number } | null>(null);
   const [index, setIndex] = useState(0);
@@ -670,7 +675,9 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
   );
   return (
     <View accessibilityRole="tablist" style={[styles.tabsBar, surface, square && styles.square, frostFill ? { borderWidth: 0, backgroundColor: frostFill.idle } : null]}>
-      <Animated.View pointerEvents="none" style={[styles.tabsPill, square && styles.square, pillTint ? { backgroundColor: COLOURFUL_TAB_FILL[pillTint] ?? pillTint + "8c", borderColor: pillTint, borderWidth: 1.5, shadowColor: pillTint, shadowOpacity: 0.6, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } } : null, frostFill ? { borderWidth: 0, backgroundColor: frostFill.active } : null, pillStyle]} />
+      <Animated.View pointerEvents="none" style={[styles.tabsPill, square && styles.square, pillTint ? { backgroundColor: COLOURFUL_TAB_FILL[pillTint] ?? pillTint + "8c", borderColor: pillTint, borderWidth: 1.5, shadowColor: pillTint, shadowOpacity: 0.6, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } } : null, frostFill ? { borderWidth: 0, backgroundColor: frostFill.active } : null, beam && styles.tabsPillBeam, pillStyle]}>
+        {beam ? <View style={[styles.tabsBeam, glowLine("#FFFFFF")]} /> : null}
+      </Animated.View>
       {starFirst && tab(ids[0], 0, false)}
       {reorder.order.map((id) => {
         const i = ids.indexOf(id);
@@ -2416,6 +2423,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.10)",
   },
+  tabsPillBeam: { backgroundColor: "transparent", borderWidth: 0 },
+  // Same 2px line as the profile tabs, 1px above the bar's bottom edge.
+  tabsBeam: { position: "absolute", bottom: -2, left: "30%", right: "30%", height: 2, borderRadius: 2 },
   tabsPill: {
     position: "absolute",
     top: 3,

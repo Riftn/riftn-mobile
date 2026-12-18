@@ -4,11 +4,12 @@ import { useSettledVideoSource } from '../../hooks/useSettledVideoSource';
 import { PersistentVideoView } from './PersistentVideoView';
 import { isPictureInPicturePlayer, canStartVideo } from '../../libs/pictureInPicture';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, View, TouchableOpacity, Text, useWindowDimensions } from 'react-native';
+import { Modal, View, TouchableOpacity, Text, useWindowDimensions, StyleSheet } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { MediaControlIcon } from './MediaControlGlyph';
 import { isSideways, videoTransform, type DmVideoOptions } from '../../libs/dm-video-options';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Icon from "../ui/Icon";
 import { VideoView, useVideoPlayer, type VideoPlayer } from 'expo-video';
 import PictureInPictureButton from "./PictureInPictureButton";
 import { FULLSCREEN_BUFFER_OPTIONS } from "../../libs/videoBuffering";
@@ -210,11 +211,11 @@ const FullScreenVideoPlayer: React.FC<FullScreenVideoPlayerProps> = ({ visible, 
         <View className="absolute z-50" style={{ top: insets.top + 8, left: sideInset + 16 }}>
           <TouchableOpacity
             onPress={handleClose}
-            className="bg-zinc-900/60 p-2.5 rounded-xl"
+            className="p-2.5"
             accessibilityLabel={t('player.closeVideo')}
             activeOpacity={0.8}
           >
-            <Icon name="X" size={22} color="#fff" />
+            <MediaControlIcon name="X" size={22} />
           </TouchableOpacity>
         </View>
 
@@ -250,7 +251,8 @@ const FullScreenVideoPlayer: React.FC<FullScreenVideoPlayerProps> = ({ visible, 
           className="absolute left-0 right-0 bottom-0 pt-3"
           style={{ paddingBottom: insets.bottom + 24, paddingHorizontal: sideInset + 16 }}
         >
-          <View className="dark-surface bg-black/50 rounded-xl px-3 py-2">
+          <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.55)"]} style={StyleSheet.absoluteFill} />
+          <View className="dark-surface px-3 py-2">
             <View className="flex-row items-center gap-3">
               <Text className="text-white text-xs w-10 text-center">{formatTime(Math.max(0, position - trimStart * 1000))}</Text>
               <Slider
@@ -268,22 +270,22 @@ const FullScreenVideoPlayer: React.FC<FullScreenVideoPlayerProps> = ({ visible, 
               <Text className="text-white text-xs w-10 text-center">{formatTime((trimEnd != null ? trimEnd * 1000 : duration) - trimStart * 1000)}</Text>
             </View>
             <View className="flex-row items-center justify-between mt-2">
-              <PictureInPictureButton videoRef={videoViewRef} />
+              <PictureInPictureButton videoRef={videoViewRef} plain />
               <TouchableOpacity
                 onPress={handlePlayPause}
-                className="self-center bg-white/15 p-3 rounded-2xl"
+                className="self-center p-3"
                 activeOpacity={0.9}
                 accessibilityLabel={isPlaying ? t('audioPost.pause') : t('audioPost.play')}
               >
-                <Icon name={isPlaying ? 'Pause' : 'Play'} size={24} color="#fff" />
+                <MediaControlIcon name={isPlaying ? 'Pause' : 'Play'} size={28} />
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleRotate}
-                className="self-center bg-white/15 p-2.5 rounded-xl"
+                className="self-center p-2.5"
                 activeOpacity={0.9}
                 accessibilityLabel={t('player.rotate')}
               >
-                <Icon name="RefreshCw" size={22} color="#fff" />
+                <MediaControlIcon name="RefreshCw" size={22} />
               </TouchableOpacity>
             </View>
           </View>

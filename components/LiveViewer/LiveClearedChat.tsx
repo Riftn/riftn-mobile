@@ -8,7 +8,7 @@ import React, { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Icon from "../ui/Icon";
+import { MediaControlIcon } from "../common/MediaControlGlyph";
 import LiveViewerChat, { type ChatActivity } from "./LiveViewerChat";
 import { ROTATE_ARM_MS } from "./LiveRotateButton";
 
@@ -59,9 +59,9 @@ export default function LiveClearedChat({
           setOpen((v) => !v);
         }}
         hitSlop={10}
-        style={[styles.button, open && styles.buttonOn, { right, bottom }]}
+        style={[styles.button, { right, bottom }]}
       >
-        <Icon name="MessageSquare" size={18} color="#fff" />
+        <MediaControlIcon name="MessageSquare" size={20} active={open} />
       </Pressable>
     </>
   );
@@ -87,12 +87,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     width: 40,
     height: 40,
-    borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(0,0,0,0.45)",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.25)",
   },
-  buttonOn: { backgroundColor: "rgba(255,255,255,0.25)" },
 });
