@@ -1,21 +1,18 @@
 /**
  * Everything happening on the market as a social feed (see ActivityFeed),
- * under the settled-trade totals: what people actually paid, not what they ask.
+ * under the market pulse: six plain numbers about real sales (MarketPulse).
  */
 import React, { useCallback, useMemo, useState } from "react";
 import { View, Text, StyleSheet, FlatList } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useQueryClient } from "@tanstack/react-query";
+import MarketPulse from "./MarketPulse";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { DhbCoin } from "../common/DhbCoin";
 import { KitButton, PageEmpty, useKitColors } from "../page/PageKit";
 import { DeHubRefreshControl } from "../Feed/DeHubRefreshControl";
-import { fmt } from "./fractionFormat";
-import { useTokenPrices } from "../../hooks/useStores";
-import { useRecentTrades } from "../../hooks/useFractionMarket";
 import { ActivityRow, ActivityRowSkeleton, useMarketActivity } from "./ActivityFeed";
 import type { MarketActivityEvent } from "../../services/collect.service";
 import type { NftTarget } from "../../services/nft-market.service";
-import { formatCount } from '../../libs/format-count';
 
 interface Props {
   includePayments: boolean;
@@ -35,29 +32,15 @@ function Separator() {
 const ActivityTab: React.FC<Props> = ({ includePayments, onOpenPost, onOpenNft }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { data: trades = [], refetch: refetchTrades } = useRecentTrades(40);
+  const queryClient = useQueryClient();
   const feed = useMarketActivity(includePayments);
   const events = useMemo(() => feed.data?.pages.flatMap((p) => p.items) ?? NO_EVENTS, [feed.data]);
   const [pulling, setPulling] = useState(false);
   const onRefresh = async () => {
     setPulling(true);
-    await Promise.all([feed.refetch(), refetchTrades()]).catch(() => {});
+    await Promise.all([feed.refetch(), queryClient.invalidateQueries({ queryKey: ["market-pulse"] })]).catch(() => {});
     setPulling(false);
   };
-  const { data: prices } = useTokenPrices();
-  const dhbUsd = prices?.DHB ?? 0;
-
-  const summary = useMemo(() => {
-    const settled = trades.filter((trade) => trade.status === "settled");
-    if (!settled.length) return null;
-    const volume = settled.reduce((sum, trade) => sum + trade.quantity * trade.price_per_fraction, 0);
-    // Free giveaways are trades too, but not a price anyone paid.
-    const fractions = settled
-      .filter((trade) => trade.price_per_fraction > 0)
-      .reduce((sum, trade) => sum + trade.quantity, 0);
-    return { count: settled.length, volume, avgPrice: fractions > 0 ? volume / fractions : 0 };
-  }, [trades]);
-
   // Kept between renders so a refresh spinner or a price tick does not
   // re-render every row.
   const renderItem = useCallback(({ item }: { item: MarketActivityEvent }) => (
@@ -66,28 +49,7 @@ const ActivityTab: React.FC<Props> = ({ includePayments, onOpenPost, onOpenNft }
     </View>
   ), [onOpenPost, onOpenNft]);
 
-  const header = summary ? (
-    <View style={styles.stats}>
-      <View style={styles.stat}>
-        <Text style={styles.statLabel}>{t("fractions.trades")}</Text>
-        <Text style={styles.statValue}>{formatCount(summary.count)}</Text>
-      </View>
-      <View style={styles.stat}>
-        <Text style={styles.statLabel}>{t("fractions.volume")}</Text>
-        <View style={styles.inline}>
-          <Text style={styles.statValue}>{fmt(summary.volume, 0)}</Text>
-          <DhbCoin size={11} />
-        </View>
-      </View>
-      <View style={styles.stat}>
-        <Text style={styles.statLabel} numberOfLines={1}>
-          {t("fractions.avgPerFraction")}
-        </Text>
-        <Text style={styles.statValue}>{fmt(summary.avgPrice, 3)}</Text>
-        {dhbUsd > 0 && <Text style={styles.statSub}>${(summary.avgPrice * dhbUsd).toFixed(4)}</Text>}
-      </View>
-    </View>
-  ) : null;
+  const header = <MarketPulse />;
 
   return (
     <FlatList
