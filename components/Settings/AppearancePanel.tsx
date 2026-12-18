@@ -53,6 +53,7 @@ import { isFeedSeparator } from '../../libs/feedSeparator';
 import { isShareIconStyle } from '../../libs/shareIconStyle';
 import { POSITIVE_REACTION_LIST, asReaction, isPositiveReaction } from '../../libs/reactions';
 import { isDecember } from '../../libs/christmasIntro';
+import { XmasPillDecor } from '../Christmas/XmasDecor';
 import { isChristmasDecorSeason } from '../../libs/christmasDecor';
 import { MENU_LAYOUTS, MENU_LAYOUT_PREF_KEY, isMenuLayout, type MenuLayout } from '../../libs/menuLayout';
 import { saveAccountPrefs } from '../../libs/feed-interests';
@@ -71,7 +72,7 @@ import { toastSuccess } from '../../libs/toast';
 const AppearancePanel: React.FC = () => {
   const { t } = useTranslation();
   const prefs = useAppPrefs();
-  const { colors, themeChoice } = useAppTheme();
+  const { colors, pageColors, themeChoice } = useAppTheme();
   const { pref: dataSaverPref } = useDataSaver();
   const highQuality = useHighQualityImages();
   const { shortsEnabled, setShortsEnabled, saving: savingShorts } = useShortsEnabled();
@@ -374,6 +375,9 @@ const AppearancePanel: React.FC = () => {
         {isChristmasDecorSeason(new Date()) ? (
           <>
             <SettingsAnchor id="christmas-decor">
+              <View pointerEvents="none" style={{ height: 16, marginTop: 8, opacity: prefs.christmasDecor ? 1 : 0.4 }}>
+                <XmasPillDecor radius={0} ink={pageColors.foreground} />
+              </View>
               <SettingsToggleRow
                 icon="Gift"
                 label={t('settings.christmasDecor')}
