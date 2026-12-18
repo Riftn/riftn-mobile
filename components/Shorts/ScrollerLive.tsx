@@ -1,5 +1,5 @@
-import React, { useCallback, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, BackHandler, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ActivityIndicator, Animated, BackHandler, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -54,7 +54,24 @@ export default function ScrollerLive({ active, onClose }: { active: boolean; onC
   const blockedVersion = useBlockedAuthorsVersion();
   const rooms = useMemo(() => swipeRooms(liveStreamRows(query.data), isAuthorBlocked), [query.data, blockedVersion]);
   const list = useRef<FlatList<Room>>(null);
-  const intro = Math.min(height / 2, Math.max(168, Math.round(height * 0.26)));
+  const intro = Math.min(height / 2, 112);
+  const firstRoom = rooms[0]?.streamId;
+  const firstTitle = useMemo(() => firstRoom && liveStreamRows(query.data)
+    .find(row => (row?._id ?? row?.streamId) === firstRoom)?.title, [query.data, firstRoom]);
+  // Keep the picture centred in the visible part of the room during the
+  // first swipe. The video surface stays mounted at its full playback size.
+  const scrollY = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    scrollY.setValue(0);
+    if (!height || !list.current) return;
+    const binding = Animated.attachNativeEvent(list.current.getNativeScrollRef(), "onScroll", [
+      { nativeEvent: { contentOffset: { y: scrollY } } },
+    ]);
+    return () => binding.detach();
+  }, [height, scrollY]);
+  const lift = useMemo(() => scrollY.interpolate({
+    inputRange: [0, Math.max(1, intro)], outputRange: [-intro / 2, 0], extrapolate: "clamp",
+  }), [scrollY, intro]);
   const visibleRooms = useMemo(() => expanded ? rooms : rooms.slice(0, 1), [expanded, rooms]);
   const stops = useMemo(() => [0, ...visibleRooms.map((_, i) => intro + height * i)], [intro, height, visibleRooms]);
   const settle = (y: number) => {
@@ -99,14 +116,18 @@ export default function ScrollerLive({ active, onClose }: { active: boolean; onC
             <Pressable accessibilityRole="button" accessibilityLabel={t("upload.goLive")} style={s.go}
               onPress={() => requireAuth(() => navigation.navigate(ScreenNames.Upload, { live: true }))}>
               <View>
-                <Avatar uri={avatar ? getAvatarUrl(avatar, 120) : undefined} size={56} radius={28} name={user?.username} />
+                <Avatar uri={avatar ? getAvatarUrl(avatar, 120) : undefined} size={34} radius={17} name={user?.username} />
                 <View style={s.camera}><Icon name="Video" size={12} color="#fff" /></View>
               </View>
               <Text numberOfLines={1} style={s.label}>{t("upload.goLive")}</Text>
             </Pressable>
-            {!!rooms.length && <Pressable accessibilityRole="button" accessibilityLabel={t("liveShorts.live")} style={s.handle}
+            {!!rooms.length && <Pressable accessibilityRole="button" accessibilityLabel={firstTitle || t("liveShorts.live")} style={s.handle}
               onPress={() => list.current?.scrollToOffset({ offset: intro, animated: true })}>
-              <View style={s.grip}><Icon name="ChevronUp" size={17} color="#bbb" /></View>
+              <View style={s.details}>
+                <Text numberOfLines={1} style={s.badge}>{t("feed.live").toUpperCase()}</Text>
+                {!!firstTitle && <Text numberOfLines={1} style={s.title}>{firstTitle}</Text>}
+              </View>
+              <Icon name="ChevronUp" size={18} color="#ddd" />
             </Pressable>}
             <Pressable accessibilityRole="button" accessibilityLabel={t("common.close")} onPress={onClose} style={s.close}>
               <Icon name="X" size={24} color="#fff" />
@@ -121,8 +142,12 @@ export default function ScrollerLive({ active, onClose }: { active: boolean; onC
             </Pressable>}
         </View>}
         renderItem={({ item, index: i }) => (
-          <ScrollerRoom room={item} height={height} active={active && i === Math.min(index, visibleRooms.length - 1)}
-            preview={!expanded} onClose={onClose} />
+          <View style={{ height, overflow: "hidden" }}>
+            <Animated.View style={i === 0 && { transform: [{ translateY: lift }] }}>
+              <ScrollerRoom room={item} height={height} active={active && i === Math.min(index, visibleRooms.length - 1)}
+                preview={!expanded} onClose={onClose} />
+            </Animated.View>
+          </View>
         )}
       />}
     </View>
@@ -134,11 +159,13 @@ const s = StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center", gap: 14 },
   intro: { backgroundColor: "#000", paddingHorizontal: 12 },
   heading: { color: "#fff", fontSize: 17, fontWeight: "700", textAlign: "center", lineHeight: 44, marginHorizontal: 44 },
-  go: { alignSelf: "flex-start", alignItems: "center", gap: 9, paddingTop: 10, width: 88 },
+  go: { position: "absolute", bottom: 10, left: 12, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 7, height: 48, width: "38%", borderRadius: 24, backgroundColor: "#202024" },
   camera: { position: "absolute", bottom: -2, right: -2, width: 21, height: 21, borderRadius: 11, borderWidth: 2, borderColor: "#000", backgroundColor: "#ff1765", alignItems: "center", justifyContent: "center" },
-  label: { fontWeight: "500", fontSize: 13, color: "#fff" },
+  label: { fontWeight: "700", fontSize: 13, color: "#fff", flexShrink: 1 },
   empty: { fontSize: 15, color: "#ccc" },
   close: { position: "absolute", top: 0, right: 6, width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  handle: { position: "absolute", bottom: 0, alignSelf: "center", width: 76, height: 44, alignItems: "center", justifyContent: "center" },
-  grip: { backgroundColor: "#222", width: 64, height: 19, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  handle: { position: "absolute", bottom: 10, left: "46%", right: 12, height: 48, flexDirection: "row", alignItems: "center", gap: 6 },
+  details: { flex: 1, gap: 3, alignItems: "flex-start" },
+  badge: { color: "#fff", backgroundColor: "#db1250", fontSize: 10, fontWeight: "800", paddingHorizontal: 5, paddingVertical: 1, borderRadius: 4, overflow: "hidden" },
+  title: { color: "#fff", fontSize: 13, fontWeight: "600" },
 });

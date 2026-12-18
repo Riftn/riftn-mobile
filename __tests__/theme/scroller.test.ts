@@ -81,6 +81,9 @@ it('opens LIVE from Home with the room playing under discovery and keeps the fir
   expect(live).toContain('useSettledAutoplay(allowed && active, room.streamId');
   expect(live).toContain('key={room.streamId}');
   expect(live).toContain('roomPreview={preview}');
+  expect(live).toContain('outputRange: [-intro / 2, 0]');
+  expect(live).toContain('return () => binding.detach()');
+  expect(live).toContain('translateY: lift');
   expect(live).not.toContain('ScreenNames.LiveViewer');
   expect(home).toContain('onClose={leaveInlineRoom}');
   const player = read('components/VideoPlayer/LiveStreamPlayer.tsx');
