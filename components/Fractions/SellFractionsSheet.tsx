@@ -27,6 +27,7 @@ import { useCreateListing, type PostSnapshot } from "../../hooks/useFractionChec
 import { useFractionBalance } from "../../hooks/useFractionPortfolio";
 import { TOTAL_FRACTIONS, useFractionListings, useFractionWallet } from "../../hooks/useFractionMarket";
 import { useTokenPrices } from "../../hooks/useStores";
+import { WholeSaleForm } from "./WholeSaleSheet";
 
 export interface SellTarget {
   tokenId: string;
@@ -47,6 +48,8 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
   const createListing = useCreateListing();
   // "Give away free" lists at price 0: people claim, you approve each one.
   const [free, setFree] = useState(false);
+  // "Whole post": all 1,000 fractions as one lot, fixed price or auction.
+  const [whole, setWhole] = useState(false);
   const { data: balance, isLoading: loadingBalance } = useFractionBalance(target?.tokenId, target?.chainId);
   const { data: listings = [] } = useFractionListings(target?.tokenId);
   const { data: prices } = useTokenPrices();
@@ -61,6 +64,7 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
   );
   const held = balance ?? 0;
   const sellable = Math.max(0, held - alreadyListed);
+  const canWhole = held >= TOTAL_FRACTIONS && alreadyListed === 0;
 
   // The cheapest ask on this post's book — the closest thing to a spot price.
   const floorPrice = useMemo(() => {
@@ -78,6 +82,7 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
     setQuantity(sellable > 0 ? Math.max(1, Math.floor(sellable / 10)) : 0);
     setPrice(floorPrice ? String(floorPrice) : "");
     setFree(false);
+    setWhole(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target?.tokenId, balance === undefined]);
 
@@ -120,7 +125,50 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
       </Text>
     );
   } else {
-    body = (
+    const modes = (
+        <View style={styles.modes} accessibilityRole="tablist">
+          {[false, true].map((isFree) => {
+            const on = !whole && free === isFree;
+            return (
+              <Pressable
+                key={String(isFree)}
+                onPress={() => { setWhole(false); setFree(isFree); }}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                style={styles.modeTap}
+              >
+                <View style={[styles.mode, on && styles.modeOn]}>
+                  <Icon name={isFree ? "Gift" : "Tag"} size={15} color={on ? "#FFFFFF" : "#A1A1AA"} />
+                  <Text style={[styles.modeText, on && styles.modeTextOn]} numberOfLines={1}>
+                    {isFree ? t("fractions.modeFree") : t("fractions.modeSell")}
+                  </Text>
+                </View>
+              </Pressable>
+            );
+          })}
+          {canWhole && (
+            <Pressable
+              onPress={() => { setWhole(true); setFree(false); }}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: whole }}
+              style={styles.modeTap}
+            >
+              <View style={[styles.mode, whole && styles.modeOn]}>
+                <Icon name="Hammer" size={15} color={whole ? "#FFFFFF" : "#A1A1AA"} />
+                <Text style={[styles.modeText, whole && styles.modeTextOn]} numberOfLines={1}>
+                  {t("wholeSale.tab", { defaultValue: "Whole post" })}
+                </Text>
+              </View>
+            </Pressable>
+          )}
+        </View>
+    );
+    body = whole ? (
+      <>
+        {modes}
+        <WholeSaleForm tokenId={target.tokenId} chainId={target.chainId} post={target.post} onDone={onClose} />
+      </>
+    ) : (
       <>
         <QuantityPicker
           label={t("fractions.howMany")}
@@ -146,27 +194,7 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
           ))}
         </View>
 
-        <View style={styles.modes} accessibilityRole="tablist">
-          {[false, true].map((isFree) => {
-            const on = free === isFree;
-            return (
-              <Pressable
-                key={String(isFree)}
-                onPress={() => setFree(isFree)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                style={styles.modeTap}
-              >
-                <View style={[styles.mode, on && styles.modeOn]}>
-                  <Icon name={isFree ? "Gift" : "Tag"} size={15} color={on ? "#FFFFFF" : "#A1A1AA"} />
-                  <Text style={[styles.modeText, on && styles.modeTextOn]} numberOfLines={1}>
-                    {isFree ? t("fractions.modeFree") : t("fractions.modeSell")}
-                  </Text>
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
+        {modes}
 
         {!free && (
         <NumberField
