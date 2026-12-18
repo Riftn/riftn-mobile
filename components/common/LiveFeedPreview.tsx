@@ -90,7 +90,7 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
     const measure = async (size?: { width: number; height: number }) => {
       if (!size || size.width <= 0 || size.height <= 0) return;
       const ratio = size.width / size.height;
-      const rotated = replay && Platform.OS !== 'web' && await videoQuarterTurn(url);
+      const rotated = replay && Platform.OS !== 'web' && await videoQuarterTurn(url, size);
       if (active) onStreamAspect(url, rotated ? 1 / ratio : ratio);
     };
     const source = player.addListener('sourceLoad', ({ availableVideoTracks }) => { void measure(availableVideoTracks[0]?.size); });

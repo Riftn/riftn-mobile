@@ -2098,7 +2098,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         }),
     [hideStart, onSwipeDown],
   );
-  const browseLive = !embedded && isSignedIn && ownerStatus === "viewer" && isLiveEffective && !isEndedEffective && isPlayable;
+  // Lives and saved replays page into each other: one person is usually on
+  // air, so lives alone left nothing to swipe to.
+  const browseLive = !embedded && isSignedIn && ownerStatus === "viewer" &&
+    ((isLiveEffective && !isEndedEffective && isPlayable) || isPlayingReplay);
   const { data: broadcasts } = useQuery({
     ...liveStreamsQuery,
     enabled: browseLive,
@@ -2106,7 +2109,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   });
   const blocksVersion = useBlockedAuthorsVersion();
   const rooms = useMemo(
-    () => swipeRooms(liveStreamRows(broadcasts), isAuthorBlocked),
+    () => swipeRooms(liveStreamRows(broadcasts), isAuthorBlocked, { withReplays: true }),
     [broadcasts, blocksVersion],
   );
   const roomIndex = rooms.findIndex((room) => room.streamId === streamId);

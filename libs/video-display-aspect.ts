@@ -1,7 +1,15 @@
 type Atom = { type: string; body: number; end: number };
 
+/** The video track's header: whether its display matrix turns it a quarter,
+ * and its stored (coded, before the turn) width and height. */
+export type Mp4Turn = { turned: boolean; width: number; height: number };
+
 /** Read only the track header and handler; media payload is never decoded. */
 export function mp4QuarterTurn(buffer: ArrayBuffer): boolean | null {
+  return mp4TrackTurn(buffer)?.turned ?? null;
+}
+
+export function mp4TrackTurn(buffer: ArrayBuffer): Mp4Turn | null {
   const bytes = new Uint8Array(buffer);
   const view = new DataView(buffer);
   const typeAt = (at: number) => String.fromCharCode(...bytes.subarray(at, at + 4));
@@ -22,7 +30,7 @@ export function mp4QuarterTurn(buffer: ArrayBuffer): boolean | null {
     }
     return result;
   };
-  const inspect = (moov: Atom): boolean | null => {
+  const inspect = (moov: Atom): Mp4Turn | null => {
     for (const track of atoms(moov.body, moov.end).filter(atom => atom.type === 'trak')) {
       const children = atoms(track.body, track.end);
       const media = children.find(atom => atom.type === 'mdia');
@@ -36,8 +44,9 @@ export function mp4QuarterTurn(buffer: ArrayBuffer): boolean | null {
       if (matrix + 44 > header.end) continue;
       const a = view.getInt32(matrix), b = view.getInt32(matrix + 4);
       const c = view.getInt32(matrix + 12), d = view.getInt32(matrix + 16);
-      if (!view.getUint32(matrix + 36) || !view.getUint32(matrix + 40)) continue;
-      return a === 0 && d === 0 && b !== 0 && c !== 0;
+      const width = view.getUint32(matrix + 36), height = view.getUint32(matrix + 40);
+      if (!width || !height) continue;
+      return { turned: a === 0 && d === 0 && b !== 0 && c !== 0, width: width / 65536, height: height / 65536 };
     }
     return null;
   };
@@ -55,18 +64,16 @@ export function mp4QuarterTurn(buffer: ArrayBuffer): boolean | null {
   return null;
 }
 
-const rotations = new Map<string, Promise<boolean | null>>();
+const rotations = new Map<string, Promise<Mp4Turn | null>>();
 
-/** Native track sizes omit the MP4 display matrix. Probe only conflicting
- * poster/track orientations, once per source, with two bounded byte ranges. */
-export function videoQuarterTurn(url: string): Promise<boolean | null> {
+function probeTurn(url: string): Promise<Mp4Turn | null> {
   const cached = rotations.get(url);
   if (cached) return cached;
   const request = (async () => {
     for (const range of ['bytes=0-65535', 'bytes=-131072']) {
       const response = await fetch(url, { headers: { Range: range } });
       if (response.status !== 206) return null;
-      const result = mp4QuarterTurn(await response.arrayBuffer());
+      const result = mp4TrackTurn(await response.arrayBuffer());
       if (result !== null) return result;
     }
     return null;
@@ -74,4 +81,22 @@ export function videoQuarterTurn(url: string): Promise<boolean | null> {
   rotations.set(url, request);
   if (rotations.size > 500) rotations.delete(rotations.keys().next().value!);
   return request;
+}
+
+/**
+ * Whether a size a player reported must be turned a quarter to be upright.
+ *
+ * A player on the MP4 itself reports the stored size and leaves the display
+ * matrix out, so a phone-shot portrait clip reads as landscape. A rendition
+ * ladder is usually encoded upright already, and turning its size again laid
+ * a landscape video out as portrait (stretched), then jumped back once the
+ * next size arrived. With `reported` given, only a size that still matches
+ * the file's stored orientation is turned.
+ */
+export async function videoQuarterTurn(url: string, reported?: { width: number; height: number }): Promise<boolean | null> {
+  const turn = await probeTurn(url);
+  if (!turn) return null;
+  if (!turn.turned) return false;
+  if (!reported || !(reported.width > 0) || !(reported.height > 0)) return true;
+  return (reported.width > reported.height) === (turn.width > turn.height);
 }
