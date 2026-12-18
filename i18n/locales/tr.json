@@ -23210,5 +23210,10 @@
     "notInterestedHint": "Bu kişilerin gönderilerini daha az görürsün. Onlara asla söylenmez.",
     "notInterestedEmpty": "Henüz kimse yok.",
     "showAgain": "Yeniden göster"
+  },
+  "shorts": {
+    "pollKicker": "Anket",
+    "openLink": "Bağlantıyı aç",
+    "quoted": "alıntıladı"
   }
 }
