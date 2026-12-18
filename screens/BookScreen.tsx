@@ -194,6 +194,7 @@ export default function BookScreen() {
       </View>
       <View style={styles.actions}>
         <KitButton
+          fit
           label={data?.progress?.chapterNo
             ? tx("continueChapter", { n: data.progress.chapterNo })
             : book.freeChapters > 0 || book.mode === "free" ? tx("startFree") : tx("startReading")}
@@ -202,6 +203,7 @@ export default function BookScreen() {
         />
         {!v?.isAuthor ? (
           <KitButton
+            fit
             variant="quiet"
             icon={<Icon name={data?.inLibrary ? "BellRing" : "Bell"} size={16} color={BOOK_INK} />}
             label={data?.inLibrary
@@ -211,7 +213,7 @@ export default function BookScreen() {
           />
         ) : null}
         {book.bookPrice && book.mode !== "free" && !owned ? (
-          <KitButton variant="quiet" label={tx("buyWhole", { n: formatCount(book.bookPrice) })} onPress={() => setUnlock({ book, chapterNo: 0 })} />
+          <KitButton fit variant="quiet" label={tx("buyWhole", { n: formatCount(book.bookPrice) })} onPress={() => setUnlock({ book, chapterNo: 0 })} />
         ) : v?.wholeBook && !v.isAuthor ? <Text style={[styles.meta, { textAlign: "center" }]}>{tx("ownBook")}</Text> : null}
       </View>
     </View>
@@ -227,10 +229,10 @@ export default function BookScreen() {
     <View style={[c.panel, { marginTop: 20 }]}>
       <Text style={styles.eyebrow}>{tx("yourBook")}</Text>
       <View style={styles.toolGrid}>
-        <KitButton style={styles.tool} label={tx("addChapter")} icon={<Icon name="Plus" size={16} color={c.primaryInk} />} onPress={() => setAdding(true)} />
-        <KitButton style={styles.tool} variant="quiet" label={tx("editBook")} icon={<Icon name="Pencil" size={16} color={BOOK_INK} />} onPress={() => navigation.navigate(ScreenNames.BookPublish, { edit: book.slug })} />
-        {book.status !== "published" ? <KitButton style={styles.tool} variant="quiet" label={tx("publishNow")} onPress={publishNow} /> : null}
-        <KitButton style={styles.tool} variant="quiet" label={tx("delete")} icon={<Icon name="Trash2" size={16} color={BOOK_INK} />} onPress={() => setConfirmDelete(true)} />
+        <KitButton fit style={styles.tool} label={tx("addChapter")} icon={<Icon name="Plus" size={16} color={c.primaryInk} />} onPress={() => setAdding(true)} />
+        <KitButton fit style={styles.tool} variant="quiet" label={tx("editBook")} icon={<Icon name="Pencil" size={16} color={BOOK_INK} />} onPress={() => navigation.navigate(ScreenNames.BookPublish, { edit: book.slug })} />
+        {book.status !== "published" ? <KitButton fit style={styles.tool} variant="quiet" label={tx("publishNow")} onPress={publishNow} /> : null}
+        <KitButton fit style={styles.tool} variant="quiet" label={tx("delete")} icon={<Icon name="Trash2" size={16} color={BOOK_INK} />} onPress={() => setConfirmDelete(true)} />
       </View>
     </View>
   ) : null;
@@ -327,7 +329,7 @@ export default function BookScreen() {
       {book ? <AddChapterSheet visible={adding} bookId={book.id} onClose={() => setAdding(false)} onAdded={() => { setAdding(false); load(); }} /> : null}
       <BooksSheet visible={confirmDelete} onClose={() => setConfirmDelete(false)} title={tx("deleteBook")} subtitle={tx("deleteBookBody")}>
         <View style={{ flexDirection: "row", gap: 8 }}>
-          <KitButton variant="quiet" label={tx("cancel")} onPress={() => setConfirmDelete(false)} style={{ flex: 1 }} />
+          <KitButton fit variant="quiet" label={tx("cancel")} onPress={() => setConfirmDelete(false)} style={{ flex: 1 }} />
           <Pressable onPress={removeBook} accessibilityRole="button" style={({ pressed }) => [{ flex: 1, opacity: pressed ? 0.85 : 1 }]}>
             <View style={booksStyles.danger}><Text style={booksStyles.dangerLabel}>{tx("delete")}</Text></View>
           </Pressable>
@@ -393,9 +395,9 @@ export function BookEarnings({ stats }: { stats: BookStats }) {
   const dropPct = stats.dropAt && first ? Math.round((stats.dropAt.lost / first) * 100) : 0;
   return (
     <View style={[c.panel, { marginTop: 20 }]}>
-      <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" }}>
-        <Text style={styles.panelTitle}>{tx("earningsTitle")}</Text>
-        <Text style={styles.meta}>{tx("last30")}</Text>
+      <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
+        <Text style={[styles.panelTitle, { flexShrink: 1 }]}>{tx("earningsTitle")}</Text>
+        <Text numberOfLines={1} style={[styles.meta, { flexShrink: 1 }]}>{tx("last30")}</Text>
       </View>
       {/* exact-number: money stays exact */}
       <Text style={styles.bigNumber}>{tx("tokens", { n: stats.month.toLocaleString() })}</Text>

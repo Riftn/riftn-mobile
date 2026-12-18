@@ -17,38 +17,79 @@ import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon, { type IconName } from "../ui/Icon";
 import { Chip, ChipRow, Range, Swatches, Toggle, StrokePattern, type LayerClip, type PanelProps } from "./EditorPanels";
-import { BLEND_MODES, SHAPE_KINDS, type BlendMode, type Clip, type ShapeClip, type ShapeKind } from "../../libs/editor/types";
+import { BLEND_MODES, type BlendMode, type Clip, type ShapeClip } from "../../libs/editor/types";
+import { ELEMENT_CATEGORIES, elementPresetsIn, elementPreview, type ElementCategory, type ElementName, type ElementPreset } from "../../libs/editor/elementPresets";
 import type { Arrange } from "../../libs/editor/project";
-import Svg, { Polygon } from "react-native-svg";
-import { shapeGeometryParameters, shapePolygon, SHAPE_NAMES } from "../../libs/editor/shapeGeometry";
+import Svg, { Path } from "react-native-svg";
+import TemplateMiniature from "./TemplateMiniature";
+import type { AgentOp } from "../../libs/editor/agent";
+import { shapeGeometryParameters, SHAPE_NAMES } from "../../libs/editor/shapeGeometry";
 
-const SHAPE_ICONS: Partial<Record<ShapeKind, IconName>> = {
-  rect: "Square",
-  ellipse: "Circle",
-  triangle: "Triangle",
-  star: "Star",
-  heart: "Heart",
-  hexagon: "Hexagon",
-  line: "Minus",
-  arrow: "MoveRight",
-};
-
-export function ShapesPanel({ onAdd }: { onAdd: (shape: ShapeKind) => void }) {
+/** Ready-made elements grouped like the web's Elements panel; previews come from the same preset data. */
+export function ShapesPanel({ onAdd }: { onAdd: (preset: ElementPreset) => void }) {
   const { t } = useTranslation();
+  const categories: Record<ElementCategory, string> = {
+    shapes: t("editor.elements.category.shapes"),
+    lines: t("editor.elements.category.lines"),
+    arrows: t("editor.elements.category.arrows"),
+    frames: t("editor.elements.category.frames"),
+    bubbles: t("editor.elements.category.bubbles"),
+    badges: t("editor.elements.category.badges"),
+    stickers: t("editor.elements.category.stickers"),
+  };
+  const names: Record<ElementName, string> = {
+    rectangle: t("editor.elements.preset.rectangle"),
+    circle: t("editor.elements.preset.circle"),
+    triangle: t("editor.elements.preset.triangle"),
+    diamond: t("editor.elements.preset.diamond"),
+    polygon: t("editor.elements.preset.polygon"),
+    star: t("editor.elements.preset.star"),
+    heart: t("editor.elements.preset.heart"),
+    cross: t("editor.elements.preset.cross"),
+    line: t("editor.elements.preset.line"),
+    connector: t("editor.elements.preset.connector"),
+    arrow: t("editor.elements.preset.arrow"),
+    frame: t("editor.elements.preset.frame"),
+    speechBubble: t("editor.elements.preset.speechBubble"),
+    burst: t("editor.elements.preset.burst"),
+    seal: t("editor.elements.preset.seal"),
+    ribbon: t("editor.elements.preset.ribbon"),
+    sticker: t("editor.elements.preset.sticker"),
+  };
   return (
-    <View className="flex-row flex-wrap" style={{ gap: 10 }}>
-      {SHAPE_KINDS.map((shape) => (
-        <Pressable
-          key={shape}
-          onPress={() => onAdd(shape)}
-          accessibilityRole="button"
-          accessibilityLabel={t(`editor.shape.${shape}`, { defaultValue: SHAPE_NAMES[shape] })}
-          className="items-center justify-center rounded-xl bg-white/10 border border-white/15"
-          style={{ width: 64, height: 64, gap: 4 }}
-        >
-          {shapePolygon(shape, 26, 26) ? <Svg width={30} height={30} viewBox="-15 -15 30 30"><Polygon points={shapePolygon(shape, 26, 26)!.map(point => point.join(",")).join(" ")} fill="#fff" /></Svg> : <Icon name={SHAPE_ICONS[shape] ?? "Shapes"} size={26} color="#fff" />}
-          <Text className="text-white text-[10px]" numberOfLines={1}>{t(`editor.shape.${shape}`, { defaultValue: SHAPE_NAMES[shape] })}</Text>
-        </Pressable>
+    <View style={{ gap: 14 }}>
+      {ELEMENT_CATEGORIES.map((category) => (
+        <View key={category} style={{ gap: 8 }}>
+          <Text className="text-white/60 text-[11px] font-semibold uppercase">{categories[category]}</Text>
+          <View className="flex-row flex-wrap" style={{ gap: 8 }}>
+            {elementPresetsIn(category).map((preset) => (
+              <Pressable
+                key={preset.id}
+                onPress={() => onAdd(preset)}
+                accessibilityRole="button"
+                accessibilityLabel={names[preset.name]}
+                className="items-center justify-center rounded-xl bg-white/10 border border-white/15"
+                style={{ width: 52, height: 52 }}
+              >
+                <Svg width={32} height={32} viewBox="-20 -20 40 40">
+                  {elementPreview(preset).map((part, index) => (
+                    <Path
+                      key={index}
+                      d={part.d}
+                      fill={part.fill ?? "none"}
+                      fillOpacity={part.fillOpacity}
+                      stroke={part.stroke ?? "none"}
+                      strokeWidth={part.stroke ? part.width : 0}
+                      strokeDasharray={part.dash}
+                      strokeLinecap={part.cap}
+                      strokeLinejoin={part.join}
+                    />
+                  ))}
+                </Svg>
+              </Pressable>
+            ))}
+          </View>
+        </View>
       ))}
     </View>
   );
@@ -314,7 +355,7 @@ export function BrandPanel(props: {
 // ── templates ──
 
 export function TemplateTiles(props: {
-  templates: { id: string; aspect: string; preview: { bg: string; fg: string }; title: string; detail?: string }[];
+  templates: { id: string; aspect: string; preview: { bg: string; fg: string }; title: string; detail?: string; ops?: AgentOp[] }[];
   busyId: string | null;
   onPick: (id: string) => void;
 }) {
@@ -327,12 +368,19 @@ export function TemplateTiles(props: {
           disabled={!!props.busyId}
           accessibilityRole="button"
           accessibilityLabel={tpl.detail ? `${tpl.title} · ${tpl.detail}` : tpl.title}
-          // A preview of the template's own colours, not app chrome.
-          className="dark-surface rounded-2xl items-center justify-center p-3"
-          style={{ width: "47%", aspectRatio: 1.4, backgroundColor: tpl.preview.bg, opacity: props.busyId && props.busyId !== tpl.id ? 0.5 : 1 }}
+          style={{ width: "47%", gap: 4, opacity: props.busyId && props.busyId !== tpl.id ? 0.5 : 1 }}
         >
-          <Text style={{ color: tpl.preview.fg }} className="text-base font-black text-center uppercase" numberOfLines={2}>{tpl.title}</Text>
-          <Text style={{ color: tpl.preview.fg, opacity: 0.7 }} className="text-[10px] mt-1">{tpl.aspect}{tpl.detail ? ` · ${tpl.detail}` : ""}</Text>
+          {/* One frame shape for every tile so the grid lines up; the drawing
+              inside keeps the template's own proportions. */}
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+            className="dark-surface rounded-lg border border-white/10 bg-white/[0.03] items-center justify-center p-2"
+            style={{ aspectRatio: 4 / 3 }}>
+            {tpl.ops
+              ? <TemplateMiniature ops={tpl.ops} aspect={tpl.aspect} />
+              : <View className="rounded-md" style={{ width: "60%", height: "70%", backgroundColor: tpl.preview.bg }} />}
+          </View>
+          <Text className="text-xs font-medium text-white/90 px-0.5" numberOfLines={2}>{tpl.title}</Text>
+          <Text className="text-[10px] text-white/60 px-0.5">{tpl.aspect}{tpl.detail ? ` · ${tpl.detail}` : ""}</Text>
         </Pressable>
       ))}
     </View>

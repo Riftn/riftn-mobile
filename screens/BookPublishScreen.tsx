@@ -16,6 +16,8 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as DocumentPicker from "expo-document-picker";
+import * as FileSystem from "expo-file-system/legacy";
+import { Buffer } from "buffer";
 import ScreenHeader from "../components/ScreenHeader";
 import Icon from "../components/ui/Icon";
 import CustomSwitch from "../components/ui/CustomSwitch";
@@ -27,8 +29,10 @@ import { toastError, toastSuccess } from "../libs/toast";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import {
-  booksApi, bookErrorText, type Book, type BookInput, type BookMode, type ImportResult, type SplitChapter,
+  booksApi, bookErrorText, type Book, type BookInput, type BookMode, type ImportResult, type PickedFile, type SplitChapter,
 } from "../libs/books-api";
+import { manuscriptFromBytes, manuscriptFromMarkdown, manuscriptKind, manuscriptTextName, type Manuscript } from "../libs/manuscript-text";
+import { splitManuscriptText } from "../libs/manuscript-split";
 import {
   BOOK_FAINT, BOOK_INK, BOOK_MUTED, BookChip, BookCover, COVER_PALETTES, HeaderButton, bookInputStyle, booksStyles, genreLabel,
   useBookColors, useBooksCopy,
@@ -44,7 +48,17 @@ const FILE_TYPES = [
   "text/markdown",
   "text/x-markdown",
   "application/octet-stream",
+  "application/zip",
+  "application/x-zip-compressed",
+  "*/*",
 ];
+const MIME_EXT: Record<string, string> = {
+  "application/epub+zip": ".epub",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
+  "text/markdown": ".md",
+  "text/x-markdown": ".md",
+  "text/plain": ".txt",
+};
 
 type Step = 1 | 2 | 3;
 
@@ -71,6 +85,30 @@ const EMPTY: Draft = {
   mode: "serial", schedule: "", freeChapters: 5, earlyPrice: 20, freeAfterDays: 3, bookPrice: 600,
   badgeFree: true, holdersFree: true, coverPostId: "",
 };
+
+/**
+ * EPUB, DOCX and Markdown are read on the phone and sent as plain chapter
+ * text, so the importer and the reader only ever see clean paragraphs with
+ * "# " chapter lines. A file that can't be read here goes up as it is.
+ */
+async function prepareManuscript(file: PickedFile): Promise<{ file: PickedFile; title: string }> {
+  const kind = manuscriptKind(file.name || "");
+  if (!kind || kind === "txt") return { file, title: "" };
+  try {
+    let m: Manuscript;
+    if (kind === "md") {
+      m = manuscriptFromMarkdown(await FileSystem.readAsStringAsync(file.uri, { encoding: FileSystem.EncodingType.UTF8 }));
+    } else {
+      const b = Buffer.from(await FileSystem.readAsStringAsync(file.uri, { encoding: FileSystem.EncodingType.Base64 }), "base64");
+      m = manuscriptFromBytes(kind, new Uint8Array(b.buffer, b.byteOffset, b.length));
+    }
+    const uri = `${FileSystem.cacheDirectory}book-import-${Date.now()}.txt`;
+    await FileSystem.writeAsStringAsync(uri, m.text, { encoding: FileSystem.EncodingType.UTF8 });
+    return { file: { uri, name: manuscriptTextName(m.title, file.name), mimeType: "text/plain" }, title: m.title };
+  } catch {
+    return { file, title: "" };
+  }
+}
 
 function postIdOf(v: string): number | null {
   const m = v.trim().match(/(\d+)\s*$/) || v.match(/post\/(\d+)/);
@@ -126,25 +164,34 @@ export default function BookPublishScreen() {
     try {
       const res = await DocumentPicker.getDocumentAsync({ type: FILE_TYPES, copyToCacheDirectory: true, multiple: false });
       if (res.canceled || !res.assets?.length) return;
-      const file = res.assets[0];
-      if (!/\.(epub|docx|md|markdown|txt)$/i.test(file.name || "")) { toastError(tx("unreadable")); return; }
+      const picked = res.assets[0];
+      // Some Android providers hand over a name with no extension; the type still says what it is.
+      const file = { ...picked, name: manuscriptKind(picked.name || "") ? picked.name : `${picked.name || "book"}${MIME_EXT[picked.mimeType || ""] || ""}` };
+      if (!manuscriptKind(file.name)) { toastError(tx("unreadable")); return; }
       if (file.size && file.size > MAX_BYTES) { toastError(tx("fileTooBig")); return; }
       setFileName(file.name);
       setReading(true);
-      takeResult(await booksApi.importFile({ uri: file.uri, name: file.name, mimeType: file.mimeType }));
+      const prepared = await prepareManuscript({ uri: file.uri, name: file.name, mimeType: file.mimeType });
+      const r = await booksApi.importFile(prepared.file);
+      takeResult(prepared.title ? { ...r, title: prepared.title } : r);
     } catch (err) {
       setFileName("");
       toastError(bookErrorText(err) || tx("unreadable"));
     } finally { setReading(false); }
   };
 
-  const splitPaste = async () => {
-    if (!paste.trim() || reading) return;
+  const splitPaste = async (): Promise<boolean> => {
+    if (!paste.trim() || reading) return false;
     setReading(true);
     try {
       setFileName("");
-      takeResult(await booksApi.importText(paste));
-    } catch (err) { toastError(bookErrorText(err) || tx("unreadable")); } finally { setReading(false); }
+      const r = await booksApi.importText(paste);
+      if (r?.chapters?.length) { takeResult(r); return true; }
+    } catch { /* fall back to the on-device split below */ } finally { setReading(false); }
+    const local = splitManuscriptText(paste);
+    if (local.chapters.length) { takeResult(local); return true; }
+    toastError(tx("unreadable"));
+    return false;
   };
 
   const move = (i: number, by: -1 | 1) => setChapters((list) => {
@@ -217,9 +264,16 @@ export default function BookPublishScreen() {
   }
 
   const title = step === 1 ? (editing ? tx("editTitle") : tx("newBook")) : step === 2 ? tx("howReadersGet") : tx("fractions");
-  const nextOk = step !== 1 || (!!draft.title.trim() && (!!editing || chapters.length > 0));
   const coverPreview = { title: draft.title || tx("bookTitlePlaceholder"), coverStyle: draft.coverStyle, coverUrl: null, byline: "" };
-  const goNext = () => { if (nextOk) setStep((s) => (Math.min(3, s + 1) as Step)); };
+  const goNext = async () => {
+    if (reading) return;
+    if (step === 1 && !editing && !chapters.length) {
+      if (!paste.trim()) { toastError(tx("needChapters")); return; }
+      if (!(await splitPaste())) return;
+    }
+    if (step === 1 && !draft.title.trim()) { toastError(tx("needTitle")); return; }
+    setStep((s) => (Math.min(3, s + 1) as Step));
+  };
   const goBack = () => (step > 1 ? setStep((s) => (s - 1) as Step) : navigation.canGoBack() ? navigation.goBack() : navigation.navigate(ScreenNames.Books));
 
   const row = (label: string, control: React.ReactNode) => (
@@ -293,7 +347,7 @@ export default function BookPublishScreen() {
                       style={[booksStyles.input, { minHeight: 160 }]}
                     />
                   </View>
-                  <KitButton variant="quiet" label={tx("findChapters")} disabled={reading || !paste.trim()} onPress={splitPaste} style={{ marginTop: 8 }} />
+                  <KitButton variant="quiet" label={tx("findChapters")} disabled={reading || !paste.trim()} onPress={() => { void splitPaste(); }} style={{ marginTop: 8 }} />
                 </>
               ) : null}
             </View>
@@ -392,7 +446,7 @@ export default function BookPublishScreen() {
           return (
             <Pressable key={m} onPress={() => set("mode", m)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ flex: 1 }}>
               <View style={[styles.segmentCell, on && { backgroundColor: c.activeBg }]}>
-                <Text style={{ color: on ? c.activeInk : "#D4D4D8", fontSize: 14, fontWeight: "600" }}>
+                <Text numberOfLines={2} style={{ color: on ? c.activeInk : "#D4D4D8", fontSize: 14, fontWeight: "600", textAlign: "center" }}>
                   {tx(m === "book" ? "modeBook" : m === "serial" ? "modeSerial" : "modeFree")}
                 </Text>
               </View>
@@ -478,8 +532,8 @@ export default function BookPublishScreen() {
         rightContent={step < 3 ? (
           <HeaderButton
             label={tx("next")}
-            disabled={!nextOk}
-            onPress={goNext}
+            disabled={reading}
+            onPress={() => { void goNext(); }}
             icon={<Icon name="ChevronRight" size={20} color={BOOK_INK} />}
           />
         ) : undefined}
@@ -495,16 +549,17 @@ export default function BookPublishScreen() {
         {step === 1 ? step1 : step === 2 ? step2 : step3}
         <View style={{ marginTop: 24, gap: 8 }}>
           {step < 3 ? (
-            <KitButton label={tx("next")} disabled={!nextOk} onPress={goNext} />
+            <KitButton label={tx("next")} disabled={reading} onPress={() => { void goNext(); }} />
           ) : (
             <>
               <KitButton
+                fit
                 label={saving ? tx("publishing", { done: saving.done, total: saving.total }) : editing && editing.status === "published" ? tx("save") : tx("publishBook")}
                 disabled={!!saving}
                 onPress={() => save(true)}
               />
               {!editing || editing.status !== "published" ? (
-                <KitButton variant="quiet" label={tx("saveDraft")} disabled={!!saving} onPress={() => save(false)} />
+                <KitButton fit variant="quiet" label={tx("saveDraft")} disabled={!!saving} onPress={() => save(false)} />
               ) : null}
             </>
           )}
@@ -543,7 +598,7 @@ const styles = StyleSheet.create({
   rowStack: { paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   rowLabel: { color: "#D4D4D8", fontSize: 14, flexShrink: 1 },
   segment: { flexDirection: "row", gap: 4, padding: 4, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth },
-  segmentCell: { height: 36, borderRadius: 8, alignItems: "center", justifyContent: "center" },
+  segmentCell: { minHeight: 36, borderRadius: 8, alignItems: "center", justifyContent: "center", paddingHorizontal: 4, paddingVertical: 4 },
   h1: { color: BOOK_INK, fontSize: 20, fontWeight: "700" },
   split: { flexDirection: "row", height: 36, borderRadius: 8, overflow: "hidden", marginTop: 8 },
   splitCell: { alignItems: "center", justifyContent: "center", paddingHorizontal: 2 },

@@ -71,7 +71,7 @@ it("opens all reactions outside the thumb and leaves the keyboard alone when rep
   const tiles = () => tree.root.findAllByType(Pressable).filter(p => p.props.accessibilityRole === "menuitem");
   expect(tree.root.findAllByType(Modal)).toHaveLength(0);
   expect(tree.root.findByProps({ testID: "thumb" }).findAllByType(Pressable)).toHaveLength(0);
-  expect(tiles()).toHaveLength(10);
+  expect(tiles()).toHaveLength(9);
   expect(tiles().at(-1)!.props.accessibilityLabel).toBe("reactionInfo.labels.dislike, 2");
   act(() => { tiles().at(-1)!.props.onPress(); });
   expect(select).toHaveBeenCalledWith(17, "dislike");

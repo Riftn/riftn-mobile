@@ -3523,11 +3523,11 @@
     "colourful": "Warna-warni",
     "immersive": "Immersive",
     "minimal": "Minimal",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Piksel Kosmik",
     "hazy": "Hazy Nights",
     "swarms": "Swarms",
     "lavalamp": "Lampu Lava",
-    "winter": "Winter Drops",
+    "winter": "Tetes Musim Dingin",
     "war": "Perang",
     "osaka": "Osaka",
     "jungle": "Rimba",
@@ -6485,6 +6485,8 @@
     "requestSeeIt": "Lihat di Bangun"
   },
   "comments": {
+    "daysAgo_one": "{{count}} hari yang lalu",
+    "daysAgo_other": "{{count}} hari yang lalu",
     "attachUploadFailed": "Gagal melampirkan file. Periksa koneksimu dan coba lagi.",
     "reportComment": "Laporkan komentar",
     "reportCommentTitle": "Laporkan komentar ini",
@@ -7485,6 +7487,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 jam",
+      "h12": "12 jam",
+      "d1": "1 hari",
+      "d2": "2 hari",
+      "w1": "1 minggu"
+    },
     "integrity": {
       "totalBudget": "Anggaran total",
       "reputationNotice": "Reputasi mendukung hadiah ini. Pembuat postingan membayar pekerja yang diterima secara langsung; pembayaran direkam setelah konfirmasi transfer.",
@@ -12627,6 +12636,34 @@
       "total": "Tampilkan jumlah halaman total"
     },
     "elements": {
+      "category": {
+        "shapes": "Bentuk",
+        "lines": "Garis",
+        "arrows": "Panah",
+        "frames": "Bingkai",
+        "bubbles": "Balon percakapan",
+        "badges": "Lencana",
+        "stickers": "Stiker"
+      },
+      "preset": {
+        "rectangle": "Persegi panjang",
+        "circle": "Lingkaran",
+        "triangle": "Segitiga",
+        "diamond": "Belah ketupat",
+        "polygon": "Poligon",
+        "star": "Bintang",
+        "heart": "Hati",
+        "cross": "Silang",
+        "line": "Garis",
+        "connector": "Penghubung",
+        "arrow": "Panah",
+        "frame": "Bingkai",
+        "speechBubble": "Balon percakapan",
+        "burst": "Ledakan",
+        "seal": "Segel",
+        "ribbon": "Pita",
+        "sticker": "Stiker"
+      },
       "find": "Cari elemen yang disimpan",
       "hint": "Simpan hingga 20 pilihan teks dan vektor yang dapat digunakan ulang untuk akun ini pada perangkat ini. Grup, format, dan letak halaman relatif tetap. Foto dan video tetap dalam desain aslinya.",
       "insert": "Masukkan elemen",
@@ -17577,5 +17614,13 @@
     "seePost": "Lihat postingan",
     "ok": "OKE",
     "assistantPrompt": "Postingan saya dicoret dari beranda. Bagaimana cara membuat konten yang lebih baik?"
+  },
+  "hiddenAccounts": {
+    "title": "Dibisukan, diblokir, dan tidak tertarik",
+    "desc": "Orang yang kamu bisukan atau blokir, dan yang postingannya lebih jarang kamu lihat",
+    "notInterested": "Tidak tertarik",
+    "notInterestedHint": "Kamu melihat lebih sedikit postingan dari orang-orang ini. Mereka tidak pernah diberi tahu.",
+    "notInterestedEmpty": "Belum ada siapa pun.",
+    "showAgain": "Tampilkan lagi"
   }
 }

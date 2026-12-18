@@ -3450,11 +3450,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Iti noa",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Ngā Pika o te Ātea",
     "hazy": "Pō Kohu",
     "swarms": "Ngā Pōkai",
     "lavalamp": "Rama rangitoto",
-    "winter": "Winter Drops",
+    "winter": "Ngā Pata Hōtoke",
     "war": "Pakanga",
     "osaka": "Osaka",
     "jungle": "Ngahere",
@@ -6440,6 +6440,8 @@
     "requestSeeIt": "Tirohia i runga i te Hanga"
   },
   "comments": {
+    "daysAgo_one": "{{count}} ra i mua",
+    "daysAgo_other": "{{count}} ra i mua",
     "attachUploadFailed": "Kāore i taea te tāpiri i taua kōnae. Tirohia tō hononga, ka ngana anō.",
     "reportComment": "Ngā kōrero pūrongo",
     "reportCommentTitle": "Whakapuaki i tenei korero",
@@ -7440,6 +7442,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 hāora",
+      "h12": "12 hāora",
+      "d1": "1 rā",
+      "d2": "2 rā",
+      "w1": "1 wiki"
+    },
     "integrity": {
       "totalBudget": "Tahua katoa",
       "reputationNotice": "Ko te whakahua e tautoko ana i tenei pakiwaitara. Ka utua e te kaituku mahi te mahi i whakaaetia tika; ka tuhia te utu i muri i te whakamana o te whakawhiti.",
@@ -12487,6 +12496,34 @@
       "total": "Whakaatu te tapeke o ngā whārangi"
     },
     "elements": {
+      "category": {
+        "shapes": "Hanga",
+        "lines": "Ngā rārangi",
+        "arrows": "Ngā pere",
+        "frames": "Ngā anga",
+        "bubbles": "Ngā mirumiru kōrero",
+        "badges": "Ngā tohu",
+        "stickers": "Ngā tapanga"
+      },
+      "preset": {
+        "rectangle": "Tapawhā hāngai",
+        "circle": "Porowhita",
+        "triangle": "Tapatoru",
+        "diamond": "Taimana",
+        "polygon": "Tapamaha",
+        "star": "Whetū",
+        "heart": "Manawa",
+        "cross": "Ripeka",
+        "line": "Rārangi",
+        "connector": "Hononga",
+        "arrow": "Pere",
+        "frame": "Anga",
+        "speechBubble": "Mirumiru kōrero",
+        "burst": "Pahūtanga",
+        "seal": "Hīra",
+        "ribbon": "Rīpene",
+        "sticker": "Tapanga"
+      },
       "find": "Rapua ngā huānga kua tiakina",
       "hint": "Tiakina kia 20 ngā kōwhiringa kupu me te tauira āhuahanga hei whakamahi anō mō tēnei pūkete i runga i tēnei pūrere. Ka puritia ngā rōpū, te whakatakotoranga, me te tūnga whārangi whanaunga. Ka noho ngā whakaahua me ngā ataata ki ō rātou hoahoa taketake.",
       "insert": "Kōkuhu huānga",
@@ -17417,5 +17454,13 @@
     "unavailable": "Kua kore e wātea ēnei kupu waiata.",
     "credit": "Nā @{{author}} ngā kupu waiata",
     "allow": "Whakaaetia ētahi atu kia waihanga, kia whakairi hoki i ngā waiata AI mā ēnei kupu, me te tuku mihi ki a koe."
+  },
+  "hiddenAccounts": {
+    "title": "Kua whakangūngūtia, kua aukatia, kāore e aro",
+    "desc": "Ngā tāngata kua whakangūngūtia, kua aukatia rānei e koe, me te hunga he iti ake ā rātou pou ka kitea e koe",
+    "notInterested": "Kāore au e aro",
+    "notInterestedHint": "He iti ake ngā pou ka kite koe i ēnei tāngata. Kāore rātou e mōhio.",
+    "notInterestedEmpty": "Kāore anō he tangata i konei.",
+    "showAgain": "Whakaaturia anō"
   }
 }

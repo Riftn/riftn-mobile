@@ -3450,11 +3450,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimal",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Sky Pixel Dem",
     "hazy": "Hazy Nights",
     "swarms": "Swarms",
     "lavalamp": "Lava Lamp (same)",
-    "winter": "Winter Drops",
+    "winter": "Cold Season Drop Dem",
     "war": "War",
     "osaka": "Osaka",
     "jungle": "Jungle",
@@ -6429,6 +6429,8 @@
     "requestSeeIt": "See it on Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
     "attachUploadFailed": "We no fit attach dat file. Check your connection come try again.",
     "editPlaceholder": "Change your comment...",
     "reportComment": "Report comment",
@@ -7429,6 +7431,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 hours",
+      "h12": "12 hours",
+      "d1": "1 day",
+      "d2": "2 days",
+      "w1": "1 week"
+    },
     "connectTitle": "Make you connect your wallet",
     "stepOf": "Step {{step}} out of {{total}}",
     "integrity": {
@@ -12449,6 +12458,34 @@
       "title": "Page number and element wey repeat"
     },
     "elements": {
+      "category": {
+        "shapes": "Shapes",
+        "lines": "Lines",
+        "arrows": "Arrows",
+        "frames": "Frames",
+        "bubbles": "Talk bubbles",
+        "badges": "Badges",
+        "stickers": "Stickers"
+      },
+      "preset": {
+        "rectangle": "Rectangle",
+        "circle": "Circle",
+        "triangle": "Triangle",
+        "diamond": "Diamond",
+        "polygon": "Polygon",
+        "star": "Star",
+        "heart": "Heart",
+        "cross": "Cross",
+        "line": "Line",
+        "connector": "Connector",
+        "arrow": "Arrow",
+        "frame": "Frame",
+        "speechBubble": "Talk bubble",
+        "burst": "Burst",
+        "seal": "Seal",
+        "ribbon": "Ribbon",
+        "sticker": "Sticker"
+      },
       "find": "Look for element wey you save",
       "insert": "Put element",
       "inserted": "{{name}} don enter",
@@ -17403,5 +17440,13 @@
     "unavailable": "Dis lyrics no dey available again.",
     "credit": "Lyrics by @{{author}}",
     "allow": "Allow other people make and post AI songs wey get these words, and give you credit."
+  },
+  "hiddenAccounts": {
+    "title": "Muted, blocked and I no dey interested",
+    "desc": "People wey you don mute or block, and the ones wey you dey see less of their post",
+    "notInterested": "I no dey interested",
+    "notInterestedHint": "You go dey see less post from these people. Dem no go ever know.",
+    "notInterestedEmpty": "Nobody dey here yet.",
+    "showAgain": "Show am again"
   }
 }

@@ -3460,11 +3460,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimālisms",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmiskie pikseļi",
     "hazy": "Miglainās naktis",
     "swarms": "Spieti",
     "lavalamp": "Lavas lampa",
-    "winter": "Winter Drops",
+    "winter": "Ziemas lāses",
     "war": "Karš",
     "osaka": "Osaka",
     "jungle": "Džungļi",
@@ -6440,6 +6440,8 @@
     "requestSeeIt": "Skatīt sadaļā Izveidot"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dienu pirms tam",
+    "daysAgo_other": "{{count}} dienas pirms tam",
     "attachUploadFailed": "Neizdevās pievienot failu. Pārbaudi savienojumu un mēģini vēlreiz.",
     "reportComment": "Ziņot par komentāru",
     "reportCommentTitle": "Ziņot par šo komentāru",
@@ -7440,6 +7442,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 stundas",
+      "h12": "12 stundas",
+      "d1": "1 diena",
+      "d2": "2 dienas",
+      "w1": "1 nedēļa"
+    },
     "integrity": {
       "totalBudget": "Kopējais budžets",
       "reputationNotice": "Reputācija atbalsta šo apbalvojumu. Plakāts apmaksā pieņemto darbu tieši; apmaksa tiek reģistrēta pēc pārskaitījuma apstiprināšanas.",
@@ -12487,6 +12496,34 @@
       "total": "Rādīt kopējo lapu skaitu"
     },
     "elements": {
+      "category": {
+        "shapes": "Formas",
+        "lines": "Līnijas",
+        "arrows": "Bultas",
+        "frames": "Rāmji",
+        "bubbles": "Runas burbuļi",
+        "badges": "Nozīmītes",
+        "stickers": "Uzlīmes"
+      },
+      "preset": {
+        "rectangle": "Taisnstūris",
+        "circle": "Aplis",
+        "triangle": "Trijstūris",
+        "diamond": "Rombs",
+        "polygon": "Daudzstūris",
+        "star": "Zvaigzne",
+        "heart": "Sirds",
+        "cross": "Krusts",
+        "line": "Līnija",
+        "connector": "Savienotājs",
+        "arrow": "Bulta",
+        "frame": "Rāmis",
+        "speechBubble": "Runas burbulis",
+        "burst": "Sprādziens",
+        "seal": "Zīmogs",
+        "ribbon": "Lente",
+        "sticker": "Uzlīme"
+      },
       "find": "Atrast saglabātos elementus",
       "hint": "Saglabājiet šajā ierīcē līdz 20 atkārtoti izmantojamām teksta un vektoru atlasēm šim kontam. Tiek saglabātas grupas, formatējums un relatīvais lapas izvietojums. Bildes un videoklipi paliek oriģinālajos dizainos.",
       "insert": "Ievietot elementu",
@@ -17417,5 +17454,13 @@
     "unavailable": "Šie dziesmas vārdi vairs nav pieejami.",
     "credit": "Dziesmas vārdu autors: @{{author}}",
     "allow": "Ļauj citiem veidot un publicēt AI dziesmas ar šiem vārdiem, norādot tevi kā autoru."
+  },
+  "hiddenAccounts": {
+    "title": "Apklusināti, bloķēti un neinteresē",
+    "desc": "Cilvēki, kurus esat apklusinājis vai bloķējis, un tie, kuru ierakstus redzat mazāk",
+    "notInterested": "Neinteresē",
+    "notInterestedHint": "Jūs redzat mazāk šo cilvēku ierakstu. Viņiem par to nekad netiek paziņots.",
+    "notInterestedEmpty": "Šeit vēl neviena nav.",
+    "showAgain": "Rādīt atkal"
   }
 }

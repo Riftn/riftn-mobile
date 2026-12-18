@@ -98,7 +98,7 @@ const isMediaComment = (c: Comment | null): boolean =>
   !!(c?.imageUrl || c?.gifUrl || c?.audioUrl);
 
 /** The quick row, as on web: the faces people use most, 👎 last. */
-const QUICK_REACTIONS: PostReaction[] = ["like", "love", "hot", "lol", "hundred", "sad", "dislike"];
+const QUICK_REACTIONS: PostReaction[] = ["love", "hot", "lol", "hundred", "sad", "dislike"];
 
 const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
   visible,
@@ -178,12 +178,12 @@ const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
   });
   // No reaction row (no react path): keep the plain pair.
   if (!reactions && !isOwnComment) {
-    if (onLike) tiles.push({ key: "like", icon: "ThumbsUp", label: liked ? t("comments.unlike") : t("reactionInfo.labels.like"), onPress: () => run(onLike, 100) });
+    if (onLike) tiles.push({ key: "like", icon: "Heart", label: liked ? t("comments.unlike") : t("reactionInfo.labels.like"), onPress: () => run(onLike, 100) });
     if (onDislike) tiles.push({ key: "dislike", icon: "ThumbsDown", label: disliked ? t("comments.removeDislike") : t("comments.dislike"), onPress: () => run(onDislike, 100) });
   }
   // Own comment: liking would 400 server-side, so the author gets the
   // who-liked list. Un-liking a historical self-like stays possible.
-  if (isOwnComment && liked && onLike) tiles.push({ key: "unlike", icon: "ThumbsUp", label: t("comments.unlike"), onPress: () => run(onLike, 100) });
+  if (isOwnComment && liked && onLike) tiles.push({ key: "unlike", icon: "Heart", label: t("comments.unlike"), onPress: () => run(onLike, 100) });
   if (isOwnComment && onShowLikers) tiles.push({ key: "likers", icon: "Users", label: t("comments.whoLiked"), onPress: () => run(onShowLikers, 100) });
   // Comment Anchor: the author's paid hold at the top of somebody else's thread.
   if (isOwnComment && onAnchor) tiles.push({ key: "anchor", icon: "Anchor", label: t("comments.anchorToTop"), onPress: () => run(onAnchor) });

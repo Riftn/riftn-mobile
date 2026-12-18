@@ -56,7 +56,7 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({ onLogoPress, onMenuPress, onBac
   // Only while this page is in front: a header left mounted under another
   // page would pull the picture to a spot that isn't on screen.
   const ownAvatarRef = useRef<View>(null);
-  const ownAvatarHidden = useOwnAvatarTarget(ownAvatarRef, AVATAR_RADIUS, useIsFocused() && !colourful);
+  const ownAvatarHidden = useOwnAvatarTarget(ownAvatarRef, AVATAR_RADIUS, useIsFocused() && (isSignedIn || !colourful));
 
   const handleNotificationPress = useCallback(() => {
     navigation.navigate(ScreenNames.Notifications);
@@ -97,7 +97,10 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({ onLogoPress, onMenuPress, onBac
           accessibilityLabel={t("common.openMenu")}
           className="w-11 h-11 items-start justify-center"
         >
-          {colourful ? (
+          {/* Colourful keeps the menu icon for guests only: signed in, the
+              user's own picture shows here as on every other theme, so the
+              page never looks signed out. */}
+          {colourful && !isSignedIn ? (
             <Ionicons name="menu-outline" size={27} color={colors.foreground} />
           ) : (
             <View ref={ownAvatarRef} collapsable={false} style={ownAvatarHidden ? { opacity: 0 } : undefined}>

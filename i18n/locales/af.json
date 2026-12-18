@@ -6455,6 +6455,8 @@
     "requestSeeIt": "Sien dit op Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dae gelede",
+    "daysAgo_other": "{{count}} dae gelede",
     "attachUploadFailed": "Kon nie daardie lêer aanheg nie. Gaan jou verbinding na en probeer weer.",
     "reportComment": "Rapporteer kommentaar",
     "reportCommentTitle": "Rapporteer hierdie kommentaar",
@@ -7455,6 +7457,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 uur",
+      "h12": "12 uur",
+      "d1": "1 dag",
+      "d2": "2 dae",
+      "w1": "1 week"
+    },
     "integrity": {
       "totalBudget": "Totale begroting",
       "reputationNotice": "Reputasie ondersteun hierdie bounty. Die plakkaat betaal aanvaarde werk direk; betaling word aangeteken nadat die oordrag bevestig is.",
@@ -12602,6 +12611,34 @@
       "total": "Toon totale bladsye"
     },
     "elements": {
+      "category": {
+        "shapes": "Vorms",
+        "lines": "Lyne",
+        "arrows": "Pyle",
+        "frames": "Rame",
+        "bubbles": "Spraakborrels",
+        "badges": "Kentekens",
+        "stickers": "Plakkers"
+      },
+      "preset": {
+        "rectangle": "Reghoek",
+        "circle": "Sirkel",
+        "triangle": "Driehoek",
+        "diamond": "Ruit",
+        "polygon": "Veelhoek",
+        "star": "Ster",
+        "heart": "Hart",
+        "cross": "Kruis",
+        "line": "Lyn",
+        "connector": "Verbinder",
+        "arrow": "Pyl",
+        "frame": "Raam",
+        "speechBubble": "Spraakborrel",
+        "burst": "Ontploffing",
+        "seal": "Seël",
+        "ribbon": "Lint",
+        "sticker": "Plakker"
+      },
       "find": "Vind opgeslaan elemente",
       "hint": "Sla tot 20 herhaalbare teks- en vektorkeuse op vir hierdie rekening op hierdie toestel. Groepe, formatering en relatiewe bladsyposisie word behou. Foto's en video's bly in hul oorspronklike ontwerpe.",
       "insert": "Inskryf element",
@@ -17665,5 +17702,13 @@
     "seePost": "Sien plasing",
     "ok": "OK",
     "assistantPrompt": "My plasing is van die tuisvoer afgestem. Hoe kan ek beter inhoud maak?"
+  },
+  "hiddenAccounts": {
+    "title": "Gedemp, geblokkeer en nie geïnteresseerd nie",
+    "desc": "Mense wat jy gedemp of geblokkeer het, en dié van wie jy minder plasings sien",
+    "notInterested": "Nie geïnteresseerd nie",
+    "notInterestedHint": "Jy sien minder plasings van hierdie mense. Hulle word nooit vertel nie.",
+    "notInterestedEmpty": "Nog niemand hier nie.",
+    "showAgain": "Wys weer"
   }
 }

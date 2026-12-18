@@ -231,6 +231,7 @@ export function KitButton({
   icon,
   gradient,
   style,
+  fit,
 }: {
   label: string;
   onPress?: () => void;
@@ -239,6 +240,8 @@ export function KitButton({
   icon?: React.ReactNode;
   gradient?: readonly [string, string];
   style?: StyleProp<ViewStyle>;
+  /** Keep a long label inside the button: it shrinks to two lines and the button grows, instead of spilling over its neighbours. */
+  fit?: boolean;
 }) {
   const c = useKitColors();
   const primary = variant === "primary";
@@ -258,12 +261,13 @@ export function KitButton({
             : { backgroundColor: c.chipBg, borderWidth: 1, borderColor: c.hairline },
           !c.flat && (!c.scroller || primary) && c.primaryMaterial,
           c.scroller && { height: undefined, minHeight: 44, paddingVertical: 9 },
+          fit && { height: undefined, minHeight: c.scroller ? 44 : 42, paddingVertical: 6, paddingHorizontal: 10 },
           { borderRadius: c.isMinimal || c.cardMaterial?.borderRadius === 0 ? 0 : 10 },
         ]}
       >
         {gradient && <LinearGradient pointerEvents="none" colors={gradient} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[StyleSheet.absoluteFill, { borderRadius: 10 }]} />}
         {icon ?? null}
-        <Text style={[styles.buttonLabel, c.scroller && { flexShrink: 1, textAlign: "center" }, { color: gradient || (c.scroller && !primary) ? '#FFFFFF' : c.primaryMaterial ? c.primaryInk : primary ? '#0B0B0C' : '#FFFFFF' }]}>{label}</Text>
+        <Text numberOfLines={fit ? 2 : undefined} style={[styles.buttonLabel, (c.scroller || fit) && { flexShrink: 1, textAlign: "center" }, { color: gradient || (c.scroller && !primary) ? '#FFFFFF' : c.primaryMaterial ? c.primaryInk : primary ? '#0B0B0C' : '#FFFFFF' }]}>{label}</Text>
       </View>
     </Pressable>
   );

@@ -3454,11 +3454,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Simpul",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Sky Pixel Dem",
     "hazy": "Hazy Night dem",
     "swarms": "Swarm dem",
     "lavalamp": "Lava Lamp",
-    "winter": "Winter Drops",
+    "winter": "Cold Season Drop Dem",
     "war": "War",
     "osaka": "Osaka",
     "jungle": "Jungle",
@@ -6439,6 +6439,8 @@
     "requestSeeIt": "See am for Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
     "attachUploadFailed": "We no fit attach dat file. Check ya connection an try again.",
     "reportComment": "Report di comment",
     "reportCommentTitle": "Report dis comment",
@@ -7439,6 +7441,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 awa",
+      "h12": "12 awa",
+      "d1": "1 dey",
+      "d2": "2 dey",
+      "w1": "1 wik"
+    },
     "subtitle": "Post bounty or hunt one down. Pay in Riftn token or USDC.",
     "integrity": {
       "totalBudget": "Ol budget",
@@ -12460,6 +12469,34 @@
       "total": "Show total paja"
     },
     "elements": {
+      "category": {
+        "shapes": "Shapes",
+        "lines": "Lines",
+        "arrows": "Arrows",
+        "frames": "Frames",
+        "bubbles": "Tok bubbles",
+        "badges": "Badges",
+        "stickers": "Stickers"
+      },
+      "preset": {
+        "rectangle": "Rectangle",
+        "circle": "Circle",
+        "triangle": "Triangle",
+        "diamond": "Diamond",
+        "polygon": "Polygon",
+        "star": "Star",
+        "heart": "Heart",
+        "cross": "Cross",
+        "line": "Line",
+        "connector": "Connector",
+        "arrow": "Arrow",
+        "frame": "Frame",
+        "speechBubble": "Tok bubble",
+        "burst": "Burst",
+        "seal": "Seal",
+        "ribbon": "Ribbon",
+        "sticker": "Sticker"
+      },
       "find": "Find element we de save",
       "hint": "Save up to 20 element we de reuse for dis account for dis device. Group, format, an relative paja placement de keep. Foto an video de stay for original design dem.",
       "insert": "Put element",
@@ -17412,5 +17449,13 @@
     "unavailable": "These lyrics no dey available again.",
     "credit": "Lyrics na for @{{author}}",
     "allow": "Allow oda people to make and post AI songs with these words, and give you credit."
+  },
+  "hiddenAccounts": {
+    "title": "Muted, blocked and a no di interested",
+    "desc": "People weh you don mute or block, and the ones weh you di see small of their post",
+    "notInterested": "A no di interested",
+    "notInterestedHint": "You go di see small post from these people. Dem no go ever know.",
+    "notInterestedEmpty": "Nobody dey here yet.",
+    "showAgain": "Show am again"
   }
 }

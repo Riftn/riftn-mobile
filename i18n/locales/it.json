@@ -3523,11 +3523,11 @@
     "colourful": "Colorato",
     "immersive": "Immersive",
     "minimal": "Minimale",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pixel Cosmici",
     "hazy": "Notti Nebbiose",
     "swarms": "Sciami",
     "lavalamp": "Lampada di lava",
-    "winter": "Winter Drops",
+    "winter": "Gocce d'Inverno",
     "war": "Guerra",
     "osaka": "Osaka",
     "jungle": "Giungla",
@@ -6486,6 +6486,8 @@
     "requestSeeIt": "Vedilo in Costruisci"
   },
   "comments": {
+    "daysAgo_one": "{{count}} giorno fa",
+    "daysAgo_other": "{{count}} giorni fa",
     "attachUploadFailed": "Impossibile allegare il file. Controlla la connessione e riprova.",
     "reportComment": "Commento report",
     "reportCommentTitle": "Segnala questo commento",
@@ -7486,6 +7488,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 ore",
+      "h12": "12 ore",
+      "d1": "1 giorno",
+      "d2": "2 giorni",
+      "w1": "1 settimana"
+    },
     "integrity": {
       "totalBudget": "Budget totale",
       "reputationNotice": "La reputazione di questo bando. Il poster paga il lavoro accettato direttamente; il pagamento viene registrato dopo la conferma del trasferimento.",
@@ -12630,6 +12639,34 @@
       "total": "Mostra pagine totali"
     },
     "elements": {
+      "category": {
+        "shapes": "Forme",
+        "lines": "Linee",
+        "arrows": "Frecce",
+        "frames": "Cornici",
+        "bubbles": "Fumetti",
+        "badges": "Badge",
+        "stickers": "Adesivi"
+      },
+      "preset": {
+        "rectangle": "Rettangolo",
+        "circle": "Cerchio",
+        "triangle": "Triangolo",
+        "diamond": "Rombo",
+        "polygon": "Poligono",
+        "star": "Stella",
+        "heart": "Cuore",
+        "cross": "Croce",
+        "line": "Linea",
+        "connector": "Connettore",
+        "arrow": "Freccia",
+        "frame": "Cornice",
+        "speechBubble": "Fumetto",
+        "burst": "Esplosione",
+        "seal": "Sigillo",
+        "ribbon": "Nastro",
+        "sticker": "Adesivo"
+      },
       "find": "Trova elementi salvati",
       "hint": "Salva fino a 20 selezioni di testo e vettoriali riutilizzabili per questo account su questo dispositivo. I gruppi, la formattazione e il relativo posizionamento della pagina vengono mantenuti. Le foto e i video rimangono nei loro design originali.",
       "insert": "Inserisci elemento",
@@ -17580,5 +17617,13 @@
     "seePost": "Vedi post",
     "ok": "OK",
     "assistantPrompt": "Il mio post è stato rimosso dal feed principale. Come posso creare contenuti migliori?"
+  },
+  "hiddenAccounts": {
+    "title": "Silenziati, bloccati e non mi interessa",
+    "desc": "Persone che hai silenziato o bloccato, e quelle di cui vedi meno post",
+    "notInterested": "Non mi interessa",
+    "notInterestedHint": "Vedi meno post di queste persone. Non viene mai detto loro.",
+    "notInterestedEmpty": "Ancora nessuno qui.",
+    "showAgain": "Mostra di nuovo"
   }
 }

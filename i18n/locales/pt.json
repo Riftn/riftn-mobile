@@ -3397,11 +3397,11 @@
     "colourful": "Colorido",
     "immersive": "Immersive",
     "minimal": "Minimalista",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pixels Cósmicos",
     "hazy": "Noites Nebulosas",
     "swarms": "Enxames",
     "lavalamp": "Lâmpada de lava",
-    "winter": "Winter Drops",
+    "winter": "Gotas de Inverno",
     "war": "Guerra",
     "osaka": "Osaka",
     "jungle": "Selva",
@@ -6370,6 +6370,8 @@
     "requestSeeIt": "Ver em Construir"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dia atrás",
+    "daysAgo_other": "{{count}} dias atrás",
     "attachUploadFailed": "Não foi possível anexar o arquivo. Verifique sua conexão e tente de novo.",
     "reportComment": "Denunciar comentário",
     "reportCommentTitle": "Denunciar este comentário",
@@ -7374,6 +7376,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 horas",
+      "h12": "12 horas",
+      "d1": "1 dia",
+      "d2": "2 dias",
+      "w1": "1 semana"
+    },
     "integrity": {
       "totalBudget": "Orçamento total",
       "reputationNotice": "A reputação respalda essa recompensa. O postador paga o trabalho aceito diretamente; o pagamento é registrado após a confirmação do transferência.",
@@ -12507,6 +12516,34 @@
       "total": "Mostrar total de páginas"
     },
     "elements": {
+      "category": {
+        "shapes": "Formas",
+        "lines": "Linhas",
+        "arrows": "Setas",
+        "frames": "Molduras",
+        "bubbles": "Balões de fala",
+        "badges": "Emblemas",
+        "stickers": "Adesivos"
+      },
+      "preset": {
+        "rectangle": "Retângulo",
+        "circle": "Círculo",
+        "triangle": "Triângulo",
+        "diamond": "Losango",
+        "polygon": "Polígono",
+        "star": "Estrela",
+        "heart": "Coração",
+        "cross": "Cruz",
+        "line": "Linha",
+        "connector": "Conector",
+        "arrow": "Seta",
+        "frame": "Moldura",
+        "speechBubble": "Balão de fala",
+        "burst": "Explosão",
+        "seal": "Selo",
+        "ribbon": "Faixa",
+        "sticker": "Adesivo"
+      },
       "find": "Encontrar elementos guardados",
       "hint": "Salve até 20 seleções de texto e vetores reutilizáveis para esta conta neste dispositivo. Grupos, formatação e posicionamento relativo da página são mantidos. Fotos e vídeos permanecem nos designs originais.",
       "insert": "Inserir elemento",
@@ -17457,5 +17494,13 @@
     "seePost": "Ver publicação",
     "ok": "OK",
     "assistantPrompt": "Minha publicação foi removida do feed da página inicial. Como posso criar conteúdo melhor?"
+  },
+  "hiddenAccounts": {
+    "title": "Silenciados, bloqueados e sem interesse",
+    "desc": "Pessoas que você silenciou ou bloqueou, e aquelas de quem vê menos publicações",
+    "notInterested": "Não tenho interesse",
+    "notInterestedHint": "Você vê menos publicações dessas pessoas. Elas nunca são avisadas.",
+    "notInterestedEmpty": "Ninguém aqui ainda.",
+    "showAgain": "Mostrar de novo"
   }
 }
