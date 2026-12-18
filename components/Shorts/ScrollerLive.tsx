@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Animated, BackHandler, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -18,6 +19,7 @@ import LiveLoadingPoster from "../LiveViewer/LiveLoadingPoster";
 import Icon from "../ui/Icon";
 
 type Room = { streamId: string; tokenId?: number; poster?: string };
+const RoomList = Animated.FlatList as unknown as typeof FlatList;
 
 export function ScrollerRoom({ room, active, height, preview, onClose }: {
   room: Room; active: boolean; height: number; preview?: boolean; onClose: () => void;
@@ -61,14 +63,17 @@ export default function ScrollerLive({ active, onClose }: { active: boolean; onC
   // Keep the picture centred in the visible part of the room during the
   // first swipe. The video surface stays mounted at its full playback size.
   const scrollY = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    scrollY.setValue(0);
-    if (!height || !list.current) return;
-    const binding = Animated.attachNativeEvent(list.current.getNativeScrollRef(), "onScroll", [
-      { nativeEvent: { contentOffset: { y: scrollY } } },
-    ]);
-    return () => binding.detach();
-  }, [height, scrollY]);
+  useEffect(() => { scrollY.setValue(0); }, [height, scrollY]);
+  const trackRoom = useMemo(() => Animated.event(
+    [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+    {
+      useNativeDriver: true,
+      listener: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        offset.current = event.nativeEvent.contentOffset.y;
+        setIndex(Math.max(0, Math.round((offset.current - intro) / Math.max(1, height))));
+      },
+    },
+  ), [height, intro, scrollY]);
   const lift = useMemo(() => scrollY.interpolate({
     inputRange: [0, Math.max(1, intro)], outputRange: [-intro / 2, 0], extrapolate: "clamp",
   }), [scrollY, intro]);
@@ -89,7 +94,7 @@ export default function ScrollerLive({ active, onClose }: { active: boolean; onC
       const next = e.nativeEvent.layout.height;
       if (next !== height) { setHeight(next); setIndex(0); setExpanded(false); offset.current = 0; }
     }}>
-      {height > 0 && <FlatList<Room>
+      {height > 0 && <RoomList<Room>
         key={height}
         ref={list}
         data={visibleRooms}
@@ -102,10 +107,7 @@ export default function ScrollerLive({ active, onClose }: { active: boolean; onC
         initialNumToRender={2}
         windowSize={5}
         getItemLayout={(_, i) => ({ index: i, length: height, offset: intro + height * i })}
-        onScroll={e => {
-          offset.current = e.nativeEvent.contentOffset.y;
-          setIndex(Math.max(0, Math.round((offset.current - intro) / height)));
-        }}
+        onScroll={trackRoom}
         onTouchStart={() => settle(offset.current)}
         onScrollEndDrag={e => settle(e.nativeEvent.contentOffset.y)}
         onMomentumScrollEnd={e => settle(e.nativeEvent.contentOffset.y)}
