@@ -15022,6 +15022,8 @@
     "approveClaim": "Approve",
     "declineClaim": "Decline",
     "claimDeclined": "Claim declined",
+    "cancelClaim": "Cancel",
+    "claimCancelled": "Claim cancelled",
     "claimApproved": "Approved. The fractions are on their way.",
     "waitingOnOwner": "Waiting on the owner",
     "freeClaim": "Free claim",
