@@ -251,7 +251,7 @@ function JackpotTree({ tree, winner, me, emptyText, title }: {
                       const { locationX, locationY } = nativeEvent;
                       let nearest = -1;
                       let distance = Math.max(size, 20 / rest.zoom);
-                      points.forEach(([x, y], i) => {
+                      points.forEach(([x, y]: readonly [number, number], i: number) => {
                         const d = Math.hypot(locationX - x * width / 100, locationY - y * height / 100);
                         if (d < distance) { nearest = i; distance = d; }
                       });
