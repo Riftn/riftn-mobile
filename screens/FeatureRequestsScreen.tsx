@@ -1297,6 +1297,7 @@ function FeatureRequestsBoard() {
   const showListError = tab === "shipped" ? shipped.isLoadingError : isError;
 
   const [office, setOffice] = useState(false);
+  const [officeReady, setOfficeReady] = useState(false);
   const [recipient, setRecipient] = useState("");
   const receiveDraft = React.useRef<((text: string) => boolean) | null>(null);
   const [officeText, setOfficeText] = useState("");
@@ -1316,6 +1317,7 @@ function FeatureRequestsBoard() {
   const closeOffice = () => {
     stopReading();
     setOffice(false);
+    setOfficeReady(false);
     setRecipient("");
     setOfficeText("");
   };
@@ -1428,16 +1430,22 @@ function FeatureRequestsBoard() {
           </Pressable>
           {office && <NightOfficeModal visible onRequestClose={closeOffice} animationType="slide">
             <View style={{flex:1, backgroundColor:"#07141e",paddingTop:insets.top,paddingBottom:insets.bottom}}>
-              <Pressable accessibilityRole="button" onPress={closeOffice} style={{padding:12}}>
+              {!officeReady && <Pressable accessibilityRole="button" onPress={closeOffice} style={{padding:12}}>
                 <Text style={{color:"#fff"}}>{t("hq.return","Back to Build")}</Text>
-              </Pressable>
+              </Pressable>}
               <NightOffice ref={officeView} source={{uri:"https://riftn.com/build?hq=app"}}
                 style={{flex:1,backgroundColor:"#07141e"}} startInLoadingState
+                overScrollMode="never" bounces={false} scrollEnabled={true}
+                onError={() => setOfficeReady(false)}
+                renderLoading={() => <View style={[StyleSheet.absoluteFill, {backgroundColor:"#07141e",justifyContent:"center",alignItems:"center"}]}>
+                  <ActivityIndicator color="#90f6e5" size="large" />
+                  <Text style={{color:"white",marginTop:16,fontWeight:"600"}}>{t("hq.short", "HQ")}</Text>
+                </View>}
                 originWhitelist={["https://riftn.com"]}
                 onShouldStartLoadWithRequest={({url}) => url === "https://riftn.com/build?hq=app" || url === "about:blank"}
                 onMessage={({nativeEvent:{url,data}}) => {
                   if (!url.startsWith("https://riftn.com/build?") || typeof data !== "string") return;
-                  if (data === "hq:walk") { stopReading(); setRecipient(""); return; }
+                  if (data === "hq:walk") { setOfficeReady(true); stopReading(); setRecipient(""); return; }
                   if (data.startsWith("{") && data.length < 3500 && requestId.current) {
                     try {
                       const event = JSON.parse(data);
