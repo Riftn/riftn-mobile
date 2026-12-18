@@ -38,6 +38,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import Icon from "../ui/Icon";
+import ConfirmModal from "../common/ConfirmModal";
 import MentionSuggestions from "../common/MentionSuggestions";
 import { DarkRoomProvider, useAppTheme } from "../../context/ThemeContext";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
@@ -46,7 +47,7 @@ import { toastError, toastInfo, toastSuccess } from "../../libs/toast";
 import { formatCount } from "../../libs/format-count";
 import { mentionSearch, type MentionUser } from "../../services/mention.service";
 import { getCloseFriends, getStoryShelf, setCloseFriends as saveCloseFriends, STORY_LIFETIMES, type StoryAudience, type StoryLifetime } from "../../services/stories.service";
-import type { StoryRemixSource } from "../../store/stories.store";
+import { setCreatorBackGuard, type StoryRemixSource } from "../../store/stories.store";
 import { CAPTION_FONTS, captionFonts, captionFontStyle } from "./caption-fonts";
 import { shareMoment } from "./story-upload";
 import { loadPostMoment, PostMomentError, type PostMomentDetails } from "./post-moment";
@@ -81,7 +82,7 @@ const compose = optionalSkia(() => require("./story-compose") as typeof import("
 const PhotoPreview = optionalSkia(() => (require("./StoryPhotoPreview") as typeof import("./StoryPhotoPreview")).default);
 const FilterLayer = optionalSkia(() => (require("./MadeFilterLayer") as typeof import("./MadeFilterLayer")).default);
 
-export default function StoryCreator({ onClose, remixSource, postTokenId, filter }: { onClose: () => void; remixSource?: StoryRemixSource; postTokenId?: number; filter?: MadeFilter }) {
+export default function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex, filter }: { onClose: () => void; remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number; filter?: MadeFilter }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [picked, setPicked] = useState<Picked | null>(null);
@@ -93,14 +94,13 @@ export default function StoryCreator({ onClose, remixSource, postTokenId, filter
   });
   const remixLabel = remixSource
     ? t("stories.remixing", { name: remixSource.name, defaultValue: "Remixing {{name}}'s moment" })
-    : postTokenId != null ? t("stories.fromAPost", { defaultValue: "From a post" })
-      : filter ? t("madeFilters.using", { name: filter.name, defaultValue: "Using the {{name}} filter" }) : undefined;
+    : filter ? t("madeFilters.using", { name: filter.name, defaultValue: "Using the {{name}} filter" }) : undefined;
 
   // "Share to Moment": start in the editor with the post already in it.
   React.useEffect(() => {
     if (postTokenId == null) return;
     let alive = true;
-    loadPostMoment(postTokenId)
+    loadPostMoment(postTokenId, postImageIndex)
       .then((m) => { if (alive) setPicked(m); })
       .catch((err) => {
         if (!alive) return;
@@ -152,11 +152,21 @@ export default function StoryCreator({ onClose, remixSource, postTokenId, filter
     [t],
   );
 
+  // Shared from a post: the post is the whole draft, so Back (and the system
+  // back) asks before throwing the moment away instead of closing outright.
+  const fromPost = picked?.postTokenId != null;
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  React.useEffect(() => {
+    if (!fromPost) return;
+    setCreatorBackGuard(() => setConfirmDiscard(true));
+    return () => setCreatorBackGuard(null);
+  }, [fromPost]);
+
   return (
     <DarkRoomProvider>
       <View className="dark-surface" style={styles.root}>
         {picked ? (
-          <Editor picked={picked} onBack={() => (picked.postTokenId != null ? onClose() : setPicked(null))} onClose={onClose} remixSourceId={remixSource?.id} remixLabel={remixSource || postTokenId != null ? remixLabel : undefined} initialFilter={filter} customLifetime={!!storyCapabilities?.supportsCustomLifetime} customAudience={!!storyCapabilities?.supportsCustomAudience} customPhotoDuration={!!storyCapabilities?.supportsPhotoDuration} />
+          <Editor picked={picked} onBack={() => (fromPost ? setConfirmDiscard(true) : setPicked(null))} onClose={onClose} showClose={!fromPost} remixSourceId={remixSource?.id} remixLabel={remixSource ? remixLabel : undefined} initialFilter={filter} customLifetime={!!storyCapabilities?.supportsCustomLifetime} customAudience={!!storyCapabilities?.supportsCustomAudience} customPhotoDuration={!!storyCapabilities?.supportsPhotoDuration} />
         ) : postTokenId != null ? (
           <View style={[styles.root, { alignItems: "center", justifyContent: "center" }]}>
             <ActivityIndicator color="#fff" accessibilityRole="progressbar" accessibilityLabel={t("common.loading", { defaultValue: "Loading" })} />
@@ -167,6 +177,15 @@ export default function StoryCreator({ onClose, remixSource, postTokenId, filter
         ) : (
           <CameraStart onClose={onClose} remixLabel={remixLabel} onPick={(from) => void take(from)} onPhoto={setPicked} />
         )}
+        <ConfirmModal
+          visible={confirmDiscard}
+          title={t("composerKit.discardMoment", { defaultValue: "Discard this moment?" })}
+          confirmText={t("painting.discard", { defaultValue: "Discard" })}
+          cancelText={t("profile.ownerQueue.keepEditing", { defaultValue: "Keep editing" })}
+          confirmKind="danger"
+          onConfirm={() => { setConfirmDiscard(false); onClose(); }}
+          onCancel={() => setConfirmDiscard(false)}
+        />
       </View>
     </DarkRoomProvider>
   );
@@ -288,11 +307,13 @@ function CameraStart({ onClose, remixLabel, onPick, onPhoto }: {
   );
 }
 
-function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLifetime, customAudience, customPhotoDuration, initialFilter }: {
+function Editor({ picked, onBack, onClose, showClose = true, remixSourceId, remixLabel, customLifetime, customAudience, customPhotoDuration, initialFilter }: {
   picked: Picked;
   initialFilter?: MadeFilter;
   onBack: () => void;
   onClose: () => void;
+  /** Off for a moment shared from a post: Back is the only way out there. */
+  showClose?: boolean;
   remixSourceId?: string;
   remixLabel?: string;
   customLifetime: boolean;
@@ -579,11 +600,13 @@ function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLife
           <TouchableOpacity className="dark-surface" onPress={onBack} style={[styles.iconBtn, styles.darkGlass]} accessibilityLabel={t("stories.back", { defaultValue: "Back" })}>
             <Icon name="ChevronLeft" size={22} color="#fff" />
           </TouchableOpacity>
-          <TouchableOpacity onPress={onClose} style={styles.dismissBtn} accessibilityRole="button" accessibilityLabel={t("common.close", { defaultValue: "Close" })}>
-            <View style={[styles.iconBtn, styles.closeBtn]}>
-              <Icon name="X" size={22} color="#fff" />
-            </View>
-          </TouchableOpacity>
+          {showClose ? (
+            <TouchableOpacity onPress={onClose} style={styles.dismissBtn} accessibilityRole="button" accessibilityLabel={t("common.close", { defaultValue: "Close" })}>
+              <View style={[styles.iconBtn, styles.closeBtn]}>
+                <Icon name="X" size={22} color="#fff" />
+              </View>
+            </TouchableOpacity>
+          ) : null}
           <View style={{ flex: 1 }}>
             {remixLabel ? <Text style={styles.remixLabel} numberOfLines={1}>{remixLabel}</Text> : null}
           </View>

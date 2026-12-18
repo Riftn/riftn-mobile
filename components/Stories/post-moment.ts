@@ -120,7 +120,8 @@ const mediaUrl = (path: string) => (/^https?:\/\//i.test(path) ? path : buildCdn
   path.replace(/^\/+/, "").replace(/^streams\/video\/(\d+)$/, "videos/$1").replace(/^(videos\/\d+)$/, "$1.mp4"),
 ));
 
-export async function loadPostMoment(tokenId: number): Promise<PostMomentMedia> {
+/** `imageIndex`: the picture a multi-photo post was swiped to when it was shared. */
+export async function loadPostMoment(tokenId: number, imageIndex = 0): Promise<PostMomentMedia> {
   const post: any = await getNFT(tokenId).then((r) => r.result).catch(() => null);
   if (!post) throw new PostMomentError("load");
   if (isGatedPost(post)) throw new PostMomentError("gated");
@@ -152,7 +153,9 @@ export async function loadPostMoment(tokenId: number): Promise<PostMomentMedia> 
     return { ...result.media, ...(result.size ?? { width: 1080, height: 1920 }), details };
   }
   // Photo posts' files live under feed-images/{filename}; the API's nfts/images/... path 403s.
-  const listed = Array.isArray(post.imageUrls) && typeof post.imageUrls[0] === "string" ? String(post.imageUrls[0]) : "";
+  const urls: unknown[] = Array.isArray(post.imageUrls) ? post.imageUrls : [];
+  const at = Math.max(0, Math.min(Math.floor(imageIndex) || 0, urls.length - 1));
+  const listed = typeof urls[at] === "string" ? String(urls[at]) : typeof urls[0] === "string" ? String(urls[0]) : "";
   const image = listed
     ? (/^https?:\/\//i.test(listed) ? listed : `feed-images/${listed.split("/").pop()}`)
     : PHOTO_TYPES.has(type) && post.imageUrl ? String(post.imageUrl) : "";

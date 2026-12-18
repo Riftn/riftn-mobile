@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "કલાક", "days": "દિવસ", "discardMoment": "આ ક્ષણ રદ કરીએ?"},
   "chatBubble": {
     "title": "બબલનો રંગ",
     "allTitle": "બધી ચેટ માટે બબલનો રંગ",

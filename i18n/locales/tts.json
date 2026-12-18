@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "ชั่วโมง", "days": "มื้อ", "discardMoment": "ถิ่มโมเมนต์นี้บ่?"},
   "chatBubble": {
     "title": "สีบับเบิล",
     "allTitle": "สีบับเบิลสำหรับทุกแชท",

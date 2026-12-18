@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Godziny", "days": "Dni", "discardMoment": "Odrzucić tę chwilę?"},
   "chatBubble": {
     "title": "Kolor dymka",
     "allTitle": "Kolor dymka we wszystkich czatach",
