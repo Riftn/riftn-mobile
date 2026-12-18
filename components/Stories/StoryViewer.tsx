@@ -899,12 +899,10 @@ export default function StoryViewer({
             )}
             {!own ? (
               <Pressable onPress={toggleLike} style={styles.key} accessibilityRole="button" accessibilityLabel={t("stories.like", { defaultValue: "Like" })} accessibilityState={{ selected: isLiked }}>
-                <ChromeFill glass radius={12} />
                 <MomentHeart size={22} filled={isLiked} />
               </Pressable>
             ) : null}
             <Pressable onPress={() => setSheet("comments")} style={styles.key} accessibilityRole="button" accessibilityLabel={t("stories.comments", { defaultValue: "Comments" })}>
-              <ChromeFill glass radius={12} />
               <MomentComment size={22} />
               {(item.commentCount ?? 0) > 0 ? (
                 <View style={styles.countBadge} pointerEvents="none">
@@ -929,7 +927,6 @@ export default function StoryViewer({
               </Pressable>
             ) : shareable ? (
               <Pressable onPress={() => setSheet("share")} style={styles.key} accessibilityRole="button" accessibilityLabel={t("stories.share", { defaultValue: "Share" })}>
-                <ChromeFill glass radius={12} />
                 <MomentShare size={22} />
               </Pressable>
             ) : null}
@@ -1240,8 +1237,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.28)",
   },
   sendDisabled: { opacity: 0.45 },
   sendPending: { opacity: 0.85 },

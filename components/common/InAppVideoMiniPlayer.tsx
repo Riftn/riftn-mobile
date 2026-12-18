@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import Icon from '../ui/Icon';
+import { MediaControlIcon } from './MediaControlGlyph';
 import { KeepDarkScope } from '../../libs/jsx/tone';
 import { useUser } from '../../context/AuthContext';
 import { requestAudioFocus, releaseAudioFocus } from '../../libs/audioFocus';
@@ -134,15 +134,15 @@ function MiniPlayer({ entry, bounds }: { entry: InAppVideoMini; bounds: MiniRect
           onPress={() => {
             if (entry.player.playing) { entry.session.userPaused = true; stop(); }
             else { entry.session.userPaused = false; requestAudioFocus(stop); entry.player.play(); }
-          }} style={styles.control}><Icon name={playing ? 'Pause' : 'Play'} size={18} color="#FFFFFF" /></Pressable>
+          }} style={styles.control}><MediaControlIcon name={playing ? 'Pause' : 'Play'} size={18} /></Pressable>
         {pipSupported && firstFrame && (
           <Pressable accessibilityRole="button" accessibilityLabel={t('player.pictureInPicture')}
             onPress={() => {
               void viewRef.current?.startPictureInPicture().catch(() => toastInfo(t('player.pipUnavailable')));
-            }} style={styles.control}><Icon name="PictureInPicture2" size={18} color="#FFFFFF" /></Pressable>
+            }} style={styles.control}><MediaControlIcon name="PictureInPicture2" size={18} /></Pressable>
         )}
         <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')}
-          onPress={closeInAppVideoMini} style={styles.control}><Icon name="X" size={18} color="#FFFFFF" /></Pressable>
+          onPress={closeInAppVideoMini} style={styles.control}><MediaControlIcon name="X" size={18} /></Pressable>
       </View>
     </Animated.View>
   </KeepDarkScope>;
@@ -151,5 +151,5 @@ function MiniPlayer({ entry, bounds }: { entry: InAppVideoMini; bounds: MiniRect
 const styles = StyleSheet.create({
   mini: { position: 'absolute', backgroundColor: '#000000', borderRadius: 10, overflow: 'hidden', zIndex: 9000, elevation: 12 },
   controls: { position: 'absolute', top: 2, right: 2, flexDirection: 'row', gap: 2 },
-  control: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 8 },
+  control: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
 });
