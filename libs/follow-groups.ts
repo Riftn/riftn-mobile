@@ -149,6 +149,20 @@ export function useFollowGroups(walletAddress?: string | null) {
     }));
   }, [read, wallet]);
 
+  /** Put several people on a list at once (already there = unchanged). */
+  const addMembers = useCallback((id: string, addresses: string[]) => {
+    if (!wallet) return;
+    const add = addresses.map((a) => a.toLowerCase());
+    commit(wallet, read().map((g) => (g.id === id ? { ...g, members: Array.from(new Set([...g.members, ...add])) } : g)));
+  }, [read, wallet]);
+
+  /** Take several people off a list at once. Never unfollows anyone. */
+  const removeMembers = useCallback((id: string, addresses: string[]) => {
+    if (!wallet) return;
+    const drop = new Set(addresses.map((a) => a.toLowerCase()));
+    commit(wallet, read().map((g) => (g.id === id ? { ...g, members: g.members.filter((m) => !drop.has(m)) } : g)));
+  }, [read, wallet]);
+
   /** Favorites is made on the first star. Returns the new state, or null when full. */
   const toggleFavorite = useCallback((address: string): boolean | null => {
     if (!wallet) return null;
@@ -178,5 +192,5 @@ export function useFollowGroups(walletAddress?: string | null) {
     commit(wallet, list);
   }, [read, wallet]);
 
-  return { groups, createGroup, renameGroup, deleteGroup, toggleMember, toggleFavorite, moveGroup };
+  return { groups, createGroup, renameGroup, deleteGroup, toggleMember, addMembers, removeMembers, toggleFavorite, moveGroup };
 }

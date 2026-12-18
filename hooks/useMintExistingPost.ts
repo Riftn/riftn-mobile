@@ -59,6 +59,11 @@ export function useMintExistingPost() {
         if (Number((sig as any)?.chainId ?? chainId) !== chainId) {
           throw new Error(_copy("mintChain.notAvailable", { defaultValue: "Minting on this chain is not available yet." }));
         }
+        // Robinhood (v3) signs EIP-712 with a deadline, which this v1 path
+        // can't submit: say so plainly instead of "payload missing".
+        if ((sig as any)?.sigVersion === 3) {
+          throw new Error(_copy("mintChain.notAvailable", { defaultValue: "Minting on this chain is not available yet." }));
+        }
         const timestamp = (sig as any)?.timestamp;
         const v = (sig as any)?.v;
         const r = (sig as any)?.r;

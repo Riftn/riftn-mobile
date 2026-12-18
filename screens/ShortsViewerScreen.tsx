@@ -222,6 +222,7 @@ import { requestFeedVideoFocus, releaseFeedVideoFocus } from "../libs/feedVideoF
 import {
   continuesTapGesture,
   TAP_GESTURE_WINDOW_MS,
+  PAUSE_TAP_DELAY_MS,
   TAP_LIKE_ANIMATION_MS,
   TAP_LOVE_ANIMATION_MS,
   TAP_REACTION_RESOLUTION_MS,
@@ -1121,6 +1122,15 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
   /** The first tap pauses/resumes immediately. If tap two arrives, put that
    *  reversible toggle back before resolving Like/Love. */
   const singleTapToggledPlaybackRef = useRef(false);
+  /** A single-tap pause waits PAUSE_TAP_DELAY_MS so a double tap (a like)
+   *  never pauses the Short at all; tap two cancels it. */
+  const pendingPauseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelPendingPause = () => {
+    if (!pendingPauseTimerRef.current) return false;
+    clearTimeout(pendingPauseTimerRef.current);
+    pendingPauseTimerRef.current = null;
+    return true;
+  };
   /** Chrome state from before a single tap hid/showed the buttons, so tap two
    *  of a double tap (a like) can put it back. */
   const singleTapChromeRef = useRef<{ overlaysHidden: boolean; autoHidden: boolean } | null>(null);
@@ -1138,11 +1148,17 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
   const resetTapSequence = useCallback(() => {
     if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
     tapTimerRef.current = null;
+    if (pendingPauseTimerRef.current) clearTimeout(pendingPauseTimerRef.current);
+    pendingPauseTimerRef.current = null;
     tapCountRef.current = 0;
     lastTapRef.current = 0;
     singleTapToggledPlaybackRef.current = false;
     singleTapChromeRef.current = null;
     seekRunRef.current = null;
+  }, []);
+
+  useEffect(() => () => {
+    if (pendingPauseTimerRef.current) clearTimeout(pendingPauseTimerRef.current);
   }, []);
 
   useEffect(() => {
@@ -2079,9 +2095,20 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
       if (inPauseZone) {
         // The auto-clear was not asked for, so a pause tap also undoes it.
         if (autoHidden) setAutoHidden(false);
-        singleTapToggledPlaybackRef.current = true;
         singleTapChromeRef.current = null;
-        togglePlayPauseRef.current();
+        // Resuming is instant. Pausing waits a moment: a second tap inside it
+        // is a like, and the Short should never stop for a like.
+        if (isPlayingRef.current) {
+          cancelPendingPause();
+          pendingPauseTimerRef.current = setTimeout(() => {
+            pendingPauseTimerRef.current = null;
+            singleTapToggledPlaybackRef.current = true;
+            togglePlayPauseRef.current();
+          }, PAUSE_TAP_DELAY_MS);
+        } else {
+          singleTapToggledPlaybackRef.current = true;
+          togglePlayPauseRef.current();
+        }
       } else {
         singleTapToggledPlaybackRef.current = false;
         singleTapChromeRef.current = { overlaysHidden, autoHidden };
@@ -2105,6 +2132,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
     if (tapCountRef.current === 1) {
       tapCountRef.current = 2;
       if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
+      cancelPendingPause();
       if (singleTapToggledPlaybackRef.current) {
         singleTapToggledPlaybackRef.current = false;
         togglePlayPauseRef.current();

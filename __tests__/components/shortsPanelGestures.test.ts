@@ -13,7 +13,10 @@ function viewer(overrides: Record<string, unknown> = {}) {
   for (const method of ['onTouchesDown', 'onTouchesMove', 'onEnd']) {
     pan[method] = (callback: Function) => { handlers[method] = callback; return pan; };
   }
+  const pendingPauseTimerRef = { current: null as unknown };
   const context = {
+    isPlayingRef: { current: true }, pendingPauseTimerRef, PAUSE_TAP_DELAY_MS: 250,
+    cancelPendingPause: () => { const had = pendingPauseTimerRef.current !== null; pendingPauseTimerRef.current = null; return had; },
     useMemo: (callback: Function) => callback(), useCallback: (callback: Function) => callback,
     Gesture: { Pan: () => pan }, runOnJS: (callback: Function) => callback,
     isActive: true, showComments: false, screenshotMode: false,
@@ -93,12 +96,29 @@ describe('shorts panel gestures', () => {
 
   it.each([{ overlaysHidden: true }, { overlaysHidden: false }, { overlaysHidden: false, autoHidden: true }])(
     'a centre tap plays/pauses and leaves the buttons alone: %o', (state) => {
-      const v = viewer(state);
+      const v = viewer({ ...state, setTimeout: (run: () => void) => { run(); return 1; } });
       v.handleScreenTap(200, 400);
       expect(v.togglePlayPauseRef.current).toHaveBeenCalledTimes(1);
       expect(v.setOverlaysHidden).not.toHaveBeenCalled();
     },
   );
+
+  it('a centre double tap likes without ever pausing', () => {
+    let tapped = false;
+    const v = viewer({ overlaysHidden: false, continuesTapGesture: () => { const again = tapped; tapped = true; return again; } });
+    v.handleScreenTap(200, 400);
+    expect(v.togglePlayPauseRef.current).not.toHaveBeenCalled();
+    v.handleScreenTap(200, 400);
+    expect(v.togglePlayPauseRef.current).not.toHaveBeenCalled();
+    expect(v.pendingPauseTimerRef.current).toBeNull();
+    expect(v.showTapReactionAnimation).toHaveBeenCalledWith('love', 200, 400);
+  });
+
+  it('a centre tap on a paused short plays at once', () => {
+    const v = viewer({ isPlayingRef: { current: false } });
+    v.handleScreenTap(200, 400);
+    expect(v.togglePlayPauseRef.current).toHaveBeenCalledTimes(1);
+  });
 
   it.each([[40, 150], [380, 600], [200, 100], [200, 700]])('a tap outside the centre hides every button without pausing: %s,%s', (x, y) => {
     const v = viewer({ overlaysHidden: false });
