@@ -26,7 +26,7 @@ import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import Avatar from "../common/Avatar";
 import { getAvatarUrl } from "../../libs/misc";
 import { useComposerKeyboard } from "../../hooks/useComposerKeyboard";
-import type { UserReference, ChatHoldLayout } from "../LiveViewer/LiveViewerChat";
+import { colorForUser, type UserReference, type ChatHoldLayout } from "../LiveViewer/LiveViewerChat";
 import { ReactionArrivalScope, ReactionGlyph, RollingCount, useReactionHost } from "../ChatReactions/ReactionArrival";
 import { PointsIcon } from "../LiveViewer/PointsIcon";
 import LiveChatEmojiButton from "../LiveChat/LiveChatEmojiButton";
@@ -82,33 +82,6 @@ const resolveAvatarUrl = (a: ProducerChatActivity): string =>
 /** Resolve identifier for profile sheet (prefer username, fallback address). */
 const resolveProfileId = (a: ProducerChatActivity): string | undefined =>
   a.user?.username || a.user?.address || a.meta?.username || a.address;
-
-/** Deterministic color palette for usernames (monochrome neutrals ramp) */
-const USERNAME_PALETTE = [
-  "#F9FBFF",
-  "#D4D4D8",
-  "#DDE0E3",
-  "#F4F4F5",
-  "#D4D4D8",
-  "#D4D4D8",
-  "#D4D4D8",
-  "#C2C4C7",
-  "#D4D4D8",
-  "#D4D4D8",
-  "#D4D4D8",
-  "#F4F4F5",
-  "#D4D4D8",
-  "#D4D4D8",
-];
-
-const colorForUser = (key?: string): string => {
-  if (!key) return "#e5e7eb";
-  let hash = 0;
-  for (let i = 0; i < key.length; i++) {
-    hash = ((hash * 31 + key.charCodeAt(i)) >>> 0);
-  }
-  return USERNAME_PALETTE[hash % USERNAME_PALETTE.length];
-};
 
 /**
  * Messages sit straight on the broadcast now — no bubble behind them — so
@@ -213,7 +186,7 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
   );
 
   const filteredActivities = useMemo(() => {
-    return activities.filter((a) => VISIBLE_TYPES.has(a.status as string) || (a.status === "SYSTEM" && (a.meta?.kind === "reward" || a.meta?.kind === "pointsGift")));
+    return activities.filter((a) => VISIBLE_TYPES.has(a.status as string) || (a.status === "SYSTEM" && (a.meta?.kind === "follow" || a.meta?.kind === "reward" || a.meta?.kind === "pointsGift")));
   }, [activities]);
 
   const dataReversed = useMemo(
@@ -287,9 +260,9 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
           list is inverted, so "top" is the far end of the data — the mask is
           still just a gradient over the viewport, opaque at the bottom. */}
       {/* Reactions fly in over the list, outside the fade so they are never cut. */}
-      <ReactionArrivalScope style={{ maxHeight: listMaxHeight, flexShrink: 1, minHeight: 0 }} pointerEvents="box-none">
+      <ReactionArrivalScope style={{ height: filteredActivities.length ? listMaxHeight : 0, flexShrink: 1, minHeight: 0 }} pointerEvents="box-none">
       <MaskedView
-        style={{ maxHeight: listMaxHeight, flexShrink: 1, minHeight: 0 }}
+        style={{ height: filteredActivities.length ? listMaxHeight : 0, flexShrink: 1, minHeight: 0 }}
         // box-none, not none: the mask must stay inert but the list underneath
         // has to receive taps and scrolls, or names, avatars and history are dead.
         pointerEvents="box-none"
@@ -297,7 +270,7 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
           <LinearGradient
             style={{ flex: 1 }}
             colors={["transparent", "#000", "#000"]}
-            locations={[0, 0.35, 1]}
+            locations={[0, 0.14, 1]}
           />
         }
       >
@@ -331,7 +304,7 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
         ref={composerKeyboard.ref}
         collapsable={false}
         onLayout={composerKeyboard.onLayout}
-        className="flex-row items-center mt-2 rounded-xl px-3.5 py-2 bg-zinc-900/60"
+        className="flex-row items-center mt-2 rounded-full px-3.5 py-2 bg-zinc-900/60"
         style={{ marginBottom: composerKeyboard.lift, minHeight: 44 }}
       >
         <TextInput
@@ -413,29 +386,21 @@ const ChatBubble: React.FC<{
             onLongPress={canHold ? handleHold : undefined}
             delayLongPress={300}
             disabled={!canHold}
-            className="mb-1.5 px-0.5 py-1 self-start max-w-[92%]"
+            className="bg-black/35 rounded-2xl mb-1.5 px-0.5 py-1 self-start max-w-[92%]"
           >
           <View className="flex-row items-start">
             <TouchableOpacity onPress={handlePress} onLongPress={canHold ? handleHold : undefined} delayLongPress={300} activeOpacity={0.7} className="mr-1.5 mt-0.5">
-              <Avatar uri={avatarUrl} size={18} name={displayName} />
+              <Avatar uri={avatarUrl} size={23} radius={12} name={displayName} />
             </TouchableOpacity>
-            <Text
-              className="text-[11px] font-bold mr-1.5"
-              style={{ color: colorForUser(displayName), ...onVideo }}
-              numberOfLines={1}
-              onPress={handlePress}
-              onLongPress={canHold ? handleHold : undefined}
-            >
-              {displayName}
-            </Text>
-            <Text
-              className={`text-white text-[11px] flex-1 flex-shrink ${
-                item.optimistic ? "opacity-60" : ""
-              }`}
-              style={onVideo}
-              numberOfLines={3}
-            >
-              {item.meta?.content}
+            <Text className={`text-white text-[15px] leading-[21px] flex-1 flex-shrink ${item.optimistic ? "opacity-60" : ""}`} style={onVideo}>
+              <Text
+                className="font-bold"
+                style={{ color: colorForUser(displayName) }}
+                onPress={handlePress}
+                onLongPress={canHold ? handleHold : undefined}
+              >
+                {displayName}
+              </Text>{" "}{item.meta?.content}
             </Text>
             {item.optimistic ? (
               <Text className="text-white/30 text-[9px] ml-1">...</Text>
@@ -502,6 +467,16 @@ const ChatBubble: React.FC<{
           </View>
         );
       case "SYSTEM": {
+        if (item.meta?.kind === "follow") {
+          return (
+            <TouchableOpacity onPress={handlePress} className="flex-row items-center self-start mb-1.5 px-2 py-1 bg-black/40 rounded-2xl">
+              <Avatar uri={avatarUrl} size={20} name={displayName} />
+              <Text className="text-white text-[13px] ml-1.5 flex-shrink">
+                {t("liveOverlay.newFollower", { name: displayName })}
+              </Text>
+            </TouchableOpacity>
+          );
+        }
         // One viewer gave another channel points.
         if (item.meta?.kind === "pointsGift") {
           return (
