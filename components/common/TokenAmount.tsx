@@ -7,7 +7,7 @@
  * Any other token keeps its own symbol as text.
  */
 import { Fragment } from "react";
-import { Text, type StyleProp, type TextStyle } from "react-native";
+import { Text, View, type StyleProp, type TextStyle } from "react-native";
 import { isDhbSymbol } from "../../libs/dhb-symbols";
 import { TOKEN_MARK, tokensWord } from "../../libs/token-label";
 import { DhbCoin } from "./DhbCoin";
@@ -32,6 +32,35 @@ export function TokenAmount({ amount, symbol, size, style, numberOfLines }: {
     <Text style={style} numberOfLines={numberOfLines}>
       {amount} <TokenWord symbol={symbol} size={size} count={typeof amount === "number" || typeof amount === "string" ? amount : undefined} />
     </Text>
+  );
+}
+
+/**
+ * "100 [coin]" as a row: the number and the coin are siblings, centred on
+ * each other, so the coin can never drop to a line of its own or sit off the
+ * text's middle (an inline <Image> in <Text> does both on Android once the
+ * number gets long). Long amounts shrink to fit instead of wrapping.
+ * Use it outside a <Text>; pass the number's text style and font size.
+ */
+export function CoinAmount({ amount, symbol, size = 14, style }: {
+  amount: React.ReactNode;
+  symbol?: string | null;
+  size?: number;
+  style?: StyleProp<TextStyle>;
+}) {
+  const count = typeof amount === "number" || typeof amount === "string" ? amount : undefined;
+  if (!isOurs(symbol)) {
+    return <Text style={style} numberOfLines={1}>{amount} {symbol}</Text>;
+  }
+  return (
+    <View
+      style={{ flexDirection: "row", alignItems: "center", gap: Math.max(3, Math.round(size * 0.28)), flexShrink: 1, minWidth: 0 }}
+      accessible
+      accessibilityLabel={`${count ?? ""} ${tokensWord(count)}`.trim()}
+    >
+      <Text style={[style, { flexShrink: 1 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{amount}</Text>
+      <DhbCoin size={size} label="" />
+    </View>
   );
 }
 
