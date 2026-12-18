@@ -56,6 +56,9 @@ import {
 } from '../../hooks/useTranscriptCorrections';
 import CaptionFixSheet from './CaptionFixSheet';
 
+/** How far the caption line sits above the player's bottom chrome. */
+const CAPTION_LIFT = 14;
+
 interface Props {
   /** Numeric post id. The overlay renders nothing without one. */
   tokenId?: number | string | null;
@@ -359,7 +362,8 @@ const CaptionOverlay: React.FC<Props> = ({
   toggleRef.current = onToggle;
 
   const fontSize = SUBTITLE_SIZES[size];
-  const captionBottom = captionBottomFor(bottomOffset, box, videoAspect);
+  // A little above the controls, not tight against them.
+  const captionBottom = captionBottomFor(bottomOffset, box, videoAspect) + CAPTION_LIFT;
 
   return (
     <>
@@ -539,14 +543,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     zIndex: 20,
   },
+  // Solid white with a dark edge, on a light shade: readable over bright and
+  // dark pictures alike, in every script.
   caption: {
     color: '#FFFFFF',
+    fontWeight: '700',
     textAlign: 'center',
-    backgroundColor: 'rgba(0,0,0,0.55)',
+    backgroundColor: 'rgba(0,0,0,0.35)',
     borderRadius: 6,
     paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingVertical: 2,
     overflow: 'hidden',
+    textShadowColor: 'rgba(0,0,0,0.95)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
   },
   ccButton: {
     position: 'absolute',

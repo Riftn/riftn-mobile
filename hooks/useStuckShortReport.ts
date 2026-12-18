@@ -54,6 +54,8 @@ export function useStuckShortReport(player: VideoPlayer | null, active: boolean,
   firstFrame: () => boolean;
   onMove?: () => void;
   onFreeze?: (escalate: boolean) => void;
+  /** The Short sat still for STUCK_MS before it ever moved (runs past the report budget). */
+  onStuck?: () => void;
   /** More state for the report: whether the app itself asked it to play, and so on. */
   detail?: () => Record<string, unknown>;
 }): void {
@@ -143,6 +145,7 @@ export function useStuckShortReport(player: VideoPlayer | null, active: boolean,
       if (!reportedAt && quietMs >= STUCK_MS) {
         reportedAt = now;
         scroll.stuck++;
+        read(() => latest.current.onStuck?.(), undefined);
         report('short stuck', { stuckMs: now - startedAt });
       } else if (reportedAt && !gaveUp && quietMs >= GIVE_UP_MS) {
         gaveUp = true;
