@@ -276,9 +276,12 @@ export default function BookPublishScreen() {
   };
   const goBack = () => (step > 1 ? setStep((s) => (s - 1) as Step) : navigation.canGoBack() ? navigation.goBack() : navigation.navigate(ScreenNames.Books));
 
-  const row = (label: string, control: React.ReactNode) => (
+  const row = (label: string, control: React.ReactNode, hint?: string) => (
     <View style={[styles.row, { borderBottomColor: c.hairline }]}>
-      <Text style={styles.rowLabel}>{label}</Text>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={styles.rowLabel}>{label}</Text>
+        {hint ? <Text style={styles.hint}>{hint}</Text> : null}
+      </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 0 }}>{control}</View>
     </View>
   );
@@ -454,6 +457,9 @@ export default function BookPublishScreen() {
           );
         })}
       </View>
+      <Text style={[styles.meta13, { marginTop: 8, paddingHorizontal: 4, lineHeight: 18 }]}>
+        {tx(draft.mode === "book" ? "modeBookHint" : draft.mode === "serial" ? "modeSerialHint" : "modeFreeHint")}
+      </Text>
       {draft.mode !== "free" ? (
         <>
           <Text style={[booksStyles.label, { marginTop: 16 }]}>{tx("release")}</Text>
@@ -469,16 +475,17 @@ export default function BookPublishScreen() {
               />
             </View>
           )) : null}
-          {row(tx("freeToStart"), num(draft.freeChapters, (n) => set("freeChapters", n), 0, 100, 64))}
-          {draft.mode === "serial" ? row(tx("earlyPrice"), (
+          {row(tx("freeToStart"), num(draft.freeChapters, (n) => set("freeChapters", n), 0, 100, 64), tx("freeToStartHint"))}
+          {draft.mode === "serial" ? row(tx("chapterPrice"), (
             <>
               {num(draft.earlyPrice, (n) => set("earlyPrice", n), 1, 10000)}
               <Text style={styles.meta13}>{tx("tokens", { n: "" }).trim()}</Text>
             </>
-          )) : null}
+          ), tx("chapterPriceHint")) : null}
           {draft.mode === "serial" ? (
             <View style={[styles.rowStack, { borderBottomColor: c.hairline }]}>
               <Text style={styles.rowLabel}>{tx("freeAfter")}</Text>
+              <Text style={styles.hint}>{tx("freeAfterHint")}</Text>
               <View style={[styles.wrap, { marginTop: 8 }]}>
                 {FREE_AFTER.map((d) => (
                   <BookChip key={d} active={draft.freeAfterDays === d} label={d === 0 ? tx("never") : tx("daysN", { n: d })} onPress={() => set("freeAfterDays", d)} />
@@ -486,13 +493,14 @@ export default function BookPublishScreen() {
               </View>
             </View>
           ) : null}
-          {row(tx("wholeBookPrice"), (
+          {row(tx("wholeBookPriceLabel"), (
             <>
               {draft.bookPrice !== null ? num(draft.bookPrice, (n) => set("bookPrice", n), 1, 100000) : null}
               <BookChip active={draft.bookPrice === null} label={tx("notForSale")} onPress={() => set("bookPrice", draft.bookPrice === null ? 600 : null)} />
             </>
-          ))}
+          ), tx(draft.bookPrice !== null ? "wholeBookPriceHint" : draft.mode === "book" ? "notForSaleBookHint" : "notForSaleSerialHint"))}
           <Text style={[booksStyles.label, { marginTop: 16 }]}>{tx("whoReadsFree")}</Text>
+          <Text style={styles.hint}>{tx("whoReadsFreeHint")}</Text>
           {row(tx("badgeHolders"), <CustomSwitch value={draft.badgeFree} onValueChange={(v) => set("badgeFree", v)} accessibilityLabel={tx("badgeHolders")} />)}
           {row(tx("fractionHolders"), <CustomSwitch value={draft.holdersFree} onValueChange={(v) => set("holdersFree", v)} accessibilityLabel={tx("fractionHolders")} />)}
         </>
@@ -597,6 +605,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 52, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
   rowStack: { paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   rowLabel: { color: "#D4D4D8", fontSize: 14, flexShrink: 1 },
+  hint: { color: BOOK_MUTED, fontSize: 12, lineHeight: 16, marginTop: 2 },
   segment: { flexDirection: "row", gap: 4, padding: 4, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth },
   segmentCell: { minHeight: 36, borderRadius: 8, alignItems: "center", justifyContent: "center", paddingHorizontal: 4, paddingVertical: 4 },
   h1: { color: BOOK_INK, fontSize: 20, fontWeight: "700" },

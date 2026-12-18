@@ -2006,6 +2006,12 @@
     "dropToPin": "Sleep hierheen om aan Home vast te pinnen",
     "dropToUnpin": "Sleep hierheen om van Home te verwijderen"
   },
+  "profileDrawer": {
+    "profileMenu": "Profielmenu",
+    "personalTools": "Persoonlijke tools",
+    "creationTools": "Creatieve en zakelijke tools",
+    "settingsPrivacy": "Instellingen en privacy"
+  },
   "nav": {
     "jackpot": "Kerstjackpot",
     "riftnGit": "Riftn Git",
@@ -22408,6 +22414,18 @@
     "freeInDays": "gratis over {{n}} dagen",
     "freeSoon": "vandaag gratis",
     "freeToStart": "Gratis hoofdstukken aan het begin",
+    "modeBookHint": "Lezers betalen één keer voor het hele boek. Je gratis hoofdstukken laten ze het eerst proberen.",
+    "modeSerialHint": "Je voegt na verloop van tijd hoofdstukken toe. Lezers betalen om een nieuw hoofdstuk eerder te lezen, of wachten tot het gratis wordt. Ze kunnen ook het hele boek kopen.",
+    "modeFreeHint": "Iedereen leest elk hoofdstuk gratis.",
+    "freeToStartHint": "Iedereen kan deze eerste hoofdstukken lezen zonder te betalen.",
+    "chapterPrice": "Prijs per nieuw hoofdstuk",
+    "chapterPriceHint": "Wat een lezer betaalt om een nieuw hoofdstuk te lezen voordat het gratis wordt.",
+    "freeAfterHint": "Na deze wachttijd is elk nieuw hoofdstuk gratis voor iedereen.",
+    "wholeBookPriceLabel": "Prijs voor het hele boek",
+    "wholeBookPriceHint": "Eén betaling opent elk hoofdstuk, ook de hoofdstukken die je later toevoegt.",
+    "notForSaleBookHint": "Lezers kunnen het boek niet kopen, dus ze krijgen alleen de gratis hoofdstukken.",
+    "notForSaleSerialHint": "Lezers kunnen het hele boek niet kopen. Ze betalen per hoofdstuk of wachten tot het gratis wordt.",
+    "whoReadsFreeHint": "Deze lezers betalen geen van de prijzen hierboven.",
     "freeTomorrow": "morgen gratis",
     "freshBooks": "Nieuw op Riftn",
     "friendsMore": "{{name}} en {{n}} anderen",

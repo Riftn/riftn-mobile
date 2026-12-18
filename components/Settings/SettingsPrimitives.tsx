@@ -66,7 +66,7 @@ export const SectionCard: React.FC<{ children: React.ReactNode }> = ({ children 
   }
   return (
     <View className="bg-theme-neutrals-800 rounded-xl overflow-hidden border border-theme-neutrals-700"
-      style={theme === 'scroller' ? { backgroundColor: colors.card, borderRadius: 18, borderColor: colors.border } : undefined}>
+      style={theme === 'scroller' ? { backgroundColor: colors.card, borderRadius: 10, borderWidth: 0 } : undefined}>
       {children}
     </View>
   );

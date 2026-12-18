@@ -5,10 +5,13 @@ import * as WebBrowser from "expo-web-browser";
 import { supportedNetworks } from "../config/web3.constants";
 import { normalizeSocialUrl } from './social-links';
 import { inAppDehubUrl } from './in-app-dehub-url';
+import { emitMomentLink } from './deeplink.events';
 import { translateCopy as _translateCopy } from '../i18n/copy';
 
 /** Open a Riftn link on its app screen. True when it was handled. */
 function openDehubLinkInApp(url: string): boolean {
+  const moment = url.trim().match(/^(?:https?:\/\/)?(?:www\.)?(?:dehub\.io|riftn\.com)\/(?:app\/)?moment\/([a-f0-9]{24})\/?(?:\?([^#]*))?(?:#.*)?$/i);
+  if (moment && emitMomentLink({ id: moment[1], reply: new URLSearchParams(moment[2] ?? '').get('reply') === '1' })) return true;
   const inApp = inAppDehubUrl(url);
   if (!inApp) return false;
   Linking.openURL(inApp).catch((e) => console.warn('[openDehubLinkInApp] failed', e));
