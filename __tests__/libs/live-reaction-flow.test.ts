@@ -49,6 +49,17 @@ describe('live reaction flow', () => {
     // All 21 are in the air within a second and a half, none still waiting.
     expect(seen.size).toBe(21);
   });
+  it('drains rapid heart batches and resets the overflow on a room change', () => {
+    const queue = new ReactionFlowQueue();
+    for (let i = 0; i < 20; i++) queue.enqueue('HEART', 1, 6);
+    expect(drain(queue)).toEqual(Array(120).fill('HEART'));
+    for (let i = 0; i < 20; i++) queue.enqueue('LIKE', 1, 6);
+    expect(drain(queue)).toHaveLength(120);
+    for (let i = 0; i < 20; i++) queue.enqueue('HEART', 14, 6);
+    queue.clear();
+    expect(queue.busy).toBe(false);
+    expect(queue.tick(0)).toEqual([]);
+  });
   it('never builds a backlog that outlives the moment', () => {
     const queue = new ReactionFlowQueue();
     for (let i = 0; i < 500; i++) queue.enqueue('HOT');
