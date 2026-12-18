@@ -7,13 +7,18 @@ it("keeps Scroller tools on the permitted menu routes and page sections flat", (
   const drawer = source("components/Profile/ScrollerProfileDrawer.tsx");
   expect(drawer).toContain("useAllowedMenuItems()");
   expect(drawer).toContain("menuRoute(item.screen, item.params, item.tab)");
+  expect(drawer).toMatch(/closeProfileSheetForLink\(\);\s*navigation\.dispatch\(menuRoute/);
   expect(drawer).toContain("width * 0.85");
   expect(drawer).toContain("onShow={show}");
   expect(drawer).toContain("Gesture.Pan()");
   expect(drawer).toContain("cancelAnimation(progress)");
+  expect(drawer).toContain("progress.value + event.translationX / width");
   expect(drawer).toContain('right: 0, top: 0, bottom: 0, width');
   expect(drawer).not.toContain('width, flex: 1');
   expect(drawer).toContain("marginBottom: insets.bottom");
+  const picker = source("components/Settings/ThemeColorPicker.tsx");
+  expect(picker).toContain("width: '20%', minWidth: 44, height: 44");
+  expect(picker).toContain("marginVertical: 16, padding: 16");
   expect(source("components/Profile/ScrollerMenuButton.tsx")).toContain('className="dark-surface"');
   expect(source("components/page/PageKit.tsx")).toContain("const flat = c.flat || c.scroller;");
 });
@@ -22,7 +27,7 @@ it("uses the same media summary on both profile entry points", () => {
   for (const file of ["Profile/ProfileHeader", "UserProfile/UserProfileHeader"]) {
     const header = source(`components/${file}.tsx`);
     expect(header).toContain("<MediaProfileSummary");
-    expect(header).toContain("open={!scroller || expanded}");
+    expect(header).toContain("open={!scroller || expanded} fixedHeight={108}");
     expect(header).toContain("open={expanded} resizeOnly");
     expect(header).toContain("numberOfLines={scroller && !expanded ? 3 : undefined}");
     expect(header).toContain("open={!media || expanded}");
@@ -31,11 +36,23 @@ it("uses the same media summary on both profile entry points", () => {
   expect(source("components/Communities/PinnedCommunities.tsx")).toContain("!media && renderHeader");
   const summary = source("components/Profile/MediaProfileSummary.tsx");
   expect(summary).toContain("{identity}{counts}");
+  expect(summary).toContain("scroller && !expanded ? 56 : 16");
+  expect(summary).toContain("paddingTop: top.value");
+  const rail = source("components/Profile/ProfileTabBar.tsx");
+  expect(rail).toContain("railSelection.current = { key: item.key, x: offsetRef.current }");
+  expect(rail).toContain("selection?.key === activeKey");
+  for (const page of ["Profile/ProfileTabs", "UserProfile/UserProfileBottomContentTabs"]) {
+    expect(source(`components/${page}.tsx`)).toContain("railSelection={railSelection}");
+  }
   expect(summary.split(") : (")[0]).toMatch(/\{bio\}\s*\{more\}/);
   expect(source("components/Shorts/ShortsTimeLabel.tsx")).toContain("left: 0");
-  expect(summary).toContain("open={expanded}>{pins}");
+  expect(summary).toContain("open={expanded}><View style={{ paddingTop: 8 }}>{pins}");
+  const playlists = source("components/Profile/PlaylistsRoute.tsx");
+  expect(playlists).toMatch(/contentContainerStyle=\{styles\.openPad\}>\s*\{gridHeader\}/);
   const reveal = source("components/Profile/ProfileReveal.tsx");
   expect(reveal).toContain("useReducedMotion()");
+  expect(reveal).toContain("if (next === natural.current) return;");
+  expect(reveal).toContain("height.value < 0 ? undefined : height.value");
   expect(reveal).toContain("withTiming(target");
   expect(reveal).toContain("runOnJS(finishClose)");
   expect(source("screens/HomeScreen.tsx")).toContain("paddingBottom: free ? insets.bottom : 0");

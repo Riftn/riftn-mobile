@@ -225,6 +225,7 @@ const UserProfileBottomContentTabsInner: React.FC<
 
   // Active content tab
   const [activeTab, setActiveTab] = useState<ContentTab>(startTab);
+  const railSelection = useRef<{ key: string; x: number } | null>(null);
 
   // Tabs already opened on this profile stay mounted but hidden, so going
   // back to one is instant and lands where it was left, instead of rebuilding
@@ -507,6 +508,7 @@ const UserProfileBottomContentTabsInner: React.FC<
         items={tabItems}
         activeKey={activeTab}
         onChange={handleTabChange}
+        railSelection={railSelection}
       />
     ),
     [activeTab, handleTabChange, tabItems],
@@ -840,7 +842,7 @@ const UserProfileBottomContentTabsInner: React.FC<
       {isFullScreen && (
         <ProfileStickyOverlay pinned={stickyVisibleShared} height={PROFILE_BAR_HEIGHT}>
           <ProfilePinnedBar {...pinnedIdentity} onBackPress={onClose}>
-            <ProfileTabBar items={tabItems} activeKey={activeTab} onChange={handleTabChange} pinned embedded />
+            <ProfileTabBar items={tabItems} activeKey={activeTab} onChange={handleTabChange} railSelection={railSelection} pinned embedded />
           </ProfilePinnedBar>
         </ProfileStickyOverlay>
       )}
