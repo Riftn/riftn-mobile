@@ -78,6 +78,9 @@
     "size": "{{received}} van {{total}} MB"
   },
   "chatBubble": {
+    "allTitle": "Ballonkleur voor alle chats",
+    "allHint": "Kleurt je eigen berichten in elke chat. De eigen kleur van een chat gaat nog steeds voor.",
+    "resetTheme": "Terugzetten naar thema-standaard",
     "orange": "Oranje",
     "pink": "Roze",
     "green": "Groen",
@@ -492,6 +495,7 @@
   },
   "comparison": {
     "rewardsGuide": "Vergelijk beloningen op Riftn, Hive Blog en 3Speak",
+    "paymentGuide": "Vergelijk kosten voor fooien en abonnementen",
     "timelineGuide": "Vind een chronologische tijdlijn",
     "sortBy": "Sorteren op",
     "sortCategory": "Categorie",
@@ -18460,7 +18464,7 @@
     "520cf6869b44": "Een unieke identificatie voor elke on-chain transactie. Open het om de volledige transactiegegevens in een blockchain-verkenner te bekijken.",
     "e17602050e02": "De sociale media die we",
     "e7d407e4fdfa": "Alles verdient",
-    "00d9b35a823e": "Direct inkomsten genereren, nooit gedeplatformeerd worden, tot 99% van de inkomsten behouden en vrij van censuur of platformmanipulatie creëren.",
+    "00d9b35a823e": "Begin gratis zonder wallet. Kies Riftn voor livestreams met ingebouwde betalingen of Lens om zelf een app te bouwen. Bij geschikte fooien, abonnementen en losse aankopen houd je na de standaardkosten van 10% nog 90% over. Bij Megalodon betaal je 1% en houd je 99% over vóór overige kosten. De aparte verwijzingsbeloning van 20% geldt voor activiteiten die daarvoor in aanmerking komen.",
     "f2646a4f3723": "De app",
     "91dbe5bafcdc": "Geen algoritmen die één kant van het argument bevoordelen. Iedereen wordt gelijk en eerlijk versterkt met open source code.",
     "91e1d9085ab8": "Je zult alles bezitten,",
