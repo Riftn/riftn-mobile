@@ -21,6 +21,7 @@ export function ExploreSection({
   onAction,
   chevron = true,
   first = false,
+  extra,
   children,
 }: {
   icon: string;
@@ -28,6 +29,8 @@ export function ExploreSection({
   action?: string;
   onAction?: () => void;
   chevron?: boolean;
+  /** A button that belongs to the whole section (Follow all), before the action. */
+  extra?: React.ReactNode;
   /** The top section draws no hairline above itself. */
   first?: boolean;
   children: React.ReactNode;
@@ -41,6 +44,7 @@ export function ExploreSection({
       <View style={[styles.header, rtl && styles.reverse]}>
         <ThemeIcon icon={icon} size={24} />
         <Text className="text-white" style={[styles.title, rtl && styles.end]} numberOfLines={1}>{title}</Text>
+        {extra}
         {action && onAction ? (
           <Pressable onPress={onAction} hitSlop={10} style={[styles.action, rtl && styles.reverse]} accessibilityRole="button">
             <Text className="text-theme-neutrals-400" style={styles.actionText}>{action}</Text>
