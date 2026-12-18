@@ -21,7 +21,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { saveToLibrary } from "../libs/assistantMedia";
-import Icon from "../components/ui/Icon";
+import { MediaControlIcon, MediaControlText } from "../components/common/MediaControlGlyph";
 import { cdnImageSource } from "../libs/cdnImage";
 import { rememberGalleryIndex } from "../libs/media-presentation";
 import { usePhotoViewerPost } from "../libs/photoViewerPost";
@@ -630,10 +630,9 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
         {images.length > 1 && (
           <View style={styles.counterWrap} pointerEvents="none">
             <View style={styles.counterPill}>
-              <View style={[StyleSheet.absoluteFill, styles.glassOverlay]} />
-              <Text style={styles.counterText}>
-                {currentIndex + 1} / {images.length}
-              </Text>
+              <MediaControlText style={styles.counterText}>
+                {`${currentIndex + 1} / ${images.length}`}
+              </MediaControlText>
             </View>
           </View>
         )}
@@ -650,11 +649,10 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
               accessibilityRole="button"
               accessibilityLabel={t("player.downloadImage")}
             >
-              <View style={[StyleSheet.absoluteFill, styles.glassOverlay]} />
               {isSaving ? (
                 <ActivityIndicator size="small" color="#fff" />
               ) : (
-                <Icon name="Download" size={20} color="#fff" />
+                <MediaControlIcon name="Download" size={20} />
               )}
             </TouchableOpacity>
           )}
@@ -666,8 +664,7 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
             accessibilityRole="button"
             accessibilityLabel={t("common.close")}
           >
-            <View style={[StyleSheet.absoluteFill, styles.glassOverlay]} />
-            <Icon name="X" size={20} color="#fff" />
+            <MediaControlIcon name="X" size={20} />
           </TouchableOpacity>
         </View>
       </Animated.View>
@@ -739,28 +736,18 @@ const styles = StyleSheet.create({
   counterPill: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 12,
-    overflow: "hidden",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.2)",
   },
   counterText: {
     color: "#fff",
     fontSize: 14,
     fontWeight: "600",
   },
+  // Bare glyphs over the photo: no square behind them.
   glassButton: {
     width: 40,
     height: 40,
-    borderRadius: 12,
-    overflow: "hidden",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.2)",
     alignItems: "center",
     justifyContent: "center",
-  },
-  glassOverlay: {
-    backgroundColor: "rgba(0,0,0,0.6)",
   },
   standaloneDots: { position: "absolute", left: 0, right: 0 },
   dotsRow: {
