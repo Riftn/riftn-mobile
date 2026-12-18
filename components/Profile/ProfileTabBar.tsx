@@ -58,7 +58,8 @@ function tabIconSize(name: IconName) {
 }
 
 function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pinned = false, embedded = false }: ProfileTabBarProps<Key>) {
-  const { isMinimal, colors, skin } = useAppTheme();
+  const { isMinimal, colors, skin, theme } = useAppTheme();
+  const media = theme === "scroller" || theme === "immersive";
   const compact = pinned || embedded;
   // Colourful (Requests 58430b4a): the open row names each tab beside its
   // icon, with a violet-to-pink line under the open one. Tabs then size to
@@ -78,7 +79,7 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
   // tab into the screen width, so with a dozen tabs each one shrank to a sliver
   // while the pinned bar kept full-size tabs. Now the open pill scrolls like
   // the pinned bar, and only widens tabs to fill the row when there are few.
-  const tabWidth = !compact && railWidth > 0 && items.length > 0
+  const tabWidth = media ? (theme === "immersive" ? 94 : 64) : !compact && railWidth > 0 && items.length > 0
     ? Math.max(TAB_WIDTH, railWidth / items.length)
     : TAB_WIDTH;
   const namedWidth = named ? items.reduce((sum, item) => sum + (tabPlaces.current[item.key]?.width ?? 0), 0) : 0;
@@ -109,6 +110,18 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
   const tabButtons = items.map(item => {
     const focused = item.key === activeKey;
     const iconColor = skin ? focused ? skin.barIconActive : skin.barIcon : colors.foreground;
+    if (media) {
+      return (
+        <TouchableOpacity key={item.key} accessibilityRole="tab" accessibilityLabel={item.label}
+          accessibilityState={{ selected: focused }} onPress={() => onChange(item.key)}
+          style={[styles.tab, { width: tabWidth }, !focused && styles.tabIdle]}>
+          {theme === "immersive"
+            ? <Text style={{ color: "#fff", fontSize: 14, fontWeight: "600" }} numberOfLines={1} adjustsFontSizeToFit>{item.label}</Text>
+            : <Icon name={item.key === "home" ? "LayoutGrid" : item.icon} size={22} color="#fff" strokeWidth={2} />}
+          {focused && <View pointerEvents="none" style={styles.mediaLine} />}
+        </TouchableOpacity>
+      );
+    }
     if (named) {
       return (
         <TouchableOpacity
@@ -161,8 +174,8 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
   });
 
   return (
-    <View style={[styles.outerWrap, isMinimal && styles.minimalOuterWrap, pinned && styles.pinnedOuterWrap, embedded && styles.embeddedOuterWrap]}>
-      <View style={[styles.container, isMinimal && styles.minimalContainer, embedded && styles.embeddedContainer]}>
+    <View style={[styles.outerWrap, media && { paddingHorizontal: 0, paddingBottom: 0 }, isMinimal && styles.minimalOuterWrap, pinned && styles.pinnedOuterWrap, embedded && styles.embeddedOuterWrap]}>
+      <View style={[styles.container, media && { borderRadius: 0 }, isMinimal && styles.minimalContainer, embedded && styles.embeddedContainer]}>
         {named ? (
           <View pointerEvents="none" style={styles.namedSurface}>
             <GradientFill colors={CF_RIM} />
@@ -170,7 +183,7 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
               <GradientFill colors={CF_CARD} down />
             </View>
           </View>
-        ) : !embedded && <NavPillSurface borderRadius={12} />}
+        ) : !media && !embedded && <NavPillSurface borderRadius={12} />}
         {/* Hardware rendering on purpose: the Android mask re-applies its
             layer paint on every draw, and a software layer invalidates itself
             when that happens, so the pinned profile bar redrew every frame
@@ -211,6 +224,7 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
 }
 
 const styles = StyleSheet.create({
+  mediaLine: { position: "absolute", bottom: 0, left: 10, right: 10, height: 2, backgroundColor: "#fff" },
   outerWrap: { width: "100%", paddingHorizontal: 8, paddingTop: PROFILE_TABS_TOP_GAP, paddingBottom: 16 },
   pinnedOuterWrap: { paddingTop: 0, paddingBottom: 4 },
   embeddedOuterWrap: { flex: 1, width: undefined, minWidth: 0, paddingHorizontal: 0, paddingTop: 0, paddingBottom: 0 },

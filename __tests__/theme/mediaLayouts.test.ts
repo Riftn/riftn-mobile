@@ -1,0 +1,38 @@
+import { readFileSync } from "fs";
+import { resolve } from "path";
+
+const source = (path: string) => readFileSync(resolve(__dirname, "../..", path), "utf8");
+
+it("uses the same media summary on both profile entry points", () => {
+  for (const file of ["Profile/ProfileHeader", "UserProfile/UserProfileHeader"]) {
+    const header = source(`components/${file}.tsx`);
+    expect(header).toContain("<MediaProfileSummary");
+    expect(header).toContain("(!centered || expanded)");
+    expect(header).toContain("(!media || expanded)");
+    expect(header).toContain("PROFILE_AVATAR_SIZE / 2");
+  }
+  expect(source("components/Communities/PinnedCommunities.tsx")).toContain("!media && renderHeader");
+  expect(source("components/Profile/ProfilePinnedBar.tsx")).toContain("!media && <NavPillSurface");
+});
+
+it("keeps the first page independent of drag order and forwards Shorts from pushed screens", () => {
+  const bar = source("navigation/FloatingBottomTabBar.tsx");
+  expect(bar).toContain("[MEDIA_HOME, MEDIA_SEARCH, CREATE_ID, MEDIA_MESSAGES, MEDIA_PROFILE]");
+  expect(bar).toContain('feedTab: shortsKey ? "short" : "all"');
+  expect(source("navigation/StandaloneTabBar.tsx")).toContain("params: { screen: name, params }");
+});
+
+it("keeps the secondary header, drawer and tab indicator out of the glass theme", () => {
+  const header = source("components/page/PillHeader.tsx");
+  expect(header).toContain('const media = theme === "scroller" || theme === "immersive"');
+  expect(header).toContain('!media && <><FeedPillSurface />');
+  expect(header).toContain('iconUrl && !media');
+  expect(header).toContain('!media && <LinearGradient');
+  expect(source("components/ui/FeedPillSurface.tsx")).toContain("bottom: 0, left: 8, right: 8, height: 2");
+});
+
+it("reserves the action column and keeps the Immersive landing feed video first", () => {
+  expect(source("components/Shorts/ReelStillSlide.tsx")).toContain("sideRail && { paddingRight: EDGE + 56 }");
+  expect(source("screens/HomeScreen.tsx")).toContain('videoHome ? "video" : undefined');
+  expect(source("components/Home/InfiniteVideoFeed.tsx")).toContain("if (i === 0 && afterFirstPost) rows.push(MOMENTS_ROW)");
+});

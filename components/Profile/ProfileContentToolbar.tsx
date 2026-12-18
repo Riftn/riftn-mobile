@@ -146,7 +146,7 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
             pointerEvents="none"
             style={[
               styles.beam,
-              isMinimal
+              isMinimal || theme === "scroller" || theme === "immersive"
                 ? { backgroundColor: MINIMAL_HAIRLINE, height: 1 }
                 : glowLine(ink, 9),
             ]}
