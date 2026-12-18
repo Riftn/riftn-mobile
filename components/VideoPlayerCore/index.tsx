@@ -41,7 +41,7 @@ import { liveFirstPicture } from '../../libs/liveStartClock';
 import { liveMiniOwnsPlayer } from '../../libs/live-mini';
 import type { LiveControl } from '../../libs/liveTimeshift';
 import { useCallInProgress, visualActivity } from '../../libs/visualActivity';
-import { getPlaybackRateFor, setPlaybackRate as persistPlaybackRate } from '../../libs/video-preferences';
+import { getPlaybackRateFor, nextPlaybackRate, setPlaybackRate as persistPlaybackRate } from '../../libs/video-preferences';
 import { useAppPrefs } from '../../hooks/useAppPrefs';
 import { useVideoSegments, segmentAt } from '../../hooks/useVideoSegments';
 import { registerVideoClock } from '../../libs/video-clock';
@@ -75,6 +75,9 @@ import { getCachedMuted, setMutedState } from '../../libs/videoMutedState';
 import { useVolumeUpUnmute } from '../../libs/volumeKeyUnmute';
 import { trackPlayerWatchTime } from '../../libs/watch-time';
 import { cdnMediaUrl, isMediaCdnUrl, probeMediaCdn, useMediaCdnReachable } from '../../libs/cdnImage';
+
+/** The speed button's steps; 3x and 4x follow where the device can play them. */
+const SPEED_LADDER = [1, 1.5, 2] as const;
 
 const logger = createLogger('VideoPlayerCore');
 
@@ -199,6 +202,9 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
   const [isBuffering, setIsBuffering] = useState(false);
   const [firstFrameSource, setFirstFrameSource] = useState<string | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
+  // The picture's shape, so subtitles sit on a letterboxed picture's lower
+  // part rather than wherever the box ends.
+  const [videoRatio, setVideoRatio] = useState<number | null>(null);
   const [progressBarWidth, setProgressBarWidth] = useState(0);
   const [isSeeking, setIsSeeking] = useState(false);
   const savedLooping = useMediaLooping();
@@ -281,7 +287,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
   // (libs/sharedLivePlayer): the viewer takes over the running picture
   // instead of reconnecting from a spinner. The own player then idles with no
   // source, which allocates nothing worth mentioning.
-  const sharedLivePlayer = useSharedLivePlayer(liveMode ? sourceUrl : null);
+  const sharedLivePlayer = useSharedLivePlayer(liveMode ? sourceUrl : null, undefined, liveMode && suppressLoadingFeedback);
   const ownPlayer: VideoPlayer = usePersistentVideoPlayer(sharedLivePlayer ? null : sourceUrl ?? null, (p) => {
     p.loop = !liveMode && (loop ?? getIsLooping());
     if (!liveMode) applyVideoVolume(p, getVolume());
@@ -509,6 +515,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
         if (!isMountedRef.current) return;
         const size = videoTrack?.size;
         if (size && size.width > 0 && size.height > 0) {
+          setVideoRatio(size.width / size.height);
           onVideoSize?.({ width: size.width, height: size.height });
         }
       }),
@@ -517,6 +524,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
         if (!isMountedRef.current) return;
         const size = availableVideoTracks?.[0]?.size;
         if (size && size.width > 0 && size.height > 0) {
+          setVideoRatio(size.width / size.height);
           onVideoSize?.({ width: size.width, height: size.height });
         }
         const durMs = Math.max(0, Math.floor((durSec ?? 0) * 1000));
@@ -604,10 +612,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
 
   const toggleSpeed = useCallback(() => {
     const currentSpeed = getPlaybackRateFor(creator);
-    let nextSpeed = 1.0;
-    if (currentSpeed === 1.0) nextSpeed = 1.5;
-    else if (currentSpeed === 1.5) nextSpeed = 2.0;
-    else nextSpeed = 1.0;
+    const nextSpeed = nextPlaybackRate(SPEED_LADDER, currentSpeed);
     player.playbackRate = nextSpeed;
     setPlaybackRate(nextSpeed);
     // Remembered against the creator: this channel opens at this rate next
@@ -1106,7 +1111,8 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
         tokenId={tokenId}
         positionMs={position}
         controlsVisible={externalControlsVisible ?? showControls}
-        bottomOffset={(externalControlsVisible ?? showControls) ? 68 : 24}
+        bottomOffset={((externalControlsVisible ?? showControls) ? 68 : 24) + (fullscreen ? insets.bottom + ((externalControlsVisible ?? showControls) ? 24 : 0) : 0)}
+        videoAspect={pictureFit === 'contain' ? videoRatio : null}
         player={player}
         isPlaying={isPlaying}
       />

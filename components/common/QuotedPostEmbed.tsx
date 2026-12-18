@@ -380,7 +380,6 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
               creator={soundtrack!.creator}
               url={soundtrack!.url}
               onPlayingChange={setSoundPlaying}
-              barInset={isMinimal ? 0 : 12}
               isLight={isLight}
             />
           )}

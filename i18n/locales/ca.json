@@ -3458,11 +3458,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimalista",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Píxels Còsmics",
     "hazy": "Nits Boiroses",
     "swarms": "Eixams",
     "lavalamp": "Llum de lava",
-    "winter": "Winter Drops",
+    "winter": "Gotes d'Hivern",
     "war": "Guerra",
     "osaka": "Osaka",
     "jungle": "Jungla",
@@ -6422,6 +6422,8 @@
     "requestSeeIt": "Consulta-ho a Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dia fa",
+    "daysAgo_other": "{{count}} dies fa",
     "attachUploadFailed": "No s'ha pogut adjuntar el fitxer. Comprova la connexió i torna-ho a provar.",
     "reportComment": "Denuncia el comentari",
     "reportCommentTitle": "Denuncia aquest comentari",
@@ -17540,5 +17542,13 @@
     "seePost": "Mira la publicació",
     "ok": "D’acord",
     "assistantPrompt": "La meva publicació ha desaparegut del feed principal per votació. Com puc crear contingut millor?"
+  },
+  "hiddenAccounts": {
+    "title": "Silenciats, bloquejats i sense interès",
+    "desc": "Persones que has silenciat o bloquejat, i aquelles de qui veus menys publicacions",
+    "notInterested": "No m'interessa",
+    "notInterestedHint": "Veus menys publicacions d'aquestes persones. Mai no se'ls avisa.",
+    "notInterestedEmpty": "Encara no hi ha ningú.",
+    "showAgain": "Torna a mostrar"
   }
 }

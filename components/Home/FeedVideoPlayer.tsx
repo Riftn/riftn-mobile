@@ -56,6 +56,7 @@ import { markHlsFailed } from "../../libs/hls-fallback";
 import { createLogger } from "../../libs/logger";
 import {
   getPlaybackRateFor,
+  nextPlaybackRate,
   setPlaybackRate as persistPlaybackRate,
   getVolume,
   setVolume as persistVolume,
@@ -113,6 +114,9 @@ import { reactionMeta } from "../../libs/reactions";
 import { trackPlayerWatchTime } from "../../libs/watch-time";
 import { listenStart, listenStop } from "../../libs/now-playing";
 import { FEED_LINE_SIDE_GAIN, useFeedLineMode } from "../../libs/feedSeparator";
+
+/** The speed button's steps; 3x and 4x follow where the device can play them. */
+const SPEED_LADDER = [1, 1.5, 2] as const;
 
 /** Card content width — mirrors FeedCard, which lays this player out. */
 const cardWidthFor = (screenWidth: number) => screenWidth - 40;
@@ -1419,10 +1423,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   const handleToggleSpeed = useCallback(() => {
     if (!playerRef.current) return;
     const currentSpeed = getPlaybackRateFor(creator);
-    let nextSpeed = 1.0;
-    if (currentSpeed === 1.0) nextSpeed = 1.5;
-    else if (currentSpeed === 1.5) nextSpeed = 2.0;
-    else nextSpeed = 1.0;
+    const nextSpeed = nextPlaybackRate(SPEED_LADDER, currentSpeed);
     playerRef.current.playbackRate = nextSpeed;
     setPlaybackRate(nextSpeed);
     // Remembered against the creator, so this channel opens at this rate next
@@ -1567,7 +1568,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
       icons.push({ name: "Gift", size: 24 });
       lines.push(
         bountyAmount > 0
-          ? t("copy.217ab5b17ca4", { defaultValue: "{{value1}} {{value2}} bounty", value1: formatCompactNumber(bountyAmount), value2: ppvTokenLabel(bountyCurrency) })
+          ? t("copy.217ab5b17ca4", { defaultValue: "{{value1}} {{value2}} bounty", value1: formatCompactNumber(bountyAmount), value2: ppvTokenLabel(bountyCurrency, bountyAmount) })
           : t("copy.a3f2c40a6812", { defaultValue: "Earn rewards by engaging" }),
       );
     }
@@ -1744,7 +1745,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
             resizeMode="contain"
           />
           <Text style={styles.bountyPillText}>
-            {formatCompactNumber(bountyAmount)} <TokenWord symbol={bountyCurrency} />
+            {formatCompactNumber(bountyAmount)} <TokenWord symbol={bountyCurrency} count={bountyAmount} />
           </Text>
         </TouchableOpacity>
       )}
@@ -1923,7 +1924,13 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
           tokenId={tokenId}
           positionMs={captionPosMs}
           controlsVisible={splitControls || showControls}
-          bottomOffset={(splitControls ? stripHeight + 16 : showControls ? 56 : 16) + (bleed?.bottomInset ?? 0)}
+          bottomOffset={Math.max(
+            (splitControls ? stripHeight + 16 : showControls ? 56 : 16) + (bleed?.bottomInset ?? 0),
+            // A letterboxed picture: on its own lower edge, not in the bars.
+            videoFit === "contain" && measuredAspect && measuredAspect > 0
+              ? (splitControls ? stripHeight : 0) + Math.max(0, (pictureHeight - Math.min(pictureHeight, frameWidth / measuredAspect)) / 2) + 12
+              : 0,
+          )}
           player={player}
           isPlaying={isPlaying}
           hideButton={bareControls}

@@ -5,6 +5,15 @@ import { tokenRefreshManager } from "../libs/token-refresh";
 import { markLaunchPhase } from "../libs/launchTiming";
 
 const BOOT_REFRESH_RETRY_MS = 30_000;
+/**
+ * The longest the launch cover waits on the network for auth. A session
+ * whose cached profile could not be checked on disk went to the server
+ * (profile reconcile, token refresh) with no limit, and on a slow or busy
+ * connection the logo sat on screen for many seconds. After this the app
+ * opens and the session finishes in the background, the way the
+ * verified-cache path already does.
+ */
+const BOOT_NETWORK_CAP_MS = 2_500;
 
 /**
  * Resolves once the app comes to the front, or after a short wait: the
@@ -116,8 +125,13 @@ export function useAuthBoot<User>({
       }
     };
 
+    let networkCap: ReturnType<typeof setTimeout> | undefined;
     const loadAuthState = async () => {
       markLaunchPhase('authStarted');
+      networkCap = setTimeout(() => {
+        if (!active) return;
+        setIsBootLoading(false);
+      }, BOOT_NETWORK_CAP_MS);
       try {
         // A call that wakes a locked iPhone finds the keychain closed. Reading
         // it then returns errors, not "signed out": wait for the unlock and
@@ -193,6 +207,7 @@ export function useAuthBoot<User>({
       } catch (e) {
         log.error("boot:loadAuthState:error", e);
       } finally {
+        clearTimeout(networkCap);
         markLaunchPhase('authReady');
         setIsBootLoading(false);
       }
@@ -200,6 +215,7 @@ export function useAuthBoot<User>({
     loadAuthState();
     return () => {
       active = false;
+      clearTimeout(networkCap);
       clearTimeout(retryTimer);
       retryBootRefresh.current = null;
     };

@@ -142,6 +142,7 @@ import { FrostedBackdropProvider } from "./components/ui/FrostedBackdrop";
 import { loadIconFont } from "./libs/iconFont";
 import { watchTransformOrigin } from "./libs/cdnImage";
 import { setEdgeToEdgeMedia as publishEdgeToEdgeMedia, useEdgeToEdgeMedia } from "./libs/edgeToEdgeMedia";
+import { useBottomEdgeFree } from "./libs/bottomEdgeFree";
 import DarkRoomStrips from "./components/DarkRoomStrips";
 import { FIRST_SCREEN_MAX_WAIT_MS, whenFirstScreenReady } from "./libs/firstScreenReady";
 import { focusedRouteKey, revealNavChrome } from "./libs/nav-chrome-reveal";
@@ -568,6 +569,9 @@ const BOOT_STALL_MS = 15000;
 type SafeEdges = React.ComponentProps<typeof SafeAreaView>["edges"];
 const SAFE_EDGES_ALL: SafeEdges = ["top", "left", "right", "bottom"];
 const SAFE_EDGES_MEDIA: SafeEdges = ["left", "right", "bottom"];
+// Home on Android: the page runs under the system buttons (libs/bottomEdgeFree).
+const SAFE_EDGES_OPEN_BOTTOM: SafeEdges = ["top", "left", "right"];
+const SAFE_EDGES_MEDIA_OPEN_BOTTOM: SafeEdges = ["left", "right"];
 
 /**
  * The window's safe-area frame. It reads the full-bleed flag itself, so opening
@@ -576,8 +580,12 @@ const SAFE_EDGES_MEDIA: SafeEdges = ["left", "right", "bottom"];
  */
 function MediaSafeArea({ children }: { children: React.ReactNode }) {
   const edgeToEdgeMedia = useEdgeToEdgeMedia();
+  const bottomFree = useBottomEdgeFree();
+  const edges = edgeToEdgeMedia
+    ? (bottomFree ? SAFE_EDGES_MEDIA_OPEN_BOTTOM : SAFE_EDGES_MEDIA)
+    : (bottomFree ? SAFE_EDGES_OPEN_BOTTOM : SAFE_EDGES_ALL);
   return (
-    <SafeAreaView className="flex-1" edges={edgeToEdgeMedia ? SAFE_EDGES_MEDIA : SAFE_EDGES_ALL}>
+    <SafeAreaView className="flex-1" edges={edges}>
       {children}
     </SafeAreaView>
   );

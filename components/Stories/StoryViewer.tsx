@@ -66,7 +66,7 @@ import {
 } from "../../services/stories.service";
 import { openFilterInCreator, openStoryCreator, openStoryViewer } from "../../store/stories.store";
 import { getFilter } from "../../services/made-filters.service";
-import { ageLabel, avatarOf, nameOf, startIndex } from "./story-utils";
+import { avatarOf, momentAge, nameOf, startIndex } from "./story-utils";
 import StoryComments from "./StoryComments";
 import { sendStoryReply } from "./story-reply";
 import MomentCaption from "./MomentCaption";
@@ -74,6 +74,7 @@ import { MomentComment, MomentHeart, MomentShare } from "./MomentIcons";
 import { FloatHearts, StoryRoomChat, TEXT_SHADOW, useMomentComments } from "./StoryRoom";
 import { ChromeFill, CHROME_HAIRLINE } from "../common/ViewerChrome";
 import { bottomGestureGap, topGestureGap } from "../../libs/system-edges";
+import { setMutedState, useMediaMuted } from "../../libs/videoMutedState";
 
 /** Themes with their own key colour wear it on the MOMENT tag and Send, as on web. */
 const ACCENT_THEMES = new Set(["hazy", "osaka", "jungle", "cosmic", "glass", "lavalamp", "swarms", "winter", "island", "horror", "hacker"]);
@@ -173,7 +174,10 @@ export default function StoryViewer({
   // the Moment so there is time to press it.
   const [typing, setTyping] = useState(false);
   const [sheet, setSheet] = useState<Sheet>(openComments ? "comments" : null);
-  const [muted, setMuted] = useState(false);
+  // The same sound switch as the feed and Shorts: a viewer who turned video
+  // sound off there gets silent Moments too, until they unmute one, and that
+  // choice carries back. Nobody who never touched it starts muted.
+  const muted = useMediaMuted();
   const [reply, setReply] = useState("");
   const [liked, setLiked] = useState<Record<string, boolean>>({});
   const [openingOriginal, setOpeningOriginal] = useState(false);
@@ -730,9 +734,7 @@ export default function StoryViewer({
               {own ? t("stories.yourDay", { defaultValue: "Your day" }) : nameOf(entry.author)}
             </Text>
             <Text style={styles.whoSub} numberOfLines={1}>
-              {Date.now() - new Date(item.createdAt).getTime() < 60_000
-                ? ageLabel(item.createdAt)
-                : t("stories.agoLabel", { time: ageLabel(item.createdAt), defaultValue: "{{time}} ago" })}
+              {momentAge(item.createdAt)}
               {item.audience === "followers" ? ` · ${t("stories.followersOnly", { defaultValue: "Followers" })}` : ""}
               {item.closeFriends || item.audience === "close_friends" ? (
                 <Text style={{ color: "#4ade80", fontWeight: "700" }}>{` · ★ ${t("stories.closeFriends", { defaultValue: "Close friends" })}`}</Text>
@@ -740,7 +742,7 @@ export default function StoryViewer({
             </Text>
           </Pressable>
           {(item.type === "video" && !item.muted) || item.song ? (
-            <Pressable onPress={() => setMuted((m) => !m)} hitSlop={6} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel={muted ? t("common.unmute", { defaultValue: "Unmute" }) : t("common.mute", { defaultValue: "Mute" })}>
+            <Pressable onPress={() => setMutedState(!muted)} hitSlop={6} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel={muted ? t("common.unmute", { defaultValue: "Unmute" }) : t("common.mute", { defaultValue: "Mute" })}>
               <ShadowedIcon name={muted ? "VolumeX" : "Volume2"} size={19} />
             </Pressable>
           ) : null}

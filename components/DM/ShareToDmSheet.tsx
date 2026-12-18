@@ -51,6 +51,7 @@ type Person = {
   dmSetting?: unknown;
 };
 type Row =
+  | { kind: "publicChat" }
   | { kind: "conv"; conv: DmConversation }
   | { kind: "header" }
   | { kind: "groupsHeader" }
@@ -154,13 +155,19 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
   const debouncedSearch = useDebounceCallback(runSearch, 250);
   useEffect(() => { if (visible) debouncedSearch(search); }, [search, visible, debouncedSearch]);
 
+  const publicChatName = t("publicChat.title");
+  const showPublicChat = !search.trim() || publicChatName.toLowerCase().includes(search.trim().toLowerCase());
+
   const rows = useMemo<Row[]>(() => {
     const out: Row[] = [];
+    // Public chat sits first: it opens the room with the link typed in the
+    // composer, and the sender posts it from there.
+    if (showPublicChat) out.push({ kind: "publicChat" });
     if (groups.length) {
       out.push({ kind: "groupsHeader" });
       for (const group of groups) out.push({ kind: "group", group });
-      if (filtered.length) out.push({ kind: "header" });
     }
+    if ((groups.length || showPublicChat) && filtered.length) out.push({ kind: "header" });
     for (const conv of filtered) out.push({ kind: "conv", conv });
     if (!search.trim()) return out;
     const me = String(myAddress || "").toLowerCase();
@@ -178,7 +185,16 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
       for (const person of extra.slice(0, 20)) out.push({ kind: "person", person });
     }
     return out;
-  }, [groups, filtered, people, search, myUserId, myAddress]);
+  }, [showPublicChat, groups, filtered, people, search, myUserId, myAddress]);
+
+  const handlePublicChat = useCallback(() => {
+    const postUrl = url ?? `${WEBSITE_LINK || ""}/app/post/${tokenId}`;
+    const message = caption.trim() || postTitle;
+    onClose();
+    navigation.navigate(ScreenNames.LiveChat as never, {
+      sharedText: message ? `${message}\n${postUrl}` : postUrl,
+    } as never);
+  }, [url, tokenId, caption, postTitle, onClose, navigation]);
 
   const handleSelect = useCallback(
     async (conv: DmConversation) => {
@@ -413,11 +429,33 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
           </Text>
         );
       }
+      if (item.kind === "publicChat") {
+        return (
+          <TouchableOpacity
+            onPress={handlePublicChat}
+            disabled={sendingId !== null}
+            activeOpacity={0.7}
+            className="flex-row items-center px-4 py-3 gap-3"
+            accessibilityRole="button"
+            accessibilityLabel={publicChatName}
+            testID="share-dm-public-chat"
+          >
+            <View className="w-10 h-10 rounded-full items-center justify-center bg-theme-neutrals-800">
+              <Ionicons name="globe-outline" size={20} color="#D4D4D8" />
+            </View>
+            <View className="flex-1" style={{ minWidth: 0 }}>
+              <Text className="text-[15px] text-white font-medium" numberOfLines={1}>{publicChatName}</Text>
+              <Text className="text-[12px] text-theme-neutrals-400" numberOfLines={1}>{t("publicChat.subtitle")}</Text>
+            </View>
+            <Ionicons name="chatbubbles-outline" size={18} color="#D4D4D8" />
+          </TouchableOpacity>
+        );
+      }
       if (item.kind === "group") return renderGroup(item.group);
       if (item.kind === "person") return renderPerson(item.person);
       return renderConversation(item.conv);
     },
-    [renderPerson, renderConversation, renderGroup, t],
+    [renderPerson, renderConversation, renderGroup, handlePublicChat, publicChatName, sendingId, t],
   );
 
   return (
@@ -467,7 +505,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
           />
         </View>
 
-        {conversations.length === 0 && groups.length === 0 && !search.trim() ? (
+        {rows.length === 0 && !search.trim() ? (
           <View className="items-center py-10 px-6">
             <Icon name="MessageEnvelope" size={40} color="#4B5563" />
             <Text className="text-theme-neutrals-500 text-sm text-center mt-3">
@@ -479,7 +517,9 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
             renderScrollComponent={(props) => <SheetScrollView {...props} />}
             data={rows}
             keyExtractor={(row) =>
-              row.kind === "conv"
+              row.kind === "publicChat"
+                ? "publicChat"
+                : row.kind === "conv"
                 ? row.conv._id
                 : row.kind === "group"
                 ? `g:${row.group.id}`

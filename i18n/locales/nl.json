@@ -2427,11 +2427,11 @@
     "colourful": "Kleurrijk",
     "immersive": "Meeslepend",
     "minimal": "Minimaal",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmische Pixels",
     "hazy": "Nevelige Nachten",
     "swarms": "Zwermen",
     "lavalamp": "Lavalamp",
-    "winter": "Winter Drops",
+    "winter": "Winterdruppels",
     "war": "Oorlog",
     "osaka": "Osaka",
     "jungle": "Jungle",
@@ -5910,6 +5910,8 @@
     "requestSeeIt": "Bekijk op Bouwen"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dag geleden",
+    "daysAgo_other": "{{count}} dagen geleden",
     "attachUploadFailed": "Kan dat bestand niet bijvoegen. Controleer je verbinding en probeer het opnieuw.",
     "reportComment": "Opmerking melden",
     "reportCommentTitle": "Deze opmerking melden",
@@ -22426,5 +22428,13 @@
     "wholeBookPrice": "Hele boek",
     "you": "Jij",
     "yourBook": "Jouw boek"
+  },
+  "hiddenAccounts": {
+    "title": "Gedempt, geblokkeerd en niet geïnteresseerd",
+    "desc": "Mensen die je hebt gedempt of geblokkeerd, en van wie je minder berichten ziet",
+    "notInterested": "Niet geïnteresseerd",
+    "notInterestedHint": "Je ziet minder berichten van deze mensen. Ze krijgen het nooit te horen.",
+    "notInterestedEmpty": "Nog niemand hier.",
+    "showAgain": "Weer tonen"
   }
 }

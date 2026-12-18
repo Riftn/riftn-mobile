@@ -121,4 +121,13 @@ it('finds people outside the inbox and opens a new chat with the post ready to s
   expect(mockSendText).not.toHaveBeenCalled();
 });
 
+it('offers Public chat first and opens it with the link typed in', () => {
+  const close = jest.fn();
+  const view = render(<ShareToDmSheet visible onClose={close} url="https://dehub.io/bounty/14" postTitle="iPad tester" />);
+  fireEvent.press(view.getByTestId('share-dm-public-chat'));
+  expect(close).toHaveBeenCalled();
+  expect(mockNavigate).toHaveBeenCalledWith(ScreenNames.LiveChat, { sharedText: 'iPad tester\nhttps://dehub.io/bounty/14' });
+  expect(mockSendText).not.toHaveBeenCalled();
+});
+
 beforeEach(() => { draftStorage.delete('dehub-drafts-v1'); __resetDraftCacheForTests(); });

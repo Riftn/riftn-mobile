@@ -4344,11 +4344,11 @@
     "colourful": "Colourful",
     "immersive": "Tevlêker",
     "minimal": "Mînîmal",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pîkselên Gerdûnî",
     "hazy": "Şevên Mijî",
     "swarms": "Swarms",
     "lavalamp": "Lampaya lavayê",
-    "winter": "Winter Drops",
+    "winter": "Dilopên Zivistanê",
     "war": "War",
     "osaka": "Osaka",
     "jungle": "Jungle",
@@ -7738,6 +7738,8 @@
     "menuSettings": "Mîhengên pêşekê"
   },
   "comments": {
+    "daysAgo_one": "{{count}} roj berê",
+    "daysAgo_other": "{{count}} roj berê",
     "attachUploadFailed": "Ev pel nehat pêvekirin. Girêdana xwe kontrol bike û dîsa biceribîne.",
     "showAll": "Hemû şîroveyan nîşan bide",
     "discardTitle": "Şîroveya xwe bavêjî?",
@@ -21637,5 +21639,13 @@
     "top": "Astê herî bilind gihîşt",
     "total": "Tevahî",
     "with": "Bi vê pakêtê"
+  },
+  "hiddenAccounts": {
+    "title": "Bêdengkirî, astengkirî û ne eleqedar",
+    "desc": "Kesên ku te bêdeng kirine an asteng kirine, û yên ku tu kêmtir şandiyên wan dibînî",
+    "notInterested": "Eleqedar nînim",
+    "notInterestedHint": "Tu kêmtir şandiyên van kesan dibînî. Qet ji wan re nayê gotin.",
+    "notInterestedEmpty": "Hêj kes li vir nîne.",
+    "showAgain": "Dîsa nîşan bide"
   }
 }

@@ -1531,6 +1531,8 @@ function StandardHomeScreen() {
         showBoostSlot={feedType === "all" && !namedFeedFor(filters.postType)}
         // Home's View row: Posts, List or Grid (libs/feedViewMode).
         viewModeTab={feedType === "all" ? "home" : undefined}
+        // Home runs under Android's system buttons (libs/bottomEdgeFree).
+        underSystemBar={Platform.OS === "android"}
         headerComponent={feedHeader}
       />
     );

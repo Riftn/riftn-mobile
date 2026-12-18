@@ -105,7 +105,7 @@ import { useScrubGesture } from "../hooks/useScrubGesture";
 import { useDataSaver } from "../hooks/useDataSaver";
 import { isLowEndDevice } from "../libs/deviceTier";
 import { useFeedVolumeResponder } from "../libs/feed-volume-responder";
-import { getVolume, setVolume as persistVolume, getIsLooping, setIsLooping as persistLooping, useMediaLooping, getPlaybackRateFor, setPlaybackRate as persistPlaybackRate } from "../libs/video-preferences";
+import { getVolume, setVolume as persistVolume, getIsLooping, setIsLooping as persistLooping, useMediaLooping, getPlaybackRateFor, setPlaybackRate as persistPlaybackRate, nextPlaybackRate } from "../libs/video-preferences";
 import { getCachedMuted, setMutedState, useMediaMuted } from "../libs/videoMutedState";
 import { LinearGradient } from "expo-linear-gradient";
 import { Image } from "expo-image";
@@ -235,6 +235,7 @@ import { useTranslation as useCopy } from "react-i18next";
 import { hideDislikedPost, restoreDislikedPost } from "../libs/disliked-posts-store";
 import { trackPlayerWatchTime } from "../libs/watch-time";
 import { useVideoSoundtrack } from "../hooks/useVideoSoundtrack";
+import { PhotoBars } from "../components/Post/SoundtrackBadge";
 import { parseSoundtrack } from "../libs/parseSoundtrack";
 import { applyVideoVolume } from "../libs/dub-mix";
 import { BoldText } from "../libs/bold-markup";
@@ -523,6 +524,7 @@ interface ShortItemProps {
   captureViewerState: () => NonNullable<import('../libs/in-app-video-mini').InAppVideoMini['restoreParams']>;
   /** Viewer-level, so mute, volume and speed carry across shorts as they do on web. */
   isMuted: boolean;
+  onToggleSound: () => void;
   /** 0 → 1, held-and-dragged on the speaker in the top chrome. */
   volume: number;
   playbackRate: number;
@@ -566,7 +568,7 @@ interface ShortItemProps {
 /** A playToEnd this soon after a short comes up belongs to the player's previous owner. */
 const STALE_END_MS = 1500;
 
-const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, volume, playbackRate, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onMore, onSave, toolsVisible, onRevealTools, onFeedMenu, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
+const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, onToggleSound, volume, playbackRate, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onMore, onSave, toolsVisible, onRevealTools, onFeedMenu, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
   // A hold or pinch stops the pager. If this short goes (swiped past, the list
   // rebuilt) while one is still down, its "let go" never comes, so the pager
   // is freed as it leaves instead of staying stuck until the viewer closes.
@@ -804,9 +806,16 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
   // Shorts were the one place a reader's own language stopped at the feed: the
   // card under the thumbnail came back translated, and opening it handed the
   // original straight back.
-  const translationTexts = useMemo(
-    () => ({ title, description }),
-    [title, description],
+  // A text post has no caption: its words are the slide, so those are what
+  // translate, with the same Translate / See original under it.
+  const slideText = reelStill?.kind === "text" ? reelStill.text ?? "" : "";
+  const translationTexts = useMemo<Record<string, string>>(
+    () => {
+      const texts: Record<string, string> = { title, description };
+      if (slideText) texts.slide = slideText;
+      return texts;
+    },
+    [title, description, slideText],
   );
   const {
     isTranslated,
@@ -818,6 +827,10 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
   } = useTranslation(translationTexts, item.detectedLanguage, true, true);
   const shownTitle = (isTranslated ? translatedTexts.title : title) || "";
   const shownDescription = (isTranslated ? translatedTexts.description : description) || "";
+  const shownStill = useMemo(
+    () => (reelStill && slideText && isTranslated && translatedTexts.slide ? { ...reelStill, text: translatedTexts.slide } : reelStill),
+    [reelStill, slideText, isTranslated, translatedTexts.slide],
+  );
 
   const userAddress = user?.address || user?.walletAddress || "";
   // What one reaction from this viewer counts for — their badge multiplier.
@@ -2744,6 +2757,19 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
         accessibilityLabel={isSaved ? t("postOptions.removeBookmark", "Remove bookmark") : t("postOptions.bookmark", "Bookmark")} />
       {!onFeedMenu && <ActionButton side={side} icon="Ellipsis" onPress={onMore} pagerGesture={pagerGesture}
         accessibilityLabel={t("player.moreOptions")} />}
+      {scroller && !!photoSongUrl && isActive && (
+        <Pressable accessibilityRole="button"
+          accessibilityLabel={isMuted || !volume || !isPlaying ? t("audioPost.play") : t("audioPost.pause")}
+          style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+          onPress={event => {
+            event.stopPropagation();
+            const silent = isMuted || !volume;
+            if (silent) onToggleSound();
+            if (!silent || !isPlaying) togglePlayPauseRef.current();
+          }}>
+          <PhotoBars playing={isPlaying && !isMuted && volume > 0} accent={appTheme.colors.accent} progress={progress} />
+        </Pressable>
+      )}
     </>
   );
 
@@ -2820,7 +2846,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
         </Reanimated.View>
         {reelStill && (
           <ReelStillSlide
-            still={reelStill}
+            still={shownStill ?? reelStill}
             width={SCREEN_WIDTH}
             height={itemHeight}
             isActive={isActive}
@@ -3201,7 +3227,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
             pointerEvents={scrubbing || autoHidden ? "none" : "box-none"}
             style={[styles.actionBar, {
               bottom: stackBottom,
-              gap: Math.min(15, Math.max(2, (itemHeight - stackBottom - (onFeedMenu ? 400 : 460)) / 8)),
+              gap: Math.min(15, Math.max(2, (itemHeight - stackBottom - (scroller && photoSongUrl ? 44 : 0) - (onFeedMenu ? 400 : 460)) / 8)),
             }, scrubbing && { opacity: 0 }]}>
             <View style={{ alignItems: "center", marginBottom: 10 }}>
               <Pressable onPress={handleUserPress} onLongPress={onFeedMenu} delayLongPress={400} accessibilityRole="button" accessibilityLabel={displayName}
@@ -3967,8 +3993,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   }, [activeMinter]);
 
   const handleCycleSpeed = useCallback(() => {
-    const idx = PLAYBACK_RATES.indexOf(playbackRate as any);
-    const next = PLAYBACK_RATES[(idx + 1) % PLAYBACK_RATES.length];
+    const next = nextPlaybackRate(PLAYBACK_RATES, playbackRate);
     setPlaybackRate(next);
     persistPlaybackRate(next, activeMinter || null);
   }, [playbackRate, activeMinter]);
@@ -4331,6 +4356,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
         onHoldActiveChange={setHoldActive}
         captureViewerState={captureViewerState}
         isMuted={isMuted}
+        onToggleSound={toggleSound}
         volume={volume}
         playbackRate={playbackRate}
         pagerGesture={pagerGesture}
@@ -4354,7 +4380,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       />
       );
     },
-    [preferSide, viewerPlaybackAllowed, home, handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
+    [toggleSound, preferSide, viewerPlaybackAllowed, home, handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
   );
 
   const keyExtractor = useCallback(

@@ -272,7 +272,7 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
     .enabled(canDoubleTap)
     .numberOfTaps(2)
     .maxDuration(220)
-    .maxDelay(300)
+    .maxDelay(250)
     .maxDistance(10)
     .runOnJS(true)
     .onEnd((_event, success) => {

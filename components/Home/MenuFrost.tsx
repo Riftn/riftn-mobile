@@ -36,7 +36,7 @@ export const MenuFrostAccent = createContext<{ idle: string; active: string } | 
 
 export function frostKind(theme: AppThemeName, hasSkin: boolean): FrostKind | null {
   if (!hasSkin) return null;
-  return theme === "winter" || theme === "hazy" || theme === "osaka" || theme === "jungle" ? theme : "plain";
+  return theme === "hazy" || theme === "osaka" || theme === "jungle" ? theme : "plain";
 }
 
 const ACCENT: Record<Exclude<FrostKind, "plain">, [RGB, RGB]> = {
@@ -80,6 +80,33 @@ interface Drawing {
   leaves: { x: number; y: number; s: number; a: number }[];
 }
 
+// Built once per theme and size, and ahead of the first open (prewarmMenuFrost):
+// building it in the render of the open held the slide on Winter.
+const drawings = new Map<string, Drawing>();
+function drawingFor(kind: FrostKind, w: number, h: number, keepClear: number): Drawing {
+  const key = `${kind}:${Math.round(w)}:${Math.round(h)}:${Math.round(keepClear)}`;
+  let d = drawings.get(key);
+  if (!d) {
+    d = draw(kind, w, h, keepClear);
+    if (drawings.size > 6) drawings.clear();
+    drawings.set(key, d);
+  }
+  return d;
+}
+
+/** Build the frost for a theme and size while nothing else is happening. */
+export function prewarmMenuFrost(kind: FrostKind, w: number, h: number, keepClear: number): void {
+  if (w > 0 && h > 0) drawingFor(kind, w, h, keepClear);
+}
+
+// Winter's crystals stop at the fourth branch and at 5 pt. Going two steps
+// finer drew ~39k strokes (~900 KB of path text) on every open: about three
+// seconds of JS and native work on an iPhone before the sheet could move,
+// and the tap that asked for it was often lost. The finest strokes were
+// under a point and barely visible at their opacity.
+const CRYSTAL_DEPTH = 3;
+const CRYSTAL_MIN = 5;
+
 function draw(kind: FrostKind, w: number, h: number, keepClear: number): Drawing {
   const rnd = rng(23);
   const bottom = h - keepClear;
@@ -88,7 +115,7 @@ function draw(kind: FrostKind, w: number, h: number, keepClear: number): Drawing
   if (kind === "winter") {
     const f = (n: number) => n.toFixed(1);
     const grow = (x: number, y: number, ang: number, len: number, depth: number) => {
-      if (depth > 4 || len < 2.5) return;
+      if (depth > CRYSTAL_DEPTH || CRYSTAL_MIN > len) return;
       const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
       if (y < bottom + 1 || y2 < bottom + 1) crystals[depth] += `M${f(x)} ${f(y)}L${f(x2)} ${f(y2)}`;
       const n = 3 + Math.floor(rnd() * 3);
@@ -155,7 +182,7 @@ function MenuFrost({ kind, accent, width: w, height: h, keepClear, still, radius
 
   const tint = TINT[kind] ?? mix(accent, [9, 9, 11], 0.12);
   const [A, A2] = kind === "plain" ? [accent, accent] : ACCENT[kind];
-  const d = useMemo(() => draw(kind, w, h, keepClear), [kind, w, h, keepClear]);
+  const d = useMemo(() => drawingFor(kind, w, h, keepClear), [kind, w, h, keepClear]);
 
   // iPhone blurs for real; Android has no live blur over a canvas theme
   // (SheetBackdrop), so its tint goes heavier to keep the menu readable.

@@ -3446,11 +3446,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Tsotra",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Piksely Kosmika",
     "hazy": "Alina Manjavozavo",
     "swarms": "Swarms",
     "lavalamp": "Jiro lava",
-    "winter": "Winter Drops",
+    "winter": "Rano Mitete Ririnina",
     "war": "Ady",
     "osaka": "Osaka",
     "jungle": "Ala",
@@ -6445,6 +6445,8 @@
     "requestSeeIt": "Jereo ao amin'ny Manangana"
   },
   "comments": {
+    "daysAgo_one": "{{count}} day lasa izay",
+    "daysAgo_other": "{{count}} days lasa izay",
     "attachUploadFailed": "Tsy voapiraka ilay rakitra. Hamarino ny fifandraisanao ary andramo indray.",
     "reportComment": "Tatitra momba ny tatitra",
     "reportCommentTitle": "Tatitra ity fanehoan-kevitra ity",
@@ -17489,5 +17491,13 @@
     "seePost": "Jereo ny lahatsoratra",
     "ok": "OK",
     "assistantPrompt": "Nesorina teo amin’ny pejy fandraisana ny lahatsoratro. Ahoana no hamoronako votoaty tsara kokoa?"
+  },
+  "hiddenAccounts": {
+    "title": "Nampanginina, voasakana ary tsy liana",
+    "desc": "Olona nampangininao na nosakananao, sy ireo izay vitsy kokoa ny lahatsorany hitanao",
+    "notInterested": "Tsy liana",
+    "notInterestedHint": "Vitsy kokoa ny lahatsoratra hitanao avy amin'ireo olona ireo. Tsy lazaina amin'izy ireo mihitsy izany.",
+    "notInterestedEmpty": "Mbola tsy misy olona eto.",
+    "showAgain": "Asehoy indray"
   }
 }

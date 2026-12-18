@@ -1292,3 +1292,29 @@ export async function setNotInterested(
   const topics = Array.isArray(payload?.topics) ? payload.topics : [];
   return { topics: topics.filter((x: unknown): x is string => typeof x === "string" && !!x.trim()).slice(0, 2) };
 }
+
+export type NotInterestedAccount = {
+  address: string;
+  username?: string | null;
+  displayName?: string | null;
+  avatarImageUrl?: string | null;
+};
+
+/**
+ * The people whose posts you see fewer of after "Not interested" (picked
+ * "Fewer from @name", or two of their posts). Settings > Privacy lists them.
+ * Endpoint (GET, AuthGuard): /api/not_interested/accounts
+ */
+export async function getNotInterestedAccounts(): Promise<NotInterestedAccount[]> {
+  const res = await apiClient.get<any>("/not_interested/accounts", { isAuthRequired: true });
+  const payload = res?.data || res;
+  if (payload?.result === false) throw new Error(payload?.error || "Could not load that");
+  return Array.isArray(payload?.items) ? payload.items : [];
+}
+
+/** Show someone's posts again. Endpoint (POST, AuthGuard): /api/not_interested/accounts/remove */
+export async function removeNotInterestedAccount(address: string): Promise<void> {
+  const res = await apiClient.post<any>("/not_interested/accounts/remove", { address }, { isAuthRequired: true });
+  const payload = res?.data || res;
+  if (payload?.result === false) throw new Error(payload?.error || "Could not save that");
+}

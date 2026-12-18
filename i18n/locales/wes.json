@@ -3454,11 +3454,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Simpul",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Sky Pixel Dem",
     "hazy": "Hazy Night dem",
     "swarms": "Swarm dem",
     "lavalamp": "Lava Lamp",
-    "winter": "Winter Drops",
+    "winter": "Cold Season Drop Dem",
     "war": "War",
     "osaka": "Osaka",
     "jungle": "Jungle",
@@ -6439,6 +6439,8 @@
     "requestSeeIt": "See am for Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
     "attachUploadFailed": "We no fit attach dat file. Check ya connection an try again.",
     "reportComment": "Report di comment",
     "reportCommentTitle": "Report dis comment",
@@ -17412,5 +17414,13 @@
     "unavailable": "These lyrics no dey available again.",
     "credit": "Lyrics na for @{{author}}",
     "allow": "Allow oda people to make and post AI songs with these words, and give you credit."
+  },
+  "hiddenAccounts": {
+    "title": "Muted, blocked and a no di interested",
+    "desc": "People weh you don mute or block, and the ones weh you di see small of their post",
+    "notInterested": "A no di interested",
+    "notInterestedHint": "You go di see small post from these people. Dem no go ever know.",
+    "notInterestedEmpty": "Nobody dey here yet.",
+    "showAgain": "Show am again"
   }
 }

@@ -6455,6 +6455,8 @@
     "requestSeeIt": "Sien dit op Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dae gelede",
+    "daysAgo_other": "{{count}} dae gelede",
     "attachUploadFailed": "Kon nie daardie lêer aanheg nie. Gaan jou verbinding na en probeer weer.",
     "reportComment": "Rapporteer kommentaar",
     "reportCommentTitle": "Rapporteer hierdie kommentaar",
@@ -17665,5 +17667,13 @@
     "seePost": "Sien plasing",
     "ok": "OK",
     "assistantPrompt": "My plasing is van die tuisvoer afgestem. Hoe kan ek beter inhoud maak?"
+  },
+  "hiddenAccounts": {
+    "title": "Gedemp, geblokkeer en nie geïnteresseerd nie",
+    "desc": "Mense wat jy gedemp of geblokkeer het, en dié van wie jy minder plasings sien",
+    "notInterested": "Nie geïnteresseerd nie",
+    "notInterestedHint": "Jy sien minder plasings van hierdie mense. Hulle word nooit vertel nie.",
+    "notInterestedEmpty": "Nog niemand hier nie.",
+    "showAgain": "Wys weer"
   }
 }

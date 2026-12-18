@@ -3484,11 +3484,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimalista",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kozmikus pixelek",
     "hazy": "Ködös éjszakák",
     "swarms": "Rajok",
     "lavalamp": "Lávalámpa",
-    "winter": "Winter Drops",
+    "winter": "Téli cseppek",
     "war": "Háború",
     "osaka": "Oszaka",
     "jungle": "Dzsungel",
@@ -6452,6 +6452,8 @@
     "requestSeeIt": "Lásd a Builden"
   },
   "comments": {
+    "daysAgo_one": "{{count}} napja",
+    "daysAgo_other": "{{count}} napja",
     "attachUploadFailed": "Nem sikerült csatolni a fájlt. Ellenőrizd a kapcsolatot, és próbáld újra.",
     "reportComment": "Megjegyzés jelentése",
     "reportCommentTitle": "Hozzászólás jelentése",
@@ -17543,5 +17545,13 @@
     "seePost": "Lásd a bejegyzést",
     "ok": "Rendben",
     "assistantPrompt": "A bejegyzésemet leszavazták a főoldali hírfolyamról. Hogyan készíthetnék jobb tartalmat?"
+  },
+  "hiddenAccounts": {
+    "title": "Némított, letiltott és nem érdekel",
+    "desc": "Akiket némítottál vagy letiltottál, és akiktől kevesebb bejegyzést látsz",
+    "notInterested": "Nem érdekel",
+    "notInterestedHint": "Kevesebb bejegyzést látsz ezektől az emberektől. Ők erről soha nem értesülnek.",
+    "notInterestedEmpty": "Még nincs itt senki.",
+    "showAgain": "Újra mutasd"
   }
 }

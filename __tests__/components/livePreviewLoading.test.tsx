@@ -16,6 +16,7 @@ let mockStatus = 'loading';
 const mockPlayingListeners = new Set<() => void>();
 const mockPlayer = {
   currentTime: 0, play: jest.fn(), pause: jest.fn(), release: jest.fn(), status: 'loading',
+  replaceAsync: jest.fn(async (_source: unknown) => {}),
   addListener: jest.fn((_event: string, listener: () => void) => {
     mockPlayingListeners.add(listener);
     return { remove: () => mockPlayingListeners.delete(listener) };
@@ -85,6 +86,20 @@ describe('live preview loading feedback', () => {
     const view = render(<LiveFeedPreview url="https://example.com/live.m3u8" active={false} />);
     expect(view.queryByTestId('live-video')).toBeNull();
     expect(view.queryByTestId('live-loader')).toBeNull();
+  });
+
+  it('drops the old native playlist during grace and gets a new one when the host resumes', async () => {
+    const url = "https://example.com/resuming/index.m3u8";
+    const view = render(<LiveFeedPreview url={url} streamStatus="LIVE" active />);
+    act(() => { jest.advanceTimersByTime(600); });
+    mockPlayer.replaceAsync.mockClear();
+    mockPlayer.play.mockClear();
+    await act(async () => { view.rerender(<LiveFeedPreview url={url} streamStatus="PAUSED" active />); });
+    expect(mockPlayer.replaceAsync).toHaveBeenCalledWith(null);
+    expect(mockPlayer.play).not.toHaveBeenCalled();
+    await act(async () => { view.rerender(<LiveFeedPreview url={url} streamStatus="LIVE" active />); });
+    expect(mockPlayer.replaceAsync).toHaveBeenLastCalledWith(url);
+    expect(mockPlayer.play).toHaveBeenCalled();
   });
 
   it('shows the paused state instead of spinning when the broadcaster is paused', () => {

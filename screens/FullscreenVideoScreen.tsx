@@ -57,7 +57,7 @@ import { PLAYER_CONSTANTS } from "../components/VideoPlayerCore/utils";
 import { isBrainrotSwipe } from "../libs/brainrotFeed";
 import { useAppPrefs } from "../hooks/useAppPrefs";
 import { ScreenNames } from "../navigation/ScreenNames";
-import { getIsLooping, useMediaLooping, getVolume, setVolume as persistVolume, useMediaVolume } from '../libs/video-preferences';
+import { getIsLooping, useMediaLooping, getVolume, setVolume as persistVolume, useMediaVolume, nextPlaybackRate, withFastRates } from '../libs/video-preferences';
 import { applyVideoVolume } from '../libs/dub-mix';
 import { useFeedVolumeResponder } from '../libs/feed-volume-responder';
 import VolumeLevelTrack from '../components/VideoPlayerCore/VolumeLevelTrack';
@@ -350,15 +350,15 @@ const FullscreenVideoScreen = () => {
     return () => { if (controlsTimerRef.current) clearTimeout(controlsTimerRef.current); };
   }, [resetControlsTimer]);
 
-  // Speed chip on the control strip (1x, 1.5x, 2x) and press-and-hold 2x on
+  // Speed chip on the control strip (1x, 1.5x, 2x, then 3x and 4x off iOS) and press-and-hold 2x on
   // the picture. Both last for this viewing only.
   const [speed, setSpeed] = useState(1);
   useLayoutEffect(() => {
-    if (ownsVideo && player) setSpeed(FULLSCREEN_SPEEDS.includes(player.playbackRate as any) ? player.playbackRate : 1);
+    if (ownsVideo && player) setSpeed(withFastRates(FULLSCREEN_SPEEDS).includes(player.playbackRate) ? player.playbackRate : 1);
   }, [ownsVideo, player]);
   const handleCycleSpeed = useCallback(() => {
     if (!player) return;
-    const next = FULLSCREEN_SPEEDS[(FULLSCREEN_SPEEDS.indexOf(speed as any) + 1) % FULLSCREEN_SPEEDS.length];
+    const next = nextPlaybackRate(FULLSCREEN_SPEEDS, speed);
     try { player.playbackRate = next; } catch {}
     setSpeed(next);
     resetControlsTimer();

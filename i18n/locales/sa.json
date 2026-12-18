@@ -3456,11 +3456,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "सरलम्",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "ब्रह्माण्डपिक्सेलाः",
     "hazy": "Hazy Nights",
     "swarms": "Swarms",
     "lavalamp": "LAVA LAMP",
-    "winter": "Winter Drops",
+    "winter": "शिशिरबिन्दवः",
     "war": "War",
     "osaka": "Osaka",
     "jungle": "Jungle",
@@ -6441,6 +6441,8 @@
     "requestSeeIt": "निर्मातुं पश्यतु"
   },
   "comments": {
+    "daysAgo_one": "{{count}} दिन पहले",
+    "daysAgo_other": "{{count}} दिन पहले",
     "attachUploadFailed": "तत् सञ्चिकां संलग्नं कर्तुं न शक्यते। संयोजनं परीक्ष्य पुनः प्रयतस्व।",
     "reportComment": "अहवाल टिप्पणी",
     "reportCommentTitle": "एतत् टिप्पणीं प्रेषयतु",
@@ -17417,5 +17419,13 @@
     "unavailable": "एतानि गीतपदानि अधुना न लभ्यन्ते।",
     "credit": "@{{author}} इत्यनेन गीतपदानि",
     "allow": "अन्यान् एतैः शब्दैः कृत्रिमबुद्धिगीतानि निर्मातुं प्रकाशयितुं च अनुमन्यताम्, भवतः नाम्ना श्रेयः दत्त्वा।"
+  },
+  "hiddenAccounts": {
+    "title": "मौनीकृताः, अवरुद्धाः, अरुचिकराः च",
+    "desc": "ये त्वया मौनीकृताः अवरुद्धाः वा, ये च येषां प्रकाशनानि त्वं न्यूनं पश्यसि",
+    "notInterested": "रुचिः नास्ति",
+    "notInterestedHint": "एतेषां जनानां प्रकाशनानि त्वं न्यूनं पश्यसि। तेभ्यः कदापि न सूच्यते।",
+    "notInterestedEmpty": "अत्र अद्यापि कोऽपि नास्ति।",
+    "showAgain": "पुनः दर्शय"
   }
 }

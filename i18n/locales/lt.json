@@ -3486,11 +3486,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimalistinė",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosminiai pikseliai",
     "hazy": "Miglotos naktys",
     "swarms": "Spiečiai",
     "lavalamp": "Lavos lempa",
-    "winter": "Winter Drops",
+    "winter": "Žiemos lašai",
     "war": "Karas",
     "osaka": "Osaka",
     "jungle": "Džiunglės",
@@ -6466,6 +6466,8 @@
     "requestSeeIt": "Peržiūrėti „Build“"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dienos prieš tai",
+    "daysAgo_other": "{{count}} dienos prieš tai",
     "attachUploadFailed": "Nepavyko prisegti failo. Patikrink ryšį ir bandyk dar kartą.",
     "reportComment": "Pranešti apie komentarą",
     "reportCommentTitle": "Pranešti apie šį komentarą",
@@ -17417,5 +17419,13 @@
     "unavailable": "Šio teksto žodžių nebėra.",
     "credit": "Žodžiai: @{{author}}",
     "allow": "Leiskite kitiems kurti ir skelbti dirbtinio intelekto dainas su šiais žodžiais, nurodant jus kaip autorių."
+  },
+  "hiddenAccounts": {
+    "title": "Nutildyti, užblokuoti ir neįdomu",
+    "desc": "Žmonės, kuriuos nutildėte ar užblokavote, ir tie, kurių įrašų matote mažiau",
+    "notInterested": "Neįdomu",
+    "notInterestedHint": "Matote mažiau šių žmonių įrašų. Jiems apie tai niekada nepranešama.",
+    "notInterestedEmpty": "Kol kas čia nieko nėra.",
+    "showAgain": "Vėl rodyti"
   }
 }

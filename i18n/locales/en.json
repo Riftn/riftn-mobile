@@ -5898,6 +5898,8 @@
     "requestSeeIt": "See it on Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
     "attachUploadFailed": "Couldn't attach that file. Check your connection and try again.",
     "attachAudioFile": "Audio file",
     "attachMedia": "Attach a photo, video or audio",
@@ -22167,5 +22169,13 @@
     "wholeBookPrice": "Whole book",
     "you": "You",
     "yourBook": "Your book"
+  },
+  "hiddenAccounts": {
+    "title": "Muted, blocked and not interested",
+    "desc": "People you've muted or blocked, and those you see fewer posts from",
+    "notInterested": "Not interested",
+    "notInterestedHint": "You see fewer posts from these people. They are never told.",
+    "notInterestedEmpty": "Nobody here yet.",
+    "showAgain": "Show again"
   }
 }

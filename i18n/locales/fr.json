@@ -2427,11 +2427,11 @@
     "colourful": "Coloré",
     "immersive": "Immersif",
     "minimal": "Minimal",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pixels Cosmiques",
     "hazy": "Nuits Brumeuses",
     "swarms": "Essaims",
     "lavalamp": "Lampe à lave",
-    "winter": "Winter Drops",
+    "winter": "Gouttes d'hiver",
     "war": "Guerre",
     "osaka": "Osaka",
     "jungle": "Jungle",
@@ -5727,6 +5727,8 @@
     "requestSeeIt": "Voir dans Construire"
   },
   "comments": {
+    "daysAgo_one": "{{count}} jour avant",
+    "daysAgo_other": "{{count}} jours avant",
     "attachUploadFailed": "Impossible de joindre ce fichier. Vérifie ta connexion et réessaie.",
     "reportComment": "Signaler un commentaire",
     "reportCommentTitle": "Signaler ce commentaire",
@@ -22179,5 +22181,13 @@
     "wholeBookPrice": "Livre entier",
     "you": "Vous",
     "yourBook": "Votre livre"
+  },
+  "hiddenAccounts": {
+    "title": "Masqués, bloqués et pas intéressé",
+    "desc": "Les personnes que vous avez masquées ou bloquées, et celles dont vous voyez moins de publications",
+    "notInterested": "Pas intéressé",
+    "notInterestedHint": "Vous voyez moins de publications de ces personnes. Elles n'en sont jamais informées.",
+    "notInterestedEmpty": "Personne pour l'instant.",
+    "showAgain": "Afficher à nouveau"
   }
 }

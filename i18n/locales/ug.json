@@ -3450,11 +3450,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "ئاددىي",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "ئالەم پىكسېللىرى",
     "hazy": "تۇمانلىق كېچىلەر",
     "swarms": "توپلار",
     "lavalamp": "لاۋا چىرىغى",
-    "winter": "Winter Drops",
+    "winter": "قىش تامچىلىرى",
     "war": "ئۇرۇش",
     "osaka": "ئوساكا",
     "jungle": "جۇڭگىل",
@@ -6439,6 +6439,8 @@
     "requestSeeIt": "قۇرۇشتىن كۆرۈش"
   },
   "comments": {
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
     "attachUploadFailed": "بۇ ھۆججەتنى قوشقىلى بولمىدى. ئۇلىنىشىڭىزنى تەكشۈرۈپ قايتا سىناڭ.",
     "reportComment": "دوكلاتنى تەھلىل قىلىش",
     "reportCommentTitle": "بۇ ئىنكاسنى دوكلات قىلىڭ",
@@ -17416,5 +17418,13 @@
     "unavailable": "بۇ تېكىست ئەمدى يوق.",
     "credit": "تېكىستنى @{{author}} يازغان",
     "allow": "باشقىلارغا بۇ سۆزلەر بىلەن سۈنئىي ئەقىل ناخشىلىرىنى ئىجاد قىلىپ يوللاشقا ۋە سىزنى ئىجادكار دەپ كۆرسىتىشكە رۇخسەت قىلىڭ."
+  },
+  "hiddenAccounts": {
+    "title": "ئۈنسىز، توسۇلغان ۋە قىزىقمايدىغان",
+    "desc": "سىز ئۈنسىز قىلغان ياكى توسقان كىشىلەر، ۋە يوللانمىلىرىنى ئازراق كۆرىدىغان كىشىلەر",
+    "notInterested": "قىزىقمايمەن",
+    "notInterestedHint": "بۇ كىشىلەرنىڭ يوللانمىلىرىنى ئازراق كۆرىسىز. ئۇلارغا ھەرگىز ئېيتىلمايدۇ.",
+    "notInterestedEmpty": "بۇ يەردە تېخى ھېچكىم يوق.",
+    "showAgain": "قايتا كۆرسەت"
   }
 }

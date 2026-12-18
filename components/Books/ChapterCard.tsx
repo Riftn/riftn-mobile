@@ -39,7 +39,7 @@ export default function ChapterCard({ item, onOpen, onUnlock }: { item: FeedChap
           <Text numberOfLines={2} style={styles.title}>{chapter.title}</Text>
           <View style={styles.inline}>
             <Icon name="Clock" size={13} color={BOOK_MUTED} />
-            <Text style={styles.meta}>{tx("minReaders", { min: chapter.readMinutes, readers: formatCount(chapter.readers) })}</Text>
+            <Text numberOfLines={1} style={[styles.meta, { flexShrink: 1 }]}>{tx("minReaders", { min: chapter.readMinutes, readers: formatCount(chapter.readers) })}</Text>
           </View>
         </View>
       </Pressable>
