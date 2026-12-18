@@ -16,6 +16,8 @@ export type DMSettingsMenuProps = {
   onEditTabs?: () => void;
   onSelect?: () => void;
   onRefresh?: () => void;
+  /** Opens the all-chats bubble colour picker. */
+  onBubbleColor?: () => void;
   /** Distance from the safe area top to the menu. */
   offsetTop?: number;
   onOpenDmSettings: () => void;
@@ -38,12 +40,15 @@ const DMSettingsMenu: React.FC<DMSettingsMenuProps> = ({
   onEditTabs,
   onSelect,
   onRefresh,
+  onBubbleColor,
   offsetTop = 56,
 }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { skin, isLight } = useAppTheme();
-  const ink = isLight ? '#27272A' : '#E5E7EB';
+  // Icons match the labels. hsla() on light: System Light turns plain dark
+  // greys around, which left these icons near-white on the pale panel.
+  const ink = isLight ? 'hsla(240,4%,16%,1)' : '#E5E7EB';
   // Stays mounted so closing fades the menu out instead of dropping it.
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
@@ -69,6 +74,7 @@ const DMSettingsMenu: React.FC<DMSettingsMenuProps> = ({
               onSelect && { key: 'select', icon: 'checkmark-done-outline', label: picking ? t('chatBulk.cancel') : t('chatBulk.select', { defaultValue: 'Select chats' }), onPress: onSelect },
               onRefresh && { key: 'refresh', icon: 'refresh', label: t('dao.refresh'), onPress: onRefresh },
               { key: 'size', icon: 'text-outline', label: t('chatTextSize.title'), onPress: onTextSize },
+              onBubbleColor && { key: 'bubble', icon: 'color-palette-outline', label: t('chatBubble.title'), onPress: onBubbleColor },
             ].filter(Boolean) as { key: string; icon: React.ComponentProps<typeof Ionicons>['name']; label: string; onPress: () => void }[]).map((row) => (
               <React.Fragment key={row.key}>
                 <TouchableOpacity

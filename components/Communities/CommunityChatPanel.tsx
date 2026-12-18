@@ -1,4 +1,6 @@
 import ReplyTarget, { MoreActions } from "../Chat/ReplyTarget";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { chatDoubleTapEmoji } from "../../libs/tap-reaction-layer";
 import { usePanelScrollEvents } from "../../hooks/useFeedScrollLifecycle";
 import { createUnreadJumpCount } from "../../libs/unreadJumpCount";
 import { communityListWindow } from "../../libs/chatListWindow";
@@ -220,6 +222,23 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
     [message.reactions],
   );
   useReactionHost(message.id);
+  // Double tap someone else's message: the reaction picked in Settings >
+  // Appearance (the heart by default). Hold still opens the full picker.
+  const reactions = message.reactions;
+  const doubleTap = useMemo(() => Gesture.Tap()
+    .enabled(canReact && !isMe && !!myAddress)
+    .numberOfTaps(2)
+    .maxDuration(220)
+    .maxDelay(300)
+    .maxDistance(10)
+    .runOnJS(true)
+    .onEnd((_event, success) => {
+      if (!success) return;
+      const emoji = chatDoubleTapEmoji(REACTION_EMOJIS);
+      // Only adds: a second double tap never takes the reaction back.
+      if (reactions?.[emoji]?.some((a) => a?.toLowerCase() === myAddress)) return;
+      onToggleReaction(message.id, emoji);
+    }), [canReact, isMe, myAddress, reactions, onToggleReaction, message.id]);
 
   const profileId = message.username || message.wallet_address;
   // A tapped picture opens full screen, with Download.
@@ -262,6 +281,8 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
   );
 
   return (
+    <GestureDetector gesture={doubleTap}>
+    <View collapsable={false}>
     <Pressable
       ref={rowRef}
       collapsable={false}
@@ -413,6 +434,8 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
         )}
       </View>
     </Pressable>
+    </View>
+    </GestureDetector>
   );
 };
 

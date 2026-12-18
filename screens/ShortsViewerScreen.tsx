@@ -746,8 +746,8 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
     // left every swiped-to short on the texture. A clip the player has
     // already shown to be properly wide keeps the texture for the mini
     // player drag; it learns that on first play (remembered below).
-    // The first open must support handoff before the decoder reports a size.
-    if (immersivePhone && isFirst) return false;
+    // Any page can decode a wide clip. SurfaceView bypasses the anchored picture bounds.
+    if (immersivePhone) return false;
     const aspect = knownVideoAspect(tokenId);
     return aspect == null || aspect < 1.2;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -905,20 +905,22 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
   // follows the theme: a plain stage with the video as a rounded card on
   // System, the picture's reflection on Osaka and Glass, and the picture's
   // own colours carried outward on every other theme.
-  const watchTop = immersivePhone && videoUrl
+  const watchInset = immersivePhone && videoUrl
     ? immersiveWatchTop(appTheme.theme, SCREEN_WIDTH, itemHeight, intrinsicSize.width, intrinsicSize.height, insets.top)
-    : 0;
-  const watchBottom = watchTop + (watchTop ? SCREEN_WIDTH * intrinsicSize.height / intrinsicSize.width : 0);
+    : null;
+  const watch = watchInset !== null;
+  const watchTop = watchInset ?? 0;
+  const watchBottom = watchTop + (watch ? SCREEN_WIDTH * intrinsicSize.height / intrinsicSize.width : 0);
   // The view, the two competing gestures and the handoff must use one rectangle.
   const viewerPicture = useCallback((width: number, height: number, iw: number, ih: number) => {
     'worklet';
     const rect = containedPicture(width, height, iw, ih);
-    if (!watchTop) return rect;
+    if (!watch) return rect;
     return { ...rect, top: Math.min(watchTop, Math.max(0, height - rect.height)) };
-  }, [watchTop]);
-  const wideClip = !!watchTop || (!noVideo && intrinsicSize.height > 0 && intrinsicSize.width / intrinsicSize.height >= WIDE_CLIP_ASPECT);
+  }, [watch, watchTop]);
+  const wideClip = watch || (!noVideo && intrinsicSize.height > 0 && intrinsicSize.width / intrinsicSize.height >= WIDE_CLIP_ASPECT);
   const wideStage = !wideClip ? null
-    : watchTop || scroller || appTheme.theme === 'system' || appTheme.theme === 'minimal' ? 'clean' as const
+    : watch || scroller || appTheme.theme === 'system' || appTheme.theme === 'minimal' ? 'clean' as const
     : appTheme.theme === 'osaka' || appTheme.theme === 'glass' ? 'floor' as const
     : 'glow' as const;
   const cleanStage = wideStage === 'clean';
@@ -998,14 +1000,14 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
     // and the mini player drag show the whole picture again.
     const rest = shown <= 0 && miniDragY.value <= 0 && !miniHandingOff.value;
     const iw = intrinsicSize.width, ih = intrinsicSize.height;
-    const fill = !watchTop && !scroller && rest && iw > 0 && ih > 0 && iw / ih < WIDE_CLIP_ASPECT;
+    const fill = !watch && !scroller && rest && iw > 0 && ih > 0 && iw / ih < WIDE_CLIP_ASPECT;
     const coverScale = fill ? Math.max(SCREEN_WIDTH / iw, frameHeight / ih) : 0;
     const picture = fill
       ? { width: iw * coverScale, height: ih * coverScale, left: (SCREEN_WIDTH - iw * coverScale) / 2, top: (frameHeight - ih * coverScale) / 2 }
       : viewerPicture(SCREEN_WIDTH, frameHeight, iw, ih);
     // The rounded card is for the full frame at rest: it squares off for the
     // comments split and for the drag into the mini player.
-    const card = !watchTop && cleanStage && shown <= 0 && miniDragY.value <= 0 && !miniHandingOff.value && picture.width > CLEAN_STAGE_INSET * 4;
+    const card = !watch && cleanStage && shown <= 0 && miniDragY.value <= 0 && !miniHandingOff.value && picture.width > CLEAN_STAGE_INSET * 4;
     const fit = card ? (picture.width - CLEAN_STAGE_INSET * 2) / picture.width : 1;
     return {
       position: 'absolute', left: picture.left, top: picture.top, width: picture.width, height: picture.height,
@@ -1013,7 +1015,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
       borderRadius: card ? CLEAN_STAGE_RADIUS / fit : 0,
       transform: [{ translateX: pinchX.value }, { translateY: pinchY.value }, { scale: fit * pinchScale.value }],
     };
-  }, [SCREEN_WIDTH, itemHeight, splitHeight, keyboardOffset, intrinsicSize, cleanStage, scroller, viewerPicture, watchTop]);
+  }, [SCREEN_WIDTH, itemHeight, splitHeight, keyboardOffset, intrinsicSize, cleanStage, scroller, viewerPicture, watch]);
   const pictureKnown = intrinsicSize.width > 0 && intrinsicSize.height > 0;
   // A tiny poster is enough to blur, and cheap to decode for every row.
   const backdropSource = item.postType === 'short' ? getShortsThumbnailUrl(tokenId, 120) : thumbnail;
@@ -2295,11 +2297,9 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
     return () => clearTimeout(timer);
   }, [isActive, myReaction]);
 
-  // Only the first short: on any other, a drag down is the swipe back to the
-  // short before it, and taking it for a minimize dropped the viewer into the
-  // mini player mid-swipe (Requests board). Picture in picture stays on its
-  // button for those.
-  const canMinimize = isFirst && (!immersivePhone || !!watchTop) && isActive && ownsVideo && !pipPlayer && !noVideo && !showComments && !captionExpanded
+  // Immersive reserves the wide picture for drag-to-mini. Swipes outside
+  // the picture and on portrait clips still belong to the pager.
+  const canMinimize = (immersivePhone ? watch : isFirst) && isActive && ownsVideo && !pipPlayer && !noVideo && !showComments && !captionExpanded
     && !directSurface && intrinsicSize.width > 0 && intrinsicSize.height > 0 && intrinsicSize.width >= intrinsicSize.height;
   const minimizePan = useMemo(() => Gesture.Pan()
     .enabled(canMinimize)
@@ -2567,9 +2567,9 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
 
   useEffect(() => {
     if (!activeItem) return;
-    onWideChange(wideClip, !!watchTop);
+    onWideChange(wideClip, watch);
     return () => onWideChange(false, false);
-  }, [activeItem, wideClip, watchTop, onWideChange]);
+  }, [activeItem, wideClip, watch, onWideChange]);
 
   // Full screen is the wide player turned sideways, carrying on with the
   // same player from the same moment.
@@ -2848,11 +2848,11 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
           }}><Text style={{ color: '#fff' }}>{t('common.retry')}</Text></Pressable>}
         </Reanimated.View>
       </GestureDetector>
-      {!!watchTop && isActive && chromeVisible && !showComments && !captionExpanded && !pipPlayer && (
-        <View pointerEvents="box-none" style={{ position: "absolute", top: insets.top + 4, left: 68, right: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+      {watch && isActive && chromeVisible && !showComments && !captionExpanded && !pipPlayer && (
+        <View pointerEvents="box-none" style={{ position: "absolute", top: insets.top + EDGE, left: 68, right: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
           {canMinimize ? (
             <Pressable accessibilityRole="button" accessibilityLabel={t("liveViewer.minimise")}
-              style={styles.backButton} onPress={() => {
+              style={[styles.backButton, styles.watchControl]} onPress={() => {
                 if (miniHandingOff.value) return;
                 miniHandingOff.value = true;
                 minimizeFromDrag();
@@ -2860,7 +2860,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
               <Icon name="ChevronDown" size={24} color="#fff" />
             </Pressable>
           ) : <View />}
-          {!toolsVisible && <PictureInPictureButton videoRef={activeVideoRef} plain size={40} />}
+          {!toolsVisible && <View style={styles.watchControl}><PictureInPictureButton videoRef={activeVideoRef} plain size={40} /></View>}
         </View>
       )}
 
@@ -2971,7 +2971,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
       )}
 
       {!!videoUrl && isActive && isPausedByUser && !showComments && (
-        <View style={[styles.pauseOverlay, watchTop ? { top: watchTop, bottom: itemHeight - watchBottom } : null]} pointerEvents="none">
+        <View style={[styles.pauseOverlay, watch ? { top: watchTop, bottom: itemHeight - watchBottom } : null]} pointerEvents="none">
           <View style={styles.pausePlay}>
             <ChromeFill top radius={32} />
             <View style={styles.pausePlayGlyph}><Icon name="Play" size={32} color="#fff" fill="#fff" /></View>
@@ -3098,7 +3098,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
             }}
             style={[
               styles.bottomStack,
-              watchTop && !captionExpanded && itemHeight - watchBottom - stackBottom > 300
+              watch && !captionExpanded && itemHeight - watchBottom - stackBottom > 300
                 ? { top: watchBottom + 16, right: EDGE }
                 : { bottom: stackBottom, right: side ? EDGE + 56 : EDGE },
             ]}
@@ -4495,8 +4495,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
               <Icon name="Search" size={24} color="#fff" />
             </Pressable>
           </>) : <ChromeTouchTarget>
-            <Pressable onPress={handleBack} hitSlop={CHROME_HIT_SLOP} style={styles.backButton} accessibilityLabel={activeWatch ? t("common.close") : t("profile.back")}>
-              {/* A bare arrow like the action row's icons, no chip behind it. */}
+            <Pressable onPress={handleBack} hitSlop={CHROME_HIT_SLOP} style={[styles.backButton, activeWatch && styles.watchControl]} accessibilityLabel={activeWatch ? t("common.close") : t("profile.back")}>
               <Icon name={activeWatch ? "X" : "ArrowLeft"} size={24} color="#fff" />
             </Pressable>
           </ChromeTouchTarget>}
@@ -4730,6 +4729,7 @@ const styles = StyleSheet.create({
   },
   backShade: { position: "absolute", top: 0, left: 0, width: 200, height: 200 },
   backButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  watchControl: { borderRadius: 22, backgroundColor: "rgba(0,0,0,0.45)" },
   topGradient: {
     position: "absolute",
     top: 0,

@@ -217,7 +217,7 @@ export async function buildExport(account: ExportedAccount): Promise<DeHubDataEx
 export function exportFileName(data: DeHubDataExport): string {
   const stamp = (data.exportedAt || "").slice(0, 10);
   const name = data.account.username || data.account.address.slice(0, 8) || "account";
-  return `dehub-${name}-${stamp}.json`;
+  return `riftn-${name}-${stamp}.json`;
 }
 
 export function parseExport(raw: string): DeHubDataExport {

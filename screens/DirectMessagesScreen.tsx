@@ -44,6 +44,8 @@ import DMSettingsModal from "../components/DM/DMSettingsModal";
 import { ChatTextSizePicker } from "../components/LiveChat/ChatTextSizeButton";
 import { useDmMute } from "../libs/dmMute";
 import DMSettingsMenu from "../components/DM/DMSettingsMenu";
+import ChatBubbleColorSheet from "../components/DM/ChatBubbleColorSheet";
+import { ALL_CHATS_BUBBLE } from "../libs/chat-bubble-color";
 import ConversationItem from "../components/DM/ConversationItem";
 import { MessageMenuHost, useMessageMenu } from "../components/Chat/MessageMenuHost";
 import type { MessageLayout } from "../components/Chat/measureMessageRow";
@@ -169,6 +171,8 @@ const DirectMessagesInner: React.FC = () => {
   }, [navigation, chatPrefs, updateChatPref, seeReactions]);
   const { muted: dnd, setMuted, disabled: dndDisabled } = useDmMute();
   const [sizeVisible, setSizeVisible] = useState(false);
+  // Messages menu > Bubble colour: one colour for every chat.
+  const [bubbleVisible, setBubbleVisible] = useState(false);
   const [newDmVisible, setNewDmVisible] = useState(false);
   const [dmSettingsVisible, setDmSettingsVisible] = useState(false);
 
@@ -1098,8 +1102,10 @@ const DirectMessagesInner: React.FC = () => {
           picking={picking}
           refreshing={!!contactsLoading}
           onTextSize={() => { closeMenu(); setSizeVisible(true); }}
+          onBubbleColor={myAddress ? () => { closeMenu(); setBubbleVisible(true); } : undefined}
         />
         {sizeVisible && <ChatTextSizePicker visible onClose={() => setSizeVisible(false)} />}
+        {bubbleVisible && <ChatBubbleColorSheet chatId={ALL_CHATS_BUBBLE} visible onClose={() => setBubbleVisible(false)} />}
 
 
         <CreateCommunitySheet
