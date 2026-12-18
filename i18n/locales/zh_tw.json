@@ -10536,6 +10536,7 @@
     "voiceCall": "Riftn語音通話",
     "videoCall": "Riftn視訊通話",
     "incoming": "來電",
+    "incomingVideo": "視訊來電",
     "calling": "正在呼叫...",
     "connecting": "正在連線...",
     "connected": "已連線",
