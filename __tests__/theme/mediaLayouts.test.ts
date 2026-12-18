@@ -55,6 +55,9 @@ it("uses the same media summary on both profile entry points", () => {
   const reveal = source("components/Profile/ProfileReveal.tsx");
   expect(reveal).toContain("useReducedMotion()");
   expect(reveal).toContain("if (next === natural.current) return;");
+  expect(reveal).toContain("resizeOnly && !bioReady");
+  expect(reveal).toContain('position: "absolute", left: 0, right: 0, top: 0');
+  expect(reveal).toContain("collapsable={false}");
   expect(reveal).toContain("height.value < 0 ? undefined : height.value");
   expect(reveal).toContain("withTiming(target");
   expect(reveal).toContain("runOnJS(finishClose)");
