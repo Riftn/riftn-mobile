@@ -590,10 +590,24 @@ const UserProfileBottomContentTabsInner: React.FC<
   // tab shared, so switching between a content tab and Posts, Fractions,
   // Subs or Audio added or removed the row in every mounted tab at the tap:
   // the list under the tab bar jumped by a row and each header laid out again.
+  const revealSearch = useCallback((distance: number) => {
+    const tab = activeTabShared.value as ContentTab;
+    const list = listRefFor(tab).current;
+    if (!list) return undefined;
+    const start = tabOffsets.value[tab] ?? 0;
+    const target = start + distance;
+    list.scrollToOffset({ offset: target, animated: true });
+    return () => {
+      // Keep any scrolling the reader did while looking through results.
+      if (activeTabShared.value !== tab || listRefFor(tab).current !== list) return;
+      if (Math.abs((tabOffsets.value[tab] ?? 0) - target) > 2) return;
+      list.scrollToOffset({ offset: start, animated: true });
+    };
+  }, [activeTabShared, listRefFor, tabOffsets]);
   const ContentToolbar = useMemo(() => {
     if (!isFullScreen) return null;
-    return <ProfileContentToolbar {...toolbar} showViewToggle onArrange={isOwnProfile && address ? openArrange : undefined} />;
-  }, [isFullScreen, toolbar, isOwnProfile, address, openArrange]);
+    return <ProfileContentToolbar {...toolbar} revealSearch={revealSearch} showViewToggle onArrange={isOwnProfile && address ? openArrange : undefined} />;
+  }, [isFullScreen, toolbar, revealSearch, isOwnProfile, address, openArrange]);
   const ContentToolbarSheets = isFullScreen && CONTENT_BACKED_TABS.includes(activeTab) ? (
     <>
       <ProfileFilterDrawer {...panel} onClose={toolbar.onFiltersClose} />

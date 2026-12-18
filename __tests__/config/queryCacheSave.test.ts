@@ -151,3 +151,19 @@ it("flushes the active account immediately on background and cancels the old tim
     jest.useRealTimers();
   }
 });
+
+it("keeps a big cache under budget, home feed first and newest next", () => {
+  const { SAVED_CACHE_BUDGET } = require("../../config/queryClient");
+  const big = "x".repeat(Math.floor(SAVED_CACHE_BUDGET / 3));
+  const at = (key: string, when: number) => ({ queryKey: [key], queryHash: key, state: { data: big, status: "success", dataUpdatedAt: when } });
+  const client: any = {
+    timestamp: 1,
+    buster: "v1",
+    clientState: { mutations: [], queries: [at("old", 1), at("newer", 5), at("home-feed", 0), at("newest", 9)] },
+  };
+  const text = serializePersistedClient(client);
+  expect(text.length).toBeLessThanOrEqual(SAVED_CACHE_BUDGET);
+  const saved = JSON.parse(text);
+  expect(saved.buster).toBe("v1");
+  expect(saved.clientState.queries.map((q: any) => q.queryKey[0])).toEqual(["home-feed", "newest"]);
+});

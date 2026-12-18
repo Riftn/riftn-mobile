@@ -380,6 +380,10 @@ export default function App() {
   // Reachability is advisory. A stalled native probe must not prevent cached
   // content and navigation from opening; confirmed offline still shows below.
   const staged = fontsSettled && iconFontSettled && languageSettled;
+  // Which of the three held the launch: fontsReady alone cannot say.
+  useEffect(() => { if (languageSettled) markLaunchPhase('languageReady'); }, [languageSettled]);
+  useEffect(() => { if (fontsSettled) markLaunchPhase('appFontsReady'); }, [fontsSettled]);
+  useEffect(() => { if (iconFontSettled) markLaunchPhase('iconFontReady'); }, [iconFontSettled]);
 
   return (
     <AppThemeProvider>
