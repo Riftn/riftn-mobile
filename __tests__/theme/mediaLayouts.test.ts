@@ -8,6 +8,10 @@ it("keeps Scroller tools on the permitted menu routes and page sections flat", (
   expect(drawer).toContain("useAllowedMenuItems()");
   expect(drawer).toContain("menuRoute(item.screen, item.params, item.tab)");
   expect(drawer).toContain("width * 0.85");
+  expect(drawer).toContain('right: 0, top: 0, bottom: 0, width');
+  expect(drawer).not.toContain('width, flex: 1');
+  expect(drawer).toContain("marginBottom: insets.bottom");
+  expect(source("components/Profile/ScrollerMenuButton.tsx")).toContain('className="dark-surface"');
   expect(source("components/page/PageKit.tsx")).toContain("const flat = c.flat || c.scroller;");
 });
 

@@ -1,5 +1,5 @@
 import { pollHasEnded, pollVotePercent, pollOptionWins } from '../../libs/pollResults';
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
 import { formatPostDate, parsePostTimestamp } from "../../i18n/post-timestamp";
 import { useTranslation } from "react-i18next";
@@ -15,6 +15,13 @@ interface PollCardProps {
   autoTranslate?: boolean;
   /** Whether the post around the poll is showing its translation; the poll follows it. */
   postTranslated?: boolean;
+  /**
+   * 'shorts' is the full-screen Shorts slide: no box, a big question and one
+   * full-width vote button per answer that fills with its share once results show.
+   */
+  variant?: "card" | "shorts";
+  /** Told once the lookup knows whether the post has a poll. */
+  onPollState?: (hasPoll: boolean) => void;
 }
 
 const PollCard: React.FC<PollCardProps> = (props) => {
@@ -23,7 +30,7 @@ const PollCard: React.FC<PollCardProps> = (props) => {
   return <PollCardForViewer key={`${myAddress}:${props.tokenId}`} {...props} myAddress={myAddress} />;
 };
 
-const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ tokenId, pollOwnerAddress, autoTranslate = true, postTranslated, myAddress }) => {
+const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ tokenId, pollOwnerAddress, autoTranslate = true, postTranslated, myAddress, variant = "card", onPollState }) => {
   const { t, i18n } = useTranslation();
   const { poll, loading, refetch } = usePoll(tokenId);
   const { vote, loading: voting } = useVoteOnPoll();
@@ -36,6 +43,11 @@ const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ to
   const [localVoteCounts, setLocalVoteCounts] = useState<Record<number, number> | null>(null);
 
   const isOwner = !!(myAddress && pollOwnerAddress?.toLowerCase() === myAddress);
+  const hasPoll = loading ? null : !!poll;
+  useEffect(() => {
+    if (hasPoll !== null) onPollState?.(hasPoll);
+  }, [hasPoll, onPollState]);
+  const shorts = variant === "shorts";
 
   // No skeleton while loading. Most posts have no poll, and a 120px block that
   // collapses to nothing once the lookup answers moved every card below it —
@@ -126,10 +138,11 @@ const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ to
     : null;
 
   return (
-    <View className="mx-2 my-1.5 rounded-xl bg-white/5 border border-white/10 p-3">
+    <View className={shorts ? "" : "mx-2 my-1.5 rounded-xl bg-white/5 border border-white/10 p-3"}>
+      {shorts && <Text style={SHORTS.kicker}>{t("shorts.pollKicker", { defaultValue: "Poll" })}</Text>}
       {/* Header */}
-      <View className="flex-row items-start justify-between mb-2">
-        <Text className="text-white font-medium text-sm flex-1 mr-2">
+      <View className="flex-row items-start justify-between mb-2" style={shorts ? { marginBottom: 14 } : undefined}>
+        <Text className="text-white font-medium text-sm flex-1 mr-2" style={shorts ? SHORTS.question : undefined}>
           {translatedPoll?.question ?? poll.question}
           {/* The footer already says "Ended 1 day ago"; say it once. Kept
               when the poll was closed early or has no end time. */}
@@ -165,22 +178,24 @@ const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ to
               disabled={!canClick}
               activeOpacity={canClick ? 0.7 : 1}
               className="relative rounded-lg overflow-hidden py-2.5 mb-2"
+              style={shorts ? SHORTS.option : undefined}
             >
               {/* Background bar */}
-              <View className="absolute inset-0 rounded-lg bg-white/10" />
+              <View className="absolute inset-0 rounded-lg bg-white/10" style={shorts ? SHORTS.optionWash : undefined} />
               {showResults && (
                 <View
                   className="absolute inset-y-0 left-0 rounded-lg"
                   style={{
                     width: `${pct}%`,
                     backgroundColor: isVoted || won
-                      ? "rgba(255,255,255,0.4)"
-                      : "rgba(255,255,255,0.15)",
+                      ? (shorts ? "rgba(255,255,255,0.26)" : "rgba(255,255,255,0.4)")
+                      : (shorts ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.15)"),
+                    ...(shorts ? { borderRadius: 0 } : null),
                   }}
                 />
               )}
 
-              <View className="relative z-10 flex-row items-center justify-between px-3">
+              <View className="relative z-10 flex-row items-center justify-between px-3" style={shorts ? { paddingHorizontal: 14 } : undefined}>
                 <View className="flex-row items-center gap-2 flex-1 min-w-0">
                   {poll.isMultipleChoice && !hasVoted && isOpen && (
                     <View
@@ -195,20 +210,21 @@ const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ to
                       )}
                     </View>
                   )}
-                  {!poll.isMultipleChoice && !hasVoted && isOpen && (
+                  {!poll.isMultipleChoice && !hasVoted && isOpen && !shorts && (
                     <View className="w-4 h-4 rounded-full border border-white/30 items-center justify-center">
                       <View className="w-2 h-2 rounded-full bg-transparent" />
                     </View>
                   )}
                   <Text
                     className={`text-sm flex-shrink ${isVoted || won ? "text-white font-medium" : "text-zinc-300"}`}
+                    style={shorts ? SHORTS.optionText : undefined}
                   >
                     {translatedPoll ? translatedPoll.option(option.index, option.text) : option.text}
                   </Text>
                   {won && <Icon name="Check" size={14} color="#F4F4F5" />}
                 </View>
                 {showResults && (
-                  <Text className={`text-xs ml-3 shrink-0 font-medium ${won ? "text-white" : "text-zinc-300"}`} style={{ fontVariant: ["tabular-nums"] }}>{pct}%</Text>
+                  <Text className={`text-xs ml-3 shrink-0 font-medium ${won ? "text-white" : "text-zinc-300"}`} style={[{ fontVariant: ["tabular-nums"] }, shorts && SHORTS.optionText]}>{pct}%</Text>
                 )}
               </View>
             </TouchableOpacity>
@@ -233,12 +249,12 @@ const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ to
 
       {/* Footer */}
       <View className="flex-row items-center justify-between mt-2">
-        <Text className="text-zinc-400 text-[12px]">
+        <Text className="text-zinc-400 text-[12px]" style={shorts ? SHORTS.foot : undefined}>
           {t("dm.pollVotes", { count: totalVotes })}
         </Text>
         <View className="flex-row items-center gap-2">
           {expiresLabel && (
-            <Text className="text-zinc-400 text-[12px]">{expiresLabel}</Text>
+            <Text className="text-zinc-400 text-[12px]" style={shorts ? SHORTS.foot : undefined}>{expiresLabel}</Text>
           )}
           {hasVoted && isOpen && (
             <TouchableOpacity
@@ -256,5 +272,15 @@ const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ to
     </View>
   );
 };
+
+// The Shorts slide look: big question, 52pt vote buttons, quiet footer.
+const SHORTS = {
+  kicker: { color: "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "700", letterSpacing: 1.6, textTransform: "uppercase", marginBottom: 10 },
+  question: { fontSize: 26, lineHeight: 31, fontWeight: "800", letterSpacing: -0.4, color: "#fff", marginRight: 8 },
+  option: { minHeight: 52, justifyContent: "center", borderRadius: 10, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", marginBottom: 10 },
+  optionWash: { backgroundColor: "rgba(255,255,255,0.06)", borderRadius: 0 },
+  optionText: { fontSize: 15, fontWeight: "600", color: "#fff" },
+  foot: { fontSize: 13, color: "rgba(255,255,255,0.65)" },
+} as const;
 
 export default React.memo(PollCard);

@@ -65,10 +65,10 @@ export default function ScrollerProfileDrawer({ onClose }: { onClose: () => void
         <Animated.View style={[StyleSheet.absoluteFill, { opacity: progress }]}>
           <Pressable style={styles.scrim} accessibilityRole="button" accessibilityLabel={t("common.close")} onPress={() => dismiss()} />
         </Animated.View>
-        <Animated.View {...pan.panHandlers} style={{ width, flex: 1, backgroundColor: colors.background,
+        <Animated.View {...pan.panHandlers} style={{ position: "absolute", right: 0, top: 0, bottom: 0, width, backgroundColor: colors.background,
           transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [width, 0] }) }] }}>
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{
-            paddingTop: insets.top + 12, paddingBottom: insets.bottom + 24, paddingHorizontal: 24,
+          <ScrollView showsVerticalScrollIndicator={false} style={{ marginTop: insets.top, marginBottom: insets.bottom }} contentContainerStyle={{
+            paddingTop: 12, paddingBottom: 24, paddingHorizontal: 24,
           }}>
             {sections.filter(section => section.items.length > 0).map((section, index) => (
               <View key={section.id} style={index ? [styles.group, { borderTopColor: colors.border }] : undefined}>
@@ -95,7 +95,7 @@ export default function ScrollerProfileDrawer({ onClose }: { onClose: () => void
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, flexDirection: "row", justifyContent: "flex-end" },
+  root: { flex: 1 },
   scrim: { flex: 1, backgroundColor: "rgba(0,0,0,0.44)" },
   group: { marginTop: 6, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth },
   heading: { fontWeight: "600", fontSize: 13, lineHeight: 19, marginBottom: 3 },
