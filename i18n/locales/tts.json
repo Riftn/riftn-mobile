@@ -10542,6 +10542,7 @@
     "voiceCall": "โทรศัพท์เสียง Riftn",
     "videoCall": "โทรศัพท์วิดีโอ Riftn",
     "incoming": "สายเข้า",
+    "incomingVideo": "สายวิดีโอเข้า",
     "calling": "โทร...",
     "connecting": "กำลังเชื่อมต่อ...",
     "connected": "เชื่อมต่อแล้ว",

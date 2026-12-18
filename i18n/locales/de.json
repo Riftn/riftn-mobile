@@ -10625,6 +10625,7 @@
     "voiceCall": "Riftn-Sprachanruf",
     "videoCall": "Riftn-Videoanruf",
     "incoming": "Eingehender Anruf",
+    "incomingVideo": "Eingehender Videoanruf",
     "calling": "Anrufen...",
     "connecting": "Verbindung wird hergestellt...",
     "connected": "Verbunden",

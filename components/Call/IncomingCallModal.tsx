@@ -28,7 +28,7 @@ const IncomingCallModal: React.FC<{ peer: PeerIdentity }> = ({ peer }) => {
     <CallStage peer={peer} onRequestClose={ignoreBack}>
       <CallIdentity
         kindIcon={isVideo ? "Video" : "Phone"}
-        kindLabel={t("calls.incoming")}
+        kindLabel={isVideo ? t("calls.incomingVideo") : t("calls.incoming")}
         peer={peer}
         ringing
         direct
