@@ -166,6 +166,9 @@ const LIVE_DRAG_RELEASE = 6;
 const LIVE_HIDE_SWIPE = 40;
 
 type LiveStreamPlayerProps = {
+  /** The parent pager owns the room, vertical gestures and dismissal. */
+  onCloseRoom?: () => void;
+  roomPreview?: boolean;
   startWithControlsHidden?: boolean;
   // Minimal inputs; additional params may be forwarded from route
   tokenId?: string | number;
@@ -203,6 +206,8 @@ const STRIP_TO_POST_REACTION: Partial<Record<ReactionType, PostReaction>> = {
 };
 
 const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
+  const { onCloseRoom, roomPreview } = props;
+  const embedded = !!onCloseRoom;
   const insets = useSafeAreaInsets();
   const [petTop, setPetTop] = useState<number>();
   const [barHeight, setBarHeight] = useState<number>();
@@ -1529,7 +1534,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       // often). Watch it here like a viewer, with chat; stream settings stay
       // on the broadcasting device. Opening the producer would start a second
       // publisher on the same key and knock the real one off air.
-      if (status === "LIVE") return;
+      if (embedded || status === "LIVE") return;
       navigation.replace(ScreenNames.LiveProducer as any, {
         streamId: streamEntity._id || streamId,
         tokenId: streamEntity.tokenId,
@@ -1537,7 +1542,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     } else {
       setOwnerStatus("viewer");
     }
-  }, [streamLoading, streamEntity, navigation, streamId]);
+  }, [streamLoading, streamEntity, navigation, streamId, embedded]);
 
   // Reactions are the POST's, exactly as on the feed card and on web: the
   // same nine, the same counts, the same shared overlay. The heart used to
@@ -1702,7 +1707,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // feed's shared mute cache, and with its own top row hidden behind
   // `hideTopControls` and no mute button in the header, a viewer who had
   // ever muted a feed card got a silent stream and nothing to press.
-  const [isMuted, setIsMuted] = useState(() => !!restoredFromMini?.muted);
+  const [isMuted, setIsMuted] = useState(() => restoredFromMini?.muted ?? embedded);
   const playbackMuted = isMuted || coStreamBrowserOpen;
 
   // Muting the stream mutes the tip readings with it. They are spoken by the
@@ -1834,7 +1839,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
    * the creator never sees a leave and a join. Only a live on air: a replay
    * or an ended stream just closes.
    */
-  const canMinimise = !!streamId && !!effectiveVideoUrl && isPlayable && isLiveEffective && !isPausedEffective && !isEndedEffective && !isPlayingReplay;
+  const canMinimise = !embedded && !!streamId && !!effectiveVideoUrl && isPlayable && isLiveEffective && !isPausedEffective && !isEndedEffective && !isPlayingReplay;
   const buildMini = (): Omit<LiveMini, "float" | "release"> | null => {
     if (!canMinimise || !streamId || !effectiveVideoUrl) return null;
     const handle = (creator?.username as string | undefined) || "";
@@ -1876,14 +1881,14 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   }, [navigation, handOffToMini]);
   const openAudienceProfile = useCallback((identifier: string) => {
     if (!navigation.isFocused()) return;
-    if (handOffToMini(false)) {
+    if (!embedded && handOffToMini(false)) {
       // A profile in the navigation stack shares the mini-player's window.
       // Replace the full viewer so it releases its playback and keeps the seat.
       navigation.replace(ScreenNames.LiveAttendeeProfile, { identifier });
     } else {
       showUserProfile(identifier);
     }
-  }, [navigation, handOffToMini, showUserProfile]);
+  }, [navigation, handOffToMini, showUserProfile, embedded]);
   const minimiseLive = useCallback(() => minimise(false), [minimise]);
   const floatLive = useCallback(() => minimise(true), [minimise]);
   whepOnRef.current = !!whepLive.stream;
@@ -2081,7 +2086,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         }),
     [hideStart, onSwipeDown],
   );
-  const browseLive = isSignedIn && ownerStatus === "viewer" && isLiveEffective && !isEndedEffective && isPlayable;
+  const browseLive = !embedded && isSignedIn && ownerStatus === "viewer" && isLiveEffective && !isEndedEffective && isPlayable;
   const { data: broadcasts } = useQuery({
     ...liveStreamsQuery,
     enabled: browseLive,
@@ -2101,8 +2106,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const canSwitch = browseLive && !landscape && rooms.length > 1 && roomIndex >= 0;
   useEffect(() => {
     // The native modal's own downward drag otherwise competes with Previous.
-    navigation.setOptions({ gestureEnabled: !canSwitch });
-  }, [canSwitch, navigation]);
+    if (!embedded) navigation.setOptions({ gestureEnabled: !canSwitch });
+  }, [canSwitch, navigation, embedded]);
   // Read the rooms above and below ahead of the swipe: their details and
   // their picture, so the next live opens on its own frame and starts at once.
   useEffect(() => {
@@ -2210,6 +2215,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     }), [onPictureTap]);
   const pictureGesture = useMemo(() => {
     const tap = makePictureTap();
+    if (embedded) return Gesture.Race(tap);
     // A single live closes on a pull down too, the same as the first of several.
     if (!canSwitch) return addEdgeClose(isPlayingReplay || !landscape ? Gesture.Race(makeReplayClosePan(), tap) : Gesture.Race(tap));
     const pan = Gesture.Pan().maxPointers(1)
@@ -2221,29 +2227,31 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         if (success && direction) runOnJS(switchRoom)(direction);
       });
     return addEdgeClose(Gesture.Race(pan, tap));
-  }, [canSwitch, makePictureTap, switchRoom, isPlayingReplay, makeReplayClosePan, landscape, addEdgeClose]);
+  }, [embedded, canSwitch, makePictureTap, switchRoom, isPlayingReplay, makeReplayClosePan, landscape, addEdgeClose]);
   const hideGesture = useMemo(() => addEdgeClose(Gesture.Race(hidePan, makePictureTap())), [hidePan, makePictureTap, addEdgeClose]);
 
   // Rotate, only while cleared. The binary already ships expo-screen-orientation
   // (the old immersive mode used it); a failed lock just leaves the layout as is.
   useEffect(() => {
+    if (embedded) return;
     const lock = landscape
       ? ScreenOrientation.OrientationLock.LANDSCAPE
       : ScreenOrientation.OrientationLock.PORTRAIT_UP;
     ScreenOrientation.lockAsync(lock).catch(() => {});
-  }, [landscape]);
+  }, [landscape, embedded]);
   useEffect(
     () => () => {
+      if (embedded) return;
       ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {});
       StatusBar.setHidden(false);
     },
-    [],
+    [embedded],
   );
   useEffect(() => {
-    StatusBar.setHidden(chromeHidden, "fade");
+    if (!embedded) StatusBar.setHidden(chromeHidden, "fade");
     if (!chromeHidden) setLandscape(false);
     else setTransportVisible(false);
-  }, [chromeHidden]);
+  }, [chromeHidden, embedded]);
   // Hardware back brings the chrome back before it leaves the stream.
   useEffect(() => {
     if (!chromeHidden) return;
@@ -2958,15 +2966,15 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         ) : null}
         {/* The picture takes room swipes wherever chat and controls leave it
             exposed. The lower clear gesture is only needed in a single room. */}
-        {!chromeHidden && (
+        {!chromeHidden && !roomPreview && (
           <>
             <GestureDetector gesture={pictureGesture}>
               <View
                 collapsable={false}
-                style={canSwitch ? StyleSheet.absoluteFill : { position: "absolute", left: 0, right: 0, top: 0, height: "45%" }}
+                style={embedded || canSwitch ? StyleSheet.absoluteFill : { position: "absolute", left: 0, right: 0, top: 0, height: "45%" }}
               />
             </GestureDetector>
-            {!canSwitch && (
+            {!embedded && !canSwitch && (
               <GestureDetector gesture={hideGesture}>
                 <View
                   collapsable={false}
@@ -2978,8 +2986,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         )}
 
         <Animated.View
-          style={[StyleSheet.absoluteFill, chromeStyle]}
-          pointerEvents={chromeHidden ? "none" : "box-none"}
+          style={[StyleSheet.absoluteFill, chromeStyle, roomPreview && { display: "none" }]}
+          pointerEvents={chromeHidden || roomPreview ? "none" : "box-none"}
         >
           {/* Top gradient for readability */}
           <LinearGradient
@@ -3015,9 +3023,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           <View className="flex-1" pointerEvents="box-none">
             {/* Only controls clear the notch. The header already adds EDGE,
                 and the window still protects the bottom gesture bar. */}
-            <View className="flex-1" pointerEvents="box-none" style={{ paddingTop: insets.top }}>
+            <View className="flex-1" pointerEvents="box-none" style={{ paddingTop: embedded ? 0 : insets.top }}>
               {/* Header: Creator info + LIVE badge + viewers + close */}
               <LiveViewerHeader
+                onCloseRoom={onCloseRoom}
                 creator={creator}
                 creatorLoading={creatorLoading}
                 isFollowing={isFollowing}
@@ -3128,7 +3137,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         {/* Keep browsing in portrait with the controls cleared. */}
         {chromeHidden && (
           <>
-            <GestureDetector gesture={canSwitch ? pictureGesture : restoreGesture}>
+            <GestureDetector gesture={embedded || canSwitch ? pictureGesture : restoreGesture}>
               <View collapsable={false} style={StyleSheet.absoluteFill} testID="live-cleared" />
             </GestureDetector>
             {!panelWidth && <LiveClearedChat
@@ -3137,7 +3146,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
               landscape={landscape}
               onSay={() => setChromeHidden(false)}
             />}
-            <LiveRotateButton onPress={() => setLandscape((v) => !v)} />
+            {!embedded && <LiveRotateButton onPress={() => setLandscape((v) => !v)} />}
           </>
         )}
 
@@ -3241,10 +3250,12 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             : undefined}
           onFollowChange={(following) => setIsFollowing(following)}
           onDeleteSuccess={() => {
+            if (onCloseRoom) return onCloseRoom();
             if (navigation.canGoBack()) navigation.goBack();
           }}
           // Blocking the streamer leaves the stream, as deleting it does.
           onBlockChange={(blocked) => {
+            if (blocked && onCloseRoom) return onCloseRoom();
             if (blocked && navigation.canGoBack()) navigation.goBack();
           }}
         />
