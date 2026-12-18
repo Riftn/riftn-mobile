@@ -4,12 +4,14 @@
  * web src/pages/app/JackpotPage.tsx: countdown, a tree where every player is
  * an ornament, one-tap entry, the live draw and the provably fair check.
  */
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import Svg, { Circle, Defs, LinearGradient as BrassGradient, Path, RadialGradient, Stop } from "react-native-svg";
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { LinearGradient } from "expo-linear-gradient";
-import Svg, { Circle, Defs, Polygon, Rect, Stop, LinearGradient as SvgGradient } from "react-native-svg";
+import { Image } from "expo-image";
+import { branches, useJackpotTree } from "../libs/useJackpotTree";
 import ScreenHeader from "../components/ScreenHeader";
 import Icon from "../components/ui/Icon";
 import Avatar from "../components/common/Avatar";
@@ -40,12 +42,7 @@ import {
 
 const PAGE_URL = `${WEBSITE_LINK}/jackpot`;
 const GOLD = "#F5C86B";
-const RED = "#E0565B";
-const GREEN = "#3FAF6E";
 const MUTED = "rgba(255,255,255,0.72)";
-const TREE_W = 320;
-const TREE_H = 380;
-const ORNAMENT = 26;
 
 function useCountdown(drawAt: string | undefined, offset: number) {
   const [now, setNow] = useState(() => Date.now() + offset);
@@ -58,65 +55,110 @@ function useCountdown(drawAt: string | undefined, offset: number) {
   return { left, days: Math.floor(s / 86400), hours: Math.floor((s % 86400) / 3600), minutes: Math.floor((s % 3600) / 60), seconds: s % 60 };
 }
 
-/** Ornament spots on the tree, row by row from the top, widening down the tree. */
-function ornamentSpots(count: number) {
-  const spots: { x: number; y: number }[] = [];
-  const top = 78;
-  const bottom = TREE_H - 72;
-  const rows = 9;
-  for (let r = 0; r < rows && spots.length < count; r++) {
-    const y = top + ((bottom - top) * r) / (rows - 1);
-    const half = 18 + ((TREE_W / 2 - 34) * (r + 1)) / rows;
-    const per = Math.max(1, Math.floor((half * 2) / (ORNAMENT + 4)));
-    for (let i = 0; i < per && spots.length < count; i++) {
-      const x = TREE_W / 2 - half + (per === 1 ? half : (half * 2 * i) / (per - 1));
-      spots.push({ x, y });
-    }
-  }
-  return spots;
-}
-
-const RING = [RED, GOLD, GREEN, "#FFFFFF"];
-
-function Ornament({ person, i, mine }: { person: JackpotPerson; i: number; mine: boolean }) {
-  const name = personName(person);
+function GlassBauble({ gold, index }: { gold: boolean; index: number }) {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const [light, enamel, shade] = gold
+    ? ["#fff3af", "#ffba32", "#93430d"]
+    : [
+        ["#ff9399", "#e82343", "#750821"],
+        ["#a6ffef", "#02bda8", "#005452"],
+        ["#c7e9ff", "#448efd", "#153590"],
+      ][index % 3];
   return (
-    <View
-      style={[
-        styles.ornament,
-        { borderColor: mine ? GOLD : RING[i % RING.length], borderWidth: mine ? 3 : 2 },
-      ]}
-    >
-      <Avatar {...storedAvatarSources(person.avatar, person.address, ORNAMENT)} size={ORNAMENT - 4} radius={(ORNAMENT - 4) / 2} name={name.replace("@", "")} />
-    </View>
+    <Svg viewBox="0 -32 100 132" pointerEvents="none" width="100%" height="132%" style={{ position: "absolute", left: 0, top: "-32%" }}>
+      <Defs>
+        <BrassGradient id={`brass${id}`} x1="0%" y1="0%" x2="100%" y2="0%">
+          <Stop offset="0" stopColor="#98521b" />
+          <Stop offset="0.35" stopColor="#fff8b6" />
+          <Stop offset="0.65" stopColor="#d08824" />
+          <Stop offset="1" stopColor="#ffe99c" />
+        </BrassGradient>
+        <RadialGradient id={`glass${id}`} cx="50%" cy="50%" r="50%">
+          <Stop offset="0.48" stopColor={shade} stopOpacity="0" />
+          <Stop offset="0.76" stopColor={shade} stopOpacity="0.16" />
+          <Stop offset="0.87" stopColor={enamel} stopOpacity="0.86" />
+          <Stop offset="0.94" stopColor={light} />
+          <Stop offset="1" stopColor={shade} />
+        </RadialGradient>
+      </Defs>
+      <Path d="M50 -32 V-25" stroke="#ffd476" strokeWidth="2" />
+      <Circle cx="50" cy="-18" r="8" fill="none" stroke={`url(#brass${id})`} strokeWidth="3.5" />
+      <Path d="M38 -12 Q50 -15 62 -12 L66 4 Q61 10 56 5 Q50 11 44 5 Q39 10 34 4 Z" fill={`url(#brass${id})`} stroke="#a26721" strokeWidth="1.5" />
+      <Path d="M41 -9 L40 2 M48 -9 V2 M55 -9 V2 M61 -9 L62 2" stroke="#8e4a14" strokeOpacity="0.6" strokeWidth="2" />
+      <Circle cx="50" cy="50" r="50" fill={`url(#glass${id})`} />
+      <Path d="M10 46 Q16 10 52 9 Q29 18 24 33 Z" fill="#ffffff" fillOpacity="0.45" />
+      <Path d="M18 29 Q24 18 36 15" fill="none" stroke="#ffffff" strokeWidth="5" strokeLinecap="round" />
+      <Circle cx="15" cy="38" r="3" fill="#ffffff" />
+      <Path d="M51 92 Q79 90 89 62 Q83 84 70 88 Z" fill={light} fillOpacity="0.95" />
+      <Path d="M73 80 Q81 75 84 68" fill="none" stroke="#ffffff" strokeOpacity="0.75" strokeWidth="2.5" strokeLinecap="round" />
+    </Svg>
   );
 }
 
-function JackpotTree({ people, me, emptyText, total }: { people: JackpotPerson[]; me?: string; emptyText: string; total: number }) {
-  const spots = useMemo(() => ornamentSpots(people.length), [people.length]);
-  const shown = spots.length;
+function JackpotTree({ tree, winner, me, emptyText, title }: {
+  tree: ReturnType<typeof useJackpotTree>;
+  winner?: string;
+  me?: string;
+  emptyText: string;
+  title: string;
+}) {
+  const { page, count, visible, selected, go, select } = tree;
+  const [width, setWidth] = useState(0);
+  const size = Math.round(width * 0.13);
+  const arrow = (step: number) => count > 1 && (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title} ${formatCount((page + step + count) % count + 1)} / ${formatCount(count)}`}
+      onPress={() => go(step)}
+      style={({ pressed }) => [styles.treeArrow, { opacity: pressed ? 0.6 : 1 }]}
+    >
+      <Icon name={step < 0 ? "ChevronLeft" : "ChevronRight"} size={20} color="#FFFFFF" />
+    </Pressable>
+  );
   return (
     <View style={styles.treeBox}>
-      <View style={{ width: TREE_W, height: TREE_H }}>
-        <Svg width={TREE_W} height={TREE_H}>
-          <Defs>
-            <SvgGradient id="g" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor="#2F8A55" />
-              <Stop offset="1" stopColor="#17482E" />
-            </SvgGradient>
-          </Defs>
-          <Polygon points={`${TREE_W / 2},40 ${TREE_W - 14},${TREE_H - 52} 14,${TREE_H - 52}`} fill="url(#g)" />
-          <Rect x={TREE_W / 2 - 14} y={TREE_H - 52} width={28} height={34} rx={4} fill="#6B4226" />
-          <Circle cx={TREE_W / 2} cy={34} r={14} fill={GOLD} />
-        </Svg>
-        {people.slice(0, shown).map((p, i) => (
-          <View key={p.address} style={{ position: "absolute", left: spots[i].x - ORNAMENT / 2, top: spots[i].y - ORNAMENT / 2 }}>
-            <Ornament person={p} i={i} mine={!!me && p.address.toLowerCase() === me} />
-          </View>
-        ))}
-        {!people.length ? <Text style={styles.treeEmpty}>{emptyText}</Text> : null}
+      <View style={{ width: "100%", aspectRatio: 4 / 5 }} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
+        <Image source={require("../assets/jackpot-winter.png")} contentFit="fill" style={StyleSheet.absoluteFill} accessible={false} />
+        {size > 8 && visible.map((p, i) => {
+          const [x, y] = branches[i];
+          const mine = p.address.toLowerCase() === me;
+          const won = p.address.toLowerCase() === winner?.toLowerCase();
+          const lit = selected === p;
+          const name = personName(p);
+          return (
+            <Pressable
+              key={p.address}
+              accessibilityRole="button"
+              accessibilityLabel={name}
+              accessibilityState={{ selected: lit }}
+              onPress={() => select(p)}
+              hitSlop={Math.max(0, (44 - size) / 2)}
+              style={({ pressed }) => ({
+                position: "absolute", left: `${x}%`, top: `${y}%`,
+                marginLeft: -size / 2, marginTop: -size / 2, width: size, height: size,
+                opacity: pressed ? 0.75 : 1,
+              })}
+            >
+              {lit && <View style={styles.halo} />}
+              <View style={styles.ornament}>
+                <Avatar {...storedAvatarSources(p.avatar, p.address, size)} size={size} radius={size / 2} name={name.replace("@", "")} />
+              </View>
+              <GlassBauble gold={mine || won} index={i} />
+              {won && <Text style={styles.treeStar}>★</Text>}
+            </Pressable>
+          );
+        })}
+        {!visible.length && <Text style={styles.treeEmpty}>{emptyText}</Text>}
       </View>
-      {total > shown ? <Text style={styles.treeMore}>+{formatCount(total - shown)}</Text> : null}
+      <View style={styles.treeBar}>
+        {arrow(-1)}
+        <View accessibilityLiveRegion="polite" style={{ flex: 1, alignItems: "center" }}>
+          {selected && <Text numberOfLines={1} style={{ color: "#FFE3A0", fontWeight: "700" }}>{personName(selected)}</Text>}
+          {count > 1 && <Text style={styles.treeCounter}>{formatCount(page + 1)} / {formatCount(count)}</Text>}
+          {!selected && count === 1 && <Text style={styles.treeCounter}>{title}</Text>}
+        </View>
+        {arrow(1)}
+      </View>
     </View>
   );
 }
@@ -172,6 +214,14 @@ export default function JackpotScreen() {
   const enter = useEnterJackpot();
   const clock = useCountdown(data?.drawAt, data?.offset ?? 0);
   const scrollRef = useRef<ScrollView>(null);
+  const treeY = useRef(0);
+  const winner = drawn ? data?.result?.winner : undefined;
+  const tree = useJackpotTree(allPeople.data?.people ?? [], me, winner);
+  const myPortrait = me && { address: me, username: user?.username, displayName: user?.displayName, avatar: user?.avatarImageUrl ?? user?.avatarUrl };
+  const locate = (person: JackpotPerson) => {
+    tree.select(person);
+    scrollRef.current?.scrollTo({ y: treeY.current, animated: false });
+  };
 
   const entryText = formatTokens(data?.entry ?? "1000", lang);
   const balance = Number(data?.you?.balance ?? 0);
@@ -189,6 +239,7 @@ export default function JackpotScreen() {
       onSuccess: () => {
         setConfirming(false);
         toastSuccess(tx("entered"));
+        if (myPortrait) tree.select(myPortrait);
       },
       onError: (err: any) => {
         const code = err?.code;
@@ -208,6 +259,7 @@ export default function JackpotScreen() {
         <View style={styles.inCard}>
           <Text style={[styles.inTitle, { color: GOLD }]}>{tx("youreIn")}</Text>
           <Text style={styles.body}>{tx("youreInBody")}</Text>
+          {myPortrait ? <KitButton variant="quiet" label={tx("findMe")} onPress={() => locate(myPortrait)} /> : null}
         </View>
       );
     }
@@ -331,21 +383,23 @@ export default function JackpotScreen() {
           </PageSection>
         ) : null}
 
-        <PageSection title={tx("treeTitle")}>
-          <Text className="text-theme-neutrals-400" style={[styles.sectionBody, { marginBottom: 12 }]}>{tx("treeHintApp")}</Text>
-          <KeepDarkScope>
-            <JackpotTree people={allPeople.data?.people ?? []} me={me} emptyText={tx("emptyTree")} total={data?.participants ?? 0} />
-          </KeepDarkScope>
-        </PageSection>
+        <View onLayout={e => { treeY.current = e.nativeEvent.layout.y; }}>
+          <PageSection title={tx("treeTitle")}>
+            <Text className="text-theme-neutrals-400" style={[styles.sectionBody, { marginBottom: 12 }]}>{tx("treeHintApp")}</Text>
+            <KeepDarkScope>
+              <JackpotTree tree={tree} me={me} winner={winner?.address} emptyText={tx("emptyTree")} title={tx("treeTitle")} />
+            </KeepDarkScope>
+          </PageSection>
+        </View>
 
         {data?.recent?.length ? (
           <PageSection title={tx("recentTitle")}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14 }}>
               {data.recent.map((p) => (
-                <View key={p.address} style={{ alignItems: "center", width: 64 }}>
+                <Pressable key={p.address} accessibilityRole="button" onPress={() => locate(p)} style={{ alignItems: "center", width: 64 }}>
                   <Avatar {...storedAvatarSources(p.avatar, p.address, 48)} size={48} radius={24} name={personName(p).replace("@", "")} />
                   <Text numberOfLines={1} className="text-theme-neutrals-300" style={{ fontSize: 12, marginTop: 6 }}>{personName(p)}</Text>
-                </View>
+                </Pressable>
               ))}
             </ScrollView>
           </PageSection>
@@ -367,14 +421,14 @@ export default function JackpotScreen() {
           </View>
           {q && !people.isLoading && !list.length ? <Text className="text-theme-neutrals-400" style={styles.sectionBody}>{tx("noMatch")}</Text> : null}
           {list.slice(0, shownCount).map((p) => (
-            <View key={p.address} style={styles.personRow}>
+            <Pressable key={p.address} accessibilityRole="button" onPress={() => locate(p)} style={styles.personRow}>
               <Avatar {...storedAvatarSources(p.avatar, p.address, 36)} size={36} radius={18} name={personName(p).replace("@", "")} />
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text numberOfLines={1} className="text-theme-neutrals-100" style={{ fontSize: 14, fontWeight: "600" }}>{personName(p)}</Text>
                 {p.username ? <Text numberOfLines={1} className="text-theme-neutrals-400" style={{ fontSize: 12 }}>@{p.username}</Text> : null}
               </View>
               {p.index != null ? <Text className="text-theme-neutrals-400" style={{ fontSize: 12 }}>#{p.index + 1}</Text> : null}
-            </View>
+            </Pressable>
           ))}
           {list.length > shownCount ? (
             <KitButton variant="quiet" label={tx("showMore")} onPress={() => setShownCount((n) => n + 40)} style={{ marginTop: 8 }} />
@@ -443,10 +497,14 @@ const styles = StyleSheet.create({
   winnerCard: { marginTop: 16, borderRadius: 12, padding: 14, backgroundColor: "rgba(245,200,107,0.08)", borderWidth: 1, borderColor: "rgba(245,200,107,0.4)" },
   winnerRing: { borderRadius: 44, borderWidth: 3, borderColor: GOLD, padding: 3 },
   reel: { color: "#FFFFFF", fontSize: 22, fontWeight: "700", textAlign: "center", marginTop: 10 },
-  treeBox: { borderRadius: 12, overflow: "hidden", alignItems: "center", paddingVertical: 8, backgroundColor: "#0C1712" },
-  treeEmpty: { position: "absolute", left: 24, right: 24, top: TREE_H / 2 - 10, textAlign: "center", color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
-  treeMore: { color: MUTED, fontSize: 12, marginBottom: 6 },
-  ornament: { width: ORNAMENT, height: ORNAMENT, borderRadius: ORNAMENT / 2, alignItems: "center", justifyContent: "center", backgroundColor: "#0C1712" },
+  treeBox: { width: "100%", maxWidth: 500, alignSelf: "center", borderRadius: 16, overflow: "hidden", backgroundColor: "#09172E" },
+  treeEmpty: { position: "absolute", left: 24, right: 24, top: "44%", padding: 12, borderRadius: 12, backgroundColor: "rgba(0,0,0,0.72)", textAlign: "center", color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
+  treeBar: { flexDirection: "row", alignItems: "center", padding: 8, gap: 8, minHeight: 56 },
+  treeArrow: { height: 44, width: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF19" },
+  treeCounter: { color: MUTED, fontSize: 13, fontVariant: ["tabular-nums"] },
+  treeStar: { position: "absolute", bottom: -6, right: 0, fontSize: 20, color: GOLD },
+  halo: { position: "absolute", top: -3, bottom: -3, right: -3, left: -3, borderRadius: 60, backgroundColor: "#FFFFFF", shadowColor: GOLD, shadowOpacity: 1, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } },
+  ornament: { width: "100%", height: "100%", borderRadius: 60, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: "#11233B" },
   sectionBody: { fontSize: 14, lineHeight: 20 },
   search: { flexDirection: "row", alignItems: "center", gap: 8, height: 42, borderRadius: 10, paddingHorizontal: 12, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", marginBottom: 8 },
   searchInput: { flex: 1, fontSize: 15, paddingVertical: 0 },
