@@ -2182,6 +2182,10 @@
     "dropToUnpin": "Drop here to remove from Home"
   },
   "nav": {
+    "profileMenu": "Profile menu",
+    "personalTools": "Personal tools",
+    "creationTools": "Creation and business tools",
+    "settingsPrivacy": "Settings and privacy",
     "market": "Market",
     "earnings": "Earnings",
     "activity": "Activity",
