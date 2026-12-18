@@ -107,6 +107,7 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
   const expandedHeaderStyle = useAnimatedStyle(() => ({ opacity: tabsStuck.value ? 0 : 1 }));
   const ownDefaultTab = theme === "scroller" ? "home" : getDefaultProfileTab(user);
   const [activeKey, setActiveKey] = useState<string>(ownDefaultTab);
+  const railSelection = useRef<{ key: string; x: number } | null>(null);
   // Your own profile opens on the tab you picked for visitors, so you see it
   // the way they do. Re-applied only when the account or the choice changes,
   // so tapping other tabs afterwards sticks.
@@ -312,6 +313,7 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
         items={tabItems}
         activeKey={activeKey}
         onChange={handleTabChange}
+        railSelection={railSelection}
       />
     </>
   ), [expandedHeaderStyle, headerHeight, address, collapse.onIdentityBottom, collapse.onActionsBottom, tabItems, activeKey, handleTabChange]);
@@ -383,7 +385,7 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
     </ProfilePullFrame>
     <ProfileStickyOverlay pinned={tabsStuck}>
       <ProfilePinnedBar showIdentity={false} canGoBack={canGoBack} onBackPress={onBackPress}>
-        <ProfileTabBar items={tabItems} activeKey={activeKey} onChange={handleTabChange} pinned embedded />
+        <ProfileTabBar items={tabItems} activeKey={activeKey} onChange={handleTabChange} railSelection={railSelection} pinned embedded />
       </ProfilePinnedBar>
     </ProfileStickyOverlay>
     <CollapsingProfileHeader {...collapse} name={user?.displayName} handle={user?.username}
