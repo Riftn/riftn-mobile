@@ -105,7 +105,7 @@ import { useScrubGesture } from "../hooks/useScrubGesture";
 import { useDataSaver } from "../hooks/useDataSaver";
 import { isLowEndDevice } from "../libs/deviceTier";
 import { useFeedVolumeResponder } from "../libs/feed-volume-responder";
-import { getVolume, setVolume as persistVolume, getIsLooping, setIsLooping as persistLooping, useMediaLooping, getPlaybackRateFor, setPlaybackRate as persistPlaybackRate } from "../libs/video-preferences";
+import { getVolume, setVolume as persistVolume, getIsLooping, setIsLooping as persistLooping, useMediaLooping, getPlaybackRateFor, setPlaybackRate as persistPlaybackRate, nextPlaybackRate } from "../libs/video-preferences";
 import { getCachedMuted, setMutedState, useMediaMuted } from "../libs/videoMutedState";
 import { LinearGradient } from "expo-linear-gradient";
 import { Image } from "expo-image";
@@ -3967,8 +3967,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   }, [activeMinter]);
 
   const handleCycleSpeed = useCallback(() => {
-    const idx = PLAYBACK_RATES.indexOf(playbackRate as any);
-    const next = PLAYBACK_RATES[(idx + 1) % PLAYBACK_RATES.length];
+    const next = nextPlaybackRate(PLAYBACK_RATES, playbackRate);
     setPlaybackRate(next);
     persistPlaybackRate(next, activeMinter || null);
   }, [playbackRate, activeMinter]);
