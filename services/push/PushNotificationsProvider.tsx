@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useCallback, useState } from 'react';
 import { openChatMention } from "../../libs/openChatMention";
 import * as Notifications from 'expo-notifications';
 import NetInfo from '@react-native-community/netinfo';
-import { AppState, AppStateStatus, Linking, Platform } from 'react-native';
+import { AppState, AppStateStatus, DeviceEventEmitter, Linking, Platform } from 'react-native';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { useUser, useAuthState, useAuthActions } from '../../context/AuthContext';
 import { usePublicChatAlerts } from '../../hooks/usePublicChatAlerts';
@@ -1040,6 +1040,9 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
         // in-app badge immediately. The periodic/server refresh below remains
         // authoritative and corrects aggregation or duplicate delivery.
         const data = readTapData(notification);
+        // An incoming call push: the call provider looks for the ringing call
+        // now (CALL_RING_NUDGE in hooks/useCall) instead of on its next check.
+        if ((data?.type as string | undefined) === 'incoming_call') DeviceEventEmitter.emit('riftn-call-ring');
         const recipient = typeof data?.recipient === 'string' ? data.recipient.toLowerCase() : '';
         if (isFullySignedIn && (!recipient || recipient === userAddressRef.current?.toLowerCase())) {
           // The badge now differs from the last count written, so the next
