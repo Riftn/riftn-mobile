@@ -21,6 +21,15 @@ export interface ReelStill {
   cover?: string;
   /** A text post's own backdrop (Token.postBg), over the profile's. */
   postBg?: string;
+  /** The post's token, for its poll. */
+  tokenId?: number;
+  /** A quote post's quoted post (the API's inline row), drawn above the words as a reply chain. */
+  quoted?: Row;
+  /** Who wrote the quote, for the chain's second line. */
+  authorName?: string;
+  authorAvatar?: string;
+  /** Links in the words whose preview card the poster closed. */
+  hiddenLinks?: string[];
 }
 
 type Row = Record<string, any>;
@@ -55,6 +64,19 @@ function isLockedFor(row: Row): boolean {
   return !!row.plansDetails?.length;
 }
 
+/** What a text slide carries besides its words: token, quoted post, author, closed link cards. */
+function textExtras(row: Row): Partial<ReelStill> {
+  const id = Number(row.tokenId ?? row.id);
+  const quoted = !row.quoteRevoked && row.quotedPost && typeof row.quotedPost === "object" ? row.quotedPost : undefined;
+  return {
+    tokenId: Number.isFinite(id) && id > 0 ? id : undefined,
+    quoted,
+    authorName: row.minterUser?.displayName || row.minterDisplayName || row.minterUser?.username || row.minterUsername || undefined,
+    authorAvatar: row.minterUser?.avatarImageUrl || row.minterAvatarUrl || undefined,
+    hiddenLinks: listOf(row.hiddenLinkPreviews).length ? listOf(row.hiddenLinkPreviews) : undefined,
+  };
+}
+
 /**
  * The still slide for a row, or null when the viewer plays it as it always
  * has (a video, or a photo post with the photo pager).
@@ -79,14 +101,15 @@ export function reelStillOf(row: Row | null | undefined): ReelStill | null {
   }
   if (type === "feed-images") {
     const images = imagesOf(row);
-    if (!images.length) return text || title ? { kind: "text", text: text || title } : null;
+    if (!images.length) return text || title ? { kind: "text", text: text || title, ...textExtras(row) } : null;
     if (row.layout === "comic") {
       return { kind: "comic", images, captions: listOf(row.mediaCaptions), alts: listOf(row.mediaDescriptions), border: row.comicBorder || undefined };
     }
     return null; // the photo pager
   }
   const words = text || title;
-  return words ? { kind: "text", text: words, postBg: typeof row.postBg === "string" && row.postBg ? row.postBg : undefined } : null;
+  const extras = textExtras(row);
+  return words || extras.quoted ? { kind: "text", text: words, postBg: typeof row.postBg === "string" && row.postBg ? row.postBg : undefined, ...extras } : null;
 }
 
 /** Whether a row can be a slide in the reel at all. */
