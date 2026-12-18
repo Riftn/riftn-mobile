@@ -12,7 +12,7 @@ import React, { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Icon from "../ui/Icon";
+import { MediaControlIcon } from "../common/MediaControlGlyph";
 
 /** A tap this soon after the button appears was aimed at what was there before. */
 export const ROTATE_ARM_MS = 700;
@@ -36,7 +36,7 @@ export default function LiveRotateButton({ onPress }: { onPress: () => void }) {
         { right: Math.max(insets.right, 12) + 4, top: Math.max(insets.top, 12) + 8 },
       ]}
     >
-      <Icon name="RotateCw" size={18} color="#fff" />
+      <MediaControlIcon name="RotateCw" size={20} />
     </Pressable>
   );
 }
@@ -49,8 +49,5 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(0,0,0,0.45)",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.25)",
   },
 });
