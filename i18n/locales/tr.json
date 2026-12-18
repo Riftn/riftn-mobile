@@ -78,6 +78,9 @@
     "size": "{{received}} / {{total}} MB"
   },
   "chatBubble": {
+    "allTitle": "Tüm sohbetler için balon rengi",
+    "allHint": "Her sohbette kendi mesajlarını renklendirir. Bir sohbetin kendi rengi yine önceliklidir.",
+    "resetTheme": "Tema varsayılanına sıfırla",
     "orange": "Turuncu",
     "pink": "Pembe",
     "green": "Yeşil",

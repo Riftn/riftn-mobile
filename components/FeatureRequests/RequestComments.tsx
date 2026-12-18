@@ -52,6 +52,7 @@ const REQUEST_TRANSLATE_KEY = "riftn.requests.translateTo";
 import type { PostReaction } from "../../libs/reactions";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { useOpenSignIn } from "../../hooks/useOpenSignIn";
+import { dropReplyMention } from "../../libs/reply-mention";
 
 /** Replies shown under a comment before "Show N more". */
 const VISIBLE_REPLIES = 1;
@@ -218,9 +219,11 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
 
   const cancelReplyOrEdit = useCallback(() => {
     if (editing) { setText.clear(); setText(""); }
+    // The X takes off the "@name " the reply put in, if it is still untouched.
+    else if (replyTo) setText((current) => dropReplyMention(current, replyTo.user?.username));
     setEditing(null);
     setReplyTo(null);
-  }, [editing, setText]);
+  }, [editing, replyTo, setText]);
 
   // ── Composer ──────────────────────────────────────────────────────────────
 

@@ -5,11 +5,12 @@ import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
 import { useAppTheme } from "../../context/ThemeContext";
 import {
+  ALL_CHATS_BUBBLE,
   CHAT_BUBBLE_COLORS,
   CHAT_BUBBLE_HEX,
   bubbleInk,
   setChatBubbleColor,
-  useChatBubbleColor,
+  useOwnChatBubbleColor,
   type ChatBubbleColor,
 } from "../../libs/chat-bubble-color";
 
@@ -19,11 +20,16 @@ interface Props {
   onClose: () => void;
 }
 
-/** Chat menu > Bubble colour: Default or one of six colours for your own bubbles in this chat, as on web. */
+/**
+ * Chat menu > Bubble colour: Default or one of six colours for your own
+ * bubbles in this chat, as on web. With ALL_CHATS_BUBBLE (Messages menu) it
+ * sets the colour for every chat; a chat's own colour still wins.
+ */
 export default function ChatBubbleColorSheet({ chatId, visible, onClose }: Props) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
-  const current = useChatBubbleColor(chatId);
+  const all = chatId === ALL_CHATS_BUBBLE;
+  const current = useOwnChatBubbleColor(chatId);
   const names: Record<ChatBubbleColor, string> = {
     violet: t("chatBubble.violet"),
     blue: t("chatBubble.blue"),
@@ -33,7 +39,7 @@ export default function ChatBubbleColorSheet({ chatId, visible, onClose }: Props
     orange: t("chatBubble.orange"),
   };
   const options: Array<{ id: ChatBubbleColor | null; label: string }> = [
-    { id: null, label: t("chatBubble.default") },
+    { id: null, label: all ? t("chatBubble.resetTheme") : t("chatBubble.default") },
     ...CHAT_BUBBLE_COLORS.map((id) => ({ id, label: names[id] })),
   ];
   const choose = (color: ChatBubbleColor | null) => {
@@ -43,9 +49,9 @@ export default function ChatBubbleColorSheet({ chatId, visible, onClose }: Props
   return (
     <GlassModal visible={visible} onClose={onClose} presentation="bottom">
       <View testID="chat-bubble-color" style={{ paddingHorizontal: 16, paddingBottom: 24, paddingTop: 4 }}>
-        <Text style={{ color: colors.foreground, fontSize: 18, fontWeight: "600" }}>{t("chatBubble.title")}</Text>
+        <Text style={{ color: colors.foreground, fontSize: 18, fontWeight: "600" }}>{all ? t("chatBubble.allTitle") : t("chatBubble.title")}</Text>
         <Text style={{ color: colors.mutedForeground, fontSize: 14, marginTop: 2, marginBottom: 12 }}>
-          {t("chatBubble.onlyYou")}
+          {all ? t("chatBubble.allHint") : t("chatBubble.onlyYou")}
         </Text>
         <View accessibilityRole="radiogroup" style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
           {options.map(({ id, label }) => {

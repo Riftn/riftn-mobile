@@ -78,6 +78,9 @@
     "size": "{{received}} sur {{total}} Mo"
   },
   "chatBubble": {
+    "allTitle": "Couleur des bulles pour toutes les discussions",
+    "allHint": "Colore vos propres messages dans toutes les discussions. La couleur propre à une discussion reste prioritaire.",
+    "resetTheme": "Rétablir la couleur du thème",
     "orange": "Orange",
     "pink": "Rose",
     "green": "Vert",
