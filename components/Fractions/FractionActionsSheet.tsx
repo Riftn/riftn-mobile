@@ -22,6 +22,10 @@ interface Props {
   onList?: (p: TradingCardData) => void;
   onTransfer: (p: TradingCardData) => void;
   onOpenPost: (tokenId: string) => void;
+  /** This card is off the profile list right now. */
+  hidden?: boolean;
+  /** Take the card off the profile list (you keep it), or put it back. */
+  onToggleHidden?: (p: TradingCardData, hide: boolean) => void;
 }
 
 const ActionRow: React.FC<{ icon: IconName; title: string; hint: string; onPress: () => void; primary?: boolean; testID?: string }> = ({
@@ -51,7 +55,7 @@ const ActionRow: React.FC<{ icon: IconName; title: string; hint: string; onPress
   </Pressable>
 );
 
-const FractionActionsSheet: React.FC<Props> = ({ card: p, onClose, onList, onTransfer, onOpenPost }) => {
+const FractionActionsSheet: React.FC<Props> = ({ card: p, onClose, onList, onTransfer, onOpenPost, hidden = false, onToggleHidden }) => {
   const { t } = useTranslation();
   if (!p) return null;
   const title = p.title?.trim() || t("fractions.postNumber", { id: p.tokenId });
@@ -88,6 +92,19 @@ const FractionActionsSheet: React.FC<Props> = ({ card: p, onClose, onList, onTra
           onPress={() => onTransfer(p)}
           testID="fraction-action-transfer"
         />
+        {onToggleHidden && (
+          <ActionRow
+            icon={hidden ? "Eye" : "EyeOff"}
+            title={hidden
+              ? t("cards.showOnList", { defaultValue: "Show on my list" })
+              : t("cards.removeFromList", { defaultValue: "Remove from list" })}
+            hint={hidden
+              ? t("cards.showOnListHint", { defaultValue: "Visitors see this card on your profile again." })
+              : t("cards.removeFromListHint", { defaultValue: "Hides it from your profile. You still own it." })}
+            onPress={() => onToggleHidden(p, !hidden)}
+            testID={hidden ? "fraction-action-show" : "fraction-action-remove"}
+          />
+        )}
         <Pressable
           onPress={() => onOpenPost(p.tokenId)}
           accessibilityRole="button"

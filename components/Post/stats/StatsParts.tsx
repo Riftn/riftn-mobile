@@ -13,6 +13,7 @@ import { badgeImage } from "../../../libs/misc";
 import { formatCompactNumber } from "../../../libs/numbers.util";
 import { useAppTheme } from "../../../context/ThemeContext";
 import type { PostStatsBadge } from "../../../services/post-stats.service";
+import { CoinAmount } from "../../common/TokenAmount";
 
 export const fmt = (n: number | null | undefined) => formatCompactNumber(Math.max(0, Math.round(n ?? 0)));
 
@@ -44,7 +45,7 @@ export function VsUsual({ value, usual }: { value: number; usual: number | null 
   );
 }
 
-export function StatTile({ label, value, sub, style, icon }: { label: string; value: React.ReactNode; sub?: React.ReactNode; style?: StyleProp<ViewStyle>; icon?: string }) {
+export function StatTile({ label, value, sub, style, icon, coin }: { label: string; value: React.ReactNode; sub?: React.ReactNode; style?: StyleProp<ViewStyle>; icon?: string; /** Value is a token amount: show it with the gold coin beside it. */ coin?: boolean }) {
   return (
     <View style={[s.tile, style]}>
       {icon ? (
@@ -55,7 +56,11 @@ export function StatTile({ label, value, sub, style, icon }: { label: string; va
       ) : (
         <Text style={s.tileLabel}>{label}</Text>
       )}
-      <Text style={s.tileValue} numberOfLines={1}>{value}</Text>
+      {coin ? (
+        <CoinAmount amount={value} size={16} style={s.tileValue} />
+      ) : (
+        <Text style={s.tileValue} numberOfLines={1}>{value}</Text>
+      )}
       {sub ? (typeof sub === "string" ? <Text style={s.sub}>{sub}</Text> : sub) : null}
     </View>
   );
