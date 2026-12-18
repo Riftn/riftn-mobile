@@ -2007,6 +2007,10 @@
     "dropToUnpin": "أفلت هنا للإزالة من الرئيسية"
   },
   "nav": {
+    "profileMenu": "قائمة الملف الشخصي",
+    "personalTools": "أدوات شخصية",
+    "creationTools": "أدوات الإبداع والأعمال",
+    "settingsPrivacy": "الإعدادات والخصوصية",
     "jackpot": "جائزة الكريسماس الكبرى",
     "riftnGit": "Riftn Git",
     "market": "السوق",

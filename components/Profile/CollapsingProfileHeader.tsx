@@ -4,6 +4,7 @@ import Animated, { runOnJS, useAnimatedReaction, useAnimatedStyle, type SharedVa
 import ScreenHeader from '../ScreenHeader';
 import { useAppTheme } from '../../context/ThemeContext';
 import { PROFILE_BAR_HEIGHT } from './useProfileCollapse';
+import ScrollerMenuButton from './ScrollerMenuButton';
 
 export interface CollapsingProfileHeaderProps {
   scrollY: SharedValue<number>;
@@ -29,7 +30,8 @@ export interface CollapsingProfileHeaderProps {
  *  banners too, until the tab row pins and carries its own
  *  Back and Follow. There is no compact name bar in between. */
 export default function CollapsingProfileHeader({ tabsPinned, canGoBack = true, onBackPress, menu }: CollapsingProfileHeaderProps) {
-  const { skin } = useAppTheme();
+  const { skin, theme } = useAppTheme();
+  const scroller = theme === 'scroller';
   const [pinned, setPinned] = useState(false);
   useAnimatedReaction(
     () => tabsPinned.value,
@@ -42,10 +44,11 @@ export default function CollapsingProfileHeader({ tabsPinned, canGoBack = true, 
   return (
     <Animated.View pointerEvents={pinned ? 'none' : 'box-none'} accessibilityElementsHidden={pinned} importantForAccessibility={pinned ? 'no-hide-descendants' : 'auto'} style={[styles.bar, barVisibility]}>
       <View className="dark-surface" pointerEvents="box-none" style={styles.backInset}>
-        {canGoBack && <View pointerEvents="none" style={[styles.coverBackScrim, skin?.square && { borderRadius: 0 }]} />}
+        {canGoBack && <View pointerEvents="none" style={[styles.coverBackScrim, skin?.square && { borderRadius: 0 }, scroller && { borderWidth: 0, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.22)' }]} />}
         <ScreenHeader overlay plainBack title="" canGoBack={canGoBack} onBackPress={onBackPress} />
       </View>
       {!!menu && <View pointerEvents="box-none" style={styles.content}>{menu}</View>}
+      {scroller && !menu && <ScrollerMenuButton />}
     </Animated.View>
   );
 }

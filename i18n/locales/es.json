@@ -2007,6 +2007,10 @@
     "dropToUnpin": "Suelta aquí para quitar de Inicio"
   },
   "nav": {
+    "profileMenu": "Menú del perfil",
+    "personalTools": "Herramientas personales",
+    "creationTools": "Herramientas de creación y negocios",
+    "settingsPrivacy": "Ajustes y privacidad",
     "jackpot": "Bote de Navidad",
     "riftnGit": "Riftn Git",
     "market": "Mercado",

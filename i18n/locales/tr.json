@@ -2862,6 +2862,10 @@
     "dropToUnpin": "Ana sayfadan kaldırmak için buraya bırak"
   },
   "nav": {
+    "profileMenu": "Profil menüsü",
+    "personalTools": "Kişisel araçlar",
+    "creationTools": "İçerik üreticisi ve işletme araçları",
+    "settingsPrivacy": "Ayarlar ve gizlilik",
     "jackpot": "Noel İkramiyesi",
     "riftnGit": "Riftn Git",
     "market": "Pazar",

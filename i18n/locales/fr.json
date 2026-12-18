@@ -2007,6 +2007,10 @@
     "dropToUnpin": "Déposez ici pour retirer de l'accueil"
   },
   "nav": {
+    "profileMenu": "Menu du profil",
+    "personalTools": "Outils personnels",
+    "creationTools": "Outils de création et d’entreprise",
+    "settingsPrivacy": "Paramètres et confidentialité",
     "jackpot": "Jackpot de Noël",
     "riftnGit": "Riftn Git",
     "market": "Marché",
