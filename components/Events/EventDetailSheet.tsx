@@ -11,7 +11,9 @@ import { MenuViewport, useMenuBack } from "../Chat/MenuViewport";
 import { openWebPurchase } from "../common/WebPurchaseLink";
 import { DIGITAL_PURCHASES_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
 import React, { useMemo, useState } from "react";
-import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, Share, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Alert, Linking, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import * as FileSystem from "expo-file-system/legacy";
+import { calendarEntry } from "../../libs/community-calendar";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -211,6 +213,22 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
   };
 
   const link = ShareLinks.event(event.event_number);
+  const entry = canInteract ? calendarEntry(event, link) : null;
+  const eventNumber = event.event_number;
+  const addEvent = async () => {
+    if (!entry) return;
+    try {
+      if (Platform.OS === "ios" && FileSystem.cacheDirectory) {
+        const url = FileSystem.cacheDirectory + "riftn-event-" + eventNumber + ".ics";
+        await FileSystem.writeAsStringAsync(url, entry.ics);
+        await Share.share({ url, title: entry.title });
+      } else {
+        await Linking.openURL(entry.google);
+      }
+    } catch (error) {
+      toastError(error);
+    }
+  };
   const creatorName = event.creator_username || short(event.creator_wallet_address);
 
   const share = () => {
@@ -267,6 +285,13 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                   <Icon name="CalendarDays" size={13} color="#A1A1AA" />
                   <Text style={styles.meta}>{when}</Text>
                 </View>
+                {entry && (
+                  <Pressable onPress={() => void addEvent()} accessibilityRole="button" style={{ paddingVertical: 8 }}>
+                    <Text style={{ color: "#F4F4F5", fontSize: 13, textDecorationLine: "underline" }}>
+                      {t("stages.addToCalendar")}{Platform.OS !== "ios" ? " · Google" : ""}
+                    </Text>
+                  </Pressable>
+                )}
                 {!!event.location && (
                   <View style={styles.metaRow}>
                     <Icon name="MapPin" size={13} color="#A1A1AA" />

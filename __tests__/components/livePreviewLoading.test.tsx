@@ -15,9 +15,10 @@ jest.mock('react-native', () => ({
 let mockStatus = 'loading';
 const mockPlayingListeners = new Set<() => void>();
 const mockPlayer = {
+  availableVideoTracks: [{ size: { width: 720, height: 1280 } }],
   currentTime: 0, play: jest.fn(), pause: jest.fn(), release: jest.fn(), status: 'loading',
   replaceAsync: jest.fn(async (_source: unknown) => {}),
-  addListener: jest.fn((_event: string, listener: () => void) => {
+  addListener: jest.fn((_event: string, listener: (event?: unknown) => void) => {
     mockPlayingListeners.add(listener);
     return { remove: () => mockPlayingListeners.delete(listener) };
   }),
@@ -43,6 +44,17 @@ describe('live preview loading feedback', () => {
   afterEach(() => {
     act(() => { visualActivity.setCall(false, false); jest.advanceTimersByTime(250); });
     jest.useRealTimers();
+  });
+
+  it('reports the portrait track to the feed and follows a rotation on air', () => {
+    const url = 'https://example.com/portrait.m3u8';
+    const onStreamAspect = jest.fn();
+    render(<LiveFeedPreview url={url} active onStreamAspect={onStreamAspect} />);
+    act(() => jest.advanceTimersByTime(400));
+    expect(onStreamAspect).toHaveBeenLastCalledWith(url, 9 / 16);
+    const change = mockPlayer.addListener.mock.calls.find(([event]) => event === 'videoTrackChange')![1];
+    act(() => { change({ videoTrack: { size: { width: 1280, height: 720 } } }); });
+    expect(onStreamAspect).toHaveBeenLastCalledWith(url, 16 / 9);
   });
 
   it('waits for a rendered frame, returns on buffering, and clears on error', () => {
