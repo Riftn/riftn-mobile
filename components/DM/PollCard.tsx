@@ -202,14 +202,13 @@ const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ to
                   )}
                   <Text
                     className={`text-sm flex-shrink ${isVoted || won ? "text-white font-medium" : "text-zinc-300"}`}
-                    numberOfLines={2}
                   >
                     {translatedPoll ? translatedPoll.option(option.index, option.text) : option.text}
                   </Text>
                   {won && <Icon name="Check" size={14} color="#F4F4F5" />}
                 </View>
                 {showResults && (
-                  <Text className={`text-xs ml-2 ${won ? "text-white font-medium" : "text-zinc-400"}`}>{pct}%</Text>
+                  <Text className={`text-xs ml-3 shrink-0 font-medium ${won ? "text-white" : "text-zinc-300"}`} style={{ fontVariant: ["tabular-nums"] }}>{pct}%</Text>
                 )}
               </View>
             </TouchableOpacity>

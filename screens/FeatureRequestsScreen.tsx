@@ -1450,10 +1450,8 @@ function FeatureRequestsBoard() {
               {t("features.promptSubtitle", "Build Riftn by talking to it.")}
             </Text>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel={t("hq.enter", "Enter HQ")} onPress={() => setOffice(true)}
-            style={{ paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderColor: "#90dfff99", backgroundColor: "#101830", borderRadius: 10 }}>
-            <Text style={{color:"#fff",fontWeight:"600"}}>{t("hq.short", "HQ")}</Text>
-          </Pressable>
+          <PrimaryButton neutral size="sm" title={t("hq.short", "HQ")} accessibilityLabel={t("hq.enter", "Enter HQ")}
+            onPress={() => setOffice(true)} style={styles.headerAddBtn} />
           {office && <NightOfficeModal visible onRequestClose={closeOffice} animationType="slide">
             <View style={{flex:1, backgroundColor:"#080e23",paddingTop:insets.top,paddingBottom:insets.bottom}}>
               {!officeReady && <Pressable accessibilityRole="button" onPress={closeOffice} style={{padding:12}}>

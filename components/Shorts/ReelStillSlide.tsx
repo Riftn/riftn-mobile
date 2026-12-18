@@ -80,16 +80,18 @@ interface Props {
   isActive: boolean;
   /** The creator's profile post background (libs/postBackgrounds). */
   bgId?: string | null;
+  /** False on a feed whose reader switched off "Post backgrounds in feeds". */
+  showBg?: boolean;
   onOpenPost: () => void;
 }
 
-function TextPoster({ still, height, sideRail, isActive, bgId }: Props) {
+function TextPoster({ still, height, sideRail, isActive, bgId, showBg = true }: Props) {
   const { t } = useTranslation();
   const words = useMemo(() => posterText(still.text || ""), [still.text]);
   const segments = useMemo(() => parseTextToSegments(words), [words]);
   const { showUserProfile } = useUserProfileSheet();
   const [cashtag, setCashtag] = useState<string | null>(null);
-  const bg = postBgFromStored(still.postBg) ?? postBgFromToken(bgId);
+  const bg = showBg ? postBgFromStored(still.postBg) ?? postBgFromToken(bgId) : null;
   const ink = bg ? POST_BG_INK[bg.tone] : POST_BG_INK.dark;
   const size = posterSize(words.length);
   // The words get the middle of the screen; the chrome owns the edges.
