@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Tunnid", "days": "Päevad", "discardMoment": "Kas loobuda sellest hetkest?"},
   "chatBubble": {
     "title": "Mullivärv",
     "allTitle": "Mullivärv kõigile vestlustele",

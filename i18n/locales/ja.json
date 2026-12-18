@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "時間", "days": "日", "discardMoment": "このモーメントを破棄しますか？"},
   "chatBubble": {
     "title": "吹き出しの色",
     "allTitle": "すべてのチャットの吹き出しの色",

@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Orë", "days": "Ditë", "discardMoment": "Të hidhet ky moment?"},
   "chatBubble": {
     "title": "Ngjyra e flluskës",
     "allTitle": "Ngjyra e flluskës për të gjitha bisedat",

@@ -5,6 +5,7 @@
  */
 import { proxy, ref } from "valtio";
 import { visualActivity } from "../libs/visualActivity";
+import { galleryIndex } from "../libs/media-presentation";
 import type { ShelfEntry } from "../services/stories.service";
 import type { MadeFilter } from "../services/made-filters.service";
 
@@ -25,7 +26,7 @@ export interface StoryRemixSource {
 
 interface StoriesState {
   viewer: { entries: ShelfEntry[]; index: number; resumeItem?: number; standalone: boolean; openComments: boolean } | null;
-  creator: { remixSource?: StoryRemixSource; postTokenId?: number; filter?: MadeFilter } | null;
+  creator: { remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number; filter?: MadeFilter } | null;
   pending: PendingMoment | null;
 }
 
@@ -51,14 +52,29 @@ export function openFilterInCreator(filter: MadeFilter) {
   storiesState.creator = { filter: ref(filter) };
 }
 
-/** "Share to Moment": the creator opens on one of your own posts. */
-export function openPostMoment(postTokenId: number) {
+/**
+ * "Share to Moment": the creator opens on one of your own posts. A photo post
+ * with several pictures uses the one its card or pager is swiped to.
+ */
+export function openPostMoment(postTokenId: number, postImageIndex = galleryIndex(String(postTokenId))) {
   closeStoryViewer();
-  storiesState.creator = { postTokenId };
+  storiesState.creator = { postTokenId, postImageIndex };
 }
 
 export function closeStoryCreator() {
   storiesState.creator = null;
+}
+
+let creatorBackGuard: (() => void) | null = null;
+/** The creator can take the system back (a moment shared from a post asks first). */
+export function setCreatorBackGuard(guard: (() => void) | null) {
+  creatorBackGuard = guard;
+}
+
+/** System back on the creator: the guard when one is set, else close. */
+export function requestCloseStoryCreator() {
+  if (creatorBackGuard) creatorBackGuard();
+  else closeStoryCreator();
 }
 
 export function setPendingMoment(next: PendingMoment | null | ((p: PendingMoment | null) => PendingMoment | null)) {

@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Órák", "days": "Napok", "discardMoment": "Elveted ezt a pillanatot?"},
   "chatBubble": {
     "title": "Buborék színe",
     "allTitle": "Buborék színe minden csevegéshez",

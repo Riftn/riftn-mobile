@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Stundas", "days": "Dienas", "discardMoment": "Atmest šo mirkli?"},
   "chatBubble": {
     "title": "Burbuļa krāsa",
     "allTitle": "Burbuļa krāsa visām tērzēšanām",

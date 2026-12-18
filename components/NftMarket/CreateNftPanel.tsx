@@ -471,6 +471,7 @@ export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomI
     <ScrollView contentContainerStyle={[styles.wrap, { paddingBottom: bottomInset }]} keyboardShouldPersistTaps="handled" testID="nft-create-making">
       {backLink}
 
+      <View>
       <Pressable onPress={pick} disabled={busy || pendingId != null} style={styles.tile} accessibilityRole="button" accessibilityLabel={t("nftCreate.pickArt", { defaultValue: "Pick the art" })}>
         {/* Empty: themed like the page (light themes get dark words). Art and the words card stay dark. */}
         {!artUri && !(text && canDrawText) ? (
@@ -489,17 +490,28 @@ export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomI
             ) : null}
             {(artUri || (text && canDrawText)) && pendingId == null ? (
               <View style={styles.change} pointerEvents="none">
-                <Text style={styles.changeText}>{artUri ? t("nftCreate.changeArt", { defaultValue: "Change" }) : t("nftCreate.addPicture", { defaultValue: "Add picture" })}</Text>
+                <Text style={styles.changeText}>{artUri ? t("launchpad.replaceImage", { defaultValue: "Replace image" }) : t("nftCreate.addPicture", { defaultValue: "Add picture" })}</Text>
               </View>
             ) : null}
           </View>
         </KeepDarkScope>
       </Pressable>
-      {art && pendingId == null ? (
-        <Pressable onPress={() => { if (!busy) { setArt(null); setArtUri(null); } }} hitSlop={8} style={{ alignSelf: "flex-start", marginTop: -8 }} accessibilityRole="button">
-          <Text style={styles.backText}>{t("nftCreate.removePicture", { defaultValue: "Remove picture" })}</Text>
+      {/* The chosen picture: X takes it off (back to words or the empty tile); tapping the tile replaces it. */}
+      {artUri && pendingId == null ? (
+        <Pressable
+          className="dark-surface"
+          onPress={() => { if (!busy) { setArt(null); setArtUri(null); } }}
+          disabled={busy}
+          hitSlop={8}
+          style={styles.removeArt}
+          accessibilityRole="button"
+          accessibilityLabel={t("upload.removeImage", { defaultValue: "Remove image" })}
+          testID="nft-remove-art"
+        >
+          <Icon name="X" size={16} color="#fff" />
         </Pressable>
       ) : null}
+      </View>
 
       {pendingId != null ? (
         <Text style={styles.title} numberOfLines={2}>{name}</Text>
@@ -665,6 +677,7 @@ const styles = StyleSheet.create({
   change: { position: "absolute", right: 12, top: 12, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "rgba(0,0,0,0.5)" },
   changeText: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
   tile: { width: "100%", aspectRatio: 1, borderRadius: 16, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.05)" },
+  removeArt: { position: "absolute", top: 10, right: 10, width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.6)", borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" },
   textCard: { flex: 1, justifyContent: "center", paddingHorizontal: "9%" },
   textCardText: { fontSize: 28, lineHeight: 35, fontWeight: "700" },
   kindRow: { minHeight: 72, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
