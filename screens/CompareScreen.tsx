@@ -106,6 +106,9 @@ export default function CompareScreen() {
               <Pressable accessibilityRole="link" onPress={() => { void openExternalLink('https://riftn.com/guides/social-networks-with-chronological-feeds-2026'); }} style={styles.link}>
                 <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('timelineGuide', 'Find a chronological feed')}</Text>
               </Pressable>
+              <Pressable accessibilityRole="link" onPress={() => { void openExternalLink('https://riftn.com/guides/how-monetization-works-on-social-media-apps'); }} style={styles.link}>
+                <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('paymentGuide', 'Compare fees on tips and subscriptions')}</Text>
+              </Pressable>
               <Pressable accessibilityRole="link" onPress={() => { void openExternalLink('https://riftn.com/guides/protect-your-live-community'); }} style={styles.link}>
                 <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('protectGuide', 'Check why a stream disappeared')}</Text>
               </Pressable>

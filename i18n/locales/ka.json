@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "საათები", "days": "დღეები", "discardMoment": "გავაუქმოთ ეს მომენტი?"},
   "chatBubble": {
     "title": "ბუშტის ფერი",
     "allTitle": "ბუშტის ფერი ყველა ჩატისთვის",

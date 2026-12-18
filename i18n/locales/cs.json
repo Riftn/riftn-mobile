@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Hodiny", "days": "Dny", "discardMoment": "Zahodit tento moment?"},
   "chatBubble": {
     "title": "Barva bubliny",
     "allTitle": "Barva bubliny pro všechny chaty",

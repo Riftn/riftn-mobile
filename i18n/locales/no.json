@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Timer", "days": "Dager", "discardMoment": "Forkaste dette øyeblikket?"},
   "chatBubble": {
     "title": "Boblefarge",
     "allTitle": "Boblefarge for alle chatter",
