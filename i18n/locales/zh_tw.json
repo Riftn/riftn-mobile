@@ -1,4 +1,10 @@
 {
+  "chatBubble": {
+    "title": "泡泡顏色",
+    "allTitle": "所有聊天的泡泡顏色",
+    "allHint": "為你在每個聊天中的訊息上色。單一聊天自己設定的顏色仍然優先。",
+    "resetTheme": "恢復為主題預設"
+  },
   "chat": {"photoUploading": "正在上傳相片", "fileTooBig": "檔案超過 {{size}} MB，請選擇較小的檔案。"},
   "whySeeing": {"menu": "為什麼我會看到這個？", "title": "為什麼我會看到這個？", "subtitle": "這則貼文出現在你動態中的主要原因。", "reasonBoosted": "它經過推廣：有人付費讓更多人看到。", "reasonFollowing": "你追蹤了 {{name}}。", "reasonFollowedTag": "你追蹤了 {{topic}}。", "reasonTopic": "它與 {{topic}} 有關。", "reasonPopular": "很多人在按讚和留言。", "reasonNewCreator": "它來自一位我們正在幫助大家發掘的新創作者。", "reasonRecent": "它發佈於過去一天內。", "reasonDiscover": "它在這裡是為了幫你找到追蹤以外的創作者。", "tuneTitle": "調整你的動態", "more": "多顯示這類內容", "moreTopicHint": "追蹤 {{topic}}，讓相關貼文出現在你的追蹤中動態", "moreCreatorHint": "追蹤 {{name}}", "moreDone": "了解。你會看到更多關於 {{topic}} 的貼文。", "fewer": "少顯示這類內容", "fewerHint": "隱藏這則貼文，並減少類似內容", "mute": "靜音 {{topic}}", "muteHint": "在你的動態中隱藏含有此標籤的貼文。隨時可在已靜音字詞中復原。", "muteDone": "已靜音 {{topic}}。含有它的貼文已從你的動態中隱藏。"},
   "audienceWeeks": {"title": "每週受眾", "last7": "過去 7 天", "new": "新觀眾", "returning": "回訪", "regular": "常客", "followers": "追蹤者", "followersShare": "{{pct}}% 的觀眾", "perWeek": "每週觀眾", "howCounted": "新觀眾：首次看到你的貼文。回訪：以前看過。常客：最近 4 週中有 3 週觀看。追蹤者：追蹤你的觀眾。僅計算已登入觀眾。", "soonTitle": "每週受眾即將推出", "soonBody": "新觀眾、回訪觀眾、常客和追蹤者將按週顯示在這裡。", "empty": "這幾週還沒有已登入的觀眾。", "loadFailed": "無法載入你的受眾"},

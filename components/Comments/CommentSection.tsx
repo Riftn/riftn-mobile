@@ -107,6 +107,7 @@ import CommonGroundSheet from "./CommonGroundSheet";
 import KeywordFilterGate from "../Home/KeywordFilterGate";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../../libs/blocked-authors";
 import { focusWithKeys } from "../../libs/focusWithKeys";
+import { dropReplyMention } from "../../libs/reply-mention";
 
 // Extended comment type for flat list with reply info
 const EMPTY_TIP_WALL: Comment[] = [];
@@ -856,10 +857,14 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     if (editingComment) {
       setInputText.clear();
       mentions.reset();
+    } else if (replyingTo) {
+      // The X takes off the "@name " the reply put in, if it is still untouched.
+      const name = replyingTo.user?.username || replyingTo.user?.displayName || "user";
+      setInputText((current) => dropReplyMention(current, name));
     }
     setReplyingTo(null);
     setEditingComment(null);
-  }, [editingComment, tokenId, mentions, setInputText]);
+  }, [editingComment, replyingTo, tokenId, mentions, setInputText]);
 
 
   // Pick image → open cropper → set preview
