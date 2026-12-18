@@ -15,7 +15,7 @@ export const THEME_ICON_KEYS = [
   'accounts', 'ads', 'arcade', 'assistant', 'audio', 'bookmarks', 'books', 'boost', 'bounties',
   'bridge', 'buy', 'careers', 'command', 'comment-anchor', 'communities', 'dao',
   'debates', 'deep-current', 'email', 'events', 'features', 'files', 'flak-jacket', 'fractions', 'front-row',
-  'glossary', 'governance', 'harpoon', 'home', 'images', 'live', 'lock', 'market', 'messages', 'moderation', 'nftmarket', 'nfts',
+  'glossary', 'governance', 'harpoon', 'home', 'images', 'jackpot', 'live', 'lock', 'market', 'messages', 'moderation', 'nftmarket', 'nfts',
   'notifications', 'paint', 'pinned', 'podcasters', 'posts', 'precision-strike', 'profile', 'search',
   'second-wind', 'settings', 'signal-flare', 'stages', 'staking', 'stats', 'stores',
   'subscriptions', 'superpowers', 'team-up', 'timeline-bomber', 'trend-jacker',

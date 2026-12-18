@@ -167,6 +167,8 @@ export function invalidateFractionQueries(
   if (tokenId) {
     queryClient.invalidateQueries({ queryKey: fractionKeys.listings(tokenId) });
     queryClient.invalidateQueries({ queryKey: fractionKeys.offers(tokenId) });
+    // Who owns the post changes with every trade: re-read the owner list.
+    queryClient.invalidateQueries({ queryKey: ["token-holders"] });
   }
   for (const key of [
     "fraction-market",
@@ -549,4 +551,26 @@ export function useCreateOffer() {
     },
     onSuccess: (data) => invalidateFractionQueries(queryClient, data.token_id),
   });
+}
+
+/**
+ * Everyone who ever traded one post's fractions on the market (sellers and
+ * buyers), for the owner list on Post info.
+ */
+export async function fractionTradeAddresses(tokenId: string | number): Promise<string[]> {
+  try {
+    const { data } = await supabase
+      .from("fraction_trades")
+      .select("seller_address,buyer_address")
+      .eq("token_id", String(tokenId))
+      .limit(1000);
+    const out: string[] = [];
+    for (const row of (data || []) as { seller_address?: string | null; buyer_address?: string | null }[]) {
+      if (row.seller_address) out.push(row.seller_address);
+      if (row.buyer_address) out.push(row.buyer_address);
+    }
+    return out;
+  } catch {
+    return [];
+  }
 }
