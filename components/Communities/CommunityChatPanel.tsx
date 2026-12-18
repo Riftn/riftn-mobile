@@ -270,6 +270,7 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
   const translation = useDmTranslation(message.id);
   const translatedText = translation?.status === "shown" ? translation.text : null;
   const visibleText = translatedText ?? displayContent;
+  const canExpand = visibleText.length > PREVIEW_LIMIT;
   // A small Translate under lines in another language, as on web: holding
   // the message to find it was a step too many.
   const offerTranslate = useMemo(
@@ -373,7 +374,7 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
         {!!displayContent && (
           <Text className="text-white/80" style={{ fontSize: 15 * textScale, lineHeight: Math.round(21 * textScale) }}>{expandEmojiTokens(renderLinkEmojis(expanded ? visibleText : messagePreview(visibleText), { onLongPress: holdMessage }), { fontSize: 15 * textScale })}</Text>
         )}
-        {visibleText.length > PREVIEW_LIMIT && (
+        {canExpand && (
           <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setExpanded(!expanded)}>
             <Text className="text-white/80 underline py-1">{expanded ? toolCopy(i18n.language).less : toolCopy(i18n.language).more}</Text>
           </Pressable>
@@ -1334,7 +1335,8 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
 
   const noticeIcon: IconName = !isMember ? "Users" : readOnlyChannel ? ("Megaphone" as IconName) : abilities.isMuted ? "MicOff" : "Lock";
 
-  const sendDisabled = !text.trim() || text.length > MAX_LEN || sending || cooldown > 0;
+  const tooLong = text.length > MAX_LEN;
+  const sendDisabled = !text.trim() || tooLong || sending || cooldown > 0;
 
   const pinnedSender = pinnedMessage
     ? pinnedMessage.display_name ||
@@ -1545,7 +1547,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
               <CommunityChatTools key={community.id + ":" + myAddress} room={community.id} language={i18n.language}
                 draft={text} change={value => { setText(value); mentions.reset(); }} />
             )}
-            {text.length > MAX_LEN && <Text style={styles.cooldownText}>{toolCopy(i18n.language).long}</Text>}
+            {tooLong && <Text style={styles.cooldownText}>{toolCopy(i18n.language).long}</Text>}
             <TextInput
               ref={inputRef}
               value={text}

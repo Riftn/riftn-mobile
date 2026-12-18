@@ -55,9 +55,11 @@ export function prepareDraft(tool: Tool, draft: string, language: string, random
     if (tool === 'clock') {
       const zones = ['America/Los_Angeles', 'America/New_York', 'Europe/London', 'Asia/Dubai', 'Asia/Tokyo', 'Australia/Sydney'];
       const times = zones.map(zone => {
-        const time = new Intl.DateTimeFormat('en-GB', {
+        const parts = new Intl.DateTimeFormat('en-GB', {
           timeZone: zone, weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false,
-        }).format(now);
+        }).formatToParts(now);
+        const part = (key: string) => parts.find(item => item.type === key)?.value;
+        const time = part('weekday') + ', ' + part('hour') + ':' + part('minute');
         return zone.split('/')[1].replace(/_/g, ' ') + ' · ' + time;
       });
       return insertLine(draft, times.join('\n'));
