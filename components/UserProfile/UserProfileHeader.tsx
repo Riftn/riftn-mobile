@@ -44,6 +44,7 @@ import TotalReachPill from "../Profile/TotalReachPill";
 import ProfileLinksPill from "../Profile/ProfileLinksPill";
 import { useAppTheme } from "../../context/ThemeContext";
 import MediaProfileSummary from "../Profile/MediaProfileSummary";
+import ProfileReveal from "../Profile/ProfileReveal";
 import { likesReceivedOf } from "../Profile/useProfileDislikesCount";
 import { useCinematicPhone } from "../../hooks/useCinematicPhone";
 import { useLiveTarget } from "../../hooks/useIsUserLive";
@@ -461,7 +462,9 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
     <>
           {!!displayBio && (
             <View className={media ? undefined : "mt-3"}>
-              <ProfileBio text={displayBio} numberOfLines={scroller && !expanded ? 3 : undefined} />
+              <ProfileReveal enabled={scroller} open={expanded} resizeOnly>
+                <ProfileBio text={displayBio} numberOfLines={scroller && !expanded ? 3 : undefined} />
+              </ProfileReveal>
             </View>
           )}
     </>
@@ -469,7 +472,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
 
   return (
     <View ref={profileRef} collapsable={false} onLayout={measureIdentity}>
-      {(!scroller || expanded) && (
+      <ProfileReveal enabled={scroller} open={!scroller || expanded}>
       <TouchableOpacity
         activeOpacity={0.8}
         onPress={() => onOpenImage("cover")}
@@ -502,7 +505,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
           </Animated.View>
         </View>
       </TouchableOpacity>
-      )}
+      </ProfileReveal>
       {media && (
         <MediaProfileSummary scroller={scroller} avatar={avatar} actions={actions}
           identity={identity} bio={bioBlock} expanded={expanded} toggle={() => setExpanded(!expanded)}
@@ -512,7 +515,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
       )}
 
       <View style={{ paddingHorizontal: cinematicPhone ? 16 : 20, paddingBottom: featuredCommunity ? 16 : undefined }} className={featuredCommunity?.banner_url ? 'dark-surface' : undefined}>
-        {(!media || expanded) && <>
+        <ProfileReveal enabled={media} open={!media || expanded}>
         <PinnedCommunityWash community={featuredCommunity} />
         {!media && (
           <View className="flex-row items-start justify-between" style={{ marginTop: -48 }}>
@@ -612,7 +615,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
 
         {/* The creator's stream pet, for everyone. Nothing for someone without one. */}
         {!isBlocked && <ProfilePetCard address={address} own={isOwnProfile} className="mt-3" />}
-        </>}
+        </ProfileReveal>
 
         {/* Followers can subscribe to the creator's pinned plans. */}
         {!isOwnProfile && !isBlocked && isFollowing && plansLoading && !hasPlans ? (

@@ -74,6 +74,7 @@ import { MomentAvatarOutline, useFaceMoment, useOpenMoments } from "../Stories/M
 import ProfileLinksPill from "./ProfileLinksPill";
 import { useAppTheme } from "../../context/ThemeContext";
 import MediaProfileSummary from "../Profile/MediaProfileSummary";
+import ProfileReveal from "../Profile/ProfileReveal";
 import { likesReceivedOf } from "../Profile/useProfileDislikesCount";
 import { useCinematicPhone } from "../../hooks/useCinematicPhone";
 import { useIsUserLive } from "../../hooks/useIsUserLive";
@@ -539,7 +540,9 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           {!!aboutText && (
             <View className={media ? undefined : "mt-3"}>
               {/* Your own bio is in your own words: no translate control, as on web. */}
-              <ProfileBio text={aboutText} numberOfLines={scroller && !expanded ? 3 : undefined} />
+              <ProfileReveal enabled={scroller} open={expanded} resizeOnly>
+                <ProfileBio text={aboutText} numberOfLines={scroller && !expanded ? 3 : undefined} />
+              </ProfileReveal>
             </View>
           )}
     </>
@@ -551,7 +554,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
         <ShareToDmSheet visible url={ShareLinks.profile(username || address)} onClose={() => setShareDmOpen(false)} onSystemShare={handleShare} />
       )}
       {/* Cover */}
-      {(!scroller || expanded) && (
+      <ProfileReveal enabled={scroller} open={!scroller || expanded}>
       <TouchableOpacity
         activeOpacity={0.9}
         onLongPress={() => imageMenu.open("cover")}
@@ -600,7 +603,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           )}
         </View>
       </TouchableOpacity>
-      )}
+      </ProfileReveal>
       {media && (
         <MediaProfileSummary scroller={scroller} avatar={avatar} actions={actions}
           identity={identity} bio={bioBlock} expanded={expanded} toggle={() => setExpanded(!expanded)}
@@ -610,7 +613,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
       )}
 
       {/* Content */}
-      {(!media || expanded) && (
+      <ProfileReveal enabled={media} open={!media || expanded}>
       <View className={featuredCommunity?.banner_url ? 'dark-surface' : undefined} style={{ paddingHorizontal: cinematicPhone ? 16 : 20, paddingBottom: featuredCommunity ? 16 : undefined }}>
         <PinnedCommunityWash community={featuredCommunity} />
         {!media && (
@@ -686,7 +689,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           <ProfilePetCard address={address} own className="mt-4" />
         </View>
       </View>
-      )}
+      </ProfileReveal>
 
       {/* This is your own profile, so both address spaces are known — which is
           why the picker belongs here and not on someone else's header, where
