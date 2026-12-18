@@ -10,6 +10,7 @@ import * as Speech from "expo-speech";
 import i18n from "i18next";
 import {
   sanitiseTtsText,
+  createHostTipReader,
   speakTipMessage,
   setTipTtsEnabled,
   tipVoiceLang,
@@ -113,6 +114,30 @@ describe("speakTipMessage", () => {
   it("says nothing while readings are switched off", async () => {
     setTipTtsEnabled(false);
     speakTipMessage("should stay quiet");
+    await flush();
+    expect(speak).not.toHaveBeenCalled();
+  });
+
+  it("reads a paid tip once on a host even when the background player is muted", async () => {
+    setTipTtsEnabled(false);
+    const host = createHostTipReader();
+    host.confirmed({ message: "no payment" });
+    host.confirmed({ paidAmount: 0, message: "zero" });
+    host.confirmed({ paidAmount: Infinity, message: "invalid" });
+    host.confirmed({ paidAmount: 1, message: "https://example.com" });
+    host.confirmed({ paidAmount: "42", transactionHash: "0xABC", message: "Hi https://example.com Mike" });
+    host.confirmed({ paidAmount: 42, transactionHash: "0xabc", message: "duplicate" });
+    await flush();
+    expect(speak).toHaveBeenCalledTimes(1);
+    expect(speak.mock.calls[0][0]).toBe("Hi Mike");
+    host.stop();
+  });
+
+  it("drops queued tips and the line waiting for a voice on host exit", async () => {
+    const host = createHostTipReader();
+    host.confirmed({ paidAmount: 1, message: "first" });
+    host.confirmed({ paidAmount: 2, message: "second" });
+    host.stop();
     await flush();
     expect(speak).not.toHaveBeenCalled();
   });
