@@ -20,11 +20,21 @@ export default function ScrollerLive({ active, onClose }: { active: boolean; onC
   const navigation = useNavigation<any>();
   const [height, setHeight] = useState(0);
   const [index, setIndex] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+  const offset = useRef(0);
   const query = useQuery({ ...liveStreamsQuery, enabled: active, refetchOnMount: "always" });
   const rooms = useMemo(() => scrollerRooms(liveStreamRows(query.data)), [query.data]);
   const list = useRef<FlatList<(typeof rooms)[number]>>(null);
   const half = height / 2;
-  const stops = useMemo(() => [0, ...rooms.map((_, i) => half + height * i)], [half, height, rooms]);
+  // Android chooses the next snap point after finger release. A long first
+  // drag can already be past the half step, so end the list at that room
+  // until scrolling settles. A second touch also handles a drag with no fling.
+  const visibleRooms = useMemo(() => expanded ? rooms : rooms.slice(0, 1), [expanded, rooms]);
+  const stops = useMemo(() => [0, ...visibleRooms.map((_, i) => half + height * i)], [half, height, visibleRooms]);
+  const settle = (y: number) => {
+    if (y <= 1) setExpanded(false);
+    else if (y >= half - 1) setExpanded(true);
+  };
 
   useFocusEffect(useCallback(() => {
     const back = BackHandler.addEventListener("hardwareBackPress", () => { onClose(); return true; });
@@ -34,12 +44,12 @@ export default function ScrollerLive({ active, onClose }: { active: boolean; onC
   return (
     <View className="dark-surface" style={s.root} onLayout={e => {
       const next = e.nativeEvent.layout.height;
-      if (next !== height) { setHeight(next); setIndex(0); }
+      if (next !== height) { setHeight(next); setIndex(0); setExpanded(false); offset.current = 0; }
     }}>
       {height > 0 && <FlatList
         key={height}
         ref={list}
-        data={rooms}
+        data={visibleRooms}
         extraData={active}
         keyExtractor={room => room.id}
         showsVerticalScrollIndicator={false}
@@ -49,7 +59,12 @@ export default function ScrollerLive({ active, onClose }: { active: boolean; onC
         initialNumToRender={2}
         windowSize={5}
         getItemLayout={(_, i) => ({ index: i, length: height, offset: half + height * i })}
-        onScroll={e => setIndex(Math.max(0, Math.floor(e.nativeEvent.contentOffset.y / height)))}
+        onScroll={e => {
+          offset.current = e.nativeEvent.contentOffset.y;
+          setIndex(Math.max(0, Math.min(visibleRooms.length - 1, Math.floor(offset.current / height))));
+        }}
+        onTouchStart={() => settle(offset.current)}
+        onMomentumScrollEnd={e => settle(e.nativeEvent.contentOffset.y)}
         scrollEventThrottle={32}
         ListHeaderComponent={
           <LinearGradient colors={["#09090b", "#25171e", "#101013"]} style={[s.center, { height: half }]}>
