@@ -1626,14 +1626,21 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
   // keep ref current so timeout closures always call latest
   togglePlayPauseRef.current = () => {
     if (!player || longPressActiveRef.current) return;
+    // The ref moves with the change, not on the next render: a fast second
+    // tap (the undo inside a double tap) can land before React re-renders,
+    // read "still playing", pause again and leave the Short paused.
     if (isPlayingRef.current) {
       videoSession.userPaused = true;
       recovery.stop();
       player.pause();
+      isPlayingRef.current = false;
       setIsPlaying(false);
       setIsPausedByUser(true);
     } else {
-      if (playIfActive()) setIsPausedByUser(false);
+      if (playIfActive()) {
+        isPlayingRef.current = true;
+        setIsPausedByUser(false);
+      }
     }
   };
 
