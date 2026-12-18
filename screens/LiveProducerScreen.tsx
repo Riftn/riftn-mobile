@@ -57,6 +57,8 @@ import ProducerShopButton from "../components/LiveProducer/ProducerShopButton";
 import StreamWichMeterChip from "../components/games/StreamWichMeterChip";
 import StreamDetailsTooltip from "../components/LiveProducer/StreamDetailsTooltip";
 import { useTipAnimations } from "../hooks/useTipAnimations";
+import { useStreamOverlay } from "../hooks/useStreamOverlay";
+import { createHostTipReader } from "../libs/tipTts";
 import { useReactions } from "../hooks/useReactions";
 import { useStreamDetails } from "../hooks/useStreamDetails";
 import GlassModal from "../components/ui/GlassModal";
@@ -212,6 +214,29 @@ const LiveProducerScreen: React.FC = () => {
   const { flow: reactionFlow, addReaction, clearReactions } = useReactions();
   // Stream paused/resumed state
   const [streamPaused, setStreamPaused] = useState(false);
+  const { data: voiceOverlay, refetch: refreshVoiceOverlay } = useStreamOverlay(streamId, stage === "live");
+  const tipVoice = useRef<ReturnType<typeof createHostTipReader> | null>(null);
+  const voiceAllowed = useRef(false);
+  useEffect(() => {
+    if (!streamId) return;
+    const reader = createHostTipReader();
+    tipVoice.current = reader;
+    return () => {
+      tipVoice.current = null;
+      reader.stop();
+    };
+  }, [streamId]);
+  useEffect(() => {
+    voiceAllowed.current = stage === "live" && !streamPaused && !!voiceOverlay && !voiceOverlay.controls?.readAloudMuted;
+    if (!voiceAllowed.current) tipVoice.current?.stop();
+  }, [stage, streamPaused, voiceOverlay]);
+  useEffect(() => {
+    if (!streamId || stage !== "live") return;
+    const off = socketOn(LivestreamEvents.OverlayUpdated, (data: any) => {
+      if (String(data?.streamId) === String(streamId)) void refreshVoiceOverlay();
+    });
+    return () => { off?.(); };
+  }, [stage, streamId, socketOn, refreshVoiceOverlay]);
   // Grace period countdown for PAUSED state
   const [graceCountdown, setGraceCountdown] = useState<number>(0);
   const graceTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -538,6 +563,7 @@ const LiveProducerScreen: React.FC = () => {
     make(LivestreamEvents.TipConfirmed, (payload: any) => {
       if (String(payload?.streamId) !== String(streamId)) return;
       setChatActivities(prev => confirmChatTip(prev, payload));
+      if (voiceAllowed.current) tipVoice.current?.confirmed(payload);
     });
     make(LivestreamEvents.TipStreamer, (payload: any) => {
       if (String(payload?.gift?.streamId ?? payload?.streamId) !== String(streamId)) return;
