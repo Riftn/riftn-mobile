@@ -281,7 +281,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
   // (libs/sharedLivePlayer): the viewer takes over the running picture
   // instead of reconnecting from a spinner. The own player then idles with no
   // source, which allocates nothing worth mentioning.
-  const sharedLivePlayer = useSharedLivePlayer(liveMode ? sourceUrl : null);
+  const sharedLivePlayer = useSharedLivePlayer(liveMode ? sourceUrl : null, undefined, liveMode && suppressLoadingFeedback);
   const ownPlayer: VideoPlayer = usePersistentVideoPlayer(sharedLivePlayer ? null : sourceUrl ?? null, (p) => {
     p.loop = !liveMode && (loop ?? getIsLooping());
     if (!liveMode) applyVideoVolume(p, getVolume());

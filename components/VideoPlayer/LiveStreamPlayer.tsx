@@ -617,7 +617,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     };
   }, [streamPaused, graceCountdown]);
 
-  // Treat PAUSED as "still live" — keep player mounted, chat open, tips/likes allowed
+  // During a publisher pause the room stays open while its media is detached.
   const isLiveEffective =
     !isEndedStatus && (socketStatus === "LIVE" || isPausedEffective || (isLiveStatus && socketStatus !== "ENDED"));
   const isEndedEffective = socketStatus === "ENDED" || isEndedStatus;
@@ -706,17 +706,19 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     return () => { cancelled = true; };
   }, [wantLight, lightUrl, lightOn, activeLive, timeshifted, isEndedEffective]);
   // The server runs the copy only while someone keeps asking for it.
-  useEffect(() => (lightOn && lightUrl ? keepLightCopy(lightUrl) : undefined), [lightOn, lightUrl]);
+  useEffect(() => (activeLive && lightOn && lightUrl ? keepLightCopy(lightUrl) : undefined), [activeLive, lightOn, lightUrl]);
 
   const effectiveVideoUrl = useMemo(() => {
     if (!isPlayable) return null;
     if (isPlayingReplay) return replayUrl;
+    // An ended room can wait for a replay. It must not reopen its live URL.
+    if (!isLiveEffective || isEndedEffective) return null;
     if (external) return externalUrl === trustedUrl && isLiveEffective ? externalUrl : null;
     if (lightOn && lightUrl) return lightUrl;
     const liveUrl = buildHlsFromPlayback(playbackId, streamEntity?.provider);
     markBigEventLive(liveUrl, bigEvent);
     return liveUrl || null;
-  }, [external, externalUrl, trustedUrl, isLiveEffective, isPlayable, isPlayingReplay, replayUrl, playbackId, streamEntity?.provider, bigEvent, lightOn, lightUrl]);
+  }, [external, externalUrl, trustedUrl, isLiveEffective, isEndedEffective, isPlayable, isPlayingReplay, replayUrl, playbackId, streamEntity?.provider, bigEvent, lightOn, lightUrl]);
   const noteStall = useRef(autoQuality.stall);
   noteStall.current = autoQuality.stall;
   useEffect(() => {
@@ -880,6 +882,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       subs.push(off);
     };
     bind(LivestreamEvents.StartStream, (data: any) => {
+      if (String(data?.streamId) !== String(streamId)) return;
       console.log(
         "[viewer] frontend received",
         LivestreamEvents.StartStream,
@@ -1826,7 +1829,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
    * the creator never sees a leave and a join. Only a live on air: a replay
    * or an ended stream just closes.
    */
-  const canMinimise = !!streamId && !!effectiveVideoUrl && isPlayable && isLiveEffective && !isEndedEffective && !isPlayingReplay;
+  const canMinimise = !!streamId && !!effectiveVideoUrl && isPlayable && isLiveEffective && !isPausedEffective && !isEndedEffective && !isPlayingReplay;
   const buildMini = (): Omit<LiveMini, "float" | "release"> | null => {
     if (!canMinimise || !streamId || !effectiveVideoUrl) return null;
     const handle = (creator?.username as string | undefined) || "";

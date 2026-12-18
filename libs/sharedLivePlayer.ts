@@ -31,6 +31,7 @@ import { releaseAfterPictureInPicture } from './pictureInPicture';
 import { shareAudioWhenSilent } from "./videoAudioMixing";
 import { perfMark } from "./perfTrace";
 import { measureLiveWatch } from "./liveWatchMeter";
+import { setLiveSourceSuspended } from "./live-source";
 
 interface Entry {
   player: VideoPlayer;
@@ -286,10 +287,10 @@ function scheduleRelease(url: string, entry: Entry) {
   }, RELEASE_GRACE_MS);
 }
 
-function entryFor(url: string, source?: VideoSource): Entry {
+function entryFor(url: string, source?: VideoSource, suspended = false): Entry {
   let entry = entries.get(url);
   if (!entry) {
-    const player = createVideoPlayer(source ?? url);
+    const player = createVideoPlayer(suspended ? null : source ?? url);
     player.loop = false;
     player.muted = true;
     shareAudioWhenSilent(player);
@@ -325,19 +326,20 @@ export function isSharedLivePlayerPlaying(url: string | null | undefined): boole
 }
 
 /** The shared player for a live URL, or null when there is no URL. */
-export function useSharedLivePlayer(url: string | null | undefined, source?: VideoSource): VideoPlayer | null {
-  const player = useMemo(() => (url ? entryFor(url, source).player : null), [url, source]);
+export function useSharedLivePlayer(url: string | null | undefined, source?: VideoSource, suspended = false): VideoPlayer | null {
+  const player = useMemo(() => (url ? entryFor(url, source, suspended).player : null), [url, source, suspended]);
 
   useEffect(() => {
     if (!url) return;
-    const entry = entryFor(url, source);
+    const entry = entryFor(url, source, suspended);
     entry.refs += 1;
     clearTimeout(entry.timer);
+    setLiveSourceSuspended(entry.player, source ?? url, suspended);
     return () => {
       entry.refs -= 1;
       if (entry.refs <= 0) scheduleRelease(url, entry);
     };
-  }, [url, source]);
+  }, [url, source, suspended]);
 
   return player;
 }

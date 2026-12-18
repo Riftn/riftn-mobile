@@ -1425,21 +1425,21 @@ function FeatureRequestsBoard() {
             </Text>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel={t("hq.enter", "Enter HQ")} onPress={() => setOffice(true)}
-            style={{ paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderColor: "#ffffff44", borderRadius: 22 }}>
+            style={{ paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderColor: "#90dfff99", backgroundColor: "#101830", borderRadius: 10 }}>
             <Text style={{color:"#fff",fontWeight:"600"}}>{t("hq.short", "HQ")}</Text>
           </Pressable>
           {office && <NightOfficeModal visible onRequestClose={closeOffice} animationType="slide">
-            <View style={{flex:1, backgroundColor:"#07141e",paddingTop:insets.top,paddingBottom:insets.bottom}}>
+            <View style={{flex:1, backgroundColor:"#080e23",paddingTop:insets.top,paddingBottom:insets.bottom}}>
               {!officeReady && <Pressable accessibilityRole="button" onPress={closeOffice} style={{padding:12}}>
                 <Text style={{color:"#fff"}}>{t("hq.return","Back to Build")}</Text>
               </Pressable>}
               <NightOffice ref={officeView} source={{uri:"https://riftn.com/build?hq=app"}}
-                style={{flex:1,backgroundColor:"#07141e"}} startInLoadingState
-                overScrollMode="never" bounces={false} scrollEnabled={true}
+                style={{flex:1,backgroundColor:"#080e23"}} startInLoadingState
+                overScrollMode="never" bounces={false} scrollEnabled={true} allowsBackForwardNavigationGestures={false}
                 onError={() => setOfficeReady(false)}
-                renderLoading={() => <View style={[StyleSheet.absoluteFill, {backgroundColor:"#07141e",justifyContent:"center",alignItems:"center"}]}>
-                  <ActivityIndicator color="#90f6e5" size="large" />
-                  <Text style={{color:"white",marginTop:16,fontWeight:"600"}}>{t("hq.short", "HQ")}</Text>
+                renderLoading={() => <View style={[StyleSheet.absoluteFill, {backgroundColor:"#080e23",justifyContent:"center",alignItems:"center"}]}>
+                  <ActivityIndicator color="#90eaff" size="large" />
+                  <Text style={{color:"white",marginTop:16,fontWeight:"600",letterSpacing:3}}>{t("hq.short", "HQ")}</Text>
                 </View>}
                 originWhitelist={["https://riftn.com"]}
                 onShouldStartLoadWithRequest={({url}) => url === "https://riftn.com/build?hq=app" || url === "about:blank"}
