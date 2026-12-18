@@ -8,6 +8,7 @@ import { setLockedMediaPayer } from "../libs/dmLocked";
 import MessageSurface from "../components/DM/MessageSurface";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useDraftState } from "../hooks/useDraftState";
+import { useAppTheme } from "../context/ThemeContext";
 import React, {
   useCallback,
   useEffect,
@@ -215,7 +216,10 @@ const EDIT_CONFIRM_TIMEOUT_MS = 10_000;
 const log = createLogger("ChatScreen");
 
 
+const WINTER_PANEL = { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: "rgba(9,26,44,0.62)" } as const;
+
 const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
+  const { theme: appTheme } = useAppTheme();
   usePerfProbe("ChatScreen");
   const { t: _copy } = _useCopy();
   const navigation = useNavigation<any>();
@@ -2654,6 +2658,8 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
 
   return (
     <View style={{ flex: 1 }} className="bg-theme-neutrals-900">
+      {/* Winter: an open chat sits on the same smoked panel as Winter's posts. */}
+      {appTheme === "winter" ? <View testID="chat-winter-panel" pointerEvents="none" style={WINTER_PANEL} /> : null}
       <ScreenHeader
         appearance="centered"
         title={title}

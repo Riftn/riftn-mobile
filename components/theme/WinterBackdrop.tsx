@@ -35,8 +35,8 @@ const SnowLayer = memo(function SnowLayer({ width, height, seconds, near }: Laye
   );
   const drift = useAnimatedStyle(() => ({
     transform: [
-      { translateX: Math.sin(seconds.value * (near ? .76 : .51)) * (near ? 17 : 10) },
-      { translateY: seconds.value * (near ? 62 : 27) % tile - tile },
+      { translateX: Math.sin(seconds.value * (near ? .5 : .34)) * (near ? 16 : 10) },
+      { translateY: seconds.value * (near ? 34 : 15) % tile - tile },
     ],
   }));
   return (
