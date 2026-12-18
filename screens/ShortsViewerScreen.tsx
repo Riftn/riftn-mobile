@@ -574,7 +574,7 @@ interface ShortItemProps {
 /** A playToEnd this soon after a short comes up belongs to the player's previous owner. */
 const STALE_END_MS = 1500;
 
-const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, onToggleSound, volume, playbackRate, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onMore, onSave, toolsVisible, onRevealTools, onFeedMenu, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
+const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, onToggleSound, volume, playbackRate, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onSave, toolsVisible, onRevealTools, onFeedMenu, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
   // A hold or pinch stops the pager. If this short goes (swiped past, the list
   // rebuilt) while one is still down, its "let go" never comes, so the pager
   // is freed as it leaves instead of staying stuck until the viewer closes.
@@ -2748,7 +2748,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
     </Pressable>
   );
 
-  const actionButtons = (
+  const heartCell = (
     <>
       <View style={side ? { position: "relative" } : { flex: 1 }}>
         <MessageMenuHost key={String(tokenId)} menu={tray} onVisibilityChange={onTrayVisibility}>
@@ -2784,6 +2784,10 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
           }
         />
       </View>
+    </>
+  );
+  const commentCell = (
+    <>
       <ActionButton
         side={side}
         icon="MessageSquare"
@@ -2793,6 +2797,10 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
         pagerGesture={pagerGesture}
         accessibilityLabel={t("settings.comments")}
       />
+    </>
+  );
+  const shareCell = (
+    <>
       <ActionButton
         side={side}
         icon="Share2"
@@ -2804,6 +2812,10 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
         pagerGesture={pagerGesture}
         accessibilityLabel={t("postOptions.share")}
       />
+    </>
+  );
+  const tipCell = (
+    <>
       {(showPurchaseOffer || TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && (
       <ActionButton
         side={side}
@@ -2815,16 +2827,31 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
         accessibilityLabel={t("comments.tip")}
       />
       )}
+    </>
+  );
+  const saveCell = (
+    <>
       <ActionButton side={side} icon="Bookmark" label={formatCompactNumber(saveCount)} active={isSaved} onPress={onSave} onLongPress={onFeedMenu} pagerGesture={pagerGesture}
         accessibilityLabel={isSaved ? t("postOptions.removeBookmark", "Remove bookmark") : t("postOptions.bookmark", "Bookmark")} />
-      {/* On the side rail the view count sits under the bookmark, where the
-          three dots were; the dots move to the top-right corner. */}
-      {side ? (
+    </>
+  );
+  const viewsCell = (
+    <>
+      {/* The view count takes the old three-dot seat; the dots live top
+          right. Scroller's home feed keeps its count by the name. */}
+      {(side || !onFeedMenu) && (
         <ActionButton side={side} icon="Eye" label={formatCompactNumber(views)} pagerGesture={pagerGesture}
           onPress={() => navigation.navigate(ScreenNames.PostInfo, { tokenId: String(tokenId) })}
           onLongPress={onFeedMenu} accessibilityLabel={t("postInfo.title", "Post info")} />
-      ) : !onFeedMenu && <ActionButton side={side} icon="Ellipsis" onPress={onMore} pagerGesture={pagerGesture}
-        accessibilityLabel={t("player.moreOptions")} />}
+      )}
+    </>
+  );
+  // Side rail: heart at the top down to views. Row under the caption
+  // (owner 12-18): tips far left, heart far right with messages beside it.
+  const actionButtons = (
+    <>
+      {side ? <>{heartCell}{commentCell}{shareCell}{tipCell}{saveCell}{viewsCell}</>
+        : <>{tipCell}{saveCell}{shareCell}{viewsCell}{commentCell}{heartCell}</>}
       {scroller && !!photoSongUrl && isActive && (
         <Pressable accessibilityRole="button"
           accessibilityLabel={isMuted || !volume || !isPlaying ? t("audioPost.play") : t("audioPost.pause")}
@@ -3260,7 +3287,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
                     <Icon name="Plus" size={18} color="#000" />
                   </Pressable>
                 )}
-                {!side && (!scroller || onFeedMenu) && <View style={styles.viewCount}>
+                {!side && onFeedMenu && <View style={styles.viewCount}>
                     <Icon name="Eye" size={16} color={ICON_COLOR} strokeWidth={1.8} />
                     <Text style={styles.actionCount} numberOfLines={1}>{formatCompactNumber(views)}</Text>
                   </View>}
@@ -4690,16 +4717,16 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
               <Icon name={activeWatch ? "X" : "ArrowLeft"} size={24} color="#fff" />
             </Pressable>
           </ChromeTouchTarget>}
-          {/* With the side rail, sound and the three dots live up here, top
-              right; there is no tool row under the scrubber. */}
-          {!home && preferSide && !isLiveSlide(activeItem) && (
+          {/* The three dots live up here, top right, in both layouts. With
+              the side rail sound joins them (no tool row under the scrubber). */}
+          {!home && !isLiveSlide(activeItem) && (
             <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <ChromeTouchTarget>
+              {preferSide && <ChromeTouchTarget>
                 <Pressable onPress={toggleSound} hitSlop={CHROME_HIT_SLOP} style={styles.backButton} testID="viewer-sound-top"
                   accessibilityLabel={isMuted ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })}>
                   <Icon name={isMuted ? "VolumeX" : "Volume2"} size={24} color="#fff" />
                 </Pressable>
-              </ChromeTouchTarget>
+              </ChromeTouchTarget>}
               <ChromeTouchTarget>
                 <Pressable onPress={openOptions} hitSlop={CHROME_HIT_SLOP} style={styles.backButton}
                   accessibilityLabel={t("player.moreOptions")} testID="viewer-more-top">
