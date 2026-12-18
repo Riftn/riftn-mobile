@@ -64,6 +64,7 @@ import { setPostStartTime } from "../libs/post-start-time";
 import { Image } from "expo-image";
 import { getTokenHolders } from "../libs/token-holders";
 import CollectorPanel, { useEditionSupply } from "../components/Collect/CollectorPanel";
+import { ownershipKind } from "../libs/ownership-kind";
 import type { EditionChoice } from "../services/nft.service";
 import { peekPostDetailSeed, takeWarmRequest } from "../libs/navPrefetch";
 
@@ -146,7 +147,11 @@ export default function PostInfoScreen() {
   });
 
   const isUnminted = post?.status === "signed";
-  const editionSupply = useEditionSupply(post?.status === "minted" ? tokenId : undefined).data?.supply ?? TOTAL_FRACTIONS;
+  const { data: edition } = useEditionSupply(post?.status === "minted" ? tokenId : undefined);
+  const ownership = ownershipKind(post, edition);
+  const collectible = ownership === "nft";
+  const postFractions = ownership === "fraction";
+  const editionSupply = TOTAL_FRACTIONS;
   const isMinted = post?.status === "minted";
   const chainId = Number(post?.chainId) || DEFAULT_FRACTION_CHAIN;
   const isPPV = !!(post?.is_ppv || post?.streamInfo?.isPayPerView);
@@ -173,12 +178,12 @@ export default function PostInfoScreen() {
     staleTime: 120_000,
   });
 
-  const { data: listings = [] } = useFractionListings(isMinted ? tokenId : undefined);
-  const { data: myBalance } = useFractionBalance(isMinted ? tokenId : undefined, chainId);
+  const { data: listings = [] } = useFractionListings(isMinted && postFractions ? tokenId : undefined);
+  const { data: myBalance } = useFractionBalance(isMinted && postFractions ? tokenId : undefined, chainId);
   // Read from the chain, so cached for five minutes like web.
   const { data: holders = [], isLoading: loadingHolders } = useQuery({
     queryKey: ["token-holders", tokenId, chainId],
-    enabled: isMinted && tokenId != null,
+    enabled: isMinted && postFractions && tokenId != null,
     staleTime: 5 * 60_000,
     // A slow chain node used to hold this row on "Loading..." for ages: give
     // it ten seconds, then say the owners are unavailable.
@@ -490,18 +495,21 @@ export default function PostInfoScreen() {
 
         {/* Copies, royalties and owner extras belong to NFTs made in the
             market's Create tab; a post's mint is its 1,000 fractions. */}
-        {showStatsPanel && infoTab === "ownership" && isMinted && !(post as any)?.nftOnly ? (
+        {showStatsPanel && infoTab === "ownership" && isMinted && postFractions ? (
           <Section title={t("postStats.holdersEarnTitle")}>
             <Text style={styles.muted}>{t("postStats.holdersEarnBody", { n: formatCount(editionSupply) })}</Text>
           </Section>
         ) : null}
 
-        {onTab("ownership") && isMinted && tokenId && (post as any)?.nftOnly ? <CollectorPanel tokenId={tokenId} /> : null}
+        {onTab("ownership") && isMinted && tokenId && collectible ? <CollectorPanel tokenId={tokenId} /> : null}
 
         {onTab("ownership") && !DIGITAL_PURCHASES_ENABLED && (isMinted || (isUnminted && isOwner)) && (
           <WebPurchaseLink path={`/app/post/${tokenId}/info`} style={{ marginHorizontal: 16, marginTop: 12 }} />
         )}
-        {onTab("ownership") && isMinted && DIGITAL_PURCHASES_ENABLED && (
+        {onTab("ownership") && isMinted && ownership === "unverified" && DIGITAL_PURCHASES_ENABLED && (
+          <Text style={styles.muted}>{t("postInfo.ownersUnavailable")}</Text>
+        )}
+        {onTab("ownership") && isMinted && postFractions && DIGITAL_PURCHASES_ENABLED && (
           <Section
             title={t("postInfo.fractionOwnership")}
             right={<Text style={styles.faint}>{t("postInfo.total", { count: editionSupply })}</Text>}
@@ -769,7 +777,7 @@ export default function PostInfoScreen() {
           onClose={() => setMintSheet(false)}
           defaultChainId={chainId}
           isMinting={isMinting}
-          hideEdition={!(post as any)?.nftOnly}
+          hideEdition={!collectible}
           onConfirm={handleMint}
         />
       )}
