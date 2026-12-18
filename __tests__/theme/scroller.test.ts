@@ -54,6 +54,17 @@ it('resolves saved Scroller colors and falls back to lime for missing or unknown
   }
 });
 
+it('opens LIVE from Home and starts with a half-screen snap before full rooms', () => {
+  const read = (file: string) => readFileSync(resolve(__dirname, '../..', file), 'utf8');
+  const home = read('screens/ShortsViewerScreen.tsx');
+  expect(home).toContain('onPress={home.openLive}');
+  expect(home).toContain('homeTypes.slice(1).map');
+  const live = read('components/Shorts/ScrollerLive.tsx');
+  expect(live).toContain('half + height * i');
+  expect(live).toContain('snapToOffsets={stops}');
+  expect(live).toContain('ScreenNames.Upload, { live: true }');
+});
+
 it('keeps Home in the pager and reserves the root safe area once', () => {
   const read = (path: string) => readFileSync(resolve(__dirname, '../..', path), 'utf8');
   const viewer = read('screens/ShortsViewerScreen.tsx');

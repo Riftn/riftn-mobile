@@ -2,7 +2,8 @@
  * Lives in the Shorts swiper, as on web (dehubweb src/lib/live-shorts.ts):
  * which streams may appear among the shorts, and where their slides go.
  */
-import { isStreamLive } from "./live-status";
+import { isStreamLive, sortLiveThenReplays } from "./live-status";
+import { extractReplayUrl } from "./live-replay";
 import { hlsUrlFor, liveThumbnailFor } from "./live-ingest";
 import { buildCdnPath, getAvatarUrl } from "./misc";
 import { watchingNow } from "./viewers.util";
@@ -13,6 +14,7 @@ export const LIVE_SLIDE_EVERY = 6;
 export const LIVE_SLIDE_MAX = 6;
 
 export interface LiveSlide {
+  replay?: boolean;
   /** Prefixed so it can never collide with a post's token id. */
   id: string;
   __liveSlide: true;
@@ -30,14 +32,17 @@ export interface LiveSlide {
 
 /** Open to anyone and safe, like the shorts around it. Gated streams stay on the Live tab. */
 export function isVerticalFeedLive(row: any): boolean {
-  if (!row || !isStreamLive(row)) return false;
+  return !!row && isStreamLive(row) && isOpenStream(row) && !!hlsUrlFor(row);
+}
+
+function isOpenStream(row: any): boolean {
   const info = row.streamInfo || {};
   if (row.isPayPerView || info.isPayPerView || row.isLocked || info.isLockContent) return false;
   if (Array.isArray(row.plans) && row.plans.length) return false;
   if (Array.isArray(row.subscriberPlans) && row.subscriberPlans.length) return false;
   const rating = row.contentRating || info.contentRating || row.settings?.contentRating;
   if (rating && rating !== "safe") return false;
-  return !!hlsUrlFor(row);
+  return true;
 }
 
 export function toLiveSlide(row: any): LiveSlide {
@@ -58,6 +63,23 @@ export function toLiveSlide(row: any): LiveSlide {
     avatar: avatarPath ? getAvatarUrl(avatarPath, 62) : undefined,
     viewers: watchingNow(row),
   };
+}
+
+/** A dedicated LIVE visit never mixes ended broadcasts into the on-air list. */
+export function scrollerRooms(rows: readonly any[]): LiveSlide[] {
+  const recent = sortLiveThenReplays(rows.filter(row => (row?._id || row?.streamId) && isOpenStream(row)));
+  const live = recent.filter(isVerticalFeedLive);
+  const seen = new Set<string>();
+  const slides: LiveSlide[] = [];
+  for (const row of live.length ? live : recent) {
+    const url = live.length ? undefined : extractReplayUrl(row);
+    if (!live.length && (isStreamLive(row) || !url)) continue;
+    const slide = toLiveSlide(row);
+    if (seen.has(slide.id)) continue;
+    seen.add(slide.id);
+    slides.push(url ? { ...slide, url, replay: true, viewers: null } : slide);
+  }
+  return slides;
 }
 
 export const isLiveSlide = (item: unknown): item is LiveSlide => !!(item as any)?.__liveSlide;

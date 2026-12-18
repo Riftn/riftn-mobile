@@ -209,6 +209,7 @@ import { getLiveVideos } from "../services/live.service";
 import { interleaveLive, isLiveSlide, isVerticalFeedLive, LIVE_SLIDE_EVERY, LIVE_SLIDE_MAX, toLiveSlide } from "../libs/live-shorts";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../libs/blocked-authors";
 import LiveShortSlide from "../components/Shorts/LiveShortSlide";
+import ScrollerLive from "../components/Shorts/ScrollerLive";
 import ReelStillSlide from "../components/Shorts/ReelStillSlide";
 import { isReelSlide, isReelVideo, reelStillOf } from "../libs/profileReel";
 import { quoteTargetId } from "../libs/quoteComposer";
@@ -3315,12 +3316,53 @@ const homeTypes = [
 type HomeType = typeof homeTypes[number][0];
 type ScrollerPanel = "post" | "filters" | null;
 type HomeMode = {
+  openLive: () => void;
+  selectType: (type: HomeType) => void;
   following: boolean;
   setFollowing: (next: boolean) => void;
   postType: HomeType;
   openMenu: () => void;
   setPanel: (panel: ScrollerPanel) => void;
 };
+
+function HomeCategories({ home, openOptions }: { home: HomeMode; openOptions: () => void }) {
+  const { t } = useCopy();
+  const { requireAuth } = useAuthActions();
+  const rail = useRef<ScrollView>(null);
+  const width = useRef(0);
+  const center = useRef(0);
+  const align = () => {
+    if (width.current && center.current) {
+      rail.current?.scrollTo({ x: Math.max(0, center.current - width.current / 2), animated: false });
+    }
+  };
+  const tab = (label: string, selected: boolean, press: () => void) => (
+    <Pressable key={label} accessibilityRole="tab" accessibilityState={{ selected }}
+      onPress={press} onLongPress={openOptions} delayLongPress={400}
+      onLayout={selected ? e => {
+        const { x, width: size } = e.nativeEvent.layout;
+        center.current = x + size / 2;
+        align();
+      } : undefined}
+      style={{ alignItems: "center", justifyContent: "center", minHeight: 44 }}>
+      <Text numberOfLines={1} style={{ ...TEXT_SHADOW, fontWeight: selected ? "700" : "600", fontSize: 16, color: selected ? "#fff" : "#ffffffc7" }}>{label}</Text>
+      <View style={{ position: "absolute", bottom: 2, width: 28, height: 3, borderRadius: 2, backgroundColor: selected ? "#fff" : "transparent" }} />
+    </Pressable>
+  );
+  return (
+    <ScrollView ref={rail} horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1, marginHorizontal: 8 }}
+      onLayout={e => { width.current = e.nativeEvent.layout.width; align(); }}
+      onContentSizeChange={align} contentContainerStyle={{ alignItems: "center", gap: 18, paddingHorizontal: 8 }}>
+      <Pressable onPress={home.openMenu} onLongPress={openOptions} accessibilityRole="button"
+        accessibilityLabel={t("quickActions.title")} hitSlop={8}>
+        <Icon name="Settings" size={19} color="#fff" />
+      </Pressable>
+      {tab(t("filters.following"), home.following, () => requireAuth(() => home.setFollowing(true)))}
+      {homeTypes.slice(1).map(([type, key]) => tab(t(key), !home.following && home.postType === type, () => home.selectType(type)))}
+      {tab(t("filters.forYou", "For You"), !home.following && home.postType === "all", () => home.setFollowing(false))}
+    </ScrollView>
+  );
+}
 
 export function ScrollerHome() {
   const { t } = useCopy();
@@ -3331,6 +3373,14 @@ export function ScrollerHome() {
   const [panel, setPanel] = useState<ScrollerPanel>(null);
   const [following, setFriends] = useState(false);
   const [postType, setType] = useState<HomeType>("all");
+  const [liveOpen, setLiveOpen] = useState(false);
+  const openLive = useCallback(() => { setPanel(null); setLiveOpen(true); }, []);
+  const closeLive = useCallback(() => setLiveOpen(false), []);
+  const selectType = useCallback((type: HomeType) => {
+    setFriends(false);
+    setType(type);
+    setPanel(null);
+  }, []);
   const { isSignedIn } = useAuthState();
   const { requireAuth } = useAuthActions();
   const friends = following && isSignedIn;
@@ -3340,17 +3390,18 @@ export function ScrollerHome() {
     setFriends(next);
     setPanel(null);
   }, []);
-  const mode = useMemo(() => ({ following: friends, setFollowing, postType, openMenu, setPanel }),
-    [friends, setFollowing, postType, openMenu]);
+  const mode = useMemo(() => ({ following: friends, setFollowing, postType, openMenu, setPanel, openLive, selectType }),
+    [friends, setFollowing, postType, openMenu, openLive, selectType]);
   const focused = useIsFocused();
   const parentActive = useFeedSurfaceActive();
   const requested = route.params?.feedTab;
   const filtersRequested = route.params?.openFeedFilters;
   useEffect(() => {
     if (!focused || (!requested && !filtersRequested)) return;
+    setLiveOpen(requested === "live" && !filtersRequested);
     const match = homeTypes.find(([type]) => type === requested);
     if (match) { setFriends(false); setType(match[0]); }
-    setPanel(filtersRequested || !match ? "filters" : null);
+    setPanel(filtersRequested || (!match && requested !== "live") ? "filters" : null);
     navigation.setParams({ feedTab: undefined, openFeedFilters: undefined });
   }, [requested, filtersRequested, focused, navigation]);
   const choice = (key: string, selected: boolean, press: () => void) => (
@@ -3379,8 +3430,9 @@ export function ScrollerHome() {
   ) : null;
   return (
     <FeedPlaybackActiveContext.Provider value={focused && parentActive && panel !== "filters"}>
-      <ShortsViewerScreen key={String(friends) + postType} home={mode}
-        panel={focused ? panel : null} filters={filters} />
+      {liveOpen ? <ScrollerLive onClose={closeLive} active={focused && parentActive} /> :
+        <ShortsViewerScreen key={String(friends) + postType} home={mode}
+          panel={focused ? panel : null} filters={filters} />}
     </FeedPlaybackActiveContext.Provider>
   );
 }
@@ -3390,7 +3442,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   panel?: ScrollerPanel;
   filters?: React.ReactNode;
 }) => {
-  const { colors: viewerColors, theme } = useAppTheme();
+  const { theme } = useAppTheme();
   const [position, setPosition] = useState<"side" | "bottom" | null>(null);
   const preferSide = position ? position === "side" : theme === "scroller";
   useEffect(() => {
@@ -4431,20 +4483,14 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
 
         <View className="dark-surface" style={[styles.topBar, { paddingTop: (home ? 0 : mediaInsets.top) + EDGE }]} pointerEvents="box-none">
           {home ? (!isLiveSlide(activeItem) && <>
-            <Pressable onPress={home.openMenu} onLongPress={openOptions} delayLongPress={400} accessibilityRole="button" accessibilityLabel={t("quickActions.title")} hitSlop={10}>
-              <Image source={require("../assets/login-stack/mark.png")} style={{ width: 24, height: 31 }} contentFit="contain" accessible={false} />
+            <Pressable onPress={home.openLive} onLongPress={home.openMenu} accessibilityRole="button"
+              accessibilityLabel={t("liveShorts.live")} style={{ minWidth: 40, height: 44, alignItems: "center", justifyContent: "center" }}>
+              <View style={{ width: 9, height: 9, transform: [{ rotate: "45deg" }], borderRightWidth: 2, borderBottomWidth: 2, borderColor: "#fff", marginBottom: -1 }} />
+              <View style={{ borderColor: "#fff", borderWidth: 2, borderRadius: 6, paddingHorizontal: 3, paddingVertical: 2, backgroundColor: "#0003" }}>
+                <Text style={{ ...TEXT_SHADOW, fontSize: 10, fontWeight: "900", color: "#fff" }}>{t("liveShorts.live")}</Text>
+              </View>
             </Pressable>
-            {([true, false] as const).map(friends => (
-              <Pressable key={String(friends)} accessibilityRole="tab" accessibilityState={{ selected: home.following === friends }}
-                onLongPress={openOptions} delayLongPress={400}
-                onPress={() => friends ? requireAuth(() => home.setFollowing(true)) : home.setFollowing(false)}
-                style={{ alignItems: "center", paddingVertical: 10, maxWidth: "32%" }}>
-                <Text numberOfLines={1} adjustsFontSizeToFit style={{ ...TEXT_SHADOW, fontWeight: home.following === friends ? "700" : "600", fontSize: 16, color: home.following === friends ? "#fff" : "#ffffffc7" }}>
-                  {friends ? t("filters.following") : t("filters.forYou", "For You")}
-                </Text>
-                <View style={{ marginTop: 5, width: 32, height: 3, borderRadius: 2, backgroundColor: home.following === friends ? viewerColors.accent : "transparent" }} />
-              </Pressable>
-            ))}
+            <HomeCategories home={home} openOptions={openOptions} />
             <Pressable onLongPress={openOptions} delayLongPress={400} onPress={() => navigation.navigate(ScreenNames.Explore)} hitSlop={10} accessibilityLabel={t("nav.explore")}>
               <Icon name="Search" size={24} color="#fff" />
             </Pressable>
