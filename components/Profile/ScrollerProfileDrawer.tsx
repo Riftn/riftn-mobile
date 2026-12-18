@@ -37,6 +37,7 @@ export default function ScrollerProfileDrawer({ onClose }: { onClose: () => void
   const slide = useAnimatedStyle(() => ({ transform: [{ translateX: (1 - progress.value) * width }] }));
   const shade = useAnimatedStyle(() => ({ opacity: progress.value }));
   const start = useSharedValue(0);
+  const dragging = useSharedValue(false);
   const leaving = useSharedValue(false);
   const nextAction = useRef<(() => void) | undefined>(undefined);
   const finish = () => {
@@ -60,10 +61,12 @@ export default function ScrollerProfileDrawer({ onClose }: { onClose: () => void
     closePanel();
   };
   const pan = Gesture.Pan().activeOffsetX(12).failOffsetY([-10, 10])
-    .onStart(() => {
+    .onStart(event => {
       if (leaving.value) return;
       cancelAnimation(progress);
-      start.value = progress.value;
+      dragging.value = true;
+      // Ignore travel before the gesture won against vertical scrolling.
+      start.value = progress.value + event.translationX / width;
     })
     .onUpdate(event => {
       if (!leaving.value) progress.value = Math.max(0, Math.min(1, start.value - event.translationX / width));
@@ -72,6 +75,8 @@ export default function ScrollerProfileDrawer({ onClose }: { onClose: () => void
       if (event.translationX > width / 4 || event.velocityX > 650) closePanel();
     })
     .onFinalize(() => {
+      if (!dragging.value) return;
+      dragging.value = false;
       if (!leaving.value && progress.value < 1) {
         progress.value = withTiming(1, { duration: reduce ? 0 : 180, easing: Easing.out(Easing.cubic) });
       }

@@ -65,7 +65,11 @@ export default function MediaProfileSummary(props: Props) {
           {more}
         </>
       )}
-      {pins && <ProfileReveal enabled open={expanded}>{pins}</ProfileReveal>}
+      {pins && (
+        <View style={{ marginTop: -8 }}>
+          <ProfileReveal enabled open={expanded}><View style={{ paddingTop: 8 }}>{pins}</View></ProfileReveal>
+        </View>
+      )}
     </View>
   );
 }
