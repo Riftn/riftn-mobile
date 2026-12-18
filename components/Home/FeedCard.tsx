@@ -2459,9 +2459,6 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           </View>
         ) : rawMedia;
         if (!soundtrackOnMedia || !media) return bleed(media);
-        // The badge sits beside the photo's clip, not inside it: idle it floats
-        // on the photo's corner, playing it docks as a bar under the photo.
-        const bleeds = isMinimal && !immersive && !flat && !desk;
         return bleed(
           <View>
             <View style={[{ overflow: "hidden" }, !edgeMedia && !immersive && { borderRadius: FEED_BENTO_RADIUS }]}>
@@ -2475,7 +2472,6 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               url={soundtrack!.url}
               isVisible={isVisible}
               onPlayingChange={setSoundPlaying}
-              barInset={edgeMedia ? CINEMATIC_TEXT_INSET : bleeds ? MINIMAL_TEXT_INSET : 0}
               isLight={isLight}
             />
           </View>
