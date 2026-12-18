@@ -59,6 +59,7 @@ export const LINKABLE_PAGES: LinkablePage[] = [
   { path: '/app/superpowers', labelKey: 'nav.superpowers', icon: 'Zap' },
   { path: '/governance', labelKey: 'nav.governance', icon: 'Vote', storefrontHidden: true },
   { path: '/moderation', labelKey: 'nav.moderation', icon: 'Scale' },
+  { path: '/jackpot', labelKey: 'nav.jackpot', icon: 'Gift' },
   { path: '/dao', labelKey: 'nav.dao', icon: 'Landmark', storefrontHidden: true },
   { path: '/work', labelKey: 'screens.work', icon: 'Hammer', storefrontHidden: true },
   { path: '/work/history', labelKey: 'work.myBounties', icon: 'Hammer', storefrontHidden: true },

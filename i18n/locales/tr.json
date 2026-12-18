@@ -2771,6 +2771,7 @@
     "dropToUnpin": "Ana sayfadan kaldırmak için buraya bırak"
   },
   "nav": {
+    "jackpot": "Noel İkramiyesi",
     "riftnGit": "Riftn Git",
     "market": "Pazar",
     "earnings": "Kazançlar",
@@ -2778,6 +2779,7 @@
     "playcoins": "Oyun Paraları",
     "launchpad": "Lanser Aracı",
     "findWords": {
+      "jackpot": "ikramiye, noel, yılbaşı, çekiliş, piyango, ödül, kazan, havuz, jackpot",
       "books": "kitaplar, e-kitap, oku, okuma, roman, dizi roman, bölümler, kitaplık, klasikler, hikâyeler, kitap yayınla",
       "riftnGit": "git, depolar, kaynak kodu, katkıda bulunanlar",
       "earnings": "kazançlar, gelir, haftam, bahşişler, beğeniler, görüntülenmeler, istatistikler",
