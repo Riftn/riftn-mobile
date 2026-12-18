@@ -119,7 +119,7 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
     <View className="px-2 pb-2">
       {isSearchOpen ? (
         // The open search is a field drawn by a glowing Beam line, not a box.
-        <View className="flex-row items-center h-10 px-1">
+        <View style={styles.row}>
           <Icon name="Search" size={16} color={ink} />
           <TextInput
             ref={searchInputRef}
@@ -137,10 +137,12 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
           />
           <Pressable
             onPress={closeSearch}
-            hitSlop={8}
+            style={styles.iconButton}
+            accessibilityRole="button"
+            hitSlop={2}
             accessibilityLabel={search ? _copy("copy.3b7ea51793e9", { defaultValue: "Clear search" }) : _copy("copy.55656b5e434f", { defaultValue: "Close search" })}
           >
-            <Icon name="X" size={14} color={ink} />
+            <Icon name="X" size={18} color={ink} />
           </Pressable>
           <View
             pointerEvents="none"

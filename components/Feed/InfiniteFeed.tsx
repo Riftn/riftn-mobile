@@ -640,6 +640,7 @@ const InfiniteFeedBase: React.FC<
         numColumns={numColumns && numColumns > 1 ? numColumns : undefined}
         renderItem={renderFeedItem}
         ListHeaderComponent={composedListHeader}
+        keyboardShouldPersistTaps={pane.minHeightStyle || pane.contentOffset ? "handled" : undefined}
         maintainVisibleContentPosition={MAINTAIN_POSITION}
         // Replaces initialNumToRender/windowSize/maxToRenderPerBatch. No
         // removeClippedSubviews either: FlashList turns it off itself, which
