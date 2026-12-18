@@ -4,6 +4,9 @@
     "days": "Jours",
     "hours": "Heures"
   },
+  "netError": {"friendly": "Problème de connexion. Vérifiez votre connexion internet et réessayez."},
+  "buildSaved": {"save": "Enregistrer la demande", "unsave": "Retirer des enregistrements", "chip": "Enregistrées", "empty": "Rien d'enregistré pour l'instant", "emptyHint": "Touchez le signet d'une demande pour la garder ici."},
+  "feedRepost": {"byName": "{{name}} a republié"},
   "hq": {
     "enter": "Entrer au QG",
     "prompt": "Décrivez un changement pour l’équipe…",
@@ -2917,6 +2920,7 @@
     "themeColor": "Couleur du thème",
     "themeColorDesc": "Choisissez une couleur personnalisée pour ce thème",
     "themeColorReset": "Réinitialiser",
+    "scrollerMono": "Noir et blanc",
     "themeColorWhite": "Blanc",
     "themeColorBlack": "Noir",
     "themeColorRainbow": "Arc-en-ciel",
@@ -21680,6 +21684,7 @@
     "sent": "Transféré",
     "failed": "Impossible de transférer ce message"
   },
+  "inviteClaim": {"title": "Tu as un code d'invitation ?", "body": "Si quelqu'un t'a invité, ajoute son code ou son lien pour qu'il soit crédité. Possible pendant tes 7 premiers jours.", "placeholder": "Code ou lien d'invitation", "add": "Ajouter", "done": "C'est fait. Ton parrain est maintenant crédité.", "unknown": "Ce code n'existe pas. Vérifie-le et réessaie.", "tooOld": "Les codes d'invitation ne peuvent être ajoutés que pendant tes 7 premiers jours.", "already": "Tu as déjà un parrain.", "own": "C'est ton propre code.", "failed": "Impossible d'ajouter le code. Réessaie.", "hide": "Masquer"},
   "affiliateGuide": {
     "title": "Nouveau ici ? Regardez le guide de 2 minutes",
     "body": "Où trouver votre lien d’invitation, comment le copier et le partager, et ce que vous gagnez.",

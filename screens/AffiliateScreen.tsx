@@ -33,6 +33,7 @@ import { useQuery } from "@tanstack/react-query";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import AffiliateGuideCard from "../components/Affiliate/AffiliateGuideCard";
+import InviteCodeClaimCard from "../components/Affiliate/InviteCodeClaimCard";
 import { useFocusEffect, useRoute } from "@react-navigation/native";
 import { PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
 import PodcasterKitRow from "../components/Affiliate/PodcasterKitRow";
@@ -532,6 +533,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
           </Pressable>
         </PageSection>
         <PageSection>
+          <InviteCodeClaimCard style={{ marginTop: 16 }} />
           <AffiliateGuideCard autoOpen={guideRequested} />
           {stats?.code && <DeepLinkBuilder inviteLink={inviteLink} />}
           <PodcasterKitRow />

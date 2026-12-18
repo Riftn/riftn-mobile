@@ -76,13 +76,14 @@ interface Props {
   still: ReelStill;
   width: number;
   height: number;
+  sideRail?: boolean;
   isActive: boolean;
   /** The creator's profile post background (libs/postBackgrounds). */
   bgId?: string | null;
   onOpenPost: () => void;
 }
 
-function TextPoster({ still, height, isActive, bgId }: Props) {
+function TextPoster({ still, height, sideRail, isActive, bgId }: Props) {
   const { t } = useTranslation();
   const words = useMemo(() => posterText(still.text || ""), [still.text]);
   const segments = useMemo(() => parseTextToSegments(words), [words]);
@@ -123,7 +124,7 @@ function TextPoster({ still, height, isActive, bgId }: Props) {
       ) : (
         <LinearGradient colors={["#2a2152", "#0d0d14", "#0f2a38"]} locations={[0, 0.55, 1]} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
       )}
-      <View style={styles.posterBody}>
+      <View style={[styles.posterBody, sideRail && { paddingRight: EDGE + 56 }]}>
         <Text style={[styles.quote, { color: ink.ink }]}>“</Text>
         {/* A long post opens in place the way a short's caption does: "more"
             under it, then the words scroll and "less" closes them. */}
@@ -160,15 +161,15 @@ function ChromePill({ label, onPress }: { label: string; onPress: () => void }) 
   );
 }
 
-function ArticleSlide({ still, width, onOpenPost }: Props) {
+function ArticleSlide({ still, width, sideRail, onOpenPost }: Props) {
   const { t } = useTranslation();
   // Cleaned once per article: the body can be long, and the slide re-renders
   // each time it becomes or stops being the one on screen.
   const title = useMemo(() => readable(still.title || ""), [still.title]);
   const text = useMemo(() => readable(still.text || ""), [still.text]);
   return (
-    <View style={[StyleSheet.absoluteFill, styles.article]}>
-      {still.cover ? <Image source={{ uri: still.cover }} style={{ width: width - EDGE * 2, aspectRatio: 16 / 9, borderRadius: 16, marginBottom: 20 }} contentFit="cover" /> : null}
+    <View style={[StyleSheet.absoluteFill, styles.article, sideRail && { paddingRight: EDGE + 56 }]}>
+      {still.cover ? <Image source={{ uri: still.cover }} style={{ width: width - EDGE * 2 - (sideRail ? 56 : 0), aspectRatio: 16 / 9, borderRadius: 16, marginBottom: 20 }} contentFit="cover" /> : null}
       <Text style={styles.kicker}>{t("profile.articleShort", "Article")}</Text>
       <Text style={styles.articleTitle}>{title}</Text>
       <Text numberOfLines={4} style={styles.articleText}>{text}</Text>

@@ -214,7 +214,8 @@ const AppearancePanel: React.FC = () => {
       {/* Web's Theme Color, for the themes whose backdrop takes a colour. */}
       {hasThemeColor(prefs.theme) ? (
         <SettingsAnchor id="theme-color">
-          {prefs.theme === 'scroller' ? <ScrollerColors /> : <ThemeColorPicker theme={prefs.theme} />}
+          {/* Scroller Light shares Scroller's colours, not the canvas picker. */}
+          {prefs.theme === 'scroller' || prefs.theme === 'scroller-light' ? <ScrollerColors /> : <ThemeColorPicker theme={prefs.theme} />}
         </SettingsAnchor>
       ) : null}
 

@@ -4,6 +4,9 @@
     "days": "Días",
     "hours": "Horas"
   },
+  "netError": {"friendly": "Problema de conexión. Comprueba tu conexión a internet e inténtalo de nuevo."},
+  "buildSaved": {"save": "Guardar solicitud", "unsave": "Quitar de guardados", "chip": "Guardados", "empty": "Aún no hay nada guardado", "emptyHint": "Toca el marcador de una solicitud para guardarla aquí."},
+  "feedRepost": {"byName": "{{name}} reposteó"},
   "hq": {
     "enter": "Entrar en la sede",
     "prompt": "Describe un cambio para el equipo…",
@@ -2917,6 +2920,7 @@
     "themeColor": "Color del tema",
     "themeColorDesc": "Elige un color personalizado para este tema",
     "themeColorReset": "Restablecer",
+    "scrollerMono": "Blanco y negro",
     "themeColorWhite": "Blanco",
     "themeColorBlack": "Negro",
     "themeColorRainbow": "Arcoíris",
@@ -21676,6 +21680,7 @@
     "sent": "Reenviado",
     "failed": "No se pudo reenviar ese mensaje"
   },
+  "inviteClaim": {"title": "¿Tienes un código de invitación?", "body": "Si alguien te invitó, añade su código o enlace para que reciba el crédito. Puedes hacerlo en tus primeros 7 días.", "placeholder": "Código o enlace de invitación", "add": "Añadir", "done": "Listo. Quien te invitó ya recibe el crédito.", "unknown": "Ese código no existe. Revísalo e inténtalo de nuevo.", "tooOld": "Los códigos de invitación solo se pueden añadir en tus primeros 7 días.", "already": "Ya tienes a alguien que te invitó.", "own": "Ese es tu propio código.", "failed": "No se pudo añadir el código. Inténtalo de nuevo.", "hide": "Ocultar"},
   "affiliateGuide": {
     "title": "¿Eres nuevo? Mira la guía de 2 minutos",
     "body": "Dónde está tu enlace de invitación, cómo copiarlo y compartirlo, y cuánto ganas.",

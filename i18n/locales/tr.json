@@ -4,6 +4,9 @@
     "days": "Gün",
     "hours": "Saat"
   },
+  "netError": {"friendly": "Bağlantı sorunu. Lütfen internetinizi kontrol edip tekrar deneyin."},
+  "buildSaved": {"save": "İsteği kaydet", "unsave": "Kaydedilenlerden kaldır", "chip": "Kaydedilenler", "empty": "Henüz kaydedilen bir şey yok", "emptyHint": "Bir isteği burada tutmak için yer imine dokunun."},
+  "feedRepost": {"byName": "{{name}} yeniden paylaştı"},
   "hq": {
     "enter": "Merkeze gir",
     "prompt": "Ekip için bir değişiklik tarif edin…",
@@ -3772,6 +3775,7 @@
     "themeColor": "Tema Rengi",
     "themeColorDesc": "Bu tema için özel bir renk seçin",
     "themeColorReset": "Sıfırla",
+    "scrollerMono": "Siyah beyaz",
     "themeColorWhite": "Beyaz",
     "themeColorBlack": "Siyah",
     "themeColorRainbow": "Gökkuşağı",
@@ -22540,6 +22544,7 @@
     "sent": "İletildi",
     "failed": "Bu mesaj iletilemedi"
   },
+  "inviteClaim": {"title": "Davet kodun var mı?", "body": "Seni biri davet ettiyse, kredi ona gitsin diye kodunu veya bağlantısını ekle. Bunu ilk 7 gününde yapabilirsin.", "placeholder": "Kod veya davet bağlantısı", "add": "Ekle", "done": "Tamam. Seni davet eden kişi artık krediyi alıyor.", "unknown": "Bu kod yok. Kontrol edip tekrar dene.", "tooOld": "Davet kodları yalnızca ilk 7 gününde eklenebilir.", "already": "Zaten seni davet eden biri var.", "own": "Bu senin kendi kodun.", "failed": "Kod eklenemedi. Tekrar dene.", "hide": "Gizle"},
   "affiliateGuide": {
     "title": "Yeni misin? 2 dakikalık rehberi izle",
     "body": "Davet bağlantın nerede, nasıl kopyalanıp paylaşılır ve ne kazanırsın.",

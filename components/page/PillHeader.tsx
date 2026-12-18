@@ -151,10 +151,13 @@ export default function PillHeader({
     drawerProgress.value = drawerOpen ? withSpring(1, DRAWER_SPRING) : withTiming(0, { duration: 200 });
   }, [drawerOpen, reducedMotion, drawerProgress]);
   const { ref, pillStyle, contentStyle } = usePillGlide();
-  const scroller = theme === "scroller";
-  const ink = scroller && isLight ? "#161618" : "#FFFFFF";
-  const softInk = skin ? skin.tabIcon : "#A1A1AA";
-  const corner = skin ? Number(skin.strip.borderRadius ?? FEED_PILL_RADIUS) : FEED_PILL_RADIUS;
+  const media = theme === "scroller" || theme === "immersive";
+  // Scroller is written dark like every screen: in Scroller Light the colour
+  // pass turns it to ink. Immersive has no colour pass, so it inks itself.
+  const ink = theme === "immersive" && isLight ? "#161618" : "#FFFFFF";
+  const softInk = media ? ink : skin ? skin.tabIcon : "#A1A1AA";
+  const corner = media ? 0 : skin ? Number(skin.strip.borderRadius ?? FEED_PILL_RADIUS) : FEED_PILL_RADIUS;
+  const pageFill = media ? { backgroundColor: isLight ? "#FFFFFF" : theme === "scroller" ? "#000000" : "#0f0f0f" } : null;
   // The open drawer reaches up behind the pill past its rounded bottom
   // corners, so its top corners hide under the pill's curve and the two meet
   // cleanly instead of leaving a notch at each corner.
@@ -168,15 +171,15 @@ export default function PillHeader({
   }));
 
   return (
-    <Reanimated.View ref={ref as any} style={[styles.wrap, pillStyle]}>
+    <Reanimated.View ref={ref as any} style={[styles.wrap, pageFill, pillStyle]}>
       <View
+        testID="page-header-row"
         style={[
           styles.pill,
-          skin ? { borderRadius: Number(skin.strip.borderRadius ?? FEED_PILL_RADIUS) } : isLight ? LIGHT_PILL_SHADOW : null,
+          media ? { borderRadius: 0 } : skin ? { borderRadius: corner } : isLight ? LIGHT_PILL_SHADOW : null,
         ]}
       >
-        <FeedPillSurface />
-        <FeedPillBrackets />
+        {!media && <><FeedPillSurface /><FeedPillBrackets /></>}
         <PageHeaderContext.Provider value>
           <Reanimated.View style={[styles.row, contentStyle]}>
             {showBack ? (
@@ -188,14 +191,14 @@ export default function PillHeader({
                 accessibilityLabel={backLabel}
               >
                 <View style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}>
-                  <Icon name="ArrowLeft" size={16} color={softInk} strokeWidth={1.8} />
+                  <Icon name="ArrowLeft" size={media ? 22 : 16} color={softInk} strokeWidth={1.8} />
                 </View>
               </TouchableOpacity>
             ) : searchLead ? (
               <View style={styles.lead}>
                 <Icon name="Search" size={19} color={ink} strokeWidth={2} />
               </View>
-            ) : iconUrl ? (
+            ) : iconUrl && !media ? (
               <View style={styles.lead}>
                 <Image source={{ uri: iconUrl }} style={styles.icon} contentFit="contain" cachePolicy="disk" />
               </View>
@@ -260,8 +263,8 @@ export default function PillHeader({
             onLayout={(e) => { drawerHeight.value = e.nativeEvent.layout.height; }}
           >
             <View pointerEvents="none" style={[styles.drawerMaterial, { borderBottomLeftRadius: corner, borderBottomRightRadius: corner }]}>
-              <FeedPillSurface />
-              {!scroller && <LinearGradient
+              {media ? <View style={[StyleSheet.absoluteFill, pageFill]} /> : <FeedPillSurface />}
+              {!media && <LinearGradient
                 colors={isLight && !skin ? ["rgba(0,0,0,0.10)", "rgba(0,0,0,0)"] : ["rgba(0,0,0,0.45)", "rgba(0,0,0,0)"]}
                 style={[styles.drawerShade, { top: DRAWER_TUCK + behind }]}
               />}

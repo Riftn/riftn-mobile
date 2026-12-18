@@ -6,6 +6,9 @@
     "allHint": "すべてのチャットで自分のメッセージに色を付けます。チャットごとに設定した色が優先されます。",
     "resetTheme": "テーマのデフォルトに戻す"
   },
+  "netError": {"friendly": "接続に問題があります。インターネット接続を確認して、もう一度お試しください。"},
+  "buildSaved": {"save": "リクエストを保存", "unsave": "保存済みから削除", "chip": "保存済み", "empty": "まだ保存したものはありません", "emptyHint": "リクエストのブックマークをタップすると、ここに保存されます。"},
+  "feedRepost": {"byName": "{{name}}さんがリポスト"},
   "chat": {"photoUploading": "写真をアップロード中", "fileTooBig": "ファイルが {{size}} MB を超えています。もっと小さいファイルを選んでください。"},
   "whySeeing": {"menu": "この投稿が表示される理由", "title": "この投稿が表示される理由", "subtitle": "この投稿があなたのフィードに表示されている主な理由です。", "reasonBoosted": "プロモーション中です：より多くの人に表示するために誰かが料金を支払いました。", "reasonFollowing": "{{name}}さんをフォローしています。", "reasonFollowedTag": "{{topic}}をフォローしています。", "reasonTopic": "{{topic}}に関する投稿です。", "reasonPopular": "多くの人がいいねやコメントをしています。", "reasonNewCreator": "より多くの人に知ってもらえるよう応援している新しいクリエイターの投稿です。", "reasonRecent": "過去1日以内に投稿されました。", "reasonDiscover": "フォロー中以外のクリエイターを見つけるお手伝いとして表示しています。", "tuneTitle": "フィードを調整", "more": "このような投稿を増やす", "moreTopicHint": "{{topic}}をフォローすると、その投稿がフォロー中フィードに届きます", "moreCreatorHint": "{{name}}さんをフォロー", "moreDone": "了解しました。{{topic}}に関する投稿が増えます。", "fewer": "このような投稿を減らす", "fewerHint": "この投稿を非表示にして、似た投稿を減らします", "mute": "{{topic}}をミュート", "muteHint": "このタグの投稿をフィードから非表示にします。ミュートしたワードからいつでも元に戻せます。", "muteDone": "{{topic}}をミュートしました。このタグの投稿はフィードに表示されません。"},
   "audienceWeeks": {"title": "週ごとのオーディエンス", "last7": "過去7日間", "new": "新規", "returning": "リピーター", "regular": "常連", "followers": "フォロワー", "followersShare": "視聴者の{{pct}}%", "perWeek": "週ごとの視聴者", "howCounted": "新規：初めてあなたの投稿を見た人。リピーター：以前に見たことがある人。常連：直近4週のうち3週で視聴した人。フォロワー：あなたをフォローしている視聴者。ログイン中の視聴者のみ。", "soonTitle": "週ごとのオーディエンスはまもなく公開", "soonBody": "新規・リピーター・常連の視聴者とフォロワーがここに週ごとに表示されます。", "empty": "この期間にログイン中の視聴者はまだいません。", "loadFailed": "オーディエンスを読み込めませんでした"},
@@ -3838,6 +3841,7 @@
     "themeColor": "テーマカラー",
     "themeColorDesc": "このテーマのカスタムカラーを選びます",
     "themeColorReset": "リセット",
+    "scrollerMono": "白黒",
     "themeColorWhite": "ホワイト",
     "themeColorBlack": "ブラック",
     "themeColorRainbow": "レインボー",

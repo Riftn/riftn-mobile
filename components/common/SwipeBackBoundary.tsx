@@ -3,7 +3,7 @@ import { Dimensions, I18nManager, Keyboard, Platform, StyleSheet, View, type Ges
 import { Gesture, GestureDetector, type GestureType } from 'react-native-gesture-handler';
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { completesSwipeBack, pageSwipeAllowed, settlesSwipeBack, SWIPE_BACK_EDGE, SWIPE_BACK_PAGE_DISTANCE, SWIPE_BACK_SPRING, swipeBackProgress } from '../../libs/swipe-back';
+import { pageSwipeAllowed, releasesSwipeBack, settlesSwipeBack, SWIPE_BACK_EDGE, SWIPE_BACK_PAGE_DISTANCE, SWIPE_BACK_SLOPE, SWIPE_BACK_SPRING, swipeBackProgress } from '../../libs/swipe-back';
 import { setTabPeekAwake, tabPeekReveal } from '../../navigation/tabPeek';
 import { SwipeBackActions, SwipeBackEdgeOwner, SwipeBackPan, TabSlideBack, type BackAction, type ClaimEdgeSwipe, type RegisterBackAction } from '../../hooks/useSwipeBack';
 import { PagerGestureProvider } from '../../context/PagerGestureContext';
@@ -148,6 +148,7 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
   const startY = useSharedValue(0);
   const fromEdge = useSharedValue(true);
   const multi = useSharedValue(false);
+  const claimed = useSharedValue(false);
   const page = useRef<View>(null);
   const pagerRef = useRef<GestureType | undefined>(undefined);
   const markTouch = useCallback((event: GestureResponderEvent) => {
@@ -173,7 +174,7 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
     // that claim at a smaller offset keep their drags.
     .manualActivation(true)
     .maxPointers(1)
-    .onBegin(() => { 'worklet'; multi.value = false; })
+    .onBegin(() => { 'worklet'; multi.value = false; claimed.value = false; })
     .onTouchesDown((event, state) => {
       'worklet';
       if (event.numberOfTouches > 1) { multi.value = true; state.fail(); return; }
@@ -187,18 +188,22 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
       'worklet';
       const touch = event.allTouches[0];
       if (!touch || event.numberOfTouches > 1) { multi.value = true; state.fail(); return; }
+      // Once it has the page, drift no longer cancels it: the release decides.
+      if (claimed.value) return;
       const dx = (touch.absoluteX - startX.value) * direction;
       const dy = Math.abs(touch.absoluteY - startY.value);
       if (dy > 14 && dy >= Math.abs(dx)) { state.fail(); return; }
       if (dx < -14) { state.fail(); return; }
       const claim = fromEdge.value ? 14 : 24;
-      if (dx > claim && dx > dy * 2) {
+      // A thumb swipe is rarely flat: take anything up to about 33 degrees.
+      if (dx > claim && dx >= dy * SWIPE_BACK_SLOPE) {
         if ((!fromEdge.value || protectSideways) && !pageOk.value) { state.fail(); return; }
         state.activate();
       }
     })
     .onStart((event) => {
       'worklet';
+      claimed.value = true;
       if (slides) {
         runOnJS(setTabPeekAwake)(true);
         sliding.value = true;
@@ -227,7 +232,8 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
         held.value = false;
         sliding.value = false;
         const velocity = event.velocityX * direction;
-        if (success && !multi.value && settlesSwipeBack(drag.value, velocity, screenWidth)) {
+        // Also when a list took the touch over: the page was already on its way.
+        if (!multi.value && settlesSwipeBack(drag.value, velocity, screenWidth)) {
           tabPeekReveal.value = withTiming(1, { duration: 160 });
           drag.value = withSpring(screenWidth, { ...SWIPE_BACK_SPRING, velocity: Math.max(0, velocity) }, (finished) => {
             'worklet';
@@ -241,7 +247,12 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
         return;
       }
       const need = fromEdge.value ? 64 : SWIPE_BACK_PAGE_DISTANCE;
-      if (success && !multi.value && completesSwipeBack(event.translationX * direction, event.translationY, event.velocityX * direction, need)) runOnJS(back)();
+      // Past the trigger point the arrow is a promise: lifting the finger goes
+      // back even if it drifted, slowed down, or a list cancelled the drag
+      // under it (onEnd only runs for a drag that had claimed the page).
+      const distance = event.translationX * direction;
+      if (multi.value) return;
+      if (success ? releasesSwipeBack(distance, event.translationY, event.velocityX * direction, need) : distance >= need) runOnJS(back)();
     })
     .onFinalize(() => {
       'worklet';
@@ -255,7 +266,7 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
       }
       cueShown.value = withTiming(0, { duration: 160 });
       cueX.value = withTiming(0, { duration: 160 });
-    }), [active, direction, screenWidth, back, pageOk, startX, startY, fromEdge, multi, cueX, cueY, cueShown, protectSideways, slides, sliding, held, drag, finishSlide]);
+    }), [active, direction, screenWidth, back, pageOk, startX, startY, fromEdge, multi, claimed, cueX, cueY, cueShown, protectSideways, slides, sliding, held, drag, finishSlide]);
   return <TabSlideBack.Provider value={slides ? slideBack : null}>
   <SwipeBackActions.Provider value={register}>
     <SwipeBackEdgeOwner.Provider value={claimEdge}>

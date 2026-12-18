@@ -20,6 +20,7 @@ import NavPillSurface, { NAV_PILL_RADIUS } from "../components/ui/NavPillSurface
 import { LIGHT_BOTTOM_PILL_SHADOW } from "../components/ui/FrostedPill";
 import { glowIcon } from "../components/ui/glow";
 import { KeepDarkScope } from "../libs/jsx/tone";
+import { isMonoAccent, onAccent } from "../theme/scrollerColors";
 import Reanimated, {
   useReducedMotion,
   useSharedValue,
@@ -40,6 +41,8 @@ import { useBottomEdgeFree } from "../libs/bottomEdgeFree";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import Icon from "../components/ui/Icon";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { homeTabEvents } from "../libs/eventBus";
 import AssistantNavIcon from '../components/ui/AssistantNavIcon';
 import MessagesTabIcon from '../components/common/MessagesTabIcon';
 import { XmasHat, XmasHomeIcon, XmasPillDecor, useChristmasDecor } from '../components/Christmas/XmasDecor';
@@ -113,7 +116,8 @@ function tintStyles(t: NavTint): NavTintStyles {
 function useNavTint(): NavTintStyles | null {
   const colour = useAppPrefs().navBarColour;
   const user = useUser();
-  const { themeChoice } = useAppTheme();
+  const { themeChoice, theme } = useAppTheme();
+  if (theme === "scroller" || theme === "immersive") return null;
   if (colour === "theme") return themeChoice === COLOURFUL ? tintStyles(GOLD_TINT) : null;
   if (colour === "gold" || !user) return tintStyles(GOLD_TINT);
   const tier = getBadgeName(resolveBadgeBalance(user as any), { lock: resolveBadgeLock(user as any), username: resolveBadgeUsername(user as any) });
@@ -192,7 +196,9 @@ const SCROLL_NAV_ITEMS: ScrollNavItem[] = [
   { icon: "Tv", labelKey: "nav.tv", screen: ScreenNames.TV },
   { icon: "Store", labelKey: "screens.stores", screen: ScreenNames.Stores },
   { icon: "AtSign", labelKey: "screens.usernames", screen: ScreenNames.Usernames },
-  { icon: "MarketBasket", labelKey: "nav.market", screen: ScreenNames.Fractions },
+  // NFTs & Fractions, the one market entry. A saved bar that still holds the
+  // old Market id maps to it (libs/navOrder RETIRED_NAV_IDS).
+  { icon: "MarketBasket", labelKey: "nav.nfts", screen: ScreenNames.Fractions, params: { tab: "nfts" } },
   { icon: "IdCard", labelKey: "screens.accounts", screen: ScreenNames.Accounts },
   { icon: "Target", labelKey: "screens.work", screen: ScreenNames.Work },
   { icon: "Handshake", labelKey: "nav.affiliate", screen: ScreenNames.Affiliate },
@@ -211,11 +217,12 @@ interface BarEntry {
   item?: ScrollNavItem;
 }
 const CENTER_TAB = TABS.find((tab) => tab.isCenter);
-// Immersive phones: the top bar already carries Search, so the slot Explore
-// holds opens your profile instead (signed out, the sign-in sheet).
-const PROFILE_TAB: TabDef = { name: ScreenNames.ProfileTab, icon: "User", labelKey: "nav.profile" };
-const EXPLORE_ID = navOrderId("nav.explore");
-const PROFILE_ID = navOrderId("nav.profile");
+// These five positions belong to the theme. Keep account order for the
+// secondary destinations without rewriting it when switching themes.
+const MEDIA_HOME = navOrderId("nav.home");
+const MEDIA_SEARCH = navOrderId("nav.explore");
+const MEDIA_MESSAGES = navOrderId("nav.messages");
+const MEDIA_PROFILE = navOrderId("nav.profile");
 const CREATE_ID = "create";
 const CREATE_SLOT = 2;
 const BAR_ENTRIES: BarEntry[] = [
@@ -395,13 +402,15 @@ const NavButton = memo<{
   }, [animProgress, index, scale]);
 
   if (isCenter && theme === "scroller") {
+    const centreFill = isLight && isMonoAccent(colors.accent) ? "#0B0B0D" : colors.accent;
     return (
       <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={handlePress}
         style={[styles.centerButton, { width: tabW }]}>
-        {/* The accent key keeps its black plus in Scroller Light too. */}
+        {/* Drawn as is in both halves: black and white is an ink key on
+            Scroller Light, and the plus takes black or white from the key. */}
         <KeepDarkScope>
-          <View style={{ backgroundColor: colors.accent, width: 46, height: 35, borderRadius: 11, alignItems: "center", justifyContent: "center" }}>
-            <Icon name={xmas ? "Gift" : "Plus"} size={xmas ? 24 : 26} color="#000" />
+          <View style={{ backgroundColor: centreFill, width: 46, height: 35, borderRadius: 11, alignItems: "center", justifyContent: "center" }}>
+            <Icon name={xmas ? "Gift" : "Plus"} size={xmas ? 24 : 26} color={onAccent(centreFill)} strokeWidth={2.4} />
           </View>
         </KeepDarkScope>
       </Pressable>
@@ -497,7 +506,7 @@ const NavButton = memo<{
           styles.iconWrap,
           tint
             ? isActive ? tint.active : undefined
-            : isActive && !isMinimal && !(isLight && !skin)
+            : isActive && !isMinimal && theme !== "immersive" && theme !== "scroller" && !(isLight && !skin)
               ? skin?.glow ? glowStyle(skin.glow) : styles.activeGlow
               : undefined,
         ]}
@@ -523,7 +532,7 @@ const NavButton = memo<{
         </View>
       )}
       </View>
-      {theme === "scroller" && <Text numberOfLines={1} style={[styles.scrollerLabel, isActive && { color: isLight ? accentInk(colors.accent) : colors.accent }]}>{label}</Text>}
+      {(theme === "scroller" || theme === "immersive") && <Text numberOfLines={1} style={[styles.scrollerLabel, isActive && { color: theme === "immersive" && isLight ? accentInk(colors.accent) : colors.accent }]}>{label}</Text>}
     </NativeAnimatedPressable>
   );
 });
@@ -593,7 +602,7 @@ const ScrollNavButton = memo<{
           color={tint ? tint.ink : isMinimal ? MINIMAL_TAB_TEXT : skin ? skin.barIcon : "rgba(255, 255, 255, 0.72)"}
           strokeWidth={1.75}
         />
-        {xmas && icon === "Bell" ? <XmasHat box={20} ink={tint ? tint.ink : isMinimal ? MINIMAL_TAB_TEXT : skin ? skin.barIcon : "rgba(255, 255, 255, 0.72)"} /> : null}
+        {xmas && theme !== "scroller" && theme !== "immersive" && icon === "Bell" ? <XmasHat box={20} ink={tint ? tint.ink : isMinimal ? MINIMAL_TAB_TEXT : skin ? skin.barIcon : "rgba(255, 255, 255, 0.72)"} /> : null}
         {badgeCount > 0 && (
           <View style={styles.badgeAnchor} pointerEvents="none">
             <View style={[styles.badge, { backgroundColor: colors.accent }]}>
@@ -604,7 +613,7 @@ const ScrollNavButton = memo<{
           </View>
         )}
         </View>
-        {theme === "scroller" && <Text numberOfLines={1} style={styles.scrollerLabel}>{label}</Text>}
+        {(theme === "scroller" || theme === "immersive") && <Text numberOfLines={1} style={styles.scrollerLabel}>{label}</Text>}
       </NativeAnimatedPressable>
     );
   },
@@ -710,9 +719,13 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   const { currentSpace, isConnected, isModalOpen } = useStages();
   const hasStageChip = !!currentSpace && isConnected && !isModalOpen && !isKidsMode;
   const scroller = theme === "scroller" && !isKidsMode;
-  const edgeBar = scroller || (theme === "immersive" && !isKidsMode && screenW < 640);
+  const edgeBar = scroller || (theme === "immersive" && !isKidsMode);
+  const { shorts } = useAppPrefs();
+  const showShorts = edgeBar && !scroller && shorts;
+  const visibleFeed = React.useSyncExternalStore(homeTabEvents.subscribe, homeTabEvents.visibleTab);
+  const onShorts = showShorts && visibleFeed === "short";
   const pillWidth = edgeBar ? Math.min(screenW - (hasStageChip ? STAGE_CHIP_SPACE : 0), 540) : Math.min((screenW - 16) * 0.72, 340, screenW - 16 - (hasStageChip ? STAGE_CHIP_SPACE : 0));
-  const tabW = (pillWidth - NAV_EDGE_PAD * 2) / TABS.length;
+  const tabW = (pillWidth - (edgeBar ? 0 : NAV_EDGE_PAD * 2)) / TABS.length;
   const user = useUser();
   const myUserId = ((user as any)?._id || (user as any)?.id) as string | undefined;
   const dmUnread = useTotalUnreadMessagesCount(myUserId);
@@ -745,15 +758,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
     });
     return applyNavOrder(allowed, savedBarOrder, (entry) => entry.id);
   }, [isKidsMode, isAuthed, savedBarOrder]);
-  // Ids stay as saved, so the order is the same on every other theme; Profile
-  // just leaves the scrolled part while it sits in Explore's slot.
-  const profileInExploreSlot = theme === "immersive" && edgeBar && !scroller && !isKidsMode
-    && barEntries.some((entry) => entry.id === EXPLORE_ID);
-  const barById = useMemo(() => {
-    const map = new Map(barEntries.map((entry) => [entry.id, entry]));
-    if (profileInExploreSlot) map.set(EXPLORE_ID, { id: EXPLORE_ID, tab: PROFILE_TAB });
-    return map;
-  }, [barEntries, profileInExploreSlot]);
+  const barById = useMemo(() => new Map(barEntries.map(entry => [entry.id, entry])), [barEntries]);
   const barIds = useMemo(() => barEntries.map((entry) => entry.id), [barEntries]);
   const commitBarOrder = useCallback(
     (next: string[]) => saveNavOrder("bar", next, DEFAULT_BAR_IDS, isAuthed ? barWallet : null),
@@ -762,19 +767,14 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   const barReorder = useReorder({ ids: barIds, onCommit: commitBarOrder, horizontal: true, liftScale: 1.08 });
   const scrollRef = barReorder.scrollRef;
   const barSlots = useMemo(() => {
-    const out = profileInExploreSlot ? barReorder.order.filter((id) => id !== PROFILE_ID) : [...barReorder.order];
-    if (scroller) {
-      const first: string[] = [ScreenNames.Home, ScreenNames.Explore, ScreenNames.DM, ScreenNames.Profile];
-      const rank = (id: string) => {
-        const entry = barById.get(id);
-        const index = first.indexOf(entry?.tab?.name ?? entry?.item?.screen ?? "");
-        return index < 0 ? first.length : index;
-      };
-      out.sort((x, y) => rank(x) - rank(y));
+    const out = [...barReorder.order];
+    if (edgeBar) {
+      const first = [MEDIA_HOME, MEDIA_SEARCH, CREATE_ID, MEDIA_MESSAGES, MEDIA_PROFILE];
+      return [...first, ...out.filter(id => !first.includes(id))];
     }
     if (!isKidsMode && CENTER_TAB) out.splice(Math.min(CREATE_SLOT, out.length), 0, CREATE_ID);
     return out;
-  }, [barReorder.order, isKidsMode, scroller, barById, profileInExploreSlot]);
+  }, [barReorder.order, isKidsMode, edgeBar]);
   // Public Chat unread shows on the envelope only while Public Chat has no icon
   // of its own on screen; once it sits in the pill it carries its own count.
   const publicChatOnBar = useMemo(() => {
@@ -832,7 +832,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   // on a 1500ms timer every single launch — a JS-driven ScrollView animation
   // landing squarely in the user's first interaction with the app.
   useEffect(() => {
-    if (storage.getBoolean(SCROLL_HINT_SEEN_KEY)) return;
+    if (edgeBar || storage.getBoolean(SCROLL_HINT_SEEN_KEY)) return;
     let cancelled = false;
     const timers: ReturnType<typeof setTimeout>[] = [];
     let task: { cancel: () => void } | null = null;
@@ -857,7 +857,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
       task?.cancel();
       timers.forEach(clearTimeout);
     };
-  }, []);
+  }, [edgeBar]);
 
   // `state` changes on every navigation, so depending on it here handed every
   // button a new onPress each time and defeated their memo. The ref keeps the
@@ -873,6 +873,9 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   const refreshArmedRef = useRef<string | null>(null);
 
   const focusedRouteName = state.routes[state.index]?.name;
+  useEffect(() => {
+    if (edgeBar) scrollRef.current?.scrollTo({ x: 0, animated: false });
+  }, [edgeBar, theme, focusedRouteName, scrollRef]);
   useEffect(() => {
     // Leaving the tab by any route — this bar, the drawer, a back gesture —
     // disarms it, so arriving back on Home never lands on a refetching press.
@@ -1116,7 +1119,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
           skin ? { borderRadius: skin.barBorder.borderRadius } : isLight && !isMinimal && !tint ? LIGHT_BOTTOM_PILL_SHADOW : null,
           isLight && !skin && !isMinimal ? styles.noLegacyShadow : null,
           tint ? tint.dock : null,
-          edgeBar && { maxWidth: 540, borderRadius: 0, backgroundColor: scroller && isLight ? SCROLLER_LIGHT_BAR : "#000" },
+          edgeBar && { width: pillWidth, maxWidth: 540, shadowOpacity: 0, elevation: 0, borderRadius: 0, backgroundColor: scroller && isLight ? SCROLLER_LIGHT_BAR : "#000" },
         ]}
       >
         {!edgeBar && <NavPillSurface />}
@@ -1126,6 +1129,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
           </KeepDarkScope>
         ) : null}
         <Reanimated.ScrollView
+          key={edgeBar ? theme : "standard"}
           ref={scrollRef}
           // A fixed viewport preserves horizontal offset and slot geometry.
           style={[{ width: pillWidth, alignSelf: "flex-start" }, rowStyle]}
@@ -1137,10 +1141,52 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
           scrollEnabled={!barReorder.draggingId}
           showsHorizontalScrollIndicator={false}
           bounces={false}
-          contentContainerStyle={styles.navRow}
+          contentContainerStyle={[styles.navRow, edgeBar && { paddingHorizontal: 0 }]}
+          pagingEnabled={edgeBar}
           onScrollBeginDrag={allSlots ? undefined : buildAllSlots}
         >
           {barSlots.map((id, index) => {
+            if (edgeBar && index < 5) {
+              const create = id === CREATE_ID;
+              const shortsKey = id === MEDIA_SEARCH && showShorts;
+              const route = id === MEDIA_HOME || shortsKey ? ScreenNames.Home : id === MEDIA_SEARCH ? ScreenNames.Explore
+                : id === MEDIA_PROFILE ? ScreenNames.ProfileTab : create ? ScreenNames.UploadTab : ScreenNames.DM;
+              const selected = focusedRouteName === route && (route !== ScreenNames.Home || !!shortsKey === !!onShorts);
+              const label = shortsKey ? _copyNav("copy.3c784a16cf27", { defaultValue: "Shorts" })
+                : t(id === MEDIA_HOME ? "nav.home" : id === MEDIA_SEARCH ? "nav.explore" : id === MEDIA_MESSAGES ? "nav.messages" : create ? "nav.create" : "nav.profile");
+              const glyph = id === MEDIA_HOME ? "home" : shortsKey ? "play-circle" : id === MEDIA_SEARCH ? "search"
+                : id === MEDIA_MESSAGES ? "chatbubble-ellipses" : "person";
+              const unread = id === MEDIA_MESSAGES && isAuthed ? messagesUnread : 0;
+              const ink = selected ? "#ffffff" : "#b6b6bd";
+              return (
+                <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected }}
+                  accessibilityLabel={unread ? _copyNav("copy.79cea90fab21", { defaultValue: "{{value1}}, {{value2}} unread", value1: label, value2: unread }) : label}
+                  style={[styles.tabButton, { width: tabW }]}
+                  onPress={() => {
+                    haptic.select();
+                    if (shortsKey || (id === MEDIA_HOME && onShorts)) {
+                      navigation.navigate(ScreenNames.Home, { feedTab: shortsKey ? "short" : "all" });
+                    } else handlePress(route);
+                  }}>
+                  {create ? (
+                    <KeepDarkScope>
+                      <View style={[styles.mediaCreate, scroller && { width: 43, height: 30, borderRadius: 9, backgroundColor: colors.accent }]}>
+                        <Ionicons name="add" size={26} color={scroller ? "#000" : "#fff"} />
+                      </View>
+                    </KeepDarkScope>
+                  ) : (
+                    <>
+                      <View>
+                        <Ionicons name={(selected ? glyph : `${glyph}-outline`) as React.ComponentProps<typeof Ionicons>["name"]} size={22} color={ink} />
+                        {unread > 0 && <View style={styles.mediaUnread}><Text style={styles.mediaCount}>{unread > 99 ? "99+" : unread}</Text></View>}
+                      </View>
+                      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
+                        style={[styles.scrollerLabel, { color: ink, fontWeight: selected ? "700" : "500" }]}>{label}</Text>
+                    </>
+                  )}
+                </Pressable>
+              );
+            }
             if (id === CREATE_ID && CENTER_TAB) {
               return (
                 <NavButton
@@ -1160,6 +1206,16 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
             if (!allSlots && TABS.length < index) return <View key={id} style={{ width: tabW }} />;
             const entry = barById.get(id);
             if (!entry) return null;
+            if (edgeBar) {
+              return entry.item ? (
+                <ScrollNavButton key={id} icon={entry.item.icon} item={entry.item} label={t(entry.item.labelKey)}
+                  onPress={handleScrollItemPress} tabW={tabW}
+                  badgeCount={isAuthed ? entry.item.screen === ScreenNames.Notifications ? user?.notificationCount ?? 0 : entry.item.screen === ScreenNames.LiveChat ? publicChatUnread : 0 : 0} />
+              ) : entry.tab ? (
+                <NavButton key={id} icon={entry.tab.icon} label={t(entry.tab.labelKey)} isActive={focusedRouteName === entry.tab.name}
+                  routeName={entry.tab.name} onPress={handlePress} index={index} tabW={tabW} animProgress={animProgress} />
+              ) : null;
+            }
             return (
               <BarSlot
                 key={id}
@@ -1202,7 +1258,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
             />
           </Reanimated.View>
         )}
-        {xmas ? (
+        {xmas && !edgeBar ? (
           <XmasPillDecor
             radius={edgeBar || skin?.square ? 0 : Number(skin?.barBorder.borderRadius ?? NAV_PILL_RADIUS)}
             ink={tint ? tint.ink : isMinimal ? MINIMAL_TAB_TEXT : skin ? skin.barIcon : "rgba(255, 255, 255, 0.72)"}
@@ -1229,7 +1285,7 @@ const DOCK_SHADOW = Platform.select({
 // light colour pass, which keeps pure black (a media well) as it is.
 const SCROLLER_LIGHT_BAR = "#030303";
 
-/** The accent darkened for a label on white: Scroller's lime is too pale to read there. */
+/** The accent darkened for a label on white: Immersive Light has no colour pass. */
 function accentInk(hex: string): string {
   const n = parseInt(hex.replace("#", "").slice(0, 6), 16);
   if (!Number.isFinite(n)) return hex;
@@ -1264,6 +1320,9 @@ const styles = StyleSheet.create({
   revealHandleLight: {
     backgroundColor: "#000",
   },
+  mediaCreate: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#292929", alignItems: "center", justifyContent: "center" },
+  mediaUnread: { position: "absolute", right: -12, top: -3, minWidth: 16, paddingHorizontal: 4, backgroundColor: "#d51b42", borderRadius: 9 },
+  mediaCount: { fontSize: 10, lineHeight: 16, fontWeight: "700", color: "#fff", textAlign: "center" },
   scrollerLabel: { color: "#b6b6bd", fontWeight: "600", fontSize: 11, lineHeight: 13, marginTop: 3 },
   outerWrap: {
     position: "absolute",

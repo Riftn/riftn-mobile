@@ -1857,12 +1857,22 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const firstVideoAspect = useFeedFrameAspect(`video:${tokenId ?? thumbnail}`, measuredFirstVideoAspect, isVisible, cinematicMedia && topChromeInset > 0 && isVideo && !immersive);
   const firstVideoHeaderAbove = !phoneVideoRow && cinematicMedia && topChromeInset > 0 && isVideo && firstVideoAspect >= 1;
   const chipOverMedia = cinematicMedia && contentType !== "image" && !firstVideoHeaderAbove;
-  // Match the landing video: only the first photo puts its identity below media.
-  const firstImageHeaderBelow = cinematicMedia && contentType === "image" && topChromeInset > 0;
+  // Match video ordering on phones, including image results and reposts.
+  const firstImageHeaderBelow = cinematicMedia && contentType === "image" &&
+    (topChromeInset > 0 || Math.min(SCREEN_WIDTH, SCREEN_HEIGHT) <= CINEMATIC_PHONE_MAX_WIDTH);
   // Under the capsule the first thing in the post moves down: the repost or
   // boost labels when there are any, the author otherwise. A video still runs
   // to the top of the screen; only its chip and buttons move.
-  const hasLabels = showRepostLabel;
+  // Someone the viewer follows reposted a post by a person they do not
+  // follow: the feed sends who, and the card says "Name reposted" on top.
+  // A profile's own reposts tab sends a bare address there and keeps its
+  // plain "Reposted" label.
+  const repostedBy = (item as any).repostedBy as { username?: string; displayName?: string } | string | null | undefined;
+  const reposterName = repostedBy && typeof repostedBy === "object" ? (repostedBy.displayName || repostedBy.username || "").trim() : "";
+  const repostLabel = reposterName
+    ? t("feedRepost.byName", { name: reposterName })
+    : showRepostLabel ? t("feedCard.reposted") : null;
+  const hasLabels = !!repostLabel;
   // A revealed landing photo and videos stay flush; warnings retain clearance.
   const chromeInset = cinematicFeed ? topChromeInset + (topChromeInset > 0 && contentType === "image" && !firstImageHeaderBelow ? 3 : 0) : 0;
   // Text, audio, articles and warnings clear the capsule as a whole card.
@@ -2897,7 +2907,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         >
           {frosted && !isMinimal && !cinematicFeed && !lineSep ? <CardFrost radius={Number(skin!.card.borderRadius ?? 0)} tint={skin!.card.backgroundColor} /> : null}
           {skin?.grain && !lineSep ? <Image source={GRAIN} resizeMode="repeat" style={[StyleSheet.absoluteFill, { borderRadius: skin.card.borderRadius }]} /> : null}
-          {showRepostLabel && <View className="flex-row items-center gap-1.5 mb-2"><Icon name="Repeat2" size={14} color="#9CA3AF" /><Text className="text-xs text-theme-neutrals-400">{t("feedCard.reposted")}</Text></View>}
+          {repostLabel ? <View className="flex-row items-center gap-1.5 mb-2"><Icon name="Repeat2" size={14} color="#9CA3AF" /><Text numberOfLines={1} className="text-xs text-theme-neutrals-400">{repostLabel}</Text></View> : null}
           <View style={{ flexDirection: 'row', gap: SCREEN_WIDTH < 768 ? 16 : 24, alignItems: 'stretch' }}>
             <View style={{ flex: 1, minWidth: 0 }}>
               <FeedCardHeader
@@ -3197,12 +3207,12 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     ) : null;
     const labels = hasLabels ? (
       <View style={{ paddingHorizontal: CINEMATIC_TEXT_INSET, paddingBottom: 8, paddingTop: firstImageHeaderBelow ? 10 : chromeInset - textTopInset, gap: 6 }}>
-        {showRepostLabel && (
+        {repostLabel ? (
           <View className="flex-row items-center gap-1.5">
             <Icon name="Repeat2" size={14} color="#9CA3AF" />
-            <Text className="text-xs text-theme-neutrals-400">{t("feedCard.reposted")}</Text>
+            <Text numberOfLines={1} className="text-xs text-theme-neutrals-400">{repostLabel}</Text>
           </View>
-        )}
+        ) : null}
       </View>
     ) : null;
 
@@ -3509,12 +3519,12 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           style={[StyleSheet.absoluteFill, { borderRadius: skin.card.borderRadius }]}
         />
       ) : null}
-      {showRepostLabel && (
+      {repostLabel ? (
         <View className="flex-row items-center gap-1.5 mb-2">
           <Icon name="Repeat2" size={14} color="#9CA3AF" />
-          <Text className="text-xs text-theme-neutrals-400">{t("feedCard.reposted")}</Text>
+          <Text numberOfLines={1} className="text-xs text-theme-neutrals-400">{repostLabel}</Text>
         </View>
-      )}
+      ) : null}
       {/* Immersive: the media comes first, out past the text inset to both
           screen edges. A post behind the mature warning keeps the warning in
           its usual place instead. */}

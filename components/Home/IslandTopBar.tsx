@@ -10,6 +10,7 @@ import DockLogoTarget from "../common/DockLogoTarget";
 import Avatar from "../common/Avatar";
 import Icon, { type IconName } from "../ui/Icon";
 import NotificationBell from "../common/NotificationBell";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { XmasHat, useChristmasDecor } from "../Christmas/XmasDecor";
 import NavPillSurface, { NAV_PILL_RADIUS, NAV_PILL_SHADOW } from "../ui/NavPillSurface";
 import { ScreenNames } from "../../navigation/ScreenNames";
@@ -115,26 +116,28 @@ export const IslandCapsule = memo(function IslandCapsule({
           <Pressable onPress={isSignedIn ? onLeftPress : onAvatarPress} style={styles.action} accessibilityRole="button" accessibilityLabel={t("common.openMenu")}>
             {isSignedIn ? (
               <View>
-                <Avatar uri={getAvatarUrl(user?.avatarImageUrl)} size={26} name={user?.displayName || user?.username} />
-                {xmas ? <XmasHat box={26} /> : null}
+                <Avatar uri={getAvatarUrl(user?.avatarImageUrl)} size={26} radius={13} name={user?.displayName || user?.username} />
               </View>
             ) : <Icon name="LayoutGrid" size={22} color="#fff" />}
           </Pressable>
-          <Pressable onPress={() => requireAuth(() => navigation.navigate(ScreenNames.DM))} style={styles.action} accessibilityRole="button" accessibilityLabel={t("nav.messages")}>
-            <Icon name="MessageEnvelope" size={22} color="#fff" />
-          </Pressable>
-          <Pressable onPress={onBellPress} style={styles.action} accessibilityRole="button" accessibilityLabel={t("nav.notifications")}>
-            <NotificationBell unread={unread} color="#FFFFFF" active={!menuOpen} />
+          <Pressable onPress={onBellPress} style={styles.action} accessibilityRole="button"
+            accessibilityLabel={unread > 0 ? t("common.notificationsUnread", { unread }) : t("nav.notifications")}>
+            <Ionicons name="notifications-outline" size={23} color="#fff" />
+            {unread > 0 && <View style={styles.unreadDot} />}
           </Pressable>
           <Pressable onPress={() => navigation.navigate(ScreenNames.Explore)} style={styles.action} accessibilityRole="button" accessibilityLabel={t("common.search")}>
-            <Icon name="Search" size={22} color="#fff" />
+            <Ionicons name="search-outline" size={23} color="#fff" />
           </Pressable>
         </View>
         <ScrollView ref={rail} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.topics}>
           {feedNavItems.map((item, index) => (
             <Pressable key={item.postType} accessibilityRole="tab" accessibilityState={{ selected: index === activeIndex }}
               onLayout={e => { positions.current[index] = e.nativeEvent.layout.x; }}
-              onPress={() => onSelectFeed(index)} style={styles.topic}>
+              onPress={() => {
+                // Home is first: tapping it also brings the strip back to its start.
+                if (item.postType === "all") rail.current?.scrollTo({ x: 0, animated: true });
+                onSelectFeed(index);
+              }} style={styles.topic}>
               <Text numberOfLines={1} style={[styles.topicText, index === activeIndex && styles.selectedTopic]}>
                 {item.tooltip}
               </Text>
@@ -264,10 +267,11 @@ const styles = StyleSheet.create({
   actions: { height: 50, flexDirection: "row", alignItems: "center", paddingLeft: 15, paddingRight: 4 },
   brand: { width: 96, height: 44, justifyContent: "center" },
   action: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  topics: { alignItems: "center", paddingHorizontal: 4 },
+  unreadDot: { position: "absolute", right: 9, top: 8, width: 9, height: 9, borderRadius: 5, backgroundColor: "#f22" },
+  topics: { alignItems: "center", paddingHorizontal: 10, gap: 8 },
   topic: { height: 44, justifyContent: "center" },
-  topicText: { fontSize: 15, fontWeight: "600", color: "#fff", paddingHorizontal: 11, paddingVertical: 7 },
-  selectedTopic: { backgroundColor: "#292929", borderRadius: 19, overflow: "hidden" },
+  topicText: { fontSize: 14, fontWeight: "600", color: "#f5f5f5", paddingHorizontal: 12, paddingVertical: 7, backgroundColor: "#272727", borderRadius: 8, overflow: "hidden" },
+  selectedTopic: { backgroundColor: "#f5f5f5", color: "#101010" },
   wrap: {
     height: ISLAND_BAR_HEIGHT,
     zIndex: 2,

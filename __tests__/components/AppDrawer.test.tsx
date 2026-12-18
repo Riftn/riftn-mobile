@@ -124,7 +124,7 @@ const destinations = [
   ['nav.events', 'Events'], ['nav.stages', 'Stages'], ['nav.featureRequests', 'FeatureRequests'],
   ['nav.staking', 'Dpay', false, { initialTab: 'stake' }], ['nav.superpowers', 'SuperPowers'],
   ['nav.governance', 'Governance'], ['nav.dao', 'Dao'], ['screens.work', 'Work'],
-  ['nav.affiliate', 'Affiliate'], ['nav.careers', 'Careers'], ['screens.stores', 'Stores'], ['nav.market', 'Fractions'],
+  ['nav.affiliate', 'Affiliate'], ['nav.careers', 'Careers'], ['screens.stores', 'Stores'], ['nav.nfts', 'Fractions', false, { tab: 'nfts' }],
   ['nav.agents', 'Agents'], ['nav.ads', 'Ads'], ['nav.tv', 'TV'], ['nav.arcade', 'Arcade'],
   ['nav.converter', 'Converter'], ['nav.migrate', 'Migrate'], ['nav.guide', 'Guide'],
   ['nav.connectAi', 'Connect'],

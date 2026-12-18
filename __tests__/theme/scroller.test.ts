@@ -1,4 +1,4 @@
-import { SCROLLER_COLORS, scrollerColor } from '../../theme/scrollerColors';
+import { SCROLLER_COLORS, isMonoAccent, onAccent, scrollerColor } from '../../theme/scrollerColors';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { isBuildingTheme } from '../../theme/buildingTheme';
@@ -23,10 +23,19 @@ it('groups Scroller and Immersive last in Settings and excludes both from setup'
 });
 
 it('preserves black ink on lime controls through the runtime colour pass', () => {
-  const skin = tintSkin(getThemeSkin('scroller')!, themeAccent('scroller', {}, []));
+  const skin = tintSkin(getThemeSkin('scroller')!, themeAccent('scroller', { scroller: 79 }, []));
   expect(skin.centre.backgroundColor).toBe('#C1FF39');
   expect(skin.centreIcon).toBe('#000000');
   expect(skin.barFill.backgroundColor).toBe('#000000');
+});
+
+it('starts Scroller on black and white with black ink on the white centre key', () => {
+  const skin = tintSkin(getThemeSkin('scroller')!, themeAccent('scroller', {}, []));
+  expect(skin.centre.backgroundColor).toBe('#FFFFFF');
+  expect(skin.centreIcon).toBe('#000000');
+  expect(isMonoAccent(scrollerColor().hex)).toBe(true);
+  expect(onAccent('#FFFFFF')).toBe('#000000');
+  expect(onAccent('#0B0B0D')).toBe('#FFFFFF');
 });
 
 it('offers page controls only on wide Scroller Home without replacing swipe paging', () => {
@@ -36,9 +45,13 @@ it('offers page controls only on wide Scroller Home without replacing swipe pagi
   expect(screen).toContain('settlePaging(offset)');
 });
 
-it('resolves saved Scroller colors and falls back to lime for missing or unknown values', () => {
-  expect(scrollerColor().hex).toBe('#C1FF39');
+it('resolves saved Scroller colors and falls back to black and white for missing or unknown values', () => {
+  expect(SCROLLER_COLORS[0].hue).toBe(-1);
+  expect(SCROLLER_COLORS[0].label).toBe('settings.scrollerMono');
+  expect(scrollerColor().hex).toBe('#FFFFFF');
   expect(scrollerColor(-1)).toBe(scrollerColor());
+  expect(scrollerColor(12345)).toBe(scrollerColor());
+  expect(scrollerColor(79).hex).toBe('#C1FF39');
   expect(new Set(SCROLLER_COLORS.map(c => c.hue)).size).toBe(SCROLLER_COLORS.length);
   for (const color of SCROLLER_COLORS) {
     expect(scrollerColor(color.hue)).toBe(color);

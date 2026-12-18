@@ -4,6 +4,9 @@
     "days": "Dagen",
     "hours": "Uren"
   },
+  "netError": {"friendly": "Verbindingsprobleem. Controleer je internet en probeer het opnieuw."},
+  "buildSaved": {"save": "Verzoek opslaan", "unsave": "Verwijderen uit opgeslagen", "chip": "Opgeslagen", "empty": "Nog niets opgeslagen", "emptyHint": "Tik op de bladwijzer bij een verzoek om het hier te bewaren."},
+  "feedRepost": {"byName": "{{name}} deelde opnieuw"},
   "hq": {
     "enter": "HQ binnengaan",
     "prompt": "Beschrijf een wijziging voor het team…",
@@ -2917,6 +2920,7 @@
     "themeColor": "Themakleur",
     "themeColorDesc": "Kies een eigen kleur voor dit thema",
     "themeColorReset": "Herstellen",
+    "scrollerMono": "Zwart-wit",
     "themeColorWhite": "Wit",
     "themeColorBlack": "Zwart",
     "themeColorRainbow": "Regenboog",
@@ -21927,6 +21931,7 @@
     "sent": "Doorgestuurd",
     "failed": "Kon dat bericht niet doorsturen"
   },
+  "inviteClaim": {"title": "Heb je een uitnodigingscode?", "body": "Heeft iemand je uitgenodigd? Voeg hun code of link toe zodat zij het krijgen. Dit kan in je eerste 7 dagen.", "placeholder": "Code of uitnodigingslink", "add": "Toevoegen", "done": "Klaar. Degene die je uitnodigde krijgt het nu.", "unknown": "Die code bestaat niet. Controleer hem en probeer opnieuw.", "tooOld": "Uitnodigingscodes kun je alleen in je eerste 7 dagen toevoegen.", "already": "Je hebt al iemand die je uitnodigde.", "own": "Dat is je eigen code.", "failed": "Code toevoegen lukte niet. Probeer opnieuw.", "hide": "Verbergen"},
   "affiliateGuide": {
     "title": "Nieuw hier? Bekijk de gids van 2 minuten",
     "body": "Waar je uitnodigingslink staat, hoe je hem kopieert en deelt, en wat je verdient.",

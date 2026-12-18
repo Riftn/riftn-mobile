@@ -83,7 +83,8 @@ export function warmPinnedCommunities(walletAddress: string) {
 
 const PinnedCommunities: React.FC<Props> = ({ walletAddress, isOwnProfile, onNavigate, renderHeader }) => {
   const { t } = useTranslation();
-  const { isMinimal, isLight } = useAppTheme();
+  const { isMinimal, isLight, theme } = useAppTheme();
+  const media = !!renderHeader && (theme === "scroller" || theme === "immersive");
   // Pin banners fill the full-width row behind the text.
   const { width: rowWidth } = useWindowDimensions();
   const navigation = useNavigation<any>();
@@ -128,10 +129,10 @@ const PinnedCommunities: React.FC<Props> = ({ walletAddress, isOwnProfile, onNav
 
   // The owner's top pin wears the header when it has art; without art it
   // leads the list as a card, so the chosen order always holds.
-  const featured = renderHeader && pinned[0]?.banner_url ? pinned[0] : null;
+  const featured = !media && renderHeader && pinned[0]?.banner_url ? pinned[0] : null;
   const remaining = pinned.filter((community) => community.id !== featured?.id);
   // One pin shows; the rest wait behind More instead of stacking.
-  const shown = featured ? null : remaining[0] ?? null;
+  const shown = media || featured ? null : remaining[0] ?? null;
   const more = shown ? remaining.slice(1) : remaining;
   // The header (avatar, name, cover) sits in the same slot whether or not the
   // pins have arrived, so it is kept instead of being torn down and built
@@ -234,6 +235,13 @@ const PinnedCommunities: React.FC<Props> = ({ walletAddress, isOwnProfile, onNav
       {/* The art at the foot of the header ends on the same corners as the cover. */}
       {head}
     <View style={[styles.wrap, isMinimal && styles.minimalWrap, renderHeader && styles.inset, featured && styles.emptyWrap]}>
+      {media && pinned.length > 0 && (
+        <TouchableOpacity onPress={() => setMoreOpen(true)} accessibilityRole="button"
+          style={{ minHeight: 36, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 }}>
+          <Icon name="Users" size={16} color="#aaa" />
+          <Text style={styles.addPinText} numberOfLines={1}>{t("nav.communities")} · {pinned.length}</Text>
+        </TouchableOpacity>
+      )}
       {shown && pinCard(shown, more.length > 0 ? { label: t("communities.pinnedMore"), onPress: () => setMoreOpen(true) } : undefined)}
       <PinnedMoreSheet visible={moreOpen} onClose={() => setMoreOpen(false)}>
         {more.map((community) => pinCard(community, isOwnProfile ? { label: t("communities.showFirst"), onPress: () => moveFirst(community) } : undefined))}

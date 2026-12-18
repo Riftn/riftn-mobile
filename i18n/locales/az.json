@@ -6,6 +6,9 @@
     "allHint": "Hər söhbətdə öz mesajlarınızı rəngləyir. Söhbətin öz rəngi yenə üstündür.",
     "resetTheme": "Mövzunun standartına qaytar"
   },
+  "netError": {"friendly": "Bağlantı problemi. İnterneti yoxlayın və yenidən cəhd edin."},
+  "buildSaved": {"save": "Sorğunu yadda saxla", "unsave": "Saxlanılanlardan sil", "chip": "Saxlanılanlar", "empty": "Hələ heç nə saxlanılmayıb", "emptyHint": "Burada saxlamaq üçün sorğudakı əlfəcinə toxunun."},
+  "feedRepost": {"byName": "{{name}} yenidən paylaşdı"},
   "chat": {"photoUploading": "Foto yüklənir", "fileTooBig": "Bu fayl {{size}} MB-dan böyükdür. Daha kiçik birini seçin."},
   "whySeeing": {"menu": "Bunu niyə görürəm?", "title": "Bunu niyə görürəm?", "subtitle": "Bu paylaşımın lentinizdə olmasının əsas səbəbləri.", "reasonBoosted": "Təşviq edilib: kimsə onu daha çox insana göstərmək üçün ödəyib.", "reasonFollowing": "{{name}} istifadəçisini izləyirsiniz.", "reasonFollowedTag": "{{topic}} mövzusunu izləyirsiniz.", "reasonTopic": "{{topic}} haqqındadır.", "reasonPopular": "Çox insan onu bəyənir və şərh yazır.", "reasonNewCreator": "İnsanların kəşf etməsinə kömək etdiyimiz yeni yaradıcıdandır.", "reasonRecent": "Son bir gündə paylaşılıb.", "reasonDiscover": "İzlədiklərinizdən başqa yaradıcılar tapmağınıza kömək üçün buradadır.", "tuneTitle": "Lentinizi tənzimləyin", "more": "Buna bənzər daha çox", "moreTopicHint": "Paylaşımları İzlədiklərim lentinizə çatsın deyə {{topic}} mövzusunu izləyin", "moreCreatorHint": "{{name}} istifadəçisini izləyin", "moreDone": "Aydındır. {{topic}} haqqında daha çox paylaşım görəcəksiniz.", "fewer": "Buna bənzər daha az", "fewerHint": "Bu paylaşımı gizlət və bənzərlərini daha az gör", "mute": "{{topic}} səssizə al", "muteHint": "Bu teqli paylaşımları lentlərinizdən gizlədin. İstənilən vaxt Səssiz sözlər bölməsində geri qaytarın.", "muteDone": "{{topic}} səssizə alındı. Onu daşıyan paylaşımlar lentlərinizdən gizlədilir."},
   "audienceWeeks": {"title": "Həftələr üzrə auditoriya", "last7": "son 7 gün", "new": "Yeni", "returning": "Qayıdan", "regular": "Daimi", "followers": "İzləyicilər", "followersShare": "tamaşaçıların {{pct}}%", "perWeek": "Həftəlik tamaşaçılar", "howCounted": "Yeni: paylaşımlarınızı ilk dəfə görür. Qayıdan: əvvəl görüb. Daimi: son 4 həftənin 3-ündə baxıb. İzləyicilər: sizi izləyən tamaşaçılar. Yalnız daxil olmuş tamaşaçılar.", "soonTitle": "Həftələr üzrə auditoriya tezliklə gəlir", "soonBody": "Yeni, qayıdan və daimi tamaşaçılar və izləyicilər burada həftə-həftə görünəcək.", "empty": "Bu həftələrdə hələ daxil olmuş tamaşaçı yoxdur.", "loadFailed": "Auditoriyanızı yükləmək alınmadı"},
@@ -3915,6 +3918,7 @@
     "themeColor": "Mövzu rəngi",
     "themeColorDesc": "Bu mövzu üçün fərdi rəng seçin",
     "themeColorReset": "Sıfırla",
+    "scrollerMono": "Ağ-qara",
     "themeColorWhite": "Ağ",
     "themeColorBlack": "Qara",
     "themeColorRainbow": "Göy qurşağı",

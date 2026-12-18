@@ -26,6 +26,8 @@ import { useThemeRootStyle } from "../../context/ThemeContext";
 import { useAuthActions, useAuthState, useUser } from "../../context/AuthContext";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { useCommunityMembershipQuery } from "../../hooks/useCommunityAdmin";
+import { useTranslation as useAutoTranslate } from "../../hooks/useTranslation";
+import TranslateButton from "../ui/TranslateButton";
 import { resolvePermission } from "../../libs/community-permissions";
 import { storageImageSource } from "../../libs/cdnImage";
 import { getAvatarUrl } from "../../libs/misc";
@@ -154,6 +156,16 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
     };
   }, [startsAt, endsAt, lang]);
 
+  // Same auto-translate as posts. A private event is not sent to a translator
+  // unasked; its guests still get the Translate button.
+  const translationTexts = useMemo(
+    () => ({ title: event?.title || "", description: event?.description || "" }),
+    [event?.title, event?.description],
+  );
+  const translation = useAutoTranslate(translationTexts, undefined, !event?.is_private, !event?.is_private, eventId);
+  const shownTitle = (translation.isTranslated && translation.translatedTexts.title) || event?.title || "";
+  const shownDescription = (translation.isTranslated && translation.translatedTexts.description) || event?.description || "";
+
   if (!event) return null;
 
   const isCreator = !!me && event.creator_wallet_address.toLowerCase() === me;
@@ -239,7 +251,18 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                 <Text style={styles.dateDay}>{day}</Text>
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={styles.title}>{event.title}</Text>
+                <Text style={styles.title}>{shownTitle}</Text>
+                {translation.shouldShow && (
+                  <TranslateButton
+                    showTranslateLabel
+                    isTranslated={translation.isTranslated}
+                    isLoading={translation.isLoading}
+                    detectedLanguage={translation.sourceLang}
+                    textLang={translation.textLang}
+                    onTranslate={translation.handleTranslate}
+                    onShowOriginal={translation.handleShowOriginal}
+                  />
+                )}
                 <View style={styles.metaRow}>
                   <Icon name="CalendarDays" size={13} color="#A1A1AA" />
                   <Text style={styles.meta}>{when}</Text>
@@ -387,7 +410,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
             {!!event.description && (
               <View>
                 <Text style={styles.section}>{t("events.details")}</Text>
-                <Text style={styles.desc}>{event.description}</Text>
+                <Text style={styles.desc}>{shownDescription}</Text>
               </View>
             )}
 
