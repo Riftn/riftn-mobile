@@ -27,6 +27,7 @@ import {
   BackHandler,
   Keyboard,
   StatusBar,
+  Image as RNImage,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ScreenOrientation from "expo-screen-orientation";
@@ -160,6 +161,10 @@ const coinFlightDuration = (amount: number) => coinFlightPlan(amount).totalMs;
 const LIVE_DRAG_CLAIM = 16;
 /** The strip at the left edge an iPhone back swipe starts in, and how far it must go. */
 const LIVE_EDGE_WIDTH = 28;
+/** Height of the band above the action bar where a tap counts as a missed heart. */
+const HEART_SAFE_ZONE = 72;
+/** For this long after a heart, a picture tap is a missed heart too. */
+const HEART_SAFE_MS = 900;
 const LIVE_EDGE_CLOSE = 70;
 const LIVE_SWIPE_HINT_KEY = "riftn.liveSwipeHint";
 const LIVE_DRAG_RELEASE = 6;
@@ -1575,7 +1580,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // A reaction on a live post is a post reaction, allowed whenever the post
   // exists — an ended stream is still a post, exactly as on web.
   const postHeart = useAppPrefs().postHeart || isLiveEffective;
+  const lastHeartAt = useRef(0);
   const handleLiveLike = useCallback(() => {
+    lastHeartAt.current = Date.now();
     requireAuth(() => {
       // The thumb floats the moment it is tapped, the way a tip's celebration
       // plays on submission. The room's copy still rides the socket echo, but
@@ -2218,11 +2225,19 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // so a tap just above or below their seam lands in the same center zone.
   const onPictureTap = useCallback((x: number, y: number) => {
     if (Keyboard.isVisible()) return Keyboard.dismiss();
+    // A thumb hammering the heart drifts up off the button. A tap in the band
+    // just above the action bar, or right after a heart, is a missed heart,
+    // not a request to clear the screen.
+    if (!chromeHidden) {
+      const barTop = height - bottomPadding - (barHeight ?? 56);
+      if (!panelOpen && y >= barTop - HEART_SAFE_ZONE) return;
+      if (Date.now() - lastHeartAt.current < HEART_SAFE_MS) return;
+    }
     const center = Math.abs(x - pictureWidth / 2) <= pictureWidth / 4 && Math.abs(y - height / 2) <= height / 6;
     if (chromeHidden) setChromeHidden(false);
     else if (!center) return clearOrCloseKeys();
     setTransportVisible(visible => center && !visible);
-  }, [chromeHidden, clearOrCloseKeys, pictureWidth, height]);
+  }, [chromeHidden, clearOrCloseKeys, pictureWidth, height, bottomPadding, barHeight, panelOpen]);
   const makePictureTap = useCallback(() => Gesture.Tap().maxDistance(10)
     .onEnd((e, success) => {
       "worklet";
@@ -2771,6 +2786,22 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     return streamEntity ? liveThumbnailFor(streamEntity as any) : null;
   }, [posterProp, streamEntity]);
 
+  // Some players (seen on an Android tablet) never report the picture's size,
+  // and the creator's widgets then spread over the whole screen instead of the
+  // picture. The stream's own frame has the same shape: use it until the
+  // player speaks.
+  const [posterSize, setPosterSize] = useState({ width: 0, height: 0 });
+  useEffect(() => {
+    setPosterSize({ width: 0, height: 0 });
+    if (!loadingPoster) return;
+    let live = true;
+    RNImage.getSize(loadingPoster, (width, height) => {
+      if (live && width > 0 && height > 0) setPosterSize({ width, height });
+    }, () => {});
+    return () => { live = false; };
+  }, [loadingPoster]);
+  const overlayVideoSize = videoSize.width > 0 && videoSize.height > 0 ? videoSize : posterSize;
+
   // Determine status overlay type
   const overlayStatus = useMemo(() => {
     // No answer yet, or every read so far failed: still connecting, never Offline.
@@ -3180,7 +3211,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           <LiveOverlayLayer
             streamId={streamId}
             overlay={streamOverlay}
-            videoSize={videoSize}
+            videoSize={overlayVideoSize}
             cover={coverPortrait}
             initialViewers={liveViewers ?? 0}
             chatMessages={liveChat.messages}
@@ -3189,7 +3220,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           />
         ) : null}
         {streamOverlay && streamOverlay.version > 0 && streamOverlay.renderIn === "app" && streamId && isPlayingReplay ? (
-          <ReplayOverlayLayer streamId={streamId} overlay={streamOverlay} videoSize={videoSize} positionRef={replayPositionRef} />
+          <ReplayOverlayLayer streamId={streamId} overlay={streamOverlay} videoSize={overlayVideoSize} positionRef={replayPositionRef} />
         ) : null}
 
         {/* Tip Animations Overlay — the built-in one, unless the creator's
