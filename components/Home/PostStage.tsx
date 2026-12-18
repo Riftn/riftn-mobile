@@ -1,11 +1,11 @@
 import React, { memo, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Animated, I18nManager, Image, Keyboard, Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Animated, I18nManager, Image, Keyboard, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import Avatar from "../common/Avatar";
 import Icon from "../ui/Icon";
 import type { IconName } from "../ui/Icon";
-import IosGlassPill from "../ui/IosGlassPill";
+import { MediaControlIcon } from "../common/MediaControlGlyph";
 import { getBadgeOpticalStyle } from "../../libs/misc";
 import { openBadgeShowcase, tierForBadgeImage } from "../../libs/badgeShowcase";
 import { formatCompactNumber } from "../../libs/numbers.util";
@@ -13,14 +13,10 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { MONO_TEXT } from "../../theme/skins";
 import { prefetchUserProfile } from "../../hooks/useUserProfileData";
 
-/** Glass squares: rounded rectangles, never circles. */
+/** Corner controls: bare glyphs over the media, quiet squares on a theme surface. */
 export const STAGE_SQUARE = 40;
 export const STAGE_SQUARE_RADIUS = 10;
 
-// Android has no safe backdrop blur: a near-solid smoked square. Not an even
-// grey on purpose, so the theme pass leaves it alone over the picture.
-const ANDROID_SQUARE = "rgba(20,20,22,0.78)";
-const IOS_SQUARE_TINT = "rgba(0,0,0,0.16)";
 
 type GlassSquareProps = {
   icon: IconName;
@@ -35,7 +31,7 @@ type GlassSquareProps = {
 export function StageGlassSquare({ icon, label, onPress, plain, size = STAGE_SQUARE, flip }: GlassSquareProps) {
   const { skin } = useAppTheme();
   const radius = skin?.square ? 0 : STAGE_SQUARE_RADIUS;
-  const ios = Platform.OS === "ios" && !plain;
+  // Over the media it is a bare outlined glyph, no square behind it.
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -48,14 +44,11 @@ export function StageGlassSquare({ icon, label, onPress, plain, size = STAGE_SQU
         { width: size, height: size, borderRadius: radius },
         plain
           ? { backgroundColor: "rgba(255,255,255,0.06)", borderColor: "rgba(255,255,255,0.10)" }
-          : ios
-            ? { backgroundColor: "transparent", borderWidth: 0 }
-            : { backgroundColor: ANDROID_SQUARE, borderColor: "rgba(255,255,255,0.18)" },
+          : { backgroundColor: "transparent", borderWidth: 0 },
       ]}
     >
-      {ios ? <IosGlassPill tint={IOS_SQUARE_TINT} borderRadius={radius} /> : null}
       <View style={flip && I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}>
-        <Icon name={icon} size={20} color="#FFFFFF" />
+        {plain ? <Icon name={icon} size={20} color="#FFFFFF" /> : <MediaControlIcon name={icon} size={20} />}
       </View>
     </TouchableOpacity>
   );
@@ -102,7 +95,7 @@ export const PostStageBackIcon = memo(function PostStageBackIcon({ hidden }: { h
         style={[styles.backIconButton, { borderRadius: skin?.square ? 0 : STAGE_SQUARE_RADIUS }]}
       >
         <View style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}>
-          <Icon name="ArrowLeft" size={20} color="#FFFFFF" />
+          <MediaControlIcon name="ArrowLeft" size={20} />
         </View>
       </TouchableOpacity>
     </Animated.View>
@@ -243,7 +236,6 @@ const styles = StyleSheet.create({
     height: 36,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(0,0,0,0.28)",
   },
   square: { alignItems: "center", justifyContent: "center", borderWidth: 1, overflow: "hidden" },
   chromeOver: {
