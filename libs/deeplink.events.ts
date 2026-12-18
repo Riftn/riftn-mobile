@@ -100,3 +100,25 @@ export function emitStageDeepLink(link: StageDeepLink) {
     _pendingStageLink = link;
   }
 }
+
+/**
+ * A moment link tapped inside the app (a chat card, a link in a post). The
+ * moment opens straight over the page it was tapped on, so closing it goes
+ * back there. Routing it as a URL put Home up first and left the viewer
+ * sitting over Home. False when nothing is listening yet (signed out, cold
+ * start): the link then goes through the router as before.
+ */
+export type MomentLink = { id: string; reply?: boolean };
+
+let _momentHandler: ((link: MomentLink) => void) | null = null;
+
+/** Called from SharedMediaLink, which owns the moment checks. */
+export function setMomentLinkHandler(handler: ((link: MomentLink) => void) | null) {
+  _momentHandler = handler;
+}
+
+export function emitMomentLink(link: MomentLink): boolean {
+  if (!_momentHandler) return false;
+  _momentHandler(link);
+  return true;
+}
