@@ -124,7 +124,7 @@ function SlideLinkCard({ url, preview }: { url: string; preview: LinkPreviewData
           {!!preview.description && <Text numberOfLines={2} style={[styles.mutedSmall, { marginTop: 4 }]}>{preview.description}</Text>}
         </View>
       </Pressable>
-      <ChromePill label={t("shorts.openLink", { defaultValue: "Open link" })} onPress={() => openInApp(url)} />
+      <ChromePill full label={t("shorts.openLink", { defaultValue: "Open link" })} onPress={() => openInApp(url)} />
     </View>
   );
 }
@@ -313,9 +313,9 @@ function TextPoster({ still, height, sideRail, isActive, bgId, showBg = true }: 
 }
 
 /** A labelled button in the shorts top-row glass. */
-function ChromePill({ label, onPress }: { label: string; onPress: () => void }) {
+function ChromePill({ label, onPress, full }: { label: string; onPress: () => void; full?: boolean }) {
   return (
-    <Pressable onPress={onPress} hitSlop={6} style={styles.chromePill} className="dark-surface" accessibilityRole="button">
+    <Pressable onPress={onPress} hitSlop={6} style={[styles.chromePill, full && styles.chromePillFull]} className="dark-surface" accessibilityRole="button">
       <ChromeFill top radius={CHROME_RADIUS} />
       <Text style={styles.chromePillText}>{label}</Text>
     </Pressable>
@@ -383,6 +383,7 @@ const styles = StyleSheet.create({
   more: { alignSelf: "flex-start", marginTop: 4 },
   moreText: { fontSize: 12, opacity: 0.6, ...TEXT_SHADOW },
   chromePill: { height: CHROME_SIZE, borderRadius: CHROME_RADIUS, paddingHorizontal: 16, alignItems: "center", justifyContent: "center", alignSelf: "flex-start", overflow: "hidden" },
+  chromePillFull: { alignSelf: "stretch", height: 52, borderRadius: 10 },
   chromePillText: { color: "#fff", fontSize: 14, fontWeight: "600" },
   article: { backgroundColor: "#0a0a0d", justifyContent: "center", paddingHorizontal: EDGE, paddingTop: 84, paddingBottom: 170 },
   kicker: { color: "rgba(255,255,255,0.55)", fontSize: 12, fontWeight: "600", letterSpacing: 1.6, textTransform: "uppercase", marginBottom: 8 },
