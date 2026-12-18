@@ -8996,6 +8996,8 @@
     "searchToGift": "Bir gönderi arayın veya bir taneye bağlantı yapıştırın.",
     "noRecentPosts": "Son haftadan hiçbir şey yok. Daha eski her şey bir Second Wind alır.",
     "noOlderPosts": "Bir haftadan daha eski hiçbir şey yok. Daha yeni her şey bir Boost alır.",
+    "noRecentPosts14": "Son 14 güne ait bir şey yok. Daha eski gönderiler için Second Wind gerekir.",
+    "noOlderPosts14": "14 günden eski bir şey yok. Daha yeni gönderiler için Boost gerekir.",
     "noPostsFound": "Gönderi bulunamadı.",
     "anchorNeedsTheirThread": "Bir Anchor yorumunuzu başka birinin konusunun en üstünde tutar — kendi gönderinizde bir pin zaten ücretsizdir.",
     "noComments": "Henüz yorum yapmadınız.",

@@ -8138,6 +8138,8 @@
     "searchToGift": "Busca una publicación o pega un enlace a una.",
     "noRecentPosts": "Nada aquí de la última semana. Cualquier cosa más antigua necesita un Segundo Aire.",
     "noOlderPosts": "Nada aquí más antiguo que una semana. Cualquier cosa más nueva necesita un Impulso.",
+    "noRecentPosts14": "No hay nada de los últimos 14 días. Lo más antiguo necesita un Second Wind.",
+    "noOlderPosts14": "No hay nada con más de 14 días. Lo más reciente necesita un Boost.",
     "noPostsFound": "No se encontraron publicaciones.",
     "anchorNeedsTheirThread": "Un Ancla mantiene tu comentario en la parte superior del hilo de otra persona — en tu propia publicación ya hay un pin disponible.",
     "noComments": "Aún no has comentado.",
