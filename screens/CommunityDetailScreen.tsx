@@ -22,6 +22,7 @@ import { storageImageSource } from "../libs/cdnImage";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import ScreenHeader from "../components/ScreenHeader";
+import { useBackPress } from "../hooks/useBackPress";
 import { typingLine, useRoomTypers } from "../libs/community-typing";
 import CommunityFeedRoute from "../components/Communities/CommunityFeedRoute";
 import CommunityShareMenu from '../components/Communities/CommunityShareMenu';
@@ -179,6 +180,11 @@ const CommunityDetailScreen: React.FC = () => {
   useEffect(() => {
     if (kind !== "community" && !route.params?.tab) setTab("chat");
   }, [kind, route.params?.tab]);
+  // A group's or channel's info, members or media sit on top of its chat:
+  // Back returns to the chat instead of leaving for the Messages list.
+  const backToChat = !!community && kind !== "community" && tab !== "chat" && !isPublicChat;
+  const showChat = useCallback(() => setTab("chat"), []);
+  useBackPress(showChat, backToChat);
   const entryPrice = entryPriceOf(community);
   const { chainId } = useWeb3Provider();
   const dhbMeta = useMemo(
@@ -843,6 +849,7 @@ const CommunityDetailScreen: React.FC = () => {
       />
       <ScreenHeader
         title={kind === "group" ? community.name : t("communities.title")}
+        onBackPress={backToChat ? showChat : undefined}
         pillLine={kind === "group" && tab === "chat" ? (
           <TouchableOpacity
             onPress={() => setTab("about")}

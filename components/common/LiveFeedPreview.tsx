@@ -31,6 +31,7 @@ import { useLivePaused } from '../../hooks/useLivePaused';
 import { useLiveEnded } from '../../hooks/useLiveEnded';
 
 interface Props {
+  replay?: boolean;
   /** Only supplied for an on-air stream viewed by someone other than its host. */
   streamId?: string;
   streamStatus?: string;
@@ -74,7 +75,7 @@ function usablePoster(thumbnail?: string): string | undefined {
  * not the card is the one playing. Keeping it in a child that only exists
  * while `active` is the difference between one player and one per live card.
  */
-function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCount, onReplayAspect }: Pick<Props, 'url' | 'onPress' | 'streamId' | 'streamStatus' | 'isOwner' | 'onViewerCount' | 'onReplayAspect'>) {
+function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCount, onReplayAspect, replay }: Pick<Props, 'url' | 'onPress' | 'streamId' | 'streamStatus' | 'isOwner' | 'onViewerCount' | 'onReplayAspect' | 'replay'>) {
   const [firstFrame, setFirstFrame] = useState(false);
   const [waitingTooLong, setWaitingTooLong] = useState(false);
   const broadcastPaused = useLivePaused(streamId, streamStatus);
@@ -192,7 +193,7 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
         </View>
       )}
       {/* Any tap opens the live page, like a tap anywhere else on the card. */}
-      <Pressable accessibilityRole="button" accessibilityLabel={t("stages.liveNow")} style={StyleSheet.absoluteFill} onPress={(event) => {
+      <Pressable accessibilityRole="button" accessibilityLabel={replay ? t("stageCover.replay") : t("stages.liveNow")} style={StyleSheet.absoluteFill} onPress={(event) => {
         event.stopPropagation();
         onPress?.();
       }} />
@@ -228,7 +229,7 @@ function useScreenFocused(): boolean {
   return focused;
 }
 
-function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, streamId, streamStatus, isOwner, paused, onViewerCount, onReplayAspect }: Props) {
+function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, streamId, streamStatus, isOwner, paused, onViewerCount, onReplayAspect, replay }: Props) {
   const { t } = useTranslation();
   const poster = usablePoster(thumbnail);
   // A viewability tick can hand this slot to a card passing through a fling.
@@ -266,7 +267,7 @@ function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, stre
           feed of live posts mounted one per card — which is the shape that
           produced the OutOfMemoryError in ExoPlayerImplInternal. The poster
           below stays put, so an inactive card still shows the stream's frame. */}
-      {settled && !ended && <LivePlayer onReplayAspect={onReplayAspect} key={url} url={url} onPress={onPress} streamId={streamId} streamStatus={streamStatus} isOwner={isOwner} onViewerCount={onViewerCount} />}
+      {settled && !ended && <LivePlayer replay={replay} onReplayAspect={onReplayAspect} key={url} url={url} onPress={onPress} streamId={streamId} streamStatus={streamStatus} isOwner={isOwner} onViewerCount={onViewerCount} />}
       {ended && (
         <Pressable accessibilityRole="button" accessibilityLabel={t('liveViewer.streamEnded')} style={[StyleSheet.absoluteFill, styles.feedback]} onPress={(event) => {
           event.stopPropagation();

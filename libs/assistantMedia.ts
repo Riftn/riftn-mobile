@@ -46,7 +46,7 @@ export async function materialise(uri: string, kind: 'image' | 'video' | 'audio'
 
   const fallbackExt = kind === 'video' ? 'mp4' : kind === 'audio' ? 'mp3' : 'png';
   const ext = extensionFor(uri, fallbackExt);
-  const target = `${cacheRoot()}dehub_ai_${Date.now()}.${ext}`;
+  const target = `${cacheRoot()}riftn_${Date.now()}.${ext}`;
 
   if (uri.startsWith('data:')) {
     const base64 = uri.split(',')[1];
@@ -173,7 +173,7 @@ export async function shareAudio(uri: string): Promise<void> {
       const ext = (local.split('?')[0].match(/\.([a-z0-9]{2,4})$/i)?.[1] || 'mp3').toLowerCase();
       const target = await FileSystem.StorageAccessFramework.createFileAsync(
         permission.directoryUri,
-        `dehub_ai_${Date.now()}.${ext}`,
+        `riftn_ai_${Date.now()}.${ext}`,
         AUDIO_MIME_BY_EXT[ext] || 'audio/mpeg',
       );
       const base64 = await FileSystem.readAsStringAsync(local, {
