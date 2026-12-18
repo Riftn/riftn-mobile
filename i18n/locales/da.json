@@ -10537,6 +10537,7 @@
     "voiceCall": "Riftn-taleopkald",
     "videoCall": "Riftn videoopkald",
     "incoming": "Indgående opkald",
+    "incomingVideo": "Indgående videoopkald",
     "calling": "Ringer...",
     "connecting": "Opretter forbindelse...",
     "connected": "Forbundet",

@@ -22,6 +22,7 @@ const VoiceCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
     endCall,
     toggleMute,
     toggleSpeaker,
+    toggleCamera,
     isMinimized,
     setMinimized,
     peerScreenOn,
@@ -84,6 +85,10 @@ const VoiceCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
             active={isMuted}
             direct
           />
+          {/* Turn this into a video call, while it rings or once answered. */}
+          {isCallActive || isRinging ? (
+            <CallControl icon="Video" label={t("calls.camera")} onPress={toggleCamera} direct />
+          ) : null}
           {isCallActive ? <CallCaptionsControl /> : null}
         </CallDock>
         <CallControl
