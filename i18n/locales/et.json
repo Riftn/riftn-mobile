@@ -10534,6 +10534,7 @@
     "voiceCall": "Riftni häälkõne",
     "videoCall": "Riftni videokõne",
     "incoming": "Sissetulev kõne",
+    "incomingVideo": "Sissetulev videokõne",
     "calling": "Helistamine...",
     "connecting": "Ühendamine...",
     "connected": "Ühendatud",

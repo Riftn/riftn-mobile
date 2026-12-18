@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { getAccountSummaries, type AccountSummary } from "../../services/user.service";
+import { personHandle, personName, someone } from "../../libs/person-name";
+import { storage } from "../../libs/storage";
 
 export interface PeerIdentity {
   name: string;
@@ -8,9 +10,31 @@ export interface PeerIdentity {
 
 type Resolved = PeerIdentity & { address: string };
 
-function shorten(address: string): string {
-  return address ? `${address.slice(0, 6)}...${address.slice(-4)}` : "";
+/**
+ * Names seen on earlier calls, kept on the phone. A call that cold-starts the
+ * app (a push on the lock screen) used to show the caller's wallet address
+ * until the network answered, or for the whole call when it did not.
+ */
+const SAVED_KEY = "call-peer-names-v1";
+const SAVED_MAX = 200;
+function readSaved(): Record<string, PeerIdentity> {
+  try { return JSON.parse(storage.getString(SAVED_KEY) || "{}") as Record<string, PeerIdentity>; } catch { return {}; }
 }
+function save(address: string, identity: PeerIdentity): void {
+  try {
+    const saved = readSaved();
+    delete saved[address];
+    saved[address] = { name: identity.name, avatarUrl: identity.avatarUrl };
+    const keys = Object.keys(saved);
+    for (const key of keys.slice(0, Math.max(0, keys.length - SAVED_MAX))) delete saved[key];
+    storage.set(SAVED_KEY, JSON.stringify(saved));
+  } catch { /* the network answer still shows */ }
+}
+function savedIdentity(address: string): PeerIdentity | null {
+  const entry = address ? readSaved()[address] : undefined;
+  return entry?.name ? entry : null;
+}
+const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 // Answers are remembered for the session. One person is drawn in several
 // places at once (tile, stage, name chip, mini player) and town hall mounts the
@@ -43,19 +67,29 @@ function requestSummary(address: string): Promise<Map<string, AccountSummary>> {
   return batchRequest;
 }
 
+/** A failed lookup (a slow network as the app wakes for a call) is asked again twice. */
+async function summaryWithRetry(address: string): Promise<Map<string, AccountSummary>> {
+  for (let attempt = 0; ; attempt++) {
+    try { return await requestSummary(address); } catch (error) {
+      if (attempt >= 2) throw error;
+      await wait(1500 * (attempt + 1));
+    }
+  }
+}
+
 function resolvePeer(address: string): Promise<Resolved | null> {
   const running = inFlight.get(address);
   if (running) return running;
-  const request = requestSummary(address)
+  const request = summaryWithRetry(address)
     .then((byAddress): Resolved | null => {
       const summary = byAddress.get(address);
       if (!summary) return null;
-      const name = summary.username
-        ? `@${summary.username}`
-        : summary.displayName || shorten(address);
+      // Same rule as everywhere a person shows: name, then @handle, never the wallet.
+      const name = personName({ displayName: summary.displayName }, "") || personHandle(summary) || someone();
       const identity: Resolved = { address, name, avatarUrl: summary.avatarImageUrl === "default-avatar" ? null : summary.avatarImageUrl || null };
       known.delete(address);
       known.set(address, { identity, at: Date.now() });
+      save(address, identity);
       if (known.size > KNOWN_MAX) {
         const oldest = known.keys().next();
         if (!oldest.done) known.delete(oldest.value);
@@ -73,8 +107,8 @@ function resolvePeer(address: string): Promise<Resolved | null> {
  * The call screens used to carry a `// TODO: fetch username` and showed a
  * truncated wallet address for the whole call. `/account_info/batch` needs no
  * auth and takes one address happily, so there is no reason to answer a ringing
- * phone with `0x1234...abcd`. The shortened address stays as the fallback while
- * the request is in flight and if it fails.
+ * phone with `0x1234...abcd`. While it is in flight the name from an earlier
+ * call shows, or "Someone"; never the wallet address.
  */
 export function usePeerIdentity(peerAddress: string): PeerIdentity {
   const address = peerAddress.toLowerCase();
@@ -101,7 +135,7 @@ export function usePeerIdentity(peerAddress: string): PeerIdentity {
   }, [address]);
 
   if (identity?.address === address) return identity;
-  return known.get(address)?.identity ?? { name: shorten(peerAddress), avatarUrl: null };
+  return known.get(address)?.identity ?? savedIdentity(address) ?? { name: someone(), avatarUrl: null };
 }
 
 export default usePeerIdentity;
