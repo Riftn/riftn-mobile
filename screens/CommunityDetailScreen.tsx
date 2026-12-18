@@ -80,6 +80,7 @@ import GroupCallButtons from "../components/Call/GroupCallButtons";
 import CatchUpSheet, { CATCH_UP_ICON, runCatchUp } from "../components/Communities/CatchUpSheet";
 import LiveChatSearch, { rememberChatSearch, useChatSearch, type ChatSearchPerson, type ChatSearchSource } from "../components/LiveChat/LiveChatSearch";
 import { searchCommunityChat } from "../services/community-chat-search";
+import { SEARCH_FILTERS } from "../libs/community-search-filters";
 import { communityKindOf, confirmEntry, entryPriceOf, entryStatus, isPublicChatCommunity } from "../libs/community-kinds";
 import { useWeb3Provider, useERC20Contract } from "../hooks/use-web3";
 import { writeContractAA } from "../libs/aa.write";
@@ -1098,6 +1099,7 @@ const CommunityDetailScreen: React.FC = () => {
       )}
       {searchOpen && tab === "chat" ? (
         <LiveChatSearch
+          filters={SEARCH_FILTERS}
           text={searchText}
           person={searchPerson}
           search={chatSearch}
