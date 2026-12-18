@@ -639,6 +639,10 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
   const [showMini, setShowMini] = useState(false);
   const [composerHeight, setComposerHeight] = useState(0);
   const [pastComments, setPastComments] = useState(false);
+  // The reader is down in the comments (a notification lands here, or they
+  // scrolled): the post's own comment button is off screen, so the box comes
+  // up to let them add one without scrolling back.
+  const [inComments, setInComments] = useState(false);
   const composerSlide = useRef(new Animated.Value(0)).current;
   // "More posts" under the comments is up to seven feed cards. They are drawn
   // as the reader nears them, not all at once behind a post that just opened.
@@ -648,6 +652,8 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
     if (g.viewport && g.content) {
       morePostsGate.set(g.content - listBottomPadding < g.y + g.viewport * (1 + MORE_POSTS_AHEAD));
     }
+    const within = g.viewport > 0 && tabRowY.current > 0 && g.y + g.viewport * 0.5 > tabRowY.current;
+    setInComments((prev) => (prev === within ? prev : within));
     if (!g.continuation || !g.viewport) return;
     const sectionTop = g.content - listBottomPadding - g.continuation;
     // Past the comments once "More posts" fills the lower half of the screen.
@@ -1963,7 +1969,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
   // to" with the name glued on after it only reads right in languages that put
   // the name last.
   // Stays up whenever the reader is mid-comment, wherever they have scrolled.
-  const hideComposer = (pastComments || !composerAsked)
+  const hideComposer = (pastComments || (!composerAsked && !inComments))
     && inputLift === 0 && !replyTo && !editingComment
     && !mediaAttachment && !recorder.isRecording && !emojiPickerVisible && !gifPickerVisible;
   useEffect(() => {
