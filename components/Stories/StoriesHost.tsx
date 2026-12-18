@@ -13,7 +13,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { Modal, Platform } from "react-native";
 import { CommonActions, NavigationContainerRefContext, StackActions } from "@react-navigation/native";
 import { subscribe, useSnapshot } from "valtio";
-import { closeStoryCreator, closeStoryViewer, storiesState } from "../../store/stories.store";
+import { closeStoryCreator, closeStoryViewer, requestCloseStoryCreator, storiesState } from "../../store/stories.store";
 import type { MadeFilter } from "../../services/made-filters.service";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import StoryCreator from "./StoryCreator";
@@ -128,10 +128,10 @@ export default function StoriesHost() {
       animationType={creator && !creator.remixSource && creator.postTokenId == null ? "slide" : "fade"}
       presentationStyle="fullScreen"
       statusBarTranslucent
-      onRequestClose={closeStoryCreator}
+      onRequestClose={requestCloseStoryCreator}
     >
       {creator ? (
-        <StoryCreator onClose={closeStoryCreator} remixSource={creator.remixSource} postTokenId={creator.postTokenId} filter={creator.filter as MadeFilter | undefined} />
+        <StoryCreator onClose={closeStoryCreator} remixSource={creator.remixSource} postTokenId={creator.postTokenId} postImageIndex={creator.postImageIndex} filter={creator.filter as MadeFilter | undefined} />
       ) : null}
     </Modal>
   );

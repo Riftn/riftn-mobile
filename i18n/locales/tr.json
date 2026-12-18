@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Bu an silinsin mi?",
+    "days": "Gün",
+    "hours": "Saat"
+  },
   "hq": {
     "enter": "Merkeze gir",
     "prompt": "Ekip için bir değişiklik tarif edin…",
