@@ -1,6 +1,6 @@
 import { ensureWalletSession } from '../libs/wallet-session';
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
-import { Platform, PermissionsAndroid, AppState } from "react-native";
+import { Platform, PermissionsAndroid, AppState, DeviceEventEmitter } from "react-native";
 import createAgoraRtcEngine, {
   type IRtcEngine, type IRtcEngineEventHandler, type VideoCanvas,
   VideoSourceType, LocalVideoStreamState, RenderModeType, ChannelProfileType, ClientRoleType, RawAudioFrameOpModeType,
@@ -152,7 +152,15 @@ type CallMedia = {
   screenVideoOn?: boolean;
   /** Screens shared into a group call with a picture right now, oldest first. */
   screens?: number[];
+  /** This side sends its camera into the room (a video call, or a voice call someone turned video on in). */
+  cameraPublished?: boolean;
+  /** The other person dropped off the network; the call waits this long for them to come back. */
+  peerLostTimer?: ReturnType<typeof setTimeout> | null;
 };
+/** Sent by the push layer when an incoming call push lands while the app is open. */
+export const CALL_RING_NUDGE = "riftn-call-ring";
+/** How long a 1:1 call waits for the other person after their connection drops. */
+const PEER_LOST_GRACE_MS = 30_000;
 /** The starter's own side of a group call has no row of its own. */
 const isSessionId = (id: string) => id !== "pending" && !id.startsWith("group:");
 /**
@@ -283,6 +291,8 @@ export function useCall(): UseCallReturn {
     media.closed = true;
     if (media.modTimer) clearInterval(media.modTimer);
     media.modTimer = null;
+    if (media.peerLostTimer) clearTimeout(media.peerLostTimer);
+    media.peerLostTimer = null;
     try { media.releasePresence?.(); } catch (error) { log.warn("Group presence release failed", error); }
     media.releasePresence = null;
     media.remotes.clear();
@@ -509,6 +519,9 @@ export function useCall(): UseCallReturn {
       revokeAllFeedVideo(); revokeAudioFocus();
       const engine = createAgoraRtcEngine();
       /** Somebody is on the other end: the call is live and its clock starts. */
+      /** Last video state per remote uid, so a recovery from a frozen frame is not treated as a new picture. */
+      const videoStates = new Map<number, number>();
+      const joinedUid = groupId ? ownUid : token.uid ?? 0;
       const markLive = () => {
         clearTimeouts();
         publishCall({ ...currentCallRef.current!, status: "connected" });
@@ -634,6 +647,8 @@ export function useCall(): UseCallReturn {
             }
             return;
           }
+          // Back after a network drop: the call carries on.
+          if (media?.peerLostTimer) { clearTimeout(media.peerLostTimer); media.peerLostTimer = null; setIsReconnecting(false); }
           setRemoteUid(uid);
           markLive();
         },
@@ -652,21 +667,68 @@ export function useCall(): UseCallReturn {
             if (state === 2) setPeerScreenEpoch(n => n + 1);
             return;
           }
+          const before = videoStates.get(uid);
+          videoStates.set(uid, state);
           if (state !== 2) return;
+          // The other person turned their camera on in a voice call: show it as a video call.
+          const live = currentCallRef.current;
+          if (live && live.call_type === "audio" && !live.group_id) publishCall({ ...live, call_type: "video" });
+          // Redraw only when frames start after a stop. Coming back from a
+          // frozen frame (3) needs nothing, and remounting the surface then is
+          // what made the picture blink and stall on a good connection.
+          if (before === 3 || before === 2) return;
           setRemoteVideoEpoch(n => n + 1);
         },
-        onUserOffline: (_connection, uid) => {
+        onUserOffline: (_connection, uid, reason) => {
           if (!current()) return;
           if (ownScreen(uid)) return;
           if (peerScreen(uid)) { setPeerScreenOn(false); setPeerScreenUid(null); return; }
+          videoStates.delete(uid);
+          // Dropped (1) is their network, not a hang-up: give them time to come
+          // back before ending. A hang-up also arrives as an "ended" ping.
+          if (Number(reason) === 1 && media && !media.closed && startedAtRef.current != null) {
+            setIsReconnecting(true);
+            if (media.peerLostTimer) clearTimeout(media.peerLostTimer);
+            const owned = media;
+            owned.peerLostTimer = setTimeout(() => {
+              owned.peerLostTimer = null;
+              if (current() && !owned.closed) void endCall();
+            }, PEER_LOST_GRACE_MS);
+            return;
+          }
           void endCall();
         },
       };
       const joinedBefore = handler.onJoinChannelSuccess;
       handler.onJoinChannelSuccess = (connection, elapsed) => {
         joinedBefore?.(connection, elapsed);
-        if (current() && media && !media.closed) setChannelJoined(true);
+        if (!current() || !media || media.closed) return;
+        setChannelJoined(true);
+        // The speaker switch only takes once the engine is in the channel, so
+        // a choice made while it rang is applied now.
+        try { media.engine.setEnableSpeakerphone(speakerRef.current); } catch (error) { log.warn("Speaker route failed", error); }
       };
+      // The route the phone actually plays through (a headset or Bluetooth
+      // takes over from the speaker), so the Speaker button shows the truth
+      // and the next tap switches from where the sound really is.
+      handler.onAudioRoutingChanged = (routing) => {
+        if (!current() || !media || media.closed) return;
+        const code = Number(routing);
+        if (code < 0) return;
+        const on = code === 3 || code === 4;
+        speakerRef.current = on;
+        setIsSpeakerOn(on);
+      };
+      // Call credentials last a day; a longer call renews them instead of dropping.
+      const renew = () => {
+        if (!current() || !media || media.closed) return;
+        const owned = media;
+        fetchAgoraToken(channelName, "publisher", groupId ? ownUid : joinedUid, userAddress)
+          .then(next => { if (!owned.closed && next?.token) owned.engine.renewToken(next.token); })
+          .catch(error => log.warn("Call token renewal failed", error));
+      };
+      handler.onTokenPrivilegeWillExpire = () => renew();
+      handler.onRequestToken = () => renew();
       // Agora rejoins by itself after a network drop; say so instead of
       // freezing silently, and end the call if it gives up for good.
       handler.onConnectionStateChanged = (_connection, state) => {
@@ -675,7 +737,7 @@ export function useCall(): UseCallReturn {
         setIsReconnecting(code === 4);
         if (code === 5) { log.warn("Call connection failed"); void endCall(); }
       };
-      media = { engine, handler, closed: false, remotes: new Map(), releasePresence: null };
+      media = { engine, handler, closed: false, remotes: new Map(), releasePresence: null, cameraPublished: call.call_type === "video" };
       mediaRef.current = media;
       const initialized = engine.initialize({ appId: token.appId });
       if (initialized < 0) throw new Error(`Call initialization failed: ${initialized}`);
@@ -696,6 +758,8 @@ export function useCall(): UseCallReturn {
         await new Promise(resolve => setTimeout(resolve, 300));
         if (!current() || media.closed) { disposeMedia(media); return false; }
         engine.enableVideo();
+        // Turning video on moves the default route to the speaker; keep the person's choice.
+        engine.setDefaultAudioRouteToSpeakerphone(speakerRef.current);
         engine.enableLocalVideo(true);
         engine.startPreview();
         engine.muteLocalVideoStream(false);
@@ -713,15 +777,25 @@ export function useCall(): UseCallReturn {
         // The background picked on an earlier call comes back on its own.
         if (supported && callBackgroundRef.current?.id !== "none" && !applyBackground(engine)) setCallBackgroundSupported(false);
       }
+      if (!groupId && call.call_type !== "video") {
+        // A voice call can turn into a video call (either side taps Camera):
+        // receive video from the start, camera off until asked.
+        try {
+          engine.enableLocalVideo(false);
+          engine.enableVideo();
+          engine.enableLocalVideo(false);
+          engine.setDefaultAudioRouteToSpeakerphone(speakerRef.current);
+        } catch (error) { log.warn("Voice call video receive failed", error); }
+      }
       if (!current() || media.closed) { disposeMedia(media); return false; }
       // Joining with publication off guarantees that a pre-muted direct call
       // cannot send audio before the SDK has entered the channel.
       media.microphonePublicationPaused = !groupId && mutedRef.current;
       engine.muteLocalAudioStream(modMutedRef.current || mutedRef.current);
       media.channelJoining = true;
-      const joined = engine.joinChannel(token.token, channelName, groupId ? ownUid : token.uid ?? 0, {
+      const joined = engine.joinChannel(token.token, channelName, joinedUid, {
         publishMicrophoneTrack: !media.microphonePublicationPaused, publishCameraTrack: call.call_type === "video",
-        autoSubscribeAudio: true, autoSubscribeVideo: call.call_type === "video",
+        autoSubscribeAudio: true, autoSubscribeVideo: call.call_type === "video" || !groupId,
       });
       if (joined < 0) throw new Error(`Call join failed: ${joined}`);
       if (groupId && userAddress) {
@@ -813,17 +887,29 @@ export function useCall(): UseCallReturn {
 
   useEffect(() => {
     if (!userAddress) return;
+    // While the live channel is not connected, a ring would only show on the
+    // next slow check: look much more often until it is.
+    let live = false;
+    let ticks = 0;
     const channel = supabase.channel(`call:${userAddress}`, { config: { private: true } })
       .on("broadcast", { event: "call" }, message => {
         const ping = message.payload as Pick<CallSession, "id" | "status"> | undefined;
         if (ping?.status === "ringing") void checkForRing(true);
         else if (ping?.status === "ended" && ping.id === currentCallRef.current?.id) remoteClosedRef.current();
-      }).subscribe(status => { if (status === "SUBSCRIBED") void checkForRing(); });
+      }).subscribe(status => {
+        live = status === "SUBSCRIBED";
+        if (live) void checkForRing();
+      });
     const poll = () => { if (AppState.currentState === "active") void checkForRing(); };
-    const interval = setInterval(poll, 60_000);
+    const interval = setInterval(() => {
+      ticks += 1;
+      if (!live || ticks % 6 === 0) poll();
+    }, 10_000);
     const app = AppState.addEventListener("change", state => { if (state === "active") poll(); });
+    // The call push landed while the app is open: look now, not on the next check.
+    const nudge = DeviceEventEmitter?.addListener?.(CALL_RING_NUDGE, () => { void checkForRing(true); });
     poll();
-    return () => { clearInterval(interval); app.remove(); void supabase.removeChannel(channel); };
+    return () => { clearInterval(interval); app.remove(); nudge?.remove(); void supabase.removeChannel(channel); };
   }, [userAddress, checkForRing]);
   useEffect(() => {
     publishCall(null);
@@ -1010,6 +1096,7 @@ export function useCall(): UseCallReturn {
     } finally { if (generationRef.current === generation) joiningRef.current = false; }
   }, [callClient, clearTimeouts, publishCall, joinChannel, endCall, finishCall, armGroupTimeout]);
 
+  const pendingAnswerRef = useRef<string | null>(null);
   const acceptRef = useRef(acceptCall);
   acceptRef.current = acceptCall;
   const acceptCallById = useCallback(async (sessionId: string) => {
@@ -1018,7 +1105,10 @@ export function useCall(): UseCallReturn {
       if (existing.status === "ringing") await acceptRef.current();
       return;
     }
-    if (existing || !userAddress) return;
+    if (existing) return;
+    // Answered on the lock screen before the account finished loading: answer
+    // as soon as it has, instead of dropping the tap.
+    if (!userAddress) { pendingAnswerRef.current = sessionId; return; }
     try {
       const { data } = await callClient.from("call_sessions").select("id,caller_address,recipient_address,status,call_type,created_at,group_id,group_name")
         .eq("id", sessionId).eq("recipient_address", userAddress).maybeSingle();
@@ -1035,6 +1125,12 @@ export function useCall(): UseCallReturn {
       log.warn("Answer from call screen failed", error);
     }
   }, [userAddress, callClient, publishCall, dismissCallSummary]);
+  useEffect(() => {
+    const pending = pendingAnswerRef.current;
+    if (!userAddress || !pending) return;
+    pendingAnswerRef.current = null;
+    void acceptCallById(pending);
+  }, [userAddress, acceptCallById]);
   const declineCallById = useCallback(async (sessionId: string) => {
     if (currentCallRef.current?.id === sessionId) { await finishCall(); return; }
     if (!userAddress) return;
@@ -1102,9 +1198,10 @@ export function useCall(): UseCallReturn {
     }
     setIsSpeakerOn(speakerRef.current);
   }, []);
-  const toggleCamera = useCallback(() => {
-    const engine = mediaRef.current?.engine;
-    if (!engine) return;
+  const toggleCamera = useCallback(async () => {
+    const media = mediaRef.current;
+    const engine = media?.engine;
+    if (!media || !engine || media.closed) return;
     const on = !camOnRef.current;
     const presence = groupPresenceRef.current;
     // A group call with every camera slot taken: say why instead of doing nothing.
@@ -1114,12 +1211,33 @@ export function useCall(): UseCallReturn {
       });
       return;
     }
-    if (on) { engine.enableVideo(); engine.enableLocalVideo(true); engine.startPreview(); engine.muteLocalVideoStream(false); }
-    else { engine.muteLocalVideoStream(true); engine.stopPreview(); }
+    const upgrading = on && !media.cameraPublished && !currentCallRef.current?.group_id;
+    if (upgrading && Platform.OS === "android") {
+      // A voice call never asked for the camera.
+      const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA).catch(() => null);
+      if (granted !== PermissionsAndroid.RESULTS.GRANTED || mediaRef.current !== media || media.closed) return;
+    }
+    try {
+      if (on) {
+        engine.enableVideo(); engine.enableLocalVideo(true); engine.startPreview(); engine.muteLocalVideoStream(false);
+        if (upgrading) {
+          // A voice call turning into a video call: start sending the camera.
+          media.cameraPublished = true;
+          engine.updateChannelMediaOptions({ publishCameraTrack: true, autoSubscribeVideo: true });
+          engine.setDefaultAudioRouteToSpeakerphone(speakerRef.current);
+          const live = currentCallRef.current;
+          if (live && live.call_type === "audio" && !live.group_id) publishCall({ ...live, call_type: "video" });
+        }
+      }
+      else { engine.muteLocalVideoStream(true); engine.stopPreview(); }
+    } catch (error) {
+      log.warn("Camera toggle failed", error);
+      return;
+    }
     camOnRef.current = on;
     setIsCameraOff(!on);
     if (presence) updateGroupCallPresence(presence.groupId, { uid: presence.uid, wallet: presence.wallet, type: presence.type, cam: on });
-  }, []);
+  }, [publishCall]);
   const switchCamera = useCallback(() => { mediaRef.current?.engine.switchCamera(); }, []);
   const setCallBackground = useCallback((id: CallBackgroundId, photo?: string | null) => {
     const nextPhoto = id === "photo" ? photo ?? loadCallBackgroundPhoto() : null;
