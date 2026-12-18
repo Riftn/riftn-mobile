@@ -41,6 +41,7 @@ import {
   TOTAL_FRACTIONS,
   useFractionListings,
   type FractionListing,
+  fractionTradeAddresses,
 } from "../hooks/useFractionMarket";
 import { useUser } from "../context/AuthContext";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
@@ -183,7 +184,7 @@ export default function PostInfoScreen() {
     retry: 0,
     queryFn: () =>
       Promise.race([
-        getTokenHolders(tokenId!, chainId),
+        fractionTradeAddresses(tokenId!).then((traders) => getTokenHolders(tokenId!, chainId, [post?.minter, ...traders])),
         new Promise<never>((_, reject) => setTimeout(() => reject(new Error("holders timeout")), 10_000)),
       ]),
   });

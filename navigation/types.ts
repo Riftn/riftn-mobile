@@ -315,6 +315,7 @@ export type AppStackParamList = {
   /** `moveLine` + `topic`: a Public Chat moderator starting a debate from that chat line. */
   [ScreenNames.Debates]: { debate?: string; moveLine?: string; topic?: string } | undefined;
   [ScreenNames.Moderation]: { tab?: string } | undefined;
+  [ScreenNames.Jackpot]: undefined;
   [ScreenNames.NftMarketPro]: { c?: string; tab?: string } | undefined;
   [ScreenNames.Spend]: { game?: string } | undefined;
   [ScreenNames.Chestard]: undefined;
