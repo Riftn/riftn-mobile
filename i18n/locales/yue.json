@@ -10546,6 +10546,7 @@
     "voiceCall": "Riftn 語音通話",
     "videoCall": "Riftn 視像通話",
     "incoming": "來電",
+    "incomingVideo": "視像來電",
     "calling": "打緊電話 ...",
     "connecting": "連接緊 ...",
     "connected": "連接咗",
