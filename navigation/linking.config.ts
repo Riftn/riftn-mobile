@@ -347,7 +347,7 @@ export const DeepLinkPaths = {
   ARCADE_GRATITUDE: 'arcade/gratitude',
   DEBATES: 'debates',
   MODERATION: 'moderation',
-  JACKPOT: 'jackpot',
+  JACKPOT: 'christmasjackpot',
   NFT_MARKET_PRO: 'nftmarket',
   ARCADE_SPEND: 'arcade/spend',
   ARCADE_CHESTARD: 'arcade/chestard',
@@ -486,6 +486,8 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           [ScreenNames.Feedback]: 'feedback',
           // riftn.com/feedbuilder (was /prompt; folded in below).
           [ScreenNames.Prompt]: 'feedbuilder',
+          [ScreenNames.Advertise]: 'advertise',
+          [ScreenNames.Ads]: 'ads',
           [ScreenNames.Compare]: 'compare',
           [ScreenNames.Planned]: 'app/planned',
           // dehub.io/live-studio — the same page on the web.
@@ -812,6 +814,16 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     if (appSegs.length === 1 && ['wallet', 'buy', 'stake'].includes(appSegs[0])) {
       return orOpenOnWeb(getStateFromPath(`/app/wallet?initialTab=${appSegs[0]}`, options));
     }
+    if (appSegs.length === 1 && (appSegs[0] === 'advertise' || appSegs[0] === 'ads')) {
+      if (!DIGITAL_PURCHASES_ENABLED) {
+        if (segments[0] === 'app') return orOpenOnWeb(undefined);
+        if (iosWebPurchaseLinkAllowed()) {
+          void RNLinking.openURL('https://' + UNIVERSAL_LINK_DOMAINS[0] + '/' + pathOnly + (queryString ? '?' + queryString : ''));
+        }
+        return homeState();
+      }
+      return orOpenOnWeb(getStateFromPath('/' + appSegs[0] + (queryString ? '?' + queryString : ''), options));
+    }
     // The Feed Builder lived at /prompt; both, with or without /app, open it.
     if (['prompt', 'feedbuilder'].includes(appSegs[0]) && appSegs.length === 1) {
       return orOpenOnWeb(getStateFromPath(`/feedbuilder${queryString ? `?${queryString}` : ''}`, options));
@@ -880,7 +892,11 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     // The same the other way round: these routes are declared at the bare path
     // web canonicalises onto, so the /app spelling a link copied from the
     // address bar can still carry is folded back onto them.
-    const BARE_ROUTED = new Set(['usernames', 'accounts', 'packs', 'feedback', 'compare', 'nfts']);
+    // Older invitations used /app/jackpot. The bare /jackpot belongs to a player.
+    if (segments.length === 2 && segments[0] === 'app' && segments[1] === 'jackpot') {
+      return getStateFromPath(`/${DeepLinkPaths.JACKPOT}${queryString ? `?${queryString}` : ''}`, options);
+    }
+    const BARE_ROUTED = new Set(['usernames', 'accounts', 'packs', 'feedback', 'compare', 'nfts', DeepLinkPaths.JACKPOT]);
     if (segments[0] === 'app' && BARE_ROUTED.has(segments[1])) {
       const newPath = `/${segments.slice(1).join('/')}${queryString ? `?${queryString}` : ''}`;
       logger.info('/app section rewritten onto its bare route', { from: path, to: newPath });

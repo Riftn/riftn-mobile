@@ -344,6 +344,10 @@ function AppNavigatorContent() {
           name={ScreenNames.BookPublish}
           getComponent={() => deferredScreen('../screens/BookPublishScreen#default', () => require("../screens/BookPublishScreen").default)}
         />
+        <Stack.Screen
+          name={ScreenNames.Advertise}
+          getComponent={() => storefrontRoute(deferredScreen('../screens/AdvertiseScreen#default', () => require('../screens/AdvertiseScreen').default), '/advertise')}
+        />
         <Stack.Screen name={ScreenNames.Compare} getComponent={() => storefrontRoute(deferredScreen('../screens/CompareScreen#default', () => require('../screens/CompareScreen').default), "/compare")} />
         <Stack.Screen
           name={ScreenNames.Guide}
@@ -452,7 +456,7 @@ function AppNavigatorContent() {
           name={ScreenNames.Moderation}
           getComponent={() => deferredScreen('../screens/ModerationScreen#default', () => require("../screens/ModerationScreen").default)}
         />
-        {/* riftn.com/jackpot: the Christmas Jackpot (countdown, tree, draw, proof). */}
+        {/* riftn.com/christmasjackpot: the Christmas Jackpot (countdown, tree, draw, proof). */}
         <Stack.Screen
           name={ScreenNames.Jackpot}
           getComponent={() => deferredScreen('../screens/JackpotScreen#default', () => require("../screens/JackpotScreen").default)}

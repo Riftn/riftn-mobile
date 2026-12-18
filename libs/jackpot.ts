@@ -1,5 +1,5 @@
 /**
- * The Christmas Jackpot (riftn.com/jackpot, the Jackpot screen). API:
+ * The Christmas Jackpot (riftn.com/christmasjackpot, the Jackpot screen). API:
  * riftn-backend src/jackpot. Same as web src/lib/jackpot.ts: the server owns
  * the clock, the list and the draw; this file reads it, enters, and redoes the
  * published draw maths so anyone can check it.
