@@ -33,6 +33,8 @@ it("uses the same media summary on both profile entry points", () => {
   expect(source("components/Communities/PinnedCommunities.tsx")).toContain("!media && renderHeader");
   const summary = source("components/Profile/MediaProfileSummary.tsx");
   expect(summary).toContain("{identity}{counts}");
+  expect(summary).toContain("scroller && !expanded ? 56 : 16");
+  expect(summary).toContain("paddingTop: top.value");
   expect(summary.split(") : (")[0]).toMatch(/\{bio\}\s*\{more\}/);
   expect(source("components/Shorts/ShortsTimeLabel.tsx")).toContain("left: 0");
   expect(summary).toContain("open={expanded}><View style={{ paddingTop: 8 }}>{pins}");

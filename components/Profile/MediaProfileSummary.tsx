@@ -1,4 +1,5 @@
 import React from "react";
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import ProfileReveal from "./ProfileReveal";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -25,6 +26,17 @@ export default function MediaProfileSummary(props: Props) {
   const { t } = useTranslation();
   const { scroller, avatar, identity, actions, bio, following, followers, likes, expanded, toggle } = props;
   const pins = React.useContext(ProfilePins);
+  const reduced = useReducedMotion();
+  // Only a collapsed profile needs clearance for the floating header buttons.
+  const inset = scroller && !expanded ? 56 : 16;
+  const top = useSharedValue(inset);
+  React.useLayoutEffect(() => {
+    top.value = reduced ? inset : withTiming(inset, {
+      duration: expanded ? 290 : 230,
+      easing: Easing.bezier(0.22, 0.75, 0.22, 1),
+    });
+  }, [top, inset, expanded, reduced]);
+  const spacing = useAnimatedStyle(() => ({ paddingTop: top.value }));
   const stat = (label: string, value?: number, onPress?: () => void) => value == null ? null : (
     <Pressable disabled={!onPress} onPress={onPress} style={[styles.stat, scroller && styles.compactStat]}>
       <Text style={styles.value}>{formatCount(value)}</Text>
@@ -45,7 +57,7 @@ export default function MediaProfileSummary(props: Props) {
     </Pressable>
   );
   return (
-    <View style={[styles.root, scroller && styles.compact]}>
+    <Animated.View style={[styles.root, scroller && styles.compact, spacing]}>
       {scroller ? (
         <>
           <View style={styles.channel}>
@@ -70,13 +82,13 @@ export default function MediaProfileSummary(props: Props) {
           <ProfileReveal enabled open={expanded}><View style={{ paddingTop: 8 }}>{pins}</View></ProfileReveal>
         </View>
       )}
-    </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { paddingHorizontal: 16, paddingTop: 16, gap: 8 },
-  compact: { paddingTop: 56, paddingBottom: 8 },
+  compact: { paddingBottom: 4 },
   channel: { flexDirection: "row", alignItems: "center", gap: 16 },
   info: { flex: 1, minWidth: 0 },
   stats: { flexDirection: "row", gap: 12, paddingVertical: 4 },
@@ -85,5 +97,5 @@ const styles = StyleSheet.create({
   stat: { alignItems: "center", justifyContent: "center", minHeight: 44, flexShrink: 1, paddingHorizontal: 8 },
   value: { fontWeight: "700", fontSize: 17, color: "#fff" },
   caption: { fontSize: 13, color: "#aaaab2", marginTop: 1 },
-  more: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, minHeight: 36 },
+  more: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, minHeight: 44 },
 });
