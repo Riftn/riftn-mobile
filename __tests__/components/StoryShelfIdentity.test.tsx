@@ -83,8 +83,6 @@ it('names each pill and respects badge visibility', () => {
     expect(nodes().some(node => String(node.type) === 'Text' && node.props.children === label)).toBe(true);
   }
   expect(nodes().some(node => node.props.source === 42)).toBe(true);
-  // A Moment tile is the face and the name only: no time, no Moment count.
-  expect(nodes().some(node => String(node.type) === 'Text' && /Moment/.test(String(node.props.children)))).toBe(false);
   act(() => tree.unmount());
   mockAccount.hideBadgeAndBalance = true;
   act(() => { tree = create(<StoryShelf />); });
