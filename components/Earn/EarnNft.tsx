@@ -23,6 +23,8 @@ type T = ReturnType<typeof useTranslation>["t"];
 /** "Join Dog lovers to earn it", or "Like this post…" when you are already on it. */
 export function earnHowLine(t: T, e: Pick<EarnNft, "action" | "targetName">, here = false): string {
   const name = here ? "" : e.targetName;
+  if (e.action === "jackpot_win") return t("earnNft.howJackpotWin", { name: e.targetName, defaultValue: "Won {{name}}" });
+  if (e.action === "jackpot_entry") return t("earnNft.howJackpotEntry", { name: e.targetName, defaultValue: "Played {{name}}" });
   if (e.action === "join_community") {
     return name
       ? t("earnNft.howJoinNamed", { name, defaultValue: "Join {{name}} to earn it" })

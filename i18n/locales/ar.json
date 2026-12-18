@@ -1,6 +1,10 @@
 {
   "wholeSale": {"wonToast": "أصبح لك. أمام البائع 48 ساعة لإرسال 1,000 جزء.", "bidToast": "تمت المزايدة: {{amount}} توكن", "bidFailed": "تعذرت المزايدة", "cancelled": "أُلغي البيع", "cancelFailed": "تعذر الإلغاء", "paidToast": "تم التسليم. التوكنات في رصيدك.", "notYet": "يملك المشتري {{count}} من 1,000 حتى الآن.", "checkFailed": "تعذر التحقق الآن", "statusPaid": "مُباع", "statusWon": "بانتظار إرسال البائع للأجزاء", "statusExpired": "انتهى بلا مزايدات", "statusCancelled": "ملغى", "statusRefunded": "لم يُسلَّم، أُعيد المبلغ للمشتري", "endsIn": "ينتهي خلال {{time}}", "fixedLine": "سعر ثابت", "title": "المنشور كاملًا", "allFractions": "كل الأجزاء الـ1,000", "topBid": "أعلى مزايدة", "startPrice": "سعر البداية", "buyNow": "اشترِ الآن", "winner": "الفائز", "bidsCount": "{{count}} مزايدات", "yourBid": "مزايدتك", "minBid": "الحد الأدنى {{amount}}", "youLead": "أنت صاحب أعلى مزايدة", "placeBid": "زايد", "buyNowFor": "اشترِ الآن · {{amount}}", "cancelSale": "إلغاء البيع", "sendToWinner": "أرسل الأجزاء الـ1,000 إلى الفائز", "checkDelivery": "أرسلتها، تحقّق الآن", "winnerNote": "فزت. أمام البائع {{time}} لإرسال الأجزاء وإلا تعود توكناتك.", "howItWorks": "تُحجز المزايدات من رصيد توكناتك. إذا زايد أحد أعلى منك تعود توكناتك فورًا. لا يُدفع للبائع إلا عندما تملك كل الأجزاء الـ1,000.", "auctionListed": "المزاد مباشر", "fixedListed": "المنشور كاملًا معروض للبيع", "listFailed": "تعذر العرض", "startPriceOptional": "سعر البداية (اتركه فارغًا لسعر ثابت)", "buyNowOptional": "سعر الشراء الفوري (اختياري)", "fixedPrice": "سعر المنشور كاملًا", "buyNowAbove": "يجب أن يكون سعر الشراء الفوري أعلى من سعر البداية.", "duration": "المدة", "d1": "24 س", "days": "{{count}} أيام", "sellerNote": "عندما يفوز أحد، أرسل له الأجزاء الـ1,000 خلال 48 ساعة لتصل التوكنات إلى رصيدك. بلا رسوم.", "startAuction": "ابدأ المزاد", "listWhole": "اعرض المنشور كاملًا", "bannerWon": "بيع المنشور كاملًا، بانتظار التسليم", "bannerAuction": "المنشور كاملًا في المزاد", "bannerFixed": "المنشور كاملًا للبيع", "tokens": "توكن", "tab": "كاملًا", "chipAuction": "مزاد · المنشور كاملًا", "bidsCount_one": "مزايدة واحدة"},
   "jackpotPage": {
+    "nftEntry": "كنت هناك · لكل لاعب",
+    "nftWinner": "الفائز · 1 من 1",
+    "nftBody": "يحصل الفائز أيضًا على NFT فريد \"الفائز\". وكل من يشارك يحصل على NFT زينة \"كنت هناك\" من الشجرة. يصل كلاهما إلى محفظتك بعد السحب ويظهران في متحف الشارات.",
+    "nftTitle": "جوائز NFT",
     "inviteButton": "ادعُ أصدقاءك",
     "inviteTitle": "ادعُ حتى 10 أصدقاء",
     "inviteBody": "أصدقاء يتابعونك وتتابعهم. يصل لكل واحد إشعار فيه الرابط.",
@@ -13487,6 +13491,13 @@
     }
   },
   "creator": {
+    "moreSettings": "المزيد",
+    "effectsChip": "التأثيرات",
+    "looksCount": null,
+    "trendingLooks": "الرائج",
+    "useThisLook": "استخدم هذا المظهر",
+    "tapToUseLook": "اضغط لاستخدام هذا المظهر",
+    "startFromLook": "ابدأ من مظهر",
     "madeOnDehub": "صُنع على Riftn",
     "aiGenerationAlt": "عمل مولّد بالذكاء الاصطناعي",
     "layerNewAttempt": "مراجعة محاولة جديدة",
@@ -21347,6 +21358,8 @@
     "category": "صانع محتوى أو نشاط تجاري"
   },
   "badgeMuseum": {
+    "trophyPending": "في الطريق",
+    "trophiesTitle": "مقتنيات",
     "earlySupporterSetting": "إظهار شارة الداعم المبكر",
     "earlySupporterSettingHint": "بجانب اسمك، حتى عندما يكون متحف الشارات مخفيًا.",
     "title": "متحف الشارات",
@@ -21910,6 +21923,8 @@
     "row": "أغانٍ من هذه الكلمات"
   },
   "earnNft": {
+    "howJackpotEntry": "شارك في {{name}}",
+    "howJackpotWin": "فاز بـ {{name}}",
     "howJoinNamed": "انضم إلى {{name}} لتربحه",
     "howJoin": "انضم إلى هذه المجموعة لتربحه",
     "howLikeNamed": "أعجب بـ \"{{name}}\" لتربحه",
