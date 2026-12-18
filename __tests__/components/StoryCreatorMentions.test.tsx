@@ -27,6 +27,7 @@ jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string, options?: { defaultValue?: string }) => options?.defaultValue ?? key }),
 }));
 jest.mock("@react-native-community/slider", () => "Slider");
+jest.mock("../../components/common/ConfirmModal", () => () => null);
 jest.mock("expo-image", () => ({ Image: "Image" }));
 jest.mock("expo-video", () => ({ useVideoPlayer: () => ({}), VideoView: "VideoView" }));
 jest.mock("expo-camera", () => ({ CameraView: "CameraView", useCameraPermissions: () => [{ granted: true, canAskAgain: true }, jest.fn()] }));

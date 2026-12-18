@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Ore", "days": "Zile", "discardMoment": "Renunți la acest moment?"},
   "chatBubble": {
     "title": "Culoarea bulei",
     "allTitle": "Culoarea bulei pentru toate conversațiile",

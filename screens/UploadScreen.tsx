@@ -3992,6 +3992,7 @@ export default function UploadScreen() {
                   options={[{ label: _copy("copy.fa665d95d29e", { defaultValue: "1 day" }), hours: 24 }, { label: _copy("copy.360719440e92", { defaultValue: "3 days" }), hours: 72 }, { label: _copy("copy.7f920bb639c9", { defaultValue: "7 days" }), hours: 168 }]}
                   value={pollDurationHours}
                   onChange={setPollDurationHours}
+                  custom={{ label: t("earnings.custom"), daysLabel: t("composerKit.days"), hoursLabel: t("composerKit.hours") }}
                 />
               </ThemePanel>
             )}

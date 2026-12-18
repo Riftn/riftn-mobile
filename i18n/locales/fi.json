@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Tunnit", "days": "Päivät", "discardMoment": "Hylätäänkö tämä hetki?"},
   "chatBubble": {
     "title": "Kuplan väri",
     "allTitle": "Kuplan väri kaikille keskusteluille",

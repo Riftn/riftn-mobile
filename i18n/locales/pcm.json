@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Hours", "days": "Days", "discardMoment": "Make we throway dis moment?"},
   "chatBubble": {
     "title": "Bubble colour",
     "allTitle": "Bubble colour for all chats",
