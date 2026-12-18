@@ -2006,6 +2006,12 @@
     "dropToPin": "Suelta aquí para fijar en Inicio",
     "dropToUnpin": "Suelta aquí para quitar de Inicio"
   },
+  "profileDrawer": {
+    "profileMenu": "Menú del perfil",
+    "personalTools": "Herramientas personales",
+    "creationTools": "Herramientas de creación y negocios",
+    "settingsPrivacy": "Ajustes y privacidad"
+  },
   "nav": {
     "jackpot": "Bote de Navidad",
     "riftnGit": "Riftn Git",
@@ -22157,6 +22163,18 @@
     "freeInDays": "gratis en {{n}} días",
     "freeSoon": "gratis hoy",
     "freeToStart": "Capítulos gratis al empezar",
+    "modeBookHint": "Los lectores pagan una vez para leer el libro completo. Tus capítulos gratis les dejan probarlo antes.",
+    "modeSerialHint": "Añades capítulos con el tiempo. Los lectores pagan para leer antes un capítulo nuevo o esperan a que sea gratis. También pueden comprar el libro completo.",
+    "modeFreeHint": "Todos leen todos los capítulos gratis.",
+    "freeToStartHint": "Cualquiera puede leer estos primeros capítulos sin pagar.",
+    "chapterPrice": "Precio por capítulo nuevo",
+    "chapterPriceHint": "Lo que paga un lector por leer un capítulo nuevo antes de que sea gratis.",
+    "freeAfterHint": "Pasado este tiempo, cada capítulo nuevo es gratis para todos.",
+    "wholeBookPriceLabel": "Precio del libro completo",
+    "wholeBookPriceHint": "Un solo pago abre todos los capítulos, también los que añadas después.",
+    "notForSaleBookHint": "Los lectores no pueden comprar el libro, así que solo leen los capítulos gratis.",
+    "notForSaleSerialHint": "Los lectores no pueden comprar el libro completo. Pagan por capítulo o esperan a que sea gratis.",
+    "whoReadsFreeHint": "Estos lectores no pagan ninguno de los precios de arriba.",
     "freeTomorrow": "gratis mañana",
     "freshBooks": "Nuevo en Riftn",
     "friendsMore": "{{name}} y {{n}} más",

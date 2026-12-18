@@ -113,7 +113,7 @@ it('opens the current post from the picture, caption and action rail while keepi
   expect(viewer).toContain('const hold = onFeedMenu ? makeScrollerHold()');
   expect(viewer).toContain('onPress={home.openMenu} onLongPress={openOptions}');
   expect(viewer).toContain('onLongPress={() => tray.open({ tokenId })}');
-  expect(viewer).toContain('!home && (toolsVisible || paused)');
+  expect(viewer).toContain('!home && !preferSide && (toolsVisible || paused)');
   expect(viewer).toContain('scrollerActions={home && index === activeIndex ? scrollerActions : undefined}');
   expect(read('components/common/PostOptionsMenu.tsx')).toContain('scroller?.filters ??');
   expect(read('components/Shorts/ScrollerControls.tsx')).toContain('onValueChange={onVolume}');

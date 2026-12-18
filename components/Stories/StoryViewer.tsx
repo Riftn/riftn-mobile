@@ -70,6 +70,7 @@ import { avatarOf, momentAge, nameOf, startIndex } from "./story-utils";
 import StoryComments from "./StoryComments";
 import { sendStoryReply } from "./story-reply";
 import MomentCaption from "./MomentCaption";
+import type { ImageTranslateResponse } from "../../services/translation.service";
 import { MomentComment, MomentHeart, MomentShare } from "./MomentIcons";
 import { FloatHearts, StoryRoomChat, TEXT_SHADOW, useMomentComments } from "./StoryRoom";
 import { ChromeFill, CHROME_HAIRLINE } from "../common/ViewerChrome";
@@ -103,7 +104,10 @@ const TICK_MS = 50;
 /** Taps this close to the left or right edge skip Moments, even on a shared post. */
 const POST_EDGE = 0.18;
 
-type Sheet = null | "more" | "viewers" | "comments" | "report" | "delete" | "share" | "share-dm";
+// Loaded on first use: it brings the sheet's gesture stack.
+const ImageTranslationSheet = React.lazy(() => import("../common/ImageTranslationSheet"));
+
+type Sheet = null | "more" | "viewers" | "comments" | "report" | "delete" | "share" | "share-dm" | "translate";
 
 export default function StoryViewer({
   entries,
@@ -174,6 +178,7 @@ export default function StoryViewer({
   // the Moment so there is time to press it.
   const [typing, setTyping] = useState(false);
   const [sheet, setSheet] = useState<Sheet>(openComments ? "comments" : null);
+  const [translation, setTranslation] = useState<{ id: string; loading: boolean; error: string | null; result: ImageTranslateResponse | null } | null>(null);
   // The same sound switch as the feed and Shorts: a viewer who turned video
   // sound off there gets silent Moments too, until they unmute one, and that
   // choice carries back. Nobody who never touched it starts muted.
@@ -460,6 +465,24 @@ export default function StoryViewer({
       toastSuccess(t("stories.linkCopied", { defaultValue: "Link copied" }));
     } catch {
       toastError(t("stories.copyLinkFailed", { defaultValue: "Couldn't copy the moment link." }));
+    }
+  };
+  // Caption + words drawn on the picture, in the viewer's language.
+  const translate = async () => {
+    setSheet(null);
+    // Loaded on first tap, like the sheet: the translate path pulls in the i18n stack.
+    const [{ translateMoment }, { ensureAiConsent }] = await Promise.all([import("./moment-translate"), import("../../libs/ai-consent")]);
+    if (!(await ensureAiConsent())) return;
+    const id = item.id;
+    setTranslation({ id, loading: true, error: null, result: null });
+    setSheet("translate");
+    try {
+      const result = await translateMoment(item);
+      setTranslation((cur) => (cur?.id === id ? { id, loading: false, error: null, result } : cur));
+    } catch {
+      setTranslation((cur) => (cur?.id === id
+        ? { id, loading: false, error: t("stories.translateFailed", { defaultValue: "Couldn't translate right now. Try again." }), result: null }
+        : cur));
     }
   };
   const shareOutside = () => {
@@ -930,7 +953,18 @@ export default function StoryViewer({
             onCount={(n) => setList((l) => l.map((e, i) => (i === authorIdx ? { ...e, items: e.items.map((it) => (it.id === item.id ? { ...it, commentCount: n } : it)) } : e)))}
           />
         )}
-        {sheet && sheet !== "share-dm" && sheet !== "comments" ? (
+        {sheet === "translate" && translation?.id === item.id ? (
+          <React.Suspense fallback={null}>
+          <ImageTranslationSheet
+            visible
+            onClose={() => { setSheet(null); setTranslation(null); }}
+            isLoading={translation.loading}
+            error={translation.error}
+            result={translation.result}
+          />
+          </React.Suspense>
+        ) : null}
+        {sheet && sheet !== "share-dm" && sheet !== "comments" && sheet !== "translate" ? (
           <ViewerSheet
             kind={sheet}
             audience={audience}
@@ -940,6 +974,7 @@ export default function StoryViewer({
             onPick={setSheet}
             onDelete={remove}
             onRemix={shareable ? remix : undefined}
+            onTranslate={() => void translate()}
             onCopyLink={shareable ? copyLink : undefined}
             onShareOutside={shareable ? shareOutside : undefined}
             onShareToDm={shareable && me ? () => setSheet("share-dm") : undefined}
@@ -1004,6 +1039,7 @@ function ViewerSheet({
   onPick,
   onDelete,
   onRemix,
+  onTranslate,
   onCopyLink,
   onShareOutside,
   onShareToDm,
@@ -1014,7 +1050,7 @@ function ViewerSheet({
   onReport,
   bottom,
 }: {
-  kind: Exclude<Sheet, null | "share-dm">;
+  kind: Exclude<Sheet, null | "share-dm" | "translate">;
   audience: UseInfiniteQueryResult<InfiniteData<Awaited<ReturnType<typeof getStoryViewers>>>>;
   viewsLabel: string;
   own: boolean;
@@ -1022,6 +1058,7 @@ function ViewerSheet({
   onPick: (s: Sheet) => void;
   onDelete: () => void;
   onRemix?: () => void;
+  onTranslate: () => void;
   onCopyLink?: () => void;
   onShareOutside?: () => void;
   onShareToDm?: () => void;
@@ -1051,6 +1088,7 @@ function ViewerSheet({
         {kind === "more" ? (
           <>
             {onRemix ? <SheetRow icon="Repeat2" label={t("remix.title", { defaultValue: "Remix" })} onPress={onRemix} /> : null}
+            <SheetRow icon="Languages" label={t("stories.translate", { defaultValue: "Translate" })} onPress={onTranslate} />
             {onCopyLink ? <SheetRow icon="Link2" label={t("postOptions.copyLink", { defaultValue: "Copy link" })} onPress={onCopyLink} /> : null}
             {own ? (
               <>
