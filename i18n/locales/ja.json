@@ -10543,6 +10543,7 @@
     "voiceCall": "Riftn音声通話",
     "videoCall": "Riftnビデオ通話",
     "incoming": "着信コール",
+    "incomingVideo": "ビデオ通話の着信",
     "calling": "呼び出し中...",
     "connecting": "接続しています...",
     "connected": "接続済み",

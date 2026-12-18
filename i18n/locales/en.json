@@ -10711,6 +10711,7 @@
     "voiceCall": "Riftn voice call",
     "videoCall": "Riftn video call",
     "incoming": "Incoming call",
+    "incomingVideo": "Incoming video call",
     "calling": "Calling...",
     "connecting": "Connecting...",
     "connected": "Connected",

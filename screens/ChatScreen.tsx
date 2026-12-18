@@ -428,6 +428,20 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
 
 
   const currentConvId = convId || createdConvIdRef.current;
+
+  // Opened for a person (from a call, a profile, a list) rather than a chat:
+  // when a conversation with them already exists, open it, with its history,
+  // instead of an empty thread that only fills in after the first message.
+  useEffect(() => {
+    if (convId || createdConvIdRef.current || !targetAddress) return;
+    const peerAddress = targetAddress.toLowerCase();
+    if (!peerAddress || peerAddress === address) return;
+    const existing = conversations.find((c) =>
+      (c.participants?.length ?? 0) <= 2 &&
+      c.participants?.some((p) => String(p.participant?.address || "").toLowerCase() === peerAddress),
+    );
+    if (existing?._id) navigation.setParams({ conversationId: existing._id } as any);
+  }, [convId, targetAddress, conversations, address, navigation]);
   const bubbleColor = useChatBubbleColor(currentConvId ? String(currentConvId) : null);
   const mineColor = bubbleColor ? CHAT_BUBBLE_HEX[bubbleColor] : null;
   const isChatFocused = useIsFocused();
