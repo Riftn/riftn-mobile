@@ -190,12 +190,18 @@ const LiveChatScreen: React.FC = () => {
   const pendingShareId = account && typeof sharedTokenId === "string" && /^[1-9]\d*$/.test(sharedTokenId)
     ? sharedTokenId : undefined;
   const [confirmedShare, setConfirmedShare] = useState<{ tokenId: string; account: string } | null>(null);
+  // "Send in a message" -> Public chat: the share sheet hands over the link
+  // (caption above it). It lands typed in the composer, not sent, so nothing
+  // goes out to the whole room without one more look.
+  const sharedTextParam = route.params?.sharedText;
+  const sharedText = account && typeof sharedTextParam === "string" && sharedTextParam.trim()
+    ? sharedTextParam.trim().slice(0, 500) : undefined;
   const sharedLiveUrl = confirmedShare && pendingShareId === confirmedShare.tokenId && confirmedShare.account === account
     ? ShareLinks.post(confirmedShare.tokenId)
-    : undefined;
+    : pendingShareId ? undefined : sharedText;
   const clearSharedLive = useCallback(() => {
     setConfirmedShare(null);
-    navigation.setParams({ sharedLiveTokenId: undefined });
+    navigation.setParams({ sharedLiveTokenId: undefined, sharedText: undefined });
   }, [navigation]);
   useFocusEffect(useCallback(() => {
     if (!pendingShareId) return;

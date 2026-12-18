@@ -3523,11 +3523,11 @@
     "colourful": "Colorato",
     "immersive": "Immersive",
     "minimal": "Minimale",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pixel Cosmici",
     "hazy": "Notti Nebbiose",
     "swarms": "Sciami",
     "lavalamp": "Lampada di lava",
-    "winter": "Winter Drops",
+    "winter": "Gocce d'Inverno",
     "war": "Guerra",
     "osaka": "Osaka",
     "jungle": "Giungla",
@@ -6486,6 +6486,8 @@
     "requestSeeIt": "Vedilo in Costruisci"
   },
   "comments": {
+    "daysAgo_one": "{{count}} giorno fa",
+    "daysAgo_other": "{{count}} giorni fa",
     "attachUploadFailed": "Impossibile allegare il file. Controlla la connessione e riprova.",
     "reportComment": "Commento report",
     "reportCommentTitle": "Segnala questo commento",
@@ -17580,5 +17582,13 @@
     "seePost": "Vedi post",
     "ok": "OK",
     "assistantPrompt": "Il mio post è stato rimosso dal feed principale. Come posso creare contenuti migliori?"
+  },
+  "hiddenAccounts": {
+    "title": "Silenziati, bloccati e non mi interessa",
+    "desc": "Persone che hai silenziato o bloccato, e quelle di cui vedi meno post",
+    "notInterested": "Non mi interessa",
+    "notInterestedHint": "Vedi meno post di queste persone. Non viene mai detto loro.",
+    "notInterestedEmpty": "Ancora nessuno qui.",
+    "showAgain": "Mostra di nuovo"
   }
 }

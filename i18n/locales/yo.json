@@ -3460,11 +3460,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Rọrùn",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Àwọn Píksẹ́lì Àgbáyé",
     "hazy": "Òru Kùrukùru",
     "swarms": "Swarms",
     "lavalamp": "Àtùpà lava",
-    "winter": "Winter Drops",
+    "winter": "Ìkán Ìgbà Òtútù",
     "war": "Ogun",
     "osaka": "Osaka",
     "jungle": "Igbó",
@@ -6440,6 +6440,8 @@
     "requestSeeIt": "Rí i lórí Kíkọ́"
   },
   "comments": {
+    "daysAgo_one": "{{count}} ọjọ́ sẹ́yìn",
+    "daysAgo_other": "{{count}} ọjọ́ sẹ́yìn",
     "attachUploadFailed": "A kò lè so fáìlì yẹn mọ́. Ṣàyẹ̀wò ìsopọ̀ rẹ kí o sì tún gbìyànjú.",
     "reportComment": "Iroyin asọye",
     "reportCommentTitle": "Sọ asọye yii",
@@ -17417,5 +17419,13 @@
     "unavailable": "Àwọn ọ̀rọ̀ orin wọ̀nyí kò sí mọ́.",
     "credit": "Ọ̀rọ̀ orin láti ọwọ́ @{{author}}",
     "allow": "Gba àwọn ẹlòmíràn láyè láti ṣe àti láti fi àwọn orin AI ránṣẹ́ pẹ̀lú àwọn ọ̀rọ̀ wọ̀nyí, kí wọ́n sì mẹ́nuba rẹ gẹ́gẹ́ bí orísun."
+  },
+  "hiddenAccounts": {
+    "title": "Àwọn tí a pa lẹ́nu mọ́, tí a dí, àti tí kò wù mí",
+    "desc": "Àwọn tí o pa lẹ́nu mọ́ tàbí tí o dí, àti àwọn tí o ń rí díẹ̀ nínú àwọn ìfiránṣẹ́ wọn",
+    "notInterested": "Kò wù mí",
+    "notInterestedHint": "O ń rí àwọn ìfiránṣẹ́ díẹ̀ láti ọ̀dọ̀ àwọn ènìyàn wọ̀nyí. A kì í sọ fún wọn rárá.",
+    "notInterestedEmpty": "Kò sí ẹnìkan níbí síbẹ̀.",
+    "showAgain": "Tún fihàn"
   }
 }

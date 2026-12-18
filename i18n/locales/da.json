@@ -3458,11 +3458,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimal",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmiske pixels",
     "hazy": "Disede nætter",
     "swarms": "Swarms",
     "lavalamp": "Lavalampe",
-    "winter": "Winter Drops",
+    "winter": "Vinterdråber",
     "war": "Krig",
     "osaka": "Osaka",
     "jungle": "Jungle",
@@ -6426,6 +6426,8 @@
     "requestSeeIt": "Se det på Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dag siden",
+    "daysAgo_other": "{{count}} dage siden",
     "attachUploadFailed": "Filen kunne ikke vedhæftes. Tjek din forbindelse, og prøv igen.",
     "reportComment": "Indberet kommentar",
     "reportCommentTitle": "Indberet denne kommentar",
@@ -17544,5 +17546,13 @@
     "seePost": "Se opslag",
     "ok": "OK",
     "assistantPrompt": "Mit opslag blev stemt væk fra hjemmefeedet. Hvordan kan jeg lave bedre indhold?"
+  },
+  "hiddenAccounts": {
+    "title": "Lydløse, blokerede og ikke interesseret",
+    "desc": "Personer, du har gjort lydløse eller blokeret, og dem, du ser færre opslag fra",
+    "notInterested": "Ikke interesseret",
+    "notInterestedHint": "Du ser færre opslag fra disse personer. De får det aldrig at vide.",
+    "notInterestedEmpty": "Ingen her endnu.",
+    "showAgain": "Vis igen"
   }
 }

@@ -382,6 +382,7 @@ export const useLiveChat = (
         messageId: string;
         reactions: Record<string, string[]>;
       }) => {
+        pendingReactionsRef.current.delete(messageId);
         setMessages((prev) =>
           prev.map((m) => (m._id === messageId ? { ...m, reactions } : m))
         );
@@ -512,6 +513,16 @@ export const useLiveChat = (
           const undo = pendingDownvoteRef.current;
           pendingDownvoteRef.current = null;
           if (undo) setMessages((prev) => prev.map((m) => (m._id === undo.id ? { ...m, downvotes: undo.downvotes, downvoted: undo.downvoted } : m)));
+        } else if (pendingReactionsRef.current.size) {
+          // A refusal while a reaction is still unconfirmed: put back what the
+          // line showed before it.
+          const cutoff = Date.now() - 8000;
+          const undo = [...pendingReactionsRef.current].filter(([, p]) => p.at >= cutoff);
+          pendingReactionsRef.current.clear();
+          if (undo.length) {
+            const before = new Map(undo);
+            setMessages((prev) => prev.map((m) => (before.has(m._id) ? { ...m, reactions: before.get(m._id)!.reactions } : m)));
+          }
         }
         const text = chatRefusalText(data);
         if (text) toastError(text);
@@ -666,9 +677,31 @@ export const useLiveChat = (
     socketRef.current?.emit(EVENTS.DELETE, withToken({ messageId }));
   }, []);
 
+  // A reaction is drawn the moment it is sent, not when the server echoes it
+  // back. Each pending one keeps the line's reactions from before, so a refusal
+  // can put them back.
+  const pendingReactionsRef = useRef(new Map<string, { reactions?: Record<string, string[]>; at: number }>());
+  const reactLocally = useCallback((messageId: string, emoji: string, add: boolean) => {
+    const me = (user?.walletAddress || user?.address || "").toLowerCase();
+    if (!me || !socketRef.current) return;
+    const line = messagesRef.current.find((m) => m._id === messageId);
+    if (!line) return;
+    const current = line.reactions || {};
+    const others = (current[emoji] || []).filter((a) => a?.toLowerCase() !== me);
+    const next = { ...current };
+    if (add) next[emoji] = [...others, me];
+    else if (others.length) next[emoji] = others;
+    else delete next[emoji];
+    if (!pendingReactionsRef.current.has(messageId)) {
+      pendingReactionsRef.current.set(messageId, { reactions: line.reactions, at: Date.now() });
+    }
+    setMessages((prev) => prev.map((m) => (m._id === messageId ? { ...m, reactions: next } : m)));
+  }, [user?.walletAddress, user?.address]);
+
   const addReaction = useCallback((messageId: string, emoji: string) => {
+    reactLocally(messageId, emoji, true);
     socketRef.current?.emit(EVENTS.ADD_REACTION, withToken({ messageId, emoji }));
-  }, []);
+  }, [reactLocally]);
 
   const pendingDownvoteRef = useRef<{ id: string; downvotes?: number; downvoted?: boolean } | null>(null);
   const toggleDownvote = useCallback((messageId: string) => {
@@ -685,8 +718,9 @@ export const useLiveChat = (
   }, [user?.walletAddress, user?.address]);
 
   const removeReaction = useCallback((messageId: string, emoji: string) => {
+    reactLocally(messageId, emoji, false);
     socketRef.current?.emit(EVENTS.REMOVE_REACTION, withToken({ messageId, emoji }));
-  }, []);
+  }, [reactLocally]);
 
   const setTyping = useCallback((isTyping: boolean) => {
     socketRef.current?.emit(EVENTS.TYPING, { isTyping });

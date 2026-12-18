@@ -65,6 +65,12 @@ interface Props {
   controlsVisible?: boolean;
   /** Lift the caption line above whatever sits at the bottom of the player. */
   bottomOffset?: number;
+  /**
+   * Width over height of the picture, when it is fitted whole (contain) and
+   * may be letterboxed inside a taller box. The line then sits on the lower
+   * part of the picture itself instead of somewhere in the box.
+   */
+  videoAspect?: number | null;
   /** The video's player — the dub follows its clock and keeps its audio quiet. */
   player?: VideoPlayer | null;
   /** Unused since the dub reads play state off the player; kept for callers. */
@@ -88,6 +94,7 @@ const CaptionOverlay: React.FC<Props> = ({
   positionMs,
   controlsVisible = true,
   bottomOffset = 64,
+  videoAspect = null,
   player = null,
   hideButton = false,
   onControls,
@@ -106,6 +113,7 @@ const CaptionOverlay: React.FC<Props> = ({
   const [lang, setLang] = useState<string>(getSubtitleLang);
   const [size] = useState<SubtitleSize>(getSubtitleSize);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [box, setBox] = useState<{ width: number; height: number } | null>(null);
   const [fixOpen, setFixOpen] = useState(false);
   const { on: dubOn, lang: dubPref } = useDubSettings();
 
@@ -351,15 +359,29 @@ const CaptionOverlay: React.FC<Props> = ({
   toggleRef.current = onToggle;
 
   const fontSize = SUBTITLE_SIZES[size];
+  const captionBottom = captionBottomFor(bottomOffset, box, videoAspect);
 
   return (
     <>
+      {/* Measures the box the line is placed in, for a letterboxed picture. */}
+      {!!videoAspect && (
+        <View
+          pointerEvents="none"
+          style={StyleSheet.absoluteFill}
+          onLayout={(e) => {
+            const { width, height } = e.nativeEvent.layout;
+            setBox((prev) => (prev && prev.width === width && prev.height === height ? prev : { width, height }));
+          }}
+        />
+      )}
       {enabled && !!text && (
         <View
           pointerEvents="none"
-          style={[styles.captionRow, { bottom: bottomOffset }]}
+          style={[styles.captionRow, { bottom: captionBottom }]}
         >
-          <Text style={[styles.caption, { fontSize, lineHeight: fontSize * 1.35 }]}>
+          {/* Two lines at most: a long translated line grows upward from the
+              bottom and would otherwise climb into the middle of the picture. */}
+          <Text numberOfLines={2} style={[styles.caption, { fontSize, lineHeight: fontSize * 1.35 }]}>
             {text}
           </Text>
         </View>
@@ -489,6 +511,24 @@ const CaptionOverlay: React.FC<Props> = ({
     </>
   );
 };
+
+/**
+ * Where the caption line's foot goes, measured up from the bottom of the box.
+ * Never lower than the controls (`bottomOffset`); with a letterboxed picture it
+ * rises to just inside the picture's own lower edge, so it reads on the video
+ * rather than in the bars, and it never sits higher than the lower part of it.
+ */
+function captionBottomFor(
+  bottomOffset: number,
+  box: { width: number; height: number } | null,
+  videoAspect: number | null,
+): number {
+  if (!box || !videoAspect || !(videoAspect > 0) || box.width <= 0 || box.height <= 0) return bottomOffset;
+  const pictureHeight = Math.min(box.height, box.width / videoAspect);
+  const bar = Math.max(0, (box.height - pictureHeight) / 2);
+  if (bar < 1) return bottomOffset;
+  return Math.max(bottomOffset, Math.round(bar + Math.min(16, pictureHeight * 0.06)));
+}
 
 const styles = StyleSheet.create({
   captionRow: {

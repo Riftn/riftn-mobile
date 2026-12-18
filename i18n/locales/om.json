@@ -3450,11 +3450,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Salphaa",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Piikselii Samii",
     "hazy": "Halkan Hurrii",
     "swarms": "Tuutota",
     "lavalamp": "Ibsaa lava",
-    "winter": "Winter Drops",
+    "winter": "Copha Ganna",
     "war": "Waraana",
     "osaka": "Osaka",
     "jungle": "Bosona",
@@ -6453,6 +6453,8 @@
     "requestSeeIt": "See it on Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} guyyaa dura",
+    "daysAgo_other": "{{count}} guyyoota dura",
     "attachUploadFailed": "Faayilii sana maxxansuun hin danda'amne. Walqunnamtii kee mirkaneessiitii irra deebi'ii yaali.",
     "reportComment": "Yaada gabaasaa",
     "reportCommentTitle": "Yaada kana gabaasi",
@@ -17467,5 +17469,13 @@
     "unavailable": "Jechoonni sirbaa kun amma hin argaman.",
     "credit": "Jechoota sirbaa @{{author}}",
     "allow": "Namoonni biroon jechoota kanaan sirboota AI hojjechuu fi maxxansuu akka danda'an hayyami; maqaa kees akka galchan."
+  },
+  "hiddenAccounts": {
+    "title": "Sagalee cufame, dhorkame fi fedhii hin qabu",
+    "desc": "Namoota sagalee isaanii cuftee ykn dhorkite, fi kanneen maxxansa isaanii xiqqaa argitu",
+    "notInterested": "Fedhii hin qabu",
+    "notInterestedHint": "Maxxansa namoota kanaa xiqqaa argita. Gonkumaa hin himamuuf.",
+    "notInterestedEmpty": "Ammallee namni as hin jiru.",
+    "showAgain": "Ammas agarsiisi"
   }
 }

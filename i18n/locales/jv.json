@@ -3446,11 +3446,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimal",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Piksel Kosmik",
     "hazy": "Hazy Nights",
     "swarms": "Swarms",
     "lavalamp": "Lampu lava",
-    "winter": "Winter Drops",
+    "winter": "Tetesan Mangsa Adhem",
     "war": "Perang",
     "osaka": "Osaka",
     "jungle": "Alas",
@@ -6422,6 +6422,8 @@
     "requestSeeIt": "Delengen ing Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dina sadurungé",
+    "daysAgo_other": "{{count}} dina sadurungé",
     "attachUploadFailed": "Ora bisa nglampirake berkas kuwi. Priksa sambunganmu lan coba maneh.",
     "reportComment": "Laporaen komentar",
     "reportCommentTitle": "Laporaen komentar iki",
@@ -17491,5 +17493,13 @@
     "seePost": "Delengen kiriman",
     "ok": "OK",
     "assistantPrompt": "Kiriman aku dicopot saka feed utama. Kepiye carane supaya kontenku luwih apik?"
+  },
+  "hiddenAccounts": {
+    "title": "Dibisukake, diblokir lan ora kasengsem",
+    "desc": "Wong sing kokbisukake utawa kokblokir, lan sing postingane luwih arang kokdeleng",
+    "notInterested": "Ora kasengsem",
+    "notInterestedHint": "Kowe ndeleng luwih sithik postingan saka wong-wong iki. Dheweke ora tau dikabari.",
+    "notInterestedEmpty": "Durung ana sapa-sapa.",
+    "showAgain": "Tampilake maneh"
   }
 }

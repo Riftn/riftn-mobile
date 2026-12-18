@@ -600,7 +600,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
             <PaymentBalance wallet={user?.walletAddress || user?.address || ""} chainId={evmGateChainId} network={evmChainLabel} />
           ))}
           {bountyValid && (
-            <Text className="text-white text-xs">{t("drawers.totalBountyPool")} · {bountyPool.toLocaleString(undefined, { maximumSignificantDigits: 15 })} <TokenWord symbol={"DHB"} /></Text>
+            <Text className="text-white text-xs">{t("drawers.totalBountyPool")} · {bountyPool.toLocaleString(undefined, { maximumSignificantDigits: 15 })} <TokenWord symbol={"DHB"} count={bountyPool} /></Text>
           )}
           <View className="flex-row justify-end mt-2 gap-3">
             <TouchableOpacity onPress={cancelBounty} className="px-4 py-2">

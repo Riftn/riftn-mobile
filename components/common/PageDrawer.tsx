@@ -2,6 +2,7 @@ import { TrackedListScroll, type ListMotion } from "./TrackedListScroll";
 import React, { createContext, forwardRef, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   BackHandler,
+  Keyboard,
   Platform,
   Pressable,
   ScrollView,
@@ -141,6 +142,18 @@ function Sheet({ onClose, grab, refresh, children }: PageDrawerProps) {
   const fromList = useSharedValue(false);
   // The list scrolls only once the sheet fills the screen.
   const [full, setFull] = useState(openFull);
+
+  // Typing in the drawer (a reply under a notification): the page under it
+  // re-lays out on every keyboard frame change (the bar, the feed's keyboard
+  // ride), and on iPhone the live blur showed each pass as a flicker through
+  // the sheet. While the keyboard is up the sheet goes near solid instead.
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    if (Platform.OS !== "ios") return;
+    const show = Keyboard.addListener("keyboardWillShow", () => setTyping(true));
+    const hide = Keyboard.addListener("keyboardWillHide", () => setTyping(false));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
 
   useEffect(() => {
     translateY.value = withTiming(openFull ? top : mid, { duration: MOTION.open, easing: Easing.out(Easing.cubic) });
@@ -358,7 +371,7 @@ function Sheet({ onClose, grab, refresh, children }: PageDrawerProps) {
         <Animated.View style={[styles.sheet, { height: sheetHeight }, sheetStyle]}>
           {/* The panel can also sample the page independently of the scrim.
               Android keeps the static wash while this long list is open. */}
-          <SheetGlassFill allThemes blur={Platform.OS !== "android"} style={[StyleSheet.absoluteFill, styles.surface]} />
+          <SheetGlassFill allThemes blur={Platform.OS !== "android" && !typing} style={[StyleSheet.absoluteFill, styles.surface]} />
           <DrawerExpandContext.Provider value={expand}>
             <View style={styles.top} onLayout={(e) => { grabHeight.value = e.nativeEvent.layout.height; }}>
               {grab}

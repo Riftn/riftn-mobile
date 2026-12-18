@@ -6608,6 +6608,8 @@
     "requestSeeIt": "See it on Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} দিন আগে",
+    "daysAgo_other": "{{count}} দিন আগে",
     "attachUploadFailed": "ফাইলটি সংযুক্ত করা যায়নি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
     "rowA11yLabel": "{{name}}, {{time}}: {{text}}",
     "reportComment": "রিপোর্ট করুন মন্তব্য",
@@ -17639,5 +17641,13 @@
     "unavailable": "এই গানর কথাগুলা আর পাওয়া যায় না।",
     "credit": "গানর কথা @{{author}}",
     "allow": "অন্যগোরে এই কথাগুলা দিয়া AI গান বানাইয়া পোস্ট করতারা দাও, আর তুমারে কৃতিত্ব দিক।"
+  },
+  "hiddenAccounts": {
+    "title": "মিউট, ব্লক ও আগ্রহ নেই",
+    "desc": "যাদের আপনি মিউট বা ব্লক করেছেন, আর যাদের পোস্ট কম দেখেন",
+    "notInterested": "আগ্রহ নেই",
+    "notInterestedHint": "আপনি এই মানুষদের পোস্ট কম দেখেন। তাদের কখনও জানানো হয় না।",
+    "notInterestedEmpty": "এখনও এখানে কেউ নেই।",
+    "showAgain": "আবার দেখান"
   }
 }

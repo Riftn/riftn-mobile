@@ -3450,11 +3450,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "มินิมอล",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "พิกเซลจักรวาล",
     "hazy": "คืนหมอกมัว",
     "swarms": "ฝูง",
     "lavalamp": "โคมลาวา",
-    "winter": "Winter Drops",
+    "winter": "หยดน้ำหน้าหนาว",
     "war": "สงคราม",
     "osaka": "โอซาก้า",
     "jungle": "ป่า",
@@ -6440,6 +6440,8 @@
     "requestSeeIt": "เบิ่งมันใน Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} วันก่อน",
+    "daysAgo_other": "{{count}} วันก่อน",
     "attachUploadFailed": "แนบไฟล์นั้นไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "reportComment": "รายงานความคิดเห็น",
     "reportCommentTitle": "รายงานความคิดเห็นนี้",
@@ -17415,5 +17417,13 @@
     "unavailable": "เนื้อเพลงนี้บ่มีให้ใช้งานแล้ว",
     "credit": "เนื้อเพลงโดย @{{author}}",
     "allow": "อนุญาตให้ผู้อื่นแต่งและโพสต์เพลง AI โดยใช้คำเหล่านี้ พร้อมให้เครดิตเจ้า"
+  },
+  "hiddenAccounts": {
+    "title": "ปิดเสียง บล็อก แล้วกะบ่สนใจ",
+    "desc": "คนที่เจ้าปิดเสียงหรือบล็อก แล้วกะคนที่เจ้าเห็นโพสต์น้อยลง",
+    "notInterested": "บ่สนใจ",
+    "notInterestedHint": "เจ้าสิเห็นโพสต์จากคนพวกนี้น้อยลง เขาสิบ่ได้รับแจ้งเลย",
+    "notInterestedEmpty": "ยังบ่มีไผอยู่นี่",
+    "showAgain": "แสดงอีกเทื่อ"
   }
 }

@@ -3458,11 +3458,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimalistinen",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmiset pikselit",
     "hazy": "Usvaiset yöt",
     "swarms": "Parvet",
     "lavalamp": "Laavalamppu",
-    "winter": "Winter Drops",
+    "winter": "Talvipisarat",
     "war": "Sota",
     "osaka": "Osaka",
     "jungle": "Viidakko",
@@ -6422,6 +6422,8 @@
     "requestSeeIt": "Katso se Buildissa"
   },
   "comments": {
+    "daysAgo_one": "{{count}} päivää sitten",
+    "daysAgo_other": "{{count}} päivää sitten",
     "attachUploadFailed": "Tiedoston liittäminen epäonnistui. Tarkista yhteys ja yritä uudelleen.",
     "reportComment": "Ilmoita kommentista",
     "reportCommentTitle": "Ilmoita tästä kommentista",
@@ -17540,5 +17542,13 @@
     "seePost": "Näytä julkaisu",
     "ok": "OK",
     "assistantPrompt": "Julkaisuni äänestettiin pois etusivulta. Miten voin tehdä parempaa sisältöä?"
+  },
+  "hiddenAccounts": {
+    "title": "Mykistetyt, estetyt ja ei kiinnosta",
+    "desc": "Ihmiset, jotka olet mykistänyt tai estänyt, ja ne, joilta näet vähemmän julkaisuja",
+    "notInterested": "Ei kiinnosta",
+    "notInterestedHint": "Näet näiltä ihmisiltä vähemmän julkaisuja. Heille ei koskaan kerrota.",
+    "notInterestedEmpty": "Täällä ei ole vielä ketään.",
+    "showAgain": "Näytä uudelleen"
   }
 }

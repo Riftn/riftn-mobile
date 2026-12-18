@@ -2656,7 +2656,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         title={title}
         leftContent={LeftHeader}
         rightContent={RightHeader}
-        subtitle={typingChatId && remoteTypingChat === typingChatId ? _copy("copy.30f5934e6249", { defaultValue: "typing…" }) : peerSubtitle || undefined}
+        subtitle={peerSubtitle || undefined}
         titleBadge={(peer as any).badgeImg ? (
           <BadgeArtwork
             source={(peer as any).badgeImg}
@@ -2901,6 +2901,12 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
             ) : (
               <View>
               <View style={voiceRecorder.isRecording ? { opacity: 0 } : undefined}>
+              {/* Just above the composer, where Public chat shows who is typing. */}
+              {typingChatId && remoteTypingChat === typingChatId ? (
+                <Text numberOfLines={1} accessibilityLiveRegion="polite" className="text-theme-neutrals-400 text-xs px-4 pb-1">
+                  {_copy("copy.30f5934e6249", { defaultValue: "typing…" })}
+                </Text>
+              ) : null}
               {canSchedule ? <ScheduledStrip items={scheduled.items} onOpen={() => setScheduledVisible(true)} /> : null}
               <ChatInputBar
                 noteGesture={noteGesture}

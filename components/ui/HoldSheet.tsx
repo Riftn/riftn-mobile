@@ -287,7 +287,10 @@ function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; ancho
   const actionRowPadding = summary ? 6 : reactions && onReaction ? 10 : 0;
   return (
     <View style={{ borderRadius: 28, overflow: "hidden", borderWidth: 1, borderColor: rgba(ink, 0.12), paddingHorizontal: 14, paddingTop: 10, paddingBottom: 16 }}>
-      {!anchored && <MessageSurface radius={28} material={shown.preview ? false : undefined} />}
+      {/* Always the full sheet material: the flush-bar tint a preview used
+          was see-through on frosted themes (Winter), so the card and the
+          tab bar behind read through the tiles. */}
+      {!anchored && <MessageSurface radius={28} />}
       {!anchored && <View style={{ alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: rgba(ink, 0.3), marginBottom: 12 }} />}
 
       {shown.preview && <ReplyTarget {...shown.preview} close={shown.onClose} />}

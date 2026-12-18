@@ -37,7 +37,20 @@ export function ageLabel(iso: string | null | undefined, now = Date.now()): stri
   if (s < 60) return nowWord();
   const m = Math.floor(s / 60);
   if (m < 60) return i18n.t("comments.timeMinutes", { count: m, defaultValue: "{{count}}m" });
-  return i18n.t("comments.timeHours", { count: Math.floor(m / 60), defaultValue: "{{count}}h" });
+  if (m < 24 * 60) return i18n.t("comments.timeHours", { count: Math.floor(m / 60), defaultValue: "{{count}}h" });
+  return i18n.t("communities.time.days", { count: Math.floor(m / 1440), defaultValue: "{{count}}d" });
+}
+
+/**
+ * The viewer's full line: "now", "5h ago", and from a day on "1 day ago",
+ * "2 days ago", so an archived moment never reads "30h ago".
+ */
+export function momentAge(iso: string | null | undefined, now = Date.now()): string {
+  if (!iso) return "";
+  const s = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000));
+  if (s < 60) return nowWord();
+  if (s >= 86_400) return i18n.t("comments.daysAgo", { count: Math.floor(s / 86_400) });
+  return i18n.t("stories.agoLabel", { time: ageLabel(iso, now), defaultValue: "{{time}} ago" });
 }
 
 /** Moments that can be watched: ready and with a picture. */

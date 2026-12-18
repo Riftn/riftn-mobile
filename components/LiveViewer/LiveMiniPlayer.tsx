@@ -59,6 +59,7 @@ import { requestAudioFocus, releaseAudioFocus } from "../../libs/audioFocus";
 import { useCallInProgress, visualActivity } from "../../libs/visualActivity";
 import { acquireStreamViewer } from "../../libs/stream-presence";
 import { useSharedLivePlayer } from "../../libs/sharedLivePlayer";
+import { pendingLiveSource } from "../../libs/live-source";
 import { isPictureInPicturePlayer, setPictureInPicturePlayer } from "../../libs/pictureInPicture";
 import { closeInAppVideoMini } from "../../libs/in-app-video-mini";
 import { toastInfo } from "../../libs/toast";
@@ -109,7 +110,9 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
     metadata: { title: entry.title, artist: entry.host, artwork: entry.avatar },
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [entry.url]);
-  const player = useSharedLivePlayer(entry.url, source)!;
+  const ended = useLiveEnded(entry.streamId);
+  const paused = useLivePaused(entry.streamId);
+  const player = useSharedLivePlayer(entry.url, source, paused || ended)!;
   const [playing, setPlaying] = useState(() => player.playing);
   const [ready, setReady] = useState(() => player.status === "readyToPlay");
   const [aspect, setAspect] = useState(9 / 16);
@@ -125,7 +128,7 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
     try {
       player.muted = !!entry.muted;
       player.staysActiveInBackground = true;
-      if (!player.playing && !visualActivity.isCallBusy()) player.play();
+      if (!paused && !ended && !player.playing && !visualActivity.isCallBusy() && !pendingLiveSource(player)) player.play();
     } catch {}
     return () => {
       releaseAudioFocus(closeLiveMini);
@@ -163,8 +166,6 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
 
   // An on-demand playlist can briefly disappear while the room stays live.
   // The stream socket owns the end signal, including after a handoff.
-  const ended = useLiveEnded(entry.streamId);
-  const paused = useLivePaused(entry.streamId);
   useEffect(() => {
     if (ended && getLiveMini()?.streamId === entry.streamId) {
       toastInfo(t("liveViewer.streamHasEnded"));
@@ -182,6 +183,10 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
     let progress = 0;
     const canPlay = () => !cancelled && wantsPlayback.current && !visualActivity.isCallBusy() &&
       getLiveMini()?.url === entry.url;
+    const restoring = pendingLiveSource(player);
+    if (restoring) void restoring.then(() => {
+      if (canPlay() && !player.playing) player.play();
+    }).catch(() => {});
     const schedule = (delay: number) => {
       clearTimeout(timer);
       timer = setTimeout(check, delay);
@@ -249,6 +254,7 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
   }, [player, entry.url, entry.streamId, source, ended, paused, t]);
 
   const togglePlay = useCallback(() => {
+    if (paused || ended) return;
     try {
       if (player.playing) {
         wantsPlayback.current = false;
@@ -262,7 +268,7 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
       player.replace(source);
       player.play();
     } catch {}
-  }, [player, source]);
+  }, [player, source, paused, ended]);
 
   const restore = useCallback(() => {
     navigation.navigate(ScreenNames.LiveViewer, entry.params);
