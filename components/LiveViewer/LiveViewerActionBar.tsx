@@ -514,7 +514,6 @@ const LiveViewerActionBar: React.FC<Props> = ({
               accessibilityState={{ busy: coStreamAction.busy, disabled: coStreamAction.busy }}
               style={styles.circle}
             >
-              <ChromeFill glass />
               {coStreamAction.busy ? <ActivityIndicator size="small" color="#fff" />
                 : <Icon name={coStreamAction.icon} size={19} color="#fff" strokeWidth={1.8} />}
             </Pressable>
@@ -527,7 +526,6 @@ const LiveViewerActionBar: React.FC<Props> = ({
               accessibilityLabel={t("postOptions.sendTip", { defaultValue: "Send Tip" })}
               style={styles.circle}
             >
-              <ChromeFill glass />
               <Icon name="Gem" size={20} color="#fff" strokeWidth={1.8} />
             </Pressable>
           ) : null}
@@ -539,7 +537,6 @@ const LiveViewerActionBar: React.FC<Props> = ({
             accessibilityLabel={t("postOptions.share", { defaultValue: "Share" })}
             style={styles.circle}
           >
-            <ChromeFill glass />
             <Icon name="Share2" size={19} color="#fff" strokeWidth={1.8} />
           </Pressable>
 
@@ -554,7 +551,6 @@ const LiveViewerActionBar: React.FC<Props> = ({
             accessibilityHint={isLive ? t("liveViewer.likeHint", { defaultValue: "Hold for more reactions" }) : undefined}
             style={styles.circle}
           >
-            <ChromeFill glass />
             {/* Every tap is a like that floats up, so the thumb never
                 latches white: it pops on each tap instead. */}
             <Animated.View style={likePopStyle}>
@@ -671,14 +667,10 @@ const styles = StyleSheet.create({
   },
   keyOff: { opacity: 0.4 },
   inputResting: { maxHeight: 19 + 8 },
+  // Bare glyphs on the picture, like every other control over media.
   circle: {
     width: CIRCLE_W,
     height: BAR_SIZE,
-    borderWidth: 1,
-    borderColor: CHROME_HAIRLINE,
-    borderRadius: BAR_SIZE / 2,
-    overflow: "hidden",
-    backgroundColor: "rgba(15,15,18,0.68)",
     alignItems: "center",
     justifyContent: "center",
   },
