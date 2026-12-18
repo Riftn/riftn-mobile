@@ -69,6 +69,8 @@ import { useNavigation } from "@react-navigation/native";
 import { runCatchUp } from "./CatchUpSheet";
 import { isCatchUpCommand } from "../../libs/community-recap";
 import { BuyAlertCard, parseBuyAlert } from "./BuyAlertCard";
+import { chatBlock } from "../../libs/community-blocks";
+import CommunityBlock from "./CommunityBlock";
 import Icon from "../ui/Icon";
 import type { IconName } from "../ui/Icon";
 import Avatar from "../common/Avatar";
@@ -243,12 +245,13 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
   // just puts a stray link under it — drop it, and the link card with it.
   const textScale = useChatTextScale();
   const bodyText = useMemo(() => chatBodyText(message), [message]);
+  const block = useMemo(() => chatBlock(bodyText), [bodyText]);
 
   // A shop item, an event or another community dropped into a channel arrived
   // as a bare URL; card it the same way the feed and DMs now do.
   const dehubLinks = useMemo(
-    () => findDehubLinks(bodyText).slice(0, MAX_CARDS_PER_MESSAGE),
-    [bodyText],
+    () => block ? [] : findDehubLinks(bodyText).slice(0, MAX_CARDS_PER_MESSAGE),
+    [bodyText, block],
   );
   const linkFreeContent = useMemo(
     () => (dehubLinks.length ? stripDehubLinkMatches(bodyText, dehubLinks) : bodyText),
@@ -256,8 +259,8 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
   );
   // Same for a contract address or a ticker dropped into a channel.
   const assetRefs = useMemo(
-    () => findAssetRefs(linkFreeContent).slice(0, MAX_ASSET_CARDS_PER_MESSAGE),
-    [linkFreeContent],
+    () => block ? [] : findAssetRefs(linkFreeContent).slice(0, MAX_ASSET_CARDS_PER_MESSAGE),
+    [linkFreeContent, block],
   );
   const displayContent = useMemo(
     () => stripAssetRefs(linkFreeContent, assetRefs),
@@ -367,7 +370,9 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
           </View>
         )}
 
-        {!!displayContent && (
+        {block && translatedText === null ? (
+          <CommunityBlock block={block} scale={textScale} hold={holdMessage} />
+        ) : !!displayContent && (
           <Text className="text-white/80" style={{ fontSize: 15 * textScale, lineHeight: Math.round(21 * textScale) }}>{expandEmojiTokens(renderLinkEmojis(translatedText ?? displayContent, { onLongPress: holdMessage }), { fontSize: 15 * textScale })}</Text>
         )}
         {!translation && offerTranslate && (
