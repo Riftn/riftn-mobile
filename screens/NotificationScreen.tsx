@@ -145,7 +145,7 @@ function hideDuplicateReplyMentions(items: NotificationItem[]): NotificationItem
 // names left 109 locales reading English here.
 const TYPE_TABS: { key: NotificationTypeFilter; icon: string; label: string }[] = [
   { key: 'all', icon: 'Bell', label: "notifications.all" },
-  { key: 'likes', icon: 'ThumbsUp', label: "notifications.reactions" },
+  { key: 'likes', icon: 'Heart', label: "notifications.reactions" },
   { key: 'follows', icon: 'UserPlus', label: "notifications.follows" },
   { key: 'comments', icon: 'MessageSquareText', label: "notifications.comments" },
   { key: 'reposts', icon: 'Repeat2', label: "notifications.reposts" },

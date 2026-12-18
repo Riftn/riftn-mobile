@@ -22,6 +22,7 @@ import AppWideTabBar from "./AppWideTabBar";
 import TeamSessionPill from "../components/TeamSessionPill";
 import { navigationRef } from "../App";
 import { noteNavigationAction, notePageBackCancelled, notePageLeaving, notePageShown, onNavigationState, subscribePageEvents, takePeekCancel } from "../libs/returnTrip";
+import { holdThemeBackdrop } from "../libs/themeBackdrop";
 import { TabBarHideProvider } from "../context/TabBarHideContext";
 import ChatRouteShell from "../components/DM/ChatRouteShell";
 import CoveredPageFade from "./CoveredPageFade";
@@ -1001,8 +1002,14 @@ function AppNavigatorContent() {
  * swipe back from the page it opened starts or is let go (it comes up under
  * the finger, or goes again): see libs/returnTrip.
  */
+// A page slide plus the moment after it. The theme's live scene (Horror,
+// Cosmic, Winter's snow) holds its frame for that long, so the slide gets the
+// whole frame budget; it carries on from where it stopped.
+const PAGE_SLIDE_HOLD_MS = 700;
+
 const MENU_TRIP_LISTENERS = ({ route }: { route: { key: string } }) => ({
   transitionStart: (e: { data?: { closing?: boolean } }) => {
+    holdThemeBackdrop(PAGE_SLIDE_HOLD_MS);
     if (!e?.data?.closing || !navigationRef.isReady()) return;
     notePageLeaving(route.key, navigationRef.getRootState() as any);
   },

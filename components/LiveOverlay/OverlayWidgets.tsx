@@ -21,7 +21,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { Eye, ThumbsUp } from "../ui/cut-icons";
+import { Eye } from "../ui/cut-icons";
+import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
 import { DhbCoin } from "../common/DhbCoin";
 import TipAnimationsOverlay from "../LiveProducer/TipAnimationsOverlay";
@@ -522,7 +523,7 @@ function ReactionCounter({ settings, stats, box }: WidgetProps) {
   return (
     <Pill box={box}>
       <IconDisc size={font * 0.8}>
-        <ThumbsUp color={accent(settings)} size={font * 0.8} />
+        <Icon name="Heart" color={accent(settings)} size={font * 0.8} />
       </IconDisc>
       <Text style={{ color: "#fff", fontWeight: "800", fontSize: font, fontVariant: ["tabular-nums"] }}>
         {formatCount(base + delta)}

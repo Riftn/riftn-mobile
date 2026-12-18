@@ -3442,11 +3442,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Dɔgɔyalen",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Sankolo pikseliw",
     "hazy": "Su fiɲɛmanw",
     "swarms": "Jama caman",
     "lavalamp": "Lava Lampu",
-    "winter": "Winter Drops",
+    "winter": "Nɛnɛ waati ji tɔniw",
     "war": "Kɛlɛ",
     "osaka": "Osaka",
     "jungle": "Kungo",
@@ -6414,6 +6414,8 @@
     "requestSeeIt": "A filɛ Build kan"
   },
   "comments": {
+    "daysAgo_one": "{{count}} 1 day ago",
+    "daysAgo_other": "{{count}} 2 weeks ago",
     "attachUploadFailed": "Dosiye nin ma se ka fara a kan. I ka ɛntɛrinɛti lajɛ ka segin a kan.",
     "reportComment": "Kɔrɔbɔli kumaw",
     "reportCommentTitle": "N'i be to ka kuma dɔ fara a kan",
@@ -7414,6 +7416,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "lɛrɛ 6",
+      "h12": "lɛrɛ 12",
+      "d1": "tile kelen",
+      "d2": "tile fila",
+      "w1": "karan kelen"
+    },
     "integrity": {
       "totalBudget": "Wari bɛɛ lajɛlen",
       "reputationNotice": "Reputation bɛ bounty in dɛmɛ. Poster bɛ baara min sɔnna, o sarali kɛ a yɛrɛ fɛ; sarali bɛ sɛbɛn ni transfer bɛɛ bɔra.",
@@ -12468,6 +12477,34 @@
       "total": "... Ka tɛmɛ sanga ni wagati bɛɛ kan"
     },
     "elements": {
+      "category": {
+        "shapes": "Cogoyaw",
+        "lines": "Siraw",
+        "arrows": "Bìnniw",
+        "frames": "Kɛrɛw",
+        "bubbles": "Kuma bilanw",
+        "badges": "Taamasiyɛnw",
+        "stickers": "Sitikɛw"
+      },
+      "preset": {
+        "rectangle": "Kɛrɛnaani janya",
+        "circle": "Kurukuruni",
+        "triangle": "Kɛrɛsaba",
+        "diamond": "Diyamanu",
+        "polygon": "Kɛrɛcaman",
+        "star": "Dolo",
+        "heart": "Dusukun",
+        "cross": "Kurusi",
+        "line": "Sira",
+        "connector": "Ɲɔgɔnsirilan",
+        "arrow": "Bìnni",
+        "frame": "Kɛrɛ",
+        "speechBubble": "Kuma bilan",
+        "burst": "Pɛrɛnni",
+        "seal": "Taamasiyɛn fɛnɛ",
+        "ribbon": "Ruban",
+        "sticker": "Sitikɛ"
+      },
       "find": "Fɛɛn minw be sɔrɔ o la",
       "hint": "I be se ka sɛbɛ 20 ni vectori sugandili minw kɛ ka tɛmɛ o kan, i ka olu mara o kan. O kama, a ka ɲi ka tɛmɛ fɛɛrɛ dɔw fɛ k'a yira ko a ka ɲi ka kɛ ni miiriya ɲuman ye. O fotow ni videwow be to u ka sɛbɛw kɔnɔ.",
       "insert": "Fɛɛn min be sɔrɔ o kɔnɔ",
@@ -17529,5 +17566,13 @@
     "askAssistant": "Ne ɲinɛ ye n ka baarakɛla ɲininka",
     "seePost": "Post lajɛ",
     "ok": "OK"
+  },
+  "hiddenAccounts": {
+    "title": "Mankan bɔra, sɔgɔlen ani n tɛ a fɛ",
+    "desc": "Mɔgɔ minnu i ye u mankan bɔ walima ka u sɔgɔ, ani minnu ka sɛbɛnw i bɛ ye dɔɔni",
+    "notInterested": "N tɛ a fɛ",
+    "notInterestedHint": "I bɛ nin mɔgɔw ka sɛbɛnw ye dɔɔni. U tɛ a dɔn abada.",
+    "notInterestedEmpty": "Mɔgɔ si tɛ yan fɔlɔ.",
+    "showAgain": "A jira tugun"
   }
 }

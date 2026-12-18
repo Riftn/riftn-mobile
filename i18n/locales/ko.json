@@ -6490,6 +6490,8 @@
     "requestSeeIt": "빌드에서 보기"
   },
   "comments": {
+    "daysAgo_one": "{{count}}일 전",
+    "daysAgo_other": "{{count}}일 전",
     "attachUploadFailed": "파일을 첨부하지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.",
     "reportComment": "댓글 신고",
     "reportCommentTitle": "이 댓글 신고하기",
@@ -7490,6 +7492,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6시간",
+      "h12": "12시간",
+      "d1": "1일",
+      "d2": "2일",
+      "w1": "1주"
+    },
     "integrity": {
       "totalBudget": "총 예산",
       "reputationNotice": "신뢰도는 이 보상을 뒷받침합니다.  포스터는 수락된 작업을 직접 지불하며, 이체 확인이 완료된 후 지불이 기록됩니다.",
@@ -12624,6 +12633,34 @@
       "total": "총 페이지 표시"
     },
     "elements": {
+      "category": {
+        "shapes": "도형",
+        "lines": "선",
+        "arrows": "화살표",
+        "frames": "프레임",
+        "bubbles": "말풍선",
+        "badges": "배지",
+        "stickers": "스티커"
+      },
+      "preset": {
+        "rectangle": "직사각형",
+        "circle": "원",
+        "triangle": "삼각형",
+        "diamond": "마름모",
+        "polygon": "다각형",
+        "star": "별",
+        "heart": "하트",
+        "cross": "십자",
+        "line": "선",
+        "connector": "연결선",
+        "arrow": "화살표",
+        "frame": "프레임",
+        "speechBubble": "말풍선",
+        "burst": "폭발",
+        "seal": "인장",
+        "ribbon": "리본",
+        "sticker": "스티커"
+      },
       "find": "저장된 요소 찾기",
       "hint": "이 장치에서 이 계정에 대해 최대 20개의 재사용 가능한 텍스트 및 벡터 선택을 저장합니다. 그룹, 서식 및 상대 페이지 위치가 유지됩니다. 사진과 동영상은 원래 디자인 그대로 유지됩니다.",
       "insert": "요소 삽입",
@@ -17441,5 +17478,13 @@
     "unavailable": "이 가사는 더 이상 제공되지 않습니다.",
     "credit": "가사 제공: @{{author}}",
     "allow": "다른 사람들이 이 가사로 AI 노래를 만들어 게시하고, 회원님을 크레딧에 표시하도록 허용합니다."
+  },
+  "hiddenAccounts": {
+    "title": "뮤트, 차단 및 관심 없음",
+    "desc": "뮤트하거나 차단한 사람과 게시물을 덜 보는 사람",
+    "notInterested": "관심 없음",
+    "notInterestedHint": "이 사람들의 게시물이 덜 표시됩니다. 상대방에게는 알리지 않습니다.",
+    "notInterestedEmpty": "아직 아무도 없습니다.",
+    "showAgain": "다시 표시"
   }
 }

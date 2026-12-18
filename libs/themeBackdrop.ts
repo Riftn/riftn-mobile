@@ -39,15 +39,23 @@ export function isThemeBackdropVisible(): boolean {
 /**
  * A drag on any home tab holds the scene still for a moment. Every tab reports
  * the start of a drag, but not all of them report the end of the fling that
- * follows, so the hold lapses on its own; each new drag extends it.
+ * follows, so the hold lapses on its own; each new drag extends it. Page
+ * transitions and the menu opening hold it the same way, for their length:
+ * a live scene drawing under a sliding page shares the frame budget with it
+ * (Horror's stutter between pages).
  */
-export function holdThemeBackdrop(): void {
+let heldUntil = 0;
+export function holdThemeBackdrop(ms: number = HOLD_MS): void {
+  const until = Date.now() + ms;
+  // A shorter hold never cuts a longer one short.
+  if (held && until <= heldUntil) return;
+  heldUntil = until;
   if (holdTimer) clearTimeout(holdTimer);
   holdTimer = setTimeout(() => {
     holdTimer = null;
     held = false;
     notify();
-  }, HOLD_MS);
+  }, ms);
   if (held) return;
   held = true;
   notify();

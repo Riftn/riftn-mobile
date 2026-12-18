@@ -21,7 +21,8 @@ import { GRAIN, glassTint, type ThemeSkin } from "../../theme/skins";
 import HudBrackets from "../theme/HudBrackets";
 import FrostedPill from "../ui/FrostedPill";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
-import MenuFrost, { MenuFrostAccent, frostControlFills, frostKind } from "./MenuFrost";
+import MenuFrost, { MenuFrostAccent, frostControlFills, frostKind, prewarmMenuFrost } from "./MenuFrost";
+import { holdThemeBackdrop } from "../../libs/themeBackdrop";
 import GlassModal from "../ui/GlassModal";
 import WhenOpened from "../ui/WhenOpened";
 import PrimaryButton from "../ui/PrimaryButton";
@@ -367,6 +368,16 @@ const COLOURFUL_TILES: Record<string, [string, string, string]> = {
   [COLOURFUL_GROUPS.riftn]: ["#2366c4", "#0b2a5e", "#82c3ff"],
 };
 const COLOURFUL_ART_FILTER = "grayscale(1) brightness(1.9) contrast(1.05)";
+// The lit group tab's fill (web: colourful.css [data-menu-tabs][data-active-group]).
+// The group colour stays on the rim and glow; a see-through fill of the bright
+// colour put white words on pale gold, which could not be read.
+const COLOURFUL_TAB_FILL: Record<string, string> = {
+  [COLOURFUL_GROUPS.main]: "#6b4a12",
+  [COLOURFUL_GROUPS.create]: "#6a2ad6",
+  [COLOURFUL_GROUPS.discover]: "#8a5a18",
+  [COLOURFUL_GROUPS.money]: "#137a40",
+  [COLOURFUL_GROUPS.riftn]: "#1a4c96",
+};
 
 // A cached URL does not mean this native view has displayed a frame.
 // Each mount keeps its glyph until its own artwork is visible.
@@ -656,7 +667,7 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
   );
   return (
     <View accessibilityRole="tablist" style={[styles.tabsBar, surface, square && styles.square, frostFill ? { borderWidth: 0, backgroundColor: frostFill.idle } : null]}>
-      <Animated.View pointerEvents="none" style={[styles.tabsPill, square && styles.square, pillTint ? { backgroundColor: pillTint + "8c", borderColor: pillTint, borderWidth: 1.5, shadowColor: pillTint, shadowOpacity: 0.6, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } } : null, frostFill ? { borderWidth: 0, backgroundColor: frostFill.active } : null, pillStyle]} />
+      <Animated.View pointerEvents="none" style={[styles.tabsPill, square && styles.square, pillTint ? { backgroundColor: COLOURFUL_TAB_FILL[pillTint] ?? pillTint + "8c", borderColor: pillTint, borderWidth: 1.5, shadowColor: pillTint, shadowOpacity: 0.6, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } } : null, frostFill ? { borderWidth: 0, backgroundColor: frostFill.active } : null, pillStyle]} />
       {starFirst && tab(ids[0], 0, false)}
       {reorder.order.map((id) => {
         const i = ids.indexOf(id);
@@ -819,6 +830,17 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // entire feed whenever the menu draws. Keep the same tinted material
   // throughout a gesture so it never flashes between captures.
   const backdrop = useSheetBackdrop(!androidGlass && !frost && (visible || closingLive.current));
+  // The frost drawing is built while the menu is closed, not in the render
+  // that opens it, and the theme's own animation (Winter's snow, the web
+  // scenes) holds still while the sheet slides and frosts over.
+  useEffect(() => {
+    if (!frost) return;
+    const timer = setTimeout(() => prewarmMenuFrost(frost, screenWidth, SHEET_HEIGHT, FROST_KEEP_CLEAR), 800);
+    return () => clearTimeout(timer);
+  }, [frost, screenWidth, SHEET_HEIGHT]);
+  useEffect(() => {
+    if (visible && frost) holdThemeBackdrop();
+  }, [visible, frost]);
 
   // Layout effect: the slide starts before this render is painted, so the
   // first frame of an open is already moving instead of a still sheet.

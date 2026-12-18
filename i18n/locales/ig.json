@@ -3446,11 +3446,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Dị mfe",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pikselụ Mbara Igwe",
     "hazy": "Hazy Nights",
     "swarms": "Swarms",
     "lavalamp": "Lava Oriọna",
-    "winter": "Winter Drops",
+    "winter": "Ntapụ Oge Oyi",
     "war": "War",
     "osaka": "Osaka",
     "jungle": "Jungle",
@@ -6421,6 +6421,8 @@
     "requestSeeIt": "Lee ya na Mepụta"
   },
   "comments": {
+    "daysAgo_one": "{{count}} ụbọchị gara aga",
+    "daysAgo_other": "{{count}} ụbọchị gara aga",
     "attachUploadFailed": "Enweghị ike itinye faịlụ ahụ. Lelee njikọ gị ma nwaa ọzọ.",
     "reportComment": "Report okwu",
     "reportCommentTitle": "Kpesa okwu a",
@@ -7421,6 +7423,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "Awa 6",
+      "h12": "Awa 12",
+      "d1": "Ụbọchị 1",
+      "d2": "Ụbọchị 2",
+      "w1": "Izu 1"
+    },
     "integrity": {
       "totalBudget": "Mmefu niile",
       "reputationNotice": "Aha na-akwado onyinye a. Akwụkwọ mmado ahụ na-akwụ ụgwọ ọrụ a nabatara ozugbo; a na-edekọ ụgwọ mgbe nnyefe ahụ kwusịrị.",
@@ -12476,6 +12485,34 @@
       "numberHint": "Tinye editable page numbers. Ọnụ ọgụgụ na-emegharia mgbe a na-agbakwunye, na-adupliketi, na-ahapụ, ma ọ bụ na-ahazi ihu. Locked numbers na-adị otu."
     },
     "elements": {
+      "category": {
+        "shapes": "Ọdịdị",
+        "lines": "Ahịrị",
+        "arrows": "Akụ",
+        "frames": "Okpokolo",
+        "bubbles": "Afụ okwu",
+        "badges": "Baajị",
+        "stickers": "Stika"
+      },
+      "preset": {
+        "rectangle": "Akụkụ anọ ogologo",
+        "circle": "Gburugburu",
+        "triangle": "Triangle",
+        "diamond": "Daịmọnd",
+        "polygon": "Ọtụtụ akụkụ",
+        "star": "Kpakpando",
+        "heart": "Obi",
+        "cross": "Obe",
+        "line": "Ahịrị",
+        "connector": "Njikọ",
+        "arrow": "Akụ",
+        "frame": "Okpokolo",
+        "speechBubble": "Afụ okwu",
+        "burst": "Mgbawa",
+        "seal": "Akara",
+        "ribbon": "Rịbọn",
+        "sticker": "Stika"
+      },
       "layerCount": "{{count}} oyi akwa",
       "name": "Aha ihe",
       "replaceSelection": "Dochie ya na nhọrọ",
@@ -17539,5 +17576,13 @@
     "seePost": "Lee post",
     "ok": "Ọ dị mma",
     "assistantPrompt": "E ji votu wepụ post m na ndepụta Home. Kedu ka m ga-esi mepụta ọdịnaya ka mma?"
+  },
+  "hiddenAccounts": {
+    "title": "Ndị a gbachiri nkịtị, ndị egbochiri na enweghị mmasị",
+    "desc": "Ndị ị gbachiri nkịtị ma ọ bụ gbochie, na ndị ị na-ahụ obere ozi ha",
+    "notInterested": "Enweghị m mmasị",
+    "notInterestedHint": "Ị na-ahụ obere ozi site n'aka ndị a. A naghị agwa ha mgbe ọ bụla.",
+    "notInterestedEmpty": "Ọ dịbeghị onye nọ ebe a.",
+    "showAgain": "Gosi ọzọ"
   }
 }

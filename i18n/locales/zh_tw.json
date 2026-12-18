@@ -6345,6 +6345,8 @@
     "requestSeeIt": "在“構建”中檢視"
   },
   "comments": {
+    "daysAgo_one": "{{count}} 天前",
+    "daysAgo_other": "{{count}} 天前",
     "attachUploadFailed": "無法附加這個檔案。請檢查網路連線後再試一次。",
     "reportComment": "報告評論",
     "reportCommentTitle": "舉報此評論",
@@ -7345,6 +7347,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 小時",
+      "h12": "12 小時",
+      "d1": "1 天",
+      "d2": "2 天",
+      "w1": "1 週"
+    },
     "integrity": {
       "totalBudget": "總預算",
       "reputationNotice": "聲譽背書此賞金。發起者直接支付接受的工作；支付記錄在確認轉賬後記錄。",
@@ -12464,6 +12473,34 @@
       "total": "顯示總頁數"
     },
     "elements": {
+      "category": {
+        "shapes": "形狀",
+        "lines": "線條",
+        "arrows": "箭頭",
+        "frames": "邊框",
+        "bubbles": "對話框",
+        "badges": "徽章",
+        "stickers": "貼紙"
+      },
+      "preset": {
+        "rectangle": "矩形",
+        "circle": "圓形",
+        "triangle": "三角形",
+        "diamond": "菱形",
+        "polygon": "多邊形",
+        "star": "星形",
+        "heart": "心形",
+        "cross": "十字",
+        "line": "線條",
+        "connector": "連接線",
+        "arrow": "箭頭",
+        "frame": "邊框",
+        "speechBubble": "對話框",
+        "burst": "爆炸",
+        "seal": "印章",
+        "ribbon": "緞帶",
+        "sticker": "貼紙"
+      },
       "find": "查詢儲存的元素",
       "hint": "為這個裝置上的這個賬戶儲存最多20個可重複使用的文本和向量選擇。保留分組、格式和相對頁碼位置。照片和影片保持原始設計。",
       "insert": "插入元素",
@@ -17414,5 +17451,13 @@
     "seePost": "查看貼文",
     "ok": "確定",
     "assistantPrompt": "我的貼文被投票移出首頁動態了。我要如何創作更好的內容？"
+  },
+  "hiddenAccounts": {
+    "title": "已靜音、已封鎖和不感興趣",
+    "desc": "你靜音或封鎖的人，以及你少看其貼文的人",
+    "notInterested": "不感興趣",
+    "notInterestedHint": "你會少看到這些人的貼文。他們不會收到通知。",
+    "notInterestedEmpty": "這裡還沒有人。",
+    "showAgain": "重新顯示"
   }
 }

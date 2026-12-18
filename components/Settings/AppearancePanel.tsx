@@ -149,7 +149,7 @@ const AppearancePanel: React.FC = () => {
     { value: 'classic', label: t('settings.shareIconClassic', 'Classic'), description: t('settings.shareIconClassicDesc', 'Three linked dots') },
     { value: 'distribute', label: t('settings.shareIconDistribute', 'Distribute'), description: t('settings.shareIconDistributeDesc', 'A person in a circle with arrows pointing out') },
   ];
-  const doubleTapOptions = POSITIVE_REACTION_LIST.map((r) => ({ value: r.key, label: r.label }));
+  const doubleTapOptions = POSITIVE_REACTION_LIST.filter((r) => r.key !== 'like').map((r) => ({ value: r.key, label: r.label }));
   // The bottom bar's colour and middle button: personal choices, theme and + by default.
   const navColourOptions = [
     { value: 'theme', label: t('settings.navBarTheme', 'Theme'), description: t('settings.navBarThemeDesc', 'Follows your theme') },

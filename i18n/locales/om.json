@@ -3450,11 +3450,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Salphaa",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Piikselii Samii",
     "hazy": "Halkan Hurrii",
     "swarms": "Tuutota",
     "lavalamp": "Ibsaa lava",
-    "winter": "Winter Drops",
+    "winter": "Copha Ganna",
     "war": "Waraana",
     "osaka": "Osaka",
     "jungle": "Bosona",
@@ -6453,6 +6453,8 @@
     "requestSeeIt": "See it on Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} guyyaa dura",
+    "daysAgo_other": "{{count}} guyyoota dura",
     "attachUploadFailed": "Faayilii sana maxxansuun hin danda'amne. Walqunnamtii kee mirkaneessiitii irra deebi'ii yaali.",
     "reportComment": "Yaada gabaasaa",
     "reportCommentTitle": "Yaada kana gabaasi",
@@ -7453,6 +7455,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "Sa'aatii 6",
+      "h12": "Sa'aatii 12",
+      "d1": "Guyyaa 1",
+      "d2": "Guyyaa 2",
+      "w1": "Torban 1"
+    },
     "integrity": {
       "totalBudget": "Baajata waliigalaa",
       "reputationNotice": "Booddeen kun maqaa gaariin deeggarameera. Namni beeksisa baase hojii fudhatameef kaffaltii kallattiin raawwata; kaffaltichi erga mirkanaa'ee booda galmeeffama.",
@@ -12537,6 +12546,34 @@
       "total": "Waliigala fuulotaa agarsiisi"
     },
     "elements": {
+      "category": {
+        "shapes": "Bocawwan",
+        "lines": "Sararoota",
+        "arrows": "Xiyyoota",
+        "frames": "Gulantaalee",
+        "bubbles": "Afuuffee haasaa",
+        "badges": "Mallattoolee",
+        "stickers": "Maxxantoota"
+      },
+      "preset": {
+        "rectangle": "Rektaangilii",
+        "circle": "Geengoo",
+        "triangle": "Rogsadee",
+        "diamond": "Almaazii",
+        "polygon": "Rogdaneessa",
+        "star": "Urjii",
+        "heart": "Onnee",
+        "cross": "Fannoo",
+        "line": "Sarara",
+        "connector": "Walqabsiisaa",
+        "arrow": "Xiyya",
+        "frame": "Gulantaa",
+        "speechBubble": "Afuuffee haasaa",
+        "burst": "Dhoha",
+        "seal": "Chaappaa",
+        "ribbon": "Riibana",
+        "sticker": "Maxxantuu"
+      },
       "find": "Wantoota olkaa'aman barbaadi",
       "hint": "Wantoota barruu fi veektaraa irra deebiin fayyadamuu dandeessu 20 ta'an herrega kanaaf meeshaa kana irratti olkaa'i. Gareewwan, bocuun, fi bakka fuulaa irratti argaman eegamu. Suuraawwan fi viidiyoon boca isaanii isa jalqabaa irratti turu.",
       "insert": "Wanticha galchi",
@@ -17467,5 +17504,13 @@
     "unavailable": "Jechoonni sirbaa kun amma hin argaman.",
     "credit": "Jechoota sirbaa @{{author}}",
     "allow": "Namoonni biroon jechoota kanaan sirboota AI hojjechuu fi maxxansuu akka danda'an hayyami; maqaa kees akka galchan."
+  },
+  "hiddenAccounts": {
+    "title": "Sagalee cufame, dhorkame fi fedhii hin qabu",
+    "desc": "Namoota sagalee isaanii cuftee ykn dhorkite, fi kanneen maxxansa isaanii xiqqaa argitu",
+    "notInterested": "Fedhii hin qabu",
+    "notInterestedHint": "Maxxansa namoota kanaa xiqqaa argita. Gonkumaa hin himamuuf.",
+    "notInterestedEmpty": "Ammallee namni as hin jiru.",
+    "showAgain": "Ammas agarsiisi"
   }
 }

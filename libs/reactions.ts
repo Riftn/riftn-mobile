@@ -90,7 +90,9 @@ export const POSITIVE_REACTION_LIST: ReactionMeta[] = REACTION_LIST.filter((r) =
 export const NEGATIVE_REACTION_LIST: ReactionMeta[] = REACTION_LIST.filter((r) => !r.positive);
 
 /** Tray order: every positive reaction, then every negative one (👎 last). */
-export const TRAY_REACTION_LIST: ReactionMeta[] = [...POSITIVE_REACTION_LIST, ...NEGATIVE_REACTION_LIST];
+// The heart is the base reaction, so the tray no longer offers the 👍; older
+// likes stay counted and undoable.
+export const TRAY_REACTION_LIST: ReactionMeta[] = [...POSITIVE_REACTION_LIST.filter((r) => r.key !== "like"), ...NEGATIVE_REACTION_LIST];
 
 /**
  * Past-tense verb phrase for notification copy ("Ada loved your post").

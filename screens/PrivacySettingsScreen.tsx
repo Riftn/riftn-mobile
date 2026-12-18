@@ -45,6 +45,8 @@ import { getAvatarUrl } from '../libs/misc';
 import { ScreenNames } from '../navigation/ScreenNames';
 import BlockedAccountsModal from '../components/Settings/BlockedAccountsModal';
 import MutedAccountsModal from '../components/Settings/MutedAccountsModal';
+import HiddenAccountsModal from '../components/Settings/HiddenAccountsModal';
+import NotInterestedAccountsModal from '../components/Settings/NotInterestedAccountsModal';
 import KeywordFiltersModal from '../components/Settings/KeywordFiltersModal';
 import { getAiScrapingPreference, type AiScrapingPreference } from '../libs/ai-scraping';
 import { getShowOnline } from '../libs/online-presence';
@@ -158,6 +160,8 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   // Blocked accounts (web keeps this on the Privacy tab — `BlockedUsersSection`)
   const [blockedModalVisible, setBlockedModalVisible] = useState(false);
   const [mutedModalVisible, setMutedModalVisible] = useState(false);
+  const [hiddenModalVisible, setHiddenModalVisible] = useState(false);
+  const [notInterestedModalVisible, setNotInterestedModalVisible] = useState(false);
   const [mutedWordsVisible, setMutedWordsVisible] = useState(false);
   const blockedCount = ((user as any)?.blocklist?.blocked?.length || 0) as number;
 
@@ -647,7 +651,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
                   <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
                     <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                      <Icon name="ThumbsUp" size={20} color="#8B8D90" />
+                      <Icon name="Heart" size={20} color="#8B8D90" />
                     </View>
                     <View className="flex-1">
                       <Text className="text-white text-base leading-5 font-medium">{t('settings.showLikes')}</Text>
@@ -1005,17 +1009,10 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
           />
           <Divider />
           <SettingsLinkRow
-            icon="Ban"
-            label={t('settings.blockedAccounts')}
-            description={blockedCount > 0 ? _copy("copy.fbd1210fffc5", { defaultValue: "{{value1}} blocked", value1: blockedCount }) : t('settings.noneBlocked')}
-            onPress={() => setBlockedModalVisible(true)}
-          />
-          <Divider />
-          <SettingsLinkRow
-            icon="VolumeX"
-            label={t('settings.mutedAccounts')}
-            description={t('settings.mutedAccountsRowDesc')}
-            onPress={() => setMutedModalVisible(true)}
+            icon="EyeOff"
+            label={t('hiddenAccounts.title')}
+            description={t('hiddenAccounts.desc')}
+            onPress={() => setHiddenModalVisible(true)}
           />
           <Divider />
           <SettingsLinkRow
@@ -1042,6 +1039,25 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
           </Text>
         </View>
       </SettingsScrollView>
+
+      <HiddenAccountsModal
+        visible={hiddenModalVisible}
+        onClose={() => setHiddenModalVisible(false)}
+        blockedDescription={blockedCount > 0 ? _copy("copy.fbd1210fffc5", { defaultValue: "{{value1}} blocked", value1: blockedCount }) : t('settings.noneBlocked')}
+        onPick={(list) => {
+          setHiddenModalVisible(false);
+          setTimeout(() => {
+            if (list === 'muted') setMutedModalVisible(true);
+            else if (list === 'blocked') setBlockedModalVisible(true);
+            else setNotInterestedModalVisible(true);
+          }, 300);
+        }}
+      />
+
+      <NotInterestedAccountsModal
+        visible={notInterestedModalVisible}
+        onClose={() => setNotInterestedModalVisible(false)}
+      />
 
       <BlockedAccountsModal
         visible={blockedModalVisible}

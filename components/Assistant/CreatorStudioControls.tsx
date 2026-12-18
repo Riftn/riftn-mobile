@@ -171,17 +171,25 @@ export default function CreatorStudioControls({ settings, onChange, onMode, onPr
       <Modal visible={picker !== null} transparent animationType="slide" onRequestClose={() => setPicker(null)}>
         <View className="flex-1 justify-end bg-black/70">
           <Pressable className="flex-1" onPress={() => setPicker(null)} accessibilityLabel={t('common.close')} />
+          {/* The header and search stay fixed; only the option list scrolls.
+              shrink lets the list give up height inside the capped sheet
+              instead of pushing past it. */}
           <View className="max-h-[70%] rounded-t-3xl bg-theme-neutrals-900 px-4 pb-8 pt-4">
-            <Pressable onPress={() => setPicker(null)} className="mb-3 self-end p-2" accessibilityRole="button">
-              <Text className="text-theme-neutrals-100">{t('common.close')}</Text>
-            </Pressable>
+            <View className="mb-3 flex-row items-center justify-between">
+              <Text accessibilityRole="header" className="text-[11px] font-semibold uppercase tracking-[1.6px] text-theme-neutrals-400">
+                {picker === 'model' ? t('creatorFlow.model') : picker === 'aspect' ? t('creatorFlow.aspectRatio') : picker === 'resolution' ? t('creatorFlow.resolution') : ''}
+              </Text>
+              <Pressable onPress={() => setPicker(null)} className="p-2" accessibilityRole="button">
+                <Text className="text-theme-neutrals-100">{t('common.close')}</Text>
+              </Pressable>
+            </View>
             {picker === 'model' && <TextInput
               value={modelSearch} onChangeText={setModelSearch}
               placeholder={t('common.search')} accessibilityLabel={t('common.search')}
               placeholderTextColor="#71717A" autoCorrect={false}
               className="mb-3 rounded-xl bg-theme-neutrals-800 px-4 py-3 text-theme-neutrals-100"
             />}
-            <ScrollView keyboardShouldPersistTaps="handled">
+            <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled style={{ flexShrink: 1 }} contentContainerStyle={{ paddingBottom: 4 }}>
               {!visibleOptions.length && <Text className="p-4 text-theme-neutrals-400">{t('common.noResults')}</Text>}
               {visibleOptions.map((option) => (
                 <Pressable key={option.id} onPress={() => choose(option.id)} className="mb-2 rounded-2xl bg-theme-neutrals-800 p-4" accessibilityRole="button">

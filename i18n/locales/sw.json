@@ -3504,11 +3504,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Rahisi",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pikseli za Anga",
     "hazy": "Usiku wa Ukungu",
     "swarms": "Makundi",
     "lavalamp": "Taa ya Lava",
-    "winter": "Winter Drops",
+    "winter": "Matone ya Baridi",
     "war": "Vita",
     "osaka": "Osaka",
     "jungle": "Msitu",
@@ -6469,6 +6469,8 @@
     "requestSeeIt": "Tazama hapo juu kwenye Jenga"
   },
   "comments": {
+    "daysAgo_one": "{{count}} siku iliyopita",
+    "daysAgo_other": "{{count}} siku iliyopita",
     "attachUploadFailed": "Imeshindikana kuambatisha faili hilo. Angalia muunganisho wako kisha ujaribu tena.",
     "reportComment": "Ripoti maoni",
     "reportCommentTitle": "Ripoti maoni haya",
@@ -7469,6 +7471,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "Saa 6",
+      "h12": "Saa 12",
+      "d1": "Siku 1",
+      "d2": "Siku 2",
+      "w1": "Wiki 1"
+    },
     "integrity": {
       "totalBudget": "Bajeti jumla",
       "reputationNotice": "Uaminifu wa utajiri hupendekeza kipengele hiki cha kifungu. Mtu anayepanga anapata malipo ya kazi iliyochukuliwa; malipo yanaripotiwa baada ya kuhakikishwa kwa mabadiliko.",
@@ -12516,6 +12525,34 @@
       "total": "Onyesha jumla ya kurasa"
     },
     "elements": {
+      "category": {
+        "shapes": "Maumbo",
+        "lines": "Mistari",
+        "arrows": "Mishale",
+        "frames": "Fremu",
+        "bubbles": "Viputo vya maneno",
+        "badges": "Beji",
+        "stickers": "Vibandiko"
+      },
+      "preset": {
+        "rectangle": "Mstatili",
+        "circle": "Duara",
+        "triangle": "Pembetatu",
+        "diamond": "Almasi",
+        "polygon": "Poligoni",
+        "star": "Nyota",
+        "heart": "Moyo",
+        "cross": "Msalaba",
+        "line": "Mstari",
+        "connector": "Kiunganishi",
+        "arrow": "Mshale",
+        "frame": "Fremu",
+        "speechBubble": "Kiputo cha maneno",
+        "burst": "Mlipuko",
+        "seal": "Muhuri",
+        "ribbon": "Utepe",
+        "sticker": "Kibandiko"
+      },
       "find": "Tafuta vipengele vilivyohifadhiwa",
       "hint": "Hifadhi hadi uteuzi 20 wa maandishi na vekta zinazoweza kutumika tena kwa akaunti hii kwenye kifaa hiki. Vikundi, umbizo, na uwekaji wa kurasa husika huhifadhiwa. Picha na video hubaki katika miundo yao asili.",
       "insert": "Ingiza kipengele",
@@ -17411,5 +17448,13 @@
     "seePost": "Tazama chapisho",
     "ok": "Sawa",
     "assistantPrompt": "Chapisho langu limeondolewa kwenye mtiririko wa ukurasa wa mwanzo. Ninawezaje kutengeneza maudhui bora zaidi?"
+  },
+  "hiddenAccounts": {
+    "title": "Walionyamazishwa, waliozuiwa na sivutiwi",
+    "desc": "Watu uliowanyamazisha au kuwazuia, na wale unaoona machapisho yao machache",
+    "notInterested": "Sivutiwi",
+    "notInterestedHint": "Unaona machapisho machache kutoka kwa watu hawa. Hawaambiwi kamwe.",
+    "notInterestedEmpty": "Bado hakuna mtu hapa.",
+    "showAgain": "Onyesha tena"
   }
 }

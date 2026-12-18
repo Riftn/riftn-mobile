@@ -3456,11 +3456,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Elula",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Amaphikseli Asemkhathini",
     "hazy": "Ubusuku Obufiphele",
     "swarms": "Imihlambi",
     "lavalamp": "Isibani se-lava",
-    "winter": "Winter Drops",
+    "winter": "Amaconsi Obusika",
     "war": "Impi",
     "osaka": "I-Osaka",
     "jungle": "Ihlathi",
@@ -6453,6 +6453,8 @@
     "requestSeeIt": "Bheka kuyo kuYakha"
   },
   "comments": {
+    "daysAgo_one": "{{count}} usuku olwedlule",
+    "daysAgo_other": "{{count}} izinsuku ezedlule",
     "attachUploadFailed": "Ayikwazanga ukunamathisela lelo fayela. Hlola ukuxhumana kwakho bese uzama futhi.",
     "reportComment": "Bika ukuphawula",
     "reportCommentTitle": "Bika lokhu kuphawula",
@@ -7453,6 +7455,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "Amahora angu-6",
+      "h12": "Amahora angu-12",
+      "d1": "Usuku olu-1",
+      "d2": "Izinsuku ezi-2",
+      "w1": "Iviki eli-1"
+    },
     "integrity": {
       "totalBudget": "Isabelomali esiphelele",
       "reputationNotice": "Idumela lisekela le mali. Iphosta ikhokha umsebenzi owamukelwe ngokuqondile; inkokhelo irekhodwa ngemva kokuba ukudluliselwa kuqinisekisiwe.",
@@ -12500,6 +12509,34 @@
       "total": "Bonisa ingqikithi yamakhasi"
     },
     "elements": {
+      "category": {
+        "shapes": "Izimo",
+        "lines": "Imigqa",
+        "arrows": "Imicibisholo",
+        "frames": "Amafreyimu",
+        "bubbles": "Amabhamuza enkulumo",
+        "badges": "Amabheji",
+        "stickers": "Izitikha"
+      },
+      "preset": {
+        "rectangle": "Unxande",
+        "circle": "Indilinga",
+        "triangle": "Unxantathu",
+        "diamond": "Idayimane",
+        "polygon": "I-polygon",
+        "star": "Inkanyezi",
+        "heart": "Inhliziyo",
+        "cross": "Isiphambano",
+        "line": "Umugqa",
+        "connector": "Isixhumi",
+        "arrow": "Umcibisholo",
+        "frame": "Ifreyimu",
+        "speechBubble": "Ibhamuza lenkulumo",
+        "burst": "Ukuqhuma",
+        "seal": "Uphawu",
+        "ribbon": "Iribhoni",
+        "sticker": "Isitikha"
+      },
       "layerCount": "{{count}} izingqimba",
       "find": "Thola izinto ezigciniwe",
       "hint": "Yonga umbhalo ongasetshenziswa kabusha ongaba ngu-20 nokukhethwa kwe-vector kule akhawunti kule divayisi. Amaqembu, ukufometha, nokubekwa kwamakhasi okuhlobene kugcinwa. Izithombe nokuhlala kwamavidiyo kumiklamo yawo yasekuqaleni.",
@@ -17421,5 +17458,13 @@
     "seePost": "Bona okuthunyelwe",
     "ok": "KULUNGILE",
     "assistantPrompt": "Okuthunyelwe kwami kuvotelwe kwasuswa kokuphakelayo kwasekhaya. Ngingakwenza kanjani okuqukethwe okungcono?"
+  },
+  "hiddenAccounts": {
+    "title": "Abathulisiwe, abavinjelwe nabangithokozisi",
+    "desc": "Abantu obathulisile noma obavimbile, nalabo obona okuthunyelwe kwabo okumbalwa",
+    "notInterested": "Angithokozi",
+    "notInterestedHint": "Ubona okuthunyelwe okumbalwa kwalaba bantu. Abatshelwa nanini.",
+    "notInterestedEmpty": "Akekho okwamanje.",
+    "showAgain": "Bonisa futhi"
   }
 }

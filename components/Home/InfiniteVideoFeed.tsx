@@ -14,6 +14,7 @@ import React, {
   useMemo,
 } from "react";
 import { useFeedSurfaceActive } from "../../libs/visualActivity";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useScrollToTop } from "@react-navigation/native";
 import { useIsFocusedLazy } from "../../hooks/useIsFocusedLazy";
 import {
@@ -119,6 +120,11 @@ interface InfiniteVideoFeedProps {
   /** Home's main feed: a post the reader just sent lands at its top (libs/postLanding). */
   showPendingPost?: boolean;
   contentContainerStyle?: any;
+  /**
+   * The list runs under the system buttons (Home on Android, libs/bottomEdgeFree),
+   * so its last row also clears the buttons' strip.
+   */
+  underSystemBar?: boolean;
   headerComponent?: React.ReactNode;
   headerInset?: number;
   /**
@@ -392,6 +398,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   answersTabPress = true,
   showPendingPost = false,
   contentContainerStyle,
+  underSystemBar = false,
   headerComponent,
   headerInset = 0,
   firstRowInset = 0,
@@ -1535,7 +1542,14 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
 
   // Held stable so a render of this component is not a new prop on the list,
   // which under FlashList re-measures every mounted cell.
-  const listContentStyle = contentContainerStyle || (firstRowInset ? FLUSH_CONTENT_STYLE : DEFAULT_CONTENT_STYLE);
+  const { bottom: systemBarInset } = useSafeAreaInsets();
+  const systemBarPad = underSystemBar ? systemBarInset : 0;
+  const listContentStyle = useMemo(() => {
+    const base = contentContainerStyle || (firstRowInset ? FLUSH_CONTENT_STYLE : DEFAULT_CONTENT_STYLE);
+    return systemBarPad && !contentContainerStyle
+      ? { ...base, paddingBottom: TAB_BAR_CONTENT_INSET + systemBarPad }
+      : base;
+  }, [contentContainerStyle, firstRowInset, systemBarPad]);
   const refreshControl = useMemo(
     () => (
       <DeHubRefreshControl

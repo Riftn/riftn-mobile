@@ -18,7 +18,7 @@ describe("post detail advertising continuation", () => {
     expect(detail.indexOf("{showAllCommentsRow}")).toBeLessThan(detail.indexOf("<PostDetailContinuation"));
   });
 
-  it("puts the ad straight under phone text and image posts and keeps loading posts", () => {
+  it("puts more posts straight under phone text and image posts and keeps loading posts", () => {
     expect(detail).toContain('const leanPost = !!item && stage && !videoPost && !focusCommentId && resolveContentType(item) === "image";');
     expect(detail).toContain("data={leanPost ? EMPTY_COMMENTS : listComments}");
     expect(detail).toContain("onEndReached={handleEndReached}");
@@ -45,8 +45,9 @@ describe("post detail advertising continuation", () => {
     expect(card).toContain('>= 1000');
   });
 
-  it("renders the advert before explicitly paginated more posts", () => {
-    expect(continuation.indexOf("<SponsoredAdCard")).toBeLessThan(continuation.indexOf('t("ads.morePosts")'));
+  it("shows no advert on post pages, only explicitly paginated more posts", () => {
+    expect(continuation).not.toContain("SponsoredAdCard");
+    expect(continuation).not.toContain("useServedAds");
     expect(continuation).toContain('initialPageParam: 1');
     expect(continuation).toContain('accessibilityLabel={t("ads.loadMorePosts")}');
   });

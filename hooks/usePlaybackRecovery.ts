@@ -4,6 +4,7 @@ import type { VideoPlayer } from 'expo-video';
 import { createPlaybackRecovery, playbackSourceIdentity, type PlaybackPhase } from '../libs/playback-recovery';
 import { isOfflineNow, onBackOnline } from '../libs/network-online';
 import { replaceVideoSource } from '../libs/video-source';
+import { pendingLiveSource } from '../libs/live-source';
 import { rewindFinishedVideo } from '../libs/video-start';
 import { keepLiveOffsetAfterReload, startReloadedLiveBehindEdge } from '../libs/videoBuffering';
 
@@ -143,6 +144,11 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
     offline: isOfflineNow,
     resetRetriesOnProgress: live || !!latest.current.recoverWhileVisible,
     play: async (reload, allowed) => {
+      const restoring = live && pendingLiveSource(player);
+      if (restoring) {
+        await restoring;
+        if (!allowed()) return;
+      }
       const position = player.currentTime;
       let liveOffset: number | null = null;
       if (live) { try { liveOffset = player.currentOffsetFromLive; } catch {} }

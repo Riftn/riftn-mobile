@@ -3456,11 +3456,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimal",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmik Piksellər",
     "hazy": "Dumanlı gecələr",
     "swarms": "Swarms",
     "lavalamp": "Lava lampası",
-    "winter": "Winter Drops",
+    "winter": "Qış Damcıları",
     "war": "Müharibə",
     "osaka": "Osaka",
     "jungle": "Cəngəllik",
@@ -6422,6 +6422,8 @@
     "requestSeeIt": "Bunu Build-də görün"
   },
   "comments": {
+    "daysAgo_one": "{{count}} gün əvvəl",
+    "daysAgo_other": "{{count}} gün əvvəl",
     "attachUploadFailed": "Bu faylı əlavə etmək mümkün olmadı. Bağlantını yoxla və yenidən cəhd et.",
     "reportComment": "Şərh bildir",
     "reportCommentTitle": "Bu şərh haqqında məlumat verin",
@@ -7422,6 +7424,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 saat",
+      "h12": "12 saat",
+      "d1": "1 gün",
+      "d2": "2 gün",
+      "w1": "1 həftə"
+    },
     "integrity": {
       "totalBudget": "Ümumi büdcə",
       "reputationNotice": "Reputasiya bu mükafatı dəstəkləyir. Müəllif qəbul edilmiş işin ödənişini birbaşa edir; ödəniş köçürmə təsdiqləndikdən sonra qeydə alınır.",
@@ -12477,6 +12486,34 @@
       "total": "Cəmi səhifələrin sayını göstər"
     },
     "elements": {
+      "category": {
+        "shapes": "Fiqurlar",
+        "lines": "Xətlər",
+        "arrows": "Oxlar",
+        "frames": "Çərçivələr",
+        "bubbles": "Danışıq balonları",
+        "badges": "Nişanlar",
+        "stickers": "Stikerlər"
+      },
+      "preset": {
+        "rectangle": "Düzbucaqlı",
+        "circle": "Dairə",
+        "triangle": "Üçbucaq",
+        "diamond": "Romb",
+        "polygon": "Çoxbucaqlı",
+        "star": "Ulduz",
+        "heart": "Ürək",
+        "cross": "Xaç",
+        "line": "Xətt",
+        "connector": "Birləşdirici",
+        "arrow": "Ox",
+        "frame": "Çərçivə",
+        "speechBubble": "Danışıq balonu",
+        "burst": "Partlayış",
+        "seal": "Möhür",
+        "ribbon": "Lent",
+        "sticker": "Stiker"
+      },
       "find": "Qeyd etdiyiniz elementləri tap",
       "hint": "Bu qurğuda bu hesabda 20 element qeyd edə bilərsiniz. Qruplar, formatlar və müqayisəli səhifə yerləşmələri saxlanılır. Foto və videolar orijinal dizaynında qalır.",
       "insert": "Element əlavə et",
@@ -17540,5 +17577,13 @@
     "seePost": "Paylaşıma bax",
     "ok": "Oldu",
     "assistantPrompt": "Paylaşımım ana lentdən çıxarılmasına səs verildi. Daha yaxşı məzmunu necə hazırlaya bilərəm?"
+  },
+  "hiddenAccounts": {
+    "title": "Səssiz, bloklanmış və maraqlanmıram",
+    "desc": "Səssizə aldığın və ya blokladığın, həmçinin daha az paylaşımını gördüyün insanlar",
+    "notInterested": "Maraqlanmıram",
+    "notInterestedHint": "Bu insanların paylaşımlarını daha az görürsən. Onlara heç vaxt bildirilmir.",
+    "notInterestedEmpty": "Hələ heç kim yoxdur.",
+    "showAgain": "Yenidən göstər"
   }
 }

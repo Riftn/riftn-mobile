@@ -3450,11 +3450,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Ch'uqchay",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Hanaq Pacha Pixelkuna",
     "hazy": "Phuyu Tutakuna",
     "swarms": "Swarms",
     "lavalamp": "Lava Lámpara",
-    "winter": "Winter Drops",
+    "winter": "Chiri Pacha Sut'uykuna",
     "war": "Maqanakuy",
     "osaka": "Osaka",
     "jungle": "Sach'a sach'a",
@@ -6471,6 +6471,8 @@
     "requestSeeIt": "Ruwanapi qaway"
   },
   "comments": {
+    "daysAgo_one": "{{count}} p&#39;unchaw ñawpaqta",
+    "daysAgo_other": "{{count}} p&#39;unchawkuna ñawpaqta",
     "attachUploadFailed": "Manam chay willañiqita yapayta atikurqanchu. Tinkiyniykita qhawariy, hukmanta kallpachakuy.",
     "reportComment": "Commentario nisqamanta willakuy",
     "reportCommentTitle": "Kay rimayta willay",
@@ -7471,6 +7473,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 hora",
+      "h12": "12 hora",
+      "d1": "1 p'unchaw",
+      "d2": "2 p'unchaw",
+      "w1": "1 semana"
+    },
     "integrity": {
       "totalBudget": "Llapan qullqi",
       "reputationNotice": "Reputacionmi kay suñayta yanapan. Willayta churaqmi chaskisqa llamk'ayta chiqanmanta pagapun; qullqi qhuchuy chiqanchasqa kaptinmi pagayqa qillqasqa kanqa.",
@@ -12518,6 +12527,34 @@
       "total": "Lliw p'anqakunata rikuchiy"
     },
     "elements": {
+      "category": {
+        "shapes": "Rikch'aykuna",
+        "lines": "Siqikuna",
+        "arrows": "Wachhikuna",
+        "frames": "Marqukuna",
+        "bubbles": "Rimay pukllakuna",
+        "badges": "Unanchakuna",
+        "stickers": "K'askachinakuna"
+      },
+      "preset": {
+        "rectangle": "Suni tawak'uchu",
+        "circle": "Muyu",
+        "triangle": "Kimsak'uchu",
+        "diamond": "Diamante",
+        "polygon": "Achkak'uchu",
+        "star": "Ch'aska",
+        "heart": "Sunqu",
+        "cross": "Chakana",
+        "line": "Siqi",
+        "connector": "T'inkiq",
+        "arrow": "Wachhi",
+        "frame": "Marqu",
+        "speechBubble": "Rimay pukllu",
+        "burst": "T'uqyay",
+        "seal": "Sillu",
+        "ribbon": "Cinta",
+        "sticker": "K'askachina"
+      },
       "find": "Churasqa rakiykunata maskay",
       "hint": "Kay llamk'anapi kay yuyaykunapi iskay chunka (20) kutin llamk'anapaq qillqakunata hinaspa vector rakiykunata waqaychay. Huñukuna, rikch'aynin, hinaspa maypi kashasqan p'anqapi waqaychasqa kashan. Fotokuna hinaspa videokuna kikin diseño-nkupi kashanku.",
       "insert": "Rakiyniyuq churay",
@@ -17447,5 +17484,13 @@
     "unavailable": "Kay takiykunapa siminkunaña manam tarikunchu.",
     "credit": "Takiq @{{author}}",
     "allow": "Kay simikunawan hukkunaman AI takiykunata ruwachiy, posteachiy ima, qanman yupaychayta quspa."
+  },
+  "hiddenAccounts": {
+    "title": "Upallachisqa, harkasqa, mana munasqa",
+    "desc": "Upallachisqayki utaq harkasqayki runakuna, chaymanta pisilla qillqasqankuta rikusqayki",
+    "notInterested": "Mana munanichu",
+    "notInterestedHint": "Kay runakunapa qillqasqankunata pisillata rikunki. Manam hayk'appas willakunchu.",
+    "notInterestedEmpty": "Manaraq pipas kaypichu.",
+    "showAgain": "Yapamanta rikuchiy"
   }
 }

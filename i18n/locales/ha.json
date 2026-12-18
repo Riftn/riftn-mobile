@@ -3452,11 +3452,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Mai sauƙi",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pikselolin Sararin Samaniya",
     "hazy": "Dararen Hazo",
     "swarms": "Swarms",
     "lavalamp": "Fitilar lava",
-    "winter": "Winter Drops",
+    "winter": "Ɗigon Hunturu",
     "war": "Yaƙi",
     "osaka": "Osaka",
     "jungle": "Daji",
@@ -6418,6 +6418,8 @@
     "requestSeeIt": "Kalli shi a Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
     "attachUploadFailed": "Ba a iya haɗa wannan fayil ba. Duba haɗin ka ka sake gwadawa.",
     "reportComment": "Rahoto sharhi",
     "reportCommentTitle": "Rahoto wannan sharhi",
@@ -7418,6 +7420,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "Awa 6",
+      "h12": "Awa 12",
+      "d1": "Kwana 1",
+      "d2": "Kwana 2",
+      "w1": "Mako 1"
+    },
     "integrity": {
       "totalBudget": "Jimlar kasafin kuɗi",
       "reputationNotice": "Suna ne ke tabbatar da wannan kyauta. Mai tallatawa yana biyan aikin da aka amince da shi kai tsaye; ana yin rikodin biyan kuɗi bayan an tabbatar da canja wurin.",
@@ -12473,6 +12482,34 @@
       "prefix": "Gaba"
     },
     "elements": {
+      "category": {
+        "shapes": "Siffofi",
+        "lines": "Layuka",
+        "arrows": "Kibiyoyi",
+        "frames": "Firam",
+        "bubbles": "Kumfar magana",
+        "badges": "Lambobi",
+        "stickers": "Sitika"
+      },
+      "preset": {
+        "rectangle": "Murabba'i mai tsawo",
+        "circle": "Da'ira",
+        "triangle": "Alwatika",
+        "diamond": "Lu'u-lu'u",
+        "polygon": "Mai kusurwoyi da yawa",
+        "star": "Tauraro",
+        "heart": "Zuciya",
+        "cross": "Giciye",
+        "line": "Layi",
+        "connector": "Mahaɗi",
+        "arrow": "Kibiya",
+        "frame": "Firam",
+        "speechBubble": "Kumfar magana",
+        "burst": "Fashewa",
+        "seal": "Hatimi",
+        "ribbon": "Ribbon",
+        "sticker": "Sitika"
+      },
       "find": "Nemo abubuwan da aka adana",
       "hint": "Ajiye har zuwa 20 reusable rubutu da vector zažužžukan ga wannan lissafi a kan wannan na'urar. Ƙungiyoyi, tsarawa, da sanya shafi na zumunta ana kiyaye su. Hotuna da bidiyo suna kasancewa a cikin ƙirar su na asali.",
       "insert": "Shigar da kashi",
@@ -17536,5 +17573,13 @@
     "seePost": "Duba sako",
     "ok": "TO",
     "assistantPrompt": "An ƙirƙiri ƙuri’ar cire sakona daga jerin abubuwan Shafin Farko. Ta yaya zan iya ƙirƙirar abubuwa mafi kyau?"
+  },
+  "hiddenAccounts": {
+    "title": "Wanda aka yi shiru, aka toshe da ba sha'awa",
+    "desc": "Mutanen da ka yi musu shiru ko ka toshe, da waɗanda kake ganin ƙananan rubuce-rubucensu",
+    "notInterested": "Ba na sha'awa",
+    "notInterestedHint": "Kana ganin ƙananan rubuce-rubuce daga waɗannan mutane. Ba a taɓa gaya musu ba.",
+    "notInterestedEmpty": "Babu kowa a nan tukuna.",
+    "showAgain": "Sake nunawa"
   }
 }
