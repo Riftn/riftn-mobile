@@ -60,7 +60,7 @@ import CustomSwitch from "../components/ui/CustomSwitch";
 import { CommunityInfoEditor } from "../components/Communities/CommunityInfoEditor";
 import CommunityEventsTab from "../components/Events/CommunityEventsTab";
 import { CommunityChatPanel } from "../components/Communities/CommunityChatPanel";
-import { CommunityManageSheet } from "../components/Communities/manage/CommunityManageSheet";
+import { CommunityManageSheet, type ManageTabKey } from "../components/Communities/manage/CommunityManageSheet";
 import Avatar from "../components/common/Avatar";
 import { getAvatarUrl } from "../libs/misc";
 import { getAccountSummaries, type AccountSummary } from "../services/user.service";
@@ -165,6 +165,7 @@ const CommunityDetailScreen: React.FC = () => {
     }
   }, [isPublicChat, tab, navigation]);
   const [manageOpen, setManageOpen] = useState(false);
+  const [manageTab, setManageTab] = useState<ManageTabKey | null>(null);
   const [shareOpen, setShareOpen] = useState(!!route.params?.invite);
   const [loadError, setLoadError] = useState(false);
   // Which slug the community on screen was loaded for, so a failed read can
@@ -179,8 +180,16 @@ const CommunityDetailScreen: React.FC = () => {
   const kind = communityKindOf(community);
   // Groups and channels open on their chat, unless a link asked for a tab.
   useEffect(() => {
-    if (kind !== "community" && !route.params?.tab) setTab("chat");
-  }, [kind, route.params?.tab]);
+    if (kind !== "community" && !route.params?.tab && !route.params?.manage) setTab("chat");
+  }, [kind, route.params?.tab, route.params?.manage]);
+  // A join request notification: open Manage on Members, where it waits.
+  const manageParam = route.params?.manage;
+  useEffect(() => {
+    if (manageParam !== "members" || !community || !abilities.canManage) return;
+    setManageTab("members");
+    setManageOpen(true);
+    navigation.setParams({ manage: undefined } as never);
+  }, [manageParam, community, abilities.canManage, navigation]);
   // A group's or channel's info, members or media sit on top of its chat:
   // Back returns to the chat instead of leaving for the Messages list.
   const backToChat = !!community && kind !== "community" && tab !== "chat" && !isPublicChat;
@@ -557,6 +566,21 @@ const CommunityDetailScreen: React.FC = () => {
     ? t("communities.unmuteChatHint", { defaultValue: "Get alerts from this community's chat again" })
     : t("communities.muteChatHint", { defaultValue: "Stop alerts from this community's chat. You can still read it" });
 
+  const openOwnerMenu = () => {
+    Alert.alert(community.name, undefined, [
+      {
+        text: t("communities.manageButton", { defaultValue: "Manage" }),
+        onPress: () => { setManageTab(null); setManageOpen(true); },
+      },
+      {
+        text: t("communities.manage.danger.deleteHeading", { defaultValue: "Delete community" }),
+        style: "destructive",
+        onPress: () => { setManageTab("danger"); setManageOpen(true); },
+      },
+      { text: t("common.cancel", { defaultValue: "Cancel" }), style: "cancel" },
+    ]);
+  };
+
   const joinLabel = isOwner
     ? t("communities.owner")
     : isPending
@@ -721,8 +745,10 @@ const CommunityDetailScreen: React.FC = () => {
         <View className="flex-row flex-wrap gap-2 mt-4">
           <TouchableOpacity
             style={[styles.actionBtn, isMember && !isOwner && styles.leaveBtn, membership === undefined && !isOwner && { opacity: 0 }]}
-            onPress={handleJoinLeave}
-            disabled={actionLoading || isOwner || (membership === undefined && !isOwner)}
+            // The owner's pill opens Manage or Delete: deleting sat three
+            // taps deep in Manage > Danger zone and owners never found it.
+            onPress={isOwner ? openOwnerMenu : handleJoinLeave}
+            disabled={actionLoading || (membership === undefined && !isOwner)}
           >
             {actionLoading ? (
               <ActivityIndicator size="small" color="#fff" />
@@ -1091,8 +1117,10 @@ const CommunityDetailScreen: React.FC = () => {
           community={community}
           membership={membership}
           visible={manageOpen}
+          initialTab={manageTab}
           onClose={() => {
             setManageOpen(false);
+            setManageTab(null);
             void load();
           }}
         />

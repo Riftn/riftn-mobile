@@ -48,6 +48,7 @@ import {
   type NotificationItem,
   type NotificationCategory,
 } from "../services/user.service";
+import { approveMember, getCommunityBySlug, rejectMember } from "../services/communities.service";
 import { reportActionError } from "../libs/error-feedback";
 import {
   fetchCustomNotifications,
@@ -67,7 +68,7 @@ import { formatShortAgo } from "../libs/date.util";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { seedUserProfileCache } from "../hooks/useUserProfileData";
 import { buildCdnPath, getAvatarUrl, getBadgeUrlFor, getShortsThumbnailUrl, getInlineBadgeOpticalStyle } from "../libs";
-import { toastSuccess } from "../libs/toast";
+import { toastError, toastSuccess } from "../libs/toast";
 import { cdnImage } from "../libs/cdnImage";
 import { addDismissedIds, getDismissedIds } from "../libs/notifications.dismissed";
 import { openInApp } from "../libs/links.utils";
@@ -1261,6 +1262,11 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
             </View>
           )}
 
+          {/* A private community join request: answer it right here, as a follow request. */}
+          {(item as CustomNotificationItem).customJoinRequest && !!viewer && (
+            <CommunityRequestActions item={item as CustomNotificationItem} viewer={viewer} accentFill={accentFill} accentInk={accentInk} />
+          )}
+
           {/* Follow request accept/reject buttons */}
           {(item.type as string) === NotificationType.FOLLOW_REQUEST && (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', marginTop: 10, gap: 8 }}>
@@ -1717,7 +1723,10 @@ const NotificationScreen = () => {
       case 'community_mention':
       case 'community_here': {
         const communitySlug = (notification as CustomNotificationItem).customReferenceId;
-        if (communitySlug) leaveTo(ScreenNames.CommunityDetail as never, { slug: communitySlug } as never);
+        // A join (or join request) opens Manage on Members, where requests
+        // wait; a group would otherwise open straight on its chat.
+        const join = (notification.type as string) === 'community_join';
+        if (communitySlug) leaveTo(ScreenNames.CommunityDetail as never, (join ? { slug: communitySlug, manage: 'members' } : { slug: communitySlug }) as never);
         break;
       }
 
@@ -2998,3 +3007,66 @@ const NotificationScreen = () => {
 };
 
 export default NotificationScreen;
+
+/**
+ * Accept / Decline on a "asked to join your community" row. The row only
+ * carries the community's slug, so the id is looked up on the first tap.
+ * Once answered (or already answered elsewhere) the buttons give way to a
+ * one-word outcome.
+ */
+function CommunityRequestActions({ item, viewer, accentFill, accentInk }: {
+  item: CustomNotificationItem; viewer: string; accentFill?: string | null; accentInk: string;
+}) {
+  const { t } = useTranslation();
+  const [state, setState] = useState<'idle' | 'busy' | 'accepted' | 'declined'>('idle');
+  const answer = async (accept: boolean) => {
+    const slug = item.customReferenceId;
+    const target = (item.actorAddress || '').toLowerCase();
+    if (!slug || !target || state !== 'idle') return;
+    setState('busy');
+    try {
+      const community = await getCommunityBySlug(slug);
+      if (!community) throw new Error('community_not_found');
+      if (accept) await approveMember(viewer, community.id, target);
+      else await rejectMember(viewer, community.id, target);
+      setState(accept ? 'accepted' : 'declined');
+    } catch (e) {
+      log.warn('community request answer failed', e);
+      setState('idle');
+      toastError(t('common.somethingWentWrong', { defaultValue: 'Something went wrong' }));
+    }
+  };
+  if (state === 'accepted' || state === 'declined') {
+    return (
+      <Text className="text-theme-neutrals-400" style={{ fontSize: 13, marginTop: 10 }}>
+        {state === 'accepted' ? t('settings.accept') : t('settings.decline')} ✓
+      </Text>
+    );
+  }
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', marginTop: 10, gap: 8, opacity: state === 'busy' ? 0.6 : 1 }}>
+      <TouchableOpacity accessibilityRole="button"
+        onPress={() => void answer(true)}
+        disabled={state === 'busy'}
+        activeOpacity={0.85}
+        hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+        className={accentFill ? undefined : 'bg-theme-accent'}
+        style={[{ height: 30, flexDirection: 'row', alignItems: 'center', gap: 4, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 10 }, accentFill ? { backgroundColor: accentFill } : null]}
+      >
+        <Icon name="Check" size={13} color={accentInk} />
+        <Text style={{ fontSize: 13, fontWeight: '600', color: accentInk }}>{t('settings.accept')}</Text>
+      </TouchableOpacity>
+      <TouchableOpacity accessibilityRole="button"
+        onPress={() => void answer(false)}
+        disabled={state === 'busy'}
+        activeOpacity={0.85}
+        hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+        className="border-theme-neutrals-600"
+        style={{ height: 30, flexDirection: 'row', alignItems: 'center', gap: 4, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 10, borderWidth: 1 }}
+      >
+        <Icon name="X" size={13} color="#F4F4F5" />
+        <Text className="text-theme-neutrals-100" style={{ fontSize: 13, fontWeight: '600' }}>{t('settings.decline')}</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
