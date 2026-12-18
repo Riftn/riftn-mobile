@@ -1,7 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { glowLine } from "../ui/glow";
 import React from "react";
-import { Keyboard, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Keyboard, Platform, Pressable, StatusBar, StyleSheet, Text, TextInput, View } from "react-native";
 import Icon from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import { FIELD_TEXT } from "../../theme/inputs";
@@ -125,7 +125,10 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
       visible = true;
       searchRow.current?.measureInWindow((_x, y, _width, height) => {
         if (!visible || restore || !searchInputRef.current?.isFocused()) return;
-        const overlap = y + height + 12 - endCoordinates.screenY;
+        // Android measures from the visible window, but screenY includes
+        // the status bar and camera cutout above that window.
+        const rowBottom = y + height + (StatusBar.currentHeight ?? 0);
+        const overlap = rowBottom + 12 - endCoordinates.screenY;
         if (overlap > 0) restore = revealSearch(overlap);
       });
     });
