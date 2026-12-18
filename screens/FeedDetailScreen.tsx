@@ -56,6 +56,7 @@ import { useBannedAccount } from "../hooks/useBannedAccount";
 import { useKidsMode } from "../hooks/useKidsMode";
 import { useUser, useAuthActions } from "../context/AuthContext";
 import { useKeyboardLift } from "../hooks/useKeyboardLayout";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import { useSelfLiftingComposer } from "../hooks/useComposerKeyboard";
 import { useMentions } from "../hooks/useMentions";
 import { useCommentTipTotals } from "../hooks/useCommentTipTotals";
@@ -327,8 +328,12 @@ export function FeedDetailEmbedded({ tokenId, onClose, bottomInset }: { tokenId:
   );
 }
 
-function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }: EmbeddedProps = {}) {
+function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embeddedBottomInset = 0 }: EmbeddedProps = {}) {
   const embedded = embeddedTokenId != null;
+  // A pushed post page has the app-wide bottom bar floating over it, so the
+  // comment box and the list's end sit above the bar the same way they do
+  // inside Home. (The bar stands down while the keyboard is up.)
+  const bottomInset = embedded ? embeddedBottomInset : TAB_BAR_CONTENT_INSET;
   const { t } = useTranslation();
   const { isMinimal, skin, theme: themeName } = useAppTheme();
   // Immersive draws its feed bar as one capsule; the logo bar is not there to keep.
@@ -606,7 +611,10 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
     requireAuth(async () => openAttachPicker());
   }, [requireAuth, openAttachPicker]);
   // Typing, replying or editing: text on top, tools along the bottom.
-  const composerOpen = inputText.length > 0 || !!replyTo || !!editingComment;
+  // A photo, GIF or clip sits above the text box so a message can go with it
+  // (a voice note keeps its own player row with Send).
+  const attachedVisual = !!mediaAttachment && mediaAttachment.type !== "audio" && mediaAttachment.type !== "audiofile";
+  const composerOpen = inputText.length > 0 || !!replyTo || !!editingComment || attachedVisual;
 
   const handleRemoveMedia = useCallback(() => {
     setMediaAttachment(null);
@@ -639,6 +647,10 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
   const [showMini, setShowMini] = useState(false);
   const [composerHeight, setComposerHeight] = useState(0);
   const [pastComments, setPastComments] = useState(false);
+  // The reader is down in the comments (a notification lands here, or they
+  // scrolled): the post's own comment button is off screen, so the box comes
+  // up to let them add one without scrolling back.
+  const [inComments, setInComments] = useState(false);
   const composerSlide = useRef(new Animated.Value(0)).current;
   // "More posts" under the comments is up to seven feed cards. They are drawn
   // as the reader nears them, not all at once behind a post that just opened.
@@ -648,6 +660,8 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
     if (g.viewport && g.content) {
       morePostsGate.set(g.content - listBottomPadding < g.y + g.viewport * (1 + MORE_POSTS_AHEAD));
     }
+    const within = g.viewport > 0 && tabRowY.current > 0 && g.y + g.viewport * 0.5 > tabRowY.current;
+    setInComments((prev) => (prev === within ? prev : within));
     if (!g.continuation || !g.viewport) return;
     const sectionTop = g.content - listBottomPadding - g.continuation;
     // Past the comments once "More posts" fills the lower half of the screen.
@@ -1483,10 +1497,13 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
       const tempId = -Date.now();
       const replyToId = replyTo?.id;
       const tId = tokenId!;
+      // Text typed alongside the attachment goes out in the same comment.
+      const submittedText = inputText;
+      const caption = editingComment ? "" : submittedText.trim();
 
       const optimistic: Comment = {
         id: tempId,
-        content: "",
+        content: caption,
         createdAt: now,
         user: {
           username: user?.username || "you",
@@ -1519,10 +1536,10 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
         if (savedMedia.type === "image") {
           const fileName = getFileName(savedMedia.uri, "comment_image.jpg");
           const mimeType = guessMime(savedMedia.uri, "image/jpeg");
-          const res = await postImageComment({ streamTokenId: tId, fileUri: savedMedia.uri, fileName, mimeType, commentId: replyToId });
+          const res = await postImageComment({ streamTokenId: tId, fileUri: savedMedia.uri, fileName, mimeType, content: caption || undefined, commentId: replyToId });
           newId = res?.commentId;
         } else if (savedMedia.type === "gif") {
-          const res = await postGifComment({ streamTokenId: tId, gifUrl: savedMedia.url, commentId: replyToId });
+          const res = await postGifComment({ streamTokenId: tId, gifUrl: savedMedia.url, content: caption || undefined, commentId: replyToId });
           newId = res?.commentId;
         } else if (savedMedia.type === "video" || savedMedia.type === "audiofile") {
           const res = await postMediaComment({
@@ -1530,6 +1547,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
             fileUri: savedMedia.uri,
             fileName: savedMedia.type === "audiofile" ? savedMedia.name : undefined,
             mimeType: savedMedia.mimeType || "video/mp4",
+            content: caption || undefined,
             commentId: replyToId,
           });
           newId = res?.commentId;
@@ -1542,6 +1560,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
         return { commentId: newId };
         },
         onSuccess: ({ commentId: newId }) => {
+        if (caption) setInputText.complete(submittedText, "");
         if (newId != null) {
           setMediaAttachment(current => current === savedMedia ? null : current);
           setReplyTo.complete(replyTarget, null);
@@ -1555,7 +1574,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
         onSettled: () => setMediaPosting(false),
       });
     });
-  }, [mediaAttachment, mediaPosting, requireAuth, tokenId, replyTo, user, insertThreaded, t, setReplyTo]);
+  }, [mediaAttachment, mediaPosting, requireAuth, tokenId, replyTo, user, insertThreaded, t, setReplyTo, inputText, editingComment, setInputText]);
 
   // Cancel reply or edit
   const cancelReplyOrEdit = useCallback(() => {
@@ -1572,6 +1591,10 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
   }, [editingComment, tokenId, mentions, setInputText, setReplyTo, replyTo]);
 
   const handleSend = useCallback(() => {
+    if (attachedVisual) {
+      void handleSendMedia();
+      return;
+    }
     const text = inputText.trim();
     if (!text || posting || tokenId == null) return;
     requireAuth?.(async () => {
@@ -1653,7 +1676,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
         setPosting(false);
       }
     });
-  }, [inputText, posting, requireAuth, tokenId, replyTo, editingComment, user, fetchData, insertThreaded, t, setInputText, setReplyTo]);
+  }, [attachedVisual, handleSendMedia, inputText, posting, requireAuth, tokenId, replyTo, editingComment, user, fetchData, insertThreaded, t, setInputText, setReplyTo]);
 
   // Send on touch-down: with the keyboard up the first tap only hid the
   // keyboard (worst on iOS), so a reply took two or three taps.
@@ -1963,7 +1986,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
   // to" with the name glued on after it only reads right in languages that put
   // the name last.
   // Stays up whenever the reader is mid-comment, wherever they have scrolled.
-  const hideComposer = (pastComments || !composerAsked)
+  const hideComposer = (pastComments || (!composerAsked && !inComments))
     && inputLift === 0 && !replyTo && !editingComment
     && !mediaAttachment && !recorder.isRecording && !emojiPickerVisible && !gifPickerVisible;
   useEffect(() => {
@@ -2155,7 +2178,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
             </View>
           ) : recorder.isRecording ? (
             <VoiceNoteRecordingOverlay recorder={recorder} />
-          ) : mediaAttachment ? (
+          ) : mediaAttachment && !attachedVisual ? (
             <CommentMediaPreview
               media={mediaAttachment}
               onChange={setMediaAttachment}
@@ -2167,7 +2190,18 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
             /* Same box as the comments sheet: one row while empty, then the
                text on top (two to five lines, then it scrolls) with one tool
                row along the bottom. The paperclip holds photo, video, audio,
-               GIF and emoji. */
+               GIF and emoji. An attached photo sits above it. */
+            <View>
+            {mediaAttachment && attachedVisual ? (
+              <CommentMediaPreview
+                media={mediaAttachment}
+                onChange={setMediaAttachment}
+                onRemove={handleRemoveMedia}
+                onSend={handleSendMedia}
+                sending={mediaPosting}
+                hideSend
+              />
+            ) : null}
             <View
               className="flex-row items-end"
               style={{ gap: COMPOSER.gap, padding: COMPOSER.gutter }}
@@ -2263,19 +2297,19 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
                     <Pressable
                       onPress={handleSendPress}
                       onTouchStart={handleSendTouchStart}
-                      disabled={posting || !inputText.trim()}
+                      disabled={posting || mediaPosting || !(inputText.trim() || attachedVisual)}
                       accessibilityRole="button"
                       accessibilityLabel={t("comments.postComment")}
                       style={({ pressed }) => [
                         BARE_TOOL,
-                        { backgroundColor: inputText.trim() ? "#F9FBFF" : "rgba(255,255,255,0.1)" },
+                        { backgroundColor: inputText.trim() || attachedVisual ? "#F9FBFF" : "rgba(255,255,255,0.1)" },
                         pressed && { opacity: 0.7 },
                       ]}
                     >
-                      {posting ? (
+                      {posting || mediaPosting ? (
                         <ActivityIndicator size="small" color="#010305" />
                       ) : (
-                        <Icon name="Send" size={17} color={inputText.trim() ? "#010305" : theme.colors.mutedForeground} />
+                        <Icon name="Send" size={17} color={inputText.trim() || attachedVisual ? "#010305" : theme.colors.mutedForeground} />
                       )}
                     </Pressable>
                   </Reanimated.View>
@@ -2305,6 +2339,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
                   </View>
                 )}
               </Reanimated.View>
+            </View>
             </View>
           )}
         </View>

@@ -102,6 +102,7 @@ import PictureInPictureButton from "../components/common/PictureInPictureButton"
 import { setPlayerProp } from "../libs/playerProps";
 import { setThemeBackdropVisible } from "../libs/themeBackdrop";
 import { FEED_BUFFER_OPTIONS } from "../libs/videoBuffering";
+import { noteActiveShort, noteActiveShortStarted, noteActiveShortStuck, useNeighboursMayLoad } from "../libs/shortsNeighbourGate";
 import { useScrubGesture } from "../hooks/useScrubGesture";
 import { useDataSaver } from "../hooks/useDataSaver";
 import { isLowEndDevice } from "../libs/deviceTier";
@@ -1237,13 +1238,25 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
     // Not "the app asked it to play": a Short the app forgot to ask is stuck too.
     wanted: () => !pausedByUserRef.current && !scrubbingRef.current && !longPressActiveRef.current && itemNavigation.isFocused(),
     onFreeze: recoverFrozenClock,
-    onMove: () => { if (recovery.wanted && recovery.phase !== 'playing' && !recovery.replacing) recovery.progress(); },
+    onStuck: noteActiveShortStuck,
+    onMove: () => {
+      noteActiveShortStarted(tokenId);
+      if (recovery.wanted && recovery.phase !== 'playing' && !recovery.replacing) recovery.progress();
+    },
     firstFrame: () => firstFrameRef.current,
     detail: () => ({
       asked: recovery.wanted, phase: recovery.phase, owns: ownsPlayerRef.current(), canStart: canStartVideo(player),
       peeking: peekingRef.current, viewMounted: viewMountedRef.current,
     }),
   });
+  // On a phone that cannot load three Shorts at once, the neighbours wait
+  // until this one moves (libs/shortsNeighbourGate). A Short with nothing to
+  // load, or one that has failed, does not hold them up.
+  useEffect(() => {
+    if (!isActive) return;
+    noteActiveShort(tokenId);
+    if (!videoUrl || noVideo || playbackPhase === 'failed') noteActiveShortStarted(tokenId);
+  }, [isActive, tokenId, videoUrl, noVideo, playbackPhase]);
   // A lapsed signature fails like a broken file; fetch a fresh one.
   const refetchShortAccess = shortAccess.refetch;
   useEffect(() => {
@@ -3589,7 +3602,8 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   // Redoing it as each short landed re-routed the phone's audio under a clip
   // that was already playing, which froze it for a beat on every swipe.
   const viewerPlaybackAllowed = useFeedPlaybackAllowed();
-  const prefetchNearby = viewerPlaybackAllowed && !isThermallyConstrained();
+  const neighboursMayLoad = useNeighboursMayLoad();
+  const prefetchNearby = viewerPlaybackAllowed && !isThermallyConstrained() && neighboursMayLoad;
   // libs/backgroundVideoAudio takes it once a short plays with sound and holds
   // it across swipes; a muted viewer leaves other apps' music playing.
   // The viewer is opaque black, so a live theme scene behind it (a WebGL
