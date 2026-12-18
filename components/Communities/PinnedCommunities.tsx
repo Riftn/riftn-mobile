@@ -25,6 +25,7 @@ import {
   unpinCommunity,
 } from "../../services/communities.service";
 import { useUser } from "../../context/AuthContext";
+import { ProfilePins } from "../Profile/MediaProfileSummary";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import { toastError, toastSuccess } from "../../libs/toast";
@@ -230,11 +231,8 @@ const PinnedCommunities: React.FC<Props> = ({ walletAddress, isOwnProfile, onNav
     </TouchableOpacity>
   );
 
-  return (
-    <>
-      {/* The art at the foot of the header ends on the same corners as the cover. */}
-      {head}
-    <View style={[styles.wrap, isMinimal && styles.minimalWrap, renderHeader && styles.inset, featured && styles.emptyWrap]}>
+  const controls = (
+    <View style={[styles.wrap, isMinimal && styles.minimalWrap, renderHeader && !media && styles.inset, featured && styles.emptyWrap]}>
       {media && pinned.length > 0 && (
         <TouchableOpacity onPress={() => setMoreOpen(true)} accessibilityRole="button"
           style={{ minHeight: 36, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 }}>
@@ -263,8 +261,10 @@ const PinnedCommunities: React.FC<Props> = ({ walletAddress, isOwnProfile, onNav
         nextOrder={pinned.length}
       />
     </View>
-    </>
   );
+  return media
+    ? <ProfilePins.Provider value={controls}>{head}</ProfilePins.Provider>
+    : <>{head}{controls}</>;
 };
 
 /** The rest of a profile's pins, in the same glass sheet as the app's other drawers. */
