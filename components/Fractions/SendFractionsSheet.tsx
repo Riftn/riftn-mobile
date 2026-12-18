@@ -25,6 +25,9 @@ export interface SendTarget {
   tokenId: string;
   chainId: number;
   post: PostSnapshot;
+  /** Fill in the receiver (e.g. the winner of a whole-post sale). */
+  presetTo?: string;
+  presetQuantity?: number;
 }
 
 interface Props {
@@ -79,9 +82,9 @@ const SendFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
   useEffect(() => {
     setQuery("");
     setResults([]);
-    setTo(null);
-    setQuantity(1);
-  }, [target?.tokenId, target?.chainId]);
+    setTo(target?.presetTo ? { address: target.presetTo.toLowerCase() } : null);
+    setQuantity(target?.presetQuantity ?? 1);
+  }, [target?.tokenId, target?.chainId, target?.presetTo, target?.presetQuantity]);
 
   useEffect(() => {
     setQuantity((q) => Math.min(Math.max(1, q), Math.max(1, sendable)));

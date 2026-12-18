@@ -452,7 +452,7 @@ function AppNavigatorContent() {
           name={ScreenNames.Moderation}
           getComponent={() => deferredScreen('../screens/ModerationScreen#default', () => require("../screens/ModerationScreen").default)}
         />
-        {/* riftn.com/jackpot: the Christmas Jackpot (countdown, tree, draw, proof). */}
+        {/* riftn.com/christmasjackpot: the Christmas Jackpot (countdown, tree, draw, proof). */}
         <Stack.Screen
           name={ScreenNames.Jackpot}
           getComponent={() => deferredScreen('../screens/JackpotScreen#default', () => require("../screens/JackpotScreen").default)}
