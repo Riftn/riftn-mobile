@@ -14519,6 +14519,8 @@
     "approveClaim": "Aprobar",
     "declineClaim": "Rechazar",
     "claimDeclined": "Reclamo rechazado",
+    "cancelClaim": "Cancelar",
+    "claimCancelled": "Reclamo cancelado",
     "claimApproved": "Aprobado. Las fracciones van en camino.",
     "waitingOnOwner": "Esperando al dueño",
     "freeClaim": "Reclamo gratis"

@@ -14720,6 +14720,8 @@
     "approveClaim": "Goedkeuren",
     "declineClaim": "Afwijzen",
     "claimDeclined": "Claim afgewezen",
+    "cancelClaim": "Annuleren",
+    "claimCancelled": "Claim geannuleerd",
     "claimApproved": "Goedgekeurd. De fracties zijn onderweg.",
     "waitingOnOwner": "Wacht op de eigenaar",
     "freeClaim": "Gratis claim"

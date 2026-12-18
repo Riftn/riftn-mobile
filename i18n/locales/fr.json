@@ -14523,6 +14523,8 @@
     "approveClaim": "Approuver",
     "declineClaim": "Refuser",
     "claimDeclined": "Demande refusée",
+    "cancelClaim": "Annuler",
+    "claimCancelled": "Demande annulée",
     "claimApproved": "Approuvé. Les fractions arrivent.",
     "waitingOnOwner": "En attente du propriétaire",
     "freeClaim": "Demande gratuite"
