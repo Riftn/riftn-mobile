@@ -171,6 +171,7 @@ export default function PillHeader({
   return (
     <Reanimated.View ref={ref as any} style={[styles.wrap, pageFill, pillStyle]}>
       <View
+        testID="page-header-row"
         style={[
           styles.pill,
           media ? { borderRadius: 0 } : skin ? { borderRadius: corner } : isLight ? LIGHT_PILL_SHADOW : null,
