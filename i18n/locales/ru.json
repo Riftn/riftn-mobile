@@ -10680,6 +10680,7 @@
     "voiceCall": "Голосовой вызов Riftn",
     "videoCall": "Видеозвонок Riftn",
     "incoming": "Входящий звонок",
+    "incomingVideo": "Входящий видеозвонок",
     "calling": "Вызов...",
     "connecting": "Подключение...",
     "connected": "Подключено",

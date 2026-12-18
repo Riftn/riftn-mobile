@@ -10519,6 +10519,7 @@
     "voiceCall": "Riftn 声音通话",
     "videoCall": "Riftn 视频通话",
     "incoming": "来电",
+    "incomingVideo": "视频来电",
     "calling": "正在通话...",
     "connecting": "连接中...",
     "connected": "已连接",
