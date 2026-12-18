@@ -7,6 +7,7 @@ it("keeps Scroller tools on the permitted menu routes and page sections flat", (
   const drawer = source("components/Profile/ScrollerProfileDrawer.tsx");
   expect(drawer).toContain("useAllowedMenuItems()");
   expect(drawer).toContain("menuRoute(item.screen, item.params, item.tab)");
+  expect(drawer).toMatch(/closeProfileSheetForLink\(\);\s*navigation\.dispatch\(menuRoute/);
   expect(drawer).toContain("width * 0.85");
   expect(drawer).toContain("onShow={show}");
   expect(drawer).toContain("Gesture.Pan()");

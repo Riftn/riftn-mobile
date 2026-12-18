@@ -8,6 +8,7 @@ import Animated, { cancelAnimation, Easing, runOnJS, useAnimatedStyle, useReduce
 import { useAppTheme } from "../../context/ThemeContext";
 import { groupMenuItems } from "../../libs/menuGroups";
 import { openInApp } from "../../libs/links.utils";
+import { closeProfileSheetForLink } from "../../libs/deeplink.events";
 import { filterNavRows } from "../../libs/navSearch";
 import { menuRoute, useAllowedMenuItems } from "../Home/AppDrawer";
 import Icon from "../ui/Icon";
@@ -102,7 +103,12 @@ export default function ScrollerProfileDrawer({ onClose }: { onClose: () => void
                     style={({ pressed }) => [styles.row, pressed && { opacity: 0.55 }]}
                     onPress={() => dismiss(() => {
                       if (item.url) openInApp(item.url);
-                      else if (item.screen) navigation.dispatch(menuRoute(item.screen, item.params, item.tab));
+                      else if (item.screen) {
+                        // A visitor profile sits above the stack. Close it before
+                        // changing routes so Back can restore the same visitor.
+                        closeProfileSheetForLink();
+                        navigation.dispatch(menuRoute(item.screen, item.params, item.tab));
+                      }
                     })}>
                     <Icon name={item.icon} size={21} color={ink} />
                     <Text style={[styles.label, { color: ink }]}>{item.labelKey === "nav.settings" ? t("profileDrawer.settingsPrivacy") : t(item.labelKey)}</Text>
