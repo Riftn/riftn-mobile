@@ -169,7 +169,7 @@ export default function FractionsScreen() {
   return (
     <View style={styles.root}>
       <ScreenHeader
-        title={t("nav.market", { defaultValue: "Market" })}
+        title={t("nav.nfts", { defaultValue: "NFTs & Fractions" })}
         subtitle={view === "fractions" ? t("fractions.perUpload") : undefined}
         icon={nftsOnly ? "nfts" : "market"}
         onBackPress={part && !nftsOnly ? () => openGroup(group) : undefined}

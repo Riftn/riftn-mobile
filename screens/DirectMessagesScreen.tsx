@@ -94,6 +94,7 @@ const renderPullScroll = (props: React.ComponentProps<typeof PullRefreshScrollVi
 
 // Cards sit apart; no divider lines (design B).
 const SEARCH_ACTION = { width: 28, height: 28, borderRadius: 6, alignItems: "center", justifyContent: "center" } as const;
+const WINTER_PANEL = { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: "rgba(9,26,44,0.62)" } as const;
 const LIGHT_TOOL = { backgroundColor: "rgba(0,0,0,0.08)" } as const;
 const TOOL = { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.08)" } as const;
 const TOOL_HIT = { left: 3, right: 3, top: 4, bottom: 4 } as const;
@@ -964,6 +965,8 @@ const DirectMessagesInner: React.FC = () => {
       style={{ flex: 1 }}
     >
       <View className="flex-1 bg-theme-neutrals-900">
+        {/* Winter: the inbox sits on the same smoked panel as Winter's posts. */}
+        {theme === "winter" ? <View testID="dm-winter-panel" pointerEvents="none" style={WINTER_PANEL} /> : null}
         {/* The clean list (2026-11-24): a big title with the menu and new chat
             next to it, the search field always there under it, then the tabs
             on their own row with the underline. */}
