@@ -75,6 +75,7 @@ import { MomentComment, MomentHeart, MomentShare } from "./MomentIcons";
 import { FloatHearts, StoryRoomChat, TEXT_SHADOW, useMomentComments } from "./StoryRoom";
 import { ChromeFill, CHROME_HAIRLINE } from "../common/ViewerChrome";
 import { bottomGestureGap, topGestureGap } from "../../libs/system-edges";
+import { useOwnEdgeSwipe } from "../../hooks/useSwipeBack";
 import { setMutedState, useMediaMuted } from "../../libs/videoMutedState";
 
 /** Themes with their own key colour wear it on the MOMENT tag and Send, as on web. */
@@ -230,6 +231,11 @@ export default function StoryViewer({
     openingPost.current = false;
     setHeld(false);
   }, [covered]);
+
+  // A sideways swipe here changes person (both ways). The page-wide Android
+  // swipe back would take a rightward swipe first and close the viewer, so it
+  // stands down while the viewer is open; swipe down and the Back key close it.
+  useOwnEdgeSwipe();
 
   // ── Moving through moments ──
   const goAuthor = useCallback(

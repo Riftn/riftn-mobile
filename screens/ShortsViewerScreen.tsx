@@ -2843,10 +2843,15 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
             first frame (or forever on a load failure). Draw the thumbnail under
             the VideoView and drop it once a frame has painted. */}
         {noVideo ? null : thumbnail && !firstFrameRendered ? (
-          directSurface ? null : pictureKnown
-            // Sits where the video will, so it does not jump when the first frame lands.
-            ? <Reanimated.View style={videoBoxStyle} pointerEvents="none"><Image source={thumbnail} style={StyleSheet.absoluteFill} contentFit="cover" pointerEvents="none" /></Reanimated.View>
-            : <Image source={thumbnail} style={StyleSheet.absoluteFill} contentFit="contain" pointerEvents="none" />
+          // One element whether or not the picture size is known yet: it sits
+          // where the video will once the size arrives. Two branches swapped
+          // the Image out at that moment, and the poster went black while the
+          // new one decoded, which read as an extra step in opening a Short.
+          directSurface ? null : (
+            <Reanimated.View style={pictureKnown ? videoBoxStyle : StyleSheet.absoluteFill} pointerEvents="none">
+              <Image source={thumbnail} style={StyleSheet.absoluteFill} contentFit={pictureKnown ? "cover" : "contain"} transition={0} pointerEvents="none" />
+            </Reanimated.View>
+          )
         ) : pictureKnown && backdropSource ? null : (
           <View style={[StyleSheet.absoluteFill, { backgroundColor: "#000" }]} pointerEvents="none" />
         )}
@@ -2871,9 +2876,9 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
         {/* A SurfaceView shows through everything drawn under it, so its
             poster has to sit on top until the first frame is up. */}
         {directSurface && !noVideo && thumbnail && !firstFrameRendered ? (
-          pictureKnown
-            ? <Reanimated.View style={videoBoxStyle} pointerEvents="none"><Image source={thumbnail} style={StyleSheet.absoluteFill} contentFit="cover" pointerEvents="none" /></Reanimated.View>
-            : <Image source={thumbnail} style={StyleSheet.absoluteFill} contentFit="contain" pointerEvents="none" />
+          <Reanimated.View style={pictureKnown ? videoBoxStyle : StyleSheet.absoluteFill} pointerEvents="none">
+            <Image source={thumbnail} style={StyleSheet.absoluteFill} contentFit={pictureKnown ? "cover" : "contain"} transition={0} pointerEvents="none" />
+          </Reanimated.View>
         ) : null}
         </Reanimated.View>
         </Reanimated.View>
@@ -3539,26 +3544,44 @@ export function ScrollerHome() {
   );
 }
 
+/**
+ * The reader's saved Shorts layout, kept after the first read. Read from
+ * storage on every open, a reader who picked the side rail saw the bottom row
+ * for the first frames and then the rail, one more jump while a Short opened.
+ */
+let savedShortsLayout: "side" | "bottom" | null = null;
+let savedShortsLayoutRead = false;
+function readShortsLayout(): Promise<"side" | "bottom" | null> {
+  if (savedShortsLayoutRead) return Promise.resolve(savedShortsLayout);
+  return AsyncStorage.getItem(SHORTS_LAYOUT).then(value => {
+    savedShortsLayoutRead = true;
+    if (value === "side" || value === "bottom") savedShortsLayout = value;
+    return savedShortsLayout;
+  }, () => null);
+}
+// Warm it before the first Short is opened.
+void readShortsLayout();
+
 const ShortsViewerScreen = ({ home, panel, filters }: {
   home?: HomeMode;
   panel?: ScrollerPanel;
   filters?: React.ReactNode;
 }) => {
   const { theme } = useAppTheme();
-  const [position, setPosition] = useState<"side" | "bottom" | null>(null);
+  const [position, setPosition] = useState<"side" | "bottom" | null>(savedShortsLayout);
   const preferSide = position ? position === "side" : theme === "scroller";
   useEffect(() => {
     let mounted = true;
-    AsyncStorage.getItem(SHORTS_LAYOUT).then(value => {
-      if (mounted && (value === "side" || value === "bottom")) {
-        setPosition(current => current ?? value);
-      }
-    }).catch(() => {});
+    void readShortsLayout().then(value => {
+      if (mounted && value) setPosition(current => current ?? value);
+    });
     return () => { mounted = false; };
   }, []);
   const toggleLayout = () => {
     const next = preferSide ? "bottom" : "side";
     setPosition(next);
+    savedShortsLayout = next;
+    savedShortsLayoutRead = true;
     void AsyncStorage.setItem(SHORTS_LAYOUT, next).catch(() => {});
   };
   const { t: _copy } = _useCopy();
@@ -3701,6 +3724,13 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
     }, 700);
   }, [home, navigation, backDrag, backLeaving]);
   const [hasMeasuredViewport, setHasMeasuredViewport] = useState(false);
+  // The tapped picture stays under the pager until the short has had time to
+  // put up its own poster or first frame.
+  const [openCover, setOpenCover] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setOpenCover(false), 2500);
+    return () => clearTimeout(timer);
+  }, []);
   const [viewportHeight, setViewportHeight] = useState(SCREEN_HEIGHT);
   const [noMoreShorts, setNoMoreShorts] = useState(false);
   // True until the first page resolves when the viewer opened without items.
@@ -4489,7 +4519,11 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
 
       {/* Keep the tapped picture visible while native layout establishes the
           pager's exact viewport. Its geometry still waits for measurement. */}
-      {!hasMeasuredViewport && initialThumbnail && initialItems[initialIndex] && initialItems[initialIndex].contentRating !== "mature" ? <Image
+      {/* Stays under the pager for the first moments too: the tapped short
+          draws its own poster a beat after the pager mounts, and without
+          this the gap showed as a black screen between the open animation
+          and the picture. */}
+      {(!hasMeasuredViewport || (openCover && !hasPaged.current)) && initialThumbnail && initialItems[initialIndex] && initialItems[initialIndex].contentRating !== "mature" ? <Image
         source={{ uri: initialThumbnail }} style={StyleSheet.absoluteFill}
         contentFit="contain" transition={0} pointerEvents="none"
       /> : null}

@@ -50,6 +50,8 @@ jest.mock('../../libs/toast', () => ({ toastError: jest.fn(), toastSuccess: jest
 jest.mock('../../libs/misc', () => ({ getAvatarUrl: () => null }));
 jest.mock('../../services/stories.service', () => ({ deleteStory: jest.fn(async () => ({ ok: true })) }));
 jest.mock('../../store/stories.store', () => ({}));
+const mockOwnEdgeSwipe = jest.fn();
+jest.mock('../../hooks/useSwipeBack', () => ({ useOwnEdgeSwipe: () => mockOwnEdgeSwipe() }));
 
 function mount(durations: number[], author = 'owner') {
   const items: StoryItem[] = durations.map((durationMs, index) => ({
@@ -139,5 +141,11 @@ it('sends the composer draft privately and opens public comments separately', as
   fireEvent.press(viewer.getByLabelText('Comments'));
   expect(StoryComments).toHaveBeenCalled();
   expect(sendStoryReply).toHaveBeenCalledTimes(1);
+  dispose();
+});
+
+it('keeps sideways swipes for changing person instead of the page swipe back', () => {
+  const { dispose } = mount([30_000]);
+  expect(mockOwnEdgeSwipe).toHaveBeenCalled();
   dispose();
 });
