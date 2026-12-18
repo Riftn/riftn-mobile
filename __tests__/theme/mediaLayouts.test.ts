@@ -16,6 +16,9 @@ it("keeps Scroller tools on the permitted menu routes and page sections flat", (
   expect(drawer).toContain('right: 0, top: 0, bottom: 0, width');
   expect(drawer).not.toContain('width, flex: 1');
   expect(drawer).toContain("marginBottom: insets.bottom");
+  const picker = source("components/Settings/ThemeColorPicker.tsx");
+  expect(picker).toContain("width: '20%', minWidth: 44, height: 44");
+  expect(picker).toContain("marginVertical: 16, padding: 16");
   expect(source("components/Profile/ScrollerMenuButton.tsx")).toContain('className="dark-surface"');
   expect(source("components/page/PageKit.tsx")).toContain("const flat = c.flat || c.scroller;");
 });
