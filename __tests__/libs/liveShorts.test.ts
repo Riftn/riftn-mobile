@@ -11,10 +11,8 @@ describe("Scroller LIVE", () => {
   it("only pages through on-air rooms when one is available", () => {
     expect(scrollerRooms([old, room, recent, room]).map(s => s.url)).toEqual(["stream.m3u8"]);
   });
-  it("starts at the latest playable replay and keeps older recordings reachable", () => {
-    const slides = scrollerRooms([old, { ...room, plans: ["sub"] }, recent, old]);
-    expect(slides.map(s => s.url)).toEqual(["recent.mp4", "old.mp4"]);
-    expect(slides.every(s => s.replay && s.viewers === null)).toBe(true);
+  it("never falls back to recorded broadcasts when nobody is on air", () => {
+    expect(scrollerRooms([old, { ...room, plans: ["sub"] }, recent, old])).toEqual([]);
   });
   it("excludes gated, incomplete and unsafe recordings", () => {
     expect(scrollerRooms([{ ...old, isLocked: true }, { ...old, contentRating: "mature" },
