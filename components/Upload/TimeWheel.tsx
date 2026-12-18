@@ -8,6 +8,7 @@ const ITEM = 40;
 const VISIBLE = 5;
 
 interface WheelProps {
+  rows: number;
   items: string[];
   value: number;
   onChange: (index: number) => void;
@@ -52,7 +53,7 @@ const WheelRow = memo(function WheelRow({ text, index, y, onPick }: {
  * One spinning column, like the iPhone clock: flick it and it settles on the
  * row in the middle band, with a light tick per row. Tapping a row picks it.
  */
-const Wheel = memo(function Wheel({ items, value, onChange, label }: WheelProps) {
+const Wheel = memo(function Wheel({ items, value, onChange, label, rows }: WheelProps) {
   const ref = useRef<ScrollView>(null);
   const y = useRef(new Animated.Value(value * ITEM)).current;
   // Rows call the newest onChange through this, so they never need a new handler.
@@ -93,7 +94,7 @@ const Wheel = memo(function Wheel({ items, value, onChange, label }: WheelProps)
   );
 
   return (
-    <View style={styles.column}>
+    <View style={[styles.column, { height: ITEM * rows }]}>
       <Animated.ScrollView
         ref={ref as never}
         nestedScrollEnabled
@@ -103,7 +104,7 @@ const Wheel = memo(function Wheel({ items, value, onChange, label }: WheelProps)
         contentOffset={{ x: 0, y: value * ITEM }}
         // contentOffset is only a first guess on some Androids; land on the value once laid out.
         onLayout={() => ref.current?.scrollTo({ y: value * ITEM, animated: false })}
-        contentContainerStyle={{ paddingVertical: ITEM * ((VISIBLE - 1) / 2) }}
+        contentContainerStyle={{ paddingVertical: ITEM * ((rows - 1) / 2) }}
         scrollEventThrottle={16}
         onScroll={onScroll}
         onScrollBeginDrag={() => { moving.current = true; clearTimeout(settleTimer.current); }}
@@ -115,7 +116,9 @@ const Wheel = memo(function Wheel({ items, value, onChange, label }: WheelProps)
           settleTimer.current = setTimeout(() => settle(offset), 220);
         }}
         onMomentumScrollBegin={() => clearTimeout(settleTimer.current)}
-        onMomentumScrollEnd={event => settle(event.nativeEvent.contentOffset.y)}
+        // Android also ends momentum after a programmatic scroll on open.
+        // Only a gesture can commit a new value from a wheel offset.
+        onMomentumScrollEnd={event => { if (moving.current) settle(event.nativeEvent.contentOffset.y); }}
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel={label}
@@ -135,6 +138,7 @@ const Wheel = memo(function Wheel({ items, value, onChange, label }: WheelProps)
 });
 
 interface TimeWheelProps {
+  compact?: boolean;
   /** Minutes after midnight. */
   minutes: number;
   onChange: (minutes: number) => void;
@@ -142,7 +146,8 @@ interface TimeWheelProps {
 }
 
 /** Hours, minutes and (for 12-hour clocks) AM/PM, side by side over one highlight band. Same as web. */
-export default function TimeWheel({ minutes, onChange, locale }: TimeWheelProps) {
+export default function TimeWheel({ minutes, onChange, locale, compact = false }: TimeWheelProps) {
+  const rows = compact ? 3 : VISIBLE;
   const c = useKitColors();
   const cols = useMemo(() => wheelColumns(locale), [locale]);
   const twelve = useMemo(() => uses12Hour(locale), [locale]);
@@ -161,21 +166,21 @@ export default function TimeWheel({ minutes, onChange, locale }: TimeWheelProps)
   const setPeriod = useCallback((period: number) => set({ period }), [set]);
 
   return (
-    <View style={styles.wrap}>
+    <View style={[styles.wrap, { height: ITEM * rows }]}>
       {/* The band the picked row sits in; the fill is on its own View so the control pass leaves it alone. */}
-      <View pointerEvents="none" style={[styles.band, { backgroundColor: c.chipBg, borderColor: c.hairline, borderWidth: c.isMinimal ? 1 : 0 }]} />
-      <Wheel items={cols.hours} value={idx.hour} onChange={setHour} label={labels.hour} />
+      <View pointerEvents="none" style={[styles.band, { top: ITEM * ((rows - 1) / 2), backgroundColor: c.chipBg, borderColor: c.hairline, borderWidth: c.isMinimal ? 1 : 0 }]} />
+      <Wheel rows={rows} items={cols.hours} value={idx.hour} onChange={setHour} label={labels.hour} />
       <View pointerEvents="none" style={styles.colon}><Animated.Text style={styles.text}>:</Animated.Text></View>
-      <Wheel items={cols.minutes} value={idx.minute} onChange={setMinute} label={labels.minute} />
-      {cols.periods ? <Wheel items={cols.periods} value={idx.period} onChange={setPeriod} label={labels.period} /> : null}
+      <Wheel rows={rows} items={cols.minutes} value={idx.minute} onChange={setMinute} label={labels.minute} />
+      {cols.periods ? <Wheel rows={rows} items={cols.periods} value={idx.period} onChange={setPeriod} label={labels.period} /> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { flexDirection: "row", alignSelf: "center", width: "100%", maxWidth: 280, height: ITEM * VISIBLE, gap: 4 },
-  band: { position: "absolute", left: 0, right: 0, top: ITEM * ((VISIBLE - 1) / 2), height: ITEM, borderRadius: 12 },
-  column: { flex: 1, height: ITEM * VISIBLE },
+  wrap: { flexDirection: "row", alignSelf: "center", width: "100%", maxWidth: 280, gap: 4 },
+  band: { position: "absolute", left: 0, right: 0, height: ITEM, borderRadius: 12 },
+  column: { flex: 1 },
   row: { height: ITEM, alignItems: "center", justifyContent: "center" },
   colon: { justifyContent: "center" },
   text: { color: "#FFFFFF", fontSize: 22, fontWeight: "700", fontVariant: ["tabular-nums"] },
