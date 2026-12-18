@@ -11,6 +11,22 @@ const pane = read("components/Profile/profilePaneScroll.tsx");
 const rnPatch = read("patches/react-native+0.83.10.patch");
 
 describe("profile tabs switch without rebuilding", () => {
+  it("raises covered visitor search rows without resetting a reader's later scroll", () => {
+    const toolbar = read("components/Profile/ProfileContentToolbar.tsx");
+    expect(toolbar).toContain("measureInWindow");
+    expect(toolbar).toContain("if (overlap > 0) restore = revealSearch(overlap)");
+    expect(visitor).toContain("revealSearch={revealSearch}");
+    expect(visitor).toContain("Math.abs((tabOffsets.value[tab] ?? 0) - target) > 2");
+  });
+
+  it("keeps the search field attached through keyboard dismissal on explicit close", () => {
+    const toolbar = read("components/Profile/ProfileContentToolbar.tsx");
+    expect(toolbar).toContain("if (!field?.isFocused())");
+    expect(toolbar).toMatch(/closeAfterBlur\.current = true;\s*field\.blur\(\);\s*};/);
+    expect(toolbar).toMatch(/onBlur=\{\(\) => \{\s*if \(closeAfterBlur\.current\) finishClose\(\);/);
+    expect(toolbar).toContain("cancelAnimationFrame(frame)");
+  });
+
   it("keeps opened tabs mounted in a hidden Activity on both profiles", () => {
     expect(pane).toContain('mode={active ? "visible" : "hidden"}');
     for (const source of [visitor, own]) {
