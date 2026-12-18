@@ -38,6 +38,12 @@ it("uses the same media summary on both profile entry points", () => {
   expect(summary).toContain("{identity}{counts}");
   expect(summary).toContain("scroller && !expanded ? 56 : 16");
   expect(summary).toContain("paddingTop: top.value");
+  const rail = source("components/Profile/ProfileTabBar.tsx");
+  expect(rail).toContain("railSelection.current = { key: item.key, x: offsetRef.current }");
+  expect(rail).toContain("selection?.key === activeKey");
+  for (const page of ["Profile/ProfileTabs", "UserProfile/UserProfileBottomContentTabs"]) {
+    expect(source(`components/${page}.tsx`)).toContain("railSelection={railSelection}");
+  }
   expect(summary.split(") : (")[0]).toMatch(/\{bio\}\s*\{more\}/);
   expect(source("components/Shorts/ShortsTimeLabel.tsx")).toContain("left: 0");
   expect(summary).toContain("open={expanded}><View style={{ paddingTop: 8 }}>{pins}");
