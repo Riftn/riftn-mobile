@@ -1,47 +1,66 @@
-import { branches, treePage } from "../../libs/useJackpotTree";
+import { collectPlayers, focusPoint, frame, overview, treeLayout, treeRoster, zoomAt } from "../../libs/useJackpotTree";
 
 const people = Array.from({ length: 2000 }, (_, i) => ({ address: "player" + i }));
 
-it("covers the full returned list once without shrinking or overlapping ornaments", () => {
-  const { count } = treePage(people);
-  const pages = Array.from({ length: count }, (_, page) => treePage(people, null, undefined, { page }));
-  expect(pages.flatMap(p => p.visible)).toEqual(people);
-  for (const [i, [x, y]] of branches.entries()) {
-    expect(Math.abs(x - 50)).toBeLessThan(43);
-    expect(y).toBeGreaterThan(16);
-    expect(y).toBeLessThan(80);
-    for (const [a, b] of branches.slice(i + 1)) {
-      expect(Math.hypot(x - a, (y - b) * 1.25)).toBeGreaterThan(13);
-    }
+it("fits everyone on one tree, including a partial final batch", () => {
+  for (const n of [0, 1, 9, 15, 16, 17, 26, 80, 121, 500, 2000, 4001]) {
+    const { points, diameter } = treeLayout(n);
+    expect(points).toHaveLength(n);
+    expect(diameter).toBeGreaterThan(0);
+    expect(diameter).toBeLessThan(13);
+    const clear = points.every(([x, y], i) => {
+      if (x < 10 || x > 90 || y < 18 || y > 75) return false;
+      for (let j = i - 1; j >= 0; j--) {
+        const [u, v] = points[j];
+        if (n > 15 && (y - v) * 1.25 > diameter * 1.32) break;
+        if (Math.hypot(x - u, (y - v) * 1.25) < diameter) return false;
+      }
+      return true;
+    });
+    expect(clear).toBe(true);
   }
+  expect(treeLayout(16).diameter).toBeLessThan(treeLayout(15).diameter);
+  expect(treeLayout(2000).diameter).toBeLessThan(treeLayout(100).diameter);
+  expect(treeRoster(people).visible).toEqual(people);
 });
 
-it("finds my portrait across pages and follows a selection after a refresh", () => {
-  expect(treePage(people, "PLAYER1999").selected).toBe(people[1999]);
-  const choice = { page: 0, person: people[14] };
-  const updated = treePage([{ address: "new" }, ...people], null, undefined, choice);
-  expect(updated.page).toBe(1);
-  expect(updated.visible[0]).toBe(updated.selected);
-  expect(updated.selected).toBe(people[14]);
-});
-
-it("shows a recent or searched player before the full list catches up", () => {
+it("follows a selection across refreshes and gives a new draw priority", () => {
+  expect(treeRoster(people, "PLAYER1999").selected).toBe(people[1999]);
   const person = { address: "recent" };
-  const choice = { page: 0, person };
-  const page = treePage(people.slice(0, 15), null, undefined, choice);
-  expect(page.count).toBe(2);
-  expect(page.visible).toEqual([person]);
-  const updated = treePage([person, ...people], null, undefined, choice);
-  expect(updated.selected).toBe(person);
-  expect(updated.count).toBe(Math.ceil(2001 / branches.length));
+  const pending = treeRoster(people, null, undefined, { person });
+  expect(pending.selectedIndex).toBe(2000);
+  expect(pending.visible[2000]).toBe(person);
+  const updated = treeRoster([{ address: "RECENT" }, ...people], null, undefined, { person });
+  expect(updated.selectedIndex).toBe(0);
+  expect(updated.visible).toHaveLength(2001);
+  const winner = { address: "winner" };
+  expect(treeRoster(people, null, winner, { person }).selected).toBe(winner);
+  expect(treeRoster(people, null, winner, { person, winner: winner.address }).selected).toBe(person);
+  expect(people).toHaveLength(2000);
 });
 
-it("lets the server result take priority over a pre-draw selection", () => {
-  expect(treePage([]).visible).toEqual([]);
-  const winner = { address: "winner" };
-  const page = treePage(people, null, winner, { page: 0, person: people[0] });
-  expect(page.selected).toBe(winner);
-  expect(page.visible).toContain(winner);
-  expect(people).toHaveLength(2000);
-  expect(treePage(people, null, winner, { page: 0, winner: winner.address }).page).toBe(0);
+it("loads beyond the first 2000 players and stops on a repeated batch", async () => {
+  const offsets: number[] = [];
+  const all = await collectPlayers(async offset => {
+    offsets.push(offset);
+    return { total: 2001, people: offset ? [{ address: "last" }] : people };
+  });
+  expect(offsets).toEqual([0, 2000]);
+  expect(all.people).toHaveLength(2001);
+  expect(all.people[2000].address).toBe("last");
+  const duplicate = await collectPlayers(async () => ({ total: 9999, people }));
+  expect(duplicate.people).toHaveLength(2000);
+  expect((await collectPlayers(async () => ({ total: 0, people: [] }))).people).toEqual([]);
+});
+
+it("anchors pinches and wheel zoom, constrains panning and resets to fit", () => {
+  const view = zoomAt(overview, 2, 5, 0.3, 0.7);
+  expect(view).toEqual({ x: -0.3, y: -0.7, zoom: 2 });
+  const shifted = zoomAt(view, 1.5, 5, 0.3, 0.7, 0.1, -0.15);
+  expect(shifted.x + 0.3 * shifted.zoom).toBeCloseTo(0.4);
+  expect(shifted.y + 0.7 * shifted.zoom).toBeCloseTo(0.55);
+  expect(zoomAt(view, 99, 5).zoom).toBe(5);
+  expect(zoomAt(shifted, 0.01, 5)).toEqual(overview);
+  expect(frame(3, -9, 10)).toEqual({ zoom: 3, x: -2, y: 0 });
+  expect(focusPoint([25, 50], 4)).toEqual({ zoom: 4, x: -0.5, y: -1.5 });
 });
