@@ -1,4 +1,5 @@
 {
+  "wholeSale": {"wonToast": "C'est à vous. Le vendeur a 48 h pour envoyer les 1 000 fractions.", "bidToast": "Enchère placée : {{amount}} tokens", "bidFailed": "Impossible d'enchérir", "cancelled": "Vente annulée", "cancelFailed": "Impossible d'annuler", "paidToast": "Livré. Les tokens sont sur votre solde.", "notYet": "L'acheteur détient {{count}} sur 1 000 pour l'instant.", "checkFailed": "Vérification impossible pour l'instant", "statusPaid": "Vendu", "statusWon": "En attente de l'envoi des fractions", "statusExpired": "Terminée sans enchère", "statusCancelled": "Annulée", "statusRefunded": "Non livré, acheteur remboursé", "endsIn": "Fin dans {{time}}", "fixedLine": "Prix fixe", "title": "Post entier", "allFractions": "Les 1 000 fractions", "topBid": "Meilleure enchère", "startPrice": "Prix de départ", "buyNow": "Achat immédiat", "winner": "Gagnant", "bidsCount": "{{count}} enchères", "yourBid": "Votre enchère", "minBid": "Minimum {{amount}}", "youLead": "Vous êtes en tête", "placeBid": "Enchérir", "buyNowFor": "Achat immédiat · {{amount}}", "cancelSale": "Annuler la vente", "sendToWinner": "Envoyer les 1 000 fractions au gagnant", "checkDelivery": "Je les ai envoyées, vérifier", "winnerNote": "Vous avez gagné. Le vendeur a {{time}} pour envoyer les fractions, sinon vos tokens reviennent.", "howItWorks": "Les enchères sont bloquées sur votre solde de tokens. Si quelqu'un surenchérit, vos tokens reviennent aussitôt. Le vendeur n'est payé que quand vous détenez les 1 000 fractions.", "auctionListed": "L'enchère est en ligne", "fixedListed": "Post entier mis en vente", "listFailed": "Mise en vente impossible", "startPriceOptional": "Prix de départ (vide = prix fixe)", "buyNowOptional": "Prix d'achat immédiat (facultatif)", "fixedPrice": "Prix du post entier", "buyNowAbove": "L'achat immédiat doit dépasser le prix de départ.", "duration": "Durée", "d1": "24 h", "days": "{{count}} jours", "sellerNote": "Quand quelqu'un gagne, envoyez-lui les 1 000 fractions sous 48 h et les tokens arrivent sur votre solde. Sans frais.", "startAuction": "Lancer l'enchère", "listWhole": "Vendre le post entier", "bannerWon": "Post entier vendu, livraison en attente", "bannerAuction": "Post entier aux enchères", "bannerFixed": "Post entier à vendre", "tokens": "tokens", "tab": "Post entier", "chipAuction": "Enchère · post entier", "bidsCount_one": "1 enchère"},
   "jackpotPage": {
     "title": "Jackpot de Noël",
     "menuLabel": "Jackpot de Noël",
@@ -22350,5 +22351,10 @@
     "notInterestedHint": "Vous voyez moins de publications de ces personnes. Elles n'en sont jamais informées.",
     "notInterestedEmpty": "Personne pour l'instant.",
     "showAgain": "Afficher à nouveau"
+  },
+  "shorts": {
+    "pollKicker": "Sondage",
+    "openLink": "Ouvrir le lien",
+    "quoted": "a cité"
   }
 }

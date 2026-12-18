@@ -1,4 +1,5 @@
 {
+  "wholeSale": {"wonToast": "Artık senin. Satıcının 1.000 parçayı göndermek için 48 saati var.", "bidToast": "Teklif verildi: {{amount}} token", "bidFailed": "Teklif verilemedi", "cancelled": "Satış iptal edildi", "cancelFailed": "İptal edilemedi", "paidToast": "Teslim edildi. Tokenler bakiyende.", "notYet": "Alıcıda şimdilik 1.000'den {{count}} var.", "checkFailed": "Henüz kontrol edilemedi", "statusPaid": "Satıldı", "statusWon": "Satıcının parçaları göndermesi bekleniyor", "statusExpired": "Teklifsiz bitti", "statusCancelled": "İptal edildi", "statusRefunded": "Teslim edilmedi, alıcıya iade edildi", "endsIn": "{{time}} sonra biter", "fixedLine": "Sabit fiyat", "title": "Gönderinin tamamı", "allFractions": "1.000 parçanın tamamı", "topBid": "En yüksek teklif", "startPrice": "Başlangıç fiyatı", "buyNow": "Hemen al", "winner": "Kazanan", "bidsCount": "{{count}} teklif", "yourBid": "Teklifin", "minBid": "En az {{amount}}", "youLead": "En yüksek teklif sende", "placeBid": "Teklif ver", "buyNowFor": "Hemen al · {{amount}}", "cancelSale": "Satışı iptal et", "sendToWinner": "1.000 parçayı kazanana gönder", "checkDelivery": "Gönderdim, şimdi kontrol et", "winnerNote": "Kazandın. Satıcının parçaları göndermek için {{time}} süresi var, yoksa tokenlerin geri gelir.", "howItWorks": "Teklifler token bakiyenden tutulur. Biri daha yüksek teklif verirse tokenlerin hemen geri gelir. Satıcı ancak 1.000 parçanın hepsi sende olunca ödeme alır.", "auctionListed": "Açık artırma yayında", "fixedListed": "Gönderinin tamamı satışta", "listFailed": "Listelenemedi", "startPriceOptional": "Başlangıç fiyatı (boş = sabit fiyat)", "buyNowOptional": "Hemen al fiyatı (isteğe bağlı)", "fixedPrice": "Gönderinin tamamının fiyatı", "buyNowAbove": "Hemen al fiyatı başlangıç fiyatından yüksek olmalı.", "duration": "Süre", "d1": "24 sa", "days": "{{count}} gün", "sellerNote": "Biri kazanınca 1.000 parçayı 48 saat içinde gönder, tokenler bakiyene geçsin. Komisyon yok.", "startAuction": "Açık artırmayı başlat", "listWhole": "Gönderinin tamamını sat", "bannerWon": "Gönderinin tamamı satıldı, teslim bekleniyor", "bannerAuction": "Gönderinin tamamı açık artırmada", "bannerFixed": "Gönderinin tamamı satışta", "tokens": "token", "tab": "Tamamı", "chipAuction": "Açık artırma · tamamı", "bidsCount_one": "1 teklif"},
   "jackpotPage": {
     "title": "Noel Büyük İkramiyesi",
     "menuLabel": "Noel İkramiyesi",
@@ -23210,5 +23211,10 @@
     "notInterestedHint": "Bu kişilerin gönderilerini daha az görürsün. Onlara asla söylenmez.",
     "notInterestedEmpty": "Henüz kimse yok.",
     "showAgain": "Yeniden göster"
+  },
+  "shorts": {
+    "pollKicker": "Anket",
+    "openLink": "Bağlantıyı aç",
+    "quoted": "alıntıladı"
   }
 }
