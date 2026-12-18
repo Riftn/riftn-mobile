@@ -1270,7 +1270,12 @@ export async function mintExistingPost(tokenId: number, chainId?: number, editio
     { isAuthRequired: true },
   );
   const raw = (res as any)?.data ?? res;
-  return (raw as any)?.result ?? raw;
+  // /mint_existing answers flat ({ result: true, r, s, v, timestamp, ... }),
+  // unlike /user_mint which nests the signature under `result`. Unwrapping a
+  // `true` here threw away the signature, so every late mint failed with
+  // "Mint signature payload missing".
+  const inner = (raw as any)?.result;
+  return (inner && typeof inner === "object" ? inner : raw) as MintNftResponse;
 }
 
 /**
