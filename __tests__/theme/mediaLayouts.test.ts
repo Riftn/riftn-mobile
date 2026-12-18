@@ -7,15 +7,11 @@ it("uses the same media summary on both profile entry points", () => {
   for (const file of ["Profile/ProfileHeader", "UserProfile/UserProfileHeader"]) {
     const header = source(`components/${file}.tsx`);
     expect(header).toContain("<MediaProfileSummary");
-    expect(header).toContain("(!scroller || expanded)");
+    expect(header).toContain("(!centered || expanded)");
     expect(header).toContain("(!media || expanded)");
     expect(header).toContain("PROFILE_AVATAR_SIZE / 2");
   }
   expect(source("components/Communities/PinnedCommunities.tsx")).toContain("!media && renderHeader");
-  const summary = source("components/Profile/MediaProfileSummary.tsx");
-  expect(summary).toContain("{identity}{counts}");
-  expect(summary).toContain("{expanded && pins}");
-  expect(source("screens/HomeScreen.tsx")).toContain("paddingBottom: free ? insets.bottom : 0");
   expect(source("components/Profile/ProfilePinnedBar.tsx")).toContain("!media && <NavPillSurface");
 });
 

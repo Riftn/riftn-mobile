@@ -101,8 +101,6 @@ import { MODERATE_FEED, deleteFeedPreset, feedPresetsEvents, namedFeedFor, prese
 import { setFeedPostHost } from "../libs/feedPostHost";
 import { revealNavChrome } from "../libs/nav-chrome-reveal";
 import { ScrollerSlideSkeleton } from "../components/Shorts/ScrollerSlideSkeleton";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useBottomEdgeFree } from "../libs/bottomEdgeFree";
 
 // The post page Home opens in place. Required on first use so the screen's
 // code stays off Home's first render, the same as its stack route.
@@ -340,14 +338,6 @@ function UncoveredPage({ children }: { children: (uncovered: boolean) => React.R
 
 const ScrollerHome = React.lazy(() => import("./ShortsViewerScreen").then(m => ({ default: m.ScrollerHome })));
 
-function ScrollerViewport() {
-  // On Android the window extends behind the system keys while Home is
-  // focused. The pager already reserves the app bar, so add only its lift.
-  const free = useBottomEdgeFree();
-  const insets = useSafeAreaInsets();
-  return <View style={{ flex: 1, backgroundColor: "#000", paddingBottom: free ? insets.bottom : 0 }}><ScrollerHome /></View>;
-}
-
 export default function HomeScreen() {
   const { theme } = useAppTheme();
   const kids = useKidsModeLock();
@@ -356,7 +346,7 @@ export default function HomeScreen() {
       <SharedMediaLink />
       {theme !== "scroller" || kids ? <StandardHomeScreen /> : (
         <React.Suspense fallback={<View style={{ flex: 1, backgroundColor: "#000" }}><ScrollerSlideSkeleton /></View>}>
-          <ScrollerViewport />
+          <ScrollerHome />
         </React.Suspense>
       )}
     </>

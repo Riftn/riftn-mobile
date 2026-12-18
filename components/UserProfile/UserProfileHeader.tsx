@@ -177,8 +177,8 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
   const { theme, isMinimal, skin, colors } = useAppTheme();
-  const scroller = theme === "scroller";
-  const media = scroller || theme === "immersive";
+  const centered = theme === "scroller";
+  const media = centered || theme === "immersive";
   const faceRadius = media ? PROFILE_AVATAR_SIZE / 2 : PROFILE_AVATAR_RADIUS;
   const [expanded, setExpanded] = React.useState(false);
   React.useEffect(() => setExpanded(false), [theme, address]);
@@ -265,7 +265,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
       <View style={[StyleSheet.absoluteFill, s.glassOverlay]} />
     </>
   );
-  const btn = media ? [s.glassBtn, { backgroundColor: "#27272a", borderRadius: scroller ? 9 : 20 }] : isMinimal ? [s.glassBtn, s.minimalBtn] : [s.glassBtn, skin?.centre];
+  const btn = media ? [s.glassBtn, { backgroundColor: "#27272a", borderRadius: centered ? 9 : 20 }] : isMinimal ? [s.glassBtn, s.minimalBtn] : [s.glassBtn, skin?.centre];
 
   const followingItem = stats?.find((s) => s.key === "following");
   const followersItem = stats?.find((s) => s.key === "followers");
@@ -299,7 +299,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
         disabled={disabled}
         accessibilityState={{ disabled, busy: followLoading }}
         activeOpacity={0.7}
-        style={[btn, media && !isFollowing && !isFollowRequestPending && { backgroundColor: scroller ? "#e12d55" : "#c82020" }, gradientFollow && s.cfFollow, disabled && { opacity: followLoading ? 0.6 : 0.4 }]}
+        style={[btn, media && !isFollowing && !isFollowRequestPending && { backgroundColor: centered ? "#e12d55" : "#c82020" }, gradientFollow && s.cfFollow, disabled && { opacity: followLoading ? 0.6 : 0.4 }]}
       >
         {gradientFollow ? <GradientFill colors={CF_FOLLOW} style={{ borderRadius: BTN_RADIUS }} /> : glassLayers}
         <View style={s.glassBtnContent}>
@@ -357,7 +357,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   const actions = (
     <>
           {(!isBlocked || !!onOpenOptions) && (
-            <View ref={actionsRef} collapsable={false} onLayout={measureIdentity} className="flex-row items-center gap-2 self-start" style={media ? { alignSelf: "flex-start", flexWrap: "wrap", maxWidth: "100%" } : { marginTop: 60, marginRight: cinematicPhone ? -4 : -8 }}>
+            <View ref={actionsRef} collapsable={false} onLayout={measureIdentity} className="flex-row items-center gap-2 self-start" style={media ? { alignSelf: centered ? "center" : "flex-start", flexWrap: "wrap", justifyContent: centered ? "center" : "flex-start" } : { marginTop: 60, marginRight: cinematicPhone ? -4 : -8 }}>
               {!isBlocked && renderFollowButton()}
               {!isBlocked && !!onMessage && (
                 <TouchableOpacity
@@ -436,8 +436,8 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   );
   const identity = (
     <>
-          <View className="flex-row flex-wrap items-end gap-x-1.5">
-            <Text ref={identityRef} onLayout={measureIdentity} className="text-white font-bold" numberOfLines={2} style={{ flexShrink: 1, fontSize: scroller ? 27 : 24, lineHeight: scroller ? 32 : 30, textAlign: "left" }}>{displayName}</Text>
+          <View className="flex-row flex-wrap items-end gap-x-1.5" style={centered && { justifyContent: "center" }}>
+            <Text ref={identityRef} onLayout={measureIdentity} className="text-white font-bold" numberOfLines={2} style={{ flexShrink: 1, fontSize: centered ? 19 : 24, lineHeight: centered ? 24 : 30, textAlign: centered ? "center" : "left" }}>{displayName}</Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 7, maxWidth: "100%" }}>
               {badgeLayout.beside.map(nameBadge)}
             </View>
@@ -446,7 +446,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
           {/* Wraps, so a long handle plus the .eth / follows-you / patron
               chips drop to a second line instead of running off the edge, and
               a handle too long for a line on its own truncates. */}
-          <View className="flex-row flex-wrap items-center mt-0.5 gap-2">
+          <View className="flex-row flex-wrap items-center mt-0.5 gap-2" style={centered && { justifyContent: "center" }}>
               {badgeLayout.under.map(nameBadge)}
             {!!username && (
               <TouchableOpacity onPress={handleCopyUsername} activeOpacity={0.7} style={{ flexShrink: 1, maxWidth: "100%" }}>
@@ -461,7 +461,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
     <>
           {!!displayBio && (
             <View className={media ? undefined : "mt-3"}>
-              <ProfileBio text={displayBio} />
+              <ProfileBio centered={centered} text={displayBio} />
             </View>
           )}
     </>
@@ -469,7 +469,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
 
   return (
     <View ref={profileRef} collapsable={false} onLayout={measureIdentity}>
-      {(!scroller || expanded) && (
+      {(!centered || expanded) && (
       <TouchableOpacity
         activeOpacity={0.8}
         onPress={() => onOpenImage("cover")}
@@ -504,7 +504,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
       </TouchableOpacity>
       )}
       {media && (
-        <MediaProfileSummary scroller={scroller} avatar={avatar} actions={actions}
+        <MediaProfileSummary centered={centered} avatar={avatar} actions={actions}
           identity={identity} bio={bioBlock} expanded={expanded} toggle={() => setExpanded(!expanded)}
           following={followingItem?.value} followers={followersItem?.value} likes={likesReceivedOf(socials)}
           onStatPress={onStatPress ? key => onStatPress(key) : undefined}
