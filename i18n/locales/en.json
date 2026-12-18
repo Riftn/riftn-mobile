@@ -8330,6 +8330,8 @@
     "searchToGift": "Search for a post, or paste a link to one.",
     "noRecentPosts": "Nothing here from the last week. Anything older takes a Second Wind.",
     "noOlderPosts": "Nothing here older than a week. Anything newer takes a Boost.",
+    "noRecentPosts14": "Nothing here from the last 14 days. Anything older takes a Second Wind.",
+    "noOlderPosts14": "Nothing here older than 14 days. Anything newer takes a Boost.",
     "noPostsFound": "No posts found.",
     "anchorNeedsTheirThread": "An Anchor holds your comment at the top of somebody else’s thread — on your own post a pin is already free.",
     "noComments": "You have not commented yet.",

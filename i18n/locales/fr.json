@@ -8142,6 +8142,8 @@
     "searchToGift": "Recherchez une publication ou collez un lien vers une.",
     "noRecentPosts": "Rien ici de la semaine dernière. Tout ce qui est plus ancien prend un Second Souffle.",
     "noOlderPosts": "Rien ici de plus ancien qu'une semaine. Tout ce qui est plus récent prend un Boost.",
+    "noRecentPosts14": "Rien ici des 14 derniers jours. Ce qui est plus ancien demande un Second Wind.",
+    "noOlderPosts14": "Rien ici de plus de 14 jours. Ce qui est plus récent demande un Boost.",
     "noPostsFound": "Aucune publication trouvée.",
     "anchorNeedsTheirThread": "Une Ancre maintient votre commentaire en haut du fil de quelqu'un d'autre — sur votre propre publication, une épingle est déjà disponible.",
     "noComments": "Vous n'avez pas encore commenté.",

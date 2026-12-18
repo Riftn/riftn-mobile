@@ -2889,7 +2889,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
             onOpenPost={openPostPage}
           />
         )}
-        {photoMedia && <ShortsPhotoPager images={photoMedia.imageUrls} galleryKey={String(tokenId)} width={SCREEN_WIDTH} pagerGesture={pagerGesture} />}
+        {photoMedia && <ShortsPhotoPager images={photoMedia.imageUrls} galleryKey={String(tokenId)} width={SCREEN_WIDTH} pagerGesture={pagerGesture} counterTop={topChromeBand + 4} />}
         {showLockCard && (
           <ReelLockCard
             subscribers={subLocked}
