@@ -175,8 +175,12 @@ export function getPaidFractionTrades(ids: string[]): Promise<{ paid: Record<str
 }
 
 export interface AppBountySlot { seats: number; paid: number; mine: boolean }
+/** Likes and follows wait out a 24 h hold before paying; `held` counts those waiting. */
+export interface AppBountyHeldSlot extends AppBountySlot { held: number; myReleaseAt?: string }
 export interface AppBountyStatus {
   tokenId: number; perPerson: number; endsAt: string; ended: boolean; viewer: AppBountySlot; commentor: AppBountySlot;
+  /** Absent from servers older than like/follow bounties. */
+  liker?: AppBountyHeldSlot; follower?: AppBountyHeldSlot;
 }
 
 /** How much of a post's in-app bounty is paid out, and whether the signed-in person got theirs. */

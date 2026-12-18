@@ -6,6 +6,9 @@
     "allHint": "Her söhbetdeşlikde öz habarlaryňyzy reňkleýär. Söhbetdeşligiň öz reňki henizem öňde durýar.",
     "resetTheme": "Temanyň adaty reňkine gaýtar"
   },
+  "netError": {"friendly": "Baglanyşyk meselesi. Internetiňizi barlaň we täzeden synanyşyň."},
+  "buildSaved": {"save": "Haýyşy ýatda sakla", "unsave": "Saklananlardan aýyr", "chip": "Saklananlar", "empty": "Entek hiç zat saklanmady", "emptyHint": "Haýyşy şu ýerde saklamak üçin onuň bellijisine basyň."},
+  "feedRepost": {"byName": "{{name}} gaýtadan paýlaşdy"},
   "chat": {"photoUploading": "Surat ýüklenýär", "fileTooBig": "Bu faýl {{size}} MB-dan uly. Kiçiräk birini saýlaň."},
   "whySeeing": {"menu": "Näme üçin muny görýärin?", "title": "Näme üçin muny görýärin?", "subtitle": "Bu ýazgynyň lentaňyzda bolmagynyň esasy sebäpleri.", "reasonBoosted": "Ol öňe sürülýär: kimdir biri ony köp adama görkezmek üçin töledi.", "reasonFollowing": "Siz {{name}} yzarlaýarsyňyz.", "reasonFollowedTag": "Siz {{topic}} yzarlaýarsyňyz.", "reasonTopic": "Ol {{topic}} barada.", "reasonPopular": "Köp adam ony halaýar we teswir ýazýar.", "reasonNewCreator": "Ol adamlara tapmaga kömek edýän täze döredijimizden.", "reasonRecent": "Ol soňky bir günde ýerleşdirildi.", "reasonDiscover": "Ol size yzarlaýanlaryňyzdan başga döredijileri tapmaga kömek etmek üçin şu ýerde.", "tuneTitle": "Lentaňyzy sazlaň", "more": "Şuňa meňzeşi köpräk", "moreTopicHint": "Ýazgylary Yzarlanýanlar lentaňyza gelmegi üçin {{topic}} yzarlaň", "moreCreatorHint": "{{name}} yzarla", "moreDone": "Düşnükli. {{topic}} barada köpräk ýazgy görersiňiz.", "fewer": "Şuňa meňzeşi azrak", "fewerHint": "Bu ýazgyny gizläň we meňzeşlerini azrak görüň", "mute": "{{topic}} sessiz et", "muteHint": "Bu tegli ýazgylary lentalaryňyzdan gizläň. Islän wagtyňyz Sessiz sözlerde yzyna gaýtaryň.", "muteDone": "{{topic}} sessiz edildi. Ony öz içine alýan ýazgylar lentalaryňyzdan gizlendi."},
   "audienceWeeks": {"title": "Hepdeler boýunça tomaşaçylar", "last7": "soňky 7 gün", "new": "Täze", "returning": "Gaýdyp gelen", "regular": "Yzygiderli", "followers": "Yzarlaýjylar", "followersShare": "tomaşaçylaryň {{pct}}%", "perWeek": "Hepdedäki tomaşaçylar", "howCounted": "Täze: ýazgylaryňyzy ilkinji gezek görýär. Gaýdyp gelen: öň görüpdir. Yzygiderli: soňky 4 hepdäniň 3-sinde görüpdir. Yzarlaýjylar: sizi yzarlaýan tomaşaçylar. Diňe giren tomaşaçylar.", "soonTitle": "Hepdeler boýunça tomaşaçylar ýakynda", "soonBody": "Täze, gaýdyp gelen we yzygiderli tomaşaçylar hem-de yzarlaýjylar şu ýerde hepde-hepde görkeziler.", "empty": "Bu hepdelerde entek giren tomaşaçy ýok.", "loadFailed": "Tomaşaçylaryňyzy ýükläp bolmady"},
@@ -3906,6 +3909,7 @@
     "themeColor": "Tema reňki",
     "themeColorDesc": "Bu tema üçin özbaşdak reňk saýlaň",
     "themeColorReset": "Arassala",
+    "scrollerMono": "Ak-gara",
     "themeColorWhite": "Ak",
     "themeColorBlack": "Gara",
     "themeColorRainbow": "Älemgoşar",

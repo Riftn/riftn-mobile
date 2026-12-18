@@ -6,6 +6,9 @@
     "allHint": "Iekrāso jūsu ziņas katrā tērzēšanā. Tērzēšanas pašas krāsai joprojām ir priekšroka.",
     "resetTheme": "Atiestatīt uz motīva noklusējumu"
   },
+  "netError": {"friendly": "Savienojuma problēma. Lūdzu, pārbaudiet interneta savienojumu un mēģiniet vēlreiz."},
+  "buildSaved": {"save": "Saglabāt pieprasījumu", "unsave": "Noņemt no saglabātajiem", "chip": "Saglabātie", "empty": "Vēl nekas nav saglabāts", "emptyHint": "Pieskarieties pieprasījuma grāmatzīmei, lai to paturētu šeit."},
+  "feedRepost": {"byName": "{{name}} atkārtoti publicēja"},
   "chat": {"photoUploading": "Augšupielādē foto", "fileTooBig": "Fails pārsniedz {{size}} MB. Izvēlies mazāku."},
   "whySeeing": {"menu": "Kāpēc es to redzu?", "title": "Kāpēc es to redzu?", "subtitle": "Galvenie iemesli, kāpēc šis ieraksts ir jūsu plūsmā.", "reasonBoosted": "Tas ir reklamēts: kāds samaksāja, lai to parādītu vairāk cilvēkiem.", "reasonFollowing": "Jūs sekojat {{name}}.", "reasonFollowedTag": "Jūs sekojat {{topic}}.", "reasonTopic": "Tas ir par {{topic}}.", "reasonPopular": "Daudzi to atzīmē ar patīk un komentē.", "reasonNewCreator": "Tas ir no jaunāka autora, kuru palīdzam cilvēkiem atklāt.", "reasonRecent": "Tas publicēts pēdējās dienas laikā.", "reasonDiscover": "Tas ir šeit, lai palīdzētu atrast autorus ārpus tiem, kuriem sekojat.", "tuneTitle": "Pielāgojiet savu plūsmu", "more": "Vairāk šādu", "moreTopicHint": "Sekojiet {{topic}}, lai ieraksti nonāktu jūsu Sekojamo plūsmā", "moreCreatorHint": "Sekot {{name}}", "moreDone": "Skaidrs. Redzēsiet vairāk ierakstu par {{topic}}.", "fewer": "Mazāk šādu", "fewerHint": "Paslēpt šo ierakstu un rādīt mazāk līdzīgu", "mute": "Izslēgt {{topic}}", "muteHint": "Paslēpt ierakstus ar šo tagu jūsu plūsmās. Atsauciet jebkurā laikā sadaļā Izslēgtie vārdi.", "muteDone": "{{topic}} izslēgts. Ieraksti ar to ir paslēpti no jūsu plūsmām."},
   "audienceWeeks": {"title": "Auditorija pa nedēļām", "last7": "pēdējās 7 dienas", "new": "Jauni", "returning": "Atgriezušies", "regular": "Regulāri", "followers": "Sekotāji", "followersShare": "{{pct}}% skatītāju", "perWeek": "Skatītāji nedēļā", "howCounted": "Jauni: jūsu ierakstus redz pirmo reizi. Atgriezušies: tos jau redzējuši. Regulāri: skatījās 3 no pēdējām 4 nedēļām. Sekotāji: skatītāji, kas jums seko. Tikai pieteikušies skatītāji.", "soonTitle": "Auditorija pa nedēļām drīzumā", "soonBody": "Jauni, atgriezušies un regulāri skatītāji un sekotāji šeit būs redzami pa nedēļām.", "empty": "Šajās nedēļās vēl nav pieteikušos skatītāju.", "loadFailed": "Neizdevās ielādēt jūsu auditoriju"},
@@ -3919,6 +3922,7 @@
     "themeColor": "Motīva krāsa",
     "themeColorDesc": "Izvēlieties šim motīvam savu krāsu",
     "themeColorReset": "Atiestatīt",
+    "scrollerMono": "Melnbalts",
     "themeColorWhite": "Balts",
     "themeColorBlack": "Melns",
     "themeColorRainbow": "Varavīksne",

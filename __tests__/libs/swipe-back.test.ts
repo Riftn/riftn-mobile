@@ -1,4 +1,19 @@
-import { completesHomeMenuSwipe, completesSwipeBack, pageSwipeAllowed, settlesSwipeBack, swipeBackProgress, SWIPE_BACK_SPRING } from '../../libs/swipe-back';
+import { completesHomeMenuSwipe, completesSwipeBack, pageSwipeAllowed, releasesSwipeBack, settlesSwipeBack, swipeBackProgress, SWIPE_BACK_SPRING } from '../../libs/swipe-back';
+
+test('letting go past the arrow trigger always goes back, drift and speed aside', () => {
+  expect(releasesSwipeBack(64, 0, 0)).toBe(true);
+  expect(releasesSwipeBack(80, 55, 0)).toBe(true);
+  expect(releasesSwipeBack(70, -60, 10)).toBe(true);
+  expect(releasesSwipeBack(96, 40, 0, 88)).toBe(true);
+});
+test('short of the trigger only a quick, mostly sideways flick goes back', () => {
+  expect(releasesSwipeBack(40, 25, 700)).toBe(true);
+  expect(releasesSwipeBack(40, 0, 300)).toBe(false);
+  expect(releasesSwipeBack(40, 40, 900)).toBe(false);
+  expect(releasesSwipeBack(20, 0, 900)).toBe(false);
+  expect(releasesSwipeBack(70, 0, 900, 88)).toBe(true);
+  expect(releasesSwipeBack(70, 0, 0, 88)).toBe(false);
+});
 
 test('a deliberate swipe or short fast flick completes back', () => {
   expect(completesSwipeBack(64, 8, 0)).toBe(true);

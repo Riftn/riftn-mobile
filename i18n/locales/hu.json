@@ -6,6 +6,9 @@
     "allHint": "Minden csevegésben kiszínezi a saját üzeneteidet. Egy csevegés saját színe továbbra is elsőbbséget élvez.",
     "resetTheme": "Visszaállítás a téma alapértelmezésére"
   },
+  "netError": {"friendly": "Kapcsolódási hiba. Ellenőrizd az internetkapcsolatot, és próbáld újra."},
+  "buildSaved": {"save": "Kérés mentése", "unsave": "Eltávolítás a mentettek közül", "chip": "Mentett", "empty": "Még nincs semmi mentve", "emptyHint": "Koppints egy kérés könyvjelzőjére, hogy itt megtartsd."},
+  "feedRepost": {"byName": "{{name}} megosztotta"},
   "chat": {"photoUploading": "Fotó feltöltése", "fileTooBig": "A fájl nagyobb, mint {{size}} MB. Válassz kisebbet."},
   "whySeeing": {"menu": "Miért látom ezt?", "title": "Miért látom ezt?", "subtitle": "A fő okok, amiért ez a bejegyzés a hírfolyamodban van.", "reasonBoosted": "Kiemelt: valaki fizetett, hogy több embernek jelenjen meg.", "reasonFollowing": "Követed: {{name}}.", "reasonFollowedTag": "Követed: {{topic}}.", "reasonTopic": "A témája: {{topic}}.", "reasonPopular": "Sokan kedvelik és kommentelik.", "reasonNewCreator": "Egy újabb alkotótól származik, akit segítünk felfedezni.", "reasonRecent": "Az elmúlt egy napban tették közzé.", "reasonDiscover": "Azért van itt, hogy a követetteiden túl is találj alkotókat.", "tuneTitle": "Hírfolyam finomhangolása", "more": "Több ilyet", "moreTopicHint": "Kövesd ezt: {{topic}}, hogy a bejegyzései a Követett hírfolyamodba kerüljenek", "moreCreatorHint": "{{name}} követése", "moreDone": "Rendben. Több bejegyzést fogsz látni erről: {{topic}}.", "fewer": "Kevesebb ilyet", "fewerHint": "Bejegyzés elrejtése és kevesebb hasonló mutatása", "mute": "{{topic}} némítása", "muteHint": "Az ilyen címkéjű bejegyzések elrejtése a hírfolyamaidból. Bármikor visszavonhatod a Némított szavak között.", "muteDone": "{{topic}} némítva. Az ezt tartalmazó bejegyzések rejtve vannak a hírfolyamaidban."},
   "audienceWeeks": {"title": "Közönség hetente", "last7": "elmúlt 7 nap", "new": "Új", "returning": "Visszatérő", "regular": "Rendszeres", "followers": "Követők", "followersShare": "a nézők {{pct}}%-a", "perWeek": "Nézők hetente", "howCounted": "Új: először látják a bejegyzéseidet. Visszatérő: már látták őket. Rendszeres: az utolsó 4 hétből 3-ban nézett. Követők: nézők, akik követnek. Csak bejelentkezett nézők.", "soonTitle": "A heti közönség hamarosan érkezik", "soonBody": "Az új, visszatérő és rendszeres nézők, valamint a követők itt jelennek meg hétről hétre.", "empty": "Ezekben a hetekben még nincs bejelentkezett néző.", "loadFailed": "Nem sikerült betölteni a közönségedet"},
@@ -3943,6 +3946,7 @@
     "themeColor": "Téma színe",
     "themeColorDesc": "Válassz egyéni színt ehhez a témához",
     "themeColorReset": "Visszaállítás",
+    "scrollerMono": "Fekete-fehér",
     "themeColorWhite": "Fehér",
     "themeColorBlack": "Fekete",
     "themeColorRainbow": "Szivárvány",

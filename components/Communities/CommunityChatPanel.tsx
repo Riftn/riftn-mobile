@@ -1,6 +1,6 @@
 import ReplyTarget, { MoreActions } from "../Chat/ReplyTarget";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import { haptic } from "../../libs/haptics";
+import { GestureDetector } from "react-native-gesture-handler";
+import { chatDoubleTap, chatDoubleTapHaptic } from "../../libs/chat-double-tap";
 import { chatDoubleTapEmoji } from "../../libs/tap-reaction-layer";
 import { usePanelScrollEvents } from "../../hooks/useFeedScrollLifecycle";
 import { createUnreadJumpCount } from "../../libs/unreadJumpCount";
@@ -226,19 +226,11 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
   // Double tap someone else's message: the reaction picked in Settings >
   // Appearance (the heart by default). Hold still opens the full picker.
   const reactions = message.reactions;
-  const doubleTap = useMemo(() => Gesture.Tap()
-    .enabled(canReact && !isMe && !!myAddress)
-    .numberOfTaps(2)
-    .maxDuration(220)
-    .maxDelay(250)
-    .maxDistance(10)
-    .runOnJS(true)
-    .onEnd((_event, success) => {
-      if (!success) return;
+  const doubleTap = useMemo(() => chatDoubleTap(canReact && !isMe && !!myAddress, () => {
       const emoji = chatDoubleTapEmoji(REACTION_EMOJIS);
       // Only adds: a second double tap never takes the reaction back.
       if (reactions?.[emoji]?.some((a) => a?.toLowerCase() === myAddress)) return;
-      haptic.select();
+      chatDoubleTapHaptic();
       onToggleReaction(message.id, emoji);
     }), [canReact, isMe, myAddress, reactions, onToggleReaction, message.id]);
 

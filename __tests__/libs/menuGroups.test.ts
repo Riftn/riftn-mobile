@@ -67,13 +67,15 @@ describe("menu groups", () => {
     expect(new Set(iosKeys).size).toBe(iosKeys.length);
     expect(iosKeys.length).toBe(android.flatMap((g) => g.keys).length);
   });
-  it("keeps NFT Market, Usernames and Accounts off the menu until someone adds them", () => {
+  it("shows NFTs & Fractions, Usernames and Accounts by default, one after another", () => {
     const rows = restingKeys.map((labelKey) => ({ labelKey }));
     const groups = groupMenuItems(rows);
-    expect(groups.flatMap((g) => g.items).map((i) => i.labelKey)).not.toContain("nav.nfts");
-    expect(groups.flatMap((g) => g.items).map((i) => i.labelKey)).not.toContain("screens.usernames");
-    expect(groups.flatMap((g) => g.items).map((i) => i.labelKey)).not.toContain("screens.accounts");
-    expect(groups.find((g) => g.id === "money")?.extras?.map((i) => i.labelKey)).toEqual(["nav.nfts", "screens.usernames", "screens.accounts"]);
+    const money = groups.find((g) => g.id === "money")!.items.map((i) => i.labelKey);
+    const at = money.indexOf("nav.nfts");
+    expect(at).toBeGreaterThanOrEqual(0);
+    expect(money.slice(at, at + 3)).toEqual(["nav.nfts", "screens.usernames", "screens.accounts"]);
+    expect(groups.find((g) => g.id === "money")?.extras).toBeUndefined();
+    expect(restingKeys).not.toContain("nav.market");
     const moved = groupMenuItems(rows, { "nav.nfts": "main" });
     expect(moved.find((g) => g.id === "main")?.items.map((i) => i.labelKey)).toContain("nav.nfts");
   });

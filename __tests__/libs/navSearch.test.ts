@@ -11,7 +11,7 @@ const t = (key: string, defaultValue: string) => lookup(en, key) ?? defaultValue
 const ROWS = Object.keys(NAV_ENGLISH_NAMES).map((labelKey) => ({
   labelKey,
   // The same rows the menu sheet keeps out of the resting menu.
-  searchOnly: ['nav.home', 'nav.nfts', 'nav.bridge', 'nav.premium', 'nav.pricing', 'top100.title', 'work.myBounties',
+  searchOnly: ['nav.home', 'nav.bridge', 'nav.premium', 'nav.pricing', 'top100.title', 'work.myBounties',
     'buyCoins.title', 'publicChat.title', 'planned.title', 'liveStudio.title', 'launchpad.title'].includes(labelKey),
 }));
 const search = (query: string, translate = t) => filterNavRows(ROWS, query, translate).map((row) => row.labelKey);
@@ -37,6 +37,8 @@ describe('app menu search', () => {
     expect(search('emoji')).toContain('creatorPacks.title');
     expect(search('global chat')).toContain('publicChat.title');
     expect(search('market cap')).toContain('top100.title');
+    for (const query of ['market', 'fractions', 'nft']) expect(search(query)).toContain('nav.nfts');
+    expect(search('market')).not.toContain('nav.market');
   });
 
   it('matches the English name even when the label reads differently', () => {

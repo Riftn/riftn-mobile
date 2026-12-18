@@ -213,7 +213,9 @@ const NAV_ITEMS: DrawerItem[] = [
   // to it for the ambassador role.
   { icon: "Star", labelKey: "nav.creators", screen: ScreenNames.Creators },
   { icon: "Store", labelKey: "screens.stores", screen: ScreenNames.Stores },
-  { icon: "MarketBasket", labelKey: "nav.market", screen: ScreenNames.Fractions, storefrontHidden: true },
+  // The one market row: NFTs & Fractions. The old separate Market row
+  // (nav.market, saved as fractions.title) folded into it; saved orders, pins
+  // and favourites that still name it map here (libs/navOrder RETIRED_NAV_IDS).
   { icon: "Gem", labelKey: "nav.nfts", screen: ScreenNames.Fractions, params: { tab: "nfts" }, storefrontHidden: true },
   { icon: "AtSign", labelKey: "screens.usernames", screen: ScreenNames.Usernames, storefrontHidden: true },
   { icon: "IdCard", labelKey: "screens.accounts", screen: ScreenNames.Accounts, storefrontHidden: true },

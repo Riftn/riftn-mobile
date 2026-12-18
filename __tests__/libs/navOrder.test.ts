@@ -25,8 +25,14 @@ describe("nav order", () => {
 
 it('keeps the first Market pin across both spellings and preserves hidden neighbours', () => {
   const old = ['nav.market', 'hidden', 'nav.home', 'fractions.title'];
-  expect(sanitiseNavOrder(old)).toEqual(['fractions.title', 'hidden', 'nav.home']);
+  expect(sanitiseNavOrder(old)).toEqual(['nftMarket.title', 'hidden', 'nav.home']);
   expect(applyNavOrder(['nav.home', 'nav.market'], ['fractions.title', 'nav.home'], x => x))
     .toEqual(['nav.market', 'nav.home']);
-  expect(mergeNavOrder(old, ['nav.home', 'nav.market'])).toEqual(['nav.home', 'fractions.title', 'hidden']);
+  expect(mergeNavOrder(old, ['nav.home', 'nav.market'])).toEqual(['nav.home', 'nftMarket.title', 'hidden']);
+});
+
+it('maps the old Market row and Activity onto NFTs & Fractions', () => {
+  expect(sanitiseNavOrder(['nav.activity', 'nav.market', 'fractions.title', 'nftMarket.title'])).toEqual(['nftMarket.title']);
+  expect(applyNavOrder(['nav.home', 'nftMarket.title'], ['fractions.title', 'nav.home'], x => x))
+    .toEqual(['nftMarket.title', 'nav.home']);
 });
