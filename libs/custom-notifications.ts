@@ -73,6 +73,8 @@ export type CustomNotificationItem = NotificationItem & {
   customReferenceTitle?: string;
   /** The comment inside the referenced thing, for rows that name one. */
   customCommentId?: string;
+  /** A private community join request (not a finished join): Accept / Decline on the row. */
+  customJoinRequest?: boolean;
 };
 
 
@@ -298,6 +300,7 @@ const toNotificationItem = (row: CustomNotificationRow): CustomNotificationItem 
     ...(row.reference_id ? { customReferenceId: row.reference_id } : {}),
     ...(row.reference_title ? { customReferenceTitle: row.reference_title } : {}),
     ...(row.reference_comment_id ? { customCommentId: row.reference_comment_id } : {}),
+    ...(row.type === "community_join" && row.content?.trim().toLowerCase() === "requested to join your community" ? { customJoinRequest: true } : {}),
   };
 };
 

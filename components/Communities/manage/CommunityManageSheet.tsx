@@ -28,7 +28,7 @@ import { HoldersTab } from "./HoldersTab";
 import { AutoModTab } from "./AutoModTab";
 import { IS_APP_STORE_BUILD } from "../../../config/storefront";
 
-type ManageTabKey =
+export type ManageTabKey =
   | "members"
   | "admins"
   | "permissions"
@@ -50,6 +50,8 @@ export interface CommunityManageSheetProps {
   membership: CommunityMember | null | undefined;
   visible: boolean;
   onClose: () => void;
+  /** Tab to open on, e.g. "danger" from the owner's Delete community. */
+  initialTab?: ManageTabKey | null;
 }
 
 export function CommunityManageSheet({
@@ -57,6 +59,7 @@ export function CommunityManageSheet({
   membership,
   visible,
   onClose,
+  initialTab = null,
 }: CommunityManageSheetProps) {
   const { t } = useTranslation();
   const abilities = useMemo(
@@ -137,8 +140,8 @@ export function CommunityManageSheet({
   // Reopening the sheet should land on the first tab again, not wherever the
   // last session left off.
   useEffect(() => {
-    if (!visible) setSelected(null);
-  }, [visible]);
+    setSelected(visible ? initialTab : null);
+  }, [visible, initialTab]);
 
   const active: ManageTabKey | null =
     selected && tabs.some((tab) => tab.key === selected) ? selected : (tabs[0]?.key ?? null);

@@ -14549,6 +14549,8 @@
     "approveClaim": "موافقة",
     "declineClaim": "رفض",
     "claimDeclined": "تم رفض المطالبة",
+    "cancelClaim": "إلغاء",
+    "claimCancelled": "تم إلغاء المطالبة",
     "claimApproved": "تمت الموافقة. الأجزاء في الطريق.",
     "waitingOnOwner": "بانتظار المالك",
     "freeClaim": "مطالبة مجانية"

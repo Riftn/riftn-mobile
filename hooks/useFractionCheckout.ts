@@ -416,16 +416,20 @@ export function useSettleTrade() {
     onError: (e: Error) => toastError(e),
   });
 
-  /** Owner side of a free claim: say no, and the fractions go back on the listing. */
+  /**
+   * Close a free claim: the owner says no, or the person who claimed takes it
+   * back. Either way the fractions go back on the listing.
+   */
   const decline = useMutation({
     mutationFn: (trade: FractionTrade) =>
       callFraction<TradeResult>({ action: "decline-claim", tradeId: trade.id }, wallet).then((res) => ({
         ...res,
         tokenId: trade.token_id,
+        mine: trade.buyer_address.toLowerCase() === wallet?.toLowerCase(),
       })),
     onSuccess: (data) => {
       invalidateFractionQueries(queryClient, data.tokenId);
-      toastSuccess(t("fractions.claimDeclined"));
+      toastSuccess(t(data.mine ? "fractions.claimCancelled" : "fractions.claimDeclined"));
     },
     onError: (e: Error) => toastError(e),
   });
