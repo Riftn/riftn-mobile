@@ -14,7 +14,6 @@ import Avatar from "../../common/Avatar";
 import { getAvatarUrl } from "../../../libs/misc";
 import { getBestTimes, type PostStats, type PostWatchSummary } from "../../../services/post-stats.service";
 import { DIGITAL_PURCHASES_ENABLED } from "../../../config/storefront";
-import { TokenWord } from "../../common/TokenAmount";
 import { usePostStats } from "./PostStatsSheet";
 import ReachSources, { DayStepper } from "./ReachSources";
 import { defaultCustomDays, rangeForDays, type StatsRange } from "../../../libs/reach-sources";
@@ -135,7 +134,7 @@ function RangeSummary({ daily, postedAt, range, custom, onCustom, part }: {
     return (
       <StatsCard title={title} aside={t("postStats.rangeTotals")}>
         {picker}
-        <StatTile label={t("postStats.rangeTips")} value={<>{tips.toLocaleString()} <TokenWord size={16} /></>} sub={<ChartChange now={tips} before={prevTips} format={(n) => n.toLocaleString()} size={11} />} />
+        <StatTile label={t("postStats.rangeTips")} coin value={tips.toLocaleString()} sub={<ChartChange now={tips} before={prevTips} format={(n) => n.toLocaleString()} size={11} />} />
         {note}
       </StatsCard>
     );
@@ -228,7 +227,7 @@ function AtAGlance({ data, views, post }: { data: PostStats; views?: number; pos
         <StatTile label={t("postInfo.comments")} value={fmt(engagement.comments)} sub={<VsUsual value={engagement.comments} usual={usual?.comments} />} />
       </TileGrid>
       {DIGITAL_PURCHASES_ENABLED ? (
-        <StatTile label={t("postStats.totalEarned")} value={<>{earned.toLocaleString()} <TokenWord size={16} /></>} sub={t("postStats.totalEarnedSub")} />
+        <StatTile label={t("postStats.totalEarned")} coin value={earned.toLocaleString()} sub={t("postStats.totalEarnedSub")} />
       ) : null}
     </StatsCard>
   );

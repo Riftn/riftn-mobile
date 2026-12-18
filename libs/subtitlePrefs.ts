@@ -12,7 +12,8 @@ const SIZE_KEY = 'video-subs-size';
 
 export type SubtitleSize = 'sm' | 'md' | 'lg';
 
-export const SUBTITLE_SIZES: Record<SubtitleSize, number> = { sm: 12, md: 14, lg: 18 };
+// Captions have to read at a glance over any picture: 18 is the everyday size.
+export const SUBTITLE_SIZES: Record<SubtitleSize, number> = { sm: 15, md: 18, lg: 22 };
 
 /** The picker. Deliberately the same codes dehubweb offers, so a translation
  *  cached by a web viewer is a row read on mobile and not a second bill. */
