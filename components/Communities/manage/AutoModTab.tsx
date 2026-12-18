@@ -21,6 +21,7 @@ import { communityErrorMessage } from "../../../libs/community-permissions";
 import { toastError, toastSuccess } from "../../../libs/toast";
 import { IS_APP_STORE_BUILD } from "../../../config/storefront";
 import { parseBannedWords } from "../../../libs/group-bots";
+import { useModerationPreview } from "../../../libs/use-moderation-preview";
 import type { Community } from "../../../types/community";
 
 /** The buy bot never posts buys under $50; admins pick any size from there up. */
@@ -32,7 +33,7 @@ const FLOOD_SECONDS_OPTIONS = [5, 10, 30, 60];
 
 
 export function AutoModTab({ community }: { community: Community }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const wallet = useWalletAddress();
   const qc = useQueryClient();
   const key = ["community-bot-settings", community.id, wallet];
@@ -45,6 +46,7 @@ export function AutoModTab({ community }: { community: Community }) {
   const [saving, setSaving] = useState<string | null>(null);
   const [words, setWords] = useState("");
   const [minDraft, setMinDraft] = useState("");
+  const preview = useModerationPreview(community.id, i18n?.language, parseBannedWords(words), !!data?.automod.block_links);
 
   const serverWords = (data?.automod.banned_words ?? []).join("\n");
   useEffect(() => {
@@ -241,6 +243,17 @@ export function AutoModTab({ community }: { community: Community }) {
             value={automod.block_links}
             onChange={(v) => void save("am-links", { automod: { block_links: v } })}
           />
+          <View className="py-3">
+            <TextInput value={preview.sample} maxLength={1000} placeholder={preview.placeholder}
+              accessibilityLabel={preview.placeholder} placeholderTextColor="#A1A1AA" style={styles.input}
+              onChangeText={preview.change} />
+            <TouchableOpacity accessibilityRole="button" disabled={busy || preview.disabled}
+              style={[styles.chip, { alignSelf: "flex-start", marginTop: 8, opacity: busy || preview.disabled ? 0.5 : 1 }]}
+              onPress={() => void preview.run()}>
+              {preview.busy ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.chipLabel}>{preview.test}</Text>}
+            </TouchableOpacity>
+            {!!preview.label && <Text accessibilityLiveRegion="polite" className="mt-2 text-sm text-zinc-300">{preview.label}</Text>}
+          </View>
           <Toggle
             id="am-repeats"
             title={t("communities.automod.repeats", { defaultValue: "Block repeats" })}
