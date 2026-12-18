@@ -17433,5 +17433,13 @@
     "unavailable": "이 가사는 더 이상 제공되지 않습니다.",
     "credit": "가사 제공: @{{author}}",
     "allow": "다른 사람들이 이 가사로 AI 노래를 만들어 게시하고, 회원님을 크레딧에 표시하도록 허용합니다."
+  },
+  "hiddenAccounts": {
+    "title": "뮤트, 차단 및 관심 없음",
+    "desc": "뮤트하거나 차단한 사람과 게시물을 덜 보는 사람",
+    "notInterested": "관심 없음",
+    "notInterestedHint": "이 사람들의 게시물이 덜 표시됩니다. 상대방에게는 알리지 않습니다.",
+    "notInterestedEmpty": "아직 아무도 없습니다.",
+    "showAgain": "다시 표시"
   }
 }

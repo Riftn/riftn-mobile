@@ -17406,5 +17406,13 @@
     "unavailable": "Bu sözler indi elýeterli däl.",
     "credit": "Sözleriň awtory: @{{author}}",
     "allow": "Başgalara bu sözleri ulanyp, size salgylanyp, AI aýdymlaryny döretmäge we paýlaşmaga rugsat beriň."
+  },
+  "hiddenAccounts": {
+    "title": "Sessiz, petiklenen we gyzyklanmaýaryn",
+    "desc": "Sessiz eden ýa-da petiklän adamlaryňyz we ýazgylaryny azrak görýän adamlaryňyz",
+    "notInterested": "Gyzyklanmaýaryn",
+    "notInterestedHint": "Bu adamlaryň ýazgylaryny azrak görýärsiňiz. Olara hiç haçan habar berilmeýär.",
+    "notInterestedEmpty": "Bu ýerde entek hiç kim ýok.",
+    "showAgain": "Ýene görkez"
   }
 }

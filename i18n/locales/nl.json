@@ -22416,5 +22416,13 @@
     "wholeBookPrice": "Hele boek",
     "you": "Jij",
     "yourBook": "Jouw boek"
+  },
+  "hiddenAccounts": {
+    "title": "Gedempt, geblokkeerd en niet geïnteresseerd",
+    "desc": "Mensen die je hebt gedempt of geblokkeerd, en van wie je minder berichten ziet",
+    "notInterested": "Niet geïnteresseerd",
+    "notInterestedHint": "Je ziet minder berichten van deze mensen. Ze krijgen het nooit te horen.",
+    "notInterestedEmpty": "Nog niemand hier.",
+    "showAgain": "Weer tonen"
   }
 }

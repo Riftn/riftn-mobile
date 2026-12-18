@@ -17395,5 +17395,13 @@
     "unavailable": "Dis lyrics no dey available again.",
     "credit": "Lyrics by @{{author}}",
     "allow": "Allow other people make and post AI songs wey get these words, and give you credit."
+  },
+  "hiddenAccounts": {
+    "title": "Muted, blocked and I no dey interested",
+    "desc": "People wey you don mute or block, and the ones wey you dey see less of their post",
+    "notInterested": "I no dey interested",
+    "notInterestedHint": "You go dey see less post from these people. Dem no go ever know.",
+    "notInterestedEmpty": "Nobody dey here yet.",
+    "showAgain": "Show am again"
   }
 }

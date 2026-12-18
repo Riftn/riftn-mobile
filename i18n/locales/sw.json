@@ -17403,5 +17403,13 @@
     "seePost": "Tazama chapisho",
     "ok": "Sawa",
     "assistantPrompt": "Chapisho langu limeondolewa kwenye mtiririko wa ukurasa wa mwanzo. Ninawezaje kutengeneza maudhui bora zaidi?"
+  },
+  "hiddenAccounts": {
+    "title": "Walionyamazishwa, waliozuiwa na sivutiwi",
+    "desc": "Watu uliowanyamazisha au kuwazuia, na wale unaoona machapisho yao machache",
+    "notInterested": "Sivutiwi",
+    "notInterestedHint": "Unaona machapisho machache kutoka kwa watu hawa. Hawaambiwi kamwe.",
+    "notInterestedEmpty": "Bado hakuna mtu hapa.",
+    "showAgain": "Onyesha tena"
   }
 }

@@ -21628,5 +21628,13 @@
     "top": "Astê herî bilind gihîşt",
     "total": "Tevahî",
     "with": "Bi vê pakêtê"
+  },
+  "hiddenAccounts": {
+    "title": "Bêdengkirî, astengkirî û ne eleqedar",
+    "desc": "Kesên ku te bêdeng kirine an asteng kirine, û yên ku tu kêmtir şandiyên wan dibînî",
+    "notInterested": "Eleqedar nînim",
+    "notInterestedHint": "Tu kêmtir şandiyên van kesan dibînî. Qet ji wan re nayê gotin.",
+    "notInterestedEmpty": "Hêj kes li vir nîne.",
+    "showAgain": "Dîsa nîşan bide"
   }
 }

@@ -17536,5 +17536,13 @@
     "seePost": "Se opslag",
     "ok": "OK",
     "assistantPrompt": "Mit opslag blev stemt væk fra hjemmefeedet. Hvordan kan jeg lave bedre indhold?"
+  },
+  "hiddenAccounts": {
+    "title": "Lydløse, blokerede og ikke interesseret",
+    "desc": "Personer, du har gjort lydløse eller blokeret, og dem, du ser færre opslag fra",
+    "notInterested": "Ikke interesseret",
+    "notInterestedHint": "Du ser færre opslag fra disse personer. De får det aldrig at vide.",
+    "notInterestedEmpty": "Ingen her endnu.",
+    "showAgain": "Vis igen"
   }
 }

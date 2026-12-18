@@ -17532,5 +17532,13 @@
     "seePost": "Mira la publicació",
     "ok": "D’acord",
     "assistantPrompt": "La meva publicació ha desaparegut del feed principal per votació. Com puc crear contingut millor?"
+  },
+  "hiddenAccounts": {
+    "title": "Silenciats, bloquejats i sense interès",
+    "desc": "Persones que has silenciat o bloquejat, i aquelles de qui veus menys publicacions",
+    "notInterested": "No m'interessa",
+    "notInterestedHint": "Veus menys publicacions d'aquestes persones. Mai no se'ls avisa.",
+    "notInterestedEmpty": "Encara no hi ha ningú.",
+    "showAgain": "Torna a mostrar"
   }
 }

@@ -17532,5 +17532,13 @@
     "seePost": "Paylaşıma bax",
     "ok": "Oldu",
     "assistantPrompt": "Paylaşımım ana lentdən çıxarılmasına səs verildi. Daha yaxşı məzmunu necə hazırlaya bilərəm?"
+  },
+  "hiddenAccounts": {
+    "title": "Səssiz, bloklanmış və maraqlanmıram",
+    "desc": "Səssizə aldığın və ya blokladığın, həmçinin daha az paylaşımını gördüyün insanlar",
+    "notInterested": "Maraqlanmıram",
+    "notInterestedHint": "Bu insanların paylaşımlarını daha az görürsən. Onlara heç vaxt bildirilmir.",
+    "notInterestedEmpty": "Hələ heç kim yoxdur.",
+    "showAgain": "Yenidən göstər"
   }
 }

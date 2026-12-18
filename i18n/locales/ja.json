@@ -17507,5 +17507,13 @@
     "seePost": "投稿を見る",
     "ok": "OK",
     "assistantPrompt": "私の投稿がホームフィードから除外されました。より良いコンテンツを作るにはどうすればいいですか？"
+  },
+  "hiddenAccounts": {
+    "title": "ミュート、ブロック、興味なし",
+    "desc": "ミュートまたはブロックした人と、投稿を少なく表示している人",
+    "notInterested": "興味なし",
+    "notInterestedHint": "これらの人の投稿は少なく表示されます。相手に通知されることはありません。",
+    "notInterestedEmpty": "まだ誰もいません。",
+    "showAgain": "再表示する"
   }
 }

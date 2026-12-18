@@ -17569,5 +17569,13 @@
     "seePost": "Lihat postingan",
     "ok": "OKE",
     "assistantPrompt": "Postingan saya dicoret dari beranda. Bagaimana cara membuat konten yang lebih baik?"
+  },
+  "hiddenAccounts": {
+    "title": "Dibisukan, diblokir, dan tidak tertarik",
+    "desc": "Orang yang kamu bisukan atau blokir, dan yang postingannya lebih jarang kamu lihat",
+    "notInterested": "Tidak tertarik",
+    "notInterestedHint": "Kamu melihat lebih sedikit postingan dari orang-orang ini. Mereka tidak pernah diberi tahu.",
+    "notInterestedEmpty": "Belum ada siapa pun.",
+    "showAgain": "Tampilkan lagi"
   }
 }

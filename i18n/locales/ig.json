@@ -17531,5 +17531,13 @@
     "seePost": "Lee post",
     "ok": "Ọ dị mma",
     "assistantPrompt": "E ji votu wepụ post m na ndepụta Home. Kedu ka m ga-esi mepụta ọdịnaya ka mma?"
+  },
+  "hiddenAccounts": {
+    "title": "Ndị a gbachiri nkịtị, ndị egbochiri na enweghị mmasị",
+    "desc": "Ndị ị gbachiri nkịtị ma ọ bụ gbochie, na ndị ị na-ahụ obere ozi ha",
+    "notInterested": "Enweghị m mmasị",
+    "notInterestedHint": "Ị na-ahụ obere ozi site n'aka ndị a. A naghị agwa ha mgbe ọ bụla.",
+    "notInterestedEmpty": "Ọ dịbeghị onye nọ ebe a.",
+    "showAgain": "Gosi ọzọ"
   }
 }

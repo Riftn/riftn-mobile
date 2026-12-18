@@ -17409,5 +17409,13 @@
     "unavailable": "Kënga këtu nuk është më disponueshme.",
     "credit": "Teksti i këngës nga @{{author}}",
     "allow": "Lejoju të tjerëve të krijojnë dhe publikojnë këngë me inteligjencë artificiale duke përdorur këto fjalë, duke të përmendur si autor."
+  },
+  "hiddenAccounts": {
+    "title": "Të heshtur, të bllokuar dhe pa interes",
+    "desc": "Njerëzit që i ke heshtur ose bllokuar, dhe ata nga të cilët sheh më pak postime",
+    "notInterested": "Nuk më intereson",
+    "notInterestedHint": "Sheh më pak postime nga këta njerëz. Atyre nuk u thuhet kurrë.",
+    "notInterestedEmpty": "Ende nuk ka njeri këtu.",
+    "showAgain": "Shfaq përsëri"
   }
 }

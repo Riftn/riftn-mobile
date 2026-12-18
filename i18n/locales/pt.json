@@ -17449,5 +17449,13 @@
     "seePost": "Ver publicação",
     "ok": "OK",
     "assistantPrompt": "Minha publicação foi removida do feed da página inicial. Como posso criar conteúdo melhor?"
+  },
+  "hiddenAccounts": {
+    "title": "Silenciados, bloqueados e sem interesse",
+    "desc": "Pessoas que você silenciou ou bloqueou, e aquelas de quem vê menos publicações",
+    "notInterested": "Não tenho interesse",
+    "notInterestedHint": "Você vê menos publicações dessas pessoas. Elas nunca são avisadas.",
+    "notInterestedEmpty": "Ninguém aqui ainda.",
+    "showAgain": "Mostrar de novo"
   }
 }

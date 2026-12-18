@@ -22169,5 +22169,13 @@
     "wholeBookPrice": "Livre entier",
     "you": "Vous",
     "yourBook": "Votre livre"
+  },
+  "hiddenAccounts": {
+    "title": "Masqués, bloqués et pas intéressé",
+    "desc": "Les personnes que vous avez masquées ou bloquées, et celles dont vous voyez moins de publications",
+    "notInterested": "Pas intéressé",
+    "notInterestedHint": "Vous voyez moins de publications de ces personnes. Elles n'en sont jamais informées.",
+    "notInterestedEmpty": "Personne pour l'instant.",
+    "showAgain": "Afficher à nouveau"
   }
 }

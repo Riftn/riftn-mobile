@@ -17658,5 +17658,13 @@
     "seePost": "Lihat hantaran",
     "ok": "OK",
     "assistantPrompt": "Hantaran saya telah menerima undian untuk disingkirkan daripada suapan utama. Bagaimanakah saya boleh menghasilkan kandungan yang lebih baik?"
+  },
+  "hiddenAccounts": {
+    "title": "Disenyapkan, disekat dan tidak berminat",
+    "desc": "Orang yang anda senyapkan atau sekat, dan mereka yang hantarannya kurang anda lihat",
+    "notInterested": "Tidak berminat",
+    "notInterestedHint": "Anda melihat kurang hantaran daripada orang ini. Mereka tidak pernah diberitahu.",
+    "notInterestedEmpty": "Belum ada sesiapa di sini.",
+    "showAgain": "Tunjukkan semula"
   }
 }

@@ -17532,5 +17532,13 @@
     "seePost": "Vaata postitust",
     "ok": "OK",
     "assistantPrompt": "Minu postitus hääletati avalehe voost maha. Kuidas saan paremat sisu luua?"
+  },
+  "hiddenAccounts": {
+    "title": "Vaigistatud, blokeeritud ja ei huvita",
+    "desc": "Inimesed, kelle oled vaigistanud või blokeerinud, ja need, kelle postitusi näed vähem",
+    "notInterested": "Ei huvita",
+    "notInterestedHint": "Näed nende inimeste postitusi vähem. Neile ei öelda seda kunagi.",
+    "notInterestedEmpty": "Siin pole veel kedagi.",
+    "showAgain": "Näita uuesti"
   }
 }

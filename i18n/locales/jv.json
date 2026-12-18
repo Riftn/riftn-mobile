@@ -17483,5 +17483,13 @@
     "seePost": "Delengen kiriman",
     "ok": "OK",
     "assistantPrompt": "Kiriman aku dicopot saka feed utama. Kepiye carane supaya kontenku luwih apik?"
+  },
+  "hiddenAccounts": {
+    "title": "Dibisukake, diblokir lan ora kasengsem",
+    "desc": "Wong sing kokbisukake utawa kokblokir, lan sing postingane luwih arang kokdeleng",
+    "notInterested": "Ora kasengsem",
+    "notInterestedHint": "Kowe ndeleng luwih sithik postingan saka wong-wong iki. Dheweke ora tau dikabari.",
+    "notInterestedEmpty": "Durung ana sapa-sapa.",
+    "showAgain": "Tampilake maneh"
   }
 }

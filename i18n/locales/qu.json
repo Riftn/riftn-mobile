@@ -17439,5 +17439,13 @@
     "unavailable": "Kay takiykunapa siminkunaña manam tarikunchu.",
     "credit": "Takiq @{{author}}",
     "allow": "Kay simikunawan hukkunaman AI takiykunata ruwachiy, posteachiy ima, qanman yupaychayta quspa."
+  },
+  "hiddenAccounts": {
+    "title": "Upallachisqa, harkasqa, mana munasqa",
+    "desc": "Upallachisqayki utaq harkasqayki runakuna, chaymanta pisilla qillqasqankuta rikusqayki",
+    "notInterested": "Mana munanichu",
+    "notInterestedHint": "Kay runakunapa qillqasqankunata pisillata rikunki. Manam hayk'appas willakunchu.",
+    "notInterestedEmpty": "Manaraq pipas kaypichu.",
+    "showAgain": "Yapamanta rikuchiy"
   }
 }

@@ -17459,5 +17459,13 @@
     "unavailable": "Jechoonni sirbaa kun amma hin argaman.",
     "credit": "Jechoota sirbaa @{{author}}",
     "allow": "Namoonni biroon jechoota kanaan sirboota AI hojjechuu fi maxxansuu akka danda'an hayyami; maqaa kees akka galchan."
+  },
+  "hiddenAccounts": {
+    "title": "Sagalee cufame, dhorkame fi fedhii hin qabu",
+    "desc": "Namoota sagalee isaanii cuftee ykn dhorkite, fi kanneen maxxansa isaanii xiqqaa argitu",
+    "notInterested": "Fedhii hin qabu",
+    "notInterestedHint": "Maxxansa namoota kanaa xiqqaa argita. Gonkumaa hin himamuuf.",
+    "notInterestedEmpty": "Ammallee namni as hin jiru.",
+    "showAgain": "Ammas agarsiisi"
   }
 }

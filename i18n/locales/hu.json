@@ -17535,5 +17535,13 @@
     "seePost": "Lásd a bejegyzést",
     "ok": "Rendben",
     "assistantPrompt": "A bejegyzésemet leszavazták a főoldali hírfolyamról. Hogyan készíthetnék jobb tartalmat?"
+  },
+  "hiddenAccounts": {
+    "title": "Némított, letiltott és nem érdekel",
+    "desc": "Akiket némítottál vagy letiltottál, és akiktől kevesebb bejegyzést látsz",
+    "notInterested": "Nem érdekel",
+    "notInterestedHint": "Kevesebb bejegyzést látsz ezektől az emberektől. Ők erről soha nem értesülnek.",
+    "notInterestedEmpty": "Még nincs itt senki.",
+    "showAgain": "Újra mutasd"
   }
 }

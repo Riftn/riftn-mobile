@@ -17406,5 +17406,13 @@
     "seePost": "查看貼文",
     "ok": "確定",
     "assistantPrompt": "我的貼文被投票移出首頁動態了。我要如何創作更好的內容？"
+  },
+  "hiddenAccounts": {
+    "title": "已靜音、已封鎖和不感興趣",
+    "desc": "你靜音或封鎖的人，以及你少看其貼文的人",
+    "notInterested": "不感興趣",
+    "notInterestedHint": "你會少看到這些人的貼文。他們不會收到通知。",
+    "notInterestedEmpty": "這裡還沒有人。",
+    "showAgain": "重新顯示"
   }
 }

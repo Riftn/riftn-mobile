@@ -17413,5 +17413,13 @@
     "seePost": "Bona okuthunyelwe",
     "ok": "KULUNGILE",
     "assistantPrompt": "Okuthunyelwe kwami kuvotelwe kwasuswa kokuphakelayo kwasekhaya. Ngingakwenza kanjani okuqukethwe okungcono?"
+  },
+  "hiddenAccounts": {
+    "title": "Abathulisiwe, abavinjelwe nabangithokozisi",
+    "desc": "Abantu obathulisile noma obavimbile, nalabo obona okuthunyelwe kwabo okumbalwa",
+    "notInterested": "Angithokozi",
+    "notInterestedHint": "Ubona okuthunyelwe okumbalwa kwalaba bantu. Abatshelwa nanini.",
+    "notInterestedEmpty": "Akekho okwamanje.",
+    "showAgain": "Bonisa futhi"
   }
 }

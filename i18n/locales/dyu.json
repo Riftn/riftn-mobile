@@ -17521,5 +17521,13 @@
     "askAssistant": "Ne ɲinɛ ye n ka baarakɛla ɲininka",
     "seePost": "Post lajɛ",
     "ok": "OK"
+  },
+  "hiddenAccounts": {
+    "title": "Mankan bɔra, sɔgɔlen ani n tɛ a fɛ",
+    "desc": "Mɔgɔ minnu i ye u mankan bɔ walima ka u sɔgɔ, ani minnu ka sɛbɛnw i bɛ ye dɔɔni",
+    "notInterested": "N tɛ a fɛ",
+    "notInterestedHint": "I bɛ nin mɔgɔw ka sɛbɛnw ye dɔɔni. U tɛ a dɔn abada.",
+    "notInterestedEmpty": "Mɔgɔ si tɛ yan fɔlɔ.",
+    "showAgain": "A jira tugun"
   }
 }

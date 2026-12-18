@@ -17443,5 +17443,13 @@
     "unavailable": "Aceste versuri nu mai sunt disponibile.",
     "credit": "Versuri de @{{author}}",
     "allow": "Permite-le altora să creeze și să publice melodii cu AI folosind aceste cuvinte, menționându-te ca autor."
+  },
+  "hiddenAccounts": {
+    "title": "Ignorați, blocați și neinteresant",
+    "desc": "Persoanele pe care le-ai ignorat sau blocat și cele de la care vezi mai puține postări",
+    "notInterested": "Nu mă interesează",
+    "notInterestedHint": "Vezi mai puține postări de la aceste persoane. Nu li se spune niciodată.",
+    "notInterestedEmpty": "Încă nu este nimeni aici.",
+    "showAgain": "Arată din nou"
   }
 }

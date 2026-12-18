@@ -17528,5 +17528,13 @@
     "seePost": "Duba sako",
     "ok": "TO",
     "assistantPrompt": "An ƙirƙiri ƙuri’ar cire sakona daga jerin abubuwan Shafin Farko. Ta yaya zan iya ƙirƙirar abubuwa mafi kyau?"
+  },
+  "hiddenAccounts": {
+    "title": "Wanda aka yi shiru, aka toshe da ba sha'awa",
+    "desc": "Mutanen da ka yi musu shiru ko ka toshe, da waɗanda kake ganin ƙananan rubuce-rubucensu",
+    "notInterested": "Ba na sha'awa",
+    "notInterestedHint": "Kana ganin ƙananan rubuce-rubuce daga waɗannan mutane. Ba a taɓa gaya musu ba.",
+    "notInterestedEmpty": "Babu kowa a nan tukuna.",
+    "showAgain": "Sake nunawa"
   }
 }

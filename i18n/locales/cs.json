@@ -17556,5 +17556,13 @@
     "seePost": "Zobraz příspěvek",
     "ok": "OK",
     "assistantPrompt": "Můj příspěvek byl odhlasován z domovské sekce. Jak mohu vytvořit lepší obsah?"
+  },
+  "hiddenAccounts": {
+    "title": "Ztlumení, zablokovaní a nezajímá mě",
+    "desc": "Lidé, které jste ztlumili nebo zablokovali, a ti, od kterých vidíte méně příspěvků",
+    "notInterested": "Nezajímá mě",
+    "notInterestedHint": "Od těchto lidí vidíte méně příspěvků. Nikdy se to nedozví.",
+    "notInterestedEmpty": "Zatím tu nikdo není.",
+    "showAgain": "Znovu zobrazovat"
   }
 }

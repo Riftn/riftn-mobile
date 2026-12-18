@@ -17409,5 +17409,13 @@
     "unavailable": "Šio teksto žodžių nebėra.",
     "credit": "Žodžiai: @{{author}}",
     "allow": "Leiskite kitiems kurti ir skelbti dirbtinio intelekto dainas su šiais žodžiais, nurodant jus kaip autorių."
+  },
+  "hiddenAccounts": {
+    "title": "Nutildyti, užblokuoti ir neįdomu",
+    "desc": "Žmonės, kuriuos nutildėte ar užblokavote, ir tie, kurių įrašų matote mažiau",
+    "notInterested": "Neįdomu",
+    "notInterestedHint": "Matote mažiau šių žmonių įrašų. Jiems apie tai niekada nepranešama.",
+    "notInterestedEmpty": "Kol kas čia nieko nėra.",
+    "showAgain": "Vėl rodyti"
   }
 }

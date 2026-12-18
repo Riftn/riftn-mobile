@@ -17404,5 +17404,13 @@
     "unavailable": "Erayadan heestu hadda lama heli karo.",
     "credit": "Erayada heesta waxaa qoray @{{author}}",
     "allow": "U oggolow dadka kale inay erayadan ku abuuraan oo ku soo dhejiyaan heeso AI ah, iyagoo magacaaga xusaya."
+  },
+  "hiddenAccounts": {
+    "title": "La aamusiyey, la xannibay iyo xiiso la'aan",
+    "desc": "Dadka aad aamusisay ama xannibtay, iyo kuwa aad aragto qoraalladooda oo yar",
+    "notInterested": "Xiiso uma lihi",
+    "notInterestedHint": "Waxaad arkaysaa qoraallo yar oo dadkan ka yimid. Weligood looma sheego.",
+    "notInterestedEmpty": "Weli cidna halkan ma joogto.",
+    "showAgain": "Mar kale tus"
   }
 }

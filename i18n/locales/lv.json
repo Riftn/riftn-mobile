@@ -17409,5 +17409,13 @@
     "unavailable": "Šie dziesmas vārdi vairs nav pieejami.",
     "credit": "Dziesmas vārdu autors: @{{author}}",
     "allow": "Ļauj citiem veidot un publicēt AI dziesmas ar šiem vārdiem, norādot tevi kā autoru."
+  },
+  "hiddenAccounts": {
+    "title": "Apklusināti, bloķēti un neinteresē",
+    "desc": "Cilvēki, kurus esat apklusinājis vai bloķējis, un tie, kuru ierakstus redzat mazāk",
+    "notInterested": "Neinteresē",
+    "notInterestedHint": "Jūs redzat mazāk šo cilvēku ierakstu. Viņiem par to nekad netiek paziņots.",
+    "notInterestedEmpty": "Šeit vēl neviena nav.",
+    "showAgain": "Rādīt atkal"
   }
 }

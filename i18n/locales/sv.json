@@ -17433,5 +17433,13 @@
     "unavailable": "Den här låttexten är inte längre tillgänglig.",
     "credit": "Låttext av @{{author}}",
     "allow": "Tillåt andra att skapa och publicera AI-låtar med de här orden och ange dig som upphovsperson."
+  },
+  "hiddenAccounts": {
+    "title": "Ignorerade, blockerade och inte intresserad",
+    "desc": "Personer du har ignorerat eller blockerat, och de du ser färre inlägg från",
+    "notInterested": "Inte intresserad",
+    "notInterestedHint": "Du ser färre inlägg från dessa personer. De får aldrig veta det.",
+    "notInterestedEmpty": "Ingen här än.",
+    "showAgain": "Visa igen"
   }
 }

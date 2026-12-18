@@ -17560,5 +17560,13 @@
     "seePost": "Biitrag aaluege",
     "ok": "OK",
     "assistantPrompt": "Min Biitrag isch vom Start-Feed abgwählt worde. Wie chan ich besseri Inhalt mache?"
+  },
+  "hiddenAccounts": {
+    "title": "Stummgschaltet, blockiert und kei Interässe",
+    "desc": "Lüüt, wo du stummgschaltet oder blockiert hesch, und die, vo dene du weniger Biiträg gsehsch",
+    "notInterested": "Kei Interässe",
+    "notInterestedHint": "Du gsehsch weniger Biiträg vo dene Lüüt. Si erfahred s nie.",
+    "notInterestedEmpty": "No niemer da.",
+    "showAgain": "Wieder aazeige"
   }
 }

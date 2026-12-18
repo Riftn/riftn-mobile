@@ -17572,5 +17572,13 @@
     "seePost": "Vedi post",
     "ok": "OK",
     "assistantPrompt": "Il mio post è stato rimosso dal feed principale. Come posso creare contenuti migliori?"
+  },
+  "hiddenAccounts": {
+    "title": "Silenziati, bloccati e non mi interessa",
+    "desc": "Persone che hai silenziato o bloccato, e quelle di cui vedi meno post",
+    "notInterested": "Non mi interessa",
+    "notInterestedHint": "Vedi meno post di queste persone. Non viene mai detto loro.",
+    "notInterestedEmpty": "Ancora nessuno qui.",
+    "showAgain": "Mostra di nuovo"
   }
 }

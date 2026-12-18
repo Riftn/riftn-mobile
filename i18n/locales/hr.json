@@ -17532,5 +17532,13 @@
     "seePost": "Pogledaj objavu",
     "ok": "U redu",
     "assistantPrompt": "Moja je objava izbačena iz glavnog sadržaja početne stranice. Kako mogu stvarati bolji sadržaj?"
+  },
+  "hiddenAccounts": {
+    "title": "Utišani, blokirani i nezanimljivi",
+    "desc": "Osobe koje ste utišali ili blokirali te one od kojih vidite manje objava",
+    "notInterested": "Ne zanima me",
+    "notInterestedHint": "Od tih osoba vidite manje objava. Nikad im se ne javlja.",
+    "notInterestedEmpty": "Ovdje još nema nikoga.",
+    "showAgain": "Ponovno prikaži"
   }
 }

@@ -17582,5 +17582,13 @@
     "seePost": "Tingnan ang post",
     "ok": "OK",
     "assistantPrompt": "Binoto para alisin ang post ko sa home feed. Paano ako makakagawa ng mas magandang content?"
+  },
+  "hiddenAccounts": {
+    "title": "Naka-mute, naka-block at hindi interesado",
+    "desc": "Mga taong mina-mute o bina-block mo, at mga taong mas kaunti ang post na nakikita mo",
+    "notInterested": "Hindi interesado",
+    "notInterestedHint": "Mas kaunti ang post na nakikita mo mula sa mga taong ito. Hindi sila kailanman sinasabihan.",
+    "notInterestedEmpty": "Wala pang tao rito.",
+    "showAgain": "Ipakita ulit"
   }
 }

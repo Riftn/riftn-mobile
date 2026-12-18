@@ -17464,5 +17464,13 @@
     "unavailable": "Bu qo‘shiq matni endi mavjud emas.",
     "credit": "Qo‘shiq matni muallifi: @{{author}}",
     "allow": "Boshqalarga sizni muallif sifatida ko‘rsatgan holda, bu so‘zlardan foydalanib, AI qo‘shiqlar yaratish va joylashga ruxsat bering."
+  },
+  "hiddenAccounts": {
+    "title": "Ovozi o‘chirilgan, bloklangan va qiziq emas",
+    "desc": "Siz ovozini o‘chirgan yoki bloklagan odamlar va postlarini kamroq ko‘radiganlaringiz",
+    "notInterested": "Qiziq emas",
+    "notInterestedHint": "Bu odamlarning postlarini kamroq ko‘rasiz. Ularga hech qachon aytilmaydi.",
+    "notInterestedEmpty": "Hozircha bu yerda hech kim yo‘q.",
+    "showAgain": "Yana ko‘rsatish"
   }
 }

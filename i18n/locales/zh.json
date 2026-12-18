@@ -17407,5 +17407,13 @@
     "seePost": "查看帖子",
     "ok": "好的",
     "assistantPrompt": "我的帖子被从首页动态中投票移除了。我怎样才能创作出更好的内容？"
+  },
+  "hiddenAccounts": {
+    "title": "已静音、已屏蔽和不感兴趣",
+    "desc": "你静音或屏蔽的人，以及你少看其帖子的人",
+    "notInterested": "不感兴趣",
+    "notInterestedHint": "你会少看到这些人的帖子。他们不会收到通知。",
+    "notInterestedEmpty": "这里还没有人。",
+    "showAgain": "重新显示"
   }
 }

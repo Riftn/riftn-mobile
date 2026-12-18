@@ -17657,5 +17657,13 @@
     "seePost": "Sien plasing",
     "ok": "OK",
     "assistantPrompt": "My plasing is van die tuisvoer afgestem. Hoe kan ek beter inhoud maak?"
+  },
+  "hiddenAccounts": {
+    "title": "Gedemp, geblokkeer en nie geïnteresseerd nie",
+    "desc": "Mense wat jy gedemp of geblokkeer het, en dié van wie jy minder plasings sien",
+    "notInterested": "Nie geïnteresseerd nie",
+    "notInterestedHint": "Jy sien minder plasings van hierdie mense. Hulle word nooit vertel nie.",
+    "notInterestedEmpty": "Nog niemand hier nie.",
+    "showAgain": "Wys weer"
   }
 }

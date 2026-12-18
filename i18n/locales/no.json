@@ -17409,5 +17409,13 @@
     "unavailable": "Disse sangtekstene er ikke lenger tilgjengelige.",
     "credit": "Sangtekst av @{{author}}",
     "allow": "La andre lage og legge ut AI-sanger med disse ordene, med kreditering til deg."
+  },
+  "hiddenAccounts": {
+    "title": "Dempet, blokkert og ikke interessert",
+    "desc": "Folk du har dempet eller blokkert, og de du ser færre innlegg fra",
+    "notInterested": "Ikke interessert",
+    "notInterestedHint": "Du ser færre innlegg fra disse personene. De får aldri vite det.",
+    "notInterestedEmpty": "Ingen her ennå.",
+    "showAgain": "Vis igjen"
   }
 }

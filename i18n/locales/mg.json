@@ -17481,5 +17481,13 @@
     "seePost": "Jereo ny lahatsoratra",
     "ok": "OK",
     "assistantPrompt": "Nesorina teo amin’ny pejy fandraisana ny lahatsoratro. Ahoana no hamoronako votoaty tsara kokoa?"
+  },
+  "hiddenAccounts": {
+    "title": "Nampanginina, voasakana ary tsy liana",
+    "desc": "Olona nampangininao na nosakananao, sy ireo izay vitsy kokoa ny lahatsorany hitanao",
+    "notInterested": "Tsy liana",
+    "notInterestedHint": "Vitsy kokoa ny lahatsoratra hitanao avy amin'ireo olona ireo. Tsy lazaina amin'izy ireo mihitsy izany.",
+    "notInterestedEmpty": "Mbola tsy misy olona eto.",
+    "showAgain": "Asehoy indray"
   }
 }
