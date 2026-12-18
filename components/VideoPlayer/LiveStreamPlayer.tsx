@@ -3213,10 +3213,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           isFollowing={isFollowing}
           currentTitle={resolvedTitle || ""}
           currentDescription={(streamEntity?.description as string) || ""}
-          // A stream's title and description are edited from the producer
-          // screen. Its content can be reported while live as long as the
-          // stream carries its post id, which is all that report needs.
-          hideEdit
+          // The host renames the live here, while it runs or on the replay:
+          // the title is the post's name. Needs the post id, as the report does.
+          hideEdit={!/^\d+$/.test(String(streamEntity?.tokenId || tokenId))}
           hideReportContent={isLiveEffective && !/^\d+$/.test(String(streamEntity?.tokenId || tokenId))}
           onClip={isLiveEffective && !isEndedEffective ? startClip : undefined}
           onFloat={canMinimise ? floatLive : undefined}

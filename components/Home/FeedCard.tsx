@@ -2713,7 +2713,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           // A live post keeps "Report content" whenever it carries its post
           // id, which is all the content report needs.
           hideReportContent={isLive && !/^\d+$/.test(String(tokenId))}
-          hideEdit={isLive}
+          hideEdit={isLive && !/^\d+$/.test(String(tokenId))}
           isAudio={isAudioPost}
           onFollowChange={handleFollowChange}
           onVisibilityChange={handleVisibilityChange}
