@@ -37,6 +37,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { chatDoubleTapEmoji } from "../../libs/tap-reaction-layer";
+import { chatDoubleTap, chatDoubleTapHaptic } from "../../libs/chat-double-tap";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Avatar from "../common/Avatar";
@@ -486,17 +487,14 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
     && msgType === "msg" && hasText && !isCallMsg && !message.undecryptable
     && !optimistic._optimistic && !optimistic._tempId && !isUploading && !isUploadFailed;
   // Sends the double tap reaction picked in Settings > Appearance (the heart by default).
+  // Same as Public chat and community chats: only adds, ticks as it lands.
   const addHeart = useCallback(() => {
-    onToggleReaction?.(message, chatDoubleTapEmoji(), true);
-  }, [message, onToggleReaction]);
-  const doubleTap = useMemo(() => Gesture.Tap()
-    .enabled(canDoubleTap)
-    .numberOfTaps(2)
-    .maxDuration(220)
-    .maxDelay(250)
-    .maxDistance(10)
-    .runOnJS(true)
-    .onEnd((_event, success) => { if (success) addHeart(); }), [addHeart, canDoubleTap]);
+    const emoji = chatDoubleTapEmoji();
+    if (myAddress && message.reactions?.[emoji]?.some((a) => a?.toLowerCase() === myAddress.toLowerCase())) return;
+    chatDoubleTapHaptic();
+    onToggleReaction?.(message, emoji, true);
+  }, [message, myAddress, onToggleReaction]);
+  const doubleTap = useMemo(() => chatDoubleTap(canDoubleTap, addHeart), [addHeart, canDoubleTap]);
 
   const mediaItems = useMemo(() => {
     // GIF: prefer URL from mediaUrls, fall back to content for legacy messages

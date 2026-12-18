@@ -1,5 +1,5 @@
 import { TokenWord } from "../common/TokenAmount";
-import { ppvTokenLabel } from '../../libs/token-label';
+import { afterCoin, tokensWord } from '../../libs/token-label';
 import { useTranslation } from "react-i18next";
 import React, { memo, useCallback, useEffect, useState } from "react";
 import {
@@ -369,9 +369,9 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
           <View style={styles.perUserRow}>
             <Text style={styles.perUserLabel}>{t("drawers.rewardPerUser")}</Text>
             <View style={styles.perUserValueWrap}>
-              <Image source={DEHUB_COIN} style={styles.coinIcon} resizeMode="contain" />
+              <Image source={DEHUB_COIN} style={styles.coinIcon} resizeMode="contain" accessibilityLabel={tokensWord(bountyAmount)} />
               <Text style={styles.perUserValue}>
-                {formatCompactNumber(bountyAmount)} {ppvTokenLabel(bountyTokenSymbol, bountyAmount)}
+                {formatCompactNumber(bountyAmount)}{afterCoin(bountyTokenSymbol)}
               </Text>
             </View>
           </View>
@@ -463,9 +463,9 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
         {t(lastClaimedType === "viewer" ? "bounty.earnedViewer" : "bounty.earnedCommenter")}
       </Animated.Text>
       <Animated.View entering={FadeInDown.delay(400).duration(350)} style={styles.successAmountWrap}>
-        <Image source={DEHUB_COIN} style={styles.successCoin} resizeMode="contain" />
+        <Image source={DEHUB_COIN} style={styles.successCoin} resizeMode="contain" accessibilityLabel={tokensWord(bountyAmount)} />
         <Text style={styles.successAmount}>
-          +{formatCompactNumber(bountyAmount)} {ppvTokenLabel(bountyTokenSymbol, bountyAmount)}
+          +{formatCompactNumber(bountyAmount)}{afterCoin(bountyTokenSymbol)}
         </Text>
       </Animated.View>
       <TouchableOpacity

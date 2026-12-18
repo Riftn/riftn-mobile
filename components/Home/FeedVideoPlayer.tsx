@@ -1,7 +1,6 @@
-import { TokenWord } from "../common/TokenAmount";
 import { GateWatermarks } from './FeedGatePreview';
 import { PpvPreviewButton, PpvPreviewSheet } from "./PpvFreePreview";
-import { ppvTokenLabel } from '../../libs/token-label';
+import { afterCoin, ppvTokenLabel, tokensWord } from '../../libs/token-label';
 import { usePerfProbe } from "../../libs/perfTrace";
 import { PersistentVideoView } from '../common/PersistentVideoView';
 import { isPictureInPicturePlayer, canStartVideo } from '../../libs/pictureInPicture';
@@ -1743,9 +1742,10 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
             source={require("../../assets/web-icons/dehub-coin.png")}
             style={styles.bountyPillCoin}
             resizeMode="contain"
+            accessibilityLabel={tokensWord(bountyAmount)}
           />
           <Text style={styles.bountyPillText}>
-            {formatCompactNumber(bountyAmount)} <TokenWord symbol={bountyCurrency} count={bountyAmount} />
+            {formatCompactNumber(bountyAmount)}{afterCoin(bountyCurrency)}
           </Text>
         </TouchableOpacity>
       )}
