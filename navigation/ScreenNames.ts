@@ -159,6 +159,7 @@ export enum ScreenNames {
   CommandCentre = 'CommandCentre',
   Top100 = 'Top100',
   Agents = 'Agents',
+  Advertise = 'Advertise',
   Ads = 'Ads',
   Prompt = 'Prompt',
   TV = 'TV',

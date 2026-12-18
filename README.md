@@ -4,6 +4,12 @@
 
 [Riftn](https://riftn.com) · [User guide](https://riftn.com/docs/dapps) · [Riftn Git](https://git.riftn.com/Riftn/riftn-mobile) · [GitHub mirror](https://github.com/Riftn/riftn-mobile)
 
+## Download the Riftn app
+
+[iPhone App Store](https://apps.apple.com/app/id6770382811) · [Android on Google Play](https://play.google.com/store/apps/details?id=io.dehub.mobile) · [Official downloads and APK](https://riftn.com/dehub-app)
+
+Look for **Riftn** with an **n** at the end. The iPhone listing shows **DeLabs LTD** and Google Play shows **Riftn**. Rift Chat is a separate app. If you used DeHub, sign in with your existing account.
+
 Riftn for Android and iOS uses Expo and React Native.
 
 - Choose Scroller for wide-screen feed navigation and select one of nine accent colours.

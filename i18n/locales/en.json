@@ -1,4 +1,5 @@
 {
+  "wholeSale": {"wonToast": "It's yours. The seller has 48h to send the 1,000 fractions.", "bidToast": "Bid placed: {{amount}} tokens", "bidFailed": "Could not place the bid", "cancelled": "Sale cancelled", "cancelFailed": "Could not cancel", "paidToast": "Delivered. The tokens are in your balance.", "notYet": "The buyer holds {{count}} of 1,000 so far.", "checkFailed": "Could not check yet", "statusPaid": "Sold", "statusWon": "Waiting for the seller to send the fractions", "statusExpired": "Ended with no bids", "statusCancelled": "Cancelled", "statusRefunded": "Not delivered, buyer refunded", "endsIn": "Ends in {{time}}", "fixedLine": "Fixed price", "title": "Whole post", "allFractions": "All 1,000 fractions", "topBid": "Top bid", "startPrice": "Starting price", "buyNow": "Buy now", "winner": "Winner", "bidsCount": "{{count}} bids", "yourBid": "Your bid", "minBid": "Minimum {{amount}}", "youLead": "You're the top bid", "placeBid": "Place bid", "buyNowFor": "Buy now · {{amount}}", "cancelSale": "Cancel sale", "sendToWinner": "Send the 1,000 fractions to the winner", "checkDelivery": "I sent them, check now", "winnerNote": "You won. The seller has {{time}} to send the fractions, or your tokens come back.", "howItWorks": "Bids are held from your token balance. If someone outbids you, your tokens come back at once. The seller is paid only when you hold all 1,000 fractions.", "auctionListed": "Auction is live", "fixedListed": "Whole post listed", "listFailed": "Could not list it", "startPriceOptional": "Starting price (leave empty for a fixed price)", "buyNowOptional": "Buy now price (optional)", "fixedPrice": "Price for the whole post", "buyNowAbove": "Buy now must be higher than the starting price.", "duration": "How long", "d1": "24h", "days": "{{count}} days", "sellerNote": "When someone wins, send them all 1,000 fractions within 48h and the tokens land in your balance. No fees.", "startAuction": "Start auction", "listWhole": "List the whole post", "bannerWon": "Whole post sold, waiting for delivery", "bannerAuction": "Whole post up for auction", "bannerFixed": "Whole post for sale", "tokens": "tokens", "tab": "Whole post", "chipAuction": "Auction · whole post", "bidsCount_one": "1 bid"},
   "composerKit": {
     "discardMoment": "Discard this moment?",
     "days": "Days",
@@ -175,6 +176,19 @@
     "terms": "Tokens are for use inside Riftn: tips, unlocks, the shop and more. They are not cryptocurrency, do not expire and can’t be cashed out."
   },
   "jackpotPage": {
+    "inviteButton": "Invite friends",
+    "inviteTitle": "Invite up to 10 friends",
+    "inviteBody": "Friends who follow you and you follow back. Each one gets a notification with the link.",
+    "inviteLeft": "{{n}} of {{max}} invites left",
+    "inviteSend": "Send invites",
+    "inviteSending": "Sending…",
+    "inviteSent": "Invites sent",
+    "inviteNone": "Nobody to invite yet. Friends show here when you follow each other.",
+    "inviteAlreadyIn": "Already in",
+    "inviteAsked": "Invited",
+    "inviteMax": "You can pick up to {{n}}",
+    "inviteUsedUp": "You've used all your invites",
+    "inviteFailed": "Couldn't send the invites. Try again.",
     "title": "Christmas Jackpot",
     "menuLabel": "Christmas Jackpot",
     "metaTitle": "The Christmas Jackpot: one winner takes it all | Riftn",

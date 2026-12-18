@@ -31,6 +31,9 @@ import { PageSection, useKitColors } from "../page/PageKit";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { cdnImage, storageImageSource } from "../../libs/cdnImage";
 import { FractionArt } from "./FractionTile";
+import WholeSaleSheet, { wholeSalePrice, fmtTokens } from "./WholeSaleSheet";
+import { useWholeSales, shortLeft } from "../../hooks/useWholeSales";
+import type { WholeSale } from "../../services/whole-sales.service";
 import { NftArt, formatPrice } from "../NftMarket/NftTile";
 import { nftMarket, listingPostTokenId, type NftTarget } from "../../services/nft-market.service";
 import { collect } from "../../services/collect.service";
@@ -183,11 +186,26 @@ const FractionsRow = memo(function FractionsRow({ onOpenListing }: { onOpenListi
   const wallet = useFractionWallet();
   // Same query as the full Fractions view's default sort, so both share it.
   const { data: listings = [], isLoading } = useMarketListings("newest", "");
-  if (isLoading) return <RowFrame loading />;
-  if (!listings.length) return <RowFrame icon="Tag" text={t("fractions.noneForSale")} />;
+  // Whole posts (all 1,000 fractions, fixed price or auction) lead the row.
+  const { data: wholes = [] } = useWholeSales("live");
+  const [wholeSel, setWholeSel] = useState<WholeSale | null>(null);
+  if (isLoading && !wholes.length) return <RowFrame loading />;
+  if (!listings.length && !wholes.length) return <RowFrame icon="Tag" text={t("fractions.noneForSale")} />;
   return (
+    <>
+    {!!wholeSel && <WholeSaleSheet sale={wholeSel} onClose={() => setWholeSel(null)} />}
     <Row>
-      {listings.slice(0, ROW_MAX).map((l) => {
+      {wholes.slice(0, ROW_MAX).map((w) => (
+        <Tile
+          key={`whole-${w.id}`}
+          onPress={() => setWholeSel(w)}
+          art={<FractionArt tokenId={w.tokenId} title={w.post?.title} imageUrl={w.post?.imageUrl ? cdnImage(w.post.imageUrl, { width: 300 }) : null} postType={w.post?.postType} />}
+          chip={w.seller.toLowerCase() === wallet ? t("fractions.yours") : w.mode === "auction" ? t("wholeSale.chipAuction", { defaultValue: "Auction · whole post" }) : t("wholeSale.tab", { defaultValue: "Whole post" })}
+          title={w.post?.title || t("fractions.postNumber", { id: w.tokenId })}
+          sub={`${fmtTokens(wholeSalePrice(w))} ${t("wholeSale.tokens", { defaultValue: "tokens" })}${w.mode === "auction" ? ` · ${shortLeft(w.endsAt)}` : ""}`}
+        />
+      ))}
+      {listings.slice(0, Math.max(0, ROW_MAX - wholes.length)).map((l) => {
         const left = l.quantity - l.filled_quantity;
         const free = Number(l.price_per_fraction) === 0;
         return (
@@ -202,6 +220,7 @@ const FractionsRow = memo(function FractionsRow({ onOpenListing }: { onOpenListi
         );
       })}
     </Row>
+    </>
   );
 });
 
