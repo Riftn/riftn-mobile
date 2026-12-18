@@ -68,7 +68,11 @@ import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
 import { runCatchUp } from "./CatchUpSheet";
 import { isCatchUpCommand } from "../../libs/community-recap";
+import { CHAT_LIMIT as MAX_LEN, PREVIEW_LIMIT, messagePreview, toolCopy } from "../../libs/community-tools";
+import CommunityChatTools from "./CommunityChatTools";
 import { BuyAlertCard, parseBuyAlert } from "./BuyAlertCard";
+import { chatBlock } from "../../libs/community-blocks";
+import CommunityBlock from "./CommunityBlock";
 import Icon from "../ui/Icon";
 import type { IconName } from "../ui/Icon";
 import Avatar from "../common/Avatar";
@@ -132,7 +136,6 @@ import { personName } from "../../libs/person-name";
 
 const REACTION_EMOJIS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
 const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
-const MAX_LEN = 500;
 const COMPOSER_ICON = "#A1A1AA";
 const COMPOSER_ACTIVE = "#F4F4F5";
 const COMPOSER_ICON_OFF = "#52525B";
@@ -201,7 +204,8 @@ interface ChatRowProps {
 }
 
 const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReact, onLongPress, onToggleReaction, onShowReactors, onOpenProfile, onJumpToMessage, mineColor }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
 
   const rowRef = useRef<View>(null);
   const holdMessage = useCallback(() => {
@@ -243,12 +247,13 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
   // just puts a stray link under it — drop it, and the link card with it.
   const textScale = useChatTextScale();
   const bodyText = useMemo(() => chatBodyText(message), [message]);
+  const block = useMemo(() => chatBlock(bodyText), [bodyText]);
 
   // A shop item, an event or another community dropped into a channel arrived
   // as a bare URL; card it the same way the feed and DMs now do.
   const dehubLinks = useMemo(
-    () => findDehubLinks(bodyText).slice(0, MAX_CARDS_PER_MESSAGE),
-    [bodyText],
+    () => block ? [] : findDehubLinks(bodyText).slice(0, MAX_CARDS_PER_MESSAGE),
+    [bodyText, block],
   );
   const linkFreeContent = useMemo(
     () => (dehubLinks.length ? stripDehubLinkMatches(bodyText, dehubLinks) : bodyText),
@@ -256,8 +261,8 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
   );
   // Same for a contract address or a ticker dropped into a channel.
   const assetRefs = useMemo(
-    () => findAssetRefs(linkFreeContent).slice(0, MAX_ASSET_CARDS_PER_MESSAGE),
-    [linkFreeContent],
+    () => block ? [] : findAssetRefs(linkFreeContent).slice(0, MAX_ASSET_CARDS_PER_MESSAGE),
+    [linkFreeContent, block],
   );
   const displayContent = useMemo(
     () => stripAssetRefs(linkFreeContent, assetRefs),
@@ -267,6 +272,8 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
   // "Show original" under them, the same as DMs.
   const translation = useDmTranslation(message.id);
   const translatedText = translation?.status === "shown" ? translation.text : null;
+  const visibleText = translatedText ?? displayContent;
+  const canExpand = (!block || translatedText !== null) && visibleText.length > PREVIEW_LIMIT;
   // A small Translate under lines in another language, as on web: holding
   // the message to find it was a step too many.
   const offerTranslate = useMemo(
@@ -367,8 +374,15 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
           </View>
         )}
 
-        {!!displayContent && (
-          <Text className="text-white/80" style={{ fontSize: 15 * textScale, lineHeight: Math.round(21 * textScale) }}>{expandEmojiTokens(renderLinkEmojis(translatedText ?? displayContent, { onLongPress: holdMessage }), { fontSize: 15 * textScale })}</Text>
+        {block && translatedText === null ? (
+          <CommunityBlock block={block} scale={textScale} hold={holdMessage} />
+        ) : !!displayContent && (
+          <Text className="text-white/80" style={{ fontSize: 15 * textScale, lineHeight: Math.round(21 * textScale) }}>{expandEmojiTokens(renderLinkEmojis(expanded ? visibleText : messagePreview(visibleText), { onLongPress: holdMessage }), { fontSize: 15 * textScale })}</Text>
+        )}
+        {canExpand && (
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setExpanded(!expanded)}>
+            <Text className="text-white/80 underline py-1">{expanded ? toolCopy(i18n.language).less : toolCopy(i18n.language).more}</Text>
+          </Pressable>
         )}
         {!translation && offerTranslate && (
           <View className="pt-1 self-start">
@@ -957,7 +971,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
 
   const handleSend = useCallback(async () => {
     const body = text.trim();
-    if (!body || sending) return;
+    if (!body || sending || text.length > MAX_LEN) return;
     // "catch me up" is never posted: the recap goes to your DMs instead.
     if (!editing && isMember && myAddress && isCatchUpCommand(body)) {
       setText.complete(text, "");
@@ -1060,6 +1074,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
       const mime = asset.mimeType && /^image\/(jpeg|png|gif|webp)$/i.test(asset.mimeType) ? asset.mimeType : "image/jpeg";
       const name = asset.fileName || asset.uri.split("/").pop() || `photo-${Date.now()}.jpg`;
       const caption = text.trim();
+      if (text.length > MAX_LEN) return;
       setSending(true);
       try {
         const { url } = await uploadLiveChatImage(asset.uri, mime, name, myAddress);
@@ -1325,7 +1340,8 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
 
   const noticeIcon: IconName = !isMember ? "Users" : readOnlyChannel ? ("Megaphone" as IconName) : abilities.isMuted ? "MicOff" : "Lock";
 
-  const sendDisabled = !text.trim() || sending || cooldown > 0;
+  const tooLong = text.length > MAX_LEN;
+  const sendDisabled = !text.trim() || tooLong || sending || cooldown > 0;
 
   const pinnedSender = pinnedMessage
     ? pinnedMessage.display_name ||
@@ -1532,6 +1548,11 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
           // Public Chat's bar: the words on top, one row of buttons under
           // them (emoji/GIF, photo, voice, translate, enhance, send).
           <View style={{ flex: 1 }} testID="community-chat-bar">
+            {!editing && !sending && !enhancing && (
+              <CommunityChatTools key={community.id + ":" + myAddress} room={community.id} language={i18n.language}
+                draft={text} change={value => { setText(value); mentions.reset(); }} />
+            )}
+            {tooLong && <Text style={styles.cooldownText}>{toolCopy(i18n.language).long}</Text>}
             <TextInput
               ref={inputRef}
               value={text}
