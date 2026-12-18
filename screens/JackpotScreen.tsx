@@ -388,6 +388,20 @@ export default function JackpotScreen() {
           </PageSection>
         ) : null}
 
+        {data?.nfts ? (
+          <PageSection title={tx("nftTitle")}>
+            <Text className="text-theme-neutrals-400" style={styles.sectionBody}>{tx("nftBody")}</Text>
+            <View style={{ flexDirection: "row", gap: 12, marginTop: 12 }} testID="jackpot-nfts">
+              {([["nftWinner", data.nfts.winner], ["nftEntry", data.nfts.entry]] as const).map(([label, art]) => (
+                <View key={label} style={{ flex: 1, minWidth: 0 }}>
+                  <Image source={{ uri: art.image }} accessibilityLabel={art.name} contentFit="cover" style={{ width: "100%", aspectRatio: 1, borderRadius: 10 }} />
+                  <Text className="text-white" numberOfLines={1} style={{ marginTop: 6, fontSize: 12, fontWeight: "600" }}>{tx(label)}</Text>
+                </View>
+              ))}
+            </View>
+          </PageSection>
+        ) : null}
+
         <View onLayout={e => { treeY.current = e.nativeEvent.layout.y; }}>
           {inviting && open && user ? <JackpotInvite onClose={() => setInviting(false)} /> : null}
 

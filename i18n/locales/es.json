@@ -1,6 +1,10 @@
 {
   "wholeSale": {"wonToast": "Es tuyo. El vendedor tiene 48 h para enviar las 1.000 fracciones.", "bidToast": "Puja hecha: {{amount}} tokens", "bidFailed": "No se pudo pujar", "cancelled": "Venta cancelada", "cancelFailed": "No se pudo cancelar", "paidToast": "Entregado. Los tokens ya están en tu saldo.", "notYet": "El comprador tiene {{count}} de 1.000 por ahora.", "checkFailed": "Aún no se pudo comprobar", "statusPaid": "Vendido", "statusWon": "Esperando a que el vendedor envíe las fracciones", "statusExpired": "Terminó sin pujas", "statusCancelled": "Cancelada", "statusRefunded": "No entregado, comprador reembolsado", "endsIn": "Termina en {{time}}", "fixedLine": "Precio fijo", "title": "Post entero", "allFractions": "Las 1.000 fracciones", "topBid": "Puja más alta", "startPrice": "Precio de salida", "buyNow": "Compra ya", "winner": "Ganador", "bidsCount": "{{count}} pujas", "yourBid": "Tu puja", "minBid": "Mínimo {{amount}}", "youLead": "Vas ganando", "placeBid": "Pujar", "buyNowFor": "Compra ya · {{amount}}", "cancelSale": "Cancelar venta", "sendToWinner": "Enviar las 1.000 fracciones al ganador", "checkDelivery": "Ya las envié, comprobar", "winnerNote": "Has ganado. El vendedor tiene {{time}} para enviar las fracciones o te devolvemos los tokens.", "howItWorks": "Las pujas se retienen de tu saldo de tokens. Si alguien puja más, te devolvemos los tokens al instante. El vendedor cobra solo cuando tienes las 1.000 fracciones.", "auctionListed": "La subasta está activa", "fixedListed": "Post entero a la venta", "listFailed": "No se pudo publicar", "startPriceOptional": "Precio de salida (vacío = precio fijo)", "buyNowOptional": "Precio de compra ya (opcional)", "fixedPrice": "Precio del post entero", "buyNowAbove": "Compra ya debe ser mayor que el precio de salida.", "duration": "Duración", "d1": "24 h", "days": "{{count}} días", "sellerNote": "Cuando alguien gane, envíale las 1.000 fracciones en 48 h y los tokens llegan a tu saldo. Sin comisiones.", "startAuction": "Empezar subasta", "listWhole": "Vender el post entero", "bannerWon": "Post entero vendido, esperando entrega", "bannerAuction": "Post entero en subasta", "bannerFixed": "Post entero a la venta", "tokens": "tokens", "tab": "Post entero", "chipAuction": "Subasta · post entero", "bidsCount_one": "1 puja"},
   "jackpotPage": {
+    "nftEntry": "Yo estuve ahí · cada jugador",
+    "nftWinner": "Ganador · 1 de 1",
+    "nftBody": "El ganador también recibe un NFT único de Ganador. Todos los que juegan reciben un NFT de adorno \"Yo estuve ahí\" del árbol. Ambos llegan a tu billetera después del sorteo y se ven en tu Museo de insignias.",
+    "nftTitle": "Premios NFT",
     "inviteButton": "Invitar amigos",
     "inviteTitle": "Invita hasta 10 amigos",
     "inviteBody": "Amigos que te siguen y a quienes sigues. Cada uno recibe una notificación con el enlace.",
@@ -13457,6 +13461,13 @@
     }
   },
   "creator": {
+    "moreSettings": "Más",
+    "effectsChip": "Efectos",
+    "looksCount": "{{formatted}} clips",
+    "trendingLooks": "Tendencias",
+    "useThisLook": "Usar este estilo",
+    "tapToUseLook": "Toca para usar este estilo",
+    "startFromLook": "Empieza con un estilo",
     "madeOnDehub": "Hecho en Riftn",
     "aiGenerationAlt": "Creación con IA",
     "layerNewAttempt": "Revisar un nuevo intento",
@@ -21293,6 +21304,8 @@
     "category": "Creador o negocio"
   },
   "badgeMuseum": {
+    "trophyPending": "En camino",
+    "trophiesTitle": "Coleccionables",
     "earlySupporterSetting": "Mostrar mi insignia de Primer apoyo",
     "earlySupporterSettingHint": "Junto a tu nombre, aunque el Museo de insignias esté desactivado.",
     "title": "Museo de insignias",
@@ -21844,6 +21857,8 @@
     "row": "Canciones con esta letra"
   },
   "earnNft": {
+    "howJackpotEntry": "Jugó {{name}}",
+    "howJackpotWin": "Ganó {{name}}",
     "howJoinNamed": "Únete a {{name}} para ganarlo",
     "howJoin": "Únete a este grupo para ganarlo",
     "howLikeNamed": "Dale me gusta a \"{{name}}\" para ganarlo",
