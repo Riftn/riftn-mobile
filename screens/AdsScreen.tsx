@@ -1,4 +1,9 @@
 import ThemePanel from '../components/ui/ThemePanel';
+import { useIsFocused } from '@react-navigation/native';
+import { ScreenNames } from '../navigation/ScreenNames';
+import type { AppStackScreenProps } from '../navigation/types';
+import { campaignCpm, dailyLimit, parsePlan, type Plan } from '../libs/adPlan';
+import { managerRates, useFeedAdRates } from '../hooks/useFeedAdRates';
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 /**
  * AdsScreen
@@ -64,9 +69,7 @@ import {
   useTopUpCredit,
   rollupStats,
   statsByDay,
-  blendedCpmUsd,
   tierLabel,
-  POVR_TIERS,
   type AdCampaign,
   type CampaignStatus,
 } from "../hooks/useAds";
@@ -143,26 +146,29 @@ const PerfChart: React.FC<{ series: { day: string; impressions: number; clicks: 
 
 // ── Campaign form ───────────────────────────────────────────────────────────
 
-const CampaignForm: React.FC<{ visible: boolean; onClose: () => void }> = ({ visible, onClose }) => {
+const CampaignForm: React.FC<{ visible: boolean; onClose: () => void; plan?: Plan }> = ({ visible, onClose, plan }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const glassPanel = useDrawerGlass();
   const create = useCreateCampaign();
   const [name, setName] = useSurfaceDraft("screens/AdsScreen.tsx:name", "");
   const [objective, setObjective] = useState<string>("awareness");
-  const [daily, setDaily] = useSurfaceDraft("screens/AdsScreen.tsx:daily", "");
-  const [total, setTotal] = useSurfaceDraft("screens/AdsScreen.tsx:total", "");
+  const [daily, setDaily] = useSurfaceDraft("screens/AdsScreen.tsx:daily", plan ? String(dailyLimit(plan.budget)) : "", plan ? null : undefined);
+  const [total, setTotal] = useSurfaceDraft("screens/AdsScreen.tsx:total", plan ? String(plan.budget) : "", plan ? null : undefined);
   const [ctaUrl, setCtaUrl] = useSurfaceDraft("screens/AdsScreen.tsx:ctaUrl", "");
-  const [tiers, setTiers] = useState<string[]>([]);
+  const [tiers, setTiers] = useState<string[]>(plan ? [plan.tier] : []);
   const [creatorSupport, setCreatorSupport] = useState(false);
 
-  const cpm = useMemo(() => blendedCpmUsd(tiers), [tiers]);
+  const prices = useFeedAdRates(visible);
+  const cpm = campaignCpm(tiers, managerRates, prices.data ?? []);
+  const priceChanged = !!plan && tiers.includes(plan.tier) && (prices.isError ||
+    prices.data?.find(row => row.name === plan.tier)?.cpmUsd !== plan.cpm);
   const estImpressions = useMemo(() => {
     const budget = Number(total) || 0;
-    return cpm > 0 ? Math.round((budget / cpm) * 1000) : 0;
+    return cpm > 0 ? Math.floor((budget * 1000) / cpm) : 0;
   }, [total, cpm]);
 
-  const valid = name.trim().length > 0 && Number(daily) > 0 && Number(total) > 0;
+  const valid = !priceChanged && name.trim().length > 0 && Number(daily) > 0 && Number(total) >= Number(daily);
 
   const submit = useCallback(() => {
     if (!valid) return;
@@ -266,7 +272,7 @@ const CampaignForm: React.FC<{ visible: boolean; onClose: () => void }> = ({ vis
 
               <Text style={styles.label}>{t("ads.targetTiers")}</Text>
               <View style={styles.chipWrap}>
-                {POVR_TIERS.map((t) => {
+                {managerRates.map((t) => {
                   const on = tiers.includes(t.name);
                   return (
                     <Pressable
@@ -289,6 +295,7 @@ const CampaignForm: React.FC<{ visible: boolean; onClose: () => void }> = ({ vis
               <View style={styles.estBox}>
                 <Text style={styles.dim}>{t("ads.blendedCpm")}</Text>
                 <Text style={styles.estValue}>{usd(cpm)}</Text>
+                {priceChanged && <Text style={styles.dim}>{t('ads.priceUnavailable')}</Text>}
                 <Text style={[styles.dim, { marginTop: 6 }]}>
                   {t("ads.estimatedImpressions", {
                     count: formatCompactNumber(estImpressions),
@@ -318,7 +325,7 @@ const CampaignForm: React.FC<{ visible: boolean; onClose: () => void }> = ({ vis
 
 // ── Screen ──────────────────────────────────────────────────────────────────
 
-export default function AdsScreen() {
+export default function AdsScreen({ navigation, route }: AppStackScreenProps<ScreenNames.Ads>) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { isSignedIn, needsUsername } = useAuthState();
@@ -437,6 +444,22 @@ export default function AdsScreen() {
   );
 
   const hasAccount = !!account.data;
+  const focused = useIsFocused();
+  const [prefill, setPrefill] = useState<Plan>();
+  const pending = !!route.params?.budget && !!route.params?.audience;
+  const rates = useFeedAdRates(pending);
+  const candidate = pending && route.params && rates.data ? parsePlan(route.params, managerRates, rates.data) : undefined;
+  const verified = !!candidate && !rates.isError && !rates.isFetching &&
+    rates.data?.some(row => row.name === candidate.tier && row.cpmUsd === candidate.cpm);
+
+  React.useEffect(() => {
+    if (!verified || !focused || !isSignedIn || needsUsername || !hasAccount || formOpen || !route.params || !rates.data) return;
+    const plan = parsePlan(route.params, managerRates, rates.data);
+    if (!plan) return;
+    setPrefill(plan);
+    setFormOpen(true);
+    navigation.setParams({ budget: undefined, audience: undefined, cpm: undefined });
+  }, [verified, focused, isSignedIn, needsUsername, hasAccount, formOpen, navigation, route.params, rates.data]);
 
   return (
     <View style={styles.root}>
@@ -480,6 +503,11 @@ export default function AdsScreen() {
           />
         }
       >
+          <View style={styles.card}>
+            <KitButton label={t('ads.advertiseTitle')} onPress={() => navigation.navigate(ScreenNames.Advertise)} />
+            {pending && !verified && !rates.isFetching ? <Text style={styles.dim}>{t('ads.priceUnavailable')}</Text> : null}
+            {verified && candidate && !hasAccount ? <Text style={styles.dim}>{tierLabel(candidate.tier)} · {usd(candidate.budget)}</Text> : null}
+          </View>
           {revenue.data !== undefined ? <View style={styles.card}>
             <Text style={styles.campaignName}>{t('creatorSupport.revenue', { amount: revenue.data.toFixed(4) })}</Text>
           </View> : null}
@@ -660,7 +688,8 @@ export default function AdsScreen() {
         )}
       </ScrollView>
 
-      <CampaignForm visible={formOpen} onClose={() => setFormOpen(false)} />
+      <CampaignForm key={prefill ? 'planned' : 'standard'} plan={prefill} visible={formOpen}
+        onClose={() => { setFormOpen(false); setPrefill(undefined); }} />
       <DeHubRefreshMark refreshing={account.isRefetching || campaigns.isRefetching} />
     </View>
   );
