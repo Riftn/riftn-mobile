@@ -73,6 +73,8 @@ import MomentArchive from "./MomentArchive";
 import { MomentAvatarOutline, useFaceMoment, useOpenMoments } from "../Stories/MomentPeek";
 import ProfileLinksPill from "./ProfileLinksPill";
 import { useAppTheme } from "../../context/ThemeContext";
+import MediaProfileSummary from "../Profile/MediaProfileSummary";
+import { likesReceivedOf } from "../Profile/useProfileDislikesCount";
 import { useCinematicPhone } from "../../hooks/useCinematicPhone";
 import { useIsUserLive } from "../../hooks/useIsUserLive";
 import { MINIMAL_HAIRLINE } from "../../theme/minimal";
@@ -95,7 +97,11 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   const { profileRef, identityRef, actionsRef, measureIdentity } = useProfileIdentityLayout(onIdentityBottom, onActionsBottom);
   const navigation = useNavigation<any>();
   const { t } = useTranslation();
-  const { isMinimal, colors } = useAppTheme();
+  const { theme, isMinimal, colors } = useAppTheme();
+  const centered = theme === "scroller";
+  const media = centered || theme === "immersive";
+  const faceRadius = media ? PROFILE_AVATAR_SIZE / 2 : PROFILE_AVATAR_RADIUS;
+  const [expanded, setExpanded] = React.useState(false);
   const colourful = useColourful();
   const coverHidden = useProfileCoverHidden();
   const avatarPop = useProfileAvatarPop();
@@ -103,6 +109,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   // The cover is full-bleed, so it is fetched at the window's own (live) width.
   const { width: COVER_WIDTH_PT } = useWindowDimensions();
   const user = useUser() as any;
+  React.useEffect(() => setExpanded(false), [theme, user?.walletAddress]);
   const localTime = useProfileLocalTime(user?.customs?.publicTimeZone);
   const { refreshUser, patchUser } = useAuthActions();
   const [copyAddressVisible, setCopyAddressVisible] = useState(false);
@@ -334,7 +341,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   const imageMenu = useProfileImageMenu();
   // A log-in landing here sends the account's picture into this one.
   const ownAvatarRef = useRef<View>(null);
-  const ownAvatarHidden = useOwnAvatarTarget(ownAvatarRef, PROFILE_AVATAR_RADIUS, useIsFocused());
+  const ownAvatarHidden = useOwnAvatarTarget(ownAvatarRef, faceRadius, useIsFocused());
   const removeImage = useCallback(
     async (kind: ProfileImageKind) => {
       const isAvatar = kind === "avatar";
@@ -357,75 +364,16 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   const hasAvatar = !!localAvatarUri || avatarFullUrl !== "default-avatar";
   const hasCover = !!localCoverUri || coverFullUrl !== "default-banner";
 
-  return (
-    <View ref={profileRef} collapsable={false} onLayout={measureIdentity} className="w-full">
-      {shareDmOpen && (username || address) && (
-        <ShareToDmSheet visible url={ShareLinks.profile(username || address)} onClose={() => setShareDmOpen(false)} onSystemShare={handleShare} />
-      )}
-      {/* Cover */}
-      <TouchableOpacity
-        activeOpacity={0.9}
-        onLongPress={() => imageMenu.open("cover")}
-        delayLongPress={450}
-        onPress={() =>
-          openViewer(
-            localCoverUri ||
-              (coverFullUrl !== "default-banner" ? coverFullUrl : undefined)
-          )
-        }
-      >
-        {/* Align the cover with the full-width details and pinned community. */}
-        <View
-          ref={imageMenu.coverRef}
-          collapsable={false}
-          className={isMinimal || cinematicPhone ? "overflow-hidden" : "rounded-t-xl overflow-hidden"}
-            style={{ height: PROFILE_COVER_HEIGHT }}
-        >
-          <Animated.View style={[StyleSheet.absoluteFill, coverHidden]}>
-          <SmartImage
-            source={
-              localCoverUri
-                ? { uri: localCoverUri }
-                : coverUrl === "default-banner"
-                ? defaultBanner
-                : { uri: coverUrl }
-            }
-            contentFit="cover"
-            cachePolicy="memory-disk"
-            transition={150}
-            style={{ width: "100%", height: "100%", opacity: uploadingCover ? 0.6 : 1 }}
-          />
-          </Animated.View>
-          <TouchableOpacity
-            onPress={startChangeCover}
-            className="absolute right-2 bottom-2 dark-surface bg-black/50 rounded-xl p-2"
-            accessibilityLabel={t("profile.changeCoverImage")}
-            activeOpacity={0.85}
-          >
-            <Ionicons name="camera" size={16} color="#fff" />
-          </TouchableOpacity>
-          {uploadingCover && (
-            <View className="absolute inset-0 items-center justify-center">
-              <ActivityIndicator color="#fff" />
-            </View>
-          )}
-        </View>
-      </TouchableOpacity>
-
-      {/* Content */}
-      <View className={featuredCommunity?.banner_url ? 'dark-surface' : undefined} style={{ paddingHorizontal: cinematicPhone ? 16 : 20, paddingBottom: featuredCommunity ? 16 : undefined }}>
-        <PinnedCommunityWash community={featuredCommunity} />
-        {/* Avatar overlapping cover + actions on the right */}
-        <View className="flex-row items-start justify-between" style={{ marginTop: -48 }}>
+  const avatar = (
           <Animated.View ref={imageMenu.avatarRef as any} collapsable={false} style={avatarPop}>
-            <ProfilePullRing size={PROFILE_AVATAR_SIZE} radius={PROFILE_AVATAR_RADIUS} color={colors.accent} />
+            <ProfilePullRing size={PROFILE_AVATAR_SIZE} radius={faceRadius} color={colors.accent} />
             <View ref={ownAvatarRef} collapsable={false} style={ownAvatarHidden ? { opacity: 0 } : undefined}>
-            {colourful && <ColourfulAvatarRing size={PROFILE_AVATAR_SIZE} radius={PROFILE_AVATAR_RADIUS} />}
+            {colourful && <ColourfulAvatarRing size={PROFILE_AVATAR_SIZE} radius={faceRadius} />}
             <Avatar
               uri={avatarUrl === "default-avatar" ? undefined : avatarUrl}
               name={displayName}
               size={PROFILE_AVATAR_SIZE}
-              radius={PROFILE_AVATAR_RADIUS}
+              radius={faceRadius}
               style={{ borderWidth: 1.5, borderColor: colourful ? "#15123a" : "#18181b", backgroundColor: "#18181b" }}
               live={live}
               liveOrbit
@@ -439,8 +387,8 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
               }
             />
             {lobby.details}
-            {lobby.open && <LobbyOrbit size={PROFILE_AVATAR_SIZE} radius={PROFILE_AVATAR_RADIUS} />}
-            <MomentAvatarOutline peek={live ? null : moment} radius={PROFILE_AVATAR_RADIUS} orbit={{ size: PROFILE_AVATAR_SIZE }} />
+            {lobby.open && <LobbyOrbit size={PROFILE_AVATAR_SIZE} radius={faceRadius} />}
+            <MomentAvatarOutline peek={live ? null : moment} radius={faceRadius} orbit={{ size: PROFILE_AVATAR_SIZE }} />
             </View>
             <TouchableOpacity
               onPress={startChangeAvatar}
@@ -456,15 +404,17 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
               </View>
             )}
           </Animated.View>
-
-          {isMinimal ? (
-            <View ref={actionsRef} collapsable={false} onLayout={measureIdentity} className="flex-row items-center gap-2 self-start" style={{ marginTop: 60, marginRight: cinematicPhone ? -4 : -8 }}>
+  );
+  const actions = (
+    <>
+          {isMinimal || media ? (
+            <View ref={actionsRef} collapsable={false} onLayout={measureIdentity} className="flex-row items-center gap-2 self-start" style={media ? { alignSelf: centered ? "center" : "flex-start", flexWrap: "wrap", justifyContent: centered ? "center" : "flex-start" } : { marginTop: 60, marginRight: cinematicPhone ? -4 : -8 }}>
               <TouchableOpacity
                 onPress={() => navigation.navigate(ScreenNames.EditProfile)}
                 accessibilityLabel={t("settings.editProfile")}
                 activeOpacity={0.85}
                 className="px-4 flex-row items-center"
-                style={[MINIMAL_OUTLINE_BUTTON, { gap: 6 }]}
+                style={[media ? { height: 40, backgroundColor: "#252528", borderRadius: centered ? 9 : 20 } : MINIMAL_OUTLINE_BUTTON, { gap: 6 }]}
               >
                 <Ionicons name="pencil" size={14} color="#fff" />
                 <Text className="text-white font-semibold text-[13px]">{t("screens.editProfile")}</Text>
@@ -474,7 +424,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
                 accessibilityLabel={t("profileOptions.shareProfile")}
                 activeOpacity={0.85}
                 className="items-center justify-center"
-                style={[MINIMAL_OUTLINE_BUTTON, { width: 44 }]}
+                style={[media ? { height: 40, backgroundColor: "#252528", borderRadius: centered ? 9 : 20 } : MINIMAL_OUTLINE_BUTTON, { width: 44 }]}
               >
                 <Ionicons name="share-social" size={16} color="#fff" />
               </TouchableOpacity>
@@ -506,13 +456,65 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             </TouchableOpacity>
           </View>
           )}
+    </>
+  );
+  const identityDetails = (
+    <>
+      {!!address && (
+        <View className="flex-row items-center">
+          <Ionicons
+            name="wallet-outline"
+            size={13}
+            color="#808089"
+            style={{ marginRight: 4 }}
+          />
+          <Text className="text-zinc-400 text-xs mr-1" numberOfLines={1}>
+            {shortAddr}
+          </Text>
+          <TouchableOpacity
+            onPress={() => setCopyAddressVisible(true)}
+            accessibilityLabel={t("wallet.copyAddress")}
+            hitSlop={{ top: 16, right: 16, bottom: 16, left: 16 }}
+          >
+            <Ionicons name="copy-outline" size={13} color="#808089" />
+          </TouchableOpacity>
         </View>
-
-        {/* Name + badge. The name owns the full width and may take two
-            lines; social links moved to the Links pill at the bottom. */}
-        <View className="mt-2">
-          <View className="flex-row flex-wrap items-end gap-x-1.5">
-            <Text ref={identityRef} onLayout={measureIdentity} className="text-white font-bold" numberOfLines={2} style={{ flexShrink: 1, fontSize: 24, lineHeight: 30 }}>
+      )}
+      {/* Beside the handle, never instead of it. Tapping copies the .eth
+          URL rather than the bare name — that is the half a recipient
+          can act on, and the reason to have claimed one. */}
+      {!!ensName && (
+        <TouchableOpacity
+          onPress={() => {
+            copyToClipboard(ensProfileUrl(ensName));
+            toastSuccess(t("profile.ensUrlCopied"));
+          }}
+          activeOpacity={0.7}
+          accessibilityLabel={t("profile.verifiedEnsName", { name: ensName })}
+          className="px-2 py-0.5 bg-theme-neutrals-800 rounded-md flex-row items-center"
+        >
+          <Ionicons name="globe-outline" size={11} color="#A1A1AA" />
+          <Text className="text-theme-neutrals-300 text-[11px] font-medium ml-1">
+            {ensName}
+          </Text>
+        </TouchableOpacity>
+      )}
+      {showBadgeChips && (
+        <>
+          {/* Temporary — gone 30 days after signup, and immediately if they
+              switch it off in Settings › Privacy. Renders nothing otherwise. */}
+          <NewMemberChip address={address} />
+        </>
+      )}
+      {/* A lent badge draws like any other badge everywhere else; this
+          is the one place that says whose it is. */}
+      <BadgePatronChip lookupId={address} />
+    </>
+  );
+  const identity = (
+    <>
+          <View className="flex-row flex-wrap items-end gap-x-1.5" style={centered && { justifyContent: "center" }}>
+            <Text ref={identityRef} onLayout={measureIdentity} className="text-white font-bold" numberOfLines={2} style={{ flexShrink: 1, fontSize: centered ? 19 : 24, lineHeight: centered ? 24 : 30, textAlign: centered ? "center" : "left" }}>
               {displayName}
             </Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 7, maxWidth: "100%" }}>
@@ -521,71 +523,111 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           </View>
 
           {/* Username + wallet address */}
-          <View className="flex-row items-center mt-0.5 gap-2 flex-wrap">
+          <View className="flex-row items-center mt-0.5 gap-2 flex-wrap" style={centered && { justifyContent: "center" }}>
               {badgeLayout.under.map(nameBadge)}
             {!!username && (
               <TouchableOpacity onPress={() => copyToClipboard(username)} activeOpacity={0.7} style={{ flexShrink: 1, maxWidth: "100%" }}>
                 <Text className="text-zinc-400" numberOfLines={1} style={{ fontSize: 15, lineHeight: 21 }}>@{username}</Text>
               </TouchableOpacity>
             )}
-            {!!address && (
-              <View className="flex-row items-center">
-                <Ionicons
-                  name="wallet-outline"
-                  size={13}
-                  color="#808089"
-                  style={{ marginRight: 4 }}
-                />
-                <Text className="text-zinc-400 text-xs mr-1" numberOfLines={1}>
-                  {shortAddr}
-                </Text>
-                <TouchableOpacity
-                  onPress={() => setCopyAddressVisible(true)}
-                  accessibilityLabel={t("wallet.copyAddress")}
-                  hitSlop={{ top: 16, right: 16, bottom: 16, left: 16 }}
-                >
-                  <Ionicons name="copy-outline" size={13} color="#808089" />
-                </TouchableOpacity>
-              </View>
-            )}
-            {/* Beside the handle, never instead of it. Tapping copies the .eth
-                URL rather than the bare name — that is the half a recipient
-                can act on, and the reason to have claimed one. */}
-            {!!ensName && (
-              <TouchableOpacity
-                onPress={() => {
-                  copyToClipboard(ensProfileUrl(ensName));
-                  toastSuccess(t("profile.ensUrlCopied"));
-                }}
-                activeOpacity={0.7}
-                accessibilityLabel={t("profile.verifiedEnsName", { name: ensName })}
-                className="px-2 py-0.5 bg-theme-neutrals-800 rounded-md flex-row items-center"
-              >
-                <Ionicons name="globe-outline" size={11} color="#A1A1AA" />
-                <Text className="text-theme-neutrals-300 text-[11px] font-medium ml-1">
-                  {ensName}
-                </Text>
-              </TouchableOpacity>
-            )}
-            {showBadgeChips && (
-              <>
-                {/* Temporary — gone 30 days after signup, and immediately if they
-                    switch it off in Settings › Privacy. Renders nothing otherwise. */}
-                <NewMemberChip address={address} />
-              </>
-            )}
-            {/* A lent badge draws like any other badge everywhere else; this
-                is the one place that says whose it is. */}
-            <BadgePatronChip lookupId={address} />
+            {!media && identityDetails}
           </View>
-
-          {/* Bio */}
+    </>
+  );
+  const bioBlock = (
+    <>
           {!!aboutText && (
-            <View className="mt-3">
+            <View className={media ? undefined : "mt-3"}>
               {/* Your own bio is in your own words: no translate control, as on web. */}
-              <ProfileBio text={aboutText} />
+              <ProfileBio centered={centered} text={aboutText} />
             </View>
           )}
+    </>
+  );
+
+  return (
+    <View ref={profileRef} collapsable={false} onLayout={measureIdentity} className="w-full">
+      {shareDmOpen && (username || address) && (
+        <ShareToDmSheet visible url={ShareLinks.profile(username || address)} onClose={() => setShareDmOpen(false)} onSystemShare={handleShare} />
+      )}
+      {/* Cover */}
+      {(!centered || expanded) && (
+      <TouchableOpacity
+        activeOpacity={0.9}
+        onLongPress={() => imageMenu.open("cover")}
+        delayLongPress={450}
+        onPress={() =>
+          openViewer(
+            localCoverUri ||
+              (coverFullUrl !== "default-banner" ? coverFullUrl : undefined)
+          )
+        }
+      >
+        {/* Align the cover with the full-width details and pinned community. */}
+        <View
+          ref={imageMenu.coverRef}
+          collapsable={false}
+          className={isMinimal || cinematicPhone ? "overflow-hidden" : "rounded-t-xl overflow-hidden"}
+            style={{ height: media ? 108 : PROFILE_COVER_HEIGHT }}
+        >
+          <Animated.View style={[StyleSheet.absoluteFill, coverHidden]}>
+          <SmartImage
+            source={
+              localCoverUri
+                ? { uri: localCoverUri }
+                : coverUrl === "default-banner"
+                ? defaultBanner
+                : { uri: coverUrl }
+            }
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            transition={150}
+            style={{ width: "100%", height: "100%", opacity: uploadingCover ? 0.6 : 1 }}
+          />
+          </Animated.View>
+          <TouchableOpacity
+            onPress={startChangeCover}
+            className="absolute right-2 bottom-2 dark-surface bg-black/50 rounded-xl p-2"
+            accessibilityLabel={t("profile.changeCoverImage")}
+            activeOpacity={0.85}
+          >
+            <Ionicons name="camera" size={16} color="#fff" />
+          </TouchableOpacity>
+          {uploadingCover && (
+            <View className="absolute inset-0 items-center justify-center">
+              <ActivityIndicator color="#fff" />
+            </View>
+          )}
+        </View>
+      </TouchableOpacity>
+      )}
+      {media && (
+        <MediaProfileSummary centered={centered} avatar={avatar} actions={actions}
+          identity={identity} bio={bioBlock} expanded={expanded} toggle={() => setExpanded(!expanded)}
+          following={followingCount} followers={followersCount} likes={likesReceivedOf(user)}
+          onStatPress={goToFollowList}
+        />
+      )}
+
+      {/* Content */}
+      {(!media || expanded) && (
+      <View className={featuredCommunity?.banner_url ? 'dark-surface' : undefined} style={{ paddingHorizontal: cinematicPhone ? 16 : 20, paddingBottom: featuredCommunity ? 16 : undefined }}>
+        <PinnedCommunityWash community={featuredCommunity} />
+        {!media && (
+          <View className="flex-row items-start justify-between" style={{ marginTop: -48 }}>
+            {avatar}
+            {actions}
+          </View>
+        )}
+        <View className="mt-2">
+          {media ? (
+            <View className="flex-row items-center mt-0.5 gap-2 flex-wrap">
+              {identityDetails}
+            </View>
+          ) : identity}
+
+          {/* Bio */}
+          {!media && bioBlock}
 
           {/* The song under the bio: tap to play. */}
           <ProfileSongRow customs={user?.customs as Record<string, unknown> | undefined} isOwn />
@@ -602,6 +644,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           ) : null}
 
           <View className="flex-row flex-wrap items-center mt-3" style={{ columnGap: 12, rowGap: 4 }}>
+            {!media && <>
             <TouchableOpacity onPress={() => goToFollowList("following")} activeOpacity={0.7}>
               <Text style={{ fontSize: 14, lineHeight: 20 }}>
                 <Text className="text-white font-bold">
@@ -618,6 +661,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
                 <Text className="text-zinc-400"> {t("profile.followers")}</Text>
               </Text>
             </TouchableOpacity>
+            </>}
             {/* Riftn followers plus the creator's own figures for their linked
                 socials. Absent until a social carries a count. */}
             <TotalReachPill wallet={address} source={user} followers={followersCount} />
@@ -642,6 +686,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           <ProfilePetCard address={address} own className="mt-4" />
         </View>
       </View>
+      )}
 
       {/* This is your own profile, so both address spaces are known — which is
           why the picker belongs here and not on someone else's header, where
