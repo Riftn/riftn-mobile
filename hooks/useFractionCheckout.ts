@@ -33,7 +33,6 @@ import { dehubAuthHeaders } from "../services/ai.service";
 import { useERC20Contract, useStreamCollectionContract, useWeb3Provider } from "./use-web3";
 import { writeContractAA } from "../libs/aa.write";
 import { confirmFractionGift } from "../services/fractionGifts.service";
-import { readFractionBalance } from "./useFractionPortfolio";
 import { findEarlierSend } from "../libs/token-holders";
 import { toastError, toastSuccess } from "../libs/toast";
 import { createLogger } from "../libs/logger";
@@ -332,12 +331,27 @@ export function isFreeClaim(trade: Pick<FractionTrade, "price_per_fraction" | "t
   return Number(trade.price_per_fraction) === 0 && Number(trade.total_dhb) === 0 && !trade.tx_hash;
 }
 
-/** The send that already delivered this trade, when the seller can't send it again. */
+/**
+ * The send that already delivered this trade, checked before EVERY send (not
+ * only when the seller ran short): a second approve, here or on another
+ * device, sent post 9621's 300 fractions twice. Any on-chain send from seller
+ * to buyer of at least this amount, made after the trade started, that no
+ * other trade already counts as its delivery.
+ */
 async function earlierDelivery(trade: FractionTrade, seller: string): Promise<string | null> {
   const chainId = trade.chain_id || 8453;
-  const balance = await readFractionBalance(seller, trade.token_id, chainId);
-  if (balance === null || balance >= Number(trade.quantity)) return null;
-  return findEarlierSend(trade.token_id, seller, trade.buyer_address, Number(trade.quantity), chainId);
+  const { data } = await supabase
+    .from("fraction_trades")
+    .select("delivery_tx_hash")
+    .eq("token_id", trade.token_id)
+    .eq("buyer_address", trade.buyer_address)
+    .neq("id", trade.id)
+    .not("delivery_tx_hash", "is", null);
+  const exclude = ((data ?? []) as { delivery_tx_hash: string | null }[]).map((row) => row.delivery_tx_hash || "");
+  return findEarlierSend(trade.token_id, seller, trade.buyer_address, Number(trade.quantity), chainId, {
+    after: trade.created_at,
+    exclude,
+  });
 }
 
 /**

@@ -131,6 +131,8 @@ export async function findEarlierSend(
   to: string,
   quantity: number,
   chainId = 8453,
+  /** Only sends made after this moment (the trade's start), and never these hashes (other trades' deliveries). */
+  opts: { after?: string; exclude?: string[] } = {},
 ): Promise<string | null> {
   const contract = (STREAM_COLLECTION_CONTRACT_ADDRESSES as Record<number, string>)[chainId];
   if (!contract) return null;
@@ -147,10 +149,17 @@ export async function findEarlierSend(
         toBlock: "latest",
       },
     ]);
-    const hit = (logs || [])
-      .filter((log) => log.transactionHash && movedOf(log, id) >= BigInt(quantity))
-      .sort((a, b) => Number(BigInt(b.blockNumber || "0x0") - BigInt(a.blockNumber || "0x0")))[0];
-    return hit?.transactionHash ?? null;
+    const skip = new Set((opts.exclude || []).filter(Boolean).map((h) => h.toLowerCase()));
+    const hits = (logs || [])
+      .filter((log) => log.transactionHash && movedOf(log, id) >= BigInt(quantity) && !skip.has(log.transactionHash.toLowerCase()))
+      .sort((a, b) => Number(BigInt(b.blockNumber || "0x0") - BigInt(a.blockNumber || "0x0")));
+    const hit = hits[0];
+    if (!hit) return null;
+    if (opts.after) {
+      const block = await rpc<{ timestamp: string }>(url, "eth_getBlockByNumber", [hit.blockNumber, false]);
+      if (Number(BigInt(block?.timestamp || "0x0")) * 1000 < new Date(opts.after).getTime() - 120_000) return null;
+    }
+    return hit.transactionHash ?? null;
   } catch {
     return null;
   }
