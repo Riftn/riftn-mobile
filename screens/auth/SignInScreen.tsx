@@ -885,7 +885,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
             className="px-6"
           >
             <View style={{ marginBottom: 20 }}>
-              <LoginShortsStack viewportHeight={loginViewportHeight} reservedHeight={loginFormHeight + 20} />
+              <LoginShortsStack active={isFocused && !showLoader} viewportHeight={loginViewportHeight} reservedHeight={loginFormHeight + 20} />
             </View>
             <View onLayout={(event) => setLoginFormHeight(steadyHeight(event.nativeEvent.layout.height))}>
               <AuthErrorNotice
