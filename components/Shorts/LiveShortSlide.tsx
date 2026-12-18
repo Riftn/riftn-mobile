@@ -28,14 +28,16 @@ function LiveShortSlide({ slide, isActive, height, onFeedMenu }: Props) {
   const { t } = useTranslation();
   const { theme, colors } = useAppTheme();
   const scroller = theme === "scroller";
+  const badge = slide.replay ? t("stageCover.replay").toUpperCase() : t("liveShorts.live", { defaultValue: "LIVE" });
+  const action = slide.replay ? t("stageCover.replay") : t("liveShorts.join", { defaultValue: "Join live" });
   const navigation = useNavigation<any>();
   const open = useCallback(() => {
     navigation.navigate(ScreenNames.LiveViewer, {
       streamId: slide.streamId,
-      isLive: true,
+      isLive: !slide.replay,
       ...(slide.tokenId != null ? { tokenId: slide.tokenId } : {}),
     });
-  }, [navigation, slide.streamId, slide.tokenId]);
+  }, [navigation, slide.streamId, slide.tokenId, slide.replay]);
 
   return (
     <View className="dark-surface" style={[styles.slide, { height }]}>
@@ -48,7 +50,7 @@ function LiveShortSlide({ slide, isActive, height, onFeedMenu }: Props) {
       <View pointerEvents="none" style={styles.badges}>
         <View style={[styles.liveBadge, scroller && { backgroundColor: colors.accent }]}>
           {!scroller && <LiveDot />}
-          <Text style={[styles.liveText, scroller && { color: "#000" }]}>{t("liveShorts.live", { defaultValue: "LIVE" })}</Text>
+          <Text style={[styles.liveText, scroller && { color: "#000" }]}>{badge}</Text>
         </View>
         {slide.viewers != null ? (
           <View style={styles.viewers}>
@@ -61,10 +63,10 @@ function LiveShortSlide({ slide, isActive, height, onFeedMenu }: Props) {
       <View style={styles.bottom} pointerEvents="box-none">
         <Text numberOfLines={1} style={styles.name}>@{slide.username || slide.displayName}</Text>
         {slide.title ? <Text numberOfLines={2} style={styles.title}>{slide.title}</Text> : null}
-        <Pressable onPress={open} className="dark-surface" style={styles.join} accessibilityRole="button" accessibilityLabel={t("liveShorts.join", { defaultValue: "Join live" })}>
+        <Pressable onPress={open} className="dark-surface" style={styles.join} accessibilityRole="button" accessibilityLabel={action}>
           <View pointerEvents="none" className="dark-surface" style={styles.joinInner}>
-            <Icon name="Radio" size={16} color="#fff" />
-            <Text style={styles.joinText}>{t("liveShorts.join", { defaultValue: "Join live" })}</Text>
+            <Icon name={slide.replay ? "Play" : "Radio"} size={16} color="#fff" />
+            <Text style={styles.joinText}>{action}</Text>
           </View>
         </Pressable>
       </View>

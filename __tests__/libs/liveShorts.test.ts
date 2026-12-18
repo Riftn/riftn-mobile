@@ -1,8 +1,26 @@
 jest.mock("../../libs/live-ingest", () => ({ hlsUrlFor: (r: any) => r.hls || null, liveThumbnailFor: () => null }));
 jest.mock("../../libs/misc", () => ({ buildCdnPath: (p: string) => p, getAvatarUrl: (p: string) => p }));
-jest.mock("../../libs/live-status", () => ({ isStreamLive: (r: any) => r.status === "LIVE" }));
 
-import { interleaveLive, isVerticalFeedLive, toLiveSlide } from "../../libs/live-shorts";
+import { interleaveLive, isVerticalFeedLive, scrollerRooms, toLiveSlide } from "../../libs/live-shorts";
+
+describe("Scroller LIVE", () => {
+  const old = { _id: "old", status: "ENDED", endedAt: "2026-04-01", recording: { status: "ready", url: "old.mp4" } };
+  const recent = { ...old, _id: "recent", endedAt: "2026-04-02", recording: { status: "ready", url: "recent.mp4" } };
+  const room = { _id: "room", status: "LIVE", hls: "stream.m3u8" };
+
+  it("only pages through on-air rooms when one is available", () => {
+    expect(scrollerRooms([old, room, recent, room]).map(s => s.url)).toEqual(["stream.m3u8"]);
+  });
+  it("starts at the latest playable replay and keeps older recordings reachable", () => {
+    const slides = scrollerRooms([old, { ...room, plans: ["sub"] }, recent, old]);
+    expect(slides.map(s => s.url)).toEqual(["recent.mp4", "old.mp4"]);
+    expect(slides.every(s => s.replay && s.viewers === null)).toBe(true);
+  });
+  it("excludes gated, incomplete and unsafe recordings", () => {
+    expect(scrollerRooms([{ ...old, isLocked: true }, { ...old, contentRating: "mature" },
+      { ...old, recording: { status: "pending", url: "pending.mp4" } }])).toEqual([]);
+  });
+});
 
 const live = (id: string) => toLiveSlide({ _id: id, status: "LIVE", hls: "https://x/" + id, account: { username: id } });
 
