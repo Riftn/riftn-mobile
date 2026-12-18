@@ -34,6 +34,9 @@ const MODE_ICONS: Record<CreatorMode, IconName> = { image: 'Image', video: 'Vide
 
 export default function CreatorStudioControls({ settings, onChange, onMode, onPresets, onAttach, onWorkflow, onMaboroshi, onRemake, disabled, prompt = '', draftScope }: Props) {
   const { t } = useTranslation();
+  // Rarely used settings (batch, seed, negative prompt, end frame, camera
+  // direction) wait behind one More chip so the composer stays short.
+  const [more, setMore] = useState(false);
   const [picker, setPicker] = useState<'model' | 'aspect' | 'resolution' | 'texture' | null>(null);
   const [modelSearch, setModelSearch] = useSurfaceDraft("components/Assistant/CreatorStudioControls.tsx:modelSearch", '');
   useEffect(() => { setModelSearch.initialize(''); }, [picker, settings.mode, setModelSearch]);
@@ -91,34 +94,40 @@ export default function CreatorStudioControls({ settings, onChange, onMode, onPr
     : options;
   const chip = (label: string, action: () => void, active = false, fullLabel = label) => (
     <Pressable key={label} onPress={action} disabled={disabled} accessibilityRole="button"
-      accessibilityState={{ disabled, selected: active }} accessibilityLabel={fullLabel}
-      className={`rounded-xl border px-2 py-2 ${active ? 'border-theme-neutrals-100 bg-theme-neutrals-700' : 'border-theme-neutrals-700 bg-theme-neutrals-800'}`}>
-      <Text className="text-xs font-semibold text-theme-neutrals-100">{label}</Text>
+      accessibilityState={{ disabled, selected: active }} accessibilityLabel={fullLabel}>
+      <View className={`h-8 justify-center rounded-lg border px-3 ${active ? 'border-theme-neutrals-100 bg-theme-neutrals-700' : 'border-theme-neutrals-700 bg-theme-neutrals-800'}`}>
+        <Text className="max-w-[160px] text-[13px] font-semibold text-theme-neutrals-100" numberOfLines={1}>{label}</Text>
+      </View>
     </Pressable>
   );
   return (
     <View>
-      <View className="flex-row items-center gap-1">
+      {/* Studio layout: the medium switch fills one row, every setting sits in
+          one sideways-scrolling row of equal chips under it, so nothing is ever
+          pushed off screen or cut short. */}
+      <View className="flex-row rounded-xl border border-theme-neutrals-700 bg-theme-neutrals-800 p-0.5">
+        {(Object.keys(CREATOR_MODE_KEYS) as CreatorMode[]).map((mode) => (
+          <Pressable key={mode} onPress={() => onMode(mode)} disabled={disabled} accessibilityRole="button"
+            accessibilityState={{ disabled, selected: mode === settings.mode }} accessibilityLabel={t(CREATOR_MODE_KEYS[mode])}
+            className={`h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-lg ${mode === settings.mode ? 'bg-theme-neutrals-700' : ''}`}>
+            <Icon name={MODE_ICONS[mode]} size={15} color={mode === settings.mode ? '#FAFAFA' : '#A1A1AA'} />
+            <Text numberOfLines={1} className={`text-[13px] font-bold ${mode === settings.mode ? 'text-theme-neutrals-100' : 'text-theme-neutrals-400'}`}>{t(CREATOR_MODE_KEYS[mode])}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" className="mt-2"
+        contentContainerStyle={{ alignItems: 'center', gap: 6 }}>
         {onAttach && (
           <Pressable onPress={onAttach} disabled={disabled} accessibilityRole="button"
             accessibilityState={{ disabled }} accessibilityLabel={t('dm.attachImage')}
-            className="h-9 w-7 items-center justify-center rounded-xl border border-theme-neutrals-700 bg-theme-neutrals-800">
-            <Icon name="Paperclip" size={16} color={disabled ? '#3F3F46' : '#A1A1AA'} />
+            className="h-8 w-9 items-center justify-center rounded-lg border border-theme-neutrals-700 bg-theme-neutrals-800">
+            <Icon name="Paperclip" size={15} color={disabled ? '#3F3F46' : '#A1A1AA'} />
           </Pressable>
         )}
-        <View className="flex-row rounded-xl border border-theme-neutrals-700 bg-theme-neutrals-800 p-0.5">
-          {(Object.keys(CREATOR_MODE_KEYS) as CreatorMode[]).map((mode) => (
-            <Pressable key={mode} onPress={() => onMode(mode)} disabled={disabled} accessibilityRole="button"
-              accessibilityState={{ disabled, selected: mode === settings.mode }} accessibilityLabel={t(CREATOR_MODE_KEYS[mode])}
-              className={`h-8 w-7 items-center justify-center rounded-lg ${mode === settings.mode ? 'bg-theme-neutrals-700' : ''}`}>
-              <Icon name={MODE_ICONS[mode]} size={15} color={mode === settings.mode ? '#FAFAFA' : '#A1A1AA'} />
-            </Pressable>
-          ))}
-        </View>
-        {!(settings.mode === 'audio' && settings.audioSettings) && chip((selected?.name ?? settings.model).split(/\s+/)[0], () => setPicker('model'), false, selected?.name ?? settings.model)}
+        {!(settings.mode === 'audio' && settings.audioSettings) && chip(selected?.name ?? settings.model, () => setPicker('model'), false, selected?.name ?? settings.model)}
         {(settings.mode === 'image' || (settings.mode === 'video' && settings.model !== 'pixverse-effects' && (!VIDEO_MODELS[settings.model]?.requiresVideoInput || VIDEO_MODELS[settings.model]?.referenceMode === 'extend'))) && chip(settings.aspect, () => setPicker('aspect'))}
         {settings.mode === 'video' && settings.model !== 'pixverse-effects' && !VIDEO_MODELS[settings.model]?.requiresVideoInput && (
-          <View className="flex-row items-center rounded-xl border border-theme-neutrals-700 bg-theme-neutrals-800 px-1.5">
+          <View className="h-8 flex-row items-center rounded-lg border border-theme-neutrals-700 bg-theme-neutrals-800 px-2">
             <TextInput
               value={durationDraft}
               onFocus={() => { editingDuration.current = true; }}
@@ -136,22 +145,23 @@ export default function CreatorStudioControls({ settings, onChange, onMode, onPr
               selectTextOnFocus
               editable={!disabled}
               accessibilityLabel={t('filters.duration')}
-              className="w-5 py-1.5 text-center text-base font-semibold text-theme-neutrals-100"
+              className="w-6 py-0 text-center text-[13px] font-semibold text-theme-neutrals-100"
             />
             <Text className="text-xs text-theme-neutrals-400">s</Text>
           </View>
         )}
-        {settings.mode === 'video' && VIDEO_MODELS[settings.model]?.referenceMode === 'extend' && <Text className="w-full text-xs text-theme-neutrals-400">{t('creator.extensionHelp')}</Text>}
         {settings.mode === 'video' && VIDEO_MODELS[settings.model]?.requiresVideoInput && <Text className="self-center text-xs text-theme-neutrals-400">{t(VIDEO_MODELS[settings.model]?.referenceMode === 'extend' ? 'creator.extensionSeconds' : 'creator.referenceClipSeconds', { seconds: settings.durationSeconds })}</Text>}
         {settings.mode === 'video' && CREATOR_VIDEO_RULES[settings.model]?.supportsResolution && chip(settings.resolution, () => setPicker('resolution'))}
         {settings.mode === '3d' && chip(t(`creator.studioTexture.${settings.textureQuality}`), () => setPicker('texture'))}
         {(settings.mode === 'image' || settings.mode === 'video') && chip(t('creator.presets'), onPresets)}
-      </View>
-      {settings.mode === 'image' && <View className="mt-2 flex-row items-center gap-2">
+        {settings.mode !== 'audio' && chip(t('creator.moreSettings', { defaultValue: 'More' }), () => setMore(value => !value), more)}
+      </ScrollView>
+      {settings.mode === 'video' && VIDEO_MODELS[settings.model]?.referenceMode === 'extend' && <Text className="mt-2 text-xs text-theme-neutrals-400">{t('creator.extensionHelp')}</Text>}
+      {more && settings.mode === 'image' && <View className="mt-2 flex-row items-center gap-2">
         <Text className="text-xs text-theme-neutrals-400">{t('creator.batchCount', { defaultValue: 'Images' })}</Text>
         {[1, 2, 3, 4].map(count => chip(String(count), () => onChange({ ...settings, imageBatch: count }), (settings.imageBatch ?? 1) === count))}
       </View>}
-      {(advanced?.supportsSeed || advanced?.supportsNegativePrompt || advanced?.supportsEndFrame) && <View className="mt-2 gap-2">
+      {more && (advanced?.supportsSeed || advanced?.supportsNegativePrompt || advanced?.supportsEndFrame) && <View className="mt-2 gap-2">
         {advanced.supportsEndFrame && <View className="flex-row flex-wrap items-center gap-2">
           {chip(t('creator.endFrame', { defaultValue: 'End frame' }), () => void pickEndFrame(), !!settings.endFrame)}
           {!!settings.endFrame && <><CreatorMediaPreview kind="image" url={settings.endFrame.uri} width={40} height={40} />{chip(t('common.delete'), () => onChange({ ...settings, endFrame: undefined }))}<Text className="max-w-[120px] text-xs text-theme-neutrals-400" numberOfLines={1}>{settings.endFrame.label}</Text></>}
@@ -166,7 +176,7 @@ export default function CreatorStudioControls({ settings, onChange, onMode, onPr
           accessibilityLabel={t('creator.negativePrompt', { defaultValue: 'Negative prompt (optional)' })} placeholderTextColor="#71717A"
           className="rounded-xl bg-theme-neutrals-800 px-3 py-2 text-theme-neutrals-100" />}
       </View>}
-      <CinemaDirectionControls value={settings.cinemaDirection ?? {}} onChange={cinemaDirection => onChange({ ...settings, cinemaDirection })} mode={settings.mode} disabled={disabled} />
+      {(more || settings.mode === 'audio') && <CinemaDirectionControls value={settings.cinemaDirection ?? {}} onChange={cinemaDirection => onChange({ ...settings, cinemaDirection })} mode={settings.mode} disabled={disabled} />}
       {settings.mode === 'audio' && <CreatorAudioControls value={settings.audioSettings} text={prompt} disabled={disabled} scopeKey={draftScope} onChange={audioSettings => onChange({ ...settings, audioSettings })} />}
       <Modal visible={picker !== null} transparent animationType="slide" onRequestClose={() => setPicker(null)}>
         <View className="flex-1 justify-end bg-black/70">
