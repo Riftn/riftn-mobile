@@ -20,6 +20,9 @@ import { DhbCoin } from "../common/DhbCoin";
 import { useThemeRootStyle } from "../../context/ThemeContext";
 import { useUser } from "../../context/AuthContext";
 import { useSurfaceDraft } from "../../hooks/useSurfaceDraft";
+import { useDraftState } from "../../hooks/useDraftState";
+import { nextWeek, roomLabels } from "../../libs/community-extras";
+import { eventPreset, restoreEvent, savePreset, type EventPreset } from "../../libs/event-presets";
 import { contentTypeForExtension, fileExtension, uploadLocalFileToBucket } from "../../libs/storage-upload";
 import { runWithPermissions } from "../../libs/permissions.util";
 import { prepareImageForUpload } from "../../libs/assets.util";
@@ -58,7 +61,9 @@ const whenLabels = (d: Date, lang: string | undefined) => ({
 type Picker = { which: "start" | "end"; mode: "date" | "time" } | null;
 
 export default function EventFormSheet({ visible, onClose, event, communityId, onCreated }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const labels = roomLabels(i18n.language);
+  const [presets, setPresets] = useDraftState<EventPreset[]>("event-presets:" + (communityId ?? "global"), []);
   const rootStyle = useThemeRootStyle();
   const queryClient = useQueryClient();
   const user = useUser() as any;
@@ -210,6 +215,17 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
   };
 
   const busy = save.isPending || uploading;
+  const preset = !editing && !isPrivate && !hasFee ? eventPreset(title, description, location, start, end) : null;
+  const canLoad = !title && !location && !description && !busy;
+  const loadPreset = (item: EventPreset) => {
+    if (!canLoad || editing) return;
+    const when = restoreEvent(item, start);
+    setTitle(item.title);
+    setDescription(item.description);
+    setLocation(item.location);
+    setStart(when.start);
+    setEnd(when.end);
+  };
   const valid = title.trim().length > 0 && (!hasFee || Number(fee) > 0);
 
   const pickerValue = picker?.which === "end" ? end ?? new Date(start.getTime() + 2 * 3600_000) : start;
@@ -294,6 +310,36 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
             </View>
           </View>
 
+          {!editing && (
+            <View style={{ gap: 8 }}>
+              {presets.length > 0 && label(labels.local)}
+              {presets.map(item => (
+                <View key={item.title} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={labels.use + " " + item.title}
+                    disabled={!canLoad} style={{ flex: 1, paddingVertical: 8, opacity: canLoad ? 1 : 0.5 }}
+                    onPress={() => loadPreset(item)}>
+                    <Text numberOfLines={1} style={styles.label}>{item.title}</Text>
+                  </Pressable>
+                  <Pressable accessibilityRole="button" onPress={() => setPresets(rows => rows.filter(row => row.title !== item.title))}>
+                    <Text style={{ color: "#FCA5A5", padding: 8 }}>{labels.remove}</Text>
+                  </Pressable>
+                </View>
+              ))}
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+                {preset && (presets.length < 8 || presets.some(p => p.title === preset.title)) && (
+                  <Pressable accessibilityRole="button" disabled={busy} onPress={() => setPresets(rows => savePreset(rows, preset))}>
+                    <Text style={styles.presetButton}>{labels.save}</Text>
+                  </Pressable>
+                )}
+                <Pressable accessibilityRole="button" disabled={busy} onPress={() => {
+                  setStart(nextWeek(start));
+                  if (end) setEnd(nextWeek(end));
+                }}>
+                  <Text style={styles.presetButton}>{labels.week}</Text>
+                </Pressable>
+              </View>
+            </View>
+          )}
           <View>
             {label(t("events.eventName"))}
             <TextInput
@@ -408,6 +454,7 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
 }
 
 const styles = StyleSheet.create({
+  presetButton: { color: "#F4F4F5", paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.09)", fontWeight: "600" },
   body: { padding: 18, gap: 14, paddingBottom: 30 },
   title: { color: "#fff", fontSize: 18, fontWeight: "700" },
   label: { color: "#A1A1AA", fontSize: 12, marginBottom: 6 },

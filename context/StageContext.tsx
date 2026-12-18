@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, type PropsWithChildren } from "react";
 import { useStages as useStagesImpl } from "../hooks/useStages";
+import { ListenerTimerProvider } from "../libs/listener-timer";
 import type { UseStagesReturn } from "../hooks/useStages";
 import { supabase } from "../services/supabase";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -81,7 +82,13 @@ export const StageProvider: React.FC<PropsWithChildren> = ({ children }) => {
     return () => setStageDeepLinkHandler(null);
   }, [openModal, joinSpace, guestListenSpace]);
 
-  return <StageContext.Provider value={stages}>{children}</StageContext.Provider>;
+  return (
+    <StageContext.Provider value={stages}>
+      <ListenerTimerProvider room={stages.currentSpace?.id} role={stages.myRole} leave={stages.leaveSpace}>
+        {children}
+      </ListenerTimerProvider>
+    </StageContext.Provider>
+  );
 };
 
 export const useStages = (): UseStagesReturn => {
