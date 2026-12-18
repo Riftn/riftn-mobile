@@ -2,18 +2,20 @@ import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { View, type LayoutChangeEvent } from "react-native";
 import Animated, { Easing, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 
-type Props = { enabled: boolean; open: boolean; children: React.ReactNode; resizeOnly?: boolean };
+type Props = { enabled: boolean; open: boolean; children: React.ReactNode; resizeOnly?: boolean; fixedHeight?: number };
 
-export default function ProfileReveal({ enabled, open, children, resizeOnly }: Props) {
+export default function ProfileReveal({ enabled, open, children, resizeOnly, fixedHeight }: Props) {
   const reduced = useReducedMotion();
   if (!enabled || reduced) return open || resizeOnly ? <>{children}</> : null;
-  return <MeasuredReveal open={open} resizeOnly={resizeOnly}>{children}</MeasuredReveal>;
+  return <MeasuredReveal open={open} resizeOnly={resizeOnly} fixedHeight={fixedHeight}>{children}</MeasuredReveal>;
 }
 
-function MeasuredReveal({ open, children, resizeOnly }: Omit<Props, "enabled">) {
+function MeasuredReveal({ open, children, resizeOnly, fixedHeight }: Omit<Props, "enabled">) {
   const [present, setPresent] = useState(open);
-  const height = useSharedValue(0);
-  const natural = useRef(0);
+  // Lay out the first bio in normal flow. Starting at zero pushes the tabs down
+  // a frame later, even when nobody has tapped More.
+  const height = useSharedValue(resizeOnly ? -1 : 0);
+  const natural = useRef(fixedHeight ?? 0);
   const latest = useRef(open);
   const finishClose = useCallback(() => {
     if (!latest.current) setPresent(false);
@@ -31,24 +33,26 @@ function MeasuredReveal({ open, children, resizeOnly }: Omit<Props, "enabled">) 
     latest.current = open;
     if (resizeOnly) return;
     if (open) setPresent(true);
-    if (natural.current) resize(open ? natural.current : 0);
+    const target = fixedHeight ?? natural.current;
+    if (target) resize(open ? target : 0);
     else if (!open) setPresent(false);
-  }, [open, resize, resizeOnly]);
+  }, [open, resize, resizeOnly, fixedHeight]);
 
   const measure = useCallback(({ nativeEvent }: LayoutChangeEvent) => {
     const next = nativeEvent.layout.height;
+    if (next === natural.current) return;
     if (resizeOnly && !natural.current) height.value = next;
     else if (open || resizeOnly) resize(next);
     natural.current = next;
   }, [height, resize, resizeOnly, open]);
-  const clip = useAnimatedStyle(() => ({ height: height.value }));
+  const clip = useAnimatedStyle(() => ({ height: height.value < 0 ? undefined : height.value }));
   if (!open && !present && !resizeOnly) return null;
   return (
     <Animated.View style={[{ overflow: "hidden" }, clip]}
       pointerEvents={open || resizeOnly ? "auto" : "none"}
       accessibilityElementsHidden={!open && !resizeOnly}
       importantForAccessibility={open || resizeOnly ? "auto" : "no-hide-descendants"}>
-      <View onLayout={measure} style={{ position: "absolute", left: 0, right: 0, top: 0 }}>
+      <View onLayout={fixedHeight == null ? measure : undefined} style={{ flexShrink: 0 }}>
         {children}
       </View>
     </Animated.View>

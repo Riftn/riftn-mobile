@@ -554,7 +554,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
         <ShareToDmSheet visible url={ShareLinks.profile(username || address)} onClose={() => setShareDmOpen(false)} onSystemShare={handleShare} />
       )}
       {/* Cover */}
-      <ProfileReveal enabled={scroller} open={!scroller || expanded}>
+      <ProfileReveal enabled={scroller} open={!scroller || expanded} fixedHeight={108}>
       <TouchableOpacity
         activeOpacity={0.9}
         onLongPress={() => imageMenu.open("cover")}
