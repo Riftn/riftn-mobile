@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Цаг", "days": "Өдөр", "discardMoment": "Энэ агшинг хаях уу?"},
   "chatBubble": {
     "title": "Бөмбөлгийн өнгө",
     "allTitle": "Бүх чатын бөмбөлгийн өнгө",
@@ -10543,6 +10544,7 @@
     "voiceCall": "ДЭБ ДУУДЛАГЫН ДУУДЛ",
     "videoCall": "ДЭБХ ВИДЕО ДУУДЛ",
     "incoming": "Ирж буй дуудлага",
+    "incomingVideo": "Ирж буй видео дуудлага",
     "calling": "ДУУДЛАГА...",
     "connecting": "ХОЛБОГДОЖ БАЙНА...",
     "connected": "Холбогдсон",

@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Sagat", "days": "Gün", "discardMoment": "Bu pursaty taşlamalymy?"},
   "chatBubble": {
     "title": "Köpürjik reňki",
     "allTitle": "Ähli söhbetdeşlikler üçin köpürjik reňki",
@@ -10540,6 +10541,7 @@
     "voiceCall": "Riftn sesli çakylyk",
     "videoCall": "Riftn video çakylygy",
     "incoming": "Gelýän çakylyk",
+    "incomingVideo": "Gelýän wideo jaň",
     "calling": "Çakylyk...",
     "connecting": "Baglanmak...",
     "connected": "Baglan",

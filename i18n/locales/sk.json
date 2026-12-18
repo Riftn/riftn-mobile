@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Hodiny", "days": "Dni", "discardMoment": "Zahodiť tento moment?"},
   "chatBubble": {
     "title": "Farba bubliny",
     "allTitle": "Farba bubliny pre všetky chaty",
@@ -10649,6 +10650,7 @@
     "voiceCall": "Hlasový hovor Riftn",
     "videoCall": "Videohovor Riftn",
     "incoming": "Prichádzajúci hovor",
+    "incomingVideo": "Prichádzajúci videohovor",
     "calling": "Volá sa...",
     "connecting": "Pripája sa...",
     "connected": "Pripojené",

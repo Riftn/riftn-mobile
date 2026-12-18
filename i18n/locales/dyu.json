@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Lɛri", "days": "Tile", "discardMoment": "I bɛ nin waati in bila wa?"},
   "chatBubble": {
     "title": "Couleur des bulles",
     "allTitle": "Couleur des bulles pour toutes les discussions",
@@ -10524,6 +10525,7 @@
     "voiceCall": "O ye kumakanw ye.",
     "videoCall": "O ye videokanw ye.",
     "incoming": "O kɔ, u ye mɔgɔ dɔw weele ka na u",
+    "incomingVideo": "Wideyo wele nana",
     "calling": "N' ye telefɔni ta...",
     "connecting": "O ye kaan wɛrɛ ye.",
     "connected": "Koo minw be se k'an dɛmɛ",

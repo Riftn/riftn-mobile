@@ -1,9 +1,30 @@
 import { useEffect, useRef } from "react";
-import { isTokenExpired } from "../libs/auth.utils";
+import { AppState } from "react-native";
+import { authStorageReadable, isTokenExpired, keepSessionReadableWhileLocked } from "../libs/auth.utils";
 import { tokenRefreshManager } from "../libs/token-refresh";
 import { markLaunchPhase } from "../libs/launchTiming";
 
 const BOOT_REFRESH_RETRY_MS = 30_000;
+
+/**
+ * Resolves once the app comes to the front, or after a short wait: the
+ * keychain opens again when the phone is unlocked, which can happen while a
+ * call keeps the app in the background.
+ */
+function untilUnlockLikely(ms = 4000): Promise<void> {
+  return new Promise(resolve => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      subscription.remove();
+      resolve();
+    };
+    const timer = setTimeout(finish, ms);
+    const subscription = AppState.addEventListener("change", state => { if (state === "active") finish(); });
+  });
+}
 
 type BootDeps<User> = {
   hasInternet?: boolean | null;
@@ -98,6 +119,19 @@ export function useAuthBoot<User>({
     const loadAuthState = async () => {
       markLaunchPhase('authStarted');
       try {
+        // A call that wakes a locked iPhone finds the keychain closed. Reading
+        // it then returns errors, not "signed out": wait for the unlock and
+        // read again instead of booting into the language picker and sign-in.
+        // In front and still failing twice is not a lock: boot as before.
+        let failedInFront = 0;
+        while (authStorageReadable && !(await authStorageReadable())) {
+          log.warn('boot:auth-storage-locked');
+          if (AppState.currentState === "active" && ++failedInFront > 2) break;
+          await untilUnlockLikely(AppState.currentState === "active" ? 1000 : 4000);
+          if (!active) return;
+        }
+        await keepSessionReadableWhileLocked?.();
+        if (!active) return;
         const [cachedUser, token, seenAuth] = await Promise.all([
           getAuthUser<User>(),
           getAuthToken(),

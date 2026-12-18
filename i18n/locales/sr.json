@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Сати", "days": "Дани", "discardMoment": "Одбацити овај тренутак?"},
   "chatBubble": {
     "title": "Боја облачића",
     "allTitle": "Боја облачића за све ћаскања",
@@ -14240,6 +14241,7 @@
     "voiceCall": "Riftn гласовни позив",
     "videoCall": "Riftn video позив",
     "incoming": "Долазни позив",
+    "incomingVideo": "Долазни видео позив",
     "calling": "Позивање...",
     "connecting": "Повезивање...",
     "connected": "Повезано",

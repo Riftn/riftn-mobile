@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Години", "days": "Дні", "discardMoment": "Скасувати цей момент?"},
   "chatBubble": {
     "title": "Колір бульбашки",
     "allTitle": "Колір бульбашки для всіх чатів",
@@ -10967,6 +10968,7 @@
     "voiceCall": "Голосовий виклик Riftn",
     "videoCall": "Відеодзвінок Riftn",
     "incoming": "Вхідний дзвінок",
+    "incomingVideo": "Вхідний відеодзвінок",
     "calling": "Виклик...",
     "connecting": "З 'єднання…",
     "connected": "Підключено",

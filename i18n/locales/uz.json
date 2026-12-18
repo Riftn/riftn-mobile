@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Soat", "days": "Kun", "discardMoment": "Bu lahzadan voz kechasizmi?"},
   "chatBubble": {
     "title": "Pufakcha rangi",
     "allTitle": "Barcha chatlar uchun pufakcha rangi",
@@ -10561,6 +10562,7 @@
     "voiceCall": "Riftn ovozli qo'ng'irog'i",
     "videoCall": "Riftn video qo'ng'irog'i",
     "incoming": "Kiruvchi qo'ng'iroq",
+    "incomingVideo": "Kiruvchi videoqoʻngʻiroq",
     "calling": "qo‘ng‘iroq qilinmoqda ...",
     "connecting": "_Ulanish",
     "connected": "Ulangan",

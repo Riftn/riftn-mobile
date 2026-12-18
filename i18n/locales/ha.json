@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Awanni", "days": "Kwanaki", "discardMoment": "A watsar da wannan lokacin?"},
   "chatBubble": {
     "title": "Launin kumfa",
     "allTitle": "Launin kumfa ga duk hirarraki",
@@ -10529,6 +10530,7 @@
     "voiceCall": "Riftn kiran murya",
     "videoCall": "Riftn kiran bidiyo",
     "incoming": "Kira mai shigowa",
+    "incomingVideo": "Kiran bidiyo mai shigowa",
     "calling": "Kira...",
     "connecting": "Haɗa...",
     "connected": "Haɗa",

@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Valandos", "days": "Dienos", "discardMoment": "Atmesti šią akimirką?"},
   "chatBubble": {
     "title": "Burbulo spalva",
     "allTitle": "Burbulo spalva visiems pokalbiams",
@@ -10569,6 +10570,7 @@
     "voiceCall": "Riftn balso skambutis",
     "videoCall": "Riftn vaizdo skambutis",
     "incoming": "Gautas skambutis",
+    "incomingVideo": "Gaunamas vaizdo skambutis",
     "calling": "Skambinama...",
     "connecting": "Jungiamasi...",
     "connected": "Sujungta",

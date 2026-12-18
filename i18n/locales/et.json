@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Tunnid", "days": "Päevad", "discardMoment": "Kas loobuda sellest hetkest?"},
   "chatBubble": {
     "title": "Mullivärv",
     "allTitle": "Mullivärv kõigile vestlustele",
@@ -10533,6 +10534,7 @@
     "voiceCall": "Riftni häälkõne",
     "videoCall": "Riftni videokõne",
     "incoming": "Sissetulev kõne",
+    "incomingVideo": "Sissetulev videokõne",
     "calling": "Helistamine...",
     "connecting": "Ühendamine...",
     "connected": "Ühendatud",

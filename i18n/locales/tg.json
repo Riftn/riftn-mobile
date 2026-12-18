@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Соат", "days": "Рӯз", "discardMoment": "Ин лаҳзаро бекор кунем?"},
   "chatBubble": {
     "title": "Ранги ҳубоб",
     "allTitle": "Ранги ҳубоб барои ҳамаи чатҳо",
@@ -10543,6 +10544,7 @@
     "voiceCall": "Занги овози Riftn",
     "videoCall": "Занги видеоии Riftn",
     "incoming": "Даромад",
+    "incomingVideo": "Занги видеоии воридотӣ",
     "calling": "Занг задан...",
     "connecting": "Пайваст шуда истодааст...",
     "connected": "Пайвастшуда",

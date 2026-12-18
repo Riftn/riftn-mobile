@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Stunden", "days": "Tage", "discardMoment": "Diesen Moment verwerfen?"},
   "chatBubble": {
     "title": "Blasenfarbe",
     "allTitle": "Blasenfarbe für alle Chats",
@@ -10625,6 +10626,7 @@
     "voiceCall": "Riftn-Sprachanruf",
     "videoCall": "Riftn-Videoanruf",
     "incoming": "Eingehender Anruf",
+    "incomingVideo": "Eingehender Videoanruf",
     "calling": "Anrufen...",
     "connecting": "Verbindung wird hergestellt...",
     "connected": "Verbunden",

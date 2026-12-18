@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Discard this moment?",
+    "days": "Days",
+    "hours": "Hours"
+  },
   "hq": {
     "enter": "Enter HQ",
     "prompt": "Describe a change for the team…",
@@ -10705,6 +10710,7 @@
     "voiceCall": "Riftn voice call",
     "videoCall": "Riftn video call",
     "incoming": "Incoming call",
+    "incomingVideo": "Incoming video call",
     "calling": "Calling...",
     "connecting": "Connecting...",
     "connected": "Connected",

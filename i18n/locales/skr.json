@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "گھنٹے", "days": "ݙینہہ", "discardMoment": "ایہ لمحہ چھوڑ ڈیوو؟"},
   "chatBubble": {
     "title": "ببل کا رنگ",
     "allTitle": "تمام چیٹس کے لیے ببل کا رنگ",
@@ -10543,6 +10544,7 @@
     "voiceCall": "Riftn وائس کال",
     "videoCall": "Riftn ویڈیو کال",
     "incoming": "آنے والی کال",
+    "incomingVideo": "آون آلی ویڈیو کال",
     "calling": "کال ہو رہی اے...",
     "connecting": "جڑ رہیا اے...",
     "connected": "جڑ گیا",

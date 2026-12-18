@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "ชั่วโมง", "days": "มื้อ", "discardMoment": "ถิ่มโมเมนต์นี้บ่?"},
   "chatBubble": {
     "title": "สีบับเบิล",
     "allTitle": "สีบับเบิลสำหรับทุกแชท",
@@ -10542,6 +10543,7 @@
     "voiceCall": "โทรศัพท์เสียง Riftn",
     "videoCall": "โทรศัพท์วิดีโอ Riftn",
     "incoming": "สายเข้า",
+    "incomingVideo": "สายวิดีโอเข้า",
     "calling": "โทร...",
     "connecting": "กำลังเชื่อมต่อ...",
     "connected": "เชื่อมต่อแล้ว",

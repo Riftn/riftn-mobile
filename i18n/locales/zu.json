@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Amahora", "days": "Izinsuku", "discardMoment": "Lahla lesi sikhathi?"},
   "chatBubble": {
     "title": "Umbala webhamuza",
     "allTitle": "Umbala webhamuza wazo zonke izingxoxo",
@@ -10556,6 +10557,7 @@
     "voiceCall": "Ucingo lwezwi lwe-Riftn",
     "videoCall": "Ucingo lwevidiyo lwe-Riftn",
     "incoming": "Ucingo olungenayo",
+    "incomingVideo": "Ikholi yevidiyo engenayo",
     "calling": "Iyashaya ucingo...",
     "connecting": "Ixhuma...",
     "connected": "Ixhunyiwe",

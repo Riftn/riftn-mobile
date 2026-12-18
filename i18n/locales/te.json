@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "గంటలు", "days": "రోజులు", "discardMoment": "ఈ క్షణాన్ని విస్మరించాలా?"},
   "chatBubble": {
     "title": "బబుల్ రంగు",
     "allTitle": "అన్ని చాట్‌లకు బబుల్ రంగు",
@@ -10547,6 +10548,7 @@
     "voiceCall": "Riftn వాయిస్ కాల్",
     "videoCall": "Riftn వీడియో కాల్",
     "incoming": "ఇన్ ‌ కమింగ్ కాల్",
+    "incomingVideo": "ఇన్‌కమింగ్ వీడియో కాల్",
     "calling": "కాల్ చేస్తోంది...",
     "connecting": "కనెక్ట్ అవుతోంది...",
     "connected": "కనెక్ట్ చేయబడింది",

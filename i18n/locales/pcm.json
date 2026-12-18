@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Hours", "days": "Days", "discardMoment": "Make we throway dis moment?"},
   "chatBubble": {
     "title": "Bubble colour",
     "allTitle": "Bubble colour for all chats",
@@ -10508,6 +10509,7 @@
     "voiceCall": "Riftn voice call",
     "videoCall": "Riftn video call",
     "incoming": "Call dey enter",
+    "incomingVideo": "Video call dey enter",
     "calling": "E dey call...",
     "connecting": "E dey connect...",
     "connected": "E don connect",

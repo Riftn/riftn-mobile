@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "ঘণ্টা", "days": "দিন", "discardMoment": "এই মুহূর্তটি বাতিল করবেন?"},
   "chatBubble": {
     "title": "বাবলের রং",
     "allTitle": "সব চ্যাটের জন্য বাবলের রং",
@@ -10552,6 +10553,7 @@
     "voiceCall": "Riftn ভয়েস কল",
     "videoCall": "Riftn ভিডিও কল",
     "incoming": "ইনকামিং কল",
+    "incomingVideo": "আগত ভিডিও কল",
     "calling": "কল করা হচ্ছে...",
     "connecting": "সংযোগ করা হচ্ছে...",
     "connected": "সংযুক্ত",

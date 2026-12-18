@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Stundas", "days": "Dienas", "discardMoment": "Atmest šo mirkli?"},
   "chatBubble": {
     "title": "Burbuļa krāsa",
     "allTitle": "Burbuļa krāsa visām tērzēšanām",
@@ -10543,6 +10544,7 @@
     "voiceCall": "Riftn balss zvans",
     "videoCall": "Riftn videozvans",
     "incoming": "Ienākošais zvans",
+    "incomingVideo": "Ienākošs videozvans",
     "calling": "Zvana...",
     "connecting": "Notiek savienojuma izveide...",
     "connected": "Savienojums izveidots",

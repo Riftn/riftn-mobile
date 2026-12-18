@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Гадзіны", "days": "Дні", "discardMoment": "Адхіліць гэты момант?"},
   "chatBubble": {
     "title": "Колер бурбалкі",
     "allTitle": "Колер бурбалкі для ўсіх чатаў",
@@ -10546,6 +10547,7 @@
     "voiceCall": "Галасавы званок Riftn",
     "videoCall": "Відэазванок Riftn",
     "incoming": "Уваходны званок",
+    "incomingVideo": "Уваходны відэазванок",
     "calling": "Выклік...",
     "connecting": "Злучэнне...",
     "connected": "Злучаны",

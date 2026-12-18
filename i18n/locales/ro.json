@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Ore", "days": "Zile", "discardMoment": "Renunți la acest moment?"},
   "chatBubble": {
     "title": "Culoarea bulei",
     "allTitle": "Culoarea bulei pentru toate conversațiile",
@@ -10563,6 +10564,7 @@
     "voiceCall": "Apel vocal Riftn",
     "videoCall": "Apel video Riftn",
     "incoming": "Apel primit",
+    "incomingVideo": "Apel video primit",
     "calling": "Se apelează...",
     "connecting": "Se conectează...",
     "connected": "Conectat",

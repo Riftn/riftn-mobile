@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "گھنٹے", "days": "دن", "discardMoment": "یہ لمحہ چھوڑ دیں؟"},
   "chatBubble": {
     "title": "ببل کا رنگ",
     "allTitle": "تمام چیٹس کے لیے ببل کا رنگ",
@@ -14150,6 +14151,7 @@
     "voiceCall": "ڈی ہب وائس کال",
     "videoCall": "ڈی ہب ویڈیو کال",
     "incoming": "آنے والی کال",
+    "incomingVideo": "آنے والی ویڈیو کال",
     "calling": "کال ہو رہی ہے...",
     "connecting": "منسلک ہو رہا ہے...",
     "connected": "منسلک",

@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Órák", "days": "Napok", "discardMoment": "Elveted ezt a pillanatot?"},
   "chatBubble": {
     "title": "Buborék színe",
     "allTitle": "Buborék színe minden csevegéshez",
@@ -10562,6 +10563,7 @@
     "voiceCall": "Riftn hanghívás",
     "videoCall": "Riftn videohívás",
     "incoming": "Bejövő hívás",
+    "incomingVideo": "Bejövő videohívás",
     "calling": "Hívás...",
     "connecting": "Kapcsolódás...",
     "connected": "Csatlakoztatva",

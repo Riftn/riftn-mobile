@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Ore", "days": "Giorni", "discardMoment": "Scartare questo momento?"},
   "chatBubble": {
     "title": "Colore della bolla",
     "allTitle": "Colore della bolla per tutte le chat",
@@ -10686,6 +10687,7 @@
     "voiceCall": "Chiamata vocale Riftn",
     "videoCall": "Videochiamata Riftn",
     "incoming": "Chiamata in arrivo",
+    "incomingVideo": "Videochiamata in arrivo",
     "calling": "Chiamata in corso...",
     "connecting": "Connessione in corso...",
     "connected": "Connesso",

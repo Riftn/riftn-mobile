@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "घंटे", "days": "दिन", "discardMoment": "यह पल छोड़ दें?"},
   "chatBubble": {
     "title": "बबल का रंग",
     "allTitle": "सभी चैट के लिए बबल का रंग",
@@ -10673,6 +10674,7 @@
     "voiceCall": "डीहब वॉयस कॉल",
     "videoCall": "Riftn वीडियो कॉल",
     "incoming": "इनकमिंग कॉल",
+    "incomingVideo": "आने वाली वीडियो कॉल",
     "calling": "कॉल किया जा रहा है...",
     "connecting": "कनेक्ट हो रहा है...",
     "connected": "कनेक्टेड",

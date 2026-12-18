@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Часы", "days": "Дни", "discardMoment": "Отменить этот момент?"},
   "chatBubble": {
     "title": "Цвет пузыря",
     "allTitle": "Цвет пузыря для всех чатов",
@@ -10686,6 +10687,7 @@
     "voiceCall": "Голосовой вызов Riftn",
     "videoCall": "Видеозвонок Riftn",
     "incoming": "Входящий звонок",
+    "incomingVideo": "Входящий видеозвонок",
     "calling": "Вызов...",
     "connecting": "Подключение...",
     "connected": "Подключено",

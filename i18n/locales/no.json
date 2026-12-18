@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Timer", "days": "Dager", "discardMoment": "Forkaste dette øyeblikket?"},
   "chatBubble": {
     "title": "Boblefarge",
     "allTitle": "Boblefarge for alle chatter",
@@ -10543,6 +10544,7 @@
     "voiceCall": "Riftn-taleanrop",
     "videoCall": "Riftn-videosamtale",
     "incoming": "Innkommende anrop",
+    "incomingVideo": "Innkommende videosamtale",
     "calling": "Ringjer …",
     "connecting": "Kobler til",
     "connected": "Tilkoblet",

@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "ម៉ោង", "days": "ថ្ងៃ", "discardMoment": "បោះបង់ពេលវេលានេះ?"},
   "chatBubble": {
     "title": "ពណ៌ពពុះ",
     "allTitle": "ពណ៌ពពុះសម្រាប់ការជជែកទាំងអស់",
@@ -10564,6 +10565,7 @@
     "voiceCall": "ការហៅជាសំឡេង Riftn",
     "videoCall": "ការហៅជាវីដេអូ Riftn",
     "incoming": "ការហៅចូល",
+    "incomingVideo": "ការហៅជាវីដេអូចូល",
     "calling": "កំពុងហៅ...",
     "connecting": "កំពុង តភ្ជាប់...",
     "connected": "បានភ្ជាប់",

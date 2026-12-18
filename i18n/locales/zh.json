@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "小时", "days": "天", "discardMoment": "放弃这个瞬间？"},
   "chatBubble": {
     "title": "气泡颜色",
     "allTitle": "所有聊天的气泡颜色",
@@ -10536,6 +10537,7 @@
     "voiceCall": "Riftn语音通话",
     "videoCall": "Riftn视频通话",
     "incoming": "来电",
+    "incomingVideo": "视频来电",
     "calling": "正在呼叫...",
     "connecting": "正在连接...",
     "connected": "已连接",

@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Horas", "days": "Dias", "discardMoment": "Descartar este momento?"},
   "chatBubble": {
     "title": "Cor do balão",
     "allTitle": "Cor do balão para todas as conversas",
@@ -10578,6 +10579,7 @@
     "voiceCall": "Chamada de voz Riftn",
     "videoCall": "Chamada de vídeo Riftn",
     "incoming": "Chamada recebida",
+    "incomingVideo": "Videochamada recebida",
     "calling": "A ligar...",
     "connecting": "A ligar...",
     "connected": "Ligado",

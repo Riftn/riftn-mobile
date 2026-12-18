@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "ساعات", "days": "أيام", "discardMoment": "تتجاهل اللحظة دي؟"},
   "chatBubble": {
     "title": "لون الفقاعة",
     "allTitle": "لون الفقاعة لكل المحادثات",
@@ -10533,6 +10534,7 @@
     "voiceCall": "اتصال صوتي Riftn",
     "videoCall": "اتصال فيديو Riftn",
     "incoming": "اتصال وارد",
+    "incomingVideo": "مكالمة فيديو واردة",
     "calling": "جاري الاتصال...",
     "connecting": "جاري الاتصال...",
     "connected": "متصل",

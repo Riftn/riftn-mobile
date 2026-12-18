@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Dit moment verwijderen?",
+    "days": "Dagen",
+    "hours": "Uren"
+  },
   "hq": {
     "enter": "HQ binnengaan",
     "prompt": "Beschrijf een wijziging voor het team…",
@@ -10650,6 +10655,7 @@
     "voiceCall": "Riftn-spraakoproep",
     "videoCall": "Riftn-videogesprek",
     "incoming": "Inkomende oproep",
+    "incomingVideo": "Inkomend videogesprek",
     "calling": "Bellen...",
     "connecting": "Verbinden...",
     "connected": "Verbonden",

@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "පැය", "days": "දින", "discardMoment": "මෙම මොහොත ඉවත ලන්නද?"},
   "chatBubble": {
     "title": "බුබුළු වර්ණය",
     "allTitle": "සියලු කතාබස් සඳහා බුබුළු වර්ණය",
@@ -10556,6 +10557,7 @@
     "voiceCall": "Riftn හඬ ඇමතුම",
     "videoCall": "Riftn වීඩියෝ ඇමතුම",
     "incoming": "එන ඇමතුම",
+    "incomingVideo": "පැමිණෙන වීඩියෝ ඇමතුම",
     "calling": "අමතමින්...",
     "connecting": "සම්බන්ධ වෙමින්...",
     "connected": "සම්බන්ධිතයි",

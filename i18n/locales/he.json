@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "שעות", "days": "ימים", "discardMoment": "לבטל את הרגע הזה?"},
   "chatBubble": {
     "title": "צבע הבועה",
     "allTitle": "צבע הבועה לכל הצ'אטים",
@@ -10583,6 +10584,7 @@
     "voiceCall": "שיחה קולית של Riftn",
     "videoCall": "שיחת וידאו עם Riftn",
     "incoming": "שיחה נכנסת",
+    "incomingVideo": "שיחת וידאו נכנסת",
     "calling": "מתקשרים...",
     "connecting": "מתחבר...",
     "connected": "מחובר",

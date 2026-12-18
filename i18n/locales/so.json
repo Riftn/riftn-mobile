@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Saacado", "days": "Maalmo", "discardMoment": "Ma tuuraysaa daqiiqaddan?"},
   "chatBubble": {
     "title": "Midabka xumbada",
     "allTitle": "Midabka xumbada dhammaan sheekooyinka",
@@ -10541,6 +10542,7 @@
     "voiceCall": "Riftn codka wicitaanka",
     "videoCall": "Riftn wicitaanka fiidiyowga",
     "incoming": "Wicitaanka soo socda",
+    "incomingVideo": "Wac muuqaal ah oo soo socda",
     "calling": "Wicitaanka...",
     "connecting": "Isku xirka...",
     "connected": "Isku xira",

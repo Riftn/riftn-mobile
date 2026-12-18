@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Hores", "days": "Dies", "discardMoment": "Vols descartar aquest moment?"},
   "chatBubble": {
     "title": "Color de la bombolla",
     "allTitle": "Color de la bombolla per a tots els xats",
@@ -10533,6 +10534,7 @@
     "voiceCall": "Trucada de veu Riftn",
     "videoCall": "Videoconferència Riftn",
     "incoming": "Trucada entrant",
+    "incomingVideo": "Videotrucada entrant",
     "calling": "S'està trucant...",
     "connecting": "S'està connectant...",
     "connected": "Connectat",

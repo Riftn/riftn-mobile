@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Oras", "days": "Araw", "discardMoment": "Itapon ang moment na ito?"},
   "chatBubble": {
     "title": "Kulay ng bubble",
     "allTitle": "Kulay ng bubble para sa lahat ng chat",
@@ -10590,6 +10591,7 @@
     "ringing": "Nagri-ring...",
     "videoCall": "Video call sa Riftn",
     "incoming": "Papasok na tawag",
+    "incomingVideo": "Papasok na video call",
     "calling": "Tumatawag...",
     "connecting": "Kumokonekta...",
     "connected": "Nakakonekta",

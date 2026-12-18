@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Hāora", "days": "Rā", "discardMoment": "Me whakarere tēnei wā?"},
   "chatBubble": {
     "title": "Tae mirumiru",
     "allTitle": "Tae mirumiru mō ngā kōrerorero katoa",
@@ -10543,6 +10544,7 @@
     "voiceCall": "Te karanga reo o Riftn",
     "videoCall": "Te karanga ataata Riftn",
     "incoming": "Ko te karanga e haere mai ana",
+    "incomingVideo": "Waea ataata taunga mai",
     "calling": "Ko te karanga...",
     "connecting": "Te hono atu...",
     "connected": "Tūhono",

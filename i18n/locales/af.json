@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Ure", "days": "Dae", "discardMoment": "Gooi hierdie oomblik weg?"},
   "chatBubble": {
     "title": "Borrelkleur",
     "allTitle": "Borrelkleur vir alle kletse",
@@ -10566,6 +10567,7 @@
     "voiceCall": "Riftn-stemoproep",
     "videoCall": "Riftn-video-oproep",
     "incoming": "Inkomende oproep",
+    "incomingVideo": "Inkomende video-oproep",
     "calling": "Bel...",
     "connecting": "Koppel tans...",
     "connected": "Gekoppel",

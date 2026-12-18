@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "ሰዓታት", "days": "መዓልታት", "discardMoment": "እዚ ቕጽበት ይደርበ?"},
   "chatBubble": {
     "title": "ሕብሪ ፊኛ",
     "allTitle": "ሕብሪ ፊኛ ንኹሉ ዕላላት",
@@ -10543,6 +10544,7 @@
     "voiceCall": "Riftn ናይ ድምጺ ጻውዒት",
     "videoCall": "Riftn ቪድዮ ጻውዒት",
     "incoming": "መእተዊ ጻውዒት",
+    "incomingVideo": "ዝመጽእ ናይ ቪድዮ ጻውዒት",
     "calling": "ደዊልካ...",
     "connecting": "ምዝርራብ...",
     "connected": "ዝተኣሳሰር",

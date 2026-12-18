@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Jam", "days": "Hari", "discardMoment": "Buang momen ini?"},
   "chatBubble": {
     "title": "Warna gelembung",
     "allTitle": "Warna gelembung untuk semua obrolan",
@@ -10683,6 +10684,7 @@
     "voiceCall": "Panggilan suara Riftn",
     "videoCall": "Panggilan video Riftn",
     "incoming": "Panggilan masuk",
+    "incomingVideo": "Panggilan video masuk",
     "calling": "Memanggil...",
     "connecting": "Menghubungkan...",
     "connected": "Terhubung",

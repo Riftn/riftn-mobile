@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Saat", "days": "Gün", "discardMoment": "Bu anı ləğv edək?"},
   "chatBubble": {
     "title": "Qabarcıq rəngi",
     "allTitle": "Bütün söhbətlər üçün qabarcıq rəngi",
@@ -10533,6 +10534,7 @@
     "voiceCall": "Riftn səsli zəng",
     "videoCall": "Riftn video zəngi",
     "incoming": "Gələn zəng",
+    "incomingVideo": "Gələn video zəng",
     "calling": "Zəng edilir...",
     "connecting": "Qoşulur...",
     "connected": "Əlaqələndirilib",
