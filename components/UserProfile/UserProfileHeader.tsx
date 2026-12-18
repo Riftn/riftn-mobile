@@ -461,7 +461,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
     <>
           {!!displayBio && (
             <View className={media ? undefined : "mt-3"}>
-              <ProfileBio text={displayBio} />
+              <ProfileBio text={displayBio} numberOfLines={scroller && !expanded ? 3 : undefined} />
             </View>
           )}
     </>

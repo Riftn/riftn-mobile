@@ -121,6 +121,7 @@ export function PageTabs<T extends string>({
       {beforeTabs}
       {tabs.map((tab) => {
         const active = tab.id === value;
+        const ink = c.scroller ? (active ? "#FFFFFF" : "#A7A7AE") : active ? c.activeInk : c.chipInk;
         return (
           <React.Fragment key={tab.id}>
             {/* The inner view keeps theme material separate from the pressable. */}
@@ -135,23 +136,24 @@ export function PageTabs<T extends string>({
                 style={[
                   styles.chip,
                   {
-                    ...(c.scroller ? { minHeight: 40, paddingVertical: 6, borderRadius: 20 } : { height }),
+                    ...(c.scroller ? { minHeight: 40, paddingVertical: 6, borderRadius: 0 } : { height }),
                     paddingHorizontal: size === "sm" ? 10 : 13,
-                    backgroundColor: active ? c.activeBg : c.chipBg,
+                    backgroundColor: c.scroller ? "transparent" : active ? c.activeBg : c.chipBg,
                     borderWidth: c.isMinimal && !active ? 1 : 0,
                     borderColor: c.hairline,
                   },
                   iconOnly && styles.iconChip,
                 ]}
               >
-                {typeof tab.icon === "string" ? <ThemeIcon icon={tab.icon} size={16} /> : typeof tab.icon === "function" ? tab.icon(active ? c.activeInk : c.chipInk) : tab.icon ?? null}
+                {c.scroller && active && <View pointerEvents="none" style={{ position: "absolute", bottom: 0, left: 8, right: 8, height: 2, backgroundColor: ink }} />}
+                {typeof tab.icon === "string" ? <ThemeIcon icon={tab.icon} size={16} /> : typeof tab.icon === "function" ? tab.icon(ink) : tab.icon ?? null}
                 {iconOnly ? null : (
-                  <Text style={[styles.chipLabel, { fontSize: size === "sm" ? 12 : 13, color: active ? c.activeInk : c.chipInk }]}>
+                  <Text style={[styles.chipLabel, { fontSize: size === "sm" ? 12 : 13, color: ink }]}>
                     {tab.label}
                   </Text>
                 )}
                 {typeof tab.count === "number" ? (
-                  <Text style={[styles.chipLabel, { opacity: 0.6, fontSize: 12, color: active ? c.activeInk : c.chipInk }]}>{formatCount(tab.count)}</Text>
+                  <Text style={[styles.chipLabel, { opacity: 0.6, fontSize: 12, color: ink }]}>{formatCount(tab.count)}</Text>
                 ) : null}
               </View>
             </Pressable>
@@ -181,12 +183,13 @@ export function PageSection({
   const c = useKitColors();
   // Canvas themes: the blurred wallpaper behind the card, like a feed bento,
   // instead of its tint over the sharp moving scene.
-  const frosted = useCardFrost() && !c.flat && !!c.cardMaterial;
-  const frame: ViewStyle = c.flat
-    ? { backgroundColor: 'transparent', borderRadius: 0, marginHorizontal: 0, marginBottom: 0, borderWidth: 0, borderBottomWidth: 1, borderBottomColor: c.hairline, paddingVertical: flush ? 0 : 18, paddingHorizontal: flush ? 0 : 16 }
+  const flat = c.flat || c.scroller;
+  const frosted = useCardFrost() && !flat && !!c.cardMaterial;
+  const frame: ViewStyle = flat
+    ? { backgroundColor: c.scroller ? c.cardMaterial?.backgroundColor ?? c.card : 'transparent', borderRadius: 0, marginHorizontal: 0, marginBottom: 0, borderWidth: 0, borderBottomWidth: 1, borderBottomColor: c.hairline, paddingVertical: flush ? 0 : 18, paddingHorizontal: flush ? 0 : 16 }
     : { backgroundColor: c.card, borderRadius: 12, marginHorizontal: 8, marginBottom: 10, padding: flush ? 0 : 16, overflow: "hidden" };
   return (
-    <View style={c.flat ? [style as object, frame] : [frame, style as object, c.cardMaterial, frosted && { backgroundColor: 'transparent' }]}>
+    <View style={flat ? [style as object, frame] : [frame, style as object, c.cardMaterial, frosted && { backgroundColor: 'transparent' }]}>
       {frosted ? <CardFrost radius={Number(c.cardMaterial?.borderRadius ?? 12)} tint={c.cardMaterial?.backgroundColor} /> : null}
       {title || eyebrow || action ? (
         <View style={[styles.sectionHead, flush && { paddingHorizontal: 16, paddingTop: 16 }]}>

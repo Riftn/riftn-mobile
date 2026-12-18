@@ -2181,6 +2181,12 @@
     "dropToPin": "Drop here to pin to Home",
     "dropToUnpin": "Drop here to remove from Home"
   },
+  "profileDrawer": {
+    "profileMenu": "Profile menu",
+    "personalTools": "Personal tools",
+    "creationTools": "Creation and business tools",
+    "settingsPrivacy": "Settings and privacy"
+  },
   "nav": {
     "market": "Market",
     "earnings": "Earnings",

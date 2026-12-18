@@ -2006,6 +2006,12 @@
     "dropToPin": "Déposez ici pour épingler à l'accueil",
     "dropToUnpin": "Déposez ici pour retirer de l'accueil"
   },
+  "profileDrawer": {
+    "profileMenu": "Menu du profil",
+    "personalTools": "Outils personnels",
+    "creationTools": "Outils de création et d’entreprise",
+    "settingsPrivacy": "Paramètres et confidentialité"
+  },
   "nav": {
     "jackpot": "Jackpot de Noël",
     "riftnGit": "Riftn Git",
