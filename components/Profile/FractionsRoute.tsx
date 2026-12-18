@@ -32,6 +32,8 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { useFractionWallet } from "../../hooks/useFractionMarket";
 import { useCardBinder } from "../../hooks/useCards";
+import { useHiddenCards } from "../../hooks/useHiddenCards";
+import { cardKey } from "../../libs/hidden-cards";
 import { formatCount } from "../../libs/format-count";
 import { CoAuthorFace } from "../common/CoAuthorBits";
 import TradingCard, { faceOf, personName } from "../Cards/TradingCard";
@@ -108,7 +110,16 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
   const isLoading = !preview && live.isLoading;
   const isError = !preview && live.isError;
   const refetch = live.refetch;
-  const everything = useMemo(() => data?.cards ?? [], [data]);
+  // Cards the owner took off this list stay owned, just not shown. The owner
+  // can show them again (and bring each back from its menu).
+  const { hidden, setHidden } = useHiddenCards(preview ? null : address);
+  const [showHidden, setShowHidden] = useState(false);
+  const allCards = useMemo(() => data?.cards ?? [], [data]);
+  const hiddenCount = useMemo(() => allCards.filter((c) => hidden.has(cardKey(c))).length, [allCards, hidden]);
+  const everything = useMemo(
+    () => (isOwnProfile && showHidden ? allCards : allCards.filter((c) => !hidden.has(cardKey(c)))),
+    [allCards, hidden, isOwnProfile, showHidden],
+  );
   const created = useMemo(() => everything.filter((c) => c.isCreator), [everything]);
   const collected = useMemo(() => everything.filter((c) => !c.isCreator), [everything]);
   const sets = data?.sets ?? [];
@@ -268,6 +279,16 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
           ))}
         </View>
       ) : null}
+
+      {isOwnProfile && hiddenCount > 0 ? (
+        <Pressable onPress={() => setShowHidden((v) => !v)} hitSlop={8} accessibilityRole="button" style={styles.removedToggle} testID="hidden-cards-toggle">
+          <Text style={styles.removedToggleText}>
+            {showHidden
+              ? t("cards.hideRemoved", { defaultValue: "Hide removed cards" })
+              : t("cards.showRemoved", { count: hiddenCount, value: formatCount(hiddenCount), defaultValue: "Show {{value}} removed" })}
+          </Text>
+        </Pressable>
+      ) : null}
     </>
   );
 
@@ -287,7 +308,7 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
     }
     const card = item.card;
     return (
-      <View style={styles.cell}>
+      <View style={[styles.cell, hidden.has(cardKey(card)) && { opacity: 0.5 }]}>
         <Pressable onPress={() => (isOwnProfile ? setActing(card) : openPost(card.tokenId))} accessibilityRole="button" testID={isOwnProfile ? "own-card" : undefined}>
           <TradingCard {...card} count={card.balance} />
         </Pressable>
@@ -342,6 +363,8 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
           onList={canWallet ? (c) => { setActing(null); sell(c); } : undefined}
           onTransfer={(c) => { setActing(null); send(c); }}
           onOpenPost={(id) => { setActing(null); openPost(id); }}
+          hidden={!!acting && hidden.has(cardKey(acting))}
+          onToggleHidden={(c, hide) => { setActing(null); void setHidden(c, hide); }}
         />
       )}
       {!isOwnProfile && (
@@ -352,6 +375,8 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
 };
 
 const styles = StyleSheet.create({
+  removedToggle: { alignSelf: "flex-start", marginBottom: 12 },
+  removedToggleText: { color: "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "500" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 12 },
   pad: { paddingHorizontal: 16, paddingTop: 16 },
   grid: { padding: 16, paddingBottom: 80, gap: 12 },
