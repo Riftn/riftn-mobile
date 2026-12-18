@@ -2,40 +2,66 @@ import React, { useCallback, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, BackHandler, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
-import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
-import { useAppTheme } from "../../context/ThemeContext";
-import { useAuthActions } from "../../context/AuthContext";
+import { DarkRoomProvider } from "../../context/ThemeContext";
+import { useAuthActions, useUser } from "../../context/AuthContext";
 import { liveStreamRows, liveStreamsQuery } from "../../hooks/useLiveStreams";
-import { scrollerRooms } from "../../libs/live-shorts";
+import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
+import { isAuthorBlocked, useBlockedAuthorsVersion } from "../../libs/blocked-authors";
+import { swipeRooms } from "../../libs/live-swipe-rooms";
+import { getAvatarUrl } from "../../libs/misc";
+import { useFeedPlaybackAllowed } from "../../libs/visualActivity";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { TAB_BAR_PILL_HEIGHT } from "../../navigation/tabBarLayout";
+import Avatar from "../common/Avatar";
+import LiveLoadingPoster from "../LiveViewer/LiveLoadingPoster";
 import Icon from "../ui/Icon";
-import LiveShortSlide from "./LiveShortSlide";
+
+type Room = { streamId: string; tokenId?: number; poster?: string };
+
+export function ScrollerRoom({ room, active, height, preview, onClose }: {
+  room: Room; active: boolean; height: number; preview?: boolean; onClose: () => void;
+}) {
+  const allowed = useFeedPlaybackAllowed();
+  // Only the visible room owns a decoder and a chat connection. The first
+  // swipe reveals its controls without restarting the stream.
+  const playing = useSettledAutoplay(allowed && active, room.streamId, 120);
+  const Player: typeof import("../VideoPlayer/LiveStreamPlayer").default | null =
+    playing ? require("../VideoPlayer/LiveStreamPlayer").default : null;
+  return (
+    <View className="dark-surface" style={{ height, backgroundColor: "#000" }}>
+      {Player ? (
+        <DarkRoomProvider>
+          <Player key={room.streamId} streamId={room.streamId} tokenId={room.tokenId}
+            poster={room.poster} onCloseRoom={onClose} roomPreview={preview} />
+        </DarkRoomProvider>
+      ) : <LiveLoadingPoster uri={room.poster} />}
+    </View>
+  );
+}
 
 export default function ScrollerLive({ active, onClose }: { active: boolean; onClose: () => void }) {
   const { t } = useTranslation();
-  const { colors } = useAppTheme();
+  const user = useUser();
+  const avatar = user?.avatarImageUrl || user?.avatarUrl;
   const { requireAuth } = useAuthActions();
   const navigation = useNavigation<any>();
   const [height, setHeight] = useState(0);
   const [index, setIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const offset = useRef(0);
-  const query = useQuery({ ...liveStreamsQuery, enabled: active, refetchOnMount: "always" });
-  const rooms = useMemo(() => scrollerRooms(liveStreamRows(query.data)), [query.data]);
-  const list = useRef<FlatList<(typeof rooms)[number]>>(null);
-  const half = height / 2;
-  // Android chooses the next snap point after finger release. A long first
-  // drag can already be past the half step, so end the list at that room
-  // until scrolling settles. A second touch also handles a drag with no fling.
+  const query = useQuery({ ...liveStreamsQuery, enabled: active, refetchOnMount: "always", refetchInterval: active ? 60_000 : false });
+  const blockedVersion = useBlockedAuthorsVersion();
+  const rooms = useMemo(() => swipeRooms(liveStreamRows(query.data), isAuthorBlocked), [query.data, blockedVersion]);
+  const list = useRef<FlatList<Room>>(null);
+  const intro = Math.min(height / 2, Math.max(168, Math.round(height * 0.26)));
   const visibleRooms = useMemo(() => expanded ? rooms : rooms.slice(0, 1), [expanded, rooms]);
-  const stops = useMemo(() => [0, ...visibleRooms.map((_, i) => half + height * i)], [half, height, visibleRooms]);
+  const stops = useMemo(() => [0, ...visibleRooms.map((_, i) => intro + height * i)], [intro, height, visibleRooms]);
   const settle = (y: number) => {
     if (y <= 1) setExpanded(false);
-    else if (y >= half - 1) setExpanded(true);
+    else if (y >= intro - 1) setExpanded(true);
   };
-
+  const discover = t("nav.groups.discover") + " " + t("feed.live").toUpperCase();
   useFocusEffect(useCallback(() => {
     const back = BackHandler.addEventListener("hardwareBackPress", () => { onClose(); return true; });
     return () => back.remove();
@@ -46,67 +72,73 @@ export default function ScrollerLive({ active, onClose }: { active: boolean; onC
       const next = e.nativeEvent.layout.height;
       if (next !== height) { setHeight(next); setIndex(0); setExpanded(false); offset.current = 0; }
     }}>
-      {height > 0 && <FlatList
+      {height > 0 && <FlatList<Room>
         key={height}
         ref={list}
         data={visibleRooms}
         extraData={active}
-        keyExtractor={room => room.id}
+        keyExtractor={room => room.streamId}
         showsVerticalScrollIndicator={false}
         snapToOffsets={stops}
         disableIntervalMomentum
         decelerationRate="fast"
         initialNumToRender={2}
         windowSize={5}
-        getItemLayout={(_, i) => ({ index: i, length: height, offset: half + height * i })}
+        getItemLayout={(_, i) => ({ index: i, length: height, offset: intro + height * i })}
         onScroll={e => {
           offset.current = e.nativeEvent.contentOffset.y;
-          setIndex(Math.max(0, Math.min(visibleRooms.length - 1, Math.floor(offset.current / height))));
+          setIndex(Math.max(0, Math.round((offset.current - intro) / height)));
         }}
         onTouchStart={() => settle(offset.current)}
+        onScrollEndDrag={e => settle(e.nativeEvent.contentOffset.y)}
         onMomentumScrollEnd={e => settle(e.nativeEvent.contentOffset.y)}
         scrollEventThrottle={32}
         ListHeaderComponent={
-          <LinearGradient colors={["#09090b", "#25171e", "#101013"]} style={[s.center, { height: half }]}>
-            {half >= 216 && <View style={s.halo}>
-              <Icon name="Radio" color="#ff4164" size={40} />
-            </View>}
-            <Pressable accessibilityRole="button" style={[s.go, { backgroundColor: colors.accent }]}
+          <View style={[s.intro, { height: intro }]}>
+            <Text accessibilityRole="header" numberOfLines={1} style={s.heading}>{discover}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel={t("upload.goLive")} style={s.go}
               onPress={() => requireAuth(() => navigation.navigate(ScreenNames.Upload, { live: true }))}>
-              <Icon name="Plus" size={21} color="#000" />
-              <Text style={s.label}>{t("upload.goLive")}</Text>
+              <View>
+                <Avatar uri={avatar ? getAvatarUrl(avatar, 120) : undefined} size={56} radius={28} name={user?.username} />
+                <View style={s.camera}><Icon name="Video" size={12} color="#fff" /></View>
+              </View>
+              <Text numberOfLines={1} style={s.label}>{t("upload.goLive")}</Text>
             </Pressable>
-            {!!rooms.length && half >= 150 && <Pressable accessibilityRole="button" accessibilityLabel={rooms[0].title || (rooms[0].replay ? t("stageCover.replay") : t("liveShorts.live"))}
-              style={s.down} onPress={() => list.current?.scrollToOffset({ offset: half, animated: true })}>
-              <Icon name="ChevronDown" size={22} color="#fff" />
+            {!!rooms.length && <Pressable accessibilityRole="button" accessibilityLabel={t("liveShorts.live")} style={s.handle}
+              onPress={() => list.current?.scrollToOffset({ offset: intro, animated: true })}>
+              <View style={s.grip}><Icon name="ChevronUp" size={17} color="#bbb" /></View>
             </Pressable>}
-          </LinearGradient>
+            <Pressable accessibilityRole="button" accessibilityLabel={t("common.close")} onPress={onClose} style={s.close}>
+              <Icon name="X" size={24} color="#fff" />
+            </Pressable>
+          </View>
         }
-        ListEmptyComponent={<View style={[s.center, { height: half }]}>
-          {query.isFetching ? <ActivityIndicator color={colors.accent} /> :
+        ListEmptyComponent={<View style={[s.center, { height: height - intro }]}>
+          {query.isFetching ? <ActivityIndicator color="#fff" /> :
             <Pressable accessibilityRole="button" onPress={() => void query.refetch()} style={s.center}>
               <Text style={s.empty}>{query.isError ? t("common.retry") : t("live.noLiveStreams")}</Text>
               <Icon name="RefreshCw" size={20} color="#fff" />
             </Pressable>}
         </View>}
         renderItem={({ item, index: i }) => (
-          <LiveShortSlide slide={item} height={height} isActive={active && i === index} />
+          <ScrollerRoom room={item} height={height} active={active && i === Math.min(index, visibleRooms.length - 1)}
+            preview={!expanded} onClose={onClose} />
         )}
       />}
-      <Pressable accessibilityRole="button" accessibilityLabel={t("common.close")} onPress={onClose} style={s.back}>
-        <Icon name="ArrowLeft" size={23} color="#fff" />
-      </Pressable>
     </View>
   );
 }
 
 const s = StyleSheet.create({
   root: { flex: 1, marginBottom: TAB_BAR_PILL_HEIGHT, backgroundColor: "#000" },
-  center: { alignItems: "center", justifyContent: "center", gap: 16 },
-  halo: { width: 76, height: 76, borderRadius: 38, backgroundColor: "#ff41641a", borderWidth: 1, borderColor: "#ff416438", alignItems: "center", justifyContent: "center" },
-  go: { minHeight: 48, paddingHorizontal: 36, borderRadius: 12, flexDirection: "row", alignItems: "center", gap: 10 },
-  label: { fontWeight: "700", fontSize: 17, color: "#000" },
-  empty: { fontSize: 16, color: "#fff" },
-  back: { position: "absolute", top: 8, left: 10, width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: "#0006" },
-  down: { position: "absolute", bottom: 0, width: 56, height: 44, alignItems: "center", justifyContent: "center" },
+  center: { alignItems: "center", justifyContent: "center", gap: 14 },
+  intro: { backgroundColor: "#000", paddingHorizontal: 12 },
+  heading: { color: "#fff", fontSize: 17, fontWeight: "700", textAlign: "center", lineHeight: 44, marginHorizontal: 44 },
+  go: { alignSelf: "flex-start", alignItems: "center", gap: 9, paddingTop: 10, width: 88 },
+  camera: { position: "absolute", bottom: -2, right: -2, width: 21, height: 21, borderRadius: 11, borderWidth: 2, borderColor: "#000", backgroundColor: "#ff1765", alignItems: "center", justifyContent: "center" },
+  label: { fontWeight: "500", fontSize: 13, color: "#fff" },
+  empty: { fontSize: 15, color: "#ccc" },
+  close: { position: "absolute", top: 0, right: 6, width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  handle: { position: "absolute", bottom: 0, alignSelf: "center", width: 76, height: 44, alignItems: "center", justifyContent: "center" },
+  grip: { backgroundColor: "#222", width: 64, height: 19, borderRadius: 10, alignItems: "center", justifyContent: "center" },
 });
