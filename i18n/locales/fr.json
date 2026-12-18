@@ -2427,11 +2427,11 @@
     "colourful": "Coloré",
     "immersive": "Immersif",
     "minimal": "Minimal",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pixels Cosmiques",
     "hazy": "Nuits Brumeuses",
     "swarms": "Essaims",
     "lavalamp": "Lampe à lave",
-    "winter": "Winter Drops",
+    "winter": "Gouttes d'hiver",
     "war": "Guerre",
     "osaka": "Osaka",
     "jungle": "Jungle",
@@ -5727,6 +5727,8 @@
     "requestSeeIt": "Voir dans Construire"
   },
   "comments": {
+    "daysAgo_one": "{{count}} jour avant",
+    "daysAgo_other": "{{count}} jours avant",
     "attachUploadFailed": "Impossible de joindre ce fichier. Vérifie ta connexion et réessaie.",
     "reportComment": "Signaler un commentaire",
     "reportCommentTitle": "Signaler ce commentaire",
@@ -6791,6 +6793,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 heures",
+      "h12": "12 heures",
+      "d1": "1 jour",
+      "d2": "2 jours",
+      "w1": "1 semaine"
+    },
     "integrity": {
       "totalBudget": "Budget total",
       "reputationNotice": "La réputation soutient cette prime. Le poster paie le travail accepté directement ; le paiement est enregistré après que le transfert soit confirmé.",
@@ -12575,6 +12584,34 @@
       "total": "Afficher le nombre total de pages"
     },
     "elements": {
+      "category": {
+        "shapes": "Formes",
+        "lines": "Lignes",
+        "arrows": "Flèches",
+        "frames": "Cadres",
+        "bubbles": "Bulles de dialogue",
+        "badges": "Badges",
+        "stickers": "Autocollants"
+      },
+      "preset": {
+        "rectangle": "Rectangle",
+        "circle": "Cercle",
+        "triangle": "Triangle",
+        "diamond": "Losange",
+        "polygon": "Polygone",
+        "star": "Étoile",
+        "heart": "Cœur",
+        "cross": "Croix",
+        "line": "Ligne",
+        "connector": "Connecteur",
+        "arrow": "Flèche",
+        "frame": "Cadre",
+        "speechBubble": "Bulle de dialogue",
+        "burst": "Éclat",
+        "seal": "Sceau",
+        "ribbon": "Ruban",
+        "sticker": "Autocollant"
+      },
       "find": "Trouver les éléments enregistrés",
       "hint": "Enregistrez jusqu'à 20 sélections de texte et de vecteur réutilisables pour ce compte sur cet appareil. Les groupes, la mise en forme et le placement relatif des pages sont conservés. Les photos et les vidéos restent dans leurs designs originaux.",
       "insert": "Insérer un élément",
@@ -22179,5 +22216,13 @@
     "wholeBookPrice": "Livre entier",
     "you": "Vous",
     "yourBook": "Votre livre"
+  },
+  "hiddenAccounts": {
+    "title": "Masqués, bloqués et pas intéressé",
+    "desc": "Les personnes que vous avez masquées ou bloquées, et celles dont vous voyez moins de publications",
+    "notInterested": "Pas intéressé",
+    "notInterestedHint": "Vous voyez moins de publications de ces personnes. Elles n'en sont jamais informées.",
+    "notInterestedEmpty": "Personne pour l'instant.",
+    "showAgain": "Afficher à nouveau"
   }
 }

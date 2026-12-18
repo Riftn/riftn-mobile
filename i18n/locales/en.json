@@ -5898,6 +5898,8 @@
     "requestSeeIt": "See it on Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
     "attachUploadFailed": "Couldn't attach that file. Check your connection and try again.",
     "attachAudioFile": "Audio file",
     "attachMedia": "Attach a photo, video or audio",
@@ -6980,6 +6982,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 hours",
+      "h12": "12 hours",
+      "d1": "1 day",
+      "d2": "2 days",
+      "w1": "1 week"
+    },
     "integrity": {
       "totalBudget": "Total budget",
       "reputationNotice": "Reputation backs this bounty. The poster pays accepted work directly; payment is recorded after the transfer confirms.",
@@ -13251,6 +13260,34 @@
       "total": "Show total pages"
     },
     "elements": {
+      "category": {
+        "shapes": "Shapes",
+        "lines": "Lines",
+        "arrows": "Arrows",
+        "frames": "Frames",
+        "bubbles": "Speech bubbles",
+        "badges": "Badges",
+        "stickers": "Stickers"
+      },
+      "preset": {
+        "rectangle": "Rectangle",
+        "circle": "Circle",
+        "triangle": "Triangle",
+        "diamond": "Diamond",
+        "polygon": "Polygon",
+        "star": "Star",
+        "heart": "Heart",
+        "cross": "Cross",
+        "line": "Line",
+        "connector": "Connector",
+        "arrow": "Arrow",
+        "frame": "Frame",
+        "speechBubble": "Speech bubble",
+        "burst": "Burst",
+        "seal": "Seal",
+        "ribbon": "Ribbon",
+        "sticker": "Sticker"
+      },
       "find": "Find saved elements",
       "hint": "Save up to 20 reusable text and vector selections for this account on this device. Groups, formatting, and relative page placement are kept. Photos and video stay in their original designs.",
       "insert": "Insert element",
@@ -22167,5 +22204,13 @@
     "wholeBookPrice": "Whole book",
     "you": "You",
     "yourBook": "Your book"
+  },
+  "hiddenAccounts": {
+    "title": "Muted, blocked and not interested",
+    "desc": "People you've muted or blocked, and those you see fewer posts from",
+    "notInterested": "Not interested",
+    "notInterestedHint": "You see fewer posts from these people. They are never told.",
+    "notInterestedEmpty": "Nobody here yet.",
+    "showAgain": "Show again"
   }
 }

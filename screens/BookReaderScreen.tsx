@@ -366,6 +366,7 @@ export default function BookReaderScreen() {
               </Text>
               {ch.access === "early" ? (
                 <KitButton
+                  fit
                   label={tx("unlockChapter", { n: formatCount(ch.price || book.earlyPrice) })}
                   onPress={() => setUnlock({ book, chapterNo: no, chapterTitle: ch.title, freeAt: ch.freeAt })}
                   style={{ alignSelf: "stretch", marginTop: 12 }}
@@ -373,6 +374,7 @@ export default function BookReaderScreen() {
               ) : null}
               {book.bookPrice ? (
                 <KitButton
+                  fit
                   variant={ch.access === "early" ? "quiet" : "primary"}
                   label={tx("buyWhole", { n: formatCount(book.bookPrice) })}
                   onPress={() => setUnlock({ book, chapterNo: 0 })}
@@ -490,7 +492,7 @@ export default function BookReaderScreen() {
         </View>
         <View style={styles.settingRow}>
           <Text style={[styles.settingLabel, { flex: 1 }]}>{tx("font")}</Text>
-          <View style={{ flexDirection: "row", gap: 6 }}>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: 6, flexShrink: 1 }}>
             {(["serif", "sans", "easy"] as FontKey[]).map((f) => (
               <BookChip
                 key={f}
@@ -566,7 +568,7 @@ function MenuRow({ icon, label, onPress }: { icon: "PenLine" | "MessageCircle" |
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [{ flexBasis: "47%", flexGrow: 1, opacity: pressed ? 0.8 : 1 }]}>
       <View style={[styles.menuRow, { backgroundColor: c.chipBg, borderColor: c.hairline }]}>
         <Icon name={icon} size={16} color={BOOK_INK} />
-        <Text numberOfLines={1} style={{ color: BOOK_INK, fontSize: 14, fontWeight: "600" }}>{label}</Text>
+        <Text numberOfLines={1} style={{ color: BOOK_INK, fontSize: 14, fontWeight: "600", flexShrink: 1 }}>{label}</Text>
       </View>
     </Pressable>
   );
@@ -595,6 +597,7 @@ function EndCard({ no, isLast, title, nextTitle, nextLocked, ink, muted, onNext,
       {isLast ? <Text style={{ color: ink, fontFamily: SERIF, fontSize: 17, fontWeight: "600", textAlign: "center", marginTop: 4 }}>{tx("finishedBook", { title })}</Text> : null}
       {!isLast ? (
         <KitButton
+          fit
           label={`${tx("nextChapter")}${nextTitle ? ` · ${nextTitle}` : ""}`}
           icon={nextLocked ? <Icon name="Lock" size={16} color={c.primaryInk} /> : undefined}
           onPress={onNext}
@@ -603,11 +606,11 @@ function EndCard({ no, isLast, title, nextTitle, nextLocked, ink, muted, onNext,
       ) : null}
       <View style={styles.endGrid}>
         {onPrev ? (
-          <KitButton variant="quiet" style={styles.endCell} label={tx("prevChapter")} icon={<Icon name="ChevronLeft" size={16} color={BOOK_INK} />} onPress={onPrev} />
+          <KitButton fit variant="quiet" style={styles.endCell} label={tx("prevChapter")} icon={<Icon name="ChevronLeft" size={16} color={BOOK_INK} />} onPress={onPrev} />
         ) : null}
-        <KitButton variant="quiet" style={styles.endCell} label={tx("backToBook")} onPress={onBook} />
-        <KitButton variant="quiet" style={styles.endCell} label={tx("recapSoFar")} icon={<Icon name="MessageCircle" size={16} color={BOOK_INK} />} onPress={onAsk} />
-        <KitButton variant="quiet" style={styles.endCell} label={tx("share")} icon={<Icon name="Share2" size={16} color={BOOK_INK} />} onPress={onShare} />
+        <KitButton fit variant="quiet" style={styles.endCell} label={tx("backToBook")} onPress={onBook} />
+        <KitButton fit variant="quiet" style={styles.endCell} label={tx("recapSoFar")} icon={<Icon name="MessageCircle" size={16} color={BOOK_INK} />} onPress={onAsk} />
+        <KitButton fit variant="quiet" style={styles.endCell} label={tx("share")} icon={<Icon name="Share2" size={16} color={BOOK_INK} />} onPress={onShare} />
       </View>
     </View>
   );
@@ -656,6 +659,7 @@ function NoteSheet({ target, onClose, onSaveNew, onUpdate, onRecolor, onDelete }
           </Pressable>
         ) : null}
         <KitButton
+          fit
           label={tx("save")}
           style={{ flex: 1 }}
           onPress={() => { if (target?.h) onUpdate(target.h, note.trim()); else if (target?.pick) onSaveNew(note.trim(), target.pick); }}
@@ -780,12 +784,14 @@ function QuoteSheet({ text, book, slug, no, onClose }: { text: string | null; bo
           </KeepDarkScope>
           <View style={{ flexDirection: "row", gap: 8, marginTop: 12 }}>
             <KitButton
+              fit
               variant="quiet"
               label={tx("copy")}
               style={{ flex: 1 }}
               onPress={async () => { try { await Clipboard.setStringAsync(body); toastSuccess(tx("quoteCopied")); } catch { toastError(tx("errGeneric")); } }}
             />
             <KitButton
+              fit
               label={tx("shareQuote")}
               style={{ flex: 1 }}
               onPress={() => { Share.share({ message: body, url }).catch(() => undefined); }}

@@ -1,15 +1,11 @@
-import { useTranslation as _useCopy } from 'react-i18next';
 import React, { startTransition, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import FeedCard from "../Home/FeedCard";
-import { useServedAds } from "../../hooks/useAdServing";
 import { getUnifiedFeed, type UnifiedFeedItem } from "../../services/feed.unified.service";
-import { getNFT } from "../../services/nft.service";
-import SponsoredAdCard from "./SponsoredAdCard";
 import { useAppTheme } from "../../context/ThemeContext";
-import { MINIMAL_INSET, MINIMAL_TAB_LINE } from "../../theme/minimal";
+import { MINIMAL_TAB_LINE } from "../../theme/minimal";
 import {
   ProfileFeedOriginContext,
   profileFeedParams,
@@ -47,26 +43,10 @@ interface PostDetailContinuationProps {
   drawGate?: DrawGate;
 }
 
-/** Ad first, then an explicitly paginated continuation of recent posts. */
+/** An explicitly paginated continuation of recent posts (no ad on post pages). */
 function PostDetailContinuation({ currentPostId, profileFeed, loadMoreSignal, drawGate = ALWAYS_OPEN }: PostDetailContinuationProps) {
-  const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { isMinimal } = useAppTheme();
-  const { data: servedAds = [], isLoading: servedAdLoading } = useServedAds("related", { count: 1 });
-  const servedAd = servedAds[0] ?? null;
-
-  const { data: houseAdResponse, isLoading: houseAdLoading } = useQuery({
-    queryKey: ["post-detail-house-ad", HOUSE_AD_POST_ID],
-    queryFn: () => getNFT(HOUSE_AD_POST_ID),
-    staleTime: 30 * 60 * 1000,
-    enabled: !servedAd,
-  });
-
-  const houseAd = useMemo(() => {
-    const response = houseAdResponse as any;
-    return (response?.result ?? response ?? null) as UnifiedFeedItem | null;
-  }, [houseAdResponse]);
-
   // A post that turns out not to be in the profile list (a pinned post from
   // another creator, say) falls back to the latest posts.
   const [profileMiss, setProfileMiss] = useState(false);
@@ -152,35 +132,7 @@ function PostDetailContinuation({ currentPostId, profileFeed, loadMoreSignal, dr
   return (
     <ProfileFeedOriginContext.Provider value={feedSource}>
     <View className="pt-5">
-      {/* Minimal: no side padding here — the ad lays itself out as a full-width
-          feed row with its own 16pt text inset, like a minimal FeedCard. */}
-      <View className={isMinimal ? undefined : "px-4"}>
-        {fromProfile ? null : servedAd ? (
-          <SponsoredAdCard ad={servedAd} />
-        ) : houseAd ? (
-          <View className={isMinimal ? undefined : "rounded-2xl border border-theme-neutrals-700 bg-theme-neutrals-800/50 p-3"}>
-            <View
-              className="mb-2 flex-row items-center justify-between"
-              style={isMinimal ? { paddingHorizontal: MINIMAL_INSET } : undefined}
-            >
-              <Text className="text-xs text-theme-neutrals-400">{t("ads.sponsored")}</Text>
-              <View className="rounded bg-yellow-500 px-1.5 py-0.5">
-                <Text className="text-xs font-bold text-black">{_copy("copy.c7bf4bbdbcd8", { defaultValue: "AD" })}</Text>
-              </View>
-            </View>
-            <FeedCard item={houseAd} isAutoplayActive={false} />
-          </View>
-        ) : servedAdLoading || houseAdLoading ? (
-          <View
-            className="h-48 items-center justify-center rounded-2xl bg-theme-neutrals-800/50"
-            style={isMinimal ? { backgroundColor: "rgba(255,255,255,0.04)" } : undefined}
-          >
-            <ActivityIndicator color="#A1A1AA" />
-          </View>
-        ) : null}
-      </View>
-
-      <Text className="px-4 pb-1 pt-7 text-sm font-semibold text-theme-neutrals-100">
+      <Text className="px-4 pb-1 pt-2 text-sm font-semibold text-theme-neutrals-100">
         {t("ads.morePosts")}
       </Text>
 

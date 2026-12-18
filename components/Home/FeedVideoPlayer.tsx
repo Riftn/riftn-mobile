@@ -1568,7 +1568,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
       icons.push({ name: "Gift", size: 24 });
       lines.push(
         bountyAmount > 0
-          ? t("copy.217ab5b17ca4", { defaultValue: "{{value1}} {{value2}} bounty", value1: formatCompactNumber(bountyAmount), value2: ppvTokenLabel(bountyCurrency) })
+          ? t("copy.217ab5b17ca4", { defaultValue: "{{value1}} {{value2}} bounty", value1: formatCompactNumber(bountyAmount), value2: ppvTokenLabel(bountyCurrency, bountyAmount) })
           : t("copy.a3f2c40a6812", { defaultValue: "Earn rewards by engaging" }),
       );
     }
@@ -1745,7 +1745,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
             resizeMode="contain"
           />
           <Text style={styles.bountyPillText}>
-            {formatCompactNumber(bountyAmount)} <TokenWord symbol={bountyCurrency} />
+            {formatCompactNumber(bountyAmount)} <TokenWord symbol={bountyCurrency} count={bountyAmount} />
           </Text>
         </TouchableOpacity>
       )}
@@ -1924,7 +1924,13 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
           tokenId={tokenId}
           positionMs={captionPosMs}
           controlsVisible={splitControls || showControls}
-          bottomOffset={(splitControls ? stripHeight + 16 : showControls ? 56 : 16) + (bleed?.bottomInset ?? 0)}
+          bottomOffset={Math.max(
+            (splitControls ? stripHeight + 16 : showControls ? 56 : 16) + (bleed?.bottomInset ?? 0),
+            // A letterboxed picture: on its own lower edge, not in the bars.
+            videoFit === "contain" && measuredAspect && measuredAspect > 0
+              ? (splitControls ? stripHeight : 0) + Math.max(0, (pictureHeight - Math.min(pictureHeight, frameWidth / measuredAspect)) / 2) + 12
+              : 0,
+          )}
           player={player}
           isPlaying={isPlaying}
           hideButton={bareControls}
@@ -1984,7 +1990,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
               <Text style={{ fontSize: 54, lineHeight: 64 }}>{reactionMeta(tapAnimReaction).emoji}</Text>
             ) : (
               <Icon
-                name={tapAnimReaction === "love" ? "Heart" : "ThumbsUp"}
+                name="Heart"
                 size={tapAnimReaction === "love" ? 72 : 64}
                 color={tapAnimReaction === "love" ? "#F43F5E" : "#0EA5E9"}
                 fill={tapAnimReaction === "love" ? "#F43F5E" : "#0EA5E9"}

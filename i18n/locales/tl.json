@@ -3478,11 +3478,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimal",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmikong Pixel",
     "hazy": "Mahamog na Gabi",
     "swarms": "Mga kuyog",
     "lavalamp": "Lava lamp",
-    "winter": "Winter Drops",
+    "winter": "Patak ng Taglamig",
     "war": "Digmaan",
     "osaka": "Osaka",
     "jungle": "Gubat",
@@ -6488,6 +6488,8 @@
     "requestSeeIt": "Tingnan ito sa Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} araw na ang nakalipas",
+    "daysAgo_other": "{{count}} araw na ang nakalipas",
     "attachUploadFailed": "Hindi ma-attach ang file na iyan. Tingnan ang iyong koneksyon at subukan ulit.",
     "reportComment": "Mag - ulat ng komento",
     "reportCommentTitle": "Iulat ang komentong ito",
@@ -7488,6 +7490,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 oras",
+      "h12": "12 oras",
+      "d1": "1 araw",
+      "d2": "2 araw",
+      "w1": "1 linggo"
+    },
     "integrity": {
       "totalBudget": "Kabuuang budget",
       "reputationNotice": "Sinusuportahan ng reputasyon ang bounty na ito. Ang poster ay nagbabayad ng tinatanggap na trabaho nang direkta; ang pagbabayad ay naitala pagkatapos na makumpirma ang paglipat.",
@@ -12669,6 +12678,34 @@
       "total": "Ipakita ang kabuuang mga pahina"
     },
     "elements": {
+      "category": {
+        "shapes": "Mga hugis",
+        "lines": "Mga linya",
+        "arrows": "Mga arrow",
+        "frames": "Mga frame",
+        "bubbles": "Mga speech bubble",
+        "badges": "Mga badge",
+        "stickers": "Mga sticker"
+      },
+      "preset": {
+        "rectangle": "Parihaba",
+        "circle": "Bilog",
+        "triangle": "Tatsulok",
+        "diamond": "Diyamante",
+        "polygon": "Polygon",
+        "star": "Bituin",
+        "heart": "Puso",
+        "cross": "Ekis",
+        "line": "Linya",
+        "connector": "Connector",
+        "arrow": "Arrow",
+        "frame": "Frame",
+        "speechBubble": "Speech bubble",
+        "burst": "Pagsabog",
+        "seal": "Selyo",
+        "ribbon": "Laso",
+        "sticker": "Sticker"
+      },
       "find": "Maghanap ng mga naka - save na elemento",
       "hint": "I - save ang hanggang sa 20 magagamit muli na mga seleksyon ng teksto at vector para sa account na ito sa device na ito. Ang mga grupo, pag - format, at kamag - anak na paglalagay ng pahina ay pinananatili. Ang mga larawan at video ay mananatili sa kanilang orihinal na mga disenyo.",
       "insert": "Maglagay ng elemento",
@@ -17590,5 +17627,13 @@
     "seePost": "Tingnan ang post",
     "ok": "OK",
     "assistantPrompt": "Binoto para alisin ang post ko sa home feed. Paano ako makakagawa ng mas magandang content?"
+  },
+  "hiddenAccounts": {
+    "title": "Naka-mute, naka-block at hindi interesado",
+    "desc": "Mga taong mina-mute o bina-block mo, at mga taong mas kaunti ang post na nakikita mo",
+    "notInterested": "Hindi interesado",
+    "notInterestedHint": "Mas kaunti ang post na nakikita mo mula sa mga taong ito. Hindi sila kailanman sinasabihan.",
+    "notInterestedEmpty": "Wala pang tao rito.",
+    "showAgain": "Ipakita ulit"
   }
 }

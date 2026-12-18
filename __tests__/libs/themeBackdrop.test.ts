@@ -20,4 +20,21 @@ describe("theme backdrop hold", () => {
     expect(fn).toHaveBeenCalledTimes(2);
     off();
   });
+
+  it("keeps a longer hold when a shorter one (a page transition) comes in", () => {
+    setThemeBackdropVisible(true);
+    jest.advanceTimersByTime(5000);
+    expect(isThemeBackdropVisible()).toBe(true);
+    holdThemeBackdrop();
+    jest.advanceTimersByTime(200);
+    holdThemeBackdrop(600);
+    jest.advanceTimersByTime(900);
+    expect(isThemeBackdropVisible()).toBe(false);
+    jest.advanceTimersByTime(500);
+    expect(isThemeBackdropVisible()).toBe(true);
+    holdThemeBackdrop(600);
+    expect(isThemeBackdropVisible()).toBe(false);
+    jest.advanceTimersByTime(650);
+    expect(isThemeBackdropVisible()).toBe(true);
+  });
 });

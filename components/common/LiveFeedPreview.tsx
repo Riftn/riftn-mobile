@@ -24,6 +24,7 @@ import SmartImage from "./SmartImage";
 import Icon from "../ui/Icon";
 import { MediaControlIcon as BareIcon } from "./MediaControlGlyph";
 import { sharedLivePlayerHolders, useSharedLivePlayer } from "../../libs/sharedLivePlayer";
+import { pendingLiveSource } from "../../libs/live-source";
 import { liveMiniOwnsPlayer, subscribeLiveMini } from "../../libs/live-mini";
 import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
 import { useStreamPresence } from '../../hooks/useStreamPresence';
@@ -82,7 +83,7 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
   const { t } = useTranslation();
   // Shared with the live viewer: opening the post takes this same player
   // over, so the stream carries on instead of reconnecting from a spinner.
-  const player = useSharedLivePlayer(url)!;
+  const player = useSharedLivePlayer(url, undefined, broadcastPaused)!;
   useEffect(() => {
     if (!onReplayAspect) return;
     let active = true;
@@ -133,7 +134,7 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
   };
 
   useEffect(() => {
-    if (!playbackAllowed || inMini) return;
+    if (!playbackAllowed || inMini || broadcastPaused) return;
     if (!focused) {
       // Another screen is on top. If it is the live viewer it now owns this
       // player and must be left alone; if nothing else holds it, stop it
@@ -154,12 +155,20 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
       setSoundOn(false);
       player.staysActiveInBackground = false;
       player.showNowPlayingNotification = false;
+      const restoring = pendingLiveSource(player);
+      if (restoring) {
+        let cancelled = false;
+        void restoring.then(() => {
+          if (!cancelled && !visualActivity.isCallBusy() && visualActivity.isFeedPlaybackAllowed() && !liveMiniOwnsPlayer(url)) player.play();
+        }).catch(() => {});
+        return () => { cancelled = true; };
+      }
       player.play();
     } catch {
       // The player is released with the view; a play() on a torn-down one
       // throws rather than returning, and there is nothing to recover.
     }
-  }, [player, focused, url, playbackAllowed, inMini]);
+  }, [player, focused, url, playbackAllowed, inMini, broadcastPaused]);
 
   return (
     <View style={StyleSheet.absoluteFill}>

@@ -6,7 +6,8 @@ import { tokenLabel } from '../libs/token-label';
  * Native port of the web WorkPostPage (/work/post). Same three steps, same
  * fields, same validation gates and the same escrow disclaimer copy.
  *
- * `deadline` is sent as a YYYY-MM-DD string, matching web's <input type="date">.
+ * `deadline` is sent as a YYYY-MM-DD string, matching web's <input type="date">,
+ * or as a full ISO time when one of the quick presets (6h to 1 week) is picked.
  */
 import React, { useCallback, useMemo, useState } from "react";
 import {
@@ -64,6 +65,15 @@ const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, 
   </View>
 );
 
+/** Quick deadline picks, in hours from the moment the bounty is posted. */
+const DEADLINE_PRESETS: Array<{ hours: number; labelKey: string }> = [
+  { hours: 6, labelKey: "work.deadlinePresets.h6" },
+  { hours: 12, labelKey: "work.deadlinePresets.h12" },
+  { hours: 24, labelKey: "work.deadlinePresets.d1" },
+  { hours: 48, labelKey: "work.deadlinePresets.d2" },
+  { hours: 168, labelKey: "work.deadlinePresets.w1" },
+];
+
 /** Local YYYY-MM-DD, matching what web's date input submits. */
 function toISODate(d: Date): string {
   const m = `${d.getMonth() + 1}`.padStart(2, "0");
@@ -93,6 +103,9 @@ export default function WorkPostScreen() {
   const [pricePerUnit, setPricePerUnit] = useSurfaceDraft("screens/WorkPostScreen.tsx:pricePerUnit", "");
   const [maxUnits, setMaxUnits] = useSurfaceDraft("screens/WorkPostScreen.tsx:maxUnits", "");
   const [deadline, setDeadline] = useState("");
+  // Hours picked from a preset chip. The exact time is fixed at submit, so a
+  // form left open for a while still gets the full window.
+  const [deadlineHours, setDeadlineHours] = useState<number | null>(null);
   const [showDatePicker, setShowDatePicker] = useState(false);
 
   const priceNum = Number(pricePerUnit) || 0;
@@ -102,7 +115,10 @@ export default function WorkPostScreen() {
 
   const onDateChange = useCallback((_e: DateTimePickerEvent, selected?: Date) => {
     setShowDatePicker(Platform.OS === "ios");
-    if (selected) setDeadline(toISODate(selected));
+    if (selected) {
+      setDeadlineHours(null);
+      setDeadline(toISODate(selected));
+    }
   }, []);
 
   const handleSubmit = useCallback(async () => {
@@ -120,7 +136,9 @@ export default function WorkPostScreen() {
         currency,
         price_per_unit: priceNum,
         max_units: jobType === "contract" ? 1 : unitsNum,
-        deadline: deadline || undefined,
+        deadline: deadlineHours
+          ? new Date(Date.now() + deadlineHours * 3600000).toISOString()
+          : deadline || undefined,
       });
       // Replace so Back from the new job returns to the board, not the form.
       navigation.replace(ScreenNames.WorkJobDetail, { jobId: job.id, job });
@@ -140,6 +158,7 @@ export default function WorkPostScreen() {
     priceNum,
     unitsNum,
     deadline,
+    deadlineHours,
   ]);
 
   return (
@@ -329,6 +348,32 @@ export default function WorkPostScreen() {
               )}
 
               <Field label={t("work.fields.deadlineOptional")}>
+                <View style={[styles.chipWrap, { marginBottom: 8 }]}>
+                  {DEADLINE_PRESETS.map((p) => {
+                    const active = deadlineHours === p.hours;
+                    return (
+                      <Pressable
+                        key={p.hours}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: active }}
+                        onPress={() => {
+                          if (active) {
+                            setDeadlineHours(null);
+                            setDeadline("");
+                            return;
+                          }
+                          setDeadlineHours(p.hours);
+                          setDeadline(toISODate(new Date(Date.now() + p.hours * 3600000)));
+                        }}
+                        style={[styles.chip, active && styles.chipActive]}
+                      >
+                        <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                          {t(p.labelKey)}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
                 <Pressable onPress={() => setShowDatePicker(true)} style={styles.input}>
                   <Text style={{ color: deadline ? "#FFFFFF" : "#8B8D90", fontSize: 14 }}>
                     {deadline || t("work.fields.pickDate")}
@@ -336,7 +381,10 @@ export default function WorkPostScreen() {
                 </Pressable>
                 {deadline.length > 0 && (
                   <Pressable
-                    onPress={() => setDeadline("")}
+                    onPress={() => {
+                      setDeadlineHours(null);
+                      setDeadline("");
+                    }}
                     hitSlop={16}
                     accessibilityRole="button"
                     accessibilityLabel={t("work.fields.clearDeadline")}

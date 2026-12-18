@@ -1,5 +1,5 @@
 export const LIVE_REACTION_EMOJI = {
-  LIKE: '👍', HEART: '❤️', CELEBRATE: '🎉', SUPPORT: '✊', LAUGH: '😂',
+  LIKE: '❤️', HEART: '❤️', CELEBRATE: '🎉', SUPPORT: '✊', LAUGH: '😂',
   HOT: '🔥', HUNDRED: '💯', SAD: '😢', CRY: '😭', POO: '💩', DISLIKE: '👎',
 } as const;
 export type LiveReactionType = keyof typeof LIVE_REACTION_EMOJI;

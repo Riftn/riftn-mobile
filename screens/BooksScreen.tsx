@@ -128,9 +128,9 @@ export default function BooksScreen() {
   const coverRow = (title: string, books: Book[], more?: () => void) => (books.length ? (
     <View style={styles.section}>
       <View style={styles.rowHead}>
-        <Text style={styles.sectionLabel}>{title}</Text>
+        <Text numberOfLines={1} style={[styles.sectionLabel, { flexShrink: 1 }]}>{title}</Text>
         {more ? (
-          <Pressable onPress={more} hitSlop={8} accessibilityRole="button">
+          <Pressable onPress={more} hitSlop={8} accessibilityRole="button" style={{ flexShrink: 0, marginLeft: 12 }}>
             <Text style={styles.seeAll}>{tx("seeAll")}</Text>
           </Pressable>
         ) : null}

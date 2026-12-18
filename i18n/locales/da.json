@@ -3458,11 +3458,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimal",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmiske pixels",
     "hazy": "Disede nætter",
     "swarms": "Swarms",
     "lavalamp": "Lavalampe",
-    "winter": "Winter Drops",
+    "winter": "Vinterdråber",
     "war": "Krig",
     "osaka": "Osaka",
     "jungle": "Jungle",
@@ -6426,6 +6426,8 @@
     "requestSeeIt": "Se det på Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dag siden",
+    "daysAgo_other": "{{count}} dage siden",
     "attachUploadFailed": "Filen kunne ikke vedhæftes. Tjek din forbindelse, og prøv igen.",
     "reportComment": "Indberet kommentar",
     "reportCommentTitle": "Indberet denne kommentar",
@@ -7426,6 +7428,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 timer",
+      "h12": "12 timer",
+      "d1": "1 dag",
+      "d2": "2 dage",
+      "w1": "1 uge"
+    },
     "integrity": {
       "totalBudget": "Samlet budget",
       "reputationNotice": "Reputation understøtter denne bounty. Posterbetaler arbejdet direkte; betalingen registreres efter overførslen bekræftes.",
@@ -12481,6 +12490,34 @@
       "total": "Vis totale sider"
     },
     "elements": {
+      "category": {
+        "shapes": "Former",
+        "lines": "Linjer",
+        "arrows": "Pile",
+        "frames": "Rammer",
+        "bubbles": "Talebobler",
+        "badges": "Badges",
+        "stickers": "Klistermærker"
+      },
+      "preset": {
+        "rectangle": "Rektangel",
+        "circle": "Cirkel",
+        "triangle": "Trekant",
+        "diamond": "Rombe",
+        "polygon": "Polygon",
+        "star": "Stjerne",
+        "heart": "Hjerte",
+        "cross": "Kryds",
+        "line": "Linje",
+        "connector": "Forbinder",
+        "arrow": "Pil",
+        "frame": "Ramme",
+        "speechBubble": "Taleboble",
+        "burst": "Eksplosion",
+        "seal": "Segl",
+        "ribbon": "Bånd",
+        "sticker": "Klistermærke"
+      },
       "find": "Find gemte elementer",
       "hint": "Gem op til 20 genbrugelige tekst- og vektorelementer til denne konto på dette enhed. Grupper, formatering og relativ sideplacering bevares. Billeder og videoer forbliver i deres oprindelige designs.",
       "insert": "Indsæt element",
@@ -17544,5 +17581,13 @@
     "seePost": "Se opslag",
     "ok": "OK",
     "assistantPrompt": "Mit opslag blev stemt væk fra hjemmefeedet. Hvordan kan jeg lave bedre indhold?"
+  },
+  "hiddenAccounts": {
+    "title": "Lydløse, blokerede og ikke interesseret",
+    "desc": "Personer, du har gjort lydløse eller blokeret, og dem, du ser færre opslag fra",
+    "notInterested": "Ikke interesseret",
+    "notInterestedHint": "Du ser færre opslag fra disse personer. De får det aldrig at vide.",
+    "notInterestedEmpty": "Ingen her endnu.",
+    "showAgain": "Vis igen"
   }
 }

@@ -13,6 +13,7 @@ import { useAuthActions, useAuthState } from "../context/AuthContext";
 import { TabBarHideProvider } from "../context/TabBarHideContext";
 import { homeTabEvents } from "../libs/eventBus";
 import { useEdgeToEdgeMedia } from "../libs/edgeToEdgeMedia";
+import { useFreeBottomEdgeWhileFocused } from "../libs/bottomEdgeFree";
 import { perfMark } from "../libs/perfTrace";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { setTabPeekAwake, SLIDING_TAB_BACK, subscribeTabPeekAwake, tabPeekAwake, tabPeekReveal } from "./tabPeek";
@@ -25,9 +26,22 @@ function HomePeekReveal({ children }: { children: React.ReactNode }) {
   return <Animated.View style={[{ flex: 1 }, style]}>{children}</Animated.View>;
 }
 
+/** Home runs under the system buttons while it is focused (libs/bottomEdgeFree). */
+function FreeBottomEdge({ navigation }: { navigation: any }) {
+  useFreeBottomEdgeWhileFocused(navigation);
+  return null;
+}
+
 function withTabScreenBoundary(args: ScreenLayoutArgs<any, any, any, any>) {
   const scene = withScreenBoundary(args);
-  if (Platform.OS === 'android') return <AndroidTabScene>{scene}</AndroidTabScene>;
+  if (Platform.OS === 'android') {
+    return (
+      <AndroidTabScene>
+        {args.route.name === ScreenNames.Home ? <FreeBottomEdge navigation={args.navigation} /> : null}
+        {scene}
+      </AndroidTabScene>
+    );
+  }
   return args.route.name === ScreenNames.Home ? <HomePeekReveal>{scene}</HomePeekReveal> : scene;
 }
 

@@ -3446,11 +3446,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Tsotra",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Piksely Kosmika",
     "hazy": "Alina Manjavozavo",
     "swarms": "Swarms",
     "lavalamp": "Jiro lava",
-    "winter": "Winter Drops",
+    "winter": "Rano Mitete Ririnina",
     "war": "Ady",
     "osaka": "Osaka",
     "jungle": "Ala",
@@ -6445,6 +6445,8 @@
     "requestSeeIt": "Jereo ao amin'ny Manangana"
   },
   "comments": {
+    "daysAgo_one": "{{count}} day lasa izay",
+    "daysAgo_other": "{{count}} days lasa izay",
     "attachUploadFailed": "Tsy voapiraka ilay rakitra. Hamarino ny fifandraisanao ary andramo indray.",
     "reportComment": "Tatitra momba ny tatitra",
     "reportCommentTitle": "Tatitra ity fanehoan-kevitra ity",
@@ -7445,6 +7447,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 ora",
+      "h12": "12 ora",
+      "d1": "1 andro",
+      "d2": "2 andro",
+      "w1": "1 herinandro"
+    },
     "integrity": {
       "totalBudget": "Tetibola totaly",
       "reputationNotice": "Io andraikitra io dia miantoka ny faniriana tsara. Ny peta-drindrina dia mandoa ny asa azo ekena mivantana; Ny fandoavam-bola dia voarakitra aorian'ny fanamafisana ny famindrana.",
@@ -12568,6 +12577,34 @@
       "total": "Asehoy ny pejy rehetra"
     },
     "elements": {
+      "category": {
+        "shapes": "Bika",
+        "lines": "Tsipika",
+        "arrows": "Zana tsipìka",
+        "frames": "Sokitra",
+        "bubbles": "Balaonina resaka",
+        "badges": "Mari-pamantarana",
+        "stickers": "Takelaka"
+      },
+      "preset": {
+        "rectangle": "Efa-joro mahitsy",
+        "circle": "Faribolana",
+        "triangle": "Telozoro",
+        "diamond": "Diamondra",
+        "polygon": "Maro zoro",
+        "star": "Kintana",
+        "heart": "Fo",
+        "cross": "Lakroa",
+        "line": "Tsipika",
+        "connector": "Mpampitohy",
+        "arrow": "Zana tsipìka",
+        "frame": "Sokitra",
+        "speechBubble": "Balaonina resaka",
+        "burst": "Fipoahana",
+        "seal": "Tombo-kase",
+        "ribbon": "Kofehy",
+        "sticker": "Takelaka"
+      },
       "find": "Hitady singantaharo voaraikitra",
       "hint": "Tehirizo hatramin'ny 20 azo ampiasaina ny lahatsoratra sy ny vector voafantina ho an'ity tantara ity amin'ity fitaovana ity. Mitahiry ny vondrona, ny fandrafetana sy ny fametrahana ny pejy havany. Ny horonantsary sy ny sary dia mitoetra ao amin'ny efitranony voalohany.",
       "insert": "Hampiditra singantaharo",
@@ -17489,5 +17526,13 @@
     "seePost": "Jereo ny lahatsoratra",
     "ok": "OK",
     "assistantPrompt": "Nesorina teo amin’ny pejy fandraisana ny lahatsoratro. Ahoana no hamoronako votoaty tsara kokoa?"
+  },
+  "hiddenAccounts": {
+    "title": "Nampanginina, voasakana ary tsy liana",
+    "desc": "Olona nampangininao na nosakananao, sy ireo izay vitsy kokoa ny lahatsorany hitanao",
+    "notInterested": "Tsy liana",
+    "notInterestedHint": "Vitsy kokoa ny lahatsoratra hitanao avy amin'ireo olona ireo. Tsy lazaina amin'izy ireo mihitsy izany.",
+    "notInterestedEmpty": "Mbola tsy misy olona eto.",
+    "showAgain": "Asehoy indray"
   }
 }

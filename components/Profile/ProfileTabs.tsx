@@ -206,7 +206,7 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
     return [
       home,
       ...rest,
-      { key: "likes", title: t("profile.tabLikes"), icon: "ThumbsUp" },
+      { key: "likes", title: t("profile.tabLikes"), icon: "Heart" },
       { key: "dislikes", title: t("profile.tabDislikes"), icon: "ThumbsDown" },
       { key: "drafts", title: t("profile.tabDrafts", { defaultValue: "Drafts" }), icon: "Pencil" },
       { key: "scheduled", title: t("profile.tabScheduled", { defaultValue: "Scheduled" }), icon: "Clock" },

@@ -12,8 +12,6 @@ export function ShortsPhotoPager({ images, width, pagerGesture, galleryKey = '' 
   const { t } = useTranslation();
   const [index, setIndex] = useState(() => Math.min(galleryIndex(galleryKey), images.length - 1));
   useEffect(() => { if (galleryKey) rememberGalleryIndex(galleryKey, index); }, [galleryKey, index]);
-  // Tall photos fill the screen; wide and square ones fit whole on the plain backdrop.
-  const [tall, setTall] = useState<Record<string, boolean>>({});
   const url = images[index];
   const pan = useMemo(() => Gesture.Pan()
     .enabled(images.length > 1)
@@ -28,9 +26,11 @@ export function ShortsPhotoPager({ images, width, pagerGesture, galleryKey = '' 
     }), [images.length, width, pagerGesture]);
   return <GestureDetector gesture={pan}>
     <View style={StyleSheet.absoluteFill}>
-      <Image source={url} style={StyleSheet.absoluteFill} contentFit={tall[url] ? 'cover' : 'contain'}
-        onLoad={event => { const { width: w, height: h } = event.source;
-          if (w && h) setTall(value => value[url] === h > w ? value : { ...value, [url]: h > w }); }}
+      {/* Every photo shows whole, never cropped: its own blurred copy fills
+          the screen around it, whatever its shape. */}
+      <Image source={url} style={[StyleSheet.absoluteFill, { opacity: 0.6 }]} contentFit="cover" blurRadius={40}
+        transition={0} accessible={false} pointerEvents="none" />
+      <Image source={url} style={StyleSheet.absoluteFill} contentFit="contain"
         accessibilityLabel={`${t('dm.photo')} ${index + 1} / ${images.length}`} accessible
         accessibilityActions={[{ name: 'increment', label: t('dex.next') }, { name: 'decrement', label: t('dex.previous') }]}
         onAccessibilityAction={event => setIndex(current => Math.max(0, Math.min(images.length - 1,

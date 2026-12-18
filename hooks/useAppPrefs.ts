@@ -303,7 +303,7 @@ function init() {
         postHeart: true,
         doubleTapReaction: (() => {
           const stored = asReaction(get('doubleTapReaction'));
-          return stored && isPositiveReaction(stored) ? stored : DEFAULT_APP_PREFS.doubleTapReaction;
+          return stored && stored !== 'like' && isPositiveReaction(stored) ? stored : DEFAULT_APP_PREFS.doubleTapReaction;
         })(),
         navBarColour: get('navBarColour') === 'gold' ? 'gold' : get('navBarColour') === 'badge' ? 'badge' : 'theme',
         navShrink: parseBool(get('navShrink'), DEFAULT_APP_PREFS.navShrink),

@@ -3525,11 +3525,11 @@
     "colourful": "Đầy màu sắc",
     "immersive": "Immersive",
     "minimal": "Tối giản",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Điểm ảnh Vũ trụ",
     "hazy": "Đêm mờ sương",
     "swarms": "Swarms",
     "lavalamp": "Đèn dung nham",
-    "winter": "Winter Drops",
+    "winter": "Giọt Mùa Đông",
     "war": "Chiến tranh",
     "osaka": "Osaka",
     "jungle": "Rừng rậm",
@@ -6497,6 +6497,8 @@
     "requestSeeIt": "Xem trên Xây dựng"
   },
   "comments": {
+    "daysAgo_one": "{{count}} ngày trước",
+    "daysAgo_other": "{{count}} ngày trước",
     "attachUploadFailed": "Không thể đính kèm tệp đó. Hãy kiểm tra kết nối và thử lại.",
     "reportComment": "Báo cáo bình luận",
     "reportCommentTitle": "Báo cáo nhận xét này",
@@ -7497,6 +7499,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 giờ",
+      "h12": "12 giờ",
+      "d1": "1 ngày",
+      "d2": "2 ngày",
+      "w1": "1 tuần"
+    },
     "integrity": {
       "totalBudget": "Tổng ngân sách",
       "reputationNotice": "Tài khoản uy tín này hỗ trợ khoản thưởng. Người đăng bài trả tiền cho công việc được chấp nhận trực tiếp; khoản thanh toán được ghi nhận sau khi xác nhận chuyển tiền.",
@@ -12657,6 +12666,34 @@
       "total": "Hiển thị tổng số trang"
     },
     "elements": {
+      "category": {
+        "shapes": "Hình dạng",
+        "lines": "Đường kẻ",
+        "arrows": "Mũi tên",
+        "frames": "Khung",
+        "bubbles": "Bong bóng thoại",
+        "badges": "Huy hiệu",
+        "stickers": "Nhãn dán"
+      },
+      "preset": {
+        "rectangle": "Hình chữ nhật",
+        "circle": "Hình tròn",
+        "triangle": "Hình tam giác",
+        "diamond": "Hình thoi",
+        "polygon": "Đa giác",
+        "star": "Ngôi sao",
+        "heart": "Trái tim",
+        "cross": "Dấu chéo",
+        "line": "Đường kẻ",
+        "connector": "Đường nối",
+        "arrow": "Mũi tên",
+        "frame": "Khung",
+        "speechBubble": "Bong bóng thoại",
+        "burst": "Vụ nổ",
+        "seal": "Con dấu",
+        "ribbon": "Ruy băng",
+        "sticker": "Nhãn dán"
+      },
       "find": "Tìm các thành phần đã lưu",
       "hint": "Lưu tối đa 20 lựa chọn văn bản và vectơ có thể tái sử dụng cho tài khoản này trên thiết bị này. Các nhóm, định dạng và vị trí trang tương đối được giữ lại. Ảnh và video vẫn giữ nguyên thiết kế ban đầu.",
       "insert": "Chèn phần tử",
@@ -17514,5 +17551,13 @@
     "seePost": "Xem bài đăng",
     "ok": "Được",
     "assistantPrompt": "Bài đăng của tôi đã bị loại khỏi bảng tin trang chủ. Làm thế nào để tôi tạo nội dung tốt hơn?"
+  },
+  "hiddenAccounts": {
+    "title": "Đã tắt tiếng, đã chặn và không quan tâm",
+    "desc": "Những người bạn đã tắt tiếng hoặc chặn, và những người bạn ít thấy bài đăng hơn",
+    "notInterested": "Không quan tâm",
+    "notInterestedHint": "Bạn sẽ thấy ít bài đăng hơn từ những người này. Họ không bao giờ được thông báo.",
+    "notInterestedEmpty": "Chưa có ai ở đây.",
+    "showAgain": "Hiển thị lại"
   }
 }

@@ -6422,6 +6422,8 @@
     "requestSeeIt": "在构建中查看"
   },
   "comments": {
+    "daysAgo_one": "{{count}} 天前",
+    "daysAgo_other": "{{count}} 天前",
     "attachUploadFailed": "无法附加该文件。请检查网络连接后重试。",
     "rowA11yLabel": "{{name}}, {{time}}: {{text}}",
     "reportComment": "举报评论",
@@ -7422,6 +7424,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 小时",
+      "h12": "12 小时",
+      "d1": "1 天",
+      "d2": "2 天",
+      "w1": "1 周"
+    },
     "integrity": {
       "totalBudget": "总预算",
       "reputationNotice": "声誉背书本赏金。发起者直接支付接受的工作；支付记录在转账确认后记录。",
@@ -12524,6 +12533,34 @@
       "total": "显示总页数"
     },
     "elements": {
+      "category": {
+        "shapes": "形状",
+        "lines": "线条",
+        "arrows": "箭头",
+        "frames": "边框",
+        "bubbles": "对话气泡",
+        "badges": "徽章",
+        "stickers": "贴纸"
+      },
+      "preset": {
+        "rectangle": "矩形",
+        "circle": "圆形",
+        "triangle": "三角形",
+        "diamond": "菱形",
+        "polygon": "多边形",
+        "star": "星形",
+        "heart": "心形",
+        "cross": "十字",
+        "line": "线条",
+        "connector": "连接线",
+        "arrow": "箭头",
+        "frame": "边框",
+        "speechBubble": "对话气泡",
+        "burst": "爆炸",
+        "seal": "印章",
+        "ribbon": "丝带",
+        "sticker": "贴纸"
+      },
       "find": "查找保存的元素",
       "hint": "为这个设备上的这个账户保存最多20个可重复使用的文本和矢量选择。保留分组、格式和相对页码位置。照片和视频保持原始设计。",
       "insert": "插入元素",
@@ -17570,5 +17607,13 @@
     "donePlan": "已安排 {{count}} 条。查看「已安排」",
     "doneSpacingOn": "「帖子间隔」已开启",
     "doneSpacingOff": "「帖子间隔」已关闭"
+  },
+  "hiddenAccounts": {
+    "title": "已静音、已屏蔽和不感兴趣",
+    "desc": "你静音或屏蔽的人，以及你少看其帖子的人",
+    "notInterested": "不感兴趣",
+    "notInterestedHint": "你会少看到这些人的帖子。他们不会收到通知。",
+    "notInterestedEmpty": "这里还没有人。",
+    "showAgain": "重新显示"
   }
 }

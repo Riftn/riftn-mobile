@@ -3456,11 +3456,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimalistlik",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmilised pikslid",
     "hazy": "Udused ööd",
     "swarms": "Parved",
     "lavalamp": "Laavalamp",
-    "winter": "Winter Drops",
+    "winter": "Talvetilgad",
     "war": "Sõda",
     "osaka": "Osaka",
     "jungle": "Džungel",
@@ -6422,6 +6422,8 @@
     "requestSeeIt": "Vaadake seda Buildis"
   },
   "comments": {
+    "daysAgo_one": "{{count}} päeva tagasi",
+    "daysAgo_other": "{{count}} päeva tagasi",
     "attachUploadFailed": "Faili ei õnnestunud lisada. Kontrolli ühendust ja proovi uuesti.",
     "reportComment": "Teata kommentaarist",
     "reportCommentTitle": "Teata sellest kommentaarist",
@@ -7422,6 +7424,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 tundi",
+      "h12": "12 tundi",
+      "d1": "1 päev",
+      "d2": "2 päeva",
+      "w1": "1 nädal"
+    },
     "integrity": {
       "totalBudget": "Kogueelarve",
       "reputationNotice": "Reputatsioon toetab seda bountyt. Postija makstab tööd võltsijale otse; makse registreeritakse pärast ülekande kinnitusi.",
@@ -12477,6 +12486,34 @@
       "total": "Kuva lehekülgi kokku"
     },
     "elements": {
+      "category": {
+        "shapes": "Kujundid",
+        "lines": "Jooned",
+        "arrows": "Nooled",
+        "frames": "Raamid",
+        "bubbles": "Jutumullid",
+        "badges": "Märgid",
+        "stickers": "Kleebised"
+      },
+      "preset": {
+        "rectangle": "Ristkülik",
+        "circle": "Ring",
+        "triangle": "Kolmnurk",
+        "diamond": "Romb",
+        "polygon": "Hulknurk",
+        "star": "Täht",
+        "heart": "Süda",
+        "cross": "Rist",
+        "line": "Joon",
+        "connector": "Ühendaja",
+        "arrow": "Nool",
+        "frame": "Raam",
+        "speechBubble": "Jutumull",
+        "burst": "Plahvatus",
+        "seal": "Pitser",
+        "ribbon": "Pael",
+        "sticker": "Kleebis"
+      },
       "find": "Leia salvestatud elemendid",
       "hint": "Salvesta selles seadmes selle konto jaoks kuni 20 korduvkasutatavat teksti- ja vektorivalikut. Rühmad, vormindamine ja suhteline lehe paigutus säilitatakse. Fotod ja videod on algupärases kujunduses.",
       "insert": "Sisesta element",
@@ -17540,5 +17577,13 @@
     "seePost": "Vaata postitust",
     "ok": "OK",
     "assistantPrompt": "Minu postitus hääletati avalehe voost maha. Kuidas saan paremat sisu luua?"
+  },
+  "hiddenAccounts": {
+    "title": "Vaigistatud, blokeeritud ja ei huvita",
+    "desc": "Inimesed, kelle oled vaigistanud või blokeerinud, ja need, kelle postitusi näed vähem",
+    "notInterested": "Ei huvita",
+    "notInterestedHint": "Näed nende inimeste postitusi vähem. Neile ei öelda seda kunagi.",
+    "notInterestedEmpty": "Siin pole veel kedagi.",
+    "showAgain": "Näita uuesti"
   }
 }
