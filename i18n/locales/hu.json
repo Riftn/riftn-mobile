@@ -3484,11 +3484,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimalista",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kozmikus pixelek",
     "hazy": "Ködös éjszakák",
     "swarms": "Rajok",
     "lavalamp": "Lávalámpa",
-    "winter": "Winter Drops",
+    "winter": "Téli cseppek",
     "war": "Háború",
     "osaka": "Oszaka",
     "jungle": "Dzsungel",
@@ -6452,6 +6452,8 @@
     "requestSeeIt": "Lásd a Builden"
   },
   "comments": {
+    "daysAgo_one": "{{count}} napja",
+    "daysAgo_other": "{{count}} napja",
     "attachUploadFailed": "Nem sikerült csatolni a fájlt. Ellenőrizd a kapcsolatot, és próbáld újra.",
     "reportComment": "Megjegyzés jelentése",
     "reportCommentTitle": "Hozzászólás jelentése",
@@ -7452,6 +7454,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 óra",
+      "h12": "12 óra",
+      "d1": "1 nap",
+      "d2": "2 nap",
+      "w1": "1 hét"
+    },
     "integrity": {
       "totalBudget": "Teljes keret",
       "reputationNotice": "A hírnév alátámasztja ezt a bónusz összeget. A poszter fizeti a munkáért elfogadott munkát; a fizetés a megerősítés után kerül rögzítésre.",
@@ -12506,6 +12515,34 @@
       "total": "Megjelenítse az összes oldalt"
     },
     "elements": {
+      "category": {
+        "shapes": "Alakzatok",
+        "lines": "Vonalak",
+        "arrows": "Nyilak",
+        "frames": "Keretek",
+        "bubbles": "Szövegbuborékok",
+        "badges": "Jelvények",
+        "stickers": "Matricák"
+      },
+      "preset": {
+        "rectangle": "Téglalap",
+        "circle": "Kör",
+        "triangle": "Háromszög",
+        "diamond": "Rombusz",
+        "polygon": "Sokszög",
+        "star": "Csillag",
+        "heart": "Szív",
+        "cross": "Kereszt",
+        "line": "Vonal",
+        "connector": "Összekötő",
+        "arrow": "Nyíl",
+        "frame": "Keret",
+        "speechBubble": "Szövegbuborék",
+        "burst": "Robbanás",
+        "seal": "Pecsét",
+        "ribbon": "Szalag",
+        "sticker": "Matrica"
+      },
       "find": "Találja meg a mentett elemeket",
       "hint": "Mentse fel az összes 20 újrahasznosítható szöveg- és vektorválasztást ezen a számítógépen ezen a fiókon. Csoportok, formázás és relatív oldalszámok megmaradnak. Fényképek és videók eredeti tervezésükben maradnak.",
       "insert": "Elemet beszúr",
@@ -17543,5 +17580,13 @@
     "seePost": "Lásd a bejegyzést",
     "ok": "Rendben",
     "assistantPrompt": "A bejegyzésemet leszavazták a főoldali hírfolyamról. Hogyan készíthetnék jobb tartalmat?"
+  },
+  "hiddenAccounts": {
+    "title": "Némított, letiltott és nem érdekel",
+    "desc": "Akiket némítottál vagy letiltottál, és akiktől kevesebb bejegyzést látsz",
+    "notInterested": "Nem érdekel",
+    "notInterestedHint": "Kevesebb bejegyzést látsz ezektől az emberektől. Ők erről soha nem értesülnek.",
+    "notInterestedEmpty": "Még nincs itt senki.",
+    "showAgain": "Újra mutasd"
   }
 }

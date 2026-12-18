@@ -16,7 +16,12 @@ export const NAV_PILL_SHADOW = Platform.select({
 /** The navigation material shared by the bottom bar and home header pill. */
 export default function NavPillSurface({ borderRadius, opaque = false }: { borderRadius?: number; opaque?: boolean } = {}) {
   // Written dark; System Light turns it around as it renders (libs/jsx/tone.js).
-  const { isMinimal, skin, isLight } = useAppTheme();
+  const { isMinimal, skin, isLight, theme } = useAppTheme();
+  if (theme === "immersive" || theme === "scroller") {
+    return <View pointerEvents="none" style={[StyleSheet.absoluteFill, {
+      backgroundColor: isLight ? "#FFFFFF" : theme === "scroller" ? "#000000" : "#0f0f0f",
+    }]} />;
+  }
   const glass = !isMinimal && !opaque;
   // System Light's frost (FrostedPill) carries its own hairline rim.
   const lightFrost = isLight && glass && !skin;

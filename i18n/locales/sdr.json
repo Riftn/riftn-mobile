@@ -3056,10 +3056,10 @@
     "showOnline": "Nga u shfaq kur jam online",
     "showOnlineDesc": "Mensen die je een bericht sturen, zien een groen stipje naast je naam terwijl je Riftn gebruikt",
     "immersive": "Immersive",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "ब्रह्मांड पिक्सेल",
     "hazy": "Hazy Nights",
     "swarms": "Swarms",
-    "winter": "Winter Drops",
+    "winter": "जाड़ा कर बूंद",
     "war": "War",
     "osaka": "Osaka",
     "jungle": "Jungle",
@@ -5981,6 +5981,8 @@
     "optionPickOne": "एगो जवाब चुना"
   },
   "comments": {
+    "daysAgo_one": "{{count}} din pahile",
+    "daysAgo_other": "{{count}} din pahile",
     "attachUploadFailed": "वह फ़ाइल अटैच नहीं हो सकी। अपना कनेक्शन जाँचें और फिर से कोशिश करें।",
     "showAll": "Nang show ko tanan nga mga komento",
     "kidsOnlyThread": "ई पोस्ट बच्चन के लिए छै। सिर्फ किड्स मोड ई पर कमेंट कर सकत छै।",
@@ -6981,6 +6983,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "६ घंटा",
+      "h12": "१२ घंटा",
+      "d1": "१ दिन",
+      "d2": "२ दिन",
+      "w1": "१ हफ्ता"
+    },
     "integrity": {
       "reputationNotice": "Reputation backs this bounty. The poster pays accepted work directly; payment is recorded after the transfer confirms.",
       "payOnApproval": "Paid directly after approval",
@@ -11538,6 +11547,34 @@
       "numberPreview": "पेज नंबर कर झलक"
     },
     "elements": {
+      "category": {
+        "shapes": "आकार",
+        "lines": "रेखा मन",
+        "arrows": "तीर",
+        "frames": "फ्रेम",
+        "bubbles": "बात कर बुलबुला",
+        "badges": "बैज",
+        "stickers": "स्टिकर"
+      },
+      "preset": {
+        "rectangle": "आयत",
+        "circle": "गोला",
+        "triangle": "त्रिभुज",
+        "diamond": "हीरा",
+        "polygon": "बहुभुज",
+        "star": "तारा",
+        "heart": "दिल",
+        "cross": "क्रॉस",
+        "line": "रेखा",
+        "connector": "कनेक्टर",
+        "arrow": "तीर",
+        "frame": "फ्रेम",
+        "speechBubble": "बात कर बुलबुला",
+        "burst": "धमाका",
+        "seal": "मोहर",
+        "ribbon": "रिबन",
+        "sticker": "स्टिकर"
+      },
       "insert": "Element insert kare",
       "keepProportions": "I'm ready to translate. What is the text to be translated to Sadri?",
       "find": "Saved elements khoje",
@@ -17409,5 +17446,13 @@
     "unavailable": "ई बोल अब नइ मिलत।",
     "credit": "@{{author}} के बोल",
     "allow": "दोसर मन के ए बोल से AI गाना बनाय अउ पोस्ट करे के इजाजत देव, अउ तोहर नाम श्रेय मं देवेक।"
+  },
+  "hiddenAccounts": {
+    "title": "म्यूट, ब्लॉक और रुचि नहीं",
+    "desc": "जिन्हें आपने म्यूट या ब्लॉक किया, और जिनकी पोस्ट आप कम देखते हैं",
+    "notInterested": "रुचि नहीं",
+    "notInterestedHint": "आप इन लोगों की पोस्ट कम देखते हैं। उन्हें कभी नहीं बताया जाता।",
+    "notInterestedEmpty": "अभी यहाँ कोई नहीं है।",
+    "showAgain": "फिर से दिखाएँ"
   }
 }

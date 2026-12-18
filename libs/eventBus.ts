@@ -46,12 +46,20 @@ export const promptFeedEvents = {
 };
 
 let visibleHomeTab = "all";
+const homeTabListeners = new Set<() => void>();
 
 /** HomeScreen stays mounted under the tab navigator and reports which feed tab is on screen. */
 export const homeTabEvents = {
   /** HomeScreen reports the tab on screen so the + button can open the composer on Livestream from Live. */
   setVisibleTab(tab: string): void {
+    if (visibleHomeTab === tab) return;
     visibleHomeTab = tab;
+    homeTabListeners.forEach(listener => listener());
+  },
+
+  subscribe(listener: () => void) {
+    homeTabListeners.add(listener);
+    return () => { homeTabListeners.delete(listener); };
   },
 
   visibleTab(): string {

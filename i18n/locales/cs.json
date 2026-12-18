@@ -3478,11 +3478,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimalistický",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmické pixely",
     "hazy": "Mlhavé noci",
     "swarms": "Roje",
     "lavalamp": "Lávová lampa",
-    "winter": "Winter Drops",
+    "winter": "Zimní kapky",
     "war": "Válka",
     "osaka": "Ósaka",
     "jungle": "Džungle",
@@ -6446,6 +6446,8 @@
     "requestSeeIt": "Podívejte se na to na Buildu"
   },
   "comments": {
+    "daysAgo_one": "{{count}} den zpět",
+    "daysAgo_other": "{{count}} dní zpět",
     "attachUploadFailed": "Soubor se nepodařilo připojit. Zkontroluj připojení a zkus to znovu.",
     "reportComment": "Nahlásit komentář",
     "reportCommentTitle": "Nahlásit tento komentář",
@@ -7446,6 +7448,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 hodin",
+      "h12": "12 hodin",
+      "d1": "1 den",
+      "d2": "2 dny",
+      "w1": "1 týden"
+    },
     "integrity": {
       "totalBudget": "Celkový rozpočet",
       "reputationNotice": "Reputace podporuje tuto odměnu. Plátce platí za přijatou práci přímo; platba je zaznamenána po potvrzení převodu.",
@@ -12501,6 +12510,34 @@
       "total": "Zobrazit celkový počet stran"
     },
     "elements": {
+      "category": {
+        "shapes": "Tvary",
+        "lines": "Čáry",
+        "arrows": "Šipky",
+        "frames": "Rámečky",
+        "bubbles": "Bubliny",
+        "badges": "Odznaky",
+        "stickers": "Samolepky"
+      },
+      "preset": {
+        "rectangle": "Obdélník",
+        "circle": "Kruh",
+        "triangle": "Trojúhelník",
+        "diamond": "Kosočtverec",
+        "polygon": "Mnohoúhelník",
+        "star": "Hvězda",
+        "heart": "Srdce",
+        "cross": "Kříž",
+        "line": "Čára",
+        "connector": "Spojnice",
+        "arrow": "Šipka",
+        "frame": "Rámeček",
+        "speechBubble": "Bublina",
+        "burst": "Výbuch",
+        "seal": "Pečeť",
+        "ribbon": "Stuha",
+        "sticker": "Samolepka"
+      },
       "find": "Najít uložené prvky",
       "hint": "Ukládat až 20 reušitelné textové a vektorové výběry pro toto účet na tomto zařízení. Skupiny, formátování a relativní umístění stránky jsou zachovány. Fotografie a videa zůstávají v původních designech.",
       "insert": "Vložit prvek",
@@ -17564,5 +17601,13 @@
     "seePost": "Zobraz příspěvek",
     "ok": "OK",
     "assistantPrompt": "Můj příspěvek byl odhlasován z domovské sekce. Jak mohu vytvořit lepší obsah?"
+  },
+  "hiddenAccounts": {
+    "title": "Ztlumení, zablokovaní a nezajímá mě",
+    "desc": "Lidé, které jste ztlumili nebo zablokovali, a ti, od kterých vidíte méně příspěvků",
+    "notInterested": "Nezajímá mě",
+    "notInterestedHint": "Od těchto lidí vidíte méně příspěvků. Nikdy se to nedozví.",
+    "notInterestedEmpty": "Zatím tu nikdo není.",
+    "showAgain": "Znovu zobrazovat"
   }
 }

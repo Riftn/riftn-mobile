@@ -34,7 +34,7 @@ const HAIRLINE = "#27272A";
 
 /** The six switches web's notifications page carries, in web's order. */
 const ROWS: { key: NotificationPreferenceKey; icon: IconName; title: string; desc: string }[] = [
-  { key: "likes", icon: "ThumbsUp", title: "notifications.likes", desc: "notifications.likesDesc" },
+  { key: "likes", icon: "Heart", title: "notifications.likes", desc: "notifications.likesDesc" },
   { key: "comments", icon: "MessageSquareText", title: "notifications.comments", desc: "notifications.commentsDesc" },
   { key: "newFollowers", icon: "UserPlus", title: "notifications.follows", desc: "notifications.followsDesc" },
   { key: "tips", icon: "Gem", title: "notifications.tips", desc: "notifications.tipsDesc" },

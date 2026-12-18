@@ -212,6 +212,7 @@ import { parseFollowLists } from "../../libs/profile-privacy";
 /** System Light post bento outline: a thin, subtle grey line (web --sl-bento-line).
  *  Written as hsla so the light-tone colour pass (libs/jsx/tone.js) leaves it as is. */
 const LIGHT_BENTO_LINE = 'hsla(240,8%,5%,0.11)';
+const CF_CARD_LIP = { borderTopColor: '#6a5aa6' } as const;
 
 // Pre-measurement fallback only. The gallery measures its own box on layout
 // (handleGalleryLayout) because the true content width is the screen minus the
@@ -544,9 +545,12 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useWindowDimensions();
   const { isMinimal, skin, theme, isLight, themeChoice } = useAppTheme();
   const colourful = themeChoice === "colourful";
-  const panelShadow = colourful
-    ? "inset 0 1px 0 rgba(255,255,255,0.07), 0 6px 16px rgba(7,3,30,0.32)"
-    : undefined;
+  // Colourful's card lip: a lighter top edge on the border. It used to be an
+  // inset box shadow plus a 16 pt drop shadow on every card, which iPhone
+  // draws as a card-sized bitmap each time a card lays out, and that was most
+  // of why the feed dragged on Colourful. The drop shadow was dark on a dark
+  // page and could not be seen.
+  const panelShadow = colourful ? CF_CARD_LIP : undefined;
   // Settings > Post separator > Thin line: no bento, one line between posts,
   // and the content moves out to where the bento's edge was. Only where the
   // card would otherwise be a bento.
@@ -1853,8 +1857,9 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const firstVideoAspect = useFeedFrameAspect(`video:${tokenId ?? thumbnail}`, measuredFirstVideoAspect, isVisible, cinematicMedia && topChromeInset > 0 && isVideo && !immersive);
   const firstVideoHeaderAbove = !phoneVideoRow && cinematicMedia && topChromeInset > 0 && isVideo && firstVideoAspect >= 1;
   const chipOverMedia = cinematicMedia && contentType !== "image" && !firstVideoHeaderAbove;
-  // Match the landing video: only the first photo puts its identity below media.
-  const firstImageHeaderBelow = cinematicMedia && contentType === "image" && topChromeInset > 0;
+  // Match video ordering on phones, including image results and reposts.
+  const firstImageHeaderBelow = cinematicMedia && contentType === "image" &&
+    (topChromeInset > 0 || Math.min(SCREEN_WIDTH, SCREEN_HEIGHT) <= CINEMATIC_PHONE_MAX_WIDTH);
   // Under the capsule the first thing in the post moves down: the repost or
   // boost labels when there are any, the author otherwise. A video still runs
   // to the top of the screen; only its chip and buttons move.
@@ -2353,7 +2358,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             paddingVertical: 2,
           }}
         >
-          <Text className="text-white text-[10px] font-bold text-center">{_copy("copy.90e98b380307", { defaultValue: "Watch2Earn: " })}{formatCompactNumber(bountyAmount)} <TokenWord symbol={bountyTokenSymbol} size={10} />
+          <Text className="text-white text-[10px] font-bold text-center">{_copy("copy.90e98b380307", { defaultValue: "Watch2Earn: " })}{formatCompactNumber(bountyAmount)} <TokenWord symbol={bountyTokenSymbol} size={10} count={bountyAmount} />
           </Text>
         </View>
       )}
@@ -2432,7 +2437,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                     className="flex-row items-center gap-1 rounded-xl bg-white/10 px-2 py-1"
                   >
                     <Icon name="Gift" size={12} color="#fff" />
-                    <Text className="text-white text-xs font-medium">{formatCompactNumber(bountyAmount)} <TokenWord symbol={bountyTokenSymbol} size={12} /></Text>
+                    <Text className="text-white text-xs font-medium">{formatCompactNumber(bountyAmount)} <TokenWord symbol={bountyTokenSymbol} size={12} count={bountyAmount} /></Text>
                   </TouchableOpacity>
                 ) : undefined}
                 firstFeedPost={cinematicFeed && topChromeInset > 0}
@@ -2459,9 +2464,6 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           </View>
         ) : rawMedia;
         if (!soundtrackOnMedia || !media) return bleed(media);
-        // The badge sits beside the photo's clip, not inside it: idle it floats
-        // on the photo's corner, playing it docks as a bar under the photo.
-        const bleeds = isMinimal && !immersive && !flat && !desk;
         return bleed(
           <View>
             <View style={[{ overflow: "hidden" }, !edgeMedia && !immersive && { borderRadius: FEED_BENTO_RADIUS }]}>
@@ -2475,7 +2477,6 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               url={soundtrack!.url}
               isVisible={isVisible}
               onPlayingChange={setSoundPlaying}
-              barInset={edgeMedia ? CINEMATIC_TEXT_INSET : bleeds ? MINIMAL_TEXT_INSET : 0}
               isLight={isLight}
             />
           </View>
@@ -2713,7 +2714,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           // A live post keeps "Report content" whenever it carries its post
           // id, which is all the content report needs.
           hideReportContent={isLive && !/^\d+$/.test(String(tokenId))}
-          hideEdit={isLive}
+          hideEdit={isLive && !/^\d+$/.test(String(tokenId))}
           isAudio={isAudioPost}
           onFollowChange={handleFollowChange}
           onVisibilityChange={handleVisibilityChange}
@@ -2890,7 +2891,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             borderBottomWidth: hideDivider ? 0 : 1, borderBottomColor: isLight ? LIGHT_BENTO_LINE : 'rgba(255,255,255,0.12)',
           } : skin ? [skin.card, { padding: 12, marginVertical: 6 }, frosted && { backgroundColor: 'transparent' }] : {
             borderWidth: 1, borderColor: colourful ? '#57468d' : isLight ? LIGHT_BENTO_LINE : 'rgba(255,255,255,0.12)', borderRadius: FEED_BENTO_RADIUS,
-            boxShadow: panelShadow,
+            ...panelShadow,
             backgroundColor: colourful ? '#1d1745' : theme === 'system' ? 'transparent' : 'rgba(255,255,255,0.03)',
             padding: 12, marginVertical: 6,
           }}
@@ -3488,7 +3489,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         borderColor: colourful ? '#57468d' : isLight ? LIGHT_BENTO_LINE : 'rgba(255,255,255,0.12)',
         // Transparent also keeps the
         // control-material pass from repainting this card as a grey button.
-        boxShadow: panelShadow,
+        ...panelShadow,
         backgroundColor: colourful ? '#1d1745' : theme === 'system'
           ? 'transparent'
           : 'rgba(255,255,255,0.03)',

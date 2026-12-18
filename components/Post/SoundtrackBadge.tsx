@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { TouchableOpacity, View, Text, StyleSheet, ActivityIndicator, AppState, Animated, Easing, Platform, Linking, type GestureResponderEvent, type StyleProp, type ViewStyle } from "react-native";
+import Svg, { Circle } from "react-native-svg";
+import { AccessibilityInfo } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import IosGlassPill from "../ui/IosGlassPill";
 import { useIsFocused } from "@react-navigation/native";
@@ -18,21 +20,15 @@ interface Props {
   creator: string;
   url: string;
   isVisible?: boolean;
-  /** overlay: a glass capsule on the photo while idle; while the song plays a
-   *  solid player bar docks under the photo, so nothing covers the picture.
-   *  The parent puts the badge next to the photo, not inside its clip.
-   *  inline: the capsule alone. */
+  /** Overlay stays inside the photo in every playback state. */
   variant?: "overlay" | "inline";
-  /** Side gutter for the docked bar under edge-to-edge photos. */
-  barInset?: number;
-  /** The app is on a light theme: the docked bar takes dark ink. */
   isLight?: boolean;
   onPlayingChange?: (playing: boolean) => void;
   /** A video's song plays with the video itself: the badge only credits it. */
   withVideo?: boolean;
 }
 
-const SoundtrackBadge: React.FC<Props> = ({ title, creator, url, isVisible = true, variant = "inline", barInset = 0, isLight = false, onPlayingChange, withVideo = false }) => {
+const SoundtrackBadge: React.FC<Props> = ({ title, creator, url, isVisible = true, variant = "inline", isLight = false, onPlayingChange, withVideo = false }) => {
   const { t } = useTranslation();
   const focused = useIsFocused();
   const { session, ownsPlayer, active: ownsAudio } = usePostAudioSession(url);
@@ -235,7 +231,13 @@ const SoundtrackBadge: React.FC<Props> = ({ title, creator, url, isVisible = tru
   const name = title || t("feed.music");
   const label = `${action}: ${name}${creator ? ` — ${creator}` : ""}`;
   const onPress = (event: { stopPropagation?: () => void }) => { event.stopPropagation?.(); void toggle(); };
-  const open = playing || loading;
+  const [details, setDetails] = useState(false);
+  useEffect(() => {
+    if (variant !== "overlay") return;
+    setDetails(playing || loading);
+    const timer = setTimeout(() => setDetails(false), 2800);
+    return () => clearTimeout(timer);
+  }, [variant, playing, loading, url]);
   // Songs from outside libraries credit the artist, the licence and the song's page.
   const credit = soundCredit(url);
   // The artist and licence are credited; the library the song came from is not named on posts.
@@ -261,20 +263,15 @@ const SoundtrackBadge: React.FC<Props> = ({ title, creator, url, isVisible = tru
     );
   }
 
-  if (variant === "overlay" && open) {
+  if (variant === "overlay") {
     const ink = isLight ? "#0b0b0f" : "#fff";
     const soft = isLight ? "#41414B" : "#D0D0D8";
     return (
-      <View
-        className="dark-surface"
-        style={[styles.bar, { marginHorizontal: barInset }, isLight ? styles.barLight : styles.barDark]}
-        onStartShouldSetResponder={() => true}
-        onResponderRelease={(event) => event.stopPropagation?.()}
-      >
-        <View style={[styles.barArt, { backgroundColor: isLight ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.1)" }]}>
-          <SoundEq playing={playing} color={soft} />
-        </View>
-        <View style={styles.barMeta}>
+      <View pointerEvents="box-none" style={styles.corner}>
+        {details && <View className="dark-surface"
+          style={[styles.barMeta, isLight ? styles.barLight : styles.barDark]}
+          onStartShouldSetResponder={() => true}
+          onResponderRelease={(event) => event.stopPropagation?.()}>
           <Text style={[styles.barTitle, { color: ink }]} numberOfLines={1}>{name}</Text>
           {creditLine ? (
             <Text onPress={credit?.page ? openCredit : undefined} style={[styles.barSub, { color: soft }]} numberOfLines={1} accessibilityRole={credit?.page ? "link" : "text"}>{creditLine}</Text>
@@ -284,9 +281,16 @@ const SoundtrackBadge: React.FC<Props> = ({ title, creator, url, isVisible = tru
             <ScrubBar current={time.current} duration={time.duration} onSeek={seek} isLight={isLight} label={t("spotify.seek")} />
             <Text style={[styles.barTime, styles.barTimeEnd, { color: soft }]}>{time.duration ? clock(time.duration) : "–:––"}</Text>
           </View>
-        </View>
-        <TouchableOpacity onPress={onPress} activeOpacity={0.75} accessibilityRole="button" accessibilityLabel={label} style={[styles.barButton, { backgroundColor: ink }]}>
-          {loading ? <ActivityIndicator size="small" color={isLight ? "#fff" : "#000"} /> : <Ionicons name={playing ? "pause" : "play"} size={17} color={isLight ? "#fff" : "#000"} style={playing ? undefined : { marginLeft: 2 }} />}
+        </View>}
+        <TouchableOpacity onPress={onPress} onLongPress={() => setDetails(value => !value)}
+          activeOpacity={0.75} accessibilityRole="button" accessibilityLabel={label}
+          accessibilityState={{ busy: loading }} style={styles.hit}>
+          {loading || error ? (
+            <View style={styles.face}>{loading ? <ActivityIndicator size="small" color="#fff" /> :
+              <Ionicons name="refresh" size={18} color="#fff" />}</View>
+          ) : (
+            <PhotoBars playing={playing} fraction={time.duration ? time.current / time.duration : 0} />
+          )}
         </TouchableOpacity>
       </View>
     );
@@ -298,7 +302,7 @@ const SoundtrackBadge: React.FC<Props> = ({ title, creator, url, isVisible = tru
       activeOpacity={0.75}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={[styles.capsule, variant === "overlay" && styles.capsuleOverlay]}
+      style={styles.capsule}
     >
       <GlassFill radius={18} />
       {playing ? <SoundEq /> : error ? <Ionicons name="refresh" size={14} color="#fff" />
@@ -444,6 +448,51 @@ function ScrubBar({ current, duration, onSeek, isLight, label }: {
   );
 }
 
+export function PhotoBars({ playing, fraction = 0, accent, progress }: {
+  playing: boolean;
+  fraction?: number;
+  accent?: string;
+  progress?: Animated.Value;
+}) {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    if (!playing || !AccessibilityInfo?.isReduceMotionEnabled) return;
+    let mounted = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (mounted) setReduced(value); });
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced);
+    return () => { mounted = false; subscription.remove(); };
+  }, [playing]);
+  const beat = useBeat(playing && !reduced, 330);
+  const lengths = useMemo(() => [8, 16, 22, 12, 17].map((height, i) =>
+    beat.interpolate({ inputRange: [0, 0.5, 1], outputRange: [height / 22, i % 2 ? 0.38 : 0.8, (24 - height) / 22] })), [beat]);
+  const perimeter = 42 * Math.PI;
+  return (
+    <View testID="photo-live-bars" pointerEvents="none"
+      style={[styles.face, accent ? { backgroundColor: accent, borderRadius: 13, paddingBottom: 3 } : null]}>
+      {lengths.map((scaleY, i) => <Animated.View key={i}
+        style={{ width: 3, height: 22, borderRadius: 2, backgroundColor: accent ? "#111" : "#fff", transform: [{ scaleY }] }} />)}
+      {progress ? (
+        <View style={{ position: "absolute", bottom: 4, width: 22, height: 2, overflow: "hidden", backgroundColor: "#0003" }}>
+          <Animated.View style={{ width: 22, height: 2, backgroundColor: "#111",
+            transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [-22, 0], extrapolate: "clamp" }) }] }} />
+        </View>
+      ) : (
+        <View style={{ position: "absolute", top: -2, left: -2 }}>
+          <Svg width={44} height={44}>
+            <Circle cx={22} cy={22} r={21} fill="none" stroke="#ffffff55" strokeWidth={2} />
+            <Circle cx={22} cy={22} r={21} fill="none" stroke="#ffb28e" strokeWidth={2}
+              strokeDasharray={[perimeter, perimeter]} strokeDashoffset={perimeter * (1 - Math.min(1, Math.max(0, fraction)))}
+              rotation={-90} origin="22,22" />
+          </Svg>
+        </View>
+      )}
+      {(!playing || reduced) && <View style={styles.indicator}>
+        <Ionicons name={playing ? "pause" : "play"} color="#111" size={10} />
+      </View>}
+    </View>
+  );
+}
+
 const EQ_RANGES: [number, number][] = [[0.25, 1], [1, 0.3], [0.4, 0.9], [0.9, 0.2]];
 
 // Memoised, with the four scale nodes built once: the player bar redraws four
@@ -492,21 +541,21 @@ export function SoundDrift({ playing, children }: { playing: boolean; children: 
 
 const styles = StyleSheet.create({
   capsule: { flexDirection: "row", alignItems: "center", gap: 8, height: 36, paddingHorizontal: 12, borderRadius: 18, alignSelf: "flex-start", maxWidth: 240, ...(Platform.OS === "ios" ? { overflow: "hidden" as const } : { boxShadow: "0px 6px 18px rgba(0,0,0,0.22)" }) },
-  capsuleOverlay: { position: "absolute", left: 10, bottom: 10 },
   chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, maxWidth: "60%", alignSelf: "flex-start" },
   chipText: { color: "#fff", fontSize: 10, flexShrink: 1 },
   capsuleTitle: { color: "#fff", fontSize: 12, fontWeight: "600", flexShrink: 1, textShadowColor: "rgba(0,0,0,0.35)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
-  bar: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 8, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth },
+  corner: { position: "absolute", bottom: 6, right: 6, left: 6, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 8 },
+  hit: { width: 52, height: 52, alignItems: "center", justifyContent: "center" },
+  face: { width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(16,16,19,0.76)", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 2 },
+  indicator: { position: "absolute", bottom: -3, right: -3, backgroundColor: "#fff", width: 15, height: 15, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   barDark: { backgroundColor: "#202026", borderColor: "#52525B" },
   barLight: { backgroundColor: "#F0F0F4", borderColor: "#B4B4BE" },
-  barArt: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center" },
-  barMeta: { flex: 1, minWidth: 0 },
+  barMeta: { flex: 1, minWidth: 0, maxWidth: 260, padding: 8, borderRadius: 10 },
   barTitle: { fontSize: 14, fontWeight: "600" },
   barSub: { fontSize: 12, marginTop: 1 },
   barTimeRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
   barTime: { width: 36, fontSize: 11, fontVariant: ["tabular-nums"] },
   barTimeEnd: { textAlign: "right" },
-  barButton: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   scrub: { flex: 1, height: 20, justifyContent: "center" },
   scrubTrack: { height: 4, borderRadius: 2, overflow: "hidden" },
   scrubFill: { height: 4, borderRadius: 2 },

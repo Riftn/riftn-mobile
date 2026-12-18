@@ -68,7 +68,6 @@ import {
 
 const REACTION_OPTIONS: { type: ReactionType; emoji: string }[] = [
   { type: "HEART", emoji: "❤️" },
-  { type: "LIKE", emoji: "👍" },
   { type: "CELEBRATE", emoji: "🎉" },
   { type: "LAUGH", emoji: "😂" },
   { type: "SUPPORT", emoji: "✊" },

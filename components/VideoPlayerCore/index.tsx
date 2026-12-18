@@ -202,6 +202,9 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
   const [isBuffering, setIsBuffering] = useState(false);
   const [firstFrameSource, setFirstFrameSource] = useState<string | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
+  // The picture's shape, so subtitles sit on a letterboxed picture's lower
+  // part rather than wherever the box ends.
+  const [videoRatio, setVideoRatio] = useState<number | null>(null);
   const [progressBarWidth, setProgressBarWidth] = useState(0);
   const [isSeeking, setIsSeeking] = useState(false);
   const savedLooping = useMediaLooping();
@@ -284,7 +287,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
   // (libs/sharedLivePlayer): the viewer takes over the running picture
   // instead of reconnecting from a spinner. The own player then idles with no
   // source, which allocates nothing worth mentioning.
-  const sharedLivePlayer = useSharedLivePlayer(liveMode ? sourceUrl : null);
+  const sharedLivePlayer = useSharedLivePlayer(liveMode ? sourceUrl : null, undefined, liveMode && suppressLoadingFeedback);
   const ownPlayer: VideoPlayer = usePersistentVideoPlayer(sharedLivePlayer ? null : sourceUrl ?? null, (p) => {
     p.loop = !liveMode && (loop ?? getIsLooping());
     if (!liveMode) applyVideoVolume(p, getVolume());
@@ -512,6 +515,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
         if (!isMountedRef.current) return;
         const size = videoTrack?.size;
         if (size && size.width > 0 && size.height > 0) {
+          setVideoRatio(size.width / size.height);
           onVideoSize?.({ width: size.width, height: size.height });
         }
       }),
@@ -520,6 +524,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
         if (!isMountedRef.current) return;
         const size = availableVideoTracks?.[0]?.size;
         if (size && size.width > 0 && size.height > 0) {
+          setVideoRatio(size.width / size.height);
           onVideoSize?.({ width: size.width, height: size.height });
         }
         const durMs = Math.max(0, Math.floor((durSec ?? 0) * 1000));
@@ -1106,7 +1111,8 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
         tokenId={tokenId}
         positionMs={position}
         controlsVisible={externalControlsVisible ?? showControls}
-        bottomOffset={(externalControlsVisible ?? showControls) ? 68 : 24}
+        bottomOffset={((externalControlsVisible ?? showControls) ? 68 : 24) + (fullscreen ? insets.bottom + ((externalControlsVisible ?? showControls) ? 24 : 0) : 0)}
+        videoAspect={pictureFit === 'contain' ? videoRatio : null}
         player={player}
         isPlaying={isPlaying}
       />

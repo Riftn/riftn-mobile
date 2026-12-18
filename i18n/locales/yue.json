@@ -6442,6 +6442,8 @@
     "requestSeeIt": "喺建立睇吓佢"
   },
   "comments": {
+    "daysAgo_one": "{{count}} 天前",
+    "daysAgo_other": "{{count}} 天前",
     "attachUploadFailed": "附加唔到呢個檔案。請檢查網絡連線再試一次。",
     "rowA11yLabel": "{{name}}, {{time}}: {{text}}",
     "reportComment": "舉報留言",
@@ -7442,6 +7444,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 個鐘",
+      "h12": "12 個鐘",
+      "d1": "1 日",
+      "d2": "2 日",
+      "w1": "1 星期"
+    },
     "integrity": {
       "totalBudget": "總預算",
       "reputationNotice": "名聲支持呢個獎勵。海報直接畀錢接受嘅工作；付款係喺轉帳確認之後記錄。",
@@ -12489,6 +12498,34 @@
       "total": "顯示總頁數"
     },
     "elements": {
+      "category": {
+        "shapes": "形狀",
+        "lines": "線條",
+        "arrows": "箭咀",
+        "frames": "邊框",
+        "bubbles": "對話氣泡",
+        "badges": "徽章",
+        "stickers": "貼紙"
+      },
+      "preset": {
+        "rectangle": "長方形",
+        "circle": "圓形",
+        "triangle": "三角形",
+        "diamond": "菱形",
+        "polygon": "多邊形",
+        "star": "星形",
+        "heart": "心形",
+        "cross": "十字",
+        "line": "線條",
+        "connector": "連接線",
+        "arrow": "箭咀",
+        "frame": "邊框",
+        "speechBubble": "對話氣泡",
+        "burst": "爆炸",
+        "seal": "印章",
+        "ribbon": "絲帶",
+        "sticker": "貼紙"
+      },
       "find": "尋找已儲存元素",
       "hint": "喺呢部裝置上面為呢個帳戶儲存多達 20 個可重複使用嘅文字同向量選擇。會保留群組、格式同埋相對頁面刊登位置。相片同影片會保留原始設計。",
       "insert": "插入元素",
@@ -17409,5 +17446,13 @@
     "seePost": "睇帖",
     "ok": "OK",
     "assistantPrompt": "我篇帖畀人投票踢出咗首頁動態。點樣先可以整出更好嘅內容？"
+  },
+  "hiddenAccounts": {
+    "title": "已靜音、已封鎖同唔感興趣",
+    "desc": "你靜音或者封鎖咗嘅人，同埋你少睇佢哋帖文嘅人",
+    "notInterested": "唔感興趣",
+    "notInterestedHint": "你會少睇到呢啲人嘅帖文。佢哋唔會收到通知。",
+    "notInterestedEmpty": "暫時未有人。",
+    "showAgain": "再顯示"
   }
 }

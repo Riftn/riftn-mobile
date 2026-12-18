@@ -3282,11 +3282,11 @@
     "colourful": "Renkli",
     "immersive": "Sürükleyici",
     "minimal": "Minimum",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kozmik Pikseller",
     "hazy": "Puslu Geceler",
     "swarms": "Sürüler",
     "lavalamp": "Lav Lambası",
-    "winter": "Winter Drops",
+    "winter": "Kış modu",
     "war": "Savaş",
     "osaka": "Osaka",
     "jungle": "Orman",
@@ -6582,6 +6582,8 @@
     "requestSeeIt": "İnşa Et’te gör"
   },
   "comments": {
+    "daysAgo_one": "{{count}} gün önce",
+    "daysAgo_other": "{{count}} gün önce",
     "attachUploadFailed": "Dosya eklenemedi. Bağlantını kontrol edip tekrar dene.",
     "reportComment": "Yorumu bildir",
     "reportCommentTitle": "Bu yorumu bildir",
@@ -7646,6 +7648,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 saat",
+      "h12": "12 saat",
+      "d1": "1 gün",
+      "d2": "2 gün",
+      "w1": "1 hafta"
+    },
     "integrity": {
       "totalBudget": "Toplam bütçe",
       "reputationNotice": "Bu ödülün itibarını destekleyen bir üne sahiptir. Gönderen kabul edilen çalışmayı doğrudan öder; ödeme transferin onaylanmasının ardından kaydedilir.",
@@ -13433,6 +13442,34 @@
       "total": "Toplam sayfayı göster"
     },
     "elements": {
+      "category": {
+        "shapes": "Şekiller",
+        "lines": "Çizgiler",
+        "arrows": "Oklar",
+        "frames": "Çerçeveler",
+        "bubbles": "Konuşma balonları",
+        "badges": "Rozetler",
+        "stickers": "Çıkartmalar"
+      },
+      "preset": {
+        "rectangle": "Dikdörtgen",
+        "circle": "Daire",
+        "triangle": "Üçgen",
+        "diamond": "Eşkenar dörtgen",
+        "polygon": "Çokgen",
+        "star": "Yıldız",
+        "heart": "Kalp",
+        "cross": "Artı",
+        "line": "Çizgi",
+        "connector": "Bağlayıcı",
+        "arrow": "Ok",
+        "frame": "Çerçeve",
+        "speechBubble": "Konuşma balonu",
+        "burst": "Patlama",
+        "seal": "Mühür",
+        "ribbon": "Kurdele",
+        "sticker": "Çıkartma"
+      },
       "find": "Kaydedilen öğeleri bul",
       "hint": "Bu cihazda bu hesap için 20 'ye kadar yeniden kullanılabilir metin ve vektör seçimi kaydedin. Gruplar, biçimlendirme ve göreceli sayfa yerleşimi korunur. Fotoğraflar ve videolar orijinal tasarımlarında kalır.",
       "insert": "Öğe ekle",
@@ -23039,5 +23076,13 @@
     "wholeBookPrice": "Kitabın tamamı",
     "you": "Sen",
     "yourBook": "Kitabın"
+  },
+  "hiddenAccounts": {
+    "title": "Sessize alınanlar, engellenenler ve ilgilenmediklerin",
+    "desc": "Sessize aldığın veya engellediğin kişiler ve gönderilerini daha az gördüğün kişiler",
+    "notInterested": "İlgilenmiyorum",
+    "notInterestedHint": "Bu kişilerin gönderilerini daha az görürsün. Onlara asla söylenmez.",
+    "notInterestedEmpty": "Henüz kimse yok.",
+    "showAgain": "Yeniden göster"
   }
 }

@@ -13,12 +13,12 @@ import { DhbCoin } from "./DhbCoin";
 const isOurs = (symbol?: string | null) => !symbol?.trim() || isDhbSymbol(symbol);
 
 /** The coin + "Tokens" (or the other token's symbol). Use inside a <Text>. */
-export function TokenWord({ symbol, size = 13 }: { symbol?: string | null; size?: number }) {
+export function TokenWord({ symbol, size = 13, count }: { symbol?: string | null; size?: number; count?: number | string | null }) {
   if (!isOurs(symbol)) return <>{symbol}</>;
   return (
     <>
       <DhbCoin size={size} label="" style={{ marginBottom: -2 }} />
-      {` ${tokensWord()}`}
+      {` ${tokensWord(count)}`}
     </>
   );
 }
@@ -33,7 +33,7 @@ export function TokenAmount({ amount, symbol, size, style, numberOfLines }: {
 }) {
   return (
     <Text style={style} numberOfLines={numberOfLines}>
-      {amount} <TokenWord symbol={symbol} size={size} />
+      {amount} <TokenWord symbol={symbol} size={size} count={typeof amount === "number" || typeof amount === "string" ? amount : undefined} />
     </Text>
   );
 }

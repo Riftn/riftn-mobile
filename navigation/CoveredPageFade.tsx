@@ -30,6 +30,14 @@ export default function CoveredPageFade({ navigation, children }: { navigation: 
   const { skin } = useAppTheme();
   const { progress, closing, goingForward } = useTransitionProgress();
   const armed = useRef(new Animated.Value(0)).current;
+  // The fade is always wired and switched by value, never swapped for a
+  // plain 1 when the theme has no backdrop. The fade runs on the UI thread,
+  // so React never learns that a covered page sits at opacity 0: after
+  // Winter -> Settings -> System, the plain 1 matched what React last sent,
+  // nothing reached the view, and Back showed a page that stayed invisible,
+  // a black screen the app never came back from.
+  const themed = useRef(new Animated.Value(skin ? 1 : 0)).current;
+  useEffect(() => { themed.setValue(skin ? 1 : 0); }, [skin, themed]);
 
   useEffect(() => navigation.addListener("transitionStart", (e) => {
     if (e?.data?.closing) armed.setValue(1);
@@ -48,12 +56,12 @@ export default function CoveredPageFade({ navigation, children }: { navigation: 
       Animated.multiply(armed, Animated.multiply(notClosing, notForward)),
       progress.interpolate({ inputRange: [0.3, 1], outputRange: [1, 0], extrapolate: "clamp" }),
     );
-    return Animated.subtract(1, Animated.add(covered, revealed))
+    return Animated.subtract(1, Animated.multiply(themed, Animated.add(covered, revealed)))
       .interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" });
-  }, [progress, closing, goingForward, armed]);
+  }, [progress, closing, goingForward, armed, themed]);
 
   // The same view on every theme, so a theme change never remounts the page.
-  return <Animated.View style={[styles.fill, { opacity: skin ? opacity : 1 }]}>{children}</Animated.View>;
+  return <Animated.View style={[styles.fill, { opacity }]}>{children}</Animated.View>;
 }
 
 const styles = StyleSheet.create({ fill: { flex: 1 } });

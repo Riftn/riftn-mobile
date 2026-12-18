@@ -64,6 +64,9 @@ export function getSubtitleSize(): SubtitleSize {
   }
 }
 
+/** Han, kana, Hangul and full-width forms. */
+const WIDE_SCRIPT = /[\u1100-\u11ff\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uff00-\uffef]/;
+
 /** Break a long cue into short lines and split its duration by length, so a
  *  forty-word segment does not land on screen as a wall of text. */
 export function splitIntoLines<T extends { start: number; end: number; text: string }>(
@@ -74,24 +77,36 @@ export function splitIntoLines<T extends { start: number; end: number; text: str
   for (const seg of segments) {
     const clean = (seg.text ?? '').replace(/\s+/g, ' ').trim();
     if (!clean) continue;
-    if (clean.length <= maxChars) {
+    // Chinese, Japanese and Korean set about twice as wide per character and
+    // a translation into them often has no spaces at all, so the whole line
+    // stayed one block and wrapped up the picture. Count them double, and cut
+    // any word longer than a line by characters.
+    const wide = WIDE_SCRIPT.test(clean);
+    const limit = wide ? Math.max(8, Math.floor(maxChars / 2)) : maxChars;
+    if (clean.length <= limit) {
       out.push({ ...seg, text: clean });
       continue;
     }
-    const words = clean.split(' ');
+    const spaced = clean.includes(' ');
+    const words = clean.split(' ').flatMap((w) => {
+      if (w.length <= limit || !wide) return [w];
+      const parts: string[] = [];
+      for (let i = 0; i < w.length; i += limit) parts.push(w.slice(i, i + limit));
+      return parts;
+    });
     const chunks: string[] = [];
     let cur = '';
     for (const w of words) {
       if (!cur) cur = w;
-      else if (cur.length + 1 + w.length <= maxChars) cur += ' ' + w;
+      else if (cur.length + 1 + w.length <= limit) cur += ' ' + w;
       else { chunks.push(cur); cur = w; }
     }
     if (cur) chunks.push(cur);
     // A one-word orphan reads as a mistake; fold it back.
     if (chunks.length >= 2) {
       const last = chunks[chunks.length - 1];
-      if (!last.includes(' ') || last.length <= 8) {
-        chunks[chunks.length - 2] += ' ' + last;
+      if (wide ? last.length <= 4 : !last.includes(' ') || last.length <= 8) {
+        chunks[chunks.length - 2] += (spaced ? ' ' : '') + last;
         chunks.pop();
       }
     }

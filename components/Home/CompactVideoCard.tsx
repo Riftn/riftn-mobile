@@ -427,7 +427,7 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
               {TOKEN_SPENDING_ENABLED && isBounty && (
                 <View className={chipClass}>
                   <Text className={chipTextClass}>
-                    W2E {bountyAmount} <TokenWord symbol={bountyTokenSymbol} size={10} />
+                    W2E {bountyAmount} <TokenWord symbol={bountyTokenSymbol} size={10} count={bountyAmount} />
                   </Text>
                 </View>
               )}

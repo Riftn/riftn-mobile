@@ -3447,11 +3447,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimal",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmik pikseller",
     "hazy": "Dumanly gijeler",
     "swarms": "Sürüler",
     "lavalamp": "Lava çyrasy",
-    "winter": "Winter Drops",
+    "winter": "Gyş damjalary",
     "war": "Uruş",
     "osaka": "Osaka",
     "jungle": "Jeňňel",
@@ -6437,6 +6437,8 @@
     "requestSeeIt": "Ony Gurnamak sahypasynda görüň"
   },
   "comments": {
+    "daysAgo_one": "{{count}} gün ozal",
+    "daysAgo_other": "{{count}} gün ozal",
     "attachUploadFailed": "Bu faýly goşup bolmady. Baglanyşygyňy barla we täzeden synan.",
     "reportComment": "Komentary habar beriň",
     "reportCommentTitle": "Bu barada gürrüň beriň",
@@ -7437,6 +7439,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 sagat",
+      "h12": "12 sagat",
+      "d1": "1 gün",
+      "d2": "2 gün",
+      "w1": "1 hepde"
+    },
     "integrity": {
       "totalBudget": "Umumy býujet",
       "reputationNotice": "Onuň abraýy bu merhemeti tassyklaýar. Poster kabul edilen işi derrew töleýär; pul köçürme tassyklanandan soň ýazylypdyr.",
@@ -12484,6 +12493,34 @@
       "total": "Jemi sahypalary görkez"
     },
     "elements": {
+      "category": {
+        "shapes": "Şekiller",
+        "lines": "Çyzyklar",
+        "arrows": "Oklar",
+        "frames": "Çarçuwalar",
+        "bubbles": "Gürrüň köpürjikleri",
+        "badges": "Nyşanlar",
+        "stickers": "Stikerler"
+      },
+      "preset": {
+        "rectangle": "Gönüburçluk",
+        "circle": "Tegelek",
+        "triangle": "Üçburçluk",
+        "diamond": "Romb",
+        "polygon": "Köpburçluk",
+        "star": "Ýyldyz",
+        "heart": "Ýürek",
+        "cross": "Haç",
+        "line": "Çyzyk",
+        "connector": "Birikdiriji",
+        "arrow": "Ok",
+        "frame": "Çarçuwa",
+        "speechBubble": "Gürrüň köpürjigi",
+        "burst": "Partlama",
+        "seal": "Möhür",
+        "ribbon": "Lenta",
+        "sticker": "Stiker"
+      },
       "find": "Ýatda saklanan elementleri tap",
       "hint": "Bu enjamda şu hasap üçin 20-ä çenli gaýtadan ulanylýan tekst we wektor saýlamalaryny ýatda saklaň. Toparlar, formatirleme we sahypadaky orny saklanyp galýar. Suratlar we wideolar özbaşdak dizaýnlarynda galýar.",
       "insert": "Elementi goş",
@@ -17414,5 +17451,13 @@
     "unavailable": "Bu sözler indi elýeterli däl.",
     "credit": "Sözleriň awtory: @{{author}}",
     "allow": "Başgalara bu sözleri ulanyp, size salgylanyp, AI aýdymlaryny döretmäge we paýlaşmaga rugsat beriň."
+  },
+  "hiddenAccounts": {
+    "title": "Sessiz, petiklenen we gyzyklanmaýaryn",
+    "desc": "Sessiz eden ýa-da petiklän adamlaryňyz we ýazgylaryny azrak görýän adamlaryňyz",
+    "notInterested": "Gyzyklanmaýaryn",
+    "notInterestedHint": "Bu adamlaryň ýazgylaryny azrak görýärsiňiz. Olara hiç haçan habar berilmeýär.",
+    "notInterestedEmpty": "Bu ýerde entek hiç kim ýok.",
+    "showAgain": "Ýene görkez"
   }
 }

@@ -88,6 +88,7 @@ import { LinkImportSheet } from "../components/editor/LinkImportSheet";
 import { nleExport, type NleMedia } from "../libs/editor/nleExport";
 import { fitCaptionTrack } from "../libs/editor/textFit";
 import { newId } from "../libs/editor/project";
+import { elementPresetPatch } from "../libs/editor/elementPresets";
 import {
   AdjustPanel,
   ArrangePanel,
@@ -330,14 +331,14 @@ function Home({ onOpen, onCreate, onNewVideo }: { onOpen: (id: string) => void; 
             <Text className="text-white text-lg font-semibold mt-4">{t("editor.videoTemplates.heading")}</Text>
             <AspectPanel value={templateAspect} onPick={setTemplateAspect} />
             <TemplateTiles
-              templates={TEMPLATES.filter(x => x.kind === "video").map(x => ({ id: x.id, aspect: templateAspect, preview: x.preview, title: t(x.titleKey), detail: t("editor.videoTemplates.duration", { seconds: x.duration }) }))}
+              templates={TEMPLATES.filter(x => x.kind === "video").map(x => ({ id: x.id, aspect: templateAspect, preview: x.preview, title: t(x.titleKey), detail: t("editor.videoTemplates.duration", { seconds: x.duration }), ops: x.ops(t, templateAspect) }))}
               busyId={templateBusy}
               onPick={(id) => { void startFromTemplate(id); }}
             />
             <Text className="text-theme-neutrals-400 text-xs">{t("editor.videoTemplates.hint")}</Text>
             <Text className="text-white text-lg font-semibold mt-4">{t("editor.templates.heading")}</Text>
             <TemplateTiles
-              templates={TEMPLATES.filter(x => x.kind !== "video").map(x => ({ id: x.id, aspect: x.aspect, preview: x.preview, title: t(x.titleKey) }))}
+              templates={TEMPLATES.filter(x => x.kind !== "video").map(x => ({ id: x.id, aspect: x.aspect, preview: x.preview, title: t(x.titleKey), ops: x.ops(t) }))}
               busyId={templateBusy}
               onPick={(id) => { void startFromTemplate(id); }}
             />
@@ -1586,8 +1587,8 @@ function Workspace({ initial, projectId, pickVideo, importMedia, onClose }: { in
     if (tool === "shapes") {
       return (
         <ShapesPanel
-          onAdd={(shape) => {
-            const { project: next, clipId } = addShape(project, shape);
+          onAdd={(preset) => {
+            const { project: next, clipId } = addShape(project, preset.shape, elementPresetPatch(preset, project.settings.width, project.settings.height));
             h.commit(atPlayhead(next, clipId));
             select(clipId);
           }}

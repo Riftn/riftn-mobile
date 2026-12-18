@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 import { ArrowLeft, Check, RefreshCw } from 'lucide-react-native';
 import { getLocales } from 'expo-localization';
 import { useTranslation } from 'react-i18next';
@@ -14,9 +14,11 @@ import { PeerCheckout } from './PeerCheckout';
 import { platforms } from './peerIdentityApi';
 import { formatPay, type PackPrice } from './packRates';
 import { usePackRates } from './usePackRates';
+import { KitButton } from '../page/PageKit';
 
 const packs = [1000, 5000, 10000, 25000, 50000, 100000];
 const gold = '#f4d49c';
+const tokenCoin = require('../../assets/web-icons/dehub-coin.png');
 
 export default function PeerEstimate({ appTokens }: { appTokens: boolean }) {
   const { t, i18n } = useTranslation();
@@ -64,9 +66,11 @@ export default function PeerEstimate({ appTokens }: { appTokens: boolean }) {
             accessibilityLabel={t('packPay.pack', { amount: amount.toLocaleString() })}
             onPress={() => setTokens(amount)} disabled={!!store.busy}
             style={({ pressed }) => ({ minHeight: 50, borderRadius: 12, justifyContent: 'center', alignItems: 'center',
+              flexDirection: 'row', gap: 6,
               backgroundColor: pressed || tokens === amount ? '#f4d49c12' : 'transparent', borderWidth: 1,
               borderColor: tokens === amount ? gold : '#ffffff29' })}>
             <Text style={{ fontSize: 17, fontWeight: '600', color: tokens === amount ? gold : '#fff' }}>{amount.toLocaleString()}</Text>
+            <Image source={tokenCoin} accessibilityIgnoresInvertColors style={{ width: 18, height: 18, flexShrink: 0 }} />
           </Pressable>
         </View>)}
       </View>
@@ -114,13 +118,11 @@ export default function PeerEstimate({ appTokens }: { appTokens: boolean }) {
     </>}
     {showPacks && appTokens && TOKEN_STORE_AVAILABLE && <>
       {store.loading ? <ActivityIndicator color={gold} /> : product ?
-        <Pressable accessibilityRole="button" disabled={!!store.busy} accessibilityState={{ busy: !!store.busy }}
-          onPress={() => store.buy(product)}
-          style={({ pressed }) => ({ backgroundColor: gold, opacity: pressed || store.busy ? 0.7 : 1, borderRadius: 14, minHeight: 54,
-            padding: 12, gap: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' })}>
-          <Text className="font-semibold text-zinc-950">{store.busy ? t('peerBuy.loading') : t('packPay.store', { name: storeName })}</Text>
-          <Text className="font-bold text-zinc-950">{store.prices.data?.[product.productId]}</Text>
-        </Pressable> : <Text className="text-zinc-300">{t('packPay.noOffer')}</Text>}
+        // The house primary key (solid white with ink on dark, solid ink with
+        // white on light), not a pale gold wash the light tone pass washed out.
+        <KitButton disabled={!!store.busy} onPress={() => store.buy(product)}
+          style={{ alignSelf: 'stretch' }}
+          label={store.busy ? t('peerBuy.loading') : [t('packPay.store', { name: storeName }), store.prices.data?.[product.productId]].filter(Boolean).join('  ')} /> : <Text className="text-zinc-300">{t('packPay.noOffer')}</Text>}
       {!product && !store.loading && <Pressable accessibilityRole="button" className="min-h-11 items-center justify-center"
         onPress={() => { void store.catalogue.refetch(); if (store.catalogue.data?.packs.length) void store.prices.refetch(); }}>
         <Text className="font-semibold text-white">{t('common.retry')}</Text>

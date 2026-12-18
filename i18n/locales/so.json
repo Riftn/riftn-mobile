@@ -3448,11 +3448,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Fudud",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pixelada Koonka",
     "hazy": "Habeenno Ciiryaan ah",
     "swarms": "Raxan",
     "lavalamp": "Nalka lava",
-    "winter": "Winter Drops",
+    "winter": "Dhibcaha Jiilaalka",
     "war": "Dagaal",
     "osaka": "Osaka",
     "jungle": "Kayn",
@@ -6438,6 +6438,8 @@
     "requestSeeIt": "Aragtaada ku saabsan Dhisidda"
   },
   "comments": {
+    "daysAgo_one": "{{count}} maalin ka hor",
+    "daysAgo_other": "{{count}} maalmood ka hor",
     "attachUploadFailed": "Faylkaas lama lifaaqi karin. Hubi xiriirkaaga oo isku day mar kale.",
     "reportComment": "Faallo ka soo sheeg",
     "reportCommentTitle": "Ka warbixi faalladan",
@@ -7438,6 +7440,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 saacadood",
+      "h12": "12 saacadood",
+      "d1": "1 maalin",
+      "d2": "2 maalmood",
+      "w1": "1 toddobaad"
+    },
     "integrity": {
       "totalBudget": "Miisaaniyadda guud",
       "reputationNotice": "Sumcaddu waxay taageertaa abaalmarintan. Qofka soo dhigay qoraalka wuxuu si toos ah u bixiyaa shaqada la aqbalay; lacag bixinta waxaa la diiwaangeliyaa ka dib marka xawaaladdu xaqiijiso.",
@@ -12485,6 +12494,34 @@
       "total": "Muuji bogagga guud"
     },
     "elements": {
+      "category": {
+        "shapes": "Qaababka",
+        "lines": "Xariiqyo",
+        "arrows": "Fallaarro",
+        "frames": "Looxyo",
+        "bubbles": "Hadal-buufin",
+        "badges": "Calaamado",
+        "stickers": "Istiikaro"
+      },
+      "preset": {
+        "rectangle": "Leydi",
+        "circle": "Goobo",
+        "triangle": "Saddex-xagal",
+        "diamond": "Dheeman",
+        "polygon": "Xagal-badan",
+        "star": "Xiddig",
+        "heart": "Wadne",
+        "cross": "Iskutallaab",
+        "line": "Xariiq",
+        "connector": "Isku-xire",
+        "arrow": "Fallaar",
+        "frame": "Looxa",
+        "speechBubble": "Hadal-buufin",
+        "burst": "Qarax",
+        "seal": "Shaabad",
+        "ribbon": "Xarig",
+        "sticker": "Istiikar"
+      },
       "find": "Raadi walxaha la keydiyay",
       "layerCount": "{{count}} lakab",
       "rename": "Magac u beddel",
@@ -17412,5 +17449,13 @@
     "unavailable": "Erayadan heestu hadda lama heli karo.",
     "credit": "Erayada heesta waxaa qoray @{{author}}",
     "allow": "U oggolow dadka kale inay erayadan ku abuuraan oo ku soo dhejiyaan heeso AI ah, iyagoo magacaaga xusaya."
+  },
+  "hiddenAccounts": {
+    "title": "La aamusiyey, la xannibay iyo xiiso la'aan",
+    "desc": "Dadka aad aamusisay ama xannibtay, iyo kuwa aad aragto qoraalladooda oo yar",
+    "notInterested": "Xiiso uma lihi",
+    "notInterestedHint": "Waxaad arkaysaa qoraallo yar oo dadkan ka yimid. Weligood looma sheego.",
+    "notInterestedEmpty": "Weli cidna halkan ma joogto.",
+    "showAgain": "Mar kale tus"
   }
 }
