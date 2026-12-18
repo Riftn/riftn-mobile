@@ -103,16 +103,31 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
   const sortChoices = hasCustomOrder ? [CUSTOM_SORT_LABEL, ...SORT_MENU_LABELS] : SORT_MENU_LABELS;
   const current = sortChoices.find((item) => item.key === sort) ?? SORT_MENU_LABELS[0];
   const searchInputRef = React.useRef<TextInput>(null);
+  const closeAfterBlur = React.useRef(false);
   const viewMode = useProfileViewMode();
   const setProfileViewMode = useSetProfileViewMode();
 
   React.useEffect(() => {
-    if (isSearchOpen) requestAnimationFrame(() => searchInputRef.current?.focus());
+    if (!isSearchOpen) return;
+    const frame = requestAnimationFrame(() => searchInputRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
   }, [isSearchOpen]);
 
-  const closeSearch = () => {
+  const finishClose = () => {
+    closeAfterBlur.current = false;
     onSearchChange("");
     setIsSearchOpen(false);
+  };
+
+  const closeSearch = () => {
+    const field = searchInputRef.current;
+    if (!field?.isFocused()) {
+      finishClose();
+      return;
+    }
+    // Android needs the input attached while it dismisses the keyboard.
+    closeAfterBlur.current = true;
+    field.blur();
   };
 
   return (
@@ -123,6 +138,9 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
           <Icon name="Search" size={16} color={ink} />
           <TextInput
             ref={searchInputRef}
+            onBlur={() => {
+              if (closeAfterBlur.current) finishClose();
+            }}
             value={search}
             onChangeText={onSearchChange}
             placeholder={t("profile.searchThisChannel", "Search this channel")}
