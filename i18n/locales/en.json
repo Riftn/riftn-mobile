@@ -176,6 +176,10 @@
     "terms": "Tokens are for use inside Riftn: tips, unlocks, the shop and more. They are not cryptocurrency, do not expire and can’t be cashed out."
   },
   "jackpotPage": {
+    "nftTitle": "NFT prizes",
+    "nftBody": "The winner also gets a one-of-one Winner NFT. Everyone who plays gets an \"I was there\" ornament NFT from the tree. Both land in your wallet after the draw and show in your Badge Museum.",
+    "nftWinner": "Winner \u00b7 1 of 1",
+    "nftEntry": "I was there \u00b7 every player",
     "inviteButton": "Invite friends",
     "inviteTitle": "Invite up to 10 friends",
     "inviteBody": "Friends who follow you and you follow back. Each one gets a notification with the link.",
@@ -14661,6 +14665,13 @@
       "none": "No texture"
     },
     "studioTitle": "Creator Studio",
+    "startFromLook": "Start from a look",
+    "tapToUseLook": "Tap to use this look",
+    "useThisLook": "Use this look",
+    "trendingLooks": "Trending",
+    "looksCount": "{{formatted}} clips",
+    "effectsChip": "Effects",
+    "moreSettings": "More",
     "studioWelcome": "Choose a medium and model, add a prompt or select a preset, then create. Review the price before generating. Your results are saved here.",
     "presetOpenOrchardPortraitName": "Orchard portrait",
     "presetOpenOrchardPortraitHint": "Medium-format film in soft orchard light",
@@ -21285,6 +21296,8 @@
     "category": "Creator or business"
   },
   "badgeMuseum": {
+    "trophiesTitle": "Collectibles",
+    "trophyPending": "On its way",
     "earlySupporterSetting": "Show my Early supporter badge",
     "earlySupporterSettingHint": "Beside your name, even when the Badge Museum is off.",
     "title": "Badge Museum",
@@ -21836,6 +21849,8 @@
     "row": "Songs from these lyrics"
   },
   "earnNft": {
+    "howJackpotWin": "Won {{name}}",
+    "howJackpotEntry": "Played {{name}}",
     "howJoinNamed": "Join {{name}} to earn it",
     "howJoin": "Join this group to earn it",
     "howLikeNamed": "Like \"{{name}}\" to earn it",

@@ -1,6 +1,10 @@
 {
   "wholeSale": {"wonToast": "C'est à vous. Le vendeur a 48 h pour envoyer les 1 000 fractions.", "bidToast": "Enchère placée : {{amount}} tokens", "bidFailed": "Impossible d'enchérir", "cancelled": "Vente annulée", "cancelFailed": "Impossible d'annuler", "paidToast": "Livré. Les tokens sont sur votre solde.", "notYet": "L'acheteur détient {{count}} sur 1 000 pour l'instant.", "checkFailed": "Vérification impossible pour l'instant", "statusPaid": "Vendu", "statusWon": "En attente de l'envoi des fractions", "statusExpired": "Terminée sans enchère", "statusCancelled": "Annulée", "statusRefunded": "Non livré, acheteur remboursé", "endsIn": "Fin dans {{time}}", "fixedLine": "Prix fixe", "title": "Post entier", "allFractions": "Les 1 000 fractions", "topBid": "Meilleure enchère", "startPrice": "Prix de départ", "buyNow": "Achat immédiat", "winner": "Gagnant", "bidsCount": "{{count}} enchères", "yourBid": "Votre enchère", "minBid": "Minimum {{amount}}", "youLead": "Vous êtes en tête", "placeBid": "Enchérir", "buyNowFor": "Achat immédiat · {{amount}}", "cancelSale": "Annuler la vente", "sendToWinner": "Envoyer les 1 000 fractions au gagnant", "checkDelivery": "Je les ai envoyées, vérifier", "winnerNote": "Vous avez gagné. Le vendeur a {{time}} pour envoyer les fractions, sinon vos tokens reviennent.", "howItWorks": "Les enchères sont bloquées sur votre solde de tokens. Si quelqu'un surenchérit, vos tokens reviennent aussitôt. Le vendeur n'est payé que quand vous détenez les 1 000 fractions.", "auctionListed": "L'enchère est en ligne", "fixedListed": "Post entier mis en vente", "listFailed": "Mise en vente impossible", "startPriceOptional": "Prix de départ (vide = prix fixe)", "buyNowOptional": "Prix d'achat immédiat (facultatif)", "fixedPrice": "Prix du post entier", "buyNowAbove": "L'achat immédiat doit dépasser le prix de départ.", "duration": "Durée", "d1": "24 h", "days": "{{count}} jours", "sellerNote": "Quand quelqu'un gagne, envoyez-lui les 1 000 fractions sous 48 h et les tokens arrivent sur votre solde. Sans frais.", "startAuction": "Lancer l'enchère", "listWhole": "Vendre le post entier", "bannerWon": "Post entier vendu, livraison en attente", "bannerAuction": "Post entier aux enchères", "bannerFixed": "Post entier à vendre", "tokens": "tokens", "tab": "Post entier", "chipAuction": "Enchère · post entier", "bidsCount_one": "1 enchère"},
   "jackpotPage": {
+    "nftEntry": "J'y étais · chaque joueur",
+    "nftWinner": "Gagnant · 1 sur 1",
+    "nftBody": "Le gagnant reçoit aussi un NFT Gagnant unique. Chaque joueur reçoit un NFT décoration « J'y étais » du sapin. Les deux arrivent dans ton portefeuille après le tirage et s'affichent dans ton Musée des badges.",
+    "nftTitle": "NFT à gagner",
     "inviteButton": "Inviter des amis",
     "inviteTitle": "Invite jusqu'à 10 amis",
     "inviteBody": "Des amis qui te suivent et que tu suis. Chacun reçoit une notification avec le lien.",
@@ -13461,6 +13465,13 @@
     }
   },
   "creator": {
+    "moreSettings": "Plus",
+    "effectsChip": "Effets",
+    "looksCount": "{{formatted}} clips",
+    "trendingLooks": "Tendances",
+    "useThisLook": "Utiliser ce style",
+    "tapToUseLook": "Touchez pour utiliser ce style",
+    "startFromLook": "Partir d'un style",
     "madeOnDehub": "Créé sur Riftn",
     "aiGenerationAlt": "Génération IA",
     "layerNewAttempt": "Examiner une nouvelle tentative",
@@ -21297,6 +21308,8 @@
     "category": "Créateur ou entreprise"
   },
   "badgeMuseum": {
+    "trophyPending": "En route",
+    "trophiesTitle": "Objets de collection",
     "earlySupporterSetting": "Afficher mon badge Soutien de la première heure",
     "earlySupporterSettingHint": "À côté de votre nom, même quand le Musée des badges est désactivé.",
     "title": "Musée des badges",
@@ -21848,6 +21861,8 @@
     "row": "Chansons à partir de ces paroles"
   },
   "earnNft": {
+    "howJackpotEntry": "A joué à {{name}}",
+    "howJackpotWin": "A gagné {{name}}",
     "howJoinNamed": "Rejoins {{name}} pour le gagner",
     "howJoin": "Rejoins ce groupe pour le gagner",
     "howLikeNamed": "Aime « {{name}} » pour le gagner",

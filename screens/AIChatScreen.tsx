@@ -33,7 +33,9 @@ import {
   ActivityIndicator,
   StyleSheet,
   TouchableOpacity,
+  ScrollView,
 } from 'react-native';
+import { useAppTheme } from '../context/ThemeContext';
 import { getNFT, type GetNFTsResult } from '../services/nft.service';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -273,6 +275,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const linkedAction = route.params?.requestDraft ?? route.params?.action;
+  const scrollerTheme = useAppTheme().theme === 'scroller';
   const user = useUser();
   const downloadVideo = useVideoDownload();
   const [editingMediaUrl, setEditingMediaUrl] = useState<string | null>(null);
@@ -2208,12 +2211,20 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
           onAction={handleQuickAction}
         />
       ) : isEmpty ? (
-        <View style={s.welcomeWrap}>
-          <View style={s.welcomeCenter}>
-            <Text style={s.welcomeText}>{t('creator.studioWelcome')}</Text>
-            <View style={{ alignSelf: 'stretch', marginTop: 20, marginHorizontal: 16 }}><GenerationExample kind={studioSettings.mode} model={studioSettings.model} /></View>
-          </View>
-        </View>
+        studio && (studioSettings.mode === 'video' || studioSettings.mode === 'image') ? (
+          // Empty studio: a wall of real looks to start from (Scroller theme
+          // gets one look full width instead), never a blank page.
+          <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}>
+            <MotionLibraryShowcase variant={scrollerTheme ? 'showroom' : 'grid'} onPick={pickMotionClip}
+              onMaboroshi={clip => navigation.navigate(ScreenNames.Maboroshi, { clip: clip.id })}
+              extraChip={scrollerTheme ? undefined : <ViralTemplateShowcase chip onPick={pickEffect} />} />
+          </ScrollView>
+        ) : (
+          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 12, gap: 12 }} keyboardShouldPersistTaps="handled">
+            <Text className="text-[13px] leading-[18px] text-theme-neutrals-400">{t('creator.studioWelcome')}</Text>
+            <GenerationExample kind={studioSettings.mode} model={studioSettings.model} />
+          </ScrollView>
+        )
       ) : (
         <FlatList
           ref={flatListRef}
@@ -2333,9 +2344,8 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
           onMode={changeStudioMode} onPresets={() => setTemplatesVisible(true)}
           onAttach={studioSettings.mode === 'audio' ? undefined : () => setAssetPickerVisible(true)} disabled={isLoading}
           onWorkflow={workflow => { const preset = getTemplate(workflow === 'swap' ? 'reference-character-swap' : 'reference-copy-motion'); if (preset) handlePickTemplate(preset); }} />
-        <MotionLibraryShowcase compact onPick={pickMotionClip} onMaboroshi={clip => navigation.navigate(ScreenNames.Maboroshi, { clip: clip.id })} />
-        <ViralTemplateShowcase compact onPick={pickEffect} />
           </> : undefined}
+          stacked={studio}
           readOnly={effectMode}
           value={input}
           onChangeText={mentions.handleChangeText}
