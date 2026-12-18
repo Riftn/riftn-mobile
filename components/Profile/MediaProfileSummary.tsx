@@ -1,4 +1,5 @@
 import React from "react";
+import ProfileReveal from "./ProfileReveal";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -64,7 +65,7 @@ export default function MediaProfileSummary(props: Props) {
           {more}
         </>
       )}
-      {expanded && pins}
+      {pins && <ProfileReveal enabled open={expanded}>{pins}</ProfileReveal>}
     </View>
   );
 }
