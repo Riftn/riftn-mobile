@@ -1436,14 +1436,18 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
     // then ignored the clock for good.
     scrubbingRef.current = false;
     setScrubbing(false);
-    try { player.timeUpdateEventInterval = 0.25; } catch {}
+    try { player.timeUpdateEventInterval = 0.25; } catch { return; }
+    let disposed = false;
     let heardAt = 0;
     const show = (currentTime: number) => {
-      const total = player.duration;
-      if (total > 0) durationRef.current = total;
+      if (disposed) return;
+      let total: number;
+      try { total = player.duration; } catch { return; }
+      if (!Number.isFinite(total) || total <= 0) return;
+      durationRef.current = total;
       // A drag owns the bar until the finger lifts; the clock would otherwise
       // yank it back to wherever playback still is.
-      if (scrubbingRef.current || !(total > 0)) return;
+      if (scrubbingRef.current) return;
       // A photo short plays the part of the song its poster picked.
       const jump = photoSongUrl ? soundWindowCorrection(photoSongUrl, currentTime ?? 0) : null;
       if (jump != null) { try { player.currentTime = jump; } catch {} return; }
@@ -1462,8 +1466,9 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
       try { if (player.playing) show(player.currentTime); } catch {}
     }, 300);
     return () => {
-      sub.remove();
+      disposed = true;
       clearInterval(fallback);
+      try { sub.remove(); } catch { /* The player may already be released. */ }
       try { player.timeUpdateEventInterval = 0; } catch {}
     };
   }, [isActive, ownsVideo, player, progress, photoSongUrl]);
@@ -1520,7 +1525,9 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
     blocks: scrubBlocks,
   });
 
-  const getClipDuration = useCallback(() => durationRef.current || player.duration || 0, [player]);
+  // The label and preview can outlive the native player during a swipe.
+  // Only the active clock reads the player and publishes a duration.
+  const getClipDuration = useCallback(() => durationRef.current, []);
 
   const scrubFillStyle = {
     transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [-trackWidth, 0] }) }],
@@ -3063,7 +3070,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
           <StoryboardPreview
             storyboard={storyboard}
             fraction={scrubRatio}
-            duration={durationRef.current || player.duration || 0}
+            duration={getClipDuration()}
             trackWidth={trackWidth}
             visible={scrubbing}
             bottom={SCRUB_HEIGHT / 2 + 24}
