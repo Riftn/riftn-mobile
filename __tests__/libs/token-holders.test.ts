@@ -35,4 +35,16 @@ describe("getTokenHolders", () => {
       { address: B, balance: 300, percentage: 30 },
     ]);
   });
+
+  it("keeps creator and market traders the transfer scan no longer reaches", async () => {
+    (rpc as jest.Mock).mockImplementation(async (_url: string, method: string, params: any[]) => {
+      if (method === "eth_blockNumber") return "0x100000";
+      if (method === "eth_getLogs") throw new Error("exceed maximum block range");
+      const data: string = params[0].data;
+      if (data.includes("b".repeat(40))) return `0x${word(100)}`;
+      return `0x${word(0)}`;
+    });
+    const holders = await getTokenHolders(42, 8453, [A, B, null]);
+    expect(holders).toEqual([{ address: B, balance: 100, percentage: 10 }]);
+  });
 });

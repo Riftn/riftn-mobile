@@ -9,7 +9,7 @@
  * info page, which has no native twin, and an offer you cannot act on from the
  * app is one that expires unanswered.
  */
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, Pressable, ScrollView, ActivityIndicator } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -23,7 +23,7 @@ import { useNavigation } from "@react-navigation/native";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import FractionPositionGrid from "./FractionPositionGrid";
 import { toastError, toastSuccess } from "../../libs/toast";
-import { useFractionPortfolio, livePositions, type PortfolioPosition } from "../../hooks/useFractionPortfolio";
+import { useFractionPortfolio, livePositions, readFractionBalance, type PortfolioPosition } from "../../hooks/useFractionPortfolio";
 import { useOfferResponse } from "../../hooks/useFractionCheckout";
 import {
   useCancelListing,
@@ -32,6 +32,7 @@ import {
   useMyListings,
   useMyOffers,
   useOpenTrades,
+  type FractionOffer,
 } from "../../hooks/useFractionMarket";
 
 interface Props {
@@ -98,6 +99,37 @@ const OrderRow: React.FC<{
   );
 };
 
+/**
+ * An offer aimed at you is dead once you hold none of that post (you sold or
+ * sent them all): close it on the market and drop it from the list. Only a
+ * real zero read from the chain counts; an unknown balance leaves it open.
+ */
+function useCloseDeadOffers(
+  wallet: string | null | undefined,
+  received: FractionOffer[] | undefined,
+  reject: ReturnType<typeof useOfferResponse>["reject"],
+): Set<string> {
+  const [closed, setClosed] = useState<Set<string>>(() => new Set());
+  const checked = useRef(new Set<string>());
+  const rejectRef = useRef(reject);
+  rejectRef.current = reject;
+  useEffect(() => {
+    if (!wallet || !received?.length) return;
+    let live = true;
+    for (const o of received) {
+      if (checked.current.has(o.id)) continue;
+      checked.current.add(o.id);
+      void readFractionBalance(wallet, o.token_id, o.chain_id || undefined).then((balance) => {
+        if (!live || balance !== 0) return;
+        setClosed((prev) => new Set(prev).add(o.id));
+        rejectRef.current.mutate({ offerId: o.id, tokenId: o.token_id, quiet: true });
+      });
+    }
+    return () => { live = false; };
+  }, [wallet, received]);
+  return closed;
+}
+
 const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, part = "all", header, footer }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -110,6 +142,7 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
   const cancelListing = useCancelListing();
   const cancelOffer = useCancelOffer();
   const { accept, reject } = useOfferResponse();
+  const closeDeadOffers = useCloseDeadOffers(wallet, offers.data?.received, reject);
 
   if (!wallet) {
     return (
@@ -143,9 +176,13 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
       refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#fff" />}
     >
       {header}
-      <View style={styles.rail}>
-        <SettlementRail />
-      </View>
+      {/* Owned: open trades go under the wallet and earnings rows, next to
+          the offers you've made, so those two rows always lead. */}
+      {part !== "owned" ? (
+        <View style={styles.rail}>
+          <SettlementRail />
+        </View>
+      ) : null}
 
       {/* Every share of post earnings paid for the fractions held here. */}
       {showOwned ? (
@@ -238,6 +275,12 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
         </PageSection>
       )}
 
+      {part === "owned" ? (
+        <View style={styles.rail}>
+          <SettlementRail />
+        </View>
+      ) : null}
+
       {showOwned && !!offers.data?.made.length && (
         <PageSection title={t("fractions.offersYouMade")}>
           <View style={styles.section}>
@@ -265,10 +308,10 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
         </PageSection>
       )}
 
-      {showOwned && !!offers.data?.received.length && (
+      {showOwned && !!offers.data?.received.filter((o) => !closeDeadOffers.has(o.id)).length && (
         <PageSection title={t("fractions.offersForYourFractions")}>
           <View style={styles.section}>
-          {offers.data.received.map((o) => (
+          {offers.data.received.filter((o) => !closeDeadOffers.has(o.id)).map((o) => (
             <OrderRow
               key={o.id}
               title={t("fractions.postNumber", { id: o.token_id })}

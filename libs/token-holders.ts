@@ -2,9 +2,10 @@
  * Who owns the fractions of one post, port of web's lib/api/token-holders.
  *
  * Every post is an ERC-1155 id with 1000 fractions. The addresses come from
- * the collection's TransferSingle events over roughly the last two weeks on
- * Base (the same window web scans), then each address's current balance is
- * read with balanceOf, so a seller who has since sold out drops off.
+ * the creator, everyone who traded it on the market, and the collection's
+ * TransferSingle events over roughly the last two weeks on Base (the same as
+ * web), then each address's current balance is read with balanceOf, so a
+ * seller who has since sold out drops off.
  */
 import { STREAM_COLLECTION_CONTRACT_ADDRESSES } from "../config/web3.constants";
 import { rpc, rpcUrlFor } from "./dao-treasury";
@@ -28,19 +29,42 @@ type Log = { topics: string[]; data: string };
 const pad = (hex: string) => hex.replace(/^0x/, "").padStart(64, "0");
 const topicAddress = (topic: string) => `0x${topic.slice(-40)}`.toLowerCase();
 
-export async function getTokenHolders(tokenId: number | string, chainId = 8453): Promise<TokenHolder[]> {
+/**
+ * `known`: addresses that hold or have held it (the creator, everyone who
+ * traded it on the market). The transfer scan only reaches back about two
+ * weeks, so an older buyer, or the creator whose mint is older, fell off the
+ * owner list while still holding. Each is checked with balanceOf like the
+ * rest, so someone who sold out still drops off.
+ */
+export async function getTokenHolders(
+  tokenId: number | string,
+  chainId = 8453,
+  known: (string | null | undefined)[] = [],
+): Promise<TokenHolder[]> {
   const contract = (STREAM_COLLECTION_CONTRACT_ADDRESSES as Record<number, string>)[chainId];
   if (!contract) return [];
   const id = BigInt(tokenId);
   const url = await rpcUrlFor(chainId);
-  const latest = BigInt(await rpc<string>(url, "eth_blockNumber", []));
-  const from = latest > RECENT_BLOCKS ? latest - RECENT_BLOCKS : BigInt(0);
-  const logs = await rpc<Log[]>(url, "eth_getLogs", [
-    { address: contract, topics: [TRANSFER_SINGLE], fromBlock: `0x${from.toString(16)}`, toBlock: "latest" },
-  ]);
 
   const addresses = new Set<string>();
-  for (const log of logs) {
+  for (const a of known) {
+    const addr = String(a || "").toLowerCase();
+    if (/^0x[0-9a-f]{40}$/.test(addr) && addr !== ZERO) addresses.add(addr);
+  }
+
+  // Best effort: a node that refuses the range still leaves the known list.
+  let logs: Log[] = [];
+  try {
+    const latest = BigInt(await rpc<string>(url, "eth_blockNumber", []));
+    const from = latest > RECENT_BLOCKS ? latest - RECENT_BLOCKS : BigInt(0);
+    logs = await rpc<Log[]>(url, "eth_getLogs", [
+      { address: contract, topics: [TRANSFER_SINGLE], fromBlock: `0x${from.toString(16)}`, toBlock: "latest" },
+    ]);
+  } catch {
+    if (!addresses.size) throw new Error("holders unavailable");
+  }
+
+  for (const log of logs || []) {
     // data = id (32 bytes) then value (32 bytes); id is not indexed.
     if (!log.data || log.data.length < 66 || BigInt(log.data.slice(0, 66)) !== id) continue;
     for (const topic of [log.topics[2], log.topics[3]]) {
