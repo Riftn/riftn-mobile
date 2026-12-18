@@ -45,9 +45,10 @@ export function validateMonetization(
     return _translateCopy("copy.92a99b217835", { defaultValue: "{{value1}} pay-per-view is only available on Base and BNB Chain.", value1: m.ppvData.tokenSymbol });
   }
   if (m.bountyEnabled) {
-    const { viewers, commenters } = m.bountyData;
+    const { viewers, commenters, likes = "", follows = "" } = m.bountyData;
     const validCount = (value: string) => /^\d*$/.test(value.trim()) && Number(value) <= 0xffffffff;
-    if (!validCount(viewers) || !validCount(commenters) || Number(viewers) + Number(commenters) === 0) {
+    const counts = [viewers, commenters, likes, follows];
+    if (!counts.every(validCount) || counts.reduce((sum, n) => sum + Number(n || 0), 0) === 0) {
       return _translateCopy("copy.038a8e5ff421", { defaultValue: "Invalid bounty terms. Funding cannot be skipped." });
     }
     if (!parsePositiveNumber(m.bountyData.rewardPerPerson)) {
@@ -105,6 +106,9 @@ export function buildStreamInfo(
     info[streamInfoKeys.addBountyAmount] = parsePositiveNumber(m.bountyData.rewardPerPerson);
     info[streamInfoKeys.addBountyFirstXViewers] = Number(m.bountyData.viewers);
     info[streamInfoKeys.addBountyFirstXComments] = Number(m.bountyData.commenters);
+    // Likes and follows: token-balance bounties only, paid after a 24 h hold by the server.
+    if (Number(m.bountyData.likes) > 0) info[streamInfoKeys.addBountyFirstXLikes] = Number(m.bountyData.likes);
+    if (Number(m.bountyData.follows) > 0) info[streamInfoKeys.addBountyFirstXFollows] = Number(m.bountyData.follows);
     info[streamInfoKeys.addBountyTokenSymbol] = "DHB";
     info[streamInfoKeys.addBountyChainId] = evmChainId;
   }

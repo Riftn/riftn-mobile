@@ -22,6 +22,7 @@ import { supabase } from "../services/supabase";
 import { useUser } from "../context/AuthContext";
 import { withWalletHeader } from "../libs/supabase-wallet-client";
 import { toastError, toastSuccess, toastWarning } from "../libs/toast";
+import { isNetworkFailure } from "../libs/friendly-error";
 import { createLogger } from "../libs/logger";
 import { collectAppDeviceInfo } from "../libs/deviceInfo";
 import { useOptionalThemeName } from "../context/ThemeContext";
@@ -329,6 +330,29 @@ export function useFeatureRequest(id: string | null | undefined) {
     },
     enabled: !!id,
     staleTime: 60_000,
+  });
+}
+
+/**
+ * The requests behind the Saved chip, by id. Saved rows can sit on any page of
+ * the board, or be private ones the poster can read, so they are fetched
+ * directly rather than picked out of the loaded list. A deleted one drops out.
+ */
+export function useSavedFeatureRows(ids: string[], enabled: boolean) {
+  const wallet = useWallet()?.toLowerCase() ?? null;
+  return useQuery({
+    queryKey: ["feature-requests-saved", ids, wallet],
+    queryFn: async () => {
+      if (!ids.length) return [] as FeatureRequest[];
+      const read = () => supabase.from("feature_requests").select("*").in("id", ids);
+      const { data, error } = wallet ? await withWalletHeader(read(), wallet) : await read();
+      if (error) throw error;
+      const byId = new Map(((data ?? []) as FeatureRequest[]).map((row) => [row.id, row]));
+      // Most recently saved first.
+      return ids.map((id) => byId.get(id)).filter((row): row is FeatureRequest => !!row);
+    },
+    enabled,
+    staleTime: 30_000,
   });
 }
 
@@ -641,6 +665,38 @@ function attachDeviceInfo(
 /** When to look again for the title the server writes for an untitled request. */
 const TITLE_REFRESH_DELAYS_MS = [4_000, 12_000];
 
+/**
+ * A request counts as "the same one again" inside this window. On a flaky
+ * connection the insert can land while its answer is lost, so the poster saw
+ * an error, tapped Post again, and the board got the request two or three
+ * times. The same text from the same person this soon is never a new request.
+ */
+const RESUBMIT_WINDOW_MS = 2 * 60_000;
+/** How far back to look on the server for a request whose answer went missing. */
+const LANDED_LOOKBACK_MS = 3 * 60_000;
+
+const recentSubmits = new Map<string, { at: number; row: unknown }>();
+const submitKey = (addr: string, title: string, description: string) => `${addr}\u0000${title}\u0000${description}`;
+
+/** The row this person just posted with exactly this text, if the server has it. */
+async function findLandedRequest(addr: string, title: string, description: string): Promise<unknown | null> {
+  try {
+    let query = supabase
+      .from("feature_requests")
+      .select("*")
+      .eq("author_wallet_address", addr)
+      .eq("description", description)
+      .gte("created_at", new Date(Date.now() - LANDED_LOOKBACK_MS).toISOString());
+    // An untitled request is named on the server, so only a typed title can be matched.
+    if (title) query = query.eq("title", title);
+    const { data, error } = await withWalletHeader(query.order("created_at", { ascending: false }).limit(1), addr);
+    if (error) return null;
+    return (data as unknown[] | null)?.[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function useSubmitFeatureRequest() {
   const { t: _copy } = _useCopy();
   const queryClient = useQueryClient();
@@ -670,6 +726,16 @@ export function useSubmitFeatureRequest() {
       if (!wallet) throw new Error("Not authenticated");
       const addr = wallet.toLowerCase();
 
+      // The same text from the same person a moment ago: that one already
+      // went in, so hand it back instead of posting it twice.
+      const key = submitKey(addr, title.trim(), description.trim());
+      const recent = recentSubmits.get(key);
+      if (recent && Date.now() - recent.at < RESUBMIT_WINDOW_MS) return recent.row;
+      const remember = <T,>(row: T): T => {
+        recentSubmits.set(key, { at: Date.now(), row });
+        return row;
+      };
+
       const picked = (attachments ?? []).slice(0, MAX_FEATURE_ATTACHMENTS);
       const imageUrls: string[] = [];
       // Sequential, not parallel — see the filename note in uploadFeatureMedia.
@@ -689,11 +755,24 @@ export function useSubmitFeatureRequest() {
       };
 
       const deviceInput = { username: user?.username || null, theme: themeName, screen: screen || "FeatureRequests" };
-      const insert = (payload: Record<string, unknown>) =>
-        withWalletHeader(
-          supabase.from("feature_requests").insert(payload as any).select().single(),
-          addr,
-        );
+      // A lost answer is not a failed insert: before reporting a connection
+      // error, look for the row on the server and treat it as posted if found.
+      const insert = async (payload: Record<string, unknown>) => {
+        let result: { data: unknown; error: any };
+        try {
+          result = await withWalletHeader(
+            supabase.from("feature_requests").insert(payload as any).select().single(),
+            addr,
+          );
+        } catch (thrown) {
+          result = { data: null, error: thrown };
+        }
+        if (result.error && isNetworkFailure(result.error)) {
+          const landed = await findLandedRequest(addr, row.title, row.description);
+          if (landed) return { data: landed, error: null };
+        }
+        return result;
+      };
 
       const { data, error } = await insert(
         imageUrls.length > 0 ? { ...row, image_urls: imageUrls } : row,
@@ -712,12 +791,12 @@ export function useSubmitFeatureRequest() {
           );
         }
         attachDeviceInfo((retry.data as any)?.id, addr, deviceInput);
-        return retry.data;
+        return remember(retry.data);
       }
 
       if (error) throw error;
       attachDeviceInfo((data as any)?.id, addr, deviceInput);
-      return data;
+      return remember(data);
     },
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["feature-requests"] });

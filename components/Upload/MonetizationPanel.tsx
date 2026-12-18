@@ -43,6 +43,9 @@ export type PpvData = {
 export type BountyData = {
   viewers: string;
   commenters: string;
+  /** First likes / new followers to pay. Token-balance bounties only. */
+  likes?: string;
+  follows?: string;
   rewardPerPerson: string;
 };
 
@@ -120,7 +123,7 @@ const isValidEvmAddress = (addr: string): boolean => /^0x[0-9a-fA-F]{40}$/.test(
 
 
 const SECTION_HEIGHT_PPV = 160;
-const SECTION_HEIGHT_BOUNTY = 340;
+const SECTION_HEIGHT_BOUNTY = 520;
 const SECTION_HEIGHT_TOKEN = 160;
 
 type ExpandableSectionProps = {
@@ -273,15 +276,19 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
     [state, onChange, expandedSection, setBountyDraft],
   );
 
-  const bountyPool = (Number(bountyDraft.viewers) + Number(bountyDraft.commenters)) * Number(bountyDraft.rewardPerPerson);
+  // Likes and follows only pay from the token balance (the on-chain bounty has no slot for them).
+  const bountyPeople = Number(bountyDraft.viewers || 0) + Number(bountyDraft.commenters || 0)
+    + (appBounty ? Number(bountyDraft.likes || 0) + Number(bountyDraft.follows || 0) : 0);
+  const bountyPool = bountyPeople * Number(bountyDraft.rewardPerPerson);
   const bountyValid = Number.isFinite(bountyPool) && bountyPool > 0 && !validateMonetization({
     ...state, ppvEnabled: false, tokenGatedEnabled: false, bountyEnabled: true, bountyData: bountyDraft,
   }, postChainId);
   const bountyShort = appBounty && bountyValid && !!appTokens && Number(bountyPool.toPrecision(15)) > Number(appTokens.balance);
   const confirmBounty = useCallback(() => {
-    onChange({ ...state, bountyEnabled: true, bountyData: bountyDraft });
+    const bountyData = appBounty ? bountyDraft : { ...bountyDraft, likes: "", follows: "" };
+    onChange({ ...state, bountyEnabled: true, bountyData });
     setExpandedSection(null);
-  }, [state, onChange, bountyDraft]);
+  }, [state, onChange, bountyDraft, appBounty]);
 
   const cancelBounty = useCallback(() => {
     if (!state.bountyEnabled) onChange({ ...state, bountyEnabled: false });
@@ -571,6 +578,44 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
               />
             </View>
           </View>
+          {appBounty && (
+            <View className="flex-row gap-3 mb-2">
+              <View className="flex-1">
+                <Text className="text-theme-neutrals-400 text-xs mb-1">
+                  {t("appTokens.bountyLikesToReward")}
+                </Text>
+                <TextInput
+                  value={bountyDraft.likes ?? ""}
+                  onChangeText={(value) =>
+                    setBountyDraft((d) => ({ ...d, likes: value }))
+                  }
+                  placeholder="0"
+                  placeholderTextColor="#6F7174"
+                  keyboardType="number-pad"
+                  accessibilityLabel={t("appTokens.bountyNumberOfLikes")}
+                  className="h-10 px-3 rounded-xl bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm"
+                  style={FIELD_TEXT}
+                />
+              </View>
+              <View className="flex-1">
+                <Text className="text-theme-neutrals-400 text-xs mb-1">
+                  {t("appTokens.bountyFollowsToReward")}
+                </Text>
+                <TextInput
+                  value={bountyDraft.follows ?? ""}
+                  onChangeText={(value) =>
+                    setBountyDraft((d) => ({ ...d, follows: value }))
+                  }
+                  placeholder="0"
+                  placeholderTextColor="#6F7174"
+                  keyboardType="number-pad"
+                  accessibilityLabel={t("appTokens.bountyNumberOfFollows")}
+                  className="h-10 px-3 rounded-xl bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm"
+                  style={FIELD_TEXT}
+                />
+              </View>
+            </View>
+          )}
           <Text className="text-theme-neutrals-400 text-xs mb-1">
             {t("drawers.rewardPerPerson")}
           </Text>
@@ -595,6 +640,9 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                 <Text className="text-white text-xs">{t("appTokens.errorInsufficient")}</Text>
               )}
               <Text className="text-theme-neutrals-400 text-xs">{t("appTokens.bountyAutoPay")}</Text>
+              {(Number(bountyDraft.likes) > 0 || Number(bountyDraft.follows) > 0) && (
+                <Text className="text-theme-neutrals-400 text-xs">{t("appTokens.bountyHoldNote")}</Text>
+              )}
             </View>
           ) : (
             <PaymentBalance wallet={user?.walletAddress || user?.address || ""} chainId={evmGateChainId} network={evmChainLabel} />

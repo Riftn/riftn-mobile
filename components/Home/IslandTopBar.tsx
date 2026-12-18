@@ -133,7 +133,11 @@ export const IslandCapsule = memo(function IslandCapsule({
           {feedNavItems.map((item, index) => (
             <Pressable key={item.postType} accessibilityRole="tab" accessibilityState={{ selected: index === activeIndex }}
               onLayout={e => { positions.current[index] = e.nativeEvent.layout.x; }}
-              onPress={() => onSelectFeed(index)} style={styles.topic}>
+              onPress={() => {
+                // Home is first: tapping it also brings the strip back to its start.
+                if (item.postType === "all") rail.current?.scrollTo({ x: 0, animated: true });
+                onSelectFeed(index);
+              }} style={styles.topic}>
               <Text numberOfLines={1} style={[styles.topicText, index === activeIndex && styles.selectedTopic]}>
                 {item.tooltip}
               </Text>

@@ -6,6 +6,9 @@
     "allHint": "E go colour your own messages for every chat. Di colour wey you set inside one chat still dey win.",
     "resetTheme": "Reset am back to theme default"
   },
+  "netError": {"friendly": "Connection get palava. Abeg check ya internet an try again."},
+  "buildSaved": {"save": "Keep di request", "unsave": "Remove am for di tins weh you keep", "chip": "Di tins weh you keep", "empty": "You neva keep anytin yet", "emptyHint": "Touch di bookmark for request make e stay for here."},
+  "feedRepost": {"byName": "{{name}} don repost am"},
   "chat": {"photoUploading": "Photo dey upload", "fileTooBig": "Dis file pass {{size}} MB. Pick smaller one."},
   "whySeeing": {"menu": "Why I dey see dis?", "title": "Why I dey see dis?", "subtitle": "Di main reasons why dis post dey your feed.", "reasonBoosted": "Dem boost am: person pay make more people see am.", "reasonFollowing": "You dey follow {{name}}.", "reasonFollowedTag": "You dey follow {{topic}}.", "reasonTopic": "E dey about {{topic}}.", "reasonPopular": "Plenty people dey like am and dey comment.", "reasonNewCreator": "E come from new creator wey we dey help people find.", "reasonRecent": "Dem post am inside di last one day.", "reasonDiscover": "E dey here to help you find creators wey pass di ones you dey follow.", "tuneTitle": "Arrange your feed", "more": "More like dis", "moreTopicHint": "Follow {{topic}} make im posts reach your Following feed", "moreCreatorHint": "Follow {{name}}", "moreDone": "I don hear. You go see more posts about {{topic}}.", "fewer": "Less like dis", "fewerHint": "Hide dis post and see less like am", "mute": "Mute {{topic}}", "muteHint": "Hide posts wey get dis tag from your feeds. You fit undo am anytime for Muted words.", "muteDone": "{{topic}} don mute. Posts wey get am don hide from your feeds."},
   "audienceWeeks": {"title": "Audience by week", "last7": "last 7 days", "new": "New", "returning": "Dey come back", "regular": "Regular", "followers": "Followers", "followersShare": "{{pct}}% of viewers", "perWeek": "Viewers every week", "howCounted": "New: first time wey dem see your posts. Dey come back: don see dem before. Regular: watch for 3 of the last 4 weeks. Followers: viewers wey follow you. Na only viewers wey sign in.", "soonTitle": "Audience by week dey come soon", "soonBody": "New, dey-come-back and regular viewers and followers go show here week by week.", "empty": "No viewer wey sign in for these weeks yet.", "loadFailed": "We no fit load your audience"},
@@ -3908,6 +3911,7 @@
     "themeColor": "Theme Color",
     "themeColorDesc": "Pick wan custom color fo dis theme",
     "themeColorReset": "Reset",
+    "scrollerMono": "Black an white",
     "themeColorWhite": "White",
     "themeColorBlack": "Black",
     "themeColorRainbow": "Rainbow",

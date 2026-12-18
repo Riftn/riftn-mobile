@@ -67,10 +67,11 @@ const CategoryWord = memo(function CategoryWord({ id, name, active, onChange }: 
   active: boolean;
   onChange: (category: string | null) => void;
 }) {
-  const { theme, skin, isLight } = useAppTheme();
+  const { theme, skin } = useAppTheme();
   const scroller = theme === "scroller" && skin;
-  const ink = isLight ? "#161618" : "#FFFFFF";
-  const muted = isLight ? "#616168" : "#A1A1AA";
+  // Written dark: Scroller Light's colour pass turns these to ink on white.
+  const ink = "#FFFFFF";
+  const muted = "#A1A1AA";
   return (
     <Pressable onPress={() => onChange(id)} style={styles.word} hitSlop={WORD_HIT_SLOP} accessibilityRole="tab" accessibilityState={{ selected: active }}>
       <Text

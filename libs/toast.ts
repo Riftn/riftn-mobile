@@ -4,6 +4,7 @@ import { toast } from 'sonner-native';
 import GlassToast, { GlassToastProps } from '../components/ui/GlassToast';
 import { translateCopy as _translateCopy } from '../i18n/copy';
 import { clearAppCaches, freeAsyncStorageSpace, isStorageFullError } from './storage-full';
+import { friendlyErrorText, isNetworkFailure, networkFriendlyText } from './friendly-error';
 
 // Normalize unknown error shapes to a string message
 function extractMessage(err: unknown): string {
@@ -48,12 +49,15 @@ const createGlassToast = (
   options?: ToastOptions
 ) => {
   const { description, actionLabel, actionIcon, onActionPress, dismissible = true, ...sonnerOpts } = options || {};
-  
+  // Never put a raw system error in front of someone ("TypeError: Network
+  // request failed"): connection failures read as one translated line.
+  const plain = type === 'error' || type === 'warning';
+
   return toast.custom(
     React.createElement(GlassToast, {
-      title: message,
+      title: plain ? friendlyErrorText(message) : message,
       type,
-      description,
+      description: plain && description ? friendlyErrorText(description) : description,
       actionLabel,
       actionIcon,
       onActionPress,
@@ -82,7 +86,9 @@ export const toastError = (
   const message =
     error === null || error === undefined
       ? fallback
-      : (extractMessage(error) || fallback);
+      : isNetworkFailure(error)
+        ? networkFriendlyText()
+        : (extractMessage(error) || fallback);
   if (error?.code === 'E_PICKER_CANCELLED' || /^user cancel(?:l)?ed image selection[.!]?$/i.test(message)) {
     return toastInfo(_translateCopy('profile.photoSelectionCancelled', {
       fallbackLng: false,

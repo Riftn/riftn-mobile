@@ -33,6 +33,23 @@ export const dmState = proxy<DmEntities>({
 
 const confirmedFeeCache = new Map<string, { conversationId: ID; amount?: number }>();
 
+/**
+ * Reactions drawn on this device that the server has not echoed back yet,
+ * with what the line showed before them. A copy of the message fetched before
+ * the server saw the reaction (a page load or refresh racing the tap) must not
+ * wipe it off the line, and a refusal puts the old map back.
+ */
+const localReactions = new Map<string, { dmId: ID; before?: Record<string, string[]>; at: number }>();
+const LOCAL_REACTION_MS = 8000;
+const pendingReaction = (messageId: string) => {
+  const entry = localReactions.get(messageId);
+  if (entry && Date.now() - entry.at > LOCAL_REACTION_MS) {
+    localReactions.delete(messageId);
+    return undefined;
+  }
+  return entry;
+};
+
 
 const DM_CACHE_PREFIX = "dm-cache-v2";
 let ACTIVE_STORAGE_KEY: string | null = null;
@@ -127,6 +144,7 @@ export const clearDmStore = (): void => {
   dmState.peerPoliciesByAddress = {};
   dmState.optimisticByConversation = {};
   confirmedFeeCache.clear();
+  localReactions.clear();
 };
 
 export const clearDmStorage = async (key?: string | null): Promise<void> => {
@@ -184,7 +202,8 @@ export const dmActions = {
         );
         for (const m of c.messages) {
           const prev = map.get(m._id);
-          map.set(m._id, { ...(prev || {}), ...m });
+          // The chat list's preview copy is often older than a reaction just sent.
+          map.set(m._id, prev && pendingReaction(m._id) ? { ...prev, ...m, reactions: prev.reactions } : { ...(prev || {}), ...m });
         }
         const merged = sortedAscByCreated(Array.from(map.values()));
         dmState.messagesByConversation[c._id] = merged;
@@ -225,6 +244,8 @@ export const dmActions = {
       if (prev?.isRead && !m.isRead && m.author !== "me") {
         merged.isRead = true;
       }
+      // A reaction sent from here and not yet echoed stays on the line.
+      if (prev && pendingReaction(m._id)) merged.reactions = prev.reactions;
       map.set(m._id, merged);
     }
 
@@ -283,8 +304,46 @@ export const dmActions = {
     }
   },
 
-  /** Replace one message's reaction map (server echo or optimistic toggle). */
-  applyReactions(update: ReactionUpdatedPayload): void {
+  /**
+   * Draw a reaction toggled on this device straight away, before the server
+   * echoes it. Until the echo (or a refusal) the line keeps this map, whatever
+   * older copies of the message arrive in the meantime.
+   */
+  reactLocally(update: ReactionUpdatedPayload): void {
+    const row = dmState.messagesByConversation[update.dmId]?.find((m) => m._id === update.messageId);
+    if (!row) return;
+    if (!pendingReaction(update.messageId)) {
+      const before = row.reactions
+        ? Object.fromEntries(Object.entries(row.reactions).map(([emoji, who]) => [emoji, [...who]]))
+        : undefined;
+      localReactions.set(update.messageId, { dmId: update.dmId, before, at: Date.now() });
+    } else {
+      localReactions.get(update.messageId)!.at = Date.now();
+    }
+    dmActions.applyReactions(update, true);
+  },
+
+  /** The server refused: put back what the chat's unconfirmed lines showed before. */
+  undoLocalReactions(dmId: ID): void {
+    for (const [messageId, entry] of Array.from(localReactions)) {
+      if (entry.dmId !== dmId) continue;
+      localReactions.delete(messageId);
+      if (Date.now() - entry.at > LOCAL_REACTION_MS) continue;
+      dmActions.applyReactions({ dmId, messageId, reactions: entry.before ?? {} }, true);
+    }
+  },
+
+  /** Whether the chat has a reaction waiting for the server. */
+  hasLocalReactions(dmId: ID): boolean {
+    for (const [messageId, entry] of Array.from(localReactions)) {
+      if (entry.dmId === dmId && pendingReaction(messageId)) return true;
+    }
+    return false;
+  },
+
+  /** Replace one message's reaction map (server echo, or `local` from reactLocally). */
+  applyReactions(update: ReactionUpdatedPayload, local = false): void {
+    if (!local) localReactions.delete(update.messageId);
     const list = dmState.messagesByConversation[update.dmId];
     if (!list) return;
     const idx = list.findIndex((m) => m._id === update.messageId);

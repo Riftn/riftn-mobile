@@ -62,6 +62,7 @@ import {
   View,
   Text,
   FlatList,
+  RefreshControl,
   ScrollView,
   useWindowDimensions,
   Pressable,
@@ -211,6 +212,7 @@ import { isAuthorBlocked, useBlockedAuthorsVersion } from "../libs/blocked-autho
 import LiveShortSlide from "../components/Shorts/LiveShortSlide";
 import ScrollerLive from "../components/Shorts/ScrollerLive";
 import ReelStillSlide from "../components/Shorts/ReelStillSlide";
+import { feedPostBgEnabled, subscribeFeedPostBg } from "../libs/feed-post-bg-setting";
 import { isReelSlide, isReelVideo, reelStillOf } from "../libs/profileReel";
 import { quoteTargetId } from "../libs/quoteComposer";
 import { ShareLinks } from "../navigation/linking.config";
@@ -374,6 +376,8 @@ interface ActionButtonProps {
 
 /** A liked heart is red on every theme. */
 const LIKED_HEART = "#FF2D55";
+/** Scroller's right-hand rail icons: large enough to spot at a glance over any video. */
+const SCROLLER_RAIL_ICON = 31;
 
 const ActionButton: React.FC<ActionButtonProps> = ({
   side,
@@ -444,7 +448,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
       // row's width (~56pt), so it already clears the 44pt minimum on its own,
       // and slop here would make adjacent cells overlap and steal each other's
       // taps. If that minHeight ever goes, this needs slop instead.
-      style={side ? styles.actionCell : styles.actionRowCell}
+      style={side ? [styles.actionCell, scrollerAction && styles.scrollerCell] : styles.actionRowCell}
     >
       <Animated.View style={{ transform: [{ scale }] }}>
         {iconNode ? iconNode : glyph ? (
@@ -454,7 +458,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
             {/* Web's `w-5 h-5`. */}
             <Icon
               name={icon}
-              size={side ? 25 : 20}
+              size={side ? (scrollerAction ? SCROLLER_RAIL_ICON : 25) : 20}
               color={iconColor}
               strokeWidth={1.8}
               fill={active ? iconColor : "none"}
@@ -622,6 +626,9 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
   const photoSongSrc = useDirectStream(photoSongUrl);
   const videoUrl = reelStill ? undefined : photoMedia ? photoSongSrc : (signedShort ? shortAccess.data?.url : playbackUrl) || undefined;
   const miniEntry = React.useSyncExternalStore(subscribeInAppVideoMini, getInAppVideoMini, getInAppVideoMini);
+  // Home's Scroller feed follows Settings > "Post backgrounds in feeds"; a profile reel always shows them.
+  const feedPostBg = React.useSyncExternalStore(subscribeFeedPostBg, feedPostBgEnabled, feedPostBgEnabled);
+  const showPostBg = !onFeedMenu || feedPostBg;
   const { player, session: videoSession, ownsPlayer, active: ownsVideo } = usePostVideoPlayer(videoUrl, (p) => {
     // Shorts pause when the app is left; only a PiP window keeps them going.
     p.staysActiveInBackground = false;
@@ -2705,7 +2712,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
         <ActionButton
           side={side}
           icon={scroller || heartTap ? "Heart" : thumbDown ? "ThumbsDown" : "ThumbsUp"}
-          iconNode={scroller || heartTap ? <HeartIcon liked={thumbMine} size={scroller ? 25 : 20} color={ICON_COLOR} /> : undefined}
+          iconNode={scroller || heartTap ? <HeartIcon liked={thumbMine} size={scroller ? (side ? SCROLLER_RAIL_ICON : 25) : 20} color={ICON_COLOR} /> : undefined}
           glyph={thumbGlyph}
           glyphAnimated={!!thumbGlyph && thumbGlyph === myReaction}
           glyphPlaying={glyphLive}
@@ -2734,7 +2741,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
       <ActionButton
         side={side}
         icon="Share2"
-        iconNode={shareIconStyle === "distribute" ? <DistributeIcon size={20} color={ICON_COLOR} strokeWidth={reposted ? 2.6 : 1.8} /> : undefined}
+        iconNode={shareIconStyle === "distribute" ? <DistributeIcon size={scroller && side ? SCROLLER_RAIL_ICON : 20} color={ICON_COLOR} strokeWidth={reposted ? 2.6 : 1.8} /> : undefined}
         active={reposted}
         label={formatCompactNumber(shareCount)}
         onPress={() => setShowShareSheet(true)}
@@ -2852,6 +2859,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
             height={itemHeight}
             isActive={isActive}
             bgId={reelBgId}
+            showBg={showPostBg}
             onOpenPost={openPostPage}
           />
         )}
@@ -3232,8 +3240,8 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
             }, scrubbing && { opacity: 0 }]}>
             <View style={{ alignItems: "center", marginBottom: 10 }}>
               <Pressable onPress={handleUserPress} onLongPress={onFeedMenu} delayLongPress={400} accessibilityRole="button" accessibilityLabel={displayName}
-                style={{ borderRadius: 22, borderWidth: 2, borderColor: "#fff", overflow: "hidden" }}>
-                <Avatar uri={avatarUrl} name={displayName} animate={isActive} size={38} />
+                style={{ borderRadius: scroller ? 25 : 22, borderWidth: 2, borderColor: "#fff", overflow: "hidden" }}>
+                <Avatar uri={avatarUrl} name={displayName} animate={isActive} size={scroller ? 46 : 38} />
               </Pressable>
               {canFollow && <Pressable accessibilityRole="button" accessibilityLabel={t("follow.follow")} onPress={followCreator} onLongPress={onFeedMenu} delayLongPress={400} hitSlop={6}
                 style={{ position: "absolute", bottom: -9, backgroundColor: appTheme.colors.accent, width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center" }}>
@@ -3350,51 +3358,79 @@ type HomeMode = {
   postType: HomeType;
   openMenu: () => void;
   setPanel: (panel: ScrollerPanel) => void;
+  /** Pull down on the first slide: start again without the posts that were just on top. */
+  refresh: (seenIds: string[]) => void;
+  /** Posts a refresh moved past, kept out of this visit's Home feed. */
+  skipIds: ReadonlySet<string>;
 };
+
+/** Base size of the Scroller top tabs. Long labels shrink all three together, never one alone. */
+const HOME_TAB_FONT = 17;
 
 function HomeCategories({ home, openOptions }: { home: HomeMode; openOptions: () => void }) {
   const { t } = useCopy();
   const { requireAuth } = useAuthActions();
   const rail = useRef<ScrollView>(null);
-  const [width, setWidth] = useState(0);
+  const [rowWidth, setRowWidth] = useState(0);
+  const [sizes, setSizes] = useState<Record<string, number>>({});
+  const following = t("filters.following");
+  const forYou = t("filters.forYou", "For You");
+  const middle = homeTypes.slice(1).map(([type, key]) => [type, t(key)] as const);
+  const labels = [following, forYou, ...middle.map(([, label]) => label)];
+  const measured = labels.every(label => sizes[label] != null);
+  const widest = Math.max(0, ...middle.map(([, label]) => sizes[label] ?? 0));
+  const natural = (sizes[following] ?? 0) + (sizes[forYou] ?? 0) + widest;
+  const scale = measured && rowWidth && natural ? Math.max(0.72, Math.min(1, (rowWidth - 16) / natural)) : 1;
+  const fontSize = Math.floor(HOME_TAB_FONT * scale);
+  const width = measured ? Math.max(44, Math.ceil(widest * fontSize / HOME_TAB_FONT) + 4) : 78;
   const page = Math.max(0, homeTypes.slice(1).findIndex(([type]) => type === home.postType));
   const align = () => {
     if (width) rail.current?.scrollTo({ x: page * width, animated: false });
   };
-  const tab = (label: string, selected: boolean, press: () => void, middle = false) => (
+  const tab = (label: string, selected: boolean, press: () => void, paged = false) => (
     <Pressable key={label} accessibilityRole="tab" accessibilityState={{ selected }}
       onPress={press} onLongPress={openOptions} delayLongPress={400}
-      style={[railStyles.tab, middle ? { width } : railStyles.edge]}>
-      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}
-        style={[railStyles.label, selected && railStyles.current]}>{label}</Text>
+      style={[railStyles.tab, paged ? { width } : railStyles.edge]}>
+      <Text numberOfLines={1} style={[railStyles.label, { fontSize }, selected && railStyles.current]}>{label}</Text>
       {selected && <View pointerEvents="none" style={railStyles.line} />}
     </Pressable>
   );
   return (
-    <View style={railStyles.row}>
-      {tab(t("filters.following"), home.following, () => requireAuth(() => home.setFollowing(true)))}
+    <View style={railStyles.row} onLayout={e => setRowWidth(e.nativeEvent.layout.width)}>
+      <View pointerEvents="none" style={railStyles.measure} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        {labels.map(label => (
+          <Text key={label} style={[railStyles.label, railStyles.current, railStyles.measured]}
+            onLayout={e => {
+              const next = Math.ceil(e.nativeEvent.layout.width);
+              setSizes(current => current[label] === next ? current : { ...current, [label]: next });
+            }}>{label}</Text>
+        ))}
+      </View>
+      {tab(following, home.following, () => requireAuth(() => home.setFollowing(true)))}
       <ScrollView ref={rail} horizontal pagingEnabled disableIntervalMomentum
-        showsHorizontalScrollIndicator={false} style={railStyles.track}
-        onLayout={e => setWidth(e.nativeEvent.layout.width)} onContentSizeChange={align}>
-        {width > 0 && homeTypes.slice(1).map(([type, key]) =>
-          tab(t(key), !home.following && home.postType === type, () => home.selectType(type), true))}
+        showsHorizontalScrollIndicator={false} style={[railStyles.track, { width }]}
+        onLayout={align} onContentSizeChange={align}>
+        {middle.map(([type, label]) =>
+          tab(label, !home.following && home.postType === type, () => home.selectType(type), true))}
         <Pressable onPress={home.openMenu} onLongPress={openOptions} accessibilityRole="button"
           accessibilityLabel={t("quickActions.title")} style={[railStyles.tab, { width }]}>
           <Icon name="Settings" size={19} color="#fff" />
         </Pressable>
       </ScrollView>
-      {tab(t("filters.forYou", "For You"), !home.following && home.postType === "all", () => home.setFollowing(false))}
+      {tab(forYou, !home.following && home.postType === "all", () => home.setFollowing(false))}
     </View>
   );
 }
 
 const railStyles = StyleSheet.create({
   row: { flex: 1, minWidth: 0, marginHorizontal: 8, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
-  track: { flexGrow: 0, flexShrink: 1, width: 78, height: 44 },
+  track: { flexGrow: 0, flexShrink: 0, height: 44 },
   tab: { alignItems: "center", justifyContent: "center", height: 44 },
-  edge: { maxWidth: "35%" },
-  label: { ...TEXT_SHADOW, fontSize: 17, fontWeight: "500", color: "rgba(255,255,255,0.68)" },
+  edge: { flexShrink: 1, maxWidth: "38%" },
+  label: { ...TEXT_SHADOW, fontSize: HOME_TAB_FONT, fontWeight: "500", color: "rgba(255,255,255,0.68)" },
   current: { fontWeight: "700", color: "#fff" },
+  measure: { position: "absolute", left: 0, top: 0, width: 1000, opacity: 0 },
+  measured: { alignSelf: "flex-start" },
   line: { position: "absolute", bottom: 2, width: 26, height: 2, borderRadius: 1, backgroundColor: "#fff" },
 });
 
@@ -3408,6 +3444,12 @@ export function ScrollerHome() {
   const [following, setFriends] = useState(false);
   const [postType, setType] = useState<HomeType>("all");
   const [liveOpen, setLiveOpen] = useState(false);
+  const [round, setRound] = useState(0);
+  const skipIds = useRef(new Set<string>()).current;
+  const refresh = useCallback((seenIds: string[]) => {
+    seenIds.forEach(id => skipIds.add(id));
+    setRound(n => n + 1);
+  }, [skipIds]);
   const openLive = useCallback(() => { setPanel(null); setLiveOpen(true); }, []);
   const closeLive = useCallback(() => setLiveOpen(false), []);
   const selectType = useCallback((type: HomeType) => {
@@ -3424,8 +3466,8 @@ export function ScrollerHome() {
     setFriends(next);
     setPanel(null);
   }, []);
-  const mode = useMemo(() => ({ following: friends, setFollowing, postType, openMenu, setPanel, openLive, selectType }),
-    [friends, setFollowing, postType, openMenu, openLive, selectType]);
+  const mode = useMemo(() => ({ following: friends, setFollowing, postType, openMenu, setPanel, openLive, selectType, refresh, skipIds }),
+    [friends, setFollowing, postType, openMenu, openLive, selectType, refresh, skipIds]);
   const focused = useIsFocused();
   const parentActive = useFeedSurfaceActive();
   const requested = route.params?.feedTab;
@@ -3465,7 +3507,7 @@ export function ScrollerHome() {
   return (
     <FeedPlaybackActiveContext.Provider value={focused && parentActive && panel !== "filters"}>
       {liveOpen ? <ScrollerLive onClose={closeLive} active={focused && parentActive} /> :
-        <ShortsViewerScreen key={String(friends) + postType} home={mode}
+        <ShortsViewerScreen key={String(friends) + postType + round} home={mode}
           panel={focused ? panel : null} filters={filters} />}
     </FeedPlaybackActiveContext.Provider>
   );
@@ -3918,6 +3960,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           });
         const newItems = home ? (res.result || []).filter(row =>
           isReelSlide(row as any) && !isAuthorBlocked(row.minterUser?.address || row.minter || row.owner)
+            && !home.skipIds.has(String(row.tokenId ?? row.id))
         ) : res.result || [];
 
         if (res.shuffleSeed && !shuffleSeedRef.current) {
@@ -4442,6 +4485,10 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
             if (!pagerTouchedRef.current) resnapPager();
           }}
           scrollEventThrottle={32}
+          refreshControl={home && activeIndex === 0 ? (
+            <RefreshControl refreshing={false} tintColor="#fff" colors={["#000"]}
+              onRefresh={() => home.refresh(itemsRef.current.slice(0, 10).filter(i => !isLiveSlide(i)).map(i => String(i.tokenId ?? i.id)))} />
+          ) : undefined}
           ListFooterComponent={renderFooter}
           ListEmptyComponent={renderEmpty}
           removeClippedSubviews={false}
@@ -4519,7 +4566,6 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           {home ? (!isLiveSlide(activeItem) && <>
             <Pressable onPress={home.openLive} onLongPress={home.openMenu} accessibilityRole="button"
               accessibilityLabel={t("liveShorts.live")} style={{ minWidth: 40, height: 44, alignItems: "center", justifyContent: "center" }}>
-              <View style={{ width: 9, height: 9, transform: [{ rotate: "45deg" }], borderRightWidth: 2, borderBottomWidth: 2, borderColor: "#fff", marginBottom: -1 }} />
               <View style={{ borderColor: "#fff", borderWidth: 2, borderRadius: 6, paddingHorizontal: 3, paddingVertical: 2, backgroundColor: "#0003" }}>
                 <Text style={{ ...TEXT_SHADOW, fontSize: 10, fontWeight: "900", color: "#fff" }}>{t("liveShorts.live")}</Text>
               </View>
@@ -4956,7 +5002,7 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   scrollerCaption: { marginBottom: 0, gap: 7 },
-  scrollerCount: { color: "#fff", fontWeight: "600", fontVariant: ["tabular-nums"] },
+  scrollerCount: { color: "#fff", fontSize: 13, fontWeight: "600", fontVariant: ["tabular-nums"] },
   captionBlock: {
     // Web's `mb-3`, both between the creator row and the caption and between
     // the caption and the action row. It is a gap rather than a margin on
@@ -5044,6 +5090,7 @@ const styles = StyleSheet.create({
   actionCell: {
     width: 52, minHeight: 44, alignItems: "center", justifyContent: "center", gap: 2,
   },
+  scrollerCell: { width: 58, minHeight: 52, gap: 3 },
   // Equal touch targets under the caption.
   actionRow: { flexDirection: "row", alignItems: "stretch", marginTop: 12 },
   actionRowCell: {

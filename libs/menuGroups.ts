@@ -21,7 +21,7 @@ const BASE_MENU_GROUPS: readonly (MenuGroupDef & { id: HomeMenuGroupId })[] = [
   { id: "main", labelKey: "nav.groups.main", fallback: "Main", keys: ["nav.profile", "nav.explore", "nav.notifications", "nav.messages", "nav.communities", "nav.bookmarks", "nav.assistant", "nav.wallet", "nav.settings"] },
   { id: "create", labelKey: "nav.groups.create", fallback: "Create", keys: ["myFiles.title", "books.navTile", "commandCentre.creator", "creator.editor", "nav.stages", "nav.tv", "nav.music", "nav.command", "nav.converter", "nav.migrate", "creatorPacks.title"] },
   { id: "discover", labelKey: "nav.groups.discover", fallback: "Discover", keys: ["network.friends", "nav.events", "nav.arcade", "nav.playcoins", "miniApps.store.title", "nav.leaderboard", "nav.stats", "nav.agents", "nav.creators"] },
-  { id: "money", labelKey: "nav.groups.money", fallback: "Money", keys: ["nav.earnings", "nav.staking", "nav.superpowers", "nav.market", "nav.nfts", "screens.usernames", "screens.accounts", "screens.work", "nav.affiliate", "nav.ads", "screens.stores"] },
+  { id: "money", labelKey: "nav.groups.money", fallback: "Money", keys: ["nav.earnings", "nav.staking", "nav.superpowers", "nav.nfts", "screens.usernames", "screens.accounts", "screens.work", "nav.affiliate", "nav.ads", "screens.stores"] },
   { id: "riftn", labelKey: "nav.groups.riftn", fallback: "Riftn", keys: ["nav.featureRequests", "stats.feedback.title", "nav.governance", "nav.moderation", "nav.dao", "nav.careers", "nav.guide", "nav.glossary", "comparison.title", "nav.docs", "nav.blog", "nav.connectAi"] },
 ];
 
@@ -50,11 +50,13 @@ export const MENU_UNGROUPED = new Set(["nav.home"]);
 /**
  * Rows that are off by default: no tile in their group until the person adds
  * them (Edit favorites, or moved to a group). The search still finds them.
- * NFT Market, Usernames and Accounts live on the Market screen (its NFTs,
- * Usernames and Accounts parts), so none of them needs a button of its own.
+ *
+ * Empty on purpose: NFTs & Fractions, Usernames and Accounts are on by
+ * default, side by side in Money, so Reset brings them back instead of
+ * hiding them (Requests e7e520d0).
  * Same list on riftn-web (menu-groups.ts).
  */
-export const MENU_OFF_BY_DEFAULT = new Set(["nav.nfts", "screens.usernames", "screens.accounts"]);
+export const MENU_OFF_BY_DEFAULT: ReadonlySet<string> = new Set<string>();
 
 export interface MenuGroup<T> extends MenuGroupDef {
   items: T[];
