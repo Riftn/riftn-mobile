@@ -161,8 +161,9 @@ export function fountainPose(seed: number, own: boolean, t: number, lane: Founta
 /**
  * Taps this close together count as one run, shown as "x5" by the button.
  * A run of one shows nothing: the count only appears from the second tap.
+ * Three seconds lets a viewer catch their breath without losing the run.
  */
-export const COMBO_GAP_MS = 1100;
+export const COMBO_GAP_MS = 3000;
 
 /**
  * The most emoji in the air at once. Past about two dozen a phone's lane is a
