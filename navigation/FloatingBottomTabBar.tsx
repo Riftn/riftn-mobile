@@ -41,7 +41,6 @@ import { useBottomEdgeFree } from "../libs/bottomEdgeFree";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import Icon from "../components/ui/Icon";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { homeTabEvents } from "../libs/eventBus";
 import AssistantNavIcon from '../components/ui/AssistantNavIcon';
 import MessagesTabIcon from '../components/common/MessagesTabIcon';
@@ -1155,8 +1154,8 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
               const selected = focusedRouteName === route && (route !== ScreenNames.Home || !!shortsKey === !!onShorts);
               const label = shortsKey ? _copyNav("copy.3c784a16cf27", { defaultValue: "Shorts" })
                 : t(id === MEDIA_HOME ? "nav.home" : id === MEDIA_SEARCH ? "nav.explore" : id === MEDIA_MESSAGES ? "nav.messages" : create ? "nav.create" : "nav.profile");
-              const glyph = id === MEDIA_HOME ? "home" : shortsKey ? "play-circle" : id === MEDIA_SEARCH ? "search"
-                : id === MEDIA_MESSAGES ? "chatbubble-ellipses" : "person";
+              const glyph: IconName = id === MEDIA_HOME ? "House" : shortsKey ? "Shorts" : id === MEDIA_SEARCH ? "Search"
+                : id === MEDIA_MESSAGES ? "MessageEnvelope" : "User";
               const unread = id === MEDIA_MESSAGES && isAuthed ? messagesUnread : 0;
               const ink = selected ? "#ffffff" : "#b6b6bd";
               return (
@@ -1172,13 +1171,13 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
                   {create ? (
                     <KeepDarkScope>
                       <View style={[styles.mediaCreate, scroller && { width: 43, height: 30, borderRadius: 9, backgroundColor: colors.accent }]}>
-                        <Ionicons name="add" size={26} color={scroller ? "#000" : "#fff"} />
+                        <Icon name="Plus" size={26} color={scroller ? "#000" : "#fff"} />
                       </View>
                     </KeepDarkScope>
                   ) : (
                     <>
                       <View>
-                        <Ionicons name={(selected ? glyph : `${glyph}-outline`) as React.ComponentProps<typeof Ionicons>["name"]} size={22} color={ink} />
+                        <Icon name={glyph} size={22} color={ink} fill={selected ? ink : undefined} />
                         {unread > 0 && <View style={styles.mediaUnread}><Text style={styles.mediaCount}>{unread > 99 ? "99+" : unread}</Text></View>}
                       </View>
                       <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
