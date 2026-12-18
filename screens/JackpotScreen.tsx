@@ -17,7 +17,8 @@ import Icon from "../components/ui/Icon";
 import Avatar from "../components/common/Avatar";
 import { DhbCoin } from "../components/common/DhbCoin";
 import { KeepDarkScope } from "../libs/jsx/tone";
-import { KitButton, PageSection } from "../components/page/PageKit";
+import { KitButton, PageSection, useKitColors } from "../components/page/PageKit";
+import { CardFrost, useCardFrost } from "../components/theme/CardFrost";
 import { JackpotInvite } from "../components/Jackpot/JackpotInvite";
 import { useAuthActions, useUser } from "../context/AuthContext";
 import { IS_APP_STORE_BUILD } from "../config/storefront";
@@ -197,6 +198,10 @@ function ProofRow({ label, value }: { label: string; value?: string | number | n
 export default function JackpotScreen() {
   const { t, i18n } = useTranslation();
   const tx = (key: string, opts?: Record<string, unknown>) => t(`jackpotPage.${key}`, opts ?? {}) as string;
+  const kit = useKitColors();
+  // Canvas themes carry a card material; frost it where the phone can.
+  const heroGlass = !kit.flat && !!kit.cardMaterial;
+  const heroFrost = useCardFrost() && heroGlass;
   const lang = i18n.language;
   const navigation = useNavigation<any>();
   const user = useUser();
@@ -292,8 +297,17 @@ export default function JackpotScreen() {
       />
       <ScrollView ref={scrollRef} contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET + 24 }} keyboardShouldPersistTaps="handled">
         <KeepDarkScope>
-          <View style={styles.hero}>
-            <LinearGradient colors={["#3A0E14", "#14080B", "#0B1A12"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+          {/* Canvas themes (Winter, Hazy...) frost the hero like their other panels,
+              with a warm tint on top (Requests 2d4c3075). */}
+          <View style={[styles.hero, heroGlass && kit.cardMaterial, heroGlass && { borderRadius: 16, marginHorizontal: 8 }, heroFrost && { backgroundColor: "transparent" }]}>
+            {heroGlass ? (
+              <>
+                {heroFrost ? <CardFrost radius={16} tint={kit.cardMaterial?.backgroundColor} /> : null}
+                <LinearGradient colors={["rgba(58,14,20,0.42)", "rgba(20,8,11,0.3)", "rgba(11,26,18,0.22)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+              </>
+            ) : (
+              <LinearGradient colors={["#3A0E14", "#14080B", "#0B1A12"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+            )}
             <View style={styles.rowBetween}>
               <Text style={styles.eyebrow}>{tx("eyebrow").toUpperCase()}</Text>
               {data ? <Text style={styles.small}>{tx("watching", { n: formatCount(Math.max(1, data.watching)) })}</Text> : null}
