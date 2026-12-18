@@ -40,7 +40,6 @@ import {
 } from '../../libs/feed-defaults';
 import ThemePicker from './ThemePicker';
 import SantaDash from '../theme/SantaDash';
-import LoginLookPicker from './LoginLookPicker';
 import ArrivalLookPicker from './ArrivalLookPicker';
 import { ChatTextSizePicker, useChatTextSizeLabels } from '../LiveChat/ChatTextSizeButton';
 import ThemeColorPicker, { ScrollerColors } from './ThemeColorPicker';
@@ -217,14 +216,6 @@ const AppearancePanel: React.FC = () => {
           {prefs.theme === 'scroller' ? <ScrollerColors /> : <ThemeColorPicker theme={prefs.theme} />}
         </SettingsAnchor>
       ) : null}
-
-      {/* How the logo and slogan move on the sign-in screen, as on web. */}
-      <SettingsAnchor id="login-look">
-        <View className="mt-6">
-          <SectionLabel label={t('settings.loginLook.title', 'Sign-in screen')} />
-          <LoginLookPicker />
-        </View>
-      </SettingsAnchor>
 
       {/* What plays after logging in: Rift, Trace, Picture frame or Orbit, as on web. */}
       <SettingsAnchor id="arrival-look">

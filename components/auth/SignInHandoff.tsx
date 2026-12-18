@@ -23,6 +23,7 @@
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
+import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Defs, Ellipse, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 import { useAuthState, useUser } from '../../context/AuthContext';
 import { useAppTheme } from '../../context/ThemeContext';
@@ -494,15 +495,28 @@ function openWhenReady(picture: string | null, notBefore: number, open: () => vo
  * here, and the root carries on from wherever the spin had got to.
  */
 export const SignInWaitVeil: React.FC<{ label?: string; atRoot?: boolean }> = ({ label, atRoot }) => {
+  const { isLight } = useAppTheme();
+  const quiet = useReducedMotion() || isLight;
   useEffect(() => {
-    if (!atRoot) return;
+    if (!atRoot || quiet) return;
     noteSignInWaiting();
     setRootSignInWait(true);
     return () => {
       noteSignInWaiting();
       setRootSignInWait(false);
     };
-  }, [atRoot]);
+  }, [atRoot, quiet]);
+  // Keep the wait local when there is no animated arrival to carry across screens.
+  if (quiet) {
+    return (
+      <View className="dark-surface" style={styles.veilHost}>
+        <View style={[styles.veil, isLight && { backgroundColor: LIGHT_VEIL }]}
+          accessible accessibilityRole="progressbar" accessibilityLabel={label} testID="signin-wait-veil">
+          <Text style={{ color: isLight ? '#15181e' : '#ffffff', fontWeight: '600' }}>{label}</Text>
+        </View>
+      </View>
+    );
+  }
   if (atRoot) {
     return (
       <View
@@ -604,6 +618,7 @@ type Session = {
  */
 export const SignInArrival: React.FC = () => {
   const { isLight } = useAppTheme();
+  const quiet = useReducedMotion() || isLight;
   const { isSignedIn, needsUsername } = useAuthState();
   const user = useUser();
   const { width, height } = useWindowDimensions();
@@ -650,14 +665,21 @@ export const SignInArrival: React.FC = () => {
   // is already there the moment the sheet goes.
   const sheetOpen = useSyncExternalStore(subscribeSheetOpen, readSheetOpen);
   useEffect(() => {
-    if (!sheetOpen || !veilOpenedAt || !signInWasWaiting(SHEET_GRACE_MS) || sessionRef.current) return;
+    if (!quiet || !sessionRef.current) return;
+    setOwnAvatarHidden(false);
+    setSession(null);
+    setOpened(false);
+    setLanding(null);
+  }, [quiet]);
+  useEffect(() => {
+    if (quiet || !sheetOpen || !veilOpenedAt || !signInWasWaiting(SHEET_GRACE_MS) || sessionRef.current) return;
     begin({ at: Date.now(), introElapsed: 0, taken: null, takenAt: 0, instant: true, skipIntro: true, fromSheet: true }, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sheetOpen]);
 
   // The sign-in page is waiting: the veil and the spin, from here.
   useEffect(() => {
-    if (!rootWait || sessionRef.current) return;
+    if (quiet || !rootWait || sessionRef.current) return;
     begin({ at: Date.now(), introElapsed: 0, taken: null, takenAt: 0, instant: false, skipIntro: false }, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rootWait]);
@@ -673,7 +695,7 @@ export const SignInArrival: React.FC = () => {
     // Only a log-in: the account was noted by the log-in itself. A session
     // restored at launch, or a new account finishing its sign-up, has none.
     const account = takeArrivingAccount(ACCOUNT_MAX_AGE_MS);
-    if (!account) return;
+    if (!account || quiet) return;
     noteArrivalPlaying(6000);
     const current = sessionRef.current;
     if (current && !current.taken) {
@@ -807,7 +829,7 @@ export const SignInArrival: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session?.taken, session?.at, opened, width, height]);
 
-  if (!session) return null;
+  if (quiet || !session) return null;
   return (
     <View className="dark-surface" style={styles.arrival} pointerEvents="none" testID="signin-arrival">
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: isLight ? LIGHT_VEIL : VEIL, opacity: veil }]} />

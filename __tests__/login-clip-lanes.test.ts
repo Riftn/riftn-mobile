@@ -1,4 +1,19 @@
-import { loginClipLanes } from '../libs/login-clip-lanes';
+import { loginClipLanes, loginTileRange } from '../libs/login-clip-lanes';
+
+describe('loginTileRange', () => {
+  it('only plays tiles with visible pixels', () => {
+    expect(loginTileRange(0, 100, 100, 8)).toEqual({ first: 0, end: 1 });
+    expect(loginTileRange(92, 8, 100, 8)).toEqual({ first: 1, end: 1 });
+    expect(loginTileRange(91, 10, 100, 8)).toEqual({ first: 0, end: 2 });
+  });
+
+  it('keeps the same visible clips across an offset loop on a tall screen', () => {
+    const start = loginTileRange(40, 295, 100, 8);
+    const end = loginTileRange(440, 295, 100, 8);
+    expect(start).toEqual({ first: 0, end: 4 });
+    expect(end).toEqual({ first: start.first + 4, end: start.end + 4 });
+  });
+});
 
 describe('loginClipLanes', () => {
   it('keeps every clip exactly once across the two lanes', () => {
