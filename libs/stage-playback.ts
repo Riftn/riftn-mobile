@@ -51,6 +51,7 @@ import { toastError, toastInfo } from "./toast";
 import { translateCopy as _translateCopy } from "../i18n/copy";
 import { supabase } from "../services/supabase";
 import { playableStageRecording } from './stage-recording-source';
+import { nextPlaybackRate, withFastRates } from "./video-preferences";
 
 const log = createLogger("stage-playback");
 
@@ -131,7 +132,7 @@ const RATE_KEY = "stage-recording-rate";
 function readStoredRate(): number {
   try {
     const n = Number(storage.getString(RATE_KEY));
-    if (STAGE_PLAYBACK_RATES.includes(n as (typeof STAGE_PLAYBACK_RATES)[number])) return n;
+    if (withFastRates(STAGE_PLAYBACK_RATES).includes(n)) return n;
   } catch {}
   return 1;
 }
@@ -171,10 +172,9 @@ export function setStageRecordingRate(rate: number) {
   }
 }
 
-/** Step through STAGE_PLAYBACK_RATES and land on the new rate. */
+/** Step through the stage speeds (3x and 4x where the device plays them) and land on the new rate. */
 export function cycleStageRecordingRate(): number {
-  const idx = STAGE_PLAYBACK_RATES.indexOf(state.rate as (typeof STAGE_PLAYBACK_RATES)[number]);
-  const next = STAGE_PLAYBACK_RATES[(idx + 1) % STAGE_PLAYBACK_RATES.length];
+  const next = nextPlaybackRate(STAGE_PLAYBACK_RATES, state.rate);
   setStageRecordingRate(next);
   return next;
 }

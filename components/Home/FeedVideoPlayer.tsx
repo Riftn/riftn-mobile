@@ -56,6 +56,7 @@ import { markHlsFailed } from "../../libs/hls-fallback";
 import { createLogger } from "../../libs/logger";
 import {
   getPlaybackRateFor,
+  nextPlaybackRate,
   setPlaybackRate as persistPlaybackRate,
   getVolume,
   setVolume as persistVolume,
@@ -113,6 +114,9 @@ import { reactionMeta } from "../../libs/reactions";
 import { trackPlayerWatchTime } from "../../libs/watch-time";
 import { listenStart, listenStop } from "../../libs/now-playing";
 import { FEED_LINE_SIDE_GAIN, useFeedLineMode } from "../../libs/feedSeparator";
+
+/** The speed button's steps; 3x and 4x follow where the device can play them. */
+const SPEED_LADDER = [1, 1.5, 2] as const;
 
 /** Card content width — mirrors FeedCard, which lays this player out. */
 const cardWidthFor = (screenWidth: number) => screenWidth - 40;
@@ -1419,10 +1423,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   const handleToggleSpeed = useCallback(() => {
     if (!playerRef.current) return;
     const currentSpeed = getPlaybackRateFor(creator);
-    let nextSpeed = 1.0;
-    if (currentSpeed === 1.0) nextSpeed = 1.5;
-    else if (currentSpeed === 1.5) nextSpeed = 2.0;
-    else nextSpeed = 1.0;
+    const nextSpeed = nextPlaybackRate(SPEED_LADDER, currentSpeed);
     playerRef.current.playbackRate = nextSpeed;
     setPlaybackRate(nextSpeed);
     // Remembered against the creator, so this channel opens at this rate next
