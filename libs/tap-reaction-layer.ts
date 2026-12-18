@@ -7,7 +7,7 @@
  *
  * Positions are window coordinates (`pageX` / `pageY` of the tap).
  */
-import type { PostReaction } from "./reactions";
+import { reactionMeta, type PostReaction } from "./reactions";
 import { getAppPrefs } from "../hooks/useAppPrefs";
 
 /** Double tap sends the reaction picked in Settings, triple tap sends love. */
@@ -16,6 +16,16 @@ export type TapBurstReaction = PostReaction;
 /** What a double tap on a post sends (Settings > Appearance), the heart by default. */
 export function doubleTapReaction(): PostReaction {
   return getAppPrefs().doubleTapReaction;
+}
+
+/**
+ * What a double tap on a chat message sends: the same Settings pick, as its
+ * emoji. Rooms that only take a short set (Public Chat, groups) fall back to
+ * the heart when the pick is not one of theirs.
+ */
+export function chatDoubleTapEmoji(allowed?: readonly string[]): string {
+  const emoji = reactionMeta(doubleTapReaction()).emoji;
+  return allowed && !allowed.includes(emoji) ? "❤️" : emoji;
 }
 
 export interface TapBurst {

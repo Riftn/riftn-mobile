@@ -3,8 +3,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 /**
  * Bubble colour for your own messages, chosen per chat and kept on this
- * device only (`riftn.chatBubbleColor.<chatId>`), as on web
- * (src/lib/chat-bubble-color.ts). Default keeps the theme's bubble.
+ * device only (`riftn.chatBubbleColor.<chatId>`), plus one for every chat
+ * (`riftn.chatBubbleColor.*`, Messages menu), as on web
+ * (src/lib/chat-bubble-color.ts). A chat's own colour wins. Default keeps
+ * the theme's bubble.
  */
 
 export const CHAT_BUBBLE_COLORS = ["violet", "blue", "teal", "green", "pink", "orange"] as const;
@@ -20,6 +22,8 @@ export const CHAT_BUBBLE_HEX: Record<ChatBubbleColor, string> = {
 };
 
 const PREFIX = "riftn.chatBubbleColor.";
+/** The Messages menu choice for every chat. A chat's own colour still wins. */
+export const ALL_CHATS_BUBBLE = "*";
 const cache = new Map<string, ChatBubbleColor | null>();
 const listeners = new Set<() => void>();
 
@@ -49,7 +53,15 @@ export async function setChatBubbleColor(chatId: string, color: ChatBubbleColor 
   }
 }
 
+/** The colour a chat shows: its own, else the all-chats one, else the theme's (null). */
 export function useChatBubbleColor(chatId: string | null | undefined): ChatBubbleColor | null {
+  const own = useOwnChatBubbleColor(chatId);
+  const all = useOwnChatBubbleColor(chatId && chatId !== ALL_CHATS_BUBBLE ? ALL_CHATS_BUBBLE : null);
+  return own ?? all;
+}
+
+/** For the picker: the colour set for exactly this id, so Default shows when it follows all chats. */
+export function useOwnChatBubbleColor(chatId: string | null | undefined): ChatBubbleColor | null {
   const [color, setColor] = useState<ChatBubbleColor | null>(() => (chatId ? cache.get(chatId) ?? null : null));
   useEffect(() => {
     if (!chatId) {

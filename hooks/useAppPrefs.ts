@@ -299,7 +299,8 @@ function init() {
         halloweenOptOut: parseBool(get('halloweenOptOut'), DEFAULT_APP_PREFS.halloweenOptOut),
         chatOwnBubble: parseBool(get('chatOwnBubble'), DEFAULT_APP_PREFS.chatOwnBubble),
         messagesPills: parseBool(get('messagesPills'), DEFAULT_APP_PREFS.messagesPills),
-        postHeart: parseBool(get('postHeart'), DEFAULT_APP_PREFS.postHeart),
+        // The heart is the only base reaction now; an old thumbs choice is ignored.
+        postHeart: true,
         doubleTapReaction: (() => {
           const stored = asReaction(get('doubleTapReaction'));
           return stored && isPositiveReaction(stored) ? stored : DEFAULT_APP_PREFS.doubleTapReaction;
