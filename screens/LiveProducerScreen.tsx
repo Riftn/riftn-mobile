@@ -319,7 +319,7 @@ const LiveProducerScreen: React.FC = () => {
   const mergedChatActivities = useMemo(
     () =>
       roomChatActivities.length
-        ? chatActivities.concat(roomChatActivities).sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0)).slice(-400)
+        ? capChatRows(chatActivities.concat(roomChatActivities).sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0)))
         : chatActivities,
     [chatActivities, roomChatActivities],
   );
@@ -614,6 +614,18 @@ const LiveProducerScreen: React.FC = () => {
           content,
           avatarImageUrl: userRef?.avatarImageUrl || meta?.avatarImageUrl,
         },
+      });
+    });
+    make(LivestreamEvents.Follow, (data: any) => {
+      if (String(data?.streamId || "") !== String(streamId)) return;
+      const user = data?.user;
+      const username = user?.displayName || user?.username;
+      if (!username) return;
+      addChatActivity({
+        status: "SYSTEM",
+        address: user.address,
+        user,
+        meta: { kind: "follow", username, avatarImageUrl: user.avatarImageUrl },
       });
     });
     make(LivestreamEvents.JoinStream, (data: any) => {
@@ -1574,7 +1586,7 @@ const LiveProducerScreen: React.FC = () => {
           <View className="flex-1" pointerEvents="box-none">
             <View className="flex-1" pointerEvents="box-none">
               {/* Header: LIVE status, timer, viewers, close */}
-              {!uiHidden ? (
+              {!uiHidden || stage === "live" ? (
                 <ProducerHeader
                   stage={stage}
                   startTimestamp={startedAt}
@@ -1653,7 +1665,7 @@ const LiveProducerScreen: React.FC = () => {
               ) : null}
 
               {/* Stream title overlay (tap to see stream details) */}
-              {!uiHidden && streamEntity?.title ? (
+              {(!uiHidden || stage === "live") && streamEntity?.title ? (
                 <TouchableOpacity
                   className="px-4 mt-2"
                   activeOpacity={0.7}

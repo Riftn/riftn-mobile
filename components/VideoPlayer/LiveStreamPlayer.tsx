@@ -1001,6 +1001,18 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         },
       });
     });
+    bind(LivestreamEvents.Follow, (data: any) => {
+      if (String(data?.streamId || "") !== String(streamId)) return;
+      const user = data?.user;
+      const username = user?.displayName || user?.username;
+      if (!username) return;
+      addActivity({
+        status: "SYSTEM",
+        address: user.address,
+        user,
+        meta: { kind: "follow", username, avatarImageUrl: user.avatarImageUrl },
+      });
+    });
     bind(LivestreamEvents.JoinStream, (data: any) => {
       if (data?.streamId && data.streamId !== streamId) return;
       const userRef = data?.user || data?.account || undefined;
@@ -1396,7 +1408,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   }, []);
 
   // Chat availability: allowed to send if content is playable (free or unlocked)
-  const canChat = isPlayable && isSignedIn;
+  const canChat = isPlayable && isSignedIn && !isEndedEffective && !isPlayingReplay;
   const seeded = seedViewerStats(streamEntity);
   const [liveViewers, setLiveViewers] = useState<number>(seeded.liveViewers);
   const [peakViewers, setPeakViewers] = useState<number>(seeded.peakViewers);
@@ -2506,7 +2518,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   );
   const handleSendMessage = useCallback(
     async (content: string): Promise<boolean> => {
-      if (!content.trim() || !chatRoomId || !isSignedIn) return false;
+      if (!content.trim() || !chatRoomId || !canChat) return false;
       // No optimistic row: the gateway re-broadcasts the message to the room,
       // sender included, within the round trip, and a refused send comes back
       // on its error channel instead of vanishing.
@@ -2515,7 +2527,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       if (ok && target) setReplyingTo((current) => (current?.id === target.id ? null : current));
       return ok;
     },
-    [chatRoomId, isSignedIn, liveChat, replyingTo]
+    [chatRoomId, canChat, liveChat, replyingTo]
   );
   // The creator's !commands as tap buttons over the chat box, when their chat bot is on.
   const streamBotTokenId = (streamEntity?.tokenId as any) || (tokenId as any) || null;
@@ -2531,9 +2543,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     [streamBot]
   );
   const handleSendGif = useCallback((url: string) => {
-    if (!chatRoomId || !isSignedIn || !url) return;
+    if (!chatRoomId || !canChat || !url) return;
     liveChat.sendMessage({ content: url, messageType: "gif", media: [{ url, type: "gif" }] });
-  }, [chatRoomId, isSignedIn, liveChat]);
+  }, [chatRoomId, canChat, liveChat]);
 
   // A long press on a chat line: Translate / Show original when it is in
   // another language, and for the creator and the moderators they appointed,
@@ -2769,12 +2781,16 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     return null;
   }, [streamEntity, isPausedEffective, isLiveEffective, isEndedEffective, isPlayingReplay, isScheduledEffective, isOfflineEffective, offlineConfirmed]);
 
-  // A stream and its replay share the same room, composer and moderation controls.
+  // Give the controls their measured space in the band below a screen share.
+  const band = liveChatInset(pictureWidth, viewportHeight || height, videoSize, !!coverPortrait);
+  const chatHeight = videoSize.width > videoSize.height && videoSize.height > 0
+    ? Math.max(keysUp ? 48 : 64, Math.min(244, Math.floor(band - bottomPadding - (barHeight ?? 56) - 6)))
+    : keysUp ? 112 : 220;
   const conversation = (
     <>
       {/* On a phone the lane beside the list stays free for picture gestures. */}
-      <Animated.View style={[holdLiftStyle, panelWidth ? { flex: 1, minHeight: 0 } : liveRoom && { marginRight: EDGE + 64 }]} pointerEvents="box-none">
-        <LiveViewerChat fillPanel={!!panelWidth} activities={chatActivities} onHold={openLineMenu} holding={liftingChat} myAddress={me} onShowReactors={setReactorsFor} highlightId={linkLitId} />
+      <Animated.View style={[holdLiftStyle, panelWidth ? { flex: 1, minHeight: 0 } : { flexShrink: 1, minHeight: 0, marginRight: liveRoom ? EDGE + 64 : 0 }]} pointerEvents="box-none">
+        <LiveViewerChat fillPanel={!!panelWidth} overlayHeight={chatHeight} activities={chatActivities} onHold={openLineMenu} holding={liftingChat} myAddress={me} onShowReactors={setReactorsFor} highlightId={linkLitId} />
       </Animated.View>
       <SettingsOptionModal
         visible={!!lineMenu}
@@ -2942,7 +2958,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       )}
       {/* Overlay container on top of video */}
       <View style={[StyleSheet.absoluteFill, { right: pictureInset }]} pointerEvents="box-none">
-        {isPlayingReplay && isPlayable && (
+        {isPlayingReplay && isPlayable && !keysUp && (
           <ViewerScrubBar
             progress={progress}
             onSeek={handleSeek}
@@ -2953,7 +2969,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           />
         )}
         {/* A live's timeline: the last few minutes, live at the red end. */}
-        {!isPlayingReplay && isLiveEffective && !isEndedEffective && !isPausedEffective && isPlayable ? (
+        {!keysUp && !isPlayingReplay && isLiveEffective && !isEndedEffective && !isPausedEffective && isPlayable ? (
           <LiveTimeshiftBar timeshift={timeshift} />
         ) : null}
 
@@ -3190,7 +3206,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 
       {panelWidth > 0 && (
         <LiveWatchPanel width={panelWidth} open={panelOpen}
-          verticalInset={liveChatInset(pictureWidth, viewportHeight || height, videoSize, !!coverPortrait)}
+          verticalInset={band}
           onOptions={() => setShowOptionsMenu(true)}
           onToggle={togglePanel}>
           {conversation}

@@ -60,7 +60,6 @@ import {
   ChromeFill,
   CHROME_GAP,
   CHROME_HIT_SLOP,
-  CHROME_RADIUS,
   CHROME_HAIRLINE,
   EDGE,
   TEXT_SHADOW,
@@ -183,7 +182,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
   const composerKeyboard = useComposerKeyboard(viewportHeight);
   const inputRef = useRef<TextInput>(null);
   const reduceMotion = useReducedMotion();
-  const { skin, accent, theme } = useAppTheme();
+  const { skin, accent } = useAppTheme();
   // The send key: the theme's own colour on the deep themes, else white with
   // dark ink (this row always sits on the picture).
   const keyFill = skin ? `rgb(${accent[0]},${accent[1]},${accent[2]})` : "#fff";
@@ -221,7 +220,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
               ? t("liveViewer.timedOutHere", { defaultValue: "You are timed out from this chat for now" })
               : !canSend
                 ? _copy("copy.048ff525a56b", { defaultValue: "Sign in to chat" })
-            : t("liveViewer.chatPlaceholder", { defaultValue: "Type..." });
+                : t("liveViewer.saySomething", { defaultValue: "Say something…" });
 
   const handleSend = useCallback(async () => {
     const content = message.trim();
@@ -289,7 +288,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
   // The buttons' full width comes from how many there are, never from a
   // measure: a measure taken mid-fold read the clipped width and kept them
   // hidden after the keyboard went down.
-  const buttonCount = 2 + (isLive && !inputDisabled ? 1 : 0) + (isLive && showPurchaseOffer ? 1 : 0)
+  const buttonCount = 2 + (isLive && showPurchaseOffer ? 1 : 0)
     + (coStreamAction ? 1 : 0);
   const fullWidth = buttonCount * CIRCLE_W + (buttonCount - 1) * CLUSTER_GAP;
   const fold = useSharedValue(0);
@@ -462,6 +461,12 @@ const LiveViewerActionBar: React.FC<Props> = ({
                 onFocus={() => { setFocused(true); setReactionsOpen(false); }}
                 onBlur={() => setFocused(false)}
               />
+              {typing && isLive && !inputDisabled ? (
+                <Pressable onPress={() => setGifPickerVisible(true)} hitSlop={6}
+                  accessibilityRole="button" accessibilityLabel={t("comments.addGif")} style={{ height: 27, justifyContent: "center" }}>
+                  <Text style={styles.gifLabel}>GIF</Text>
+                </Pressable>
+              ) : null}
               {isLive && !inputDisabled ? (
                 <LiveChatEmojiButton
                   inputRef={inputRef}
@@ -514,26 +519,16 @@ const LiveViewerActionBar: React.FC<Props> = ({
                 : <Icon name={coStreamAction.icon} size={19} color="#fff" strokeWidth={1.8} />}
             </Pressable>
           )}
-          {isLive && !inputDisabled ? (
-            <Pressable onPress={() => setGifPickerVisible(true)} hitSlop={CHROME_HIT_SLOP}
-              accessibilityRole="button" accessibilityLabel={t("comments.addGif")} style={styles.circle}>
-              <ChromeFill glass />
-              <Text style={styles.gifLabel}>GIF</Text>
-            </Pressable>
-          ) : null}
           {isLive && showPurchaseOffer ? (
             <Pressable
               onPress={onGiftPress}
               hitSlop={CHROME_HIT_SLOP}
               accessibilityRole="button"
               accessibilityLabel={t("postOptions.sendTip", { defaultValue: "Send Tip" })}
-              style={[styles.circle, theme === "scroller" && {
-                width: 68, borderRadius: 24, backgroundColor: keyFill, flexDirection: "row", gap: 3,
-              }]}
+              style={styles.circle}
             >
-              {theme !== "scroller" && <ChromeFill glass />}
-              <Icon name="Gem" size={19} color={theme === "scroller" ? "#000" : "#fff"} strokeWidth={1.8} />
-              {theme === "scroller" && <Text numberOfLines={1} style={{ color: "#000", fontWeight: "700", maxWidth: 40 }}>{t("comments.tip")}</Text>}
+              <ChromeFill glass />
+              <Icon name="Gem" size={20} color="#fff" strokeWidth={1.8} />
             </Pressable>
           ) : null}
 
@@ -621,7 +616,8 @@ const styles = StyleSheet.create({
     flex: 1,
     borderWidth: 1,
     borderColor: CHROME_HAIRLINE,
-    borderRadius: CHROME_RADIUS,
+    borderRadius: 24,
+    backgroundColor: "rgba(15,15,18,0.68)",
     overflow: "hidden",
   },
   /** Bottom-anchored, so the box rises from the row as it grows. One line
@@ -652,7 +648,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     color: "#fff",
-    fontSize: 14,
+    fontSize: 15,
     lineHeight: 19,
     // Explicit top/bottom (iOS multiline ignores paddingVertical and adds its
     // own top inset) and no Android font padding, so the words and the
@@ -680,7 +676,9 @@ const styles = StyleSheet.create({
     height: BAR_SIZE,
     borderWidth: 1,
     borderColor: CHROME_HAIRLINE,
-    borderRadius: CHROME_RADIUS,
+    borderRadius: BAR_SIZE / 2,
+    overflow: "hidden",
+    backgroundColor: "rgba(15,15,18,0.68)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -704,7 +702,7 @@ const styles = StyleSheet.create({
     height: BAR_SIZE,
     borderWidth: 1,
     borderColor: CHROME_HAIRLINE,
-    borderRadius: CHROME_RADIUS,
+    borderRadius: BAR_SIZE / 2,
     marginRight: EDGE,
     marginBottom: 8,
     paddingHorizontal: 4,
