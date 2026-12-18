@@ -170,7 +170,7 @@ export const NAV_ENGLISH_NAMES: Record<string, string> = {
   "creatorPacks.title": "Packs",
   "nav.governance": "Governance",
   "nav.moderation": "Moderation",
-  "nav.jackpot": "Christmas Jackpot",
+  "nav.jackpot": "Jackpot",
   "nav.dao": "DAO",
   "screens.work": "Bounties",
   "work.myBounties": "My Bounties",
