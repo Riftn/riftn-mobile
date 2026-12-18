@@ -289,19 +289,19 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
       collapsable={false}
       onLongPress={holdMessage}
       delayLongPress={300}
-      className={`flex-row items-end gap-2 px-3 pt-0.5 pb-1.5 ${isMe ? "justify-end" : "justify-start"}`}
+      className={`flex-row gap-2 px-3 pt-0.5 pb-1.5 justify-start ${isMe ? "items-start" : "items-end"}`}
       style={flashing ? styles.flash : undefined}
     >
-      {!isMe && (
-        <Pressable onPress={() => profileId && onOpenProfile(profileId, message.wallet_address)}>
-          <Avatar uri={avatarUrl} size={28} name={displayName} />
-        </Pressable>
-      )}
+      {/* Your own lines read like Public Chat: your picture on the left and
+          the message in a full-width bubble, not a bubble pushed right. */}
+      <Pressable onPress={() => profileId && onOpenProfile(profileId, message.wallet_address)}>
+        <Avatar uri={avatarUrl} size={28} name={displayName} />
+      </Pressable>
 
       <View
-        className={`max-w-[75%] rounded-[18px] px-3 py-2 ${isMe
-          ? `rounded-br-[4px]${mineColor && bubbleTheme.isLight ? " dark-surface" : ""}`
-          : "rounded-bl-[4px]"}`}
+        className={`rounded-[18px] px-3 py-2 ${isMe
+          ? `flex-1${mineColor && bubbleTheme.isLight ? " dark-surface" : ""}`
+          : "max-w-[75%] rounded-bl-[4px]"}`}
         style={isMe ? (mineColor ? { backgroundColor: mineColor } : GLOBAL_MINE_FILL) : GLOBAL_THEIRS_FILL}
       >
         <View className="flex-row items-baseline gap-1.5 mb-0.5 flex-wrap">

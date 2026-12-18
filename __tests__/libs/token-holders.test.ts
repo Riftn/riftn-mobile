@@ -48,3 +48,24 @@ describe("getTokenHolders", () => {
     expect(holders).toEqual([{ address: B, balance: 100, percentage: 10 }]);
   });
 });
+
+describe("batch sends", () => {
+  it("counts receivers of one-item batch transfers", async () => {
+    const BATCH = "0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb";
+    (rpc as jest.Mock).mockImplementation(async (_url: string, method: string, params: any[]) => {
+      if (method === "eth_blockNumber") return "0x100000";
+      if (method === "eth_getLogs") {
+        return [
+          {
+            topics: [BATCH, topic(A), topic(A), topic(B)],
+            data: `0x${word(64)}${word(128)}${word(1)}${word(42)}${word(1)}${word(300)}`,
+          },
+        ];
+      }
+      const data: string = params[0].data;
+      if (data.includes("b".repeat(40))) return `0x${word(300)}`;
+      return `0x${word(0)}`;
+    });
+    expect(await getTokenHolders(42)).toEqual([{ address: B, balance: 300, percentage: 30 }]);
+  });
+});

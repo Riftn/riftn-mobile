@@ -33,6 +33,8 @@ import { dehubAuthHeaders } from "../services/ai.service";
 import { useERC20Contract, useStreamCollectionContract, useWeb3Provider } from "./use-web3";
 import { writeContractAA } from "../libs/aa.write";
 import { confirmFractionGift } from "../services/fractionGifts.service";
+import { readFractionBalance } from "./useFractionPortfolio";
+import { findEarlierSend } from "../libs/token-holders";
 import { toastError, toastSuccess } from "../libs/toast";
 import { createLogger } from "../libs/logger";
 import { DHB_TOKEN_ADDRESSES } from "../config/web3.constants";
@@ -197,7 +199,10 @@ function useFractionSigner() {
     assertChain(tradeChain);
     if (!collection) throw new Error(t("fractions.walletNotReady"));
     const hash = await hashOf(
-      await writeContractAA(collection, "safeTransferFrom", [from, to, tokenId, quantity, "0x"], {
+      // Always the batch function: the collection's safeTransferFrom sets the
+      // receiver's balance to `quantity - balance` instead of adding, so
+      // someone who already held some lost fractions (100 + 300 became 200).
+      await writeContractAA(collection, "safeBatchTransferFrom", [from, to, [tokenId], [quantity], "0x"], {
         context: "fraction-delivery",
       }),
     );
@@ -327,6 +332,14 @@ export function isFreeClaim(trade: Pick<FractionTrade, "price_per_fraction" | "t
   return Number(trade.price_per_fraction) === 0 && Number(trade.total_dhb) === 0 && !trade.tx_hash;
 }
 
+/** The send that already delivered this trade, when the seller can't send it again. */
+async function earlierDelivery(trade: FractionTrade, seller: string): Promise<string | null> {
+  const chainId = trade.chain_id || 8453;
+  const balance = await readFractionBalance(seller, trade.token_id, chainId);
+  if (balance === null || balance >= Number(trade.quantity)) return null;
+  return findEarlierSend(trade.token_id, seller, trade.buyer_address, Number(trade.quantity), chainId);
+}
+
 /**
  * Settle the leg you owe. Both directions are the same shape — move what you
  * owe on-chain, then have the server read it back — and differ only in which
@@ -342,6 +355,17 @@ export function useSettleTrade() {
   const deliver = useMutation({
     mutationFn: async (trade: FractionTrade) => {
       if (!wallet) throw new Error(t("fractions.signInFirst"));
+      // Sent before but never read back (slow node, app closed): confirm that
+      // send instead of trying to move fractions that are already gone.
+      const earlier = await earlierDelivery(trade, wallet);
+      if (earlier) {
+        return confirmWithRetry<TradeResult>(
+          { action: "deliver", tradeId: trade.id },
+          wallet,
+          earlier,
+          t("fractions.strandedDelivery"),
+        );
+      }
       return confirmTransfer(
         ["fraction", wallet.toLowerCase(), "deliver", trade.chain_id, trade.id],
         () => signer.sendFractions(wallet, trade.buyer_address, trade.token_id, trade.quantity, trade.chain_id),
