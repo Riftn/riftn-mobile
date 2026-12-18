@@ -6,8 +6,10 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useTranslation } from 'react-i18next';
 
 /** Horizontal photo navigation competes with, rather than moves, the vertical feed. */
-export function ShortsPhotoPager({ images, width, pagerGesture, galleryKey = '' }: {
+export function ShortsPhotoPager({ images, width, pagerGesture, galleryKey = '', counterTop = 100 }: {
   images: string[]; width: number; pagerGesture: ReturnType<typeof Gesture.Native>; galleryKey?: string;
+  /** Where the "1 / 6" pill sits: just under the viewer's top buttons (sound + dots top right). */
+  counterTop?: number;
 }) {
   const { t } = useTranslation();
   const [index, setIndex] = useState(() => Math.min(galleryIndex(galleryKey), images.length - 1));
@@ -35,12 +37,12 @@ export function ShortsPhotoPager({ images, width, pagerGesture, galleryKey = '' 
         accessibilityActions={[{ name: 'increment', label: t('dex.next') }, { name: 'decrement', label: t('dex.previous') }]}
         onAccessibilityAction={event => setIndex(current => Math.max(0, Math.min(images.length - 1,
           current + (event.nativeEvent.actionName === 'increment' ? 1 : -1))))} />
-      {images.length > 1 && <Text style={styles.counter} accessibilityLiveRegion="polite">{index + 1} / {images.length}</Text>}
+      {images.length > 1 && <Text style={[styles.counter, { top: counterTop }]} accessibilityLiveRegion="polite">{index + 1} / {images.length}</Text>}
     </View>
   </GestureDetector>;
 }
 
 const styles = StyleSheet.create({
-  counter: { position: 'absolute', top: 100, right: 16, color: '#fff', backgroundColor: 'rgba(0,0,0,0.6)',
+  counter: { position: 'absolute', right: 16, color: '#fff', backgroundColor: 'rgba(0,0,0,0.6)',
     borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6, overflow: 'hidden', fontSize: 13 },
 });
