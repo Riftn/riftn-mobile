@@ -316,7 +316,7 @@
       "favicon": "./assets/AppIcons/web/favicon.png",
       "bundler": "metro"
     },
-    "description": "DeHub is an open source, user owned and censorship resistant social media protocol giving you all the features incumbents refused to.",
+    "description": "Riftn (formerly DeHub) is an open-source social app for live streams, voice rooms, communities and encrypted messages. Use the same account on iPhone, Android and riftn.com.",
     "jsEngine": "hermes",
     "plugins": [
       "expo-splash-screen",
