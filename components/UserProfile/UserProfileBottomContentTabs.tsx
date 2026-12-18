@@ -34,7 +34,7 @@ import Animated, {
 import Icon from "../ui/Icon";
 import { SubscriptionDestinationContext, LinkedPlaylistContext, useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import AccentButtonGradient from "../ui/AccentButtonGradient";
-import { theme } from "../../theme";
+import { theme as palette } from "../../theme";
 import ImagesRoute from "../Profile/ImagesRoute";
 import PlanCard from "../Subscription/PlanCard";
 import VideosRoute from "../Profile/VideosRoute";
@@ -204,9 +204,9 @@ const UserProfileBottomContentTabsInner: React.FC<
   const subsHidden = IS_APP_STORE_BUILD && !isOwnProfile;
   const linkedPlaylistId = React.useContext(LinkedPlaylistContext);
   const openPlans = React.useContext(SubscriptionDestinationContext) && !subsHidden;
-  const startTab: ContentTab = linkedPlaylistId ? "playlists" : openPlans ? "subscribers" : subsHidden && defaultTab === "subscribers" ? DEFAULT_PROFILE_TAB : defaultTab;
+  const { theme, isMinimal } = useAppTheme();
+  const startTab: ContentTab = linkedPlaylistId ? "playlists" : openPlans ? "subscribers" : theme === "scroller" ? "home" : subsHidden && defaultTab === "subscribers" ? DEFAULT_PROFILE_TAB : defaultTab;
   const { t } = useTranslation();
-  const { isMinimal } = useAppTheme();
   const { hideUserProfile } = useUserProfileSheet();
   // One list ref per kept tab: a hidden tab detaches its refs, so a shared
   // ref could end up empty or pointing at a list that is not on screen.
@@ -248,11 +248,11 @@ const UserProfileBottomContentTabsInner: React.FC<
   // taps afterwards must not be undone when the account record refreshes.
   const appliedDefaultFor = useRef<string | null>(null);
   useEffect(() => {
-    const destination = JSON.stringify([address, linkedPlaylistId, openPlans]);
+    const destination = JSON.stringify([address, linkedPlaylistId, openPlans, theme]);
     if (!address || appliedDefaultFor.current === destination) return;
     appliedDefaultFor.current = destination;
     setActiveTab(startTab);
-  }, [address, startTab, linkedPlaylistId, openPlans]);
+  }, [address, startTab, linkedPlaylistId, openPlans, theme]);
 
   // The header's Subscribe CTA lives one level up, so it asks for a tab rather
   // than owning one. Cleared immediately so a second press still works.
@@ -525,7 +525,7 @@ const UserProfileBottomContentTabsInner: React.FC<
       return (
         <View className="flex-1 items-center justify-center px-6 py-12">
           <View className={iconBox}>
-            <Icon name="Ban" size={40} color={theme.colors.neutrals[500]} />
+            <Icon name="Ban" size={40} color={palette.colors.neutrals[500]} />
           </View>
           {!youBlocked && (
             <Text className="text-white text-lg font-bold text-center mb-2">
@@ -544,7 +544,7 @@ const UserProfileBottomContentTabsInner: React.FC<
     return (
       <View className="flex-1 items-center justify-center px-6 py-12">
         <View className={iconBox}>
-          <Icon name="Lock" size={40} color={theme.colors.neutrals[500]} />
+          <Icon name="Lock" size={40} color={palette.colors.neutrals[500]} />
         </View>
         <Text className="text-white text-lg font-bold text-center mb-2">
           {t("follow.privateTitle")}
@@ -859,12 +859,14 @@ const UserProfileBottomContentTabs: React.FC<UserProfileBottomContentTabsProps> 
   const me = useUser();
   const mine = (me?.walletAddress || me?.address || "").toLowerCase();
   const isOwn = !!mine && !!props.address && props.address.toLowerCase() === mine;
+  const { theme } = useAppTheme();
+  const scrollerView = useProfileViewState(props.address, "grid", isOwn ? "scroller:owner" : `scroller:${mine || "guest"}`);
   const profileView = useSaveProfileView(useProfileViewState(
     mine ? null : props.address,
     startingProfileView(isOwn ? getProfileViewDefault(me) : props.defaultView ?? "grid", getProfileViewReaderPref(me), isOwn),
   ), isOwn);
   return (
-    <ProfileViewModeContext.Provider value={profileView}>
+    <ProfileViewModeContext.Provider value={theme === "scroller" ? scrollerView : profileView}>
       <UserProfileBottomContentTabsInner {...props} />
     </ProfileViewModeContext.Provider>
   );

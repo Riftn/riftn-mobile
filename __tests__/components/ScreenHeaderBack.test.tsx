@@ -56,7 +56,9 @@ import ScreenHeader from '../../components/ScreenHeader';
 import { APP_THEMES } from '../../theme/colors';
 import { PageHeaderContext } from '../../components/page/PageHeaderContext';
 
-it.each(APP_THEMES)('puts page tabs inside the pill and search in a drawer under it in %s', (theme) => {
+const flatHeader = (theme: string) => theme === 'scroller' || theme === 'immersive';
+
+it.each(APP_THEMES)('puts tabs inside the header and search in a drawer under it in %s', (theme) => {
   jest.requireMock('../../context/ThemeContext').useAppTheme.mockReturnValue({ theme, isMinimal: theme === 'minimal' });
   const TabProbe = () => <span data-in-header={React.useContext(PageHeaderContext)} />;
   const SearchProbe = () => <input data-in-header={React.useContext(PageHeaderContext)} />;
@@ -65,12 +67,14 @@ it.each(APP_THEMES)('puts page tabs inside the pill and search in a drawer under
   expect(tree.root.findByType('span').props['data-in-header']).toBe(true);
   // The search waits behind the pill's search button until it is pressed.
   expect(tree.root.findAllByType('input')).toHaveLength(0);
-  const pill = tree.root.findAllByType('NavPillSurface' as any)[0].parent!;
-  expect(pill.findAllByType('span')).toHaveLength(1);
+  const row = tree.root.findByProps({ testID: 'page-header-row' });
+  expect(row.findAllByType('span')).toHaveLength(1);
+  expect(row.findAllByType('NavPillSurface' as any)).toHaveLength(flatHeader(theme) ? 0 : 1);
+  if (flatHeader(theme)) expect(Object.assign({}, ...row.props.style).borderRadius).toBe(0);
   const button = tree.root.find((node) => node.props.testID === 'pill-search-button' && typeof node.props.onPress === 'function');
   act(() => { button.props.onPress(); });
   expect(tree.root.findByType('input').props['data-in-header']).toBe(true);
-  expect(pill.findAllByType('input')).toHaveLength(0);
+  expect(row.findAllByType('input')).toHaveLength(0);
   const drawer = tree.root.findAll((node) => node.props.testID === 'pill-search-drawer')[0];
   expect(drawer.findAllByType('input')).toHaveLength(1);
   act(() => tree.unmount());
@@ -204,19 +208,19 @@ it.each(APP_THEMES)('keeps the inbox title, search, and new-message action toget
   const search = tree.root.find((node) => node.props.testID === 'pill-search-button' && typeof node.props.onPress === 'function');
   act(() => { search.props.onPress(); });
   expect(tree.root.findAllByType('input')).toHaveLength(1);
-  // The pill and the drawer share the pill's material.
-  expect(tree.root.findAllByType('NavPillSurface' as any)).toHaveLength(2);
+  // Neither the header nor its drawer should bring back glass in a media theme.
+  expect(tree.root.findAllByType('NavPillSurface' as any)).toHaveLength(flatHeader(theme) ? 0 : 2);
   act(() => tree.root.findByType('button').props.onClick());
   expect(onNew).toHaveBeenCalledTimes(1);
   act(() => tree.unmount());
 });
 
-it.each(APP_THEMES)('uses a title island by default for ordinary pages in %s', (theme) => {
+it.each(APP_THEMES)('uses the selected theme material for ordinary page titles in %s', (theme) => {
   jest.requireMock('../../context/ThemeContext').useAppTheme.mockReturnValue({ theme, isMinimal: theme === 'minimal' });
   let tree!: ReactTestRenderer;
   act(() => { tree = create(<ScreenHeader title="Leaderboard" canGoBack={false} />); });
   expect(tree.root.findAllByType('Text' as any).map(node => node.props.children)).toContain('Leaderboard');
-  expect(tree.root.findAllByType('NavPillSurface' as any)).toHaveLength(1);
+  expect(tree.root.findAllByType('NavPillSurface' as any)).toHaveLength(flatHeader(theme) ? 0 : 1);
   act(() => tree.unmount());
 });
 

@@ -26,7 +26,8 @@ export interface ProfilePinnedIdentity {
 
 export default function ProfilePinnedBar({ showIdentity = true, badges, name, handle, avatarUrl, canGoBack = true, onBackPress, showFollow, isFollowing, isPending, followLoading, disableFollow, onFollow, onOpenUnfollow, children }: ProfilePinnedIdentity & { children: React.ReactNode }) {
   const { t } = useTranslation();
-  const { skin, colors } = useAppTheme();
+  const { skin, colors, theme } = useAppTheme();
+  const media = theme === 'scroller' || theme === 'immersive';
   const { width } = useWindowDimensions();
   const foreground = skin?.barIconActive ?? colors.foreground;
   const followLabel = isPending ? t('follow.requested') : isFollowing ? t('filters.following') : t('follow.follow');
@@ -35,14 +36,14 @@ export default function ProfilePinnedBar({ showIdentity = true, badges, name, ha
   const barRadius = skin && typeof skin.barBorder.borderRadius === 'number' ? skin.barBorder.borderRadius : BAR_RADIUS;
   const followRadius = Math.max(barRadius - BAR_INSET, 0);
   return (
-    <View style={styles.outer}>
-      <View style={[styles.bar, skin && { borderRadius: skin.barBorder.borderRadius }]}>
-        <NavPillSurface />
+    <View style={[styles.outer, media && { backgroundColor: colors.background, paddingHorizontal: 0 }]}>
+      <View style={[styles.bar, skin && { borderRadius: skin.barBorder.borderRadius }, media && { borderRadius: 0 }]}>
+        {!media && <NavPillSurface />}
         {canGoBack && <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.goBack')} onPress={onBackPress} style={styles.back}>
           <Icon name="ArrowLeft" size={20} color={foreground} />
         </TouchableOpacity>}
         {showIdentity && <View style={styles.identity}>
-          <Avatar name={name} uri={avatarUrl} size={32} />
+          <Avatar name={name} uri={avatarUrl} size={32} radius={media ? 16 : undefined} />
           {width >= 600 && <View style={{ maxWidth: 96 }}>
             <View style={styles.nameRow}>
               <Text numberOfLines={1} style={[styles.name, { color: foreground }]}>{name}</Text>
