@@ -51,8 +51,9 @@ export default function MediaProfileSummary(props: Props) {
             <View style={styles.info}>{identity}{counts}</View>
             {avatar}
           </View>
-          <View style={styles.actions}><View style={styles.info}>{actions}</View>{more}</View>
+          {actions}
           {bio}
+          {more}
         </>
       ) : (
         <>
@@ -71,7 +72,6 @@ export default function MediaProfileSummary(props: Props) {
 const styles = StyleSheet.create({
   root: { paddingHorizontal: 16, paddingTop: 16, gap: 8 },
   compact: { paddingTop: 56, paddingBottom: 8 },
-  actions: { flexDirection: "row", alignItems: "center", gap: 6 },
   channel: { flexDirection: "row", alignItems: "center", gap: 16 },
   info: { flex: 1, minWidth: 0 },
   stats: { flexDirection: "row", gap: 12, paddingVertical: 4 },
