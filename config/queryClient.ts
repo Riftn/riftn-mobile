@@ -97,6 +97,46 @@ function trimPersistedClient(client: PersistedClient): PersistedClient {
   };
 }
 
+/**
+ * The saved cache is read and parsed on the JS thread at every cold start,
+ * while the first screen is being built. Left alone it only grows (one
+ * account reached 7.6 MB and 340 entries), and the launch waits on it. Past
+ * this size the newest entries are kept, the home feeds first, and the rest
+ * is fetched again when it is opened.
+ */
+export const SAVED_CACHE_BUDGET = 1_500_000;
+const FIRST_SCREEN_KEYS = new Set(["home-feed", "home-shorts"]);
+
+function fitSavedCache(client: PersistedClient): string {
+  const entries = client.clientState.queries
+    .map((query, index) => {
+      let text: string | null = null;
+      try {
+        text = JSON.stringify(query);
+      } catch {
+        /* left out below, like any entry JSON cannot write */
+      }
+      return { index, text, first: FIRST_SCREEN_KEYS.has(String(query.queryKey?.[0])), at: query.state?.dataUpdatedAt ?? 0 };
+    })
+    .filter((entry): entry is { index: number; text: string; first: boolean; at: number } => entry.text !== null)
+    .sort((a, b) => Number(b.first) - Number(a.first) || b.at - a.at);
+  let mutations = "[]";
+  try {
+    mutations = JSON.stringify(client.clientState.mutations ?? []);
+  } catch {
+    /* mutations are only replayed when they can be written */
+  }
+  let room = SAVED_CACHE_BUDGET - mutations.length - 200;
+  const kept: typeof entries = [];
+  for (const entry of entries) {
+    if (entry.text.length > room) continue;
+    room -= entry.text.length + 1;
+    kept.push(entry);
+  }
+  kept.sort((a, b) => a.index - b.index);
+  return `{"buster":${JSON.stringify(client.buster)},"timestamp":${JSON.stringify(client.timestamp)},"clientState":{"mutations":${mutations},"queries":[${kept.map((entry) => entry.text).join(",")}]}}`;
+}
+
 let saveFailureReported = false;
 
 /**
@@ -107,7 +147,8 @@ let saveFailureReported = false;
  */
 export function serializePersistedClient(client: PersistedClient): string {
   try {
-    return JSON.stringify(client);
+    const text = JSON.stringify(client);
+    return text.length <= SAVED_CACHE_BUDGET ? text : fitSavedCache(client);
   } catch (error) {
     const dropped: string[] = [];
     const queries = client.clientState.queries.filter((query) => {
@@ -133,7 +174,9 @@ export function serializePersistedClient(client: PersistedClient): string {
         /* reporting is best effort */
       }
     }
-    return JSON.stringify({ ...client, clientState: { ...client.clientState, mutations: [], queries } });
+    const kept = { ...client, clientState: { ...client.clientState, mutations: [], queries } };
+    const text = JSON.stringify(kept);
+    return text.length <= SAVED_CACHE_BUDGET ? text : fitSavedCache(kept);
   }
 }
 
@@ -176,6 +219,7 @@ function reportSaveFailure(message: string): void {
 // intact. Subscription is separate: its default subscriber dehydrates ALL
 // queries on every event before the storage throttle gets a chance to run.
 export async function restoreQueryCache(): Promise<void> {
+  markCachePhase("cacheRestoreStarted");
   await persistQueryClientRestore({
     queryClient,
     maxAge: PERSIST_MAX_AGE,
@@ -194,6 +238,15 @@ export async function restoreQueryCache(): Promise<void> {
     },
   });
   markRestoredCacheStale();
+  markCachePhase("cacheRestored");
+}
+
+function markCachePhase(phase: "cacheRestoreStarted" | "cacheRestored"): void {
+  try {
+    require("../libs/launchTiming").markLaunchPhase(phase);
+  } catch {
+    /* a launch note only */
+  }
 }
 
 export const PERSIST_MAX_AGE = 24 * 60 * 60 * 1000;
