@@ -2154,6 +2154,10 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
 
   const onForwardSelect = useCallback(
     (targetConvId: ID) => {
+      // Forwarded into this same chat: go to the newest line, as a send does.
+      // Left far up the thread, the list kept swapping between the original
+      // and the new copy while the copy's picture settled its size.
+      if (currentConvId && String(targetConvId) === String(currentConvId)) scrollToBottom();
       if (bulkForward) {
         const list = bulkForward;
         setForwardVisible(false);
@@ -2188,7 +2192,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
       setForwardVisible(false);
       setForwardMessage(null);
     },
-    [forwardMessage, bulkForward, forwardOne],
+    [forwardMessage, bulkForward, forwardOne, currentConvId, scrollToBottom],
   );
 
   // ─── Picking several messages (Select) ────────────────────────────────────
