@@ -11,7 +11,7 @@
  * top, so the content keeps clear of the bottom and right edges.
  */
 import { toastInfo } from "../../libs/toast";
-import React, { memo, useMemo, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -28,6 +28,15 @@ import { openInApp } from "../../libs/links.utils";
 import { openCategoryFeed } from "../../libs/openCategoryFeed";
 import { hasValidTLD } from "../../libs/tlds";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
+import { useNavigation } from "@react-navigation/native";
+import { ScreenNames } from "../../navigation/ScreenNames";
+import PollCard from "../DM/PollCard";
+import { firstExternalUrl } from "../common/LinkPreviewCard";
+import { fetchLinkPreview, getLinkPreviewFavicon, peekLinkPreview, type LinkPreviewData } from "../../libs/link-preview";
+import { outsideImage } from "../../libs/outside-image";
+import { buildFeedImageUrls, getAvatarUrl, getImageUrl } from "../../libs/misc";
+import { formatRelativeTime } from "../../i18n/date-locale";
+import { isHoldGated, isSubscriberGated } from "../../libs/content-gate";
 
 /** Words only: links shortened, markdown marks dropped, line breaks kept. */
 function readable(text: string): string {
@@ -72,6 +81,113 @@ function posterSize(length: number): { fontSize: number; lineHeight: number } {
   return { fontSize: 17, lineHeight: 24.5 };
 }
 
+/** Words with one address taken out, for a slide that shows that link as a card. */
+function withoutLink(text: string, url: string): string {
+  const bare = url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
+  return text.split(url).join("").split(bare).join("").replace(/<\s*>/g, "").replace(/[ \t]+\n/g, "\n").replace(/[ \t]{2,}/g, " ").trim();
+}
+
+function hostOf(url: string): string {
+  try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; }
+}
+
+/** The link's preview, from this session's cache at once, else fetched. */
+function useSlidePreview(url: string | null): LinkPreviewData | null {
+  const [preview, setPreview] = useState<LinkPreviewData | null>(() => (url ? peekLinkPreview(url) : null));
+  useEffect(() => {
+    let cancelled = false;
+    if (!url) { setPreview(null); return; }
+    const known = peekLinkPreview(url);
+    setPreview(known);
+    if (!known) void fetchLinkPreview(url).then((data) => { if (!cancelled) setPreview(data); });
+    return () => { cancelled = true; };
+  }, [url]);
+  return preview && !preview.prediction && (preview.title || preview.image) ? preview : null;
+}
+
+/** Preview card: the page picture, its site and title, then Open link. */
+function SlideLinkCard({ url, preview }: { url: string; preview: LinkPreviewData }) {
+  const { t } = useTranslation();
+  const image = preview.image ? outsideImage(preview.image) : undefined;
+  const favicon = getLinkPreviewFavicon(url);
+  const [broken, setBroken] = useState(false);
+  return (
+    <View style={{ gap: 16 }}>
+      <Pressable onPress={() => openInApp(url)} style={({ pressed }) => [styles.linkCard, pressed && { opacity: 0.85 }]} accessibilityRole="link">
+        {image && !broken ? <Image source={{ uri: image }} style={{ width: "100%", aspectRatio: 1.91 }} contentFit="cover" onError={() => setBroken(true)} /> : null}
+        <View style={{ paddingHorizontal: 14, paddingTop: 12, paddingBottom: 14 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            {favicon ? <Image source={{ uri: favicon }} style={{ width: 14, height: 14, borderRadius: 3 }} /> : null}
+            <Text style={styles.mutedSmall}>{preview.siteName || hostOf(url)}</Text>
+          </View>
+          {!!preview.title && <Text numberOfLines={2} style={styles.linkTitle}>{preview.title}</Text>}
+          {!!preview.description && <Text numberOfLines={2} style={[styles.mutedSmall, { marginTop: 4 }]}>{preview.description}</Text>}
+        </View>
+      </Pressable>
+      <ChromePill label={t("shorts.openLink", { defaultValue: "Open link" })} onPress={() => openInApp(url)} />
+    </View>
+  );
+}
+
+/** The quoted post's picture, unless it is gated, audio or a live. */
+function quotedPicture(q: Record<string, any>): string | undefined {
+  const type = q.postType;
+  if (type === "live" || type === "audio" || type === "feed-audio") return undefined;
+  const info = q.streamInfo;
+  const bypass = !!(q.isOwner || q.isUnlocked);
+  const gated = (((q.is_ppv || info?.isPayPerView) || isHoldGated(q.is_locked || info?.isLockContent, q.locked_price ?? info?.lockAmount ?? info?.lockContentAmount)) && !bypass)
+    || isSubscriberGated(q.plansDetails, bypass);
+  if (gated) return undefined;
+  const isVideo = type === "video" || type === "feed-video" || q.media_type === "video" || !!q.videoUrl;
+  if (isVideo) return getImageUrl(q.thumbnail_url || q.thumbnailUrl || q.imageUrl || "", 720) || undefined;
+  const images: string[] = Array.isArray(q.imageUrls) ? q.imageUrls.filter(Boolean) : [];
+  const path = q.articleImageUrl || images[0];
+  return path ? buildFeedImageUrls([path])[0] : q.imageUrl ? getImageUrl(q.imageUrl, 720) : undefined;
+}
+
+/** A quote as a reply chain: the quoted post first, a thread line down to the quoter's words. */
+function QuoteChain({ still, quoted, words }: { still: ReelStill; quoted: Record<string, any>; words: React.ReactNode }) {
+  const { t, i18n } = useTranslation();
+  const navigation = useNavigation<any>();
+  const user = quoted.minterUser || {};
+  const name = user.displayName || user.username || quoted.minterDisplayName || quoted.minterUsername || "";
+  const handle = user.username || quoted.minterUsername || "";
+  const avatar = getAvatarUrl(user.avatarImageUrl || quoted.minterAvatarUrl || "");
+  const text = readable(String(quoted.description || "").replace(/\[soundtrack:[^\]]*\]/g, "") || quoted.name || quoted.title || "");
+  const picture = quotedPicture(quoted);
+  const when = quoted.createdAt || quoted.created_at;
+  const id = quoted.tokenId ?? quoted.id;
+  const authorAvatar = still.authorAvatar ? getAvatarUrl(still.authorAvatar) : "";
+  return (
+    <View>
+      <Pressable onPress={() => id != null && navigation.navigate(ScreenNames.PostResolver, { tokenId: String(id) })} style={({ pressed }) => [{ flexDirection: "row", gap: 12, opacity: pressed ? 0.9 : 0.72 }]} accessibilityRole="button">
+        <View style={{ alignItems: "center" }}>
+          {avatar ? <Image source={{ uri: avatar }} style={styles.chainAvatar} /> : <View style={[styles.chainAvatar, { backgroundColor: "rgba(255,255,255,0.15)" }]} />}
+          <View style={styles.chainLine} />
+        </View>
+        <View style={{ flex: 1, minWidth: 0, paddingBottom: 16 }}>
+          <Text numberOfLines={1} style={styles.chainMeta}>
+            <Text style={{ color: "#fff", fontWeight: "600" }}>{name}</Text>
+            {handle ? `  @${handle}` : ""}{when ? ` · ${formatRelativeTime(when, i18n.language, "narrow")}` : ""}
+          </Text>
+          {!!text && <Text numberOfLines={4} style={styles.chainText}>{text}</Text>}
+          {picture ? <Image source={{ uri: picture }} style={styles.chainPicture} contentFit="cover" /> : null}
+        </View>
+      </Pressable>
+      <View style={{ flexDirection: "row", gap: 12 }}>
+        {authorAvatar ? <Image source={{ uri: authorAvatar }} style={styles.chainAvatar} /> : <View style={[styles.chainAvatar, { backgroundColor: "rgba(255,255,255,0.15)" }]} />}
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={styles.chainMeta}>
+            {!!still.authorName && <Text style={{ color: "#fff", fontWeight: "600" }}>{still.authorName} </Text>}
+            {t("shorts.quoted", { defaultValue: "quoted" })}
+          </Text>
+          <View style={{ marginTop: 6 }}>{words}</View>
+        </View>
+      </View>
+    </View>
+  );
+}
+
 interface Props {
   still: ReelStill;
   width: number;
@@ -91,7 +207,19 @@ function TextPoster({ still, height, sideRail, isActive, bgId, showBg = true }: 
   const segments = useMemo(() => parseTextToSegments(words), [words]);
   const { showUserProfile } = useUserProfileSheet();
   const [cashtag, setCashtag] = useState<string | null>(null);
-  const bg = showBg ? postBgFromStored(still.postBg) ?? postBgFromToken(bgId) : null;
+  const quoted = still.quoted;
+  const linkUrl = quoted ? null : firstExternalUrl(still.text, still.hiddenLinks);
+  const linkPreview = useSlidePreview(linkUrl);
+  const [hasPoll, setHasPoll] = useState(false);
+  const onPollState = useCallback((has: boolean) => setHasPoll(has), []);
+  // Quotes, polls and link cards sit on the plain Shorts black: their cards
+  // and buttons are drawn for it, and a light post background would hide them.
+  const mode: "poster" | "quote" | "poll" | "link" = quoted ? "quote" : hasPoll ? "poll" : linkPreview && linkUrl ? "link" : "poster";
+  const linkSegments = useMemo(
+    () => (mode === "link" && linkUrl ? parseTextToSegments(posterText(withoutLink(still.text || "", linkUrl))) : null),
+    [mode, linkUrl, still.text],
+  );
+  const bg = showBg && mode === "poster" ? postBgFromStored(still.postBg) ?? postBgFromToken(bgId) : null;
   const ink = bg ? POST_BG_INK[bg.tone] : POST_BG_INK.dark;
   const size = posterSize(words.length);
   // The words get the middle of the screen; the chrome owns the edges.
@@ -101,9 +229,7 @@ function TextPoster({ still, height, sideRail, isActive, bgId, showBg = true }: 
   const onTextLayout = (e: LayoutChangeEvent) => {
     if (!expanded) setOverflows(e.nativeEvent.layout.height > maxTextHeight + 12);
   };
-  const body = (
-    <Text onLayout={onTextLayout} style={[styles.words, size, { color: ink.ink }]}>
-      {segments.map((seg, i) => {
+  const renderSegments = (list: typeof segments) => list.map((seg, i) => {
         if (seg.type === "text") return seg.value;
         const onPress =
           seg.type === "link" ? () => openInApp(seg.url)
@@ -116,9 +242,41 @@ function TextPoster({ still, height, sideRail, isActive, bgId, showBg = true }: 
             {seg.value}
           </Text>
         );
-      })}
+      });
+  const body = (
+    <Text onLayout={onTextLayout} style={[styles.words, size, { color: ink.ink }]}>
+      {renderSegments(segments)}
     </Text>
   );
+  const poll = still.tokenId && !quoted ? (
+    <View style={mode === "poll" ? undefined : { height: 0, overflow: "hidden" }}>
+      <PollCard tokenId={still.tokenId} variant="shorts" onPollState={onPollState} />
+    </View>
+  ) : null;
+  if (mode !== "poster") {
+    return (
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: "#000" }]} className="dark-surface">
+        <View style={[styles.posterBody, sideRail && { paddingRight: EDGE + 56 }]}>
+          {mode === "quote" && quoted ? (
+            <QuoteChain
+              still={still}
+              quoted={quoted}
+              words={words ? <Text numberOfLines={6} style={styles.cardWords}>{renderSegments(segments)}</Text> : null}
+            />
+          ) : mode === "link" && linkUrl && linkPreview ? (
+            <View style={{ gap: 16 }}>
+              {!!linkSegments?.length && <Text numberOfLines={5} style={styles.cardWords}>{renderSegments(linkSegments)}</Text>}
+              <SlideLinkCard url={linkUrl} preview={linkPreview} />
+            </View>
+          ) : words ? (
+            <Text numberOfLines={3} style={styles.pollIntro}>{renderSegments(segments)}</Text>
+          ) : null}
+          {poll}
+        </View>
+        {!!cashtag && <CashtagSheet visible symbol={cashtag} onClose={() => setCashtag(null)} />}
+      </View>
+    );
+  }
   return (
     <View style={StyleSheet.absoluteFill} className={bg ? "dark-surface" : undefined}>
       {bg ? (
@@ -140,6 +298,7 @@ function TextPoster({ still, height, sideRail, isActive, bgId, showBg = true }: 
         {overflows && !expanded && (
           <LinearGradient pointerEvents="none" colors={["transparent", bg ? "transparent" : "rgba(13,13,20,0.9)"]} style={styles.fade} />
         )}
+        {poll}
         {overflows && (
           <Pressable onPress={() => setExpanded((v) => !v)} hitSlop={10} style={styles.more} accessibilityRole="button">
             <Text style={[styles.moreText, { color: ink.ink }]}>
@@ -230,6 +389,16 @@ const styles = StyleSheet.create({
   articleTitle: { color: "#fff", fontSize: 24, lineHeight: 29, fontWeight: "700" },
   articleText: { color: "rgba(255,255,255,0.75)", fontSize: 15, lineHeight: 22, marginTop: 12 },
   center: { alignItems: "center", justifyContent: "center" },
+  cardWords: { color: "#fff", fontSize: 24, lineHeight: 31, fontWeight: "700", letterSpacing: -0.2 },
+  pollIntro: { color: "rgba(255,255,255,0.7)", fontSize: 15, lineHeight: 21, marginBottom: 20 },
+  mutedSmall: { color: "rgba(255,255,255,0.65)", fontSize: 13 },
+  linkCard: { borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.16)", overflow: "hidden" },
+  linkTitle: { color: "#fff", fontSize: 17, lineHeight: 22, fontWeight: "700", marginTop: 6 },
+  chainAvatar: { width: 36, height: 36, borderRadius: 8 },
+  chainLine: { flex: 1, width: 2, borderRadius: 1, marginTop: 6, backgroundColor: "rgba(255,255,255,0.25)" },
+  chainMeta: { color: "rgba(255,255,255,0.65)", fontSize: 13 },
+  chainText: { color: "#fff", fontSize: 15, lineHeight: 21, marginTop: 6 },
+  chainPicture: { width: "100%", aspectRatio: 2, borderRadius: 10, marginTop: 10 },
   lockBadge: { width: 56, height: 56, borderRadius: 16, overflow: "hidden", alignItems: "center", justifyContent: "center", marginBottom: 12 },
   lockText: { color: "#fff", fontSize: 16, fontWeight: "600" },
 });
