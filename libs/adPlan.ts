@@ -23,9 +23,9 @@ export function feedRates(data: unknown, manager: Rate[]): Rate[] {
   });
 }
 
-export function parsePlan(raw: { budget?: unknown; audience?: unknown; cpm?: unknown }, manager: Rate[]): Plan | undefined {
+export function parsePlan(raw: { budget?: unknown; audience?: unknown; cpm?: unknown }, manager: Rate[], published: Rate[] = manager): Plan | undefined {
   const budget = typeof raw.budget === 'string' ? budgetUsd(raw.budget) : null;
-  const rate = feedRates(manager, manager).find(row => row.name === raw.audience);
+  const rate = feedRates(published, manager).find(row => row.name === raw.audience);
   if (!budget || !rate || String(rate.cpmUsd) !== raw.cpm || !maximum(budget, rate.cpmUsd)) return;
   return { budget, tier: rate.name, cpm: rate.cpmUsd };
 }
@@ -36,4 +36,11 @@ export function planParams(plan: Plan) {
 
 export function dailyLimit(budget: number) {
   return Math.max(1, Math.ceil(budget / 14));
+}
+
+export function campaignCpm(tiers: string[], manager: Rate[], published: Rate[]) {
+  const selected = tiers.length ? manager.filter(row => tiers.includes(row.name)) : manager;
+  if (!selected.length) return 0;
+  return selected.reduce((total, tier) =>
+    total + (published.find(row => row.name === tier.name)?.cpmUsd ?? tier.cpmUsd), 0) / selected.length;
 }

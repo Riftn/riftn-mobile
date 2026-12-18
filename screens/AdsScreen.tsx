@@ -2,7 +2,7 @@ import ThemePanel from '../components/ui/ThemePanel';
 import { useIsFocused } from '@react-navigation/native';
 import { ScreenNames } from '../navigation/ScreenNames';
 import type { AppStackScreenProps } from '../navigation/types';
-import { dailyLimit, parsePlan, type Plan } from '../libs/adPlan';
+import { campaignCpm, dailyLimit, parsePlan, type Plan } from '../libs/adPlan';
 import { managerRates, useFeedAdRates } from '../hooks/useFeedAdRates';
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 /**
@@ -69,7 +69,6 @@ import {
   useTopUpCredit,
   rollupStats,
   statsByDay,
-  blendedCpmUsd,
   tierLabel,
   type AdCampaign,
   type CampaignStatus,
@@ -160,13 +159,16 @@ const CampaignForm: React.FC<{ visible: boolean; onClose: () => void; plan?: Pla
   const [tiers, setTiers] = useState<string[]>(plan ? [plan.tier] : []);
   const [creatorSupport, setCreatorSupport] = useState(false);
 
-  const cpm = useMemo(() => blendedCpmUsd(tiers), [tiers]);
+  const prices = useFeedAdRates(visible);
+  const cpm = campaignCpm(tiers, managerRates, prices.data ?? []);
+  const priceChanged = !!plan && tiers.includes(plan.tier) && (prices.isError ||
+    prices.data?.find(row => row.name === plan.tier)?.cpmUsd !== plan.cpm);
   const estImpressions = useMemo(() => {
     const budget = Number(total) || 0;
     return cpm > 0 ? Math.floor((budget * 1000) / cpm) : 0;
   }, [total, cpm]);
 
-  const valid = name.trim().length > 0 && Number(daily) > 0 && Number(total) >= Number(daily);
+  const valid = !priceChanged && name.trim().length > 0 && Number(daily) > 0 && Number(total) >= Number(daily);
 
   const submit = useCallback(() => {
     if (!valid) return;
@@ -293,6 +295,7 @@ const CampaignForm: React.FC<{ visible: boolean; onClose: () => void; plan?: Pla
               <View style={styles.estBox}>
                 <Text style={styles.dim}>{t("ads.blendedCpm")}</Text>
                 <Text style={styles.estValue}>{usd(cpm)}</Text>
+                {priceChanged && <Text style={styles.dim}>{t('ads.priceUnavailable')}</Text>}
                 <Text style={[styles.dim, { marginTop: 6 }]}>
                   {t("ads.estimatedImpressions", {
                     count: formatCompactNumber(estImpressions),
@@ -445,18 +448,18 @@ export default function AdsScreen({ navigation, route }: AppStackScreenProps<Scr
   const [prefill, setPrefill] = useState<Plan>();
   const pending = !!route.params?.budget && !!route.params?.audience;
   const rates = useFeedAdRates(pending);
-  const candidate = pending && route.params ? parsePlan(route.params, managerRates) : undefined;
+  const candidate = pending && route.params && rates.data ? parsePlan(route.params, managerRates, rates.data) : undefined;
   const verified = !!candidate && !rates.isError && !rates.isFetching &&
     rates.data?.some(row => row.name === candidate.tier && row.cpmUsd === candidate.cpm);
 
   React.useEffect(() => {
-    if (!verified || !focused || !isSignedIn || needsUsername || !hasAccount || formOpen || !route.params) return;
-    const plan = parsePlan(route.params, managerRates);
+    if (!verified || !focused || !isSignedIn || needsUsername || !hasAccount || formOpen || !route.params || !rates.data) return;
+    const plan = parsePlan(route.params, managerRates, rates.data);
     if (!plan) return;
     setPrefill(plan);
     setFormOpen(true);
     navigation.setParams({ budget: undefined, audience: undefined, cpm: undefined });
-  }, [verified, focused, isSignedIn, needsUsername, hasAccount, formOpen, navigation, route.params]);
+  }, [verified, focused, isSignedIn, needsUsername, hasAccount, formOpen, navigation, route.params, rates.data]);
 
   return (
     <View style={styles.root}>

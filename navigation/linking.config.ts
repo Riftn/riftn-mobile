@@ -815,6 +815,13 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
       return orOpenOnWeb(getStateFromPath(`/app/wallet?initialTab=${appSegs[0]}`, options));
     }
     if (appSegs.length === 1 && (appSegs[0] === 'advertise' || appSegs[0] === 'ads')) {
+      if (!DIGITAL_PURCHASES_ENABLED) {
+        if (segments[0] === 'app') return orOpenOnWeb(undefined);
+        if (iosWebPurchaseLinkAllowed()) {
+          void RNLinking.openURL('https://' + UNIVERSAL_LINK_DOMAINS[0] + '/' + pathOnly + (queryString ? '?' + queryString : ''));
+        }
+        return homeState();
+      }
       return orOpenOnWeb(getStateFromPath('/' + appSegs[0] + (queryString ? '?' + queryString : ''), options));
     }
     // The Feed Builder lived at /prompt; both, with or without /app, open it.

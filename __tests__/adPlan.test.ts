@@ -1,4 +1,4 @@
-import { dailyLimit, feedRates, maximum, parsePlan, planParams } from '../libs/adPlan';
+import { campaignCpm, dailyLimit, feedRates, maximum, parsePlan, planParams } from '../libs/adPlan';
 
 const rates = [
   { name: 'none', min: 0, cpmUsd: 10 },
@@ -12,6 +12,14 @@ describe('feed planner', () => {
     expect(maximum(100, badge.cpmUsd)).toBe(555);
     expect(feedRates([{...guest, cpmUsd: 12}, badge], rates)[0].cpmUsd).toBe(12);
     expect(() => feedRates([guest], rates)).toThrow();
+  });
+  it('uses updated prices for both the handoff and campaign form', () => {
+    const live = feedRates([{ ...rates[0], cpmUsd: 12 }, rates[1]], rates);
+    const plan = { budget: 120, tier: 'none', cpm: 12 };
+    expect(parsePlan(planParams(plan), rates, live)).toEqual(plan);
+    expect(parsePlan(planParams({ ...plan, cpm: 10 }), rates, live)).toBeUndefined();
+    expect(campaignCpm(['none'], rates, live)).toBe(12);
+    expect(campaignCpm(['none', 'Ghost Lobster'], rates, live)).toBe(96);
   });
   it('keeps No Badge explicit and transfers multiword tiers', () => {
     for (const rate of rates.slice(0, 2)) {

@@ -9,7 +9,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAuthActions, useAuthState } from '../context/AuthContext';
-import { tierLabel, tierCpmUsd } from '../hooks/useAds';
+import { tierLabel } from '../hooks/useAds';
 import { useFeedAdRates } from '../hooks/useFeedAdRates';
 import { budgetUsd, maximum, planParams } from '../libs/adPlan';
 import { plannerCopy } from '../i18n/adPlanner';
@@ -56,18 +56,17 @@ export default function AdvertiseScreen({ navigation }: AppStackScreenProps<Scre
   const rate = rows?.find(row => row.name === tier);
   const budget = budgetUsd(amount);
   const cap = rate && budget ? maximum(budget, rate.cpmUsd) : null;
-  const mismatch = rate && rate.cpmUsd !== tierCpmUsd(tier);
   const showRates = () => scroll.current?.scrollTo({ y: rateY.current });
   const top = () => scroll.current?.scrollTo({ y: 0 });
   const start = () => {
-    if (!rate || !budget || !cap || mismatch) return;
+    if (!rate || !budget || !cap) return;
     const params = planParams({ tier, budget, cpm: rate.cpmUsd });
     const open = () => navigation.navigate(ScreenNames.Ads, params);
     if (!isSignedIn || needsUsername) requireAuth(open);
     else open();
   };
-  const action = <Pressable accessibilityRole="button" disabled={!cap || !!mismatch} onPress={start}
-    style={[s.action, (!cap || mismatch) && { opacity: 0.55 }]}>
+  const action = <Pressable accessibilityRole="button" disabled={!cap} onPress={start}
+    style={[s.action, !cap && { opacity: 0.55 }]}>
     <Text style={s.actionText}>{copy.manager} ↗</Text>
   </Pressable>;
   const amountField = (compact: boolean) => <View style={[s.money, compact && s.compact]}>
@@ -87,10 +86,10 @@ export default function AdvertiseScreen({ navigation }: AppStackScreenProps<Scre
     contentContainerStyle={{ paddingTop: insets.top, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET + 24 }}>
     <View style={s.section}>
       <View style={s.row}>
-        <Pressable style={s.brand} accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={() => navigation.goBack()}>
+        <Pressable style={s.brand} accessibilityRole="button" accessibilityLabel={t('common.goBack')} onPress={() => navigation.canGoBack() ? navigation.goBack() : navigation.navigate(ScreenNames.Root)}>
           <Text style={s.title}>‹</Text><Image source={logo} style={s.logo} contentFit="contain" />
         </Pressable>
-        <Pressable disabled={!cap || !!mismatch} style={s.nav} onPress={start} accessibilityRole="button"><Text style={s.light}>{t('nav.ads')} ↗</Text></Pressable>
+        <Pressable disabled={!cap} style={s.nav} onPress={start} accessibilityRole="button"><Text style={s.light}>{t('nav.ads')} ↗</Text></Pressable>
       </View>
       <Text style={s.head}>{t('ads.advertiseTitle')}</Text>
       <View style={s.hero}>
@@ -111,7 +110,7 @@ export default function AdvertiseScreen({ navigation }: AppStackScreenProps<Scre
       {!budget && <Text style={s.dim}>$1 – $9,999</Text>}
       <View style={[s.row,s.spaced]}><Text style={s.light}>{copy.audience}</Text>
         <Pressable accessibilityRole="button" onPress={showRates} hitSlop={8}><Text style={s.dim}>{copy.compare} ↓</Text></Pressable></View>
-      {rate && !mismatch ? <Pressable accessibilityRole="button" style={[s.row,s.picker]} onPress={showRates}>
+      {rate ? <Pressable accessibilityRole="button" style={[s.row,s.picker]} onPress={showRates}>
         <Image source={{uri:badge(tier)}} style={s.icon} />
         <Text style={[s.light,s.grow]}>{tierLabel(tier)}</Text>
         <Text style={s.dim}>{dollars(rate.cpmUsd)} CPM ⌄</Text>
@@ -143,17 +142,17 @@ export default function AdvertiseScreen({ navigation }: AppStackScreenProps<Scre
         <Text style={[s.ink,s.views]}>{budget ? maximum(budget,row.cpmUsd).toLocaleString() : '—'}</Text>
         <Text style={[s.ink,{width:16}]}>{tier===row.name?'✓':'○'}</Text>
       </Pressable>)}
-      {!rows && <Pressable onPress={() => void rates.refetch()}><Text style={s.ink}>{copy.unavailable}</Text></Pressable>}
+      {!rows && !rates.isPending && <Pressable onPress={() => void rates.refetch()}><Text style={s.ink}>{copy.unavailable}</Text></Pressable>}
       <Pressable onPress={top} style={[s.row,s.spaced]} accessibilityRole="button">
         <Text style={s.ink}>{tierLabel(tier)}</Text><Text style={s.ink}>{t('ads.totalBudget')} ↑</Text>
       </Pressable>
     </View>
     <View style={s.section}>
       <Pressable accessibilityRole="link" onPress={() => navigation.navigate(ScreenNames.Stats)}><Text style={s.title}>{copy.people} ↗</Text></Pressable>
-      {stats.data && <View style={s.row}>{stats.data.values.map((n,i) => <View style={s.grow} key={labels[i]}>
+      {!stats.isError && stats.data && <View style={s.row}>{stats.data.values.map((n,i) => <View style={s.grow} key={labels[i]}>
         <Text style={s.result} numberOfLines={1} adjustsFontSizeToFit>{n.toLocaleString()}</Text><Text style={s.dim}>{labels[i]}</Text>
       </View>)}</View>}
-      {stats.data && <Text style={s.dim}>{t('stats.activeUsers')} · {stats.data.date}</Text>}
+      {!stats.isError && stats.data && <Text style={s.dim}>{t('stats.activeUsers')} · {stats.data.date}</Text>}
       {stats.isPending && <ActivityIndicator />}
       {stats.isError && <Pressable onPress={() => void stats.refetch()}><Text style={s.light}>{t('common.retry')}</Text></Pressable>}
     </View>
