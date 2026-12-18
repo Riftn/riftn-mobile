@@ -3329,40 +3329,47 @@ function HomeCategories({ home, openOptions }: { home: HomeMode; openOptions: ()
   const { t } = useCopy();
   const { requireAuth } = useAuthActions();
   const rail = useRef<ScrollView>(null);
-  const width = useRef(0);
-  const center = useRef(0);
+  const [width, setWidth] = useState(0);
+  const page = Math.max(0, homeTypes.slice(1).findIndex(([type]) => type === home.postType));
   const align = () => {
-    if (width.current && center.current) {
-      rail.current?.scrollTo({ x: Math.max(0, center.current - width.current / 2), animated: false });
-    }
+    if (width) rail.current?.scrollTo({ x: page * width, animated: false });
   };
-  const tab = (label: string, selected: boolean, press: () => void) => (
+  const tab = (label: string, selected: boolean, press: () => void, middle = false) => (
     <Pressable key={label} accessibilityRole="tab" accessibilityState={{ selected }}
       onPress={press} onLongPress={openOptions} delayLongPress={400}
-      onLayout={selected ? e => {
-        const { x, width: size } = e.nativeEvent.layout;
-        center.current = x + size / 2;
-        align();
-      } : undefined}
-      style={{ alignItems: "center", justifyContent: "center", minHeight: 44 }}>
-      <Text numberOfLines={1} style={{ ...TEXT_SHADOW, fontWeight: selected ? "700" : "600", fontSize: 16, color: selected ? "#fff" : "#ffffffc7" }}>{label}</Text>
-      <View style={{ position: "absolute", bottom: 2, width: 28, height: 3, borderRadius: 2, backgroundColor: selected ? "#fff" : "transparent" }} />
+      style={[railStyles.tab, middle ? { width } : railStyles.edge]}>
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}
+        style={[railStyles.label, selected && railStyles.current]}>{label}</Text>
+      {selected && <View pointerEvents="none" style={railStyles.line} />}
     </Pressable>
   );
   return (
-    <ScrollView ref={rail} horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1, marginHorizontal: 8 }}
-      onLayout={e => { width.current = e.nativeEvent.layout.width; align(); }}
-      onContentSizeChange={align} contentContainerStyle={{ alignItems: "center", gap: 18, paddingHorizontal: 8 }}>
-      <Pressable onPress={home.openMenu} onLongPress={openOptions} accessibilityRole="button"
-        accessibilityLabel={t("quickActions.title")} hitSlop={8}>
-        <Icon name="Settings" size={19} color="#fff" />
-      </Pressable>
+    <View style={railStyles.row}>
       {tab(t("filters.following"), home.following, () => requireAuth(() => home.setFollowing(true)))}
-      {homeTypes.slice(1).map(([type, key]) => tab(t(key), !home.following && home.postType === type, () => home.selectType(type)))}
+      <ScrollView ref={rail} horizontal pagingEnabled disableIntervalMomentum
+        showsHorizontalScrollIndicator={false} style={railStyles.track}
+        onLayout={e => setWidth(e.nativeEvent.layout.width)} onContentSizeChange={align}>
+        {width > 0 && homeTypes.slice(1).map(([type, key]) =>
+          tab(t(key), !home.following && home.postType === type, () => home.selectType(type), true))}
+        <Pressable onPress={home.openMenu} onLongPress={openOptions} accessibilityRole="button"
+          accessibilityLabel={t("quickActions.title")} style={[railStyles.tab, { width }]}>
+          <Icon name="Settings" size={19} color="#fff" />
+        </Pressable>
+      </ScrollView>
       {tab(t("filters.forYou", "For You"), !home.following && home.postType === "all", () => home.setFollowing(false))}
-    </ScrollView>
+    </View>
   );
 }
+
+const railStyles = StyleSheet.create({
+  row: { flex: 1, minWidth: 0, marginHorizontal: 8, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
+  track: { flexGrow: 0, flexShrink: 1, width: 78, height: 44 },
+  tab: { alignItems: "center", justifyContent: "center", height: 44 },
+  edge: { maxWidth: "35%" },
+  label: { ...TEXT_SHADOW, fontSize: 17, fontWeight: "500", color: "rgba(255,255,255,0.68)" },
+  current: { fontWeight: "700", color: "#fff" },
+  line: { position: "absolute", bottom: 2, width: 26, height: 2, borderRadius: 1, backgroundColor: "#fff" },
+});
 
 export function ScrollerHome() {
   const { t } = useCopy();
