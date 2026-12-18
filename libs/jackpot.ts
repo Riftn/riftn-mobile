@@ -7,6 +7,7 @@
 import * as Crypto from "expo-crypto";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "./api.client";
+import { collectPlayers } from "./useJackpotTree";
 import { APP_TOKENS_QUERY_KEY } from "../hooks/useAppTokens";
 
 export const JACKPOT_SLUG = "xmas-2026";
@@ -111,11 +112,11 @@ export function useJackpotStatus(signedIn: boolean) {
 export function useJackpotPeople(q: string) {
   return useQuery({
     queryKey: ["jackpot", JACKPOT_SLUG, "people", q],
-    queryFn: () =>
+    queryFn: () => collectPlayers(offset =>
       apiClient.get<{ total: number; people: JackpotPerson[] }>(`${BASE}/participants`, {
         quiet: true,
-        params: { q: q || undefined, limit: 2000 },
-      }),
+        params: { q: q || undefined, limit: 2000, offset },
+      })),
     refetchInterval: 15_000,
     staleTime: 5000,
   });
