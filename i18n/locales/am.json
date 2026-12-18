@@ -6450,6 +6450,8 @@
     "requestSeeIt": "በBuild ላይ ይመልከቱት"
   },
   "comments": {
+    "daysAgo_one": "ከ{{count}} ቀን በፊት",
+    "daysAgo_other": "ከ{{count}} ቀናት በፊት",
     "attachUploadFailed": "ያንን ፋይል ማያያዝ አልተቻለም። ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።",
     "reportComment": "አስተያየት ሪፖርት ያድርጉ",
     "reportCommentTitle": "ይህንን አስተያየት ሪፖርት ያድርጉ",
@@ -17566,5 +17568,13 @@
     "seePost": "ልጥፍ ይመልከቱ",
     "ok": "አዎ",
     "assistantPrompt": "የእርስዎ ልጥፍ በቤት ስር ተሰርቷል። የተሻለ ይዘት እንዴት እንደምትደርስ ይፈልጋሉ?"
+  },
+  "hiddenAccounts": {
+    "title": "ድምጸ-ከል፣ የታገዱ እና ፍላጎት የሌለኝ",
+    "desc": "ድምጸ-ከል ያደረጓቸው ወይም ያገዷቸው፣ እና ልጥፎቻቸውን ያነሰ የሚያዩአቸው ሰዎች",
+    "notInterested": "ፍላጎት የለኝም",
+    "notInterestedHint": "ከእነዚህ ሰዎች ያነሱ ልጥፎችን ያያሉ። በፍጹም አይነገራቸውም።",
+    "notInterestedEmpty": "እስካሁን ማንም የለም።",
+    "showAgain": "እንደገና አሳይ"
   }
 }

@@ -110,7 +110,7 @@ const BurstView = memo(function BurstView({ burst, x, y, reduceMotion, onDone }:
           <ReactionEmoji reaction={burst.reaction} animate size={SIZE} textStyle={{ fontSize: 54, lineHeight: SIZE }} />
         ) : (
           <Icon
-            name={love ? "Heart" : "ThumbsUp"}
+            name="Heart"
             size={love ? 72 : 64}
             color={love ? "#F43F5E" : "#0EA5E9"}
             fill={love ? "#F43F5E" : "#0EA5E9"}

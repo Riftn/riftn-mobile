@@ -231,9 +231,9 @@ describe("the reaction tray", () => {
     ]);
   });
 
-  it("lists every reaction once, positives first and 👎 last", () => {
-    expect(TRAY_REACTION_LIST).toHaveLength(REACTION_LIST.length);
-    expect(TRAY_REACTION_LIST.map((r) => r.key)).toEqual([...POST_REACTIONS]);
+  it("lists every reaction but the 👍 once, positives first and 👎 last", () => {
+    expect(TRAY_REACTION_LIST).toHaveLength(REACTION_LIST.length - 1);
+    expect(TRAY_REACTION_LIST.map((r) => r.key)).toEqual(POST_REACTIONS.filter((k) => k !== "like"));
     expect(TRAY_REACTION_LIST[TRAY_REACTION_LIST.length - 1].key).toBe("dislike");
   });
 });

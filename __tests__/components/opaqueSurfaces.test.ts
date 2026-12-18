@@ -47,7 +47,7 @@ describe("app surfaces stay opaque", () => {
     const layer = readFileSync(resolve(ROOT, "components/Chat/MessageActionLayer.tsx"), "utf8");
     expect(menu).toContain("<MessageActionLayer replyDrawer");
     expect(menu).not.toContain("<Modal");
-    expect(layer).toContain("<MessageSurface radius={radius} material={false}");
+    expect(layer).toContain("<MessageSurface radius={radius} />");
     expect(layer).toContain("!replyDrawer && <Animated.View");
   });
 

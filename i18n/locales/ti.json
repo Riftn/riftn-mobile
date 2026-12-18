@@ -6440,6 +6440,8 @@
     "requestSeeIt": "ኣብ ቀይጽ ርኣዮ"
   },
   "comments": {
+    "daysAgo_one": "ቅድሚ {{count}} መዓልቲ",
+    "daysAgo_other": "ቅድሚ {{count}} መዓልታት",
     "attachUploadFailed": "እቲ ፋይል ክተሓሓዝ ኣይከኣለን። ርክብካ ኣረጋግጽን ደጊምካ ፈትንን።",
     "rowA11yLabel": "{{name}}, {{time}}: {{text}}",
     "reportComment": "ርእይቶታት ኣቕርብ",
@@ -17417,5 +17419,13 @@
     "unavailable": "እዚ ግጥሚ መዝሙር ደጊም ኣይርከብን እዩ።",
     "credit": "ግጥሚ መዝሙር ብ @{{author}}",
     "allow": "ካልኦት እዞም ቃላት ተጠቒሞም፣ ንኣኻ ክሬዲት ብምሃብ፣ ብAI ዝተሰርሑ መዝሙራት ክሰርሑን ክለጥፉን ፍቐደሎም።"
+  },
+  "hiddenAccounts": {
+    "title": "ድምጺ ዝተዓጽወ፣ ዝተዓገተ ከምኡ'ውን ተገዳስነት ዘይብሉ",
+    "desc": "ድምጾም ዝዓጸኹምዎም ወይ ዝዓገትኩምዎም፣ ከምኡ'ውን ሒደት ልጥፋቶም እትርእዩ ሰባት",
+    "notInterested": "ተገዳስነት የብለይን",
+    "notInterestedHint": "ካብዞም ሰባት ሒደት ልጥፋት ትርእዩ። ፈጺሞም ኣይንገሮምን።",
+    "notInterestedEmpty": "ክሳብ ሕጂ ኣብዚ ዝኾነ ሰብ የለን።",
+    "showAgain": "ደጊምካ ኣርኢ"
   }
 }

@@ -3456,11 +3456,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimalistlik",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmilised pikslid",
     "hazy": "Udused ööd",
     "swarms": "Parved",
     "lavalamp": "Laavalamp",
-    "winter": "Winter Drops",
+    "winter": "Talvetilgad",
     "war": "Sõda",
     "osaka": "Osaka",
     "jungle": "Džungel",
@@ -6422,6 +6422,8 @@
     "requestSeeIt": "Vaadake seda Buildis"
   },
   "comments": {
+    "daysAgo_one": "{{count}} päeva tagasi",
+    "daysAgo_other": "{{count}} päeva tagasi",
     "attachUploadFailed": "Faili ei õnnestunud lisada. Kontrolli ühendust ja proovi uuesti.",
     "reportComment": "Teata kommentaarist",
     "reportCommentTitle": "Teata sellest kommentaarist",
@@ -17540,5 +17542,13 @@
     "seePost": "Vaata postitust",
     "ok": "OK",
     "assistantPrompt": "Minu postitus hääletati avalehe voost maha. Kuidas saan paremat sisu luua?"
+  },
+  "hiddenAccounts": {
+    "title": "Vaigistatud, blokeeritud ja ei huvita",
+    "desc": "Inimesed, kelle oled vaigistanud või blokeerinud, ja need, kelle postitusi näed vähem",
+    "notInterested": "Ei huvita",
+    "notInterestedHint": "Näed nende inimeste postitusi vähem. Neile ei öelda seda kunagi.",
+    "notInterestedEmpty": "Siin pole veel kedagi.",
+    "showAgain": "Näita uuesti"
   }
 }

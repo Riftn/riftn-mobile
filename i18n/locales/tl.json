@@ -3478,11 +3478,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimal",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmikong Pixel",
     "hazy": "Mahamog na Gabi",
     "swarms": "Mga kuyog",
     "lavalamp": "Lava lamp",
-    "winter": "Winter Drops",
+    "winter": "Patak ng Taglamig",
     "war": "Digmaan",
     "osaka": "Osaka",
     "jungle": "Gubat",
@@ -6488,6 +6488,8 @@
     "requestSeeIt": "Tingnan ito sa Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} araw na ang nakalipas",
+    "daysAgo_other": "{{count}} araw na ang nakalipas",
     "attachUploadFailed": "Hindi ma-attach ang file na iyan. Tingnan ang iyong koneksyon at subukan ulit.",
     "reportComment": "Mag - ulat ng komento",
     "reportCommentTitle": "Iulat ang komentong ito",
@@ -17590,5 +17592,13 @@
     "seePost": "Tingnan ang post",
     "ok": "OK",
     "assistantPrompt": "Binoto para alisin ang post ko sa home feed. Paano ako makakagawa ng mas magandang content?"
+  },
+  "hiddenAccounts": {
+    "title": "Naka-mute, naka-block at hindi interesado",
+    "desc": "Mga taong mina-mute o bina-block mo, at mga taong mas kaunti ang post na nakikita mo",
+    "notInterested": "Hindi interesado",
+    "notInterestedHint": "Mas kaunti ang post na nakikita mo mula sa mga taong ito. Hindi sila kailanman sinasabihan.",
+    "notInterestedEmpty": "Wala pang tao rito.",
+    "showAgain": "Ipakita ulit"
   }
 }

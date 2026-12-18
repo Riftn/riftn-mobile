@@ -3504,11 +3504,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Rahisi",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Pikseli za Anga",
     "hazy": "Usiku wa Ukungu",
     "swarms": "Makundi",
     "lavalamp": "Taa ya Lava",
-    "winter": "Winter Drops",
+    "winter": "Matone ya Baridi",
     "war": "Vita",
     "osaka": "Osaka",
     "jungle": "Msitu",
@@ -6469,6 +6469,8 @@
     "requestSeeIt": "Tazama hapo juu kwenye Jenga"
   },
   "comments": {
+    "daysAgo_one": "{{count}} siku iliyopita",
+    "daysAgo_other": "{{count}} siku iliyopita",
     "attachUploadFailed": "Imeshindikana kuambatisha faili hilo. Angalia muunganisho wako kisha ujaribu tena.",
     "reportComment": "Ripoti maoni",
     "reportCommentTitle": "Ripoti maoni haya",
@@ -17411,5 +17413,13 @@
     "seePost": "Tazama chapisho",
     "ok": "Sawa",
     "assistantPrompt": "Chapisho langu limeondolewa kwenye mtiririko wa ukurasa wa mwanzo. Ninawezaje kutengeneza maudhui bora zaidi?"
+  },
+  "hiddenAccounts": {
+    "title": "Walionyamazishwa, waliozuiwa na sivutiwi",
+    "desc": "Watu uliowanyamazisha au kuwazuia, na wale unaoona machapisho yao machache",
+    "notInterested": "Sivutiwi",
+    "notInterestedHint": "Unaona machapisho machache kutoka kwa watu hawa. Hawaambiwi kamwe.",
+    "notInterestedEmpty": "Bado hakuna mtu hapa.",
+    "showAgain": "Onyesha tena"
   }
 }

@@ -3450,11 +3450,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Iti noa",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Ngā Pika o te Ātea",
     "hazy": "Pō Kohu",
     "swarms": "Ngā Pōkai",
     "lavalamp": "Rama rangitoto",
-    "winter": "Winter Drops",
+    "winter": "Ngā Pata Hōtoke",
     "war": "Pakanga",
     "osaka": "Osaka",
     "jungle": "Ngahere",
@@ -6440,6 +6440,8 @@
     "requestSeeIt": "Tirohia i runga i te Hanga"
   },
   "comments": {
+    "daysAgo_one": "{{count}} ra i mua",
+    "daysAgo_other": "{{count}} ra i mua",
     "attachUploadFailed": "Kāore i taea te tāpiri i taua kōnae. Tirohia tō hononga, ka ngana anō.",
     "reportComment": "Ngā kōrero pūrongo",
     "reportCommentTitle": "Whakapuaki i tenei korero",
@@ -17417,5 +17419,13 @@
     "unavailable": "Kua kore e wātea ēnei kupu waiata.",
     "credit": "Nā @{{author}} ngā kupu waiata",
     "allow": "Whakaaetia ētahi atu kia waihanga, kia whakairi hoki i ngā waiata AI mā ēnei kupu, me te tuku mihi ki a koe."
+  },
+  "hiddenAccounts": {
+    "title": "Kua whakangūngūtia, kua aukatia, kāore e aro",
+    "desc": "Ngā tāngata kua whakangūngūtia, kua aukatia rānei e koe, me te hunga he iti ake ā rātou pou ka kitea e koe",
+    "notInterested": "Kāore au e aro",
+    "notInterestedHint": "He iti ake ngā pou ka kite koe i ēnei tāngata. Kāore rātou e mōhio.",
+    "notInterestedEmpty": "Kāore anō he tangata i konei.",
+    "showAgain": "Whakaaturia anō"
   }
 }

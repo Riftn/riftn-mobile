@@ -6451,6 +6451,8 @@
     "requestSeeIt": "شاهده على Build"
   },
   "comments": {
+    "daysAgo_one": "منذ {{count}} يوم",
+    "daysAgo_other": "منذ {{count}} أيام",
     "attachUploadFailed": "تعذّر إرفاق هذا الملف. تحقّق من اتصالك وحاول مرة أخرى.",
     "reportComment": "الإبلاغ عن التعليق",
     "reportCommentTitle": "الإبلاغ عن هذا التعليق",
@@ -17568,5 +17570,13 @@
     "seePost": "شوف المنشور",
     "ok": "واخا",
     "assistantPrompt": "تصوّت باش يتحيّد المنشور ديالي من الصفحة الرئيسية. كيفاش نقدر ندير محتوى حسن؟"
+  },
+  "hiddenAccounts": {
+    "title": "المكتومون والمحظورون وغير المهتم بهم",
+    "desc": "من كتمتهم أو حظرتهم، ومن ترى منشورات أقل منهم",
+    "notInterested": "غير مهتم",
+    "notInterestedHint": "ترى منشورات أقل من هؤلاء الأشخاص. لن يتم إخبارهم أبدًا.",
+    "notInterestedEmpty": "لا أحد هنا بعد.",
+    "showAgain": "إظهار مجددًا"
   }
 }

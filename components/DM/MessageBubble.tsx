@@ -493,7 +493,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
     .enabled(canDoubleTap)
     .numberOfTaps(2)
     .maxDuration(220)
-    .maxDelay(300)
+    .maxDelay(250)
     .maxDistance(10)
     .runOnJS(true)
     .onEnd((_event, success) => { if (success) addHeart(); }), [addHeart, canDoubleTap]);

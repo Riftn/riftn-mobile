@@ -42,7 +42,17 @@ interface Props {
   liveEnd?: boolean;
   /** Show the replay clock and its thicker track while viewer chrome is up. */
   replayDurationMs?: number;
+  /**
+   * A full-height target, lifted further off the home bar: for a timeline
+   * nothing sits under (a replay), where a short strip near the edge lost
+   * drags to iPhone's swipe Home.
+   */
+  tall?: boolean;
 }
+
+/** Extra room a `tall` bar keeps above the home bar swipe, and its added height. */
+export const TALL_BAR_EXTRA_LIFT = 8;
+export const TALL_BAR_EXTRA_HEIGHT = 20;
 
 const ViewerScrubBar: React.FC<Props> = ({
   progress,
@@ -52,11 +62,13 @@ const ViewerScrubBar: React.FC<Props> = ({
   blocks,
   liveEnd = false,
   replayDurationMs = 0,
+  tall = false,
 }) => {
   const { t } = useTranslation();
   // The window already stops above the home bar, but iPhone's swipe Home
   // starts a little above it: keep the line clear of that thumb.
-  const lift = bottomGestureGap(useSafeAreaInsets().bottom);
+  const gap = bottomGestureGap(useSafeAreaInsets().bottom);
+  const lift = tall && gap ? gap + TALL_BAR_EXTRA_LIFT : gap;
   const [scrubbing, setScrubbing] = useState(false);
   const [progressPercent, setProgressPercent] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -127,10 +139,10 @@ const ViewerScrubBar: React.FC<Props> = ({
 
   return (
     <View style={[styles.track, lift ? { bottom: lift } : null]} pointerEvents={enabled ? "box-none" : "none"}>
-      {clock ? <Text style={styles.clock} accessible={false}>{clock}</Text> : null}
+      {clock ? <Text style={[styles.clock, tall && styles.clockTall]} accessible={false}>{clock}</Text> : null}
       <GestureDetector gesture={gesture}>
         <View
-          style={[styles.hitArea, liveEnd && styles.hitAreaLive]}
+          style={[styles.hitArea, liveEnd && styles.hitAreaLive, tall && styles.hitAreaTall]}
           onLayout={onLayout}
           {...touchGuard}
           accessibilityRole="adjustable"
@@ -181,11 +193,19 @@ const styles = StyleSheet.create({
     fontVariant: ["tabular-nums"],
     ...TEXT_SHADOW,
   },
+  clockTall: {
+    bottom: 20 + TALL_BAR_EXTRA_HEIGHT,
+  },
   hitArea: {
     // The line is 2pt; the finger gets 24.
     height: 24,
     justifyContent: "flex-end",
     paddingBottom: 6,
+  },
+  hitAreaTall: {
+    // 44pt: a whole thumb, so a drag that starts low still lands on the bar.
+    height: 24 + TALL_BAR_EXTRA_HEIGHT,
+    paddingBottom: 14,
   },
   hitAreaLive: {
     height: 14,

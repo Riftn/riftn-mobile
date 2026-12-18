@@ -86,8 +86,11 @@ function Actions({ replyDrawer, row, keyboardInset, onClose, children, side, rad
             drawerStyle,
             "bottom" in placement ? { ...placement, bottom: placement.bottom + reserved } : placement,
           ]}>
-            {/* The base stays opaque even while the controls fade in. */}
-            <MessageSurface radius={radius} material={false} />
+            {/* The base stays opaque even while the controls fade in. The
+                full material, not the flush-bar tint: on frosted themes
+                (Winter) that tint is see-through, and the page read
+                straight through the actions. */}
+            <MessageSurface radius={radius} />
             <ScrollView keyboardShouldPersistTaps="always" showsVerticalScrollIndicator={false}
               style={{ flexGrow: 0 }} nestedScrollEnabled>
               <Animated.View entering={appear}>{children}</Animated.View>

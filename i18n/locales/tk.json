@@ -3447,11 +3447,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimal",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmik pikseller",
     "hazy": "Dumanly gijeler",
     "swarms": "Sürüler",
     "lavalamp": "Lava çyrasy",
-    "winter": "Winter Drops",
+    "winter": "Gyş damjalary",
     "war": "Uruş",
     "osaka": "Osaka",
     "jungle": "Jeňňel",
@@ -6437,6 +6437,8 @@
     "requestSeeIt": "Ony Gurnamak sahypasynda görüň"
   },
   "comments": {
+    "daysAgo_one": "{{count}} gün ozal",
+    "daysAgo_other": "{{count}} gün ozal",
     "attachUploadFailed": "Bu faýly goşup bolmady. Baglanyşygyňy barla we täzeden synan.",
     "reportComment": "Komentary habar beriň",
     "reportCommentTitle": "Bu barada gürrüň beriň",
@@ -17414,5 +17416,13 @@
     "unavailable": "Bu sözler indi elýeterli däl.",
     "credit": "Sözleriň awtory: @{{author}}",
     "allow": "Başgalara bu sözleri ulanyp, size salgylanyp, AI aýdymlaryny döretmäge we paýlaşmaga rugsat beriň."
+  },
+  "hiddenAccounts": {
+    "title": "Sessiz, petiklenen we gyzyklanmaýaryn",
+    "desc": "Sessiz eden ýa-da petiklän adamlaryňyz we ýazgylaryny azrak görýän adamlaryňyz",
+    "notInterested": "Gyzyklanmaýaryn",
+    "notInterestedHint": "Bu adamlaryň ýazgylaryny azrak görýärsiňiz. Olara hiç haçan habar berilmeýär.",
+    "notInterestedEmpty": "Bu ýerde entek hiç kim ýok.",
+    "showAgain": "Ýene görkez"
   }
 }

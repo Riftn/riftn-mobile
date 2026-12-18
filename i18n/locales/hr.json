@@ -3484,11 +3484,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimalistički",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kozmički pikseli",
     "hazy": "Maglovite noći",
     "swarms": "Rojevi",
     "lavalamp": "Lava lampa",
-    "winter": "Winter Drops",
+    "winter": "Zimske kapi",
     "war": "Rat",
     "osaka": "Osaka",
     "jungle": "Džungla",
@@ -6448,6 +6448,8 @@
     "requestSeeIt": "Pogledajte ga na Build"
   },
   "comments": {
+    "daysAgo_one": "{{count}} dan prije",
+    "daysAgo_other": "{{count}} dana prije",
     "attachUploadFailed": "Datoteku nije moguće priložiti. Provjeri vezu i pokušaj ponovno.",
     "reportComment": "Prijavi komentar",
     "reportCommentTitle": "Prijavi ovaj komentar",
@@ -17540,5 +17542,13 @@
     "seePost": "Pogledaj objavu",
     "ok": "U redu",
     "assistantPrompt": "Moja je objava izbačena iz glavnog sadržaja početne stranice. Kako mogu stvarati bolji sadržaj?"
+  },
+  "hiddenAccounts": {
+    "title": "Utišani, blokirani i nezanimljivi",
+    "desc": "Osobe koje ste utišali ili blokirali te one od kojih vidite manje objava",
+    "notInterested": "Ne zanima me",
+    "notInterestedHint": "Od tih osoba vidite manje objava. Nikad im se ne javlja.",
+    "notInterestedEmpty": "Ovdje još nema nikoga.",
+    "showAgain": "Ponovno prikaži"
   }
 }

@@ -5,6 +5,7 @@ import { requestAudioFocus, revokeAudioFocus } from '../../libs/audioFocus';
 import { configureForDuckedPlayback } from '../../libs/audioSession';
 import { createAudioPlayer } from 'expo-audio';
 
+jest.mock('react-native-svg', () => ({ __esModule: true, default: 'View', Circle: 'View' }));
 jest.mock('dehub-jsx/jsx-runtime', () => require('react/jsx-runtime'));
 jest.mock('react-native', () => ({
   View: 'View', Text: 'Text', ActivityIndicator: 'ActivityIndicator', Platform: { OS: 'android' },
@@ -106,13 +107,19 @@ it('keeps the native soundtrack playing through a second surface and back', asyn
 it.each([
   [true, '#F0F0F4', '#0b0b0f', '#41414B'],
   [false, '#202026', '#fff', '#D0D0D8'],
-] as const)('keeps the docked player readable with light mode %s', async (isLight, surface, ink, secondary) => {
+] as const)('keeps the photo overlay readable with light mode %s', async (isLight, surface, ink, secondary) => {
   const view = render(<SoundtrackBadge {...props} variant="overlay" isLight={isLight} />);
+  expect(view.getByTestId('photo-live-bars')).toBeTruthy();
   await act(async () => press(view));
+  act(() => mockStatus({ isLoaded: true, isBuffering: false, playing: true }));
+  expect(view.getByTestId('photo-live-bars')).toBeTruthy();
   const panel = view.UNSAFE_getAllByProps({ className: 'dark-surface' })[0];
   expect(panel.props.style).toContainEqual(expect.objectContaining({ backgroundColor: surface }));
   expect(view.getByText('Song').props.style).toContainEqual({ color: ink });
   expect(view.getByText('Artist').props.style).toContainEqual({ color: secondary });
   expect(view.getByRole('adjustable')).toBeTruthy();
+  act(() => { jest.advanceTimersByTime(3000); });
+  expect(view.queryByRole('adjustable')).toBeNull();
+  expect(view.getByTestId('photo-live-bars')).toBeTruthy();
   view.unmount();
 });

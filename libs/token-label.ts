@@ -7,15 +7,25 @@ export function tokenLabel(symbol?: string | null): string {
   return i18n.t('tip.tokensUnit', { defaultValue: 'tokens' }) || 'tokens';
 }
 
-/** The unit word after an amount of our token: "Tokens" (translated, first letter up). */
-export function tokensWord(): string {
-  const word = tokenLabel();
+/** True when an amount should take the singular unit ("1 Token"). */
+function isOne(count?: number | string | null): boolean {
+  return count != null && count !== '' && Number(count) === 1;
+}
+
+/**
+ * The unit word after an amount of our token: "Tokens" (translated, first letter up).
+ * Pass the amount to get "Token" for exactly one.
+ */
+export function tokensWord(count?: number | string | null): string {
+  const word = isOne(count)
+    ? i18n.t('buyCoins.token', { defaultValue: 'Token' }) || 'Token'
+    : tokenLabel();
   return word.charAt(0).toLocaleUpperCase() + word.slice(1);
 }
 
 /** Prices and balances in our token say "Tokens"; any other token keeps its symbol. */
-export function ppvTokenLabel(symbol?: string | null): string {
-  return !symbol?.trim() || isDhbSymbol(symbol) ? tokensWord() : symbol;
+export function ppvTokenLabel(symbol?: string | null, count?: number | string | null): string {
+  return !symbol?.trim() || isDhbSymbol(symbol) ? tokensWord(count) : symbol;
 }
 
 /**

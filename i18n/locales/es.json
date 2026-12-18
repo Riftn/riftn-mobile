@@ -2425,11 +2425,11 @@
     "colourful": "Colorido",
     "immersive": "Inmersivo",
     "minimal": "Minimalista",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Píxeles Cósmicos",
     "hazy": "Noches Brumosas",
     "swarms": "Enjambres",
     "lavalamp": "Lámpara de lava",
-    "winter": "Winter Drops",
+    "winter": "Gotas de Invierno",
     "war": "Guerra",
     "osaka": "Osaka",
     "jungle": "Jungla",
@@ -5723,6 +5723,8 @@
     "requestSeeIt": "Verlo en Construir"
   },
   "comments": {
+    "daysAgo_one": "{{count}} hace un día",
+    "daysAgo_other": "{{count}} días hace",
     "attachUploadFailed": "No se pudo adjuntar el archivo. Revisa tu conexión e inténtalo de nuevo.",
     "reportComment": "Denunciar comentario",
     "reportCommentTitle": "Denunciar este comentario",
@@ -22175,5 +22177,13 @@
     "wholeBookPrice": "Libro entero",
     "you": "Tú",
     "yourBook": "Tu libro"
+  },
+  "hiddenAccounts": {
+    "title": "Silenciados, bloqueados y no me interesa",
+    "desc": "Personas que silenciaste o bloqueaste, y aquellas de las que ves menos publicaciones",
+    "notInterested": "No me interesa",
+    "notInterestedHint": "Ves menos publicaciones de estas personas. Nunca se les avisa.",
+    "notInterestedEmpty": "Todavía no hay nadie.",
+    "showAgain": "Volver a mostrar"
   }
 }

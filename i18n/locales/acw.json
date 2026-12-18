@@ -6422,6 +6422,8 @@
     "requestSeeIt": "شوفها على البِلد"
   },
   "comments": {
+    "daysAgo_one": "{{count}} يوم قبل ذلك",
+    "daysAgo_other": "{{count}} أيام قبل ذلك",
     "attachUploadFailed": "تعذّر إرفاق هذا الملف. تحقّق من اتصالك وحاول مرة أخرى.",
     "reportComment": "بلاغ تعليق",
     "reportCommentTitle": "بلغ عن هذا التعليق",
@@ -17538,5 +17540,13 @@
     "seePost": "شوف المنشور",
     "ok": "موافق",
     "assistantPrompt": "منشوري انحذف من الفيد الرئيسي. كيف أقدر أسوي محتوى أحسن؟"
+  },
+  "hiddenAccounts": {
+    "title": "المكتومون والمحظورون وغير المهتم بهم",
+    "desc": "من كتمتهم أو حظرتهم، ومن ترى منشورات أقل منهم",
+    "notInterested": "غير مهتم",
+    "notInterestedHint": "ترى منشورات أقل من هؤلاء الأشخاص. لن يتم إخبارهم أبدًا.",
+    "notInterestedEmpty": "لا أحد هنا بعد.",
+    "showAgain": "إظهار مجددًا"
   }
 }

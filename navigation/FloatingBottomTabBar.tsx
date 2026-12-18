@@ -36,6 +36,7 @@ import Reanimated, {
 } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { tabBarDraggedAway } from "../libs/tab-bar-presence";
+import { useBottomEdgeFree } from "../libs/bottomEdgeFree";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import Icon from "../components/ui/Icon";
@@ -951,7 +952,12 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   // clears the whole inset. The 48dp three-button bar keeps the old maths
   // (pill at 14dp), which it was laid out against.
   const bottomPadding = tabBarBottomPadding(insets.bottom, Platform.OS);
-  const TAB_BAR_SLIDE = 110; // distance to push off-screen (matches web's 110%)
+  // Home on Android runs under the system buttons (libs/bottomEdgeFree): the
+  // bar stands on the buttons' strip, covers it while up and takes it along
+  // when it slides away, so the page shows edge to edge behind the buttons.
+  const bottomEdgeFree = useBottomEdgeFree();
+  const lift = bottomEdgeFree ? insets.bottom : 0;
+  const TAB_BAR_SLIDE = 110 + lift; // distance to push off-screen (matches web's 110%)
 
   // Mirror header hide: slide tab bar down when header hides.
   // Uses its own shared value with independent timing so the tab bar
@@ -1072,7 +1078,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
       transform: [{ translateY: slide * TAB_BAR_SLIDE }],
       opacity: o > 0.999 ? 1 : o,
     };
-  }, [docked, foldHome, scroller, focusedRouteName]);
+  }, [docked, foldHome, scroller, focusedRouteName, TAB_BAR_SLIDE]);
   // Faint on purpose: a hint that the bar can come back, not a control.
   const handleStyle = useAnimatedStyle(() => ({ opacity: dragSlide.value * 0.3 }));
 
@@ -1096,8 +1102,8 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
     <Reanimated.View
       style={[
         styles.outerWrap,
-        { paddingBottom: bottomPadding },
-        edgeBar && { bottom: 0, paddingHorizontal: 0, paddingBottom: 0, backgroundColor: scroller && isLight ? SCROLLER_LIGHT_BAR : "#000", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#ffffff14" },
+        { paddingBottom: bottomPadding + lift },
+        edgeBar && { bottom: 0, paddingHorizontal: 0, paddingBottom: lift, backgroundColor: scroller && isLight ? SCROLLER_LIGHT_BAR : "#000", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#ffffff14" },
         hideStyle,
       ]}
       pointerEvents={draggedAway ? "none" : "box-none"}

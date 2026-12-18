@@ -300,7 +300,7 @@ const UserProfileBottomContentTabsInner: React.FC<
       ? [{ key: "dislikes", label: t("profile.tabDislikes"), icon: "ThumbsDown", count: dislikesCount }]
       : [];
     const likes: ProfileTabItem<ContentTab>[] = isOwnProfile || showLikesTab
-      ? [{ key: "likes", label: t("profile.tabLikes"), icon: "ThumbsUp", count: likesReceived ?? likesCount }]
+      ? [{ key: "likes", label: t("profile.tabLikes"), icon: "Heart", count: likesReceived ?? likesCount }]
       : [];
     return [home, ...rest, ...likes, ...dislikes];
   }, [counts, t, isOwnProfile, showDislikesTab, dislikesCount, showLikesTab, showCollectedTab, likesCount, likesReceived, subsHidden]);

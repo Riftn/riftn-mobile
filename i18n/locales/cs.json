@@ -3478,11 +3478,11 @@
     "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimalistický",
-    "cosmic": "Cosmic Pixels",
+    "cosmic": "Kosmické pixely",
     "hazy": "Mlhavé noci",
     "swarms": "Roje",
     "lavalamp": "Lávová lampa",
-    "winter": "Winter Drops",
+    "winter": "Zimní kapky",
     "war": "Válka",
     "osaka": "Ósaka",
     "jungle": "Džungle",
@@ -6446,6 +6446,8 @@
     "requestSeeIt": "Podívejte se na to na Buildu"
   },
   "comments": {
+    "daysAgo_one": "{{count}} den zpět",
+    "daysAgo_other": "{{count}} dní zpět",
     "attachUploadFailed": "Soubor se nepodařilo připojit. Zkontroluj připojení a zkus to znovu.",
     "reportComment": "Nahlásit komentář",
     "reportCommentTitle": "Nahlásit tento komentář",
@@ -17564,5 +17566,13 @@
     "seePost": "Zobraz příspěvek",
     "ok": "OK",
     "assistantPrompt": "Můj příspěvek byl odhlasován z domovské sekce. Jak mohu vytvořit lepší obsah?"
+  },
+  "hiddenAccounts": {
+    "title": "Ztlumení, zablokovaní a nezajímá mě",
+    "desc": "Lidé, které jste ztlumili nebo zablokovali, a ti, od kterých vidíte méně příspěvků",
+    "notInterested": "Nezajímá mě",
+    "notInterestedHint": "Od těchto lidí vidíte méně příspěvků. Nikdy se to nedozví.",
+    "notInterestedEmpty": "Zatím tu nikdo není.",
+    "showAgain": "Znovu zobrazovat"
   }
 }
