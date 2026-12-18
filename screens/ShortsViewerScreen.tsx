@@ -684,7 +684,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
       // Native track sizes (and the HLS ladder) omit the MP4 display matrix,
       // so a phone-shot portrait clip reports a landscape size.
       if (width > height && rotationProbeUrl) {
-        void videoQuarterTurn(rotationProbeUrl).then(rotated => {
+        void videoQuarterTurn(rotationProbeUrl, size).then(rotated => {
           if (!cancelled) setIntrinsicSize(rotated ? { width: height, height: width } : { width, height });
         });
         return;
