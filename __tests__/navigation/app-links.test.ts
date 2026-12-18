@@ -36,6 +36,7 @@ jest.mock('../../libs/deeplink.events', () => ({
 }));
 
 import { getActionFromState } from '@react-navigation/core';
+import { emitProfileDeepLink } from '../../libs/deeplink.events';
 import * as WebBrowser from 'expo-web-browser';
 import { Linking } from 'react-native';
 const { default: linkingConfig } = jest.requireActual<typeof import('../../navigation/linking.config')>('../../navigation/linking.config');
@@ -65,6 +66,13 @@ beforeEach(() => {
 });
 
 describe('a link that starts the app', () => {
+  it.each(['jackpot', '/jackpot', '/jackpot?ref=invite'])('opens %s on Christmas Jackpot without a profile sheet', (path) => {
+    (emitProfileDeepLink as jest.Mock).mockClear();
+    expect(appStack(resolve(path))).toEqual(['Root', 'Jackpot']);
+    expect(emitProfileDeepLink).not.toHaveBeenCalled();
+    expect(openBrowser).not.toHaveBeenCalled();
+  });
+
   it.each(['/compare', '/app/compare'])('opens %s as a native comparison with its filters', (path) => {
     const state = resolve(`${path}?platform=kick&q=live&view=lacks`);
     expect(appStack(state)).toEqual(['Root', 'Compare']);

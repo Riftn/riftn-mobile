@@ -236,6 +236,7 @@ PAGES=(
   "packs"
   "creators"
   "raffle"
+  "jackpot"
   "builder"
   "app/launchpad"
   "premium"
@@ -426,7 +427,7 @@ check_guest_flow=0
 case "${THEMES:-}" in
   smoke)
     check_guest_flow=1
-    PAGES=("app" "arcade" "arcade/splurge")
+    PAGES=("app" "jackpot" "arcade" "arcade/splurge")
     THEMES="dark light syslight"
     ;;
   splurge)
