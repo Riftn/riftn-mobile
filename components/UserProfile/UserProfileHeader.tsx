@@ -472,7 +472,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
 
   return (
     <View ref={profileRef} collapsable={false} onLayout={measureIdentity}>
-      <ProfileReveal enabled={scroller} open={!scroller || expanded}>
+      <ProfileReveal enabled={scroller} open={!scroller || expanded} fixedHeight={108}>
       <TouchableOpacity
         activeOpacity={0.8}
         onPress={() => onOpenImage("cover")}

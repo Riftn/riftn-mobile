@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useReducer, useRef, useState } from "react";
+import React, { memo, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { glowLine } from "../ui/glow";
 import { I18nManager, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Icon, { type IconName } from "../ui/Icon";
@@ -25,6 +25,7 @@ interface ProfileTabBarProps<Key extends string = string> {
   onChange: (key: Key) => void;
   pinned?: boolean;
   embedded?: boolean;
+  railSelection?: { current: { key: string; x: number } | null };
 }
 
 const TAB_HEIGHT = PINNED_PROFILE_TABS_HEIGHT - 4;
@@ -57,7 +58,7 @@ function tabIconSize(name: IconName) {
   return Math.round(ICON_BOX * scale * 2) / 2;
 }
 
-function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pinned = false, embedded = false }: ProfileTabBarProps<Key>) {
+function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pinned = false, embedded = false, railSelection }: ProfileTabBarProps<Key>) {
   const { isMinimal, colors, skin, theme } = useAppTheme();
   const media = theme === "scroller" || theme === "immersive";
   const compact = pinned || embedded;
@@ -92,20 +93,23 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
     end: I18nManager.isRTL ? startHidden : endHidden,
   }, railWidth);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!railWidth) return;
     const index = Math.max(0, items.findIndex(item => item.key === activeKey));
     const place = named ? tabPlaces.current[activeKey] : undefined;
     if (named && !place) return;
     const left = place ? place.x : index * tabWidth;
     const right = place ? place.x + place.width : left + tabWidth;
-    const at = offsetRef.current;
+    // Each kept pane has its own rail. Carry the tapped position to the
+    // newly visible copy instead of moving a middle tab to the right edge.
+    const selection = media ? railSelection?.current : null;
+    const at = selection?.key === activeKey ? Math.min(selection.x, maxOffset) : offsetRef.current;
     const next = left < at ? left : right > at + railWidth ? right - railWidth : at;
-    if (next !== at) scrollRef.current?.scrollTo({ x: next, animated: false });
+    if (Math.abs(next - offsetRef.current) > 0.5) scrollRef.current?.scrollTo({ x: next, animated: false });
     // Re-seat the selection when the row changes width or tab, without
     // pulling it back while the user browses the rail.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeKey, railWidth, items, tabWidth, named, namedWidth]);
+  }, [activeKey, railWidth, items, tabWidth, named, namedWidth, media, maxOffset, railSelection]);
 
   const tabButtons = items.map(item => {
     const focused = item.key === activeKey;
@@ -113,7 +117,10 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
     if (media) {
       return (
         <TouchableOpacity key={item.key} accessibilityRole="tab" accessibilityLabel={item.label}
-          accessibilityState={{ selected: focused }} onPress={() => onChange(item.key)}
+          accessibilityState={{ selected: focused }} onPress={() => {
+            if (railSelection) railSelection.current = { key: item.key, x: offsetRef.current };
+            onChange(item.key);
+          }}
           style={[styles.tab, { width: tabWidth }, !focused && styles.tabIdle]}>
           {theme === "immersive"
             ? <Text style={{ color: "#fff", fontSize: 14, fontWeight: "600" }} numberOfLines={1} adjustsFontSizeToFit>{item.label}</Text>

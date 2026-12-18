@@ -60,7 +60,7 @@ export function ScrollerColors() {
   // Written dark like every screen; Scroller Light's colour pass turns the
   // card pale and the white type to ink.
   return (
-    <View style={{ margin: 16, padding: 16, backgroundColor: '#1C1C1E', borderRadius: 16 }}>
+    <View style={{ marginVertical: 16, padding: 16, backgroundColor: '#1C1C1E', borderRadius: 16 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Text style={{ flex: 1, color: '#fff', fontSize: 16, fontWeight: '600' }}>{t('settings.themeColor')}</Text>
         <Pressable accessibilityRole="button" hitSlop={8} disabled={selected === SCROLLER_COLORS[0]}
@@ -68,13 +68,13 @@ export function ScrollerColors() {
           <Text style={{ color: selected === SCROLLER_COLORS[0] ? '#A1A1AA' : '#fff' }}>{t('settings.themeColorReset')}</Text>
         </Pressable>
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginVertical: 12, gap: 8 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginVertical: 12, rowGap: 8 }}>
         {SCROLLER_COLORS.map(color => {
           const mono = isMonoAccent(color.hex);
           return (
             <Pressable key={color.hue} accessibilityRole="button" accessibilityLabel={t(color.label, color.name)}
               accessibilityState={{ selected: color === selected }} onPress={() => setThemeHue('scroller', color.hue)}
-              style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+              style={{ width: '20%', minWidth: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
               <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: mono ? WHITE_FIXED : color.hex, overflow: 'hidden',
                 borderWidth: mono ? 1 : 0, borderColor: '#52525B', alignItems: 'center', justifyContent: 'center' }}>
                 {/* Black and white: half of each, so it reads as its own choice.
