@@ -85,6 +85,10 @@ it('opens LIVE from Home with the room playing under discovery and keeps the fir
   expect(live).toContain('onScroll={trackRoom}');
   expect(live).toContain('useNativeDriver: true');
   expect(live).toContain('translateY: lift');
+  expect(live).toContain('rooms.length ? 112 : 44');
+  expect(live).toContain('disabled={query.isFetching}');
+  expect(read('components/Upload/ScheduleSheet.tsx')).toContain('compact={kind === "live"}');
+  expect(read('components/Upload/TimeWheel.tsx')).toContain('if (moving.current) settle(');
   expect(live).not.toContain('ScreenNames.LiveViewer');
   expect(home).toContain('onClose={leaveInlineRoom}');
   const player = read('components/VideoPlayer/LiveStreamPlayer.tsx');
