@@ -78,6 +78,9 @@
     "size": "{{received}} van {{total}} MB"
   },
   "chatBubble": {
+    "allTitle": "Ballonkleur voor alle chats",
+    "allHint": "Kleurt je eigen berichten in elke chat. De eigen kleur van een chat gaat nog steeds voor.",
+    "resetTheme": "Terugzetten naar thema-standaard",
     "orange": "Oranje",
     "pink": "Roze",
     "green": "Groen",

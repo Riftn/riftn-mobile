@@ -78,6 +78,9 @@
     "size": "{{received}} of {{total}} MB"
   },
   "chatBubble": {
+    "allTitle": "Bubble colour for all chats",
+    "allHint": "Colours your own messages in every chat. A chat's own colour still wins.",
+    "resetTheme": "Reset to theme default",
     "orange": "Orange",
     "pink": "Pink",
     "green": "Green",
