@@ -7423,6 +7423,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "Awa 6",
+      "h12": "Awa 12",
+      "d1": "Ụbọchị 1",
+      "d2": "Ụbọchị 2",
+      "w1": "Izu 1"
+    },
     "integrity": {
       "totalBudget": "Mmefu niile",
       "reputationNotice": "Aha na-akwado onyinye a. Akwụkwọ mmado ahụ na-akwụ ụgwọ ọrụ a nabatara ozugbo; a na-edekọ ụgwọ mgbe nnyefe ahụ kwusịrị.",
@@ -12478,6 +12485,34 @@
       "numberHint": "Tinye editable page numbers. Ọnụ ọgụgụ na-emegharia mgbe a na-agbakwunye, na-adupliketi, na-ahapụ, ma ọ bụ na-ahazi ihu. Locked numbers na-adị otu."
     },
     "elements": {
+      "category": {
+        "shapes": "Ọdịdị",
+        "lines": "Ahịrị",
+        "arrows": "Akụ",
+        "frames": "Okpokolo",
+        "bubbles": "Afụ okwu",
+        "badges": "Baajị",
+        "stickers": "Stika"
+      },
+      "preset": {
+        "rectangle": "Akụkụ anọ ogologo",
+        "circle": "Gburugburu",
+        "triangle": "Triangle",
+        "diamond": "Daịmọnd",
+        "polygon": "Ọtụtụ akụkụ",
+        "star": "Kpakpando",
+        "heart": "Obi",
+        "cross": "Obe",
+        "line": "Ahịrị",
+        "connector": "Njikọ",
+        "arrow": "Akụ",
+        "frame": "Okpokolo",
+        "speechBubble": "Afụ okwu",
+        "burst": "Mgbawa",
+        "seal": "Akara",
+        "ribbon": "Rịbọn",
+        "sticker": "Stika"
+      },
       "layerCount": "{{count}} oyi akwa",
       "name": "Aha ihe",
       "replaceSelection": "Dochie ya na nhọrọ",

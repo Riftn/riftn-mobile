@@ -7492,6 +7492,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6시간",
+      "h12": "12시간",
+      "d1": "1일",
+      "d2": "2일",
+      "w1": "1주"
+    },
     "integrity": {
       "totalBudget": "총 예산",
       "reputationNotice": "신뢰도는 이 보상을 뒷받침합니다.  포스터는 수락된 작업을 직접 지불하며, 이체 확인이 완료된 후 지불이 기록됩니다.",
@@ -12626,6 +12633,34 @@
       "total": "총 페이지 표시"
     },
     "elements": {
+      "category": {
+        "shapes": "도형",
+        "lines": "선",
+        "arrows": "화살표",
+        "frames": "프레임",
+        "bubbles": "말풍선",
+        "badges": "배지",
+        "stickers": "스티커"
+      },
+      "preset": {
+        "rectangle": "직사각형",
+        "circle": "원",
+        "triangle": "삼각형",
+        "diamond": "마름모",
+        "polygon": "다각형",
+        "star": "별",
+        "heart": "하트",
+        "cross": "십자",
+        "line": "선",
+        "connector": "연결선",
+        "arrow": "화살표",
+        "frame": "프레임",
+        "speechBubble": "말풍선",
+        "burst": "폭발",
+        "seal": "인장",
+        "ribbon": "리본",
+        "sticker": "스티커"
+      },
       "find": "저장된 요소 찾기",
       "hint": "이 장치에서 이 계정에 대해 최대 20개의 재사용 가능한 텍스트 및 벡터 선택을 저장합니다. 그룹, 서식 및 상대 페이지 위치가 유지됩니다. 사진과 동영상은 원래 디자인 그대로 유지됩니다.",
       "insert": "요소 삽입",

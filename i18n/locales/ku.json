@@ -8784,6 +8784,13 @@
     "unmuteChatHint": "Dîsa hişyariyan ji axaftina vê civakê bistîne"
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 saet",
+      "h12": "12 saet",
+      "d1": "1 roj",
+      "d2": "2 roj",
+      "w1": "1 hefte"
+    },
     "integrity": {
       "totalBudget": "Budceya giştî",
       "reputationNotice": "Navûdeng piştgiriyê dide vê xelatê. Weşîner pereyê karê pejirandî rasterast dide; dravdan piştî ku veguhastin piştrast bibe tê tomarkirin.",
@@ -14240,6 +14247,34 @@
       "total": "Hejmara giştî ya rûpelan nîşan bide"
     },
     "elements": {
+      "category": {
+        "shapes": "Şekl",
+        "lines": "Xêz",
+        "arrows": "Tîr",
+        "frames": "Çarçove",
+        "bubbles": "Balonên axaftinê",
+        "badges": "Nîşan",
+        "stickers": "Stîker"
+      },
+      "preset": {
+        "rectangle": "Çargoşe",
+        "circle": "Xelek",
+        "triangle": "Sêgoşe",
+        "diamond": "Elmas",
+        "polygon": "Pirgoşe",
+        "star": "Stêrk",
+        "heart": "Dil",
+        "cross": "Xaç",
+        "line": "Xêz",
+        "connector": "Girêdêr",
+        "arrow": "Tîr",
+        "frame": "Çarçove",
+        "speechBubble": "Balona axaftinê",
+        "burst": "Teqîn",
+        "seal": "Mor",
+        "ribbon": "Rîbon",
+        "sticker": "Stîker"
+      },
       "find": "Hêmanên tomarkirî bibîne",
       "hint": "Li ser vê cîhazê ji bo vê hesabê heta 20 hilbijartinên nivîs û vektorî yên ji nû ve bikaranbar tomar bike. Kom, formatkirin û cihgirtina têkildar a li ser rûpelê tên parastin. Wêne û vîdyo di sêwiranên xwe yên orîjînal de dimînin.",
       "insert": "Hêman têxe",

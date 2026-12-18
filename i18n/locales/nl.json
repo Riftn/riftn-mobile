@@ -6976,6 +6976,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 uur",
+      "h12": "12 uur",
+      "d1": "1 dag",
+      "d2": "2 dagen",
+      "w1": "1 week"
+    },
     "integrity": {
       "totalBudget": "Totaalbudget",
       "reputationNotice": "Reputatie steunt deze beloning. De auteur betaalt geaccepteerd werk direct; betaling wordt geregistreerd nadat de overdracht is bevestigd.",
@@ -12774,6 +12781,34 @@
       "total": "Totaal aantal pagina's weergeven"
     },
     "elements": {
+      "category": {
+        "shapes": "Vormen",
+        "lines": "Lijnen",
+        "arrows": "Pijlen",
+        "frames": "Kaders",
+        "bubbles": "Tekstballonnen",
+        "badges": "Badges",
+        "stickers": "Stickers"
+      },
+      "preset": {
+        "rectangle": "Rechthoek",
+        "circle": "Cirkel",
+        "triangle": "Driehoek",
+        "diamond": "Ruit",
+        "polygon": "Veelhoek",
+        "star": "Ster",
+        "heart": "Hart",
+        "cross": "Kruis",
+        "line": "Lijn",
+        "connector": "Verbinder",
+        "arrow": "Pijl",
+        "frame": "Kader",
+        "speechBubble": "Tekstballon",
+        "burst": "Explosie",
+        "seal": "Zegel",
+        "ribbon": "Lint",
+        "sticker": "Sticker"
+      },
       "find": "Vind opgeslagen elementen",
       "hint": "Sla tot 20 herbruikbare tekst- en vectorselecties voor dit account op dit apparaat op. Groepen, opmaak en relatieve paginaplaatsing blijven behouden. Foto's en video's blijven in hun originele ontwerpen.",
       "insert": "Voeg element toe",

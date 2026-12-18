@@ -7473,6 +7473,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 hora",
+      "h12": "12 hora",
+      "d1": "1 p'unchaw",
+      "d2": "2 p'unchaw",
+      "w1": "1 semana"
+    },
     "integrity": {
       "totalBudget": "Llapan qullqi",
       "reputationNotice": "Reputacionmi kay suñayta yanapan. Willayta churaqmi chaskisqa llamk'ayta chiqanmanta pagapun; qullqi qhuchuy chiqanchasqa kaptinmi pagayqa qillqasqa kanqa.",
@@ -12520,6 +12527,34 @@
       "total": "Lliw p'anqakunata rikuchiy"
     },
     "elements": {
+      "category": {
+        "shapes": "Rikch'aykuna",
+        "lines": "Siqikuna",
+        "arrows": "Wachhikuna",
+        "frames": "Marqukuna",
+        "bubbles": "Rimay pukllakuna",
+        "badges": "Unanchakuna",
+        "stickers": "K'askachinakuna"
+      },
+      "preset": {
+        "rectangle": "Suni tawak'uchu",
+        "circle": "Muyu",
+        "triangle": "Kimsak'uchu",
+        "diamond": "Diamante",
+        "polygon": "Achkak'uchu",
+        "star": "Ch'aska",
+        "heart": "Sunqu",
+        "cross": "Chakana",
+        "line": "Siqi",
+        "connector": "T'inkiq",
+        "arrow": "Wachhi",
+        "frame": "Marqu",
+        "speechBubble": "Rimay pukllu",
+        "burst": "T'uqyay",
+        "seal": "Sillu",
+        "ribbon": "Cinta",
+        "sticker": "K'askachina"
+      },
       "find": "Churasqa rakiykunata maskay",
       "hint": "Kay llamk'anapi kay yuyaykunapi iskay chunka (20) kutin llamk'anapaq qillqakunata hinaspa vector rakiykunata waqaychay. Huñukuna, rikch'aynin, hinaspa maypi kashasqan p'anqapi waqaychasqa kashan. Fotokuna hinaspa videokuna kikin diseño-nkupi kashanku.",
       "insert": "Rakiyniyuq churay",

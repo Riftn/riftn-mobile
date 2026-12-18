@@ -1990,7 +1990,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
               <Text style={{ fontSize: 54, lineHeight: 64 }}>{reactionMeta(tapAnimReaction).emoji}</Text>
             ) : (
               <Icon
-                name={tapAnimReaction === "love" ? "Heart" : "ThumbsUp"}
+                name="Heart"
                 size={tapAnimReaction === "love" ? 72 : 64}
                 color={tapAnimReaction === "love" ? "#F43F5E" : "#0EA5E9"}
                 fill={tapAnimReaction === "love" ? "#F43F5E" : "#0EA5E9"}

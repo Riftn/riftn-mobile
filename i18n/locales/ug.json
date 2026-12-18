@@ -7441,6 +7441,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 سائەت",
+      "h12": "12 سائەت",
+      "d1": "1 كۈن",
+      "d2": "2 كۈن",
+      "w1": "1 ھەپتە"
+    },
     "integrity": {
       "totalBudget": "ئومۇمىي بۇجەت",
       "reputationNotice": "Shu baho bu beshlikni qo'llab-quvvatlaydi. Muvaffaqiyatli ishga olish uchun ishlab chiqaruvchi mablag'ni qabul qiladi; to'lov muvaffaqiyatli to'lashdan keyin yozib olinadi.",
@@ -12488,6 +12495,34 @@
       "total": "پۈتۈن بەتلەرنى كۆرسىتىش پروگراممىسى"
     },
     "elements": {
+      "category": {
+        "shapes": "شەكىللەر",
+        "lines": "سىزىقلار",
+        "arrows": "كۆرسەتكۈچلەر",
+        "frames": "رامكىلار",
+        "bubbles": "سۆز كۆپۈكلىرى",
+        "badges": "بەلگىلەر",
+        "stickers": "چاپلاقلار"
+      },
+      "preset": {
+        "rectangle": "تىك تۆتبۇلۇڭ",
+        "circle": "چەمبەر",
+        "triangle": "ئۈچبۇلۇڭ",
+        "diamond": "رومب",
+        "polygon": "كۆپبۇلۇڭ",
+        "star": "يۇلتۇز",
+        "heart": "يۈرەك",
+        "cross": "كرېست",
+        "line": "سىزىق",
+        "connector": "ئۇلىغۇچ",
+        "arrow": "كۆرسەتكۈچ",
+        "frame": "رامكا",
+        "speechBubble": "سۆز كۆپۈكى",
+        "burst": "پارتلاش",
+        "seal": "تامغا",
+        "ribbon": "لېنتا",
+        "sticker": "چاپلاق"
+      },
       "keepProportions": "قىستۇرغاندا ئەسلى نىسبەتنى ساقلاش",
       "find": "ساقلانغان ئېلېمېنتلارنى تېپىش",
       "hint": "بۇ ئۈسكۈنىدە بۇ ھېسابات ئۈچۈن 20 تەكرار ئىشلىتىشكە بولىدىغان تېكىست ۋە ۋېكتور تاللاشنى ساقلاڭ. گۇرۇپپىلار، شەكىللەندۈرۈش ۋە مۇناسىۋەتلىك بەت ئورۇنلاشتۇرۇش ساقلىنىدۇ. رەسىم ۋە فىلىم ئۇلارنىڭ ئەسلى لايىھەسىدە قالىدۇ.",

@@ -7450,6 +7450,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 sati",
+      "h12": "12 sati",
+      "d1": "1 dan",
+      "d2": "2 dana",
+      "w1": "1 tjedan"
+    },
     "integrity": {
       "totalBudget": "Ukupni proračun",
       "reputationNotice": "Reputacija podržava ovu nagradu. Plačatelj plaća prihvaćeno rješenje direktno; plaćanje se bilježi nakon potvrde prijenosa.",
@@ -12505,6 +12512,34 @@
       "total": "Prikaži ukupno stranica"
     },
     "elements": {
+      "category": {
+        "shapes": "Oblici",
+        "lines": "Linije",
+        "arrows": "Strelice",
+        "frames": "Okviri",
+        "bubbles": "Oblačići",
+        "badges": "Značke",
+        "stickers": "Naljepnice"
+      },
+      "preset": {
+        "rectangle": "Pravokutnik",
+        "circle": "Krug",
+        "triangle": "Trokut",
+        "diamond": "Romb",
+        "polygon": "Mnogokut",
+        "star": "Zvijezda",
+        "heart": "Srce",
+        "cross": "Križ",
+        "line": "Linija",
+        "connector": "Spojnica",
+        "arrow": "Strelica",
+        "frame": "Okvir",
+        "speechBubble": "Oblačić",
+        "burst": "Prasak",
+        "seal": "Pečat",
+        "ribbon": "Vrpca",
+        "sticker": "Naljepnica"
+      },
       "find": "Pronađite spremljene elemente",
       "hint": "Spremite do 20 odabira teksta i vektora za višekratnu uporabu za ovaj račun na ovom uređaju. Zadržavaju se grupe, oblikovanje i relativni položaj stranice. Fotografije i videozapisi ostaju u skladu s originalnim dizajnom.",
       "insert": "Umetni element",

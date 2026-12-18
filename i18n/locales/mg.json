@@ -7447,6 +7447,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 ora",
+      "h12": "12 ora",
+      "d1": "1 andro",
+      "d2": "2 andro",
+      "w1": "1 herinandro"
+    },
     "integrity": {
       "totalBudget": "Tetibola totaly",
       "reputationNotice": "Io andraikitra io dia miantoka ny faniriana tsara. Ny peta-drindrina dia mandoa ny asa azo ekena mivantana; Ny fandoavam-bola dia voarakitra aorian'ny fanamafisana ny famindrana.",
@@ -12570,6 +12577,34 @@
       "total": "Asehoy ny pejy rehetra"
     },
     "elements": {
+      "category": {
+        "shapes": "Bika",
+        "lines": "Tsipika",
+        "arrows": "Zana tsipìka",
+        "frames": "Sokitra",
+        "bubbles": "Balaonina resaka",
+        "badges": "Mari-pamantarana",
+        "stickers": "Takelaka"
+      },
+      "preset": {
+        "rectangle": "Efa-joro mahitsy",
+        "circle": "Faribolana",
+        "triangle": "Telozoro",
+        "diamond": "Diamondra",
+        "polygon": "Maro zoro",
+        "star": "Kintana",
+        "heart": "Fo",
+        "cross": "Lakroa",
+        "line": "Tsipika",
+        "connector": "Mpampitohy",
+        "arrow": "Zana tsipìka",
+        "frame": "Sokitra",
+        "speechBubble": "Balaonina resaka",
+        "burst": "Fipoahana",
+        "seal": "Tombo-kase",
+        "ribbon": "Kofehy",
+        "sticker": "Takelaka"
+      },
       "find": "Hitady singantaharo voaraikitra",
       "hint": "Tehirizo hatramin'ny 20 azo ampiasaina ny lahatsoratra sy ny vector voafantina ho an'ity tantara ity amin'ity fitaovana ity. Mitahiry ny vondrona, ny fandrafetana sy ny fametrahana ny pejy havany. Ny horonantsary sy ny sary dia mitoetra ao amin'ny efitranony voalohany.",
       "insert": "Hampiditra singantaharo",

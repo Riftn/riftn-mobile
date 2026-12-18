@@ -7442,6 +7442,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "Wákàtí 6",
+      "h12": "Wákàtí 12",
+      "d1": "Ọjọ́ 1",
+      "d2": "Ọjọ́ 2",
+      "w1": "Ọ̀sẹ̀ 1"
+    },
     "integrity": {
       "totalBudget": "Àpapọ̀ ìnáwó",
       "reputationNotice": "Orúkọ rere ló ṣẹ́yìn ẹ̀bùn yìí. Olùfìwé náà ni yóò sanwó iṣẹ́ tí a gbà tààrà; a ó gba ìsànwó náà sílẹ̀ lẹ́yìn tí ìgbéwọ́ náà bá fìdí rẹ̀ múlẹ̀.",
@@ -12489,6 +12496,34 @@
       "total": "Fi àpapọ̀ ojú-ewé hàn"
     },
     "elements": {
+      "category": {
+        "shapes": "Àwọn ìrísí",
+        "lines": "Àwọn ìlà",
+        "arrows": "Àwọn ọfà",
+        "frames": "Àwọn férémù",
+        "bubbles": "Àwọn àfọ́ ọ̀rọ̀",
+        "badges": "Àwọn àmì",
+        "stickers": "Àwọn sítíkà"
+      },
+      "preset": {
+        "rectangle": "Onígun mẹ́rin gígùn",
+        "circle": "Òbìrí",
+        "triangle": "Onígun mẹ́ta",
+        "diamond": "Dáyámọ́ǹdì",
+        "polygon": "Onígun púpọ̀",
+        "star": "Ìràwọ̀",
+        "heart": "Ọkàn",
+        "cross": "Àgbélébùú",
+        "line": "Ìlà",
+        "connector": "Àsopọ̀",
+        "arrow": "Ọfà",
+        "frame": "Férémù",
+        "speechBubble": "Àfọ́ ọ̀rọ̀",
+        "burst": "Ìbúgbàù",
+        "seal": "Èdìdì",
+        "ribbon": "Rìbọ́ọ̀nù",
+        "sticker": "Sítíkà"
+      },
       "find": "Wá àwọn ohun tó ti wà ní ìpamọ́",
       "hint": "Pa àwọn ọ̀rọ̀ àti àwọn àyànfẹ́ vector tí ó tó ogún (20) mọ́ fún àkọọ́lẹ̀ yìí lórí ẹ̀rọ yìí. A ó pa àwọn ẹgbẹ́, ìtòlẹ́sẹẹsẹ, àti ipò ojú-ewé mọ́. Àwọn fọ́tò àti fídíò yóò wà nínú àwọn àpẹẹrẹ ìpilẹ̀ṣẹ̀ wọn.",
       "insert": "Fi ohun kan sí",

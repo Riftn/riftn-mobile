@@ -7460,6 +7460,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 soat",
+      "h12": "12 soat",
+      "d1": "1 kun",
+      "d2": "2 kun",
+      "w1": "1 hafta"
+    },
     "integrity": {
       "totalBudget": "Umumiy byudjet",
       "reputationNotice": "Obro' bu mukofotni qo'llab-quvvatlaydi. Poster qabul qilingan ishni to'g'ridan-to'g'ri to'laydi; to'lov o'tkazma tasdiqlangandan so'ng qayd etiladi.",
@@ -12544,6 +12551,34 @@
       "total": "Jami sahifalar sonini ko‘rsatish"
     },
     "elements": {
+      "category": {
+        "shapes": "Shakllar",
+        "lines": "Chiziqlar",
+        "arrows": "Strelkalar",
+        "frames": "Ramkalar",
+        "bubbles": "Nutq pufakchalari",
+        "badges": "Nishonlar",
+        "stickers": "Stikerlar"
+      },
+      "preset": {
+        "rectangle": "To'rtburchak",
+        "circle": "Doira",
+        "triangle": "Uchburchak",
+        "diamond": "Romb",
+        "polygon": "Ko'pburchak",
+        "star": "Yulduz",
+        "heart": "Yurak",
+        "cross": "Xoch",
+        "line": "Chiziq",
+        "connector": "Ulagich",
+        "arrow": "Strelka",
+        "frame": "Ramka",
+        "speechBubble": "Nutq pufakchasi",
+        "burst": "Portlash",
+        "seal": "Muhr",
+        "ribbon": "Lenta",
+        "sticker": "Stiker"
+      },
       "find": "Saqlangan elementlarni topish",
       "hint": "Ushbu qurilmada ushbu hisob qaydnomasi uchun 20 tagacha qayta foydalaniladigan matn va vektor tanlovlarini saqlang. Guruhlar, formatlash va sahifadagi nisbiy joylashuv saqlanib qoladi. Fotosuratlar va videolar o‘zlarining asl dizaynida qoladi.",
       "insert": "Elementni kiritish",

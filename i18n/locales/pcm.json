@@ -7431,6 +7431,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 hours",
+      "h12": "12 hours",
+      "d1": "1 day",
+      "d2": "2 days",
+      "w1": "1 week"
+    },
     "connectTitle": "Make you connect your wallet",
     "stepOf": "Step {{step}} out of {{total}}",
     "integrity": {
@@ -12451,6 +12458,34 @@
       "title": "Page number and element wey repeat"
     },
     "elements": {
+      "category": {
+        "shapes": "Shapes",
+        "lines": "Lines",
+        "arrows": "Arrows",
+        "frames": "Frames",
+        "bubbles": "Talk bubbles",
+        "badges": "Badges",
+        "stickers": "Stickers"
+      },
+      "preset": {
+        "rectangle": "Rectangle",
+        "circle": "Circle",
+        "triangle": "Triangle",
+        "diamond": "Diamond",
+        "polygon": "Polygon",
+        "star": "Star",
+        "heart": "Heart",
+        "cross": "Cross",
+        "line": "Line",
+        "connector": "Connector",
+        "arrow": "Arrow",
+        "frame": "Frame",
+        "speechBubble": "Talk bubble",
+        "burst": "Burst",
+        "seal": "Seal",
+        "ribbon": "Ribbon",
+        "sticker": "Sticker"
+      },
       "find": "Look for element wey you save",
       "insert": "Put element",
       "inserted": "{{name}} don enter",

@@ -7455,6 +7455,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "Amahora angu-6",
+      "h12": "Amahora angu-12",
+      "d1": "Usuku olu-1",
+      "d2": "Izinsuku ezi-2",
+      "w1": "Iviki eli-1"
+    },
     "integrity": {
       "totalBudget": "Isabelomali esiphelele",
       "reputationNotice": "Idumela lisekela le mali. Iphosta ikhokha umsebenzi owamukelwe ngokuqondile; inkokhelo irekhodwa ngemva kokuba ukudluliselwa kuqinisekisiwe.",
@@ -12502,6 +12509,34 @@
       "total": "Bonisa ingqikithi yamakhasi"
     },
     "elements": {
+      "category": {
+        "shapes": "Izimo",
+        "lines": "Imigqa",
+        "arrows": "Imicibisholo",
+        "frames": "Amafreyimu",
+        "bubbles": "Amabhamuza enkulumo",
+        "badges": "Amabheji",
+        "stickers": "Izitikha"
+      },
+      "preset": {
+        "rectangle": "Unxande",
+        "circle": "Indilinga",
+        "triangle": "Unxantathu",
+        "diamond": "Idayimane",
+        "polygon": "I-polygon",
+        "star": "Inkanyezi",
+        "heart": "Inhliziyo",
+        "cross": "Isiphambano",
+        "line": "Umugqa",
+        "connector": "Isixhumi",
+        "arrow": "Umcibisholo",
+        "frame": "Ifreyimu",
+        "speechBubble": "Ibhamuza lenkulumo",
+        "burst": "Ukuqhuma",
+        "seal": "Uphawu",
+        "ribbon": "Iribhoni",
+        "sticker": "Isitikha"
+      },
       "layerCount": "{{count}} izingqimba",
       "find": "Thola izinto ezigciniwe",
       "hint": "Yonga umbhalo ongasetshenziswa kabusha ongaba ngu-20 nokukhethwa kwe-vector kule akhawunti kule divayisi. Amaqembu, ukufometha, nokubekwa kwamakhasi okuhlobene kugcinwa. Izithombe nokuhlala kwamavidiyo kumiklamo yawo yasekuqaleni.",

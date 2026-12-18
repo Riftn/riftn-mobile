@@ -7468,6 +7468,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 valandos",
+      "h12": "12 valandų",
+      "d1": "1 diena",
+      "d2": "2 dienos",
+      "w1": "1 savaitė"
+    },
     "integrity": {
       "totalBudget": "Bendras biudžetas",
       "reputationNotice": "Reputacija patvirtina šią premiją. Įkainantis skyrėjas mokėja už darbą tiesiogiai; mokėjimas įrašomas po to, kai peržiūrėjimas patvirtinamas.",
@@ -12515,6 +12522,34 @@
       "total": "Rodyti visus puslapius"
     },
     "elements": {
+      "category": {
+        "shapes": "Figūros",
+        "lines": "Linijos",
+        "arrows": "Rodyklės",
+        "frames": "Rėmeliai",
+        "bubbles": "Kalbos debesėliai",
+        "badges": "Ženkleliai",
+        "stickers": "Lipdukai"
+      },
+      "preset": {
+        "rectangle": "Stačiakampis",
+        "circle": "Apskritimas",
+        "triangle": "Trikampis",
+        "diamond": "Rombas",
+        "polygon": "Daugiakampis",
+        "star": "Žvaigždė",
+        "heart": "Širdis",
+        "cross": "Kryžius",
+        "line": "Linija",
+        "connector": "Jungtis",
+        "arrow": "Rodyklė",
+        "frame": "Rėmelis",
+        "speechBubble": "Kalbos debesėlis",
+        "burst": "Sprogimas",
+        "seal": "Antspaudas",
+        "ribbon": "Juostelė",
+        "sticker": "Lipdukas"
+      },
       "find": "Rasti išsaugotus elementus",
       "hint": "Išsaugokite iki 20 daugkartinio naudojimo teksto ir vektorių pasirinkimų šiai paskyrai šiame įrenginyje. Išsaugomos grupės, formatavimas ir atitinkama puslapio vieta. Nuotraukos ir vaizdo įrašai lieka originalaus dizaino.",
       "insert": "Įterpti elementą",

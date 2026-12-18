@@ -7453,6 +7453,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 Stund",
+      "h12": "12 Stund",
+      "d1": "1 Tag",
+      "d2": "2 Täg",
+      "w1": "1 Wuche"
+    },
     "integrity": {
       "totalBudget": "Gsamtbudget",
       "reputationNotice": "Reputation gäbt dem Bounty Glaubwürdigkeit. Der Poster bezahlt die angenommene Arbeit direkt; die Zahlung wird nach Bestätigung der Überweisung registriert.",
@@ -12507,6 +12514,34 @@
       "total": "Zeig totale Seitenzahl."
     },
     "elements": {
+      "category": {
+        "shapes": "Forme",
+        "lines": "Linie",
+        "arrows": "Pfiil",
+        "frames": "Rahme",
+        "bubbles": "Sprächblase",
+        "badges": "Abzeiche",
+        "stickers": "Sticker"
+      },
+      "preset": {
+        "rectangle": "Rächteck",
+        "circle": "Kreis",
+        "triangle": "Drüeck",
+        "diamond": "Rute",
+        "polygon": "Vieleck",
+        "star": "Stärn",
+        "heart": "Härz",
+        "cross": "Chrüz",
+        "line": "Linie",
+        "connector": "Verbinder",
+        "arrow": "Pfiil",
+        "frame": "Rahme",
+        "speechBubble": "Sprächblase",
+        "burst": "Explosion",
+        "seal": "Siegel",
+        "ribbon": "Band",
+        "sticker": "Sticker"
+      },
       "insert": "Einfüge Element",
       "keepProportions": "Halte Quellenverhältnis bei Einfügung bei",
       "layerCount": "{{count}} Schichten",

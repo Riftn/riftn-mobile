@@ -7700,6 +7700,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 jam",
+      "h12": "12 jam",
+      "d1": "1 hari",
+      "d2": "2 hari",
+      "w1": "1 minggu"
+    },
     "integrity": {
       "totalBudget": "Jumlah bajet",
       "reputationNotice": "Reputasi ini mendukung hadiah. Pembuat hadiah membayar pekerja yang diterima secara langsung; pembayaran direkodkan selepas pemindahan mengesahkan.",
@@ -12747,6 +12754,34 @@
       "total": "Tunjukkan jumlah halaman keseluruhan"
     },
     "elements": {
+      "category": {
+        "shapes": "Bentuk",
+        "lines": "Garisan",
+        "arrows": "Anak panah",
+        "frames": "Bingkai",
+        "bubbles": "Belon pertuturan",
+        "badges": "Lencana",
+        "stickers": "Pelekat"
+      },
+      "preset": {
+        "rectangle": "Segi empat tepat",
+        "circle": "Bulatan",
+        "triangle": "Segi tiga",
+        "diamond": "Rombus",
+        "polygon": "Poligon",
+        "star": "Bintang",
+        "heart": "Hati",
+        "cross": "Pangkah",
+        "line": "Garisan",
+        "connector": "Penyambung",
+        "arrow": "Anak panah",
+        "frame": "Bingkai",
+        "speechBubble": "Belon pertuturan",
+        "burst": "Letupan",
+        "seal": "Mohor",
+        "ribbon": "Reben",
+        "sticker": "Pelekat"
+      },
       "find": "Cari elemen yang disimpan",
       "hint": "Simpan elemen teks dan pilihan vektor sehingga 20 elemen yang boleh digunakan semula untuk akaun ini pada peranti ini. Kumpulan, format, dan tempat letak halaman relatif dipertahankan. Foto dan video kekal dalam reka bentuk asal mereka.",
       "insert": "Masukkan elemen",

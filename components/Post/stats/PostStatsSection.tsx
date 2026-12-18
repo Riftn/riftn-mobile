@@ -408,7 +408,7 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
       {show("overview") ? (
       <StatsCard title={t("postStats.engagement")}>
         <TileGrid cols={3}>
-          <StatTile icon="👍"
+          <StatTile icon="❤️"
             label={t("postInfo.likes")}
             value={fmt(engagement.likes)}
             sub={likers != null ? (

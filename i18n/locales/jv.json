@@ -7424,6 +7424,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 jam",
+      "h12": "12 jam",
+      "d1": "1 dina",
+      "d2": "2 dina",
+      "w1": "1 minggu"
+    },
     "integrity": {
       "totalBudget": "Total anggaran",
       "reputationNotice": "Reputasi ngandhalingi bounti iki. Poster bayar kerja dhuwung langsung; pembayaran direkam sawisé transfer konfirmasi.",
@@ -12479,6 +12486,34 @@
       "total": "Tampilake jumlah halaman"
     },
     "elements": {
+      "category": {
+        "shapes": "Wangun",
+        "lines": "Garis",
+        "arrows": "Panah",
+        "frames": "Pigura",
+        "bubbles": "Balon omongan",
+        "badges": "Lencana",
+        "stickers": "Stiker"
+      },
+      "preset": {
+        "rectangle": "Persegi dawa",
+        "circle": "Bunderan",
+        "triangle": "Segitiga",
+        "diamond": "Belah ketupat",
+        "polygon": "Poligon",
+        "star": "Lintang",
+        "heart": "Ati",
+        "cross": "Silang",
+        "line": "Garis",
+        "connector": "Panyambung",
+        "arrow": "Panah",
+        "frame": "Pigura",
+        "speechBubble": "Balon omongan",
+        "burst": "Bledosan",
+        "seal": "Segel",
+        "ribbon": "Pita",
+        "sticker": "Stiker"
+      },
       "rename": "Ganti jeneng",
       "find": "Kanggo ngelmuh urip-urip yén udah disimpen",
       "hint": "Kanggo simpen saking 20 siji pilih teks lan vektor yén bisa dipake ulang guna akun ini di perangkat ini. Kelompokan, format, lan letak halaman yén relative ngawurupin. Foto lan video ngawurupin desain aslinya.",

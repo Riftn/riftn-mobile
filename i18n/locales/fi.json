@@ -7424,6 +7424,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 tuntia",
+      "h12": "12 tuntia",
+      "d1": "1 päivä",
+      "d2": "2 päivää",
+      "w1": "1 viikko"
+    },
     "integrity": {
       "totalBudget": "Kokonaisbudjetti",
       "reputationNotice": "Tunnustus tukii tätä palkkiovaatimusta. Postaaja maksaa hyväksytyn työn suoraan; maksu tallennetaan siirron vahvistumisen jälkeen.",
@@ -12479,6 +12486,34 @@
       "total": "Näytä sivujen kokonaismäärä"
     },
     "elements": {
+      "category": {
+        "shapes": "Muodot",
+        "lines": "Viivat",
+        "arrows": "Nuolet",
+        "frames": "Kehykset",
+        "bubbles": "Puhekuplat",
+        "badges": "Merkit",
+        "stickers": "Tarrat"
+      },
+      "preset": {
+        "rectangle": "Suorakulmio",
+        "circle": "Ympyrä",
+        "triangle": "Kolmio",
+        "diamond": "Vinoneliö",
+        "polygon": "Monikulmio",
+        "star": "Tähti",
+        "heart": "Sydän",
+        "cross": "Risti",
+        "line": "Viiva",
+        "connector": "Liitin",
+        "arrow": "Nuoli",
+        "frame": "Kehys",
+        "speechBubble": "Puhekupla",
+        "burst": "Räjähdys",
+        "seal": "Sinetti",
+        "ribbon": "Nauha",
+        "sticker": "Tarra"
+      },
       "find": "Etsi tallennetut elementit",
       "hint": "Tallenna jopa 20 uudelleenkäytettävää teksti- ja vektorivalintaa tälle tilille tällä laitteella. Ryhmät, muotoilu ja suhteellinen sivun sijoittelu säilytetään. Valokuvat ja video majoittuvat alkuperäisissä malleissaan.",
       "insert": "Lisää elementti",

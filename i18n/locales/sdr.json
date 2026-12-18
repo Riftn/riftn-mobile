@@ -6983,6 +6983,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "६ घंटा",
+      "h12": "१२ घंटा",
+      "d1": "१ दिन",
+      "d2": "२ दिन",
+      "w1": "१ हफ्ता"
+    },
     "integrity": {
       "reputationNotice": "Reputation backs this bounty. The poster pays accepted work directly; payment is recorded after the transfer confirms.",
       "payOnApproval": "Paid directly after approval",
@@ -11540,6 +11547,34 @@
       "numberPreview": "पेज नंबर कर झलक"
     },
     "elements": {
+      "category": {
+        "shapes": "आकार",
+        "lines": "रेखा मन",
+        "arrows": "तीर",
+        "frames": "फ्रेम",
+        "bubbles": "बात कर बुलबुला",
+        "badges": "बैज",
+        "stickers": "स्टिकर"
+      },
+      "preset": {
+        "rectangle": "आयत",
+        "circle": "गोला",
+        "triangle": "त्रिभुज",
+        "diamond": "हीरा",
+        "polygon": "बहुभुज",
+        "star": "तारा",
+        "heart": "दिल",
+        "cross": "क्रॉस",
+        "line": "रेखा",
+        "connector": "कनेक्टर",
+        "arrow": "तीर",
+        "frame": "फ्रेम",
+        "speechBubble": "बात कर बुलबुला",
+        "burst": "धमाका",
+        "seal": "मोहर",
+        "ribbon": "रिबन",
+        "sticker": "स्टिकर"
+      },
       "insert": "Element insert kare",
       "keepProportions": "I'm ready to translate. What is the text to be translated to Sadri?",
       "find": "Saved elements khoje",

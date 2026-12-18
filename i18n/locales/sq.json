@@ -7468,6 +7468,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 orë",
+      "h12": "12 orë",
+      "d1": "1 ditë",
+      "d2": "2 ditë",
+      "w1": "1 javë"
+    },
     "integrity": {
       "totalBudget": "Buxheti total",
       "reputationNotice": "Reputacioni e mbështet këtë shpërblim. Posteri paguan punën e pranuar drejtpërdrejt; pagesa regjistrohet pas konfirmimit të transferimit.",
@@ -12515,6 +12522,34 @@
       "total": "Shfaq faqet totale"
     },
     "elements": {
+      "category": {
+        "shapes": "Format",
+        "lines": "Vija",
+        "arrows": "Shigjeta",
+        "frames": "Korniza",
+        "bubbles": "Flluska fjalësh",
+        "badges": "Distinktivë",
+        "stickers": "Ngjitëse"
+      },
+      "preset": {
+        "rectangle": "Drejtkëndësh",
+        "circle": "Rreth",
+        "triangle": "Trekëndësh",
+        "diamond": "Romb",
+        "polygon": "Shumëkëndësh",
+        "star": "Yll",
+        "heart": "Zemër",
+        "cross": "Kryq",
+        "line": "Vijë",
+        "connector": "Lidhës",
+        "arrow": "Shigjetë",
+        "frame": "Kornizë",
+        "speechBubble": "Flluskë fjalësh",
+        "burst": "Shpërthim",
+        "seal": "Vulë",
+        "ribbon": "Shirit",
+        "sticker": "Ngjitëse"
+      },
       "find": "Gjej elementët e ruajtur",
       "hint": "Ruaj deri në 20 zgjedhje teksti dhe vektori të ripërdorshme për këtë llogari në këtë pajisje. Grupet, formatimi dhe vendosja relative e faqes mbahen. Fotografitë dhe videot qëndrojnë në dizajnet e tyre origjinale.",
       "insert": "Vendos elementin",

@@ -7444,6 +7444,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 個鐘",
+      "h12": "12 個鐘",
+      "d1": "1 日",
+      "d2": "2 日",
+      "w1": "1 星期"
+    },
     "integrity": {
       "totalBudget": "總預算",
       "reputationNotice": "名聲支持呢個獎勵。海報直接畀錢接受嘅工作；付款係喺轉帳確認之後記錄。",
@@ -12491,6 +12498,34 @@
       "total": "顯示總頁數"
     },
     "elements": {
+      "category": {
+        "shapes": "形狀",
+        "lines": "線條",
+        "arrows": "箭咀",
+        "frames": "邊框",
+        "bubbles": "對話氣泡",
+        "badges": "徽章",
+        "stickers": "貼紙"
+      },
+      "preset": {
+        "rectangle": "長方形",
+        "circle": "圓形",
+        "triangle": "三角形",
+        "diamond": "菱形",
+        "polygon": "多邊形",
+        "star": "星形",
+        "heart": "心形",
+        "cross": "十字",
+        "line": "線條",
+        "connector": "連接線",
+        "arrow": "箭咀",
+        "frame": "邊框",
+        "speechBubble": "對話氣泡",
+        "burst": "爆炸",
+        "seal": "印章",
+        "ribbon": "絲帶",
+        "sticker": "貼紙"
+      },
       "find": "尋找已儲存元素",
       "hint": "喺呢部裝置上面為呢個帳戶儲存多達 20 個可重複使用嘅文字同向量選擇。會保留群組、格式同埋相對頁面刊登位置。相片同影片會保留原始設計。",
       "insert": "插入元素",

@@ -7473,6 +7473,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 godzin",
+      "h12": "12 godzin",
+      "d1": "1 dzień",
+      "d2": "2 dni",
+      "w1": "1 tydzień"
+    },
     "integrity": {
       "totalBudget": "Budżet całkowity",
       "reputationNotice": "Reputacja potwierdza tę nagrodę. Autor nagrody płaci za akceptowaną pracę bezpośrednio; płatność jest rejestrowana po potwierdzeniu transferu.",
@@ -12626,6 +12633,34 @@
       "total": "Pokaż łączną liczbę stron"
     },
     "elements": {
+      "category": {
+        "shapes": "Kształty",
+        "lines": "Linie",
+        "arrows": "Strzałki",
+        "frames": "Ramki",
+        "bubbles": "Dymki",
+        "badges": "Odznaki",
+        "stickers": "Naklejki"
+      },
+      "preset": {
+        "rectangle": "Prostokąt",
+        "circle": "Koło",
+        "triangle": "Trójkąt",
+        "diamond": "Romb",
+        "polygon": "Wielokąt",
+        "star": "Gwiazda",
+        "heart": "Serce",
+        "cross": "Krzyż",
+        "line": "Linia",
+        "connector": "Łącznik",
+        "arrow": "Strzałka",
+        "frame": "Ramka",
+        "speechBubble": "Dymek",
+        "burst": "Wybuch",
+        "seal": "Pieczęć",
+        "ribbon": "Wstęga",
+        "sticker": "Naklejka"
+      },
       "find": "Znajdź zapisane elementy",
       "hint": "Zaoszczędź na tym urządzeniu do 20 tekstów i wektorów wielokrotnego użytku dla tego konta. Grupy, formatowanie i względne rozmieszczenie stron są zachowywane. Zdjęcia i filmy pozostają w oryginalnych wzorach.",
       "insert": "Wstaw element",

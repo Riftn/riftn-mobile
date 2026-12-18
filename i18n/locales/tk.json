@@ -7439,6 +7439,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 sagat",
+      "h12": "12 sagat",
+      "d1": "1 gün",
+      "d2": "2 gün",
+      "w1": "1 hepde"
+    },
     "integrity": {
       "totalBudget": "Umumy býujet",
       "reputationNotice": "Onuň abraýy bu merhemeti tassyklaýar. Poster kabul edilen işi derrew töleýär; pul köçürme tassyklanandan soň ýazylypdyr.",
@@ -12486,6 +12493,34 @@
       "total": "Jemi sahypalary görkez"
     },
     "elements": {
+      "category": {
+        "shapes": "Şekiller",
+        "lines": "Çyzyklar",
+        "arrows": "Oklar",
+        "frames": "Çarçuwalar",
+        "bubbles": "Gürrüň köpürjikleri",
+        "badges": "Nyşanlar",
+        "stickers": "Stikerler"
+      },
+      "preset": {
+        "rectangle": "Gönüburçluk",
+        "circle": "Tegelek",
+        "triangle": "Üçburçluk",
+        "diamond": "Romb",
+        "polygon": "Köpburçluk",
+        "star": "Ýyldyz",
+        "heart": "Ýürek",
+        "cross": "Haç",
+        "line": "Çyzyk",
+        "connector": "Birikdiriji",
+        "arrow": "Ok",
+        "frame": "Çarçuwa",
+        "speechBubble": "Gürrüň köpürjigi",
+        "burst": "Partlama",
+        "seal": "Möhür",
+        "ribbon": "Lenta",
+        "sticker": "Stiker"
+      },
       "find": "Ýatda saklanan elementleri tap",
       "hint": "Bu enjamda şu hasap üçin 20-ä çenli gaýtadan ulanylýan tekst we wektor saýlamalaryny ýatda saklaň. Toparlar, formatirleme we sahypadaky orny saklanyp galýar. Suratlar we wideolar özbaşdak dizaýnlarynda galýar.",
       "insert": "Elementi goş",

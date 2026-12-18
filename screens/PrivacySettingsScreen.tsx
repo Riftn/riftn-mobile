@@ -651,7 +651,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
                   <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
                     <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                      <Icon name="ThumbsUp" size={20} color="#8B8D90" />
+                      <Icon name="Heart" size={20} color="#8B8D90" />
                     </View>
                     <View className="flex-1">
                       <Text className="text-white text-base leading-5 font-medium">{t('settings.showLikes')}</Text>

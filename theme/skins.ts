@@ -143,8 +143,9 @@ const SKINS: Partial<Record<AppThemeName, ThemeSkin>> = {
   winter: {
     ...glass,
     page: '#071423',
-    // The tab pill takes the bentos' own frost, not a thinner darker veil.
-    tint: { pill: .15, card: .10, cardAlpha: .45, pillAlpha: .45 },
+    // Posts and cards take the same smoked fill as the other canvas themes;
+    // the tab pill keeps Winter's lighter frost.
+    tint: { pill: .15, card: .28, cardAlpha: .7, pillAlpha: .45 },
     card: {
       ...glass.card, backgroundColor: 'rgba(9,26,44,0.82)',
       borderColor: 'rgba(185,227,255,0.19)', borderTopColor: 'rgba(222,246,255,0.36)',

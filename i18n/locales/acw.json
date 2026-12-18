@@ -7424,6 +7424,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 ساعات",
+      "h12": "12 ساعة",
+      "d1": "يوم واحد",
+      "d2": "يومين",
+      "w1": "أسبوع واحد"
+    },
     "integrity": {
       "totalBudget": "الميزانية الكلية",
       "reputationNotice": "تؤكد السمعة على هذا الجائزة. يؤجر المُقدم المبلغ المُعتمد مباشرة; يتم تسجيل الدفع بعد تأكيد التحويل.",
@@ -12479,6 +12486,34 @@
       "title": "أرقام الصفحات والعناصر المكررة"
     },
     "elements": {
+      "category": {
+        "shapes": "الأشكال",
+        "lines": "خطوط",
+        "arrows": "أسهم",
+        "frames": "إطارات",
+        "bubbles": "فقاعات كلام",
+        "badges": "شارات",
+        "stickers": "ملصقات"
+      },
+      "preset": {
+        "rectangle": "مستطيل",
+        "circle": "دائرة",
+        "triangle": "مثلث",
+        "diamond": "معيّن",
+        "polygon": "مضلّع",
+        "star": "نجمة",
+        "heart": "قلب",
+        "cross": "صليب",
+        "line": "خط",
+        "connector": "موصّل",
+        "arrow": "سهم",
+        "frame": "إطار",
+        "speechBubble": "فقاعة كلام",
+        "burst": "انفجار",
+        "seal": "ختم",
+        "ribbon": "شريط",
+        "sticker": "ملصق"
+      },
       "inserted": "تم إدراج {{name}}",
       "layerCount": "{{count}} الطبقات",
       "redoLibrary": "إعادة تعيين تغيير المكتبة",

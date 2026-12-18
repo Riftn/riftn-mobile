@@ -7441,6 +7441,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 awa",
+      "h12": "12 awa",
+      "d1": "1 dey",
+      "d2": "2 dey",
+      "w1": "1 wik"
+    },
     "subtitle": "Post bounty or hunt one down. Pay in Riftn token or USDC.",
     "integrity": {
       "totalBudget": "Ol budget",
@@ -12462,6 +12469,34 @@
       "total": "Show total paja"
     },
     "elements": {
+      "category": {
+        "shapes": "Shapes",
+        "lines": "Lines",
+        "arrows": "Arrows",
+        "frames": "Frames",
+        "bubbles": "Tok bubbles",
+        "badges": "Badges",
+        "stickers": "Stickers"
+      },
+      "preset": {
+        "rectangle": "Rectangle",
+        "circle": "Circle",
+        "triangle": "Triangle",
+        "diamond": "Diamond",
+        "polygon": "Polygon",
+        "star": "Star",
+        "heart": "Heart",
+        "cross": "Cross",
+        "line": "Line",
+        "connector": "Connector",
+        "arrow": "Arrow",
+        "frame": "Frame",
+        "speechBubble": "Tok bubble",
+        "burst": "Burst",
+        "seal": "Seal",
+        "ribbon": "Ribbon",
+        "sticker": "Sticker"
+      },
       "find": "Find element we de save",
       "hint": "Save up to 20 element we de reuse for dis account for dis device. Group, format, an relative paja placement de keep. Foto an video de stay for original design dem.",
       "insert": "Put element",

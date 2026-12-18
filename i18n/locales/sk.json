@@ -7548,6 +7548,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 hodín",
+      "h12": "12 hodín",
+      "d1": "1 deň",
+      "d2": "2 dni",
+      "w1": "1 týždeň"
+    },
     "integrity": {
       "totalBudget": "Celkový rozpočet",
       "reputationNotice": "Reputácia podporuje túto odmenu. Plagát zaplatí prijatú prácu priamo; platba sa zaznamená po potvrdení prevodu.",
@@ -12656,6 +12663,34 @@
       "total": "Zobraziť celkový počet strán"
     },
     "elements": {
+      "category": {
+        "shapes": "Tvary",
+        "lines": "Čiary",
+        "arrows": "Šípky",
+        "frames": "Rámčeky",
+        "bubbles": "Bubliny",
+        "badges": "Odznaky",
+        "stickers": "Nálepky"
+      },
+      "preset": {
+        "rectangle": "Obdĺžnik",
+        "circle": "Kruh",
+        "triangle": "Trojuholník",
+        "diamond": "Kosoštvorec",
+        "polygon": "Mnohouholník",
+        "star": "Hviezda",
+        "heart": "Srdce",
+        "cross": "Kríž",
+        "line": "Čiara",
+        "connector": "Spojnica",
+        "arrow": "Šípka",
+        "frame": "Rámček",
+        "speechBubble": "Bublina",
+        "burst": "Výbuch",
+        "seal": "Pečať",
+        "ribbon": "Stuha",
+        "sticker": "Nálepka"
+      },
       "find": "Nájsť uložené prvky",
       "hint": "Uložte až 20 opakovane použiteľných textových a vektorových výberov pre tento účet na tomto zariadení. Skupiny, formátovanie a relatívne umiestnenie stránky sa zachovajú. Fotky a videá zostanú v originálnych dizajnoch.",
       "insert": "Vložiť prvok",

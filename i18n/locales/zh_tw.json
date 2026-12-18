@@ -7347,6 +7347,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 小時",
+      "h12": "12 小時",
+      "d1": "1 天",
+      "d2": "2 天",
+      "w1": "1 週"
+    },
     "integrity": {
       "totalBudget": "總預算",
       "reputationNotice": "聲譽背書此賞金。發起者直接支付接受的工作；支付記錄在確認轉賬後記錄。",
@@ -12466,6 +12473,34 @@
       "total": "顯示總頁數"
     },
     "elements": {
+      "category": {
+        "shapes": "形狀",
+        "lines": "線條",
+        "arrows": "箭頭",
+        "frames": "邊框",
+        "bubbles": "對話框",
+        "badges": "徽章",
+        "stickers": "貼紙"
+      },
+      "preset": {
+        "rectangle": "矩形",
+        "circle": "圓形",
+        "triangle": "三角形",
+        "diamond": "菱形",
+        "polygon": "多邊形",
+        "star": "星形",
+        "heart": "心形",
+        "cross": "十字",
+        "line": "線條",
+        "connector": "連接線",
+        "arrow": "箭頭",
+        "frame": "邊框",
+        "speechBubble": "對話框",
+        "burst": "爆炸",
+        "seal": "印章",
+        "ribbon": "緞帶",
+        "sticker": "貼紙"
+      },
       "find": "查詢儲存的元素",
       "hint": "為這個裝置上的這個賬戶儲存最多20個可重複使用的文本和向量選擇。保留分組、格式和相對頁碼位置。照片和影片保持原始設計。",
       "insert": "插入元素",

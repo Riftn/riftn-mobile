@@ -7448,6 +7448,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 hodin",
+      "h12": "12 hodin",
+      "d1": "1 den",
+      "d2": "2 dny",
+      "w1": "1 týden"
+    },
     "integrity": {
       "totalBudget": "Celkový rozpočet",
       "reputationNotice": "Reputace podporuje tuto odměnu. Plátce platí za přijatou práci přímo; platba je zaznamenána po potvrzení převodu.",
@@ -12503,6 +12510,34 @@
       "total": "Zobrazit celkový počet stran"
     },
     "elements": {
+      "category": {
+        "shapes": "Tvary",
+        "lines": "Čáry",
+        "arrows": "Šipky",
+        "frames": "Rámečky",
+        "bubbles": "Bubliny",
+        "badges": "Odznaky",
+        "stickers": "Samolepky"
+      },
+      "preset": {
+        "rectangle": "Obdélník",
+        "circle": "Kruh",
+        "triangle": "Trojúhelník",
+        "diamond": "Kosočtverec",
+        "polygon": "Mnohoúhelník",
+        "star": "Hvězda",
+        "heart": "Srdce",
+        "cross": "Kříž",
+        "line": "Čára",
+        "connector": "Spojnice",
+        "arrow": "Šipka",
+        "frame": "Rámeček",
+        "speechBubble": "Bublina",
+        "burst": "Výbuch",
+        "seal": "Pečeť",
+        "ribbon": "Stuha",
+        "sticker": "Samolepka"
+      },
       "find": "Najít uložené prvky",
       "hint": "Ukládat až 20 reušitelné textové a vektorové výběry pro toto účet na tomto zařízení. Skupiny, formátování a relativní umístění stránky jsou zachovány. Fotografie a videa zůstávají v původních designech.",
       "insert": "Vložit prvek",

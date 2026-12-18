@@ -7455,6 +7455,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "Sa'aatii 6",
+      "h12": "Sa'aatii 12",
+      "d1": "Guyyaa 1",
+      "d2": "Guyyaa 2",
+      "w1": "Torban 1"
+    },
     "integrity": {
       "totalBudget": "Baajata waliigalaa",
       "reputationNotice": "Booddeen kun maqaa gaariin deeggarameera. Namni beeksisa baase hojii fudhatameef kaffaltii kallattiin raawwata; kaffaltichi erga mirkanaa'ee booda galmeeffama.",
@@ -12539,6 +12546,34 @@
       "total": "Waliigala fuulotaa agarsiisi"
     },
     "elements": {
+      "category": {
+        "shapes": "Bocawwan",
+        "lines": "Sararoota",
+        "arrows": "Xiyyoota",
+        "frames": "Gulantaalee",
+        "bubbles": "Afuuffee haasaa",
+        "badges": "Mallattoolee",
+        "stickers": "Maxxantoota"
+      },
+      "preset": {
+        "rectangle": "Rektaangilii",
+        "circle": "Geengoo",
+        "triangle": "Rogsadee",
+        "diamond": "Almaazii",
+        "polygon": "Rogdaneessa",
+        "star": "Urjii",
+        "heart": "Onnee",
+        "cross": "Fannoo",
+        "line": "Sarara",
+        "connector": "Walqabsiisaa",
+        "arrow": "Xiyya",
+        "frame": "Gulantaa",
+        "speechBubble": "Afuuffee haasaa",
+        "burst": "Dhoha",
+        "seal": "Chaappaa",
+        "ribbon": "Riibana",
+        "sticker": "Maxxantuu"
+      },
       "find": "Wantoota olkaa'aman barbaadi",
       "hint": "Wantoota barruu fi veektaraa irra deebiin fayyadamuu dandeessu 20 ta'an herrega kanaaf meeshaa kana irratti olkaa'i. Gareewwan, bocuun, fi bakka fuulaa irratti argaman eegamu. Suuraawwan fi viidiyoon boca isaanii isa jalqabaa irratti turu.",
       "insert": "Wanticha galchi",

@@ -7415,6 +7415,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 Stunden",
+      "h12": "12 Stunden",
+      "d1": "1 Tag",
+      "d2": "2 Tage",
+      "w1": "1 Woche"
+    },
     "integrity": {
       "totalBudget": "Gesamtbudget",
       "reputationNotice": "Reputation stützt dieses Kopfgeld. Der Ersteller bezahlt akzeptierte Arbeit direkt; die Zahlung wird nach Bestätigung der Überweisung erfasst.",
@@ -12565,6 +12572,34 @@
       "total": "Zeige Gesamtpagezahl"
     },
     "elements": {
+      "category": {
+        "shapes": "Formen",
+        "lines": "Linien",
+        "arrows": "Pfeile",
+        "frames": "Rahmen",
+        "bubbles": "Sprechblasen",
+        "badges": "Abzeichen",
+        "stickers": "Sticker"
+      },
+      "preset": {
+        "rectangle": "Rechteck",
+        "circle": "Kreis",
+        "triangle": "Dreieck",
+        "diamond": "Raute",
+        "polygon": "Vieleck",
+        "star": "Stern",
+        "heart": "Herz",
+        "cross": "Kreuz",
+        "line": "Linie",
+        "connector": "Verbinder",
+        "arrow": "Pfeil",
+        "frame": "Rahmen",
+        "speechBubble": "Sprechblase",
+        "burst": "Explosion",
+        "seal": "Siegel",
+        "ribbon": "Band",
+        "sticker": "Sticker"
+      },
       "find": "Finde gespeicherte Elemente",
       "hint": "Speichere bis zu 20 wiederholbarer Text- und Vektorelemente für diese Benutzerkonto auf diesem Gerät. Gruppen, Formatierung und relative Seitenplatzierung werden beibehalten. Fotos und Videos bleiben in ihrer ursprünglichen Form.",
       "insert": "Einfügen",

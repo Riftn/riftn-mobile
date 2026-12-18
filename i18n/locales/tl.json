@@ -7490,6 +7490,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 oras",
+      "h12": "12 oras",
+      "d1": "1 araw",
+      "d2": "2 araw",
+      "w1": "1 linggo"
+    },
     "integrity": {
       "totalBudget": "Kabuuang budget",
       "reputationNotice": "Sinusuportahan ng reputasyon ang bounty na ito. Ang poster ay nagbabayad ng tinatanggap na trabaho nang direkta; ang pagbabayad ay naitala pagkatapos na makumpirma ang paglipat.",
@@ -12671,6 +12678,34 @@
       "total": "Ipakita ang kabuuang mga pahina"
     },
     "elements": {
+      "category": {
+        "shapes": "Mga hugis",
+        "lines": "Mga linya",
+        "arrows": "Mga arrow",
+        "frames": "Mga frame",
+        "bubbles": "Mga speech bubble",
+        "badges": "Mga badge",
+        "stickers": "Mga sticker"
+      },
+      "preset": {
+        "rectangle": "Parihaba",
+        "circle": "Bilog",
+        "triangle": "Tatsulok",
+        "diamond": "Diyamante",
+        "polygon": "Polygon",
+        "star": "Bituin",
+        "heart": "Puso",
+        "cross": "Ekis",
+        "line": "Linya",
+        "connector": "Connector",
+        "arrow": "Arrow",
+        "frame": "Frame",
+        "speechBubble": "Speech bubble",
+        "burst": "Pagsabog",
+        "seal": "Selyo",
+        "ribbon": "Laso",
+        "sticker": "Sticker"
+      },
       "find": "Maghanap ng mga naka - save na elemento",
       "hint": "I - save ang hanggang sa 20 magagamit muli na mga seleksyon ng teksto at vector para sa account na ito sa device na ito. Ang mga grupo, pag - format, at kamag - anak na paglalagay ng pahina ay pinananatili. Ang mga larawan at video ay mananatili sa kanilang orihinal na mga disenyo.",
       "insert": "Maglagay ng elemento",

@@ -7424,6 +7424,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 个钟头",
+      "h12": "12 个钟头",
+      "d1": "1 天",
+      "d2": "2 天",
+      "w1": "1 礼拜"
+    },
     "integrity": {
       "totalBudget": "總預算",
       "reputationNotice": "Reputation backs this bounty. The poster pays accepted work directly; payment is recorded after the transfer confirms.",
@@ -12477,6 +12484,34 @@
       "total": "顯示總頁數"
     },
     "elements": {
+      "category": {
+        "shapes": "形状",
+        "lines": "线条",
+        "arrows": "箭头",
+        "frames": "边框",
+        "bubbles": "对话气泡",
+        "badges": "徽章",
+        "stickers": "贴纸"
+      },
+      "preset": {
+        "rectangle": "矩形",
+        "circle": "圆形",
+        "triangle": "三角形",
+        "diamond": "菱形",
+        "polygon": "多边形",
+        "star": "星形",
+        "heart": "心形",
+        "cross": "十字",
+        "line": "线条",
+        "connector": "连接线",
+        "arrow": "箭头",
+        "frame": "边框",
+        "speechBubble": "对话气泡",
+        "burst": "爆炸",
+        "seal": "印章",
+        "ribbon": "丝带",
+        "sticker": "贴纸"
+      },
       "find": "尋找儲存的元素",
       "hint": "為此帳戶此裝置儲存最多20個可重複使用的文字及向量選擇。群組、格式及相對頁面位置保留。照片及影片保持原設計。",
       "insert": "插入元素",

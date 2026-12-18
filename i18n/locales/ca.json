@@ -7424,6 +7424,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 hores",
+      "h12": "12 hores",
+      "d1": "1 dia",
+      "d2": "2 dies",
+      "w1": "1 setmana"
+    },
     "integrity": {
       "totalBudget": "Pressupost total",
       "reputationNotice": "La reputació d'aquesta subvenció és verificada. El postador paga directament al treballador acceptat; la pagament es registra després que es confirmi el trasllat.",
@@ -12479,6 +12486,34 @@
       "total": "Mostra el total de pàgines"
     },
     "elements": {
+      "category": {
+        "shapes": "Formes",
+        "lines": "Línies",
+        "arrows": "Fletxes",
+        "frames": "Marcs",
+        "bubbles": "Bafarades",
+        "badges": "Insígnies",
+        "stickers": "Adhesius"
+      },
+      "preset": {
+        "rectangle": "Rectangle",
+        "circle": "Cercle",
+        "triangle": "Triangle",
+        "diamond": "Rombe",
+        "polygon": "Polígon",
+        "star": "Estrella",
+        "heart": "Cor",
+        "cross": "Creu",
+        "line": "Línia",
+        "connector": "Connector",
+        "arrow": "Fletxa",
+        "frame": "Marc",
+        "speechBubble": "Bafarada",
+        "burst": "Esclat",
+        "seal": "Segell",
+        "ribbon": "Cinta",
+        "sticker": "Adhesiu"
+      },
       "find": "Cerca elements desats",
       "hint": "Desa fins a 20 seleccions de text i vectors reutilitzables per a aquest compte en aquest dispositiu. Es mantenen els grups, el format i la ubicació relativa de la pàgina. Les fotos i els vídeos romanen en els seus dissenys originals.",
       "insert": "Insereix un element",

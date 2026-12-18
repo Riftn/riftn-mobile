@@ -7466,6 +7466,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 timmar",
+      "h12": "12 timmar",
+      "d1": "1 dag",
+      "d2": "2 dagar",
+      "w1": "1 vecka"
+    },
     "integrity": {
       "totalBudget": "Total budget",
       "reputationNotice": "Reputation stödjer denna uppgörelse. Uppgörelsen betalas direkt av upphovsmannen; betalningen spåras efter att överföringen bekräftats.",
@@ -12513,6 +12520,34 @@
       "total": "Visa totalt antal sidor"
     },
     "elements": {
+      "category": {
+        "shapes": "Former",
+        "lines": "Linjer",
+        "arrows": "Pilar",
+        "frames": "Ramar",
+        "bubbles": "Pratbubblor",
+        "badges": "Märken",
+        "stickers": "Klistermärken"
+      },
+      "preset": {
+        "rectangle": "Rektangel",
+        "circle": "Cirkel",
+        "triangle": "Triangel",
+        "diamond": "Romb",
+        "polygon": "Polygon",
+        "star": "Stjärna",
+        "heart": "Hjärta",
+        "cross": "Kors",
+        "line": "Linje",
+        "connector": "Koppling",
+        "arrow": "Pil",
+        "frame": "Ram",
+        "speechBubble": "Pratbubbla",
+        "burst": "Explosion",
+        "seal": "Sigill",
+        "ribbon": "Band",
+        "sticker": "Klistermärke"
+      },
       "rename": "Namnge",
       "find": "Hitta sparade element",
       "hint": "Spara upp till 20 återanvändbara text- och vektorval för det här kontot på den här enheten. Grupper, formatering och relativ sidplacering behålls. Foton och video förblir i sin ursprungliga design.",

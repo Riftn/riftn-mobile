@@ -7454,6 +7454,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 óra",
+      "h12": "12 óra",
+      "d1": "1 nap",
+      "d2": "2 nap",
+      "w1": "1 hét"
+    },
     "integrity": {
       "totalBudget": "Teljes keret",
       "reputationNotice": "A hírnév alátámasztja ezt a bónusz összeget. A poszter fizeti a munkáért elfogadott munkát; a fizetés a megerősítés után kerül rögzítésre.",
@@ -12508,6 +12515,34 @@
       "total": "Megjelenítse az összes oldalt"
     },
     "elements": {
+      "category": {
+        "shapes": "Alakzatok",
+        "lines": "Vonalak",
+        "arrows": "Nyilak",
+        "frames": "Keretek",
+        "bubbles": "Szövegbuborékok",
+        "badges": "Jelvények",
+        "stickers": "Matricák"
+      },
+      "preset": {
+        "rectangle": "Téglalap",
+        "circle": "Kör",
+        "triangle": "Háromszög",
+        "diamond": "Rombusz",
+        "polygon": "Sokszög",
+        "star": "Csillag",
+        "heart": "Szív",
+        "cross": "Kereszt",
+        "line": "Vonal",
+        "connector": "Összekötő",
+        "arrow": "Nyíl",
+        "frame": "Keret",
+        "speechBubble": "Szövegbuborék",
+        "burst": "Robbanás",
+        "seal": "Pecsét",
+        "ribbon": "Szalag",
+        "sticker": "Matrica"
+      },
       "find": "Találja meg a mentett elemeket",
       "hint": "Mentse fel az összes 20 újrahasznosítható szöveg- és vektorválasztást ezen a számítógépen ezen a fiókon. Csoportok, formázás és relatív oldalszámok megmaradnak. Fényképek és videók eredeti tervezésükben maradnak.",
       "insert": "Elemet beszúr",

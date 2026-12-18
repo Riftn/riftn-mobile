@@ -7487,6 +7487,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 jam",
+      "h12": "12 jam",
+      "d1": "1 hari",
+      "d2": "2 hari",
+      "w1": "1 minggu"
+    },
     "integrity": {
       "totalBudget": "Anggaran total",
       "reputationNotice": "Reputasi mendukung hadiah ini. Pembuat postingan membayar pekerja yang diterima secara langsung; pembayaran direkam setelah konfirmasi transfer.",
@@ -12629,6 +12636,34 @@
       "total": "Tampilkan jumlah halaman total"
     },
     "elements": {
+      "category": {
+        "shapes": "Bentuk",
+        "lines": "Garis",
+        "arrows": "Panah",
+        "frames": "Bingkai",
+        "bubbles": "Balon percakapan",
+        "badges": "Lencana",
+        "stickers": "Stiker"
+      },
+      "preset": {
+        "rectangle": "Persegi panjang",
+        "circle": "Lingkaran",
+        "triangle": "Segitiga",
+        "diamond": "Belah ketupat",
+        "polygon": "Poligon",
+        "star": "Bintang",
+        "heart": "Hati",
+        "cross": "Silang",
+        "line": "Garis",
+        "connector": "Penghubung",
+        "arrow": "Panah",
+        "frame": "Bingkai",
+        "speechBubble": "Balon percakapan",
+        "burst": "Ledakan",
+        "seal": "Segel",
+        "ribbon": "Pita",
+        "sticker": "Stiker"
+      },
       "find": "Cari elemen yang disimpan",
       "hint": "Simpan hingga 20 pilihan teks dan vektor yang dapat digunakan ulang untuk akun ini pada perangkat ini. Grup, format, dan letak halaman relatif tetap. Foto dan video tetap dalam desain aslinya.",
       "insert": "Masukkan elemen",

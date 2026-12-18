@@ -7424,6 +7424,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 ساعات",
+      "h12": "12 ساعة",
+      "d1": "يوم",
+      "d2": "يومين",
+      "w1": "أسبوع"
+    },
     "integrity": {
       "totalBudget": "ميزانية عامة",
       "reputationNotice": "السمعة بتدعم هذا الجائزة. كاتب المنشور بيحصل على العمل المقبول مباشرة؛ الدفع مسجل بعد تأكيد الإرسال.",
@@ -12490,6 +12497,34 @@
       "total": "حساب الصفحات الكلية"
     },
     "elements": {
+      "category": {
+        "shapes": "الأشكال",
+        "lines": "خطوط",
+        "arrows": "أسهم",
+        "frames": "إطارات",
+        "bubbles": "فقاعات حكي",
+        "badges": "شارات",
+        "stickers": "ملصقات"
+      },
+      "preset": {
+        "rectangle": "مستطيل",
+        "circle": "دائرة",
+        "triangle": "مثلث",
+        "diamond": "معيّن",
+        "polygon": "مضلّع",
+        "star": "نجمة",
+        "heart": "قلب",
+        "cross": "صليب",
+        "line": "خط",
+        "connector": "موصّل",
+        "arrow": "سهم",
+        "frame": "إطار",
+        "speechBubble": "فقاعة حكي",
+        "burst": "انفجار",
+        "seal": "ختم",
+        "ribbon": "شريط",
+        "sticker": "ملصق"
+      },
       "inserted": "تم إدراج {{name}}",
       "keepProportions": "حفظ الأبعاد الأصلية عند الإضافة",
       "name": "اسم العنصر",

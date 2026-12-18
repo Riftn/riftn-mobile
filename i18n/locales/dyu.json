@@ -7416,6 +7416,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "lɛrɛ 6",
+      "h12": "lɛrɛ 12",
+      "d1": "tile kelen",
+      "d2": "tile fila",
+      "w1": "karan kelen"
+    },
     "integrity": {
       "totalBudget": "Wari bɛɛ lajɛlen",
       "reputationNotice": "Reputation bɛ bounty in dɛmɛ. Poster bɛ baara min sɔnna, o sarali kɛ a yɛrɛ fɛ; sarali bɛ sɛbɛn ni transfer bɛɛ bɔra.",
@@ -12470,6 +12477,34 @@
       "total": "... Ka tɛmɛ sanga ni wagati bɛɛ kan"
     },
     "elements": {
+      "category": {
+        "shapes": "Cogoyaw",
+        "lines": "Siraw",
+        "arrows": "Bìnniw",
+        "frames": "Kɛrɛw",
+        "bubbles": "Kuma bilanw",
+        "badges": "Taamasiyɛnw",
+        "stickers": "Sitikɛw"
+      },
+      "preset": {
+        "rectangle": "Kɛrɛnaani janya",
+        "circle": "Kurukuruni",
+        "triangle": "Kɛrɛsaba",
+        "diamond": "Diyamanu",
+        "polygon": "Kɛrɛcaman",
+        "star": "Dolo",
+        "heart": "Dusukun",
+        "cross": "Kurusi",
+        "line": "Sira",
+        "connector": "Ɲɔgɔnsirilan",
+        "arrow": "Bìnni",
+        "frame": "Kɛrɛ",
+        "speechBubble": "Kuma bilan",
+        "burst": "Pɛrɛnni",
+        "seal": "Taamasiyɛn fɛnɛ",
+        "ribbon": "Ruban",
+        "sticker": "Sitikɛ"
+      },
       "find": "Fɛɛn minw be sɔrɔ o la",
       "hint": "I be se ka sɛbɛ 20 ni vectori sugandili minw kɛ ka tɛmɛ o kan, i ka olu mara o kan. O kama, a ka ɲi ka tɛmɛ fɛɛrɛ dɔw fɛ k'a yira ko a ka ɲi ka kɛ ni miiriya ɲuman ye. O fotow ni videwow be to u ka sɛbɛw kɔnɔ.",
       "insert": "Fɛɛn min be sɔrɔ o kɔnɔ",

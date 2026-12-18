@@ -6789,6 +6789,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 horas",
+      "h12": "12 horas",
+      "d1": "1 día",
+      "d2": "2 días",
+      "w1": "1 semana"
+    },
     "integrity": {
       "totalBudget": "Presupuesto total",
       "reputationNotice": "La reputación respalda esta recompensa. El publicante paga el trabajo aceptado directamente; el pago se registra después de que la transferencia confirme.",
@@ -12573,6 +12580,34 @@
       "total": "Mostrar el total de páginas"
     },
     "elements": {
+      "category": {
+        "shapes": "Formas",
+        "lines": "Líneas",
+        "arrows": "Flechas",
+        "frames": "Marcos",
+        "bubbles": "Bocadillos",
+        "badges": "Insignias",
+        "stickers": "Pegatinas"
+      },
+      "preset": {
+        "rectangle": "Rectángulo",
+        "circle": "Círculo",
+        "triangle": "Triángulo",
+        "diamond": "Rombo",
+        "polygon": "Polígono",
+        "star": "Estrella",
+        "heart": "Corazón",
+        "cross": "Cruz",
+        "line": "Línea",
+        "connector": "Conector",
+        "arrow": "Flecha",
+        "frame": "Marco",
+        "speechBubble": "Bocadillo",
+        "burst": "Estallido",
+        "seal": "Sello",
+        "ribbon": "Cinta",
+        "sticker": "Pegatina"
+      },
       "find": "Buscar elementos guardados",
       "hint": "Guarde hasta 20 selecciones de texto y vectores reutilizables para esta cuenta en este dispositivo. Se mantienen los grupos, el formato y la ubicación relativa de la página. Las fotos y los vídeos se mantienen en sus diseños originales.",
       "insert": "Insertar elemento",

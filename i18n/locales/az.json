@@ -7424,6 +7424,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 saat",
+      "h12": "12 saat",
+      "d1": "1 gün",
+      "d2": "2 gün",
+      "w1": "1 həftə"
+    },
     "integrity": {
       "totalBudget": "Ümumi büdcə",
       "reputationNotice": "Reputasiya bu mükafatı dəstəkləyir. Müəllif qəbul edilmiş işin ödənişini birbaşa edir; ödəniş köçürmə təsdiqləndikdən sonra qeydə alınır.",
@@ -12479,6 +12486,34 @@
       "total": "Cəmi səhifələrin sayını göstər"
     },
     "elements": {
+      "category": {
+        "shapes": "Fiqurlar",
+        "lines": "Xətlər",
+        "arrows": "Oxlar",
+        "frames": "Çərçivələr",
+        "bubbles": "Danışıq balonları",
+        "badges": "Nişanlar",
+        "stickers": "Stikerlər"
+      },
+      "preset": {
+        "rectangle": "Düzbucaqlı",
+        "circle": "Dairə",
+        "triangle": "Üçbucaq",
+        "diamond": "Romb",
+        "polygon": "Çoxbucaqlı",
+        "star": "Ulduz",
+        "heart": "Ürək",
+        "cross": "Xaç",
+        "line": "Xətt",
+        "connector": "Birləşdirici",
+        "arrow": "Ox",
+        "frame": "Çərçivə",
+        "speechBubble": "Danışıq balonu",
+        "burst": "Partlayış",
+        "seal": "Möhür",
+        "ribbon": "Lent",
+        "sticker": "Stiker"
+      },
       "find": "Qeyd etdiyiniz elementləri tap",
       "hint": "Bu qurğuda bu hesabda 20 element qeyd edə bilərsiniz. Qruplar, formatlar və müqayisəli səhifə yerləşmələri saxlanılır. Foto və videolar orijinal dizaynında qalır.",
       "insert": "Element əlavə et",

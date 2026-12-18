@@ -7462,6 +7462,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 ore",
+      "h12": "12 ore",
+      "d1": "1 zi",
+      "d2": "2 zile",
+      "w1": "1 săptămână"
+    },
     "integrity": {
       "totalBudget": "Buget total",
       "reputationNotice": "Reputația confirmă această ofertă. Postatorul plătește direct lucrătorii acceptați; plata este înregistrată după ce transferul confirmă.",
@@ -12523,6 +12530,34 @@
       "total": "Arată numărul total de pagini"
     },
     "elements": {
+      "category": {
+        "shapes": "Forme",
+        "lines": "Linii",
+        "arrows": "Săgeți",
+        "frames": "Rame",
+        "bubbles": "Baloane de dialog",
+        "badges": "Insigne",
+        "stickers": "Autocolante"
+      },
+      "preset": {
+        "rectangle": "Dreptunghi",
+        "circle": "Cerc",
+        "triangle": "Triunghi",
+        "diamond": "Romb",
+        "polygon": "Poligon",
+        "star": "Stea",
+        "heart": "Inimă",
+        "cross": "Cruce",
+        "line": "Linie",
+        "connector": "Conector",
+        "arrow": "Săgeată",
+        "frame": "Ramă",
+        "speechBubble": "Balon de dialog",
+        "burst": "Explozie",
+        "seal": "Sigiliu",
+        "ribbon": "Panglică",
+        "sticker": "Autocolant"
+      },
       "find": "Căută elementele salvate",
       "hint": "Salvează până la 20 de selecții de text și vector reutilizabile pentru acest cont pe acest dispozitiv. Grupurile, formatarea și poziționarea relativă a paginilor sunt păstrate. Fotografiile și videoclipurile rămân în designul lor original.",
       "insert": "Adaugă element",

@@ -7648,6 +7648,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 saat",
+      "h12": "12 saat",
+      "d1": "1 gün",
+      "d2": "2 gün",
+      "w1": "1 hafta"
+    },
     "integrity": {
       "totalBudget": "Toplam bütçe",
       "reputationNotice": "Bu ödülün itibarını destekleyen bir üne sahiptir. Gönderen kabul edilen çalışmayı doğrudan öder; ödeme transferin onaylanmasının ardından kaydedilir.",
@@ -13435,6 +13442,34 @@
       "total": "Toplam sayfayı göster"
     },
     "elements": {
+      "category": {
+        "shapes": "Şekiller",
+        "lines": "Çizgiler",
+        "arrows": "Oklar",
+        "frames": "Çerçeveler",
+        "bubbles": "Konuşma balonları",
+        "badges": "Rozetler",
+        "stickers": "Çıkartmalar"
+      },
+      "preset": {
+        "rectangle": "Dikdörtgen",
+        "circle": "Daire",
+        "triangle": "Üçgen",
+        "diamond": "Eşkenar dörtgen",
+        "polygon": "Çokgen",
+        "star": "Yıldız",
+        "heart": "Kalp",
+        "cross": "Artı",
+        "line": "Çizgi",
+        "connector": "Bağlayıcı",
+        "arrow": "Ok",
+        "frame": "Çerçeve",
+        "speechBubble": "Konuşma balonu",
+        "burst": "Patlama",
+        "seal": "Mühür",
+        "ribbon": "Kurdele",
+        "sticker": "Çıkartma"
+      },
       "find": "Kaydedilen öğeleri bul",
       "hint": "Bu cihazda bu hesap için 20 'ye kadar yeniden kullanılabilir metin ve vektör seçimi kaydedin. Gruplar, biçimlendirme ve göreceli sayfa yerleşimi korunur. Fotoğraflar ve videolar orijinal tasarımlarında kalır.",
       "insert": "Öğe ekle",

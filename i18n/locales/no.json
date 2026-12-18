@@ -7442,6 +7442,13 @@
     }
   },
   "work": {
+    "deadlinePresets": {
+      "h6": "6 timer",
+      "h12": "12 timer",
+      "d1": "1 dag",
+      "d2": "2 dager",
+      "w1": "1 uke"
+    },
     "integrity": {
       "totalBudget": "Totalbudsjett",
       "reputationNotice": "Omdømmet støtter denne dusøren. Oppdragsgiveren betaler akseptert arbeid direkte; betalingen registreres etter at overføringen er bekreftet.",
@@ -12489,6 +12496,34 @@
       "total": "Vis totalt antall sider"
     },
     "elements": {
+      "category": {
+        "shapes": "Former",
+        "lines": "Linjer",
+        "arrows": "Piler",
+        "frames": "Rammer",
+        "bubbles": "Snakkebobler",
+        "badges": "Merker",
+        "stickers": "Klistremerker"
+      },
+      "preset": {
+        "rectangle": "Rektangel",
+        "circle": "Sirkel",
+        "triangle": "Trekant",
+        "diamond": "Rombe",
+        "polygon": "Polygon",
+        "star": "Stjerne",
+        "heart": "Hjerte",
+        "cross": "Kryss",
+        "line": "Linje",
+        "connector": "Kobling",
+        "arrow": "Pil",
+        "frame": "Ramme",
+        "speechBubble": "Snakkeboble",
+        "burst": "Eksplosjon",
+        "seal": "Segl",
+        "ribbon": "Bånd",
+        "sticker": "Klistremerke"
+      },
       "find": "Finn lagrede elementer",
       "hint": "Lagre opptil 20 gjenbrukbare tekst- og vektorvalg for denne kontoen på denne enheten. Gruppering, formatering og relativ sideplassering beholdes. Bilder og videoer beholdes i sin opprinnelige design.",
       "insert": "Sett inn element",
