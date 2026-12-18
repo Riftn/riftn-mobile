@@ -1,6 +1,10 @@
 {
   "wholeSale": {"wonToast": "Artık senin. Satıcının 1.000 parçayı göndermek için 48 saati var.", "bidToast": "Teklif verildi: {{amount}} token", "bidFailed": "Teklif verilemedi", "cancelled": "Satış iptal edildi", "cancelFailed": "İptal edilemedi", "paidToast": "Teslim edildi. Tokenler bakiyende.", "notYet": "Alıcıda şimdilik 1.000'den {{count}} var.", "checkFailed": "Henüz kontrol edilemedi", "statusPaid": "Satıldı", "statusWon": "Satıcının parçaları göndermesi bekleniyor", "statusExpired": "Teklifsiz bitti", "statusCancelled": "İptal edildi", "statusRefunded": "Teslim edilmedi, alıcıya iade edildi", "endsIn": "{{time}} sonra biter", "fixedLine": "Sabit fiyat", "title": "Gönderinin tamamı", "allFractions": "1.000 parçanın tamamı", "topBid": "En yüksek teklif", "startPrice": "Başlangıç fiyatı", "buyNow": "Hemen al", "winner": "Kazanan", "bidsCount": "{{count}} teklif", "yourBid": "Teklifin", "minBid": "En az {{amount}}", "youLead": "En yüksek teklif sende", "placeBid": "Teklif ver", "buyNowFor": "Hemen al · {{amount}}", "cancelSale": "Satışı iptal et", "sendToWinner": "1.000 parçayı kazanana gönder", "checkDelivery": "Gönderdim, şimdi kontrol et", "winnerNote": "Kazandın. Satıcının parçaları göndermek için {{time}} süresi var, yoksa tokenlerin geri gelir.", "howItWorks": "Teklifler token bakiyenden tutulur. Biri daha yüksek teklif verirse tokenlerin hemen geri gelir. Satıcı ancak 1.000 parçanın hepsi sende olunca ödeme alır.", "auctionListed": "Açık artırma yayında", "fixedListed": "Gönderinin tamamı satışta", "listFailed": "Listelenemedi", "startPriceOptional": "Başlangıç fiyatı (boş = sabit fiyat)", "buyNowOptional": "Hemen al fiyatı (isteğe bağlı)", "fixedPrice": "Gönderinin tamamının fiyatı", "buyNowAbove": "Hemen al fiyatı başlangıç fiyatından yüksek olmalı.", "duration": "Süre", "d1": "24 sa", "days": "{{count}} gün", "sellerNote": "Biri kazanınca 1.000 parçayı 48 saat içinde gönder, tokenler bakiyene geçsin. Komisyon yok.", "startAuction": "Açık artırmayı başlat", "listWhole": "Gönderinin tamamını sat", "bannerWon": "Gönderinin tamamı satıldı, teslim bekleniyor", "bannerAuction": "Gönderinin tamamı açık artırmada", "bannerFixed": "Gönderinin tamamı satışta", "tokens": "token", "tab": "Tamamı", "chipAuction": "Açık artırma · tamamı", "bidsCount_one": "1 teklif"},
   "jackpotPage": {
+    "nftEntry": "Oradaydım · her oyuncu",
+    "nftWinner": "Kazanan · 1/1",
+    "nftBody": "Kazanan ayrıca tek kopya bir Kazanan NFT'si alır. Katılan herkes ağaçtan bir \"Oradaydım\" süs NFT'si alır. İkisi de çekilişten sonra cüzdanına gelir ve Rozet Müzende görünür.",
+    "nftTitle": "NFT ödülleri",
     "inviteButton": "Arkadaşlarını davet et",
     "inviteTitle": "10 arkadaşa kadar davet et",
     "inviteBody": "Seni takip eden ve senin de takip ettiğin arkadaşlar. Her birine bağlantıyla bir bildirim gider.",
@@ -14321,6 +14325,13 @@
     }
   },
   "creator": {
+    "moreSettings": "Daha fazla",
+    "effectsChip": "Efektler",
+    "looksCount": "{{formatted}} klip",
+    "trendingLooks": "Trend",
+    "useThisLook": "Bu görünümü kullan",
+    "tapToUseLook": "Bu görünümü kullanmak için dokun",
+    "startFromLook": "Bir görünümle başla",
     "madeOnDehub": "Riftn'da yapıldı",
     "aiGenerationAlt": "Yapay zekâ üretimi",
     "layerNewAttempt": "Yeni bir denemeyi gözden geçir",
@@ -22157,6 +22168,8 @@
     "category": "İçerik üreticisi veya işletme"
   },
   "badgeMuseum": {
+    "trophyPending": "Yolda",
+    "trophiesTitle": "Koleksiyonlar",
     "earlySupporterSetting": "Erken destekçi rozetimi göster",
     "earlySupporterSettingHint": "Rozet Müzesi kapalıyken bile adının yanında.",
     "title": "Rozet Müzesi",
@@ -22708,6 +22721,8 @@
     "row": "Bu sözlerden şarkılar"
   },
   "earnNft": {
+    "howJackpotEntry": "{{name}} oynadı",
+    "howJackpotWin": "{{name}} kazandı",
     "howJoinNamed": "Kazanmak için {{name}} grubuna katıl",
     "howJoin": "Kazanmak için bu gruba katıl",
     "howLikeNamed": "Kazanmak için \"{{name}}\" gönderisini beğen",

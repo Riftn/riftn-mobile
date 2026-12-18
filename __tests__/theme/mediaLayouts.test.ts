@@ -8,7 +8,9 @@ it("keeps Scroller tools on the permitted menu routes and page sections flat", (
   expect(drawer).toContain("useAllowedMenuItems()");
   expect(drawer).toContain("menuRoute(item.screen, item.params, item.tab)");
   expect(drawer).toMatch(/closeProfileSheetForLink\(\);\s*navigation\.dispatch\(menuRoute/);
-  expect(drawer).toContain("width * 0.85");
+  expect(drawer).toContain("screenWidth * 0.85");
+  expect(drawer).toContain("initialNumToRender={Math.ceil(height / 48) + 1}");
+  expect(drawer).toContain("data={tools}");
   expect(drawer).toContain("onShow={show}");
   expect(drawer).toContain("Gesture.Pan()");
   expect(drawer).toContain("cancelAnimation(progress)");
@@ -41,6 +43,7 @@ it("uses the same media summary on both profile entry points", () => {
   const rail = source("components/Profile/ProfileTabBar.tsx");
   expect(rail).toContain("railSelection.current = { key: item.key, x: offsetRef.current }");
   expect(rail).toContain("selection?.key === activeKey");
+  expect(rail).toContain("contentOffset={initialOffset.current}");
   for (const page of ["Profile/ProfileTabs", "UserProfile/UserProfileBottomContentTabs"]) {
     expect(source(`components/${page}.tsx`)).toContain("railSelection={railSelection}");
   }
@@ -52,6 +55,9 @@ it("uses the same media summary on both profile entry points", () => {
   const reveal = source("components/Profile/ProfileReveal.tsx");
   expect(reveal).toContain("useReducedMotion()");
   expect(reveal).toContain("if (next === natural.current) return;");
+  expect(reveal).toContain("resizeOnly && !bioReady");
+  expect(reveal).toContain('position: "absolute", left: 0, right: 0, top: 0');
+  expect(reveal).toContain("collapsable={false}");
   expect(reveal).toContain("height.value < 0 ? undefined : height.value");
   expect(reveal).toContain("withTiming(target");
   expect(reveal).toContain("runOnJS(finishClose)");

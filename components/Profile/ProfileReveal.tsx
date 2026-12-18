@@ -12,6 +12,7 @@ export default function ProfileReveal({ enabled, open, children, resizeOnly, fix
 
 function MeasuredReveal({ open, children, resizeOnly, fixedHeight }: Omit<Props, "enabled">) {
   const [present, setPresent] = useState(open);
+  const [bioReady, setBioReady] = useState(false);
   // Lay out the first bio in normal flow. Starting at zero pushes the tabs down
   // a frame later, even when nobody has tapped More.
   const height = useSharedValue(resizeOnly ? -1 : 0);
@@ -41,10 +42,12 @@ function MeasuredReveal({ open, children, resizeOnly, fixedHeight }: Omit<Props,
   const measure = useCallback(({ nativeEvent }: LayoutChangeEvent) => {
     const next = nativeEvent.layout.height;
     if (next === natural.current) return;
-    if (resizeOnly && !natural.current) height.value = next;
-    else if (open || resizeOnly) resize(next);
+    if (resizeOnly && !natural.current) {
+      height.value = next;
+      setBioReady(true);
+    } else if (latest.current || resizeOnly) resize(next);
     natural.current = next;
-  }, [height, resize, resizeOnly, open]);
+  }, [height, resize, resizeOnly]);
   const clip = useAnimatedStyle(() => ({ height: height.value < 0 ? undefined : height.value }));
   if (!open && !present && !resizeOnly) return null;
   return (
@@ -52,7 +55,13 @@ function MeasuredReveal({ open, children, resizeOnly, fixedHeight }: Omit<Props,
       pointerEvents={open || resizeOnly ? "auto" : "none"}
       accessibilityElementsHidden={!open && !resizeOnly}
       importantForAccessibility={open || resizeOnly ? "auto" : "no-hide-descendants"}>
-      <View onLayout={fixedHeight == null ? measure : undefined} style={{ flexShrink: 0 }}>
+      {/* Measure at the real width without inheriting the clipped height.
+          A zero-height parent can otherwise keep Android details at zero.
+          Only the initial three-line bio needs to reserve space in flow. */}
+      <View collapsable={false} onLayout={fixedHeight == null ? measure : undefined}
+        style={fixedHeight != null || (resizeOnly && !bioReady)
+          ? { flexShrink: 0 }
+          : { position: "absolute", left: 0, right: 0, top: 0 }}>
         {children}
       </View>
     </Animated.View>

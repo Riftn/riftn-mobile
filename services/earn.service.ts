@@ -8,7 +8,8 @@ import { apiClient } from "../libs/api.client";
 import { getAuthToken } from "../libs/auth.utils";
 import { ensureWalletSession } from "../libs/wallet-session";
 
-export type EarnAction = "join_community" | "like_post" | "buy_product";
+/** jackpot_* are Riftn's own event NFTs: given by the server, never made or claimed here. */
+export type EarnAction = "join_community" | "like_post" | "buy_product" | "jackpot_win" | "jackpot_entry";
 
 export interface EarnClaim {
   status: "pending" | "minted" | "failed";
