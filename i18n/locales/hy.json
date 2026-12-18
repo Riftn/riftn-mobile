@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Ժամեր", "days": "Օրեր", "discardMoment": "Չեղարկե՞լ այս պահը"},
   "chatBubble": {
     "title": "Պղպջակի գույն",
     "allTitle": "Պղպջակի գույն բոլոր զրույցների համար",

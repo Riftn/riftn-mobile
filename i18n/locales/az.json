@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Saat", "days": "Gün", "discardMoment": "Bu anı ləğv edək?"},
   "chatBubble": {
     "title": "Qabarcıq rəngi",
     "allTitle": "Bütün söhbətlər üçün qabarcıq rəngi",

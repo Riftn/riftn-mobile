@@ -1,4 +1,5 @@
 {
+  "composerKit": {"hours": "Sati", "days": "Dani", "discardMoment": "Odbaciti ovaj trenutak?"},
   "chatBubble": {
     "title": "Boja oblačića",
     "allTitle": "Boja oblačića za sve chatove",

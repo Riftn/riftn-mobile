@@ -1,4 +1,9 @@
 {
+  "composerKit": {
+    "discardMoment": "Dit moment verwijderen?",
+    "days": "Dagen",
+    "hours": "Uren"
+  },
   "hq": {
     "enter": "HQ binnengaan",
     "prompt": "Beschrijf een wijziging voor het team…",
