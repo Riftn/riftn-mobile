@@ -430,7 +430,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
               </TouchableOpacity>
             </View>
           ) : (
-          <View ref={actionsRef} collapsable={false} onLayout={measureIdentity} className="flex-row items-center gap-2 self-start" style={media ? { alignSelf: centered ? "center" : "flex-start", flexWrap: "wrap", justifyContent: centered ? "center" : "flex-start" } : { marginTop: 60, marginRight: cinematicPhone ? -4 : -8 }}>
+          <View ref={actionsRef} collapsable={false} onLayout={measureIdentity} className="flex-row items-center gap-2 self-start" style={{ marginTop: 60, marginRight: cinematicPhone ? -4 : -8 }}>
             <LiquidGlass className="rounded-xl" intensity={40} noBlur>
               <TouchableOpacity
                 onPress={() => navigation.navigate(ScreenNames.EditProfile)}
@@ -458,6 +458,59 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           )}
     </>
   );
+  const identityDetails = (
+    <>
+      {!!address && (
+        <View className="flex-row items-center">
+          <Ionicons
+            name="wallet-outline"
+            size={13}
+            color="#808089"
+            style={{ marginRight: 4 }}
+          />
+          <Text className="text-zinc-400 text-xs mr-1" numberOfLines={1}>
+            {shortAddr}
+          </Text>
+          <TouchableOpacity
+            onPress={() => setCopyAddressVisible(true)}
+            accessibilityLabel={t("wallet.copyAddress")}
+            hitSlop={{ top: 16, right: 16, bottom: 16, left: 16 }}
+          >
+            <Ionicons name="copy-outline" size={13} color="#808089" />
+          </TouchableOpacity>
+        </View>
+      )}
+      {/* Beside the handle, never instead of it. Tapping copies the .eth
+          URL rather than the bare name — that is the half a recipient
+          can act on, and the reason to have claimed one. */}
+      {!!ensName && (
+        <TouchableOpacity
+          onPress={() => {
+            copyToClipboard(ensProfileUrl(ensName));
+            toastSuccess(t("profile.ensUrlCopied"));
+          }}
+          activeOpacity={0.7}
+          accessibilityLabel={t("profile.verifiedEnsName", { name: ensName })}
+          className="px-2 py-0.5 bg-theme-neutrals-800 rounded-md flex-row items-center"
+        >
+          <Ionicons name="globe-outline" size={11} color="#A1A1AA" />
+          <Text className="text-theme-neutrals-300 text-[11px] font-medium ml-1">
+            {ensName}
+          </Text>
+        </TouchableOpacity>
+      )}
+      {showBadgeChips && (
+        <>
+          {/* Temporary — gone 30 days after signup, and immediately if they
+              switch it off in Settings › Privacy. Renders nothing otherwise. */}
+          <NewMemberChip address={address} />
+        </>
+      )}
+      {/* A lent badge draws like any other badge everywhere else; this
+          is the one place that says whose it is. */}
+      <BadgePatronChip lookupId={address} />
+    </>
+  );
   const identity = (
     <>
           <View className="flex-row flex-wrap items-end gap-x-1.5" style={centered && { justifyContent: "center" }}>
@@ -477,6 +530,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
                 <Text className="text-zinc-400" numberOfLines={1} style={{ fontSize: 15, lineHeight: 21 }}>@{username}</Text>
               </TouchableOpacity>
             )}
+            {!media && identityDetails}
           </View>
     </>
   );
@@ -566,58 +620,11 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           </View>
         )}
         <View className="mt-2">
-          {!media && identity}
-          <View className="flex-row items-center mt-0.5 gap-2 flex-wrap">
-            {!!address && (
-              <View className="flex-row items-center">
-                <Ionicons
-                  name="wallet-outline"
-                  size={13}
-                  color="#808089"
-                  style={{ marginRight: 4 }}
-                />
-                <Text className="text-zinc-400 text-xs mr-1" numberOfLines={1}>
-                  {shortAddr}
-                </Text>
-                <TouchableOpacity
-                  onPress={() => setCopyAddressVisible(true)}
-                  accessibilityLabel={t("wallet.copyAddress")}
-                  hitSlop={{ top: 16, right: 16, bottom: 16, left: 16 }}
-                >
-                  <Ionicons name="copy-outline" size={13} color="#808089" />
-                </TouchableOpacity>
-              </View>
-            )}
-            {/* Beside the handle, never instead of it. Tapping copies the .eth
-                URL rather than the bare name — that is the half a recipient
-                can act on, and the reason to have claimed one. */}
-            {!!ensName && (
-              <TouchableOpacity
-                onPress={() => {
-                  copyToClipboard(ensProfileUrl(ensName));
-                  toastSuccess(t("profile.ensUrlCopied"));
-                }}
-                activeOpacity={0.7}
-                accessibilityLabel={t("profile.verifiedEnsName", { name: ensName })}
-                className="px-2 py-0.5 bg-theme-neutrals-800 rounded-md flex-row items-center"
-              >
-                <Ionicons name="globe-outline" size={11} color="#A1A1AA" />
-                <Text className="text-theme-neutrals-300 text-[11px] font-medium ml-1">
-                  {ensName}
-                </Text>
-              </TouchableOpacity>
-            )}
-            {showBadgeChips && (
-              <>
-                {/* Temporary — gone 30 days after signup, and immediately if they
-                    switch it off in Settings › Privacy. Renders nothing otherwise. */}
-                <NewMemberChip address={address} />
-              </>
-            )}
-            {/* A lent badge draws like any other badge everywhere else; this
-                is the one place that says whose it is. */}
-            <BadgePatronChip lookupId={address} />
-          </View>
+          {media ? (
+            <View className="flex-row items-center mt-0.5 gap-2 flex-wrap">
+              {identityDetails}
+            </View>
+          ) : identity}
 
           {/* Bio */}
           {!media && bioBlock}

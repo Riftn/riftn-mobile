@@ -406,6 +406,34 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
           )}
     </>
   );
+  const identityDetails = (
+    <>
+      {/* Beside the handle, never instead of it: the username is what
+          this account is called, while the .eth name is a claim on
+          something that can be sold or left to expire. */}
+      {!!ensName && (
+        <TouchableOpacity
+          onPress={handleCopyEns}
+          activeOpacity={0.7}
+          accessibilityLabel={t("profile.verifiedEnsName", { name: ensName })}
+          className="px-2 py-0.5 bg-theme-neutrals-800 rounded-md flex-row items-center"
+        >
+          <Icon name="Globe" size={11} color="#A1A1AA" />
+          <Text className="text-theme-neutrals-300 text-[11px] font-medium ml-1">
+            {ensName}
+          </Text>
+        </TouchableOpacity>
+      )}
+      {followsYou && (
+        <View className="px-2 py-0.5 bg-theme-neutrals-800 rounded">
+          <Text className="text-theme-neutrals-400 text-[11px] font-medium">{t("follow.followsYou")}</Text>
+        </View>
+      )}
+      {/* A lent badge draws like any other badge everywhere else; this is
+          the one place that says whose it is. */}
+      <BadgePatronChip lookupId={address || username} />
+    </>
+  );
   const identity = (
     <>
           <View className="flex-row flex-wrap items-end gap-x-1.5" style={centered && { justifyContent: "center" }}>
@@ -425,6 +453,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
                 <Text className="text-zinc-400" style={{ fontSize: 16, lineHeight: 22 }} numberOfLines={1}>@{username}</Text>
               </TouchableOpacity>
             )}
+            {!media && identityDetails}
           </View>
     </>
   );
@@ -492,33 +521,11 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
           </View>
         )}
         <View className="mt-2">
-          {!media && identity}
-          <View className="flex-row items-center mt-0.5 gap-2 flex-wrap">
-            {/* Beside the handle, never instead of it: the username is what
-                this account is called, while the .eth name is a claim on
-                something that can be sold or left to expire. */}
-            {!!ensName && (
-              <TouchableOpacity
-                onPress={handleCopyEns}
-                activeOpacity={0.7}
-                accessibilityLabel={t("profile.verifiedEnsName", { name: ensName })}
-                className="px-2 py-0.5 bg-theme-neutrals-800 rounded-md flex-row items-center"
-              >
-                <Icon name="Globe" size={11} color="#A1A1AA" />
-                <Text className="text-theme-neutrals-300 text-[11px] font-medium ml-1">
-                  {ensName}
-                </Text>
-              </TouchableOpacity>
-            )}
-            {followsYou && (
-              <View className="px-2 py-0.5 bg-theme-neutrals-800 rounded">
-                <Text className="text-theme-neutrals-400 text-[11px] font-medium">{t("follow.followsYou")}</Text>
-              </View>
-            )}
-            {/* A lent badge draws like any other badge everywhere else; this is
-                the one place that says whose it is. */}
-            <BadgePatronChip lookupId={address || username} />
-          </View>
+          {media ? (
+            <View className="flex-row items-center mt-0.5 gap-2 flex-wrap">
+              {identityDetails}
+            </View>
+          ) : identity}
 
           {!media && bioBlock}
 
