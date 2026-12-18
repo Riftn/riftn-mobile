@@ -3,7 +3,6 @@
  * which streams may appear among the shorts, and where their slides go.
  */
 import { isStreamLive, sortLiveThenReplays } from "./live-status";
-import { extractReplayUrl } from "./live-replay";
 import { hlsUrlFor, liveThumbnailFor } from "./live-ingest";
 import { buildCdnPath, getAvatarUrl } from "./misc";
 import { watchingNow } from "./viewers.util";
@@ -65,19 +64,16 @@ export function toLiveSlide(row: any): LiveSlide {
   };
 }
 
-/** A dedicated LIVE visit never mixes ended broadcasts into the on-air list. */
+/** A dedicated LIVE visit shows only rooms that are on air right now. Ended broadcasts never appear. */
 export function scrollerRooms(rows: readonly any[]): LiveSlide[] {
-  const recent = sortLiveThenReplays(rows.filter(row => (row?._id || row?.streamId) && isOpenStream(row)));
-  const live = recent.filter(isVerticalFeedLive);
+  const live = sortLiveThenReplays(rows.filter(row => (row?._id || row?.streamId) && isVerticalFeedLive(row)));
   const seen = new Set<string>();
   const slides: LiveSlide[] = [];
-  for (const row of live.length ? live : recent) {
-    const url = live.length ? undefined : extractReplayUrl(row);
-    if (!live.length && (isStreamLive(row) || !url)) continue;
+  for (const row of live) {
     const slide = toLiveSlide(row);
     if (seen.has(slide.id)) continue;
     seen.add(slide.id);
-    slides.push(url ? { ...slide, url, replay: true, viewers: null } : slide);
+    slides.push(slide);
   }
   return slides;
 }
