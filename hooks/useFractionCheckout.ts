@@ -450,16 +450,18 @@ export function useOfferResponse() {
     onError: (e: Error) => toastError(e),
   });
 
+  // quiet: closing an offer on its own (aimed at you, you hold none now),
+  // with no toast either way.
   const reject = useMutation({
-    mutationFn: (params: { offerId: string; tokenId: string }) =>
+    mutationFn: (params: { offerId: string; tokenId: string; quiet?: boolean }) =>
       callFraction<{ success: boolean }>({ action: "reject-offer", offerId: params.offerId }, wallet).then(
         () => params,
       ),
     onSuccess: (params) => {
       invalidateFractionQueries(queryClient, params.tokenId);
-      toastSuccess(t("fractions.offerRejected"));
+      if (!params.quiet) toastSuccess(t("fractions.offerRejected"));
     },
-    onError: (e: Error) => toastError(e),
+    onError: (e: Error, params) => { if (!params.quiet) toastError(e); },
   });
 
   return { accept, reject };
