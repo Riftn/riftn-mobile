@@ -128,7 +128,7 @@ export function openCustomPush(navigate: Navigate, data: CustomPushData, walletA
     return true;
   }
   if (COMMUNITY_TYPES.has(type!)) {
-    if (ref) navigate(ScreenNames.CommunityDetail, { slug: ref, ...(type === "community_join" ? {} : { tab: "chat" }) });
+    if (ref) navigate(ScreenNames.CommunityDetail, { slug: ref, ...(type === "community_join" ? { manage: "members" } : { tab: "chat" }) });
     else navigate(ScreenNames.Notifications);
     return true;
   }
