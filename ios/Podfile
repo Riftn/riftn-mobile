@@ -81,10 +81,11 @@ target 'DeHub' do
   # cancellation, SoundTouch, the video codec extensions and the core libs.
   # Viewing a web host's shared screen is ordinary remote video, so the
   # ReplayKit (local screen capture) extension is unused too.
+  # Video segmentation stays: the call background effect (blur, scenes,
+  # your photo) runs on it and does nothing without it.
   unused_agora_extensions = %w[
     AgoraAiNoiseSuppressionExtension
     AgoraAiNoiseSuppressionLLExtension
-    AgoraVideoSegmentationExtension
     AgoraFaceCaptureExtension
     AgoraFaceDetectionExtension
     AgoraSpatialAudioExtension

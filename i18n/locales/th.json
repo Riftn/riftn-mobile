@@ -10588,6 +10588,7 @@
     "voiceCall": "การโทรด้วยเสียงจาก Riftn",
     "videoCall": "วิดีโอคอล Riftn",
     "incoming": "สายเรียกเข้า",
+    "incomingVideo": "สายวิดีโอเข้า",
     "calling": "กำลังโทร...",
     "connecting": "กำลังเชื่อมต่อ...",
     "connected": "เชื่อมต่อแล้ว",

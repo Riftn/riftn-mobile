@@ -1,9 +1,13 @@
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 import { clearAllEngagement } from './engagementCache';
 import { clearLinkCopyFloors } from './link-copy-floors';
 import { clearUnlockedTokens } from './unlocked-tokens';
 import { clearBlockedAuthors } from './blocked-authors';
 import { queryClient } from '../config/queryClient';
+
+/** Readable after the first unlock since boot, so a call can wake a locked phone signed in. */
+const AFTER_FIRST_UNLOCK = { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK };
 
 // Storage keys
 export const AUTH_USER_KEY = 'auth_user';
@@ -61,7 +65,7 @@ export async function setAuthToken(token: string): Promise<void> {
   copyEpoch += 1;
   tokenCopy = { value: token };
   try {
-    await SecureStore.setItemAsync(AUTH_TOKEN_KEY, token);
+    await SecureStore.setItemAsync(AUTH_TOKEN_KEY, token, AFTER_FIRST_UNLOCK);
   } catch (error) {
     forgetAuthTokenCopy();
     throw error;
@@ -94,7 +98,7 @@ export async function getRefreshToken(): Promise<string | null> {
  * Sets the refresh token in SecureStore
  */
 export async function setRefreshToken(token: string): Promise<void> {
-  return SecureStore.setItemAsync(REFRESH_TOKEN_KEY, token);
+  return SecureStore.setItemAsync(REFRESH_TOKEN_KEY, token, AFTER_FIRST_UNLOCK);
 }
 
 /**
@@ -125,7 +129,7 @@ export async function setTokenExpiresAt(expiresAt: number): Promise<void> {
   // What a read of the stored string gives back.
   expiresAtCopy = { value: stored ? Number(stored) : null };
   try {
-    await SecureStore.setItemAsync(TOKEN_EXPIRES_AT_KEY, stored);
+    await SecureStore.setItemAsync(TOKEN_EXPIRES_AT_KEY, stored, AFTER_FIRST_UNLOCK);
   } catch (error) {
     forgetAuthTokenCopy();
     throw error;
@@ -151,7 +155,7 @@ export async function getStoredSupabaseUserId(): Promise<string | null> {
 }
 
 export async function setStoredSupabaseUserId(userId: string): Promise<void> {
-  return SecureStore.setItemAsync(SUPABASE_UID_KEY, userId);
+  return SecureStore.setItemAsync(SUPABASE_UID_KEY, userId, AFTER_FIRST_UNLOCK);
 }
 
 export async function clearStoredSupabaseUserId(): Promise<void> {
@@ -216,7 +220,7 @@ export async function setAuthUser<T = any>(user: T): Promise<void> {
   // person on two rows, and the next launch signed the account out.
   if (user && typeof user === 'object' && !(await userMatchesLiveSession(user))) return;
   if (!user || typeof user !== 'object') {
-    return SecureStore.setItemAsync(AUTH_USER_KEY, JSON.stringify(user));
+    return SecureStore.setItemAsync(AUTH_USER_KEY, JSON.stringify(user), AFTER_FIRST_UNLOCK);
   }
   
   // Extract only essential fields to keep storage size minimal
@@ -227,7 +231,7 @@ export async function setAuthUser<T = any>(user: T): Promise<void> {
     }
   }
   
-  return SecureStore.setItemAsync(AUTH_USER_KEY, JSON.stringify(essentialUser));
+  return SecureStore.setItemAsync(AUTH_USER_KEY, JSON.stringify(essentialUser), AFTER_FIRST_UNLOCK);
 }
 
 /**
@@ -249,7 +253,7 @@ export async function hasSeenAuth(): Promise<boolean> {
  * Sets that the user has seen the auth screens
  */
 export async function setHasSeenAuth(): Promise<void> {
-  return SecureStore.setItemAsync(HAS_SEEN_AUTH_KEY, 'true');
+  return SecureStore.setItemAsync(HAS_SEEN_AUTH_KEY, 'true', AFTER_FIRST_UNLOCK);
 }
 
 /**
@@ -264,7 +268,7 @@ export async function hasSeenOnboarding(): Promise<boolean> {
  * Sets that the user has completed onboarding
  */
 export async function setHasSeenOnboarding(): Promise<void> {
-  return SecureStore.setItemAsync(HAS_SEEN_ONBOARDING_KEY, 'true');
+  return SecureStore.setItemAsync(HAS_SEEN_ONBOARDING_KEY, 'true', AFTER_FIRST_UNLOCK);
 }
 
 /**
@@ -406,10 +410,10 @@ export type AuthMethod = 'local';
 
 export async function setAuthMethod(method: AuthMethod, address?: string | null): Promise<void> {
   try {
-    await SecureStore.setItemAsync(AUTH_METHOD_KEY, method);
+    await SecureStore.setItemAsync(AUTH_METHOD_KEY, method, AFTER_FIRST_UNLOCK);
   } catch {}
   if (address) {
-    try { await SecureStore.setItemAsync(AUTH_METHOD_ADDR_KEY, address.toLowerCase()); } catch {}
+    try { await SecureStore.setItemAsync(AUTH_METHOD_ADDR_KEY, address.toLowerCase(), AFTER_FIRST_UNLOCK); } catch {}
   }
 }
 
@@ -455,14 +459,14 @@ export async function clearAuthSignature(): Promise<void> {
     const user = JSON.parse(userData);
     if (user?.authSignature) {
       delete user.authSignature;
-      await SecureStore.setItemAsync(AUTH_USER_KEY, JSON.stringify(user));
+      await SecureStore.setItemAsync(AUTH_USER_KEY, JSON.stringify(user), AFTER_FIRST_UNLOCK);
     }
   } catch {}
 }
 
 const VERIFIED_PROFILE_KEY = 'auth_verified_profile_v1';
 export async function rememberVerifiedProfile(uid: string, address: string, token: string): Promise<void> {
-  await SecureStore.setItemAsync(VERIFIED_PROFILE_KEY, JSON.stringify({ uid, address: address.toLowerCase(), token }));
+  await SecureStore.setItemAsync(VERIFIED_PROFILE_KEY, JSON.stringify({ uid, address: address.toLowerCase(), token }), AFTER_FIRST_UNLOCK);
 }
 /** Carry an existing verified identity across a successful same-session refresh. */
 export async function rotateVerifiedProfileToken(previousToken: string | null, token: string): Promise<void> {
@@ -488,4 +492,61 @@ export async function isVerifiedCachedProfile(user: any, token: string, uid: str
     const address = user?.address || user?.walletAddress;
     return !!address && marker.uid === uid && marker.token === token && marker.address === address.toLowerCase();
   } catch { return false; }
+}
+
+/**
+ * Whether the keychain answers right now. An incoming call wakes the app on a
+ * locked iPhone (VoIP push), and keychain items saved with the default
+ * "when unlocked" rule refuse every read until the phone is unlocked. That
+ * read error used to look like "nobody is signed in": the app booted signed
+ * out and the person landed on the language picker and the sign-in screen.
+ */
+export async function authStorageReadable(): Promise<boolean> {
+  try {
+    await SecureStore.getItemAsync(AUTH_TOKEN_KEY);
+    await SecureStore.getItemAsync(HAS_SEEN_AUTH_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The keys that say who is signed in, all needed when a call wakes a locked phone. */
+const SESSION_KEYS = [
+  AUTH_TOKEN_KEY, REFRESH_TOKEN_KEY, TOKEN_EXPIRES_AT_KEY, AUTH_USER_KEY, HAS_SEEN_AUTH_KEY,
+  HAS_SEEN_ONBOARDING_KEY, SUPABASE_UID_KEY, AUTH_METHOD_KEY, AUTH_METHOD_ADDR_KEY, VERIFIED_PROFILE_KEY,
+];
+const UNLOCK_MARKER_KEY = 'auth_keys_after_first_unlock_v1';
+
+/**
+ * Re-saves the session keys so the keychain hands them out after the first
+ * unlock since boot, also while the phone is locked again: a call can then
+ * ring, answer and connect on the lock screen without losing the session.
+ * The keychain only takes the new rule on a fresh item (an update keeps the
+ * old one), so each key is read, removed and written back. Done once per
+ * account; new keys are written with the same rule by the setters above.
+ */
+export async function keepSessionReadableWhileLocked(): Promise<void> {
+  if (Platform.OS !== 'ios') return;
+  try {
+    const user = await SecureStore.getItemAsync(AUTH_USER_KEY);
+    if (!user || !(await SecureStore.getItemAsync(AUTH_TOKEN_KEY))) return;
+    let mark = '';
+    try { const parsed = JSON.parse(user); mark = String(parsed?.walletAddress || parsed?.address || '').toLowerCase(); } catch {}
+    if (!mark) return;
+    if ((await SecureStore.getItemAsync(UNLOCK_MARKER_KEY)) === mark) return;
+    for (const key of SESSION_KEYS) {
+      const value = await SecureStore.getItemAsync(key);
+      if (value == null) continue;
+      await SecureStore.deleteItemAsync(key);
+      try {
+        await SecureStore.setItemAsync(key, value, AFTER_FIRST_UNLOCK);
+      } catch {
+        await SecureStore.setItemAsync(key, value);
+      }
+    }
+    await SecureStore.setItemAsync(UNLOCK_MARKER_KEY, mark, AFTER_FIRST_UNLOCK);
+  } catch {
+    // Locked, or the keychain is busy: the next launch tries again.
+  }
 }
