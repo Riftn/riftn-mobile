@@ -201,6 +201,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
   const [bufferedPosition, setBufferedPosition] = useState(0);
   const [isBuffering, setIsBuffering] = useState(false);
   const [firstFrameSource, setFirstFrameSource] = useState<string | null>(null);
+  const [soundOnlySource, setSoundOnlySource] = useState<string | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
   // The picture's shape, so subtitles sit on a letterboxed picture's lower
   // part rather than wherever the box ends.
@@ -336,9 +337,28 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
   // A live reloading after a dropout keeps its last frame with a spinner on it.
   const showBuffering = isBuffering || playbackPhase === 'retrying' ||
     (!liveMode && playbackPhase === 'loading');
+  // An audio-only HLS channel never produces a first video frame. Give
+  // adaptive streams time to select a rendition before labelling the audio.
+  const checkLiveAudio = liveMode && !!sourceUrl && isPlaying && playRequested &&
+    !suppressLoadingFeedback && !showBuffering && playbackPhase !== 'failed' && firstFrameSource !== sourceUrl;
+  const soundOnly = checkLiveAudio && soundOnlySource === sourceUrl;
+  useEffect(() => {
+    if (!checkLiveAudio) return;
+    const timer = setTimeout(() => {
+      try {
+        if (player.playing && !player.videoTrack && player.availableVideoTracks.length === 0 &&
+            (player.audioTrack || player.availableAudioTracks.length > 0)) {
+          setSoundOnlySource(sourceUrl);
+        }
+      } catch {
+        // The shared player can be released during a swipe.
+      }
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [checkLiveAudio, isReady, player, sourceUrl]);
   const waitingForPlayback = usePlaybackWait(
     !suppressLoadingFeedback && playRequested && playbackPhase !== 'failed' &&
-      ((liveMode && firstFrameSource !== sourceUrl) || showBuffering),
+      ((liveMode && !soundOnly && firstFrameSource !== sourceUrl) || showBuffering),
     sourceUrl, firstFrameSource === sourceUrl ? player : undefined,
   );
   const hasError = playbackPhase === 'failed';
@@ -374,7 +394,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
       sharedLivePlayer.muted = muted ?? getCachedMuted();
       sharedLivePlayer.timeUpdateEventInterval = PLAYER_CONSTANTS.TIME_UPDATE_INTERVAL;
       sharedLivePlayer.staysActiveInBackground = true;
-      if (sharedLivePlayer.playing && sourceUrl) setFirstFrameSource(sourceUrl);
+      if (sharedLivePlayer.playing && sharedLivePlayer.videoTrack && sourceUrl) setFirstFrameSource(sourceUrl);
     } catch {}
     // `muted` changes are applied by the mute handlers below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -513,6 +533,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
       // a rendition is actually selected, so both events feed onVideoSize.
       player.addListener('videoTrackChange', ({ videoTrack }) => {
         if (!isMountedRef.current) return;
+        if (liveMode && videoTrack) setSoundOnlySource(null);
         const size = videoTrack?.size;
         if (size && size.width > 0 && size.height > 0) {
           setVideoRatio(size.width / size.height);
@@ -994,7 +1015,15 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
       )}
 
       {/* Keep buffering visible when live or replay controls are hidden. */}
-      {waitingForPlayback && (liveMode || hideControls || !showControls) && (
+      {soundOnly && (
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
+          <View style={{ alignItems: 'center', gap: 12, padding: 20, borderRadius: 24, backgroundColor: 'rgba(0,0,0,0.65)' }}>
+            <Ionicons name="headset-outline" color="#fff" size={40} />
+            <Text style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>{t('liveViewer.soundOnly', { defaultValue: 'Sound only' })}</Text>
+          </View>
+        </View>
+      )}
+      {!soundOnly && waitingForPlayback && (liveMode || hideControls || !showControls) && (
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
             {liveMode ? <LiveBufferRing /> : <ButtonLoader size={28} />}
           </View>
