@@ -258,11 +258,14 @@ export default function JackpotScreen() {
     if (!data) return null;
     if (data.you?.entered) {
       return (
-        <View style={styles.inCard}>
-          <Text style={[styles.inTitle, { color: GOLD }]}>{tx("youreIn")}</Text>
-          <Text style={styles.body}>{tx("youreInBody")}</Text>
-          {myPortrait ? <KitButton variant="quiet" label={tx("findMe")} onPress={() => locate(myPortrait)} /> : null}
-        </View>
+        <>
+          <View style={styles.inCard}>
+            <Text style={[styles.inTitle, { color: GOLD }]}>{tx("youreIn")}</Text>
+            <Text style={styles.body}>{tx("youreInBody")}</Text>
+          </View>
+          {/* Same full-width quiet button as "Invite friends" right under it (Requests 19c1f965). */}
+          {myPortrait ? <KitButton variant="quiet" label={tx("findMe")} onPress={() => locate(myPortrait)} style={{ marginTop: 12 }} /> : null}
+        </>
       );
     }
     if (!open) return <Text style={styles.bodyStrong}>{tx("closed")}</Text>;
