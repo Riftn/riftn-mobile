@@ -1,5 +1,5 @@
 import React, { useRef } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { FlatList, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -18,7 +18,8 @@ export default function ScrollerProfileDrawer({ onClose }: { onClose: () => void
   const { colors, isLight } = useAppTheme();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const width = Math.min(420, useWindowDimensions().width * 0.85);
+  const { width: screenWidth, height } = useWindowDimensions();
+  const width = Math.min(420, screenWidth * 0.85);
   const reduce = useReducedMotion();
   const progress = useSharedValue(reduce ? 1 : 0);
   const allowed = useAllowedMenuItems();
@@ -34,6 +35,16 @@ export default function ScrollerProfileDrawer({ onClose }: { onClose: () => void
     })),
   ];
   sections.splice(3, 0, { id: "settings", title: "", items: rows.filter(row => row.labelKey === "nav.settings") });
+
+  // Mount one screen of tools for the slide. Keep headings with the first
+  // action so they scroll together and never cover a tap target.
+  const tools = sections.filter(section => section.items.length > 0).flatMap((section, group) =>
+    section.items.map((item, index) => ({
+      item, key: section.id + ":" + item.labelKey,
+      heading: index === 0 ? section.title : "",
+      divider: index === 0 && group > 0,
+    })),
+  );
 
   const slide = useAnimatedStyle(() => ({ transform: [{ translateX: (1 - progress.value) * width }] }));
   const shade = useAnimatedStyle(() => ({ opacity: progress.value }));
@@ -92,32 +103,35 @@ export default function ScrollerProfileDrawer({ onClose }: { onClose: () => void
         </Animated.View>
         <GestureDetector gesture={pan}>
         <Animated.View style={[{ position: "absolute", right: 0, top: 0, bottom: 0, width, backgroundColor: colors.background }, slide]}>
-          <ScrollView showsVerticalScrollIndicator={false} style={{ marginTop: insets.top, marginBottom: insets.bottom }} contentContainerStyle={{
-            paddingTop: 12, paddingBottom: 24, paddingHorizontal: 24,
-          }}>
-            {sections.filter(section => section.items.length > 0).map((section, index) => (
-              <View key={section.id} style={index ? [styles.group, { borderTopColor: colors.border }] : undefined}>
-                {!!section.title && <Text accessibilityRole="header" style={[styles.heading, { color: secondary }]}>{section.title}</Text>}
-                {section.items.map(item => (
-                  <Pressable key={item.labelKey} accessibilityRole="button"
-                    style={({ pressed }) => [styles.row, pressed && { opacity: 0.55 }]}
-                    onPress={() => dismiss(() => {
-                      if (item.url) openInApp(item.url);
-                      else if (item.screen) {
-                        // A visitor profile sits above the stack. Close it before
-                        // changing routes so Back can restore the same visitor.
-                        closeProfileSheetForLink();
-                        navigation.dispatch(menuRoute(item.screen, item.params, item.tab));
-                      }
-                    })}>
-                    <Icon name={item.icon} size={21} color={ink} />
-                    <Text style={[styles.label, { color: ink }]}>{item.labelKey === "nav.settings" ? t("profileDrawer.settingsPrivacy") : t(item.labelKey)}</Text>
-                    <Icon name="ChevronRight" size={17} color={secondary} />
-                  </Pressable>
-                ))}
+          <FlatList
+            data={tools}
+            initialNumToRender={Math.ceil(height / 48) + 1}
+            maxToRenderPerBatch={6}
+            windowSize={3}
+            showsVerticalScrollIndicator={false}
+            style={{ marginTop: insets.top, marginBottom: insets.bottom }}
+            contentContainerStyle={{ paddingTop: 12, paddingBottom: 24, paddingHorizontal: 24 }}
+            renderItem={({ item: { item, heading, divider } }) => (
+              <View style={divider ? [styles.group, { borderTopColor: colors.border }] : undefined}>
+                {!!heading && <Text accessibilityRole="header" style={[styles.heading, { color: secondary }]}>{heading}</Text>}
+                <Pressable accessibilityRole="button"
+                  style={({ pressed }) => [styles.row, pressed && { opacity: 0.55 }]}
+                  onPress={() => dismiss(() => {
+                    if (item.url) openInApp(item.url);
+                    else if (item.screen) {
+                      // A visitor profile sits above the stack. Close it before
+                      // changing routes so Back can restore the same visitor.
+                      closeProfileSheetForLink();
+                      navigation.dispatch(menuRoute(item.screen, item.params, item.tab));
+                    }
+                  })}>
+                  <Icon name={item.icon} size={21} color={ink} />
+                  <Text style={[styles.label, { color: ink }]}>{item.labelKey === "nav.settings" ? t("profileDrawer.settingsPrivacy") : t(item.labelKey)}</Text>
+                  <Icon name="ChevronRight" size={17} color={secondary} />
+                </Pressable>
               </View>
-            ))}
-          </ScrollView>
+            )}
+          />
         </Animated.View>
         </GestureDetector>
       </GestureHandlerRootView>
