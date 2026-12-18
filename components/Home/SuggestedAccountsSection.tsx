@@ -31,7 +31,7 @@ import { useTranslation } from "react-i18next";
 import { getRankedSuggestions, getSuggestedAccounts, type SuggestedAccount } from "../../services/user.service";
 import Icon from "../ui/Icon";
 import { useUser } from "../../context/AuthContext";
-import SuggestedAccountCard from "./SuggestedAccountCard";
+import SuggestedAccountCard, { ChromeFollowButton } from "./SuggestedAccountCard";
 import { SuggestedAccountRow } from "../Search/SuggestedAccountRow";
 import { ExploreSection } from "../Search/ExploreSection";
 
@@ -329,21 +329,17 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
           : undefined}
         onAction={() => setExpanded((v) => !v)}
         chevron={!expanded}
+        // A real button in the header, the same as each row's Follow, so it
+        // reads as an action for the whole list rather than loose text under it.
+        extra={(
+          <View testID="suggestions-follow-all">
+            <ChromeFollowButton label={t("follow.followAll.button", "Follow all")} done={false} onPress={() => openFollowAllOffer()} />
+          </View>
+        )}
       >
         {shown.map((account) => (
           <SuggestedAccountRow key={account.address} account={account} onFollowChange={handleFollowChange} />
         ))}
-        <TouchableOpacity
-          testID="suggestions-follow-all"
-          accessibilityRole="button"
-          onPress={() => openFollowAllOffer()}
-          activeOpacity={0.85}
-          style={styles.rowsFollowAll}
-        >
-          <Text style={[styles.followAllText, { color: skin?.material === 'glass' ? '#B8D5D8' : '#A1A1AA' }]}>
-            {t("follow.followAll.button", "Follow all")}
-          </Text>
-        </TouchableOpacity>
       </ExploreSection>
     );
   }
@@ -430,7 +426,6 @@ export default React.memo(SuggestedAccountsSection, perfPropsEqual("SuggestedAcc
 const styles = StyleSheet.create({
   headActions: { flexDirection: "row", alignItems: "center", gap: 16 },
   followAllText: { fontSize: 13, fontWeight: "600" },
-  rowsFollowAll: { height: 44, alignItems: "center", justifyContent: "center", marginTop: 4 },
   lineOnly: {
     marginHorizontal: -MINIMAL_LIST_GUTTER,
     borderBottomWidth: StyleSheet.hairlineWidth,

@@ -91,7 +91,8 @@ export function BookCover({ book, width, rounded = 8, style }: { book: CoverBook
   const height = Math.round(width * 1.5);
   // Shrink so the longest word fits the 78% text column (serif bold is about 0.6em a letter).
   const longest = book.title.split(/\s+/).reduce((a, b) => (b.length > a.length ? b : a), "");
-  const titleSize = Math.max(8, Math.min(Math.round(width * (book.title.length > 24 ? 0.12 : 0.15)), Math.floor((width * 0.78) / (Math.max(1, longest.length) * 0.6))));
+  // A small cover (a list row's) goes below 8 rather than split a word.
+  const titleSize = Math.max(width < 56 ? 5 : 8, Math.min(Math.round(width * (book.title.length > 24 ? 0.12 : 0.15)), Math.floor((width * 0.78) / (Math.max(1, longest.length) * 0.6))));
   const byline = bookByline(book).toUpperCase();
   return (
     <KeepDarkScope>

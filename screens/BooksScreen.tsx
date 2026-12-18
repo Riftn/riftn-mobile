@@ -139,7 +139,7 @@ export default function BooksScreen() {
         {books.map((b) => (
           <Pressable key={b.id} onPress={() => openBook(b)} accessibilityRole="button" style={{ width: 84 }}>
             <BookCover book={b} width={84} />
-            <Text numberOfLines={1} style={[styles.coverTitle, { marginTop: 8 }]}>{b.title}</Text>
+            <Text numberOfLines={2} style={[styles.coverTitle, { marginTop: 8 }]}>{b.title}</Text>
             <Text numberOfLines={1} style={styles.small}>{priceText(tx, b)}</Text>
           </Pressable>
         ))}
@@ -147,8 +147,8 @@ export default function BooksScreen() {
     </View>
   ) : null);
 
-  const bookRow = (b: Book, sub: string, people?: React.ReactNode) => (
-    <Pressable key={b.id} onPress={() => openBook(b)} accessibilityRole="button" style={({ pressed }) => [styles.bookRow, { borderBottomColor: c.hairline }, pressed && { opacity: 0.85 }]}>
+  const bookRow = (b: Book, sub: string, people?: React.ReactNode, last = false) => (
+    <Pressable key={b.id} onPress={() => openBook(b)} accessibilityRole="button" style={({ pressed }) => [styles.bookRow, { borderBottomColor: c.hairline }, last && { borderBottomWidth: 0, paddingBottom: 0 }, pressed && { opacity: 0.85 }]}>
       <BookCover book={b} width={44} rounded={6} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={1} style={styles.rowTitle}>{b.title}</Text>
@@ -163,16 +163,17 @@ export default function BooksScreen() {
 
   const friendsBlock = home ? (
     <View style={styles.section}>
-      <Text style={styles.sectionLabel}>{home.friends.length ? tx("friendsReading") : tx("tabClassics")}</Text>
+      <Text style={[styles.sectionLabel, { marginBottom: 0 }]}>{home.friends.length ? tx("friendsReading") : tx("tabClassics")}</Text>
       {home.friends.length
-        ? home.friends.map((f) => bookRow(
+        ? home.friends.map((f, i) => bookRow(
             f.book,
             f.readerCount > 1
               ? tx("friendsMore", { name: (f.readers[0]?.displayName || f.readers[0]?.username || "").split(" ")[0], n: formatCount(f.readerCount - 1) })
               : tx("friendsOne", { name: f.readers[0]?.displayName || f.readers[0]?.username || "", n: f.chapterNo }),
             <PeopleStack people={f.readers} size={16} />,
+            i === home.friends.length - 1,
           ))
-        : home.classics.map((b) => bookRow(b, `${tx("freeClassic")} · ${tx("chaptersCount", { n: formatCount(b.chapterCount) })}`))}
+        : home.classics.map((b, i) => bookRow(b, `${tx("freeClassic")} · ${tx("chaptersCount", { n: formatCount(b.chapterCount) })}`, undefined, i === home.classics.length - 1))}
     </View>
   ) : null;
 
@@ -246,18 +247,6 @@ export default function BooksScreen() {
             <HeaderButton label={tx("publish")} onPress={publish} icon={<Icon name="Plus" size={20} color={BOOK_INK} />} />
           </View>
         }
-        tabs={
-          <PageTabs<Tab>
-            value={tab}
-            onChange={(next) => { setTab(next); setQuery(""); }}
-            tabs={[
-              { id: "foryou", label: tx("tabForYou") },
-              { id: "library", label: tx("tabLibrary") },
-              { id: "serials", label: tx("tabSerials") },
-              { id: "classics", label: tx("tabClassics") },
-            ]}
-          />
-        }
       >
         {searchOpen ? (
           <View style={[bookInputStyle(c.hairline, c.chipBg), { flexDirection: "row", alignItems: "center", gap: 8 }]}>
@@ -282,6 +271,20 @@ export default function BooksScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#FFFFFF" />}
       >
+        {/* The shelves sit in a chip row under the header, as on web: in the
+            header pill, beside search and Write, the last one was cut off. */}
+        <View style={{ marginHorizontal: -12 }}>
+          <PageTabs<Tab>
+            value={tab}
+            onChange={(next) => { setTab(next); setQuery(""); }}
+            tabs={[
+              { id: "foryou", label: tx("tabForYou") },
+              { id: "library", label: tx("tabLibrary") },
+              { id: "serials", label: tx("tabSerials") },
+              { id: "classics", label: tx("tabClassics") },
+            ]}
+          />
+        </View>
         {body}
       </ScrollView>
       <UnlockSheet
@@ -313,14 +316,15 @@ function ShelfSkeleton() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  section: { marginTop: 20 },
+  section: { marginTop: 24 },
   sectionLabel: { color: BOOK_MUTED, fontSize: 13, fontWeight: "600", marginBottom: 8 },
   rowHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   seeAll: { color: BOOK_INK, fontSize: 13, fontWeight: "600", marginBottom: 8 },
   heroTitle: { color: BOOK_INK, fontSize: 17, fontWeight: "600" },
   meta: { color: BOOK_MUTED, fontSize: 12, lineHeight: 17 },
   small: { color: BOOK_MUTED, fontSize: 11 },
-  coverTitle: { color: BOOK_INK, fontSize: 12, fontWeight: "600" },
+  // Two lines held for every title, so the price lines up along the row.
+  coverTitle: { color: BOOK_INK, fontSize: 12, lineHeight: 16, minHeight: 32, fontWeight: "600" },
   bookRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   rowTitle: { color: BOOK_INK, fontSize: 15, fontWeight: "600" },
 });
