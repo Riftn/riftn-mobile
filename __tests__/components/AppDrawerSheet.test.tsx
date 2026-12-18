@@ -31,6 +31,7 @@ jest.mock('../../context/ThemeContext', () => ({
     colors: jest.requireActual('../../theme/colors').systemColors,
   }),
 }));
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 48 }) }));
 jest.mock('react-native', () => ({
   View: 'View', Text: 'Text', TextInput: 'TextInput', TouchableOpacity: 'TouchableOpacity', ScrollView: 'ScrollView', Image: 'Image',
   Platform: { OS: 'android' },
@@ -132,15 +133,22 @@ beforeEach(() => {
 });
 
 it.each(APP_THEMES)(
-  'opens %s with glass (frost on canvas themes) and no elevation shadow', (theme) => {
+  'opens %s above system navigation with its own menu material', (theme) => {
     mockTheme = theme;
     const close = jest.fn();
     const view = render(<AppDrawer visible onClose={close} />);
     const sheetStyle = Object.assign({}, ...view.getByTestId('app-menu-sheet').props.style.filter(Boolean));
-    expect(sheetStyle).toMatchObject({ backgroundColor: 'transparent', elevation: 0, overflow: 'hidden' });
+    const mediaMenu = theme === 'scroller' || theme === 'immersive';
+    expect(sheetStyle).toMatchObject({
+      backgroundColor: mediaMenu ? '#151515' : 'transparent', elevation: 0, overflow: 'hidden', paddingBottom: 48,
+    });
     const dismiss = view.getByLabelText('common.close');
     expect(Object.assign({}, ...dismiss.props.style)).toMatchObject({ backgroundColor: 'transparent' });
-    if (getThemeSkin(theme)) {
+    if (mediaMenu) {
+      expect(sheetStyle).toMatchObject({ borderWidth: 0, borderTopLeftRadius: 16 });
+      expect(view.UNSAFE_queryByType('MenuFrost' as any)).toBeNull();
+      expect(view.UNSAFE_queryByType(FrostedPill)).toBeNull();
+    } else if (getThemeSkin(theme)) {
       // Canvas themes: the sheet frosts over in its own material, no outline,
       // and the page behind only gets a light veil.
       expect(sheetStyle).toMatchObject({ borderWidth: 0 });

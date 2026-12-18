@@ -8275,6 +8275,8 @@
     "searchToGift": "Zoek naar een bericht, of plak een link naar een.",
     "noRecentPosts": "Niets hier van de afgelopen week. Alles wat ouder is, heeft een Second Wind nodig.",
     "noOlderPosts": "Niets hier ouder dan een week. Alles wat nieuwer is, heeft een Boost nodig.",
+    "noRecentPosts14": "Niets uit de afgelopen 14 dagen. Alles wat ouder is, vraagt om een Second Wind.",
+    "noOlderPosts14": "Niets ouder dan 14 dagen. Alles wat nieuwer is, vraagt om een Boost.",
     "noPostsFound": "Geen berichten gevonden.",
     "anchorNeedsTheirThread": "Een Anchor houdt je opmerking bovenaan iemands ander thread — op je eigen bericht is een pin al gratis.",
     "noComments": "Je hebt nog niet opgemerkt.",
