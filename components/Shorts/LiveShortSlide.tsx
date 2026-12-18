@@ -41,7 +41,7 @@ function LiveShortSlide({ slide, isActive, height, onFeedMenu }: Props) {
 
   return (
     <View className="dark-surface" style={[styles.slide, { height }]}>
-      <LiveFeedPreview url={slide.url} thumbnail={slide.thumbnail} active={isActive} label={slide.title} onPress={open} />
+      <LiveFeedPreview replay={slide.replay} url={slide.url} thumbnail={slide.thumbnail} active={isActive} label={slide.title} onPress={open} />
       <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0.55)", "transparent"]} style={styles.topShade} />
       <LinearGradient pointerEvents="none" colors={["transparent", "rgba(0,0,0,0.75)"]} style={styles.bottomShade} />
 

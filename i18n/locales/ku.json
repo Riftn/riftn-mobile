@@ -769,6 +769,9 @@
     "dayA11y": "{{day}}: {{count}} {{metric}}"
   },
   "chatBubble": {
+    "allTitle": "Rengê bilqê ji bo hemû sohbetan",
+    "allHint": "Peyamên te di her sohbetê de reng dike. Rengê taybet ê sohbetekê hîn jî serdest e.",
+    "resetTheme": "Vegerîne rengê bingehîn ê temayê",
     "orange": "Porteqalî",
     "pink": "Pembe",
     "green": "Kesk",

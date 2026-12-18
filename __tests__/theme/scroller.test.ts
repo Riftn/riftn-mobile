@@ -59,9 +59,14 @@ it('opens LIVE from Home and starts with a half-screen snap before full rooms', 
   const home = read('screens/ShortsViewerScreen.tsx');
   expect(home).toContain('onPress={home.openLive}');
   expect(home).toContain('homeTypes.slice(1).map');
+  expect(home).toContain('horizontal pagingEnabled disableIntervalMomentum');
+  expect(home).toContain('selected && railStyles.current');
+  expect(home).toContain('style={railStyles.line}');
   const live = read('components/Shorts/ScrollerLive.tsx');
   expect(live).toContain('half + height * i');
   expect(live).toContain('snapToOffsets={stops}');
+  expect(live).toContain('expanded ? rooms : rooms.slice(0, 1)');
+  expect(live).toContain('onMomentumScrollEnd={e => settle(e.nativeEvent.contentOffset.y)}');
   expect(live).toContain('ScreenNames.Upload, { live: true }');
 });
 
