@@ -368,7 +368,8 @@ export type AppStackParamList = {
   [ScreenNames.CommandCentre]: undefined;
   [ScreenNames.Top100]: undefined;
   [ScreenNames.Agents]: undefined;
-  [ScreenNames.Ads]: undefined;
+  [ScreenNames.Advertise]: undefined;
+  [ScreenNames.Ads]: { budget?: string; audience?: string; cpm?: string } | undefined;
   [ScreenNames.Prompt]: undefined;
   [ScreenNames.TV]: undefined;
   [ScreenNames.Work]: undefined;

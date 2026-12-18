@@ -173,6 +173,13 @@ describe('an /app link with no screen', () => {
     expect(openBrowser).toHaveBeenCalledWith('https://riftn.com/app/work', expect.anything());
   });
 
+  it('opens the planner and preserves the price, tier and budget on campaign links', () => {
+    expect(target(resolve('/advertise')).name).toBe('Advertise');
+    const campaign = target(resolve('/ads?budget=123&audience=Ghost%20Lobster&cpm=180'));
+    expect(campaign.name).toBe('Ads');
+    expect(campaign.params).toMatchObject({ budget: '123', audience: 'Ghost Lobster', cpm: '180' });
+  });
+
   it('never opens a checkout page in the App Store build: Safari on the US store, Home elsewhere', async () => {
     mockStorefront.digital = false;
     try {
@@ -180,6 +187,7 @@ describe('an /app link with no screen', () => {
       openURL.mockClear();
       mockStorefront.us = false;
       expect(resolve('/app/ads')).toBeDefined();
+      expect(target(resolve('/advertise')).name).toBe('Root');
       await flush();
       expect(openBrowser).not.toHaveBeenCalled();
       expect(openURL).not.toHaveBeenCalled();
