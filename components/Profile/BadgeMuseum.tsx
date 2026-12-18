@@ -23,14 +23,14 @@
  * so the System Light pass leaves them alone.
  */
 import React, { FC, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Easing, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Animated, Easing, Image, Linking, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Stop } from "react-native-svg";
 import GlassModal from "../ui/GlassModal";
 import Icon, { type IconName } from "../ui/Icon";
 import { useAppTheme, useThemeRootStyle } from "../../context/ThemeContext";
-import { earnedByRarity, useMilestones, type Milestone } from "../../hooks/useMilestones";
+import { earnedByRarity, useMilestones, type Milestone, type Trophy } from "../../hooks/useMilestones";
 import { formatCount } from "../../libs/format-count";
 import { useMyFanBadge } from "../../hooks/useFanBadge";
 import { fanCountryName, isFanBadge, type FanBadge } from "../../libs/fanBadge";
@@ -384,6 +384,27 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
               </Text>
             </View>
           ) : null}
+          {data?.trophies?.length ? (
+            <View style={{ alignItems: "center", gap: 8, paddingTop: 8 }} testID="museum-trophies">
+              <Text className="text-white/60" style={{ fontSize: 12, fontWeight: "600" }}>{t("badgeMuseum.trophiesTitle")}</Text>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 16 }}>
+                {data.trophies.map((tr) => (
+                  <TouchableOpacity
+                    key={tr.id}
+                    activeOpacity={0.85}
+                    disabled={!tr.txUrl}
+                    accessibilityLabel={tr.name}
+                    onPress={() => tr.txUrl && Linking.openURL(tr.txUrl).catch(() => undefined)}
+                    style={{ width: 112, alignItems: "center", gap: 6 }}
+                  >
+                    <TrophyArt trophy={tr} size={96} />
+                    <Text className="text-white" numberOfLines={3} style={{ fontSize: 12, lineHeight: 15, fontWeight: "600", textAlign: "center" }}>{tr.name}</Text>
+                    {tr.status === "pending" ? <Text className="text-white/50" style={{ fontSize: 11 }}>{t("badgeMuseum.trophyPending")}</Text> : null}
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          ) : null}
           {podium.length ? (
             <View style={{ paddingTop: 8 }}>
               <MedalPodium medals={podium} sizes={[64, 80]} labels stagger breathe />
@@ -440,6 +461,15 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
   );
 };
 
+/** An event NFT's picture, square with soft corners like the NFT itself. */
+const TrophyArt: FC<{ trophy: Trophy; size: number }> = ({ trophy, size }) => (
+  <Image
+    source={{ uri: trophy.image }}
+    accessibilityLabel={trophy.name}
+    style={{ width: size, height: size, borderRadius: Math.max(6, Math.round(size / 8)) }}
+  />
+);
+
 interface BadgeMuseumPanelProps {
   /** Wallet (or username) of the person whose profile is on screen. */
   address?: string | null;
@@ -461,7 +491,9 @@ export const BadgeMuseumPanel: FC<BadgeMuseumPanelProps> = ({ address }) => {
 
   if (!data || data.hidden) return null;
   const earned = earnedByRarity(data.milestones);
-  if (!earned.length && !fanBadge) return null;
+  const trophies = (data.trophies ?? []).slice(0, 2);
+  if (!earned.length && !fanBadge && !trophies.length) return null;
+  const count = earned.length + (data.trophies?.length ?? 0);
   // Colourful (Requests 58430b4a): one glowing card, a gold crown, the title
   // on the left and the first four earned badges on the right.
   if (colourful) {
@@ -483,12 +515,13 @@ export const BadgeMuseumPanel: FC<BadgeMuseumPanelProps> = ({ address }) => {
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text numberOfLines={1} style={{ color: "#fff", fontSize: 15, lineHeight: 20, fontWeight: "600" }}>{t("badgeMuseum.title")}</Text>
                 <Text numberOfLines={1} style={{ color: "#C9C2F2", fontSize: 12, lineHeight: 16, marginTop: 2 }}>
-                  {t("badgeMuseum.earnedCount", { value: formatCount(earned.length) })}
+                  {t("badgeMuseum.earnedCount", { value: formatCount(count) })}
                 </Text>
               </View>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 3, flexShrink: 0 }}>
+                {trophies.map((tr) => <TrophyArt key={tr.id} trophy={tr} size={size} />)}
                 {fanBadge ? <FanBadgeArt badge={fanBadge} size={size} /> : null}
-                {earned.slice(0, (width < 380 ? 3 : 4) - (fanBadge ? 1 : 0)).map((m, index) => (
+                {earned.slice(0, Math.max(0, (width < 380 ? 3 : 4) - (fanBadge ? 1 : 0) - trophies.length)).map((m, index) => (
                   <Medal key={m.id} m={m} size={size} ink={ink} index={index} />
                 ))}
               </View>
@@ -503,6 +536,7 @@ export const BadgeMuseumPanel: FC<BadgeMuseumPanelProps> = ({ address }) => {
     );
   }
   const medalSize = Math.max(22, Math.min(36, Math.floor((width - 224) / (fanBadge ? 5 : 4))));
+  const medalSlots = Math.max(0, 4 - trophies.length);
 
   return (
     <View style={{ marginTop: 16 }}>
@@ -525,12 +559,13 @@ export const BadgeMuseumPanel: FC<BadgeMuseumPanelProps> = ({ address }) => {
           <View style={{ flexGrow: 1, flexBasis: 102 }}>
             <Text className="text-white" style={{ fontSize: 14, fontWeight: "600" }}>{t("badgeMuseum.title")}</Text>
             <Text className="text-white/50" style={{ fontSize: 12, marginTop: 2 }}>
-              {t("badgeMuseum.earnedCount", { value: formatCount(earned.length) })} · {t("badgeMuseum.seeAll")}
+              {t("badgeMuseum.earnedCount", { value: formatCount(count) })} · {t("badgeMuseum.seeAll")}
             </Text>
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+            {trophies.map((tr) => <TrophyArt key={tr.id} trophy={tr} size={medalSize} />)}
             {fanBadge ? <FanBadgeArt badge={fanBadge} size={medalSize} /> : null}
-            {earned.slice(0, 4).map((m, index) => (
+            {earned.slice(0, medalSlots).map((m, index) => (
               <Medal key={m.id} m={m} size={medalSize} ink={ink} index={index} />
             ))}
             <Icon name="ChevronRight" size={16} color={isLight ? "#52525B" : "#A1A1AA"} />
