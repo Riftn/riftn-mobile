@@ -74,6 +74,10 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
   // every scroll event (that rebuilt every tab about 30 times a second while
   // the rail moved).
   const offsetRef = useRef(0);
+  // The new tab's own ScrollView can paint before its first layout event.
+  // Seed the initial native offset once, then let gestures move it freely.
+  const initialOffset = useRef(media && railSelection?.current?.key === activeKey
+    ? { x: railSelection.current.x, y: 0 } : undefined);
   const [, redraw] = useReducer((tick: number) => tick + 1, 0);
   const offset = offsetRef.current;
   // Both bars use the same tab size: the in-profile pill used to squeeze every
@@ -209,6 +213,7 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
         >
           <ScrollView
             ref={scrollRef}
+            contentOffset={initialOffset.current}
             horizontal
             bounces={false}
             showsHorizontalScrollIndicator={false}
