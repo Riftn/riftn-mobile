@@ -56,7 +56,8 @@ export default function ScrollerLive({ active, onClose }: { active: boolean; onC
   const blockedVersion = useBlockedAuthorsVersion();
   const rooms = useMemo(() => swipeRooms(liveStreamRows(query.data), isAuthorBlocked), [query.data, blockedVersion]);
   const list = useRef<FlatList<Room>>(null);
-  const intro = Math.min(height / 2, 112);
+  const intro = Math.min(height / 2, rooms.length ? 112 : 44);
+  const openSetup = () => requireAuth(() => navigation.navigate(ScreenNames.Upload, { live: true }));
   const firstRoom = rooms[0]?.streamId;
   const firstTitle = useMemo(() => firstRoom && liveStreamRows(query.data)
     .find(row => (row?._id ?? row?.streamId) === firstRoom)?.title, [query.data, firstRoom]);
@@ -115,14 +116,14 @@ export default function ScrollerLive({ active, onClose }: { active: boolean; onC
         ListHeaderComponent={
           <View style={[s.intro, { height: intro }]}>
             <Text accessibilityRole="header" numberOfLines={1} style={s.heading}>{discover}</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel={t("upload.goLive")} style={s.go}
-              onPress={() => requireAuth(() => navigation.navigate(ScreenNames.Upload, { live: true }))}>
+            {!!rooms.length && <Pressable accessibilityRole="button" accessibilityLabel={t("upload.goLive")} style={s.go}
+              onPress={openSetup}>
               <View>
                 <Avatar uri={avatar ? getAvatarUrl(avatar, 120) : undefined} size={34} radius={17} name={user?.username} />
                 <View style={s.camera}><Icon name="Video" size={12} color="#fff" /></View>
               </View>
               <Text numberOfLines={1} style={s.label}>{t("upload.goLive")}</Text>
-            </Pressable>
+            </Pressable>}
             {!!rooms.length && <Pressable accessibilityRole="button" accessibilityLabel={firstTitle || t("liveShorts.live")} style={s.handle}
               onPress={() => list.current?.scrollToOffset({ offset: intro, animated: true })}>
               <View style={s.details}>
@@ -136,12 +137,27 @@ export default function ScrollerLive({ active, onClose }: { active: boolean; onC
             </Pressable>
           </View>
         }
-        ListEmptyComponent={<View style={[s.center, { height: height - intro }]}>
-          {query.isFetching ? <ActivityIndicator color="#fff" /> :
-            <Pressable accessibilityRole="button" onPress={() => void query.refetch()} style={s.center}>
-              <Text style={s.empty}>{query.isError ? t("common.retry") : t("live.noLiveStreams")}</Text>
-              <Icon name="RefreshCw" size={20} color="#fff" />
-            </Pressable>}
+        ListEmptyComponent={<View style={[s.center, { minHeight: height - intro }]}>
+          {height - intro >= 340 && <View style={s.orbit}>
+            <View style={s.ring}>
+              <Avatar uri={avatar ? getAvatarUrl(avatar, 240) : undefined} size={76} radius={38} name={user?.username} />
+            </View>
+          </View>}
+          <View style={s.status}>
+            {query.isPending ? <ActivityIndicator color="#fff" /> :
+              <Text accessibilityRole="header" style={s.empty}>{query.isError ? t("common.retry") : t("live.noLiveStreams")}</Text>}
+          </View>
+          <View style={s.actions}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t("upload.goLive")} onPress={openSetup}
+              style={({ pressed }) => [s.start, pressed && { opacity: 0.75 }]}>
+              <Icon name="Video" size={20} color="#fff" />
+              <Text style={s.startText}>{t("upload.goLive")}</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel={t("common.refresh")}
+              disabled={query.isFetching} onPress={() => void query.refetch()} style={s.refresh}>
+              {query.isFetching && !query.isPending ? <ActivityIndicator color="#fff" /> : <Icon name="RefreshCw" size={19} color="#fff" />}
+            </Pressable>
+          </View>
         </View>}
         renderItem={({ item, index: i }) => (
           <View style={{ height, overflow: "hidden" }}>
@@ -158,13 +174,20 @@ export default function ScrollerLive({ active, onClose }: { active: boolean; onC
 
 const s = StyleSheet.create({
   root: { flex: 1, marginBottom: TAB_BAR_PILL_HEIGHT, backgroundColor: "#000" },
-  center: { alignItems: "center", justifyContent: "center", gap: 14 },
+  center: { alignItems: "center", justifyContent: "center", paddingHorizontal: 20, paddingVertical: 16, gap: 18 },
+  orbit: { width: 140, height: 140, borderRadius: 70, borderWidth: 1, borderColor: "#481127", backgroundColor: "#120509", alignItems: "center", justifyContent: "center" },
+  ring: { padding: 8, borderRadius: 48, borderWidth: 2, borderColor: "#fa215f", backgroundColor: "#000" },
+  status: { minHeight: 28, justifyContent: "center" },
+  actions: { flexDirection: "row", alignItems: "center", gap: 10 },
+  start: { minHeight: 48, flexShrink: 1, minWidth: 152, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 24, backgroundColor: "#da124c", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  startText: { color: "#fff", fontSize: 16, fontWeight: "700", flexShrink: 1, textAlign: "center" },
+  refresh: { width: 48, height: 48, borderRadius: 24, backgroundColor: "#232327", alignItems: "center", justifyContent: "center" },
   intro: { backgroundColor: "#000", paddingHorizontal: 12 },
   heading: { color: "#fff", fontSize: 17, fontWeight: "700", textAlign: "center", lineHeight: 44, marginHorizontal: 44 },
   go: { position: "absolute", bottom: 10, left: 12, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 7, height: 48, width: "38%", borderRadius: 24, backgroundColor: "#202024" },
   camera: { position: "absolute", bottom: -2, right: -2, width: 21, height: 21, borderRadius: 11, borderWidth: 2, borderColor: "#000", backgroundColor: "#ff1765", alignItems: "center", justifyContent: "center" },
   label: { fontWeight: "700", fontSize: 13, color: "#fff", flexShrink: 1 },
-  empty: { fontSize: 15, color: "#ccc" },
+  empty: { fontSize: 20, color: "#fff", fontWeight: "700", textAlign: "center" },
   close: { position: "absolute", top: 0, right: 6, width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   handle: { position: "absolute", bottom: 10, left: "46%", right: 12, height: 48, flexDirection: "row", alignItems: "center", gap: 6 },
   details: { flex: 1, gap: 3, alignItems: "flex-start" },
