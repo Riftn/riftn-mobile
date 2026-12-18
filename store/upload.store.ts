@@ -14,6 +14,9 @@ export interface BountyConfig {
   rewardPerPerson: string;
   viewers: string;
   commenters: string;
+  /** Likes / new followers to pay; app-balance bounties only. */
+  likes?: string;
+  follows?: string;
   /** 'app': held from the in-app RIFT balance once the post exists, no on-chain escrow. */
   paidWith?: "app";
 }

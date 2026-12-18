@@ -108,6 +108,30 @@ async function captureClipboardInvite(): Promise<void> {
   if (touch && !touch.liveShare) await captureAffiliateUrl(text);
 }
 
+const MISS_SENT_KEY = 'dehub-affiliate-miss-sent';
+const NEW_MEMBER_MS = 7 * 86400_000;
+
+type AffiliateMissReason = 'client_no_session' | 'client_created_before_link' | 'client_no_created_at' | 'client_call_failed';
+
+/**
+ * Tell the server a new member had an invite code on this phone but no
+ * referral was written, so a lost join can be found and credited. Once per
+ * wallet, code and reason; older accounts are skipped here and on the server.
+ */
+export async function reportAffiliateMiss(wallet: string, code: string, reason: AffiliateMissReason, accountCreatedAt?: string): Promise<void> {
+  try {
+    const created = Date.parse(accountCreatedAt ?? '');
+    if (Number.isFinite(created) && Date.now() - created > NEW_MEMBER_MS) return;
+    const key = `${wallet.toLowerCase()}:${code}:${reason}`;
+    const sent = (await AsyncStorage.getItem(MISS_SENT_KEY))?.split(',') ?? [];
+    if (sent.includes(key)) return;
+    await AsyncStorage.setItem(MISS_SENT_KEY, [...sent, key].slice(-20).join(','));
+    await supabase.rpc('report_affiliate_miss' as never, {
+      p_wallet: wallet.toLowerCase(), p_code: code, p_reason: reason, p_platform: Platform.OS,
+    } as never);
+  } catch { /* a log line must never get in the way */ }
+}
+
 export async function attributePendingReferral(wallet: string, accountCreatedAt?: string): Promise<void> {
   await writes.catch(() => undefined);
   const touch = await readTouch();
@@ -116,16 +140,60 @@ export async function attributePendingReferral(wallet: string, accountCreatedAt?
   // Someone who already had an account and taps a link is a visitor, not a join.
   const arrival = touch.expiresAt - TTL;
   const created = Date.parse(accountCreatedAt ?? '');
-  if (!Number.isFinite(created)) return;
-  if (!(created > (touch.liveShare ? arrival : arrival - CLOCK_GRACE_MS))) return;
+  if (!Number.isFinite(created)) {
+    if (!touch.liveShare) void reportAffiliateMiss(wallet, touch.code, 'client_no_created_at', accountCreatedAt);
+    return;
+  }
+  if (!(created > (touch.liveShare ? arrival : arrival - CLOCK_GRACE_MS))) {
+    if (!touch.liveShare) void reportAffiliateMiss(wallet, touch.code, 'client_created_before_link', accountCreatedAt);
+    return;
+  }
   const key = `${wallet.toLowerCase()}:${touch.code}:${touch.subId ?? ''}`;
   if (attributed.has(key)) return;
-  if (!await ensureWalletSession(wallet)) throw new Error('Sign in to attribute a referral');
+  if (!await ensureWalletSession(wallet)) {
+    void reportAffiliateMiss(wallet, touch.code, 'client_no_session', accountCreatedAt);
+    throw new Error('Sign in to attribute a referral');
+  }
   const { error } = await withWalletHeader(
     supabase.rpc('attribute_affiliate_referral' as never, { p_code: touch.code, p_sub_id: touch.subId } as never), wallet,
   );
-  if (error) throw error;
+  if (error) {
+    void reportAffiliateMiss(wallet, touch.code, 'client_call_failed', accountCreatedAt);
+    throw error;
+  }
   attributed.add(key);
+}
+
+export type InviteClaimResult = 'ok' | 'unknown_code' | 'account_too_old' | 'already_referred' | 'own_code' | 'failed';
+
+/** Whether this wallet already has an inviter. Null when it could not be checked. */
+export async function hasInviter(wallet: string): Promise<boolean | null> {
+  const { data, error } = await supabase
+    .from('affiliate_referrals' as never)
+    .select('code')
+    .eq('referred_address' as never, wallet.toLowerCase() as never)
+    .limit(1);
+  if (error) return null;
+  return Array.isArray(data) && data.length > 0;
+}
+
+/** A new member types the code (or pastes the link) of whoever invited them. */
+export async function claimInviteCode(wallet: string, input: string): Promise<InviteClaimResult> {
+  if (!await ensureWalletSession(wallet)) return 'failed';
+  const { data, error } = await withWalletHeader(
+    supabase.rpc('claim_affiliate_invite_code' as never, { p_code: input.trim() } as never), wallet,
+  ) as unknown as { data: string | null; error: unknown };
+  if (error) return 'failed';
+  switch (data) {
+    case 'ok':
+    case 'already_this_code': return 'ok';
+    case 'unknown_code': return 'unknown_code';
+    case 'account_too_old':
+    case 'existing_affiliate': return 'account_too_old';
+    case 'already_referred': return 'already_referred';
+    case 'own_code': return 'own_code';
+    default: return 'failed';
+  }
 }
 
 /** Capture while signed out; attribution waits until the account is ready. */

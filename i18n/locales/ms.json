@@ -6,6 +6,9 @@
     "allHint": "Mewarnakan mesej anda sendiri dalam setiap sembang. Warna sembang itu sendiri tetap diutamakan.",
     "resetTheme": "Tetapkan semula kepada lalai tema"
   },
+  "netError": {"friendly": "Masalah sambungan. Sila semak internet anda dan cuba lagi."},
+  "buildSaved": {"save": "Simpan permintaan", "unsave": "Alih keluar daripada disimpan", "chip": "Disimpan", "empty": "Belum ada yang disimpan", "emptyHint": "Ketik penanda buku pada permintaan untuk menyimpannya di sini."},
+  "feedRepost": {"byName": "{{name}} menyiarkan semula"},
   "chat": {"photoUploading": "Memuat naik foto", "fileTooBig": "Fail melebihi {{size}} MB. Pilih yang lebih kecil."},
   "whySeeing": {"menu": "Mengapa saya melihat ini?", "title": "Mengapa saya melihat ini?", "subtitle": "Sebab utama siaran ini berada dalam suapan anda.", "reasonBoosted": "Ia dirangsang: seseorang membayar untuk menunjukkannya kepada lebih ramai orang.", "reasonFollowing": "Anda mengikuti {{name}}.", "reasonFollowedTag": "Anda mengikuti {{topic}}.", "reasonTopic": "Ia mengenai {{topic}}.", "reasonPopular": "Ramai orang menyukai dan mengulas siaran ini.", "reasonNewCreator": "Ia daripada pencipta baharu yang kami bantu orang temui.", "reasonRecent": "Ia disiarkan dalam sehari yang lalu.", "reasonDiscover": "Ia di sini untuk membantu anda menemui pencipta selain yang anda ikuti.", "tuneTitle": "Laraskan suapan anda", "more": "Lebih banyak seperti ini", "moreTopicHint": "Ikuti {{topic}} supaya siarannya sampai ke suapan Mengikuti anda", "moreCreatorHint": "Ikuti {{name}}", "moreDone": "Baik. Anda akan melihat lebih banyak siaran tentang {{topic}}.", "fewer": "Kurangkan seperti ini", "fewerHint": "Sembunyikan siaran ini dan lihat kurang yang serupa", "mute": "Senyapkan {{topic}}", "muteHint": "Sembunyikan siaran dengan tag ini daripada suapan anda. Buat asal bila-bila masa dalam Perkataan disenyapkan.", "muteDone": "{{topic}} disenyapkan. Siaran dengannya disembunyikan daripada suapan anda."},
   "audienceWeeks": {"title": "Penonton mengikut minggu", "last7": "7 hari lepas", "new": "Baharu", "returning": "Kembali", "regular": "Tetap", "followers": "Pengikut", "followersShare": "{{pct}}% penonton", "perWeek": "Penonton seminggu", "howCounted": "Baharu: kali pertama melihat siaran anda. Kembali: pernah melihatnya. Tetap: menonton dalam 3 daripada 4 minggu lepas. Pengikut: penonton yang mengikuti anda. Penonton yang log masuk sahaja.", "soonTitle": "Penonton mengikut minggu akan tiba tidak lama lagi", "soonBody": "Penonton baharu, kembali dan tetap serta pengikut akan dipaparkan di sini setiap minggu.", "empty": "Belum ada penonton log masuk dalam minggu-minggu ini.", "loadFailed": "Tidak dapat memuatkan penonton anda"},
@@ -3937,6 +3940,7 @@
     "themeColor": "Warna Tema",
     "themeColorDesc": "Pilih warna tersuai untuk tema ini",
     "themeColorReset": "Tetap semula",
+    "scrollerMono": "Hitam putih",
     "themeColorWhite": "Putih",
     "themeColorBlack": "Hitam",
     "themeColorRainbow": "Pelangi",

@@ -6,6 +6,9 @@
     "allHint": "Koloruje twoje wiadomości w każdym czacie. Własny kolor czatu nadal ma pierwszeństwo.",
     "resetTheme": "Przywróć domyślny kolor motywu"
   },
+  "netError": {"friendly": "Problem z połączeniem. Sprawdź internet i spróbuj ponownie."},
+  "buildSaved": {"save": "Zapisz prośbę", "unsave": "Usuń z zapisanych", "chip": "Zapisane", "empty": "Nic jeszcze nie zapisano", "emptyHint": "Stuknij zakładkę przy prośbie, aby zachować ją tutaj."},
+  "feedRepost": {"byName": "{{name}} podaje dalej"},
   "chat": {"photoUploading": "Przesyłanie zdjęcia", "fileTooBig": "Plik przekracza {{size}} MB. Wybierz mniejszy."},
   "whySeeing": {"menu": "Dlaczego to widzę?", "title": "Dlaczego to widzę?", "subtitle": "Główne powody, dla których ten post jest w Twoim feedzie.", "reasonBoosted": "Jest promowany: ktoś zapłacił, by pokazać go większej liczbie osób.", "reasonFollowing": "Obserwujesz {{name}}.", "reasonFollowedTag": "Obserwujesz {{topic}}.", "reasonTopic": "Dotyczy {{topic}}.", "reasonPopular": "Wiele osób go lubi i komentuje.", "reasonNewCreator": "Pochodzi od nowszego twórcy, którego pomagamy odkryć.", "reasonRecent": "Został opublikowany w ciągu ostatniego dnia.", "reasonDiscover": "Jest tu, by pomóc Ci znaleźć twórców spoza tych, których obserwujesz.", "tuneTitle": "Dostosuj swój feed", "more": "Więcej takich", "moreTopicHint": "Obserwuj {{topic}}, aby posty trafiały do feedu Obserwowane", "moreCreatorHint": "Obserwuj {{name}}", "moreDone": "Jasne. Zobaczysz więcej postów o {{topic}}.", "fewer": "Mniej takich", "fewerHint": "Ukryj ten post i pokazuj mniej podobnych", "mute": "Wycisz {{topic}}", "muteHint": "Ukryj posty z tym tagiem w swoich feedach. Cofniesz to w każdej chwili w Wyciszonych słowach.", "muteDone": "Wyciszono {{topic}}. Posty z nim są ukryte w Twoich feedach."},
   "audienceWeeks": {"title": "Odbiorcy według tygodni", "last7": "ostatnie 7 dni", "new": "Nowi", "returning": "Powracający", "regular": "Stali", "followers": "Obserwujący", "followersShare": "{{pct}}% widzów", "perWeek": "Widzowie w tygodniu", "howCounted": "Nowi: widzą Twoje posty pierwszy raz. Powracający: widzieli je wcześniej. Stali: oglądali w 3 z ostatnich 4 tygodni. Obserwujący: widzowie, którzy Cię obserwują. Tylko zalogowani widzowie.", "soonTitle": "Odbiorcy według tygodni już wkrótce", "soonBody": "Nowi, powracający i stali widzowie oraz obserwujący pojawią się tu tydzień po tygodniu.", "empty": "Brak zalogowanych widzów w tych tygodniach.", "loadFailed": "Nie udało się wczytać odbiorców"},
@@ -3966,6 +3969,7 @@
     "themeColor": "Kolor motywu",
     "themeColorDesc": "Wybierz własny kolor dla tego motywu",
     "themeColorReset": "Resetuj",
+    "scrollerMono": "Czarno-biały",
     "themeColorWhite": "Biały",
     "themeColorBlack": "Czarny",
     "themeColorRainbow": "Tęcza",

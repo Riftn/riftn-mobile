@@ -39,6 +39,32 @@ const KeepDark = React.createContext(false);
  * System's values out here, and neutral buttons take System's glass.
  */
 const DarkRoom = React.createContext(false);
+/**
+ * Text and icons inside a bright colour fill (Scroller's accent keys, chips
+ * and badges). The pass would turn their dark-theme black label white, which
+ * vanishes on a pale accent, so inside one every grey label takes the ink that
+ * reads on that fill instead: black on a bright fill, white on a deep one.
+ */
+const OnAccent = React.createContext(null);
+const INK_BLACK = "hsla(0,0%,0%,1)";
+const INK_WHITE = "hsla(0,0%,100%,1)";
+
+// The picked accent when it is a colour (Scroller), and the same hue
+// darkened for text on white. Used as text on a page, the bright accent is
+// 1.2:1 to 2:1 on white; the darkened one is 7:1.
+let accentText = null;
+let accentInk = null;
+function setToneAccent(hex) {
+  const rgba = typeof hex === "string" ? parseColor(hex) : null;
+  const next = rgba && !grey(rgba) ? hex.trim().toLowerCase() : null;
+  if (next === accentText) return;
+  accentText = next;
+  accentInk = rgba && next
+    ? `rgba(${Math.round(rgba[0] * 0.38)},${Math.round(rgba[1] * 0.38)},${Math.round(rgba[2] * 0.38)},1)`
+    : null;
+  converted.clear();
+  cache = new WeakMap();
+}
 
 function setLightTone(next) {
   const v = !!next;
@@ -136,6 +162,7 @@ function toneColor(color, fill, text, cap) {
 }
 
 function convertColor(color, fill, text, cap) {
+  if (!fill && (text || cap) && accentText !== null && color.trim().toLowerCase() === accentText) return accentInk;
   const rgba = parse(color);
   if (!rgba || rgba[3] === 0) return color;
   // Text also counts the cool slate greys some screens use for muted copy
@@ -297,15 +324,65 @@ function darkRoomProps(props) {
   return style === props.style ? props : { ...props, style };
 }
 
+function isGreyColor(v) {
+  if (typeof v !== "string") return false;
+  const rgba = parse(v);
+  return !!rgba && rgba[3] > 0 && grey(rgba);
+}
+
+/** Toned props with every grey label set to the ink of the accent fill around it. */
+function inkProps(toned, raw, ink) {
+  let next = null;
+  if (raw.style !== undefined && typeof raw.style !== "function") {
+    const f = flat(raw.style);
+    let over = null;
+    for (let i = 0; i < TEXT_KEYS.length; i++) {
+      if (isGreyColor(f[TEXT_KEYS[i]])) (over || (over = {}))[TEXT_KEYS[i]] = ink;
+    }
+    if (over) (next || (next = { ...toned })).style = [toned.style, over];
+  }
+  for (let i = 0; i < PROP_TEXT.length; i++) {
+    const k = PROP_TEXT[i];
+    if (isGreyColor(raw[k])) (next || (next = { ...toned }))[k] = ink;
+  }
+  return next || toned;
+}
+
+/** The ink for labels inside this element's own fill, when it is a bright or deep colour. */
+function fillOf(style) {
+  if (!style || typeof style !== "object") return undefined;
+  if (!Array.isArray(style)) return style.backgroundColor;
+  for (let i = style.length - 1; i >= 0; i--) {
+    const v = fillOf(style[i]);
+    if (v !== undefined) return v;
+  }
+  return undefined;
+}
+function accentFillInk(style) {
+  const bg = fillOf(style);
+  if (typeof bg !== "string") return null;
+  const rgba = parse(bg);
+  if (!rgba || rgba[3] < 0.85 || chroma(rgba) <= 40) return null;
+  const lin = (v) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  };
+  const l = 0.2126 * lin(rgba[0]) + 0.7152 * lin(rgba[1]) + 0.0722 * lin(rgba[2]);
+  // Only fills a black label clearly wins on (7:1+): the accent keys. Status
+  // reds and deep brand fills keep their white labels as written.
+  return l >= 0.3 ? INK_BLACK : null;
+}
+
 let routeProps;
 const ToneFill = React.forwardRef(function ToneFill(props, ref) {
   const { __toneType: type, __toned: _toned, ...rest } = props;
   const dark = React.useContext(KeepDark);
   const room = React.useContext(DarkRoom);
+  const ink = React.useContext(OnAccent);
   // Toned from the props as they arrive here, not as they were when the
   // element was made: a parent can clone in more (ScrollView hands its
   // refreshControl a `style`), and the earlier copy would drop them.
-  const chosen = dark ? (room ? darkRoomProps(rest) : rest) : toneProps(rest);
+  const chosen = dark ? (room ? darkRoomProps(rest) : rest) : ink ? inkProps(toneProps(rest), rest, ink) : toneProps(rest);
   // A Pressable's `style={({ pressed }) => ...}` needs `cssInterop: false` to
   // get past NativeWind (./shape.js routeProps). That flag was set on this
   // ToneFill element, and NativeWind deletes it from the props it is handed,
@@ -394,6 +471,11 @@ function tone(type, props) {
       props.className = typeof props.className === "string" ? `${props.className} dark-surface` : "dark-surface";
     }
   }
+  // A bright accent fill: its labels read in black, not the pass's white.
+  if (props.children != null && props.style !== undefined) {
+    const ink = accentFillInk(props.style);
+    if (ink) props = { ...props, children: jsxAny(OnAccent.Provider, { value: ink, children: props.children }) };
+  }
   // Muted class text (`text-white/40` to `/65`) is ink at that same strength
   // here, 2.6:1 to 5:1 on white. Inline greys are held to 7:1 above; the
   // class ones get the strength that matches (#545454).
@@ -413,4 +495,4 @@ function KeepDarkScope({ children }) {
   return jsxAny(KeepDark.Provider, { value: true, children });
 }
 
-module.exports = { setLightTone, isLightToneOn, tone, toneColor, KeepDark, DarkRoom, KeepDarkScope, KeepDarkHost, ToneFill };
+module.exports = { setLightTone, setToneAccent, isLightToneOn, tone, toneColor, KeepDark, DarkRoom, OnAccent, KeepDarkScope, KeepDarkHost, ToneFill };
