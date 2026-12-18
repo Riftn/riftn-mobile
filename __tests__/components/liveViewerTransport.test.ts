@@ -9,6 +9,15 @@ const readSource = (...path: string[]) => readFileSync(join(root, ...path), 'utf
  * paths check access to the stream.
  */
 describe('live viewer transport', () => {
+  it('distinguishes confirmed HLS audio from a pending video track', () => {
+    const core = readSource('components', 'VideoPlayerCore', 'index.tsx');
+    expect(core).toContain('player.playing && !player.videoTrack && player.availableVideoTracks.length === 0');
+    expect(core).toContain('player.audioTrack || player.availableAudioTracks.length > 0');
+    expect(core).toContain('if (liveMode && videoTrack) setSoundOnlySource(null)');
+    expect(core).toContain('!soundOnly && waitingForPlayback');
+    expect(core).toContain("t('liveViewer.soundOnly'");
+  });
+
   it('opens a WebRTC session only for a stream this viewer may watch', () => {
     const player = readSource('components', 'VideoPlayer', 'LiveStreamPlayer.tsx');
 
