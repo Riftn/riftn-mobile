@@ -81,12 +81,12 @@ const COOLDOWN_MS = 90;
 const EASE = Easing.bezier(0.25, 0.8, 0.25, 1);
 const GROW_MS = 200;
 /** Each round button's width, and the gap between them (styles.circle, styles.cluster). */
-const CIRCLE_W = 42;
+const CIRCLE_W = 44;
 const CLUSTER_GAP = 8;
 const FOLD_MS = 300;
 
 /** The height of everything on the bottom row, and on the header above it. */
-const BAR_SIZE = 48;
+const BAR_SIZE = 44;
 
 interface Props {
   viewportHeight: number;
@@ -514,6 +514,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
               accessibilityState={{ busy: coStreamAction.busy, disabled: coStreamAction.busy }}
               style={styles.circle}
             >
+              <View style={styles.circleFill} pointerEvents="none" />
               {coStreamAction.busy ? <ActivityIndicator size="small" color="#fff" />
                 : <Icon name={coStreamAction.icon} size={19} color="#fff" strokeWidth={1.8} />}
             </Pressable>
@@ -526,6 +527,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
               accessibilityLabel={t("postOptions.sendTip", { defaultValue: "Send Tip" })}
               style={styles.circle}
             >
+              <View style={styles.circleFill} pointerEvents="none" />
               <Icon name="Gem" size={20} color="#fff" strokeWidth={1.8} />
             </Pressable>
           ) : null}
@@ -537,6 +539,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
             accessibilityLabel={t("postOptions.share", { defaultValue: "Share" })}
             style={styles.circle}
           >
+            <View style={styles.circleFill} pointerEvents="none" />
             <Icon name="Share2" size={19} color="#fff" strokeWidth={1.8} />
           </Pressable>
 
@@ -551,6 +554,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
             accessibilityHint={isLive ? t("liveViewer.likeHint", { defaultValue: "Hold for more reactions" }) : undefined}
             style={styles.circle}
           >
+            <View style={styles.circleFill} pointerEvents="none" />
             {/* Every tap is a like that floats up, so the thumb never
                 latches white: it pops on each tap instead. */}
             <Animated.View style={likePopStyle}>
@@ -612,20 +616,20 @@ const styles = StyleSheet.create({
     flex: 1,
     borderWidth: 1,
     borderColor: CHROME_HAIRLINE,
-    borderRadius: 24,
-    backgroundColor: "rgba(15,15,18,0.68)",
+    borderRadius: 12,
+    backgroundColor: "rgba(15,15,18,0.7)",
     overflow: "hidden",
   },
   /** Bottom-anchored, so the box rises from the row as it grows. One line
-   *  (27) sits in the middle of the 46 inside the hairline. */
+   *  (27) sits in the middle of the 42 inside the hairline. */
   boxContent: {
     position: "absolute",
     left: 0,
     right: 0,
     bottom: 0,
-    paddingTop: 9.5,
-    paddingBottom: 9.5,
-    paddingLeft: 16,
+    paddingTop: 7.5,
+    paddingBottom: 7.5,
+    paddingLeft: 12,
     paddingRight: 7,
   },
   inputLine: {
@@ -655,7 +659,7 @@ const styles = StyleSheet.create({
     maxHeight: 19 * 4 + 8,
     textAlignVertical: "center",
   },
-  /** Centred on the last line (27): 32 inside the box's 46 leaves 7 a side,
+  /** Centred on the last line (27): 32 inside the box's 42 leaves 5 a side,
    *  and the negative margins keep it from making a one-line box taller. */
   sendButton: {
     width: 32,
@@ -667,12 +671,26 @@ const styles = StyleSheet.create({
   },
   keyOff: { opacity: 0.4 },
   inputResting: { maxHeight: 19 + 8 },
-  // Bare glyphs on the picture, like every other control over media.
+  // Owner 12-18: the live row's buttons are 44 round dark keys with a
+  // hairline, matching the message box beside them (the flowing chat look).
   circle: {
     width: CIRCLE_W,
     height: BAR_SIZE,
     alignItems: "center",
     justifyContent: "center",
+  },
+  // The fill sits on an inner view: Pressable fills get repainted by the
+  // control tone pass (libs/jsx/controls.js).
+  circleFill: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: BAR_SIZE / 2,
+    borderWidth: 1,
+    borderColor: CHROME_HAIRLINE,
+    backgroundColor: "rgba(15,15,18,0.7)",
   },
   gifLabel: { color: "#fff", fontSize: 12, fontWeight: "800" },
   /**
