@@ -62,6 +62,7 @@ import { usePostStats } from "../components/Post/stats/PostStatsSheet";
 import { GlowTabs } from "../components/ui/GlowTabs";
 import { setPostStartTime } from "../libs/post-start-time";
 import { Image } from "expo-image";
+import { fractionOwnership } from "../libs/fractionOwnership";
 import { getTokenHolders } from "../libs/token-holders";
 import CollectorPanel, { useEditionSupply } from "../components/Collect/CollectorPanel";
 import type { EditionChoice } from "../services/nft.service";
@@ -176,7 +177,7 @@ export default function PostInfoScreen() {
   const { data: listings = [] } = useFractionListings(isMinted ? tokenId : undefined);
   const { data: myBalance } = useFractionBalance(isMinted ? tokenId : undefined, chainId);
   // Read from the chain, so cached for five minutes like web.
-  const { data: holders = [], isLoading: loadingHolders } = useQuery({
+  const { data: holderRows = [], isLoading: loadingHolders } = useQuery({
     queryKey: ["token-holders", tokenId, chainId],
     enabled: isMinted && tokenId != null,
     staleTime: 5 * 60_000,
@@ -189,6 +190,7 @@ export default function PostInfoScreen() {
         new Promise<never>((_, reject) => setTimeout(() => reject(new Error("holders timeout")), 10_000)),
       ]),
   });
+  const { holders } = fractionOwnership(holderRows, editionSupply);
 
   const viewer = (user?.address || user?.walletAddress || "").toLowerCase();
   const minter = String(post?.minter || "");
@@ -564,9 +566,7 @@ export default function PostInfoScreen() {
               // nothing about who owns it, so no "creator owns 100%" row here.
               <Text style={styles.muted}>{t("postInfo.ownersUnavailable")}</Text>
             ) : (
-              holders
-                .filter((h) => !!h.address)
-                .map((h, i) => (
+              holders.map((h, i) => (
                   <View key={h.address} style={styles.holderRow}>
                     {MEDALS[i + 1] ? (
                       <Image source={MEDALS[i + 1]} style={styles.medal} contentFit="contain" />
