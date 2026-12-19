@@ -11,7 +11,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PostReaction } from "../libs/reactions";
-import { applyReactionDelta, isPositiveReaction, reactionForTap } from "../libs/reactions";
+import { applyReactionDelta, heldReaction, isPositiveReaction, reactionForTap, settledReaction } from "../libs/reactions";
 import {
   applyEngagement,
   engagementKeyOf,
@@ -65,7 +65,9 @@ export function useLivePostReactions({ tokenId, userAddress, requireAuth, onErro
       const run = () => {
         if (inFlightRef.current) return;
         inFlightRef.current = true;
-        const { isLiked, isDisliked, likeCount, dislikeCount, myReaction, reactionCounts } = engagement;
+        const { isLiked, isDisliked, likeCount, dislikeCount, reactionCounts } = engagement;
+        // An old boolean-only like still counts as held (see heldReaction).
+        const myReaction = heldReaction(engagement.myReaction, isLiked, isDisliked);
         const isRemoving = myReaction === reaction;
         const next: PostReaction | null = isRemoving ? null : reaction;
         const wasPositive = myReaction ? isPositiveReaction(myReaction) : false;
@@ -90,7 +92,7 @@ export function useLivePostReactions({ tokenId, userAddress, requireAuth, onErro
         });
         const rollback = (error?: unknown) => {
           if (error instanceof SessionExpiredError) return;
-          revertEngagement(engagementKey, { isLiked, isDisliked, myReaction, likeCount, dislikeCount, reactionCounts });
+          revertEngagement(engagementKey, { isLiked, isDisliked, myReaction: engagement.myReaction, likeCount, dislikeCount, reactionCounts });
           createLogger('PostReaction').error('Failed to update reaction', { tokenId, reaction },
             error instanceof Error ? error : String((error as any)?.error || 'Unsuccessful response'));
           onError?.();
@@ -101,7 +103,26 @@ export function useLivePostReactions({ tokenId, userAddress, requireAuth, onErro
             : reactToNFT({ streamTokenId: tokenId, reaction });
         request
           .then((res: any) => {
-            if (isFailedResponse(res)) rollback(res);
+            if (isFailedResponse(res)) { rollback(res); return; }
+            // The server toggled the other way: show what it holds.
+            const truth = settledReaction(res, reaction);
+            if (truth === undefined || truth === next) return;
+            const truthPositive = truth ? isPositiveReaction(truth) : false;
+            const truthNegative = truth ? !truthPositive : false;
+            let likes = likeCount;
+            let dislikes = dislikeCount;
+            if (wasPositive && !truthPositive) likes = Math.max(0, likes - voteWeight);
+            if (!wasPositive && truthPositive) likes += voteWeight;
+            if (wasNegative && !truthNegative) dislikes = Math.max(0, dislikes - 1);
+            if (!wasNegative && truthNegative) dislikes += 1;
+            applyEngagement(engagementKey, {
+              isLiked: truthPositive,
+              isDisliked: truthNegative,
+              myReaction: truth,
+              likeCount: likes,
+              dislikeCount: dislikes,
+              reactionCounts: applyReactionDelta(reactionCounts, myReaction, truth, voteWeight),
+            });
           })
           .catch(rollback)
           .finally(() => {
@@ -116,8 +137,8 @@ export function useLivePostReactions({ tokenId, userAddress, requireAuth, onErro
 
   /** A thumb tap casts whichever reaction the thumb is wearing — see FeedCard. */
   const toggle = useCallback(
-    (positive: boolean) => react(reactionForTap(positive, engagement.myReaction, engagement.reactionCounts)),
-    [react, engagement.myReaction, engagement.reactionCounts],
+    (positive: boolean) => react(reactionForTap(positive, heldReaction(engagement.myReaction, engagement.isLiked, engagement.isDisliked), engagement.reactionCounts)),
+    [react, engagement.myReaction, engagement.isLiked, engagement.isDisliked, engagement.reactionCounts],
   );
 
   // The post itself and its overlay key ride along for the share sheet, which

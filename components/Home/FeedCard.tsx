@@ -185,8 +185,10 @@ import { useStreamAccessInfo } from "../../libs/validators.util";
 import { voteOnNFT, reactToNFT, getPpvSalesCount, getNFT } from "../../services/nft.service";
 import {
   applyReactionDelta,
+  heldReaction,
   isPositiveReaction,
   reactionForTap,
+  settledReaction,
   type PostReaction,
 } from "../../libs/reactions";
 import { savePost } from "../../services/feed.service";
@@ -284,7 +286,16 @@ const NO_CATEGORIES: string[] = [];
 // Votes in flight, per post. Shared by every mounted card for that post, so
 // the lists HomeScreen keeps over the same posts cannot send two at once, and
 // a vote still out on one post never blocks a tap on the next.
-const votesInFlight = new Set<string>();
+// Post key -> when its vote went out. A request that never settles (a body
+// that stalls after the headers, a token refresh that never returns) must not
+// leave the heart dead for the rest of the session, so a lock older than the
+// request ceiling no longer blocks a tap.
+const votesInFlight = new Map<string, number>();
+const VOTE_LOCK_MS = 25_000;
+const voteLocked = (key: string) => {
+  const at = votesInFlight.get(key);
+  return at != null && Date.now() - at < VOTE_LOCK_MS;
+};
 
 export function resolveContentType(item: UnifiedFeedItem): PostContentType {
   if (item.postType === "live") return "live";
@@ -1333,16 +1344,17 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     // One vote at a time: a double-tap otherwise reads the same stale
     // myReaction twice and fires two toggles that cancel server-side, leaving
     // the overlay asserting a reaction the server no longer holds.
-    if (votesInFlight.has(engagementKey)) return;
+    if (voteLocked(engagementKey)) return;
     requireAuth?.(() => {
       // Auth can defer callbacks; recheck when the authorized action runs.
-      if (votesInFlight.has(engagementKey)) return;
-      votesInFlight.add(engagementKey);
+      if (voteLocked(engagementKey)) return;
+      const lockedAt = Date.now();
+      votesInFlight.set(engagementKey, lockedAt);
       const wasLiked = liked;
       const wasDisliked = disliked;
       const wasLikeCount = likeCount;
       const wasDislikeCount = dislikeCount;
-      const wasReaction = myReaction;
+      const wasReaction = heldReaction(myReaction, liked, disliked);
       const wasCounts = reactionCounts;
 
       const isRemoving = wasReaction === reaction;
@@ -1357,21 +1369,23 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       // weight because the server answers with the weight it actually applied,
       // and that can differ from the one guessed here — the cached account row
       // can be a beat behind the one the API priced from.
-      const countsAt = (weight: number) => {
+      const countsAt = (weight: number, target: PostReaction | null = next) => {
+        const targetPositive = target ? isPositiveReaction(target) : false;
+        const targetNegative = target ? !targetPositive : false;
         let nextLikeCount = wasLikeCount;
         let nextDislikeCount = wasDislikeCount;
-        if (wasPositive && !nextPositive) nextLikeCount = Math.max(0, nextLikeCount - weight);
-        if (!wasPositive && nextPositive) nextLikeCount += weight;
+        if (wasPositive && !targetPositive) nextLikeCount = Math.max(0, nextLikeCount - weight);
+        if (!wasPositive && targetPositive) nextLikeCount += weight;
         // A dislike always shows as one, whatever badge cast it.
-        if (wasNegative && !nextNegative) nextDislikeCount = Math.max(0, nextDislikeCount - 1);
-        if (!wasNegative && nextNegative) nextDislikeCount += 1;
+        if (wasNegative && !targetNegative) nextDislikeCount = Math.max(0, nextDislikeCount - 1);
+        if (!wasNegative && targetNegative) nextDislikeCount += 1;
         return {
-          isLiked: nextPositive,
-          isDisliked: nextNegative,
-          myReaction: next,
+          isLiked: targetPositive,
+          isDisliked: targetNegative,
+          myReaction: target,
           likeCount: nextLikeCount,
           dislikeCount: nextDislikeCount,
-          reactionCounts: applyReactionDelta(wasCounts, wasReaction, next, weight),
+          reactionCounts: applyReactionDelta(wasCounts, wasReaction, target, weight),
         };
       };
 
@@ -1425,14 +1439,26 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           // until then. An API that does not send one is left alone rather
           // than settled to 1: absent means "older build", not "counted once".
           const raw = res?.weight ?? res?.result?.weight;
-          if (typeof raw === "number") {
-            const applied = appliedEngagementWeight(raw);
-            if (applied !== voteWeight) applyEngagement(engagementKey, countsAt(applied));
+          const applied = typeof raw === "number" ? appliedEngagementWeight(raw) : voteWeight;
+          // Settle on what the server now holds, too. If this card was a beat
+          // behind (a like cast on another screen, an old boolean-only row),
+          // the toggle lands the other way round server-side; showing the
+          // optimistic guess would leave the heart lying until a refetch.
+          const truth = settledReaction(res, reaction);
+          const target = truth === undefined ? next : truth;
+          if (applied !== voteWeight || target !== next) {
+            applyEngagement(engagementKey, countsAt(applied, target));
+            if (target !== next) {
+              const targetNegative = target ? !isPositiveReaction(target) : false;
+              if (targetNegative && !nextNegative) hideDislikedPost(tokenId);
+              else if (!targetNegative && nextNegative) restoreDislikedPost(tokenId);
+            }
           }
         })
         .catch(rollback)
         .finally(() => {
-          votesInFlight.delete(engagementKey);
+          // Only our own lock: a stale one may already have been replaced.
+          if (votesInFlight.get(engagementKey) === lockedAt) votesInFlight.delete(engagementKey);
         });
     });
   }, [tokenId, liked, disliked, likeCount, dislikeCount, myReaction, reactionCounts, engagementKey, userAddress, requireAuth, voteWeight, isCurrentlyLive, liveReactionStreamId, isReactionSocketConnected, emitLiveReaction, setSelfLiveReaction]);
@@ -1445,18 +1471,18 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
    * same way it clears a 👍, instead of downgrading it to a plain like.
    */
   const togglePolarity = useCallback((positive: boolean) => {
-    handleReaction(reactionForTap(positive, myReaction, reactionCounts));
-  }, [handleReaction, myReaction, reactionCounts]);
+    handleReaction(reactionForTap(positive, heldReaction(myReaction, liked, disliked), reactionCounts));
+  }, [handleReaction, myReaction, liked, disliked, reactionCounts]);
 
   const handleLikePress = useCallback(() => togglePolarity(true), [togglePolarity]);
   const handleVideoTapReaction = useCallback((reaction: PostReaction) => {
     // Media gestures only add or upgrade; they never toggle an existing vote
     // off when a deliberate play/pause tap happens to become a double tap.
     // Only the triple tap's love replaces a positive reaction you already hold.
-    if (myReaction === reaction) return;
+    if (heldReaction(myReaction, liked, disliked) === reaction) return;
     if (reaction !== "love" && liked) return;
     handleReaction(reaction);
-  }, [handleReaction, liked, myReaction]);
+  }, [handleReaction, liked, disliked, myReaction]);
 
   const handleSavePress = useCallback(() => {
     requireAuth?.(() => {
