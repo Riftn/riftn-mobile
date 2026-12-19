@@ -4437,6 +4437,15 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   const resnapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const commentsVisibleRef = useRef(commentsVisible);
   commentsVisibleRef.current = commentsVisible;
+
+  React.useLayoutEffect(() => {
+    pagerPhase.current = "idle";
+    stopPeek();
+    cancelFooterReturn();
+    if (resnapTimer.current) clearTimeout(resnapTimer.current);
+    openingResnapHeight.current = 0;
+  }, [containerHeight, stopPeek, cancelFooterReturn]);
+
   const resnapPager = useCallback(() => {
     if (resnapTimer.current) clearTimeout(resnapTimer.current);
     resnapTimer.current = setTimeout(() => {
