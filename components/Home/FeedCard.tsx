@@ -2634,6 +2634,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           recipientName={displayName}
           tipContext="content"
           paymentChainId={chainId}
+          giftTiers={isLive && isCurrentlyLive}
         />
       ) : null}
 

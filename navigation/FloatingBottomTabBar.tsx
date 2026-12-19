@@ -202,6 +202,7 @@ const SCROLL_NAV_ITEMS: ScrollNavItem[] = [
   { icon: "IdCard", labelKey: "screens.accounts", screen: ScreenNames.Accounts },
   { icon: "Target", labelKey: "screens.work", screen: ScreenNames.Work },
   { icon: "Handshake", labelKey: "nav.affiliate", screen: ScreenNames.Affiliate },
+  { icon: "Megaphone", labelKey: "ads.advertiseTitle", screen: ScreenNames.Advertise },
   { icon: "Megaphone", labelKey: "nav.ads", screen: ScreenNames.Ads },
 ];
 
@@ -234,6 +235,7 @@ export const DEFAULT_BAR_IDS = BAR_ENTRIES.map((entry) => entry.id);
 
 // DHB-unlock surfaces the App Store build leaves out — see config/storefront.
 const STOREFRONT_HIDDEN_SCREENS = new Set([
+  ScreenNames.Advertise,
   // Third-party broadcasts and downloads from other platforms (App Store 5.2).
   ScreenNames.TV,
   ScreenNames.Converter,
