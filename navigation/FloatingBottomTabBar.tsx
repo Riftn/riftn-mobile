@@ -698,7 +698,7 @@ const BarSlot = memo(function BarSlot({
  * swipe puts it away there, and the strip that brings a put-away bar back is
  * left out so it can never take a tap meant for the player above it.
  */
-const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean; docked?: boolean; overKeys?: boolean }> = ({ state, navigation, noEntrance = false, docked = false, overKeys = false }) => {
+const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean; docked?: boolean; overKeys?: boolean; keysLift?: number }> = ({ state, navigation, noEntrance = false, docked = false, overKeys = false, keysLift }) => {
   usePerfProbe("TabBar");
   const { t } = useTranslation();
   const { t: _copyNav } = _useCopy();
@@ -961,7 +961,8 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   const bottomEdgeFree = useBottomEdgeFree();
   // overKeys: a page that runs under the system keys by itself (a visited
   // profile) lifts the bar the same way, whatever screen is focused.
-  const lift = bottomEdgeFree || overKeys ? insets.bottom : 0;
+  // keysLift: the page measured how far below the keys' top it ends.
+  const lift = overKeys && keysLift !== undefined ? keysLift : bottomEdgeFree || overKeys ? insets.bottom : 0;
   const TAB_BAR_SLIDE = 110 + lift; // distance to push off-screen (matches web's 110%)
 
   // Mirror header hide: slide tab bar down when header hides.
