@@ -3,6 +3,7 @@ import { Text, type StyleProp, type TextStyle } from "react-native";
 import { tokenizeChatText } from "../../libs/chat-links";
 import { openExternalLink } from "../../libs/links.utils";
 import { expandEmojiTokens } from "./EmojiText";
+import { EnsNameText } from "./EnsNameText";
 
 interface LinkedTextProps {
   /** The message text. */
@@ -43,7 +44,9 @@ const LinkedText: React.FC<LinkedTextProps> = ({ text, className, onLongPress, f
   // one; one pass over the whole line so a **bold** run can hold a link.
   const content = useMemo(() => {
     const parts: React.ReactNode[] = tokens.map((token, index) =>
-      token.type === "link" ? (
+      token.type === "link" && token.ens ? (
+        <EnsNameText key={`ens-${index}`} name={token.ens} onLongPress={onLongPress} />
+      ) : token.type === "link" ? (
         <Text
           key={`link-${index}`}
           className="underline"

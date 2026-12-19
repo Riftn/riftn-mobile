@@ -44,7 +44,8 @@ function ChatCardComponent({
   checked?: boolean;
   testID?: string;
 }) {
-  const { isMinimal } = useAppTheme();
+  const { isMinimal, theme, skin } = useAppTheme();
+  const winterCard = theme === "winter" && skin?.card;
   const accent = useChatCardAccent();
   const { messagesPills } = useAppPrefs();
   // Colourful: each chat is its own rounded glowing card (karincatraders' mocks).
@@ -55,9 +56,11 @@ function ChatCardComponent({
   // The clean list (2026-11-24, phones): no card, a hairline that starts
   // where the text does, and a small dot on the left edge for something new.
   return (
-    <View style={[styles.row, checked && { backgroundColor: "rgba(255,255,255,0.06)" }]} testID={testID}>
+    <View style={[styles.row, winterCard, checked && (winterCard
+      ? { borderColor: accent, borderTopColor: accent }
+      : { backgroundColor: "rgba(255,255,255,0.06)" })]} testID={testID}>
       {children}
-      <View pointerEvents="none" style={[styles.line, isMinimal && { backgroundColor: MINIMAL_HAIRLINE }]} />
+      {!winterCard && <View pointerEvents="none" style={[styles.line, isMinimal && { backgroundColor: MINIMAL_HAIRLINE }]} />}
       {unread ? (
         <View pointerEvents="none" testID="chat-card-unread" style={[styles.dot, { backgroundColor: accent }]} />
       ) : null}
@@ -71,7 +74,8 @@ export type ChatListTab = "all" | "unread" | "groups" | "requests";
 
 /** The clean list runs edge to edge with no gap; each row carries its own 16px inset. */
 export function useChatListSpacing(): { gap: number; inset: number } {
-  return { gap: 0, inset: 0 };
+  const { theme } = useAppTheme();
+  return theme === "winter" ? { gap: 10, inset: 12 } : { gap: 0, inset: 0 };
 }
 
 const styles = StyleSheet.create({

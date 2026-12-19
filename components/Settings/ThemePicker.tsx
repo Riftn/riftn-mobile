@@ -259,10 +259,10 @@ export const ThemeSample: React.FC<{
 };
 
 const setupThemes = APP_THEMES.filter(value => !isBuildingTheme(value));
-const families: AppThemeName[] = ['scroller', 'system', 'immersive'];
-const systemStyles: AppThemeName[] = [
+const families: AppThemeName[] = ['scroller', 'system', 'immersive', 'colourful'];
+const legacyStyles: AppThemeName[] = [
   'system', 'minimal', 'war', 'osaka', 'island', 'jungle', 'glass', 'winter',
-  'cosmic', 'hazy', 'swarms', 'lavalamp', 'hacker', 'horror', 'colourful',
+  'cosmic', 'hazy', 'swarms', 'lavalamp', 'hacker', 'horror',
 ];
 
 export function baseChoice(choice: AppThemeName): AppThemeName {
@@ -305,11 +305,16 @@ const ThemePicker: React.FC<{ appearance?: boolean }> = ({ appearance = false })
   const { theme, themeChoice, setTheme, colors } = useAppTheme();
   const ring = theme === 'scroller' ? colors.accent : RING[theme] ?? '#ffffff';
   const base = baseChoice(themeChoice);
-  const family = base === 'scroller' || base === 'immersive' ? base : 'system';
+  const family = base === 'immersive' || base === 'scroller' || base === 'colourful' ? base : 'system';
   const [lastStyle, remember] = useState<AppThemeName>('system');
   const [width, setWidth] = useState(0);
   const [position, setPosition] = useState<{ value: AppThemeName; x: number; size: number }>();
+  const familyRow = useRef<ScrollView>(null);
   const styles = useRef<ScrollView>(null);
+  useEffect(() => {
+    if (family === 'colourful') familyRow.current?.scrollToEnd({ animated: false });
+    if (family === 'scroller') familyRow.current?.scrollTo({ x: 0, animated: false });
+  }, [family]);
   const light = isLightChoice(themeChoice);
   useEffect(() => {
     if (family === 'system' && choices.includes(base)) remember(base);
@@ -322,14 +327,18 @@ const ThemePicker: React.FC<{ appearance?: boolean }> = ({ appearance = false })
 
   return (
     <View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -BENTO_PAD }}
+      <ScrollView horizontal ref={familyRow} showsHorizontalScrollIndicator={false}
+        onContentSizeChange={() => {
+          if (family === 'colourful') familyRow.current?.scrollToEnd({ animated: false });
+        }}
+        style={{ marginHorizontal: -BENTO_PAD }}
         contentContainerStyle={{ gap: GAP, paddingHorizontal: BENTO_PAD, paddingBottom: 8 }}>
         {families.filter(key => choices.includes(key)).map(key => {
           const style = key === 'system' && choices.includes(lastStyle) ? lastStyle : key;
           const value = family === key && choices.includes(themeChoice) ? themeChoice : withTone(style, light);
           return (
             <ThemeSample key={value} value={value}
-              label={key === 'scroller' ? SCROLLER_NAME : t(`settings.${key}`)}
+              label={key === 'system' ? 'Legacy' : key === 'scroller' ? SCROLLER_NAME : t(`settings.${key}`)}
               active={family === key} ring={ring} onPress={() => setTheme(value)} />
           );
         })}
@@ -338,7 +347,7 @@ const ThemePicker: React.FC<{ appearance?: boolean }> = ({ appearance = false })
         <ScrollView horizontal ref={styles} showsHorizontalScrollIndicator={false}
           onLayout={e => setWidth(e.nativeEvent.layout.width)}
           contentContainerStyle={{ gap: 6, paddingVertical: 6 }}>
-          {systemStyles.filter(value => choices.includes(value)).map(value => (
+          {legacyStyles.filter(value => choices.includes(value)).map(value => (
             <View key={value} onLayout={e => {
               if (value !== base) return;
               const { x, width: size } = e.nativeEvent.layout;

@@ -1,6 +1,7 @@
 import React from "react";
 import { View, StyleSheet, ViewStyle } from "react-native";
 import { useAppTheme } from '../../context/ThemeContext';
+import { LIGHT_PAGE_FILL } from '../../theme/colors';
 import { MINIMAL_HAIRLINE } from '../../theme/minimal';
 import { GRAIN } from '../../theme/skins';
 import { Image } from 'expo-image';
@@ -24,13 +25,13 @@ const LiquidGlass: React.FC<LiquidGlassProps> = ({
   className = "",
   style,
 }) => {
-  const { skin, isMinimal } = useAppTheme();
+  const { skin, isMinimal, isLight } = useAppTheme();
   const material = skin ? {
     backgroundColor: skin.card.backgroundColor,
     borderWidth: skin.card.borderWidth,
     borderColor: skin.card.borderColor,
     borderTopColor: skin.card.borderTopColor,
-  } : isMinimal ? { backgroundColor: '#000', borderWidth: 1, borderColor: MINIMAL_HAIRLINE } : undefined;
+  } : isMinimal ? { backgroundColor: isLight ? LIGHT_PAGE_FILL : '#000', borderWidth: 1, borderColor: MINIMAL_HAIRLINE } : undefined;
   return (
   <View className={`overflow-hidden ${className}`} style={[style, material]}>
     {!material ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: SURFACE }]} /> : null}

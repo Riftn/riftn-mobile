@@ -175,7 +175,7 @@ export function GhostPopup({ onClose }: { onClose: () => void }) {
               <ThemeSample
                 key={value}
                 value={value}
-                label={t(`settings.${value}`)}
+                label={value === "system" ? "Legacy" : t(`settings.${value}`)}
                 active={themeChoice === value}
                 ring="#ce2030"
                 onPress={() => { setTheme(value); close(); }}
