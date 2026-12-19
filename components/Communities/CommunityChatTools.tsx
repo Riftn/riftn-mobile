@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { tools, saveKinds, CHAT_LIMIT } from "../../libs/community-tools";
 import { useCommunityTools, type ChatToolsProps } from "../../libs/use-community-tools";
 
@@ -14,14 +14,14 @@ function Action({ label, perform, disabled = false }: { label: string; perform: 
 
 export default function CommunityChatTools(props: ChatToolsProps) {
   const action = useCommunityTools(props);
-  const { copy, open } = action;
+  const { copy, open, extra } = action;
   const [detail, setDetail] = useState<number | null>(null);
   return (
     <View style={styles.box}>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }}
         onPress={action.toggle} style={styles.header}>
         <Text style={styles.label}>{copy.tools} {open ? "−" : "+"}</Text>
-        <Text style={styles.hint}>{props.draft.length}/{CHAT_LIMIT}</Text>
+        <Text numberOfLines={1} style={styles.hint}>{!open && action.sprint ? action.sprint : props.draft.length + "/" + CHAT_LIMIT}</Text>
       </Pressable>
       {open && (
         <ScrollView style={styles.panel} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
@@ -30,9 +30,23 @@ export default function CommunityChatTools(props: ChatToolsProps) {
               <Action key={tool} label={copy[tool]} disabled={tool === "clean" && !action.canClean}
                 perform={() => action.apply(tool)} />
             ))}
+            <Action label={extra.games} perform={action.games} />
+            <Action label={extra.times} perform={action.times} />
+            {action.tasks > 0 && <Action label={extra.tasks + " · " + action.tasks} perform={action.list} />}
             {action.undo && <Action label={copy.undo} perform={action.undo} />}
           </View>
           <Text accessibilityLiveRegion="polite" style={styles.hint}>{action.error || copy.hint}</Text>
+          <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: props.cleanOnSend }}
+            onPress={props.toggleCleaning} style={styles.button}>
+            <Text style={styles.label}>{props.cleanOnSend ? "☑ " : "☐ "}{extra.privacy}</Text>
+          </Pressable>
+          <View style={styles.row}>
+            <Text style={styles.label}>{extra.sprint}</Text>
+            {action.sprint ? <>
+              <Text style={styles.label}>{action.sprint}</Text>
+              <Action label={extra.stop} perform={action.stop} />
+            </> : [5, 15, 25].map(minutes => <Action key={minutes} label={minutes + "′"} perform={() => action.begin(minutes)} />)}
+          </View>
           <Text style={styles.hint}>{copy.local} · {action.lines.length}/50</Text>
           <View style={styles.row}>
             {saveKinds.map(kind => (
@@ -40,7 +54,10 @@ export default function CommunityChatTools(props: ChatToolsProps) {
                 perform={() => { setDetail(null); action.save(kind); }} />
             ))}
           </View>
-          {action.lines.map((line, i) => (
+          {action.lines.length > 1 && <TextInput value={action.query} accessibilityLabel={extra.find}
+            placeholder={extra.find} placeholderTextColor="#A1A1AA" style={[styles.button, styles.label]}
+            onChangeText={value => { setDetail(null); action.setQuery(value); }} />}
+          {action.matches.map(({ line, i }) => (
             <View key={i} style={styles.row}>
               {line.kind === "task" && (
                 <Pressable accessibilityRole="checkbox" accessibilityLabel={line.value}
