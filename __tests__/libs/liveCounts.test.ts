@@ -1,7 +1,7 @@
-import { clearAllEngagement } from "../../libs/engagementCache";
+import { clearAllEngagement, engagementGeneration } from "../../libs/engagementCache";
 import { __resetScrollActivityForTests, LIST_QUIET_MS, setFeedScrolling } from "../../libs/scrollActivity";
 import { QueryClient } from "@tanstack/react-query";
-import { mergeLiveCounts } from "../../libs/liveCounts";
+import { cacheConfirmedReaction, mergeLiveCounts } from "../../libs/liveCounts";
 
 /**
  * The head poll's second job. Three properties have to hold or it does more
@@ -208,4 +208,37 @@ describe("mergeLiveCounts on the boosted post", () => {
 
     expect(queryClient.getQueryData(key)).toBe(data);
   });
+});
+
+it("keeps a confirmed unlike across Shorts and boosts without refreshing either query", () => {
+  const client = new QueryClient();
+  const shorts = ["home-shorts", {}];
+  const boost = ["boosted-post", "7"];
+  const row = { tokenId: 7, isLiked: true, myReaction: "love", likes: 5, totalVotes: { for: 5, against: 1 }, views: 9 };
+  const other = { tokenId: 8, isLiked: true };
+  client.setQueryData(shorts, feed([row, other]), { updatedAt: 123 });
+  client.setQueryData(boost, { result: row }, { updatedAt: 456 });
+  cacheConfirmedReaction(client, "7", {
+    isLiked: false, isDisliked: false, myReaction: null, likeCount: 3, dislikeCount: 1,
+    reactionCounts: { like: 3, dislike: 1 },
+  }, engagementGeneration());
+  const expected = { isLiked: false, myReaction: null, likes: 3, totalVotes: { for: 3, against: 1 }, views: 9 };
+  expect(rowsIn(client, shorts)[0]).toMatchObject(expected);
+  expect(rowsIn(client, shorts)[1]).toBe(other);
+  expect(client.getQueryData(boost)).toMatchObject({ result: expected });
+  expect(client.getQueryState(shorts)?.dataUpdatedAt).toBe(123);
+  expect(client.getQueryState(boost)?.dataUpdatedAt).toBe(456);
+});
+
+it("ignores a vote that finished after changing accounts", () => {
+  const client = new QueryClient();
+  const previous = engagementGeneration();
+  clearAllEngagement();
+  const current = feed([{ tokenId: 7, isLiked: false }]);
+  client.setQueryData(KEY, current);
+  cacheConfirmedReaction(client, "7", {
+    isLiked: true, isDisliked: false, myReaction: "like", likeCount: 1, dislikeCount: 0,
+    reactionCounts: { like: 1 },
+  }, previous);
+  expect(client.getQueryData(KEY)).toBe(current);
 });

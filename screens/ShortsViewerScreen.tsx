@@ -178,7 +178,9 @@ import {
 import { doubleTapReaction, type TapBurstReaction } from "../libs/tap-reaction-layer";
 import { ReactionEmoji } from "../components/Home/ReactionEmoji";
 import { ThumbNodIf } from "../components/Home/ThumbNod";
+import { cacheConfirmedReaction } from "../libs/liveCounts";
 import {
+  engagementGeneration,
   applyEngagement,
   engagementKeyOf,
   isFailedResponse,
@@ -208,7 +210,7 @@ import { profileFeedParams } from "../libs/profileFeedOrigin";
 import { canOpenPostVideoViewer } from "../navigation/postVideoViewerParams";
 import type { UnifiedFeedItem } from "../services/feed.unified.service";
 import { ScreenNames } from "../navigation/ScreenNames";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getLiveVideos } from "../services/live.service";
 import { interleaveLive, isLiveSlide, isVerticalFeedLive, LIVE_SLIDE_EVERY, LIVE_SLIDE_MAX, toLiveSlide } from "../libs/live-shorts";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../libs/blocked-authors";
@@ -1673,6 +1675,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
    * `reactionCounts`. See components/Home/FeedCard.tsx for the full reasoning.
    */
   const voteInFlightRef = useRef(false);
+  const queryClient = useQueryClient();
   const handleReaction = useCallback((reaction: PostReaction) => {
     if (tokenId == null) return;
     // One vote at a time — same double-tap guard as FeedCard.
@@ -1681,6 +1684,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
       // Auth can defer callbacks; recheck when the authorized action runs.
       if (voteInFlightRef.current) return;
       voteInFlightRef.current = true;
+      const generation = engagementGeneration();
       const wasLiked = liked;
       const wasDisliked = disliked;
       const wasReaction = heldReaction(myReaction, liked, disliked);
@@ -1724,6 +1728,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
       else if (wasNegative && !nextNegative) restoreDislikedPost(tokenId);
 
       const rollback = () => {
+        if (generation !== engagementGeneration()) return;
         if (nextNegative && !wasNegative) restoreDislikedPost(tokenId);
         else if (wasNegative && !nextNegative) hideDislikedPost(tokenId);
         // Restore only the fields this handler owns, so a concurrent save or
@@ -1748,6 +1753,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
       // alone would record a failed vote as successful.
       request
         .then((res: any) => {
+          if (generation !== engagementGeneration()) return;
           if (isFailedResponse(res)) {
             rollback();
             return;
@@ -1759,14 +1765,16 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
           // And on what the server now holds (see FeedCard).
           const truth = settledReaction(res, reaction);
           const target = truth === undefined ? next : truth;
-          if (applied !== voteWeight || target !== next) applyEngagement(engagementKey, countsAt(applied, target));
+          const confirmed = countsAt(applied, target);
+          cacheConfirmedReaction(queryClient, engagementKey, confirmed, generation);
+          if (applied !== voteWeight || target !== next) applyEngagement(engagementKey, confirmed);
         })
         .catch(rollback)
         .finally(() => {
           voteInFlightRef.current = false;
         });
     });
-  }, [liked, disliked, myReaction, reactionCounts, likeCount, dislikeCount, engagementKey, tokenId, userAddress, requireAuth, voteWeight]);
+  }, [queryClient, liked, disliked, myReaction, reactionCounts, likeCount, dislikeCount, engagementKey, tokenId, userAddress, requireAuth, voteWeight]);
 
   /**
    * Tapping a thumb casts whichever reaction it is WEARING — a short leading

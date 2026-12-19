@@ -172,7 +172,9 @@ import {
   useTrackPostLinkCopy,
 } from "../../libs/link-copy-count";
 import { sharePostAsImage } from "../../libs/shareImage";
+import { cacheConfirmedReaction } from "../../libs/liveCounts";
 import {
+  engagementGeneration,
   applyEngagement,
   revertEngagement,
   engagementKeyOf,
@@ -1314,6 +1316,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     translateImage(imageUrl);
   }, [galleryImages, translateImage, setShowImgTranslationSheet]);
 
+  const queryClient = useQueryClient();
+
   /**
    * Cast, switch or toggle off a reaction.
    *
@@ -1350,6 +1354,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       if (voteLocked(engagementKey)) return;
       const lockedAt = Date.now();
       votesInFlight.set(engagementKey, lockedAt);
+      const generation = engagementGeneration();
       const wasLiked = liked;
       const wasDisliked = disliked;
       const wasLikeCount = likeCount;
@@ -1397,6 +1402,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       else if (wasNegative && !nextNegative) restoreDislikedPost(tokenId);
 
       const rollback = (error?: unknown) => {
+        if (generation !== engagementGeneration() || votesInFlight.get(engagementKey) !== lockedAt) return;
         // Session invalidation already cleared account-specific overlays.
         // Restoring the old vote here would paint the signed-out feed with it.
         if (error instanceof SessionExpiredError) return;
@@ -1429,6 +1435,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         // (libs/api.client.ts only throws on !response.ok), so `.catch` alone
         // would record a failed vote as successful and then share it.
         .then((res: any) => {
+          if (generation !== engagementGeneration() || votesInFlight.get(engagementKey) !== lockedAt) return;
           if (isFailedResponse(res)) {
             rollback(res);
             return;
@@ -1446,8 +1453,10 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           // optimistic guess would leave the heart lying until a refetch.
           const truth = settledReaction(res, reaction);
           const target = truth === undefined ? next : truth;
+          const confirmed = countsAt(applied, target);
+          cacheConfirmedReaction(queryClient, engagementKey, confirmed, generation);
           if (applied !== voteWeight || target !== next) {
-            applyEngagement(engagementKey, countsAt(applied, target));
+            applyEngagement(engagementKey, confirmed);
             if (target !== next) {
               const targetNegative = target ? !isPositiveReaction(target) : false;
               if (targetNegative && !nextNegative) hideDislikedPost(tokenId);
@@ -1461,7 +1470,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           if (votesInFlight.get(engagementKey) === lockedAt) votesInFlight.delete(engagementKey);
         });
     });
-  }, [tokenId, liked, disliked, likeCount, dislikeCount, myReaction, reactionCounts, engagementKey, userAddress, requireAuth, voteWeight, isCurrentlyLive, liveReactionStreamId, isReactionSocketConnected, emitLiveReaction, setSelfLiveReaction]);
+  }, [queryClient, tokenId, liked, disliked, likeCount, dislikeCount, myReaction, reactionCounts, engagementKey, userAddress, requireAuth, voteWeight, isCurrentlyLive, liveReactionStreamId, isReactionSocketConnected, emitLiveReaction, setSelfLiveReaction]);
 
   /**
    * Tapping a thumb casts whichever reaction it is WEARING: a card leading with
@@ -1593,7 +1602,6 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   }, [tokenId, onCommentPressProp, isLive, handleCardPress, setShowComments, splitComments, feedSplit]);
 
   // The sheet opens on release; its reads can start on touch-down.
-  const queryClient = useQueryClient();
   const handleCommentPressIn = useCallback(() => {
     if (onCommentPressProp || isLive || tokenId == null) return;
     warmCommentThread(queryClient, tokenId, userAddress || undefined);
