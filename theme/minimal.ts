@@ -6,7 +6,7 @@
  * Radii and near-black backgrounds are handled app-wide by libs/jsx/shape.js;
  * these are the parts that change layout, which only the screen can decide.
  */
-import { MINIMAL_HAIRLINE, MINIMAL_TAB_LINE } from './colors';
+import { MINIMAL_HAIRLINE, MINIMAL_TAB_LINE, isLightTone, LIGHT_PAGE_FILL } from './colors';
 
 export { MINIMAL_HAIRLINE, MINIMAL_TAB_LINE };
 
@@ -38,7 +38,7 @@ export const minimalFlat = {
  * -1 bottom margin covers the baseline beneath it, so the line breaks cleanly.
  */
 export const minimalTabStrip = {
-  backgroundColor: '#000',
+  get backgroundColor() { return isLightTone() ? LIGHT_PAGE_FILL : '#000'; },
   borderWidth: 0,
   borderBottomWidth: 1,
   borderBottomColor: MINIMAL_TAB_LINE,
@@ -51,7 +51,7 @@ export const minimalTab = {
 } as const;
 
 export const minimalTabActive = {
-  backgroundColor: '#000',
+  get backgroundColor() { return isLightTone() ? LIGHT_PAGE_FILL : '#000'; },
   borderTopWidth: 1,
   borderLeftWidth: 1,
   borderRightWidth: 1,

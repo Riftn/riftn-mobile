@@ -9,7 +9,7 @@ import {
   effectiveTheme,
   getThemeColors,
   setActiveTheme,
-  SYSTEM_LIGHT,
+  LIGHT_PAGE_FILL,
   SCROLLER_LIGHT,
   isLightChoice,
   type AppThemeName,
@@ -300,9 +300,9 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // colours here. `pageColors` is for what paints outside React: the status
   // bar, the window behind the app, the navigator's theme.
   const { themeHues, brandColors } = prefs;
-  // Scroller Light takes System's dark palette: Scroller's pure black is the
+  // Scroller and Minimal use the System base in light mode. Pure black is the
   // one value the colour pass keeps, so its pages would stay black.
-  const baseColors = getThemeColors(themeChoice === COLOURFUL ? COLOURFUL : isLight && theme === 'scroller' ? 'system' : theme);
+  const baseColors = getThemeColors(themeChoice === COLOURFUL ? COLOURFUL : isLight && (theme === 'scroller' || theme === 'minimal') ? 'system' : theme);
   const picked = theme === 'scroller' ? scrollerColor(themeHues.scroller).hex : null;
   // Labels on the accent take black or white from its brightness. Written
   // for the dark palette: in Scroller Light the colour pass and its accent
@@ -378,7 +378,7 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   setToneAccent(isLight && picked && !isMonoAccent(picked) ? picked : null);
   // Inline StyleSheet radii and near-black page fills (see libs/jsx/shape.js).
   // Set during render so the children rendered below this already see it.
-  if (theme === 'minimal') setThemePass(true, '#000');
+  if (theme === 'minimal') setThemePass(true, isLight ? LIGHT_PAGE_FILL : '#000');
   // Android page wrappers stay clear, so nested headers and lists cannot
   // stack dark rectangles over the scene. Cards keep their own materials;
   // modal surfaces retain their solid fill (libs/jsx/surface.js).

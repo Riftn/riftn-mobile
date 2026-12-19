@@ -9,14 +9,13 @@
  * not the current one. Keep the palette in step with web's THEME_SWATCHES.
  */
 import { isBuildingTheme, SCROLLER_NAME } from '../../theme/buildingTheme';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Platform,
   ScrollView,
   Text,
   TouchableOpacity,
   View,
-  type LayoutChangeEvent,
   type ViewStyle,
 } from 'react-native';
 import { Image } from 'expo-image';
@@ -26,7 +25,7 @@ import { winterSwatch } from '../../theme/winterSky';
 import { useTranslation } from 'react-i18next';
 import { scrollerColor } from '../../theme/scrollerColors';
 import { useAppTheme } from '../../context/ThemeContext';
-import { APP_THEMES, type AppThemeName } from '../../theme/colors';
+import { APP_THEMES, isLightChoice, LIGHT_PAIRS, type AppThemeName } from '../../theme/colors';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { KeepDarkScope } = require('../../libs/jsx/tone') as { KeepDarkScope: React.FC<{ children: React.ReactNode }> };
 
@@ -55,6 +54,7 @@ const GLASS = {
 
 const SWATCHES: Record<AppThemeName, Swatch> = {
   system: { page: '#000000', bento: '#18181b', border: 'rgba(255,255,255,0.06)', line: 'rgba(255,255,255,0.8)', faint: 'rgba(255,255,255,0.22)', accent: '#ffffff' },
+  'minimal-light': { page: '#ffffff', bento: 'transparent', border: 'rgba(11,11,13,0.09)', line: '#0b0b0d', faint: 'rgba(11,11,13,0.18)', accent: '#0b0b0d', flat: true, square: true },
   'system-light': { page: '#ffffff', bento: 'transparent', border: 'rgba(11,11,13,0.09)', line: '#0b0b0d', faint: 'rgba(11,11,13,0.18)', accent: '#0b0b0d', flat: true },
   colourful: { page: '#05030c', image: require('../../assets/theme-previews/colourful.webp'), bento: 'rgba(23,18,38,0.82)', border: 'rgba(255,79,163,0.4)', line: 'rgba(255,255,255,0.9)', faint: 'rgba(168,116,255,0.35)', accent: '#ff4fa3' },
   immersive: { page: '#000000', bento: 'rgba(16,16,18,0.9)', border: 'rgba(255,255,255,0.12)', line: 'rgba(255,255,255,0.8)', faint: 'rgba(255,255,255,0.22)', accent: '#ffffff', flat: true, edge: true },
@@ -132,7 +132,7 @@ export const ThemeSample: React.FC<{
   active: boolean;
   ring: string;
   onPress: () => void;
-  /** Defaults to the Settings row's size; the first-run grid sizes to its columns. */
+  /** Defaults to the Settings row's size; other surfaces may override them. */
   width?: number;
   height?: number;
 }> = ({ value, label, active, ring, onPress, width = CARD_W, height = CARD_H }) => {
@@ -259,52 +259,100 @@ export const ThemeSample: React.FC<{
 };
 
 const setupThemes = APP_THEMES.filter(value => !isBuildingTheme(value));
+const families: AppThemeName[] = ['scroller', 'system', 'immersive'];
+const systemStyles: AppThemeName[] = [
+  'system', 'minimal', 'war', 'osaka', 'island', 'jungle', 'glass', 'winter',
+  'cosmic', 'hazy', 'swarms', 'lavalamp', 'hacker', 'horror', 'colourful',
+];
+
+export function baseChoice(choice: AppThemeName): AppThemeName {
+  return APP_THEMES.find(value => LIGHT_PAIRS[value] === choice) ?? choice;
+}
+
+export function withTone(value: AppThemeName, light: boolean): AppThemeName {
+  return light ? LIGHT_PAIRS[value] ?? value : value;
+}
+
+function Choice({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  return (
+    <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: active }}
+      onPress={onPress} style={{
+        paddingHorizontal: 14, minHeight: 40, justifyContent: 'center', borderRadius: 22,
+        backgroundColor: active ? '#FFFFFF' : 'rgba(255,255,255,0.07)',
+      }}>
+      <Text style={{ color: active ? '#101014' : '#A1A1AA', fontWeight: '600', fontSize: 13 }}>{label}</Text>
+    </TouchableOpacity>
+  );
+}
+
+export function ThemeMode() {
+  const { themeChoice, setTheme } = useAppTheme();
+  const { t } = useTranslation();
+  const base = baseChoice(themeChoice);
+  const light = LIGHT_PAIRS[base];
+  if (!light) return null;
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginVertical: 8 }}>
+      <Choice label={t('common.darkMode', 'Dark mode')} active={themeChoice === base} onPress={() => setTheme(base)} />
+      <Choice label={t('common.lightMode', 'Light mode')} active={themeChoice === light} onPress={() => setTheme(light)} />
+    </View>
+  );
+}
 
 const ThemePicker: React.FC<{ appearance?: boolean }> = ({ appearance = false }) => {
-  const choices = appearance ? APP_THEMES : setupThemes;
+  const choices: readonly AppThemeName[] = appearance ? APP_THEMES : setupThemes;
   const { t } = useTranslation();
   const { theme, themeChoice, setTheme, colors } = useAppTheme();
   const ring = theme === 'scroller' ? colors.accent : RING[theme] ?? '#ffffff';
-  const scroller = useRef<ScrollView>(null);
-  const opened = useRef(false);
-
-  // Open on the active theme: at phone width the later ones (Osaka, Jungle)
-  // start off screen, which reads as the picker having lost the selection.
-  const onLayout = useCallback(
-    (e: LayoutChangeEvent) => {
-      if (opened.current) return;
-      opened.current = true;
-      const width = e.nativeEvent.layout.width;
-      const x = BENTO_PAD + choices.indexOf(themeChoice) * (CARD_W + GAP) - (width - CARD_W) / 2;
-      if (x > 0) scroller.current?.scrollTo({ x, animated: false });
-    },
-    [themeChoice, choices],
-  );
+  const base = baseChoice(themeChoice);
+  const family = base === 'scroller' || base === 'immersive' ? base : 'system';
+  const [lastStyle, remember] = useState<AppThemeName>('system');
+  const [width, setWidth] = useState(0);
+  const [position, setPosition] = useState<{ value: AppThemeName; x: number; size: number }>();
+  const styles = useRef<ScrollView>(null);
+  const light = isLightChoice(themeChoice);
+  useEffect(() => {
+    if (family === 'system' && choices.includes(base)) remember(base);
+  }, [base, choices, family]);
+  useEffect(() => {
+    if (width && position?.value === base) {
+      styles.current?.scrollTo({ x: Math.max(0, position.x - (width - position.size) / 2), animated: false });
+    }
+  }, [base, width, position]);
 
   return (
-    // Bleeds through the bento's padding, so samples scroll out under the
-    // bento's own edge instead of being sliced off 16px inside it.
-    <ScrollView
-      ref={scroller}
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      onLayout={onLayout}
-      style={{ marginHorizontal: -BENTO_PAD }}
-      contentContainerStyle={{ gap: GAP, paddingHorizontal: BENTO_PAD, paddingBottom: 8 }}
-    >
-      {choices.map((value) => (
-        <ThemeSample
-          key={value}
-          value={value}
-          label={value === 'scroller' ? SCROLLER_NAME : value === 'scroller-light' ? `${SCROLLER_NAME} Light` : t(value === 'system-light' ? 'settings.systemLight' : `settings.${value}`)}
-          active={themeChoice === value}
-          ring={ring}
-          onPress={() => setTheme(value)}
-        />
-      ))}
-    </ScrollView>
+    <View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -BENTO_PAD }}
+        contentContainerStyle={{ gap: GAP, paddingHorizontal: BENTO_PAD, paddingBottom: 8 }}>
+        {families.filter(key => choices.includes(key)).map(key => {
+          const style = key === 'system' && choices.includes(lastStyle) ? lastStyle : key;
+          const value = family === key && choices.includes(themeChoice) ? themeChoice : withTone(style, light);
+          return (
+            <ThemeSample key={value} value={value}
+              label={key === 'scroller' ? SCROLLER_NAME : t(`settings.${key}`)}
+              active={family === key} ring={ring} onPress={() => setTheme(value)} />
+          );
+        })}
+      </ScrollView>
+      {family === 'system' && (
+        <ScrollView horizontal ref={styles} showsHorizontalScrollIndicator={false}
+          onLayout={e => setWidth(e.nativeEvent.layout.width)}
+          contentContainerStyle={{ gap: 6, paddingVertical: 6 }}>
+          {systemStyles.filter(value => choices.includes(value)).map(value => (
+            <View key={value} onLayout={e => {
+              if (value !== base) return;
+              const { x, width: size } = e.nativeEvent.layout;
+              setPosition({ value, x, size });
+            }}>
+              <Choice label={value === 'system' ? t('settings.shareIconClassic', 'Classic') : t(`settings.${value}`)}
+                active={value === base} onPress={() => setTheme(withTone(value, light))} />
+            </View>
+          ))}
+        </ScrollView>
+      )}
+      <ThemeMode />
+    </View>
   );
 };
 
-// Keep slider ticks and unrelated sheet changes out of the preview strip.
 export default React.memo(ThemePicker);

@@ -11,7 +11,7 @@ it('requests the active raster family with one shared cache revision', () => {
   for (const theme of APP_THEMES) {
     for (const key of ['home', 'usernames', 'tv', 'accounts', 'arcade', 'fractions', 'staking', 'command', 'superpowers', 'paint']) {
       const vector = theme === 'glass';
-      const pack = theme === 'scroller' ? 'minimal' : theme === 'scroller-light' ? 'light'
+      const pack = theme === 'scroller' ? 'minimal' : theme === 'scroller-light' || theme === 'minimal-light' ? 'light'
         : theme === 'system-light' || theme === 'immersive' ? 'system' : theme;
       expect(themeIconUrl(theme, key)).toContain(`/theme-icons/${pack}/${key}.${vector ? 'svg' : 'webp'}?v=${THEME_ICON_REVISION}`);
     }
