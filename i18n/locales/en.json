@@ -9965,6 +9965,7 @@
     "creatorEarnsDirect": "Subscribers pay in Riftn tokens. Your share lands in your wallet the moment they subscribe, less the platform fee for your badge tier."
   },
   "live": {
+    "moreTools": "More",
     "swipeHint": "Swipe up for the next live",
     "liveBadge": "LIVE",
     "bigEvent": "Big event",

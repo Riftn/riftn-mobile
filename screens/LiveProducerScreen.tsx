@@ -1471,6 +1471,31 @@ const LiveProducerScreen: React.FC = () => {
 
   // console.log({stage, streamKeyValue})
 
+  const bottomBarProps: React.ComponentProps<typeof ProducerBottomBar> = {
+    stage,
+    screenOnly: !!game && !externalMode,
+    systemMic: !!game && Platform.OS === "ios",
+    onStart: game && !externalMode ? () => setGameRequested(true) : onStart,
+    onEnd,
+    micMuted,
+    cameraOff,
+    onToggleMic: toggleMic,
+    onToggleCamera: toggleCamera,
+    onFlipCamera: flipCamera,
+    externalMode,
+    onToggleExternal: toggleExternal,
+    ...(!game && canShareScreen && !externalMode ? { onToggleScreenShare: toggleScreenShare, screenSharing } : null),
+    startDisabled: gameRequested || !streamKeyValue || !streamEntity?.livepeerId,
+    ...(!game && videoLooksSupported && !externalMode
+      ? { onOpenLooks: () => setLooksOpen(true), looksActive: videoLook !== "none" }
+      : null),
+    ...(!game && studio.supported && !externalMode
+      ? { onOpenStudio: () => setStudioOpen(true), studioActive: studio.anyOn }
+      : null),
+  };
+  // Live: the tools ride the chat box's row as round keys (TikTok style).
+  const liveRow = !uiHidden && (stage === "live" || stage === "ending");
+
   return (
     <Pressable
       onPressIn={onGlobalPress}
@@ -1773,11 +1798,12 @@ const LiveProducerScreen: React.FC = () => {
                   onHold={chatTokenId != null && me ? openHeldLine : undefined}
                   onShowReactors={setReactorsFor}
                   me={me}
+                  trailing={liveRow ? <ProducerBottomBar {...bottomBarProps} compact /> : undefined}
                 />
                 <CommentLikersSheet visible={!!reactorsFor} onClose={() => setReactorsFor(null)} commentId={null} chatMessageId={reactorsFor} />
 
                 {/* Controls: flip, mic, camera, go live / end */}
-                {!uiHidden ? (
+                {!uiHidden && !liveRow ? (
                   <View className="mt-3">
                     {(stage === "idle" || stage === "creating" || stage === "ready") && streamerProgress ? (
                       <View className="mx-3 mb-2 rounded-xl bg-black/40 px-3 py-2">
@@ -1792,38 +1818,7 @@ const LiveProducerScreen: React.FC = () => {
                         <Text className="text-zinc-400 text-[10px] mt-0.5">{t("live.progress.rule")}</Text>
                       </View>
                     ) : null}
-                    <ProducerBottomBar
-                      stage={stage}
-                      screenOnly={!!game && !externalMode}
-                      systemMic={!!game && Platform.OS === "ios"}
-                      onStart={game && !externalMode ? () => setGameRequested(true) : onStart}
-                      onEnd={onEnd}
-                      micMuted={micMuted}
-                      cameraOff={cameraOff}
-                      onToggleMic={toggleMic}
-                      onToggleCamera={toggleCamera}
-                      onFlipCamera={flipCamera}
-                      externalMode={externalMode}
-                      onToggleExternal={toggleExternal}
-                      {...(!game && canShareScreen && !externalMode
-                        ? { onToggleScreenShare: toggleScreenShare, screenSharing }
-                        : null)}
-                      startDisabled={
-                        gameRequested || !streamKeyValue || !streamEntity?.livepeerId
-                      }
-                      {...(!game && videoLooksSupported && !externalMode
-                        ? {
-                            onOpenLooks: () => setLooksOpen(true),
-                            looksActive: videoLook !== "none",
-                          }
-                        : null)}
-                      {...(!game && studio.supported && !externalMode
-                        ? {
-                            onOpenStudio: () => setStudioOpen(true),
-                            studioActive: studio.anyOn,
-                          }
-                        : null)}
-                    />
+                    <ProducerBottomBar {...bottomBarProps} />
                   </View>
                 ) : null}
               </View>
