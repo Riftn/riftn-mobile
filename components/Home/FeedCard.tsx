@@ -304,6 +304,8 @@ export function resolveContentType(item: UnifiedFeedItem): PostContentType {
   const hasVideo = !!(
     (item as any).videoDuration ||
     item.postType === "video" ||
+    // As in the profile reel, a typeless video can also have a cover image.
+    (!item.postType && (item.videoUrl || (item as any).videoExt)) ||
     (item as any).streamKey
   );
   if (hasVideo) return "video";

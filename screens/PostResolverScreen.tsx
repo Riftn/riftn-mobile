@@ -13,6 +13,7 @@ import { CommonActions, useRoute, useNavigation } from "@react-navigation/native
 import { ScreenNames } from "../navigation/ScreenNames";
 import { getNFT, resolveArticleSlug, resolveNewPost } from "../services/nft.service";
 import { canOpenPostVideoViewer, postVideoViewerParams } from "../navigation/postVideoViewerParams";
+import { isReelVideo } from "../libs/profileReel";
 import { seedPostDetail } from "../libs/navPrefetch";
 import { resolveClip } from "../services/remix-links.service";
 import { createLogger } from "../libs/logger";
@@ -66,7 +67,7 @@ const PostResolverScreen: React.FC = () => {
       post = null;
     }
     if (post && typeof post === "object") seedPostDetail(target, post);
-    const isVideo = post?.postType === "video" || post?.postType === "short";
+    const isVideo = post && isReelVideo(post);
     if (!isVideo || !canOpenPostVideoViewer(post)) {
       navigation.replace(ScreenNames.FeedDetail, { tokenId: target, ...overStory });
       return;

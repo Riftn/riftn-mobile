@@ -77,6 +77,17 @@ describe('home feed on FlashList: module scope', () => {
     expect(feedRowKey({ tokenId: 42, __boosted: true, __listKey: 'boost-42-b1' })).toBe('boost-42-b1');
   });
 
+  it('keeps the video cell when a fraction mint refresh omits the post type', () => {
+    const { feedRowType } = moduleScope();
+    const post = { tokenId: 42, status: 'signed', postType: 'video', videoUrl: 'videos/42.mp4', imageUrl: 'cover.jpg' };
+    const minted = { ...post, status: 'minted', supply: 1000, postType: null };
+    expect(feedRowType(post)).toBe('video');
+    expect(feedRowType(minted)).toBe('video');
+    expect(feedRowType({ ...minted, videoUrl: undefined, videoExt: 'mp4' })).toBe('video');
+    expect(feedRowType({ ...minted, videoUrl: undefined })).toBe('image');
+    expect(feedRowType({ ...minted, postType: 'feed-images' })).toBe('image');
+  });
+
   it('reuses a cell only for a row of the same shape', () => {
     const { feedRowType, HEADER_ROW, SUGGESTED_ROW } = moduleScope();
     expect(feedRowType(HEADER_ROW)).toBe('header');
