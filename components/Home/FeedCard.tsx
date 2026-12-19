@@ -139,7 +139,7 @@ import { useTranslation } from "../../hooks/useTranslation";
 import { useTranslation as useCopy } from "react-i18next";
 import { useImageTranslation } from "../../hooks/useImageTranslation";
 import { useKeyedState } from "../../hooks/useItemState";
-import { clampAspect, rememberVideoAspect, THIN_MIN_RATIO, useMediaAspect } from "../../hooks/useMediaAspect";
+import { clampAspect, knownVideoAspect, rememberVideoAspect, THIN_MIN_RATIO, useMediaAspect } from "../../hooks/useMediaAspect";
 import { CINEMATIC_PHONE_MAX_WIDTH } from "../../hooks/useCinematicPhone";
 import { useFeedFrameAspect } from "../../hooks/useFeedFrameAspect";
 import { isTabletPortraitFeed } from "../../libs/tablet-portrait-feed";
@@ -911,8 +911,9 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   }, [replayKey]);
   // A wide cover is only an estimate. Let the player correct it after a fling,
   // keeping live and recorded dimensions separate when the broadcast ends.
-  const measuredStreamAspect = streamSize && streamSize.url === livePlayableUrl
-    ? clampAspect(streamSize.ratio, THIN_MIN_RATIO) : null;
+  const streamRatio = streamSize && streamSize.url === livePlayableUrl
+    ? streamSize.ratio : replayKey ? knownVideoAspect(replayKey) : null;
+  const measuredStreamAspect = streamRatio == null ? null : clampAspect(streamRatio, THIN_MIN_RATIO);
   const streamAspect = useFeedFrameAspect(`${replayKey ? "replay" : "live"}:${tokenId ?? livePlayableUrl}`,
     measuredStreamAspect ?? posterAspect, isVisible, !!livePlayableUrl && !fullContent && !immersive, measuredStreamAspect);
 
@@ -2336,6 +2337,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           paused={livePaused}
           onViewerCount={onLiveViewerCount}
           replay={!!replayKey}
+          measureCover={!!replayKey && (isVisible || fullContent) && measuredStreamAspect == null}
           onStreamAspect={onStreamAspect}
           url={livePlayableUrl}
           thumbnail={hasThumb ? thumbnail : undefined}
