@@ -1,8 +1,8 @@
 import type { ProfileAsk } from "./useProfileChat";
 import { usePerfProbe } from "../../libs/perfTrace";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { parseFollowLists } from "../../libs/profile-privacy";
-import { Platform, View, useWindowDimensions } from "react-native";
+import { Dimensions, Platform, View, useWindowDimensions } from "react-native";
 import { storageImage } from "../../libs/cdnImage";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -40,6 +40,26 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
   // Padding them off left a bare strip of wallpaper under a hard edge; let
   // the page run under them instead, as Home does (lists keep 80pt spare).
   const runsUnderKeys = Platform.OS === "android";
+  // Where the page really ends decides how far the bottom bar must rise to
+  // clear the keys: the window's bottom edge is padded or not depending on
+  // what sits under the profile, so measure instead of guessing.
+  const pageRef = useRef<View>(null);
+  const [keysLift, setKeysLift] = useState(insets.bottom);
+  const measureKeys = useCallback(() => {
+    if (!runsUnderKeys) return;
+    pageRef.current?.measureInWindow((_x, y, _w, h) => {
+      if (!h) return;
+      const keysTop = Dimensions.get("screen").height - insets.bottom;
+      const lift = Math.max(0, Math.min(insets.bottom * 2, Math.round(y + h - keysTop)));
+      setKeysLift((prev) => (Math.abs(prev - lift) > 1 ? lift : prev));
+    });
+  }, [runsUnderKeys, insets.bottom]);
+  useEffect(() => {
+    if (!visible) return;
+    // Again once the open animation has settled (it scales the page in).
+    const timer = setTimeout(measureKeys, 450);
+    return () => clearTimeout(timer);
+  }, [visible, measureKeys]);
   // Still showing while it slides away: the provider clears the identifier
   // once the close has finished, so the page keeps its content (and scroll)
   // on the way out instead of swapping to a skeleton mid-slide.
@@ -235,6 +255,8 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
             out of sight and this one hides with this profile's scroll. */}
         <TabBarHideProvider>
         <View
+          ref={pageRef}
+          onLayout={measureKeys}
           className="flex-1 bg-theme-neutrals-900"
           style={{ paddingTop: insets.top, paddingBottom: runsUnderKeys ? 0 : insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }}
         >
@@ -288,7 +310,7 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
           {profileBar}
           {chat}
           {/* The page runs under the Android keys, so the bar lifts over them. */}
-          <StandaloneTabBar onBeforeNavigate={onClose} overKeys={runsUnderKeys} />
+          <StandaloneTabBar onBeforeNavigate={onClose} overKeys={runsUnderKeys} keysLift={keysLift} />
           </View>
         </View>
         </TabBarHideProvider>
