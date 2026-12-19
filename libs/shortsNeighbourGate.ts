@@ -18,6 +18,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
  * loads first and alone. The swipe after that is still preloaded, it just
  * starts buffering half a second later. The choice is kept on the phone so the
  * next launch starts lean.
+ *
+ * Every phone now waits for the landed Short a little (the viewer's own
+ * timer, half a second at most), so the next clip's decoder and surface are
+ * never built over the landed clip's first frames. A lean phone waits up to
+ * WAIT_MS.
  */
 
 const KEY = 'riftn.shortsOneAtATime';
@@ -84,6 +89,19 @@ export function neighboursMayLoad(): boolean {
   return !lean || started;
 }
 
+/**
+ * The Short whose neighbours may load now: the one on screen once it has
+ * started (or waited WAIT_MS), otherwise null. Every phone waits for it.
+ */
+export function releasedShortKey(): unknown {
+  return started ? activeKey : null;
+}
+
+export function useReleasedShortKey(): unknown {
+  load();
+  return useSyncExternalStore(subscribe, releasedShortKey, releasedShortKey);
+}
+
 export function isLeanShortsPhone(): boolean {
   return lean;
 }
@@ -91,11 +109,6 @@ export function isLeanShortsPhone(): boolean {
 function subscribe(fn: () => void) {
   listeners.add(fn);
   return () => { listeners.delete(fn); };
-}
-
-export function useNeighboursMayLoad(): boolean {
-  load();
-  return useSyncExternalStore(subscribe, neighboursMayLoad, neighboursMayLoad);
 }
 
 /** Tests only. */

@@ -92,7 +92,7 @@ import CommentLikersSheet from "../Comments/CommentLikersSheet";
 import HoldSheet, { HOLD_LIFT_TIMING, HOLD_SETTLE_TIMING, type HoldTile } from "../ui/HoldSheet";
 import { copyToClipboard } from "../../libs/clipboard.utils";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
-import { appendReaction, capChatRows, confirmChatTip, localRowId } from "../../libs/live-chat-moments";
+import { appendReaction, capChatRows, confirmChatTip, localRowId, replayReactionRows } from "../../libs/live-chat-moments";
 import LiveViewerActionBar from "../LiveViewer/LiveViewerActionBar";
 import LiveViewerPills from "../LiveViewer/LiveViewerPills";
 import LiveViewerStatusOverlay from "../LiveViewer/LiveViewerStatusOverlay";
@@ -847,6 +847,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         case "JOINED":
         case "JOIN":
           return StreamActivityType.JOINED;
+        case "REACTION":
+          return StreamActivityType.REACTION;
         case "LEFT":
         case "LEAVE":
           return StreamActivityType.LEFT;
@@ -875,9 +877,11 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       .sort(
         (a: Activity, b: Activity) => (a.createdAt || 0) - (b.createdAt || 0)
       );
-    // Prepend initial activities so they render first
+    // Prepend initial activities so they render first. Recorded likes come
+    // back as their "sent 10x" lines, so leaving and returning keeps them.
+    const replayed = replayReactionRows(initial) as Activity[];
     setActivities((prev: Activity[]) =>
-      ([...initial, ...prev] as Activity[]).slice(-400)
+      capChatRows([...replayed, ...prev] as Activity[])
     );
     seededInitialActivitiesRef.current = sid;
   }, [streamEntity, streamId]);

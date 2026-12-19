@@ -2,7 +2,7 @@ import type { ProfileAsk } from "./useProfileChat";
 import { usePerfProbe } from "../../libs/perfTrace";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { parseFollowLists } from "../../libs/profile-privacy";
-import { View, useWindowDimensions } from "react-native";
+import { Platform, View, useWindowDimensions } from "react-native";
 import { storageImage } from "../../libs/cdnImage";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -36,6 +36,10 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
 
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  // On Android the profile window already reaches behind the system keys.
+  // Padding them off left a bare strip of wallpaper under a hard edge; let
+  // the page run under them instead, as Home does (lists keep 80pt spare).
+  const runsUnderKeys = Platform.OS === "android";
   // Still showing while it slides away: the provider clears the identifier
   // once the close has finished, so the page keeps its content (and scroll)
   // on the way out instead of swapping to a skeleton mid-slide.
@@ -232,7 +236,7 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
         <TabBarHideProvider>
         <View
           className="flex-1 bg-theme-neutrals-900"
-          style={{ paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }}
+          style={{ paddingTop: insets.top, paddingBottom: runsUnderKeys ? 0 : insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }}
         >
           {/* Absolute header controls need a parent inside the safe area;
               top: 0 on the padded outer view still reaches the status bar. */}

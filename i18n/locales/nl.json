@@ -4811,6 +4811,7 @@
     "returnHome": "Terug naar home"
   },
   "profile": {
+    "tabEmptyToast": "Nog geen {{tab}} hier",
     "ownerQueue": {
       "scheduledEmpty": "Plan een bericht in terwijl je het maakt, dan wacht het hier tot het online gaat. Alleen jij kunt het zien.",
       "scheduledEmptyTitle": "Niets gepland",
@@ -9910,6 +9911,7 @@
     "creatorEarnsDirect": "Abonnees betalen in Riftn-tokens. Je aandeel komt in je portemonnee terecht op het moment dat ze zich abonneren, minus de platformkosten voor je badge-niveau."
   },
   "live": {
+    "moreTools": "Meer",
     "swipeHint": "Veeg omhoog voor de volgende live",
     "liveBadge": "LIVE",
     "bigEvent": "Groot evenement",
@@ -10575,6 +10577,7 @@
     "coverFailed": "Kon de omslag niet wijzigen"
   },
   "player": {
+    "tagTimeInReply": "Voeg dit moment toe aan je reactie",
     "transcoding": "Converteren…",
     "transcodingOnlyYou": "Alleen jij ziet dit tot het klaar is",
     "fullscreen": "Volledig scherm",
