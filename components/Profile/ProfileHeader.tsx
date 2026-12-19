@@ -8,7 +8,7 @@ import SmartImage from "../common/SmartImage";
 import { useProfileLobby, LobbyOrbit } from "../games/LobbyDetails";
 import Avatar from "../common/Avatar";
 import ProfileImageMenu, { useProfileImageMenu, type ProfileImageKind } from "./ProfileImageMenu";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import MediaActionIcon from "../ui/MediaActionIcon";
 import LiquidGlass from "../ui/LiquidGlass";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { useOwnAvatarTarget } from "../../libs/signInHandoff";
@@ -397,7 +397,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
               accessibilityLabel={t("profile.changeAvatar")}
               activeOpacity={0.85}
             >
-              <Ionicons name="camera" size={13} color="#fff" />
+              <MediaActionIcon name="camera" size={13} color="#fff" />
             </TouchableOpacity>
             {uploadingAvatar && (
               <View className="absolute inset-0 items-center justify-center">
@@ -417,7 +417,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
                 className="px-4 flex-row items-center"
                 style={[media ? { height: 40, backgroundColor: "#252528", borderRadius: scroller ? 9 : 20 } : MINIMAL_OUTLINE_BUTTON, { gap: 6 }]}
               >
-                <Ionicons name="pencil" size={14} color="#fff" />
+                <MediaActionIcon name="pencil" size={14} color="#fff" />
                 <Text className="text-white font-semibold text-[13px]">{t("screens.editProfile")}</Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -427,7 +427,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
                 className="items-center justify-center"
                 style={[media ? { height: 40, backgroundColor: "#252528", borderRadius: scroller ? 9 : 20 } : MINIMAL_OUTLINE_BUTTON, { width: 44 }]}
               >
-                <Ionicons name="share-social" size={16} color="#fff" />
+                <MediaActionIcon name="share-social" size={16} color="#fff" />
               </TouchableOpacity>
             </View>
           ) : (
@@ -440,7 +440,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
                 className="px-4 flex-row items-center"
                 style={{ height: 36, gap: 6 }}
               >
-                <Ionicons name="pencil" size={14} color="#fff" />
+                <MediaActionIcon name="pencil" size={14} color="#fff" />
                 <Text className="text-white font-semibold text-[13px]">{t("screens.editProfile")}</Text>
               </TouchableOpacity>
             </LiquidGlass>
@@ -451,7 +451,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             >
               <LiquidGlass className="rounded-xl" intensity={40} noBlur>
                 <View className="items-center justify-center" style={{ width: 36, height: 36 }}>
-                  <Ionicons name="share-social" size={16} color="#fff" />
+                  <MediaActionIcon name="share-social" size={16} color="#fff" />
                 </View>
               </LiquidGlass>
             </TouchableOpacity>
@@ -463,7 +463,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
     <>
       {!!address && (
         <View className="flex-row items-center">
-          <Ionicons
+          <MediaActionIcon
             name="wallet-outline"
             size={13}
             color="#808089"
@@ -477,7 +477,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             accessibilityLabel={t("wallet.copyAddress")}
             hitSlop={{ top: 16, right: 16, bottom: 16, left: 16 }}
           >
-            <Ionicons name="copy-outline" size={13} color="#808089" />
+            <MediaActionIcon name="copy-outline" size={13} color="#808089" />
           </TouchableOpacity>
         </View>
       )}
@@ -494,7 +494,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           accessibilityLabel={t("profile.verifiedEnsName", { name: ensName })}
           className="px-2 py-0.5 bg-theme-neutrals-800 rounded-md flex-row items-center"
         >
-          <Ionicons name="globe-outline" size={11} color="#A1A1AA" />
+          <MediaActionIcon name="globe-outline" size={11} color="#A1A1AA" />
           <Text className="text-theme-neutrals-300 text-[11px] font-medium ml-1">
             {ensName}
           </Text>
@@ -594,7 +594,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             accessibilityLabel={t("profile.changeCoverImage")}
             activeOpacity={0.85}
           >
-            <Ionicons name="camera" size={16} color="#fff" />
+            <MediaActionIcon name="camera" size={16} color="#fff" />
           </TouchableOpacity>
           {uploadingCover && (
             <View className="absolute inset-0 items-center justify-center">
