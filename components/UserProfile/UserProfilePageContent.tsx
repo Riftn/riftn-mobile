@@ -287,7 +287,8 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
           </ProfilePullFrame>
           {profileBar}
           {chat}
-          <StandaloneTabBar onBeforeNavigate={onClose} />
+          {/* The page runs under the Android keys, so the bar lifts over them. */}
+          <StandaloneTabBar onBeforeNavigate={onClose} overKeys={runsUnderKeys} />
           </View>
         </View>
         </TabBarHideProvider>
