@@ -36,10 +36,15 @@ jest.mock('../../services/supabase', () => ({
 }));
 jest.mock('react-native-agora', () => ({
   __esModule: true, default: () => mockCreate(),
+  FeatureType: { VideoVirtualBackground: 1 },
+  BackgroundSourceType: { BackgroundBlur: 3 },
+  BackgroundBlurDegree: { BlurDegreeHigh: 3 },
+  SegModelType: { SegModelAi: 1 },
   VideoSourceType: { VideoSourceRemote: 0, VideoSourceCameraPrimary: 1 },
   RenderModeType: { RenderModeFit: 1, RenderModeHidden: 2 },
   ChannelProfileType: { ChannelProfileCommunication: 0 }, ClientRoleType: { ClientRoleBroadcaster: 1 },
 }));
+import * as backgrounds from '../../libs/callBackground';
 import { useCall } from '../../hooks/useCall';
 import { visualActivity } from '../../libs/visualActivity';
 import { AppState } from 'react-native';
@@ -60,6 +65,23 @@ beforeEach(() => {
   mockToken.mockResolvedValue({ appId: 'token-app', token: 'token', uid: 1 }); mockUpdate.mockResolvedValue({ error: null });
 });
 afterEach(() => { cleanup(); visualActivity.setCall(false, false); jest.clearAllTimers(); jest.useRealTimers(); });
+
+it('restores a saved background before publishing the camera in a voice call', async () => {
+  const saved = jest.spyOn(backgrounds, 'loadCallBackground').mockReturnValue('blur');
+  engine.isFeatureAvailableOnDevice = jest.fn(() => true);
+  engine.enableVirtualBackground = jest.fn(() => 0);
+  try {
+    const { result } = renderHook(useCall);
+    await act(async () => { await result.current.startCall('bob'); });
+    expect(engine.enableVirtualBackground).not.toHaveBeenCalled();
+    await act(async () => { await result.current.toggleCamera(); });
+    expect(engine.updateChannelMediaOptions).toHaveBeenCalledWith(expect.objectContaining({ publishCameraTrack: true }));
+    expect(engine.enableVirtualBackground).toHaveBeenCalledWith(true, { background_source_type: 3, blur_degree: 3 }, { modelType: 1 });
+    expect(engine.enableVirtualBackground.mock.invocationCallOrder[0]).toBeLessThan(engine.updateChannelMediaOptions.mock.invocationCallOrder.at(-1)!);
+  } finally {
+    saved.mockRestore();
+  }
+});
 
 it('attaches the caller credential to push delivery', async () => {
   const { result } = renderHook(useCall);

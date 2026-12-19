@@ -466,6 +466,13 @@ export function useCall(): UseCallReturn {
       return false;
     }
   }, []);
+  const restoreBackground = useCallback((engine: IRtcEngine) => {
+    let supported = true;
+    try { supported = engine.isFeatureAvailableOnDevice(FeatureType.VideoVirtualBackground) !== false; } catch { supported = true; }
+    setCallBackgroundSupported(supported);
+    // The background picked on an earlier call comes back on its own.
+    if (supported && callBackgroundRef.current?.id !== "none" && !applyBackground(engine)) setCallBackgroundSupported(false);
+  }, [applyBackground]);
   const joinChannel = useCallback(async (call: CallSession, generation: number, dropIn = false): Promise<boolean> => {
     const current = () => generationRef.current === generation && currentCallRef.current?.id === call.id;
     const groupId = call.group_id || null;
@@ -771,11 +778,7 @@ export function useCall(): UseCallReturn {
           camOnRef.current = false;
           setIsCameraOff(true);
         }
-        let supported = true;
-        try { supported = engine.isFeatureAvailableOnDevice(FeatureType.VideoVirtualBackground) !== false; } catch { supported = true; }
-        setCallBackgroundSupported(supported);
-        // The background picked on an earlier call comes back on its own.
-        if (supported && callBackgroundRef.current?.id !== "none" && !applyBackground(engine)) setCallBackgroundSupported(false);
+        restoreBackground(engine);
       }
       if (!groupId && call.call_type !== "video") {
         // A voice call can turn into a video call (either side taps Camera):
@@ -820,7 +823,7 @@ export function useCall(): UseCallReturn {
       if (current()) log.error("Call connection failed", error);
       return false;
     }
-  }, [clearTimeouts, publishCall, disposeMedia, endCall, userAddress, syncGroup, applyBackground, refreshModeration, setIsMuted]);
+  }, [clearTimeouts, publishCall, disposeMedia, endCall, userAddress, syncGroup, restoreBackground, refreshModeration, setIsMuted]);
 
   /** Nobody answered the ring: a group room you are alone in closes after the ring window. */
   const armGroupTimeout = useCallback((generation: number, outcome: "no_answer" | "missed") => {
@@ -1219,7 +1222,9 @@ export function useCall(): UseCallReturn {
     }
     try {
       if (on) {
-        engine.enableVideo(); engine.enableLocalVideo(true); engine.startPreview(); engine.muteLocalVideoStream(false);
+        engine.enableVideo(); engine.enableLocalVideo(true); engine.startPreview();
+        if (upgrading) restoreBackground(engine);
+        engine.muteLocalVideoStream(false);
         if (upgrading) {
           // A voice call turning into a video call: start sending the camera.
           media.cameraPublished = true;
@@ -1237,7 +1242,7 @@ export function useCall(): UseCallReturn {
     camOnRef.current = on;
     setIsCameraOff(!on);
     if (presence) updateGroupCallPresence(presence.groupId, { uid: presence.uid, wallet: presence.wallet, type: presence.type, cam: on });
-  }, [publishCall]);
+  }, [publishCall, restoreBackground]);
   const switchCamera = useCallback(() => { mediaRef.current?.engine.switchCamera(); }, []);
   const setCallBackground = useCallback((id: CallBackgroundId, photo?: string | null) => {
     const nextPhoto = id === "photo" ? photo ?? loadCallBackgroundPhoto() : null;
