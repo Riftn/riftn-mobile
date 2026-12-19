@@ -83,6 +83,13 @@ function probeTurn(url: string): Promise<Mp4Turn | null> {
   return request;
 }
 
+/** Reuse the rotation probe for a visible replay cover before a player exists. */
+export async function replayDisplayAspect(url: string): Promise<number | null> {
+  const track = await probeTurn(url);
+  if (!track) return null;
+  return track.turned ? track.height / track.width : track.width / track.height;
+}
+
 /**
  * Whether a size a player reported must be turned a quarter to be upright.
  *

@@ -1,6 +1,7 @@
 import React from 'react';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import LiveFeedPreview from '../../components/common/LiveFeedPreview';
+import { replayDisplayAspect } from '../../libs/video-display-aspect';
 import { visualActivity } from '../../libs/visualActivity';
 
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
@@ -38,12 +39,32 @@ jest.mock('../../hooks/useStreamPresence', () => ({ useStreamPresence: jest.fn()
 jest.mock('../../hooks/useLivePaused', () => ({ useLivePaused: (_id: string, status: string) => status === 'PAUSED' }));
 let mockEnded = false;
 jest.mock('../../hooks/useLiveEnded', () => ({ useLiveEnded: () => mockEnded }));
+jest.mock('../../libs/video-display-aspect', () => ({ replayDisplayAspect: jest.fn(), videoQuarterTurn: jest.fn() }));
 
 describe('live preview loading feedback', () => {
   beforeEach(() => { jest.useFakeTimers(); mockStatus = 'loading'; mockEnded = false; });
   afterEach(() => {
     act(() => { visualActivity.setCall(false, false); jest.advanceTimersByTime(250); });
     jest.useRealTimers();
+  });
+
+  it('sizes a visible portrait cover without starting a player and ignores recycled cards', async () => {
+    const measure = jest.mocked(replayDisplayAspect);
+    let finish!: (ratio: number) => void;
+    measure.mockReturnValueOnce(new Promise<number>(resolve => { finish = resolve; })).mockResolvedValueOnce(9 / 16);
+    const onStreamAspect = jest.fn();
+    const props = { active: false, replay: true, thumbnail: 'https://example.com/wide.jpg', onStreamAspect };
+    const view = render(<LiveFeedPreview {...props} url="one" />);
+    act(() => jest.advanceTimersByTime(200));
+    expect(measure).not.toHaveBeenCalled();
+    view.rerender(<LiveFeedPreview {...props} measureCover url="one" />);
+    act(() => jest.advanceTimersByTime(150));
+    expect(measure).toHaveBeenCalledWith('one');
+    view.rerender(<LiveFeedPreview {...props} measureCover url="two" />);
+    await act(async () => { finish(16 / 9); jest.advanceTimersByTime(150); });
+    expect(onStreamAspect).toHaveBeenCalledTimes(1);
+    expect(onStreamAspect).toHaveBeenCalledWith('two', 9 / 16);
+    expect(view.queryByTestId('live-video')).toBeNull();
   });
 
   it('reports the portrait track to the feed and follows a rotation on air', () => {

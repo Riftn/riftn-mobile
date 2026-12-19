@@ -13,7 +13,7 @@
 import { usePlaybackWait } from '../../hooks/usePlaybackWait';
 import React, { memo, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { useFeedPlaybackAllowed, useCallInProgress, visualActivity } from "../../libs/visualActivity";
-import { videoQuarterTurn } from "../../libs/video-display-aspect";
+import { replayDisplayAspect, videoQuarterTurn } from "../../libs/video-display-aspect";
 import { Platform, View, StyleSheet, Text, Pressable } from "react-native";
 import { useEvent } from "expo";
 import { useTranslation } from "react-i18next";
@@ -33,6 +33,8 @@ import { useLiveEnded } from '../../hooks/useLiveEnded';
 
 interface Props {
   replay?: boolean;
+  /** Visible, unlocked replay with no cached video dimensions. */
+  measureCover?: boolean;
   /** Only supplied for an on-air stream viewed by someone other than its host. */
   streamId?: string;
   streamStatus?: string;
@@ -238,13 +240,24 @@ function useScreenFocused(): boolean {
   return focused;
 }
 
-function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, streamId, streamStatus, isOwner, paused, onViewerCount, onStreamAspect, replay }: Props) {
+function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, streamId, streamStatus, isOwner, paused, onViewerCount, onStreamAspect, replay, measureCover }: Props) {
   const { t } = useTranslation();
   const poster = usablePoster(thumbnail);
   // A viewability tick can hand this slot to a card passing through a fling.
   // Wait before mounting LivePlayer: even a paused native player allocates its
   // decoder and buffers, and doing that at each live row interrupts scrolling.
   const settled = useSettledAutoplay(active, url, 400);
+  // An inactive card can still be on screen. Read its recording header
+  // after scrolling settles, without allocating a decoder or starting playback.
+  const readCover = useSettledAutoplay(!!(measureCover && replay && poster && onStreamAspect), url, 100, true);
+  useEffect(() => {
+    if (!readCover || !onStreamAspect) return;
+    let cancelled = false;
+    void replayDisplayAspect(url).then(ratio => {
+      if (!cancelled && ratio != null) onStreamAspect(url, ratio);
+    });
+    return () => { cancelled = true; };
+  }, [readCover, url, onStreamAspect]);
   const [failedPoster, setFailedPoster] = useState<string | undefined>();
   const ended = useLiveEnded(streamId);
   return (
