@@ -458,6 +458,44 @@ export function resolveReactionCounts(item: any): ReactionCounts {
   return counts;
 }
 
+/**
+ * The reaction this viewer holds on a post right now.
+ *
+ * `myReaction` is missing on rows that only carry the old boolean flags
+ * (isLiked / isDisliked), and on overlays written before reactions existed.
+ * Reading only `myReaction` there treats a liked post as un-liked: the tap
+ * then adds a like the client already shows while the server, which does hold
+ * one, takes it off. The heart stays red, the count jumps, and every later tap
+ * lands the opposite way. Fall back to the flags so both sides agree.
+ */
+export function heldReaction(
+  myReaction: PostReaction | null | undefined,
+  liked: boolean | null | undefined,
+  disliked: boolean | null | undefined,
+): PostReaction | null {
+  if (myReaction) return myReaction;
+  if (liked) return "like";
+  if (disliked) return "dislike";
+  return null;
+}
+
+/**
+ * What the server says the viewer holds after a vote or reaction request, or
+ * undefined when the answer does not say. `/react` sends `currentReaction`;
+ * `/request_vote` only sends `currentVote` (true / false / null), which maps
+ * back to the reaction that was sent when the polarity matches.
+ */
+export function settledReaction(res: unknown, sent: PostReaction): PostReaction | null | undefined {
+  const r = (res && typeof res === "object" ? ((res as any).result && typeof (res as any).result === "object" ? (res as any).result : res) : null) as any;
+  if (!r) return undefined;
+  if (r.currentReaction === null) return null;
+  if (typeof r.currentReaction === "string" && (POST_REACTIONS as readonly string[]).includes(r.currentReaction)) return r.currentReaction as PostReaction;
+  if (r.currentVote === null) return null;
+  if (r.currentVote === true) return isPositiveReaction(sent) ? sent : "like";
+  if (r.currentVote === false) return isPositiveReaction(sent) ? "dislike" : sent;
+  return undefined;
+}
+
 // Preserve the exact reaction for undo, including older boolean-only likes.
 export function heartTapReaction(
   preferred: boolean,
