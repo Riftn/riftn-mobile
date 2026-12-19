@@ -716,6 +716,14 @@ export function useCall(): UseCallReturn {
         const code = Number(routing);
         if (code < 0) return;
         const on = code === 3 || code === 4;
+        // A queued earpiece or speaker event can predate the latest tap.
+        // Fall back to the event if the engine cannot report its current route.
+        if ((code === 1 || code === 3) && on !== speakerRef.current) {
+          try {
+            const enabled = media.engine.isSpeakerphoneEnabled();
+            if (enabled === speakerRef.current) return;
+          } catch (error) { log.warn("Speaker route check failed", error); }
+        }
         speakerRef.current = on;
         setIsSpeakerOn(on);
       };

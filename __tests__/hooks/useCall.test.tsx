@@ -46,7 +46,7 @@ import { AppState } from 'react-native';
 
 const session = { id: 'call-1', caller_address: 'alice', recipient_address: 'bob', status: 'ringing', call_type: 'audio', created_at: new Date().toISOString() };
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(r => { resolve = r; }); return { promise, resolve }; }
-let handler: { onUserJoined: (...args: unknown[]) => void; onUserOffline: () => void };
+let handler: { onAudioRoutingChanged: (route: number) => void; onUserJoined: (...args: unknown[]) => void; onUserOffline: () => void };
 let engine: Record<string, jest.Mock>;
 beforeEach(() => {
   jest.useFakeTimers(); jest.clearAllMocks();
@@ -76,6 +76,29 @@ it('does not send an unsigned push or block audio when the session is unavailabl
   await act(async () => { await result.current.startCall('bob'); });
   expect(mockPush).not.toHaveBeenCalled();
   expect(engine.joinChannel).toHaveBeenCalled();
+});
+
+it('keeps the speaker button on the current route when earlier events arrive late', async () => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob'); });
+  engine.isSpeakerphoneEnabled = jest.fn(() => true);
+  act(() => { result.current.toggleSpeaker(); });
+  expect(result.current.isSpeakerOn).toBe(true);
+  act(() => { handler.onAudioRoutingChanged(1); });
+  expect(result.current.isSpeakerOn).toBe(true);
+
+  engine.isSpeakerphoneEnabled.mockReturnValue(false);
+  act(() => { result.current.toggleSpeaker(); });
+  expect(engine.setEnableSpeakerphone).toHaveBeenLastCalledWith(false);
+  act(() => { handler.onAudioRoutingChanged(3); });
+  expect(result.current.isSpeakerOn).toBe(false);
+
+  engine.isSpeakerphoneEnabled.mockReturnValue(true);
+  act(() => { handler.onAudioRoutingChanged(3); });
+  expect(result.current.isSpeakerOn).toBe(true);
+  engine.isSpeakerphoneEnabled.mockReturnValue(false);
+  act(() => { handler.onAudioRoutingChanged(5); });
+  expect(result.current.isSpeakerOn).toBe(false);
 });
 
 it('applies incoming audio choices on answer and resets them for a new call', async () => {
