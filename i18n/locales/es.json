@@ -18743,8 +18743,6 @@
       "closed": "Votación cerrada",
       "voteFor": "Vota por {{option}}",
       "signIn": "Inicia sesión para votar",
-      "deviceUsed": "Ya se votó en esta encuesta desde este dispositivo.",
-      "deviceRequired": "Vuelve a iniciar sesión en este dispositivo para votar.",
       "failed": "Tu voto no ha contado. Inténtalo de nuevo.",
       "voted_one": "Has votado · {{count}} voto",
       "voted_other": "Has votado · {{count}} votos",

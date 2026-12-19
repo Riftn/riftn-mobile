@@ -13,7 +13,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { StyleSheet, View, type LayoutChangeEvent, type ViewStyle } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
-import { useUser } from "../../context/AuthContext";
 import { useWebSocket } from "../../context/WebSocketContext";
 import { streamOverlayKey } from "../../hooks/useStreamOverlay";
 import { LivestreamEvents } from "../../services/enums/livestream.enum";
@@ -99,8 +98,7 @@ export default function LiveOverlayLayer({ streamId, overlay, videoSize, cover =
   // A poll is the one thing viewers touch, so it is drawn whatever renderIn
   // says: over an OBS stream it lands on the burned-in copy and covers it with
   // buttons. Where the creator placed it, or the default spot.
-  const viewer = useUser();
-  const polls = useStreamPoll(streamId, true, viewer?.walletAddress || viewer?.address);
+  const polls = useStreamPoll(streamId, true);
   const subathon = useStreamSubathon(streamId, overlay.subathon);
   const pollWidget = useMemo(
     () => overlay.widgets.find((w) => w.enabled && w.kind === "poll") ?? newWidget("poll", []),

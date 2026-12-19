@@ -34,6 +34,18 @@ it.each(['android', 'ios'])('%s keeps the dark feed pill opaque inside its rim',
   expect(views[1]).toMatchObject({ borderWidth: 1, borderRadius: 12 });
 });
 
+it.each(['android', 'ios'])('%s keeps Winter navigation opaque beneath the frost', os => {
+  (Platform as any).OS = os;
+  mockTheme.theme = 'winter';
+  mockTheme.skin = { barBorder: { borderRadius: 12 }, navigationBase: '#16344D', pillTint: 'rgba(9,26,44,0.45)' };
+  act(() => { tree = create(<NavPillSurface />); });
+  if (os === 'android') {
+    expect(tree.root.findByType('FrostedPill' as any).props.base).toBe('#16344D');
+  } else {
+    expect(flatten(tree.root.findAllByType('View' as any)[0].props.style)).toMatchObject({ backgroundColor: '#16344D', borderRadius: 12 });
+  }
+});
+
 it('Android uses shared frost with the same tint and geometry', () => {
   act(() => { tree = create(<NavPillSurface />); });
   const views = tree.root.findAllByType('View' as any).map(view => flatten(view.props.style));

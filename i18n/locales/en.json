@@ -11601,8 +11601,6 @@
       "closed": "Voting closed",
       "voteFor": "Vote for {{option}}",
       "signIn": "Sign in to vote",
-      "deviceUsed": "This device already voted in this poll.",
-      "deviceRequired": "Sign in again on this device to vote.",
       "failed": "Your vote did not count. Try again.",
       "voted_one": "You voted · {{count}} vote",
       "voted_other": "You voted · {{count}} votes",
