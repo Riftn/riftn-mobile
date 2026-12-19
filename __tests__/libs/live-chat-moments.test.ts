@@ -37,3 +37,18 @@ it("trims likes before arrivals", () => {
   expect(kept).toHaveLength(3);
   expect(kept[0].status).toBe("JOINED");
 });
+
+it("brings recorded like lines back for someone returning to the live", () => {
+  const { replayReactionRows } = require("../../libs/live-chat-moments");
+  const rows = replayReactionRows([
+    { status: "JOINED", address: "0xamy", createdAt: 0 },
+    { status: "REACTION", address: "0xbob", createdAt: 1000, user: { username: "bob" }, meta: { reactionType: "HEART", taps: 6 } },
+    { status: "REACTION", address: "0xbob", createdAt: 2000, meta: { reactionType: "HEART", taps: 4 } },
+    { status: "TIP", address: "0xbob", createdAt: 9000, meta: { amount: 5 } },
+    { status: "REACTION", address: "0xbob", createdAt: 9500, meta: { reactionType: "HEART" } },
+  ]);
+  expect(rows.map((r: any) => r.status)).toEqual(["JOINED", "REACTION", "TIP", "REACTION"]);
+  expect(rows[1].meta).toMatchObject({ taps: 10, emoji: "❤️" });
+  expect(rows[1].user.username).toBe("bob");
+  expect(rows[3].meta.taps).toBe(1);
+});

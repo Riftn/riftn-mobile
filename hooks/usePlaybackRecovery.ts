@@ -7,6 +7,7 @@ import { replaceVideoSource } from '../libs/video-source';
 import { pendingLiveSource } from '../libs/live-source';
 import { rewindFinishedVideo } from '../libs/video-start';
 import { keepLiveOffsetAfterReload, startReloadedLiveBehindEdge } from '../libs/videoBuffering';
+import { noteLiveStall } from '../libs/liveStallSignal';
 
 /**
  * Feed and Shorts players start with `waitsToMinimizeStalling: false` so the
@@ -286,6 +287,8 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
         lastMotion = now;
       } else if (now - lastMotion >= 6000) {
         lastMotion = now;
+        // Counts toward the move to the light copy before the reload.
+        noteLiveStall(source);
         recovery.fail('clock-stalled');
       }
       lastClock = clock;
@@ -381,6 +384,7 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
             return;
           }
           if (live && ranDry(player, LIVE_DRY_BUFFER_SECONDS)) {
+            noteLiveStall(source);
             waitThroughStalls(player);
             try { player.play(); } catch {}
             recovery.waiting();

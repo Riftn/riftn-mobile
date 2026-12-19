@@ -12,7 +12,7 @@ import { PostLikeIcon } from "../ui/PostLikeIcon";
 import { useAppTheme } from "../../context/ThemeContext";
 import { resolveContentType } from "../Home/FeedCard";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
-import { buildFeedImageUrls, getImageUrl, resolveThumbnail, DEFAULT_BANNER_SENTINEL } from "../../libs/misc";
+import { buildFeedImageUrls, getAvatarUrl, getImageUrl, resolveThumbnail, DEFAULT_BANNER_SENTINEL } from "../../libs/misc";
 import { formatCompactNumber, resolveViewCount } from "../../libs/numbers.util";
 import { secondsToHMMSS } from "../../libs/date.util";
 import { isStreamLive } from "../../libs/live-status";
@@ -50,16 +50,6 @@ export function gridTileKind(item: UnifiedFeedItem): GridTileKind {
   if (item.articleBody) return "article";
   const hasPicture = (Array.isArray(item.imageUrls) && item.imageUrls.length > 0) || !!item.imageUrl;
   return hasPicture ? "photo" : "text";
-}
-
-/** Bar heights for a song tile, stable per post so a re-render never reshuffles them. */
-function waveFor(id: string, bars = 16): number[] {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
-  return Array.from({ length: bars }, (_, i) => {
-    h = (h * 1103515245 + 12345) >>> 0;
-    return 0.28 + 0.62 * Math.abs(Math.sin(i * 0.9 + ((h % 1000) / 1000) * 2));
-  });
 }
 
 /** Words for a poster tile: no markdown, no link schemes. */
@@ -162,22 +152,38 @@ const ProfileGridTile: React.FC<ProfileGridTileProps> = ({ item, pinned, onPress
 
   let body: React.ReactNode;
   if (kind === "audio") {
+    // A song is drawn as a record: its cover art (or, for the many songs
+    // posted without one, the poster's own photo) is the label, over a
+    // blurred copy of the same picture, so the tile never reads as empty.
+    const rawAvatar = (item as any).minterUser?.avatarImageUrl || (item as any).minterAvatarUrl || "";
+    const avatar = rawAvatar ? getAvatarUrl(rawAvatar, Math.round(tileWidth / 2)) : "";
+    const art = cover || (avatar && avatar !== "default-avatar" ? avatar : "");
+    const listens = Number((item as any).listens) || 0;
+    const facts = [
+      listens > 0 ? t("profile.gridCard.listens", { count: listens, value: formatCompactNumber(listens), defaultValue: "{{value}} listens" }) : "",
+      duration,
+    ].filter(Boolean).join(" · ");
     body = (
       <View className="dark-surface" style={[styles.fill, styles.audioBg]}>
-        {!!cover && <BlurSafeImage source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={18} recyclingKey={`${id}-blur`} transition={0} />}
+        {!!art && <BlurSafeImage source={{ uri: art }} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={18} recyclingKey={`${id}-blur`} transition={0} />}
         <View style={[StyleSheet.absoluteFill, styles.audioDim]} />
-        <View style={styles.audioCoverWrap}>
-          {cover ? (
-            <SmartImage source={{ uri: cover }} style={styles.audioCover} contentFit="cover" recyclingKey={id} transition={0} />
-          ) : (
-            <View style={[styles.audioCover, styles.center]}><Icon name="Music" size={20} color="rgba(255,255,255,0.7)" /></View>
-          )}
+        <View style={styles.vinylWrap} pointerEvents="none">
+          <View style={styles.vinyl}>
+            <View style={[styles.groove, { width: "92%" }]} />
+            <View style={[styles.groove, { width: "80%" }]} />
+            <View style={[styles.groove, { width: "68%" }]} />
+            <View style={[styles.groove, { width: "56%" }]} />
+            <View style={styles.vinylLabel}>
+              {art ? (
+                <SmartImage source={{ uri: art }} style={StyleSheet.absoluteFill} contentFit="cover" recyclingKey={id} transition={0} />
+              ) : (
+                <Icon name="Music" size={12} color="rgba(255,255,255,0.75)" />
+              )}
+              <View style={styles.vinylHole} />
+            </View>
+          </View>
         </View>
-        <View style={styles.wave} pointerEvents="none">
-          {waveFor(id).map((h, i) => (
-            <View key={i} style={[styles.waveBar, { height: `${Math.round(h * 100)}%`, opacity: i < 7 ? 0.92 : 0.35 }]} />
-          ))}
-        </View>
+        {!!facts && <Text numberOfLines={1} style={[styles.audioFacts, hasGrip && styles.audioTitleGrip]}>{facts}</Text>}
         <Text numberOfLines={1} style={[styles.audioTitle, hasGrip && styles.audioTitleGrip]}>{label}</Text>
         <FormatMark kind="audio" />
         {pinChip}
@@ -446,10 +452,12 @@ const styles = StyleSheet.create({
   meta: { fontSize: 10, fontWeight: "600" },
   audioBg: { backgroundColor: "#111111" },
   audioDim: { backgroundColor: "rgba(0,0,0,0.42)" },
-  audioCoverWrap: { position: "absolute", top: "18%", left: 0, right: 0, alignItems: "center" },
-  audioCover: { width: "58%", aspectRatio: 1, borderRadius: 7, backgroundColor: "rgba(255,255,255,0.08)" },
-  wave: { position: "absolute", left: 7, right: 7, bottom: 22, height: 16, flexDirection: "row", alignItems: "center", gap: 1.5 },
-  waveBar: { flex: 1, borderRadius: 2, backgroundColor: "#FFFFFF" },
+  vinylWrap: { position: "absolute", top: "12%", left: 0, right: 0, alignItems: "center" },
+  vinyl: { width: "68%", aspectRatio: 1, borderRadius: 999, backgroundColor: "#0B0B0B", alignItems: "center", justifyContent: "center", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.14)" },
+  groove: { position: "absolute", aspectRatio: 1, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.09)" },
+  vinylLabel: { width: "40%", aspectRatio: 1, borderRadius: 999, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: "#1C1C1F" },
+  vinylHole: { width: "16%", aspectRatio: 1, borderRadius: 999, backgroundColor: "#000000" },
+  audioFacts: { position: "absolute", left: 7, right: 7, bottom: 20, color: "rgba(255,255,255,0.72)", fontSize: 9.5, fontWeight: "600" },
   audioTitle: { position: "absolute", left: 7, right: 7, bottom: 6, color: "#FFFFFF", fontSize: 10, fontWeight: "700" },
 });
 

@@ -3,11 +3,13 @@
  * StreamPetCorner. Everyone watching sees it; a tap opens a small card where
  * a viewer can buy it a snack with the channel points they earned on this
  * channel. When anyone feeds it, it hops and a line rises saying who did.
+ * Hold it to drag it anywhere over the video; a hard flick throws it off the
+ * screen, where it stays gone for this viewer until they open the live again.
  */
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import Motion, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Motion, { Easing as MotionEasing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toastError, toastSuccess } from "../../libs";
@@ -27,6 +29,9 @@ import PetSprite from "./PetSprite";
 
 const SIZE = 64;
 const HOLD_MS = 320;
+/** Release speed (points per second) that counts as a throw; web uses the same 1.1 px/ms. */
+const FLING_SPEED = 1100;
+const FLING_MS = 650;
 
 function clamp(value: number, max: number) {
   "worklet";
@@ -106,6 +111,12 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
   const y = useSharedValue(1);
   const start = useSharedValue({ x: 0, y: 0 });
   const scale = useSharedValue(1);
+  const throwX = useSharedValue(0);
+  const throwY = useSharedValue(0);
+  const spin = useSharedValue(0);
+  const fade = useSharedValue(1);
+  const [gone, setGone] = useState(false);
+  const far = Math.max(area.width, area.height, 400) * 2;
   const drag = Gesture.Pan().maxPointers(1).activateAfterLongPress(HOLD_MS)
     .onStart(() => {
       start.value = { x: x.value * maxX, y: y.value * maxY };
@@ -116,11 +127,29 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
       if (maxX) x.value = clamp(start.value.x + event.translationX, maxX) / maxX;
       if (maxY) y.value = clamp(start.value.y + event.translationY, maxY) / maxY;
     })
+    .onEnd((event) => {
+      const speed = Math.hypot(event.velocityX, event.velocityY);
+      if (speed < FLING_SPEED) return;
+      // Carry on in the throw's direction, spinning, until it is off the screen.
+      const timing = { duration: FLING_MS, easing: MotionEasing.out(MotionEasing.quad) };
+      throwX.value = withTiming((event.velocityX / speed) * far, timing);
+      throwY.value = withTiming((event.velocityY / speed) * far, timing);
+      spin.value = withTiming(event.velocityX >= 0 ? 540 : -540, timing);
+      fade.value = withTiming(0, { duration: FLING_MS }, (finished) => {
+        if (finished) runOnJS(setGone)(true);
+      });
+    })
     .onFinalize(() => {
       scale.value = withTiming(1, { duration: 120 });
     });
   const petStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: x.value * maxX }, { translateY: y.value * maxY }, { scale: scale.value }],
+    opacity: fade.value,
+    transform: [
+      { translateX: x.value * maxX + throwX.value },
+      { translateY: y.value * maxY + throwY.value },
+      { rotate: `${spin.value}deg` },
+      { scale: scale.value },
+    ],
   }));
   const cardWidth = Math.min(220, area.width);
   const cardStyle = useAnimatedStyle(() => {
@@ -134,7 +163,7 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
     };
   });
 
-  if (!pet) return null;
+  if (!pet || gone) return null;
   const mood = petMoodKey(pet, own);
   const balance = points.data?.balance ?? null;
   const short = balance != null && balance < pet.feeding.cost;

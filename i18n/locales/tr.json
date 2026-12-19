@@ -5479,6 +5479,7 @@
     "returnHome": "Ana Sayfaya Dön"
   },
   "profile": {
+    "tabEmptyToast": "Burada henüz {{tab}} yok",
     "ownerQueue": {
       "scheduledEmpty": "Gönderi oluştururken zamanla, yayınlanana kadar burada bekler. Onu yalnızca sen görebilirsin.",
       "scheduledEmptyTitle": "Planlanmış bir şey yok",
@@ -10631,6 +10632,7 @@
     "creatorEarnsDirect": "Aboneler Riftn tokenleri ile ödeme yapar. Payınız, abone oldukları anda cüzdanınıza düşer ve rozet seviyenizin platform ücreti düşülür."
   },
   "live": {
+    "moreTools": "Daha fazla",
     "swipeHint": "Sonraki canlı yayın için yukarı kaydır",
     "liveBadge": "CANLI",
     "bigEvent": "Büyük etkinlik",
@@ -11144,6 +11146,7 @@
     "confirmingOnChain": "Zincirde onaylanıyor…",
     "sending": "Gönderiliyor…",
     "failedToSend": "Gönderilemedi",
+    "cancelUpload": "Göndermeyi iptal et",
     "notSent": "Gönderilmedi",
     "retrySend": "Tekrar dene",
     "discardSend": "Kaldır",
@@ -11296,6 +11299,7 @@
     "coverFailed": "Kapak değiştirilemedi"
   },
   "player": {
+    "tagTimeInReply": "Bu anı yanıtına ekle",
     "transcoding": "Dönüştürülüyor…",
     "transcodingOnlyYou": "Hazır olana kadar bunu yalnızca sen görebilirsin",
     "fullscreen": "Tam ekran",
@@ -23249,6 +23253,7 @@
     "pastePlaceholder": "Kitabını yapıştır. “Bölüm 1” ya da “# Başlık” gibi bir satır yeni bölüm başlatır.",
     "pickFile": "Dosya seç",
     "prevChapter": "Önceki bölüm",
+    "profileBooks": "Bu yazarın kitapları",
     "progressLine": "%{{pct}} · {{left}} kaldı",
     "publish": "Kitap yayınla",
     "publishBook": "Kitabı yayınla",

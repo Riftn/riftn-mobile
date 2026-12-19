@@ -356,6 +356,15 @@ describe('libs/misc', () => {
         'https://cdn.test.dehub.io/images/photo.jpg.w400.webp'
       );
     });
+
+    it('keeps a live frame in its own live/thumbnails folder', () => {
+      expect(getImageUrl('live/thumbnails/abc-123.jpg')).toBe(
+        'https://cdn.test.dehub.io/live/thumbnails/abc-123.jpg'
+      );
+      expect(getImageUrl('live/thumbnails/abc-123.jpg', 180)).toBe(
+        'https://cdn.test.dehub.io/live/thumbnails/abc-123.jpg.w400.webp'
+      );
+    });
   });
 
   describe('getExtension', () => {

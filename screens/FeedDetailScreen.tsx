@@ -90,6 +90,8 @@ import { peekProfileFeedOrigin } from "../libs/profileFeedOrigin";
 import { avatarRadius } from "../libs/avatar-shape";
 import EarnNftStrip from "../components/Earn/EarnNft";
 import { focusWithKeys } from "../libs/focusWithKeys";
+import { formatVideoTime, useVideoTimeTag } from "../libs/videoTimeTag";
+import { commentTime } from "../libs/video-comment-time";
 
 /** The post page's phone layout ("Stage") applies below web's sm breakpoint. */
 export const POST_STAGE_MAX_WIDTH = 640;
@@ -492,6 +494,19 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   // and goes again when it is left empty. The post's own comment button opens
   // the same comments drawer as the home feed.
   const [composerAsked, setComposerAsked] = useState(false);
+  // Tapping the time on the post's video starts the reply with that moment,
+  // replacing a time already at the front.
+  useVideoTimeTag(tokenId, (seconds) => {
+    if (editingComment) return;
+    const time = formatVideoTime(seconds);
+    setInputText((text) => {
+      const current = commentTime(text);
+      const rest = current ? text.slice(current.label.length).trimStart() : text;
+      return `${time} ${rest}`;
+    });
+    setComposerAsked(true);
+    focusWithKeys(() => inputRef.current);
+  });
   // A feed card's comment button opens the post with its comments already up.
   const [showCommentSheet, setShowCommentSheet] = useState(() => embedded && tokenId != null && takePendingFeedComments(tokenId));
   // Keyboard height minus the bottom inset the root SafeAreaView already spent
