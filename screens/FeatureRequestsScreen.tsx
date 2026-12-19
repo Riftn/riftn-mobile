@@ -1600,6 +1600,7 @@ function FeatureRequestsBoard() {
             return (
               <Pressable
                 key={tabDef.key}
+                className="active:opacity-70"
                 onPress={() => changeTab(tabDef.key)}
                 style={[
                   styles.tab,
