@@ -1808,10 +1808,18 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
     tip: showPurchaseOffer || TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE ? handleTip : undefined,
   }), [handleLike, handleComment, handleTip, showPurchaseOffer]);
 
+  const routeName = useRoute().name;
   const handleUserPress = useCallback(() => {
     const id = username || item.minter || "";
-    if (id) showUserProfile(id);
-  }, [username, item.minter, showUserProfile]);
+    if (!id) return;
+    // Shorts is already a native modal on iPhone. UIKit can refuse a second
+    // window, leaving taps blocked until the profile sheet times out.
+    if (Platform.OS === "ios" && routeName === ScreenNames.ShortsViewer) {
+      if (navigation.isFocused()) navigation.navigate(ScreenNames.LiveAttendeeProfile, { identifier: id });
+      return;
+    }
+    showUserProfile(id);
+  }, [username, item.minter, navigation, routeName, showUserProfile]);
 
   const handleRepost = useCallback((next: boolean) => {
     if (tokenId == null) return;
