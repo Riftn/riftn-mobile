@@ -86,7 +86,7 @@ export function useProfilePaneScroll(): { contentOffset?: { x: number; y: number
   return { contentOffset, minHeightStyle };
 }
 
-function withPaneScroll<P extends { contentOffset?: unknown; contentContainerStyle?: unknown }>(List: React.ComponentType<P>, name: string) {
+export function withPaneScroll<P extends { contentOffset?: unknown; contentContainerStyle?: unknown }>(List: React.ComponentType<P>, name: string, flatStyle = false) {
   const Wrapped = forwardRef<unknown, P>((props, ref) => {
     const { contentOffset, minHeightStyle } = useProfilePaneScroll();
     const native = props as ScrollViewProps;
@@ -95,7 +95,10 @@ function withPaneScroll<P extends { contentOffset?: unknown; contentContainerSty
     const tracked = usePanelScrollEvents(native, native.scrollEnabled !== false);
     const events = native.onScrollBeginDrag && native.onMomentumScrollEnd ? undefined : tracked;
     const style = useMemo(
-      () => (minHeightStyle ? [props.contentContainerStyle, minHeightStyle] : props.contentContainerStyle),
+      // FlashList takes one plain style object, not an array.
+      () => (minHeightStyle
+        ? flatStyle ? StyleSheet.flatten([props.contentContainerStyle as any, minHeightStyle]) : [props.contentContainerStyle, minHeightStyle]
+        : props.contentContainerStyle),
       [props.contentContainerStyle, minHeightStyle],
     );
     const extra = contentOffset && props.contentOffset === undefined ? { contentOffset } : null;
@@ -111,6 +114,7 @@ export const PaneAnimatedFlatList = withPaneScroll(Animated.FlatList as unknown 
 export const PaneFlatList = withPaneScroll(FlatList as unknown as React.ComponentType<any>, "PaneFlatList");
 export const PaneAnimatedScrollView = withPaneScroll(Animated.ScrollView as unknown as React.ComponentType<any>, "PaneAnimatedScrollView");
 export const PaneScrollView = withPaneScroll(ScrollView as unknown as React.ComponentType<any>, "PaneScrollView");
+
 
 /**
  * One profile tab. Tabs opened before stay mounted in a hidden Activity (their

@@ -47,11 +47,11 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
   // The hook hands back a new object each render around the same six stable
   // values. Passed on as it was, it undid the memo on UserProfileSheetContent:
   // opening the unfollow sheet or the picture viewer redrew the whole profile.
-  const { scrollY, tabsPinned, identityBottom, actionsBottom, onIdentityBottom, onActionsBottom } =
+  const { scrollY, tabsPinned, tabsNear, identityBottom, actionsBottom, onIdentityBottom, onActionsBottom } =
     useProfileCollapse(showing ? usernameOrAddress : null);
   const collapse = useMemo(
-    () => ({ scrollY, tabsPinned, identityBottom, actionsBottom, onIdentityBottom, onActionsBottom }),
-    [scrollY, tabsPinned, identityBottom, actionsBottom, onIdentityBottom, onActionsBottom],
+    () => ({ scrollY, tabsPinned, tabsNear, identityBottom, actionsBottom, onIdentityBottom, onActionsBottom }),
+    [scrollY, tabsPinned, tabsNear, identityBottom, actionsBottom, onIdentityBottom, onActionsBottom],
   );
 
   // Shared profile data and actions for both embedded and standalone pages.
@@ -287,7 +287,8 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
           </ProfilePullFrame>
           {profileBar}
           {chat}
-          <StandaloneTabBar onBeforeNavigate={onClose} />
+          {/* The page runs under the Android keys, so the bar lifts over them. */}
+          <StandaloneTabBar onBeforeNavigate={onClose} overKeys={runsUnderKeys} />
           </View>
         </View>
         </TabBarHideProvider>

@@ -1,5 +1,6 @@
 import { buildImageUrl, getImageUrl, getImageUrlApiSimple } from "./misc";
 import { getNFT } from "../services/nft.service";
+import env from "../config/env";
 import type { UserReplyItem, UserReplyPost } from "../services/user.service";
 
 const UNTITLED = "untitled";
@@ -53,6 +54,15 @@ export function resolveReplyPostThumbnail(
       return getImageUrl(fallback) || buildImageUrl(post.tokenId ?? tokenId, fallback) || undefined;
     }
     return undefined;
+  }
+
+  // A live post's picture is the stream's own poster, a CDN key such as
+  // "live/thumbnails/<id>.jpg". Built as a post image path it never loads and
+  // the reply showed an empty box.
+  if (postType === "live") {
+    const raw = post.thumbnailUrl || post.thumbnail_url || post.imageUrl;
+    if (!raw) return undefined;
+    return raw.startsWith("http://") || raw.startsWith("https://") ? raw : `${env.CDN_BASE_URL}/${raw.replace(/^\/+/, "")}`;
   }
 
   if (postType === "video" || postType === "short") {
