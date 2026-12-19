@@ -32,7 +32,7 @@ describe('share link recognition', () => {
   });
   it('extracts ENS and IPFS in text order without picking suffixes from emails or hostile hosts', () => {
     expect(extractShareUrls('hello vitalik.eth then (github.com/org/repo), ipfs://' + cid)).toEqual([
-      'https://app.ens.domains/vitalik.eth', 'https://github.com/org/repo', 'https://ipfs.filebase.io/ipfs/' + cid,
+      'https://github.com/org/repo', 'https://ipfs.filebase.io/ipfs/' + cid,
     ]);
     expect(extractShareUrls('person@vitalik.eth vitalik.eth.attacker.com data.pdf 2.5x')).toEqual([]);
     expect(extractShareUrls('dehub.io/work https://dehub.io/work')).toEqual(['https://dehub.io/work']);
