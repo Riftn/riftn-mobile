@@ -62,7 +62,7 @@ import { createHostTipReader } from "../libs/tipTts";
 import { useReactions } from "../hooks/useReactions";
 import { useStreamDetails } from "../hooks/useStreamDetails";
 import GlassModal from "../components/ui/GlassModal";
-import { appendReaction, capChatRows, confirmChatTip, localRowId } from "../libs/live-chat-moments";
+import { appendReaction, capChatRows, confirmChatTip, localRowId, replayReactionRows } from "../libs/live-chat-moments";
 import { LivestreamEvents, StreamActivityType } from "../services/enums/livestream.enum";
 import { toastSuccess, toastError, toastInfo } from "../libs/toast";
 import { closeLiveMini } from "../libs/live-mini";
@@ -421,6 +421,8 @@ const LiveProducerScreen: React.FC = () => {
         case 'JOIN':
         case 'ENTER':
           return StreamActivityType.JOINED;
+        case 'REACTION':
+          return StreamActivityType.REACTION;
         case 'LEFT':
         case 'LEAVE':
         case 'EXIT':
@@ -454,7 +456,9 @@ const LiveProducerScreen: React.FC = () => {
         },
       }))
       .sort((a: any, b: any) => (a.createdAt || 0) - (b.createdAt || 0));
-    setChatActivities((prev) => ([...initial, ...prev]).slice(-400));
+    // Recorded likes come back as their "sent 10x" lines.
+    const replayed = replayReactionRows(initial) as typeof initial;
+    setChatActivities((prev) => capChatRows([...replayed, ...prev]));
     seededInitialActivitiesRef.current = sid;
   }, [streamEntity, streamId]);
   // Single-capture: WebRTCPublisher handles preview + publish
@@ -1471,6 +1475,31 @@ const LiveProducerScreen: React.FC = () => {
 
   // console.log({stage, streamKeyValue})
 
+  const bottomBarProps: React.ComponentProps<typeof ProducerBottomBar> = {
+    stage,
+    screenOnly: !!game && !externalMode,
+    systemMic: !!game && Platform.OS === "ios",
+    onStart: game && !externalMode ? () => setGameRequested(true) : onStart,
+    onEnd,
+    micMuted,
+    cameraOff,
+    onToggleMic: toggleMic,
+    onToggleCamera: toggleCamera,
+    onFlipCamera: flipCamera,
+    externalMode,
+    onToggleExternal: toggleExternal,
+    ...(!game && canShareScreen && !externalMode ? { onToggleScreenShare: toggleScreenShare, screenSharing } : null),
+    startDisabled: gameRequested || !streamKeyValue || !streamEntity?.livepeerId,
+    ...(!game && videoLooksSupported && !externalMode
+      ? { onOpenLooks: () => setLooksOpen(true), looksActive: videoLook !== "none" }
+      : null),
+    ...(!game && studio.supported && !externalMode
+      ? { onOpenStudio: () => setStudioOpen(true), studioActive: studio.anyOn }
+      : null),
+  };
+  // Live: the tools ride the chat box's row as round keys (TikTok style).
+  const liveRow = !uiHidden && (stage === "live" || stage === "ending");
+
   return (
     <Pressable
       onPressIn={onGlobalPress}
@@ -1690,8 +1719,10 @@ const LiveProducerScreen: React.FC = () => {
                 </View>
               ) : null}
 
-              {/* Stream title overlay (tap to see stream details) */}
-              {(!uiHidden || stage === "live") && streamEntity?.title ? (
+              {/* Stream title overlay (tap to see stream details). Only while
+                  setting up: once live the creator knows what they're
+                  streaming and the title just covers the picture. */}
+              {!uiHidden && stage !== "live" && stage !== "ending" && streamEntity?.title ? (
                 <TouchableOpacity
                   className="px-4 mt-2"
                   activeOpacity={0.7}
@@ -1773,11 +1804,12 @@ const LiveProducerScreen: React.FC = () => {
                   onHold={chatTokenId != null && me ? openHeldLine : undefined}
                   onShowReactors={setReactorsFor}
                   me={me}
+                  trailing={liveRow ? <ProducerBottomBar {...bottomBarProps} compact /> : undefined}
                 />
                 <CommentLikersSheet visible={!!reactorsFor} onClose={() => setReactorsFor(null)} commentId={null} chatMessageId={reactorsFor} />
 
                 {/* Controls: flip, mic, camera, go live / end */}
-                {!uiHidden ? (
+                {!uiHidden && !liveRow ? (
                   <View className="mt-3">
                     {(stage === "idle" || stage === "creating" || stage === "ready") && streamerProgress ? (
                       <View className="mx-3 mb-2 rounded-xl bg-black/40 px-3 py-2">
@@ -1792,38 +1824,7 @@ const LiveProducerScreen: React.FC = () => {
                         <Text className="text-zinc-400 text-[10px] mt-0.5">{t("live.progress.rule")}</Text>
                       </View>
                     ) : null}
-                    <ProducerBottomBar
-                      stage={stage}
-                      screenOnly={!!game && !externalMode}
-                      systemMic={!!game && Platform.OS === "ios"}
-                      onStart={game && !externalMode ? () => setGameRequested(true) : onStart}
-                      onEnd={onEnd}
-                      micMuted={micMuted}
-                      cameraOff={cameraOff}
-                      onToggleMic={toggleMic}
-                      onToggleCamera={toggleCamera}
-                      onFlipCamera={flipCamera}
-                      externalMode={externalMode}
-                      onToggleExternal={toggleExternal}
-                      {...(!game && canShareScreen && !externalMode
-                        ? { onToggleScreenShare: toggleScreenShare, screenSharing }
-                        : null)}
-                      startDisabled={
-                        gameRequested || !streamKeyValue || !streamEntity?.livepeerId
-                      }
-                      {...(!game && videoLooksSupported && !externalMode
-                        ? {
-                            onOpenLooks: () => setLooksOpen(true),
-                            looksActive: videoLook !== "none",
-                          }
-                        : null)}
-                      {...(!game && studio.supported && !externalMode
-                        ? {
-                            onOpenStudio: () => setStudioOpen(true),
-                            studioActive: studio.anyOn,
-                          }
-                        : null)}
-                    />
+                    <ProducerBottomBar {...bottomBarProps} />
                   </View>
                 ) : null}
               </View>

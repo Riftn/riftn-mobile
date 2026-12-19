@@ -9910,6 +9910,7 @@
     "creatorEarnsDirect": "Abonnees betalen in Riftn-tokens. Je aandeel komt in je portemonnee terecht op het moment dat ze zich abonneren, minus de platformkosten voor je badge-niveau."
   },
   "live": {
+    "moreTools": "Meer",
     "swipeHint": "Veeg omhoog voor de volgende live",
     "liveBadge": "LIVE",
     "bigEvent": "Groot evenement",

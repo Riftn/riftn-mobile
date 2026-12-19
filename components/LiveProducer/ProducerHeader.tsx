@@ -50,40 +50,8 @@ interface ProducerHeaderProps {
   onRequestEndConfirmation: () => void;
 }
 
-const formatDuration = (start: number | null): string => {
-  if (!start) return "00:00";
-  const diff = Date.now() - start;
-  const sec = Math.floor(diff / 1000);
-  const h = Math.floor(sec / 3600);
-  const m = Math.floor((sec % 3600) / 60)
-    .toString()
-    .padStart(2, "0");
-  const s = Math.floor(sec % 60)
-    .toString()
-    .padStart(2, "0");
-  return h > 0 ? `${h}:${m}:${s}` : `${m}:${s}`;
-};
-
-/**
- * The running clock. On its own so the one-second tick redraws this one text
- * and not the whole header.
- */
-const LiveDuration = ({ start }: { start: number }) => {
-  const [, forceUpdate] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => forceUpdate((x) => x + 1), 1000);
-    return () => clearInterval(id);
-  }, []);
-  return (
-    <Text className="text-white/70 text-[11px] ml-2">
-      {formatDuration(start)}
-    </Text>
-  );
-};
-
 const ProducerHeader: React.FC<ProducerHeaderProps> = ({
   stage,
-  startTimestamp,
   viewers,
   peakViewers,
   likes,
@@ -161,7 +129,10 @@ const ProducerHeader: React.FC<ProducerHeaderProps> = ({
           <ChevronDown color="#fff" size={18} />
         </TouchableOpacity>
 
-        {statusLabel ? (
+        {/* Live needs no badge or clock: the picture is the proof, and a
+            running timer is noise to the creator (owner 12-19). The pill
+            stays for setting up, ready and ending. */}
+        {statusLabel && !isLive ? (
           <View className="flex-row items-center ml-3 bg-zinc-900/60 rounded-xl px-3 py-1.5">
             <Animated.View
               style={[
@@ -178,9 +149,6 @@ const ProducerHeader: React.FC<ProducerHeaderProps> = ({
             <Text className="text-white font-bold text-[11px] tracking-wider">
               {statusLabel}
             </Text>
-            {isLive && startTimestamp ? (
-              <LiveDuration start={startTimestamp} />
-            ) : null}
           </View>
         ) : null}
 
