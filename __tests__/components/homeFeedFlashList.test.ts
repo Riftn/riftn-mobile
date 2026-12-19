@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { runInNewContext } from 'vm';
 import ts from 'typescript';
+import { isAudioPostItem } from '../../services/feed.unified.service';
 import { shortsBatchIndex } from '../../libs/shortsRotation';
 
 // The feed module cannot be imported here: @shopify/flash-list throws at import
@@ -29,7 +30,7 @@ function run(code: string, context: Record<string, unknown>): any {
 const resolveContentType = run(
   slice(card, 'export function resolveContentType', 'interface FeedCardProps').replace(/^export /, '') +
     '\nresolveContentType',
-  {},
+  { isAudioPostItem },
 );
 
 function moduleScope() {
@@ -86,6 +87,7 @@ describe('home feed on FlashList: module scope', () => {
     expect(feedRowType({ postType: 'short', __listKey: 'k' })).toBe('video');
     expect(feedRowType({ postType: 'live', __listKey: 'k' })).toBe('live');
     expect(feedRowType({ postType: 'feed-audio', audioUrl: 'a.mp3', __listKey: 'k' })).toBe('audio');
+    expect(feedRowType({ postType: 'audio', videoDuration: 60, videoUrl: 'a.mp3', __listKey: 'k' })).toBe('audio');
     expect(feedRowType({ postType: 'feed-images', imageUrls: ['a', 'b'], __listKey: 'k' })).toBe('gallery');
     expect(feedRowType({ postType: 'feed-images', imageUrls: ['a'], __listKey: 'k' })).toBe('image');
     expect(feedRowType({ postType: 'feed-images', thumbnailUrl: 't', __listKey: 'k' })).toBe('image');

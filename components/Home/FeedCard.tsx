@@ -197,7 +197,7 @@ import { toggleRepost } from "../../services/repost.service";
 import { WEBSITE_LINK } from "../../config";
 import { ShareLinks } from "../../navigation/linking.config";
 import env from "../../config/env";
-import type { UnifiedFeedItem } from "../../services/feed.unified.service";
+import { audioPostSource, isAudioPostItem, type UnifiedFeedItem } from "../../services/feed.unified.service";
 import type { AIPostContext } from "../../services/ai.service";
 import HoldGateSheet from "../common/HoldGateSheet";
 import { hideDislikedPost, restoreDislikedPost } from "../../libs/disliked-posts-store";
@@ -300,7 +300,7 @@ const voteLocked = (key: string) => {
 export function resolveContentType(item: UnifiedFeedItem): PostContentType {
   if (item.postType === "live") return "live";
   if (item.postType === "short") return "short";
-  if (item.postType === "feed-audio") return "audio";
+  if (isAudioPostItem(item)) return "audio";
   const hasVideo = !!(
     (item as any).videoDuration ||
     item.postType === "video" ||
@@ -662,6 +662,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // Moves the moment this phone sends a tip, not on the next feed fetch.
   const totalTips = useSentTipTotal(tokenId, (item as any).totalTips || (item as any).tips || 0);
   const isAudioPost = contentType === "audio";
+  const audioSource = audioPostSource(item);
   const isVideo = contentType === "video" || contentType === "short";
   const isShort = contentType === "short";
 
@@ -1225,7 +1226,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       return;
     }
     if (postVideoUrl) preparePostMediaNavigation(postVideoUrl);
-    if (item.audioUrl) preparePostMediaNavigation(getAudioUrl(item.audioUrl));
+    if (audioSource) preparePostMediaNavigation(getAudioUrl(audioSource));
     if (soundtrack?.url) preparePostMediaNavigation(soundtrack.url);
     onBeforeNavigate?.();
     hideUserProfile();
@@ -1243,7 +1244,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       navigation.navigate(ScreenNames.FeedDetail, { postId: String(tokenId) });
     }
   }, [
-    disablePress, isLive, isVideo, videoViewerReady, handleVideoViewerPress, openLive, item, tokenId, postVideoUrl,
+    disablePress, isLive, isVideo, videoViewerReady, handleVideoViewerPress, openLive, item, tokenId, postVideoUrl, audioSource,
     navigation, hideUserProfile, onBeforeNavigate, soundtrack, scrubBoundary.claimed, profileFeed,
   ]);
 
@@ -2454,14 +2455,14 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       case "audio": {
         const audio = (
           <FeedAudioContent gated={isActuallyGated} cover={bleed(renderImageContent())}>
-            {tokenId != null && !!item.audioUrl && (
+            {tokenId != null && !!audioSource && (
               // Keyed on the post: a fresh player per post rather than a
               // reset of its progress, duration, style, mute, lock-screen
               // claim, pending seek and recorded listen one by one.
               <AudioPostPlayer
                 requiresAccess={!!isPayPerView || isLocked || !!(item as any).plansDetails?.length || item.visibility === "followers" || item.visibility === "direct"}
                 key={postKey}
-                audioUrl={getAudioUrl(item.audioUrl!)}
+                audioUrl={getAudioUrl(audioSource)}
                 duration={item.audioDuration || 0}
                 tokenId={tokenId}
                 isVisible={isVisible}

@@ -150,7 +150,7 @@ export interface UnifiedFeedItem {
   videoInfo?: { w?: number; h?: number; v?: number };
   
   // Type & Status
-  postType: "video" | "feed-images" | "feed-simple" | "feed-audio" | "live" | "short";
+  postType: "video" | "feed-images" | "feed-simple" | "audio" | "feed-audio" | "live" | "short";
   status?: string;
   /** Async video processing state, written optimistically at post-creation
    *  time and updated once the transcode job finishes. Absent on posts from
@@ -180,6 +180,7 @@ export interface UnifiedFeedItem {
   
   // Audio-specific
   audioUrl?: string;
+  media_url?: string;
   audioDuration?: number;
   listens?: number;
   
@@ -377,11 +378,16 @@ export function isTextPostItem(item: UnifiedFeedItem): boolean {
 }
 
 export function isAudioPostItem(item: UnifiedFeedItem): boolean {
-  return item.postType === "feed-audio";
+  return item.postType === "feed-audio" || item.postType === "audio";
+}
+
+export function audioPostSource(item: UnifiedFeedItem): string | undefined {
+  if (!isAudioPostItem(item)) return undefined;
+  return item.audioUrl || item.videoUrl || item.media_url;
 }
 
 export function isFeedPostItem(item: UnifiedFeedItem): boolean {
-  return item.postType === "feed-images" || item.postType === "feed-simple" || item.postType === "feed-audio";
+  return item.postType === "feed-images" || item.postType === "feed-simple" || isAudioPostItem(item);
 }
 
 export function isShortItem(item: UnifiedFeedItem): boolean {
