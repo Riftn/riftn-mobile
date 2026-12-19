@@ -298,6 +298,10 @@ export function getImageUrl(
   // Already absolute (external host, or an already-built CDN URL): cdnImage
   // decides for itself whether it owns that host.
   if (protocol === "http" || protocol === "https") return cdnImage(url, { width });
+  // A live's frame is stored in its own folder (live/thumbnails/<id>.jpg),
+  // not under images/. Folding it into images/ asked for a file that isn't
+  // there, so every past live showed a black tile.
+  if (url.startsWith("live/")) return cdnImage(`${baseUrlWithoutSlash}/${url}`, { width });
   const fileName = url.split("/").pop();
   return cdnImage(`${baseUrlWithoutSlash}/images/${fileName}`, { width });
 }

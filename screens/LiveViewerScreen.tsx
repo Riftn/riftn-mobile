@@ -6,6 +6,7 @@ import LiveStreamPlayer from "../components/VideoPlayer/LiveStreamPlayer";
 import { DarkRoomProvider, useAppTheme } from "../context/ThemeContext";
 import { holdDarkRoom } from "../libs/darkRoomOpen";
 import { setNavigationBarDarkIcons } from "../modules/system-bars";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type RouteParams = {
   startWithControlsHidden?: boolean;
@@ -41,6 +42,10 @@ const LiveViewerScreen: React.FC = () => {
   // again, which left Home dark and frozen for seconds in System Light.
   // `dark-surface` keeps the colours dark, DarkRoomProvider what reads the theme.
   const { isLight } = useAppTheme();
+  // The window pads the room above Android's system buttons, and the theme's
+  // wallpaper showed in that strip under a live. Paint it black: the room is
+  // full screen, nothing of the theme belongs around it (owner 12-19).
+  const { bottom: navInset } = useSafeAreaInsets();
   // The picture extends behind the status bar. Keep the root strip under
   // the gesture bar dark in System Light, with light icons on Android.
   useFocusEffect(
@@ -97,6 +102,9 @@ const LiveViewerScreen: React.FC = () => {
   return (
     <DarkRoomProvider>
     <View className="dark-surface" style={styles.room}>
+      {Platform.OS === "android" && navInset > 0 ? (
+        <View pointerEvents="none" style={[styles.navStrip, { bottom: -navInset, height: navInset }]} />
+      ) : null}
       <StatusBar
         barStyle="light-content"
         backgroundColor="transparent"
@@ -128,6 +136,9 @@ const LiveViewerScreen: React.FC = () => {
 
 // The page colour by value: a class colour here is drawn through System
 // Light's colour pass, which reads it light on Android.
-const styles = StyleSheet.create({ room: { flex: 1, backgroundColor: "#000" } });
+const styles = StyleSheet.create({
+  room: { flex: 1, backgroundColor: "#000" },
+  navStrip: { position: "absolute", left: 0, right: 0, backgroundColor: "#000" },
+});
 
 export default LiveViewerScreen;

@@ -1,5 +1,5 @@
-import React, { memo, useCallback } from "react";
-import { View, Text, TouchableOpacity } from "react-native";
+import React, { memo, useCallback, useState } from "react";
+import { View, Text, TouchableOpacity, Image } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Radio } from "../ui/cut-icons";
 import { Video } from "../ui/cut-icons";
@@ -11,6 +11,8 @@ import Server from "lucide-react-native/dist/esm/icons/server";
 import Palette from "lucide-react-native/dist/esm/icons/palette";
 import Clapperboard from "lucide-react-native/dist/esm/icons/clapperboard";
 import ScreenShare from "lucide-react-native/dist/esm/icons/screen-share";
+import Ellipsis from "lucide-react-native/dist/esm/icons/ellipsis";
+import { SettingsOptionModal } from "../Settings/SettingsPrimitives";
 
 type Stage =
   | "idle"
@@ -44,9 +46,25 @@ interface ProducerBottomBarProps {
   screenSharing?: boolean;
   screenOnly?: boolean;
   systemMic?: boolean;
+  /** Live: one slim row of round keys beside the chat box (TikTok style);
+   *  everything but flip and end sits under More. */
+  compact?: boolean;
 }
 
 const CIRCLE = "w-12 h-12 rounded-xl items-center justify-center";
+const RIFTN_MARK = require("../../assets/web-icons/dehub-island-logo.png");
+/** The slim live row's keys: 44 round, dark, like the viewer's. */
+const ROUND = {
+  width: 44,
+  height: 44,
+  borderRadius: 22,
+  alignItems: "center" as const,
+  justifyContent: "center" as const,
+  backgroundColor: "rgba(15,15,18,0.7)",
+  borderWidth: 0.5,
+  borderColor: "rgba(255,255,255,0.12)",
+};
+const ROUND_LIT = { backgroundColor: "rgba(255,255,255,0.22)" };
 
 const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
   stage,
@@ -68,6 +86,7 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
   screenSharing,
   screenOnly,
   systemMic,
+  compact,
 }) => {
   const { t } = useTranslation();
   const isLive = stage === "live";
@@ -89,6 +108,48 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
   const handleEnd = useCallback(() => {
     if (canEnd) onEnd();
   }, [canEnd, onEnd]);
+
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  if (compact && (isLive || isEnding)) {
+    const options = [
+      ...(!systemMic ? [{ value: "mic", label: micMuted ? t("live.unmuteMic") : t("live.muteMic") }] : []),
+      ...(!screenOnly ? [{ value: "camera", label: cameraOff ? t("live.cameraOn") : t("live.cameraOffAction") }] : []),
+      ...(onOpenLooks ? [{ value: "looks", label: t("videoLooks.button") }] : []),
+      ...(onOpenStudio ? [{ value: "studio", label: t("studioDeck.phone.title") }] : []),
+      ...(onToggleScreenShare && isLive ? [{ value: "screen", label: screenShareLabel }] : []),
+    ];
+    const pick = (value: string) => {
+      setMoreOpen(false);
+      if (value === "mic") onToggleMic();
+      else if (value === "camera") onToggleCamera();
+      else if (value === "looks") onOpenLooks?.();
+      else if (value === "studio") onOpenStudio?.();
+      else if (value === "screen") onToggleScreenShare?.();
+    };
+    // Anything the creator has switched on lights the More key, so a muted
+    // mic or a look never hides behind it unnoticed.
+    const moreLit = micMuted || cameraOff || !!looksActive || !!studioActive || !!screenSharing;
+    return (
+      <View className="flex-row items-center" style={{ gap: 8 }} pointerEvents="box-none">
+        {!screenOnly ? (
+          <TouchableOpacity onPress={onFlipCamera} activeOpacity={0.85} style={ROUND} accessibilityRole="button" accessibilityLabel={t("calls.flip")}>
+            <RefreshCw color="#fff" size={18} />
+          </TouchableOpacity>
+        ) : null}
+        {options.length ? (
+          <TouchableOpacity onPress={() => setMoreOpen(true)} activeOpacity={0.85} style={[ROUND, moreLit && ROUND_LIT]} accessibilityRole="button" accessibilityLabel={t("live.moreTools", { defaultValue: "More" })}>
+            <Ellipsis color="#fff" size={18} />
+          </TouchableOpacity>
+        ) : null}
+        <TouchableOpacity onPress={handleEnd} disabled={!canEnd} activeOpacity={0.85} style={[ROUND, !canEnd && { opacity: 0.5 }]} accessibilityRole="button" accessibilityLabel={isEnding ? t("live.ending") : t("postOptions.endStream")}>
+          {/* Our mark ends the live, like the power key on other apps. */}
+          <Image source={RIFTN_MARK} resizeMode="contain" fadeDuration={0} style={{ width: 34, height: 29, tintColor: "#fff" }} />
+        </TouchableOpacity>
+        <SettingsOptionModal visible={moreOpen} onClose={() => setMoreOpen(false)} title={t("live.moreTools", { defaultValue: "More" })} value="" options={options} onSelect={pick} />
+      </View>
+    );
+  }
 
   return (
     <View className="px-4 pb-2" pointerEvents="box-none">

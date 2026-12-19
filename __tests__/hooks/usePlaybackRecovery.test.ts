@@ -268,6 +268,23 @@ describe('native playback recovery', () => {
     unmount();
   });
 
+  it('counts a silent live freeze as a stall for the light copy', async () => {
+    const { onLiveStall } = require('../../libs/liveStallSignal');
+    const heard = jest.fn();
+    const off = onLiveStall('live', heard);
+    const { player, events } = setup();
+    const { result, unmount } = renderHook(() => usePlaybackRecovery(player as unknown as VideoPlayer, 'live', { component: 'Test', allowed: () => true, live: true }));
+    await act(async () => result.current.recovery.start());
+    player.playing = true;
+    player.currentTime = 1;
+    act(() => events.get('timeUpdate')?.({ currentTime: 1 }));
+    expect(heard).not.toHaveBeenCalled();
+    await act(async () => { jest.advanceTimersByTime(8000); });
+    expect(heard).toHaveBeenCalledTimes(1);
+    off();
+    unmount();
+  });
+
   it('keeps a live retryable past ten missing playlists and records recovery without its URL', async () => {
     const { player, events } = setup();
     const report = jest.requireMock('../../libs/errorReporter').reportError;

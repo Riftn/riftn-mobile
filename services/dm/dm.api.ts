@@ -1,4 +1,5 @@
 import { apiClient } from "../../libs/api.client";
+import { xhrUploadFormData } from "../../libs/xhr-upload";
 import { DHB_PRELISTING_USD } from "../../libs/dmLocked";
 import { getFileName, guessMime } from "../../libs/assets.util";
 import { getAccountSummaries } from "../user.service";
@@ -175,10 +176,24 @@ export async function uploadDmMedia(
   if (mediaOptions) form.append("mediaOptions", JSON.stringify(mediaOptions));
   if (destruct) form.append("destruct", String(destruct));
 
-  return apiClient.post<DmMessage>(batchId ? "/dm/upload-photos" : "/dm/upload", form, {
+  const endpoint = batchId ? "/dm/upload-photos" : "/dm/upload";
+  const post = () => apiClient.post<DmMessage>(endpoint, form, {
     isAuthRequired: true,
     timeoutMs: params.timeoutMs,
   });
+  if (!params.onProgress && !params.abortRef) return post();
+  // Sent with progress events (the photo's line fills as it goes). The plain
+  // client still carries it when this direct route can't connect, e.g. where
+  // only the relay gets through.
+  try {
+    return await xhrUploadFormData<DmMessage>({
+      endpoint, formData: form, onProgress: params.onProgress, abortRef: params.abortRef, unwrapResult: false,
+    });
+  } catch (e: any) {
+    if (params.abortRef?.current) throw Object.assign(new Error("Upload cancelled"), { name: "AbortError" });
+    if (e?.status) throw e;
+    return post();
+  }
 }
 
 /**

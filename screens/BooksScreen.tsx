@@ -18,7 +18,7 @@ import { formatCount } from "../libs/format-count";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { booksApi, type Book, type BooksHome, type FeedChapter, type ShelfItem } from "../libs/books-api";
 import {
-  BOOK_INK, BOOK_MUTED, BookCover, HeaderButton, PeopleStack, ProgressBar, RowButton, bookByline, bookInputStyle, leftText,
+  BOOK_INK, BOOK_MUTED, BookCover, SERIF, HeaderButton, PeopleStack, ProgressBar, RowButton, bookByline, bookInputStyle, leftText,
   useAgo, useBookColors, useBooksCopy, type BooksTx,
 } from "../components/Books/BookParts";
 import ChapterCard from "../components/Books/ChapterCard";
@@ -96,29 +96,43 @@ export default function BooksScreen() {
 
   const current = home?.continue?.[0];
 
-  const hero = current ? (
-    <View style={styles.section}>
-      <Text style={styles.sectionLabel}>{tx("continueReading")}</Text>
+  // Signed out, or nothing started yet: the same hero offers the top book
+  // ("Start reading"), as on riftn.com and in the concept.
+  const starter = !current ? (home?.top || []).find((b) => !b.classic) || home?.top?.[0] || null : null;
+  const heroBook = current?.book || starter;
+  const heroChapter = current?.progress?.chapterNo || 1;
+  const hero = heroBook ? (
+    <View style={[styles.section, { marginTop: 16 }]}>
+      <Text style={styles.sectionLabel}>{current ? tx("continueReading") : tx("startReading")}</Text>
       <View style={{ flexDirection: "row", gap: 16 }}>
-        <Pressable onPress={() => openBook(current.book)} accessibilityRole="button" accessibilityLabel={current.book.title}>
-          <BookCover book={current.book} width={100} />
+        <Pressable onPress={() => openBook(heroBook)} accessibilityRole="button" accessibilityLabel={heroBook.title}>
+          <BookCover book={heroBook} width={100} />
         </Pressable>
         <View style={{ flex: 1, minWidth: 0, justifyContent: "center" }}>
-          <Text numberOfLines={2} style={styles.heroTitle}>{current.book.title}</Text>
+          <Text numberOfLines={2} style={styles.heroTitle}>{heroBook.title}</Text>
           <Text numberOfLines={1} style={[styles.meta, { marginTop: 2 }]}>
-            {bookByline(current.book)} · {tx("chapterOf", { n: current.progress?.chapterNo || 1, total: formatCount(current.book.chapterCount) })}
+            {bookByline(heroBook)} · {current
+              ? tx("chapterOf", { n: heroChapter, total: formatCount(heroBook.chapterCount) })
+              : [tx("chaptersCount", { n: formatCount(heroBook.chapterCount) }), heroBook.readers > 0 ? tx("readersCount", { n: formatCount(heroBook.readers) }) : ""].filter(Boolean).join(" · ")}
           </Text>
-          <ProgressBar value={current.progress?.overall || 0} style={{ marginTop: 12, maxWidth: 220 }} />
-          <Text style={[styles.meta, { marginTop: 8 }]}>
-            {tx("progressLine", { pct: Math.round((current.progress?.overall || 0) * 100), left: leftText(tx, current.progress?.leftMinutes || 0) })}
-            {current.progress?.updatedAt ? ` · ${tx("syncedWhen", { when: ago(current.progress.updatedAt) })}` : ""}
-          </Text>
-          <View style={{ flexDirection: "row", marginTop: 12 }}>
+          {current ? (
+            <>
+              <ProgressBar value={current.progress?.overall || 0} style={{ marginTop: 12, maxWidth: 220 }} />
+              <Text style={[styles.meta, { marginTop: 8 }]}>
+                {tx("progressLine", { pct: Math.round((current.progress?.overall || 0) * 100), left: leftText(tx, current.progress?.leftMinutes || 0) })}
+                {current.progress?.updatedAt ? ` · ${tx("syncedWhen", { when: ago(current.progress.updatedAt) })}` : ""}
+              </Text>
+            </>
+          ) : heroBook.description ? (
+            <Text numberOfLines={2} style={[styles.meta, { marginTop: 8, fontFamily: SERIF }]}>{heroBook.description}</Text>
+          ) : null}
+          <View style={{ flexDirection: "row", gap: 8, marginTop: 12 }}>
             <KitButton
               label={tx("read")}
               icon={<Icon name="BookOpen" size={16} color={c.primaryInk} />}
-              onPress={() => readBook(current.book, current.progress?.chapterNo || 1)}
+              onPress={() => readBook(heroBook, heroChapter)}
             />
+            {!current ? <KitButton variant="quiet" label={tx("chapters")} onPress={() => openBook(heroBook)} /> : null}
           </View>
         </View>
       </View>
@@ -203,7 +217,7 @@ export default function BooksScreen() {
     body = home ? (
       <>
         {hero}
-        {coverRow(tx("topThisWeek"), home.top, () => setTab("serials"))}
+        {coverRow(tx("topThisWeek"), home.top.filter((b) => b.id !== starter?.id || home.top.length < 3), () => setTab("serials"))}
         {friendsBlock}
         {coverRow(tx("freshBooks"), home.fresh.filter((b) => !b.classic))}
       </>
@@ -316,7 +330,7 @@ function ShelfSkeleton() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  section: { marginTop: 24 },
+  section: { marginTop: 20 },
   sectionLabel: { color: BOOK_MUTED, fontSize: 13, fontWeight: "600", marginBottom: 8 },
   rowHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   seeAll: { color: BOOK_INK, fontSize: 13, fontWeight: "600", marginBottom: 8 },

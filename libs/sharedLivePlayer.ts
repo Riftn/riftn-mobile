@@ -32,6 +32,9 @@ import { shareAudioWhenSilent } from "./videoAudioMixing";
 import { perfMark } from "./perfTrace";
 import { measureLiveWatch } from "./liveWatchMeter";
 import { setLiveSourceSuspended } from "./live-source";
+import { noteLiveStall } from "./liveStallSignal";
+
+export { onLiveStall, noteLiveStall } from "./liveStallSignal";
 
 interface Entry {
   player: VideoPlayer;
@@ -219,27 +222,6 @@ function settleBehindLiveOnStallIOS(player: VideoPlayer, url: string): () => voi
   return () => subs.forEach((sub) => sub.remove());
 }
 
-/**
- * Who wants to hear that a live stopped to buffer after it had started (the
- * viewer uses it to move a struggling phone to the light copy, see
- * libs/liveLightCopy.ts).
- */
-const stallListeners = new Map<string, Set<() => void>>();
-
-export function onLiveStall(url: string | null | undefined, listener: () => void): () => void {
-  if (!url) return () => undefined;
-  let set = stallListeners.get(url);
-  if (!set) {
-    set = new Set();
-    stallListeners.set(url, set);
-  }
-  set.add(listener);
-  return () => {
-    set!.delete(listener);
-    if (set!.size === 0 && stallListeners.get(url) === set) stallListeners.delete(url);
-  };
-}
-
 function reportStalls(player: VideoPlayer, url: string): () => void {
   let played = false;
   let stalls = 0;
@@ -263,9 +245,7 @@ function reportStalls(player: VideoPlayer, url: string): () => void {
           // Older players may only support setting the buffer before playback.
         }
       }
-      stallListeners.get(url)?.forEach((listener) => {
-        try { listener(); } catch { /* A listener's own problem. */ }
-      });
+      noteLiveStall(url);
     }),
     player.addListener("sourceChange", () => {
       played = false;
