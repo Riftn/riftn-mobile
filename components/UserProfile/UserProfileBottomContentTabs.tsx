@@ -77,6 +77,8 @@ interface UserProfileBottomContentTabsProps {
   profileScrollY?: SharedValue<number>;
   profileActionsBottom?: SharedValue<number>;
   profileTabsPinned?: SharedValue<boolean>;
+  /** Set while the tab row is in the floating Back's strip, just before it pins. */
+  profileTabsNear?: SharedValue<boolean>;
   address: string;
   onClose: () => void;
   scrollEnabled: boolean;
@@ -176,6 +178,7 @@ const UserProfileBottomContentTabsInner: React.FC<
   profileScrollY,
   profileActionsBottom,
   profileTabsPinned,
+  profileTabsNear,
   address,
   onClose,
   scrollEnabled,
@@ -355,9 +358,10 @@ const UserProfileBottomContentTabsInner: React.FC<
       const threshold = headerHeightShared.value;
       const stuck = threshold > 0 && y >= threshold + PROFILE_TABS_TOP_GAP - 4;
       if (profileTabsPinned) profileTabsPinned.value = stuck;
+      if (profileTabsNear) profileTabsNear.value = threshold > 0 && y >= threshold + PROFILE_TABS_TOP_GAP - PROFILE_BAR_HEIGHT;
       stickyVisibleShared.value = stuck;
     })(activeTab);
-  }, [activeTab, address, activeTabShared, tabOffsets, profileScrollY, profileTabsPinned, headerHeightShared, stickyVisibleShared]);
+  }, [activeTab, address, activeTabShared, tabOffsets, profileScrollY, profileTabsPinned, profileTabsNear, headerHeightShared, stickyVisibleShared]);
   useEffect(() => {
     isFullScreenShared.value = isFullScreen;
   }, [isFullScreen, isFullScreenShared]);
@@ -454,11 +458,15 @@ const UserProfileBottomContentTabsInner: React.FC<
     if (threshold > 0) {
       const shouldStick = y >= threshold + PROFILE_TABS_TOP_GAP - 4;
       if (profileTabsPinned) profileTabsPinned.value = shouldStick;
+      if (profileTabsNear) {
+        const near = y >= threshold + PROFILE_TABS_TOP_GAP - PROFILE_BAR_HEIGHT;
+        if (near !== profileTabsNear.value) profileTabsNear.value = near;
+      }
       if (shouldStick !== stickyVisibleShared.value) {
         stickyVisibleShared.value = shouldStick;
       }
     }
-  }, [activeTabShared, driveTabBar, headerHeightShared, isFullScreenShared, profileScrollY, profileTabsPinned, stickyVisibleShared, tabOffsets]);
+  }, [activeTabShared, driveTabBar, headerHeightShared, isFullScreenShared, profileScrollY, profileTabsPinned, profileTabsNear, stickyVisibleShared, tabOffsets]);
   const privateProfileScroll = useAnimatedScrollHandler({
     onScroll: (event) => driveProfile(activeTabShared.value, event.contentOffset.y),
   });

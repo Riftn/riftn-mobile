@@ -507,6 +507,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
         profileScrollY={collapse?.scrollY}
         profileActionsBottom={collapse?.actionsBottom}
         profileTabsPinned={collapse?.tabsPinned}
+        profileTabsNear={collapse?.tabsNear}
         address={profileData.address}
         onClose={onClose}
         scrollEnabled={isFullScreen}
