@@ -1,5 +1,6 @@
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import { canShareToMoment } from "../components/Stories/post-moment";
+import StoryShelf from "../components/Stories/StoryShelf";
 import { openPostMoment } from "../store/stories.store";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../hooks/useRiftTipCredits";
 import { tokenLabel } from '../libs/token-label';
@@ -3469,7 +3470,9 @@ type HomeMode = {
 /** Base size of the Scroller top tabs. Long labels shrink all three together, never one alone. */
 const HOME_TAB_FONT = 17;
 
-function HomeCategories({ home, openOptions }: { home: HomeMode; openOptions: () => void }) {
+function HomeCategories({ home, openOptions, activityOpen, toggleActivity }: {
+  home: HomeMode; openOptions: () => void; activityOpen: boolean; toggleActivity: () => void;
+}) {
   const { t } = useCopy();
   const { requireAuth } = useAuthActions();
   const rail = useRef<ScrollView>(null);
@@ -3494,7 +3497,9 @@ function HomeCategories({ home, openOptions }: { home: HomeMode; openOptions: ()
       onPress={press} onLongPress={openOptions} delayLongPress={400}
       style={[railStyles.tab, paged ? { width } : railStyles.edge]}>
       <Text numberOfLines={1} style={[railStyles.label, { fontSize }, selected && railStyles.current]}>{label}</Text>
-      {selected && <View pointerEvents="none" style={railStyles.line} />}
+      {selected && label === following
+        ? <Text numberOfLines={1} style={railStyles.activity}>{t("nav.activity", "Activity")} {activityOpen ? "−" : "+"}</Text>
+        : selected && <View pointerEvents="none" style={railStyles.line} />}
     </Pressable>
   );
   return (
@@ -3508,7 +3513,7 @@ function HomeCategories({ home, openOptions }: { home: HomeMode; openOptions: ()
             }}>{label}</Text>
         ))}
       </View>
-      {tab(following, home.following, () => requireAuth(() => home.setFollowing(true)))}
+      {tab(following, home.following, home.following ? toggleActivity : () => requireAuth(() => home.setFollowing(true)))}
       <ScrollView ref={rail} horizontal pagingEnabled disableIntervalMomentum
         showsHorizontalScrollIndicator={false} style={[railStyles.track, { width }]}
         onLayout={align} onContentSizeChange={align}>
@@ -3529,6 +3534,7 @@ const railStyles = StyleSheet.create({
   track: { flexGrow: 0, flexShrink: 0, height: 44 },
   tab: { alignItems: "center", justifyContent: "center", height: 44 },
   edge: { flexShrink: 1, maxWidth: "38%" },
+  activity: { fontSize: 11, lineHeight: 15, paddingHorizontal: 6, color: "#fff", backgroundColor: "#0008", borderRadius: 8, overflow: "hidden" },
   label: { ...TEXT_SHADOW, fontSize: HOME_TAB_FONT, fontWeight: "500", color: "rgba(255,255,255,0.68)" },
   current: { fontWeight: "700", color: "#fff" },
   measure: { position: "absolute", left: 0, top: 0, width: 1000, opacity: 0 },
@@ -3638,8 +3644,12 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   panel?: ScrollerPanel;
   filters?: React.ReactNode;
 }) => {
-  const { theme } = useAppTheme();
+  const { theme, isLight: activityLight } = useAppTheme();
   const [position, setPosition] = useState<"side" | "bottom" | null>(savedShortsLayout);
+  const [activityOpen, setActivityOpen] = useState(false);
+  useEffect(() => {
+    if (!home?.following) setActivityOpen(false);
+  }, [home?.following]);
   const preferSide = position ? position === "side" : theme === "scroller";
   useEffect(() => {
     let mounted = true;
@@ -4745,6 +4755,12 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           </View>
         )}
 
+        {home?.following && activityOpen && !isLiveSlide(activeItem) && (
+          <View style={{ position: "absolute", top: EDGE + 48, left: 10, right: 10, paddingHorizontal: 6,
+            zIndex: 24, borderRadius: 16, backgroundColor: activityLight ? "#fffffff0" : "#101014df" }}>
+            <StoryShelf />
+          </View>
+        )}
         <View className="dark-surface" style={[styles.topBar, { paddingTop: (home ? 0 : mediaInsets.top) + EDGE }]} pointerEvents="box-none">
           {home ? (!isLiveSlide(activeItem) && <>
             <Pressable onPress={home.openLive} onLongPress={home.openMenu} accessibilityRole="button"
@@ -4753,7 +4769,8 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
                 <Text style={{ ...TEXT_SHADOW, fontSize: 10, fontWeight: "900", color: "#fff" }}>{t("liveShorts.live")}</Text>
               </View>
             </Pressable>
-            <HomeCategories home={home} openOptions={openOptions} />
+            <HomeCategories home={home} openOptions={openOptions} activityOpen={activityOpen}
+              toggleActivity={() => setActivityOpen(open => !open)} />
             <Pressable onLongPress={openOptions} delayLongPress={400} onPress={() => navigation.navigate(ScreenNames.Explore)} hitSlop={10} accessibilityLabel={t("nav.explore")}>
               <Icon name="Search" size={24} color="#fff" />
             </Pressable>

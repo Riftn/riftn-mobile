@@ -117,6 +117,8 @@ export function StoryShelfWarm() {
   return null;
 }
 
+const AvatarsOnly = React.createContext(false);
+
 function StoryShelf() {
   const { hidden, dismissed } = useActivityShelfPreferences();
   return hidden ? <StoryCreateBar /> : <VisibleStoryShelf dismissed={dismissed} />;
@@ -188,7 +190,8 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
 
   return (
     <>
-      <ShelfScroll single={single} createIndex={createIndex} showCreate={!!((storiesEnabled || holding) && me)} paused={holding || !!menu}>
+      <AvatarsOnly.Provider value={upCount > 6}>
+      <ShelfScroll single={single} createIndex={createIndex} showCreate={upCount <= 6 && !!((storiesEnabled || holding) && me)} paused={holding || !!menu}>
         {showMe ? (
           <MeTile
             single={single}
@@ -224,6 +227,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
           <PersonTile key={entry.author.address} entry={entry} single={single} onOpen={() => openEntry(entry)} onMenu={() => openStoryMenu(entry)} />
         ))}
       </ShelfScroll>
+      </AvatarsOnly.Provider>
       {details}
       {menuElement}
     </>
@@ -308,9 +312,10 @@ function Pill({ label, onPress, onMenu, single, children, extra }: {
 }) {
   const c = usePillColors();
   const { t } = useTranslation();
+  const avatarsOnly = React.useContext(AvatarsOnly);
   return (
     <TouchableOpacity
-      style={[styles.pill, { borderColor: c.line, backgroundColor: c.fill }, single && styles.pillSingle]}
+      style={avatarsOnly ? styles.avatarButton : [styles.pill, { borderColor: c.line, backgroundColor: c.fill }, single && styles.pillSingle]}
       activeOpacity={0.85}
       onPress={onPress}
       onLongPress={onMenu}
@@ -338,6 +343,7 @@ function PillFace({ children, seen, closeFriends, live }: { children: React.Reac
 
 function PillText({ name, line }: { name: React.ReactNode; line: string }) {
   const c = usePillColors();
+  if (React.useContext(AvatarsOnly)) return null;
   return (
     <View style={styles.text} pointerEvents="none">
       <View style={styles.nameRow}>
@@ -410,6 +416,7 @@ function MeTile({
   const { t } = useTranslation();
   const c = usePillColors();
   const failed = pending?.state === "failed";
+  const avatarsOnly = React.useContext(AvatarsOnly);
   const line = failed
     ? t("stories.tapRetry", { defaultValue: "Tap to retry" })
     : pending || processing
@@ -423,12 +430,12 @@ function MeTile({
       onMenu={onMenu}
     >
       <PillFace>
-        {failed
+        {failed && !avatarsOnly
           ? <View style={[styles.retry, { backgroundColor: c.wash }]}><Icon name="RotateCcw" size={16} color={c.ink} /></View>
           : <Avatar uri={avatar} size={FACE_SIZE} radius={FACE_RADIUS} name={name} />}
       </PillFace>
       <PillText name={<Text style={[styles.name, { color: c.ink }]} numberOfLines={1}>{name}</Text>} line={line} />
-      {pending && !failed ? (
+      {pending && !failed && !avatarsOnly ? (
         <View style={[styles.progressTrack, { backgroundColor: c.wash }]} pointerEvents="none">
           <View style={[styles.progressFill, { backgroundColor: c.ink, width: `${pending.state === "processing" ? 100 : Math.max(6, Math.round(pending.progress * 100))}%` }]} />
         </View>
@@ -505,6 +512,7 @@ const styles = StyleSheet.create({
   createKey: { width: FACE_SIZE + 7, height: FACE_SIZE + 7, borderRadius: FACE_RADIUS + 3.5, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
   row: { flexGrow: 1, gap: 6, paddingVertical: 2, alignItems: "center" },
   singleRow: { width: "100%" },
+  avatarButton: { width: 46, height: PILL_H, alignItems: "center", justifyContent: "center" },
   pill: {
     flexGrow: 1,
     // Audience updates must not change the width of a pill during a swipe.
