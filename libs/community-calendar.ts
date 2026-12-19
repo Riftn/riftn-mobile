@@ -30,7 +30,10 @@ function fold(line: string) {
   return output;
 }
 
-export function calendarEntry(event: EventTime, link: string, now = new Date()) {
+const header = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Riftn//Events//EN'];
+const calendar = (rows: string[]) => [...header, ...rows, 'END:VCALENDAR', ''].map(fold).join('\r\n');
+
+function eventLines(event: EventTime, link: string, now: Date) {
   const start = new Date(event.starts_at);
   if (!Number.isFinite(start.getTime())) return null;
   const end = event.ends_at ? new Date(event.ends_at) : new Date(start.getTime() + 3600000);
@@ -41,15 +44,40 @@ export function calendarEntry(event: EventTime, link: string, now = new Date()) 
   const title = restricted ? 'Riftn' : event.title;
   const publicLink = !restricted && /^https:\/\/[^\s]+$/.test(link);
   const details = publicLink ? ['URL:' + link, 'DESCRIPTION:' + escapeField(link)] : [];
-  const ics = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Riftn//Events//EN',
+  const rows = [
     'BEGIN:VEVENT', 'UID:event-' + event.event_number + '@riftn.com',
     'DTSTAMP:' + stamp(now), 'DTSTART:' + from, 'DTEND:' + to,
     'SUMMARY:' + escapeField(title), ...details,
     'BEGIN:VALARM', 'TRIGGER:-PT10M', 'ACTION:DISPLAY',
-    'DESCRIPTION:' + escapeField(title), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', '',
-  ].map(fold).join('\r\n');
+    'DESCRIPTION:' + escapeField(title), 'END:VALARM', 'END:VEVENT',
+  ];
+  return { rows, title, from, to, publicLink };
+}
+
+export function calendarEntry(event: EventTime, link: string, now = new Date()) {
+  const data = eventLines(event, link, now);
+  if (!data) return null;
+  const { rows, title, from, to, publicLink } = data;
+  const ics = calendar(rows);
   const google = 'https://calendar.google.com/calendar/render?action=TEMPLATE&dates=' + from + '/' + to +
     '&text=' + encodeURIComponent(title) + (publicLink ? '&details=' + encodeURIComponent(link) : '');
   return { title, ics, google };
+}
+
+// Only export the currently visible community. A cache refresh can temporarily leave older rows in memory.
+export function upcomingCalendar(events: readonly (EventTime & { community_id: string | null })[],
+  communityId: string, link: (id: number) => string, now = new Date()) {
+  const seen = new Set<number>();
+  const rows: string[] = [];
+  for (const event of events) {
+    const id = event.event_number;
+    if (!communityId || event.community_id !== communityId || event.is_private !== false ||
+        event.gate_fee == null || Number(event.gate_fee) !== 0 || !Number.isSafeInteger(id) ||
+        id < 1 || seen.has(id) || Date.parse(event.starts_at) < now.getTime()) continue;
+    const data = eventLines(event, link(id), now);
+    if (!data) continue;
+    seen.add(id);
+    rows.push(...data.rows);
+  }
+  return rows.length ? { count: seen.size, ics: calendar(rows) } : null;
 }

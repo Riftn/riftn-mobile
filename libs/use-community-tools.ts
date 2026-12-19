@@ -1,9 +1,12 @@
 import { useDraftState } from '../hooks/useDraftState';
 import { useEffect, useState } from 'react';
+import { linkedDraft, localSuggestions, sessionLabels, sprintEnd, sprintInvite, type ReplySource } from './community-sessions';
 import { availableTimes, countWords, remainingTime, roomLabels, sharedGames } from './community-extras';
 import { CHAT_LIMIT, cleanLinks, insertLine, prepareDraft, toolCopy, type SavedLine, type Tool } from './community-tools';
 
 export interface ChatToolsProps {
+  source: ReplySource | null;
+  clearReply: () => void;
   cleanOnSend: boolean;
   toggleCleaning: () => void;
   room: string;
@@ -12,7 +15,10 @@ export interface ChatToolsProps {
   change: (value: string) => void;
 }
 
-export function useCommunityTools({ room, draft, language, change }: ChatToolsProps) {
+export function useCommunityTools({ room, draft, language, change, source, clearReply }: ChatToolsProps) {
+  const session = sessionLabels(language);
+  const invitation = source?.text.startsWith('✍️ Riftn · ') ? sprintEnd(source.text, Date.now()) : null;
+  const localTimes = source && /^[1-6]️⃣ /.test(source.text) ? localSuggestions(source.text, language) : null;
   const copy = toolCopy(language);
   const extra = roomLabels(language);
   const [query, setQuery] = useState('');
@@ -55,6 +61,25 @@ export function useCommunityTools({ room, draft, language, change }: ChatToolsPr
   const tasks = lines.filter(line => line.kind === 'task');
   const needle = lines.length > 1 ? query.trim().toLowerCase() : '';
   return {
+    session, localTimes,
+    linked: source?.link ? () => {
+      const value = linkedDraft(draft, source);
+      if (!value) { setError(copy.long); return; }
+      replace(value);
+      clearReply();
+    } : null,
+    canInvite: !draft && !source && !sprint,
+    invite: (minutes: number) => {
+      if (!draft && !source && !sprint) replace(sprintInvite(minutes, language, Date.now()));
+    },
+    join: source && invitation && !sprint ? () => {
+      const start = Date.now();
+      const end = sprintEnd(source.text, start);
+      if (!end) { setError(session.ended); setOpen(true); return; }
+      setNow(start);
+      setSprint({ end, initial: countWords(draft) });
+      clearReply();
+    } : null,
     copy, lines, error, open, apply, save, canSave, extra, query, setQuery,
     matches: lines.map((line, i) => ({ line, i })).filter(({ line }) => !needle || line.value.toLowerCase().includes(needle)),
     tasks: tasks.length,

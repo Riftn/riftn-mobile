@@ -9,7 +9,7 @@ import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
  * AdsScreen
  * =========
  * Native port of web's AdsPage (/app/ads) — the POVR advertiser portal, with
- * the same three tabs: Overview, Campaigns, Billing.
+ * the Dashboard, Campaigns, Feedback and Billing tabs.
  *
  * Top-up mirrors web's AdTopUpModal exactly: transfer DHB on-chain to the ads
  * treasury, then hand the tx hash to the `ads-topup` edge function, which
@@ -39,7 +39,9 @@ import {
 
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { DeHubLoader } from "../components/DeHubLoader";
-import Svg, { Polyline, Line as SvgLine } from "react-native-svg";
+import { feedbackCopy } from '../i18n/adFeedback';
+import { AdDashboard } from "../components/Advertising/AdDashboard";
+import { useQueryClient } from "@tanstack/react-query";
 import { ethers } from "ethers";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
@@ -64,11 +66,8 @@ import {
   useCreateCampaign,
   useUpdateCampaign,
   useDeleteCampaign,
-  useAllCampaignStats,
   useAdPayments,
   useTopUpCredit,
-  rollupStats,
-  statsByDay,
   tierLabel,
   type AdCampaign,
   type CampaignStatus,
@@ -98,51 +97,6 @@ const STATUS_COLOR: Record<string, string> = {
 
 const usd = (n: number) =>
   `$${(Number(n) || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
-// ── Small pieces ────────────────────────────────────────────────────────────
-
-const Kpi: React.FC<{ label: string; value: string }> = ({ label, value }) => (
-  <View style={styles.kpi}>
-    <Text style={styles.kpiValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
-      {value}
-    </Text>
-    <Text style={styles.kpiLabel}>{label}</Text>
-  </View>
-);
-
-/** 14-day impressions/clicks sparkline — react-native-svg, like the other charts. */
-const PerfChart: React.FC<{ series: { day: string; impressions: number; clicks: number }[] }> = ({
-  series,
-}) => {
-  const { t } = useTranslation();
-  const W = 320;
-  const H = 110;
-  const PAD = 8;
-  if (series.length < 2) {
-    return (
-      <View style={styles.chartEmpty}>
-        <Text style={styles.dim}>{t("ads.notEnoughData")}</Text>
-      </View>
-    );
-  }
-  const build = (vals: number[]) => {
-    const max = Math.max(...vals, 1);
-    return vals
-      .map((v, i) => {
-        const x = PAD + (i / Math.max(vals.length - 1, 1)) * (W - PAD * 2);
-        const y = PAD + (1 - v / max) * (H - PAD * 2);
-        return `${x.toFixed(1)},${y.toFixed(1)}`;
-      })
-      .join(" ");
-  };
-  return (
-    <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`}>
-      <SvgLine x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke="#3f3f46" strokeWidth="1" />
-      <Polyline points={build(series.map((s) => s.impressions))} fill="none" stroke="#F4F4F5" strokeWidth="2" />
-      <Polyline points={build(series.map((s) => s.clicks))} fill="none" stroke="#F4F4F5" strokeWidth="2" />
-    </Svg>
-  );
-};
 
 // ── Campaign form ───────────────────────────────────────────────────────────
 
@@ -326,16 +280,17 @@ const CampaignForm: React.FC<{ visible: boolean; onClose: () => void; plan?: Pla
 // ── Screen ──────────────────────────────────────────────────────────────────
 
 export default function AdsScreen({ navigation, route }: AppStackScreenProps<ScreenNames.Ads>) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const { isSignedIn, needsUsername } = useAuthState();
   useGateToHome(isSignedIn && !needsUsername);
 
-  const [tab, setTab] = useState<"overview" | "campaigns" | "billing">("overview");
+  const [tab, setTab] = useState<"overview" | "campaigns" | "feedback" | "billing">("overview");
   const [formOpen, setFormOpen] = useState(false);
   const [topUpAmount, setTopUpAmount] = useState<number>(100);
   const [buying, setBuying] = useState(false);
 
+  const copy = feedbackCopy(i18n.language);
   const account = useAdAccount();
   const revenue = useAdRevenue();
   const ensureAccount = useEnsureAdAccount();
@@ -345,10 +300,8 @@ export default function AdsScreen({ navigation, route }: AppStackScreenProps<Scr
   const updateCampaign = useUpdateCampaign();
   const deleteCampaign = useDeleteCampaign();
 
-  const campaignIds = useMemo(() => (campaigns.data ?? []).map((c) => c.id), [campaigns.data]);
-  const stats = useAllCampaignStats(campaignIds);
-  const kpis = useMemo(() => rollupStats(stats.data), [stats.data]);
-  const series = useMemo(() => statsByDay(stats.data).slice(-14), [stats.data]);
+  const [campaign, select] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
   const { chainId } = useWeb3Provider();
   const tokenContract = useERC20Contract(DHB_BASE);
@@ -360,9 +313,9 @@ export default function AdsScreen({ navigation, route }: AppStackScreenProps<Scr
   const onRefresh = useCallback(() => {
     void account.refetch();
     void campaigns.refetch();
-    void stats.refetch();
+    void queryClient.invalidateQueries({ queryKey: ['private-ad-feedback'] });
     void payments.refetch();
-  }, [account, campaigns, stats, payments]);
+  }, [account, campaigns, queryClient, payments]);
 
   const handleTopUp = useCallback(async () => {
     if (!tokenContract) {
@@ -484,9 +437,9 @@ export default function AdsScreen({ navigation, route }: AppStackScreenProps<Scr
           <PageTabs
             value={tab}
             onChange={setTab}
-            tabs={(["overview", "campaigns", "billing"] as const).map((tabKey) => ({
+            tabs={(["overview", "campaigns", "feedback", "billing"] as const).map((tabKey) => ({
               id: tabKey,
-              label: t(`ads.tabs.${tabKey}`),
+              label: tabKey === "feedback" ? copy.feedback : tabKey === "overview" ? copy.dashboard : t(`ads.tabs.${tabKey}`),
             }))}
           />
         }
@@ -513,6 +466,8 @@ export default function AdsScreen({ navigation, route }: AppStackScreenProps<Scr
           </View> : null}
           {account.isLoading ? (
           <DeHubLoader size={56} style={{ marginTop: 40 }} />
+        ) : tab === "feedback" ? (
+          <AdDashboard campaign={campaign} select={select} />
         ) : !hasAccount ? (
           <PageSection>
             <PageEmpty
@@ -544,31 +499,7 @@ export default function AdsScreen({ navigation, route }: AppStackScreenProps<Scr
               </View>
             </PageSection>
 
-            <PageSection title={t("ads.performance")}>
-              <View style={styles.kpiRow}>
-                <Kpi label={t("ads.impressions")} value={formatCompactNumber(kpis.impressions)} />
-                <Kpi label={t("ads.clicks")} value={formatCompactNumber(kpis.clicks)} />
-                <Kpi label="CTR" value={`${kpis.ctr.toFixed(2)}%`} />
-              </View>
-              <View style={[styles.kpiRow, { marginTop: 8 }]}>
-                <Kpi label={t("ads.spend")} value={usd(kpis.spend)} />
-                <Kpi label={t("ads.ecpm")} value={usd(kpis.ecpm)} />
-                <Kpi label={t("ads.campaigns")} value={String((campaigns.data ?? []).length)} />
-              </View>
-              <View style={{ marginTop: 14 }}>
-                <PerfChart series={series} />
-                <View style={styles.legend}>
-                  <View style={styles.legendItem}>
-                    <View style={[styles.legendDot, { backgroundColor: "#F4F4F5" }]} />
-                    <Text style={styles.legendText}>{t("ads.impressions")}</Text>
-                  </View>
-                  <View style={styles.legendItem}>
-                    <View style={[styles.legendDot, { backgroundColor: "rgba(255,255,255,0.15)" }]} />
-                    <Text style={styles.legendText}>{t("ads.clicks")}</Text>
-                  </View>
-                </View>
-              </View>
-            </PageSection>
+            <AdDashboard campaign={campaign} select={select} openInbox={() => setTab("feedback")} />
           </>
         ) : tab === "campaigns" ? (
           campaigns.isLoading ? (
