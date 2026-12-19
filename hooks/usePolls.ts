@@ -319,7 +319,9 @@ export function useVoteOnPoll() {
         toastSuccess(_copy("copy.78c1c6f9aef3", { defaultValue: "Vote recorded" }));
         return res.result;
       } catch (e: any) {
-        toastError(e?.message || _copy("copy.b1ae867aaa75", { defaultValue: "Failed to vote" }));
+        if (e?.code === "POLL_DEVICE_USED") toastError(_copy("liveOverlay.poll.deviceUsed"));
+        else if (e?.code === "POLL_DEVICE_REQUIRED") toastError(_copy("liveOverlay.poll.deviceRequired"));
+        else toastError(e?.message || _copy("copy.b1ae867aaa75", { defaultValue: "Failed to vote" }));
         throw e;
       } finally {
         setLoading(false);

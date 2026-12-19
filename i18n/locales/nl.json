@@ -18994,6 +18994,8 @@
       "closed": "Stemming gesloten",
       "voteFor": "Stem op {{option}}",
       "signIn": "Log in om te stemmen",
+      "deviceUsed": "Op dit apparaat is al gestemd in deze peiling.",
+      "deviceRequired": "Log op dit apparaat opnieuw in om te stemmen.",
       "failed": "Uw stem heeft niet geteld. Probeer het opnieuw.",
       "voted_one": "U hebt gestemd · {{count}} vote",
       "voted_other": "U hebt op · {{count}} stemmen gestemd",
