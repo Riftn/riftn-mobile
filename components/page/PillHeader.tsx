@@ -198,7 +198,7 @@ export default function PillHeader({
               <View style={styles.lead}>
                 <Icon name="Search" size={19} color={ink} strokeWidth={2} />
               </View>
-            ) : iconUrl && !media ? (
+            ) : iconUrl ? (
               <View style={styles.lead}>
                 <Image source={{ uri: iconUrl }} style={styles.icon} contentFit="contain" cachePolicy="disk" />
               </View>

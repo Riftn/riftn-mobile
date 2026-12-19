@@ -86,6 +86,8 @@ export interface ChatHoldLayout { x: number; y: number; width: number; height: n
 
 interface LiveViewerChatProps {
   fillPanel?: boolean;
+  /** Lines fade out across the top third as they rise. Off while Full chat is open. */
+  fade?: boolean;
   overlayHeight?: number;
   /**
    * A long press on a line: Translate / Show original when the line is in
@@ -200,7 +202,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
           className="mb-1.5 rounded-2xl bg-black/35 px-2 py-1 self-start max-w-[92%] flex-row items-start"
         >
           <TouchableOpacity onPress={handlePress} onLongPress={onHold ? handleHold : undefined} delayLongPress={300} activeOpacity={0.7} className="mr-1.5 mt-0.5">
-            <Avatar uri={avatarUrl} size={23} radius={12} name={displayName} />
+            <Avatar uri={avatarUrl} size={28} radius={14} name={displayName} />
           </TouchableOpacity>
           <View className="flex-1 flex-shrink">
           {a.replyTo ? (
@@ -468,7 +470,7 @@ const FlightLand = memo(function FlightLand({ flight, children }: { flight: Flig
   );
 });
 
-const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, holding = false, myAddress, onShowReactors, highlightId = null, fillPanel, overlayHeight = 220 }) => {
+const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, holding = false, myAddress, onShowReactors, highlightId = null, fillPanel, fade = true, overlayHeight = 220 }) => {
   const listRef = useRef<FlatList<ChatActivity> | null>(null);
   const { showUserProfile } = useUserProfileSheet();
 
@@ -586,7 +588,7 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, hol
         <MaskedView
           pointerEvents="box-none"
           style={{ flex: 1 }}
-          maskElement={<LinearGradient style={{ flex: 1 }} colors={["transparent", "#000", "#000"]} locations={[0, 0.14, 1]} />}
+          maskElement={<LinearGradient style={{ flex: 1 }} colors={fade ? ["transparent", "#000", "#000"] : ["#000", "#000", "#000"]} locations={[0, 0.4, 1]} />}
         >
           {list}
         </MaskedView>
