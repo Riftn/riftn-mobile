@@ -9967,7 +9967,10 @@
       "micOn": "Votre micro est activé",
       "micOff": "Votre micro est coupé. Pour parler, arrêtez le partage et activez le Micro en partageant à nouveau.",
       "failed": "Le partage d'écran n'a pas pu joindre le serveur du live. Vous êtes de retour sur la caméra."
-    }
+    },
+    "replayPreparing": "Préparation du replay…",
+    "replayNone": "Aucun enregistrement disponible",
+    "replayFailed": "Enregistrement indisponible"
   },
   "liveShop": {
     "title": "Achetez dans ce direct",

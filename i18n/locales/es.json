@@ -9963,7 +9963,10 @@
       "micOn": "Tu micrófono está activado",
       "micOff": "Tu micrófono está desactivado. Para hablar, deja de compartir y activa el Micrófono al volver a compartir.",
       "failed": "La pantalla compartida no pudo conectar con el servidor del directo. Vuelves a la cámara."
-    }
+    },
+    "replayPreparing": "Preparando la repetición…",
+    "replayNone": "No hay grabación disponible",
+    "replayFailed": "Grabación no disponible"
   },
   "liveShop": {
     "title": "Compra en esta emisión",

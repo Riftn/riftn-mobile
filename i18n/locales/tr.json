@@ -10821,7 +10821,10 @@
       "micOn": "Mikrofonun açık",
       "micOff": "Mikrofonun kapalı. Konuşmak için paylaşımı durdur ve tekrar paylaşırken Mikrofon'u aç.",
       "failed": "Ekran paylaşımı canlı yayın sunucusuna ulaşamadı. Kameraya geri döndün."
-    }
+    },
+    "replayPreparing": "Tekrar hazırlanıyor…",
+    "replayNone": "Kayıt yok",
+    "replayFailed": "Kayıt kullanılamıyor"
   },
   "liveShop": {
     "title": "Bu yayından alışveriş yapın",
