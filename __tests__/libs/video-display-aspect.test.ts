@@ -1,4 +1,4 @@
-import { mp4QuarterTurn, videoQuarterTurn } from '../../libs/video-display-aspect';
+import { mp4QuarterTurn, replayDisplayAspect, videoQuarterTurn } from '../../libs/video-display-aspect';
 
 function atom(type: string, ...parts: Uint8Array[]): Uint8Array {
   const result = new Uint8Array(8 + parts.reduce((size, part) => size + part.length, 0));
@@ -28,6 +28,18 @@ function track(rotated: boolean, version = 0, handler = 'vide'): Uint8Array {
 afterEach(() => jest.restoreAllMocks());
 
 describe('MP4 display orientation', () => {
+  it('sizes an unplayed replay from its rotated track and shares the player probe', async () => {
+    const fetch = jest.spyOn(global, 'fetch')
+      .mockResolvedValueOnce({ status: 206, arrayBuffer: async () => atom('moov', track(true)).buffer } as Response)
+      .mockResolvedValueOnce({ status: 206, arrayBuffer: async () => atom('moov', track(false)).buffer } as Response)
+      .mockResolvedValueOnce({ status: 404 } as Response);
+    await expect(replayDisplayAspect('portrait-cover')).resolves.toBe(9 / 16);
+    await expect(videoQuarterTurn('portrait-cover')).resolves.toBe(true);
+    await expect(replayDisplayAspect('landscape-cover')).resolves.toBe(16 / 9);
+    await expect(replayDisplayAspect('missing-track')).resolves.toBeNull();
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+
   it.each([0, 1])('reads the quarter-turn display matrix in version %s track headers', version => {
     const file = atom('moov', track(true, version));
     expect(mp4QuarterTurn(file.buffer as ArrayBuffer)).toBe(true);
