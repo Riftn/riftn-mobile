@@ -61,3 +61,20 @@ export function confirmChatTip<T extends Row>(rows: T[], event: any, now = Date.
     meta: { transactionHash: hash, amount, message: event.message },
   }].slice(-400);
 }
+
+/**
+ * Recorded like lines for someone opening (or coming back to) a live: each
+ * recorded REACTION becomes the same growing "sent 10x ❤️" line it was live,
+ * instead of vanishing. Rows must be oldest first; everything else passes through.
+ */
+export function replayReactionRows<T extends Row & { user?: any }>(rows: T[]): (T | ReactionRow)[] {
+  return rows.reduce<(T | ReactionRow)[]>((out, row) => {
+    if (row.status !== StreamActivityType.REACTION) return [...out, row];
+    const address = row.address || row.user?.address;
+    return appendReaction(out, {
+      reactionType: row.meta?.reactionType,
+      taps: Math.max(1, Math.floor(Number(row.meta?.taps)) || 1),
+      user: { ...(row.user || {}), address },
+    }, row.createdAt ?? Date.now());
+  }, []);
+}

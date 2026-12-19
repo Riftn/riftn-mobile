@@ -9773,6 +9773,7 @@
     "creatorEarnsDirect": "Los suscriptores pagan en tokens Riftn. Tu acción llega a tu billetera en el momento en que se suscriben, menos la tarifa de la plataforma para tu nivel de insignia."
   },
   "live": {
+    "moreTools": "Más",
     "swipeHint": "Desliza hacia arriba para el siguiente directo",
     "liveBadge": "EN VIVO",
     "bigEvent": "Gran evento",
