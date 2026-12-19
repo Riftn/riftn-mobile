@@ -231,6 +231,7 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
           nft,
           accessInfo,
           streamId: (nft as any)?.stream?._id || (nft as any)?.stream?.id || nft?._id,
+          ...(thumbnail ? { poster: thumbnail } : {}),
           tokenId,
         });
       } else {

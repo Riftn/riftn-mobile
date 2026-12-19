@@ -149,11 +149,12 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
     seedPostDetail(tokenId, item);
     warmRequest(`nft:${tokenId}`, () => getNFT(tokenId as any));
     const row = item as any;
-    // A past live (a replay) plays full screen in the live player, as an
-    // on-air live does, never on the post page.
-    if (isReplayRow(row)) {
+    // Viewers go directly to the room. Keep the owner's live management path.
+    const replay = isReplayRow(row);
+    if (replay || (row.postType === 'live' && !isOwnProfile)) {
       navigation.navigate(ScreenNames.LiveViewer, {
-        isLive: false,
+        isLive: !replay,
+        ...(images?.[0] ? { poster: images[0] } : {}),
         nft: item,
         streamId: row.stream?._id || row.stream?.id || row.streamId,
         tokenId,
@@ -181,7 +182,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
       initialThumbnail: images?.[0],
       feedParams: { profileFeed: reelOrigin, fromId: String(tokenId), reel: true, reelBgId: row.isRepost ? undefined : postBgToken(postBg) },
     });
-  }, [navigation, onBeforeNavigate, feedSource, postBg]);
+  }, [navigation, onBeforeNavigate, feedSource, postBg, isOwnProfile]);
 
   const viewMode = useProfileViewMode();
   const isList = viewMode === 'list';
