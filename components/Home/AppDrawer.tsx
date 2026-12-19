@@ -224,6 +224,7 @@ const NAV_ITEMS: DrawerItem[] = [
   { icon: "IdCard", labelKey: "screens.accounts", screen: ScreenNames.Accounts, storefrontHidden: true },
   // Web sidebar: AI Agents sits just above Advertising.
   { icon: "Bot", labelKey: "nav.agents", screen: ScreenNames.Agents },
+  { icon: "Megaphone", labelKey: "ads.advertiseTitle", screen: ScreenNames.Advertise, storefrontHidden: true },
   { icon: "Megaphone", labelKey: "nav.ads", screen: ScreenNames.Ads, requiresAuth: true, storefrontHidden: true },
   { icon: "Tv", labelKey: "nav.tv", screen: ScreenNames.TV, storefrontHidden: true },
   // Music videos, tracks and radio, next to Live TV as on web. Its own page
@@ -279,7 +280,7 @@ const ICON_KEYS: Record<string, string> = {
   "nav.superpowers": "superpowers", "nav.governance": "governance", "nav.moderation": "moderation", "nav.jackpot": "jackpot", "nav.dao": "dao",
   "screens.work": "bounties", "nav.careers": "careers", "screens.stores": "stores",
   "nav.market": "market", "nav.nfts": "nfts", "screens.usernames": "usernames", "screens.accounts": "accounts",
-  "nav.ads": "ads", "nav.tv": "tv", "nav.music": "audio", "network.friends": "accounts", "nav.arcade": "arcade", "nav.playcoins": "wallet", "miniApps.store.title": "stores", "nav.glossary": "glossary", "nav.bridge": "bridge",
+  "ads.advertiseTitle": "ads", "nav.ads": "ads", "nav.tv": "tv", "nav.music": "audio", "network.friends": "accounts", "nav.arcade": "arcade", "nav.playcoins": "wallet", "miniApps.store.title": "stores", "nav.glossary": "glossary", "nav.bridge": "bridge",
   "nav.wallet": "buy", "creatorPacks.title": "images", "nav.affiliate": "subscriptions",
   "nav.creators": "subscriptions", "nav.agents": "assistant", "nav.converter": "videos",
   "nav.migrate": "bridge", "nav.guide": "pinned", "nav.connectAi": "command", "nav.docs": "posts",

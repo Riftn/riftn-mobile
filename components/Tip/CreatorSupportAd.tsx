@@ -4,6 +4,7 @@ import { VideoView, useVideoPlayer } from 'expo-video';
 import { shareAudioWhenSilent } from '../../libs/videoAudioMixing';
 import { supabase } from '../../services/supabase';
 import { dehubAuthHeaders } from '../../services/ai.service';
+import { AdResponse } from '../Advertising/AdResponse';
 import { useSilenceOnRelease } from '../../hooks/useSilenceOnRelease';
 import { useTranslation } from 'react-i18next';
 import { shouldSendSupportProgress, supportedWatchDelta } from '../../libs/support-watch';
@@ -68,6 +69,7 @@ function SupportVideo({ ad, wallet, onMessage }: { ad: SupportAd; wallet: string
     <Text style={{ color: '#fff', fontSize: 13 }}>{t('creatorSupport.sponsoredBy', { advertiser: ad.advertiser })} · {ad.headline}</Text>
     <VideoView player={player} nativeControls fullscreenOptions={{ enable: false }} contentFit="contain" style={{ height: 180, width: '100%', borderRadius: 10 }} />
     <Text style={{ color: '#A6A9AC', fontSize: 12 }}>{t('creatorSupport.progress', { seconds: Math.floor(watched), amount: ad.creatorShareUsd.toFixed(4) })}</Text>
+    <AdResponse key={ad.supportSessionId} serve={ad.supportSessionId} advertiser={ad.advertiser} pause={() => player.pause()} />
   </View>;
 }
 
