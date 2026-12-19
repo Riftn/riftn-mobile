@@ -13,7 +13,7 @@
  */
 import DraggableSheet from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -68,6 +68,13 @@ export default function DeleteMessageSheet({ request, onClose }: { request: Dele
   const last = useRef<DeleteRequest | null>(null);
   if (request) last.current = request;
   const req = request ?? last.current;
+  // A closing sheet still renders its rows. Invalidate queued presses immediately.
+  const active = useRef(request);
+  useLayoutEffect(() => { active.current = request; }, [request]);
+  const dismiss = () => {
+    active.current = null;
+    onClose();
+  };
   const y = useSharedValue(HIDE);
   const fade = useSharedValue(0);
 
@@ -117,8 +124,9 @@ export default function DeleteMessageSheet({ request, onClose }: { request: Dele
     : t("msgDelete.forEveryone", { defaultValue: "Delete for everyone" });
 
   const pick = (scope: DeleteScope) => {
+    if (active.current !== req) return;
     if (remember && !wholeChat) setAppPref("chatDeleteChoice", scope);
-    onClose();
+    dismiss();
     req.onDelete(scope);
   };
 
@@ -130,13 +138,13 @@ export default function DeleteMessageSheet({ request, onClose }: { request: Dele
   );
 
   return (
-    <Modal visible={visible || !isFullyClosed} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
+    <Modal visible={visible || !isFullyClosed} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={dismiss}>
       <GestureHandlerRootView style={{ flex: 1 }}>
       <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
         <SheetBackdrop backdrop={backdrop} />
-        <Pressable style={{ flex: 1 }} onPress={onClose} />
+        <Pressable testID="delete-backdrop" style={{ flex: 1 }} onPress={dismiss} />
       </Animated.View>
-      <DraggableSheet onPullClose={onClose} enabled={visible} offset={y} style={[styles.sheet, { paddingBottom: insets.bottom + 10 }]} testID={wholeChat ? "delete-chat-sheet" : "delete-message-sheet"}>
+      <DraggableSheet onPullClose={dismiss} enabled={visible} offset={y} style={[styles.sheet, { paddingBottom: insets.bottom + 10 }]} testID={wholeChat ? "delete-chat-sheet" : "delete-message-sheet"}>
         <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, styles.overlay]} />
         <View style={styles.handleWrap}><View style={styles.handle} /></View>
         <View style={styles.head}>
@@ -170,7 +178,7 @@ export default function DeleteMessageSheet({ request, onClose }: { request: Dele
             ) : null}
           </View>
         </TouchableOpacity>}
-        <TouchableOpacity onPress={onClose} activeOpacity={0.6} style={styles.cancel} testID="delete-cancel">
+        <TouchableOpacity onPress={dismiss} activeOpacity={0.6} style={styles.cancel} testID="delete-cancel">
           <Text style={styles.cancelText}>{t("common.cancel", { defaultValue: "Cancel" })}</Text>
         </TouchableOpacity>
       </DraggableSheet>
