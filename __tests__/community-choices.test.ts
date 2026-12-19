@@ -1,4 +1,4 @@
-import { parseChoices, results } from '../libs/community-choices';
+import { canRespondToChoices, parseChoices, results } from '../libs/community-choices';
 import { availableTimes } from '../libs/community-extras';
 import { prepareDraft } from '../libs/community-tools';
 
@@ -9,6 +9,26 @@ const ballot = (lang: string) => {
 };
 
 describe('community reaction choices', () => {
+  it('keeps choices read-only when the channel overrides the default send permission', () => {
+    expect(canRespondToChoices(true, true, 'member')).toBe(false);
+    expect(canRespondToChoices(false, false, 'muted')).toBe(false);
+    expect(canRespondToChoices(false, true, 'viewer')).toBe(false);
+    expect(canRespondToChoices(true, false, null)).toBe(false);
+    expect(canRespondToChoices(true, false, '  ')).toBe(false);
+    expect(canRespondToChoices(true, false, 'member')).toBe(true);
+    expect(canRespondToChoices(true, false, 'admin')).toBe(true);
+  });
+
+  it('keeps counts visible when responses are disabled and switches selections with accounts', () => {
+    const options = parseChoices(ballot('en'), 'en')!;
+    const reactions = { '🔥': ['first'], '❤️': ['second'] };
+    const props = { options, reactions, language: 'en' };
+    expect(results(props).rows.map(row => row.votes)).toEqual([1, 1, 0]);
+    expect(results(props).rows.every(row => !row.mine)).toBe(true);
+    expect(results({ ...props, address: 'first' }).rows.map(row => row.mine)).toEqual([true, false, false]);
+    expect(results({ ...props, address: 'second' }).rows.map(row => row.mine)).toEqual([false, true, false]);
+  });
+
   it('recognizes the six supported ballot languages on a different client', () => {
     for (const language of ['en', 'fr', 'es', 'nl', 'tr', 'ar']) {
       const parsed = parseChoices(ballot(language), 'en')!;
