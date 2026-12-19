@@ -169,6 +169,8 @@ import {
   reactionMeta,
   resolveLeadReaction,
   heartTapReaction,
+  heldReaction,
+  settledReaction,
   resolveThumbReaction,
   resolveThumbCount,
   type PostReaction,
@@ -1681,7 +1683,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
       voteInFlightRef.current = true;
       const wasLiked = liked;
       const wasDisliked = disliked;
-      const wasReaction = myReaction;
+      const wasReaction = heldReaction(myReaction, liked, disliked);
       const wasCounts = reactionCounts;
       const wasLikeCount = likeCount;
       const wasDislikeCount = dislikeCount;
@@ -1696,21 +1698,23 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
 
       // Weighted by the viewer's badge, the same as FeedCard — one reaction,
       // counted for what their tier makes it worth.
-      const countsAt = (weight: number) => {
+      const countsAt = (weight: number, target: PostReaction | null = next) => {
+        const targetPositive = target ? isPositiveReaction(target) : false;
+        const targetNegative = target ? !targetPositive : false;
         let nextLikeCount = wasLikeCount;
         let nextDislikeCount = wasDislikeCount;
-        if (wasPositive && !nextPositive) nextLikeCount = Math.max(0, nextLikeCount - weight);
-        if (!wasPositive && nextPositive) nextLikeCount += weight;
+        if (wasPositive && !targetPositive) nextLikeCount = Math.max(0, nextLikeCount - weight);
+        if (!wasPositive && targetPositive) nextLikeCount += weight;
         // A dislike always shows as one, whatever badge cast it.
-        if (wasNegative && !nextNegative) nextDislikeCount = Math.max(0, nextDislikeCount - 1);
-        if (!wasNegative && nextNegative) nextDislikeCount += 1;
+        if (wasNegative && !targetNegative) nextDislikeCount = Math.max(0, nextDislikeCount - 1);
+        if (!wasNegative && targetNegative) nextDislikeCount += 1;
         return {
-          isLiked: nextPositive,
-          isDisliked: nextNegative,
-          myReaction: next,
+          isLiked: targetPositive,
+          isDisliked: targetNegative,
+          myReaction: target,
           likeCount: nextLikeCount,
           dislikeCount: nextDislikeCount,
-          reactionCounts: applyReactionDelta(wasCounts, wasReaction, next, weight),
+          reactionCounts: applyReactionDelta(wasCounts, wasReaction, target, weight),
         };
       };
 
@@ -1751,10 +1755,11 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
           // Settle on the weight the server applied. An API that sends none is
           // left alone — absent means "older build", not "counted once".
           const raw = res?.weight ?? res?.result?.weight;
-          if (typeof raw === "number") {
-            const applied = appliedEngagementWeight(raw);
-            if (applied !== voteWeight) applyEngagement(engagementKey, countsAt(applied));
-          }
+          const applied = typeof raw === "number" ? appliedEngagementWeight(raw) : voteWeight;
+          // And on what the server now holds (see FeedCard).
+          const truth = settledReaction(res, reaction);
+          const target = truth === undefined ? next : truth;
+          if (applied !== voteWeight || target !== next) applyEngagement(engagementKey, countsAt(applied, target));
         })
         .catch(rollback)
         .finally(() => {
@@ -1770,8 +1775,8 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
    */
   const heartTap = heartTapReaction(postHeart, myReaction, liked, disliked);
   const handleLike = useCallback(() => {
-    handleReaction(heartTap ?? reactionForTap(true, myReaction, reactionCounts));
-  }, [handleReaction, heartTap, myReaction, reactionCounts]);
+    handleReaction(heartTap ?? reactionForTap(true, heldReaction(myReaction, liked, disliked), reactionCounts));
+  }, [handleReaction, heartTap, myReaction, liked, disliked, reactionCounts]);
 
   /**
    * The one glyph the thumb wears — and, on a tap, the reaction it casts or
