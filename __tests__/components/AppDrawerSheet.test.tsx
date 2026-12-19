@@ -150,10 +150,11 @@ it.each(APP_THEMES)(
       expect(view.UNSAFE_queryByType('MenuFrost' as any)).toBeNull();
       expect(view.UNSAFE_queryByType(FrostedPill)).toBeNull();
     } else if (getThemeSkin(theme)) {
-      // Canvas themes: the sheet frosts over in its own material, no outline,
-      // and the page behind only gets a light veil.
+      // Winter keeps the same controls on a solid sheet without the frost layer.
       expect(sheetStyle).toMatchObject({ borderWidth: 0 });
-      expect(view.UNSAFE_getByType('MenuFrost' as any)).toBeTruthy();
+      const frost = view.UNSAFE_queryByType('MenuFrost' as any);
+      if (theme === 'winter') expect(frost).toBeNull();
+      else expect(frost).toBeTruthy();
       expect(view.UNSAFE_queryByType(FrostedPill)).toBeNull();
       expect(view.UNSAFE_queryByType('SheetBackdrop' as any)).toBeNull();
     } else {
