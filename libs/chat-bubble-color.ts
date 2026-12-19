@@ -24,6 +24,8 @@ export const CHAT_BUBBLE_HEX: Record<ChatBubbleColor, string> = {
 const PREFIX = "riftn.chatBubbleColor.";
 /** The Messages menu choice for every chat. A chat's own colour still wins. */
 export const ALL_CHATS_BUBBLE = "*";
+/** Public Chat's own key; unset, it follows the every-chat colour. */
+export const PUBLIC_CHAT_BUBBLE_ID = "global";
 const cache = new Map<string, ChatBubbleColor | null>();
 const listeners = new Set<() => void>();
 

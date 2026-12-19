@@ -4,6 +4,8 @@
  * in here so the top isn't crowded. Same glass menu as a DM's ⋯
  * (components/Chat/ChatMenu).
  */
+import ChatBubbleColorSheet from "../DM/ChatBubbleColorSheet";
+import { PUBLIC_CHAT_BUBBLE_ID } from "../../libs/chat-bubble-color";
 import React, { useState } from "react";
 import { Modal, Pressable, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -36,6 +38,7 @@ export default function PublicChatHeaderMenu({ onInfo, canCall, onCatchUp }: { o
   const { colors } = useAppTheme();
   const { joinGroupCall, currentCall } = useCall();
   const [open, setOpen] = useState(false);
+  const [bubbleOpen, setBubbleOpen] = useState(false);
   const close = () => setOpen(false);
   const call = (type: "audio" | "video") => { close(); void joinGroupCall({ id: PUBLIC_CHAT_CALL_ID, name: t("publicChat.title") }, type); };
   const line = <View className="h-[1px]" style={{ backgroundColor: colors.border }} />;
@@ -68,6 +71,13 @@ export default function PublicChatHeaderMenu({ onInfo, canCall, onCatchUp }: { o
                 {line}
               </>
             )}
+            {canCall ? (
+              <>
+                {/* Your own lines here, in a colour only you see. */}
+                <Row color={colors.foreground} icon="Palette" label={t("chatBubble.title")} onPress={() => { close(); setBubbleOpen(true); }} />
+                {line}
+              </>
+            ) : null}
             <Row color={colors.foreground} icon="Copy" label={t("postOptions.copyEmbedCode")} onPress={() => {
               copyToClipboard(chatEmbedCode());
               toastSuccess(t("postOptions.embedCodeCopied"));
@@ -78,6 +88,7 @@ export default function PublicChatHeaderMenu({ onInfo, canCall, onCatchUp }: { o
           </Pressable>
         </Pressable>
       </Modal>
+      {bubbleOpen ? <ChatBubbleColorSheet chatId={PUBLIC_CHAT_BUBBLE_ID} visible onClose={() => setBubbleOpen(false)} /> : null}
     </>
   );
 }

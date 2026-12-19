@@ -8032,6 +8032,8 @@
     "image": "أرسل صورة"
   },
   "liveChat": {
+    "fullChat": "الدردشة كاملة",
+    "closeFullChat": "إغلاق",
     "attachFile": "فيديو أو صوت أو مستند",
     "playAttachment": "تشغيل المرفق",
     "fileFailed": "تعذر رفع هذا المرفق.",
