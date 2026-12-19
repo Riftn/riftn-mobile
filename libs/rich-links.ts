@@ -126,6 +126,8 @@ export function extractShareUrls(text: string): string[] {
     // A plain word can never be a link, and parsing each one as a URL is the
     // slow part of reading a caption.
     if (!MAYBE_LINK.test(value)) continue;
+    // A bare name.eth shows as a name chip with its own card, so no second preview.
+    if (ENS.test(value)) continue;
     const rich = parseRichLink(value);
     if (rich) { found.push(rich.url); continue; }
     const explicitRoot = /^https?:\/\/(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?::\d+)?(?:[?#][^\s<>\u0080-\uFFFF]*)?$/i.test(value);

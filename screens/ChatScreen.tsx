@@ -216,10 +216,8 @@ const EDIT_CONFIRM_TIMEOUT_MS = 10_000;
 const log = createLogger("ChatScreen");
 
 
-const WINTER_PANEL = { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: "rgba(9,26,44,0.62)" } as const;
-
 const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
-  const { theme: appTheme } = useAppTheme();
+  const { theme: appTheme, skin } = useAppTheme();
   usePerfProbe("ChatScreen");
   const { t: _copy } = _useCopy();
   const navigation = useNavigation<any>();
@@ -2662,8 +2660,10 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
 
   return (
     <View style={{ flex: 1 }} className="bg-theme-neutrals-900">
-      {/* Winter: an open chat sits on the same smoked panel as Winter's posts. */}
-      {appTheme === "winter" ? <View testID="chat-winter-panel" pointerEvents="none" style={WINTER_PANEL} /> : null}
+      {appTheme === "winter" && skin ? (
+        <View testID="chat-winter-panel" pointerEvents="none"
+          style={[skin.card, { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }]} />
+      ) : null}
       <ScreenHeader
         appearance="centered"
         title={title}
