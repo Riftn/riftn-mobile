@@ -4972,6 +4972,7 @@
     "tabPinned": "Pinned",
     "tabDislikes": "Dislikes",
     "tabLikes": "Likes",
+    "tabEmptyToast": "No {{tab}} here yet",
     "likesEmptyTitle": "No likes yet",
     "likesEmptyOwn": "Posts you like show up here. Only you can see them unless you turn on Show my likes in Settings.",
     "likesEmptyOther": "Nothing liked yet.",

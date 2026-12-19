@@ -4640,6 +4640,7 @@
     "returnHome": "العودة للرئيسية"
   },
   "profile": {
+    "tabEmptyToast": "لا يوجد {{tab}} هنا بعد",
     "ownerQueue": {
       "scheduledEmpty": "جدول منشورًا أثناء إنشائه وسينتظر هنا حتى يُنشر. أنت وحدك تراه.",
       "scheduledEmptyTitle": "لا شيء مجدول",

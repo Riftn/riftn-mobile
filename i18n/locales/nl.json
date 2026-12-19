@@ -4811,6 +4811,7 @@
     "returnHome": "Terug naar home"
   },
   "profile": {
+    "tabEmptyToast": "Nog geen {{tab}} hier",
     "ownerQueue": {
       "scheduledEmpty": "Plan een bericht in terwijl je het maakt, dan wacht het hier tot het online gaat. Alleen jij kunt het zien.",
       "scheduledEmptyTitle": "Niets gepland",

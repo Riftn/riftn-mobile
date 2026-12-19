@@ -5479,6 +5479,7 @@
     "returnHome": "Ana Sayfaya Dön"
   },
   "profile": {
+    "tabEmptyToast": "Burada henüz {{tab}} yok",
     "ownerQueue": {
       "scheduledEmpty": "Gönderi oluştururken zamanla, yayınlanana kadar burada bekler. Onu yalnızca sen görebilirsin.",
       "scheduledEmptyTitle": "Planlanmış bir şey yok",

@@ -4624,6 +4624,7 @@
     "returnHome": "Volver al inicio"
   },
   "profile": {
+    "tabEmptyToast": "Aún no hay {{tab}} aquí",
     "ownerQueue": {
       "scheduledEmpty": "Programa una publicación al crearla y esperará aquí hasta que se publique. Solo tú puedes verla.",
       "scheduledEmptyTitle": "Nada programado",
