@@ -49,7 +49,7 @@ export const CardFrost = memo(function CardFrost({ radius, tint }: { radius: num
         <Animated.Image
           source={{ uri: frost.uri }}
           fadeDuration={0}
-          resizeMode="stretch"
+          resizeMode={frost.fit === "cover" ? "cover" : "stretch"}
           style={[{ position: 'absolute', left: 0, top: 0, width: frost.width, height: frost.height }, shift]}
         />
       </Animated.View>

@@ -11,7 +11,7 @@ jest.mock('react-native', () => ({
 jest.mock('expo-blur', () => ({ BlurView: 'BlurView' }));
 jest.mock('react-native-reanimated', () => {
   const fade = { duration: (ms: number) => ({ ms }) };
-  return { __esModule: true, default: { View: 'AnimatedView' }, FadeIn: fade, FadeOut: fade };
+  return { __esModule: true, default: { View: 'AnimatedView' }, FadeIn: fade, FadeOut: fade, makeMutable: (value: unknown) => ({ value }) };
 });
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));
 jest.mock('../../components/ui/IosGlassPill', () => () => null);

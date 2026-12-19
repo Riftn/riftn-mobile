@@ -4640,6 +4640,7 @@
     "returnHome": "العودة للرئيسية"
   },
   "profile": {
+    "tabEmptyToast": "لا يوجد {{tab}} هنا بعد",
     "ownerQueue": {
       "scheduledEmpty": "جدول منشورًا أثناء إنشائه وسينتظر هنا حتى يُنشر. أنت وحدك تراه.",
       "scheduledEmptyTitle": "لا شيء مجدول",
@@ -9800,6 +9801,7 @@
     "creatorEarnsDirect": "يدفع المشتركون بعملات Riftn. تصل حصتك إلى محفظتك في اللحظة التي يشتركون فيها، مخصومًا منها رسوم المنصة لمستوى شارتك."
   },
   "live": {
+    "moreTools": "المزيد",
     "swipeHint": "اسحب لأعلى للبث المباشر التالي",
     "liveBadge": "مباشر",
     "bigEvent": "حدث كبير",
@@ -10468,6 +10470,7 @@
     "coverFailed": "تعذّر تغيير الغلاف"
   },
   "player": {
+    "tagTimeInReply": "أضف هذه اللحظة إلى ردك",
     "transcoding": "جارٍ التحويل…",
     "transcodingOnlyYou": "أنت فقط من يرى هذا حتى يصبح جاهزًا",
     "fullscreen": "ملء الشاشة",
