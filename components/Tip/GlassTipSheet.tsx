@@ -96,7 +96,7 @@ import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD } from "../../config/stor
 import RiftTipCreditSheet from "./RiftTipCreditSheet";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
 import { usePersonName } from "../../hooks/usePersonName";
-import { GIFT_TIERS } from "../../config/gift-tiers";
+import { GIFT_TIERS, tierFromAmount } from "../../config/gift-tiers";
 
 /** The live gift ladder, cheapest first: what each amount plays on stream. */
 const GIFT_LADDER = [...GIFT_TIERS].sort((a, b) => a.min - b.min);
@@ -491,6 +491,11 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
             to: toAddress,
             amount: toTokenAmount(numericAmount),
             key: appTipKey.current,
+            // A live gift: what it plays, and the public line read out on stream.
+            ...(giftTiers ? {
+              selectedTier: tierFromAmount(numericAmount).name,
+              ...(messageText && !messagePrivate ? { message: messageText.slice(0, 200) } : {}),
+            } : {}),
           });
           appTipKey.current = null;
           if (tipMessage.current) tipMessage.current.submitted = true;
