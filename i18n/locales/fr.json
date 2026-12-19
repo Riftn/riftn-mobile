@@ -10443,6 +10443,7 @@
     "coverFailed": "Impossible de changer la couverture"
   },
   "player": {
+    "tagTimeInReply": "Ajouter ce moment à ta réponse",
     "transcoding": "Transcodage…",
     "transcodingOnlyYou": "Vous seul pouvez la voir jusqu'à ce qu'elle soit prête",
     "fullscreen": "Plein écran",

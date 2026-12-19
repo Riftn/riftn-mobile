@@ -10469,6 +10469,7 @@
     "coverFailed": "تعذّر تغيير الغلاف"
   },
   "player": {
+    "tagTimeInReply": "أضف هذه اللحظة إلى ردك",
     "transcoding": "جارٍ التحويل…",
     "transcodingOnlyYou": "أنت فقط من يرى هذا حتى يصبح جاهزًا",
     "fullscreen": "ملء الشاشة",

@@ -11297,6 +11297,7 @@
     "coverFailed": "Kapak değiştirilemedi"
   },
   "player": {
+    "tagTimeInReply": "Bu anı yanıtına ekle",
     "transcoding": "Dönüştürülüyor…",
     "transcodingOnlyYou": "Hazır olana kadar bunu yalnızca sen görebilirsin",
     "fullscreen": "Tam ekran",

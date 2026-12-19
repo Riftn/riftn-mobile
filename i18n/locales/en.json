@@ -10631,6 +10631,7 @@
     "coverFailed": "Could not change the cover"
   },
   "player": {
+    "tagTimeInReply": "Add this moment to your reply",
     "transcoding": "Transcoding…",
     "transcodingOnlyYou": "Only you can see this until it's ready",
     "fullscreen": "Full screen",

@@ -10576,6 +10576,7 @@
     "coverFailed": "Kon de omslag niet wijzigen"
   },
   "player": {
+    "tagTimeInReply": "Voeg dit moment toe aan je reactie",
     "transcoding": "Converteren…",
     "transcodingOnlyYou": "Alleen jij ziet dit tot het klaar is",
     "fullscreen": "Volledig scherm",

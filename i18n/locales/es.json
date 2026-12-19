@@ -10439,6 +10439,7 @@
     "coverFailed": "No se pudo cambiar la portada"
   },
   "player": {
+    "tagTimeInReply": "Añade este momento a tu respuesta",
     "transcoding": "Transcodificando…",
     "transcodingOnlyYou": "Solo tú puedes verlo hasta que esté listo",
     "fullscreen": "Pantalla completa",
