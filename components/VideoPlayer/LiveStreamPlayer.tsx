@@ -41,6 +41,7 @@ import {
   unfollowUser,
 } from "../../services/user.service";
 import { LinearGradient } from "expo-linear-gradient";
+import Icon from "../ui/Icon";
 import ReactionOverlay from "../LiveProducer/ReactionOverlay";
 import TipCoinFlight from "../LiveProducer/TipCoinFlight";
 import GiftShowOverlay from "../LiveProducer/GiftShowOverlay";
@@ -160,6 +161,16 @@ import { tipTotalWithSent, type SentTips } from "../../libs/tip-events";
 const coinFlightDuration = (amount: number) => coinFlightPlan(amount).totalMs;
 const LIVE_DRAG_CLAIM = 16;
 /** The strip at the left edge an iPhone back swipe starts in, and how far it must go. */
+/** The Full chat key's label, white with the chat's shadow over any picture. */
+const FULL_CHAT_LABEL = {
+  color: "#fff",
+  fontSize: 11,
+  fontWeight: "600" as const,
+  marginTop: 2,
+  textShadowColor: "rgba(0,0,0,0.85)",
+  textShadowOffset: { width: 0, height: 1 },
+  textShadowRadius: 3,
+};
 const LIVE_EDGE_WIDTH = 28;
 /** Height of the band above the action bar where a tap counts as a missed heart. */
 const HEART_SAFE_ZONE = 72;
@@ -2213,6 +2224,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // Typing lifts the chat into the middle of the picture, where the pause
   // button sits, so put the button away while the keyboard is up.
   const [keysUp, setKeysUp] = useState(false);
+  // The chat opened in place over the picture (the Full chat key).
+  const [fullChat, setFullChat] = useState(false);
   useEffect(() => {
     const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
     const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
@@ -2820,12 +2833,42 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const chatHeight = videoSize.width > videoSize.height && videoSize.height > 0
     ? Math.max(keysUp ? 48 : 64, Math.min(244, Math.floor(band - bottomPadding - (barHeight ?? 56) - 6)))
     : keysUp ? 112 : 220;
+  // Full chat: the flowing lines show the newest few over the picture; this
+  // opens the chat in place, taller, without the fade, over a shade.
+  const flowHeight = fullChat && !keysUp
+    ? Math.max(chatHeight, Math.round((viewportHeight || height) * 0.6))
+    : chatHeight;
   const conversation = (
     <>
-      {/* On a phone the lane beside the list stays free for picture gestures. */}
-      <Animated.View style={[holdLiftStyle, panelWidth ? { flex: 1, minHeight: 0 } : { flexShrink: 1, minHeight: 0, marginRight: liveRoom ? EDGE + 64 : 0 }]} pointerEvents="box-none">
-        <LiveViewerChat fillPanel={!!panelWidth} overlayHeight={chatHeight} activities={chatActivities} onHold={openLineMenu} holding={liftingChat} myAddress={me} onShowReactors={setReactorsFor} highlightId={linkLitId} />
-      </Animated.View>
+      {/* On a phone the lane beside the list stays free for picture gestures;
+          only the Full chat key at its foot takes touches. */}
+      <View style={panelWidth ? { flex: 1, minHeight: 0 } : { flexShrink: 1, minHeight: 0, flexDirection: "row", alignItems: "flex-end" }} pointerEvents="box-none">
+        {fullChat && !panelWidth ? (
+          <LinearGradient
+            pointerEvents="none"
+            colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.62)", "rgba(0,0,0,0.78)"]}
+            locations={[0, 0.25, 1]}
+            style={{ position: "absolute", left: 0, right: 0, top: -24, bottom: 0 }}
+          />
+        ) : null}
+        <Animated.View style={[holdLiftStyle, panelWidth ? { flex: 1, minHeight: 0 } : { flex: 1, flexShrink: 1, minHeight: 0 }]} pointerEvents="box-none">
+          <LiveViewerChat fillPanel={!!panelWidth} overlayHeight={flowHeight} fade={!fullChat} activities={chatActivities} onHold={openLineMenu} holding={liftingChat} myAddress={me} onShowReactors={setReactorsFor} highlightId={linkLitId} />
+        </Animated.View>
+        {!panelWidth && liveRoom ? (
+          <View style={{ width: EDGE + 64, alignItems: "center", justifyContent: "flex-end", paddingBottom: 4 }} pointerEvents="box-none">
+            <Pressable
+              onPress={() => setFullChat((open) => !open)}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: fullChat }}
+              hitSlop={4}
+              style={({ pressed }) => ({ minWidth: 48, minHeight: 44, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.85 : 1 })}
+            >
+              <Icon name="MessageSquare" size={18} color="#fff" strokeWidth={1.8} />
+              <Text style={FULL_CHAT_LABEL}>{fullChat ? t("liveChat.closeFullChat", { defaultValue: "Close" }) : t("liveChat.fullChat", { defaultValue: "Full chat" })}</Text>
+            </Pressable>
+          </View>
+        ) : null}
+      </View>
       <SettingsOptionModal
         visible={!!lineMenu}
         onClose={() => setLineMenu(null)}
@@ -3363,6 +3406,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             tokenId={((streamEntity?.tokenId as number) || (tokenId as number)) || undefined}
             recipientName={(streamEntity as any)?.user?.displayName || (streamEntity as any)?.user?.username || undefined}
             tipContext={((streamEntity?.tokenId as number) || (tokenId as number)) ? "content" : "user"}
+            giftTiers
             onSuccess={(amount, _txHash, paid) => {
               // A Tokens gift: play it here and record it on the stream with
               // the tip's receipt, so the rest of the room sees it too.

@@ -44,10 +44,10 @@ export function themeIconUrl(theme: string, key: string): string | undefined {
   }
   if (theme === 'scroller-light' || (theme === 'scroller' && isLightTone())) theme = 'light';
   if (theme === 'scroller') theme = 'minimal';
-  if (theme === 'system-light') theme = 'system';
+  if (theme === 'immersive' || theme === 'system-light') theme = 'system';
   key = ICON_ALIASES[key] ?? key;
   if (!PUBLISHED_KEYS.has(key)) return undefined;
-  if (theme === 'immersive' || theme === 'glass') return `${WEBSITE_LINK}/theme-icons/${theme}/${key}.svg?v=${THEME_ICON_REVISION}`;
+  if (theme === 'glass') return `${WEBSITE_LINK}/theme-icons/glass/${key}.svg?v=${THEME_ICON_REVISION}`;
   if (!RASTER_THEMES.has(theme)) return undefined;
   const extension = PNG_KEYS.has(key) ? 'png' : 'webp';
   return `${WEBSITE_LINK}/theme-icons/${theme}/${key}.${extension}?v=${THEME_ICON_REVISION}`;
