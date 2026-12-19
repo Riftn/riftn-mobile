@@ -3,9 +3,9 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-
 import { tools, saveKinds, CHAT_LIMIT } from "../../libs/community-tools";
 import { useCommunityTools, type ChatToolsProps } from "../../libs/use-community-tools";
 
-function Action({ label, perform, disabled = false }: { label: string; perform: () => void; disabled?: boolean }) {
+function Action({ label, perform, disabled = false, hint }: { label: string; perform: () => void; disabled?: boolean; hint?: string }) {
   return (
-    <Pressable accessibilityRole="button" disabled={disabled} onPress={perform}
+    <Pressable accessibilityRole="button" accessibilityLabel={hint || label} disabled={disabled} onPress={perform}
       style={({ pressed }) => [styles.button, (pressed || disabled) && styles.dim]}>
       <Text style={styles.label}>{label}</Text>
     </Pressable>
@@ -23,9 +23,16 @@ export default function CommunityChatTools(props: ChatToolsProps) {
         <Text style={styles.label}>{copy.tools} {open ? "−" : "+"}</Text>
         <Text numberOfLines={1} style={styles.hint}>{!open && action.sprint ? action.sprint : props.draft.length + "/" + CHAT_LIMIT}</Text>
       </Pressable>
+      {action.join && <Action label={action.session.join} perform={action.join} />}
+      {action.localTimes && (
+        <ScrollView style={{ maxHeight: 80 }} nestedScrollEnabled keyboardShouldPersistTaps="handled">
+          <Text style={styles.label}>{action.session.local}{'\n'}{action.localTimes}</Text>
+        </ScrollView>
+      )}
       {open && (
         <ScrollView style={styles.panel} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
           <View style={styles.row}>
+            {action.linked && <Action label={action.session.linked} perform={action.linked} />}
             {tools.map(tool => (
               <Action key={tool} label={copy[tool]} disabled={tool === "clean" && !action.canClean}
                 perform={() => action.apply(tool)} />
@@ -47,6 +54,13 @@ export default function CommunityChatTools(props: ChatToolsProps) {
               <Action label={extra.stop} perform={action.stop} />
             </> : [5, 15, 25].map(minutes => <Action key={minutes} label={minutes + "′"} perform={() => action.begin(minutes)} />)}
           </View>
+          {action.canInvite && (
+            <View style={styles.row}>
+              <Text style={styles.label}>{action.session.invite}</Text>
+              {[5, 15, 25].map(minutes => <Action key={minutes} label={minutes + "′"}
+                hint={action.session.invite + " " + minutes + "′"} perform={() => action.invite(minutes)} />)}
+            </View>
+          )}
           <Text style={styles.hint}>{copy.local} · {action.lines.length}/50</Text>
           <View style={styles.row}>
             {saveKinds.map(kind => (
