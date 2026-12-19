@@ -2,6 +2,7 @@ import React, { Activity, createContext, forwardRef, useContext, useEffect, useM
 import { FlatList, ScrollView, StyleSheet, View, type ScrollViewProps } from "react-native";
 import { usePanelScrollEvents } from "../../hooks/useFeedScrollLifecycle";
 import Animated, { useAnimatedScrollHandler } from "react-native-reanimated";
+import { FlashList } from "@shopify/flash-list";
 
 /**
  * Keeps a profile steady when you switch tabs.
@@ -86,7 +87,7 @@ export function useProfilePaneScroll(): { contentOffset?: { x: number; y: number
   return { contentOffset, minHeightStyle };
 }
 
-function withPaneScroll<P extends { contentOffset?: unknown; contentContainerStyle?: unknown }>(List: React.ComponentType<P>, name: string) {
+function withPaneScroll<P extends { contentOffset?: unknown; contentContainerStyle?: unknown }>(List: React.ComponentType<P>, name: string, flatStyle = false) {
   const Wrapped = forwardRef<unknown, P>((props, ref) => {
     const { contentOffset, minHeightStyle } = useProfilePaneScroll();
     const native = props as ScrollViewProps;
@@ -95,7 +96,10 @@ function withPaneScroll<P extends { contentOffset?: unknown; contentContainerSty
     const tracked = usePanelScrollEvents(native, native.scrollEnabled !== false);
     const events = native.onScrollBeginDrag && native.onMomentumScrollEnd ? undefined : tracked;
     const style = useMemo(
-      () => (minHeightStyle ? [props.contentContainerStyle, minHeightStyle] : props.contentContainerStyle),
+      // FlashList takes one plain style object, not an array.
+      () => (minHeightStyle
+        ? flatStyle ? StyleSheet.flatten([props.contentContainerStyle as any, minHeightStyle]) : [props.contentContainerStyle, minHeightStyle]
+        : props.contentContainerStyle),
       [props.contentContainerStyle, minHeightStyle],
     );
     const extra = contentOffset && props.contentOffset === undefined ? { contentOffset } : null;
@@ -111,6 +115,10 @@ export const PaneAnimatedFlatList = withPaneScroll(Animated.FlatList as unknown 
 export const PaneFlatList = withPaneScroll(FlatList as unknown as React.ComponentType<any>, "PaneFlatList");
 export const PaneAnimatedScrollView = withPaneScroll(Animated.ScrollView as unknown as React.ComponentType<any>, "PaneAnimatedScrollView");
 export const PaneScrollView = withPaneScroll(ScrollView as unknown as React.ComponentType<any>, "PaneScrollView");
+// Recycling list for tabs of full feed cards: a cell that scrolls off is handed
+// the next row, instead of a whole new card mounting mid-fling (as on Home).
+const AnimatedFlashList = Animated.createAnimatedComponent(FlashList as unknown as React.ComponentType<any>);
+export const PaneAnimatedFlashList = withPaneScroll(AnimatedFlashList as unknown as React.ComponentType<any>, "PaneAnimatedFlashList", true);
 
 /**
  * One profile tab. Tabs opened before stay mounted in a hidden Activity (their

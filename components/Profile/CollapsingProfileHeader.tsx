@@ -9,6 +9,8 @@ import ScrollerMenuButton from './ScrollerMenuButton';
 export interface CollapsingProfileHeaderProps {
   scrollY: SharedValue<number>;
   tabsPinned: SharedValue<boolean>;
+  /** The tab row has scrolled up into the Back's strip, just before it pins. */
+  tabsNear?: SharedValue<boolean>;
   identityBottom: SharedValue<number>;
   actionsBottom: SharedValue<number>;
   name?: string;
@@ -29,17 +31,19 @@ export interface CollapsingProfileHeaderProps {
 /** Floating Back over the cover, on a squared dark chip so it reads on white
  *  banners too, until the tab row pins and carries its own
  *  Back and Follow. There is no compact name bar in between. */
-export default function CollapsingProfileHeader({ tabsPinned, canGoBack = true, onBackPress, menu }: CollapsingProfileHeaderProps) {
+export default function CollapsingProfileHeader({ tabsPinned, tabsNear, canGoBack = true, onBackPress, menu }: CollapsingProfileHeaderProps) {
   const { skin, theme } = useAppTheme();
   const scroller = theme === 'scroller';
   const [pinned, setPinned] = useState(false);
+  // Back steps aside as soon as the tab row slides up into its strip, so the
+  // floating chip never sits on top of the first tab while the row pins.
   useAnimatedReaction(
-    () => tabsPinned.value,
+    () => tabsPinned.value || !!tabsNear?.value,
     (next, previous) => {
       if (next !== previous) runOnJS(setPinned)(next);
     },
   );
-  const barVisibility = useAnimatedStyle(() => ({ opacity: tabsPinned.value ? 0 : 1 }));
+  const barVisibility = useAnimatedStyle(() => ({ opacity: tabsPinned.value || tabsNear?.value ? 0 : 1 }));
 
   return (
     <Animated.View pointerEvents={pinned ? 'none' : 'box-none'} accessibilityElementsHidden={pinned} importantForAccessibility={pinned ? 'no-hide-descendants' : 'auto'} style={[styles.bar, barVisibility]}>
