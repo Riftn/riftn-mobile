@@ -39,6 +39,7 @@ import type { SpaceParticipant, RaiseHandRequest, FloatingReaction } from "../..
 import { VOICE_EFFECTS, sameWallet } from "../../hooks/useStages";
 import { ShareLinks } from "../../navigation/linking.config";
 import StageSoundboard from "./StageSoundboard";
+import { ListenerTimer } from "../../libs/listener-timer";
 import StageMusicDeck from "./StageMusicDeck";
 import StageScreenShare from "./StageScreenShare";
 import { useBookBoost, useSuperpowers } from "../../hooks/useSuperpowers";
@@ -926,6 +927,7 @@ const LiveStageModal: React.FC = () => {
         {/* Host's own songs, played to the room (radio shows open with it out). */}
         {isHostRole && <StageMusicDeck />}
 
+        {isListenerRole && <ListenerTimer />}
         {canSpeak && <StageSoundboard />}
 
         {/* TTS (host/speaker only) */}

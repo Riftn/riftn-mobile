@@ -8197,8 +8197,6 @@
     "image": "Sent an image"
   },
   "liveChat": {
-    "fullChat": "Full chat",
-    "closeFullChat": "Close",
     "attachFile": "Video, audio or document",
     "playAttachment": "Play attachment",
     "fileFailed": "Could not upload this attachment.",
