@@ -66,7 +66,7 @@ it('attaches the caller credential to push delivery', async () => {
   await act(async () => { await result.current.startCall('bob'); });
   expect(engine.initialize).toHaveBeenCalledWith({ appId: 'token-app' });
   expect(mockToken).toHaveBeenCalledWith('dm-call-call-1', 'publisher', 0, 'alice');
-  expect(mockWalletSession).toHaveBeenCalledWith('alice');
+  expect(mockWalletSession).toHaveBeenCalledWith('alice', { preferCached: true });
   expect(mockPush).toHaveBeenCalledWith('/push/call-ring', {sessionId:session.id, walletSession:'signed-caller-session'}, {isAuthRequired:true});
 });
 
