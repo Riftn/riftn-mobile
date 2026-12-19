@@ -8,6 +8,7 @@
  */
 import { canOpenPostVideoViewer } from "../navigation/postVideoViewerParams";
 import { isHoldGated } from "./content-gate";
+import { isStreamLive } from "./live-status";
 import { buildFeedImageUrls } from "./misc";
 
 export interface ReelStill {
@@ -112,8 +113,20 @@ export function reelStillOf(row: Row | null | undefined): ReelStill | null {
   return words || extras.quoted ? { kind: "text", text: words, postBg: typeof row.postBg === "string" && row.postBg ? row.postBg : undefined, ...extras } : null;
 }
 
+/**
+ * A past live: a live post whose stream is no longer on air. It opens in the
+ * live player as a replay, full screen, not on the post page.
+ */
+export function isReplayRow(row: Row): boolean {
+  if (row.postType !== "live") return false;
+  return !isStreamLive(row.stream, String(row.status ?? "").toUpperCase() === "LIVE");
+}
+
 /** Whether a row can be a slide in the reel at all. */
 export function isReelSlide(row: Row): boolean {
+  // Photos and videos first: a stray stream key on one must not push it out
+  // of the reel onto the old post page.
+  if (row.postType === "feed-images" || isReelVideo(row)) return true;
   if (row.postType === "live" || row.streamKey) return false;
   if (isReelVideo(row) || row.postType === "feed-images") return true;
   return !!reelStillOf(row);

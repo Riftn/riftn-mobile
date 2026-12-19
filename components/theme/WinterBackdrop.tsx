@@ -6,6 +6,9 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import landscape from '../../assets/winter/landscape.json';
 import portrait from '../../assets/winter/portrait.json';
+import landscapeFrost from '../../assets/winter/landscape-frost.json';
+import portraitFrost from '../../assets/winter/portrait-frost.json';
+import { setBackdropFrost, setBackdropFrostSize } from '../../libs/backdropFrost';
 import { isLowEndDevice } from '../../libs/deviceTier';
 import { subscribeFeedContact, remainingListQuietMs, isAnyListScrolling, subscribeListsIdle, subscribeListsMoving } from '../../libs/scrollActivity';
 import { isThemeBackdropVisible, subscribeThemeBackdrop } from '../../libs/themeBackdrop';
@@ -52,6 +55,17 @@ const SnowLayer = memo(function SnowLayer({ width, height, seconds, near }: Laye
 
 function WinterBackdrop() {
   const [size, setSize] = useState({ width: 0, height: 0 });
+
+  // Posts, page bentos and nav pills frost over a blurred copy of the same
+  // painting (made ahead of time; the snow is left out), so Winter reads as
+  // liquid glass like the other canvas themes instead of a clear pane.
+  const wide = size.width >= size.height;
+  useEffect(() => {
+    if (size.width <= 0 || size.height <= 0) return;
+    setBackdropFrostSize(size.width, size.height);
+    setBackdropFrost((wide ? landscapeFrost : portraitFrost).uri, 'cover');
+  }, [size.width, size.height, wide]);
+  useEffect(() => () => setBackdropFrost(null), []);
   const seconds = useSharedValue(0);
   const pending = useSharedValue(0);
   const clock = useFrameCallback(({ timeSincePreviousFrame }) => {

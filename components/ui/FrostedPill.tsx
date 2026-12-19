@@ -4,6 +4,7 @@ import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import IosGlassPill from "./IosGlassPill";
+import { CardFrost, useCardFrost } from "../theme/CardFrost";
 import { androidFrostSupported, useFrostedSource } from "./FrostedBackdrop";
 import { useFeedSurfaceActive } from "../../libs/visualActivity";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -62,6 +63,10 @@ export default function FrostedPill({ tint, borderRadius, bordered = true, live 
   const target = useFrostedSource();
   const surfaceActive = useFeedSurfaceActive();
   const { isLight } = useAppTheme();
+  // A see-through tint (base null: Winter) sits on the shared frosted copy of
+  // the wallpaper, like the theme's cards, so the bar reads as glass, not a
+  // clear pane over the painting.
+  const frostUnder = useCardFrost() && base === null;
   const samplesFeed = live && androidFrostSupported && !!target && surfaceActive;
   const scrolling = useSyncExternalStore(samplesFeed ? subscribeAndroidScroll : ignoreScroll, samplesFeed ? androidScrollSnapshot : still, still);
   // iPhone's dark glass is for the dark themes only. Under System Light it put
@@ -106,6 +111,7 @@ export default function FrostedPill({ tint, borderRadius, bordered = true, live 
       {/* BlurTargetView can deliver a frame after its source changes on a tab
           switch. Keep the same fallback painted beneath it during that gap. */}
       {base ? <View style={[StyleSheet.absoluteFill, { backgroundColor: base }]} /> : null}
+      {frostUnder ? <CardFrost radius={borderRadius} /> : null}
       {blur ? (
         <FadingBlur>
           <BlurView

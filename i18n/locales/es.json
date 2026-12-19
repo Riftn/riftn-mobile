@@ -4624,6 +4624,7 @@
     "returnHome": "Volver al inicio"
   },
   "profile": {
+    "tabEmptyToast": "Aún no hay {{tab}} aquí",
     "ownerQueue": {
       "scheduledEmpty": "Programa una publicación al crearla y esperará aquí hasta que se publique. Solo tú puedes verla.",
       "scheduledEmptyTitle": "Nada programado",
@@ -9773,6 +9774,7 @@
     "creatorEarnsDirect": "Los suscriptores pagan en tokens Riftn. Tu acción llega a tu billetera en el momento en que se suscriben, menos la tarifa de la plataforma para tu nivel de insignia."
   },
   "live": {
+    "moreTools": "Más",
     "swipeHint": "Desliza hacia arriba para el siguiente directo",
     "liveBadge": "EN VIVO",
     "bigEvent": "Gran evento",
@@ -10286,6 +10288,7 @@
     "confirmingOnChain": "Confirmando en la cadena...",
     "sending": "Enviando...",
     "failedToSend": "Error al enviar",
+    "cancelUpload": "Cancelar envío",
     "notSent": "No enviado",
     "retrySend": "Reintentar",
     "discardSend": "Quitar",
@@ -10438,6 +10441,7 @@
     "coverFailed": "No se pudo cambiar la portada"
   },
   "player": {
+    "tagTimeInReply": "Añade este momento a tu respuesta",
     "transcoding": "Transcodificando…",
     "transcodingOnlyYou": "Solo tú puedes verlo hasta que esté listo",
     "fullscreen": "Pantalla completa",
@@ -22385,6 +22389,7 @@
     "pastePlaceholder": "Pega tu libro. Una línea como «Capítulo 1» o «# Título» empieza un capítulo nuevo.",
     "pickFile": "Elegir archivo",
     "prevChapter": "Capítulo anterior",
+    "profileBooks": "Libros de este autor",
     "progressLine": "{{pct}} % · quedan {{left}}",
     "publish": "Publicar un libro",
     "publishBook": "Publicar libro",
