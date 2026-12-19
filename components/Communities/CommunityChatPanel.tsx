@@ -81,7 +81,7 @@ import { getAvatarUrl, getBadgeHoverOpticalStyle as getBadgeOpticalStyle, getBad
 import { copyToClipboard } from "../../libs/clipboard.utils";
 import { canLinkMessage, chatMessageLink, copyChatMessageLink, copyLinkLabel, useLinkedMessage } from "../../libs/chatMessageLink";
 import { publicRoom } from '../../libs/community-sessions';
-import { parseChoices } from "../../libs/community-choices";
+import { canRespondToChoices, parseChoices } from "../../libs/community-choices";
 import { CommunityChoices } from "./CommunityChoices";
 import { toastSuccess } from "../../libs/toast";
 import { useUser } from "../../context/AuthContext";
@@ -198,6 +198,7 @@ interface ChatRowProps {
   myAddress: string;
   flashing: boolean;
   canReact: boolean;
+  canChoose: boolean;
   onLongPress: (held: HeldLine) => void;
   onToggleReaction: (id: string, emoji: string) => void;
   onShowReactors: (message: CommunityChatMessage, emoji: string) => void;
@@ -207,7 +208,7 @@ interface ChatRowProps {
   mineColor?: string | null;
 }
 
-const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReact, onLongPress, onToggleReaction, onShowReactors, onOpenProfile, onJumpToMessage, mineColor }) => {
+const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReact, canChoose, onLongPress, onToggleReaction, onShowReactors, onOpenProfile, onJumpToMessage, mineColor }) => {
   const { t, i18n } = useTranslation();
   const [expanded, setExpanded] = useState(false);
 
@@ -458,7 +459,7 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
     <View>
       {bubble}
       <CommunityChoices options={choices} language={i18n.language} address={myAddress}
-        reactions={reactions} respond={canReact && myAddress ? emoji => onToggleReaction(message.id, emoji) : undefined} />
+        reactions={reactions} respond={canChoose ? emoji => onToggleReaction(message.id, emoji) : undefined} />
     </View>
   );
 };
@@ -671,6 +672,8 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   const gifPress = useMemo(() => keyboardSwap.pressProps(() => keyboardSwap.swapTo(() => setGifOpen(true))), [keyboardSwap]);
   const canDeleteAny = abilities.can("delete_messages");
   const canSend = isMember && !abilities.isMuted && abilities.can("send_messages");
+  const readOnlyChannel = communityKindOf(community) === "channel" && !abilities.isOwner && !abilities.isAdmin;
+  const canChoose = canRespondToChoices(canSend, readOnlyChannel, myAddress);
 
   const slowSeconds = community.slow_mode_seconds || 0;
   /** Owners and admins are exempt server-side, so only members see the hint. */
@@ -1256,6 +1259,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
           myAddress={myAddress}
           flashing={flashId === item.id}
           canReact={canSend}
+          canChoose={canChoose}
           onLongPress={messageMenu.open}
           onToggleReaction={handleToggleReaction}
           onShowReactors={handleShowReactors}
@@ -1268,7 +1272,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
         />
       );
     },
-    [t, myAddress, flashId, canSend, isMember, messageMenu, handleSwipeReply, handleToggleReaction, handleShowReactors, handleOpenProfile, jumpFromRow, unreadAnchor, mineColor],
+    [t, myAddress, flashId, canSend, canChoose, isMember, messageMenu, handleSwipeReply, handleToggleReaction, handleShowReactors, handleOpenProfile, jumpFromRow, unreadAnchor, mineColor],
   );
 
   // The list's handlers and header keep their identity between renders, so the
@@ -1342,7 +1346,6 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
       });
 
   const membershipPending = !isMember && membership === undefined;
-  const readOnlyChannel = communityKindOf(community) === "channel" && !abilities.isOwner && !abilities.isAdmin;
   const composerNotice = !isMember
     ? t("communities.joinToChat", { defaultValue: "Join this community to chat" })
     : readOnlyChannel
