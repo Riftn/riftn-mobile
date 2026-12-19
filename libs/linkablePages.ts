@@ -71,6 +71,7 @@ export const LINKABLE_PAGES: LinkablePage[] = [
   { path: '/app/fractions', labelKey: 'nav.nfts', icon: 'MarketBasket', storefrontHidden: true },
   { path: '/usernames', labelKey: 'screens.usernames', icon: 'AtSign', storefrontHidden: true },
   { path: '/accounts', labelKey: 'screens.accounts', icon: 'IdCard', storefrontHidden: true },
+  { path: '/advertise', labelKey: 'ads.advertiseTitle', icon: 'Megaphone', storefrontHidden: true },
   { path: '/app/ads', labelKey: 'nav.ads', icon: 'Megaphone', storefrontHidden: true },
   { path: '/tv', labelKey: 'nav.tv', icon: 'Tv', storefrontHidden: true },
   { path: '/apps', labelKey: 'miniApps.store.title', icon: 'LayoutGrid', storefrontHidden: true },
