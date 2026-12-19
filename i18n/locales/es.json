@@ -5507,6 +5507,10 @@
     "signInToSee": "Inicia sesión para ver los flujos de tu cuenta."
   },
   "loginModal": {
+    "passkeyLinked": "Clave de acceso guardada. Usa la biometría la próxima vez.",
+    "passkeySkipped": "No se guardó la clave de acceso. Continuamos con el inicio de sesión por teléfono.",
+    "phoneCheckFailed": "No se pudo enviar el código. Inténtalo de nuevo o inicia sesión de otra forma.",
+    "phonePasskey": "Usar una clave de acceso en vez de un SMS la próxima vez",
     "didYouMean": "¿Quisiste decir {{email}}?",
     "title": "Iniciar sesión",
     "continueEmail": "Continuar con Email",

@@ -5682,6 +5682,10 @@
     "signInToSee": "Sign in to see the flows on your account."
   },
   "loginModal": {
+    "passkeyLinked": "Passkey saved. Use Bio next time.",
+    "passkeySkipped": "Passkey not saved. Continuing with phone sign-in.",
+    "phoneCheckFailed": "Could not send a code. Try again or use another sign-in method.",
+    "phonePasskey": "Use a passkey next time instead of a text",
     "didYouMean": "Did you mean {{email}}?",
     "title": "Log in / Sign up",
     "continueEmail": "Continue with Email",

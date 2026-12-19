@@ -88,6 +88,19 @@ async function adoptSession(session: { access_token?: string; refresh_token?: st
   return userId;
 }
 
+/** Attach to a just-verified phone account without adopting a new session. */
+export async function linkPhonePasskey(userId: string, ticket: string): Promise<void> {
+  const deviceLabel = Platform.OS === "ios" ? "iPhone" : "Android device";
+  const { options } = await call<{ options: Parameters<typeof Passkey.create>[0] }>({
+    action: "phone-link-options", userId, ticket, deviceLabel,
+  });
+  const response = await Passkey.create(options);
+  const result = await call<{ userId: string; isNew: boolean }>({
+    action: "register-verify", linkOnly: true, deviceLabel, response,
+  });
+  if (result.userId !== userId || result.isNew !== false) throw new Error("Account changed");
+}
+
 /** Create a brand-new account from a fresh passkey. Resolves the Supabase user id. */
 export async function signUpWithPasskey(): Promise<string> {
   beginAuthTrace('passkey-signup');
