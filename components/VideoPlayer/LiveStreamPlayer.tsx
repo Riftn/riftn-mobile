@@ -3406,6 +3406,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             tokenId={((streamEntity?.tokenId as number) || (tokenId as number)) || undefined}
             recipientName={(streamEntity as any)?.user?.displayName || (streamEntity as any)?.user?.username || undefined}
             tipContext={((streamEntity?.tokenId as number) || (tokenId as number)) ? "content" : "user"}
+            giftTiers
             onSuccess={(amount, _txHash, paid) => {
               // A Tokens gift: play it here and record it on the stream with
               // the tip's receipt, so the rest of the room sees it too.
