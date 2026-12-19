@@ -23,9 +23,16 @@ export default function CommunityChatTools(props: ChatToolsProps) {
         <Text style={styles.label}>{copy.tools} {open ? "−" : "+"}</Text>
         <Text numberOfLines={1} style={styles.hint}>{!open && action.sprint ? action.sprint : props.draft.length + "/" + CHAT_LIMIT}</Text>
       </Pressable>
+      {action.join && <Action label={action.session.join} perform={action.join} />}
+      {action.localTimes && (
+        <ScrollView style={{ maxHeight: 80 }} nestedScrollEnabled keyboardShouldPersistTaps="handled">
+          <Text style={styles.label}>{action.session.local}{'\n'}{action.localTimes}</Text>
+        </ScrollView>
+      )}
       {open && (
         <ScrollView style={styles.panel} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
           <View style={styles.row}>
+            {action.linked && <Action label={action.session.linked} perform={action.linked} />}
             {tools.map(tool => (
               <Action key={tool} label={copy[tool]} disabled={tool === "clean" && !action.canClean}
                 perform={() => action.apply(tool)} />
@@ -47,6 +54,12 @@ export default function CommunityChatTools(props: ChatToolsProps) {
               <Action label={extra.stop} perform={action.stop} />
             </> : [5, 15, 25].map(minutes => <Action key={minutes} label={minutes + "′"} perform={() => action.begin(minutes)} />)}
           </View>
+          {action.canInvite && (
+            <View style={styles.row}>
+              <Text style={styles.label}>{action.session.invite}</Text>
+              {[5, 15, 25].map(minutes => <Action key={minutes} label={minutes + "′"} perform={() => action.invite(minutes)} />)}
+            </View>
+          )}
           <Text style={styles.hint}>{copy.local} · {action.lines.length}/50</Text>
           <View style={styles.row}>
             {saveKinds.map(kind => (

@@ -4,7 +4,12 @@
  * members with the create events right, and the event sheet on tap.
  */
 import React, { useCallback, useMemo, useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, View, type ListRenderItem } from "react-native";
+import { FlatList, Platform, Pressable, Share, StyleSheet, Text, View, type ListRenderItem } from "react-native";
+import * as FileSystem from "expo-file-system/legacy";
+import { ShareLinks } from "../../navigation/linking.config";
+import { upcomingCalendar } from "../../libs/community-calendar";
+import { sessionLabels } from "../../libs/community-sessions";
+import { toastError, toastSuccess } from "../../libs/toast";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
@@ -22,14 +27,17 @@ type Row = { kind: "head"; label: string } | { kind: "event"; event: CommunityEv
 const keyExtractor = (r: Row, i: number) => (r.kind === "event" ? r.event.id : `h-${i}`);
 
 interface Props {
+  allowExport?: boolean;
   communityId: string;
   canCreate: boolean;
   listHeader?: React.ReactElement;
   refreshControl?: React.ReactElement<any>;
 }
 
-export default function CommunityEventsTab({ communityId, canCreate, listHeader, refreshControl }: Props) {
-  const { t } = useTranslation();
+export default function CommunityEventsTab({ communityId, canCreate, listHeader, refreshControl, allowExport }: Props) {
+  const { t, i18n } = useTranslation();
+  const labels = sessionLabels(i18n.language);
+  const [saving, setSaving] = useState(false);
   const { requireAuth } = useAuthActions();
   const [open, setOpen] = useState<CommunityEvent | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
@@ -37,6 +45,32 @@ export default function CommunityEventsTab({ communityId, canCreate, listHeader,
     queryKey: ["community-events", communityId],
     queryFn: () => getCommunityEvents(communityId),
   });
+
+  const exportable = useMemo(() => allowExport && events.length > 1
+    ? upcomingCalendar(events, communityId, id => ShareLinks.event(id)) : null, [allowExport, communityId, events]);
+  const download = async () => {
+    if (saving || !allowExport) return;
+    const data = upcomingCalendar(events, communityId, id => ShareLinks.event(id));
+    if (!data) return;
+    setSaving(true);
+    try {
+      const name = 'riftn-events-' + Date.now() + '.ics';
+      if (Platform.OS === 'android') {
+        const saf = FileSystem.StorageAccessFramework;
+        const folder = await saf.requestDirectoryPermissionsAsync();
+        if (!folder.granted) return;
+        const uri = await saf.createFileAsync(folder.directoryUri, name, 'text/calendar');
+        await FileSystem.writeAsStringAsync(uri, data.ics);
+        toastSuccess(labels.saved);
+      } else if (FileSystem.cacheDirectory) {
+        const url = FileSystem.cacheDirectory + name;
+        await FileSystem.writeAsStringAsync(url, data.ics);
+        try { await Share.share({ url, title: labels.download }); }
+        finally { await FileSystem.deleteAsync(url, { idempotent: true }).catch(() => undefined); }
+      } else toastError(labels.failed);
+    } catch { toastError(labels.failed); }
+    finally { setSaving(false); }
+  };
 
   const rows = useMemo<Row[]>(() => {
     const now = Date.now();
@@ -77,6 +111,12 @@ export default function CommunityEventsTab({ communityId, canCreate, listHeader,
         ListHeaderComponent={
           <>
             {listHeader}
+            {exportable && exportable.count > 1 && (
+              <Pressable style={styles.create} onPress={download} disabled={saving}
+                accessibilityRole="button" accessibilityState={{ busy: saving }}>
+                <Text style={{ ...styles.createText, flexShrink: 1 }}>{labels.download} · {exportable.count}</Text>
+              </Pressable>
+            )}
             {canCreate && (
               <Pressable style={styles.create} onPress={() => requireAuth(() => setCreateOpen(true))} accessibilityRole="button">
                 <Icon name="Plus" size={15} color="#fff" />

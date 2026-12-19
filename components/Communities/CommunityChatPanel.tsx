@@ -79,7 +79,8 @@ import type { IconName } from "../ui/Icon";
 import Avatar from "../common/Avatar";
 import { getAvatarUrl, getBadgeHoverOpticalStyle as getBadgeOpticalStyle, getBadgeUrl, resolveBadgeBalance } from "../../libs/misc";
 import { copyToClipboard } from "../../libs/clipboard.utils";
-import { canLinkMessage, copyChatMessageLink, copyLinkLabel, useLinkedMessage } from "../../libs/chatMessageLink";
+import { canLinkMessage, chatMessageLink, copyChatMessageLink, copyLinkLabel, useLinkedMessage } from "../../libs/chatMessageLink";
+import { publicRoom } from '../../libs/community-sessions';
 import { toastSuccess } from "../../libs/toast";
 import { useUser } from "../../context/AuthContext";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
@@ -1565,6 +1566,12 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
             {!editing && !sending && !enhancing && (
               <CommunityChatTools key={community.id + ":" + myAddress} room={community.id} language={i18n.language}
                 cleanOnSend={cleanOnSend} toggleCleaning={() => setCleanOnSend(!cleanOnSend)}
+                clearReply={() => setReplyTo.complete(replyTo, null)}
+                source={replyTo?.message_type === 'text' && replyTo.content?.trim() ? {
+                  text: replyTo.content, author: replyTo.display_name || replyTo.username || '',
+                  link: publicRoom(community) && community.slug && canLinkMessage(replyTo.id)
+                    ? chatMessageLink({ kind: 'community', slug: community.slug }, replyTo.id) : '',
+                } : null}
                 draft={text} change={value => { setText(value); mentions.reset(); }} />
             )}
             {tooLong && <Text style={styles.cooldownText}>{toolCopy(i18n.language).long}</Text>}

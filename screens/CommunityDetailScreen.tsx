@@ -81,6 +81,7 @@ import CatchUpSheet, { CATCH_UP_ICON, runCatchUp } from "../components/Communiti
 import LiveChatSearch, { rememberChatSearch, useChatSearch, type ChatSearchPerson, type ChatSearchSource } from "../components/LiveChat/LiveChatSearch";
 import { searchCommunityChat } from "../services/community-chat-search";
 import { SEARCH_FILTERS } from "../libs/community-search-filters";
+import { publicRoom } from '../libs/community-sessions';
 import { communityKindOf, confirmEntry, entryPriceOf, entryStatus, isPublicChatCommunity } from "../libs/community-kinds";
 import { useWeb3Provider, useERC20Contract } from "../hooks/use-web3";
 import { writeContractAA } from "../libs/aa.write";
@@ -955,6 +956,7 @@ const CommunityDetailScreen: React.FC = () => {
       ) : tab === "events" ? (
         <CommunityEventsTab
           communityId={community.id}
+          allowExport={publicRoom(community)}
           canCreate={abilities.can("create_events")}
           listHeader={HeaderBlock}
           refreshControl={refreshControl}
