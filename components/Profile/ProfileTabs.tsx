@@ -103,6 +103,7 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
   const profileScrollY = collapse.scrollY;
   const headerHeight = useSharedValue(0);
   const tabsStuck = collapse.tabsPinned;
+  const tabsNear = collapse.tabsNear;
   // Keep the header's layout for scroll position, but stop drawing its masked
   // artwork once the joined navigation fully covers it.
   const expandedHeaderStyle = useAnimatedStyle(() => ({ opacity: tabsStuck.value ? 0 : 1 }));
@@ -160,7 +161,9 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
     if (stuck !== tabsStuck.value) {
       tabsStuck.value = stuck;
     }
-  }, [drive, profileScrollY, headerHeight, tabsStuck, activeKeyShared, tabOffsets]);
+    const near = headerHeight.value > 0 && y >= headerHeight.value + PROFILE_TABS_TOP_GAP - PROFILE_BAR_HEIGHT;
+    if (near !== tabsNear.value) tabsNear.value = near;
+  }, [drive, profileScrollY, headerHeight, tabsStuck, tabsNear, activeKeyShared, tabOffsets]);
   // Sort, search and filter over this creator's own posts — all server-side,
   // and shared with the other-user profile sheet so the two never drift.
   // The creator's own order of posts. Saving in the arrange sheet flips this
@@ -288,8 +291,9 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
       profileScrollY.value = y;
       const stuck = headerHeight.value > 0 && y >= headerHeight.value + PROFILE_TABS_TOP_GAP - 4;
       tabsStuck.value = stuck;
+      tabsNear.value = headerHeight.value > 0 && y >= headerHeight.value + PROFILE_TABS_TOP_GAP - PROFILE_BAR_HEIGHT;
     })(activeKey);
-  }, [activeKey, address, activeKeyShared, tabOffsets, profileScrollY, headerHeight, tabsStuck]);
+  }, [activeKey, address, activeKeyShared, tabOffsets, profileScrollY, headerHeight, tabsStuck, tabsNear]);
 
   // Memoised: a new header element made the list re-render the whole profile
   // header every time this screen rendered, mid-fling included.
