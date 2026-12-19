@@ -147,6 +147,7 @@ import { resolveViewCount } from "../../libs/numbers.util";
 import { seedViewerStats } from "../../libs/viewers.util";
 import { LyricSongs } from "./LyricSongs";
 import { ScreenNames } from "../../navigation/ScreenNames";
+import { closeProfileSheetForLink } from "../../libs/deeplink.events";
 import { preparePostMediaNavigation } from "../../libs/post-media-session";
 import { useUser, useAuthActions, useAuthState } from "../../context/AuthContext";
 import { useEngagementWeight } from "../../hooks/useEngagementWeight";
@@ -1709,6 +1710,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     // and only the extra reads (holders, sales, stats) fill in after.
     seedPostDetail(tokenId, item);
     warmRequest(`info:${tokenId}`, () => getNFT(tokenId));
+    closeProfileSheetForLink();
     navigation.navigate(ScreenNames.PostInfo, { tokenId: String(tokenId) });
   }, [navigation, tokenId, item]);
 
