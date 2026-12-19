@@ -774,9 +774,10 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   const androidGlass = Platform.OS === "android";
   const hud = themeName === "war";
   const square = !!skin?.square || appTheme.isMinimal;
-  // Canvas themes: the sheet opens clear and frosts over (MenuFrost), with no
-  // outline. System, System Light, Minimal and Colourful keep their sheet.
+  // Canvas themes frost over without an outline.
   const frost = !mediaMenu && appTheme.themeChoice !== COLOURFUL && !appTheme.isLight ? frostKind(appTheme.theme, !!skin) : null;
+  // Keep Glassy labels readable over bright posts while the frost builds.
+  const menuBase = themeName === "glass" && skin ? glassTint(skin.page, 0.86) : skin?.navigationBase;
   const frostFills = useMemo(() => {
     if (mediaMenu) return { idle: "rgba(128,128,128,0.13)", active: "rgba(128,128,128,0.28)" };
     return frost ? frostControlFills(frost, appTheme.accent) : null;
@@ -1650,7 +1651,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
             elevation: androidGlass ? 0 : 12,
           },
           frost ? styles.sheetFrost : null,
-          frost && skin?.navigationBase ? { backgroundColor: skin.navigationBase } : null,
+          frost && menuBase ? { backgroundColor: menuBase } : null,
           mediaMenu && {
             backgroundColor: appTheme.isLight ? "#FFFFFF" : "#151515",
             borderWidth: 0,
