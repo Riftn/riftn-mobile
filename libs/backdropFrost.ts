@@ -12,7 +12,10 @@ import { makeMutable } from 'react-native-reanimated';
  */
 export const FROST_ENABLED = true;
 
-type Frost = { uri: string; width: number; height: number } | null;
+/** `cover`: the picture keeps its own shape and fills the backdrop like the
+ *  wallpaper it was made from (Winter's still painting); default stretches. */
+export type FrostFit = 'stretch' | 'cover';
+type Frost = { uri: string; width: number; height: number; fit?: FrostFit } | null;
 
 let frost: Frost = null;
 let size = { width: 0, height: 0 };
@@ -22,9 +25,9 @@ const notify = () => listeners.forEach((fn) => fn());
 /** Bumped every frame while a feed moves, so each card re-reads its spot. */
 export const frostClock = makeMutable(0);
 
-export function setBackdropFrost(uri: string | null): void {
-  const next: Frost = FROST_ENABLED && uri && size.width > 0 ? { uri, ...size } : null;
-  if (next?.uri === frost?.uri && next?.width === frost?.width && next?.height === frost?.height) return;
+export function setBackdropFrost(uri: string | null, fit?: FrostFit): void {
+  const next: Frost = FROST_ENABLED && uri && size.width > 0 ? { uri, ...size, ...(fit ? { fit } : {}) } : null;
+  if (next?.uri === frost?.uri && next?.width === frost?.width && next?.height === frost?.height && next?.fit === frost?.fit) return;
   frost = next;
   notify();
 }
