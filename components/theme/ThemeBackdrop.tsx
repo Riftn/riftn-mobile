@@ -85,8 +85,8 @@ const ThemeBackdrop: React.FC = () => {
   useEffect(() => {
     setFailed(false);
     // A new theme draws a new wallpaper: cards drop the old frost until the
-    // new scene posts its own.
-    setBackdropFrost(null);
+    // new scene posts its own. Winter's backdrop sets its own still frost.
+    if (theme !== 'winter') setBackdropFrost(null);
     if (!usesWebScene) {
       setHtml(null);
       return;
@@ -188,7 +188,7 @@ const ThemeBackdrop: React.FC = () => {
     frostClock.value = frostClock.value + 1;
   }, false);
   useEffect(() => {
-    if (!FROST_ENABLED || !usesWebScene || failed) return;
+    if (!FROST_ENABLED || !(usesWebScene || theme === 'winter') || failed) return;
     let stop: ReturnType<typeof setTimeout> | undefined;
     const syncClock = () => {
       clearTimeout(stop);
@@ -213,7 +213,7 @@ const ThemeBackdrop: React.FC = () => {
       unsubscribes.forEach(unsubscribe => unsubscribe());
       ticker.setActive(false);
     };
-  }, [ticker, usesWebScene, failed]);
+  }, [ticker, usesWebScene, theme, failed]);
   if (!skin) return null;
   if (theme === 'glass') return <GlassBackdrop />;
   if (theme === 'winter') return <WinterBackdrop />;

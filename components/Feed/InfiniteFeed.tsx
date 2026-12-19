@@ -608,17 +608,22 @@ const InfiniteFeedBase: React.FC<
 
   // Match Home's fixed footer: removing two skeleton cards when a page
   // settles shrinks the list and clamps the reader's position.
+  // A profile tab that fits on one page has nothing to say "No more posts"
+  // about: the line sat right under the floating nav pill on short profiles.
+  const inProfilePane = !!pane.minHeightStyle;
+  const onePage = (data?.pages?.length ?? 0) <= 1;
+  const showEndLine = endReached && hasItems && !(inProfilePane && onePage);
   const listFooter = useMemo(
     () => (
       <View style={{ height: 84 }} className="items-center justify-center">
         {loadingMore ? (
           <DeHubLoader size={32} />
-        ) : endReached && hasItems ? (
+        ) : showEndLine ? (
           <Text className="text-theme-neutrals-400 text-xs">{t("feed.noMorePosts")}</Text>
         ) : null}
       </View>
     ),
-    [loadingMore, endReached, hasItems, t],
+    [loadingMore, showEndLine, t],
   );
 
   return (

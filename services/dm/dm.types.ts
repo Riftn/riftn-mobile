@@ -414,6 +414,10 @@ export interface UploadDmMediaParams {
   mediaOptions?: DmVideoOptions;
   /** Self-destruct choice; works for encrypted files too (only the timer is in the clear). */
   destruct?: DmDestructChoice;
+  /** Share of the file sent so far, 0 to 1. Sends with progress events when set. */
+  onProgress?: (fraction: number) => void;
+  /** Set `current` to cancel; the upload then rejects with an AbortError. */
+  abortRef?: { current: boolean };
 }
 
 

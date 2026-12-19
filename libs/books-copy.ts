@@ -40,6 +40,7 @@ export const BOOKS_COPY = {
   tokens: '{{n}} tokens',
   newChapters: 'New chapters',
   freshBooks: 'New on Riftn',
+  profileBooks: 'Books by this writer',
   search: 'Search books and authors',
   publish: 'Publish a book',
   emptyLibraryTitle: 'Your library is empty',

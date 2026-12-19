@@ -15,6 +15,7 @@ import {
   TouchableOpacity,
   Pressable,
   useWindowDimensions,
+  StyleSheet,
 } from "react-native";
 import MaskedView from "@react-native-masked-view/masked-view";
 import { LinearGradient } from "expo-linear-gradient";
@@ -69,6 +70,8 @@ interface ProducerFloatingChatProps {
   onShowReactors?: (messageId: string) => void;
   /** The creator's wallet, lower case: their own reaction lands bigger. */
   me?: string;
+  /** Keys drawn on the chat box's row, to its right (the live tools). */
+  trailing?: React.ReactNode;
 }
 
 /** Display name from user ref or meta fallback; looked up by address when neither has one. */
@@ -160,6 +163,7 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
   onHold,
   onShowReactors,
   me,
+  trailing,
 }) => {
   const { t } = useTranslation();
   const [message, setMessage] = useDraftState(draftScope, "");
@@ -173,10 +177,10 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
   // keyboard height ignored where the box sat and, on iPhone, ran alongside
   // the screen's own keyboard pan, which left the box under the keys.
   const composerKeyboard = useComposerKeyboard(0);
-  // About a third of the screen: room to read a busy chat while the picture
-  // stays clear. A fixed 200 pt was four lines on a Pro Max.
+  // 42% of the screen, the same chat zone viewers get, so a busy chat reads
+  // at a glance while the picture above stays clear.
   const { height: windowHeight } = useWindowDimensions();
-  const listMaxHeight = Math.round(Math.min(360, Math.max(200, windowHeight * 0.34)));
+  const listMaxHeight = Math.round(Math.max(200, windowHeight * 0.42));
 
   const handleUserPress = useCallback(
     (identifier: string) => {
@@ -270,7 +274,7 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
           <LinearGradient
             style={{ flex: 1 }}
             colors={["transparent", "#000", "#000"]}
-            locations={[0, 0.14, 1]}
+            locations={[0, 0.4, 1]}
           />
         }
       >
@@ -304,8 +308,13 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
         ref={composerKeyboard.ref}
         collapsable={false}
         onLayout={composerKeyboard.onLayout}
-        className="flex-row items-center mt-2 rounded-full px-3.5 py-2 bg-zinc-900/60"
-        style={{ marginBottom: composerKeyboard.lift, minHeight: 44 }}
+        className="flex-row items-center mt-2"
+        style={{ marginBottom: composerKeyboard.lift, gap: 8 }}
+        pointerEvents="box-none"
+      >
+      <View
+        className="flex-row items-center px-3 py-2"
+        style={{ flex: 1, minHeight: 44, borderRadius: 12, backgroundColor: "rgba(15,15,18,0.7)", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.12)" }}
       >
         <TextInput
           ref={inputRef}
@@ -317,6 +326,7 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
           }
           placeholderTextColor="#8B8D90"
           className="flex-1 text-white text-sm leading-5"
+          style={{ minWidth: 0 }}
           editable={canSend && isLive}
           maxLength={CHAT_MAX_LENGTH}
           multiline={false}
@@ -341,6 +351,8 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
         >
           <ArrowUpCircle color="#fff" size={26} />
         </TouchableOpacity>
+      </View>
+      {trailing}
       </View>
     </View>
   );
@@ -386,11 +398,11 @@ const ChatBubble: React.FC<{
             onLongPress={canHold ? handleHold : undefined}
             delayLongPress={300}
             disabled={!canHold}
-            className="bg-black/35 rounded-2xl mb-1.5 px-0.5 py-1 self-start max-w-[92%]"
+            className="mb-1.5 py-0.5 self-start max-w-[92%]"
           >
           <View className="flex-row items-start">
             <TouchableOpacity onPress={handlePress} onLongPress={canHold ? handleHold : undefined} delayLongPress={300} activeOpacity={0.7} className="mr-1.5 mt-0.5">
-              <Avatar uri={avatarUrl} size={23} radius={12} name={displayName} />
+              <Avatar uri={avatarUrl} size={28} radius={14} name={displayName} />
             </TouchableOpacity>
             <Text className={`text-white text-[15px] leading-[21px] flex-1 flex-shrink ${item.optimistic ? "opacity-60" : ""}`} style={onVideo}>
               <Text
@@ -407,7 +419,7 @@ const ChatBubble: React.FC<{
             ) : null}
           </View>
           {reactionEntries.length > 0 && item.id ? (
-            <View className="mt-1 flex-row flex-wrap gap-1" style={{ marginLeft: 24 }}>
+            <View className="mt-1 flex-row flex-wrap gap-1" style={{ marginLeft: 34 }}>
               {reactionEntries.map(([emoji, who]) => (
                 <Pressable
                   key={emoji}
@@ -437,7 +449,7 @@ const ChatBubble: React.FC<{
         );
       case StreamActivityType.TIP: {
         return (
-          <View className="flex-row items-center mb-1.5 bg-white/10 rounded-xl px-2.5 py-1.5 self-start max-w-[85%] border border-white/20">
+          <View className="flex-row items-center mb-1.5 py-0.5 self-start max-w-[85%]">
             <TouchableOpacity onPress={handlePress} activeOpacity={0.7} className="mr-1.5">
               <Avatar uri={avatarUrl} size={18} name={displayName} />
             </TouchableOpacity>
@@ -469,7 +481,7 @@ const ChatBubble: React.FC<{
       case "SYSTEM": {
         if (item.meta?.kind === "follow") {
           return (
-            <TouchableOpacity onPress={handlePress} className="flex-row items-center self-start mb-1.5 px-2 py-1 bg-black/40 rounded-2xl">
+            <TouchableOpacity onPress={handlePress} className="flex-row items-center self-start mb-1.5 py-0.5">
               <Avatar uri={avatarUrl} size={20} name={displayName} />
               <Text className="text-white text-[13px] ml-1.5 flex-shrink">
                 {t("liveOverlay.newFollower", { name: displayName })}
@@ -480,7 +492,7 @@ const ChatBubble: React.FC<{
         // One viewer gave another channel points.
         if (item.meta?.kind === "pointsGift") {
           return (
-            <View className="flex-row items-center mb-1.5 bg-white/10 rounded-xl px-2.5 py-1.5 self-start max-w-[88%] border border-white/20" testID="producer-chat-points-gift">
+            <View className="flex-row items-center mb-1.5 py-0.5 self-start max-w-[88%]" testID="producer-chat-points-gift">
               <TouchableOpacity onPress={handlePress} activeOpacity={0.7} className="mr-1.5">
                 <Avatar uri={avatarUrl} size={18} name={displayName} />
               </TouchableOpacity>
@@ -497,7 +509,7 @@ const ChatBubble: React.FC<{
         // A viewer spent channel points on one of your rewards.
         if (item.meta?.kind !== "reward") return null;
         return (
-          <View className="flex-row items-start mb-1.5 bg-white/10 rounded-xl px-2.5 py-1.5 self-start max-w-[88%] border border-white/20" testID="producer-chat-reward">
+          <View className="flex-row items-start mb-1.5 py-0.5 self-start max-w-[88%]" testID="producer-chat-reward">
             <TouchableOpacity onPress={handlePress} activeOpacity={0.7} className="mr-1.5">
               <Avatar uri={avatarUrl} size={18} name={displayName} />
             </TouchableOpacity>

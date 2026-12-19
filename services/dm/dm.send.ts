@@ -2,6 +2,7 @@ import { dmActions, dmState } from "../../store/dm.store";
 import { lockDhbForUsd } from "../../libs/dmLocked";
 import { DMSocketEvent } from "../enums/dm-socket-events.enum";
 import { uploadDmMedia, tipNotify, forwardDmMessage } from "./dm.api";
+import { beginDmUpload, dmUploadTracking, endDmUpload, isUploadAbort } from "../../libs/dm-upload-progress";
 import { guessMime } from "../../libs/assets.util";
 import { createLogger } from "../../libs/logger";
 import { supportedTokens } from "../../config/constants";
@@ -140,6 +141,8 @@ async function withRetry<T>(fn: () => Promise<T>, retries: number, label: string
       return await fn();
     } catch (e: any) {
       lastErr = e;
+      // Cancelled with the X on the photo: never sent again.
+      if (isUploadAbort(e)) throw e;
       if (attempt < retries) {
         const delay = 1000 * 2 ** attempt; // 1s, 2s
         log.warn(`${label} attempt ${attempt + 1} failed, retrying in ${delay}ms:`, e?.message);
@@ -611,6 +614,12 @@ class DmSendQueue {
         await this.executeSlowJob(job);
         this.settleDelivery(job.tempId, true);
       } catch (e: any) {
+        if (isUploadAbort(e)) {
+          // Cancelled: the line goes, nothing to retry.
+          this.discard(job.conversationId, job.tempId);
+          this.settleDelivery(job.tempId, false);
+          continue;
+        }
         log.error(`slow send failed [${job.kind}]:`, e?.message || e);
         this.failedJobs.set(job.tempId, { job, lane: "slow" });
         dmActions.failOptimistic(job.conversationId, job.tempId, e?.message);
@@ -831,6 +840,15 @@ class DmSendQueue {
 
 
   private async uploadMedia(job: MediaSendJob, convId: ID, txHash?: string, tipTxHash?: string): Promise<void> {
+    beginDmUpload(job.tempId);
+    try {
+      await this.uploadMediaTracked(job, convId, txHash, tipTxHash);
+    } finally {
+      endDmUpload(job.tempId);
+    }
+  }
+
+  private async uploadMediaTracked(job: MediaSendJob, convId: ID, txHash?: string, tipTxHash?: string): Promise<void> {
     if (job.photoBatch) {
       await this.uploadPhotoBatch(job, job.photoBatch, convId, txHash, tipTxHash);
       return;
@@ -888,6 +906,7 @@ class DmSendQueue {
             lockPrice: job.lockPrice,
             mediaOptions: job.mediaOptions,
             destruct: job.destruct,
+            ...dmUploadTracking(job.tempId),
           }),
           timeout,
           `${job.mediaType} upload`,
@@ -959,6 +978,7 @@ class DmSendQueue {
         txHash,
         tipTxHash,
         ...(descriptor && { encryptedKind: "image" as const }),
+        ...dmUploadTracking(job.tempId),
       }), MAX_UPLOAD_RETRIES, "photo batch upload");
       if (!sent?._id) throw new Error("Photo batch did not return a message.");
       const currentEnvelope = sent.content === content;
@@ -1071,6 +1091,7 @@ class DmSendQueue {
               encryptedKind: kind,
               timeoutMs: timeout,
               destruct: job.destruct,
+              ...dmUploadTracking(job.tempId),
             }),
             timeout,
             `${kind} upload`,

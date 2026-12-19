@@ -69,6 +69,7 @@ import { haptic } from "../../libs/haptics";
 import { TipGemIcon } from "../Home/TipGemIcon";
 import DmOpenTimerMedia from "./DmOpenTimerMedia";
 import OpenedMarker from "./OpenedMarker";
+import DmUploadVeil from "./DmUploadVeil";
 import EncryptedMedia from "./EncryptedMedia";
 import LockedMedia from "./LockedMedia";
 import DmVideoTile, { useVideoPoster } from "./DmVideoTile";
@@ -1375,13 +1376,13 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                     </DmTimeLeft>
                   ),
                 )}
-                {/* Upload progress / failure overlay */}
-                {isUploading && (
+                {/* Upload progress: dimmed photo, filling line, % and X */}
+                {isMine && (
+                  <DmUploadVeil uploadKey={optimistic._tempId || (message as { _clientKey?: string })._clientKey} uploading={isUploading} />
+                )}
+                {!isMine && isUploading && (
                   <View className="absolute inset-0 items-center justify-center dark-surface bg-black/40">
                     <ActivityIndicator color="#fff" size="small" />
-                    <Text className="text-[11px] text-white/80 mt-1">
-                      {t("dm.sending")}
-                    </Text>
                   </View>
                 )}
                 {isUploadFailed && (
