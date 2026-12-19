@@ -13,7 +13,7 @@ import { LobbyOrbit, useLobbyDetails } from "../games/LobbyDetails";
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
 import { useUser, useAuthActions } from "../../context/AuthContext";
-import { usePagerGestureRef } from "../../context/PagerGestureContext";
+import { useHorizontalSectionGuard, usePagerGestureRef } from "../../context/PagerGestureContext";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MATURE_CONTENT_ENABLED } from "../../config/storefront";
 import { useKidsModeLock } from "../../hooks/useKidsModeLock";
@@ -244,6 +244,8 @@ function ShelfScroll({ single, createIndex, showCreate, paused, children }: Reac
   const scrollGuard = useMemo(() => pagerRef
     ? Gesture.Native().shouldCancelWhenOutside(false).blocksExternalGesture(pagerRef)
     : null, [pagerRef]);
+  // Reserve sideways drags before Android's native scroll view starts moving.
+  const sectionGuard = useHorizontalSectionGuard(Platform.OS === "android" ? scrollGuard : null);
 
   const shelfScroll = (
     <ScrollView
@@ -266,7 +268,12 @@ function ShelfScroll({ single, createIndex, showCreate, paused, children }: Reac
       {children}
     </ScrollView>
   );
-  return scrollGuard ? <GestureDetector gesture={scrollGuard}>{shelfScroll}</GestureDetector> : shelfScroll;
+  const shelf = scrollGuard ? <GestureDetector gesture={scrollGuard}>{shelfScroll}</GestureDetector> : shelfScroll;
+  return sectionGuard ? (
+    <GestureDetector gesture={sectionGuard}>
+      <View collapsable={false}>{shelf}</View>
+    </GestureDetector>
+  ) : shelf;
 }
 
 /** Pill colours. Written as hsla so the System Light tone pass leaves them alone. */
