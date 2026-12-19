@@ -19,6 +19,7 @@ import { tokenizeChatText, type ChatTextToken } from "../../libs/chat-links";
 import { openInApp } from "../../libs/links.utils";
 import { Link as CutLinkIcon } from "../ui/cut-icons";
 import { useOptionalIsLight } from "../../context/ThemeContext";
+import { EnsNameText } from "./EnsNameText";
 
 export const LINK_EMOJI = "🔗";
 
@@ -97,6 +98,7 @@ export function renderLinkEmojis(text: string | null | undefined, options: LinkE
   const open = onOpen ?? ((url: string) => openInApp(url));
   return linkTokens(text).map((token, index) => {
     if (token.type === "text") return token.value;
+    if (token.ens) return <EnsNameText key={`${keyPrefix}-${index}`} name={token.ens} onLongPress={onLongPress} />;
     return (
       <Text
         key={`${keyPrefix}-${index}`}
