@@ -8142,8 +8142,6 @@
     "image": "Een afbeelding verzenden"
   },
   "liveChat": {
-    "fullChat": "Volledige chat",
-    "closeFullChat": "Sluiten",
     "attachFile": "Video, audio of document",
     "playAttachment": "Bijlage afspelen",
     "fileFailed": "Kan deze bijlage niet uploaden.",

@@ -86,7 +86,7 @@ export interface ChatHoldLayout { x: number; y: number; width: number; height: n
 
 interface LiveViewerChatProps {
   fillPanel?: boolean;
-  /** Lines fade out across the top third as they rise. Off while Full chat is open. */
+  /** Lines fade out across the top 40% as they rise. */
   fade?: boolean;
   overlayHeight?: number;
   /**
@@ -199,7 +199,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
           onLongPress={onHold ? handleHold : undefined}
           delayLongPress={300}
           disabled={!onHold}
-          className="mb-1.5 rounded-2xl bg-black/35 px-2 py-1 self-start max-w-[92%] flex-row items-start"
+          className="mb-1.5 py-0.5 self-start max-w-[92%] flex-row items-start"
         >
           <TouchableOpacity onPress={handlePress} onLongPress={onHold ? handleHold : undefined} delayLongPress={300} activeOpacity={0.7} className="mr-1.5 mt-0.5">
             <Avatar uri={avatarUrl} size={28} radius={14} name={displayName} />
@@ -303,7 +303,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
       case StreamActivityType.TIP: {
       const amt = a.meta?.amount || 0;
       return (
-        <View className="mb-1.5 bg-white/10 rounded-2xl px-2.5 py-2 self-start max-w-[85%] flex-row items-start">
+        <View className="mb-1.5 py-0.5 self-start max-w-[85%] flex-row items-start">
           <TouchableOpacity onPress={handlePress} activeOpacity={0.7} className="mr-1.5 mt-0.5">
             <Avatar uri={avatarUrl} size={20} name={displayName} />
           </TouchableOpacity>
@@ -346,7 +346,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
     case "SYSTEM": {
       if (a.meta?.kind === "follow") {
         return (
-          <TouchableOpacity onPress={handlePress} className="flex-row items-center self-start mb-1.5 px-2 py-1 bg-black/40 rounded-2xl">
+          <TouchableOpacity onPress={handlePress} className="flex-row items-center self-start mb-1.5 py-0.5">
             <Avatar uri={avatarUrl} size={20} name={displayName} />
             <Text className="text-white text-[13px] ml-1.5 flex-shrink">
               {t("liveOverlay.newFollower", { name: displayName })}
@@ -357,7 +357,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
       // One viewer gave another channel points.
       if (a.meta?.kind === "pointsGift") {
         return (
-          <View className="mb-1.5 bg-white/10 rounded-2xl px-2.5 py-2 self-start max-w-[85%] flex-row items-center" testID="live-chat-points-gift">
+          <View className="mb-1.5 py-0.5 self-start max-w-[85%] flex-row items-center" testID="live-chat-points-gift">
             <TouchableOpacity onPress={handlePress} activeOpacity={0.7} className="mr-1.5">
               <Avatar uri={avatarUrl} size={20} name={displayName} />
             </TouchableOpacity>
@@ -374,7 +374,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
       // A viewer spent channel points on one of the creator's rewards.
       if (a.meta?.kind !== "reward") return null;
       return (
-        <View className="mb-1.5 bg-white/10 rounded-2xl px-2.5 py-2 self-start max-w-[85%] flex-row items-start" testID="live-chat-reward">
+        <View className="mb-1.5 py-0.5 self-start max-w-[85%] flex-row items-start" testID="live-chat-reward">
           <TouchableOpacity onPress={handlePress} activeOpacity={0.7} className="mr-1.5 mt-0.5">
             <Avatar uri={avatarUrl} size={20} name={displayName} />
           </TouchableOpacity>
