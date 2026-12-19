@@ -774,7 +774,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   const androidGlass = Platform.OS === "android";
   const hud = themeName === "war";
   const square = !!skin?.square || appTheme.isMinimal;
-  // Canvas themes: the sheet opens clear and frosts over (MenuFrost), with no
+  // Canvas themes frost over as the sheet opens. Cosmic starts frosted, with no
   // outline. System, System Light, Minimal and Colourful keep their sheet.
   const frost = !mediaMenu && appTheme.themeChoice !== COLOURFUL && !appTheme.isLight ? frostKind(appTheme.theme, !!skin) : null;
   const frostFills = useMemo(() => {
@@ -1664,7 +1664,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
       >
         {frost ? (
           (visible || closingLive.current) ? (
-            <MenuFrost kind={frost} accent={appTheme.accent} width={screenWidth} height={SHEET_HEIGHT} keepClear={FROST_KEEP_CLEAR} still={reduceMotion} radius={square ? 0 : FROST_RADIUS} />
+            <MenuFrost kind={frost} accent={appTheme.accent} width={screenWidth} height={SHEET_HEIGHT} keepClear={FROST_KEEP_CLEAR} still={reduceMotion || themeName === "cosmic"} radius={square ? 0 : FROST_RADIUS} />
           ) : null
         ) : androidGlass && !mediaMenu ? (
           skin?.pillTint ? (

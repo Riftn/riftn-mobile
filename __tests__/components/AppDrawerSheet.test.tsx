@@ -153,7 +153,7 @@ it.each(APP_THEMES)(
       // Canvas themes: the sheet frosts over in its own material, no outline,
       // and the page behind only gets a light veil.
       expect(sheetStyle).toMatchObject({ borderWidth: 0 });
-      expect(view.UNSAFE_getByType('MenuFrost' as any)).toBeTruthy();
+      expect(view.UNSAFE_getByType('MenuFrost' as any).props.still).toBe(theme === 'cosmic');
       expect(view.UNSAFE_queryByType(FrostedPill)).toBeNull();
       expect(view.UNSAFE_queryByType('SheetBackdrop' as any)).toBeNull();
     } else {
