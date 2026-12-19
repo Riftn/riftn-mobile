@@ -55,6 +55,7 @@ import ProfileEmptyState from "../Profile/ProfileEmptyState";
 import { PaneAnimatedFlatList, PaneAnimatedScrollView, ProfilePane, noteProfileTabSwitch, profileTabTarget, useProfilePaneScrolls, type ProfilePaneScrollHandlers } from "../Profile/profilePaneScroll";
 import { runOnUISync } from "react-native-worklets";
 import ProfileContentToolbar from "../Profile/ProfileContentToolbar";
+import ProfileBooksRow from "../Books/ProfileBooksRow";
 import ProfileArrangeSheet from "../Profile/ProfileArrangeSheet";
 import ProfileFilterDrawer from "../Profile/ProfileFilterDrawer";
 import {
@@ -646,6 +647,17 @@ const UserProfileBottomContentTabsInner: React.FC<
       </View>
     );
   }, [profileHeader, handleHeaderLayout, TabBar, ContentToolbar, expandedHeaderStyle]);
+  const homeListHeader = useMemo(() => {
+    if (!profileHeader) return undefined;
+    return (
+      <View>
+        <Animated.View style={expandedHeaderStyle} onLayout={handleHeaderLayout}>{profileHeader}</Animated.View>
+        {TabBar}
+        {ContentToolbar}
+        <ProfileBooksRow address={address} />
+      </View>
+    );
+  }, [profileHeader, handleHeaderLayout, TabBar, ContentToolbar, expandedHeaderStyle, address]);
 
   if (!address) return null;
 
@@ -697,7 +709,7 @@ const UserProfileBottomContentTabsInner: React.FC<
               address={address}
               onScroll={scrollHandler}
               scrollEnabled={scrollEnabled}
-              listHeader={isFullScreen ? fullScreenListHeader : undefined}
+              listHeader={isFullScreen ? homeListHeader : undefined}
               onBeforeNavigate={onClose}
               postType={homePostType}
               hasCustomOrder={customOrder}

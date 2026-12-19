@@ -32,8 +32,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ScreenOrientation from "expo-screen-orientation";
 import VideoArea from "./VideoArea";
-import CenterControls from "../VideoPlayerCore/CenterControls";
-import { getProgressRatio, PLAYER_CONSTANTS } from "../VideoPlayerCore/utils";
+import { getProgressRatio } from "../VideoPlayerCore/utils";
 import { useUser, useAuthState, useAuthActions } from "../../context/AuthContext";
 import { useStreamAccessInfo } from "../../libs/validators.util";
 import {
@@ -106,7 +105,10 @@ import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, setLightCho
 import { useWhepStream } from "../../hooks/useWhepStream";
 import { closeLiveMini, closeOtherLiveMini, getLiveMini, handBackLiveMiniPlayer, openLiveMini, takeLiveMiniSeat, type LiveMini } from "../../libs/live-mini";
 import LiveWebRtcView from "../LiveViewer/LiveWebRtcView";
-import { LiveCenterControls, LiveTimeshiftBar, LiveTimeshiftTag } from "../LiveViewer/LiveTimeshift";
+import { LiveTimeshiftBar, LiveTimeshiftTag } from "../LiveViewer/LiveTimeshift";
+import { LivePausedMark, LiveSeekFlashMark, ReplayPausedMark } from "../LiveViewer/LiveTapFeedback";
+import { useLiveTapGestures } from "../../hooks/useLiveTapGestures";
+import { SEEK_JUMP_SECONDS } from "../../libs/video-hold-gestures";
 import { behindForRatio, behindFromOffset, snapFor, type LiveControl, type LiveTimeshift, type TimeshiftSnap } from "../../libs/liveTimeshift";
 import { extractReplayUrl } from "../../libs/live-replay";
 import PostOptionsMenu from "../common/PostOptionsMenu";
@@ -2210,21 +2212,43 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const togglePanel = () => setClosedRoom(panelOpen ? roomKey : null);
   const pictureInset = panelOpen ? panelWidth : 0;
   const pictureWidth = width - pictureInset;
-  const [transportVisible, setTransportVisible] = useState(false);
-  useEffect(() => {
-    setTransportVisible(false);
-  }, [streamId, viewerFocused, isPlayingReplay]);
-  // Typing lifts the chat into the middle of the picture, where the pause
-  // button sits, so put the button away while the keyboard is up.
+  // Typing lifts the chat into the middle of the picture, so the paused mark
+  // steps aside while the keyboard is up.
   const [keysUp, setKeysUp] = useState(false);
   useEffect(() => {
     const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
     const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
-    const show = Keyboard.addListener(showEvent, () => { setKeysUp(true); setTransportVisible(false); });
+    const show = Keyboard.addListener(showEvent, () => setKeysUp(true));
     const hide = Keyboard.addListener(hideEvent, () => setKeysUp(false));
     return () => { show.remove(); hide.remove(); };
   }, []);
 
+  // No pause or skip buttons on the picture: one tap pauses or plays, a
+  // double tap on the left or right of the middle jumps back or forward.
+  // Taps above or below the middle still clear or restore the screen.
+  const liveTaps = useLiveTapGestures({
+    toggle: () => {
+      if (!isPlayable) return;
+      if (isPlayingReplay) toggleReplay();
+      else timeshift.togglePlay();
+    },
+    jump: (side) => {
+      if (!isPlayable) return false;
+      if (isPlayingReplay) {
+        if (replayDurationMs <= 0) return false;
+        jumpReplay(side * SEEK_JUMP_SECONDS);
+        return true;
+      }
+      const current = timeshift.snapshot();
+      if (!current) return false;
+      if (side > 0 && current.behind <= 0) return false;
+      const behind = current.behind - side * SEEK_JUMP_SECONDS;
+      if (behind <= 0) timeshift.goLive();
+      else timeshift.seek(snapFor(behind, current.paused).ratio);
+      return true;
+    },
+    onOutside: () => (chromeHidden ? setChromeHidden(false) : clearOrCloseKeys()),
+  });
   // The two gesture surfaces have different origins. Use window coordinates
   // so a tap just above or below their seam lands in the same center zone.
   const onPictureTap = useCallback((x: number, y: number) => {
@@ -2237,11 +2261,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       if (!panelOpen && y >= barTop - HEART_SAFE_ZONE) return;
       if (Date.now() - lastHeartAt.current < HEART_SAFE_MS) return;
     }
-    const center = Math.abs(x - pictureWidth / 2) <= pictureWidth / 4 && Math.abs(y - height / 2) <= height / 6;
-    if (chromeHidden) setChromeHidden(false);
-    else if (!center) return clearOrCloseKeys();
-    setTransportVisible(visible => center && !visible);
-  }, [chromeHidden, clearOrCloseKeys, pictureWidth, height, bottomPadding, barHeight, panelOpen]);
+    liveTaps.tap(x, y, pictureWidth, height);
+  }, [chromeHidden, pictureWidth, height, bottomPadding, barHeight, panelOpen, liveTaps]);
   const makePictureTap = useCallback(() => Gesture.Tap().maxDistance(10)
     .onEnd((e, success) => {
       "worklet";
@@ -2284,7 +2305,6 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   useEffect(() => {
     if (!embedded) StatusBar.setHidden(chromeHidden, "fade");
     if (!chromeHidden) setLandscape(false);
-    else setTransportVisible(false);
   }, [chromeHidden, embedded]);
   // Hardware back brings the chrome back before it leaves the stream.
   useEffect(() => {
@@ -2946,7 +2966,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             onProgress={isPlayingReplay ? handleProgress : undefined}
             seekRef={isPlayingReplay ? seekRef : undefined}
             replayControls={isPlayingReplay ? {
-              visible: transportVisible && !chromeHidden && !keysUp,
+              visible: false,
               togglePlayRef: toggleReplayRef,
               onPlayStateChange: setReplayPlaying,
               onReady: handleReplayReady,
@@ -2998,6 +3018,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       )}
       {/* Overlay container on top of video */}
       <View style={[StyleSheet.absoluteFill, { right: pictureInset }]} pointerEvents="box-none">
+        {isPlayable && !keysUp && !roomPreview && (isPlayingReplay
+          ? <ReplayPausedMark paused={replayDurationMs > 0 && !replayPlaying} />
+          : <LivePausedMark timeshift={timeshift} />)}
+        {!roomPreview && <LiveSeekFlashMark flash={liveTaps.seekFlash} top={height / 2} />}
         {isPlayingReplay && isPlayable && !keysUp && (
           <ViewerScrubBar
             progress={progress}
@@ -3059,22 +3083,6 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             pointerEvents="none"
           />
   
-          {transportVisible && isPlayable && !chromeHidden && !keysUp && (
-            <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, styles.centerControls]}>
-              {isPlayingReplay ? (
-                <CenterControls
-                  isPlaying={replayPlaying}
-                  isBuffering={false}
-                  onTogglePlay={toggleReplay}
-                  onSeekBack={() => jumpReplay(-PLAYER_CONSTANTS.SEEK_BACKWARD_SECONDS)}
-                  onSeekForward={() => jumpReplay(PLAYER_CONSTANTS.SEEK_FORWARD_SECONDS)}
-                  hideSeekButtons={replayDurationMs <= 0}
-                />
-              ) : (
-                <LiveCenterControls timeshift={timeshift} />
-              )}
-            </View>
-          )}
           {/* Main content layout */}
           <View className="flex-1" pointerEvents="box-none">
             {/* Only controls clear the notch. The header already adds EDGE,

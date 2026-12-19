@@ -39,6 +39,7 @@ import { useDrafts } from "../../hooks/useDrafts";
 import { getMyScheduledPosts } from "../../services/scheduled.service";
 import ProfileTabBar, { type ProfileTabItem } from "./ProfileTabBar";
 import ProfileContentToolbar from "./ProfileContentToolbar";
+import ProfileBooksRow from "../Books/ProfileBooksRow";
 import ProfileArrangeSheet from "./ProfileArrangeSheet";
 import ProfileFilterDrawer from "./ProfileFilterDrawer";
 import {
@@ -324,9 +325,16 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
       <ProfileContentToolbar {...toolbar} showViewToggle onArrange={address ? openArrange : undefined} />
     </View>
   ), [headerTop, toolbar, address, openArrange]);
+  const homeListHeader = useMemo(() => (
+    <View>
+      {headerTop}
+      <ProfileContentToolbar {...toolbar} showViewToggle onArrange={address ? openArrange : undefined} />
+      <ProfileBooksRow address={address} />
+    </View>
+  ), [headerTop, toolbar, address, openArrange]);
 
   const renderScene = (key: string, { onAnimatedScroll: workletScroll }: ProfilePaneScrollHandlers) => {
-    const listHeader = CONTENT_BACKED_TABS.includes(key) ? contentListHeader : plainListHeader;
+    const listHeader = key === "home" ? homeListHeader : CONTENT_BACKED_TABS.includes(key) ? contentListHeader : plainListHeader;
     switch (key) {
       case "home":
         return <FeedRoute address={address} listHeader={listHeader} onScroll={workletScroll} postType={homePostType} hasCustomOrder={hasCustomOrder} onOrderSaved={handleOrderSaved} {...contentQuery} />;

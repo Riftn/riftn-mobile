@@ -22,10 +22,11 @@ import FeedCard from '../Home/FeedCard';
 import HeldPostMenu, { useHeldPostMenu } from '../Home/HeldPostMenu';
 import FeedCardSkeleton from '../Feed/FeedCardSkeleton';
 import Icon from '../ui/Icon';
-import { isReelSlide } from '../../libs/profileReel';
+import { isReelSlide, isReplayRow } from '../../libs/profileReel';
 import { useProfileViewMode } from '../../libs/profileViewMode';
 import { useCinematicPhone } from '../../hooks/useCinematicPhone';
 import { GridDragHost } from './GridDrag';
+import { TAB_BAR_CONTENT_INSET } from '../../navigation/tabBarLayout';
 import { loadArrangeRows } from './ProfileArrangeSheet';
 import { moveInOrder, postsBefore } from '../../libs/profileGridMove';
 import { saveProfileOrder } from '../../services/profile-order.service';
@@ -147,12 +148,30 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
     onBeforeNavigate?.();
     seedPostDetail(tokenId, item);
     warmRequest(`nft:${tokenId}`, () => getNFT(tokenId as any));
+    const row = item as any;
+    // A past live (a replay) plays full screen in the live player, as an
+    // on-air live does, never on the post page.
+    if (isReplayRow(row)) {
+      navigation.navigate(ScreenNames.LiveViewer, {
+        isLive: false,
+        nft: item,
+        streamId: row.stream?._id || row.stream?.id || row.streamId,
+        tokenId,
+      });
+      return;
+    }
     const origin = noteProfileFeedOpen(feedSource, tokenId);
-    // A live stream, or a post with nothing the reel can draw, opens its own
+    // A live on air, or a post with nothing the reel can draw, opens its own
     // page: the reel would show a black slide that looks like a dead tap.
-    // A repost is somebody else's post: it opens on its own page, not inside
-    // this creator's reel.
-    if (!origin || !isReelSlide(item as any) || (item as any).isRepost) {
+    if (!origin || !isReelSlide(row)) {
+      navigation.navigate(ScreenNames.FeedDetail, { postId: String(tokenId) });
+      return;
+    }
+    // A repost is somebody else's post: it opens full screen too, and goes on
+    // through its own creator's posts rather than this profile's.
+    const author = row.isRepost ? (row.minterUser?.address || row.minter || row.owner) : null;
+    const reelOrigin = row.isRepost ? (author ? { minter: String(author) } : null) : origin;
+    if (!reelOrigin) {
       navigation.navigate(ScreenNames.FeedDetail, { postId: String(tokenId) });
       return;
     }
@@ -160,7 +179,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
       initialIndex: 0,
       initialItems: [item],
       initialThumbnail: images?.[0],
-      feedParams: { profileFeed: origin, fromId: String(tokenId), reel: true, reelBgId: postBgToken(postBg) },
+      feedParams: { profileFeed: reelOrigin, fromId: String(tokenId), reel: true, reelBgId: row.isRepost ? undefined : postBgToken(postBg) },
     });
   }, [navigation, onBeforeNavigate, feedSource, postBg]);
 
@@ -438,7 +457,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
         pageSize={PAGE_SIZE}
         endReachedThreshold={Platform.OS === "android" && !isList ? 1.5 : 0.6}
         isSignedIn={isSignedIn}
-        contentContainerStyle={{ paddingBottom: 80, paddingTop: 0, paddingHorizontal: isList ? 0 : 1 }}
+        contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET, paddingTop: 0, paddingHorizontal: isList ? 0 : 1 }}
         numColumns={isList ? undefined : 3}
         gridItemType={isList ? undefined : gridItemTypeOf}
         enableBackToTop={false}
