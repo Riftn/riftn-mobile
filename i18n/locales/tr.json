@@ -6366,6 +6366,10 @@
     "signInToSee": "Hesabınızdaki akışları görmek için oturum açın."
   },
   "loginModal": {
+    "passkeyLinked": "Geçiş anahtarı kaydedildi. Sonraki girişte biyometriyi kullanın.",
+    "passkeySkipped": "Geçiş anahtarı kaydedilmedi. Telefonla girişe devam ediliyor.",
+    "phoneCheckFailed": "Kod gönderilemedi. Tekrar deneyin veya başka bir giriş yöntemi kullanın.",
+    "phonePasskey": "Bir sonraki girişte SMS yerine geçiş anahtarı kullan",
     "didYouMean": "{{email}} mi demek istediniz?",
     "title": "Giriş Yap",
     "continueEmail": "E-posta ile Devam Et",

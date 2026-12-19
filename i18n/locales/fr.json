@@ -5511,6 +5511,10 @@
     "signInToSee": "Connectez-vous pour voir les flux sur votre compte."
   },
   "loginModal": {
+    "passkeyLinked": "Clé d’accès enregistrée. Utilisez la biométrie la prochaine fois.",
+    "passkeySkipped": "Clé d’accès non enregistrée. La connexion par téléphone continue.",
+    "phoneCheckFailed": "Envoi du code impossible. Réessayez ou choisissez un autre mode de connexion.",
+    "phonePasskey": "Utiliser une clé d’accès plutôt qu’un SMS la prochaine fois",
     "didYouMean": "Vouliez-vous dire {{email}} ?",
     "title": "Se connecter",
     "continueEmail": "Continuer avec Email",
