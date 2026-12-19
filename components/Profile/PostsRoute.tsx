@@ -5,6 +5,7 @@ import {
   Text,
   Pressable,
   ActivityIndicator,
+  useWindowDimensions,
   type NativeSyntheticEvent,
   type NativeScrollEvent,
 } from "react-native";
@@ -32,7 +33,9 @@ import Icon from "../ui/Icon";
 import { isTabListFresh, readTabList, writeTabList } from "../../libs/tab-list-cache";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { ProfileFeedOriginContext, useProvidedProfileFeed } from "../../libs/profileFeedOrigin";
-import { PaneAnimatedFlatList, PaneAnimatedScrollView } from "./profilePaneScroll";
+import { PaneAnimatedScrollView } from "./profilePaneScroll";
+import { PaneAnimatedFlashList } from "./profilePaneFlashList";
+import { resolveContentType } from "../Home/FeedCard";
 import { profileHeaderBleed } from "./profileHeaderBleed";
 
 const noopScroll = () => {};
@@ -257,6 +260,9 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
   }, [posts, replies]);
 
   const rowKeyExtractor = useCallback((row: ProfilePostRow) => row.key, []);
+  const rowItemType = useCallback((row: ProfilePostRow) => (row.kind === "reply" ? "reply" : cardType(row.item)), []);
+  // About one and a half screens past each edge, as the Home feed draws.
+  const drawDistance = Math.round(useWindowDimensions().height * 1.5);
   const { visibilityStore, viewabilityConfig, onViewableItemsChanged } = useVisibleFeedCards();
 
   // One handler for every reply row. A new closure per render broke the
@@ -280,6 +286,8 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
         return (
           <View className={cinematic ? undefined : "px-2"}>
             <UserReplyCard
+              // Its like state is its own: a recycled cell starts fresh per reply.
+              key={item.key}
               cinematic={cinematic}
               item={item.item}
               onPress={openReply}
@@ -358,10 +366,14 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
     <ProfileFeedOriginContext.Provider value={feedSource}>
     <View className="flex-1">
       <MenuViewport>
-      <PaneAnimatedFlatList
+      <PaneAnimatedFlashList
       ref={listRef}
         data={merged}
         keyExtractor={rowKeyExtractor}
+        getItemType={rowItemType}
+        maintainVisibleContentPosition={KEEP_POSITION}
+        drawDistance={drawDistance}
+        maxItemsInRecyclePool={10}
         ListHeaderComponent={headerElement}
         ListHeaderComponentStyle={profileHeaderBleed(0, cinematic ? 0 : 8)}
         scrollEnabled={scrollEnabled}
@@ -370,10 +382,6 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
           paddingBottom: TAB_BAR_CONTENT_INSET,
           paddingTop: cinematic ? 0 : 8,
         }}
-        windowSize={7}
-        maxToRenderPerBatch={4}
-        initialNumToRender={4}
-        removeClippedSubviews={false}
         onScroll={onScroll}
         onScrollBeginDrag={scrollLifecycle.begin}
         onScrollEndDrag={scrollLifecycle.endDrag}
@@ -412,4 +420,15 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
 
 // Memoised: the tabs component re-renders while you scroll (its tab bar pins
 // and unpins); that should not rebuild this tab and its list.
+const KEEP_POSITION = { autoscrollToTopThreshold: 100 } as const;
+
+/** Recycle cells between cards of one shape, as Home's feed does. */
+function cardType(item: any): string {
+  const type = resolveContentType(item);
+  if (type === "short") return "video";
+  if (type !== "image") return type;
+  const n = Array.isArray(item?.imageUrls) && item.imageUrls.length > 0 ? item.imageUrls.length : item?.imageUrl || item?.thumbnailUrl ? 1 : 0;
+  return n > 1 ? "gallery" : n === 1 ? "image" : "text";
+}
+
 export default React.memo(PostsRoute);
