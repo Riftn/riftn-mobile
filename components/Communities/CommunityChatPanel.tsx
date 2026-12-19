@@ -129,6 +129,7 @@ import { translateCopy as _translateCopy } from "../../i18n/copy";
 import { UnreadMarker, ThreadJumpButton } from "../DM/UnreadJump";
 import { CHAT_BUBBLE_HEX, GLOBAL_MINE_FILL, GLOBAL_THEIRS_FILL, useChatBubbleColor } from "../../libs/chat-bubble-color";
 import { useAppTheme } from "../../context/ThemeContext";
+import { CommunityPinBar } from "./CommunityPinBar";
 import type { UnreadAnchor } from "../../libs/chatUnreadAnchor";
 import { anchorFromReadSpot, countFromLine, spotBefore } from "../../libs/chatReadPosition";
 import { useChatPrefs } from "../../hooks/useChatPrefs";
@@ -514,6 +515,7 @@ interface CommunityChatPanelProps {
 
 export function CommunityChatPanel({ active = true, community, membership, isMember, onJoin, joining, jumpTo, onLeave }: CommunityChatPanelProps) {
   const { t, i18n } = useTranslation();
+  const appTheme = useAppTheme();
   const navigation = useNavigation<any>();
   const user = useUser() as any;
   const { showUserProfile } = useUserProfileSheet();
@@ -1377,28 +1379,14 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   return (
     <View style={[styles.root, { paddingBottom: keyboardLift }]}>
       {!!pinnedMessage && (
-        <Pressable style={styles.pinnedBar} onPress={() => jumpToMessage(pinnedMessage.id)}>
-          <Icon name="Pin" size={13} color="#FFFFFF" />
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={styles.pinnedLabel} numberOfLines={1}>
-              {t("communities.chatPanel.pinnedMessage", { defaultValue: "Pinned message" })}
-            </Text>
-            <Text style={styles.pinnedBody} numberOfLines={1}>
-              <Text style={styles.pinnedName}>{pinnedSender}</Text>
-              {`  ${pinnedPreview}`}
-            </Text>
-          </View>
-          {canPin && (
-            <Pressable
-              onPress={() => void setPinned(pinnedMessage.id, false)}
-              hitSlop={15}
-              accessibilityRole="button"
-              accessibilityLabel={t("communities.unpin", { defaultValue: "Unpin" })}
-            >
-              <Icon name="X" size={14} color="#808089" />
-            </Pressable>
-          )}
-        </Pressable>
+        <CommunityPinBar
+          pins={[{ id: pinnedMessage.id, pinned_at: pinnedMessage.pinned_at, sender: pinnedSender, preview: pinnedPreview }]}
+          colors={appTheme.colors}
+          canUnpin={canPin}
+          onJump={(id) => jumpToMessage(id)}
+          onUnpin={(id) => void setPinned(id, false)}
+          onOpenList={() => jumpToMessage(pinnedMessage.id)}
+        />
       )}
 
       {historyError ? (
@@ -2077,19 +2065,6 @@ const styles = StyleSheet.create({
   },
   reactionCount: { color: "#A1A1AA", fontSize: 10 },
 
-  pinnedBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    backgroundColor: "rgba(255,255,255,0.04)",
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "rgba(255,255,255,0.08)",
-  },
-  pinnedLabel: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
-  pinnedBody: { color: "#a1a1aa", fontSize: 12 },
-  pinnedName: { color: "#e4e4e7", fontWeight: "600" },
 
   showMore: { alignSelf: "center", paddingVertical: 8, paddingHorizontal: 14 },
   jumpWrap: {
