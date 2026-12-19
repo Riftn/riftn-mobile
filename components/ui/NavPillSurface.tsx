@@ -31,12 +31,15 @@ export default function NavPillSurface({ borderRadius, opaque = false }: { borde
   const radius = skin?.square ? 0 : Number(borderRadius ?? skin?.barBorder.borderRadius ?? NAV_PILL_RADIUS);
   return (
     <>
+      {iosThemed && skin?.navigationBase ? (
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, backgroundColor: skin.navigationBase }]} />
+      ) : null}
       {iosThemed ? (
         <ChromeSurface radius={radius} />
       ) : glass ? (
         <FrostedPill
           tint={skin?.pillTint ?? glassTint(String(skin?.barFill.backgroundColor ?? styles.fill.backgroundColor), 0.22)}
-          base={skin?.pillTint ? null : undefined}
+          base={skin?.navigationBase ?? (skin?.pillTint ? null : undefined)}
           borderRadius={radius}
           bordered={false}
         />

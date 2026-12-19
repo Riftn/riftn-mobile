@@ -19,6 +19,8 @@ export interface ThemeSkin {
   tint?: { pill: number; card: number; cardAlpha: number; pillAlpha?: number };
   /** Frost over the feed tab pill. Defaults to the strip colour, thin. */
   pillTint?: string;
+  /** Opaque backing beneath floating controls that cross scrolling text. */
+  navigationBase?: string;
   /** Web runs a live canvas behind this theme; every screen shows it. */
   backdrop: true;
   /** Page colour. Page fills become a see-through veil of it (libs/jsx/shape.js). */
@@ -143,6 +145,7 @@ const SKINS: Partial<Record<AppThemeName, ThemeSkin>> = {
   winter: {
     ...glass,
     page: '#071423',
+    navigationBase: '#16344D',
     // The header, posts, settings and inbox all use the same Winter frost.
     tint: { pill: .15, card: .28, cardAlpha: .45, pillAlpha: .45 },
     card: {

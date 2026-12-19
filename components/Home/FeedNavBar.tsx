@@ -414,7 +414,8 @@ const FeedNavBar: React.FC<FeedNavBarProps> = ({
       ) : (
       <Reanimated.View ref={glide.ref as any} style={[styles.outerWrap, glide.pillStyle]}>
         <View
-          style={[styles.container, skin ? { borderRadius: skin.strip.borderRadius } : isLight ? LIGHT_PILL_SHADOW : null]}
+          style={[styles.container, skin ? { borderRadius: skin.strip.borderRadius } : isLight ? LIGHT_PILL_SHADOW : null,
+            skin?.navigationBase ? { backgroundColor: skin.navigationBase } : null]}
           onLayout={handleLayout}
         >
           {skin ? (
@@ -422,7 +423,7 @@ const FeedNavBar: React.FC<FeedNavBarProps> = ({
             <>
                 <FrostedPill
                   tint={skin.pillTint ?? glassTint(String(skin.strip.backgroundColor), 0.22)}
-                  base={skin.pillTint ? null : undefined}
+                  base={skin.navigationBase ?? (skin.pillTint ? null : undefined)}
                   borderRadius={Number(skin.strip.borderRadius ?? 0)}
                   bordered={false}
                 />
