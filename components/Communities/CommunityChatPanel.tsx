@@ -70,6 +70,7 @@ import { runCatchUp } from "./CatchUpSheet";
 import { isCatchUpCommand } from "../../libs/community-recap";
 import { CHAT_LIMIT as MAX_LEN, PREVIEW_LIMIT, messagePreview, toolCopy } from "../../libs/community-tools";
 import CommunityChatTools from "./CommunityChatTools";
+import { outgoing, quoteDraft, roomLabels } from "../../libs/community-extras";
 import { BuyAlertCard, parseBuyAlert } from "./BuyAlertCard";
 import { chatBlock } from "../../libs/community-blocks";
 import CommunityBlock from "./CommunityBlock";
@@ -631,6 +632,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     }
   }, [text, enhancing, setText]);
   const [replyTo, setReplyTo] = useDraftState<CommunityChatMessage | null>(`community:${community.id}:reply`, null);
+  const [cleanOnSend, setCleanOnSend] = useDraftState<boolean>(`community:${community.id}:clean`, false);
   const [sending, setSending] = useState(false);
   const messageMenu = useMessageMenu<HeldLine>();
   const [reactorsFor, setReactorsFor] = useState<{ id: string; emoji: string } | null>(null);
@@ -970,7 +972,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   }, []);
 
   const handleSend = useCallback(async () => {
-    const body = text.trim();
+    const body = outgoing(text, cleanOnSend && !editing);
     if (!body || sending || text.length > MAX_LEN) return;
     // "catch me up" is never posted: the recap goes to your DMs instead.
     if (!editing && isMember && myAddress && isCatchUpCommand(body)) {
@@ -1022,7 +1024,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     replyTo,
     scrollToBottom,
     slowModeApplies,
-    slowSeconds, setText, setReplyTo, community.id, t, i18n.language, isMember, myAddress, navigation]);
+    slowSeconds, setText, setReplyTo, community.id, t, i18n.language, isMember, myAddress, navigation, cleanOnSend]);
 
   // A GIF or voice note goes out at once, like web, then the same after-send
   // steps as text: reply cleared, scrolled to the bottom, slow mode shown.
@@ -1073,7 +1075,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
       }
       const mime = asset.mimeType && /^image\/(jpeg|png|gif|webp)$/i.test(asset.mimeType) ? asset.mimeType : "image/jpeg";
       const name = asset.fileName || asset.uri.split("/").pop() || `photo-${Date.now()}.jpg`;
-      const caption = text.trim();
+      const caption = outgoing(text, cleanOnSend);
       if (text.length > MAX_LEN) return;
       setSending(true);
       try {
@@ -1085,7 +1087,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
         setSending(false);
       }
     });
-  }, [myAddress, sendMedia, t, text, setText]);
+  }, [myAddress, sendMedia, t, text, setText, cleanOnSend]);
 
   const recorder = useVoiceRecorder({ onRecordingComplete: handleVoiceDone, onCancel: () => {} });
 
@@ -1455,6 +1457,18 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                 t("communities.chatPanel.mediaMessage", { defaultValue: "Media" })}
             </Text>
           </View>
+          {replyTo.message_type === "text" && !!replyTo.content?.trim() && (
+            <Pressable accessibilityRole="button" style={{ padding: 10, marginRight: 8 }} onPress={() => {
+              const next = quoteDraft(text, replyTo.display_name || replyTo.username || "", replyTo.content || "");
+              if (!next) return toastInfo(toolCopy(i18n.language).long);
+              setText(next);
+              setReplyTo.complete(replyTo, null);
+              mentions.reset();
+              inputRef.current?.focus();
+            }}>
+              <Text style={styles.contextName}>{roomLabels(i18n.language).quote}</Text>
+            </Pressable>
+          )}
           <Pressable
             onPress={() => setReplyTo.complete(replyTo, null)}
             hitSlop={15}
@@ -1550,6 +1564,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
           <View style={{ flex: 1 }} testID="community-chat-bar">
             {!editing && !sending && !enhancing && (
               <CommunityChatTools key={community.id + ":" + myAddress} room={community.id} language={i18n.language}
+                cleanOnSend={cleanOnSend} toggleCleaning={() => setCleanOnSend(!cleanOnSend)}
                 draft={text} change={value => { setText(value); mentions.reset(); }} />
             )}
             {tooLong && <Text style={styles.cooldownText}>{toolCopy(i18n.language).long}</Text>}
