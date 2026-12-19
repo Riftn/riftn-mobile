@@ -314,6 +314,10 @@ export async function translateText(
   // anything that didn't from sending.
   if (!hasAiConsent()) throw new TranslationServiceError(aiConsentDeclinedMessage(), 403);
 
+  // A provider can rephrase the original even when it detects the target language.
+  const matchesTarget = (source: string | null) =>
+    !!source && normalizeLanguageCode(source) === normalizeLanguageCode(targetLang);
+
   const resolvedSource = (source: string | null): string | null => {
     if (!manualChat || (source && !['auto', 'und', 'unknown'].includes(normalizeLanguageCode(source)))) return source;
     return chatLineMatchesLanguage(text, targetLang) ? targetLang : source;
@@ -322,13 +326,13 @@ export async function translateText(
   const key = cacheKey(text, isChat ? `${targetLang}::chat-${isPublic ? 'public' : 'private'}` : targetLang);
   const cached = getCached(key, text);
   if (cached) {
-    const cachedSame = cached.sameLanguage ?? isNoOpTranslation(cached.translatedText, text);
+    const cachedSame = matchesTarget(cached.sourceLang) || (cached.sameLanguage ?? isNoOpTranslation(cached.translatedText, text));
     const source = cachedSame ? resolvedSource(cached.sourceLang) : cached.sourceLang;
     const untranslated = looksUntranslated(cachedSame, source, targetLang);
     if (!hasUnexpectedHan(text, cached.translatedText, targetLang) && (!manualChat || !untranslated)) {
       log.debug('Cache hit for translation');
       return {
-        translatedText: cached.translatedText,
+        translatedText: cachedSame ? text : cached.translatedText,
         sourceLang: source,
         sameLanguage: cachedSame,
         ...(untranslated ? { untranslated: true } : {}),
@@ -351,22 +355,23 @@ export async function translateText(
     throw new TranslationServiceError('Translation unavailable', 500);
   }
 
-  const sameLanguage = data.sameLanguage === true || isNoOpTranslation(data.translatedText, text);
   const detectedLang = data.detectedLanguage?.language ?? null;
+  const sameLanguage = data.sameLanguage === true || matchesTarget(detectedLang) || isNoOpTranslation(data.translatedText, text);
+  const translatedText = sameLanguage ? text : data.translatedText;
   const source = sameLanguage ? resolvedSource(detectedLang) : detectedLang;
   const untranslated = data.sameLanguage !== true && looksUntranslated(sameLanguage, source, targetLang);
 
   // Keep a settled answer. An unconfirmed chat echo should allow a fresh tap.
   if (!manualChat || !untranslated) {
     setCache(key, {
-      translatedText: data.translatedText,
+      translatedText,
       sourceLang: data.sameLanguage === true ? targetLang : source,
       sameLanguage,
     });
   }
 
   return {
-    translatedText: data.translatedText,
+    translatedText,
     sourceLang: source,
     sameLanguage,
     ...(untranslated ? { untranslated: true } : {}),

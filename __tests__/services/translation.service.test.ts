@@ -144,6 +144,21 @@ describe('services/translation.service', () => {
       expect(result.untranslated).toBe(true);
     });
 
+    it.each([false, true])('keeps English wording when the source matches the target (cached: %s)', async (cached) => {
+      const text = cached ? 'The meeting starts at noon today.' : 'The meeting starts at noon tomorrow.';
+      const rewrite = 'The meeting begins at midday.';
+      if (cached) {
+        storage.set('dehub-translation-cache-v5', JSON.stringify([
+          [`${text}::en`, { translatedText: rewrite, sourceLang: 'en-US', sameLanguage: false }],
+        ]));
+      }
+      mockInvoke.mockResolvedValue({ data: { translatedText: rewrite, detectedLanguage: { language: 'en-US' } }, error: null });
+      const { translateText } = loadService();
+
+      await expect(translateText(text, 'en')).resolves.toMatchObject({ translatedText: text, sameLanguage: true });
+      expect(mockInvoke).toHaveBeenCalledTimes(cached ? 0 : 1);
+    });
+
     it('recognizes an unlabelled echo of a chat line already in the reader language', async () => {
       const text = 'Yes, I should have a bitter coffee.';
       mockInvoke.mockResolvedValue({ data: { translatedText: text, detectedLanguage: { language: 'auto' } }, error: null });
