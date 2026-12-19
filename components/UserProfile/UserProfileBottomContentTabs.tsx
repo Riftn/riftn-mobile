@@ -55,6 +55,7 @@ import ProfileEmptyState from "../Profile/ProfileEmptyState";
 import { PaneAnimatedFlatList, PaneAnimatedScrollView, ProfilePane, noteProfileTabSwitch, profileTabTarget, useProfilePaneScrolls, type ProfilePaneScrollHandlers } from "../Profile/profilePaneScroll";
 import { runOnUISync } from "react-native-worklets";
 import ProfileContentToolbar from "../Profile/ProfileContentToolbar";
+import ProfileBooksRow from "../Books/ProfileBooksRow";
 import ProfileArrangeSheet from "../Profile/ProfileArrangeSheet";
 import ProfileFilterDrawer from "../Profile/ProfileFilterDrawer";
 import {
@@ -65,6 +66,7 @@ import { useProfileContentCounts } from "../Profile/useProfileContentCounts";
 import { useProfileDislikesCount, useProfileLikesCount } from "../Profile/useProfileDislikesCount";
 import { getPlans, type SubscriptionPlan } from "../../services/subscription.service";
 import { useTranslation } from "react-i18next";
+import { toastError } from "../../libs/toast";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useTabBarScrollHide } from "../../hooks/useTabBarScrollHide";
 import { DEFAULT_PROFILE_TAB, type ProfileDefaultTab } from "../../libs/profile-default-tab";
@@ -501,6 +503,12 @@ const UserProfileBottomContentTabsInner: React.FC<
   const paneMinHeight = isFullScreen && headerH > 0 ? headerH + PROFILE_TABS_TOP_GAP + windowHeight : 0;
   const paneScroll = useProfilePaneScrolls((key) => tabOffsets.value[key] ?? 0, restores, paneMinHeight);
 
+  // Someone else's empty tab says so instead of opening a blank page.
+  const handleEmptyTab = useCallback((item: ProfileTabItem<ContentTab>) => {
+    toastError(null, t("profile.tabEmptyToast", { tab: item.label, defaultValue: "No {{tab}} here yet" }));
+  }, [t]);
+  const onEmptyTab = isOwnProfile ? undefined : handleEmptyTab;
+
   // Clean underline tab bar — horizontally scrollable so all content tabs fit.
   const TabBar = useMemo(
     () => (
@@ -508,10 +516,11 @@ const UserProfileBottomContentTabsInner: React.FC<
         items={tabItems}
         activeKey={activeTab}
         onChange={handleTabChange}
+        onEmptyPress={onEmptyTab}
         railSelection={railSelection}
       />
     ),
-    [activeTab, handleTabChange, tabItems],
+    [activeTab, handleTabChange, tabItems, onEmptyTab],
   );
 
   // Empty state for Reposts tab
@@ -638,6 +647,17 @@ const UserProfileBottomContentTabsInner: React.FC<
       </View>
     );
   }, [profileHeader, handleHeaderLayout, TabBar, ContentToolbar, expandedHeaderStyle]);
+  const homeListHeader = useMemo(() => {
+    if (!profileHeader) return undefined;
+    return (
+      <View>
+        <Animated.View style={expandedHeaderStyle} onLayout={handleHeaderLayout}>{profileHeader}</Animated.View>
+        {TabBar}
+        {ContentToolbar}
+        <ProfileBooksRow address={address} />
+      </View>
+    );
+  }, [profileHeader, handleHeaderLayout, TabBar, ContentToolbar, expandedHeaderStyle, address]);
 
   if (!address) return null;
 
@@ -689,7 +709,7 @@ const UserProfileBottomContentTabsInner: React.FC<
               address={address}
               onScroll={scrollHandler}
               scrollEnabled={scrollEnabled}
-              listHeader={isFullScreen ? fullScreenListHeader : undefined}
+              listHeader={isFullScreen ? homeListHeader : undefined}
               onBeforeNavigate={onClose}
               postType={homePostType}
               hasCustomOrder={customOrder}
@@ -856,7 +876,7 @@ const UserProfileBottomContentTabsInner: React.FC<
       {isFullScreen && (
         <ProfileStickyOverlay pinned={stickyVisibleShared} height={PROFILE_BAR_HEIGHT}>
           <ProfilePinnedBar {...pinnedIdentity} onBackPress={onClose}>
-            <ProfileTabBar items={tabItems} activeKey={activeTab} onChange={handleTabChange} railSelection={railSelection} pinned embedded />
+            <ProfileTabBar items={tabItems} activeKey={activeTab} onChange={handleTabChange} onEmptyPress={onEmptyTab} railSelection={railSelection} pinned embedded />
           </ProfilePinnedBar>
         </ProfileStickyOverlay>
       )}

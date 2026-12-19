@@ -1,7 +1,6 @@
 /**
  * Pause, rewind and back-to-live on a live: the LIVE tag (red at the edge,
- * white with how far back once behind, tap to catch up) with on-demand
- * center controls, and the timeline along the floor of the screen. Each polls the
+ * white with how far back once behind, tap to catch up) and the timeline along the floor of the screen. Each polls the
  * player itself twice a second, so the viewer screen never re-renders for it.
  */
 import { LiveDot } from "../common/LiveDot";
@@ -9,10 +8,8 @@ import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSharedValue } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
-import CenterControls from "../VideoPlayerCore/CenterControls";
-import { PLAYER_CONSTANTS } from "../VideoPlayerCore/utils";
 import ViewerScrubBar from "../common/ViewerScrubBar";
-import { snapFor, formatBehind, isBehindLive, type LiveTimeshift, type TimeshiftSnap } from "../../libs/liveTimeshift";
+import { formatBehind, isBehindLive, type LiveTimeshift, type TimeshiftSnap } from "../../libs/liveTimeshift";
 
 export function useTimeshiftSnap(timeshift: LiveTimeshift | null | undefined): TimeshiftSnap | null {
   const [snap, setSnap] = useState<TimeshiftSnap | null>(() => timeshift?.snapshot() ?? null);
@@ -34,28 +31,6 @@ export function useTimeshiftSnap(timeshift: LiveTimeshift | null | undefined): T
     return () => clearInterval(id);
   }, [timeshift]);
   return snap;
-}
-
-/** Use the live timeline for the same jumps as the replay controls. */
-export function LiveCenterControls({ timeshift }: { timeshift: LiveTimeshift }) {
-  const snap = useTimeshiftSnap(timeshift);
-  if (!snap) return null;
-  const jump = (seconds: number) => {
-    const current = timeshift.snapshot();
-    if (!current) return;
-    const behind = current.behind - seconds;
-    if (behind <= 0) timeshift.goLive();
-    else timeshift.seek(snapFor(behind, current.paused).ratio);
-  };
-  return (
-    <CenterControls
-      isPlaying={!snap.paused}
-      isBuffering={false}
-      onTogglePlay={timeshift.togglePlay}
-      onSeekBack={() => jump(-PLAYER_CONSTANTS.SEEK_BACKWARD_SECONDS)}
-      onSeekForward={() => jump(PLAYER_CONSTANTS.SEEK_FORWARD_SECONDS)}
-    />
-  );
 }
 
 export const LiveTimeshiftTag = memo(function LiveTimeshiftTag({ timeshift }: { timeshift: LiveTimeshift }) {

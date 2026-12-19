@@ -21,6 +21,7 @@ jest.mock('react-native-reanimated', () => {
   return { __esModule: true, default: { View }, SlideInDown: slide, SlideInUp: slide };
 });
 jest.mock('../../modules/system-bars', () => ({ setNavigationBarDarkIcons: jest.fn() }));
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('../../components/VideoPlayer/LiveStreamPlayer', () => {
   const React = require('react');
   const { Pressable, Text } = require('react-native');

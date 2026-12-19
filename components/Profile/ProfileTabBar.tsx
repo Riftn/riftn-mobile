@@ -26,6 +26,8 @@ interface ProfileTabBarProps<Key extends string = string> {
   pinned?: boolean;
   embedded?: boolean;
   railSelection?: { current: { key: string; x: number } | null };
+  /** Called instead of onChange for a tab with nothing in it (count 0). */
+  onEmptyPress?: (item: ProfileTabItem<Key>) => void;
 }
 
 const TAB_HEIGHT = PINNED_PROFILE_TABS_HEIGHT - 4;
@@ -58,7 +60,7 @@ function tabIconSize(name: IconName) {
   return Math.round(ICON_BOX * scale * 2) / 2;
 }
 
-function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pinned = false, embedded = false, railSelection }: ProfileTabBarProps<Key>) {
+function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pinned = false, embedded = false, railSelection, onEmptyPress }: ProfileTabBarProps<Key>) {
   const { isMinimal, colors, skin, theme } = useAppTheme();
   const media = theme === "scroller" || theme === "immersive";
   const compact = pinned || embedded;
@@ -115,17 +117,26 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeKey, railWidth, items, tabWidth, named, namedWidth, media, maxOffset, railSelection]);
 
+  // Every tab draws in the same full ink: the open one is told apart by its
+  // line alone, never by a dimmed grey on the others (owner, 2026-12-19).
+  const iconColor = skin ? skin.barIconActive : colors.foreground;
+  const press = (item: ProfileTabItem<Key>) => {
+    if (onEmptyPress && item.count === 0 && item.key !== activeKey) {
+      onEmptyPress(item);
+      return;
+    }
+    onChange(item.key);
+  };
   const tabButtons = items.map(item => {
     const focused = item.key === activeKey;
-    const iconColor = skin ? focused ? skin.barIconActive : skin.barIcon : colors.foreground;
     if (media) {
       return (
         <TouchableOpacity key={item.key} accessibilityRole="tab" accessibilityLabel={item.label}
           accessibilityState={{ selected: focused }} onPress={() => {
             if (railSelection) railSelection.current = { key: item.key, x: offsetRef.current };
-            onChange(item.key);
+            press(item);
           }}
-          style={[styles.tab, { width: tabWidth }, !focused && styles.tabIdle]}>
+          style={[styles.tab, { width: tabWidth }]}>
           {theme === "immersive"
             ? <Text style={{ color: "#fff", fontSize: 14, fontWeight: "600" }} numberOfLines={1} adjustsFontSizeToFit>{item.label}</Text>
             : <Icon name={item.key === "home" ? "LayoutGrid" : item.icon} size={22} color="#fff" strokeWidth={2} />}
@@ -140,7 +151,7 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
           accessibilityRole="tab"
           accessibilityLabel={item.label}
           accessibilityState={{ selected: focused }}
-          onPress={() => onChange(item.key)}
+          onPress={() => press(item)}
           onLayout={event => {
             const { x, width } = event.nativeEvent.layout;
             const was = tabPlaces.current[item.key];
@@ -148,7 +159,7 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
             if (!was || was.width !== width || was.x !== x) redraw();
           }}
           activeOpacity={0.72}
-          style={[styles.namedTab, !focused && styles.tabIdle]}
+          style={styles.namedTab}
         >
           {focused && (
             <View pointerEvents="none" style={styles.namedBeam}>
@@ -169,9 +180,9 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
         accessibilityRole="tab"
         accessibilityLabel={item.label}
         accessibilityState={{ selected: focused }}
-        onPress={() => onChange(item.key)}
+        onPress={() => press(item)}
         activeOpacity={0.72}
-        style={[styles.tab, { width: tabWidth }, !isMinimal && !focused && styles.tabIdle, isMinimal && minimalTab, isMinimal && focused && minimalTabActive]}
+        style={[styles.tab, { width: tabWidth }, isMinimal && minimalTab, isMinimal && focused && minimalTabActive]}
       >
         {/* "Beam": a short glowing line under the selected tab, in the tab's
             own ink, instead of a box behind it. Minimal keeps its folder tab. */}
@@ -245,7 +256,6 @@ const styles = StyleSheet.create({
   railMask: { width: '100%', height: TAB_HEIGHT },
   row: { flexDirection: 'row', alignItems: 'center' },
   tab: { width: TAB_WIDTH, height: TAB_HEIGHT, alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
-  tabIdle: { opacity: 0.6 },
   iconBox: { width: ICON_BOX, height: ICON_BOX, alignItems: 'center', justifyContent: 'center' },
   beam: { position: 'absolute', bottom: 2, left: '30%', right: '30%', height: 2, borderRadius: 2 },
   count: { textAlign: 'center', fontSize: 10, lineHeight: 12, marginTop: 1, fontWeight: '500' },
@@ -255,7 +265,7 @@ const styles = StyleSheet.create({
   namedSurface: { ...StyleSheet.absoluteFillObject, borderRadius: 12, padding: 1, overflow: 'hidden' },
   namedSurfaceBody: { flex: 1, borderRadius: 11, overflow: 'hidden' },
   namedLabel: { color: '#fff', fontSize: 14, lineHeight: 18, fontWeight: '600' },
-  namedCount: { color: '#C9C2F2', fontSize: 12, lineHeight: 16, fontWeight: '500' },
+  namedCount: { color: '#fff', fontSize: 12, lineHeight: 16, fontWeight: '500' },
   namedCountOn: { color: '#fff' },
   minimalOuterWrap: { paddingHorizontal: 0 },
   minimalContainer: { ...minimalTabStrip, paddingVertical: 0, alignItems: 'flex-end' },

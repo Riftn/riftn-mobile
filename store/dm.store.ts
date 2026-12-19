@@ -175,6 +175,12 @@ const getSenderIdStr = (m: DmMessage): string => {
 };
 
 
+function isBareSender(sender: unknown): boolean {
+  if (!sender || typeof sender !== "object") return true;
+  const s = sender as { address?: string; username?: string; displayName?: string };
+  return !s.address && !s.username && !s.displayName;
+}
+
 export const dmActions = {
   /** Merge conversations from the contacts API. */
   upsertContacts(contacts: DmConversation[]): void {
@@ -219,6 +225,13 @@ export const dmActions = {
     for (const m of msgs) {
       const prev = map.get(m._id);
       const merged = { ...(prev || {}), ...m };
+      // The upload answer and some socket events name the sender by id only.
+      // A line never changes author, and a bare sender never replaces your
+      // name and picture (that drew your own photo as an unknown person).
+      if (prev) {
+        if (prev.author === "me") merged.author = "me";
+        if (isBareSender(m.sender) && !isBareSender(prev.sender)) merged.sender = prev.sender;
+      }
       if (prev?.destruct?.openedAt && merged.destruct && !merged.destruct.openedAt && prev.destruct.mode === merged.destruct.mode) {
         merged.destruct = { ...merged.destruct, openedAt: prev.destruct.openedAt };
       }

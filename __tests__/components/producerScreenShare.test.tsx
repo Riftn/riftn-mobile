@@ -3,13 +3,16 @@ import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import ProducerBottomBar from '../../components/LiveProducer/ProducerBottomBar';
 
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
-jest.mock('react-native', () => ({ View: 'View', Text: 'Text', TouchableOpacity: 'TouchableOpacity' }));
+jest.mock('react-native', () => ({ View: 'View', Text: 'Text', TouchableOpacity: 'TouchableOpacity', Image: 'Image' }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../../components/ui/cut-icons', () => ({ Radio: 'Radio', Video: 'Video', VideoOff: 'VideoOff', Mic: 'Mic', MicOff: 'MicOff', RefreshCw: 'RefreshCw' }));
 jest.mock('lucide-react-native/dist/esm/icons/server', () => 'Server');
 jest.mock('lucide-react-native/dist/esm/icons/palette', () => 'Palette');
 jest.mock('lucide-react-native/dist/esm/icons/clapperboard', () => 'Clapperboard');
 jest.mock('lucide-react-native/dist/esm/icons/screen-share', () => 'ScreenShare');
+jest.mock('lucide-react-native/dist/esm/icons/ellipsis', () => 'Ellipsis');
+jest.mock('../../components/Settings/SettingsPrimitives', () => ({ SettingsOptionModal: 'SettingsOptionModal' }));
+jest.mock('../../assets/web-icons/dehub-island-logo.png', () => 1);
 
 it('shows where to share before a camera stream and enables the control only once live', () => {
   const toggle = jest.fn();
@@ -46,5 +49,22 @@ it('offers only screen sharing for game launches with a system microphone', () =
   expect(buttons[0].findByType('Text' as any).props.children).toBe('live.screenShare.start');
   act(() => buttons[0].props.onPress());
   expect(props.onStart).toHaveBeenCalledTimes(1);
+  act(() => tree.unmount());
+});
+
+it('puts screen sharing under More in the slim live row', () => {
+  const toggle = jest.fn();
+  const props = { onStart: jest.fn(), onEnd: jest.fn(), micMuted: false, cameraOff: false,
+    onToggleMic: jest.fn(), onToggleCamera: jest.fn(), onFlipCamera: jest.fn(), externalMode: false,
+    onToggleExternal: jest.fn(), onToggleScreenShare: toggle };
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(<ProducerBottomBar {...props} stage="live" compact />); });
+  expect(tree.root.findAllByType('ScreenShare' as any)).toHaveLength(0);
+  const sheet = () => tree.root.findByType('SettingsOptionModal' as any);
+  expect(sheet().props.options.map((o: { value: string }) => o.value)).toContain('screen');
+  act(() => sheet().props.onSelect('screen'));
+  expect(toggle).toHaveBeenCalledTimes(1);
+  act(() => tree.root.findAllByType('TouchableOpacity' as any).at(-1)!.props.onPress());
+  expect(props.onEnd).toHaveBeenCalledTimes(1);
   act(() => tree.unmount());
 });
