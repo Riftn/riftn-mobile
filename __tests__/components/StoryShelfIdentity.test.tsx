@@ -38,7 +38,10 @@ jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({}), useQuery
 }] } }) }));
 jest.mock('../../hooks/useStoriesEnabled', () => ({ useStoriesEnabled: () => ({ storiesEnabled: true }) }));
 jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ address: 'owner' }), useAuthActions: () => ({ requireAuth: (run: () => void) => run() }) }));
-jest.mock('../../context/PagerGestureContext', () => ({ usePagerGestureRef: () => null }));
+jest.mock('../../context/PagerGestureContext', () => ({
+  usePagerGestureRef: () => null,
+  useHorizontalSectionGuard: () => null,
+}));
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ isLight: mockIsLight }) }));
 jest.mock('../../hooks/useGameLobbies', () => ({ useGameLobbies: () => [] }));
 jest.mock('../../components/games/LobbyDetails', () => ({ useLobbyDetails: () => ({ details: null }) }));
