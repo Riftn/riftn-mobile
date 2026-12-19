@@ -36,6 +36,8 @@ export interface TranslateOptions {
   isChat?: boolean;
   /** Allow a deliberate chat tap to retry an unconfirmed cached reply. */
   manualChat?: boolean;
+  /** A manual tap can retry an unchanged result without changing the request type. */
+  retryUntranslated?: boolean;
 }
 
 export interface TranslateResponse {
@@ -305,7 +307,7 @@ export async function translateText(
   text: string,
   targetLang: string,
   sourceLang: string = 'auto',
-  { isPublic = false, isChat = false, manualChat = false }: TranslateOptions = {},
+  { isPublic = false, isChat = false, manualChat = false, retryUntranslated = manualChat }: TranslateOptions = {},
 ): Promise<TranslateTextResult> {
   if (!text || text.trim().length < 1) {
     return { translatedText: text, sourceLang: null, sameLanguage: true };
@@ -325,7 +327,7 @@ export async function translateText(
     const cachedSame = cached.sameLanguage ?? isNoOpTranslation(cached.translatedText, text);
     const source = cachedSame ? resolvedSource(cached.sourceLang) : cached.sourceLang;
     const untranslated = looksUntranslated(cachedSame, source, targetLang);
-    if (!hasUnexpectedHan(text, cached.translatedText, targetLang) && (!manualChat || !untranslated)) {
+    if (!hasUnexpectedHan(text, cached.translatedText, targetLang) && (!retryUntranslated || !untranslated)) {
       log.debug('Cache hit for translation');
       return {
         translatedText: cached.translatedText,
@@ -356,8 +358,8 @@ export async function translateText(
   const source = sameLanguage ? resolvedSource(detectedLang) : detectedLang;
   const untranslated = data.sameLanguage !== true && looksUntranslated(sameLanguage, source, targetLang);
 
-  // Keep a settled answer. An unconfirmed chat echo should allow a fresh tap.
-  if (!manualChat || !untranslated) {
+  // Keep a settled answer. An unconfirmed echo should allow a fresh tap.
+  if (!retryUntranslated || !untranslated) {
     setCache(key, {
       translatedText: data.translatedText,
       sourceLang: data.sameLanguage === true ? targetLang : source,

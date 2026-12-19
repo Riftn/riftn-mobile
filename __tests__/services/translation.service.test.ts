@@ -156,14 +156,15 @@ describe('services/translation.service', () => {
       expect(mockInvoke).toHaveBeenCalledTimes(1);
     });
 
-    it('retries a stored chat echo and does not cache a second unconfirmed echo', async () => {
+    it.each(['chat', 'post'])('retries stored and fresh unconfirmed %s echoes on a tap', async (kind) => {
+      const chat = kind === 'chat';
       const text = 'I guess four hours of sleep is enough.';
       const echo = { translatedText: text, sourceLang: 'auto', sameLanguage: true };
-      storage.set('dehub-translation-cache-v5', JSON.stringify([[`${text}::tr`, echo]]));
+      storage.set('dehub-translation-cache-v5', JSON.stringify([[`${text}::tr${chat ? '::chat-public' : ''}`, echo]]));
       mockInvoke.mockResolvedValueOnce({ data: { translatedText: text }, error: null })
         .mockResolvedValueOnce({ data: { translatedText: 'Sanırım dört saat uyku yeterli.' }, error: null });
       const { translateText } = loadService();
-      const options = { isPublic: true, manualChat: true };
+      const options = chat ? { isPublic: true, isChat: true, manualChat: true } : { isPublic: true, retryUntranslated: true };
 
       await expect(translateText(text, 'tr', 'auto', options)).resolves.toMatchObject({ untranslated: true });
       await expect(translateText(text, 'tr', 'auto', options)).resolves.toMatchObject({
@@ -178,7 +179,8 @@ describe('services/translation.service', () => {
 
       const { translateText } = loadService();
       expect((await translateText('Hello there', 'en')).untranslated).toBeUndefined();
-      expect((await translateText('Hello there', 'en')).untranslated).toBeUndefined();
+      expect((await translateText('Hello there', 'en', 'auto', { retryUntranslated: true })).untranslated).toBeUndefined();
+      expect(mockInvoke).toHaveBeenCalledTimes(1);
     });
 
     it('serves a repeat request from cache without calling the function again', async () => {
