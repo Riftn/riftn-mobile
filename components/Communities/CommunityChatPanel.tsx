@@ -130,6 +130,7 @@ import { UnreadMarker, ThreadJumpButton } from "../DM/UnreadJump";
 import { CHAT_BUBBLE_HEX, GLOBAL_MINE_FILL, GLOBAL_THEIRS_FILL, useChatBubbleColor } from "../../libs/chat-bubble-color";
 import { useAppTheme } from "../../context/ThemeContext";
 import { CommunityPinBar } from "./CommunityPinBar";
+import { CommunityPinsSheet } from "./CommunityPinsSheet";
 import type { UnreadAnchor } from "../../libs/chatUnreadAnchor";
 import { anchorFromReadSpot, countFromLine, spotBefore } from "../../libs/chatReadPosition";
 import { useChatPrefs } from "../../hooks/useChatPrefs";
@@ -516,6 +517,7 @@ interface CommunityChatPanelProps {
 export function CommunityChatPanel({ active = true, community, membership, isMember, onJoin, joining, jumpTo, onLeave }: CommunityChatPanelProps) {
   const { t, i18n } = useTranslation();
   const appTheme = useAppTheme();
+  const [pinsOpen, setPinsOpen] = useState(false);
   const navigation = useNavigation<any>();
   const user = useUser() as any;
   const { showUserProfile } = useUserProfileSheet();
@@ -572,6 +574,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   const {
     messages,
     pinnedMessage,
+    pinnedMessages,
     isLoading,
     hasOlderMessages, isLoadingOlder, loadOlder, showMessage, showLatest, isHistoryWindow, error: historyError, refreshHistory,
     sendMessage,
@@ -1365,29 +1368,30 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   const tooLong = text.length > MAX_LEN;
   const sendDisabled = !text.trim() || tooLong || sending || cooldown > 0;
 
-  const pinnedSender = pinnedMessage
-    ? pinnedMessage.display_name ||
-      pinnedMessage.username ||
-      pinnedMessage.wallet_address?.slice(0, 8) ||
-      t("communities.chatPanel.anon", { defaultValue: "Anon" })
-    : "";
-  const pinnedPreview = pinnedMessage
-    ? chatBodyText(pinnedMessage).trim() ||
-      t("communities.chatPanel.mediaMessage", { defaultValue: "Media" })
-    : "";
+  const pinItems = pinnedMessages.map((m) => ({
+    id: m.id,
+    pinned_at: m.pinned_at,
+    pinned_by: m.pinned_by,
+    message_type: m.message_type,
+    image_url: m.image_url,
+    reactionCount: Object.values(m.reactions ?? {}).reduce((n, who) => n + (who as string[]).length, 0),
+    sender: m.display_name || m.username || m.wallet_address?.slice(0, 8) || t("communities.chatPanel.anon", { defaultValue: "Anon" }),
+    preview: chatBodyText(m).trim() || t("communities.chatPanel.mediaMessage", { defaultValue: "Media" }),
+  }));
 
   return (
     <View style={[styles.root, { paddingBottom: keyboardLift }]}>
       {!!pinnedMessage && (
         <CommunityPinBar
-          pins={[{ id: pinnedMessage.id, pinned_at: pinnedMessage.pinned_at, sender: pinnedSender, preview: pinnedPreview }]}
+          pins={pinItems}
           colors={appTheme.colors}
           canUnpin={canPin}
           onJump={(id) => jumpToMessage(id)}
           onUnpin={(id) => void setPinned(id, false)}
-          onOpenList={() => jumpToMessage(pinnedMessage.id)}
+          onOpenList={() => setPinsOpen(true)}
         />
       )}
+      <CommunityPinsSheet visible={pinsOpen} onClose={() => setPinsOpen(false)} items={pinItems} colors={appTheme.colors} onJump={(id) => jumpToMessage(id)} />
 
       {historyError ? (
         <Pressable onPress={() => void refreshHistory()} style={styles.showMore} accessibilityRole="button">

@@ -65,3 +65,17 @@ it('chat panel renders the pin row before the message list, not inside it', () =
   expect(bar).toBeLessThan(src.indexOf('ref={listRef}'));
   expect(src).not.toContain('styles.pinnedBar');
 });
+
+it('pins list filters by type and search, and is empty when nothing matches', () => {
+  const { filterPins } = jest.requireActual('../../libs/community-pins');
+  const item = (id: string, preview: string, extra = {}) => ({ id, sender: `user ${id}`, preview, message_type: 'text', image_url: null, pinned_at: '1', pinned_by: null, reactionCount: 0, ...extra });
+  const items = [item('a', 'rules here'), item('b', 'see https://riftn.com'), item('c', 'Media', { message_type: 'image', image_url: 'x.webp' })];
+  const ids = (l: { id: string }[]) => l.map(p => p.id);
+  expect(ids(filterPins(items, '', 'media'))).toEqual(['c']);
+  expect(ids(filterPins(items, '', 'links'))).toEqual(['b']);
+  expect(ids(filterPins(items, 'RULES', 'text'))).toEqual(['a']);
+  expect(filterPins(items, 'nope', 'all')).toEqual([]);
+  const src = fs.readFileSync(path.join(__dirname, '../../components/Communities/CommunityChatPanel.tsx'), 'utf8');
+  expect(src).toContain('<CommunityPinsSheet');
+  expect(src).toContain('pins={pinItems}');
+});
