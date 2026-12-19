@@ -5,7 +5,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 jest.mock('react-native', () => ({ Platform: { OS: 'android' } }));
 
 import {
-  neighboursMayLoad, noteActiveShort, noteActiveShortStarted, noteActiveShortStuck,
+  neighboursMayLoad, noteActiveShort, noteActiveShortStarted, noteActiveShortStuck, releasedShortKey,
   isLeanShortsPhone, resetShortsNeighbourGateForTests,
 } from '../../libs/shortsNeighbourGate';
 
@@ -37,5 +37,16 @@ describe('shortsNeighbourGate', () => {
     expect(neighboursMayLoad()).toBe(false);
     jest.advanceTimersByTime(8000);
     expect(neighboursMayLoad()).toBe(true);
+  });
+
+  it('releases the neighbours of the Short on screen only once it has started', () => {
+    noteActiveShort(5);
+    expect(releasedShortKey()).toBeNull();
+    noteActiveShortStarted(4);
+    expect(releasedShortKey()).toBeNull();
+    noteActiveShortStarted(5);
+    expect(releasedShortKey()).toBe(5);
+    noteActiveShort(6);
+    expect(releasedShortKey()).toBeNull();
   });
 });

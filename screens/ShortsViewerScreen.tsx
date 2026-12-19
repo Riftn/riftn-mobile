@@ -102,7 +102,7 @@ import PictureInPictureButton from "../components/common/PictureInPictureButton"
 import { setPlayerProp } from "../libs/playerProps";
 import { setThemeBackdropVisible } from "../libs/themeBackdrop";
 import { FEED_BUFFER_OPTIONS } from "../libs/videoBuffering";
-import { noteActiveShort, noteActiveShortStarted, noteActiveShortStuck, useNeighboursMayLoad } from "../libs/shortsNeighbourGate";
+import { isLeanShortsPhone, noteActiveShort, noteActiveShortStarted, noteActiveShortStuck, useReleasedShortKey } from "../libs/shortsNeighbourGate";
 import { useScrubGesture } from "../hooks/useScrubGesture";
 import { useDataSaver } from "../hooks/useDataSaver";
 import { isLowEndDevice } from "../libs/deviceTier";
@@ -248,6 +248,10 @@ import { useSentTipTotal } from "../hooks/useSentTipTotal";
 
 
 
+/** How long a landed Short plays alone before its neighbours load anyway. */
+const NEIGHBOUR_WAIT_MS = 500;
+/** Delay before the pager builds cells that came into its window (after the snap). */
+const CELL_BATCH_MS = 500;
 /** Same ladder the web viewer cycles through on its speed button. */
 const PLAYBACK_RATES = [0.5, 1, 1.25, 1.5, 2] as const;
 const formatRate = (rate: number) => `${rate}x`;
@@ -3687,8 +3691,35 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   // Redoing it as each short landed re-routed the phone's audio under a clip
   // that was already playing, which froze it for a beat on every swipe.
   const viewerPlaybackAllowed = useFeedPlaybackAllowed();
-  const neighboursMayLoad = useNeighboursMayLoad();
-  const prefetchNearby = viewerPlaybackAllowed && !isThermallyConstrained() && neighboursMayLoad;
+  // The Short that has just landed loads and starts alone; its neighbours get
+  // a source once it moves (or after a short wait). Creating the next
+  // player, its decoder and its surface in the same moments as the landed
+  // clip's first frames held that first frame back and dropped frames right
+  // after every swipe. Phones that already struggle wait longer.
+  const releasedShortKey = useReleasedShortKey();
+  const activeShortKey = items[activeIndex] ? (items[activeIndex].tokenId ?? items[activeIndex].id) : null;
+  const [waitedShortKey, setWaitedShortKey] = useState<unknown>(null);
+  useEffect(() => {
+    const timer = setTimeout(() => setWaitedShortKey(activeShortKey), isLeanShortsPhone() ? 8000 : NEIGHBOUR_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [activeShortKey]);
+  const neighbourBase = viewerPlaybackAllowed && !isThermallyConstrained();
+  const prefetchNearby = neighbourBase && activeShortKey != null &&
+    (releasedShortKey === activeShortKey || waitedShortKey === activeShortKey);
+  // A neighbour that already holds a source keeps it while it stays beside
+  // the Short on screen: the clip just swiped away stays buffered for a swipe
+  // back instead of being dropped and rebuilt behind the wait above.
+  const warmKeysRef = useRef(new Set<string>());
+  useEffect(() => {
+    const keep = new Set<string>();
+    for (let i = activeIndex - 1; i <= activeIndex + 1; i++) {
+      const item = items[i];
+      if (!item) continue;
+      const key = String(item.tokenId ?? item.id ?? i);
+      if (warmKeysRef.current.has(key)) keep.add(key);
+    }
+    warmKeysRef.current = keep;
+  }, [activeIndex, items]);
   // libs/backgroundVideoAudio takes it once a short plays with sound and holds
   // it across swipes; a muted viewer leaves other apps' music playing.
   // The viewer is opaque black, so a live theme scene behind it (a WebGL
@@ -4514,13 +4545,17 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           />
         );
       }
+      const warmKey = String(item.tokenId ?? item.id ?? index);
+      const nearby = index === activeIndex || (neighbourBase && Math.abs(index - activeIndex) === 1 &&
+        (prefetchNearby || warmKeysRef.current.has(warmKey)));
+      if (nearby) warmKeysRef.current.add(warmKey);
       return (
       <ShortItem
         item={item}
         registerPeek={registerPeek}
         thumbnailOverride={index === initialIndex ? initialThumbnail : undefined}
         isActive={index === activeIndex}
-        isNearby={index === activeIndex || (prefetchNearby && Math.abs(index - activeIndex) === 1)}
+        isNearby={nearby}
         warmPicture={Platform.OS !== "ios" || index >= activeIndex}
         activeVideoRef={activeVideoRef}
         itemHeight={containerHeight}
@@ -4558,7 +4593,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       />
       );
     },
-    [leaveInlineRoom, toggleSound, preferSide, viewerPlaybackAllowed, home, handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
+    [leaveInlineRoom, toggleSound, preferSide, viewerPlaybackAllowed, home, handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, neighbourBase, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
   );
 
   const keyExtractor = useCallback(
@@ -4630,8 +4665,13 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           ListFooterComponent={renderFooter}
           ListEmptyComponent={renderEmpty}
           removeClippedSubviews={false}
-          windowSize={3}
-          maxToRenderPerBatch={2}
+          // Two Shorts either side stay built, and new cells are added a
+          // beat after a swipe lands. With one either side, the Short two
+          // ahead was built in the middle of every swipe, on the frames the
+          // snap was drawing and ahead of the landing's own playback work.
+          windowSize={5}
+          maxToRenderPerBatch={1}
+          updateCellsBatchingPeriod={CELL_BATCH_MS}
           initialNumToRender={3}
           getItemLayout={getItemLayout}
         />

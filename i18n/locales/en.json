@@ -9965,6 +9965,7 @@
     "creatorEarnsDirect": "Subscribers pay in Riftn tokens. Your share lands in your wallet the moment they subscribe, less the platform fee for your badge tier."
   },
   "live": {
+    "moreTools": "More",
     "swipeHint": "Swipe up for the next live",
     "liveBadge": "LIVE",
     "bigEvent": "Big event",
@@ -10630,6 +10631,7 @@
     "coverFailed": "Could not change the cover"
   },
   "player": {
+    "tagTimeInReply": "Add this moment to your reply",
     "transcoding": "Transcoding…",
     "transcodingOnlyYou": "Only you can see this until it's ready",
     "fullscreen": "Full screen",

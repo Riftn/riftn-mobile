@@ -63,6 +63,7 @@ import {
 import SmartImage from "../common/SmartImage";
 import { useAppTheme } from "../../context/ThemeContext";
 import { patchPostStage } from "../../libs/postStage";
+import { tagVideoTime } from "../../libs/videoTimeTag";
 import { useFeedBleed } from "./feedBleed";
 import type { CaptionControls } from "../VideoPlayerCore/CaptionOverlay";
 import { usePlaybackWait } from "../../hooks/usePlaybackWait";
@@ -1831,7 +1832,14 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
                         <View style={styles.volumeTrackInner}><View style={[styles.volumeFill, { height: `${Math.round((isMuted ? 0 : volume) * 100)}%` }]} /></View>
                       </View>}
                     </View>
-                    {frameWidth >= 300 && <MediaControlLabel style={[styles.timeText, styles.bareTime]}>{formatTime(Math.max(0, Math.ceil(videoDuration - currentTime)))}</MediaControlLabel>}
+                    {frameWidth >= 300 && (postPage && tokenId != null && canPlay && ownsVideo ? (
+                      // On the post page the time is a button: it starts a reply at this moment.
+                      <VideoScrubButton style={styles.timeTagButton}
+                        onPress={() => { tagVideoTime(tokenId, currentTimeRef.current); startHideTimer(); }}
+                        accessibilityRole="button" accessibilityLabel={t('player.tagTimeInReply')}>
+                        <MediaControlLabel style={[styles.timeText, styles.bareTime]}>{formatTime(Math.max(0, Math.ceil(videoDuration - currentTime)))}</MediaControlLabel>
+                      </VideoScrubButton>
+                    ) : <MediaControlLabel style={[styles.timeText, styles.bareTime]}>{formatTime(Math.max(0, Math.ceil(videoDuration - currentTime)))}</MediaControlLabel>)}
                   </View>
                   {!compactStrip && <View pointerEvents="none" style={{ flex: 1 }} />}
                 {tokenId != null && (
@@ -2291,6 +2299,11 @@ const styles = StyleSheet.create({
     textAlignVertical: "center",
     transform: [{ translateY: 1 }],
     fontVariant: ["tabular-nums"],
+  },
+  // Sized like the speed button: VideoScrubButton's touch area fills this box.
+  timeTagButton: {
+    minWidth: 48,
+    height: 32,
   },
   bareTime: {
     minWidth: 36,
