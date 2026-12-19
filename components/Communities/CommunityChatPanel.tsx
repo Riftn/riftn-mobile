@@ -81,6 +81,8 @@ import { getAvatarUrl, getBadgeHoverOpticalStyle as getBadgeOpticalStyle, getBad
 import { copyToClipboard } from "../../libs/clipboard.utils";
 import { canLinkMessage, chatMessageLink, copyChatMessageLink, copyLinkLabel, useLinkedMessage } from "../../libs/chatMessageLink";
 import { publicRoom } from '../../libs/community-sessions';
+import { parseChoices } from "../../libs/community-choices";
+import { CommunityChoices } from "./CommunityChoices";
 import { toastSuccess } from "../../libs/toast";
 import { useUser } from "../../context/AuthContext";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
@@ -283,7 +285,10 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
     [isMe, bodyText],
   );
 
-  return (
+  const choices = useMemo(() => message.message_type === "text" && !message.edited_at && canLinkMessage(message.id)
+    ? parseChoices(message.content || "", i18n.language) : null,
+  [message.message_type, message.edited_at, message.id, message.content, i18n.language]);
+  const bubble = (
     <GestureDetector gesture={doubleTap}>
     <View collapsable={false}>
     <Pressable
@@ -446,6 +451,15 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
     </Pressable>
     </View>
     </GestureDetector>
+  );
+  // Keep the choice controls outside the double-tap gesture for the message.
+  if (!choices) return bubble;
+  return (
+    <View>
+      {bubble}
+      <CommunityChoices options={choices} language={i18n.language} address={myAddress}
+        reactions={reactions} respond={canReact && myAddress ? emoji => onToggleReaction(message.id, emoji) : undefined} />
+    </View>
   );
 };
 
