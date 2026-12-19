@@ -190,6 +190,7 @@ export interface DmLockStatus {
 
 /** A single DM message. */
 export interface DmMessage {
+  isDeleted?: boolean;
   _id: ID;
   conversation: ID;
   sender: DmUser | ID; // aggregate may populate

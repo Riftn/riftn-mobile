@@ -1,4 +1,23 @@
-import { featureInputScrollOffset, promptSection, featurePromptFields, isRequestBoardCommand } from '../../libs/feature-prompt';
+import { requestCommentScroll, featureInputScrollOffset, promptSection, featurePromptFields, isRequestBoardCommand } from '../../libs/feature-prompt';
+
+describe('Requests comment links', () => {
+  it('ignores a late measurement after the reader starts dragging', () => {
+    const reveal = jest.fn();
+    const link = requestCommentScroll(reveal);
+    link.onScrollBeginDrag();
+    link.onHighlightMeasured(600, 50);
+    expect(reveal).not.toHaveBeenCalled();
+  });
+
+  it('jumps once per link even when the thread reopens', () => {
+    const reveal = jest.fn();
+    const link = requestCommentScroll(reveal);
+    link.onHighlightMeasured(600, 50);
+    link.onHighlightMeasured(800, 70);
+    requestCommentScroll(reveal).onHighlightMeasured(400, 40);
+    expect(reveal.mock.calls).toEqual([[600, 50], [400, 40]]);
+  });
+});
 
 describe('Build input visibility', () => {
   it.each([

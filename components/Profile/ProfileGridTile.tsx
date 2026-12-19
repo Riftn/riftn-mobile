@@ -11,6 +11,7 @@ import Icon from "../ui/Icon";
 import { PostLikeIcon } from "../ui/PostLikeIcon";
 import { useAppTheme } from "../../context/ThemeContext";
 import { resolveContentType } from "../Home/FeedCard";
+import { isReelVideo } from "../../libs/profileReel";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 import { buildFeedImageUrls, getAvatarUrl, getImageUrl, resolveThumbnail, DEFAULT_BANNER_SENTINEL } from "../../libs/misc";
 import { formatCompactNumber, resolveViewCount } from "../../libs/numbers.util";
@@ -46,7 +47,7 @@ export function gridTileKind(item: UnifiedFeedItem): GridTileKind {
   const type = resolveContentType(item);
   if (type === "audio") return "audio";
   if (type === "live") return isStreamLive((item as any).stream, String((item as any).status ?? "").toUpperCase() === "LIVE") ? "live" : "video";
-  if (type === "video" || type === "short") return "video";
+  if (type === "video" || type === "short" || isReelVideo(item)) return "video";
   if (item.articleBody) return "article";
   const hasPicture = (Array.isArray(item.imageUrls) && item.imageUrls.length > 0) || !!item.imageUrl;
   return hasPicture ? "photo" : "text";

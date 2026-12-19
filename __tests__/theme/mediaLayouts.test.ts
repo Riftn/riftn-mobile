@@ -1,5 +1,6 @@
 import { readFileSync } from "fs";
 import { resolve } from "path";
+import { profileAvatarRadius } from "../../libs/avatar-shape";
 
 const source = (path: string) => readFileSync(resolve(__dirname, "../..", path), "utf8");
 
@@ -33,7 +34,17 @@ it("uses the same media summary on both profile entry points", () => {
     expect(header).toContain("open={expanded} resizeOnly");
     expect(header).toContain("numberOfLines={scroller && !expanded ? 3 : undefined}");
     expect(header).toContain("open={!media || expanded}");
-    expect(header).toContain("PROFILE_AVATAR_SIZE / 2");
+    expect(header).toContain("profileAvatarRadius(themeChoice, PROFILE_AVATAR_SIZE)");
+  }
+  const skeleton = source("components/UserProfile/UserProfileSkeleton.tsx");
+  expect(skeleton).toContain("const faceRadius = profileAvatarRadius(themeChoice, PROFILE_AVATAR_SIZE)");
+  expect(skeleton).toContain("radius={faceRadius}");
+  expect(skeleton).toContain("borderRadius: faceRadius");
+  expect(source("components/Profile/ProfilePinnedBar.tsx")).toContain("profileAvatarRadius(themeChoice, 32)");
+  for (const size of [96, 32]) {
+    expect(profileAvatarRadius("scroller-light", size)).toBe(Math.round(size * 0.2));
+    expect(profileAvatarRadius("scroller", size)).toBe(size / 2);
+    expect(profileAvatarRadius("immersive", size)).toBe(size / 2);
   }
   expect(source("components/Communities/PinnedCommunities.tsx")).toContain("!media && renderHeader");
   const summary = source("components/Profile/MediaProfileSummary.tsx");

@@ -4,6 +4,14 @@ import { View, Text, TextInput, Keyboard } from "react-native";
 import { AuthButton, AuthField, AuthTextButton, authText } from "./AuthControls";
 import { useTranslation } from "react-i18next";
 
+function loginCodeDigits(value: string) {
+  return value
+    .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+    .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+    .replace(/\D/g, "")
+    .slice(0, 6);
+}
+
 interface EmailCodeEntryProps {
   email: string;
   onSubmit: (code: string) => void;
@@ -76,7 +84,7 @@ const EmailCodeEntry: React.FC<EmailCodeEntryProps> = ({
           ref={inputRef}
           icon="key"
           value={code}
-          onChangeText={(value) => setCode(value.replace(/\D/g, "").slice(0, 6))}
+          onChangeText={(value) => setCode(loginCodeDigits(value))}
           placeholder={t("auth.sixDigitCode")}
           accessibilityLabel={t("auth.verificationCode")}
           editable={!loading && !disabled}

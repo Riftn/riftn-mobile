@@ -71,7 +71,7 @@ import { toastSuccess } from '../../libs/toast';
 const AppearancePanel: React.FC = () => {
   const { t } = useTranslation();
   const prefs = useAppPrefs();
-  const { colors, themeChoice } = useAppTheme();
+  const { colors, pageColors, themeChoice } = useAppTheme();
   const { pref: dataSaverPref } = useDataSaver();
   const highQuality = useHighQualityImages();
   const { shortsEnabled, setShortsEnabled, saving: savingShorts } = useShortsEnabled();
@@ -247,7 +247,7 @@ const AppearancePanel: React.FC = () => {
           <>
             <Divider />
             <View className="px-4 py-3 flex-row items-center">
-              <Text className="text-theme-neutrals-500 text-sm mr-3">
+              <Text className="text-sm mr-3" style={{ color: colors.foreground }}>
                 {t('settings.dimStrength')}
               </Text>
               <Slider
@@ -257,11 +257,11 @@ const AppearancePanel: React.FC = () => {
                 step={1}
                 value={prefs.dimStrength}
                 onValueChange={(v) => setAppPref('dimStrength', Math.round(v))}
-                minimumTrackTintColor={colors.foreground}
-                maximumTrackTintColor={colors.border}
-                thumbTintColor={colors.foreground}
+                minimumTrackTintColor={pageColors.foreground}
+                maximumTrackTintColor={pageColors.neutrals[300]}
+                thumbTintColor={pageColors.foreground}
               />
-              <Text className="text-theme-neutrals-400 text-sm w-10 text-right">
+              <Text className="text-sm w-10 text-right" style={{ color: colors.foreground }}>
                 {prefs.dimStrength}%
               </Text>
             </View>

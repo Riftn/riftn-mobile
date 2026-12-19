@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 
 /**
@@ -40,6 +40,16 @@ export function useSettledPagerIndex(
     timer.current = undefined;
   }, []);
   useEffect(() => cancel, [cancel]);
+
+  // Offsets and pending native landings belong to the old page size.
+  // Let the viewer realign to the selected short as it does on first layout.
+  useLayoutEffect(() => {
+    cancel();
+    hasPaged.current = false;
+    moving.current = false;
+    dragging.current = false;
+    lastSample.current = null;
+  }, [height, cancel]);
 
   const settle = useCallback((offset: number) => {
     hasPaged.current = true;

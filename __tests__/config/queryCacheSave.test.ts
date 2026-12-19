@@ -167,3 +167,33 @@ it("keeps a big cache under budget, home feed first and newest next", () => {
   expect(saved.buster).toBe("v1");
   expect(saved.clientState.queries.map((q: any) => q.queryKey[0])).toEqual(["home-feed", "newest"]);
 });
+
+it("restores confirmed video reactions before the first refetch", async () => {
+  const { queryClient, restoreQueryCache, saveQueryCacheNow } = require("../../config/queryClient");
+  const { readSavedQueryCache, writeSavedQueryCache } = require("../../libs/queryCacheStore");
+  const { applyEngagement, clearAllEngagement, peekEngagement } = require("../../libs/engagementCache");
+  const key = ["home-feed", { type: "video" }];
+  const video = { tokenId: 7, isLiked: false, totalVotes: { for: 2, against: 0 }, isSaved: true };
+  const like = { isLiked: true, isDisliked: false, myReaction: "like", likeCount: 3, dislikeCount: 0, reactionCounts: { like: 3 } };
+  try {
+    queryClient.setQueryData(key, { pages: [{ result: [video] }], pageParams: [1] }, { updatedAt: 1 });
+    applyEngagement("7", like);
+    expect(peekEngagement(video).isLiked).toBe(true);
+    expect(queryClient.getQueryData(key).pages[0].result[0].isLiked).toBe(false);
+    const { cacheConfirmedReaction } = require("../../libs/liveCounts");
+    const { engagementGeneration } = require("../../libs/engagementCache");
+    cacheConfirmedReaction(queryClient, "7", like, engagementGeneration());
+    writeSavedQueryCache.mockClear();
+    saveQueryCacheNow("background");
+    readSavedQueryCache.mockReturnValueOnce(writeSavedQueryCache.mock.calls[0][0]);
+    clearAllEngagement();
+    queryClient.clear();
+    await restoreQueryCache();
+    const restored = queryClient.getQueryData(key).pages[0].result[0];
+    expect(peekEngagement(restored)).toMatchObject({ ...like, isSaved: true });
+    expect(queryClient.getQueryState(key).dataUpdatedAt).toBe(0);
+  } finally {
+    clearAllEngagement();
+    queryClient.clear();
+  }
+});

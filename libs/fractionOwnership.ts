@@ -1,0 +1,20 @@
+type Holder = { address: string; balance: number };
+
+export function fractionOwnership(rows: readonly Holder[], supply: number) {
+  const holders: (Holder & { percentage: number })[] = [];
+  let total = 0;
+  let tenths = 0;
+  for (const { address, balance } of rows) {
+    if (!address || balance === 0) continue;
+    total += balance;
+    // Inconsistent reads cannot tell us which holder's balance is wrong.
+    if (!Number.isSafeInteger(balance) || balance < 0 || !Number.isSafeInteger(supply) || total > supply) {
+      return { holders: [], coverage: 0 };
+    }
+    // Round the running total so individual shares cannot round up past 100%.
+    const next = Math.round((total * 1000) / supply);
+    holders.push({ address, balance, percentage: (next - tenths) / 10 });
+    tenths = next;
+  }
+  return { holders, coverage: tenths / 10 };
+}

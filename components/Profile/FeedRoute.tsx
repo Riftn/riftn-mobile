@@ -11,7 +11,7 @@ import { useUser } from '../../context/AuthContext';
 import { getMyPosts } from '../../services/user.service';
 import { getUserReposts } from '../../services/repost.service';
 import ProfileEmptyState from './ProfileEmptyState';
-import ProfileGridTile, { gridTileKind } from './ProfileGridTile';
+import ProfileGridTile, { gridTileKind, type GridTileKind } from './ProfileGridTile';
 import { useNavigation } from '@react-navigation/native';
 import { ScreenNames } from '../../navigation/ScreenNames';
 import { seedPostDetail, warmRequest } from '../../libs/navPrefetch';
@@ -142,7 +142,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
   const postBg = useProfilePostBg();
   const { menu: postMenu, hold: holdTile } = useHeldPostMenu();
 
-  const openTile = useCallback((item: UnifiedFeedItem, _kind?: unknown, images?: string[]) => {
+  const openTile = useCallback((item: UnifiedFeedItem, kind: GridTileKind, images?: string[]) => {
     const tokenId = item.tokenId ?? item.id;
     if (tokenId == null) return;
     onBeforeNavigate?.();
@@ -161,9 +161,8 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
       return;
     }
     const origin = noteProfileFeedOpen(feedSource, tokenId);
-    // A live on air, or a post with nothing the reel can draw, opens its own
-    // page: the reel would show a black slide that looks like a dead tap.
-    if (!origin || !isReelSlide(row)) {
+    // The reel only shows a song's title. Its player lives on the post page.
+    if (kind === 'audio' || !origin || !isReelSlide(row)) {
       navigation.navigate(ScreenNames.FeedDetail, { postId: String(tokenId) });
       return;
     }

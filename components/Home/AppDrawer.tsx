@@ -186,7 +186,7 @@ const NAV_ITEMS: DrawerItem[] = [
   { icon: "Wallet", labelKey: "nav.wallet", screen: ScreenNames.Dpay, params: { initialTab: "wallet" }, requiresAuth: true, storefrontHidden: true, tokenFeature: true },
   { icon: "Users", labelKey: "network.friends", screen: ScreenNames.FollowList, requiresAuth: true },
   { icon: "CalendarDays", labelKey: "nav.events", screen: ScreenNames.Events },
-  { icon: "Mic", labelKey: "nav.stages", screen: ScreenNames.Stages, searchOnly: true },
+  { icon: "Mic", labelKey: "nav.stages", screen: ScreenNames.Stages },
   { icon: "Lightbulb", labelKey: "nav.featureRequests", screen: ScreenNames.FeatureRequests },
   { icon: "MessageSquare", labelKey: "stats.feedback.title", screen: ScreenNames.Feedback },
   // Staking lives as a tab inside the wallet (Dpay) screen rather than its own
@@ -774,9 +774,13 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   const androidGlass = Platform.OS === "android";
   const hud = themeName === "war";
   const square = !!skin?.square || appTheme.isMinimal;
-  // Canvas themes: the sheet opens clear and frosts over (MenuFrost), with no
+  // Canvas themes frost over as the sheet opens. Cosmic starts frosted, with no
   // outline. System, System Light, Minimal and Colourful keep their sheet.
   const frost = !mediaMenu && appTheme.themeChoice !== COLOURFUL && !appTheme.isLight ? frostKind(appTheme.theme, !!skin) : null;
+  // Keep Glassy labels readable over bright posts while the frost builds.
+  const menuBase = themeName === "glass" && skin ? glassTint(skin.page, 0.86) : skin?.navigationBase;
+  // Winter Drops keeps the canvas controls on its solid navigation background.
+  const frostLayer = themeName === "winter" ? null : frost;
   const frostFills = useMemo(() => {
     if (mediaMenu) return { idle: "rgba(128,128,128,0.13)", active: "rgba(128,128,128,0.28)" };
     return frost ? frostControlFills(frost, appTheme.accent) : null;
@@ -851,10 +855,10 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // that opens it, and the theme's own animation (Winter's snow, the web
   // scenes) holds still while the sheet slides and frosts over.
   useEffect(() => {
-    if (!frost) return;
-    const timer = setTimeout(() => prewarmMenuFrost(frost, screenWidth, SHEET_HEIGHT, FROST_KEEP_CLEAR), 800);
+    if (!frostLayer) return;
+    const timer = setTimeout(() => prewarmMenuFrost(frostLayer, screenWidth, SHEET_HEIGHT, FROST_KEEP_CLEAR), 800);
     return () => clearTimeout(timer);
-  }, [frost, screenWidth, SHEET_HEIGHT]);
+  }, [frostLayer, screenWidth, SHEET_HEIGHT]);
   useEffect(() => {
     if (visible && frost) holdThemeBackdrop();
   }, [visible, frost]);
@@ -1650,7 +1654,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
             elevation: androidGlass ? 0 : 12,
           },
           frost ? styles.sheetFrost : null,
-          frost && skin?.navigationBase ? { backgroundColor: skin.navigationBase } : null,
+          frost && menuBase ? { backgroundColor: menuBase } : null,
           mediaMenu && {
             backgroundColor: appTheme.isLight ? "#FFFFFF" : "#151515",
             borderWidth: 0,
@@ -1663,8 +1667,8 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         ]}
       >
         {frost ? (
-          (visible || closingLive.current) ? (
-            <MenuFrost kind={frost} accent={appTheme.accent} width={screenWidth} height={SHEET_HEIGHT} keepClear={FROST_KEEP_CLEAR} still={reduceMotion} radius={square ? 0 : FROST_RADIUS} />
+          frostLayer && (visible || closingLive.current) ? (
+            <MenuFrost kind={frostLayer} accent={appTheme.accent} width={screenWidth} height={SHEET_HEIGHT} keepClear={FROST_KEEP_CLEAR} still={reduceMotion || themeName === "cosmic"} radius={square ? 0 : FROST_RADIUS} />
           ) : null
         ) : androidGlass && !mediaMenu ? (
           skin?.pillTint ? (

@@ -31,14 +31,19 @@ const GAP = 6;
 const SIDE = 16;
 
 export default function ChatMediaScreen() {
+  const route = useRoute<any>();
+  const communityId: string | null = route.params?.communityId ?? null;
+  const user = useUser() as any;
+  const myAddress = ((user?.walletAddress || user?.address || "") as string).toLowerCase();
+  return <ChatMediaGallery key={`${myAddress}:${communityId ?? ""}`} communityId={communityId} myAddress={myAddress} />;
+}
+
+function ChatMediaGallery({ communityId, myAddress }: { communityId: string | null; myAddress: string }) {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
-  const route = useRoute<any>();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { isLight } = useAppTheme();
-  const user = useUser() as any;
-  const myAddress = ((user?.walletAddress || user?.address || "") as string).toLowerCase();
   const { data: memberships, isLoading: loadingChats } = useQuery({
     queryKey: ["communities", "user", myAddress],
     queryFn: () => getUserCommunities(myAddress),
@@ -47,7 +52,7 @@ export default function ChatMediaScreen() {
   });
   const chats = useMemo(() => chatsFromMemberships(memberships, () => true), [memberships]);
   const byId = useMemo(() => new Map(chats.map((c) => [c.id, c])), [chats]);
-  const [picked, setPicked] = useState<string | null>(route.params?.communityId ?? null);
+  const [picked, setPicked] = useState<string | null>(communityId);
   const [kind, setKind] = useState<ChatMediaKind>("all");
   const [viewing, setViewing] = useState<ChatMediaItem | null>(null);
   const chatIds = picked ? [picked] : chats.map((c) => c.id);

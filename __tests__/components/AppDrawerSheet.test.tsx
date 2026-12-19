@@ -140,7 +140,8 @@ it.each(APP_THEMES)(
     const sheetStyle = Object.assign({}, ...view.getByTestId('app-menu-sheet').props.style.filter(Boolean));
     const mediaMenu = theme === 'scroller' || theme === 'immersive';
     expect(sheetStyle).toMatchObject({
-      backgroundColor: mediaMenu ? '#151515' : theme === 'winter' ? '#16344D' : 'transparent',
+      backgroundColor: mediaMenu ? '#151515' : theme === 'winter' ? '#16344D'
+        : theme === 'glass' ? 'rgba(8,42,48,0.86)' : 'transparent',
       elevation: 0, overflow: 'hidden', paddingBottom: 48,
     });
     const dismiss = view.getByLabelText('common.close');
@@ -150,10 +151,11 @@ it.each(APP_THEMES)(
       expect(view.UNSAFE_queryByType('MenuFrost' as any)).toBeNull();
       expect(view.UNSAFE_queryByType(FrostedPill)).toBeNull();
     } else if (getThemeSkin(theme)) {
-      // Canvas themes: the sheet frosts over in its own material, no outline,
-      // and the page behind only gets a light veil.
+      // Winter keeps the same controls on a solid sheet without the frost layer.
       expect(sheetStyle).toMatchObject({ borderWidth: 0 });
-      expect(view.UNSAFE_getByType('MenuFrost' as any)).toBeTruthy();
+      const frost = view.UNSAFE_queryByType('MenuFrost' as any);
+      if (theme === 'winter') expect(frost).toBeNull();
+      else expect(frost?.props.still).toBe(theme === "cosmic");
       expect(view.UNSAFE_queryByType(FrostedPill)).toBeNull();
       expect(view.UNSAFE_queryByType('SheetBackdrop' as any)).toBeNull();
     } else {
@@ -186,12 +188,16 @@ it('blurs the backdrop from the first frame of an open, not a render later', () 
   expect(mockBackdropActive[0]).toBe(true);
 });
 
-it('preserves the iOS menu surface', () => {
+it.each([
+  ['system', '#0B0B0E', 12],
+  ['glass', 'rgba(8,42,48,0.86)', 0],
+] as const)('preserves the iOS %s menu surface', (theme, backgroundColor, elevation) => {
+  mockTheme = theme;
   Platform.OS = 'ios';
   const view = render(<AppDrawer visible onClose={jest.fn()} />);
   expect(view.UNSAFE_queryByType(FrostedPill)).toBeNull();
   expect(Object.assign({}, ...view.getByTestId('app-menu-sheet').props.style.filter(Boolean)))
-    .toMatchObject({ backgroundColor: '#0B0B0E', elevation: 12 });
+    .toMatchObject({ backgroundColor, elevation });
 });
 
 it('parks the closed sheet below the screen, not beside it', () => {

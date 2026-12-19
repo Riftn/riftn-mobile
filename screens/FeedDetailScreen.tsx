@@ -2388,6 +2388,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
         controller={commentMenu}
         tokenId={tokenId}
         keyboardInset={inputLift}
+        aboveTabBar={bottomInset > 0}
         onReply={handleReplyPress}
         onEdit={handleStartEdit}
         onDelete={handleDeleteComment}

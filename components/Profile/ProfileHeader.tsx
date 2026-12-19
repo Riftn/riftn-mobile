@@ -1,4 +1,5 @@
-import { PROFILE_AVATAR_RADIUS, PROFILE_AVATAR_SIZE, PROFILE_COVER_HEIGHT, useProfileIdentityLayout } from './useProfileCollapse';
+import { profileAvatarRadius } from "../../libs/avatar-shape";
+import { PROFILE_AVATAR_SIZE, PROFILE_COVER_HEIGHT, useProfileIdentityLayout } from './useProfileCollapse';
 import BadgeArtwork from "../common/BadgeArtwork";
 import React, { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { View, Text, TouchableOpacity, Pressable, ActivityIndicator, StyleSheet, useWindowDimensions } from "react-native";
@@ -98,10 +99,10 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   const { profileRef, identityRef, actionsRef, measureIdentity } = useProfileIdentityLayout(onIdentityBottom, onActionsBottom);
   const navigation = useNavigation<any>();
   const { t } = useTranslation();
-  const { theme, isMinimal, colors } = useAppTheme();
+  const { theme, themeChoice, isMinimal, colors } = useAppTheme();
   const scroller = theme === "scroller";
   const media = scroller || theme === "immersive";
-  const faceRadius = media ? PROFILE_AVATAR_SIZE / 2 : PROFILE_AVATAR_RADIUS;
+  const faceRadius = profileAvatarRadius(themeChoice, PROFILE_AVATAR_SIZE);
   const [expanded, setExpanded] = React.useState(false);
   const colourful = useColourful();
   const coverHidden = useProfileCoverHidden();
