@@ -90,7 +90,40 @@ function unwrap<T>(res: Envelope<T>): T {
   return res?.result as T;
 }
 
+export interface EnsCardAccount {
+  username: string;
+  displayName: string | null;
+  avatar: string | null;
+  address: string;
+  verified: boolean;
+}
+
+/** What a .eth name written in a message shows (backend GET /ens/card). */
+export interface EnsCard {
+  name: string;
+  address: string;
+  avatar: string | null;
+  header: string | null;
+  description: string | null;
+  url: string | null;
+  twitter: string | null;
+  github: string | null;
+  telegram: string | null;
+  account: EnsCardAccount | null;
+}
+
 export const ensService = {
+  /** The card for a name; null when the name is not set up. Cached a day by the server. */
+  async card(name: string): Promise<EnsCard | null> {
+    try {
+      const res = await apiClient.fetch<Envelope<EnsCard>>('/ens/card', { isAuthRequired: false, params: { name } });
+      return unwrap(res) ?? null;
+    } catch (err) {
+      if ((err as { status?: number })?.status === 404) return null;
+      throw err;
+    }
+  },
+
   /**
    * What a name resolves to, and whether it is free.
    *

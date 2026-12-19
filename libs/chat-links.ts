@@ -15,6 +15,8 @@
  * those first and the bubble renders them as a card.
  */
 
+import { splitEnsName } from './ens-names';
+
 const CC_TLDS = 'ac|ad|ae|af|ag|al|am|ao|aq|ar|as|at|au|aw|ax|az|ba|bb|bd|be|bf|bg|bh|bi|bj|bm|bn|bo|br|bs|bt|bw|by|bz|ca|cd|cf|cg|ch|ci|ck|cl|cm|cn|co|cr|cu|cv|cw|cx|cy|cz|de|dj|dk|dm|do|dz|ec|ee|eg|er|es|et|fi|fj|fk|fm|fo|fr|ga|gd|ge|gf|gg|gh|gi|gl|gm|gn|gp|gq|gr|gs|gt|gu|gw|gy|hk|hm|hn|hr|ht|hu|id|ie|il|im|in|io|iq|ir|is|it|je|jm|jo|jp|ke|kg|kh|ki|km|kn|kp|kr|kw|ky|kz|la|lb|lc|li|lk|lr|ls|lt|lu|lv|ly|ma|mc|md|me|mg|mh|mk|ml|mm|mn|mo|mp|mq|mr|ms|mt|mu|mv|mw|mx|my|mz|na|nc|ne|nf|ng|ni|nl|no|np|nr|nu|nz|om|pa|pe|pf|pg|ph|pk|pl|pm|pn|pr|ps|pt|pw|py|qa|re|ro|rs|ru|rw|sa|sb|sc|sd|se|sg|sh|si|sk|sl|sm|sn|so|sr|ss|st|sv|sx|sy|sz|tc|td|tf|tg|th|tj|tk|tl|tm|tn|to|tr|tt|tv|tw|tz|ua|ug|us|uy|uz|va|vc|ve|vg|vi|vn|vu|wf|ws|ye|za|zm|zw';
 const GENERIC_TLDS = 'com|org|net|info|biz|xyz|app|dev|ai|io|cc|gg|me|tv|ly|fm|sh|digital|store|online|site|tech|world|club|live|space|art|design|social|link|page|one|pro|media|studio|agency|blog|shop|network|land|zone|fund|games|gaming|vc|nft|crypto|dao|eth|web3|defi|music|video|news|chat|cloud|data|host|email|money|bank|pay|finance|trade|market|exchange|casino|bet|poker|win|lol|wtf|meme|cool|guru|ninja|expert|solutions|services|systems|technology|software|computer|science|education|academy|school|university|institute|training|health|medical|dental|fitness|yoga|beauty|fashion|style|clothing|shoes|jewelry|luxury|estate|property|house|apartments|construction|auto|car|bike|travel|flights|holiday|tours|hotel|restaurant|food|pizza|coffee|bar|pub|wine|beer|recipes|photography|photo|camera|gallery|graphics|ink|tattoo|wedding|events|party|flowers|gifts|toys|baby|kids|family|pets|dog|cat|vet|garden|green|eco|solar|energy|organic|farm|legal|law|attorney|consulting|accountant|tax|insurance|loans|credit|investments|capital|ventures|partners|associates|group|team|community|foundation|charity|church|bible|faith|domains|website|web|blog|forum|wiki|directory|guide|tips|how|reviews|best|top|cheap|discount|sale|deals|coupons|free|plus|vip|gold|black|blue|red|pink|green|orange|theater|movie|film|show|radio|audio|stream|tube|band|rocks|dance|dj|actor|place|city|town|country|earth|world|global|international|company|business|corp|inc|ltd|enterprises|holdings|industries|works|careers|jobs|hire|run|fit|life|love|date|singles|camp|center|care|support|help|repair|direct|express|delivery|supply|tools|parts|equipment|kitchen|house|furniture|lighting|glass|flooring|tiles|build|builders|contractors|plumbing|heating|cleaning|security|cctv|codes|dev|engineer|hacker|geek|tech|digital|cyber|net|systems|app|cloud|host|storage|server|mobile|phone|computer|monitor|watch|today|now|news|report|press|media|social|pics|photos|video|click|download|online|email|chat|games|play|game|poker|bet|casino|win|lol|fail|wtf|meme|cool|fun|sexy|xxx|adult|porn|sucks|gripe|icu|rest|cafe|pub|bar|bio|ceo|voting|democrat|republican|forex|trading|rip|memorial|giving|christmas|theater';
 const COMMON_TLDS = `${CC_TLDS}|${GENERIC_TLDS}`;
@@ -47,7 +49,7 @@ export type ChatTextToken =
   /** Plain text, rendered as-is. */
   | { type: 'text'; value: string }
   /** A link: `value` is what the sender typed, `url` is what to open. */
-  | { type: 'link'; value: string; url: string; asText?: boolean };
+  | { type: 'link'; value: string; url: string; asText?: boolean; ens?: string };
 
 /**
  * The longest word the matcher is allowed to look at.
@@ -151,8 +153,19 @@ export function tokenizeChatText(text?: string | null): ChatTextToken[] {
     }
 
     for (const token of matched) {
-      if (token.type === 'text') pushText(token.value);
-      else tokens.push(token);
+      if (token.type === 'text') {
+        pushText(token.value);
+        continue;
+      }
+      // A bare .eth name is a person, not a site: flag it for the name chip and
+      // hand any trailing full stop back to the text.
+      const ens = /^https?:\/\//i.test(token.value) ? null : splitEnsName(token.value);
+      if (ens) {
+        tokens.push({ ...token, value: ens.name, url: `https://${ens.name}`, ens: ens.name });
+        pushText(ens.rest);
+      } else {
+        tokens.push(token);
+      }
     }
   }
 
@@ -165,7 +178,9 @@ export function tokenizeChatText(text?: string | null): ChatTextToken[] {
     if (!before.value.endsWith('<') || !after.value.startsWith('>')) continue;
     before.value = before.value.slice(0, -1);
     after.value = after.value.slice(1);
-    (tokens[i] as Extract<ChatTextToken, { type: 'link' }>).asText = true;
+    const link = tokens[i] as Extract<ChatTextToken, { type: 'link' }>;
+    link.asText = true;
+    delete link.ens;
   }
   const kept = tokens.filter((token) => token.type === 'link' || token.value);
 
