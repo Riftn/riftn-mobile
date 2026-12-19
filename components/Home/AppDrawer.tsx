@@ -17,11 +17,10 @@ import {
   Platform,
   Image as RNImage,
 } from "react-native";
-import { GRAIN, glassTint, type ThemeSkin } from "../../theme/skins";
+import { GRAIN, type ThemeSkin } from "../../theme/skins";
 import HudBrackets from "../theme/HudBrackets";
-import FrostedPill from "../ui/FrostedPill";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
-import MenuFrost, { MenuFrostAccent, frostControlFills, frostKind, prewarmMenuFrost } from "./MenuFrost";
+import MenuFrost, { MenuFrostAccent, frostControlFills, frostKind } from "./MenuFrost";
 import { holdThemeBackdrop } from "../../libs/themeBackdrop";
 import GlassModal from "../ui/GlassModal";
 import { glowLine } from "../ui/glow";
@@ -34,7 +33,6 @@ import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { Haptics } from "../../libs/haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, {
-  useReducedMotion,
   LinearTransition,
   useDerivedValue,
   useSharedValue,
@@ -88,9 +86,6 @@ import { applyMenuGroupOrder, saveMenuGroupOrder, useMenuGroupOrder } from "../.
 // wrong the way the old side drawer had to.
 
 const OPEN_TIMING = { duration: 300, easing: Easing.bezier(0.25, 0.1, 0.25, 1) };
-// Frost-over sheet: top corner radius, and the footer height kept clear of material.
-const FROST_RADIUS = 34;
-const FROST_KEEP_CLEAR = 92;
 const CLOSE_TIMING = { duration: 220, easing: Easing.bezier(0.25, 0.1, 0.25, 1) };
 const TAB_TIMING = { duration: 280, easing: Easing.bezier(0.16, 1, 0.3, 1) };
 /**
@@ -774,14 +769,11 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   const androidGlass = Platform.OS === "android";
   const hud = themeName === "war";
   const square = !!skin?.square || appTheme.isMinimal;
-  // Canvas themes: the sheet opens clear and frosts over (MenuFrost), with no
-  // outline. System, System Light, Minimal and Colourful keep their sheet.
   const frost = !mediaMenu && appTheme.themeChoice !== COLOURFUL && !appTheme.isLight ? frostKind(appTheme.theme, !!skin) : null;
   const frostFills = useMemo(() => {
     if (mediaMenu) return { idle: "rgba(128,128,128,0.13)", active: "rgba(128,128,128,0.28)" };
     return frost ? frostControlFills(frost, appTheme.accent) : null;
   }, [mediaMenu, frost, appTheme.accent]);
-  const reduceMotion = !!useReducedMotion();
   const [menuQuery, setMenuQuery] = useState("");
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [showSignOutOptions, setShowSignOutOptions] = useState(false);
@@ -832,8 +824,8 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // "Still closing" is a ref set while rendering, not state set from an effect:
   // the state cost a second render of the whole sheet right after every open,
   // in the first frames of the slide. Only the end of the close re-renders.
-  const closingLive = useRef(visible && (!androidGlass || !!frost));
-  if (visible && (!androidGlass || !!frost)) closingLive.current = true;
+  const closingLive = useRef(visible);
+  if (visible) closingLive.current = true;
   const [, endClosing] = useState(0);
   useEffect(() => {
     if (visible || !closingLive.current) return;
@@ -843,18 +835,10 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     }, (handoffWaiting.current ? HANDOFF_MAX_MS + HANDOFF_FADE.duration : CLOSE_TIMING.duration) + 40);
     return () => clearTimeout(timer);
   }, [visible]);
-  // One Android BlurView, even one outside the scroller, samples the
-  // entire feed whenever the menu draws. Keep the same tinted material
-  // throughout a gesture so it never flashes between captures.
-  const backdrop = useSheetBackdrop(!mediaMenu && !androidGlass && !frost && (visible || closingLive.current));
-  // The frost drawing is built while the menu is closed, not in the render
-  // that opens it, and the theme's own animation (Winter's snow, the web
-  // scenes) holds still while the sheet slides and frosts over.
-  useEffect(() => {
-    if (!frost) return;
-    const timer = setTimeout(() => prewarmMenuFrost(frost, screenWidth, SHEET_HEIGHT, FROST_KEEP_CLEAR), 800);
-    return () => clearTimeout(timer);
-  }, [frost, screenWidth, SHEET_HEIGHT]);
+  // Reuse the theme wallpaper where available. Other menus share one
+  // backdrop blur for the entire slide, including the closing frames.
+  const showGlass = visible || closingLive.current;
+  const backdrop = useSheetBackdrop(!frost && showGlass);
   useEffect(() => {
     if (visible && frost) holdThemeBackdrop();
   }, [visible, frost]);
@@ -1645,14 +1629,12 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
           {
             height: SHEET_HEIGHT,
             paddingBottom: bottom,
-            backgroundColor: androidGlass ? "transparent" : skin?.page ?? (colourful ? "#1A1446" : "#0B0B0E"),
+            backgroundColor: "transparent",
             borderColor: colourful ? "rgba(167,139,250,0.45)" : hairline,
             elevation: androidGlass ? 0 : 12,
           },
           frost ? styles.sheetFrost : null,
-          frost && skin?.navigationBase ? { backgroundColor: skin.navigationBase } : null,
           mediaMenu && {
-            backgroundColor: appTheme.isLight ? "#FFFFFF" : "#151515",
             borderWidth: 0,
             borderTopLeftRadius: 16,
             borderTopRightRadius: 16,
@@ -1662,17 +1644,13 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
           sheetStyle,
         ]}
       >
-        {frost ? (
-          (visible || closingLive.current) ? (
-            <MenuFrost kind={frost} accent={appTheme.accent} width={screenWidth} height={SHEET_HEIGHT} keepClear={FROST_KEEP_CLEAR} still={reduceMotion} radius={square ? 0 : FROST_RADIUS} />
-          ) : null
-        ) : androidGlass && !mediaMenu ? (
-          skin?.pillTint ? (
-            // The theme's card frost, a little denser so the tiles read over the feed.
-            <FrostedPill tint={glassTint(String(skin.card.backgroundColor), 0.86)} base={null} borderRadius={0} live={false} />
-          ) : (
-            <FrostedPill tint={glassTint(skin?.page ?? (colourful ? "#1A1446" : "#0B0B0E"), colourful ? 0.7 : 0.18)} borderRadius={0} live={false} />
-          )
+        {showGlass ? (
+          <MenuFrost
+            kind={frost}
+            light={appTheme.isLight}
+            base={appTheme.isLight ? "#FFFFFF" : skin?.navigationBase ?? skin?.page ?? (colourful ? "#1A1446" : "#0B0B0E")}
+            blurred={backdrop.blurred}
+          />
         ) : null}
         {/* Jungle's plank grain and War's HUD corners, as on the feed chrome. */}
         {!androidGlass && skin?.grain && !frost ? (
@@ -2029,7 +2007,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         </GestureDetector>
 
         {isSignedIn && (
-          <View style={[styles.footer, { borderTopColor: frost ? "transparent" : hairline }]}>
+          <View style={styles.footer}>
             <View style={[styles.footerSide, { alignItems: "flex-start" }]}>
             <TouchableOpacity
               accessibilityRole="button"
@@ -2691,7 +2669,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingTop: 8,
     paddingBottom: 10,
-    borderTopWidth: 1,
   },
   logoutButton: {
     height: 48,

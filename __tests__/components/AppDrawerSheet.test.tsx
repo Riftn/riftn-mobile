@@ -3,9 +3,8 @@ import { __resetDraftCacheForTests } from '../../libs/draft-cache';
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { Platform } from 'react-native';
-import { getThemeSkin, glassTint } from '../../theme/skins';
+import { getThemeSkin } from '../../theme/skins';
 import { APP_THEMES, type AppThemeName } from '../../theme/colors';
-import FrostedPill from '../../components/ui/FrostedPill';
 import { interpolate } from 'react-native-reanimated';
 import AppDrawer from '../../components/Home/AppDrawer';
 
@@ -85,9 +84,8 @@ jest.mock('../../components/Home/MenuFrost', () => {
   return {
     __esModule: true, default: 'MenuFrost',
     MenuFrostAccent: R.createContext(null),
-    frostKind: (theme: string, hasSkin: boolean) => (hasSkin ? (['hazy', 'osaka', 'jungle'].includes(theme) ? theme : 'plain') : null),
+    frostKind: (theme: string, hasSkin: boolean) => (hasSkin ? (['winter', 'hazy', 'osaka', 'jungle'].includes(theme) ? theme : 'plain') : null),
     frostControlFills: () => ({ idle: 'rgba(255,255,255,0.055)', active: 'rgba(200,215,235,0.16)' }),
-    prewarmMenuFrost: () => undefined,
   };
 });
 jest.mock('../../components/common/Avatar', () => 'Avatar');
@@ -140,26 +138,24 @@ it.each(APP_THEMES)(
     const sheetStyle = Object.assign({}, ...view.getByTestId('app-menu-sheet').props.style.filter(Boolean));
     const mediaMenu = theme === 'scroller' || theme === 'immersive';
     expect(sheetStyle).toMatchObject({
-      backgroundColor: mediaMenu ? '#151515' : theme === 'winter' ? '#16344D' : 'transparent',
+      backgroundColor: 'transparent',
       elevation: 0, overflow: 'hidden', paddingBottom: 48,
     });
     const dismiss = view.getByLabelText('common.close');
     expect(Object.assign({}, ...dismiss.props.style)).toMatchObject({ backgroundColor: 'transparent' });
+    const glass = view.UNSAFE_getByType('MenuFrost' as any);
+    expect(glass.props).not.toHaveProperty('keepClear');
+    expect(glass.props).not.toHaveProperty('still');
     if (mediaMenu) {
       expect(sheetStyle).toMatchObject({ borderWidth: 0, borderTopLeftRadius: 16 });
-      expect(view.UNSAFE_queryByType('MenuFrost' as any)).toBeNull();
-      expect(view.UNSAFE_queryByType(FrostedPill)).toBeNull();
-    } else if (getThemeSkin(theme)) {
-      // Canvas themes: the sheet frosts over in its own material, no outline,
-      // and the page behind only gets a light veil.
+    }
+    if (theme === 'winter') {
+      expect(glass.props).toMatchObject({ kind: 'winter', base: '#16344D', blurred: false });
+    }
+    if (!mediaMenu && getThemeSkin(theme)) {
       expect(sheetStyle).toMatchObject({ borderWidth: 0 });
-      expect(view.UNSAFE_getByType('MenuFrost' as any)).toBeTruthy();
-      expect(view.UNSAFE_queryByType(FrostedPill)).toBeNull();
       expect(view.UNSAFE_queryByType('SheetBackdrop' as any)).toBeNull();
     } else {
-      expect(view.UNSAFE_getByType(FrostedPill).props.tint).toBe(glassTint('#0B0B0E', 0.18));
-      // The dismiss target paints nothing itself; the shared backdrop inside it
-      // carries the blur and the scrim.
       expect(view.UNSAFE_getByType('SheetBackdrop' as any)).toBeTruthy();
     }
     fireEvent.press(dismiss);
@@ -167,16 +163,17 @@ it.each(APP_THEMES)(
   },
 );
 
-it('keeps both Android capture paths off even when the feed can be sampled', () => {
+it('uses one Android backdrop and keeps the sheet clear above the blurred feed', () => {
   mockBackdropBlur = 'android';
   const view = render(<AppDrawer visible onClose={jest.fn()} />);
-  expect(mockBackdropActive.every(active => !active)).toBe(true);
-  expect(view.UNSAFE_getByType(FrostedPill).props.live).toBe(false);
-  expect(view.UNSAFE_queryByType('SheetGlassFill' as any)).toBeNull();
+  expect(mockBackdropActive[0]).toBe(true);
+  expect(view.UNSAFE_getByType('MenuFrost' as any).props.blurred).toBe(true);
+  expect(view.UNSAFE_getAllByType('SheetBackdrop' as any)).toHaveLength(1);
 });
 
 it('does not keep a backdrop blur alive behind the closed menu', () => {
-  render(<AppDrawer visible={false} onClose={jest.fn()} />);
+  const view = render(<AppDrawer visible={false} onClose={jest.fn()} />);
+  expect(view.UNSAFE_queryByType('MenuFrost' as any)).toBeNull();
   expect(mockBackdropActive.every(active => !active)).toBe(true);
 });
 
@@ -189,9 +186,9 @@ it('blurs the backdrop from the first frame of an open, not a render later', () 
 it('preserves the iOS menu surface', () => {
   Platform.OS = 'ios';
   const view = render(<AppDrawer visible onClose={jest.fn()} />);
-  expect(view.UNSAFE_queryByType(FrostedPill)).toBeNull();
+  expect(view.UNSAFE_getByType('MenuFrost' as any).props.base).toBe('#0B0B0E');
   expect(Object.assign({}, ...view.getByTestId('app-menu-sheet').props.style.filter(Boolean)))
-    .toMatchObject({ backgroundColor: '#0B0B0E', elevation: 12 });
+    .toMatchObject({ backgroundColor: 'transparent', elevation: 12 });
 });
 
 it('parks the closed sheet below the screen, not beside it', () => {
