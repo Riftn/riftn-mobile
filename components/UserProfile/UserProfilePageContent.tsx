@@ -1,8 +1,8 @@
 import type { ProfileAsk } from "./useProfileChat";
 import { usePerfProbe } from "../../libs/perfTrace";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { parseFollowLists } from "../../libs/profile-privacy";
-import { Dimensions, Platform, View, useWindowDimensions } from "react-native";
+import { Dimensions, Platform, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
 import { storageImage } from "../../libs/cdnImage";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -42,24 +42,19 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
   const runsUnderKeys = Platform.OS === "android";
   // Where the page really ends decides how far the bottom bar must rise to
   // clear the keys: the window's bottom edge is padded or not depending on
-  // what sits under the profile, so measure instead of guessing.
-  const pageRef = useRef<View>(null);
+  // what sits under the profile. The page always starts at the top of the
+  // screen (its cover runs under the status bar), so its height alone says
+  // where it ends. Window coordinates were no good here: on Android they
+  // start below the status bar, which left the bar short by that much.
   const [keysLift, setKeysLift] = useState(insets.bottom);
-  const measureKeys = useCallback(() => {
+  const measureKeys = useCallback((event: LayoutChangeEvent) => {
     if (!runsUnderKeys) return;
-    pageRef.current?.measureInWindow((_x, y, _w, h) => {
-      if (!h) return;
-      const keysTop = Dimensions.get("screen").height - insets.bottom;
-      const lift = Math.max(0, Math.min(insets.bottom * 2, Math.round(y + h - keysTop)));
-      setKeysLift((prev) => (Math.abs(prev - lift) > 1 ? lift : prev));
-    });
+    const h = event.nativeEvent.layout.height;
+    if (!h) return;
+    const keysTop = Dimensions.get("screen").height - insets.bottom;
+    const lift = Math.max(0, Math.min(insets.bottom * 2, Math.round(h - keysTop)));
+    setKeysLift((prev) => (Math.abs(prev - lift) > 1 ? lift : prev));
   }, [runsUnderKeys, insets.bottom]);
-  useEffect(() => {
-    if (!visible) return;
-    // Again once the open animation has settled (it scales the page in).
-    const timer = setTimeout(measureKeys, 450);
-    return () => clearTimeout(timer);
-  }, [visible, measureKeys]);
   // Still showing while it slides away: the provider clears the identifier
   // once the close has finished, so the page keeps its content (and scroll)
   // on the way out instead of swapping to a skeleton mid-slide.
@@ -255,7 +250,6 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
             out of sight and this one hides with this profile's scroll. */}
         <TabBarHideProvider>
         <View
-          ref={pageRef}
           onLayout={measureKeys}
           className="flex-1 bg-theme-neutrals-900"
           style={{ paddingTop: insets.top, paddingBottom: runsUnderKeys ? 0 : insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }}
