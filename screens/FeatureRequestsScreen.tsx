@@ -80,7 +80,7 @@ import { useComposeTranslate, languageLabel } from "../hooks/useComposeTranslate
 import LanguageSelectModal from "../components/Settings/LanguageSelectModal";
 import type { DraftSetter } from "../hooks/useDraftState";
 import { localFileSize } from "../libs/storage-upload";
-import { featureInputScrollOffset, promptSection, featurePromptFields, FEATURE_PROMPT_MAX_LENGTH as DESC_MAX } from "../libs/feature-prompt";
+import { requestCommentScroll, featureInputScrollOffset, promptSection, featurePromptFields, FEATURE_PROMPT_MAX_LENGTH as DESC_MAX } from "../libs/feature-prompt";
 import { optionalSkia } from "../libs/skia";
 import type { StudioEdits } from "../components/Upload/studioPaint";
 import { theme } from "../theme";
@@ -1111,7 +1111,6 @@ function FeatureRequestsBoard() {
   const listContentRef = React.useRef<View>(null!);
   const listViewportHeight = React.useRef(0);
   const keyboardOffset = useKeyboardOffset();
-  const panelEvents = usePanelScrollEvents();
   const isIOS = Platform.OS === "ios";
   useSelfLiftingComposer(listContentRef);
   // The list is still at the top when a notification opens it, so the row's
@@ -1170,6 +1169,11 @@ function FeatureRequestsBoard() {
   const route = useRoute<any>();
   const focusedRequestId: string | undefined = route.params?.requestId;
   const focusedCommentId: string | undefined = route.params?.commentId;
+  const commentScroll = useMemo(
+    () => requestCommentScroll(scrollToFocusedComment),
+    [focusedRequestId, focusedCommentId, scrollToFocusedComment],
+  );
+  const panelEvents = usePanelScrollEvents({ onScrollBeginDrag: commentScroll.onScrollBeginDrag });
   const { data: focusedRequest } = useFeatureRequest(authorWallet ? undefined : focusedRequestId);
   const { data: privateData, refetch: refreshPrivate } = usePrivateFeatureRequests();
   // "View shipped requests" on the shipped-feedback notice opens on that tab.
@@ -1771,7 +1775,7 @@ function FeatureRequestsBoard() {
             )}
             {showLinked && focusedRequest && <FeatureCard feature={focusedRequest}
               authorDisplayName={authorDisplayNames?.[focusedRequest.author_wallet_address.toLowerCase()]} myVote={votes?.[focusedRequest.id]}
-              onVote={v => handleVote(focusedRequest, v)} isAuthed={isAuthed} defaultCommentsOpen={!!focusedCommentId} highlightCommentId={focusedCommentId} onHighlightMeasured={scrollToFocusedComment} />}
+              onVote={v => handleVote(focusedRequest, v)} isAuthed={isAuthed} defaultCommentsOpen={!!focusedCommentId} highlightCommentId={focusedCommentId} onHighlightMeasured={commentScroll.onHighlightMeasured} />}
           </>}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
