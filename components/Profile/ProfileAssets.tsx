@@ -5,7 +5,7 @@ import SkeletonBlock from '../Feed/SkeletonBlock';
 import { DhbCoin } from "../common/DhbCoin";
 import React, { useCallback, useMemo, useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, Image } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import MediaActionIcon from "../ui/MediaActionIcon";
 import InfoTooltip from "../ui/InfoTooltip";
 import dhbIcon from "../../assets/web-icons/dehub-coin.png";
 import usdcIcon from "../../assets/tokens/USDC.png";
@@ -292,7 +292,7 @@ const ProfileAssets = ({ searchable = false }: { searchable?: boolean }) => {
               />
               <Text className="text-lg text-white">{tokenLabel(asset.name)}</Text>
               {asset.hasActions && (
-                <Ionicons
+                <MediaActionIcon
                   name={showDHBOptions ? "chevron-down" : "chevron-forward"}
                   size={14}
                   color="#A1A1AA"
@@ -334,7 +334,7 @@ const ProfileAssets = ({ searchable = false }: { searchable?: boolean }) => {
                 >
                   <View className="items-center">
                     {action.key === "sell" && (
-                      <Ionicons name="stats-chart-outline" size={18} color="#FFFFFF" className="mb-1" />
+                      <MediaActionIcon name="stats-chart-outline" size={18} color="#FFFFFF" className="mb-1" />
                     )}
                     <Text
                       numberOfLines={1}
@@ -381,7 +381,7 @@ const ProfileAssets = ({ searchable = false }: { searchable?: boolean }) => {
               <View className="mr-3">
                 <Image source={dhbIcon} className="w-8 h-8 rounded-full" />
                 <View className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-black items-center justify-center">
-                  <Ionicons name="lock-closed" size={9} color="#FFFFFF" />
+                  <MediaActionIcon name="lock-closed" size={9} color="#FFFFFF" />
                 </View>
               </View>
               <View className="flex-1">

@@ -3,9 +3,12 @@ import { act, create } from 'react-test-renderer';
 import CollapsingProfileHeader from '../../components/Profile/CollapsingProfileHeader';
 
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
-jest.mock('react-native', () => ({ View: 'View', Text: 'Text', StyleSheet: { create: (x: unknown) => x } }));
+jest.mock('react-native', () => ({ Pressable: 'Pressable', View: 'View', Text: 'Text', StyleSheet: { create: (x: unknown) => x } }));
+jest.mock('../../components/ui/Icon', () => 'Icon');
+jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../../components/ScreenHeader', () => 'Back');
-jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ skin: null }) }));
+let mockTheme = 'system';
+jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ skin: null, theme: mockTheme }) }));
 let mockReaction: (() => void) | undefined;
 jest.mock('react-native-reanimated', () => ({
   __esModule: true, default: { View: 'AnimatedView' },
@@ -15,6 +18,22 @@ jest.mock('react-native-reanimated', () => ({
     mockReaction = () => react(prepare(), null);
   },
 }));
+
+it('keeps the custom menu icon inside the Scroller profile button', () => {
+  mockTheme = 'scroller';
+  const position = { value: 0 } as any;
+  let tree!: ReturnType<typeof create>;
+  try {
+    act(() => { tree = create(<CollapsingProfileHeader scrollY={position} tabsPinned={{ value: false } as any}
+      identityBottom={position} actionsBottom={position} />); });
+    const button = tree.root.findByType('Pressable' as any);
+    expect(button.props.accessibilityLabel).toBe('profileDrawer.profileMenu');
+    expect(button.findByType('Icon' as any).props).toMatchObject({ name: 'Menu', size: 24 });
+  } finally {
+    mockTheme = 'system';
+    act(() => tree?.unmount());
+  }
+});
 
 it('shows only a floating Back until the tabs pin, with no compact name or Follow bar', () => {
   const onBackPress = jest.fn();
