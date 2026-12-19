@@ -39,6 +39,11 @@ export function parseChoices(text: string, language: string): Choices | null {
   return { times: false, rows };
 }
 
+// A channel can keep the default member send permission even when only admins post.
+export function canRespondToChoices(canSend: boolean, readOnlyChannel: boolean, address?: string | null) {
+  return canSend && !readOnlyChannel && !!address?.trim();
+}
+
 export interface ChoiceProps {
   options: Choices;
   language: string;
