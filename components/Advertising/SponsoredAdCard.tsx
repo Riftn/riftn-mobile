@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { AdResponse } from './AdResponse';
 import { useSilenceOnRelease } from "../../hooks/useSilenceOnRelease";
 import {
   Linking,
@@ -26,7 +27,7 @@ interface SponsoredAdCardProps {
   ad: ServedAd;
 }
 
-function SponsoredAdVideo({ uri }: { uri: string }) {
+function SponsoredAdVideo({ uri, pauseRef }: { uri: string; pauseRef: React.MutableRefObject<(() => void) | null> }) {
   const player = useVideoPlayer(uri, (instance) => {
     shareAudioWhenSilent(instance);
     instance.loop = true;
@@ -34,6 +35,10 @@ function SponsoredAdVideo({ uri }: { uri: string }) {
     instance.play();
   });
   useSilenceOnRelease(player);
+  useEffect(() => {
+    pauseRef.current = () => player.pause();
+    return () => { pauseRef.current = null; };
+  }, [player, pauseRef]);
 
   return (
     <VideoView
@@ -49,6 +54,7 @@ function SponsoredAdVideo({ uri }: { uri: string }) {
 function SponsoredAdCard({ ad }: SponsoredAdCardProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
+  const pauseRef = useRef<(() => void) | null>(null);
   const containerRef = useRef<View | null>(null);
   const visibleSinceRef = useRef<number | null>(null);
   const impressionSentRef = useRef(false);
@@ -109,6 +115,7 @@ function SponsoredAdCard({ ad }: SponsoredAdCardProps) {
   const hasMedia = ad.kind !== "text" && !!ad.mediaUrl;
 
   return (
+    <View>
     <Pressable
       ref={containerRef}
       onPress={openAdvert}
@@ -151,7 +158,7 @@ function SponsoredAdCard({ ad }: SponsoredAdCardProps) {
           style={isMinimal ? { aspectRatio, marginHorizontal: -MINIMAL_INSET } : { aspectRatio }}
         >
           {ad.kind === "video" && videoPlaying ? (
-            <SponsoredAdVideo uri={ad.mediaUrl!} />
+            <SponsoredAdVideo uri={ad.mediaUrl!} pauseRef={pauseRef} />
           ) : ad.kind === "image" ? (
             <Image
               source={{ uri: ad.mediaUrl! }}
@@ -208,6 +215,8 @@ function SponsoredAdCard({ ad }: SponsoredAdCardProps) {
         )}
       </View>
     </Pressable>
+    <AdResponse key={ad.serveId} serve={ad.serveId} advertiser={ad.advertiser} pause={() => pauseRef.current?.()} />
+    </View>
   );
 }
 
