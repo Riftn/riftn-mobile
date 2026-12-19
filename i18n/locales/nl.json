@@ -5694,6 +5694,10 @@
     "signInToSee": "Log in om de flows in je account te bekijken."
   },
   "loginModal": {
+    "passkeyLinked": "Toegangssleutel opgeslagen. Gebruik de volgende keer biometrie.",
+    "passkeySkipped": "Toegangssleutel niet opgeslagen. Je gaat verder met inloggen via je telefoon.",
+    "phoneCheckFailed": "De code kon niet worden verzonden. Probeer het opnieuw of log op een andere manier in.",
+    "phonePasskey": "Volgende keer een toegangssleutel gebruiken in plaats van een sms",
     "didYouMean": "Bedoelde je {{email}}?",
     "title": "Inloggen",
     "continueEmail": "Doorgaan met e-mail",

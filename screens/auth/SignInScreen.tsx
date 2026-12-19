@@ -4,7 +4,9 @@ import React, {
   useEffect,
   useRef,
 } from "react";
-import { View, Text, StyleSheet, Platform, Modal, type TextStyle } from "react-native";
+import { View, Text, StyleSheet, Platform, Modal, Switch, type TextStyle } from "react-native";
+import { usePhoneCheck } from "../../components/auth/usePhoneCheck";
+import { toastInfo, toastSuccess } from "../../libs";
 import { GestureDetector, GestureHandlerRootView, ScrollView } from "react-native-gesture-handler";
 import Animated from "react-native-reanimated";
 import { useComposerSheet } from "../../hooks/useComposerSheet";
@@ -133,6 +135,18 @@ function SignInFlow({ navigation, isFocused, onClose }: {
   const [emailResendAt, setEmailResendAt] = useState(() => lastEmailCode?.resendAt ?? 0);
   const [emailNotice, setEmailNotice] = useState<string | null>(null);
   const [pendingPhone, setPendingPhone] = useState("");
+  const [phoneResendAt, setPhoneResendAt] = useState(0);
+  const [addPhonePasskey, setAddPhonePasskey] = useState(false);
+  const [canLinkPhone, setCanLinkPhone] = useState(false);
+  const { check: checkPhone, widget: phoneWidget } = usePhoneCheck();
+  useEffect(() => {
+    if (authStep !== "phone-code") return;
+    let active = true;
+    void import("../../services/auth/passkeyAuth.service").then(service => {
+      if (active) setCanLinkPhone(service.isPasskeyLoginAvailable());
+    }).catch(() => { if (active) setCanLinkPhone(false); });
+    return () => { active = false; };
+  }, [authStep]);
   // Set when resolveEvmWalletForIdentity finds a Supabase-backed wallet that
   // needs unlocking (password or biometric), or no wallet at all (needs setup
   // for a new one). Cleared once WalletSetupScreen succeeds or is cancelled.
@@ -789,11 +803,23 @@ function SignInFlow({ navigation, isFocused, onClose }: {
   }, [pendingEmail, handleEmailSubmit]);
 
   const handlePhoneSubmit = useCallback(async (phone: string) => {
+    if (pendingPhone === phone && Date.now() < phoneResendAt) {
+      setAuthStep("phone-code");
+      return;
+    }
     setInlineError(null);
     setIsLocalLoading(true);
     setCurrentProvider("phone");
     try {
-      await sendPhoneOtp(phone);
+      const proof = await checkPhone();
+      if (!isMountedRef.current) return;
+      if (!proof) {
+        setInlineError(t("loginModal.phoneCheckFailed", "Security check unavailable. Try again or use another sign-in method."));
+        return;
+      }
+      await sendPhoneOtp(phone, proof);
+      setPhoneResendAt(Date.now() + 90000);
+      setAddPhonePasskey(false);
       setCodeRevision((value) => value + 1);
       setPendingPhone(phone);
       setAuthStep("phone-code");
@@ -806,7 +832,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
         setCurrentProvider("");
       }
     }
-  }, [t]);
+  }, [t, checkPhone, pendingPhone, phoneResendAt]);
 
   const handlePhoneCodeSubmit = useCallback(
     async (code: string) => {
@@ -814,7 +840,16 @@ function SignInFlow({ navigation, isFocused, onClose }: {
       setInlineError(null);
       setIsLocalLoading(true);
       try {
-        const supabaseUserId = await verifyPhoneOtp(pendingPhone, code);
+        const supabaseUserId = await verifyPhoneOtp(pendingPhone, code, addPhonePasskey ? async (userId, ticket) => {
+          try {
+            if (!ticket) throw new Error();
+            const { linkPhonePasskey } = await import("../../services/auth/passkeyAuth.service");
+            await linkPhonePasskey(userId, ticket);
+            toastSuccess(t("loginModal.passkeyLinked", "Passkey saved. Use Bio next time."));
+          } catch {
+            toastInfo(t("loginModal.passkeySkipped", "Passkey not saved. Continuing with phone sign-in."));
+          }
+        } : undefined);
         await runProvisionAndSignIn(supabaseUserId);
       } catch (e: any) {
         log.error("Phone code verify error", e);
@@ -824,7 +859,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
         if (isMountedRef.current) setIsLocalLoading(false);
       }
     },
-    [pendingPhone, runProvisionAndSignIn, t]
+    [pendingPhone, runProvisionAndSignIn, t, addPhonePasskey]
   );
 
   const handleResendPhoneCode = useCallback(() => {
@@ -892,6 +927,20 @@ function SignInFlow({ navigation, isFocused, onClose }: {
                 message={inlineError ?? (authStep === "main" && isSignupBlocked ? t("auth.walletSignupBlocked") : null)}
                 style={{ marginBottom: 16 }}
               />
+              {phoneWidget}
+              {authStep === "phone-code" && canLinkPhone && (
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 16 }}>
+                  <Text style={[authText.body, { flex: 1 }]}>
+                    {t("loginModal.phonePasskey", "Use a passkey next time instead of a text")}
+                  </Text>
+                  <Switch
+                    accessibilityLabel={t("loginModal.phonePasskey", "Use a passkey next time instead of a text")}
+                    value={addPhonePasskey}
+                    disabled={isLoading}
+                    onValueChange={setAddPhonePasskey}
+                  />
+                </View>
+              )}
               {authStep === "main" ? (
                 <>
                 {/* Accounts still saved on this phone (logging out of one keeps
@@ -933,6 +982,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
                   onSubmit={handlePhoneCodeSubmit}
                   onBack={() => { setInlineError(null); setAuthStep("main"); }}
                   onResend={handleResendPhoneCode}
+                  resendAt={phoneResendAt}
                   loading={isLocalLoading}
                   disabled={authLoading}
                   onFieldExpand={scrollIntoView}

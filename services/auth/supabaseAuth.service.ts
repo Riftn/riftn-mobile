@@ -178,14 +178,14 @@ export async function verifyEmailOtp(email: string, token: string): Promise<stri
  * `phone` must be E.164 — the function rejects anything else. PhoneLoginFlow
  * enforces the identical regex before we get here.
  */
-export async function sendPhoneOtp(phone: string): Promise<void> {
+export async function sendPhoneOtp(phone: string, proof: { deviceId: string; turnstileToken: string }): Promise<void> {
   beginAuthTrace('phone');
   log.trace?.('identity-start');
   // These functions answer 200 with { error } rather than a non-2xx, because
   // functions.invoke() only surfaces a body on 2xx. Same check as
   // fetchAgoraToken: the transport error first, then the payload error.
   const { data, error } = await supabase.functions.invoke("request-phone-otp", {
-    body: { phone: phone.trim() },
+    body: { phone: phone.trim(), ...proof },
   });
   if (error) {
     log.warn("sendPhoneOtp:invoke:error", error.message);
@@ -206,7 +206,8 @@ export async function sendPhoneOtp(phone: string): Promise<void> {
  * user). setSession also persists it through AsyncStorage, which is what keeps
  * the user signed in across app launches.
  */
-export async function verifyPhoneOtp(phone: string, token: string): Promise<string> {
+export async function verifyPhoneOtp(phone: string, token: string,
+  onVerified?: (userId: string, ticket?: string) => Promise<void>): Promise<string> {
   log.trace?.('otp-verify-start');
   const { data, error } = await supabase.functions.invoke("verify-phone-otp", {
     body: { phone: phone.trim(), code: token.trim() },
@@ -235,6 +236,7 @@ export async function verifyPhoneOtp(phone: string, token: string): Promise<stri
     log.warn("verifyPhoneOtp:setSession:error", sessionError?.message);
     throw new Error(serverAuthText(sessionError?.message, _translateCopy("copy.d067d2d39ef1", { defaultValue: "Sign-in failed. Please try again." })));
   }
+  if (onVerified) await onVerified(userId, data.passkeyTicket);
   return userId;
 }
 

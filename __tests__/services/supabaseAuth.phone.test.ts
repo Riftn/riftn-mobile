@@ -16,6 +16,7 @@ jest.mock('../../services/supabase', () => ({
 const mockInvoke = supabase.functions.invoke as jest.Mock;
 const mockSetSession = supabase.auth.setSession as jest.Mock;
 
+const proof = { deviceId: '00000000-0000-4000-8000-000000000001', turnstileToken: 'challenge' };
 const SESSION = { access_token: 'access-abc', refresh_token: 'refresh-xyz' };
 
 describe('services/auth/supabaseAuth.service phone OTP', () => {
@@ -27,10 +28,10 @@ describe('services/auth/supabaseAuth.service phone OTP', () => {
     it('calls the request-phone-otp edge function with a trimmed number', async () => {
       mockInvoke.mockResolvedValueOnce({ data: { success: true }, error: null });
 
-      await sendPhoneOtp('  +14155552671  ');
+      await sendPhoneOtp('  +14155552671  ', proof);
 
       expect(mockInvoke).toHaveBeenCalledWith('request-phone-otp', {
-        body: { phone: '+14155552671' },
+        body: { phone: '+14155552671', ...proof },
       });
     });
 
@@ -41,7 +42,7 @@ describe('services/auth/supabaseAuth.service phone OTP', () => {
     it('sends exactly one edge function call and no native auth call', async () => {
       mockInvoke.mockResolvedValueOnce({ data: { success: true }, error: null });
 
-      await sendPhoneOtp('+14155552671');
+      await sendPhoneOtp('+14155552671', proof);
 
       expect(mockInvoke).toHaveBeenCalledTimes(1);
       expect(mockSetSession).not.toHaveBeenCalled();
@@ -50,7 +51,7 @@ describe('services/auth/supabaseAuth.service phone OTP', () => {
     it('surfaces a transport error', async () => {
       mockInvoke.mockResolvedValueOnce({ data: null, error: new Error('network down') });
 
-      await expect(sendPhoneOtp('+14155552671')).rejects.toThrow('network down');
+      await expect(sendPhoneOtp('+14155552671', proof)).rejects.toThrow('network down');
     });
 
     // The edge functions answer 200 with { error } rather than a non-2xx, so a
@@ -61,13 +62,21 @@ describe('services/auth/supabaseAuth.service phone OTP', () => {
         error: null,
       });
 
-      await expect(sendPhoneOtp('+14155552671')).rejects.toThrow(
+      await expect(sendPhoneOtp('+14155552671', proof)).rejects.toThrow(
         'Too many codes requested for this number. Please try again later.',
       );
     });
   });
 
   describe('verifyPhoneOtp', () => {
+    it('offers the one-use passkey ticket only to the installed account', async () => {
+      mockInvoke.mockResolvedValueOnce({ data: { session: SESSION, passkeyTicket: 'ticket' }, error: null });
+      mockSetSession.mockResolvedValueOnce({ data: { session: { user: { id: 'existing' } } }, error: null });
+      const link = jest.fn().mockResolvedValue(undefined);
+      await expect(verifyPhoneOtp('+14155552671', '123456', link)).resolves.toBe('existing');
+      expect(link).toHaveBeenCalledWith('existing', 'ticket');
+    });
+
     it('sends the phone and code, installs the session and returns the user id', async () => {
       mockInvoke.mockResolvedValueOnce({ data: { session: SESSION }, error: null });
       mockSetSession.mockResolvedValueOnce({
