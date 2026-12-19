@@ -140,7 +140,8 @@ it.each(APP_THEMES)(
     const sheetStyle = Object.assign({}, ...view.getByTestId('app-menu-sheet').props.style.filter(Boolean));
     const mediaMenu = theme === 'scroller' || theme === 'immersive';
     expect(sheetStyle).toMatchObject({
-      backgroundColor: mediaMenu ? '#151515' : 'transparent', elevation: 0, overflow: 'hidden', paddingBottom: 48,
+      backgroundColor: mediaMenu ? '#151515' : theme === 'winter' ? '#16344D' : 'transparent',
+      elevation: 0, overflow: 'hidden', paddingBottom: 48,
     });
     const dismiss = view.getByLabelText('common.close');
     expect(Object.assign({}, ...dismiss.props.style)).toMatchObject({ backgroundColor: 'transparent' });

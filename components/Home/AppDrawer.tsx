@@ -1650,6 +1650,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
             elevation: androidGlass ? 0 : 12,
           },
           frost ? styles.sheetFrost : null,
+          frost && skin?.navigationBase ? { backgroundColor: skin.navigationBase } : null,
           mediaMenu && {
             backgroundColor: appTheme.isLight ? "#FFFFFF" : "#151515",
             borderWidth: 0,
