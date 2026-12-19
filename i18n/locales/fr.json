@@ -18747,6 +18747,8 @@
       "closed": "Vote clos",
       "voteFor": "Votez pour {{option}}",
       "signIn": "Connectez-vous pour voter",
+      "deviceUsed": "Cet appareil a déjà servi à voter dans ce sondage.",
+      "deviceRequired": "Reconnectez-vous sur cet appareil pour voter.",
       "failed": "Votre vote n'a pas compté. Réessayez.",
       "voted_one": "Vous avez voté · {{count}} vote",
       "voted_other": "Vous avez voté · {{count}} votes",

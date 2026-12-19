@@ -19608,6 +19608,8 @@
       "closed": "Oylama kapandı",
       "voteFor": "{{option}} için oy verin",
       "signIn": "Oy vermek için oturum açın",
+      "deviceUsed": "Bu cihazdan bu ankette zaten oy verildi.",
+      "deviceRequired": "Oy vermek için bu cihazda tekrar oturum açın.",
       "failed": "Oyunuz sayılmadı. Tekrar deneyin.",
       "voted_one": "Oy verdiniz ·{{count}} oy",
       "voted_other": "·{{count}} oy kullandınız",

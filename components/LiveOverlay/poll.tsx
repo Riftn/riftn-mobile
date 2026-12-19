@@ -24,7 +24,7 @@ export interface PollState {
   vote?: (option: number) => void;
   voting?: boolean;
   /** Why the last vote did not count, if it did not. */
-  problem?: "signIn" | "failed" | null;
+  problem?: "signIn" | "deviceUsed" | "deviceRequired" | "failed" | null;
 }
 
 export const PollContext = createContext<PollState>({ poll: null, myVote: null, interactive: false });
@@ -43,28 +43,35 @@ function newer(current: LivePoll | null, incoming: LivePoll): boolean {
  * The stream's current poll, kept up to date from its room — which the player
  * has already joined.
  */
-export function useStreamPoll(streamId: string | null | undefined, canVote: boolean): Omit<PollState, "interactive"> {
+export function useStreamPoll(streamId: string | null | undefined, canVote: boolean, viewer?: string | null): Omit<PollState, "interactive"> {
+  const viewerAddress = viewer?.toLowerCase();
   const { on } = useWebSocket();
   const [poll, setPoll] = useState<LivePoll | null>(null);
   const [myVote, setMyVote] = useState<number | null>(null);
   const [voting, setVoting] = useState(false);
   const [problem, setProblem] = useState<PollState["problem"]>(null);
   const pollRef = useRef<LivePoll | null>(null);
+  const ballotVersion = useRef(0);
 
   const take = useCallback((incoming: LivePoll | null) => {
     if (!incoming || !newer(pollRef.current, incoming)) return;
     if (pollRef.current?.id !== incoming.id) {
-      setMyVote(myVotes.get(incoming.id) ?? null);
+      ballotVersion.current++;
+      setVoting(false);
+      const key = viewerAddress && `${viewerAddress}.${incoming.id}`;
+      setMyVote(key ? myVotes.get(key) ?? null : null);
       setProblem(null);
     }
     pollRef.current = incoming;
     setPoll(incoming);
-  }, []);
+  }, [viewerAddress]);
 
   useEffect(() => {
     pollRef.current = null;
     setPoll(null);
     setMyVote(null);
+    setProblem(null);
+    setVoting(false);
     if (!streamId) return;
     let cancelled = false;
     getStreamPoll(streamId)
@@ -78,6 +85,8 @@ export function useStreamPoll(streamId: string | null | undefined, canVote: bool
     });
     return () => {
       cancelled = true;
+      ballotVersion.current++;
+      pollRef.current = null;
       if (typeof off === "function") off();
     };
   }, [on, streamId, take]);
@@ -88,21 +97,28 @@ export function useStreamPoll(streamId: string | null | undefined, canVote: bool
       if (!streamId || !current || voting || myVote != null || !isPollOpen(current)) return;
       setVoting(true);
       setProblem(null);
+      const version = ++ballotVersion.current;
+      const stillCurrent = () => version === ballotVersion.current;
       voteInPoll(streamId, current.id, option)
         .then((res) => {
-          myVotes.set(current.id, res.myVote);
+          if (!stillCurrent()) return;
+          if (viewerAddress) myVotes.set(`${viewerAddress}.${current.id}`, res.myVote);
           setMyVote(res.myVote);
           take(res.poll);
         })
         .catch((err) => {
+          if (!stillCurrent()) return;
+          const code = (err as { code?: string })?.code;
+          if (code === "POLL_DEVICE_USED") return setProblem("deviceUsed");
+          if (code === "POLL_DEVICE_REQUIRED") return setProblem("deviceRequired");
           const status = (err as { status?: number })?.status;
           if (status === 401) setProblem("signIn");
           else if (status === 400) take({ ...current, closed: true });
           else setProblem("failed");
         })
-        .finally(() => setVoting(false));
+        .finally(() => { if (stillCurrent()) setVoting(false); });
     },
-    [streamId, voting, myVote, take],
+    [streamId, voting, myVote, take, viewerAddress],
   );
 
   return { poll, myVote, vote: canVote ? vote : undefined, voting, problem };
@@ -138,11 +154,13 @@ export const PollWidget = memo(function PollWidget({ settings, box }: { settings
   const leaders = pollLeaders(poll);
   const tint = setting(settings, "accent", "#ffffff");
   const color = HEX.test(tint) ? tint : "#ffffff";
-  const canTap = interactive && open && myVote == null && !!vote && !voting;
+  const canTap = interactive && open && myVote == null && !!vote && !voting && problem !== "deviceUsed";
   const row = box.height / (poll.options.length + 2);
 
   const foot =
-    problem === "signIn"
+    problem === "deviceUsed" ? t("liveOverlay.poll.deviceUsed")
+      : problem === "deviceRequired" ? t("liveOverlay.poll.deviceRequired")
+      : problem === "signIn"
       ? t("liveOverlay.poll.signIn")
       : problem === "failed"
         ? t("liveOverlay.poll.failed")
