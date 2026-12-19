@@ -102,6 +102,7 @@ import PermissionModalProvider from "./components/ui/PermissionModal";
 import UpdateGate from "./components/UpdateGate";
 import MessageReportHost from "./components/common/MessageReportHost";
 import TranslateToHost from "./components/DM/TranslateToHost";
+import EnsCardHost from "./components/common/EnsCardHost";
 import MaintenanceGate from './components/MaintenanceGate';
 import DimLightsOverlay from "./components/ui/DimLightsOverlay";
 import TapReactionLayer from "./components/Home/TapReactionLayer";
@@ -444,6 +445,8 @@ export default function App() {
                   account draft, which reads the signed-in user. */}
               <MessageReportHost />
               <TranslateToHost />
+              {/* A .eth name tapped in any chat, DM or comment opens its card here. */}
+              <EnsCardHost />
               {/* BNB is the starting chain unless the wallet already holds Base tokens. */}
               <DefaultChainSync />
               {/* Pushes arrive in the language the app is showing. */}

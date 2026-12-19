@@ -33,3 +33,17 @@ describe('renderLinkEmojis', () => {
     expect(renderLinkEmojis('just words')).toEqual(['just words']);
   });
 });
+
+describe('renderLinkEmojis with .eth names', () => {
+  it('shows a .eth name as the name, not a link icon, and opens its card', () => {
+    const events = require('../../libs/ens-card-events');
+    const opened: string[] = [];
+    const off = events.onEnsCardOpen((name: string) => opened.push(name));
+    const { getByLabelText, queryByText } = render(<Text>{renderLinkEmojis('ask nick.eth.')}</Text>);
+    expect(queryByText(LINK_EMOJI)).toBeNull();
+    fireEvent.press(getByLabelText('nick.eth'));
+    expect(opened).toEqual(['nick.eth']);
+    expect(openInApp).not.toHaveBeenCalled();
+    off();
+  });
+});

@@ -384,7 +384,7 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // modal surfaces retain their solid fill (libs/jsx/surface.js).
   // Scroller Light pages fill like System Light's: the light variables and
   // the colour pass paint them, not Scroller's black page.
-  else if (skin && !isLight) setThemePass(skin.square, skin.material === 'glass' ? 'transparent' : canvasPageBackground(skin.page, Platform.OS), true, skin.page);
+  else if (skin && !isLight) setThemePass(skin.square, theme === 'winter' || skin.material === 'glass' ? 'transparent' : canvasPageBackground(skin.page, Platform.OS), true, skin.page);
   // Colourful: near-black page fills and page classes become midnight indigo.
   else if (themeChoice === COLOURFUL) setThemePass(false, COLOURFUL_PAGE, true);
   else setThemePass(false, null);
