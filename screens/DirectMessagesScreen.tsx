@@ -94,7 +94,6 @@ const renderPullScroll = (props: React.ComponentProps<typeof PullRefreshScrollVi
 
 // Cards sit apart; no divider lines (design B).
 const SEARCH_ACTION = { width: 28, height: 28, borderRadius: 6, alignItems: "center", justifyContent: "center" } as const;
-const WINTER_PANEL = { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: "rgba(9,26,44,0.62)" } as const;
 const LIGHT_TOOL = { backgroundColor: "rgba(0,0,0,0.08)" } as const;
 const TOOL = { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.08)" } as const;
 const TOOL_HIT = { left: 3, right: 3, top: 4, bottom: 4 } as const;
@@ -102,7 +101,7 @@ const TOOL_HIT = { left: 3, right: 3, top: 4, bottom: 4 } as const;
 const DirectMessagesInner: React.FC = () => {
   usePerfProbe("DirectMessages");
   const { t } = useTranslation();
-  const { theme, isLight } = useAppTheme();
+  const { theme, isLight, skin } = useAppTheme();
   const toolInk = isLight ? "#27272A" : "#D4D4D8";
   const titleIconUrl = themeIconUrl(theme, 'messages');
   const searchField = useSearchFieldMaterial();
@@ -965,12 +964,12 @@ const DirectMessagesInner: React.FC = () => {
       style={{ flex: 1 }}
     >
       <View className="flex-1 bg-theme-neutrals-900">
-        {/* Winter: the inbox sits on the same smoked panel as Winter's posts. */}
-        {theme === "winter" ? <View testID="dm-winter-panel" pointerEvents="none" style={WINTER_PANEL} /> : null}
         {/* The clean list (2026-11-24): a big title with the menu and new chat
             next to it, the search field always there under it, then the tabs
             on their own row with the underline. */}
-        <View testID="dm-top-row" style={{ paddingTop: 4 }}>
+        <View testID="dm-top-row" style={theme === "winter" && skin
+          ? [skin.card, { paddingVertical: 6, marginHorizontal: chatSpacing.inset, marginTop: 4 }]
+          : { paddingTop: 4 }}>
           <View testID="dm-title-row" style={{ flexDirection: "row", alignItems: "center", height: 48, paddingLeft: 16, paddingRight: 12, gap: 6 }}>
             {titleIconUrl ? (
               <Image source={{ uri: titleIconUrl }} style={{ width: 32, height: 32, marginRight: 4, flexShrink: 0 }} contentFit="contain" cachePolicy="disk" accessible={false} />
