@@ -1,4 +1,5 @@
 import { ReactionGlyph, RollingCount, useReactionHost } from "../ChatReactions/ReactionArrival";
+import { CHAT_BUBBLE_HEX, PUBLIC_CHAT_BUBBLE_ID, useChatBubbleColor } from "../../libs/chat-bubble-color";
 import { formatClockTime } from "../../libs/date.util";
 import { useAppPrefs, useChatTextScale } from "../../hooks/useAppPrefs";
 import { Haptics } from "../../libs/haptics";
@@ -185,8 +186,12 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
   // Both sides can be empty — a signed-out reader has no address, and a
   // message can arrive with no author — and empty must not match empty.
   const isMe = !!myAddress && message.senderAddress?.toLowerCase() === myAddress;
-  // Settings → Appearance: your own lines on a bubble, like private chats.
-  const ownBubble = useAppPrefs().chatOwnBubble && isMe;
+  // Your own lines on a bubble: Settings → Appearance, or a bubble colour you
+  // picked (this chat's, else the one for every chat in Messages) paints it.
+  const bubbleColor = useChatBubbleColor(isMe ? PUBLIC_CHAT_BUBBLE_ID : null);
+  const bubbleHex = bubbleColor ? CHAT_BUBBLE_HEX[bubbleColor] : null;
+  const ownBubblePref = useAppPrefs().chatOwnBubble;
+  const ownBubble = isMe && (ownBubblePref || !!bubbleHex);
   const isSystem = message.messageType === "system";
   // The @assistant bot posts as a real account, so its reply arrives here like
   // any other message — it just gets an AI tag instead of a holder badge.
@@ -309,7 +314,10 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
           pointerEvents="none"
           style={{
             position: "absolute", top: 2, bottom: 2, left: FRAME_INSET, right: FRAME_INSET, borderRadius: 18,
-            borderWidth: 1, borderColor: "rgba(244,244,245,0.10)", backgroundColor: "rgba(244,244,245,0.08)",
+            borderWidth: 1,
+            // A tint of the picked colour, so the theme's own text stays readable on light and dark.
+            borderColor: bubbleHex ? `${bubbleHex}99` : "rgba(244,244,245,0.10)",
+            backgroundColor: bubbleHex ? `${bubbleHex}4D` : "rgba(244,244,245,0.08)",
           }}
         />
       ) : null}
