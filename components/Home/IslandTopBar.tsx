@@ -10,7 +10,6 @@ import DockLogoTarget from "../common/DockLogoTarget";
 import Avatar from "../common/Avatar";
 import Icon, { type IconName } from "../ui/Icon";
 import NotificationBell from "../common/NotificationBell";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { XmasHat, useChristmasDecor } from "../Christmas/XmasDecor";
 import NavPillSurface, { NAV_PILL_RADIUS, NAV_PILL_SHADOW } from "../ui/NavPillSurface";
 import { ScreenNames } from "../../navigation/ScreenNames";
@@ -122,11 +121,11 @@ export const IslandCapsule = memo(function IslandCapsule({
           </Pressable>
           <Pressable onPress={onBellPress} style={styles.action} accessibilityRole="button"
             accessibilityLabel={unread > 0 ? t("common.notificationsUnread", { unread }) : t("nav.notifications")}>
-            <Ionicons name="notifications-outline" size={23} color="#fff" />
+            <Icon name="Bell" size={23} color="#fff" />
             {unread > 0 && <View style={styles.unreadDot} />}
           </Pressable>
           <Pressable onPress={() => navigation.navigate(ScreenNames.Explore)} style={styles.action} accessibilityRole="button" accessibilityLabel={t("common.search")}>
-            <Ionicons name="search-outline" size={23} color="#fff" />
+            <Icon name="Search" size={23} color="#fff" />
           </Pressable>
         </View>
         <ScrollView ref={rail} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.topics}>

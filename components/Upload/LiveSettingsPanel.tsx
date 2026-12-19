@@ -10,7 +10,7 @@ import { DhbCoin } from "../common/DhbCoin";
 import { useTranslation } from "react-i18next";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, TextInput, TouchableOpacity } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import MediaActionIcon from "../ui/MediaActionIcon";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -185,7 +185,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
     <View className="border-t border-theme-neutrals-700 mx-4 pt-2 pb-1">
       <View className="flex-row items-center justify-between py-3">
         <View className="flex-row items-center">
-          <Ionicons name="chatbubble-outline" size={20} color="#fff" />
+          <MediaActionIcon name="chatbubble-outline" size={20} color="#fff" />
           <Text className="text-white text-sm ml-3">{t("live.liveChat")}</Text>
         </View>
         <CustomSwitch
@@ -196,7 +196,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
 
       <View className="flex-row items-center justify-between py-3">
         <View className="flex-row items-center flex-1 pr-3">
-          <Ionicons name="people-outline" size={20} color="#fff" />
+          <MediaActionIcon name="people-outline" size={20} color="#fff" />
           <View className="ml-3 flex-1">
             <Text className="text-white text-sm">{t("live.bigEvent")}</Text>
             <Text className="text-theme-neutrals-400 text-xs mt-0.5">
@@ -212,7 +212,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
 
       <View className="flex-row items-center justify-between py-3">
         <View className="flex-row items-center">
-          <Ionicons name="calendar-outline" size={20} color="#fff" />
+          <MediaActionIcon name="calendar-outline" size={20} color="#fff" />
           <Text className="text-white text-sm ml-3">{t("upload.schedule")}</Text>
         </View>
         <CustomSwitch
@@ -237,9 +237,9 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
             accessibilityRole="button"
             className="flex-row items-center mb-3 h-11 px-3 rounded-xl bg-theme-neutrals-900 border border-theme-neutrals-700"
           >
-            <Ionicons name="calendar" size={16} color="#fff" />
+            <MediaActionIcon name="calendar" size={16} color="#fff" />
             <Text className="text-white text-sm ml-2 flex-1">{formattedDate}</Text>
-            <Ionicons name="chevron-forward" size={16} color="#fff" />
+            <MediaActionIcon name="chevron-forward" size={16} color="#fff" />
           </TouchableOpacity>
           <ScheduleSheet
             visible={showDatePicker}
@@ -270,7 +270,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
         className="flex-row items-center justify-between py-3"
       >
         <View className="flex-row items-center">
-          <Ionicons name="diamond-outline" size={20} color="#fff" />
+          <MediaActionIcon name="diamond-outline" size={20} color="#fff" />
           <Text className="text-white text-sm ml-3">{t("live.minTip")}</Text>
         </View>
         <Text className="text-theme-neutrals-400 text-sm">

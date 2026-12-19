@@ -3,7 +3,7 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 import ProfileReveal from "./ProfileReveal";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { formatCount } from "../../libs/format-count";
 
 export const ProfilePins = React.createContext<React.ReactNode>(null);
@@ -53,7 +53,9 @@ export default function MediaProfileSummary(props: Props) {
   const more = (
     <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={toggle} style={styles.more}>
       <Text style={styles.caption}>{expanded ? t("copy.4fdd3b6201a2", { defaultValue: "less" }) : t("copy.187897ce0afc", { defaultValue: "more" })}</Text>
-      <Ionicons name={expanded ? "chevron-up" : "chevron-down"} color="#aaa" size={14} />
+      <View style={{ transform: [{ rotate: expanded ? "-90deg" : "90deg" }] }}>
+        <Icon name="ChevronRight" color="#aaa" size={14} />
+      </View>
     </Pressable>
   );
   return (
