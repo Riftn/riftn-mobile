@@ -11,7 +11,7 @@
  */
 
 import { usePlaybackWait } from '../../hooks/usePlaybackWait';
-import React, { memo, useContext, useEffect, useState, useSyncExternalStore } from "react";
+import React, { memo, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useFeedPlaybackAllowed, useCallInProgress, visualActivity } from "../../libs/visualActivity";
 import { replayDisplayAspect, videoQuarterTurn } from "../../libs/video-display-aspect";
 import { Platform, View, StyleSheet, Text, Pressable } from "react-native";
@@ -35,6 +35,8 @@ interface Props {
   replay?: boolean;
   /** Visible, unlocked replay with no cached video dimensions. */
   measureCover?: boolean;
+  /** The room said the broadcast is over; the card moves to its replay state. */
+  onEnded?: () => void;
   /** Only supplied for an on-air stream viewed by someone other than its host. */
   streamId?: string;
   streamStatus?: string;
@@ -240,7 +242,7 @@ function useScreenFocused(): boolean {
   return focused;
 }
 
-function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, streamId, streamStatus, isOwner, paused, onViewerCount, onStreamAspect, replay, measureCover }: Props) {
+function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, streamId, streamStatus, isOwner, paused, onViewerCount, onStreamAspect, replay, measureCover, onEnded }: Props) {
   const { t } = useTranslation();
   const poster = usablePoster(thumbnail);
   // A viewability tick can hand this slot to a card passing through a fling.
@@ -260,6 +262,9 @@ function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, stre
   }, [readCover, url, onStreamAspect]);
   const [failedPoster, setFailedPoster] = useState<string | undefined>();
   const ended = useLiveEnded(streamId);
+  const onEndedRef = useRef(onEnded);
+  onEndedRef.current = onEnded;
+  useEffect(() => { if (ended) onEndedRef.current?.(); }, [ended]);
   return (
     <View style={StyleSheet.absoluteFill}>
       {poster && poster !== failedPoster ? (

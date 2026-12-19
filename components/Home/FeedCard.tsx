@@ -107,7 +107,8 @@ import { cdnImage, cdnImageSource } from "../../libs/cdnImage";
 import { FEED_BENTO_RADIUS } from "../../libs/feed-image-layout";
 import { hlsUrlFor, isBigEvent, liveThumbnailFor } from "../../libs/live-ingest";
 import { markBigEventLive } from "../../libs/sharedLivePlayer";
-import { extractReplayUrl, replayDurationSec } from "../../libs/live-replay";
+import { replayDurationSec } from "../../libs/live-replay";
+import { replayLabel, useLiveReplay } from "../../hooks/useLiveReplay";
 import GlassTipSheet from "../Tip/GlassTipSheet";
 import { useSentTipTotal } from "../../hooks/useSentTipTotal";
 import PPVSheet from "../PPV/PPVSheet";
@@ -867,8 +868,12 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // this check was written in lower — so `isCurrentlyLive` was false even for a
   // stream that was running.
   const rawStatus: string | undefined = stream?.status || (item as any).status;
-  const status = rawStatus ? rawStatus.toUpperCase() : undefined;
-  const isCurrentlyLive = isStreamLive(stream, status === "LIVE" || status === "PAUSED");
+  // The room can end a broadcast while its card is on screen; the post the
+  // card holds still says LIVE until the feed refetches.
+  const [endedInPlace, setEndedInPlace] = useKeyedState(postKey, false);
+  const onLiveEnded = useCallback(() => setEndedInPlace(true), [setEndedInPlace]);
+  const status = endedInPlace ? "ENDED" : rawStatus ? rawStatus.toUpperCase() : undefined;
+  const isCurrentlyLive = !endedInPlace && isStreamLive(stream, status === "LIVE" || status === "PAUSED");
   const liveReactionStreamId = isLive ? stream?._id || stream?.streamId || stream?.id : undefined;
   // The core namespace specifically: the shared flag is also true when only
   // the DM socket is up, which would send the reaction nowhere. Read at tap
@@ -897,10 +902,16 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // reports ready, and the HLS ladder above is dead the moment ingest stops.
   // So a past live plays its replay in the card where a running one plays its
   // stream — otherwise every ended stream is a poster with nothing behind it.
-  const replayUrl = useMemo(
-    () => (isLive ? extractReplayUrl(stream) : undefined),
-    [isLive, stream],
-  );
+  // The capture lands minutes after the end. Until then the card says so,
+  // then swaps the replay in place. See hooks/useLiveReplay.
+  const replay = useLiveReplay({
+    tokenId: isLive ? tokenId : undefined,
+    stream,
+    ended: isLive && !isCurrentlyLive,
+    liveUrls: [livePreviewUrl ?? undefined, (stream as any)?.playbackUrl],
+  });
+  const replayUrl = replay?.phase === "ready" ? replay.url : undefined;
+  const replayStateLabel = replayLabel(replay?.phase, t);
   const replayKey = !isCurrentlyLive && replayUrl ? replayUrl : undefined;
   const livePlayableUrl = isCurrentlyLive ? livePreviewUrl : replayUrl || null;
   const posterAspect = useMediaAspect(replayKey && hasThumb ? thumbnail : undefined, replayKey, THIN_MIN_RATIO);
@@ -2344,6 +2355,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           active={isVisible && isAutoplayActive && !livePaused}
           label={liveFallbackLabel}
           onPress={handleLivePicturePress}
+          onEnded={isCurrentlyLive ? onLiveEnded : undefined}
         />
       ) : hasThumb ? (
         <SmartImage
@@ -2371,7 +2383,16 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             numberOfLines={2}
             style={{ color: "#8B8D90", fontSize: 12, marginTop: 8, textAlign: "center" }}
           >
-            {liveFallbackLabel}
+            {replayStateLabel ?? liveFallbackLabel}
+          </Text>
+        </View>
+      )}
+      {/* An ended stream with a cover but no replay yet says where the replay
+          stands instead of looking like a broken player. */}
+      {!livePlayableUrl && hasThumb && !!replayStateLabel && (
+        <View pointerEvents="none" accessibilityLabel={replayStateLabel} style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}>
+          <Text style={{ color: "#FFFFFF", backgroundColor: "rgba(0,0,0,0.75)", borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10, fontSize: 14 }}>
+            {replayStateLabel}
           </Text>
         </View>
       )}
