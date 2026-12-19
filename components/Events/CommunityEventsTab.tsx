@@ -10,6 +10,7 @@ import { ShareLinks } from "../../navigation/linking.config";
 import { upcomingCalendar } from "../../libs/community-calendar";
 import { sessionLabels } from "../../libs/community-sessions";
 import { toastError, toastSuccess } from "../../libs/toast";
+import { formatCount } from "../../libs/format-count";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
@@ -46,7 +47,7 @@ export default function CommunityEventsTab({ communityId, canCreate, listHeader,
     queryFn: () => getCommunityEvents(communityId),
   });
 
-  const exportable = useMemo(() => allowExport && events.length > 1
+  const exportable = useMemo(() => allowExport && events.length > 0
     ? upcomingCalendar(events, communityId, id => ShareLinks.event(id)) : null, [allowExport, communityId, events]);
   const download = async () => {
     if (saving || !allowExport) return;
@@ -111,10 +112,10 @@ export default function CommunityEventsTab({ communityId, canCreate, listHeader,
         ListHeaderComponent={
           <>
             {listHeader}
-            {exportable && exportable.count > 1 && (
+            {exportable && (
               <Pressable style={styles.create} onPress={download} disabled={saving}
                 accessibilityRole="button" accessibilityState={{ busy: saving }}>
-                <Text style={{ ...styles.createText, flexShrink: 1 }}>{labels.download} · {exportable.count}</Text>
+                <Text style={{ ...styles.createText, flexShrink: 1 }}>{labels.download} · {formatCount(exportable.count)}</Text>
               </Pressable>
             )}
             {canCreate && (

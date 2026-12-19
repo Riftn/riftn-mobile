@@ -3,9 +3,9 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-
 import { tools, saveKinds, CHAT_LIMIT } from "../../libs/community-tools";
 import { useCommunityTools, type ChatToolsProps } from "../../libs/use-community-tools";
 
-function Action({ label, perform, disabled = false }: { label: string; perform: () => void; disabled?: boolean }) {
+function Action({ label, perform, disabled = false, hint }: { label: string; perform: () => void; disabled?: boolean; hint?: string }) {
   return (
-    <Pressable accessibilityRole="button" disabled={disabled} onPress={perform}
+    <Pressable accessibilityRole="button" accessibilityLabel={hint || label} disabled={disabled} onPress={perform}
       style={({ pressed }) => [styles.button, (pressed || disabled) && styles.dim]}>
       <Text style={styles.label}>{label}</Text>
     </Pressable>
@@ -57,7 +57,8 @@ export default function CommunityChatTools(props: ChatToolsProps) {
           {action.canInvite && (
             <View style={styles.row}>
               <Text style={styles.label}>{action.session.invite}</Text>
-              {[5, 15, 25].map(minutes => <Action key={minutes} label={minutes + "′"} perform={() => action.invite(minutes)} />)}
+              {[5, 15, 25].map(minutes => <Action key={minutes} label={minutes + "′"}
+                hint={action.session.invite + " " + minutes + "′"} perform={() => action.invite(minutes)} />)}
             </View>
           )}
           <Text style={styles.hint}>{copy.local} · {action.lines.length}/50</Text>
