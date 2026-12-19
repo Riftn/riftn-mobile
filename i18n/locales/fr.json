@@ -8009,8 +8009,6 @@
     "image": "Envoi d'une image"
   },
   "liveChat": {
-    "fullChat": "Chat complet",
-    "closeFullChat": "Fermer",
     "attachFile": "Vidéo, audio ou document",
     "playAttachment": "Lire la pièce jointe",
     "fileFailed": "Impossible d’envoyer cette pièce jointe.",
