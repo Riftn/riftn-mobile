@@ -12,9 +12,18 @@ it('matches the Winter sample and keeps a dark page under frosted controls', () 
   expect(skin.page).toBe(winterSwatch.page);
   expect(skin.tabIcon).toBe(palette.mutedForeground);
   expect(skin.barIconActive).toBe(palette.foreground);
-  // Cards are as solid as on the other canvas themes; the tab pill stays frosted.
-  expect(skin.card.backgroundColor).toMatch(/,0\.7\)$/);
+  expect(skin.card.backgroundColor).toBe(skin.pillTint);
   expect(skin.pillTint).toMatch(/,0\.45\)$/);
+});
+
+it('uses the post surface for chat without a second layer over the inbox', () => {
+  const source = (path: string) => readFileSync(resolve(__dirname, '../..', path), 'utf8');
+  for (const path of ['components/Home/FeedCard.tsx', 'screens/ChatScreen.tsx', 'screens/DirectMessagesScreen.tsx']) {
+    expect(source(path)).toContain('skin.card');
+    expect(source(path)).not.toContain('WINTER_PANEL');
+  }
+  expect(source('components/DM/ChatCard.tsx')).toContain('theme === "winter" && skin?.card');
+  expect(source('screens/DirectMessagesScreen.tsx')).not.toContain('dm-winter-panel');
 });
 
 it('ships separate full-size Winter views and a small picker image for offline use', () => {
