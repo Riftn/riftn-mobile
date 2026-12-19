@@ -68,3 +68,16 @@ describe("gift tiers", () => {
     }
   });
 });
+
+describe("live gift sheet shows the ladder", () => {
+  const fs = require("fs");
+  const path = require("path");
+  const read = (p: string) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
+
+  it("the Tokens gift sheet on a live opens with one tile per celebration", () => {
+    expect(read("components/VideoPlayer/LiveStreamPlayer.tsx")).toMatch(/<GlassTipSheet[\s\S]{0,600}\bgiftTiers\b/);
+    const sheet = read("components/Tip/GlassTipSheet.tsx");
+    expect(sheet).toMatch(/GIFT_LADDER\.map/);
+    expect(sheet).toMatch(/tier\.emoji/);
+  });
+});

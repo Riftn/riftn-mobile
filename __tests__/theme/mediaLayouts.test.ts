@@ -76,9 +76,22 @@ it("keeps the secondary header, drawer and tab indicator out of the glass theme"
   const header = source("components/page/PillHeader.tsx");
   expect(header).toContain('const media = theme === "scroller" || theme === "immersive"');
   expect(header).toContain('!media && <><FeedPillSurface />');
-  expect(header).toContain('iconUrl && !media');
+  expect(header).toContain(') : iconUrl ? (');
+  expect(header).not.toContain('iconUrl && !media');
   expect(header).toContain('!media && <LinearGradient');
   expect(source("components/ui/FeedPillSurface.tsx")).toContain("bottom: 0, left: 8, right: 8, height: 2");
+});
+
+it("uses the custom artwork in the fixed tabs, toolbar and profile controls", () => {
+  const bar = source("navigation/FloatingBottomTabBar.tsx");
+  expect(bar).toContain('<Icon name={glyph}');
+  for (const name of ["House", "Shorts", "Search", "MessageEnvelope", "User", "Plus"]) {
+    expect(bar).toContain('"' + name + '"');
+  }
+  expect(bar).not.toContain("Ionicons");
+  expect(source("components/Home/IslandTopBar.tsx")).toContain('<Icon name="Bell"');
+  expect(source("components/Profile/ScrollerMenuButton.tsx")).toContain('<Icon name="Menu"');
+  expect(source("components/Profile/MediaProfileSummary.tsx")).toContain('<Icon name="ChevronRight"');
 });
 
 it("reserves the action column and keeps the Immersive landing feed video first", () => {

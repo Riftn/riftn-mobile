@@ -8863,6 +8863,8 @@
     "image": "Bir resim gönderildi"
   },
   "liveChat": {
+    "fullChat": "Tüm sohbet",
+    "closeFullChat": "Kapat",
     "attachFile": "Video, ses veya belge",
     "playAttachment": "Eki oynat",
     "fileFailed": "Bu ek yüklenemedi.",

@@ -13,7 +13,7 @@ import { AppState, Animated, Easing, Text, TouchableOpacity, View } from "react-
 import { useTranslation } from "react-i18next";
 import { NavigationContext } from "@react-navigation/native";
 import { createAudioPlayer, type AudioPlayer } from "expo-audio";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import MediaActionIcon from "../ui/MediaActionIcon";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useKitColors } from "../page/PageKit";
 import { KeepDark } from "../../libs/jsx/tone";
@@ -238,12 +238,12 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
         style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 12, paddingRight: 6, paddingVertical: 6 }}
       >
         {/* Compact at rest: just the name and a small play button. */}
-        <Ionicons name="musical-notes" size={13} color={c.ink2} />
+        <MediaActionIcon name="musical-notes" size={13} color={c.ink2} />
         {/* A long name ends in "…" before the play button. */}
         <Text style={{ flexShrink: 1, minWidth: 0, color: c.ink, fontSize: 13.5, fontWeight: "600" }} numberOfLines={1} ellipsizeMode="tail">{song.title}</Text>
         {playing ? <Bars color={c.ink} /> : null}
         <View style={{ width: 26, height: 26, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: playing ? c.activeBg : c.square }}>
-          <Ionicons name={playing ? "pause" : "play"} size={12} color={playing ? c.activeInk : c.ink} />
+          <MediaActionIcon name={playing ? "pause" : "play"} size={12} color={playing ? c.activeInk : c.ink} />
         </View>
       </TouchableOpacity>
     </View>

@@ -96,6 +96,10 @@ import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD } from "../../config/stor
 import RiftTipCreditSheet from "./RiftTipCreditSheet";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
 import { usePersonName } from "../../hooks/usePersonName";
+import { GIFT_TIERS } from "../../config/gift-tiers";
+
+/** The live gift ladder, cheapest first: what each amount plays on stream. */
+const GIFT_LADDER = [...GIFT_TIERS].sort((a, b) => a.min - b.min);
 
 // ── Assets ───────────────────────────────────────────────────────────────────
 const DEHUB_COIN = require("../../assets/web-icons/dehub-coin.png");
@@ -150,6 +154,11 @@ export interface GlassTipSheetProps {
    */
   lockedAmount?: number;
   /**
+   * A gift on a live: the quick amounts become the gift ladder, one tile per
+   * celebration with its icon, so the viewer sees what each amount plays.
+   */
+  giftTiers?: boolean;
+  /**
    * `txHash` is present on the EVM (DHB) path only. The Solana path submits
    * through the backend and does not hand a signature back, so callers that
    * need a hash — the TV approval flow — must stay on DHB.
@@ -197,6 +206,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   paymentChainId,
   commentId,
   lockedAmount,
+  giftTiers = false,
   onSuccess,
 }) => {
   const insets = useSafeAreaInsets();
@@ -839,14 +849,54 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                   </View>
                 ) : null}
 
+                {/* A live gift picks from the celebration ladder. */}
+                {giftTiers && !isSolanaTip && !isLocked && (
+                <>
+                <Text style={styles.sectionLabel}>
+                  {t("liveGift.pickTier", "Pick a celebration")}
+                </Text>
+                <View style={styles.tierGrid}>
+                  {GIFT_LADDER.map((tier) => {
+                    const isSelected = selectedPreset === tier.min;
+                    return (
+                      <TouchableOpacity
+                        key={tier.key}
+                        testID={`gift-tier-${tier.key}`}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: isSelected }}
+                        activeOpacity={0.7}
+                        onPress={() => handlePresetPress(tier.min)}
+                        style={[styles.tierTile, isSelected && styles.presetChipActive]}
+                      >
+                        <View style={styles.tierIcon}>
+                          <Text style={styles.tierEmoji}>{tier.emoji}</Text>
+                        </View>
+                        <View style={styles.tierText}>
+                          <Text style={styles.tierName} numberOfLines={1}>
+                            {t(`liveGift.tier.${tier.key}`, { defaultValue: tier.name }) as string}
+                          </Text>
+                          <View style={styles.tierPrice}>
+                            <Text style={[styles.tierAmount, isSelected && styles.presetTextActive]}>
+                              {formatPreset(tier.min)}
+                            </Text>
+                            <Image source={coinImage} style={styles.tierCoin} resizeMode="contain" />
+                          </View>
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+                </>
+                )}
+
                 {/* Quick amounts — DHB only (SOL tips use the custom field),
                     and never when the amount is fixed by whatever raised this. */}
-                {!isSolanaTip && !isLocked && (
+                {!giftTiers && !isSolanaTip && !isLocked && (
                 <Text style={styles.sectionLabel}>
                   {t("tip.quickAmounts", "Quick amounts")}
                 </Text>
                 )}
-                {!isSolanaTip && !isLocked && (
+                {!giftTiers && !isSolanaTip && !isLocked && (
                 <View style={styles.presetsGrid}>
                   {(directToken ? DIRECT_QUICK_AMOUNTS : QUICK_AMOUNTS).map((preset) => {
                     const isSelected = selectedPreset === preset;
@@ -1205,6 +1255,59 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: 8,
     marginBottom: 16,
+  },
+  tierGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    rowGap: 8,
+    marginBottom: 16,
+  },
+  tierTile: {
+    width: "48.5%",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    padding: 8,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.1)",
+    backgroundColor: "rgba(255,255,255,0.05)",
+  },
+  tierIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.1)",
+  },
+  tierEmoji: {
+    fontSize: 18,
+    lineHeight: 24,
+  },
+  tierText: {
+    flex: 1,
+    minWidth: 0,
+  },
+  tierName: {
+    color: "#F9FBFF",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  tierPrice: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 1,
+  },
+  tierAmount: {
+    color: "#8B8D90",
+    fontSize: 11,
+  },
+  tierCoin: {
+    width: 11,
+    height: 11,
   },
   presetChip: {
     flexDirection: "row",
