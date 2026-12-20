@@ -4,12 +4,16 @@ import { View, Text, TextInput, Keyboard } from "react-native";
 import { AuthButton, AuthField, AuthTextButton, authText } from "./AuthControls";
 import { useTranslation } from "react-i18next";
 
-function loginCodeDigits(value: string) {
-  return value
+function loginCodeDigits(value: string, previous = "") {
+  const digits = value
     .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
     .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
-    .replace(/\D/g, "")
-    .slice(0, 6);
+    .replace(/\D/g, "");
+  // Android reports the whole field when a complete code is pasted at the end.
+  if (previous && digits.startsWith(previous) && digits.length === previous.length + 6) {
+    return digits.slice(previous.length);
+  }
+  return digits.slice(0, 6);
 }
 
 interface EmailCodeEntryProps {
@@ -21,6 +25,7 @@ interface EmailCodeEntryProps {
   resendAt?: number;
   /** Changes only when a replacement code was actually sent. */
   codeRevision?: number;
+  replaceOnPaste?: boolean;
   /** A plain note under the field, e.g. "we already sent a code". */
   notice?: string | null;
   loading?: boolean;
@@ -35,6 +40,7 @@ const EmailCodeEntry: React.FC<EmailCodeEntryProps> = ({
   onResend,
   resendAt = 0,
   codeRevision = 0,
+  replaceOnPaste = false,
   notice,
   loading,
   disabled,
@@ -84,7 +90,7 @@ const EmailCodeEntry: React.FC<EmailCodeEntryProps> = ({
           ref={inputRef}
           icon="key"
           value={code}
-          onChangeText={(value) => setCode(loginCodeDigits(value))}
+          onChangeText={(value) => setCode(loginCodeDigits(value, replaceOnPaste ? code : ""))}
           placeholder={t("auth.sixDigitCode")}
           accessibilityLabel={t("auth.verificationCode")}
           editable={!loading && !disabled}

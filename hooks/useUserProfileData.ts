@@ -6,6 +6,7 @@ import { getAccount, followUser, unfollowUser, removeFollower } from "../service
 import { blockUser, unblockUser } from "../services/block.service";
 import {
   getAvatarUrl,
+  persistableAvatar,
   getCoverUrl,
   getBadgeName,
   getBadgeUrl,
@@ -148,7 +149,7 @@ export const prefetchUserProfile = (who?: string | null, identity?: ProfileIdent
   const key = id.toLowerCase();
   if (identity && (identity.displayName || identity.avatarUrl || identity.badgeImage)) {
     identitySeeds.delete(key);
-    identitySeeds.set(key, identity);
+    identitySeeds.set(key, { ...identity, avatarUrl: persistableAvatar(identity.avatarUrl) ?? undefined });
     if (identitySeeds.size > IDENTITY_SEED_LIMIT) {
       const oldest = identitySeeds.keys().next().value;
       if (oldest !== undefined) identitySeeds.delete(oldest);

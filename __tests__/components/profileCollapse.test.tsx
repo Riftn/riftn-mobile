@@ -8,7 +8,8 @@ jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../../components/ScreenHeader', () => 'Back');
 let mockTheme = 'system';
-jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ skin: null, theme: mockTheme }) }));
+let mockLight = false;
+jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ skin: null, theme: mockTheme, isLight: mockLight }) }));
 let mockReaction: (() => void) | undefined;
 jest.mock('react-native-reanimated', () => ({
   __esModule: true, default: { View: 'AnimatedView' },
@@ -47,4 +48,25 @@ it('shows only a floating Back until the tabs pin, with no compact name or Follo
   act(() => { props.tabsPinned.value = true; mockReaction?.(); });
   expect(tree.toJSON()).toMatchObject({ props: { pointerEvents: 'none', accessibilityElementsHidden: true } });
   act(() => tree.unmount());
+});
+
+it.each([
+  [true, 'rgba(10,10,12,0.55)'],
+  [false, 'rgba(0,0,0,0.22)'],
+] as const)('uses the Scroller profile cover scrim for isLight=%s', (light, fill) => {
+  mockTheme = 'scroller';
+  mockLight = light;
+  const position = { value: 0 } as any;
+  let tree!: ReturnType<typeof create>;
+  try {
+    act(() => { tree = create(<CollapsingProfileHeader scrollY={position} tabsPinned={{ value: false } as any}
+      identityBottom={position} actionsBottom={position} />); });
+    const scrim = tree.root.findByType('Back' as any).parent!.findByProps({ pointerEvents: 'none' });
+    const style = Object.assign({}, ...scrim.props.style);
+    expect(style).toMatchObject({ backgroundColor: fill, borderRadius: 18, borderWidth: 0 });
+  } finally {
+    mockTheme = 'system';
+    mockLight = false;
+    act(() => tree?.unmount());
+  }
 });

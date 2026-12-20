@@ -966,6 +966,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
                 <EmailCodeEntry
                   codeRevision={codeRevision}
                   email={pendingEmail}
+                  replaceOnPaste
                   onSubmit={handleEmailCodeSubmit}
                   onBack={() => { setInlineError(null); setAuthStep("main"); }}
                   onResend={handleResendEmailCode}

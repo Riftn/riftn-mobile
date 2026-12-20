@@ -40,7 +40,7 @@ jest.mock('../../services/nft.service', () => ({ getPostLikers: async () => ({
   reactionCounts: { like: 3 }, pagination: { hasMore: false },
 }) }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
-jest.mock('../../components/common/Avatar', () => 'Avatar');
+jest.mock('../../components/common/SocialAvatar', () => 'Avatar');
 jest.mock('../../components/common/SmartImage', () => 'Image');
 jest.mock('../../components/common/BadgeArtwork', () => 'Image');
 jest.mock('../../libs/misc', () => ({ getAvatarUrl: () => '', getBadgeUrlFor: () => 1 }));

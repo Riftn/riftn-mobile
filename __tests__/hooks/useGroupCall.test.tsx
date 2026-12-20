@@ -10,7 +10,7 @@ let mockPresence: Record<string, unknown[]> = {};
 let mockWallet = '0xabcdef0123456789abcdef0123456789abcdef01';
 jest.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: { walletAddress: mockWallet } }) }));
 jest.mock('../../libs/call-ringtone', () => ({ startCallRingtone: jest.fn(), stopCallRingtone: jest.fn() }));
-jest.mock('../../libs/call-ringback', () => ({ ringbackWav: jest.fn(), playRingback: jest.fn(() => () => undefined) }));
+jest.mock('../../libs/call-ringback', () => ({ ringbackUri: jest.fn(async () => "file://ring.wav"), playRingback: jest.fn(() => () => undefined) }));
 jest.mock('../../libs/logger', () => ({ createLogger: () => ({ warn: jest.fn(), error: jest.fn() }) }));
 jest.mock('../../libs/api.client', () => ({ apiClient: { post: (...args: unknown[]) => mockPush(...args) } }));
 jest.mock('../../libs/wallet-session', () => ({ ensureWalletSession: (...args: unknown[]) => mockWalletSession(...args) }));

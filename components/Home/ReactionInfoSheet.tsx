@@ -46,7 +46,7 @@ import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
-import Avatar from "../common/Avatar";
+import SocialAvatar from "../common/SocialAvatar";
 import SmartImage from "../common/SmartImage";
 import { useTranslation } from "react-i18next";
 import { engagementWeight, formatEngagementWeight } from "../../libs/engagement-weight";
@@ -90,7 +90,7 @@ const PersonRow: React.FC<{ item: LikerUser; onPress: (address: string) => void 
         onPress={handlePress}
         style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 10 }}
       >
-        <Avatar uri={getAvatarUrl(item.avatarImageUrl)} size={38} name={displayName} />
+        <SocialAvatar address={item.address} uri={getAvatarUrl(item.avatarImageUrl)} size={38} name={displayName} />
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={{ color: "#F9FBFF", fontWeight: "600", fontSize: 14 }} numberOfLines={1}>
             {displayName}

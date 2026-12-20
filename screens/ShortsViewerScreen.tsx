@@ -208,7 +208,7 @@ import { followUser } from "../services/user.service";
 import { useKidsModeLock } from "../hooks/useKidsModeLock";
 import WarningShortSlide from "../components/Shorts/WarningShortSlide";
 import { profileFeedParams } from "../libs/profileFeedOrigin";
-import { canOpenPostVideoViewer } from "../navigation/postVideoViewerParams";
+import { canOpenPostVideoViewer, canRevealMatureVideo } from "../navigation/postVideoViewerParams";
 import type { UnifiedFeedItem } from "../services/feed.unified.service";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -514,6 +514,7 @@ interface ShortItemProps {
   preferSide: boolean;
   scrollerActions?: React.Ref<ScrollerActions>;
   item: UnifiedFeedItem;
+  matureRevealed: boolean;
   /** Lets the pager start this short silently while it is dragged in. */
   registerPeek?: (key: string, peek: ShortPeek | null) => void;
   thumbnailOverride?: string;
@@ -583,7 +584,7 @@ interface ShortItemProps {
 /** A playToEnd this soon after a short comes up belongs to the player's previous owner. */
 const STALE_END_MS = 1500;
 
-const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, onToggleSound, volume, playbackRate, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onSave, toolsVisible, onRevealTools, onFeedMenu, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
+const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, onToggleSound, volume, playbackRate, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onSave, toolsVisible, onRevealTools, onFeedMenu, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
   // A hold or pinch stops the pager. If this short goes (swiped past, the list
   // rebuilt) while one is still down, its "let go" never comes, so the pager
   // is freed as it leaves instead of staying stuck until the viewer closes.
@@ -610,7 +611,7 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
   const tokenId = item.tokenId ?? item.id;
   // Profile reel: a post that is not a video or a photo (text, comic, article,
   // a paid post) is a still slide; nothing plays under it.
-  const reelStill = useMemo(() => reelStillOf(item as any), [item]);
+  const reelStill = useMemo(() => matureRevealed ? null : reelStillOf(item), [item, matureRevealed]);
   const photoMedia = useMemo(() => (reelStill ? undefined : shortsPhotoMedia(item, true)), [item, reelStill]);
   const noVideo = !!photoMedia || !!reelStill;
   // Photo slides sit on a plain theme backdrop: white in System Light, black otherwise.
@@ -4529,6 +4530,8 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
 
   // Warned clips wait behind their warning until the person opens it; one
   // already opened on a card plays straight away.
+  const [revealedMature, setRevealedMature] = useState<UnifiedFeedItem | null>(null);
+  useEffect(() => { if (kidsMode) setRevealedMature(null); }, [kidsMode]);
   const [revealedWarnings, setRevealedWarnings] = useState<ReadonlySet<string>>(() => new Set());
   const revealWarning = useCallback((id: string) => {
     markContentWarningSeen(id);
@@ -4560,14 +4563,21 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
         }
         return <LiveShortSlide onFeedMenu={home?.openMenu} slide={item} isActive={active} height={containerHeight} />;
       }
-      if (item.contentRating === "mature") {
-        const postId = item.tokenId ?? item.id;
+      const postId = item.tokenId ?? item.id;
+      const canReveal = MATURE_CONTENT_ENABLED && !kidsMode && postId != null && postId !== "";
+      const inline = canReveal && canRevealMatureVideo(item) && isReelVideo(item)
+        && !hiddenOverrides[String(postId)] && !isAuthorBlocked(item.minterUser?.address || item.minter || item.owner);
+      if (item.contentRating === "mature" && (!inline || revealedMature !== item)) {
         return (
           <View className="dark-surface" style={[styles.matureSlide, { height: containerHeight }]}>
             <MatureContentGate
-              actionLabel={t("reel.openPost")}
-              canReveal={MATURE_CONTENT_ENABLED && !kidsMode && postId != null}
-              onReveal={() => navigation.navigate(ScreenNames.FeedDetail, { postId: String(postId) })}
+              actionLabel={inline ? t("contentWarning.show") : t("reel.openPost")}
+              canReveal={canReveal}
+              onReveal={() => {
+                if (!canReveal) return;
+                if (inline) setRevealedMature(item);
+                else navigation.navigate(ScreenNames.FeedDetail, { postId: String(postId) });
+              }}
             />
           </View>
         );
@@ -4592,6 +4602,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       return (
       <ShortItem
         item={item}
+        matureRevealed={inline && revealedMature === item}
         registerPeek={registerPeek}
         thumbnailOverride={index === initialIndex ? initialThumbnail : undefined}
         isActive={index === activeIndex}
@@ -4633,7 +4644,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       />
       );
     },
-    [leaveInlineRoom, toggleSound, preferSide, viewerPlaybackAllowed, home, handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, neighbourBase, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
+    [leaveInlineRoom, toggleSound, preferSide, viewerPlaybackAllowed, home, handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, neighbourBase, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, hiddenOverrides, revealedMature, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
   );
 
   const keyExtractor = useCallback(

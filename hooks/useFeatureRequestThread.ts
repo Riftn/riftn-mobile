@@ -13,6 +13,7 @@
 import { ensureAiConsent, hasAiConsent } from "../libs/ai-consent";
 import { useEffect } from "react";
 import { Image } from "react-native";
+import { socialAvatarKey } from "./useSocialAvatar";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../services/supabase";
@@ -182,6 +183,10 @@ export function useFeatureRequestThread(featureRequestId: string | null, private
         const list = byComment.get(one.comment_id);
         if (list) list.push(one);
         else byComment.set(one.comment_id, [one]);
+      }
+      // Reuse the thread's account batch when comment rows mount.
+      for (const account of accounts) {
+        queryClient.setQueryData(socialAvatarKey(account.address, viewer), account.avatarImageUrl ?? null);
       }
       const byAddress = new Map(accounts.map((account) => [account.address.toLowerCase(), account]));
 

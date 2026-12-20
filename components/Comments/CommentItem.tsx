@@ -28,6 +28,7 @@ import { formatCommentTime } from "../../libs/comment-time";
 import Avatar from "../common/Avatar";
 import NewMemberChip from "../common/NewMemberChip";
 import VoiceNotePlayer from "./VoiceNotePlayer";
+import { useSocialAvatar } from "../../hooks/useSocialAvatar";
 import { getAvatarUrl, buildCdnPath, getBadgeUrlFor, getBadgeHoverOpticalStyle as getBadgeOpticalStyle } from "../../libs/misc";
 import { openBadgeShowcase, tierForBadgeImage } from "../../libs/badgeShowcase";
 import { formatCompactNumber } from "../../libs/numbers.util";
@@ -312,7 +313,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
 
   const user = comment.user;
   const displayName = user?.displayName || user?.username || t("settings.unknown");
-  const avatarUrl = getAvatarUrl(user?.avatarImageUrl || "");
+  const avatarUrl = useSocialAvatar(user?.address || comment.address, getAvatarUrl(user?.avatarImageUrl || ""));
   const userId = user?.username || user?.address || comment.address || "";
   // The badge rides the comment's account row, same as a feed card reads it off
   // the minter's — balance and grandfathered lock together, and nothing at all

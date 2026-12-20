@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { useQueryClient } from "@tanstack/react-query";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import React, { useCallback, useMemo, useRef, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -94,6 +95,7 @@ const EditProfileScreen = () => {
   const socialRowRefs = useRef<Record<string, View | null>>({});
   const user = useUser();
   const { isSignedIn, needsUsername } = useAuthState();
+  const queryClient = useQueryClient();
   const { refreshUser, patchUser } = useAuthActions();
   const allow = isSignedIn && !needsUsername;
   useGateToHome(allow);
@@ -421,6 +423,10 @@ const EditProfileScreen = () => {
         payload.coverImg = coverFile;
       }
       await AuthService.updateProfile(payload);
+      const address = user?.address || user?.walletAddress;
+      if ((newAvatar || payload.removeAvatar) && address) {
+        void queryClient.invalidateQueries({ queryKey: ["social-avatar", address.toLowerCase()] });
+      }
       if (newAvatar) setSentAvatar(newAvatar);
       if (newCover) setSentCover(newCover);
       if (payload.removeAvatar) setRemoveAvatar(false);
@@ -462,7 +468,7 @@ const EditProfileScreen = () => {
     }
   }, [displayName, username, aboutMe,
     twitterLink, instagramLink, tiktokLink, youtubeLink, discordLink, telegramLink, facebookLink,
-    socialFollowers, newAvatar, newCover, removeAvatar, removeCover, user, patchUser, refreshUser, initial, fieldsChanged, fieldsBlocked, fieldRows, selectedTimeZone, timeZoneChanged, usernameSavable, setAboutMe, setDiscordLink, setDisplayName, setFacebookLink, setInstagramLink, setSocialFollowers, setTelegramLink, setTiktokLink, setTwitterLink, setUsername, setYoutubeLink, t]);
+    socialFollowers, newAvatar, newCover, removeAvatar, removeCover, user, queryClient, patchUser, refreshUser, initial, fieldsChanged, fieldsBlocked, fieldRows, selectedTimeZone, timeZoneChanged, usernameSavable, setAboutMe, setDiscordLink, setDisplayName, setFacebookLink, setInstagramLink, setSocialFollowers, setTelegramLink, setTiktokLink, setTwitterLink, setUsername, setYoutubeLink, t]);
 
   // Saves on its own: typing 5 s after the last key; a picture, banner or
   // switch straight away; anything still waiting when the screen closes.

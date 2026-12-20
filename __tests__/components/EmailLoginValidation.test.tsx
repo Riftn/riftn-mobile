@@ -55,3 +55,34 @@ it.each(['012345', '٠١٢٣٤٥', '۰۱۲۳۴۵'])('submits the six digits of %
   expect(submit).toHaveBeenCalledWith('012345');
   act(() => tree.unmount());
 });
+
+it.each(['65', '654321'])('submits a pasted email code in place of %s', (previous) => {
+  const submit = jest.fn();
+  let tree!: ReturnType<typeof create>;
+  act(() => {
+    tree = create(<EmailCodeEntry replaceOnPaste email="person@example.com" onSubmit={submit} onBack={jest.fn()} onResend={jest.fn()} />);
+  });
+  const field = () => tree.root.findByType('Field' as any);
+  act(() => field().props.onChangeText(previous));
+  act(() => field().props.onChangeText(field().props.value + '012 345'));
+  expect(submit).not.toHaveBeenCalled();
+  act(() => field().props.onSubmitEditing());
+  expect(submit.mock.calls).toEqual([['012345']]);
+  act(() => tree.unmount());
+});
+
+it('keeps the code on a limited email resend and clears it after replacement', () => {
+  const props = { email: 'person@example.com', onSubmit: jest.fn(), onBack: jest.fn(), onResend: jest.fn() };
+  let tree!: ReturnType<typeof create>;
+  act(() => { tree = create(<EmailCodeEntry {...props} />); });
+  const field = () => tree.root.findByType('Field' as any);
+  act(() => field().props.onChangeText('012345'));
+  act(() => tree.update(<EmailCodeEntry {...props} resendAt={Date.now() + 60000} />));
+  expect(field().props.value).toBe('012345');
+  expect(tree.root.findByProps({ label: 'auth.resendCodeIn' }).props.disabled).toBe(true);
+  act(() => tree.update(<EmailCodeEntry {...props} codeRevision={1} />));
+  expect(field().props.value).toBe('');
+  act(() => field().props.onSubmitEditing());
+  expect(props.onSubmit).not.toHaveBeenCalled();
+  act(() => tree.unmount());
+});
