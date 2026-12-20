@@ -122,9 +122,8 @@ const gridItemType = () => "tile";
 // at the very top pinned there while the header settles.
 const MAINTAIN_POSITION = { autoscrollToTopThreshold: 100 } as const;
 
-// Same viewability rule the FlatList version used (useFeedCardVisibility):
-// half the row on screen, held for 150ms, so a fling does not tick every frame.
-const VIEWABILITY_CONFIG = { itemVisiblePercentThreshold: 50, minimumViewTime: 150 } as const;
+// Match Home so a card passing through during a fling needn't start a player.
+const VIEWABILITY_CONFIG = { itemVisiblePercentThreshold: 50, minimumViewTime: 250 } as const;
 
 // Cells kept for reuse across all item types (see InfiniteVideoFeed).
 const MAX_POOLED_CELLS = 10;
@@ -285,12 +284,19 @@ const InfiniteFeedBase: React.FC<
       if (trackVisibilityRef.current) {
         // Autoplay belongs to the topmost row that can hold a player, and a
         // live row outranks a video row for it (see useFeedCardVisibility).
-        const playable = shown.filter((v) => isVideoItem(v.item as any) || isLiveItem(v.item as any));
-        const byPosition = (a: ViewToken<FeedItem>, b: ViewToken<FeedItem>) => (a.index ?? 0) - (b.index ?? 0);
-        const top =
-          playable.filter((v) => isLiveItem(v.item as any)).sort(byPosition)[0] ??
-          playable.sort(byPosition)[0];
-        visibilityStore.update(new Set(shown.map(keyOf)), top ? keyOf(top) : null);
+        const keys = new Set<string>();
+        let firstLive: ViewToken<FeedItem> | undefined;
+        let firstVideo: ViewToken<FeedItem> | undefined;
+        for (const row of shown) {
+          keys.add(keyOf(row));
+          if (isLiveItem(row.item as any)) {
+            if (!firstLive || (row.index ?? 0) < (firstLive.index ?? 0)) firstLive = row;
+          } else if (isVideoItem(row.item as any)) {
+            if (!firstVideo || (row.index ?? 0) < (firstVideo.index ?? 0)) firstVideo = row;
+          }
+        }
+        const top = firstLive ?? firstVideo;
+        visibilityStore.update(keys, top ? keyOf(top) : null);
       }
 
       // No auth gate: signed-out viewers count too, and the view service routes
@@ -657,7 +663,7 @@ const InfiniteFeedBase: React.FC<
         scrollEnabled={scrollEnabled ?? true}
         onScroll={onScroll ?? (enableBackToTop ? handleScroll : undefined)}
         // See InfiniteVideoFeed: 16 is below Android's 17ms throttle floor.
-        scrollEventThrottle={(pane.contentOffset && onScroll) || flingSettle.active ? 16 : 24}
+        scrollEventThrottle={onScroll || flingSettle.active ? 16 : 24}
         decelerationRate={flingSettle.rate}
         onScrollBeginDrag={scrollLifecycle.begin}
         onScrollEndDrag={scrollLifecycle.endDrag}

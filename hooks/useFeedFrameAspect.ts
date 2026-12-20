@@ -9,13 +9,22 @@ function remember(key: string, ratio: number) {
 }
 
 /** Share the first visible frame between a recycled poster and its player. */
-export function useFeedFrameAspect(key: string, candidate: number, visible: boolean, enabled = true, measured?: number | null): number {
+export function useFeedFrameAspect(key: string, candidate: number, visible: boolean, enabled = true, measured?: number | null, holdReplay = false): number {
   const valid = Number.isFinite(candidate) && candidate > 0 ? candidate : 1;
-  const frame = useRef({ key, ratio: displayed.get(key) ?? valid });
-  if (frame.current.key !== key) frame.current = { key, ratio: displayed.get(key) ?? valid };
+  const pin = enabled && holdReplay;
+  const initial = pin && measured != null && Number.isFinite(measured) && measured > 0
+    ? measured : displayed.get(key) ?? valid;
+  const frame = useRef({ key, ratio: initial });
+  if (frame.current.key !== key) frame.current = { key, ratio: initial };
+  // Recording metadata can land just after momentum ends. Keep the inline
+  // box that moved under the finger until this cell is recycled. The player
+  // fits inside it, and the next mount can use the recording's known size.
+  const locked = useRef<{ key: string; ratio: number } | null>(null);
+  if (!pin || locked.current?.key !== key) locked.current = null;
+  if (pin && !locked.current && isFeedScrolling()) locked.current = { ...frame.current };
   const [, update] = useReducer(value => value + 1, 0);
   const held = displayed.get(key) ?? frame.current.ratio;
-  const pending = enabled && measured != null && Number.isFinite(measured) && measured > 0
+  const pending = enabled && !locked.current && measured != null && Number.isFinite(measured) && measured > 0
     && measured !== held && isFeedScrolling();
   useEffect(() => {
     if (!pending) return;
@@ -28,12 +37,15 @@ export function useFeedFrameAspect(key: string, candidate: number, visible: bool
     return off;
   }, [key, pending, measured]);
   useEffect(() => {
-    if (!enabled || displayed.has(key)) return;
+    if (!enabled || (!pin && displayed.has(key))) return;
     return subscribeFeedScrollStart(() => {
-      if (frame.current.key === key) remember(key, frame.current.ratio);
+      if (frame.current.key !== key) return;
+      if (pin && !locked.current) locked.current = { ...frame.current };
+      remember(key, frame.current.ratio);
     });
-  }, [key, enabled]);
+  }, [key, enabled, pin]);
   if (!enabled) return valid;
+  if (locked.current) return locked.current.ratio;
   // A placeholder is not a measured video frame. Correct it when dimensions
   // arrive, after a fling settles, and share that shape with recycled rows.
   if (measured != null && Number.isFinite(measured) && measured > 0 && !isFeedScrolling()) {

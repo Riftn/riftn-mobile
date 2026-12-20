@@ -909,13 +909,13 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     if (url === replayKey) rememberVideoAspect(url, ratio);
     setStreamSize(previous => previous?.url === url && previous.ratio === ratio ? previous : { url, ratio });
   }, [replayKey]);
-  // A wide cover is only an estimate. Let the player correct it after a fling,
-  // keeping live and recorded dimensions separate when the broadcast ends.
+  // Cache the real recording shape for reuse without resizing a replay
+  // under the reader. A broadcast can still rotate while it is on air.
   const streamRatio = streamSize && streamSize.url === livePlayableUrl
     ? streamSize.ratio : replayKey ? knownVideoAspect(replayKey) : null;
   const measuredStreamAspect = streamRatio == null ? null : clampAspect(streamRatio, THIN_MIN_RATIO);
   const streamAspect = useFeedFrameAspect(`${replayKey ? "replay" : "live"}:${tokenId ?? livePlayableUrl}`,
-    measuredStreamAspect ?? posterAspect, isVisible, !!livePlayableUrl && !fullContent && !immersive, measuredStreamAspect);
+    measuredStreamAspect ?? posterAspect, isVisible, !!livePlayableUrl && !fullContent && !immersive, measuredStreamAspect, !!replayKey);
 
   // --- Live stats ---
   // An audience, not a view count, and the two stream fields mean the opposite
