@@ -205,6 +205,14 @@ function rebuildFormData(
         name: payload.audio.name,
         type: payload.audio.mimeType,
       } as any);
+      if (payload.thumbnailUri) {
+        const png = /\.png$/i.test(payload.thumbnailUri);
+        fd.append("file", {
+          uri: payload.thumbnailUri,
+          name: png ? "thumbnail.png" : "thumbnail.jpg",
+          type: png ? "image/png" : "image/jpeg",
+        } as any);
+      }
     }
   } else if (payload.postType === "feed-images") {
     // Photos already uploaded from the composer go by id; the rest as files.
