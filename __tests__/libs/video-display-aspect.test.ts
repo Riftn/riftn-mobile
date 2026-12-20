@@ -1,4 +1,4 @@
-import { mp4QuarterTurn, replayDisplayAspect, videoQuarterTurn } from '../../libs/video-display-aspect';
+import { compactCoverSize, mp4QuarterTurn, replayDisplayAspect, videoQuarterTurn } from '../../libs/video-display-aspect';
 
 function atom(type: string, ...parts: Uint8Array[]): Uint8Array {
   const result = new Uint8Array(8 + parts.reduce((size, part) => size + part.length, 0));
@@ -28,6 +28,13 @@ function track(rotated: boolean, version = 0, handler = 'vide'): Uint8Array {
 afterEach(() => jest.restoreAllMocks());
 
 describe('MP4 display orientation', () => {
+  it('keeps compact live covers upright within the same long edge', () => {
+    expect(compactCoverSize(9 / 16, 150)).toEqual({ width: 84.375, aspectRatio: 9 / 16 });
+    expect(compactCoverSize(16 / 9, 150)).toEqual({ width: 150, aspectRatio: 16 / 9 });
+    expect(compactCoverSize(1, 150)).toEqual({ width: 150, aspectRatio: 1 });
+    expect(compactCoverSize(NaN, 150)).toEqual({ width: 150, aspectRatio: 16 / 9 });
+  });
+
   it('sizes an unplayed replay from its rotated track and shares the player probe', async () => {
     const fetch = jest.spyOn(global, 'fetch')
       .mockResolvedValueOnce({ status: 206, arrayBuffer: async () => atom('moov', track(true)).buffer } as Response)
