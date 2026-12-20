@@ -1639,7 +1639,8 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
           source={{ uri: thumbnail }}
           style={[styles.thumbnail, splitControls && [styles.stripPicture, { bottom: stripHeight }], pictureRound]}
           contentFit={posterFit}
-          recyclingKey={thumbnail}
+          blurRadius={isPPVLocked ? 20 : undefined}
+          recyclingKey={isPPVLocked ? `locked:${thumbnail}` : thumbnail}
           transition={0}
         />
       ) : (
@@ -2521,8 +2522,8 @@ const FeedVideoPlayerActive = memo(FeedVideoPlayerComponent);
  * same box, the same thumbnail, the same duration badge, and no player at all.
  * The full component mounts the moment the row scrolls into view.
  */
-const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "tokenId" | "storedAspect" | "storedAspectShown" | "thumbnail" | "duration" | "hideControls" | "onPress" | "postPage" | "onBack" | "isVisible" | "onTapReaction" | "inlineWidth"> & { feedPreview?: boolean; active?: boolean; onUnmute?: () => void; children?: React.ReactNode }> = memo(
-  ({ tokenId, storedAspect, storedAspectShown, thumbnail, duration, hideControls, onPress, onTapReaction, postPage = false, onBack, feedPreview = false, isVisible, active = false, onUnmute, children, inlineWidth }) => {
+const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "tokenId" | "storedAspect" | "storedAspectShown" | "thumbnail" | "duration" | "hideControls" | "onPress" | "postPage" | "onBack" | "isVisible" | "onTapReaction" | "inlineWidth"> & { feedPreview?: boolean; active?: boolean; onUnmute?: () => void; children?: React.ReactNode }> = memo(
+  ({ isPPVLocked, tokenId, storedAspect, storedAspectShown, thumbnail, duration, hideControls, onPress, onTapReaction, postPage = false, onBack, feedPreview = false, isVisible, active = false, onUnmute, children, inlineWidth }) => {
     const { t } = useTranslation();
     const measuredAspect = useMediaAspect(thumbnail, tokenId, THIN_MIN_RATIO, storedAspect, storedAspectShown);
     const posterAspect = getMeasuredMediaAspect(thumbnail) ?? storedAspect ?? null;
@@ -2561,7 +2562,8 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "tokenId" | "storedAs
             source={{ uri: thumbnail }}
             style={[styles.thumbnail, splitControls && [styles.stripPicture, { bottom: stripHeight }], postPage && !isMinimal && isLight && PAGE_PICTURE_ROUND]}
             contentFit={posterFit}
-            recyclingKey={thumbnail}
+            blurRadius={isPPVLocked ? 20 : undefined}
+            recyclingKey={isPPVLocked ? `locked:${thumbnail}` : thumbnail}
             transition={0}
           />
         ) : (
@@ -2706,6 +2708,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
   // for a frame every time a scrolling card mounted or unmounted a player.
   const poster = (
     <FeedVideoPoster
+      isPPVLocked={props.isPPVLocked}
       inlineWidth={props.inlineWidth}
       tokenId={props.tokenId}
       storedAspect={props.storedAspect}

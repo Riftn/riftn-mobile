@@ -12,7 +12,7 @@ import { DeHubLoader } from "../components/DeHubLoader";
 import { Image } from "expo-image";
 import { storageImageSource } from "../libs/cdnImage";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useRoute } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useTranslation as useAutoTranslate } from "../hooks/useTranslation";
@@ -163,6 +163,7 @@ export default function EventsScreen() {
   const [openEvent, setOpenEvent] = useState<CommunityEvent | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const { requireAuth } = useAuthActions();
+  const navigation = useNavigation();
   const route = useRoute<any>();
   const linkedNumber = Number(route.params?.eventNumber);
 
@@ -316,7 +317,12 @@ export default function EventsScreen() {
         />
       )}
       <DeHubRefreshMark refreshing={isRefetching} />
-      <EventDetailSheet event={openEvent} visible={!!openEvent} onClose={() => setOpenEvent(null)} />
+      <EventDetailSheet event={openEvent} visible={!!openEvent} onClose={() => {
+        setOpenEvent(null);
+        if (route.params?.fromProfile === true && openEvent?.event_number === linkedNumber && navigation.canGoBack()) {
+          navigation.goBack();
+        }
+      }} />
       {createOpen && (
         <EventFormSheet visible={createOpen} onClose={() => setCreateOpen(false)} onCreated={setOpenEvent} />
       )}

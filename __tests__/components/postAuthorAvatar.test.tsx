@@ -1,11 +1,23 @@
 import React from 'react';
 import { Pressable } from 'react-native';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import SocialAvatar from '../../components/common/SocialAvatar';
+import { getAccountSummaries } from '../../services/user.service';
 import Avatar from '../../components/common/Avatar';
 import { FeedCardHeader } from '../../components/Home/FeedCardHeader';
 import { useLiveTarget } from '../../hooks/useIsUserLive';
 import { openLiveTarget } from '../../libs/openLiveTarget';
 import { MomentAvatarOutline, useFaceMoment, useOpenMoments } from '../../components/Stories/MomentPeek';
+
+jest.mock('../../services/user.service', () => ({ getAccountSummaries: jest.fn().mockResolvedValue([]) }));
+
+function renderRows(rows: React.ReactElement) {
+  const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
+  return render(rows, {
+    wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+  });
+}
 
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
@@ -45,7 +57,7 @@ jest.mock('../../components/Stories/MomentPeek', () => ({
 it('uses the profile handler for a post avatar even when its author is live in the feed', () => {
   const showProfile = jest.fn();
   const props = { displayName: 'Araf', username: 'araf', address: 'author', onUserPress: showProfile };
-  const view = render(<FeedCardHeader {...props} postPage />);
+  const view = renderRows(<FeedCardHeader {...props} postPage />);
 
   fireEvent.press(view.getByLabelText('liveViewer.openProfileOf'));
   expect(showProfile).toHaveBeenCalledTimes(1);
@@ -64,7 +76,7 @@ it('uses the full avatar outline to open an active Moment from a feed card', () 
   jest.mocked(useLiveTarget).mockReturnValueOnce(null);
   jest.mocked(useFaceMoment).mockReturnValueOnce(moment);
   jest.mocked(useOpenMoments).mockReturnValueOnce(openMoment);
-  const view = render(<FeedCardHeader displayName="Araf" username="araf" address="author" avatarSize={36} />);
+  const view = renderRows(<FeedCardHeader displayName="Araf" username="araf" address="author" avatarSize={36} />);
 
   expect(jest.mocked(MomentAvatarOutline).mock.lastCall?.[0]).toEqual({ peek: moment, radius: 7 });
   fireEvent.press(view.UNSAFE_getAllByType(Pressable)[0]);
@@ -77,11 +89,32 @@ it('refreshes only the signed-in author’s picture on a cached feed card', () =
       <FeedCardHeader displayName="Araf" address="0xAb" avatarUrl="old.jpg" />
     </mockUserContext.Provider>
   );
-  const view = render(header('old.jpg'));
+  const view = renderRows(header('old.jpg'));
   const picture = () => view.UNSAFE_getByType(Avatar).props.uri;
   expect(picture()).toBe('old.jpg');
   view.rerender(header('new.jpg'));
   expect(picture()).toBe('new.jpg');
   view.rerender(header('other.jpg', '0xcd'));
   expect(picture()).toBe('old.jpg');
+});
+
+it('batches repeated authors across rows and refreshes when the viewer changes', async () => {
+  const batch = jest.mocked(getAccountSummaries);
+  batch.mockClear().mockResolvedValueOnce([{ address: '0xAa', avatarImageUrl: 'new.jpg' }]);
+  const rows = (address: string) => (
+    <mockUserContext.Provider value={{ address, avatarImageUrl: 'viewer.jpg' }}>
+      <FeedCardHeader displayName="A" address="0xAA" avatarUrl="old.jpg" />
+      <SocialAvatar address="0xaa" uri="old.jpg" size={38} />
+      <SocialAvatar address="0xbb" uri="other.jpg" size={38} />
+    </mockUserContext.Provider>
+  );
+  const view = renderRows(rows('0x01'));
+  const pictures = () => view.UNSAFE_getAllByType(Avatar).map(row => row.props.uri);
+  await waitFor(() => expect(pictures()).toEqual(['new.jpg', 'new.jpg', 'other.jpg']));
+  expect(batch).toHaveBeenCalledTimes(1);
+  expect(batch).toHaveBeenCalledWith(['0xaa', '0xbb']);
+  batch.mockRejectedValueOnce(new Error('offline'));
+  view.rerender(rows('0x02'));
+  await waitFor(() => expect(batch).toHaveBeenCalledTimes(2));
+  expect(pictures()).toEqual(['old.jpg', 'old.jpg', 'other.jpg']);
 });

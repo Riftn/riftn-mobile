@@ -42,7 +42,7 @@ import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
-import Avatar from "../common/Avatar";
+import SocialAvatar from "../common/SocialAvatar";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { getCommentLikers, type CommentLiker } from "../../services/nft.service";
 import { getChatReactors } from "../../services/livechat.service";
@@ -90,7 +90,7 @@ const PersonRow: React.FC<{ item: Person; onPress: (address: string) => void }> 
         onPress={handlePress}
         style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 10 }}
       >
-        <Avatar uri={getAvatarUrl(item.avatarImageUrl || "")} size={38} name={displayName} />
+        <SocialAvatar address={item.address} uri={getAvatarUrl(item.avatarImageUrl || "")} size={38} name={displayName} />
         <View style={{ flex: 1, marginLeft: 12 }}>
           <View style={{ flexDirection: "row", alignItems: "center" }}>
             <Text style={{ color: "#F9FBFF", fontWeight: "600", fontSize: 14, flexShrink: 1 }} numberOfLines={1}>

@@ -14,7 +14,6 @@ import { CallStage, CallIdentity, CallControl, CallDock, CallFoot, CallPill, Cal
 import { CallCaptionsControl, CallCaptionsOverlay } from "./CallCaptions";
 import { CallBackgroundPanel, CallFxButton } from "./CallBackgroundPicker";
 import { usePeerIdentity } from "./usePeerIdentity";
-import { startCallRingtone, stopCallRingtone } from "../../libs/call-ringtone";
 import { TownHall } from "./TownHall";
 import { CallModButton, CallModSheet } from "./CallModSheet";
 import type { CallModAction } from "../../libs/groupCallModeration";
@@ -61,13 +60,6 @@ const GroupCallModal: React.FC = () => {
   const insets = useSafeAreaInsets();
   const caller = usePeerIdentity(isIncoming ? peerAddress : "");
   const self = usePeerIdentity((user?.walletAddress || user?.address || "").toLowerCase());
-
-  // Ring and buzz while a group call is waiting, the same as a one-to-one call.
-  React.useEffect(() => {
-    if (!isIncoming) return;
-    startCallRingtone();
-    return stopCallRingtone;
-  }, [isIncoming]);
 
   if (!currentCall?.group_id) return null;
   if (!isIncoming && (isMinimized || !(isCallActive || isConnecting))) return null;

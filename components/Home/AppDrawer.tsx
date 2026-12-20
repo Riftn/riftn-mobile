@@ -1463,7 +1463,12 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
 
   const colourful = appTheme.themeChoice === COLOURFUL;
   // Colourful draws Wallet with the wallet artwork (the default key is a bag).
-  const iconKeyFor = (labelKey: string) => colourful && labelKey === "nav.wallet" ? "wallet" : ICON_KEYS[labelKey];
+  const iconUrlFor = (labelKey: string) => {
+    const key = colourful && labelKey === "nav.wallet" ? "wallet" : ICON_KEYS[labelKey];
+    // Winter's blue gift matches the Riftn group in Colourful.
+    if (colourful && key === "jackpot") return themeIconUrl("winter", key);
+    return key ? themeIconUrl(themeName, key) : undefined;
+  };
   const groupTint = (item: DrawerItem): string | undefined => {
     if (!colourful) return undefined;
     const group = groupMoves[navOrderId(item.labelKey)] ?? defaultMenuGroupOf(item.labelKey);
@@ -1473,7 +1478,6 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   };
 
   const renderItem = (item: DrawerItem, big = false) => {
-    const key = iconKeyFor(item.labelKey);
     const id = navOrderId(item.labelKey);
     return (
       <MenuSlot
@@ -1486,7 +1490,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         label={t(item.labelKey)}
         labelSize={tileLabel.size}
         icon={item.icon}
-        iconUrl={key ? themeIconUrl(themeName, key) : undefined}
+        iconUrl={iconUrlFor(item.labelKey)}
         iconColor={['hacker', 'island', 'horror'].includes(themeName) ? appTheme.colors.accent : undefined}
         tint={groupTint(item)}
         width={big ? bigTileWidth : tileWidth}
@@ -1519,7 +1523,6 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
 
   // A tile outside the drag grid (Sections, an open folder): same look, no handle.
   const renderPlain = (item: DrawerItem, width: number, big: boolean) => {
-    const key = iconKeyFor(item.labelKey);
     return (
       <PlainSlot
         key={item.labelKey}
@@ -1530,7 +1533,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         label={t(item.labelKey)}
         labelSize={tileLabel.size}
         icon={item.icon}
-        iconUrl={key ? themeIconUrl(themeName, key) : undefined}
+        iconUrl={iconUrlFor(item.labelKey)}
         iconColor={['hacker', 'island', 'horror'].includes(themeName) ? appTheme.colors.accent : undefined}
         tint={groupTint(item)}
         width={width}
@@ -1855,9 +1858,9 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                     >
                       <View style={[styles.folderIcons, square && styles.square]}>
                         {group.items.slice(0, 4).map((item) => {
-                          const key = iconKeyFor(item.labelKey);
-                          return key
-                            ? <Image key={item.labelKey} source={{ uri: themeIconUrl(themeName, key) }} style={styles.folderIcon} contentFit="contain" cachePolicy="disk" />
+                          const uri = iconUrlFor(item.labelKey);
+                          return uri
+                            ? <Image key={item.labelKey} source={{ uri }} style={styles.folderIcon} contentFit="contain" cachePolicy="disk" />
                             : <Icon key={item.labelKey} name={item.icon} size={16} color="#D4D4D8" />;
                         })}
                       </View>

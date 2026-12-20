@@ -75,6 +75,7 @@ import { openInApp } from "../libs/links.utils";
 import { APP_TOKENS_QUERY_KEY } from "../hooks/useAppTokens";
 import { emitStageDeepLink } from "../libs/deeplink.events";
 import { stageDeepLinkFor } from "../libs/stage-notifications";
+import { socialAvatarKey, useSocialAvatar } from "../hooks/useSocialAvatar";
 import Avatar from "../components/common/Avatar";
 import SmartImage from "../components/common/SmartImage";
 import { reactionMeta } from "../libs/reactions";
@@ -700,8 +701,8 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
     item.type === 'like' && item.reaction && item.reaction !== 'like'
       ? reactionMeta(item.reaction).emoji
       : null;
-  const avatarUrl = getAvatarUrl(item.actorAvatar);
-  const hasAvatar = !!item.actorAvatar &&
+  const avatarUrl = useSocialAvatar(item.actorAddress || item.actor?.address, getAvatarUrl(item.actorAvatar));
+  const hasAvatar = !!avatarUrl && avatarUrl !== "default-avatar" &&
     item.type !== NotificationType.VIDEO_MILESTONE &&
     item.type !== NotificationType.VIDEO_REMOVAL &&
     item.type !== NotificationType.SYSTEM &&
@@ -1608,12 +1609,14 @@ const NotificationScreen = () => {
         ...actor,
         address: actor.address || actorAddress,
         username: actor.username || actorUsername,
-        avatarImageUrl: actor.avatarImageUrl || undefined,
+        avatarImageUrl: queryClient.getQueryData<string | null>(
+          socialAvatarKey(actor.address || actorAddress || "", walletAddressRef.current),
+        ) || actor.avatarImageUrl || undefined,
       }, actorAddress, actorUsername);
     }
     leaveDrawerOnIOS();
     showUserProfile(identifier);
-  }, [showUserProfile, leaveDrawerOnIOS]);
+  }, [showUserProfile, leaveDrawerOnIOS, queryClient]);
 
   const navigateToLivestream = useCallback((tokenId?: number, streamId?: string) => {
     // A tokenId is the post, not the stream; the viewer looks the stream up.

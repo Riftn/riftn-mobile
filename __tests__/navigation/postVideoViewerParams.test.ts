@@ -1,4 +1,4 @@
-import { canOpenPostVideoViewer, postVideoViewerParams } from '../../navigation/postVideoViewerParams';
+import { canOpenPostVideoViewer, canRevealMatureVideo, postVideoViewerParams } from '../../navigation/postVideoViewerParams';
 
 it.each([
   { postType: 'video' }, { postType: 'short' }, {},
@@ -48,4 +48,21 @@ it('continues through the profile tab the video was opened from', () => {
   const profileFeed = { minter: '0xabc', postType: 'video' as const };
   const params = postVideoViewerParams(item, item.tokenId, undefined, profileFeed);
   expect(params.feedParams).toEqual({ profileFeed, fromId: '7' });
+});
+
+it('requires a separate reveal for an otherwise playable mature video', () => {
+  const post = { postType: 'video', contentRating: 'mature' };
+  expect(canOpenPostVideoViewer(post)).toBe(false);
+  expect(canRevealMatureVideo(post)).toBe(true);
+});
+
+it.each([
+  { postType: 'feed-images' }, { postType: 'live' }, { isBlocked: true }, { blockedYou: true },
+  { isHidden: true }, { isLocked: true }, { is_ppv: true }, { plansDetails: [{}] },
+  { streamInfo: { isPayPerView: true } }, { streamInfo: { isAddBounty: true } },
+  { streamInfo: { isLockContent: true, lockContentAmount: 1 } },
+  { visibility: 'followers' }, { visibility: 'direct' }, { transcodingStatus: 'pending' },
+  { transcodingStatus: 'failed' },
+])('keeps restricted mature posts out of inline playback: %j', flags => {
+  expect(canRevealMatureVideo({ postType: 'video', contentRating: 'mature', ...flags })).toBe(false);
 });

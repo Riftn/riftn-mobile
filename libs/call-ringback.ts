@@ -69,8 +69,8 @@ export function ringbackWav(kind: RingbackKind): Uint8Array {
 
 const ready = new Map<RingbackKind, Promise<string>>();
 
-/** Plain filesystem path to the tone's WAV, written once per install. */
-function ringbackPath(kind: RingbackKind): Promise<string> {
+/** Share the cached phone tone between the incoming player and caller audio. */
+export function ringbackUri(kind: RingbackKind): Promise<string> {
   let pending = ready.get(kind);
   if (!pending) {
     pending = (async () => {
@@ -81,8 +81,7 @@ function ringbackPath(kind: RingbackKind): Promise<string> {
       if (!info.exists) {
         await FileSystem.writeAsStringAsync(uri, base64(ringbackWav(kind)), { encoding: FileSystem.EncodingType.Base64 });
       }
-      // startAudioMixing wants a plain path, not a file:// URL.
-      return uri.startsWith("file://") ? decodeURIComponent(uri.substring(7)) : uri;
+      return uri;
     })();
     pending.catch(() => ready.delete(kind));
     ready.set(kind, pending);
@@ -97,9 +96,11 @@ function ringbackPath(kind: RingbackKind): Promise<string> {
 export function playRingback(engine: IRtcEngine, kind: RingbackKind): () => void {
   let stopped = false;
   let started = false;
-  void ringbackPath(kind).then(path => {
+  void ringbackUri(kind).then(uri => {
     if (stopped) return;
     try {
+      // Agora needs a plain path, while the incoming player uses the URI.
+      const path = uri.startsWith("file://") ? decodeURIComponent(uri.substring(7)) : uri;
       if (engine.startAudioMixing(path, true, -1) === 0) {
         started = true;
         try { engine.adjustAudioMixingPlayoutVolume(60); } catch { /* keep the default level */ }

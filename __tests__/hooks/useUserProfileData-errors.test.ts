@@ -12,6 +12,7 @@ jest.mock("../../services/user.service", () => ({
 jest.mock("../../services/block.service", () => ({ blockUser: jest.fn(), unblockUser: jest.fn() }));
 jest.mock("../../libs/misc", () => ({
   getAvatarUrl: () => "",
+  persistableAvatar: (url?: string | null) => url ?? null,
   getCoverUrl: () => "",
   getBadgeName: () => "",
   getBadgeUrl: () => "",
