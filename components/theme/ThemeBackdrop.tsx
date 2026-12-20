@@ -5,7 +5,7 @@ import { Asset } from "expo-asset";
 import * as FileSystem from "expo-file-system/legacy";
 import { useAppTheme } from "../../context/ThemeContext";
 import { isBackdropOnScreen, isThemeBackdropVisible, subscribeThemeBackdrop } from "../../libs/themeBackdrop";
-import { isAnyListScrolling, subscribeListsMoving, subscribeListsIdle, isFeedScrolling, subscribeFeedScrollStart, subscribeFeedSettled } from "../../libs/scrollActivity";
+import { isAmbientHeld, subscribeAmbientHold, isAnyListScrolling, subscribeListsMoving, subscribeListsIdle, isFeedScrolling, subscribeFeedScrollStart, subscribeFeedSettled } from "../../libs/scrollActivity";
 import { createLogger } from "../../libs/logger";
 import { visualActivity } from "../../libs/visualActivity";
 import { deviceTier } from "../../libs/deviceTier";
@@ -17,6 +17,7 @@ import { FROST_ENABLED, frostClock, getBackdropFrost, subscribeBackdropFrost, se
 import { FROST_SNAPSHOT_SCRIPT } from "../../libs/backdropFrostScript";
 
 const log = createLogger("ThemeBackdrop");
+const sceneHeld = Platform.OS === "android" ? isAmbientHeld : isAnyListScrolling;
 
 /**
  * The live background of web's canvas themes, running behind the app.
@@ -135,7 +136,7 @@ const ThemeBackdrop: React.FC = () => {
   // scene holds its last frame through the fling and resumes on settle.
   const stillRef = useRef(false);
   const sync = useCallback(() => {
-    const running = !stillRef.current && visualActivity.isVisualActive() && isThemeBackdropVisible() && !isAnyListScrolling();
+    const running = !stillRef.current && visualActivity.isVisualActive() && isThemeBackdropVisible() && !sceneHeld();
     webRef.current?.injectJavaScript(
       `window.dehubBackdrop&&window.dehubBackdrop.pause(${running ? "false" : "true"});true;`,
     );
@@ -158,13 +159,13 @@ const ThemeBackdrop: React.FC = () => {
   useEffect(() => {
     const unsubscribeActivity = visualActivity.subscribe(sync);
     const unsubscribe = subscribeThemeBackdrop(sync);
-    const unsubscribeStart = subscribeListsMoving(sync);
-    const unsubscribeSettle = subscribeListsIdle(sync);
+    const motion = Platform.OS === "android"
+      ? [subscribeAmbientHold(sync)]
+      : [subscribeListsMoving(sync), subscribeListsIdle(sync)];
     return () => {
       unsubscribeActivity();
       unsubscribe();
-      unsubscribeStart();
-      unsubscribeSettle();
+      motion.forEach(off => off());
     };
   }, [sync]);
 

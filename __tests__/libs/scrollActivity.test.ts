@@ -3,6 +3,9 @@ import { resolve } from "path";
 import {
   __resetScrollActivityForTests,
   captureScrollStopTouch,
+  isAmbientHeld,
+  LIST_QUIET_MS,
+  subscribeAmbientHold,
   isFeedGliding,
   isFeedScrolling,
   setFeedScrolling,
@@ -17,6 +20,43 @@ describe("feed scroll activity", () => {
     __resetScrollActivityForTests();
   });
   afterEach(() => jest.useRealTimers());
+
+  it("holds decorations across overlapping panels, feeds and a quick second flick", () => {
+    const panel = Symbol();
+    const changes: boolean[] = [];
+    const off = subscribeAmbientHold(() => changes.push(isAmbientHeld()));
+    setFeedScrolling(true, panel, true);
+    expect(isFeedScrolling()).toBe(false);
+    setFeedScrolling(true);
+    setFeedScrolling(false, panel, true);
+    jest.advanceTimersByTime(500);
+    setFeedScrolling(false);
+    jest.advanceTimersByTime(LIST_QUIET_MS - 1);
+    setFeedScrolling(true);
+    setFeedScrolling(false);
+    jest.advanceTimersByTime(LIST_QUIET_MS - 1);
+    expect(changes).toEqual([true]);
+    jest.advanceTimersByTime(1);
+    expect(changes).toEqual([true, false]);
+    off();
+  });
+
+  it("resumes late mounts and cancels work for the last unmounted loop", () => {
+    setFeedScrolling(true);
+    const first = jest.fn();
+    const off = subscribeAmbientHold(first);
+    expect(isAmbientHeld()).toBe(true);
+    off();
+    setFeedScrolling(false);
+    const next = jest.fn();
+    const stop = subscribeAmbientHold(next);
+    expect(isAmbientHeld()).toBe(true);
+    jest.advanceTimersByTime(LIST_QUIET_MS);
+    expect(first).not.toHaveBeenCalled();
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(isAmbientHeld()).toBe(false);
+    stop();
+  });
 
   it("notifies once on settle, not on begin", () => {
     const fn = jest.fn();

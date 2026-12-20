@@ -78,7 +78,7 @@ export default memo(function NotificationBell({ unread = 0, size = 26, color, ac
     const subscription = AppState.addEventListener('change', state => setForeground(state === 'active'));
     return () => subscription.remove();
   }, []);
-  const ambient = useAmbientMotion();
+  const ambient = useAmbientMotion(active && focused && foreground && profile.unread > 0 && !reduced);
   const ringsLeft = useRef(MAX_RINGS);
   useEffect(() => {
     ringsLeft.current = MAX_RINGS;

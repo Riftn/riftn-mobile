@@ -79,9 +79,8 @@ export function LiveAvatarOrbit({ size, radius, palette = LIVE_PALETTE, outset =
   outset?: number;
   stroke?: number;
 }) {
-  const ambient = useAmbientMotion();
   const reduced = useReducedMotion();
-  const running = ambient && !reduced;
+  const running = useAmbientMotion(!reduced);
   const progress = useSharedValue(0);
   const box = size + 2 * outset;
   const outerRadius = radius + outset;

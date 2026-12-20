@@ -96,6 +96,10 @@ export function afterListsQuiet(work: Listener): () => void {
     work();
     return () => {};
   }
+  return enqueueAfterQuiet(work);
+}
+
+function enqueueAfterQuiet(work: Listener) {
   const job = () => work();
   backlog.add(job);
   scheduleDrain();
@@ -105,6 +109,38 @@ export function afterListsQuiet(work: Listener): () => void {
       clearTimeout(wake);
       wake = undefined;
     }
+  };
+}
+
+// Share one restart across decorative loops. A second flick during the quiet
+// period leaves them paused, including when a panel takes over from a feed.
+const ambient = new Set<Listener>();
+let cancelResume: (() => void) | undefined;
+export const isAmbientHeld = () =>
+  !!cancelResume || isAnyListScrolling() || remainingListQuietMs() > 0;
+
+function holdAmbient() {
+  if (cancelResume) return;
+  cancelResume = enqueueAfterQuiet(() => {
+    cancelResume = undefined;
+    ambient.forEach(fn => fn());
+  });
+  ambient.forEach(fn => fn());
+}
+
+export function subscribeAmbientHold(fn: Listener) {
+  if (!ambient.size) {
+    motionListeners.add(holdAmbient);
+    // The first loop may mount partway through a fling or just after lift.
+    if (isAmbientHeld()) holdAmbient();
+  }
+  ambient.add(fn);
+  return () => {
+    ambient.delete(fn);
+    if (ambient.size) return;
+    motionListeners.delete(holdAmbient);
+    cancelResume?.();
+    cancelResume = undefined;
   };
 }
 
@@ -119,6 +155,8 @@ export function captureScrollStopTouch(): boolean {
 }
 
 export function __resetScrollActivityForTests(): void {
+  ambient.clear();
+  cancelResume = undefined;
   feeds.clear();
   panels.clear();
   settledAt = lastListStop = -Infinity;
