@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { handleReplyResponse, listenForReplies } from '../../services/push/message-reply';
+import { storage } from '../../libs/storage';
 import { restoreReply } from '../../libs/notification-reply-draft';
 import { readDraft, writeDraft } from '../../libs/draft-cache';
 import { sendQuickReply } from '../../libs/quick-reply';
@@ -66,6 +67,22 @@ it('handles a cold launch once even if the native listener repeats the reply', a
   expect(sendQuickReply).toHaveBeenCalledTimes(1);
   expect(Notifications.dismissNotificationAsync).toHaveBeenCalledWith('cold');
   expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+});
+
+it.each(['getString', 'set'] as const)('handles a failed reply receipt %s without sending', async method => {
+  const operation = jest.spyOn(storage, method).mockImplementationOnce(() => {
+    throw new Error('Storage unavailable');
+  });
+  try {
+    await expect(handleReplyResponse(response('storage-' + method))).resolves.toBe(true);
+    expect(sendQuickReply).not.toHaveBeenCalled();
+    expect(Notifications.dismissNotificationAsync).not.toHaveBeenCalled();
+    expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(expect.objectContaining({
+      content: expect.objectContaining({ title: "Your reply wasn't sent", data: {} }),
+    }));
+  } finally {
+    operation.mockRestore();
+  }
 });
 
 it('sends one reply across simultaneous delivery and replay', async () => {
