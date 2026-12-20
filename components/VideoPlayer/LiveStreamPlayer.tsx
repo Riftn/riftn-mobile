@@ -2219,6 +2219,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 
   const [closedRoom, setClosedRoom] = useState<string | null>(null);
   const roomKey = String(streamId ?? tokenId ?? "");
+  const [collapsedReplay, setCollapsedReplay] = useState<string | null>(null);
+  const replayOverlay = isPlayingReplay && !panelWidth;
+  const chatCollapsed = replayOverlay && collapsedReplay === roomKey;
   const panelOpen = panelWidth > 0 && closedRoom !== roomKey;
   const togglePanel = () => setClosedRoom(panelOpen ? roomKey : null);
   const pictureInset = panelOpen ? panelWidth : 0;
@@ -2860,9 +2863,23 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const conversation = (
     <>
       {/* On a phone the lane beside the list stays free for picture gestures. */}
-      <Animated.View style={[holdLiftStyle, panelWidth ? { flex: 1, minHeight: 0 } : { flexShrink: 1, minHeight: 0, marginRight: liveRoom ? EDGE + 64 : 0 }]} pointerEvents="box-none">
-        <LiveViewerChat fillPanel={!!panelWidth} overlayHeight={chatHeight} activities={chatActivities} onHold={openLineMenu} holding={liftingChat} myAddress={me} onShowReactors={setReactorsFor} highlightId={linkLitId} />
-      </Animated.View>
+      {!chatCollapsed && (
+        <Animated.View style={[holdLiftStyle, panelWidth ? { flex: 1, minHeight: 0 } : { flexShrink: 1, minHeight: 0, marginRight: liveRoom ? EDGE + 64 : 0 }]} pointerEvents="box-none">
+          <LiveViewerChat fillPanel={!!panelWidth} overlayHeight={chatHeight} activities={chatActivities} onHold={openLineMenu} holding={liftingChat} myAddress={me} onShowReactors={setReactorsFor} highlightId={linkLitId} />
+        </Animated.View>
+      )}
+      {replayOverlay && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: !chatCollapsed }}
+          onPress={() => setCollapsedReplay(chatCollapsed ? null : roomKey)}
+          className="mb-1 min-h-11 self-start justify-center rounded-full bg-black/70 px-3"
+        >
+          <Text className="text-sm font-medium text-white">
+            {chatCollapsed ? t("liveViewer.showChat") : t("liveViewer.hideChat")}
+          </Text>
+        </Pressable>
+      )}
       <SettingsOptionModal
         visible={!!lineMenu}
         onClose={() => setLineMenu(null)}
