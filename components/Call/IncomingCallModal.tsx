@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { useCall } from "../../context/CallContext";
 import { CallStage, CallIdentity, CallControl, CallDock, CallFoot, CallRow } from "./CallChrome";
 import type { PeerIdentity } from "./usePeerIdentity";
-import { startCallRingtone, stopCallRingtone } from "../../libs/call-ringtone";
 
 const IncomingCallModal: React.FC<{ peer: PeerIdentity }> = ({ peer }) => {
   const { isIncoming, currentCall, acceptCall, rejectCall, isMuted, isSpeakerOn, toggleMute, toggleSpeaker } = useCall();
@@ -11,14 +10,6 @@ const IncomingCallModal: React.FC<{ peer: PeerIdentity }> = ({ peer }) => {
 
   // Back must not decline the call; Accept and Decline are the only exits.
   const ignoreBack = () => {};
-
-  // Ring and buzz for as long as the call is waiting. Accept, Decline, the
-  // caller hanging up or the call timing out all close this screen, which stops it.
-  React.useEffect(() => {
-    if (!isIncoming) return;
-    startCallRingtone();
-    return stopCallRingtone;
-  }, [isIncoming]);
 
   if (!isIncoming) return null;
 

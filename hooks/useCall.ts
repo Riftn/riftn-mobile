@@ -17,7 +17,7 @@ import { revokeAudioFocus } from "../libs/audioFocus";
 import { revokeAllFeedVideo } from "../libs/feedVideoFocus";
 import { moderateCall, NO_CALL_MODERATION, readCallModeration, removedMinutesLeft, type CallModAction, type GroupCallModeration } from "../libs/groupCallModeration";
 import { holdGroupCallPresence, sendGroupCallMod, updateGroupCallPresence, readGroupCallRoster, groupCallLoad, groupCallChannel, groupCallUid, GROUP_CALL_MAX_RING, PUBLIC_CHAT_CALL_ID } from "../libs/groupCall";
-import { stopCallRingtone } from "../libs/call-ringtone";
+import { startCallRingtone, stopCallRingtone } from "../libs/call-ringtone";
 import { playRingback } from "../libs/call-ringback";
 import { isCallScreenUid, isScreenUid, screenOwnerUid } from "../libs/callScreenShare";
 import { toastError, toastInfo, toastWarning } from "../libs/toast";
@@ -865,6 +865,8 @@ export function useCall(): UseCallReturn {
       setIsIncoming(true); setMinimized(false);
       visualActivity.setCall(true, true);
       revokeAllFeedVideo(); revokeAudioFocus();
+      // Ring before reporting delivery, without waiting for the call screen to mount.
+      startCallRingtone();
       if (!data.group_id) {
         // Tell the caller this phone has the call: their screen moves from
         // "Calling" to "Ringing". Also fetch the call credentials now, so
@@ -934,6 +936,7 @@ export function useCall(): UseCallReturn {
     return () => {
     generationRef.current += 1;
     clearTimeouts();
+    stopCallRingtone();
     const call = currentCallRef.current;
     currentCallRef.current = null;
     disposeMedia(mediaRef.current);
