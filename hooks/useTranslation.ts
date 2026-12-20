@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useCallback, useRef, useMemo, useEffect, useSyncExternalStore } from 'react';
+import { translateArticleLines } from '../libs/article-translation';
 import { translateText, getUserLanguage } from '../services/translation.service';
 import { normalizeLanguageCode } from '../i18n/language-code';
 import { autoTranslateEnabled, noteAutoOriginalTap, resetAutoOriginalStreak, subscribeAutoTranslate } from '../libs/auto-translate-setting';
@@ -194,11 +195,21 @@ export function useTranslation(
         const entries = Object.entries(texts).filter(([, v]) => v && v.trim().length > 0);
         const settled = await Promise.allSettled(
           entries.map(async ([key, text]) => {
-            const result = await translateText(text, targetLang, source, {
+            const translate = (batch: string) => translateText(batch, targetLang, source, {
               isPublic,
+              ...(key === 'article' && { article: true }),
               ...(isChat && { isChat: true, manualChat: !silent }),
               ...(!isChat && !silent && { retryUntranslated: true }),
             });
+            const result = key === 'article'
+              ? await translateArticleLines(text, (batch, index) => {
+                  if (!current()) throw new Error('Article changed');
+                  if (silent && index > 0 && (!autoTranslateEnabled() || !takeAutoTranslateSlot())) {
+                    throw new Error('Automatic translation paused');
+                  }
+                  return translate(batch);
+                })
+              : await translate(text);
             return [key, result] as const;
           }),
         );

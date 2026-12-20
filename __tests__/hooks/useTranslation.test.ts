@@ -1,3 +1,4 @@
+import { articleTranslation, openArticleTranslation, takeArticleTranslation, translateArticleLines } from '../../libs/article-translation';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
 import { useTranslation } from '../../hooks/useTranslation';
 import { translateText, getUserLanguage } from '../../services/translation.service';
@@ -429,5 +430,56 @@ describe('hooks/useTranslation', () => {
       await runQueuedWork();
       expect(result.current.isTranslated).toBe(true);
     });
+  });
+});
+
+describe('post articles', () => {
+  beforeEach(() => { jest.clearAllMocks(); (getUserLanguage as jest.Mock).mockReturnValue('es'); });
+  const markdown = '# Welcome\n\n**Read** [here](https://example.org/a)\n\n![Photo](https://example.org/b)\n\n```js\nhello()\n```';
+  const translated = '# Bienvenida\n\n**Lee** [aquí](https://example.org/a)\n\n![Foto](https://example.org/b)\n\n```js\nhello()\n```';
+
+  it('carries a translation request only to the matching reader once', () => {
+    openArticleTranslation('42', true);
+    expect(takeArticleTranslation('43')).toBe(false);
+    expect(takeArticleTranslation('42')).toBe(true);
+    expect(takeArticleTranslation('42')).toBe(false);
+    openArticleTranslation('42', false);
+    expect(takeArticleTranslation('42')).toBe(false);
+  });
+
+  it('keeps long paragraphs intact and rejects missing lines and injected links', async () => {
+    const body = 'long paragraph '.repeat(400);
+    const plan = articleTranslation(body);
+    const sizes: number[] = [];
+    const result = await translateArticleLines(plan.text, async text => {
+      sizes.push(text.length);
+      return { translatedText: text.replace(/long/g, 'largo') };
+    });
+    expect(sizes.length).toBeGreaterThan(1);
+    expect(Math.max(...sizes)).toBeLessThanOrEqual(3500);
+    expect(plan.restore(result.translatedText).body).toBe(body.replace(/long/g, 'largo'));
+    for (const translatedText of ['Merged', 'Hola\n[click](https://example.org)']) {
+      await expect(translateArticleLines('Hello\nWorld', async () => ({ translatedText }))).rejects.toThrow();
+    }
+  });
+
+  it('translates the body with the post and restores the original without another request', async () => {
+    const article = articleTranslation(markdown);
+    mockTranslate.mockImplementation(async (text: string) => ({
+      translatedText: text === 'News' ? 'Noticias' : 'Bienvenida\nLee\naquí\nFoto',
+      sourceLang: 'en', sameLanguage: false,
+    }));
+    const { result } = renderHook(() => useTranslation({ title: 'News', article: article.text }, null, false, false));
+    expect(mockTranslate).not.toHaveBeenCalled();
+    await act(async () => { result.current.handleTranslate(); });
+    expect(mockTranslate).toHaveBeenCalledWith('Welcome\nRead\nhere\nPhoto', 'es', 'auto',
+      { isPublic: false, article: true, retryUntranslated: true });
+    expect(result.current.translatedTexts.title).toBe('Noticias');
+    expect(article.restore(result.current.translatedTexts.article).body).toBe(translated);
+    act(() => result.current.handleShowOriginal());
+    expect(result.current.isTranslated).toBe(false);
+    act(() => result.current.handleTranslate());
+    expect(result.current.isTranslated).toBe(true);
+    expect(mockTranslate).toHaveBeenCalledTimes(2);
   });
 });
