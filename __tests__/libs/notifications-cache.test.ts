@@ -95,3 +95,38 @@ describe('mark all as read', () => {
     expect(readNotificationSnapshot('0xabc')?.countsSource[0].read).toBe(true);
   });
 });
+
+it('keeps confirmed ids read past the next poll without hiding a new row stamped at the same time', () => {
+  jest.useFakeTimers();
+  try {
+    const old = { ...row('a', '2026-01-02'), read: false };
+    const next = { ...old, _id: 'new' };
+    noteMarkedAllRead('A', [old], null);
+    const updated = { ...old, aggregatedCount: 2 };
+    expect(applyMarkedAllRead('a', [old, next, updated]).map(n => n.read)).toEqual([true, false, false]);
+    jest.advanceTimersByTime(301_000);
+    noteMarkedAllRead('B', [next], null);
+    expect(applyMarkedAllRead('a', [old, next]).map(n => n.read)).toEqual([true, false]);
+    expect(applyMarkedAllRead('B', [old, next]).map(n => n.read)).toEqual([false, true]);
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it('does not save a failed write as read', async () => {
+  const item = { ...row('a', '2026-01-01'), read: false };
+  writeNotificationSnapshot('a', [item], [item]);
+  noteMarkedAllRead('a', [item], Promise.reject(new Error('offline')));
+  await markAllReadSettled('a');
+  expect(applyMarkedAllRead('a', [item])[0].read).toBe(false);
+  expect(readNotificationSnapshot('a')?.countsSource[0].read).toBe(false);
+});
+
+it('keeps only successful rows read when one of the two sources fails', async () => {
+  const api = { ...row('a', '2026-01-01'), read: false };
+  const custom = { ...api, _id: 'custom_1' };
+  noteMarkedAllRead('A', [api], Promise.resolve());
+  noteMarkedAllRead('A', [custom], Promise.reject(new Error('offline')));
+  await markAllReadSettled('a');
+  expect(applyMarkedAllRead('a', [api, custom]).map(n => n.read)).toEqual([true, false]);
+});
