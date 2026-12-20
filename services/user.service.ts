@@ -1,3 +1,4 @@
+import { profileSearchRows } from '../libs/profile-search';
 import { apiClient } from '../libs/api.client';
 import { signFollow } from '../libs/follow-graph';
 import { noteUnfollow } from '../libs/non-follower-streak';
@@ -481,7 +482,8 @@ export async function getUserVideos(userOrAddress: User | string, params?: UserC
     hasBounty: params?.hasBounty,
     isLocked: params?.isLocked,
   };
-  return getNFTs(searchParams);
+  const page = await getNFTs(searchParams);
+  return searchParams.q?.trim() ? { ...page, result: profileSearchRows(page.result, address) } : page;
 }
 
 /**

@@ -1,4 +1,6 @@
+import { getNFTs } from '../../services/nft.service';
 import {
+  getUserVideos,
   getAccount,
   getAccountProfile,
   usersSearch,
@@ -49,6 +51,16 @@ const mockPatch = apiClient.patch as jest.Mock;
 
 describe('services/user.service', () => {
   beforeEach(() => jest.clearAllMocks());
+
+  it('scopes profile video search without unlocking or including reposts', async () => {
+    const original = { name: 'Christmas', createdAt: '', minter: 'creator', isUnlocked: false };
+    jest.mocked(getNFTs).mockResolvedValueOnce({
+      result: [original, { ...original, minter: 'other' }, { ...original, repostedAt: '2025-12-25' }],
+    });
+    const page = await getUserVideos('creator', { q: 'Christmas' });
+    expect(getNFTs).toHaveBeenCalledWith(expect.objectContaining({ minter: 'creator', q: 'Christmas' }));
+    expect(page.result).toEqual([original]);
+  });
 
   describe('getAccountProfile', () => {
     const profile = { address: 'alice', customs: { publicTimeZone: 'Europe/Istanbul', keep: true } };

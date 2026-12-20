@@ -1,3 +1,4 @@
+import { scopeSearchPage, parseAuthorSearch } from '../libs/author-search';
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import { createSearchRequestGuard } from '../libs/search-request-guard';
@@ -7,6 +8,7 @@ import { useSwipeBackAction } from '../hooks/useSwipeBack';
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  AppState,
   View,
   TextInput,
   ScrollView,
@@ -44,7 +46,6 @@ import {
   SearchAccountResult,
   SearchPostType,
   SearchPagination,
-  UnifiedSearchResponse,
   type SearchLogType,
 } from "../services/search.service";
 import {
@@ -94,9 +95,13 @@ const withoutAll = (list: string[]) => list.filter((c) => c && c.toLowerCase() !
 const trendingRowId = (item: UnifiedFeedItem) => String(item.tokenId ?? item.id);
 
 /** Fresh rows in the order already shown; rows new to the list go last. */
-function keepShownOrder(shown: UnifiedFeedItem[], fresh: UnifiedFeedItem[]): UnifiedFeedItem[] {
+function keepShownOrder(shown: UnifiedFeedItem[], fresh: UnifiedFeedItem[], weekly: boolean): UnifiedFeedItem[] {
   const byId = new Map(fresh.map((item) => [trendingRowId(item), item]));
-  const kept = shown.map((item) => byId.get(trendingRowId(item)) ?? item);
+  // Category browsing keeps its scroll history. Weekly rankings must contain
+  // only rows still returned by the server, including when the week is empty.
+  const kept = shown
+    .filter((item) => !weekly || byId.has(trendingRowId(item)))
+    .map((item) => byId.get(trendingRowId(item)) ?? item);
   const shownIds = new Set(shown.map(trendingRowId));
   return [...kept, ...fresh.filter((item) => !shownIds.has(trendingRowId(item)))];
 }
@@ -154,7 +159,7 @@ const SEARCH_LOG_TYPE: Record<TabKey, SearchLogType> = {
 
 const PAGE_SIZE = 20;
 /** Last trending list per Explore tab + category, so a tab seen before opens without a placeholder. */
-const trendingCache = new Map<string, UnifiedFeedItem[]>();
+const trendingCache = new Map<string, { rows: UnifiedFeedItem[]; fetchedAt: number }>();
 
 /** Tabs shown on the default explore screen (no accounts) */
 const EXPLORE_TABS = TABS.filter((t) => t.key !== "accounts");
@@ -448,21 +453,24 @@ const SearchScreen: React.FC = () => {
 
   // Fetch trending content based on active tab. A tab or category seen before
   // shows its last list at once (no placeholder) and refreshes quietly.
-  useEffect(() => {
-    if (hasSearched) return; // don't refetch while viewing search results
+  const loadExplore = useCallback(() => {
+    if (hasSearched) return;
     let cancelled = false;
+    let loading = false;
+    let timer: ReturnType<typeof setTimeout>;
     const cacheKey = `${activeTab}|${browseCategory ?? ""}|${browseCategory ? "" : earnedSort}`;
-    const seen = trendingCache.get(cacheKey);
-    if (seen) {
-      setTrendingVideos(seen);
-      setTrendingLoading(false);
-    } else {
-      setTrendingLoading(true);
-    }
+    const weekly = !browseCategory;
     const tabConfig = TABS.find((t) => t.key === activeTab);
     const feedPostType: FeedPostType =
       activeTab === "all" ? "all" : (tabConfig?.postType as FeedPostType) ?? "all";
-    (async () => {
+    const refresh = async () => {
+      if (loading || cancelled) return;
+      loading = true;
+      const cached = trendingCache.get(cacheKey);
+      const seen = cached && (!weekly || Date.now() - cached.fetchedAt < DATE_RANGE_MS.week)
+        ? cached.rows : undefined;
+      setTrendingVideos(seen ?? []);
+      setTrendingLoading(!seen);
       try {
         const res: UnifiedFeedResponse = await getUnifiedFeed(browseCategory ? {
           postType: feedPostType,
@@ -480,22 +488,48 @@ const SearchScreen: React.FC = () => {
           page: 1,
           earned: earnedSort === "reactions" ? undefined : earnedSort,
         });
+        if (cancelled || res.status === false) return;
         const fresh = res.result || [];
-        trendingCache.set(cacheKey, fresh);
-        // The quiet refresh must not move rows that are already on screen:
-        // ranked by views, a clip that climbs one place pushed every card
-        // under it down, so a tap landing just then opened the video above
-        // the one tapped. Keep the shown order, refresh the rows' data and
-        // add new ones at the end; the new order shows on the next visit.
-        if (!cancelled) setTrendingVideos(seen ? keepShownOrder(seen, fresh) : fresh);
+        trendingCache.set(cacheKey, { rows: fresh, fetchedAt: Date.now() });
+        // Keep surviving rows stable under a tap. Use server order on the next visit.
+        setTrendingVideos(seen ? keepShownOrder(seen, fresh, weekly) : fresh);
       } catch {
-        // silently fail
+        // Only a still-current snapshot can remain on screen after a failure.
       } finally {
-        if (!cancelled) setTrendingLoading(false);
+        loading = false;
+        if (!cancelled) {
+          setTrendingLoading(false);
+          if (weekly) {
+            const fetchedAt = trendingCache.get(cacheKey)?.fetchedAt ?? 0;
+            const remaining = fetchedAt + DATE_RANGE_MS.week - Date.now();
+            clearTimeout(timer);
+            timer = setTimeout(refreshIfDue, remaining > 0 ? remaining : DATE_RANGE_MS.day);
+          }
+        }
       }
-    })();
-    return () => { cancelled = true; };
+    };
+    function refreshIfDue() {
+      if (AppState.currentState !== "active") return;
+      const cached = trendingCache.get(cacheKey);
+      if (!cached || Date.now() - cached.fetchedAt >= DATE_RANGE_MS.week) void refresh();
+    }
+    void refresh();
+    const subscription = weekly ? AppState.addEventListener("change", refreshIfDue) : undefined;
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      subscription?.remove();
+    };
   }, [activeTab, hasSearched, browseCategory, earnedSort]);
+
+  // Categories keep their existing mount lifecycle. Explore stays mounted
+  // behind other tabs, so return visits must revalidate the weekly list.
+  useEffect(() => {
+    if (browseCategory) return loadExplore();
+  }, [browseCategory, loadExplore]);
+  useFocusEffect(useCallback(() => {
+    if (!browseCategory) return loadExplore();
+  }, [browseCategory, loadExplore]));
 
   useEffect(() => {
     let cancelled = false;
@@ -546,16 +580,18 @@ const SearchScreen: React.FC = () => {
         const postType: SearchPostType | undefined =
           tab === "accounts" || tab === "all" ? undefined : tabConfig?.postType;
 
-        const res: UnifiedSearchResponse = await search({
-          q,
+        const authorSearch = tab === "accounts" ? null : parseAuthorSearch(q);
+        const response = await search({
+          q: authorSearch?.keywords ?? q,
           page,
           limit: PAGE_SIZE,
-          type: type as any,
+          type: authorSearch ? "content" : type,
           postType,
         });
 
         if (!current()) return;
-        if (!res.status) throw new Error('Search request failed');
+        if (!response.status) throw new Error('Search request failed');
+        const res = authorSearch ? scopeSearchPage(response, authorSearch.author) : response;
         if (res.accounts) {
           if (append) {
             setAccounts((prev) => [...prev, ...res.accounts!.items]);
@@ -872,6 +908,7 @@ const SearchScreen: React.FC = () => {
     );
   }, [activeTab, accounts, handleFollowChange, handleTabChange]);
 
+  const scopedSearch = activeTab !== "accounts" && !!parseAuthorSearch(searchQuery);
   const ListFooter = useMemo(() => {
     if (loadingMore) {
       return (
@@ -884,6 +921,15 @@ const SearchScreen: React.FC = () => {
     const activePagination = activeTab === "accounts" ? accountsPagination : contentPagination;
     const hasItems = activeTab === "accounts" ? accounts.length > 0 : content.length > 0;
 
+    // A keyword page may be empty after narrowing to this author.
+    if (scopedSearch && activePagination?.hasMore) {
+      return (
+        <TouchableOpacity accessibilityRole="button" className="py-4" onPress={handleLoadMore}>
+          <Text className="text-center text-theme-neutrals-300">{t("common.loadMore")}</Text>
+        </TouchableOpacity>
+      );
+    }
+
     if (hasItems && !activePagination?.hasMore) {
       return (
         <View className="py-6">
@@ -893,7 +939,7 @@ const SearchScreen: React.FC = () => {
     }
 
     return null;
-  }, [loadingMore, activeTab, accountsPagination, contentPagination, accounts.length, content.length]);
+  }, [loadingMore, activeTab, accountsPagination, contentPagination, accounts.length, content.length, scopedSearch, handleLoadMore, t]);
 
   const handleCleanListLayout = useCallback((e: LayoutChangeEvent) => {
     cleanListY.current = e.nativeEvent.layout.y;
@@ -1028,7 +1074,7 @@ const SearchScreen: React.FC = () => {
       const showRift = DIGITAL_PURCHASES_ENABLED && activeTab === "all" && isDhbListingQuery(searchQuery);
       const isEmpty = !showRift && visibleContent.length === 0 && accounts.length === 0;
 
-      if (isEmpty) {
+      if (isEmpty && !(scopedSearch && contentPagination?.hasMore)) {
         return (
           activeTab === "videos" ? (
             <ScrollView contentContainerStyle={{ flexGrow: 1 }} refreshControl={refreshControl}>
@@ -1049,7 +1095,7 @@ const SearchScreen: React.FC = () => {
           keyExtractor={contentKeyExtractor}
           viewabilityConfig={viewabilityConfig}
           onViewableItemsChanged={onViewableItemsChanged}
-          onEndReached={handleLoadMore}
+          onEndReached={scopedSearch ? undefined : handleLoadMore}
           onEndReachedThreshold={0.5}
           ListHeaderComponent={showRift ? <><DhbListingSoon />{AccountsCarousel}</> : AccountsCarousel}
           ListFooterComponent={ListFooter}
