@@ -151,8 +151,23 @@ it('keeps Main visible when the first tile is dropped on Favorites', () => {
   mockDraggingId = null;
   act(() => { expect(mockDrop?.('nav.profile', 20, 20)).toBe(true); });
   expect(view.getByLabelText('nav.explore')).toBeTruthy();
+  expect(view.queryByTestId('menu-favorite-toggle-nav.profile')).toBeNull();
   fireEvent.press(view.getByLabelText('nav.groups.favorites'));
   expect(view.getByLabelText('nav.profile')).toBeTruthy();
+  act(() => writeMenuFavorites([]));
+});
+
+it.each([false, true])('opens the Favorites editor only from its pencil (populated: %s)', (populated) => {
+  mockMenuLayout = 'tabs';
+  writeMenuFavorites(populated ? ['nav.profile'] : []);
+  const view = render(<AppDrawer visible onClose={jest.fn()} />);
+  fireEvent.press(view.getByLabelText('nav.groups.favorites'));
+  expect(view.queryByText('nav.favorites.edit')).toBeNull();
+  expect(view.queryByTestId('menu-favorite-toggle-nav.profile')).toBeNull();
+  fireEvent.press(view.getByRole('button', { name: 'nav.favorites.edit' }));
+  expect(view.getByTestId('menu-favorite-toggle-nav.profile').props.accessibilityState.selected).toBe(populated);
+  fireEvent.press(view.getByText('common.done'));
+  expect(view.queryByTestId('menu-favorite-toggle-nav.profile')).toBeNull();
   act(() => writeMenuFavorites([]));
 });
 
