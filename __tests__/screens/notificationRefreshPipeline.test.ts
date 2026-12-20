@@ -171,3 +171,33 @@ it('pages Requests by the last wallet-scoped row and rebuilds the loaded window 
   expect(scope.fetchCustomNotifications).not.toHaveBeenCalled();
   expect(scope.takeInflightFirstPage).not.toHaveBeenCalled();
 });
+
+it('reconciles an API page again when custom rows land after mark all', async () => {
+  let finishCustom!: (rows: unknown[]) => void;
+  let marked = false;
+  const old = { _id: 'old', read: false, createdAt: '2026-01-01' };
+  const incoming = { ...old, _id: 'custom_new', createdAt: '2026-01-02' };
+  const scope: any = {
+    PAGE_SIZE: 15, useCallback: (fn: unknown) => fn, fetchGenRef: { current: 0 },
+    listFetchingRef: { current: false }, pageRef: { current: 1 },
+    selectedFilterRef: { current: 'all' }, walletAddressRef: { current: 'viewer' },
+    apiTypesForFilter: () => undefined, getNotifications: async () => ({ result: [old] }),
+    fetchCustomNotifications: () => new Promise(resolve => { finishCustom = resolve; }),
+    log: { error: jest.fn() }, listedUnreadRef: { current: new Map() },
+    markAllReadSettled: () => null, takeInflightFirstPage: () => null, mergeFirstPage,
+    applyMarkedAllRead: (_: string, rows: typeof old[]) => rows.map(n => marked && n._id === 'old' ? { ...n, read: true } : n),
+    customRowsRef: { current: [] }, lastRefreshAtRef: { current: 0 },
+    tabFetchedAtRef: { current: new Map() }, rowsFilterRef: { current: 'all' },
+    awayFromTop: { current: false }, pendingLiveRefresh: { current: false },
+  };
+  for (const key of ['setLoadError', 'setNotifications', 'setHasMore', 'setCountsSource', 'setRefreshing', 'setLoading', 'setLoadingMore']) scope[key] = jest.fn();
+  const pending = runInNewContext(compiled, scope)(true);
+  await new Promise(resolve => setImmediate(resolve));
+  expect(scope.setNotifications).toHaveBeenCalledWith([old]);
+  marked = true;
+  finishCustom([incoming]);
+  await pending;
+  for (const update of [scope.setNotifications, scope.setCountsSource]) {
+    expect(update).toHaveBeenLastCalledWith([incoming, { ...old, read: true }]);
+  }
+});
