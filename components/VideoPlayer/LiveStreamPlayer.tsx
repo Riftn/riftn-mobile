@@ -110,7 +110,8 @@ import { LivePausedMark, LiveSeekFlashMark, ReplayPausedMark } from "../LiveView
 import { useLiveTapGestures } from "../../hooks/useLiveTapGestures";
 import { SEEK_JUMP_SECONDS } from "../../libs/video-hold-gestures";
 import { behindForRatio, behindFromOffset, snapFor, type LiveControl, type LiveTimeshift, type TimeshiftSnap } from "../../libs/liveTimeshift";
-import { extractReplayUrl } from "../../libs/live-replay";
+import { extractReplayUrl, isPlayableReplayUrl } from "../../libs/live-replay";
+import { replayLabel, useLiveReplay } from "../../hooks/useLiveReplay";
 import PostOptionsMenu from "../common/PostOptionsMenu";
 import { canShareToMoment } from "../Stories/post-moment";
 import { openPostMoment } from "../../store/stories.store";
@@ -672,10 +673,20 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const externalUrl = external ? externalPlaylist(streamEntity?.streamUrl) : null;
   const [trustedUrl, setTrustedUrl] = useState<string | null>(null);
   const playbackId = streamEntity?.playbackId || playbackIdProp;
-  const replayUrl = useMemo(
-    () => extractReplayUrl(streamEntity) || null,
-    [streamEntity],
-  );
+  // An ended stream's capture lands minutes after the end. Until it does the
+  // ended card says "Preparing replay…"; then the replay plays here without a
+  // reload. The dead live ladder is never taken for a replay.
+  const replayState = useLiveReplay({
+    tokenId: streamEntity?.tokenId ?? tokenId ?? (nftProp as any)?.tokenId,
+    stream: streamEntity,
+    ended: !!streamEntity && !isLiveEffective && isEndedEffective,
+    liveUrls: [streamEntity?.playbackUrl, playbackId ? hlsUrlFor(streamEntity as any) ?? undefined : undefined],
+  });
+  const replayUrl = useMemo(() => {
+    const own = extractReplayUrl(streamEntity);
+    if (own && isPlayableReplayUrl(own, [streamEntity?.playbackUrl])) return own;
+    return replayState?.phase === "ready" ? replayState.url ?? null : null;
+  }, [streamEntity, replayState?.phase, replayState?.url]);
   const isPlayingReplay = !isLiveEffective && !!replayUrl;
   // A big event plays HLS from deep behind the live edge, never WebRTC.
   const bigEvent = isBigEvent(streamEntity as any);
@@ -3249,6 +3260,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           scheduledForDate={scheduledForDate}
           endedAtDate={endedAtDate}
           startedAtDate={startedAtDate}
+          replayLabel={replayLabel(replayState?.phase, t)}
         />
       </View>
 

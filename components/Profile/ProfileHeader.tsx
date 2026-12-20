@@ -55,7 +55,6 @@ import { toastError, toastSuccess } from "../../libs/toast";
 import { ShareLinks } from "../../navigation/linking.config";
 import NewMemberChip from "../common/NewMemberChip";
 import ImageViewerModal from "../common/ImageViewerModal";
-import BadgePatronChip from "../common/BadgePatronChip";
 import EarlySupporterChip from "../common/EarlySupporterChip";
 import { showEarlySupporterBadge } from "../../libs/earlySupporterPref";
 import { BadgeMuseumPanel } from "./BadgeMuseum";
@@ -508,9 +507,6 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           <NewMemberChip address={address} />
         </>
       )}
-      {/* A lent badge draws like any other badge everywhere else; this
-          is the one place that says whose it is. */}
-      <BadgePatronChip lookupId={address} />
     </>
   );
   const identity = (

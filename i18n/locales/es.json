@@ -3117,6 +3117,7 @@
     "phoneEmailDesc": "Añade un correo para iniciar sesión con tu teléfono o con tu correo."
   },
   "common": {
+    "all": "Todos",
     "changesConfirmed": "Cambios confirmados",
     "loadMore": "Cargar más",
     "refresh": "Actualizar",
@@ -6597,6 +6598,15 @@
       "years": "{{count}} a"
     },
     "chatPanel": {
+      "allPins": "Todos los mensajes fijados",
+      "noPinMatches": "No hay coincidencias",
+      "noPins": "Aún no hay mensajes fijados",
+      "pinnedCount": "Mensaje fijado {{n}} de {{total}}",
+      "pinnedMessages": "Mensajes fijados",
+      "pinsLinks": "Enlaces",
+      "pinsMedia": "Multimedia",
+      "pinsText": "Texto",
+      "searchPins": "Buscar mensajes fijados",
       "joined": "{{name}} se unió",
       "reactions": "Reacciones",
       "addToMessages": "Añadir a Mensajes",
@@ -9967,7 +9977,10 @@
       "micOn": "Tu micrófono está activado",
       "micOff": "Tu micrófono está desactivado. Para hablar, deja de compartir y activa el Micrófono al volver a compartir.",
       "failed": "La pantalla compartida no pudo conectar con el servidor del directo. Vuelves a la cámara."
-    }
+    },
+    "replayPreparing": "Preparando la repetición…",
+    "replayNone": "No hay grabación disponible",
+    "replayFailed": "Grabación no disponible"
   },
   "liveShop": {
     "title": "Compra en esta emisión",

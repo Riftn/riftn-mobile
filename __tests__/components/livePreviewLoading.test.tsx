@@ -116,6 +116,16 @@ describe('live preview loading feedback', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it('tells the card when the room ends the broadcast, once', () => {
+    const onEnded = jest.fn();
+    const view = render(<LiveFeedPreview url="https://example.com/live.m3u8" streamId="s1" active onEnded={onEnded} />);
+    expect(onEnded).not.toHaveBeenCalled();
+    mockEnded = true;
+    view.rerender(<LiveFeedPreview url="https://example.com/live.m3u8" streamId="s1" active label="a" onEnded={onEnded} />);
+    view.rerender(<LiveFeedPreview url="https://example.com/live.m3u8" streamId="s1" active label="b" onEnded={onEnded} />);
+    expect(onEnded).toHaveBeenCalledTimes(1);
+  });
+
   it('allocates no player or loader for an inactive card', () => {
     const view = render(<LiveFeedPreview url="https://example.com/live.m3u8" active={false} />);
     expect(view.queryByTestId('live-video')).toBeNull();

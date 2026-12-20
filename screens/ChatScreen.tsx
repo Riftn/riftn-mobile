@@ -2040,7 +2040,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
       const event = forBoth ? DMSocketEvent.DeleteMessage : DMSocketEvent.HideMessage;
       for (const m of list) {
         ws.emitAuthed(event, { dmId: convId, messageId: m._id });
-        dmActions.removeMessage({ dmId: convId, messageId: m._id });
+        dmActions.removeMessage({ dmId: convId, messageId: m._id, forMe: !forBoth });
       }
     },
     [ws],
@@ -2193,7 +2193,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   const picking = pickedMsgs !== null;
   /** Picked messages in thread order, oldest first (the list is newest first). */
   const pickedList = useMemo(
-    () => (pickedMsgs ? messageList.filter((m) => pickedMsgs.has(m._id)).reverse() : []),
+    () => (pickedMsgs ? messageList.filter((m) => !m.isDeleted && pickedMsgs.has(m._id)).reverse() : []),
     [pickedMsgs, messageList],
   );
   // Every pick can be deleted for you; all-yours picks can go for both.
@@ -2514,7 +2514,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
       const older = messageList[index + 1];
       const newer = messageList[index - 1];
       const joins = (a?: DmMessage, b?: DmMessage) =>
-        !!a && !!b && !a.undecryptable && !b.undecryptable &&
+        !!a && !!b && !a.isDeleted && !b.isDeleted && !a.undecryptable && !b.undecryptable &&
         ["msg", "media", "gif"].includes(a.msgType ?? "msg") && ["msg", "media", "gif"].includes(b.msgType ?? "msg") &&
         isMine(a) === isMine(b) &&
         chatDayKey(a.createdAt) === chatDayKey(b.createdAt) &&
@@ -2523,6 +2523,21 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         ? <ChatDayPill iso={item.createdAt} />
         : null;
       const unreadMarker = unreadAnchor?.id === item._id ? <UnreadMarker count={unreadAnchor.count} /> : null;
+      // A deleted line has no message actions. Opened photos keep their own pill.
+      if (item.isDeleted && !item.destruct?.marker) {
+        return (
+          <View>
+            {dayPill}
+            {unreadMarker}
+            <Text
+              className="mx-3 my-1 rounded-xl border border-white/10 px-4 py-2 text-sm italic text-theme-neutrals-400"
+              style={{ alignSelf: mine ? "flex-end" : "flex-start" }}
+            >
+              {t("dm.messageDeleted")}
+            </Text>
+          </View>
+        );
+      }
       // Poll messages use a dedicated card
       if (item.msgType === "poll" && item.poll?.tokenId) {
         return (
@@ -2568,7 +2583,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
       );
       // Picking: the whole line is one tap target with a tick on the left;
       // the bubble's own taps, holds and swipes wait until picking ends.
-      const pickable = !(item as OptimisticMessage)?._tempId;
+      const pickable = !item.isDeleted && !(item as OptimisticMessage)?._tempId;
       if (picking) {
         const checked = !!pickedMsgs?.has(item._id);
         return (
@@ -2599,7 +2614,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         </View>
       );
     },
-    [isMine, mineColor, messageList, onLongPressMessage, handleSwipeToReply, handleCameraReply, handleReplyPress, openVideo, peer.address, highlightedId, undecryptableRuns, expandUnreadable, retryEncryption, e2eeRetrying, address, toggleReaction, unreadAnchor, picking, pickedMsgs, togglePick],
+    [t, isMine, mineColor, messageList, onLongPressMessage, handleSwipeToReply, handleCameraReply, handleReplyPress, openVideo, peer.address, highlightedId, undecryptableRuns, expandUnreadable, retryEncryption, e2eeRetrying, address, toggleReaction, unreadAnchor, picking, pickedMsgs, togglePick],
   );
 
   // The temp id a line was drawn under stays its key after the send lands.

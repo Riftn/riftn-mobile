@@ -155,7 +155,7 @@ it.each(['nav.governance', 'nav.tv', 'nav.converter'])('leaves %s out of the App
   expect(view.queryByLabelText(label)).toBeNull();
 });
 
-it.each([['nav.arcade', 'Arcade'], ['nav.guide', 'Guide'], ['nav.superpowers', 'SuperPowers']])(
+it.each([['nav.arcade', 'Arcade'], ['nav.guide', 'Guide'], ['nav.superpowers', 'SuperPowers'], ['nav.stages', 'Stages']])(
   'keeps %s accessible with no token balance and iOS purchases disabled', (label, screen) => {
     mockDigitalPurchasesEnabled = false;
     mockBalance = 0;
@@ -172,10 +172,6 @@ it.each(destinations)('%s immediately closes and targets its registered nested s
   if (screen === 'Agents') mockWallet = '0x9324840523a5d17dd12a2f11a9472e5a199c1937';
   const close = jest.fn();
   const view = render(<AppDrawer visible onClose={close} />);
-  if (label === 'nav.stages') {
-    expect(view.queryByLabelText(label)).toBeNull();
-    fireEvent.changeText(view.getByLabelText('sidebar.searchMenu'), label);
-  }
   fireEvent.press(view.getByLabelText(label));
   expect(close).toHaveBeenCalledTimes(1);
   expect(Keyboard.dismiss).toHaveBeenCalledTimes(1);
@@ -329,6 +325,15 @@ describe('tabs layout (the default)', () => {
     fireEvent.press(view.getByText('nav.groups.riftn'));
     expect(view.queryByLabelText('nav.dao', shown)).not.toBeNull();
     expect(view.queryByLabelText('nav.profile', shown)).toBeNull();
+  });
+
+  it('shows Stages in Create and keeps it searchable by voice rooms', () => {
+    const view = render(<AppDrawer visible onClose={jest.fn()} />);
+    fireEvent.press(view.getByText('nav.groups.create'));
+    expect(view.getByLabelText('nav.stages', { includeHiddenElements: false })).toBeTruthy();
+    fireEvent.press(view.getByLabelText('sidebar.searchMenu'));
+    fireEvent.changeText(view.getByLabelText('sidebar.searchMenu'), 'voice rooms');
+    expect(view.getByLabelText('nav.stages')).toBeTruthy();
   });
 
   it('keeps the fan badge row on the Money page once it is on show', () => {

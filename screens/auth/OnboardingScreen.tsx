@@ -11,7 +11,6 @@
  * to, and there is none yet; see libs/onboarding-choices for how it reaches
  * the account later and why Kids Mode locks the device straight away.
  */
-import { isBuildingTheme } from '../../theme/buildingTheme';
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   DevSettings,
@@ -22,7 +21,7 @@ import {
   Pressable,
   TouchableOpacity,
   View,
-  useWindowDimensions,
+  ScrollView,
 } from "react-native";
 import Animated, { FadeInRight, FadeOutLeft } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -35,8 +34,7 @@ import type { AuthStackParamList } from "../../navigation/types";
 import { setHasSeenAuth, setHasSeenOnboarding } from "../../libs/auth.utils";
 import { SUPPORTED_LANGUAGES, chooseLanguage, detectCountryLanguage, detectLanguage, hasChosenLanguage } from "../../i18n";
 import { useAppTheme } from "../../context/ThemeContext";
-import { APP_THEMES } from "../../theme/colors";
-import { RING, ThemeSample } from "../../components/Settings/ThemePicker";
+import ThemePicker from "../../components/Settings/ThemePicker";
 import KidsModePad from "../../components/Settings/KidsModePad";
 import PrimaryButton from "../../components/ui/PrimaryButton";
 import { MINIMAL_HAIRLINE } from "../../theme/minimal";
@@ -58,8 +56,6 @@ type Nav = StackNavigationProp<AuthStackParamList, typeof ScreenNames.Onboarding
 
 const STEPS = 3;
 const PAD = 20;
-const GRID_GAP = 10;
-const GRID_COLUMNS = 3;
 
 const INK = "#FFFFFF";
 const MUTED = "rgba(255,255,255,0.66)";
@@ -69,7 +65,7 @@ const FIELD = "rgba(255,255,255,0.06)";
 const OnboardingScreen: React.FC = () => {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<Nav>();
-  const { skin, theme, themeChoice, setTheme, colors } = useAppTheme();
+  const { skin, colors } = useAppTheme();
   const [step, setStep] = useState(0);
   const [needsReload, setNeedsReload] = useState(false);
   const [audience, setAudience] = useState<OnboardingAudience>("everyone");
@@ -218,7 +214,7 @@ const OnboardingScreen: React.FC = () => {
           {step === 0 ? (
             <LanguageStep current={i18n.language} onPick={onPickLanguage} />
           ) : step === 1 ? (
-            <ThemeStep current={themeChoice} ring={RING[theme] ?? INK} onPick={setTheme} />
+            <ThemeStep />
           ) : (
             <AudienceStep value={audience} onChange={setAudience} />
           )}
@@ -338,35 +334,13 @@ const LanguageStep: React.FC<{ current: string; onPick: (code: string) => void }
 
 // ── Theme ──────────────────────────────────────────────────────────────────
 
-const ThemeStep: React.FC<{ current: string; ring: string; onPick: (theme: any) => void }> = ({ current, ring, onPick }) => {
+const ThemeStep: React.FC = () => {
   const { t } = useTranslation();
-  const { width } = useWindowDimensions();
-  const cardW = Math.floor((width - PAD * 2 - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS);
-  const cardH = Math.round(cardW * 1.42);
   return (
-    <View style={{ flex: 1 }}>
+    <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
       <StepTitle title={t("onboarding.setup.theme.title")} subtitle={t("onboarding.setup.theme.subtitle")} />
-      <FlatList
-        style={{ flex: 1 }}
-        data={APP_THEMES.filter((value) => !isBuildingTheme(value))}
-        keyExtractor={(v) => v}
-        numColumns={GRID_COLUMNS}
-        showsVerticalScrollIndicator={false}
-        columnWrapperStyle={{ gap: GRID_GAP }}
-        contentContainerStyle={{ gap: 14, paddingBottom: 12 }}
-        renderItem={({ item }) => (
-          <ThemeSample
-            value={item as any}
-            label={t(item === "system-light" ? "settings.systemLight" : `settings.${item}`)}
-            active={current === item}
-            ring={ring}
-            width={cardW}
-            height={cardH}
-            onPress={() => onPick(item)}
-          />
-        )}
-      />
-    </View>
+      <ThemePicker />
+    </ScrollView>
   );
 };
 

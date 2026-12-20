@@ -13,6 +13,7 @@ const mockOpenCreator = jest.fn();
 const mockLive = { id: 'live-room', kind: 'stream', wallet: 'host', title: 'Trail watch', displayName: 'Maya Chen', cover: 'broadcast.jpg' };
 let mockIsLight = false;
 let mockThinLine = false;
+let mockExtra = 0;
 const mockAccount = { hideBadgeAndBalance: false };
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
@@ -35,7 +36,10 @@ jest.mock('valtio', () => ({ useSnapshot: () => ({}) }));
 jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({}), useQuery: () => ({ data: { askedHosts: 'host', liveHosts: ['host'], shelf: [{
   author: { address: 'creator', username: 'the_handle', displayName: 'River Song' },
   items: [{ id: 'opening', status: 'ready', type: 'photo', mediaUrl: 'opening.jpg', posterUrl: 'poster.jpg', createdAt: new Date().toISOString() }],
-}] } }) }));
+}, ...Array.from({ length: mockExtra }, (_, i) => ({
+  author: { address: 'friend' + i, username: 'friend' + i },
+  items: [{ id: 'photo' + i, status: 'ready', type: 'photo', mediaUrl: 'photo.jpg', createdAt: new Date().toISOString() }],
+}))] } }) }));
 jest.mock('../../hooks/useStoriesEnabled', () => ({ useStoriesEnabled: () => ({ storiesEnabled: true }) }));
 jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ address: 'owner' }), useAuthActions: () => ({ requireAuth: (run: () => void) => run() }) }));
 jest.mock('../../context/PagerGestureContext', () => ({
@@ -92,6 +96,23 @@ it('names each pill and respects badge visibility', () => {
   expect(nodes().some(node => node.props.source === 42)).toBe(false);
   act(() => tree.unmount());
   mockAccount.hideBadgeAndBalance = false;
+});
+
+it('hides Create and pill text only above six activities, preserving live access', () => {
+  let tree!: ReactTestRenderer;
+  try {
+    mockExtra = 4;
+    act(() => { tree = create(<StoryShelf />); });
+    expect(tree.root.findAllByType(StoryCreateTile)).toHaveLength(1);
+    mockExtra = 5;
+    act(() => tree.update(<StoryShelf key="seven" />));
+    expect(tree.root.findAllByType(StoryCreateTile)).toHaveLength(0);
+    expect(tree.root.findAll(node => node.props.children === 'River Song')).toHaveLength(0);
+    expect(tree.root.findByProps({ accessibilityLabel: 'Trail watch, stages.live' })).toBeTruthy();
+  } finally {
+    mockExtra = 0;
+    act(() => tree?.unmount());
+  }
 });
 
 it('hides the Moment cover and keeps separate Live, Story, and Create controls', () => {

@@ -181,6 +181,17 @@ function isBareSender(sender: unknown): boolean {
   return !s.address && !s.username && !s.displayName;
 }
 
+// Keep the row's position and sender without retaining quotes, attachment
+// keys, translations or local upload data.
+function deletedLine(m: DmMessage, opened = m.destruct?.marker ? m.destruct : null): DmMessage {
+  return {
+    _id: m._id, _clientKey: m._clientKey, conversation: m.conversation,
+    sender: m.sender, author: m.author, createdAt: m.createdAt, updatedAt: m.updatedAt,
+    isRead: m.isRead, isDeleted: true, msgType: "msg", content: "", mediaUrls: [],
+    destruct: opened ? { ...opened, marker: true } : null,
+  };
+}
+
 export const dmActions = {
   /** Merge conversations from the contacts API. */
   upsertContacts(contacts: DmConversation[]): void {
@@ -188,9 +199,15 @@ export const dmActions = {
       storedOnly.delete(String(c._id));
       const prev = dmState.contactsById[c._id];
       // Normalise contact.messages → newest-first for preview
-      let previewMessages = c.messages;
-      if (Array.isArray(c.messages) && c.messages.length > 1) {
-        previewMessages = [...c.messages].sort(
+      const existing = c.messages?.length ? dmState.messagesByConversation[c._id] || [] : [];
+      const map = new Map(existing.map((m) => [m._id, m]));
+      const previewMessages = c.messages?.map((m) => {
+        const previous = map.get(m._id);
+        if (previous?.isDeleted) return previous;
+        return m.isDeleted || m.destruct?.marker ? deletedLine(m) : m;
+      });
+      if (previewMessages && previewMessages.length > 1) {
+        previewMessages.sort(
           (x, y) => +new Date(y.createdAt) - +new Date(x.createdAt),
         );
       }
@@ -201,12 +218,12 @@ export const dmActions = {
       } as DmConversation;
 
       // Seed conversation messages
-      if (Array.isArray(c.messages) && c.messages.length) {
-        const existing = dmState.messagesByConversation[c._id] || [];
-        const map = new Map<string, DmMessage>(
-          existing.map((m) => [m._id, m]),
-        );
-        for (const m of c.messages) {
+      if (previewMessages?.length) {
+        for (const m of previewMessages) {
+          if (m.isDeleted) {
+            map.set(m._id, m);
+            continue;
+          }
           const prev = map.get(m._id);
           // The chat list's preview copy is often older than a reaction just sent.
           map.set(m._id, prev && pendingReaction(m._id) ? { ...prev, ...m, reactions: prev.reactions } : { ...(prev || {}), ...m });
@@ -224,6 +241,11 @@ export const dmActions = {
 
     for (const m of msgs) {
       const prev = map.get(m._id);
+      if (prev?.isDeleted) continue;
+      if (m.isDeleted || m.destruct?.marker) {
+        map.set(m._id, deletedLine(m));
+        continue;
+      }
       const merged = { ...(prev || {}), ...m };
       // The upload answer and some socket events name the sender by id only.
       // A line never changes author, and a bare sender never replaces your
@@ -290,7 +312,7 @@ export const dmActions = {
    * left the bubble showing the old words with no sign anything had happened.
    */
   applyEdit(edit: EditMessageResponse): void {
-    const patch = <T extends DmMessage>(m: T): T => ({
+    const patch = <T extends DmMessage>(m: T): T => m.isDeleted ? m : ({
       ...m,
       content: edit.content,
       isEdited: edit.isEdited ?? true,
@@ -391,30 +413,27 @@ export const dmActions = {
 
   /** Remove a message from the store. */
   removeMessage(del: DeleteMessageResponse): void {
-    const list = dmState.messagesByConversation[del.dmId];
-    if (!list) return;
-    // An opened view-once / on-open photo: the file and text go, the line
-    // stays as an "Opened" marker for both people.
-    if (del.marker && del.destruct) {
-      dmState.messagesByConversation[del.dmId] = list.map((m) =>
-        m._id === del.messageId
-          ? { ...m, content: "", mediaUrls: [], encMedia: null, mediaOptions: undefined, destruct: del.destruct }
-          : m,
-      );
-      return;
-    }
-    dmState.messagesByConversation[del.dmId] = list.filter(
-      (m) => m._id !== del.messageId,
-    );
-    // Also update contact preview
-    const contact = dmState.contactsById[del.dmId];
+    const { dmId, messageId } = del;
+    if (!messageId) return;
+    const opened = del.marker && del.destruct ? del.destruct : undefined;
+    const remove = del.forMe || (del.reason === "destruct" && !opened);
+    const update = (lines: DmMessage[]) => lines
+      .filter((m) => !remove || m._id !== messageId)
+      .map((m) => {
+        if (m._id === messageId) return deletedLine(m, opened);
+        if (m.replyTo?._id !== messageId) return m;
+        const replyTo = opened && !remove ? {
+          _id: messageId, sender: m.replyTo.sender, msgType: m.replyTo.msgType,
+          content: "", mediaUrls: [], voiceDuration: null, destruct: { ...opened, marker: true },
+        } : null;
+        return { ...m, replyTo };
+      });
+
+    const list = dmState.messagesByConversation[dmId];
+    if (list) dmState.messagesByConversation[dmId] = update(list);
+    const contact = dmState.contactsById[dmId];
     if (contact?.messages) {
-      dmState.contactsById[del.dmId] = {
-        ...contact,
-        messages: (contact.messages || []).filter(
-          (m) => m._id !== del.messageId,
-        ),
-      };
+      dmState.contactsById[dmId] = { ...contact, messages: update(contact.messages) };
     }
   },
 

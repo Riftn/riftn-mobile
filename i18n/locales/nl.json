@@ -3117,6 +3117,7 @@
     "phoneEmailDesc": "Voeg een e-mailadres toe om in te loggen met je telefoon of je e-mail."
   },
   "common": {
+    "all": "Alles",
     "changesConfirmed": "Wijzigingen bevestigd",
     "loadMore": "Meer laden",
     "refresh": "Vernieuwen",
@@ -6784,6 +6785,15 @@
       "years": "{{count}} j"
     },
     "chatPanel": {
+      "allPins": "Alle vastgezette berichten",
+      "noPinMatches": "Geen overeenkomsten",
+      "noPins": "Nog geen vastgezette berichten",
+      "pinnedCount": "Vastgezet bericht {{n}} van {{total}}",
+      "pinnedMessages": "Vastgezette berichten",
+      "pinsLinks": "Links",
+      "pinsMedia": "Media",
+      "pinsText": "Tekst",
+      "searchPins": "Vastgezette berichten zoeken",
       "joined": "{{name}} is lid geworden",
       "reactions": "Reacties",
       "addToMessages": "Toevoegen aan Berichten",
@@ -10104,7 +10114,10 @@
       "micOn": "Je microfoon staat aan",
       "micOff": "Je microfoon staat uit. Stop met delen en zet Microfoon aan als je opnieuw deelt om te praten.",
       "failed": "Scherm delen kon de liveserver niet bereiken. Je bent terug op de camera."
-    }
+    },
+    "replayPreparing": "Terugkijken wordt voorbereid…",
+    "replayNone": "Geen opname beschikbaar",
+    "replayFailed": "Opname niet beschikbaar"
   },
   "liveShop": {
     "title": "Shop in deze stream",

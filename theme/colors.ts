@@ -1,5 +1,5 @@
 /**
- * Every theme the app can run, in the order Settings lists them. `system` and
+ * Every theme the app can run, including saved light-mode choices. `system` and
  * `minimal` are drawn by the app itself; the rest are web's canvas themes,
  * whose live backgrounds run behind the app (components/theme/ThemeBackdrop)
  * and whose surfaces come from theme/skins.ts.
@@ -8,6 +8,7 @@ export const APP_THEMES = [
   'system',
   'system-light',
   'minimal',
+  'minimal-light',
   'glass',
   'cosmic',
   'hazy',
@@ -162,11 +163,12 @@ export const colourfulColors: ThemeColors = {
  * System Light (libs/jsx/tone.js), and its skin swaps the black page for one
  * that pass turns white. Video slides stay dark, as in every light theme.
  */
+export const MINIMAL_LIGHT = 'minimal-light' as const;
 export const SCROLLER_LIGHT = 'scroller-light' as const;
 
 /** Saved picks that paint ink on white. */
 export function isLightChoice(choice: string): boolean {
-  return choice === SYSTEM_LIGHT || choice === SCROLLER_LIGHT;
+  return choice === SYSTEM_LIGHT || choice === MINIMAL_LIGHT || choice === SCROLLER_LIGHT;
 }
 
 /**
@@ -176,11 +178,13 @@ export function isLightChoice(choice: string): boolean {
  */
 export const LIGHT_PAIRS: Partial<Record<AppThemeName, AppThemeName>> = {
   system: SYSTEM_LIGHT,
+  minimal: MINIMAL_LIGHT,
   scroller: SCROLLER_LIGHT,
 };
 
 /** The theme the app runs a saved choice as: System Light and Colourful run as System. */
 export function effectiveTheme(choice: AppThemeName): AppThemeName {
+  if (choice === MINIMAL_LIGHT) return 'minimal';
   if (choice === SCROLLER_LIGHT) return 'scroller';
   return choice === SYSTEM_LIGHT || choice === COLOURFUL ? 'system' : choice;
 }
@@ -284,6 +288,7 @@ const palettes: Record<AppThemeName, ThemeColors> = {
   colourful: colourfulColors,
   immersive: immersiveColors,
   minimal: minimalColors,
+  'minimal-light': { ...systemLightColors, card: '#FFFFFF' },
   glass: canvasColors('#082a30', { card: '#103940', border: 'rgba(225,255,255,0.4)', accent: '#d7ffff' }),
   cosmic: cosmicColors,
   hazy: hazyColors,
@@ -345,7 +350,7 @@ export function getActiveTheme(): AppThemeName {
  * are driven by the matching CSS variables in global.css.
  */
 export const colors = new Proxy(systemColors, {
-  get: (_target, property) => Reflect.get(activeChoice === COLOURFUL ? colourfulColors : palettes[activeTheme], property),
+  get: (_target, property) => Reflect.get(activeChoice === COLOURFUL ? colourfulColors : activeChoice === MINIMAL_LIGHT ? systemColors : palettes[activeTheme], property),
 }) as ThemeColors;
 
 /**
