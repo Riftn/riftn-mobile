@@ -28,13 +28,27 @@ export async function looksBlank(uri: string, width?: number, height?: number): 
 
 /** A cover frame for a picked video, skipping a black intro. */
 export async function captureVideoCover(uri: string, quality = 0.6): Promise<string> {
-  let fallback: string | null = null;
+  return (await captureVideoCoverFrame(uri, quality)).uri;
+}
+
+export async function captureVideoCoverFrame(uri: string, quality = 0.6) {
+  let fallback: Awaited<ReturnType<typeof VideoThumbnails.getThumbnailAsync>> | null = null;
   for (const time of COVER_PROBE_MS) {
     const shot = await VideoThumbnails.getThumbnailAsync(uri, { time, quality }).catch(() => null);
     if (!shot) continue;
-    fallback ??= shot.uri;
-    if (!(await looksBlank(shot.uri, shot.width, shot.height))) return shot.uri;
+    fallback ??= shot;
+    if (!(await looksBlank(shot.uri, shot.width, shot.height))) return shot;
   }
   if (!fallback) throw new Error("No frame could be read from the video");
   return fallback;
+}
+
+type VideoSize = { width: number; height: number };
+
+/** A decoded frame is upright even when the picker reports the encoded track size. */
+export function withVideoFrameSize<T extends VideoSize>(asset: T, frame: VideoSize): T {
+  if (!(frame.width > 0 && frame.height > 0)) return asset;
+  if (!asset.width || !asset.height) return { ...asset, width: frame.width, height: frame.height };
+  const swapped = (asset.width - asset.height) * (frame.width - frame.height) < 0;
+  return swapped ? { ...asset, width: asset.height, height: asset.width } : asset;
 }

@@ -57,6 +57,10 @@ describe("mobile navigation translations", () => {
     }
   });
 
+  it("uses the Turkish Saved Messages title", () => {
+    expect(readLocale("tr").dm).toMatchObject({ savedMessages: "Kaydedilen Mesajlar" });
+  });
+
   it("does not leave new Turkish navigation labels as English fallbacks", () => {
     const tr = readLocale("tr");
     const nav = tr.nav as Record<string, string>;
