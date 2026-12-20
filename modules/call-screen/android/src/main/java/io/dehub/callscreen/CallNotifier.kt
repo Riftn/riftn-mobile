@@ -7,7 +7,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
-import android.net.Uri
+import android.provider.Settings
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -17,7 +17,7 @@ import org.json.JSONObject
 
 /**
  * The incoming call notification: full screen on a locked phone, a call-style
- * heads-up with Answer and Decline otherwise. It rings with the Riftn ringtone
+ * heads-up with Answer and Decline otherwise. It rings with the channel ringtone
  * on repeat (FLAG_INSISTENT) until it is answered, declined, the caller hangs
  * up, or 45 seconds pass.
  */
@@ -61,6 +61,10 @@ object CallNotifier {
       .setOnlyAlertOnce(true)
       .setContentIntent(open)
       .setFullScreenIntent(open, true)
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+      builder.setSound(Settings.System.DEFAULT_RINGTONE_URI, android.media.AudioManager.STREAM_RING)
+        .setVibrate(ringPattern)
+    }
     try {
       val caller = Person.Builder().setName(callerName).setImportant(true).build()
       builder.setStyle(NotificationCompat.CallStyle.forIncomingCall(caller, decline, answer).setIsVideo(isVideo))
@@ -101,6 +105,12 @@ object CallNotifier {
     )
   }
 
+  val ringPattern = longArrayOf(0, 700, 300, 700, 1400)
+  val ringAttributes: AudioAttributes = AudioAttributes.Builder()
+    .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+    .build()
+
   private fun ensureChannel(context: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
     val manager = context.getSystemService(NotificationManager::class.java) ?: return
@@ -109,17 +119,8 @@ object CallNotifier {
       description = "Rings for incoming voice and video calls"
       lockscreenVisibility = Notification.VISIBILITY_PUBLIC
       enableVibration(true)
-      vibrationPattern = longArrayOf(0, 700, 300, 700, 1400)
-      val sound = context.resources.getIdentifier("call_ring", "raw", context.packageName)
-      if (sound != 0) {
-        setSound(
-          Uri.parse("android.resource://${context.packageName}/$sound"),
-          AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-            .build(),
-        )
-      }
+      vibrationPattern = ringPattern
+      setSound(Settings.System.DEFAULT_RINGTONE_URI, ringAttributes)
     }
     manager.createNotificationChannel(channel)
   }

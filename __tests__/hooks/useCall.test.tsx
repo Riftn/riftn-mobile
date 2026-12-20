@@ -231,6 +231,7 @@ it('applies incoming audio choices on answer and resets them for a new call', as
   await act(async () => { await Promise.resolve(); });
   expect(result.current.isIncoming).toBe(true);
   expect(startCallRingtone).toHaveBeenCalledTimes(1);
+  expect(startCallRingtone).toHaveBeenCalledWith(session.id, false);
   expect(jest.mocked(startCallRingtone).mock.invocationCallOrder[0]).toBeLessThan(mockUpdate.mock.invocationCallOrder[0]);
   act(() => { result.current.toggleMute(); result.current.toggleSpeaker(); });
   expect(result.current.isMuted).toBe(true);

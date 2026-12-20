@@ -908,7 +908,7 @@ export function useCall(): UseCallReturn {
       visualActivity.setCall(true, true);
       revokeAllFeedVideo(); revokeAudioFocus();
       // Ring before reporting delivery, without waiting for the call screen to mount.
-      startCallRingtone();
+      startCallRingtone(data.id, data.call_type === "video");
       if (!data.group_id) {
         // Tell the caller this phone has the call: their screen moves from
         // "Calling" to "Ringing". Also fetch the call credentials now, so

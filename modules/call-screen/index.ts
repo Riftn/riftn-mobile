@@ -17,6 +17,7 @@ export type CallScreenAction = {
 
 type Native = {
   supported?: boolean;
+  setSystemRingtone?: (sessionId: string, video: boolean, ringing: boolean) => Promise<void>;
   getVoipToken: () => Promise<string | null>;
   takePendingActions: () => Promise<CallScreenAction[]>;
   endCall: (sessionId: string) => Promise<void>;
@@ -43,6 +44,18 @@ function native(): Native | null {
 /** True when this binary has the phone call screen. */
 export function callScreenSupported(): boolean {
   return native()?.supported === true;
+}
+
+export function systemRingtoneSupported(): boolean {
+  return typeof native()?.setSystemRingtone === "function";
+}
+
+/** A silent native ring is a valid result. Only older binaries need the legacy player. */
+export function setSystemRingtone(sessionId: string, video: boolean, ringing: boolean): boolean {
+  const module = native();
+  if (!module?.setSystemRingtone) return false;
+  try { void module.setSystemRingtone(sessionId, video, ringing).catch(() => {}); } catch {}
+  return true;
 }
 
 export async function getVoipToken(): Promise<string | null> {
