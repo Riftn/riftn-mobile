@@ -27,7 +27,7 @@ jest.mock('../../services/supabase', () => ({
           select: () => ({ maybeSingle: () => mockUpdate(data, field, id, column, status) }),
         }),
       }) }),
-      select: () => { const q = { eq: () => q, order: () => q, limit: () => q, single: () => mockCheck() }; return q; },
+      select: () => { const q = { eq: () => q, order: () => q, limit: () => q, single: () => mockCheck(), maybeSingle: () => mockCheck() }; return q; },
     }),
     channel: () => { const c = {
       on: (_type: string, _filter: unknown, handler: (...args: any[]) => any) => { mockCallPing.mockImplementation(handler); return c; },
@@ -373,4 +373,64 @@ it('cleans up an answered direct call when the peer never joins', async () => {
   await act(async () => { jest.advanceTimersByTime(30_000); await Promise.resolve(); });
   expect(result.current.currentCall).toBeNull();
   expect(engine.release).toHaveBeenCalled();
+});
+
+async function advance(ms: number) {
+  await act(async () => { await jest.advanceTimersByTimeAsync(ms); });
+}
+
+it('lets a late answer finish joining after the ringing deadline', async () => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob'); });
+  expect(result.current.peerReached).toBe(false);
+  mockCheck.mockResolvedValue({ data: { status: 'ringing', signaling_data: { delivered_at: 'received' } } });
+  await advance(37_500);
+  expect(result.current.peerReached).toBe(true);
+  mockCheck.mockResolvedValue({ data: { status: 'connected' } });
+  await advance(1500);
+  await advance(2000);
+  expect(result.current.currentCall?.status).toBe('connected');
+  expect(result.current.isCallActive).toBe(false);
+  act(() => { handler.onUserJoined({}, 42); });
+  await advance(30_000);
+  expect(result.current.isCallActive).toBe(true);
+});
+
+it('bounds media setup even when every poll returns connected', async () => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob'); });
+  mockCheck.mockResolvedValue({ data: { status: 'connected' } });
+  await advance(1500);
+  await advance(29_999);
+  expect(result.current.currentCall).toBeTruthy();
+  await advance(1);
+  expect(result.current.currentCall).toBeNull();
+});
+
+it('catches a missed hangup during media setup', async () => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob'); });
+  mockCheck.mockResolvedValue({ data: { status: 'connected' } });
+  await advance(1500);
+  mockCheck.mockResolvedValue({ data: { status: 'ended' } });
+  await advance(1500);
+  expect(result.current.currentCall).toBeNull();
+});
+
+it('still times out an unanswered call at the ringing deadline', async () => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob'); });
+  await advance(39_999);
+  expect(result.current.currentCall?.status).toBe('ringing');
+  await advance(1);
+  expect(result.current.callSummary?.outcome).toBe('no_answer');
+});
+
+it('still treats a remote end before acceptance as a decline', async () => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob'); });
+  mockCheck.mockResolvedValue({ data: { status: 'ended' } });
+  await advance(1500);
+  expect(result.current.currentCall).toBeNull();
+  expect(result.current.callSummary?.outcome).toBe('declined');
 });

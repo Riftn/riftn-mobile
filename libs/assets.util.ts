@@ -130,6 +130,32 @@ type UploadableImage = {
   fileSize?: number | null;
 };
 
+const photoExtensions: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "image/heic": "heic",
+  "image/heif": "heif",
+};
+
+/** Draft and queued uploads must describe the same file after preparation. */
+export function postImageFile(asset: UploadableImage) {
+  const name = getFileName(asset.uri.split("#")[0], "image");
+  const hint = asset.mimeType?.trim().toLowerCase();
+  const fromName = (value: string) => {
+    const ext = value.split(/[?#]/)[0].match(/\.([a-z0-9]+)$/i)?.[1].toLowerCase();
+    return Object.keys(photoExtensions).find(type => photoExtensions[type] === ext || (ext === "jpeg" && type === "image/jpeg"));
+  };
+  const mimeType = hint && Object.prototype.hasOwnProperty.call(photoExtensions, hint)
+    ? hint
+    : fromName(name) ?? fromName(asset.fileName ?? "") ?? "image/jpeg";
+  const filename = fromName(name) === mimeType
+    ? name
+    : (name.replace(/\.[^.]+$/, "") || "image") + "." + photoExtensions[mimeType];
+  return { uri: asset.uri, name: filename, mimeType };
+}
+
 /**
  * Shrink a picked photo to at most UPLOAD_IMAGE_MAX_SIDE on its long side and
  * re-encode at 0.85 before it is uploaded. GIFs pass through untouched (a

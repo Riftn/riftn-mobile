@@ -2114,7 +2114,8 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
             ? {
                 position: "relative",
                 zIndex: 1,
-                marginBottom: inputLift + 8,
+                // On iOS the lift already ends at the keyboard edge.
+                marginBottom: Platform.OS === "ios" && inputLift > 0 ? inputLift : inputLift + 8,
                 marginTop: 4,
                 marginHorizontal: 10,
                 borderRadius: skin?.square ? 0 : 12,
