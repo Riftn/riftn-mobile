@@ -619,6 +619,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
   const { theme, skin, accent, isLight } = useAppTheme();
   const studio = theme === 'system' || !!skin;
   /** Lyrics over the animation, toggled beside the pop-out button. */
+  const [volumeOpen, setVolumeOpen] = useState(false);
   const [showLyrics, setShowLyrics] = useState(false);
   const insets = useSafeAreaInsets();
   const playerRef = useRef<AudioPlayer | null>(null);
@@ -1359,39 +1360,53 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
     </ScrubSurface>
   );
 
+  const volumeLabel = t('player.volume', { defaultValue: 'Volume level' });
+  const volumeButtonProps = {
+    accessibilityRole: 'button' as const,
+    accessibilityLabel: volumeLabel,
+    accessibilityState: { expanded: volumeOpen },
+    onPress: () => setVolumeOpen(open => !open),
+  };
+  const volumeIcon = volumeOpen ? 'ChevronDown' : isEffectivelyMuted ? 'VolumeX' : 'Volume2';
+  const muteLabel = isEffectivelyMuted ? t('common.unmute') : t('common.mute');
   const volumeControl = (
     <View
       className="flex-row items-center gap-1.5"
       style={{ height: CONTROL_SIZE }}
     >
       <TouchableOpacity
-        onPress={handleToggleMute}
+        {...volumeButtonProps}
         activeOpacity={0.7}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 4 }}
-        accessibilityRole="button"
-        accessibilityLabel={isEffectivelyMuted ? t("common.unmute") : t("common.mute")}
         style={styles.squareControl}
       >
-        <MediaControlIcon name={isEffectivelyMuted ? "VolumeX" : "Volume2"} />
+        <MediaControlIcon name={volumeIcon} />
       </TouchableOpacity>
-      <GlassHold style={{ width: 58, height: CONTROL_SIZE, justifyContent: "center" }}>
-        {held =>
-        <VolumeTrack value={isEffectivelyMuted ? 0 : volume} active={shownPlaying && !isEffectivelyMuted} fillColor="rgba(255,255,255,0.85)" trackColor="rgba(255,255,255,0.25)" held={held}>
-        <PagerSafe>
-        <Slider
-          style={{ width: "100%" }}
-          minimumValue={0}
-          maximumValue={1}
-          step={0.01}
-          value={isEffectivelyMuted ? 0 : volume}
-          onValueChange={handleVolumeChange}
-          minimumTrackTintColor="transparent"
-          maximumTrackTintColor="transparent"
-          thumbTintColor={held ? "transparent" : "#ffffff"}
-        />
-        </PagerSafe>
-        </VolumeTrack>}
-      </GlassHold>
+      {volumeOpen && <>
+        <GlassHold style={{ width: 58, height: CONTROL_SIZE, justifyContent: "center" }}>
+          {held =>
+          <VolumeTrack value={isEffectivelyMuted ? 0 : volume} active={shownPlaying && !isEffectivelyMuted} fillColor="rgba(255,255,255,0.85)" trackColor="rgba(255,255,255,0.25)" held={held}>
+          <PagerSafe>
+          <Slider
+            style={{ width: "100%" }}
+            minimumValue={0}
+            maximumValue={1}
+            accessibilityLabel={volumeLabel}
+            step={0.01}
+            value={isEffectivelyMuted ? 0 : volume}
+            onValueChange={handleVolumeChange}
+            minimumTrackTintColor="transparent"
+            maximumTrackTintColor="transparent"
+            thumbTintColor={held ? "transparent" : "#ffffff"}
+          />
+          </PagerSafe>
+          </VolumeTrack>}
+        </GlassHold>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={muteLabel}
+          onPress={handleToggleMute} style={styles.squareControl}>
+          <MediaControlIcon name={isEffectivelyMuted ? "VolumeX" : "Volume2"} />
+        </TouchableOpacity>
+      </>}
     </View>
   );
 
@@ -1555,11 +1570,19 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
           <StudioStylePicker style={vizStyle} onStyleChange={handleStyleChange} ink={ink} light={material === 'light'} />
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('audioPost.lyrics')} accessibilityState={{ selected: showLyrics }} onPress={() => setShowLyrics(v => !v)} style={[styles.studioOption, { marginLeft: 'auto', opacity: showLyrics ? 1 : .7 }, showLyrics && { backgroundColor: 'rgba(255,255,255,.14)' }]} hitSlop={STUDIO_OPTION_SLOP}>{optionGlyph('MicVocal')}</TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('audioPost.popOut')} onPress={handlePopOut} style={styles.studioOption} hitSlop={STUDIO_OPTION_SLOP}>{optionGlyph('PictureInPicture2')}</TouchableOpacity>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel={isEffectivelyMuted ? t('common.unmute') : t('common.mute')} onPress={handleToggleMute} style={styles.studioOption} hitSlop={STUDIO_OPTION_SLOP}>{optionGlyph(isEffectivelyMuted ? 'VolumeX' : 'Volume2')}</TouchableOpacity>
+            <TouchableOpacity {...volumeButtonProps} style={styles.studioOption} hitSlop={STUDIO_OPTION_SLOP}>
+              {optionGlyph(volumeIcon)}
+            </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.fullscreen')} onPress={() => setIsFullscreen(v => !v)} style={styles.studioOption} hitSlop={STUDIO_OPTION_SLOP}>{optionGlyph(isFullscreen ? 'Minimize' : 'Maximize')}</TouchableOpacity>
           <View style={{ flexBasis: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: -5 }}>
             <StudioHueSlider hue={hue} onHuePreview={setHue} onHueChange={handleHueChange} />
-            <GlassHold style={{ flex: 1, height: 36, justifyContent: 'center' }}>{held => <VolumeTrack value={isEffectivelyMuted ? 0 : volume} active={shownPlaying && !isEffectivelyMuted} fillColor={material === 'light' ? '#394955' : '#dce4e7'} trackColor={material === 'light' ? 'rgba(20,30,40,.15)' : 'rgba(255,255,255,.2)'} held={held}><PagerSafe><Slider minimumValue={0} maximumValue={1} value={isEffectivelyMuted ? 0 : volume} accessibilityLabel={t('player.volume', { defaultValue: 'Volume level' })} onValueChange={handleVolumeChange} minimumTrackTintColor="transparent" maximumTrackTintColor="transparent" thumbTintColor={held ? 'transparent' : material === 'light' ? '#394955' : '#efffff'} style={{ width: '100%', height: 36 }} /></PagerSafe></VolumeTrack>}</GlassHold>
+            {volumeOpen && <>
+              <GlassHold style={{ flex: 1, height: 36, justifyContent: 'center' }}>{held => <VolumeTrack value={isEffectivelyMuted ? 0 : volume} active={shownPlaying && !isEffectivelyMuted} fillColor={material === 'light' ? '#394955' : '#dce4e7'} trackColor={material === 'light' ? 'rgba(20,30,40,.15)' : 'rgba(255,255,255,.2)'} held={held}><PagerSafe><Slider minimumValue={0} maximumValue={1} value={isEffectivelyMuted ? 0 : volume} accessibilityLabel={volumeLabel} onValueChange={handleVolumeChange} minimumTrackTintColor="transparent" maximumTrackTintColor="transparent" thumbTintColor={held ? 'transparent' : material === 'light' ? '#394955' : '#efffff'} style={{ width: '100%', height: 36 }} /></PagerSafe></VolumeTrack>}</GlassHold>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={muteLabel}
+                onPress={handleToggleMute} style={styles.studioOption} hitSlop={STUDIO_OPTION_SLOP}>
+                {optionGlyph(isEffectivelyMuted ? 'VolumeX' : 'Volume2')}
+              </TouchableOpacity>
+            </>}
           </View>
         </View>
       </View>
