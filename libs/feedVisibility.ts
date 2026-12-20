@@ -20,6 +20,7 @@
  * and only those rows hear about it.
  */
 import { startTransition, useEffect, useState } from "react";
+import { isFeedScrolling, subscribeFeedSettled } from "./scrollActivity";
 
 export interface FeedVisibilityStore {
   /** Rows at or above the viewability threshold, while the list is live. */
@@ -40,11 +41,13 @@ export interface FeedVisibilityStore {
   subscribe(key: string, fn: () => void): () => void;
 }
 
-export function createFeedVisibilityStore(initialLive = true): FeedVisibilityStore {
+export function createFeedVisibilityStore(initialLive = true, deferEntry = false): FeedVisibilityStore {
   let visible: ReadonlySet<string> = new Set();
   let autoplay: string | null = null;
   let live = initialLive;
   const listeners = new Map<string, Set<() => void>>();
+  let pending: { keys: ReadonlySet<string>; slot: string | null } | undefined;
+  let unsubscribe: (() => void) | undefined;
 
   const notify = (key: string) => {
     const fns = listeners.get(key);
@@ -52,28 +55,57 @@ export function createFeedVisibilityStore(initialLive = true): FeedVisibilitySto
     fns.forEach((fn) => fn());
   };
 
+  const commit = (keys: ReadonlySet<string>, slot: string | null) => {
+    const changed = new Set<string>();
+    for (const key of visible) if (!keys.has(key)) changed.add(key);
+    for (const key of keys) if (!visible.has(key)) changed.add(key);
+    if (autoplay !== slot) {
+      if (autoplay) changed.add(autoplay);
+      if (slot) changed.add(slot);
+    }
+    visible = keys;
+    autoplay = slot;
+    if (live) changed.forEach(notify);
+  };
+
+  const finish = () => {
+    unsubscribe?.();
+    unsubscribe = undefined;
+    const last = pending;
+    pending = undefined;
+    if (last) commit(last.keys, last.slot);
+  };
+
   return {
     isVisible: (key) => live && visible.has(key),
     isAutoplay: (key) => live && autoplay === key,
-    update(nextVisible, nextAutoplay) {
-      const changed = new Set<string>();
-      for (const key of visible) if (!nextVisible.has(key)) changed.add(key);
-      for (const key of nextVisible) if (!visible.has(key)) changed.add(key);
-      if (autoplay !== nextAutoplay) {
-        if (autoplay) changed.add(autoplay);
-        if (nextAutoplay) changed.add(nextAutoplay);
+    update(keys, slot) {
+      // The list still renders rows and records impressions immediately.
+      // Only activate media on the final rows of an Android drag or fling.
+      if (deferEntry && live && isFeedScrolling()) {
+        pending = { keys, slot };
+        unsubscribe ??= subscribeFeedSettled(finish);
+        // Exits cannot wait. Stop a player as soon as its row or slot leaves.
+        const remaining = new Set<string>();
+        for (const key of visible) if (keys.has(key)) remaining.add(key);
+        commit(remaining, slot && slot === autoplay && remaining.has(slot) ? slot : null);
+        return;
       }
-      visible = nextVisible;
-      autoplay = nextAutoplay;
-      // Nobody's answer moves while the list is dark; they all read false
-      // before and after. The rows learn where they stand when it comes back.
-      if (live) changed.forEach(notify);
+      // Another settle listener may already have supplied a newer viewport.
+      if (pending) {
+        pending = undefined;
+        finish();
+      }
+      commit(keys, slot);
     },
     setLive(next) {
       if (next === live) return;
       live = next;
       const affected = new Set(visible);
       if (autoplay) affected.add(autoplay);
+      // Save the latest tick silently for a return to this tab, and detach
+      // from the old gesture before a different page takes over.
+      if (!live) finish();
       affected.forEach(notify);
     },
     subscribe(key, fn) {

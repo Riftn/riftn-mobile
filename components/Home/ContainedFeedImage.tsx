@@ -1,7 +1,7 @@
 import { usePerfProbe } from "../../libs/perfTrace";
 import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { Image } from "expo-image";
-import { ActivityIndicator, Pressable, Text, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
+import { ActivityIndicator, Platform, Pressable, Text, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
 import { useTranslation } from 'react-i18next';
 import { FEED_BENTO_RADIUS, fitFeedImageWithin } from "../../libs/feed-image-layout";
 import { rememberImageAspect, useImageAspect } from "../../hooks/useImageAspect";
@@ -56,11 +56,13 @@ const ContainedFeedImage: React.FC<ContainedFeedImageProps> = ({
 }) => {
   usePerfProbe("CardImage");
   const { t } = useTranslation();
-  const [result, setResult] = useState<{ uri: string; status: 'loaded' | 'failed' }>();
+  const [result, setResult] = useState<{ uri: string; status: 'loaded' | 'failed'; animated?: boolean }>();
   const [attempt, setAttempt] = useState(0);
   const status = result?.uri === uri ? result.status : 'loading';
   const { height: screenHeight } = useWindowDimensions();
-  const animate = useSettledAutoplay(active, uri, 400);
+  const androidFeed = Platform.OS === "android" && !postPage;
+  const canAnimate = !androidFeed || (result?.uri === uri && result.animated === true);
+  const animate = useSettledAutoplay(active && canAnimate, uri, 400, androidFeed);
   const source = useMemo(() => ({ uri }), [uri]);
   const { ratio: ownAspect, measured: ownMeasured, onLoad } = useImageAspect(uri);
   // Measured ahead from a small decode as soon as the row mounts, so the frame
@@ -85,10 +87,10 @@ const ContainedFeedImage: React.FC<ContainedFeedImageProps> = ({
   }, [uri, unknown]);
   const measured = ownMeasured ?? aspect ?? (probed?.uri === uri ? probed.ratio : null);
   const measuredAspect = measured ?? ownAspect;
-  // Pass the real shape as `measured` so a frame held at the placeholder shape
-  // while the card scrolled in is corrected once the photo loads; without it
-  // the 4:3 guess stuck and the photo sat inside it with panels around it.
-  const aspectRatio = useFeedFrameAspect(`image:${uri}`, measuredAspect, active, !postPage, measured);
+  // Keep the frame under the finger through release. A recycled row can use
+  // the cached measurement. Galleries and post viewers size independently.
+  const holdFrame = androidFeed && !compact && !fillHeight;
+  const aspectRatio = useFeedFrameAspect(`image:${uri}`, measuredAspect, active, !postPage, measured, holdFrame);
   const { isMinimal } = useAppTheme();
   // Minimal and the cinematic system feed both run the image edge to edge.
   const bleed = !!useFeedBleed();
@@ -156,13 +158,13 @@ const ContainedFeedImage: React.FC<ContainedFeedImageProps> = ({
           cachePolicy="memory-disk"
           style={{ width: "100%", height: "100%" }}
           recyclingKey={uri}
-          // A photo that comes off the network fades in instead of snapping
-          // in. expo-image skips the transition for memory-cache hits, so
-          // scrolling back up never re-fades.
-          transition={FEED_PHOTO_FADE}
+          transition={androidFeed ? 0 : FEED_PHOTO_FADE}
           priority={priority}
           autoplay={animate}
-          onLoad={event => { onLoad(event); setResult({ uri, status: 'loaded' }); }}
+          onLoad={event => {
+            onLoad(event);
+            setResult({ uri, status: 'loaded', animated: event.source.isAnimated ?? true });
+          }}
           accessible={!!description}
           accessibilityLabel={description || undefined}
           onError={() => setResult({ uri, status: 'failed' })}

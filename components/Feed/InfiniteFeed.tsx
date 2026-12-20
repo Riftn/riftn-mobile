@@ -213,7 +213,7 @@ const InfiniteFeedBase: React.FC<
   gridItemType: gridItemTypeProp,
 }) => {
   const { t } = useTranslation();
-  const visibilityStore = useMemo(() => createFeedVisibilityStore(isFocused ?? true), []);
+  const visibilityStore = useMemo(() => createFeedVisibilityStore(isFocused ?? true, Platform.OS === "android"), []);
   const surfaceActive = useFeedSurfaceActive();
   useEffect(() => {
     visibilityStore.setLive((isFocused ?? true) && surfaceActive);
