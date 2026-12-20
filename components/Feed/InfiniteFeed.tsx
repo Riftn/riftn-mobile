@@ -418,7 +418,8 @@ const InfiniteFeedBase: React.FC<
   // reused, so this runway no longer has to be mounted card by card mid-fling.
   const { height: screenHeight } = useWindowDimensions();
   const renderBudget = useMemo(() => feedRenderBudget(items), [items]);
-  const drawDistance = feedDrawDistance(screenHeight, renderBudget.windowSize, Platform.OS === "android", isFocused ?? true);
+  // Embedded profiles stay mounted when parked and have no navigation focus.
+  const drawDistance = feedDrawDistance(screenHeight, renderBudget.windowSize, Platform.OS === "android", (isFocused ?? true) && surfaceActive);
 
   const endReached = hasNextPage === false;
   const initialLoading = isLoading;
