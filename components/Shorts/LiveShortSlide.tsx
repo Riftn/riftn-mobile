@@ -35,9 +35,10 @@ function LiveShortSlide({ slide, isActive, height, onFeedMenu }: Props) {
     navigation.navigate(ScreenNames.LiveViewer, {
       streamId: slide.streamId,
       isLive: !slide.replay,
+      ...(slide.thumbnail ? { poster: slide.thumbnail } : {}),
       ...(slide.tokenId != null ? { tokenId: slide.tokenId } : {}),
     });
-  }, [navigation, slide.streamId, slide.tokenId, slide.replay]);
+  }, [navigation, slide.streamId, slide.tokenId, slide.replay, slide.thumbnail]);
 
   return (
     <View className="dark-surface" style={[styles.slide, { height }]}>
