@@ -307,10 +307,12 @@ export function useFlingSettle(listRef: RefObject<ScrollHandle | unknown>) {
     if (!active) phase.value = IDLE;
   }, [active, phase]);
 
+  // Reading a shared value from a touch responder waits for the UI thread.
+  // Native flings need neither that round trip nor a manual cancellation.
   const cancel = useCallback(() => {
-    if (phase.value === SETTLE) phase.value = IDLE;
-  }, [phase]);
-  const isSettling = useCallback(() => phase.value === SETTLE, [phase]);
+    if (active && phase.value === SETTLE) phase.value = IDLE;
+  }, [active, phase]);
+  const isSettling = useCallback(() => active && phase.value === SETTLE, [active, phase]);
 
   return useMemo(
     () => ({ active, rate: FLING_SETTLE_PLATFORM ? tune.rate : undefined, cancel, isSettling }),

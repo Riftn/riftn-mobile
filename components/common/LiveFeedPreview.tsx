@@ -246,7 +246,7 @@ function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, stre
   // A viewability tick can hand this slot to a card passing through a fling.
   // Wait before mounting LivePlayer: even a paused native player allocates its
   // decoder and buffers, and doing that at each live row interrupts scrolling.
-  const settled = useSettledAutoplay(active, url, 400);
+  const settled = useSettledAutoplay(active, url, 400, true);
   // An inactive card can still be on screen. Read its recording header
   // after scrolling settles, without allocating a decoder or starting playback.
   const readCover = useSettledAutoplay(!!(measureCover && replay && poster && onStreamAspect), url, 100, true);

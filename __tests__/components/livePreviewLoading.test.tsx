@@ -3,6 +3,7 @@ import { act, fireEvent, render } from '@testing-library/react-native';
 import LiveFeedPreview from '../../components/common/LiveFeedPreview';
 import { replayDisplayAspect } from '../../libs/video-display-aspect';
 import { visualActivity } from '../../libs/visualActivity';
+import { setFeedScrolling } from '../../libs/scrollActivity';
 
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -167,6 +168,27 @@ describe('live preview loading feedback', () => {
     mockPlayer.play.mockClear();
     act(() => { visualActivity.setCall(false, false); jest.advanceTimersByTime(250); });
     expect(mockPlayer.play).toHaveBeenCalled();
+  });
+
+  it('waits through a slow glide and a second swipe before starting a replay', () => {
+    const owner = Symbol('feed');
+    const view = render(<LiveFeedPreview url="https://example.com/replay.mp4" replay active />);
+    try {
+      act(() => jest.advanceTimersByTime(350));
+      act(() => setFeedScrolling(true, owner));
+      act(() => jest.advanceTimersByTime(900));
+      expect(view.queryByTestId('live-video')).toBeNull();
+      act(() => setFeedScrolling(false, owner));
+      act(() => jest.advanceTimersByTime(350));
+      act(() => setFeedScrolling(true, owner));
+      act(() => jest.advanceTimersByTime(900));
+      expect(view.queryByTestId('live-video')).toBeNull();
+      act(() => setFeedScrolling(false, owner));
+      act(() => jest.advanceTimersByTime(400));
+      expect(view.getByTestId('live-video')).toBeTruthy();
+    } finally {
+      act(() => setFeedScrolling(false, owner));
+    }
   });
 
   it('does not allocate for a live row passed during a fling', () => {

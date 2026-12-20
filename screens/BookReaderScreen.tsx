@@ -203,7 +203,9 @@ export default function BookReaderScreen() {
     const y = e.nativeEvent.contentOffset.y;
     const span = Math.max(1, article.current.h - viewportH.current * 0.5);
     const pct = Math.round(Math.min(100, Math.max(0, ((y - article.current.y) / span) * 100)));
-    if (Math.abs(pct - lastPct.current) < 2 && pct !== 100) return;
+    // At the end of a chapter the footer can keep scrolling for many frames.
+    // Record completion once without repeatedly postponing the progress save.
+    if (pct === lastPct.current || (Math.abs(pct - lastPct.current) < 2 && pct !== 100)) return;
     lastPct.current = pct;
     try { storage.set(POS_KEY(data.book.id), JSON.stringify({ no, pct })); } catch { /* full */ }
     if (!isSignedIn) return;

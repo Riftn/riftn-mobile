@@ -1,4 +1,5 @@
 import { usePerfProbe } from "../libs/perfTrace";
+import { useFeedScrollLifecycle } from "../hooks/useFeedScrollLifecycle";
 import { getAssistantPrefs, saveAssistantPrefs } from '../services/assistantActions.service';
 import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD } from '../config/storefront';
 import { translateCopy as _translateCopy } from '../i18n/copy';
@@ -469,6 +470,13 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
   // moment the tab is back — but a tick while away is a skipped network call,
   // not one per pending job every five seconds under the home feed.
   const isScreenFocused = useIsScreenFocused();
+  // Keep the reader in control when a short drag becomes a long fling.
+  const messageMotion = useFeedScrollLifecycle(
+    () => { userDragging.current = true; },
+    () => { userDragging.current = false; },
+    isScreenFocused,
+    true,
+  );
   const isScreenFocusedRef = useRef(isScreenFocused);
   isScreenFocusedRef.current = isScreenFocused;
   const lyricsPostId = route.params?.lyricsPostId;
@@ -2237,9 +2245,10 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
           keyboardDismissMode="interactive"
           onScroll={onListScroll}
           scrollEventThrottle={32}
-          onScrollBeginDrag={() => { userDragging.current = true; }}
-          onScrollEndDrag={() => { userDragging.current = false; }}
-          onMomentumScrollEnd={() => { userDragging.current = false; }}
+          onScrollBeginDrag={messageMotion.begin}
+          onScrollEndDrag={messageMotion.endDrag}
+          onMomentumScrollBegin={messageMotion.momentumBegin}
+          onMomentumScrollEnd={messageMotion.momentumEnd}
           onContentSizeChange={() => {
             if (followBottom.current) flatListRef.current?.scrollToEnd({ animated: false });
             else if (isLoading) setShowJump(true);
