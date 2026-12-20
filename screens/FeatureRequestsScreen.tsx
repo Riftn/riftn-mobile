@@ -1728,6 +1728,11 @@ function FeatureRequestsBoard() {
         <FlatList
           ref={listRef}
           {...panelEvents}
+          // Keep the composer mounted but avoid mounting ten attachment-heavy
+          // cards in a single Android batch while the first swipe is starting.
+          initialNumToRender={Platform.OS === "android" ? 5 : undefined}
+          maxToRenderPerBatch={Platform.OS === "android" ? 3 : undefined}
+          windowSize={Platform.OS === "android" ? 7 : undefined}
           innerViewRef={listContentRef}
           onLayout={onListLayout}
           // A reply box grows after it is focused (a picked video's preview
