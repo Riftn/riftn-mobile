@@ -5,7 +5,7 @@ const mockWantsEncryption = jest.fn();
 const mockEncrypt = jest.fn();
 
 jest.mock('../../libs/api.client', () => ({ apiClient: { post: (...a: any[]) => mockPost(...a) } }));
-jest.mock('../../libs/auth.utils', () => ({ getAuthUser: () => mockUser(), getAuthToken: () => 'session', tokenAddress: () => '0xme' }));
+jest.mock('../../libs/auth.utils', () => ({ getAuthUser: () => mockUser(), getAuthToken: async () => 'session', tokenAddress: () => '0xme' }));
 jest.mock('../../services/dm/dm.api', () => ({ getConversation: (id: string) => mockConversation(id) }));
 jest.mock('../../libs/dm-e2ee/encrypt-choice', () => ({ chatWantsEncryption: (...a: any[]) => mockWantsEncryption(...a) }));
 jest.mock('../../libs/dm-e2ee/keys', () => ({ encryptForPeer: (...a: any[]) => mockEncrypt(...a) }));
@@ -53,6 +53,7 @@ describe('quick reply', () => {
   it('never replies from a different saved account', async () => {
     const error = await sendQuickReply({ conversationId: 'c1', text: 'hi', recipient: '0xother' }).catch((e) => e);
     expect(needsChat(error)).toBe(true);
+    expect(error).toMatchObject({ unsafeTarget: true });
     expect(mockPost).not.toHaveBeenCalled();
   });
 

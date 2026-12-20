@@ -7,10 +7,11 @@
  * expo-notifications already carries categories and text actions in the
  * installed builds, so this arrives with an app update, no store build.
  *
- * Handle responses delivered to this process without opening a screen.
- * Android cannot wake a stopped JS runtime through this listener alone.
+ * Android needs to wake the app to deliver a reply after the process stops.
+ * The reply action bypasses chat navigation on both platforms.
  */
 import * as Notifications from 'expo-notifications';
+import { Platform, ToastAndroid } from 'react-native';
 import { keepReply } from '../../libs/notification-reply-draft';
 import i18n from 'i18next';
 import { translateCopy } from '../../i18n/copy';
@@ -59,7 +60,7 @@ export async function registerMessageReplyCategory(): Promise<void> {
             placeholder: copy.placeholder,
           },
           options: {
-            opensAppToForeground: false,
+            opensAppToForeground: Platform.OS === 'android',
             isAuthenticationRequired: true,
           },
         },
@@ -85,18 +86,23 @@ function claim(id: string): boolean {
   return true;
 }
 
-async function tellNotSent(conversationId: string, recipient: string): Promise<void> {
+async function tellNotSent(target?: { conversationId: string; recipient: string }): Promise<void> {
+  const title = translateCopy('quickReply.failedTitle', { defaultValue: "Your reply wasn't sent" });
   try {
     await Notifications.scheduleNotificationAsync({
       content: {
-        title: translateCopy('quickReply.failedTitle', { defaultValue: "Your reply wasn't sent" }),
-        body: translateCopy('quickReply.failedBody', { defaultValue: 'Tap to open the chat and send it there.' }),
-        data: { type: 'new_message', category: 'messages', recipient, conversationId, deepLink: `/dm/${conversationId}` },
+        title,
+        body: target ? translateCopy('quickReply.failedBody', { defaultValue: 'Tap to open the chat and send it there.' }) : undefined,
+        data: target ? {
+          type: 'new_message', category: 'messages', pushOnly: true, ...target, deepLink: `/dm/${target.conversationId}`,
+        } : {},
         sound: 'default',
       },
       trigger: null,
     });
-  } catch { /* nothing more to do */ }
+  } catch {
+    if (Platform.OS === 'android') ToastAndroid.show(title, ToastAndroid.LONG);
+  }
 }
 
 /** Sends the words typed into a notification's Reply box. Returns true when it was a reply. */
@@ -106,15 +112,19 @@ export async function handleReplyResponse(response: Notifications.NotificationRe
   const id = notification?.request?.identifier;
   const words = response.userText;
   const data = readNotificationData(notification);
-  if (!id || typeof words !== 'string' || !words.trim() || data?.type !== 'new_message'
-    || (data.conversationType && data.conversationType !== 'dm')
-    || typeof data.recipient !== 'string' || !data.recipient.trim()) return true;
+  if (typeof words !== 'string' || !words.trim()) return true;
+  if (id && !claim(id)) return true;
+
+  const linked = typeof data?.deepLink === 'string' ? data.deepLink.match(/^\/dm\/([\w-]+)(?:[?#]|$)/)?.[1] : undefined;
+  const conversationId = data?.conversationId ?? linked;
+  if (!id || data?.type !== 'new_message' || (data.conversationType && data.conversationType !== 'dm')
+    || typeof data.recipient !== 'string' || !data.recipient.trim()
+    || typeof conversationId !== 'string' || !/^[\w-]+$/.test(conversationId)
+    || (linked && linked !== conversationId)) {
+    await tellNotSent();
+    return true;
+  }
   const recipient = data.recipient.toLowerCase();
-  const linked = typeof data.deepLink === 'string' ? data.deepLink.match(/^\/dm\/([\w-]+)(?:[?#]|$)/)?.[1] : undefined;
-  const conversationId = data.conversationId ?? linked;
-  if (typeof conversationId !== 'string' || !/^[\w-]+$/.test(conversationId)
-    || (linked && linked !== conversationId)) return true;
-  if (!claim(id)) return true;
 
   try {
     // Loaded on first use: keeps the chat and key code off the launch path.
@@ -123,9 +133,17 @@ export async function handleReplyResponse(response: Notifications.NotificationRe
       conversationId, text: words, recipient,
       actorAddress: typeof data.actorAddress === 'string' ? data.actorAddress : undefined,
     });
-  } catch {
-    keepReply(recipient, conversationId, words);
-    await tellNotSent(conversationId, recipient);
+  } catch (error) {
+    if ((error as { unsafeTarget?: boolean } | null)?.unsafeTarget) {
+      await tellNotSent();
+      return true;
+    }
+    try {
+      keepReply(recipient, conversationId, words);
+    } catch {
+      logger.warn('Could not save the reply draft');
+    }
+    await tellNotSent({ conversationId, recipient });
     return true;
   }
   void Notifications.dismissNotificationAsync(id).catch(() => undefined);

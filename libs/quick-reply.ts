@@ -24,6 +24,11 @@ export class QuickReplyNeedsChatError extends Error {
   readonly needsChat = true;
 }
 
+// A rejected identity or thread must never be used to store or route a draft.
+class UnsafeReplyTargetError extends QuickReplyNeedsChatError {
+  readonly unsafeTarget = true;
+}
+
 export function needsChat(error: unknown): boolean {
   return !!(error as { needsChat?: boolean })?.needsChat;
 }
@@ -40,19 +45,19 @@ export async function sendQuickReply(input: {
   const text = (input.text || '').trim();
   if (!text || !input.conversationId || !/^[\w-]+$/.test(input.conversationId)) throw new Error('Write a message first.');
 
-  const user = await getAuthUser<{ address?: string; walletAddress?: string }>();
-  const me = tokenAddress(await getAuthToken());
-  if (!me || (lower(user?.address) !== me && lower(user?.walletAddress) !== me)) throw new QuickReplyNeedsChatError('Not signed in');
-  if (lower(input.recipient) !== me) throw new QuickReplyNeedsChatError('Another account');
+  const user = await getAuthUser<{ address?: string; walletAddress?: string }>().catch(() => null);
+  const me = tokenAddress(await getAuthToken().catch(() => null));
+  if (!me || (lower(user?.address) !== me && lower(user?.walletAddress) !== me)) throw new UnsafeReplyTargetError('Not signed in');
+  if (lower(input.recipient) !== me) throw new UnsafeReplyTargetError('Another account');
 
   const conversation = await getConversation(input.conversationId);
   const members = conversation.participants.map(p => lower(p.participant?.address));
   if (conversation._id !== input.conversationId || conversation.conversationType !== 'dm'
     || members.length !== 2 || !members.includes(me)) {
-    throw new QuickReplyNeedsChatError('Invalid direct conversation');
+    throw new UnsafeReplyTargetError('Invalid direct conversation');
   }
   const peer = members.find(address => address && address !== me);
-  if (!peer || (input.actorAddress && lower(input.actorAddress) !== peer)) throw new QuickReplyNeedsChatError('No one to reply to');
+  if (!peer || (input.actorAddress && lower(input.actorAddress) !== peer)) throw new UnsafeReplyTargetError('No one to reply to');
 
   let content = text;
   if (await chatWantsEncryption(input.conversationId, peer)) {

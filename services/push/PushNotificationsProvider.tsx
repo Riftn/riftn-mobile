@@ -33,7 +33,7 @@ import { clearForNavigationThen } from '../../libs/clear-for-navigation';
 import { openCustomPush } from '../../libs/custom-notification-route';
 import { readNotificationData as readTapData } from '../../libs/push-tap-data';
 import { shouldSkipPushPrompt } from './permission-prompt';
-import { isReplyAction } from './message-reply';
+import { handleReplyResponse, isReplyAction } from './message-reply';
 import { noteNotificationMoment } from '../../libs/review-prompt';
 import { useOnboarding } from '../../context/OnboardingChecklistContext';
 import { listProfiles } from '../../libs/profiles';
@@ -994,8 +994,9 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
       try {
         const lastResponse = await Notifications.getLastNotificationResponseAsync();
         if (!lastResponse) return;
-        // Reply actions belong to the inline handler, including launch replays.
-        if (isReplyAction(lastResponse)) return;
+        // Android can expose the launch response after the early listener checked.
+        // The reply handler deduplicates both paths and leaves ordinary taps alone.
+        if (await handleReplyResponse(lastResponse)) return;
 
         const data = readTapData(lastResponse.notification) as unknown as NotificationData | null;
         if (!data?.type) return;
