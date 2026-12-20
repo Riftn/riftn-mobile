@@ -27,6 +27,7 @@ import { themeIconUrl } from "../theme/icons";
 import { useAppTheme } from "../context/ThemeContext";
 import { toastInfo, toastError } from "../libs";
 import { DhbCoin } from "../components/common/DhbCoin";
+import { EventPlanner } from "../components/Events/EventPlanner";
 import EventDetailSheet from "../components/Events/EventDetailSheet";
 import EventFormSheet from "../components/Events/EventFormSheet";
 import {
@@ -300,6 +301,8 @@ export default function EventsScreen() {
       ) : (
         <FlatList
           data={events}
+          ListHeaderComponent={filter === "upcoming" && events.length > 0
+            ? <EventPlanner key={isSignedIn ? wallet ?? "member" : "guest"} events={events} /> : null}
           keyExtractor={keyExtractor}
           renderItem={renderItem}
           contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: 4 }}
