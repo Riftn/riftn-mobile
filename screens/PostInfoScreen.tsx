@@ -56,7 +56,7 @@ import { DhbCoin } from "../components/common/DhbCoin";
 import TranscriptSection from "../components/Post/TranscriptSection";
 import PostReactorsSection from "../components/Post/PostReactorsSection";
 import PostEditHistoryLine from "../components/Post/PostEditHistory";
-import PostStatsSection, { type StatsPart, type StatsRange } from "../components/Post/stats/PostStatsSection";
+import PostStatsSection, { canReadCreatorEarnings, type StatsPart, type StatsRange } from "../components/Post/stats/PostStatsSection";
 import { rangeForDays } from "../libs/reach-sources";
 import { usePostStats } from "../components/Post/stats/PostStatsSheet";
 import { GlowTabs } from "../components/ui/GlowTabs";
@@ -322,6 +322,9 @@ export default function PostInfoScreen() {
   const creatorName = personName({ displayName: post.minterDisplayName, username: post.mintername });
   const isLive = post.postType === "live" || post.isLive !== undefined;
   const showStatsPanel = isOwner && !!tokenId && !isLive;
+  const canReadEarnings = DIGITAL_PURCHASES_ENABLED || (
+    showStatsPanel && canReadCreatorEarnings(viewer, minter, isPlaceholderData)
+  );
   /** Visitors see every section in one list; the owner sees the picked tab. */
   const onTab = (...tabs: (StatsPart | "ownership")[]) => !showStatsPanel || tabs.includes(infoTab);
   const txUrl = post.mintTxHash ? getTransactionLink(chainId, post.mintTxHash) : null;
@@ -435,7 +438,7 @@ export default function PostInfoScreen() {
         )}
 
         {/* The creator's own stats: reach, badges, watch time, signed in vs out */}
-        {showStatsPanel && infoTab !== "ownership" && <PostStatsSection tokenId={tokenId} views={views} post={postSnapshot} part={infoTab} range={shownRange} />}
+        {showStatsPanel && infoTab !== "ownership" && <PostStatsSection tokenId={tokenId} views={views} post={postSnapshot} part={infoTab} range={shownRange} canReadEarnings={canReadEarnings} />}
 
         {isLive && onTab("overview") && (
           <Section title={t("postInfo.streamInfo")}>
@@ -612,7 +615,7 @@ export default function PostInfoScreen() {
             owner only gets the post's tips here. */}
         {showStatsPanel ? (
           // Once the stats carry the money breakdown, tips are in it.
-          DIGITAL_PURCHASES_ENABLED && infoTab === "earnings" && !ownerStats?.earnings ? (
+          canReadEarnings && infoTab === "earnings" && !ownerStats?.earnings ? (
             <Section title={t("postStats.tipsAllTime")}>
               <View style={styles.grid}>
                 <Stat icon="Coins" value={postTips.toLocaleString()} label={t("postInfo.tipsOnPost")} wide />
@@ -644,7 +647,7 @@ export default function PostInfoScreen() {
             too, so the likes are there the moment Info opens. */}
         {isOwner && onTab("overview", "audience") && tokenId != null && <PostReactorsSection tokenId={tokenId} />}
 
-        {isPPV && DIGITAL_PURCHASES_ENABLED && onTab("earnings") && (
+        {isPPV && canReadEarnings && onTab("earnings") && (
           <Section title={t("postInfo.payPerView")}>
             <View style={styles.grid}>
               <Stat icon="Ticket" value={String(ppvSales ?? 0)} label={t("postInfo.ppvSales")} />
