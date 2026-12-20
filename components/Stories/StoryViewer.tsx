@@ -81,13 +81,6 @@ import { setMutedState, useMediaMuted } from "../../libs/videoMutedState";
 /** Themes with their own key colour wear it on the MOMENT tag and Send, as on web. */
 const ACCENT_THEMES = new Set(["hazy", "osaka", "jungle", "cosmic", "glass", "lavalamp", "swarms", "winter", "island", "horror", "hacker"]);
 
-/** "21h left", "40m left": how long until the moment goes away. */
-function timeLeftLabel(expiresAt: string, t: (k: string, o: Record<string, unknown>) => string): string {
-  const mins = Math.max(0, Math.round((Date.parse(expiresAt) - Date.now()) / 60000));
-  if (mins >= 60) return t("stories.hoursLeft", { n: Math.floor(mins / 60), defaultValue: "{{n}}h left" });
-  return t("stories.minutesLeft", { n: Math.max(1, mins), defaultValue: "{{n}}m left" });
-}
-
 /** A white icon with a soft shadow, like the live header (SVG casts none on Android). */
 function ShadowedIcon({ name, size }: { name: React.ComponentProps<typeof Icon>["name"]; size: number }) {
   return (
@@ -657,6 +650,7 @@ export default function StoryViewer({
     />
   );
 
+  const progressPercent = Math.min(100, Math.round(progress * 100));
   const overlay = item.overlayUrl ? <Image source={{ uri: item.overlayUrl }} style={StyleSheet.absoluteFill} contentFit={fit} pointerEvents="none" /> : null;
 
   return (
@@ -726,10 +720,15 @@ export default function StoryViewer({
         </View>
 
         {/* One thin bar per moment, the current one filling as it plays (as on web). */}
-        <View style={[styles.timing, { top: insets.top + 5 }]} pointerEvents="none">
+        <View style={[styles.timing, { top: insets.top + 5 }]} pointerEvents="none"
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel={t("stories.nOfM", { n: itemIdx + 1, m: entry.items.length, defaultValue: "{{n}} of {{m}}" })}
+          accessibilityValue={{ min: 0, max: 100, now: progressPercent }}
+        >
           {entry.items.map((x, i) => (
             <View key={x.id} style={[styles.timingBar, i < itemIdx && styles.timingPlayed]}>
-              {i === itemIdx ? <View style={[styles.timingFill, { width: `${Math.min(100, Math.round(progress * 100))}%` }]} /> : null}
+              {i === itemIdx ? <View style={[styles.timingFill, { width: `${progressPercent}%` }]} /> : null}
             </View>
           ))}
         </View>
@@ -795,7 +794,6 @@ export default function StoryViewer({
             <View style={[styles.tag, { backgroundColor: accent }]}>
               <Text style={styles.tagText}>{t("stories.momentTag", { defaultValue: "MOMENT" })}</Text>
             </View>
-            <Text style={styles.pillText}>{timeLeftLabel(item.expiresAt, t)}</Text>
           </View>
           {own ? (
             <Pressable style={styles.pill} onPress={() => setSheet("viewers")} accessibilityRole="button" accessibilityLabel={t("stories.whoWatched", { defaultValue: "Who watched" })}>
@@ -816,11 +814,6 @@ export default function StoryViewer({
                 {item.song.title}
                 {item.song.artist ? ` · ${item.song.artist}` : ""}
               </Text>
-            </View>
-          ) : null}
-          {entry.items.length > 1 ? (
-            <View style={styles.pill}>
-              <Text style={styles.pillText}>{t("stories.nOfM", { n: itemIdx + 1, m: entry.items.length, defaultValue: "{{n}} of {{m}}" })}</Text>
             </View>
           ) : null}
         </ScrollView>
