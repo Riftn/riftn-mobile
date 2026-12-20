@@ -2394,6 +2394,9 @@ const NotificationScreen = () => {
       }
       // Always refresh data in background
       fetchNotificationsRef.current(true);
+      // A pushed screen can leave the drawer mounted. Reset before refocus
+      // so its refresh uses All instead of the previous category.
+      return () => setSelectedFilter('all');
     }, [])
   );
 
@@ -2418,7 +2421,9 @@ const NotificationScreen = () => {
       setLoading(false);
       setNotifications(kept.rows);
       const at = tabFetchedAtRef.current.get(selectedFilter) ?? 0;
-      if (Date.now() - at > TAB_FRESH_MS) fetchNotificationsRef.current(true, { skipCounts: true });
+      if (navigation.isFocused() && Date.now() - at > TAB_FRESH_MS) {
+        fetchNotificationsRef.current(true, { skipCounts: true });
+      }
       return;
     }
     // First visit: the unfiltered rows already loaded that belong to this tab
@@ -2437,8 +2442,8 @@ const NotificationScreen = () => {
     setHasMore(false);
     setLoading(standIn.length === 0);
     setNotifications(standIn);
-    fetchNotificationsRef.current(true, { skipCounts: true });
-  }, [selectedFilter]);
+    if (navigation.isFocused()) fetchNotificationsRef.current(true, { skipCounts: true });
+  }, [selectedFilter, navigation]);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
