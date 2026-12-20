@@ -1931,7 +1931,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
 
       {/* Subtitles with a language picker. Outside the controls block so the
           captions stay on screen when the chrome hides. */}
-      {!feedPreview && !hideControls && tokenId != null && !isContentGated && (
+      {!feedPreview && !hideControls && tokenId != null && !isContentGated && ownsVideo && (
         <CaptionOverlay
           tokenId={tokenId}
           positionMs={captionPosMs}

@@ -5,6 +5,18 @@ const root = join(__dirname, '..', '..');
 const readSource = (...path: string[]) => readFileSync(join(root, ...path), 'utf8');
 
 describe('post media presentation', () => {
+  it('hands captions and dubbed audio to the fullscreen player with its clock in milliseconds', () => {
+    const feed = readSource('components', 'Home', 'FeedVideoPlayer.tsx');
+    const fullscreen = readSource('screens', 'FullscreenVideoScreen.tsx');
+    expect(fullscreen).toMatch(/ownsVideo && tokenId != null && [^<]*<CaptionOverlay/);
+    const overlay = fullscreen.match(/<CaptionOverlay[^>]+>/)?.[0];
+    expect(overlay).toContain('tokenId={tokenId}');
+    expect(overlay).toContain('player={player}');
+    expect(overlay).toContain('positionMs={currentTime * 1000}');
+    expect(fullscreen).toContain('player.timeUpdateEventInterval = 0.5');
+    expect(feed).toMatch(/!isContentGated && ownsVideo && [^<]*<CaptionOverlay/);
+  });
+
   it('fills both loading posters and playback on the phone detail card without dropping post controls', () => {
     const detail = readSource('screens', 'FeedDetailScreen.tsx');
     const card = readSource('components', 'Home', 'FeedCard.tsx');

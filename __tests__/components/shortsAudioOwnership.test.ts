@@ -7,6 +7,10 @@ describe('Shorts audio ownership', () => {
     'utf8',
   );
 
+  it('gives the active short’s player to the subtitle and dub controls', () => {
+    expect(source).toMatch(/hasPlaybackRow && isActive && ownsVideo[^<]+<ShortSubtitles[^>]*player=\{player\}/);
+  });
+
   it('keeps the timeline off released players when a swipe recycles a short', () => {
     expect(source).toContain('const getClipDuration = useCallback(() => durationRef.current, []);');
     expect(source).toContain('duration={getClipDuration()}');
