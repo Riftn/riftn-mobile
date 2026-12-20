@@ -1,3 +1,4 @@
+import { profileSearchRows } from '../libs/profile-search';
 import { getAppPrefs } from "../hooks/useAppPrefs";
 import { isShortsPhoto, interleaveShorts } from "../libs/shortsPhotos";
 import { apiClient } from "../libs";
@@ -331,7 +332,9 @@ export async function getUnifiedFeed(params?: UnifiedFeedParams): Promise<Unifie
     if (res && typeof res === "object" && "result" in res) {
       return {
         status: res.status ?? true,
-        result: res.result || [],
+        result: params?.minter && params.search?.trim()
+          ? profileSearchRows(res.result || [], params.minter)
+          : res.result || [],
         pagination: res.pagination || {
           page: params?.page ?? 1,
           limit: params?.limit ?? 20,
