@@ -2238,6 +2238,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // double tap on the left or right of the middle jumps back or forward.
   // Taps above or below the middle still clear or restore the screen.
   const liveTaps = useLiveTapGestures({
+    liveLike: streamId && isPlayable && isLiveEffective && !isPausedEffective && !roomPreview
+      ? { streamId, like: handleLiveLike }
+      : undefined,
     toggle: () => {
       if (!isPlayable) return;
       if (isPlayingReplay) toggleReplay();
