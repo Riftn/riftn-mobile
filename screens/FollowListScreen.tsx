@@ -1,3 +1,4 @@
+import { recordAcceptedFollow } from '../libs/accepted-follow-requests';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from "../hooks/useSearchFieldMaterial";
 import ThemePanel from '../components/ui/ThemePanel';
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
@@ -762,13 +763,14 @@ const FollowListScreen: React.FC = () => {
     setRequestsCount((prev) => Math.max(0, prev - 1));
     try {
       await acceptFollowRequest(item.requestId);
+      recordAcceptedFollow(authUser?.walletAddress || viewerAddress, item.requestId);
     } catch (e) {
       console.error("[FollowListScreen] acceptRequest error:", e);
       // Revert
       setRequestsData((prev) => [item, ...prev]);
       setRequestsCount((prev) => prev + 1);
     }
-  }, []);
+  }, [authUser?.walletAddress, viewerAddress]);
 
   const handleRejectRequest = useCallback(async (item: FollowRequestItem) => {
     // Optimistic remove
