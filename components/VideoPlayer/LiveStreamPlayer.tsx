@@ -1,7 +1,7 @@
 import { externalPlaylist } from "../../libs/external-playlist";
 import { updateStreamSettings } from "../../services/live.service";
 import { MessageMenuHost, useMessageMenu } from "../Chat/MessageMenuHost";
-import { hasStreamEnded, OFFLINE_CONFIRM_MS } from '../../libs/live-status';
+import { hasStreamEnded, isStreamLive, OFFLINE_CONFIRM_MS } from '../../libs/live-status';
 import { IOS_TOKEN_STORE, usePurchaseOfferVisible } from "../../config/storefront";
 import GlassTipSheet from "../Tip/GlassTipSheet";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
@@ -1547,7 +1547,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     flushPrevious.current = null;
   }, [streamId]);
 
-  // First-load redirect: if not ended and current user is owner, go to LiveProducer
+  // Only redirect an owner to setup before the broadcast goes on air.
   // Uses isOwner from streamEntity (set by backend) — no extra checkIfBroadcastOwner call needed
   const redirectCheckedRef = useRef(false);
   useEffect(() => {
@@ -1555,8 +1555,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     if (streamLoading) return;
     if (!streamEntity) return;
     redirectCheckedRef.current = true;
-    const status = String(streamEntity.status || "").toUpperCase();
-    if (status === "ENDED") {
+    if (isEndedEffective) {
       setOwnerStatus("viewer");
       return;
     }
@@ -1568,7 +1567,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       // often). Watch it here like a viewer, with chat; stream settings stay
       // on the broadcasting device. Opening the producer would start a second
       // publisher on the same key and knock the real one off air.
-      if (embedded || status === "LIVE") return;
+      if (embedded || isLiveEffective || isStreamLive(streamEntity)) return;
       navigation.replace(ScreenNames.LiveProducer as any, {
         streamId: streamEntity._id || streamId,
         tokenId: streamEntity.tokenId,
@@ -1576,7 +1575,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     } else {
       setOwnerStatus("viewer");
     }
-  }, [streamLoading, streamEntity, navigation, streamId, embedded]);
+  }, [streamLoading, streamEntity, navigation, streamId, embedded, isEndedEffective, isLiveEffective]);
 
   // Reactions are the POST's, exactly as on the feed card and on web: the
   // same nine, the same counts, the same shared overlay. The heart used to

@@ -1220,7 +1220,10 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   }, [videoViewerReady, tokenId, postVideoUrl, onBeforeNavigate, hideUserProfile, navigation, item, thumbnail, scrubBoundary.claimed, profileFeed, isSignedIn]);
 
   const openLive = useCallback(() => {
-    const target = isOwnerPost && stream?.provider !== "external" ? ScreenNames.LiveProducer : ScreenNames.LiveViewer;
+    // A live post can belong to us while another device is publishing it.
+    const target = isOwnerPost && !isCurrentlyLive && stream?.provider !== "external"
+      ? ScreenNames.LiveProducer
+      : ScreenNames.LiveViewer;
     const streamId = stream?._id || stream?.id || (item as any)._id;
     navigation.navigate(target as never, {
       isLive: isCurrentlyLive,
