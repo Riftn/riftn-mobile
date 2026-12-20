@@ -93,3 +93,13 @@ it('holds a bounty from the app balance without forcing a mint when app tokens a
   expect(hook.enqueueJob(bounty)).toBe(true);
   expect(queued()).toMatchObject({ isBounty: true, mintOptOut: true, bountyConfig: { paidWith: 'app' } });
 });
+
+it('queues an MP3 with the custom cover in preference to its extracted thumbnail', () => {
+  const pickedAudio = { uri: 'file:///song.mp3', name: 'song.mp3', mimeType: 'audio/mpeg' };
+  const hook = useUploadPost();
+  for (const coverUri of [null, 'file:///custom.jpg']) {
+    const thumbnailUri = 'file:///embedded.png';
+    expect(hook.enqueueJob(payload({ pickedAudio, thumbnailUri, coverUri }))).toBe(true);
+    expect(queued().payload).toMatchObject({ postType: 'feed-audio', thumbnailUri: coverUri || thumbnailUri });
+  }
+});

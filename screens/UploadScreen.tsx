@@ -34,6 +34,7 @@ import { COMPOSER_SHEET, useComposerSheet } from "../hooks/useComposerSheet";
 import { useKeyboardLiftValue } from "../hooks/useKeyboardLiftValue";
 import { selfLiftingComposers } from "../hooks/useComposerKeyboard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { audioThumbnail } from "../libs/audioThumbnail";
 import SmartImage from "../components/common/SmartImage";
 import { useNavigation, useRoute, CommonActions, useFocusEffect } from "@react-navigation/native";
 import type { RouteProp } from "@react-navigation/native";
@@ -679,6 +680,13 @@ export default function UploadScreen() {
   });
   const [thumbnailUri, setThumbnailUri] = useState<string | null>(null);
   const [coverUri, setCoverUri] = useState<string | null>(null);
+  const [embeddedCover, setEmbeddedCover] = useState<{ audio: PickedAudio; uri: string | null } | null>(null);
+  useEffect(() => {
+    if (!pickedAudio || pickedVideo || coverUri || thumbnailUri) return;
+    setEmbeddedCover({ audio: pickedAudio, uri: audioThumbnail(pickedAudio) });
+  }, [pickedAudio, pickedVideo, coverUri, thumbnailUri]);
+  const audioPoster = coverUri || thumbnailUri || (embeddedCover && embeddedCover.audio === pickedAudio ? embeddedCover.uri : null);
+
 
   const [isQuoteMode, setIsQuoteMode] = useState(!!incomingQuotedTokenId);
   const [quotedTokenId, setQuotedTokenId] = useState<number | string | undefined>(incomingQuotedTokenId);
@@ -1641,7 +1649,7 @@ export default function UploadScreen() {
       videoOverlayUri: videoEdits?.overlayUri ?? null,
       destruct: videoDestruct,
       pickedAudio,
-      thumbnailUri,
+      thumbnailUri: pickedAudio && !pickedVideo ? audioPoster : thumbnailUri,
       coverUri,
       monetization: isQuoteMode ? emptyMonetization() : monetization,
       attachedSound: attachedSound || undefined,
@@ -1679,7 +1687,7 @@ export default function UploadScreen() {
       // A livestream is always public.
       visibility: visibility !== "public" && !isLiveMode ? visibility : undefined,
     };
-  }, [isQuoteMode, quotedTokenId, quotedPost, route.params?.lyricSong, incomingAudio, allowLyricSongs, canOfferLyrics, bodyText, titleText, showTitle, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, videoTrim, videoEdits, videoDestruct, pickedAudio, thumbnailUri, coverUri, monetization, attachedSound, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, effectivePostChainId, solanaAddress, shouldMint, isMature, isForKids, shopLinks, shopListingIds, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy, license, visibility, crossPostCount, crossPostDestinations, isLiveMode, comicLayout, comicBorder]);
+  }, [isQuoteMode, quotedTokenId, quotedPost, route.params?.lyricSong, incomingAudio, allowLyricSongs, canOfferLyrics, bodyText, titleText, showTitle, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, videoTrim, videoEdits, videoDestruct, pickedAudio, audioPoster, thumbnailUri, coverUri, monetization, attachedSound, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, effectivePostChainId, solanaAddress, shouldMint, isMature, isForKids, shopLinks, shopListingIds, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy, license, visibility, crossPostCount, crossPostDestinations, isLiveMode, comicLayout, comicBorder]);
 
   const handleTogglePoll = useCallback(() => {
     if (pollEnabled) {
@@ -2699,6 +2707,9 @@ export default function UploadScreen() {
       setIsAudioPreviewPlaying(false);
     }
     setPickedAudio(null);
+    setCoverUri(null);
+    setThumbnailUri(null);
+    setEmbeddedCover(null);
   }, []);
 
   const fmtRecordTime = useCallback((ms: number): string => {
@@ -3890,6 +3901,25 @@ export default function UploadScreen() {
                       size={20}
                       color="#fff"
                     />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel={t("upload.uploadCover")}
+                    className="w-10 h-10 rounded-xl overflow-hidden bg-theme-neutrals-700 items-center justify-center mr-3"
+                    onPress={async () => {
+                      try {
+                        await runWithPermissions(["photos"], async () => {
+                          const uri = await openCroppedImagePicker({ width: 1080, height: 1080, quality: 0.9, forceJpg: true });
+                          if (uri) setCoverUri(uri);
+                        });
+                      } catch {
+                        toastError(t("common.failedToLoad"));
+                      }
+                    }}
+                  >
+                    {audioPoster ? (
+                      <SmartImage source={{ uri: audioPoster }} recyclingKey={audioPoster} style={{ width: 40, height: 40 }} contentFit="cover" />
+                    ) : <Icon name="Image" size={20} color="#fff" />}
                   </TouchableOpacity>
                   <View className="flex-1">
                     <Text className="text-white text-sm font-medium" numberOfLines={1}>

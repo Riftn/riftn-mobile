@@ -1,3 +1,4 @@
+import { spaceMusicArtists } from "../Home/spaceMusicArtists";
 import { MenuViewport } from "../Chat/MenuViewport";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
@@ -265,7 +266,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
   });
 
   const videoItems = useMemo(
-    () => musicVideos.data?.pages.flatMap((p) => p.items).filter(isVisibleInMusic) ?? [],
+    () => musicVideos.data?.pages.flatMap((p) => spaceMusicArtists(p.items.filter(isVisibleInMusic))) ?? [],
     [musicVideos.data],
   );
 
