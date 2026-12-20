@@ -105,6 +105,7 @@ export type AppStackParamList = {
     game?: import('../libs/arcade-live').LiveGame;
   } | undefined;
   [ScreenNames.LiveViewer]: {
+    poster?: string;
     startWithControlsHidden?: boolean;
     streamId?: string;
     playbackId?: string;
