@@ -23,7 +23,7 @@ const resolveUrl = (path: string) => (/^(https?:|file:|\/)/.test(path) ? path : 
 /** Opens an end-to-end encrypted line on this device, the same way the chat does. */
 function useOpenedMessage(item: SavedMessage): DmMessage | null | undefined {
   const raw = item.message ?? null;
-  const sealed = !!raw && (isEncryptedContent(raw.content) || isEncryptedContent(raw.replyTo?.content));
+  const sealed = !item.self && !!raw && (isEncryptedContent(raw.content) || isEncryptedContent(raw.replyTo?.content));
   const [opened, setOpened] = useState<DmMessage | null | undefined>(sealed ? undefined : raw);
   useEffect(() => {
     if (!sealed || !raw) { setOpened(raw); return; }
@@ -33,7 +33,8 @@ function useOpenedMessage(item: SavedMessage): DmMessage | null | undefined {
       .then(msg => { if (live) setOpened(msg); });
     return () => { live = false; };
   }, [raw, sealed, item.peer]);
-  return opened;
+  // Saved text uses the regular message renderer, including post previews.
+  return item.self && raw ? { ...raw, msgType: 'msg' } : opened;
 }
 
 function duration(seconds: number | null | undefined) {

@@ -138,6 +138,7 @@ import {
   type FeatureSort,
   type FeatureStatus,
 } from "../hooks/useFeatureRequests";
+import { featureRequestList } from "../libs/feature-request-list";
 import { useSavedFeatureRequests } from "../libs/saved-feature-requests";
 import { Collapsible, CollapsibleChevron } from "../components/ui/Collapsible";
 import DeviceInfoPanel from "../components/FeatureRequests/DeviceInfoPanel";
@@ -1083,8 +1084,8 @@ function FeatureRequestsBoard() {
   const [mineOnly, setMineOnly] = useState(false);
   // Saved: the requests bookmarked on this device, on every tab.
   const [savedOnly, setSavedOnly] = useState(false);
-  const { savedIds } = useSavedFeatureRequests();
-  const savedRows = useSavedFeatureRows(savedIds, savedOnly);
+  const { savedIds, loadState, retryLoad } = useSavedFeatureRequests();
+  const savedRows = useSavedFeatureRows(savedIds, savedOnly && loadState === "ready");
   // "By person": one poster's prompts on every tab. Wins over My prompts.
   const [person, setPerson] = useState<{ wallet: string; username: string | null } | null>(null);
   const [personPickerOpen, setPersonPickerOpen] = useState(false);
@@ -1174,7 +1175,7 @@ function FeatureRequestsBoard() {
     [focusedRequestId, focusedCommentId, scrollToFocusedComment],
   );
   const panelEvents = usePanelScrollEvents({ onScrollBeginDrag: commentScroll.onScrollBeginDrag });
-  const { data: focusedRequest } = useFeatureRequest(authorWallet ? undefined : focusedRequestId);
+  const { data: focusedRequest } = useFeatureRequest(authorWallet || savedOnly ? undefined : focusedRequestId);
   const { data: privateData, refetch: refreshPrivate } = usePrivateFeatureRequests();
   // "View shipped requests" on the shipped-feedback notice opens on that tab.
   const initialTab: PageTab | "git" | undefined = route.params?.tab;
@@ -1187,7 +1188,7 @@ function FeatureRequestsBoard() {
     if (initialTab) changeTab(initialTab);
   }, [initialTab, changeTab, navigation]);
 
-  const linkedSection = focusedRequest?.is_private ? promptSection(focusedRequest.status) : null;
+  const linkedSection = !savedOnly && focusedRequest?.is_private ? promptSection(focusedRequest.status) : null;
   React.useEffect(() => {
     if (!linkedSection) return;
     changeTab(linkedSection === "declined" ? "requests" : linkedSection);
@@ -1233,7 +1234,7 @@ function FeatureRequestsBoard() {
   }, [privateData, authorWallet]);
   const section = showNotFeasible ? "declined" : tab;
   const privateRows = privateByStatus[section];
-  const showLinked = !!focusedRequest && (!linkedSection || linkedSection === section);
+  const showLinked = !savedOnly && !!focusedRequest && (!linkedSection || linkedSection === section);
   const privateRequests = useMemo(
     // Saved rows already include the private ones that were saved.
     () => savedOnly ? [] : sortRows(privateRows.filter(row => row.id !== focusedRequest?.id && matchesFilters(row))),
@@ -1254,17 +1255,17 @@ function FeatureRequestsBoard() {
     [savedOnly, savedRows.data, savedIds, section, showNotFeasible, notFeasible.data, tab, shipped.data, inProgress.data, requestItems, matchesFilters, sortRows],
   );
   const items = useMemo(
-    () => (focusedRequest ? rawItems.filter((f) => f.id !== focusedRequest.id) : rawItems),
-    [rawItems, focusedRequest],
+    () => (showLinked && focusedRequest ? rawItems.filter((f) => f.id !== focusedRequest.id) : rawItems),
+    [rawItems, showLinked, focusedRequest],
   );
 
 
   const authorWallets = useMemo(() => {
     const wallets = new Set(items.map((feature) => feature.author_wallet_address.toLowerCase()));
     for (const row of privateRequests) wallets.add(row.author_wallet_address.toLowerCase());
-    if (focusedRequest) wallets.add(focusedRequest.author_wallet_address.toLowerCase());
+    if (showLinked && focusedRequest) wallets.add(focusedRequest.author_wallet_address.toLowerCase());
     return [...wallets].sort();
-  }, [items, privateRequests, focusedRequest]);
+  }, [items, privateRequests, showLinked, focusedRequest]);
   const { data: authorDisplayNames } = useQuery({
     queryKey: ["feature-request-author-names", authorWallets],
     queryFn: async () => {
@@ -1317,14 +1318,11 @@ function FeatureRequestsBoard() {
 
   const keyExtractor = useCallback((f: FeatureRequest) => f.id, []);
 
-  const activeList = showNotFeasible ? notFeasible
-    : tab === "shipped" ? shipped : tab === "shipping" ? inProgress : requests;
-  const { isLoading: loading, isRefetching: refreshing, refetch: refreshList, isError } = activeList;
-  const onRefresh = () => {
-    void refreshList();
-    if (wallet) void refreshPrivate();
-  };
-  const showListError = tab === "shipped" ? shipped.isLoadingError : isError;
+  const { loading, refreshing, onRefresh, showListError, paged } = featureRequestList(
+    section, savedOnly,
+    { requests, shipping: inProgress, shipped, declined: notFeasible, saved: savedRows },
+    { loadState, retryLoad }, wallet ? refreshPrivate : undefined,
+  );
 
   const [office, setOffice] = useState(false);
   const [officeReady, setOfficeReady] = useState(false);
@@ -1387,8 +1385,8 @@ function FeatureRequestsBoard() {
   const noMatchCopy = debouncedSearch.trim()
     ? { title: t("features.noSearchResults"), body: "" }
     : { title: t("filters.noMatches"), body: "" };
-  const emptyCopy = savedOnly && !debouncedSearch.trim() && listCategory === "all"
-    ? { title: t("buildSaved.empty"), body: t("buildSaved.emptyHint") }
+  const emptyCopy = savedOnly
+    ? savedIds.length ? noMatchCopy : { title: t("buildSaved.empty"), body: t("buildSaved.emptyHint") }
     : showNotFeasible
     ? debouncedSearch.trim()
       ? noMatchCopy
@@ -1789,10 +1787,10 @@ function FeatureRequestsBoard() {
           }
           onEndReachedThreshold={0.6}
           onEndReached={() => {
-            if (tab === "requests" && !showNotFeasible && hasNextPage && !isFetchingNextPage) void fetchNextPage();
+            if (paged && hasNextPage && !isFetchingNextPage) void fetchNextPage();
           }}
           ListFooterComponent={
-            isFetchingNextPage ? (
+            paged && isFetchingNextPage ? (
               <ActivityIndicator color="#808089" style={{ marginVertical: 16 }} />
             ) : null
           }
@@ -1806,7 +1804,7 @@ function FeatureRequestsBoard() {
               <Text style={styles.emptyTitle}>{emptyCopy.title}</Text>
               {!!emptyCopy.body && <Text style={styles.emptyBody}>{emptyCopy.body}</Text>}
               {/* A filtered prompt that moved to Queued or Shipped is one tap away. */}
-              {tab === "requests" && !showNotFeasible && isFiltering && (inProgressCount > 0 || shippedCount > 0) && (
+              {paged && isFiltering && (inProgressCount > 0 || shippedCount > 0) && (
                 <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 12 }}>
                   {inProgressCount > 0 && (
                     <Pressable accessibilityRole="button" onPress={() => changeTab("shipping")} style={styles.ghostBtnSm}>

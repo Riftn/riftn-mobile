@@ -343,12 +343,16 @@ export function useSavedFeatureRows(ids: string[], enabled: boolean) {
   return useQuery({
     queryKey: ["feature-requests-saved", ids, wallet],
     queryFn: async () => {
-      if (!ids.length) return [] as FeatureRequest[];
-      const read = () => supabase.from("feature_requests").select("*").in("id", ids);
-      const { data, error } = wallet ? await withWalletHeader(read(), wallet) : await read();
-      if (error) throw error;
-      const byId = new Map(((data ?? []) as FeatureRequest[]).map((row) => [row.id, row]));
-      // Most recently saved first.
+      const byId = new Map<string, FeatureRequest>();
+      // Keep each PostgREST id filter small enough for a GET request.
+      const batchSize = 50;
+      for (let start = 0; start < ids.length; start += batchSize) {
+        const batch = ids.slice(start, start + batchSize);
+        const read = () => supabase.from("feature_requests").select("*").in("id", batch);
+        const { data, error } = wallet ? await withWalletHeader(read(), wallet) : await read();
+        if (error) throw error;
+        for (const row of (data ?? []) as FeatureRequest[]) byId.set(row.id, row);
+      }
       return ids.map((id) => byId.get(id)).filter((row): row is FeatureRequest => !!row);
     },
     enabled,

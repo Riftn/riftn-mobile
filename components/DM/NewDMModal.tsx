@@ -29,7 +29,6 @@ import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import { useDM } from "../../hooks/useDM";
-import { toastInfo } from "../../libs/toast";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../../libs/blocked-authors";
 import { rankNewMessageSuggestions } from "../../libs/new-message-suggestions";
 import { FIELD_TEXT } from "../../theme/inputs";
@@ -89,11 +88,12 @@ export type NewDMModalProps = {
   onOpenChange: (open: boolean) => void;
   onSelect: (user: User) => void;
   onNote?: () => void;
+  onSaved?: () => void;
   onGroup?: () => void;
   onChannel?: () => void;
 };
 
-const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, onNote, onGroup, onChannel }) => {
+const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, onSaved, onNote, onGroup, onChannel }) => {
   const { t } = useTranslation();
   const user = useUser();
   const me = String((user as any)?.walletAddress || (user as any)?.address || "").toLowerCase();
@@ -173,6 +173,8 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
   );
 
   const q = query.trim().replace(/^@/, "").toLowerCase();
+  const savedLabel = t("dm.savedMessages", { defaultValue: "Saved messages" });
+  const showSaved = !!me && !!onSaved && (!q || [me, user?.username, user?.displayName, savedLabel].some(s => s?.toLowerCase().includes(q)));
 
   const performSearch = useCallback(async (text: string) => {
     const term = (text || "").trim().replace(/^@/, "");
@@ -221,14 +223,12 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
   };
   const close = useCallback(() => onOpenChange(false), [onOpenChange]);
   const pick = useCallback((u: Person) => {
-    const a = addrOf(u);
-    if (a && a === me) { toastInfo(t("dm.cantMessageYourself")); return; }
-    if (dmOff(u)) return;
+    if (addrOf(u) !== me && dmOff(u)) return;
     // Hand over first: the chat's message box takes the focus while the
     // keyboard is still up, then the drawer goes.
     onSelect(u as User);
     setTimeout(() => onOpenChange(false), 60);
-  }, [me, onSelect, onOpenChange, t]);
+  }, [me, onSelect, onOpenChange]);
 
   const sub = useCallback((u: Person) => {
     const parts: string[] = [];
@@ -283,6 +283,18 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
           ) : null}
         </View>
 
+        {showSaved && onSaved && (
+          <TouchableOpacity testID="new-dm-saved" accessibilityRole="button"
+            className="mx-4 mt-3 flex-row items-center rounded-xl bg-theme-neutrals-800/60 px-3 py-3"
+            onPress={() => {
+              pendingStatus.current = onSaved;
+              close();
+              if (Platform.OS !== "ios") finishStatusOpen();
+            }}>
+            <Icon name="Bookmark" size={20} color="#E4E4E7" />
+            <Text className="ml-3 text-white text-[15px] font-semibold">{savedLabel}</Text>
+          </TouchableOpacity>
+        )}
         {!q && (onNote || onGroup || onChannel) ? (
           <View className="flex-row flex-wrap px-4 pt-3" style={{ gap: 8 }}>
             {onNote ? (
@@ -324,7 +336,7 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
               contentContainerStyle={MATCH_LIST_CONTENT}
               showsVerticalScrollIndicator={false}
             />
-          ) : loading || q.length < 2 ? (
+          ) : showSaved ? null : loading || q.length < 2 ? (
             <View className="py-8 items-center">
               {q.length < 2
                 ? <Text className="text-theme-neutrals-500 text-[12px]">{t("dm.newDrawer.keepTyping", { defaultValue: "Keep typing to search everyone" })}</Text>
