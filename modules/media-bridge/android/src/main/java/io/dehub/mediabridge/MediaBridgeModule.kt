@@ -104,6 +104,10 @@ class MediaBridgeModule : Module() {
       VideoShrink.start(appContext.reactContext?.applicationContext, input, shortSide, promise)
     }
 
+    AsyncFunction("muteCameraVideo") { input: String, promise: Promise ->
+      VideoShrink.start(appContext.reactContext?.applicationContext, input, null, promise)
+    }
+
     OnCreate {
       SharedPhotoImport.listener = { sendEvent("onSharedPhoto", emptyMap<String, Any>()) }
       startWatching()
