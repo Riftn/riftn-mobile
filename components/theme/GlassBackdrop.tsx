@@ -1,10 +1,10 @@
 import React, { memo, useEffect, useState } from 'react';
-import { AccessibilityInfo, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAppTheme } from '../../context/ThemeContext';
 import { visualActivity } from '../../libs/visualActivity';
 import { isThemeBackdropVisible, subscribeThemeBackdrop } from '../../libs/themeBackdrop';
-import { isAnyListScrolling, subscribeListsMoving, subscribeListsIdle } from '../../libs/scrollActivity';
+import { isAmbientHeld, subscribeAmbientHold, isAnyListScrolling, subscribeListsMoving, subscribeListsIdle } from '../../libs/scrollActivity';
 import { optionalSkia } from '../../libs/skia';
 import { isLowEndDevice } from '../../libs/deviceTier';
 
@@ -12,6 +12,7 @@ const PoolLight = optionalSkia(() => require('./GlassPoolLight') as typeof impor
 
 // Old and low-memory phones keep one still frame of the light (libs/deviceTier).
 const LOW_END = isLowEndDevice();
+const sceneHeld = Platform.OS === 'android' ? isAmbientHeld : isAnyListScrolling;
 const hex = (c: readonly number[]) => `rgb(${c.map(Math.round).join(',')})`;
 
 /**
@@ -32,10 +33,13 @@ function GlassBackdrop() {
   }, []);
   useEffect(() => {
     const sync = () => {
-      setRunning(!LOW_END && !reduced && visualActivity.isVisualActive() && isThemeBackdropVisible() && !isAnyListScrolling());
+      setRunning(!LOW_END && !reduced && visualActivity.isVisualActive() && isThemeBackdropVisible() && !sceneHeld());
     };
     sync();
-    const subscriptions = [visualActivity.subscribe(sync), subscribeThemeBackdrop(sync), subscribeListsMoving(sync), subscribeListsIdle(sync)];
+    const motion = Platform.OS === 'android'
+      ? [subscribeAmbientHold(sync)]
+      : [subscribeListsMoving(sync), subscribeListsIdle(sync)];
+    const subscriptions = [visualActivity.subscribe(sync), subscribeThemeBackdrop(sync), ...motion];
     return () => subscriptions.forEach(unsubscribe => unsubscribe());
   }, [reduced]);
   const water = PoolLight ? PoolLight.poolWater(accent) : { top: [4, 45, 55], bottom: [2, 24, 30] };

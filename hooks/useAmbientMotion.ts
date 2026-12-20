@@ -1,17 +1,21 @@
 import { useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { NavigationContext } from "@react-navigation/native";
-import { isFeedScrolling, subscribeFeedScrollStart, subscribeFeedSettled } from "../libs/scrollActivity";
+import { Platform } from "react-native";
+import { isAmbientHeld, isFeedScrolling, subscribeAmbientHold, subscribeFeedScrollStart, subscribeFeedSettled } from "../libs/scrollActivity";
 import { FeedPlaybackActiveContext, visualActivity } from "../libs/visualActivity";
 import { isLowEndDevice } from "../libs/deviceTier";
 
 // Old and low-memory phones keep decorative loops still (libs/deviceTier).
 const LOW_END = isLowEndDevice();
 
-const subscribeScroll = (fn: () => void) => {
+const subscribeScroll = Platform.OS === "android" ? subscribeAmbientHold : (fn: () => void) => {
   const a = subscribeFeedScrollStart(fn);
   const b = subscribeFeedSettled(fn);
   return () => { a(); b(); };
 };
+const held = Platform.OS === "android" ? isAmbientHeld : isFeedScrolling;
+const inactive = () => false;
+const skip = () => () => {};
 
 /**
  * Whether a decorative loop (a live ring, a glow that breathes) may run now.
@@ -22,10 +26,9 @@ const subscribeScroll = (fn: () => void) => {
  * fling. Loops hold while a feed moves, while their screen is behind another
  * one or the app is in the background, and resume when it settles.
  */
-export function useAmbientMotion(): boolean {
+export function useAmbientMotion(enabled = true): boolean {
   const surface = useContext(FeedPlaybackActiveContext);
   const visual = useSyncExternalStore(visualActivity.subscribe, visualActivity.isForeground, () => true);
-  const scrolling = useSyncExternalStore(subscribeScroll, isFeedScrolling, () => false);
   // Not useIsFocused: this also renders outside any navigator (sheets, tests).
   const navigation = useContext(NavigationContext);
   const [focused, setFocused] = useState(() => navigation?.isFocused?.() ?? true);
@@ -36,5 +39,9 @@ export function useAmbientMotion(): boolean {
     const off = navigation.addListener("blur", () => setFocused(false));
     return () => { on(); off(); };
   }, [navigation]);
-  return !LOW_END && surface && visual && focused && !scrolling;
+  // Static cards and hidden surfaces have nothing to pause. Keep them out
+  // of synchronous React updates at both ends of every gesture.
+  const eligible = enabled && !LOW_END && surface && visual && focused;
+  const scrolling = useSyncExternalStore(eligible ? subscribeScroll : skip, eligible ? held : inactive, inactive);
+  return eligible && !scrolling;
 }

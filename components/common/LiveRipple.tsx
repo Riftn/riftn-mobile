@@ -39,7 +39,7 @@ const LiveRipple: React.FC<{
   const first = useSharedValue(0);
   const second = useSharedValue(0);
 
-  const running = useAmbientMotion();
+  const running = useAmbientMotion(!reduced);
 
   useEffect(() => {
     if (reduced || !running) return;
