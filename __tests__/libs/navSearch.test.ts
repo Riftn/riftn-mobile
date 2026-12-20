@@ -29,6 +29,12 @@ describe('app menu search', () => {
     }
   });
 
+  it.each(['voicerooms', 'voice rooms', 'voice room', 'voiceroom'])('finds Stages once for "%s" regardless of case', (alias) => {
+    for (const query of [alias, alias.toUpperCase()]) {
+      expect(search(query).filter(label => label === 'nav.stages')).toHaveLength(1);
+    }
+  });
+
   it('finds pages by what they do', () => {
     expect(search('games')).toContain('nav.arcade');
     expect(search('dm')).toContain('nav.messages');

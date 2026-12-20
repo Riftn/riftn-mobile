@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react-native';
 import { AppState, Platform, type AppStateStatus } from 'react-native';
+import { visualActivity } from '../../libs/visualActivity';
 import { useWhepStream } from '../../hooks/useWhepStream';
 import { subscribeToWhep } from '../../libs/whep';
 import { rememberWhepSilent } from '../../libs/whep-memory';
@@ -74,4 +75,26 @@ it('starts fresh when iOS returns from the background and ignores brief inactivi
   await act(async () => appStateListener('active'));
   expect(viewer.result.current.stream).toBe(resumed.stream);
   expect(subscribe).toHaveBeenCalledTimes(2);
+});
+
+it('drops the audience connection during a local broadcast and can listen again after it', async () => {
+  const previous = session();
+  const resumed = session();
+  subscribe.mockResolvedValueOnce(previous).mockResolvedValueOnce(resumed);
+  const viewer = renderHook(() => useWhepStream({ enabled: true, stream: broadcast }));
+  await act(async () => {});
+  expect(viewer.result.current.stream).toBe(previous.stream);
+  let release!: () => void;
+  act(() => { release = visualActivity.holdLivePublisher(); });
+  try {
+    expect(viewer.result.current.stream).toBeNull();
+    expect(viewer.result.current.suspended).toBe(true);
+    expect(previous.stop).toHaveBeenCalledTimes(1);
+    expect(rememberWhepSilent).not.toHaveBeenCalled();
+    await act(async () => { release(); });
+    expect(viewer.result.current.stream).toBe(resumed.stream);
+  } finally {
+    viewer.unmount();
+    release();
+  }
 });

@@ -4,7 +4,7 @@
  * books, so most profiles look exactly as before.
  */
 import React, { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { formatCount } from "../../libs/format-count";
 import { ScreenNames } from "../../navigation/ScreenNames";
@@ -12,6 +12,8 @@ import { booksApi, type Book } from "../../libs/books-api";
 import { BOOK_INK, BOOK_MUTED, BookCover, useBooksCopy } from "./BookParts";
 
 export default function ProfileBooksRow({ address }: { address?: string | null }) {
+  const { width } = useWindowDimensions();
+  const cardWidth = Math.min(224, Math.max(168, (width - 24) * 0.55));
   const tx = useBooksCopy();
   const navigation = useNavigation<any>();
   const [books, setBooks] = useState<Book[]>([]);
@@ -37,10 +39,12 @@ export default function ProfileBooksRow({ address }: { address?: string | null }
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 12 }}>
         {books.map((b) => (
-          <Pressable key={b.id} onPress={() => navigation.navigate(ScreenNames.Book, { slug: b.slug })} accessibilityRole="button" accessibilityLabel={b.title} style={{ width: 84 }}>
-            <BookCover book={b} width={84} />
-            <Text numberOfLines={2} style={styles.title}>{b.title}</Text>
-            <Text numberOfLines={1} style={styles.small}>{tx("chaptersCount", { n: formatCount(b.chapterCount) })}</Text>
+          <Pressable key={b.id} onPress={() => navigation.navigate(ScreenNames.Book, { slug: b.slug })} accessibilityRole="button" accessibilityLabel={b.title} style={[styles.card, { width: cardWidth }]}>
+            <BookCover book={b} width={44} rounded={5} />
+            <View style={styles.details}>
+              <Text numberOfLines={2} style={styles.title}>{b.title}</Text>
+              <Text numberOfLines={1} style={styles.small}>{tx("chaptersCount", { n: formatCount(b.chapterCount) })}</Text>
+            </View>
           </Pressable>
         ))}
       </ScrollView>
@@ -53,6 +57,8 @@ const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12, marginBottom: 8 },
   label: { color: BOOK_MUTED, fontSize: 13, fontWeight: "600", flexShrink: 1 },
   more: { color: BOOK_INK, fontSize: 13, fontWeight: "600", marginLeft: 12 },
-  title: { color: BOOK_INK, fontSize: 12, lineHeight: 16, minHeight: 32, fontWeight: "600", marginTop: 8 },
+  card: { flexDirection: "row", alignItems: "center", gap: 8 },
+  details: { flex: 1 },
+  title: { color: BOOK_INK, fontSize: 12, lineHeight: 16, fontWeight: "600" },
   small: { color: BOOK_MUTED, fontSize: 11 },
 });

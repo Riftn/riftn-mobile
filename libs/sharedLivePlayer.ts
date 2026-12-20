@@ -16,6 +16,7 @@
  * trading places during a navigation.
  */
 
+import { visualActivity } from "./visualActivity";
 import { useEffect, useMemo } from "react";
 import { Platform } from "react-native";
 import { createVideoPlayer, type VideoPlayer, type VideoSource } from "expo-video";
@@ -278,7 +279,23 @@ function entryFor(url: string, source?: VideoSource, suspended = false): Entry {
     const unsettle = settleBehindLiveOnStall(player, url);
     const unreport = reportStalls(player, url);
     const unmeasure = measureLiveWatch(player, url);
-    entry = { player, refs: 0, unwatch: () => { unsettle(); unreport(); unmeasure(); } };
+    // A shared decoder can outlive its screen during handoff or PiP. Also
+    // catch a native play that finishes after the publisher takes the mic.
+    const pauseForPublisher = () => {
+      if (!visualActivity.isPublishingLive()) return;
+      try { player.pause(); } catch { /* Already released. */ }
+    };
+    const unsubscribe = visualActivity.subscribe(pauseForPublisher);
+    const playback = player.addListener("playingChange", event => {
+      if (event?.isPlaying) pauseForPublisher();
+    });
+    entry = { player, refs: 0, unwatch: () => {
+      unsubscribe();
+      playback.remove();
+      unsettle();
+      unreport();
+      unmeasure();
+    } };
     entries.set(url, entry);
     // Nobody may claim it (the render that asked was thrown away); the grace
     // cleans it up rather than leaking a native player.

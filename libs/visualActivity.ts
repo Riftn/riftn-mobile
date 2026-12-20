@@ -5,6 +5,7 @@ export function createVisualActivity() {
   let foreground = true;
   let focused = true;
   let callBusy = false;
+  let publishers = 0;
   let callCovered = false;
   let storyViewerOpen = false;
   let settled = true;
@@ -26,10 +27,21 @@ export function createVisualActivity() {
     isForeground: () => foreground && focused,
     isAppForeground: () => foreground,
     isCallBusy: () => callBusy,
+    isPublishingLive: () => publishers > 0,
+    // A publisher may stay mounted under a game or overlap its replacement.
+    holdLivePublisher: () => {
+      if (++publishers === 1) notify();
+      let released = false;
+      return () => {
+        if (released) return;
+        released = true;
+        if (--publishers === 0) notify();
+      };
+    },
     isStoryViewerOpen: () => storyViewerOpen,
     // Native sheets move Android window focus without hiding their owning feed.
     isFeedSurfaceActive: () => foreground && !callBusy,
-    isFeedPlaybackAllowed: () => foreground && focused && settled && !callBusy && !storyViewerOpen,
+    isFeedPlaybackAllowed: () => foreground && focused && settled && !callBusy && !publishers && !storyViewerOpen,
     setStoryViewerOpen: (next: boolean) => {
       if (storyViewerOpen === next) return;
       storyViewerOpen = next;

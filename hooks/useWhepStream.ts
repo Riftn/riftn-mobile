@@ -8,7 +8,8 @@
  * but is not available on every network.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { visualActivity } from '../libs/visualActivity';
 import { liveViewerFellBack } from '../libs/liveStartClock';
 import { AppState, Platform } from 'react-native';
 import type { MediaStream } from 'react-native-webrtc';
@@ -101,7 +102,7 @@ interface Result {
 /** Streams that connected and showed no picture once already in this app session. */
 const noPictureBefore = new Set<string>();
 
-export function useWhepStream({ enabled, focused = true, stream, muted = false, paused = false, standbyReady }: Options): Result {
+export function useWhepStream({ enabled, focused: viewerFocused = true, stream, muted = false, paused = false, standbyReady }: Options): Result {
   const readyRef = useRef(standbyReady);
   readyRef.current = standbyReady;
   const pausedRef = useRef(paused);
@@ -122,6 +123,9 @@ export function useWhepStream({ enabled, focused = true, stream, muted = false, 
     return () => subscription.remove();
   }, []);
 
+  // Suspend like a covered viewer. Disabling the endpoint would start HLS instead.
+  const publishing = useSyncExternalStore(visualActivity.subscribe, visualActivity.isPublishingLive);
+  const focused = viewerFocused && !publishing;
   const playbackId = stream?.playbackId ?? null;
   const silentBefore = useMemo(
     () => whepRecentlySilent(playbackId) || webRtcRecentlyBlocked(),

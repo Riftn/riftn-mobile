@@ -83,6 +83,27 @@ const SENTENCE_KEYS: Record<string, string> = {
   coauthor_accepted: 'notifications.coAuthorAccepted',
 };
 
+const fractionTradeTypes = new Set([
+  'fraction_sold', 'fraction_purchased', 'fraction_offer', 'fraction_offer_accepted',
+  'fraction_offer_rejected', 'fraction_delivered', 'fraction_settled',
+]);
+
+function fractionSaleContent(
+  item: Pick<NotificationContent, 'type' | 'content'>,
+  t: (key: string, options?: any) => string,
+): string | null {
+  if (!fractionTradeTypes.has(item.type) || !item.content) return null;
+  // Older sales have no fixed wording. Offer and fulfillment rows can also contain balances.
+  const sale = item.type === 'fraction_sold' || item.type === 'fraction_purchased';
+  const pattern = sale
+    ? /(\b)(\d+(?:[.,]\d+)*)\s+\$?DHB\b/g
+    : /(\b(?:paid|pay|for|offer of|offered|at)\s+)(\d+(?:[.,]\d+)*)\s+\$?DHB\b/gi;
+  const text = item.content.replace(pattern, (_, prefix, amount) =>
+    prefix + t('notifications.tokenAmount', { amount }),
+  );
+  return text === item.content ? null : text;
+}
+
 /** Translate event wording at render time; leave names and custom messages intact. */
 export function localizedNotificationContent(
   item: NotificationContent,
@@ -120,14 +141,7 @@ export function localizedNotificationContent(
   }
   if (item.type === 'community_chat') return communityChatSentence(item, t);
   const name = item.actor?.displayName || item.actorUsername || item.actor?.username || item.latestActorNames?.[0] || item.actorAddress;
-  // Named purchases already have a translated sentence. Only the fallback uses the supplied price.
-  if ((item.type === 'fraction_sold' || (item.type === 'fraction_purchased' && !name)) && item.content) {
-    const text = item.content.replace(/\b(\d+(?:[.,]\d+)*)\s+\$?DHB\b/g, (_, amount) =>
-      t('notifications.tokenAmount', { amount }),
-    );
-    return text === item.content ? null : text;
-  }
-  if (!name) return null;
+  if (!name) return fractionSaleContent(item, t);
   const count = item.aggregatedCount ?? 1;
   const multipleActors = count > 1 && (item.type === 'following' || new Set(item.latestActorNames).size > 1);
   const actor = multipleActors
@@ -212,5 +226,5 @@ export function localizedNotificationContent(
     return t(mentionKey, { name: actor });
   }
   const key = SENTENCE_KEYS[item.type];
-  return key ? t(key, { name: actor }) : null;
+  return key ? t(key, { name: actor }) : fractionSaleContent(item, t);
 }
