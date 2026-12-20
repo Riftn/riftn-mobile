@@ -33,16 +33,17 @@ const resolveContentType = run(
   { isAudioPostItem },
 );
 
-function moduleScope() {
+function moduleScope(os = 'android') {
   const Animated = { createAnimatedComponent: jest.fn((component: unknown) => ({ animated: component })) };
   const FlashList = { name: 'FlashList' };
   const scope = run(
     slice(feed, 'type FeedRow =', '// One row. Subscribes') +
       '\n({ feedRowKey, feedRowType, HEADER_ROW, SUGGESTED_ROW, SUGGEST_AFTER_INDEX, AnimatedFlashList,' +
-      ' NO_ROWS, rowsForList, heldOffset, firstPostIndex })',
+      ' NO_ROWS, rowsForList, heldOffset, firstPostIndex, MAX_POOLED_CELLS })',
     {
       Animated,
       FlashList,
+      Platform: { OS: os },
       React: {},
       resolveContentType,
       TAB_BAR_CONTENT_INSET: 0,
@@ -53,6 +54,11 @@ function moduleScope() {
 }
 
 describe('home feed on FlashList: module scope', () => {
+  it('limits the Android recycle pool while retaining the iOS buffer', () => {
+    expect(moduleScope('android').MAX_POOLED_CELLS).toBe(6);
+    expect(moduleScope('ios').MAX_POOLED_CELLS).toBe(10);
+  });
+
   it('wraps FlashList for Reanimated once, outside the component', () => {
     const { Animated, FlashList, AnimatedFlashList } = moduleScope();
     expect(Animated.createAnimatedComponent).toHaveBeenCalledTimes(1);

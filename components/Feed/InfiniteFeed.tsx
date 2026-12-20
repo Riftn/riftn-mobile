@@ -11,6 +11,7 @@ import {
   NativeSyntheticEvent,
   NativeScrollEvent,
   useWindowDimensions,
+  Platform,
   StyleSheet,
 } from "react-native";
 import { FlashList, type FlashListRef, type ListRenderItem, type ViewToken } from "@shopify/flash-list";
@@ -18,7 +19,7 @@ import { DeHubLoader } from "../DeHubLoader";
 import { useProfilePaneScroll } from "../Profile/profilePaneScroll";
 import { DeHubRefreshControl, DeHubRefreshMark } from "./DeHubRefreshControl";
 import Animated from "react-native-reanimated";
-import { feedRenderBudget } from "../../libs/feed-render-budget";
+import { feedDrawDistance, feedRenderBudget } from "../../libs/feed-render-budget";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { theme } from "../../theme";
 import { getFeedNFTs, type GetNFTsResult, type GetNFTsResponse, type SearchParams } from "../../services";
@@ -126,7 +127,7 @@ const MAINTAIN_POSITION = { autoscrollToTopThreshold: 100 } as const;
 const VIEWABILITY_CONFIG = { itemVisiblePercentThreshold: 50, minimumViewTime: 250 } as const;
 
 // Cells kept for reuse across all item types (see InfiniteVideoFeed).
-const MAX_POOLED_CELLS = 10;
+const MAX_POOLED_CELLS = Platform.OS === "android" ? 6 : 10;
 
 interface FeedItem extends GetNFTsResult {
   __listKey: string;
@@ -417,7 +418,8 @@ const InfiniteFeedBase: React.FC<
   // reused, so this runway no longer has to be mounted card by card mid-fling.
   const { height: screenHeight } = useWindowDimensions();
   const renderBudget = useMemo(() => feedRenderBudget(items), [items]);
-  const drawDistance = Math.round((screenHeight * (renderBudget.windowSize - 1)) / 4);
+  // Embedded profiles stay mounted when parked and have no navigation focus.
+  const drawDistance = feedDrawDistance(screenHeight, renderBudget.windowSize, Platform.OS === "android", (isFocused ?? true) && surfaceActive);
 
   const endReached = hasNextPage === false;
   const initialLoading = isLoading;
