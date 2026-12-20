@@ -9,7 +9,7 @@ it('uses the transparent power artwork in the same active theme pack', () => {
 
 it('requests the active raster family with one shared cache revision', () => {
   for (const theme of APP_THEMES) {
-    for (const key of ['home', 'usernames', 'tv', 'accounts', 'arcade', 'fractions', 'staking', 'command', 'superpowers', 'paint']) {
+    for (const key of ['home', 'usernames', 'tv', 'accounts', 'arcade', 'fractions', 'staking', 'command', 'superpowers', 'paint', 'jackpot']) {
       const vector = theme === 'glass';
       const pack = theme === 'scroller' ? 'minimal' : theme === 'scroller-light' || theme === 'minimal-light' ? 'light'
         : theme === 'system-light' || theme === 'immersive' ? 'system' : theme;
