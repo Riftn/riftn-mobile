@@ -1082,6 +1082,7 @@ function FeatureRequestsBoard() {
   // Saved: the requests bookmarked on this device, on every tab.
   const [savedOnly, setSavedOnly] = useState(false);
   const { savedIds, loadState, retryLoad } = useSavedFeatureRequests();
+  const openSavedPosts = !savedOnly && isAuthed && loadState === "ready" && savedIds.length === 0;
   const savedRows = useSavedFeatureRows(savedIds, savedOnly && loadState === "ready");
   // "By person": one poster's prompts on every tab. Wins over My prompts.
   const [person, setPerson] = useState<{ wallet: string; username: string | null } | null>(null);
@@ -1574,9 +1575,17 @@ function FeatureRequestsBoard() {
             </Pressable>
           )}
           <Pressable
-            accessibilityRole="togglebutton"
-            accessibilityState={{ checked: savedOnly }}
-            onPress={() => { setPerson(null); setMineOnly(false); setSavedOnly(previous => !previous); }}
+            accessibilityRole={openSavedPosts ? "button" : "togglebutton"}
+            accessibilityState={openSavedPosts ? undefined : { checked: savedOnly }}
+            onPress={() => {
+              if (openSavedPosts) {
+                navigation.navigate(ScreenNames.MyLibrary, { initialTab: "saved" });
+                return;
+              }
+              setPerson(null);
+              setMineOnly(false);
+              setSavedOnly(previous => !previous);
+            }}
             style={styles.savedFilter}
           >
             <AccentButtonGradient neutral style={[styles.searchFilter, savedOnly && styles.searchFilterActive]}>
