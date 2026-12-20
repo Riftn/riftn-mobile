@@ -3353,7 +3353,7 @@ export default function UploadScreen() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 16 }}
-        showsVerticalScrollIndicator={inlineOptions}
+        showsVerticalScrollIndicator={false}
         onScroll={sheet.onScroll}
         scrollEventThrottle={16}
       >
