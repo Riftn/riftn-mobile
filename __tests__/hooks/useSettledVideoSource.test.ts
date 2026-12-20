@@ -5,6 +5,19 @@ describe('settled video preloading', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
 
+  it('loads a warm Short without a second delay and keeps its source on landing', async () => {
+    const player = { replaceAsync: jest.fn().mockResolvedValue(undefined) };
+    const ready = jest.fn();
+    const { rerender } = renderHook<void, { active: boolean }>(({ active }) =>
+      useSettledVideoSource(player, 'clip', active, ready, undefined, undefined, true, 0),
+    { initialProps: { active: false } });
+    expect(player.replaceAsync).toHaveBeenCalledWith('clip');
+    await act(async () => {});
+    expect(ready).not.toHaveBeenCalled();
+    rerender({ active: true });
+    expect(player.replaceAsync).toHaveBeenCalledTimes(1);
+  });
+
   it('adopts an already buffered feed source without replacing it', async () => {
     const player = { replaceAsync: jest.fn(), currentTime: 42 };
     const session = { loadedSource: 'clip' };
