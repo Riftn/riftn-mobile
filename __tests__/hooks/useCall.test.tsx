@@ -8,6 +8,7 @@ const mockCheck = jest.fn(); const mockCallPing = jest.fn(); const mockSubscript
 let mockWallet = 'alice';
 jest.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: { walletAddress: mockWallet } }) }));
 jest.mock('../../libs/call-ringback', () => ({ ringbackWav: jest.fn(), playRingback: jest.fn(() => () => undefined) }));
+jest.mock('../../libs/toast', () => ({ toastError: jest.fn() }));
 jest.mock('../../libs/logger', () => ({ createLogger: () => ({ warn: jest.fn(), error: jest.fn() }) }));
 jest.mock('../../libs/api.client', () => ({ apiClient: { post: (...args: unknown[]) => mockPush(...args) } }));
 jest.mock('../../libs/wallet-session', () => ({ ensureWalletSession: (...args: unknown[]) => mockWalletSession(...args) }));
@@ -37,10 +38,11 @@ jest.mock('../../services/supabase', () => ({
 jest.mock('react-native-agora', () => ({
   __esModule: true, default: () => mockCreate(),
   FeatureType: { VideoVirtualBackground: 1 },
-  BackgroundSourceType: { BackgroundBlur: 3 },
+  BackgroundSourceType: { BackgroundBlur: 3, BackgroundColor: 1 },
   BackgroundBlurDegree: { BlurDegreeHigh: 3 },
   SegModelType: { SegModelAi: 1 },
-  VideoSourceType: { VideoSourceRemote: 0, VideoSourceCameraPrimary: 1 },
+  VideoSourceType: { VideoSourceRemote: 9, VideoSourceCamera: 0, VideoSourceCameraPrimary: 0 },
+  LocalVideoStreamState: { LocalVideoStreamStateCapturing: 1 },
   RenderModeType: { RenderModeFit: 1, RenderModeHidden: 2 },
   ChannelProfileType: { ChannelProfileCommunication: 0 }, ClientRoleType: { ClientRoleBroadcaster: 1 },
 }));
@@ -51,7 +53,13 @@ import { AppState } from 'react-native';
 
 const session = { id: 'call-1', caller_address: 'alice', recipient_address: 'bob', status: 'ringing', call_type: 'audio', created_at: new Date().toISOString() };
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(r => { resolve = r; }); return { promise, resolve }; }
-let handler: { onAudioRoutingChanged: (route: number) => void; onUserJoined: (...args: unknown[]) => void; onUserOffline: () => void };
+let handler: {
+  onAudioRoutingChanged: (route: number) => void;
+  onUserJoined: (...args: unknown[]) => void;
+  onUserOffline: () => void;
+  onLocalVideoStateChanged: (source: number, state: number) => void;
+  onFirstLocalVideoFrame: (source: number) => void;
+};
 let engine: Record<string, jest.Mock>;
 beforeEach(() => {
   jest.useFakeTimers(); jest.clearAllMocks();
@@ -81,6 +89,97 @@ it('restores a saved background before publishing the camera in a voice call', a
   } finally {
     saved.mockRestore();
   }
+});
+
+describe('iOS call presets', () => {
+  beforeEach(() => {
+    jest.spyOn(backgrounds, 'loadCallBackground').mockReturnValue('none');
+    jest.spyOn(backgrounds, 'saveCallBackground').mockImplementation(() => {});
+    engine.isFeatureAvailableOnDevice = jest.fn(() => true);
+    engine.enableVirtualBackground = jest.fn(() => 0);
+  });
+  afterEach(() => { jest.restoreAllMocks(); });
+
+  async function startVideo() {
+    mockInsert.mockResolvedValue({ data: { ...session, call_type: 'video' }, error: null });
+    const { result } = renderHook(useCall);
+    await act(async () => { void result.current.startCall('bob', 'video'); await jest.advanceTimersByTimeAsync(0); });
+    return result;
+  }
+
+  it('waits for preview and retries the latest preset once when the primary camera starts', async () => {
+    const result = await startVideo();
+    act(() => { result.current.setCallBackground('night'); });
+    expect(engine.enableVirtualBackground).not.toHaveBeenCalled();
+    engine.enableVirtualBackground.mockReturnValueOnce(-3).mockReturnValueOnce(-3);
+    await act(async () => { await jest.advanceTimersByTimeAsync(300); });
+    expect(engine.enableVirtualBackground).toHaveBeenCalledWith(true, { background_source_type: 1, color: 0x141830 }, { modelType: 1 });
+    expect(result.current.callBackgroundSupported).toBe(true);
+    act(() => { result.current.setCallBackground('ocean'); });
+    expect(result.current.callBackground).toBe('ocean');
+    act(() => { handler.onLocalVideoStateChanged(2, 1); });
+    expect(engine.enableVirtualBackground).toHaveBeenCalledTimes(2);
+    act(() => { handler.onLocalVideoStateChanged(0, 1); handler.onFirstLocalVideoFrame(0); });
+    expect(engine.enableVirtualBackground).toHaveBeenCalledTimes(3);
+    expect(engine.enableVirtualBackground).toHaveBeenLastCalledWith(true, { background_source_type: 1, color: 0x0e5a78 }, { modelType: 1 });
+    expect(backgrounds.saveCallBackground).not.toHaveBeenCalledWith('none');
+  });
+
+  it('cancels a pending preset when switched off and ignores a late frame after hangup', async () => {
+    const result = await startVideo();
+    await act(async () => { await jest.advanceTimersByTimeAsync(300); });
+    engine.enableVirtualBackground.mockReturnValueOnce(-3);
+    act(() => { result.current.setCallBackground('forest'); });
+    expect(result.current.callBackgroundSupported).toBe(true);
+    act(() => { result.current.setCallBackground('none'); handler.onFirstLocalVideoFrame(0); });
+    expect(engine.enableVirtualBackground).toHaveBeenLastCalledWith(false, {}, {});
+    await act(async () => { await result.current.endCall(); });
+    act(() => { handler.onFirstLocalVideoFrame(0); });
+    expect(engine.enableVirtualBackground).toHaveBeenCalledTimes(2);
+  });
+
+  it('restores a saved scene on the first frame and reapplies it after restarting the camera', async () => {
+    jest.mocked(backgrounds.loadCallBackground).mockReturnValue('sunset');
+    engine.enableVirtualBackground.mockReturnValueOnce(-3);
+    const result = await startVideo();
+    await act(async () => { await jest.advanceTimersByTimeAsync(300); });
+    act(() => { handler.onFirstLocalVideoFrame(0); });
+    expect(engine.enableVirtualBackground).toHaveBeenCalledTimes(2);
+    expect(engine.enableVirtualBackground).toHaveBeenLastCalledWith(true, { background_source_type: 1, color: 0xc8584f }, { modelType: 1 });
+    await act(async () => { await result.current.toggleCamera(); });
+    act(() => { result.current.setCallBackground('forest'); });
+    expect(engine.enableVirtualBackground).toHaveBeenCalledTimes(2);
+    await act(async () => { await result.current.toggleCamera(); });
+    expect(engine.enableVirtualBackground).toHaveBeenLastCalledWith(true, { background_source_type: 1, color: 0x2f6b45 }, { modelType: 1 });
+  });
+
+  it('keeps the picker available after a failed retry on a supported phone', async () => {
+    jest.mocked(backgrounds.loadCallBackground).mockReturnValue('night');
+    engine.enableVirtualBackground.mockReturnValueOnce(-3).mockReturnValueOnce(-3);
+    const result = await startVideo();
+    await act(async () => { await jest.advanceTimersByTimeAsync(300); });
+    act(() => { handler.onLocalVideoStateChanged(0, 1); handler.onFirstLocalVideoFrame(0); });
+    expect(engine.enableVirtualBackground).toHaveBeenCalledTimes(2);
+    expect(result.current.callBackgroundSupported).toBe(true);
+    act(() => { result.current.setCallBackground('ocean'); });
+    expect(engine.enableVirtualBackground).toHaveBeenCalledTimes(3);
+    expect(result.current.callBackground).toBe('ocean');
+    engine.enableVirtualBackground.mockReturnValueOnce(-3);
+    act(() => { result.current.setCallBackground('night'); });
+    expect(result.current.callBackground).toBe('ocean');
+    expect(backgrounds.saveCallBackground).toHaveBeenLastCalledWith('ocean');
+  });
+
+  it.each([false, true])('keeps unsupported devices disabled when the feature probe returns %s', async supported => {
+    jest.mocked(backgrounds.loadCallBackground).mockReturnValue('sunset');
+    engine.isFeatureAvailableOnDevice.mockReturnValue(supported);
+    engine.enableVirtualBackground.mockReturnValue(-4);
+    const result = await startVideo();
+    await act(async () => { await jest.advanceTimersByTimeAsync(300); });
+    act(() => { handler.onLocalVideoStateChanged(0, 1); handler.onFirstLocalVideoFrame(0); });
+    expect(result.current.callBackgroundSupported).toBe(false);
+    expect(engine.enableVirtualBackground).toHaveBeenCalledTimes(supported ? 1 : 0);
+  });
 });
 
 it('attaches the caller credential to push delivery', async () => {

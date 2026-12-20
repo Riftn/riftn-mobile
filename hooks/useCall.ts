@@ -154,6 +154,9 @@ type CallMedia = {
   screens?: number[];
   /** This side sends its camera into the room (a video call, or a voice call someone turned video on in). */
   cameraPublished?: boolean;
+  appliedBackground?: { id: CallBackgroundId; photo: string | null };
+  /** iOS may accept a preview request before the camera can process effects. */
+  backgroundStartup?: "starting" | "retry" | "ready" | "unsupported";
   /** The other person dropped off the network; the call waits this long for them to come back. */
   peerLostTimer?: ReturnType<typeof setTimeout> | null;
 };
@@ -443,13 +446,18 @@ export function useCall(): UseCallReturn {
   /**
    * Puts the chosen background on the camera, or takes it off. Agora's virtual
    * background runs inside the call SDK on the phone, before the picture is
-   * sent, so the other side sees the effect and nothing else changes. A phone
-   * the SDK says cannot run it gets `false` and the picker hides.
+   * sent, so the other side sees the effect and nothing else changes.
    */
-  const applyBackground = useCallback((engine: IRtcEngine): boolean => {
+  const applyBackground = useCallback((media: CallMedia, picked = false) => {
+    const { engine } = media;
+    if (media.backgroundStartup === "retry") media.backgroundStartup = "starting";
     const { id, photo } = callBackgroundRef.current ?? { id: "none" as const, photo: null };
     try {
-      if (id === "none") { engine.enableVirtualBackground(false, {}, {}); return true; }
+      if (id === "none") {
+        engine.enableVirtualBackground(false, {}, {});
+        media.appliedBackground = undefined;
+        return;
+      }
       const choice = CALL_BACKGROUNDS.find(entry => entry.id === id);
       const source: VirtualBackgroundSource = id === "blur"
         ? { background_source_type: BackgroundSourceType.BackgroundBlur, blur_degree: BackgroundBlurDegree.BlurDegreeHigh }
@@ -460,18 +468,43 @@ export function useCall(): UseCallReturn {
             : { background_source_type: BackgroundSourceType.BackgroundColor, color: colorNumber(choice?.color ?? "#111318") };
       const result = engine.enableVirtualBackground(true, source, { modelType: SegModelType.SegModelAi });
       if (result < 0) log.warn("Virtual background refused", { result, id });
-      return result >= 0;
+      if (Platform.OS === "ios" && result === -4) media.backgroundStartup = "unsupported";
+      if (result >= 0) {
+        media.appliedBackground = { id, photo };
+        return;
+      }
     } catch (error) {
       log.warn("Virtual background failed", error);
-      return false;
+    }
+    // A startup failure can be temporary. Agora reports unsupported hardware as -4.
+    if (media.backgroundStartup === "starting") {
+      media.backgroundStartup = "retry";
+      return;
+    }
+    if (media.backgroundStartup === "ready") {
+      // Keep the last working effect and let the caller try another preset.
+      const previous = media.appliedBackground ?? { id: "none" as const, photo: null };
+      callBackgroundRef.current = previous;
+      setCallBackgroundState(previous.id);
+      if (picked) saveCallBackground(previous.id);
+      toastError(i18n.t("calls.modFailed", "Couldn't do that. Try again."));
+      return;
+    }
+    setCallBackgroundSupported(false);
+    if (picked) {
+      callBackgroundRef.current = { id: "none", photo: null };
+      setCallBackgroundState("none");
+      saveCallBackground("none");
+      toastError(i18n.t("calls.backgroundFailed", "Background effects can't run on this device."));
     }
   }, []);
-  const restoreBackground = useCallback((engine: IRtcEngine) => {
+  const restoreBackground = useCallback((media: CallMedia) => {
+    if (media.backgroundStartup === "unsupported") return;
     let supported = true;
-    try { supported = engine.isFeatureAvailableOnDevice(FeatureType.VideoVirtualBackground) !== false; } catch { supported = true; }
+    try { supported = media.engine.isFeatureAvailableOnDevice(FeatureType.VideoVirtualBackground) !== false; } catch { supported = true; }
+    if (Platform.OS === "ios") media.backgroundStartup = supported ? "starting" : "unsupported";
     setCallBackgroundSupported(supported);
-    // The background picked on an earlier call comes back on its own.
-    if (supported && callBackgroundRef.current?.id !== "none" && !applyBackground(engine)) setCallBackgroundSupported(false);
+    if (supported && callBackgroundRef.current?.id !== "none") applyBackground(media);
   }, [applyBackground]);
   const joinChannel = useCallback(async (call: CallSession, generation: number, dropIn = false): Promise<boolean> => {
     const current = () => generationRef.current === generation && currentCallRef.current?.id === call.id;
@@ -659,12 +692,6 @@ export function useCall(): UseCallReturn {
           setRemoteUid(uid);
           markLive();
         },
-        // Reattach the preview if it mounted before the camera started capturing.
-        onLocalVideoStateChanged: (source, state) => {
-          if (!current() || media?.closed || source !== VideoSourceType.VideoSourceCamera ||
-              state !== LocalVideoStreamState.LocalVideoStreamStateCapturing) return;
-          setLocalVideoEpoch(n => n + 1);
-        },
         // Decoding (2): the first frames are arriving, so redraw the surface.
         onRemoteVideoStateChanged: (_connection, uid, state) => {
           if (!current()) return;
@@ -706,6 +733,21 @@ export function useCall(): UseCallReturn {
           void endCall();
         },
       };
+      const cameraReady = (source: VideoSourceType) => {
+        if (source !== CAMERA || !current() || !media || media.closed || !camOnRef.current) return;
+        const retry = media.backgroundStartup === "retry";
+        if (!retry && media.backgroundStartup !== "starting") return;
+        media.backgroundStartup = "ready";
+        if (retry) applyBackground(media);
+      };
+      handler.onLocalVideoStateChanged = (source, state) => {
+        if (!current() || media?.closed || source !== CAMERA ||
+            state !== LocalVideoStreamState.LocalVideoStreamStateCapturing) return;
+        // Reattach the direct preview if it mounted before capture started.
+        if (!groupId) setLocalVideoEpoch(n => n + 1);
+        cameraReady(source);
+      };
+      handler.onFirstLocalVideoFrame = cameraReady;
       const joinedBefore = handler.onJoinChannelSuccess;
       handler.onJoinChannelSuccess = (connection, elapsed) => {
         joinedBefore?.(connection, elapsed);
@@ -777,6 +819,7 @@ export function useCall(): UseCallReturn {
         engine.setDefaultAudioRouteToSpeakerphone(speakerRef.current);
         engine.enableLocalVideo(true);
         engine.startPreview();
+        restoreBackground(media);
         engine.muteLocalVideoStream(false);
         camOnRef.current = true;
         // Every camera slot is taken: you are in, heard and seeing everyone, with yours off.
@@ -786,7 +829,6 @@ export function useCall(): UseCallReturn {
           camOnRef.current = false;
           setIsCameraOff(true);
         }
-        restoreBackground(engine);
       }
       if (!groupId && call.call_type !== "video") {
         // A voice call can turn into a video call (either side taps Camera):
@@ -831,7 +873,7 @@ export function useCall(): UseCallReturn {
       if (current()) log.error("Call connection failed", error);
       return false;
     }
-  }, [clearTimeouts, publishCall, disposeMedia, endCall, userAddress, syncGroup, restoreBackground, refreshModeration, setIsMuted]);
+  }, [clearTimeouts, publishCall, disposeMedia, endCall, userAddress, syncGroup, restoreBackground, applyBackground, refreshModeration, setIsMuted]);
 
   /** Nobody answered the ring: a group room you are alone in closes after the ring window. */
   const armGroupTimeout = useCallback((generation: number, outcome: "no_answer" | "missed") => {
@@ -1231,7 +1273,7 @@ export function useCall(): UseCallReturn {
     try {
       if (on) {
         engine.enableVideo(); engine.enableLocalVideo(true); engine.startPreview();
-        if (upgrading) restoreBackground(engine);
+        if (upgrading || Platform.OS === "ios") restoreBackground(media);
         engine.muteLocalVideoStream(false);
         if (upgrading) {
           // A voice call turning into a video call: start sending the camera.
@@ -1260,13 +1302,12 @@ export function useCall(): UseCallReturn {
     saveCallBackground(next.id);
     const media = mediaRef.current;
     if (!media || media.closed) return;
-    if (!applyBackground(media.engine)) {
-      setCallBackgroundSupported(false);
-      callBackgroundRef.current = { id: "none", photo: null };
-      setCallBackgroundState("none");
-      saveCallBackground("none");
-      toastError(i18n.t("calls.backgroundFailed", "Background effects can't run on this device."));
+    // The picker can open while the call surface is still mounting.
+    if (Platform.OS === "ios") {
+      if (!media.backgroundStartup || media.backgroundStartup === "unsupported") return;
+      if (!camOnRef.current && next.id !== "none") return;
     }
+    applyBackground(media, true);
   }, [applyBackground]);
   const peerAddress = currentCall
     ? currentCall.caller_address === userAddress ? currentCall.recipient_address : currentCall.caller_address : "";
