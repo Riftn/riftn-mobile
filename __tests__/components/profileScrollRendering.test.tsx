@@ -2,8 +2,12 @@ import React from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 import VisibleFeedCard, { useVisibleFeedCards } from "../../components/Feed/VisibleFeedCard";
+import ProfilePagingFooter from "../../components/Profile/ProfilePagingFooter";
+import { ActivityIndicator, View } from "react-native";
 
 jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
+jest.mock("react-native", () => ({ View: "View", ActivityIndicator: "ActivityIndicator" }));
+jest.mock("../../services/viewSource.service", () => ({ queueReach: jest.fn() }));
 jest.mock("../../services/feed.unified.service", () => ({
   isVideoItem: (item: UnifiedFeedItem) => item.postType === "video",
   isLiveItem: () => false,
@@ -14,6 +18,17 @@ jest.mock("../../components/Home/FeedCard", () => (props: any) => {
   return null;
 });
 
+it.each([80, 96])("keeps the same %i point footer before, during and after a page request", (inset) => {
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(<ProfilePagingFooter loading={false} inset={inset} />); });
+  for (const loading of [false, true, false]) {
+    act(() => { tree.update(<ProfilePagingFooter loading={loading} inset={inset} />); });
+    expect(tree.root.findAllByType(View)[0].props.style.height).toBe(inset);
+    expect(tree.root.findAllByType(ActivityIndicator)).toHaveLength(loading ? 1 : 0);
+  }
+  act(() => { tree.unmount(); });
+});
+
 it("updates just the two affected profile cards in a 30-row window, without rendering the parent", () => {
   const items: UnifiedFeedItem[] = Array.from({ length: 30 }, (_, index) => ({
     id: "post-" + index, postType: "video",
@@ -22,7 +37,8 @@ it("updates just the two affected profile cards in a 30-row window, without rend
   let view!: (index: number, previous?: number) => void;
   function ProfileList() {
     parentDraw();
-    const { visibilityStore, onViewableItemsChanged } = useVisibleFeedCards((item: UnifiedFeedItem) => item.id!);
+    const { visibilityStore, onViewableItemsChanged, viewabilityConfig } = useVisibleFeedCards((item: UnifiedFeedItem) => item.id!);
+    expect(viewabilityConfig.minimumViewTime).toBe(250);
     const token = (index: number, isViewable: boolean) => ({
       index, item: items[index], isViewable, key: items[index].id!,
     });

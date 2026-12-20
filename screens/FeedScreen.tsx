@@ -35,6 +35,7 @@ import FeedCardSkeleton from "../components/Feed/FeedCardSkeleton";
 import FeedFilterLoader from "../components/Home/FeedFilterLoader";
 import { useFeedFilterTransition } from "../hooks/useFeedFilterTransition";
 import { useFeedCardVisibility } from "../hooks/useFeedCardVisibility";
+import { useFeedScrollLifecycle } from "../hooks/useFeedScrollLifecycle";
 import { useAuthState } from "../context/AuthContext";
 import { getCategoriesCached } from "../services/nft.service";
 import { getUnifiedFeed } from "../services/feed.unified.service";
@@ -274,8 +275,6 @@ const FeedScreen = () => {
     headerAnimatedStyle,
     onHeaderLayout,
     scrollHandler,
-    handleScroll: headerHandleScroll,
-    handleScrollEnd,
     showHeader,
   } = useCollapsibleHeader();
 
@@ -515,6 +514,9 @@ const FeedScreen = () => {
   const handleScrollBegin = useCallback(() => {
     if (filterPanelVisible) setFilterPanelVisible(false);
   }, [filterPanelVisible]);
+  // A mode change can unmount the moving list before Android sends its end.
+  const listMotion = useFeedScrollLifecycle(handleScrollBegin, undefined, isFocused && !isGridView);
+  const gridMotion = useFeedScrollLifecycle(undefined, undefined, isFocused && isGridView);
 
   const handleCategoryPress = useCallback(
     (cat: string) => {
@@ -578,14 +580,12 @@ const FeedScreen = () => {
 
   // ── Grid footer ───────────────────────────────────────────
   const GridFooter = useMemo(() => {
-    if (feedLoading && !feedRefreshing && feedData.length > 0) {
-      return (
-        <View className="items-center py-6">
-          <ActivityIndicator size="small" color="rgba(255,255,255,0.4)" />
-        </View>
-      );
-    }
-    return null;
+    if (!feedData.length) return null;
+    return (
+      <View className="h-20 items-center justify-center">
+        {feedLoading && !feedRefreshing && <ActivityIndicator size="small" color="rgba(255,255,255,0.4)" />}
+      </View>
+    );
   }, [feedLoading, feedRefreshing, feedData.length]);
 
   return (
@@ -644,7 +644,10 @@ const FeedScreen = () => {
             windowSize={7}
             removeClippedSubviews={false}
             onScroll={scrollHandler}
-            onScrollBeginDrag={handleScrollBegin}
+            onScrollBeginDrag={listMotion.begin}
+            onScrollEndDrag={listMotion.endDrag}
+            onMomentumScrollBegin={listMotion.momentumBegin}
+            onMomentumScrollEnd={listMotion.momentumEnd}
             scrollEventThrottle={16}
             refreshControl={
               <DeHubRefreshControl refreshing={feedRefreshing} onRefresh={handleRefresh} tintColor="#FFFFFF" />
@@ -652,13 +655,13 @@ const FeedScreen = () => {
             onEndReached={handleEndReached}
             onEndReachedThreshold={0.8}
             ListFooterComponent={
-              feedLoading && !feedRefreshing && feedData.length > 0 ? (
-                <View className="items-center py-6">
-                  <DeHubLoader size={32} />
-                </View>
-              ) : !feedHasMore && feedData.length > 0 ? (
-                <View className="px-4 py-6 items-center">
-                  <Text className="text-theme-neutrals-400 text-xs">{t("feed.noMoreContent")}</Text>
+              feedData.length > 0 ? (
+                <View className="h-20 px-4 items-center justify-center">
+                  {feedLoading && !feedRefreshing ? (
+                    <DeHubLoader size={32} />
+                  ) : !feedHasMore ? (
+                    <Text className="text-theme-neutrals-400 text-xs">{t("feed.noMoreContent")}</Text>
+                  ) : null}
                 </View>
               ) : null
             }
@@ -680,7 +683,7 @@ const FeedScreen = () => {
 
       </MenuViewport>
       {isGridView && (
-        <FlatList
+        <Animated.FlatList
           ref={gridListRef}
           data={gridRows}
           keyExtractor={gridKeyExtractor}
@@ -691,12 +694,15 @@ const FeedScreen = () => {
           initialNumToRender={8}
           maxToRenderPerBatch={6}
           windowSize={9}
-          contentContainerStyle={{ paddingBottom: 80 }}
+          contentContainerStyle={{ paddingBottom: feedData.length ? 0 : 80 }}
           refreshControl={
             <DeHubRefreshControl refreshing={feedRefreshing} onRefresh={handleRefresh} tintColor="#FFFFFF" />
           }
-          onScroll={headerHandleScroll}
-          onScrollEndDrag={handleScrollEnd}
+          onScroll={scrollHandler}
+          onScrollBeginDrag={gridMotion.begin}
+          onScrollEndDrag={gridMotion.endDrag}
+          onMomentumScrollBegin={gridMotion.momentumBegin}
+          onMomentumScrollEnd={gridMotion.momentumEnd}
           scrollEventThrottle={16}
           onEndReached={handleEndReached}
           onEndReachedThreshold={1.5}

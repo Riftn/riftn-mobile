@@ -93,6 +93,31 @@ describe('InfiniteFeed on FlashList', () => {
     expect(feed).toContain('listRef.current?.recomputeViewableItems()');
   });
 
+  it('keeps the top live row ahead of video even when viewability arrives out of order', () => {
+    const update = jest.fn();
+    const handler = run(
+      slice(feed, 'const handleViewableItemsChanged = useRef(', ').current;') + ').current; handleViewableItemsChanged',
+      {
+        useRef: (current: unknown) => ({ current }),
+        trackVisibilityRef: { current: true },
+        listRef: { current: { getLayout: (index: number) => ({ height: index === 0 ? 0 : 80 }) } },
+        rowKeyOfRef: { current: (_: unknown, index: number) => String(index) },
+        isLiveItem: (row: any) => row.type === 'live',
+        isVideoItem: (row: any) => row.type === 'video',
+        visibilityStore: { update },
+        visibleTokensRef: { current: new Map() },
+      },
+    );
+    const row = (index: number, type: string) => ({ index, item: { type }, isViewable: true });
+    const videos = [row(3, 'video'), row(1, 'video')];
+    handler({ viewableItems: [row(7, 'live'), ...videos, row(4, 'live'), row(0, 'live')] });
+    expect(update).toHaveBeenLastCalledWith(new Set(['7', '3', '1', '4']), '4');
+    handler({ viewableItems: videos });
+    expect(update).toHaveBeenLastCalledWith(new Set(['3', '1']), '1');
+    handler({ viewableItems: [] });
+    expect(update).toHaveBeenLastCalledWith(new Set(), null);
+  });
+
   it('drops a deleted post from the rows instead of relying on the card hiding itself', () => {
     expect(feed).toContain('useDeletedPostsVersion()');
     expect(feed).toMatch(/\[data, tombstonesReady, deletedVersion\]/);

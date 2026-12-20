@@ -11,6 +11,7 @@ import { useCinematicPhone } from "../../hooks/useCinematicPhone";
 import ProfileEmptyState from "./ProfileEmptyState";
 import { PaneAnimatedFlatList, PaneAnimatedScrollView } from "./profilePaneScroll";
 import { profileHeaderBleed } from "./profileHeaderBleed";
+import ProfilePagingFooter from "./ProfilePagingFooter";
 
 interface DislikesRouteProps {
   address?: string;
@@ -110,7 +111,7 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
     </View>
   ), [cinematic, visibilityStore, keyExtractor, onBeforeNavigate]);
   const contentContainerStyle = useMemo(
-    () => ({ paddingHorizontal: cinematic ? 0 : 16, paddingTop: cinematic ? 0 : 8, paddingBottom: 80 }),
+    () => ({ paddingHorizontal: cinematic ? 0 : 16, paddingTop: cinematic ? 0 : 8 }),
     [cinematic],
   );
 
@@ -180,13 +181,7 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
       onViewableItemsChanged={onViewableItemsChanged}
       onEndReached={endRef.current ? undefined : handleLoadMore}
       onEndReachedThreshold={0.6}
-      ListFooterComponent={
-        loadingMore ? (
-          <View style={{ alignItems: "center", paddingVertical: 16 }}>
-            <ActivityIndicator color="#fff" />
-          </View>
-        ) : null
-      }
+      ListFooterComponent={<ProfilePagingFooter loading={loadingMore} />}
       showsVerticalScrollIndicator={false}
     />
     </MenuViewport>

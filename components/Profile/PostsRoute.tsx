@@ -37,6 +37,7 @@ import { PaneAnimatedScrollView } from "./profilePaneScroll";
 import { PaneAnimatedFlashList } from "./profilePaneFlashList";
 import { resolveContentType } from "../Home/FeedCard";
 import { profileHeaderBleed } from "./profileHeaderBleed";
+import ProfilePagingFooter from "./ProfilePagingFooter";
 
 const noopScroll = () => {};
 
@@ -379,7 +380,6 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
         scrollEnabled={scrollEnabled}
         renderItem={renderRow}
         contentContainerStyle={{
-          paddingBottom: TAB_BAR_CONTENT_INSET,
           paddingTop: cinematic ? 0 : 8,
         }}
         onScroll={onScroll}
@@ -403,11 +403,7 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
         onEndReached={loadMorePosts}
         onEndReachedThreshold={0.4}
         ListFooterComponent={
-          loadingMore ? (
-            <View className="py-4 items-center">
-              <ActivityIndicator color={theme.colors.accent} />
-            </View>
-          ) : null
+          <ProfilePagingFooter loading={loadingMore} color={theme.colors.accent} inset={TAB_BAR_CONTENT_INSET} />
         }
         showsVerticalScrollIndicator={false}
       />
