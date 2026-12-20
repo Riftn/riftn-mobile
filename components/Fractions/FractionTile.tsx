@@ -165,19 +165,21 @@ const FractionTile: React.FC<Props> = ({
               {!heading && !body && <Text style={styles.cardBody}>#{tokenId}</Text>}
             </View>
           )}
-          <View style={[styles.chip, styles.chipLeft]}>
-            <Text style={styles.chipText}>
-              {units} / {TOTAL_FRACTIONS}
-            </Text>
+          <View style={styles.chipRow}>
+            <View style={styles.chip}>
+              <Text style={styles.chipText}>
+                {units} / {TOTAL_FRACTIONS}
+              </Text>
+            </View>
+            {showYours && (
+              <View style={[styles.chip, styles.chipYours]}>
+                <Text style={[styles.chipText, styles.chipYoursText]}>{t("fractions.yours")}</Text>
+              </View>
+            )}
           </View>
           {showFree && !showYours && (
             <View style={[styles.chip, styles.chipRight, styles.chipFree]}>
               <Text style={[styles.chipText, styles.chipFreeText]}>{t("fractions.freeBadge")}</Text>
-            </View>
-          )}
-          {showYours && (
-            <View style={[styles.chip, styles.chipRight, styles.chipYours]}>
-              <Text style={[styles.chipText, styles.chipYoursText]}>{t("fractions.yours")}</Text>
             </View>
           )}
         </View>
@@ -226,19 +228,26 @@ const styles = StyleSheet.create({
   compactText: { fontFamily: SERIF, color: "rgba(255,255,255,0.85)", fontSize: 9, lineHeight: 11, fontWeight: "600", textAlign: "center" },
   cardTitle: { fontFamily: SERIF, color: "rgba(255,255,255,0.92)", fontSize: 14, lineHeight: 19, fontWeight: "700" },
   cardBody: { fontFamily: SERIF, color: "rgba(255,255,255,0.55)", fontSize: 10.5, lineHeight: 15 },
-  chip: {
+  chipRow: {
     position: "absolute",
     top: 8,
+    left: 8,
+    right: 8,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "flex-start",
+    gap: 2,
+  },
+  chip: {
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 5,
     backgroundColor: "rgba(0,0,0,0.7)",
   },
-  chipLeft: { left: 8 },
-  chipRight: { right: 8 },
-  chipYours: { backgroundColor: "rgba(255,255,255,0.9)" },
+  chipRight: { position: "absolute", top: 8, right: 8 },
+  chipYours: { paddingHorizontal: 4, marginStart: "auto", maxWidth: "100%", backgroundColor: "rgba(255,255,255,0.9)" },
   chipText: { color: "rgba(255,255,255,0.9)", fontSize: 10, fontWeight: "700", flexShrink: 0 },
-  chipYoursText: { color: "#09090B" },
+  chipYoursText: { textAlign: "center", color: "#09090B" },
   chipFree: { backgroundColor: "hsla(160, 84%, 39%, 0.92)" },
   chipFreeText: { color: "#FFFFFF" },
   body: { padding: 10, gap: 3 },
