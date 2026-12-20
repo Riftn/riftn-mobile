@@ -1,4 +1,5 @@
 import { apiClient } from '../../libs/api.client';
+import { sendToSaved } from '../../services/dm/saved-messages';
 import { getAccountSummaries } from '../../services/user.service';
 import {
   getContactsByAddress,
@@ -24,6 +25,19 @@ jest.mock('../../services/user.service', () => ({
 
 const mockGet = apiClient.get as jest.Mock;
 const mockGetAccountSummaries = getAccountSummaries as jest.Mock;
+
+describe('Saved messages', () => {
+  it('sends only the text under the signed-in account', async () => {
+    (apiClient.post as jest.Mock).mockResolvedValueOnce({ messageId: 'saved-1' });
+    await sendToSaved('for me');
+    expect(apiClient.post).toHaveBeenCalledWith('/dm/saved-messages', { content: 'for me' }, { isAuthRequired: true });
+  });
+
+  it('requires a receipt before clearing the draft', async () => {
+    (apiClient.post as jest.Mock).mockResolvedValueOnce({});
+    await expect(sendToSaved('retry')).rejects.toThrow('Missing saved message');
+  });
+});
 
 describe('DM contact identity enrichment', () => {
   beforeEach(() => {

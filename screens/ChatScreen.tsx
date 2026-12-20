@@ -217,6 +217,25 @@ const log = createLogger("ChatScreen");
 
 
 const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
+  const user = useUser();
+  const navigation = useNavigation<any>();
+  const owner = String(user?.walletAddress || user?.address || "").toLowerCase();
+  const params = route?.params;
+  const target = String(params?.targetAddress || params?.targetUser?.walletAddress || params?.targetUser?.address || "").toLowerCase();
+  const self = !!owner && target === owner;
+  // Resolve self links before mounting any DM effects or looking up a contact.
+  useEffect(() => {
+    if (!self) return;
+    navigation.popTo(ScreenNames.Root, {
+      screen: ScreenNames.DM,
+      params: { savedTarget: { owner, text: params?.sharedText || params?.autoSendText } },
+    });
+  }, [self, navigation, owner, params]);
+  if (self) return null;
+  return <PeerChatScreen route={route} />;
+};
+
+const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   const { theme: appTheme, skin } = useAppTheme();
   usePerfProbe("ChatScreen");
   const { t: _copy } = _useCopy();
