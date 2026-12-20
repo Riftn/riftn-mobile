@@ -243,8 +243,8 @@ export function KitButton({
   icon?: React.ReactNode;
   gradient?: readonly [string, string];
   style?: StyleProp<ViewStyle>;
-  /** Keep a long label inside the button: it shrinks to two lines and the button grows, instead of spilling over its neighbours. */
-  fit?: boolean;
+  /** Grow to two lines with true, or as many as needed with "wrap". */
+  fit?: boolean | "wrap";
 }) {
   const c = useKitColors();
   const primary = variant === "primary";
@@ -270,7 +270,7 @@ export function KitButton({
       >
         {gradient && <LinearGradient pointerEvents="none" colors={gradient} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[StyleSheet.absoluteFill, { borderRadius: 10 }]} />}
         {icon ?? null}
-        <Text numberOfLines={fit ? 2 : undefined} style={[styles.buttonLabel, (c.scroller || fit) && { flexShrink: 1, textAlign: "center" }, { color: gradient || (c.scroller && !primary) ? '#FFFFFF' : c.primaryMaterial ? c.primaryInk : primary ? '#0B0B0C' : '#FFFFFF' }]}>{label}</Text>
+        <Text numberOfLines={fit === true ? 2 : undefined} style={[styles.buttonLabel, (c.scroller || fit) && { flexShrink: 1, textAlign: "center" }, { color: gradient || (c.scroller && !primary) ? '#FFFFFF' : c.primaryMaterial ? c.primaryInk : primary ? '#0B0B0C' : '#FFFFFF' }]}>{label}</Text>
       </View>
     </Pressable>
   );

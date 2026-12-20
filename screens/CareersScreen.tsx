@@ -193,7 +193,7 @@ export default function CareersScreen() {
         keyboardVerticalOffset={keyboardOffset}
       >
       <ScrollView
-        contentContainerStyle={{ paddingBottom: insets.bottom + 32, paddingTop: 4 }}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
@@ -202,7 +202,7 @@ export default function CareersScreen() {
         {/* ── BDM Role ── */}
         <PageSection>
           <View style={styles.roleHead}>
-            <View style={{ flex: 1 }}>
+            <View style={styles.roleHeading}>
               <Text style={styles.roleTitle}>{t("careers.bdmTitle")}</Text>
               <Text style={styles.roleCategory}>{t("careers.bdmCategory")}</Text>
             </View>
@@ -235,6 +235,7 @@ export default function CareersScreen() {
 
           <KitButton
             variant="quiet"
+            fit="wrap"
             style={styles.applyBtn}
             onPress={toggleForm}
             icon={<Icon name={formOpen ? "ChevronUp" : "Briefcase"} size={16} color="#FFFFFF" />}
@@ -270,7 +271,7 @@ export default function CareersScreen() {
         {/* ── Brand Ambassador Role ── */}
         <PageSection>
           <View style={styles.roleHead}>
-            <View style={{ flex: 1 }}>
+            <View style={styles.roleHeading}>
               <Text style={styles.roleTitle}>{t("careers.ambassadorTitle")}</Text>
               <Text style={styles.roleCategory}>{t("careers.ambassadorCategory")}</Text>
             </View>
@@ -303,6 +304,7 @@ export default function CareersScreen() {
 
           <KitButton
             variant="quiet"
+            fit="wrap"
             style={styles.applyBtn}
             onPress={() => navigation.navigate(ScreenNames.Creators)}
             icon={<Icon name="Users" size={16} color="#FFFFFF" />}
@@ -327,11 +329,14 @@ export default function CareersScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
+  content: { width: "100%", maxWidth: 672, alignSelf: "center", paddingTop: 4 },
   intro: { color: "#D4D4D8", fontSize: 13, lineHeight: 20, marginBottom: 12, paddingHorizontal: 16 },
-  roleHead: { flexDirection: "row", alignItems: "flex-start", gap: 12, marginBottom: 10 },
+  roleHeading: { flexGrow: 1, flexBasis: 200, flexShrink: 1 },
+  roleHead: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 12, marginBottom: 10 },
   roleTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
   roleCategory: { color: "#A1A1AA", fontSize: 12, marginTop: 2 },
   openBadge: {
+    maxWidth: "100%",
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 8,
@@ -342,6 +347,7 @@ const styles = StyleSheet.create({
   openBadgeText: { color: "#F4F4F5", fontSize: 10, fontWeight: "600" },
   tagsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 18 },
   tag: {
+    maxWidth: "100%",
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
@@ -352,7 +358,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
   },
-  tagText: { color: "#D4D4D8", fontSize: 11 },
+  tagText: { flexShrink: 1, color: "#D4D4D8", fontSize: 11 },
   sectionTitle: { color: "#FFFFFF", fontSize: 13, fontWeight: "600", marginBottom: 10 },
   paragraph: { color: "#A1A1AA", fontSize: 13, lineHeight: 20 },
   bulletRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
@@ -377,12 +383,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    height: 48,
+    minHeight: 48,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
     borderRadius: 12,
     backgroundColor: "#FFFFFF",
     marginTop: 4,
   },
-  submitText: { color: "#000000", fontSize: 14, fontWeight: "700" },
+  submitText: { flexShrink: 1, textAlign: "center", color: "#000000", fontSize: 14, fontWeight: "700" },
   footer: { marginTop: 12, alignItems: "center", paddingHorizontal: 16 },
   footerText: { color: "#A1A1AA", fontSize: 12, textAlign: "center" },
   footerLink: { color: "#D4D4D8", textDecorationLine: "underline" },
