@@ -1909,36 +1909,21 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                           {!mounted ? null : group.id === "favorites"
                             ? (
                               <View>
-                                {group.items.length === 0 ? (
-                                  // One slim row while empty, so the menu's own pages stay in view.
-                                  <TouchableOpacity
-                                    testID="menu-favorites-empty"
-                                    accessibilityRole="button"
-                                    activeOpacity={0.7}
-                                    onPress={() => setFavoritesEditOpen(true)}
-                                    style={[styles.favoritesEmpty, { borderColor: hairline }]}
-                                  >
-                                    <Icon name="Star" size={24} color="#A1A1AA" />
-                                    <View style={{ flex: 1, minWidth: 0 }}>
-                                      <Text style={[styles.favoritesEmptyTitle, { color: appTheme.colors.foreground }]}>
-                                        {t("nav.favorites.emptyTitle", "Add your favorites")}
-                                      </Text>
-                                      <Text style={styles.favoritesEmptyHint} numberOfLines={2}>
-                                        {t("nav.favorites.emptyHint", "Tap Edit and press + on the pages you use most, or hold any icon and drop it on the star.")}
-                                      </Text>
-                                    </View>
-                                    <Icon name="Pencil" size={16} color="#A1A1AA" />
-                                  </TouchableOpacity>
-                                ) : dragHere ? dragGrid(true) : (
+                                {group.items.length > 0 && (dragHere ? dragGrid(true) : (
                                   <View style={styles.grid}>{group.items.map((item) => renderPlain(item, bigTileWidth, true))}</View>
-                                )}
-                                {group.items.length > 0 && <PrimaryButton
-                                  neutral
-                                  size="sm"
-                                  title={t("nav.favorites.edit", "Edit favorites")}
+                                ))}
+                                <TouchableOpacity
+                                  testID={group.items.length === 0 ? "menu-favorites-empty" : "menu-favorites-edit"}
+                                  accessible
+                                  accessibilityRole="button"
+                                  accessibilityLabel={t("nav.favorites.edit", "Edit favorites")}
+                                  accessibilityState={{ expanded: favoritesEditOpen }}
+                                  activeOpacity={0.7}
                                   onPress={() => setFavoritesEditOpen(true)}
-                                  style={{ alignSelf: "center", marginTop: 12 }}
-                                />}
+                                  style={styles.favoritesEdit}
+                                >
+                                  <Icon name="Pencil" size={18} color={appTheme.colors.foreground} />
+                                </TouchableOpacity>
                               </View>
                             )
                             : dragHere
@@ -2454,18 +2439,13 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 6 },
   },
-  favoritesEmpty: {
-    flexDirection: "row",
+  favoritesEdit: {
+    alignSelf: "flex-end",
     alignItems: "center",
-    gap: 12,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderStyle: "dashed",
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    justifyContent: "center",
+    width: 44,
+    height: 44,
   },
-  favoritesEmptyTitle: { fontSize: 14, fontWeight: "700" },
-  favoritesEmptyHint: { fontSize: 12, lineHeight: 16, color: "#A1A1AA" },
   favoriteRow: { flexDirection: "row", alignItems: "center", paddingVertical: 10, paddingHorizontal: 8 },
   favoriteMark: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   tabButton: {
