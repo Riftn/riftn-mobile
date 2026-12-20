@@ -27,12 +27,13 @@ import {
   Image,
   StyleSheet,
   LayoutAnimation,
+  Platform,
   AppState,
   type LayoutChangeEvent,
 } from "react-native";
 import { FlashList, type FlashListRef, type ListRenderItem, type ViewToken } from "@shopify/flash-list";
 import { DeHubLoader } from "../DeHubLoader";
-import { feedRenderBudget } from "../../libs/feed-render-budget";
+import { feedDrawDistance, feedRenderBudget } from "../../libs/feed-render-budget";
 import Animated from "react-native-reanimated";
 import EmptyFeedState from "./EmptyFeedState";
 import FeedCard, { resolveContentType } from "./FeedCard";
@@ -228,7 +229,7 @@ const AnimatedFlashList = Animated.createAnimatedComponent(
 
 // Cells kept for reuse, across all item types. The pool evicts the newest
 // cells first, so the header and suggested-accounts rows (the oldest) go last.
-const MAX_POOLED_CELLS = 10;
+const MAX_POOLED_CELLS = Platform.OS === "android" ? 6 : 10;
 
 // Suggested accounts retain their current position after the fifth post.
 const SUGGEST_AFTER_INDEX = 4;
@@ -1157,7 +1158,9 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // rows ahead used to render behind the logo and held it for half a second.
   // They fill in as the cover lifts, before anything can be scrolled.
   const launchMotionStarted = useLaunchMotionStarted();
-  const drawDistance = launchMotionStarted ? Math.round((screenHeight * (renderBudget.windowSize - 1)) / 4) : 0;
+  const drawDistance = launchMotionStarted
+    ? feedDrawDistance(screenHeight, renderBudget.windowSize, Platform.OS === "android", active && isFocused)
+    : 0;
 
   const endReached = hasNextPage === false;
   const error = queryError ? (queryError as Error).message || t("copy.3d2301d732a7", { defaultValue: "Failed to load" }) : null;

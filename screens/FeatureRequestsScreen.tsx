@@ -65,6 +65,7 @@ import { getAccountSummaries } from "../services/user.service";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import Icon from "../components/ui/Icon";
 import PrimaryButton from "../components/ui/PrimaryButton";
+import AccentButtonGradient from "../components/ui/AccentButtonGradient";
 import CustomSwitch from "../components/ui/CustomSwitch";
 import Avatar from "../components/common/Avatar";
 import { TopBuildersCard, TopBuildersProvider } from "../components/FeatureRequests/TopBuilders";
@@ -1100,7 +1101,7 @@ function FeatureRequestsBoard() {
   }, []);
   const [search, setSearch] = useSurfaceDraft("screens/FeatureRequestsScreen.tsx:search", "");
   const searchField = useSearchFieldMaterial();
-  const searchLabel = t("features.promptSearch", "Search prompts…");
+  const searchLabel = t("common.search", "Search");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [composerFocus, setComposerFocus] = useState(0);
   const [bugReportFocus, setBugReportFocus] = useState(0);
@@ -1440,9 +1441,6 @@ function FeatureRequestsBoard() {
             <Text style={styles.pageTitle} numberOfLines={1}>
               {t("features.promptPageTitle", "Build")}
             </Text>
-            <Text style={styles.pageSubtitle} numberOfLines={1}>
-              {t("features.promptSubtitle", "Build Riftn by talking to it.")}
-            </Text>
           </View>
           <PrimaryButton neutral size="sm" title={t("hq.short", "HQ")} accessibilityLabel={t("hq.enter", "Enter HQ")}
             onPress={() => setOffice(true)} style={styles.headerAddBtn} />
@@ -1542,6 +1540,8 @@ function FeatureRequestsBoard() {
               onChangeText={setSearch}
               accessibilityLabel={searchLabel}
               placeholder={searchLabel}
+              multiline={false}
+              numberOfLines={1}
               placeholderTextColor="#A1A1AA"
               style={[styles.searchInput, FIELD_TEXT, SEARCH_INPUT_CLEAR]}
               returnKeyType="search"
@@ -1564,23 +1564,27 @@ function FeatureRequestsBoard() {
               accessibilityRole="togglebutton"
               accessibilityState={{ checked: mineOnly }}
               onPress={() => { setPerson(null); setSavedOnly(false); setMineOnly(previous => !previous); }}
-              style={[styles.chip, styles.mineFilter, mineOnly && styles.chipActive]}
+              style={styles.mineFilter}
             >
-              <Text numberOfLines={1} style={[styles.chipText, mineOnly && styles.chipTextActive]}>
-                {t("features.myRequests", "My prompts")}
-              </Text>
+              <AccentButtonGradient neutral style={[styles.searchFilter, mineOnly && styles.searchFilterActive]}>
+                <Text numberOfLines={1} style={styles.searchFilterText}>
+                  {t("features.myRequests", "My prompts")}
+                </Text>
+              </AccentButtonGradient>
             </Pressable>
           )}
           <Pressable
             accessibilityRole="togglebutton"
             accessibilityState={{ checked: savedOnly }}
             onPress={() => { setPerson(null); setMineOnly(false); setSavedOnly(previous => !previous); }}
-            style={[styles.chip, styles.savedFilter, savedOnly && styles.chipActive]}
+            style={styles.savedFilter}
           >
-            <Icon name="Bookmark" size={14} color={savedOnly ? "#FFFFFF" : "#A1A1AA"} fill={savedOnly ? "#FFFFFF" : undefined} />
-            <Text numberOfLines={1} style={[styles.chipText, styles.savedFilterText, savedOnly && styles.chipTextActive]}>
-              {t("buildSaved.chip")}
-            </Text>
+            <AccentButtonGradient neutral style={[styles.searchFilter, savedOnly && styles.searchFilterActive]}>
+              <Icon name="Bookmark" size={16} color="#FFFFFF" fill={savedOnly ? "#FFFFFF" : undefined} />
+              <Text numberOfLines={1} style={styles.searchFilterText}>
+                {t("buildSaved.chip")}
+              </Text>
+            </AccentButtonGradient>
           </Pressable>
         </View>
 
@@ -1722,6 +1726,11 @@ function FeatureRequestsBoard() {
         <FlatList
           ref={listRef}
           {...panelEvents}
+          // Keep the composer mounted but avoid mounting ten attachment-heavy
+          // cards in a single Android batch while the first swipe is starting.
+          initialNumToRender={Platform.OS === "android" ? 5 : undefined}
+          maxToRenderPerBatch={Platform.OS === "android" ? 3 : undefined}
+          windowSize={Platform.OS === "android" ? 7 : undefined}
           innerViewRef={listContentRef}
           onLayout={onListLayout}
           // A reply box grows after it is focused (a picked video's preview
@@ -1904,17 +1913,21 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.06)",
   },
   pageTitle: { color: "#FFFFFF", fontSize: 20, fontWeight: "700" },
-  pageSubtitle: { color: "#808089", fontSize: 13, marginTop: 2 },
   headerAddBtn: { flexShrink: 0 },
 
   // Search — 40pt with shared inset focus treatment.
-  searchRow: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 12 },
-  mineFilter: { maxWidth: "36%", height: 40, borderColor: "#3F3F46" },
-  savedFilter: { maxWidth: "30%", height: 40, borderColor: "#3F3F46", flexDirection: "row", alignItems: "center", gap: 5 },
-  savedFilterText: { flexShrink: 1 },
+  searchRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 },
+  mineFilter: { maxWidth: "36%", flexShrink: 1 },
+  savedFilter: { maxWidth: "30%", flexShrink: 1 },
+  searchFilter: {
+    height: 40, paddingHorizontal: 10, flexDirection: "row", gap: 6,
+    alignItems: "center", justifyContent: "center",
+  },
+  searchFilterActive: { backgroundColor: "rgba(255,255,255,0.20)", borderColor: GLASS_BORDER },
+  searchFilterText: { color: "#FFFFFF", fontSize: 14, fontWeight: "500", flexShrink: 1 },
   searchWrap: {
     flex: 1,
-    minWidth: 0,
+    minWidth: 104,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
