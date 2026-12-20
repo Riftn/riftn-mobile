@@ -896,23 +896,19 @@ const LiveProducerScreen: React.FC = () => {
     else navigation.goBack();
   }, [end, navigation, stage, streamId, socketEmitAuthed]);
 
+  const openEndConfirm = useCallback(() => {
+    setShowEndConfirm(true);
+  }, []);
+
   const requestClose = useCallback(() => {
-    // End stream immediately if live-ish; do not wait. Not when the encoder is
-    // sending it: leaving this screen must not cut an OBS stream off (End does).
+    // Swiping back follows the header. Leaving a monitor never stops its encoder.
     if (localPublisher && (stage === "starting" || stage === "live" || stage === "ending")) {
-      console.log(
-        "[LiveProducer] requestClose -> immediate end without waiting"
-      );
-      if (streamId) {
-        try { socketEmitAuthed(LivestreamEvents.EndStream, { streamId }); } catch {}
-      }
-      end().catch(() => {});
-      endedRef.current = true;
-      toastSuccess(t("goLive.livestreamEnded"));
+      openEndConfirm();
+      return;
     }
     discardDeadLaunchRef.current();
     navigation.goBack();
-  }, [navigation, stage, end, streamId, socketEmitAuthed, localPublisher]);
+  }, [navigation, stage, localPublisher, openEndConfirm]);
 
   useSwipeBackAction(requestClose);
 
@@ -969,10 +965,6 @@ const LiveProducerScreen: React.FC = () => {
       },
     });
   }, [stage, user, addChatActivity, socketEmitAuthed, socketOn, streamId, streamEntity, t, chatTokenId, liveChat.sendMessage]);
-
-  const openEndConfirm = useCallback(() => {
-    setShowEndConfirm(true);
-  }, []);
 
   const closeEndConfirm = useCallback(() => setShowEndConfirm(false), []);
 
@@ -1485,7 +1477,7 @@ const LiveProducerScreen: React.FC = () => {
     screenOnly: !!game && !externalMode,
     systemMic: !!game && Platform.OS === "ios",
     onStart: game && !externalMode ? () => setGameRequested(true) : onStart,
-    onEnd,
+    onEnd: openEndConfirm,
     micMuted,
     cameraOff,
     onToggleMic: toggleMic,
