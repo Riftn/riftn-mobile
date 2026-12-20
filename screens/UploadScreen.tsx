@@ -58,7 +58,7 @@ import { captureVideoCover } from "../libs/videoCover";
 import {
   runWithPermissions,
 } from "../libs/permissions.util";
-import { openCroppedImagePicker, getFileName, guessMime, prepareImageForUpload } from "../libs/assets.util";
+import { openCroppedImagePicker, getFileName, guessMime, postImageFile, prepareImageForUpload } from "../libs/assets.util";
 import { getCategoriesCached, getMintFee } from "../services/nft.service";
 import type { MintFeeQuoteResponse } from "../services/nft.service";
 import { getAuthMethod } from "../libs/auth.utils";
@@ -2343,7 +2343,7 @@ export default function UploadScreen() {
   useEffect(() => {
     if (!draftPhotos) return;
     for (const img of pickedImages) {
-      startDraftImage({ uri: img.uri, name: getFileName(img.uri, "image.jpg"), mimeType: guessMime(img.uri, "image/jpeg") });
+      startDraftImage(postImageFile(img));
     }
   }, [pickedImages, draftPhotos]);
 
