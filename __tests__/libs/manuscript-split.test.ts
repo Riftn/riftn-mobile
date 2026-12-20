@@ -1,4 +1,4 @@
-import { splitManuscriptText } from '../../libs/manuscript-split';
+import { singleChapterManuscript, splitManuscriptText } from '../../libs/manuscript-split';
 
 it('keeps chapters with spelled-out numbers after twelve separate', () => {
   const titles = ['Chapter Twelve', 'Chapter Thirteen', 'Chapter Nineteen', 'Chapter Twenty', 'Chapter Twenty-One', 'Chapter Ninety Nine', 'Chapter 100'];
@@ -37,4 +37,20 @@ it('keeps dotted contents entries and leaves an ordinary contents section alone'
   expect(result.chapters.map(c => c.body)).toEqual([list + '\nA', 'B']);
   expect(splitManuscriptText('# Contents\nNotes\nChapter 1\nA').chapters.map(c => c.title))
     .toEqual(['Contents', 'Chapter 1']);
+});
+
+it('keeps headings, contents and whitespace intact in one chapter', () => {
+  const body = 'Contents\r\nChapter 1\nChapter 2\n\n# Start\n\n\nChapter 1\nFirst\nChapter 2\nLast';
+  expect(singleChapterManuscript(body, 'Book')).toEqual({
+    title: 'Book', chapters: [{ title: 'Book', body, words: 13 }], words: 13, images: 0,
+  });
+});
+
+it('keeps long pasted text together without inventing a book title', () => {
+  const body = 'Opening\n\n' + 'word '.repeat(4500) + '\n\n' + 'more '.repeat(4500);
+  expect(splitManuscriptText(body).chapters.length).toBeGreaterThan(1);
+  const result = singleChapterManuscript(body);
+  expect(result.title).toBe('');
+  expect(result.chapters).toEqual([{ title: 'Opening', body, words: 9001 }]);
+  expect(singleChapterManuscript('  \n ').chapters).toEqual([]);
 });
