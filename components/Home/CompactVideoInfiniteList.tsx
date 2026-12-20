@@ -18,6 +18,7 @@ import {
 } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
 import CompactVideoCard from "./CompactVideoCard";
+import { useRowVisibility, type FeedVisibilityStore } from "../../libs/feedVisibility";
 import CompactVideoCardSkeleton from "./CompactVideoCardSkeleton";
 import FeedCard from "./FeedCard";
 import FeedCardSkeleton from "../Feed/FeedCardSkeleton";
@@ -65,6 +66,14 @@ interface CompactVideoInfiniteListProps {
 interface VideoItem extends GetNFTsResult {}
 
 const DEFAULT_PAGE_SIZE = 40;
+
+function CompactLiveRow({ store, rowKey, ...props }: React.ComponentProps<typeof CompactVideoCard> & {
+  store: FeedVisibilityStore;
+  rowKey: string;
+}) {
+  const { isVisible } = useRowVisibility(store, rowKey);
+  return <CompactVideoCard {...props} visibleLiveRow={isVisible} />;
+}
 
 const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
   address,
@@ -203,9 +212,7 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
   const openMenu = useCallback((nft: VideoItem) => setHeld(nft), []);
   const heldMenu = useMemo(() => ({ onDone: () => setHeld(null) }), []);
 
-  // Only the cinematic cards read visibility. The compact rows and tiles must
-  // not make renderItem depend on it, or every viewability tick while
-  // scrolling hands the list a new renderItem and re-renders every cell.
+  // Subscribe inside individual rows so viewability changes leave renderItem stable.
   const feedCards = cinematic && !grid;
   const renderItem = useCallback(
     ({ item, index }: ListRenderItemInfo<VideoItem>) => {
@@ -223,6 +230,18 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
           </View>
         );
       }
+      if (variant === "live" && !grid) {
+        return (
+          <CompactLiveRow
+            store={visibilityStore}
+            rowKey={keyExtractor(item, index)}
+            nft={item}
+            enablePreview={resolvedEnablePreview}
+            showCreator={showCreator}
+            onBeforeNavigate={onBeforeNavigate}
+          />
+        );
+      }
       return (
         <CompactVideoCard
           nft={item as any}
@@ -236,7 +255,7 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
         />
       );
     },
-    [grid, tallGrid, tallColumns, openMenu, keyExtractor, feedCards, visibilityStore, resolvedEnablePreview, showCreator, onBeforeNavigate]
+    [variant, grid, tallGrid, tallColumns, openMenu, keyExtractor, feedCards, visibilityStore, resolvedEnablePreview, showCreator, onBeforeNavigate]
   );
 
   const ListFooter = useMemo(() => {
