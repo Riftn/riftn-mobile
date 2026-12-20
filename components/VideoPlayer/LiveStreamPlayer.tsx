@@ -57,7 +57,7 @@ import { useTipAnimations } from "../../hooks/useTipAnimations";
 import { useReactions } from "../../hooks/useReactions";
 import { useEngagementWeight } from "../../hooks/useEngagementWeight";
 import type { ReactionType } from "../LiveProducer/ReactionOverlay";
-import type { PostReaction } from "../../libs/reactions";
+import { STRIP_TO_POST_REACTION } from "../../libs/live-reaction-picker";
 import { useWebSocket } from "../../context/WebSocketContext";
 import { acquireStreamViewer } from '../../libs/stream-presence';
 import {
@@ -204,14 +204,6 @@ const buildHlsFromPlayback = (
 
 /** Quick reactions on a held chat line, the same six the main live chat offers. */
 const LIVE_HOLD_REACTIONS = ["\u{1F525}", "\u2764\uFE0F", "\u{1F602}", "\u{1F440}", "\u{1F4AF}", "\u{1F64C}"];
-
-/** Strip reactions that have a post reaction of the same meaning. */
-const STRIP_TO_POST_REACTION: Partial<Record<ReactionType, PostReaction>> = {
-  LIKE: "like",
-  HEART: "love",
-  LAUGH: "lol",
-  SUPPORT: "respect",
-};
 
 const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const { onCloseRoom, roomPreview } = props;
