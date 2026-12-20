@@ -2272,7 +2272,7 @@ const NotificationScreen = () => {
             fresh.some((n, i) => n._id !== customRowsRef.current[i]?._id || n.read !== customRowsRef.current[i]?.read);
           customRowsRef.current = fresh;
           if (changed && !isRequestsTab) {
-            const merged = mergeFirstPage(apiPayload, fresh);
+            const merged = mergeFirstPage(applyMarkedAllRead(wallet, apiPayload), fresh);
             for (const n of merged) {
               if (!listedUnreadRef.current.has(n._id)) listedUnreadRef.current.set(n._id, !n.read);
             }
@@ -2292,7 +2292,7 @@ const NotificationScreen = () => {
             const allPayload = counted ? applyMarkedAllRead(walletAddressRef.current, counted) : null;
             // The badge has to count the Supabase rows too, or the Tips tab
             // shows a bounty application it does not admit to having.
-            if (allPayload) setCountsSource(custom.length ? [...allPayload, ...custom] : allPayload);
+            if (allPayload) setCountsSource(custom.length ? [...allPayload, ...applyMarkedAllRead(wallet, custom)] : allPayload);
           } else {
             setCountsSource(mergeFirstPage(applyMarkedAllRead(walletAddressRef.current, firstApiPage), custom));
           }
@@ -2505,30 +2505,32 @@ const NotificationScreen = () => {
   }, []);
 
   const handleMarkAllRead = useCallback(async () => {
-    const apiWrite = markAllNotificationsAsRead().catch((e) => {
-      log.error("markAllRead error", e);
-    });
-    // Supabase-side rows (stage alerts, community joins, store orders...) live
-    // in their own table; without this they came back unread next launch.
-    const customWrite = markAllCustomNotificationsRead(walletAddressRef.current).catch((e) => {
-      log.error("markAllCustomRead error", e);
-    });
-    // Refreshes wait for both writes, and an answer already on its way keeps
-    // every row the reader saw as read (the custom write's own Supabase ping
-    // used to refetch before the API write landed and bring the counts back).
-    noteMarkedAllRead(
-      walletAddressRef.current,
-      [...countsSourceRef.current, ...notificationsRef.current, ...customRowsRef.current],
-      Promise.all([apiWrite, customWrite]),
-    );
-    customRowsRef.current = customRowsRef.current.map((n) => (n.read ? n : { ...n, read: true }));
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-    // Keep the badge source in step, or the tab counts stay lit until the next
-    // refresh even though the rows all show as read. The app badge follows from
-    // this via the effect above.
-    setCountsSource((prev) => prev.map((n) => ({ ...n, read: true })));
-    markCachedRead(null);
-  }, [markCachedRead]);
+    const wallet = walletAddressRef.current;
+    if (!wallet || markAllReadSettled(wallet)) return;
+    const tabs = tabCacheRef.current;
+    const rows = [
+      ...countsSourceRef.current, ...notificationsRef.current, ...customRowsRef.current,
+      ...Array.from(tabs.values()).flatMap(entry => entry.rows),
+    ];
+    const apiWrite = markAllNotificationsAsRead();
+    const customWrite = markAllCustomNotificationsRead(wallet);
+    noteMarkedAllRead(wallet, rows.filter(n => !isCustomNotificationId(n._id)), apiWrite);
+    noteMarkedAllRead(wallet, rows.filter(n => isCustomNotificationId(n._id)), customWrite);
+
+    const results = await Promise.allSettled([apiWrite, customWrite]);
+    await markAllReadSettled(wallet);
+    const reconcile = (items: NotificationItem[]) => applyMarkedAllRead(wallet, items);
+    for (const [key, entry] of tabs) {
+      tabs.set(key, { ...entry, rows: reconcile(entry.rows) });
+    }
+    if (walletAddressRef.current !== wallet) return;
+    customRowsRef.current = reconcile(customRowsRef.current);
+    setNotifications(reconcile);
+    setCountsSource(reconcile);
+    if (results.some(result => result.status === "rejected")) {
+      toastError(t('common.somethingWentWrong', { defaultValue: 'Something went wrong' }));
+    }
+  }, [t]);
 
   const handleAcceptFollowRequest = useCallback(async (notification: NotificationItem) => {
     const followId = notification.metadata?.followId;

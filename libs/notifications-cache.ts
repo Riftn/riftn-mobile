@@ -33,7 +33,12 @@ const PREFETCH_FRESH_MS = 20_000;
 const key = (wallet: string) => `notif-list:v${VERSION}:${wallet.toLowerCase()}`;
 
 let memory: NotificationSnapshot | null = null;
-let markedAll: { wallet: string; cutoff: number; at: number; pending: Promise<unknown> | null } | null = null;
+// A new reaction can update an existing group without changing its id.
+const rowVersion = (n: NotificationItem) =>
+  JSON.stringify([n._id, n.createdAt, n.updatedAt, n.aggregatedCount ?? 1]);
+
+const confirmed = new Map<string, Set<string>>();
+const writes = new Map<string, Promise<void>>();
 let inflight: { wallet: string; startedAt: number; id: symbol; promise: Promise<NotificationFirstPage | null> } | null = null;
 
 const sameWallet = (a: string | null | undefined, b: string | null | undefined) =>
@@ -112,63 +117,43 @@ export function invalidateNotificationSnapshot(wallet: string): void {
   }
 }
 
-/**
- * "Mark all as read" is two writes (API + Supabase) that the screen does not
- * wait on. A refresh landing before they finish, most often the Supabase ping
- * the custom-row write itself sends ~150ms later, handed every row back unread
- * and lit the tab counts again. So the tap is remembered: refreshes wait for
- * the writes, and any answer that was already on its way still has every row
- * up to the newest one on screen at the tap shown as read.
- */
-const MARKED_ALL_KEEP_MS = 5 * 60_000;
-
-const createdMs = (n: NotificationItem) => {
-  const t = new Date(n.createdAt as any).getTime();
-  return Number.isFinite(t) ? t : 0;
-};
-
+// Keep only known ids. The next poll can be stale and genuinely new rows
+// can share a timestamp with the last one on screen.
 export function noteMarkedAllRead(
   wallet: string | null | undefined,
   onScreen: NotificationItem[],
   pending: Promise<unknown> | null,
 ): void {
   if (!wallet) return;
-  // The newest row the reader saw, not the phone clock: a clock running ahead
-  // would otherwise swallow notifications that arrive after the tap.
-  let cutoff = markedAll && sameWallet(markedAll.wallet, wallet) ? markedAll.cutoff : 0;
-  for (const n of onScreen) cutoff = Math.max(cutoff, createdMs(n));
-  const settled = pending ? pending.then(() => undefined, () => undefined) : null;
-  const entry = { wallet, cutoff, at: Date.now(), pending: settled };
-  markedAll = entry;
-  settled?.then(() => {
-    if (markedAll === entry) markedAll = { ...entry, pending: null };
+  const account = wallet.toLowerCase();
+  const confirm = () => {
+    const ids = confirmed.get(account) ?? new Set<string>();
+    for (const n of onScreen) if (n._id) ids.add(rowVersion(n));
+    while (ids.size > 2000) ids.delete(ids.values().next().value!);
+    confirmed.set(account, ids);
+    if (memory && sameWallet(memory.wallet, wallet)) {
+      writeNotificationSnapshot(wallet, applyMarkedAllRead(wallet, memory.notifications),
+        applyMarkedAllRead(wallet, memory.countsSource));
+    }
+  };
+  if (!pending) return confirm();
+
+  // Wait for both sources, but only confirm the rows of successful writes.
+  // The caller reports failures. A failed write must never reach disk as read.
+  const settled = Promise.all([writes.get(account), pending.then(confirm, () => undefined)]).then(() => {
+    if (writes.get(account) === settled) writes.delete(account);
   });
-  if (memory && sameWallet(memory.wallet, wallet)) {
-    writeNotificationSnapshot(
-      wallet,
-      applyMarkedAllRead(wallet, memory.notifications),
-      applyMarkedAllRead(wallet, memory.countsSource),
-    );
-  }
+  writes.set(account, settled);
 }
 
-function activeMarkedAll(wallet: string | null | undefined) {
-  if (!markedAll || !sameWallet(markedAll.wallet, wallet)) return null;
-  if (!markedAll.pending && Date.now() - markedAll.at > MARKED_ALL_KEEP_MS) return null;
-  return markedAll;
-}
-
-/** Resolves once a "mark all as read" still being written has landed (at once if none). */
 export function markAllReadSettled(wallet: string | null | undefined): Promise<void> | null {
-  const entry = activeMarkedAll(wallet);
-  return (entry?.pending as Promise<void> | null) ?? null;
+  return wallet ? writes.get(wallet.toLowerCase()) ?? null : null;
 }
 
-/** Rows as of the last "mark all as read": anything it covered reads as read. */
 export function applyMarkedAllRead<T extends NotificationItem>(wallet: string | null | undefined, rows: T[]): T[] {
-  const entry = activeMarkedAll(wallet);
-  if (!entry || !rows.some((n) => !n.read && createdMs(n) <= entry.cutoff)) return rows;
-  return rows.map((n) => (!n.read && createdMs(n) <= entry.cutoff ? { ...n, read: true } : n));
+  const ids = wallet && confirmed.get(wallet.toLowerCase());
+  if (!ids || !rows.some(n => !n.read && ids.has(rowVersion(n)))) return rows;
+  return rows.map(n => !n.read && ids.has(rowVersion(n)) ? { ...n, read: true } : n);
 }
 
 /** A first-page fetch already on its way for this account, if one started recently. */
@@ -222,7 +207,8 @@ export function prefetchNotifications(
 export function __resetNotificationsCache(): void {
   memory = null;
   inflight = null;
-  markedAll = null;
+  confirmed.clear();
+  writes.clear();
   if (diskTimer) clearTimeout(diskTimer);
   diskTimer = null;
 }
