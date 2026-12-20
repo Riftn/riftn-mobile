@@ -25,7 +25,7 @@ describe("DM deletion", () => {
     original: { content: "private" }, replyTo: { _id: "other", content: "private" },
   } as any;
 
-  it("keeps one safe marker across echoes, edits and stale previews", () => {
+  it("keeps deleted messages out across echoes, edits and stale previews", () => {
     const dmId = "delete-both";
     const contact = { _id: dmId, messages: [message] } as any;
     dmActions.upsertContacts([contact]);
@@ -36,17 +36,17 @@ describe("DM deletion", () => {
     dmActions.upsertMessages(dmId, [message]);
     dmActions.upsertContacts([contact]);
     const lines = dmState.messagesByConversation[dmId];
-    expect(lines).toHaveLength(2);
-    expect(lines[0]).toMatchObject({ _id: "m", author: "me", isDeleted: true, content: "", mediaUrls: [] });
-    expect(lines[1]).toMatchObject({ content: "ok", replyTo: null });
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({ _id: "reply", content: "ok", replyTo: null });
+    expect(dmState.contactsById[dmId].messages).toEqual([]);
     expect(JSON.stringify([lines, dmState.contactsById[dmId]])).not.toContain("private");
   });
 
   it("removes a hidden or expired line and keeps an opened photo distinct", () => {
     const dmId = "delete-scope";
     const event = { dmId, messageId: "m" };
-    dmActions.upsertMessages(dmId, [message]);
-    dmActions.removeMessage({ ...event, reason: "destruct" });
+    dmActions.upsertMessages(dmId, [{ ...message, _id: "expired" }]);
+    dmActions.removeMessage({ ...event, messageId: "expired", reason: "destruct" });
     expect(dmState.messagesByConversation[dmId]).toEqual([]);
     dmActions.upsertMessages(dmId, [message]);
     dmActions.removeMessage({ ...event, reason: "destruct", marker: true, destruct: { mode: "view", kind: "image" } });
@@ -54,5 +54,14 @@ describe("DM deletion", () => {
     expect(JSON.stringify(dmState.messagesByConversation[dmId])).not.toContain("private");
     dmActions.removeMessage({ ...event, forMe: true });
     expect(dmState.messagesByConversation[dmId]).toEqual([]);
+  });
+
+  it("drops deleted history and its quotes without affecting a different chat", () => {
+    const id = "deleted-history";
+    dmActions.upsertMessages(id, [message]);
+    dmActions.upsertMessages(id, [{ ...message, isDeleted: true }, { _id: "reply", replyTo: message } as any]);
+    expect(dmState.messagesByConversation[id]).toMatchObject([{ _id: "reply", replyTo: null }]);
+    dmActions.upsertMessages("unrelated", [message]);
+    expect(dmState.messagesByConversation.unrelated[0].content).toBe("private");
   });
 });

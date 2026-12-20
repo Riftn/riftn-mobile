@@ -45,3 +45,21 @@ it("keeps a deleted chat out when the saved list loads after the fetch", async (
   expect(Object.keys(dmState.contactsById)).toEqual(["kept"]);
   setDmCacheKey(null);
 });
+
+it("keeps a local deletion out of a late cache load only for that account", async () => {
+  const row = { _id: "same", content: "private" };
+  const saved = JSON.stringify({ messagesByConversation: { thread: [row] } });
+  setDmCacheKey("first");
+  clearDmStore();
+  dmActions.removeMessage({ dmId: "thread", messageId: "same", forMe: true });
+  dmActions.pruneContacts([], ["thread"]);
+  jest.spyOn(AsyncStorage, "getItem").mockResolvedValueOnce(saved);
+  await hydrateDmFromStorage("first");
+  expect(dmState.messagesByConversation.thread).toEqual([]);
+
+  setDmCacheKey("second");
+  jest.spyOn(AsyncStorage, "getItem").mockResolvedValueOnce(saved);
+  await hydrateDmFromStorage("second");
+  expect(dmState.messagesByConversation.thread).toEqual([row]);
+  setDmCacheKey(null);
+});

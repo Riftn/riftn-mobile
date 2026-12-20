@@ -2523,21 +2523,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         ? <ChatDayPill iso={item.createdAt} />
         : null;
       const unreadMarker = unreadAnchor?.id === item._id ? <UnreadMarker count={unreadAnchor.count} /> : null;
-      // A deleted line has no message actions. Opened photos keep their own pill.
-      if (item.isDeleted && !item.destruct?.marker) {
-        return (
-          <View>
-            {dayPill}
-            {unreadMarker}
-            <Text
-              className="mx-3 my-1 rounded-xl border border-white/10 px-4 py-2 text-sm italic text-theme-neutrals-400"
-              style={{ alignSelf: mine ? "flex-end" : "flex-start" }}
-            >
-              {t("dm.messageDeleted")}
-            </Text>
-          </View>
-        );
-      }
       // Poll messages use a dedicated card
       if (item.msgType === "poll" && item.poll?.tokenId) {
         return (
@@ -2614,7 +2599,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         </View>
       );
     },
-    [t, isMine, mineColor, messageList, onLongPressMessage, handleSwipeToReply, handleCameraReply, handleReplyPress, openVideo, peer.address, highlightedId, undecryptableRuns, expandUnreadable, retryEncryption, e2eeRetrying, address, toggleReaction, unreadAnchor, picking, pickedMsgs, togglePick],
+    [isMine, mineColor, messageList, onLongPressMessage, handleSwipeToReply, handleCameraReply, handleReplyPress, openVideo, peer.address, highlightedId, undecryptableRuns, expandUnreadable, retryEncryption, e2eeRetrying, address, toggleReaction, unreadAnchor, picking, pickedMsgs, togglePick],
   );
 
   // The temp id a line was drawn under stays its key after the send lands.
