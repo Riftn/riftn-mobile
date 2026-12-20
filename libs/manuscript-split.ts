@@ -105,3 +105,10 @@ export function splitManuscriptText(raw: string, fallbackTitle = ''): LocalSplit
   }
   return { title: fallbackTitle, chapters, words: chapters.reduce((n, c) => n + c.words, 0), images: 0 };
 }
+
+/** Keep all extracted text together, including headings and contents pages. */
+export function singleChapterManuscript(body: string, title = ''): LocalSplit {
+  const words = countWords(body);
+  const chapters = words ? [{ title: title || shortTitle(body), body, words }] : [];
+  return { title, chapters, words, images: 0 };
+}
