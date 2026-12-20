@@ -1,3 +1,4 @@
+import { moveChoice } from "../libs/community-choices";
 /**
  * Community chat data layer
  * =========================
@@ -293,7 +294,9 @@ export function useCommunityChat(
       if (!walletAddress) return;
       const msg = rawMessagesRef.current.find((m) => m.id === messageId);
       if (!msg) return;
-      const reactions = { ...(msg.reactions || {}) };
+      const previous = { ...(msg.reactions || {}) };
+      const reactions = msg.message_type === "text" && !msg.edited_at
+        ? moveChoice(previous, msg.content || "", emoji, walletAddress) : previous;
       const addresses = reactions[emoji] || [];
       if (addresses.some((a) => a.toLowerCase() === walletAddress.toLowerCase())) return;
       reactions[emoji] = [...addresses, walletAddress.toLowerCase()];

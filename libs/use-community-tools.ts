@@ -1,5 +1,6 @@
 import { useDraftState } from '../hooks/useDraftState';
 import { useEffect, useState } from 'react';
+import { ballotLabels, singleBallot } from './community-choices';
 import { linkedDraft, localSuggestions, sessionLabels, sprintEnd, sprintInvite, type ReplySource } from './community-sessions';
 import { availableTimes, countWords, remainingTime, roomLabels, sharedGames } from './community-extras';
 import { CHAT_LIMIT, cleanLinks, insertLine, prepareDraft, toolCopy, type SavedLine, type Tool } from './community-tools';
@@ -20,6 +21,7 @@ export function useCommunityTools({ room, draft, language, change, source, clear
   const invitation = source?.text.startsWith('✍️ Riftn · ') ? sprintEnd(source.text, Date.now()) : null;
   const localTimes = source && /^[1-6]️⃣ /.test(source.text) ? localSuggestions(source.text, language) : null;
   const copy = toolCopy(language);
+  const ballot = ballotLabels(language);
   const extra = roomLabels(language);
   const [query, setQuery] = useState('');
   const [sprint, setSprint] = useState<{ end: number; initial: number; result?: number } | null>(null);
@@ -62,6 +64,13 @@ export function useCommunityTools({ room, draft, language, change, source, clear
   const needle = lines.length > 1 ? query.trim().toLowerCase() : '';
   return {
     session, localTimes,
+    ballot,
+    onePick: (games: boolean) => {
+      const text = singleBallot(draft, language, games);
+      if (text) replace(text);
+      else if (games && !sharedGames(draft)?.length) setError(extra.gameHint);
+      else setError(ballot.invalid);
+    },
     linked: source?.link ? () => {
       const value = linkedDraft(draft, source);
       if (!value) { setError(copy.long); return; }

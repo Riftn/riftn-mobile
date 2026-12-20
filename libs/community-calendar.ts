@@ -1,4 +1,4 @@
-type EventTime = {
+export type EventTime = {
   event_number: number;
   starts_at: string;
   ends_at: string | null;
@@ -80,4 +80,29 @@ export function upcomingCalendar(events: readonly (EventTime & { community_id: s
     rows.push(...data.rows);
   }
   return rows.length ? { count: seen.size, ics: calendar(rows) } : null;
+}
+
+// Build from the current list again at download time. A stored selection alone
+// must never export an event that has been removed, sold or made private.
+export function selectedCalendar(events: readonly EventTime[], selected: ReadonlySet<number>,
+  titles: boolean, now = new Date()) {
+  const rows: string[] = [];
+  const seen = new Set<number>();
+  for (const event of events) {
+    const id = event.event_number;
+    if (!selected.has(id) || seen.has(id) || !canPlan(event, now)) continue;
+    const data = eventLines({ ...event, title: titles ? event.title : 'Riftn' }, '', now);
+    if (!data) continue;
+    rows.push(...data.rows);
+    seen.add(id);
+  }
+  return rows.length ? calendar(rows) : null;
+}
+
+export function canPlan(event: EventTime, now: Date) {
+  const start = Date.parse(event.starts_at);
+  return event.is_private === false && event.gate_fee === 0 &&
+    Number.isSafeInteger(event.event_number) && event.event_number > 0 &&
+    Number.isFinite(start) && start >= now.getTime() &&
+    (event.ends_at === null || Date.parse(event.ends_at) > start);
 }
