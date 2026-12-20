@@ -10,7 +10,7 @@ import React, { useState } from "react";
 import { View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import Avatar from "../common/Avatar";
+import SocialAvatar from "../common/SocialAvatar";
 import BadgeArtwork from "../common/BadgeArtwork";
 import ReactionInfoSheet from "../Home/ReactionInfoSheet";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
@@ -65,7 +65,7 @@ const PostReactorsSection: React.FC<{ tokenId: number | string }> = ({ tokenId }
                 onPress={() => showUserProfile(person.username || person.address)}
                 style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
               >
-                <Avatar uri={getAvatarUrl(person.avatarImageUrl)} size={36} name={displayName} />
+                <SocialAvatar address={person.address} uri={getAvatarUrl(person.avatarImageUrl)} size={36} name={displayName} />
                 <View style={{ flex: 1 }}>
                   <View style={{ flexDirection: "row", alignItems: "center" }}>
                     <Text style={[styles.name, { lineHeight: 20 }]} numberOfLines={1}>{displayName}</Text>

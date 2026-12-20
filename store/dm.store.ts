@@ -60,6 +60,34 @@ export const dmGeneration = () => generation;
 
 /** Chats that came off the disk and the server has not listed since. */
 const storedOnly = new Set<string>();
+// Keep only ids so a delayed inbox or history response cannot restore a
+// deleted message. Forget them when the account changes.
+const removedIds = new Map<ID, Set<ID>>();
+const deletedIds = new Map<ID, Set<ID>>();
+
+function rememberRemoval(dmId: ID, messageId: ID, hide: boolean) {
+  const index = hide ? removedIds : deletedIds;
+  const ids = index.get(dmId) ?? new Set<ID>();
+  ids.add(messageId);
+  index.set(dmId, ids);
+}
+
+function visibleLines(dmId: ID, lines: DmMessage[]): DmMessage[] {
+  for (const m of lines) {
+    if (m.isDeleted && !m.destruct?.marker) rememberRemoval(dmId, m._id, false);
+  }
+  const hidden = removedIds.get(dmId);
+  const deleted = deletedIds.get(dmId);
+  if (!hidden && !deleted) return lines;
+  return lines.filter(m => !hidden?.has(m._id)).map(m => {
+    if (deleted?.has(m._id)) return deletedLine(m);
+    if (m.replyTo && (hidden?.has(m.replyTo._id) || deleted?.has(m.replyTo._id))) {
+      return { ...m, replyTo: null };
+    }
+    return m;
+  });
+}
+
 /** Every chat the last full contacts fetch listed; null before one lands. */
 let lastListed: Set<string> | null = null;
 
@@ -70,6 +98,8 @@ export const setDmCacheKey = (key: string | null): void => {
     if (hydrated) void persist();
     hydrated = false;
     generation++;
+    removedIds.clear();
+    deletedIds.clear();
     storedOnly.clear();
     lastListed = null;
   }
@@ -96,14 +126,13 @@ export const hydrateDmFromStorage = async (
     const stored: Record<ID, DmConversation> = {};
     for (const [id, c] of Object.entries(data.contactsById || {})) {
       if (lastListed && !lastListed.has(String(id))) continue;
-      stored[id] = c;
+      stored[id] = c.messages ? { ...c, messages: visibleLines(id, c.messages) } : c;
       if (!dmState.contactsById[id] && !lastListed) storedOnly.add(String(id));
     }
     Object.assign(dmState.contactsById, { ...stored, ...dmState.contactsById });
-    Object.assign(
-      dmState.messagesByConversation,
-      data.messagesByConversation || {},
-    );
+    for (const [id, lines] of Object.entries(data.messagesByConversation || {})) {
+      dmState.messagesByConversation[id] = visibleLines(id, lines);
+    }
     Object.assign(
       dmState.peerPoliciesByAddress,
       data.peerPoliciesByAddress || {},
@@ -137,6 +166,8 @@ subscribe(dmState, () => {
 });
 
 export const clearDmStore = (): void => {
+  removedIds.clear();
+  deletedIds.clear();
   storedOnly.clear();
   lastListed = null;
   dmState.contactsById = {};
@@ -201,7 +232,7 @@ export const dmActions = {
       // Normalise contact.messages → newest-first for preview
       const existing = c.messages?.length ? dmState.messagesByConversation[c._id] || [] : [];
       const map = new Map(existing.map((m) => [m._id, m]));
-      const previewMessages = c.messages?.map((m) => {
+      const previewMessages = c.messages && visibleLines(c._id, c.messages).map((m) => {
         const previous = map.get(m._id);
         if (previous?.isDeleted) return previous;
         return m.isDeleted || m.destruct?.marker ? deletedLine(m) : m;
@@ -218,7 +249,7 @@ export const dmActions = {
       } as DmConversation;
 
       // Seed conversation messages
-      if (previewMessages?.length) {
+      if (c.messages?.length && previewMessages) {
         for (const m of previewMessages) {
           if (m.isDeleted) {
             map.set(m._id, m);
@@ -229,7 +260,7 @@ export const dmActions = {
           map.set(m._id, prev && pendingReaction(m._id) ? { ...prev, ...m, reactions: prev.reactions } : { ...(prev || {}), ...m });
         }
         const merged = sortedAscByCreated(Array.from(map.values()));
-        dmState.messagesByConversation[c._id] = merged;
+        dmState.messagesByConversation[c._id] = visibleLines(c._id, merged);
       }
     }
   },
@@ -284,7 +315,7 @@ export const dmActions = {
       map.set(m._id, merged);
     }
 
-    const sorted = sortedAscByCreated(Array.from(map.values()));
+    const sorted = visibleLines(conversationId, sortedAscByCreated(Array.from(map.values())));
     dmState.messagesByConversation[conversationId] = sorted;
 
     // Keep contact preview in sync
@@ -416,7 +447,8 @@ export const dmActions = {
     const { dmId, messageId } = del;
     if (!messageId) return;
     const opened = del.marker && del.destruct ? del.destruct : undefined;
-    const remove = del.forMe || (del.reason === "destruct" && !opened);
+    const remove = !!del.forMe || (del.reason === "destruct" && !opened);
+    if (remove || !opened) rememberRemoval(dmId, messageId, remove);
     const update = (lines: DmMessage[]) => lines
       .filter((m) => !remove || m._id !== messageId)
       .map((m) => {

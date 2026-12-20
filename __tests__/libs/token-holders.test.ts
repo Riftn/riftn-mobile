@@ -15,6 +15,27 @@ const B = "0x" + "b".repeat(40);
 const C = "0x" + "c".repeat(40);
 
 describe("getTokenHolders", () => {
+  it("drops the original owner after two claims exhaust the supply", async () => {
+    (rpc as jest.Mock).mockImplementation(async (_url: string, method: string, params: any[]) => {
+      if (method === "eth_blockNumber") return "0x2";
+      if (method === "eth_getLogs") {
+        return [
+          { topics: ["0x", topic(A), topic(A), topic(B)], data: `0x${word(42)}${word(600)}` },
+          { topics: ["0x", topic(A), topic(A), topic(C)], data: `0x${word(42)}${word(400)}` },
+        ];
+      }
+      const data: string = params[0].data;
+      // An unpinned read can still see the owner's balance after only the first claim.
+      if (data.includes(A.slice(2))) return `0x${word(params[1] === "0x2" ? 0 : 400)}`;
+      return `0x${word(data.includes(B.slice(2)) ? 600 : 400)}`;
+    });
+    expect(await getTokenHolders(42, 8453, [A])).toEqual([
+      { address: B, balance: 600, percentage: 60 },
+      { address: C, balance: 400, percentage: 40 },
+    ]);
+    expect(rpc).toHaveBeenCalledWith(expect.anything(), "eth_getLogs", [expect.objectContaining({ toBlock: "0x2" })]);
+  });
+
   it("reads holders of this token from transfers and ranks by balance", async () => {
     (rpc as jest.Mock).mockImplementation(async (_url: string, method: string, params: any[]) => {
       if (method === "eth_blockNumber") return "0x100000";

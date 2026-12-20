@@ -73,13 +73,16 @@ export async function getTokenHolders(
     if (/^0x[0-9a-f]{40}$/.test(addr) && addr !== ZERO) addresses.add(addr);
   }
 
+  // A claim can settle between wallet reads. Use one block for the entire owner list.
+  const block = await rpc<string>(url, "eth_blockNumber", []);
+  const latest = BigInt(block);
+
   // Best effort: a node that refuses the range still leaves the known list.
   let logs: Log[] = [];
   try {
-    const latest = BigInt(await rpc<string>(url, "eth_blockNumber", []));
     const from = latest > RECENT_BLOCKS ? latest - RECENT_BLOCKS : BigInt(0);
     logs = await rpc<Log[]>(url, "eth_getLogs", [
-      { address: contract, topics: [[TRANSFER_SINGLE, TRANSFER_BATCH]], fromBlock: `0x${from.toString(16)}`, toBlock: "latest" },
+      { address: contract, topics: [[TRANSFER_SINGLE, TRANSFER_BATCH]], fromBlock: `0x${from.toString(16)}`, toBlock: block },
     ]);
   } catch {
     if (!addresses.size) throw new Error("holders unavailable");
@@ -102,7 +105,7 @@ export async function getTokenHolders(
       list.slice(i, i + 10).map(async (addr) => {
         try {
           const data = `${BALANCE_OF}${pad(addr)}${pad(id.toString(16))}`;
-          const result = await rpc<string>(url, "eth_call", [{ to: contract, data }, "latest"]);
+          const result = await rpc<string>(url, "eth_call", [{ to: contract, data }, block]);
           return { addr, balance: Number(BigInt(result && result !== "0x" ? result : "0x0")) };
         } catch {
           return { addr, balance: 0 };

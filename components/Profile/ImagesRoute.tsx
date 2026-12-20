@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import ProfileImageGrid from "./ProfileImageGrid";
 import { getUnifiedFeed, type FeedRange, type FeedSortBy, type UnifiedFeedItem, type UnifiedFeedParams } from "../../services/feed.unified.service";
+import { profileEventNumber } from "../../libs/profileEvent";
 import { useNavigation } from "@react-navigation/native";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import ProfileEmptyState from "./ProfileEmptyState";
@@ -91,6 +92,11 @@ const ImagesRoute: React.FC<ImagesRouteProps> = ({
   latest.current = images;
   const handleImagePress = useCallback((index: number) => {
     onBeforeImagePress?.();
+    const eventNumber = profileEventNumber(latest.current[index]);
+    if (eventNumber) {
+      navigation.navigate(ScreenNames.Events, { eventNumber, fromProfile: true });
+      return;
+    }
     navigation.navigate(ScreenNames.ImageFeed, {
       initialIndex: index,
       initialItems: latest.current,

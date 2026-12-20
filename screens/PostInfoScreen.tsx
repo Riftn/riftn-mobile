@@ -181,11 +181,11 @@ export default function PostInfoScreen() {
 
   const { data: listings = [] } = useFractionListings(isMinted && postFractions ? tokenId : undefined);
   const { data: myBalance } = useFractionBalance(isMinted && postFractions ? tokenId : undefined, chainId);
-  // Read from the chain, so cached for five minutes like web.
-  const { data: holderRows = [], isLoading: loadingHolders } = useQuery({
+  // Recheck on each visit since another wallet may have claimed.
+  const { data: holderRows = [], isFetching: loadingHolders, isError: holdersFailed } = useQuery({
     queryKey: ["token-holders", tokenId, chainId],
     enabled: isMinted && postFractions && tokenId != null,
-    staleTime: 5 * 60_000,
+    staleTime: 0,
     // A slow chain node used to hold this row on "Loading..." for ages: give
     // it ten seconds, then say the owners are unavailable.
     retry: 0,
@@ -195,7 +195,7 @@ export default function PostInfoScreen() {
         new Promise<never>((_, reject) => setTimeout(() => reject(new Error("holders timeout")), 10_000)),
       ]),
   });
-  const { holders } = fractionOwnership(holderRows, editionSupply);
+  const { holders } = fractionOwnership(holdersFailed ? [] : holderRows, editionSupply);
 
   const viewer = (user?.address || user?.walletAddress || "").toLowerCase();
   const minter = String(post?.minter || "");

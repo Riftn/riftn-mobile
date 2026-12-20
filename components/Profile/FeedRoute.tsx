@@ -12,6 +12,7 @@ import { getMyPosts } from '../../services/user.service';
 import { getUserReposts } from '../../services/repost.service';
 import ProfileEmptyState from './ProfileEmptyState';
 import ProfileGridTile, { gridTileKind, type GridTileKind } from './ProfileGridTile';
+import { profileEventNumber } from '../../libs/profileEvent';
 import { useNavigation } from '@react-navigation/native';
 import { ScreenNames } from '../../navigation/ScreenNames';
 import { seedPostDetail, warmRequest } from '../../libs/navPrefetch';
@@ -146,6 +147,11 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
     const tokenId = item.tokenId ?? item.id;
     if (tokenId == null) return;
     onBeforeNavigate?.();
+    const eventNumber = kind === 'photo' || kind === 'text' ? profileEventNumber(item) : undefined;
+    if (eventNumber) {
+      navigation.navigate(ScreenNames.Events, { eventNumber, fromProfile: true });
+      return;
+    }
     seedPostDetail(tokenId, item);
     warmRequest(`nft:${tokenId}`, () => getNFT(tokenId as any));
     const row = item as any;

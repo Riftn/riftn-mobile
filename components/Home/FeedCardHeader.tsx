@@ -4,13 +4,13 @@ import React, { memo, useCallback, useEffect, useRef } from "react";
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { useAmbientMotion } from "../../hooks/useAmbientMotion";
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from "react-native-svg";
-import { useUser } from "../../context/AuthContext";
+import { useSocialAvatar } from "../../hooks/useSocialAvatar";
 import { useAppTheme } from "../../context/ThemeContext";
 import { View, Text, Pressable } from "react-native";
 import Avatar from "../common/Avatar";
 import NewMemberChip from "../common/NewMemberChip";
 import Icon from "../ui/Icon";
-import { getAvatarUrl, getBadgeHoverOpticalStyle as getBadgeOpticalStyle } from "../../libs/misc";
+import { getBadgeHoverOpticalStyle as getBadgeOpticalStyle } from "../../libs/misc";
 import { openBadgeShowcase, tierForBadgeImage } from "../../libs/badgeShowcase";
 import { useTranslation } from "react-i18next";
 import { useLiveTarget } from "../../hooks/useIsUserLive";
@@ -141,12 +141,7 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
   const moment = useFaceMoment(postPage || coAuthors?.length ? null : address);
   const openMoments = useOpenMoments(address);
   const avatarCorner = avatarRadius(avatarSize);
-  // A cached post can still carry the picture from before a profile edit.
-  const user = useUser();
-  const profileAddress = user?.address || user?.walletAddress;
-  const avatarUrl = address && profileAddress?.toLowerCase() === address.toLowerCase() && user?.avatarImageUrl
-    ? getAvatarUrl(user.avatarImageUrl)
-    : feedAvatarUrl;
+  const avatarUrl = useSocialAvatar(address, feedAvatarUrl);
   // Start fetching the profile as the finger lands, so it is usually in hand
   // by the time the tap is released and the page slides in.
   // What this card shows goes along too, so the profile draws the name and a
