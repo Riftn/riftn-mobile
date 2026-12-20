@@ -1,3 +1,4 @@
+import { scopeSearchPage, parseAuthorSearch } from '../libs/author-search';
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import { createSearchRequestGuard } from '../libs/search-request-guard';
@@ -44,7 +45,6 @@ import {
   SearchAccountResult,
   SearchPostType,
   SearchPagination,
-  UnifiedSearchResponse,
   type SearchLogType,
 } from "../services/search.service";
 import {
@@ -546,16 +546,18 @@ const SearchScreen: React.FC = () => {
         const postType: SearchPostType | undefined =
           tab === "accounts" || tab === "all" ? undefined : tabConfig?.postType;
 
-        const res: UnifiedSearchResponse = await search({
-          q,
+        const authorSearch = tab === "accounts" ? null : parseAuthorSearch(q);
+        const response = await search({
+          q: authorSearch?.keywords ?? q,
           page,
           limit: PAGE_SIZE,
-          type: type as any,
+          type: authorSearch ? "content" : type,
           postType,
         });
 
         if (!current()) return;
-        if (!res.status) throw new Error('Search request failed');
+        if (!response.status) throw new Error('Search request failed');
+        const res = authorSearch ? scopeSearchPage(response, authorSearch.author) : response;
         if (res.accounts) {
           if (append) {
             setAccounts((prev) => [...prev, ...res.accounts!.items]);
@@ -872,6 +874,7 @@ const SearchScreen: React.FC = () => {
     );
   }, [activeTab, accounts, handleFollowChange, handleTabChange]);
 
+  const scopedSearch = activeTab !== "accounts" && !!parseAuthorSearch(searchQuery);
   const ListFooter = useMemo(() => {
     if (loadingMore) {
       return (
@@ -884,6 +887,15 @@ const SearchScreen: React.FC = () => {
     const activePagination = activeTab === "accounts" ? accountsPagination : contentPagination;
     const hasItems = activeTab === "accounts" ? accounts.length > 0 : content.length > 0;
 
+    // A keyword page may be empty after narrowing to this author.
+    if (scopedSearch && activePagination?.hasMore) {
+      return (
+        <TouchableOpacity accessibilityRole="button" className="py-4" onPress={handleLoadMore}>
+          <Text className="text-center text-theme-neutrals-300">{t("common.loadMore")}</Text>
+        </TouchableOpacity>
+      );
+    }
+
     if (hasItems && !activePagination?.hasMore) {
       return (
         <View className="py-6">
@@ -893,7 +905,7 @@ const SearchScreen: React.FC = () => {
     }
 
     return null;
-  }, [loadingMore, activeTab, accountsPagination, contentPagination, accounts.length, content.length]);
+  }, [loadingMore, activeTab, accountsPagination, contentPagination, accounts.length, content.length, scopedSearch, handleLoadMore, t]);
 
   const handleCleanListLayout = useCallback((e: LayoutChangeEvent) => {
     cleanListY.current = e.nativeEvent.layout.y;
@@ -1004,7 +1016,7 @@ const SearchScreen: React.FC = () => {
       const showRift = DIGITAL_PURCHASES_ENABLED && activeTab === "all" && isDhbListingQuery(searchQuery);
       const isEmpty = !showRift && visibleContent.length === 0 && accounts.length === 0;
 
-      if (isEmpty) {
+      if (isEmpty && !(scopedSearch && contentPagination?.hasMore)) {
         return (
           <View
             className="flex-1 items-center justify-center px-6"
@@ -1032,7 +1044,7 @@ const SearchScreen: React.FC = () => {
           keyExtractor={contentKeyExtractor}
           viewabilityConfig={viewabilityConfig}
           onViewableItemsChanged={onViewableItemsChanged}
-          onEndReached={handleLoadMore}
+          onEndReached={scopedSearch ? undefined : handleLoadMore}
           onEndReachedThreshold={0.5}
           ListHeaderComponent={showRift ? <><DhbListingSoon />{AccountsCarousel}</> : AccountsCarousel}
           ListFooterComponent={ListFooter}
