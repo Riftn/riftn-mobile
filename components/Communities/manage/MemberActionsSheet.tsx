@@ -13,6 +13,7 @@
  * presenting a modal while another is still dismissing drops it on iOS.
  */
 import React, { useMemo, useState } from "react";
+import { MemberRightsPreview } from "./MemberRightsPreview";
 import { formatClockTime } from "../../../libs/date.util";
 import {
   View,
@@ -271,6 +272,9 @@ export function MemberActionsSheet({
               </TouchableOpacity>
             </View>
 
+            {visible && (abilities.isOwner || abilities.isAdmin) && (
+              <MemberRightsPreview key={member.wallet_address} community={community} member={member} canRestrict={canRestrict} />
+            )}
             {onViewProfile && (
               <ActionRow
                 icon="User"
