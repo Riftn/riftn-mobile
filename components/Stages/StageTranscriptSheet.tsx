@@ -912,7 +912,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
             )}
 
             {/* Transcript scrollable segments list */}
-            <SheetScrollView className="flex-1 pr-1" showsVerticalScrollIndicator={true}>
+            <SheetScrollView className="flex-1 pr-1" showsVerticalScrollIndicator={false}>
               {transcript?.source_language && language === "original" && (
                 <Text className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider mb-2 ml-1">
                   {t("transcript.detectedLanguage", { lang: transcript.source_language })}

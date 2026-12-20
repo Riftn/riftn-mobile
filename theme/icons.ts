@@ -42,7 +42,7 @@ export function themeIconUrl(theme: string, key: string): string | undefined {
     if (COLOURFUL_KEYS.has(k)) return `${WEBSITE_LINK}/theme-icons/colourful/${k}.webp?v=${THEME_ICON_REVISION}`;
     theme = 'system';
   }
-  if (theme === 'scroller-light' || (theme === 'scroller' && isLightTone())) theme = 'light';
+  if (theme === 'scroller-light' || theme === 'minimal-light' || ((theme === 'scroller' || theme === 'minimal') && isLightTone())) theme = 'light';
   if (theme === 'scroller') theme = 'minimal';
   if (theme === 'immersive' || theme === 'system-light') theme = 'system';
   key = ICON_ALIASES[key] ?? key;

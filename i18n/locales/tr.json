@@ -3972,6 +3972,7 @@
     "phoneEmailDesc": "Telefonunla ya da e-postanla giriş yapabilmek için bir e-posta ekle."
   },
   "common": {
+    "all": "Tümü",
     "changesConfirmed": "Değişiklikler onaylandı",
     "loadMore": "Daha fazla yükle",
     "refresh": "Yenile",
@@ -7456,6 +7457,15 @@
       "years": "{{count}} yıl"
     },
     "chatPanel": {
+      "allPins": "Tüm sabitlenmiş mesajlar",
+      "noPinMatches": "Eşleşen mesaj yok",
+      "noPins": "Henüz sabitlenmiş mesaj yok",
+      "pinnedCount": "Sabitlenmiş mesaj {{n}} / {{total}}",
+      "pinnedMessages": "Sabitlenmiş mesajlar",
+      "pinsLinks": "Bağlantılar",
+      "pinsMedia": "Medya",
+      "pinsText": "Metin",
+      "searchPins": "Sabitlenmiş mesajlarda ara",
       "joined": "{{name}} katıldı",
       "reactions": "Tepkiler",
       "addToMessages": "Mesajlara ekle",
@@ -10825,7 +10835,10 @@
       "micOn": "Mikrofonun açık",
       "micOff": "Mikrofonun kapalı. Konuşmak için paylaşımı durdur ve tekrar paylaşırken Mikrofon'u aç.",
       "failed": "Ekran paylaşımı canlı yayın sunucusuna ulaşamadı. Kameraya geri döndün."
-    }
+    },
+    "replayPreparing": "Tekrar hazırlanıyor…",
+    "replayNone": "Kayıt yok",
+    "replayFailed": "Kayıt kullanılamıyor"
   },
   "liveShop": {
     "title": "Bu yayından alışveriş yapın",

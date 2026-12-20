@@ -181,7 +181,7 @@ const NAV_ITEMS: DrawerItem[] = [
   { icon: "Wallet", labelKey: "nav.wallet", screen: ScreenNames.Dpay, params: { initialTab: "wallet" }, requiresAuth: true, storefrontHidden: true, tokenFeature: true },
   { icon: "Users", labelKey: "network.friends", screen: ScreenNames.FollowList, requiresAuth: true },
   { icon: "CalendarDays", labelKey: "nav.events", screen: ScreenNames.Events },
-  { icon: "Mic", labelKey: "nav.stages", screen: ScreenNames.Stages, searchOnly: true },
+  { icon: "Mic", labelKey: "nav.stages", screen: ScreenNames.Stages },
   { icon: "Lightbulb", labelKey: "nav.featureRequests", screen: ScreenNames.FeatureRequests },
   { icon: "MessageSquare", labelKey: "stats.feedback.title", screen: ScreenNames.Feedback },
   // Staking lives as a tab inside the wallet (Dpay) screen rather than its own

@@ -12,8 +12,9 @@ import { translateCopy as _translateCopy } from '../../../i18n/copy';
  * Entries are bounded — the service caps at 200 and this renders 100 at a time
  * behind a "Show more" step, because these sheets have no virtualisation.
  */
-import React, { memo, useMemo, useState } from "react";
-import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator, StyleSheet } from "react-native";
+import React, { memo, useCallback, useMemo, useRef, useState } from "react";
+import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, StyleSheet } from "react-native";
+import { actionMatcher, logDate, logLabels, periods, shortWallet, type LogPeriod } from "../../../libs/moderation-search";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import Icon from "../../ui/Icon";
@@ -174,11 +175,14 @@ function settingChips(detail: unknown): { key: string; label: string }[] {
 const LogRow = memo(function LogRow({
   entry,
   identities,
+  onPerson,
 }: {
   entry: CommunityAdminLogEntry;
   identities: Map<string, AccountSummary>;
+  onPerson: (wallet: string) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const hint = logLabels(i18n?.language).byPerson;
 
   const verb = t(`communities.manage.log.verbs.${entry.action}`, {
     defaultValue: ADMIN_LOG_VERBS[entry.action] ?? entry.action.replace(/_/g, " "),
@@ -204,9 +208,11 @@ const LogRow = memo(function LogRow({
   return (
     <View className="py-3 border-b border-white/5">
       <Text className="text-zinc-300 text-sm leading-5">
-        <Text className="text-white text-sm font-semibold">{actor}</Text>
+        <Text accessibilityHint={hint} onPress={entry.actor_wallet_address ? () => onPerson(entry.actor_wallet_address) : undefined}
+          className="text-white text-sm font-semibold underline">{actor}</Text>
         <Text>{` ${verb}`}</Text>
-        {!!target && <Text className="text-white text-sm font-semibold">{` ${target}`}</Text>}
+        {!!target && <Text accessibilityHint={hint} onPress={() => onPerson(entry.target_wallet_address ?? "")}
+          className="text-white text-sm font-semibold underline">{` ${target}`}</Text>}
         {!!restriction && <Text className="text-zinc-400">{` ${restriction}`}</Text>}
       </Text>
 
@@ -234,7 +240,7 @@ const LogRow = memo(function LogRow({
         </Text>
       )}
 
-      <Text className="text-zinc-400 text-xs mt-1.5">{formatRelativeTime(entry.created_at, t)}</Text>
+      <Text className="text-zinc-400 text-xs mt-1.5">{logDate(new Date(entry.created_at))} · {formatRelativeTime(entry.created_at, t)}</Text>
     </View>
   );
 });
@@ -244,8 +250,17 @@ interface RecentActionsTabProps {
   membership: CommunityMember | null | undefined;
 }
 
-export function RecentActionsTab({ community, membership }: RecentActionsTabProps) {
-  const { t } = useTranslation();
+export function RecentActionsTab(props: RecentActionsTabProps) {
+  return <ActionHistory key={props.community.id} {...props} />;
+}
+
+function ActionHistory({ community, membership }: RecentActionsTabProps) {
+  const { t, i18n } = useTranslation();
+  const copy = logLabels(i18n?.language);
+  const [query, setQuery] = useState('');
+  const [person, setPerson] = useState('');
+  const [period, setPeriod] = useState<LogPeriod>('all');
+  const scroll = useRef<ScrollView>(null);
   const [filter, setFilter] = useState<FilterKey>("all");
   const [limit, setLimit] = useState(INITIAL_CAP);
 
@@ -257,14 +272,25 @@ export function RecentActionsTab({ community, membership }: RecentActionsTabProp
 
   const { data, isLoading } = useCommunityAdminLogQuery(community.id, canView);
 
+  const onPerson = useCallback((address: string) => {
+    setPerson(address);
+    setLimit(INITIAL_CAP);
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, []);
+  const searching = Boolean(query.trim() || person || period !== "all");
   const entries = useMemo(() => {
+    if (!canView) return [];
     const rows = [...(data ?? [])].sort(
       (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
     );
-    if (filter === "all") return rows;
-    const bucket = FILTER_SETS[filter];
-    return rows.filter((entry) => bucket.has(entry.action));
-  }, [data, filter]);
+    const matches = actionMatcher(query, person, period);
+    return rows.filter(entry => {
+      if (filter !== "all" && !FILTER_SETS[filter].has(entry.action)) return false;
+      return !searching || matches(entry, t(`communities.manage.log.verbs.${entry.action}`, {
+        defaultValue: ADMIN_LOG_VERBS[entry.action] ?? entry.action.replace(/_/g, " "),
+      }));
+    });
+  }, [data, filter, query, person, period, searching, t, canView]);
 
   const visible = entries.slice(0, limit);
   const remaining = entries.length - visible.length;
@@ -292,7 +318,31 @@ export function RecentActionsTab({ community, membership }: RecentActionsTabProp
   }
 
   return (
-    <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scroll} className="flex-1" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+      <TextInput value={query} accessibilityLabel={copy.search} placeholder={copy.search}
+        autoCapitalize="none" autoCorrect={false} autoComplete="off" maxLength={120}
+        returnKeyType="search" placeholderTextColor="#a1a1aa"
+        className="text-white text-sm rounded-xl border border-white/10 bg-white/5 px-3 py-3 mb-2"
+        onChangeText={value => { setQuery(value); setLimit(INITIAL_CAP); }} />
+      <View className="flex-row flex-wrap items-center gap-2 mb-2">
+        {periods.map(value => (
+          <TouchableOpacity key={value} accessibilityRole="button" accessibilityState={{ selected: period === value }}
+            style={[styles.filterChip, period === value && styles.filterChipActive]}
+            onPress={() => { setPeriod(value); setLimit(INITIAL_CAP); }}>
+            <Text style={[styles.filterText, period === value && styles.filterTextActive]}>{copy[value]}</Text>
+          </TouchableOpacity>
+        ))}
+        {!!person && <TouchableOpacity accessibilityRole="button" style={styles.filterChip} onPress={() => onPerson("")}>
+          <Text style={styles.filterText}>{shortWallet(person)} ×</Text>
+        </TouchableOpacity>}
+        {(searching || filter !== "all") && (
+          <TouchableOpacity accessibilityRole="button" style={styles.filterChip} onPress={() => {
+            selectFilter("all"); setQuery(""); setPeriod("all"); onPerson("");
+          }}>
+            <Text style={styles.filterText}>{copy.clear}</Text>
+          </TouchableOpacity>
+        )}
+      </View>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -314,11 +364,12 @@ export function RecentActionsTab({ community, membership }: RecentActionsTabProp
         })}
       </ScrollView>
 
+      {!isLoading && <Text className="text-zinc-400 text-xs mt-2">{copy.matches} · {entries.length} / {data?.length ?? 0}</Text>}
       {isLoading ? (
         <View className="py-10 items-center">
           <ActivityIndicator size="small" color="#F4F4F5" />
         </View>
-      ) : visible.length === 0 ? (
+      ) : searching && !visible.length ? null : visible.length === 0 ? (
         <View className="py-10 items-center gap-2">
           <Icon name="History" size={24} color="#3f3f46" />
           <Text className="text-zinc-400 text-sm text-center">
@@ -330,7 +381,7 @@ export function RecentActionsTab({ community, membership }: RecentActionsTabProp
       ) : (
         <View className="mt-1">
           {visible.map((entry) => (
-            <LogRow key={entry.id} entry={entry} identities={identities} />
+            <LogRow key={entry.id} entry={entry} identities={identities} onPerson={onPerson} />
           ))}
           {remaining > 0 && (
             <TouchableOpacity style={styles.showMore} onPress={() => setLimit((n) => n + STEP)}>

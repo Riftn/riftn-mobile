@@ -28,6 +28,8 @@ describe('mobile app themes', () => {
   it('only accepts themes that the mobile engine currently implements', () => {
     expect(isAppThemeName('system')).toBe(true);
     expect(isAppThemeName('minimal')).toBe(true);
+    expect(isAppThemeName('minimal-light')).toBe(true);
+    expect(getThemeColors('minimal-light').background).toBe('#FFFFFF');
     for (const name of ['cosmic', 'hazy', 'swarms', 'lavalamp', 'winter', 'war', 'osaka', 'jungle']) {
       expect(isAppThemeName(name)).toBe(true);
     }
@@ -40,7 +42,7 @@ describe('mobile app themes', () => {
   it('gives every canvas theme a solid page colour and a skin, and system and minimal none', () => {
     for (const name of APP_THEMES) {
       const skin = getThemeSkin(name);
-      if (name === 'system' || name === 'system-light' || name === 'colourful' || name === 'immersive' || name === 'minimal') {
+      if (name === 'system' || name === 'system-light' || name === 'colourful' || name === 'immersive' || name === 'minimal' || name === 'minimal-light') {
         expect(skin).toBeNull();
         continue;
       }
