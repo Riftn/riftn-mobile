@@ -18,3 +18,9 @@ export function fractionOwnership(rows: readonly Holder[], supply: number) {
   }
   return { holders, coverage: tenths / 10 };
 }
+
+export function compareFractionOwners(a: Holder & { name: string }, b: Holder & { name: string }) {
+  return b.balance - a.balance ||
+    a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) ||
+    a.address.localeCompare(b.address);
+}
