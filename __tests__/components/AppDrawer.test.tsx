@@ -18,6 +18,8 @@ const mockOpenLink = jest.fn();
 const mockRequireAuth = jest.fn();
 // Most cases press pages from every group, so they read the all-on-one-page layout.
 let mockMenuLayout = 'sections';
+let mockDrop: ((id: string, x: number, y: number) => boolean) | undefined;
+let mockDraggingId: string | null = null;
 jest.mock('../../libs/haptics', () => { const f = jest.fn(async () => {}); return { Haptics: { impactAsync: f, selectionAsync: f, notificationAsync: f, ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy', Soft: 'soft', Rigid: 'rigid' }, NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' } }, haptic: { tap: jest.fn(), press: jest.fn(), select: jest.fn(), success: jest.fn(), error: jest.fn() }, tapVibrationEnabled: () => true, setTapVibrationEnabled: jest.fn(), subscribeTapVibration: () => () => {} }; });
 jest.mock('../../hooks/useAppPrefs', () => ({ useAppPrefs: () => ({ menuLayout: mockMenuLayout }) }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
@@ -60,7 +62,10 @@ jest.mock('react-native-gesture-handler', () => ({
 }));
 jest.mock('../../components/common/Reorder', () => ({
   ReorderItem: ({ children }: { children: React.ReactNode }) => children,
-  useReorder: ({ ids }: { ids: string[] }) => ({ order: ids, draggingId: null, scrollRef: undefined, onViewportLayout: undefined, ctx: { layouts: { value: {} }, scroll: { value: 0 } } }),
+  useReorder: ({ ids, onDropOutside }: { ids: string[]; onDropOutside?: typeof mockDrop }) => {
+    if (onDropOutside) mockDrop = onDropOutside;
+    return { order: ids, draggingId: onDropOutside ? mockDraggingId : null, scrollRef: undefined, onViewportLayout: undefined, ctx: { layouts: { value: {} }, scroll: { value: 0 } } };
+  },
   justDropped: () => false,
 }));
 jest.mock('react-native-reanimated', () => ({
@@ -132,6 +137,24 @@ const destinations = [
 ] as const;
 
 beforeEach(() => { jest.clearAllMocks(); mockSignedIn = true; mockWallet = '0xmember'; mockBalance = 500; mockDigitalPurchasesEnabled = true; mockActiveScreen = 'DM'; mockMenuLayout = 'sections'; mockLedger.enabled = false; mockLedger.balance = '0'; });
+
+it('keeps Main visible when the first tile is dropped on Favorites', () => {
+  mockMenuLayout = 'tabs';
+  writeMenuFavorites([]);
+  mockDraggingId = 'nav.profile';
+  const view = render(<AppDrawer visible onClose={jest.fn()} />, {
+    createNodeMock: ({ props }) => ({
+      measureInWindow: (measure: (x: number, y: number, w: number, h: number) => void) =>
+        measure((props as { accessibilityLabel?: string }).accessibilityLabel === 'nav.groups.favorites' ? 0 : 100, 0, 40, 40),
+    }),
+  });
+  mockDraggingId = null;
+  act(() => { expect(mockDrop?.('nav.profile', 20, 20)).toBe(true); });
+  expect(view.getByLabelText('nav.explore')).toBeTruthy();
+  fireEvent.press(view.getByLabelText('nav.groups.favorites'));
+  expect(view.getByLabelText('nav.profile')).toBeTruthy();
+  act(() => writeMenuFavorites([]));
+});
 
 it('falls back to Main when the active profile hydrates without favorites', () => {
   mockMenuLayout = 'tabs';

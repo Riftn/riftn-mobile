@@ -1117,7 +1117,10 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
       const item = itemsById.get(id);
       // Dropped on the star: a copy goes to Favorites, the tile stays put.
       if (group?.id === "favorites") {
-        return !onFavorites && !!item && toggleMenuFavorite(id, isSignedIn ? menuWallet : null, true);
+        if (onFavorites || !item) return false;
+        // Keep the current tab even when the first favorite changes the opening default.
+        setMenuTab(tabIndex);
+        return toggleMenuFavorite(id, isSignedIn ? menuWallet : null, true);
       }
       if (group && onFavorites) return false;
       if (group && item) {
