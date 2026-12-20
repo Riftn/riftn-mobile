@@ -475,7 +475,7 @@ const STYLE_COLUMNS = 3;
 // The studio card's option buttons are 26x28; the row's 12pt gaps leave room for this.
 const STUDIO_OPTION_SLOP = { top: 8, bottom: 4, left: 6, right: 6 };
 
-const StudioStylePicker: React.FC<StylePickerProps & { ink: string; light: boolean }> = memo(({ style: activeStyle, onStyleChange, ink, light }) => {
+const StudioStylePicker: React.FC<StylePickerProps & { ink: string; light: boolean; children: React.ReactNode }> = memo(({ style: activeStyle, onStyleChange, ink, light, children }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const rootStyle = useThemeRootStyle();
@@ -497,6 +497,7 @@ const StudioStylePicker: React.FC<StylePickerProps & { ink: string; light: boole
             <View style={[{ paddingHorizontal: 12, paddingTop: 12 }, rootStyle]}>
               <Text style={[pickerStyles.studioLabel, { fontSize: 14, fontWeight: "600", paddingHorizontal: 8, paddingBottom: 8 }]}>{t("poster.style")}</Text>
               <FlatList
+                ListHeaderComponent={<View style={{ flexDirection: "row", paddingHorizontal: 8 }}>{children}</View>}
                 renderScrollComponent={(props) => <SheetScrollView {...props} />}
                 data={VISUALIZER_STYLES}
                 keyExtractor={(item) => item.value}
@@ -1547,18 +1548,19 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
           <StudioRim shadow={STUDIO_DECK_RIM[material]} shape={deckShape} />
         </View>
         {/* Options like web: style picks, then lyrics, pop out, sound and
-            fullscreen, wrapping; the colour and volume sliders share a row. */}
-        {/* Web's slider row is 18pt tall. These sliders keep a 36pt touch
+            fullscreen, with volume on its own row. */}
+        {/* Web's slider row is 18pt tall. The volume slider keeps a 36pt touch
             strip, so the row overlaps the gap above and the card's padding
             below to land where web's does (measured side by side). */}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 0, paddingTop: 14, paddingHorizontal: 4, marginBottom: -11 }}>
-          <StudioStylePicker style={vizStyle} onStyleChange={handleStyleChange} ink={ink} light={material === 'light'} />
+          <StudioStylePicker style={vizStyle} onStyleChange={handleStyleChange} ink={ink} light={material === 'light'}>
+            <StudioHueSlider hue={hue} onHuePreview={setHue} onHueChange={handleHueChange} />
+          </StudioStylePicker>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('audioPost.lyrics')} accessibilityState={{ selected: showLyrics }} onPress={() => setShowLyrics(v => !v)} style={[styles.studioOption, { marginLeft: 'auto', opacity: showLyrics ? 1 : .7 }, showLyrics && { backgroundColor: 'rgba(255,255,255,.14)' }]} hitSlop={STUDIO_OPTION_SLOP}>{optionGlyph('MicVocal')}</TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('audioPost.popOut')} onPress={handlePopOut} style={styles.studioOption} hitSlop={STUDIO_OPTION_SLOP}>{optionGlyph('PictureInPicture2')}</TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={isEffectivelyMuted ? t('common.unmute') : t('common.mute')} onPress={handleToggleMute} style={styles.studioOption} hitSlop={STUDIO_OPTION_SLOP}>{optionGlyph(isEffectivelyMuted ? 'VolumeX' : 'Volume2')}</TouchableOpacity>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.fullscreen')} onPress={() => setIsFullscreen(v => !v)} style={styles.studioOption} hitSlop={STUDIO_OPTION_SLOP}>{optionGlyph(isFullscreen ? 'Minimize' : 'Maximize')}</TouchableOpacity>
           <View style={{ flexBasis: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: -5 }}>
-            <StudioHueSlider hue={hue} onHuePreview={setHue} onHueChange={handleHueChange} />
             <GlassHold style={{ flex: 1, height: 36, justifyContent: 'center' }}>{held => <VolumeTrack value={isEffectivelyMuted ? 0 : volume} active={shownPlaying && !isEffectivelyMuted} fillColor={material === 'light' ? '#394955' : '#dce4e7'} trackColor={material === 'light' ? 'rgba(20,30,40,.15)' : 'rgba(255,255,255,.2)'} held={held}><PagerSafe><Slider minimumValue={0} maximumValue={1} value={isEffectivelyMuted ? 0 : volume} accessibilityLabel={t('player.volume', { defaultValue: 'Volume level' })} onValueChange={handleVolumeChange} minimumTrackTintColor="transparent" maximumTrackTintColor="transparent" thumbTintColor={held ? 'transparent' : material === 'light' ? '#394955' : '#efffff'} style={{ width: '100%', height: 36 }} /></PagerSafe></VolumeTrack>}</GlassHold>
           </View>
         </View>
