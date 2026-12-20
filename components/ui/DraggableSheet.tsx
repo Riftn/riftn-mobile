@@ -21,6 +21,7 @@ const TrackedScroll = forwardRef<ScrollView, ScrollViewProps & { list: SheetList
       <GestureDetector gesture={list.native}>
         <Animated.ScrollView
           {...props}
+          showsVerticalScrollIndicator={false}
           ref={local}
           bounces={false}
           overScrollMode="never"

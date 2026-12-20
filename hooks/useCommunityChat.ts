@@ -124,14 +124,17 @@ export function useCommunityChat(
     });
   }, [rawMessages, referenceMessages, _copy]);
 
-  /** Newest pin wins, matching the single-pin banner the panel renders. */
-  const pinnedMessage = useMemo(
-    () =>
-      [...messages, ...(history.pinned ? [history.pinned] : [])]
-        .filter((m) => m.pinned_at)
-        .sort((a, b) => (b.pinned_at ?? "").localeCompare(a.pinned_at ?? ""))[0] ?? null,
-    [messages, history.pinned],
-  );
+  /**
+   * Every pin we can see, newest first: pinned lines in the loaded pages plus
+   * the newest pin the history read returns. The server sends only that one
+   * pin with history, so older pins outside the loaded pages are not listed.
+   */
+  const pinnedMessages = useMemo(() => {
+    const byId = new Map<string, CommunityChatMessage>();
+    for (const m of [...(history.pinned ? [history.pinned] : []), ...messages]) if (m.pinned_at) byId.set(m.id, m);
+    return [...byId.values()].sort((a, b) => (b.pinned_at ?? "").localeCompare(a.pinned_at ?? ""));
+  }, [messages, history.pinned]);
+  const pinnedMessage = pinnedMessages[0] ?? null;
 
   useEffect(() => {
     if (!active || isPrivate) return;
@@ -399,6 +402,7 @@ export function useCommunityChat(
     ...history,
     messages: visibleMessages,
     pinnedMessage,
+    pinnedMessages,
     isLoading,
     sendMessage,
     editMessage,

@@ -6,7 +6,13 @@ import { APP_THEMES, LIGHT_PAIRS, effectiveTheme, isLightChoice } from '../../th
 import { getThemeSkin } from '../../theme/skins';
 import { themeAccent, tintSkin } from '../../theme/themeColor';
 
-it('groups Scroller and Immersive last in Settings and excludes both from setup', () => {
+it('keeps Minimal layout when light mode is enabled', () => {
+  expect(effectiveTheme('minimal-light')).toBe('minimal');
+  expect(isLightChoice('minimal-light')).toBe(true);
+  expect(isLightChoice('minimal')).toBe(false);
+});
+
+it('keeps the saved theme registry compatible and excludes preview themes from setup', () => {
   expect(APP_THEMES.slice(-3)).toEqual(['scroller', 'scroller-light', 'immersive']);
   const choices = APP_THEMES.filter(value => !isBuildingTheme(value));
   expect(choices).toContain('system');
@@ -15,7 +21,8 @@ it('groups Scroller and Immersive last in Settings and excludes both from setup'
   expect(choices).not.toContain('immersive');
   expect(choices).not.toContain('colourful');
   const read = (file: string) => readFileSync(resolve(__dirname, '../..', file), 'utf8');
-  expect(read('screens/auth/OnboardingScreen.tsx')).toContain('!isBuildingTheme(value)');
+  expect(read('screens/auth/OnboardingScreen.tsx')).toContain('<ThemePicker />');
+  expect(read('components/Settings/ThemePicker.tsx')).toContain('!isBuildingTheme(value)');
   expect(read('screens/auth/SetProfileScreen.tsx')).toContain('<ThemePicker />');
   expect(read('components/Settings/AppearancePanel.tsx')).toContain('<ThemePicker appearance />');
   expect(read('components/Settings/ThemePicker.tsx')).toContain('appearance ? APP_THEMES : setupThemes');
@@ -148,7 +155,7 @@ it('keeps selected menu tiles distinct at every Scroller accent', () => {
 it('gives Scroller a light half and keeps the light toggle inside a theme', () => {
   expect(effectiveTheme('scroller-light')).toBe('scroller');
   expect(isLightChoice('scroller-light')).toBe(true);
-  expect(LIGHT_PAIRS).toEqual({ system: 'system-light', scroller: 'scroller-light' });
+  expect(LIGHT_PAIRS).toEqual({ system: 'system-light', minimal: 'minimal-light', scroller: 'scroller-light' });
   const read = (file: string) => readFileSync(resolve(__dirname, '../..', file), 'utf8');
   const settings = read('screens/AccountSettingsScreen.tsx');
   expect(settings).toContain('rightContent={canToggleMode ? (');
@@ -180,7 +187,7 @@ it('shares the Shorts layout choice between the post menu and the visible slides
 it('gives Scroller a light half and keeps the light toggle inside a theme', () => {
   expect(effectiveTheme('scroller-light')).toBe('scroller');
   expect(isLightChoice('scroller-light')).toBe(true);
-  expect(LIGHT_PAIRS).toEqual({ system: 'system-light', scroller: 'scroller-light' });
+  expect(LIGHT_PAIRS).toEqual({ system: 'system-light', minimal: 'minimal-light', scroller: 'scroller-light' });
   const read = (file: string) => readFileSync(resolve(__dirname, '../..', file), 'utf8');
   const settings = read('screens/AccountSettingsScreen.tsx');
   expect(settings).toContain('rightContent={canToggleMode ? (');

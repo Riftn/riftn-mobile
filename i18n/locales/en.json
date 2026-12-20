@@ -3292,6 +3292,7 @@
     "phoneEmailDesc": "Add an email to sign in with either your phone or your email."
   },
   "common": {
+    "all": "All",
     "changesConfirmed": "Changes confirmed",
     "loadMore": "Load more",
     "refresh": "Refresh",
@@ -6800,6 +6801,15 @@
       "years": "{{count}}y"
     },
     "chatPanel": {
+      "allPins": "All pinned messages",
+      "noPinMatches": "No pins match",
+      "noPins": "Nothing pinned yet",
+      "pinnedCount": "Pinned message {{n}} of {{total}}",
+      "pinnedMessages": "Pinned messages",
+      "pinsLinks": "Links",
+      "pinsMedia": "Media",
+      "pinsText": "Text",
+      "searchPins": "Search pins",
       "joined": "{{name}} joined",
       "reactions": "Reactions",
       "addToMessages": "Add to Messages",
@@ -10122,6 +10132,9 @@
     "tippedAmount": "tipped {{amount}}",
     "streamStarted": "Stream started",
     "streamEnded": "Stream ended",
+    "replayPreparing": "Preparing replay…",
+    "replayNone": "No recording available",
+    "replayFailed": "Recording unavailable",
     "statusLive": "LIVE",
     "statusSettingUp": "SETTING UP",
     "statusEnding": "ENDING",

@@ -1,6 +1,6 @@
 import React from 'react';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
-import { APP_THEMES, type AppThemeName } from '../../theme/colors';
+import { APP_THEMES, LIGHT_PAGE_FILL, type AppThemeName } from '../../theme/colors';
 import { getThemeSkin } from '../../theme/skins';
 import { themeAccent, tintSkin } from '../../theme/themeColor';
 
@@ -27,7 +27,12 @@ jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => {
   const base = jest.requireActual('../../theme/skins').getThemeSkin(mockTheme);
   const colour = jest.requireActual('../../theme/themeColor');
   const accent = colour.themeAccent(mockTheme, {}, []);
-  return { theme: mockTheme === 'system-light' ? 'system' : mockTheme, themeChoice: mockTheme, isLight: mockTheme === 'system-light', skin: base && colour.tintSkin(base, accent), accent, isMinimal: mockTheme === 'minimal', colors: palette.getThemeColors(mockTheme === 'system-light' ? 'system' : mockTheme) };
+  const theme = palette.effectiveTheme(mockTheme);
+  const isLight = palette.isLightChoice(mockTheme);
+  return {
+    theme, themeChoice: mockTheme, isLight, skin: base && colour.tintSkin(base, accent),
+    accent, isMinimal: theme === 'minimal', colors: palette.getThemeColors(isLight ? 'system' : mockTheme),
+  };
 } }));
 
 import { KitButton, PageSection, PageTabs } from '../../components/page/PageKit';
@@ -79,7 +84,7 @@ it.each(APP_THEMES)('%s keeps primary and quiet button material separate from se
     act(() => { tree = create(<KitButton label="Continue" variant={variant} onPress={press} />); });
     const frame = flatten(tree.root.findByType('View' as any).props.style);
     const skin = skinFor(theme);
-    if (theme === 'scroller') {
+    if (theme === 'scroller' || theme === 'scroller-light') {
       expect(frame.minHeight).toBe(44);
       expect(frame.backgroundColor).toBe(variant === 'quiet' ? '#262628' : skin!.centre.backgroundColor);
       const label = flatten(tree.root.findByType('Text' as any).props.style);
@@ -102,6 +107,7 @@ it.each(APP_THEMES)('%s raised panels keep the active material instead of System
   const fills = tree.root.findAllByType('View' as any).map(node => flatten(node.props.style));
   const skin = skinFor(theme);
   if (skin) expect(fills.some(style => style.backgroundColor === skin.card.backgroundColor)).toBe(true);
+  else if (theme === 'minimal-light') expect(fills.some(style => style.backgroundColor === LIGHT_PAGE_FILL)).toBe(true);
   else if (theme === 'minimal') expect(fills.some(style => style.backgroundColor === '#000')).toBe(true);
   expect(tree.root.findAllByType('span')).toHaveLength(1);
   act(() => tree.unmount());
@@ -115,7 +121,8 @@ it.each(APP_THEMES)('%s themed panels preserve geometry, content, and layout han
   const frame = tree.root.findByType('View' as any);
   expect(flatten(frame.props.style)).toMatchObject({ borderRadius: 20, padding: 24, maxHeight: '70%' });
   const skin = skinFor(theme);
-  expect(flatten(frame.props.style).backgroundColor).toBe(skin ? skin.card.backgroundColor : theme === 'minimal' ? '#000' : '#18181B');
+  expect(flatten(frame.props.style).backgroundColor).toBe(skin ? skin.card.backgroundColor
+    : theme === 'minimal-light' ? LIGHT_PAGE_FILL : theme === 'minimal' ? '#000' : '#18181B');
   act(() => frame.props.onLayout({ nativeEvent: { layout: { height: 120 } } }));
   expect(layout).toHaveBeenCalledTimes(1);
   expect(tree.root.findAllByType('span')).toHaveLength(1);

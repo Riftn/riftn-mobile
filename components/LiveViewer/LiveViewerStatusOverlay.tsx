@@ -27,6 +27,8 @@ interface LiveViewerStatusOverlayProps {
   scheduledForDate: Date | null;
   endedAtDate: Date | null;
   startedAtDate: Date | null;
+  /** Ended stream with no playable replay yet: where the replay stands. */
+  replayLabel?: string;
 }
 
 const PulseDot: React.FC = memo(() => {
@@ -67,6 +69,7 @@ const LiveViewerStatusOverlay: React.FC<LiveViewerStatusOverlayProps> = ({
   scheduledForDate,
   endedAtDate,
   startedAtDate,
+  replayLabel,
 }) => {
   const { t } = useTranslation();
   const durationText = useMemo(() => {
@@ -115,6 +118,7 @@ const LiveViewerStatusOverlay: React.FC<LiveViewerStatusOverlayProps> = ({
     return (
       <View style={[StyleSheet.absoluteFill, styles.centre]} pointerEvents="none">
         <StatusCard icon="Radio" title={t("liveViewer.streamEnded")}>
+          {replayLabel ? <Text accessibilityLiveRegion="polite" style={styles.body}>{replayLabel}</Text> : null}
           {durationText ? (
             <Text style={styles.body}>{t("liveViewer.duration", { duration: durationText })}</Text>
           ) : null}

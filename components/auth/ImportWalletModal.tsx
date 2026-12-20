@@ -288,7 +288,7 @@ const ImportWalletModal: React.FC<ImportWalletModalProps> = memo(
             </Text>
           ) : (
             <ScrollView
-              showsVerticalScrollIndicator
+              showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
               style={{ maxHeight: LIST_MAX_HEIGHT }}
               contentContainerStyle={{ paddingBottom: 12 }}

@@ -3117,6 +3117,7 @@
     "phoneEmailDesc": "Ajoutez un e-mail pour vous connecter avec votre téléphone ou votre e-mail."
   },
   "common": {
+    "all": "Tout",
     "changesConfirmed": "Modifications confirmées",
     "loadMore": "Charger plus",
     "refresh": "Actualiser",
@@ -6601,6 +6602,15 @@
       "years": "{{count}} an"
     },
     "chatPanel": {
+      "allPins": "Tous les messages épinglés",
+      "noPinMatches": "Aucun résultat",
+      "noPins": "Aucun message épinglé pour le moment",
+      "pinnedCount": "Message épinglé {{n}} sur {{total}}",
+      "pinnedMessages": "Messages épinglés",
+      "pinsLinks": "Liens",
+      "pinsMedia": "Médias",
+      "pinsText": "Texte",
+      "searchPins": "Rechercher un message épinglé",
       "joined": "{{name}} a rejoint",
       "reactions": "Réactions",
       "addToMessages": "Ajouter aux Messages",
@@ -9971,7 +9981,10 @@
       "micOn": "Votre micro est activé",
       "micOff": "Votre micro est coupé. Pour parler, arrêtez le partage et activez le Micro en partageant à nouveau.",
       "failed": "Le partage d'écran n'a pas pu joindre le serveur du live. Vous êtes de retour sur la caméra."
-    }
+    },
+    "replayPreparing": "Préparation du replay…",
+    "replayNone": "Aucun enregistrement disponible",
+    "replayFailed": "Enregistrement indisponible"
   },
   "liveShop": {
     "title": "Achetez dans ce direct",

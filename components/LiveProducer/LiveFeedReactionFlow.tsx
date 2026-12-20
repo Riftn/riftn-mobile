@@ -24,8 +24,7 @@ export default function LiveFeedReactionFlow({
   self,
   laneHeight,
 }: {
-  /** How far the emoji climb. Set, the lane is not clipped either: the feed
-   *  lets them drift a little past the picture's edge. */
+  /** Travel distance inside the feed card. The picture clips the animation. */
   laneHeight?: number;
   /**
    * The stream's room. Absent when the feed row never resolved one, which is
@@ -79,5 +78,5 @@ export default function LiveFeedReactionFlow({
     launchReaction(self.type, self.weight ?? 1);
   }, [self, launchReaction]);
 
-  return <ReactionOverlay flow={flow} bottom={12} maxHeight={laneHeight} clip={laneHeight == null} />;
+  return <ReactionOverlay flow={flow} bottom={32} maxHeight={laneHeight} clip={false} />;
 }

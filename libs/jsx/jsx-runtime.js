@@ -7,6 +7,7 @@
 const base = require("nativewind/jsx-runtime");
 const { controlProps } = require("./controls");
 const { pressProps } = require("./press");
+const { scrollProps } = require("./scroll");
 const { prepare, isModal } = require("./surface");
 const { squareProps, routeProps, isVeiled } = require("./shape");
 const { tone, isLightToneOn } = require("./tone");
@@ -43,7 +44,7 @@ function wrap(fn) {
       // What prepare() does for everything that is not a Modal or a veiled page.
       p = routeProps(squareProps(p));
     }
-    return fn(t, p, key);
+    return fn(t, scrollProps(t, p), key);
   };
 }
 

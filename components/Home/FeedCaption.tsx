@@ -504,7 +504,7 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
             <ScrollView
               style={{ maxHeight: boxMax }}
               nestedScrollEnabled
-              showsVerticalScrollIndicator
+              showsVerticalScrollIndicator={false}
               testID="feed-caption-scroll"
             >
               <Text
