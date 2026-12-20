@@ -77,20 +77,24 @@ export function reportLaunchRevealed(context: { signedIn: boolean; theme?: strin
   }
 
   const jsToRevealMs = ms(revealedAt - jsStartedAt);
-  // One line per cold start for `adb logcat -s ReactNativeJS`, so a phone on
-  // the desk can be read without the logs pipe.
-  // eslint-disable-next-line no-console
-  console.warn(`[launch] reveal ${jsToRevealMs}ms | ${Object.entries(launchPhases).map(([k, v]) => `${k} ${v}`).join(" | ")}${Object.entries(launchNotes).map(([k, v]) => ` | ${k}: ${v}`).join("")}`);
-  report("LaunchTiming", "cold start", {
-    jsToRevealMs,
-    // Native startup timestamps and performance.now() have differed by days
-    // on real devices. Do not subtract them or call RN initialization app launch.
-    nativeInitToBundleMs,
-    phases: { ...launchPhases },
-    notes: { ...launchNotes },
-    signedIn: context.signedIn,
-    theme: context.theme,
-  });
+  // Freeze phase timings at reveal. Keep logging and reporter initialization
+  // out of the synchronous splash handoff.
+  const phases = { ...launchPhases };
+  const notes = { ...launchNotes };
+  const { signedIn, theme } = context;
+  const send = () => {
+    // eslint-disable-next-line no-console
+    console.warn(`[launch] reveal ${jsToRevealMs}ms | ${Object.entries(phases).map(([k, v]) => `${k} ${v}`).join(" | ")}${Object.entries(notes).map(([k, v]) => ` | ${k}: ${v}`).join("")}`);
+    report("LaunchTiming", "cold start", {
+      jsToRevealMs, nativeInitToBundleMs, phases, notes, signedIn, theme,
+      reportingDelayMs: ms(clock() - revealedAt),
+    });
+  };
+  if (typeof requestAnimationFrame === "function") {
+    requestAnimationFrame(() => setTimeout(send, 0));
+  } else {
+    setTimeout(send, 0);
+  }
 }
 
 // ── Navigation ─────────────────────────────────────────────────────────────

@@ -23,9 +23,14 @@ describe("launch timing", () => {
     expect(nativeStartupDuration(200, 100)).toBeNull();
     expect(nativeStartupDuration(100, Infinity)).toBeNull();
   });
-  it("reports one cold start per JavaScript start", () => {
+  afterEach(() => jest.useRealTimers());
+  it("reports one cold start after the reveal task", () => {
+    // The launch clock starts at module import, before timers are faked.
+    jest.useFakeTimers({ doNotFake: ["performance", "Date"] });
     reportLaunchRevealed({ signedIn: true });
     reportLaunchRevealed({ signedIn: true });
+    expect(reportError).not.toHaveBeenCalled();
+    flushFrames();
     expect(reportError).toHaveBeenCalledTimes(1);
     const [component, args, options] = reportError.mock.calls[0];
     expect(component).toBe("LaunchTiming");
@@ -33,6 +38,7 @@ describe("launch timing", () => {
     expect(options.level).toBe("info");
     expect(options.metadata).toMatchObject({ signedIn: true });
     expect(options.metadata.jsToRevealMs).toBeGreaterThanOrEqual(0);
+    expect(options.metadata.reportingDelayMs).toBeGreaterThanOrEqual(0);
     expect(options.metadata).not.toHaveProperty('appStartToRevealMs');
     expect(options.metadata).not.toHaveProperty('runtimeToRevealMs');
   });
