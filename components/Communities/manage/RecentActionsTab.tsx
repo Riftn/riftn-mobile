@@ -278,25 +278,31 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
     scroll.current?.scrollTo({ y: 0, animated: false });
   }, []);
   const searching = Boolean(query.trim() || person || period !== "all");
-  const entries = useMemo(() => {
+  const category = useMemo(() => {
     if (!canView) return [];
     const rows = [...(data ?? [])].sort(
       (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
     );
+    if (filter === "all") return rows;
+    const bucket = FILTER_SETS[filter];
+    return rows.filter(entry => bucket.has(entry.action));
+  }, [data, filter, canView]);
+  const entries = useMemo(() => {
+    if (!searching) return category;
     const matches = actionMatcher(query, person, period);
-    return rows.filter(entry => {
-      if (filter !== "all" && !FILTER_SETS[filter].has(entry.action)) return false;
-      return !searching || matches(entry, t(`communities.manage.log.verbs.${entry.action}`, {
+    return category.filter(entry => {
+      return matches(entry, t(`communities.manage.log.verbs.${entry.action}`, {
         defaultValue: ADMIN_LOG_VERBS[entry.action] ?? entry.action.replace(/_/g, " "),
       }));
     });
-  }, [data, filter, query, person, period, searching, t, canView]);
+  }, [category, query, person, period, searching, t]);
 
   const visible = entries.slice(0, limit);
   const remaining = entries.length - visible.length;
+  // Keep the existing identity batch stable while typing, even when matches are on later pages.
   const people = useMemo(
-    () => visible.flatMap((e) => [e.actor_wallet_address, e.target_wallet_address]).filter((w): w is string => !!w),
-    [visible],
+    () => category.slice(0, limit).flatMap((e) => [e.actor_wallet_address, e.target_wallet_address]).filter((w): w is string => !!w),
+    [category, limit],
   );
   const { byAddress: identities } = useMemberIdentities(people);
 
