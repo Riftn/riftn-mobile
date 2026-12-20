@@ -6,7 +6,7 @@ import * as ImagePicker from "expo-image-picker";
 import { useUser, useProvider } from "../context/AuthContext";
 import { useWeb3Provider } from "../hooks/use-web3";
 import { useCreatorPlans } from "./useCreatorPlans";
-import { getFileName, guessMime } from "../libs/assets.util";
+import { getFileName, guessMime, postImageFile } from "../libs/assets.util";
 import type { ShopLink } from "../services/nft.service";
 import { mergeHashtagCategories } from "../libs/strings.util";
 import { filteredStreamInfo, isValidDataForMinting, getTotalBountyAmount } from "../libs/validators.util";
@@ -331,11 +331,7 @@ export function useUploadPost() {
         ? { uri: p.pickedAudio.uri, name: p.pickedAudio.name || "audio.m4a", mimeType: p.pickedAudio.mimeType || "audio/x-m4a", durationMs: p.pickedAudio.durationMs }
         : null;
 
-      const images: SerializedMedia[] = p.pickedImages.map((img) => ({
-        uri: img.uri,
-        name: getFileName(img.uri, "image.jpg"),
-        mimeType: guessMime(img.uri, "image/jpeg"),
-      }));
+      const images: SerializedMedia[] = p.pickedImages.map((img) => postImageFile(img));
       const streamInfo = buildStreamInfo(p.monetization, p.postChainId);
       const previewSeconds = parsePpvPreviewSeconds(p.monetization.ppvData.previewSeconds);
       if (p.monetization.ppvEnabled && previewSeconds && canConfigurePpvPreview(
