@@ -35,6 +35,7 @@ jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, op
 jest.mock('valtio', () => ({ useSnapshot: () => ({}) }));
 jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({}), useQuery: () => ({ data: { askedHosts: 'host', liveHosts: ['host'], shelf: [{
   author: { address: 'creator', username: 'the_handle', displayName: 'River Song' },
+  latestAt: new Date().toISOString(),
   items: [{ id: 'opening', status: 'ready', type: 'photo', mediaUrl: 'opening.jpg', posterUrl: 'poster.jpg', createdAt: new Date().toISOString() }],
 }, ...Array.from({ length: mockExtra }, (_, i) => ({
   author: { address: 'friend' + i, username: 'friend' + i },
@@ -86,7 +87,7 @@ it('names each pill and respects badge visibility', () => {
   let tree!: ReactTestRenderer;
   act(() => { tree = create(<StoryShelf />); });
   const nodes = () => tree.root.findAll(node => typeof node.type === 'string');
-  for (const label of ['Maya Chen', 'River Song']) {
+  for (const label of ['Maya Chen', '@the_handle']) {
     expect(nodes().some(node => String(node.type) === 'Text' && node.props.children === label)).toBe(true);
   }
   expect(nodes().some(node => node.props.source === 42)).toBe(true);
@@ -107,7 +108,7 @@ it('hides Create and pill text only above six activities, preserving live access
     mockExtra = 5;
     act(() => tree.update(<StoryShelf key="seven" />));
     expect(tree.root.findAllByType(StoryCreateTile)).toHaveLength(0);
-    expect(tree.root.findAll(node => node.props.children === 'River Song')).toHaveLength(0);
+    expect(tree.root.findAll(node => node.props.children === '@the_handle')).toHaveLength(0);
     expect(tree.root.findByProps({ accessibilityLabel: 'Trail watch, stages.live' })).toBeTruthy();
   } finally {
     mockExtra = 0;
@@ -126,13 +127,15 @@ it('hides the Moment cover and keeps separate Live, Story, and Create controls',
   expect(mockOpenLive).toHaveBeenCalledWith(mockLive);
   const storyMedia = tree.root.findAll(node => ['opening.jpg', 'poster.jpg'].includes(node.props.source?.uri));
   expect(storyMedia).toHaveLength(0);
-  tap('River Song');
+  const card = tree.root.findByProps({ accessibilityRole: 'button', accessibilityLabel: '@the_handle' });
+  expect(card.findAll(node => String(node.type) === 'Text').map(node => node.props.children)).toEqual(['@the_handle']);
+  tap('@the_handle');
   expect(mockOpenStory).toHaveBeenCalledWith([
     expect.objectContaining({ items: [expect.objectContaining({ id: 'opening', mediaUrl: 'opening.jpg' })] }),
   ], 0);
   const createTile = tree.root.findByType(StoryCreateTile);
   const plus = createTile.findByProps({ name: 'Plus' });
-  expect(tree.root.findByProps({ name: 'River Song', size: 36 })).toBeTruthy();
+  expect(tree.root.findByProps({ name: '@the_handle', size: 36 })).toBeTruthy();
   expect(createTile.props.height).toBe(52);
   expect(plus.props.size).toBe(18);
   expect(plus.parent?.props.style).toContainEqual(expect.objectContaining({ width: 43, height: 43, borderRadius: 10.5 }));
@@ -156,12 +159,12 @@ it('offers the activity actions on long press and hides only the selected story'
     act(() => pill('Trail watch, stages.live').props.onLongPress());
     select('open');
     expect(mockOpenLive).toHaveBeenCalledWith(mockLive);
-    act(() => pill('River Song').props.onLongPress());
+    act(() => pill('@the_handle').props.onLongPress());
     expect(tree.root.findByType(HoldSheet).props.tiles.map((tile: { label: string }) => tile.label)).toEqual([
       'Hide activity bar', 'Hide story', 'Watch story', 'Mute creator', 'Block creator',
     ]);
     select('hide-item');
-    expect(tree.root.findAllByProps({ accessibilityLabel: 'River Song' })).toHaveLength(0);
+    expect(tree.root.findAllByProps({ accessibilityLabel: '@the_handle' })).toHaveLength(0);
     expect(pill('Trail watch, stages.live')).toBeTruthy();
     act(() => pill('Trail watch, stages.live').props.onLongPress());
     select('hide-bar');
