@@ -943,6 +943,14 @@ export function useCall(): UseCallReturn {
     };
   }, [userAddress, clearTimeouts, disposeMedia, markEnded, publishCall, dismissCallSummary]);
 
+  // An answer starts media setup on both ends. Only the peer joining starts the call clock.
+  const armDirectJoinTimeout = useCallback((generation: number) => {
+    if (callTimeoutRef.current) clearTimeout(callTimeoutRef.current);
+    callTimeoutRef.current = setTimeout(() => {
+      if (generationRef.current === generation && startedAtRef.current == null) void endCall();
+    }, 30_000);
+  }, [endCall]);
+
   const startCall = useCallback(async (recipientAddress: string, callType: "audio" | "video" = "audio") => {
     if (!userAddress || currentCallRef.current) return;
     const ringStartedAt = Date.now();
@@ -992,6 +1000,10 @@ export function useCall(): UseCallReturn {
             if (generationRef.current !== generation || startedAtRef.current != null) return;
             if (row?.status === "ringing" && (row.signaling_data as { delivered_at?: string } | null)?.delivered_at) setPeerReached(true);
             if (row?.status === "ended") remoteClosedRef.current();
+            else if (row?.status === "connected" && currentCallRef.current?.status === "ringing") {
+              publishCall({ ...currentCallRef.current, status: "connected" });
+              armDirectJoinTimeout(generation);
+            }
           } catch (error) {
             log.warn("Call status check failed", error);
           } finally {
@@ -1002,7 +1014,7 @@ export function useCall(): UseCallReturn {
     } catch (error) {
       if (generationRef.current === generation) { log.error("Call start failed", error); await endCall(); }
     }
-  }, [userAddress, callClient, publishCall, markEnded, joinChannel, endCall, finishCall, dismissCallSummary]);
+  }, [userAddress, callClient, publishCall, markEnded, joinChannel, endCall, finishCall, armDirectJoinTimeout, dismissCallSummary]);
 
   const openGroupRoom = useCallback(async (group: GroupCallTarget, callType: "audio" | "video", members: string[] | null) => {
     if (!userAddress || currentCallRef.current || joiningGroupRef.current) return;
@@ -1086,11 +1098,7 @@ export function useCall(): UseCallReturn {
     // Silence the ring before the call takes the microphone and speaker.
     stopCallRingtone();
     setIsIncoming(false); setIsConnecting(true);
-    if (!call.group_id) {
-      callTimeoutRef.current = setTimeout(() => {
-        if (generationRef.current === generation && startedAtRef.current == null) void endCall();
-      }, 30_000);
-    }
+    if (!call.group_id) armDirectJoinTimeout(generation);
     try {
       const { data, error } = await callClient.from("call_sessions").update({ status: "connected" })
         .eq("id", call.id).eq("status", "ringing").select("id").maybeSingle();
@@ -1105,7 +1113,7 @@ export function useCall(): UseCallReturn {
     } catch (error) {
       if (generationRef.current === generation) { log.error("Call accept failed", error); await endCall(); }
     } finally { if (generationRef.current === generation) joiningRef.current = false; }
-  }, [callClient, clearTimeouts, publishCall, joinChannel, endCall, finishCall, armGroupTimeout]);
+  }, [callClient, clearTimeouts, publishCall, joinChannel, endCall, finishCall, armGroupTimeout, armDirectJoinTimeout]);
 
   const pendingAnswerRef = useRef<string | null>(null);
   const acceptRef = useRef(acceptCall);
