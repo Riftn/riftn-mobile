@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCollapsibleHeader } from './useCollapsibleHeader';
+import { usePanelScrollEvents } from './useFeedScrollLifecycle';
 
 /**
  * Everything a screen needs to get the hide-on-scroll header, in one hook.
@@ -37,12 +38,16 @@ export function useCollapsibleScreen(options?: { bottomPadding?: number }) {
     translateY,
   } = useCollapsibleHeader();
   const insets = useSafeAreaInsets();
+  // Hold cache writes through momentum on Leaderboard and Communities.
+  // The continuous header animation stays on the UI thread.
+  const panelEvents = usePanelScrollEvents();
   // Enough to clear the home indicator. A screen that sits under the floating
   // tab pill (a tab screen, not a pushed one) wants roughly 80 instead.
   const bottomPadding = options?.bottomPadding ?? insets.bottom + 24;
 
   const listProps = useCallback(
     (contentContainerStyle?: StyleProp<ViewStyle>) => ({
+      ...panelEvents,
       onScroll: scrollHandler,
       scrollEventThrottle: 16,
       showsVerticalScrollIndicator: false,
@@ -52,7 +57,7 @@ export function useCollapsibleScreen(options?: { bottomPadding?: number }) {
         contentContainerStyle,
       ] as StyleProp<ViewStyle>,
     }),
-    [scrollHandler, headerHeight, bottomPadding],
+    [panelEvents, scrollHandler, headerHeight, bottomPadding],
   );
 
   return {

@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   ListRenderItem,
+  Platform,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
@@ -542,10 +543,11 @@ const LeaderboardScreen = () => {
             />
           }
           initialNumToRender={10}
-          windowSize={10}
+          // Keep two screens of fixed-height rows warm on each side on Android.
+          windowSize={Platform.OS === "android" ? 5 : 10}
           maxToRenderPerBatch={4}
           updateCellsBatchingPeriod={50}
-          removeClippedSubviews={false}
+          removeClippedSubviews={Platform.OS === "android"}
           getItemLayout={getItemLayout}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
