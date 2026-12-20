@@ -1022,14 +1022,15 @@ export const PostBgLayer = memo(function PostBgLayer({ bg, active = true, seed }
   // A moving backdrop is an endless loop per tile: it holds while the list
   // scrolls, behind other screens and in the background (useAmbientMotion),
   // so a profile full of them doesn't redraw the window on every fling frame.
-  const ambient = useAmbientMotion();
+  const Moving = bg?.kind === "moving" ? MOVING[bg.id] : undefined;
+  const video = bg?.kind === "photo" && !!bg.image && postBgIsVideo(bg.image);
+  const ambient = useAmbientMotion(active && (video || (!!Moving && !!size)));
   const onLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
     if (!size || Math.abs(size.w - width) > 1 || Math.abs(size.h - height) > 1) setSize({ w: width, h: height });
   };
   if (!bg) return null;
   const colors = bg.colors ?? DEFAULT_COLORS;
-  const Moving = bg.kind === "moving" ? MOVING[bg.id] : undefined;
   return (
     <View pointerEvents="none" style={[fill, { overflow: "hidden" }]} onLayout={Moving ? onLayout : undefined}>
       {bg.kind === "photo"

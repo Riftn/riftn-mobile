@@ -42,7 +42,7 @@ export function ThumbNod({
   const rotate = useRef(new Animated.Value(0)).current;
   const scale = useRef(new Animated.Value(1)).current;
   // Holds while a feed scrolls, behind another screen and in the background.
-  const ambient = useAmbientMotion();
+  const ambient = useAmbientMotion(playing && !reduceMotion);
 
   useEffect(() => {
     if (!playing || reduceMotion || !ambient) return;
