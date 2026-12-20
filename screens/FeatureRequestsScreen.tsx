@@ -1318,7 +1318,7 @@ function FeatureRequestsBoard() {
 
   const keyExtractor = useCallback((f: FeatureRequest) => f.id, []);
 
-  const { loading, refreshing, onRefresh, showListError, paged } = featureRequestList(
+  const { loading, refreshing, onRefresh, showListError, paged, retryNextPage } = featureRequestList(
     section, savedOnly,
     { requests, shipping: inProgress, shipped, declined: notFeasible, saved: savedRows },
     { loadState, retryLoad }, wallet ? refreshPrivate : undefined,
@@ -1787,11 +1787,16 @@ function FeatureRequestsBoard() {
           }
           onEndReachedThreshold={0.6}
           onEndReached={() => {
-            if (paged && hasNextPage && !isFetchingNextPage) void fetchNextPage();
+            if (paged && hasNextPage && !isFetchingNextPage && !retryNextPage) void fetchNextPage();
           }}
           ListFooterComponent={
             paged && isFetchingNextPage ? (
               <ActivityIndicator color="#808089" style={{ marginVertical: 16 }} />
+            ) : retryNextPage ? (
+              <ThemePanel style={[styles.emptyBento, Platform.OS === "android" && skin?.card, isMinimal && minimalFlat]}>
+                <Text style={styles.emptyTitle}>{t("features.loadFailed")}</Text>
+                <PrimaryButton title={t("common.retry")} onPress={retryNextPage} style={styles.spacedAction} />
+              </ThemePanel>
             ) : null
           }
           ListEmptyComponent={(privateRequests.length > 0 || showLinked) && !showListError ? null : loading ? <View style={styles.center}><DeHubLoader size={56} /></View> : showListError ? (
