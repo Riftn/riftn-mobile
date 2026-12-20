@@ -15,6 +15,9 @@ import React, { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import * as ImagePicker from "expo-image-picker";
+import { runWithPermissions } from "../libs/permissions.util";
+import { uploadArticleImage } from "../services/articleImage";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system/legacy";
 import { Buffer } from "buffer";
@@ -67,6 +70,7 @@ interface Draft {
   description: string;
   genres: string[];
   coverStyle: number;
+  coverUrl: string | null;
   aiWritten: boolean;
   ageRating: "all" | "teen" | "18";
   mode: BookMode;
@@ -81,7 +85,7 @@ interface Draft {
 }
 
 const EMPTY: Draft = {
-  title: "", description: "", genres: [], coverStyle: 0, aiWritten: false, ageRating: "all",
+  title: "", description: "", genres: [], coverStyle: 0, coverUrl: null, aiWritten: false, ageRating: "all",
   mode: "serial", schedule: "", freeChapters: 5, earlyPrice: 20, freeAfterDays: 3, bookPrice: 600,
   badgeFree: true, holdersFree: true, coverPostId: "",
 };
@@ -131,6 +135,7 @@ export default function BookPublishScreen() {
   const [found, setFound] = useState<{ words: number; images: number } | null>(null);
   const [pasteOpen, setPasteOpen] = useState(false);
   const [paste, setPaste] = useState("");
+  const [uploadingCover, setUploadingCover] = useState(false);
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState<{ done: number; total: number } | null>(null);
   const [editing, setEditing] = useState<Book | null>(null);
@@ -146,7 +151,7 @@ export default function BookPublishScreen() {
       const b = d.book;
       setEditing(b);
       setDraft({
-        title: b.title, description: b.description, genres: b.genres, coverStyle: b.coverStyle, aiWritten: b.aiWritten, ageRating: b.ageRating,
+        title: b.title, description: b.description, genres: b.genres, coverStyle: b.coverStyle, coverUrl: b.coverUrl, aiWritten: b.aiWritten, ageRating: b.ageRating,
         mode: b.mode, schedule: b.schedule, freeChapters: b.freeChapters, earlyPrice: b.earlyPrice, freeAfterDays: b.freeAfterDays,
         bookPrice: b.bookPrice, badgeFree: b.badgeFree, holdersFree: b.holdersFree, coverPostId: b.coverPostId ? String(b.coverPostId) : "",
       });
@@ -157,6 +162,23 @@ export default function BookPublishScreen() {
     setChapters(r.chapters);
     setFound({ words: r.words, images: r.images });
     setDraft((d) => ({ ...d, title: d.title || (r.title === "pasted" ? "" : r.title) || "" }));
+  };
+
+  const pickCover = async () => {
+    setUploadingCover(true);
+    try {
+      await runWithPermissions(["photos"], async () => {
+        const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 0.9 });
+        if (result.canceled) return;
+        const url = await uploadArticleImage(result.assets[0]);
+        // Article layout dimensions are not part of the cover URL.
+        set("coverUrl", url.replace(/#w=\d+&h=\d+$/, ""));
+      });
+    } catch {
+      toastError(tx("coverFailed"));
+    } finally {
+      setUploadingCover(false);
+    }
   };
 
   const pickFile = async () => {
@@ -214,6 +236,7 @@ export default function BookPublishScreen() {
     description: draft.description.trim(),
     genres: draft.genres,
     coverStyle: draft.coverStyle,
+    coverUrl: draft.coverUrl,
     aiWritten: draft.aiWritten,
     ageRating: draft.ageRating,
     mode: draft.mode,
@@ -264,9 +287,9 @@ export default function BookPublishScreen() {
   }
 
   const title = step === 1 ? (editing ? tx("editTitle") : tx("newBook")) : step === 2 ? tx("howReadersGet") : tx("fractions");
-  const coverPreview = { title: draft.title || tx("bookTitlePlaceholder"), coverStyle: draft.coverStyle, coverUrl: null, byline: "" };
+  const coverPreview = { title: draft.title || tx("bookTitlePlaceholder"), coverStyle: draft.coverStyle, coverUrl: draft.coverUrl, byline: "" };
   const goNext = async () => {
-    if (reading) return;
+    if (reading || uploadingCover) return;
     if (step === 1 && !editing && !chapters.length) {
       if (!paste.trim()) { toastError(tx("needChapters")); return; }
       if (!(await splitPaste())) return;
@@ -412,7 +435,19 @@ export default function BookPublishScreen() {
           ))}
         </View>
         <Text style={[booksStyles.label, { marginTop: 16 }]}>{tx("cover")}</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }} style={{ marginTop: 6 }}>
+        <View style={[styles.wrap, { alignItems: "center" }]}>
+          {draft.coverUrl ? <BookCover book={coverPreview} width={72} rounded={6} /> : null}
+          <KitButton
+            fit variant="quiet"
+            label={uploadingCover ? tx("uploadingCover") : draft.coverUrl ? tx("replaceCover") : tx("uploadCover")}
+            disabled={uploadingCover || (!!editSlug && !editing)}
+            onPress={pickCover}
+          />
+          {draft.coverUrl ? (
+            <KitButton fit variant="quiet" label={tx("removeCover")} disabled={uploadingCover} onPress={() => set("coverUrl", null)} />
+          ) : null}
+        </View>
+        {!draft.coverUrl && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }} style={{ marginTop: 6 }}>
           {COVER_PALETTES.map((_, i) => (
             <Pressable
               key={i}
@@ -426,7 +461,7 @@ export default function BookPublishScreen() {
               </View>
             </Pressable>
           ))}
-        </ScrollView>
+        </ScrollView>}
         <Text style={[booksStyles.label, { marginTop: 16 }]}>{tx("checks")}</Text>
         {row(tx("aiTick"), <CustomSwitch value={draft.aiWritten} onValueChange={(v) => set("aiWritten", v)} accessibilityLabel={tx("aiTick")} />)}
         <View style={[styles.rowStack, { borderBottomColor: c.hairline }]}>
@@ -540,7 +575,7 @@ export default function BookPublishScreen() {
         rightContent={step < 3 ? (
           <HeaderButton
             label={tx("next")}
-            disabled={reading}
+            disabled={reading || uploadingCover}
             onPress={() => { void goNext(); }}
             icon={<Icon name="ChevronRight" size={20} color={BOOK_INK} />}
           />
@@ -557,7 +592,7 @@ export default function BookPublishScreen() {
         {step === 1 ? step1 : step === 2 ? step2 : step3}
         <View style={{ marginTop: 24, gap: 8 }}>
           {step < 3 ? (
-            <KitButton label={tx("next")} disabled={reading} onPress={() => { void goNext(); }} />
+            <KitButton label={tx("next")} disabled={reading || uploadingCover} onPress={() => { void goNext(); }} />
           ) : (
             <>
               <KitButton
