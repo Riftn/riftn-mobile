@@ -190,9 +190,19 @@ export default function ConverterScreen() {
     [t],
   );
 
+  // A slow list request must never replace a newer snapshot or announce stale failures.
+  const nextRequest = useRef(0);
+  const appliedRequest = useRef(0);
+  const [pending, setPending] = useState<{ id: string; remaining: number }[]>([]);
+
   const refresh = useCallback(async () => {
+    const request = ++nextRequest.current;
+    let seen: Set<string> | undefined;
     try {
       const jobs = await listConverterImports();
+      if (request < appliedRequest.current) return;
+      appliedRequest.current = request;
+      seen = new Set(jobs.map(job => String(job.jobId)));
       setImports(jobs);
 
       for (const job of jobs) {
@@ -229,12 +239,24 @@ export default function ConverterScreen() {
     } catch {
       // A missed poll changes nothing — the jobs run on the server, and the
       // next tick picks up where this one left off.
+    } finally {
+      if (request >= appliedRequest.current) {
+        setPending(current => {
+          if (!current.length) return current;
+          return current
+            .filter(job => !seen?.has(job.id) && job.remaining > 1)
+            .map(job => ({ ...job, remaining: job.remaining - 1 }));
+        });
+      }
     }
   }, [t]);
 
   useEffect(() => {
     if (!isSignedIn) return;
     void refresh();
+    return () => {
+      appliedRequest.current = ++nextRequest.current;
+    };
   }, [isSignedIn, refresh]);
 
   // Polls only while something can still change: a queue of finished tiles is
@@ -242,7 +264,7 @@ export default function ConverterScreen() {
   // every five seconds forever. Keyed on the boolean rather than on `imports`,
   // since each poll returns a new array and would tear the interval down every
   // time.
-  const hasLive = imports.some(isLive);
+  const hasLive = pending.length > 0 || imports.some(isLive);
   useEffect(() => {
     if (!isSignedIn || !hasLive) return;
     const id = setInterval(() => void refresh(), 5000);
@@ -269,7 +291,7 @@ export default function ConverterScreen() {
         // server falls back to the source's own default, which is what that
         // job was queued as in the first place. Same for the title — a retry
         // keeps whatever the original import was reviewed as.
-        await queueConverterImport({
+        const { jobId } = await queueConverterImport({
           url: rawUrl,
           ownershipConfirmed: true,
           mediaKind: kind,
@@ -277,6 +299,10 @@ export default function ConverterScreen() {
           description: details?.description || undefined,
           rotation: details?.rotation,
         });
+        // Ignore reads started before acceptance. Allow the immediate read and
+        // three more polls if the new job is missing or the list request fails.
+        appliedRequest.current = ++nextRequest.current;
+        setPending(current => [...current, { id: String(jobId), remaining: 4 }]);
         setUrl.complete(url, '');
         toastInfo(t('converter.toastQueued'));
         await refresh();
