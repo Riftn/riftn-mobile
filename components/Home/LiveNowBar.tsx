@@ -1,3 +1,4 @@
+import { useHomePostFilter } from '../../hooks/useHomePostFilter';
 /**
  * LiveNowBar — one thin row at the top of the home feed for everyone live
  * =====================================================================
@@ -73,7 +74,8 @@ const handleOf = (item: LiveNowItem) => personHandle(item, personName(item));
  * Everyone live right now (Stages and video streams), people you follow
  * first, and how to open one. Shared by the Home bar and Explore's list.
  */
-export function useLiveNowItems(onBeforeOpen?: () => void) {
+export function useLiveNowItems(onBeforeOpen?: () => void, publicHome = false) {
+  const publicPost = useHomePostFilter();
   const navigation = useNavigation<any>();
   const user = useUser();
   const me = (user?.walletAddress || user?.address || "").toLowerCase();
@@ -116,6 +118,7 @@ export function useLiveNowItems(onBeforeOpen?: () => void) {
 
     const seen = new Set<string>();
     liveStreamRows(liveData).forEach((row: any, index) => {
+      if (publicHome && !publicPost(row)) return;
       if (!isStreamLive(row)) return;
       const id = String(row._id || row.streamId || index);
       if (seen.has(id)) return;
@@ -147,7 +150,7 @@ export function useLiveNowItems(onBeforeOpen?: () => void) {
     });
 
     return list.sort((a, b) => Number(b.followed) - Number(a.followed) || b.size - a.size);
-  }, [liveSpaces, liveData, following, me]);
+  }, [liveSpaces, liveData, following, me, publicHome, publicPost]);
 
   const open = useCallback(
     async (item: LiveNowItem) => {
@@ -177,7 +180,7 @@ export function useLiveNowItems(onBeforeOpen?: () => void) {
 const LiveNowBar: React.FC = () => {
   const [sheetOpen, setSheetOpen] = useState(false);
   const closeSheet = useCallback(() => setSheetOpen(false), []);
-  const { items, open } = useLiveNowItems(closeSheet);
+  const { items, open } = useLiveNowItems(closeSheet, true);
 
   if (items.length === 0) return null;
 

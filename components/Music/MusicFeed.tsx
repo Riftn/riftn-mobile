@@ -1,3 +1,4 @@
+import { useHomePostFilter } from '../../hooks/useHomePostFilter';
 import { spaceMusicArtists } from "../Home/spaceMusicArtists";
 import { MenuViewport } from "../Chat/MenuViewport";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
@@ -187,7 +188,9 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
 
   // ── Data ──────────────────────────────────────────────────────────────────
 
+  const publicPost = useHomePostFilter();
   const { data: audioUploads = [], isLoading: loadingAudio } = useQuery({
+    select: rows => rows.filter(publicPost),
     queryKey: ["music-audio-uploads", address, chartSort],
     queryFn: async () => {
       const res = await getNFTs({
@@ -214,6 +217,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
 
   // Music video charts, ranked on the server (same orders as web).
   const { data: videoChart = [], isLoading: loadingVideoChart } = useQuery({
+    select: rows => rows.filter(publicPost),
     queryKey: ["music-video-chart", address, videoChartSort],
     queryFn: async () => (await fetchMusicVideoChart(videoChartSort, address)).filter(isVisibleInMusic),
     staleTime: 5 * 60_000,
@@ -266,8 +270,8 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
   });
 
   const videoItems = useMemo(
-    () => musicVideos.data?.pages.flatMap((p) => spaceMusicArtists(p.items.filter(isVisibleInMusic))) ?? [],
-    [musicVideos.data],
+    () => musicVideos.data?.pages.flatMap((p) => spaceMusicArtists(p.items.filter(isVisibleInMusic).filter(publicPost))) ?? [],
+    [musicVideos.data, publicPost],
   );
 
   const stations: RadioStation[] = isSearchingRadio ? searchedStations : genreStations;

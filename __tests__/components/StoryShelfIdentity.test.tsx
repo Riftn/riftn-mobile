@@ -49,7 +49,7 @@ jest.mock('../../context/PagerGestureContext', () => ({
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ isLight: mockIsLight }) }));
 jest.mock('../../hooks/useGameLobbies', () => ({ useGameLobbies: () => [] }));
 jest.mock('../../components/games/LobbyDetails', () => ({ useLobbyDetails: () => ({ details: null }) }));
-jest.mock('../../hooks/useKidsModeLock', () => ({ useKidsModeLock: () => false }));
+jest.mock('../../hooks/useHomePostFilter', () => ({ useHomeMatureAllowed: () => false }));
 jest.mock('../../hooks/useAccountBadge', () => ({ useBadgeAccount: () => mockAccount }));
 jest.mock('../../components/Home/LiveNowBar', () => ({ LiveFace: 'LiveFace', useLiveNowItems: () => ({ items: [mockLive], open: mockOpenLive }) }));
 jest.mock('../../libs/misc', () => ({ getBadgeUrlFor: () => 42 }));

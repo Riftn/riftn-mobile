@@ -12,6 +12,7 @@ import { Easing } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import Avatar from '../common/Avatar';
 import Icon from '../ui/Icon';
+import { useHomePostFilter } from '../../hooks/useHomePostFilter';
 import { useUser } from '../../context/AuthContext';
 import { useAppTheme } from '../../context/ThemeContext';
 import { getAvatarUrl } from '../../libs/misc';
@@ -44,8 +45,10 @@ export const PendingPostBody = memo(function PendingPostBody({ job }: { job: Upl
   const { t } = useTranslation();
   const user = useUser();
   const { colors, theme } = useAppTheme();
-  const media = mediaOf(job);
-  const text = isUntitledPostUpload(job)
+  const publicPost = useHomePostFilter();
+  const preview = publicPost(job.payload);
+  const media = preview ? mediaOf(job) : null;
+  const text = !preview || isUntitledPostUpload(job)
     ? t('copy.7e50e2667b86', { defaultValue: 'New post' })
     : (job.payload.bodyText || job.payload.description || job.title || '').trim();
   const name = user?.displayName || user?.username || '';

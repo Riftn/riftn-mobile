@@ -1,3 +1,4 @@
+import { useHomePostFilter } from '../../hooks/useHomePostFilter';
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import SkeletonBlock from '../Feed/SkeletonBlock';
 /**
@@ -352,9 +353,10 @@ function useMusicChart(mode: "views" | "createdAt", enabled: boolean, address?: 
     enabled,
     staleTime: 5 * 60_000,
   });
+  const publicPost = useHomePostFilter();
   const items = useMemo(
-    () => (data || []).map(toTrack).filter((x): x is Track => !!x),
-    [data],
+    () => (data || []).filter(publicPost).map(toTrack).filter((x): x is Track => !!x),
+    [data, publicPost],
   );
   return { items, isLoading: enabled && isLoading };
 }

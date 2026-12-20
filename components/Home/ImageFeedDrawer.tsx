@@ -1,3 +1,4 @@
+import { useHomePostFilter } from "../../hooks/useHomePostFilter";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import React, {
   forwardRef,
@@ -97,6 +98,7 @@ export interface ImageFeedDrawerProps {
   initialIndex: number;
   /** Feed query params, minus postType — the drawer always asks for images. */
   feedParams?: Record<string, any>;
+  publicHome?: boolean;
   pageSize?: number;
   /**
    * Height of the host chrome the sheet rests below. The sheet is a full screen
@@ -153,6 +155,7 @@ const ImageFeedDrawer = forwardRef<ImageFeedDrawerHandle, ImageFeedDrawerProps>(
   initialItems,
   initialIndex,
   feedParams,
+  publicHome = false,
   pageSize = 20,
   topInset = 0,
   fullscreen = false,
@@ -343,11 +346,13 @@ const ImageFeedDrawer = forwardRef<ImageFeedDrawerHandle, ImageFeedDrawerProps>(
   // height, since getItemLayout can no longer be supplied — the tapped post is
   // rotated to the front and the rest follow. Anything before it is still
   // reachable by closing the drawer, same as web.
+  const publicPost = useHomePostFilter();
   const orderedItems = useMemo(() => {
     if (!items.length) return items;
     const start = Math.max(0, Math.min(initialIndex, items.length - 1));
-    return start === 0 ? items : [...items.slice(start), ...items.slice(0, start)];
-  }, [items, initialIndex]);
+    const ordered = start === 0 ? items : [...items.slice(start), ...items.slice(0, start)];
+    return publicHome ? ordered.filter(publicPost) : ordered;
+  }, [items, initialIndex, publicHome, publicPost]);
 
   const keyExtractor = useCallback(
     (item: UnifiedFeedItem, index: number) => String(item.tokenId ?? item.id ?? index),
