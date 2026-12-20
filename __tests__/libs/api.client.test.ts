@@ -214,6 +214,23 @@ describe('libs/api.client', () => {
     });
   });
 
+  it('does not send an account-bound reply without the expected session', async () => {
+    await expect(apiClient.post('/dm/quick-reply', {}, { expectedAddress: 'alice' })).rejects.toThrow('Account changed');
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it('does not retry a reply with another account after refresh', async () => {
+    const { tokenRefreshManager } = require('../../libs/token-refresh');
+    const address = '0x' + 'a'.repeat(40);
+    mockStore.__store.auth_token = `test.${btoa(JSON.stringify({ address }))}.test`;
+    tokenRefreshManager.attemptRefresh.mockResolvedValueOnce('other-session');
+    mockFetch.mockResolvedValueOnce({
+      ok: false, status: 401, headers: { get: () => 'application/json' }, json: async () => ({}),
+    });
+    await expect(apiClient.post('/dm/quick-reply', {}, { expectedAddress: address })).rejects.toThrow('Account changed');
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
+
   describe('401 retry', () => {
     it('refreshes an expired session when the JSON error body is malformed', async () => {
       const { tokenRefreshManager } = require('../../libs/token-refresh');

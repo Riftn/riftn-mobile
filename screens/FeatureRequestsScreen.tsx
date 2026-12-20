@@ -24,13 +24,8 @@ import { SEARCH_INPUT_CLEAR, useSearchFieldMaterial } from '../hooks/useSearchFi
  * at 12pt horizontal padding, cards 12pt padding on a rgba(255,255,255,0.03)
  * fill with a rgba(255,255,255,0.12) hairline.
  *
- * Layout rule this screen has to keep: **no label may be allowed to shrink.**
- * Under Fabric a `<Text>` that flex-shrinks below its intrinsic width renders as
- * a bare `…` on Android, which is what turned the tab and chip labels into
- * ellipses. Every label below is `flexShrink: 0`, every horizontal strip is
- * `flexGrow: 0` so it cannot eat the list's vertical space, and the tab type is
- * sized against measured text widths rather than guessed at — three tabs with
- * icons and count badges fit from 360pt up, and the icons drop below that.
+ * Chips keep their natural size in a scrolling strip. The status tabs share
+ * a single row, letting longer translations use more of the available space.
  *
  * Not ported from web: the Bookmark / Tips /
  * Post-info actions in the shared post ActionBar — none of them have a
@@ -42,6 +37,7 @@ import {
   Text,
   StyleSheet,
   Pressable,
+  TouchableOpacity,
   FlatList,
   ScrollView,
   TextInput,
@@ -1365,14 +1361,8 @@ function FeatureRequestsBoard() {
     }
   }, [composeRequest, navigation, openSheet]);
 
-  /**
-   * One tab's width: screen − 16 page gutter − 32 bento padding − 8 strip
-   * padding − 8 gaps, split three ways. "Shipping" plus its icon and a
-   * three-digit badge measures ~91pt, so below 96 the icons come off rather
-   * than let anything spill out of its tab.
-   */
-  const tabWidth = (width - 64) / 3;
-  const showTabIcons = tabWidth >= 96;
+  // Keep the label and count visible before making room for decorative icons.
+  const showTabIcons = width >= 360;
 
   const TABS: { key: PageTab; label: string; icon?: React.ComponentProps<typeof Icon>["name"]; count: number }[] = [
     { key: "requests", label: t("features.prompts", "Prompts"), count: openCount },
@@ -1594,15 +1584,16 @@ function FeatureRequestsBoard() {
           </Pressable>
         </View>
 
-        {/* Requests / Shipping / Shipped */}
+        {/* Keep the row style static. An active-only class becomes a style
+            callback that can lose its layout in the light theme. */}
         <View style={[styles.tabStrip, isMinimal && styles.minimalTabStrip]}>
           {TABS.map((tabDef) => {
             const active = tab === tabDef.key;
             const idleColor = isMinimal ? MINIMAL_TAB_TEXT : "#808089";
             return (
-              <Pressable
+              <TouchableOpacity
                 key={tabDef.key}
-                className="active:opacity-70"
+                activeOpacity={0.7}
                 onPress={() => changeTab(tabDef.key)}
                 style={[
                   styles.tab,
@@ -1610,13 +1601,16 @@ function FeatureRequestsBoard() {
                   isMinimal && (active ? minimalTabActive : styles.minimalTabIdle),
                 ]}
                 accessibilityRole="tab"
+                accessibilityLabel={tabDef.count > 0 ? `${tabDef.label}, ${formatCount(tabDef.count)}` : tabDef.label}
                 accessibilityState={{ selected: active }}
               >
                 {tabDef.icon && showTabIcons && (
                   <Icon name={tabDef.icon} size={12} color={active ? "#FFFFFF" : idleColor} />
                 )}
-                {/* flexShrink: 0 — a shrinking label renders as a bare "…". */}
                 <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
                   style={[
                     styles.tabText,
                     active && styles.tabTextActive,
@@ -1627,10 +1621,10 @@ function FeatureRequestsBoard() {
                 </Text>
                 {tabDef.count > 0 && (
                   <View style={styles.tabBadge}>
-                    <Text style={styles.tabBadgeText}>{formatCompactNumber(tabDef.count)}</Text>
+                    <Text numberOfLines={1} style={styles.tabBadgeText}>{formatCompactNumber(tabDef.count)}</Text>
                   </View>
                 )}
-              </Pressable>
+              </TouchableOpacity>
             );
           })}
         </View>
@@ -1940,7 +1934,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   tab: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    minWidth: 0,
     height: 40,
     borderRadius: 8,
     flexDirection: "row",
@@ -1958,11 +1954,8 @@ const styles = StyleSheet.create({
   // Keeps the 1pt transparent side/top border so the label doesn't shift a
   // pixel when the tab turns active.
   minimalTabIdle: { backgroundColor: "transparent", borderColor: "transparent", borderBottomWidth: 0 },
-  // Measured: "Shipping" at 12pt is 46.8pt, so icon + label + a three-digit
-  // badge comes to ~91pt against the 98.7pt tab a 360pt screen gives. The icon
-  // drops below that (see showTabIcons). flexShrink: 0 so a label can never
-  // ellipsize to a bare "…".
-  tabText: { color: "#808089", fontSize: 12, fontWeight: "500", flexShrink: 0 },
+  // Only the label yields space. The count always keeps its full width.
+  tabText: { color: "#808089", fontSize: 12, fontWeight: "500", flexShrink: 1, minWidth: 0 },
   tabTextActive: { color: "#FFFFFF" },
   tabBadge: {
     flexShrink: 0,
