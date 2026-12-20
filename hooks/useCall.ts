@@ -172,6 +172,7 @@ const isSessionId = (id: string) => id !== "pending" && !id.startsWith("group:")
  * answer" on this side instead of the callee's timeout reading as a decline.
  */
 const CALL_RING_MS = 40_000;
+const CALL_STATUS_POLL_MS = 1500;
 
 export function useCall(): UseCallReturn {
   const [isCallActive, setIsCallActive] = useState(false);
@@ -1030,17 +1031,17 @@ export function useCall(): UseCallReturn {
       if (generationRef.current !== generation) return;
       if (!joined) { await endCall(); return; }
       if (startedAtRef.current == null) {
-        callTimeoutRef.current = setTimeout(() => {
-          if (generationRef.current !== generation || startedAtRef.current != null) return;
+        const finishUnanswered = () => {
+          if (generationRef.current !== generation || startedAtRef.current != null || currentCallRef.current?.status !== "ringing") return;
           callMessageHandlerRef.current?.(callType === "video" ? "📵 Missed video call" : "📵 Missed voice call");
           void finishCall("no_answer");
-        }, Math.max(0, CALL_RING_MS - (Date.now() - ringStartedAt)));
+        };
         // The realtime ping can be missed while the socket reconnects, so the
         // ringing row is also read every 1.5s: a decline ends the wait, and the
         // other phone's receipt turns "Calling" into "Ringing".
         let checking = false;
-        ringPollRef.current = setInterval(async () => {
-          if (checking || generationRef.current !== generation || startedAtRef.current != null) return;
+        const checkStatus = async (final = false) => {
+          if ((checking && !final) || generationRef.current !== generation || startedAtRef.current != null) return;
           checking = true;
           try {
             const { data: row } = await callClient.from("call_sessions").select("status, signaling_data").eq("id", call.id).maybeSingle();
@@ -1056,7 +1057,15 @@ export function useCall(): UseCallReturn {
           } finally {
             checking = false;
           }
-        }, 1500);
+        };
+        ringPollRef.current = setInterval(checkStatus, CALL_STATUS_POLL_MS);
+        callTimeoutRef.current = setTimeout(() => {
+          if (generationRef.current !== generation || startedAtRef.current != null || currentCallRef.current?.status !== "ringing") return;
+          // An answer can land after the last poll or while local media is starting.
+          // Give a fresh read at most one poll interval before declaring no answer.
+          callTimeoutRef.current = setTimeout(finishUnanswered, CALL_STATUS_POLL_MS);
+          void checkStatus(true).then(finishUnanswered);
+        }, Math.max(0, CALL_RING_MS - (Date.now() - ringStartedAt)));
       }
     } catch (error) {
       if (generationRef.current === generation) { log.error("Call start failed", error); await endCall(); }
