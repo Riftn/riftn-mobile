@@ -1,3 +1,4 @@
+import { startCallRingtone, stopCallRingtone } from '../../libs/call-ringtone';
 import { act, cleanup, renderHook } from '@testing-library/react-native';
 
 jest.mock('react-native-css-interop', () => ({ createInteropElement: require('react').createElement }));
@@ -7,7 +8,7 @@ const mockWalletSession = jest.fn(); const mockPush = jest.fn();
 const mockCheck = jest.fn(); const mockCallPing = jest.fn(); const mockSubscription = jest.fn();
 let mockWallet = 'alice';
 jest.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: { walletAddress: mockWallet } }) }));
-jest.mock('../../libs/call-ringback', () => ({ ringbackWav: jest.fn(), playRingback: jest.fn(() => () => undefined) }));
+jest.mock('../../libs/call-ringback', () => ({ ringbackUri: jest.fn(async () => "file://ring.wav"), playRingback: jest.fn(() => () => undefined) }));
 jest.mock('../../libs/logger', () => ({ createLogger: () => ({ warn: jest.fn(), error: jest.fn() }) }));
 jest.mock('../../libs/api.client', () => ({ apiClient: { post: (...args: unknown[]) => mockPush(...args) } }));
 jest.mock('../../libs/wallet-session', () => ({ ensureWalletSession: (...args: unknown[]) => mockWalletSession(...args) }));
@@ -130,6 +131,8 @@ it('applies incoming audio choices on answer and resets them for a new call', as
   const { result } = renderHook(useCall);
   await act(async () => { await Promise.resolve(); });
   expect(result.current.isIncoming).toBe(true);
+  expect(startCallRingtone).toHaveBeenCalledTimes(1);
+  expect(jest.mocked(startCallRingtone).mock.invocationCallOrder[0]).toBeLessThan(mockUpdate.mock.invocationCallOrder[0]);
   act(() => { result.current.toggleMute(); result.current.toggleSpeaker(); });
   expect(result.current.isMuted).toBe(true);
   expect(result.current.isSpeakerOn).toBe(true);
@@ -137,6 +140,7 @@ it('applies incoming audio choices on answer and resets them for a new call', as
 
   mockUpdate.mockResolvedValue({ data: { id: session.id }, error: null });
   await act(async () => { await result.current.acceptCall(); });
+  expect(stopCallRingtone).toHaveBeenCalledTimes(1);
   expect(engine.joinChannel.mock.calls[0][3]).toMatchObject({ publishMicrophoneTrack: false });
   expect(engine.setDefaultAudioRouteToSpeakerphone).toHaveBeenCalledWith(true);
   act(() => { result.current.toggleMute(); });
