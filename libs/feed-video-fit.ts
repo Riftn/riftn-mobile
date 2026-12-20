@@ -1,7 +1,6 @@
-/** Narrow phone feeds fill the column. A wide player shows the entire
- * picture, including while the native surface is waiting for a track size. */
-export function feedVideoFit(windowWidth: number, postPage: boolean | undefined, ratio: number | null | undefined, width: number, height: number): "contain" | "cover" {
-  if (!postPage) return windowWidth >= 768 ? "contain" : "cover";
+/** Fill feed previews at every width. Opened posts keep the whole picture. */
+export function feedVideoFit(postPage: boolean | undefined, ratio: number | null | undefined, width: number, height: number): "contain" | "cover" {
+  if (!postPage) return "cover";
   // Ignore encoding and pixel rounding differences in an opened post.
   return ratio != null && width > 0 && height > 0 && Math.abs(ratio * height / width - 1) < 0.02
     ? "cover" : "contain";

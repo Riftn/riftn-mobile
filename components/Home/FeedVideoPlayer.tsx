@@ -722,8 +722,8 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   const compactStrip = splitControls && frameWidth < 320;
   const frameHeight = inlineWidth ? inlineWidth / mediaAspect : mediaBoxHeight(windowSize, frameWidth, mediaAspect, postPage, splitControls);
   const pictureHeight = frameHeight - (splitControls ? stripHeight : 0);
-  const posterFit = feedVideoFit(windowSize.width, postPage, posterAspect, frameWidth, pictureHeight);
-  const videoFit = feedVideoFit(windowSize.width, postPage, measuredAspect, frameWidth, pictureHeight);
+  const posterFit = feedVideoFit(postPage, posterAspect, frameWidth, pictureHeight);
+  const videoFit = feedVideoFit(postPage, measuredAspect, frameWidth, pictureHeight);
   // Size the native view from the upright picture. A coded landscape track
   // with a rotation flag would otherwise crop before rotating.
   const pictureBox = useMemo(() => feedVideoBox(measuredAspect, frameWidth, pictureHeight, videoFit),
@@ -2538,7 +2538,7 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "tokenId" | "storedAs
     const frameWidth = inlineWidth ?? mediaBoxWidth(windowSize, isMinimal, mediaAspect, postPage, splitControls, lineGain);
     const stripHeight = controlStripHeight(frameWidth);
     const frameHeight = inlineWidth ? inlineWidth / mediaAspect : mediaBoxHeight(windowSize, frameWidth, mediaAspect, postPage, splitControls);
-    const posterFit = feedVideoFit(windowSize.width, postPage, posterAspect, frameWidth, frameHeight - (splitControls ? stripHeight : 0));
+    const posterFit = feedVideoFit(postPage, posterAspect, frameWidth, frameHeight - (splitControls ? stripHeight : 0));
     const mediaTap = useTapOnlyPress(() => onPress());
     return (
       <View
