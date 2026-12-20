@@ -346,6 +346,7 @@ jobs:
               [expected] = [item['id'] for item in json.loads(path.read_text())
                             if item['platform'] == platform and item['runtimeVersion'] == runtime]
               req = urllib.request.Request('https://u.expo.dev/' + project, headers={
+                  'User-Agent': 'Expo/55',
                   'expo-platform': platform, 'expo-runtime-version': runtime, 'expo-channel-name': 'production',
                   'expo-protocol-version': '1', 'Accept': 'multipart/mixed,application/expo+json,application/json'})
               with urllib.request.urlopen(req, timeout=25) as response:
