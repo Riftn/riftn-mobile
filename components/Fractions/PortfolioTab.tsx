@@ -135,7 +135,7 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
   const wallet = useFractionWallet();
-  const portfolio = useFractionPortfolio(wallet);
+  const portfolio = useFractionPortfolio(wallet, { refreshOnMount: part === "owned" });
   const listings = useMyListings(wallet);
   const offers = useMyOffers(wallet);
   const openTrades = useOpenTrades(wallet);

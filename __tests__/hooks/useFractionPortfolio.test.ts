@@ -11,6 +11,7 @@
  * the query. One source or one read failing still returns what is known.
  */
 
+const mockNotifications = jest.fn();
 const mockBalanceOf = jest.fn();
 const mockTables: Record<string, { data: any[] | null; error: any }> = {};
 
@@ -36,7 +37,12 @@ jest.mock("../../services/supabase", () => ({
           source = "ownListings";
           return builder;
         },
-        limit: () => Promise.resolve(mockTables[source]),
+        order: () => builder,
+        range: (start: number, end: number) => {
+          const result = mockTables[source];
+          return Promise.resolve({ ...result, data: result.data?.slice(start, end + 1) ?? null });
+        },
+        limit: (size: number) => builder.range(0, size - 1),
       };
       return builder;
     },
@@ -48,6 +54,7 @@ jest.mock("../../services/ethers.service", () => ({
 }));
 
 jest.mock("../../services/user.service", () => ({
+  getNotifications: (...args: any[]) => mockNotifications(...args),
   getMyPosts: jest.fn(() => Promise.resolve({ result: [] })),
 }));
 
@@ -79,11 +86,14 @@ const failed = () => ({ data: null, error: new Error("network") });
 const row = (tokenId: number) => ({ token_id: tokenId, chain_id: 8453 });
 const bn = (n: number) => ({ toNumber: () => n });
 
-function runQuery() {
+function queryOptions(address = HOLDER, refreshOnMount = false) {
   // The mocked query hook exposes its options so the query function can run in isolation.
   // eslint-disable-next-line react-hooks/rules-of-hooks
-  const options: any = useFractionPortfolio(HOLDER);
-  return options.queryFn();
+  return useFractionPortfolio(address, { refreshOnMount }) as any;
+}
+
+function runQuery(address = HOLDER) {
+  return queryOptions(address).queryFn();
 }
 
 const mockFetch = jest.fn();
@@ -93,6 +103,7 @@ beforeEach(() => {
   mockFetch.mockReset();
   mockFetch.mockResolvedValue({ status: 200 });
   mockBalanceOf.mockReset();
+  mockNotifications.mockReset().mockResolvedValue({ result: [] });
   mockTables.trades = ok([]);
   mockTables.ownListings = ok([]);
   mockTables.listings = ok([]);
@@ -100,6 +111,37 @@ beforeEach(() => {
 });
 
 describe("useFractionPortfolio", () => {
+  it("refreshes Mine even when the shared portfolio cache is fresh", () => {
+    expect(queryOptions("0xviewer", true).refetchOnMount).toBe("always");
+    expect(queryOptions().refetchOnMount).toBeUndefined();
+  });
+
+  it("keeps listed holdings past 200 when the inbox is unavailable", async () => {
+    mockNotifications.mockRejectedValue(new Error("offline"));
+    mockTables.ownListings = ok(Array.from({ length: 201 }, (_, i) => row(i === 200 ? 9 : 1)));
+    mockBalanceOf.mockImplementation(async (_, id) => bn(id === "9" ? 50 : 0));
+    expect(await runQuery("0xviewer")).toMatchObject([{ tokenId: "9", balance: 50 }]);
+  });
+
+  it("checks received gifts across pages without counting repeats or spent gifts", async () => {
+    const gift = { _id: "gift", type: "fraction_gift", address: "0xViewer", tokenId: 7 };
+    mockNotifications.mockImplementation(async ({ page, limit }) => ({
+      data: { result: page === 1
+        ? Array.from({ length: limit }, (_, i) => ({ ...gift, _id: String(i), tokenId: 8 }))
+        : [gift, gift, { ...gift, tokenId: 9, address: "0xother" }, { ...gift, type: "like", tokenId: 10 }] },
+    }));
+    mockBalanceOf.mockImplementation(async (_, id) => bn(id === "8" ? 0 : 25));
+    expect(await runQuery("0xviewer")).toMatchObject([{ tokenId: "7", balance: 25, isCreator: false }]);
+    expect(mockBalanceOf).toHaveBeenCalledTimes(2);
+  });
+
+  it("checks trades past 200 without reading the viewer's gifts on another profile", async () => {
+    mockTables.trades = ok(Array.from({ length: 201 }, (_, i) => row(i === 200 ? 9 : 1)));
+    mockBalanceOf.mockImplementation(async (_, id) => bn(id === "9" ? 50 : 0));
+    expect(await runQuery()).toMatchObject([{ tokenId: "9", balance: 50 }]);
+    expect(mockNotifications).not.toHaveBeenCalled();
+  });
+
   it("rejects when both position sources fail", async () => {
     mockTables.trades = failed();
     mockTables.ownListings = failed();
