@@ -20,12 +20,14 @@ import {
   ScrollView,
   Alert,
   Keyboard,
+  Platform,
   Pressable,
   StyleSheet,
 } from "react-native";
 import { PostFormatControls, usePostTextSelection } from "./PostTextFormatting";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import GlassModal from "../ui/GlassModal";
+import { featureInputScrollOffset } from "../../libs/feature-prompt";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import Reanimated, { FadeIn } from "react-native-reanimated";
 import { KitButton, useKitColors } from "../page/PageKit";
@@ -266,17 +268,44 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
   }, [tokenId, replacing]);
 
   const [categoriesLoading, setCategoriesLoading] = useState(false);
-  // Once the sheet has made room for the keyboard, bring the field being
-  // typed in back into view (the list got shorter under it).
   const scrollRef = useRef<ScrollView>(null);
+  const titleRef = useRef<TextInput>(null);
+  const contentRef = useRef<View>(null!);
+  const viewportHeight = useRef(0);
+  const scrollOffset = useRef(0);
+
+  // GlassModal already fits the sheet above the iOS keyboard. Measure in
+  // list coordinates so the pinned header and Save bar are both excluded.
+  const revealEditField = useCallback(() => {
+    if (Platform.OS !== "ios" || !Keyboard.isVisible()) return;
+    const input = titleRef.current?.isFocused() ? titleRef.current : descriptionRef.current;
+    const content = contentRef.current;
+    if (!content || !input?.isFocused() || !viewportHeight.current) return;
+    const start = scrollOffset.current;
+    input.measureLayout(content, (_x, y, _width, height) => {
+      if (!height || !input.isFocused() || !Keyboard.isVisible() || contentRef.current !== content) return;
+      if (start !== scrollOffset.current) return;
+      const offset = featureInputScrollOffset(start, viewportHeight.current, y, height);
+      if (Math.abs(offset - start) > 1) scrollRef.current?.scrollTo({ y: offset, animated: false });
+    }, () => {});
+  }, []);
+
   useEffect(() => {
     if (!visible) return;
     const sub = Keyboard.addListener("keyboardDidShow", () => {
+      if (Platform.OS === "ios" && (titleRef.current?.isFocused() || descriptionRef.current?.isFocused())) {
+        revealEditField();
+        return;
+      }
       const input = (TextInput as any).State?.currentlyFocusedInput?.();
       if (input) scrollRef.current?.scrollResponderScrollNativeHandleToKeyboard?.(input, 24, true);
     });
-    return () => sub.remove();
-  }, [visible]);
+    return () => {
+      sub.remove();
+      scrollOffset.current = 0;
+      viewportHeight.current = 0;
+    };
+  }, [visible, revealEditField]);
 
   // Fill the fields once, when the editor opens on a post. Re-running this on
   // every prop change put the switches back while they were being changed:
@@ -533,6 +562,8 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
       {initialTitle || alwaysShowTitle ? (
         <Field label={t("work.fields.title")} count={`${title.length}/140`}>
           <TextInput
+            ref={titleRef}
+            onFocus={revealEditField}
             value={title}
             onChangeText={(t) => titleMentions.handleChangeText(t.slice(0, 140))}
             onSelectionChange={titleMentions.handleSelectionChange}
@@ -564,6 +595,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
         <Field label={t("work.fields.description")} count={`${formatCharCount(description.length)}/${formatCharCount(descriptionMax)}`}>
           <TextInput
             ref={descriptionRef}
+            onFocus={revealEditField}
             value={description}
             onChangeText={(t) => descMentions.handleChangeText(t.slice(0, descriptionMax))}
             onBlur={hideDescriptionSelectionMenu}
@@ -765,6 +797,14 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
         )}>
           <SheetScrollView
             ref={scrollRef}
+            innerViewRef={contentRef}
+            onScroll={event => { scrollOffset.current = event.nativeEvent.contentOffset.y; }}
+            onLayout={event => {
+              const height = event.nativeEvent.layout.height;
+              const shrank = height < viewportHeight.current;
+              viewportHeight.current = height;
+              if (shrank) revealEditField();
+            }}
             style={{ flex: 1 }}
             contentContainerStyle={{ paddingBottom: 16 }}
             showsVerticalScrollIndicator={false}
