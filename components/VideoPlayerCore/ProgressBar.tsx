@@ -54,8 +54,8 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
 
   const progressBarContent = (
     <View
-      className={`h-1.5 w-full rounded-full overflow-hidden ${
-        liveMode ? 'bg-white/30' : 'bg-white/20'
+      className={`w-full rounded-full overflow-hidden ${
+        liveMode ? 'h-1.5 bg-white/30' : 'h-[3px] bg-white/20'
       }`}
     >
       {!liveMode && (
@@ -107,7 +107,7 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
       </View>
 
       {/* Progress Bar Track. The pan sits on the full 32dp strip, not the
-          6dp bar, so a drag starting anywhere near the bar scrubs. The pan is
+          3dp bar, so a drag starting anywhere near the bar scrubs. The pan is
           disabled in live mode, so taps still fall through to the Pressable. */}
       <GestureDetector gesture={panGesture}>
       <Animated.View>
