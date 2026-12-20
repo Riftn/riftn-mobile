@@ -1,4 +1,4 @@
-import { androidPushEnabled, pushLaunchAction, recordPushChoice } from '../../services/push/permission-prompt';
+import { androidPushEnabled, pushLaunchAction, recordPushChoice, schedulePushLaunch } from '../../services/push/permission-prompt';
 import {
   clearPushTokenCache,
   getDefaultNotificationPreferences,
@@ -135,6 +135,43 @@ describe('services/push.service notification preferences', () => {
       expect((merged.inApp as any).somethingNew).toBe(false);
       expect(merged.inApp.likes).toBe(true);
     });
+  });
+});
+
+describe('push registration on launch', () => {
+  const granted = { status: 'granted', granted: true, canAskAgain: false };
+  const pending = { status: 'undetermined', granted: false, canAskAgain: true };
+  beforeEach(() => { jest.useFakeTimers(); });
+  afterEach(() => { jest.useRealTimers(); });
+
+  it('registers existing permission immediately even during onboarding', async () => {
+    const handle = jest.fn();
+    schedulePushLaunch(async () => granted, handle, true);
+    await jest.advanceTimersByTimeAsync(0);
+    expect(handle).toHaveBeenCalledWith(granted);
+    await jest.advanceTimersByTimeAsync(20_000);
+    expect(handle).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for onboarding and rechecks permission before a delayed prompt', async () => {
+    const handle = jest.fn();
+    schedulePushLaunch(async () => pending, handle, true);
+    await jest.advanceTimersByTimeAsync(20_000);
+    expect(handle).not.toHaveBeenCalled();
+    const read = jest.fn().mockResolvedValueOnce(pending).mockResolvedValueOnce(granted);
+    schedulePushLaunch(read, handle, false);
+    await jest.advanceTimersByTimeAsync(19_999);
+    expect(handle).not.toHaveBeenCalled();
+    await jest.advanceTimersByTimeAsync(1);
+    expect(handle).toHaveBeenCalledWith(granted);
+  });
+
+  it('ignores a permission read completed after an account switch', async () => {
+    const handle = jest.fn();
+    const cancel = schedulePushLaunch(async () => granted, handle, false);
+    cancel();
+    await jest.advanceTimersByTimeAsync(20_000);
+    expect(handle).not.toHaveBeenCalled();
   });
 });
 

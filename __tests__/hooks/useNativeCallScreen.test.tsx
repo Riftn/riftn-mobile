@@ -3,6 +3,12 @@ import { act, renderHook } from '@testing-library/react-native';
 let mockListener: ((e: any) => void) | null = null;
 const mockPending: any[] = [];
 const mockCompleteMute = jest.fn();
+const mockEmit = jest.fn();
+jest.mock('react-native', () => ({
+  AppState: { addEventListener: () => ({ remove: jest.fn() }) },
+  Platform: { OS: 'android' },
+  DeviceEventEmitter: { emit: (...args: unknown[]) => mockEmit(...args) },
+}));
 const mockEnd = jest.fn();
 const mockUnlock = jest.fn();
 
@@ -16,6 +22,7 @@ jest.mock('../../modules/call-screen', () => ({
 }));
 jest.mock('../../services/push/push.service', () => ({ refreshPushRegistration: jest.fn(() => Promise.resolve(true)) }));
 
+import { refreshPushRegistration } from '../../services/push/push.service';
 import { useNativeCallScreen } from '../../hooks/useNativeCallScreen';
 
 function fakeCall(overrides: Record<string, unknown> = {}): any {
@@ -54,6 +61,25 @@ describe('useNativeCallScreen', () => {
     }
     expect(setNativeMute.mock.calls).toEqual([['current', true], ['current', false], ['stale', true]]);
     expect(mockCompleteMute.mock.calls).toEqual([['1', true], ['2', true], ['3', false]]);
+  });
+
+  it('requests a verified ring check on cold and warm incoming launches without answering', async () => {
+    mockPending.push({ action: 'incoming', sessionId: 'early' });
+    const call = fakeCall();
+    renderHook(() => useNativeCallScreen(call));
+    await flush();
+    expect(mockEmit).toHaveBeenCalledWith('riftn-call-ring');
+    act(() => mockListener?.({ action: 'incoming', sessionId: 'warm' }));
+    expect(mockEmit).toHaveBeenCalledTimes(2);
+    expect(call.acceptCallById).not.toHaveBeenCalled();
+    expect(mockUnlock).not.toHaveBeenCalled();
+  });
+
+  it('refreshes registration when a VoIP token arrived before JS was listening', async () => {
+    mockPending.push({ action: 'token' });
+    renderHook(() => useNativeCallScreen(fakeCall()));
+    await flush();
+    expect(refreshPushRegistration).toHaveBeenCalledTimes(1);
   });
 
   it('takes actions made before the app was listening', async () => {

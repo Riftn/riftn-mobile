@@ -152,6 +152,7 @@ import { voteOnNFT, reactToNFT, getNFT } from "../services/nft.service";
 import { MessageMenuHost, useMessageMenu } from "../components/Chat/MessageMenuHost";
 import ReactionPicker from "../components/Home/ReactionPicker";
 import ShortsTimeLabel from "../components/Shorts/ShortsTimeLabel";
+import CaptionOverlay, { type CaptionControls } from "../components/VideoPlayerCore/CaptionOverlay";
 import ReactionInfoSheet from "../components/Home/ReactionInfoSheet";
 import ShareSheet from "../components/Home/ShareSheet";
 import ShareToDmSheet from "../components/DM/ShareToDmSheet";
@@ -544,6 +545,8 @@ interface ShortItemProps {
   /** 0 → 1, held-and-dragged on the speaker in the top chrome. */
   volume: number;
   playbackRate: number;
+  onCycleSpeed: () => void;
+  onVolume: (level: number) => void;
   /**
    * The pager's own gesture, so the swipe-down can declare that the list must
    * wait on it rather than race it. See hidePan.
@@ -584,7 +587,22 @@ interface ShortItemProps {
 /** A playToEnd this soon after a short comes up belongs to the player's previous owner. */
 const STALE_END_MS = 1500;
 
-const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, onToggleSound, volume, playbackRate, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onSave, toolsVisible, onRevealTools, onFeedMenu, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
+// Keep subtitle updates out of the slide and pager render paths.
+function ShortSubtitles({ progress, duration, enabled, ...props }: {
+  progress: Animated.Value;
+  duration: () => number;
+  enabled: boolean;
+} & Omit<React.ComponentProps<typeof CaptionOverlay>, "positionMs">) {
+  const [positionMs, setPositionMs] = useState(0);
+  useEffect(() => {
+    if (!enabled) return;
+    const id = progress.addListener(({ value }) => setPositionMs(Math.round(value * duration() * 1000)));
+    return () => progress.removeListener(id);
+  }, [enabled, progress, duration]);
+  return <CaptionOverlay {...props} positionMs={positionMs} hideButton />;
+}
+
+const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, onToggleSound, volume, playbackRate, onCycleSpeed, onVolume, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onSave, toolsVisible, onRevealTools, onFeedMenu, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
   // A hold or pinch stops the pager. If this short goes (swiped past, the list
   // rebuilt) while one is still down, its "let go" never comes, so the pager
   // is freed as it leaves instead of staying stuck until the viewer closes.
@@ -2742,8 +2760,18 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
 
   // Keep the rail separate so the empty space above a short caption still
   // takes normal media taps and vertical swipes.
-  const stackBottom = onFeedMenu ? (videoUrl ? SCRUB_HEIGHT + 4 : 14)
-    : EDGE + (toolsVisible ? TOOLS_HEIGHT : 0) + (videoUrl ? SCRUB_HEIGHT : 12);
+  const hasPlaybackRow = !!videoUrl && !noVideo;
+  const playbackInset = onFeedMenu ? 4 : Math.max(EDGE, insets.bottom);
+  const scrubBottom = hasPlaybackRow ? playbackInset + 44 : onFeedMenu ? 0 : EDGE + (toolsVisible ? TOOLS_HEIGHT : 0);
+  const stackBottom = scrubBottom + (videoUrl ? SCRUB_HEIGHT : onFeedMenu ? 14 : 12);
+  const [subtitleControls, setSubtitleControls] = useState<CaptionControls | null>(null);
+  const [adjusting, setAdjusting] = useState(false);
+  const speaker = useFeedVolumeResponder({
+    onTap: onToggleSound,
+    onHoldStart: () => { setAdjusting(true); return isMuted ? 0 : volume; },
+    onVolume,
+    onEnd: () => setAdjusting(false),
+  });
   // Leave space for the header, creator and scrubber on short screens.
   const side = preferSide && itemHeight - stackBottom >= (onFeedMenu ? 400 : 460);
   const caption = (
@@ -3015,7 +3043,6 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
               <Icon name="ChevronDown" size={24} color="#fff" />
             </Pressable>
           ) : <View />}
-          {!toolsVisible && <View style={styles.watchControl}><PictureInPictureButton videoRef={activeVideoRef} plain size={40} /></View>}
         </View>
       )}
 
@@ -3139,7 +3166,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
           keeps for its home gesture, so a drag there switched apps instead of
           seeking. Up here it is a finger tall, and grows a glass lens. */}
       <Animated.View
-        style={[styles.scrubTrack, { bottom: onFeedMenu ? 0 : EDGE + (toolsVisible ? TOOLS_HEIGHT : 0), opacity: videoUrl ? chromeOpacity : 0 }]}
+        style={[styles.scrubTrack, { bottom: scrubBottom, opacity: videoUrl ? chromeOpacity : 0 }]}
         pointerEvents={videoUrl && chromeVisible && isActive ? "auto" : "none"}
       >
         {/* Drawn over the picture or the always-dark stage, so it keeps its
@@ -3189,11 +3216,14 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
             bottom={SCRUB_HEIGHT / 2 + 24}
             timeOnly
           />
-          {/* Where the clip is and how long it runs; the lens shows the
-              exact time while dragging, so this steps aside then. */}
-          {scrubbing ? null : <ShortsTimeLabel progress={progress} getDuration={getClipDuration} />}
+          {!hasPlaybackRow && videoUrl && !scrubbing && <ShortsTimeLabel progress={progress} getDuration={getClipDuration} />}
         </View>
       </Animated.View>
+      {hasPlaybackRow && isActive && ownsVideo && Number(tokenId) > 0 && !pipPlayer && (
+        <ShortSubtitles key={String(tokenId)} tokenId={tokenId} progress={progress} duration={getClipDuration}
+          enabled={!!subtitleControls?.enabled} onControls={setSubtitleControls}
+          bottomOffset={chromeVisible ? stackBottom + (preferSide ? 110 : 160) : 26} />
+      )}
 
       {/* Faded, not unmounted: the swipe-down clear and the restore tap both
           animate this, and keeping it mounted means nothing re-lays-out on the
@@ -3206,6 +3236,50 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
         // A button pressed while faded also brings the rest of the chrome back.
         onTouchStart={autoHidden ? () => setAutoHidden(false) : undefined}
       >
+        {hasPlaybackRow && isActive && (
+          <View testID="shorts-playback" className="dark-surface"
+            onTouchStart={() => restartAutoHide.current?.()}
+            style={[styles.playbackRow, { bottom: playbackInset }]}
+            pointerEvents={chromeVisible && !scrubbing ? "box-none" : "none"}>
+            <Pressable style={styles.playbackButton} accessibilityRole="button"
+              accessibilityLabel={isPlaying ? t("audioPost.pause") : t("audioPost.play")}
+              onPress={() => togglePlayPauseRef.current()}>
+              <Icon name={isPlaying ? "Pause" : "Play"} color="#fff" size={20} />
+            </Pressable>
+            <View style={{ flex: 1 }}>
+              <ShortsTimeLabel progress={progress} getDuration={getClipDuration} remaining />
+            </View>
+            <Pressable style={styles.playbackButton} onPress={onCycleSpeed}
+              accessibilityRole="button" accessibilityLabel={t("player.playbackSpeed")}
+              accessibilityValue={{ text: formatRate(playbackRate) }}>
+              <Text style={styles.playbackRate}>{formatRate(playbackRate)}</Text>
+            </Pressable>
+            <View style={styles.playbackButton} accessible accessibilityRole="button"
+              onAccessibilityTap={onToggleSound}
+              accessibilityLabel={isMuted || !volume ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })}
+              {...speaker.panHandlers}>
+              <Icon name={isMuted || !volume ? "VolumeX" : "Volume2"} size={20} color="#fff" />
+              {adjusting && <View style={styles.volumeTrack} pointerEvents="none">
+                <ChromeFill top />
+                <View style={styles.volumeTrackInner}>
+                  <View style={[styles.volumeFill, { height: `${Math.round((isMuted ? 0 : volume) * 100)}%` }]} />
+                </View>
+              </View>}
+            </View>
+            {Number(tokenId) > 0 && (
+              <Pressable style={styles.playbackButton} accessibilityRole="button" accessibilityLabel={t("subtitles.title")}
+                disabled={!subtitleControls} accessibilityState={{ selected: subtitleControls?.enabled, busy: subtitleControls?.loading }}
+                onPress={() => subtitleControls?.openLanguages()}>
+                <Icon name="Captions" size={20} color={subtitleControls?.enabled ? appTheme.colors.accent : "#fff"} />
+              </Pressable>
+            )}
+            {wideClip && <Pressable style={styles.playbackButton} onPress={() => openFullscreen()}
+              accessibilityRole="button" accessibilityLabel={t("player.enterFullscreen")}>
+              <Icon name="Maximize2" size={20} color="#fff" />
+            </Pressable>}
+            <PictureInPictureButton videoRef={activeVideoRef} plain size={CHROME_SIZE} />
+          </View>
+        )}
         {/* An open caption dims the video so it reads properly, as on web. A
             tap on the dimmed video closes it again. */}
         {captionExpanded && (
@@ -3307,11 +3381,10 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
                 </View>
               </View>
               </GestureDetector>
-                {!side && scroller && canFollow && (
+                {canFollow && (
                   <Pressable accessibilityRole="button" accessibilityLabel={t("follow.follow")}
-                    onPress={followCreator} onLongPress={onFeedMenu} hitSlop={6}
-                    style={{ backgroundColor: appTheme.colors.accent, width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" }}>
-                    <Icon name="Plus" size={18} color="#000" />
+                    onPress={followCreator} onLongPress={onFeedMenu} hitSlop={5} style={styles.creatorFollow}>
+                    <Text numberOfLines={1} adjustsFontSizeToFit style={styles.creatorFollowText}>{t("follow.follow")}</Text>
                   </Pressable>
                 )}
                 {!side && onFeedMenu && <View style={styles.viewCount}>
@@ -3363,10 +3436,6 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
                 style={{ borderRadius: scroller ? 25 : 22, borderWidth: 2, borderColor: "#fff", overflow: "hidden" }}>
                 <Avatar uri={avatarUrl} name={displayName} animate={isActive} size={scroller ? 46 : 38} />
               </Pressable>
-              {canFollow && <Pressable accessibilityRole="button" accessibilityLabel={t("follow.follow")} onPress={followCreator} onLongPress={onFeedMenu} delayLongPress={400} hitSlop={6}
-                style={{ position: "absolute", bottom: -9, backgroundColor: appTheme.colors.accent, width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center" }}>
-                <Icon name="Plus" size={16} color="#000" />
-              </Pressable>}
             </View>
             {actionButtons}
           </View>
@@ -4542,6 +4611,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
     && !revealedWarnings.has(String(activeTokenId)) && !isContentWarningSeen(String(activeTokenId));
   const hasPost = !!activeItem && !isLiveSlide(activeItem) && activeItem.contentRating !== "mature" && !activeWarning;
   const scrollerVideo = !!home && showOptionsMenu && hasPost && isReelVideo(activeItem) && !reelStillOf(activeItem);
+  const videoControls = !!activeItem && !isLiveSlide(activeItem) && isReelVideo(activeItem) && !reelStillOf(activeItem);
   const leaveInlineRoom = useCallback(() => {
     const current = activeIndexRef.current;
     const target = current + 1 < itemsRef.current.length ? current + 1 : Math.max(0, current - 1);
@@ -4553,6 +4623,41 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   const scrollerSoundtrack = !!home && showOptionsMenu && hasPost && activeItem.postType === "feed-images" && !reelStillOf(activeItem)
     && !!shortsPhotoMedia(activeItem, true)?.soundtrackUrl;
 
+  const postTools = () => (
+    <>
+      {/* The owner's Boost bolt, beside options as on the feed card. */}
+      {canBoostActive && isOwnerOfActive && (
+        <ChromeTouchTarget>
+          <Pressable
+            onPress={() => setShowBoost(true)}
+            className="dark-surface"
+            style={styles.topButton}
+            hitSlop={CHROME_HIT_SLOP}
+            accessibilityLabel={t("feedCard.boostPost")}
+            testID="viewer-boost"
+          >
+            <ChromeFill top />
+            <Icon name="Zap" size={20} color="#fff" />
+          </Pressable>
+        </ChromeTouchTarget>
+      )}
+      {activeTokenId != null && (
+        <ChromeTouchTarget>
+          <Pressable
+            onPress={handleInfoPress}
+            className="dark-surface"
+            style={styles.topButton}
+            hitSlop={CHROME_HIT_SLOP}
+            accessibilityLabel={t("postInfo.title", "Post info")}
+            testID="viewer-post-info"
+          >
+            <ChromeFill top />
+            <Icon name="Info" size={20} color="#fff" />
+          </Pressable>
+        </ChromeTouchTarget>
+      )}
+    </>
+  );
   const renderItem = useCallback(
     ({ item, index }: { item: UnifiedFeedItem; index: number }) => {
       if (isLiveSlide(item)) {
@@ -4623,6 +4728,8 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
         onToggleSound={toggleSound}
         volume={volume}
         playbackRate={playbackRate}
+        onCycleSpeed={handleCycleSpeed}
+        onVolume={applyVolume}
         pagerGesture={pagerGesture}
         onChromeVisibilityChange={setChromeVisible}
         onChromeLiveChange={setChromeLive}
@@ -4644,7 +4751,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       />
       );
     },
-    [leaveInlineRoom, toggleSound, preferSide, viewerPlaybackAllowed, home, handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, neighbourBase, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, hiddenOverrides, revealedMature, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
+    [handleCycleSpeed, applyVolume, leaveInlineRoom, toggleSound, preferSide, viewerPlaybackAllowed, home, handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, neighbourBase, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, hiddenOverrides, revealedMature, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
   );
 
   const keyExtractor = useCallback(
@@ -4815,11 +4922,11 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
               <Icon name={activeWatch ? "X" : "ArrowLeft"} size={24} color="#fff" />
             </Pressable>
           </ChromeTouchTarget>}
-          {/* The three dots live up here, top right, in both layouts. With
-              the side rail sound joins them (no tool row under the scrubber). */}
+          {/* Video playback controls are next to the timeline in both layouts. */}
           {!home && !isLiveSlide(activeItem) && (
             <View style={{ flexDirection: "row", alignItems: "center" }}>
-              {preferSide && <ChromeTouchTarget>
+              {videoControls && toolsVisible && !preferSide && postTools()}
+              {preferSide && !videoControls && <ChromeTouchTarget>
                 <Pressable onPress={toggleSound} hitSlop={CHROME_HIT_SLOP} style={styles.backButton} testID="viewer-sound-top"
                   accessibilityLabel={isMuted ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })}>
                   <Icon name={isMuted ? "VolumeX" : "Volume2"} size={24} color="#fff" />
@@ -4836,7 +4943,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
 
         </View>
 
-        {!home && !preferSide && (toolsVisible || paused) && !isLiveSlide(activeItem) && activeItem?.contentRating !== "mature" && <>
+        {!home && !preferSide && (toolsVisible || paused) && !videoControls && !isLiveSlide(activeItem) && activeItem?.contentRating !== "mature" && <>
         {toolsVisible && <View className="dark-surface" style={styles.toolsBar} pointerEvents="box-none">
           {/* These two stay on every post so the row never reshuffles
               between slides; where one cannot work it says so. */}
@@ -4867,37 +4974,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           </ChromeTouchTarget>
 
 
-          {/* The owner's Boost bolt, beside options as on the feed card. */}
-          {canBoostActive && isOwnerOfActive && (
-            <ChromeTouchTarget>
-              <Pressable
-                onPress={() => setShowBoost(true)}
-                className="dark-surface"
-                style={styles.topButton}
-                hitSlop={CHROME_HIT_SLOP}
-                accessibilityLabel={t("feedCard.boostPost")}
-                testID="viewer-boost"
-              >
-                <ChromeFill top />
-                <Icon name="Zap" size={20} color="#fff" />
-              </Pressable>
-            </ChromeTouchTarget>
-          )}
-          {activeTokenId != null && (
-            <ChromeTouchTarget>
-              <Pressable
-                onPress={handleInfoPress}
-                className="dark-surface"
-                style={styles.topButton}
-                hitSlop={CHROME_HIT_SLOP}
-                accessibilityLabel={t("postInfo.title", "Post info")}
-                testID="viewer-post-info"
-              >
-                <ChromeFill top />
-                <Icon name="Info" size={20} color="#fff" />
-              </Pressable>
-            </ChromeTouchTarget>
-          )}
+          {postTools()}
         </View>}
         <View pointerEvents="box-none" style={paused ? styles.pausedAudio : styles.toolsAudio}>
             <ChromeTouchTarget>
@@ -5239,6 +5316,17 @@ const styles = StyleSheet.create({
   toolsAudio: {
     position: "absolute", right: EDGE, bottom: EDGE, zIndex: 21,
   },
+  playbackRow: {
+    position: "absolute", left: 8, right: 8, height: 44, zIndex: 12,
+    flexDirection: "row", alignItems: "center",
+  },
+  playbackButton: { width: 44, height: 44, justifyContent: "center", alignItems: "center" },
+  playbackRate: { color: "#fff", fontSize: 14, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  creatorFollow: {
+    backgroundColor: "#fff", borderRadius: 18, paddingHorizontal: 15, minHeight: 34,
+    maxWidth: "38%", justifyContent: "center", alignItems: "center",
+  },
+  creatorFollowText: { color: "#111", fontSize: 14, fontWeight: "700" },
   toolsBar: {
     position: "absolute",
     left: EDGE,

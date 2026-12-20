@@ -32,7 +32,7 @@ import { emitProfileDeepLink } from '../../libs/deeplink.events';
 import { clearForNavigationThen } from '../../libs/clear-for-navigation';
 import { openCustomPush } from '../../libs/custom-notification-route';
 import { readNotificationData as readTapData } from '../../libs/push-tap-data';
-import { androidPushEnabled, pushLaunchAction, recordPushChoice } from './permission-prompt';
+import { androidPushEnabled, pushLaunchAction, recordPushChoice, schedulePushLaunch, type PushPermission } from './permission-prompt';
 import { handleReplyResponse, isReplyAction } from './message-reply';
 import { noteNotificationMoment } from '../../libs/review-prompt';
 import { useOnboarding } from '../../context/OnboardingChecklistContext';
@@ -45,13 +45,6 @@ const logger = createLogger('PushProvider');
 // Persisted so a cold start can tell a fresh notification tap apart from the
 // stale response Android replays on every launch via getLastNotificationResponseAsync.
 const LAST_HANDLED_RESPONSE_KEY = 'push.lastHandledResponseId';
-
-// The OS dialog used to fire one second after sign-in, landing on top of the
-// welcome copy a new user is still reading. The pre-prompt waits until they
-// have had time with the app instead — and, counting from the moment the
-// username and walkthrough-offer modals are out of the way, long enough that
-// a walkthrough sheet opened from that offer is not immediately covered.
-const SOFT_ASK_DELAY_MS = 20_000;
 
 // How long a "notifications are blocked" notice stays away once shown. Long
 // enough not to nag, short enough that it resurfaces for someone who meant to
@@ -859,15 +852,12 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
     return watchDeviceAccounts();
   }, [isFullySignedIn]);
 
-  const maybeAskForPushPermission = useCallback(async (cancelled: () => boolean) => {
-    if (hasRegisteredRef.current || isRegisteringRef.current || softAskHandledRef.current) return;
-    const permission = await getNotificationPermissionStatus();
-    // An account switch or a preference update can finish during the OS read.
-    if (cancelled() || softAskHandledRef.current || hasRegisteredRef.current || isRegisteringRef.current) return;
+  const handleLaunchPermission = useCallback((permission: PushPermission) => {
+    if (softAskHandledRef.current || hasRegisteredRef.current || isRegisteringRef.current) return;
     const action = pushLaunchAction(Platform.OS, wantsPush, permission);
     if (action === 'wait') return;
     softAskHandledRef.current = true;
-    if (action === 'register') void registerPushToken();
+    if (action === 'register') void registerPushToken(false);
     if (action === 'blocked') noticePushBlocked(!!wantsPush);
     if (action === 'ask' && userAddress) setPromptOwner(userAddress);
   }, [registerPushToken, userAddress, wantsPush]);
@@ -935,16 +925,9 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
 
     if (Platform.OS === 'android' && wantsPush !== true) setPromptOwner(null);
 
-    // Ask once the user is settled in the app, not the instant auth resolves.
-    if (isFullySignedIn && userAddress && !onboardingOfferPending && !hasRegisteredRef.current) {
-      let cancelled = false;
-      const timer = setTimeout(() => {
-        void maybeAskForPushPermission(() => cancelled);
-      }, SOFT_ASK_DELAY_MS);
-      return () => {
-        cancelled = true;
-        clearTimeout(timer);
-      };
+    // Register silently as soon as possible. Only permission prompts need the delay.
+    if (isFullySignedIn && userAddress && !hasRegisteredRef.current && !softAskHandledRef.current) {
+      return schedulePushLaunch(getNotificationPermissionStatus, handleLaunchPermission, onboardingOfferPending);
     }
 
     // Reset registration flag when user signs out
@@ -961,7 +944,7 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
       softAskHandledRef.current = false;
       setPromptOwner(null);
     }
-  }, [isFullySignedIn, userAddress, onboardingOfferPending, wantsPush, maybeAskForPushPermission, handleNotificationNavigation]);
+  }, [isFullySignedIn, userAddress, onboardingOfferPending, wantsPush, handleLaunchPermission, handleNotificationNavigation]);
 
   // When the app is launched from a killed state by tapping a notification,
   // addNotificationResponseReceivedListener may fire before this component

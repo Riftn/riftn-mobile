@@ -60,6 +60,11 @@ it("uses the same media summary on both profile entry points", () => {
   }
   expect(summary.split(") : (")[0]).toMatch(/\{bio\}\s*\{more\}/);
   expect(source("components/Shorts/ShortsTimeLabel.tsx")).toContain("left: 0");
+  const shorts = source("screens/ShortsViewerScreen.tsx");
+  expect(shorts).toMatch(/styles\.creatorRow[\s\S]+canFollow && \([\s\S]+styles\.creatorFollowText/);
+  expect(shorts).toContain("playbackInset + 44");
+  expect(shorts).toMatch(/testID="shorts-playback"[\s\S]*?ShortsTimeLabel[^>]+remaining[\s\S]*?onPress=\{onCycleSpeed\}/);
+  expect(source("components/Shorts/ShortsTimeLabel.tsx")).toContain("Math.ceil(total - elapsed)");
   expect(summary).toContain("open={expanded}><View style={{ paddingTop: 8 }}>{pins}");
   const playlists = source("components/Profile/PlaylistsRoute.tsx");
   expect(playlists).toMatch(/contentContainerStyle=\{styles\.openPad\}>\s*\{gridHeader\}/);
