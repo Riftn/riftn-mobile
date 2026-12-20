@@ -1,3 +1,4 @@
+import { canOpenOfferPost, fractionOfferTarget } from "../../libs/fraction-offer-target";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { CommonActions, StackRouter } from "@react-navigation/routers";
@@ -146,5 +147,31 @@ describe("leaving the notifications drawer on iOS", () => {
     expect(screen).toContain("leaveTo(ScreenNames.Chat, { conversationId });");
     // Posts still open over the drawer, so Back returns to the list.
     expect(screen).toContain("navigation.navigate(ScreenNames.FeedDetail, { tokenId, commentId, postType, overDrawer: true });");
+  });
+});
+
+describe("incoming fraction offers", () => {
+  it("uses the same Ownership target for the notification row and push", () => {
+    expect(fractionOfferTarget(42)).toEqual({ tokenId: "42", tab: "ownership" });
+    expect(fractionOfferTarget("42")).toEqual(fractionOfferTarget(42));
+    for (const id of [null, undefined, 0, "0", -1, 1.5, "42?buy=1", "../42", {}, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(fractionOfferTarget(id)).toBeNull();
+    }
+    for (const file of ["screens/NotificationScreen.tsx", "services/push/PushNotificationsProvider.tsx"]) {
+      expect(readSource(file)).toMatch(/case NotificationType.FRACTION_OFFER: \{\s+const target = fractionOfferTarget\(tokenId\);\s+if \(target\) .*\(ScreenNames.PostInfo, target\);/);
+    }
+  });
+
+  it("keeps unavailable and restricted posts out of the market", () => {
+    const post = { tokenId: 42, status: "minted" };
+    expect(canOpenOfferPost(post, "42", false)).toBe(true);
+    expect(canOpenOfferPost(undefined, "42", true)).toBe(false);
+    for (const flag of [{ isDeleted: true }, { nftOnly: true }, { tokenId: 43 }, { contentRating: "blocked" }, { status: "pending" }]) {
+      expect(canOpenOfferPost({ ...post, ...flag }, "42", true)).toBe(false);
+    }
+    for (const flag of [{ isHidden: true }, { justMe: true }, { visibility: "followers" }]) {
+      expect(canOpenOfferPost({ ...post, ...flag }, "42", false)).toBe(false);
+      expect(canOpenOfferPost({ ...post, ...flag }, "42", true)).toBe(true);
+    }
   });
 });

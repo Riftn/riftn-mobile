@@ -10,7 +10,8 @@ import { tokenLabel } from '../libs/token-label';
  * "mint to unlock" toast.
  */
 import WebPurchaseLink from "../components/common/WebPurchaseLink";
-import React, { useMemo, useState } from "react";
+import { canOpenOfferPost } from "../libs/fraction-offer-target";
+import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator, Linking } from "react-native";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import { CC_LICENSE_NAMES, CC_LICENSE_URLS, ccLicense, parsePostLicense } from "../libs/post-license";
@@ -41,6 +42,7 @@ import {
   DEFAULT_FRACTION_CHAIN,
   TOTAL_FRACTIONS,
   useFractionListings,
+  useIncomingFractionOffers,
   type FractionListing,
   fractionTradeAddresses,
 } from "../hooks/useFractionMarket";
@@ -124,7 +126,11 @@ export default function PostInfoScreen() {
 
   const [editing, setEditing] = useState(false);
   // Owner only: Post Info is split into tabs; one date range across them.
-  const [infoTab, setInfoTab] = useState<StatsPart | "ownership">("overview");
+  const fromOffer = route.params?.tab === "ownership";
+  const [infoTab, setInfoTab] = useState<StatsPart | "ownership">(fromOffer ? "ownership" : "overview");
+  useEffect(() => {
+    setInfoTab(fromOffer ? "ownership" : "overview");
+  }, [fromOffer, route.params]);
   const [statsRange, setStatsRange] = useState<StatsRange>("30");
   // 24 hours is Reach-only and Custom is Reach and Overview; Earnings counts
   // in fixed windows.
@@ -139,14 +145,23 @@ export default function PostInfoScreen() {
   // Paint the post the tapped card already had (or the last copy on disk)
   // on the first frame; the full read only fills in what the card lacked.
   // Waiting on it here was the whole page sitting on a loader.
-  const { data: post, isLoading, isPlaceholderData, refetch } = useQuery({
-    queryKey: ["post-info", tokenId],
-    queryFn: async () => (await takeWarmRequest(`info:${tokenId}`, () => getNFT(tokenId))).result as any,
+  const viewer = (user?.address || user?.walletAddress || "").toLowerCase();
+  const postKey = fromOffer ? ["post-info", tokenId, "offer", viewer] : ["post-info", tokenId];
+  const { data: result, isLoading, isPlaceholderData, isFetchedAfterMount, isError, refetch } = useQuery({
+    queryKey: postKey,
+    queryFn: async () => {
+      const response = fromOffer ? await getNFT(tokenId) : await takeWarmRequest(`info:${tokenId}`, () => getNFT(tokenId));
+      return response.result as any;
+    },
     enabled: !!tokenId,
-    staleTime: 60_000,
-    placeholderData: () => peekPostDetailSeed<any>(tokenId) ?? undefined,
+    staleTime: fromOffer ? 0 : 60_000,
+    placeholderData: fromOffer ? undefined : () => peekPostDetailSeed<any>(tokenId) ?? undefined,
   });
 
+  const minter = String(result?.minter || "");
+  const isOwner = result?.isOwner === true || (!!viewer && viewer === minter.toLowerCase());
+  const post = fromOffer && (!isFetchedAfterMount || isError || !canOpenOfferPost(result, tokenId, isOwner))
+    ? undefined : result;
   const isUnminted = post?.status === "signed";
   const { data: edition } = useEditionSupply(post?.status === "minted" ? tokenId : undefined);
   const ownership = ownershipKind(post, edition);
@@ -175,11 +190,14 @@ export default function PostInfoScreen() {
       const { data, error } = await supabase.from("tip_records").select("amount").eq("token_id", tokenId);
       return error || !data ? 0 : data.reduce((sum: number, r: any) => sum + Number(r.amount), 0);
     },
-    enabled: !!tokenId,
+    enabled: !!tokenId && (!fromOffer || !!post),
     staleTime: 120_000,
   });
 
   const { data: listings = [] } = useFractionListings(isMinted && postFractions ? tokenId : undefined);
+  const { data: offers = [] } = useIncomingFractionOffers(
+    fromOffer && isMinted && postFractions && DIGITAL_PURCHASES_ENABLED ? tokenId : undefined, viewer,
+  );
   const { data: myBalance } = useFractionBalance(isMinted && postFractions ? tokenId : undefined, chainId);
   // Recheck on each visit since another wallet may have claimed.
   const { data: holderRows = [], isFetching: loadingHolders, isError: holdersFailed } = useQuery({
@@ -197,9 +215,6 @@ export default function PostInfoScreen() {
   });
   const { holders } = fractionOwnership(holdersFailed ? [] : holderRows, editionSupply);
 
-  const viewer = (user?.address || user?.walletAddress || "").toLowerCase();
-  const minter = String(post?.minter || "");
-  const isOwner = post?.isOwner === true || (!!viewer && viewer === minter.toLowerCase());
   const categories: string[] = useMemo(
     () => (Array.isArray(post?.category) ? post.category : post?.category ? [post.category] : []),
     [post?.category],
@@ -246,7 +261,7 @@ export default function PostInfoScreen() {
     setSavingVisibility(true);
     try {
       await togglePostVisibility(tokenId, hidden);
-      queryClient.setQueryData(["post-info", tokenId], (old: any) => (old ? { ...old, isHidden: hidden } : old));
+      queryClient.setQueryData(postKey, (old: any) => (old ? { ...old, isHidden: hidden } : old));
       toastSuccess(t("postInfo.visibilityUpdated"));
     } catch {
       toastError(t("postInfo.visibilityFailed"));
@@ -264,9 +279,9 @@ export default function PostInfoScreen() {
   };
 
   // Same query the owner's stats panel reads, so this costs no extra request.
-  const { data: ownerStats } = usePostStats(tokenId, isOwner && !!tokenId);
+  const { data: ownerStats } = usePostStats(tokenId, isOwner && !!post && !!tokenId);
 
-  if (isLoading && !post) {
+  if ((isLoading || (fromOffer && !isFetchedAfterMount)) && !post) {
     // Cold open from a link: the page's shape right away, not a loader.
     return (
       <View style={styles.root}>
@@ -322,8 +337,9 @@ export default function PostInfoScreen() {
   const creatorName = personName({ displayName: post.minterDisplayName, username: post.mintername });
   const isLive = post.postType === "live" || post.isLive !== undefined;
   const showStatsPanel = isOwner && !!tokenId && !isLive;
-  /** Visitors see every section in one list; the owner sees the picked tab. */
-  const onTab = (...tabs: (StatsPart | "ownership")[]) => !showStatsPanel || tabs.includes(infoTab);
+  /** Offer links show visitors only Ownership. Other visits keep the full list. */
+  const onTab = (...tabs: (StatsPart | "ownership")[]) =>
+    showStatsPanel ? tabs.includes(infoTab) : !fromOffer || tabs.includes("ownership");
   const txUrl = post.mintTxHash ? getTransactionLink(chainId, post.mintTxHash) : null;
   const created = parsePostTimestamp(post.createdAt);
   const floor = listings[0];
@@ -530,11 +546,26 @@ export default function PostInfoScreen() {
                 </Pressable>
               </View>
             )}
+            {fromOffer && offers.length > 0 && (
+              <>
+                <Text style={[styles.label, { marginTop: 8 }]}>{t("fractions.offersForYourFractions")}</Text>
+                {offers.map(offer => (
+                  <View key={offer.id} style={styles.listing}>
+                    <View>
+                      <Text style={styles.value}>
+                        {t("fractions.fractionCountDot", { count: offer.quantity })} <DhbCoin size={11} /> {t("fractions.priceEach", { price: offer.price_per_fraction })}
+                      </Text>
+                      <Text style={styles.muted}><PersonName address={offer.buyer_address} /></Text>
+                    </View>
+                  </View>
+                ))}
+              </>
+            )}
             <Text style={[styles.label, { marginTop: 8 }]}>{t("postInfo.forSale")}</Text>
             {listings.length === 0 ? (
               <Text style={styles.muted}>{t("fractions.noneForSale")}</Text>
             ) : (
-              listings.slice(0, 5).map((l) => (
+              (fromOffer ? listings : listings.slice(0, 5)).map((l) => (
                 <Pressable key={l.id} style={styles.listing} onPress={() => setBuying(l)}>
                   <View style={{ flex: 1 }}>
                     {Number(l.price_per_fraction) === 0 ? (
@@ -748,7 +779,7 @@ export default function PostInfoScreen() {
           initialShopLinks={post.shopLinks}
           alwaysShowTitle={post.postType === "feed-audio"}
           onSuccess={(edited) => {
-            queryClient.setQueryData(["post-info", tokenId], (old: any) => (old ? { ...old, ...edited } : old));
+            queryClient.setQueryData(postKey, (old: any) => (old ? { ...old, ...edited } : old));
             queryClient.invalidateQueries({ queryKey: ["post-edit-history", tokenId] });
           }}
         />

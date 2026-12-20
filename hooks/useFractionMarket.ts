@@ -341,6 +341,25 @@ export function useMyListings(address: string) {
   });
 }
 
+// Only open bids and bids directed to this viewer belong on the post.
+export function useIncomingFractionOffers(tokenId: string | undefined, viewer: string) {
+  return useQuery({
+    queryKey: [...fractionKeys.offers(tokenId || ""), viewer],
+    enabled: !!tokenId && /^0x[0-9a-f]{40}$/i.test(viewer),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("fraction_offers")
+        .select("id, buyer_address, quantity, price_per_fraction")
+        .eq("token_id", tokenId!)
+        .eq("status", "pending")
+        .or(`target_seller.is.null,target_seller.ilike.${viewer}`)
+        .order("price_per_fraction", { ascending: false });
+      if (error) throw error;
+      return (data || []).filter(offer => offer.buyer_address.toLowerCase() !== viewer);
+    },
+  });
+}
+
 export function useMyOffers(address: string) {
   return useQuery({
     queryKey: fractionKeys.myOffers(address),
