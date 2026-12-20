@@ -37,7 +37,9 @@ export default function CommunityChatTools(props: ChatToolsProps) {
               <Action key={tool} label={copy[tool]} disabled={tool === "clean" && !action.canClean}
                 perform={() => action.apply(tool)} />
             ))}
+            <Action label={action.ballot.single} perform={() => action.onePick(false)} />
             <Action label={extra.games} perform={action.games} />
+            <Action label={action.ballot.games} perform={() => action.onePick(true)} />
             <Action label={extra.times} perform={action.times} />
             {action.tasks > 0 && <Action label={extra.tasks + " · " + action.tasks} perform={action.list} />}
             {action.undo && <Action label={copy.undo} perform={action.undo} />}
