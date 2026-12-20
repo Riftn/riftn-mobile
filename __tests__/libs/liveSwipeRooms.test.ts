@@ -43,14 +43,12 @@ it("hands the next room its own picture so the swipe lands on a frame, not black
   ]);
 });
 
-it("pages on from the rooms on air into ready replays when asked", () => {
-  const onAir = row(1, { startedAt: "2026-12-18T18:00:00Z" });
-  const replay = row(2, { status: "ENDED", startedAt: "2026-12-18T17:00:00Z", recording: { status: "ready", url: "https://cdn.example/r.mp4" } });
-  const notReady = row(3, { status: "ENDED", recording: { status: "processing" } });
-  const mature = row(4, { status: "ENDED", contentRating: "mature", recording: { status: "ready", url: "https://cdn.example/m.mp4" } });
-  expect(swipeRooms([replay, onAir, notReady, mature], () => false).map((r) => r.streamId)).toEqual([onAir._id]);
-  expect(swipeRooms([replay, onAir, notReady, mature], () => false, { withReplays: true })).toEqual([
-    { streamId: onAir._id, tokenId: 1, isLive: true },
-    { streamId: replay._id, tokenId: 2, isLive: false },
-  ]);
+it("skips saved replays between broadcasts and leaves a lone live without a neighbour", () => {
+  const first = row(1, { startedAt: "2026-12-18T18:00:00Z" });
+  const replay = row(2, { status: "ENDED", recording: { status: "ready", url: "https://cdn.example/r.mp4" } });
+  const second = row(3, { startedAt: "2026-12-18T17:00:00Z" });
+  const ids = (rows: LiveStreamEntity[]) => swipeRooms(rows, () => false).map(room => room.streamId);
+  expect(ids([first, replay, second])).toEqual([first._id, second._id]);
+  expect(ids([replay, first])).toEqual([first._id]);
+  expect(ids([replay])).toEqual([]);
 });

@@ -2122,10 +2122,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         }),
     [hideStart, onSwipeDown],
   );
-  // Lives and saved replays page into each other: one person is usually on
-  // air, so lives alone left nothing to swipe to.
   const browseLive = !embedded && isSignedIn && ownerStatus === "viewer" &&
-    ((isLiveEffective && !isEndedEffective && isPlayable) || isPlayingReplay);
+    isLiveEffective && !isEndedEffective && isPlayable;
   const { data: broadcasts } = useQuery({
     ...liveStreamsQuery,
     enabled: browseLive,
@@ -2133,7 +2131,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   });
   const blocksVersion = useBlockedAuthorsVersion();
   const rooms = useMemo(
-    () => swipeRooms(liveStreamRows(broadcasts), isAuthorBlocked, { withReplays: true }),
+    () => swipeRooms(liveStreamRows(broadcasts), isAuthorBlocked),
     [broadcasts, blocksVersion],
   );
   const roomIndex = rooms.findIndex((room) => room.streamId === streamId);
@@ -3048,7 +3046,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           <LiveTimeshiftBar timeshift={timeshift} />
         ) : null}
 
-        {swipeHint && !chromeHidden ? (
+        {swipeHint && hasNextRoom && !chromeHidden ? (
           <View pointerEvents="none" testID="live-swipe-hint" style={{ position: "absolute", left: 24, right: 24, top: "40%", alignItems: "center", zIndex: 5 }}>
             <View className="dark-surface" style={{ borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: "rgba(0,0,0,0.65)" }}>
               <Text style={{ color: "#fff", fontSize: 14, fontWeight: "500" }}>{t("live.swipeHint")}</Text>
