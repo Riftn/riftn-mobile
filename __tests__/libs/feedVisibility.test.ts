@@ -1,4 +1,51 @@
 import { createFeedVisibilityStore } from "../../libs/feedVisibility";
+import { __resetScrollActivityForTests, setFeedScrolling } from "../../libs/scrollActivity";
+
+describe("Android feed media during motion", () => {
+  afterEach(__resetScrollActivityForTests);
+
+  it("releases departing players immediately and only activates the last rows", () => {
+    const store = createFeedVisibilityStore(true, true);
+    const passing = jest.fn();
+    const landing = jest.fn();
+    store.subscribe("b", passing);
+    store.subscribe("c", landing);
+    store.update(new Set(["a", "still"]), "a");
+    setFeedScrolling(true);
+    store.update(new Set(["b", "still"]), "b");
+    expect(store.isVisible("a")).toBe(false);
+    expect(store.isAutoplay("a")).toBe(false);
+    expect(store.isVisible("still")).toBe(true);
+    store.update(new Set(["c", "d"]), "c");
+    expect(landing).not.toHaveBeenCalled();
+    setFeedScrolling(false);
+    expect(passing).not.toHaveBeenCalled();
+    expect(landing).toHaveBeenCalledTimes(1);
+    expect(store.isAutoplay("c")).toBe(true);
+    expect(store.isVisible("d")).toBe(true);
+    expect(store.isAutoplay("d")).toBe(false);
+  });
+
+  it("does not revive a stale player after the list loses focus", () => {
+    const store = createFeedVisibilityStore(true, true);
+    setFeedScrolling(true);
+    store.update(new Set(["old"]), "old");
+    store.setLive(false);
+    store.update(new Set(["new"]), "new");
+    setFeedScrolling(false);
+    expect(store.isVisible("new")).toBe(false);
+    store.setLive(true);
+    expect(store.isAutoplay("old")).toBe(false);
+    expect(store.isAutoplay("new")).toBe(true);
+  });
+
+  it("keeps ordinary stores live during a swipe", () => {
+    setFeedScrolling(true);
+    const store = createFeedVisibilityStore();
+    store.update(new Set(["a"]), "a");
+    expect(store.isAutoplay("a")).toBe(true);
+  });
+});
 
 describe("createFeedVisibilityStore", () => {
   it("notifies only the rows whose visibility changed", () => {

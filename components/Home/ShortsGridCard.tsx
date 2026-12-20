@@ -1,6 +1,6 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSilenceOnRelease } from "../../hooks/useSilenceOnRelease";
-import { View, Text, Pressable, StyleSheet, useWindowDimensions, PixelRatio } from "react-native";
+import { View, Text, Pressable, StyleSheet, useWindowDimensions, PixelRatio, Platform } from "react-native";
 import { Image } from "expo-image";
 import SmartImage from "../common/SmartImage";
 import { VideoView, useVideoPlayer } from "expo-video";
@@ -213,7 +213,7 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
     if (clip) return clip.startsWith("http") ? clip : buildCdnPath(clip);
     return playbackUrl;
   }, [item.postType, item.previewUrl, playbackUrl]);
-  const previewSettled = useSettledAutoplay(isVisible, previewUrl, 400);
+  const previewSettled = useSettledAutoplay(isVisible, previewUrl, 400, Platform.OS === "android");
 
   const username = item.minterUser?.username || item.minterUsername || "";
   const displayName = item.minterUser?.displayName || item.minterDisplayName || username;
@@ -255,7 +255,7 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
         contentFit="cover"
         recyclingKey={`short-grid-${tokenId}`}
         cachePolicy="memory-disk"
-        transition={150}
+        transition={Platform.OS === "android" ? 0 : 150}
         onError={() => setThumbFailed(true)}
       />
 
