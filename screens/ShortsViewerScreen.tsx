@@ -1767,8 +1767,8 @@ const ShortItem = React.memo<ShortItemProps>(({ preferSide, scrollerActions, ite
           const truth = settledReaction(res, reaction);
           const target = truth === undefined ? next : truth;
           const confirmed = countsAt(applied, target);
-          cacheConfirmedReaction(queryClient, engagementKey, confirmed, generation);
           if (applied !== voteWeight || target !== next) applyEngagement(engagementKey, confirmed);
+          cacheConfirmedReaction(queryClient, engagementKey, confirmed, generation);
         })
         .catch(rollback)
         .finally(() => {

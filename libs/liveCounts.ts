@@ -11,22 +11,16 @@
  * Patching count fields alone keeps the numbers honest and the reader's place
  * intact.
  *
- * WHY THIS IS A CACHE PATCH AND NOT AN OVERLAY
- * libs/engagementCache is the viewer's OWN optimistic state, and it retires as
- * soon as the server agrees with it — exactly wrong for authoritative counts
- * coming back from a poll, which have no viewer opinion in them at all. It also
- * layers on top of the item at read time, so a patch here can never fight it:
- * whatever the reader just tapped still wins on screen.
- *
- * Background refreshes update only counts. The same traversal handles
- * confirmed reactions, which can also change the viewer's flags. Both
+ * Only fresh polls with complete viewer state may replace a reaction,
+ * and only if they began after the local vote settled. All cache patches
  * preserve updatedAt so they cannot postpone the next revalidation.
  *
  * Mirrors dehubweb's src/lib/live-counts.ts.
  */
 
 import type { InfiniteData, QueryClient } from "@tanstack/react-query";
-import { engagementGeneration, engagementKeyOf, reconcileEngagement, type EngagementFields } from "./engagementCache";
+import { asReaction } from "./reactions";
+import { acceptPolledReaction, markReactionSettled, engagementGeneration, engagementKeyOf, reconcileEngagement, type EngagementFields } from "./engagementCache";
 import { afterListsQuiet } from "./scrollActivity";
 
 /** A raw /api/feed row, as cached in a feed page's `result`. */
@@ -44,24 +38,26 @@ const FEED_ROOTS = ["home-feed", "home-images", "home-shorts", "infinite-feed"];
  */
 export const SINGLE_POST_ROOTS = ["boosted-post"];
 
-/**
- * The only fields a background refresh may overwrite on a card already on
- * screen. Order, media and the viewer's own flags are left exactly as the
- * reader found them.
- */
-const LIVE_COUNT_FIELDS = [
+function hasViewerReaction(row: RawFeedRow): boolean {
+  const reaction = asReaction(row.myReaction);
+  return (row.myReaction === null || (reaction !== null && reaction === row.myReaction))
+    && row.isLiked === (reaction !== null && reaction !== "dislike")
+    && row.isDisliked === (reaction === "dislike");
+}
+
+const NON_VOTE_FIELDS = [
   "totalViews",
   "views",
-  "totalVotes",
-  "reactionCounts",
-  "likes",
-  "dislikes",
   "commentCount",
   "totalTips",
   "totalReposts",
   "reposts",
   "quotes",
 ] as const;
+
+const LIVE_COUNT_FIELDS = [...NON_VOTE_FIELDS, "totalVotes", "reactionCounts", "likes", "dislikes"] as const;
+const LIVE_REACTION_FIELDS = [...LIVE_COUNT_FIELDS, "isLiked", "isDisliked", "myReaction"] as const;
+type LiveFields = readonly (typeof LIVE_REACTION_FIELDS)[number][];
 
 /** Counts are numbers or small flat objects (`totalVotes`, `reactionCounts`). */
 function sameCount(a: unknown, b: unknown): boolean {
@@ -78,7 +74,9 @@ function idOf(row: RawFeedRow | undefined): string {
   return raw == null ? "" : String(raw);
 }
 
-const pending = new WeakMap<QueryClient, { generation: number; fresh: Map<string, RawFeedRow> }>();
+export type ReactionPoll = { generation: number; startedAt: number };
+type Refresh = { row: RawFeedRow; poll?: ReactionPoll };
+const pending = new WeakMap<QueryClient, { generation: number; fresh: Map<string, Refresh> }>();
 
 /**
  * Fold fresh engagement counts into every cached feed page. Rows the caches do
@@ -88,17 +86,19 @@ const pending = new WeakMap<QueryClient, { generation: number; fresh: Map<string
 export function mergeLiveCounts(
   queryClient: QueryClient,
   rows: readonly RawFeedRow[],
+  poll?: ReactionPoll,
 ): void {
   if (!rows?.length) return;
   // Pagination still returns its page immediately. Only updating the copies
   // already on screen waits. Coalesce the head poll and page fetches so a
   // single stop doesn't walk and rewrite the same cache multiple times.
   const generation = engagementGeneration();
+  if (poll && poll.generation !== generation) return;
   const current = pending.get(queryClient);
-  const batch = current?.generation === generation ? current : { generation, fresh: new Map<string, RawFeedRow>() };
+  const batch = current?.generation === generation ? current : { generation, fresh: new Map<string, Refresh>() };
   for (const row of rows) {
     const id = idOf(row);
-    if (id) batch.fresh.set(id, row);
+    if (id) batch.fresh.set(id, { row, poll });
   }
   if (batch === current || !batch.fresh.size) return;
   pending.set(queryClient, batch);
@@ -110,16 +110,31 @@ export function mergeLiveCounts(
   });
 }
 
-function applyLiveCounts(queryClient: QueryClient, fresh: Map<string, RawFeedRow>) {
-  reconcileEngagement([...fresh.values()]);
-  patchCachedRows(queryClient, item => patchCounts(item, fresh));
+function applyLiveCounts(queryClient: QueryClient, fresh: Map<string, Refresh>) {
+  const fields = new Map<string, LiveFields>();
+  const rows: RawFeedRow[] = [];
+  for (const [id, { row, poll }] of fresh) {
+    if (poll && hasViewerReaction(row)) {
+      // A late response can still refresh views, but its totals predate our vote.
+      const accepted = acceptPolledReaction(id, poll.startedAt);
+      fields.set(id, accepted ? LIVE_REACTION_FIELDS : NON_VOTE_FIELDS);
+      if (!accepted) continue;
+    }
+    rows.push(row);
+  }
+  reconcileEngagement(rows);
+  patchCachedRows(queryClient, item => {
+    const id = idOf(item);
+    const update = fresh.get(id);
+    return update ? patchCounts(item, update.row, fields.get(id) ?? LIVE_COUNT_FIELDS) : item;
+  });
 }
 
 type ConfirmedReaction = Pick<EngagementFields,
   "isLiked" | "isDisliked" | "myReaction" | "likeCount" | "dislikeCount" | "reactionCounts"
 >;
 
-/** Only a successful vote can change the snapshot restored on the next launch. */
+/** Persist local votes only once the write succeeds. */
 export function cacheConfirmedReaction(
   queryClient: QueryClient,
   key: string,
@@ -127,6 +142,7 @@ export function cacheConfirmedReaction(
   generation: number,
 ): void {
   if (!key || generation !== engagementGeneration()) return;
+  markReactionSettled(key);
   patchCachedRows(queryClient, item => {
     if (engagementKeyOf(item) !== key) return item;
     return {
@@ -194,13 +210,10 @@ function patchCachedRows(queryClient: QueryClient, patch: (item: RawFeedRow) => 
   }
 }
 
-/** Only the count fields that moved; the same object back when none did. */
-function patchCounts(item: RawFeedRow, fresh: Map<string, RawFeedRow>): RawFeedRow {
-  const row = fresh.get(idOf(item));
-  if (!row || row === item) return item;
-
+function patchCounts(item: RawFeedRow, row: RawFeedRow, fields: LiveFields): RawFeedRow {
+  if (row === item) return item;
   let patch: RawFeedRow | undefined;
-  for (const field of LIVE_COUNT_FIELDS) {
+  for (const field of fields) {
     if (!(field in row)) continue;
     if (sameCount(item[field], row[field])) continue;
     patch ??= { ...item };
