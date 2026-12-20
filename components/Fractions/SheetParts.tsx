@@ -103,8 +103,10 @@ export const QuantityPicker: React.FC<{
   value: number;
   max: number;
   onChange: (n: number) => void;
+  /** Report zero while the text box is empty. The slider still starts at one. */
+  allowEmpty?: boolean;
   disabled?: boolean;
-}> = ({ label, hint, value, max, onChange, disabled }) => {
+}> = ({ label, hint, value, max, onChange, allowEmpty, disabled }) => {
   // White track and thumb vanished on the light themes' white sheet.
   const light = useOptionalIsLight();
   return (
@@ -119,7 +121,7 @@ export const QuantityPicker: React.FC<{
         minimumValue={1}
         maximumValue={Math.max(1, max)}
         step={1}
-        value={value}
+        value={allowEmpty ? Math.max(1, value) : value}
         onValueChange={(v) => onChange(Math.round(v))}
         disabled={disabled || max <= 1}
         minimumTrackTintColor={light ? "hsla(240, 6%, 10%, 1)" : "#F4F4F5"}
@@ -128,7 +130,7 @@ export const QuantityPicker: React.FC<{
       />
       <TextInput
         value={value ? String(value) : ""}
-        onChangeText={(txt) => onChange(clampInt(txt, 1, Math.max(1, max)))}
+        onChangeText={(txt) => onChange(allowEmpty && txt === "" ? 0 : clampInt(txt, 1, Math.max(1, max)))}
         keyboardType="number-pad"
         editable={!disabled}
         style={styles.qtyInput}

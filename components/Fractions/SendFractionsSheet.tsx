@@ -87,7 +87,7 @@ const SendFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
   }, [target?.tokenId, target?.chainId, target?.presetTo, target?.presetQuantity]);
 
   useEffect(() => {
-    setQuantity((q) => Math.min(Math.max(1, q), Math.max(1, sendable)));
+    setQuantity((q) => q === 0 ? 0 : Math.min(Math.max(1, q), Math.max(1, sendable)));
   }, [sendable]);
 
   useEffect(() => {
@@ -143,6 +143,7 @@ const SendFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
       amount = (
         <>
           <QuantityPicker
+            allowEmpty
             label={t("fractions.giftHowMany", "How many")}
             hint={t("fractions.giftYouOwn", { count: held, total: formatCount(TOTAL_FRACTIONS), defaultValue: "You own {{count}} of {{total}}" })}
             value={quantity}
@@ -220,7 +221,7 @@ const SendFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
         label={
           busy
             ? t("fractions.giftSending", "Sending…")
-            : to
+            : to && quantity > 0
               ? t("fractions.giftButton", { count: quantity, name: coAuthorName(to), defaultValue: "Send {{count}} to {{name}}" })
               : t("fractions.giftTitle", "Send fractions")
         }
