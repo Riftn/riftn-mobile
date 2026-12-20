@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { View, StatusBar, Platform, ActivityIndicator, StyleSheet } from "react-native";
+import { View, StatusBar, Platform, StyleSheet } from "react-native";
+import LiveLoadingPoster from "../components/LiveViewer/LiveLoadingPoster";
 import Animated, { SlideInDown, SlideInUp } from "react-native-reanimated";
 import { useFocusEffect, useRoute } from "@react-navigation/native";
 import LiveStreamPlayer from "../components/VideoPlayer/LiveStreamPlayer";
@@ -111,9 +112,7 @@ const LiveViewerScreen: React.FC = () => {
         translucent={Platform.OS === "android"}
       />
       {waiting ? (
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#fff" />
-        </View>
+        <LiveLoadingPoster uri={params.poster} />
       ) : (
         <Animated.View
           key={streamId ?? params.streamId ?? tokenId}

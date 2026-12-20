@@ -1071,7 +1071,26 @@ const DirectMessagesInner: React.FC = () => {
               </View>
             ) : contactsError ? (
               <LoadErrorState message={t("messages.failedToLoad")} onRetry={refreshContacts} />
-            ) : contactsLoading ? null : (
+            ) : contactsLoading ? (
+              <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                {[0, 1, 2, 3, 4].map(index => (
+                  <View key={index} style={{ marginTop: chatSpacing.gap }}>
+                    <ChatCard unread={false}>
+                      <View className="flex-row items-center gap-3 px-3" style={{ minHeight: CHAT_ROW_MIN_HEIGHT }}>
+                        <View style={{ width: CHAT_ROW_PHOTO, height: CHAT_ROW_PHOTO, borderRadius: CHAT_ROW_RADIUS, backgroundColor: toolInk, opacity: 0.12 }} />
+                        <View className="flex-1 gap-2">
+                          <View className="flex-row items-center justify-between">
+                            <View style={{ height: 14, width: index % 2 ? "32%" : "44%", backgroundColor: toolInk, opacity: 0.14, borderRadius: 5 }} />
+                            <View style={{ height: 10, width: 32, backgroundColor: toolInk, opacity: 0.1, borderRadius: 4 }} />
+                          </View>
+                          <View style={{ height: 12, width: index % 2 ? "80%" : "62%", backgroundColor: toolInk, opacity: 0.1, borderRadius: 4 }} />
+                        </View>
+                      </View>
+                    </ChatCard>
+                  </View>
+                ))}
+              </View>
+            ) : (
               <View className="items-center mt-16 px-8">
                 <View className="w-16 h-16 items-center justify-center mb-4">
                   <Image source={{ uri: themeIconUrl(theme, 'messages') }} style={{ width: 64, height: 64 }} contentFit="contain" cachePolicy="disk" />

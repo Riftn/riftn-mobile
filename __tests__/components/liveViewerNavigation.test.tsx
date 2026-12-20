@@ -2,7 +2,14 @@ import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import LiveViewerScreen from '../../screens/LiveViewerScreen';
 
-let mockParams: { streamId?: string; tokenId?: number };
+let mockParams: { streamId?: string; tokenId?: number; poster?: string };
+jest.mock('expo-image', () => ({
+  Image: ({ source }: { source: { uri: string } }) => {
+    const { View } = require('react-native');
+    return <View testID="live-cover" source={source} />;
+  },
+}));
+jest.mock('../../components/LiveViewer/LiveBufferRing', () => () => null);
 const mockGetNFT = jest.fn();
 jest.mock('../../services/nft.service', () => ({ getNFT: (...args: unknown[]) => mockGetNFT(...args) }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
@@ -46,8 +53,11 @@ it('keeps the same stream state but resets it when navigation opens another stre
 
 it('opens the stream behind a post when a notification only knows the post', async () => {
   mockGetNFT.mockResolvedValue({ result: { tokenId: 6988, stream: { _id: '6ae1295ac8079cd2f39287a7' } } });
-  mockParams = { tokenId: 6988 };
+  mockParams = { tokenId: 6988, poster: 'https://example.com/room.jpg' };
   const screen = render(<LiveViewerScreen />);
+  expect(screen.getByTestId('live-cover').props.source.uri).toBe(mockParams.poster);
+  expect(screen.queryByText(/^Live/)).toBeNull();
   expect(mockGetNFT).toHaveBeenCalledWith(6988);
   expect(await screen.findByText('Live 6ae1295ac8079cd2f39287a7')).toBeTruthy();
+  expect(screen.queryByTestId('live-cover')).toBeNull();
 });
