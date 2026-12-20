@@ -14,6 +14,7 @@ export interface MessageBanner {
   body: string;
   /** Address the push was sent to (several saved accounts). */
   recipient?: string;
+  actorAddress?: string;
 }
 
 type Listener = (banner: MessageBanner) => boolean;

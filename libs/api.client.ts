@@ -4,7 +4,7 @@ import { noteSignInWall } from './sign-in-wall';
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import env from '../config/env';
-import { createAuthHeaders, getAuthToken } from './auth.utils';
+import { createAuthHeaders, getAuthToken, tokenAddress } from './auth.utils';
 import { tokenRefreshManager } from './token-refresh';
 import { getDeviceHeaders } from './device';
 import { isKidsModeLocked } from './kids-mode-lock';
@@ -80,6 +80,8 @@ interface ApiOptions {
   body?: any;
   headers?: Record<string, string>;
   isAuthRequired?: boolean;
+  /** Keep an account-bound write on its original wallet across token refreshes. */
+  expectedAddress?: string;
   params?: Record<string, any>;
   /** Override the request ceiling. Defaults to 20s, or 120s for FormData bodies. */
   timeoutMs?: number;
@@ -185,6 +187,9 @@ export const apiClient = {
       // Proactively refresh token if it's about to expire
       await tokenRefreshManager.ensureFreshToken();
       const authHeaders = await createAuthHeaders();
+      if (options.expectedAddress && tokenAddress(authHeaders.Authorization?.replace(/^Bearer /, '')) !== options.expectedAddress) {
+        throw new Error('Account changed');
+      }
       Object.assign(requestHeaders, authHeaders);
     }
     
@@ -291,6 +296,9 @@ export const apiClient = {
           // Attempt to refresh the token and retry the request
           const newToken = await tokenRefreshManager.attemptRefresh();
           if (newToken) {
+            if (options.expectedAddress && tokenAddress(newToken) !== options.expectedAddress) {
+              throw new Error('Account changed');
+            }
             requestHeaders['Authorization'] = `Bearer ${newToken}`;
             const retryOptions: RequestInit = {
               method,

@@ -169,6 +169,7 @@ Notifications.setNotificationHandler({
         title: notification.request.content.title || data.senderName || '',
         body: notification.request.content.body || '',
         recipient,
+        actorAddress: data.actorAddress,
       });
     return {
       shouldShowAlert: show && !bannered,
@@ -186,7 +187,7 @@ listenForReplies();
 
 // Singleton state for token registration
 let cachedExpoPushToken: string | null = null;
-let isRegistrationInProgress = false;
+let registrationCanAsk = false;
 let registrationPromise: Promise<string | null> | null = null;
 let androidChannelsConfigured = false;
 
@@ -257,27 +258,32 @@ export function subscribePushRegistrationState(onChange: () => void): () => void
  * Uses singleton pattern - if already registered, returns cached token.
  * If registration in progress, returns the same promise.
  */
-export async function registerForPushNotifications(): Promise<string | null> {
+export async function registerForPushNotifications(
+  requestPermission = Platform.OS !== 'android',
+  stillEligible: () => boolean = () => true,
+): Promise<string | null> {
   // Return cached token if already registered
   if (cachedExpoPushToken) {
     return cachedExpoPushToken;
   }
 
-  // If registration is in progress, return the existing promise
-  if (isRegistrationInProgress && registrationPromise) {
-    return registrationPromise;
+  if (registrationPromise) {
+    // A silent refresh already in flight must not swallow a tap on Allow.
+    if (!requestPermission || registrationCanAsk) return registrationPromise;
+    const token = await registrationPromise;
+    if (token || !stillEligible()) return token;
+    return registerForPushNotifications(true, stillEligible);
   }
 
   // Start new registration
-  isRegistrationInProgress = true;
-  registrationPromise = doRegisterForPushNotifications();
+  registrationCanAsk = requestPermission;
+  registrationPromise = doRegisterForPushNotifications(requestPermission, stillEligible);
   
   try {
     const token = await registrationPromise;
     cachedExpoPushToken = token;
     return token;
   } finally {
-    isRegistrationInProgress = false;
     registrationPromise = null;
   }
 }
@@ -289,7 +295,7 @@ function allowsNotificationDelivery(settings: Notifications.NotificationPermissi
 /**
  * Internal function that does the actual registration work.
  */
-async function doRegisterForPushNotifications(): Promise<string | null> {
+async function doRegisterForPushNotifications(requestPermission: boolean, stillEligible: () => boolean): Promise<string | null> {
   // Must be a physical device for push notifications
   if (!Device.isDevice) {
     logger.warn('Push notifications require a physical device');
@@ -300,7 +306,8 @@ async function doRegisterForPushNotifications(): Promise<string | null> {
   try {
     // Check existing permissions
     let permission = await Notifications.getPermissionsAsync();
-    if (!allowsNotificationDelivery(permission)) {
+    if (requestPermission && !allowsNotificationDelivery(permission)
+      && (Platform.OS !== 'android' || (permission.canAskAgain && stillEligible()))) {
       logger.info('Requesting push notification permissions...');
       permission = await Notifications.requestPermissionsAsync();
     }
@@ -933,6 +940,7 @@ export async function getNotificationPermissionStatus(): Promise<{
   granted: boolean;
   canAskAgain: boolean;
   status: Notifications.PermissionStatus;
+  lookupFailed?: boolean;
 }> {
   try {
     const settings = await Notifications.getPermissionsAsync();
@@ -946,6 +954,7 @@ export async function getNotificationPermissionStatus(): Promise<{
       granted: false,
       canAskAgain: true,
       status: Notifications.PermissionStatus.UNDETERMINED,
+      lookupFailed: true,
     };
   }
 }

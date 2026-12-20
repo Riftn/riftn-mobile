@@ -1,8 +1,11 @@
+import { metrics, explain, scoreText, personal, type Metric, type AudienceFields } from "../libs/audience-board";
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
   View,
   Text,
+  Image,
+  Linking,
   TouchableOpacity,
   ActivityIndicator,
   ListRenderItem,
@@ -68,6 +71,9 @@ interface ListHeaderContentProps {
   showRefreshMe: boolean;
   affiliateMetric: AffiliateMetric;
   onAffiliateMetricChange: (metric: AffiliateMetric) => void;
+  metric: Metric;
+  chooseMetric: (metric: Metric) => void;
+  position: string;
 }
 
 /** What the OG Challenge board counts, with the way to an invite link. */
@@ -116,6 +122,7 @@ const ListHeaderContent = React.memo<ListHeaderContentProps>(
     showRefreshMe,
     affiliateMetric,
     onAffiliateMetricChange,
+    metric, chooseMetric, position,
   }) => {
     const { t } = useTranslation();
     const refreshDisabled = refreshMeBusy || refreshMeCooldown;
@@ -134,7 +141,16 @@ const ListHeaderContent = React.memo<ListHeaderContentProps>(
             ]}
           />
         ) : null}
-        <LeaderboardTimePills active={period} onSelect={onPeriodChange} />
+        {sortCategory === "likes" && <>
+          <PageTabs<Metric>
+            size="sm" value={metric} onChange={chooseMetric}
+            style={{ paddingHorizontal: 16, paddingTop: 2 }}
+            tabs={(Object.keys(metrics) as Metric[]).map(id => ({ id, label: metrics[id] }))}
+          />
+          <Text className="mx-4 my-1 text-xs text-theme-neutrals-400">{explain(metric)}</Text>
+          {!!position && <Text className="mx-4 mb-1 text-sm font-semibold text-theme-neutrals-50">{position}</Text>}
+        </>}
+        {sortCategory !== "likes" || metric !== "rising" ? <LeaderboardTimePills active={period} onSelect={onPeriodChange} /> : null}
         {sortCategory === "ogChallenge" ? <OgChallengeNote /> : null}
         <LeaderboardSearchBar value={searchQuery} onChangeText={onSearchChange} onFocus={onSearchFocus} />
         <View className="mx-4 mb-2 flex-row items-center justify-between">
@@ -227,7 +243,9 @@ const LeaderboardScreen = () => {
   const { showUserProfile } = useUserProfileSheet();
 
   const [kept] = useState(keptRows);
-  const [data, setData] = useState<LBRow[]>(kept ?? []);
+  const [data, setData] = useState<(LBRow & AudienceFields)[]>(kept ?? []);
+  const [metric, setMetric] = useState<Metric>("posts");
+  const metricRef = useRef<Metric>("posts");
   const [loading, setLoading] = useState(!kept); // only for initial load
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(false);
@@ -267,7 +285,7 @@ const LeaderboardScreen = () => {
             ? await getAffiliateLinkViewsLeaderboard(nextPeriod)
             : await getAffiliateLeaderboard(nextPeriod);
         } else {
-          const res = await getLeaderboard({ sort, period: nextPeriod, force });
+          const res = await getLeaderboard({ sort, period: nextPeriod, force, metric: metricRef.current });
           if (!res.success || !res.data?.result?.byWalletBalance) {
             throw new Error(res.error || "leaderboard-unavailable");
           }
@@ -275,9 +293,9 @@ const LeaderboardScreen = () => {
         }
         if (seq !== requestSeq.current) return;
         // The OG board ranks on the same referral count as the affiliates one.
-        const ranked = applyLeaderboardRules(entries, { sort, period: nextPeriod });
+        const ranked = sort === "likes" ? entries : applyLeaderboardRules(entries, { sort, period: nextPeriod });
         // Update data and filters together to prevent flash
-        setData(ranked.map(toRow));
+        setData(ranked.map(row => sort === "likes" ? { ...row, ...toRow(row) } : toRow(row)));
         setSortCategory(sort);
         setPeriod(nextPeriod);
         setError(false);
@@ -423,6 +441,7 @@ const LeaderboardScreen = () => {
       ? data.filter(
           (row) =>
             row.username.toLowerCase().includes(q) ||
+            row.title?.toLowerCase().includes(q) ||
             row.displayName.toLowerCase().includes(q) ||
             row.account.toLowerCase().includes(q)
         )
@@ -438,10 +457,44 @@ const LeaderboardScreen = () => {
     [showUserProfile]
   );
 
-  const keyExtractor = useCallback((item: LBRow) => item.account, []);
+  const keyExtractor = useCallback((item: LBRow & AudienceFields) => item.streamId || item.account, []);
+  const chooseMetric = useCallback((next: Metric) => {
+    if (metricRef.current === next && !error) return;
+    metricRef.current = next;
+    setMetric(next);
+    setSearchQuery("");
+    setSortDirection("desc");
+    setError(false);
+    setSwitching(true);
+    loadData("likes", pendingPeriodRef.current);
+  }, [error, loadData]);
+  const wallet = authUser?.walletAddress || authUser?.address;
+  const position = wallet && sortCategory === "likes" && !switching && !error
+    ? personal(data.filter(row => row.account.toLowerCase() === wallet.toLowerCase()), metric) : "";
 
-  const renderItem: ListRenderItem<LBRow> = useCallback(
-    ({ item }) => (
+  const renderItem: ListRenderItem<LBRow & AudienceFields> = useCallback(
+    ({ item }) => sortCategory === "likes" ? (
+      <TouchableOpacity style={{height: ROW_HEIGHT}} className="flex-row items-center px-4"
+        onPress={() => {
+          if (item.streamId && item.tokenId != null) {
+            void Linking.openURL("https://riftn.com/app/post/" + item.tokenId).catch(() => handlePressRow(item.username));
+          } else handlePressRow(item.username);
+        }}>
+        <Text className="w-10 text-theme-neutrals-400">{item.rank}</Text>
+        {!!(item.thumbnail || item.avatarUrl) && <Image source={{uri: item.thumbnail || item.avatarUrl}}
+          style={{width: item.thumbnail ? 56 : 38, height: 38, borderRadius: item.thumbnail ? 8 : 19, marginRight: 10}} />}
+        <View className="flex-1 mr-2">
+          <Text numberOfLines={1} className="font-semibold text-theme-neutrals-50">{item.title || item.displayName || item.account}</Text>
+          <Text numberOfLines={1} className="text-xs text-theme-neutrals-400">{item.detail || (item.username ? "@" + item.username : item.account)}</Text>
+        </View>
+        <View className="items-end">
+          <Text className="font-semibold text-theme-neutrals-50">{scoreText(metric, item.score ?? 0)}</Text>
+          {item.movement != null && <Text style={{color: item.movement > 0 ? "#10b981" : item.movement < 0 ? "#ef4444" : "#888"}}>
+            {item.movement > 0 ? "↑ " + item.movement : item.movement < 0 ? "↓ " + -item.movement : "—"}
+          </Text>}
+        </View>
+      </TouchableOpacity>
+    ) : (
       <LeaderboardRowItem
         item={item}
         sort={sortCategory}
@@ -449,7 +502,7 @@ const LeaderboardScreen = () => {
         onPress={handlePressRow}
       />
     ),
-    [sortCategory, period, handlePressRow]
+    [sortCategory, period, handlePressRow, metric]
   );
 
   const getItemLayout = useCallback(
@@ -478,6 +531,9 @@ const LeaderboardScreen = () => {
   const renderListHeader = useCallback(
     () => (
       <ListHeaderContent
+        metric={metric}
+        chooseMetric={chooseMetric}
+        position={position}
         sortCategory={selectedPill}
         onCategoryChange={handleCategoryChange}
         period={selectedPeriod}
@@ -496,6 +552,7 @@ const LeaderboardScreen = () => {
       />
     ),
     [
+      metric, chooseMetric, position,
       affiliateMetric,
       handleAffiliateMetricChange,
       selectedPill,
