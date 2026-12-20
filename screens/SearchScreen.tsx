@@ -1001,23 +1001,40 @@ const SearchScreen: React.FC = () => {
       }
 
       // "all" or a content tab — horizontal accounts carousel + content list
+      const refreshControl = (
+        <DeHubRefreshControl
+          refreshing={refreshing}
+          onRefresh={handleRefresh}
+          tintColor="#fff"
+          progressViewOffset={headerHeight}
+        />
+      );
+
+      const renderEmptyState = () => (
+        <View
+          className="flex-1 items-center justify-center px-6"
+          style={{ paddingTop: headerHeight }}
+        >
+          <Icon name="Search" size={48} color="#6B7280" />
+          <Text className="text-theme-neutrals-300 font-semibold text-base mt-4">
+            {t("explorePage.noResults")}
+          </Text>
+          <Text className="text-theme-neutrals-500 text-sm text-center mt-2">
+            {t("search.tryDifferentKeywords")}
+          </Text>
+        </View>
+      );
+
       const showRift = DIGITAL_PURCHASES_ENABLED && activeTab === "all" && isDhbListingQuery(searchQuery);
       const isEmpty = !showRift && visibleContent.length === 0 && accounts.length === 0;
 
       if (isEmpty) {
         return (
-          <View
-            className="flex-1 items-center justify-center px-6"
-            style={{ paddingTop: headerHeight }}
-          >
-            <Icon name="Search" size={48} color="#6B7280" />
-            <Text className="text-theme-neutrals-300 font-semibold text-base mt-4">
-              {t("explorePage.noResults")}
-            </Text>
-            <Text className="text-theme-neutrals-500 text-sm text-center mt-2">
-              {t("search.tryDifferentKeywords")}
-            </Text>
-          </View>
+          activeTab === "videos" ? (
+            <ScrollView contentContainerStyle={{ flexGrow: 1 }} refreshControl={refreshControl}>
+              {renderEmptyState()}
+            </ScrollView>
+          ) : renderEmptyState()
         );
       }
 
@@ -1049,14 +1066,7 @@ const SearchScreen: React.FC = () => {
           onScroll={scrollHandler}
           scrollEventThrottle={16}
           scrollIndicatorInsets={{ top: headerHeight }}
-          refreshControl={
-            <DeHubRefreshControl
-              refreshing={refreshing}
-              onRefresh={handleRefresh}
-              tintColor="#fff"
-              progressViewOffset={headerHeight}
-            />
-          }
+          refreshControl={refreshControl}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingHorizontal: 0, paddingTop: headerHeight + 8, paddingBottom: insets.bottom + 80 }}
         />
