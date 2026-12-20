@@ -174,6 +174,7 @@ export default function BuyTokensSheet({ open, onClose }: { open: boolean; onClo
               <Text style={{ color: muted }}>{t("tokenPacks.payWith", { defaultValue: "Pay with" })}</Text>
               <Text style={{ color: "#fff", fontWeight: "600" }}>{TOKEN_STORE === "apple" ? "App Store" : "Google Play"}</Text>
             </View>
+            <Text style={{ color: muted, fontSize: 13 }}>{t("tokenStore.cardEligibility", { defaultValue: "Check your store’s payment settings to see if your debit or credit card is accepted." })}</Text>
             <View className="flex-row items-center justify-between">
               <Text style={{ color: "#fff", fontSize: 18, fontWeight: "600" }}>{t("tokenPacks.total", { defaultValue: "Total" })}</Text>
               <Text accessibilityLiveRegion="polite" style={{ color: "#fff", fontSize: 24, fontWeight: "700" }}>{prices.data?.[selected.productId]}</Text>
