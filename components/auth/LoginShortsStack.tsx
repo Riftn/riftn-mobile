@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Easing, Image, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Animated, Easing, Image, StyleSheet, View, useWindowDimensions } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import MaskedView from "@react-native-masked-view/masked-view";
 import { VideoView, useVideoPlayer } from "expo-video";
@@ -7,12 +7,14 @@ import { shareAudioWhenSilent } from "../../libs/videoAudioMixing";
 import { useTranslation } from "react-i18next";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useSilenceOnRelease } from "../../hooks/useSilenceOnRelease";
-import { useReducedMotion } from "react-native-reanimated";
+import Reanimated, {
+  runOnJS, useAnimatedReaction, useAnimatedStyle, useFrameCallback, useReducedMotion, useSharedValue,
+} from "react-native-reanimated";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { loginClipLanes } from "../../libs/login-clip-lanes";
+import { loginClipLanes, loginTileRange } from "../../libs/login-clip-lanes";
 import { steadyHeight } from "../../libs/steady-height";
-import { useLoginLook } from "../../libs/login-look";
+import { useAppForeground } from "../../libs/visualActivity";
 import LoginSign from "./LoginSign";
 import { LOGIN_CLIPS as CLIPS } from "./login-clip-assets";
 
@@ -25,23 +27,21 @@ import { LOGIN_CLIPS as CLIPS } from "./login-clip-assets";
  * so the sign-in screen never waits on the
  * network and can never show a feed post.
  *
- * Colours: the tiles sit in KeepDarkScope and are written in their final
- * colours; the headline is written dark (white) and System Light flips it to
- * ink like every other screen.
+ * Keep the tile and wordmark colours in their final tones.
  */
 type ClipName = keyof typeof CLIPS;
 
 const GAP = 8;
 const SIDE = 10;
-/** One trip through a lane's four clips, as on web. */
-const LOOP_MS = 32000;
+/** Match web's eight seconds per tile, even with shorter tablet lanes. */
+const TILE_MS = 8000;
 
 /**
  * Mounted only once its tile has come into view, so opening the screen builds
  * no players at all and the first few start a frame later. Fades in on its
  * first decoded frame instead of popping in over the empty tile.
  */
-function Clip({ name, playing }: { name: ClipName; playing: boolean }) {
+function Clip({ name }: { name: ClipName }) {
   const player = useVideoPlayer(CLIPS[name].video, (p) => {
     shareAudioWhenSilent(p);
     p.muted = true;
@@ -49,11 +49,10 @@ function Clip({ name, playing }: { name: ClipName; playing: boolean }) {
   });
   useSilenceOnRelease(player);
   const opacity = useRef(new Animated.Value(0)).current;
-  const fadeIn = () => Animated.timing(opacity, { toValue: 1, duration: 450, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+  const fadeIn = () => Animated.timing(opacity, { toValue: 1, duration: 280, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
   useEffect(() => {
-    if (playing) player.play();
-    else player.pause();
-  }, [player, playing]);
+    player.play();
+  }, [player]);
   // The tile's still sits underneath; the clip fades in over it once its first frame is drawn.
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { opacity }]}>
@@ -72,14 +71,7 @@ function Clip({ name, playing }: { name: ClipName; playing: boolean }) {
   );
 }
 
-/**
- * A lane is its four clips plus the first two again, so the jump from the end
- * back to the start lands on the same picture. Only tiles inside the window
- * play, so at most three decode per lane.
- *
- * Reduce Motion only stops the drift: the clips in view still play. It used to
- * swap every clip for its still frame, which read as a broken login.
- */
+/** Duplicate just enough of each column to fill the viewport across the seam. */
 function Lane({ clips, down, tileW, height, still, line, armed }: {
   clips: ClipName[];
   down?: boolean;
@@ -94,55 +86,47 @@ function Lane({ clips, down, tileW, height, still, line, armed }: {
   const span = step * clips.length;
   // Lane B starts part-way down a tile, like web's -40% offset.
   const offset = down ? -tileW * 0.4 : 0;
-  const tiles = [...clips, ...clips.slice(0, 2)];
-
-  // Which tiles overlap the window when the loop is at `value` (0..1).
-  const visibleAt = (value: number) => {
-    const y = (down ? span * (1 - value) : span * value) - offset;
-    return tiles.map((_, i) => i * step + tileH > y && i * step < y + height);
-  };
-  const t = useRef(new Animated.Value(0)).current;
-  const [visible, setVisible] = useState<boolean[]>(() => visibleAt(0));
-  // Tiles that have been on screen keep their player, so a clip drifting back
-  // in does not reload; tiles never seen never build one.
-  const [seen, setSeen] = useState<boolean[]>(() => visibleAt(0));
+  const tail = Math.ceil((height - offset) / step);
+  const tiles = [...clips, ...Array.from({ length: tail }, (_, i) => clips[i % clips.length])];
+  const progress = useSharedValue(0);
+  const duration = TILE_MS * clips.length;
+  // Resume from the same frame when a keyboard, sheet or app switch interrupts playback.
+  const clock = useFrameCallback(({ timeSincePreviousFrame }) => {
+    if (timeSincePreviousFrame && duration > 0) {
+      progress.value = (progress.value + Math.min(timeSincePreviousFrame, 64) / duration) % 1;
+    }
+  }, false);
   useEffect(() => {
-    setSeen((prev) => (visible.some((v, i) => v && !prev[i]) ? prev.map((p, i) => p || visible[i]) : prev));
-  }, [visible]);
+    clock.setActive(!still);
+    return () => clock.setActive(false);
+  }, [clock, still]);
 
-  useEffect(() => {
-    if (still) return;
-    const anim = Animated.loop(
-      Animated.timing(t, { toValue: 1, duration: LOOP_MS, easing: Easing.linear, useNativeDriver: true }),
-    );
-    anim.start();
-    const id = t.addListener(({ value }) => {
-      const next = visibleAt(value);
-      setVisible((prev) => (prev.every((v, i) => v === next[i]) ? prev : next));
-    });
-    return () => {
-      anim.stop();
-      t.removeListener(id);
-    };
-    // visibleAt only reads the values listed here.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [t, still, down, span, step, tileH, height, offset, clips]);
+  const motion = useAnimatedStyle(() => ({
+    transform: [{ translateY: offset - span * (down ? 1 - progress.value : progress.value) }],
+  }));
 
-  const translateY = t.interpolate({
-    inputRange: [0, 1],
-    outputRange: down ? [offset - span, offset] : [offset, offset - span],
-  });
+  // Keep the frame loop on the UI thread. Only cross to JS at a tile boundary.
+  const [range, setRange] = useState({ first: 0, end: 0 });
+  useAnimatedReaction(
+    () => {
+      const y = span * (down ? 1 - progress.value : progress.value) - offset;
+      return loginTileRange(y, height, step, GAP);
+    },
+    (next, prev) => {
+      if (next.first !== prev?.first || next.end !== prev?.end) runOnJS(setRange)(next);
+    },
+  );
 
   return (
-    <Animated.View style={{ width: tileW, gap: GAP, transform: [{ translateY }] }}>
+    <Reanimated.View style={[{ width: tileW, gap: GAP }, motion]}>
       {tiles.map((name, i) => (
-        <View key={i} style={[styles.tile, { width: tileW, height: tileH, borderColor: line }]}>
+        <View key={`${name}-${i}`} style={[styles.tile, { width: tileW, height: tileH, borderColor: line }]}>
           {/* The still is there from the first frame, before the clip is built. */}
           <Image source={CLIPS[name].poster} style={StyleSheet.absoluteFill} resizeMode="cover" />
-          {armed && seen[i] ? <Clip name={name} playing={visible[i]} /> : null}
+          {armed && !still && i >= range.first && i < range.end ? <Clip name={name} /> : null}
         </View>
       ))}
-    </Animated.View>
+    </Reanimated.View>
   );
 }
 
@@ -154,10 +138,11 @@ export interface LoginStackHeadline {
 
 const HEADLINE_OVERLAP = -32;
 
-export default function LoginShortsStack({ viewportHeight, reservedHeight = 360, headline }: { viewportHeight?: number; reservedHeight?: number; headline?: LoginStackHeadline }) {
+export default function LoginShortsStack({ active = true, viewportHeight, reservedHeight = 360, headline }: { active?: boolean; viewportHeight?: number; reservedHeight?: number; headline?: LoginStackHeadline }) {
   const { t } = useTranslation();
   const { theme, isLight } = useAppTheme();
-  const still = !!useReducedMotion();
+  const foreground = useAppForeground();
+  const still = useReducedMotion() || !active || !foreground;
   const [lanes] = useState(() => loginClipLanes(Object.keys(CLIPS) as ClipName[]));
   const { width, height: screenH } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -170,7 +155,6 @@ export default function LoginShortsStack({ viewportHeight, reservedHeight = 360,
     return () => { cancelAnimationFrame(first); cancelAnimationFrame(second); };
   }, []);
 
-  const look = useLoginLook();
   const headlineText = `${headline?.top ?? t("loginStack.headlineTop", "You will own everything")}\n${headline?.accent ?? t("loginStack.headlineAccent", "and be happy.")}`;
   const line = isLight ? "rgba(11,11,13,0.08)" : theme === "osaka" ? "rgba(80,200,255,0.4)" : "rgba(255,255,255,0.10)";
 
@@ -214,7 +198,7 @@ export default function LoginShortsStack({ viewportHeight, reservedHeight = 360,
         </MaskedView>
       </KeepDarkScope>
       <View style={styles.headline} onLayout={(e) => setSignH(steadyHeight(e.nativeEvent.layout.height))}>
-        <LoginSign look={look} text={headlineText} theme={theme} isLight={isLight} still={still} />
+        <LoginSign text={headlineText} theme={theme} isLight={isLight} />
       </View>
     </View>
   );
@@ -222,25 +206,8 @@ export default function LoginShortsStack({ viewportHeight, reservedHeight = 360,
 
 const styles = StyleSheet.create({
   root: { alignItems: "stretch" },
-  corner: { position: "absolute", left: -24, top: 0, width: 220, height: 170 },
   lanes: { flexDirection: "row", gap: GAP, overflow: "hidden" },
   tile: { borderRadius: 18, borderWidth: 1, overflow: "hidden", backgroundColor: "#111" },
-  ai: {
-    position: "absolute",
-    left: 8,
-    top: 8,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingVertical: 4,
-    paddingLeft: 6,
-    paddingRight: 8,
-    borderRadius: 999,
-    backgroundColor: "rgba(0,0,0,0.45)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.25)",
-  },
-  aiText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800", letterSpacing: 0.2 },
   // The headline is two lines (each fits on one), so the sign sits a line lower
   // than when the first line used to break in two.
   headline: { marginTop: HEADLINE_OVERLAP },

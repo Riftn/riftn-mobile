@@ -63,32 +63,35 @@ describe('hooks/useMentions', () => {
     expect(search).not.toHaveBeenCalled();
   });
 
-  it('shuts while deleting and comes back with the next character', async () => {
+  it('keeps searching a shortened mention until its last letter is removed', async () => {
     const { result } = setup();
     await edit(result, 'hi @alic');
     expect(result.current.showSuggestions).toBe(true);
     search.mockClear();
 
-    for (const next of ['hi @ali', 'hi @al', 'hi @a', 'hi @']) {
+    for (const next of ['hi @ali', 'hi @al', 'hi @a']) {
       await edit(result, next);
       expect(result.current.text).toBe(next);
-      expect(result.current.showSuggestions).toBe(false);
+      expect(result.current.showSuggestions).toBe(true);
+      expect(search).toHaveBeenLastCalledWith(next.slice(4));
     }
-    expect(search).not.toHaveBeenCalled();
 
+    await edit(result, 'hi @');
+    expect(result.current.showSuggestions).toBe(false);
     await edit(result, 'hi @b');
     expect(search).toHaveBeenCalledWith('b');
     expect(result.current.showSuggestions).toBe(true);
   });
 
-  it('drops a search that was still on its way when deleting started', async () => {
+  it('replaces a pending search with the shorter query', async () => {
     const { result } = setup();
     act(() => {
       result.current.handleChangeText('hi @al');
     });
     await edit(result, 'hi @a');
-    expect(search).not.toHaveBeenCalled();
-    expect(result.current.showSuggestions).toBe(false);
+    expect(search).toHaveBeenCalledTimes(1);
+    expect(search).toHaveBeenCalledWith('a');
+    expect(result.current.showSuggestions).toBe(true);
     expect(result.current.loading).toBe(false);
   });
 

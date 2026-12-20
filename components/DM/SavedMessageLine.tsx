@@ -9,6 +9,8 @@ import { isEncryptedContent } from '../../libs/dm-e2ee/crypto';
 import { decryptMessageInPlace } from '../../libs/dm-e2ee/keys';
 import type { DmMessage, DmUser } from '../../services/dm/dm.types';
 import type { SavedMessage } from '../../services/dm/saved-messages';
+import DehubLinkCard from '../common/DehubLinkCard';
+import { findDehubLink, stripDehubLinkMatches } from '../../libs/dehub-links';
 import { personName } from "../../libs/person-name";
 
 const MUTED = '#A1A1AA';
@@ -60,10 +62,10 @@ function VideoTile({ poster, round = 8 }: { poster?: string; round?: number }) {
 }
 
 /** What a saved line holds, drawn like its chat bubble (photos, video, voice, file, text). */
-function LineBody({ message }: { message: DmMessage }) {
+function LineBody({ message, onLongPress }: { message: DmMessage; onLongPress: () => void }) {
   const { t } = useTranslation();
   const media = message.mediaUrls || [];
-  const text = message.content?.trim();
+  let text = message.content?.trim();
   let body: React.ReactNode = null;
   if (message.undecryptable) {
     body = <Note icon="Lock" text={t('savedFolders.encrypted', { defaultValue: 'Encrypted message. Open the chat to read it' })} />;
@@ -98,6 +100,12 @@ function LineBody({ message }: { message: DmMessage }) {
         })}
       </View>
     );
+  } else if (text && !media.length && (message.msgType ?? 'msg') === 'msg') {
+    const link = findDehubLink(text);
+    if (link?.kind === 'post') {
+      body = <DehubLinkCard link={link} isMine={message.author === 'me'} inBubble onLongPress={onLongPress} />;
+      text = stripDehubLinkMatches(text, [link]).trim();
+    }
   }
   return <>
     {body}
@@ -159,7 +167,7 @@ export default function SavedMessageLine({ item, pinned = false, onMenu }: {
             ? { borderBottomRightRadius: 4, backgroundColor: 'rgba(255,255,255,0.11)' }
             : { borderBottomLeftRadius: 4, borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' }),
         }}>
-          {message ? <LineBody message={message} /> : <View style={{ width: 96, height: 16, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.1)' }} />}
+          {message ? <LineBody message={message} onLongPress={openMenu} /> : <View style={{ width: 96, height: 16, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.1)' }} />}
         </View>
       </View>
       {actions}

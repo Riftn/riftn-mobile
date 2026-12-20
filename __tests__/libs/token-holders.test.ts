@@ -5,6 +5,7 @@ jest.mock("../../libs/dao-treasury", () => ({
 jest.mock("../../config/web3.constants", () => ({ STREAM_COLLECTION_CONTRACT_ADDRESSES: { 8453: "0xcontract" } }));
 
 import { rpc } from "../../libs/dao-treasury";
+import { fractionOwnership } from "../../libs/fractionOwnership";
 import { getTokenHolders } from "../../libs/token-holders";
 
 const word = (n: bigint | number) => BigInt(n).toString(16).padStart(64, "0");
@@ -67,5 +68,30 @@ describe("batch sends", () => {
       return `0x${word(0)}`;
     });
     expect(await getTokenHolders(42)).toEqual([{ address: B, balance: 300, percentage: 30 }]);
+  });
+});
+
+const ownership = (supply: number, ...balances: number[]) =>
+  fractionOwnership(balances.map((balance, i) => ({ address: String(i), balance, percentage: 99 })), supply);
+
+describe("fractionOwnership", () => {
+  it("uses the unavailable state when balances exceed supply", () => {
+    expect(ownership(1000, 700, 400)).toEqual({ holders: [], coverage: 0 });
+    expect(ownership(10, 11).holders).toEqual([]);
+  });
+
+  it("keeps partial balances and uses the edition supply for each share", () => {
+    expect(ownership(10, 6, 1)).toEqual({
+      holders: [
+        { address: "0", balance: 6, percentage: 60 },
+        { address: "1", balance: 1, percentage: 10 },
+      ],
+      coverage: 70,
+    });
+  });
+
+  it("keeps rounded shares within the total", () => {
+    expect(ownership(1000, 505, 495).holders.map(h => h.percentage)).toEqual([50.5, 49.5]);
+    expect(ownership(6, 1, 1, 1, 1, 1, 1).holders.reduce((sum, h) => sum + h.percentage, 0)).toBeCloseTo(100);
   });
 });

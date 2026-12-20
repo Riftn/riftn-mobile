@@ -29,6 +29,34 @@ const restCalls = (base: jest.Mock) => base.mock.calls.filter(([u]) => String(u)
 describe('wallet session fetch', () => {
   beforeEach(() => jest.resetModules());
 
+  it('lets a call ring with the signed insert session while refresh stalls', async () => {
+    jest.useFakeTimers();
+    try {
+      const storage = require('@react-native-async-storage/async-storage');
+      storage.getItem.mockResolvedValueOnce(JSON.stringify({
+        [WALLET]: { token: 'signed', expiresAt: Date.now() + 600_000 },
+      }));
+      const { createWalletSessionFetch, ensureWalletSession } = require('../../libs/wallet-session');
+      const base = jest.fn(async (input: RequestInfo | URL) => String(input).includes('/functions/v1/wallet-session')
+        ? new Promise<Response>(() => {}) : new Response());
+      const request = createWalletSessionFetch(base);
+      await request(REST.replace('ai_conversations', 'call_sessions'), {
+        method: 'POST', headers: { 'x-wallet-address': WALLET },
+      });
+      const ring = jest.fn();
+      void ensureWalletSession(WALLET, { preferCached: true }).then(ring);
+      await jest.advanceTimersByTimeAsync(0);
+      expect(ring).toHaveBeenCalledWith(expect.objectContaining({ token: 'signed' }));
+      jest.setSystemTime(Date.now() + 570_000);
+      const expiring = ensureWalletSession(WALLET, { preferCached: true });
+      await jest.advanceTimersByTimeAsync(8000);
+      await expect(expiring).resolves.toBeNull();
+      expect(ring).toHaveBeenCalledTimes(1);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('does not leak signed sessions to a hostname that extends the project URL', async () => {
     const { createWalletSessionFetch } = require('../../libs/wallet-session');
     const base = makeBase({ wallet: WALLET, token: 'signed', expiresAt: new Date(Date.now() + 12 * 3600e3).toISOString() });

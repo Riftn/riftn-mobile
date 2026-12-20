@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { runInNewContext } from 'vm';
 import ts from 'typescript';
+import { isAudioPostItem } from '../../services/feed.unified.service';
 import { shortsBatchIndex } from '../../libs/shortsRotation';
 
 // The feed module cannot be imported here: @shopify/flash-list throws at import
@@ -29,7 +30,7 @@ function run(code: string, context: Record<string, unknown>): any {
 const resolveContentType = run(
   slice(card, 'export function resolveContentType', 'interface FeedCardProps').replace(/^export /, '') +
     '\nresolveContentType',
-  {},
+  { isAudioPostItem },
 );
 
 function moduleScope() {
@@ -77,6 +78,17 @@ describe('home feed on FlashList: module scope', () => {
     expect(feedRowKey({ tokenId: 42, __boosted: true, __listKey: 'boost-42-b1' })).toBe('boost-42-b1');
   });
 
+  it('keeps the video cell when a fraction mint refresh omits the post type', () => {
+    const { feedRowType } = moduleScope();
+    const post = { tokenId: 42, status: 'signed', postType: 'video', videoUrl: 'videos/42.mp4', imageUrl: 'cover.jpg' };
+    const minted = { ...post, status: 'minted', supply: 1000, postType: null };
+    expect(feedRowType(post)).toBe('video');
+    expect(feedRowType(minted)).toBe('video');
+    expect(feedRowType({ ...minted, videoUrl: undefined, videoExt: 'mp4' })).toBe('video');
+    expect(feedRowType({ ...minted, videoUrl: undefined })).toBe('image');
+    expect(feedRowType({ ...minted, postType: 'feed-images' })).toBe('image');
+  });
+
   it('reuses a cell only for a row of the same shape', () => {
     const { feedRowType, HEADER_ROW, SUGGESTED_ROW } = moduleScope();
     expect(feedRowType(HEADER_ROW)).toBe('header');
@@ -86,6 +98,7 @@ describe('home feed on FlashList: module scope', () => {
     expect(feedRowType({ postType: 'short', __listKey: 'k' })).toBe('video');
     expect(feedRowType({ postType: 'live', __listKey: 'k' })).toBe('live');
     expect(feedRowType({ postType: 'feed-audio', audioUrl: 'a.mp3', __listKey: 'k' })).toBe('audio');
+    expect(feedRowType({ postType: 'audio', videoDuration: 60, videoUrl: 'a.mp3', __listKey: 'k' })).toBe('audio');
     expect(feedRowType({ postType: 'feed-images', imageUrls: ['a', 'b'], __listKey: 'k' })).toBe('gallery');
     expect(feedRowType({ postType: 'feed-images', imageUrls: ['a'], __listKey: 'k' })).toBe('image');
     expect(feedRowType({ postType: 'feed-images', thumbnailUrl: 't', __listKey: 'k' })).toBe('image');

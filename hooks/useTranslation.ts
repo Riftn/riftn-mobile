@@ -197,6 +197,7 @@ export function useTranslation(
             const result = await translateText(text, targetLang, source, {
               isPublic,
               ...(isChat && { isChat: true, manualChat: !silent }),
+              ...(!isChat && !silent && { retryUntranslated: true }),
             });
             return [key, result] as const;
           }),

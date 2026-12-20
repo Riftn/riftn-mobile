@@ -37,7 +37,7 @@ function sameList(a: MentionUser[], b: MentionUser[]): boolean {
  * Features:
  * - Detects `@query` at cursor → names the phone already knows at once,
  *   then the server's answer when it lands
- * - Stays shut inside an email address and while deleting
+ * - Stays shut inside an email address and when deleting outside an active query
  * - Also finds public communities and our pages, which insert their
  *   riftn.com link (a card once sent) instead of `@username `
  * - Inserts `@username ` on selection
@@ -137,11 +137,13 @@ export function useMentions(
       // Somebody is writing: have their own people ready before the @.
       if (newText) warmMentionPeople();
 
-      // ── Deleting ──
-      // Backspace never opens the list, and shuts it if it was open, so
-      // nothing appears or jumps under the thumb mid-delete. It comes back
-      // with the next character typed.
-      if (newText.length < oldText.length) {
+      const cursor = caretFromEdit(oldText, newText, selectionRef.current);
+      const q = extractQuery(newText, cursor);
+      const start = q == null ? -1 : cursor - q.length - 1;
+
+      // Backspace can shorten the active query, but shouldn't open a new one.
+      const shortening = q && start === queryStartRef.current && q.length < queryRef.current.length;
+      if (newText.length < oldText.length && !shortening) {
         queryStartRef.current = -1;
         queryRef.current = "";
         setShowSuggestions(false);
@@ -151,12 +153,8 @@ export function useMentions(
         return;
       }
 
-      // ── Mention query detection ──
-      const cursor = caretFromEdit(oldText, newText, selectionRef.current);
-      const q = extractQuery(newText, cursor);
-
       const local = q != null ? poolMatches(poolRef.current, q) : [];
-      queryStartRef.current = q == null ? -1 : cursor - q.length - 1;
+      queryStartRef.current = start;
       if (q != null) {
         const opening = queryRef.current === "";
         queryRef.current = q;

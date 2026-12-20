@@ -11,7 +11,6 @@ jest.mock('react-native', () => ({
 }));
 let mockTheme: any;
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => mockTheme }));
-jest.mock('../../theme/colors', () => ({ MINIMAL_HAIRLINE: 'rgba(255,255,255,0.22)' }));
 jest.mock('../../theme/skins', () => ({ GRAIN: 1, glassTint: (colour: string, alpha: number) => `${colour}:${alpha}` }));
 jest.mock('../../components/ui/ChromeSurface', () => (props: any) => require('react').createElement('ChromeSurface', props));
 jest.mock('../../components/ui/FrostedPill', () => (props: any) => require('react').createElement('FrostedPill', props));
@@ -101,4 +100,13 @@ it('keeps the fill square when the theme rim is square', () => {
   const views = tree.root.findAllByType('View' as any).map(view => flatten(view.props.style));
   expect(tree.root.findByType('FrostedPill' as any).props.borderRadius).toBe(0);
   expect(views[0].borderRadius).toBe(0);
+});
+
+it('keeps the Requests header white after the Scroller Light colour pass', () => {
+  const { toneColor } = require('../../libs/jsx/tone');
+  mockTheme.theme = 'scroller';
+  mockTheme.isLight = true;
+  act(() => { tree = create(<NavPillSurface borderRadius={16} />); });
+  const fill = flatten(tree.root.findByType('View' as any).props.style).backgroundColor;
+  expect(toneColor(fill, true)).toBe('hsla(0,0%,100%,1)');
 });

@@ -10,7 +10,7 @@
  */
 import React, { memo, useState } from "react";
 import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
-import Svg, { Circle, Path, Rect } from "react-native-svg";
+import Svg, { Circle, Ellipse, G, Path, Rect } from "react-native-svg";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
 import { christmasDecorShown } from "../../libs/christmasDecor";
@@ -21,9 +21,9 @@ export function useChristmasDecor(): boolean {
 }
 
 type Palette = {
-  red: string; fold: string; ribbonEdge: string; knot: string;
+  red: string; fold: string;
   trim: string; trimOpacity: number; edge: string;
-  wire: string; bulbs: readonly [string, string, string, string];
+  wire: string; bulbs: readonly [string, string, string];
 };
 
 const MONO_THEMES = new Set(["minimal", "scroller", "hacker", "war"]);
@@ -33,23 +33,23 @@ function usePalette(ink: string): Palette {
   const { theme, isLight } = useAppTheme();
   if (MONO_THEMES.has(theme)) {
     return {
-      red: ink, fold: "transparent", ribbonEdge: "transparent", knot: ink,
+      red: ink, fold: ink,
       trim: ink, trimOpacity: 0.55, edge: "transparent",
-      wire: ink, bulbs: [ink, ink, ink, ink],
+      wire: ink, bulbs: [ink, ink, ink],
     };
   }
   return {
-    red: "hsla(355, 75%, 48%, 1)",
-    fold: "hsla(355, 80%, 36%, 1)",
-    ribbonEdge: "hsla(357, 85%, 26%, 1)",
-    knot: "hsla(355, 80%, 36%, 1)",
+    red: "hsla(353, 88%, 59%, 1)",
+    fold: "hsla(348, 78%, 41%, 1)",
     trim: "hsla(0, 0%, 100%, 1)",
     trimOpacity: 1,
     edge: isLight ? "hsla(0, 0%, 0%, 0.38)" : "hsla(0, 0%, 0%, 0.2)",
-    wire: isLight ? "hsla(132, 53%, 35%, 1)" : "hsla(138, 45%, 34%, 1)",
+    wire: isLight ? "hsla(153, 30%, 30%, 1)" : theme === "winter" ? "hsla(205, 46%, 72%, 1)" : "hsla(96, 25%, 73%, 1)",
     bulbs: isLight
-      ? ["hsla(41, 100%, 39%, 1)", "hsla(339, 67%, 52%, 1)", "hsla(132, 54%, 40%, 1)", "hsla(208, 77%, 47%, 1)"]
-      : ["hsla(44, 100%, 67%, 1)", "hsla(0, 100%, 68%, 1)", "hsla(133, 100%, 75%, 1)", "hsla(205, 100%, 74%, 1)"],
+      ? ["hsla(35, 100%, 35%, 1)", "hsla(346, 75%, 44%, 1)", "hsla(166, 100%, 26%, 1)"]
+      : theme === "winter"
+        ? ["hsla(42, 100%, 76%, 1)", "hsla(203, 100%, 82%, 1)", "hsla(202, 100%, 98%, 1)"]
+        : ["hsla(42, 100%, 76%, 1)", "hsla(353, 100%, 70%, 1)", "hsla(159, 71%, 64%, 1)"],
   };
 }
 
@@ -61,46 +61,58 @@ export const XmasHat = memo(function XmasHat({ box, ink = "hsla(0, 0%, 100%, 1)"
   const p = usePalette(ink);
   return (
     <View pointerEvents="none" style={{
-      position: "absolute", left: box * 0.3, top: -box * 0.22, width: box * 0.72, height: box * 0.54,
-      transform: [{ rotate: "15deg" }],
+      position: "absolute", left: box * 0.27, top: -box * 0.22, width: box * 0.72, height: box * 0.54,
+      transform: [{ rotate: "10deg" }],
     }}>
       <Svg width="100%" height="100%" viewBox="0 0 32 24">
-        <Path d="M3 20Q8 4 20 3Q28 3 29 13L26 14Q24 8 19 9Q14 11 13 20Z" fill={p.red} />
-        <Path d="M3 20Q8 4 20 3" fill="none" stroke={p.fold} strokeWidth={1.2} />
-        <Rect x={1} y={17.5} width={17} height={5.5} rx={2.75} fill={p.trim} fillOpacity={p.trimOpacity} stroke={p.edge} strokeWidth={0.8} />
-        <Circle cx={27.5} cy={15} r={3.2} fill={p.trim} fillOpacity={p.trimOpacity} stroke={p.edge} strokeWidth={0.8} />
+        <Path fill={p.red} d="M2 19C4 8 10 1 19 1C26 1 29 7 29 14L26 15Q24 10 19 9L21 18Z" />
+        <Path fill={p.fold} fillOpacity={0.8} d="M10 18Q18 15 18 7Q25 7 28 14L26 15Q24 11 20 10L21 18Z" />
+        <Path fill={p.trim} fillOpacity={0.45} d="M6 13Q10 3 19 3Q12 5 6 13Z" />
+        <Path fill={p.trim} fillOpacity={p.trimOpacity} stroke={p.edge} d="M1 19Q1 17 4 16Q12 14 21 16Q24 17 23 21Q22 23 19 22Q12 21 4 23Q1 23 1 19Z" strokeWidth="1" />
+        <Circle fill={p.trim} fillOpacity={p.trimOpacity} stroke={p.edge} cx="27.5" cy="15" r="3.9" strokeWidth="1" />
       </Svg>
     </View>
   );
 });
 
-const SWAG = 24;
+// Fit a whole number of arcs on either side of the bow, even on tablets.
+const pendants = [0, 1, 2, 2, 1, 0] as const;
 
-/** A string of lights across `width`: one swag and bulb every 24pt. */
-function XmasLights({ width, palette }: { width: number; palette: Palette }) {
-  const count = Math.max(1, Math.floor(width / SWAG));
+function XmasLights({ width, palette: p }: { width: number; palette: Palette }) {
+  const count = 2 * Math.max(1, Math.round(width / 240));
   const span = width / count;
-  let wire = "M0 1.5";
-  for (let i = 0; i < count; i++) wire += `Q${(i + 0.5) * span} 7 ${(i + 1) * span} 1.5`;
+  const perArc = Math.max(1, Math.round(span / 20));
   return (
-    <Svg width={width} height={10}>
-      <Path d={wire} fill="none" stroke={palette.wire} strokeWidth={1} strokeOpacity={0.8} />
-      {Array.from({ length: count }, (_, i) => (
-        <Circle key={i} cx={(i + 0.5) * span} cy={6.3} r={2} fill={palette.bulbs[i % 4]} />
+    <Svg width={width} height={12}>
+      {Array.from({ length: count }, (_, arc) => (
+        <G key={arc} transform={`translate(${span * arc} 0)`}>
+          <Path d={`M0 1Q${span / 2} 7 ${span} 1`} fill="none" stroke={p.wire} strokeOpacity={0.55} />
+          {Array.from({ length: perArc }, (_, i) => {
+            const t = (i + 0.5) / perArc;
+            const color = p.bulbs[pendants[Math.floor(t * pendants.length)]];
+            return (
+              <G key={i} transform={`translate(${span * t} ${1 + 12 * t * (1 - t)}) rotate(${(0.5 - t) * 32})`}>
+                <Circle cy={3.5} r={5} fill={color} fillOpacity={0.11} />
+                <Circle cy={3.5} r={3.3} fill={color} fillOpacity={0.22} />
+                <Path d="M0 0V2" stroke={p.wire} strokeWidth={2} strokeOpacity={0.55} />
+                <Ellipse cy={3.5} rx={1.85} ry={2.55} fill={color} />
+                <Path d="M-.6 2.5V3.5" stroke={p.trim} strokeLinecap="round" />
+              </G>
+            );
+          })}
+        </G>
       ))}
     </Svg>
   );
 }
 
-/** Ribbon bow, flat so it reads on every theme. */
-function XmasBow({ width, palette }: { width: number; palette: Palette }) {
+function XmasBow({ width, palette: p }: { width: number; palette: Palette }) {
   return (
     <Svg width={width} height={width * 70 / 120} viewBox="0 0 120 70">
-      <Path d="M60 30C42 6 14 4 12 20C10 36 38 40 60 30Z" fill={palette.red} stroke={palette.ribbonEdge} strokeWidth={3} />
-      <Path d="M60 30C78 6 106 4 108 20C110 36 82 40 60 30Z" fill={palette.red} stroke={palette.ribbonEdge} strokeWidth={3} />
-      <Path d="M56 34L40 66L48 62L52 68L60 38Z" fill={palette.red} stroke={palette.ribbonEdge} strokeWidth={2.4} />
-      <Path d="M64 34L80 66L72 62L68 68L60 38Z" fill={palette.red} stroke={palette.ribbonEdge} strokeWidth={2.4} />
-      <Rect x={52} y={22} width={16} height={16} rx={5} fill={palette.knot} stroke={palette.ribbonEdge} strokeWidth={3} />
+      <Path fill={p.fold} fillOpacity={0.8} d="M55 29Q44 48 22 58L39 57L42 68L60 37L78 68L81 57L98 58Q76 48 65 29Z" />
+      <Path fill={p.red} fillRule="evenodd" d="M60 26C35 -2 5 -5 5 19S22 52 60 34C98 52 115 43 115 19S85 -2 60 26ZM49 29Q12 10 16 24Q19 37 49 29ZM71 29Q108 10 104 24Q101 37 71 29Z" />
+      <Path fill={p.trim} fillOpacity={0.45} d="M11 17Q18 -6 50 21Q21 5 11 17ZM109 17Q102 -6 70 21Q99 5 109 17Z" />
+      <Rect fill={p.bulbs[0]} stroke={p.fold} x="50" y="19" width="20" height="22" rx="7" strokeWidth="3" />
     </Svg>
   );
 }
@@ -117,11 +129,11 @@ export const XmasPillDecor = memo(function XmasPillDecor({ radius, ink, bow = "m
   const palette = usePalette(ink);
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
-  const inset = Math.max(12, radius);
+  const inset = Math.min(28, Math.max(12, radius));
   const bowWidth = bow === "sm" ? 20 : 26;
   return (
     <View pointerEvents="none" onLayout={onLayout} style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: "hidden" }]}>
-      {width > inset * 2 + SWAG ? (
+      {width > inset * 2 + 40 ? (
         <View style={{ position: "absolute", top: 1, left: inset }}>
           <XmasLights width={width - inset * 2} palette={palette} />
         </View>

@@ -38,12 +38,15 @@ type Props = {
  * The opaque backing keeps text hidden while that image loads. */
 export default memo(function MenuFrost({ kind, light, base, blurred }: Props) {
   const wallpaper = useBackdropFrost();
+  // Winter publishes a cover image after layout. Until then the shared
+  // snapshot can still belong to the previous WebView scene, or vice versa.
+  const matchesTheme = (kind === "winter") === (wallpaper?.fit === "cover");
   const wash = light ? "rgba(248,250,255,0.76)"
     : kind === "winter" ? "rgba(6,27,48,0.48)"
     : kind ? "rgba(9,12,22,0.54)" : "rgba(12,14,22,0.70)";
   return (
     <View pointerEvents="none" testID="menu-glass" style={[StyleSheet.absoluteFill, { backgroundColor: blurred ? "transparent" : base }]}>
-      {kind && wallpaper ? (
+      {kind && wallpaper && matchesTheme ? (
         <Image source={{ uri: wallpaper.uri }} fadeDuration={0} resizeMode="cover" style={StyleSheet.absoluteFill} />
       ) : null}
       <View style={[StyleSheet.absoluteFill, { backgroundColor: wash }]} />

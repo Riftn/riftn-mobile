@@ -1,6 +1,6 @@
 import React from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
-import ProfileGridTile from "../../components/Profile/ProfileGridTile";
+import ProfileGridTile, { gridTileKind } from "../../components/Profile/ProfileGridTile";
 import { FeedGridRow, FeedListRow } from "../../components/Home/FeedViewParts";
 import { createFeedVisibilityStore } from "../../libs/feedVisibility";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
@@ -114,4 +114,12 @@ it("resolves only the visible Home list cover and opens the complete album", () 
   act(() => tree.root.findAll(node => String(node.type) === "Pressable")[0].props.onPress());
   expect(onOpen).toHaveBeenCalledWith(item);
   act(() => tree.unmount());
+});
+
+it("marks legacy videos as videos even when the profile grid has only a poster and file metadata", () => {
+  const row = { tokenId: 2, postType: null, imageUrl: "poster.jpg" };
+  expect(gridTileKind({ ...row, videoUrl: "streams/video/2" } as never)).toBe("video");
+  expect(gridTileKind({ ...row, videoExt: "mp4" } as never)).toBe("video");
+  expect(gridTileKind(row as never)).toBe("photo");
+  expect(gridTileKind({ ...row, postType: "feed-images", videoExt: "mp4" } as never)).toBe("photo");
 });

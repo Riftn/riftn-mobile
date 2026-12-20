@@ -54,6 +54,7 @@ import {
   type FeedPostType,
 } from "../services/feed.unified.service";
 import { useNavigation, useRoute, useFocusEffect } from "@react-navigation/native";
+import { ScreenNames } from "../navigation/ScreenNames";
 import { useIsFocusedLazy } from "../hooks/useIsFocusedLazy";
 import { useQueryClient } from '@tanstack/react-query';
 import ScreenHeader from "../components/ScreenHeader";
@@ -1255,7 +1256,7 @@ const SearchScreen: React.FC = () => {
         <ScreenHeader
           icon="search"
           title={t("nav.explore")}
-          canGoBack={false}
+          canGoBack={route.name === ScreenNames.Search}
           // The pill is just the search, over everything. The sliders button
           // pulls the options out under it: what to search and the filters.
           pillLine={
