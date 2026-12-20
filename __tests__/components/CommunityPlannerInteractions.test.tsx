@@ -7,6 +7,17 @@ import { CommunityChoices } from '../../components/Communities/CommunityChoices'
 import { parseChoices, singleBallot } from '../../libs/community-choices';
 import { toastError } from '../../libs/toast';
 
+jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
+jest.mock('react-native', () => ({
+  Platform: { OS: 'ios', select: (options: Record<string, unknown>) => options.ios ?? options.default },
+  Share: { share: jest.fn().mockResolvedValue({ action: 'sharedAction' }) },
+  StyleSheet: { create: (styles: unknown) => styles, flatten: (style: unknown) => style },
+  View: 'View', Text: 'Text',
+  Pressable: (props: { onPress?: () => void; disabled?: boolean }) =>
+    jest.requireActual('react').createElement('View', {
+      accessible: true, ...props, onPress: props.disabled ? undefined : props.onPress,
+    }),
+}));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ i18n: { language: 'en' } }) }));
 jest.mock('../../libs/toast', () => ({ toastSuccess: jest.fn(), toastError: jest.fn() }));
 jest.mock('expo-file-system/legacy', () => ({
