@@ -2655,6 +2655,15 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const closeReactors = useCallback(() => setReactorsFor(null), []);
   // The menu owns its selection. A hold must not re-render the video player
   // or rebuild the activity list, even when the audience is changing.
+  const canReply = !!isSignedIn && !!liveChat.connected && !!canChat && !liveChat.isBanned && !muted;
+  const replyToLine = useCallback((activity: ChatActivity) => {
+    if (!activity.id) return;
+    setReplyingTo({
+      id: activity.id,
+      name: activity.user?.displayName || activity.user?.username || activity.meta?.username || "",
+      content: activity.meta?.gifUrl ? "GIF" : String(activity.meta?.content || ""),
+    });
+  }, []);
   const renderLineActions = (held: HeldLine | null, close: () => void) => {
     const afterClose = (next: () => void, delay = 350) => {
       close();
@@ -2671,10 +2680,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     const canInteract = !!isSignedIn && !!heldId && !!liveChat.connected;
     const holdTiles: HoldTile[] = [];
     if (held) {
-      if (canInteract && !!canChat && !liveChat.isBanned && !muted) holdTiles.push({
+      if (canReply && heldId) holdTiles.push({
         key: "reply", icon: "Reply", prime: true, label: t("liveChat.reply"),
         onPress: () => {
-          setReplyingTo({ id: heldId!, name: heldName, content: held.activity.meta?.gifUrl ? "GIF" : heldText });
+          replyToLine(held.activity);
           close();
         },
       });
@@ -2861,7 +2870,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     <>
       {/* On a phone the lane beside the list stays free for picture gestures. */}
       <Animated.View style={[holdLiftStyle, panelWidth ? { flex: 1, minHeight: 0 } : { flexShrink: 1, minHeight: 0, marginRight: liveRoom ? EDGE + 64 : 0 }]} pointerEvents="box-none">
-        <LiveViewerChat fillPanel={!!panelWidth} overlayHeight={chatHeight} activities={chatActivities} onHold={openLineMenu} holding={liftingChat} myAddress={me} onShowReactors={setReactorsFor} highlightId={linkLitId} />
+        <LiveViewerChat fillPanel={!!panelWidth} overlayHeight={chatHeight} activities={chatActivities} onHold={openLineMenu} onReply={canReply && !editingLine ? replyToLine : undefined} holding={liftingChat} myAddress={me} onShowReactors={setReactorsFor} highlightId={linkLitId} />
       </Animated.View>
       <SettingsOptionModal
         visible={!!lineMenu}
