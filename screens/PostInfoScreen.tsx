@@ -61,8 +61,7 @@ import { rangeForDays } from "../libs/reach-sources";
 import { usePostStats } from "../components/Post/stats/PostStatsSheet";
 import { GlowTabs } from "../components/ui/GlowTabs";
 import { setPostStartTime } from "../libs/post-start-time";
-import { Image } from "expo-image";
-import { fractionOwnership } from "../libs/fractionOwnership";
+import { fractionDistribution, fractionOwnership } from "../libs/fractionOwnership";
 import { getTokenHolders } from "../libs/token-holders";
 import CollectorPanel, { useEditionSupply } from "../components/Collect/CollectorPanel";
 import { ownershipKind } from "../libs/ownership-kind";
@@ -73,11 +72,7 @@ import { formatCount } from '../libs/format-count';
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { personName, personHandle } from "../libs/person-name";
 import { PersonName } from "../components/common/PersonName";
-const MEDALS: Record<number, number> = {
-  1: require("../assets/badges/1-medal.png"),
-  2: require("../assets/badges/2-medal.png"),
-  3: require("../assets/badges/3-medal.png"),
-};
+import { useNamedRows } from "../hooks/usePersonName";
 
 const EXPLORER_NAMES: Record<number, string> = { 8453: "BaseScan", 56: "BscScan" };
 
@@ -111,6 +106,44 @@ const Stat: React.FC<{ icon: IconName; value: React.ReactNode; label: string; wi
     </View>
   </View>
 );
+
+function FractionOwnerRows({ holders, editionSupply, onCopy }: {
+  holders: ReturnType<typeof fractionOwnership>["holders"];
+  editionSupply: number;
+  onCopy: (address: string) => void;
+}) {
+  const { t } = useTranslation();
+  const owners = fractionDistribution(useNamedRows(holders), editionSupply);
+  return (
+    <>
+      <View style={styles.distributionBar}>
+        {owners.map(({ address, color, width }) => (
+          <View key={address} style={{ width, backgroundColor: color }} />
+        ))}
+      </View>
+      {owners.map(h => (
+        <View key={h.address} style={styles.holderRow}>
+          <View style={[styles.ownerMarker, { backgroundColor: h.color }]} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={[styles.value, styles.holderAddress]} numberOfLines={1}>{h.name}</Text>
+            <Text style={styles.muted}>
+              {h.balance}/{editionSupply}
+              {t("copy.854cbbb4f34f", { defaultValue: " fractions (" })}
+              {h.percentage}%)
+            </Text>
+          </View>
+          <Pressable
+            hitSlop={8}
+            onPress={() => onCopy(h.address)}
+            accessibilityLabel={t("copy.7614c65db3bf", { defaultValue: "Copy wallet address" })}
+          >
+            <Icon name="Copy" size={16} color="rgba(255,255,255,0.6)" />
+          </Pressable>
+        </View>
+      ))}
+    </>
+  );
+}
 
 export default function PostInfoScreen() {
   const { t, i18n } = useTranslation();
@@ -195,7 +228,7 @@ export default function PostInfoScreen() {
         new Promise<never>((_, reject) => setTimeout(() => reject(new Error("holders timeout")), 10_000)),
       ]),
   });
-  const { holders } = fractionOwnership(holdersFailed ? [] : holderRows, editionSupply);
+  const { holders, coverage } = fractionOwnership(holdersFailed ? [] : holderRows, editionSupply);
 
   const viewer = (user?.address || user?.walletAddress || "").toLowerCase();
   const minter = String(post?.minter || "");
@@ -562,11 +595,14 @@ export default function PostInfoScreen() {
               {loadingHolders ? (
                 <ActivityIndicator color="rgba(255,255,255,0.6)" size="small" />
               ) : (
-              <Text style={styles.value}>
-                {holders.length > 0
-                    ? t("postInfo.owner", { count: holders.length })
-                    : t("postInfo.unavailable")}
-              </Text>
+                <Text style={styles.value}>
+                  {holders.length > 0 ? (
+                    <>
+                      {coverage < 100 && "≥ "}{t("postInfo.owner", { count: holders.length })}
+                      {coverage < 100 && ` · ${coverage}%`}
+                    </>
+                  ) : t("postInfo.unavailable")}
+                </Text>
               )}
             </View>
             {loadingHolders ? null : holders.length === 0 ? (
@@ -574,35 +610,7 @@ export default function PostInfoScreen() {
               // nothing about who owns it, so no "creator owns 100%" row here.
               <Text style={styles.muted}>{t("postInfo.ownersUnavailable")}</Text>
             ) : (
-              holders.map((h, i) => (
-                  <View key={h.address} style={styles.holderRow}>
-                    {MEDALS[i + 1] ? (
-                      <Image source={MEDALS[i + 1]} style={styles.medal} contentFit="contain" />
-                    ) : (
-                      <View style={styles.rank}>
-                        <Text style={styles.rankText}>{i + 1}</Text>
-                      </View>
-                    )}
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={[styles.value, styles.holderAddress]} numberOfLines={1}><PersonName address={h.address} /></Text>
-                      <Text style={styles.muted}>
-                        {h.balance}/{editionSupply}
-                        {t("copy.854cbbb4f34f", { defaultValue: " fractions (" })}
-                        {h.percentage}%)
-                      </Text>
-                    </View>
-                    <Pressable
-                      hitSlop={8}
-                      onPress={() => {
-                        copyToClipboard(h.address);
-                        toastSuccess(t("postInfo.copied"));
-                      }}
-                      accessibilityLabel={t("copy.7614c65db3bf", { defaultValue: "Copy wallet address" })}
-                    >
-                      <Icon name="Copy" size={16} color="rgba(255,255,255,0.6)" />
-                    </Pressable>
-                  </View>
-                ))
+              <FractionOwnerRows holders={holders} editionSupply={editionSupply} onCopy={copy} />
             )}
           </Section>
         )}
@@ -804,10 +812,9 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 10,
   },
+  distributionBar: { flexDirection: "row", height: 8, marginTop: 6, borderRadius: 4, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.1)" },
+  ownerMarker: { width: 10, height: 10, borderRadius: 5 },
   holderRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 10 },
-  medal: { width: 36, height: 36 },
-  rank: { width: 36, height: 36, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.1)", alignItems: "center", justifyContent: "center" },
-  rankText: { color: "#fff", fontSize: 13, fontWeight: "700" },
   holderAddress: { fontFamily: "monospace", fontSize: 13 },
   sectionHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   sectionTitle: { color: "rgba(255,255,255,0.6)", fontSize: 13, fontWeight: "600" },
