@@ -1,4 +1,4 @@
-import { appendReaction, capChatRows, confirmChatTip } from "../../libs/live-chat-moments";
+import { appendReaction, capChatRows, confirmChatTip, replayReactionRows, tipChatSender } from "../../libs/live-chat-moments";
 
 it("counts taps, keeps people and emoji separate, and starts over after a pause", () => {
   const heart = { user: { address: "A" }, reactionType: "HEART", taps: 5, weight: 14 };
@@ -39,7 +39,6 @@ it("trims likes before arrivals", () => {
 });
 
 it("brings recorded like lines back for someone returning to the live", () => {
-  const { replayReactionRows } = require("../../libs/live-chat-moments");
   const rows = replayReactionRows([
     { status: "JOINED", address: "0xamy", createdAt: 0 },
     { status: "REACTION", address: "0xbob", createdAt: 1000, user: { username: "bob" }, meta: { reactionType: "HEART", taps: 6 } },
@@ -51,4 +50,32 @@ it("brings recorded like lines back for someone returning to the live", () => {
   expect(rows[1].meta).toMatchObject({ taps: 10, emoji: "❤️" });
   expect(rows[1].user.username).toBe("bob");
   expect(rows[3].meta.taps).toBe(1);
+});
+
+it("prefers display names to handles on live and recorded tips", () => {
+  const account = { username: "fan" };
+  const meta = { displayName: "Fan Name", username: "old" };
+  expect(tipChatSender({ gift: { account, meta } }).user).toMatchObject({ displayName: "Fan Name", username: "fan" });
+  expect(tipChatSender({ gift: { account: { displayName: "Profile" }, meta } }).user.displayName).toBe("Profile");
+  expect(replayReactionRows([{ status: "TIP", user: account, meta }])[0].user.displayName).toBe("Fan Name");
+  expect(tipChatSender({ meta: { displayName: "0xabcdef123456" } }).user.displayName).toBeUndefined();
+});
+
+it("enriches an optimistic row once and preserves its display name on partial confirmations", () => {
+  const paid = { transactionHash: "abc", paidAmount: 4 };
+  const row = { status: "TIP", optimistic: true, user: { username: "fan" }, meta: { transactionHash: "ABC", message: "hi" } };
+  const rows = confirmChatTip([row], { ...paid, user: { displayName: "Fan Name" } });
+  expect(confirmChatTip(rows, { ...paid, user: { username: "fan" } })).toMatchObject([
+    { optimistic: false, user: { username: "fan", displayName: "Fan Name" }, meta: { amount: 4, message: "hi" } },
+  ]);
+});
+
+it("keeps anonymous tips free of lookup, avatar and profile data even after payment", () => {
+  const user = { address: "hidden", displayName: "Hidden", avatarImageUrl: "face" };
+  const meta = { anonymous: true, transactionHash: "abc", username: "hidden", message: "hi" };
+  expect(tipChatSender({ gift: { user, meta } }).user).toBeUndefined();
+  const rows = replayReactionRows([{ status: "TIP", user, meta, address: "hidden" }]);
+  const [paid] = confirmChatTip(rows, { user, transactionHash: "abc", paidAmount: 4 });
+  expect(paid).toMatchObject({ user: undefined, address: undefined, meta: { anonymous: true, message: "hi" } });
+  expect(JSON.stringify(paid)).not.toMatch(/hidden|face/i);
 });

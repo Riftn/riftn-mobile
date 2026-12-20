@@ -1,3 +1,4 @@
+import { personName } from "./person-name";
 import { StreamActivityType } from "../services/enums/livestream.enum";
 import { LIVE_REACTION_EMOJI, liveReactionType } from "./live-reaction-flow";
 
@@ -47,28 +48,60 @@ export function appendReaction<T extends Row>(rows: T[], event: any, now = Date.
   }]);
 }
 
+/** Keep a handle for profile taps, separate from the name shown in chat. */
+export function tipChatSender(event: any, previous?: Row & { user?: any }) {
+  const gift = event.gift ?? event;
+  const account = gift.user ?? gift.account ?? event.user;
+  const meta = gift.meta;
+  if ([event, gift, account, meta, previous?.meta].some(source =>
+    source?.anonymous === true || source?.isAnonymous === true)) {
+    return { user: undefined, address: undefined, anonymous: true };
+  }
+  const displayName = personName({ displayName: account?.displayName }, "")
+    || personName({ displayName: meta?.displayName }, "")
+    || previous?.user?.displayName;
+  const username = personName({ username: account?.username }, "")
+    || personName({ username: meta?.username }, "") || previous?.user?.username;
+  return {
+    user: { ...previous?.user, ...account, displayName, username },
+    address: account?.address || meta?.address || gift.address || previous?.address,
+    anonymous: false,
+  };
+}
+
 export function confirmChatTip<T extends Row>(rows: T[], event: any, now = Date.now()) {
   const hash = String(event.transactionHash || "").toLowerCase();
   const amount = Number(event.paidAmount);
   if (!hash || !Number.isFinite(amount) || amount <= 0) return rows;
   const existing = rows.find(row => row.status === StreamActivityType.TIP &&
     String(row.meta?.transactionHash || "").toLowerCase() === hash);
+  const { user, address, anonymous } = tipChatSender(event, existing);
   if (existing) return rows.map(row => row === existing ? {
-    ...row, optimistic: false, meta: { ...row.meta, amount, message: event.message || row.meta?.message },
+    ...row, user, address, optimistic: false,
+    meta: {
+      ...(anonymous ? {} : row.meta), transactionHash: hash, anonymous, amount,
+      message: event.message || row.meta?.message,
+    },
   } : row);
   return [...rows, {
-    rowKey: localRowId("tip"), status: StreamActivityType.TIP, address: event.address, user: event.user, createdAt: now,
-    meta: { transactionHash: hash, amount, message: event.message },
+    rowKey: localRowId("tip"), status: StreamActivityType.TIP, address, user, createdAt: now,
+    meta: { transactionHash: hash, anonymous, amount, message: event.message },
   }].slice(-400);
 }
 
 /**
  * Recorded like lines for someone opening (or coming back to) a live: each
  * recorded REACTION becomes the same growing "sent 10x ❤️" line it was live,
- * instead of vanishing. Rows must be oldest first; everything else passes through.
+ * instead of vanishing. Tips use the same sender rules as live events. Oldest first.
  */
 export function replayReactionRows<T extends Row & { user?: any }>(rows: T[]): (T | ReactionRow)[] {
   return rows.reduce<(T | ReactionRow)[]>((out, row) => {
+    if (row.status === StreamActivityType.TIP) {
+      const { user, address, anonymous } = tipChatSender(row);
+      const meta = anonymous ? { anonymous, amount: row.meta?.amount, message: row.meta?.message,
+        transactionHash: row.meta?.transactionHash } : row.meta;
+      return [...out, { ...row, user, address, meta }];
+    }
     if (row.status !== StreamActivityType.REACTION) return [...out, row];
     const address = row.address || row.user?.address;
     return appendReaction(out, {
