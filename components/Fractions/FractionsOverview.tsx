@@ -201,7 +201,7 @@ const FractionsRow = memo(function FractionsRow({ onOpenListing }: { onOpenListi
           onPress={() => setWholeSel(w)}
           art={<FractionArt tokenId={w.tokenId} title={w.post?.title} imageUrl={w.post?.imageUrl ? cdnImage(w.post.imageUrl, { width: 300 }) : null} postType={w.post?.postType} />}
           chip={w.seller.toLowerCase() === wallet ? t("fractions.yours") : w.mode === "auction" ? t("wholeSale.chipAuction", { defaultValue: "Auction · whole post" }) : t("wholeSale.tab", { defaultValue: "Whole post" })}
-          title={w.post?.title || t("fractions.postNumber", { id: w.tokenId })}
+          title={w.post?.title?.trim() || t("fractions.postNumber", { id: w.tokenId })}
           sub={`${fmtTokens(wholeSalePrice(w))} ${t("wholeSale.tokens", { defaultValue: "tokens" })}${w.mode === "auction" ? ` · ${shortLeft(w.endsAt)}` : ""}`}
         />
       ))}
@@ -214,7 +214,7 @@ const FractionsRow = memo(function FractionsRow({ onOpenListing }: { onOpenListi
             onPress={() => onOpenListing(l)}
             art={<FractionArt tokenId={l.token_id} title={l.post_title} imageUrl={l.post_image_url ? cdnImage(l.post_image_url, { width: 300 }) : null} postType={l.post_type} />}
             chip={l.seller_address.toLowerCase() === wallet ? t("fractions.yours") : `${left} / ${TOTAL_FRACTIONS}`}
-            title={l.post_title || t("fractions.postNumber", { id: l.token_id })}
+            title={l.post_title?.trim() || t("fractions.postNumber", { id: l.token_id })}
             sub={free ? t("fractions.claim") : `${l.price_per_fraction.toLocaleString(undefined, { maximumFractionDigits: 4 })} ${t("fractions.perFractionShort")}`}
           />
         );
@@ -504,7 +504,7 @@ const PortfolioRow = memo(function PortfolioRow({ onOpenPost, onSignIn }: { onOp
           onPress={() => onOpenPost(p.tokenId)}
           art={<FractionArt tokenId={p.tokenId} title={p.title} imageUrl={p.imageUrl ? cdnImage(p.imageUrl, { width: 300 }) : null} postType={p.postType} />}
           chip={p.isCreator ? t("fractions.yours") : `${p.balance} / ${TOTAL_FRACTIONS}`}
-          title={p.title || t("fractions.postNumber", { id: p.tokenId })}
+          title={p.title?.trim() || t("fractions.postNumber", { id: p.tokenId })}
           sub={t("fractions.pctOfPost", { pct: p.percentage.toFixed(1) })}
         />
       ))}

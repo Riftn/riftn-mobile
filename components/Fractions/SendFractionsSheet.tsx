@@ -173,7 +173,7 @@ const SendFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
 
   return (
     <FractionSheet visible={!!target} onClose={onClose} busy={busy} title={t("fractions.giftTitle", "Send fractions")}>
-      {!!target.post.title && <Text style={styles.subtitle} numberOfLines={1}>{target.post.title}</Text>}
+      <Text style={styles.subtitle} numberOfLines={1}>{target.post.title?.trim() || t("fractions.postNumber", { id: target.tokenId })}</Text>
       <Text style={styles.hint}>{t("fractions.giftHint", "They go straight from your wallet to theirs.")}</Text>
 
       <Text style={styles.label}>{t("fractions.giftTo", "To")}</Text>

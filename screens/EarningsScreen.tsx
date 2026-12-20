@@ -300,7 +300,7 @@ function Posts({ data, onPost }: { data: EarningsSummary; onPost: (tokenId: numb
               <FractionArt compact tokenId={String(c.tokenId)} title={c.post?.name} postType={c.post?.postType} />
             </View>
             <View style={styles.rowMain}>
-              <Text style={styles.rowTitle} numberOfLines={1}>{c.post?.name || t("earnings.untitled", { defaultValue: "Untitled post" })}</Text>
+              <Text style={styles.rowTitle} numberOfLines={1}>{c.post?.name?.trim() || t("fractions.postNumber", { id: c.tokenId })}</Text>
               <Text style={styles.rowMeta} numberOfLines={1}>
                 {c.post && !c.post.mine ? `${t("earnings.youHold", { defaultValue: "You hold fractions" })} · ` : ""}{sources}
               </Text>

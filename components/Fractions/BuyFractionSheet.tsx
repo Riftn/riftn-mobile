@@ -120,7 +120,7 @@ const BuyFractionSheet: React.FC<Props> = ({ listing, onClose, onSignIn, onMakeO
       visible={!!listing}
       onClose={onClose}
       busy={busy}
-      title={listing.post_title || t("fractions.postNumber", { id: listing.token_id })}
+      title={listing.post_title?.trim() || t("fractions.postNumber", { id: listing.token_id })}
     >
       {onOpenPost && (
         <Pressable
@@ -135,7 +135,7 @@ const BuyFractionSheet: React.FC<Props> = ({ listing, onClose, onSignIn, onMakeO
               <View style={styles.postThumb} />
             )}
             <Text style={styles.postTitle} numberOfLines={1}>
-              {listing.post_title || t("fractions.postNumber", { id: listing.token_id })}
+              {listing.post_title?.trim() || t("fractions.postNumber", { id: listing.token_id })}
             </Text>
             <View style={styles.viewPill}>
               <Text style={styles.viewPillText}>{t("converter.viewPost")}</Text>
