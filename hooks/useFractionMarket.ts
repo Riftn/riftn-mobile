@@ -231,8 +231,8 @@ function useRealtimeInvalidate(
 
 // ── One post's book ─────────────────────────────────────────────────────────
 
-export function useFractionListings(tokenId: string | undefined) {
-  return useQuery({
+export function useFractionListings(tokenId: string | undefined, purchasing = false) {
+  const query = useQuery({
     queryKey: fractionKeys.listings(tokenId || ""),
     queryFn: async () => {
       const { data, error } = await supabase
@@ -245,8 +245,18 @@ export function useFractionListings(tokenId: string | undefined) {
       return ((data || []) as FractionListing[]).filter(hasAvailableFractions);
     },
     enabled: !!tokenId,
-    staleTime: 30_000,
+    staleTime: purchasing ? 0 : 30_000,
   });
+
+  useRealtimeInvalidate(
+    `fraction-purchase-${tokenId}`,
+    "fraction_listings",
+    `token_id=eq.${tokenId}`,
+    fractionKeys.listings(tokenId || ""),
+    purchasing && !!tokenId,
+  );
+
+  return query;
 }
 
 // ── The whole market ────────────────────────────────────────────────────────
