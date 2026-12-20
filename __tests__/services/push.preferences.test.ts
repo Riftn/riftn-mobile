@@ -1,8 +1,10 @@
+import { shouldSkipPushPrompt } from '../../services/push/permission-prompt';
 import {
   clearPushTokenCache,
   getDefaultNotificationPreferences,
   getNotificationPermissionStatus,
   mergePreferences,
+  registerForPushNotifications,
   registerPushTokenWithBackend,
   unregisterCurrentDeviceToken,
   type NotificationPreferenceKey,
@@ -13,6 +15,7 @@ import {
 jest.mock('expo-notifications', () => ({
   setNotificationHandler: jest.fn(),
   getPermissionsAsync: jest.fn(),
+  requestPermissionsAsync: jest.fn(),
   IosAuthorizationStatus: { DENIED: 1, PROVISIONAL: 3 },
   AndroidImportance: { DEFAULT: 3, HIGH: 4, MAX: 5 },
   AndroidNotificationVisibility: { PUBLIC: 1 },
@@ -127,6 +130,35 @@ describe('services/push.service notification preferences', () => {
 });
 
 describe('notification OS permission', () => {
+  it('remembers Android dismissal and denial beyond the iOS cooldown', () => {
+    const previous = Date.now() - 31 * 86400000;
+    expect(shouldSkipPushPrompt('android', 'undetermined', undefined)).toBe(false);
+    expect(shouldSkipPushPrompt('android', 'undetermined', previous)).toBe(true);
+    expect(shouldSkipPushPrompt('android', 'denied', undefined)).toBe(true);
+    expect(shouldSkipPushPrompt('ios', 'undetermined', previous)).toBe(false);
+    expect(shouldSkipPushPrompt('ios', 'undetermined', Date.now())).toBe(true);
+  });
+
+  it('only asks on Android after a direct opt-in and recognizes a Settings grant', async () => {
+    const os = Platform.OS;
+    Platform.OS = 'android';
+    try {
+      clearPushTokenCache();
+      const denied = { status: 'denied', canAskAgain: true };
+      (Notifications.getPermissionsAsync as jest.Mock).mockResolvedValue(denied);
+      (Notifications.requestPermissionsAsync as jest.Mock).mockResolvedValue(denied);
+      await registerForPushNotifications();
+      expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();
+      await registerForPushNotifications(true);
+      expect(Notifications.requestPermissionsAsync).toHaveBeenCalledTimes(1);
+      (Notifications.getPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'granted' });
+      expect(await getNotificationPermissionStatus()).toMatchObject({ granted: true });
+    } finally {
+      Platform.OS = os;
+      clearPushTokenCache();
+    }
+  });
+
   it.each([
     [Notifications.IosAuthorizationStatus.PROVISIONAL, true],
     [Notifications.IosAuthorizationStatus.DENIED, false],

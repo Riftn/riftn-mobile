@@ -163,6 +163,7 @@ import { getUserLanguage } from "../services/translation.service";
 import { getAccount, isFollowing as checkIsFollowing } from "../services/user.service";
 import { localTimeLine, useProfileLocalTime } from "../hooks/useProfileLocalTime";
 import { blockUser, unblockUser } from "../services/block.service";
+import { restoreReply } from "../libs/notification-reply-draft";
 import { dmDraftKey } from "../libs/draft-cache";
 import { getAvatarUrl, getBadgeUrlFor, getBadgeHoverOpticalStyle } from "../libs/misc";
 import BadgeArtwork from "../components/common/BadgeArtwork";
@@ -460,6 +461,10 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     () => conversations.find((c) => c._id === currentConvId) ?? null,
     [conversations, currentConvId],
   );
+
+  useEffect(() => {
+    if (isChatFocused && address && currentConversation) restoreReply(address, currentConversation);
+  }, [isChatFocused, address, currentConversation]);
 
   // Message pinning
   const { pinnedMessageId, pinMessage, unpinMessage } = useDmPin(

@@ -169,6 +169,7 @@ Notifications.setNotificationHandler({
         title: notification.request.content.title || data.senderName || '',
         body: notification.request.content.body || '',
         recipient,
+        actorAddress: data.actorAddress,
       });
     return {
       shouldShowAlert: show && !bannered,
@@ -257,7 +258,7 @@ export function subscribePushRegistrationState(onChange: () => void): () => void
  * Uses singleton pattern - if already registered, returns cached token.
  * If registration in progress, returns the same promise.
  */
-export async function registerForPushNotifications(): Promise<string | null> {
+export async function registerForPushNotifications(requestPermission = Platform.OS !== 'android'): Promise<string | null> {
   // Return cached token if already registered
   if (cachedExpoPushToken) {
     return cachedExpoPushToken;
@@ -270,7 +271,7 @@ export async function registerForPushNotifications(): Promise<string | null> {
 
   // Start new registration
   isRegistrationInProgress = true;
-  registrationPromise = doRegisterForPushNotifications();
+  registrationPromise = doRegisterForPushNotifications(requestPermission);
   
   try {
     const token = await registrationPromise;
@@ -289,7 +290,7 @@ function allowsNotificationDelivery(settings: Notifications.NotificationPermissi
 /**
  * Internal function that does the actual registration work.
  */
-async function doRegisterForPushNotifications(): Promise<string | null> {
+async function doRegisterForPushNotifications(requestPermission: boolean): Promise<string | null> {
   // Must be a physical device for push notifications
   if (!Device.isDevice) {
     logger.warn('Push notifications require a physical device');
@@ -300,7 +301,7 @@ async function doRegisterForPushNotifications(): Promise<string | null> {
   try {
     // Check existing permissions
     let permission = await Notifications.getPermissionsAsync();
-    if (!allowsNotificationDelivery(permission)) {
+    if (requestPermission && !allowsNotificationDelivery(permission)) {
       logger.info('Requesting push notification permissions...');
       permission = await Notifications.requestPermissionsAsync();
     }

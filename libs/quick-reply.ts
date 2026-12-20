@@ -9,10 +9,10 @@
  *
  * An encrypted chat gets the sealed envelope, exactly like a line sent by hand.
  * When the keys are not at hand the reply is refused rather than sent in the
- * clear, and the caller opens the chat instead.
+ * clear, and the caller keeps the draft.
  */
 import { apiClient } from './api.client';
-import { getAuthUser } from './auth.utils';
+import { getAuthUser, getAuthToken, tokenAddress } from './auth.utils';
 import { getConversation } from '../services/dm/dm.api';
 import { encryptForPeer } from './dm-e2ee/keys';
 import { chatWantsEncryption } from './dm-e2ee/encrypt-choice';
@@ -34,21 +34,25 @@ export async function sendQuickReply(input: {
   conversationId: string;
   text: string;
   /** Address the push was sent to; a reply never goes out from a different account. */
-  recipient?: string | null;
+  recipient: string;
+  actorAddress?: string;
 }): Promise<QuickReplyResult> {
   const text = (input.text || '').trim();
-  if (!text || !input.conversationId) throw new Error('Write a message first.');
+  if (!text || !input.conversationId || !/^[\w-]+$/.test(input.conversationId)) throw new Error('Write a message first.');
 
   const user = await getAuthUser<{ address?: string; walletAddress?: string }>();
-  const me = lower(user?.address) || lower(user?.walletAddress);
-  if (!me) throw new QuickReplyNeedsChatError('Not signed in');
-  if (input.recipient && lower(input.recipient) !== me) throw new QuickReplyNeedsChatError('Another account');
+  const me = tokenAddress(await getAuthToken());
+  if (!me || (lower(user?.address) !== me && lower(user?.walletAddress) !== me)) throw new QuickReplyNeedsChatError('Not signed in');
+  if (lower(input.recipient) !== me) throw new QuickReplyNeedsChatError('Another account');
 
   const conversation = await getConversation(input.conversationId);
-  const peer = conversation.participants
-    .map((p: any) => lower(p?.participant?.address))
-    .find((address) => address && address !== me);
-  if (!peer) throw new QuickReplyNeedsChatError('No one to reply to');
+  const members = conversation.participants.map(p => lower(p.participant?.address));
+  if (conversation._id !== input.conversationId || conversation.conversationType !== 'dm'
+    || members.length !== 2 || !members.includes(me)) {
+    throw new QuickReplyNeedsChatError('Invalid direct conversation');
+  }
+  const peer = members.find(address => address && address !== me);
+  if (!peer || (input.actorAddress && lower(input.actorAddress) !== peer)) throw new QuickReplyNeedsChatError('No one to reply to');
 
   let content = text;
   if (await chatWantsEncryption(input.conversationId, peer)) {
@@ -60,7 +64,10 @@ export async function sendQuickReply(input: {
   const res = await apiClient.post<{ result: QuickReplyResult }>(
     '/dm/quick-reply',
     { dmId: input.conversationId, content },
-    { isAuthRequired: true },
+    { isAuthRequired: true, expectedAddress: me },
   );
-  return res?.result ?? { dmId: input.conversationId, status: 'sent' };
+  if (res?.result?.dmId !== input.conversationId || !['sent', 'queued'].includes(res.result.status)) {
+    throw new Error('Reply was not confirmed');
+  }
+  return res.result;
 }

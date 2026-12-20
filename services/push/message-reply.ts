@@ -7,17 +7,11 @@
  * expo-notifications already carries categories and text actions in the
  * installed builds, so this arrives with an app update, no store build.
  *
- * iPhone: the reply is sent in the background and the app stays closed. The
- * phone asks to be unlocked first, so a locked phone cannot reply as you.
- * Android: the reply opens the app on the chat while it sends, because a
- * closed Android app cannot run the send in the background.
- *
- * Anything that cannot go from here (a group, an encrypted chat whose keys are
- * not loaded, a push for another saved account) leaves a "not sent, tap to
- * open the chat" notification instead of losing the words.
+ * Handle responses delivered to this process without opening a screen.
+ * Android cannot wake a stopped JS runtime through this listener alone.
  */
 import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
+import { keepReply } from '../../libs/notification-reply-draft';
 import i18n from 'i18next';
 import { translateCopy } from '../../i18n/copy';
 import { storage } from '../../libs/storage';
@@ -65,7 +59,7 @@ export async function registerMessageReplyCategory(): Promise<void> {
             placeholder: copy.placeholder,
           },
           options: {
-            opensAppToForeground: Platform.OS === 'android',
+            opensAppToForeground: false,
             isAuthenticationRequired: true,
           },
         },
@@ -91,13 +85,13 @@ function claim(id: string): boolean {
   return true;
 }
 
-async function tellNotSent(conversationId: string, words: string): Promise<void> {
+async function tellNotSent(conversationId: string, recipient: string): Promise<void> {
   try {
     await Notifications.scheduleNotificationAsync({
       content: {
         title: translateCopy('quickReply.failedTitle', { defaultValue: "Your reply wasn't sent" }),
-        body: `${translateCopy('quickReply.failedBody', { defaultValue: 'Tap to open the chat and send it there.' })}\n“${words.slice(0, 120)}”`,
-        data: { type: 'new_message', category: 'messages', conversationId, deepLink: `/dm/${conversationId}` },
+        body: translateCopy('quickReply.failedBody', { defaultValue: 'Tap to open the chat and send it there.' }),
+        data: { type: 'new_message', category: 'messages', recipient, conversationId, deepLink: `/dm/${conversationId}` },
         sound: 'default',
       },
       trigger: null,
@@ -110,24 +104,31 @@ export async function handleReplyResponse(response: Notifications.NotificationRe
   if (!response || !isReplyAction(response)) return false;
   const notification = response.notification;
   const id = notification?.request?.identifier;
-  const words = (response.userText || '').trim();
-  const data = readNotificationData(notification) as Record<string, any> | null;
-  const conversationId = typeof data?.conversationId === 'string'
-    ? data.conversationId
-    : typeof data?.deepLink === 'string' ? data.deepLink.match(/\/dm\/([^/?#]+)/)?.[1] : undefined;
-  if (!id || !words || !conversationId) return true;
+  const words = response.userText;
+  const data = readNotificationData(notification);
+  if (!id || typeof words !== 'string' || !words.trim() || data?.type !== 'new_message'
+    || (data.conversationType && data.conversationType !== 'dm')
+    || typeof data.recipient !== 'string' || !data.recipient.trim()) return true;
+  const recipient = data.recipient.toLowerCase();
+  const linked = typeof data.deepLink === 'string' ? data.deepLink.match(/^\/dm\/([\w-]+)(?:[?#]|$)/)?.[1] : undefined;
+  const conversationId = data.conversationId ?? linked;
+  if (typeof conversationId !== 'string' || !/^[\w-]+$/.test(conversationId)
+    || (linked && linked !== conversationId)) return true;
   if (!claim(id)) return true;
 
   try {
     // Loaded on first use: keeps the chat and key code off the launch path.
     const { sendQuickReply } = require('../../libs/quick-reply') as typeof import('../../libs/quick-reply');
-    await sendQuickReply({ conversationId, text: words, recipient: data?.recipient });
-    void Notifications.dismissNotificationAsync(id).catch(() => undefined);
-  } catch (error) {
-    logger.warn('Reply from notification not sent', error as any);
-    void Notifications.dismissNotificationAsync(id).catch(() => undefined);
-    await tellNotSent(conversationId, words);
+    await sendQuickReply({
+      conversationId, text: words, recipient,
+      actorAddress: typeof data.actorAddress === 'string' ? data.actorAddress : undefined,
+    });
+  } catch {
+    keepReply(recipient, conversationId, words);
+    await tellNotSent(conversationId, recipient);
+    return true;
   }
+  void Notifications.dismissNotificationAsync(id).catch(() => undefined);
   return true;
 }
 

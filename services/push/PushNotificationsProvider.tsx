@@ -32,6 +32,7 @@ import { emitProfileDeepLink } from '../../libs/deeplink.events';
 import { clearForNavigationThen } from '../../libs/clear-for-navigation';
 import { openCustomPush } from '../../libs/custom-notification-route';
 import { readNotificationData as readTapData } from '../../libs/push-tap-data';
+import { shouldSkipPushPrompt } from './permission-prompt';
 import { isReplyAction } from './message-reply';
 import { noteNotificationMoment } from '../../libs/review-prompt';
 import { useOnboarding } from '../../context/OnboardingChecklistContext';
@@ -45,10 +46,8 @@ const logger = createLogger('PushProvider');
 // stale response Android replays on every launch via getLastNotificationResponseAsync.
 const LAST_HANDLED_RESPONSE_KEY = 'push.lastHandledResponseId';
 
-// When the user last said "Not now" to the branded pre-prompt. Declining ours
-// never reaches the OS, so we are free to ask again — just not soon.
+// Android remembers the choice until the user opts in from Settings.
 const SOFT_ASK_DECLINED_AT_KEY = 'push.softAskDeclinedAt';
-const SOFT_ASK_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 // The OS dialog used to fire one second after sign-in, landing on top of the
 // welcome copy a new user is still reading. The pre-prompt waits until they
@@ -815,7 +814,7 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
     }, 1500);
   };
 
-  const registerPushToken = useCallback(async () => {
+  const registerPushToken = useCallback(async (requestPermission = false) => {
     // Guard: Already registered or registration in progress
     if (hasRegisteredRef.current || isRegisteringRef.current || !isFullySignedIn) return;
     
@@ -829,7 +828,7 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
 
     try {
       // Service layer handles caching and deduplication
-      const token = await registerForPushNotifications();
+      const token = await registerForPushNotifications(requestPermission);
       if (!token) {
         isRegisteringRef.current = false;
         return;
@@ -870,7 +869,7 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
     if (hasRegisteredRef.current || isRegisteringRef.current) return;
     if (softAskHandledRef.current) return;
 
-    const { granted, canAskAgain } = await getNotificationPermissionStatus();
+    const { granted, canAskAgain, status } = await getNotificationPermissionStatus();
 
     if (granted) {
       softAskHandledRef.current = true;
@@ -878,17 +877,18 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
       return;
     }
 
-    if (!canAskAgain) {
-      logger.debug('Notification permission denied at OS level; not prompting');
+    const declinedAt = storage.getNumber(SOFT_ASK_DECLINED_AT_KEY);
+    if (Platform.OS === 'android' && !wantsPush) {
       softAskHandledRef.current = true;
-      noticePushBlocked(wantsPush);
       return;
     }
-
-    const declinedAt = storage.getNumber(SOFT_ASK_DECLINED_AT_KEY);
-    if (declinedAt && Date.now() - declinedAt < SOFT_ASK_COOLDOWN_MS) {
-      logger.debug('Pre-prompt still in cooldown');
+    if (shouldSkipPushPrompt(Platform.OS, status, declinedAt)) {
       softAskHandledRef.current = true;
+      return;
+    }
+    if (!canAskAgain) {
+      softAskHandledRef.current = true;
+      noticePushBlocked(wantsPush);
       return;
     }
 
@@ -908,10 +908,12 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
 
   const handleSoftAskAllow = useCallback(() => {
     setSoftAskVisible(false);
-    storage.delete(SOFT_ASK_DECLINED_AT_KEY);
+    // A dismissed Android system dialog can leave permission undetermined.
+    if (Platform.OS === 'android') storage.set(SOFT_ASK_DECLINED_AT_KEY, Date.now());
+    else storage.delete(SOFT_ASK_DECLINED_AT_KEY);
     // This is the call that raises the OS dialog — now that the user has
     // opted in, and with our modal already out of the way.
-    registerPushToken();
+    registerPushToken(true);
   }, [registerPushToken]);
 
   const handleSoftAskDecline = useCallback(() => {
@@ -992,9 +994,8 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
       try {
         const lastResponse = await Notifications.getLastNotificationResponseAsync();
         if (!lastResponse) return;
-        // An iPhone reply from the notification is sent in the background
-        // (message-reply.ts); it does not open the chat.
-        if (isReplyAction(lastResponse) && Platform.OS === 'ios') return;
+        // Reply actions belong to the inline handler, including launch replays.
+        if (isReplyAction(lastResponse)) return;
 
         const data = readTapData(lastResponse.notification) as unknown as NotificationData | null;
         if (!data?.type) return;
@@ -1065,7 +1066,7 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
     // Handle notification tap (foreground and background — but NOT cold-start)
     responseListener.current = Notifications.addNotificationResponseReceivedListener(
       (response) => {
-        if (isReplyAction(response) && Platform.OS === 'ios') return;
+        if (isReplyAction(response)) return;
         const data = readTapData(response.notification) as unknown as NotificationData;
         const responseId = response.notification.request.identifier;
         
