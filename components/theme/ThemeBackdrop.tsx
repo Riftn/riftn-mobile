@@ -70,8 +70,12 @@ const NO_SCENE = TIER === "veryLow";
 const STILL_AFTER_MS = 1500;
 
 const ThemeBackdrop: React.FC = () => {
-  const { skin, theme, themeHues, brandColors } = useAppTheme();
-  const usesWebScene = !!skin && theme !== 'glass' && theme !== 'winter' && !NO_SCENE;
+  const { skin, theme, themeHues, brandColors, isLight } = useAppTheme();
+  // Scroller Light runs as `scroller` with a skin, but its pages are white:
+  // Scroller's dark scene (and the frost it posts to feed cards) showed
+  // through the light pages as a black, empty screen. It draws no scene, as
+  // System Light draws none.
+  const usesWebScene = !!skin && !isLight && theme !== 'glass' && theme !== 'winter' && !NO_SCENE;
   // Theme Color is read when the page loads, and pushed live after that
   // (see the effect below), so changing it never reloads the scene.
   const colorsRef = useRef({ themeHues, brandColors });
@@ -214,7 +218,7 @@ const ThemeBackdrop: React.FC = () => {
       ticker.setActive(false);
     };
   }, [ticker, usesWebScene, theme, failed]);
-  if (!skin) return null;
+  if (!skin || isLight) return null;
   if (theme === 'glass') return <GlassBackdrop />;
   if (theme === 'winter') return <WinterBackdrop />;
 

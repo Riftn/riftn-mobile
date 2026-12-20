@@ -120,6 +120,13 @@ export function localizedNotificationContent(
   }
   if (item.type === 'community_chat') return communityChatSentence(item, t);
   const name = item.actor?.displayName || item.actorUsername || item.actor?.username || item.latestActorNames?.[0] || item.actorAddress;
+  // Named purchases already have a translated sentence. Only the fallback uses the supplied price.
+  if ((item.type === 'fraction_sold' || (item.type === 'fraction_purchased' && !name)) && item.content) {
+    const text = item.content.replace(/\b(\d+(?:[.,]\d+)*)\s+\$?DHB\b/g, (_, amount) =>
+      t('notifications.tokenAmount', { amount }),
+    );
+    return text === item.content ? null : text;
+  }
   if (!name) return null;
   const count = item.aggregatedCount ?? 1;
   const multipleActors = count > 1 && (item.type === 'following' || new Set(item.latestActorNames).size > 1);

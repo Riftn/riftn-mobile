@@ -40,7 +40,6 @@ import {
 } from '../../libs/feed-defaults';
 import ThemePicker from './ThemePicker';
 import SantaDash from '../theme/SantaDash';
-import LoginLookPicker from './LoginLookPicker';
 import ArrivalLookPicker from './ArrivalLookPicker';
 import { ChatTextSizePicker, useChatTextSizeLabels } from '../LiveChat/ChatTextSizeButton';
 import ThemeColorPicker, { ScrollerColors } from './ThemeColorPicker';
@@ -53,6 +52,7 @@ import { isFeedSeparator } from '../../libs/feedSeparator';
 import { isShareIconStyle } from '../../libs/shareIconStyle';
 import { POSITIVE_REACTION_LIST, asReaction, isPositiveReaction } from '../../libs/reactions';
 import { isDecember } from '../../libs/christmasIntro';
+import { XmasPillDecor } from '../Christmas/XmasDecor';
 import { isChristmasDecorSeason } from '../../libs/christmasDecor';
 import { MENU_LAYOUTS, MENU_LAYOUT_PREF_KEY, isMenuLayout, type MenuLayout } from '../../libs/menuLayout';
 import { saveAccountPrefs } from '../../libs/feed-interests';
@@ -71,7 +71,7 @@ import { toastSuccess } from '../../libs/toast';
 const AppearancePanel: React.FC = () => {
   const { t } = useTranslation();
   const prefs = useAppPrefs();
-  const { colors, themeChoice } = useAppTheme();
+  const { colors, pageColors, themeChoice } = useAppTheme();
   const { pref: dataSaverPref } = useDataSaver();
   const highQuality = useHighQualityImages();
   const { shortsEnabled, setShortsEnabled, saving: savingShorts } = useShortsEnabled();
@@ -219,14 +219,6 @@ const AppearancePanel: React.FC = () => {
         </SettingsAnchor>
       ) : null}
 
-      {/* How the logo and slogan move on the sign-in screen, as on web. */}
-      <SettingsAnchor id="login-look">
-        <View className="mt-6">
-          <SectionLabel label={t('settings.loginLook.title', 'Sign-in screen')} />
-          <LoginLookPicker />
-        </View>
-      </SettingsAnchor>
-
       {/* What plays after logging in: Rift, Trace, Picture frame or Orbit, as on web. */}
       <SettingsAnchor id="arrival-look">
         <View className="mt-6">
@@ -247,7 +239,7 @@ const AppearancePanel: React.FC = () => {
           <>
             <Divider />
             <View className="px-4 py-3 flex-row items-center">
-              <Text className="text-theme-neutrals-500 text-sm mr-3">
+              <Text className="text-sm mr-3" style={{ color: colors.foreground }}>
                 {t('settings.dimStrength')}
               </Text>
               <Slider
@@ -257,11 +249,11 @@ const AppearancePanel: React.FC = () => {
                 step={1}
                 value={prefs.dimStrength}
                 onValueChange={(v) => setAppPref('dimStrength', Math.round(v))}
-                minimumTrackTintColor={colors.foreground}
-                maximumTrackTintColor={colors.border}
-                thumbTintColor={colors.foreground}
+                minimumTrackTintColor={pageColors.foreground}
+                maximumTrackTintColor={pageColors.neutrals[300]}
+                thumbTintColor={pageColors.foreground}
               />
-              <Text className="text-theme-neutrals-400 text-sm w-10 text-right">
+              <Text className="text-sm w-10 text-right" style={{ color: colors.foreground }}>
                 {prefs.dimStrength}%
               </Text>
             </View>
@@ -374,6 +366,9 @@ const AppearancePanel: React.FC = () => {
         {isChristmasDecorSeason(new Date()) ? (
           <>
             <SettingsAnchor id="christmas-decor">
+              <View pointerEvents="none" style={{ height: 16, marginTop: 8, opacity: prefs.christmasDecor ? 1 : 0.4 }}>
+                <XmasPillDecor radius={0} ink={pageColors.foreground} />
+              </View>
               <SettingsToggleRow
                 icon="Gift"
                 label={t('settings.christmasDecor')}

@@ -1,5 +1,18 @@
 export const FEATURE_PROMPT_MAX_LENGTH = 50_000;
 
+/** A linked comment may finish measuring after a drag or mount again on reopen. */
+export function requestCommentScroll(reveal: (y: number, height: number) => void) {
+  let pending = true;
+  return {
+    onScrollBeginDrag() { pending = false; },
+    onHighlightMeasured(y: number, height: number) {
+      if (!pending) return;
+      pending = false;
+      reveal(y, height);
+    },
+  };
+}
+
 /** Scroll just enough to expose the input frame above the keyboard. */
 export function featureInputScrollOffset(current: number, viewport: number, y: number, height: number) {
   const clearance = 8;

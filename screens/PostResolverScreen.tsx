@@ -13,6 +13,8 @@ import { CommonActions, useRoute, useNavigation } from "@react-navigation/native
 import { ScreenNames } from "../navigation/ScreenNames";
 import { getNFT, resolveArticleSlug, resolveNewPost } from "../services/nft.service";
 import { canOpenPostVideoViewer, postVideoViewerParams } from "../navigation/postVideoViewerParams";
+import { isReelVideo } from "../libs/profileReel";
+import { quotedPostViewerParams } from "../navigation/quotedPostViewerParams";
 import { seedPostDetail } from "../libs/navPrefetch";
 import { resolveClip } from "../services/remix-links.service";
 import { createLogger } from "../libs/logger";
@@ -66,14 +68,21 @@ const PostResolverScreen: React.FC = () => {
       post = null;
     }
     if (post && typeof post === "object") seedPostDetail(target, post);
-    const isVideo = post?.postType === "video" || post?.postType === "short";
-    if (!isVideo || !canOpenPostVideoViewer(post)) {
+    const isVideo = post && isReelVideo(post);
+    let viewerParams: ReturnType<typeof postVideoViewerParams> | null = null;
+    if (isVideo && route.params?.fromGlobalChat) {
+      // Shared videos need the same purchase and lock checks as quoted videos.
+      if (!post.unavailable) viewerParams = quotedPostViewerParams(post, target);
+    } else if (isVideo && canOpenPostVideoViewer(post)) {
+      viewerParams = postVideoViewerParams(post, target);
+    }
+    if (!viewerParams) {
       navigation.replace(ScreenNames.FeedDetail, { tokenId: target, ...overStory });
       return;
     }
     logger.info("Opening shared video in the Shorts viewer", { tokenId: target });
     if (route.params?.fromStory) {
-      navigation.replace(ScreenNames.ShortsViewer, postVideoViewerParams(post, target));
+      navigation.replace(ScreenNames.ShortsViewer, viewerParams);
       return;
     }
     // One step, so the post page is always the screen under the viewer.
@@ -82,11 +91,11 @@ const PostResolverScreen: React.FC = () => {
       const routes = [
         ...below,
         { name: ScreenNames.FeedDetail, params: { tokenId: target } },
-        { name: ScreenNames.ShortsViewer, params: postVideoViewerParams(post, target) },
+        { name: ScreenNames.ShortsViewer, params: viewerParams },
       ];
       return CommonActions.reset({ index: routes.length - 1, routes });
     });
-  }, [navigation, route.params?.fromStory]);
+  }, [navigation, route.params?.fromStory, route.params?.fromGlobalChat]);
 
   const resolve = useCallback(async () => {
     // The slug carries no tokenId, and everything downstream keys on one.

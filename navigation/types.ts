@@ -123,6 +123,7 @@ export type AppStackParamList = {
   [ScreenNames.NotificationSettings]: undefined;
   [ScreenNames.Feed]: undefined;
   [ScreenNames.PostResolver]: {
+    fromGlobalChat?: boolean;
     tokenId?: string;
     postId?: string;
     commentId?: string;
@@ -137,6 +138,7 @@ export type AppStackParamList = {
    * exchanges one for the other before forwarding to FeedDetail.
    */
   [ScreenNames.PostResolverNewPost]: {
+    fromGlobalChat?: boolean;
     newPostId?: string;
     commentId?: string;
   };

@@ -1,6 +1,8 @@
 import { publicReplyUrl } from "../../config/links";
 import React, { memo, useCallback, useState } from "react";
 import { Platform } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { tabBarPillTop } from "../../navigation/tabBarLayout";
 import { useAuthState } from "../../context/AuthContext";
 import ReplyThreadSettings, { type ReplyThreadTarget } from "../Notifications/ReplyThreadSettings";
 import { shareWithRef } from "../../libs/shareRef";
@@ -34,6 +36,7 @@ export interface CommentHoldExtra {
 interface CommentContextMenuProps {
   visible: boolean;
   keyboardInset: number | "auto";
+  aboveTabBar?: boolean;
   comment: Comment | null;
   layout: CommentLayout | null;
   isReply?: boolean;
@@ -103,6 +106,7 @@ const QUICK_REACTIONS: PostReaction[] = ["love", "hot", "lol", "hundred", "sad",
 const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
   visible,
   keyboardInset,
+  aboveTabBar,
   comment,
   layout,
   isOwnComment,
@@ -129,6 +133,11 @@ const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
 }) => {
   const { t } = useTranslation();
   const { isSignedIn } = useAuthState();
+  const insets = useSafeAreaInsets();
+  // A numeric keyboard lift already shortens the layer. Auto measures its
+  // own overlap and takes the larger of that and the bar.
+  const bottomInset = aboveTabBar && (keyboardInset === 0 || keyboardInset === "auto")
+    ? tabBarPillTop(insets.bottom, Platform.OS) : 0;
   const [threadTarget, setThreadTarget] = useState<ReplyThreadTarget | null>(null);
   const threadSettings = threadTarget && <ReplyThreadSettings target={threadTarget} onClose={() => setThreadTarget(null)} />;
 
@@ -218,6 +227,7 @@ const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
         preview={{ sender: personName(comment.user), text: comment.gifUrl ? "GIF" : comment.audioUrl ? t("dm.voiceNote") : comment.videoUrl ? t("dm.video") : comment.content || t("dm.photo") }}
         inline={Platform.OS === "android"}
         keyboardInset={keyboardInset}
+        bottomInset={bottomInset}
         visible={visible}
         layout={layout}
         onClose={onClose}

@@ -1264,7 +1264,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
 
           {/* A private community join request: answer it right here, as a follow request. */}
           {(item as CustomNotificationItem).customJoinRequest && !!viewer && (
-            <CommunityRequestActions item={item as CustomNotificationItem} viewer={viewer} accentFill={accentFill} accentInk={accentInk} />
+            <CommunityRequestActions onAccepted={finishClear} item={item as CustomNotificationItem} viewer={viewer} accentFill={accentFill} accentInk={accentInk} />
           )}
 
           {/* Follow request accept/reject buttons */}
@@ -3011,14 +3011,14 @@ export default NotificationScreen;
 /**
  * Accept / Decline on a "asked to join your community" row. The row only
  * carries the community's slug, so the id is looked up on the first tap.
- * Once answered (or already answered elsewhere) the buttons give way to a
- * one-word outcome.
+ * Approval clears the request. Declining leaves the outcome on the row.
  */
-function CommunityRequestActions({ item, viewer, accentFill, accentInk }: {
+function CommunityRequestActions({ item, viewer, accentFill, accentInk, onAccepted }: {
+  onAccepted: () => void;
   item: CustomNotificationItem; viewer: string; accentFill?: string | null; accentInk: string;
 }) {
   const { t } = useTranslation();
-  const [state, setState] = useState<'idle' | 'busy' | 'accepted' | 'declined'>('idle');
+  const [state, setState] = useState<'idle' | 'busy' | 'declined'>('idle');
   const answer = async (accept: boolean) => {
     const slug = item.customReferenceId;
     const target = (item.actorAddress || '').toLowerCase();
@@ -3027,19 +3027,23 @@ function CommunityRequestActions({ item, viewer, accentFill, accentInk }: {
     try {
       const community = await getCommunityBySlug(slug);
       if (!community) throw new Error('community_not_found');
-      if (accept) await approveMember(viewer, community.id, target);
-      else await rejectMember(viewer, community.id, target);
-      setState(accept ? 'accepted' : 'declined');
+      if (accept) {
+        await approveMember(viewer, community.id, target);
+        onAccepted();
+      } else {
+        await rejectMember(viewer, community.id, target);
+        setState('declined');
+      }
     } catch (e) {
       log.warn('community request answer failed', e);
       setState('idle');
       toastError(t('common.somethingWentWrong', { defaultValue: 'Something went wrong' }));
     }
   };
-  if (state === 'accepted' || state === 'declined') {
+  if (state === 'declined') {
     return (
       <Text className="text-theme-neutrals-400" style={{ fontSize: 13, marginTop: 10 }}>
-        {state === 'accepted' ? t('settings.accept') : t('settings.decline')} ✓
+        {t('settings.decline')} ✓
       </Text>
     );
   }

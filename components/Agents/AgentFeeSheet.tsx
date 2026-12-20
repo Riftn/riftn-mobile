@@ -78,8 +78,18 @@ export default function AgentFeeSheet({
     setAutoRenew(on);
     if (preview) return;
     try {
-      await setAgentAutoRenew(agent.id, on);
-      queryClient.invalidateQueries({ queryKey: agentFeesQueryKey(wallet) });
+      const saved = await setAgentAutoRenew(agent.id, on);
+      const queryKey = agentFeesQueryKey(wallet);
+      // A reopened sheet can read the previous value before a refetch completes.
+      await queryClient.cancelQueries({ queryKey, exact: true });
+      queryClient.setQueryData<AgentFeeOverview>(queryKey, (current) => current && ({
+        ...current,
+        agents: current.agents.map((row) =>
+          row.id === saved.agentId ? { ...row, autoRenew: saved.autoRenew } : row
+        ),
+      }));
+      setAutoRenew(saved.autoRenew);
+      await queryClient.invalidateQueries({ queryKey, exact: true });
     } catch {
       setAutoRenew(!on);
       const message = t("agents.fee.renewSaveFailed", { defaultValue: "Couldn't save that. Try again." });

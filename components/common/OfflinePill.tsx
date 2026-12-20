@@ -4,6 +4,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { KeepDarkScope } from "../../libs/jsx/tone";
+import { useAppTheme } from "../../context/ThemeContext";
 import ChromeSurface from "../ui/ChromeSurface";
 import Icon from "../ui/Icon";
 import { MOTION } from "../../theme/motion";
@@ -15,6 +16,9 @@ import { MOTION } from "../../theme/motion";
  */
 export default function OfflinePill({ visible }: { visible: boolean }) {
   const { t } = useTranslation();
+  const { isLight, skin } = useAppTheme();
+  // Only the unskinned light pill has pale frost. Skinned cards stay dark inside KeepDarkScope.
+  const ink = isLight && !skin ? "#0B0B0D" : "#FFFFFF";
   const insets = useSafeAreaInsets();
   const shown = useSharedValue(0);
   const [mounted, setMounted] = useState(visible);
@@ -40,8 +44,8 @@ export default function OfflinePill({ visible }: { visible: boolean }) {
       <KeepDarkScope>
         <View style={styles.pill}>
           <ChromeSurface radius={8} />
-          <Icon name="WifiOff" size={14} color="#FFFFFF" strokeWidth={2} />
-          <Text style={styles.label} numberOfLines={1}>{t("common.offlinePill", { defaultValue: "Offline" })}</Text>
+          <Icon name="WifiOff" size={14} color={ink} strokeWidth={2} />
+          <Text style={[styles.label, { color: ink }]} numberOfLines={1}>{t("common.offlinePill", { defaultValue: "Offline" })}</Text>
         </View>
       </KeepDarkScope>
     </Animated.View>
@@ -59,5 +63,5 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     overflow: "hidden",
   },
-  label: { color: "#FFFFFF", fontFamily: "Manrope_600SemiBold", fontSize: 13, lineHeight: 16 },
+  label: { fontFamily: "Manrope_600SemiBold", fontSize: 13, lineHeight: 16 },
 });

@@ -91,6 +91,11 @@ export interface FractionListing {
   creator_username: string | null;
 }
 
+// A fully reserved listing can still be active while the trade settles.
+function hasAvailableFractions(listing: FractionListing): boolean {
+  return listing.quantity - listing.filled_quantity > 0;
+}
+
 export interface FractionOffer {
   id: string;
   token_id: string;
@@ -237,7 +242,7 @@ export function useFractionListings(tokenId: string | undefined) {
         .eq("status", "active")
         .order("price_per_fraction", { ascending: true });
       if (error) throw error;
-      return (data || []) as FractionListing[];
+      return ((data || []) as FractionListing[]).filter(hasAvailableFractions);
     },
     enabled: !!tokenId,
     staleTime: 30_000,
@@ -285,9 +290,7 @@ export function useMarketListings(sort: MarketSort = "newest", search = "") {
 
       const { data, error } = await q.limit(60);
       if (error) throw error;
-      // A listing whose whole quantity is reserved is still `active` until the
-      // reservation lands; a card quoting "0 available" is noise.
-      return dropHiddenPosts(((data || []) as FractionListing[]).filter((l) => l.quantity - l.filled_quantity > 0));
+      return dropHiddenPosts(((data || []) as FractionListing[]).filter(hasAvailableFractions));
     },
     // Typing in the search box keeps the current grid on screen instead of
     // flashing the loader between keystrokes.
@@ -331,7 +334,7 @@ export function useMyListings(address: string) {
         .eq("status", "active")
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return (data || []) as FractionListing[];
+      return ((data || []) as FractionListing[]).filter(hasAvailableFractions);
     },
     enabled: !!address,
     staleTime: 20_000,

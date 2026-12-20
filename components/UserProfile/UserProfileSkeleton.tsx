@@ -1,3 +1,4 @@
+import { profileAvatarRadius } from '../../libs/avatar-shape';
 import SkeletonBlock from '../Feed/SkeletonBlock';
 import { useRouteBusy } from '../../context/RouteBusyContext';
 import React, { useRef } from 'react';
@@ -18,19 +19,20 @@ import { MINIMAL_HAIRLINE } from '../../theme/minimal';
 const UserProfileSkeleton: React.FC<{ seed?: ProfileIdentitySeed | null }> = ({ seed }) => {
   // A page's main placeholder: its route keeps the opening shell over it.
   useRouteBusy();
-  const { theme, isMinimal, colors } = useAppTheme();
+  const { theme, themeChoice, isMinimal, colors } = useAppTheme();
   const cinematicPhone = useCinematicPhone();
   const badgeRef = useRef<View>(null);
   const seedAvatar = seed?.avatarUrl && seed.avatarUrl !== 'default-avatar' ? seed.avatarUrl : undefined;
   const hasIdentity = !!(seed?.displayName || seedAvatar);
   if (theme === 'scroller' || theme === 'immersive') {
+    const faceRadius = profileAvatarRadius(themeChoice, PROFILE_AVATAR_SIZE);
     const scroller = theme === 'scroller';
     return (
       <View>
         {!scroller && <SkeletonBlock className="w-full animate-pulse" style={{ height: 108 }} />}
         <View style={{ flexDirection: scroller ? 'row-reverse' : 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: scroller ? 56 : 16, gap: 16 }}>
-          {hasIdentity ? <Avatar uri={seedAvatar} name={seed?.displayName} size={PROFILE_AVATAR_SIZE} radius={PROFILE_AVATAR_SIZE / 2} />
-            : <SkeletonBlock style={{ width: PROFILE_AVATAR_SIZE, height: PROFILE_AVATAR_SIZE, borderRadius: PROFILE_AVATAR_SIZE / 2 }} />}
+          {hasIdentity ? <Avatar uri={seedAvatar} name={seed?.displayName} size={PROFILE_AVATAR_SIZE} radius={faceRadius} />
+            : <SkeletonBlock style={{ width: PROFILE_AVATAR_SIZE, height: PROFILE_AVATAR_SIZE, borderRadius: faceRadius }} />}
           <View style={{ flex: 1, gap: 12 }}>
             <SkeletonBlock style={{ width: '70%', height: 22, borderRadius: 4 }} />
             <SkeletonBlock style={{ width: '50%', height: 14, borderRadius: 4 }} />

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { runInNewContext } from 'vm';
 import ts from 'typescript';
+import { isAudioPostItem } from '../../services/feed.unified.service';
 
 // InfiniteFeed cannot be imported here: @shopify/flash-list throws at import
 // time without the new architecture, which Jest never has. The module-scope
@@ -29,7 +30,7 @@ function run(code: string, context: Record<string, unknown>): any {
 const resolveContentType = run(
   slice(card, 'export function resolveContentType', 'interface FeedCardProps').replace(/^export /, '') +
     '\nresolveContentType',
-  {},
+  { isAudioPostItem },
 );
 
 function moduleScope() {
@@ -69,6 +70,8 @@ describe('InfiniteFeed on FlashList', () => {
     expect(feedPostType({ postType: 'video', __listKey: 'a' })).toBe('video');
     expect(feedPostType({ postType: 'short', __listKey: 'a' })).toBe('video');
     expect(feedPostType({ postType: 'live', __listKey: 'a' })).toBe('live');
+    expect(feedPostType({ postType: 'feed-audio', __listKey: 'a' })).toBe('audio');
+    expect(feedPostType({ postType: 'audio', __listKey: 'a' })).toBe('audio');
     expect(feedPostType({ imageUrls: ['a.jpg', 'b.jpg'], __listKey: 'a' })).toBe('gallery');
     expect(feedPostType({ imageUrls: ['a.jpg'], __listKey: 'a' })).toBe('image');
     expect(feedPostType({ imageUrl: 'a.jpg', __listKey: 'a' })).toBe('image');

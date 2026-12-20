@@ -146,7 +146,7 @@ export default function BookScreen() {
       );
     }
     if (ch.access === "locked") return <Icon name="Lock" size={16} color={BOOK_FAINT} accessibilityLabel={tx("locked")} />;
-    if (ch.access === "scheduled") return <Text style={styles.faint}>{ahead(ch.releasedAt)}</Text>;
+    if (ch.access === "scheduled") return <Text numberOfLines={2} style={styles.faint}>{ahead(ch.releasedAt)}</Text>;
     if (p && ch.no < (p.furthest || 0)) return <Icon name="Check" size={16} color={BOOK_MUTED} accessibilityLabel={tx("finished")} />;
     if (p && ch.no === p.chapterNo && p.pct > 0) return <ProgressBar value={p.pct > 1 ? p.pct / 100 : p.pct} width={56} />;
     return <Text style={styles.faint}>{tx("minLeft", { n: ch.readMinutes })}</Text>;
@@ -295,7 +295,7 @@ export default function BookScreen() {
               <Text numberOfLines={1} style={[styles.chapTitle, ch.access === "scheduled" && { color: BOOK_FAINT }]}>{ch.title}</Text>
               <Text numberOfLines={1} style={styles.meta}>{chapterSub(ch)}</Text>
             </View>
-            <View style={{ flexShrink: 0 }}>{chapterRight(ch)}</View>
+            <View style={{ flexShrink: 0, maxWidth: ch.access === "scheduled" ? "33%" : undefined }}>{chapterRight(ch)}</View>
           </Pressable>
         );
       })}

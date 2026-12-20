@@ -1044,8 +1044,18 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     slowModeApplies,
     slowSeconds, setText, setReplyTo, community.id, t, i18n.language, isMember, myAddress, navigation, cleanOnSend]);
 
-  // A GIF or voice note goes out at once, like web, then the same after-send
-  // steps as text: reply cleared, scrolled to the bottom, slow mode shown.
+  const mediaScope = JSON.stringify([community.id, myAddress]);
+  type Selection = { scope: string } & (
+    | { type: "image"; asset: ImagePicker.ImagePickerAsset }
+    | { type: "gif"; url: string }
+  );
+  const [selection, setPendingMedia] = useState<Selection | null>(null);
+  const pendingMedia = selection?.scope === mediaScope && canSendMedia && !editing ? selection : null;
+  const mediaSending = useRef(false);
+  useEffect(() => {
+    if (!pendingMedia && selection) setPendingMedia(null);
+  }, [pendingMedia, selection]);
+
   const sendMedia = useCallback(async (type: "gif" | "voice" | "image" | "video_note", url: string, caption = "") => {
     setSending(true);
     try {
@@ -1054,8 +1064,9 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
       atBottomRef.current = true;
       scrollToBottom();
       if (slowModeApplies) setCooldown(slowSeconds);
+      return true;
     } catch {
-      // the hook already toasted
+      return false; // the hook already toasted
     } finally {
       setSending(false);
     }
@@ -1091,21 +1102,35 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
         toastError(t("communities.chatPanel.photoTooLarge", { defaultValue: "Image must be less than 10MB" }));
         return;
       }
-      const mime = asset.mimeType && /^image\/(jpeg|png|gif|webp)$/i.test(asset.mimeType) ? asset.mimeType : "image/jpeg";
-      const name = asset.fileName || asset.uri.split("/").pop() || `photo-${Date.now()}.jpg`;
-      const caption = outgoing(text, cleanOnSend);
-      if (text.length > MAX_LEN) return;
-      setSending(true);
-      try {
-        const { url } = await uploadLiveChatImage(asset.uri, mime, name, myAddress);
-        await sendMedia("image", url, caption);
-        if (caption) setText.complete(text, "");
-      } catch (e: any) {
-        toastError(e?.message || t("liveChat.attachFailed"));
-        setSending(false);
-      }
+      setPendingMedia({ scope: mediaScope, type: "image", asset });
     });
-  }, [myAddress, sendMedia, t, text, setText, cleanOnSend]);
+  }, [myAddress, mediaScope, t]);
+
+  const sendPendingMedia = async (item: Selection) => {
+    if (mediaSending.current || sending || cooldown > 0 || !canSend || !canSendMedia ||
+        !myAddress || editing || item.scope !== mediaScope || text.length > MAX_LEN) return;
+    mediaSending.current = true;
+    setSending(true);
+    try {
+      if (item.type === "gif") {
+        if (!await sendMedia("gif", item.url)) return;
+      } else {
+        const { asset } = item;
+        const mime = asset.mimeType && /^image\/(jpeg|png|gif|webp)$/i.test(asset.mimeType) ? asset.mimeType : "image/jpeg";
+        const name = asset.fileName || asset.uri.split("/").pop() || `photo-${Date.now()}.jpg`;
+        const caption = outgoing(text, cleanOnSend);
+        const { url } = await uploadLiveChatImage(asset.uri, mime, name, myAddress);
+        if (!await sendMedia("image", url, caption)) return;
+        if (caption) setText.complete(text, "");
+      }
+      setPendingMedia(current => current === item ? null : current);
+    } catch (e: any) {
+      toastError(e?.message || t("liveChat.attachFailed"));
+    } finally {
+      mediaSending.current = false;
+      setSending(false);
+    }
+  };
 
   const recorder = useVoiceRecorder({ onRecordingComplete: handleVoiceDone, onCancel: () => {} });
 
@@ -1361,7 +1386,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   const noticeIcon: IconName = !isMember ? "Users" : readOnlyChannel ? ("Megaphone" as IconName) : abilities.isMuted ? "MicOff" : "Lock";
 
   const tooLong = text.length > MAX_LEN;
-  const sendDisabled = !text.trim() || tooLong || sending || cooldown > 0;
+  const sendDisabled = (!pendingMedia && !text.trim()) || tooLong || sending || cooldown > 0;
 
   const pinnedSender = pinnedMessage
     ? pinnedMessage.display_name ||
@@ -1591,6 +1616,25 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                 } : null}
                 draft={text} change={value => { setText(value); mentions.reset(); }} />
             )}
+            {pendingMedia && (
+              <View style={{ flexDirection: "row", alignItems: "center", padding: 4 }}>
+                <Image
+                  source={{ uri: pendingMedia.type === "image" ? pendingMedia.asset.uri : pendingMedia.url }}
+                  style={{ width: 80, height: 72, borderRadius: 8 }}
+                  contentFit="contain"
+                  accessibilityLabel={pendingMedia.type === "image" ? t("liveChat.attachPhoto") : "GIF"}
+                />
+                <Pressable
+                  onPress={() => setPendingMedia(null)}
+                  disabled={sending}
+                  style={styles.mediaBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("common.cancel", { defaultValue: "Cancel" })}
+                >
+                  <Icon name="X" size={20} color={COMPOSER_ICON} />
+                </Pressable>
+              </View>
+            )}
             {tooLong && <Text style={styles.cooldownText}>{toolCopy(i18n.language).long}</Text>}
             <TextInput
               ref={inputRef}
@@ -1630,7 +1674,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                   >
                     <Icon name="Image" size={20} color={COMPOSER_ICON} />
                   </Pressable>
-                  {!text.trim() ? (
+                  {!pendingMedia && !text.trim() ? (
                     <View
                       {...noteHandlers}
                       style={[styles.mediaBtn, (sending || cooldown > 0) && { opacity: 0.45 }]}
@@ -1674,7 +1718,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                 {enhancing ? <ActivityIndicator size="small" color={COMPOSER_ACTIVE} /> : <Icon name="Sparkles" size={22} color={text.trim() ? COMPOSER_ACTIVE : COMPOSER_ICON_OFF} />}
               </Pressable>
               <Pressable
-                onPress={() => void handleSend()}
+                onPress={() => void (pendingMedia ? sendPendingMedia(pendingMedia) : handleSend())}
                 disabled={sendDisabled}
                 style={styles.mediaBtn}
                 hitSlop={6}
@@ -1714,7 +1758,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
           onPick={(url) => {
             setGifOpen(false);
             keyboardSwap.restore();
-            void sendMedia("gif", url);
+            setPendingMedia({ scope: mediaScope, type: "gif", url });
           }}
         />
       )}
