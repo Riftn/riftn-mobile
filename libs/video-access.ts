@@ -27,13 +27,14 @@ const EXPIRY_MARGIN_MS = 10 * 60 * 1000;
  */
 export function videoNeedsAccess(post: {
   streamInfo?: any;
+  is_ppv?: boolean;
   plansDetails?: unknown[] | null;
   /** A followers-only or direct post's video is stored private as well. */
   visibility?: string | null;
 }): boolean {
   const info = post?.streamInfo || {};
   return (!!post?.visibility && post.visibility !== "public")
-    || !!info.isPayPerView
+    || !!post?.is_ppv || !!info.isPayPerView
     || isHoldGated(info.isLockContent, info.lockAmount ?? info.lockContentAmount)
     || !!post?.plansDetails?.length;
 }

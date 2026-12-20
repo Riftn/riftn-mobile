@@ -12,7 +12,7 @@ import { getAvatarUrl, getImageUrl, getImageUrlApiSimple, buildFeedImageUrls, ge
 import { cdnImage, cdnImageSource } from "../../libs/cdnImage";
 import { hintedImageRatio } from "../../libs/image-size-hints";
 import { isHoldGated, isSubscriberGated } from "../../libs/content-gate";
-import { useTokenUnlocked } from "../../libs/unlocked-tokens";
+import { useTokenUnlocked, viewerTokenKey } from "../../libs/unlocked-tokens";
 import { formatCount } from "../../libs/format-count";
 import { truncate } from "../../libs/strings.util";
 import { getNFT, revokeQuote } from "../../services/nft.service";
@@ -116,7 +116,8 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
 
     const quotedPost = inlinePost || fetchedPost;
     const quotedTokenId = props.quotedTokenId;
-    const tokenUnlocked = useTokenUnlocked(quotedPost?.tokenId ?? quotedPost?.id ?? quotedTokenId);
+    const viewer = (user?.address || user?.walletAddress || "").toLowerCase();
+    const tokenUnlocked = useTokenUnlocked(viewerTokenKey(viewer, quotedPost?.tokenId ?? quotedPost?.id ?? quotedTokenId));
     const isAvailable = !!quotedPost && !(quotedPost as any).unavailable;
 
     const handlePress = useCallback(() => {
@@ -132,7 +133,6 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
       navigation.navigate(ScreenNames.PostResolver, { tokenId: String(targetTokenId) });
     }, [navigation, quotedPost, quotedTokenId, hideUserProfile, isAvailable]);
 
-    const viewer = (user?.address || user?.walletAddress || "").toLowerCase();
     const isQuotedAuthor =
       !!viewer && !!props.quoteTokenId &&
       (quotedPost?.minter || quotedPost?.minterUser?.address || "").toLowerCase() === viewer;

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import { Image } from 'expo-image';
+import BlurSafeImage from '../common/BlurSafeImage';
 import { isImageTransformUrl } from '../../libs/cdnImage';
 import SmartImage from '../common/SmartImage';
 
@@ -29,7 +29,7 @@ export default function FeedGatePreview({ uri, priority }: { uri?: string; prior
   const [failedUri, setFailedUri] = useState<string>();
   if (!uri || failedUri === uri) return <View style={{ ...previewSize, backgroundColor: '#18181b' }} />;
 
-  // Only small resized posters can skip obscuring the original. Never retry
+  // Keep the blur on resized posters too. Never retry
   // their full-resolution source if a transform fails.
   const width = isImageTransformUrl(uri)
     ? Number(uri.split('/cdn-cgi/image/')[1]?.split('/')[0].match(/(?:^|,)width=(\d+)(?:,|$)/)?.[1])
@@ -37,7 +37,7 @@ export default function FeedGatePreview({ uri, priority }: { uri?: string; prior
   const props = { source: { uri }, recyclingKey: uri, priority, onError: () => setFailedUri(uri) };
   return (
     <>
-      {width > 0 && width <= 160 ? <Image {...props} style={previewSize} contentFit="cover" /> : <SmartImage {...props} style={previewSize} blurRadius={20} />}
+      {width > 0 && width <= 160 ? <BlurSafeImage {...props} style={previewSize} contentFit="cover" blurRadius={20} transition={0} /> : <SmartImage {...props} style={previewSize} blurRadius={20} />}
       <GateWatermarks />
     </>
   );

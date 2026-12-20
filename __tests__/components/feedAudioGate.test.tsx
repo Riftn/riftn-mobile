@@ -10,6 +10,7 @@ jest.mock('react-native', () => ({
   StyleSheet: { flatten: (style: unknown) => style },
 }));
 jest.mock('expo-image', () => ({ Image: 'Image' }));
+jest.mock('../../components/common/BlurSafeImage', () => 'Image');
 jest.mock('../../libs/cdnImage', () => ({ isImageTransformUrl: (uri: string) => uri.startsWith('https://riftn.com/cdn-cgi/image/') }));
 jest.mock('../../components/common/SmartImage', () => ({ __esModule: true,
   default: (props: any) => require('react').createElement(require('react-native').View, { ...props, testID: 'cover-image' }),

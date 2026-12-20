@@ -185,7 +185,7 @@ export const computeStreamAccessInfo = (
       ) || null;
   }
 
-  if (info?.isPayPerView) {
+  if (nftMetadata.is_ppv || info?.isPayPerView) {
     streamStatus.isFree = false;
 
     // Check local payment state: patchUser writes tokenId into user.unlocked after purchase
@@ -206,7 +206,7 @@ export const computeStreamAccessInfo = (
       supportedTokens.find(
         (t) =>
           t.chainId === chainId &&
-          t.symbol === (info.payPerViewTokenSymbol || DEFAULT_TOKEN_SYMBOL)
+          t.symbol === (info?.payPerViewTokenSymbol || DEFAULT_TOKEN_SYMBOL)
       ) || null;
   }
 

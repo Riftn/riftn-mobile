@@ -183,8 +183,9 @@ import {
   isFailedResponse,
   useEngagement,
 } from "../../libs/engagementCache";
-import { markTokenUnlocked, useTokenUnlocked } from "../../libs/unlocked-tokens";
+import { markTokenUnlocked, useTokenUnlocked, viewerTokenKey } from "../../libs/unlocked-tokens";
 import { secondsToHMMSS } from "../../libs/date.util";
+import { usePaidPostMetadata } from "../../libs/paid-post-metadata";
 import { useStreamAccessInfo } from "../../libs/validators.util";
 import { voteOnNFT, reactToNFT, getPpvSalesCount, getNFT } from "../../services/nft.service";
 import {
@@ -556,7 +557,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const { t, i18n } = useCopy();
   const user = useUser();
   const { requireAuth } = useAuthActions();
-  const { isSignedIn } = useAuthState();
+  const { isSignedIn, isBootLoading } = useAuthState();
   // Live window width, so split-screen and unfolding resize the card instead
   // of keeping the width the app started with.
   const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useWindowDimensions();
@@ -839,9 +840,9 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const duration = durationSeconds ? secondsToHMMSS(durationSeconds) : undefined;
 
   // --- Monetization badges ---
-  const isPayPerView = streamInfo?.isPayPerView;
-  const payPerViewAmount = streamInfo?.payPerViewAmount || 0;
-  const payPerViewTokenSymbol = streamInfo?.payPerViewTokenSymbol || "DHB";
+  const isPayPerView = !!((item as any).is_ppv || streamInfo?.isPayPerView);
+  const payPerViewAmount = streamInfo?.payPerViewAmount || (item as any).ppv_price || 0;
+  const payPerViewTokenSymbol = streamInfo?.payPerViewTokenSymbol || (item as any).ppv_currency || "DHB";
   // PPV payment chain — Solana posts pay in SOL/SPL (#41)
   const payPerViewChainId = Array.isArray(streamInfo?.payPerViewChainIds)
     ? streamInfo?.payPerViewChainIds[0]
@@ -948,11 +949,13 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const liveLikes = stream?.likes || item.likes || 0;
 
   // --- Access info (for navigation) ---
-  const accessInfo = useStreamAccessInfo(item as any);
+  const viewer = isSignedIn && !isBootLoading ? userAddress.toLowerCase() : "";
+  const accessItem = usePaidPostMetadata(item as any, userAddress, tokenId, minterAddress, streamInfo, !!viewer);
+  const accessInfo = useStreamAccessInfo(accessItem as any);
 
   // Derive actual gating state from computed access (accounts for ownership and unlock status)
   const streamStatus = accessInfo?.streamStatus;
-  const isServerLockedPPV = !!streamStatus?.isLockedWithPPV;
+  const isServerLockedPPV = isPayPerView && (!viewer || streamStatus?.isLockedWithPPV !== false);
   const isActuallyLockedHoldings = !!streamStatus?.isLockedWithLockContent;
   // Same server verdict, different question: subscribe to this creator.
   const isActuallySubGated = !!streamStatus?.isLockedWithSubscription;
@@ -1012,9 +1015,10 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   );
   const setShowOptionsMenu = useCallback((open: boolean) => setSheet("options", open), [setSheet]);
   const setShowTipModal = useCallback((open: boolean) => setSheet("tip", open), [setSheet]);
-  const [showPPVModal, setShowPPVModal] = useKeyedState(postKey, false);
+  const unlockKey = viewerTokenKey(viewer, tokenId);
+  const [showPPVModal, setShowPPVModal] = useKeyedState(unlockKey ?? postKey, false);
   // A paid photo post plays its reveal over the gate before the card opens.
-  const [revealKind, setRevealKind] = useKeyedState<UnlockRevealKind | null>(postKey, null);
+  const [revealKind, setRevealKind] = useKeyedState<UnlockRevealKind | null>(unlockKey ?? postKey, null);
   const [showBountyModal, setShowBountyModal] = useKeyedState(postKey, false);
   const setShowAISheet = useCallback((open: boolean) => setSheet("ai", open), [setSheet]);
   const setShowAddToFolder = useCallback((open: boolean) => setSheet("addToFolder", open), [setSheet]);
@@ -1024,14 +1028,14 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // Read from the session store, never kept here: a card recycled out of the
   // FlatList window does not re-lock a post the viewer just paid for, and a
   // card handed another post never carries this one's unlock onto it.
-  const ppvUnlocked = useTokenUnlocked(tokenId);
+  const ppvUnlocked = useTokenUnlocked(unlockKey);
   // Local unlock overrides server PPV state after successful payment
   const isActuallyLockedPPV = isServerLockedPPV && !ppvUnlocked;
   const isActuallyComboLocked = isActuallyLockedPPV && isActuallyLockedHoldings;
   const isActuallyGated = isActuallyLockedPPV || isActuallyLockedHoldings || isActuallySubGated;
   // A gated post's file is private: once the viewer is through the gate it
   // plays from a signed URL the API hands out. A locked viewer never asks.
-  const requiresVideoAccess = isVideo && !isLive && videoNeedsAccess(item as any);
+  const requiresVideoAccess = isVideo && !isLive && videoNeedsAccess(accessItem);
   const videoAccess = useVideoAccess(tokenId, requiresVideoAccess && !isActuallyGated, userAddress);
   // What the player loads: the signed file for a gated post, otherwise the
   // HLS ladder when the post has one. postFileUrl is always a real file, for
@@ -1121,7 +1125,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // Run on the text actually being displayed, not the original: a translation
   // that mangled a URL then keeps it as visible text rather than dropping it
   // for a card that never renders.
-  const captionText = (isTranslated ? translatedTexts.description : localDescription) || '';
+  const captionText = textOnly && isActuallyLockedPPV ? '' : (isTranslated ? translatedTexts.description : localDescription) || '';
   const dehubLinks = useMemo(
     () => findDehubLinks(captionText).slice(0, MAX_CARDS_PER_MESSAGE),
     [captionText],
@@ -1575,12 +1579,12 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       setRevealKind(nextUnlockRevealKind());
       return;
     }
-    markTokenUnlocked(tokenId);
-  }, [tokenId, isVideo, galleryImages, isActuallyLockedHoldings, setRevealKind]);
+    markTokenUnlocked(unlockKey);
+  }, [unlockKey, isVideo, galleryImages, isActuallyLockedHoldings, setRevealKind]);
   const finishReveal = useCallback(() => {
     setRevealKind(null);
-    markTokenUnlocked(tokenId);
-  }, [tokenId, setRevealKind]);
+    markTokenUnlocked(unlockKey);
+  }, [unlockKey, setRevealKind]);
 
   const handleBountyBadgePress = useCallback(() => {
     requireAuth?.(() => {
@@ -2762,7 +2766,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           currentDescription={localDescription}
           currentArticleBody={localArticleBody}
           canListen={!isActuallyGated && !matureGate.isGated && !rawContentWarning.hidden && !isHidden &&
-            (!!isOwnerPost || (!isLocked && !isBounty && (!streamInfo?.isPayPerView || ppvUnlocked)))}
+            (!!isOwnerPost || (!isLocked && !isBounty && !isActuallyLockedPPV))}
           linkText={captionText}
           currentCategories={localCategories}
           currentCommentsDisabled={localCommentsDisabled}
@@ -3084,7 +3088,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               showCategories={false}
               flagged={item.communityAlertStatus === "pending"}
             />
-            {!!localArticleBody && ((isOwnerPost || (!isLocked && (!streamInfo?.isPayPerView || ppvUnlocked) && !isActuallySubGated)) ? (
+            {!!localArticleBody && (!isActuallyLockedPPV && (isOwnerPost || (!isLocked && !isActuallySubGated)) ? (
               <View className="mt-4"><ArticleReaderBody body={localArticleBody} look={articleUi} /></View>
             ) : (
               <View className="mt-3 flex-row">
@@ -3690,7 +3694,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         showCategories={fullContent}
         flagged={item.communityAlertStatus === "pending"}
       />
-      {!!localArticleBody && (fullContent && (isOwnerPost || (!isLocked && (!streamInfo?.isPayPerView || ppvUnlocked) && !isActuallySubGated)) ? (
+      {!!localArticleBody && (fullContent && !isActuallyLockedPPV && (isOwnerPost || (!isLocked && !isActuallySubGated)) ? (
         <View className="mx-4 mt-4"><ArticleReaderBody body={localArticleBody} look={articleUi} /></View>
       ) : (
         <View className="mx-4 mt-3 flex-row">

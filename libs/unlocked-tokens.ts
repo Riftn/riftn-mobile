@@ -15,6 +15,11 @@
  */
 import { useCallback, useSyncExternalStore } from "react";
 
+/** Keep a late completion on the wallet and post that started it. */
+export function viewerTokenKey(viewer: string | undefined, tokenId: string | number | null | undefined) {
+  return viewer && tokenId != null && tokenId !== "" ? `${viewer.toLowerCase()}:${tokenId}` : null;
+}
+
 const unlocked = new Set<string>();
 const listeners = new Set<() => void>();
 
