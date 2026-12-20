@@ -108,16 +108,19 @@ export function setPublicChatAlertsPerHour(value: number) {
  * screen there is nothing to announce, and a second connection to the same
  * room would be pure waste.
  */
-let publicChatOpen = false;
+// A video call can cover a focused chat page. Closing either surface
+// must leave alerts paused while the other one is still reading.
+const readers = new Set<symbol>();
 
-export function setPublicChatOpen(open: boolean) {
-  if (publicChatOpen === open) return;
-  publicChatOpen = open;
-  emit();
+export function setPublicChatOpen(open: boolean, reader: symbol) {
+  const wasOpen = isPublicChatOpen();
+  if (open) readers.add(reader);
+  else readers.delete(reader);
+  if (wasOpen !== isPublicChatOpen()) emit();
 }
 
 export function isPublicChatOpen(): boolean {
-  return publicChatOpen;
+  return readers.size > 0;
 }
 
 function useAlertsStore<T>(read: () => T): T {
