@@ -17,7 +17,7 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-qu
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection, PageTabs, useKitColors } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { FractionArt } from "../components/Fractions/FractionTile";
@@ -174,38 +174,47 @@ function Chart({ data, previous }: { data: EarningsSummary; previous: EarningsSu
   );
 }
 
-const SHADES = [1, 0.7, 0.5, 0.35, 0.2];
+const SOURCE_COLORS: Record<EarningSource, string> = {
+  tips: "#38bdf8", fractionSales: "#fbbf24", fractionShares: "#c084fc",
+  affiliate: "#34d399", ppv: "#fb7185", subscriptions: "#818cf8",
+  ads: "#f97316", shop: "#2dd4bf", bounties: "#e879f9", storage: "#a3e635", rewards: "#94a3b8",
+};
+const MAIN_SOURCES: EarningSource[] = ["tips", "fractionSales", "fractionShares", "affiliate", "ppv"];
 
 function SourceMix({ data, onPick }: { data: EarningsSummary; onPick: (s: EarningSource) => void }) {
   const { t } = useTranslation();
-  const c = useKitColors();
   const gross = data.totals.gross;
-  // The four main sources show on every range, at 0 when nothing came in.
-  const always: EarningSource[] = ["tips", "fractionSales", "fractionShares", "ppv"];
-  const zero = { gross: 0, fees: 0, holders: 0, net: 0, pending: 0, count: 0, payers: 0 };
-  const listed = [
-    ...data.sources,
-    ...always.filter(src => !data.sources.some(s => s.source === src)).map(source => ({ ...zero, source })),
+  // Keep other paid sources in the breakdown so the shares use the reported gross.
+  const sources = [
+    ...MAIN_SOURCES,
+    ...data.sources.filter(s => s.gross > 0 && !MAIN_SOURCES.includes(s.source)).map(s => s.source),
   ];
-  const earned = listed
-    .filter(s => s.gross > 0 || always.includes(s.source))
-    .sort((a, b) => b.gross - a.gross || always.indexOf(a.source) - always.indexOf(b.source));
-  const fraction = (value: number) => gross > 0 ? value / gross : 0;
+  const rows = sources.map(source => {
+    const amount = data.sources.find(s => s.source === source)?.gross;
+    const percent = gross > 0 && amount != null ? Math.max(0, amount / gross * 100) : 0;
+    return {
+      source, color: SOURCE_COLORS[source], percent,
+      label: sourceLabel(t, source),
+      share: amount == null ? "—" : percent > 0 && percent < 0.1 ? "<0.1%" : `${Math.round(percent * 10) / 10}%`,
+      value: amount == null ? "—" : money(amount),
+    };
+  });
   return (
     <View>
-      <View style={styles.mixBar}>
-        {earned.map((s, i) => (
-          <View key={s.source} style={{ flex: fraction(s.gross), backgroundColor: c.activeBg, opacity: SHADES[Math.min(i, SHADES.length - 1)] }} />
+      <View style={styles.mixBar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {rows.map(s => (
+          <View key={s.source} style={{ width: `${s.percent}%`, backgroundColor: s.color }} />
         ))}
       </View>
-      {earned.map((s, i) => (
-        <Pressable key={s.source} onPress={() => onPick(s.source)} style={({ pressed }) => [styles.mixRow, pressed && styles.pressed]} accessibilityRole="button">
+      {rows.map(s => (
+        <Pressable key={s.source} onPress={() => onPick(s.source)} style={({ pressed }) => [styles.mixRow, pressed && styles.pressed]} accessibilityRole="button"
+          accessibilityLabel={`${s.label}, ${s.share}, ${t("earnings.grossShort", { amount: s.value, defaultValue: "{{amount}} gross" })}`}>
           <View style={styles.mixLead}>
-            <View style={[styles.dot, { backgroundColor: c.activeBg, opacity: SHADES[Math.min(i, SHADES.length - 1)] }]} />
-            <Text style={styles.rowTitle} numberOfLines={1}>{sourceLabel(t, s.source)}</Text>
-            <Text style={styles.rowMeta}>{Math.round((fraction(s.gross)) * 100)}%</Text>
+            <View style={[styles.dot, { backgroundColor: s.color }]} />
+            <Text style={styles.rowTitle}>{s.label}</Text>
+            <Text style={styles.rowMeta}>{s.share}</Text>
           </View>
-          <Text style={styles.amountStrong} numberOfLines={1}>{money(s.gross)}</Text>
+          <Text style={styles.amountStrong}>{s.value}</Text>
         </Pressable>
       ))}
     </View>
@@ -242,14 +251,14 @@ function Overview({ data, previous, compare, onCompare, onSource, onWallet }: {
           </Pressable>
         </View>
       </PageSection>
+      <PageSection title={t("earnings.whereFrom", { defaultValue: "Where it came from" })}>
+        <SourceMix data={data} onPick={onSource} />
+      </PageSection>
       <PageSection
         title={data.granularity === "month" ? t("earnings.byMonth", { defaultValue: "Net per month" }) : t("earnings.byDay", { defaultValue: "Net per day" })}
         action={data.previousRange ? <CompareToggle on={compare} onChange={onCompare} /> : undefined}
       >
         <Chart data={data} previous={compare ? previous : null} />
-      </PageSection>
-      <PageSection title={t("earnings.whereFrom", { defaultValue: "Where it came from" })}>
-        <SourceMix data={data} onPick={onSource} />
       </PageSection>
     </>
   );
@@ -581,7 +590,7 @@ const styles = StyleSheet.create({
   chartAxis: { flexDirection: "row", justifyContent: "space-between", marginTop: 6 },
   axisText: { color: MUTED, fontSize: 11.5 },
   emptyLine: { color: MUTED, fontSize: 13, paddingVertical: 8 },
-  mixBar: { flexDirection: "row", height: 8, borderRadius: 4, overflow: "hidden", gap: 2, marginBottom: 8, backgroundColor: "rgba(255,255,255,0.1)" },
+  mixBar: { flexDirection: "row", height: 8, borderRadius: 4, overflow: "hidden", marginBottom: 8, backgroundColor: "rgba(255,255,255,0.1)" },
   mixRow: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   mixLead: { flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1 },
   dot: { width: 8, height: 8, borderRadius: 4 },
