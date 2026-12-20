@@ -32,7 +32,8 @@ import { emitProfileDeepLink } from '../../libs/deeplink.events';
 import { clearForNavigationThen } from '../../libs/clear-for-navigation';
 import { openCustomPush } from '../../libs/custom-notification-route';
 import { readNotificationData as readTapData } from '../../libs/push-tap-data';
-import { isReplyAction } from './message-reply';
+import { androidPushEnabled, pushLaunchAction, recordPushChoice } from './permission-prompt';
+import { handleReplyResponse, isReplyAction } from './message-reply';
 import { noteNotificationMoment } from '../../libs/review-prompt';
 import { useOnboarding } from '../../context/OnboardingChecklistContext';
 import { listProfiles } from '../../libs/profiles';
@@ -44,11 +45,6 @@ const logger = createLogger('PushProvider');
 // Persisted so a cold start can tell a fresh notification tap apart from the
 // stale response Android replays on every launch via getLastNotificationResponseAsync.
 const LAST_HANDLED_RESPONSE_KEY = 'push.lastHandledResponseId';
-
-// When the user last said "Not now" to the branded pre-prompt. Declining ours
-// never reaches the OS, so we are free to ask again — just not soon.
-const SOFT_ASK_DECLINED_AT_KEY = 'push.softAskDeclinedAt';
-const SOFT_ASK_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 // The OS dialog used to fire one second after sign-in, landing on top of the
 // welcome copy a new user is still reading. The pre-prompt waits until they
@@ -256,7 +252,7 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
   usePublicChatReadSync();
   const navigation = useNavigation<NavigationProp<any>>();
   const user = useUser();
-  const { isSignedIn, needsUsername } = useAuthState();
+  const { isSignedIn, needsUsername, isBootLoading } = useAuthState();
   const { patchUser, switchToProfile } = useAuthActions();
   const switchToProfileRef = useRef(switchToProfile);
   switchToProfileRef.current = switchToProfile;
@@ -270,8 +266,10 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
   const userAddress = user?.walletAddress || user?.address;
   // A plain boolean, not the prefs object: this feeds a useCallback dep array,
   // and an object identity there is how the unread-count render loop started.
-  // Absent means enabled, matching the backend's own rule.
-  const wantsPush = ((user as any)?.notificationPreferences?.pushEnabled) !== false;
+  const preferences = (user as any)?.notificationPreferences;
+  const wantsPush = Platform.OS === 'android'
+    ? (isBootLoading ? undefined : androidPushEnabled(preferences))
+    : preferences?.pushEnabled !== false;
   
   // Refs for subscriptions
   const notificationListener = useRef<Notifications.Subscription | null>(null);
@@ -281,6 +279,8 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
   const hasRegisteredRef = useRef(false);
   const registeredForRef = useRef<string | null>(null);
   const isRegisteringRef = useRef(false);
+  const wantsPushRef = useRef(wantsPush);
+  wantsPushRef.current = wantsPush;
   const pushTokenRef = useRef<string | null>(null);
   // Store pending navigation to execute after auth completes
   const pendingNavigationRef = useRef<NotificationData | null>(null);
@@ -291,7 +291,9 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
   // Track the last processed notification identifier to avoid double-handling
   const lastProcessedIdRef = useRef<string | null>(null);
   // Branded pre-prompt shown ahead of the un-styleable OS permission dialog
-  const [softAskVisible, setSoftAskVisible] = useState(false);
+  const [promptOwner, setPromptOwner] = useState<string | null>(null);
+  const softAskVisible = !!promptOwner && promptOwner === userAddress && isFullySignedIn
+    && (Platform.OS !== 'android' || wantsPush === true);
   const softAskHandledRef = useRef(false);
 
   // patchUser is read through a ref rather than taken as a dependency. It is
@@ -815,7 +817,7 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
     }, 1500);
   };
 
-  const registerPushToken = useCallback(async () => {
+  const registerPushToken = useCallback(async (requestPermission = Platform.OS !== 'android') => {
     // Guard: Already registered or registration in progress
     if (hasRegisteredRef.current || isRegisteringRef.current || !isFullySignedIn) return;
     
@@ -829,11 +831,10 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
 
     try {
       // Service layer handles caching and deduplication
-      const token = await registerForPushNotifications();
-      if (!token) {
-        isRegisteringRef.current = false;
-        return;
-      }
+      const token = await registerForPushNotifications(requestPermission, () =>
+        isFullySignedInRef.current && userAddressRef.current === userAddress && wantsPushRef.current === true,
+      );
+      if (!token || !isFullySignedInRef.current || userAddressRef.current !== userAddress) return;
 
       pushTokenRef.current = token;
 
@@ -842,11 +843,12 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
       // Only a confirmed save counts. A failed call (offline, server busy)
       // used to mark this phone done for the whole run, so it got no pushes
       // until the app was restarted.
-      hasRegisteredRef.current = await registerPushTokenWithBackend(token);
+      const saved = await registerPushTokenWithBackend(token);
+      if (userAddressRef.current === userAddress && isFullySignedInRef.current) hasRegisteredRef.current = saved;
     } catch (error) {
       logger.error('Push registration failed', error);
     } finally {
-      isRegisteringRef.current = false;
+      if (userAddressRef.current === userAddress) isRegisteringRef.current = false;
     }
   }, [isFullySignedIn, userAddress]);
 
@@ -857,66 +859,46 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
     return watchDeviceAccounts();
   }, [isFullySignedIn]);
 
-  /**
-   * Decide whether to raise the branded pre-prompt.
-   *
-   * Permission already granted is the common case for a returning user: just
-   * register, no UI at all. A hard OS-level denial (`canAskAgain === false`)
-   * cannot be undone from inside the app, so asking again would be theatre.
-   * Everything else gets our own modal first, and only a yes there reaches
-   * `registerForPushNotifications`, which is what triggers the OS dialog.
-   */
-  const maybeAskForPushPermission = useCallback(async () => {
-    if (hasRegisteredRef.current || isRegisteringRef.current) return;
-    if (softAskHandledRef.current) return;
-
-    const { granted, canAskAgain } = await getNotificationPermissionStatus();
-
-    if (granted) {
-      softAskHandledRef.current = true;
-      registerPushToken();
-      return;
-    }
-
-    if (!canAskAgain) {
-      logger.debug('Notification permission denied at OS level; not prompting');
-      softAskHandledRef.current = true;
-      noticePushBlocked(wantsPush);
-      return;
-    }
-
-    const declinedAt = storage.getNumber(SOFT_ASK_DECLINED_AT_KEY);
-    if (declinedAt && Date.now() - declinedAt < SOFT_ASK_COOLDOWN_MS) {
-      logger.debug('Pre-prompt still in cooldown');
-      softAskHandledRef.current = true;
-      return;
-    }
-
+  const maybeAskForPushPermission = useCallback(async (cancelled: () => boolean) => {
+    if (hasRegisteredRef.current || isRegisteringRef.current || softAskHandledRef.current) return;
+    const permission = await getNotificationPermissionStatus();
+    // An account switch or a preference update can finish during the OS read.
+    if (cancelled() || softAskHandledRef.current || hasRegisteredRef.current || isRegisteringRef.current) return;
+    const action = pushLaunchAction(Platform.OS, wantsPush, permission);
+    if (action === 'wait') return;
     softAskHandledRef.current = true;
-    setSoftAskVisible(true);
-  }, [registerPushToken, wantsPush]);
+    if (action === 'register') void registerPushToken();
+    if (action === 'blocked') noticePushBlocked(!!wantsPush);
+    if (action === 'ask' && userAddress) setPromptOwner(userAddress);
+  }, [registerPushToken, userAddress, wantsPush]);
 
   const registerPushTokenRef = useRef(registerPushToken);
   registerPushTokenRef.current = registerPushToken;
 
   const retryPushRegistration = useCallback(() => {
     if (!isFullySignedInRef.current || hasRegisteredRef.current || !softAskHandledRef.current) return;
+    const owner = userAddressRef.current;
     void getNotificationPermissionStatus()
-      .then(({ granted }) => { if (granted) void registerPushTokenRef.current(); })
+      .then(({ granted }) => {
+        if (!granted || !isFullySignedInRef.current || userAddressRef.current !== owner) return;
+        if (Platform.OS === 'android') setPromptOwner(null);
+        void registerPushTokenRef.current();
+      })
       .catch(() => {});
   }, []);
 
   const handleSoftAskAllow = useCallback(() => {
-    setSoftAskVisible(false);
-    storage.delete(SOFT_ASK_DECLINED_AT_KEY);
+    if (!softAskVisible) return;
+    setPromptOwner(null);
+    recordPushChoice(Platform.OS, true);
     // This is the call that raises the OS dialog — now that the user has
     // opted in, and with our modal already out of the way.
-    registerPushToken();
-  }, [registerPushToken]);
+    registerPushToken(true);
+  }, [registerPushToken, softAskVisible]);
 
   const handleSoftAskDecline = useCallback(() => {
-    setSoftAskVisible(false);
-    storage.set(SOFT_ASK_DECLINED_AT_KEY, Date.now());
+    setPromptOwner(null);
+    recordPushChoice(Platform.OS, false);
   }, []);
 
   useEffect(() => {
@@ -942,19 +924,27 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
 
     // Switching to another saved account keeps the app signed in, so the
     // phone has to be registered again under the new owner.
-    if (userAddress && registeredForRef.current && registeredForRef.current !== userAddress) {
+    if (registeredForRef.current && registeredForRef.current !== userAddress) {
+      setPromptOwner(null);
+      isRegisteringRef.current = false;
       hasRegisteredRef.current = false;
       softAskHandledRef.current = false;
       clearPushTokenCache();
     }
     registeredForRef.current = userAddress ?? null;
 
+    if (Platform.OS === 'android' && wantsPush !== true) setPromptOwner(null);
+
     // Ask once the user is settled in the app, not the instant auth resolves.
     if (isFullySignedIn && userAddress && !onboardingOfferPending && !hasRegisteredRef.current) {
+      let cancelled = false;
       const timer = setTimeout(() => {
-        maybeAskForPushPermission();
+        void maybeAskForPushPermission(() => cancelled);
       }, SOFT_ASK_DELAY_MS);
-      return () => clearTimeout(timer);
+      return () => {
+        cancelled = true;
+        clearTimeout(timer);
+      };
     }
 
     // Reset registration flag when user signs out
@@ -969,9 +959,9 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
       // opened the app, so it came up on Home instead of the chat.
       if (wasSignedIn) pendingNavigationRef.current = null;
       softAskHandledRef.current = false;
-      setSoftAskVisible(false);
+      setPromptOwner(null);
     }
-  }, [isFullySignedIn, userAddress, onboardingOfferPending, maybeAskForPushPermission, handleNotificationNavigation]);
+  }, [isFullySignedIn, userAddress, onboardingOfferPending, wantsPush, maybeAskForPushPermission, handleNotificationNavigation]);
 
   // When the app is launched from a killed state by tapping a notification,
   // addNotificationResponseReceivedListener may fire before this component
@@ -992,9 +982,9 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
       try {
         const lastResponse = await Notifications.getLastNotificationResponseAsync();
         if (!lastResponse) return;
-        // An iPhone reply from the notification is sent in the background
-        // (message-reply.ts); it does not open the chat.
-        if (isReplyAction(lastResponse) && Platform.OS === 'ios') return;
+        // Android can expose the launch response after the early listener checked.
+        // The reply handler deduplicates both paths and leaves ordinary taps alone.
+        if (await handleReplyResponse(lastResponse)) return;
 
         const data = readTapData(lastResponse.notification) as unknown as NotificationData | null;
         if (!data?.type) return;
@@ -1065,7 +1055,7 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
     // Handle notification tap (foreground and background — but NOT cold-start)
     responseListener.current = Notifications.addNotificationResponseReceivedListener(
       (response) => {
-        if (isReplyAction(response) && Platform.OS === 'ios') return;
+        if (isReplyAction(response)) return;
         const data = readTapData(response.notification) as unknown as NotificationData;
         const responseId = response.notification.request.identifier;
         
@@ -1088,7 +1078,11 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
       if (expoToken && isValidExpoPushToken(expoToken)) {
         pushTokenRef.current = expoToken;
 
-        if (isFullySignedIn && userAddress) {
+        if (isFullySignedInRef.current && userAddress && userAddressRef.current === userAddress) {
+          if (Platform.OS === 'android') {
+            softAskHandledRef.current = true;
+            setPromptOwner(null);
+          }
           try {
             // Service layer handles backend deduplication
             await registerPushTokenWithBackend(expoToken);

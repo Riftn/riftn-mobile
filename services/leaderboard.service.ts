@@ -13,7 +13,8 @@ export type LeaderboardSortMode =
   | 'subscribers';
 export type LeaderboardPeriod = 'day' | 'week' | 'month' | 'year' | 'all';
 
-export interface LeaderboardUser {
+import type { AudienceFields, Metric } from '../libs/audience-board';
+export interface LeaderboardUser extends AudienceFields {
   account: string;
   username?: string;
   userDisplayName?: string;
@@ -153,6 +154,7 @@ function objectToGetParams(obj: Record<string, any>): string {
 }
 
 export interface GetLeaderboardParams {
+  metric?: Metric;
   sort?: LeaderboardSortMode | string;
   period?: LeaderboardPeriod;
   /** Skip the in-memory board and the circuit breaker — pull-to-refresh. */
@@ -169,6 +171,16 @@ export function peekLeaderboard(sort: string, period: string): LeaderboardData |
 
 export async function getLeaderboard(params?: GetLeaderboardParams): Promise<LeaderboardResponse> {
   const { sort = 'holdings', period = 'all', force = false } = params || {};
+  if (sort === 'likes') {
+    const metric = params?.metric || 'posts';
+    const query = objectToGetParams({ sort, period, metric });
+    const response: any = await apiClient.get('/leaderboard' + query, { isAuthRequired: false });
+    const board = response?.data ?? response;
+    if (board?.metric !== metric || !Array.isArray(board.result?.byWalletBalance)) {
+      return { success: false, error: 'Ranking unavailable' };
+    }
+    return { success: true, data: board };
+  }
   const now = Date.now();
   const key = memoryKey(sort, period);
   if (sort === 'followers' && period !== 'all') {
