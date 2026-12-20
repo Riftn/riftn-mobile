@@ -53,6 +53,10 @@ export function useDrawerBlurSource(): Target | undefined {
 
 const PinnedSource = createContext<Target | undefined>(undefined);
 
+// A sheet over an editor should sample its own stage, never the feed behind it.
+export const LocalBlurTarget = androidFrostSupported ? BlurTargetView : View;
+export const DrawerBlurSource = PinnedSource.Provider;
+
 /**
  * For a drawer that is a route of its own (a transparentModal screen): the
  * screen it opens over loses focus and unregisters its feed, though it stays

@@ -1,4 +1,5 @@
 import React from "react";
+import { BlurView } from "expo-blur";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -28,6 +29,8 @@ jest.mock("react-i18next", () => ({
 }));
 jest.mock("@react-native-community/slider", () => "Slider");
 jest.mock("../../components/common/ConfirmModal", () => () => null);
+jest.mock("expo-blur", () => ({ BlurView: "BlurView", BlurTargetView: "BlurTargetView" }));
+jest.mock("@react-navigation/native", () => ({ useFocusEffect: jest.fn() }));
 jest.mock("expo-image", () => ({ Image: "Image" }));
 jest.mock("expo-video", () => ({ useVideoPlayer: () => ({}), VideoView: "VideoView" }));
 jest.mock("expo-camera", () => ({ CameraView: "CameraView", useCameraPermissions: () => [{ granted: true, canAskAgain: true }, jest.fn()] }));
@@ -199,6 +202,7 @@ it("applies the chosen caption font and size to the placed text and upload", asy
   fireEvent.press(editor.getByLabelText("Pick from device"));
   fireEvent.press(await editor.findByLabelText("Text"));
   fireEvent.changeText(editor.getByPlaceholderText("Type something"), "Hello");
+  expect(editor.UNSAFE_getByType(BlurView).props.tint).toBe("dark");
   fireEvent.press(editor.getByLabelText("Caption font"));
   expect(editor.getAllByRole("radio")).toHaveLength(12);
   fireEvent.press(editor.getByText("Typewriter"));
