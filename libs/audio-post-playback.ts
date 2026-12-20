@@ -479,7 +479,8 @@ export function seekAudioPost(ratio: number) {
 /** 0–1. */
 export function setAudioPostVolume(level: number) {
   const volume = clamp01(level);
-  if (player && !fade) player.volume = volume;
+  if (fade) applyFadeVolume(fade, volume);
+  else if (player) player.volume = volume;
   publish({ volume });
 }
 
@@ -613,6 +614,15 @@ interface Fade {
 
 let fade: Fade | null = null;
 
+function applyFadeVolume(active: Fade, volume: number) {
+  const t = clamp01((Date.now() - active.startedAt) / active.ms);
+  try {
+    active.from.volume = volume * (1 - t);
+    active.to.volume = volume * t;
+  } catch {}
+  return t;
+}
+
 /** Starts the next track under this one when the end is near. */
 function maybeStartCrossfade(status: AudioStatus) {
   if (fade || !crossfadeSeconds || !player || !queue.length) return;
@@ -634,17 +644,11 @@ function maybeStartCrossfade(status: AudioStatus) {
   to.volume = 0;
   to.play();
   const from = player;
-  const volume = state.volume;
   const ms = Math.max(500, (status.duration - status.currentTime) * 1000);
   const startedAt = Date.now();
   const timer = setInterval(() => {
     if (!fade) return;
-    const t = clamp01((Date.now() - fade.startedAt) / fade.ms);
-    try {
-      fade.from.volume = volume * (1 - t);
-      fade.to.volume = volume * t;
-    } catch {}
-    if (t >= 1) finishCrossfade();
+    if (applyFadeVolume(fade, state.volume) >= 1) finishCrossfade();
   }, 100);
   fade = { from, to, nextPos, startedAt, ms, timer };
 }

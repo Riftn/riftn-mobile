@@ -238,6 +238,17 @@ export const openMediaPicker = async (opts: { width: number; height: number; qua
 
 export type RNFile = { uri: string; name: string; type: string };
 
+/** Map a prepared post photo to the native multipart fields used by the editor. */
+export function postImagePart(image: UploadableImage): RNFile {
+  // Keep picker metadata for formats outside the shared extension table.
+  const type = image.mimeType?.trim().toLowerCase();
+  if (type?.startsWith("image/") && !photoExtensions[type]) {
+    return { uri: image.uri, name: image.fileName || getFileName(image.uri, "image"), type };
+  }
+  const { uri, name, mimeType } = postImageFile(image);
+  return { uri, name, type: mimeType };
+}
+
 /** A picked video as a multipart file part, keeping its own extension and type. */
 export const createRNVideoFile = (uri: string, namePrefix: string): RNFile => {
   const ext = (/\.([a-z0-9]{2,4})$/i.exec(uri.split("?")[0])?.[1] || "mp4").toLowerCase();

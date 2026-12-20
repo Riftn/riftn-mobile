@@ -5,7 +5,7 @@ jest.mock("expo-image-manipulator", () => ({
 jest.mock("react-native-image-crop-picker", () => ({}));
 
 import { manipulateAsync } from "expo-image-manipulator";
-import { postImageFile, prepareImageForUpload } from "../../libs/assets.util";
+import { postImageFile, postImagePart, prepareImageForUpload } from "../../libs/assets.util";
 
 const photo = { uri: "file:///cache/id", mimeType: "image/heic", fileName: "IMG_1.HEIC", width: 3024, height: 4032 };
 
@@ -33,4 +33,27 @@ it.each([
   ["file:///unknown", null, null, "unknown.jpg", "image/jpeg"],
 ])("describes the upload for %s", (uri, mimeType, fileName, name, expected) => {
   expect(postImageFile({ uri: uri!, mimeType, fileName })).toEqual({ uri, name, mimeType: expected });
+});
+
+describe("post editor image parts", () => {
+  it("recovers a missing MIME type from the picker name when HEIC conversion fails", async () => {
+    (manipulateAsync as jest.Mock).mockRejectedValueOnce(new Error("Cannot decode"));
+    const image = await prepareImageForUpload({ ...photo, mimeType: null });
+    expect(postImagePart(image)).toEqual({ uri: photo.uri, name: "id.heic", type: "image/heic" });
+  });
+
+  it("retains a declared image format outside the extension table", () => {
+    const image = { uri: "file:///cache/id", fileName: "art.avif", mimeType: "image/avif" };
+    expect(postImagePart(image)).toEqual({ uri: image.uri, name: "art.avif", type: "image/avif" });
+  });
+
+  it("uses the converted file and keeps valid metadata in a mixed selection", async () => {
+    (manipulateAsync as jest.Mock).mockResolvedValueOnce({ uri: "file:///out.jpg" });
+    const converted = await prepareImageForUpload(photo);
+    const png = { uri: "file:///art.png", mimeType: "image/png", fileName: "art.png" };
+    expect([converted, png].map(postImagePart)).toEqual([
+      { uri: "file:///out.jpg", name: "out.jpg", type: "image/jpeg" },
+      { uri: png.uri, name: "art.png", type: "image/png" },
+    ]);
+  });
 });
