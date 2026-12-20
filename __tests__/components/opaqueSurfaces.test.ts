@@ -8,8 +8,6 @@ const SEARCH_DIRS = ["components", "screens", "navigation", "hooks", "libs", "co
 const ALLOWED = [
   // The feed search lens blurs the feed behind it while it waits for words.
   "components/Home/FeedSearchLens.tsx",
-  // The menu sheet frosts over on canvas themes (a drawer, like SheetGlass).
-  "components/Home/MenuFrost.tsx",
   "components/ui/ChromeSurface.tsx",
   // Drawers take web's liquid glass (bg-black/60 + backdrop blur), and the
   // page behind an open drawer is blurred by one shared backdrop.
@@ -40,6 +38,13 @@ describe("app surfaces stay opaque", () => {
 
   it("only lets the scrims and the nav chrome import expo-blur", () => {
     expect(importers).toEqual([...ALLOWED].sort());
+  });
+
+  it("uses a single full-height menu surface without a footer cutoff or a second animation", () => {
+    const glass = readFileSync(resolve(ROOT, "components/Home/MenuFrost.tsx"), "utf8");
+    expect(glass).toContain("useBackdropFrost()");
+    expect(glass).toContain("StyleSheet.absoluteFill");
+    expect(glass).not.toMatch(/keepClear|withTiming|withDelay|withRepeat|expo-blur/);
   });
 
   it("keeps the message drawer opaque without covering the conversation", () => {
