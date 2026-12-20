@@ -24,7 +24,6 @@ import MutualFollowers from "./MutualFollowers";
 import StreamerLevelCard from "../Live/StreamerLevelCard";
 import ProfilePetCard from "../Pet/PetCard";
 import StreamerBadge from "../Live/StreamerBadge";
-import BadgePatronChip from "../common/BadgePatronChip";
 import EarlySupporterChip from "../common/EarlySupporterChip";
 import { showEarlySupporterBadge } from "../../libs/earlySupporterPref";
 import { BadgeMuseumPanel } from "../Profile/BadgeMuseum";
@@ -430,9 +429,6 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
           <Text className="text-theme-neutrals-400 text-[11px] font-medium">{t("follow.followsYou")}</Text>
         </View>
       )}
-      {/* A lent badge draws like any other badge everywhere else; this is
-          the one place that says whose it is. */}
-      <BadgePatronChip lookupId={address || username} />
     </>
   );
   const identity = (
