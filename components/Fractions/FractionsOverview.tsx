@@ -401,7 +401,7 @@ const UsernamesRow = memo(function UsernamesRow({ onSignIn }: { onSignIn: () => 
   const { t } = useTranslation();
   const { isSignedIn, needsUsername } = useAuthState();
   // Same query (and cache) as the full Browse view's first load.
-  const { data, isLoading } = useBrowseUsernames({ search: "", sort: "newest" });
+  const { data, isLoading, isSuccess, isPlaceholderData } = useBrowseUsernames({ search: "", sort: "newest" });
   const [selected, setSelected] = useState<UsernameListing | null>(null);
   const rows = (data?.listings ?? []).slice(0, ROW_MAX);
   return (
@@ -409,7 +409,15 @@ const UsernamesRow = memo(function UsernamesRow({ onSignIn }: { onSignIn: () => 
       {isLoading ? (
         <RowFrame loading />
       ) : !rows.length ? (
-        <RowFrame icon="AtSign" text={t("usernames.noListings")} />
+        <RowFrame
+          icon="AtSign"
+          text={t("usernames.noListings")}
+          action={isSuccess && !isPlaceholderData && data.total === 0 && (
+            <Text className="text-theme-neutrals-400" style={styles.emptyText}>
+              {t("usernames.examplesOnly", { defaultValue: "Examples only · @orbitfox · @mintwave" })}
+            </Text>
+          )}
+        />
       ) : (
         <Row>
           {rows.map((l) => (

@@ -251,7 +251,7 @@ export function UsernamesBody({
 
   const activeBand = PRICE_BANDS.find((b) => b.key === band);
   const debouncedSearch = useDebouncedValue(search, 300);
-  const { data, isLoading, isError, refetch, isRefetching } = useBrowseUsernames({
+  const { data, isLoading, isSuccess, isPlaceholderData, isError, refetch, isRefetching } = useBrowseUsernames({
     search: debouncedSearch,
     sort,
     minPriceUsd: activeBand?.min,
@@ -419,6 +419,9 @@ export function UsernamesBody({
                 <PageEmpty
                   icon="usernames"
                   title={debouncedSearch ? t("usernames.noSearchResults") : t("usernames.noListings")}
+                  body={isSuccess && !isPlaceholderData && data.total === 0 && !search && !debouncedSearch && !band
+                    ? t("usernames.examplesOnly", { defaultValue: "Examples only · @orbitfox · @mintwave" })
+                    : undefined}
                 />
               }
             />
