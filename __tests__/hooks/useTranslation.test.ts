@@ -334,7 +334,7 @@ describe('hooks/useTranslation', () => {
       expect(result.current.sourceLang).toBeNull();
       expect(mockQueue).not.toHaveBeenCalled();
       await act(async () => { result.current.handleTranslate(); });
-      expect(mockTranslate).toHaveBeenCalledWith('It is well', 'tr', 'auto', { isPublic: false });
+      expect(mockTranslate).toHaveBeenCalledWith('It is well', 'tr', 'auto', { isPublic: false, retryUntranslated: true });
     });
 
     it('keeps a successful title and the original body when the body fails', async () => {

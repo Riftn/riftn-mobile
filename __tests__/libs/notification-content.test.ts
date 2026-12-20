@@ -23,6 +23,17 @@ describe('notification content', () => {
     expect(localizedNotificationContent({ type: 'comment_like', actorUsername: 'Araf', commentPreview: 'hello' }, translate('en'))).toContain('"hello"');
     expect(localizedNotificationContent({ type: 'tip', actorUsername: 'Araf', amount: 20, currency: 'DHB' }, translate('en'))).toContain('20 tokens');
   });
+  it('localizes only the payment unit in a fraction sale', () => {
+    const content = 'DHB bought fractions for 1,250.50 DHB';
+    const item = { type: 'fraction_sold', content };
+    expect(localizedNotificationContent(item, translate('en')) ?? content)
+      .toBe('DHB bought fractions for 1,250.50 tokens');
+    expect(localizedNotificationContent({ type: 'fraction_purchased', content: 'Sold for 20 $DHB' }, translate('tr')))
+      .toBe('Sold for 20 token');
+    expect(localizedNotificationContent({ ...item, content: 'Sold for 20 USDC' }, translate('en')) ?? 'Sold for 20 USDC')
+      .toBe('Sold for 20 USDC');
+    expect(localizedNotificationContent({ ...item, type: 'system' }, translate('en'))).toBeNull();
+  });
   it('keeps follow requests distinct from accepted follows', () => {
     expect(localizedNotificationContent({ type: 'following', actorUsername: 'Araf', content: 'Araf requested to follow you' }, translate('en'))).toContain('requested');
   });

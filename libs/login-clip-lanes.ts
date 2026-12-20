@@ -10,3 +10,9 @@ export function loginClipLanes<T>(clips: readonly T[], random: () => number = Ma
   return { first: selected.slice(0, midpoint), second: selected.slice(midpoint) };
 }
 
+/** Tile indices intersecting the viewport, excluding the gap below each tile. */
+export function loginTileRange(y: number, height: number, step: number, gap: number) {
+  'worklet';
+  return { first: Math.floor((y + gap) / step), end: Math.ceil((y + height) / step) };
+}
+

@@ -144,6 +144,21 @@ describe('services/translation.service', () => {
       expect(result.untranslated).toBe(true);
     });
 
+    it.each([false, true])('keeps English wording when the source matches the target (cached: %s)', async (cached) => {
+      const text = cached ? 'The meeting starts at noon today.' : 'The meeting starts at noon tomorrow.';
+      const rewrite = 'The meeting begins at midday.';
+      if (cached) {
+        storage.set('dehub-translation-cache-v5', JSON.stringify([
+          [`${text}::en`, { translatedText: rewrite, sourceLang: 'en-US', sameLanguage: false }],
+        ]));
+      }
+      mockInvoke.mockResolvedValue({ data: { translatedText: rewrite, detectedLanguage: { language: 'en-US' } }, error: null });
+      const { translateText } = loadService();
+
+      await expect(translateText(text, 'en')).resolves.toMatchObject({ translatedText: text, sameLanguage: true });
+      expect(mockInvoke).toHaveBeenCalledTimes(cached ? 0 : 1);
+    });
+
     it('recognizes an unlabelled echo of a chat line already in the reader language', async () => {
       const text = 'Yes, I should have a bitter coffee.';
       mockInvoke.mockResolvedValue({ data: { translatedText: text, detectedLanguage: { language: 'auto' } }, error: null });
@@ -156,14 +171,15 @@ describe('services/translation.service', () => {
       expect(mockInvoke).toHaveBeenCalledTimes(1);
     });
 
-    it('retries a stored chat echo and does not cache a second unconfirmed echo', async () => {
+    it.each(['chat', 'post'])('retries stored and fresh unconfirmed %s echoes on a tap', async (kind) => {
+      const chat = kind === 'chat';
       const text = 'I guess four hours of sleep is enough.';
       const echo = { translatedText: text, sourceLang: 'auto', sameLanguage: true };
-      storage.set('dehub-translation-cache-v5', JSON.stringify([[`${text}::tr`, echo]]));
+      storage.set('dehub-translation-cache-v5', JSON.stringify([[`${text}::tr${chat ? '::chat-public' : ''}`, echo]]));
       mockInvoke.mockResolvedValueOnce({ data: { translatedText: text }, error: null })
         .mockResolvedValueOnce({ data: { translatedText: 'Sanırım dört saat uyku yeterli.' }, error: null });
       const { translateText } = loadService();
-      const options = { isPublic: true, manualChat: true };
+      const options = chat ? { isPublic: true, isChat: true, manualChat: true } : { isPublic: true, retryUntranslated: true };
 
       await expect(translateText(text, 'tr', 'auto', options)).resolves.toMatchObject({ untranslated: true });
       await expect(translateText(text, 'tr', 'auto', options)).resolves.toMatchObject({
@@ -178,7 +194,8 @@ describe('services/translation.service', () => {
 
       const { translateText } = loadService();
       expect((await translateText('Hello there', 'en')).untranslated).toBeUndefined();
-      expect((await translateText('Hello there', 'en')).untranslated).toBeUndefined();
+      expect((await translateText('Hello there', 'en', 'auto', { retryUntranslated: true })).untranslated).toBeUndefined();
+      expect(mockInvoke).toHaveBeenCalledTimes(1);
     });
 
     it('serves a repeat request from cache without calling the function again', async () => {

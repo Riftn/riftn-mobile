@@ -84,6 +84,7 @@ it('rings the other members and joins the group room under the wallet uid', asyn
   expect(engine.joinChannel.mock.calls[0][1]).toBe(`group-call-${GROUP}`);
   expect(engine.joinChannel.mock.calls[0][2]).toBe(uid);
   expect(mockTrack).toHaveBeenLastCalledWith({ uid, wallet: mockWallet, type: 'audio', cam: false });
+  expect(mockWalletSession).toHaveBeenCalledWith(mockWallet, { preferCached: true });
   expect(mockPush).toHaveBeenCalledTimes(2);
 });
 

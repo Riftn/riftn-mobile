@@ -24,7 +24,7 @@ jest.mock("react-native-reanimated", () => ({
   __esModule: true, default: { View: "AnimatedView" },
   FadeInDown: { duration: () => ({}) }, FadeIn: { duration: () => ({}) }, Easing: { out: jest.fn() },
 }));
-jest.mock("react-native-safe-area-context", () => ({}));
+jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ bottom: 24 }) }));
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock("../../components/Home/FeedCard", () => "FeedCard");
 jest.mock("../../context/AuthContext", () => ({ useAuthState: () => ({ isSignedIn: true }) }));
@@ -125,6 +125,28 @@ it("public chat holds do not move the list or dismiss an open keyboard", () => {
   act(() => tree.unmount());
 });
 
+
+it.each([
+  [true, 0, 84],
+  [true, "auto", 84],
+  [true, 295, 8],
+  [false, 0, 8],
+] as const)("places comment actions with tab bar %s and keyboard inset %s", (aboveTabBar, keyboardInset, bottom) => {
+  let controller!: ReturnType<typeof useCommentMenu>;
+  function Thread() {
+    controller = useCommentMenu();
+    return <CommentMenuHost controller={controller} tokenId={1} keyboardInset={keyboardInset} aboveTabBar={aboveTabBar}
+      onReply={jest.fn()} onEdit={jest.fn()} onDelete={jest.fn()}
+      onLike={jest.fn()} onDislike={jest.fn()} onShowLikers={jest.fn()} />;
+  }
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(<Thread />, { createNodeMock }); });
+  act(() => controller.open({ id: 1, content: "hello" } as Comment, layout,
+    { liked: false, disliked: false, isOwnComment: false, isReply: false }));
+  const drawer = tree.root.findByType(ScrollView).parent!;
+  expect(drawer.props.style).toContainEqual({ bottom, maxHeight: 415 - bottom - 8 });
+  act(() => tree.unmount());
+});
 
 it("opens a comment above the scrolling card, with Back, reply and reactions scoped to that comment", () => {
   const renders = jest.fn();

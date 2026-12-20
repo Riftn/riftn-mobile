@@ -1,3 +1,4 @@
+import { profileAvatarRadius } from '../../libs/avatar-shape';
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -26,7 +27,7 @@ export interface ProfilePinnedIdentity {
 
 export default function ProfilePinnedBar({ showIdentity = true, badges, name, handle, avatarUrl, canGoBack = true, onBackPress, showFollow, isFollowing, isPending, followLoading, disableFollow, onFollow, onOpenUnfollow, children }: ProfilePinnedIdentity & { children: React.ReactNode }) {
   const { t } = useTranslation();
-  const { skin, colors, theme } = useAppTheme();
+  const { skin, colors, theme, themeChoice } = useAppTheme();
   const media = theme === 'scroller' || theme === 'immersive';
   const { width } = useWindowDimensions();
   const foreground = skin?.barIconActive ?? colors.foreground;
@@ -43,7 +44,7 @@ export default function ProfilePinnedBar({ showIdentity = true, badges, name, ha
           <Icon name="ArrowLeft" size={20} color={foreground} />
         </TouchableOpacity>}
         {showIdentity && <View style={styles.identity}>
-          <Avatar name={name} uri={avatarUrl} size={32} radius={media ? 16 : undefined} />
+          <Avatar name={name} uri={avatarUrl} size={32} radius={profileAvatarRadius(themeChoice, 32)} />
           {width >= 600 && <View style={{ maxWidth: 96 }}>
             <View style={styles.nameRow}>
               <Text numberOfLines={1} style={[styles.name, { color: foreground }]}>{name}</Text>

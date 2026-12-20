@@ -18,6 +18,8 @@ export interface EditionInfo {
   chainId: number | null;
   /** Made in the NFT market's Create tab, not a post. */
   nftOnly?: boolean;
+  madeInCreate?: boolean;
+  creationKind?: "nft" | "fraction";
 }
 
 export const DEFAULT_EDITION_SUPPLY = 1000;
@@ -126,6 +128,7 @@ async function asViewer() {
 
 /** An NFT you made in the market's Create tab. */
 export interface Creation {
+  creationKind?: "nft" | "fraction";
   tokenId: number;
   chainId: number;
   contract: string | null;

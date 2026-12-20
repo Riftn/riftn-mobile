@@ -23,7 +23,7 @@ import { useTranslation } from 'react-i18next';
 import { View, Text, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { storageImageSource } from '../../libs/cdnImage';
-import { useNavigation, useLinkTo } from '@react-navigation/native';
+import { useNavigation, useLinkTo, NavigationRouteContext } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
 import Icon, { type IconName } from '../ui/Icon';
 import SharedPostPreview from '../DM/SharedPostPreview';
@@ -924,6 +924,7 @@ interface DehubLinkCardProps {
  */
 export function useOpenDehubLink() {
   const navigation = useNavigation<any>();
+  const fromGlobalChat = useContext(NavigationRouteContext)?.name === ScreenNames.LiveChat;
   // Pages and requests open through the same router a riftn.com link from
   // outside the app goes through (navigation/linking.config), so every page
   // with a screen opens it, and one without opens on the web in-app.
@@ -938,24 +939,21 @@ export function useOpenDehubLink() {
           // The web skill runner retains its prompt, model and reference assets.
           void WebBrowser.openBrowserAsync(`https://riftn.com${link.path}`, { createTask: false });
           return;
-        case 'post':
-          // A readable slug link goes through the resolver, which finds its tokenId.
-          if (!link.tokenId && link.articleSlug) {
-            navigation.navigate(ScreenNames.PostResolver, { tokenId: link.articleSlug });
-            return;
-          }
-          // An unminted post's number: the resolver looks up its tokenId first.
+        case 'post': {
+          // Global Chat shares can point to the same video by number or slug.
+          // Let the resolver choose the viewer unless the link targets a comment.
+          const query = fromGlobalChat ? new URLSearchParams(link.path.split('?')[1]) : null;
+          const commentId = link.commentId || query?.get('commentId') || query?.get('c') || query?.get('comment') || undefined;
+          const focus = { ...(fromGlobalChat && { fromGlobalChat }), ...(commentId && { commentId }) };
           if (!link.tokenId && link.newPostId) {
-            navigation.navigate(ScreenNames.PostResolverNewPost, { newPostId: link.newPostId });
-            return;
+            navigation.navigate(ScreenNames.PostResolverNewPost, { newPostId: link.newPostId, ...focus });
+          } else if (fromGlobalChat || link.articleSlug || commentId) {
+            navigation.navigate(ScreenNames.PostResolver, { tokenId: link.tokenId ?? link.articleSlug, ...focus });
+          } else {
+            navigation.navigate(ScreenNames.FeedDetail, { tokenId: link.tokenId });
           }
-          // One entry in the author's thread: the resolver opens the post at it.
-          if (link.commentId) {
-            navigation.navigate(ScreenNames.PostResolver, { tokenId: link.tokenId, commentId: link.commentId });
-            return;
-          }
-          navigation.navigate(ScreenNames.FeedDetail, { tokenId: link.tokenId });
           return;
+        }
         case 'profile':
           // ScreenNames.Profile is your OWN profile and reads no params, so
           // this used to open the tapper's own page whoever the link named.
@@ -976,9 +974,7 @@ export function useOpenDehubLink() {
           navigation.navigate(ScreenNames.ListingDetail, { listingId: link.listingId });
           return;
         case 'event':
-          // There is no per-event screen on mobile yet; the list is where an
-          // event link can actually land, and it beats a dead tap.
-          navigation.navigate(ScreenNames.Events);
+          navigation.navigate(ScreenNames.Events, { eventNumber: link.eventNumber });
           return;
         case 'stage': {
           // There is no per-stage screen, so the hub is where a link lands and
@@ -1056,7 +1052,7 @@ export function useOpenDehubLink() {
           return;
       }
     },
-    [navigation, linkTo, openStages, joinSpace, guestListenSpace, showUserProfile],
+    [navigation, fromGlobalChat, linkTo, openStages, joinSpace, guestListenSpace, showUserProfile],
   );
 }
 

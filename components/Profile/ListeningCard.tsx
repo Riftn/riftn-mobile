@@ -18,6 +18,7 @@ import { getShowListening, useLocalListening, useNowPlaying, type ListenKind } f
 import { useAudioPostPlaybackFor } from "../../libs/audio-post-playback";
 import { useRadioPlayer } from "../../libs/radio-player";
 import { ScreenNames } from "../../navigation/ScreenNames";
+import { closeProfileSheetForLink } from "../../libs/deeplink.events";
 
 export interface ListeningView {
   kind: ListenKind;
@@ -116,8 +117,9 @@ export function ListeningCardView({ view, isOwn, hiddenFromOthers = false }: { v
     : isRadio ? radio.station?.stationuuid === view.id && radio.isPlaying : false;
 
   const openPost = () => {
-    if (isRadio) return;
-    navigation?.navigate?.(ScreenNames.PostInfo, { tokenId: view.id });
+    if (isRadio || !navigation?.navigate) return;
+    closeProfileSheetForLink();
+    navigation.navigate(ScreenNames.PostInfo, { tokenId: view.id });
   };
 
   const listenAlong = async () => {

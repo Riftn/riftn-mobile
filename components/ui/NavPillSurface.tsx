@@ -1,7 +1,7 @@
 import React from "react";
 import { Image, Platform, StyleSheet, View } from "react-native";
 import { useAppTheme } from "../../context/ThemeContext";
-import { MINIMAL_HAIRLINE } from "../../theme/colors";
+import { LIGHT_PAGE_FILL, MINIMAL_HAIRLINE } from "../../theme/colors";
 import { GRAIN, glassTint } from "../../theme/skins";
 import HudBrackets from "../theme/HudBrackets";
 import ChromeSurface from "./ChromeSurface";
@@ -19,7 +19,7 @@ export default function NavPillSurface({ borderRadius, opaque = false }: { borde
   const { isMinimal, skin, isLight, theme } = useAppTheme();
   if (theme === "immersive" || theme === "scroller") {
     return <View pointerEvents="none" style={[StyleSheet.absoluteFill, {
-      backgroundColor: isLight ? "#FFFFFF" : theme === "scroller" ? "#000000" : "#0f0f0f",
+      backgroundColor: isLight ? LIGHT_PAGE_FILL : theme === "scroller" ? "#000000" : "#0f0f0f",
     }]} />;
   }
   const glass = !isMinimal && !opaque;

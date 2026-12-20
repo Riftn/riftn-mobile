@@ -36,17 +36,22 @@ jest.mock('../../services/supabase', () => ({
 }));
 jest.mock('react-native-agora', () => ({
   __esModule: true, default: () => mockCreate(),
+  FeatureType: { VideoVirtualBackground: 1 },
+  BackgroundSourceType: { BackgroundBlur: 3 },
+  BackgroundBlurDegree: { BlurDegreeHigh: 3 },
+  SegModelType: { SegModelAi: 1 },
   VideoSourceType: { VideoSourceRemote: 0, VideoSourceCameraPrimary: 1 },
   RenderModeType: { RenderModeFit: 1, RenderModeHidden: 2 },
   ChannelProfileType: { ChannelProfileCommunication: 0 }, ClientRoleType: { ClientRoleBroadcaster: 1 },
 }));
+import * as backgrounds from '../../libs/callBackground';
 import { useCall } from '../../hooks/useCall';
 import { visualActivity } from '../../libs/visualActivity';
 import { AppState } from 'react-native';
 
 const session = { id: 'call-1', caller_address: 'alice', recipient_address: 'bob', status: 'ringing', call_type: 'audio', created_at: new Date().toISOString() };
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(r => { resolve = r; }); return { promise, resolve }; }
-let handler: { onUserJoined: (...args: unknown[]) => void; onUserOffline: () => void };
+let handler: { onAudioRoutingChanged: (route: number) => void; onUserJoined: (...args: unknown[]) => void; onUserOffline: () => void };
 let engine: Record<string, jest.Mock>;
 beforeEach(() => {
   jest.useFakeTimers(); jest.clearAllMocks();
@@ -61,12 +66,29 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); visualActivity.setCall(false, false); jest.clearAllTimers(); jest.useRealTimers(); });
 
+it('restores a saved background before publishing the camera in a voice call', async () => {
+  const saved = jest.spyOn(backgrounds, 'loadCallBackground').mockReturnValue('blur');
+  engine.isFeatureAvailableOnDevice = jest.fn(() => true);
+  engine.enableVirtualBackground = jest.fn(() => 0);
+  try {
+    const { result } = renderHook(useCall);
+    await act(async () => { await result.current.startCall('bob'); });
+    expect(engine.enableVirtualBackground).not.toHaveBeenCalled();
+    await act(async () => { await result.current.toggleCamera(); });
+    expect(engine.updateChannelMediaOptions).toHaveBeenCalledWith(expect.objectContaining({ publishCameraTrack: true }));
+    expect(engine.enableVirtualBackground).toHaveBeenCalledWith(true, { background_source_type: 3, blur_degree: 3 }, { modelType: 1 });
+    expect(engine.enableVirtualBackground.mock.invocationCallOrder[0]).toBeLessThan(engine.updateChannelMediaOptions.mock.invocationCallOrder.at(-1)!);
+  } finally {
+    saved.mockRestore();
+  }
+});
+
 it('attaches the caller credential to push delivery', async () => {
   const { result } = renderHook(useCall);
   await act(async () => { await result.current.startCall('bob'); });
   expect(engine.initialize).toHaveBeenCalledWith({ appId: 'token-app' });
   expect(mockToken).toHaveBeenCalledWith('dm-call-call-1', 'publisher', 0, 'alice');
-  expect(mockWalletSession).toHaveBeenCalledWith('alice');
+  expect(mockWalletSession).toHaveBeenCalledWith('alice', { preferCached: true });
   expect(mockPush).toHaveBeenCalledWith('/push/call-ring', {sessionId:session.id, walletSession:'signed-caller-session'}, {isAuthRequired:true});
 });
 
@@ -76,6 +98,29 @@ it('does not send an unsigned push or block audio when the session is unavailabl
   await act(async () => { await result.current.startCall('bob'); });
   expect(mockPush).not.toHaveBeenCalled();
   expect(engine.joinChannel).toHaveBeenCalled();
+});
+
+it('keeps the speaker button on the current route when earlier events arrive late', async () => {
+  const { result } = renderHook(useCall);
+  await act(async () => { await result.current.startCall('bob'); });
+  engine.isSpeakerphoneEnabled = jest.fn(() => true);
+  act(() => { result.current.toggleSpeaker(); });
+  expect(result.current.isSpeakerOn).toBe(true);
+  act(() => { handler.onAudioRoutingChanged(1); });
+  expect(result.current.isSpeakerOn).toBe(true);
+
+  engine.isSpeakerphoneEnabled.mockReturnValue(false);
+  act(() => { result.current.toggleSpeaker(); });
+  expect(engine.setEnableSpeakerphone).toHaveBeenLastCalledWith(false);
+  act(() => { handler.onAudioRoutingChanged(3); });
+  expect(result.current.isSpeakerOn).toBe(false);
+
+  engine.isSpeakerphoneEnabled.mockReturnValue(true);
+  act(() => { handler.onAudioRoutingChanged(3); });
+  expect(result.current.isSpeakerOn).toBe(true);
+  engine.isSpeakerphoneEnabled.mockReturnValue(false);
+  act(() => { handler.onAudioRoutingChanged(5); });
+  expect(result.current.isSpeakerOn).toBe(false);
 });
 
 it('applies incoming audio choices on answer and resets them for a new call', async () => {

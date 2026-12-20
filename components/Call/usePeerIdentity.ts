@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getAccountSummaries, type AccountSummary } from "../../services/user.service";
 import { personHandle, personName, someone } from "../../libs/person-name";
+import { getAvatarUrl } from "../../libs/misc";
 import { storage } from "../../libs/storage";
 
 export interface PeerIdentity {
@@ -30,9 +31,15 @@ function save(address: string, identity: PeerIdentity): void {
     storage.set(SAVED_KEY, JSON.stringify(saved));
   } catch { /* the network answer still shows */ }
 }
+function peerAvatar(path?: string | null): string | null {
+  if (!path || path === "default-avatar") return null;
+  const url = getAvatarUrl(path, 0);
+  return url === "default-avatar" ? null : url;
+}
+
 function savedIdentity(address: string): PeerIdentity | null {
   const entry = address ? readSaved()[address] : undefined;
-  return entry?.name ? entry : null;
+  return entry?.name ? { ...entry, avatarUrl: peerAvatar(entry.avatarUrl) } : null;
 }
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -86,7 +93,7 @@ function resolvePeer(address: string): Promise<Resolved | null> {
       if (!summary) return null;
       // Same rule as everywhere a person shows: name, then @handle, never the wallet.
       const name = personName({ displayName: summary.displayName }, "") || personHandle(summary) || someone();
-      const identity: Resolved = { address, name, avatarUrl: summary.avatarImageUrl === "default-avatar" ? null : summary.avatarImageUrl || null };
+      const identity: Resolved = { address, name, avatarUrl: peerAvatar(summary.avatarImageUrl) };
       known.delete(address);
       known.set(address, { identity, at: Date.now() });
       save(address, identity);

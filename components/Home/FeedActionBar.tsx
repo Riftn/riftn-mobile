@@ -340,7 +340,7 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
   }, [heartTap, onReact, trayOpen, setTrayOpen, liked, disliked, reactionsEnabled, viewerAddress, onLike]);
   const tipIconLit = viewerTipped || tipBurst > 0;
   const tipIconNode = useMemo(
-    () => (tipIconLit ? <TipGemIcon tipped burstKey={tipBurst} size={FEED_ICON_SIZE.tip} color={ICON_ACTIVE} /> : undefined),
+    () => (tipIconLit ? <TipGemIcon tipped counted burstKey={tipBurst} size={FEED_ICON_SIZE.tip} color={ICON_ACTIVE} /> : undefined),
     [tipIconLit, tipBurst, grey, themeValue],
   );
   const commentIconNode = useMemo(

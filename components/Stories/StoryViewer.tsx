@@ -622,7 +622,8 @@ export default function StoryViewer({
     if (item.postTokenId == null) return;
     const details = linkedPost.data;
     const author = details?.authorAddress || item.postAuthorAddress || (item.postAuthorName ? undefined : entry.author.address);
-    if ((details?.authorPrivate || (!details && !linkedPost.isPending)) && author) {
+    // A failed preview leaves data undefined. Let the post screen resolve access.
+    if ((details?.authorPrivate || details === null) && author) {
       onOpenProfile(author);
       return;
     }

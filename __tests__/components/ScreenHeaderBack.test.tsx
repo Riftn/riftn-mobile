@@ -253,3 +253,17 @@ it('lets the localized profile Save action grow beyond the icon slot', () => {
   expect(save).toHaveBeenCalledTimes(1);
   act(() => tree.unmount());
 });
+
+it.each(['Get Info', 'Settings'])('keeps the %s header white after the Scroller Light colour pass', (title) => {
+  const { getThemeSkin } = require('../../theme/skins');
+  const { toneColor } = require('../../libs/jsx/tone');
+  jest.requireMock('../../context/ThemeContext').useAppTheme.mockReturnValue({
+    theme: 'scroller', isLight: true, skin: getThemeSkin('scroller-light'),
+  });
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(<ScreenHeader title={title} tabs={title === 'Settings' ? <span /> : undefined} />); });
+  const row = tree.root.findByProps({ testID: 'page-header-row' });
+  const fill = Object.assign({}, ...row.parent!.props.style).backgroundColor;
+  expect(toneColor(fill, true)).toBe('hsla(0,0%,100%,1)');
+  act(() => tree.unmount());
+});

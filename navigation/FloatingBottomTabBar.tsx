@@ -57,7 +57,7 @@ import { setPublicChatOnBar } from "../libs/publicChatOnBar";
 import { storage } from "../libs/storage";
 import { mirrorDurable, restoreDurable } from "../libs/durable-setting";
 import { bootRevealed } from "../libs/bootReveal";
-import { arrivalPlaying } from "../libs/signInHandoff";
+import { arrivalPlaying, useOwnAvatarTarget } from "../libs/signInHandoff";
 import { TAB_BAR_DROP, TAB_BAR_PILL_HEIGHT, tabBarBottomPadding } from "./tabBarLayout";
 import type { TabPressIntent } from "./tabPressIntent";
 import { useTranslation } from "react-i18next";
@@ -722,6 +722,9 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   const hasStageChip = !!currentSpace && isConnected && !isModalOpen && !isKidsMode;
   const scroller = theme === "scroller" && !isKidsMode;
   const edgeBar = scroller || (theme === "immersive" && !isKidsMode);
+  // Scroller has no header avatar. A larger visible account picture still wins.
+  const profileGlyph = useRef<View>(null);
+  const hideProfileGlyph = useOwnAvatarTarget(profileGlyph, 11, edgeBar && isAuthed);
   const { shorts } = useAppPrefs();
   const showShorts = edgeBar && !scroller && shorts;
   const visibleFeed = React.useSyncExternalStore(homeTabEvents.subscribe, homeTabEvents.visibleTab);
@@ -1181,7 +1184,11 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
                     </KeepDarkScope>
                   ) : (
                     <>
-                      <View>
+                      <View
+                        ref={id === MEDIA_PROFILE ? profileGlyph : undefined}
+                        collapsable={id === MEDIA_PROFILE ? false : undefined}
+                        style={id === MEDIA_PROFILE && hideProfileGlyph ? { opacity: 0 } : undefined}
+                      >
                         <Icon name={glyph} size={22} color={ink} fill={selected ? ink : undefined} />
                         {unread > 0 && <View style={styles.mediaUnread}><Text style={styles.mediaCount}>{unread > 99 ? "99+" : unread}</Text></View>}
                       </View>

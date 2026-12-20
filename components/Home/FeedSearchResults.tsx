@@ -166,7 +166,7 @@ const GridTile = memo(function GridTile({ item, index, layout, tile, fg, dim, bo
         <Pressable onPress={() => onOpen(item)} style={{ width: tile }}>
           <View style={[styles.videoThumb, { height: tile * 0.625 }]}>
             {thumb ? <Pic uri={thumb} /> : null}
-            {duration ? <Text style={styles.duration}>{duration}</Text> : null}
+            {duration ? <Text className="dark-surface" style={styles.duration}>{duration}</Text> : null}
           </View>
           <Text numberOfLines={1} style={[styles.title, { color: fg }]}>{titleOf(item)}</Text>
           <Text numberOfLines={1} style={[styles.by, { color: dim }]}>@{handleOf(item)}</Text>
@@ -324,7 +324,7 @@ const FeedSearchResultsGrid: React.FC<Props> = ({ tab, query, params, topInset, 
             <Text numberOfLines={5} style={[styles.textBody, { color: fg }]}>{titleOf(item)}</Text>
           </View>
         )}
-        {kind && (uri || audio) ? <View style={styles.kind}><Icon name={kind} size={10} color="#FFFFFF" /></View> : null}
+        {kind && (uri || audio) ? <View className="dark-surface" style={styles.kind}><Icon name={kind} size={10} color="#FFFFFF" /></View> : null}
       </Pressable>
       </Animated.View>
     );

@@ -132,6 +132,37 @@ describe('Shorts playback during a swipe', () => {
   beforeEach(() => { jest.useFakeTimers(); Platform.OS = 'android'; });
   afterEach(() => { Platform.OS = originalOS; jest.useRealTimers(); });
 
+  it.each(['ios', 'android'])('keeps the selected short across a resize on %s', os => {
+    Platform.OS = os;
+    const commit = jest.fn();
+    const { result, rerender } = renderHook(
+      ({ height }: { height: number }) => useSettledPagerIndex(commit, height, 10),
+      { initialProps: { height: 800 } },
+    );
+    act(() => {
+      result.current.settle(2400);
+      result.current.begin();
+      result.current.endDrag(2450);
+    });
+    // The old third-page offset now lines up with page four.
+    rerender({ height: 600 });
+    act(() => {
+      jest.advanceTimersByTime(200);
+      result.current.observe(2400);
+      result.current.candidate(4);
+      result.current.settleNative(2400);
+    });
+    expect(commit.mock.calls).toEqual([[3]]);
+    expect(result.current.hasPaged.current).toBe(false);
+
+    act(() => {
+      result.current.begin();
+      result.current.endDrag(2400);
+      result.current.settleNative(2400);
+    });
+    expect(commit.mock.calls).toEqual([[3], [4]]);
+  });
+
   it('starts each Android short once, with no silent playback before landing in either direction', () => {
     const commit = jest.fn();
     const preview = jest.fn();

@@ -1,7 +1,7 @@
 import {
   getUnifiedFeed, getUnifiedFeedSignal, getShortsFeed,
   isVideoItem, isLiveItem, isImagePostItem,
-  isTextPostItem, isAudioPostItem, isFeedPostItem, isShortItem,
+  isTextPostItem, audioPostSource, isAudioPostItem, isFeedPostItem, isShortItem,
 } from '../../services/feed.unified.service';
 import type { UnifiedFeedItem } from '../../services/feed.unified.service';
 import { apiClient } from '../../libs/api.client';
@@ -150,11 +150,21 @@ describe('services/feed.unified.service', () => {
 
     it('isAudioPostItem identifies audio posts', () => {
       expect(isAudioPostItem(makeFeedItem({ postType: 'feed-audio' }))).toBe(true);
+      expect(isAudioPostItem(makeFeedItem({ postType: 'audio' }))).toBe(true);
+    });
+
+    it('resolves the song source only for audio posts', () => {
+      const song = makeFeedItem({ postType: 'audio', media_url: 'legacy.mp3' });
+      expect(audioPostSource(song)).toBe('legacy.mp3');
+      expect(audioPostSource({ ...song, postType: 'feed-audio', videoUrl: 'track.mp3' })).toBe('track.mp3');
+      expect(audioPostSource({ ...song, videoUrl: 'track.mp3', audioUrl: 'original.mp3' })).toBe('original.mp3');
+      expect(audioPostSource({ ...song, postType: 'video' })).toBeUndefined();
     });
 
     it('isFeedPostItem identifies any feed post', () => {
       expect(isFeedPostItem(makeFeedItem({ postType: 'feed-images' }))).toBe(true);
       expect(isFeedPostItem(makeFeedItem({ postType: 'feed-simple' }))).toBe(true);
+      expect(isFeedPostItem(makeFeedItem({ postType: 'audio' }))).toBe(true);
       expect(isFeedPostItem(makeFeedItem({ postType: 'feed-audio' }))).toBe(true);
       expect(isFeedPostItem(makeFeedItem({ postType: 'video' }))).toBe(false);
     });

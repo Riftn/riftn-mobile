@@ -15,6 +15,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigation } from "@react-navigation/native";
 import GlassModal from "../../ui/GlassModal";
 import { ScreenNames } from "../../../navigation/ScreenNames";
+import { closeProfileSheetForLink } from "../../../libs/deeplink.events";
 import { getPostStats } from "../../../services/post-stats.service";
 import { AreaChart, BadgeBreakdown, ChartLegend, SplitBar, StatTile, TileGrid, VsUsual, fmt, fmtDuration, s } from "./StatsParts";
 
@@ -106,6 +107,7 @@ export default function PostStatsSheet({ visible, onClose, tokenId }: { visible:
               accessibilityRole="button"
               onPress={() => {
                 onClose();
+                closeProfileSheetForLink();
                 navigation.navigate(ScreenNames.PostInfo, { tokenId: String(tokenId) });
               }}
               style={({ pressed }) => [styles.cta, pressed && { opacity: 0.85 }]}

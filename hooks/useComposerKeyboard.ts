@@ -148,7 +148,7 @@ export function useComposerKeyboard(viewportHeight: number = 0, options: Compose
     if (!enabled) return;
     const readTop = (coords: KeyboardEvent["endCoordinates"]) =>
       keyboardTopFromEvent(coords, Platform.OS, Dimensions.get("screen")?.height ?? 0, navBar.current);
-    const show = (event: KeyboardEvent) => {
+    const show = (event: Pick<KeyboardEvent, "endCoordinates">) => {
       keyboardTop.current = readTop(event.endCoordinates);
       // Only used when the composer cannot be measured.
       fallback.current = Math.max(event.endCoordinates.height ?? 0, 0);
@@ -186,6 +186,19 @@ export function useComposerKeyboard(viewportHeight: number = 0, options: Compose
     const frames = Platform.OS === "ios"
       ? [Keyboard.addListener("keyboardDidShow", settled), Keyboard.addListener("keyboardDidChangeFrame", settled)]
       : [];
+    // Focus can pass from search to the composer without another show event.
+    const current = Keyboard.metrics?.();
+    if (current && current.height > 0) {
+      show({ endCoordinates: current });
+      // On iOS the metrics survive until didHide, even if we missed willHide.
+      if (Platform.OS === "ios") {
+        const dismissal = Keyboard.addListener("keyboardDidHide", () => {
+          dismissal.remove();
+          if (keyboardTop.current != null) hide();
+        });
+        frames.push(dismissal);
+      }
+    }
     return () => {
       measurement.current++;
       clearTimers();
