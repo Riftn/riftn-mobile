@@ -10,7 +10,7 @@ import { useLingering } from '../../hooks/useLingering';
 import { ensureMediaLibraryPermission } from '../../libs/permissions.util';
 import { buildFeedImageUrls, toastError, toastSuccess } from '../../libs';
 import { MAX_IMAGE_UPLOAD_BYTES, MAX_REQUEST_IMAGE_BYTES } from '../../libs/post-image-allowance';
-import { prepareImageForUpload } from '../../libs/assets.util';
+import { postImagePart, prepareImageForUpload } from '../../libs/assets.util';
 import ComicBorderPicker from '../Upload/ComicBorderPicker';
 import { isComicBorder, type ComicBorder } from '../../libs/comic-borders';
 
@@ -61,9 +61,7 @@ export default function EditPostImages({ tokenId, disabled, onBusyChange }: {
       if (picked.canceled || !picked.assets?.[0]) return;
       const image = await prepareImageForUpload(picked.assets[0]);
       if ((image.fileSize ?? 0) > MAX_IMAGE_UPLOAD_BYTES) { toastError(t('editPost.imageTooLarge')); return; }
-      const updated = await replacePostImage(tokenId, index, {
-        uri: image.uri, name: image.fileName || 'replacement.jpg', type: image.mimeType || 'image/jpeg',
-      });
+      const updated = await replacePostImage(tokenId, index, postImagePart(image));
       setImages(updated);
       DeviceEventEmitter.emit('post-images-replaced', { tokenId: String(tokenId), imageUrls: updated });
       toastSuccess(t('editPost.imageReplaced'));
@@ -96,9 +94,7 @@ export default function EditPostImages({ tokenId, disabled, onBusyChange }: {
         return (info as any)?.size ?? 0;
       }))).reduce((total, size) => total + size, 0);
       if (totalBytes > MAX_REQUEST_IMAGE_BYTES) { toastError(t('editPost.imagesTotalTooLarge')); return; }
-      const updated = await addPostImages(tokenId, assets.map(image => ({
-        uri: image.uri, name: image.fileName || 'image.jpg', type: image.mimeType || 'image/jpeg',
-      })));
+      const updated = await addPostImages(tokenId, assets.map(postImagePart));
       setImages(updated);
       DeviceEventEmitter.emit('post-images-replaced', { tokenId: String(tokenId), imageUrls: updated });
       toastSuccess(t('editPost.imagesAdded'));

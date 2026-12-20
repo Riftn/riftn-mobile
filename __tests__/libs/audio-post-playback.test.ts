@@ -5,6 +5,7 @@ import {
   playAudioQueue,
   popOutAudioPost,
   setAudioCrossfade,
+  setAudioPostVolume,
   skipAudioQueue,
   seekAudioPost,
   stopAudioPost,
@@ -18,6 +19,7 @@ const mockCreateAudioPlayer = jest.fn();
 jest.mock("expo-audio", () => ({
   createAudioPlayer: (...args: unknown[]) => mockCreateAudioPlayer(...args),
 }));
+jest.mock("../../libs/mixWhenSilent", () => ({ mixWhenSilent: jest.fn() }));
 jest.mock("../../libs/audioSession", () => ({
   configureForBackgroundPlayback: jest.fn().mockResolvedValue(undefined),
 }));
@@ -310,10 +312,17 @@ describe("libs/audio-post-playback", () => {
         jest.advanceTimersByTime(2500);
         expect(players[0].volume).toBeLessThan(1);
         expect(players[1].volume).toBeGreaterThan(0);
-        jest.advanceTimersByTime(3000);
+        setAudioPostVolume(0);
+        expect(players.map(p => p.volume)).toEqual([0, 0]);
+        jest.advanceTimersByTime(500);
+        expect(players.map(p => p.volume)).toEqual([0, 0]);
+        setAudioPostVolume(0.5);
+        expect(players[0].volume).toBeCloseTo(0.2);
+        expect(players[1].volume).toBeCloseTo(0.3);
+        jest.advanceTimersByTime(2500);
         expect(getAudioPostPlaybackState()).toMatchObject({ tokenId: "2", queuePos: 1 });
         expect(players[0].remove).toHaveBeenCalled();
-        expect(players[1].volume).toBe(1);
+        expect(players[1].volume).toBe(0.5);
       } finally {
         jest.useRealTimers();
       }

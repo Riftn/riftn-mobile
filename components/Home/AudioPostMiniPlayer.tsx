@@ -27,11 +27,14 @@ import { Easing, useSharedValue, withTiming } from "react-native-reanimated";
 
 import Icon from "../ui/Icon";
 import { useStages } from "../../context/StageContext";
+import { setVolume, useMediaVolume } from "../../libs/video-preferences";
+import { setMutedState, useMediaMuted } from "../../libs/videoMutedState";
 import { getCachedHue } from "../../libs/audioHueState";
 import {
   CROSSFADE_STEPS,
   seekAudioPost,
   setAudioCrossfade,
+  setAudioPostVolume,
   skipAudioQueue,
   stopAudioPost,
   toggleAudioPost,
@@ -50,6 +53,18 @@ const AudioPostMiniPlayer: React.FC = () => {
   const { tokenId, track, isPlaying, isLoading, progress, currentTime, duration, queueLength, queuePos, shuffle, crossfade } =
     useAudioPostPlayback();
   const { currentSpace, isConnected } = useStages();
+
+  // The source card can unmount while the corner player keeps playing.
+  const volume = useMediaVolume();
+  const muted = useMediaMuted() || volume === 0;
+  useEffect(() => {
+    if (tokenId) setAudioPostVolume(muted ? 0 : volume);
+  }, [tokenId, muted, volume]);
+
+  const toggleMute = () => {
+    if (muted && volume === 0) setVolume(0.8);
+    setMutedState(!muted);
+  };
 
   // The scrubber follows the engine off a shared value, and stops following
   // it for the length of a drag so the finger wins over the status ticks.
@@ -122,9 +137,19 @@ const AudioPostMiniPlayer: React.FC = () => {
         </View>
 
         <TouchableOpacity
+          onPress={toggleMute}
+          style={[styles.playBtn, theme === 'glass' && GLASS_PLAYBACK_CONTROL]}
+          hitSlop={5}
+          accessibilityRole="button"
+          accessibilityLabel={muted ? t("common.unmute") : t("common.mute")}
+        >
+          <Icon name={muted ? "VolumeX" : "Volume2"} size={16} color="#FFFFFF" />
+        </TouchableOpacity>
+
+        <TouchableOpacity
           onPress={toggleAudioPost}
           style={[styles.playBtn, theme === 'glass' && GLASS_PLAYBACK_CONTROL]}
-          hitSlop={6}
+          hitSlop={5}
           accessibilityRole="button"
           accessibilityLabel={isPlaying ? t("audioPost.pause") : t("audioPost.play")}
         >
@@ -138,7 +163,7 @@ const AudioPostMiniPlayer: React.FC = () => {
         <TouchableOpacity
           onPress={stopAudioPost}
           style={[styles.closeBtn, theme === 'glass' && GLASS_PLAYBACK_CONTROL]}
-          hitSlop={8}
+          hitSlop={5}
           accessibilityRole="button"
           accessibilityLabel={t("audioPost.stopAndClose")}
         >
@@ -297,8 +322,8 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   closeBtn: {
-    width: 26,
-    height: 26,
+    width: 34,
+    height: 34,
     alignItems: "center",
     justifyContent: "center",
   },

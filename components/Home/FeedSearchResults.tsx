@@ -1,3 +1,4 @@
+import { spaceMusicArtists } from './spaceMusicArtists';
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, Pressable, StyleSheet, FlatList, ScrollView, ActivityIndicator, useWindowDimensions } from "react-native";
@@ -249,9 +250,13 @@ const FeedSearchResultsGrid: React.FC<Props> = ({ tab, query, params, topInset, 
 
   // Shorts leaves pay-per-view out of its grid, so its search does too.
   const items = useMemo<UnifiedFeedItem[]>(() => {
-    const all = flattenFeedPages<UnifiedFeedItem>(feed.data?.pages ?? [], () => false);
+    const pages = feed.data?.pages ?? [];
+    const ordered = tab === "music"
+      ? pages.map(page => ({ ...page, result: spaceMusicArtists(page.result ?? [], params) }))
+      : pages;
+    const all = flattenFeedPages<UnifiedFeedItem>(ordered, () => false);
     return tab === "shorts" ? all.filter((item) => !(item as any).streamInfo?.isPayPerView) : all;
-  }, [feed.data, tab]);
+  }, [feed.data, tab, params]);
   const accounts = people.data?.items ?? [];
   const mosaic = layout === "images" || layout === "home";
   const rows = useMemo(() => (mosaic ? toMosaic(items) : []), [mosaic, items]);
