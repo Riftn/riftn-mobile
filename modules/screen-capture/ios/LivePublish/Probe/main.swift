@@ -22,6 +22,17 @@ func check(_ condition: Bool, _ message: String) {
 }
 
 if CommandLine.arguments.count > 1, CommandLine.arguments[1] == "--selftest" {
+  // A stalled publisher should queue one drain, then resume on the newest
+  // frame with its own orientation and timestamp, even if capture stops.
+  let incoming = LatestVideoFrame<(Int, CGImagePropertyOrientation, Double)>()
+  check(incoming.offer((0, .up, 0)), "first frame schedules a drain")
+  for i in 1...120 {
+    check(!incoming.offer((i, .right, Double(i) / 60)), "duplicate drain")
+  }
+  let newest = incoming.take()
+  check(newest?.0 == 120 && newest?.1 == .right && newest?.2 == 2, "stale frame after stall")
+  check(incoming.take() == nil, "frame replayed after drain")
+  check(incoming.offer((121, .up, 2.02)), "capture did not rearm")
   let mediamtx = RtmpPublisher.Endpoint(url: "rtmp://live.dehub.io/abc123-rtmp?user=dehub&pass=k3y")
   check(mediamtx?.host == "live.dehub.io" && mediamtx?.port == 1935, "host/port")
   check(mediamtx?.app == "" && mediamtx?.streamName == "abc123-rtmp?user=dehub&pass=k3y", "mediamtx split")

@@ -4,6 +4,30 @@ import Foundation
 import ImageIO
 import QuartzCore
 
+/// One queued drain owns the pending frame. While the publisher is busy,
+/// replace that frame without retaining a queue of ReplayKit pixel buffers.
+final class LatestVideoFrame<Frame> {
+  private let lock = NSLock()
+  private var pending: Frame?
+
+  /// Only the first offer into an empty slot needs to schedule work.
+  func offer(_ frame: Frame) -> Bool {
+    lock.lock()
+    defer { lock.unlock() }
+    let schedule = pending == nil
+    pending = frame
+    return schedule
+  }
+
+  func take() -> Frame? {
+    lock.lock()
+    defer { lock.unlock() }
+    let frame = pending
+    pending = nil
+    return frame
+  }
+}
+
 /**
  * Publishes a screen share straight to the live ingest over RTMP, from inside
  * the broadcast extension.
@@ -62,6 +86,9 @@ final class LiveScreenPublisher {
   private var audioFrames = 0
   private var needKeyframe = true
 
+  private typealias Capture = (CVPixelBuffer, CGImagePropertyOrientation, CFTimeInterval)
+  private let incoming = LatestVideoFrame<Capture>()
+  private var waitingForUplink = false
   private var lastEncodeAt: CFTimeInterval = 0
   private var lastCanvasFrame: CVPixelBuffer?
   private var stableOrientation: CGImagePropertyOrientation?
@@ -104,7 +131,8 @@ final class LiveScreenPublisher {
   // MARK: Input
 
   func appendVideo(_ buffer: CVPixelBuffer, orientation: CGImagePropertyOrientation, at time: CFTimeInterval) {
-    queue.async { self.handleVideo(buffer, orientation: orientation, at: time) }
+    guard incoming.offer((buffer, orientation, time)) else { return }
+    queue.async { self.drainVideo() }
   }
 
   func appendAudio(_ sample: CMSampleBuffer, fromMic: Bool) {
@@ -157,6 +185,8 @@ final class LiveScreenPublisher {
     video?.invalidate()
     video = nil
     lastCanvasFrame = nil
+    waitingForUplink = false
+    _ = incoming.take()
   }
 
   private func set(_ next: State) {
@@ -167,10 +197,22 @@ final class LiveScreenPublisher {
 
   // MARK: Video
 
-  private func handleVideo(_ buffer: CVPixelBuffer, orientation: CGImagePropertyOrientation, at time: CFTimeInterval) {
-    guard !stopping else { return }
+  private func drainVideo() {
+    // Leave the slot occupied during congestion. The heartbeat retries with
+    // the latest picture even if ReplayKit goes silent on a still screen.
+    let now = CACurrentMediaTime()
+    if !stopping, let rtmp, rtmp.isLive, congested(rtmp, at: now) {
+      waitingForUplink = true
+      return
+    }
+    let minimumInterval = 1.0 / Double(LiveScreenPublisher.fps) - 0.004
+    // A quick recovery can land inside the previous frame's interval.
+    if waitingForUplink && now - lastEncodeAt < minimumInterval { return }
+    guard let (buffer, orientation, capturedAt) = incoming.take(), !stopping else { return }
+    let time = waitingForUplink ? now : capturedAt
+    waitingForUplink = false
     // 30 fps is plenty for a phone screen and halves the work at 60 Hz.
-    if time - lastEncodeAt < 1.0 / Double(LiveScreenPublisher.fps) - 0.004 { return }
+    if time - lastEncodeAt < minimumInterval { return }
     sourceSize = (CVPixelBufferGetWidth(buffer), CVPixelBufferGetHeight(buffer))
     followOrientation(orientation, at: time)
     // Until the server takes the stream there is nowhere to send a frame.
@@ -220,18 +262,16 @@ final class LiveScreenPublisher {
     }
   }
 
+  private func congested(_ rtmp: RtmpPublisher, at time: CFTimeInterval) -> Bool {
+    let budget = max(160_000, targetBitrate / 8)  // about a second of video
+    guard rtmp.pendingBytes > budget else { return false }
+    needKeyframe = true
+    lowerBitrate(at: time)
+    return true
+  }
+
   private func encode(_ frame: CVPixelBuffer, at time: CFTimeInterval) {
     guard let video, let rtmp, rtmp.isLive else { return }
-    // A backed-up uplink: skip frames rather than queue seconds of video, and
-    // turn the bitrate down. The next frame sent is a keyframe so viewers'
-    // decoders are never handed a frame that refers to one that was skipped.
-    let backlog = rtmp.pendingBytes
-    let budget = max(160_000, targetBitrate / 8)  // about a second of video
-    if backlog > budget {
-      needKeyframe = true
-      lowerBitrate(at: time)
-      return
-    }
     lastEncodeAt = time
     let pts = CMTime(seconds: time, preferredTimescale: 90_000)
     video.encode(frame, pts: pts, forceKeyframe: needKeyframe)
@@ -327,7 +367,12 @@ final class LiveScreenPublisher {
     // ReplayKit sends nothing while the screen is still. Repeat the last
     // picture so the stream keeps a steady keyframe rhythm and new viewers
     // get a picture straight away.
-    if let frame = lastCanvasFrame, now - lastEncodeAt > 0.5 { encode(frame, at: now) }
+    if waitingForUplink {
+      drainVideo()
+    } else if let frame = lastCanvasFrame, now - lastEncodeAt > 0.5,
+              let rtmp, rtmp.isLive, !congested(rtmp, at: now) {
+      encode(frame, at: now)
+    }
     // Win the bitrate back slowly once the uplink has room again.
     if let rtmp, rtmp.isLive, rtmp.pendingBytes < 32_000, now - lastRaise > 6, targetBitrate < LiveScreenPublisher.startBitrate {
       lastRaise = now
