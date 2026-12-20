@@ -2,7 +2,7 @@
  * Assets panel — mirrors web's `AssetsSettings`
  * (dehubweb src/pages/app/SettingsPage.tsx): wallet address, DHB balance, gas
  * sponsorship, then the three ownership sections (Fractions, Usernames,
- * Offers) that are empty states on both clients today.
+ * Offers) from the portfolio and username market.
  *
  * Active chain and Back up wallet live here too — web keeps the chain
  * selector in the settings header and Export under Privacy → Account Security
@@ -24,7 +24,10 @@ import SolanaWalletRow from './SolanaWalletRow';
 import { useRtlRows, RTL_ALIGN, onwardChevron } from '../../libs/rtl-rows';
 import { SettingsScrollView } from './SettingsAnchor';
 import { SettingsSection, SettingsLinkRow, SettingsInfoRow, Divider } from './SettingsPrimitives';
-import { useUser, useProvider, useAuthActions } from '../../context/AuthContext';
+import { livePositions, useFractionPortfolio } from '../../hooks/useFractionPortfolio';
+import { useUsernameHoldings } from '../../hooks/useUsernameMarket';
+import { useMyUsernameOffers } from '../../hooks/useUsernameOffers';
+import { useUser, useProvider, useAuthActions, useAuthState } from '../../context/AuthContext';
 import { toastSuccess, toastError, truncateAddress } from '../../libs';
 import { ChainId } from '../../config/constants';
 import { IS_APP_STORE_BUILD } from '../../config/storefront';
@@ -51,6 +54,33 @@ const EmptyOwnership: React.FC<{ icon: any; label: string }> = ({ icon, label })
     <Text className="text-theme-neutrals-500 text-sm mt-3">{label}</Text>
   </View>
 );
+
+function OwnershipList({ query, rows, empty, unavailable = false }: {
+  query: { isError: boolean; refetch: () => void };
+  rows: { key: string; label: string }[] | undefined;
+  empty: React.ReactNode;
+  unavailable?: boolean;
+}) {
+  const { t } = useTranslation();
+  const [limit, setLimit] = useState(5);
+  if (unavailable) return <Text style={authText.body}>{t('postInfo.unavailable')}</Text>;
+  if (query.isError) return (
+    <View className="p-4">
+      <Text style={authText.body}>{t('common.somethingWentWrong')}</Text>
+      <AuthTextButton label={t('common.retry')} onPress={() => query.refetch()} />
+    </View>
+  );
+  if (!rows) return <Text style={authText.body}>{t('common.loading')}</Text>;
+  if (!rows.length) return <>{empty}</>;
+  return (
+    <View className="p-4" style={{ gap: 8 }}>
+      {rows.slice(0, limit).map(row => <Text style={authText.body} key={row.key}>{row.label}</Text>)}
+      {rows.length > limit && (
+        <AuthTextButton label={t('common.loadMore')} onPress={() => setLimit(n => n + 10)} />
+      )}
+    </View>
+  );
+}
 
 /**
  * Gentle nudge for a wallet whose 12 words were never saved. When it shows is
@@ -84,6 +114,11 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
   const [resettingLink, setResettingLink] = useState(false);
 
   const address = (user?.walletAddress || user?.address || '') as string;
+  const { isSignedIn, needsUsername } = useAuthState();
+  const showOwnership = isSignedIn && !needsUsername && !IS_APP_STORE_BUILD;
+  const portfolio = useFractionPortfolio(address, { enabled: showOwnership });
+  const holdings = useUsernameHoldings(showOwnership);
+  const offers = useMyUsernameOffers(showOwnership);
   const isImported = authMethod === 'local';
   const backup = useWalletBackupStatus(authMethod === 'local');
   // Formatting a date with options is slow on Hermes; do it when the date or
@@ -297,18 +332,40 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
 
       {/* Fractions, usernames and offers are bought and sold on the web,
           not in the App Store build (3.1.1). */}
-      {!IS_APP_STORE_BUILD && (
+      {showOwnership && (
         <>
           <SettingsSection label={t('settings.fractionsOwn')} icon="ChartPie" anchor="fractions">
-            <EmptyOwnership icon="ChartPie" label={t('settings.noFractions')} />
+            <OwnershipList
+              query={portfolio}
+              unavailable={!address}
+              rows={portfolio.data && livePositions(portfolio.data).map(position => ({
+                key: `${position.chainId}:${position.tokenId}`,
+                label: `${position.title || '#' + position.tokenId} · ${position.balance} (${Number(position.percentage.toFixed(1))}%)`,
+              }))}
+              empty={<EmptyOwnership icon="ChartPie" label={t('settings.noFractions')} />}
+            />
           </SettingsSection>
 
           <SettingsSection label={t('settings.usernamesOwn')} icon="AtSign" anchor="owned-usernames">
-            <EmptyOwnership icon="AtSign" label={t('settings.noUsernames')} />
+            <OwnershipList
+              query={holdings}
+              rows={holdings.data?.map(holding => ({
+                key: holding.username,
+                label: `@${holding.username}`,
+              }))}
+              empty={<EmptyOwnership icon="AtSign" label={t('settings.noUsernames')} />}
+            />
           </SettingsSection>
 
           <SettingsSection label={t('settings.offersMade')} icon="Handshake" anchor="offers-made">
-            <EmptyOwnership icon="Handshake" label={t('settings.noOffers')} />
+            <OwnershipList
+              query={offers}
+              rows={offers.data?.outgoing.map(offer => ({
+                key: offer.id,
+                label: `@${offer.username} · ${t(`usernames.offerStatus.${offer.status}`)}`,
+              }))}
+              empty={<EmptyOwnership icon="Handshake" label={t('settings.noOffers')} />}
+            />
           </SettingsSection>
         </>
       )}
