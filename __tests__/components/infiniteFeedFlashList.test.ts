@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { runInNewContext } from 'vm';
 import ts from 'typescript';
+import { isAudioPostItem } from '../../services/feed.unified.service';
 
 // InfiniteFeed cannot be imported here: @shopify/flash-list throws at import
 // time without the new architecture, which Jest never has. The module-scope
@@ -29,7 +30,7 @@ function run(code: string, context: Record<string, unknown>): any {
 const resolveContentType = run(
   slice(card, 'export function resolveContentType', 'interface FeedCardProps').replace(/^export /, '') +
     '\nresolveContentType',
-  {},
+  { isAudioPostItem },
 );
 
 function moduleScope() {
@@ -69,6 +70,8 @@ describe('InfiniteFeed on FlashList', () => {
     expect(feedPostType({ postType: 'video', __listKey: 'a' })).toBe('video');
     expect(feedPostType({ postType: 'short', __listKey: 'a' })).toBe('video');
     expect(feedPostType({ postType: 'live', __listKey: 'a' })).toBe('live');
+    expect(feedPostType({ postType: 'feed-audio', __listKey: 'a' })).toBe('audio');
+    expect(feedPostType({ postType: 'audio', __listKey: 'a' })).toBe('audio');
     expect(feedPostType({ imageUrls: ['a.jpg', 'b.jpg'], __listKey: 'a' })).toBe('gallery');
     expect(feedPostType({ imageUrls: ['a.jpg'], __listKey: 'a' })).toBe('image');
     expect(feedPostType({ imageUrl: 'a.jpg', __listKey: 'a' })).toBe('image');
@@ -91,6 +94,31 @@ describe('InfiniteFeed on FlashList', () => {
     expect(handler).toContain('getLayout(v.index)?.height');
     // A fresh tick whenever the rows change.
     expect(feed).toContain('listRef.current?.recomputeViewableItems()');
+  });
+
+  it('keeps the top live row ahead of video even when viewability arrives out of order', () => {
+    const update = jest.fn();
+    const handler = run(
+      slice(feed, 'const handleViewableItemsChanged = useRef(', ').current;') + ').current; handleViewableItemsChanged',
+      {
+        useRef: (current: unknown) => ({ current }),
+        trackVisibilityRef: { current: true },
+        listRef: { current: { getLayout: (index: number) => ({ height: index === 0 ? 0 : 80 }) } },
+        rowKeyOfRef: { current: (_: unknown, index: number) => String(index) },
+        isLiveItem: (row: any) => row.type === 'live',
+        isVideoItem: (row: any) => row.type === 'video',
+        visibilityStore: { update },
+        visibleTokensRef: { current: new Map() },
+      },
+    );
+    const row = (index: number, type: string) => ({ index, item: { type }, isViewable: true });
+    const videos = [row(3, 'video'), row(1, 'video')];
+    handler({ viewableItems: [row(7, 'live'), ...videos, row(4, 'live'), row(0, 'live')] });
+    expect(update).toHaveBeenLastCalledWith(new Set(['7', '3', '1', '4']), '4');
+    handler({ viewableItems: videos });
+    expect(update).toHaveBeenLastCalledWith(new Set(['3', '1']), '1');
+    handler({ viewableItems: [] });
+    expect(update).toHaveBeenLastCalledWith(new Set(), null);
   });
 
   it('drops a deleted post from the rows instead of relying on the card hiding itself', () => {

@@ -1041,10 +1041,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     }
   }, [address, sessionProvider, e2eeRetrying, storeMessages]);
 
-  // Encryption is per chat and off unless "Encrypt chat" is on. Nothing asks
-  // for the wallet on its own: older encrypted lines collapse into one row
-  // per run, and the banner offers Unlock for anyone who wants to read them.
-  const hasUndecryptable = e2eeStatus !== "ready" && messageList.some((m) => m.undecryptable);
   const { byId: chatPrefsById, update: updateChatPref, seeReactions } = useChatPrefs(!!address);
   // An open chat's reactions are seen, including ones that land while it's open.
   const openChatHasReactions = !!currentConvId && !!chatPrefsById.get(String(currentConvId))?.reactions;
@@ -2742,12 +2738,11 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
 
         {/* Says so when this device has no key, instead of silently sending
             in the clear and showing the peer's lines as unopenable. */}
-        {(chatEncrypted || hasUndecryptable) && (
+        {chatEncrypted && (
           <DmEncryptionBanner
             status={e2eeStatus}
             busy={e2eeRetrying}
             onRetry={() => void retryEncryption()}
-            olderOnly={!chatEncrypted}
           />
         )}
 

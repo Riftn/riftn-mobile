@@ -105,6 +105,7 @@ export type AppStackParamList = {
     game?: import('../libs/arcade-live').LiveGame;
   } | undefined;
   [ScreenNames.LiveViewer]: {
+    poster?: string;
     startWithControlsHidden?: boolean;
     streamId?: string;
     playbackId?: string;
@@ -123,6 +124,7 @@ export type AppStackParamList = {
   [ScreenNames.NotificationSettings]: undefined;
   [ScreenNames.Feed]: undefined;
   [ScreenNames.PostResolver]: {
+    fromGlobalChat?: boolean;
     tokenId?: string;
     postId?: string;
     commentId?: string;
@@ -137,6 +139,7 @@ export type AppStackParamList = {
    * exchanges one for the other before forwarding to FeedDetail.
    */
   [ScreenNames.PostResolverNewPost]: {
+    fromGlobalChat?: boolean;
     newPostId?: string;
     commentId?: string;
   };

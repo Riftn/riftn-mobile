@@ -71,6 +71,7 @@ interface HoldSheetProps {
   inline?: boolean;
   /** Android chat can anchor the actions beside the row without moving the list. */
   keyboardInset?: number | "auto";
+  bottomInset?: number;
 }
 
 const GAP = 12;
@@ -116,7 +117,8 @@ export default function HoldSheet(props: HoldSheetProps) {
   if (Platform.OS === "android" && props.inline && props.keyboardInset !== undefined) {
     if (!props.visible) return null;
     return (
-      <MessageActionLayer replyDrawer={!!props.preview} row={props.layout} keyboardInset={props.keyboardInset} onClose={props.onClose} radius={28}>
+      <MessageActionLayer replyDrawer={!!props.preview} row={props.layout} keyboardInset={props.keyboardInset}
+        bottomInset={props.bottomInset} onClose={props.onClose} radius={28}>
         <HoldActions shown={props} anchored />
       </MessageActionLayer>
     );

@@ -88,16 +88,16 @@ export default function CreatorScreen() {
   // holds a menu of every medium and tool, a prompt line and Create.
   const heroBottom = useRef(260);
   const [parked, setParked] = useState(false);
+  const parkedRef = useRef(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const islandFade = useRef(new Animated.Value(0)).current;
   const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const next = e.nativeEvent.contentOffset.y > heroBottom.current - 24;
-    setParked((previous) => {
-      if (previous === next) return previous;
-      Animated.timing(islandFade, { toValue: next ? 1 : 0, duration: 180, useNativeDriver: true }).start();
-      if (!next) setMenuOpen(false);
-      return next;
-    });
+    if (parkedRef.current === next) return;
+    parkedRef.current = next;
+    setParked(next);
+    Animated.timing(islandFade, { toValue: next ? 1 : 0, duration: 180, useNativeDriver: true }).start();
+    if (!next) setMenuOpen(false);
   }, [islandFade]);
   const menuRows = useMemo(() => [
     { key: 'image', label: t('creator.navImage'), open: () => openStudio('image') },

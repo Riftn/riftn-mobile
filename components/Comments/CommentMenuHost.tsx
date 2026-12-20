@@ -17,12 +17,13 @@ export function useCommentMenu(measureList?: () => void) {
   return { menu, open, lifting, onVisibilityChange: Platform.OS !== "android" && measureList ? setLifting : undefined };
 }
 
-export default function CommentMenuHost({ controller, tokenId, keyboardInset, onLift, liftTop,
+export default function CommentMenuHost({ controller, tokenId, keyboardInset, aboveTabBar, onLift, liftTop,
   onReply, onEdit, onDelete, onReport, onAnchor, onPin, onHide, onLike, onDislike, onShowLikers,
 }: {
   controller: ReturnType<typeof useCommentMenu>;
   tokenId: number | string | undefined;
   keyboardInset: number | "auto";
+  aboveTabBar?: boolean;
   onLift?: (amount: number) => void;
   liftTop?: number;
   onReply: Action;
@@ -52,6 +53,7 @@ export default function CommentMenuHost({ controller, tokenId, keyboardInset, on
             comment={held?.comment ?? null}
             layout={held?.layout ?? null}
             keyboardInset={keyboardInset}
+            aboveTabBar={aboveTabBar}
             isReply={meta?.isReply}
             isOwnComment={mine}
             liked={meta?.liked}

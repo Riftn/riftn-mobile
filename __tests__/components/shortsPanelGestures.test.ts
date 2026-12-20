@@ -2,6 +2,7 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { runInNewContext } from 'vm';
 import ts from 'typescript';
+import { ScreenNames } from '../../navigation/ScreenNames';
 import { seekSideAt } from '../../libs/video-hold-gestures';
 
 const source = readFileSync(resolve(__dirname, '../../screens/ShortsViewerScreen.tsx'), 'utf8');
@@ -159,5 +160,40 @@ describe('shorts panel gestures', () => {
     v.handleScreenTap(200, 400);
     expect(v.stopHold).toHaveBeenCalledWith('speed');
     expect(v.togglePlayPauseRef.current).not.toHaveBeenCalled();
+  });
+});
+
+describe('Shorts creator taps', () => {
+  function tap(platform: string, routeName: string, username = 'creator', minter = 'address', focused = true) {
+    const navigation = { navigate: jest.fn(), isFocused: () => focused };
+    const showUserProfile = jest.fn();
+    const handler = source.slice(source.indexOf('  const handleUserPress ='), source.indexOf('  const handleRepost ='));
+    runInNewContext(handler + '\nhandleUserPress();', {
+      useCallback: (callback: Function) => callback, navigation, showUserProfile,
+      Platform: { OS: platform }, routeName, username, item: { minter }, ScreenNames,
+    });
+    return { navigation, showUserProfile };
+  }
+
+  it('opens the profile on the iPhone viewer stack without requesting a second window', () => {
+    const { navigation, showUserProfile } = tap('ios', 'ShortsViewer');
+    expect(navigation.navigate).toHaveBeenCalledWith('LiveAttendeeProfile', { identifier: 'creator' });
+    expect(showUserProfile).not.toHaveBeenCalled();
+    expect(tap('ios', 'ShortsViewer', '').navigation.navigate)
+      .toHaveBeenCalledWith('LiveAttendeeProfile', { identifier: 'address' });
+  });
+
+  it('ignores a missing creator or a tap after the viewer lost focus', () => {
+    for (const result of [tap('ios', 'ShortsViewer', '', ''), tap('ios', 'ShortsViewer', 'creator', '', false)]) {
+      expect(result.navigation.navigate).not.toHaveBeenCalled();
+      expect(result.showUserProfile).not.toHaveBeenCalled();
+    }
+  });
+
+  it('keeps the profile sheet on Android and in the embedded Home feed', () => {
+    for (const result of [tap('android', 'ShortsViewer'), tap('ios', 'Home')]) {
+      expect(result.showUserProfile).toHaveBeenCalledWith('creator');
+      expect(result.navigation.navigate).not.toHaveBeenCalled();
+    }
   });
 });

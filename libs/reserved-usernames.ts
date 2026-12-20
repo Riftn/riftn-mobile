@@ -49,6 +49,7 @@ const ROUTE_SEGMENTS = [
 const RESERVED_VANITY_NAMES = [
   // "accounts" moved to ROUTE_SEGMENTS when the account marketplace shipped.
   "about", "account", "api", "billing", "contact", "dehub",
+  "grok",
   "help", "home", "login", "logout", "me", "moderator", "official",
   "register", "root", "security", "signin", "signup", "staff", "status",
   "support", "system", "team", "undefined", "null",

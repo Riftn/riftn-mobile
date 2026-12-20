@@ -11,7 +11,7 @@ import { useUser } from '../../context/AuthContext';
 import { getMyPosts } from '../../services/user.service';
 import { getUserReposts } from '../../services/repost.service';
 import ProfileEmptyState from './ProfileEmptyState';
-import ProfileGridTile, { gridTileKind } from './ProfileGridTile';
+import ProfileGridTile, { gridTileKind, type GridTileKind } from './ProfileGridTile';
 import { useNavigation } from '@react-navigation/native';
 import { ScreenNames } from '../../navigation/ScreenNames';
 import { seedPostDetail, warmRequest } from '../../libs/navPrefetch';
@@ -142,18 +142,19 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
   const postBg = useProfilePostBg();
   const { menu: postMenu, hold: holdTile } = useHeldPostMenu();
 
-  const openTile = useCallback((item: UnifiedFeedItem, _kind?: unknown, images?: string[]) => {
+  const openTile = useCallback((item: UnifiedFeedItem, kind: GridTileKind, images?: string[]) => {
     const tokenId = item.tokenId ?? item.id;
     if (tokenId == null) return;
     onBeforeNavigate?.();
     seedPostDetail(tokenId, item);
     warmRequest(`nft:${tokenId}`, () => getNFT(tokenId as any));
     const row = item as any;
-    // A past live (a replay) plays full screen in the live player, as an
-    // on-air live does, never on the post page.
-    if (isReplayRow(row)) {
+    // Viewers go directly to the room. Keep the owner's live management path.
+    const replay = isReplayRow(row);
+    if (replay || (row.postType === 'live' && !isOwnProfile)) {
       navigation.navigate(ScreenNames.LiveViewer, {
-        isLive: false,
+        isLive: !replay,
+        ...(images?.[0] ? { poster: images[0] } : {}),
         nft: item,
         streamId: row.stream?._id || row.stream?.id || row.streamId,
         tokenId,
@@ -161,9 +162,8 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
       return;
     }
     const origin = noteProfileFeedOpen(feedSource, tokenId);
-    // A live on air, or a post with nothing the reel can draw, opens its own
-    // page: the reel would show a black slide that looks like a dead tap.
-    if (!origin || !isReelSlide(row)) {
+    // The reel only shows a song's title. Its player lives on the post page.
+    if (kind === 'audio' || !origin || !isReelSlide(row)) {
       navigation.navigate(ScreenNames.FeedDetail, { postId: String(tokenId) });
       return;
     }
@@ -181,7 +181,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
       initialThumbnail: images?.[0],
       feedParams: { profileFeed: reelOrigin, fromId: String(tokenId), reel: true, reelBgId: row.isRepost ? undefined : postBgToken(postBg) },
     });
-  }, [navigation, onBeforeNavigate, feedSource, postBg]);
+  }, [navigation, onBeforeNavigate, feedSource, postBg, isOwnProfile]);
 
   const viewMode = useProfileViewMode();
   const isList = viewMode === 'list';

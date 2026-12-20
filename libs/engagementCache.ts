@@ -19,24 +19,10 @@ import {
  * feed lists over the same posts, so liking in "All" left "Video" showing the
  * old count.
  *
- * WHY THIS IS AN OVERLAY AND NOT A QUERY-CACHE PATCH
- * The web app also rewrites the react-query cache (patchFeedCaches). Porting
- * that here was evaluated and rejected — on this codebase it introduces four
- * regressions the web version does not have:
- *   1. `setQueryData` without `updatedAt` resets dataUpdatedAt, so every tap
- *      makes the feed query fresh for another staleTime. With
- *      refetchOnWindowFocus:false (config/queryClient.ts) an active user could
- *      postpone revalidation indefinitely.
- *   2. Not every surface carries every field. screens/SearchScreen.tsx's
- *      toFeedItem maps isLiked/isSaved but NOT reposts/quotes/isReposted, so a
- *      whole-snapshot write from a search result would stamp `reposts: 0` onto
- *      the home-feed copy of that post.
- *   3. Patched page-0 items get persisted to MMKV, so a wrong value outlives
- *      the process.
- *   4. It leaks across accounts, because nothing clears the feed query caches
- *      on sign-out.
- * The overlay alone fixes both symptoms above, and a patch that is only held in
- * memory can never poison the persisted cache.
+ * Pending votes stay in memory so a failed request cannot reach the saved
+ * feed. Once the server accepts a vote, cacheConfirmedReaction updates just
+ * the reaction fields on cached posts, preserving their freshness timestamps.
+ * Sign-out and profile changes clear both the overlay and the query cache.
  *
  * PATCHES ARE FIELD-SCOPED
  * Only the fields a handler actually touched are stored. Liking from a surface

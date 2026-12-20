@@ -61,7 +61,15 @@ const IOS_PAGE_OPEN_MS = 250;
 // the key is gone; they load like any other screen now.
 const getLiveProducerScreen = () => deferredScreen('LiveProducer', () => require("../screens/LiveProducerScreen").default);
 
-const getLiveViewerScreen = () => deferredScreen('LiveViewer', () => require("../screens/LiveViewerScreen").default);
+function LiveViewerShell({ route }: { route?: { params?: { poster?: string } } }) {
+  const LiveLoadingPoster = require("../components/LiveViewer/LiveLoadingPoster").default;
+  return (
+    <View className="flex-1 dark-surface bg-black">
+      <LiveLoadingPoster uri={route?.params?.poster} />
+    </View>
+  );
+}
+const getLiveViewerScreen = () => deferredScreen('LiveViewer', () => require("../screens/LiveViewerScreen").default, LiveViewerShell);
 
 // The mini app player and its developer mode are one deferred screen, so
 // storefrontRoute hands both routes the same wrapper: one web path for both.

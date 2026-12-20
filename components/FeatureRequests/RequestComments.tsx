@@ -582,6 +582,7 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
         controller={commentMenu}
         tokenId={`request:${featureId}`}
         keyboardInset="auto"
+        aboveTabBar
         onReply={handleReply}
         onEdit={handleStartEdit}
         onDelete={handleDelete}

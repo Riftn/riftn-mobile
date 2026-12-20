@@ -8,7 +8,7 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 jest.mock('react-native', () => ({
   Platform: { OS: 'android' },
-  Keyboard: { addListener: jest.fn() },
+  Keyboard: { addListener: jest.fn(), metrics: jest.fn() },
   Dimensions: { get: () => ({ width: 360, height: 800 }) },
   useWindowDimensions: () => ({ width: 360, height: 800 }),
   StyleSheet: { flatten: (style: any) => style },
@@ -112,6 +112,21 @@ describe('docked composer keyboard geometry', () => {
     (result.current.ref as any).current = { measureInWindow: (done: any) => done(0, 690, 360, 48) };
     act(() => listeners.keyboardWillShow({ endCoordinates: { screenY: 500, height: 300 } }));
     expect(result.current.lift).toBe(293);
+  });
+
+  it.each(['android', 'ios'] as const)('fits a composer mounted after the keyboard opened on %s', (os) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    jest.mocked(Keyboard.metrics).mockReturnValueOnce({ screenX: 0, screenY: 500, width: 360, height: 300 });
+    const { result } = renderHook(() => useComposerKeyboard(0, { gap: 0 }));
+    // The composer rests 26 points above the screen bottom.
+    (result.current.ref as any).current = {
+      measureInWindow: (done: any) => done(0, 726 - result.current.lift, 360, 48),
+    };
+    act(() => result.current.onLayout());
+    expect(result.current.lift).toBe(274);
+    // On iOS the composer may also have missed willHide during the transition.
+    act(() => listeners.keyboardDidHide());
+    expect(result.current).toMatchObject({ lift: 0, isVisible: false });
   });
 
   it('stays down when disabled', () => {

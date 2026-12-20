@@ -24,6 +24,7 @@ import {
   type PublicPlaylist,
 } from "../../services/bookmark.service";
 import { PaneAnimatedFlatList, PaneAnimatedScrollView } from "./profilePaneScroll";
+import ProfilePagingFooter from "./ProfilePagingFooter";
 import { ProfileHeaderBleed } from "./profileHeaderBleed";
 
 /**
@@ -363,7 +364,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
           </View>
         )}
         ListHeaderComponent={header}
-        contentContainerStyle={{ paddingHorizontal: 8, paddingTop: 8, paddingBottom: 80 }}
+        contentContainerStyle={{ paddingHorizontal: 8, paddingTop: 8 }}
         windowSize={7}
         maxToRenderPerBatch={4}
         initialNumToRender={4}
@@ -373,13 +374,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
         onViewableItemsChanged={onViewableItemsChanged}
         onEndReached={() => { if (page.hasNextPage && !page.isFetching) void page.fetchNextPage(); }}
         onEndReachedThreshold={0.6}
-        ListFooterComponent={
-          loadingMore ? (
-            <View style={{ alignItems: "center", paddingVertical: 16 }}>
-              <ActivityIndicator color="#fff" />
-            </View>
-          ) : null
-        }
+        ListFooterComponent={<ProfilePagingFooter loading={loadingMore} />}
         showsVerticalScrollIndicator={false}
       />
       {picker}

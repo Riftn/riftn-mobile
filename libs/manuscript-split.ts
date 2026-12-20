@@ -9,7 +9,7 @@ export interface LocalChapter { title: string; body: string; words: number }
 export interface LocalSplit { title: string; chapters: LocalChapter[]; words: number; images: number }
 
 const CHUNK_WORDS = 4000;
-const HEADING = /^(?:#{1,3}\s+(.+)|((?:(?:chapter|chap\.|part|book)\s+(?:\d+|[ivxlcdm]+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b|(?:prologue|epilogue|interlude|afterword|foreword|introduction)(?=$|[\s:.\-–—]))[^\n]{0,80}))$/i;
+const HEADING = /^(?:#{1,3}\s+(.+)|((?:(?:chapter|chap\.|part|book)\s+(?:\d+|[ivxlcdm]+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b|(?:prologue|epilogue|interlude|afterword|foreword|introduction)(?=$|[\s:.\-–—]))[^\n]{0,80}))$/i;
 
 const countWords = (text: string) => (text.match(/\S+/g) || []).length;
 

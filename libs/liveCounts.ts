@@ -18,18 +18,15 @@
  * layers on top of the item at read time, so a patch here can never fight it:
  * whatever the reader just tapped still wins on screen.
  *
- * The four objections recorded in engagementCache to patching the query cache
- * are objections to writing a WHOLE SNAPSHOT on a tap. None of them applies to
- * this: the rows come from a full /api/feed response so no surface can stamp a
- * zero onto a field it never loaded; only counts are written, never a viewer
- * flag, so nothing account-scoped reaches MMKV; and `updatedAt` is preserved so
- * a patch cannot postpone the next real revalidation.
+ * Background refreshes update only counts. The same traversal handles
+ * confirmed reactions, which can also change the viewer's flags. Both
+ * preserve updatedAt so they cannot postpone the next revalidation.
  *
  * Mirrors dehubweb's src/lib/live-counts.ts.
  */
 
 import type { InfiniteData, QueryClient } from "@tanstack/react-query";
-import { engagementGeneration, reconcileEngagement } from "./engagementCache";
+import { engagementGeneration, engagementKeyOf, reconcileEngagement, type EngagementFields } from "./engagementCache";
 import { afterListsQuiet } from "./scrollActivity";
 
 /** A raw /api/feed row, as cached in a feed page's `result`. */
@@ -115,6 +112,37 @@ export function mergeLiveCounts(
 
 function applyLiveCounts(queryClient: QueryClient, fresh: Map<string, RawFeedRow>) {
   reconcileEngagement([...fresh.values()]);
+  patchCachedRows(queryClient, item => patchCounts(item, fresh));
+}
+
+type ConfirmedReaction = Pick<EngagementFields,
+  "isLiked" | "isDisliked" | "myReaction" | "likeCount" | "dislikeCount" | "reactionCounts"
+>;
+
+/** Only a successful vote can change the snapshot restored on the next launch. */
+export function cacheConfirmedReaction(
+  queryClient: QueryClient,
+  key: string,
+  vote: ConfirmedReaction,
+  generation: number,
+): void {
+  if (!key || generation !== engagementGeneration()) return;
+  patchCachedRows(queryClient, item => {
+    if (engagementKeyOf(item) !== key) return item;
+    return {
+      ...item,
+      isLiked: vote.isLiked,
+      isDisliked: vote.isDisliked,
+      myReaction: vote.myReaction,
+      reactionCounts: vote.reactionCounts,
+      totalVotes: { ...item.totalVotes, for: vote.likeCount, against: vote.dislikeCount },
+      ...("likes" in item ? { likes: vote.likeCount } : {}),
+      ...("dislikes" in item ? { dislikes: vote.dislikeCount } : {}),
+    };
+  });
+}
+
+function patchCachedRows(queryClient: QueryClient, patch: (item: RawFeedRow) => RawFeedRow) {
   // One traversal covers every feed and boost, even on long-lived sessions
   // with thousands of unrelated cached queries.
   for (const query of queryClient.getQueryCache().getAll()) {
@@ -135,7 +163,7 @@ function applyLiveCounts(queryClient: QueryClient, fresh: Map<string, RawFeedRow
         let result: RawFeedRow[] | undefined;
         for (let j = 0; j < page.result.length; j++) {
           const item = page.result[j];
-          const next = patchCounts(item, fresh);
+          const next = patch(item);
           if (next === item) continue;
           result ??= page.result.slice();
           result[j] = next;
@@ -157,7 +185,7 @@ function applyLiveCounts(queryClient: QueryClient, fresh: Map<string, RawFeedRow
       const data = query.state.data as { result?: RawFeedRow } | undefined;
       const item = data?.result;
       if (!item || typeof item !== "object") continue;
-      const next = patchCounts(item, fresh);
+      const next = patch(item);
       if (next === item) continue;
       queryClient.setQueryData(query.queryKey, { ...data, result: next }, {
         updatedAt: query.state.dataUpdatedAt,

@@ -63,6 +63,11 @@ function save() {
   AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(sessions))).catch(() => undefined);
 }
 
+function usableSession(wallet: string): Session | null {
+  const session = sessions.get(wallet);
+  return session && session.expiresAt - 30_000 > Date.now() ? session : null;
+}
+
 function fresh(wallet: string): Session | null {
   const s = sessions.get(wallet);
   return s && s.expiresAt - REFRESH_MARGIN_MS > Date.now() ? s : null;
@@ -146,11 +151,16 @@ export async function retryWalletSession(wallet: string): Promise<UnsignedReason
   return lastFailure.get(w)?.reason ?? "mint_error";
 }
 
-/** Explicit signed-session access for first-frame WebSocket authentication. */
-export async function ensureWalletSession(wallet: string): Promise<Session | null> {
+/** Signed sessions for WebSocket authentication and call pushes. */
+export async function ensureWalletSession(wallet: string, options?: { preferCached?: boolean }): Promise<Session | null> {
   const w = wallet.toLowerCase();
   if (!/^0x[a-f0-9]{40}$/.test(w)) return null;
   await load();
+  // A ring push can use the same signed session as the insert while it refreshes.
+  if (options?.preferCached) {
+    const cached = usableSession(w);
+    if (cached) return cached;
+  }
   const session = await ensure(w, fetch);
   return session && session.expiresAt - 30000 > Date.now() ? session : null;
 }
@@ -204,8 +214,7 @@ export function createWalletSessionFetch(baseFetch: typeof fetch = fetch): typeo
     const wallet = headers.get("x-wallet-address")?.toLowerCase();
     if (!wallet || headers.has("x-wallet-session")) return baseFetch(input, init);
     await load();
-    const valid = sessions.get(wallet);
-    const usable = valid && valid.expiresAt - 30_000 > Date.now() ? valid : null;
+    const usable = usableSession(wallet);
     if (usable && !fresh(wallet)) void ensure(wallet, baseFetch);
     const session = usable ?? await ensure(wallet, baseFetch);
     if (!session) {

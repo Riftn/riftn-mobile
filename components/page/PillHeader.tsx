@@ -157,7 +157,9 @@ export default function PillHeader({
   const ink = theme === "immersive" && isLight ? "#161618" : "#FFFFFF";
   const softInk = media ? ink : skin ? skin.tabIcon : "#A1A1AA";
   const corner = media ? 0 : skin ? Number(skin.strip.borderRadius ?? FEED_PILL_RADIUS) : FEED_PILL_RADIUS;
-  const pageFill = media ? { backgroundColor: isLight ? "#FFFFFF" : theme === "scroller" ? "#000000" : "#0f0f0f" } : null;
+  // The light pass turns Scroller's page colour white and the title dark.
+  const scrollerFill = isLight && skin ? skin.page : "#000000";
+  const pageFill = media ? { backgroundColor: theme === "scroller" ? scrollerFill : isLight ? "#FFFFFF" : "#0f0f0f" } : null;
   // The open drawer reaches up behind the pill past its rounded bottom
   // corners, so its top corners hide under the pill's curve and the two meet
   // cleanly instead of leaving a notch at each corner.

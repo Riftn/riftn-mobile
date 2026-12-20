@@ -1130,7 +1130,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
                 accessibilityLabel={t("comments.tip")}
                 style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
               >
-                <TipGemIcon tipped={!!viewerTipped || tipBurst > 0} burstKey={tipBurst} size={COMMENT_ICON_SIZE.tip} color={ICON_MUTED} />
+                <TipGemIcon tipped={!!viewerTipped || tipBurst > 0} burstKey={tipBurst} counted={(tipTotal ?? 0) > 0} size={COMMENT_ICON_SIZE.tip} color={ICON_MUTED} />
                 {(tipTotal ?? 0) > 0 && (
                   <Text style={{ fontSize: 12, color: "#8B8D90" }}>
                     {formatTipTotal(tipTotal!)}

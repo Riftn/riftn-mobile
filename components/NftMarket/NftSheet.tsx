@@ -331,7 +331,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
         />
       ) : null}
 
-      {target && detail.data?.isDehub && edition.data?.nftOnly ? <CollectorPanel tokenId={target.tokenId} /> : null}
+      {target && detail.data?.isDehub && (edition.data?.nftOnly || edition.data?.madeInCreate) && edition.data?.creationKind !== "fraction" ? <CollectorPanel tokenId={target.tokenId} /> : null}
 
       {traits.length ? (
         <Panel>

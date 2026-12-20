@@ -1,4 +1,5 @@
-import { PROFILE_AVATAR_RADIUS, PROFILE_AVATAR_SIZE, PROFILE_COVER_HEIGHT, useProfileIdentityLayout } from '../Profile/useProfileCollapse';
+import { profileAvatarRadius } from "../../libs/avatar-shape";
+import { PROFILE_AVATAR_SIZE, PROFILE_COVER_HEIGHT, useProfileIdentityLayout } from '../Profile/useProfileCollapse';
 import { useTranslation as _useCopy } from 'react-i18next';
 import BadgeArtwork from "../common/BadgeArtwork";
 import React, { useCallback, useMemo, useRef } from "react";
@@ -177,10 +178,10 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
 }) => {
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
-  const { theme, isMinimal, skin, colors } = useAppTheme();
+  const { theme, themeChoice, isMinimal, skin, colors } = useAppTheme();
   const scroller = theme === "scroller";
   const media = scroller || theme === "immersive";
-  const faceRadius = media ? PROFILE_AVATAR_SIZE / 2 : PROFILE_AVATAR_RADIUS;
+  const faceRadius = profileAvatarRadius(themeChoice, PROFILE_AVATAR_SIZE);
   const [expanded, setExpanded] = React.useState(false);
   React.useEffect(() => setExpanded(false), [theme, address]);
   const colourful = useColourful();

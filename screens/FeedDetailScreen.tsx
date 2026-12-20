@@ -1,4 +1,5 @@
 import { MenuViewport } from "../components/Chat/MenuViewport";
+import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import SkeletonBlock from '../components/Feed/SkeletonBlock';
 import { useCoAuthorState } from "../libs/coAuthors";
 import { CoAuthorInviteCard } from "../components/common/CoAuthorSheet";
@@ -1403,6 +1404,8 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
     focusRelandRef.current = null;
   }, [commentMenu.menu]);
 
+  const commentScrollEvents = usePanelScrollEvents({ onScrollBeginDrag: handleFocusDrag }, screenFocused);
+
   const handleScrollToIndexFailed = useCallback(
     (info: { index: number; averageItemLength: number }) => {
       listRef.current?.scrollToOffset({
@@ -2066,7 +2069,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
         viewabilityConfig={viewabilityConfig}
         onViewableItemsChanged={onViewableItemsChanged}
         onScroll={handleListScroll}
-        onScrollBeginDrag={handleFocusDrag}
+        {...commentScrollEvents}
         // A tap (open replies, a like) is the reader taking over too.
         onTouchStart={handleFocusDrag}
         scrollEventThrottle={16}
@@ -2388,6 +2391,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
         controller={commentMenu}
         tokenId={tokenId}
         keyboardInset={inputLift}
+        aboveTabBar={bottomInset > 0}
         onReply={handleReplyPress}
         onEdit={handleStartEdit}
         onDelete={handleDeleteComment}

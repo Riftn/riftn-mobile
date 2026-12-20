@@ -67,14 +67,27 @@ export default function NearIntentBuy({ active = false, initialDhbAmount = 50000
   const [connectingSolana, setConnectingSolana] = useState(false);
   const amount = Number(amountText);
   const flow = useCryptoPurchase(cryptoPurchaseApi, wallet, amount, foreground && (active || focused), user?.solanaAddress);
-  const { purchase, quote, selected, busy } = flow;
+  const { purchase, selected, busy } = flow;
+  // Editing invalidates the quote. Keep its rate only for the local estimate.
+  const [payDraft, setPayDraft] = useState<{ text: string; rate: number } | null>(null);
+  const quote = payDraft ? null : flow.quote;
+  useEffect(() => {
+    setPayDraft(null);
+  }, [wallet, flow.assetId, flow.refund, purchase]);
   const picker = usePaymentPicker(flow.assets, wallet, user?.solanaAddress, foreground && (active || focused), loadPaymentBalances, flow.selectAsset);
   const direct = purchase ? purchase.route === 'direct' : selected?.route === 'direct';
-  const changeReceiveAmount = (value: string) => setAmountText(value.replace(/[^0-9]/g, ''));
+  const changeReceiveAmount = (value: string) => {
+    setPayDraft(null);
+    setAmountText(value.replace(/[^0-9]/g, ''));
+  };
   const changePayAmount = (value: string) => {
-    if (!quote || !/^(?:\d+\.?\d*|\.\d+)$/.test(value)) return;
-    const rate = Number(quote.estimatedTokensToReceive || amount) / Number(quote.amountInFormatted || 0);
-    if (rate > 0) setAmountText(String(Math.max(1, Math.floor(Number(value) * rate))));
+    if (!/^\d*\.?\d*$/.test(value)) return;
+    const rate = payDraft?.rate ?? (quote && Number(quote.estimatedTokensToReceive || amount) / Number(quote.amountInFormatted));
+    if (!rate || !Number.isFinite(rate) || rate <= 0) return;
+    setPayDraft({ text: value, rate });
+    setAgreed(false);
+    const tokens = Math.floor(Number(value) * rate);
+    setAmountText(Number(value) > 0 ? String(Math.max(1, tokens)) : '');
   };
   const sendPayment = async (receipt: Purchase) => {
     if (receipt.paymentChainId === 101) return sendSolanaPurchase(receipt);
@@ -125,7 +138,10 @@ export default function NearIntentBuy({ active = false, initialDhbAmount = 50000
   };
   const begin = async () => {
     picker.lockSelection();
-    if (!quote) return flow.price();
+    if (!quote) {
+      setPayDraft(null);
+      return flow.price();
+    }
     if (DHB_SALES_PAUSED) return;
     const saved = await flow.create();
     if (saved?.route === 'direct' && saved.amountInFormatted === quote.amountInFormatted) await flow.pay(saved, sendPayment);
@@ -178,7 +194,7 @@ export default function NearIntentBuy({ active = false, initialDhbAmount = 50000
       <Action label={t('nearBuy.startAnother')} onPress={() => { flow.setPurchase(null); setAgreed(false); }} />
     </View> : <>
       <Text className="text-theme-neutrals-400 text-xs mb-1">{t('nearBuy.dhbAmount')}</Text>
-      <TextInput value={amountText} onChangeText={(v) => setAmountText(sanitizeAmountInput(v))} editable={busy !== 'create'} keyboardType="decimal-pad" accessibilityLabel={t('nearBuy.dhbAmount')} className={field} />
+      <TextInput value={amountText} onChangeText={(v) => { setPayDraft(null); setAmountText(sanitizeAmountInput(v)); }} editable={busy !== 'create'} keyboardType="decimal-pad" accessibilityLabel={t('nearBuy.dhbAmount')} className={field} />
       <View className="flex-row flex-wrap gap-2 mb-3">{picker.currencies.map(symbol => <TouchableOpacity key={symbol} accessibilityRole="button" accessibilityState={{ selected: !picker.other && picker.currency === symbol }} disabled={!!busy} onPress={() => { picker.chooseCurrency(symbol); setAgreed(false); }} className={`rounded-xl px-3 py-2 ${!picker.other && picker.currency === symbol ? 'bg-white/20' : 'bg-theme-neutrals-900'}`}><Text className="text-white">{symbol}</Text></TouchableOpacity>)}</View>
       <Text className="text-theme-neutrals-400 text-xs mb-2">{t(picker.loading ? 'nearBuy.checkingBalances' : picker.hasFunds ? 'nearBuy.walletBalances' : 'nearBuy.noWalletFunds')}</Text>
       <Action label={t('nearBuy.otherCurrencies')} onPress={() => { picker.showOther(); setSearch.complete(search, ''); }} />
@@ -193,7 +209,7 @@ export default function NearIntentBuy({ active = false, initialDhbAmount = 50000
         {!direct && <><Text className="text-theme-neutrals-400 text-xs mb-1">{t('nearBuy.refundAddress', { chain: paymentChainName(selected.blockchain) })}</Text>
         <TextInput value={flow.refund} onChangeText={flow.setRefund} editable={busy !== 'create'} autoCapitalize="none" autoCorrect={false} placeholder={t('nearBuy.refundPlaceholder')} placeholderTextColor="#71717A" className={field} />
         <Text className="text-theme-neutrals-400 text-xs mb-2">{t('nearBuy.refundHint')}</Text></>}
-        <PaymentPair editable onPayChange={changePayAmount} onReceiveChange={changeReceiveAmount} payAmount={quote?.amountInFormatted} paySymbol={selected.symbol} payChain={selected.blockchain} receiveAmount={quote?.estimatedTokensToReceive || amount} />
+        <PaymentPair editable onPayChange={changePayAmount} onReceiveChange={changeReceiveAmount} payAmount={payDraft?.text ?? quote?.amountInFormatted} paySymbol={selected.symbol} payChain={selected.blockchain} receiveAmount={quote?.estimatedTokensToReceive || amount} />
         {quote && <View className="my-2"><Text className="text-theme-neutrals-400 text-xs">{t('nearBuy.gasReserve', { amount: (quote.gasReserveUsd || 0).toFixed(4) })}</Text>{estimate}</View>}
         {quote && <><TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} disabled={busy === 'create'} onPress={() => setAgreed(value => !value)} className="py-2"><Text className="text-white text-xs">{agreed ? '☑' : '☐'} {t('nearBuy.acceptTerms')}</Text></TouchableOpacity><Action label={t('nearBuy.terms')} onPress={() => openInApp(TERMS_OF_SERVICE_LINK)} /></>}
         {needsSolana && <Action label={t(connectingSolana ? 'nearBuy.loading' : 'nearBuy.connectSolana')} disabled={connectingSolana} onPress={connectSolana} />}

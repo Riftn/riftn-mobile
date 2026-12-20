@@ -83,6 +83,12 @@ function probeTurn(url: string): Promise<Mp4Turn | null> {
   return request;
 }
 
+/** Keep the long edge of a compact thumbnail within its original width budget. */
+export function compactCoverSize(ratio: number, maxEdge: number) {
+  const aspectRatio = Number.isFinite(ratio) && ratio > 0 ? ratio : 16 / 9;
+  return { width: maxEdge * Math.min(1, aspectRatio), aspectRatio };
+}
+
 /** Reuse the rotation probe for a visible replay cover before a player exists. */
 export async function replayDisplayAspect(url: string): Promise<number | null> {
   const track = await probeTurn(url);

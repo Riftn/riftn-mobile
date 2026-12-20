@@ -61,6 +61,20 @@ const result = await esbuild.build({
     {
       name: "dehubweb",
       setup(b) {
+        // Backport the Cosmic resize fix until the pinned web source includes it.
+        // Leave the other scenes on their shipped versions.
+        b.onLoad({ filter: /[/\\]NebulaBackground\.tsx$/ }, ({ path: file }) => {
+          const source = fs.readFileSync(file, "utf8");
+          const before = /handleResize\(\);(\s+)if \(prefersReducedMotion\)/;
+          if (source.includes("if (!renderer.getContext().isContextLost())")) return;
+          if (!before.test(source)) {
+            throw new Error("Review the Cosmic resize backport against the new web source");
+          }
+          return {
+            loader: "tsx",
+            contents: source.replace(before, "handleResize();$1if (!renderer.getContext().isContextLost())"),
+          };
+        });
         b.onResolve({ filter: /^(@\/|react-router-dom$)/ }, (a) => {
           if (STUBS[a.path]) return { path: path.join(here, STUBS[a.path]) };
           if (a.path.startsWith("@/assets/easter-eggs/")) return { path: path.join(here, "stubs/pixel.png") };

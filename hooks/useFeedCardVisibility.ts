@@ -52,11 +52,8 @@ export function useFeedCardVisibility(keyExtractor?: KeyExtractor, store?: FeedV
 
   const viewabilityConfig = useRef({
     itemVisiblePercentThreshold: 50,
-    // Was 0, so a fling fired this callback — and the two setStates below, and
-    // the list re-render they cause — on essentially every frame it crossed a
-    // row boundary. 150ms matches the Home feed and means only rows the user
-    // actually dwelled on move the visibility set.
-    minimumViewTime: 150,
+    // Match Home's dwell time before updating cards that pass through a fling.
+    minimumViewTime: 250,
   }).current;
 
   const onViewableItemsChanged = useRef(

@@ -5,6 +5,34 @@ import { setFeedScrolling, __resetScrollActivityForTests } from '../../libs/scro
 afterEach(__resetScrollActivityForTests);
 
 describe('feed frame stability', () => {
+  it('holds a replay through a late recording measurement, then uses it on remount', () => {
+    const key = 'replay:measured-on-stop';
+    const view = renderHook<number, { measured: number | null }>(({ measured }) =>
+      useFeedFrameAspect(key, measured ?? 16 / 9, true, true, measured, true),
+    { initialProps: { measured: null } });
+    act(() => setFeedScrolling(true));
+    act(() => setFeedScrolling(false));
+    view.rerender({ measured: 9 / 16 });
+    expect(view.result.current).toBe(16 / 9);
+    view.unmount();
+    act(() => setFeedScrolling(true));
+    const next = renderHook(() => useFeedFrameAspect(key, 9 / 16, true, true, 9 / 16, true));
+    expect(next.result.current).toBe(9 / 16);
+    act(() => setFeedScrolling(false));
+  });
+
+  it('pins a replay first mounted in motion without carrying its size to the next post', () => {
+    act(() => setFeedScrolling(true));
+    const view = renderHook<number, { key: string; ratio: number }>(({ key, ratio }) =>
+      useFeedFrameAspect(key, ratio, true, true, ratio, true),
+    { initialProps: { key: 'replay:gliding', ratio: 1 } });
+    view.rerender({ key: 'replay:gliding', ratio: 9 / 16 });
+    act(() => setFeedScrolling(false));
+    expect(view.result.current).toBe(1);
+    view.rerender({ key: 'replay:another', ratio: 9 / 16 });
+    expect(view.result.current).toBe(9 / 16);
+  });
+
   it('corrects a visible video fallback after dimensions arrive and the fling settles', () => {
     const view = renderHook<number, { measured: number | null }>(({ measured }) =>
       useFeedFrameAspect('resolved-native-portrait', measured ?? 16 / 9, true, true, measured), {

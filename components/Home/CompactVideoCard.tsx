@@ -2,6 +2,9 @@ import { TokenWord } from "../common/TokenAmount";
 import { ppvTokenLabel } from '../../libs/token-label';
 import { LiveDot } from "../common/LiveDot";
 import { isStreamLive } from "../../libs/live-status";
+import { extractReplayUrl } from "../../libs/live-replay";
+import { compactCoverSize, replayDisplayAspect } from "../../libs/video-display-aspect";
+import { knownVideoAspect, rememberVideoAspect, useMediaAspect } from "../../hooks/useMediaAspect";
 import { useCommentCount } from '../../libs/comment-count-store';
 import { useTranslation as _useCopy } from 'react-i18next';
 import BadgeArtwork from "../common/BadgeArtwork";
@@ -49,7 +52,7 @@ const tallStyles = StyleSheet.create({
   markThree: { fontSize: 12 },
   menuThree: { top: 4, right: 2 },
 });
-/** Matches the thumbnail's own box below (`width: 150`). */
+/** Maximum edge of a compact thumbnail, in points. */
 const COMPACT_THUMB_PT = 150;
 
 /** A tall tile is about half the screen wide; ask for a sharp picture at that size. */
@@ -57,6 +60,7 @@ const TALL_THUMB_PT = 220;
 
 interface CompactVideoCardProps {
   nft: any;
+  visibleLiveRow?: boolean;
   grid?: boolean;
   /**
    * Profile Videos gallery: tall 9:16 tiles, two across, views bottom-left,
@@ -73,6 +77,7 @@ interface CompactVideoCardProps {
 
 const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
   nft,
+  visibleLiveRow,
   grid = false,
   tall = false,
   tallColumns = 2,
@@ -212,6 +217,28 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
   const hasThumbnail =
     typeof thumbnail === "string" && thumbnail.trim().length > 0;
   const accessInfo = useStreamAccessInfo(nft);
+  const liveRow = visibleLiveRow !== undefined;
+  const replay = liveRow && !isStreamLive(stream) ? extractReplayUrl(stream) : undefined;
+  const [measured, setMeasured] = React.useState<{ url: string; ratio: number }>();
+  const known = replay && measured?.url === replay ? measured.ratio : knownVideoAspect(replay);
+  const posterAspect = useMediaAspect(visibleLiveRow && !known ? thumbnail : undefined, replay ?? thumbnail);
+  const gate = accessInfo?.streamStatus;
+  const canMeasure = visibleLiveRow && !known && hasThumbnail && gate &&
+    !gate.isLockedWithPPV && !gate.isLockedWithLockContent && !gate.isLockedWithSubscription;
+  React.useEffect(() => {
+    if (!replay || !canMeasure) return;
+    let active = true;
+    // Skip rows passing through a fling and share the feed player's header probe.
+    const timer = setTimeout(() => {
+      void replayDisplayAspect(replay).then(ratio => {
+        if (!active || ratio == null) return;
+        rememberVideoAspect(replay, ratio);
+        setMeasured({ url: replay, ratio });
+      });
+    }, 100);
+    return () => { active = false; clearTimeout(timer); };
+  }, [replay, canMeasure]);
+  const coverSize = compactCoverSize(liveRow ? known ?? posterAspect : 16 / 9, COMPACT_THUMB_PT);
   useWarmVideoViewer(!isLive && canOpenPostVideoViewer(nft));
   const handlePressVideo = useCallback(() => {
     if (tokenId == null) return;
@@ -231,6 +258,7 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
           nft,
           accessInfo,
           streamId: (nft as any)?.stream?._id || (nft as any)?.stream?.id || nft?._id,
+          ...(thumbnail ? { poster: thumbnail } : {}),
           tokenId,
         });
       } else {
@@ -246,8 +274,8 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
     <View
       className="rounded-xl overflow-hidden bg-theme-neutrals-800 justify-center items-center"
       style={grid ? { width: "100%", aspectRatio: 3 / 4 } : isMinimal
-        ? { width: 150, aspectRatio: 16 / 9, backgroundColor: "rgba(255,255,255,0.04)" }
-        : { width: 150, aspectRatio: 16 / 9 }}
+        ? { ...coverSize, backgroundColor: "rgba(255,255,255,0.04)" }
+        : coverSize}
     >
       {hasThumbnail ? (
         <SmartImage

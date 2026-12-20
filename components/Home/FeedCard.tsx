@@ -147,6 +147,7 @@ import { resolveViewCount } from "../../libs/numbers.util";
 import { seedViewerStats } from "../../libs/viewers.util";
 import { LyricSongs } from "./LyricSongs";
 import { ScreenNames } from "../../navigation/ScreenNames";
+import { closeProfileSheetForLink } from "../../libs/deeplink.events";
 import { preparePostMediaNavigation } from "../../libs/post-media-session";
 import { useUser, useAuthActions, useAuthState } from "../../context/AuthContext";
 import { useEngagementWeight } from "../../hooks/useEngagementWeight";
@@ -172,7 +173,9 @@ import {
   useTrackPostLinkCopy,
 } from "../../libs/link-copy-count";
 import { sharePostAsImage } from "../../libs/shareImage";
+import { cacheConfirmedReaction } from "../../libs/liveCounts";
 import {
+  engagementGeneration,
   applyEngagement,
   revertEngagement,
   engagementKeyOf,
@@ -197,7 +200,7 @@ import { toggleRepost } from "../../services/repost.service";
 import { WEBSITE_LINK } from "../../config";
 import { ShareLinks } from "../../navigation/linking.config";
 import env from "../../config/env";
-import type { UnifiedFeedItem } from "../../services/feed.unified.service";
+import { audioPostSource, isAudioPostItem, type UnifiedFeedItem } from "../../services/feed.unified.service";
 import type { AIPostContext } from "../../services/ai.service";
 import HoldGateSheet from "../common/HoldGateSheet";
 import { hideDislikedPost, restoreDislikedPost } from "../../libs/disliked-posts-store";
@@ -300,10 +303,12 @@ const voteLocked = (key: string) => {
 export function resolveContentType(item: UnifiedFeedItem): PostContentType {
   if (item.postType === "live") return "live";
   if (item.postType === "short") return "short";
-  if (item.postType === "feed-audio") return "audio";
+  if (isAudioPostItem(item)) return "audio";
   const hasVideo = !!(
     (item as any).videoDuration ||
     item.postType === "video" ||
+    // As in the profile reel, a typeless video can also have a cover image.
+    (!item.postType && (item.videoUrl || (item as any).videoExt)) ||
     (item as any).streamKey
   );
   if (hasVideo) return "video";
@@ -662,6 +667,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // Moves the moment this phone sends a tip, not on the next feed fetch.
   const totalTips = useSentTipTotal(tokenId, (item as any).totalTips || (item as any).tips || 0);
   const isAudioPost = contentType === "audio";
+  const audioSource = audioPostSource(item);
   const isVideo = contentType === "video" || contentType === "short";
   const isShort = contentType === "short";
 
@@ -909,13 +915,13 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     if (url === replayKey) rememberVideoAspect(url, ratio);
     setStreamSize(previous => previous?.url === url && previous.ratio === ratio ? previous : { url, ratio });
   }, [replayKey]);
-  // A wide cover is only an estimate. Let the player correct it after a fling,
-  // keeping live and recorded dimensions separate when the broadcast ends.
+  // Cache the real recording shape for reuse without resizing a replay
+  // under the reader. A broadcast can still rotate while it is on air.
   const streamRatio = streamSize && streamSize.url === livePlayableUrl
     ? streamSize.ratio : replayKey ? knownVideoAspect(replayKey) : null;
   const measuredStreamAspect = streamRatio == null ? null : clampAspect(streamRatio, THIN_MIN_RATIO);
   const streamAspect = useFeedFrameAspect(`${replayKey ? "replay" : "live"}:${tokenId ?? livePlayableUrl}`,
-    measuredStreamAspect ?? posterAspect, isVisible, !!livePlayableUrl && !fullContent && !immersive, measuredStreamAspect);
+    measuredStreamAspect ?? posterAspect, isVisible, !!livePlayableUrl && !fullContent && !immersive, measuredStreamAspect, !!replayKey);
 
   // --- Live stats ---
   // An audience, not a view count, and the two stream fields mean the opposite
@@ -1225,7 +1231,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       return;
     }
     if (postVideoUrl) preparePostMediaNavigation(postVideoUrl);
-    if (item.audioUrl) preparePostMediaNavigation(getAudioUrl(item.audioUrl));
+    if (audioSource) preparePostMediaNavigation(getAudioUrl(audioSource));
     if (soundtrack?.url) preparePostMediaNavigation(soundtrack.url);
     onBeforeNavigate?.();
     hideUserProfile();
@@ -1243,7 +1249,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       navigation.navigate(ScreenNames.FeedDetail, { postId: String(tokenId) });
     }
   }, [
-    disablePress, isLive, isVideo, videoViewerReady, handleVideoViewerPress, openLive, item, tokenId, postVideoUrl,
+    disablePress, isLive, isVideo, videoViewerReady, handleVideoViewerPress, openLive, item, tokenId, postVideoUrl, audioSource,
     navigation, hideUserProfile, onBeforeNavigate, soundtrack, scrubBoundary.claimed, profileFeed,
   ]);
 
@@ -1315,6 +1321,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     translateImage(imageUrl);
   }, [galleryImages, translateImage, setShowImgTranslationSheet]);
 
+  const queryClient = useQueryClient();
+
   /**
    * Cast, switch or toggle off a reaction.
    *
@@ -1351,6 +1359,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       if (voteLocked(engagementKey)) return;
       const lockedAt = Date.now();
       votesInFlight.set(engagementKey, lockedAt);
+      const generation = engagementGeneration();
       const wasLiked = liked;
       const wasDisliked = disliked;
       const wasLikeCount = likeCount;
@@ -1398,6 +1407,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       else if (wasNegative && !nextNegative) restoreDislikedPost(tokenId);
 
       const rollback = (error?: unknown) => {
+        if (generation !== engagementGeneration() || votesInFlight.get(engagementKey) !== lockedAt) return;
         // Session invalidation already cleared account-specific overlays.
         // Restoring the old vote here would paint the signed-out feed with it.
         if (error instanceof SessionExpiredError) return;
@@ -1430,6 +1440,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         // (libs/api.client.ts only throws on !response.ok), so `.catch` alone
         // would record a failed vote as successful and then share it.
         .then((res: any) => {
+          if (generation !== engagementGeneration() || votesInFlight.get(engagementKey) !== lockedAt) return;
           if (isFailedResponse(res)) {
             rollback(res);
             return;
@@ -1447,8 +1458,10 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           // optimistic guess would leave the heart lying until a refetch.
           const truth = settledReaction(res, reaction);
           const target = truth === undefined ? next : truth;
+          const confirmed = countsAt(applied, target);
+          cacheConfirmedReaction(queryClient, engagementKey, confirmed, generation);
           if (applied !== voteWeight || target !== next) {
-            applyEngagement(engagementKey, countsAt(applied, target));
+            applyEngagement(engagementKey, confirmed);
             if (target !== next) {
               const targetNegative = target ? !isPositiveReaction(target) : false;
               if (targetNegative && !nextNegative) hideDislikedPost(tokenId);
@@ -1462,7 +1475,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           if (votesInFlight.get(engagementKey) === lockedAt) votesInFlight.delete(engagementKey);
         });
     });
-  }, [tokenId, liked, disliked, likeCount, dislikeCount, myReaction, reactionCounts, engagementKey, userAddress, requireAuth, voteWeight, isCurrentlyLive, liveReactionStreamId, isReactionSocketConnected, emitLiveReaction, setSelfLiveReaction]);
+  }, [queryClient, tokenId, liked, disliked, likeCount, dislikeCount, myReaction, reactionCounts, engagementKey, userAddress, requireAuth, voteWeight, isCurrentlyLive, liveReactionStreamId, isReactionSocketConnected, emitLiveReaction, setSelfLiveReaction]);
 
   /**
    * Tapping a thumb casts whichever reaction it is WEARING: a card leading with
@@ -1594,7 +1607,6 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   }, [tokenId, onCommentPressProp, isLive, handleCardPress, setShowComments, splitComments, feedSplit]);
 
   // The sheet opens on release; its reads can start on touch-down.
-  const queryClient = useQueryClient();
   const handleCommentPressIn = useCallback(() => {
     if (onCommentPressProp || isLive || tokenId == null) return;
     warmCommentThread(queryClient, tokenId, userAddress || undefined);
@@ -1709,6 +1721,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     // and only the extra reads (holders, sales, stats) fill in after.
     seedPostDetail(tokenId, item);
     warmRequest(`info:${tokenId}`, () => getNFT(tokenId));
+    closeProfileSheetForLink();
     navigation.navigate(ScreenNames.PostInfo, { tokenId: String(tokenId) });
   }, [navigation, tokenId, item]);
 
@@ -2454,14 +2467,14 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       case "audio": {
         const audio = (
           <FeedAudioContent gated={isActuallyGated} cover={bleed(renderImageContent())}>
-            {tokenId != null && !!item.audioUrl && (
+            {tokenId != null && !!audioSource && (
               // Keyed on the post: a fresh player per post rather than a
               // reset of its progress, duration, style, mute, lock-screen
               // claim, pending seek and recorded listen one by one.
               <AudioPostPlayer
                 requiresAccess={!!isPayPerView || isLocked || !!(item as any).plansDetails?.length || item.visibility === "followers" || item.visibility === "direct"}
                 key={postKey}
-                audioUrl={getAudioUrl(item.audioUrl!)}
+                audioUrl={getAudioUrl(audioSource)}
                 duration={item.audioDuration || 0}
                 tokenId={tokenId}
                 isVisible={isVisible}

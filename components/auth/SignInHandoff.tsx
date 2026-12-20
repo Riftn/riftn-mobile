@@ -1,7 +1,7 @@
 /**
  * The beat between logging in and the logged-in app: the Rift.
  *
- * `SignInWaitVeil` dims the sign-in screen while it waits, and in the middle a
+ * `SignInWaitVeil` covers the sign-in screen while it waits, and in the middle a
  * slit of light in the shape of the Riftn mark's middle stroke breathes while
  * specks drift into it. No words. If the account lands while the veil is still
  * up, the rift tears open into its picture right there.
@@ -20,9 +20,10 @@
  * Only what plays and how the picture comes in change; the picture and its
  * flight home are shared.
  */
-import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
+import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Defs, Ellipse, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 import { useAuthState, useUser } from '../../context/AuthContext';
 import { useAppTheme } from '../../context/ThemeContext';
@@ -98,11 +99,8 @@ const NO_PICTURE_WAIT_MS = 1500;
 const ACCOUNT_MAX_AGE_MS = 15_000;
 /** A wait that ended this long ago without an account was not a log-in. */
 const WAIT_GRACE_MS = 1200;
-/** The veil behind the rift: the sign-in page dims to near black. */
-const VEIL = 'rgba(6,7,9,0.92)';
-/** Light themes: the sign-in page is light, so a near-black veil read as a dark wave sweeping over it. They get a pale veil and no rift. */
-const LIGHT_VEIL = 'rgba(247,248,250,0.96)';
-const VEIL_IN_MS = 220;
+/** Opaque through the reveal and hold. Only the flight or a cancelled wait clears it. */
+const VEIL = '#000000';
 const VEIL_OUT_MS = 260;
 /** The spin's ease, cubic-bezier(0.12, 0.7, 0.3, 1), as points (native-driven interpolation takes no easing). */
 const SPIN_EASE = Easing.bezier(0.12, 0.7, 0.3, 1);
@@ -155,7 +153,7 @@ function useArriving(): ArrivingAccount | null {
 
 const styles = StyleSheet.create({
   veilHost: { ...StyleSheet.absoluteFillObject, zIndex: 20 },
-  veil: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(6,7,9,0.86)' },
+  veil: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: VEIL },
   stage: { width: 0, height: 0, alignItems: 'center', justifyContent: 'center' },
   abs: { position: 'absolute' },
   frame: { position: 'absolute', width: FRAME, height: FRAME, alignItems: 'center', justifyContent: 'center' },
@@ -494,15 +492,27 @@ function openWhenReady(picture: string | null, notBefore: number, open: () => vo
  * here, and the root carries on from wherever the spin had got to.
  */
 export const SignInWaitVeil: React.FC<{ label?: string; atRoot?: boolean }> = ({ label, atRoot }) => {
-  useEffect(() => {
-    if (!atRoot) return;
+  const quiet = useReducedMotion();
+  useLayoutEffect(() => {
+    if (!atRoot || quiet) return;
     noteSignInWaiting();
     setRootSignInWait(true);
     return () => {
       noteSignInWaiting();
       setRootSignInWait(false);
     };
-  }, [atRoot]);
+  }, [atRoot, quiet]);
+  // Keep the wait local when there is no animated arrival to carry across screens.
+  if (quiet) {
+    return (
+      <View className="dark-surface" style={styles.veilHost}>
+        <View style={styles.veil}
+          accessible accessibilityRole="progressbar" accessibilityLabel={label} testID="signin-wait-veil">
+          <Text style={{ color: '#ffffff', fontWeight: '600' }}>{label}</Text>
+        </View>
+      </View>
+    );
+  }
   if (atRoot) {
     return (
       <View
@@ -518,8 +528,6 @@ export const SignInWaitVeil: React.FC<{ label?: string; atRoot?: boolean }> = ({
 };
 
 const SheetWaitVeil: React.FC<{ label?: string }> = ({ label }) => {
-  const { isLight } = useAppTheme();
-  const fade = useRef(new Animated.Value(0)).current;
   const look = useArrivalLook();
   const arriving = useArriving();
   const [opened, setOpened] = useState(false);
@@ -530,12 +538,11 @@ const SheetWaitVeil: React.FC<{ label?: string }> = ({ label }) => {
     noteSignInWaitStarted();
     noteSignInWaiting();
     const tick = setInterval(noteSignInWaiting, 250);
-    Animated.timing(fade, { toValue: 1, duration: VEIL_IN_MS, useNativeDriver: true }).start();
     return () => {
       clearInterval(tick);
       noteSignInWaiting();
     };
-  }, [fade]);
+  }, []);
 
   // The account landed while the veil is still up: open here, on the picture
   // or after the cap.
@@ -566,18 +573,18 @@ const SheetWaitVeil: React.FC<{ label?: string }> = ({ label }) => {
     // dark-surface: the sign-in screen is dark on every theme, so System Light
     // must not flip these greys.
     <View className="dark-surface" style={styles.veilHost}>
-      <Animated.View
-        style={[styles.veil, { opacity: fade }, isLight && { backgroundColor: LIGHT_VEIL }]}
+      <View
+        style={styles.veil}
         accessible
         accessibilityRole="progressbar"
         accessibilityLabel={label}
         testID="signin-wait-veil"
       >
-        {!isLight && <ArrivalMarks look={look} picture={picture} name={arriving?.name || ''} opened={opened} />}
-        {!isLight && nameOn && arriving?.name ? (
+        <ArrivalMarks look={look} picture={picture} name={arriving?.name || ''} opened={opened} />
+        {nameOn && arriving?.name ? (
           <ArrivalName name={arriving.name} badge={arriving.badge} color="#ffffff" style={{ top: '50%', marginTop: FRAME / 2 + 12 }} />
         ) : null}
-      </Animated.View>
+      </View>
     </View>
   );
 };
@@ -603,7 +610,7 @@ type Session = {
  * swapping in under it is never seen; it clears as the picture flies.
  */
 export const SignInArrival: React.FC = () => {
-  const { isLight } = useAppTheme();
+  const quiet = useReducedMotion();
   const { isSignedIn, needsUsername } = useAuthState();
   const user = useUser();
   const { width, height } = useWindowDimensions();
@@ -617,7 +624,7 @@ export const SignInArrival: React.FC = () => {
   const wasIn = useRef(isSignedIn && !needsUsername);
   const address = String(user?.address || (user as any)?.walletAddress || '').toLowerCase();
   const wasAddress = useRef(address);
-  const veil = useRef(new Animated.Value(0)).current;
+  const veil = useRef(new Animated.Value(1)).current;
   const opacity = useRef(new Animated.Value(1)).current;
   const nameOpacity = useRef(new Animated.Value(0)).current;
   const move = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
@@ -630,7 +637,7 @@ export const SignInArrival: React.FC = () => {
   // Never leave the page's own picture hidden.
   useEffect(() => () => setOwnAvatarHidden(false), []);
 
-  const begin = (s: Session, veilUp: boolean) => {
+  const begin = (s: Session) => {
     veil.stopAnimation();
     opacity.setValue(1);
     // Under a sheet the name is already showing: keep it, no fade.
@@ -640,8 +647,7 @@ export const SignInArrival: React.FC = () => {
     landIn.setValue(0);
     setLanding(null);
     setOwnAvatarHidden(false);
-    veil.setValue(veilUp ? 1 : 0);
-    if (!veilUp) Animated.timing(veil, { toValue: 1, duration: VEIL_IN_MS, useNativeDriver: true }).start();
+    veil.setValue(1);
     setOpened(s.instant);
     setSession(s);
   };
@@ -650,20 +656,27 @@ export const SignInArrival: React.FC = () => {
   // is already there the moment the sheet goes.
   const sheetOpen = useSyncExternalStore(subscribeSheetOpen, readSheetOpen);
   useEffect(() => {
-    if (!sheetOpen || !veilOpenedAt || !signInWasWaiting(SHEET_GRACE_MS) || sessionRef.current) return;
-    begin({ at: Date.now(), introElapsed: 0, taken: null, takenAt: 0, instant: true, skipIntro: true, fromSheet: true }, true);
+    if (!quiet || !sessionRef.current) return;
+    setOwnAvatarHidden(false);
+    setSession(null);
+    setOpened(false);
+    setLanding(null);
+  }, [quiet]);
+  useLayoutEffect(() => {
+    if (quiet || !sheetOpen || !veilOpenedAt || !signInWasWaiting(SHEET_GRACE_MS) || sessionRef.current) return;
+    begin({ at: Date.now(), introElapsed: 0, taken: null, takenAt: 0, instant: true, skipIntro: true, fromSheet: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sheetOpen]);
 
   // The sign-in page is waiting: the veil and the spin, from here.
-  useEffect(() => {
-    if (!rootWait || sessionRef.current) return;
-    begin({ at: Date.now(), introElapsed: 0, taken: null, takenAt: 0, instant: false, skipIntro: false }, false);
+  useLayoutEffect(() => {
+    if (quiet || !rootWait || sessionRef.current) return;
+    begin({ at: Date.now(), introElapsed: 0, taken: null, takenAt: 0, instant: false, skipIntro: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rootWait]);
 
   const signedIn = isSignedIn && !needsUsername;
-  useEffect(() => {
+  useLayoutEffect(() => {
     // A log-in, or a switch to another account (Add profile) while signed in.
     const switched = signedIn && wasIn.current && !!address && !!wasAddress.current && address !== wasAddress.current;
     const arrived = (signedIn && !wasIn.current) || switched;
@@ -673,7 +686,7 @@ export const SignInArrival: React.FC = () => {
     // Only a log-in: the account was noted by the log-in itself. A session
     // restored at launch, or a new account finishing its sign-up, has none.
     const account = takeArrivingAccount(ACCOUNT_MAX_AGE_MS);
-    if (!account) return;
+    if (!account || quiet) return;
     noteArrivalPlaying(6000);
     const current = sessionRef.current;
     if (current && !current.taken) {
@@ -682,10 +695,8 @@ export const SignInArrival: React.FC = () => {
       veil.stopAnimation();
       opacity.stopAnimation();
       setSession({ ...current, taken: account, takenAt: Date.now() });
-      Animated.parallel([
-        Animated.timing(veil, { toValue: 1, duration: 120, useNativeDriver: true }),
-        Animated.timing(opacity, { toValue: 1, duration: 120, useNativeDriver: true }),
-      ]).start();
+      veil.setValue(1);
+      opacity.setValue(1);
       return;
     }
     const veilWasUp = signInWasWaiting(1500);
@@ -694,7 +705,7 @@ export const SignInArrival: React.FC = () => {
     begin({
       at: Date.now(), introElapsed, taken: account, takenAt: Date.now(), instant,
       skipIntro: veilWasUp && introElapsed >= ARRIVAL_INTRO_MS[look],
-    }, veilWasUp);
+    });
     // `user` and `look` are read, not followed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signedIn, address]);
@@ -772,10 +783,13 @@ export const SignInArrival: React.FC = () => {
       const [to, from] = await Promise.all([measureOwnAvatar({ width, height }), measureInWindowSoon(frameRef.current)]);
       if (cancelled) return;
       Animated.timing(nameOpacity, { toValue: 0, duration: 140, useNativeDriver: true }).start();
-      Animated.timing(veil, { toValue: 0, duration: VEIL_OUT_MS, useNativeDriver: true }).start();
-      if (!to) {
+      const uncover = Animated.timing(veil, {
+        toValue: 0, duration: VEIL_OUT_MS, easing: Easing.out(Easing.quad), useNativeDriver: true,
+      });
+      if (!to || to.width <= 0) {
         setOwnAvatarHidden(false);
         Animated.parallel([
+          uncover,
           Animated.timing(opacity, { toValue: 0, duration: 240, useNativeDriver: true }),
           Animated.timing(scale, { toValue: 0.92, duration: 240, useNativeDriver: true }),
         ]).start(end);
@@ -788,7 +802,9 @@ export const SignInArrival: React.FC = () => {
       const k = to.width / FRAME;
       if (picture) setLanding({ radius: to.radius / k });
       const ease = Easing.bezier(0.2, 0.8, 0.2, 1);
+      // Start the backdrop fade and the avatar flight in the same native batch.
       Animated.parallel([
+        uncover,
         Animated.timing(move, {
           toValue: { x: to.x + to.width / 2 - fromX, y: to.y + to.height / 2 - fromY },
           duration: FLY_MS, easing: ease, useNativeDriver: true,
@@ -807,11 +823,11 @@ export const SignInArrival: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session?.taken, session?.at, opened, width, height]);
 
-  if (!session) return null;
+  if (quiet || !session) return null;
   return (
     <View className="dark-surface" style={styles.arrival} pointerEvents="none" testID="signin-arrival">
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: isLight ? LIGHT_VEIL : VEIL, opacity: veil }]} />
-      {!isLight && <Animated.View ref={frameRef} collapsable={false} style={[styles.frame, { opacity, transform: [...move.getTranslateTransform(), { scale }] }]}>
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: VEIL, opacity: veil }]} />
+      <Animated.View ref={frameRef} collapsable={false} style={[styles.frame, { opacity, transform: [...move.getTranslateTransform(), { scale }] }]}>
         <Animated.View style={[styles.frame, { opacity: marksOut }]}>
         <ArrivalMarks
           key={session.at}
@@ -840,8 +856,8 @@ export const SignInArrival: React.FC = () => {
             />
           </Animated.View>
         ) : null}
-      </Animated.View>}
-      {!isLight && name && opened ? (
+      </Animated.View>
+      {name && opened ? (
         // White on the veil, which is up for as long as the name shows.
         <ArrivalName name={name} badge={badge} color="#ffffff" style={{ opacity: nameOpacity, top: height / 2 + FRAME / 2 + 12 }} />
       ) : null}
