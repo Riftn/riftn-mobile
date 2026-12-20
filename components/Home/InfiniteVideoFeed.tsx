@@ -430,7 +430,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // Created dark when this list mounts as a hidden pager page (the warm-up
   // mounts five of them), so a row never sees a true it has to take back.
   const visibilityStore = useMemo(
-    () => createFeedVisibilityStore(active),
+    () => createFeedVisibilityStore(active, Platform.OS === "android"),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );

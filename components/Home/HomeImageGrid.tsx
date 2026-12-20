@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import {
   View,
   FlatList,
+  Platform,
   TouchableOpacity,
   useWindowDimensions,
   StyleSheet,
@@ -127,7 +128,9 @@ const GridItem = memo<GridItemProps>(({ item, index, size, onPress, animate }) =
   const hasMultiple = (item.imageUrls?.length ?? 0) > 1;
   const handlePress = useCallback(() => onPress(index), [onPress, index]);
   const { isMinimal } = useAppTheme();
-  const settled = useSettledAutoplay(animate, imageUri ?? undefined, 400);
+  const [animatedUri, setAnimatedUri] = useState<string | null>(null);
+  const android = Platform.OS === "android";
+  const settled = useSettledAutoplay(animate && (!android || animatedUri === imageUri), imageUri ?? undefined, 400, android);
 
   if (!imageUri) return <View style={[styles.tile, { width: size, height: size, backgroundColor: isMinimal ? MINIMAL_PLACEHOLDER_BG : "#262626" }]} />;
 
@@ -151,7 +154,8 @@ const GridItem = memo<GridItemProps>(({ item, index, size, onPress, animate }) =
         // Glide bounds its memory cache; keep recently decoded thumbnails so
         // reversing a scroll does not decode them again from disk.
         cachePolicy="memory-disk"
-        transition={150}
+        transition={android ? 0 : 150}
+        onLoad={android ? event => setAnimatedUri(event.source.isAnimated === false ? null : imageUri) : undefined}
       />
       {hasMultiple && (
         <View style={styles.multipleImagesIcon}>

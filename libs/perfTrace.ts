@@ -79,6 +79,13 @@ export function setPerfTrace(next: boolean): void {
   firstStart = 0;
   log(`trace ${on ? "on" : "off"}`);
   if (!on) return;
+  // Identify the bundle being measured even if a newer download is pending.
+  try {
+    const updates = require("expo-updates") as typeof import("expo-updates");
+    log(`running update ${updates.updateId ?? (updates.isEmbeddedLaunch ? "embedded" : "unknown")}`);
+  } catch {
+    // Tracing also works in clients without a native updates module.
+  }
   autoOff = setTimeout(() => setPerfTrace(false), AUTO_OFF_MS);
   watchStalls();
 }
