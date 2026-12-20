@@ -1,8 +1,10 @@
+import { androidPushEnabled, pushLaunchAction, recordPushChoice } from '../../services/push/permission-prompt';
 import {
   clearPushTokenCache,
   getDefaultNotificationPreferences,
   getNotificationPermissionStatus,
   mergePreferences,
+  registerForPushNotifications,
   registerPushTokenWithBackend,
   unregisterCurrentDeviceToken,
   type NotificationPreferenceKey,
@@ -11,12 +13,22 @@ import {
 // push.service calls setNotificationHandler at module scope, so the mock has to
 // carry it or the import throws before any test runs.
 jest.mock('expo-notifications', () => ({
+  PermissionStatus: { UNDETERMINED: 'undetermined', DENIED: 'denied', GRANTED: 'granted' },
   setNotificationHandler: jest.fn(),
   getPermissionsAsync: jest.fn(),
+  requestPermissionsAsync: jest.fn(),
   IosAuthorizationStatus: { DENIED: 1, PROVISIONAL: 3 },
   AndroidImportance: { DEFAULT: 3, HIGH: 4, MAX: 5 },
   AndroidNotificationVisibility: { PUBLIC: 1 },
 }));
+jest.mock('../../libs/storage', () => {
+  const values = new Map<string, number>();
+  return { storage: {
+    getNumber: (key: string) => values.get(key),
+    set: (key: string, value: number) => values.set(key, value),
+    delete: (key: string) => values.delete(key),
+  } };
+});
 jest.mock('expo-device', () => ({ isDevice: true }));
 jest.mock('../../libs/api.client', () => ({
   apiClient: { get: jest.fn(), post: jest.fn(), delete: jest.fn() },
@@ -127,6 +139,114 @@ describe('services/push.service notification preferences', () => {
 });
 
 describe('notification OS permission', () => {
+  const pending = { status: 'undetermined', granted: false, canAskAgain: true };
+  const launch = (prefs: unknown, permission = pending) =>
+    pushLaunchAction('android', androidPushEnabled(prefs), permission);
+
+  beforeEach(() => {
+    jest.spyOn(Date, 'now').mockReturnValue(1700000000000);
+    recordPushChoice('ios', true);
+  });
+  afterEach(() => { jest.restoreAllMocks(); });
+
+  it('keeps disabled accounts quiet across launches and waits for profile settings', () => {
+    for (let open = 0; open < 3; open++) {
+      expect(launch(undefined)).toBe('wait');
+      expect(launch('{')).toBe('wait');
+      expect(launch({ pushEnabled: false })).toBe('skip');
+      expect(launch('{"pushEnabled":false}')).toBe('skip');
+    }
+    expect(launch('{"pushEnabled":true}')).toBe('ask');
+    expect(launch(null)).toBe('ask');
+    expect(launch(undefined, { ...pending, granted: true, status: 'granted' })).toBe('register');
+  });
+
+  it.each([true, false])('respects Android denial on every open when canAskAgain is %s', canAskAgain => {
+    for (let open = 0; open < 3; open++) {
+      expect(launch({}, { ...pending, status: 'denied', canAskAgain })).toBe('skip');
+    }
+    expect(launch({}, { ...pending, canAskAgain: false })).toBe('skip');
+  });
+
+  it.each(['android', 'ios'])('expires Not now after exactly 30 days on %s', platform => {
+    const start = Date.now();
+    recordPushChoice(platform, false);
+    for (const days of [0, 1, 29, 30]) {
+      jest.spyOn(Date, 'now').mockReturnValue(start + days * 86400000);
+      expect(pushLaunchAction(platform, true, pending)).toBe(days < 30 ? 'skip' : 'ask');
+    }
+  });
+
+  it('remembers a dismissed Android dialog after Allow without suppressing a later grant', () => {
+    recordPushChoice('android', true);
+    expect(launch({})).toBe('skip');
+    expect(launch({}, { ...pending, status: 'granted', granted: true })).toBe('register');
+    jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 30 * 86400000);
+    expect(launch({})).toBe('ask');
+    expect(launch({}, { ...pending, status: 'denied' })).toBe('skip');
+  });
+
+  it('does not ask on failed Android permission reads', async () => {
+    for (let open = 0; open < 2; open++) {
+      (Notifications.getPermissionsAsync as jest.Mock).mockRejectedValueOnce(new Error('unavailable'));
+      expect(pushLaunchAction('android', true, await getNotificationPermissionStatus())).toBe('skip');
+    }
+  });
+
+  it('preserves the iOS blocked notice and Allow behavior', () => {
+    recordPushChoice('ios', false);
+    expect(pushLaunchAction('ios', true, { ...pending, canAskAgain: false })).toBe('blocked');
+    recordPushChoice('ios', true);
+    expect(pushLaunchAction('ios', true, pending)).toBe('ask');
+  });
+
+  it('keeps refresh silent and checks the current account before an overlapping opt-in', async () => {
+    const os = Platform.OS;
+    Platform.OS = 'android';
+    try {
+      const read = Notifications.getPermissionsAsync as jest.Mock;
+      const ask = Notifications.requestPermissionsAsync as jest.Mock;
+      for (const eligible of [false, true]) {
+        clearPushTokenCache();
+        read.mockResolvedValue(pending);
+        ask.mockClear().mockResolvedValue(pending);
+        let current = true;
+        const refresh = registerForPushNotifications();
+        const optIn = registerForPushNotifications(true, () => current);
+        current = eligible;
+        await Promise.all([refresh, optIn]);
+        expect(ask).toHaveBeenCalledTimes(eligible ? 1 : 0);
+      }
+      ask.mockClear();
+      read.mockResolvedValue({ ...pending, canAskAgain: false, status: 'denied' });
+      await registerForPushNotifications(true);
+      expect(ask).not.toHaveBeenCalled();
+    } finally {
+      Platform.OS = os;
+      clearPushTokenCache();
+    }
+  });
+
+  it('only asks on Android after a direct opt-in and recognizes a Settings grant', async () => {
+    const os = Platform.OS;
+    Platform.OS = 'android';
+    try {
+      clearPushTokenCache();
+      const denied = { status: 'denied', canAskAgain: true };
+      (Notifications.getPermissionsAsync as jest.Mock).mockResolvedValue(denied);
+      (Notifications.requestPermissionsAsync as jest.Mock).mockResolvedValue(denied);
+      await registerForPushNotifications();
+      expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();
+      await registerForPushNotifications(true);
+      expect(Notifications.requestPermissionsAsync).toHaveBeenCalledTimes(1);
+      (Notifications.getPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'granted' });
+      expect(await getNotificationPermissionStatus()).toMatchObject({ granted: true });
+    } finally {
+      Platform.OS = os;
+      clearPushTokenCache();
+    }
+  });
+
   it.each([
     [Notifications.IosAuthorizationStatus.PROVISIONAL, true],
     [Notifications.IosAuthorizationStatus.DENIED, false],

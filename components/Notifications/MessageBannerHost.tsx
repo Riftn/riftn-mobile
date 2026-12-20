@@ -71,6 +71,7 @@ export default function MessageBannerHost() {
 
   const y = useRef(new Animated.Value(CARD_HIDDEN)).current;
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sending = useRef(false);
   const shownIds = useRef<string[]>([]);
   const bannerRef = useRef<MessageBanner | null>(null);
   bannerRef.current = banner;
@@ -169,7 +170,7 @@ export default function MessageBannerHost() {
   }, [hide, navigation]);
 
   const startReply = useCallback(() => {
-    if (!bannerRef.current || bannerRef.current.group) return;
+    if (!bannerRef.current?.recipient || bannerRef.current.group) return;
     clearTimer();
     setReplying(true);
     void Haptics.selectionAsync().catch(() => undefined);
@@ -178,11 +179,16 @@ export default function MessageBannerHost() {
   const send = useCallback(async () => {
     const current = bannerRef.current;
     const words = textRef.current.trim();
-    if (!current || !words || sendState === "sending") return;
+    if (!current || !words || current.group || !current.recipient || sending.current || sendState !== "idle") return;
+    sending.current = true;
     setSendState("sending");
     try {
       const { sendQuickReply } = require("../../libs/quick-reply") as typeof import("../../libs/quick-reply");
-      await sendQuickReply({ conversationId: current.conversationId, text: words, recipient: current.recipient });
+      await sendQuickReply({
+        conversationId: current.conversationId, text: words,
+        recipient: current.recipient, actorAddress: current.actorAddress,
+      });
+      if (bannerRef.current?.conversationId !== current.conversationId || bannerRef.current.recipient !== current.recipient) return;
       setSendState("sent");
       setText("");
       Keyboard.dismiss();
@@ -191,14 +197,11 @@ export default function MessageBannerHost() {
       armTimer(1200);
     } catch (error: any) {
       setSendState("idle");
-      const { needsChat } = require("../../libs/quick-reply") as typeof import("../../libs/quick-reply");
-      if (needsChat(error)) {
-        openChat();
-        return;
-      }
       toastError(error?.message || t("quickReply.failedTitle", { defaultValue: "Your reply wasn't sent" }));
+    } finally {
+      sending.current = false;
     }
-  }, [armTimer, openChat, sendState, t]);
+  }, [armTimer, sendState, t]);
 
   // Flick up to put away, pull down to reply. Taps fall through to the card.
   const pan = useMemo(() => PanResponder.create({
@@ -262,7 +265,7 @@ export default function MessageBannerHost() {
               <Text style={[styles.body, { color: muted }]} numberOfLines={replying ? 3 : 2}>{body}</Text>
             ) : null}
           </View>
-          {!banner.group && !replying && sendState !== "sent" ? (
+          {banner.recipient && !banner.group && !replying && sendState !== "sent" ? (
             <Pressable
               onPress={startReply}
               hitSlop={8}
@@ -307,7 +310,7 @@ export default function MessageBannerHost() {
                 : <Icon name="Send" size={18} color={ink} />}
             </Pressable>
           </View>
-        ) : !banner.group && sendState !== "sent" ? (
+        ) : banner.recipient && !banner.group && sendState !== "sent" ? (
           <View style={styles.grabArea} pointerEvents="none">
             <View style={[styles.grabber, { backgroundColor: handle }]} />
           </View>
