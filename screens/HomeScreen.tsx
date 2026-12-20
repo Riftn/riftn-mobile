@@ -1212,7 +1212,6 @@ function StandardHomeScreen() {
   } : null), [showFilterDrawer, drawerOnTab, filterLineItems, activePresetName, handleFilterPress, clearAllFilters, onlyTag, tagFollow.isSignedIn, tagFollow.following, tagFollow.pending, tagFollow.toggle]);
   // The drawer floats over the top of the feed; the feed leaves it room so the
   // first post sits the usual 12pt under it.
-  // Immersive keeps Moments and shortcuts after the first video.
   const feedHeader = useMemo(() => (
     <>
       {showFilterDrawer && <View testID="feed-drawer-room" style={{ height: CHIP_HEIGHT }} />}
@@ -1540,8 +1539,7 @@ function StandardHomeScreen() {
         viewModeTab={feedType === "all" ? "home" : undefined}
         // Home runs under Android's system buttons (libs/bottomEdgeFree).
         underSystemBar={Platform.OS === "android"}
-        headerComponent={videoHome && feedType === "all" ? (showFilterDrawer ? <View style={{ height: CHIP_HEIGHT }} /> : undefined) : feedHeader}
-        afterFirstPost={videoHome && feedType === "all" ? LIVE_STAGES_HEADER : undefined}
+        headerComponent={feedHeader}
       />
     );
   };

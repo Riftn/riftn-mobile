@@ -20,6 +20,7 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import NetInfo from "@react-native-community/netinfo";
 import { LinearGradient } from "expo-linear-gradient";
 import { useKeepScreenOn } from "../libs/keepAwake";
+import { inProducerRoom, ownsLivePublisher } from "../libs/live-producer";
 import { useLive } from "../hooks/use-live";
 import { useWebSocket } from "../context/WebSocketContext";
 import { useCameraPermissions } from "expo-camera";
@@ -192,10 +193,14 @@ const LiveProducerScreen: React.FC = () => {
     // know which one this stream is on to interpret the publisher connecting.
     provider: (streamEntity as any)?.provider,
   });
-  // Bind socket on() from context directly into live hook (after useLive exists)
+  const startedFromThisDeviceRef = useRef(false);
+  const localPublisher = ownsLivePublisher(startedFromThisDeviceRef.current, externalMode);
+  const localPublisherRef = useRef(localPublisher);
+  localPublisherRef.current = localPublisher;
+  // The hook changes the stage independently of the producer UI listeners.
   useEffect(() => {
-    bindSocket((evt, handler) => socketOn(evt, handler));
-  }, [bindSocket, socketOn]);
+    bindSocket((evt, handler) => socketOn(evt, inProducerRoom(streamId, handler)));
+  }, [bindSocket, socketOn, streamId]);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [sourceRect, setSourceRect] = useState<{
     x: number;
@@ -512,7 +517,9 @@ const LiveProducerScreen: React.FC = () => {
     const subs: Array<() => void> = [];
     const make = (evt: LivestreamEvents, handler: (d: any) => void) => {
       console.log("[LiveProducer] socket.on bind", evt);
-      const off = socketOn(evt, handler) || (() => {});
+      const lifecycle = evt === LivestreamEvents.StartStream || evt === LivestreamEvents.EndStream ||
+        evt === LivestreamEvents.StreamPaused || evt === LivestreamEvents.StreamResumed;
+      const off = socketOn(evt, lifecycle ? inProducerRoom(streamId, handler) : handler) || (() => {});
       subs.push(off);
     };
 
@@ -892,7 +899,7 @@ const LiveProducerScreen: React.FC = () => {
   const requestClose = useCallback(() => {
     // End stream immediately if live-ish; do not wait. Not when the encoder is
     // sending it: leaving this screen must not cut an OBS stream off (End does).
-    if (!externalMode && (stage === "starting" || stage === "live" || stage === "ending")) {
+    if (localPublisher && (stage === "starting" || stage === "live" || stage === "ending")) {
       console.log(
         "[LiveProducer] requestClose -> immediate end without waiting"
       );
@@ -905,7 +912,7 @@ const LiveProducerScreen: React.FC = () => {
     }
     discardDeadLaunchRef.current();
     navigation.goBack();
-  }, [navigation, stage, end, streamId, socketEmitAuthed, externalMode]);
+  }, [navigation, stage, end, streamId, socketEmitAuthed, localPublisher]);
 
   useSwipeBackAction(requestClose);
 
@@ -1316,7 +1323,7 @@ const LiveProducerScreen: React.FC = () => {
       // component unmount (navigation away) -> ensure end
       const s = latestStageRef.current;
       if (
-        !endedRef.current &&
+        localPublisherRef.current && !endedRef.current &&
         (s === "starting" || s === "live" || s === "ending")
       ) {
         console.log("[LiveProducer] unmount cleanup ending stream");
@@ -1338,7 +1345,7 @@ const LiveProducerScreen: React.FC = () => {
   useEffect(() => {
     const unsubscribe = navigation.addListener?.("beforeRemove", (e: any) => {
       const s = latestStageRef.current;
-      if (endedRef.current || (s !== "starting" && s !== "live")) return;
+      if (!localPublisherRef.current || endedRef.current || (s !== "starting" && s !== "live")) return;
       e.preventDefault();
       setShowEndConfirm(true);
     });
@@ -1366,8 +1373,6 @@ const LiveProducerScreen: React.FC = () => {
   // Also detect if the stream started externally (LIVE on load but we never pressed Go Live)
   const [redirecting, setRedirecting] = useState(false);
   const initialRedirectCheckedRef = useRef(false);
-  // Track whether this producer actually started the stream from this device
-  const startedFromThisDeviceRef = useRef(false);
 
   useEffect(() => {
     // Only evaluate redirect once, on first load resolution
@@ -1525,7 +1530,7 @@ const LiveProducerScreen: React.FC = () => {
               provider={ingestOverride ? ingestOverride.provider : (streamEntity as any)?.provider}
               onSelfHostedUnreachable={handleSelfHostedUnreachable}
               active={
-                (stage === "starting" || stage === "live") && !externalMode
+                (stage === "starting" || stage === "live") && localPublisher
               }
               facing={cameraFacing}
               micMuted={micMuted}
@@ -1667,7 +1672,7 @@ const LiveProducerScreen: React.FC = () => {
                   }
                   onRequestClose={requestClose}
                   onShowViewers={() => setViewersOpen(true)}
-                  onRequestEndConfirmation={openEndConfirm}
+                  onRequestEndConfirmation={localPublisher ? openEndConfirm : requestClose}
                 />
               ) : null}
 

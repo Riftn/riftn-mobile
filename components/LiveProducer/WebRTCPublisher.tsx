@@ -1,6 +1,7 @@
 import React, {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -17,6 +18,7 @@ import {
   showBroadcastPicker,
   stopLiveBroadcast,
 } from "../../modules/media-bridge";
+import { visualActivity } from "../../libs/visualActivity";
 import { holdLiveAudioSession } from "../../libs/liveAudioSession";
 import { runWithPermissions, type PermissionKind } from "../../libs/permissions.util";
 import {
@@ -348,6 +350,12 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
   useEffect(() => {
     dbg('config', { graceMs });
   }, [graceMs]);
+
+  // Game capture starts before the first on-air callback. Keep audience
+  // playback suspended even when the game covers this screen.
+  useLayoutEffect(() => {
+    if (active || gameOnly) return visualActivity.holdLivePublisher();
+  }, [active, gameOnly]);
 
   // iPhone: keep the audio session able to record for as long as the
   // microphone is captured. Any video playing or pausing elsewhere in the app
