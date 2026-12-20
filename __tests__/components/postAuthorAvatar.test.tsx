@@ -12,8 +12,18 @@ import { MomentAvatarOutline, useFaceMoment, useOpenMoments } from '../../compon
 
 jest.mock('../../services/user.service', () => ({ getAccountSummaries: jest.fn().mockResolvedValue([]) }));
 
+let client: QueryClient;
+
+beforeEach(() => {
+  client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
+});
+
+afterEach(async () => {
+  // The lookup queue is shared across clients and flushes on the next tick.
+  await waitFor(() => expect(client.isFetching()).toBe(0));
+});
+
 function renderRows(rows: React.ReactElement) {
-  const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
   return render(rows, {
     wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
   });

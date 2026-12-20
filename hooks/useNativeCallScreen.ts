@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { AppState } from "react-native";
+import { AppState, DeviceEventEmitter } from "react-native";
 import type { UseCallReturn } from "./useCall";
 import {
   addCallScreenListener,
@@ -27,6 +27,10 @@ export function useNativeCallScreen(call: UseCallReturn): void {
       const sessionId = event.sessionId;
       const current = callRef.current;
       switch (event.action) {
+        case "incoming":
+          // The launch intent is only a hint. Recheck the signed-in recipient's live calls.
+          if (sessionId) DeviceEventEmitter.emit("riftn-call-ring");
+          break;
         case "answer":
           if (sessionId) void current.acceptCallById(sessionId);
           break;
