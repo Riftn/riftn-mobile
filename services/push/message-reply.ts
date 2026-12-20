@@ -113,7 +113,13 @@ export async function handleReplyResponse(response: Notifications.NotificationRe
   const words = response.userText;
   const data = readNotificationData(notification);
   if (typeof words !== 'string' || !words.trim()) return true;
-  if (id && !claim(id)) return true;
+  try {
+    if (id && !claim(id)) return true;
+  } catch {
+    // Without a receipt the same reply could be sent again on launch.
+    await tellNotSent();
+    return true;
+  }
 
   const linked = typeof data?.deepLink === 'string' ? data.deepLink.match(/^\/dm\/([\w-]+)(?:[?#]|$)/)?.[1] : undefined;
   const conversationId = data?.conversationId ?? linked;
