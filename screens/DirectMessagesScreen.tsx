@@ -21,7 +21,7 @@ import { Image } from "expo-image";
 import Icon from "../components/ui/Icon";
 import DeferredTextInput from "../components/ui/DeferredTextInput";
 import LoadErrorState from "../components/ui/LoadErrorState";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { ScreenNames } from "../navigation/ScreenNames";
 import NewDMModal from "../components/DM/NewDMModal";
 import ChatSearchDiscover from "../components/DM/ChatSearchDiscover";
@@ -55,7 +55,7 @@ import { useUser, useAuthState, type User } from "../context/AuthContext";
 import { preloadPublicLiveChatHistory } from "../services/livechat.service";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { truncateAddress } from "../libs/strings.util";
-import { toastInfo, toastSuccess, toastError } from "../libs/toast";
+import { toastSuccess, toastError } from "../libs/toast";
 import { setAppPref, useAppPrefs } from "../hooks/useAppPrefs";
 import { toast } from "sonner-native";
 import NotesSheet, { StatusRow } from "../components/DM/NotesSheet";
@@ -196,6 +196,16 @@ const DirectMessagesInner: React.FC = () => {
 
   const [showRequests, setShowRequests] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
+  const [savedDraft, setSavedDraft] = useState<{ owner: string; text?: string } | null>(null);
+  const route = useRoute();
+  const savedTarget = (route.params as { savedTarget?: { owner: string; text?: string } } | undefined)?.savedTarget;
+  useEffect(() => {
+    if (!savedTarget || !myAddress) return;
+    navigation.setParams({ savedTarget: undefined });
+    if (savedTarget.owner !== myAddress) return;
+    setSavedDraft(savedTarget);
+    setSavedOpen(true);
+  }, [savedTarget, myAddress, navigation]);
   const requestChats = useMemo(
     () => conversations.filter((c) => c.isRequest && !pendingDeletes.has(c._id)
       && !isAuthorBlocked(getOtherParticipant(c, myUserId, myAddress)?.address)),
@@ -614,6 +624,10 @@ const DirectMessagesInner: React.FC = () => {
   const handleOpenConversation = useCallback(
     (conv: DmConversation, otherUser: DmUser | undefined) => {
       if (pickingRef.current) { toggleBulk(conv._id); return; }
+      if (myAddress && otherUser?.address?.toLowerCase() === myAddress) {
+        setSavedOpen(true);
+        return;
+      }
       perfMark("chat:open");
       if (chatPrefs.get(conv._id)?.markedUnread) void updateChatPref(conv._id, { unread: false });
       const title =
@@ -625,7 +639,7 @@ const DirectMessagesInner: React.FC = () => {
         title,
       });
     },
-    [navigation, chatPrefs, updateChatPref, toggleBulk],
+    [navigation, chatPrefs, updateChatPref, toggleBulk, myAddress],
   );
 
   const startDMWith = useCallback(
@@ -635,7 +649,8 @@ const DirectMessagesInner: React.FC = () => {
       ).toLowerCase();
       const selfAddr = myAddress;
       if (addr && addr === selfAddr) {
-        toastInfo(t("dm.cantMessageYourself"));
+        setSavedDraft({ owner: myAddress, text: autoSendText });
+        setSavedOpen(true);
         return;
       }
       const title =
@@ -1144,6 +1159,7 @@ const DirectMessagesInner: React.FC = () => {
         <NewDMModal
           open={newDmVisible}
           onOpenChange={setNewDmVisible}
+          onSaved={() => setSavedOpen(true)}
           onSelect={(u) => startDMWith(u)}
           onNote={() => openNotes(null, true)}
           onGroup={() => setNewChatKind("group")}
@@ -1164,7 +1180,9 @@ const DirectMessagesInner: React.FC = () => {
         />
 
         {!!myAddress && (
-          <SavedMessages key={myAddress} address={myAddress} chats={tabCandidates} open={savedOpen} onClose={() => setSavedOpen(false)} onMessage={(id, messageId) => {
+          <SavedMessages key={myAddress} address={myAddress} chats={tabCandidates} open={savedOpen}
+            initialText={savedDraft && savedDraft.owner === myAddress ? savedDraft.text : undefined}
+            onClose={() => { setSavedOpen(false); setSavedDraft(null); }} onMessage={(id, messageId) => {
             setPendingChatLink({ kind: "dm", conversationId: id }, messageId);
             navigation.navigate(ScreenNames.Chat as any, { conversationId: id, title: tabCandidates.find(chat => chat.id === id)?.name });
           }} />

@@ -18,7 +18,7 @@ import {
 } from "../libs/misc";
 import { truncateAddress } from "../libs/strings.util";
 import { formatJoinedDate } from "../libs/date.util";
-import { toastError, toastInfo } from "../libs";
+import { toastError } from "../libs";
 import { reportActionError } from "../libs/error-feedback";
 import { useUser, useAuthActions } from "../context/AuthContext";
 import { useDM } from "./useDM";
@@ -647,11 +647,14 @@ export const useUserProfileData = (
 
       requireAuth(() => {
         const addr = (data?.address || profileData.address || "").toLowerCase();
-        const selfAddr = (authUser?.address || "").toLowerCase();
+        const selfAddr = ((authUser as any)?.walletAddress || authUser?.address || "").toLowerCase();
 
         if (!addr) return;
         if (addr === selfAddr) {
-          toastInfo(_copy("copy.ffdfbd87e6a0", { defaultValue: "You can't message yourself" }));
+          onClose?.();
+          (navigation as any).navigate(ScreenNames.Root, {
+            screen: ScreenNames.DM, params: { savedTarget: { owner: addr } },
+          });
           return;
         }
 
@@ -695,10 +698,9 @@ export const useUserProfileData = (
       requireAuth,
       profileData,
       data,
-      authUser?.address,
+      authUser,
       conversations,
       navigation,
-      _copy,
     ]
   );
 

@@ -21,11 +21,12 @@ import { SavedFolderPickList } from './SavedFolderPicker';
 import SavedMessageLine from './SavedMessageLine';
 import {
   MAX_SAVED_FOLDER_NAME, moveSavedMessages, newSavedFolderId, pinSavedMessage, putSavedFolders,
-  savedFoldersKey, setSavedMessage, useSavedFolders, useSavedMessages,
+  savedFoldersKey, sendToSaved, setSavedMessage, useSavedFolders, useSavedMessages,
   type SavedFolder, type SavedFolders, type SavedMessage,
 } from '../../services/dm/saved-messages';
 
 interface Props {
+  initialText?: string;
   address: string;
   chats: { id: string; name: string }[];
   /** Opened from the "Saved messages" chip in the chat tabs row. */
@@ -56,7 +57,7 @@ const ICON_BTN = { width: 44, height: 44, alignItems: 'center' as const, justify
  * messages, then each saved line as the chat shows it. Every message and
  * folder has one menu (⋯ or long-press) in a sheet.
  */
-export default function SavedMessages({ address, chats, open, onClose, onMessage }: Props) {
+export default function SavedMessages({ address, chats, open, onClose, onMessage, initialText }: Props) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { isLight, pageColors } = useAppTheme();
@@ -95,6 +96,28 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
   const failed = () => toastError(t('savedFolders.failed', { defaultValue: 'Could not update your folders' }));
   const store = (next: SavedFolders) => queryClient.setQueryData(savedFoldersKey(address), next);
   const refreshLists = () => queryClient.invalidateQueries({ queryKey: ['saved-dm-messages', address.toLowerCase()] });
+  const [draft, setDraft] = useState('');
+  const [sending, setSending] = useState(false);
+  useEffect(() => {
+    if (open && initialText) {
+      setFolderId(null);
+      setDraft(initialText);
+    }
+  }, [open, initialText]);
+  const send = async () => {
+    const text = draft.trim();
+    if (!text || sending) return;
+    setSending(true);
+    try {
+      await sendToSaved(text);
+      setDraft('');
+      void refreshLists();
+    } catch {
+      toastError(t('dm.failedToSend', { defaultValue: 'Failed to send' }));
+    } finally {
+      setSending(false);
+    }
+  };
   const go = (id: string | null) => { setFolderId(id); setNaming(null); setSheet(null); };
 
   const submitName = async () => {
@@ -173,7 +196,8 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
   // A notification tap closes Saved messages first, like the arrow does.
   useEffect(() => (open ? registerNavigationOverlay(onClose) : undefined), [open, onClose]);
   const back = () => { if (folderId) go(null); else close(); };
-  const chatName = (id: string) => chats.find(chat => chat.id === id)?.name || t('dm.conversation', { defaultValue: 'Conversation' });
+  const groupId = (item: SavedMessage) => item.self ? 'saved' : item.conversationId;
+  const chatName = (id: string) => id === 'saved' ? title : chats.find(chat => chat.id === id)?.name || t('dm.conversation', { defaultValue: 'Conversation' });
 
   const removeSaved = async (item: SavedMessage) => {
     try { await setSavedMessage(item.conversationId, item.messageId, false); await Promise.all([list.refetch(), foldersQuery.refetch()]); }
@@ -185,7 +209,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
     setSheet({
       title: t('savedFolders.messageOptions', { defaultValue: 'Message options' }),
       actions: [
-        ...(!gone ? [{ key: 'open', icon: 'MessageSquare' as IconName, label: t('savedFolders.openInChat', { defaultValue: 'Open in chat' }), onPress: () => closeThen(() => onMessage(item.conversationId, item.messageId)), later: true }] : []),
+        ...(!item.self && !gone ? [{ key: 'open', icon: 'MessageSquare' as IconName, label: t('savedFolders.openInChat', { defaultValue: 'Open in chat' }), onPress: () => closeThen(() => onMessage(item.conversationId, item.messageId)), later: true }] : []),
         ...(text ? [{ key: 'copy', icon: 'Copy' as IconName, label: t('savedFolders.copyText', { defaultValue: 'Copy text' }),
           onPress: () => { void Clipboard.setStringAsync(text).then(() => toastSuccess(t('savedFolders.copied', { defaultValue: 'Copied' }))); } }] : []),
         { key: 'pin', icon: isPinned ? 'PinOff' : 'Pin', label: isPinned ? t('savedFolders.unpin', { defaultValue: 'Unpin' }) : t('savedFolders.pin', { defaultValue: 'Pin' }), onPress: () => void togglePin(item) },
@@ -285,6 +309,21 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
         {/* Linked to the swipe back: on iOS the list's own pan would cancel it. */}
         <SwipeBackScroll>
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled" directionalLockEnabled>
+          {!folderId && !naming && (
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: 8, marginBottom: 8, borderRadius: 16, backgroundColor: isLight ? '#0000000D' : '#FFFFFF12' }}>
+              <TextInput testID="saved-message-input" accessibilityLabel={title} multiline maxLength={4000}
+                value={draft} editable={!sending} onChangeText={setDraft}
+                placeholder={t('dm.messagePlaceholder', { defaultValue: 'Message…' })}
+                placeholderTextColor={isLight ? '#52525B' : MUTED}
+                style={{ flex: 1, minHeight: 44, maxHeight: 128, paddingHorizontal: 8, fontSize: 16, color: isLight ? '#18181B' : INK }} />
+              <TouchableOpacity testID="send-saved-message" accessibilityRole="button"
+                accessibilityLabel={t('dm.send', { defaultValue: 'Send' })}
+                disabled={!draft.trim() || sending} onPress={() => void send()}
+                style={{ ...ICON_BTN, opacity: draft.trim() && !sending ? 1 : 0.4 }}>
+                <Icon name="ArrowUp" size={22} color={isLight ? '#18181B' : INK} />
+              </TouchableOpacity>
+            </View>
+          )}
           {naming && nameRow}
           {!folderId && (
             <View testID="saved-folders" style={{ gap: 12, paddingBottom: 4 }}>
@@ -328,10 +367,10 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
           {items.length > 0 && <TouchableOpacity accessibilityRole="button" style={ROW} onPress={() => setSortByDate(v => !v)}>
             <Text style={{ color: INK, fontSize: 14 }}>{sortByDate ? t('assistant.chats', { defaultValue: 'Group by chat' }) : t('profile.sortNewest', { defaultValue: 'Newest first' })}</Text>
           </TouchableOpacity>}
-          {sortByDate ? [...items].sort((a, b) => sentTime(b) - sentTime(a)).map(line) : Array.from(new Set(items.map(item => item.conversationId))).map(id =>
+          {sortByDate ? [...items].sort((a, b) => sentTime(b) - sentTime(a)).map(line) : Array.from(new Set(items.map(groupId))).map(id =>
             <View key={id} style={{ marginTop: 12 }}>
               <Text style={{ color: '#D4D4D8', fontSize: 12, fontWeight: '600', paddingBottom: 2 }}>{chatName(id)}</Text>
-              {items.filter(item => item.conversationId === id).map(line)}
+              {items.filter(item => groupId(item) === id).map(line)}
             </View>)}
           {list.hasNextPage && <Text style={{ color: INK, paddingVertical: 8 }} disabled={list.isFetchingNextPage} onPress={() => void list.fetchNextPage()}>{t('common.loadMore', { defaultValue: 'Load more' })}</Text>}
         </ScrollView>

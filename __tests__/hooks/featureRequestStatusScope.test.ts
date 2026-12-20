@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react-native';
-import { useFeatureCounts, useInProgressFeatures, useShippedFeatures } from '../../hooks/useFeatureRequests';
+import { useFeatureCounts, useSavedFeatureRows, useInProgressFeatures, useShippedFeatures } from '../../hooks/useFeatureRequests';
 
 const mockUseQuery = jest.fn();
 const mockFetch = jest.fn();
@@ -9,8 +9,10 @@ jest.mock('../../services/supabase', () => {
   return { supabase: new PostgrestClient('https://example.test', { fetch: (...args: unknown[]) => mockFetch(...args) }) };
 });
 jest.mock('../../libs/ai-consent', () => ({}));
-jest.mock('../../context/AuthContext', () => ({}));
-jest.mock('../../libs/supabase-wallet-client', () => ({}));
+jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ address: '0xABC' }) }));
+jest.mock('../../libs/supabase-wallet-client', () => ({
+  withWalletHeader: (query: { setHeader: (key: string, value: string) => unknown }, wallet: string) => query.setHeader('x-wallet-address', wallet),
+}));
 jest.mock('../../libs/toast', () => ({}));
 jest.mock('../../libs/logger', () => ({ createLogger: () => ({}) }));
 jest.mock('../../services/ai.service', () => ({}));
@@ -36,4 +38,24 @@ it('uses account-specific keys and limits the queued, shipped and count requests
     'in.(in_progress)', 'in.(completed,shipped)', null, 'not.in.("completed","shipped","declined","in_progress")',
   ]);
   for (const url of urls) expect(url.searchParams.get('author_wallet_address')).toBe('ilike.0xabc');
+});
+
+it('scopes every saved batch, restores bookmark order and rejects a failed batch', async () => {
+  const ids = Array.from({ length: 103 }, (_, i) => String(i));
+  const sizes: number[] = [];
+  mockFetch.mockImplementation(async (url, init) => {
+    const batch = new URL(String(url)).searchParams.get('id')!.slice(4, -1).split(',');
+    expect(new Headers(init.headers).get('x-wallet-address')).toBe('0xabc');
+    sizes.push(batch.length);
+    return new Response(JSON.stringify(batch.reverse().map(id => ({ id }))));
+  });
+  renderHook(() => useSavedFeatureRows(ids, true));
+  const [{ queryFn, queryKey }] = mockUseQuery.mock.calls.at(-1)!;
+  expect(queryKey.at(-1)).toBe('0xabc');
+  expect((await queryFn()).map((row: { id: string }) => row.id)).toEqual(ids);
+  expect(sizes).toEqual([50, 50, 3]);
+  mockFetch.mockResolvedValueOnce(new Response('[]')).mockResolvedValueOnce(
+    new Response('{"message":"failed"}', { status: 400 }),
+  );
+  await expect(queryFn()).rejects.toMatchObject({ message: 'failed' });
 });
