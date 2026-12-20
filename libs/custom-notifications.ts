@@ -28,6 +28,7 @@
  */
 
 import i18n from "../i18n";
+import { notificationCelebration } from "./notification-content";
 import { supabase } from "../services/supabase";
 import { getAccountSummaries } from "../services/user.service";
 import { withWalletHeader } from "./supabase-wallet-client";
@@ -235,8 +236,8 @@ const composeReferenceContent = (row: CustomNotificationRow, actor: string): str
       }));
     case "feature_request_status": {
       const state = row.content?.trim();
-      if (state === 'shipped') return String(i18n.t('notifications.custom.featureShipped', { title: title ?? '', defaultValue: 'Your request “{{title}}” shipped 🎉' }));
-      if (state === 'shipped_liked') return String(i18n.t('notifications.custom.featureShippedLiked', { title: title ?? '', defaultValue: 'A request you liked shipped: “{{title}}” 🎉' }));
+      if (state === 'shipped') return notificationCelebration(i18n.t, 'notifications.custom.featureShipped', { title: title ?? '', defaultValue: 'Your request “{{title}}” shipped' });
+      if (state === 'shipped_liked') return notificationCelebration(i18n.t, 'notifications.custom.featureShippedLiked', { title: title ?? '', defaultValue: 'A request you liked shipped: “{{title}}”' });
       return String(i18n.t('notifications.custom.featureQueued', { title: title ?? '', defaultValue: 'Your request “{{title}}” is queued to be built' }));
     }
     case "governance_result": {
@@ -248,7 +249,7 @@ const composeReferenceContent = (row: CustomNotificationRow, actor: string): str
           : String(i18n.t('notifications.custom.governanceVotedRejected', { title: title ?? '', defaultValue: 'A proposal you voted on did not pass: “{{title}}”' }));
       }
       return passed
-        ? String(i18n.t('notifications.custom.governancePassed', { title: title ?? '', defaultValue: 'Your proposal “{{title}}” passed 🎉' }))
+        ? notificationCelebration(i18n.t, 'notifications.custom.governancePassed', { title: title ?? '', defaultValue: 'Your proposal “{{title}}” passed' })
         : String(i18n.t('notifications.custom.governanceRejected', { title: title ?? '', defaultValue: 'Your proposal “{{title}}” did not pass' }));
     }
     default:
