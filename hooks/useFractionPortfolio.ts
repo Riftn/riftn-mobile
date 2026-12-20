@@ -16,6 +16,7 @@
  */
 
 import { ethers } from "ethers";
+import { confirmedMissingPost } from "../libs/fractionPostStatus";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../services/supabase";
 import { ethersService } from "../services/ethers.service";
@@ -51,14 +52,7 @@ export function livePositions(positions: PortfolioPosition[]): PortfolioPosition
 
 type Candidate = Omit<PortfolioPosition, "balance" | "percentage" | "postDeleted">;
 
-/**
- * Flag positions whose post was deleted.
- *
- * Deleting a post does not burn its fractions, so the balance read still finds
- * them and they sat in the portfolio as tiles that open nothing. The post API
- * answers 404 for a deleted post and only that counts: any other failure leaves
- * the position showing, so an outage never hides real holdings.
- */
+// Keep balances intact even when the underlying post is gone.
 async function markDeletedPosts(positions: PortfolioPosition[]): Promise<void> {
   const base = env.API_URL || "https://api.dehub.io/api";
   const STEP = 8;
@@ -67,7 +61,7 @@ async function markDeletedPosts(positions: PortfolioPosition[]): Promise<void> {
       positions.slice(i, i + STEP).map(async (position) => {
         try {
           const res = await fetch(`${base}/nft_info/${encodeURIComponent(position.tokenId)}`);
-          if (res.status === 404) position.postDeleted = true;
+          if (await confirmedMissingPost(res, position.tokenId)) position.postDeleted = true;
         } catch {
           // Unknown is not deleted.
         }

@@ -229,6 +229,7 @@ export default function PostInfoScreen() {
     try {
       await deletePost(tokenId);
       await markPostDeleted(tokenId);
+      void queryClient.invalidateQueries({ queryKey: ["fraction-portfolio"] });
       toastSuccess(t("postOptions.postDeleted"));
       setConfirmDelete(false);
       navigation.goBack();

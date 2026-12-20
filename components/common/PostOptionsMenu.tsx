@@ -718,12 +718,14 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
     }
   }, [tokenId, isHidden, onVisibilityChange, onClose]);
 
+  const queryClient = useQueryClient();
   const handleDeleteConfirm = useCallback(async () => {
     if (tokenId == null) return;
     setDeleteLoading(true);
     try {
       await deletePost(tokenId);
       await markPostDeleted(tokenId);
+      void queryClient.invalidateQueries({ queryKey: ["fraction-portfolio"] });
       toastSuccess(t("postOptions.postDeleted"));
       setShowDeleteConfirm(false);
       onDeleteSuccess?.();
@@ -737,7 +739,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
     } finally {
       setDeleteLoading(false);
     }
-  }, [tokenId, onDeleteSuccess, onClose]);
+  }, [tokenId, onDeleteSuccess, onClose, queryClient]);
 
   const handleOpenEdit = useCallback(() => {
     openSubModal(() => setShowEdit(true));
@@ -844,7 +846,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
    */
   const [whyOpen, setWhyOpen] = useState(false);
   useEffect(() => { if (!visible) setWhyOpen(false); }, [visible]);
-  const queryClient = useQueryClient();
   const { data: followedTags = [] } = useQuery({
     queryKey: FOLLOWED_TAGS_KEY,
     queryFn: getFollowedTags,

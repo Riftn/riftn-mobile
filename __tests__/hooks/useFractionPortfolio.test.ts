@@ -158,18 +158,19 @@ describe("useFractionPortfolio", () => {
     expect(positions[0]).toMatchObject({ tokenId: "9", balance: 1000, isCreator: true });
   });
 
-  it("flags positions whose post was deleted, and only on a 404", async () => {
+  it("keeps balances and flags only confirmed missing posts", async () => {
     mockTables.trades = ok([row(1), row(2), row(3)]);
     mockBalanceOf.mockResolvedValue(bn(10));
     mockFetch.mockImplementation((url: string) =>
       url.endsWith("/1")
-        ? Promise.resolve({ status: 404 })
+        ? Promise.resolve({ status: 404, json: async () => ({ error: "Post not found" }) })
         : url.endsWith("/2")
           ? Promise.reject(new Error("offline"))
           : Promise.resolve({ status: 200 }),
     );
 
     const positions = await runQuery();
+    expect(positions.map((p: any) => p.balance)).toEqual([10, 10, 10]);
     const deleted = Object.fromEntries(positions.map((p: any) => [p.tokenId, !!p.postDeleted]));
     expect(deleted).toEqual({ "1": true, "2": false, "3": false });
   });
