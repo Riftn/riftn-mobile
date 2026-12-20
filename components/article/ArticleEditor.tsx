@@ -4,10 +4,9 @@ import React from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import SmartImage from '../common/SmartImage';
-import MarkdownText from '../ui/MarkdownText';
+import ArticleMarkdown from './ArticleMarkdown';
 import Icon, { type IconName } from '../ui/Icon';
 import PrimaryButton from '../ui/PrimaryButton';
-import ArticleFigure from './ArticleFigure';
 import {
   ARTICLE_BODY_MIN, ARTICLE_CAPTION_MAX, ARTICLE_IMAGE_MAX, articleImages, articleReadingMinutes,
   articleTextLength, articleWordCount, removeArticleImage, setArticleImageCaption, type ArticleLook,
@@ -66,7 +65,6 @@ export default function ArticleEditor(p: ArticleEditorProps) {
   const images = articleImages(p.body);
   const full = images.length + p.uploadingImages >= ARTICLE_IMAGE_MAX;
   const pill = { borderRadius: look.radius ? 999 : 0 };
-  const renderImage = React.useCallback((src: string, caption: string, key: string) => <ArticleFigure key={key} src={src} caption={caption} look={look} />, [look]);
 
   return (
     <View style={{ gap: 14 }}>
@@ -135,7 +133,7 @@ export default function ArticleEditor(p: ArticleEditorProps) {
 
       {p.preview ? (
         <View style={{ minHeight: 240 }}>
-          <MarkdownText content={p.body || t('articles.previewEmpty')} color={look.ink2} accent={look.accent} renderImage={renderImage} style={{ fontSize: look.mono ? 15 : 17, lineHeight: 28, fontFamily: look.font }} />
+          <ArticleMarkdown content={p.body || t('articles.previewEmpty')} look={look} size={look.mono ? 15 : 17} />
         </View>
       ) : (
         <TextInput
