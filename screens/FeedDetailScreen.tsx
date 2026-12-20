@@ -1838,6 +1838,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
             <FeedCard
               item={item}
               postPage
+              inlinePostCard
               fullContent
               disablePress
               prioritizeMedia

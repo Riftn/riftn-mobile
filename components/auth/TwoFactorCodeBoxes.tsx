@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { Animated, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Animated, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { authColors } from "./AuthControls";
 
@@ -15,12 +15,12 @@ interface Props {
 
 /**
  * Six boxes for an authenticator code, three, a dash, three — the same as the
- * website. One hidden field takes the typing (and the iOS / Android one-time
+ * website. One transparent field takes the typing (and the iOS / Android one-time
  * code autofill); the boxes only draw it. A wrong code shakes them.
  */
 export default function TwoFactorCodeBoxes({ value, onChange, onComplete, invalid, disabled, autoFocus = true }: Props) {
   const { t } = useTranslation();
-  const input = useRef<TextInput>(null);
+  const selection = useRef({ start: value.length, end: value.length });
   const shake = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -32,7 +32,17 @@ export default function TwoFactorCodeBoxes({ value, onChange, onComplete, invali
   }, [invalid, shake]);
 
   const handle = (text: string) => {
-    const digits = text.replace(/\D/g, "").slice(0, 6);
+    if (disabled) return;
+    let digits = text;
+    if (text.length > 6) {
+      // Native paste reports the whole edited field. Only a six-digit
+      // insertion may replace the old code, never a truncated combination.
+      const { start, end } = selection.current;
+      if (end > value.length || text.slice(0, start) !== value.slice(0, start)) return;
+      if (text.slice(start + 6) !== value.slice(end)) return;
+      digits = text.slice(start, start + 6);
+    }
+    if (!/^\d{0,6}$/.test(digits) || digits === value) return;
     onChange(digits);
     if (digits.length === 6) onComplete?.(digits);
   };
@@ -54,14 +64,13 @@ export default function TwoFactorCodeBoxes({ value, onChange, onComplete, invali
   };
 
   return (
-    <Pressable onPress={() => input.current?.focus()} accessible={false}>
+    <View>
       <Animated.View style={[styles.row, { transform: [{ translateX: shake }] }]}>
         {[0, 1, 2].map(box)}
         <View style={styles.dash} />
         {[3, 4, 5].map(box)}
       </Animated.View>
       <TextInput
-        ref={input}
         value={value}
         onChangeText={handle}
         editable={!disabled}
@@ -69,12 +78,12 @@ export default function TwoFactorCodeBoxes({ value, onChange, onComplete, invali
         keyboardType="number-pad"
         textContentType="oneTimeCode"
         autoComplete="one-time-code"
-        maxLength={6}
+        onSelectionChange={({ nativeEvent }) => { selection.current = nativeEvent.selection; }}
         caretHidden
         accessibilityLabel={t("twoFactor.codeLabel", "Six-digit code")}
-        style={styles.hidden}
+        style={styles.input}
       />
-    </Pressable>
+    </View>
   );
 }
 
@@ -94,6 +103,6 @@ const styles = StyleSheet.create({
   boxInvalid: { borderColor: "#F87171" },
   digit: { color: authColors.label, fontSize: 24, fontWeight: "700" },
   dash: { width: 10, height: 2, borderRadius: 1, backgroundColor: authColors.subtle },
-  // Off screen but focusable, so autofill and the keyboard still reach it.
-  hidden: { position: "absolute", width: 1, height: 1, opacity: 0, left: -1000 },
+  // Keep the native long-press paste menu available over every box.
+  input: { ...StyleSheet.absoluteFillObject, color: "transparent", backgroundColor: "transparent" },
 });

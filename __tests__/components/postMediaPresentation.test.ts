@@ -5,6 +5,18 @@ const root = join(__dirname, '..', '..');
 const readSource = (...path: string[]) => readFileSync(join(root, ...path), 'utf8');
 
 describe('post media presentation', () => {
+  it('fills both loading posters and playback on the phone detail card without dropping post controls', () => {
+    const detail = readSource('screens', 'FeedDetailScreen.tsx');
+    const card = readSource('components', 'Home', 'FeedCard.tsx');
+    const video = readSource('components', 'Home', 'FeedVideoPlayer.tsx');
+
+    expect(detail).toMatch(/item && stage \?[\s\S]*?<FeedCard\s+item=\{item\}\s+postPage\s+inlinePostCard\s+fullContent/);
+    expect(card).toContain('postPage={fullContent}');
+    expect(card).toContain('inlinePostCard={inlinePostCard}');
+    expect(video).toContain('inlinePostCard={props.inlinePostCard}');
+    expect(video.match(/feedVideoFit\(windowSize.width, postPage, [^;]+, inlinePostCard\)/g)).toHaveLength(3);
+  });
+
   it('keeps image drawer backing out of static theme styles and hides the covered grid', () => {
     const drawer = readSource('components', 'Home', 'ImageFeedDrawer.tsx');
     const home = readSource('screens', 'HomeScreen.tsx');

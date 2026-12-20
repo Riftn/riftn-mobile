@@ -169,6 +169,8 @@ interface FeedVideoPlayerProps {
   inlineWidth?: number;
   /** Post page uses the available width while keeping the inline height cap. */
   postPage?: boolean;
+  /** Phone detail cards keep post controls but fill the preview like Home. */
+  inlinePostCard?: boolean;
   /** Post-page Back uses the same glyph and tap area as Volume. */
   onBack?: () => void;
   videoUrl: string | undefined;
@@ -334,6 +336,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   thumbnail,
   listen,
   inlineWidth,
+  inlinePostCard = false,
   postPage = false,
   onBack,
   videoUrl,
@@ -722,8 +725,8 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   const compactStrip = splitControls && frameWidth < 320;
   const frameHeight = inlineWidth ? inlineWidth / mediaAspect : mediaBoxHeight(windowSize, frameWidth, mediaAspect, postPage, splitControls);
   const pictureHeight = frameHeight - (splitControls ? stripHeight : 0);
-  const posterFit = feedVideoFit(windowSize.width, postPage, posterAspect, frameWidth, pictureHeight);
-  const videoFit = feedVideoFit(windowSize.width, postPage, measuredAspect, frameWidth, pictureHeight);
+  const posterFit = feedVideoFit(windowSize.width, postPage, posterAspect, frameWidth, pictureHeight, inlinePostCard);
+  const videoFit = feedVideoFit(windowSize.width, postPage, measuredAspect, frameWidth, pictureHeight, inlinePostCard);
   // Size the native view from the upright picture. A coded landscape track
   // with a rotation flag would otherwise crop before rotating.
   const pictureBox = useMemo(() => feedVideoBox(measuredAspect, frameWidth, pictureHeight, videoFit),
@@ -2522,8 +2525,8 @@ const FeedVideoPlayerActive = memo(FeedVideoPlayerComponent);
  * same box, the same thumbnail, the same duration badge, and no player at all.
  * The full component mounts the moment the row scrolls into view.
  */
-const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "tokenId" | "storedAspect" | "storedAspectShown" | "thumbnail" | "duration" | "hideControls" | "onPress" | "postPage" | "onBack" | "isVisible" | "onTapReaction" | "inlineWidth"> & { feedPreview?: boolean; active?: boolean; onUnmute?: () => void; children?: React.ReactNode }> = memo(
-  ({ isPPVLocked, tokenId, storedAspect, storedAspectShown, thumbnail, duration, hideControls, onPress, onTapReaction, postPage = false, onBack, feedPreview = false, isVisible, active = false, onUnmute, children, inlineWidth }) => {
+const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "tokenId" | "storedAspect" | "storedAspectShown" | "thumbnail" | "duration" | "hideControls" | "onPress" | "postPage" | "inlinePostCard" | "onBack" | "isVisible" | "onTapReaction" | "inlineWidth"> & { feedPreview?: boolean; active?: boolean; onUnmute?: () => void; children?: React.ReactNode }> = memo(
+  ({ isPPVLocked, tokenId, storedAspect, storedAspectShown, thumbnail, duration, hideControls, onPress, onTapReaction, postPage = false, inlinePostCard = false, onBack, feedPreview = false, isVisible, active = false, onUnmute, children, inlineWidth }) => {
     const { t } = useTranslation();
     const measuredAspect = useMediaAspect(thumbnail, tokenId, THIN_MIN_RATIO, storedAspect, storedAspectShown);
     const posterAspect = getMeasuredMediaAspect(thumbnail) ?? storedAspect ?? null;
@@ -2539,7 +2542,7 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "toke
     const frameWidth = inlineWidth ?? mediaBoxWidth(windowSize, isMinimal, mediaAspect, postPage, splitControls, lineGain);
     const stripHeight = controlStripHeight(frameWidth);
     const frameHeight = inlineWidth ? inlineWidth / mediaAspect : mediaBoxHeight(windowSize, frameWidth, mediaAspect, postPage, splitControls);
-    const posterFit = feedVideoFit(windowSize.width, postPage, posterAspect, frameWidth, frameHeight - (splitControls ? stripHeight : 0));
+    const posterFit = feedVideoFit(windowSize.width, postPage, posterAspect, frameWidth, frameHeight - (splitControls ? stripHeight : 0), inlinePostCard);
     const mediaTap = useTapOnlyPress(() => onPress());
     return (
       <View
@@ -2718,6 +2721,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
       duration={props.duration}
       hideControls={props.hideControls}
       postPage={props.postPage}
+      inlinePostCard={props.inlinePostCard}
       onBack={props.onBack}
       onPress={onPosterPress}
       onTapReaction={props.onTapReaction}
