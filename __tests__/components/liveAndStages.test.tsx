@@ -157,12 +157,25 @@ describe('Go Live without camera permission', () => {
   const overlay = between(source, '{/* Permission overlay', '{/* Overlay container */}');
 
   it('skips camera permission for games and encoders', () => {
-    expect(overlay).toContain('{streamChecked && !game && !externalMode && !permission?.granted ? (');
-    expect(source).toContain('if (game || !permission || externalMode || !streamChecked) return;');
+    expect(overlay).toContain('{streamChecked && cameraEnabled && !game && !externalMode && !permission?.granted ? (');
+    expect(source).toContain('if (!cameraEnabled && streamChecked && permission?.status === "undetermined")');
     expect(source).toContain('onGameReady={game ? onStart : undefined}');
     expect(source).toContain('onScreenShareEnded={game ? stopGame : handleScreenShareEnded}');
     // A stream already on air from other software never mounts the camera.
-    expect(source).toContain('mountPublisher && streamChecked && !externalMode && (!game || gameRequested) ? (');
+    expect(source).toContain('mountPublisher && streamChecked && !externalMode && (game ? gameRequested : canPreview) ? (');
+  });
+
+  it('keeps devices opt-in through preview, permission refusal and fallback', () => {
+    expect(source).toContain('[cameraEnabled, setCameraEnabled] = useState(false)');
+    expect(source).toContain('[micEnabled, setMicEnabled] = useState(!!game)');
+    expect(source).toContain('hasInput && (!cameraEnabled || permission?.granted)');
+    expect(overlay).toContain('onPress={toggleCamera}');
+    const publisher = readSource('components', 'LiveProducer', 'WebRTCPublisher.tsx');
+    expect(publisher).toContain('if (video) kinds.push("camera")');
+    expect(publisher).toContain('if (audio) kinds.push("microphone")');
+    expect(publisher).toContain('video: cameraOff ? false : cameraVideo(facing)');
+    expect(publisher).toContain('video: true, audio: !micMuted');
+    expect(publisher).toContain('if (cameraOffRef.current || !local');
   });
 
   it('gives the overlay its own way out that never ends a broadcast unconfirmed', () => {

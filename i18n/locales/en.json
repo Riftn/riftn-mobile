@@ -11668,6 +11668,7 @@
     "tokenAmount": "{{amount}} tokens"
   },
   "goLive": {
+    "selectDevice": "Turn on camera or mic",
     "streamKey": "Stream Key",
     "ingestUrl": "Ingest URL",
     "encoderPermanentHint": "This key never changes. Set your encoder up once — next time just press Start there and Riftn creates the post for you.",
