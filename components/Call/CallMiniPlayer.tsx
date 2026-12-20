@@ -76,7 +76,49 @@ const CallMiniPlayer: React.FC = () => {
   );
 };
 
+export function IncomingCallPreview({ children }: { children: React.ReactNode }) {
+  const { currentCall, peerAddress, acceptCall, rejectCall } = useCall();
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const [expanded, setExpanded] = React.useState(false);
+  const peer = usePeerIdentity(currentCall?.caller_address || peerAddress);
+  if (!currentCall) return null;
+  if (expanded) return children;
+
+  const video = currentCall.call_type === "video";
+  const group = currentCall.group_id;
+  const name = group ? currentCall.group_name || t("calls.group", { defaultValue: "Group" }) : peer.name;
+  const kind = group
+    ? video ? t("calls.groupVideoCall", { defaultValue: "Group video call" }) : t("calls.groupVoiceCall", { defaultValue: "Group voice call" })
+    : t(video ? "calls.incomingVideo" : "calls.incoming");
+  const detail = group ? `${kind} · ${peer.name}` : kind;
+
+  return (
+    <View style={[styles.container, styles.incoming, { top: insets.top + 8, left: insets.left + 12, right: insets.right + 12 }]}>
+      <MessageSurface radius={24} />
+      <Pressable style={styles.who} onPress={() => setExpanded(true)} accessibilityRole="button"
+        accessibilityLabel={`${t("calls.expand")}: ${name}, ${detail}`}>
+        <Avatar uri={peer.avatarUrl} size={36} name={peer.name} />
+        <View style={styles.text} accessibilityLiveRegion="polite">
+          <Text style={styles.name} numberOfLines={1}>{name}</Text>
+          <Text style={styles.time} numberOfLines={1}>{detail}</Text>
+        </View>
+      </Pressable>
+      <Pressable style={[styles.button, styles.action]} accessibilityRole="button"
+        accessibilityLabel={t("calls.decline")} onPress={rejectCall}>
+        <Icon name="PhoneOff" size={20} color="#F4F4F5" />
+      </Pressable>
+      <Pressable style={[styles.button, styles.action, styles.buttonSolid]} accessibilityRole="button"
+        accessibilityLabel={t("calls.accept")} onPress={acceptCall}>
+        <Icon name={video ? "Video" : "Phone"} size={20} color="#0A0A0C" />
+      </Pressable>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  incoming: { height: 60, zIndex: 1100 },
+  action: { width: 44, height: 44 },
   container: {
     position: "absolute",
     left: 16,

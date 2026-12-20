@@ -3,6 +3,7 @@ import { useNavigation, type NavigationProp } from "@react-navigation/native";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import type { RootStackParamList } from "../../navigation/types";
 import { useCall } from "../../context/CallContext";
+import { IncomingCallPreview } from "./CallMiniPlayer";
 import { usePeerIdentity } from "./usePeerIdentity";
 
 function DirectCallScreen() {
@@ -29,7 +30,7 @@ function DirectCallScreen() {
 }
 
 export default function CallModalsHost() {
-  const { currentCall, callSummary } = useCall();
+  const { currentCall, isIncoming, callSummary } = useCall();
   if (!currentCall) {
     if (!callSummary) return null;
     const Ended = require('./CallEndedScreen').default;
@@ -37,9 +38,11 @@ export default function CallModalsHost() {
   }
   // Subtitles live as long as the call, minimised or not.
   const Captions = require('./CallCaptions').CallCaptionEngine;
-  if (currentCall.group_id) {
-    const Group = require('./GroupCallModal').default;
-    return <><Captions /><Group /></>;
-  }
-  return <><Captions /><DirectCallScreen /></>;
+  const Screen = currentCall.group_id ? require('./GroupCallModal').default : DirectCallScreen;
+  return (
+    <>
+      <Captions />
+      {isIncoming ? <IncomingCallPreview key={currentCall.id}><Screen /></IncomingCallPreview> : <Screen />}
+    </>
+  );
 }
