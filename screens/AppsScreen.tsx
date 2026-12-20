@@ -62,7 +62,7 @@ function AppRow({ app, onPress }: { app: MiniAppListing; onPress: (slug: string)
           <Text numberOfLines={1} style={styles.name}>{app.name}</Text>
           {app.tier === "verified" ? <Icon name="CircleCheck" size={14} color="#38BDF8" /> : null}
         </View>
-        <Text numberOfLines={1} style={styles.subtitle}>{app.subtitle ?? app.domain}</Text>
+        <Text style={styles.subtitle}>{app.subtitle ?? app.domain}</Text>
       </View>
     </Pressable>
   );
@@ -247,7 +247,7 @@ export default function AppsScreen() {
                     )}
                     <View style={styles.rowText}>
                       <Text numberOfLines={1} style={styles.name}>{row.miniapp_apps.name}</Text>
-                      <Text numberOfLines={1} style={styles.subtitle}>
+                      <Text style={styles.subtitle}>
                         {row.notifications_on ? t("miniApps.store.notificationsOn") : row.miniapp_apps.domain}
                       </Text>
                     </View>
@@ -280,7 +280,7 @@ export default function AppsScreen() {
                 <Image source={{ uri: game.art }} style={styles.icon} />
                 <View style={styles.rowText}>
                   <Text numberOfLines={1} style={styles.name}>{game.title}</Text>
-                  <Text numberOfLines={1} style={styles.subtitle}>{game.tagline}</Text>
+                  <Text style={styles.subtitle}>{game.tagline}</Text>
                 </View>
               </Pressable>
             ))}
