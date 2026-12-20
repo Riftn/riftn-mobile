@@ -1,6 +1,22 @@
 import { feedVideoBox, feedVideoFit } from "../../libs/feed-video-fit";
 
 describe("inline video picture", () => {
+  it.each([390, 767])("fills the phone card during loading and playback at %i", width => {
+    for (const aspect of [undefined, 9 / 16, 2]) {
+      expect(feedVideoFit(width, false, aspect, 360, 440)).toBe("cover");
+      expect(feedVideoFit(width, true, aspect, 360, 440, true)).toBe("cover");
+      expect(feedVideoFit(width, true, aspect, 360, 440)).toBe("contain");
+    }
+  });
+
+  it.each([768, 1024])("preserves wide framing even when resizing a phone card to %i", width => {
+    for (const aspect of [undefined, 9 / 16, 2, 1.5]) {
+      expect(feedVideoFit(width, false, aspect, 600, 400)).toBe("contain");
+      expect(feedVideoFit(width, true, aspect, 600, 400, true))
+        .toBe(feedVideoFit(width, true, aspect, 600, 400));
+    }
+  });
+
   it("keeps the portrait poster and decoded picture the same size in a wide slot", () => {
     for (const aspect of [undefined, 506 / 899, 1080 / 1920, 360 / 640]) {
       const fit = feedVideoFit(1536, false, aspect, 681, 507);

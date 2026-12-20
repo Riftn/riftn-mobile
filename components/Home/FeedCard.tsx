@@ -326,6 +326,7 @@ interface FeedCardProps {
   fullContent?: boolean;
   disablePress?: boolean;
   postPage?: boolean;
+  inlinePostCard?: boolean;
   /** Held press on the card (450 ms): own profile text posts open the background picker. */
   onHold?: () => void;
   /**
@@ -530,6 +531,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   fullContent = false,
   disablePress = false,
   postPage = false,
+  inlinePostCard = false,
   onHold,
   menuHost,
   onCommentPress: onCommentPressProp,
@@ -2265,6 +2267,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       listen={musicVideoListen}
       inlineWidth={tabletVideoWidth}
       postPage={fullContent}
+      inlinePostCard={inlinePostCard}
       onBack={postVideo && !retainFeedNav ? onBack : undefined}
       videoUrl={isActuallyGated ? undefined : (postVideoUrl || undefined)}
       mp4Url={isActuallyGated ? undefined : (postFileUrl || undefined)}
