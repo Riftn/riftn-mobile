@@ -16,14 +16,14 @@ import { holdLiveAudioSession, liveAudioHolders } from '../../libs/liveAudioSess
 beforeEach(() => { jest.useFakeTimers(); mockSetMode.mockClear(); });
 afterEach(() => { jest.useRealTimers(); });
 
-it('keeps the record category while held and puts playback back on release', () => {
+it('keeps the record category while held and puts playback back on release', async () => {
   const release = holdLiveAudioSession();
   expect(liveAudioHolders()).toBe(1);
   expect(mockSetMode).toHaveBeenLastCalledWith(expect.objectContaining({ allowsRecording: true, allowsBackgroundRecording: true, interruptionMode: 'mixWithOthers' }));
 
   // A video pausing elsewhere flips the session; the heartbeat puts it back.
   mockSetMode.mockClear();
-  jest.advanceTimersByTime(2000);
+  await jest.advanceTimersByTimeAsync(1000);
   expect(mockSetMode).toHaveBeenCalledTimes(1);
 
   // Leaving the app (a screen share does) re-asserts shortly after.
@@ -47,4 +47,23 @@ it('keeps the record category while held and puts playback back on release', () 
   mockSetMode.mockClear();
   jest.advanceTimersByTime(10000);
   expect(mockSetMode).not.toHaveBeenCalled();
+});
+
+it('leaves the session alone while the microphone is delivering, and steps in once it stops', async () => {
+  let sound = 0;
+  let flowing = true;
+  const release = holdLiveAudioSession(async () => (flowing ? (sound += 1) : sound));
+  mockSetMode.mockClear();
+  await jest.advanceTimersByTimeAsync(60000);
+  expect(mockSetMode).not.toHaveBeenCalled();
+
+  flowing = false;
+  await jest.advanceTimersByTimeAsync(2000);
+  expect(mockSetMode).toHaveBeenCalledWith(expect.objectContaining({ allowsRecording: true }));
+
+  mockSetMode.mockClear();
+  flowing = true;
+  await jest.advanceTimersByTimeAsync(10000);
+  expect(mockSetMode).not.toHaveBeenCalled();
+  release();
 });

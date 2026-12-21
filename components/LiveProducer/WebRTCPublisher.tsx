@@ -370,7 +370,17 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
   // the app once a screen share takes the creator out of it.
   useEffect(() => {
     if (!localReady || !streamRef.current?.getAudioTracks().length) return;
-    return holdLiveAudioSession();
+    return holdLiveAudioSession(async () => {
+      const reports = await pcRef.current?.getStats();
+      let captured: number | null = null;
+      let sent: number | null = null;
+      reports?.forEach((r: any) => {
+        if (r.kind !== "audio") return;
+        if (r.type === "media-source" && typeof r.totalSamplesDuration === "number") captured = r.totalSamplesDuration;
+        if (r.type === "outbound-rtp" && typeof r.packetsSent === "number") sent = r.packetsSent;
+      });
+      return captured ?? sent;
+    });
   }, [localReady]);
 
   // Android game capture is the original sender track, including on reconnect.

@@ -1,4 +1,5 @@
 import { useHomePostFilter } from "../hooks/useHomePostFilter";
+import VideoSetControls, { useVideoSetIndex, withVideoSlide } from "../components/Home/VideoSetControls";
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import { canShareToMoment } from "../components/Stories/post-moment";
 import StoryShelf from "../components/Stories/StoryShelf";
@@ -610,7 +611,7 @@ function ShortSubtitles({ progress, duration, enabled, ...props }: {
   return <CaptionOverlay {...props} positionMs={positionMs} hideButton />;
 }
 
-const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, onToggleSound, volume, playbackRate, onCycleSpeed, onVolume, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onSave, toolsVisible, onRevealTools, onFeedMenu, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
+const OneShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, onToggleSound, volume, playbackRate, onCycleSpeed, onVolume, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onSave, toolsVisible, onRevealTools, onFeedMenu, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
   // A hold or pinch stops the pager. If this short goes (swiped past, the list
   // rebuilt) while one is still down, its "let go" never comes, so the pager
   // is freed as it leaves instead of staying stuck until the viewer closes.
@@ -649,7 +650,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
   // anyone else is refused one and keeps the poster.
   const viewer = useUser();
   const signedShort = !noVideo && videoNeedsAccess(item);
-  const shortAccess = useVideoAccess(tokenId, signedShort, viewer?.walletAddress || viewer?.address);
+  const shortAccess = useVideoAccess((item as any).__playbackTokenId ?? tokenId, signedShort, viewer?.walletAddress || viewer?.address);
   // A locked clip the viewer cannot play said nothing: just its poster, and a
   // tap did nothing. Name the lock and open the way in, as the feed card does.
   const gate = useStreamAccessInfo(signedShort ? (item as any) : null)?.streamStatus;
@@ -658,7 +659,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
   const showLockCard = (subLocked || otherLocked) && !shortAccess.data?.url;
   // Otherwise the same string FeedCard plays, so a card opened into the
   // viewer keeps its player: the HLS ladder when the post has one, else the MP4.
-  const playbackUrl = useHlsFallback(() => getPlaybackUrl({ tokenId, hlsUrl: item.hlsUrl }));
+  const playbackUrl = useHlsFallback(() => getPlaybackUrl({ tokenId: (item as any).__playbackTokenId ?? tokenId, hlsUrl: item.hlsUrl }));
   const photoSongUrl = photoMedia?.soundtrackUrl;
   // A photo short's song loads from its direct link (no redirect hops).
   const photoSongSrc = useDirectStream(photoSongUrl);
@@ -5649,3 +5650,27 @@ function ReelLockCard({ subscribers, line, onPress }: { subscribers: boolean; li
     </View>
   );
 }
+
+/**
+ * A post with more than one video (libs/video-set): the short stays the post's
+ * own (likes, comments, caption) and only swaps the video it plays. Dots on
+ * the picture, arrows at the sides.
+ */
+function ShortItemWithSet(props: ShortItemProps) {
+  const set = useVideoSetIndex(props.item);
+  const item = useMemo(() => withVideoSlide(props.item as any, set.slide), [props.item, set.slide]);
+  return (
+    <View style={{ height: props.itemHeight }} testID="video-set-short">
+      <OneShortItem key={set.index} {...props} item={item} />
+      {props.isActive && (
+        <VideoSetControls index={set.index} total={set.total} onPick={set.setIndex} onStep={set.go} overlay />
+      )}
+    </View>
+  );
+}
+
+const ShortItem = React.memo(function ShortItem(props: ShortItemProps) {
+  return (props.item as any)?.videoSet?.length && !(props.item as any)?.stream
+    ? <ShortItemWithSet {...props} />
+    : <OneShortItem {...props} />;
+});

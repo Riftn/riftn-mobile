@@ -1,4 +1,5 @@
 {
+  "videoSet": {"max": "Jusqu'à {{n}} vidéos dans une publication", "order": "Les gens font défiler tes vidéos dans cet ordre", "addMore": "Ajoute jusqu'à {{n}} vidéos de plus à cette publication", "remove": "Retirer cette vidéo", "earlier": "Afficher plus tôt", "later": "Afficher plus tard", "add": "Vidéo", "previous": "Vidéo précédente", "next": "Vidéo suivante", "nOfTotal": "Vidéo {{n}} sur {{total}}", "addOne": "Ajouter une vidéo"},
   "postActivity": {"reposted": "a republié ceci", "reported": "Quelqu’un a signalé cette publication", "leftLikes": "a laissé {{amount}} j’aime", "liked": "a aimé ceci", "reactedWeighted": "a réagi {{emoji}} x{{amount}}", "reacted": "a réagi {{emoji}}"},
   "fractionHistory": {
     "button": "Historique",

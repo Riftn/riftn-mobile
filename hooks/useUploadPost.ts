@@ -1,4 +1,5 @@
 import { articleTextLength } from '../libs/article';
+import { MAX_VIDEO_SET_EXTRAS } from "../libs/video-set";
 import { canConfigurePpvPreview, parsePpvPreviewSeconds } from "../libs/ppv-preview";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useCallback, useMemo } from "react";
@@ -69,6 +70,8 @@ export type UploadPayload = {
   categories: string[];
   pickedImages: ImagePicker.ImagePickerAsset[];
   pickedVideo: ImagePicker.ImagePickerAsset | null;
+  /** Videos two to four of a video carousel, each with its cover. */
+  extraVideos?: Array<{ uri: string; name: string; mimeType: string; thumbnailUri?: string | null }>;
   /** Trim on the picked video, seconds. */
   videoTrim?: { start: number; end: number } | null;
   /** Mirror, turn, colour and vignette the server bakes into the video. */
@@ -370,6 +373,9 @@ export function useUploadPost() {
         videoTrim: video && p.videoTrim ? p.videoTrim : undefined,
         videoEdits: video && p.videoEdits ? p.videoEdits : undefined,
         videoOverlayUri: video && p.videoOverlayUri ? p.videoOverlayUri : undefined,
+        extraVideos: video && p.extraVideos?.length
+          ? p.extraVideos.slice(0, MAX_VIDEO_SET_EXTRAS).map((c) => ({ uri: c.uri, name: c.name, mimeType: c.mimeType, thumbnailUri: c.thumbnailUri ?? null }))
+          : undefined,
         destruct: video && p.destruct ? p.destruct : undefined,
         audio,
         thumbnailUri: thumb,

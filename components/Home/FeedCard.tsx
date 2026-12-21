@@ -1,4 +1,5 @@
 import { TokenText, TokenWord } from "../common/TokenAmount";
+import VideoSetControls, { useVideoSetIndex, withVideoSlide } from "./VideoSetControls";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
 import { ppvTokenLabel, tokenLabel, tokenSlot } from '../../libs/token-label';
 import { useIsNotInterested } from "../../libs/not-interested-store";
@@ -603,7 +604,9 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // hand-off to the shorts viewer or post page key the native player on this
   // exact string (via postVideoUrl below). Downloads use postFileUrl: they
   // need the file.
-  const videoPlaybackUrl = useHlsFallback(() => getPlaybackUrl({ tokenId, hlsUrl: item.hlsUrl }));
+  // A video carousel's slide plays its own file; everything else stays the post's.
+  const playbackTokenId = (item as any).__playbackTokenId ?? tokenId;
+  const videoPlaybackUrl = useHlsFallback(() => getPlaybackUrl({ tokenId: playbackTokenId, hlsUrl: item.hlsUrl }));
   const isWatchedVideo = useIsWatchedVideo(contentType === "video" || contentType === "short" ? tokenId : undefined);
   // Which post this card is showing. Everything the card remembers about a
   // post (open sheets, edits, a deletion) is held against this, so none of it
@@ -1031,7 +1034,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // A gated post's file is private: once the viewer is through the gate it
   // plays from a signed URL the API hands out. A locked viewer never asks.
   const requiresVideoAccess = isVideo && !isLive && videoNeedsAccess(item as any);
-  const videoAccess = useVideoAccess(tokenId, requiresVideoAccess && !isActuallyGated, userAddress);
+  const videoAccess = useVideoAccess(playbackTokenId, requiresVideoAccess && !isActuallyGated, userAddress);
   // What the player loads: the signed file for a gated post, otherwise the
   // HLS ladder when the post has one. postFileUrl is always a real file, for
   // the download and the rotation probe.
@@ -3904,6 +3907,21 @@ const hideCard = () => null;
  * a single bad post (an audio style the binary could not draw, on 2026-09-30)
  * made the whole feed unusable.
  */
+/**
+ * A post with more than one video (libs/video-set): the card stays the post's
+ * own, and only the video and its picture swap to the one picked below it.
+ */
+function VideoSetFeedCard(props: FeedCardProps) {
+  const set = useVideoSetIndex(props.item);
+  const item = useMemo(() => withVideoSlide(props.item as any, set.slide), [props.item, set.slide]);
+  return (
+    <View testID="video-set-card">
+      <FeedCardComponent key={set.index} {...props} item={item} />
+      <VideoSetControls index={set.index} total={set.total} onPick={set.setIndex} onStep={set.go} overlay={false} />
+    </View>
+  );
+}
+
 const FeedCard = memo(function GuardedFeedCard(props: FeedCardProps) {
   const item = props.item as any;
   // Someone the viewer blocked: gone at once, and back if they unblock.
@@ -3918,7 +3936,7 @@ const FeedCard = memo(function GuardedFeedCard(props: FeedCardProps) {
         texts={[item?.name, item?.description, item?.articleBody, item?.spoilerText, ...(item?.mediaDescriptions ?? [])]}
         authorAddress={item?.minter || item?.owner}
       >
-        <FeedCardComponent {...props} />
+        {item?.videoSet?.length && !item?.stream ? <VideoSetFeedCard {...props} /> : <FeedCardComponent {...props} />}
       </KeywordFilterGate>
     </ErrorBoundary>
   );
