@@ -1,12 +1,17 @@
 import React from 'react';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
+import SheetGlass, { SheetGlassFill } from '../../components/ui/SheetGlass';
+import AccentButtonGradient from '../../components/ui/AccentButtonGradient';
+import ThemeSurface from '../../components/ui/ThemeSurface';
 import SheetBackdrop, { SHEET_BACKDROP_INTENSITY, useSheetBackdrop } from '../../components/ui/SheetBackdrop';
 
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
   Platform: { OS: 'android' }, View: 'View',
-  StyleSheet: { absoluteFill: { position: 'absolute' } },
+  StyleSheet: { create: (s: unknown) => s, flatten: (s: unknown) => s, absoluteFill: { position: 'absolute' } },
 }));
+jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));
+jest.mock('../../components/ui/ChromeSurface', () => () => null);
 jest.mock('expo-blur', () => ({ BlurView: 'BlurView' }));
 jest.mock('react-native-reanimated', () => ({
   __esModule: true,
@@ -94,4 +99,28 @@ it('samples nothing while the sheet is closed', () => {
   expect(draw(false).blurs).toBe(0);
   platform.OS = 'ios';
   expect(draw(false).blurs).toBe(0);
+});
+
+it.each(['android', 'ios'])('keeps the plain scrim without frost on Immersive %s', os => {
+  platform.OS = os;
+  Object.assign(mockTheme, { theme: 'immersive' });
+  expect(draw()).toMatchObject({ blurs: 0, scrim: 'rgba(0,0,0,0.55)' });
+});
+
+it('uses the Immersive card colour for panels and keeps fixed brand accents', () => {
+  Object.assign(mockTheme, { theme: 'immersive', colors: { card: '#222222' } });
+  act(() => {
+    tree = create(<>
+      <SheetGlass />
+      <SheetGlassFill allThemes style={{}} />
+      <ThemeSurface />
+      <AccentButtonGradient>Continue</AccentButtonGradient>
+      <AccentButtonGradient neutral>Brand</AccentButtonGradient>
+    </>);
+  });
+  const views = tree.root.findAllByType('View' as any);
+  expect(views.map(view => view.props.style.at(-1).backgroundColor))
+    .toEqual(['#222222', '#222222', '#222222', '#383838']);
+  expect(tree.root.findAllByType('BlurView' as any)).toHaveLength(0);
+  expect(tree.root.findByType('LinearGradient' as any).props.children).toBe('Brand');
 });

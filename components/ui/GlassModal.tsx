@@ -126,7 +126,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
   const slides = isBottom && wrapPanel && Platform.OS === "android";
   // Drawers in the default dark theme take web's liquid glass; the canvas
   // themes, Minimal and System Light keep their own sheet material.
-  const glassDrawer = isBottom && !skin && !isMinimal && !isLight;
+  const glassDrawer = isBottom && !skin && !isMinimal && !isLight && theme !== "immersive";
   const blurBackdrop = isBottom || backdropScope === "full";
   // The Modal only renders this while it is up, so nothing samples the page
   // once it has faded out.

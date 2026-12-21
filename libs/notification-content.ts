@@ -13,6 +13,14 @@ export function notificationCelebration(
     .replace(/{{\s*(title|tier)\s*}}/g, (_, field: 'title' | 'tier') => values[field] ?? '');
 }
 
+// The numbered English milestone comes preformatted, bypassing the locale
+// template. Only remove its known prefix, never emoji in arbitrary previews.
+export function notificationDisplayText(type: string, content: string): string {
+  return type === 'video_milestone'
+    ? content.replace(/^🎉\s+(?=Your post reached (?:\d|a new milestone))/, '')
+    : content;
+}
+
 type NotificationContent = {
   type: string;
   actorUsername?: string;
@@ -133,7 +141,9 @@ export function localizedNotificationContent(
   }
 
   if (item.type === 'video_milestone') {
-    return language.startsWith('en') && item.content ? null : notificationCelebration(t, 'notifications.postMilestone');
+    return language.startsWith('en') && item.content
+      ? notificationDisplayText(item.type, item.content)
+      : notificationCelebration(t, 'notifications.postMilestone');
   }
   // Climbing a rung has no actor — nobody did it to the reader — so it is
   // answered above the guard below, which exists to hand anything without a

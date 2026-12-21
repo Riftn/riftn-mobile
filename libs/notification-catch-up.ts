@@ -1,3 +1,5 @@
+import { notificationDisplayText } from './notification-content';
+
 export const CATCH_UP_LIMIT = 30;
 
 export const catchUpPrompts = [
@@ -66,7 +68,7 @@ export function catchUpItem<T extends NotificationSource>(source: T, wallet: str
     source,
     sender,
     message: message.slice(0, 260),
-    preview: (message || source.content || type.replace(/_/g, ' ')).slice(0, 260),
+    preview: (message || notificationDisplayText(type, source.content || '') || type.replace(/_/g, ' ')).slice(0, 260),
     cleanup: reaction || acknowledgment,
     canClear: reaction || (fullText && !/[?？]/u.test(message) && postCommentTypes.has(type)),
     canNeedReply: !reaction && !acknowledgment,
