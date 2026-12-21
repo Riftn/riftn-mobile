@@ -1,3 +1,4 @@
+import { useHomePostFilter } from "../../hooks/useHomePostFilter";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import SkeletonBlock from "../Feed/SkeletonBlock";
 import { useTranslation } from "react-i18next";
@@ -381,10 +382,11 @@ const HomeImageGrid: React.FC<HomeImageGridProps> = ({
   });
 
   // Offset paging repeats rows across the page boundary; keep the first copy.
-  const items = useMemo<UnifiedFeedItem[]>(
-    () => flattenFeedPages<UnifiedFeedItem>(data?.pages ?? [], () => false),
-    [data],
-  );
+  const publicPost = useHomePostFilter();
+  const items = useMemo(() => {
+    const rows = flattenFeedPages<UnifiedFeedItem>(data?.pages ?? [], () => false);
+    return mergedParams.followingOnly ? rows : rows.filter(publicPost);
+  }, [data, mergedParams.followingOnly, publicPost]);
   const endReached = hasNextPage === false;
   const error = queryError ? (queryError as Error).message || t("copy.3d2301d732a7", { defaultValue: "Failed to load" }) : null;
 

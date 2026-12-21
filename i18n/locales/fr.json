@@ -274,6 +274,7 @@
     "publicOnly": "Les diffusions externes doivent être publiques et démarrer immédiatement. Désactivez la planification et les restrictions d’accès."
   },
   "tokenStore": {
+    "cardEligibility": "Consultez les paramètres de paiement de votre boutique d’applications pour savoir si votre carte de débit ou de crédit est acceptée.",
     "configError": "Impossible de vérifier la disponibilité des Tokens.",
     "title": "Acheter des Tokens",
     "balance": "Solde : {{amount}}",
@@ -3781,6 +3782,7 @@
     "transferDhb": "Transférer des tokens"
   },
   "wallet": {
+    "peerCardEligibility": "Consultez chaque offre sur Peer pour savoir si vous pouvez payer par carte de débit ou de crédit.",
     "peer": {
       "address": "Votre adresse Riftn sur Base",
       "balance": "Solde USDC sur Base",
@@ -8598,6 +8600,9 @@
     }
   },
   "earnings": {
+    "grossBySource": "Revenus bruts par source",
+    "paymentsBySource": "Paiements par source",
+    "unavailable": "Indisponible",
     "filter24h": "24h",
     "filter7d": "7j",
     "filter30d": "30j",
@@ -14366,6 +14371,12 @@
     "watchlist": "Liste de suivi"
   },
   "fractions": {
+    "noticeExpired": "Cette offre a expiré.",
+    "noticeFailed": "Impossible de vérifier l’offre. Réessayez plus tard.",
+    "noticeUnavailable": "L’offre initiale n’est plus disponible.",
+    "noticeUnknown": "Cette notification ne précise pas de quelle offre il s’agit. Seules les offres en cours sont affichées.",
+    "noticeWithdrawn": "Cette offre a été retirée.",
+    "notifiedOffer": "Offre de la notification",
     "feed": {
       "tipped": "a donné un pourboire à",
       "sentTokens": "a envoyé des jetons à",

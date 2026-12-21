@@ -84,7 +84,7 @@ it('opens LIVE from Home with the room playing under discovery and keeps the fir
   expect(home).toContain('style={railStyles.line}');
   const live = read('components/Shorts/ScrollerLive.tsx');
   expect(live).toContain('intro + height * i');
-  expect(live).toContain('swipeRooms(liveStreamRows(query.data), isAuthorBlocked)');
+  expect(live).toContain('swipeRooms(liveStreamRows(query.data).filter(publicPost), isAuthorBlocked)');
   expect(live).toContain('useSettledAutoplay(allowed && active, room.streamId');
   expect(live).toContain('key={room.streamId}');
   expect(live).toContain('roomPreview={preview}');

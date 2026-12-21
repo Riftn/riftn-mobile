@@ -117,6 +117,9 @@ export default function PeerEstimate({ appTokens }: { appTokens: boolean }) {
       </>}
     </>}
     {showPacks && appTokens && TOKEN_STORE_AVAILABLE && <>
+      {!store.loading && product && <Text className="text-sm text-zinc-300">
+        {t('tokenStore.cardEligibility', { defaultValue: 'Check your store’s payment settings to see if your debit or credit card is accepted.' })}
+      </Text>}
       {store.loading ? <ActivityIndicator color={gold} /> : product ?
         // The house primary key (solid white with ink on dark, solid ink with
         // white on light), not a pale gold wash the light tone pass washed out.

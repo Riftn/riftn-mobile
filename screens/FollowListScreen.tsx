@@ -1,3 +1,4 @@
+import { recordAcceptedFollow } from '../libs/accepted-follow-requests';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from "../hooks/useSearchFieldMaterial";
 import ThemePanel from '../components/ui/ThemePanel';
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
@@ -513,7 +514,11 @@ const FollowListScreen: React.FC = () => {
       { key: "followers", label: t("follow.followers"), count: counts?.followers },
     ];
     if (isOwner) {
-      base.push({ key: "notFollowingBack", label: t("network.notFollowingBack") });
+      // Friends are mutual follows, so the difference covers every page.
+      const count = typeof counts?.following === "number" && typeof counts.friends === "number"
+        ? Math.max(0, counts.following - counts.friends)
+        : null;
+      base.push({ key: "notFollowingBack", label: t("network.notFollowingBack"), count });
     }
     if (isOwner && isPrivateAccount) {
       base.push({ key: "requests", label: t("follow.requests") });
@@ -762,13 +767,14 @@ const FollowListScreen: React.FC = () => {
     setRequestsCount((prev) => Math.max(0, prev - 1));
     try {
       await acceptFollowRequest(item.requestId);
+      recordAcceptedFollow(authUser?.walletAddress || viewerAddress, item.requestId);
     } catch (e) {
       console.error("[FollowListScreen] acceptRequest error:", e);
       // Revert
       setRequestsData((prev) => [item, ...prev]);
       setRequestsCount((prev) => prev + 1);
     }
-  }, []);
+  }, [authUser?.walletAddress, viewerAddress]);
 
   const handleRejectRequest = useCallback(async (item: FollowRequestItem) => {
     // Optimistic remove

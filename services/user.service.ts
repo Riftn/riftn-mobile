@@ -205,6 +205,7 @@ export interface NotificationItem {
     streamId?: string;
     planId?: string;
     followId?: string;
+    action?: string;
     quoteTokenId?: number;
     /** story_like / story_mention: the moment, and its public poster frame when it has one. */
     storyId?: string;
@@ -933,7 +934,11 @@ export async function getFollowRequests(page = 1, limit = 20): Promise<FollowReq
  */
 export async function acceptFollowRequest(requestId: string) {
   const url = `/follow-requests/${encodeURIComponent(requestId)}/accept`;
-  return apiClient.post<any>(url, {}, { isAuthRequired: true });
+  const response = await apiClient.post<any>(url, {}, { isAuthRequired: true });
+  const result = response?.data ?? response;
+  const flags = [response?.success, response?.status, result?.result, result?.success, result?.status, result];
+  if (flags.includes(false) || !flags.includes(true)) throw new Error('Follow request was not approved');
+  return response;
 }
 
 /**

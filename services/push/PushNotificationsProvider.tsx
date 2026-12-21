@@ -7,6 +7,7 @@ import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { useUser, useAuthState, useAuthActions } from '../../context/AuthContext';
 import { usePublicChatAlerts } from '../../hooks/usePublicChatAlerts';
 import { usePublicChatReadSync } from '../../hooks/usePublicChatReadSync';
+import { fractionOfferTarget } from '../../libs/fraction-offer-target';
 import { ScreenNames } from '../../navigation/ScreenNames';
 import {
   registerForPushNotifications,
@@ -628,8 +629,13 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
 
         // Same targets as the rows in the list. These all fell to the default
         // and opened the notifications list instead of the thing they name.
+        case NotificationType.FRACTION_OFFER: {
+          const target = fractionOfferTarget(tokenId, data);
+          if (target) navigation.navigate(ScreenNames.PostInfo, target);
+          else navigation.navigate(ScreenNames.Notifications);
+          break;
+        }
         case NotificationType.SIGNAL_FLARE:
-        case NotificationType.FRACTION_OFFER:
         case NotificationType.FRACTION_OFFER_ACCEPTED:
         case NotificationType.FRACTION_OFFER_REJECTED:
         case NotificationType.FRACTION_PURCHASED:

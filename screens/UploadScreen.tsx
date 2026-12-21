@@ -1177,13 +1177,14 @@ export default function UploadScreen() {
     if (incomingDraft.replyPolicy) setReplyPolicy(incomingDraft.replyPolicy);
     if (incomingDraft.license) setLicense(parsePostLicense(incomingDraft.license));
 
-    // Restore images (we can only restore URIs — they may be stale)
+    // Restore the prepared file type alongside each local URI.
     if (incomingDraft.imageUris.length > 0) {
       const assets = incomingDraft.imageUris.map((uri, i) => ({
         uri,
         width: 0,
         height: 0,
         assetId: undefined,
+        mimeType: incomingDraft.imageMimeTypes?.[i],
         description: incomingDraft.imageAlts?.[i] ?? undefined,
       })) as any[];
       skipPhotoAutoEdit.current = true;
@@ -2117,6 +2118,7 @@ export default function UploadScreen() {
     quotedTokenId: quotedTokenId ? Number(quotedTokenId) : undefined,
     categories,
     imageUris: pickedImages.map((img) => img.uri),
+    imageMimeTypes: pickedImages.map((img) => postImageFile(img).mimeType),
     videoUri: pickedVideo?.uri ?? null,
     videoDuration: pickedVideo?.duration,
     videoWidth: pickedVideo?.width,

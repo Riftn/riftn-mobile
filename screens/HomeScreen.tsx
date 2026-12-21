@@ -1817,6 +1817,7 @@ function StandardHomeScreen() {
           key={imageFeed.token}
           ref={imageDrawerRef}
           showCloseButton={false}
+          publicHome={!feedParams.followingOnly}
           initialItems={imageFeed.items}
           initialIndex={imageFeed.index}
           feedParams={feedParams}

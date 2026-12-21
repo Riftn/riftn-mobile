@@ -10,7 +10,9 @@ import { tokenLabel } from '../libs/token-label';
  * "mint to unlock" toast.
  */
 import WebPurchaseLink from "../components/common/WebPurchaseLink";
-import React, { useMemo, useState } from "react";
+import { incomingBook, offerIdFrom, offerNotice, verifiedRows } from "../libs/fraction-offer-status";
+import { canOpenOfferPost } from "../libs/fraction-offer-target";
+import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator, Linking } from "react-native";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import { CC_LICENSE_NAMES, CC_LICENSE_URLS, ccLicense, parsePostLicense } from "../libs/post-license";
@@ -41,6 +43,7 @@ import {
   DEFAULT_FRACTION_CHAIN,
   TOTAL_FRACTIONS,
   useFractionListings,
+  useIncomingFractionOffers,
   type FractionListing,
   fractionTradeAddresses,
 } from "../hooks/useFractionMarket";
@@ -56,13 +59,12 @@ import { DhbCoin } from "../components/common/DhbCoin";
 import TranscriptSection from "../components/Post/TranscriptSection";
 import PostReactorsSection from "../components/Post/PostReactorsSection";
 import PostEditHistoryLine from "../components/Post/PostEditHistory";
-import PostStatsSection, { type StatsPart, type StatsRange } from "../components/Post/stats/PostStatsSection";
+import PostStatsSection, { canReadCreatorEarnings, type StatsPart, type StatsRange } from "../components/Post/stats/PostStatsSection";
 import { rangeForDays } from "../libs/reach-sources";
 import { usePostStats } from "../components/Post/stats/PostStatsSheet";
 import { GlowTabs } from "../components/ui/GlowTabs";
 import { setPostStartTime } from "../libs/post-start-time";
-import { Image } from "expo-image";
-import { fractionOwnership } from "../libs/fractionOwnership";
+import { fractionDistribution, fractionOwnership } from "../libs/fractionOwnership";
 import { getTokenHolders } from "../libs/token-holders";
 import CollectorPanel, { useEditionSupply } from "../components/Collect/CollectorPanel";
 import { ownershipKind } from "../libs/ownership-kind";
@@ -73,11 +75,7 @@ import { formatCount } from '../libs/format-count';
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { personName, personHandle } from "../libs/person-name";
 import { PersonName } from "../components/common/PersonName";
-const MEDALS: Record<number, number> = {
-  1: require("../assets/badges/1-medal.png"),
-  2: require("../assets/badges/2-medal.png"),
-  3: require("../assets/badges/3-medal.png"),
-};
+import { useNamedRows } from "../hooks/usePersonName";
 
 const EXPLORER_NAMES: Record<number, string> = { 8453: "BaseScan", 56: "BscScan" };
 
@@ -112,6 +110,44 @@ const Stat: React.FC<{ icon: IconName; value: React.ReactNode; label: string; wi
   </View>
 );
 
+function FractionOwnerRows({ holders, editionSupply, onCopy }: {
+  holders: ReturnType<typeof fractionOwnership>["holders"];
+  editionSupply: number;
+  onCopy: (address: string) => void;
+}) {
+  const { t } = useTranslation();
+  const owners = fractionDistribution(useNamedRows(holders), editionSupply);
+  return (
+    <>
+      <View style={styles.distributionBar}>
+        {owners.map(({ address, color, width }) => (
+          <View key={address} style={{ width, backgroundColor: color }} />
+        ))}
+      </View>
+      {owners.map(h => (
+        <View key={h.address} style={styles.holderRow}>
+          <View style={[styles.ownerMarker, { backgroundColor: h.color }]} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={[styles.value, styles.holderAddress]} numberOfLines={1}>{h.name}</Text>
+            <Text style={styles.muted}>
+              {h.balance}/{editionSupply}
+              {t("copy.854cbbb4f34f", { defaultValue: " fractions (" })}
+              {h.percentage}%)
+            </Text>
+          </View>
+          <Pressable
+            hitSlop={8}
+            onPress={() => onCopy(h.address)}
+            accessibilityLabel={t("copy.7614c65db3bf", { defaultValue: "Copy wallet address" })}
+          >
+            <Icon name="Copy" size={16} color="rgba(255,255,255,0.6)" />
+          </Pressable>
+        </View>
+      ))}
+    </>
+  );
+}
+
 export default function PostInfoScreen() {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<any>();
@@ -124,7 +160,11 @@ export default function PostInfoScreen() {
 
   const [editing, setEditing] = useState(false);
   // Owner only: Post Info is split into tabs; one date range across them.
-  const [infoTab, setInfoTab] = useState<StatsPart | "ownership">("overview");
+  const fromOffer = route.params?.tab === "ownership";
+  const [infoTab, setInfoTab] = useState<StatsPart | "ownership">(fromOffer ? "ownership" : "overview");
+  useEffect(() => {
+    setInfoTab(fromOffer ? "ownership" : "overview");
+  }, [fromOffer, route.params]);
   const [statsRange, setStatsRange] = useState<StatsRange>("30");
   // 24 hours is Reach-only and Custom is Reach and Overview; Earnings counts
   // in fixed windows.
@@ -139,14 +179,25 @@ export default function PostInfoScreen() {
   // Paint the post the tapped card already had (or the last copy on disk)
   // on the first frame; the full read only fills in what the card lacked.
   // Waiting on it here was the whole page sitting on a loader.
-  const { data: post, isLoading, isPlaceholderData, refetch } = useQuery({
-    queryKey: ["post-info", tokenId],
-    queryFn: async () => (await takeWarmRequest(`info:${tokenId}`, () => getNFT(tokenId))).result as any,
+  const viewer = (user?.address || user?.walletAddress || "").toLowerCase();
+  const offerId = offerIdFrom(route.params);
+  const postKey = fromOffer ? ["post-info", tokenId, "offer", viewer, offerId, route.params?.offerEntry] : ["post-info", tokenId];
+  const { data: result, isLoading, isPlaceholderData, isFetchedAfterMount, isError, refetch } = useQuery({
+    queryKey: postKey,
+    queryFn: async () => {
+      const response = fromOffer ? await getNFT(tokenId) : await takeWarmRequest(`info:${tokenId}`, () => getNFT(tokenId));
+      return response.result as any;
+    },
     enabled: !!tokenId,
-    staleTime: 60_000,
-    placeholderData: () => peekPostDetailSeed<any>(tokenId) ?? undefined,
+    staleTime: fromOffer ? 0 : 60_000,
+    ...(fromOffer && { refetchOnMount: "always" as const }),
+    placeholderData: fromOffer ? undefined : () => peekPostDetailSeed<any>(tokenId) ?? undefined,
   });
 
+  const minter = String(result?.minter || "");
+  const isOwner = result?.isOwner === true || (!!viewer && viewer === minter.toLowerCase());
+  const post = fromOffer && (!isFetchedAfterMount || isError || !canOpenOfferPost(result, tokenId, isOwner))
+    ? undefined : result;
   const isUnminted = post?.status === "signed";
   const { data: edition } = useEditionSupply(post?.status === "minted" ? tokenId : undefined);
   const ownership = ownershipKind(post, edition);
@@ -175,11 +226,18 @@ export default function PostInfoScreen() {
       const { data, error } = await supabase.from("tip_records").select("amount").eq("token_id", tokenId);
       return error || !data ? 0 : data.reduce((sum: number, r: any) => sum + Number(r.amount), 0);
     },
-    enabled: !!tokenId,
+    enabled: !!tokenId && (!fromOffer || !!post),
     staleTime: 120_000,
   });
 
-  const { data: listings = [] } = useFractionListings(isMinted && postFractions ? tokenId : undefined);
+  const asks = useFractionListings(isMinted && postFractions ? tokenId : undefined, fromOffer);
+  const listings = (fromOffer ? verifiedRows(asks) : asks.data) ?? [];
+  const bids = useIncomingFractionOffers(
+    fromOffer && isMinted && postFractions && DIGITAL_PURCHASES_ENABLED ? tokenId : undefined, viewer, offerId,
+  );
+  const verified = verifiedRows(bids);
+  const { offers, state } = incomingBook(verified ?? [], tokenId, viewer, offerId);
+  const notice = fromOffer && !bids.isFetching ? offerNotice(verified ? state : "error", t) : null;
   const { data: myBalance } = useFractionBalance(isMinted && postFractions ? tokenId : undefined, chainId);
   // Recheck on each visit since another wallet may have claimed.
   const { data: holderRows = [], isFetching: loadingHolders, isError: holdersFailed } = useQuery({
@@ -195,11 +253,8 @@ export default function PostInfoScreen() {
         new Promise<never>((_, reject) => setTimeout(() => reject(new Error("holders timeout")), 10_000)),
       ]),
   });
-  const { holders } = fractionOwnership(holdersFailed ? [] : holderRows, editionSupply);
+  const { holders, coverage } = fractionOwnership(holdersFailed ? [] : holderRows, editionSupply);
 
-  const viewer = (user?.address || user?.walletAddress || "").toLowerCase();
-  const minter = String(post?.minter || "");
-  const isOwner = post?.isOwner === true || (!!viewer && viewer === minter.toLowerCase());
   const categories: string[] = useMemo(
     () => (Array.isArray(post?.category) ? post.category : post?.category ? [post.category] : []),
     [post?.category],
@@ -229,6 +284,7 @@ export default function PostInfoScreen() {
     try {
       await deletePost(tokenId);
       await markPostDeleted(tokenId);
+      void queryClient.invalidateQueries({ queryKey: ["fraction-portfolio"] });
       toastSuccess(t("postOptions.postDeleted"));
       setConfirmDelete(false);
       navigation.goBack();
@@ -246,7 +302,7 @@ export default function PostInfoScreen() {
     setSavingVisibility(true);
     try {
       await togglePostVisibility(tokenId, hidden);
-      queryClient.setQueryData(["post-info", tokenId], (old: any) => (old ? { ...old, isHidden: hidden } : old));
+      queryClient.setQueryData(postKey, (old: any) => (old ? { ...old, isHidden: hidden } : old));
       toastSuccess(t("postInfo.visibilityUpdated"));
     } catch {
       toastError(t("postInfo.visibilityFailed"));
@@ -264,9 +320,9 @@ export default function PostInfoScreen() {
   };
 
   // Same query the owner's stats panel reads, so this costs no extra request.
-  const { data: ownerStats } = usePostStats(tokenId, isOwner && !!tokenId);
+  const { data: ownerStats } = usePostStats(tokenId, isOwner && !!post && !!tokenId);
 
-  if (isLoading && !post) {
+  if ((isLoading || (fromOffer && !isFetchedAfterMount)) && !post) {
     // Cold open from a link: the page's shape right away, not a loader.
     return (
       <View style={styles.root}>
@@ -322,8 +378,12 @@ export default function PostInfoScreen() {
   const creatorName = personName({ displayName: post.minterDisplayName, username: post.mintername });
   const isLive = post.postType === "live" || post.isLive !== undefined;
   const showStatsPanel = isOwner && !!tokenId && !isLive;
-  /** Visitors see every section in one list; the owner sees the picked tab. */
-  const onTab = (...tabs: (StatsPart | "ownership")[]) => !showStatsPanel || tabs.includes(infoTab);
+  const canReadEarnings = DIGITAL_PURCHASES_ENABLED || (
+    showStatsPanel && canReadCreatorEarnings(viewer, minter, isPlaceholderData)
+  );
+  /** Offer links show visitors only Ownership. Other visits keep the full list. */
+  const onTab = (...tabs: (StatsPart | "ownership")[]) =>
+    showStatsPanel ? tabs.includes(infoTab) : !fromOffer || tabs.includes("ownership");
   const txUrl = post.mintTxHash ? getTransactionLink(chainId, post.mintTxHash) : null;
   const created = parsePostTimestamp(post.createdAt);
   const floor = listings[0];
@@ -435,7 +495,7 @@ export default function PostInfoScreen() {
         )}
 
         {/* The creator's own stats: reach, badges, watch time, signed in vs out */}
-        {showStatsPanel && infoTab !== "ownership" && <PostStatsSection tokenId={tokenId} views={views} post={postSnapshot} part={infoTab} range={shownRange} />}
+        {showStatsPanel && infoTab !== "ownership" && <PostStatsSection tokenId={tokenId} views={views} post={postSnapshot} part={infoTab} range={shownRange} canReadEarnings={canReadEarnings} />}
 
         {isLive && onTab("overview") && (
           <Section title={t("postInfo.streamInfo")}>
@@ -530,11 +590,35 @@ export default function PostInfoScreen() {
                 </Pressable>
               </View>
             )}
+            {fromOffer && bids.isFetching && !verified && <ActivityIndicator size="small" />}
+            {notice && <Text style={styles.muted}>{notice}</Text>}
+            {fromOffer && offers.length > 0 && (
+              <>
+                <Text style={[styles.label, { marginTop: 8 }]}>{t("fractions.offersForYourFractions")}</Text>
+                {offers.map(offer => (
+                  <View key={offer.id} style={styles.listing}>
+                    <View>
+                      <Text style={styles.value}>
+                        {t("fractions.fractionCountDot", { count: offer.quantity })} <DhbCoin size={11} /> {t("fractions.priceEach", { price: offer.price_per_fraction })}
+                      </Text>
+                      {String(offer.id) === offerId && (
+                        <Text style={styles.label}>{t("fractions.notifiedOffer", { defaultValue: "Offer from notification" })}</Text>
+                      )}
+                      <Text style={styles.muted}><PersonName address={offer.buyer_address} /></Text>
+                    </View>
+                  </View>
+                ))}
+              </>
+            )}
             <Text style={[styles.label, { marginTop: 8 }]}>{t("postInfo.forSale")}</Text>
-            {listings.length === 0 ? (
+            {fromOffer && asks.isFetching && !asks.isFetchedAfterMount ? (
+              <ActivityIndicator size="small" />
+            ) : fromOffer && asks.isError ? (
+              <Text style={styles.muted}>{t("postInfo.unavailable")}</Text>
+            ) : listings.length === 0 ? (
               <Text style={styles.muted}>{t("fractions.noneForSale")}</Text>
             ) : (
-              listings.slice(0, 5).map((l) => (
+              (fromOffer ? listings : listings.slice(0, 5)).map((l) => (
                 <Pressable key={l.id} style={styles.listing} onPress={() => setBuying(l)}>
                   <View style={{ flex: 1 }}>
                     {Number(l.price_per_fraction) === 0 ? (
@@ -562,11 +646,14 @@ export default function PostInfoScreen() {
               {loadingHolders ? (
                 <ActivityIndicator color="rgba(255,255,255,0.6)" size="small" />
               ) : (
-              <Text style={styles.value}>
-                {holders.length > 0
-                    ? t("postInfo.owner", { count: holders.length })
-                    : t("postInfo.unavailable")}
-              </Text>
+                <Text style={styles.value}>
+                  {holders.length > 0 ? (
+                    <>
+                      {coverage < 100 && "≥ "}{t("postInfo.owner", { count: holders.length })}
+                      {coverage < 100 && ` · ${coverage}%`}
+                    </>
+                  ) : t("postInfo.unavailable")}
+                </Text>
               )}
             </View>
             {loadingHolders ? null : holders.length === 0 ? (
@@ -574,35 +661,7 @@ export default function PostInfoScreen() {
               // nothing about who owns it, so no "creator owns 100%" row here.
               <Text style={styles.muted}>{t("postInfo.ownersUnavailable")}</Text>
             ) : (
-              holders.map((h, i) => (
-                  <View key={h.address} style={styles.holderRow}>
-                    {MEDALS[i + 1] ? (
-                      <Image source={MEDALS[i + 1]} style={styles.medal} contentFit="contain" />
-                    ) : (
-                      <View style={styles.rank}>
-                        <Text style={styles.rankText}>{i + 1}</Text>
-                      </View>
-                    )}
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={[styles.value, styles.holderAddress]} numberOfLines={1}><PersonName address={h.address} /></Text>
-                      <Text style={styles.muted}>
-                        {h.balance}/{editionSupply}
-                        {t("copy.854cbbb4f34f", { defaultValue: " fractions (" })}
-                        {h.percentage}%)
-                      </Text>
-                    </View>
-                    <Pressable
-                      hitSlop={8}
-                      onPress={() => {
-                        copyToClipboard(h.address);
-                        toastSuccess(t("postInfo.copied"));
-                      }}
-                      accessibilityLabel={t("copy.7614c65db3bf", { defaultValue: "Copy wallet address" })}
-                    >
-                      <Icon name="Copy" size={16} color="rgba(255,255,255,0.6)" />
-                    </Pressable>
-                  </View>
-                ))
+              <FractionOwnerRows holders={holders} editionSupply={editionSupply} onCopy={copy} />
             )}
           </Section>
         )}
@@ -612,7 +671,7 @@ export default function PostInfoScreen() {
             owner only gets the post's tips here. */}
         {showStatsPanel ? (
           // Once the stats carry the money breakdown, tips are in it.
-          DIGITAL_PURCHASES_ENABLED && infoTab === "earnings" && !ownerStats?.earnings ? (
+          canReadEarnings && infoTab === "earnings" && !ownerStats?.earnings ? (
             <Section title={t("postStats.tipsAllTime")}>
               <View style={styles.grid}>
                 <Stat icon="Coins" value={postTips.toLocaleString()} label={t("postInfo.tipsOnPost")} wide />
@@ -644,7 +703,7 @@ export default function PostInfoScreen() {
             too, so the likes are there the moment Info opens. */}
         {isOwner && onTab("overview", "audience") && tokenId != null && <PostReactorsSection tokenId={tokenId} />}
 
-        {isPPV && DIGITAL_PURCHASES_ENABLED && onTab("earnings") && (
+        {isPPV && canReadEarnings && onTab("earnings") && (
           <Section title={t("postInfo.payPerView")}>
             <View style={styles.grid}>
               <Stat icon="Ticket" value={String(ppvSales ?? 0)} label={t("postInfo.ppvSales")} />
@@ -748,7 +807,7 @@ export default function PostInfoScreen() {
           initialShopLinks={post.shopLinks}
           alwaysShowTitle={post.postType === "feed-audio"}
           onSuccess={(edited) => {
-            queryClient.setQueryData(["post-info", tokenId], (old: any) => (old ? { ...old, ...edited } : old));
+            queryClient.setQueryData(postKey, (old: any) => (old ? { ...old, ...edited } : old));
             queryClient.invalidateQueries({ queryKey: ["post-edit-history", tokenId] });
           }}
         />
@@ -804,10 +863,9 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 10,
   },
+  distributionBar: { flexDirection: "row", height: 8, marginTop: 6, borderRadius: 4, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.1)" },
+  ownerMarker: { width: 10, height: 10, borderRadius: 5 },
   holderRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 10 },
-  medal: { width: 36, height: 36 },
-  rank: { width: 36, height: 36, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.1)", alignItems: "center", justifyContent: "center" },
-  rankText: { color: "#fff", fontSize: 13, fontWeight: "700" },
   holderAddress: { fontFamily: "monospace", fontSize: 13 },
   sectionHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   sectionTitle: { color: "rgba(255,255,255,0.6)", fontSize: 13, fontWeight: "600" },

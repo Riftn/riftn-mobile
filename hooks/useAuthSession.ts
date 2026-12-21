@@ -1,3 +1,4 @@
+import { homeMatureConfirmed } from '../libs/homePostVisibility';
 import { profileSessionMatchesWallet } from '../libs/profile-session';
 import { clearAuthTrace } from '../libs/auth-trace';
 import { translateCopy as _translateCopy } from '../i18n/copy';
@@ -155,7 +156,10 @@ export function useAuthSession({
         if (accountResult.status === "fulfilled") {
           const res: any = accountResult.value;
           const core = res?.data?.result || res?.result || null;
-          if (core) enriched = { ...base, ...core, hideBadgeAndBalance: core.hideBadgeAndBalance === true } as User;
+          if (core) enriched = {
+            ...base, ...core, hideBadgeAndBalance: core.hideBadgeAndBalance === true,
+            [homeMatureConfirmed]: core.showMatureContent === true,
+          } as User;
           log.debug("enrich:getAccount:done", {
             key,
             merged: !!core,
@@ -796,7 +800,10 @@ export function useAuthSession({
         (key) => !Object.is((current as any)[key], (partial as any)[key]),
       );
       if (!changed) return current;
-      const merged: User = { ...current, ...partial };
+      const merged: User = {
+        ...current, ...partial,
+        ...('showMatureContent' in partial ? { [homeMatureConfirmed]: partial.showMatureContent === true } : {}),
+      };
       setUser(merged);
       try {
         await setAuthUser(merged);
