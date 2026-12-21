@@ -652,7 +652,8 @@ const P: Record<ExtraStyle, Painter> = {
     // groove, and the music bursting out around the rim.
     const cx = w / 2, cy = h / 2, R = Math.min(h * 0.37, w * 0.28);
     const dt = dtOf(F);
-    S.r = (S.r || 0) + dt * 3.49; // 33⅓ rpm
+    // Held by a finger (useVinylScratch): the hand turns it, not the motor.
+    S.r = (S.r || 0) + (S.held ? 0 : dt * 3.49); // 33⅓ rpm
     S.k = Math.max(F.kick, (S.k || 0) - dt * 3);
     const pump = 1 + S.k * 0.025, Rp = R * pump;
     // Sound ring: spectrum bars bursting from the rim, colour walking round it.

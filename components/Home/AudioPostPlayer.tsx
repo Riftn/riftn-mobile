@@ -18,7 +18,8 @@ import {
   type ViewStyle,
   Platform,
 } from "react-native";
-import { GestureDetector } from "react-native-gesture-handler";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { useVinylScratch } from "./useVinylScratch";
 import { useScrubGesture } from "../../hooks/useScrubGesture";
 import { useHorizontalScrollGuard, useHorizontalSectionGuard } from "../../context/PagerGestureContext";
 import Slider from "@react-native-community/slider";
@@ -195,9 +196,13 @@ export const ScrubSurface: React.FC<{
   surface: ReturnType<typeof useSeekSurface>;
   style?: any;
   children: React.ReactNode;
-}> = ({ surface, style, children }) => (
-  <GestureDetector gesture={surface.gesture}>
-    <View onLayout={surface.onLayout} style={style} {...surface.touchGuard}>
+  /** Replaces the surface's own gesture (it must include it, e.g. Vinyl scratching first). */
+  gesture?: ReturnType<typeof useSeekSurface>["gesture"];
+  /** Also told the size, for a gesture that needs it. */
+  onLayout?: (e: LayoutChangeEvent) => void;
+}> = ({ surface, style, children, gesture, onLayout }) => (
+  <GestureDetector gesture={gesture ?? surface.gesture}>
+    <View onLayout={onLayout ? (e) => { surface.onLayout(e); onLayout(e); } : surface.onLayout} style={style} {...surface.touchGuard}>
       {children}
     </View>
   </GestureDetector>
@@ -1242,6 +1247,20 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
     claimOnStart: false,
   });
 
+  // Vinyl: a finger on the record scratches it (web: mouse, pen or finger).
+  const vinyl = useVinylScratch({
+    enabled: vizStyle === 'vinyl',
+    durationRef: totalDurationRef,
+    progressRef,
+    onStart: handleScrubStart,
+    onPreview: handleBottomScrub,
+    onSeek: handleBottomSeek,
+  });
+  const artworkGesture = useMemo(
+    () => (vizStyle === 'vinyl' ? Gesture.Exclusive(vinyl.gesture, artworkSurface.gesture) : artworkSurface.gesture),
+    [vizStyle, vinyl.gesture, artworkSurface.gesture],
+  );
+
   const compactSurface = useSeekSurface({
     position,
     onScrubStart: handleScrubStart,
@@ -1350,7 +1369,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
   const animateInline = shownPlaying && appForeground && isVisible && isFocused && !isFullscreen;
   const animateFullscreen = shownPlaying && appForeground && isFullscreen;
   const renderVisualizer = (height: number, mode: "inline" | "fullscreen" = "inline") => (
-    <ScrubSurface surface={artworkSurface}>
+    <ScrubSurface surface={artworkSurface} gesture={artworkGesture} onLayout={vinyl.onLayout}>
       <AudioVisualizer
         style={vizStyle}
         seed={seed}
@@ -1358,6 +1377,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
         hue={hue}
         position={position}
         height={height}
+        scratch={vinyl.scratch}
       />
     </ScrubSurface>
   );

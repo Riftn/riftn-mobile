@@ -574,17 +574,24 @@ export function joinCommunityViaInvite(w: string, code: string) {
 
 // ─── Admin log ───────────────────────────────────────────────────────────────
 
+export const ADMIN_LOG_PAGE = 200;
+
+/** Newest first, 200 at a time. Pass the last row to read the next older page. */
 export async function getCommunityAdminLog(
   communityId: string,
   walletAddress: string,
+  before?: { at: string; id: string } | null,
 ): Promise<CommunityAdminLogEntry[]> {
+  let request = (supabase as any)
+    .from("community_admin_log")
+    .select("*")
+    .eq("community_id", communityId);
+  if (before) {
+    // Keyset paging: rows sharing a timestamp are split by id, never skipped.
+    request = request.or(`created_at.lt."${before.at}",and(created_at.eq."${before.at}",id.lt.${before.id})`);
+  }
   const { data, error } = await withWalletHeader(
-    (supabase as any)
-      .from("community_admin_log")
-      .select("*")
-      .eq("community_id", communityId)
-      .order("created_at", { ascending: false })
-      .limit(200),
+    request.order("created_at", { ascending: false }).order("id", { ascending: false }).limit(ADMIN_LOG_PAGE),
     walletAddress,
   );
   if (error) throw error;
