@@ -208,7 +208,7 @@ export function getAffiliateShareImageUrl(code: string, layout: InviteLayout | "
 /** Only a short revision travels with the link. The server resolves both images from the code. */
 export function inviteProfileTag(name: string | null | undefined, profile: unknown) {
   const user = profile as { username?: string; avatarImageUrl?: string; coverImageUrl?: string; avatarUrl?: string; coverUrl?: string } | null;
-  return "g1" + inviteLinkTag(name) + inviteLinkTag([user?.username, user?.avatarImageUrl || user?.avatarUrl, user?.coverImageUrl || user?.coverUrl].join("|"));
+  return "g1" + inviteLinkTag(name) + inviteLinkTag(["pass-2", user?.username, user?.avatarImageUrl || user?.avatarUrl, user?.coverImageUrl || user?.coverUrl].join("|"));
 }
 
 export function buildInviteLink(code: string, name?: string | null, profile?: unknown): string {
