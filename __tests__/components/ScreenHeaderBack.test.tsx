@@ -267,3 +267,19 @@ it.each(['Get Info', 'Settings'])('keeps the %s header white after the Scroller 
   expect(toneColor(fill, true)).toBe('hsla(0,0%,100%,1)');
   act(() => tree.unmount());
 });
+
+it('converts Immersive header ink and backing exactly once in light mode', () => {
+  const { toneColor } = require('../../libs/jsx/tone');
+  jest.requireMock('../../context/ThemeContext').useAppTheme.mockReturnValue({
+    theme: 'immersive', themeChoice: 'immersive-light', isLight: true, skin: null,
+  });
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(<ScreenHeader title="Settings" />); });
+  const row = tree.root.findByProps({ testID: 'page-header-row' });
+  const fill = Object.assign({}, ...row.parent!.props.style).backgroundColor;
+  const title = row.findByProps({ accessibilityRole: 'header' });
+  const ink = Object.assign({}, ...title.props.style).color;
+  expect(toneColor(fill, true)).toBe('hsla(0,0%,98.4%,1)');
+  expect(toneColor(ink, false, true)).toBe('hsla(0,0%,4.3%,1)');
+  act(() => tree.unmount());
+});

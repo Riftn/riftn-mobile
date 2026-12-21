@@ -12,7 +12,7 @@ it('requests the active raster family with one shared cache revision', () => {
     for (const key of ['home', 'usernames', 'stages', 'tv', 'accounts', 'arcade', 'fractions', 'staking', 'command', 'superpowers', 'paint']) {
       const vector = theme === 'glass';
       const pack = theme === 'scroller' ? 'minimal' : theme === 'scroller-light' || theme === 'minimal-light' ? 'light'
-        : theme === 'system-light' || theme === 'immersive' ? 'system' : theme;
+        : theme === 'system-light' || theme === 'immersive' || theme === 'immersive-light' ? 'system' : theme;
       expect(themeIconUrl(theme, key)).toContain(`/theme-icons/${pack}/${key}.${vector ? 'svg' : 'webp'}?v=${THEME_ICON_REVISION}`);
     }
   }

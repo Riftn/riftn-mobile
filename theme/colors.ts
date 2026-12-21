@@ -25,6 +25,7 @@ export const APP_THEMES = [
   'scroller',
   'scroller-light',
   'immersive',
+  'immersive-light',
 ] as const;
 
 export type AppThemeName = (typeof APP_THEMES)[number];
@@ -164,11 +165,12 @@ export const colourfulColors: ThemeColors = {
  * that pass turns white. Video slides stay dark, as in every light theme.
  */
 export const MINIMAL_LIGHT = 'minimal-light' as const;
+export const IMMERSIVE_LIGHT = 'immersive-light' as const;
 export const SCROLLER_LIGHT = 'scroller-light' as const;
 
 /** Saved picks that paint ink on white. */
 export function isLightChoice(choice: string): boolean {
-  return choice === SYSTEM_LIGHT || choice === MINIMAL_LIGHT || choice === SCROLLER_LIGHT;
+  return choice === IMMERSIVE_LIGHT || choice === SYSTEM_LIGHT || choice === MINIMAL_LIGHT || choice === SCROLLER_LIGHT;
 }
 
 /**
@@ -180,10 +182,12 @@ export const LIGHT_PAIRS: Partial<Record<AppThemeName, AppThemeName>> = {
   system: SYSTEM_LIGHT,
   minimal: MINIMAL_LIGHT,
   scroller: SCROLLER_LIGHT,
+  immersive: IMMERSIVE_LIGHT,
 };
 
 /** The theme the app runs a saved choice as: System Light and Colourful run as System. */
 export function effectiveTheme(choice: AppThemeName): AppThemeName {
+  if (choice === IMMERSIVE_LIGHT) return 'immersive';
   if (choice === MINIMAL_LIGHT) return 'minimal';
   if (choice === SCROLLER_LIGHT) return 'scroller';
   return choice === SYSTEM_LIGHT || choice === COLOURFUL ? 'system' : choice;
@@ -287,6 +291,7 @@ const palettes: Record<AppThemeName, ThemeColors> = {
   'system-light': systemLightColors,
   colourful: colourfulColors,
   immersive: immersiveColors,
+  'immersive-light': { ...systemLightColors },
   minimal: minimalColors,
   'minimal-light': { ...systemLightColors, card: '#FFFFFF' },
   glass: canvasColors('#082a30', { card: '#103940', border: 'rgba(225,255,255,0.4)', accent: '#d7ffff' }),
@@ -350,7 +355,7 @@ export function getActiveTheme(): AppThemeName {
  * are driven by the matching CSS variables in global.css.
  */
 export const colors = new Proxy(systemColors, {
-  get: (_target, property) => Reflect.get(activeChoice === COLOURFUL ? colourfulColors : activeChoice === MINIMAL_LIGHT ? systemColors : palettes[activeTheme], property),
+  get: (_target, property) => Reflect.get(activeChoice === COLOURFUL ? colourfulColors : activeChoice === MINIMAL_LIGHT || activeChoice === IMMERSIVE_LIGHT ? systemColors : palettes[activeTheme], property),
 }) as ThemeColors;
 
 /**
