@@ -9,10 +9,9 @@ import UIKit
  *
  * The server sends a VoIP push (PushKit) for each incoming call. iOS wakes or
  * launches the app for it, and the push is reported to CallKit straight away,
- * which rings with the Riftn ringtone and shows the system call screen, also
+ * which uses the system ringtone and shows the system call screen, also
  * on the lock screen. iOS requires every VoIP push to be reported to CallKit,
- * so even an "end" push or a push while the app is open reports a call and
- * ends it at once.
+ * so even an unmatched "end" push reports a call and ends it at once.
  *
  * Answer and Decline are handed to JS (hooks/useNativeCallScreen.ts), which
  * joins or declines the call. Actions taken before JS is listening wait in
@@ -36,9 +35,7 @@ final class CallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
     config.maximumCallsPerCallGroup = 1
     config.supportedHandleTypes = [.generic]
     config.includesCallsInRecents = false
-    if Bundle.main.url(forResource: "call_ring", withExtension: "wav") != nil {
-      config.ringtoneSound = "call_ring.wav"
-    }
+    // Leave ringtoneSound unset so iOS applies the selected ringtone and ring mode.
     let provider = CXProvider(configuration: config)
     provider.setDelegate(self, queue: nil)
     return provider
@@ -49,6 +46,7 @@ final class CallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
   private var calls: [UUID: [String: String]] = [:]
   private var muteActions: [UUID: CXSetMutedCallAction] = [:]
   private var answered = Set<UUID>()
+  private var finished = Set<UUID>()
   private var timers: [UUID: DispatchWorkItem] = [:]
   private var pending: [[String: String]] = []
   /** Set while JS listens; otherwise call actions wait in `pending`. */
@@ -112,16 +110,37 @@ final class CallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
       return
     }
 
-    guard let uuid = known, calls[uuid] == nil else {
+    if let uuid = known, calls[uuid] != nil {
+      // The in-app signal may have arrived first, without a display name.
+      let update = CXCallUpdate()
+      update.localizedCallerName = callerName
+      provider.reportCall(with: uuid, updated: update)
+    }
+    guard let uuid = known, calls[uuid] == nil, !finished.contains(uuid) else {
       // A repeat of a call already on screen, or a malformed push.
       report(uuid: UUID(), name: callerName, video: video, endAtOnce: true, completion: completion)
       return
     }
-    // While the app is open it rings the call on its own screen.
-    let foreground = UIApplication.shared.applicationState == .active
-    report(uuid: uuid, name: callerName, video: video, endAtOnce: foreground, completion: completion) { [weak self] in
-      guard let self else { return }
-      self.calls[uuid] = ["sessionId": sessionId, "callType": video ? "video" : "audio"]
+    ring(uuid: uuid, sessionId: sessionId, name: callerName, video: video, completion: completion)
+  }
+
+  // iOS exposes the user's ringtone through CallKit, not as a playable media URL.
+  func setRinging(sessionId: String, video: Bool, ringing: Bool) {
+    guard let uuid = UUID(uuidString: sessionId) else { return }
+    if ringing {
+      guard calls[uuid] == nil, !finished.contains(uuid) else { return }
+      ring(uuid: uuid, sessionId: sessionId, name: "Riftn", video: video, completion: {})
+    } else if !answered.contains(uuid) {
+      end(sessionId: sessionId)
+    }
+  }
+
+  private func ring(uuid: UUID, sessionId: String, name: String, video: Bool, completion: @escaping () -> Void) {
+    // Reserve the session before the asynchronous report. PushKit and the app
+    // can learn about the same call in either order.
+    calls[uuid] = ["sessionId": sessionId, "callType": video ? "video" : "audio"]
+    report(uuid: uuid, name: name, video: video, endAtOnce: false, completion: completion) { [weak self] in
+      guard let self, self.calls[uuid] != nil, !self.answered.contains(uuid) else { return }
       // Same 45 s limit as the app's own ring.
       let timeout = DispatchWorkItem { [weak self] in
         guard let self, self.calls[uuid] != nil, !self.answered.contains(uuid) else { return }
@@ -152,8 +171,12 @@ final class CallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
     provider.reportNewIncomingCall(with: uuid, update: update) { [weak self] error in
       DispatchQueue.main.async {
         defer { completion() }
-        guard let self, error == nil else { return }
-        if endAtOnce {
+        guard let self else { return }
+        if error != nil {
+          if !endAtOnce { self.forget(uuid) }
+          return
+        }
+        if endAtOnce || self.calls[uuid] == nil {
           self.provider.reportCall(with: uuid, endedAt: nil, reason: .remoteEnded)
         } else {
           ringing?()
@@ -166,7 +189,13 @@ final class CallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
     for action in muteActions.values.filter({ $0.callUUID == uuid }) {
       completeMute(action.uuid.uuidString, applied: false)
     }
-    calls.removeValue(forKey: uuid)
+    // A delayed push must not restart ringing after an in-app answer or decline.
+    if calls.removeValue(forKey: uuid) != nil {
+      finished.insert(uuid)
+      DispatchQueue.main.asyncAfter(deadline: .now() + 45) { [weak self] in
+        self?.finished.remove(uuid)
+      }
+    }
     answered.remove(uuid)
     timers.removeValue(forKey: uuid)?.cancel()
   }
