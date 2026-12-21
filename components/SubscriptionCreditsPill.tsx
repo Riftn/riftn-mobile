@@ -85,7 +85,7 @@ const SubscriptionCreditsPill: React.FC = () => {
               activeOpacity={0.7}
               onPress={() => {
                 closeCard();
-                navigation.navigate(ScreenNames.CommandCentre);
+                navigation.navigate(ScreenNames.Dpay, { initialTab: "wallet" });
               }}
             >
               <View className="flex-row items-center justify-between">

@@ -160,7 +160,6 @@ const SCROLL_NAV_ITEMS: ScrollNavItem[] = [
   { icon: "Bell", labelKey: "nav.notifications", screen: ScreenNames.Notifications },
   { icon: "CalendarDays", labelKey: "nav.events", screen: ScreenNames.Events },
   { icon: "Mic", labelKey: "nav.stages", screen: ScreenNames.Stages },
-  { icon: "LayoutDashboard", labelKey: "nav.commandCentre", screen: ScreenNames.CommandCentre },
   // Wallet and Staking are the same screen on native, split by tab — hence the
   // explicit initialTab on both, so arriving from one never inherits the
   // other's tab.
