@@ -3284,7 +3284,9 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
               <Pressable style={styles.playbackButton} accessibilityRole="button" accessibilityLabel={t("subtitles.title")}
                 disabled={!subtitleControls} accessibilityState={{ selected: subtitleControls?.enabled, busy: subtitleControls?.loading }}
                 onPress={() => subtitleControls?.openLanguages()}>
-                <Icon name="Captions" size={20} color={subtitleControls?.enabled ? appTheme.colors.accent : "#fff"} />
+                {/* White like the buttons beside it; a small dot marks it on. */}
+                <Icon name="Captions" size={20} color="#fff" />
+                {subtitleControls?.enabled && <View style={styles.captionOnDot} pointerEvents="none" />}
               </Pressable>
             )}
             {wideClip && <Pressable style={styles.playbackButton} onPress={() => openFullscreen()}
@@ -5349,6 +5351,7 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: "center",
   },
   playbackButton: { width: 44, height: 44, justifyContent: "center", alignItems: "center" },
+  captionOnDot: { position: "absolute", bottom: 6, width: 3, height: 3, borderRadius: 1.5, backgroundColor: "#fff" },
   playbackRate: { color: "#fff", fontSize: 14, fontWeight: "700", fontVariant: ["tabular-nums"] },
   creatorFollow: {
     backgroundColor: "rgba(0,0,0,0.72)", borderRadius: 18, paddingHorizontal: 15, minHeight: 34,

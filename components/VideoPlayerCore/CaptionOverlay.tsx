@@ -419,12 +419,27 @@ const CaptionOverlay: React.FC<Props> = ({
         <View style={[styles.sheet, { paddingBottom: Math.max(24, insets.bottom + 12) }]}>
           <View style={styles.sheetHeader}>
             <Text style={styles.sheetTitle}>{t('subtitles.title')}</Text>
-            <Pressable
-              onPress={onToggle}
-              style={[styles.pill, enabled && styles.pillOn]}
-            >
-              <Text style={styles.pillText}>{enabled ? t('subtitles.on') : t('subtitles.off')}</Text>
-            </Pressable>
+            {/* The switch, then the close button with room between them, so
+                neither is pressed by mistake. */}
+            <View style={styles.sheetHeaderActions}>
+              <Pressable
+                onPress={onToggle}
+                accessibilityRole="switch"
+                accessibilityState={{ checked: enabled }}
+                style={[styles.pill, styles.headerPill, enabled && styles.pillOn]}
+              >
+                <Text style={styles.pillText}>{enabled ? t('subtitles.on') : t('subtitles.off')}</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => setPickerOpen(false)}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.close')}
+                hitSlop={8}
+                style={styles.sheetClose}
+              >
+                <Ionicons name="close" size={22} color="rgba(255,255,255,0.7)" />
+              </Pressable>
+            </View>
           </View>
 
           {/* Audio: the original track, or the same lines spoken by the
@@ -593,6 +608,9 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   sheetTitle: { color: '#FFFFFF', fontSize: 15, fontWeight: '600' },
+  sheetHeaderActions: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  headerPill: { minWidth: 48, height: 32, paddingVertical: 0, justifyContent: 'center', alignItems: 'center' },
+  sheetClose: { width: 32, height: 32, borderRadius: 8, justifyContent: 'center', alignItems: 'center' },
   sheetHint: {
     color: 'rgba(255,255,255,0.5)',
     fontSize: 12,
