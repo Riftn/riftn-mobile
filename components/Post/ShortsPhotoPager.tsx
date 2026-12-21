@@ -2,11 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { galleryIndex, rememberGalleryIndex } from '../../libs/media-presentation';
 import { StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
+import BlurSafeImage from '../common/BlurSafeImage';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useTranslation } from 'react-i18next';
 
 /** Horizontal photo navigation competes with, rather than moves, the vertical feed. */
-export function ShortsPhotoPager({ images, width, pagerGesture, galleryKey = '', counterTop = 100 }: {
+export function ShortsPhotoPager({ images, active, width, pagerGesture, galleryKey = '', counterTop = 100 }: {
+  active: boolean;
   images: string[]; width: number; pagerGesture: ReturnType<typeof Gesture.Native>; galleryKey?: string;
   /** Where the "1 / 6" pill sits: just under the viewer's top buttons (sound + dots top right). */
   counterTop?: number;
@@ -30,9 +32,9 @@ export function ShortsPhotoPager({ images, width, pagerGesture, galleryKey = '',
     <View style={StyleSheet.absoluteFill}>
       {/* Every photo shows whole, never cropped: its own blurred copy fills
           the screen around it, whatever its shape. */}
-      <Image source={url} style={[StyleSheet.absoluteFill, { opacity: 0.6 }]} contentFit="cover" blurRadius={40}
+      <BlurSafeImage source={url} autoplay={false} style={[StyleSheet.absoluteFill, { opacity: 0.6 }]} contentFit="cover" blurRadius={40}
         transition={0} accessible={false} pointerEvents="none" />
-      <Image source={url} style={StyleSheet.absoluteFill} contentFit="contain"
+      <Image source={url} autoplay={active} style={StyleSheet.absoluteFill} contentFit="contain"
         accessibilityLabel={`${t('dm.photo')} ${index + 1} / ${images.length}`} accessible
         accessibilityActions={[{ name: 'increment', label: t('dex.next') }, { name: 'decrement', label: t('dex.previous') }]}
         onAccessibilityAction={event => setIndex(current => Math.max(0, Math.min(images.length - 1,

@@ -43,13 +43,13 @@ export function needsSafeBlur(blurRadius: number | null | undefined): boolean {
   return Platform.OS === "android" && !!blurRadius && blurRadius > 0;
 }
 
-type SafeBlurProps = Pick<ImageProps, "source" | "style" | "contentFit" | "blurRadius" | "accessible" | "accessibilityLabel" | "testID" | "cachePolicy"> & {
+type SafeBlurProps = Pick<ImageProps, "source" | "style" | "contentFit" | "blurRadius" | "accessible" | "accessibilityLabel" | "testID" | "cachePolicy" | "autoplay"> & {
   onError?: () => void;
   onLoadEnd?: () => void;
 };
 
 /** The Android path on its own, for components that already wrap expo-image. */
-export function AndroidBlurredImage({ source, style, contentFit = "cover", blurRadius, accessible, accessibilityLabel, testID, cachePolicy, onError, onLoadEnd }: SafeBlurProps) {
+export function AndroidBlurredImage({ source, style, contentFit = "cover", blurRadius, accessible, accessibilityLabel, testID, cachePolicy, autoplay, onError, onLoadEnd }: SafeBlurProps) {
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
   const onLayout = useCallback((e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
@@ -88,6 +88,7 @@ export function AndroidBlurredImage({ source, style, contentFit = "cover", blurR
       {sample > 0 && box ? (
         <ExpoImage
           source={source}
+          autoplay={autoplay}
           contentFit={contentFit}
           cachePolicy={cachePolicy}
           transition={0}

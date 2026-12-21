@@ -19,6 +19,8 @@ export function useSettledVideoSource(
   sharedSource?: { loadedSource?: string | null },
   /** Attach the item at once (see replaceVideoSource). */
   immediate = false,
+  // Shorts already gates warm neighbours on playback of the current clip.
+  neighbourDelayMs = NEIGHBOUR_LOAD_DELAY_MS,
 ) {
   const loaded = useRef<string | null>(sharedSource?.loadedSource ?? null);
   const latest = useRef({ source, active, onReady, onError });
@@ -43,8 +45,8 @@ export function useSettledVideoSource(
         if (mounted.current && latest.current.source === source && latest.current.active) latest.current.onError?.();
       });
     };
-    if (!source || active) { load(); return; }
-    const timer = setTimeout(load, NEIGHBOUR_LOAD_DELAY_MS);
+    if (!source || active || neighbourDelayMs === 0) { load(); return; }
+    const timer = setTimeout(load, neighbourDelayMs);
     return () => clearTimeout(timer);
-  }, [player, source, active, immediate]);
+  }, [player, source, active, immediate, neighbourDelayMs]);
 }
