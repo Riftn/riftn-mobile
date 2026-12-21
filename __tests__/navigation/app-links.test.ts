@@ -66,6 +66,14 @@ beforeEach(() => {
 });
 
 describe('a link that starts the app', () => {
+  it.each(['/assistant', '/app/assistant'])('opens %s in the Assistant tab with its action', (path) => {
+    const root = target(resolve(`${path}?action=example`));
+    expect(root.name).toBe('Root');
+    expect(root.state.routes).toEqual([
+      expect.objectContaining({ name: 'AIChat', params: { action: 'example' } }),
+    ]);
+  });
+
   it.each(['christmasjackpot', '/christmasjackpot', '/app/christmasjackpot?ref=invite', '/app/jackpot'])('opens %s on Christmas Jackpot', (path) => {
     (emitProfileDeepLink as jest.Mock).mockClear();
     expect(appStack(resolve(path))).toEqual(['Root', 'Jackpot']);
