@@ -3614,10 +3614,6 @@ function HomeCategories({ home, openOptions, activityOpen, toggleActivity }: {
         onLayout={align} onContentSizeChange={align}>
         {middle.map(([type, label]) =>
           tab(label, !home.following && home.postType === type, () => home.selectType(type), true))}
-        <Pressable onPress={home.openMenu} onLongPress={openOptions} accessibilityRole="button"
-          accessibilityLabel={t("quickActions.title")} style={[railStyles.tab, { width }]}>
-          <Icon name="Settings" size={19} color="#fff" />
-        </Pressable>
       </ScrollView>
       {tab(forYou, !home.following && home.postType === "all", () => home.setFollowing(false))}
     </View>
@@ -3625,6 +3621,10 @@ function HomeCategories({ home, openOptions, activityOpen, toggleActivity }: {
 }
 
 const railStyles = StyleSheet.create({
+  header: { flex: 1, minWidth: 0 },
+  toolbar: { flexDirection: "row", height: 44, alignItems: "center", justifyContent: "space-between" },
+  shortcut: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  feeds: { flexDirection: "row", height: 44, width: "100%", maxWidth: 440, alignSelf: "center", alignItems: "center" },
   row: { flex: 1, minWidth: 0, marginHorizontal: 8, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
   track: { flexGrow: 0, flexShrink: 0, height: 44 },
   tab: { alignItems: "center", justifyContent: "center", height: 44 },
@@ -4913,13 +4913,26 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
         )}
 
         {home?.following && activityOpen && !isLiveSlide(activeItem) && (
-          <View style={{ position: "absolute", top: EDGE + 48, left: 10, right: 10, paddingHorizontal: 6,
+          <View style={{ position: "absolute", top: EDGE + 92, left: 10, right: 10, paddingHorizontal: 6,
             zIndex: 24, borderRadius: 16, backgroundColor: activityLight ? "#fffffff0" : "#101014df" }}>
             <StoryShelf />
           </View>
         )}
         <View className="dark-surface" style={[styles.topBar, { paddingTop: (home ? 0 : mediaInsets.top) + EDGE }]} pointerEvents="box-none">
-          {home ? (!isLiveSlide(activeItem) && <>
+          {home ? (!isLiveSlide(activeItem) && <View style={railStyles.header} pointerEvents="box-none">
+            <View style={railStyles.toolbar} pointerEvents="box-none">
+              <Pressable onPress={home.openMenu} onLongPress={openOptions} accessibilityRole="button"
+                accessibilityLabel={t("quickActions.title")} style={railStyles.shortcut}>
+                <Icon name="Settings" size={20} color="#fff" />
+              </Pressable>
+              <Image source={require("../assets/web-icons/dehub-mark.png")} contentFit="contain"
+                accessibilityLabel="Riftn" style={{ width: 22, height: 22 }} pointerEvents="none" />
+              <Pressable onLongPress={openOptions} delayLongPress={400} onPress={() => navigation.navigate(ScreenNames.Explore)}
+                accessibilityRole="button" accessibilityLabel={t("nav.explore")} style={railStyles.shortcut}>
+                <Icon name="Search" size={20} color="#fff" />
+              </Pressable>
+            </View>
+            <View style={railStyles.feeds} pointerEvents="box-none">
             <Pressable onPress={home.openLive} onLongPress={home.openMenu} accessibilityRole="button"
               accessibilityLabel={t("liveShorts.live")} style={{ minWidth: 40, height: 44, alignItems: "center", justifyContent: "center" }}>
               <View style={{ borderColor: "#fff", borderWidth: 2, borderRadius: 6, paddingHorizontal: 3, paddingVertical: 2, backgroundColor: "#0003" }}>
@@ -4928,10 +4941,8 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
             </Pressable>
             <HomeCategories home={home} openOptions={openOptions} activityOpen={activityOpen}
               toggleActivity={() => setActivityOpen(open => !open)} />
-            <Pressable onLongPress={openOptions} delayLongPress={400} onPress={() => navigation.navigate(ScreenNames.Explore)} hitSlop={10} accessibilityLabel={t("nav.explore")}>
-              <Icon name="Search" size={24} color="#fff" />
-            </Pressable>
-          </>) : <ChromeTouchTarget>
+            </View>
+          </View>) : <ChromeTouchTarget>
             <Pressable onPress={handleBack} hitSlop={CHROME_HIT_SLOP} style={[styles.backButton, activeWatch && styles.watchControl]} accessibilityLabel={activeWatch ? t("common.close") : t("profile.back")}>
               <Icon name={activeWatch ? "X" : "ArrowLeft"} size={24} color="#fff" />
             </Pressable>

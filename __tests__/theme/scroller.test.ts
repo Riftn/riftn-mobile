@@ -78,6 +78,9 @@ it('opens LIVE from Home with the room playing under discovery and keeps the fir
   const read = (file: string) => readFileSync(resolve(__dirname, '../..', file), 'utf8');
   const home = read('screens/ShortsViewerScreen.tsx');
   expect(home).toContain('onPress={home.openLive}');
+  const toolbar = home.slice(home.indexOf('<View style={railStyles.toolbar}'), home.indexOf('</View>) : <ChromeTouchTarget>'));
+  expect(toolbar).toMatch(/home\.openMenu[\s\S]*dehub-mark\.png[\s\S]*ScreenNames\.Explore[\s\S]*home\.openLive[\s\S]*<HomeCategories/);
+  expect(home.slice(home.indexOf('function HomeCategories'), home.indexOf('const railStyles'))).not.toContain('name="Settings"');
   expect(home).toContain('homeTypes.slice(1).map');
   expect(home).toContain('horizontal pagingEnabled disableIntervalMomentum');
   expect(home).toContain('selected && railStyles.current');

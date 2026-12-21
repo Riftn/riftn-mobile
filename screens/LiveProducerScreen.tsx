@@ -322,6 +322,14 @@ const LiveProducerScreen: React.FC = () => {
     staleTime: POST_LIKES_REFRESH_MS,
   });
   const liveChat = useLiveChat(chatTokenId != null ? `stream:${chatTokenId}` : undefined, { requireRoom: true });
+  // The producer can connect before the post is available. If that first
+  // join went unanswered, try the same room once after the stream goes live.
+  const { connected: chatConnected, room: joinedRoom, reconnect: rejoinChat } = liveChat;
+  useEffect(() => {
+    if (stage !== "live" || chatTokenId == null || !chatConnected || joinedRoom) return;
+    const retry = setTimeout(rejoinChat, 4000);
+    return () => clearTimeout(retry);
+  }, [stage, chatTokenId, chatConnected, joinedRoom, rejoinChat]);
   // Hold a line in your own chat: reactions, who reacted, Copy, Moderate, Delete.
   const me = String(user?.walletAddress || user?.address || "").toLowerCase();
   const hiddenLines = useHiddenLines(me || null);
@@ -1645,7 +1653,7 @@ const LiveProducerScreen: React.FC = () => {
               through a mid stop so the top of the message column is already
               sitting on something. */}
           <LinearGradient
-            colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.45)", "rgba(0,0,0,0.85)"]}
+            colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.22)", "rgba(0,0,0,0.60)"]}
             locations={[0, 0.5, 1]}
             style={{
               height: 420,

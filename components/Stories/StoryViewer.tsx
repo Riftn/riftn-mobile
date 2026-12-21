@@ -8,6 +8,7 @@
  */
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   Animated,
   Dimensions,
@@ -72,7 +73,7 @@ import { sendStoryReply } from "./story-reply";
 import MomentCaption from "./MomentCaption";
 import type { ImageTranslateResponse } from "../../services/translation.service";
 import { MomentComment, MomentHeart, MomentShare } from "./MomentIcons";
-import { FloatHearts, StoryRoomChat, TEXT_SHADOW, useMomentComments } from "./StoryRoom";
+import { FloatHearts, TEXT_SHADOW } from "./StoryRoom";
 import { ChromeFill, CHROME_HAIRLINE } from "../common/ViewerChrome";
 import { bottomGestureGap, topGestureGap } from "../../libs/system-edges";
 import { useOwnEdgeSwipe } from "../../hooks/useSwipeBack";
@@ -200,8 +201,6 @@ export default function StoryViewer({
   });
   const viewCount = audience.data?.pages[0]?.viewCount ?? item?.viewCount ?? 0;
   const viewsLabel = t("stories.viewsCount", { count: viewCount, formatted: formatCount(viewCount) });
-  const room = useMomentComments(item?.id, !!me, !!item && (item.commentCount ?? 1) > 0);
-  const roomComments = room.data?.comments ?? [];
   const originalRequest = useRef<symbol | null>(null);
   const linkedPostId = item?.postTokenId;
   const linkedPost = useQuery({
@@ -381,6 +380,39 @@ export default function StoryViewer({
 
   const edgeTop = insets.top + topGestureGap(insets.top);
   const edgeBottom = insets.bottom + bottomGestureGap(insets.bottom);
+
+  // Stay still until the system preference is known. A live change wins over the initial query.
+  const [reduceMotion, setReduceMotion] = useState(true);
+  useEffect(() => {
+    let pending = true;
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", reduced => {
+      pending = false;
+      setReduceMotion(reduced);
+    });
+    AccessibilityInfo.isReduceMotionEnabled().then(reduced => {
+      if (pending) setReduceMotion(reduced);
+    }).catch(() => {});
+    return () => {
+      pending = false;
+      subscription.remove();
+    };
+  }, []);
+
+  const previousAuthor = useRef(authorIdx);
+  const [arrivalX] = useState(() => new Animated.Value(0));
+  useLayoutEffect(() => {
+    const direction = Math.sign(authorIdx - previousAuthor.current);
+    previousAuthor.current = authorIdx;
+    if (!direction || reduceMotion) return;
+    arrivalX.setValue(direction * 24);
+    const arrival = Animated.timing(arrivalX, { toValue: 0, duration: 180, useNativeDriver: true });
+    arrival.start();
+    return () => {
+      arrival.stop();
+      arrivalX.setValue(0);
+    };
+  }, [arrivalX, authorIdx, reduceMotion]);
+
   // The Moment follows the finger down while it is dragged to close.
   const dragY = useRef(new Animated.Value(0)).current;
   const settleDrag = useCallback(() => {
@@ -656,7 +688,7 @@ export default function StoryViewer({
   return (
     <DarkRoomProvider>
       <View className="dark-surface" style={styles.root} {...pan.panHandlers}>
-      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateY: dragY }] }]}>
+      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateX: arrivalX }, { translateY: dragY }] }]}>
         <View style={styles.mediaFrame} onLayout={({ nativeEvent: { layout: { width, height } } }) => {
           setViewport((previous) => previous.width === width && previous.height === height ? previous : { width, height });
         }}>
@@ -818,7 +850,7 @@ export default function StoryViewer({
           ) : null}
         </ScrollView>
 
-        {/* Bottom: comments floating like live chat, then the say-something row. */}
+        {/* Private reply and Moment actions. */}
         {/* The keyboard view sets its own bottom padding on iPhone, so the safe-area gap lives on an inner view. */}
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -847,9 +879,6 @@ export default function StoryViewer({
                 <MomentCaption key={item.id} text={item.caption} publicContent={item.shareable === true} />
               ) : null}
             </View>
-          ) : null}
-          {!typing && roomComments.length > 0 ? (
-            <StoryRoomChat comments={roomComments} onOpen={() => setSheet("comments")} />
           ) : null}
           <View style={styles.replyRow}>
             {own ? (
