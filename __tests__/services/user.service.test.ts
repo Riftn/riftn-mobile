@@ -324,6 +324,15 @@ describe('services/user.service', () => {
       expect(mockPost.mock.calls[0][0]).toBe('/follow-requests/req-1/accept');
     });
 
+    it('requires a positive acknowledgement before showing a new follower', async () => {
+      mockPost.mockResolvedValueOnce({ data: { result: true } });
+      await expect(acceptFollowRequest('req-1')).resolves.toBeDefined();
+      for (const response of [{ result: false }, { success: true, data: { status: false } }, {}]) {
+        mockPost.mockResolvedValueOnce(response);
+        await expect(acceptFollowRequest('req-1')).rejects.toThrow();
+      }
+    });
+
     it('calls reject endpoint', async () => {
       mockPost.mockResolvedValueOnce({ success: true });
       await rejectFollowRequest('req-2');
