@@ -4504,7 +4504,11 @@
     "txTipReceived": "{{name}} 打赏了您 {{amount}} 枚代币",
     "transferDhb": "转账代币"
   },
+  "tokenStore": {
+    "cardEligibility": "请在应用商店的付款设置中查看是否接受你的借记卡或信用卡。"
+  },
   "wallet": {
+    "peerCardEligibility": "请逐一查看 Peer 上的报价，确认是否可以使用借记卡或信用卡付款。",
     "connectUnavailable": "此版本不支持连接钱包 — 请改用助记词恢复。",
     "connectedWrongWallet": "那个钱包是 {{connected}}，不是 {{address}}。未做任何更改。",
     "restoreWrongWallet": "这会打开另一个钱包，而不是 {{address}}。未做任何更改。",

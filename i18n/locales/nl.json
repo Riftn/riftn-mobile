@@ -274,6 +274,7 @@
     "publicOnly": "Externe streams moeten openbaar zijn en direct starten. Schakel planning en toegangsbeperkingen uit."
   },
   "tokenStore": {
+    "cardEligibility": "Controleer in de betaalinstellingen van je appstore of je betaalpas of creditcard wordt geaccepteerd.",
     "configError": "Beschikbaarheid van Tokens kon niet worden gecontroleerd.",
     "title": "Tokens kopen",
     "balance": "Saldo: {{amount}}",
@@ -3968,6 +3969,7 @@
     "transferDhb": "Tokens overmaken"
   },
   "wallet": {
+    "peerCardEligibility": "Bekijk per aanbieding op Peer of je met een betaalpas of creditcard kunt betalen.",
     "peer": {
       "address": "Je Riftn-adres op Base",
       "balance": "USDC-saldo op Base",

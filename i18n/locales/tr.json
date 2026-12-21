@@ -274,6 +274,7 @@
     "publicOnly": "Harici yayınlar herkese açık olmalı ve hemen başlamalıdır. Zamanlamayı ve erişim kısıtlamalarını kapatın."
   },
   "tokenStore": {
+    "cardEligibility": "Banka kartınızın veya kredi kartınızın kabul edilip edilmediğini uygulama mağazanızın ödeme ayarlarından kontrol edin.",
     "configError": "Token kullanılabilirliği kontrol edilemedi.",
     "title": "Token satın al",
     "balance": "Bakiye: {{amount}}",
@@ -4636,6 +4637,7 @@
     "transferDhb": "Token transferi"
   },
   "wallet": {
+    "peerCardEligibility": "Banka kartıyla veya kredi kartıyla ödeme yapıp yapamayacağınızı her Peer teklifinde kontrol edin.",
     "peer": {
       "address": "Base üzerindeki Riftn adresiniz",
       "balance": "Base üzerindeki USDC bakiyesi",

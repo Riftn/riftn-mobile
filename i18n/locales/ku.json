@@ -5720,6 +5720,7 @@
     "transferDhb": "Tokenan veguhezîne"
   },
   "wallet": {
+    "peerCardEligibility": "Li her pêşniyara Peer binêre ka tu dikarî bi karta debît an krediyê bidî an na.",
     "solanaSendUnavailable": "Şandin li ser Solana hîn ne berdest e",
     "connectUnavailable": "Girêdana berîkê di vê guhertoyê de tune ye — li şûna wê bi hevoka vegerandinê vegerîne.",
     "connectedWrongWallet": "Ew berîk {{connected}} e, ne {{address}}. Tiştek nehat guhertin.",
@@ -19687,6 +19688,7 @@
     "url": "URL ya Owncast an HLS"
   },
   "tokenStore": {
+    "cardEligibility": "Li mîhengên dayînê yên dikana sepanan binêre ka karta te ya debît an krediyê tê qebûlkirin an na.",
     "configError": "Nekarî berdestbûna Tokenê kontrol bikim.",
     "title": "Tokenan bikire",
     "balance": "Hevseng: {{amount}}",

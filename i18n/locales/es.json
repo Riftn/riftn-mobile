@@ -274,6 +274,7 @@
     "publicOnly": "Las emisiones externas deben ser públicas y empezar de inmediato. Desactiva la programación y las restricciones de acceso."
   },
   "tokenStore": {
+    "cardEligibility": "Revisa la configuración de pago de tu tienda de aplicaciones para ver si acepta tu tarjeta de débito o crédito.",
     "configError": "No se pudo comprobar la disponibilidad de Tokens.",
     "title": "Comprar Tokens",
     "balance": "Saldo: {{amount}}",
@@ -3781,6 +3782,7 @@
     "transferDhb": "Transferir tokens"
   },
   "wallet": {
+    "peerCardEligibility": "Consulta cada oferta de Peer para ver si puedes pagar con tarjeta de débito o crédito.",
     "peer": {
       "address": "Tu dirección de Riftn en Base",
       "balance": "Saldo de USDC en Base",
