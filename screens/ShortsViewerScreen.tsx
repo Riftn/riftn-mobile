@@ -5248,21 +5248,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: EDGE,
   },
   scrubLine: {
-    height: 6,
+    height: 3,
     overflow: "hidden",
-    borderRadius: 3,
+    borderRadius: 1.5,
     backgroundColor: "rgba(255,255,255,0.3)",
     justifyContent: "center",
   },
   scrubLineActive: {
-    height: 10,
-    borderRadius: 5,
+    height: 4,
+    borderRadius: 2,
     backgroundColor: "rgba(255,255,255,0.35)",
   },
   scrubFill: {
     width: "100%",
     height: "100%",
-    borderRadius: 5,
+    borderRadius: 2,
     backgroundColor: "rgba(255,255,255,0.9)",
   },
   scrubFillActive: {

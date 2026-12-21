@@ -54,10 +54,10 @@ function invalidateMarket(qc: ReturnType<typeof useQueryClient>) {
   qc.invalidateQueries({ queryKey: ['notifications'] });
 }
 
-export function useMyUsernameOffers(enabled: boolean) {
+export function useMyUsernameOffers(enabled: boolean, owner?: string) {
   const focused = useIsScreenFocused();
   return useQuery<MyUsernameOffers>({
-    queryKey: ['username-offers-mine'],
+    queryKey: owner ? ['username-offers-mine', owner] : ['username-offers-mine'],
     queryFn: () => usernameOffersService.mine(),
     enabled,
     // The other side acts from another device: an owner accepting has to reach

@@ -6,6 +6,7 @@
 import React from "react";
 import { Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { tipGoalSizes } from "../../libs/live-overlay/layout";
 import { setting, type OverlayKind } from "../../libs/live-overlay/registry";
 import type { OverlayRect, OverlayWidget } from "../../libs/live-overlay/types";
 import { clampRect } from "./StudioStage";
@@ -89,9 +90,22 @@ export function WidgetSettingsForm({ widget, portrait, onSettings, onRect }: Pro
     const h = rect.h * factor;
     onRect(clampRect({ w, h, x: rect.x + (rect.w - w) / 2, y: rect.y + (rect.h - h) / 2 }));
   };
+  const sizes = tipGoalSizes(widget, portrait);
   const sizeRow = (
     <View>
       <Label>{t("liveStudio.fields.size")}</Label>
+      {sizes.length > 0 && (
+        <View className="mb-2">
+          <Chips
+            value={sizes.find((size) => size.selected)?.label ?? ""}
+            options={sizes.map(({ label }) => ({ value: label, label }))}
+            onChange={(label) => {
+              const size = sizes.find((option) => option.label === label);
+              if (size) onRect(size.rect);
+            }}
+          />
+        </View>
+      )}
       <View className="flex-row gap-2">
         <TouchableOpacity onPress={() => resize(0.9)} className="px-4 py-2 rounded-xl bg-theme-neutrals-700/60">
           <Text className="text-white text-sm font-medium">{t("liveStudio.fields.smaller")}</Text>

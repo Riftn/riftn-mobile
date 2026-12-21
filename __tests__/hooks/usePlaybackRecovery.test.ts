@@ -268,6 +268,34 @@ describe('native playback recovery', () => {
     unmount();
   });
 
+  it('reports and reloads a live picture that stops while audio ticks continue', async () => {
+    const { player, events } = setup();
+    const sampleShortFrameAsync = jest.fn().mockResolvedValue(false);
+    Object.assign(player, { sampleShortFrameAsync });
+    const heard = jest.fn();
+    const off = require('../../libs/liveStallSignal').onLiveStall('live', heard);
+    const { result, unmount } = renderHook(() => usePlaybackRecovery(player as unknown as VideoPlayer, 'live', {
+      component: 'Test', allowed: () => true, live: true,
+    }));
+    await act(async () => result.current.recovery.start());
+    player.playing = true;
+    const tick = async (fresh: boolean) => {
+      sampleShortFrameAsync.mockResolvedValue(fresh);
+      act(() => events.get('timeUpdate')?.({ currentTime: ++player.currentTime }));
+      await act(async () => { jest.advanceTimersByTime(1000); });
+    };
+    for (let i = 0; i < 7; i++) await tick(false); // No video established yet.
+    await tick(true);
+    for (let i = 0; i < 5; i++) await tick(false);
+    expect(player.replaceAsync).not.toHaveBeenCalled();
+    await tick(false);
+    expect(heard).toHaveBeenCalledTimes(1);
+    expect(player.replaceAsync).toHaveBeenCalledTimes(1);
+    off();
+    unmount();
+    expect(sampleShortFrameAsync).toHaveBeenLastCalledWith(false);
+  });
+
   it('counts a silent live freeze as a stall for the light copy', async () => {
     const { onLiveStall } = require('../../libs/liveStallSignal');
     const heard = jest.fn();

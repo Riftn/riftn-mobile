@@ -76,7 +76,7 @@ const MakeOfferSheet: React.FC<Props> = ({ target, onClose }) => {
       title={t("fractions.makeAnOffer")}
     >
       <Text style={sheetStyles.link} numberOfLines={1}>
-        {target.title || t("fractions.postNumber", { id: target.tokenId })}
+        {target.title?.trim() || t("fractions.postNumber", { id: target.tokenId })}
       </Text>
       <NumberField label={t("fractions.numberOfFractions")} value={quantity} onChange={setQuantity} />
       <NumberField

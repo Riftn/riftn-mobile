@@ -43,6 +43,7 @@ export interface RequestView {
   description: string;
   imageUrl: string | null;
   authorAddress: string;
+  isPrivate: boolean;
   voteCount: number;
   commentCount: number;
 }
@@ -125,13 +126,14 @@ export const loadRequestComment = batcher<RequestCommentView>(async (ids, viewer
 export const loadRequest = batcher<RequestView>(async (ids) => {
   const { data, error } = await supabase
     .from('feature_requests')
-    .select('id, title, description, image_url, author_wallet_address, vote_count, comment_count')
+    .select('id, title, description, image_url, author_wallet_address, vote_count, comment_count, is_private')
     .in('id', ids);
   if (error) throw error;
   const out = new Map<string, RequestView>();
   for (const r of (data || []) as Array<{
     id: string; title: string; description: string | null; image_url: string | null;
     author_wallet_address: string; vote_count: number | null; comment_count: number | null;
+    is_private: boolean | null;
   }>) {
     out.set(r.id, {
       id: r.id,
@@ -139,6 +141,7 @@ export const loadRequest = batcher<RequestView>(async (ids) => {
       description: r.description || '',
       imageUrl: r.image_url,
       authorAddress: (r.author_wallet_address || '').toLowerCase(),
+      isPrivate: r.is_private !== false,
       voteCount: r.vote_count ?? 0,
       commentCount: r.comment_count ?? 0,
     });

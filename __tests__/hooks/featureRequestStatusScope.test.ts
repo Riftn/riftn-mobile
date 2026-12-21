@@ -9,6 +9,7 @@ jest.mock('../../services/supabase', () => {
   return { supabase: new PostgrestClient('https://example.test', { fetch: (...args: unknown[]) => mockFetch(...args) }) };
 });
 jest.mock('../../libs/ai-consent', () => ({}));
+jest.mock('../../libs/build-mentions', () => ({ notifyBuildMentions: jest.fn() }));
 jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ address: '0xABC' }) }));
 jest.mock('../../libs/supabase-wallet-client', () => ({
   withWalletHeader: (query: { setHeader: (key: string, value: string) => unknown }, wallet: string) => query.setHeader('x-wallet-address', wallet),

@@ -80,6 +80,7 @@ function NotificationRequestCardBase({ item, onOpen, onEngaged, translate = fals
   const actions = useFeatureThreadActions(fid, {
     title: row.customReferenceTitle || item.tokenTitle || "",
     authorAddress: request?.authorAddress ?? "",
+    isPrivate: request?.isPrivate !== false,
   });
 
   const [myReaction, setMyReaction] = useState<PostReaction | null>(null);
