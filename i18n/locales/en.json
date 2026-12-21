@@ -8722,6 +8722,7 @@
     "insufficientOnChain": "Insufficient on-chain balance for this token"
   },
   "converter": {
+    "previousAttempt": "Previous attempt",
     "title": "Import a video",
     "subtitle": "Paste a link to a video you already own and we'll publish it as a post on your profile. Queue as many as you like — they run one after another in the background.",
     "placeholder": "Paste a video link",

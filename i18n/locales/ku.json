@@ -10200,6 +10200,7 @@
     "insufficientOnChain": "Ji bo vê tokenê bermayiya li ser zincîrê têr nake"
   },
   "converter": {
+    "previousAttempt": "Hewla berê",
     "tryAgain": "Dîsa biceribîne",
     "statusImported": "Hat têxistin",
     "statusFailed": "Bi ser neket",

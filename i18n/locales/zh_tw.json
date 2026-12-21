@@ -8622,6 +8622,7 @@
     "insufficientOnChain": "此代幣的鏈上餘額不足"
   },
   "converter": {
+    "previousAttempt": "上一次嘗試",
     "title": "匯入影片",
     "subtitle": "貼上您已擁有的影片連結，我們將其作為帖子釋出到您的個人資料中。佇列中可以新增任意數量的影片——它們會在後臺一個接一個地執行。",
     "placeholder": "貼上影片連結",

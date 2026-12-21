@@ -8623,6 +8623,7 @@
     "insufficientOnChain": "此代币的链上余额不足"
   },
   "converter": {
+    "previousAttempt": "上一次尝试",
     "title": "导入视频",
     "subtitle": "粘贴您已拥有的视频链接，我们将其作为帖子发布到您的个人资料中。队列中可以添加任意数量的视频——它们会在后台一个接一个地运行。",
     "placeholder": "粘贴视频链接",

@@ -8534,6 +8534,7 @@
     "insufficientOnChain": "Solde on-chain insuffisant pour ce jeton"
   },
   "converter": {
+    "previousAttempt": "Tentative précédente",
     "title": "Importer une vidéo",
     "subtitle": "Collez un lien vers une vidéo que vous possédez déjà et nous la publierons en tant que message sur votre profil. Mettez en file d'attente autant que vous le souhaitez — elles s'exécutent l'une après l'autre en arrière-plan.",
     "placeholder": "Collez un lien vidéo",
