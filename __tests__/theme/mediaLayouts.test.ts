@@ -4,6 +4,17 @@ import { profileAvatarRadius } from "../../libs/avatar-shape";
 
 const source = (path: string) => readFileSync(resolve(__dirname, "../..", path), "utf8");
 
+it("limits animated Shorts images to the active foreground photo", () => {
+  const viewer = source("screens/ShortsViewerScreen.tsx");
+  const photos = source("components/Post/ShortsPhotoPager.tsx");
+  expect(viewer).toContain("images={photoMedia.imageUrls} active={isActive}");
+  expect(viewer).toContain("source={backdropSource} autoplay={false}");
+  expect(viewer.match(/source=\{thumbnail\} autoplay=\{false\}/g)).toHaveLength(2);
+  expect(photos).toContain("<BlurSafeImage source={url} autoplay={false}");
+  expect(photos).toContain("<Image source={url} autoplay={active}");
+  expect(source("components/common/BlurSafeImage.tsx")).toContain("autoplay={autoplay}");
+});
+
 it("keeps Scroller tools on the permitted menu routes and page sections flat", () => {
   const drawer = source("components/Profile/ScrollerProfileDrawer.tsx");
   expect(drawer).toContain("useAllowedMenuItems()");
