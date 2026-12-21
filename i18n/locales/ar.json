@@ -7224,7 +7224,7 @@
     "bannerReserved": "‏@{{handle}} هو مسار في Riftn، لذا لا يمكن لأحد امتلاكه أو بيعه.",
     "loadFailed": "تعذر تحميل السوق",
     "noSearchResults": "لا توجد أسماء معروضة للبيع تطابق ذلك",
-    "examplesOnly": "أمثلة فقط · @orbitfox · @mintwave",
+    "examplesHeading": "أمثلة فقط",
     "noListings": "لا توجد أسماء معروضة للبيع بعد",
     "askingPrice": "السعر المطلوب",
     "priceHint": "≈ {{usd}} دولار · يُدفع مباشرة للبائع، ولا يأخذ Riftn أي عمولة",

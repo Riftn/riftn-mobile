@@ -28,7 +28,7 @@ import { translateCopy as _translateCopy } from "../../i18n/copy";
 import FeedSearchBar from "./FeedSearchBar";
 import { PILL_ROW_HEIGHT } from "../page/pillMetrics";
 import { usePillGlide } from "../page/pillGlide";
-import type { FeedSearchTab } from "../../libs/feed-search";
+import { homeFeedOrder, type FeedSearchTab } from "../../libs/feed-search";
 
 interface NavItem {
   icon: IconName;
@@ -52,7 +52,10 @@ const NAV_ITEMS: NavItem[] = [
 /** The tabs in pager order, for chrome that names the current one (the
  *  system theme's collapsed island). */
 export const FEED_NAV_ITEMS: readonly NavItem[] = NAV_ITEMS;
-const NAV_ITEMS_NO_SHORTS: readonly NavItem[] = NAV_ITEMS.filter((item) => item.postType !== "short");
+const VIDEO_TAB: NavItem = {
+  icon: "Video", postType: "video",
+  get tooltip() { return _translateCopy("feed.videos", { defaultValue: "Videos" }); },
+};
 
 /**
  * The tabs actually shown, in pager order. Turning Shorts off in Settings
@@ -61,7 +64,11 @@ const NAV_ITEMS_NO_SHORTS: readonly NavItem[] = NAV_ITEMS.filter((item) => item.
  */
 export function useFeedNavItems(): readonly NavItem[] {
   const { shorts } = useAppPrefs();
-  return shorts ? NAV_ITEMS : NAV_ITEMS_NO_SHORTS;
+  const { theme, skin } = useAppTheme();
+  const order = homeFeedOrder(theme === "immersive" && !skin, shorts);
+  return useMemo(() => order.map(key =>
+    key === "video" ? VIDEO_TAB : NAV_ITEMS.find(item => item.postType === key)!
+  ), [order]);
 }
 
 interface FeedNavBarProps {

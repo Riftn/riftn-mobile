@@ -47,6 +47,7 @@ import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
+import { UsernameExamples } from '../components/Usernames/UsernameExamples';
 import { useBrowseUsernames, USERNAME_SORTS } from "../hooks/useUsernameMarket";
 import type { UsernameListing, UsernameSort } from "../services/username-market.service";
 import { PersonName } from "../components/common/PersonName";
@@ -251,12 +252,13 @@ export function UsernamesBody({
 
   const activeBand = PRICE_BANDS.find((b) => b.key === band);
   const debouncedSearch = useDebouncedValue(search, 300);
-  const { data, isLoading, isSuccess, isPlaceholderData, isError, refetch, isRefetching } = useBrowseUsernames({
+  const query = useBrowseUsernames({
     search: debouncedSearch,
     sort,
     minPriceUsd: activeBand?.min,
     maxPriceUsd: activeBand?.max,
   });
+  const { data, isLoading, isError, refetch, isRefetching } = query;
 
   const listings = data?.listings ?? [];
   useSharedListing<UsernameListing>(initialHandle, debouncedSearch, data?.listings, setSelected, handle => {
@@ -415,13 +417,15 @@ export function UsernamesBody({
                   tintColor={theme.colors.accent}
                 />
               }
+              ListFooterComponent={
+                !search && !debouncedSearch && !initialHandle && !band && sort === "newest"
+                  ? <UsernameExamples query={query} />
+                  : null
+              }
               ListEmptyComponent={
                 <PageEmpty
                   icon="usernames"
                   title={debouncedSearch ? t("usernames.noSearchResults") : t("usernames.noListings")}
-                  body={isSuccess && !isPlaceholderData && data.total === 0 && !search && !debouncedSearch && !band
-                    ? t("usernames.examplesOnly", { defaultValue: "Examples only · @orbitfox · @mintwave" })
-                    : undefined}
                 />
               }
             />

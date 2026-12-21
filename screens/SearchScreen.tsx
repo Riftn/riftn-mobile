@@ -1380,7 +1380,7 @@ const SearchScreen: React.FC = () => {
                 className="flex-1 text-white"
                 style={[SEARCH_INPUT_CLEAR, styles.pillInput, scroller ? { fontSize: 16, color: "#FFFFFF" } : null]}
                 selectionColor={scroller ? scroller.tabIconActive : undefined}
-                placeholder={t("search.searchDehub")}
+                placeholder={theme === "immersive" ? t("common.search") : t("search.searchDehub")}
                 placeholderTextColor="#9CA3AF"
                 value={searchQuery}
                 onChangeText={(next) => {
