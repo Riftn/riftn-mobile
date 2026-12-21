@@ -207,6 +207,7 @@ import HoldGateSheet from "../common/HoldGateSheet";
 import { hideDislikedPost, restoreDislikedPost } from "../../libs/disliked-posts-store";
 import KeywordFilterGate from "./KeywordFilterGate";
 import { useIsAuthorBlocked } from "../../libs/blocked-authors";
+import { opensWatchPage } from "../../libs/immersiveWatch";
 import { storedVideoAspect, storedVideoSizeShown } from "../../libs/video-aspect";
 import { reportPostDownload, reportPostEvent } from "../../services/post-stats.service";
 import { maxImageDensity } from "../../libs/deviceTier";
@@ -1205,13 +1206,14 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // A warned video opens in the shorts viewer too, which keeps the warning on
   // the clip until it is opened (WarningShortSlide); opened here, it is not
   // asked again there.
+  const watchPage = !skin && opensWatchPage(theme, contentType, storedVideoAspect(item.videoInfo));
   const videoViewerReady = canOpenPostVideoViewer(item as any, isActuallyGated || matureGate.isGated);
   const { reveal: revealContentWarning } = contentWarning;
   const openContentWarning = useCallback(() => {
     markContentWarningSeen(tokenId);
     revealContentWarning();
   }, [tokenId, revealContentWarning]);
-  useWarmVideoViewer(isVisible && isVideo && videoViewerReady);
+  useWarmVideoViewer(!watchPage && isVisible && isVideo && videoViewerReady);
   const handleVideoViewerPress = useCallback(() => {
     if (!videoViewerReady || tokenId == null || scrubBoundary.claimed.value) return;
     if (postVideoUrl) preparePostMediaNavigation(postVideoUrl, { replayEndingVideo: true });
@@ -1239,7 +1241,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const openPost = useCallback((toViewer: boolean) => {
     if (scrubBoundary.claimed.value) return;
     if (disablePress) return;
-    if (toViewer && isVideo && !isLive && videoViewerReady) {
+    if (toViewer && !watchPage && isVideo && !isLive && videoViewerReady) {
       handleVideoViewerPress();
       return;
     }
@@ -1262,7 +1264,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       navigation.navigate(ScreenNames.FeedDetail, { postId: String(tokenId) });
     }
   }, [
-    disablePress, isLive, isVideo, videoViewerReady, handleVideoViewerPress, openLive, item, tokenId, postVideoUrl, audioSource,
+    disablePress, watchPage, isLive, isVideo, videoViewerReady, handleVideoViewerPress, openLive, item, tokenId, postVideoUrl, audioSource,
     navigation, hideUserProfile, onBeforeNavigate, soundtrack, scrubBoundary.claimed, profileFeed,
   ]);
 
@@ -2308,7 +2310,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       isAutoplayActive={isAutoplayActive}
       isSignedIn={isSignedIn}
       onPress={handleCardPress}
-      onOpenViewer={videoViewerReady ? handleVideoViewerPress : undefined}
+      onOpenViewer={!videoViewerReady || (watchPage && postPage) ? undefined : watchPage ? handleCardPress : handleVideoViewerPress}
       onTapReaction={handleVideoTapReaction}
       onPPVPress={TOKEN_SPENDING_ENABLED ? handlePPVPress : undefined}
       onLockPress={openHoldGate}
@@ -3012,7 +3014,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   }
 
   if (stage) {
-    const stageMedia = immersive && !matureGate.isGated;
+    const stageMedia = immersive && !matureGate.isGated && !(watchPage && contentWarning.hidden);
     const reportAnchor = (e: LayoutChangeEvent) => {
       const { y, width, height } = e.nativeEvent.layout;
       if (width === 0) return;

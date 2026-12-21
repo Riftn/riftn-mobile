@@ -131,7 +131,11 @@ export const IslandCapsule = memo(function IslandCapsule({
         <ScrollView ref={rail} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.topics}>
           {feedNavItems.map((item, index) => (
             <Pressable key={item.postType} accessibilityRole="tab" accessibilityState={{ selected: index === activeIndex }}
-              onLayout={e => { positions.current[index] = e.nativeEvent.layout.x; }}
+              onLayout={e => {
+                const x = e.nativeEvent.layout.x;
+                positions.current[index] = x;
+                if (index === activeIndex) rail.current?.scrollTo({ x: Math.max(0, x - screenWidth / 3), animated: false });
+              }}
               onPress={() => {
                 // Home is first: tapping it also brings the strip back to its start.
                 if (item.postType === "all") rail.current?.scrollTo({ x: 0, animated: true });
@@ -267,9 +271,9 @@ const styles = StyleSheet.create({
   brand: { width: 96, height: 44, justifyContent: "center" },
   action: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   unreadDot: { position: "absolute", right: 9, top: 8, width: 9, height: 9, borderRadius: 5, backgroundColor: "#f22" },
-  topics: { alignItems: "center", paddingHorizontal: 10, gap: 8 },
+  topics: { alignItems: "center", paddingHorizontal: 8, gap: 4 },
   topic: { height: 44, justifyContent: "center" },
-  topicText: { fontSize: 14, fontWeight: "600", color: "#f5f5f5", paddingHorizontal: 12, paddingVertical: 7, backgroundColor: "#272727", borderRadius: 8, overflow: "hidden" },
+  topicText: { fontSize: 14, fontWeight: "600", color: "#f5f5f5", paddingHorizontal: 8, paddingVertical: 7, backgroundColor: "#272727", borderRadius: 8, overflow: "hidden" },
   selectedTopic: { backgroundColor: "#f5f5f5", color: "#101010" },
   wrap: {
     height: ISLAND_BAR_HEIGHT,
