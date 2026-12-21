@@ -76,4 +76,57 @@ describe('Global Chat reaction jumps', () => {
     index.seen('older');
     expect(aboveTarget(index.snapshot(), hidden, allow, above, index.seen)).toBeNull();
   });
+
+  it('recovers a missed reaction beyond the opening window and persists only reaction data', () => {
+    const { index, open, values } = fixture();
+    index.observe('older', 'me', {});
+    index.observe('latest', 'me', {});
+    const reopened = open()('ME', 'global')!;
+    const receive = reopened.historyReceiver(id => id === 'latest');
+    const history = { id: 'older', roomId: 'global', sender: { address: 'Me' },
+      content: 'never persist this', reactions: { heart: ['other'] } };
+    receive!([history, { ...history, id: 'latest' }, { ...history, id: 'unknown' }]);
+    const next = open()('me', 'global')!;
+    expect(aboveTarget(next.snapshot(), hidden, allow, above, next.seen)).toBe('older');
+    expect([...values.values()].join('')).not.toContain(history.content);
+    next.seen('older');
+    next.historyReceiver(allow)!([history]);
+    expect(aboveTarget(next.snapshot(), hidden, allow, above, next.seen)).toBeNull();
+    expect(next.snapshot()).toHaveLength(2);
+    expect(next.historyReceiver(() => true)).toBeNull();
+  });
+
+  it('ignores stale history after a live update, a dismissal or a deletion', () => {
+    const { index } = fixture();
+    for (const id of ['changed', 'seen', 'deleted']) index.observe(id, 'me', {});
+    index.reaction('seen', { heart: ['a'] });
+    const receive = index.historyReceiver(allow)!;
+    index.reaction('changed', { smile: ['b'] });
+    index.seen('seen');
+    index.forget('deleted');
+    receive(['changed', 'seen', 'deleted'].map(_id => ({ _id, senderAddress: 'me', reactions: { heart: ['c'] } })));
+    expect(index.valid('changed', 'me', { smile: ['b'] }, allow)).toBe(true);
+    expect(index.valid('seen', 'me', { heart: ['c'] }, allow)).toBe(false);
+    expect(index.snapshot().some(r => r.id === 'deleted')).toBe(false);
+  });
+
+  it('keeps pending targets on partial pages and rejects other authors, rooms and hidden lines', () => {
+    const { index } = fixture();
+    for (const id of ['pending', 'gone', 'outside', 'wrong', 'hidden', 'absent']) {
+      index.observe(id, 'me', {});
+      index.reaction(id, { heart: ['other'] });
+    }
+    const receive = index.historyReceiver(id => id === 'hidden')!;
+    const row = { senderAddress: 'me', reactions: {} };
+    receive([
+      { id: 'pending', senderAddress: 'me' },
+      { ...row, id: 'gone', isDeleted: true },
+      { ...row, id: 'outside', roomId: 'other' },
+      { ...row, id: 'wrong', senderAddress: 'another' },
+      { ...row, id: 'hidden' },
+    ]);
+    expect(index.snapshot().some(r => r.id === 'gone')).toBe(false);
+    for (const id of ['pending', 'outside', 'wrong', 'hidden', 'absent'])
+      expect(index.valid(id, 'me', { heart: ['other'] }, allow)).toBe(true);
+  });
 });

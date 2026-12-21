@@ -921,7 +921,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
         {/* Reply-to preview */}
         {replyTo && (
           <Animated.View
-            entering={SlideInDown.duration(200)}
+            entering={Platform.OS === "ios" ? FadeIn.duration(200) : SlideInDown.duration(200)}
             exiting={FadeOut.duration(100)}
             className="flex-row items-center px-4 py-2 bg-theme-neutrals-800/50 mx-3 mt-2 rounded-lg"
           >

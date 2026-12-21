@@ -1852,7 +1852,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
           onViewableItemsChanged={onViewableItemsChanged}
           ListHeaderComponent={
             <>
-            <TipWall rows={tipWallRows} openId={openTipId} landedId={landedTipId} onToggle={toggleTipCard} />
+            <TipWall postTotal={threadPost?.result?.minterUser?.hideBadgeAndBalance ? undefined : threadPost?.result?.totalTips} rows={tipWallRows} openId={openTipId} landedId={landedTipId} onToggle={toggleTipCard} />
             {isAssistantReplying ? (
               <View className="flex-row items-center py-3">
                 <ActivityIndicator size="small" color="#8B8D90" />

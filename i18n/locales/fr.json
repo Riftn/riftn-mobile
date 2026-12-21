@@ -10998,6 +10998,7 @@
     "tokenAmount": "{{amount}} jetons"
   },
   "goLive": {
+    "selectDevice": "Activez la caméra ou le micro",
     "streamKey": "Clé de flux",
     "ingestUrl": "URL d'ingestion",
     "encoderPermanentHint": "Cette touche ne change jamais. Configurez votre encodeur une fois — la prochaine fois, appuyez simplement sur Démarrer là et Riftn crée la publication pour vous.",
@@ -20390,6 +20391,7 @@
   "msgDelete": {
     "chatTitle": "Supprimer cette discussion ?",
     "chatBodyBoth": "Supprimez-la seulement de vos discussions, ou supprimez tous les messages pour vous deux. Action irréversible.",
+    "chatBodyBothUndo": "Supprimez la discussion pour vous ou tous les messages pour vous deux. Vous avez 5 secondes pour annuler.",
     "chatBodyMe": "Elle sera retirée de vos discussions uniquement. Les autres la verront toujours.",
     "title": "Supprimer le message ?",
     "titleMany": "Supprimer {{count}} messages ?",

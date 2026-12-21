@@ -196,6 +196,10 @@ export const useLiveChat = (
 
   myAddressRef.current = (user?.walletAddress || user?.address || "").toLowerCase();
 
+  // A rejoin or history request can deliver an older snapshot after a delete.
+  const deletedIds = useRef(new Set<string>());
+  const stillVisible = useCallback((m: LiveChatMessageData) => !deletedIds.current.has(m._id), []);
+
   // Connect socket
   useEffect(() => {
     if (!isSignedIn) return;
@@ -206,6 +210,7 @@ export const useLiveChat = (
       return;
     }
 
+    deletedIds.current = new Set();
     let cancelled = false;
     // A different room is a different conversation: swap in the public room's
     // last known lines (a stream starts empty) instead of leaving the old
@@ -224,7 +229,7 @@ export const useLiveChat = (
     loadInitialLiveChatMessages(roomId, myAddressRef.current)
       .then((res) => {
         if (cancelled || joinedRef.current || hasNewerRef.current || !res?.messages?.length) return;
-        setMessages(res.messages.map(normalizeMsg).reverse());
+        setMessages(res.messages.map(normalizeMsg).filter(stillVisible).reverse());
         setHasMore(res.hasMore);
       })
       .catch((e) => log.debug("History prefetch failed:", e));
@@ -307,13 +312,13 @@ export const useLiveChat = (
         // the same normalising or the pinned bar reads a blank author.
         setRoom(
           data.room
-            ? { ...data.room, pinnedMessages: (data.room.pinnedMessages || []).map(normalizeMsg) }
+            ? { ...data.room, pinnedMessages: (data.room.pinnedMessages || []).map(normalizeMsg).filter(stillVisible) }
             : data.room,
         );
         // A rejoin (network blip, app back from the background) brings the
         // newest page again; history the reader already scrolled back for
         // stays above it instead of being thrown away.
-        const joined = (data.messages || []).map(normalizeMsg).reverse();
+        const joined = (data.messages || []).map(normalizeMsg).filter(stillVisible).reverse();
         // Reading an older stretch from search: a rejoin must not swap the
         // newest page in under the reader.
         if (!hasNewerRef.current) setMessages((prev) => {
@@ -355,7 +360,7 @@ export const useLiveChat = (
         if (hasNewerRef.current) return;
         setMessages((prev) => {
           const row = normalizeMsg(msg);
-          if (prev.some(message => message._id === row._id)) return prev;
+          if (!stillVisible(row) || prev.some(message => message._id === row._id)) return prev;
           const next = [...prev, row];
           // History the reader scrolled back for is kept whole.
           if (olderPagesRef.current) return next;
@@ -373,8 +378,15 @@ export const useLiveChat = (
       });
 
       socket.on(EVENTS.MESSAGE_DELETED, ({ messageId }: { messageId: string }) => {
-        if (!roomId && !cancelled) globalReactions(myAddressRef.current, 'global')?.forget(messageId);
-        setMessages((prev) => prev.filter((m) => m._id !== messageId));
+        if (!messageId || cancelled) return;
+        if (!roomId) globalReactions(myAddressRef.current, 'global')?.forget(messageId);
+        deletedIds.current.add(messageId);
+        setMessages((prev) => prev.filter(stillVisible));
+        setRoom((prev) => prev?.pinnedMessages
+          ? { ...prev, pinnedMessages: prev.pinnedMessages.filter(stillVisible) }
+          : prev);
+        // The debounced writer skips an empty list and can be cancelled on exit.
+        if (!roomId) writeRecentChat(undefined, readRecentChat().filter(stillVisible));
       });
 
       socket.on(EVENTS.REACTION_UPDATED, ({
@@ -454,6 +466,7 @@ export const useLiveChat = (
 
       socket.on(EVENTS.MESSAGE_PINNED, (raw: LiveChatMessageData) => {
         const msg = normalizeMsg(raw);
+        if (!stillVisible(msg)) return;
         setMessages((prev) =>
           prev.map((m) => (m._id === msg._id ? msg : m))
         );
@@ -557,7 +570,7 @@ export const useLiveChat = (
       setJoining(false);
     };
     // A new room is a new socket: the gateway holds one room per connection.
-  }, [isSignedIn, roomId, requireRoom]);
+  }, [isSignedIn, roomId, requireRoom, stillVisible]);
 
   // Keep the public room's last screenful for the next open. Stream rooms are
   // skipped: they are short-lived and one per stream, so they would only pile
@@ -566,9 +579,9 @@ export const useLiveChat = (
   // between cannot file one room's lines under another.
   useEffect(() => {
     if (messages.length === 0 || roomIdRef.current || hasNewerRef.current) return;
-    const timer = setTimeout(() => writeRecentChat(undefined, messages), 2000);
+    const timer = setTimeout(() => writeRecentChat(undefined, messages.filter(stillVisible)), 2000);
     return () => clearTimeout(timer);
-  }, [messages]);
+  }, [messages, stillVisible]);
 
   // Pause/resume on app background — reconnect + rejoin
   useEffect(() => {
@@ -638,7 +651,7 @@ export const useLiveChat = (
           if (!hasNewerRef.current) {
             const row = normalizeMsg(confirmed);
             setMessages(prev => {
-              if (prev.some(message => message._id === row._id)) return prev;
+              if (!stillVisible(row) || prev.some(message => message._id === row._id)) return prev;
               const next = [...prev, row].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
               return olderPagesRef.current ? next : next.slice(-MAX_CHAT_MESSAGES);
             });
@@ -662,7 +675,7 @@ export const useLiveChat = (
       toastError(t("copy.de1ad7135e96", { defaultValue: "Your sign-in session expired. Please sign in again." }));
     }
     return false;
-  }, [roomId, requireRoom, user?.walletAddress, user?.address]);
+  }, [roomId, requireRoom, user?.walletAddress, user?.address, stillVisible]);
 
   const editMessage = useCallback(async (messageId: string, content: string): Promise<boolean> => {
     const socket = socketRef.current;
@@ -759,6 +772,7 @@ export const useLiveChat = (
           const existingIds = new Set(prev.map((m) => m._id));
           const older = res.messages
             .map(normalizeMsg)
+            .filter(stillVisible)
             .reverse()
             .filter((m) => !existingIds.has(m._id));
           return [...older, ...prev];
@@ -770,14 +784,17 @@ export const useLiveChat = (
     } finally {
       setLoadingMore(false);
     }
-  }, []);
+  }, [stillVisible]);
 
   const jumpToMessage = useCallback(async (messageId: string, accept?: (row: LiveChatMessageData) => boolean): Promise<boolean> => {
+    const deleted = deletedIds.current;
+    if (deleted.has(messageId)) return false;
     const existing = messagesRef.current.find(m => m._id === messageId);
     if (existing) return accept?.(existing) ?? true;
     try {
       const res = await getLiveChatMessages({ around: messageId, limit: CHAT_AROUND_SIZE, roomId: roomIdRef.current });
-      const rows = (res.messages || []).map(normalizeMsg).reverse();
+      if (deleted !== deletedIds.current) return false;
+      const rows = (res.messages || []).map(normalizeMsg).filter(stillVisible).reverse();
       const target = rows.find(m => m._id === messageId);
       if (!target || (accept && !accept(target))) return false;
       olderPagesRef.current += 1;
@@ -789,7 +806,7 @@ export const useLiveChat = (
       log.debug("Failed to open a message:", e);
       return false;
     }
-  }, []);
+  }, [stillVisible]);
 
   const loadNewerMessages = useCallback(async () => {
     if (!hasNewerRef.current || loadingNewerRef.current || messagesRef.current.length === 0) return;
@@ -797,7 +814,7 @@ export const useLiveChat = (
     try {
       const newest = messagesRef.current[messagesRef.current.length - 1];
       const res = await getLiveChatMessages({ after: newest._id, limit: CHAT_AROUND_SIZE, roomId: roomIdRef.current });
-      const rows = (res.messages || []).map(normalizeMsg).reverse();
+      const rows = (res.messages || []).map(normalizeMsg).filter(stillVisible).reverse();
       setMessages((prev) => {
         const have = new Set(prev.map((m) => m._id));
         return [...prev, ...rows.filter((m) => !have.has(m._id))];
@@ -808,7 +825,7 @@ export const useLiveChat = (
     } finally {
       loadingNewerRef.current = false;
     }
-  }, []);
+  }, [stillVisible]);
 
   const backToLatest = useCallback(async () => {
     if (!hasNewerRef.current) return;
@@ -816,12 +833,12 @@ export const useLiveChat = (
       const res = await getLiveChatMessages({ limit: CHAT_PAGE_SIZE, roomId: roomIdRef.current });
       olderPagesRef.current = 0;
       setReadingHistory(false);
-      setMessages((res.messages || []).map(normalizeMsg).reverse());
+      setMessages((res.messages || []).map(normalizeMsg).filter(stillVisible).reverse());
       setHasMore(res.hasMore);
     } catch (e) {
       log.debug("Failed to return to the latest messages:", e);
     }
-  }, []);
+  }, [stillVisible]);
 
   const reconnect = useCallback(() => {
     const socket = socketRef.current;

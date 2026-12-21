@@ -71,7 +71,7 @@ import type {
   DmUser,
 } from "../services/dm/dm.types";
 import { getOtherParticipant } from "../services/dm/dm.types";
-import { useDmContacts, dmActions } from "../store/dm.store";
+import { useDmContacts, dmActions, dmGeneration, isDmAccount } from "../store/dm.store";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { useDMContext } from "../context/DMContext";
 import { FIELD_TEXT } from "../theme/inputs";
@@ -429,21 +429,23 @@ const DirectMessagesInner: React.FC = () => {
   // of swiping, and a mistaken swipe is exactly what Undo is for.
   const deleteConvNow = useCallback(
     (conv: DmConversation | null, scope: DeleteScope = "me") => {
-      if (!conv) return;
+      if (!conv || !isDmAccount(myAddress)) return;
       const id = conv._id;
+      const owner = dmGeneration();
       scheduleDelete(id, async () => {
+        if (dmGeneration() !== owner) return;
         try {
           await deleteConversation(id, myAddress, { forEveryone: scope === "everyone" });
-          dmActions.removeConversation(id);
+          if (dmGeneration() === owner) dmActions.removeConversation(id);
         } catch (e) {
-          toastError(e, t("dm.failedToDeleteConversation"));
+          if (dmGeneration() === owner) toastError(e, t("dm.failedToDeleteConversation"));
         }
       });
       const toastId = toastSuccess(t("toasts.conversation_deleted"), {
         duration: UNDO_WINDOW_MS,
         actionLabel: t("common.undo"),
         onActionPress: () => {
-          undoDelete(id);
+          if (dmGeneration() === owner) undoDelete(id);
           toast.dismiss(toastId);
         },
       });
@@ -530,15 +532,18 @@ const DirectMessagesInner: React.FC = () => {
   }, [bulkAllUnread, bulkChats, bulkRooms, chatPrefs, updateChatPref, ws, myUserId]);
 
   const bulkDelete = useCallback(() => {
+    if (!isDmAccount(myAddress)) return;
+    const owner = dmGeneration();
     const ids = bulkChats.map((c) => c._id);
     if (!ids.length) return;
     for (const id of ids) {
       scheduleDelete(id, async () => {
+        if (dmGeneration() !== owner) return;
         try {
           await deleteConversation(id, myAddress);
-          dmActions.removeConversation(id);
+          if (dmGeneration() === owner) dmActions.removeConversation(id);
         } catch (e) {
-          toastError(e, t("dm.failedToDeleteConversation"));
+          if (dmGeneration() === owner) toastError(e, t("dm.failedToDeleteConversation"));
         }
       });
     }
@@ -550,7 +555,7 @@ const DirectMessagesInner: React.FC = () => {
         duration: UNDO_WINDOW_MS,
         actionLabel: t("common.undo"),
         onActionPress: () => {
-          ids.forEach((id) => undoDelete(id));
+          if (dmGeneration() === owner) ids.forEach((id) => undoDelete(id));
           toast.dismiss(toastId);
         },
       },

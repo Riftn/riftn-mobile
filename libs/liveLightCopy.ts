@@ -78,7 +78,8 @@ export async function onWeakConnection(): Promise<boolean> {
   try {
     const state = await NetInfo.fetch();
     const details: any = state.details ?? {};
-    return details.cellularGeneration === "2g" || details.cellularGeneration === "3g";
+    // Match useDataSaver. A 3g label alone cannot establish throughput.
+    return details.cellularGeneration === "2g";
   } catch {
     return false;
   }

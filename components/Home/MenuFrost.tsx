@@ -44,8 +44,10 @@ export default memo(function MenuFrost({ kind, light, base, blurred }: Props) {
   const wash = light ? "rgba(248,250,255,0.76)"
     : kind === "winter" ? "rgba(6,27,48,0.48)"
     : kind ? "rgba(9,12,22,0.54)" : "rgba(12,14,22,0.70)";
+  // The glass already has its final palette. Keep the light pass from
+  // turning its white backing and wash into ink alongside the menu labels.
   return (
-    <View pointerEvents="none" testID="menu-glass" style={[StyleSheet.absoluteFill, { backgroundColor: blurred ? "transparent" : base }]}>
+    <View className="dark-surface" pointerEvents="none" testID="menu-glass" style={[StyleSheet.absoluteFill, { backgroundColor: blurred ? "transparent" : base }]}>
       {kind && wallpaper && matchesTheme ? (
         <Image source={{ uri: wallpaper.uri }} fadeDuration={0} resizeMode="cover" style={StyleSheet.absoluteFill} />
       ) : null}

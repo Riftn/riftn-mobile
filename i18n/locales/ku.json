@@ -12519,6 +12519,7 @@
     "tokenAmount": "{{amount}} token"
   },
   "goLive": {
+    "selectDevice": "Kamera an mîkrofonê veke",
     "streamKey": "Mifteya weşanê",
     "ingestUrl": "URL-ya wergirtinê",
     "encoderPermanentHint": "Ev mifte qet naguhere. Kodkera xwe carekê saz bike — cara din tenê li wir Destpêk bikirtîne û Riftn şandiyê ji bo te diafirîne.",
@@ -19609,6 +19610,7 @@
     "failed": "Peyam nehat jêbirin",
     "chatTitle": "Vê axaftinê jê bibe?",
     "chatBodyBoth": "Tenê ji axaftinên xwe jê bibe, an jî hemû peyaman ji bo herduyan jê bibe. Ev nayê vegerandin.",
+    "chatBodyBothUndo": "Tenê ji axaftinên xwe jê bibe, an jî hemû peyaman ji bo herduyan jê bibe. Ji bo vegerandinê 5 çirkeyên te hene.",
     "chatBodyMe": "Ew ê tenê ji axaftinên te were rakirin. Yên din dê hîn jî wê bibînin."
   },
   "profileAskAi": {
