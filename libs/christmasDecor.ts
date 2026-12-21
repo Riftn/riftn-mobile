@@ -1,7 +1,7 @@
 /**
- * Christmas decorations (components/Christmas/XmasDecor): a snowy Home, a
- * gift on Create, Santa hats on the bell and your avatar, and a bow with
- * string lights on the top pill and the tab bar. The theme does not change.
+ * Christmas decorations (components/Christmas/XmasDecor), First snow: snow on
+ * the bars, posts, Moments and your picture, warm lights under the top pill
+ * and the tab bar, a snowy Home and a gift on Create. The theme does not change.
  * Off by default (Settings > Appearance, `christmasDecor` pref, web's key).
  * Web draws the same set (src/lib/christmas-decor.ts).
  *

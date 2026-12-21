@@ -10,7 +10,7 @@ import DockLogoTarget from "../common/DockLogoTarget";
 import Avatar from "../common/Avatar";
 import Icon, { type IconName } from "../ui/Icon";
 import NotificationBell from "../common/NotificationBell";
-import { XmasHat, useChristmasDecor } from "../Christmas/XmasDecor";
+import { XmasFaceSnow, useChristmasDecor } from "../Christmas/XmasDecor";
 import NavPillSurface, { NAV_PILL_RADIUS, NAV_PILL_SHADOW } from "../ui/NavPillSurface";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { useUser, useAuthState, useAuthActions } from "../../context/AuthContext";
@@ -185,7 +185,7 @@ export const IslandCapsule = memo(function IslandCapsule({
                   name={user?.displayName || user?.username}
                 />
               </View>
-              {xmas ? <XmasHat box={AVATAR_SIZE} /> : null}
+              {xmas ? <XmasFaceSnow /> : null}
             </Pressable>}
             {!isSignedIn && <HeaderAccountButton action="signup" color="#FFFFFF" />}
           </View>

@@ -151,3 +151,17 @@ it('finds the controls by familiar terms on both phones', () => {
     expect(searchSettings(query, t).map(hit => hit.anchor)).toContain(anchor);
   }
 });
+
+describe('rows that only exist part of the year', () => {
+  afterEach(() => { jest.useRealTimers(); });
+  const christmas = (date: Date) => {
+    jest.useFakeTimers({ now: date });
+    return searchSettings('christmas', t).map(hit => hit.anchor);
+  };
+
+  it('finds the Christmas switches while they show, and not after', () => {
+    expect(christmas(new Date(2026, 11, 21))).toEqual(expect.arrayContaining(['christmas-intro', 'christmas-decor']));
+    expect(christmas(new Date(2027, 0, 3))).toEqual(['christmas-decor']);
+    expect(christmas(new Date(2027, 1, 1))).toEqual([]);
+  });
+});
