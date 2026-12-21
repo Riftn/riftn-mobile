@@ -100,13 +100,16 @@ describe('post media presentation', () => {
     expect(list).toContain('      cinematic\n');
   });
 
-  it('starts the Immersive home feed under the capsule with no band behind it', () => {
+  it('reserves the Immersive toolbar height once above the home feed', () => {
     const home = readSource('screens', 'HomeScreen.tsx');
     const list = readSource('components', 'Home', 'InfiniteVideoFeed.tsx');
     const card = readSource('components', 'Home', 'FeedCard.tsx');
 
-    expect(home).toContain('const postFeedInset = cinematicPhone ? islandHeight : island ? 0 : headerHeight;');
-    expect(home).toContain('firstRowInset={postFeedFirstRowInset}');
+    expect(home).toContain('const islandHeight = PHONE_FEED_HEIGHT;');
+    expect(home).toContain('const feedInset = island ? islandHeight : headerHeight;');
+    expect(home).toContain('const postFeedInset = feedInset;');
+    expect(home).toContain('headerInset={postFeedInset}');
+    expect(home).not.toContain('firstRowInset={postFeedFirstRowInset}');
     expect(list).toContain('topChromeInset={item.__listKey === firstRowKey ? firstCardInset : undefined}');
     // A video keeps running to the top; its chip and buttons move to the
     // bottom of the media, and the tools menu opens upward from there.
