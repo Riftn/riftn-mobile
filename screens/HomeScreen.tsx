@@ -27,6 +27,7 @@ import Animated, {
 import { Gesture, GestureDetector, type GestureType } from "react-native-gesture-handler";
 import { PagerGestureProvider } from "../context/PagerGestureContext";
 import InfiniteVideoFeed, { type InfiniteVideoFeedHandle } from "../components/Home/InfiniteVideoFeed";
+import { ImmersiveActivity } from "../components/Home/ImmersiveActivity";
 import { HomeShortcuts } from "../components/Home/AppDrawer";
 import { FrostPage } from "../components/theme/CardFrost";
 import { TodayBarScroll } from "../components/Stories/TodayBar";
@@ -247,6 +248,7 @@ const FEED_LIST_TYPES = ["all", "feed-simple", "live"] as const;
 // top of every list feed. One element for the life of the app so
 // InfiniteVideoFeed's memoised list header never churns.
 const LIVE_STAGES_HEADER = <><HomeShortcuts /><StoryShelf /></>;
+
 type FeedListType = (typeof FEED_LIST_TYPES)[number];
 
 // Page-turn animation. Short and front-loaded: the page should be visibly
@@ -1215,9 +1217,9 @@ function StandardHomeScreen() {
   const feedHeader = useMemo(() => (
     <>
       {showFilterDrawer && <View testID="feed-drawer-room" style={{ height: CHIP_HEIGHT }} />}
-      {LIVE_STAGES_HEADER}
+      {island && activeTabKey === "all" ? <ImmersiveActivity>{LIVE_STAGES_HEADER}</ImmersiveActivity> : LIVE_STAGES_HEADER}
     </>
-  ), [showFilterDrawer]);
+  ), [island, activeTabKey, showFilterDrawer]);
 
   const handleRefresh = useCallback(() => {
     showHeader();
