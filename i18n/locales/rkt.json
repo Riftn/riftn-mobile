@@ -1,5 +1,5 @@
 {
-  "composerKit": {"hours": "ঘণ্টা", "days": "দিন", "discardMoment": "এই মুহূর্তটা বাদ দিবেন?"},
+  "composerKit": {"hours": "ঘণ্টা", "days": "দিন", "discardMoment": "এই স্টোরিটা বাদ দিবেন নাকি?"},
   "chatBubble": {
     "title": "বাবলের রং",
     "allTitle": "সব চ্যাটের জন্য বাবলের রং",

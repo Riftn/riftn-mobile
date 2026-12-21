@@ -184,9 +184,9 @@ describe('grouped community chat rows', () => {
       return instance.t.bind(instance);
     };
     expect(localizedNotificationContent({ type: 'story_comment', actorUsername: 'edit', commentPreview: 'harika' }, translate('tr')))
-      .toBe('edit Anına yorum yaptı: “harika”');
+      .toBe('edit hikâyene yorum yaptı: “harika”');
     expect(localizedNotificationContent({ type: 'story_comment', actorUsername: 'edit', metadata: { reply: true } }, translate('en')))
-      .toBe('edit replied to your comment on a moment');
-    expect(localizedNotificationContent({ type: 'story_like', actorUsername: 'edit' }, translate('tr'))).toBe('edit Anını beğendi');
+      .toBe('edit replied to your comment on a story');
+    expect(localizedNotificationContent({ type: 'story_like', actorUsername: 'edit' }, translate('tr'))).toBe('edit hikâyeni beğendi');
   });
 });

@@ -10,7 +10,7 @@ export const colors = {
 
 export function activityLabel(kind: ActivityKind, t: TFunction) {
   switch (kind) {
-    case "moment": return t("stories.spot.oneMoment", { defaultValue: "1 Moment" });
+    case "moment": return t("stories.spot.oneMoment", { defaultValue: "1 Story" });
     case "stage": case "scheduledStage": return t("profile.gridCard.stage", { defaultValue: "Stage" });
     case "stream": case "scheduledLive": return t("stages.tabLive", { defaultValue: "Live" });
     case "lobby": return t("arcade.lobbyLabel", { defaultValue: "Lobby" });
@@ -42,6 +42,9 @@ export interface Extra {
   at: string;
   detail?: string;
   open: () => void;
+  /** Picture and title for its page in the Moments viewer. */
+  cover?: string | null;
+  title?: string | null;
 }
 
 const order = ["scheduledStage", "scheduledLive", "replay", "mint", "event", "post"];

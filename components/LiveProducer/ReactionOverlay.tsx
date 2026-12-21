@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, useWindowDimensions } from 'react-native';
 import Animated, {
   useSharedValue, useAnimatedStyle, useReducedMotion,
@@ -11,7 +11,6 @@ import {
   type FountainLane, type LiveReactionType, type ReactionParticle,
 } from '../../libs/live-reaction-flow';
 import { useReactionParticles, type ReactionFlow } from '../../hooks/useReactions';
-import { useLikeCounterPoint } from '../../libs/live-like-count';
 import { LiveHeartGlyph } from './LiveHeartGlyph';
 
 export type ReactionType = LiveReactionType;
@@ -32,7 +31,9 @@ const FloatingBubble = memo(({ item, lane }: { item: FloatingReaction; lane: Fou
   }, [progress, seed, own]);
   const style = useAnimatedStyle(() => {
     const pose = fountainPose(seed, own, progress.value, lane);
-    if (reducedMotion) return { opacity: pose.opacity };
+    // Reduced motion still floats: the climb is the point of a reaction.
+    // It only drops the tilt and the swell.
+    if (reducedMotion) return { opacity: pose.opacity, transform: [{ translateX: pose.x }, { translateY: pose.y }] };
     return {
       opacity: pose.opacity,
       transform: [
@@ -75,7 +76,7 @@ const ValueTag = memo(({ value, seed, size, lane, progress }: {
   const reducedMotion = useReducedMotion();
   const style = useAnimatedStyle(() => {
     const pose = fountainPose(seed, true, progress.value, lane);
-    if (reducedMotion) return { opacity: pose.opacity };
+    if (reducedMotion) return { opacity: pose.opacity, transform: [{ translateX: pose.x }, { translateY: pose.y }] };
     return {
       opacity: pose.opacity,
       transform: [
@@ -170,35 +171,23 @@ const ReactionOverlay = ({ flow, bottom = 100, maxHeight, clip = true, counterFo
   maxHeight?: number;
   /** False lets the emoji spill past the lane instead of being cut at its edge. */
   clip?: boolean;
-  /** The live whose like counter the emoji are pulled into, when it has one on screen. */
+  /** Set by a full-screen viewer: the drift may sway past the lane there. */
   counterFor?: string;
 }) => {
   const reactions = useReactionParticles(flow);
   const combo = useCombo(reactions);
   const { height } = useWindowDimensions();
   const laneHeight = clip ? Math.min(maxHeight ?? 400, Math.round(height * 0.5)) : (maxHeight ?? Math.round(height * 0.5));
-  // The fountain starts at the foot of the lane, over the like button.
-  const counter = useLikeCounterPoint(counterFor);
-  const box = useRef<View>(null);
-  const [origin, setOrigin] = useState<{ x: number; y: number } | null>(null);
-  const place = useCallback(() => {
-    box.current?.measureInWindow((x, y) => {
-      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
-      setOrigin(now => (now && Math.abs(now.x - x) < 1 && Math.abs(now.y - y) < 1 ? now : { x, y }));
-    });
-  }, []);
-  // Asked again when the counter moves: the lane may have moved with it.
-  useEffect(() => { if (counter) place(); }, [counter, place]);
-  const pull = counter && origin ? { toX: counter.x - origin.x, toY: counter.y - origin.y } : null;
+  // The fountain starts at the foot of the lane, over the like button, and
+  // drifts up the side; the like counter ticks on its own.
   const lane: FountainLane = useMemo(
-    () => ({ w: REACTION_LANE_WIDTH, h: laneHeight, fromX: REACTION_LANE_WIDTH - 30, fromY: laneHeight - 4, ...(pull ?? {}) }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [laneHeight, pull?.toX, pull?.toY],
+    () => ({ w: REACTION_LANE_WIDTH, h: laneHeight, fromX: REACTION_LANE_WIDTH - 30, fromY: laneHeight - 4 }),
+    [laneHeight],
   );
   return (
-    <View ref={box} onLayout={place} collapsable={false} pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-      // Emoji on their way to the counter leave the lane, so it cannot cut them.
-      style={{ position: 'absolute', right: 4, bottom, width: REACTION_LANE_WIDTH, height: laneHeight, overflow: clip && !pull ? 'hidden' : 'visible' }}>
+    <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      // A full-screen viewer lets the drift sway past the lane's edge.
+      style={{ position: 'absolute', right: 4, bottom, width: REACTION_LANE_WIDTH, height: laneHeight, overflow: clip && !counterFor ? 'hidden' : 'visible' }}>
       {reactions.map(item => <FloatingBubble key={item.id} item={item} lane={lane} />)}
       {combo.n >= 2 ? <ComboCount n={combo.n} on={combo.on} lane={lane} /> : null}
     </View>

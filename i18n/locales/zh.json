@@ -1,5 +1,5 @@
 {
-  "composerKit": {"hours": "小时", "days": "天", "discardMoment": "放弃这个瞬间？"},
+  "composerKit": {"hours": "小时", "days": "天", "discardMoment": "要丢弃这个快拍吗？"},
   "chatBubble": {
     "title": "气泡颜色",
     "allTitle": "所有聊天的气泡颜色",

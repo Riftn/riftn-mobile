@@ -79,11 +79,14 @@ it('opens LIVE from Home with the room playing under discovery and keeps the fir
   const read = (file: string) => readFileSync(resolve(__dirname, '../..', file), 'utf8');
   const home = read('screens/ShortsViewerScreen.tsx');
   expect(home).toContain('onPress={home.openLive}');
-  const toolbar = home.slice(home.indexOf('<View style={railStyles.toolbar}'), home.indexOf('</View>) : <ChromeTouchTarget>'));
-  expect(toolbar).toMatch(/home\.openMenu[\s\S]*dehub-mark\.png[\s\S]*ScreenNames\.Explore[\s\S]*home\.openLive[\s\S]*<HomeCategories/);
-  expect(home.slice(home.indexOf('function HomeCategories'), home.indexOf('const railStyles'))).not.toContain('name="Settings"');
+  const toolbar = home.slice(home.indexOf('<View style={railStyles.toolbar}'), home.indexOf('const railStyles'));
+  expect(toolbar).toMatch(/home\.openMenu[\s\S]*dehub-mark\.png[\s\S]*ScreenNames\.Explore[\s\S]*<HomeCategories/);
+  expect(home.slice(home.indexOf('function HomeCategories'), home.indexOf('function ScrollerHomeHeader'))).toMatch(/home\.openLive[\s\S]*"following"[\s\S]*filters\.forYou[\s\S]*homeTypes\.slice\(1\)/);
+  expect(home.slice(home.indexOf('function HomeCategories'), home.indexOf('function ScrollerHomeHeader'))).not.toContain('name="Settings"');
   expect(home).toContain('homeTypes.slice(1).map');
-  expect(home).toContain('horizontal pagingEnabled disableIntervalMomentum');
+  // One header above the feed: a tab switch rebuilds only the slides, and Activity has no label of its own.
+  expect(home).toContain('<ScrollerHomeHeader home={mode} hidden={liveSlide} />');
+  expect(home).not.toContain('"Activity")} {activityOpen');
   expect(home).toContain('selected && railStyles.current');
   expect(home).toContain('style={railStyles.line}');
   const live = read('components/Shorts/ScrollerLive.tsx');
@@ -188,7 +191,7 @@ it('shares the Shorts layout choice between the post menu and the visible slides
   expect(viewer).toContain('const immersiveRail = appTheme.theme === "immersive";');
   expect(viewer).toContain('right: side ? (immersiveRail ? railRight + 60 : EDGE + 56) : EDGE');
   expect(viewer).toContain('style={side ? [styles.actionCell, scrollerAction && styles.scrollerCell] : styles.actionRowCell}');
-  expect(viewer).toContain('const SCROLLER_RAIL_ICON = 31;');
+  expect(viewer).toContain('const SCROLLER_RAIL_ICON = 25;');
 });
 
 it('gives Scroller a light half and keeps the light toggle inside a theme', () => {

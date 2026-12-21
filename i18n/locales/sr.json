@@ -1,5 +1,5 @@
 {
-  "composerKit": {"hours": "Сати", "days": "Дани", "discardMoment": "Одбацити овај тренутак?"},
+  "composerKit": {"hours": "Сати", "days": "Дани", "discardMoment": "Одбацити ову причу?"},
   "chatBubble": {
     "title": "Боја облачића",
     "allTitle": "Боја облачића за све ћаскања",

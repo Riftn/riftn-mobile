@@ -1,5 +1,5 @@
 {
-  "composerKit": {"hours": "Саат", "days": "Күн", "discardMoment": "Бул учурду жокко чыгарасызбы?"},
+  "composerKit": {"hours": "Саат", "days": "Күн", "discardMoment": "Бул окуяны жокко чыгарасызбы?"},
   "chatBubble": {
     "title": "Көбүкчөнүн түсү",
     "allTitle": "Бардык чаттар үчүн көбүкчөнүн түсү",

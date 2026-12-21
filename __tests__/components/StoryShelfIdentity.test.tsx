@@ -58,7 +58,7 @@ jest.mock('../../libs/misc', () => ({ getBadgeUrlFor: () => 42 }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../components/common/Avatar', () => 'Avatar');
 jest.mock('../../services/stories.service', () => ({}));
-jest.mock('../../store/stories.store', () => ({ openStoryViewer: (...args: unknown[]) => mockOpenStory(...args), openStoryCreator: () => mockOpenCreator(), storiesState: {} }));
+jest.mock('../../store/stories.store', () => ({ openStoryViewer: (...args: unknown[]) => mockOpenStory(...args), openStoryCreator: () => mockOpenCreator(), closeStoryViewer: jest.fn(), storiesState: {} }));
 jest.mock('../../config/storefront', () => ({}));
 jest.mock('../../hooks/useLiveAudience', () => ({ useLiveAudience: () => ({ data: undefined }) }));
 jest.mock('../../components/ui/HoldSheet', () => 'HoldSheet');
@@ -100,7 +100,7 @@ it('names each pill and respects badge visibility', () => {
   mockAccount.hideBadgeAndBalance = false;
 });
 
-it('hides Create and pill text only above six activities, preserving live access', () => {
+it('hides pill text only above six activities, keeping Create and live access', () => {
   let tree!: ReactTestRenderer;
   try {
     mockExtra = 4;
@@ -108,7 +108,7 @@ it('hides Create and pill text only above six activities, preserving live access
     expect(tree.root.findAllByType(StoryCreateTile)).toHaveLength(1);
     mockExtra = 5;
     act(() => tree.update(<StoryShelf key="seven" />));
-    expect(tree.root.findAllByType(StoryCreateTile)).toHaveLength(0);
+    expect(tree.root.findAllByType(StoryCreateTile)).toHaveLength(1);
     expect(tree.root.findAll(node => node.props.children === '@the_handle')).toHaveLength(0);
     expect(tree.root.findByProps({ accessibilityLabel: 'Trail watch, stages.live' })).toBeTruthy();
   } finally {
@@ -124,16 +124,20 @@ it('hides the Moment cover and keeps separate Live, Story, and Create controls',
     const button = tree.root.findByProps({ accessibilityRole: 'button', accessibilityLabel: label });
     act(() => button.props.onPress());
   };
+  // A live plays in the Moments viewer first; Join live there opens the room.
   tap('Trail watch, stages.live');
-  expect(mockOpenLive).toHaveBeenCalledWith(mockLive);
+  expect(mockOpenStory).toHaveBeenLastCalledWith(expect.arrayContaining([
+    expect.objectContaining({ items: [expect.objectContaining({ id: 'activity:stream:live-room' })] }),
+  ]), 1);
   const storyMedia = tree.root.findAll(node => ['opening.jpg', 'poster.jpg'].includes(node.props.source?.uri));
   expect(storyMedia).toHaveLength(0);
   const card = tree.root.findByProps({ accessibilityRole: 'button', accessibilityLabel: '@the_handle' });
   expect(card.findAll(node => String(node.type) === 'Text').map(node => node.props.children)).toContain('@the_handle');
   expect(card.findByProps({ name: 'Camera', size: 16 })).toBeTruthy();
   tap('@the_handle');
-  expect(mockOpenStory).toHaveBeenCalledWith([
+  expect(mockOpenStory).toHaveBeenLastCalledWith([
     expect.objectContaining({ items: [expect.objectContaining({ id: 'opening', mediaUrl: 'opening.jpg' })] }),
+    expect.objectContaining({ items: [expect.objectContaining({ id: 'activity:stream:live-room' })] }),
   ], 0);
   const createTile = tree.root.findByType(StoryCreateTile);
   const plus = createTile.findByProps({ name: 'Plus' });
@@ -141,7 +145,7 @@ it('hides the Moment cover and keeps separate Live, Story, and Create controls',
   expect(createTile.props.height).toBe(52);
   expect(plus.props.size).toBe(18);
   expect(plus.parent?.props.style).toContainEqual(expect.objectContaining({ width: 52, height: 52, borderRadius: 26, borderWidth: 1 }));
-  expect(mockOpenStory).toHaveBeenCalledTimes(1);
+  expect(mockOpenStory).toHaveBeenCalledTimes(2);
   act(() => tree.unmount());
 });
 

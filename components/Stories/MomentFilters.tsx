@@ -278,7 +278,7 @@ export function FilterMaker({ draft, onChange, onSaved, onCancel }: {
           minimumTrackTintColor="#ffffff" maximumTrackTintColor="#888888" thumbTintColor="#ffffff"
           onValueChange={(v) => set({ vignette: Math.round(v) })} />
       </View>
-      <Text style={styles.note}>{t("madeFilters.frame", { defaultValue: "Frame (a picture laid over the whole Moment)" })}</Text>
+      <Text style={styles.note}>{t("madeFilters.frame", { defaultValue: "Frame (a picture laid over the whole Story)" })}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         <TouchableOpacity onPress={() => void pickFrame()} style={[styles.chip, styles.glass]} accessibilityRole="button">
           <Icon name="Image" size={16} color="#fff" />

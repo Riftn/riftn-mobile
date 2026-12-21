@@ -13,12 +13,12 @@
 import FocusAnchor from "../common/FocusAnchor";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { ActivityIndicator, Alert, Image, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
 import Icon from "../ui/Icon";
 import CommentItem from "../Comments/CommentItem";
-import CommentMediaPreview, { type MediaAttachment } from "../Comments/CommentMediaPreview";
+import CommentMediaPreview, { CommentPhotoTile, PHOTO_TILE_SIZE, type MediaAttachment } from "../Comments/CommentMediaPreview";
 import CommentMenuHost, { useCommentMenu } from "../Comments/CommentMenuHost";
 import CommentLikersSheet from "../Comments/CommentLikersSheet";
 import { CommentLoadError } from "../Comments/CommentLoadError";
@@ -53,6 +53,7 @@ import type { PostReaction } from "../../libs/reactions";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { useOpenSignIn } from "../../hooks/useOpenSignIn";
 import { dropReplyMention } from "../../libs/reply-mention";
+import { foldPhotoFollowUps, withPhotoGrid } from "../../libs/comment-photo-groups";
 
 /** Replies shown under a comment before "Show N more". */
 const VISIBLE_REPLIES = 1;
@@ -131,6 +132,22 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
   const commentMenu = useCommentMenu();
 
   const rows = data?.rows;
+  // Photos sent together were saved one row each; they show as one comment
+  // with one grid (libs/comment-photo-groups).
+  const folded = useMemo(() => foldPhotoFollowUps(data?.threads ?? []), [data?.threads]);
+  const foldedPhotosRef = useRef(folded.photos);
+  foldedPhotosRef.current = folded.photos;
+  /** Heads with their photo grids, built once per read so rows stay memoised. */
+  const photoGridComments = useMemo(() => {
+    const map = new Map<number, Comment>();
+    for (const thread of folded.threads) {
+      for (const one of [thread.comment, ...thread.replies]) {
+        const extras = folded.photos.get(one.id);
+        if (extras) map.set(one.id, withPhotoGrid(one, extras));
+      }
+    }
+    return map;
+  }, [folded]);
   const rowFor = useCallback((comment: Comment) => rows?.get(Number(comment.id)) ?? null, [rows]);
   const highlightNumber = useMemo(() => {
     if (!highlightCommentId || !rows) return null;
@@ -174,14 +191,26 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
     inputRef.current?.focus();
   }, [setText]);
 
+  const removeAsync = remove.mutateAsync;
   const handleDelete = useCallback((comment: Comment) => {
     const row = rowFor(comment);
     if (!row) return;
+    // The photos sent with it go too, or they would show up as bare replies.
+    const extras = (foldedPhotosRef.current.get(comment.id) ?? []).map(rowFor).filter((one): one is NonNullable<typeof one> => !!one);
     Alert.alert(t("features.deleteCommentTitle"), t("features.deleteCommentDescription"), [
       { text: t("common.cancel", "Cancel"), style: "cancel" },
-      { text: t("common.delete", "Delete"), style: "destructive", onPress: () => removeMutate(row) },
+      {
+        text: t("common.delete", "Delete"),
+        style: "destructive",
+        onPress: () => {
+          if (!extras.length) { removeMutate(row); return; }
+          void (async () => {
+            for (const one of [row, ...extras]) await removeAsync(one).catch(() => {});
+          })();
+        },
+      },
     ]);
-  }, [rowFor, removeMutate, t]);
+  }, [rowFor, removeMutate, removeAsync, t]);
 
   // One toggle per thread, kept for the life of the list.
   const toggleFor = useMemo(() => {
@@ -302,7 +331,7 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
       {opts.lineAbove && <View style={styles.lineAbove} pointerEvents="none" />}
       {opts.lineBelow && <View style={styles.lineBelow} pointerEvents="none" />}
       <CommentItem
-        comment={comment}
+        comment={photoGridComments.get(comment.id) ?? comment}
         isReply={opts.isReply}
         postCreator={postCreator}
         onReply={handleReply}
@@ -322,7 +351,7 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
     </FocusAnchor>
   );
 
-  const threads = data?.threads ?? [];
+  const threads = folded.threads;
 
   return (
     <View style={styles.wrap}>
@@ -382,26 +411,24 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
         <>
         {/* A picked photo, GIF or video sits above the text box instead of
             replacing it, so it can go out with a message. */}
-        {media && (
-          <CommentMediaPreview media={media} onRemove={removeMedia} onSend={send} sending={submit.isPending} hideSend onChange={setMedia} />
-        )}
-        {media?.type === "image" && (extraPhotos.length > 0 || !editing) && (
-          <View style={styles.extraRow}>
+        {media?.type === "image" && !editing ? (
+          // Several photos: one row of matching tiles, each with the same
+          // corner X, then a + tile with the count while there is room.
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            style={styles.photoScroll}
+            contentContainerStyle={styles.photoRow}
+            testID="request-photo-row"
+          >
+            <CommentMediaPreview media={media} onRemove={removeMedia} onSend={send} sending={submit.isPending} hideSend bare onChange={setMedia} />
             {extraPhotos.map((photo, i) => (
-              <View key={`${"uri" in photo ? photo.uri : i}-${i}`} style={styles.extraThumb}>
-                <Image source={{ uri: "uri" in photo ? photo.uri : undefined }} style={styles.extraImage} />
-                <Pressable
-                  onPress={() => setExtraPhotos((list) => list.filter((_, at) => at !== i))}
-                  hitSlop={8}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("common.remove")}
-                  style={styles.extraRemoveSeat}
-                >
-                  <View style={styles.extraRemove}>
-                    <Icon name="X" size={10} color="#FFFFFF" />
-                  </View>
-                </Pressable>
-              </View>
+              <CommentPhotoTile
+                key={`${"uri" in photo ? photo.uri : i}-${i}`}
+                uri={"uri" in photo ? photo.uri : ""}
+                onRemove={() => setExtraPhotos((list) => list.filter((_, at) => at !== i))}
+              />
             ))}
             {extraPhotos.length < MAX_REPLY_PHOTOS - 1 && (
               <Pressable
@@ -409,15 +436,16 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
                 hitSlop={8}
                 accessibilityRole="button"
                 accessibilityLabel={t("comments.attachMedia", { defaultValue: "Attach a photo, video or audio" })}
-                style={styles.extraThumb}
+                style={({ pressed }) => [styles.photoAdd, pressed && { opacity: 0.85 }]}
               >
-                <View style={[styles.extraImage, styles.extraAdd]}>
-                  <Icon name="Plus" size={18} color="#8B8D90" />
-                </View>
+                <Icon name="Plus" size={18} color="#8B8D90" />
+                <Text style={styles.photoCount}>{`${1 + extraPhotos.length}/${MAX_REPLY_PHOTOS}`}</Text>
               </Pressable>
             )}
-          </View>
-        )}
+          </ScrollView>
+        ) : media ? (
+          <CommentMediaPreview media={media} onRemove={removeMedia} onSend={send} sending={submit.isPending} hideSend onChange={setMedia} />
+        ) : null}
         <View style={styles.composer}>
           {!editing && !media && (
             <>
@@ -605,15 +633,15 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
 };
 
 const styles = StyleSheet.create({
-  extraRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 8 },
-  extraThumb: { width: 52, height: 52, borderRadius: 10, overflow: "hidden" },
-  extraImage: { width: "100%", height: "100%" },
-  extraRemoveSeat: { position: "absolute", top: 3, right: 3 },
-  extraRemove: {
-    width: 18, height: 18, borderRadius: 9,
-    backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center",
+  // Room above and right for the corner X that hangs off each tile.
+  photoScroll: { flexGrow: 0, marginBottom: 8 },
+  photoRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingTop: 6, paddingRight: 6 },
+  photoAdd: {
+    width: PHOTO_TILE_SIZE, height: PHOTO_TILE_SIZE, borderRadius: 8, gap: 2,
+    alignItems: "center", justifyContent: "center",
+    borderWidth: 1, borderStyle: "dashed", borderColor: "rgba(255,255,255,0.2)",
   },
-  extraAdd: { alignItems: "center", justifyContent: "center", borderRadius: 10, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "rgba(255,255,255,0.06)" },
+  photoCount: { color: "#8B8D90", fontSize: 11, fontWeight: "600", fontVariant: ["tabular-nums"] },
   wrap: { marginTop: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.06)", paddingTop: 4 },
   empty: { color: "#808089", fontSize: 12, textAlign: "center", paddingVertical: 8 },
   rowWrap: { position: "relative" },

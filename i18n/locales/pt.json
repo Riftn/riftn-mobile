@@ -1,5 +1,5 @@
 {
-  "composerKit": {"hours": "Horas", "days": "Dias", "discardMoment": "Descartar este momento?"},
+  "composerKit": {"hours": "Horas", "days": "Dias", "discardMoment": "Descartar esta história?"},
   "chatBubble": {
     "title": "Cor do balão",
     "allTitle": "Cor do balão para todas as conversas",

@@ -83,7 +83,7 @@ export function shareMoment(moment: MomentToShare, onDone: () => void) {
       const message =
         e?.status === 413 || /413|too large/i.test(String(e?.message))
           ? _translateCopy("stories.tooLarge", { defaultValue: "That file is too large." })
-          : _translateCopy("stories.shareFailed", { defaultValue: "Your moment didn't go up. Tap your tile to try again." });
+          : _translateCopy("stories.shareFailed", { defaultValue: "Your story didn't go up. Tap your tile to try again." });
       update({ state: "failed", error: message, retry: () => void run() });
       toastError(message);
       onDone();

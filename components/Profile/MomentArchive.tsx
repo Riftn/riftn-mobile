@@ -54,7 +54,7 @@ export default function MomentArchive() {
   if (!address || !cover.data?.hasItems) return null;
   const shown = cover.data?.picked ?? cover.data?.newest ?? null;
   const still = momentStill(shown);
-  const title = t('stories.momentArchive', { defaultValue: 'Moment archive' });
+  const title = t('stories.momentArchive', { defaultValue: 'Story archive' });
   const privacyLabel = t('stories.archiveOnlyYou', { defaultValue: 'Only you can see this' });
   const ink = isLight ? 'hsla(240,8%,4%,1)' : '#fff';
   const ink2 = isLight ? 'hsla(240,8%,4%,0.72)' : 'hsla(240,5%,72%,1)';
@@ -89,7 +89,7 @@ export default function MomentArchive() {
       </View>
       {open && picking && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
-          <Text style={{ color: ink2, fontSize: 12 }}>{t('stories.pickCoverHint', { defaultValue: 'Tap a moment to use it as your cover.' })}</Text>
+          <Text style={{ color: ink2, fontSize: 12 }}>{t('stories.pickCoverHint', { defaultValue: 'Tap a story to use it as your cover.' })}</Text>
           {cover.data?.picked && (
             <Pressable accessibilityRole="button" disabled={pick.isPending} onPress={() => pick.mutate(null)} hitSlop={10}>
               <Text style={{ color: ink, fontSize: 12, fontWeight: '700', textDecorationLine: 'underline' }}>{t('stories.useNewestCover', { defaultValue: 'Use newest' })}</Text>
@@ -141,7 +141,7 @@ function ArchiveItems({ address, canSeeMature, picking, coverId, saving, onPick,
       openedViewer.current = storiesState.viewer;
     } catch {
       if (request.current === token) {
-        toastError(t('stories.originalUnavailable', { defaultValue: 'The original moment is no longer available.' }));
+        toastError(t('stories.originalUnavailable', { defaultValue: 'The original story is no longer available.' }));
         void archive.refetch();
       }
     }

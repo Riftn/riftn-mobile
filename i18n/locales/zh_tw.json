@@ -1,5 +1,5 @@
 {
-  "composerKit": {"hours": "小時", "days": "天", "discardMoment": "要捨棄這個瞬間嗎？"},
+  "composerKit": {"hours": "小時", "days": "天", "discardMoment": "要捨棄這則限時動態嗎？"},
   "chatBubble": {
     "title": "泡泡顏色",
     "allTitle": "所有聊天的泡泡顏色",
