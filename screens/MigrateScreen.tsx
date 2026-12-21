@@ -540,14 +540,14 @@ export default function MigrateScreen() {
       <Pressable
         onPress={handleList}
         disabled={stage === 'fetching' || !profileUrl.trim() || !ownershipConfirmed}
-        className="flex-row items-center justify-center rounded-xl h-11"
+        className="flex-row items-center justify-center rounded-xl min-h-11 px-3 py-2"
         style={{
           backgroundColor: 'rgba(255,255,255,0.1)',
           opacity: stage === 'fetching' || !profileUrl.trim() || !ownershipConfirmed ? 0.5 : 1,
         }}
       >
         {stage === 'fetching' && <ActivityIndicator size="small" color="#ffffff" style={{ marginRight: 8 }} />}
-        <Text className="text-theme-neutrals-50 text-sm font-medium">
+        <Text className="shrink text-center text-theme-neutrals-50 text-sm font-medium">
           {stage === 'fetching'
             ? t('migrate.reading')
             : isSignedIn
@@ -568,17 +568,17 @@ export default function MigrateScreen() {
       </Text>
       <Text className="text-theme-neutrals-50 text-lg font-semibold">
         {quote.amountDhb === 0
-          ? t('migrate.freeCovered')
+          ? t(quote.creditAppliedDhb > 0 ? 'migrate.freeCovered' : 'migrate.free')
           : <>{quote.amountDhb.toLocaleString()} <DhbCoin size={18} /></>}
       </Text>
       <Pressable
         onPress={handlePay}
         disabled={stage === 'paying'}
-        className="flex-row items-center justify-center rounded-xl h-11 self-start px-5"
+        className="flex-row items-center justify-center rounded-xl min-h-11 max-w-full self-start px-5 py-2"
         style={{ backgroundColor: 'rgba(255,255,255,0.1)', opacity: stage === 'paying' ? 0.5 : 1 }}
       >
         {stage === 'paying' && <ActivityIndicator size="small" color="#ffffff" style={{ marginRight: 8 }} />}
-        <Text className="text-theme-neutrals-50 text-sm font-medium">
+        <Text className="shrink text-center text-theme-neutrals-50 text-sm font-medium">
           {quote.amountDhb === 0
             ? t('migrate.startMigration')
             : <>{t('migrate.pay')} {quote.amountDhb.toLocaleString()} <DhbCoin size={14} /></>}
@@ -608,18 +608,18 @@ export default function MigrateScreen() {
         {pricing && (
           <View>
             {pricing.freeAllowance > 0 && (
-              <View className="flex-row items-center justify-between py-2 border-b border-white/5">
-                <Text className="text-theme-neutrals-400 text-sm">
+              <View className="flex-row items-center justify-between gap-3 py-2 border-b border-white/5">
+                <Text className="flex-1 text-theme-neutrals-400 text-sm">
                   {t('migrate.firstFree', { n: pricing.freeAllowance })}
                 </Text>
-                <Text className="text-theme-neutrals-50 text-sm">{t('migrate.freeOnce')}</Text>
+                <Text className="shrink text-right text-theme-neutrals-50 text-sm">{t('migrate.freeOnce')}</Text>
               </View>
             )}
             {pricing.tiers.map(tier => {
               const count = tier.videos ?? tier.maxVideos;
               return (
-                <View key={count} className="flex-row items-center justify-between py-2 border-b border-white/5">
-                  <Text className="text-theme-neutrals-400 text-sm">
+                <View key={count} className="flex-row items-center justify-between gap-3 py-2 border-b border-white/5">
+                  <Text className="flex-1 text-theme-neutrals-400 text-sm">
                     {t('migrate.videosCount', { videos: formatCount(count) })}
                   </Text>
                   {tier.priceUsd === 0 ? (
@@ -715,14 +715,14 @@ export default function MigrateScreen() {
         <Pressable
           onPress={handleGetQuote}
           disabled={stage === 'quoting' || !selected.size}
-          className="flex-row items-center justify-center rounded-xl h-11 self-start px-5"
+          className="flex-row items-center justify-center rounded-xl min-h-11 max-w-full self-start px-5 py-2"
           style={{
             backgroundColor: 'rgba(255,255,255,0.1)',
             opacity: stage === 'quoting' || !selected.size ? 0.5 : 1,
           }}
         >
           {stage === 'quoting' && <ActivityIndicator size="small" color="#ffffff" style={{ marginRight: 8 }} />}
-          <Text className="text-theme-neutrals-50 text-sm font-medium">
+          <Text className="shrink text-center text-theme-neutrals-50 text-sm font-medium">
             {t(selected.size === 1 ? 'migrate.getPriceOne' : 'migrate.getPriceMany', { n: selected.size })}
           </Text>
         </Pressable>

@@ -105,9 +105,11 @@ const BadgeDelegationSection: React.FC = () => {
   const slotsFree = Math.max(0, data.slots - data.slotsUsed);
   const canGrant = Boolean(data.grantableTier) && slotsFree > 0;
 
+  const to = recipient.trim().replace(/^@/, '');
+  const canSubmit = canGrant && !!to && !/[@\s]/.test(to) && !grant.isPending;
+
   const submit = () => {
-    const to = recipient.trim();
-    if (!to || grant.isPending) return;
+    if (!canSubmit) return;
     const chosen = tier && grantableTiers.includes(tier) ? tier : null;
     grant.mutate({ to, tier: chosen }, { onSuccess: () => setRecipient.complete(recipient, '') });
   };
@@ -209,10 +211,10 @@ const BadgeDelegationSection: React.FC = () => {
             />
             <TouchableOpacity
               onPress={submit}
-              disabled={!canGrant || !recipient.trim() || grant.isPending}
+              disabled={!canSubmit}
               activeOpacity={0.7}
               className={`px-4 py-2.5 rounded-xl bg-white ${
-                !canGrant || !recipient.trim() || grant.isPending ? 'opacity-40' : ''
+                !canSubmit ? 'opacity-40' : ''
               }`}
             >
               {grant.isPending ? (
