@@ -7,6 +7,7 @@
  * in the same transaction as the payment, and the buyer has to know that
  * before they pay, not after.
  */
+import { fractionPostNumber } from "../../libs/fractionPostNumber";
 import React, { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -119,6 +120,7 @@ const BuyFractionSheet: React.FC<Props> = ({ listing, onClose, onSignIn, onMakeO
           ? t("fractions.claimNFree", { count: quantity })
           : t("fractions.buyForTotal", { quantity, total: fmt(total) });
 
+  const postNumber = fractionPostNumber(listing.post_title, listing.token_id);
   return (
     <FractionSheet
       visible={!!listing}
@@ -126,6 +128,7 @@ const BuyFractionSheet: React.FC<Props> = ({ listing, onClose, onSignIn, onMakeO
       busy={busy}
       title={listing.post_title?.trim() || t("fractions.postNumber", { id: listing.token_id })}
     >
+      {!onOpenPost && postNumber && <Text style={styles.postNumber}>{postNumber}</Text>}
       {onOpenPost && (
         <Pressable
           accessibilityRole="button"
@@ -138,9 +141,14 @@ const BuyFractionSheet: React.FC<Props> = ({ listing, onClose, onSignIn, onMakeO
             ) : (
               <View style={styles.postThumb} />
             )}
-            <Text style={styles.postTitle} numberOfLines={1}>
-              {listing.post_title?.trim() || t("fractions.postNumber", { id: listing.token_id })}
-            </Text>
+            <View style={styles.postLabel}>
+              {postNumber && (
+                <>
+                  <Text style={styles.postTitle} numberOfLines={1}>{listing.post_title?.trim()}</Text>
+                  <Text style={styles.postNumber}>{postNumber}</Text>
+                </>
+              )}
+            </View>
             <View style={styles.viewPill}>
               <Text style={styles.viewPillText}>{t("converter.viewPost")}</Text>
             </View>
@@ -237,7 +245,9 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.05)",
   },
   postThumb: { width: 56, height: 56, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.10)" },
-  postTitle: { flex: 1, minWidth: 0, color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
+  postLabel: { flex: 1, minWidth: 0 },
+  postTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
+  postNumber: { color: "#A1A1AA", fontSize: 12 },
   viewPill: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "rgba(255,255,255,0.12)" },
   viewPillText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
 });

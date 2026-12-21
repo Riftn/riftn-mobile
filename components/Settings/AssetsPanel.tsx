@@ -24,6 +24,7 @@ import SolanaWalletRow from './SolanaWalletRow';
 import { useRtlRows, RTL_ALIGN, onwardChevron } from '../../libs/rtl-rows';
 import { SettingsScrollView } from './SettingsAnchor';
 import { SettingsSection, SettingsLinkRow, SettingsInfoRow, Divider } from './SettingsPrimitives';
+import { fractionPostNumber } from '../../libs/fractionPostNumber';
 import { livePositions, useFractionPortfolio } from '../../hooks/useFractionPortfolio';
 import { useUsernameHoldings } from '../../hooks/useUsernameMarket';
 import { useMyUsernameOffers } from '../../hooks/useUsernameOffers';
@@ -342,7 +343,11 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
               unavailable={!address}
               rows={portfolio.data && livePositions(portfolio.data).map(position => ({
                 key: `${position.chainId}:${position.tokenId}`,
-                label: `${position.title?.trim() || t('fractions.postNumber', { id: position.tokenId })} · ${position.balance} (${Number(position.percentage.toFixed(1))}%)`,
+                label: [
+                  position.title?.trim() || t('fractions.postNumber', { id: position.tokenId }),
+                  fractionPostNumber(position.title, position.tokenId),
+                  `${position.balance} (${Number(position.percentage.toFixed(1))}%)`,
+                ].filter(Boolean).join(' · '),
               }))}
               empty={<EmptyOwnership icon="ChartPie" label={t('settings.noFractions')} />}
             />

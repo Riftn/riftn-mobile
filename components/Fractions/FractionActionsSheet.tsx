@@ -5,6 +5,7 @@
  * a way through to the post. Same as the web sheet. Big thumb-sized rows in
  * the same glass sheet as Sell and Send.
  */
+import { FractionPostNumber } from "./FractionPostNumber";
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -61,6 +62,7 @@ const FractionActionsSheet: React.FC<Props> = ({ card: p, onClose, onList, onTra
   const title = p.title?.trim() || t("fractions.postNumber", { id: p.tokenId });
   return (
     <FractionSheet visible={!!p} onClose={onClose} title={title}>
+      <FractionPostNumber title={p.title} tokenId={p.tokenId} />
       <View style={styles.head}>
         <View style={styles.thumb}>
           {p.imageUrl ? (

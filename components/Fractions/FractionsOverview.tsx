@@ -1,3 +1,4 @@
+import { fractionPostNumber } from "../../libs/fractionPostNumber";
 import { ppvTokenLabel } from '../../libs/token-label';
 /**
  * The main views of the Market screen: the parts of one Market tab on one
@@ -93,12 +94,12 @@ export function activeAt(y: number, starts: number[], max: number): number {
   return current;
 }
 
-function Tile({ art, chip, title, sub, onPress }: { art: React.ReactNode; chip?: string; title: string; sub?: string; onPress: () => void }) {
+function Tile({ art, chip, title, postNumber, sub, onPress }: { art: React.ReactNode; chip?: string; title: string; postNumber?: string | null; sub?: string; onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={postNumber ? `${title}, ${postNumber}` : title}
       style={({ pressed }) => [styles.tile, pressed && { opacity: 0.85 }]}
     >
       {/* Chips and the name strip sit on the art, so System Light leaves them dark. */}
@@ -112,6 +113,7 @@ function Tile({ art, chip, title, sub, onPress }: { art: React.ReactNode; chip?:
           ) : null}
           <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.85)"]} style={styles.strip} pointerEvents="none">
             <Text numberOfLines={1} style={styles.stripTitle}>{title.trim() || "—"}</Text>
+            {postNumber && <Text style={styles.stripSub}>{postNumber}</Text>}
             {sub ? <Text numberOfLines={1} style={styles.stripSub}>{sub}</Text> : null}
           </LinearGradient>
         </View>
@@ -202,6 +204,7 @@ const FractionsRow = memo(function FractionsRow({ onOpenListing }: { onOpenListi
           art={<FractionArt tokenId={w.tokenId} title={w.post?.title} imageUrl={w.post?.imageUrl ? cdnImage(w.post.imageUrl, { width: 300 }) : null} postType={w.post?.postType} />}
           chip={w.seller.toLowerCase() === wallet ? t("fractions.yours") : w.mode === "auction" ? t("wholeSale.chipAuction", { defaultValue: "Auction · whole post" }) : t("wholeSale.tab", { defaultValue: "Whole post" })}
           title={w.post?.title?.trim() || t("fractions.postNumber", { id: w.tokenId })}
+          postNumber={fractionPostNumber(w.post?.title, w.tokenId)}
           sub={`${fmtTokens(wholeSalePrice(w))} ${t("wholeSale.tokens", { defaultValue: "tokens" })}${w.mode === "auction" ? ` · ${shortLeft(w.endsAt)}` : ""}`}
         />
       ))}
@@ -215,6 +218,7 @@ const FractionsRow = memo(function FractionsRow({ onOpenListing }: { onOpenListi
             art={<FractionArt tokenId={l.token_id} title={l.post_title} imageUrl={l.post_image_url ? cdnImage(l.post_image_url, { width: 300 }) : null} postType={l.post_type} />}
             chip={l.seller_address.toLowerCase() === wallet ? t("fractions.yours") : `${left} / ${TOTAL_FRACTIONS}`}
             title={l.post_title?.trim() || t("fractions.postNumber", { id: l.token_id })}
+            postNumber={fractionPostNumber(l.post_title, l.token_id)}
             sub={free ? t("fractions.claim") : `${l.price_per_fraction.toLocaleString(undefined, { maximumFractionDigits: 4 })} ${t("fractions.perFractionShort")}`}
           />
         );
@@ -513,6 +517,7 @@ const PortfolioRow = memo(function PortfolioRow({ onOpenPost, onSignIn }: { onOp
           art={<FractionArt tokenId={p.tokenId} title={p.title} imageUrl={p.imageUrl ? cdnImage(p.imageUrl, { width: 300 }) : null} postType={p.postType} />}
           chip={p.isCreator ? t("fractions.yours") : `${p.balance} / ${TOTAL_FRACTIONS}`}
           title={p.title?.trim() || t("fractions.postNumber", { id: p.tokenId })}
+          postNumber={fractionPostNumber(p.title, p.tokenId)}
           sub={t("fractions.pctOfPost", { pct: p.percentage.toFixed(1) })}
         />
       ))}

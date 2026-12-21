@@ -10,6 +10,7 @@
  * Open trades with a clock on them sit above every part, so a delivery window
  * cannot run out while you look at another one.
  */
+import { fractionPostNumber } from "../../libs/fractionPostNumber";
 import React, { useMemo, useState } from "react";
 import { View, Text, StyleSheet, Pressable, ScrollView, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -151,13 +152,14 @@ export default function MineView({ initialPart, onSignIn, onOpenPost, onOpenNft,
     for (const p of livePositions(portfolio.data ?? [])) {
       if (!p.isCreator || seen.has(String(p.tokenId))) continue;
       seen.add(String(p.tokenId));
+      const number = fractionPostNumber(p.title, p.tokenId);
       out.push({
         key: `p:${p.chainId}:${p.tokenId}`,
         name: p.title?.trim() || t("fractions.postNumber", { id: p.tokenId }),
         image: p.imageUrl,
         postTokenId: String(p.tokenId),
         chainId: p.chainId,
-        label: `${p.balance} / ${TOTAL_FRACTIONS}`,
+        label: [number, `${p.balance} / ${TOTAL_FRACTIONS}`].filter(Boolean).join(" · "),
         onPress: () => onOpenPost(String(p.tokenId)),
       });
     }
