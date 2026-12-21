@@ -4,6 +4,7 @@ import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import SocialAvatar from '../../components/common/SocialAvatar';
 import { getAccountSummaries } from '../../services/user.service';
+import { CoAuthorAvatarBadge } from '../../components/common/CoAuthorBits';
 import Avatar from '../../components/common/Avatar';
 import { FeedCardHeader } from '../../components/Home/FeedCardHeader';
 import { useLiveTarget } from '../../hooks/useIsUserLive';
@@ -57,7 +58,7 @@ jest.mock('../../hooks/useIsUserLive', () => ({
   useLiveTarget: jest.fn((address?: string) => address ? { kind: 'live' } : null),
 }));
 jest.mock('../../libs/openLiveTarget', () => ({ openLiveTarget: jest.fn() }));
-jest.mock('../../components/common/CoAuthorBits', () => ({ CoAuthorAvatarBadge: () => null, CoAuthorNames: () => null }));
+jest.mock('../../components/common/CoAuthorBits', () => ({ CoAuthorAvatarBadge: jest.fn(() => null), CoAuthorNames: () => null }));
 jest.mock('../../components/Stories/MomentPeek', () => ({
   MomentAvatarOutline: jest.fn(() => null),
   useFaceMoment: jest.fn(() => null),
@@ -86,7 +87,13 @@ it('uses the full avatar outline to open an active Moment from a feed card', () 
   jest.mocked(useLiveTarget).mockReturnValueOnce(null);
   jest.mocked(useFaceMoment).mockReturnValueOnce(moment);
   jest.mocked(useOpenMoments).mockReturnValueOnce(openMoment);
-  const view = renderRows(<FeedCardHeader displayName="Araf" username="araf" address="author" avatarSize={36} />);
+  jest.mocked(CoAuthorAvatarBadge).mockClear();
+  const view = renderRows(
+    <FeedCardHeader displayName="Araf" username="araf" address="author" avatarSize={36} coAuthors={[{ address: 'other' }]} />,
+  );
+
+  expect(useFaceMoment).toHaveBeenLastCalledWith('author');
+  expect(CoAuthorAvatarBadge).not.toHaveBeenCalled();
 
   expect(jest.mocked(MomentAvatarOutline).mock.lastCall?.[0]).toEqual({ peek: moment, radius: 7 });
   fireEvent.press(view.UNSAFE_getAllByType(Pressable)[0]);

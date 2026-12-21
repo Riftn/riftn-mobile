@@ -137,8 +137,8 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
   // opens the same profile as the name and handle.
   const liveTarget = useLiveTarget(postPage ? undefined : address, postPage ? undefined : username);
   const live = !!liveTarget;
-  // A Moment uses the avatar ring. Live and co-author badges take precedence.
-  const moment = useFaceMoment(postPage || coAuthors?.length ? null : address);
+  // Live takes priority. An active Moment keeps the whole avatar clear for its ring.
+  const moment = useFaceMoment(postPage ? null : address);
   const openMoments = useOpenMoments(address);
   const avatarCorner = avatarRadius(avatarSize);
   const avatarUrl = useSocialAvatar(address, feedAvatarUrl);
@@ -168,7 +168,7 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
           live={live}
           liveOrbit
         />
-        {coAuthors?.length ? <CoAuthorAvatarBadge users={coAuthors} size={avatarSize} /> : null}
+        {!moment && coAuthors?.length ? <CoAuthorAvatarBadge users={coAuthors} size={avatarSize} /> : null}
         <MomentAvatarOutline peek={live ? null : moment} radius={avatarCorner} />
       </Pressable>
 
