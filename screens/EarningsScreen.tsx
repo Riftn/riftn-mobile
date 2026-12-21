@@ -41,9 +41,10 @@ import {
   type EarningSource,
   type EarningsRangeQuery,
   type EarningsSummary,
+  type EarningsAffiliate,
   type EarningsTx,
 } from "../services/earnings.service";
-import { personName, personHandle } from "../libs/person-name";
+import { personName, personHandle, shortWallet } from "../libs/person-name";
 
 type Preset = "today" | "yesterday" | "7" | "30" | "90" | "month" | "year" | "all" | "custom";
 const PRESETS: Preset[] = ["today", "yesterday", "7", "30", "90", "month", "year", "all", "custom"];
@@ -316,11 +317,27 @@ function Posts({ data, onPost }: { data: EarningsSummary; onPost: (tokenId: numb
   );
 }
 
+/** "@nick got a tip": the move behind an affiliate payment, in one line. */
+function affiliateMove(t: TFunction, aff: EarningsAffiliate): string {
+  const name = personHandle(aff.payer, personName(aff.payer) || shortWallet(aff.payer.address));
+  switch (aff.kind) {
+    case "tip": return t("earnings.affTip", { defaultValue: "{{name}} got a tip", name });
+    case "ppv": return t("earnings.affPpv", { defaultValue: "{{name}} got a pay-per-view unlock", name });
+    case "arcade": return t("earnings.affArcade", { defaultValue: "{{name}} got an arcade payment", name });
+    case "book": return t("earnings.affBook", { defaultValue: "{{name}} sold a book chapter", name });
+    case "agent": return t("earnings.affAgent", { defaultValue: "{{name}} paid an agent fee", name });
+    default: return t("earnings.affOther", { defaultValue: "A payment by {{name}}", name });
+  }
+}
+
 function TxRow({ tx, first }: { tx: EarningsTx; first: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const aff = tx.affiliate ?? null;
   const who = tx.from ? personHandle(tx.from, personName(tx.from)) : null;
-  const what = [tx.post?.name || tx.note, who].filter(Boolean).join(" · ");
+  const what = aff
+    ? [affiliateMove(t, aff), aff.post?.name].filter(Boolean).join(" · ")
+    : [tx.post?.name || tx.note, who].filter(Boolean).join(" · ");
   let when = tx.at;
   try {
     when = new Date(tx.at).toLocaleString(appLocale() || "en", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -348,9 +365,22 @@ function TxRow({ tx, first }: { tx: EarningsTx; first: boolean }) {
       {open ? (
         <View style={styles.details}>
           {line(t("earnings.gross", { defaultValue: "Gross" }), money(tx.gross))}
-          {line(t("earnings.fees", { defaultValue: "Riftn fees" }), `${tx.fee ? "−" : ""}${money(tx.fee)}`)}
-          {line(t("earnings.holders", { defaultValue: "To fraction holders" }), `${tx.holders ? "−" : ""}${money(tx.holders)}`)}
+          {/* An affiliate payment has no fee or holder cut of its own; the fee
+              it was cut from is shown below instead of two zero rows. */}
+          {aff ? null : line(t("earnings.fees", { defaultValue: "Riftn fees" }), `${tx.fee ? "−" : ""}${money(tx.fee)}`)}
+          {aff ? null : line(t("earnings.holders", { defaultValue: "To fraction holders" }), `${tx.holders ? "−" : ""}${money(tx.holders)}`)}
           {line(t("earnings.net", { defaultValue: "Net" }), money(tx.net), true)}
+          {aff ? line(t("earnings.affFrom", { defaultValue: "From" }), affiliateMove(t, aff)) : null}
+          {aff?.post ? line(t("earnings.affPost", { defaultValue: "Post" }), aff.post.name || `#${aff.post.tokenId}`) : null}
+          {aff ? line(t("earnings.affFee", { defaultValue: "Riftn's fee" }), money(aff.fee)) : null}
+          {aff
+            ? line(
+                t("earnings.affShare", { defaultValue: "Your share" }),
+                aff.tier === 1
+                  ? t("earnings.affShareL1", { defaultValue: "{{pct}}% (you invited them)", pct: aff.ratePct })
+                  : t("earnings.affShareL2", { defaultValue: "{{pct}}% (invited by someone you invited)", pct: aff.ratePct }),
+              )
+            : null}
           {line(t("earnings.paidTo", { defaultValue: "Paid to" }), tx.paidTo === "wallet" ? t("earnings.paidWallet", { defaultValue: "Your wallet" }) : t("earnings.paidBalance", { defaultValue: "Your Tokens balance" }))}
           {line(t("earnings.reference", { defaultValue: "Reference" }), tx.id)}
         </View>
