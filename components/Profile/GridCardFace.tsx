@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "rea
 import { Image } from "expo-image";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import GeneratedEventCover from "../Events/GeneratedEventCover";
 import GeneratedStageCover from "../Stages/GeneratedStageCover";
 import { supabase } from "../../services/supabase";
 import { getNFT } from "../../services/nft.service";
@@ -157,12 +158,7 @@ const EventFace = ({ eventNumber, chip, fallback, palette }: FaceProps & { event
       palette={palette}
       title={data.title}
       sub={start ? fmtDay(start) : undefined}
-      cover={data.cover_image_url ? coverImage(data.cover_image_url) : start ? (
-        <View style={[StyleSheet.absoluteFill, styles.center]}>
-          <Text style={[styles.dateDay, { color: palette.ink }]}>{start.getDate()}</Text>
-          <Text style={[styles.sub, { color: palette.sub }]}>{start.toLocaleString(undefined, { month: "short" }).toUpperCase()}</Text>
-        </View>
-      ) : null}
+      cover={data.cover_image_url ? coverImage(data.cover_image_url) : <GeneratedEventCover event={data} variant="day" style={StyleSheet.absoluteFill} />}
     />
   );
 };
@@ -451,7 +447,6 @@ const styles = StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center" },
   // The generated poster is 16:9; centre it on its own black so the taller cover box has no seam.
   stagePoster: { ...StyleSheet.absoluteFillObject, backgroundColor: "#050506", justifyContent: "center" },
-  dateDay: { fontSize: 26, lineHeight: 28, fontWeight: "800" },
   padded: { flex: 1, paddingHorizontal: 7, paddingTop: 28, paddingBottom: 7, gap: 4 },
   opt: { height: 19, borderRadius: 5, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden", flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 5 },
   optFill: { position: "absolute", left: 0, top: 0, bottom: 0 },

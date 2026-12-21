@@ -31,6 +31,7 @@ import { useCommunityMembershipQuery } from "../../hooks/useCommunityAdmin";
 import { useTranslation as useAutoTranslate } from "../../hooks/useTranslation";
 import TranslateButton from "../ui/TranslateButton";
 import { resolvePermission } from "../../libs/community-permissions";
+import GeneratedEventCover from "./GeneratedEventCover";
 import { storageImageSource } from "../../libs/cdnImage";
 import { getAvatarUrl } from "../../libs/misc";
 import { appLocale, formatEventRange } from "../../libs/date.util";
@@ -250,17 +251,19 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
       <GlassModal visible={visible} onClose={menuBack.onRequestClose} presentation="bottom" maxHeight="92%">
         <MenuViewport backRef={menuBack.backRef}>
         <ScrollView style={rootStyle} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 28 }}>
-          {!!event.cover_image_url && (
-            <Pressable onPress={() => setShowFull(true)}>
+          <Pressable disabled={!event.cover_image_url} onPress={() => setShowFull(true)}>
+            {event.cover_image_url ? (
               <Image source={storageImageSource(event.cover_image_url, width)} style={styles.cover} contentFit="cover" transition={150} />
-              {isPrivate && (
-                <View style={styles.privateBadge}>
-                  <Icon name="Lock" size={11} color="#D4D4D8" />
-                  <Text style={styles.privateBadgeText}>{t("events.private")}</Text>
-                </View>
-              )}
-            </Pressable>
-          )}
+            ) : (
+              <GeneratedEventCover event={event} style={styles.cover} />
+            )}
+            {isPrivate && (
+              <View className="dark-surface" style={styles.privateBadge}>
+                <Icon name="Lock" size={11} color="#D4D4D8" />
+                <Text style={styles.privateBadgeText}>{t("events.private")}</Text>
+              </View>
+            )}
+          </Pressable>
 
           <View style={styles.body}>
             <View style={styles.titleRow}>

@@ -17,6 +17,7 @@
 
 import type { TFunction } from 'i18next';
 import { someone } from "../libs/person-name";
+import { COVER_BACKGROUNDS, formatPart, hash, rng, type CoverSparkle } from './cover-art';
 
 export interface StageCoverSource {
   id?: string | null;
@@ -33,21 +34,14 @@ export interface StageCoverSource {
 
 export type StageCoverStatus = 'upcoming' | 'live' | 'replay';
 
-/** A small four-point sparkle, as fractions of the cover and a size in cqw. */
-export interface StageCoverSparkle {
-  x: number;
-  y: number;
-  size: number;
-}
-
 export interface StageCoverModel {
-  /** One of STAGE_COVER_BACKGROUNDS: a smoky backdrop from the brand kit. */
+  /** One of COVER_BACKGROUNDS: a smoky backdrop from the brand kit. */
   background: string;
   /** Degrees the chrome mic leans; negative leans left. */
   tilt: number;
   /** A replay's mic faces the other way. */
   flip: boolean;
-  sparkles: StageCoverSparkle[];
+  sparkles: CoverSparkle[];
   /** Start date parts. Empty when the stage has no date. */
   day: string;
   month: string;
@@ -62,47 +56,6 @@ export interface StageCoverModel {
   statusTag: string;
   /** `when = …` or `length = …` after the host, or '' when there is nothing to say. */
   detail: string;
-}
-
-/**
- * The smoky backdrops a stage can get, from the brand kit (public/brand-kit/bg
- * on web, assets/stage-cover in the app). Order matters: the stage id picks
- * by index, so only ever append.
- */
-export const STAGE_COVER_BACKGROUNDS = [
-  'bg-04', 'bg-07', 'bg-10', 'bg-11', 'bg-13', 'bg-14',
-  'bg-16', 'bg-20', 'bg-23', 'bg-26', 'bg-37', 'bg-42',
-] as const;
-
-
-/** FNV-1a, 32 bit. */
-function hash(text: string): number {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return h >>> 0;
-}
-
-/** mulberry32: small, fast, and identical on every JS engine. */
-function rng(seed: number): () => number {
-  let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function formatPart(date: Date, opts: Intl.DateTimeFormatOptions, fallback: string, locale?: string): string {
-  try {
-    return date.toLocaleString(locale, opts);
-  } catch {
-    return fallback;
-  }
 }
 
 export function stageCoverDate(stage: StageCoverSource): Date | null {
@@ -130,7 +83,7 @@ export function buildStageCover(stage: StageCoverSource, t: TFunction, locale?: 
   const seed = hash(stage.id || stage.title || 'dehub-stage');
   const next = rng(seed);
 
-  const background = STAGE_COVER_BACKGROUNDS[Math.floor(next() * STAGE_COVER_BACKGROUNDS.length)];
+  const background = COVER_BACKGROUNDS[Math.floor(next() * COVER_BACKGROUNDS.length)];
   const tilt = Math.round(4 + next() * 8);
   const sparkles = [
     { x: 0.5 + next() * 0.12, y: 0.16 + next() * 0.12, size: 2.4 },

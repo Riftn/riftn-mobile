@@ -12,6 +12,7 @@ import { supabase } from "../../services/supabase";
 import { getLiveChatMessages } from "../../services/livechat.service";
 import { getEventRsvps } from "../../services/events.service";
 import { useStageReminderFaces } from "../../hooks/useStageReminder";
+import GeneratedEventCover from "../Events/GeneratedEventCover";
 import { NftArt } from "../NftMarket/NftTile";
 import { formatCount } from "../../libs/format-count";
 
@@ -49,7 +50,7 @@ export function ActivityPage({ play, cover, face, paused, onReady }: {
       ) : (
         <CoverSlide play={play} cover={cover} face={face} tint={tint[0]} onReady={onReady} />
       )}
-      {show?.type === "event" && cover ? null : (
+      {show?.type === "event" ? null : (
         <View style={styles.hint} pointerEvents="none">
           <Icon name="ChevronUp" size={14} color="rgba(255,255,255,0.7)" />
           <Text style={styles.hintText} numberOfLines={1}>{hint}</Text>
@@ -247,7 +248,8 @@ function EventSlide({ eventId, place, going, play, cover, onReady }: { eventId: 
   useEffect(() => { if (!cover) onReady(); }, [cover, onReady]);
   return (
     <>
-      {cover ? <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" onLoad={onReady} onError={onReady} /> : null}
+      {cover ? <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" onLoad={onReady} onError={onReady} />
+        : <GeneratedEventCover event={{ id: eventId, title: play.title }} variant="art" style={StyleSheet.absoluteFill} />}
       <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0.45)", "rgba(0,0,0,0)", "rgba(0,0,0,0)", "rgba(0,0,0,0.88)"]} locations={[0, 0.22, 0.45, 1]} style={StyleSheet.absoluteFill} />
       <View style={styles.event}>
         {play.title ? <Text style={styles.eventTitle} numberOfLines={2}>{play.title}</Text> : null}
