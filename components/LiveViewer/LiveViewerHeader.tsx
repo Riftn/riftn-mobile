@@ -292,8 +292,9 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: "rgba(255,255,255,0.86)",
   },
+  /** Only as wide as the name, so the empty row beside it never opens the profile. */
   creatorText: {
-    flex: 1,
+    flexShrink: 1,
     minWidth: 0,
   },
   nameRow: {

@@ -434,9 +434,10 @@ const LandIn = memo(function LandIn({ glow, children }: { glow: boolean; childre
     rise.value = withSpring(1, { damping: 18, stiffness: 200 });
     if (glow) shine.value = withDelay(200, withTiming(0, { duration: 1600 }));
   }, [glow, rise, shine]);
+  // Fades in where it lands. No slide: a line still sliding was drawn over
+  // the line above it.
   const style = useAnimatedStyle(() => ({
     opacity: Math.min(1, rise.value * 1.5),
-    transform: [{ translateY: (1 - rise.value) * 12 }],
     shadowColor: "#FFFFFF",
     shadowOpacity: shine.value * 0.7,
     shadowRadius: 12,
@@ -556,6 +557,16 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
     [handleUserPress, onHold, onReply, holding, keyExtractor, myAddress, onShowReactors, highlightId]
   );
 
+  // A line you just sent always comes into view, even when you had scrolled
+  // back through older lines.
+  const newestKey = reversed[0] ? keyExtractor(reversed[0]) : null;
+  const newestMine = !!myAddress && !!reversed[0] &&
+    String(reversed[0].user?.address || reversed[0].address || "").toLowerCase() === myAddress;
+  useEffect(() => {
+    if (!newestKey || !newestMine || seen.current!.has(newestKey)) return;
+    listRef.current?.scrollToOffset({ offset: 0, animated: true });
+  }, [newestKey, newestMine]);
+
   // Bring the linked line into view.
   useEffect(() => {
     if (!highlightId) return;
@@ -581,6 +592,9 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
         windowSize={5}
         removeClippedSubviews={false}
         inverted
+        // The rooms scroll vertically around this list; without this Android
+        // hands every chat drag to the room list instead.
+        nestedScrollEnabled
         onScrollToIndexFailed={() => {}}
         keyboardShouldPersistTaps="handled"
         scrollEnabled={!holding}
