@@ -76,6 +76,7 @@ import { AssetRefCards, MAX_ASSET_CARDS_PER_MESSAGE } from "../common/AssetRefCa
 import { findAssetRefs, stripAssetRefs } from "../../libs/asset-refs";
 import SmartImage from "../common/SmartImage";
 import { useAppTheme } from "../../context/ThemeContext";
+import { XmasSnowCap, useXmasPageSnow } from "../Christmas/XmasDecor";
 import ComicDeck from "./ComicDeck";
 import { useMetaGrey } from "../../theme/metaGrey";
 import { PostLicensePill } from "./PostLicensePill";
@@ -558,6 +559,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // of keeping the width the app started with.
   const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useWindowDimensions();
   const { isMinimal, skin, theme, isLight, themeChoice } = useAppTheme();
+  const xmasSnow = useXmasPageSnow();
   const colourful = themeChoice === "colourful";
   // Colourful's card lip: a lighter top edge on the border. It used to be an
   // inset box shadow plus a 16 pt drop shadow on every card, which iPhone
@@ -3017,6 +3019,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         >
           {frosted && !isMinimal && !cinematicFeed && !lineSep ? <CardFrost radius={Number(skin!.card.borderRadius ?? 0)} tint={skin!.card.backgroundColor} /> : null}
           {skin?.grain && !lineSep ? <Image source={GRAIN} resizeMode="repeat" style={[StyleSheet.absoluteFill, { borderRadius: skin.card.borderRadius }]} /> : null}
+          {xmasSnow && !isMinimal && !cinematicFeed && !lineSep ? <XmasSnowCap radius={skin ? Number(skin.card.borderRadius ?? 0) : FEED_BENTO_RADIUS} /> : null}
           {repostLabel ? <View className="flex-row items-center gap-1.5 mb-2"><Icon name="Repeat2" size={14} color="#9CA3AF" /><Text numberOfLines={1} className="text-xs text-theme-neutrals-400">{repostLabel}</Text></View> : null}
           <View style={{ flexDirection: 'row', gap: SCREEN_WIDTH < 768 ? 16 : 24, alignItems: 'stretch' }}>
             <View style={{ flex: 1, minWidth: 0 }}>
@@ -3632,6 +3635,9 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           resizeMode="repeat"
           style={[StyleSheet.absoluteFill, { borderRadius: skin.card.borderRadius }]}
         />
+      ) : null}
+      {xmasSnow && !desk && !immersive && !flat && !isMinimal && !lineSep ? (
+        <XmasSnowCap radius={skin ? Number(skin.card.borderRadius ?? 0) : FEED_BENTO_RADIUS} />
       ) : null}
       {repostLabel ? (
         <View className="flex-row items-center gap-1.5 mb-2">

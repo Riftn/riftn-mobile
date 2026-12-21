@@ -1,146 +1,218 @@
 /**
- * Christmas decorations (libs/christmasDecor): Santa hat, string lights, bow
- * and a snowy Home, in react-native-svg. Web draws the same shapes
- * (src/components/app/christmas/XmasDecor.tsx).
+ * Christmas decorations (libs/christmasDecor), First snow: snow resting on the
+ * bars, posts, Moments and pictures, a warm strand of lights under the bars, a
+ * few flakes in Home's header and a snowy Home icon. Web draws the same set
+ * (src/components/app/christmas/XmasDecor.tsx, XmasSnow.tsx).
  *
- * Overlays never take room or taps: each one is absolutely placed inside the
- * box it decorates, with pointerEvents off. Colours are hsla() so System
- * Light's tone pass (libs/jsx/tone.js) leaves them alone; one-colour themes
- * (Minimal, Scroller, Hacker, War) draw the whole set in the icon colour.
+ * Overlays never take room or taps: each one is absolutely placed over the box
+ * it decorates, with pointerEvents off. Their host must not clip, because the
+ * snow sits above its top edge and the lights hang below its bottom one.
+ * Colours are hsla() so System Light's tone pass (libs/jsx/tone.js) leaves
+ * them alone; one-colour themes draw the lights in the icon colour.
  */
-import React, { memo, useState } from "react";
+import React, { memo, useEffect, useMemo, useState } from "react";
 import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
-import Svg, { Circle, Ellipse, G, Path, Rect } from "react-native-svg";
+import Animated, {
+  cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming, type SharedValue,
+} from "react-native-reanimated";
+import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
 import { christmasDecorShown } from "../../libs/christmasDecor";
+import { snowShape } from "../../libs/snowShape";
+import { snowDots } from "../../theme/winterSky";
 
 /** Whether to draw the decorations now: switched on, and before 7 January. */
 export function useChristmasDecor(): boolean {
   return christmasDecorShown(useAppPrefs().christmasDecor);
 }
 
-type Palette = {
-  red: string; fold: string;
-  trim: string; trimOpacity: number; edge: string;
-  wire: string; bulbs: readonly [string, string, string];
-};
+/** Themes whose posts and Moments carry snow. The others have drawn frames or stay plain. */
+const PAGE_SNOW_THEMES = new Set(["system", "glass", "cosmic", "hazy", "swarms", "lavalamp", "winter", "island", "hacker", "horror"]);
 
-const MONO_THEMES = new Set(["minimal", "scroller", "hacker", "war"]);
-
-/** The set's colours for the current theme. `ink` is the icon colour beside it. */
-function usePalette(ink: string): Palette {
-  const { theme, isLight } = useAppTheme();
-  if (MONO_THEMES.has(theme)) {
-    return {
-      red: ink, fold: ink,
-      trim: ink, trimOpacity: 0.55, edge: "transparent",
-      wire: ink, bulbs: [ink, ink, ink],
-    };
-  }
-  return {
-    red: "hsla(353, 88%, 59%, 1)",
-    fold: "hsla(348, 78%, 41%, 1)",
-    trim: "hsla(0, 0%, 100%, 1)",
-    trimOpacity: 1,
-    edge: isLight ? "hsla(0, 0%, 0%, 0.38)" : "hsla(0, 0%, 0%, 0.2)",
-    wire: isLight ? "hsla(153, 30%, 30%, 1)" : theme === "winter" ? "hsla(205, 46%, 72%, 1)" : "hsla(96, 25%, 73%, 1)",
-    bulbs: isLight
-      ? ["hsla(35, 100%, 35%, 1)", "hsla(346, 75%, 44%, 1)", "hsla(166, 100%, 26%, 1)"]
-      : theme === "winter"
-        ? ["hsla(42, 100%, 76%, 1)", "hsla(203, 100%, 82%, 1)", "hsla(202, 100%, 98%, 1)"]
-        : ["hsla(42, 100%, 76%, 1)", "hsla(353, 100%, 70%, 1)", "hsla(159, 71%, 64%, 1)"],
-  };
+/** Whether posts and Moments carry snow now, in this theme. */
+export function useXmasPageSnow(): boolean {
+  const { theme } = useAppTheme();
+  return useChristmasDecor() && PAGE_SNOW_THEMES.has(theme);
 }
 
-/**
- * Santa hat over the top corner of a bell or avatar. Put it inside a box the
- * size of that thing (`box`); it hangs a little above it, inside the button.
- */
-export const XmasHat = memo(function XmasHat({ box, ink = "hsla(0, 0%, 100%, 1)" }: { box: number; ink?: string }) {
-  const p = usePalette(ink);
+const DARK_SNOW = {
+  body: ["hsla(0, 0%, 100%, 1)", "hsla(212, 62%, 96%, 1)", "hsla(214, 41%, 83%, 1)", "hsla(214, 31%, 68%, 1)"],
+  under: "hsla(216, 32%, 60%, 0.35)", shadow: "hsla(0, 0%, 0%, 0.24)", line: "none",
+} as const;
+// On white the snow needs an outline and a bluer underside to show.
+const LIGHT_SNOW = {
+  body: ["hsla(0, 0%, 100%, 1)", "hsla(213, 69%, 97%, 1)", "hsla(214, 41%, 81%, 1)", "hsla(214, 34%, 63%, 1)"],
+  under: "hsla(215, 33%, 49%, 0.4)", shadow: "hsla(215, 43%, 36%, 0.18)", line: "hsla(215, 35%, 54%, 0.55)",
+} as const;
+const BODY_STOPS = ["0", "0.45", "0.8", "1"] as const;
+
+/** Snow along the top of its host. `radius` is the host's own corner radius. */
+export const XmasSnowCap = memo(function XmasSnowCap({ radius, depth = radius >= 22 ? 5 : radius >= 14 ? 8.5 : 5.6 }: {
+  radius: number;
+  depth?: number;
+}) {
+  const { isLight } = useAppTheme();
+  const [width, setWidth] = useState(0);
+  const tone = isLight ? LIGHT_SNOW : DARK_SNOW;
+  const fill = `xmas-snow-${Math.round(depth * 10)}`;
+  const snow = useMemo(
+    () => (width > radius * 2 ? snowShape(width, radius, depth, radius >= 22 ? 44 : radius >= 14 ? 12 : 31) : null),
+    [width, radius, depth],
+  );
   return (
-    <View pointerEvents="none" style={{
-      position: "absolute", left: box * 0.27, top: -box * 0.22, width: box * 0.72, height: box * 0.54,
-      transform: [{ rotate: "10deg" }],
-    }}>
-      <Svg width="100%" height="100%" viewBox="0 0 32 24">
-        <Path fill={p.red} d="M2 19C4 8 10 1 19 1C26 1 29 7 29 14L26 15Q24 10 19 9L21 18Z" />
-        <Path fill={p.fold} fillOpacity={0.8} d="M10 18Q18 15 18 7Q25 7 28 14L26 15Q24 11 20 10L21 18Z" />
-        <Path fill={p.trim} fillOpacity={0.45} d="M6 13Q10 3 19 3Q12 5 6 13Z" />
-        <Path fill={p.trim} fillOpacity={p.trimOpacity} stroke={p.edge} d="M1 19Q1 17 4 16Q12 14 21 16Q24 17 23 21Q22 23 19 22Q12 21 4 23Q1 23 1 19Z" strokeWidth="1" />
-        <Circle fill={p.trim} fillOpacity={p.trimOpacity} stroke={p.edge} cx="27.5" cy="15" r="3.9" strokeWidth="1" />
-      </Svg>
+    <View
+      pointerEvents="none"
+      onLayout={(e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width))}
+      style={[styles.cap, { top: -(snow?.above ?? 0), height: snow?.height ?? 0 }]}
+    >
+      {snow ? (
+        <Svg width={width} height={snow.height}>
+          <Defs>
+            <LinearGradient id={fill} gradientUnits="userSpaceOnUse" x1={0} x2={0} y1={snow.above - depth * 1.15} y2={snow.above + depth * 0.55}>
+              {BODY_STOPS.map((offset, i) => <Stop key={offset} offset={offset} stopColor={tone.body[i]} />)}
+            </LinearGradient>
+          </Defs>
+          <Path d={snow.body} fill={tone.shadow} transform={`translate(0 ${depth * 0.3})`} />
+          <Path d={snow.body} fill={tone.shadow} transform={`translate(0 ${depth * 0.15})`} />
+          <Path d={snow.body} fill={`url(#${fill})`} stroke={tone.line} strokeWidth={0.5} />
+          <Path d={snow.under} fill={tone.under} />
+        </Svg>
+      ) : null}
     </View>
   );
 });
 
-// Fit a whole number of arcs on either side of the bow, even on tablets.
-const pendants = [0, 1, 2, 2, 1, 0] as const;
+/** The same snow, small, on a profile picture. Put it in a box the picture's size. */
+export function XmasFaceSnow() {
+  return <XmasSnowCap radius={7} depth={3.4} />;
+}
 
-function XmasLights({ width, palette: p }: { width: number; palette: Palette }) {
-  const count = 2 * Math.max(1, Math.round(width / 240));
-  const span = width / count;
-  const perArc = Math.max(1, Math.round(span / 20));
+const MONO_THEMES = new Set(["minimal", "scroller", "hacker", "war"]);
+const BULB_GAP = 20;
+const STRAND_HEIGHT = 40;
+/** The wire stops short of the bar's corners; the glow may run past it. */
+const WIRE_INSET = 12;
+/** The wire's place in the strand, laid on the host's bottom edge. */
+const WIRE_Y = 16.5;
+const LAYERS = [0, 1, 2] as const;
+
+const Bulbs = memo(function Bulbs({ xs, width, fill, glow }: { xs: number[]; width: number; fill: string; glow?: string }) {
   return (
-    <Svg width={width} height={12}>
-      {Array.from({ length: count }, (_, arc) => (
-        <G key={arc} transform={`translate(${span * arc} 0)`}>
-          <Path d={`M0 1Q${span / 2} 7 ${span} 1`} fill="none" stroke={p.wire} strokeOpacity={0.55} />
-          {Array.from({ length: perArc }, (_, i) => {
-            const t = (i + 0.5) / perArc;
-            const color = p.bulbs[pendants[Math.floor(t * pendants.length)]];
-            return (
-              <G key={i} transform={`translate(${span * t} ${1 + 12 * t * (1 - t)}) rotate(${(0.5 - t) * 32})`}>
-                <Circle cy={3.5} r={5} fill={color} fillOpacity={0.11} />
-                <Circle cy={3.5} r={3.3} fill={color} fillOpacity={0.22} />
-                <Path d="M0 0V2" stroke={p.wire} strokeWidth={2} strokeOpacity={0.55} />
-                <Ellipse cy={3.5} rx={1.85} ry={2.55} fill={color} />
-                <Path d="M-.6 2.5V3.5" stroke={p.trim} strokeLinecap="round" />
-              </G>
-            );
-          })}
+    <Svg width={width} height={STRAND_HEIGHT}>
+      {glow ? (
+        <Defs>
+          <RadialGradient id="xmas-glow" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor={glow} stopOpacity={0.8} />
+            <Stop offset="0.4" stopColor={glow} stopOpacity={0.28} />
+            <Stop offset="1" stopColor={glow} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+      ) : null}
+      {xs.map((x) => (
+        <G key={x} transform={`translate(${x} 0)`}>
+          {glow ? <Circle cx={0} cy={22} r={17} fill="url(#xmas-glow)" /> : null}
+          <Rect x={-1.6} y={16} width={3.2} height={3} rx={0.8} fill="hsla(99, 18%, 18%, 1)" />
+          <Path d="M-1.8 18.8C-3.4 21.6 -1.7 25 0 26.4C1.7 25 3.4 21.6 1.8 18.8Z" fill={fill} />
+          {glow ? <Ellipse cx={0} cy={21.6} rx={1.3} ry={2} fill="hsla(46, 100%, 96%, 1)" /> : null}
         </G>
       ))}
     </Svg>
   );
+});
+
+/** One bulb in three, glowing down and up again on its own beat. */
+function GlowLayer({ clock, layer, children }: { clock: SharedValue<number>; layer: number; children: React.ReactNode }) {
+  const style = useAnimatedStyle(() => ({
+    opacity: 0.675 + 0.325 * Math.cos((clock.value + layer / 3) * Math.PI * 2),
+  }));
+  return <Animated.View style={[StyleSheet.absoluteFill, style]}>{children}</Animated.View>;
 }
 
-function XmasBow({ width, palette: p }: { width: number; palette: Palette }) {
+function XmasStrand({ width, ink }: { width: number; ink: string }) {
+  const { theme, isLight } = useAppTheme();
+  const reducedMotion = useReducedMotion();
+  const clock = useSharedValue(0);
+  useEffect(() => {
+    if (reducedMotion) return;
+    clock.value = withRepeat(withTiming(1, { duration: 4800, easing: Easing.linear }), -1);
+    return () => cancelAnimation(clock);
+  }, [clock, reducedMotion]);
+
+  const bulbs = useMemo(() => {
+    const wire = width - WIRE_INSET * 2;
+    const count = Math.max(3, Math.floor(wire / BULB_GAP));
+    const gap = wire / count;
+    return Array.from({ length: count }, (_, i) => WIRE_INSET + gap * (i + 0.5));
+  }, [width]);
+  const layers = useMemo(() => LAYERS.map((layer) => bulbs.filter((_, i) => i % 3 === layer)), [bulbs]);
+  const mono = MONO_THEMES.has(theme);
+  const wire = mono ? ink : "hsla(99, 17%, 24%, 1)";
+
   return (
-    <Svg width={width} height={width * 70 / 120} viewBox="0 0 120 70">
-      <Path fill={p.fold} fillOpacity={0.8} d="M55 29Q44 48 22 58L39 57L42 68L60 37L78 68L81 57L98 58Q76 48 65 29Z" />
-      <Path fill={p.red} fillRule="evenodd" d="M60 26C35 -2 5 -5 5 19S22 52 60 34C98 52 115 43 115 19S85 -2 60 26ZM49 29Q12 10 16 24Q19 37 49 29ZM71 29Q108 10 104 24Q101 37 71 29Z" />
-      <Path fill={p.trim} fillOpacity={0.45} d="M11 17Q18 -6 50 21Q21 5 11 17ZM109 17Q102 -6 70 21Q99 5 109 17Z" />
-      <Rect fill={p.bulbs[0]} stroke={p.fold} x="50" y="19" width="20" height="22" rx="7" strokeWidth="3" />
-    </Svg>
+    <View style={[styles.strand, { width }]}>
+      <View style={[styles.wire, { backgroundColor: wire, opacity: mono || isLight ? 0.45 : 1 }]} />
+      <Bulbs xs={bulbs} width={width} fill={mono ? ink : "hsla(31, 68%, 53%, 1)"} />
+      {LAYERS.map((layer) => (
+        <GlowLayer key={layer} clock={clock} layer={layer}>
+          <Bulbs xs={layers[layer]} width={width} fill={mono ? ink : "hsla(40, 100%, 80%, 1)"} glow={mono ? ink : "hsla(33, 100%, 64%, 1)"} />
+        </GlowLayer>
+      ))}
+    </View>
   );
 }
 
 /**
- * Lights along the top edge and a bow at the top centre of a nav pill. Last
- * child of the pill; fills its box and clips to its corners.
+ * Snow on top of a bar and lights under it. It fills its parent, so give it a
+ * box the bar's size that does not clip.
  */
-export const XmasPillDecor = memo(function XmasPillDecor({ radius, ink, bow = "md" }: {
-  radius: number;
-  ink: string;
-  bow?: "sm" | "md";
-}) {
-  const palette = usePalette(ink);
+export const XmasPillDecor = memo(function XmasPillDecor({ radius, ink }: { radius: number; ink: string }) {
   const [width, setWidth] = useState(0);
-  const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
-  const inset = Math.min(28, Math.max(12, radius));
-  const bowWidth = bow === "sm" ? 20 : 26;
   return (
-    <View pointerEvents="none" onLayout={onLayout} style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: "hidden" }]}>
-      {width > inset * 2 + 40 ? (
-        <View style={{ position: "absolute", top: 1, left: inset }}>
-          <XmasLights width={width - inset * 2} palette={palette} />
-        </View>
+    <View pointerEvents="none" onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))} style={StyleSheet.absoluteFill}>
+      {width > 84 ? <XmasStrand width={width} ink={ink} /> : null}
+      <XmasSnowCap radius={radius} />
+    </View>
+  );
+});
+
+/** A little snow falling behind a header. Fills its parent and stays inside it. */
+export const XmasFlakes = memo(function XmasFlakes() {
+  const { isLight } = useAppTheme();
+  const reducedMotion = useReducedMotion();
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const fall = useSharedValue(0);
+  const { width, height } = size;
+  useEffect(() => {
+    if (reducedMotion || !height) return;
+    fall.value = 0;
+    fall.value = withRepeat(withTiming(1, { duration: height * 60, easing: Easing.linear }), -1);
+    return () => cancelAnimation(fall);
+  }, [fall, height, reducedMotion]);
+  const dots = useMemo(
+    () => (width && height ? snowDots(width, height, Math.max(18, Math.round((width * height) / 1100)), 411, 1.5) : ""),
+    [width, height],
+  );
+  // Two copies, one above the other, so the loop has no seam.
+  const style = useAnimatedStyle(() => ({ transform: [{ translateY: (fall.value - 1) * height }] }), [height]);
+  return (
+    <View
+      pointerEvents="none"
+      onLayout={(e) => {
+        const next = { width: Math.round(e.nativeEvent.layout.width), height: Math.round(e.nativeEvent.layout.height) };
+        setSize((old) => (old.width === next.width && old.height === next.height ? old : next));
+      }}
+      style={[StyleSheet.absoluteFill, styles.clip]}
+    >
+      {dots ? (
+        <Animated.View style={style}>
+          <Svg width={width} height={height * 2}>
+            {[0, height].map((y) => (
+              <Path key={y} d={dots} transform={`translate(0 ${y})`} fill={isLight ? "hsla(215, 37%, 68%, 1)" : "hsla(0, 0%, 100%, 1)"} opacity={0.6} />
+            ))}
+          </Svg>
+        </Animated.View>
       ) : null}
-      <View style={{ position: "absolute", top: 0, left: 0, right: 0, alignItems: "center" }}>
-        <XmasBow width={bowWidth} palette={palette} />
-      </View>
     </View>
   );
 });
@@ -154,3 +226,10 @@ export function XmasHomeIcon({ size = 24, color, strokeWidth = 2 }: { size?: num
     </Svg>
   );
 }
+
+const styles = StyleSheet.create({
+  cap: { position: "absolute", left: 0, right: 0 },
+  clip: { overflow: "hidden" },
+  strand: { position: "absolute", left: 0, bottom: WIRE_Y - STRAND_HEIGHT, height: STRAND_HEIGHT },
+  wire: { position: "absolute", left: WIRE_INSET, right: WIRE_INSET, top: WIRE_Y - 0.5, height: 1 },
+});

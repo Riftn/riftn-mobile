@@ -8,7 +8,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import Icon from '../ui/Icon';
-import { XmasHat, useChristmasDecor } from '../Christmas/XmasDecor';
 import { useAppTheme } from '../../context/ThemeContext';
 import { BELL_GLYPH_PATHS, BELL_SIDE_RIPPLE_PATHS, notificationBellMotion } from '../../libs/notification-bell-motion';
 import { useAmbientMotion } from '../../hooks/useAmbientMotion';
@@ -68,7 +67,6 @@ export default memo(function NotificationBell({ unread = 0, size = 26, color, ac
   const profile = useMemo(() => notificationBellMotion(unread), [unread]);
   const showCount = useShowNotificationCount();
   // Christmas decorations: a Santa hat that rings with the bell.
-  const xmas = useChristmasDecor();
   const { isLight } = useAppTheme();
   const focused = useIsFocusedLazy();
   const reduced = useReducedMotion();
@@ -140,7 +138,6 @@ export default memo(function NotificationBell({ unread = 0, size = 26, color, ac
           </Animated.View>
         )}
         <Icon name="Bell" size={size} color={color} />
-        {xmas ? <XmasHat box={size} ink={color} /> : null}
         {profile.unread > 0 && (
           <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: size, height: size }, hot]}>
             <Icon name="Bell" size={size} color={red} />

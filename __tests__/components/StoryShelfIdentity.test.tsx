@@ -28,6 +28,7 @@ jest.mock('../../components/Stories/StoryCreateBar', () => ({
   __esModule: true, default: () => null, StoryCreateTile: ({ children }: { children: React.ReactNode }) => children,
   useStoryFeedLineMode: () => mockThinLine,
 }));
+jest.mock('../../components/Christmas/XmasDecor', () => ({ XmasSnowCap: () => null, useXmasPageSnow: () => false }));
 jest.mock('react-native-gesture-handler', () => ({ GestureDetector: 'GestureDetector' }));
 jest.mock('expo-image', () => ({ Image: 'Image' }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'Gradient' }));

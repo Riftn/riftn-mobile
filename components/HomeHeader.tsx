@@ -7,7 +7,7 @@ import DockLogoTarget from "./common/DockLogoTarget";
 import { useFeedPillRefreshing } from "../libs/feed-pill-refresh";
 import Avatar from "./common/Avatar";
 import NotificationBell from "./common/NotificationBell";
-import { XmasHat, useChristmasDecor } from "./Christmas/XmasDecor";
+import { XmasFaceSnow, XmasFlakes, useChristmasDecor } from "./Christmas/XmasDecor";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -64,6 +64,7 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({ onLogoPress, onMenuPress, onBac
 
   return (
     <View className="flex-row items-center justify-between h-11" style={{ paddingHorizontal: edge }}>
+      {xmas ? <XmasFlakes /> : null}
       {/* Profile — left. Matches web's MobileHeader, which puts the drawer
           trigger on the left, the mark in the middle and the bell on the
           right. A pushed page adds a back arrow in front of it and keeps the
@@ -105,7 +106,7 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({ onLogoPress, onMenuPress, onBac
           ) : (
             <View ref={ownAvatarRef} collapsable={false} style={ownAvatarHidden ? { opacity: 0 } : undefined}>
               <Avatar uri={avatarUrl} size={ICON} name={user?.displayName || user?.username} radius={AVATAR_RADIUS} />
-              {xmas ? <XmasHat box={ICON} ink={colors.foreground} /> : null}
+              {xmas ? <XmasFaceSnow /> : null}
             </View>
           )}
         </TouchableOpacity>}

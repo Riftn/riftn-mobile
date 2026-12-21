@@ -44,7 +44,7 @@ import Icon from "../components/ui/Icon";
 import { homeTabEvents } from "../libs/eventBus";
 import AssistantNavIcon from '../components/ui/AssistantNavIcon';
 import MessagesTabIcon from '../components/common/MessagesTabIcon';
-import { XmasHat, XmasHomeIcon, XmasPillDecor, useChristmasDecor } from '../components/Christmas/XmasDecor';
+import { XmasHomeIcon, XmasPillDecor, useChristmasDecor } from '../components/Christmas/XmasDecor';
 import type { IconName } from "../components/ui/Icon";
 import { ScreenNames } from "./ScreenNames";
 import { WEBSITE_LINK } from "../config/links";
@@ -551,8 +551,6 @@ const ScrollNavButton = memo<{
     // Written dark; System Light turns it around as it renders (libs/jsx/tone.js).
   const { colors, isMinimal, skin, themeChoice, theme } = useAppTheme();
     const tint = useNavTint();
-    // Christmas decorations: the bell wears a Santa hat.
-    const xmas = useChristmasDecor();
     const scale = useRef(new NativeAnimated.Value(1)).current;
     useEffect(() => () => scale.stopAnimation(), [scale]);
 
@@ -603,7 +601,6 @@ const ScrollNavButton = memo<{
           color={tint ? tint.ink : isMinimal ? MINIMAL_TAB_TEXT : skin ? skin.barIcon : "rgba(255, 255, 255, 0.72)"}
           strokeWidth={1.75}
         />
-        {xmas && theme !== "scroller" && theme !== "immersive" && icon === "Bell" ? <XmasHat box={20} ink={tint ? tint.ink : isMinimal ? MINIMAL_TAB_TEXT : skin ? skin.barIcon : "rgba(255, 255, 255, 0.72)"} /> : null}
         {badgeCount > 0 && (
           <View style={styles.badgeAnchor} pointerEvents="none">
             <View style={[styles.badge, { backgroundColor: colors.accent }]}>
@@ -967,6 +964,8 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   // profile) lifts the bar the same way, whatever screen is focused.
   // keysLift: the page measured how far below the keys' top it ends.
   const lift = overKeys && keysLift !== undefined ? keysLift : bottomEdgeFree || overKeys ? insets.bottom : 0;
+  // Christmas lights hang under the pill: keep them on the screen.
+  const xmasLift = xmas && !edgeBar ? Math.max(0, 14 + TAB_BAR_DROP - bottomPadding - lift) : 0;
   const TAB_BAR_SLIDE = 110 + lift; // distance to push off-screen (matches web's 110%)
 
   // Mirror header hide: slide tab bar down when header hides.
@@ -1112,7 +1111,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
     <Reanimated.View
       style={[
         styles.outerWrap,
-        { paddingBottom: bottomPadding + lift },
+        { paddingBottom: bottomPadding + lift + xmasLift },
         edgeBar && { bottom: 0, paddingHorizontal: 0, paddingBottom: lift, backgroundColor: isLight ? MEDIA_LIGHT_BAR : "#000", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#ffffff14" },
         hideStyle,
       ]}
@@ -1273,13 +1272,19 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
             />
           </Reanimated.View>
         )}
-        {xmas && !edgeBar ? (
-          <XmasPillDecor
-            radius={edgeBar || skin?.square ? 0 : Number(skin?.barBorder.borderRadius ?? NAV_PILL_RADIUS)}
-            ink={tint ? tint.ink : isMinimal ? MINIMAL_TAB_TEXT : skin ? skin.barIcon : "rgba(255, 255, 255, 0.72)"}
-          />
-        ) : null}
       </Reanimated.View>
+      {/* Beside the pill, not in it: the pill clips, and the snow and lights
+          sit past its edges. It fades with the row when the bar folds. */}
+      {xmas && !edgeBar ? (
+        <Reanimated.View pointerEvents="none" style={[styles.xmasBox, { width: pillWidth }, rowStyle]}>
+          <View style={styles.xmasPill}>
+            <XmasPillDecor
+              radius={skin?.square ? 0 : Number(skin?.barBorder.borderRadius ?? NAV_PILL_RADIUS)}
+              ink={tint ? tint.ink : isMinimal ? MINIMAL_TAB_TEXT : skin ? skin.barIcon : "rgba(255, 255, 255, 0.72)"}
+            />
+          </View>
+        </Reanimated.View>
+      ) : null}
       {hasStageChip && <StageMiniPlayer />}
       </Reanimated.View>
     </Reanimated.View>
@@ -1339,6 +1344,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 8,
   },
+  xmasBox: { position: "absolute", left: 0, top: 0, bottom: 0, justifyContent: "center" },
+  xmasPill: { height: TAB_BAR_PILL_HEIGHT },
   navContainer: {
     width: "72%",
     maxWidth: 340,

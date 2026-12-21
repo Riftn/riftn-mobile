@@ -19,6 +19,7 @@ import { useHomeMatureAllowed } from "../../hooks/useHomePostFilter";
 import { useLiveNowItems, LiveFace, type LiveNowItem } from "../Home/LiveNowBar";
 import { getStoryShelf, type ShelfEntry, type StoryAuthor, type StoryItem } from "../../services/stories.service";
 import { closeStoryViewer, openStoryCreator, openStoryViewer, storiesState, type PendingMoment } from "../../store/stories.store";
+import { XmasSnowCap, useXmasPageSnow } from "../Christmas/XmasDecor";
 import { avatarOf, nameOf, playable } from "./story-utils";
 import { useBadgeAccount } from "../../hooks/useAccountBadge";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
@@ -362,6 +363,7 @@ function ShelfScroll({ single, createIndex, showCreate, paused, children }: Reac
 }>) {
   const thinLine = useStoryFeedLineMode();
   const busy = React.useContext(AvatarsOnly);
+  const snow = useXmasPageSnow() && !busy;
   const [createInView, setCreateInView] = useState(true);
   const pagerRef = usePagerGestureRef();
   // Keep a swipe in the native scroll view even if the finger drifts below the shelf.
@@ -385,8 +387,8 @@ function ShelfScroll({ single, createIndex, showCreate, paused, children }: Reac
       bounces={false}
       overScrollMode="never"
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={[styles.row, single && styles.singleRow]}
-      style={[styles.wrap, busy && styles.busyWrap, thinLine && styles.thinLineGap]}
+      contentContainerStyle={[styles.row, single && styles.singleRow, snow && styles.snowRow]}
+      style={[styles.wrap, busy && styles.busyWrap, thinLine && styles.thinLineGap, snow && styles.snowWrap]}
     >
       {showCreate ? <CreateTile index={createIndex} paused={paused || (!single && !createInView)} /> : null}
       {children}
@@ -445,6 +447,7 @@ function Pill({ label, onPress, onMenu, children }: {
   const c = usePillColors();
   const { t } = useTranslation();
   const avatarsOnly = React.useContext(AvatarsOnly);
+  const snow = useXmasPageSnow();
   return (
     <TouchableOpacity
       // The fill sits on an inner View: theme button material repaints a filled
@@ -459,6 +462,7 @@ function Pill({ label, onPress, onMenu, children }: {
       accessibilityLabel={label}
     >
       {avatarsOnly ? children : <View style={[styles.pill, { borderColor: c.line, backgroundColor: c.fill }]}>{children}</View>}
+      {snow && !avatarsOnly ? <XmasSnowCap radius={PILL_RADIUS} /> : null}
     </TouchableOpacity>
   );
 }
@@ -654,6 +658,10 @@ const styles = StyleSheet.create({
   thinLineGap: { marginBottom: 0 },
   createKey: { width: PILL_H, height: PILL_H, borderRadius: PILL_RADIUS, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   row: { flexGrow: 1, gap: 6, paddingVertical: 2, alignItems: "center" },
+  // The row scrolls sideways, so it clips: leave the snow on the pills its room,
+  // clear of the lights under the tabs.
+  snowWrap: { marginTop: 4 },
+  snowRow: { paddingTop: 10 },
   singleRow: { width: "100%" },
   avatarButton: { width: 52, height: PILL_H, alignItems: "center", justifyContent: "center" },
   // Bigger faces fill the row, so the space above and below is set evenly here.
