@@ -318,6 +318,7 @@ export interface PlayerRows {
   muted: boolean;
   onToggleMute: () => void;
   onPictureInPicture?: () => void;
+  onSubtitles?: () => void;
   onFullscreen?: () => void;
 }
 
@@ -481,6 +482,9 @@ const PlayerRowsBlock: React.FC<{ player: PlayerRows; onClose: () => void }> = m
         <Text style={{ color: "#E5E7EB", flex: 1 }} className="text-[15px] font-medium">{t("player.playbackSpeed")}</Text>
         <Text style={{ color: "#E5E7EB", opacity: 0.6, fontVariant: ["tabular-nums"] }} className="text-sm">{player.speedLabel}</Text>
       </TouchableOpacity>
+      {player.onSubtitles ? (
+        <OptionRow icon="Captions" label={t("subtitles.title")} onPress={() => { onClose(); player.onSubtitles?.(); }} />
+      ) : null}
       {player.onPictureInPicture ? (
         <OptionRow icon="PictureInPicture2" label={t("player.pictureInPicture")} onPress={() => { onClose(); player.onPictureInPicture?.(); }} />
       ) : null}
