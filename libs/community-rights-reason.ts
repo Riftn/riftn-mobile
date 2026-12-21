@@ -37,3 +37,32 @@ export function rightsCopy(language = 'en') {
     ? translations[code as keyof typeof translations] : translations.en;
   return { title, yes, no, defaults, override, mute, note };
 }
+
+export const rosterFilters = ['all', 'staff', 'members', 'muted'] as const;
+export type RosterFilter = typeof rosterFilters[number];
+
+export function inRoster(subject: Subject, filter: RosterFilter, now: number) {
+  if (subject.status !== 'active') return false;
+  switch (filter) {
+    case 'staff': return subject.role === 'owner' || subject.role === 'admin';
+    case 'members': return subject.role === 'member';
+    case 'muted': return !!subject.muted_until && Date.parse(subject.muted_until) > now;
+    case 'all': return true;
+  }
+}
+
+const rosterTranslations = {
+  en: ['All', 'Staff', 'Members', 'Muted', 'Only owners and admins can post in this channel, even when member permissions allow messages or media.'],
+  es: ['Todos', 'Equipo', 'Miembros', 'Silenciados', 'Solo los propietarios y administradores pueden publicar en este canal, aunque los permisos permitan enviar mensajes o archivos.'],
+  fr: ['Tous', 'Équipe', 'Membres', 'En sourdine', 'Seuls les propriétaires et les administrateurs peuvent publier dans ce canal, même si les autorisations permettent les messages ou les médias.'],
+  nl: ['Iedereen', 'Beheer', 'Leden', 'Gedempt', 'Alleen eigenaren en beheerders kunnen in dit kanaal posten, ook als leden berichten of media mogen versturen.'],
+  tr: ['Tümü', 'Yönetim', 'Üyeler', 'Susturulanlar', 'Üye izinleri mesaj veya medya göndermeye izin verse bile bu kanalda yalnızca sahipler ve yöneticiler paylaşım yapabilir.'],
+  ar: ['الكل', 'الإدارة', 'الأعضاء', 'المكتومون', 'يمكن للمالكين والمشرفين فقط النشر في هذه القناة حتى لو سمحت أذونات الأعضاء بإرسال الرسائل أو الوسائط.'],
+} as const;
+
+export function rosterCopy(language = 'en') {
+  const code = language.toLowerCase().slice(0, 2);
+  const [all, staff, members, muted, channel] = Object.prototype.hasOwnProperty.call(rosterTranslations, code)
+    ? rosterTranslations[code as keyof typeof rosterTranslations] : rosterTranslations.en;
+  return { all, staff, members, muted, channel };
+}

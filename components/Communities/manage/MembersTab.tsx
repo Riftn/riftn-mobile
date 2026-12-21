@@ -16,6 +16,8 @@ import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../../../hooks/useSe
 import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, ScrollView, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
+import { rosterCopy, rosterFilters } from "../../../libs/community-rights-reason";
+import { useMemberRoster } from "../../../libs/use-member-roster";
 import Icon from "../../ui/Icon";
 import { MemberActionsSheet, canTargetMember, formatRestrictionDate } from "./MemberActionsSheet";
 import { AdminRightsSheet } from "./AdminRightsSheet";
@@ -50,7 +52,8 @@ interface MembersTabProps {
 }
 
 export function MembersTab({ community, membership }: MembersTabProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const labels = rosterCopy(i18n?.language);
   const myWallet = useWalletAddress();
   const abilities = getCommunityAbilities(community, membership);
   const canRestrict = abilities.can("restrict_members");
@@ -71,10 +74,6 @@ export function MembersTab({ community, membership }: MembersTabProps) {
   const [rightsVisible, setRightsVisible] = useState(false);
   /** Which button is mid-flight — `busy` only knows the wallet, not the action. */
   const [actingKey, setActingKey] = useState<string | null>(null);
-
-  useEffect(() => {
-    setVisibleCount(PAGE);
-  }, [search]);
 
   const members = membersQuery.data ?? [];
   const pending = pendingQuery.data ?? [];
@@ -98,12 +97,17 @@ export function MembersTab({ community, membership }: MembersTabProps) {
   );
   const { byAddress: identities } = useMemberIdentities(lookup);
 
+  const { selected: roster, filter, choose } = useMemberRoster(community.id, ordered);
+  useEffect(() => {
+    setVisibleCount(PAGE);
+  }, [search, filter, community.id]);
+
   const sorted = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return ordered.filter((m) =>
+    return roster.filter((m) =>
       memberMatches(m.wallet_address, identities.get(m.wallet_address.toLowerCase()), query),
     );
-  }, [ordered, search, identities]);
+  }, [roster, search, identities]);
 
   const shown = sorted.slice(0, visibleCount);
 
@@ -235,13 +239,27 @@ export function MembersTab({ community, membership }: MembersTabProps) {
           )}
         </View>
 
+        <View className="flex-row flex-wrap gap-2 my-2">
+          {rosterFilters.map(key => (
+            <TouchableOpacity key={key} accessibilityRole="button"
+              accessibilityState={{ selected: filter === key }}
+              onPress={() => choose(key)}
+              className={filter === key
+                ? "min-h-11 justify-center rounded-full border border-white/60 bg-white/15 px-3"
+                : "min-h-11 justify-center rounded-full border border-white/10 px-3"}>
+              <Text className={filter === key ? "text-sm font-semibold text-white" : "text-sm text-zinc-300"}>
+                {labels[key]}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
         {membersQuery.isLoading ? (
           <View className="py-8 items-center">
             <ActivityIndicator size="small" color="#F4F4F5" />
           </View>
         ) : shown.length === 0 ? (
           <Text className="text-zinc-400 text-xs text-center py-8">
-            {search
+            {search.trim() || filter !== "all"
               ? t("communities.manage.noMembersMatch", { defaultValue: "No member matches that." })
               : t("communities.manage.noMembers", { defaultValue: "No members yet." })}
           </Text>
