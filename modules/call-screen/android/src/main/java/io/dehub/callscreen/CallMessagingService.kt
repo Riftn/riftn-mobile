@@ -1,6 +1,7 @@
 package io.dehub.callscreen
 
-import android.app.ActivityManager
+import android.app.KeyguardManager
+import android.os.PowerManager
 import com.google.firebase.messaging.RemoteMessage
 import expo.modules.notifications.service.ExpoFirebaseMessagingService
 import org.json.JSONObject
@@ -40,8 +41,9 @@ class CallMessagingService : ExpoFirebaseMessagingService() {
   }
 
   private fun appInForeground(): Boolean {
-    val state = ActivityManager.RunningAppProcessInfo()
-    ActivityManager.getMyMemoryState(state)
-    return state.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+    // Receiving FCM can raise process importance even with no visible activity.
+    return CallActivityListener.resumed &&
+      getSystemService(PowerManager::class.java)?.isInteractive == true &&
+      getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == false
   }
 }

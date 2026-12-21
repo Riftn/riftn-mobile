@@ -23,6 +23,9 @@ class CallScreenPackage : Package {
 object CallActivityListener : ReactActivityLifecycleListener {
   private var activity: WeakReference<Activity>? = null
 
+  @Volatile var resumed = false
+    private set
+
   override fun onCreate(activity: Activity, savedInstanceState: Bundle?) {
     this.activity = WeakReference(activity)
     handle(activity, activity.intent)
@@ -30,6 +33,11 @@ object CallActivityListener : ReactActivityLifecycleListener {
 
   override fun onResume(activity: Activity) {
     this.activity = WeakReference(activity)
+    resumed = true
+  }
+
+  override fun onPause(activity: Activity) {
+    if (this.activity?.get() === activity) resumed = false
   }
 
   override fun onNewIntent(intent: Intent?): Boolean {
@@ -45,14 +53,14 @@ object CallActivityListener : ReactActivityLifecycleListener {
     val sessionId = intent.getStringExtra(CallNotifier.EXTRA_SESSION) ?: return
     val type = intent.getStringExtra(CallNotifier.EXTRA_TYPE)
     intent.removeExtra(CallNotifier.EXTRA_ACTION)
-    // The app's own call screen takes over the ringing from here.
-    CallNotifier.cancel(activity.applicationContext, sessionId)
     when (action) {
       "incoming" -> {
+        // Keep ringing through cold startup until JS has verified and displayed the call.
         showOverLock(activity, true)
         CallScreenModule.deliver(activity.applicationContext, "incoming", sessionId, type)
       }
       "answer" -> {
+        CallNotifier.cancel(activity.applicationContext, sessionId)
         requestUnlock()
         CallScreenModule.deliver(activity.applicationContext, "answer", sessionId, type)
       }
