@@ -534,7 +534,7 @@ const NavButton = memo<{
         </View>
       )}
       </View>
-      {(theme === "scroller" || theme === "immersive") && <Text numberOfLines={1} style={[styles.scrollerLabel, isActive && { color: theme === "immersive" && isLight ? accentInk(colors.accent) : colors.accent }]}>{label}</Text>}
+      {(theme === "scroller" || theme === "immersive") && <Text numberOfLines={1} style={[styles.scrollerLabel, isActive && { color: colors.accent }]}>{label}</Text>}
     </NativeAnimatedPressable>
   );
 });
@@ -1114,7 +1114,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
       style={[
         styles.outerWrap,
         { paddingBottom: bottomPadding + lift },
-        edgeBar && { bottom: 0, paddingHorizontal: 0, paddingBottom: lift, backgroundColor: scroller && isLight ? SCROLLER_LIGHT_BAR : "#000", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#ffffff14" },
+        edgeBar && { bottom: 0, paddingHorizontal: 0, paddingBottom: lift, backgroundColor: isLight ? MEDIA_LIGHT_BAR : "#000", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#ffffff14" },
         hideStyle,
       ]}
       pointerEvents={draggedAway ? "none" : "box-none"}
@@ -1127,7 +1127,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
           skin ? { borderRadius: skin.barBorder.borderRadius } : isLight && !isMinimal && !tint ? LIGHT_BOTTOM_PILL_SHADOW : null,
           isLight && !skin && !isMinimal ? styles.noLegacyShadow : null,
           tint ? tint.dock : null,
-          edgeBar && { width: pillWidth, maxWidth: 540, shadowOpacity: 0, elevation: 0, borderRadius: 0, backgroundColor: scroller && isLight ? SCROLLER_LIGHT_BAR : "#000" },
+          edgeBar && { width: pillWidth, maxWidth: 540, shadowOpacity: 0, elevation: 0, borderRadius: 0, backgroundColor: isLight ? MEDIA_LIGHT_BAR : "#000" },
         ]}
       >
         {!edgeBar && <NavPillSurface />}
@@ -1297,17 +1297,9 @@ const DOCK_SHADOW = Platform.select({
   default: {},
 });
 
-// Scroller Light's bar: written dark like every screen and turned white by the
+// Light media navigation: written dark like every screen and turned white by the
 // light colour pass, which keeps pure black (a media well) as it is.
-const SCROLLER_LIGHT_BAR = "#030303";
-
-/** The accent darkened for a label on white: Immersive Light has no colour pass. */
-function accentInk(hex: string): string {
-  const n = parseInt(hex.replace("#", "").slice(0, 6), 16);
-  if (!Number.isFinite(n)) return hex;
-  const ch = (v: number) => Math.round(v * 0.38).toString(16).padStart(2, "0");
-  return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
-}
+const MEDIA_LIGHT_BAR = "#030303";
 
 const styles = StyleSheet.create({
   dock: {

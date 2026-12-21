@@ -10,6 +10,7 @@ import {
   getThemeColors,
   setActiveTheme,
   LIGHT_PAGE_FILL,
+  IMMERSIVE_LIGHT,
   SCROLLER_LIGHT,
   isLightChoice,
   type AppThemeName,
@@ -300,9 +301,9 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // colours here. `pageColors` is for what paints outside React: the status
   // bar, the window behind the app, the navigator's theme.
   const { themeHues, brandColors } = prefs;
-  // Scroller and Minimal use the System base in light mode. Pure black is the
+  // Scroller, Immersive and Minimal use the System base in light mode. Pure black is the
   // one value the colour pass keeps, so its pages would stay black.
-  const baseColors = getThemeColors(themeChoice === COLOURFUL ? COLOURFUL : isLight && (theme === 'scroller' || theme === 'minimal') ? 'system' : theme);
+  const baseColors = getThemeColors(themeChoice === COLOURFUL ? COLOURFUL : isLight && (theme === 'scroller' || theme === 'immersive' || theme === 'minimal') ? 'system' : theme);
   const picked = theme === 'scroller' ? scrollerColor(themeHues.scroller).hex : null;
   // Labels on the accent take black or white from its brightness. Written
   // for the dark palette: in Scroller Light the colour pass and its accent
@@ -450,7 +451,8 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       themeHues, brandColors, setThemeHue, setBrandColors, accent,
     };
     // What a dark room (the live viewer) reads: System Light seen as System.
-    const darkRoom = isLight ? { ...own, themeChoice: theme, isLight: false, pageColors: colors }
+    const darkColors = themeChoice === IMMERSIVE_LIGHT ? getThemeColors('immersive') : colors;
+    const darkRoom = isLight ? { ...own, themeChoice: theme, isLight: false, colors: darkColors, pageColors: darkColors }
       : themeChoice === COLOURFUL ? { ...own, themeChoice: 'system' as AppThemeName, colors: getThemeColors('system'), pageColors: getThemeColors('system') }
       : own;
     return { ...own, darkRoom };
