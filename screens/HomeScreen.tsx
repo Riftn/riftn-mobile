@@ -41,6 +41,7 @@ import CinematicMusic from "../components/Music/CinematicMusic";
 import CinematicLive from "../components/Home/CinematicLive";
 import { CINEMATIC_PHONE_MAX_WIDTH, useCinematicPhone } from "../hooks/useCinematicPhone";
 import HomeHeader from "../components/HomeHeader";
+import { useChristmasDecor } from "../components/Christmas/XmasDecor";
 import { IslandCapsule, PHONE_FEED_HEIGHT, ISLAND_CAPSULE_GAP } from "../components/Home/IslandTopBar";
 import NewPostsBead, { CHIP_GAP, CHIP_HEIGHT, type FeedDrawerFilters } from "../components/Home/NewPostsBead";
 import { useNewPostsBead } from "../libs/new-posts-bead";
@@ -885,6 +886,11 @@ function StandardHomeScreen() {
   const feedClipStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: clipOn ? Math.max(0, navPillTop.value + headerTranslateY.value) : 0 }],
   }));
+  // Christmas lights hang under the header: gone before it finishes hiding.
+  const xmas = useChristmasDecor();
+  const xmasStyle = useAnimatedStyle(() => ({
+    opacity: headerHeight > 0 ? Math.min(1, Math.max(0, (headerHeight + headerTranslateY.value) / 40)) : 1,
+  }), [headerHeight]);
   const feedUnclipStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: (clipOn ? -Math.max(0, navPillTop.value + headerTranslateY.value) : 0) + pullDistance.value }],
   }));
@@ -1654,7 +1660,7 @@ function StandardHomeScreen() {
       ) : null}
 
       <Animated.View
-        style={[styles.headerClip, glassNav ? styles.headerClear : null, island || (isLight && !skin) ? styles.headerUnclipped : null, headerAnimatedStyle]}
+        style={[styles.headerClip, glassNav ? styles.headerClear : null, island || xmas || (isLight && !skin) ? styles.headerUnclipped : null, headerAnimatedStyle]}
         // The island's header is mostly empty space around the capsule; taps
         // there belong to the feed underneath.
         pointerEvents={island ? "box-none" : "auto"}
@@ -1693,6 +1699,7 @@ function StandardHomeScreen() {
             those smeared hidden images through the pill. */}
         <FrostedBackground when={!glassNav || !!feedPost || feedProfileVisible}>
         <FeedNavBar
+          xmasStyle={xmasStyle}
           activeIndex={activeIndex}
           progress={progress}
           isFilterOpen={filterPanelVisible}

@@ -72,6 +72,8 @@ export function useFeedNavItems(): readonly NavItem[] {
 }
 
 interface FeedNavBarProps {
+  /** Fades the Christmas decorations while the header above the feed hides. */
+  xmasStyle?: React.ComponentProps<typeof Reanimated.View>["style"];
   /** Settled tab index — drives the icon highlight. */
   activeIndex: number;
   /**
@@ -211,6 +213,7 @@ const NavButton = memo<{
 });
 
 const FeedNavBar: React.FC<FeedNavBarProps> = ({
+  xmasStyle,
   activeIndex,
   progress,
   isFilterOpen,
@@ -415,7 +418,7 @@ const FeedNavBar: React.FC<FeedNavBarProps> = ({
               </View>
             ))}
           </View>
-          {xmas ? <XmasPillDecor radius={0} ink="#FFFFFF" bow="sm" /> : null}
+          {xmas ? <Reanimated.View pointerEvents="none" style={[StyleSheet.absoluteFill, xmasStyle]}><XmasPillDecor radius={0} ink="#FFFFFF" /></Reanimated.View> : null}
           {searchBar((activeIndex + 1) * buttonWidth)}
         </View>
       ) : (
@@ -514,10 +517,15 @@ const FeedNavBar: React.FC<FeedNavBarProps> = ({
               />
             ))}
           </View>
-          {xmas ? <XmasPillDecor radius={skin ? Number(skin.strip.borderRadius ?? 0) : NAV_PILL_RADIUS} ink={tint ? tint.on : "#FFFFFF"} bow="sm" /> : null}
           {lensRing}
           {searchBar(LEAD_SLOT_WIDTH + activeIndex * buttonWidth)}
         </View>
+        {/* Beside the pill, not in it: the pill clips, and the snow and lights sit past its edges. */}
+        {xmas ? (
+          <Reanimated.View pointerEvents="none" style={[styles.xmasBox, xmasStyle]}>
+            <XmasPillDecor radius={skin ? Number(skin.strip.borderRadius ?? 0) : NAV_PILL_RADIUS} ink={tint ? tint.on : "#FFFFFF"} />
+          </Reanimated.View>
+        ) : null}
       </Reanimated.View>
       )}
     </GestureDetector>
@@ -555,6 +563,13 @@ const styles = StyleSheet.create({
     // 2pt wrapper + 4pt list inset + 6pt card margin matches the 12pt gap
     // between every pair of feed bentos.
     paddingBottom: 2,
+  },
+  xmasBox: {
+    position: "absolute",
+    top: NAV_PILL_TOP_INSET,
+    bottom: 2,
+    left: NAV_PILL_SIDE_INSET,
+    right: NAV_PILL_SIDE_INSET,
   },
   container: {
     borderRadius: NAV_PILL_RADIUS,

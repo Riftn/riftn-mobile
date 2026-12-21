@@ -5,6 +5,7 @@ jest.mock('react-native', () => ({
   View: 'View', Pressable: 'Pressable', Image: 'Image', Platform: { OS: 'android' },
   StyleSheet: { create: (s: unknown) => s, absoluteFill: {} },
 }));
+jest.mock('../../components/Christmas/XmasDecor', () => ({ XmasHomeIcon: () => null, XmasPillDecor: () => null, useChristmasDecor: () => false }));
 jest.mock('react-native-gesture-handler', () => ({
   GestureDetector: ({ children }: any) => children,
   Gesture: { Pan: () => {

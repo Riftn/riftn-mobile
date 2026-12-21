@@ -362,11 +362,11 @@ const AppearancePanel: React.FC = () => {
             <Divider />
           </>
         ) : null}
-        {/* Christmas icons, hats, bow and lights; off by default, gone after 6 January (libs/christmasDecor). */}
+        {/* Christmas snow, lights and icons; off by default, gone after 6 January (libs/christmasDecor). */}
         {isChristmasDecorSeason(new Date()) ? (
           <>
             <SettingsAnchor id="christmas-decor">
-              <View pointerEvents="none" style={{ height: 16, marginTop: 8, opacity: prefs.christmasDecor ? 1 : 0.4 }}>
+              <View pointerEvents="none" style={{ height: 8, marginTop: 18, marginBottom: 16, opacity: prefs.christmasDecor ? 1 : 0.4 }}>
                 <XmasPillDecor radius={0} ink={pageColors.foreground} />
               </View>
               <SettingsToggleRow
