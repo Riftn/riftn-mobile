@@ -7384,6 +7384,7 @@
     "bannerReserved": "@{{handle}} is een Riftn-route, dus niemand kan hem bezitten of verkopen.",
     "loadFailed": "Kon de marktplaats niet laden",
     "noSearchResults": "Geen handles te koop die daarop matchen",
+    "examplesOnly": "Alleen voorbeelden · @orbitfox · @mintwave",
     "noListings": "Er staan nog geen handles te koop",
     "askingPrice": "Vraagprijs",
     "priceHint": "≈ ${{usd}} · gaat rechtstreeks naar de verkoper, Riftn houdt niets in",

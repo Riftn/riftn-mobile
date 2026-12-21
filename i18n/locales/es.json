@@ -7198,6 +7198,7 @@
     "bannerReserved": "@{{handle}} es una ruta de Riftn, así que nadie puede tenerlo ni venderlo.",
     "loadFailed": "No se pudo cargar el mercado",
     "noSearchResults": "Ningún alias en venta coincide con eso",
+    "examplesOnly": "Solo ejemplos · @orbitfox · @mintwave",
     "noListings": "Aún no hay alias en venta",
     "askingPrice": "Precio pedido",
     "priceHint": "≈ ${{usd}} · se paga directamente al vendedor, Riftn no se lleva comisión",

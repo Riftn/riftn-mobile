@@ -126,9 +126,9 @@ export function useMyUsernameMarket(enabled: boolean) {
  * render a list of names would be a waste on a screen most people open to check
  * one thing.
  */
-export function useUsernameHoldings(enabled: boolean) {
+export function useUsernameHoldings(enabled: boolean, owner?: string) {
   return useQuery({
-    queryKey: ['username-holdings'],
+    queryKey: owner ? ['username-holdings', owner] : ['username-holdings'],
     queryFn: () => usernameMarketService.holdings(),
     enabled,
     staleTime: 30 * 1000,

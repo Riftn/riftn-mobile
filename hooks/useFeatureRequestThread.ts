@@ -1,3 +1,4 @@
+import { notifyBuildMentions } from '../libs/build-mentions';
 /**
  * Requests board comment threads
  * ==============================
@@ -22,7 +23,7 @@ import { withWalletHeader } from "../libs/supabase-wallet-client";
 import { toastError } from "../libs/toast";
 import { createLogger } from "../libs/logger";
 import { dehubAuthHeaders } from "../services/ai.service";
-import { getAccountSummaries, getAccountSummariesByUsernames, type AccountSummary } from "../services/user.service";
+import { getAccountSummaries, type AccountSummary } from "../services/user.service";
 import { contentTypeForExtension, fileExtension, uploadLocalFileToBucket } from "../libs/storage-upload";
 import { isPositiveReaction, type PostReaction } from "../libs/reactions";
 import type { Comment } from "../services/nft.service";
@@ -285,49 +286,6 @@ async function uploadAttachment(media: MediaAttachment, wallet: string): Promise
   return { url, type: "audio", duration: null };
 }
 
-function mentionedHandles(text: string): string[] {
-  const found = new Set<string>();
-  for (const match of text.matchAll(/@([a-zA-Z0-9._]{1,30})/g)) found.add(match[1].toLowerCase());
-  return [...found].slice(0, 5);
-}
-
-/** Tell the people named in a comment — same rows web writes. Best-effort. */
-async function notifyMentions(params: {
-  content: string;
-  featureRequestId: string;
-  featureTitle: string | null;
-  actor: string;
-  actorUsername: string | null;
-  actorAvatar: string | null;
-  skip: string[];
-}) {
-  const handles = mentionedHandles(params.content);
-  if (handles.length === 0) return;
-  const skip = new Set(params.skip.filter(Boolean).map((address) => address.toLowerCase()));
-  const accounts = await getAccountSummariesByUsernames(handles).catch(() => [] as AccountSummary[]);
-  const recipients = [...new Set(accounts.map((account) => account.address.toLowerCase()))].filter((a) => a && !skip.has(a));
-  if (recipients.length === 0) return;
-  try {
-    await withWalletHeader(
-      supabase.from("custom_notifications").insert(
-        recipients.map((address) => ({
-          recipient_address: address,
-          actor_address: params.actor,
-          actor_username: params.actorUsername,
-          actor_avatar: params.actorAvatar,
-          type: "feature_request_mention",
-          content: params.content.slice(0, 100),
-          reference_id: params.featureRequestId,
-          reference_title: params.featureTitle,
-        })),
-      ),
-      params.actor,
-    );
-  } catch {
-    // The comment stands whether or not the mention row landed.
-  }
-}
-
 const ASSISTANT_MENTION_RE = /(^|[^a-zA-Z0-9_])@assistant(?![a-zA-Z0-9_])/i;
 
 /**
@@ -357,7 +315,7 @@ export function addressAssistantInThread(
   return isAssistantAddress(last.wallet_address) ? `@assistant ${text}` : text;
 }
 
-export function useFeatureThreadActions(featureRequestId: string, feature: { title: string; authorAddress: string }) {
+export function useFeatureThreadActions(featureRequestId: string, feature: { title: string; authorAddress: string; isPrivate: boolean }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const wallet = useWallet();
@@ -398,14 +356,15 @@ export function useFeatureThreadActions(featureRequestId: string, feature: { tit
         wallet,
       );
       if (error) throw error;
-      void notifyMentions({
+      void notifyBuildMentions({
         content: text,
         featureRequestId,
         featureTitle: feature.title,
-        actor: wallet,
+        actorAddress: wallet,
+        isPrivate: feature.isPrivate,
         actorUsername: user?.username || null,
         actorAvatar: avatar,
-        skip: [wallet, feature.authorAddress, input.parent?.wallet_address ?? ""],
+        skipAddresses: [feature.authorAddress, input.parent?.wallet_address ?? ""],
       });
       return data as Row;
     },

@@ -8056,6 +8056,7 @@
     "bannerReserved": "@{{handle}} bir Riftn yolu, bu yüzden kimse onu tutamaz veya satamaz.",
     "loadFailed": "Pazar yeri yüklenemedi",
     "noSearchResults": "Buna uyan satılık kullanıcı adı yok",
+    "examplesOnly": "Yalnızca örnek · @orbitfox · @mintwave",
     "noListings": "Henüz satılık kullanıcı adı yok",
     "askingPrice": "İstenen fiyat",
     "priceHint": "≈ {{usd}} $ · doğrudan satıcıya ödenir, Riftn komisyon almaz",

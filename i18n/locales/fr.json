@@ -7202,6 +7202,7 @@
     "bannerReserved": "@{{handle}} est une route Riftn, personne ne peut donc le détenir ni le vendre.",
     "loadFailed": "Impossible de charger la place de marché",
     "noSearchResults": "Aucun pseudo en vente ne correspond",
+    "examplesOnly": "Exemples uniquement · @orbitfox · @mintwave",
     "noListings": "Aucun pseudo n'est encore en vente",
     "askingPrice": "Prix demandé",
     "priceHint": "≈ {{usd}} $ · versé directement au vendeur, Riftn ne prend aucune commission",
