@@ -847,6 +847,7 @@
       "join": "Deelnemen",
       "liveHidden": "Livestream verborgen",
       "options": "Activiteitsopties",
+      "replay": "Herhaling",
       "showBar": "Activiteitenbalk tonen",
       "storyHidden": "Moment verborgen",
       "watchLive": "Livestream bekijken",
@@ -7859,6 +7860,7 @@
     "coopInviteText": "Vecht naast mij in {{title}} op Riftn"
   },
   "arcade": {
+    "lobbyLabel": "Lobby",
     "manageGames": "Mijn games beheren",
     "pricePerStart": "RIFT in de app per spelstart",
     "voice": {

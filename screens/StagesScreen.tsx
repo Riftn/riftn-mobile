@@ -40,7 +40,7 @@ import {
 
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { DeHubLoader } from "../components/DeHubLoader";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -102,6 +102,7 @@ type Row =
     };
 
 export default function StagesScreen() {
+  const scheduledId = (useRoute().params as { scheduledId?: string } | undefined)?.scheduledId;
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<any>();
   const appTheme = useAppTheme() as ReturnType<typeof useAppTheme> & { accent?: unknown };
@@ -154,6 +155,12 @@ export default function StagesScreen() {
   // whole feature being empty. Defers to the visitor the moment they pick a tab
   // themselves, including an empty one, which is a legitimate choice.
   const tabChosen = useRef(false);
+  useEffect(() => {
+    if (scheduledId) {
+      tabChosen.current = true;
+      setActiveTab("upcoming");
+    }
+  }, [scheduledId]);
   const chooseTab = useCallback((tab: StagesTab) => {
     tabChosen.current = true;
     setActiveTab(tab);
@@ -350,7 +357,7 @@ export default function StagesScreen() {
           },
         ];
       }
-      return scheduledSpaces.map(scheduledRow);
+      return [...scheduledSpaces].sort((a, b) => Number(b.id === scheduledId) - Number(a.id === scheduledId)).map(scheduledRow);
     }
 
     if (activeTab === "recorded") {
@@ -458,6 +465,7 @@ export default function StagesScreen() {
     roomFilter,
     roomSearch,
     scheduledRow,
+    scheduledId,
     scheduledSpaces,
     t,
   ]);

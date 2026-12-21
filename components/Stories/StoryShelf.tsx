@@ -27,10 +27,10 @@ import { useCreateBackground } from "../../libs/today-bar";
 import { storage } from "../../libs/storage";
 import { formatCount } from "../../libs/format-count";
 import { personHandle } from "../../libs/person-name";
-import { useLiveAudience } from "../../hooks/useLiveAudience";
+import { activityLabel, colors, detailOf, elapsed, type ActivityKind } from "./activity";
+import { useExtraActivity } from "./useExtraActivity";
 import { useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
 import { ActivityShelfMenu, type ActivityTarget } from "./ActivityShelfMenu";
-import { avatarRadius } from "../../libs/avatar-shape";
 
 /** What Home's Moments seat held last time, read before the first frame. */
 type ShelfSeat = "row" | "ask" | "none";
@@ -91,7 +91,9 @@ function useShelfState() {
   const { items: live, open: openLive, loading: liveLoading } = useLiveNowItems(undefined, true);
   const canSeeMature = useHomeMatureAllowed();
   const rooms = useGameLobbies();
-  const liveHosts = [...new Set(live.map(item => (item.wallet || "").toLowerCase()).filter(Boolean).concat(rooms.map(room => room.hostAddress.toLowerCase())))].sort().slice(0, 100).join(",");
+  const { hidden } = useActivityShelfPreferences();
+  const extras = useExtraActivity(me, !hidden);
+  const liveHosts = [...new Set(live.map(item => (item.wallet || "").toLowerCase()).filter(Boolean).concat(rooms.map(room => room.hostAddress.toLowerCase()), extras.map(row => row.wallet.toLowerCase())))].slice(0, 100).sort().join(",");
   const { storiesEnabled, storiesSettingLoading } = useStoriesEnabled();
   const shelfEnabled = storiesEnabled || !!liveHosts;
   const { data, isLoading, isPending, isError } = useStoryShelf(me, liveHosts, canSeeMature, shelfEnabled);
@@ -101,7 +103,7 @@ function useShelfState() {
   // Lives arrive a beat after the shelf, and the shelf then checks their hosts
   // again. Until both are in, an empty row is not an answer yet.
   const vetting = liveLoading || (!!data && !isError && (data.askedHosts ?? "") !== liveHosts);
-  return { user, me, live, rooms, openLive, canSeeMature, storiesEnabled, data, isLoading, waiting, vetting };
+  return { user, me, live, rooms, extras, openLive, canSeeMature, storiesEnabled, data, isLoading, waiting, vetting };
 }
 
 /**
@@ -115,6 +117,8 @@ export function StoryShelfWarm() {
   return null;
 }
 
+
+/** More than six things up: the row drops to faces only (rings still show the kind). */
 const AvatarsOnly = React.createContext(false);
 
 function StoryShelf() {
@@ -126,12 +130,15 @@ const liveKey = (item: LiveNowItem) => `${item.kind}:${item.id}`;
 
 function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const { t } = useTranslation();
+  const { ink } = usePillColors();
   const { requireAuth } = useAuthActions();
-  const { user, me, live, rooms, openLive, canSeeMature, storiesEnabled, data, isLoading, waiting, vetting } = useShelfState();
+  const { user, me, live, rooms, extras, openLive, canSeeMature, storiesEnabled, data, isLoading, waiting, vetting } = useShelfState();
   const heldSeat = useRef<ShelfSeat>(readShelfSeat());
-  const lobbies = rooms.filter(room => data?.liveHosts?.includes(room.hostAddress.toLowerCase()));
+  const lobbies = rooms.filter(room => !dismissed.includes("lobby:" + room.code) && data?.liveHosts?.includes(room.hostAddress.toLowerCase()));
+  const more = extras.filter(row => data?.liveHosts?.includes(row.wallet.toLowerCase()) && !dismissed.includes(row.kind + ":" + row.id) && !live.some(item => item.id === row.id));
   const { select, details } = useLobbyDetails(lobbies);
-  const eligibleLive = live.filter(item => !dismissed.includes(liveKey(item)) && data?.liveHosts?.includes((item.wallet || "").toLowerCase()));
+  const eligibleLive = live.filter(item => !dismissed.includes(liveKey(item)) && data?.liveHosts?.includes((item.wallet || "").toLowerCase()))
+    .sort((a, b) => Number(a.kind === "stream") - Number(b.kind === "stream"));
   const { pending } = useSnapshot(storiesState);
   const [menu, setMenu] = useState<{ target?: ActivityTarget } | null>();
   const closeMenu = useCallback(() => setMenu(null), []);
@@ -161,17 +168,17 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
     open: () => openEntry(entry), creator: entry.own ? undefined : entry.author.address,
   } });
 
-  const hidden = (!storiesEnabled || (!me && others.length === 0 && !isLoading)) && eligibleLive.length === 0 && lobbies.length === 0;
+  const hidden = (!storiesEnabled || (!me && others.length === 0 && !isLoading)) && eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0;
   // Signed in and nobody has a Moment up (yours included): the ask bar takes
   // the row's place instead of a lone "Your day" tile.
   const hasOwnMoment = !!own?.items.some(item => !dismissed.includes(`story:${item.id}`));
-  const bare = storiesEnabled && !!me && !isLoading && !pending && !hasOwnMoment && others.length === 0 && eligibleLive.length === 0 && lobbies.length === 0;
+  const bare = storiesEnabled && !!me && !isLoading && !pending && !hasOwnMoment && others.length === 0 && eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0;
   const seat: ShelfSeat = hidden ? "none" : bare ? "ask" : "row";
   // Until the setting, the first shelf and the live check are in, keep the
   // shape already on screen (or Home's last one): row of loading tiles, ask
   // bar, or nothing, so the feed never moves.
-  const nothingYet = eligibleLive.length === 0 && lobbies.length === 0 && others.length === 0 && !hasOwnMoment;
-  const holding = eligibleLive.length === 0 && lobbies.length === 0 && (waiting || (vetting && nothingYet));
+  const nothingYet = eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && others.length === 0 && !hasOwnMoment;
+  const holding = eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && (waiting || (vetting && nothingYet));
   if (!holding) heldSeat.current = seat;
   const lastSeat = heldSeat.current;
   useEffect(() => {
@@ -182,8 +189,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
 
   const showMe = !!(storiesEnabled && me && (pending || ownWatchable));
   const shownOthers = storiesEnabled ? others : [];
-  // A single pill stretches across the row and can show live watcher avatars.
-  const upCount = holding || isLoading ? 0 : (showMe ? 1 : 0) + eligibleLive.length + lobbies.length + shownOthers.length;
+  const upCount = holding || isLoading ? 0 : (showMe ? 1 : 0) + eligibleLive.length + lobbies.length + shownOthers.length + more.length;
   const single = upCount === 1;
 
   return (
@@ -203,26 +209,35 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
             onAdd={add}
           />
         ) : null}
+        {holding || (storiesEnabled && isLoading) ? [0, 1, 2].map((index) => <LoadingPill key={`loading-${index}`} />) : null}
+        {shownOthers.map((entry) => (
+          <PersonTile key={entry.author.address} entry={entry} single={single} onOpen={() => openEntry(entry)} onMenu={() => openStoryMenu(entry)} />
+        ))}
+        {eligibleLive.map((item) => (
+          <LiveTile key={liveKey(item)} item={item} single={single} onOpen={() => openLive(item)}
+            onMenu={() => setMenu({ target: { kind: item.kind, ids: [liveKey(item)], creator: item.wallet, open: () => openLive(item) } })} />
+        ))}
         {lobbies.map(room => (
           <Pill key={room.code} single={single} label={`${room.host}, Chartopia, ${room.players}/${room.max}`}
-            onPress={() => select(room.code)} onMenu={openBarMenu}>
+            onPress={() => select(room.code)} onMenu={() => setMenu({ target: { kind: "activity", ids: ["lobby:" + room.code], creator: room.hostAddress, open: () => select(room.code) } })}>
             <PillFace live>
               <View>
                 <Avatar uri={room.hostAvatar ? getAvatarUrl(room.hostAvatar, 96) ?? null : null} size={FACE_SIZE} radius={FACE_RADIUS} name={room.host} />
                 <LobbyOrbit size={FACE_SIZE} radius={FACE_RADIUS} />
               </View>
             </PillFace>
-            <PillText name={<TileIdentity fallback={room.host} lookup={room.hostAddress} />}
-              line={`Chartopia · ${room.players}/${room.max}`} />
+            <PillText kind="lobby" name={<TileIdentity fallback={room.host} lookup={room.hostAddress} />}
+              line={`${room.players}/${room.max}`} />
           </Pill>
         ))}
-        {eligibleLive.map((item) => (
-          <LiveTile key={liveKey(item)} item={item} single={single} onOpen={() => openLive(item)}
-            onMenu={() => setMenu({ target: { kind: item.kind, ids: [liveKey(item)], creator: item.wallet, open: () => openLive(item) } })} />
-        ))}
-        {holding || (storiesEnabled && isLoading) ? [0, 1, 2].map((index) => <LoadingPill key={`loading-${index}`} />) : null}
-        {shownOthers.map((entry) => (
-          <PersonTile key={entry.author.address} entry={entry} single={single} onOpen={() => openEntry(entry)} onMenu={() => openStoryMenu(entry)} />
+        {more.map(row => (
+          <Pill key={row.kind + ":" + row.id} label={[row.name, activityLabel(row.kind, t), detailOf(row)].join(", ")} onPress={row.open}
+            onMenu={() => setMenu({ target: { kind: "activity", ids: [row.kind + ":" + row.id], creator: row.wallet, open: row.open } })}>
+            <PillFace>
+              <Avatar uri={row.avatar ? getAvatarUrl(row.avatar, 96) ?? null : null} size={FACE_SIZE} radius={FACE_RADIUS} name={row.name} />
+            </PillFace>
+            <PillText kind={row.kind} name={<Text style={[styles.name, { color: ink }]} numberOfLines={1}>{row.name}</Text>} line={detailOf(row)} />
+          </Pill>
         ))}
       </ShelfScroll>
       </AvatarsOnly.Provider>
@@ -291,7 +306,7 @@ function usePillColors() {
 
 const PILL_H = 52;
 const FACE_SIZE = 36;
-const FACE_RADIUS = avatarRadius(FACE_SIZE);
+const FACE_RADIUS = FACE_SIZE / 2;
 const FACE_INSET = (PILL_H - FACE_SIZE) / 2;
 const PILL_RADIUS = FACE_RADIUS + FACE_INSET;
 
@@ -306,21 +321,21 @@ function CreateTile({ index, paused }: { index: number; paused: boolean }) {
   );
 }
 
-function Pill({ label, onPress, onMenu, single, children, extra }: {
+function Pill({ label, onPress, onMenu, children }: {
   label: string;
   onPress: () => void;
   onMenu: () => void;
-  /** The only thing up: the pill takes the row and shows its extras. */
   single?: boolean;
   children: React.ReactNode;
-  extra?: React.ReactNode;
 }) {
   const c = usePillColors();
   const { t } = useTranslation();
   const avatarsOnly = React.useContext(AvatarsOnly);
   return (
     <TouchableOpacity
-      style={avatarsOnly ? styles.avatarButton : [styles.pill, { borderColor: c.line, backgroundColor: c.fill }, single && styles.pillSingle]}
+      // The fill sits on an inner View: theme button material repaints a filled
+      // pressable with its own corners, and these pills stay fully round.
+      style={avatarsOnly ? styles.avatarButton : styles.pillPress}
       activeOpacity={0.85}
       onPress={onPress}
       onLongPress={onMenu}
@@ -329,8 +344,7 @@ function Pill({ label, onPress, onMenu, single, children, extra }: {
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      {children}
-      {single && extra ? <View style={styles.extra} pointerEvents="none">{extra}</View> : null}
+      {avatarsOnly ? children : <View style={[styles.pill, { borderColor: c.line, backgroundColor: c.fill }]}>{children}</View>}
     </TouchableOpacity>
   );
 }
@@ -346,15 +360,27 @@ function PillFace({ children, seen, closeFriends, live }: { children: React.Reac
   );
 }
 
-function PillText({ name, line }: { name: React.ReactNode; line?: string }) {
+const symbols = { moment: "Camera", stage: "Mic", stream: "Video", lobby: "Gamepad2",
+  scheduledStage: "Mic", scheduledLive: "Video", replay: "RotateCcw", mint: "Gem", event: "Calendar", post: "MessageCircle" } as const;
+
+function PillText({ name, line, kind, busy }: { name: React.ReactNode; line?: string; kind: ActivityKind; busy?: boolean }) {
   const c = usePillColors();
+  const { t } = useTranslation();
+  const { isLight } = useAppTheme();
+  const color = colors[kind][isLight ? 1 : 0];
   if (React.useContext(AvatarsOnly)) return null;
   return (
     <View style={styles.text} pointerEvents="none">
       <View style={styles.nameRow}>
         {name}
       </View>
-      {line ? <Text style={[styles.line, { color: c.sub }]} numberOfLines={1}>{line}</Text> : null}
+      <View style={styles.activityIcon}>
+        <Icon name={symbols[kind]} size={16} color={color} strokeWidth={2.2} />
+      </View>
+      <Text style={[styles.line, { color: c.sub }]} numberOfLines={1}>
+        {busy ? line : <Text style={{ color, fontWeight: "700" }}>{activityLabel(kind, t)}</Text>}
+        {!busy && line ? " · " + line : null}
+      </Text>
     </View>
   );
 }
@@ -368,25 +394,6 @@ function LoadingPill() {
         <View style={[styles.loadingBar, { backgroundColor: c.wash }]} />
         <View style={[styles.loadingBar, styles.loadingBarShort, { backgroundColor: c.wash }]} />
       </View>
-    </View>
-  );
-}
-
-/** A few faces of who is watching a live, and how many more. */
-function LiveWatchers({ streamId }: { streamId: string }) {
-  const c = usePillColors();
-  const { data } = useLiveAudience(streamId);
-  const here = (data?.here ?? []).slice(0, 4);
-  if (!here.length) return null;
-  const more = Math.max(0, (data?.watching ?? 0) - here.length);
-  return (
-    <View style={styles.stack}>
-      {here.map((a, i) => (
-        <View key={a.address} style={[styles.watcher, { borderColor: c.gap }, i > 0 && styles.stackOverlap]}>
-          <Avatar uri={a.avatarImageUrl ? getAvatarUrl(a.avatarImageUrl, 48) ?? null : null} size={22} name={a.displayName || a.username || a.address} />
-        </View>
-      ))}
-      {more > 0 ? <Text style={[styles.more, { color: c.sub }]}>+{formatCount(more)}</Text> : null}
     </View>
   );
 }
@@ -433,7 +440,7 @@ function MeTile({
           ? <View style={[styles.retry, { backgroundColor: c.wash }]}><Icon name="RotateCcw" size={16} color={c.ink} /></View>
           : <Avatar uri={avatar} size={FACE_SIZE} radius={FACE_RADIUS} name={name} />}
       </PillFace>
-      <PillText name={<Text style={[styles.name, { color: c.ink }]} numberOfLines={1}>{name}</Text>} line={line} />
+      <PillText kind="moment" busy={!!line} name={<Text style={[styles.name, { color: c.ink }]} numberOfLines={1}>{name}</Text>} line={line || elapsed(entry?.latestAt)} />
       {pending && !failed && !avatarsOnly ? (
         <View style={[styles.progressTrack, { backgroundColor: c.wash }]} pointerEvents="none">
           <View style={[styles.progressFill, { backgroundColor: c.ink, width: `${pending.state === "processing" ? 100 : Math.max(6, Math.round(pending.progress * 100))}%` }]} />
@@ -458,12 +465,11 @@ function LiveTile({ item, single, onOpen, onMenu }: { item: LiveNowItem; single:
       label={`${item.title}, ${liveLabel}`}
       onPress={onOpen}
       onMenu={onMenu}
-      extra={item.kind === "stream" ? <LiveWatchers streamId={item.id} /> : null}
     >
       <PillFace live><LiveFace item={item} size={FACE_SIZE} radius={FACE_RADIUS} liveOrbit /></PillFace>
-      <PillText
+      <PillText kind={item.kind}
         name={<TileIdentity displayName={item.displayName} fallback={item.username || item.title} lookup={item.kind === "stage" ? item.wallet : undefined} badge={item.badge} />}
-        line={line.filter(Boolean).join(" · ") || item.title}
+        line={line.find(Boolean) || undefined}
       />
     </Pill>
   );
@@ -495,7 +501,7 @@ function PersonTile({ entry, single, onOpen, onMenu }: { entry: ShelfEntry; sing
       <PillFace seen={entry.seen} closeFriends={!!entry.closeFriends && !entry.own}>
         <Avatar uri={avatarOf(entry.author, 96)} size={FACE_SIZE} radius={FACE_RADIUS} name={name} />
       </PillFace>
-      <PillText name={<TileIdentity displayName={name} fallback={name} lookup={entry.author.address} />} />
+      <PillText kind="moment" line={elapsed(entry.latestAt)} name={<TileIdentity displayName={name} fallback={name} lookup={entry.author.address} />} />
     </Pill>
   );
 }
@@ -507,10 +513,10 @@ const styles = StyleSheet.create({
   row: { flexGrow: 1, gap: 6, paddingVertical: 2, alignItems: "center" },
   singleRow: { width: "100%" },
   avatarButton: { width: 46, height: PILL_H, alignItems: "center", justifyContent: "center" },
+  pillPress: { flexGrow: 0, width: 176, height: PILL_H, borderRadius: PILL_RADIUS },
   pill: {
-    flexGrow: 1,
-    // Audience updates must not change the width of a pill during a swipe.
-    flexBasis: 150,
+    flexGrow: 0,
+    width: 176,
     minWidth: 0,
     height: PILL_H,
     borderRadius: PILL_RADIUS,
@@ -521,19 +527,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: FACE_INSET - 3.5 - 1,
     overflow: "hidden",
   },
-  pillSingle: { flex: 1, minWidth: 0 },
   ring: { width: FACE_SIZE + 7, height: FACE_SIZE + 7, borderRadius: FACE_RADIUS + 3.5, borderWidth: 1.5, padding: 2, alignItems: "center", justifyContent: "center" },
   faceSeen: { opacity: 0.8 },
-  text: { flexShrink: 1, minWidth: 0, gap: 1 },
-  nameRow: { flexDirection: "row", alignItems: "center", gap: 5, minWidth: 0 },
+  text: { flex: 1, minWidth: 0, gap: 1 },
+  activityIcon: { position: "absolute", top: 0, end: 5 },
+  nameRow: { paddingEnd: 23, flexDirection: "row", alignItems: "center", gap: 5, minWidth: 0 },
   name: { flexShrink: 1, fontSize: 13.5, fontWeight: "700" },
   line: { fontSize: 11.5, fontWeight: "500" },
   identityBadge: { width: 14, height: 14 },
-  extra: { marginLeft: "auto", paddingLeft: 8 },
-  stack: { flexDirection: "row", alignItems: "center" },
-  stackOverlap: { marginLeft: -7 },
-  watcher: { borderWidth: 2, borderRadius: 9, overflow: "hidden" },
-  more: { marginLeft: 6, fontSize: 11, fontWeight: "700" },
   loadingPill: { flexGrow: 0 },
   loadingFace: { width: FACE_SIZE, height: FACE_SIZE, borderRadius: FACE_RADIUS, marginLeft: 2 },
   loadingBars: { gap: 6 },

@@ -9,7 +9,7 @@ import { muteUser } from "../../services/mute.service";
 import HoldSheet, { type HoldTile } from "../ui/HoldSheet";
 
 export type ActivityTarget = {
-  kind: "story" | "stage" | "stream" | "status";
+  kind: "story" | "stage" | "stream" | "status" | "activity";
   ids: string[];
   open: () => void;
   creator?: string;
@@ -47,21 +47,22 @@ export function ActivityShelfMenu({ visible, target, onClose, bar = "activity", 
   }];
 
   if (target) {
+    const other = target.kind === "activity";
     const story = target.kind === "story";
     const stage = target.kind === "stage";
     const status = target.kind === "status";
     tiles.push({
       key: "hide-item", icon: "EyeOff", secondary: true,
-      label: status ? t("notes.hideStatus", { defaultValue: "Hide status" }) : story ? t("stories.activity.hideStory", { defaultValue: "Hide story" }) : t("stories.activity.hideLive", { defaultValue: "Hide live" }),
+      label: other ? t("notes.hide", { defaultValue: "Hide" }) : status ? t("notes.hideStatus", { defaultValue: "Hide status" }) : story ? t("stories.activity.hideStory", { defaultValue: "Hide story" }) : t("stories.activity.hideLive", { defaultValue: "Hide live" }),
       onPress: run(() => {
         setActivityItemsHidden(target.ids, true);
-        toastSuccess(status ? t("notes.statusHidden", { defaultValue: "Status hidden" }) : story ? t("stories.activity.storyHidden", { defaultValue: "Story hidden" }) : t("stories.activity.liveHidden", { defaultValue: "Live hidden" }), {
+        toastSuccess(other ? t("leaderboard.hidden", { defaultValue: "Hidden" }) : status ? t("notes.statusHidden", { defaultValue: "Status hidden" }) : story ? t("stories.activity.storyHidden", { defaultValue: "Story hidden" }) : t("stories.activity.liveHidden", { defaultValue: "Live hidden" }), {
           actionLabel: t("common.undo", { defaultValue: "Undo" }), onActionPress: () => setActivityItemsHidden(target.ids, false),
         });
       }),
     }, {
       key: "open", icon: status ? "MessageCircle" : stage ? "Mic" : "Play", secondary: true,
-      label: status ? t("notes.viewStatus", { defaultValue: "View status" }) : stage ? t("stories.activity.join", { defaultValue: "Join" }) : story ? t("stories.activity.watchStory", { defaultValue: "Watch story" }) : t("stories.activity.watchLive", { defaultValue: "Watch live" }),
+      label: other ? t("moderationPage.open", { defaultValue: "Open" }) : status ? t("notes.viewStatus", { defaultValue: "View status" }) : stage ? t("stories.activity.join", { defaultValue: "Join" }) : story ? t("stories.activity.watchStory", { defaultValue: "Watch story" }) : t("stories.activity.watchLive", { defaultValue: "Watch live" }),
       onPress: run(target.open),
     });
   }
