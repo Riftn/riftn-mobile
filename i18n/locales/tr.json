@@ -9304,6 +9304,8 @@
     }
   },
   "reactionInfo": {
+    "hidePreview": "Önizlemeyi gizle",
+    "previewLikes": "Büyük rozet sahiplerinin beğenilerini önizle",
     "title": "Tepkiler",
     "privateTitle": "Tepkiler gizlidir",
     "privateDescription": "Bu listeyi yalnızca gönderinin sahibi görebilir.",

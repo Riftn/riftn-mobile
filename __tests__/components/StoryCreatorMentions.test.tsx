@@ -1,4 +1,5 @@
 import React from "react";
+import { BlurView } from "expo-blur";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -28,6 +29,8 @@ jest.mock("react-i18next", () => ({
 }));
 jest.mock("@react-native-community/slider", () => "Slider");
 jest.mock("../../components/common/ConfirmModal", () => () => null);
+jest.mock("expo-blur", () => ({ BlurView: "BlurView", BlurTargetView: "BlurTargetView" }));
+jest.mock("@react-navigation/native", () => ({ useFocusEffect: jest.fn() }));
 jest.mock("expo-image", () => ({ Image: "Image" }));
 jest.mock("expo-video", () => ({ useVideoPlayer: () => ({}), VideoView: "VideoView" }));
 jest.mock("expo-camera", () => ({ CameraView: "CameraView", useCameraPermissions: () => [{ granted: true, canAskAgain: true }, jest.fn()] }));
@@ -199,6 +202,7 @@ it("applies the chosen caption font and size to the placed text and upload", asy
   fireEvent.press(editor.getByLabelText("Pick from device"));
   fireEvent.press(await editor.findByLabelText("Text"));
   fireEvent.changeText(editor.getByPlaceholderText("Type something"), "Hello");
+  expect(editor.UNSAFE_getByType(BlurView).props.tint).toBe("dark");
   fireEvent.press(editor.getByLabelText("Caption font"));
   expect(editor.getAllByRole("radio")).toHaveLength(12);
   fireEvent.press(editor.getByText("Typewriter"));
@@ -235,6 +239,28 @@ it.each(["Only selected people", "Hide from selected people"])("keeps %s when th
   expect(jest.mocked(shareMoment).mock.calls[0][0].fields).toMatchObject({
     audience: mode === "Only selected people" ? "selected" : "except", audienceAddresses: [address],
   });
+  editor.unmount();
+  client.clear();
+});
+
+jest.mock("../../components/Upload/PhotoStudio", () => ({
+  default: jest.fn(() => null),
+}));
+
+it("reopens the original story photo with its edits and shares the last applied crop after cancel", async () => {
+  const studio = require("../../components/Upload/PhotoStudio").default;
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const editor = render(<QueryClientProvider client={client}><StoryCreator onClose={() => {}} /></QueryClientProvider>);
+  fireEvent.press(editor.getByLabelText("Pick from device"));
+  fireEvent.press(await editor.findByLabelText("Crop"));
+  const edits = { crop: { ratio: "1:1" } };
+  expect(studio.mock.lastCall[0].startTab).toBe("crop");
+  act(() => studio.mock.lastCall[0].onDone([{ edits, uri: "file:///square.jpg", width: 400, height: 400, mimeType: "image/jpeg" }]));
+  fireEvent.press(editor.getByLabelText("Crop"));
+  expect(studio.mock.lastCall[0].photos[0]).toMatchObject({ baseUri: "file:///photo.jpg", edits });
+  act(() => studio.mock.lastCall[0].onClose());
+  fireEvent.press(editor.getByText("Share"));
+  await waitFor(() => expect(jest.mocked(composePhoto).mock.lastCall?.[0]).toBe("file:///square.jpg"));
   editor.unmount();
   client.clear();
 });

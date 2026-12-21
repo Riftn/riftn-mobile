@@ -88,8 +88,12 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
   const sendingRef = useRef(false);
   const [sendingId, setSendingId] = useState<string | null>(null);
   const [sentIds, setSentIds] = useState<Set<string>>(() => new Set());
+  const [captionOpen, setCaptionOpen] = useState(false);
   useEffect(() => {
-    if (visible) setSentIds(new Set());
+    if (visible) {
+      setSentIds(new Set());
+      setCaptionOpen(false);
+    }
   }, [visible, tokenId, url]);
   const conversations = useDmContacts();
   const [search, setSearch] = useSurfaceDraft("components/DM/ShareToDmSheet.tsx:search", "");
@@ -479,18 +483,36 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
             <Text className="ml-2 text-theme-neutrals-100">{t("feedCard.moreShare")}</Text>
           </TouchableOpacity>
         )}
-        <View className="mx-4 mb-3 bg-theme-neutrals-800 rounded-xl px-3 py-2">
-          <TextInput
-            value={caption}
-            onChangeText={setCaption}
-            maxLength={500}
-            multiline
-            accessibilityLabel={t("dm.addCaption")}
-            placeholder={t("dm.addCaption")}
-            placeholderTextColor="#8B8D90"
-            className="text-theme-neutrals-100 text-sm p-0 m-0"
-          />
-        </View>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t("dm.addCaption")}
+          accessibilityState={{ expanded: captionOpen }}
+          accessibilityValue={!captionOpen && caption.trim() ? { text: caption.trim() } : undefined}
+          onPress={() => setCaptionOpen(open => !open)}
+          hitSlop={{ top: 10, bottom: 10 }}
+          className="mx-4 mb-3 flex-row items-center gap-2 min-h-6"
+        >
+          <Ionicons name={captionOpen ? "chevron-up" : "chevron-down"} size={16} color="#A6A9AC" />
+          <Text numberOfLines={1} className="flex-1 text-theme-neutrals-100 text-sm">
+            {captionOpen ? t("dm.addCaption") : caption.trim() || t("dm.addCaption")}
+          </Text>
+        </TouchableOpacity>
+        {captionOpen && (
+          <View className="mx-4 mb-3 bg-theme-neutrals-800 rounded-xl px-3 py-2">
+            <TextInput
+              autoFocus
+              value={caption}
+              onChangeText={setCaption}
+              maxLength={500}
+              multiline
+              style={{ maxHeight: 100 }}
+              accessibilityLabel={t("dm.addCaption")}
+              placeholder={t("dm.addCaption")}
+              placeholderTextColor="#8B8D90"
+              className="text-theme-neutrals-100 text-sm p-0 m-0"
+            />
+          </View>
+        )}
         <View className="mx-4 mb-3 bg-theme-neutrals-800 rounded-xl px-3 py-2 flex-row items-center gap-2" style={searchMaterial.surface}>
           <Ionicons name="search" size={16} color="#A1A1AA" />
           <TextInput
