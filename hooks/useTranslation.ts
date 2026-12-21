@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useCallback, useRef, useMemo, useEffect, useSyncExternalStore } from 'react';
+import { translateArticleLines } from '../libs/article-translation';
 import { translateText, getUserLanguage } from '../services/translation.service';
 import { normalizeLanguageCode } from '../i18n/language-code';
 import { autoTranslateEnabled, noteAutoOriginalTap, resetAutoOriginalStreak, subscribeAutoTranslate } from '../libs/auto-translate-setting';
@@ -171,14 +172,14 @@ export function useTranslation(
    */
   const runTranslate = useCallback(
     async (silent: boolean) => {
-      if (inFlightRef.current || isTranslatedRef.current) return;
+      if (inFlightRef.current || isTranslatedRef.current || (silent && texts.article)) return;
+      const gen = genRef.current;
       // A tap asks for permission to use third-party AI (App Store build);
       // auto-translate never asks and only runs once it has been given.
       if (!hasAiConsent()) {
         if (silent || !(await ensureAiConsent())) return;
-        if (inFlightRef.current || isTranslatedRef.current) return;
+        if (gen !== genRef.current || inFlightRef.current || isTranslatedRef.current) return;
       }
-      const gen = genRef.current;
       const current = () => gen === genRef.current;
       inFlightRef.current = true;
       shownByAutoRef.current = silent;
@@ -194,11 +195,18 @@ export function useTranslation(
         const entries = Object.entries(texts).filter(([, v]) => v && v.trim().length > 0);
         const settled = await Promise.allSettled(
           entries.map(async ([key, text]) => {
-            const result = await translateText(text, targetLang, source, {
+            const translate = (batch: string) => translateText(batch, targetLang, key === 'article' ? 'auto' : source, {
               isPublic,
+              ...(key === 'article' && { article: true }),
               ...(isChat && { isChat: true, manualChat: !silent }),
               ...(!isChat && !silent && { retryUntranslated: true }),
             });
+            const result = key === 'article'
+              ? await translateArticleLines(text, batch => {
+                  if (!current()) throw new Error('Article changed');
+                  return translate(batch);
+                })
+              : await translate(text);
             return [key, result] as const;
           }),
         );
@@ -323,7 +331,7 @@ export function useTranslation(
   }, [runTranslate]);
 
   useEffect(() => {
-    if (!auto) return;
+    if (!auto || texts.article) return;
     if (!autoEnabled) return;
     if (!hasEnoughText) return;
     // Nothing to do when the backend has already labelled the post as being in

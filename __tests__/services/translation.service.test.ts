@@ -29,6 +29,20 @@ describe('services/translation.service', () => {
   });
 
   describe('translateText', () => {
+    it('only caches aligned article lines and keeps private requests private', async () => {
+      const { translateText } = loadService();
+      const text = 'Welcome\nRead here';
+      const options = { article: true };
+      mockInvoke.mockResolvedValueOnce({ data: { translatedText: 'Merged' }, error: null })
+        .mockResolvedValueOnce({ data: { translatedText: 'Bienvenida\nLee aquí' }, error: null });
+      await expect(translateText(text, 'es', 'auto', options)).rejects.toThrow();
+      const result = await translateText(text, 'es', 'auto', options);
+      expect(result.translatedText).toBe('Bienvenida\nLee aquí');
+      await expect(translateText(text, 'es', 'auto', options)).resolves.toEqual(result);
+      expect(mockInvoke).toHaveBeenCalledTimes(2);
+      expect(mockInvoke).toHaveBeenCalledWith('translate-text', { body: { text, targetLang: 'es', sourceLang: 'auto' } });
+    });
+
     it('rejects cached and fresh Han translations for a non-Han target', async () => {
       const text = 'The data is solid, but it shows the opposite.';
       const wrong = '数据很可靠，但情况正好相反。';

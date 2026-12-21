@@ -1,3 +1,4 @@
+import { articleAccess, articleRestrictions, articleTranslation, openArticleTranslation, takeArticleTranslation, translateArticleLines } from '../../libs/article-translation';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
 import { useTranslation } from '../../hooks/useTranslation';
 import { translateText, getUserLanguage } from '../../services/translation.service';
@@ -429,5 +430,102 @@ describe('hooks/useTranslation', () => {
       await runQueuedWork();
       expect(result.current.isTranslated).toBe(true);
     });
+  });
+});
+
+describe('post articles', () => {
+  beforeEach(() => { jest.clearAllMocks(); (getUserLanguage as jest.Mock).mockReturnValue('es'); });
+  const markdown = '# Welcome\n\n**Read** [here](https://example.org/a)\n\n![Photo](https://example.org/b)\n\n```js\nhello()\n```';
+  const translated = '# Bienvenida\n\n**Lee** [aquí](https://example.org/a)\n\n![Foto](https://example.org/b)\n\n```js\nhello()\n```';
+
+  it('requires explicit public visibility without conflicting privacy or payment flags', () => {
+    const access = (source: object, gated = false, rating = 'safe') =>
+      articleAccess(articleRestrictions(source), 'public', rating, gated, false);
+    const post = { visibility: 'public' };
+    expect(access(post).isPublic).toBe(true);
+    for (const source of [{}, { visibility: 'followers' }, { visibility: 'direct' }, { visibility: 'unknown' },
+      { ...post, justMe: true }, { ...post, stream: { visibility: 'self' } }, { ...post, plansDetails: [{}] },
+      { ...post, is_ppv: true }, { ...post, streamInfo: {}, stream: { streamInfo: { isPayPerView: true } } },
+      { ...post, streamInfo: { isPayPerView: true } }, { ...post, is_locked: true }]) {
+      expect(access(source).isPublic).toBe(false);
+    }
+    expect(articleAccess(undefined, 'public', 'safe', false, false).isPublic).toBe(false);
+    expect(articleAccess(articleRestrictions(post), undefined, 'safe', false, false).isPublic).toBe(false);
+    expect(access(post, true, 'mature').readable).toBe(false);
+    expect(access(post, false, 'mature').isPublic).toBe(false);
+    expect(access(post, false, 'blocked').readable).toBe(false);
+    expect(access({ ...post, is_ppv: true }, true).readable).toBe(false);
+  });
+
+  it('consumes a tap once and drops it on account or access changes', () => {
+    const open = () => openArticleTranslation('42', 'alice', 'visible', true);
+    const read = () => takeArticleTranslation('42', 'alice', 'visible', true);
+    open();
+    expect(takeArticleTranslation('43', 'alice', 'visible', false)).toBe(false);
+    expect(read()).toBe(true);
+    expect(read()).toBe(false);
+    open();
+    expect(takeArticleTranslation('42', 'bob', 'visible', true)).toBe(false);
+    expect(read()).toBe(false);
+    open();
+    expect(takeArticleTranslation('42', 'alice', 'locked', false)).toBe(false);
+    expect(read()).toBe(false);
+    openArticleTranslation('42', '', 'visible', true);
+    expect(takeArticleTranslation('42', '', 'visible', true)).toBe(false);
+    openArticleTranslation('42', 'alice', 'visible', false);
+    expect(read()).toBe(false);
+  });
+
+  it('keeps long paragraphs intact and rejects missing lines and injected links', async () => {
+    const body = 'long paragraph '.repeat(400);
+    const plan = articleTranslation(body);
+    const sizes: number[] = [];
+    const result = await translateArticleLines(plan.text, async text => {
+      sizes.push(text.length);
+      return { translatedText: text.replace(/long/g, 'largo') };
+    });
+    expect(sizes.length).toBeGreaterThan(1);
+    expect(Math.max(...sizes)).toBeLessThanOrEqual(3500);
+    expect(plan.restore(result.translatedText).body).toBe(body.replace(/long/g, 'largo'));
+    for (const translatedText of ['Merged', 'Hola\n[click](https://example.org)', 'Hola\n  # Injected', 'Hola\n<script>', 'Hola\n**bold**', 'Hola\nwww.example.org']) {
+      await expect(translateArticleLines('Hello\nWorld', async () => ({ translatedText }))).rejects.toThrow();
+    }
+  });
+
+  it('never queues the body and invalidates a tap awaiting consent when the account changes', async () => {
+    const consent = jest.requireMock('../../libs/ai-consent');
+    let finish!: (allowed: boolean) => void;
+    consent.ensureAiConsent.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    setAutoTranslateEnabled(true);
+    const { result, rerender } = renderHook((scope: string) =>
+      useTranslation({ article: 'A new article about our community' }, null, true, false, scope),
+    { initialProps: 'alice' });
+    expect(mockQueue).not.toHaveBeenCalled();
+    consent.hasAiConsent.mockReturnValueOnce(false);
+    act(() => result.current.handleTranslate());
+    rerender('bob');
+    await act(async () => { finish(true); });
+    expect(mockTranslate).not.toHaveBeenCalled();
+    expect(result.current.isTranslated).toBe(false);
+  });
+
+  it('translates the body with the post and restores the original without another request', async () => {
+    const article = articleTranslation(markdown);
+    mockTranslate.mockImplementation(async (text: string) => ({
+      translatedText: text === 'News' ? 'Noticias' : 'Bienvenida\nLee\naquí\nFoto',
+      sourceLang: 'en', sameLanguage: false,
+    }));
+    const { result } = renderHook(() => useTranslation({ title: 'News', article: article.text }, null, false, false));
+    expect(mockTranslate).not.toHaveBeenCalled();
+    await act(async () => { result.current.handleTranslate(); });
+    expect(mockTranslate).toHaveBeenCalledWith('Welcome\nRead\nhere\nPhoto', 'es', 'auto',
+      { isPublic: false, article: true, retryUntranslated: true });
+    expect(result.current.translatedTexts.title).toBe('Noticias');
+    expect(article.restore(result.current.translatedTexts.article).body).toBe(translated);
+    act(() => result.current.handleShowOriginal());
+    expect(result.current.isTranslated).toBe(false);
+    act(() => result.current.handleTranslate());
+    expect(result.current.isTranslated).toBe(true);
+    expect(mockTranslate).toHaveBeenCalledTimes(2);
   });
 });

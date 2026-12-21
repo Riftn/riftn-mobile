@@ -1,3 +1,4 @@
+import { validArticleLines } from '../libs/article-translation';
 import { NativeModules, Platform } from 'react-native';
 import { createLogger } from '../libs/logger';
 import i18n from '../i18n';
@@ -38,6 +39,8 @@ export interface TranslateOptions {
   manualChat?: boolean;
   /** A manual tap can retry an unchanged result without changing the request type. */
   retryUntranslated?: boolean;
+  /** Article fragments must return one translated line per input line. */
+  article?: boolean;
 }
 
 export interface TranslateResponse {
@@ -307,7 +310,7 @@ export async function translateText(
   text: string,
   targetLang: string,
   sourceLang: string = 'auto',
-  { isPublic = false, isChat = false, manualChat = false, retryUntranslated = manualChat }: TranslateOptions = {},
+  { isPublic = false, isChat = false, manualChat = false, retryUntranslated = manualChat, article = false }: TranslateOptions = {},
 ): Promise<TranslateTextResult> {
   if (!text || text.trim().length < 1) {
     return { translatedText: text, sourceLang: null, sameLanguage: true };
@@ -325,7 +328,8 @@ export async function translateText(
     return chatLineMatchesLanguage(text, targetLang) ? targetLang : source;
   };
 
-  const key = cacheKey(text, isChat ? `${targetLang}::chat-${isPublic ? 'public' : 'private'}` : targetLang);
+  const purpose = article ? 'article' : isChat ? 'chat' : '';
+  const key = cacheKey(text, purpose ? `${targetLang}::${purpose}-${isPublic ? 'public' : 'private'}` : targetLang);
   const cached = getCached(key, text);
   if (cached) {
     const cachedSame = matchesTarget(cached.sourceLang) || (cached.sameLanguage ?? isNoOpTranslation(cached.translatedText, text));
@@ -352,7 +356,8 @@ export async function translateText(
     ? { ...response, translatedText: stripTranslatorNote(text, response.translatedText) }
     : response;
 
-  if (!data?.translatedText || isExpandedExample(text, data.translatedText)
+  if (!data?.translatedText || (article && !validArticleLines(text, data.translatedText))
+    || isExpandedExample(text, data.translatedText)
     || hasUnexpectedHan(text, data.translatedText, targetLang)) {
     throw new TranslationServiceError('Translation unavailable', 500);
   }
