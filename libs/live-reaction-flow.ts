@@ -126,12 +126,17 @@ export function fountainPose(seed: number, own: boolean, t: number, lane: Founta
   const power = own ? 2.4 : 1.9;
   // Quick off the button, easing out as it nears the top.
   const p = 1 - Math.pow(1 - u, power);
-  const x = cubic(0, bend * 0.4, dx + bend, dx, p);
+  // A gentle side to side drift on the way up, like a heart let go of. It
+  // eases in off the button and out again at the top, so it never jumps and
+  // ends where the curve ends.
+  const swayAmp = (own ? 9 : 6 + spread(seed, 6) * 9) * smooth(u / 0.18) * (1 - smooth((u - 0.6) / 0.4));
+  const sway = Math.sin(u * Math.PI * 2 * (0.8 + spread(seed, 7) * 0.5) + spread(seed, 8) * Math.PI * 2) * swayAmp;
+  const x = cubic(0, bend * 0.4, dx + bend, dx, p) + sway;
   const y = -cubic(0, climb * 0.38, climb * 0.78, climb, p);
   // Lean into the curve it is on.
   const ahead = 1 - Math.pow(1 - Math.min(1, u + 0.02), power);
   // It leaves the button upright and tips over as the curve takes it.
-  const lean = smooth(u / 0.15) * Math.max(-16, Math.min(16, (cubic(0, bend * 0.4, dx + bend, dx, ahead) - x) * 14));
+  const lean = smooth(u / 0.15) * Math.max(-16, Math.min(16, (cubic(0, bend * 0.4, dx + bend, dx, ahead) - (x - sway)) * 14));
   // Swell out of the button, settle, then shrink a little as it fades. Every
   // leg is eased, so there is no corner where the size changes speed at once.
   const scale = u < 0.1 ? 0.45 + 0.8 * (1 - Math.pow(1 - u / 0.1, 3))

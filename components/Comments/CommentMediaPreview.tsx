@@ -40,6 +40,8 @@ interface CommentMediaPreviewProps {
   hideSend?: boolean;
   /** With this, tapping a photo opens the photo editor and hands back the edited photo. */
   onChange?: (media: MediaAttachment) => void;
+  /** Just the tile and its X, for a row of several photos (no band, no send). */
+  bare?: boolean;
 }
 
 const CommentMediaPreviewComponent: React.FC<CommentMediaPreviewProps> = ({
@@ -49,6 +51,7 @@ const CommentMediaPreviewComponent: React.FC<CommentMediaPreviewProps> = ({
   sending = false,
   hideSend = false,
   onChange,
+  bare = false,
 }) => {
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
@@ -98,11 +101,11 @@ const CommentMediaPreviewComponent: React.FC<CommentMediaPreviewProps> = ({
     && media.mimeType !== "image/gif" && !/\.gif(\?|$)/i.test(media.uri);
 
   return (
-    <View className="px-4 py-2 bg-theme-neutrals-800/80 flex-row items-center">
+    <View className={bare ? "flex-row items-center" : "px-4 py-2 bg-theme-neutrals-800/80 flex-row items-center"}>
       {/* The X sits outside the clipped thumbnail and carries its own dark
           fill on an inner View, so no theme pass or rounded clip can hide it
           over a white picture. */}
-      <View style={{ width: 64, height: 64, marginRight: 12 }}>
+      <View style={{ width: PHOTO_TILE_SIZE, height: PHOTO_TILE_SIZE, marginRight: bare ? 0 : 12 }}>
       <TouchableOpacity
         disabled={!editable}
         onPress={() => setEditing(true)}
@@ -112,7 +115,7 @@ const CommentMediaPreviewComponent: React.FC<CommentMediaPreviewProps> = ({
         testID="comment-photo-edit"
         style={{ width: 64, height: 64 }}
       >
-      <View className="w-16 h-16 rounded-lg overflow-hidden bg-theme-neutrals-700">
+      <View className="w-16 h-16 rounded-lg overflow-hidden bg-theme-neutrals-700" style={TILE_CLIP}>
         <SmartImage
           source={{ uri }}
           recyclingKey={uri}
@@ -146,9 +149,9 @@ const CommentMediaPreviewComponent: React.FC<CommentMediaPreviewProps> = ({
         </TouchableOpacity>
       </View>
 
-      <View className="flex-1" />
+      {!bare && <View className="flex-1" />}
 
-      {!hideSend && <TouchableOpacity
+      {!hideSend && !bare && <TouchableOpacity
         onPress={handleSend}
         activeOpacity={0.7}
         disabled={sending}
@@ -187,6 +190,8 @@ const CommentMediaPreviewComponent: React.FC<CommentMediaPreviewProps> = ({
   );
 };
 
+const TILE_CLIP = { borderRadius: 8, overflow: "hidden" as const };
+
 const EDIT_CHIP = {
   position: "absolute" as const,
   left: 4,
@@ -209,6 +214,37 @@ const REMOVE_CHIP = {
   alignItems: "center" as const,
   justifyContent: "center" as const,
 };
+
+/** One preview tile's size; the Requests photo row uses it for every tile. */
+export const PHOTO_TILE_SIZE = 64;
+
+/**
+ * A queued photo in a row of several: the same 64pt tile and corner X as the
+ * first photo's preview, so every photo in the row matches.
+ */
+export const CommentPhotoTile = memo(function CommentPhotoTile({ uri, onRemove }: { uri: string; onRemove: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <View style={{ width: PHOTO_TILE_SIZE, height: PHOTO_TILE_SIZE }}>
+      <View className="w-16 h-16 rounded-lg overflow-hidden bg-theme-neutrals-700" style={TILE_CLIP}>
+        <SmartImage source={{ uri }} recyclingKey={uri} style={{ width: "100%", height: "100%" }} contentFit="cover" />
+      </View>
+      <TouchableOpacity
+        onPress={onRemove}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={t("comments.removeMedia")}
+        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        style={{ position: "absolute", top: -6, right: -6, zIndex: 2, elevation: 2 }}
+        className="dark-surface"
+      >
+        <View style={REMOVE_CHIP}>
+          <Icon name="X" size={14} color="#FFFFFF" />
+        </View>
+      </TouchableOpacity>
+    </View>
+  );
+});
 
 export const CommentMediaPreview = memo(CommentMediaPreviewComponent);
 export default CommentMediaPreview;

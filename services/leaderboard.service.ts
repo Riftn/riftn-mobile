@@ -53,7 +53,7 @@ interface CacheShape {
   timestamp: number;
 }
 
-const CACHE_DURATION = 2 * 60 * 1000; // 2 minutes
+const CACHE_DURATION = 60 * 1000; // matches the API's one-minute board
 /** sort+period → board. Bounded: six sorts by five periods would otherwise sit in memory forever. */
 const MAX_MEMORY_ENTRIES = 12;
 const sortCaches = new Map<string, CacheShape>();
@@ -89,21 +89,9 @@ function normaliseEntries(raw: any): LeaderboardUser[] {
 }
 
 /**
- * Holdings totals, the way the web app reads them.
- *
- * `/api/leaderboard` totals a wallet as its DHB balance plus its stake in the
- * 2022 BNB staking contract. Staking today is a transfer into a plain wallet
- * with the ledger in `staking_records`, which the API cannot see — so anyone
- * who staked has that DHB counted nowhere and drops down the board. The
- * `leaderboard_cache` rows are built by the refresh-leaderboard-cache edge
- * function, which adds the net staked back on top; web has read them for
- * months and mobile did not, which is why one wallet ranked in two places.
- *
- * Period rows (day/week/month/year) only exist in the cache — the API has no
- * period support — so for those a miss is an error, not an empty board.
- *
- * Cache miss or cache down for `all` falls through to the API — a
- * stale-but-complete board beats no board, and a wrong board beats neither.
+ * The daily `leaderboard_cache` copy, built by the refresh-leaderboard-cache
+ * edge function. It is the only source of the day/week/month/year boards, and
+ * the fallback for all-time boards when the API cannot be reached.
  */
 async function fetchServerCache(
   sort: string,
@@ -229,39 +217,37 @@ export async function getLeaderboard(params?: GetLeaderboardParams): Promise<Lea
     return { success: true, data: cached.data };
   }
 
+  // All-time boards come straight from the API. It recomputes each board at
+  // most once a minute, while the `leaderboard_cache` copy is only rebuilt
+  // once a day, so reading the cache first showed a board up to a day old.
+  // The cache is kept as the fallback when the API is down, and it is still
+  // the only source for the day/week/month/year boards.
+  if (period === 'all') {
+    try {
+      const res: any = await apiClient.get(`/leaderboard${objectToGetParams({ sort })}`, { isAuthRequired: false });
+      if (res?.success === false) throw new Error(res?.error || 'Failed to fetch leaderboard data');
+      const data: LeaderboardData = {
+        result: { byWalletBalance: normaliseEntries(res) },
+        hasHistoricalData: true,
+      };
+      if (sort !== 'followers') remember(key, data, now);
+      return { success: true, data };
+    } catch (error) {
+      console.warn('[Leaderboard] live board unavailable, using the server cache:', error);
+    }
+  }
+
   const fromServerCache = sort === 'followers' ? null : await fetchServerCache(sort, period, force);
   if (fromServerCache) {
     remember(key, fromServerCache, now);
     return { success: true, data: fromServerCache };
   }
 
-  if (period !== 'all') {
-    // The API cannot answer a period question; an all-time board dressed as
-    // "this week" would be wrong, and an empty one would read as "nobody".
-    if (cached) return { success: true, data: cached.data };
-    throw new Error(`Leaderboard period "${period}" is unavailable`);
-  }
-
-  try {
-    const query = objectToGetParams({ sort });
-    const url = `/leaderboard${query}`;
-    const res: any = await apiClient.get(url, { isAuthRequired: false });
-    if (res?.success === false) {
-      return { success: false, error: res?.error || 'Failed to fetch leaderboard data' };
-    }
-    const data: LeaderboardData = {
-      result: { byWalletBalance: normaliseEntries(res) },
-      hasHistoricalData: true,
-    };
-    if (sort !== 'followers') remember(key, data, now);
-    return { success: true, data };
-  } catch (error) {
-    console.error('Error fetching leaderboard:', error);
-    if (cached) {
-      return { success: true, data: cached.data };
-    }
-    return { success: false, error: 'Failed to fetch leaderboard data' };
-  }
+  // The API cannot answer a period question; an all-time board dressed as
+  // "this week" would be wrong, and an empty one would read as "nobody".
+  if (cached) return { success: true, data: cached.data };
+  if (period !== 'all') throw new Error(`Leaderboard period "${period}" is unavailable`);
+  return { success: false, error: 'Failed to fetch leaderboard data' };
 }
 
 export interface RefreshPositionResult {

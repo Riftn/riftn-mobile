@@ -477,6 +477,11 @@ export interface Comment {
   address?: string;
   content: string;
   imageUrl?: string;
+  /**
+   * Every photo the comment was sent with, when it was more than one
+   * (imageUrl is the first). Drawn as one grid instead of a stack of rows.
+   */
+  photoUrls?: string[];
   gifUrl?: string;
   audioUrl?: string;
   audioDuration?: number;
