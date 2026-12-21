@@ -78,6 +78,7 @@ const MAX_MENTIONS = 10;
 /** `postTokenId`: shared from one of your posts. A video one plays from the CDN and the server cuts it. */
 type Picked = { kind: "photo" | "video"; uri: string; mimeType: string; width: number; height: number; duration: number; postTokenId?: number; details?: PostMomentDetails };
 
+const PhotoStudio = optionalSkia(() => (require("../Upload/PhotoStudio") as typeof import("../Upload/PhotoStudio")).default);
 const compose = optionalSkia(() => require("./story-compose") as typeof import("./story-compose"));
 const PhotoPreview = optionalSkia(() => (require("./StoryPhotoPreview") as typeof import("./StoryPhotoPreview")).default);
 const FilterLayer = optionalSkia(() => (require("./MadeFilterLayer") as typeof import("./MadeFilterLayer")).default);
@@ -307,7 +308,7 @@ function CameraStart({ onClose, remixLabel, onPick, onPhoto }: {
   );
 }
 
-function Editor({ picked, onBack, onClose, showClose = true, remixSourceId, remixLabel, customLifetime, customAudience, customPhotoDuration, initialFilter }: {
+function Editor({ picked: original, onBack, onClose, showClose = true, remixSourceId, remixLabel, customLifetime, customAudience, customPhotoDuration, initialFilter }: {
   picked: Picked;
   initialFilter?: MadeFilter;
   onBack: () => void;
@@ -327,6 +328,9 @@ function Editor({ picked, onBack, onClose, showClose = true, remixSourceId, remi
   // The 9:16 stage, as large as fits between the top and bottom bars.
   const stageH = Math.min(winH - insets.top - insets.bottom - 96, (winW * 16) / 9);
   const stageW = (stageH * 9) / 16;
+  const [cropping, setCropping] = useState(false);
+  const [edit, setEdit] = useState<import("../Upload/PhotoStudio").StudioResult>();
+  const picked = edit ? { ...original, uri: edit.uri, mimeType: edit.mimeType, width: edit.width, height: edit.height } : original;
   // A shared post shows as a card. One tap on it makes it fill the Moment; another shrinks it back.
   const postKind = picked.details?.kind ?? (picked.kind === "video" ? "video" : "photo");
   const [postFill, setPostFill] = useState(false);
@@ -610,6 +614,24 @@ function Editor({ picked, onBack, onClose, showClose = true, remixSourceId, remi
           <View style={{ flex: 1 }}>
             {remixLabel ? <Text style={styles.remixLabel} numberOfLines={1}>{remixLabel}</Text> : null}
           </View>
+          {PhotoStudio && isPhoto && picked.postTokenId == null && picked.mimeType !== "image/gif" && (
+            <TouchableOpacity className="dark-surface" onPress={() => setCropping(true)} style={[styles.iconBtn, styles.darkGlass, { marginRight: 10 }]}
+              accessibilityRole="button" accessibilityLabel={t("upload.studio.crop", { defaultValue: "Crop" })}>
+              <Icon name="Crop" size={20} color="#fff" />
+            </TouchableOpacity>
+          )}
+          {cropping && PhotoStudio && (
+            <PhotoStudio
+              photos={[{ baseUri: original.uri, mimeType: original.mimeType, edits: edit?.edits }]}
+              startIndex={0}
+              startTab="crop"
+              onClose={() => setCropping(false)}
+              onDone={([result]) => {
+                if (result) setEdit(result);
+                setCropping(false);
+              }}
+            />
+          )}
           <View style={styles.tools}>
             <TouchableOpacity className="dark-surface"
               onPress={() => {

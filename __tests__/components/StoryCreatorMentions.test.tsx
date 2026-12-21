@@ -238,3 +238,25 @@ it.each(["Only selected people", "Hide from selected people"])("keeps %s when th
   editor.unmount();
   client.clear();
 });
+
+jest.mock("../../components/Upload/PhotoStudio", () => ({
+  default: jest.fn(() => null),
+}));
+
+it("reopens the original story photo with its edits and shares the last applied crop after cancel", async () => {
+  const studio = require("../../components/Upload/PhotoStudio").default;
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const editor = render(<QueryClientProvider client={client}><StoryCreator onClose={() => {}} /></QueryClientProvider>);
+  fireEvent.press(editor.getByLabelText("Pick from device"));
+  fireEvent.press(await editor.findByLabelText("Crop"));
+  const edits = { crop: { ratio: "1:1" } };
+  expect(studio.mock.lastCall[0].startTab).toBe("crop");
+  act(() => studio.mock.lastCall[0].onDone([{ edits, uri: "file:///square.jpg", width: 400, height: 400, mimeType: "image/jpeg" }]));
+  fireEvent.press(editor.getByLabelText("Crop"));
+  expect(studio.mock.lastCall[0].photos[0]).toMatchObject({ baseUri: "file:///photo.jpg", edits });
+  act(() => studio.mock.lastCall[0].onClose());
+  fireEvent.press(editor.getByText("Share"));
+  await waitFor(() => expect(jest.mocked(composePhoto).mock.lastCall?.[0]).toBe("file:///square.jpg"));
+  editor.unmount();
+  client.clear();
+});

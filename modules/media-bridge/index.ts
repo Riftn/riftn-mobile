@@ -23,6 +23,7 @@ type Bridge = {
   stopLiveBroadcast?: (id: string) => void;
   memoryFootprintMB?: () => number | null;
   isThermallyConstrained?: () => boolean;
+  muteCameraVideo?: (uri: string) => Promise<string>;
   shrinkVideo?: (uri: string, shortSide: number) => Promise<string>;
   takeSharedPhoto?: () => SharedPhoto | null;
   takeSharedVideo?: () => SharedVideo | null;
@@ -43,6 +44,13 @@ function bridge(): Bridge | null {
     cached = null;
   }
   return cached;
+}
+
+/** Never fall back to the recording when a silent export was requested. */
+export async function muteCameraVideo(uri: string): Promise<string> {
+  const copy = await bridge()?.muteCameraVideo?.(uri);
+  if (!copy || copy === uri) throw new Error("Silent video export unavailable");
+  return copy;
 }
 
 export function takeSharedPhoto(): SharedPhoto | null {
