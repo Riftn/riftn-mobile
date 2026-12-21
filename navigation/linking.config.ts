@@ -865,7 +865,7 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     // twice; a bare form that reached the default matcher resolved to nothing
     // and the link opened the website instead of the app.
     const APP_PREFIXED = new Set([
-      'post', 'notifications', 'leaderboard', 'messages', 'communities',
+      'post', 'notifications', 'leaderboard', 'messages', 'assistant', 'communities',
       ...(DIGITAL_PURCHASES_ENABLED || segments.length === 1 ? ['stores'] : []), 'events', 'fractions', 'agents', 'bridge', 'launchpad',
       'governance', 'books', 'book',
     ]);
