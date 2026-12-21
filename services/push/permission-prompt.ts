@@ -3,7 +3,7 @@ import { storage } from '../../libs/storage';
 const DECLINED_AT = 'push.softAskDeclinedAt';
 const COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000;
 
-export function androidPushEnabled(preferences: unknown): boolean | undefined {
+export function accountPushEnabled(preferences: unknown): boolean | undefined {
   // A partial profile can arrive before its settings. Wait for the field.
   if (preferences === undefined) return undefined;
   try {
@@ -48,9 +48,9 @@ export function pushLaunchAction(platform: string, enabled: boolean | undefined,
   if (platform === 'android') {
     // Android can report denied while still allowing a second request.
     if (permission.lookupFailed || permission.status !== 'undetermined' || !permission.canAskAgain) return 'skip';
-    if (enabled === undefined) return 'wait';
-    if (!enabled) return 'skip';
   }
+  if (enabled === undefined) return 'wait';
+  if (!enabled) return 'skip';
   if (!permission.canAskAgain) return 'blocked';
   const declinedAt = storage.getNumber(DECLINED_AT);
   return declinedAt !== undefined && Date.now() - declinedAt < COOLDOWN_MS ? 'skip' : 'ask';

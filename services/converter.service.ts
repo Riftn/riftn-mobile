@@ -41,7 +41,8 @@ export interface ConverterQueuedResponse {
 
 export interface ConverterImport {
   jobId: string | number;
-  state: 'waiting' | 'active' | 'completed' | 'failed' | 'delayed' | 'paused';
+  state: 'waiting' | 'active' | 'completed' | 'failed' | 'delayed' | 'paused' | 'cancelled';
+  canCancel?: boolean;
   /** The link that was pasted. */
   url?: string;
   /** Which supported source it came from — `youtube`, `tiktok`, … */
@@ -114,6 +115,10 @@ export async function queueConverterImport(
   params: ConverterImportParams,
 ): Promise<ConverterQueuedResponse> {
   return apiClient.post<ConverterQueuedResponse>('/youtube_import', params);
+}
+
+export async function cancelConverterImport(jobId: string | number): Promise<void> {
+  await apiClient.post<void>(`/youtube_import/${encodeURIComponent(String(jobId))}/cancel`, undefined);
 }
 
 /**

@@ -307,7 +307,7 @@ async function doRegisterForPushNotifications(requestPermission: boolean, stillE
     // Check existing permissions
     let permission = await Notifications.getPermissionsAsync();
     if (requestPermission && !allowsNotificationDelivery(permission)
-      && (Platform.OS !== 'android' || (permission.canAskAgain && stillEligible()))) {
+      && permission.canAskAgain && stillEligible()) {
       logger.info('Requesting push notification permissions...');
       permission = await Notifications.requestPermissionsAsync();
     }

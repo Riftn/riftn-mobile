@@ -1,4 +1,4 @@
-import { androidPushEnabled, pushLaunchAction, recordPushChoice, schedulePushLaunch } from '../../services/push/permission-prompt';
+import { accountPushEnabled, pushLaunchAction, recordPushChoice, schedulePushLaunch } from '../../services/push/permission-prompt';
 import {
   clearPushTokenCache,
   getDefaultNotificationPreferences,
@@ -178,7 +178,7 @@ describe('push registration on launch', () => {
 describe('notification OS permission', () => {
   const pending = { status: 'undetermined', granted: false, canAskAgain: true };
   const launch = (prefs: unknown, permission = pending) =>
-    pushLaunchAction('android', androidPushEnabled(prefs), permission);
+    pushLaunchAction('android', accountPushEnabled(prefs), permission);
 
   beforeEach(() => {
     jest.spyOn(Date, 'now').mockReturnValue(1700000000000);
@@ -230,6 +230,16 @@ describe('notification OS permission', () => {
     }
   });
 
+  it('respects iOS opt-out while waiting for settings and after a permission reset', () => {
+    const launchIOS = (prefs: unknown) => pushLaunchAction('ios', accountPushEnabled(prefs), pending);
+    expect(launchIOS(undefined)).toBe('wait');
+    expect(launchIOS({ pushEnabled: false })).toBe('skip');
+    expect(launchIOS('{"pushEnabled":false}')).toBe('skip');
+    expect(launchIOS({ pushEnabled: true })).toBe('ask');
+    expect(launchIOS(null)).toBe('ask');
+    expect(pushLaunchAction('ios', true, { ...pending, granted: true, status: 'granted' })).toBe('register');
+  });
+
   it('preserves the iOS blocked notice and Allow behavior', () => {
     recordPushChoice('ios', false);
     expect(pushLaunchAction('ios', true, { ...pending, canAskAgain: false })).toBe('blocked');
@@ -237,9 +247,9 @@ describe('notification OS permission', () => {
     expect(pushLaunchAction('ios', true, pending)).toBe('ask');
   });
 
-  it('keeps refresh silent and checks the current account before an overlapping opt-in', async () => {
+  it.each(['android', 'ios'] as const)('keeps refresh silent and rechecks an overlapping opt-in on %s', async platform => {
     const os = Platform.OS;
-    Platform.OS = 'android';
+    Platform.OS = platform;
     try {
       const read = Notifications.getPermissionsAsync as jest.Mock;
       const ask = Notifications.requestPermissionsAsync as jest.Mock;
@@ -248,13 +258,19 @@ describe('notification OS permission', () => {
         read.mockResolvedValue(pending);
         ask.mockClear().mockResolvedValue(pending);
         let current = true;
-        const refresh = registerForPushNotifications();
+        const refresh = registerForPushNotifications(false);
         const optIn = registerForPushNotifications(true, () => current);
         current = eligible;
         await Promise.all([refresh, optIn]);
         expect(ask).toHaveBeenCalledTimes(eligible ? 1 : 0);
       }
       ask.mockClear();
+      let enabled = true;
+      const allow = registerForPushNotifications(true, () => enabled);
+      enabled = false;
+      await allow;
+      expect(ask).not.toHaveBeenCalled();
+
       read.mockResolvedValue({ ...pending, canAskAgain: false, status: 'denied' });
       await registerForPushNotifications(true);
       expect(ask).not.toHaveBeenCalled();
