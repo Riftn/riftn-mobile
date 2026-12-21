@@ -1,11 +1,11 @@
 import React from 'react';
-import { act, fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render, within } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import StoryViewer from '../../components/Stories/StoryViewer';
 import StoryComments from '../../components/Stories/StoryComments';
 import { sendStoryReply } from '../../components/Stories/story-reply';
-import { deleteStory, type ShelfEntry, type StoryItem } from '../../services/stories.service';
+import { deleteStory, getStoryComments, type ShelfEntry, type StoryItem } from '../../services/stories.service';
 import { hasAudioFocus, requestAudioFocus } from '../../libs/audioFocus';
 import { requestFeedVideoFocus } from '../../libs/feedVideoFocus';
 
@@ -14,6 +14,7 @@ jest.mock('react-native', () => ({
   View: 'View', Text: 'Text', TextInput: 'TextInput', Pressable: 'Pressable',
   TouchableOpacity: 'TouchableOpacity', ScrollView: 'ScrollView',
   KeyboardAvoidingView: 'KeyboardAvoidingView', ActivityIndicator: 'ActivityIndicator',
+  useWindowDimensions: () => ({ width: 390, height: 844 }),
   Dimensions: { get: () => ({ width: 390, height: 844 }) },
   PanResponder: { create: () => ({ panHandlers: {} }) },
   Animated: {
@@ -38,17 +39,19 @@ jest.mock('../../context/WebSocketContext', () => ({ useWebSocketApi: () => ({})
 jest.mock('../../components/Stories/story-reply', () => ({ sendStoryReply: jest.fn() }));
 jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ address: 'owner' }), useAuthActions: () => ({ requireAuth: (fn: () => void) => fn() }) }));
 jest.mock('../../context/ThemeContext', () => ({ DarkRoomProvider: ({ children }: React.PropsWithChildren) => children, useAppTheme: () => ({ theme: 'system', colors: { accent: '#fff' } }) }));
-jest.mock('../../components/Stories/StoryRoom', () => ({ StoryRoomChat: () => null, FloatHearts: () => null, ReplyTo: () => null, TEXT_SHADOW: {}, useMomentComments: () => ({ data: undefined }) }));
+jest.mock('../../components/Stories/StoryRoom', () => ({ FloatHearts: () => null, ReplyTo: () => null, TEXT_SHADOW: {} }));
 jest.mock('../../components/common/ViewerChrome', () => ({ ChromeFill: () => null, CHROME_HAIRLINE: 'rgba(255,255,255,0.15)' }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../components/common/Avatar', () => 'Avatar');
 jest.mock('../../components/DM/ShareToDmSheet', () => () => null);
 jest.mock('../../components/Stories/MomentIcons', () => ({ MomentHeart: 'MomentHeart', MomentComment: 'MomentComment', MomentShare: 'MomentShare' }));
-jest.mock('../../components/Stories/StoryComments', () => jest.fn(() => null));
 jest.mock('../../components/Stories/MomentCaption', () => () => null);
 jest.mock('../../libs/toast', () => ({ toastError: jest.fn(), toastSuccess: jest.fn() }));
 jest.mock('../../libs/misc', () => ({ getAvatarUrl: () => null }));
-jest.mock('../../services/stories.service', () => ({ deleteStory: jest.fn(async () => ({ ok: true })) }));
+jest.mock('../../services/stories.service', () => ({
+  deleteStory: jest.fn(async () => ({ ok: true })),
+  getStoryComments: jest.fn(async () => ({ comments: [], commentCount: 0, allowComments: true, next: null })),
+}));
 jest.mock('../../store/stories.store', () => ({}));
 const mockOwnEdgeSwipe = jest.fn();
 jest.mock('../../hooks/useSwipeBack', () => ({ useOwnEdgeSwipe: () => mockOwnEdgeSwipe() }));
@@ -58,7 +61,7 @@ function mount(durations: number[], author = 'owner') {
     id: `moment-${index}`, type: 'photo', durationMs, mediaUrl: `https://example.com/${index}.jpg`,
     mentions: [], audience: 'everyone', createdAt: new Date().toISOString(), viewed: false,
     address: author, status: 'ready', posterUrl: null, overlayUrl: null, width: 1080, height: 1920,
-    muted: false, caption: null, song: null, allowReplies: true, liked: false,
+    muted: false, caption: null, song: null, allowReplies: true, liked: false, commentCount: 3,
     expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
   }));
   const entries: ShelfEntry[] = [{
@@ -134,12 +137,18 @@ it('sends the composer draft privately and opens public comments separately', as
   fireEvent(field, 'submitEditing');
   expect(sendStoryReply).toHaveBeenCalledTimes(1);
   expect(sendStoryReply).toHaveBeenCalledWith('moment-0', 'Private', expect.any(String), 'owner', expect.any(Object));
-  expect(StoryComments).not.toHaveBeenCalled();
+  expect(getStoryComments).not.toHaveBeenCalled();
+  expect(viewer.queryByPlaceholderText(/^Add a comment/)).toBeNull();
 
   await act(async () => { finish('sent'); });
   expect(viewer.getByPlaceholderText('Send a private reply…').props.value).toBe('');
-  fireEvent.press(viewer.getByLabelText('Comments'));
-  expect(StoryComments).toHaveBeenCalled();
+  await act(async () => { fireEvent.press(viewer.getByLabelText('Comments')); });
+  expect(getStoryComments).toHaveBeenCalledTimes(1);
+  expect(viewer.getByPlaceholderText(/^Add a comment/)).toBeTruthy();
+  const thread = within(viewer.UNSAFE_getByType(StoryComments));
+  fireEvent.press(thread.getByLabelText('Close'));
+  expect(viewer.queryByPlaceholderText(/^Add a comment/)).toBeNull();
+  expect(viewer.getByLabelText('Comments')).toBeTruthy();
   expect(sendStoryReply).toHaveBeenCalledTimes(1);
   dispose();
 });
