@@ -68,10 +68,12 @@ import {
 import { openFilterInCreator, openStoryCreator, openStoryViewer } from "../../store/stories.store";
 import { getFilter } from "../../services/made-filters.service";
 import { avatarOf, momentAge, nameOf, startIndex } from "./story-utils";
-import { ActivityPage } from "./ActivityPage";
+// Lazy: these read Supabase and the API, which the viewer's own tests never load.
+const ActivityPage = React.lazy(() => import("./ActivityPage").then(m => ({ default: m.ActivityPage })));
+const ActivityToggleButton = React.lazy(() => import("./ActivityToggleButton").then(m => ({ default: m.ActivityToggleButton })));
 import { hideLabel, playLabel, type ActivityPlay } from "./activity-play";
 import { colors as activityColors } from "./activity";
-import { setActivityItemsHidden } from "../../libs/activity-shelf-preferences";
+import { setActivityBarHidden, setActivityItemsHidden } from "../../libs/activity-shelf-preferences";
 import StoryComments from "./StoryComments";
 import { sendStoryReply } from "./story-reply";
 import MomentCaption from "./MomentCaption";
@@ -475,6 +477,10 @@ export default function StoryViewer({
   const hideCurrent = (ids: string[]) => {
     setActivityItemsHidden(ids, true);
     setSheet(null);
+    toastSuccess(t("stories.play.hidden", { defaultValue: "Hidden from your activity bar" }), {
+      actionLabel: t("common.undo", { defaultValue: "Undo" }),
+      onActionPress: () => setActivityItemsHidden(ids, false),
+    });
     const gone = list[authorIdx]?.items[itemIdx]?.id;
     const left = list.map(e => ({ ...e, items: e.items.filter(it => it.id !== gone) }));
     if (!left[authorIdx]?.items.length) {
@@ -718,7 +724,7 @@ export default function StoryViewer({
           setViewport((previous) => previous.width === width && previous.height === height ? previous : { width, height });
         }}>
           {item.activity ? (
-            <ActivityPage play={item.activity} cover={item.posterUrl} face={avatarOf(entry.author, 112)} paused={paused && loaded} onReady={markActivityReady} />
+            <React.Suspense fallback={null}><ActivityPage play={item.activity} cover={item.posterUrl} face={avatarOf(entry.author, 112)} paused={paused && loaded} onReady={markActivityReady} /></React.Suspense>
           ) : (linkedPostId == null || linkedKind === "text") && <>{media}{linkedPostId == null ? overlay : null}</>}
           <LinearGradient colors={["rgba(0,0,0,0.7)", "rgba(0,0,0,0)"]} style={[styles.topShade, { height: insets.top + 128 }]} pointerEvents="none" />
           <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.35)", "rgba(0,0,0,0.72)"]} style={styles.bottomShade} pointerEvents="none" />
@@ -918,10 +924,25 @@ export default function StoryViewer({
           ) : null}
           {item.activity ? (
             <View style={styles.replyRow}>
-              <Pressable onPress={item.activity.main.run} style={({ pressed }) => [styles.cta, pressed && { opacity: 0.85 }]} accessibilityRole="button" accessibilityLabel={item.activity.main.label}>
-                <Icon name={CTA_ICONS[item.activity.main.icon]} size={18} color="hsla(240,8%,7%,1)" />
-                <Text style={styles.ctaText} numberOfLines={1}>{item.activity.main.label}</Text>
-              </Pressable>
+              {item.activity.toggle ? (
+                <React.Suspense fallback={<View style={styles.cta} />}><ActivityToggleButton key={item.id} toggle={item.activity.toggle} /></React.Suspense>
+              ) : (
+                <Pressable onPress={item.activity.main.run} style={({ pressed }) => [styles.cta, pressed && { opacity: 0.85 }]} accessibilityRole="button" accessibilityLabel={item.activity.main.label}>
+                  <Icon name={CTA_ICONS[item.activity.main.icon]} size={18} color="hsla(240,8%,7%,1)" />
+                  <Text style={styles.ctaText} numberOfLines={1}>{item.activity.main.label}</Text>
+                </Pressable>
+              )}
+              {(() => {
+                const second = item.activity.toggle ? item.activity.main : item.activity.second;
+                return second ? (
+                  <Pressable onPress={second.run} style={({ pressed }) => [styles.ctaSecond, pressed && { opacity: 0.85 }]} accessibilityRole="button" accessibilityLabel={second.label}>
+                    <ChromeFill glass radius={10} />
+                    <Text style={styles.ctaSecondText} numberOfLines={1}>{second.label}</Text>
+                    <Icon name={CTA_ICONS[second.icon]} size={16} color="#fff" />
+                  </Pressable>
+                ) : null;
+              })()}
+              {item.activity.heart ? <ActivityHeart key={item.id} tokenId={item.activity.heart} label={t("stories.like", { defaultValue: "Like" })} /> : null}
             </View>
           ) : (
           <View style={styles.replyRow}>
@@ -1040,6 +1061,11 @@ export default function StoryViewer({
             kind={sheet}
             activityOnly={!!item.activity}
             hideText={item.activity ? hideLabel(item.activity.kind, t) : !own ? hideLabel("moment", t) : undefined}
+            onHideBar={item.activity ? () => { setActivityBarHidden(true); setSheet(null); onClose(); } : undefined}
+            onBlock={item.activity && me && !own ? () => {
+              const ids = item.activity!.hideIds;
+              void import("../../services/block.service").then(m => m.blockUser(entry.author.address)).then(() => hideCurrent(ids)).catch(() => toastError(t("common.somethingWentWrong", { defaultValue: "Something went wrong" })));
+            } : undefined}
             onHide={() => hideCurrent(item.activity ? item.activity.hideIds : [`story:${item.id}`])}
             audience={audience}
             viewsLabel={viewsLabel}
@@ -1104,11 +1130,31 @@ const REPORT_REASONS = [
   { key: "other", reason: "other", label: "Something else" },
 ];
 
+/** The heart beside an activity's button: likes the post behind it. */
+function ActivityHeart({ tokenId, label }: { tokenId: string; label: string }) {
+  const { requireAuth } = useAuthActions();
+  const [on, setOn] = useState(false);
+  const press = () => requireAuth(() => {
+    const next = !on;
+    setOn(next);
+    import("../../services/nft.service").then(m => m.voteOnNFT({ streamTokenId: tokenId, vote: true }))
+      .then(r => { if (r?.error) setOn(!next); }).catch(() => setOn(!next));
+  });
+  return (
+    <Pressable onPress={press} style={styles.ctaHeart} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }}>
+      <ChromeFill glass radius={10} />
+      <MomentHeart size={22} filled={on} />
+    </Pressable>
+  );
+}
+
 const CTA_ICONS = { play: "Play", mic: "Mic", game: "Gamepad2", go: "ArrowRight" } as const;
 
 function ViewerSheet({
   kind,
   activityOnly,
+  onHideBar,
+  onBlock,
   hideText,
   onHide,
   audience,
@@ -1131,6 +1177,8 @@ function ViewerSheet({
 }: {
   kind: Exclude<Sheet, null | "share-dm" | "translate">;
   activityOnly?: boolean;
+  onHideBar?: () => void;
+  onBlock?: () => void;
   hideText?: string;
   onHide?: () => void;
   audience: UseInfiniteQueryResult<InfiniteData<Awaited<ReturnType<typeof getStoryViewers>>>>;
@@ -1171,7 +1219,9 @@ function ViewerSheet({
           <>
             {hideText && onHide ? <SheetRow icon="EyeOff" label={hideText} onPress={onHide} /> : null}
             {!own ? <SheetRow icon="User" label={t("stories.viewProfile", { defaultValue: "View profile" })} onPress={() => onViewProfile(authorAddress)} /> : null}
-            {!own && onMute ? <SheetRow icon="VolumeX" label={t("stories.muteAccount", { defaultValue: "Mute" })} onPress={onMute} /> : null}
+            {onHideBar ? <SheetRow icon="EyeOff" label={t("stories.activity.hideBar", { defaultValue: "Hide activity bar" })} onPress={onHideBar} /> : null}
+            {!own && onMute ? <SheetRow icon="VolumeX" label={t("stories.play.muteCreator", { defaultValue: "Mute creator" })} onPress={onMute} /> : null}
+            {!own && onBlock ? <SheetRow icon="Ban" label={t("stories.play.blockCreator", { defaultValue: "Block creator" })} danger onPress={onBlock} /> : null}
             <SheetRow icon="X" label={t("common.cancel", { defaultValue: "Cancel" })} onPress={onClose} />
           </>
         ) : null}
@@ -1345,6 +1395,9 @@ const styles = StyleSheet.create({
   replyRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   cta: { flex: 1, height: 44, borderRadius: 10, backgroundColor: "hsla(0,0%,100%,1)", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   ctaText: { color: "hsla(240,8%,7%,1)", fontSize: 14, fontWeight: "700" },
+  ctaSecond: { height: 44, paddingHorizontal: 14, borderRadius: 10, flexDirection: "row", alignItems: "center", gap: 6, overflow: "hidden" },
+  ctaHeart: { width: 44, height: 44, borderRadius: 10, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  ctaSecondText: { color: "#fff", fontSize: 14, fontWeight: "700" },
   // Fills the field so the text and placeholder sit centred on iPhone too.
   replyInput: { flex: 1, alignSelf: "stretch", height: "100%", color: "#fff", fontSize: 15, paddingTop: 0, paddingBottom: 0, textAlignVertical: "center", includeFontPadding: false },
   replyFocused: { borderColor: "rgba(255,255,255,0.9)" },

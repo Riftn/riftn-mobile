@@ -42,7 +42,7 @@ import {
 import { toastError, toastPromise, toastSuccess } from "../../libs";
 import { superpowerErrorText } from "../../libs/superpower-error-text";
 import SuperPowerIcon from "./SuperPowerIcon";
-import { appLocale } from "../../libs/date.util";
+import { appLocale, formatShortAgo } from "../../libs/date.util";
 import BuyDhbSheet from "../Dpay/BuyDhbSheet";
 import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import BuyTokensSheet from "../Wallet/BuyTokensSheet";
@@ -127,6 +127,23 @@ export default function BoostSheet({
 
   const badgeUrl = badgeImage(status?.tier);
   const tierNames = (ladder?.tiers ?? []).map(r => r.name).filter(Boolean) as string[];
+
+  // Flares already sent on THIS post. The sender never receives their own
+  // flare and the toast is gone in seconds, so reopening Boost on the post is
+  // where people go to check it worked: answer them there.
+  const sentFlares = useMemo(
+    () =>
+      (status?.bookings ?? [])
+        .filter(
+          booking =>
+            (booking.power === "signal_flare" || booking.power === "harpoon") &&
+            String(booking.tokenId) === String(tokenId) &&
+            booking.status !== "cancelled",
+        )
+        .sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt))
+        .slice(0, 3),
+    [status?.bookings, tokenId],
+  );
 
   const refillsOn = status?.cycleEndsAt
     ? new Date(status.cycleEndsAt).toLocaleDateString(appLocale(), { day: "numeric", month: "short" })
@@ -246,6 +263,36 @@ export default function BoostSheet({
                 <Text className="text-[10px] uppercase tracking-wider text-zinc-500">{t("superpowers.minutesUnit")}</Text>
               </View>
             </View>
+
+            {sentFlares.length > 0 && (
+              <View className="gap-1.5" testID="boost-sent-flares">
+                {sentFlares.map(booking => {
+                  const info = status.powers.find(power => power.key === booking.power);
+                  const label = info ? localizeSuperPower(info, i18n.language).label : booking.power;
+                  const line =
+                    booking.signalDeliveryStatus === "sent"
+                      ? t("superpowers.flareNotified", { label, count: booking.signalRecipients ?? 0 })
+                      : booking.signalDeliveryStatus === "failed"
+                        ? t("superpowers.deliveryRetrying")
+                        : booking.power === "harpoon"
+                          ? t("superpowers.notifyingBadgeHolders")
+                          : t("superpowers.notifyingFollowers");
+                  return (
+                    <View
+                      key={booking.id}
+                      className="flex-row items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5"
+                    >
+                      <SuperPowerIcon power={booking.power} style={{ width: 24, height: 24 }} />
+                      <Text className="min-w-0 flex-1 text-[13px] leading-snug text-white">{line}</Text>
+                      <Text className="text-[11px] text-zinc-400">{formatShortAgo(booking.startsAt)}</Text>
+                      {booking.signalDeliveryStatus === "sent" && (
+                        <Icon name="Check" size={13} color="#4ADE80" />
+                      )}
+                    </View>
+                  );
+                })}
+              </View>
+            )}
 
             {/* The chooser. Locked rungs are shown rather than hidden — seeing
                 what the next tier buys is the reason to climb to it. */}

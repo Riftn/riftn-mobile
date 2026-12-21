@@ -14,7 +14,7 @@ import { Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-nati
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
 import { KitButton, PageEmpty, PageSection, PageTabs, useKitColors } from "../components/page/PageKit";
@@ -32,6 +32,8 @@ import { formatCount } from "../libs/format-count";
 import { appLocale } from "../libs/date.util";
 import { useRtlRows, RTL_ALIGN } from "../libs/rtl-rows";
 import { theme } from "../theme";
+import EarningsComparisonCard from "../components/Earnings/EarningsComparisonCard";
+import { CommandSections } from "./CommandCentreScreen";
 import { ScreenNames } from "../navigation/ScreenNames";
 import {
   EARNING_SOURCES,
@@ -51,7 +53,7 @@ import Svg, { Circle, G } from "react-native-svg";
 
 type Preset = "today" | "yesterday" | "7" | "30" | "90" | "month" | "year" | "all" | "custom";
 const PRESETS: Preset[] = ["today", "yesterday", "7", "30", "90", "month", "year", "all", "custom"];
-type Tab = "overview" | "sources" | "posts" | "transactions" | "audience";
+type Tab = "overview" | "sources" | "posts" | "transactions" | "audience" | "compare";
 const CHART_HEIGHT = 140;
 const MUTED = "#A1A1AA";
 
@@ -531,6 +533,7 @@ function Audience({ tz, enabled }: { tz: string; enabled: boolean }) {
           <AudienceWeeks data={q.data} failed={q.isError} onRetry={() => void q.refetch()} />
         )}
       </PageSection>
+      <CommandSections parts={["engagement", "stats"]} />
     </ScrollView>
   );
 }
@@ -542,7 +545,8 @@ export default function EarningsScreen() {
   const { isSignedIn } = useAuthState();
   const openSignIn = useOpenSignIn();
   const tz = useMemo(deviceTimeZone, []);
-  const [tab, setTab] = useState<Tab>("overview");
+  const route = useRoute<any>();
+  const [tab, setTab] = useState<Tab>(route.params?.initialTab ?? "overview");
   const [preset, setPreset] = useState<Preset>("30");
   const [custom, setCustom] = useState({ from: daysAgo(29), to: localDay(new Date()) });
   const [source, setSource] = useState<EarningFilter | null>(null);
@@ -590,6 +594,7 @@ export default function EarningsScreen() {
     { id: "posts" as const, label: t("earnings.tabPosts", { defaultValue: "Posts" }) },
     { id: "transactions" as const, label: t("earnings.tabTransactions", { defaultValue: "Transactions" }) },
     { id: "audience" as const, label: t("postStats.audience") },
+    { id: "compare" as const, label: t("earnings.tabCompare", { defaultValue: "Compare" }) },
   ];
   const today = localDay(new Date());
 
@@ -604,6 +609,12 @@ export default function EarningsScreen() {
     );
   } else if (tab === "audience") {
     body = <Audience tz={tz} enabled={!!isSignedIn} />;
+  } else if (tab === "compare") {
+    body = (
+      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: 4 }} showsVerticalScrollIndicator={false}>
+        <EarningsComparisonCard />
+      </ScrollView>
+    );
   } else {
     body = (
       <ScrollView

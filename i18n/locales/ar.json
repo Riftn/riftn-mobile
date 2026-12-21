@@ -1,4 +1,5 @@
 {
+  "postActivity": {"reposted": "أعاد نشر هذا", "reported": "أبلغ أحدهم عن هذا المنشور", "leftLikes": "ترك {{amount}} إعجاب", "liked": "أعجبه هذا", "reactedWeighted": "تفاعل بـ {{emoji}} ×{{amount}}", "reacted": "تفاعل بـ {{emoji}}"},
   "fractionHistory": {
     "button": "السجل",
     "title": "سجل الملكية",
@@ -838,7 +839,7 @@
     "privateReply": "أرسل ردًا خاصًا…",
     "replySent": "تم إرسال الرد",
     "sendPrivateReply": "إرسال رد خاص",
-    "play": {"joinStage": "انضم إلى المسرح", "joinLive": "انضم إلى البث", "joinGame": "انضم إلى اللعبة", "watchReplay": "شاهد الإعادة", "goToPost": "اذهب إلى المنشور", "goToEvent": "اذهب إلى الفعالية", "collect": "اقتنِ", "openStage": "افتح المسرح", "hideStage": "إخفاء المسرح", "hideGame": "إخفاء اللعبة", "hideReplay": "إخفاء الإعادة", "hideMint": "إخفاء السك", "hideEvent": "إخفاء الفعالية", "hidePost": "إخفاء المنشور"},
+    "play": {"joinStage": "انضم إلى المسرح", "joinLive": "انضم إلى البث", "joinGame": "انضم إلى اللعبة", "watchReplay": "شاهد الإعادة", "goToPost": "اذهب إلى المنشور", "goToEvent": "اذهب إلى الفعالية", "collect": "اقتنِ", "openStage": "افتح المسرح", "hideStage": "إخفاء المسرح", "hideGame": "إخفاء اللعبة", "hideReplay": "إخفاء الإعادة", "hideMint": "إخفاء السك", "hideEvent": "إخفاء الفعالية", "hidePost": "إخفاء المنشور", "live": "مباشر", "story": "قصة", "swipeJoin": "اسحب لأعلى للانضمام", "swipeWatch": "اسحب لأعلى لمتابعة المشاهدة", "swipeOpen": "اسحب لأعلى للفتح", "liveNow": "مباشر الآن", "lobbyPlayers": "{{players}} من {{max}} لاعبين · تبدأ عند الاكتمال", "startsIn": "تبدأ خلال", "reminded": "{{n}} طلبوا التذكير", "going": "{{n}} سيحضرون", "collectPrice": "اقتنِ · {{price}}", "imGoing": "سأحضر", "youreGoing": "ستحضر", "muteCreator": "كتم صانع المحتوى", "blockCreator": "حظر صانع المحتوى", "hidden": "أُخفي من شريط النشاط", "remindMe": "ذكّرني", "reminderSet": "تم ضبط التذكير"},
     "activity": {
       "creatorBlocked": "تم حظر المنشئ",
       "creatorMuted": "تم كتم المنشئ",
@@ -8790,6 +8791,7 @@
     "tabSources": "المصادر",
     "tabPosts": "المنشورات",
     "tabTransactions": "المعاملات",
+    "tabCompare": "مقارنة",
     "signIn": "سجّل الدخول لرؤية أرباحك",
     "from": "من",
     "to": "إلى",
@@ -20407,7 +20409,8 @@
   },
   "profileImage": {
     "change": "تغيير",
-    "view": "عرض الصورة"
+    "view": "عرض الصورة",
+    "viewMoment": "عرض اللحظة"
   },
   "resetWallet": {
     "needsLogin": "سجّل الدخول أولًا ببريد هذا الحساب أو هاتفه أو Google، ثم حاول مجددًا.",

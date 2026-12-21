@@ -153,3 +153,32 @@ it("holds app-wide work through overlapping panels without changing feed tap cap
   offStart();
   offStop();
 });
+
+describe('feedTooFastToTap', () => {
+  const sa = require('../../libs/scrollActivity');
+  beforeEach(() => sa.__resetScrollActivityForTests());
+
+  it('lets a tap through once the feed has slowed to a crawl', () => {
+    let speed = 1200;
+    sa.registerFeedSpeedProbe(() => speed);
+    sa.setFeedScrolling(true);
+    expect(sa.feedTooFastToTap()).toBe(true);
+    speed = 120;
+    // Still "scrolling" until the list reports the glide over, but slow enough.
+    expect(sa.isFeedScrolling()).toBe(true);
+    expect(sa.feedTooFastToTap()).toBe(false);
+  });
+
+  it('still reads a tap that just stopped a fast feed as a stop', () => {
+    sa.registerFeedSpeedProbe(() => 0);
+    sa.noteFeedStopped(900);
+    expect(sa.feedTooFastToTap()).toBe(true);
+    expect(sa.feedTooFastToTap(Date.now() + 1000)).toBe(false);
+  });
+
+  it('falls back to the glide state where no list can tell its speed', () => {
+    expect(sa.feedTooFastToTap()).toBe(false);
+    sa.setFeedScrolling(true);
+    expect(sa.feedTooFastToTap()).toBe(true);
+  });
+});
