@@ -16970,6 +16970,17 @@
     "openToUnlock": "Open to unlock"
   },
   "copy": {
+    "923ae97019ab": "Paste a post link or post number",
+    "85a0861a7075": "We couldn't find that post",
+    "75f65d2210fe": "That post isn't minted as an NFT yet",
+    "bc407a9def6b": "Coin balance",
+    "adf7c90284e3": "Holders of an NFT",
+    "6abe6e978b53": "Only people who hold this NFT, or enough of its fractions, can see this. It's checked every time, so selling or sending it removes access.",
+    "c949271b11e4": "NFT post link or number",
+    "99f5118fdeef": "Looking it up…",
+    "4b5b3ec4552e": "Fractions needed",
+    "1cc4d68c38ef": "View the NFT",
+    "d936cc7bbca7": "You don't hold this NFT yet. Get it, or enough of its fractions, to unlock this.",
     "c48cabf53e9c": "this creator",
     "removeTickerCard": "Remove ticker card",
     "0f8fed0dc99b": "Video only",

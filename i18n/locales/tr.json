@@ -17132,6 +17132,17 @@
     "update": "Şimdi güncelle"
   },
   "copy": {
+    "923ae97019ab": "Bir gönderi bağlantısı veya numarası yapıştır",
+    "85a0861a7075": "O gönderiyi bulamadık",
+    "75f65d2210fe": "Bu gönderi henüz NFT olarak basılmadı",
+    "bc407a9def6b": "Coin bakiyesi",
+    "adf7c90284e3": "Bir NFT'nin sahipleri",
+    "6abe6e978b53": "Bunu yalnızca bu NFT'ye veya yeterli parçasına sahip olanlar görebilir. Her seferinde kontrol edilir, satmak ya da göndermek erişimi kaldırır.",
+    "c949271b11e4": "NFT gönderi bağlantısı veya numarası",
+    "99f5118fdeef": "Aranıyor…",
+    "4b5b3ec4552e": "Gereken parça sayısı",
+    "1cc4d68c38ef": "NFT'yi gör",
+    "d936cc7bbca7": "Bu NFT henüz sende değil. Açmak için onu veya yeterli parçasını edin.",
     "c48cabf53e9c": "bu içerik üreticisi",
     "removeTickerCard": "Sembol kartını kaldır",
     "0f8fed0dc99b": "Sadece video",
