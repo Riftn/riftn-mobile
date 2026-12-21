@@ -100,7 +100,9 @@ it('opens LIVE from Home with the room playing under discovery and keeps the fir
   expect(live).toContain('disabled={query.isFetching}');
   expect(read('components/Upload/ScheduleSheet.tsx')).toContain('compact={kind === "live"}');
   expect(read('components/Upload/TimeWheel.tsx')).toContain('if (moving.current) settle(');
-  expect(live).not.toContain('ScreenNames.LiveViewer');
+  // Live rooms play inline; only a finished replay from Recent streams opens the full viewer.
+  expect(live.split('ScreenNames.LiveViewer').length - 1).toBe(1);
+  expect(live).toContain('const openReplay = (r: Replay) => navigation.navigate(ScreenNames.LiveViewer');
   expect(home).toContain('onClose={leaveInlineRoom}');
   const player = read('components/VideoPlayer/LiveStreamPlayer.tsx');
   expect(player).toContain('if (embedded) return Gesture.Race(tap)');

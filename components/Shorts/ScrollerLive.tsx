@@ -1,6 +1,12 @@
 import { useHomePostFilter } from '../../hooks/useHomePostFilter';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Animated, BackHandler, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Animated, BackHandler, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { GestureDetector } from "react-native-gesture-handler";
+import { useHorizontalScrollGuard } from "../../context/PagerGestureContext";
+import { isStreamLive, sortLiveThenReplays } from "../../libs/live-status";
+import { liveThumbnailFor } from "../../libs/live-ingest";
+import { buildCdnPath } from "../../libs/misc";
 import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
@@ -15,12 +21,40 @@ import { getAvatarUrl } from "../../libs/misc";
 import { useFeedPlaybackAllowed } from "../../libs/visualActivity";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { TAB_BAR_PILL_HEIGHT } from "../../navigation/tabBarLayout";
+import Reanimated, { Easing, FadeIn, FadeInDown } from "react-native-reanimated";
 import Avatar from "../common/Avatar";
+import LiveRipple from "../common/LiveRipple";
 import LiveLoadingPoster from "../LiveViewer/LiveLoadingPoster";
 import Icon from "../ui/Icon";
 
 type Room = { streamId: string; tokenId?: number; poster?: string };
+// Empty screen arrives in three quick steps: picture, line, buttons.
+const enter = (delay: number) => FadeInDown.duration(280).delay(delay).easing(Easing.bezier(0.25, 0.8, 0.25, 1)).withInitialValues({ opacity: 0, transform: [{ translateY: 10 }] });
 const RoomList = Animated.FlatList as unknown as typeof FlatList;
+
+type Replay = { id: string; tokenId?: number; title: string; name: string; thumb?: string };
+
+/** Ended public broadcasts with a ready recording, newest first. */
+function recentReplays(rows: any[], blocked: (address?: string) => boolean): Replay[] {
+  return sortLiveThenReplays(rows.filter(Boolean)).filter(row => !isStreamLive(row) &&
+    row.recording?.status === "ready" && !!row.recording?.url &&
+    !blocked(row.address) && !blocked(row.account?.address) &&
+    !row.isPPV && !row.isLockContent && !row.isPrivate && !row.isUnlisted && !row.plansDetails?.length &&
+    (!row.visibility || row.visibility === "public"))
+    .slice(0, 10).map((row, i) => {
+      const account = row.account || row.streamer;
+      const raw: string | undefined = row.thumbnail || row.thumbnailUrl;
+      const thumb = raw ? (raw.startsWith("http") ? raw : buildCdnPath(raw) ?? undefined) : liveThumbnailFor(row) ?? undefined;
+      return { id: String(row._id || row.streamId || i), tokenId: row.tokenId, title: row.title || "",
+        name: account?.displayName || account?.username || "", thumb };
+    });
+}
+
+/** A sideways row inside the pager: its drags scroll the row, not the pages. */
+function GuardedRow({ children }: { children: React.ReactElement }) {
+  const guard = useHorizontalScrollGuard();
+  return guard ? <GestureDetector gesture={guard}>{children}</GestureDetector> : children;
+}
 
 export function ScrollerRoom({ room, active, height, preview, onClose }: {
   room: Room; active: boolean; height: number; preview?: boolean; onClose: () => void;
@@ -57,6 +91,11 @@ export default function ScrollerLive({ active, onClose }: { active: boolean; onC
   const blockedVersion = useBlockedAuthorsVersion();
   const publicPost = useHomePostFilter();
   const rooms = useMemo(() => swipeRooms(liveStreamRows(query.data).filter(publicPost), isAuthorBlocked), [query.data, blockedVersion, publicPost]);
+  const replays = useMemo(() => rooms.length ? [] : recentReplays(liveStreamRows(query.data).filter(publicPost), isAuthorBlocked),
+    [rooms.length, query.data, blockedVersion, publicPost]);
+  const openReplay = (r: Replay) => navigation.navigate(ScreenNames.LiveViewer, {
+    streamId: r.id, isLive: false, ...(r.tokenId != null ? { tokenId: r.tokenId } : {}), ...(r.thumb ? { poster: r.thumb } : {}),
+  });
   const list = useRef<FlatList<Room>>(null);
   const intro = Math.min(height / 2, rooms.length ? 112 : 44);
   const openSetup = () => requireAuth(() => navigation.navigate(ScreenNames.Upload, { live: true }));
@@ -140,16 +179,18 @@ export default function ScrollerLive({ active, onClose }: { active: boolean; onC
           </View>
         }
         ListEmptyComponent={<View style={[s.center, { minHeight: height - intro }]}>
-          {height - intro >= 340 && <View style={s.orbit}>
-            <View style={s.ring}>
-              <Avatar uri={avatar ? getAvatarUrl(avatar, 240) : undefined} size={76} radius={38} name={user?.username} />
-            </View>
-          </View>}
-          <View style={s.status}>
+          {height - intro >= 340 && <Reanimated.View entering={enter(0)} style={s.orbit}>
+            <LiveRipple size={96} radius={48}>
+              <View style={s.ring}>
+                <Avatar uri={avatar ? getAvatarUrl(avatar, 240) : undefined} size={76} radius={38} name={user?.username} />
+              </View>
+            </LiveRipple>
+          </Reanimated.View>}
+          <Reanimated.View entering={enter(60)} style={s.status}>
             {query.isPending ? <ActivityIndicator color="#fff" /> :
-              <Text accessibilityRole="header" style={s.empty}>{query.isError ? t("common.retry") : t("live.noLiveStreams")}</Text>}
-          </View>
-          <View style={s.actions}>
+              <Reanimated.Text entering={FadeIn.duration(200)} accessibilityRole="header" style={s.empty}>{query.isError ? t("common.retry") : t("live.noLiveStreams")}</Reanimated.Text>}
+          </Reanimated.View>
+          <Reanimated.View entering={enter(120)} style={s.actions}>
             <Pressable accessibilityRole="button" accessibilityLabel={t("upload.goLive")} onPress={openSetup}
               style={({ pressed }) => [s.start, pressed && { opacity: 0.75 }]}>
               <Icon name="Video" size={20} color="#fff" />
@@ -159,7 +200,25 @@ export default function ScrollerLive({ active, onClose }: { active: boolean; onC
               disabled={query.isFetching} onPress={() => void query.refetch()} style={s.refresh}>
               {query.isFetching && !query.isPending ? <ActivityIndicator color="#fff" /> : <Icon name="RefreshCw" size={19} color="#fff" />}
             </Pressable>
-          </View>
+          </Reanimated.View>
+          {replays.length > 0 && <Reanimated.View entering={enter(180)} style={s.recent}>
+            <Text accessibilityRole="header" style={s.recentTitle}>{t("live.progress.recentTitle")}</Text>
+            <GuardedRow>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.recentRow}>
+                {replays.map(r => (
+                  <Pressable key={r.id} accessibilityRole="button" accessibilityLabel={r.title || r.name} onPress={() => openReplay(r)}
+                    style={({ pressed }) => [s.card, pressed && { opacity: 0.85 }]}>
+                    <View style={s.thumb}>
+                      {!!r.thumb && <Image source={{ uri: r.thumb }} style={StyleSheet.absoluteFill} contentFit="cover" transition={160} />}
+                      <View style={s.replayTag}><Icon name="Play" size={12} color="#fff" /></View>
+                    </View>
+                    <Text numberOfLines={1} style={s.cardTitle}>{r.title || r.name}</Text>
+                    {!!r.name && !!r.title && <Text numberOfLines={1} style={s.cardName}>{r.name}</Text>}
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </GuardedRow>
+          </Reanimated.View>}
         </View>}
         renderItem={({ item, index: i }) => (
           <View style={{ height, overflow: "hidden" }}>
@@ -176,7 +235,15 @@ export default function ScrollerLive({ active, onClose }: { active: boolean; onC
 
 const s = StyleSheet.create({
   root: { flex: 1, marginBottom: TAB_BAR_PILL_HEIGHT, backgroundColor: "#000" },
-  center: { alignItems: "center", justifyContent: "center", paddingHorizontal: 20, paddingVertical: 16, gap: 18 },
+  center: { alignItems: "center", justifyContent: "center", paddingHorizontal: 20, paddingVertical: 16, gap: 16 },
+  recent: { alignSelf: "stretch", marginHorizontal: -20, marginTop: 12, gap: 8 },
+  recentTitle: { color: "#fff", fontSize: 14, fontWeight: "700", paddingHorizontal: 12 },
+  recentRow: { paddingHorizontal: 12, gap: 8 },
+  card: { width: 132 },
+  thumb: { width: 132, height: 176, borderRadius: 10, overflow: "hidden", backgroundColor: "#18181c", justifyContent: "flex-end", padding: 6 },
+  replayTag: { width: 24, height: 24, borderRadius: 12, backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center" },
+  cardTitle: { color: "#fff", fontSize: 13, fontWeight: "600", marginTop: 6 },
+  cardName: { color: "rgba(255,255,255,0.64)", fontSize: 12, marginTop: 2 },
   orbit: { width: 140, height: 140, borderRadius: 70, borderWidth: 1, borderColor: "#481127", backgroundColor: "#120509", alignItems: "center", justifyContent: "center" },
   ring: { padding: 8, borderRadius: 48, borderWidth: 2, borderColor: "#fa215f", backgroundColor: "#000" },
   status: { minHeight: 28, justifyContent: "center" },

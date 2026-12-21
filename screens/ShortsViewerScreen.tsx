@@ -1837,13 +1837,16 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
     setShowComments(true);
   }, []);
 
+  const [subtitleControls, setSubtitleControls] = useState<CaptionControls | null>(null);
+
   // The drawer uses the same handlers (and spending rules) as the visible rail.
   React.useImperativeHandle(scrollerActions, () => ({
     like: handleLike,
     comment: handleComment,
     share: () => setShowShareSheet(true),
     tip: showPurchaseOffer || TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE ? handleTip : undefined,
-  }), [handleLike, handleComment, handleTip, showPurchaseOffer]);
+    subtitles: subtitleControls ? () => subtitleControls.openLanguages() : undefined,
+  }), [handleLike, handleComment, handleTip, showPurchaseOffer, subtitleControls]);
 
   const routeName = useRoute().name;
   const handleUserPress = useCallback(() => {
@@ -2770,11 +2773,13 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
   // Keep the rail separate so the empty space above a short caption still
   // takes normal media taps and vertical swipes.
   const hasPlaybackRow = !!videoUrl && !noVideo;
+  // Scroller's home feed has no button row under the timeline (owner pick): speed, sound,
+  // subtitles and picture in picture are in its ⋯ menu. Subtitles still run.
+  const playbackButtons = hasPlaybackRow && !onFeedMenu;
   // The root safe area or Home's pager already clears navigation.
   const playbackInset = 0;
-  const scrubBottom = hasPlaybackRow ? playbackInset + 44 : onFeedMenu ? 0 : EDGE + (toolsVisible ? TOOLS_HEIGHT : 0);
+  const scrubBottom = playbackButtons ? playbackInset + 44 : onFeedMenu ? 0 : EDGE + (toolsVisible ? TOOLS_HEIGHT : 0);
   const stackBottom = scrubBottom + (videoUrl ? SCRUB_HEIGHT : onFeedMenu ? 14 : 12);
-  const [subtitleControls, setSubtitleControls] = useState<CaptionControls | null>(null);
   const [adjusting, setAdjusting] = useState(false);
   const speaker = useFeedVolumeResponder({
     onTap: onToggleSound,
@@ -3230,7 +3235,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
             bottom={SCRUB_HEIGHT / 2 + 24}
             timeOnly
           />
-          {!hasPlaybackRow && videoUrl && !scrubbing && <ShortsTimeLabel progress={progress} getDuration={getClipDuration} />}
+          {!playbackButtons && videoUrl && !scrubbing && <ShortsTimeLabel progress={progress} getDuration={getClipDuration} />}
         </View>
       </Animated.View>
       {hasPlaybackRow && isActive && ownsVideo && Number(tokenId) > 0 && !pipPlayer && (
@@ -3250,7 +3255,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
         // A button pressed while faded also brings the rest of the chrome back.
         onTouchStart={autoHidden ? () => setAutoHidden(false) : undefined}
       >
-        {hasPlaybackRow && isActive && (
+        {playbackButtons && isActive && (
           <View testID="shorts-playback" className="dark-surface"
             onTouchStart={() => restartAutoHide.current?.()}
             style={[styles.playbackRow, { bottom: playbackInset }]}
@@ -5084,6 +5089,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
             muted: isMuted || volume === 0,
             onToggleMute: toggleSound,
             onPictureInPicture: () => { activeVideoRef.current?.startPictureInPicture().catch(() => {}); },
+            onSubtitles: home && scrollerActions.current?.subtitles ? () => scrollerActions.current?.subtitles?.() : undefined,
             onFullscreen: home || activeWide ? () => setFullscreenTick((n) => n + 1) : undefined,
           } : undefined}
           creatorDisplayName={activeDisplayName}

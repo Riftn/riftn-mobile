@@ -40,17 +40,17 @@ export function actionMatcher(query: string, person: string, period: LogPeriod, 
 }
 
 const labels = {
-  en: ['Action, wallet or YYYY-MM-DD', 'Any date', 'Today', 'Last 7 days', 'Clear filters', 'Filter by this person', 'Matching recent actions'],
-  es: ['Acción, cartera o AAAA-MM-DD', 'Cualquier fecha', 'Hoy', 'Últimos 7 días', 'Borrar filtros', 'Filtrar por esta persona', 'Acciones recientes coincidentes'],
-  fr: ['Action, portefeuille ou AAAA-MM-JJ', 'Toutes dates', 'Aujourd’hui', '7 derniers jours', 'Effacer les filtres', 'Filtrer par cette personne', 'Résultats parmi les actions récentes'],
-  nl: ['Actie, wallet of JJJJ-MM-DD', 'Alle datums', 'Vandaag', 'Afgelopen 7 dagen', 'Filters wissen', 'Filter op deze persoon', 'Gevonden recente acties'],
-  tr: ['İşlem, cüzdan veya YYYY-AA-GG', 'Tüm tarihler', 'Bugün', 'Son 7 gün', 'Filtreleri temizle', 'Bu kişiye göre filtrele', 'Eşleşen son işlemler'],
-  ar: ['إجراء أو محفظة أو YYYY-MM-DD', 'كل التواريخ', 'اليوم', 'آخر 7 أيام', 'مسح الفلاتر', 'تصفية حسب هذا الشخص', 'الإجراءات الأخيرة المطابقة'],
+  en: ['Action, wallet or YYYY-MM-DD', 'Any date', 'Today', 'Last 7 days', 'Clear filters', 'Filter by this person', 'Matching recent actions', 'Load older actions'],
+  es: ['Acción, cartera o AAAA-MM-DD', 'Cualquier fecha', 'Hoy', 'Últimos 7 días', 'Borrar filtros', 'Filtrar por esta persona', 'Acciones recientes coincidentes', 'Cargar acciones anteriores'],
+  fr: ['Action, portefeuille ou AAAA-MM-JJ', 'Toutes dates', 'Aujourd’hui', '7 derniers jours', 'Effacer les filtres', 'Filtrer par cette personne', 'Résultats parmi les actions récentes', 'Charger les actions plus anciennes'],
+  nl: ['Actie, wallet of JJJJ-MM-DD', 'Alle datums', 'Vandaag', 'Afgelopen 7 dagen', 'Filters wissen', 'Filter op deze persoon', 'Gevonden recente acties', 'Oudere acties laden'],
+  tr: ['İşlem, cüzdan veya YYYY-AA-GG', 'Tüm tarihler', 'Bugün', 'Son 7 gün', 'Filtreleri temizle', 'Bu kişiye göre filtrele', 'Eşleşen son işlemler', 'Daha eski işlemleri yükle'],
+  ar: ['إجراء أو محفظة أو YYYY-MM-DD', 'كل التواريخ', 'اليوم', 'آخر 7 أيام', 'مسح الفلاتر', 'تصفية حسب هذا الشخص', 'الإجراءات الأخيرة المطابقة', 'تحميل الإجراءات الأقدم'],
 } as const;
 
 export function logLabels(language = 'en') {
   const code = language.toLowerCase().slice(0, 2);
-  const [search, all, today, week, clear, byPerson, matches] =
+  const [search, all, today, week, clear, byPerson, matches, older] =
     Object.prototype.hasOwnProperty.call(labels, code) ? labels[code as keyof typeof labels] : labels.en;
-  return { search, all, today, week, clear, byPerson, matches };
+  return { search, all, today, week, clear, byPerson, matches, older };
 }

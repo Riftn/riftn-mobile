@@ -69,6 +69,7 @@ import {
   makePalette,
   type ExtraStyle,
 } from "./visualizer-extra";
+import type { VinylScratchState } from "./useVinylScratch";
 
 /**
  * Skia, only on binaries that ship it. Updates reach older APKs and iOS builds
@@ -1649,7 +1650,8 @@ const ExtraVisualizer: React.FC<{
   position: SharedValue<number>;
   height: number;
   onLayout?: (e: LayoutChangeEvent) => void;
-}> = memo(({ style, seed, isPlaying, hue, position, height, onLayout }) => {
+  scratch?: React.RefObject<VinylScratchState>;
+}> = memo(({ style, seed, isPlaying, hue, position, height, onLayout, scratch }) => {
   const { theme } = useAppTheme();
   const { width, handleLayout } = useBandWidth(onLayout);
   const [picture, setPicture] = useState<SkPicture | null>(null);
@@ -1671,6 +1673,12 @@ const ExtraVisualizer: React.FC<{
       if (isPlaying) listener.fromSynth(t, progress, peaks);
       else listener.hold(t, progress, peaks);
       if (!skia) return;
+      const held = scratch?.current;
+      if (held) {
+        const S = stateRef.current as { r?: number; held?: boolean };
+        S.held = held.held;
+        if (held.turn) { S.r = (S.r || 0) + held.turn; held.turn = 0; }
+      }
       setPicture(
         skia.createPicture(
           (canvas) => drawExtra(style, new skia.SkiaCtx2D(canvas), width, height, listener.frame, palette, stateRef.current),
@@ -1698,7 +1706,7 @@ const ExtraVisualizer: React.FC<{
       alive = false;
       cancelAnimationFrame(raf);
     };
-  }, [isPlaying, width, height, style, hue, theme, peaks, position]);
+  }, [isPlaying, width, height, style, hue, theme, peaks, position, scratch]);
 
   return (
     <View style={{ height, width: "100%" }} onLayout={handleLayout} pointerEvents="none">
@@ -1724,6 +1732,8 @@ export interface AudioVisualizerProps {
   /** Overrides the band height so fullscreen renders the same style big. */
   height?: number;
   onLayout?: (e: LayoutChangeEvent) => void;
+  /** Vinyl only: a finger turning the record (useVinylScratch). */
+  scratch?: React.RefObject<VinylScratchState>;
 }
 
 const LiquidChromeFallback: React.FC<BandProps> = memo(({ isPlaying, hue, height, onLayout }) => {
@@ -1764,7 +1774,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = memo((props) => {
   if (!skia && props.style === 'liquid') return <LiquidChromeFallback {...band} />;
 
   if (isExtraStyle(style)) {
-    return <ExtraVisualizer style={style} seed={seed} isPlaying={isPlaying} hue={hue} position={position} height={height} onLayout={onLayout} />;
+    return <ExtraVisualizer style={style} seed={seed} isPlaying={isPlaying} hue={hue} position={position} height={height} onLayout={onLayout} scratch={style === "vinyl" ? props.scratch : undefined} />;
   }
 
   switch (style) {

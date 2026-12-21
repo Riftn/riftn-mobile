@@ -270,7 +270,7 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
   );
   const canView = abilities.can("restrict_members");
 
-  const { data, isLoading } = useCommunityAdminLogQuery(community.id, canView);
+  const { data, isLoading, hasOlder, loadingOlder, loadOlder } = useCommunityAdminLogQuery(community.id, canView);
 
   const onPerson = useCallback((address: string) => {
     setPerson(address);
@@ -397,6 +397,11 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
                   value: remaining,
                 })}
               </Text>
+            </TouchableOpacity>
+          )}
+          {remaining <= 0 && hasOlder && (
+            <TouchableOpacity style={styles.showMore} disabled={loadingOlder} onPress={() => void loadOlder()}>
+              {loadingOlder ? <ActivityIndicator size="small" /> : <Text style={styles.showMoreText}>{copy.older}</Text>}
             </TouchableOpacity>
           )}
         </View>

@@ -11,10 +11,11 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * one account's result must not be served to the next.
  */
 import { useCallback, useMemo, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useUser } from "../context/AuthContext";
 import { getAccountSummaries, type AccountSummary } from "../services/user.service";
 import {
+  ADMIN_LOG_PAGE,
   approveMember,
   banMember,
   createCommunityInvite,
@@ -158,12 +159,23 @@ export function useCommunityInvitesQuery(communityId: string | undefined, enable
 
 export function useCommunityAdminLogQuery(communityId: string | undefined, enabled: boolean) {
   const wallet = useWalletAddress();
-  return useQuery<CommunityAdminLogEntry[]>({
+  const query = useInfiniteQuery({
     queryKey: ["community-admin-log", communityId, wallet],
-    queryFn: () => getCommunityAdminLog(communityId as string, wallet as string),
+    initialPageParam: null as { at: string; id: string } | null,
+    queryFn: ({ pageParam }) => getCommunityAdminLog(communityId as string, wallet as string, pageParam),
+    getNextPageParam: (last: CommunityAdminLogEntry[]) => last.length < ADMIN_LOG_PAGE ? null
+      : { at: last[last.length - 1].created_at, id: last[last.length - 1].id },
     enabled: !!communityId && !!wallet && enabled,
     staleTime: 15_000,
   });
+  const data = useMemo(() => query.data?.pages.flat(), [query.data]);
+  return {
+    data,
+    isLoading: query.isLoading,
+    hasOlder: !!query.hasNextPage,
+    loadingOlder: query.isFetchingNextPage,
+    loadOlder: query.fetchNextPage,
+  };
 }
 
 // ─── Actions ─────────────────────────────────────────────────────────────────

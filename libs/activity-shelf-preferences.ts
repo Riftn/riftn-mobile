@@ -2,7 +2,8 @@ import { useSyncExternalStore } from "react";
 import { storage } from "./storage";
 
 const KEY = "activity-shelf-preferences";
-type Preferences = { hidden: boolean; statusesHidden: boolean; dismissed: string[] };
+/** `expanded`: keep full pills however busy the row gets (this device only). */
+type Preferences = { hidden: boolean; statusesHidden: boolean; expanded: boolean; dismissed: string[] };
 
 function readPreferences(): Preferences {
   try {
@@ -10,10 +11,11 @@ function readPreferences(): Preferences {
     return {
       hidden: saved?.hidden === true,
       statusesHidden: saved?.statusesHidden === true,
+      expanded: saved?.expanded === true,
       dismissed: Array.isArray(saved?.dismissed) ? saved.dismissed.filter((id: unknown) => typeof id === "string") : [],
     };
   } catch {
-    return { hidden: false, statusesHidden: false, dismissed: [] };
+    return { hidden: false, statusesHidden: false, expanded: false, dismissed: [] };
   }
 }
 
@@ -45,4 +47,8 @@ export function setActivityItemsHidden(ids: string[], hidden: boolean) {
   const dismissed = preferences.dismissed.filter(id => !ids.includes(id));
   if (hidden) dismissed.push(...ids);
   save({ ...preferences, dismissed: dismissed.slice(-256) });
+}
+
+export function setActivityExpanded(expanded: boolean) {
+  save({ ...preferences, expanded });
 }

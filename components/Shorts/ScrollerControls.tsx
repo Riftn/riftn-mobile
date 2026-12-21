@@ -10,6 +10,8 @@ export interface ScrollerActions {
   comment: () => void;
   share: () => void;
   tip?: () => void;
+  /** Opens the subtitle languages for the Short on screen. */
+  subtitles?: () => void;
 }
 
 interface TabsProps {

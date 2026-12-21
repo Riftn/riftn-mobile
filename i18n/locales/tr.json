@@ -1702,6 +1702,8 @@
       "join": "Katıl",
       "liveHidden": "Canlı yayın gizlendi",
       "options": "Etkinlik seçenekleri",
+      "expand": "Etkinlik bilgisini genişlet",
+      "compact": "Etkinlik bilgisini daralt",
       "replay": "Tekrar",
       "showBar": "Etkinlik çubuğunu göster",
       "storyHidden": "An gizlendi",
