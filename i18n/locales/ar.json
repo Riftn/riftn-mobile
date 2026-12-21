@@ -8473,6 +8473,8 @@
     }
   },
   "reactionInfo": {
+    "hidePreview": "إخفاء المعاينة",
+    "previewLikes": "معاينة إعجابات أصحاب الشارات الكبيرة",
     "title": "ردود الفعل",
     "privateTitle": "ردود الفعل خاصة",
     "privateDescription": "يمكن لمؤلف المقالة فقط عرض هذه القائمة.",

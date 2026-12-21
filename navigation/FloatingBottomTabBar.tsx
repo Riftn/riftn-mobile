@@ -1178,7 +1178,11 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
                   }}>
                   {create ? (
                     <KeepDarkScope>
-                      <View style={[styles.mediaCreate, scroller && { width: 43, height: 30, borderRadius: 9, backgroundColor: colors.accent }]}>
+                      <View style={[
+                        styles.mediaCreate,
+                        scroller && { width: 43, height: 30, borderRadius: 9, backgroundColor: colors.accent },
+                        scroller && isLight && { borderWidth: 1, borderColor: "rgba(11, 11, 13, 0.12)" },
+                      ]}>
                         <Icon name="Plus" size={26} color={scroller ? "#000" : "#fff"} />
                       </View>
                     </KeepDarkScope>

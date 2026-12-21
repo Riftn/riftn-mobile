@@ -8450,6 +8450,8 @@
     }
   },
   "reactionInfo": {
+    "hidePreview": "Masquer l’aperçu",
+    "previewLikes": "Aperçu des mentions J’aime des titulaires de grands badges",
     "title": "Réactions",
     "privateTitle": "Les réactions sont privées",
     "privateDescription": "Seul l'auteur de l'article peut voir cette liste.",
