@@ -38,7 +38,7 @@ export default function PillTabs<T extends string>({
   const immersive = theme === "immersive" && !skin;
   const on = skin ? skin.tabIconActive : immersive && isLight ? "#161618" : "#FFFFFF";
   const off = skin ? skin.tabIcon : immersive ? (isLight ? "#404040" : "#D4D4D4") : "#808089";
-  const iconOnly = tabs.every((tab) => tab.icon != null);
+  const iconOnly = !immersive && tabs.every((tab) => tab.icon != null);
 
   const boxes = useRef(new Map<string, Box>());
   const [ready, setReady] = useState(false);

@@ -688,7 +688,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
   // and tap zones were sized for the launch orientation.
   const { t } = useCopy();
   const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useWindowDimensions();
-  const immersivePhone = appTheme.theme === "immersive" && !onFeedMenu && !noVideo && SCREEN_WIDTH < 640;
+  const immersivePhone = appTheme.theme === "immersive" && item.postType !== "short" && !onFeedMenu && !noVideo && SCREEN_WIDTH < 640;
   const navigation = useNavigation<any>();
   // A still slide or lock card links on to the post page. Hand it this slide's
   // post to paint at once and start its fetch now, like a feed card does,
@@ -2623,7 +2623,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
    */
   useEffect(() => {
     if (
-      scroller || !isActive ||
+      appTheme.theme === "immersive" || scroller || !isActive ||
       !isPlaying ||
       autoHidden ||
       overlaysHidden ||
@@ -2647,7 +2647,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
       clearTimeout(timer);
     };
   }, [
-    scroller, toolsVisible, isActive, isPlaying, autoHidden, overlaysHidden,
+    appTheme.theme, scroller, toolsVisible, isActive, isPlaying, autoHidden, overlaysHidden,
     captionExpanded, showComments, showTipModal, showShareSheet, showShareToDm,
   ]);
 
@@ -3736,7 +3736,8 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   useEffect(() => {
     if (!home?.following) setActivityOpen(false);
   }, [home?.following]);
-  const preferSide = position ? position === "side" : theme === "scroller";
+  const [immersiveSide, setImmersiveSide] = useState(true);
+  const preferSide = theme === "immersive" ? immersiveSide : position ? position === "side" : theme === "scroller";
   useEffect(() => {
     let mounted = true;
     void readShortsLayout().then(value => {
@@ -3746,6 +3747,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   }, []);
   const toggleLayout = () => {
     const next = preferSide ? "bottom" : "side";
+    if (theme === "immersive") return setImmersiveSide(!immersiveSide);
     setPosition(next);
     savedShortsLayout = next;
     savedShortsLayoutRead = true;
