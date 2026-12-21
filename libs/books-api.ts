@@ -114,6 +114,7 @@ export interface Highlight {
 export interface ChapterRead {
   book: Book;
   chapter: {
+    pencilEdition?: string;
     no: number;
     title: string;
     words: number;
@@ -162,6 +163,7 @@ type Method = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 interface CallOptions { method?: Method; body?: unknown; params?: Record<string, unknown>; timeoutMs?: number }
 
 const API_ORIGIN = (env.API_URL || 'https://api.dehub.io/api').replace(/\/+$/, '').replace(/\/api$/, '');
+export const PENCIL_PLATE = (name: string) => API_ORIGIN + '/api/books/plates/longbourn-v1/' + encodeURIComponent(name) + '.webp';
 
 const unwrap = <T,>(payload: unknown): T => {
   const env2 = payload as { result?: T } | null;

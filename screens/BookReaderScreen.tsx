@@ -11,6 +11,7 @@
  * A locked chapter arrives from the server as a preview only.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PencilReader } from "./PencilReader";
 import {
   Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View,
   type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent,
@@ -334,6 +335,7 @@ export default function BookReaderScreen() {
           <Text style={[styles.eyebrow, { color: muted }]}>{book?.title}</Text>
           <Text style={[styles.chapterTitle, { color: ink }]}>{ch?.title}</Text>
           <Text style={[styles.small, { color: muted }]}>{tx("readTime", { n: ch?.readMinutes || 1 })}</Text>
+          {ch?.pencilEdition === "longbourn-v1" && !ch.locked && !showTranslated && <PencilReader key={book?.slug + ":" + no} title={ch.title} size={prefs.size} paragraphs={paras} />}
           {translating ? <Text style={[styles.small, { color: muted, marginTop: 16 }]}>{tx("translating")}</Text> : null}
           {translated ? (
             <View style={[styles.translatedBar, { backgroundColor: c.chipBg, borderColor: c.hairline }]}>
