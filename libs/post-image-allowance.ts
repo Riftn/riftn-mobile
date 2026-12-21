@@ -30,9 +30,9 @@ export function getPostImageLimitForBadge(
     : BASE_POST_IMAGE_LIMIT;
 }
 
-/** Comics: 50 pages for any badge holder, 10 without. Matches the backend. */
+/** Comics: 50 pages for everyone, badge or not. Matches the backend. */
 export const COMIC_IMAGE_LIMIT = 50;
-export const BASE_COMIC_IMAGE_LIMIT = 10;
+export const BASE_COMIC_IMAGE_LIMIT = 50;
 
 export function getComicImageLimitForBadge(
   badgeBalance: number | string | null | undefined,

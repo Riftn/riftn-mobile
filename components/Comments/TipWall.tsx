@@ -38,16 +38,12 @@ export const GoldCoin = memo(function GoldCoin({ size = 14 }: { size?: number })
   return <Image source={require("../../assets/web-icons/dehub-coin.png")} style={{ width: size, height: size }} resizeMode="contain" />;
 });
 
-/** The amount next to a tipped comment's name: a small box, so a small corner. */
-export function TipAmountChip({ amount, symbol, minimal }: { amount: number; symbol?: string; minimal?: boolean }) {
+/** The amount next to a tipped comment's name: the coin and the figure, no box
+ * (the gold box read as a loud yellow button). */
+export function TipAmountChip({ amount, symbol }: { amount: number; symbol?: string; minimal?: boolean }) {
   const { colors } = useAppTheme();
   return (
-    <View
-      style={[
-        styles.amountChip,
-        minimal && { borderRadius: 0 },
-      ]}
-    >
+    <View style={styles.amountChip}>
       <GoldCoin size={12} />
       <Text style={[styles.amountChipText, { color: colors.foreground }]}>
         {fullAmount(amount)} {tipUnitLabel(symbol)}
@@ -66,9 +62,9 @@ interface TipWallProps {
 }
 
 /**
- * The coin rail: messages that came with a tip, biggest first, as one slim row
- * of chips above the thread. Tapping a chip lifts its comment to the top of
- * the list.
+ * The coin rail: everyone who tipped, biggest first, as one slim row of chips
+ * above the thread. Tapping a chip sent with a message lifts its comment to
+ * the top of the list; a tip without a message shows the tipper's name.
  */
 function TipWall({ postTotal, rows, openId, landedId, onToggle }: TipWallProps) {
   const { t } = useTranslation();
@@ -115,7 +111,10 @@ const TipPill = memo(function TipPill({
   const { colors, isMinimal } = useAppTheme();
   // Built here so a tap re-renders the two chips that change, not the rail.
   const rowId = Number(row.id);
-  const onPress = useCallback(() => onToggle(rowId), [onToggle, rowId]);
+  // A tip sent without a message has no comment to open: the server gives it
+  // a negative id (see the tip_wall API).
+  const silent = rowId < 0;
+  const onPress = useCallback(() => { if (!silent) onToggle(rowId); }, [onToggle, rowId, silent]);
   const top = index === 0;
   const inner = Math.max(0, radius - PAD);
   const glow = useSharedValue(landed ? 1 : 0);
@@ -157,8 +156,9 @@ const TipPill = memo(function TipPill({
       <Pressable
         onPress={onPress}
         style={styles.pillInner}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
+        disabled={silent}
+        accessibilityRole={silent ? "text" : "button"}
+        accessibilityState={silent ? undefined : { expanded: open }}
         accessibilityLabel={`${name}, ${row.tip ? `${fullAmount(Number(row.tip.amount))} ${tipUnitLabel(row.tip.symbol)}` : ""}: ${row.content || ""}`}
       >
         {hasAvatar ? (
@@ -208,13 +208,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 3,
-    paddingLeft: 3,
-    paddingRight: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-    backgroundColor: "rgba(245,197,66,0.18)",
-    borderWidth: 1,
-    borderColor: "rgba(245,197,66,0.4)",
+    opacity: 0.85,
   },
   amountChipText: { fontSize: 10, fontWeight: "700", fontVariant: ["tabular-nums"] },
 });

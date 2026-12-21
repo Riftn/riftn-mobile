@@ -106,6 +106,7 @@ export type NotificationType =
   | 'video_milestone' 
   | 'livestream_start' 
   | 'signal_flare'
+  | 'creator_post'
   | 'new_message'
   | 'video_removal'
   | 'account_warning'
@@ -880,6 +881,21 @@ export async function getFollowStatus(targetAddress: string): Promise<IsFollowin
     isFollowing: typeof payload === 'boolean' ? payload : !!payload?.isFollowing,
     isFollowRequestPending: typeof payload === 'boolean' ? false : !!payload?.isFollowRequestPending,
   };
+}
+
+/** Your bell for one creator: every post and live, lives only (default) or nothing. */
+export type CreatorBell = "all" | "live" | "off";
+
+/** null when you don't follow them. Throws when the server can't answer. */
+export async function getCreatorBell(targetAddress: string): Promise<CreatorBell | null> {
+  const res = await apiClient.get<any>(`/bell?target=${encodeURIComponent(targetAddress)}`, { isAuthRequired: true });
+  const bell = (res?.data?.result ?? res?.result ?? res)?.bell;
+  return bell === "all" || bell === "live" || bell === "off" ? bell : null;
+}
+
+export async function setCreatorBell(targetAddress: string, mode: CreatorBell): Promise<CreatorBell> {
+  const res = await apiClient.post<any>("/bell", { target: targetAddress, mode }, { isAuthRequired: true });
+  return (res?.data?.result ?? res?.result)?.bell ?? mode;
 }
 
 export async function isFollowing(targetAddress: string): Promise<IsFollowingResult> {

@@ -29,6 +29,7 @@ import { useFractionBalance } from "../../hooks/useFractionPortfolio";
 import { TOTAL_FRACTIONS, useFractionListings, useFractionWallet } from "../../hooks/useFractionMarket";
 import { useTokenPrices } from "../../hooks/useStores";
 import { WholeSaleForm } from "./WholeSaleSheet";
+import SendFractionsSheet, { type SendTarget } from "./SendFractionsSheet";
 
 export interface SellTarget {
   tokenId: string;
@@ -51,6 +52,9 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
   const [free, setFree] = useState(false);
   // "Whole post": all 1,000 fractions as one lot, fixed price or auction.
   const [whole, setWhole] = useState(false);
+  // "Send to a member": hands the same post over to the send sheet, which
+  // stays open after this sheet closes.
+  const [sending, setSending] = useState<SendTarget | null>(null);
   const { data: balance, isLoading: loadingBalance } = useFractionBalance(target?.tokenId, target?.chainId);
   const { data: listings = [] } = useFractionListings(target?.tokenId);
   const { data: prices } = useTokenPrices();
@@ -87,7 +91,8 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target?.tokenId, balance === undefined]);
 
-  if (!target) return null;
+  const sendSheet = <SendFractionsSheet target={sending} onClose={() => setSending(null)} />;
+  if (!target) return sending ? sendSheet : null;
 
   const prc = free ? 0 : parseFloat(price) || 0;
   const total = quantity * prc;
@@ -246,16 +251,37 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
           loading={busy}
           disabled={!isValid}
         />
+
+        <PrimaryButton
+          secondary
+          icon="Send"
+          label={t("fractions.giftTitle")}
+          onPress={() => {
+            const next: SendTarget = {
+              tokenId: target.tokenId,
+              chainId: target.chainId,
+              post: target.post,
+              presetQuantity: quantity > 0 ? Math.min(quantity, sellable) : undefined,
+            };
+            onClose();
+            // iOS drops a second modal shown while the first is still closing.
+            setTimeout(() => setSending(next), 350);
+          }}
+          disabled={busy}
+        />
       </>
     );
   }
 
   return (
-    <FractionSheet visible={!!target} onClose={onClose} busy={busy} title={t("fractions.sellFractions")}>
-      <Text style={styles.subtitle} numberOfLines={1}>{target.post.title?.trim() || t("fractions.postNumber", { id: target.tokenId })}</Text>
-      <FractionPostNumber title={target.post.title} tokenId={target.tokenId} />
-      {body}
-    </FractionSheet>
+    <>
+      <FractionSheet visible={!!target} onClose={onClose} busy={busy} title={t("fractions.sellFractions")}>
+        <Text style={styles.subtitle} numberOfLines={1}>{target.post.title?.trim() || t("fractions.postNumber", { id: target.tokenId })}</Text>
+        <FractionPostNumber title={target.post.title} tokenId={target.tokenId} />
+        {body}
+      </FractionSheet>
+      {sendSheet}
+    </>
   );
 };
 

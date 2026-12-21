@@ -49,6 +49,9 @@ interface ConversationContextMenuProps {
   onToggleMute?: () => void;
   archived?: boolean;
   onToggleArchive?: () => void;
+  /** This chat sits at the top of the list. */
+  pinned?: boolean;
+  onTogglePin?: () => void;
 }
 
 
@@ -106,6 +109,8 @@ const ConversationContextMenuComponent: React.FC<ConversationContextMenuProps> =
   onToggleMute,
   archived,
   onToggleArchive,
+  pinned,
+  onTogglePin,
 }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -205,6 +210,12 @@ const ConversationContextMenuComponent: React.FC<ConversationContextMenuProps> =
       )}
       {onAddToTab && (
         <ActionRow icon="folder-open-outline" label={t("chatTabs.addToTab", { defaultValue: "Add to tab" })} onPress={handleAddToTab} />
+      )}
+      {onTogglePin && (
+        <ActionRow icon="pin-outline"
+          label={pinned ? t("communities.unpin", { defaultValue: "Unpin" }) : t("communities.pin", { defaultValue: "Pin" })}
+          onPress={() => { onClose(); onTogglePin(); }}
+        />
       )}
       {onToggleArchive && (
         <ActionRow icon="archive-outline"

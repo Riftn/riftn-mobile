@@ -55,6 +55,8 @@ interface ConversationItemProps {
   markedUnread?: boolean;
   /** "Mark unread from here": the count from that message (0 = a plain dot). */
   markedUnreadCount?: number;
+  /** Pinned to the top of the Messages list. */
+  pinned?: boolean;
   /** Reactions to your messages here that you haven't seen yet. */
   reactions?: ChatReactionSummary | null;
   /** Notes up now, by author wallet: theirs shows on the preview line with a ring on the face. */
@@ -76,6 +78,7 @@ const ConversationItemComponent: React.FC<ConversationItemProps> = ({
   checked = false,
   markedUnread = false,
   markedUnreadCount = 0,
+  pinned = false,
   reactions = null,
   notesByAuthor,
   onNotePress,
@@ -328,6 +331,7 @@ const ConversationItemComponent: React.FC<ConversationItemProps> = ({
             >
               {timeStr}
             </Text>
+            {pinned && <View testID="chat-pinned" style={{ transform: [{ rotate: "45deg" }] }}><Icon name="Pin" size={13} color="#808089" /></View>}
             {markedUnread && !(unreadCount > 0) && !reactions && (markedUnreadCount > 0 ? <UnreadCountChip count={markedUnreadCount} /> : <MarkedUnreadDot />)}
             <ReactionAlertBadge reactions={reactions} rowKey={`dm:${conversation._id}`} />
             <UnreadCountChip count={unreadCount} />

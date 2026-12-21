@@ -11,6 +11,7 @@ import { supabase, fetchAgoraToken, walletScopedClient } from "../services/supab
 import { useAuth } from "../context/AuthContext";
 import { createLogger } from "../libs/logger";
 import { apiClient } from "../libs/api.client";
+import { peerTakesMyCalls, takesCallFrom } from "../services/callPrivacy";
 import { formatCallDuration } from "../libs/callDuration";
 import { visualActivity } from "../libs/visualActivity";
 import { revokeAudioFocus } from "../libs/audioFocus";
@@ -905,13 +906,22 @@ export function useCall(): UseCallReturn {
       if (!data || generationRef.current !== generation || currentCallRef.current || AppState.currentState !== "active") return;
       const age = Date.now() - new Date(data.created_at).getTime();
       if (!Number.isFinite(age) || age > 45_000) return;
+      // "Who can call me": a one-to-one ring the setting doesn't take never
+      // sounds, and the caller sees it end.
+      if (!data.group_id && !(await takesCallFrom(data.caller_address))) {
+        if (generationRef.current === generation && !currentCallRef.current) {
+          await callClient.from("call_sessions").update({ status: "ended" }).eq("id", data.id).eq("status", "ringing");
+        }
+        return;
+      }
+      if (generationRef.current !== generation || currentCallRef.current || AppState.currentState !== "active") return;
       const ringGeneration = ++generationRef.current;
       publishCall(data as CallSession);
       setIsIncoming(true); setMinimized(false);
       visualActivity.setCall(true, true);
       revokeAllFeedVideo(); revokeAudioFocus();
       // Ring before reporting delivery, without waiting for the call screen to mount.
-      startCallRingtone();
+      startCallRingtone(data.id, data.call_type === "video");
       if (!data.group_id) {
         // Tell the caller this phone has the call: their screen moves from
         // "Calling" to "Ringing". Also fetch the call credentials now, so
@@ -1004,6 +1014,9 @@ export function useCall(): UseCallReturn {
 
   const startCall = useCallback(async (recipientAddress: string, callType: "audio" | "video" = "audio") => {
     if (!userAddress || currentCallRef.current) return;
+    // "Who can call me": asked alongside placing the call, so hanging up
+    // early still works the same; a "no" ends the call before it rings.
+    const allowed = peerTakesMyCalls(recipientAddress);
     const ringStartedAt = Date.now();
     dismissCallSummary();
     const generation = ++generationRef.current;
@@ -1024,6 +1037,13 @@ export function useCall(): UseCallReturn {
       const call = data as CallSession;
       if (generationRef.current !== generation) { await markEnded(call); return; }
       publishCall(call);
+      if (!(await allowed)) {
+        if (generationRef.current !== generation) { await markEnded(call); return; }
+        toastInfo(i18n.t("settings.callsLimited", { defaultValue: "They aren't taking calls from you right now" }));
+        await endCall();
+        return;
+      }
+      if (generationRef.current !== generation) return;
       void ensureWalletSession(call.caller_address, { preferCached: true }).then(session => {
         if (!session) throw new Error("Signed call session unavailable");
         return apiClient.post("/push/call-ring", { sessionId: call.id, walletSession: session.token }, { isAuthRequired: true });

@@ -4,6 +4,8 @@
  * Space used, filter chips, folders and files, a search drawer in the header
  * and a + button for uploads and new folders. Every row has an action sheet
  * (share, rename, move, star, open, delete; restore and erase in Trash).
+ * Hold a row (or tap Select) to pick many; every delete asks first, and
+ * "Delete for good" erases it everywhere and gives the space back.
  *
  * Uploads run in libs/driveUploads, so they keep going when the person leaves
  * this screen while the app stays open.
@@ -49,6 +51,8 @@ import {
 
 type Filter = "all" | "recent" | "shared" | "starred" | "with-me" | "trash";
 type Item = { kind: "file"; file: DriveFile } | { kind: "folder"; folder: DriveFolder };
+type MoveTarget = Item | { kind: "many"; ids: string[]; folderIds: string[] };
+type DeleteAsk = { ids: string[]; folderIds: string[]; name: string | null; bytes: number; fromTrash: boolean };
 
 const icon = (name: IconName) => (ink: string) => <Icon name={name} size={15} color={ink} />;
 
@@ -95,7 +99,10 @@ function MyFilesSignedIn() {
   const [folderName, setFolderName] = useState("");
   const [actionItem, setActionItem] = useState<Item | null>(null);
   const [renameItem, setRenameItem] = useState<Item | null>(null);
-  const [moveItem, setMoveItem] = useState<Item | null>(null);
+  const [moveItem, setMoveItem] = useState<MoveTarget | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [selectMode, setSelectMode] = useState(false);
+  const [deleteAsk, setDeleteAsk] = useState<DeleteAsk | null>(null);
   const [shareTarget, setShareTarget] = useState<ShareTarget | null>(null);
   const [spaceOpen, setSpaceOpen] = useState(false);
   const [uploadsOpen, setUploadsOpen] = useState(false);
@@ -132,7 +139,10 @@ function MyFilesSignedIn() {
   const full = !!quota && quota.freeBytes <= 0;
   const path = listing?.path ?? [];
 
+  const clearSelection = useCallback(() => { setSelected(new Set()); setSelectMode(false); }, []);
+
   const go = (next: Filter, folder: string | null = null) => {
+    clearSelection();
     setFilter(next);
     setFolderId(folder);
     setListing(null);
@@ -140,12 +150,15 @@ function MyFilesSignedIn() {
   };
 
   const upLevel = useCallback(() => {
+    setSelected(new Set());
+    setSelectMode(false);
     const parent = path.length > 1 ? path[path.length - 2].id : null;
     setFolderId(parent);
     setListing(null);
     setLoading(true);
   }, [path]);
-  useBackPress(upLevel, !!folderId);
+  useBackPress(clearSelection, selectMode);
+  useBackPress(upLevel, !!folderId && !selectMode);
 
   const pickFiles = async () => {
     setAddOpen(false);
@@ -190,6 +203,56 @@ function MyFilesSignedIn() {
 
   const emptyTrash = () => act(() => driveApi.emptyTrash());
 
+  const toggle = (id: string) => {
+    setSelectMode(true);
+    setSelected((cur) => {
+      const next = new Set(cur);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  };
+
+  const askDelete = (ids: string[], folderIds: string[]) => {
+    if (!ids.length && !folderIds.length) return;
+    setActionItem(null);
+    const picked = ids.map((id) => (listing?.files ?? []).find((f) => f.id === id)).filter(Boolean) as DriveFile[];
+    const folderNames = folderIds.map((id) => (listing?.folders ?? []).find((f) => f.id === id)?.name).filter(Boolean) as string[];
+    const n = ids.length + folderIds.length;
+    setDeleteAsk({
+      ids,
+      folderIds,
+      name: n === 1 ? (picked[0]?.name || folderNames[0] || null) : null,
+      // Folder sizes are not in the listing, so only files-only deletes show the space line.
+      bytes: folderIds.length ? 0 : picked.reduce((sum, f) => sum + (f.size || 0), 0),
+      fromTrash: filter === "trash" || (picked.length === n && picked.every((f) => !!f.trashedAt)),
+    });
+  };
+  const askDeleteItem = (item: Item) => askDelete(item.kind === "file" ? [item.file.id] : [], item.kind === "folder" ? [item.folder.id] : []);
+
+  const confirmDelete = async (mode: "erase" | "trash") => {
+    const ask = deleteAsk;
+    if (!ask) return;
+    setDeleteAsk(null);
+    try {
+      await driveApi.bulk({ action: mode, ids: ask.ids, folderIds: ask.folderIds });
+      clearSelection();
+      if (mode === "erase") toastSuccess(ask.bytes ? t("myFiles.deletedToastSize", { size: formatBytes(ask.bytes) }) : t("myFiles.deletedToast"));
+      void load();
+    } catch (err) { toastError(errorText(t, err)); }
+  };
+
+  const selIds = (listing?.files ?? []).filter((f) => selected.has(f.id)).map((f) => f.id);
+  const selFolderIds = (listing?.folders ?? []).filter((f) => selected.has(f.id)).map((f) => f.id);
+  const selFiles = (listing?.files ?? []).filter((f) => selected.has(f.id));
+
+  const bulkSelected = async (action: "restore" | "star" | "unstar") => {
+    try {
+      await driveApi.bulk({ action, ids: selIds, folderIds: action === "restore" ? selFolderIds : [] });
+      clearSelection();
+      void load();
+    } catch (err) { toastError(errorText(t, err)); }
+  };
+
   const filters: { id: Filter; label: string; icon: (ink: string) => React.ReactNode }[] = [
     { id: "all", label: t("myFiles.filterAll"), icon: icon("Folder") },
     { id: "recent", label: t("myFiles.filterRecent"), icon: icon("Clock") },
@@ -205,7 +268,8 @@ function MyFilesSignedIn() {
   const running = uploads.filter((u) => u.state === "uploading" || u.state === "waiting").length;
   const stuck = uploads.filter((u) => u.state === "failed" || u.state === "offline" || u.state === "full" || u.state === "too_big");
   const runningLabel = running === 1 ? t("myFiles.uploadingOne") : t("myFiles.uploadingCount", { n: formatCount(running) });
-  const title = path.length ? path[path.length - 1].name : t("myFiles.title");
+  const itemCount = files.length + folders.length;
+  const title = selectMode ? t("myFiles.selected", { n: formatCount(selected.size) }) : path.length ? path[path.length - 1].name : t("myFiles.title");
 
   const spaceBlock = quota ? (
     <View style={styles.block}>
@@ -281,7 +345,21 @@ function MyFilesSignedIn() {
     </View>
   ) : null;
 
-  const moreButton = (item: Item) => (
+  const tick = (id: string) => (
+    <Pressable
+      onPress={() => toggle(id)}
+      hitSlop={4}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: selected.has(id) }}
+      style={styles.more}
+    >
+      <View style={[styles.tick, selected.has(id) ? styles.tickOn : { borderColor: FILES_INK.faint }]}>
+        {selected.has(id) ? <Icon name="Check" size={14} color="#0B0B0C" /> : null}
+      </View>
+    </Pressable>
+  );
+
+  const moreButton = (item: Item) => selectMode ? tick(item.kind === "file" ? item.file.id : item.folder.id) : (
     <Pressable
       onPress={() => setActionItem(item)}
       hitSlop={4}
@@ -293,17 +371,31 @@ function MyFilesSignedIn() {
     </Pressable>
   );
 
+  const selectAction = itemCount ? (
+    <Pressable
+      onPress={() => (selectMode && selected.size < itemCount
+        ? setSelected(new Set([...folders.map((f) => f.id), ...files.map((f) => f.id)]))
+        : selectMode ? clearSelection() : setSelectMode(true))}
+      hitSlop={8}
+      accessibilityRole="button"
+      style={styles.textButton}
+    >
+      <Text style={styles.link}>{selectMode ? (selected.size < itemCount ? t("myFiles.selectAll") : t("myFiles.done")) : t("myFiles.select")}</Text>
+    </Pressable>
+  ) : null;
+
   const folderRows = folders.length ? (
-    <PageSection title={t("myFiles.folders")}>
+    <PageSection title={t("myFiles.folders")} action={selectAction}>
       {folders.map((f, i) => (
         <View key={f.id} style={[styles.row, { borderBottomColor: c.hairline, borderBottomWidth: i === folders.length - 1 ? 0 : StyleSheet.hairlineWidth }]}>
           <Pressable
             onPress={() => {
+              if (selectMode) { toggle(f.id); return; }
               if (filter === "trash") { setActionItem({ kind: "folder", folder: f }); return; }
               setFolderId(f.id);
               setLoading(true);
             }}
-            onLongPress={() => setActionItem({ kind: "folder", folder: f })}
+            onLongPress={() => toggle(f.id)}
             accessibilityRole="button"
             accessibilityLabel={f.name}
             style={styles.rowMain}
@@ -326,17 +418,17 @@ function MyFilesSignedIn() {
   ) : null;
 
   const fileRows = files.length ? (
-    <PageSection title={filter === "all" && !folderId ? t("myFiles.recent") : t("myFiles.files")}>
+    <PageSection title={filter === "all" && !folderId ? t("myFiles.recent") : t("myFiles.files")} action={folders.length ? undefined : selectAction}>
       {files.map((f, i) => (
         <View key={f.id} style={[styles.row, { borderBottomColor: c.hairline, borderBottomWidth: i === files.length - 1 ? 0 : StyleSheet.hairlineWidth }]}>
           <Pressable
-            onPress={() => setActionItem({ kind: "file", file: f })}
-            onLongPress={() => setActionItem({ kind: "file", file: f })}
+            onPress={() => (selectMode ? toggle(f.id) : setActionItem({ kind: "file", file: f }))}
+            onLongPress={() => toggle(f.id)}
             accessibilityRole="button"
             accessibilityLabel={f.name}
             style={styles.rowMain}
           >
-            <FileBadge name={f.name} kind={f.kind} />
+            <FileBadge name={f.name} kind={f.kind} size={48} thumb id={f.id} bytes={f.size} trashedAt={f.trashedAt} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.rowName} numberOfLines={1}>{f.name}</Text>
               <View style={styles.meta}>
@@ -395,8 +487,18 @@ function MyFilesSignedIn() {
       <ScreenHeader
         title={title}
         icon="files"
-        onBackPress={folderId ? upLevel : undefined}
-        rightContent={
+        onBackPress={selectMode ? clearSelection : folderId ? upLevel : undefined}
+        rightContent={selectMode ? (
+          <Pressable
+            onPress={clearSelection}
+            hitSlop={10}
+            style={styles.headerButton}
+            accessibilityRole="button"
+            accessibilityLabel={t("myFiles.done")}
+          >
+            <Icon name="X" size={20} color="#FFFFFF" />
+          </Pressable>
+        ) : (
           <Pressable
             onPress={() => (full ? setSpaceOpen(true) : setAddOpen(true))}
             hitSlop={10}
@@ -406,7 +508,7 @@ function MyFilesSignedIn() {
           >
             <Icon name="Plus" size={20} color="#FFFFFF" />
           </Pressable>
-        }
+        )}
       >
         <TextInput
           value={query}
@@ -447,6 +549,38 @@ function MyFilesSignedIn() {
         )}
       </ScrollView>
 
+      {selectMode && selected.size ? (
+        <View style={[styles.selBar, { bottom: insets.bottom + 16, backgroundColor: c.chipBg, borderColor: c.hairline }]}>
+          {filter === "trash" ? (
+            <>
+              <BarButton icon="RotateCcw" label={t("myFiles.restore")} onPress={() => void bulkSelected("restore")} />
+              <BarButton icon="Trash2" label={t("myFiles.eraseNow")} danger onPress={() => askDelete(selIds, selFolderIds)} />
+            </>
+          ) : (
+            <>
+              <BarButton icon="FolderInput" label={t("myFiles.move")} onPress={() => setMoveItem({ kind: "many", ids: selIds, folderIds: selFolderIds })} />
+              {selFiles.length ? (
+                <BarButton icon="Star" label={selFiles.every((f) => f.starred) ? t("myFiles.unstar") : t("myFiles.star")} onPress={() => void bulkSelected(selFiles.every((f) => f.starred) ? "unstar" : "star")} />
+              ) : null}
+              <BarButton icon="Trash2" label={t("myFiles.delete")} danger onPress={() => askDelete(selIds, selFolderIds)} />
+            </>
+          )}
+        </View>
+      ) : null}
+
+      <FilesSheet
+        visible={!!deleteAsk}
+        onClose={() => setDeleteAsk(null)}
+        title={deleteAsk?.name ? t("myFiles.deleteTitleOne", { name: deleteAsk.name }) : t("myFiles.deleteTitleMany", { n: formatCount((deleteAsk?.ids.length ?? 0) + (deleteAsk?.folderIds.length ?? 0)) })}
+        subtitle={deleteAsk?.bytes ? t("myFiles.deleteBodySize", { size: formatBytes(deleteAsk.bytes) }) : t("myFiles.deleteBody")}
+      >
+        <KitButton label={t("myFiles.deleteForGood")} icon={<Icon name="Trash2" size={16} color="#0B0B0C" />} onPress={() => void confirmDelete("erase")} />
+        {deleteAsk && !deleteAsk.fromTrash ? (
+          <KitButton label={t("myFiles.trashInstead")} variant="quiet" onPress={() => void confirmDelete("trash")} style={{ marginTop: 10 }} />
+        ) : null}
+        <KitButton label={t("myFiles.cancel")} variant="quiet" onPress={() => setDeleteAsk(null)} style={{ marginTop: 10 }} />
+      </FilesSheet>
+
       <FilesSheet visible={addOpen} onClose={() => setAddOpen(false)} title={t("myFiles.addTitle")} subtitle={t("myFiles.addBody")}>
         <SheetRow icon={<Icon name="Upload" size={18} color="#FFFFFF" />} label={t("myFiles.uploadFiles")} hint={t("myFiles.uploadFilesHint")} onPress={pickFiles} />
         <SheetRow icon={<Icon name="FolderPlus" size={18} color="#FFFFFF" />} label={t("myFiles.newFolder")} hint={t("myFiles.newFolderHint")} onPress={() => { setAddOpen(false); setFolderOpen(true); }} last />
@@ -479,9 +613,9 @@ function MyFilesSignedIn() {
         onMove={(item) => { setActionItem(null); setMoveItem(item); }}
         onStar={(file) => act(() => driveApi.updateFile(file.id, { starred: !file.starred }))}
         onOpenFile={openFile}
-        onTrash={(item) => bulkFor(item, "trash")}
+        onTrash={askDeleteItem}
         onRestore={(item) => bulkFor(item, "restore")}
-        onErase={(item) => bulkFor(item, "erase")}
+        onErase={askDeleteItem}
       />
 
       <RenameSheet item={renameItem} onClose={() => setRenameItem(null)} onDone={() => { setRenameItem(null); void load(); }} />
@@ -493,10 +627,13 @@ function MyFilesSignedIn() {
           const item = moveItem;
           if (!item) return;
           try {
-            await driveApi.bulk(item.kind === "file"
-              ? { action: "move", ids: [item.file.id], folderIds: [], folderId: target }
-              : { action: "move", ids: [], folderIds: [item.folder.id], folderId: target });
+            await driveApi.bulk(item.kind === "many"
+              ? { action: "move", ids: item.ids, folderIds: item.folderIds, folderId: target }
+              : item.kind === "file"
+                ? { action: "move", ids: [item.file.id], folderIds: [], folderId: target }
+                : { action: "move", ids: [], folderIds: [item.folder.id], folderId: target });
             setMoveItem(null);
+            clearSelection();
             void load();
           } catch (err) { toastError(errorText(t, err)); }
         }}
@@ -562,6 +699,15 @@ function UploadRow({ job, compact }: { job: UploadJob; compact?: boolean }) {
         <Icon name={job.state === "saved" ? "Check" : "X"} size={16} color={job.state === "saved" ? FILES_INK.ok : FILES_INK.dim} />
       </Pressable>
     </View>
+  );
+}
+
+function BarButton({ icon, label, onPress, danger }: { icon: IconName; label: string; onPress: () => void; danger?: boolean }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [styles.barButton, { opacity: pressed ? 0.7 : 1 }]}>
+      <Icon name={icon} size={18} color={danger ? FILES_INK.danger : "#FFFFFF"} />
+      <Text style={[styles.barLabel, danger && { color: FILES_INK.danger }]} numberOfLines={1}>{label}</Text>
+    </Pressable>
   );
 }
 
@@ -649,18 +795,19 @@ function RenameSheet({ item, onClose, onDone }: { item: Item | null; onClose: ()
   );
 }
 
-function MoveSheet({ item, onClose, onPick }: { item: Item | null; onClose: () => void; onPick: (folderId: string | null) => void }) {
+function MoveSheet({ item, onClose, onPick }: { item: MoveTarget | null; onClose: () => void; onPick: (folderId: string | null) => void }) {
   const { t } = useTranslation();
   const [at, setAt] = useState<string | null>(null);
   const [path, setPath] = useState<{ id: string; name: string }[]>([]);
   const [folders, setFolders] = useState<DriveFolder[]>([]);
-  const exclude = item?.kind === "folder" ? item.folder.id : null;
+  const excludeKey = item?.kind === "folder" ? item.folder.id : item?.kind === "many" ? item.folderIds.join(",") : "";
+  const exclude = useMemo(() => new Set(excludeKey ? excludeKey.split(",") : []), [excludeKey]);
   useEffect(() => { if (item) setAt(null); }, [item]);
   useEffect(() => {
     if (!item) return;
     let live = true;
     driveApi.list({ folderId: at, filter: "all" })
-      .then((l) => { if (live) { setFolders(l.folders.filter((f) => f.id !== exclude)); setPath(l.path); } })
+      .then((l) => { if (live) { setFolders(l.folders.filter((f) => !exclude.has(f.id))); setPath(l.path); } })
       .catch(() => { if (live) setFolders([]); });
     return () => { live = false; };
   }, [item, at, exclude]);
@@ -771,6 +918,11 @@ const styles = StyleSheet.create({
   metaText: { color: "#A1A1AA", fontSize: 12.5, flexShrink: 1 },
   folderTile: { width: 40, height: 40, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   more: { width: 44, height: 44, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  tick: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  tickOn: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },
+  selBar: { position: "absolute", left: 12, right: 12, flexDirection: "row", justifyContent: "space-around", alignItems: "center", borderRadius: 14, borderWidth: 1, padding: 6 },
+  barButton: { flex: 1, minHeight: 52, alignItems: "center", justifyContent: "center", gap: 4, borderRadius: 10 },
+  barLabel: { color: "#FFFFFF", fontSize: 12, fontWeight: "500" },
   input: { height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, color: "#FFFFFF", fontSize: 16 },
   uploadRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10 },
   retry: { minHeight: 36, borderRadius: 10, borderWidth: 1, paddingHorizontal: 12, alignItems: "center", justifyContent: "center" },

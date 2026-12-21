@@ -31,6 +31,9 @@ interface Props {
   onToggleUnread: () => void;
   onToggleArchive?: () => void;
   allArchived?: boolean;
+  /** Pin (or unpin) every selected chat to the top of the list. */
+  onTogglePin?: () => void;
+  allPinned?: boolean;
   onDelete: () => void;
   /** Resolves with how many chats the reply reached. */
   onReply: (text: string) => Promise<number>;
@@ -68,7 +71,7 @@ function BarButton({ icon, label, onPress, disabled, color = INK, testID }: {
   );
 }
 
-function BulkChatBarComponent({ count, deletableCount, allUnread, onToggleUnread, onToggleArchive, allArchived, onDelete, onReply, onCancel }: Props) {
+function BulkChatBarComponent({ count, deletableCount, allUnread, onToggleUnread, onToggleArchive, allArchived, onTogglePin, allPinned, onDelete, onReply, onCancel }: Props) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [replyOpen, setReplyOpen] = useState(false);
@@ -111,6 +114,12 @@ function BulkChatBarComponent({ count, deletableCount, allUnread, onToggleUnread
               disabled={none}
               testID="chat-bulk-unread"
             />
+            {onTogglePin && (
+              <BarButton icon={allPinned ? "PinOff" : "Pin"}
+                label={allPinned ? t("communities.unpin", { defaultValue: "Unpin" }) : t("communities.pin", { defaultValue: "Pin" })}
+                onPress={onTogglePin} disabled={none} testID="chat-bulk-pin"
+              />
+            )}
             {onToggleArchive && (
               <BarButton icon="Archive"
                 label={allArchived ? t("editor.cloud.restore", { defaultValue: "Restore" }) : t("stores.archive", { defaultValue: "Archive" })}

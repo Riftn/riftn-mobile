@@ -14,9 +14,12 @@ export interface ChatToolsProps {
   draft: string;
   language: string;
   change: (value: string) => void;
+  /** Open state when the tools button lives elsewhere (the chat's top bar). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function useCommunityTools({ room, draft, language, change, source, clearReply }: ChatToolsProps) {
+export function useCommunityTools({ room, draft, language, change, source, clearReply, open: shownOpen, onOpenChange }: ChatToolsProps) {
   const session = sessionLabels(language);
   const invitation = source?.text.startsWith('✍️ Riftn · ') ? sprintEnd(source.text, Date.now()) : null;
   const localTimes = source && /^[1-6]️⃣ /.test(source.text) ? localSuggestions(source.text, language) : null;
@@ -37,7 +40,9 @@ export function useCommunityTools({ room, draft, language, change, source, clear
     if (sprint && running && now >= sprint.end) setSprint({ ...sprint, result: words });
   }, [sprint, running, now, words]);
   const [lines, setLines] = useDraftState<SavedLine[]>('community:' + room + ':tools', []);
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = shownOpen ?? ownOpen;
+  const setOpen = onOpenChange ?? setOwnOpen;
   const [error, setError] = useState('');
   const [last, setLast] = useState<{ before: string; after: string } | null>(null);
   const canSave = !!draft.trim() && lines.length < 50 && draft.length <= CHAT_LIMIT &&

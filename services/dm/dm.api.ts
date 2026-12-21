@@ -295,6 +295,18 @@ export interface DmUserStatus {
   disables?: DmDisableStatus[];
   perMessageFee?: number;
   freeAccessUsers?: string[];
+  /** Who may ring this person (backend dm-call-privacy). */
+  callsFrom?: WhoCanCall;
+  /** Whether the signed-in reader may ring this person. */
+  callsAllowed?: boolean;
+}
+
+/** Who may ring you for a one-to-one call. */
+export type WhoCanCall = "everyone" | "following" | "nobody";
+
+/** Save only "who can call me"; the DM switches stay as they are. */
+export async function updateWhoCanCall(address: string, callsFrom: WhoCanCall): Promise<unknown> {
+  return apiClient.post(`/dm/user-status/${(address || "").toLowerCase()}`, { callsFrom }, { isAuthRequired: true });
 }
 
 export async function getDmUserStatus(

@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { act, renderHook } from '@testing-library/react-native';
 
 let mockListener: ((e: any) => void) | null = null;
@@ -15,6 +16,7 @@ const mockUnlock = jest.fn();
 jest.mock('../../modules/call-screen', () => ({
   completeNativeMute: (id: string, applied: boolean) => mockCompleteMute(id, applied),
   callScreenSupported: () => true,
+  systemRingtoneSupported: () => true,
   addCallScreenListener: (fn: (e: any) => void) => { mockListener = fn; return () => { mockListener = null; }; },
   takePendingCallActions: () => Promise.resolve(mockPending.splice(0)),
   endNativeCall: (id: string) => mockEnd(id),
@@ -97,6 +99,20 @@ describe('useNativeCallScreen', () => {
     mockEnd.mockClear();
     rerender({ call: fakeCall() });
     expect(mockEnd).toHaveBeenCalledWith('c1');
+  });
+
+  it('keeps CallKit ringing on iOS until the session ends', () => {
+    const os = Platform.OS;
+    Platform.OS = 'ios';
+    try {
+      const ringing = fakeCall({ currentCall: { id: 'ios-call', status: 'ringing' }, isIncoming: true });
+      const { rerender } = renderHook(({ call }: { call: any }) => useNativeCallScreen(call), { initialProps: { call: ringing } });
+      expect(mockEnd).not.toHaveBeenCalled();
+      rerender({ call: fakeCall() });
+      expect(mockEnd).toHaveBeenCalledWith('ios-call');
+    } finally {
+      Platform.OS = os;
+    }
   });
 
   it('keeps the phone call screen while a call answered there connects', async () => {

@@ -1448,9 +1448,11 @@ function StandardHomeScreen() {
     }
 
     if (key === "short") {
+      // No automatic open of the first Short on Immersive: the grid showed
+      // first and the player slid in a beat later, which read as lag. The
+      // viewer is warmed, so a tap opens at once.
       return (
         <ShortsGrid
-          autoOpen={island && index === activeIndex}
           gridRef={shortsGridRef}
           active={isPlaybackActive}
           params={feedParams}

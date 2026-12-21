@@ -13,6 +13,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   LayoutChangeEvent,
+  Platform,
 } from "react-native";
 import { useBackPress } from "../hooks/useBackPress";
 import SmartImage from "../components/common/SmartImage";
@@ -26,6 +27,8 @@ import { cdnImageSource } from "../libs/cdnImage";
 import { rememberGalleryIndex } from "../libs/media-presentation";
 import { usePhotoViewerPost } from "../libs/photoViewerPost";
 import PhotoViewerPostOverlay from "../components/common/PhotoViewerPostOverlay";
+import { CommentBottomSheet } from "../components/Comments";
+import useKeyboard from "../hooks/useKeyboard";
 import { DarkRoomProvider } from "../context/ThemeContext";
 import Animated, {
   useSharedValue,
@@ -395,7 +398,38 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
     chromeOpacity.value = withTiming(chromeHidden ? 0 : 1, { duration: 180 });
   }, [chromeHidden, chromeOpacity]);
   const chromeStyle = useAnimatedStyle(() => ({ opacity: chromeOpacity.value * opacity.value }));
-  const toggleChrome = useCallback(() => setChromeHidden((h) => !h), []);
+  // A tap on the photo while comments are open closes them (like Shorts).
+  const commentsOpenRef = useRef(false);
+  const closeCommentsRef = useRef<() => void>(() => undefined);
+  const toggleChrome = useCallback(() => {
+    if (commentsOpenRef.current) closeCommentsRef.current();
+    else setChromeHidden((h) => !h);
+  }, []);
+
+  /**
+   * Comments open inside the viewer (Requests fa5a9786): the sheet slides up
+   * and the photo moves into the space above it, like Shorts, instead of the
+   * viewer closing and the card's sheet opening after it.
+   */
+  const [showComments, setShowComments] = useState(false);
+  const { height: keyboardHeight } = useKeyboard();
+  const commentsKeyboard = showComments && Platform.OS === "ios" ? keyboardHeight : 0;
+  const commentsHeight = Math.round(Math.max(0, SCREEN_H - commentsKeyboard) * 0.68);
+  const commentsSlide = useSharedValue(SCREEN_H);
+  // The author, caption and buttons step aside while comments are open.
+  const openComments = useCallback(() => { setShowComments(true); setChromeHidden(true); }, []);
+  const closeComments = useCallback(() => { setShowComments(false); setChromeHidden(false); }, []);
+  commentsOpenRef.current = showComments;
+  closeCommentsRef.current = closeComments;
+  const photoAreaStyle = useAnimatedStyle(() => {
+    const shown = Math.min(commentsHeight, Math.max(0, commentsHeight - commentsSlide.value));
+    if (shown <= 0) return { transform: [{ translateY: 0 }, { scale: 1 }] };
+    const room = Math.max(1, SCREEN_H - commentsKeyboard - shown - insets.top);
+    const scale = Math.min(1, room / SCREEN_H);
+    // Scaled about the centre: lift it so its top sits under the status bar.
+    const lift = insets.top - (SCREEN_H * (1 - scale)) / 2;
+    return { transform: [{ translateY: lift }, { scale }] };
+  }, [commentsHeight, commentsKeyboard, SCREEN_H, insets.top]);
 
   const handleDownload = useCallback(async () => {
     const uri = images[indexRef.current];
@@ -594,7 +628,7 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
       />
 
       <GestureDetector gesture={panGesture}>
-        <Animated.View style={[{ flex: 1 }, animatedContainer]}>
+        <Animated.View style={[{ flex: 1, overflow: "hidden" }, animatedContainer, photoAreaStyle]}>
           {/* One photo: no scroll view under the finger at all. A horizontal
               list, even with scrolling off, kept the drag right on iPhone. */}
           {images.length <= 1 ? (
@@ -688,10 +722,22 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
             bottomInset={insets.bottom}
             closeViewer={closeViewer}
             pagination={dots}
+            onOpenComments={openComments}
           />
         </Animated.View>
       )}
       </MenuViewport>
+      {post && (
+        <CommentBottomSheet
+          visible={showComments}
+          inlineHeight={commentsHeight}
+          bottomOffset={commentsKeyboard}
+          slideOffset={commentsSlide}
+          onClose={closeComments}
+          tokenId={post.tokenId}
+          postCreator={{ address: post.address, displayName: post.displayName, username: post.username }}
+        />
+      )}
       {!post && dots && (
         <Animated.View
           style={[styles.standaloneDots, { bottom: insets.bottom + 24 }, chromeStyle]}

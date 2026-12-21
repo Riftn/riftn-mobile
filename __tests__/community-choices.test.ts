@@ -1,4 +1,4 @@
-import { canRespondToChoices, moveChoice, parseChoices, results, singleBallot } from '../libs/community-choices';
+import { canRespondToChoices, choiceClears, moveChoice, parseChoices, results, singleBallot } from '../libs/community-choices';
 import { availableTimes } from '../libs/community-extras';
 import { prepareDraft } from '../libs/community-tools';
 
@@ -112,5 +112,14 @@ describe('community reaction choices', () => {
     expect(tally.rows[0].mine).toBe(true);
     expect(parseChoices(times.replace('2️⃣', '3️⃣'), 'fr')).toBeNull();
     expect(parseChoices('1️⃣ 2029-04-31 13:15 UTC', 'en')).toBeNull();
+  });
+});
+
+describe('single-choice server moves', () => {
+  it('lists the other options only for a single-choice ballot', () => {
+    const single = singleBallot('Red|Blue|Green', 'en')!;
+    expect(choiceClears(single, '🔥')).toEqual(['❤️', '😂']);
+    expect(choiceClears(single, '🎉')).toEqual([]);
+    expect(choiceClears('plain text', '🔥')).toEqual([]);
   });
 });

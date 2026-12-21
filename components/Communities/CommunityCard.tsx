@@ -31,13 +31,15 @@ function formatRelativeTime(dateString: string, t: TFunction): string {
 const CommunityCard: React.FC<Props> = ({ community, role, onPress, grouped }) => {
   const { t } = useTranslation();
   const { isMinimal, isLight, themeChoice, theme } = useAppTheme();
+  const darkCover = theme === "immersive" && isLight && !!community.banner_url;
   const isOwner = role === "owner";
   // The banner fills the full-width row behind the text.
   const { width: rowWidth } = useWindowDimensions();
 
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.75} style={[
+    <TouchableOpacity className={darkCover ? "dark-surface" : undefined} onPress={onPress} activeOpacity={0.75} style={[
       styles.card,
+      darkCover && { backgroundColor: "#101010" },
       isMinimal && styles.minimalCard,
       themeChoice === "colourful" && (grouped ? styles.group : styles.colourful),
     ]}>
@@ -45,17 +47,17 @@ const CommunityCard: React.FC<Props> = ({ community, role, onPress, grouped }) =
         <>
           <Image
             source={storageImageSource(community.banner_url, rowWidth)}
-            style={styles.bannerBg}
+            style={[styles.bannerBg, darkCover && { opacity: 1 }]}
             contentFit="cover"
           />
-          <View style={[styles.bannerScrim, isLight && styles.bannerScrimLight]} />
+          <View style={[styles.bannerScrim, darkCover ? styles.coverShade : isLight && styles.bannerScrimLight]} />
         </>
       )}
       <View style={[styles.avatarWrap, themeChoice === "colourful" && styles.avatarRim]}>
         {community.avatar_url ? (
           <Image source={storageImageSource(community.avatar_url, 48)} style={styles.avatar} contentFit="cover" />
         ) : (
-          <Icon name="Users" size={22} color="#808089" />
+          <Icon name="Users" size={22} color={darkCover ? "#fff" : "#808089"} />
         )}
       </View>
       <View style={styles.body}>
@@ -63,14 +65,14 @@ const CommunityCard: React.FC<Props> = ({ community, role, onPress, grouped }) =
           <Text style={styles.name} numberOfLines={1}>
             {community.name}
           </Text>
-          {community.is_private && <Icon name="Lock" size={12} color="#808089" />}
+          {community.is_private && <Icon name="Lock" size={12} color={darkCover ? "#fff" : "#808089"} />}
           {isOwner && (
             <View style={styles.ownerBadge}>
               <Text style={styles.ownerText}>{t("communities.owner")}</Text>
             </View>
           )}
-          <View style={[styles.timeBadge, isLight && styles.timeBadgeLight]}>
-            <Icon name="Clock" size={11} color="#a1a1aa" />
+          <View style={[styles.timeBadge, isLight && !darkCover && styles.timeBadgeLight]}>
+            <Icon name="Clock" size={11} color={darkCover ? "#fff" : "#a1a1aa"} />
             <Text style={styles.timeText} numberOfLines={1}>
               {formatRelativeTime(community.created_at, t)}
             </Text>
@@ -125,7 +127,8 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     backgroundColor: "rgba(0,0,0,0.45)",
   },
-  // Light themes wash the banner with white, not black. Written as hsla so
+  coverShade: { backgroundColor: "rgba(0,0,0,0.65)" },
+  // Other light themes wash the banner with white, not black. Written as hsla so
   // the light colour pass (libs/jsx/tone) leaves it as it is.
   bannerScrimLight: { backgroundColor: "hsla(0,0%,100%,0.55)" },
   // Last item in the title row, pushed to the right edge. It never shrinks,

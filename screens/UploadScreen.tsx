@@ -45,6 +45,7 @@ import Animated, {
   useAnimatedStyle,
   withTiming,
 } from "react-native-reanimated";
+import { canMuteCameraVideo, muteCameraVideo } from "../modules/media-bridge";
 import * as ImagePicker from "expo-image-picker";
 import { pickWithVideoExport } from "../libs/video-pick-export";
 import * as DocumentPicker from "expo-document-picker";
@@ -2561,6 +2562,7 @@ export default function UploadScreen() {
     });
   }, []);
 
+  const [mutingCapture, setMutingCapture] = useState(false);
   const handleCaptureMedia = useCallback(async () => {
     if (mediaDisabled) return;
     try {
@@ -2585,7 +2587,33 @@ export default function UploadScreen() {
             toastError(t("upload.imagesOrVideo"));
             return;
           }
-          await adoptVideoAsset(asset);
+          // Adoption can start a draft upload. Choose the file before that happens.
+          if (!canMuteCameraVideo()) {
+            await adoptVideoAsset(asset);
+            return;
+          }
+          const choice = await new Promise<"sound" | "mute" | null>((resolve) => {
+            Alert.alert(t("copy.4bf9a522a0de", { defaultValue: "Video sound" }), undefined, [
+              { text: t("player.soundOn"), onPress: () => resolve("sound") },
+              { text: t("upload.muteVideo"), onPress: () => resolve("mute") },
+              { text: t("common.cancel"), style: "cancel", onPress: () => resolve(null) },
+            ], { cancelable: true, onDismiss: () => resolve(null) });
+          });
+          if (choice === "sound") await adoptVideoAsset(asset);
+          if (choice === "mute") {
+            setMutingCapture(true);
+            try {
+              const uri = await muteCameraVideo(asset.uri);
+              await adoptVideoAsset({
+                uri, type: "video", mimeType: "video/mp4", fileName: getFileName(uri, "video.mp4"),
+                width: asset.width, height: asset.height, duration: asset.duration,
+              });
+            } catch {
+              toastError(t("upload.pillVideoFailed"));
+            } finally {
+              setMutingCapture(false);
+            }
+          }
           return;
         }
         await adoptImageAssets([asset]);
@@ -2593,7 +2621,7 @@ export default function UploadScreen() {
     } catch (err) {
       console.error("[UploadScreen] camera capture error:", err);
     }
-  }, [mediaDisabled, pickedImages.length, adoptVideoAsset, adoptImageAssets, chooseCaptureKind]);
+  }, [mediaDisabled, pickedImages.length, adoptVideoAsset, adoptImageAssets, chooseCaptureKind, t]);
 
   const handleRemoveImage = useCallback((index: number) => {
     setPickedImages((prev) => {
@@ -4999,6 +5027,14 @@ export default function UploadScreen() {
           </TouchableOpacity>
         </View>
       </Modal>
+
+      {mutingCapture && (
+        <Modal transparent visible onRequestClose={() => {}}>
+          <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.6)" }}>
+            <ActivityIndicator size="large" color="#fff" accessibilityLabel={t("upload.muteVideo")} />
+          </View>
+        </Modal>
+      )}
 
       {showVideoTrim && pickedVideo && (() => {
         const dur = pickedVideo.duration ? pickedVideo.duration / 1000 : player.duration || 0;

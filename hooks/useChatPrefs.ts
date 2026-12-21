@@ -28,6 +28,12 @@ export function isPrefMuted(pref?: ChatPref | null): boolean {
 }
 
 /** A newer message restores an unmuted DM to the inbox, as on the website. */
+/** When this chat was pinned (ms), 0 when it isn't. Pinned chats sort first. */
+export function pinnedAt(pref?: ChatPref | null): number {
+  const at = pref?.pinnedAt ? Date.parse(pref.pinnedAt) : 0;
+  return Number.isFinite(at) ? at : 0;
+}
+
 export function isPrefArchived(pref?: ChatPref, lastMessageAt?: string | null): boolean {
   if (!pref?.archivedAt) return false;
   return isPrefMuted(pref) || !lastMessageAt || Date.parse(lastMessageAt) <= Date.parse(pref.archivedAt);

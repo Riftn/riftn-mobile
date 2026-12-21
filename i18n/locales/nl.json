@@ -1,4 +1,26 @@
 {
+  "fractionHistory": {
+    "button": "Geschiedenis",
+    "title": "Eigendomsgeschiedenis",
+    "hint": "Elke hand waar deze fracties doorheen gingen. Grijs = alles verkocht.",
+    "unavailable": "De geschiedenis is nu niet beschikbaar voor dit bericht.",
+    "count_one": "{{formatted}} fractie",
+    "count_other": "{{formatted}} fracties",
+    "boughtAt": "gekocht voor {{price}} tokens per stuk",
+    "claimedFree": "gratis geclaimd",
+    "gift": "cadeau",
+    "swap": "kaartruil",
+    "transfer": "overdracht",
+    "noRecord": "aankomst niet vastgelegd",
+    "creator": "Maker",
+    "balanceUnknown": "saldo niet beschikbaar",
+    "soldOut": "heeft er geen meer",
+    "holds_one": "heeft {{formatted}} ({{pct}}%)",
+    "holds_other": "heeft {{formatted}} ({{pct}}%)",
+    "alsoFrom": "ook: {{line}}",
+    "untracked_one": "{{formatted}} fractie ging buiten Riftn om, dus we kunnen niet laten zien waar die is.",
+    "untracked_other": "{{formatted}} fracties gingen buiten Riftn om, dus we kunnen niet laten zien waar ze zijn."
+  },
   "ensCard": {"unavailable": "Deze naam kon niet worden geladen. Probeer het opnieuw.", "retry": "Opnieuw proberen", "notFound": "Deze naam is nog niet ingesteld.", "copied": "Adres gekopieerd", "copyAddress": "Adres kopiëren", "onRiftn": "Op Riftn", "viewProfile": "Profiel bekijken", "openEns": "Openen op ENS", "checked": "Gecontroleerd op Ethereum"},
   "wholeSale": {"wonToast": "Hij is van jou. De verkoper heeft 48 uur om de 1.000 fracties te sturen.", "bidToast": "Bod geplaatst: {{amount}} tokens", "bidFailed": "Bieden lukte niet", "cancelled": "Verkoop geannuleerd", "cancelFailed": "Annuleren lukte niet", "paidToast": "Geleverd. De tokens staan op je saldo.", "notYet": "De koper heeft er nu {{count}} van de 1.000.", "checkFailed": "Nog niet te controleren", "statusPaid": "Verkocht", "statusWon": "Wacht tot de verkoper de fracties stuurt", "statusExpired": "Afgelopen zonder biedingen", "statusCancelled": "Geannuleerd", "statusRefunded": "Niet geleverd, koper terugbetaald", "endsIn": "Eindigt over {{time}}", "fixedLine": "Vaste prijs", "title": "Hele post", "allFractions": "Alle 1.000 fracties", "topBid": "Hoogste bod", "startPrice": "Startprijs", "buyNow": "Nu kopen", "winner": "Winnaar", "bidsCount": "{{count}} biedingen", "yourBid": "Jouw bod", "minBid": "Minimaal {{amount}}", "youLead": "Jij hebt het hoogste bod", "placeBid": "Bieden", "buyNowFor": "Nu kopen · {{amount}}", "cancelSale": "Verkoop annuleren", "sendToWinner": "Stuur de 1.000 fracties naar de winnaar", "checkDelivery": "Verstuurd, nu controleren", "winnerNote": "Je hebt gewonnen. De verkoper heeft {{time}} om de fracties te sturen, anders krijg je je tokens terug.", "howItWorks": "Biedingen worden van je tokensaldo vastgehouden. Biedt iemand meer, dan krijg je je tokens meteen terug. De verkoper wordt pas betaald als jij alle 1.000 fracties hebt.", "auctionListed": "Veiling is live", "fixedListed": "Hele post te koop gezet", "listFailed": "Te koop zetten lukte niet", "startPriceOptional": "Startprijs (leeg = vaste prijs)", "buyNowOptional": "Nu-kopen-prijs (optioneel)", "fixedPrice": "Prijs voor de hele post", "buyNowAbove": "Nu kopen moet hoger zijn dan de startprijs.", "duration": "Hoe lang", "d1": "24 u", "days": "{{count}} dagen", "sellerNote": "Wint iemand, stuur dan binnen 48 uur alle 1.000 fracties en de tokens komen op je saldo. Geen kosten.", "startAuction": "Veiling starten", "listWhole": "Hele post verkopen", "bannerWon": "Hele post verkocht, wacht op levering", "bannerAuction": "Hele post in de veiling", "bannerFixed": "Hele post te koop", "tokens": "tokens", "tab": "Hele post", "chipAuction": "Veiling · hele post", "bidsCount_one": "1 bod"},
   "jackpotPage": {
@@ -2608,6 +2630,12 @@
     "dmAllowNewDisabled": "Zet eerst berichten aan",
     "dmPerMessageFeeDesc": "Reken per bericht kosten. Zet op 0 voor gratis.",
     "dmAllDisabledNote": "Alle berichten staan uit. Nieuwe berichten worden standaard geblokkeerd.",
+    "whoCanCall": "Wie mag mij bellen",
+    "whoCanCallDesc": "Kies wie je mag bellen voor spraak- en videogesprekken",
+    "callsEveryone": "Iedereen",
+    "callsFollowing": "Mensen die ik volg",
+    "callsNobody": "Niemand",
+    "callsLimited": "Deze persoon neemt nu geen oproepen van jou aan",
     "messageSettings": "Berichtinstellingen",
     "directMessageAccess": "Toegang tot directe berichten",
     "allowDirectMessages": "Directe berichten toestaan",
@@ -4257,6 +4285,7 @@
     "andOthersFollowing": "{{name}} en {{others}} zijn je gaan volgen",
     "postMilestone": "🎉 Je bericht heeft een nieuwe mijlpaal bereikt!",
     "startedStreaming": "{{name}} is begonnen met streamen",
+    "creatorPosted": "{{name}} heeft iets geplaatst",
     "likedComment": "{{name}} heeft je reactie geliket",
     "likedCommentPreview": "{{name}} heeft je reactie geliket: \"{{preview}}\"",
     "andOthersLikedComment": "{{first}} en {{others}} hebben je reactie geliket",
@@ -4814,6 +4843,16 @@
     "returnHome": "Terug naar home"
   },
   "profile": {
+    "bell": {
+      "label": "Meldingen voor berichten",
+      "all": "Alle berichten en lives",
+      "live": "Alleen lives",
+      "off": "Uit",
+      "allToast": "Je krijgt elk bericht en elke live van {{name}}.",
+      "liveToast": "Je hoort het alleen als {{name}} live gaat.",
+      "offToast": "Meldingen van {{name}} staan uit.",
+      "failed": "Meldingen wijzigen lukte niet. Probeer het opnieuw."
+    },
     "tabEmptyToast": "Nog geen {{tab}} hier",
     "ownerQueue": {
       "scheduledEmpty": "Plan een bericht in terwijl je het maakt, dan wacht het hier tot het online gaat. Alleen jij kunt het zien.",
@@ -7312,7 +7351,7 @@
     "disputeTotal": "Totaal: {{total}} / {{remaining}} {{currency}}",
     "resolveAndPay": "Oplossen & betalen",
     "resolve": "Oplossen",
-    "myBounties": "Mijn Bounties",
+    "myBounties": "Bountygeschiedenis",
     "historySubtitle": "Elke bounty die je hebt geplaatst of waaraan je hebt gewerkt, inclusief voltooide.",
     "connectTitle": "Verbind je portemonnee",
     "connectBody": "Verbind om de bounties te zien die je hebt geplaatst of waaraan je hebt gewerkt.",
@@ -16440,6 +16479,7 @@
     "update": "Nu bijwerken"
   },
   "copy": {
+    "c48cabf53e9c": "deze maker",
     "removeTickerCard": "Tickerkaart verwijderen",
     "0f8fed0dc99b": "Alleen video",
     "dce6eb4447ef": "Mix",
@@ -22299,6 +22339,15 @@
     "with": "Met dit pakket"
   },
   "myFiles": {
+    "selectAll": "Alles selecteren",
+    "deleteTitleOne": "\"{{name}}\" definitief verwijderen?",
+    "deleteTitleMany": "{{n}} items definitief verwijderen?",
+    "deleteBody": "Ze worden gewist uit Riftn-opslag en uit elke back-upkopie op het netwerk. Dit kan niet ongedaan worden.",
+    "deleteBodySize": "Ze worden gewist uit Riftn-opslag en uit elke back-upkopie op het netwerk, en je krijgt {{size}} ruimte terug. Dit kan niet ongedaan worden.",
+    "deleteForGood": "Definitief verwijderen",
+    "trashInstead": "Naar prullenbak",
+    "deletedToast": "Verwijderd",
+    "deletedToastSize": "Verwijderd · {{size}} terug",
     "addBody": "Tot 2 GB per bestand. Alleen jij kunt het zien tot je het deelt.",
     "addTitle": "Toevoegen aan Mijn bestanden",
     "added": "Toegevoegd",

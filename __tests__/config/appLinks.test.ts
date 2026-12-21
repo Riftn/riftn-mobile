@@ -50,6 +50,7 @@ describe('App Links agree across app.json and the committed Android manifest', (
   it('claims the share links people actually send', () => {
     for (const entry of [
       'pathPrefix /app/',
+      'path /assistant',
       'pathPrefix /post/',
       'pathPrefix /posts/',
       'pathPrefix /bounty/',

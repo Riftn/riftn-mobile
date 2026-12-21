@@ -16,13 +16,20 @@ export default function CommunityChatTools(props: ChatToolsProps) {
   const action = useCommunityTools(props);
   const { copy, open, extra } = action;
   const [detail, setDetail] = useState<number | null>(null);
+  const inTopBar = props.open !== undefined;
+  const hint = !open && action.sprint ? action.sprint : props.draft.length > CHAT_LIMIT * 0.8 ? `${props.draft.length}/${CHAT_LIMIT}` : "";
   return (
     <View style={styles.box}>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }}
-        onPress={action.toggle} style={styles.header}>
-        <Text style={styles.label}>{copy.tools} {open ? "−" : "+"}</Text>
-        <Text numberOfLines={1} style={styles.hint}>{!open && action.sprint ? action.sprint : props.draft.length > CHAT_LIMIT * 0.8 ? props.draft.length + "/" + CHAT_LIMIT : ""}</Text>
-      </Pressable>
+      {/* On a group's page the tools open from the + beside search in the top
+          bar, so this bar only shows while they are open, a writing sprint
+          runs or the message nears the length cap. */}
+      {(!inTopBar || open || !!hint) && (
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} disabled={inTopBar && !open}
+          onPress={action.toggle} style={styles.header}>
+          <Text style={styles.label}>{open ? copy.tools + " −" : inTopBar ? "" : copy.tools + " +"}</Text>
+          <Text numberOfLines={1} style={styles.hint}>{hint}</Text>
+        </Pressable>
+      )}
       {action.join && <Action label={action.session.join} perform={action.join} />}
       {action.localTimes && (
         <ScrollView style={{ maxHeight: 80 }} nestedScrollEnabled keyboardShouldPersistTaps="handled">

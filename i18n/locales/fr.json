@@ -1,4 +1,26 @@
 {
+  "fractionHistory": {
+    "button": "Historique",
+    "title": "Historique de propriété",
+    "hint": "Toutes les mains par lesquelles ces fractions sont passées. En gris, ceux qui ont tout vendu.",
+    "unavailable": "L’historique n’est pas disponible pour cette publication pour le moment.",
+    "count_one": "{{formatted}} fraction",
+    "count_other": "{{formatted}} fractions",
+    "boughtAt": "achetées à {{price}} jetons l’unité",
+    "claimedFree": "récupérées gratuitement",
+    "gift": "cadeau",
+    "swap": "échange de cartes",
+    "transfer": "transfert",
+    "noRecord": "arrivée non enregistrée",
+    "creator": "Créateur",
+    "balanceUnknown": "solde indisponible",
+    "soldOut": "n’en détient plus",
+    "holds_one": "détient {{formatted}} ({{pct}} %)",
+    "holds_other": "détient {{formatted}} ({{pct}} %)",
+    "alsoFrom": "aussi : {{line}}",
+    "untracked_one": "{{formatted}} fraction a quitté Riftn, nous ne pouvons pas montrer où elle est allée.",
+    "untracked_other": "{{formatted}} fractions ont quitté Riftn, nous ne pouvons pas montrer où elles sont allées."
+  },
   "ensCard": {"unavailable": "Impossible de charger ce nom. Réessayez.", "retry": "Réessayer", "notFound": "Ce nom n'est pas encore configuré.", "copied": "Adresse copiée", "copyAddress": "Copier l'adresse", "onRiftn": "Sur Riftn", "viewProfile": "Voir le profil", "openEns": "Ouvrir sur ENS", "checked": "Vérifié sur Ethereum"},
   "wholeSale": {"wonToast": "C'est à vous. Le vendeur a 48 h pour envoyer les 1 000 fractions.", "bidToast": "Enchère placée : {{amount}} tokens", "bidFailed": "Impossible d'enchérir", "cancelled": "Vente annulée", "cancelFailed": "Impossible d'annuler", "paidToast": "Livré. Les tokens sont sur votre solde.", "notYet": "L'acheteur détient {{count}} sur 1 000 pour l'instant.", "checkFailed": "Vérification impossible pour l'instant", "statusPaid": "Vendu", "statusWon": "En attente de l'envoi des fractions", "statusExpired": "Terminée sans enchère", "statusCancelled": "Annulée", "statusRefunded": "Non livré, acheteur remboursé", "endsIn": "Fin dans {{time}}", "fixedLine": "Prix fixe", "title": "Post entier", "allFractions": "Les 1 000 fractions", "topBid": "Meilleure enchère", "startPrice": "Prix de départ", "buyNow": "Achat immédiat", "winner": "Gagnant", "bidsCount": "{{count}} enchères", "yourBid": "Votre enchère", "minBid": "Minimum {{amount}}", "youLead": "Vous êtes en tête", "placeBid": "Enchérir", "buyNowFor": "Achat immédiat · {{amount}}", "cancelSale": "Annuler la vente", "sendToWinner": "Envoyer les 1 000 fractions au gagnant", "checkDelivery": "Je les ai envoyées, vérifier", "winnerNote": "Vous avez gagné. Le vendeur a {{time}} pour envoyer les fractions, sinon vos tokens reviennent.", "howItWorks": "Les enchères sont bloquées sur votre solde de tokens. Si quelqu'un surenchérit, vos tokens reviennent aussitôt. Le vendeur n'est payé que quand vous détenez les 1 000 fractions.", "auctionListed": "L'enchère est en ligne", "fixedListed": "Post entier mis en vente", "listFailed": "Mise en vente impossible", "startPriceOptional": "Prix de départ (vide = prix fixe)", "buyNowOptional": "Prix d'achat immédiat (facultatif)", "fixedPrice": "Prix du post entier", "buyNowAbove": "L'achat immédiat doit dépasser le prix de départ.", "duration": "Durée", "d1": "24 h", "days": "{{count}} jours", "sellerNote": "Quand quelqu'un gagne, envoyez-lui les 1 000 fractions sous 48 h et les tokens arrivent sur votre solde. Sans frais.", "startAuction": "Lancer l'enchère", "listWhole": "Vendre le post entier", "bannerWon": "Post entier vendu, livraison en attente", "bannerAuction": "Post entier aux enchères", "bannerFixed": "Post entier à vendre", "tokens": "tokens", "tab": "Post entier", "chipAuction": "Enchère · post entier", "bidsCount_one": "1 enchère"},
   "jackpotPage": {
@@ -2608,6 +2630,12 @@
     "dmAllowNewDisabled": "Activez d'abord les messages",
     "dmPerMessageFeeDesc": "Facturez les utilisateurs par message. Mettez 0 pour gratuit.",
     "dmAllDisabledNote": "Tous les messages sont désactivés. Les nouveaux messages sont bloqués par défaut.",
+    "whoCanCall": "Qui peut m'appeler",
+    "whoCanCallDesc": "Choisissez qui peut vous appeler en audio et en vidéo",
+    "callsEveryone": "Tout le monde",
+    "callsFollowing": "Personnes que je suis",
+    "callsNobody": "Personne",
+    "callsLimited": "Cette personne n'accepte pas vos appels pour le moment",
     "messageSettings": "Paramètres de messagerie",
     "directMessageAccess": "Accès aux messages directs",
     "allowDirectMessages": "Autoriser les messages directs",
@@ -4070,6 +4098,7 @@
     "andOthersFollowing": "{{name}} et {{others}} ont commencé à vous suivre",
     "postMilestone": "🎉 Votre publication a atteint un nouveau jalon !",
     "startedStreaming": "{{name}} a commencé à diffuser",
+    "creatorPosted": "{{name}} a publié",
     "likedComment": "{{name}} a aimé votre commentaire",
     "likedCommentPreview": "{{name}} a aimé votre commentaire : \"{{preview}}\"",
     "andOthersLikedComment": "{{first}} et {{others}} ont aimé votre commentaire",
@@ -4627,6 +4656,16 @@
     "returnHome": "Retour à l'accueil"
   },
   "profile": {
+    "bell": {
+      "label": "Notifications de publications",
+      "all": "Toutes les publications et lives",
+      "live": "Lives uniquement",
+      "off": "Désactivées",
+      "allToast": "Vous recevrez chaque publication et live de {{name}}.",
+      "liveToast": "Vous serez prévenu uniquement quand {{name}} passe en live.",
+      "offToast": "Les notifications de {{name}} sont désactivées.",
+      "failed": "Impossible de modifier les notifications. Réessayez."
+    },
     "tabEmptyToast": "Pas encore de {{tab}} ici",
     "ownerQueue": {
       "scheduledEmpty": "Programmez une publication en la créant et elle attend ici jusqu'à sa mise en ligne. Vous seul pouvez la voir.",
@@ -7130,7 +7169,7 @@
     "disputeTotal": "Total : {{total}} / {{remaining}} {{currency}}",
     "resolveAndPay": "Régler et payer",
     "resolve": "Régler",
-    "myBounties": "Mes primes",
+    "myBounties": "Historique des primes",
     "historySubtitle": "Toutes les primes que vous avez publiées ou sur lesquelles vous avez travaillé, y compris les terminées.",
     "connectTitle": "Connectez votre portefeuille",
     "connectBody": "Connectez-vous pour voir les primes que vous avez publiées ou sur lesquelles vous avez travaillé.",
@@ -16208,6 +16247,7 @@
     "watch": "Regarder une publicité pour soutenir ce créateur"
   },
   "copy": {
+    "c48cabf53e9c": "ce créateur",
     "removeTickerCard": "Retirer la carte du ticker",
     "0f8fed0dc99b": "Vidéo uniquement",
     "dce6eb4447ef": "Mix",
@@ -22052,6 +22092,15 @@
     "with": "Avec ce pack"
   },
   "myFiles": {
+    "selectAll": "Tout sélectionner",
+    "deleteTitleOne": "Supprimer « {{name}} » définitivement ?",
+    "deleteTitleMany": "Supprimer {{n}} éléments définitivement ?",
+    "deleteBody": "Ils sont effacés du stockage Riftn et de toutes les copies de sauvegarde du réseau. Impossible d’annuler.",
+    "deleteBodySize": "Ils sont effacés du stockage Riftn et de toutes les copies de sauvegarde du réseau, et vous récupérez {{size}} d’espace. Impossible d’annuler.",
+    "deleteForGood": "Supprimer définitivement",
+    "trashInstead": "Mettre à la corbeille",
+    "deletedToast": "Supprimé",
+    "deletedToastSize": "Supprimé · {{size}} libérés",
     "addBody": "Jusqu'à 2 Go par fichier. Vous seul le voyez jusqu'à ce que vous partagiez.",
     "addTitle": "Ajouter à Mes fichiers",
     "added": "Ajouté",
