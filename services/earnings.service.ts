@@ -61,6 +61,20 @@ export interface EarningsTx {
   chainId: number | null;
   post: EarningsPost | null;
   from: { address: string; username: string | null; displayName: string | null; avatarImageUrl: string | null } | null;
+  /** Affiliate rows only: the move that earned it. Absent on older servers. */
+  affiliate?: EarningsAffiliate | null;
+}
+
+export interface EarningsAffiliate {
+  /** 1 = someone you invited, 2 = someone they invited. */
+  tier: 1 | 2;
+  /** Your share of Riftn's fee, in percent. */
+  ratePct: number;
+  kind: "tip" | "ppv" | "arcade" | "book" | "agent" | "other";
+  /** Riftn's fee your share was cut from. */
+  fee: number;
+  payer: { address: string; username: string | null; displayName: string | null; avatarImageUrl: string | null };
+  post: EarningsPost | null;
 }
 
 export interface EarningsTxPage {

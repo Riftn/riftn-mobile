@@ -51,9 +51,9 @@ export default function ChapterCard({ item, onOpen, onUnlock }: { item: FeedChap
       {locked ? (
         <View style={[styles.early, { backgroundColor: c.chipBg, borderColor: c.hairline }]}>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={styles.name}>{tx("earlyAccess")}</Text>
+            <Text style={styles.name}>{tx(book.mode === "book" ? "chapterForSale" : "earlyAccess")}</Text>
             <Text style={[styles.meta, { marginTop: 2 }]}>
-              {chapter.freeAt ? tx("earlyBoxLine", { when: ahead(chapter.freeAt) }) : tx("lockedEarlyNoFree")}
+              {book.mode === "book" ? tx("lockedChapterSale") : chapter.freeAt ? tx("earlyBoxLine", { when: ahead(chapter.freeAt) }) : tx("lockedEarlyNoFree")}
             </Text>
           </View>
           <Pressable onPress={() => (onUnlock ? onUnlock(item) : open())} accessibilityRole="button" style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>

@@ -22,8 +22,10 @@ import { toastError, toastSuccess } from "../../libs/toast";
 import { WEBSITE_LINK } from "../../config/links";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import {
+  BURN_ADDRESS,
   CHAIN_LABEL,
   WrongChainError,
+  burnNft,
   cancelOrder,
   checkChain,
   fillOrder,
@@ -43,6 +45,7 @@ import {
 } from "../../services/nft-market.service";
 import { NATIVE, buildListing, buildOffer, currentPrice, feeOf, royaltyPaid, sellerProceeds } from "../../libs/market/seaport";
 import { GlowTabButton } from "../ui/GlowTabs";
+import CustomSwitch from "../ui/CustomSwitch";
 
 const DAYS = [7, 30, 90] as const;
 
@@ -97,7 +100,8 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
   });
 
   const [busy, setBusy] = useState<string | null>(null);
-  const [mode, setMode] = useState<"none" | "list" | "offer" | "alert">("none");
+  const [mode, setMode] = useState<"none" | "list" | "offer" | "alert" | "burn">("none");
+  const [burnSure, setBurnSure] = useState(false);
   const [drop, setDrop] = useState(false);
   const [endPrice, setEndPrice] = useState("");
   const [wholeCollection, setWholeCollection] = useState(false);
@@ -113,6 +117,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
     setDrop(false);
     setEndPrice("");
     setWholeCollection(straightToOffer);
+    setBurnSure(false);
   }, [key, collectionOffer, canTrade]);
 
   const chainId = target?.chainId ?? 0;
@@ -193,6 +198,15 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
     if (!signer) return onSignIn();
     // A collection offer takes whichever of yours this sheet is open on.
     void run(`fill:${o.orderHash}`, () => fillOrder(signer, o, target?.tokenId), t("nftMarket.sold", { defaultValue: "Sold" }));
+  };
+  const burn = () => {
+    if (!signer || !target) return onSignIn();
+    const copies = standard === "erc1155" ? (held.data ?? 0n) : 1n;
+    void run("burn", async () => {
+      await burnNft(signer, { ...target, standard }, copies);
+      void queryClient.invalidateQueries({ queryKey: ["collected-nfts"] });
+      onClose();
+    }, t("nftMarket.burned", { defaultValue: "Burned. It has left your wallet for good." }));
   };
   const cancel = (o: MarketOrder) => {
     if (!signer) return onSignIn();
@@ -394,6 +408,32 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
         ) : null
       ) : null}
 
+      {signer && mode === "none" && holds ? (
+        <PrimaryButton secondary icon="Flame" label={t("nftMarket.burn", { defaultValue: "Burn" })} onPress={() => { setBurnSure(false); setMode("burn"); }} disabled={!!busy || !!wrongChain} />
+      ) : null}
+
+      {signer && mode === "burn" && holds ? (
+        <View style={{ gap: 12 }} testID="nft-burn">
+          <Text style={styles.burnTitle}>{t("nftMarket.burnTitle", { name, defaultValue: "Burn {{name}}?" })}</Text>
+          <Note
+            warn
+            text={standard === "erc1155" && (held.data ?? 0n) > 1n
+              ? t("nftMarket.burnBodyMany", { n: (held.data ?? 0n).toString(), chain: CHAIN_LABEL[chainId], defaultValue: "All {{n}} copies you hold on {{chain}} go to the burn address, where nobody can ever move them again." })
+              : t("nftMarket.burnBody", { chain: CHAIN_LABEL[chainId], defaultValue: "It goes to the burn address on {{chain}}, where nobody can ever move it again." })}
+          />
+          {target?.postTokenId ? (
+            <Note text={t("nftMarket.burnRiftnPost", { defaultValue: "These are fractions of a Riftn post. Burned fractions stop earning and can’t be sold." })} />
+          ) : null}
+          <Text style={styles.burnAddress} selectable>{BURN_ADDRESS}</Text>
+          <View style={styles.burnSureRow}>
+            <Text style={styles.burnSureText}>{t("nftMarket.burnSure", { defaultValue: "I understand this can’t be undone" })}</Text>
+            <CustomSwitch value={burnSure} onValueChange={setBurnSure} disabled={!!busy} accessibilityLabel={t("nftMarket.burnSure", { defaultValue: "I understand this can’t be undone" })} />
+          </View>
+          <PrimaryButton icon="Flame" label={t("nftMarket.burn", { defaultValue: "Burn" })} onPress={burn} loading={busy === "burn"} disabled={!burnSure || !!busy} />
+          <PrimaryButton secondary label={t("nftMarket.back", { defaultValue: "Back" })} onPress={() => setMode("none")} disabled={!!busy} />
+        </View>
+      ) : null}
+
       {signer && mode === "none" && detail.data && !holds ? (
         <PrimaryButton secondary icon="Bell" label={t("nftMarket.priceAlert", { defaultValue: "Price alert" })} onPress={() => { setMode("alert"); setPrice(""); setCurrencyAddr(NATIVE); }} disabled={!!busy} />
       ) : null}
@@ -502,6 +542,10 @@ const styles = StyleSheet.create({
   art: { width: "100%", height: "100%" },
   sub: { color: "#808089", fontSize: 12, marginTop: -4 },
   panelTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
+  burnTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
+  burnAddress: { color: "#808089", fontSize: 11, fontFamily: "monospace" },
+  burnSureRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 44 },
+  burnSureText: { color: "#FFFFFF", fontSize: 14, flex: 1, minWidth: 0 },
   offerRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   traits: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   trait: { flexBasis: "47%", flexGrow: 1, minWidth: 0, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "rgba(255,255,255,0.04)", paddingHorizontal: 12, paddingVertical: 8 },

@@ -556,3 +556,34 @@ export async function cancelOrder(s: Signer, order: MarketOrder): Promise<string
   await nftMarket.sync(order.orderHash, hash || undefined).catch(() => undefined);
   return hash;
 }
+
+/** Where burned NFTs go: an address nobody holds the key to. */
+export const BURN_ADDRESS = "0x000000000000000000000000000000000000dEaD";
+
+const NFT_BURN_ABI = [
+  "function transferFrom(address from, address to, uint256 tokenId)",
+  "function safeBatchTransferFrom(address from, address to, uint256[] ids, uint256[] amounts, bytes data)",
+];
+
+/**
+ * The call a burn sends. ERC-1155 always goes as a one-item safeBatchTransferFrom
+ * (Riftn's own post collection miscounts single safeTransferFrom calls); ERC-721
+ * uses plain transferFrom, since the dead address has no code to call back.
+ */
+export function burnCall(standard: "erc721" | "erc1155", tokenId: string, from: string, amount: bigint): { name: string; args: unknown[] } {
+  if (!/^0x[0-9a-fA-F]{40}$/.test(from)) throw new Error("No wallet to burn from");
+  if (standard === "erc1155") {
+    if (amount <= 0n) throw new Error("Nothing to burn");
+    return { name: "safeBatchTransferFrom", args: [from, BURN_ADDRESS, [tokenId], [amount.toString()], "0x"] };
+  }
+  return { name: "transferFrom", args: [from, BURN_ADDRESS, tokenId] };
+}
+
+/** Burn an NFT the wallet holds: every copy of an ERC-1155. Grants nothing to anyone. */
+export async function burnNft(s: Signer, target: NftTarget & { standard: "erc721" | "erc1155" }, amount: bigint): Promise<string> {
+  assertChain(s, target.chainId);
+  const c = await buildContract(s.provider, NFT_BURN_ABI, target.contract, true);
+  if (!c) throw new Error("Wallet not ready");
+  const { name, args } = burnCall(target.standard, target.tokenId, s.account, amount);
+  return sent(await writeContractAA(c, name, args, { context: "nft-burn" }));
+}
