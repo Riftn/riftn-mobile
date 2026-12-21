@@ -9,9 +9,10 @@ import { useSnapshot } from "valtio";
 
 import { useStoriesEnabled } from "../../hooks/useStoriesEnabled";
 import { useGameLobbies } from "../../hooks/useGameLobbies";
-import { LobbyOrbit, useLobbyDetails } from "../games/LobbyDetails";
+import { useLobbyDetails } from "../games/LobbyDetails";
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
+import { LiveAvatarOrbit } from "../common/LiveAvatarOrbit";
 import { useUser, useAuthActions } from "../../context/AuthContext";
 import { useHorizontalSectionGuard, usePagerGestureRef } from "../../context/PagerGestureContext";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -28,7 +29,7 @@ import { useCreateBackground } from "../../libs/today-bar";
 import { storage } from "../../libs/storage";
 import { formatCount } from "../../libs/format-count";
 import { personHandle } from "../../libs/person-name";
-import { activityLabel, colors, detailOf, elapsed, type ActivityKind, type Extra } from "./activity";
+import { activityLabel, colors, detailOf, elapsed, isSoftTag, tagFills, tagWord, timeLeft, type ActivityKind, type Extra } from "./activity";
 import { activityItem, groupFor, type ActivityPlay } from "./activity-play";
 import { useExtraActivity } from "./useExtraActivity";
 import { useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
@@ -328,10 +329,10 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
             <PillFace live kind="lobby">
               <View>
                 <Avatar uri={room.hostAvatar ? getAvatarUrl(room.hostAvatar, 96) ?? null : null} size={shelfFace.size} radius={shelfFace.radius} name={room.host} />
-                <LobbyOrbit size={shelfFace.size} radius={shelfFace.radius} />
+                <LiveAvatarOrbit size={shelfFace.size} radius={shelfFace.radius} palette={lobbyOrbit} />
               </View>
             </PillFace>
-            <FaceBadge lookup={room.hostAddress} />
+            <FaceTag kind="lobby" />
             <PillText kind="lobby" name={<TileIdentity fallback={room.host} lookup={room.hostAddress} />}
               line={`${room.players}/${room.max}`} />
           </Pill>
@@ -342,8 +343,8 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
             <PillFace kind={row.kind}>
               <Avatar uri={row.avatar ? getAvatarUrl(row.avatar, 96) ?? null : null} size={shelfFace.size} radius={shelfFace.radius} name={row.name} />
             </PillFace>
-            <FaceBadge lookup={row.wallet} />
-            <PillText kind={row.kind} name={<TileIdentity displayName={row.name && row.name.toLowerCase() !== row.wallet.toLowerCase() ? row.name : null} fallback={row.name} lookup={row.wallet} />} line={detailOf(row)} />
+            <FaceTag kind={row.kind} />
+            <PillText kind={row.kind} name={<TileIdentity displayName={row.name && row.name.toLowerCase() !== row.wallet.toLowerCase() ? row.name : null} fallback={row.name} lookup={row.wallet} />} line={detailOf(row)} startsAt={countdownOf(row)} />
           </Pill>
         ))}
       </ShelfScroll>
@@ -471,9 +472,10 @@ function Pill({ label, onPress, onMenu, children }: {
 function PillFace({ children, seen, closeFriends, live, kind }: { children: React.ReactNode; seen?: boolean; closeFriends?: boolean; live?: boolean; kind?: ActivityKind }) {
   const c = usePillColors();
   const { isLight } = useAppTheme();
-  // Faces only: the ring is the activity's colour, as in the pill's label.
-  const kindRing = React.useContext(AvatarsOnly) && kind ? colors[kind][isLight ? 1 : 0] : null;
-  const ring = kindRing ?? (seen || live ? "transparent" : closeFriends ? "#22c55e" : c.ring);
+  // The ring is the activity's colour, like its tag. A pill drops it once watched.
+  const busy = React.useContext(AvatarsOnly);
+  const kindRing = kind ? tagFills[kind][isLight ? 2 : 0] : c.ring;
+  const ring = busy && kind ? kindRing : seen || live ? "transparent" : closeFriends ? "#22c55e" : kindRing;
   const face = useFace();
   return (
     <View style={[styles.ring, face.size !== FACE_SIZE && { width: face.size + 7, height: face.size + 7, borderRadius: face.radius + 3.5 }, { borderColor: ring }, seen && styles.faceSeen]} pointerEvents="none">
@@ -482,27 +484,79 @@ function PillFace({ children, seen, closeFriends, live, kind }: { children: Reac
   );
 }
 
-const symbols = { moment: "Camera", stage: "Mic", stream: "Video", lobby: "Gamepad2",
-  scheduledStage: "Mic", scheduledLive: "Video", replay: "RotateCcw", mint: "Gem", event: "Calendar", post: "MessageCircle" } as const;
+const orbit = (base: string, trail: string, highlight: string) =>
+  ({ base, trail, highlight, colors: [base, base, trail, highlight, trail, base] });
+/** Moving rings in the tag's own colour, so a stage never reads as a live. */
+const stageOrbit = orbit("#7c3aed", "#a78bfa", "#e4dbff");
+const lobbyOrbit = orbit("#1fc55b", "#4ade80", "#d3fbe0");
 
-function PillText({ name, line, kind, busy }: { name: React.ReactNode; line?: string; kind: ActivityKind; busy?: boolean }) {
+/** Time left until `at`. Ticks each second only in the last minute or two. */
+function useTimeLeft(at?: string) {
+  const [now, setNow] = useState(() => Date.now());
+  const near = !!at && Date.parse(at) - now < 120_000;
+  useEffect(() => {
+    if (!at) return;
+    const id = setInterval(() => setNow(Date.now()), near ? 1000 : 15_000);
+    return () => clearInterval(id);
+  }, [at, near]);
+  return at ? timeLeft(at, now) : "";
+}
+
+/** Scheduled Stages and Lives count down; everything else says its detail. */
+const countdownOf = (row: Extra) => (row.kind.startsWith("scheduled") ? row.at : undefined);
+
+/** Word tag colours: solid is on now or new, soft is later or over. */
+function useTagColors(kind: ActivityKind) {
+  const { isLight } = useAppTheme();
+  const at = isLight ? 2 : 0;
+  return isSoftTag(kind)
+    ? { fill: softFills[kind as keyof typeof softFills][isLight ? 1 : 0], ink: colors[kind][isLight ? 1 : 0] }
+    : { fill: tagFills[kind][at], ink: tagFills[kind][at + 1] };
+}
+/** The kind's fill at 26% over near-black, or 14% over white. */
+const softFills = {
+  scheduledStage: ["hsl(262,50%,18%)", "hsl(263,70%,93%)"], scheduledLive: ["hsl(350,58%,16%)", "hsl(351,68%,93%)"],
+  event: ["hsl(28,63%,18%)", "hsl(24,60%,92%)"], replay: ["hsl(223,4%,25%)", "hsl(220,6%,91%)"],
+};
+
+function PillText({ name, line, kind, busy, startsAt }: { name: React.ReactNode; line?: string; kind: ActivityKind; busy?: boolean; startsAt?: string }) {
   const c = usePillColors();
   const { t } = useTranslation();
-  const { isLight } = useAppTheme();
-  const color = colors[kind][isLight ? 1 : 0];
-  if (React.useContext(AvatarsOnly)) return null;
+  const tag = useTagColors(kind);
+  const avatarsOnly = React.useContext(AvatarsOnly);
+  const left = useTimeLeft(avatarsOnly ? undefined : startsAt);
+  if (avatarsOnly) return null;
+  const detail = left ? t("stories.activity.inTime", { time: left, defaultValue: "in {{time}}" }) : line;
   return (
     <View style={styles.text} pointerEvents="none">
       <View style={styles.nameRow}>
         {name}
       </View>
-      <View style={styles.activityIcon}>
-        <Icon name={symbols[kind]} size={16} color={color} strokeWidth={2.2} />
+      <View style={styles.lineRow}>
+        {!busy && (
+          <View style={[styles.tag, { backgroundColor: tag.fill }]}>
+            <Text style={[styles.tagText, { color: tag.ink }]} numberOfLines={1}>{tagWord(kind, t)}</Text>
+          </View>
+        )}
+        {detail ? <Text style={[styles.line, { color: c.sub }]} numberOfLines={1}>{detail}</Text> : null}
       </View>
-      <Text style={[styles.line, { color: c.sub }]} numberOfLines={1}>
-        {busy ? line : <Text style={{ color, fontWeight: "700" }}>{activityLabel(kind, t)}</Text>}
-        {!busy && line ? " · " + line : null}
-      </Text>
+    </View>
+  );
+}
+
+/** Faces only: the same word on the face, scheduled or not. */
+function FaceTag({ kind }: { kind: ActivityKind }) {
+  const c = usePillColors();
+  const { t } = useTranslation();
+  const tag = useTagColors(kind);
+  if (!React.useContext(AvatarsOnly)) return null;
+  return (
+    <View style={styles.faceTagSeat} pointerEvents="none">
+      <View style={[styles.faceTagGap, { backgroundColor: c.gap }]}>
+        <View style={[styles.tag, { backgroundColor: tag.fill }]}>
+          <Text style={[styles.tagText, { color: tag.ink }]} numberOfLines={1}>{tagWord(kind, t)}</Text>
+        </View>
+      </View>
     </View>
   );
 }
@@ -565,7 +619,7 @@ function MeTile({
           ? <View style={[styles.retry, { backgroundColor: c.wash }]}><Icon name="RotateCcw" size={16} color={c.ink} /></View>
           : <Avatar uri={avatar} size={face.size} radius={face.radius} name={name} />}
       </PillFace>
-      <FaceBadge lookup={address} />
+      <FaceTag kind="moment" />
       <PillText kind="moment" busy={!!line} name={<TileIdentity displayName={name} fallback={name} lookup={address} />} line={line || elapsed(entry?.latestAt)} />
       {pending && !failed && !avatarsOnly ? (
         <View style={[styles.progressTrack, { backgroundColor: c.wash }]} pointerEvents="none">
@@ -581,7 +635,7 @@ function LiveTile({ item, single, onOpen, onMenu }: { item: LiveNowItem; single:
   const face = useFace();
   const liveLabel = t("stages.live");
   const line = item.kind === "stage"
-    ? [item.count ? t("stories.spot.listening", { n: item.count, defaultValue: "{{n}} listening" }) : ""]
+    ? [item.count ? t("stories.play.going", { n: item.count, defaultValue: "{{n}} going" }) : ""]
     : [
         item.count ? t("stories.spot.watching", { n: item.count, defaultValue: "{{n}} watching" }) : "",
         item.views != null ? t("stories.spot.views", { count: item.views, n: formatCount(item.views) }) : "",
@@ -593,8 +647,15 @@ function LiveTile({ item, single, onOpen, onMenu }: { item: LiveNowItem; single:
       onPress={onOpen}
       onMenu={onMenu}
     >
-      <PillFace live kind={item.kind}><LiveFace item={item} size={face.size} radius={face.radius} liveOrbit /></PillFace>
-      <FaceBadge lookup={item.badge == null ? item.wallet : undefined} badge={item.badge} />
+      <PillFace live kind={item.kind}>
+        {item.kind === "stage" ? (
+          <View>
+            <LiveFace item={item} size={face.size} radius={face.radius} live={false} />
+            <LiveAvatarOrbit size={face.size} radius={face.radius} palette={stageOrbit} />
+          </View>
+        ) : <LiveFace item={item} size={face.size} radius={face.radius} liveOrbit />}
+      </PillFace>
+      <FaceTag kind={item.kind} />
       <PillText kind={item.kind}
         name={<TileIdentity displayName={item.displayName} fallback={item.username || item.title} lookup={item.badge == null ? item.wallet : undefined} badge={item.badge} />}
         line={line.find(Boolean) || undefined}
@@ -611,14 +672,6 @@ function useTileBadge(lookup?: string, badge?: number) {
   const account = useBadgeAccount(badge == null ? lookup : undefined);
   const artwork = badge ?? (account && !account.hideBadgeAndBalance ? getBadgeUrlFor(account) : undefined);
   return { account, artwork };
-}
-
-/** The same badge on the face's corner, shown only when the row is faces only. */
-function FaceBadge({ lookup, badge }: { lookup?: string; badge?: number }) {
-  const avatarsOnly = React.useContext(AvatarsOnly);
-  const { artwork } = useTileBadge(avatarsOnly ? lookup : undefined, avatarsOnly ? badge : undefined);
-  if (!avatarsOnly || artwork == null) return null;
-  return <Image source={artwork} style={styles.faceBadge} contentFit="contain" pointerEvents="none" />;
 }
 
 function TileIdentity({ displayName, fallback, lookup, badge }: {
@@ -647,7 +700,7 @@ function PersonTile({ entry, single, onOpen, onMenu }: { entry: ShelfEntry; sing
       <PillFace kind="moment" seen={entry.seen} closeFriends={!!entry.closeFriends && !entry.own}>
         <Avatar uri={avatarOf(entry.author, 96)} size={face.size} radius={face.radius} name={name} />
       </PillFace>
-      <FaceBadge lookup={entry.author.address} />
+      <FaceTag kind="moment" />
       <PillText kind="moment" line={elapsed(entry.latestAt)} name={<TileIdentity displayName={name} fallback={name} lookup={entry.author.address} />} />
     </Pill>
   );
@@ -682,13 +735,17 @@ const styles = StyleSheet.create({
   },
   ring: { width: FACE_SIZE + 7, height: FACE_SIZE + 7, borderRadius: FACE_RADIUS + 3.5, borderWidth: 1.5, padding: 2, alignItems: "center", justifyContent: "center" },
   faceSeen: { opacity: 0.8 },
-  text: { flex: 1, minWidth: 0, gap: 1 },
-  activityIcon: { position: "absolute", top: 0, end: 5 },
-  nameRow: { paddingEnd: 23, flexDirection: "row", alignItems: "center", gap: 5, minWidth: 0 },
+  text: { flex: 1, minWidth: 0, gap: 3 },
+  lineRow: { flexDirection: "row", alignItems: "center", gap: 5, minWidth: 0 },
+  tag: { flexShrink: 0, height: 15, paddingHorizontal: 5, borderRadius: 7.5, justifyContent: "center" },
+  tagText: { fontSize: 10, lineHeight: 13, fontWeight: "800", includeFontPadding: false },
+  // Inside the row's height, so the scroll view never clips it.
+  faceTagSeat: { position: "absolute", left: -6, right: -6, bottom: -2, alignItems: "center" },
+  faceTagGap: { padding: 2, borderRadius: 9.5 },
+  nameRow: { flexDirection: "row", alignItems: "center", gap: 5, minWidth: 0 },
   name: { flexShrink: 1, fontSize: 13.5, fontWeight: "700" },
-  line: { fontSize: 11.5, fontWeight: "500" },
-  identityBadge: { width: 14, height: 14 },
-  faceBadge: { position: "absolute", right: 0, bottom: 0, width: 19, height: 19 },
+  line: { flexShrink: 1, fontSize: 11.5, fontWeight: "500" },
+  identityBadge: { width: 14, height: 14, transform: [{ translateY: -0.5 }] },
   loadingPill: { flexGrow: 0 },
   loadingFace: { width: FACE_SIZE, height: FACE_SIZE, borderRadius: FACE_RADIUS, marginLeft: 2 },
   loadingBars: { gap: 6 },

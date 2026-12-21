@@ -24,7 +24,6 @@ interface Stream {
   scheduledAt?: string;
   scheduledFor?: string;
   endedAt?: string;
-  recording?: { durationSec?: number };
 }
 
 export function useExtraActivity(viewer: string, enabled: boolean) {
@@ -66,10 +65,8 @@ export function useExtraActivity(viewer: string, enabled: boolean) {
     if (at && stream.status?.toLowerCase() === "scheduled" && stream.tokenId != null) {
       rows.push({ ...identity, kind: "scheduledLive", at, tokenId: String(stream.tokenId), open: () => navigation.navigate(ScreenNames.PostResolver, { tokenId: String(stream.tokenId) }) });
     } else if (stream.endedAt && extractReplayUrl(stream)) {
-      const seconds = Math.floor(stream.recording?.durationSec || 0);
       rows.push({ ...identity, kind: "replay", at: stream.endedAt, replayUrl: extractReplayUrl(stream) ?? null,
         tokenId: stream.tokenId != null ? String(stream.tokenId) : null,
-        detail: seconds > 0 ? Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0") : undefined,
         open: () => navigation.navigate(ScreenNames.LiveViewer, { streamId: id, tokenId: stream.tokenId, isLive: false }) });
     }
   }
