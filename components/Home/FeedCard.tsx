@@ -178,18 +178,20 @@ import {
 } from "../../libs/link-copy-count";
 import { sharePostAsImage } from "../../libs/shareImage";
 import { cacheConfirmedReaction } from "../../libs/liveCounts";
+import { flushQueuedVote, queuedVotes, sendVote, voteLocked, votesInFlight, type ConfirmedVote } from "../../libs/voteQueue";
 import {
   engagementGeneration,
   applyEngagement,
   revertEngagement,
   engagementKeyOf,
   isFailedResponse,
+  markReactionSettled,
   useEngagement,
 } from "../../libs/engagementCache";
 import { markTokenUnlocked, useTokenUnlocked } from "../../libs/unlocked-tokens";
 import { secondsToHMMSS } from "../../libs/date.util";
 import { useStreamAccessInfo } from "../../libs/validators.util";
-import { voteOnNFT, reactToNFT, getPpvSalesCount, getNFT } from "../../services/nft.service";
+import { getPpvSalesCount, getNFT } from "../../services/nft.service";
 import {
   applyReactionDelta,
   heldReaction,
@@ -291,20 +293,6 @@ type PostEdits = {
 const NO_EDITS: PostEdits = {};
 // One shared empty list, so a post with no categories keeps FeedCaption's memo.
 const NO_CATEGORIES: string[] = [];
-// Votes in flight, per post. Shared by every mounted card for that post, so
-// the lists HomeScreen keeps over the same posts cannot send two at once, and
-// a vote still out on one post never blocks a tap on the next.
-// Post key -> when its vote went out. A request that never settles (a body
-// that stalls after the headers, a token refresh that never returns) must not
-// leave the heart dead for the rest of the session, so a lock older than the
-// request ceiling no longer blocks a tap.
-const votesInFlight = new Map<string, number>();
-const VOTE_LOCK_MS = 25_000;
-const voteLocked = (key: string) => {
-  const at = votesInFlight.get(key);
-  return at != null && Date.now() - at < VOTE_LOCK_MS;
-};
-
 export function resolveContentType(item: UnifiedFeedItem): PostContentType {
   if (item.postType === "live") return "live";
   if (item.postType === "short") return "short";
@@ -1392,15 +1380,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         }
       });
     }
-    // One vote at a time: a double-tap otherwise reads the same stale
-    // myReaction twice and fires two toggles that cancel server-side, leaving
-    // the overlay asserting a reaction the server no longer holds.
-    if (voteLocked(engagementKey)) return;
     requireAuth?.(() => {
-      // Auth can defer callbacks; recheck when the authorized action runs.
-      if (voteLocked(engagementKey)) return;
-      const lockedAt = Date.now();
-      votesInFlight.set(engagementKey, lockedAt);
       const generation = engagementGeneration();
       const wasLiked = liked;
       const wasDisliked = disliked;
@@ -1442,19 +1422,40 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       };
 
       // Publish to the shared overlay; the sync effect above pushes it into
-      // this card and every other mounted card for the same post.
-      applyEngagement(engagementKey, countsAt(voteWeight));
+      // this card and every other mounted card for the same post. This runs
+      // on every tap, before anything goes to the server.
+      const optimistic = countsAt(voteWeight);
+      applyEngagement(engagementKey, optimistic);
       // A dislike takes the post out of this viewer's feeds; undoing it brings it back.
       if (nextNegative && !wasNegative) hideDislikedPost(tokenId);
       else if (wasNegative && !nextNegative) restoreDislikedPost(tokenId);
+
+      // One request at a time per post: two toggles racing each other can
+      // cancel server-side. A tap made while one is out is queued instead of
+      // dropped, and sent as soon as the one ahead of it lands.
+      if (voteLocked(engagementKey)) {
+        queuedVotes.set(engagementKey, { want: next, fields: optimistic, generation });
+        return;
+      }
+      queuedVotes.delete(engagementKey);
+      const lockedAt = Date.now();
+      votesInFlight.set(engagementKey, lockedAt);
+      // What the server holds once this request lands, for a queued tap.
+      let settledHeld: PostReaction | null = next;
+      let settledFields: ConfirmedVote = optimistic;
+      let failed = false;
 
       const rollback = (error?: unknown) => {
         if (generation !== engagementGeneration() || votesInFlight.get(engagementKey) !== lockedAt) return;
         // Session invalidation already cleared account-specific overlays.
         // Restoring the old vote here would paint the signed-out feed with it.
         if (error instanceof SessionExpiredError) return;
-        if (nextNegative && !wasNegative) restoreDislikedPost(tokenId);
-        else if (wasNegative && !nextNegative) hideDislikedPost(tokenId);
+        failed = true;
+        // Any tap queued behind this one goes too: the heart returns to
+        // where it was before the first tap.
+        queuedVotes.delete(engagementKey);
+        if (wasNegative) hideDislikedPost(tokenId);
+        else restoreDislikedPost(tokenId);
         // Restore only the fields this handler owns, so a concurrent save or
         // repost that succeeded is not undone.
         revertEngagement(engagementKey, {
@@ -1472,10 +1473,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
 
       // Plain like/dislike keeps using the long-lived vote endpoint; anything
       // else needs the reaction one. Same row either way on the server.
-      const request =
-        reaction === "like" || reaction === "dislike"
-          ? voteOnNFT({ streamTokenId: tokenId, vote: reaction === "like", account: userAddress })
-          : reactToNFT({ streamTokenId: tokenId, reaction });
+      const request = sendVote(tokenId, reaction, userAddress);
 
       request
         // A 200 carrying `{ error }` resolves rather than throwing
@@ -1501,6 +1499,14 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           const truth = settledReaction(res, reaction);
           const target = truth === undefined ? next : truth;
           const confirmed = countsAt(applied, target);
+          settledHeld = target;
+          settledFields = confirmed;
+          // A tap queued behind this one owns the heart now: leave its
+          // optimistic state up rather than flashing this result first.
+          if (queuedVotes.has(engagementKey)) {
+            markReactionSettled(engagementKey);
+            return;
+          }
           if (applied !== voteWeight || target !== next) {
             applyEngagement(engagementKey, confirmed);
             if (target !== next) {
@@ -1514,7 +1520,12 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         .catch(rollback)
         .finally(() => {
           // Only our own lock: a stale one may already have been replaced.
-          if (votesInFlight.get(engagementKey) === lockedAt) votesInFlight.delete(engagementKey);
+          if (votesInFlight.get(engagementKey) !== lockedAt) return;
+          votesInFlight.delete(engagementKey);
+          if (!failed) {
+            flushQueuedVote(engagementKey, tokenId, userAddress, queryClient, settledHeld, settledFields,
+              () => toastError(t("feedCard.reactionFailed")));
+          }
         });
     });
   }, [queryClient, tokenId, liked, disliked, likeCount, dislikeCount, myReaction, reactionCounts, engagementKey, userAddress, requireAuth, voteWeight, isCurrentlyLive, liveReactionStreamId, isReactionSocketConnected, emitLiveReaction, setSelfLiveReaction]);

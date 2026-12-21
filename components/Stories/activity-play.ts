@@ -13,16 +13,39 @@ export interface ActivityAction {
   run: () => void;
 }
 
+/** What the page itself shows, beyond the picture (concept 12-21). */
+export type ActivityShow =
+  | { type: 'stage'; spaceId: string }
+  | { type: 'lobby'; game: string; players: number; max: number; cover: string }
+  | { type: 'countdown'; at: string; spaceId?: string }
+  | { type: 'replay'; url: string; durationSec?: number }
+  | { type: 'mint'; postId: string; price?: string | null }
+  | { type: 'event'; eventId: string; place?: string | null; going?: number }
+  | { type: 'post'; text?: string | null; video?: string | null };
+
+/** A main button that is a switch: it reads its own state. */
+export type ActivityToggle =
+  | { type: 'stageReminder'; spaceId: string }
+  | { type: 'notifyLive'; creator: string; name?: string | null }
+  | { type: 'rsvp'; eventId: string };
+
 export interface ActivityPlay {
   kind: ActivityKind;
   /** Keys for "Hide", the same ones the row's menu hides. */
   hideIds: string[];
   title?: string | null;
   detail?: string | null;
+  /** Short viewer count on a live's badge ("1.2K"). */
+  crowd?: string | null;
   /** On-air stream: played muted-or-not right in the page. */
   live?: { streamId: string; urls: string[] };
+  show?: ActivityShow;
+  /** Replaces the main button with a switch (Remind me, I'm going). */
+  toggle?: ActivityToggle;
   main: ActivityAction;
   second?: ActivityAction;
+  /** Post id behind it: a heart beside the button likes the post. */
+  heart?: string;
 }
 
 export const ACTIVITY_ID = 'activity:';

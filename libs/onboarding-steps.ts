@@ -62,7 +62,7 @@ const STOREFRONT_HIDDEN_STEPS: readonly OnboardingStepId[] = ["wallet", "rewards
 
 export const ONBOARDING_STEPS: readonly OnboardingStepDef[] = ([
   { id: "profile", screen: ScreenNames.EditProfile, icon: "UserRound" },
-  { id: "wallet", screen: ScreenNames.CommandCentre, icon: "Wallet" },
+  { id: "wallet", screen: ScreenNames.Dpay, icon: "Wallet" },
   { id: "feed", screen: ScreenNames.Prompt, icon: "Sparkles" },
   { id: "first-post", screen: ScreenNames.Upload, icon: "PenLine" },
   { id: "follow", screen: ScreenNames.Explore, icon: "Users" },

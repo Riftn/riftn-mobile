@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { getDefaultChainId } from '../../libs/defaultChain';
 import { AppState, Linking, ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { CommandSections } from '../../screens/CommandCentreScreen';
 import { TAB_BAR_CONTENT_INSET } from '../../navigation/tabBarLayout';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
@@ -245,6 +246,8 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           <Text style={s.nftTitle}>{t('collected.walletTitle', { defaultValue: 'NFTs' })}</Text>
           <CollectedGrid address={walletAddress} own showSwitch quickRemove horizontalInset={16} />
         </View>}
+        {/* Moved from the old Command screen so nothing is lost. */}
+        {!!walletAddress && <CommandSections parts={["activity", "subscriptions"]} />}
       </View>
     </ScrollView>
 

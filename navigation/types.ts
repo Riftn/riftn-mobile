@@ -242,7 +242,7 @@ export type AppStackParamList = {
    * in a component, `emitProfileDeepLink()` outside one.
    */
   [ScreenNames.Profile]: { tab?: string } | undefined;
-  [ScreenNames.Earnings]: undefined;
+  [ScreenNames.Earnings]: { initialTab?: "overview" | "sources" | "posts" | "transactions" | "audience" | "compare" } | undefined;
   /** Menu entries deep-link to a tab: Bookmarks opens "saved". */
   [ScreenNames.MyLibrary]: { initialTab?: "myPosts" | "liked" | "saved" | "folders" | "unlocked" | "watched" } | undefined;
   [ScreenNames.FullscreenVideo]: {

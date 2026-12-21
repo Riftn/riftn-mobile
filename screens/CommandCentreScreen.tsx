@@ -14,7 +14,7 @@ import { tokenLabel } from '../libs/token-label';
  * See hooks/useCommandCentre.ts for the one deliberate data difference (no
  * on-chain transfer index on mobile).
  */
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -275,107 +275,30 @@ const ActivityRow: React.FC<{ item: ActivityItem }> = ({ item }) => {
 
 // ── Screen ──────────────────────────────────────────────────────────────────
 
-export default function CommandCentreScreen() {
+export type CommandPart = "engagement" | "stats" | "activity" | "subscriptions";
+
+/**
+ * Cards from the old Command screen, now shown on Earnings > Audience
+ * (engagement, stats) and on the Wallet (activity, subscriptions), so
+ * nothing it showed was lost when it was retired.
+ */
+export function CommandSections({ parts }: { parts: CommandPart[] }) {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
-  const navigation = useNavigation<any>();
   const user = useUser() as any;
-  const { isSignedIn, needsUsername } = useAuthState();
-  useGateToHome(isSignedIn && !needsUsername);
-
   const wallet: string | null = user?.walletAddress || user?.address || null;
-  const focused = useIsFocused();
-  // The account endpoint refreshes Team Up and lent badges on each visit.
-  const badge = useQuery({
-    queryKey: ["account", "command-centre-badge", wallet],
-    enabled: focused && isSignedIn && !!wallet,
-    staleTime: 0,
-    refetchOnMount: "always",
-    queryFn: async () => {
-      const profile = await getAccountProfile(wallet!);
-      if (!profile) throw new Error("Missing Command Centre profile");
-      return {
-        balance: profile.badgeBalance,
-        own: profile.ownBadgeBalance,
-        lock: profile.badgeLock,
-      };
-    },
-  });
-  const badgeBalance = badge.data?.balance ?? user?.badgeBalance;
-  const [incomeRange, setIncomeRange] = useState<IncomeRange>("1m");
   const [engRange, setEngRange] = useState<EngRange>("30d");
+  const want = (p: CommandPart) => parts.includes(p);
 
-  // With app tokens on, show what you hold yourself (like the menu).
-  // badgeBalance also counts tokens Teamed up / lent to you, so a Team up
-  // member saw the whole team's pool here.
-  const appTokensOn = useAppTokensConfig(isSignedIn).data?.enabled === true;
-  const ownApp = Number(useAppTokens(appTokensOn).data?.balance);
-  const shownBalance = appTokensOn
-    ? (Number.isFinite(ownApp) ? ownApp : 0)
-    : (badge.data?.own ?? user?.ownBadgeBalance ?? badgeBalance ?? user?.balance ?? 0);
-
-  const tips = useTipsReceived();
-  const ppv = usePpvSales();
   const activity = useRecentActivity();
   const subs = useSubscriptionsSummary();
-
   const analytics = useQuery({
     queryKey: ["cc-analytics", wallet, engRange],
     queryFn: () => getMyAnalytics(engRange),
-    enabled: !!wallet,
+    enabled: !!wallet && want("engagement"),
     staleTime: 5 * 60_000,
     retry: false,
   });
-
-  // Same maths as web's IncomeChart: filter by range, total per source, then
-  // percentages, over tips and pay-per-view sales.
-  const { slices, totalEarned } = useMemo(() => {
-    const start = rangeStart(incomeRange);
-    const inRange = (d: string) => !start || new Date(d) >= start;
-
-    let tipsTotal = 0;
-    (tips.data ?? []).forEach((r) => {
-      if (inRange(r.created_at)) tipsTotal += Number(r.amount) || 0;
-    });
-    let ppvTotal = 0;
-    (ppv.data ?? []).forEach((r) => {
-      if (inRange(r.created_at)) ppvTotal += Number(r.amount) || 0;
-    });
-
-    const totals: Record<string, number> = {
-      tips: Math.round(tipsTotal * 100) / 100,
-      ppv: Math.round(ppvTotal * 100) / 100,
-    };
-    const total = Object.values(totals).reduce((a, b) => a + b, 0);
-
-    return {
-      totalEarned: Math.round(total * 100) / 100,
-      slices: INCOME_SOURCES.map((s) => ({
-        label: t(`commandCentre.incomeSources.${s.key}`, { defaultValue: s.label }),
-        color: s.color,
-        raw: totals[s.key],
-        value: total > 0 ? Math.round((totals[s.key] / total) * 1000) / 10 : 0,
-      })),
-    };
-  }, [tips.data, ppv.data, incomeRange, t]);
-
-  const incomeLoading = tips.isLoading || ppv.isLoading;
-  // Only when there is nothing to show: a failed refresh keeps the last good
-  // numbers on screen.
-  const incomeError = (tips.isError && !tips.data) || (ppv.isError && !ppv.data);
   const activityError = activity.isError && !activity.data;
-
-  const onRefresh = useCallback(() => {
-    if (wallet) void badge.refetch();
-    void tips.refetch();
-    void ppv.refetch();
-    void activity.refetch();
-    void analytics.refetch();
-    subs.refetch();
-  }, [wallet, badge, tips, ppv, activity, analytics, subs]);
-
-  const refreshing =
-    tips.isRefetching || ppv.isRefetching || activity.isRefetching || analytics.isRefetching;
 
   const stats = [
     { label: t("commandCentre.followers"), value: fmt(user?.followers ?? 0) },
@@ -385,93 +308,9 @@ export default function CommandCentreScreen() {
   ];
 
   return (
-    <View className="bg-theme-background" style={styles.root}>
-      <ScreenHeader
-        title={t("commandCentre.title")}
-        subtitle={t("commandCentre.mobileSubtitle")}
-        canGoBack
-        icon="command"
-      />
-
-      <ScrollView
-        contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 28 }}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <DeHubRefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={theme.colors.accent}
-          />
-        }
-      >
-        {/* Balance */}
-        <Card
-          title={t("commandCentre.balance")}
-          action={
-            <Pressable
-              onPress={() => navigation.navigate(ScreenNames.Dpay, { initialTab: "wallet" })}
-              style={styles.walletBtn}
-            >
-              <Icon name="Wallet" size={15} color="#000000" />
-              <Text style={styles.walletBtnText}>{t("commandCentre.fullWallet")}</Text>
-            </Pressable>
-          }
-        >
-          <Text style={styles.balanceBig}>
-            {fmt(shownBalance)}
-            <Text style={styles.balanceUnit}> <DhbCoin size={26} /></Text>
-          </Text>
-          <ProfileAssets />
-        </Card>
-
-        {badgeBalance != null && (
-          <BadgeProgress
-            balance={badgeBalance}
-            lock={badge.data ? badge.data.lock : user?.badgeLock}
-            username={user?.username}
-          />
-        )}
-
-        {/* Income */}
-        <Card title={t("commandCentre.income")}>
-          {totalEarned > 0 && !incomeError && (
-            <Text style={styles.incomeTotal}>{totalEarned.toLocaleString()} <DhbCoin /></Text>
-          )}
-          <RangeRow items={INCOME_RANGES} active={incomeRange} onSelect={setIncomeRange} />
-
-          {incomeLoading ? (
-            <PageContentSkeleton style={{ marginVertical: 32 }} />
-          ) : incomeError ? (
-            <LoadError
-              onRetry={() => {
-                void tips.refetch();
-                void ppv.refetch();
-              }}
-            />
-          ) : (
-            <View style={{ alignItems: "center", marginTop: 12 }}>
-              {totalEarned > 0 ? (
-                <IncomeDonut slices={slices.filter((s) => s.raw > 0)} />
-              ) : (
-                <View style={styles.chartEmpty}>
-                  <Text style={styles.dim}>{t("commandCentre.noIncomeInPeriod")}</Text>
-                </View>
-              )}
-              <View style={styles.legend}>
-                {slices.map((s) => (
-                  <View key={s.label} style={styles.legendItem}>
-                    <View style={[styles.legendDot, { backgroundColor: s.color }]} />
-                    <Text style={styles.legendText}>
-                      <Text style={{ color: s.color, fontWeight: "700" }}>{s.value}%</Text> {s.label}
-                      <Text style={styles.dim}> ({s.raw.toLocaleString()})</Text>
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            </View>
-          )}
-        </Card>
-
+    <>
+      {want("engagement") && (
+        <>
         {/* Engagement */}
         <Card title={t("commandCentre.engagement")}>
           <RangeRow items={ENG_RANGES} active={engRange} onSelect={setEngRange} />
@@ -508,6 +347,28 @@ export default function CommandCentreScreen() {
           )}
         </Card>
 
+        </>
+      )}
+      {want("stats") && (
+        <>
+        {/* Stats */}
+        <Card style={{ paddingVertical: 12 }}>
+          <View style={{ flexDirection: "row" }}>
+            {stats.map((s, i) => (
+              <View
+                key={s.label}
+                style={[styles.statCell, i > 0 && styles.statCellDivider]}
+              >
+                <Text style={styles.statCellValue}>{s.value}</Text>
+                <Text style={styles.statCellLabel}>{s.label}</Text>
+              </View>
+            ))}
+          </View>
+        </Card>
+        </>
+      )}
+      {want("activity") && (
+        <>
         {/* Recent activity */}
         <Card title={t("commandCentre.recentActivity")}>
           {activity.isLoading ? (
@@ -523,6 +384,10 @@ export default function CommandCentreScreen() {
           )}
         </Card>
 
+        </>
+      )}
+      {want("subscriptions") && (
+        <>
         {/* Subscriptions */}
         <Card title={t("commandCentre.subscriptions")}>
           {subs.isLoading ? (
@@ -551,24 +416,19 @@ export default function CommandCentreScreen() {
           )}
         </Card>
 
-        {/* Stats */}
-        <Card style={{ paddingVertical: 12 }}>
-          <View style={{ flexDirection: "row" }}>
-            {stats.map((s, i) => (
-              <View
-                key={s.label}
-                style={[styles.statCell, i > 0 && styles.statCellDivider]}
-              >
-                <Text style={styles.statCellValue}>{s.value}</Text>
-                <Text style={styles.statCellLabel}>{s.label}</Text>
-              </View>
-            ))}
-          </View>
-        </Card>
-      </ScrollView>
-      <DeHubRefreshMark refreshing={refreshing} />
-    </View>
+        </>
+      )}
+    </>
   );
+}
+
+/** The Command screen was retired; old links land on Earnings > Compare. */
+export default function CommandCentreScreen() {
+  const navigation = useNavigation<any>();
+  useEffect(() => {
+    navigation.replace(ScreenNames.Earnings, { initialTab: "compare" });
+  }, [navigation]);
+  return null;
 }
 
 const styles = StyleSheet.create({

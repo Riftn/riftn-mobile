@@ -154,12 +154,44 @@ export function captureScrollStopTouch(): boolean {
   return isFeedGliding();
 }
 
+// How fast (dp/s) each mounted feed is moving right now, from lists that can
+// tell (the Android fling settle). Lists that can't fall back to isFeedGliding.
+const speedProbes = new Set<() => number>();
+export function registerFeedSpeedProbe(probe: () => number): () => void {
+  speedProbes.add(probe);
+  return () => { speedProbes.delete(probe); };
+}
+let stoppedAt = -Infinity;
+let stoppedSpeed = 0;
+/** A finger stopped a moving feed; how fast it was going just before. */
+export function noteFeedStopped(speed: number): void {
+  stoppedAt = Date.now();
+  stoppedSpeed = speed;
+}
+/** Faster than this, a tap on the feed is read as "stop", not as a press. */
+export const TAP_STOPS_FEED_SPEED = 400;
+const STOPPED_TAP_MS = 300;
+/**
+ * Is the feed moving too fast for a tap on it to mean anything but "stop"?
+ * Once it has slowed to a crawl or stopped, it is not: a heart tap then counts
+ * at once instead of waiting out the rest of the glide.
+ */
+export function feedTooFastToTap(now = Date.now()): boolean {
+  if (!speedProbes.size) return isFeedGliding(now);
+  if (now - stoppedAt < STOPPED_TAP_MS && stoppedSpeed > TAP_STOPS_FEED_SPEED) return true;
+  for (const probe of speedProbes) if (probe() > TAP_STOPS_FEED_SPEED) return true;
+  return false;
+}
+
 export function __resetScrollActivityForTests(): void {
   ambient.clear();
   cancelResume = undefined;
   feeds.clear();
   panels.clear();
   settledAt = lastListStop = -Infinity;
+  speedProbes.clear();
+  stoppedAt = -Infinity;
+  stoppedSpeed = 0;
   backlog.clear();
   if (wake !== undefined) clearTimeout(wake);
   wake = undefined;

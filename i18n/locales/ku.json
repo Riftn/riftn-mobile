@@ -10358,6 +10358,7 @@
     "tabSources": "Çavkanî",
     "tabPosts": "Post",
     "tabTransactions": "Danûstandin",
+    "tabCompare": "Berhevkirin",
     "signIn": "Têkeve da ku dahata xwe bibînî",
     "from": "Ji",
     "to": "Heta",
@@ -19591,7 +19592,8 @@
   },
   "profileImage": {
     "change": "Biguherîne",
-    "view": "Wêneyê bibîne"
+    "view": "Wêneyê bibîne",
+    "viewMoment": "Kêliyê bibîne"
   },
   "msgDelete": {
     "title": "Peyamê jê bibî?",

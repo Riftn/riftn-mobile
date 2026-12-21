@@ -1,4 +1,5 @@
 {
+  "postActivity": {"reposted": "bunu yeniden paylaştı", "reported": "Biri bu gönderiyi bildirdi", "leftLikes": "{{amount}} beğeni bıraktı", "liked": "bunu beğendi", "reactedWeighted": "{{emoji}} ile tepki verdi x{{amount}}", "reacted": "{{emoji}} ile tepki verdi"},
   "fractionHistory": {
     "button": "Geçmiş",
     "title": "Sahiplik geçmişi",
@@ -1693,7 +1694,7 @@
     "privateReply": "Özel bir yanıt gönder…",
     "replySent": "Yanıt gönderildi",
     "sendPrivateReply": "Özel bir yanıt gönder",
-    "play": {"joinStage": "Sahneye katıl", "joinLive": "Canlıya katıl", "joinGame": "Oyuna katıl", "watchReplay": "Tekrarı izle", "goToPost": "Gönderiye git", "goToEvent": "Etkinliğe git", "collect": "Koleksiyona ekle", "openStage": "Sahneyi aç", "hideStage": "Sahneyi gizle", "hideGame": "Oyunu gizle", "hideReplay": "Tekrarı gizle", "hideMint": "Mint’i gizle", "hideEvent": "Etkinliği gizle", "hidePost": "Gönderiyi gizle"},
+    "play": {"joinStage": "Sahneye katıl", "joinLive": "Canlıya katıl", "joinGame": "Oyuna katıl", "watchReplay": "Tekrarı izle", "goToPost": "Gönderiye git", "goToEvent": "Etkinliğe git", "collect": "Koleksiyona ekle", "openStage": "Sahneyi aç", "hideStage": "Sahneyi gizle", "hideGame": "Oyunu gizle", "hideReplay": "Tekrarı gizle", "hideMint": "Mint’i gizle", "hideEvent": "Etkinliği gizle", "hidePost": "Gönderiyi gizle", "live": "CANLI", "story": "Hikaye", "swipeJoin": "Katılmak için yukarı kaydır", "swipeWatch": "İzlemeye devam etmek için yukarı kaydır", "swipeOpen": "Açmak için yukarı kaydır", "liveNow": "Şu an canlı", "lobbyPlayers": "{{players}}/{{max}} oyuncu · dolunca başlar", "startsIn": "Başlamasına", "reminded": "{{n}} hatırlatma", "going": "{{n}} katılıyor", "collectPrice": "Koleksiyona ekle · {{price}}", "imGoing": "Katılıyorum", "youreGoing": "Katılıyorsun", "muteCreator": "Yaratıcıyı sessize al", "blockCreator": "Yaratıcıyı engelle", "hidden": "Etkinlik çubuğundan gizlendi", "remindMe": "Hatırlat", "reminderSet": "Hatırlatıcı kuruldu"},
     "activity": {
       "creatorBlocked": "İçerik üreticisi engellendi",
       "creatorMuted": "İçerik üreticisi sessize alındı",
@@ -9621,6 +9622,7 @@
     "tabSources": "Kaynaklar",
     "tabPosts": "Gönderiler",
     "tabTransactions": "İşlemler",
+    "tabCompare": "Karşılaştır",
     "signIn": "Kazançlarını görmek için giriş yap",
     "from": "Başlangıç",
     "to": "Bitiş",
@@ -21241,7 +21243,8 @@
   },
   "profileImage": {
     "change": "Değiştir",
-    "view": "Fotoğrafı gör"
+    "view": "Fotoğrafı gör",
+    "viewMoment": "Anı görüntüle"
   },
   "resetWallet": {
     "needsLogin": "Önce bu hesabın e-postası, telefonu veya Google ile giriş yap, sonra tekrar dene.",

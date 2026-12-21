@@ -45,6 +45,8 @@ import EmojiSheet from "../Upload/EmojiSheet";
 import GlassTipSheet from "../Tip/GlassTipSheet";
 import ReportModal from "../common/ReportModal";
 import Avatar from "../common/Avatar";
+import { PostActivityLine } from "./PostActivityLine";
+import { getPostActivity, type PostActivityLine as PostActivityLineData } from "../../services/post-activity.service";
 import { useTranslation } from "react-i18next";
 import MentionSuggestions from "../common/MentionSuggestions";
 import { useUser, useAuthActions } from "../../context/AuthContext";
@@ -121,6 +123,9 @@ interface FlatComment extends Comment {
   /** The temporary id a sent comment started on, so its row stays mounted (and keeps its landing) when the real id arrives. */
   rowKey?: number;
 }
+
+/** A comment, or a line of post activity between the threads. */
+type CommentRow = FlatComment | { activity: PostActivityLineData };
 
 interface CommentSectionProps {
   /** The split-view parent already sizes this area above the keyboard. */
@@ -1656,6 +1661,32 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flatComments, expandedCommentIds, highlightedId, threadCreator, tipWallIds, tipWallRows, openTipId, blockedVersion]);
 
+  // Public likes, reactions, reposts and (nameless) reports, slotted between
+  // the threads by time, newest first like the comments, as lines in a live
+  // chat. They never land inside a thread: only before a top-level comment.
+  const { data: activityLines } = useQuery({
+    queryKey: ["post-activity", String(tokenId)],
+    queryFn: () => getPostActivity(tokenId),
+    enabled: /^\d+$/.test(String(tokenId)),
+    staleTime: 30_000,
+    retry: false,
+  });
+  const listRows = useMemo((): CommentRow[] => {
+    if (!activityLines?.length) return visibleComments;
+    const queue = [...activityLines].reverse();
+    const time = (at?: string) => Date.parse(at ?? "") || 0;
+    const out: CommentRow[] = [];
+    for (const c of visibleComments) {
+      if (!c.isReply && !c.isPinned) {
+        const at = time(c.createdAt as unknown as string);
+        while (queue.length && time(queue[0].at) >= at) out.push({ activity: queue.shift()! });
+      }
+      out.push(c);
+    }
+    for (const line of queue) out.push({ activity: line });
+    return out;
+  }, [visibleComments, activityLines]);
+
   // Bring a just-sent comment in front of the reader, wherever it landed in
   // the list. The scroll waits for the keyboard to finish closing (the list
   // grows back underneath it), and its timer lives in a ref: clearing
@@ -1664,7 +1695,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
   const landScrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (landTempId == null) return;
-    const index = visibleComments.findIndex((c) => (c.rowKey ?? c.id) === landTempId);
+    const index = listRows.findIndex((c) => !("activity" in c) && (c.rowKey ?? c.id) === landTempId);
     setLandTempId(null);
     if (index < 0) return;
     if (landScrollTimer.current) clearTimeout(landScrollTimer.current);
@@ -1685,7 +1716,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     } else {
       go();
     }
-  }, [landTempId, visibleComments]);
+  }, [landTempId, listRows]);
   useEffect(() => () => { if (landScrollTimer.current) clearTimeout(landScrollTimer.current); }, []);
 
   // An opened tip card's comment sits at the top of the list.
@@ -1694,7 +1725,9 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     try { listRef.current?.scrollToOffset({ offset: 0, animated: true }); } catch {}
   }, [openTipId]);
 
-  const renderComment = useCallback(({ item }: { item: FlatComment }) => {
+  const renderComment = useCallback(({ item: row }: { item: CommentRow }) => {
+    if ("activity" in row) return <PostActivityLine line={row.activity} onUserPress={handleUserPress} />;
+    const item = row;
     const itemNumId = Number(item.id);
     const meta = threadMeta.get(itemNumId);
     return (
@@ -1775,7 +1808,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     postCreator,
   ]);
 
-  const keyExtractor = useCallback((item: FlatComment) => `comment-${item.rowKey ?? item.id}`, []);
+  const keyExtractor = useCallback((item: CommentRow) => ("activity" in item ? `activity-${item.activity.id}` : `comment-${item.rowKey ?? item.id}`), []);
 
   // Comment view tracking — batch fire POST /api/comment_views when comments scroll into view
   const viewBatchRef = useRef<Set<number>>(new Set());
@@ -1832,7 +1865,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
           ref={listRef}
           scrollEnabled={!commentMenu.lifting}
           onScrollBeginDrag={commentMenu.menu.close}
-          data={visibleComments}
+          data={listRows}
           renderItem={renderComment}
           onScrollToIndexFailed={({ index, averageItemLength }: { index: number; averageItemLength: number }) => {
             try { listRef.current?.scrollToOffset({ offset: Math.max(0, index * averageItemLength - 120), animated: true }); } catch {}

@@ -64,10 +64,11 @@ export function useExtraActivity(viewer: string, enabled: boolean) {
       title: (stream as { title?: string }).title ?? null };
     const at = stream.scheduledFor || stream.scheduledAt;
     if (at && stream.status?.toLowerCase() === "scheduled" && stream.tokenId != null) {
-      rows.push({ ...identity, kind: "scheduledLive", at, open: () => navigation.navigate(ScreenNames.PostResolver, { tokenId: String(stream.tokenId) }) });
+      rows.push({ ...identity, kind: "scheduledLive", at, tokenId: String(stream.tokenId), open: () => navigation.navigate(ScreenNames.PostResolver, { tokenId: String(stream.tokenId) }) });
     } else if (stream.endedAt && extractReplayUrl(stream)) {
       const seconds = Math.floor(stream.recording?.durationSec || 0);
-      rows.push({ ...identity, kind: "replay", at: stream.endedAt,
+      rows.push({ ...identity, kind: "replay", at: stream.endedAt, replayUrl: extractReplayUrl(stream) ?? null,
+        tokenId: stream.tokenId != null ? String(stream.tokenId) : null,
         detail: seconds > 0 ? Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0") : undefined,
         open: () => navigation.navigate(ScreenNames.LiveViewer, { streamId: id, tokenId: stream.tokenId, isLive: false }) });
     }
@@ -77,17 +78,22 @@ export function useExtraActivity(viewer: string, enabled: boolean) {
     if (!id || event.verb !== "minted") continue;
     const actor = event.actor;
     rows.push({ kind: "mint", id, wallet: actor.address, name: actor.displayName || actor.username || actor.address,
-      avatar: actor.avatarImageUrl, at: event.at, cover: event.item.image, title: event.item.name, open: () => navigation.navigate(ScreenNames.PostInfo, { tokenId: id }) });
+      avatar: actor.avatarImageUrl, at: event.at, cover: event.item.image, title: event.item.name, tokenId: id,
+      price: event.amount != null && event.amount > 0 && event.symbol ? `${+event.amount.toFixed(4)} ${event.symbol}` : null,
+      openPost: () => navigation.navigate(ScreenNames.PostResolver, { tokenId: id }),
+      open: () => navigation.navigate(ScreenNames.PostInfo, { tokenId: id }) });
   }
   for (const event of events.data || []) {
     if (event.is_private || event.community_id || !event.event_number) continue;
     const wallet = event.creator_wallet_address;
     rows.push({ kind: "event", id: event.id, wallet, name: event.creator_username || wallet, avatar: event.creator_avatar,
-      at: event.starts_at, cover: event.cover_image_url, title: event.title, open: () => navigation.navigate(ScreenNames.Events, { eventNumber: String(event.event_number) }) });
+      at: event.starts_at, cover: event.cover_image_url, title: event.title,
+      place: event.location && !/^https?:/i.test(event.location) ? event.location : null, going: event.going_count, rsvpOpen: !event.gate_fee, open: () => navigation.navigate(ScreenNames.Events, { eventNumber: String(event.event_number) }) });
   }
   const post = official.data?.find(p => p.minter?.toLowerCase() === RIFTN_ACCOUNT && p.tokenId != null && visible(p));
   if (post) rows.push({ kind: "post", id: String(post.tokenId), wallet: RIFTN_ACCOUNT, name: "Riftn",
     avatar: post.minterAvatarUrl || post.minterUser?.avatarImageUrl || post.creator?.avatarImageUrl,
-    at: post.createdAt, cover: (post as { imageUrl?: string }).imageUrl || null, title: (post as { title?: string }).title || (post as { description?: string }).description || null, open: () => navigation.navigate(ScreenNames.PostResolver, { tokenId: String(post.tokenId) }) });
+    at: post.createdAt, cover: (post as { imageUrl?: string }).imageUrl || null, title: (post as { title?: string }).title || null,
+    text: (post as { description?: string }).description || null, tokenId: String(post.tokenId), video: (post as { videoUrl?: string }).videoUrl || null, open: () => navigation.navigate(ScreenNames.PostResolver, { tokenId: String(post.tokenId) }) });
   return rankActivity(rows, Date.now());
 }
