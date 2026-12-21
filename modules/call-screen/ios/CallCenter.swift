@@ -82,7 +82,7 @@ final class CallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
     guard type == .voIP else { return }
     let token = credentials.token.map { String(format: "%02x", $0) }.joined()
     voipToken = token
-    onEvent?(["action": "token", "token": token])
+    hand(["action": "token"])
   }
 
   func pushRegistry(_ registry: PKPushRegistry, didInvalidatePushTokenFor type: PKPushType) {
