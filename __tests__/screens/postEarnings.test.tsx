@@ -15,6 +15,8 @@ const mockStats = {
   },
 };
 
+jest.mock("dehub-jsx/jsx-runtime", () => require("react/jsx-runtime"));
+jest.mock("react-native", () => ({ View: "View", Text: "Text", Pressable: "Pressable" }));
 jest.mock("expo-image", () => ({}));
 jest.mock("../../config/storefront", () => ({ DIGITAL_PURCHASES_ENABLED: false }));
 jest.mock("../../components/Post/stats/PostStatsSheet", () => ({ usePostStats: () => ({ data: mockStats }) }));
