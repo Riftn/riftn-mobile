@@ -9,6 +9,7 @@
  * info page, which has no native twin, and an offer you cannot act on from the
  * app is one that expires unanswered.
  */
+import { fractionPostNumber } from "../../libs/fractionPostNumber";
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, Pressable, ScrollView, ActivityIndicator } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -58,10 +59,11 @@ const ORDER_BTN_SLOP = { top: 8, bottom: 8 };
 /** One line of a listing or a bid: what, how many, at what price, and a button. */
 const OrderRow: React.FC<{
   title: string;
+  postNumber?: string | null;
   quantity: number;
   price: number;
   actions: { label: string; icon: IconName; onPress: () => void; pending?: boolean; primary?: boolean }[];
-}> = ({ title, quantity, price, actions }) => {
+}> = ({ title, postNumber, quantity, price, actions }) => {
   const { t } = useTranslation();
   return (
     <View style={styles.order}>
@@ -69,6 +71,7 @@ const OrderRow: React.FC<{
         <Text style={styles.orderTitle} numberOfLines={1}>
           {title}
         </Text>
+        {postNumber && <Text style={styles.orderMeta}>{postNumber}</Text>}
         <View style={styles.inline}>
           <Text style={styles.orderMeta}>{t("fractions.fractionCountDot", { count: quantity })} </Text>
           <DhbCoin size={11} />
@@ -259,6 +262,7 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
             <OrderRow
               key={l.id}
               title={l.post_title?.trim() || t("fractions.postNumber", { id: l.token_id })}
+              postNumber={fractionPostNumber(l.post_title, l.token_id)}
               quantity={l.quantity - l.filled_quantity}
               price={l.price_per_fraction}
               actions={[

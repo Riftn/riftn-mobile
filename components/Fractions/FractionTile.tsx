@@ -6,6 +6,7 @@
  * The title and thumbnail come off the listing's snapshot (or the position's),
  * never a per-card fetch: a grid of sixty is one query.
  */
+import { fractionPostNumber } from "../../libs/fractionPostNumber";
 import React, { memo, useState } from "react";
 import { View, Text, Pressable, StyleSheet, Platform } from "react-native";
 import { Image } from "expo-image";
@@ -135,10 +136,11 @@ const FractionTile: React.FC<Props> = ({
   const heading = (title || "").trim() || post?.title || "";
   const body = post?.text || "";
   const isAudio = /audio/.test(postType || post?.postType || "");
+  const postNumber = fractionPostNumber(heading, tokenId);
   const name = heading || t("fractions.postNumber", { id: tokenId });
   return (
     <View style={styles.card}>
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={name}>
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={postNumber ? `${name}, ${postNumber}` : name}>
         <View style={styles.thumb}>
           {src ? (
             <Image
@@ -187,6 +189,7 @@ const FractionTile: React.FC<Props> = ({
           <Text style={styles.title} numberOfLines={1}>
             {name}
           </Text>
+          {postNumber && <Text style={styles.postNumber}>{postNumber}</Text>}
           {children}
         </View>
       </Pressable>
@@ -251,6 +254,7 @@ const styles = StyleSheet.create({
   chipFree: { backgroundColor: "hsla(160, 84%, 39%, 0.92)" },
   chipFreeText: { color: "#FFFFFF" },
   body: { padding: 10, gap: 3 },
+  postNumber: { color: "#A1A1AA", fontSize: 12 },
   title: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
 });
 

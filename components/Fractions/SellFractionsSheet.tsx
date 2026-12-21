@@ -6,6 +6,7 @@
  * is written. Listing fractions you no longer hold is the fastest way to turn
  * this market into a scam report, so it is checked twice on purpose.
  */
+import { FractionPostNumber } from "./FractionPostNumber";
 import React, { useEffect, useMemo, useState } from "react";
 import { Pressable, Text, View, ActivityIndicator, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -252,6 +253,7 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
   return (
     <FractionSheet visible={!!target} onClose={onClose} busy={busy} title={t("fractions.sellFractions")}>
       <Text style={styles.subtitle} numberOfLines={1}>{target.post.title?.trim() || t("fractions.postNumber", { id: target.tokenId })}</Text>
+      <FractionPostNumber title={target.post.title} tokenId={target.tokenId} />
       {body}
     </FractionSheet>
   );

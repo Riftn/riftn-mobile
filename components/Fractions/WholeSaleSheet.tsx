@@ -8,6 +8,7 @@
  * fractions (48h to send them, otherwise refund). The server decides every
  * number; this file only shows them.
  */
+import { FractionPostNumber } from "./FractionPostNumber";
 import React, { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -141,6 +142,7 @@ const WholeSaleSheet: React.FC<Props> = ({ sale: initial, onClose }) => {
           )}
           <View style={styles.postText}>
             <Text style={styles.postTitle} numberOfLines={1}>{sale.post?.title?.trim() || `#${sale.tokenId}`}</Text>
+            <FractionPostNumber title={sale.post?.title} tokenId={sale.tokenId} />
             <Text style={styles.postSub} numberOfLines={1}>
               {t("wholeSale.allFractions", { defaultValue: "All 1,000 fractions" })} · <PersonName address={sale.seller} />
             </Text>
