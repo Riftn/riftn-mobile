@@ -701,9 +701,14 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
     navigation.navigate(ScreenNames.FeedDetail, { postId: String(tokenId) });
   }, [navigation, tokenId, item]);
   const frameRef = useRef<View>(null);
-  // Only the drag-to-minimize gesture reads this; at rest the picture fills
-  // the frame and contentFit="contain" letterboxes it.
-  const [intrinsicSize, setIntrinsicSize] = useState({ width: 0, height: 0 });
+  // Keep the poster and player in the same box while the track attaches.
+  // Use only an earlier player measurement, never the thumbnail's shape.
+  const [measuredSize, setIntrinsicSize] = useState({ width: 0, height: 0 });
+  const intrinsicSize = useMemo(() => {
+    if (measuredSize.height || noVideo || !videoUrl) return measuredSize;
+    const ratio = knownVideoAspect(tokenId);
+    return ratio ? { width: ratio, height: 1 } : measuredSize;
+  }, [measuredSize, noVideo, videoUrl, tokenId]);
   const rotationProbeUrl = videoUrl && /\.m3u8(\?|$)/i.test(videoUrl) ? getVideoUrl(tokenId) : videoUrl;
   useEffect(() => {
     let cancelled = false;
@@ -1349,7 +1354,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
     // through buffering. Repeating it here races the first native start.
     if (Platform.OS === "android") return;
     if (recovery.wanted && !pausedByUserRef.current && itemNavigation.isFocused()) playIfActive();
-  }, () => recovery.fail('source-rejected'), videoSession, true);
+  }, () => recovery.fail('source-rejected'), videoSession, true, warmView ? 0 : undefined);
 
   // A mini player or PiP can release the right to play after this cell has
   // already become visible. Retry only the start that was blocked by it.
@@ -2403,8 +2408,8 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
   // Remembered so a landscape clip opens on the texture (and can be dragged
   // into the mini player) the next time it comes round.
   useEffect(() => {
-    if (intrinsicSize.width > 0 && intrinsicSize.height > 0) rememberVideoAspect(tokenId, intrinsicSize.width / intrinsicSize.height);
-  }, [intrinsicSize, tokenId]);
+    if (measuredSize.width > 0 && measuredSize.height > 0) rememberVideoAspect(tokenId, measuredSize.width / measuredSize.height);
+  }, [measuredSize, tokenId]);
 
   // The viewer's own reaction plays when the short comes up or the reaction
   // changes, then holds its frame. Left looping, its animated image was
@@ -2953,7 +2958,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
           </View>
         ) : !noVideo && backdropSource ? (
           <View style={StyleSheet.absoluteFill} pointerEvents="none">
-            <BlurSafeImage source={backdropSource} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={30} transition={0} />
+            <BlurSafeImage source={backdropSource} autoplay={false} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={30} transition={0} />
             <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.35)" }]} />
           </View>
         ) : null}
@@ -2968,7 +2973,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
           // new one decoded, which read as an extra step in opening a Short.
           directSurface ? null : (
             <Reanimated.View style={pictureKnown ? videoBoxStyle : StyleSheet.absoluteFill} pointerEvents="none">
-              <Image source={thumbnail} style={StyleSheet.absoluteFill} contentFit={pictureKnown ? "cover" : "contain"} transition={0} pointerEvents="none" />
+              <Image source={thumbnail} autoplay={false} style={StyleSheet.absoluteFill} contentFit={pictureKnown ? "cover" : "contain"} transition={0} pointerEvents="none" />
             </Reanimated.View>
           )
         ) : pictureKnown && backdropSource ? null : (
@@ -2996,7 +3001,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
             poster has to sit on top until the first frame is up. */}
         {directSurface && !noVideo && thumbnail && !firstFrameRendered ? (
           <Reanimated.View style={pictureKnown ? videoBoxStyle : StyleSheet.absoluteFill} pointerEvents="none">
-            <Image source={thumbnail} style={StyleSheet.absoluteFill} contentFit={pictureKnown ? "cover" : "contain"} transition={0} pointerEvents="none" />
+            <Image source={thumbnail} autoplay={false} style={StyleSheet.absoluteFill} contentFit={pictureKnown ? "cover" : "contain"} transition={0} pointerEvents="none" />
           </Reanimated.View>
         ) : null}
         </Reanimated.View>
@@ -3013,7 +3018,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
             onOpenPost={openPostPage}
           />
         )}
-        {photoMedia && <ShortsPhotoPager images={photoMedia.imageUrls} galleryKey={String(tokenId)} width={SCREEN_WIDTH} pagerGesture={pagerGesture} counterTop={topChromeBand + 4} />}
+        {photoMedia && <ShortsPhotoPager images={photoMedia.imageUrls} active={isActive} galleryKey={String(tokenId)} width={SCREEN_WIDTH} pagerGesture={pagerGesture} counterTop={topChromeBand + 4} />}
         {showLockCard && (
           <ReelLockCard
             subscribers={subLocked}
@@ -4782,7 +4787,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           this the gap showed as a black screen between the open animation
           and the picture. */}
       {(!hasMeasuredViewport || (openCover && !hasPaged.current)) && initialThumbnail && initialItems[initialIndex] && initialItems[initialIndex].contentRating !== "mature" ? <Image
-        source={{ uri: initialThumbnail }} style={StyleSheet.absoluteFill}
+        source={{ uri: initialThumbnail }} autoplay={false} style={StyleSheet.absoluteFill}
         contentFit="contain" transition={0} pointerEvents="none"
       /> : null}
 
