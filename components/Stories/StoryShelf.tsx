@@ -272,7 +272,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   return (
     <>
       <AvatarsOnly.Provider value={!expanded && upCount > 6}>
-      <ShelfScroll single={single} createIndex={createIndex} showCreate={(expanded || upCount <= 6) && !!((storiesEnabled || holding) && me)} paused={holding || !!menu}>
+      <ShelfScroll single={single} createIndex={createIndex} showCreate={!!((storiesEnabled || holding) && me)} paused={holding || !!menu}>
         {showMe ? (
           <MeTile
             single={single}

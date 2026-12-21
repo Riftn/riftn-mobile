@@ -100,7 +100,7 @@ it('names each pill and respects badge visibility', () => {
   mockAccount.hideBadgeAndBalance = false;
 });
 
-it('hides Create and pill text only above six activities, preserving live access', () => {
+it('hides pill text only above six activities, keeping Create and live access', () => {
   let tree!: ReactTestRenderer;
   try {
     mockExtra = 4;
@@ -108,7 +108,7 @@ it('hides Create and pill text only above six activities, preserving live access
     expect(tree.root.findAllByType(StoryCreateTile)).toHaveLength(1);
     mockExtra = 5;
     act(() => tree.update(<StoryShelf key="seven" />));
-    expect(tree.root.findAllByType(StoryCreateTile)).toHaveLength(0);
+    expect(tree.root.findAllByType(StoryCreateTile)).toHaveLength(1);
     expect(tree.root.findAll(node => node.props.children === '@the_handle')).toHaveLength(0);
     expect(tree.root.findByProps({ accessibilityLabel: 'Trail watch, stages.live' })).toBeTruthy();
   } finally {
