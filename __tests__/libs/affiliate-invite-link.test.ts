@@ -20,7 +20,18 @@ describe("invite link name tag", () => {
   });
 });
 
+import { DEFAULT_PASS, PASS_STYLES, passStyle, withPass } from "../../libs/guestPass";
+
 describe("personal invite passes", () => {
+  it("preserves tracking tags and selects only supported artwork", () => {
+    expect(new Set(PASS_STYLES.map(({ id }) => id)).size).toBe(10);
+    expect(passStyle("unknown")).toBe(DEFAULT_PASS);
+    expect(withPass("", "steel")).toBe("");
+    for (const { id } of PASS_STYLES) {
+      expect(withPass("/r/ABCD?n=tag", id)).toBe("/r/ABCD?n=tag&pass=" + id);
+      expect(withPass(getAffiliateShareImageUrl("abcd", "story"), id)).toContain("story.png?v=1&pass=" + id);
+    }
+  });
   it("uses the same three social assets and QR-free welcome art as web", () => {
     for (const format of ["wide", "square", "story", "welcome"] as const) {
       expect(getAffiliateShareImageUrl("abcd", format, "g1")).toBe(`https://riftn.com/_og/invite/v1/ABCD/${format}.png?v=g1`);
