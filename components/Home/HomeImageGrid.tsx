@@ -93,7 +93,8 @@ interface GridItemProps {
   index: number;
   size: number;
   onPress: (index: number) => void;
-  animate: boolean;
+  store: FeedVisibilityStore;
+  rowKey: string;
 }
 
 /**
@@ -118,7 +119,7 @@ function gridTileSize(m: GridMetrics, index: number): number {
   return (rowType === 0 && pos === 0) || (rowType === 1 && pos === 2) ? m.big : m.small;
 }
 
-const GridItem = memo<GridItemProps>(({ item, index, size, onPress, animate }) => {
+const GridItem = memo<GridItemProps>(({ item, index, size, onPress, store, rowKey }) => {
   const imageUri = useMemo(
     () => gridTileUri(item, size),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -130,7 +131,10 @@ const GridItem = memo<GridItemProps>(({ item, index, size, onPress, animate }) =
   const { isMinimal } = useAppTheme();
   const [animatedUri, setAnimatedUri] = useState<string | null>(null);
   const android = Platform.OS === "android";
-  const settled = useSettledAutoplay(animate && (!android || animatedUri === imageUri), imageUri ?? undefined, 400, android);
+  // Static thumbnails have no playback to pause at drag start or resume at rest.
+  const canAnimate = !android || (!!imageUri && animatedUri === imageUri);
+  const { isVisible } = useRowVisibility(canAnimate ? store : null, rowKey);
+  const settled = useSettledAutoplay(isVisible, imageUri ?? undefined, 400, android);
 
   if (!imageUri) return <View style={[styles.tile, { width: size, height: size, backgroundColor: isMinimal ? MINIMAL_PLACEHOLDER_BG : "#262626" }]} />;
 
@@ -169,7 +173,8 @@ const GridItem = memo<GridItemProps>(({ item, index, size, onPress, animate }) =
   prev.item.tokenId === next.item.tokenId &&
   prev.size === next.size &&
   prev.index === next.index &&
-  prev.animate === next.animate &&
+  prev.store === next.store &&
+  prev.rowKey === next.rowKey &&
   prev.onPress === next.onPress
 );
 
@@ -201,7 +206,6 @@ interface GridRowProps {
 }
 
 const GridRow = memo<GridRowProps>(({ row, data, onItemPress, m, store }) => {
-  const { isVisible } = useRowVisibility(store, row.key);
   const { rowType, startIndex } = row;
   const { small: SMALL_SIZE, big: BIG_SIZE } = m;
   const a = data[startIndex];
@@ -211,10 +215,10 @@ const GridRow = memo<GridRowProps>(({ row, data, onItemPress, m, store }) => {
   if (rowType === 0) {
     return (
       <View style={styles.patternRow}>
-        {a && <GridItem item={a} index={startIndex} size={BIG_SIZE} onPress={onItemPress} animate={isVisible} />}
+        {a && <GridItem item={a} index={startIndex} size={BIG_SIZE} onPress={onItemPress} store={store} rowKey={row.key} />}
         <View style={styles.stackedColumn}>
-          {b && <GridItem item={b} index={startIndex + 1} size={SMALL_SIZE} onPress={onItemPress} animate={isVisible} />}
-          {c && <GridItem item={c} index={startIndex + 2} size={SMALL_SIZE} onPress={onItemPress} animate={isVisible} />}
+          {b && <GridItem item={b} index={startIndex + 1} size={SMALL_SIZE} onPress={onItemPress} store={store} rowKey={row.key} />}
+          {c && <GridItem item={c} index={startIndex + 2} size={SMALL_SIZE} onPress={onItemPress} store={store} rowKey={row.key} />}
         </View>
       </View>
     );
@@ -223,18 +227,18 @@ const GridRow = memo<GridRowProps>(({ row, data, onItemPress, m, store }) => {
     return (
       <View style={styles.patternRow}>
         <View style={styles.stackedColumn}>
-          {a && <GridItem item={a} index={startIndex} size={SMALL_SIZE} onPress={onItemPress} animate={isVisible} />}
-          {b && <GridItem item={b} index={startIndex + 1} size={SMALL_SIZE} onPress={onItemPress} animate={isVisible} />}
+          {a && <GridItem item={a} index={startIndex} size={SMALL_SIZE} onPress={onItemPress} store={store} rowKey={row.key} />}
+          {b && <GridItem item={b} index={startIndex + 1} size={SMALL_SIZE} onPress={onItemPress} store={store} rowKey={row.key} />}
         </View>
-        {c && <GridItem item={c} index={startIndex + 2} size={BIG_SIZE} onPress={onItemPress} animate={isVisible} />}
+        {c && <GridItem item={c} index={startIndex + 2} size={BIG_SIZE} onPress={onItemPress} store={store} rowKey={row.key} />}
       </View>
     );
   }
   return (
     <View style={styles.equalRow}>
-      {a && <GridItem item={a} index={startIndex} size={SMALL_SIZE} onPress={onItemPress} animate={isVisible} />}
-      {b && <GridItem item={b} index={startIndex + 1} size={SMALL_SIZE} onPress={onItemPress} animate={isVisible} />}
-      {c && <GridItem item={c} index={startIndex + 2} size={SMALL_SIZE} onPress={onItemPress} animate={isVisible} />}
+      {a && <GridItem item={a} index={startIndex} size={SMALL_SIZE} onPress={onItemPress} store={store} rowKey={row.key} />}
+      {b && <GridItem item={b} index={startIndex + 1} size={SMALL_SIZE} onPress={onItemPress} store={store} rowKey={row.key} />}
+      {c && <GridItem item={c} index={startIndex + 2} size={SMALL_SIZE} onPress={onItemPress} store={store} rowKey={row.key} />}
     </View>
   );
 }, (prev, next) =>

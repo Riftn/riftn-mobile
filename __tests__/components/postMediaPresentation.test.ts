@@ -204,7 +204,12 @@ describe('post media presentation', () => {
     expect(imageGrid).toContain('cachePolicy="memory-disk"');
     expect(audioPlayer).toContain('if (isVisible && isFocused) return;');
     expect(audioPlayer).toContain('player.remove()');
-    expect(musicFeed).toContain('isVisible={active && visibleIds.has(');
+    expect(musicFeed).toContain('useRowVisibility(store, shelfKey)');
+    expect(musicFeed).toContain('const playing = active && isVisible');
+    expect(musicFeed).toContain('isVisible={playing} isAutoplayActive={playing}');
+    expect(musicFeed).not.toContain('setVisibleIds');
+    expect(imageGrid).toContain('useRowVisibility(canAnimate ? store : null, rowKey)');
+    expect(imageGrid).not.toContain('animate={isVisible}');
     expect(home).toContain('active={isPlaybackActive}');
   });
 });
