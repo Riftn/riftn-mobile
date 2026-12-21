@@ -35,6 +35,10 @@ interface ProducerBottomBarProps {
   externalMode: boolean;
   onToggleExternal: () => void;
   startDisabled?: boolean;
+  canToggleCamera?: boolean;
+  canToggleMic?: boolean;
+  needsInput?: boolean;
+  onPreview?: () => void;
   /** Absent on a build with no native looks — the button is then not rendered. */
   onOpenLooks?: () => void;
   looksActive?: boolean;
@@ -78,6 +82,10 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
   externalMode,
   onToggleExternal,
   startDisabled,
+  canToggleCamera = true,
+  canToggleMic = true,
+  needsInput,
+  onPreview,
   onOpenLooks,
   looksActive,
   onOpenStudio,
@@ -102,8 +110,8 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
     isStarting || isLive || isEnding || stage === "ended";
 
   const handleStart = useCallback(() => {
-    if (canStart) onStart();
-  }, [canStart, onStart]);
+    if (canStart) (onPreview ?? onStart)();
+  }, [canStart, onPreview, onStart]);
 
   const handleEnd = useCallback(() => {
     if (canEnd) onEnd();
@@ -113,8 +121,8 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
 
   if (compact && (isLive || isEnding)) {
     const options = [
-      ...(!systemMic ? [{ value: "mic", label: micMuted ? t("live.unmuteMic") : t("live.muteMic") }] : []),
-      ...(!screenOnly ? [{ value: "camera", label: cameraOff ? t("live.cameraOn") : t("live.cameraOffAction") }] : []),
+      ...(canToggleMic && !systemMic ? [{ value: "mic", label: micMuted ? t("live.unmuteMic") : t("live.muteMic") }] : []),
+      ...(canToggleCamera && !screenOnly ? [{ value: "camera", label: cameraOff ? t("live.cameraOn") : t("live.cameraOffAction") }] : []),
       ...(onOpenLooks ? [{ value: "looks", label: t("videoLooks.button") }] : []),
       ...(onOpenStudio ? [{ value: "studio", label: t("studioDeck.phone.title") }] : []),
       ...(onToggleScreenShare && isLive ? [{ value: "screen", label: screenShareLabel }] : []),
@@ -132,7 +140,7 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
     const moreLit = micMuted || cameraOff || !!looksActive || !!studioActive || !!screenSharing;
     return (
       <View className="flex-row items-center" style={{ gap: 8 }} pointerEvents="box-none">
-        {!screenOnly ? (
+        {canToggleCamera && !screenOnly ? (
           <TouchableOpacity onPress={onFlipCamera} activeOpacity={0.85} style={ROUND} accessibilityRole="button" accessibilityLabel={t("calls.flip")}>
             <RefreshCw color="#fff" size={18} />
           </TouchableOpacity>
@@ -157,7 +165,7 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
       {/* Wraps rather than overflows: with looks, studio and the OBS toggle
           all showing before going live, the row is wider than a small phone. */}
       <View className="flex-row flex-wrap items-center justify-center gap-4 mb-3">
-        {!screenOnly && (
+        {canToggleCamera && !screenOnly && (
           <TouchableOpacity
             onPress={onFlipCamera}
             activeOpacity={0.8}
@@ -169,7 +177,7 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
           </TouchableOpacity>
         )}
 
-        {!systemMic && (
+        {canToggleMic && !systemMic && (
           <TouchableOpacity
             onPress={onToggleMic}
             activeOpacity={0.8}
@@ -188,7 +196,7 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
           </TouchableOpacity>
         )}
 
-        {!screenOnly && (
+        {canToggleCamera && !screenOnly && (
           <TouchableOpacity
             onPress={onToggleCamera}
             activeOpacity={0.8}
@@ -307,8 +315,12 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
           >
             {isStarting
               ? t("live.settingUp")
+              : needsInput
+              ? t("reactionInfo.mediaSource")
               : startDisabled
               ? t("settings.preparing")
+              : onPreview
+              ? t("liveStudio.preview")
               : externalMode
               ? t("live.startExternal")
               : screenOnly ? t("live.screenShare.start") : t("upload.goLive")}

@@ -39,7 +39,7 @@ import { CallRoomChat } from "./CallRoomChat";
  */
 const GroupCallModal: React.FC = () => {
   const {
-    isCallActive, isIncoming, isRinging, isConnecting, currentCall, peerAddress,
+    isCallActive, isIncoming, isRinging, isConnecting, isReconnecting, currentCall, peerAddress,
     isMuted, isSpeakerOn, isCameraOff, selfSpeaking, groupCamerasFull, groupParticipants, localCanvas,
     isMinimized, setMinimized, endCall, acceptCall, rejectCall,
     toggleMute, toggleSpeaker, toggleCamera, switchCamera,
@@ -141,7 +141,7 @@ const GroupCallModal: React.FC = () => {
       <View style={[styles.top, { paddingTop: insets.top + 18, paddingHorizontal: 116 }]} pointerEvents="none">
         <View style={styles.chip}>
           <Text style={styles.chipName} numberOfLines={1}>{groupName}</Text>
-          <Text style={styles.chipTime}><CallDuration fallback={t("calls.connected")} /></Text>
+          <Text style={styles.chipTime}>{isReconnecting ? t("calls.reconnecting") : <CallDuration fallback={t("calls.connected")} />}</Text>
         </View>
       </View>
       <ChatButton open={chatOpen} top={insets.top + 12} onPress={openChat} label={t("calls.roomChat", { defaultValue: "Chat" })} />

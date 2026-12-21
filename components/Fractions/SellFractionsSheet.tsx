@@ -251,7 +251,7 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
 
   return (
     <FractionSheet visible={!!target} onClose={onClose} busy={busy} title={t("fractions.sellFractions")}>
-      {!!target.post.title && <Text style={styles.subtitle} numberOfLines={1}>{target.post.title}</Text>}
+      <Text style={styles.subtitle} numberOfLines={1}>{target.post.title?.trim() || t("fractions.postNumber", { id: target.tokenId })}</Text>
       {body}
     </FractionSheet>
   );

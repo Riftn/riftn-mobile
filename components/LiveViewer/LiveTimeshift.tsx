@@ -1,34 +1,25 @@
 /**
  * Pause, rewind and back-to-live on a live: the LIVE tag (red at the edge,
- * white with how far back once behind, tap to catch up) and the timeline along the floor of the screen. Each polls the
- * player itself twice a second, so the viewer screen never re-renders for it.
+ * white with how far back once behind, tap to catch up) and the timeline. These controls
+ * and the pause mark share one player read every 500 ms without updating
+ * the viewer screen.
  */
 import { LiveDot } from "../common/LiveDot";
-import React, { memo, useCallback, useEffect, useRef, useState } from "react";
+import React, { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSharedValue } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import ViewerScrubBar from "../common/ViewerScrubBar";
-import { formatBehind, isBehindLive, type LiveTimeshift, type TimeshiftSnap } from "../../libs/liveTimeshift";
+import { formatBehind, isBehindLive, subscribeTimeshift, type LiveTimeshift, type TimeshiftSnap } from "../../libs/liveTimeshift";
 
 export function useTimeshiftSnap(timeshift: LiveTimeshift | null | undefined): TimeshiftSnap | null {
-  const [snap, setSnap] = useState<TimeshiftSnap | null>(() => timeshift?.snapshot() ?? null);
-  useEffect(() => {
+  const [snap, setSnap] = useState<TimeshiftSnap | null>(null);
+  useLayoutEffect(() => {
     if (!timeshift) {
       setSnap(null);
       return;
     }
-    const read = () => {
-      const next = timeshift.snapshot();
-      setSnap((prev) => {
-        if (!next || !prev) return next;
-        if (prev.paused === next.paused && Math.round(prev.behind) === Math.round(next.behind)) return prev;
-        return next;
-      });
-    };
-    read();
-    const id = setInterval(read, 500);
-    return () => clearInterval(id);
+    return subscribeTimeshift(timeshift, setSnap);
   }, [timeshift]);
   return snap;
 }

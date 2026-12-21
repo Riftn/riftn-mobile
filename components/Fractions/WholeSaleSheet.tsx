@@ -140,7 +140,7 @@ const WholeSaleSheet: React.FC<Props> = ({ sale: initial, onClose }) => {
             <View style={styles.art} />
           )}
           <View style={styles.postText}>
-            <Text style={styles.postTitle} numberOfLines={1}>{sale.post?.title || `#${sale.tokenId}`}</Text>
+            <Text style={styles.postTitle} numberOfLines={1}>{sale.post?.title?.trim() || `#${sale.tokenId}`}</Text>
             <Text style={styles.postSub} numberOfLines={1}>
               {t("wholeSale.allFractions", { defaultValue: "All 1,000 fractions" })} · <PersonName address={sale.seller} />
             </Text>

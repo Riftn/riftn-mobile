@@ -258,7 +258,7 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
           {listings.data.map((l) => (
             <OrderRow
               key={l.id}
-              title={l.post_title || t("fractions.postNumber", { id: l.token_id })}
+              title={l.post_title?.trim() || t("fractions.postNumber", { id: l.token_id })}
               quantity={l.quantity - l.filled_quantity}
               price={l.price_per_fraction}
               actions={[
