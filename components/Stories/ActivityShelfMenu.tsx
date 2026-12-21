@@ -2,7 +2,7 @@ import React, { useCallback, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useAuthActions, useUser } from "../../context/AuthContext";
-import { setActivityBarHidden, setActivityItemsHidden, useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
+import { setActivityBarHidden, setActivityExpanded, setActivityItemsHidden, useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { blockUser } from "../../services/block.service";
 import { muteUser } from "../../services/mute.service";
@@ -23,7 +23,7 @@ export function ActivityShelfMenu({ visible, target, onClose, bar = "activity", 
   onModerated?: () => void;
 }) {
   const { t } = useTranslation();
-  const { statusesHidden } = useActivityShelfPreferences();
+  const { statusesHidden, expanded } = useActivityShelfPreferences();
   const restoring = bar === "status" && statusesHidden;
   const { requireAuth } = useAuthActions();
   const user = useUser();
@@ -45,6 +45,12 @@ export function ActivityShelfMenu({ visible, target, onClose, bar = "activity", 
     label: restoring ? t("notes.showStatusBar", { defaultValue: "Show status bar" }) : bar === "status" ? t("notes.hideStatusBar", { defaultValue: "Hide status bar" }) : t("stories.activity.hideBar", { defaultValue: "Hide activity bar" }),
     onPress: run(() => setActivityBarHidden(!restoring, bar)), secondary: true,
   }];
+  // A busy row turns into faces only; this keeps the full pills instead.
+  if (bar === "activity") tiles.push({
+    key: "expand", icon: expanded ? "Minimize2" : "Maximize2", secondary: true,
+    label: expanded ? t("stories.activity.compact", { defaultValue: "Compact activity info" }) : t("stories.activity.expand", { defaultValue: "Expand activity info" }),
+    onPress: run(() => setActivityExpanded(!expanded)),
+  });
 
   if (target) {
     const other = target.kind === "activity";

@@ -163,7 +163,7 @@ it('offers the activity actions on long press and hides only the selected story'
     expect(mockOpenLive).toHaveBeenCalledWith(mockLive);
     act(() => pill('@the_handle').props.onLongPress());
     expect(tree.root.findByType(HoldSheet).props.tiles.map((tile: { label: string }) => tile.label)).toEqual([
-      'Hide activity bar', 'Hide story', 'Watch story', 'Mute creator', 'Block creator',
+      'Hide activity bar', 'Expand activity info', 'Hide story', 'Watch story', 'Mute creator', 'Block creator',
     ]);
     select('hide-item');
     expect(tree.root.findAllByProps({ accessibilityLabel: '@the_handle' })).toHaveLength(0);
