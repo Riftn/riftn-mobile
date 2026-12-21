@@ -25,7 +25,7 @@ import StoryboardPreview from '../components/VideoPlayerCore/StoryboardPreview';
 import { takeFullscreenClosedUpright } from '../libs/turned-fullscreen';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { closeInAppVideoMini, finishInAppMiniRestore, getInAppVideoMini, openInAppVideoMini, subscribeInAppVideoMini } from '../libs/in-app-video-mini';
-import { immersiveRailGap } from "../libs/immersiveLayout";
+import { immersiveRailGap, immersiveRailRight } from "../libs/immersiveLayout";
 import { immersiveWatchTop } from '../libs/immersiveWatch';
 import { containedPicture } from '../libs/live-overlay/layout';
 import { videoQuarterTurn } from '../libs/video-display-aspect';
@@ -483,7 +483,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
         )}
       </Animated.View>
       {label !== undefined && (
-        <Text style={[styles.actionCount, scrollerAction && styles.scrollerCount]} numberOfLines={1}>
+        <Text style={[styles.actionCount, circular && { lineHeight: 16 }, scrollerAction && styles.scrollerCount]} numberOfLines={1}>
           {label}
         </Text>
       )}
@@ -2783,7 +2783,9 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
     onEnd: () => setAdjusting(false),
   });
   // Leave space for the header, creator and scrubber on short screens.
-  const railGap = appTheme.theme === "immersive" ? immersiveRailGap(itemHeight - stackBottom) : null;
+  const immersiveRail = appTheme.theme === "immersive";
+  const railRight = immersiveRail ? immersiveRailRight(insets.right) : 8;
+  const railGap = immersiveRail ? immersiveRailGap(itemHeight - stackBottom) : null;
   const side = preferSide && itemHeight - stackBottom >= (onFeedMenu ? 400 : 460);
   const caption = (
     <Pressable onPress={() => setCaptionExpanded((p) => !p)} hitSlop={8}>
@@ -2916,7 +2918,8 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
   // (owner 12-18): tips far left, heart far right with messages beside it.
   const actionButtons = (
     <>
-      {side ? <>{heartCell}{commentCell}{shareCell}{tipCell}{saveCell}{viewsCell}</>
+      {immersiveRail ? <>{heartCell}{commentCell}{shareCell}{saveCell}{tipCell}{viewsCell}</>
+        : side ? <>{heartCell}{commentCell}{shareCell}{tipCell}{saveCell}{viewsCell}</>
         : <>{tipCell}{saveCell}{shareCell}{viewsCell}{commentCell}{heartCell}</>}
       {scroller && !!photoSongUrl && isActive && (
         <Pressable accessibilityRole="button"
@@ -3338,7 +3341,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
             }}
             style={[
               styles.bottomStack,
-              { bottom: stackBottom, right: side ? EDGE + 56 : EDGE },
+              { bottom: stackBottom, right: side ? (immersiveRail ? railRight + 60 : EDGE + 56) : EDGE },
             ]}
           >
             <View style={[styles.captionBlock, onFeedMenu && styles.scrollerCaption]}>
@@ -3437,7 +3440,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
           <View testID="shorts-actions" className="dark-surface"
             pointerEvents={scrubbing || autoHidden ? "none" : "box-none"}
             style={[styles.actionBar, {
-              bottom: stackBottom,
+              bottom: stackBottom, right: railRight,
               gap: railGap ?? Math.min(15, Math.max(2, (itemHeight - stackBottom - (scroller && photoSongUrl ? 44 : 0) - (onFeedMenu ? 400 : 460)) / 8)),
             }, scrubbing && { opacity: 0 }]}>
             <View style={{ alignItems: "center", marginBottom: 10 }}>
