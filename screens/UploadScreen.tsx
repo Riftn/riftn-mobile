@@ -552,7 +552,10 @@ export default function UploadScreen() {
   const [allCategories, setAllCategories] = useState<string[]>([]);
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [communityOpen, setCommunityOpen] = useState(false);
-  const [userCommunities, setUserCommunities] = useState<Community[]>([]);
+  // Use the same account as the draft and upload, including wallet-only sign-ins.
+  const communityWallet = (authUser?.walletAddress || authUser?.address || "").toLowerCase();
+  const [memberships, setMemberships] = useState<{ wallet: string; communities: Community[] } | null>(null);
+  const userCommunities = memberships?.wallet === communityWallet ? memberships.communities : [];
   const [pickedImages, setPickedImages] = useState<PickedAsset[]>([]);
   const [imageEdit, setImageEdit] = useState<{ index: number; tab: StudioTab } | null>(null);
   const skipPhotoAutoEdit = useRef(false);
@@ -936,22 +939,20 @@ export default function UploadScreen() {
    * account's own communities count, so the slug list comes from membership.
    */
   useEffect(() => {
-    const addr = authUser?.address;
-    if (!addr) {
-      setUserCommunities([]);
-      return;
-    }
+    setMemberships(null);
+    if (!communityWallet) return;
     let cancelled = false;
-    getUserCommunities(addr)
+    getUserCommunities(communityWallet)
       .then((rows) => {
         if (cancelled) return;
-        setUserCommunities(
-          rows.map((r) => r.communities).filter((c): c is Community => !!c),
-        );
+        setMemberships({
+          wallet: communityWallet,
+          communities: rows.map((r) => r.communities).filter((c): c is Community => !!c),
+        });
       })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [authUser?.address]);
+  }, [communityWallet]);
 
   // Bounty is DHB-denominated, so it does not survive a switch to Solana.
   // Clear it with the chain rather than letting the upload fail its pre-check
