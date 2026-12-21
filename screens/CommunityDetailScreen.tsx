@@ -597,8 +597,9 @@ const CommunityDetailScreen: React.FC = () => {
     <View style={styles.tabBar}>
       {(
         [
-          { key: "posts" as Tab, label: t("communities.posts") },
-          { key: "chat" as Tab, label: t("communities.chat") },
+          ...(kind === "community"
+            ? [{ key: "posts" as Tab, label: t("communities.posts") }, { key: "chat" as Tab, label: t("communities.chat") }]
+            : [{ key: "chat" as Tab, label: t("communities.chat") }, { key: "posts" as Tab, label: t("communities.posts") }]),
           { key: "events" as Tab, label: t("copy.8d14f6e72de8", { defaultValue: "Events" }) },
           { key: "members" as Tab, label: t("communities.membersLabel") },
           { key: "about" as Tab, label: t("communities.about") },
@@ -879,17 +880,30 @@ const CommunityDetailScreen: React.FC = () => {
       <ScreenHeader
         title={kind === "group" ? community.name : t("communities.title")}
         onBackPress={backToChat ? showChat : undefined}
-        pillLine={kind === "group" && tab === "chat" ? (
+        pillLine={tab === "chat" ? (
+          // Club top row: the group's picture, name and member count (or who
+          // is typing). Tapping it opens About, where the full card lives.
           <TouchableOpacity
             onPress={() => setTab("about")}
             accessibilityRole="button"
             accessibilityHint={t("communities.about")}
-            style={{ flex: 1, justifyContent: "center" }}
+            style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 10 }}
           >
-            <Text numberOfLines={1} className="text-theme-neutrals-100 text-base font-semibold">
-              {community.name}
-            </Text>
-            {typingText ? <Text numberOfLines={1} className="text-theme-neutrals-400 text-xs">{typingText}</Text> : null}
+            <View style={styles.pillAvatar}>
+              {community.avatar_url ? (
+                <Image source={storageImageSource(community.avatar_url, 32)} style={styles.pillAvatarImg} contentFit="cover" />
+              ) : (
+                <Icon name="Users" size={16} color="#808089" />
+              )}
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text numberOfLines={1} className="text-theme-neutrals-100 text-[15px] font-semibold">
+                {community.name}
+              </Text>
+              <Text numberOfLines={1} className="text-theme-neutrals-400 text-xs">
+                {typingText ?? `${formatCompactNumber(community.member_count)} ${t("communities.membersLabel")}`}
+              </Text>
+            </View>
           </TouchableOpacity>
         ) : undefined}
         subtitle={tab === "chat" ? typingText ?? undefined : undefined}
@@ -1244,6 +1258,8 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: "rgba(255,255,255,0.1)",
   },
+  pillAvatar: { width: 32, height: 32, borderRadius: 7, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  pillAvatarImg: { width: 32, height: 32 },
   tabBar: {
     flexDirection: "row",
     borderBottomWidth: StyleSheet.hairlineWidth,

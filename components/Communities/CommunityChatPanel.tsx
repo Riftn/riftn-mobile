@@ -127,7 +127,7 @@ import { askAiAdmin, getCommunityMemberRow } from "../../services/communities.se
 import { MemberActionsSheet, canTargetMember } from "./manage/MemberActionsSheet";
 import { translateCopy as _translateCopy } from "../../i18n/copy";
 import { UnreadMarker, ThreadJumpButton } from "../DM/UnreadJump";
-import { CHAT_BUBBLE_HEX, GLOBAL_MINE_FILL, GLOBAL_THEIRS_FILL, useChatBubbleColor } from "../../libs/chat-bubble-color";
+import { CHAT_BUBBLE_HEX, useChatBubbleColor } from "../../libs/chat-bubble-color";
 import { useAppTheme } from "../../context/ThemeContext";
 import { CommunityPinBar } from "./CommunityPinBar";
 import { CommunityPinsSheet } from "./CommunityPinsSheet";
@@ -299,25 +299,24 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
       collapsable={false}
       onLongPress={holdMessage}
       delayLongPress={300}
-      className={`flex-row gap-2 px-3 pt-0.5 pb-1.5 justify-start ${isMe ? "items-start" : "items-end"}`}
+      className="flex-row gap-3 px-4 py-1.5 justify-start items-start"
       style={flashing ? styles.flash : undefined}
     >
-      {/* Your own lines read like Public Chat: your picture on the left and
-          the message in a full-width bubble, not a bubble pushed right. */}
+      {/* Club layout: picture on the left, name and time on one line, the
+          words straight on the page with no bubble. A Bubble colour picked
+          for this chat still fills your own lines. */}
       <Pressable onPress={() => profileId && onOpenProfile(profileId, message.wallet_address)}>
-        <Avatar uri={avatarUrl} size={28} name={displayName} />
+        <Avatar uri={avatarUrl} size={36} name={displayName} />
       </Pressable>
 
       <View
-        className={`rounded-[18px] px-3 py-2 ${isMe
-          ? `flex-1${mineColor && bubbleTheme.isLight ? " dark-surface" : ""}`
-          : "max-w-[75%] rounded-bl-[4px]"}`}
-        style={isMe ? (mineColor ? { backgroundColor: mineColor } : GLOBAL_MINE_FILL) : GLOBAL_THEIRS_FILL}
+        className={`flex-1 min-w-0${isMe && mineColor ? ` rounded-[12px] px-3 py-2${bubbleTheme.isLight ? " dark-surface" : ""}` : ""}`}
+        style={isMe && mineColor ? { backgroundColor: mineColor } : undefined}
       >
         <View className="flex-row items-baseline gap-1.5 mb-0.5 flex-wrap">
           <Text
             className="font-bold text-white shrink"
-            style={{ fontSize: 13.5 * textScale }}
+            style={{ fontSize: 14 * textScale }}
             numberOfLines={1}
             onPress={() => profileId && onOpenProfile(profileId, message.wallet_address)}
           >
@@ -328,7 +327,7 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
           )}
           <ChatPetBadge address={message.wallet_address} size={Math.round(15 * textScale)} />
           {!!message.pinned_at && <Icon name="Pin" size={10} color="#A1A1AA" />}
-          <Text className="text-white/70 text-xs ml-auto">
+          <Text className="text-white/60 text-xs">
             {formatClock(new Date(message.created_at))}
           </Text>
         </View>
