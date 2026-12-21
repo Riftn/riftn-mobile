@@ -10,6 +10,8 @@ import { useAuthState } from '../../context/AuthContext';
 import { useUser } from '../../context/AuthContext';
 import { getMyPosts } from '../../services/user.service';
 import { getUserReposts } from '../../services/repost.service';
+import { ProfilePostReview } from './ProfilePostReview';
+import type { ReviewPost } from '../../libs/profilePostReview';
 import ProfileEmptyState from './ProfileEmptyState';
 import ProfileGridTile, { gridTileKind, type GridTileKind } from './ProfileGridTile';
 import { profileEventNumber } from '../../libs/profileEvent';
@@ -426,6 +428,26 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
     [onBeforeNavigate, t, cinematic],
   );
 
+  const reviewTools = useCallback((items: readonly GetNFTsResult[]) => {
+    if (!isSignedIn || !isOwnProfile || !address || !ownAddress) return null;
+    const posts = items.map((item): ReviewPost => {
+      const row = item as UnifiedFeedItem & { isRepost?: boolean; isOptimistic?: boolean };
+      const kind = gridTileKind(row);
+      return {
+        tokenId: row.tokenId ?? '',
+        title: row.name || row.description || '',
+        authorAddress: row.minter || row.minterUser?.address,
+        isOwner: row.isOwner,
+        kind: kind === 'photo' ? 'image' : kind === 'text' || kind === 'article' ? 'post'
+          : kind === 'audio' ? 'audio' : 'video',
+        isRepost: row.isRepost,
+        isOptimistic: row.isOptimistic,
+        isLivePost: row.postType === 'live',
+      };
+    });
+    return <ProfilePostReview context={{ viewer: ownAddress, profile: address, posts }} />;
+  }, [address, ownAddress, isSignedIn, isOwnProfile]);
+
   // Held between renders: the list folds these into its header, and a new
   // element there rebuilt that header on every render of this tab (a tile
   // held, a drag saving, any change to the signed-in account).
@@ -468,6 +490,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
         gridItemType={isList ? undefined : gridItemTypeOf}
         enableBackToTop={false}
         headerComponent={header}
+        renderHeaderTools={isOwnProfile && isSignedIn ? reviewTools : undefined}
         loadingComponent={loadingComponent}
         onScroll={onScroll}
         scrollEnabled={scrollEnabled && !holding}

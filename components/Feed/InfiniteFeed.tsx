@@ -66,6 +66,7 @@ export interface InfiniteFeedProps {
   endReachedThreshold?: number;
   contentContainerStyle?: any;
   headerComponent?: React.ReactNode;
+  renderHeaderTools?: (items: readonly GetNFTsResult[]) => React.ReactNode;
   onEndReachedAll?: () => void;
   renderItem: (info: InfiniteFeedRenderItemInfo) => React.ReactElement | null;
   keyExtractor?: (item: GetNFTsResult, index: number) => string;
@@ -195,6 +196,7 @@ const InfiniteFeedBase: React.FC<
   endReachedThreshold = 2.5,
   contentContainerStyle,
   headerComponent,
+  renderHeaderTools,
   onEndReachedAll,
   renderItem,
   keyExtractor,
@@ -539,11 +541,13 @@ const InfiniteFeedBase: React.FC<
   // defined/undefined on the same instance. Keyed on whether there are rows,
   // not on how many: a new page is not a new header, and a header element
   // that changes re-renders the whole profile header above the list.
+  const headerTools = useMemo(() => renderHeaderTools?.(items), [renderHeaderTools, items]);
   const composedListHeader = useMemo(() => {
     const sections: React.ReactNode[] = [];
     if (headerComponent) {
       sections.push(<View key="feed-header">{headerComponent}</View>);
     }
+    if (headerTools) sections.push(<View key="feed-tools">{headerTools}</View>);
     if (isLoadingEmpty) {
       sections.push(
         loadingComponent ?? (
@@ -576,6 +580,7 @@ const InfiniteFeedBase: React.FC<
     return <>{sections}</>;
   }, [
     headerComponent,
+    headerTools,
     isLoadingEmpty,
     isEmpty,
     error,
