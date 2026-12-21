@@ -1,4 +1,5 @@
 import React from 'react';
+import { Pressable } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Image } from 'expo-image';
@@ -10,7 +11,17 @@ import { hasAudioFocus, requestAudioFocus } from '../../libs/audioFocus';
 import { requestFeedVideoFocus } from '../../libs/feedVideoFocus';
 
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
+let mockReduceMotion: (value: boolean) => void;
+const mockStart = jest.fn();
+const mockStop = jest.fn();
 jest.mock('react-native', () => ({
+  AccessibilityInfo: {
+    isReduceMotionEnabled: () => Promise.resolve(true),
+    addEventListener: (_: string, listener: typeof mockReduceMotion) => {
+      mockReduceMotion = listener;
+      return { remove: jest.fn() };
+    },
+  },
   View: 'View', Text: 'Text', TextInput: 'TextInput', Pressable: 'Pressable',
   TouchableOpacity: 'TouchableOpacity', ScrollView: 'ScrollView',
   KeyboardAvoidingView: 'KeyboardAvoidingView', ActivityIndicator: 'ActivityIndicator',
@@ -20,7 +31,7 @@ jest.mock('react-native', () => ({
     View: 'Animated.View',
     Value: function Value() { return { setValue: () => undefined }; },
     spring: () => ({ start: (done?: () => void) => done?.() }),
-    timing: () => ({ start: (done?: () => void) => done?.() }),
+    timing: () => ({ start: mockStart, stop: mockStop }),
   },
   Platform: { OS: 'ios', select: (options: any) => options.ios },
   StyleSheet: { absoluteFill: {}, create: (value: object) => value, flatten: (value: object) => Array.isArray(value) ? Object.assign({}, ...value) : value },
@@ -53,7 +64,7 @@ jest.mock('../../store/stories.store', () => ({}));
 const mockOwnEdgeSwipe = jest.fn();
 jest.mock('../../hooks/useSwipeBack', () => ({ useOwnEdgeSwipe: () => mockOwnEdgeSwipe() }));
 
-function mount(durations: number[], author = 'owner') {
+function mount(durations: number[], author = 'owner', nextAuthor?: string) {
   const items: StoryItem[] = durations.map((durationMs, index) => ({
     id: `moment-${index}`, type: 'photo', durationMs, mediaUrl: `https://example.com/${index}.jpg`,
     mentions: [], audience: 'everyone', createdAt: new Date().toISOString(), viewed: false,
@@ -65,6 +76,11 @@ function mount(durations: number[], author = 'owner') {
     author: { address: author, username: author, displayName: null, avatarImageUrl: null },
     own: author === 'owner', following: false, seen: false, latestAt: items[0].createdAt, items,
   }];
+  if (nextAuthor) entries.push({
+    ...entries[0], own: false,
+    author: { ...entries[0].author, address: nextAuthor, username: nextAuthor },
+    items: [{ ...items[0], id: 'next', address: nextAuthor }],
+  });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
   const onClose = jest.fn();
   const viewer = render(<QueryClientProvider client={client}><StoryViewer entries={entries} index={0} onOpenProfile={jest.fn()} onClose={onClose} /></QueryClientProvider>);
@@ -147,5 +163,21 @@ it('sends the composer draft privately and opens public comments separately', as
 it('keeps sideways swipes for changing person instead of the page swipe back', () => {
   const { dispose } = mount([30_000]);
   expect(mockOwnEdgeSwipe).toHaveBeenCalled();
+  dispose();
+});
+
+it('animates only author changes and stops immediately when motion is reduced', () => {
+  const { viewer, dispose } = mount([1000, 1000], 'owner', 'other');
+  act(() => mockReduceMotion(false));
+  const tap = (side: number) => fireEvent.press(viewer.UNSAFE_getAllByType(Pressable)
+    .filter(node => node.props.delayLongPress === 180)[side]);
+  tap(1);
+  expect(mockStart).not.toHaveBeenCalled();
+  tap(1);
+  expect(mockStart).toHaveBeenCalledTimes(1);
+  act(() => mockReduceMotion(true));
+  expect(mockStop).toHaveBeenCalledTimes(1);
+  tap(0);
+  expect(mockStart).toHaveBeenCalledTimes(1);
   dispose();
 });

@@ -27,7 +27,7 @@ import StoryCreateBar, { StoryCreateTile, useStoryFeedLineMode } from "./StoryCr
 import { useCreateBackground } from "../../libs/today-bar";
 import { storage } from "../../libs/storage";
 import { formatCount } from "../../libs/format-count";
-import { formatShortAgo } from "../../libs/date.util";
+import { personHandle } from "../../libs/person-name";
 import { useLiveAudience } from "../../hooks/useLiveAudience";
 import { useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
 import { ActivityShelfMenu, type ActivityTarget } from "./ActivityShelfMenu";
@@ -197,7 +197,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
             single={single}
             pending={pending as PendingMoment | null}
             avatar={user?.avatarImageUrl ? getAvatarUrl(user.avatarImageUrl, 96) ?? null : avatarOf(own?.author ?? { address: me, username: null, displayName: null, avatarImageUrl: null }, 96)}
-            name={t("stories.you", { defaultValue: "You" })}
+            name={personHandle(own?.author) || personHandle(user) || t("stories.you", { defaultValue: "You" })}
             entry={ownWatchable}
             processing={!!own?.items.some((i) => i.status === "processing")}
             onOpen={() => ownWatchable && openEntry(ownWatchable)}
@@ -348,7 +348,7 @@ function PillFace({ children, seen, closeFriends, live }: { children: React.Reac
   );
 }
 
-function PillText({ name, line }: { name: React.ReactNode; line: string }) {
+function PillText({ name, line }: { name: React.ReactNode; line?: string }) {
   const c = usePillColors();
   if (React.useContext(AvatarsOnly)) return null;
   return (
@@ -372,12 +372,6 @@ function LoadingPill() {
       </View>
     </View>
   );
-}
-
-function momentsLine(t: (key: string, options?: Record<string, unknown>) => string, count: number) {
-  return count === 1
-    ? t("stories.spot.oneMoment", { defaultValue: "1 Moment" })
-    : t("stories.spot.moments", { n: formatCount(count), defaultValue: "{{n}} Moments" });
 }
 
 /** A few faces of who is watching a live, and how many more. */
@@ -428,7 +422,7 @@ function MeTile({
     ? t("stories.tapRetry", { defaultValue: "Tap to retry" })
     : pending || processing
       ? t("stories.posting", { defaultValue: "Posting…" })
-      : momentsLine(t, entry?.items.length ?? 0);
+      : "";
   return (
     <Pill
       single={single}
@@ -497,17 +491,13 @@ function TileIdentity({ displayName, fallback, lookup, badge }: {
 }
 
 function PersonTile({ entry, single, onOpen, onMenu }: { entry: ShelfEntry; single: boolean; onOpen: () => void; onMenu: () => void }) {
-  const { t } = useTranslation();
-  const name = nameOf(entry.author);
+  const name = personHandle(entry.author) || nameOf(entry.author);
   return (
     <Pill single={single} label={name} onPress={onOpen} onMenu={onMenu}>
       <PillFace seen={entry.seen} closeFriends={!!entry.closeFriends && !entry.own}>
         <Avatar uri={avatarOf(entry.author, 96)} size={FACE_SIZE} radius={FACE_RADIUS} name={name} />
       </PillFace>
-      <PillText
-        name={<TileIdentity displayName={entry.author.displayName} fallback={name} lookup={entry.author.address} />}
-        line={[entry.latestAt ? formatShortAgo(entry.latestAt) : "", momentsLine(t, entry.items.length)].filter(Boolean).join(" · ")}
-      />
+      <PillText name={<TileIdentity displayName={name} fallback={name} lookup={entry.author.address} />} />
     </Pill>
   );
 }

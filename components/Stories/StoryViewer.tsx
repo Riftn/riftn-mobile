@@ -8,6 +8,7 @@
  */
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   Animated,
   Dimensions,
@@ -381,6 +382,39 @@ export default function StoryViewer({
 
   const edgeTop = insets.top + topGestureGap(insets.top);
   const edgeBottom = insets.bottom + bottomGestureGap(insets.bottom);
+
+  // Stay still until the system preference is known. A live change wins over the initial query.
+  const [reduceMotion, setReduceMotion] = useState(true);
+  useEffect(() => {
+    let pending = true;
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", reduced => {
+      pending = false;
+      setReduceMotion(reduced);
+    });
+    AccessibilityInfo.isReduceMotionEnabled().then(reduced => {
+      if (pending) setReduceMotion(reduced);
+    }).catch(() => {});
+    return () => {
+      pending = false;
+      subscription.remove();
+    };
+  }, []);
+
+  const previousAuthor = useRef(authorIdx);
+  const [arrivalX] = useState(() => new Animated.Value(0));
+  useLayoutEffect(() => {
+    const direction = Math.sign(authorIdx - previousAuthor.current);
+    previousAuthor.current = authorIdx;
+    if (!direction || reduceMotion) return;
+    arrivalX.setValue(direction * 24);
+    const arrival = Animated.timing(arrivalX, { toValue: 0, duration: 180, useNativeDriver: true });
+    arrival.start();
+    return () => {
+      arrival.stop();
+      arrivalX.setValue(0);
+    };
+  }, [arrivalX, authorIdx, reduceMotion]);
+
   // The Moment follows the finger down while it is dragged to close.
   const dragY = useRef(new Animated.Value(0)).current;
   const settleDrag = useCallback(() => {
@@ -656,7 +690,7 @@ export default function StoryViewer({
   return (
     <DarkRoomProvider>
       <View className="dark-surface" style={styles.root} {...pan.panHandlers}>
-      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateY: dragY }] }]}>
+      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateX: arrivalX }, { translateY: dragY }] }]}>
         <View style={styles.mediaFrame} onLayout={({ nativeEvent: { layout: { width, height } } }) => {
           setViewport((previous) => previous.width === width && previous.height === height ? previous : { width, height });
         }}>
