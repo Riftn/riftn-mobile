@@ -54,6 +54,8 @@ export interface SerializedUploadPayload {
   videoEdits?: { mirror?: boolean; rotate?: number; matrix?: number[]; vignette?: number; keep?: Array<[number, number]> };
   /** A see-through PNG of the creator's words, laid over the whole video by the server. */
   videoOverlayUri?: string;
+  /** Videos two to four of a video carousel (libs/video-set), each with its cover. */
+  extraVideos?: Array<SerializedMedia & { thumbnailUri?: string | null }>;
   destruct?: number;
   audio: SerializedMedia | null;
   thumbnailUri: string | null;

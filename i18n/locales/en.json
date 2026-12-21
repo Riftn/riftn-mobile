@@ -1,4 +1,5 @@
 {
+  "videoSet": {"max": "Up to {{n}} videos in one post", "order": "People swipe through your videos in this order", "addMore": "Add up to {{n}} more videos to this post", "remove": "Remove this video", "earlier": "Show earlier", "later": "Show later", "add": "Video", "previous": "Previous video", "next": "Next video", "nOfTotal": "Video {{n}} of {{total}}", "addOne": "Add a video"},
   "postActivity": {"reposted": "reposted this", "reported": "Someone reported this post", "leftLikes": "left {{amount}} likes", "liked": "liked this", "reactedWeighted": "reacted {{emoji}} x{{amount}}", "reacted": "reacted {{emoji}}"},
   "fractionHistory": {
     "button": "History",
