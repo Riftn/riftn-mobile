@@ -42,3 +42,14 @@ test('reduces duplicate mentions and replies to one draft for the same comment',
   }), items);
   expect(result.drafts).toHaveLength(1);
 });
+
+test('keeps comments verbatim and removes only the fallback milestone decoration', () => {
+  const content = '🎉 Your post reached 100 likes!';
+  const source = {
+    _id: 'milestone', type: 'video_milestone', content, read: false,
+    createdAt: '2026-11-21', updatedAt: '2026-11-21',
+  };
+  expect(catchUpItem(source, wallet).preview).toBe('Your post reached 100 likes!');
+  expect(catchUpItem({ ...source, type: 'comment', commentPreview: content }, wallet).preview).toBe(content);
+  expect(source.content).toBe(content);
+});

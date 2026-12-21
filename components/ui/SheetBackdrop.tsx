@@ -51,12 +51,12 @@ export interface SheetBackdropState {
  * page while there is no sheet to see.
  */
 export function useSheetBackdrop(active = true): SheetBackdropState {
-  const { isLight, isMinimal, skin } = useAppTheme();
+  const { isLight, isMinimal, skin, theme } = useAppTheme();
   const source = useDrawerBlurSource();
   // Off while the app is in the background or a call covers it.
   const surfaceActive = useFeedSurfaceActive();
   const ios = Platform.OS === "ios";
-  const blur = !active || isMinimal ? null
+  const blur = !active || isMinimal || theme === "immersive" ? null
     : ios ? "ios"
     : source && !skin && surfaceActive ? "android"
     : null;

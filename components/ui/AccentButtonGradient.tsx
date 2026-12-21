@@ -19,6 +19,9 @@ const AccentButtonGradient: React.FC<{
   neutral?: boolean;
 }> = ({ children, style, borderRadius = 12, neutral = false }) => {
   const { skin, isMinimal, theme } = useAppTheme();
+  if (theme === "immersive" && !neutral) {
+    return <View style={[style, { borderRadius, overflow: "hidden", backgroundColor: "#383838" }]}>{children}</View>;
+  }
   if (isMinimal && !neutral) {
     return <View style={[style, { backgroundColor: "#000", borderRadius: 0, borderWidth: 1, borderColor: MINIMAL_HAIRLINE }]}>{children}</View>;
   }

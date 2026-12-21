@@ -93,6 +93,10 @@ type LayerProps = { blur?: boolean; backdropBlurred?: boolean };
 
 /** The panel it sits in must have a transparent background of its own. */
 export default function SheetGlass({ blur = true, backdropBlurred = false }: LayerProps) {
+  const { theme, colors } = useAppTheme();
+  if (theme === "immersive" && blur) {
+    return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.card }]} />;
+  }
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <GlassLayers blur={blur} backdropBlurred={backdropBlurred} />
@@ -115,12 +119,15 @@ const SHEET_GLASS_FILL_TONED = toneColor(SHEET_GLASS_FILL, true);
  * `backdropBlurred` when its SheetBackdrop already blurs the page.
  */
 export function SheetGlassFill({ style, blur = true, backdropBlurred = false, allThemes = false }: { style: StyleProp<ViewStyle>; allThemes?: boolean } & LayerProps) {
-  const { skin, isMinimal, isLight } = useAppTheme();
+  const { skin, isMinimal, isLight, theme, colors } = useAppTheme();
   const fill = StyleSheet.flatten(style)?.backgroundColor;
   // allThemes: glass under the canvas themes and Minimal too (the bell
   // drawer), dark or pale by the theme's tone.
   const glass = (allThemes || (!skin && !isMinimal)) && (fill === SHEET_GLASS_FILL || fill === SHEET_GLASS_FILL_TONED || allThemes);
   if (!glass) return <View pointerEvents="none" style={style} />;
+  if (theme === "immersive" && blur) {
+    return <View pointerEvents="none" style={[style, { backgroundColor: colors.card }]} />;
+  }
   return (
     <View pointerEvents="none" style={[style, styles.clear]}>
       {isLight

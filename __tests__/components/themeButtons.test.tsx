@@ -53,6 +53,9 @@ it.each(APP_THEMES)('%s uses its own chrome on primary actions', (theme) => {
       theme === 'scroller' ? { ...skin.centre, borderRadius: 6, borderWidth: 0 } : skin.centre,
     );
     expect(flatten(view.UNSAFE_getByType('Text' as any).props.style).color).toBe(skin.centreIcon);
+  } else if (theme === 'immersive') {
+    expect(view.UNSAFE_queryByType('LinearGradient' as any)).toBeNull();
+    expect(flatten(view.UNSAFE_getByType('View' as any).props.style)).toMatchObject({ backgroundColor: '#383838' });
   } else if (theme === 'minimal') {
     expect(view.UNSAFE_queryByType('LinearGradient' as any)).toBeNull();
     expect(flatten(view.UNSAFE_getByType('View' as any).props.style)).toMatchObject({ backgroundColor: '#000', borderRadius: 0 });
