@@ -5,7 +5,7 @@
  * reader's own row-level access, so a private chat stays members-only.
  */
 import { supabase } from "./supabase";
-import { communityFilters } from "../libs/community-search-filters";
+import { communityFilters, olderSearchRows } from "../libs/community-search-filters";
 import { withWalletHeader } from "../libs/supabase-wallet-client";
 import type { LiveChatSearchResponse } from "./livechat.service";
 
@@ -69,13 +69,17 @@ export async function searchCommunityChat(
   if (q) query = query.ilike("content", `%${likeEscape(q)}%`);
   if (filters.pinned) query = query.not("pinned_at", "is", null);
   if (filters.reply) query = query.not("reply_to_id", "is", null);
+  if (filters.edited) query = query.not("edited_at", "is", null);
   if (filters.type) query = query.eq("message_type", filters.type);
   if (filters.link) query = query.or("content.ilike.*https://*,content.ilike.*http://*");
   if (filters.after) query = query.gte("created_at", filters.after);
   if (filters.before) query = query.lt("created_at", filters.before);
   if (params.from) query = query.eq("wallet_address", params.from.toLowerCase());
   const at = params.before ? cursorAt.get(params.before) : undefined;
-  if (params.before && at) query = query.lt("created_at", at);
+  if (params.before && at) {
+    const older = olderSearchRows(at, params.before);
+    query = older ? query.or(older) : query.lt("created_at", at);
+  }
 
   const peopleQuery = !params.before && !params.from && q === (params.q ?? "").trim()
     ? withWalletHeader(
