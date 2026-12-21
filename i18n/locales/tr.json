@@ -1,4 +1,5 @@
 {
+  "postActivity": {"reposted": "bunu yeniden paylaştı", "reported": "Biri bu gönderiyi bildirdi", "leftLikes": "{{amount}} beğeni bıraktı", "liked": "bunu beğendi", "reactedWeighted": "{{emoji}} ile tepki verdi x{{amount}}", "reacted": "{{emoji}} ile tepki verdi"},
   "fractionHistory": {
     "button": "Geçmiş",
     "title": "Sahiplik geçmişi",

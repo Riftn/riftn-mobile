@@ -1,4 +1,5 @@
 {
+  "postActivity": {"reposted": "lo volvió a publicar", "reported": "Alguien denunció esta publicación", "leftLikes": "dejó {{amount}} me gusta", "liked": "le gustó esto", "reactedWeighted": "reaccionó {{emoji}} x{{amount}}", "reacted": "reaccionó {{emoji}}"},
   "fractionHistory": {
     "button": "Historial",
     "title": "Historial de propiedad",

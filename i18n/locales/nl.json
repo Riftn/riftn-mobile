@@ -1,4 +1,5 @@
 {
+  "postActivity": {"reposted": "heeft dit opnieuw gedeeld", "reported": "Iemand heeft deze post gemeld", "leftLikes": "liet {{amount}} likes achter", "liked": "vond dit leuk", "reactedWeighted": "reageerde {{emoji}} x{{amount}}", "reacted": "reageerde {{emoji}}"},
   "fractionHistory": {
     "button": "Geschiedenis",
     "title": "Eigendomsgeschiedenis",
