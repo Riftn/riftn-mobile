@@ -1,7 +1,6 @@
 import { useHomePostFilter } from '../../hooks/useHomePostFilter';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Animated, BackHandler, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Image } from "expo-image";
 import { GestureDetector } from "react-native-gesture-handler";
 import { useHorizontalScrollGuard } from "../../context/PagerGestureContext";
 import { isStreamLive, sortLiveThenReplays } from "../../libs/live-status";
@@ -26,13 +25,14 @@ import Avatar from "../common/Avatar";
 import LiveRipple from "../common/LiveRipple";
 import LiveLoadingPoster from "../LiveViewer/LiveLoadingPoster";
 import Icon from "../ui/Icon";
+import LiveRailTile, { LIVE_TILE_GAP, type LiveRailItem } from "../Home/LiveRailTile";
 
 type Room = { streamId: string; tokenId?: number; poster?: string };
 // Empty screen arrives in three quick steps: picture, line, buttons.
 const enter = (delay: number) => FadeInDown.duration(280).delay(delay).easing(Easing.bezier(0.25, 0.8, 0.25, 1)).withInitialValues({ opacity: 0, transform: [{ translateY: 10 }] });
 const RoomList = Animated.FlatList as unknown as typeof FlatList;
 
-type Replay = { id: string; tokenId?: number; title: string; name: string; thumb?: string };
+type Replay = LiveRailItem & { tokenId?: number; title: string };
 
 /** Ended public broadcasts with a ready recording, newest first. */
 function recentReplays(rows: any[], blocked: (address?: string) => boolean): Replay[] {
@@ -46,7 +46,8 @@ function recentReplays(rows: any[], blocked: (address?: string) => boolean): Rep
       const raw: string | undefined = row.thumbnail || row.thumbnailUrl;
       const thumb = raw ? (raw.startsWith("http") ? raw : buildCdnPath(raw) ?? undefined) : liveThumbnailFor(row) ?? undefined;
       return { id: String(row._id || row.streamId || i), tokenId: row.tokenId, title: row.title || "",
-        name: account?.displayName || account?.username || "", thumb };
+        name: account?.displayName || account?.username || "", thumb,
+        avatar: getAvatarUrl(account?.avatarImageUrl || account?.avatarUrl), views: Number(row.totalViews) || 0 };
     });
 }
 
@@ -205,17 +206,7 @@ export default function ScrollerLive({ active, onClose }: { active: boolean; onC
             <Text accessibilityRole="header" style={s.recentTitle}>{t("live.progress.recentTitle")}</Text>
             <GuardedRow>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.recentRow}>
-                {replays.map(r => (
-                  <Pressable key={r.id} accessibilityRole="button" accessibilityLabel={r.title || r.name} onPress={() => openReplay(r)}
-                    style={({ pressed }) => [s.card, pressed && { opacity: 0.85 }]}>
-                    <View style={s.thumb}>
-                      {!!r.thumb && <Image source={{ uri: r.thumb }} style={StyleSheet.absoluteFill} contentFit="cover" transition={160} />}
-                      <View style={s.replayTag}><Icon name="Play" size={12} color="#fff" /></View>
-                    </View>
-                    <Text numberOfLines={1} style={s.cardTitle}>{r.title || r.name}</Text>
-                    {!!r.name && !!r.title && <Text numberOfLines={1} style={s.cardName}>{r.name}</Text>}
-                  </Pressable>
-                ))}
+                {replays.map(r => <LiveRailTile key={r.id} item={r} onPress={() => openReplay(r)} />)}
               </ScrollView>
             </GuardedRow>
           </Reanimated.View>}
@@ -238,12 +229,7 @@ const s = StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center", paddingHorizontal: 20, paddingVertical: 16, gap: 16 },
   recent: { alignSelf: "stretch", marginHorizontal: -20, marginTop: 12, gap: 8 },
   recentTitle: { color: "#fff", fontSize: 14, fontWeight: "700", paddingHorizontal: 12 },
-  recentRow: { paddingHorizontal: 12, gap: 8 },
-  card: { width: 132 },
-  thumb: { width: 132, height: 176, borderRadius: 10, overflow: "hidden", backgroundColor: "#18181c", justifyContent: "flex-end", padding: 6 },
-  replayTag: { width: 24, height: 24, borderRadius: 12, backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center" },
-  cardTitle: { color: "#fff", fontSize: 13, fontWeight: "600", marginTop: 6 },
-  cardName: { color: "rgba(255,255,255,0.64)", fontSize: 12, marginTop: 2 },
+  recentRow: { paddingHorizontal: 12, gap: LIVE_TILE_GAP },
   orbit: { width: 140, height: 140, borderRadius: 70, borderWidth: 1, borderColor: "#481127", backgroundColor: "#120509", alignItems: "center", justifyContent: "center" },
   ring: { padding: 8, borderRadius: 48, borderWidth: 2, borderColor: "#fa215f", backgroundColor: "#000" },
   status: { minHeight: 28, justifyContent: "center" },

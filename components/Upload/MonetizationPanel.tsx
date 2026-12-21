@@ -31,6 +31,8 @@ import { useUser } from "../../context/AuthContext";
 import { parsePpvPreviewSeconds } from "../../libs/ppv-preview";
 import { FIELD_TEXT } from "../../theme/inputs";
 import { useAppTokens, useAppTokensEnabled } from "../../hooks/useAppTokens";
+import { getNFT } from "../../services/nft.service";
+import { nftGateCollection, nftGateCopies, nftGateLabel, parseNftGateInput } from "../../libs/nft-gate";
 
 
 export type PpvData = {
@@ -55,6 +57,9 @@ export type TokenGateData = {
   tokenSymbol?: string;
   /** Gate token contract address (EVM, #43) — any token on Base / BNB / ETH. */
   contractAddress?: string;
+  /** Set = holders of this Riftn NFT only (contractAddress = its collection). */
+  nftTokenId?: string;
+  nftChainId?: number;
 };
 
 export type MonetizationState = {
@@ -194,6 +199,35 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
   );
   // Custom (off-list) token-gating on EVM chains (#43)
   const [gateUseCustom, setGateUseCustom] = useState(false);
+  // Holders of one NFT instead of a coin balance.
+  const [gateUseNft, setGateUseNft] = useState(false);
+  const [nftInput, setNftInput] = useState("");
+  const nftId = gateUseNft ? parseNftGateInput(nftInput) : null;
+  const [nftPicked, setNftPicked] = useState<
+    { id: string; name: string; minted: boolean; chainId?: number; contract: string | null } | null | "loading" | "missing"
+  >(null);
+  useEffect(() => {
+    if (!nftId) { setNftPicked(null); return; }
+    let live = true;
+    setNftPicked("loading");
+    const timer = setTimeout(() => {
+      getNFT(nftId, { allowAnonymous: true })
+        .then(({ result }: any) => {
+          if (!live) return;
+          if (!result || String(result.tokenId) !== nftId) { setNftPicked("missing"); return; }
+          const chainId = Number(result.chainId) || undefined;
+          setNftPicked({
+            id: nftId,
+            name: String(result.title || result.name || nftGateLabel(nftId)).trim(),
+            minted: result.status === "minted",
+            chainId,
+            contract: chainId ? nftGateCollection(chainId, result.contractAddress) : null,
+          });
+        })
+        .catch(() => { if (live) setNftPicked("missing"); });
+    }, 350);
+    return () => { live = false; clearTimeout(timer); };
+  }, [nftId]);
   const [expandedSection, setExpandedSection] = useState<
     "ppv" | "bounty" | "tokenGated" | null
   >(null);
@@ -227,8 +261,11 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
         setTokenGateDraft.initialize(state.tokenGateData);
         const addr = state.tokenGateData.contractAddress;
         setGateUseCustom(
+          !state.tokenGateData.nftTokenId &&
           !!addr && !evmLockTokens.some((t) => t.address.toLowerCase() === addr.toLowerCase()),
         );
+        setGateUseNft(!!state.tokenGateData.nftTokenId);
+        setNftInput(state.tokenGateData.nftTokenId ?? "");
         setGateError(null);
       }
       onAutoExpandHandled?.();
@@ -306,8 +343,11 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
         // Re-open in custom mode if the saved gate token isn't one of the listed tokens.
         const addr = state.tokenGateData.contractAddress;
         setGateUseCustom(
+          !state.tokenGateData.nftTokenId &&
           !!addr && !evmLockTokens.some((t) => t.address.toLowerCase() === addr.toLowerCase()),
         );
+        setGateUseNft(!!state.tokenGateData.nftTokenId);
+        setNftInput(state.tokenGateData.nftTokenId ?? "");
         setExpandedSection("tokenGated");
       } else {
         onChange({ ...state, tokenGatedEnabled: false });
@@ -318,7 +358,30 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
   );
 
   const confirmTokenGate = useCallback(() => {
-    let next = { ...tokenGateDraft };
+    if (gateUseNft) {
+      const picked = typeof nftPicked === "object" ? nftPicked : null;
+      if (!nftId) { setGateError(t("copy.923ae97019ab", { defaultValue: "Paste a post link or post number" })); return; }
+      if (!picked) { setGateError(t("copy.85a0861a7075", { defaultValue: "We couldn't find that post" })); return; }
+      if (!picked.minted || !picked.chainId || !picked.contract) {
+        setGateError(t("copy.75f65d2210fe", { defaultValue: "That post isn't minted as an NFT yet" }));
+        return;
+      }
+      setGateError(null);
+      onChange({
+        ...state,
+        tokenGatedEnabled: true,
+        tokenGateData: {
+          minAmount: String(nftGateCopies(tokenGateDraft.minAmount)),
+          tokenSymbol: nftGateLabel(picked.id),
+          contractAddress: picked.contract,
+          nftTokenId: picked.id,
+          nftChainId: picked.chainId,
+        },
+      });
+      setExpandedSection(null);
+      return;
+    }
+    let next = { ...tokenGateDraft, nftTokenId: undefined, nftChainId: undefined };
     if (!isSolana) {
       if (gateUseCustom) {
         const addr = (next.contractAddress || "").trim();
@@ -341,7 +404,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
       tokenGateData: next,
     });
     setExpandedSection(null);
-  }, [state, onChange, tokenGateDraft, isSolana, gateUseCustom, evmLockTokens]);
+  }, [state, onChange, tokenGateDraft, isSolana, gateUseCustom, evmLockTokens, gateUseNft, nftPicked, nftId, t]);
 
   const handleSubscribersToggle = useCallback(
     (val: boolean) => {
@@ -681,7 +744,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
       <ExpandableSection
         expanded={expandedSection === "tokenGated"}
         maxHeight={
-          SECTION_HEIGHT_TOKEN + (isSolana ? 48 : 56) + (!isSolana && gateUseCustom ? 104 : 0)
+          SECTION_HEIGHT_TOKEN + (isSolana ? 48 : 56) + (!isSolana && gateUseCustom ? 104 : 0) + (!isSolana && gateUseNft ? 130 : 0)
         }
       >
         <View className="pb-3">
@@ -706,12 +769,13 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
               {/* Token picker — listed tokens for the chain + custom (#43) */}
               <View className="flex-row flex-wrap gap-2 mb-3">
                 {evmLockTokens.map((tok) => {
-                  const active = !gateUseCustom && (tokenGateDraft.tokenSymbol || "DHB") === tok.symbol;
+                  const active = !gateUseCustom && !gateUseNft && (tokenGateDraft.tokenSymbol || "DHB") === tok.symbol;
                   return (
                     <TouchableOpacity
                       key={tok.address}
                       onPress={() => {
                         setGateUseCustom(false);
+                        setGateUseNft(false);
                         setGateError(null);
                         setTokenGateDraft((d) => ({ ...d, tokenSymbol: tok.symbol, contractAddress: tok.address }));
                       }}
@@ -728,6 +792,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                 <TouchableOpacity
                   onPress={() => {
                     setGateUseCustom(true);
+                    setGateUseNft(false);
                     setGateError(null);
                     setTokenGateDraft((d) => ({ ...d, tokenSymbol: "", contractAddress: "" }));
                   }}
@@ -739,7 +804,56 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                     {t("monetization.custom")}
                   </Text>
                 </TouchableOpacity>
+                <TouchableOpacity
+                  testID="nft-gate-chip"
+                  onPress={() => {
+                    setGateUseNft(true);
+                    setGateUseCustom(false);
+                    setGateError(null);
+                    setTokenGateDraft((d) => ({ ...d, minAmount: d.nftTokenId ? d.minAmount : "1" }));
+                  }}
+                  className={`px-3 py-1.5 rounded-lg border ${
+                    gateUseNft ? "bg-white/15 border-white/30" : "bg-theme-neutrals-900 border-theme-neutrals-700"
+                  }`}
+                >
+                  <Text className={gateUseNft ? "text-white text-xs font-semibold" : "text-theme-neutrals-400 text-xs"}>
+                    {t("copy.adf7c90284e3", { defaultValue: "Holders of an NFT" })}
+                  </Text>
+                </TouchableOpacity>
               </View>
+              {gateUseNft && (
+                <>
+                  <Text className="text-theme-neutrals-400 text-xs mb-2">
+                    {t("copy.6abe6e978b53", { defaultValue: "Only people who hold this NFT, or enough of its fractions, can see this. It's checked every time, so selling or sending it removes access." })}
+                  </Text>
+                  <TextInput
+                    testID="nft-gate-input"
+                    value={nftInput}
+                    onChangeText={(value) => { setGateError(null); setNftInput(value); }}
+                    placeholder={t("copy.c949271b11e4", { defaultValue: "NFT post link or number" })}
+                    placeholderTextColor="#6F7174"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    keyboardType="url"
+                    className="h-11 px-3 rounded-xl bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm mb-2"
+                    style={FIELD_TEXT}
+                  />
+                  {!!nftId && (
+                    <View className="flex-row items-center mb-2" style={{ gap: 8 }}>
+                      <Icon name="ShieldCheck" size={16} color="#fff" />
+                      <Text className="text-white text-sm flex-1" numberOfLines={1}>
+                        {nftPicked === "loading"
+                          ? t("copy.99f5118fdeef", { defaultValue: "Looking it up…" })
+                          : nftPicked === "missing" || !nftPicked
+                            ? t("copy.85a0861a7075", { defaultValue: "We couldn't find that post" })
+                            : nftPicked.minted
+                              ? `${nftPicked.name} · ${nftGateLabel(nftPicked.id)}`
+                              : t("copy.75f65d2210fe", { defaultValue: "That post isn't minted as an NFT yet" })}
+                      </Text>
+                    </View>
+                  )}
+                </>
+              )}
               {gateUseCustom && (
                 <>
                   <TextInput
@@ -770,7 +884,9 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
             </>
           )}
           <Text className="text-theme-neutrals-400 text-xs mb-1.5">
-            {t("monetization.minimumRequired", { currency: gateCurrency })}
+            {gateUseNft
+              ? t("copy.4b5b3ec4552e", { defaultValue: "Fractions needed" })
+              : t("monetization.minimumRequired", { currency: gateCurrency })}
           </Text>
           <TextInput
             value={tokenGateDraft.minAmount}

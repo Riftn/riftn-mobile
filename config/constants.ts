@@ -83,6 +83,8 @@ export const streamInfoKeys = {
   lockContentTokenSymbol: "lockContentTokenSymbol",
   lockContentAmount: "lockContentAmount",
   lockContentChainIds: "lockContentChainIds",
+  /** Holders of this NFT id (or lockContentAmount of its fractions) only. */
+  lockContentNftTokenId: "lockContentNftTokenId",
   isPayPerView: "isPayPerView",
   payPerViewContractAddress: "payPerViewContractAddress",
   payPerViewTokenSymbol: "payPerViewTokenSymbol",

@@ -302,6 +302,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
         {showMe ? (
           <MeTile
             single={single}
+            address={me}
             pending={pending as PendingMoment | null}
             avatar={user?.avatarImageUrl ? getAvatarUrl(user.avatarImageUrl, 96) ?? null : avatarOf(own?.author ?? { address: me, username: null, displayName: null, avatarImageUrl: null }, 96)}
             name={personHandle(own?.author) || personHandle(user) || t("stories.you", { defaultValue: "You" })}
@@ -329,6 +330,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
                 <LobbyOrbit size={shelfFace.size} radius={shelfFace.radius} />
               </View>
             </PillFace>
+            <FaceBadge lookup={room.hostAddress} />
             <PillText kind="lobby" name={<TileIdentity fallback={room.host} lookup={room.hostAddress} />}
               line={`${room.players}/${room.max}`} />
           </Pill>
@@ -339,7 +341,8 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
             <PillFace kind={row.kind}>
               <Avatar uri={row.avatar ? getAvatarUrl(row.avatar, 96) ?? null : null} size={shelfFace.size} radius={shelfFace.radius} name={row.name} />
             </PillFace>
-            <PillText kind={row.kind} name={<Text style={[styles.name, { color: ink }]} numberOfLines={1}>{row.name}</Text>} line={detailOf(row)} />
+            <FaceBadge lookup={row.wallet} />
+            <PillText kind={row.kind} name={<TileIdentity displayName={row.name && row.name.toLowerCase() !== row.wallet.toLowerCase() ? row.name : null} fallback={row.name} lookup={row.wallet} />} line={detailOf(row)} />
           </Pill>
         ))}
       </ShelfScroll>
@@ -514,6 +517,7 @@ function LoadingPill() {
 }
 
 function MeTile({
+  address,
   pending,
   avatar,
   name,
@@ -525,6 +529,7 @@ function MeTile({
   onMenu,
 }: {
   single: boolean;
+  address: string;
   pending: PendingMoment | null;
   avatar: string | null;
   name: string;
@@ -556,7 +561,8 @@ function MeTile({
           ? <View style={[styles.retry, { backgroundColor: c.wash }]}><Icon name="RotateCcw" size={16} color={c.ink} /></View>
           : <Avatar uri={avatar} size={face.size} radius={face.radius} name={name} />}
       </PillFace>
-      <PillText kind="moment" busy={!!line} name={<Text style={[styles.name, { color: c.ink }]} numberOfLines={1}>{name}</Text>} line={line || elapsed(entry?.latestAt)} />
+      <FaceBadge lookup={address} />
+      <PillText kind="moment" busy={!!line} name={<TileIdentity displayName={name} fallback={name} lookup={address} />} line={line || elapsed(entry?.latestAt)} />
       {pending && !failed && !avatarsOnly ? (
         <View style={[styles.progressTrack, { backgroundColor: c.wash }]} pointerEvents="none">
           <View style={[styles.progressFill, { backgroundColor: c.ink, width: `${pending.state === "processing" ? 100 : Math.max(6, Math.round(pending.progress * 100))}%` }]} />
@@ -584,12 +590,31 @@ function LiveTile({ item, single, onOpen, onMenu }: { item: LiveNowItem; single:
       onMenu={onMenu}
     >
       <PillFace live kind={item.kind}><LiveFace item={item} size={face.size} radius={face.radius} liveOrbit /></PillFace>
+      <FaceBadge lookup={item.badge == null ? item.wallet : undefined} badge={item.badge} />
       <PillText kind={item.kind}
-        name={<TileIdentity displayName={item.displayName} fallback={item.username || item.title} lookup={item.kind === "stage" ? item.wallet : undefined} badge={item.badge} />}
+        name={<TileIdentity displayName={item.displayName} fallback={item.username || item.title} lookup={item.badge == null ? item.wallet : undefined} badge={item.badge} />}
         line={line.find(Boolean) || undefined}
       />
     </Pill>
   );
+}
+
+/**
+ * One person's badge: the row's own art when it carried one, else looked up by
+ * wallet, so no kind of activity draws a name without its badge.
+ */
+function useTileBadge(lookup?: string, badge?: number) {
+  const account = useBadgeAccount(badge == null ? lookup : undefined);
+  const artwork = badge ?? (account && !account.hideBadgeAndBalance ? getBadgeUrlFor(account) : undefined);
+  return { account, artwork };
+}
+
+/** The same badge on the face's corner, shown only when the row is faces only. */
+function FaceBadge({ lookup, badge }: { lookup?: string; badge?: number }) {
+  const avatarsOnly = React.useContext(AvatarsOnly);
+  const { artwork } = useTileBadge(avatarsOnly ? lookup : undefined, avatarsOnly ? badge : undefined);
+  if (!avatarsOnly || artwork == null) return null;
+  return <Image source={artwork} style={styles.faceBadge} contentFit="contain" pointerEvents="none" />;
 }
 
 function TileIdentity({ displayName, fallback, lookup, badge }: {
@@ -598,9 +623,8 @@ function TileIdentity({ displayName, fallback, lookup, badge }: {
   lookup?: string;
   badge?: number;
 }) {
-  const account = useBadgeAccount(lookup);
+  const { account, artwork } = useTileBadge(lookup, badge);
   const c = usePillColors();
-  const artwork = badge ?? (account && !account.hideBadgeAndBalance ? getBadgeUrlFor(account) : undefined);
   return (
     <>
       <Text style={[styles.name, { color: c.ink }]} numberOfLines={1}>
@@ -619,6 +643,7 @@ function PersonTile({ entry, single, onOpen, onMenu }: { entry: ShelfEntry; sing
       <PillFace kind="moment" seen={entry.seen} closeFriends={!!entry.closeFriends && !entry.own}>
         <Avatar uri={avatarOf(entry.author, 96)} size={face.size} radius={face.radius} name={name} />
       </PillFace>
+      <FaceBadge lookup={entry.author.address} />
       <PillText kind="moment" line={elapsed(entry.latestAt)} name={<TileIdentity displayName={name} fallback={name} lookup={entry.author.address} />} />
     </Pill>
   );
@@ -655,6 +680,7 @@ const styles = StyleSheet.create({
   name: { flexShrink: 1, fontSize: 13.5, fontWeight: "700" },
   line: { fontSize: 11.5, fontWeight: "500" },
   identityBadge: { width: 14, height: 14 },
+  faceBadge: { position: "absolute", right: 0, bottom: 0, width: 19, height: 19 },
   loadingPill: { flexGrow: 0 },
   loadingFace: { width: FACE_SIZE, height: FACE_SIZE, borderRadius: FACE_RADIUS, marginLeft: 2 },
   loadingBars: { gap: 6 },
