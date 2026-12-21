@@ -3515,6 +3515,7 @@ export default function UploadScreen() {
               />
             )}
             {!articleMode && <GestureDetector gesture={sheet.text}><ComposerBodyInput
+              compact={!isLiveMode && !isStageMode}
               ref={bodyInputRef}
               onFocus={() => { emojiFieldRef.current = "body"; startWriting(); }}
               onBlur={() => {
