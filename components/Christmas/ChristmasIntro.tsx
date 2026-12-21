@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { BackHandler, Pressable, StyleSheet, View } from "react-native";
+import { BackHandler, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Animated, {
   Easing,
@@ -7,6 +7,7 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withTiming,
 } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
@@ -25,28 +26,27 @@ const READY_MS = 1500;
 let shownThisOpen = false;
 
 function ChristmasScene({ onDone }: { onDone: () => void }) {
-  // Load the bundled scene only on eligible opens. The native cover owns
-  // dismissal even if the renderer is slow, unavailable or interrupted.
-  const { WebView } = require("react-native-webview") as typeof import("react-native-webview");
   const { t, i18n } = useTranslation();
   const [{ scene, countdown }] = useState(() => christmasIntroPlan(new Date()));
   const greeting = countdown
     ? t("settings.christmasIntroCountdown", { defaultValue: "Christmas is coming..." })
     : t("settings.christmasIntroGreeting", { defaultValue: "Happy holidays" });
   const rtl = i18n.dir() === "rtl";
-  const source = useMemo(() => {
-    const { christmasDocument } = require("./christmasDocument") as typeof import("./christmasDocument");
-    return { html: christmasDocument(scene, greeting, rtl) };
-  }, [scene, greeting, rtl]);
+  // Commit native text before requiring the WebView and building its document.
+  const [mountScene, setMountScene] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setMountScene(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
-  // The app stays visible and usable underneath until the scene has painted.
-  const fade = useSharedValue(0);
-  const [shown, setShown] = useState(false);
+  const fade = useSharedValue(1);
+  const cover = useSharedValue(1);
+  const [painted, setPainted] = useState(false);
   const closing = useRef(false);
   const close = () => {
     if (closing.current) return;
     closing.current = true;
-    if (!shown) { onDone(); return; }
+    if (!painted) { onDone(); return; }
     fade.value = withTiming(0, { duration: FADE_MS, easing: Easing.in(Easing.quad) }, (done) => {
       if (done) runOnJS(onDone)();
     });
@@ -55,43 +55,35 @@ function ChristmasScene({ onDone }: { onDone: () => void }) {
   closeRef.current = close;
 
   const reveal = () => {
-    if (shown || closing.current) return;
-    setShown(true);
-    fade.value = withTiming(1, { duration: SHOW_MS, easing: Easing.out(Easing.quad) });
+    if (painted || closing.current) return;
+    setPainted(true);
+    // Crossfade when the scene starts drawing the same greeting.
+    cover.value = withDelay(450, withTiming(0, { duration: SHOW_MS, easing: Easing.out(Easing.quad) }));
   };
 
   useEffect(() => {
-    if (shown) return;
+    if (painted) return;
     const timer = setTimeout(() => closeRef.current(), READY_MS);
     return () => clearTimeout(timer);
-  }, [shown]);
+  }, [painted]);
 
   useEffect(() => {
-    if (!shown) return;
     const timer = setTimeout(() => closeRef.current(), PLAY_MS);
     const back = BackHandler.addEventListener("hardwareBackPress", () => { closeRef.current(); return true; });
     return () => { clearTimeout(timer); back.remove(); };
-  }, [shown]);
+  }, []);
 
+  const coverStyle = useAnimatedStyle(() => ({ opacity: cover.value }));
   const rootStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
   return (
-    <Animated.View pointerEvents={shown ? "auto" : "none"} accessibilityElementsHidden={!shown} importantForAccessibility={shown ? "auto" : "no-hide-descendants"} style={[StyleSheet.absoluteFill, styles.root, rootStyle]}>
+    <Animated.View style={[StyleSheet.absoluteFill, styles.root, rootStyle]}>
       <View style={StyleSheet.absoluteFill} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <WebView
-          source={source}
-          originWhitelist={["*"]}
-          onShouldStartLoadWithRequest={({ url }) => url === "about:blank" || url.startsWith("data:text/html")}
-          javaScriptEnabled
-          domStorageEnabled={false}
-          allowFileAccess={false}
-          scrollEnabled={false}
-          bounces={false}
-          onMessage={({ nativeEvent }) => { if (nativeEvent.data === "painted") reveal(); }}
-          onError={() => closeRef.current()}
-          onContentProcessDidTerminate={() => closeRef.current()}
-          onRenderProcessGone={() => closeRef.current()}
-          style={styles.scene}
-        />
+        {mountScene && (
+          <SceneView scene={scene} greeting={greeting} rtl={rtl} onPainted={reveal} onClose={close} />
+        )}
+        <Animated.View style={[StyleSheet.absoluteFill, styles.cover, coverStyle]}>
+          <Text style={[styles.greeting, { writingDirection: rtl ? "rtl" : "ltr" }]}>{greeting}</Text>
+        </Animated.View>
       </View>
       <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityRole="button" accessibilityLabel={greeting} />
     </Animated.View>
@@ -129,5 +121,39 @@ export default function ChristmasIntro() {
 
 const styles = StyleSheet.create({
   root: { backgroundColor: "hsla(0, 0%, 0%, 1)", zIndex: 10001, elevation: 10001 },
+  cover: { backgroundColor: "hsla(0, 0%, 0%, 1)", justifyContent: "center", paddingHorizontal: "8%" },
+  greeting: { color: "hsla(0, 0%, 100%, 1)", textAlign: "center", fontSize: 28, fontFamily: Platform.OS === "ios" ? "Georgia" : "serif" },
   scene: { backgroundColor: "hsla(0, 0%, 0%, 1)" },
 });
+
+function SceneView({ scene, greeting, rtl, onPainted, onClose }: {
+  scene: ReturnType<typeof christmasIntroPlan>["scene"];
+  greeting: string;
+  rtl: boolean;
+  onPainted: () => void;
+  onClose: () => void;
+}) {
+  const { WebView } = require("react-native-webview") as typeof import("react-native-webview");
+  const source = useMemo(() => {
+    const { christmasDocument } = require("./christmasDocument") as typeof import("./christmasDocument");
+    return { html: christmasDocument(scene, greeting, rtl) };
+  }, [scene, greeting, rtl]);
+
+  return (
+    <WebView
+      source={source}
+      originWhitelist={["*"]}
+      onShouldStartLoadWithRequest={({ url }) => url === "about:blank" || url.startsWith("data:text/html")}
+      javaScriptEnabled
+      domStorageEnabled={false}
+      allowFileAccess={false}
+      scrollEnabled={false}
+      bounces={false}
+      onMessage={({ nativeEvent }) => { if (nativeEvent.data === "painted") onPainted(); }}
+      onError={onClose}
+      onContentProcessDidTerminate={onClose}
+      onRenderProcessGone={onClose}
+      style={styles.scene}
+    />
+  );
+}

@@ -60,7 +60,7 @@ export function useLiveTapGestures(actions: {
   /** Feed it the tap point inside the picture box. */
   const tap = useCallback((x: number, y: number, width: number, height: number) => {
     if (liveTapZone(y, height) === "outside") {
-      if (pending.current?.side === 0) {
+      if (pending.current) {
         clearTimeout(pending.current.timer);
         pending.current = null;
       }

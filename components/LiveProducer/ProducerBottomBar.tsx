@@ -316,7 +316,7 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
             {isStarting
               ? t("live.settingUp")
               : needsInput
-              ? t("reactionInfo.mediaSource")
+              ? t("goLive.selectDevice")
               : startDisabled
               ? t("settings.preparing")
               : onPreview

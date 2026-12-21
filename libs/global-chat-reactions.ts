@@ -4,6 +4,11 @@ import { storage } from "./storage";
 // event sequence. Only track lines previously confirmed as our own. The first
 // snapshot is a baseline, so installing the client doesn't replay old history.
 type Entry = { id: string; reactions: string[]; pending: string[] };
+type HistoryRow = {
+  id?: string; _id?: string; roomId?: string;
+  sender?: { address?: string }; senderAddress?: string;
+  reactions?: unknown; isDeleted?: boolean; deletedAt?: string;
+};
 type StorageAdapter = { read(key: string): string | null | undefined; write(key: string, value: string): void };
 const limit = 150;
 
@@ -56,6 +61,25 @@ export function createReactionIndex(storage: StorageAdapter) {
     }
     return {
       snapshot: () => rows,
+      // A room rejoin only replays the latest window. Check known older lines
+      // against one author page, never interpreting an absent hit as deletion.
+      historyReceiver(skip: (id: string) => boolean) {
+        const candidates = new Map(rows.filter(r => !skip(r.id)).map(r => [r.id, r]));
+        if (!candidates.size) return null;
+        return (messages: readonly HistoryRow[]) => {
+          for (const m of messages) {
+            const id = m._id || m.id;
+            if (!id || !candidates.has(id) || skip(id) || (m.roomId && m.roomId !== 'global')) continue;
+            // A socket update, dismissal or deletion while the page was in
+            // flight wins over this potentially older snapshot.
+            if (rows.find(r => r.id === id) !== candidates.get(id)) continue;
+            if ((m.sender?.address || m.senderAddress)?.toLowerCase() !== me) continue;
+            if (m.isDeleted || m.deletedAt) forget(id);
+            else if (m.reactions && typeof m.reactions === 'object' && !Array.isArray(m.reactions))
+              update(id, m.reactions);
+          }
+        };
+      },
       subscribe(fn: () => void) { listeners.add(fn); return () => { listeners.delete(fn); }; },
       observe(id: string, sender: string, reactions: unknown, deleted = false) {
         if (deleted) forget(id);

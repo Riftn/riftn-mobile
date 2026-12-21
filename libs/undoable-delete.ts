@@ -47,6 +47,14 @@ export function undoDelete(id: string) {
   publish();
 }
 
+/** Never carry an outgoing account's pending conversation deletes into another session. */
+export function cancelPendingDeletes() {
+  if (!pending.size) return;
+  pending.forEach(timer => clearTimeout(timer));
+  pending.clear();
+  publish();
+}
+
 /** Ids hidden while their undo window is open. */
 export function usePendingDeletes(): ReadonlySet<string> {
   return useSyncExternalStore(

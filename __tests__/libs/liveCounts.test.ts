@@ -1,4 +1,4 @@
-import { clearAllEngagement, engagementGeneration } from "../../libs/engagementCache";
+import { applyEngagement, peekEngagement, clearAllEngagement, engagementGeneration } from "../../libs/engagementCache";
 import { __resetScrollActivityForTests, LIST_QUIET_MS, setFeedScrolling } from "../../libs/scrollActivity";
 import { QueryClient } from "@tanstack/react-query";
 import { cacheConfirmedReaction, mergeLiveCounts } from "../../libs/liveCounts";
@@ -7,7 +7,7 @@ import { cacheConfirmedReaction, mergeLiveCounts } from "../../libs/liveCounts";
  * The head poll's second job. Three properties have to hold or it does more
  * harm than the stale counts it exists to fix:
  *
- *  - it patches COUNTS and nothing else, so a background refresh can never
+ *  - it patches only counts and verified viewer reactions, so a background refresh can never
  *    reorder the timeline or re-slice it under a reader mid-scroll;
  *  - it leaves untouched rows referentially identical, or every memoised row in
  *    the list re-renders once a minute;
@@ -29,7 +29,42 @@ describe("mergeLiveCounts", () => {
   let queryClient: QueryClient;
 
   beforeEach(() => {
+    clearAllEngagement();
     queryClient = new QueryClient();
+  });
+
+  it("updates reactions without a count change and ignores incomplete or previous-account polls", () => {
+    const poll = { generation: engagementGeneration(), startedAt: Date.now() };
+    const row = { tokenId: 7, isLiked: true, isDisliked: false, myReaction: "like", isSaved: true };
+    const boost = ["boosted-post", "7"];
+    queryClient.setQueryData(KEY, feed([row]), { updatedAt: 123 });
+    queryClient.setQueryData(boost, { result: row });
+    mergeLiveCounts(queryClient, [{ ...row, myReaction: "love", isSaved: false }], poll);
+    expect(rowsIn(queryClient)[0]).toMatchObject({ myReaction: "love", isSaved: true });
+    expect(queryClient.getQueryData(boost)).toMatchObject({ result: { myReaction: "love" } });
+    mergeLiveCounts(queryClient, [{ tokenId: 7, myReaction: null }], poll);
+    expect(rowsIn(queryClient)[0].myReaction).toBe("love");
+    mergeLiveCounts(queryClient, [{ ...row, isLiked: false, myReaction: null }], poll);
+    clearAllEngagement();
+    mergeLiveCounts(queryClient, [row], poll);
+    expect(rowsIn(queryClient)[0]).toMatchObject({ myReaction: null, isLiked: false });
+    expect(queryClient.getQueryState(KEY)?.dataUpdatedAt).toBe(123);
+  });
+
+  it("retires only a settled reaction on a later poll and preserves pending saves", () => {
+    const poll = { generation: engagementGeneration(), startedAt: Date.now() };
+    const vote = { isLiked: true, isDisliked: false, myReaction: "love" as const, likeCount: 1,
+      dislikeCount: 0, reactionCounts: { love: 1 } };
+    const rows = [{ tokenId: 7, isLiked: false, isDisliked: true, myReaction: "dislike", totalVotes: { for: 0, against: 1 }, views: 10 }];
+    queryClient.setQueryData(KEY, feed([{ tokenId: 7 }]));
+    applyEngagement("7", { ...vote, isSaved: true });
+    mergeLiveCounts(queryClient, rows, poll);
+    expect(peekEngagement(rowsIn(queryClient)[0]).myReaction).toBe("love");
+    cacheConfirmedReaction(queryClient, "7", vote, poll.generation);
+    mergeLiveCounts(queryClient, rows, poll);
+    expect(rowsIn(queryClient)[0]).toMatchObject({ myReaction: "love", totalVotes: { for: 1, against: 0 }, views: 10 });
+    mergeLiveCounts(queryClient, rows, { ...poll, startedAt: Date.now() + 1 });
+    expect(peekEngagement(rowsIn(queryClient)[0])).toMatchObject({ myReaction: "dislike", isSaved: true });
   });
 
   it("coalesces updates across swipes and drops queued rows on a wallet switch", () => {
@@ -111,7 +146,7 @@ describe("mergeLiveCounts", () => {
     expect(rows.map((r) => r.totalViews)).toEqual([10, 20]);
   });
 
-  it("never writes a viewer flag", () => {
+  it("ignores partial viewer flags", () => {
     queryClient.setQueryData(KEY, feed([{ tokenId: 1, isLiked: true, totalViews: 1 }]));
 
     // A poll served without viewer fields must not un-like the card.

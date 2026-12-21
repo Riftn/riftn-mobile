@@ -116,7 +116,8 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
   const [playing, setPlaying] = useState(() => player.playing);
   const [ready, setReady] = useState(() => player.status === "readyToPlay");
   const [aspect, setAspect] = useState(9 / 16);
-  const wantsPlayback = useRef(true);
+  const wantsPlayback = useRef(!entry.paused);
+  const [viewerPaused, setViewerPaused] = useState(!!entry.paused);
 
   // One sound at a time: another player starting closes this one.
   useEffect(() => {
@@ -128,7 +129,8 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
     try {
       player.muted = !!entry.muted;
       player.staysActiveInBackground = true;
-      if (!paused && !ended && !player.playing && !visualActivity.isCallBusy() && !pendingLiveSource(player)) player.play();
+      if (!wantsPlayback.current) player.pause();
+      else if (!paused && !ended && !player.playing && !visualActivity.isCallBusy() && !pendingLiveSource(player)) player.play();
     } catch {}
     return () => {
       releaseAudioFocus(closeLiveMini);
@@ -141,6 +143,7 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
   useEffect(() => {
     if (inCall) {
       wantsPlayback.current = false;
+      setViewerPaused(true);
       try { player.pause(); } catch {}
     }
   }, [inCall, player]);
@@ -258,11 +261,13 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
     try {
       if (player.playing) {
         wantsPlayback.current = false;
+        setViewerPaused(true);
         player.pause();
         return;
       }
       if (visualActivity.isCallBusy()) return;
       wantsPlayback.current = true;
+      setViewerPaused(false);
       requestAudioFocus(closeLiveMini);
       // A live picks up at the live edge again, not where it was paused.
       player.replace(source);
@@ -277,6 +282,7 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
   if (entry.mode === "away") return null;
   return entry.mode === "video" ? (
     <CornerWindow entry={entry} player={player} playing={playing} ready={ready} aspect={aspect}
+      allowBridge={!viewerPaused && !paused && !ended && !inCall}
       onTogglePlay={togglePlay} onRestore={restore} />
   ) : (
     <ListenBar entry={entry} playing={playing} onTogglePlay={togglePlay} onRestore={restore} />
@@ -290,7 +296,8 @@ type Props = {
   onRestore: () => void;
 };
 
-function CornerWindow({ entry, player, playing, ready, aspect, onTogglePlay, onRestore }: Props & {
+function CornerWindow({ entry, player, playing, ready, aspect, allowBridge, onTogglePlay, onRestore }: Props & {
+  allowBridge: boolean;
   player: VideoPlayer;
   ready: boolean;
   aspect: number;
@@ -305,10 +312,10 @@ function CornerWindow({ entry, player, playing, ready, aspect, onTogglePlay, onR
   // own HLS player shows one. A cold HLS copy can take many seconds, and one
   // AVPlayer refuses never comes, which left the window empty.
   const whep = useWhepStream({
-    enabled: Platform.OS === "ios" && !!entry.webrtc && !firstFrame,
+    enabled: allowBridge && Platform.OS === "ios" && !!entry.webrtc && !firstFrame,
     stream: entry.webrtc,
     // The HLS player carries the sound once it plays; never both at once.
-    muted: !!entry.muted || playing,
+    muted: !allowBridge || !!entry.muted || playing,
   });
   const bridging = !!whep.stream && !firstFrame;
   const [bounds, setBounds] = useState<{ width: number; height: number } | null>(null);

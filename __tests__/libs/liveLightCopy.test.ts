@@ -1,7 +1,9 @@
 jest.mock("@react-native-community/netinfo", () => ({ fetch: jest.fn(async () => ({ type: "wifi", details: {} })), addEventListener: jest.fn() }));
-jest.mock("../../hooks/useDataSaver", () => ({ isLiteMode: () => false }));
+jest.mock("../../hooks/useDataSaver", () => ({ isLiteMode: jest.fn(() => false) }));
 
-import { isLightCopyUrl, lightCopyUrlFor, stallCounter, STALL_WINDOW_MS } from "../../libs/liveLightCopy";
+import NetInfo from "@react-native-community/netinfo";
+import { isLiteMode } from "../../hooks/useDataSaver";
+import { onWeakConnection, isLightCopyUrl, lightCopyUrlFor, stallCounter, STALL_WINDOW_MS } from "../../libs/liveLightCopy";
 
 const id = "0123456789abcdef01234567";
 
@@ -27,4 +29,17 @@ describe("the light copy of a live", () => {
     now += 5_000;
     expect(counter.note()).toBe(true);
   });
+});
+
+it("uses the resolved saver choice and rechecks the cellular generation after reconnect", async () => {
+  const fetchState = NetInfo.fetch as jest.Mock;
+  const capable = { type: "cellular", details: { cellularGeneration: "3g", isConnectionExpensive: false } };
+  fetchState.mockResolvedValueOnce(capable)
+    .mockResolvedValueOnce({ type: "cellular", details: { cellularGeneration: "2g" } })
+    .mockResolvedValueOnce(capable);
+  expect(await onWeakConnection()).toBe(false);
+  expect(await onWeakConnection()).toBe(true);
+  expect(await onWeakConnection()).toBe(false);
+  jest.mocked(isLiteMode).mockReturnValueOnce(true);
+  expect(await onWeakConnection()).toBe(true);
 });

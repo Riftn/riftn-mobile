@@ -146,6 +146,8 @@ import {
 } from "../services/dm/dm.api";
 import {
   dmActions,
+  dmGeneration,
+  isDmAccount,
   dmState,
   useDmMessages,
   useDmContacts,
@@ -168,6 +170,8 @@ import { dmDraftKey } from "../libs/draft-cache";
 import { getAvatarUrl, getBadgeUrlFor, getBadgeHoverOpticalStyle } from "../libs/misc";
 import BadgeArtwork from "../components/common/BadgeArtwork";
 import { listenForScreenshot, supportsScreenshotEvents } from "../hooks/useSecureScreen";
+import { toast } from "sonner-native";
+import { scheduleDelete, undoDelete, UNDO_WINDOW_MS } from "../libs/undoable-delete";
 import { toastError, toastInfo, toastSuccess, toastWarning } from "../libs/toast";
 import { useComposerKeyboard } from "../hooks/useComposerKeyboard";
 import { createLogger } from "../libs/logger";
@@ -2362,16 +2366,27 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
       setRequestBusy(false);
     }
   }, [currentConvId, t]);
-  const onDeleteRequest = useCallback(async () => {
-    if (!currentConvId) return;
-    try {
-      await deleteConversation(currentConvId, address);
-      dmActions.removeConversation(currentConvId);
-      toastSuccess(t("toasts.conversation_deleted"));
-      navigation.goBack();
-    } catch (e) {
-      toastError(e, t("dm.failedToDeleteConversation"));
-    }
+  const onDeleteRequest = useCallback(() => {
+    if (!currentConvId || !address || !isDmAccount(address)) return;
+    const owner = dmGeneration();
+    scheduleDelete(currentConvId, async () => {
+      if (dmGeneration() !== owner) return;
+      try {
+        await deleteConversation(currentConvId, address);
+        if (dmGeneration() === owner) dmActions.removeConversation(currentConvId);
+      } catch (e) {
+        if (dmGeneration() === owner) toastError(e, t("dm.failedToDeleteConversation"));
+      }
+    });
+    const toastId = toastSuccess(t("toasts.conversation_deleted"), {
+      duration: UNDO_WINDOW_MS,
+      actionLabel: t("common.undo"),
+      onActionPress: () => {
+        if (dmGeneration() === owner) undoDelete(currentConvId);
+        toast.dismiss(toastId);
+      },
+    });
+    navigation.goBack();
   }, [currentConvId, address, navigation, t]);
 
   const onUnblockUser = useCallback(() => {

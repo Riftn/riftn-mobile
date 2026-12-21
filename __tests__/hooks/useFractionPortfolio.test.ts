@@ -11,6 +11,16 @@
  * the query. One source or one read failing still returns what is known.
  */
 
+const mockViewer = "0x" + "a".repeat(40);
+const mockCollected = jest.fn();
+const mockEditions = jest.fn();
+jest.mock("../../services/nft-market.service", () => ({
+  nftMarket: { collected: (...args: any[]) => mockCollected(...args) },
+}));
+jest.mock("../../services/collect.service", () => ({
+  collect: { editions: (...args: any[]) => mockEditions(...args) },
+}));
+
 const mockNotifications = jest.fn();
 const mockBalanceOf = jest.fn();
 const mockTables: Record<string, { data: any[] | null; error: any }> = {};
@@ -75,7 +85,7 @@ jest.mock("../../hooks/useFractionMarket", () => ({
   DEFAULT_FRACTION_CHAIN: 8453,
   TOTAL_FRACTIONS: 1000,
   // Someone else's wallet, so the /myPosts half stays out of these cases.
-  useFractionWallet: () => "0xviewer",
+  useFractionWallet: () => mockViewer,
 }));
 
 import { useFractionPortfolio } from "../../hooks/useFractionPortfolio";
@@ -86,10 +96,10 @@ const failed = () => ({ data: null, error: new Error("network") });
 const row = (tokenId: number) => ({ token_id: tokenId, chain_id: 8453 });
 const bn = (n: number) => ({ toNumber: () => n });
 
-function queryOptions(address = HOLDER, refreshOnMount = false) {
+function queryOptions(address = HOLDER, refreshOnMount = false, includeWallet = false) {
   // The mocked query hook exposes its options so the query function can run in isolation.
   // eslint-disable-next-line react-hooks/rules-of-hooks
-  return useFractionPortfolio(address, { refreshOnMount }) as any;
+  return useFractionPortfolio(address, { refreshOnMount, includeWallet }) as any;
 }
 
 function runQuery(address = HOLDER) {
@@ -100,6 +110,8 @@ const mockFetch = jest.fn();
 (global as any).fetch = mockFetch;
 
 beforeEach(() => {
+  mockCollected.mockReset();
+  mockEditions.mockReset();
   mockFetch.mockReset();
   mockFetch.mockResolvedValue({ status: 200 });
   mockBalanceOf.mockReset();
@@ -111,8 +123,65 @@ beforeEach(() => {
 });
 
 describe("useFractionPortfolio", () => {
+  const asset = { chainId: 8453, contract: "0xCollection", standard: "erc1155", riftnPost: true, tokenId: "42", balance: "999" };
+  const edition = { chainId: 8453, minted: true, supply: 1000, creationKind: "fraction" };
+
+  it("finds a direct gift on a later wallet page and uses only the verified balance", async () => {
+    mockCollected.mockResolvedValueOnce({ items: [], more: { 8453: "next", 1: "unrelated" } })
+      .mockResolvedValueOnce({ items: [asset, asset, { ...asset, tokenId: "43" }], more: { 8453: "next" } });
+    mockEditions.mockResolvedValue({ items: { 42: edition, 43: edition } });
+    mockBalanceOf.mockImplementation(async (_, id) => bn(id === "42" ? 17 : 0));
+    const result = await queryOptions(mockViewer, true, true).queryFn();
+    expect(result).toMatchObject([{ tokenId: "42", chainId: 8453, balance: 17, isCreator: false }]);
+    expect(mockCollected).toHaveBeenCalledTimes(2);
+    expect(mockCollected).toHaveBeenLastCalledWith(mockViewer, 8453, "next");
+    expect(mockBalanceOf).toHaveBeenCalledTimes(2);
+  });
+
+  it("excludes unrelated collections, NFTs and unverified editions", async () => {
+    mockCollected.mockResolvedValue({ items: [
+      { ...asset, contract: "another" }, { ...asset, standard: "erc721" }, { ...asset, riftnPost: false },
+      { ...asset, chainId: 1 }, { ...asset, tokenId: "bad" },
+      ...["44", "45", "46", "47"].map(tokenId => ({ ...asset, tokenId })),
+    ], more: {} });
+    mockEditions.mockResolvedValue({ items: {
+      44: { ...edition, creationKind: "nft" }, 45: { ...edition, chainId: 56 }, 46: { ...edition, minted: false },
+    } });
+    expect(await queryOptions(mockViewer, true, true).queryFn()).toEqual([]);
+    expect(mockEditions).toHaveBeenCalledWith(["44", "45", "46", "47"]);
+    expect(mockBalanceOf).not.toHaveBeenCalled();
+  });
+
+  it("checks later edition batches even when an earlier batch fails", async () => {
+    const items = Array.from({ length: 101 }, (_, i) => ({ ...asset, tokenId: String(i + 1) }));
+    mockCollected.mockResolvedValue({ items, more: {} });
+    mockEditions.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({ items: { 101: edition } });
+    mockBalanceOf.mockResolvedValue(bn(12));
+    expect(await queryOptions(mockViewer, true, true).queryFn()).toMatchObject([{ tokenId: "101", balance: 12 }]);
+    expect(mockEditions.mock.calls[0][0]).toHaveLength(100);
+    expect(mockEditions).toHaveBeenLastCalledWith(["101"]);
+  });
+
+  it("keeps known holdings when the wallet read fails", async () => {
+    mockCollected.mockRejectedValue(new Error("offline"));
+    mockTables.trades = ok([row(7)]);
+    mockBalanceOf.mockResolvedValue(bn(16));
+    expect(await queryOptions(mockViewer, true, true).queryFn()).toMatchObject([{ tokenId: "7", balance: 16 }]);
+  });
+
+  it("isolates Mine from other accounts and ignores hidden inventory", async () => {
+    await queryOptions("0x" + "b".repeat(40), true, true).queryFn();
+    await queryOptions(mockViewer).queryFn();
+    expect(mockCollected).not.toHaveBeenCalled();
+    const mine = queryOptions(mockViewer, true, true);
+    expect(mine.queryKey).not.toEqual(queryOptions(mockViewer).queryKey);
+    mockCollected.mockResolvedValue({ hidden: true, items: [asset], more: {} });
+    expect(await mine.queryFn()).toEqual([]);
+    expect(mockEditions).not.toHaveBeenCalled();
+  });
+
   it("refreshes Mine even when the shared portfolio cache is fresh", () => {
-    expect(queryOptions("0xviewer", true).refetchOnMount).toBe("always");
+    expect(queryOptions(mockViewer, true).refetchOnMount).toBe("always");
     expect(queryOptions().refetchOnMount).toBeUndefined();
   });
 
@@ -120,18 +189,18 @@ describe("useFractionPortfolio", () => {
     mockNotifications.mockRejectedValue(new Error("offline"));
     mockTables.ownListings = ok(Array.from({ length: 201 }, (_, i) => row(i === 200 ? 9 : 1)));
     mockBalanceOf.mockImplementation(async (_, id) => bn(id === "9" ? 50 : 0));
-    expect(await runQuery("0xviewer")).toMatchObject([{ tokenId: "9", balance: 50 }]);
+    expect(await runQuery(mockViewer)).toMatchObject([{ tokenId: "9", balance: 50 }]);
   });
 
   it("checks received gifts across pages without counting repeats or spent gifts", async () => {
-    const gift = { _id: "gift", type: "fraction_gift", address: "0xViewer", tokenId: 7 };
+    const gift = { _id: "gift", type: "fraction_gift", address: mockViewer.toUpperCase(), tokenId: 7 };
     mockNotifications.mockImplementation(async ({ page, limit }) => ({
       data: { result: page === 1
         ? Array.from({ length: limit }, (_, i) => ({ ...gift, _id: String(i), tokenId: 8 }))
         : [gift, gift, { ...gift, tokenId: 9, address: "0xother" }, { ...gift, type: "like", tokenId: 10 }] },
     }));
     mockBalanceOf.mockImplementation(async (_, id) => bn(id === "8" ? 0 : 25));
-    expect(await runQuery("0xviewer")).toMatchObject([{ tokenId: "7", balance: 25, isCreator: false }]);
+    expect(await runQuery(mockViewer)).toMatchObject([{ tokenId: "7", balance: 25, isCreator: false }]);
     expect(mockBalanceOf).toHaveBeenCalledTimes(2);
   });
 

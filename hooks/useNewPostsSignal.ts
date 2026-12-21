@@ -22,7 +22,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import { AppState, type AppStateStatus } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getUnifiedFeedSignal, type UnifiedFeedParams } from "../services/feed.unified.service";
-import { mergeLiveCounts, type RawFeedRow } from "../libs/liveCounts";
+import { engagementGeneration } from "../libs/engagementCache";
+import { mergeLiveCounts, type RawFeedRow, type ReactionPoll } from "../libs/liveCounts";
 
 /** Rows pulled per poll. Also the ceiling on the count the pill can show. */
 const HEAD_SIZE = 20;
@@ -127,9 +128,13 @@ export function useNewPostsSignal({
   // competing with the first page.
   const polling = enabled && appIsActive && !!newestCreatedAt;
 
-  const { data } = useQuery({
+  const { data, isFetchedAfterMount } = useQuery({
     queryKey: ["home-feed-head", params ?? {}],
-    queryFn: () => getUnifiedFeedSignal({ ...(params || {}), limit: HEAD_SIZE }, visibleTokenIds?.current ?? []),
+    queryFn: async () => {
+      const poll = { generation: engagementGeneration(), startedAt: Date.now() };
+      const page = await getUnifiedFeedSignal({ ...(params || {}), limit: HEAD_SIZE }, visibleTokenIds?.current ?? []);
+      return { ...page, poll };
+    },
     enabled: polling,
     refetchInterval: polling ? LIVE_ENGAGEMENT_POLL_MS : false,
     staleTime: LIVE_ENGAGEMENT_POLL_MS / 2,
@@ -141,24 +146,21 @@ export function useNewPostsSignal({
   // the feed — the cards the reader is most likely looking at. Folding them in
   // is what makes views and likes move without a pull-to-refresh; the pill
   // below is the same request's other job. See libs/liveCounts.
-  const pendingRows = useRef<RawFeedRow[] | null>(null);
+  const pendingRows = useRef<{ rows: RawFeedRow[]; poll: ReactionPoll } | null>(null);
   const flushLiveCounts = useCallback(() => {
-    const rows = pendingRows.current;
-    if (!rows) return;
+    const pending = pendingRows.current;
+    if (!pending) return;
     pendingRows.current = null;
-    mergeLiveCounts(queryClient, rows);
+    mergeLiveCounts(queryClient, pending.rows, pending.poll);
   }, [queryClient]);
 
   useEffect(() => {
-    const rows = data ? [...data.result, ...(data.visibleResult ?? [])] as unknown as RawFeedRow[] : undefined;
-    if (!rows?.length) return;
-    if (scrolling?.current) {
-      pendingRows.current = rows;
-      return;
-    }
-    pendingRows.current = null;
-    mergeLiveCounts(queryClient, rows);
-  }, [data, queryClient, scrolling]);
+    // A cached head on remount may predate a vote on this or another device.
+    if (!isFetchedAfterMount || !data?.poll) return;
+    const rows = [...data.result, ...(data.visibleResult ?? [])] as unknown as RawFeedRow[];
+    pendingRows.current = { rows, poll: data.poll };
+    if (!scrolling?.current) flushLiveCounts();
+  }, [data, isFetchedAfterMount, flushLiveCounts, scrolling]);
 
   const signal = useMemo(() => {
     const newest = chronological && newestCreatedAt ? Date.parse(newestCreatedAt) : NaN;

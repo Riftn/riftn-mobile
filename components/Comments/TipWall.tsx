@@ -29,9 +29,8 @@ function shortAmount(amount: number, symbol?: string): string {
   return isTokens(symbol) ? num : `${num} ${symbol}`;
 }
 
-function wholeAmount(amount: number): string {
-  if (amount >= 100000) return formatCompactNumber(amount);
-  return amount.toLocaleString(undefined, { maximumFractionDigits: amount < 1 ? 2 : 0 });
+function fullAmount(amount: number): string {
+  return amount.toLocaleString(undefined, { maximumFractionDigits: 20 });
 }
 
 /** The gold coin: Riftn's mark struck into a gold disc. */
@@ -51,13 +50,14 @@ export function TipAmountChip({ amount, symbol, minimal }: { amount: number; sym
     >
       <GoldCoin size={12} />
       <Text style={[styles.amountChipText, { color: colors.foreground }]}>
-        {wholeAmount(amount)} {tipUnitLabel(symbol)}
+        {fullAmount(amount)} {tipUnitLabel(symbol)}
       </Text>
     </View>
   );
 }
 
 interface TipWallProps {
+  postTotal?: number;
   rows: Comment[];
   openId: number | null;
   /** A tip message that just posted: its chip drops in and glows. */
@@ -70,14 +70,17 @@ interface TipWallProps {
  * of chips above the thread. Tapping a chip lifts its comment to the top of
  * the list.
  */
-function TipWall({ rows, openId, landedId, onToggle }: TipWallProps) {
+function TipWall({ postTotal, rows, openId, landedId, onToggle }: TipWallProps) {
   const { t } = useTranslation();
   const { colors, isMinimal, themeChoice } = useAppTheme();
-  if (!rows.length) return null;
   const radius = isMinimal ? 0 : themeChoice === "war" || themeChoice === "hacker" ? 4 : 12;
-  const total = rows.reduce((sum, row) => sum + (row.tip && isTokens(row.tip.symbol) ? Number(row.tip.amount) || 0 : 0), 0);
+  const messageTotal = rows.reduce((sum, row) => sum + (row.tip && isTokens(row.tip.symbol) ? Number(row.tip.amount) || 0 : 0), 0);
+  // The post total includes tips with no message. The wall can be fresher
+  // than the post, so use the larger token total without counting tips twice.
+  const total = Math.max(Number(postTotal) || 0, messageTotal);
+  if (!rows.length && !total) return null;
   return (
-    <View accessibilityLabel={t("tip.wallLabel")} style={styles.wrap}>
+    <View accessibilityLabel={rows.length ? t("tip.wallLabel") : t("tip.railTitle", "Tips")} style={styles.wrap}>
       <View style={styles.head}>
         <GoldCoin size={16} />
         <Text style={[styles.headTitle, { color: colors.foreground }]}>{t("tip.railTitle", "Tips")}</Text>
@@ -87,7 +90,7 @@ function TipWall({ rows, openId, landedId, onToggle }: TipWallProps) {
           </Text>
         ) : null}
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
+      {rows.length > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
         {rows.map((row, index) => (
           <TipPill
             key={row.id}
@@ -99,7 +102,7 @@ function TipWall({ rows, openId, landedId, onToggle }: TipWallProps) {
             onToggle={onToggle}
           />
         ))}
-      </ScrollView>
+      </ScrollView>}
     </View>
   );
 }
@@ -156,7 +159,7 @@ const TipPill = memo(function TipPill({
         style={styles.pillInner}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        accessibilityLabel={`${name}, ${row.tip ? `${wholeAmount(Number(row.tip.amount))} ${tipUnitLabel(row.tip.symbol)}` : ""}: ${row.content || ""}`}
+        accessibilityLabel={`${name}, ${row.tip ? `${fullAmount(Number(row.tip.amount))} ${tipUnitLabel(row.tip.symbol)}` : ""}: ${row.content || ""}`}
       >
         {hasAvatar ? (
           <Image source={{ uri: avatar }} style={[styles.avatar, { borderRadius: inner }]} />

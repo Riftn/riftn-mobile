@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useRef } from "react";
-import { Dimensions, Keyboard, Platform, StatusBar, type View } from "react-native";
+import { Dimensions, Keyboard, Platform, StatusBar, type KeyboardEvent, type View } from "react-native";
 import { useDerivedValue, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { initialSafeAreaMetrics } from "../libs/initialSafeAreaMetrics";
@@ -32,7 +32,9 @@ export function useKeyboardRide(): { ref: React.RefObject<View | null>; lift: Sh
   const insets = useContext(SafeAreaInsetsContext);
   // Same floor as useComposerKeyboard: the provider's inset can read 0.
   const navBar = Math.max(insets?.bottom ?? 0, initialSafeAreaMetrics.insets.bottom ?? 0);
-  const raw = useKeyboardLiftValue(Platform.OS === "android" ? navBar : insets?.bottom ?? 0);
+  const bottomInset = Platform.OS === "android" ? navBar : insets?.bottom ?? 0;
+  const raw = useKeyboardLiftValue(bottomInset);
+  const frame = useRef<KeyboardEvent["endCoordinates"] | null>(null);
   const fix = useSharedValue(savedFix);
   const lift = useDerivedValue(() => {
     const keys = raw.value;
@@ -52,12 +54,12 @@ export function useKeyboardRide(): { ref: React.RefObject<View | null>; lift: Sh
   statusBar.current = (StatusBar?.currentHeight ?? 0) || (insets?.top ?? 0) || (initialSafeAreaMetrics.insets.top ?? 0);
 
   const check = useCallback(() => {
-    const metrics = typeof Keyboard.metrics === "function" ? Keyboard.metrics() : undefined;
+    const metrics = Platform.OS === "ios" ? frame.current : Keyboard.metrics?.();
     const node = ref.current;
     if (!metrics || !node?.measureInWindow) return;
     const top = keyboardTopFromEvent(metrics, Platform.OS, Dimensions.get("screen")?.height ?? 0, nav.current);
     node.measureInWindow((_x, y, _w, h) => {
-      if (!h || !Keyboard.isVisible()) return;
+      if (!h || !Keyboard.isVisible() || (Platform.OS === "ios" && frame.current !== metrics)) return;
       // Android's window coordinates start under the status bar; the keys' are screen coordinates.
       const windowTop = Platform.OS === "android" ? statusBar.current : 0;
       const overlap = y + windowTop + h - top;
@@ -93,9 +95,31 @@ export function useKeyboardRide(): { ref: React.RefObject<View | null>; lift: Sh
       };
       timers.push(setTimeout(poll, 50));
     };
-    const show = Keyboard.addListener("keyboardDidShow", settle);
-    return () => { show.remove(); timers.forEach(clearTimeout); };
-  }, [check, lift]);
+    const show = Keyboard.addListener("keyboardDidShow", event => {
+      if (Platform.OS === "ios") frame.current = event.endCoordinates;
+      settle();
+    });
+    // iOS can resize the suggestion strip without another show. The delayed
+    // measurements must use that new frame too, even if metrics() is stale.
+    const resize = ({ endCoordinates, duration }: KeyboardEvent) => {
+      if (!frame.current) return;
+      frame.current = endCoordinates;
+      const visible = Math.min(endCoordinates.height, Dimensions.get("screen").height - endCoordinates.screenY);
+      const target = Math.max(0, visible - bottomInset);
+      raw.value = duration > 0 ? withTiming(target, { duration }) : target;
+    };
+    if (Platform.OS === "ios") frame.current = Keyboard.metrics?.() ?? null;
+    const ios = Platform.OS === "ios" ? [
+      Keyboard.addListener("keyboardWillHide", () => { frame.current = null; }),
+      Keyboard.addListener("keyboardWillChangeFrame", resize),
+      Keyboard.addListener("keyboardDidChangeFrame", event => resize({ ...event, duration: 0 })),
+    ] : [];
+    return () => {
+      show.remove();
+      ios.forEach(sub => sub.remove());
+      timers.forEach(clearTimeout);
+    };
+  }, [bottomInset, check, lift, raw]);
 
   return { ref, lift };
 }

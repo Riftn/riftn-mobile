@@ -74,9 +74,10 @@ export function HypeTrainBody({ train }: { train: HypeTrain }) {
   const topName = top ? personName(top) : "";
 
   return (
-    <View accessibilityRole="text" accessibilityLiveRegion="polite" className="dark-surface" style={styles.bar}>
+    <View className="dark-surface" style={styles.bar}>
       <View style={styles.head}>
-        <Text numberOfLines={1} style={styles.title}>🚂 {title}</Text>
+        {/* Announce level changes and completion, keeping the ticking clock readable on demand. */}
+        <Text accessibilityLiveRegion="polite" numberOfLines={1} style={styles.title}>🚂 {title}</Text>
         <Text style={styles.detail}>{detail}</Text>
       </View>
       <View style={styles.track}>

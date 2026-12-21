@@ -140,6 +140,17 @@ describe('services/user.service', () => {
       expect(url).toContain('limit=10');
     });
 
+    it('keeps read follower rows from flat history and respects later deletion', async () => {
+      const row = {
+        _id: 'follow-1', address: 'owner', actorAddress: 'ada', type: 'following', category: 'social',
+        content: 'Ada started following you', read: true, createdAt: '2026-01-01', updatedAt: '2026-01-02',
+      };
+      mockGet.mockResolvedValueOnce([row]).mockResolvedValueOnce([]);
+      const page = await getNotifications({ unreadOnly: false, page: 2 });
+      expect(page.data.result).toEqual([row]);
+      expect((await getNotifications({ unreadOnly: false })).data.result).toEqual([]);
+    });
+
     it('includes unreadOnly=false when explicitly set', async () => {
       mockGet.mockResolvedValueOnce({ success: true, data: { result: [] } });
       await getNotifications({ unreadOnly: false });

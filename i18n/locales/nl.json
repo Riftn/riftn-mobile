@@ -11131,6 +11131,7 @@
     "tokenAmount": "{{amount}} tokens"
   },
   "goLive": {
+    "selectDevice": "Zet je camera of microfoon aan",
     "streamKey": "Stream-sleutel",
     "ingestUrl": "Ingest-URL",
     "encoderPermanentHint": "Deze toets verandert nooit. Stel uw encoder één keer in — druk de volgende keer gewoon op Start daar en Riftn maakt de post voor u aan.",
@@ -20636,6 +20637,7 @@
   "msgDelete": {
     "chatTitle": "Deze chat verwijderen?",
     "chatBodyBoth": "Verwijder hem alleen uit je chats, of verwijder alle berichten voor jullie allebei. Dit kan niet ongedaan worden gemaakt.",
+    "chatBodyBothUndo": "Verwijder de chat alleen voor jezelf of alle berichten voor jullie beiden. Je hebt 5 seconden om dit ongedaan te maken.",
     "chatBodyMe": "Hij wordt alleen uit jouw chats verwijderd. Anderen zien hem nog wel.",
     "title": "Bericht verwijderen?",
     "titleMany": "{{count}} berichten verwijderen?",

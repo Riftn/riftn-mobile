@@ -1344,7 +1344,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         // the player; iPhone hands the sound to the mini player), so the
         // viewer stays in the audience.
         const mini = buildMiniRef.current();
-        if (mini && !isMutedRef.current && !coStreamBrowserRef.current) {
+        if (mini && !mini.paused && !isMutedRef.current && !coStreamBrowserRef.current) {
           if (state === "background" && Platform.OS === "ios" && whepOnRef.current) {
             openLiveMini({ ...mini, mode: "away", release: null });
           }
@@ -1883,6 +1883,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       params: { streamId, tokenId: (streamEntity?.tokenId as any) ?? tokenId, isLive: true },
       mode: "video",
       muted: isMuted,
+      paused: timeshiftState.current.pausedAt != null,
       countsAsViewer: !!isSignedIn && ownerStatus === "viewer",
       // On iPhone the viewer usually plays WebRTC, and the small window's HLS
       // copy can take a while (or never) to show a picture: let it keep this one.

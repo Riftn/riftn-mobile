@@ -151,6 +151,19 @@ describe("leaving the notifications drawer on iOS", () => {
 });
 
 describe("incoming fraction offers", () => {
+  it('recovers the exact offer from an internal link and rejects conflicting targets', () => {
+    const deepLink = '/app/post/42/info?tab=ownership&from=fraction-offer&offerId=original&buy=1';
+    const expected = { tokenId: '42', tab: 'ownership', offerId: 'original' };
+    expect(fractionOfferTarget(undefined, { metadata: { deepLink } })).toMatchObject(expected);
+    expect(fractionOfferTarget(42, { deepLink })).toMatchObject(expected);
+    expect(fractionOfferTarget(43, { deepLink })).toBeNull();
+    expect(fractionOfferTarget(42, { deepLink, offerId: 'other' })).toBeNull();
+    expect(fractionOfferTarget(42, { deepLink: deepLink + '&offerId=other' })).toBeNull();
+    expect(fractionOfferTarget(42, { deepLink: '/app/post/42/info?offerId=bad%26buy' })).toBeNull();
+    expect(fractionOfferTarget(undefined, { deepLink: 'https://example.com/app/post/42' })).toBeNull();
+    expect(fractionOfferTarget(undefined, { deepLink: '/app/post/0' })).toBeNull();
+  });
+
   it("uses the same Ownership target for the notification row and push", () => {
     expect(fractionOfferTarget(42)).toEqual({ tokenId: "42", tab: "ownership" });
     expect(fractionOfferTarget("42")).toEqual(fractionOfferTarget(42));

@@ -102,6 +102,35 @@ describe('docked composer keyboard geometry', () => {
     expect(result.current.lift).toBe(300);
   });
 
+  it('keeps the input above a resized iPhone keyboard through reply and cancellation', () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const { result } = renderHook(() => useComposerKeyboard(0, { gap: 0 }));
+    let height = 60;
+    (result.current.ref as any).current = {
+      measureInWindow: (done: any) => done(0, 800 - result.current.lift - height, 360, height),
+    };
+    const opened = { screenX: 0, screenY: 500, width: 360, height: 300 };
+    act(() => listeners.keyboardWillShow({ endCoordinates: opened }));
+    height += 52;
+    act(() => result.current.onLayout());
+    expect(result.current.lift).toBe(300);
+
+    const taller = { ...opened, screenY: 456, height: 344 };
+    act(() => listeners.keyboardWillChangeFrame({ endCoordinates: taller }));
+    expect(result.current.lift).toBe(344);
+    act(() => listeners.keyboardDidChangeFrame({ endCoordinates: taller }));
+    jest.mocked(Keyboard.metrics).mockReturnValue(opened);
+    act(() => jest.advanceTimersByTime(800));
+    jest.mocked(Keyboard.metrics).mockReset();
+    height -= 52;
+    act(() => result.current.onLayout());
+    expect(result.current.lift).toBe(344);
+
+    act(() => listeners.keyboardWillHide());
+    act(() => listeners.keyboardDidChangeFrame({ endCoordinates: taller }));
+    expect(result.current.lift).toBe(0);
+  });
+
   it('iPhone modal sheet: measures from the sheet top, so the box clears the keys', () => {
     jest.replaceProperty(Platform, 'OS', 'ios');
     // Sheet starts 55pt down the screen; the box sits at the sheet's bottom

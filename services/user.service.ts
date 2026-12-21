@@ -398,7 +398,11 @@ export async function getNotifications(params?: GetNotificationsParams) {
   
   const search = new URLSearchParams(cleaned).toString();
   const url = `/notification${search ? `?${search}` : ''}`;
-  const response = await apiClient.get<ApiResponse<NotificationsResponse>>(url, { isAuthRequired: true });
+  const response = await apiClient.get<ApiResponse<NotificationsResponse> | NotificationItem[]>(url, { isAuthRequired: true });
+  // Flat pages carry the same server rows as the wrapped notification feed.
+  if (Array.isArray(response)) {
+    return { success: true, data: { result: response.filter(row => row?._id) } };
+  }
   return response;
 }
 

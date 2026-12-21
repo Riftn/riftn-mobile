@@ -1,3 +1,4 @@
+import { searchLiveChat } from '../services/livechat.service';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { aboveTarget, globalReactions } from '../libs/global-chat-reactions';
@@ -12,9 +13,27 @@ export function useReactionJump(
   active: boolean,
   hidden: ReadonlySet<string>,
   position: Parameters<typeof aboveTarget>[3],
+  connected: boolean,
+  inWindow: (id: string) => boolean,
   blocked?: (address: string) => boolean,
 ) {
   const index = globalReactions(account, room);
+  // Scrolling and hiding lines may change eligibility during a request,
+  // but must not start more history reads.
+  const windowRef = useRef({ inWindow, hidden });
+  windowRef.current = { inWindow, hidden };
+  const recover = active && connected;
+  useEffect(() => {
+    if (!recover || !account || !index) return;
+    const receive = index.historyReceiver(id => windowRef.current.inWindow(id) || windowRef.current.hidden.has(id));
+    if (!receive) return;
+    let cancelled = false;
+    void searchLiveChat({ from: account, limit: 30 }).then(page => {
+      if (!cancelled && !page.signInRequired) receive(page.messages);
+    }).catch(() => { /* Keep pending jumps if history is unavailable. */ });
+    return () => { cancelled = true; };
+  }, [account, index, recover]);
+
   const rows = useSyncExternalStore(index?.subscribe ?? noopSubscribe, index?.snapshot ?? empty, empty);
   const pending = rows?.some(row => row.pending.length) ?? false;
   const muted = useQuery({

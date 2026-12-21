@@ -93,16 +93,38 @@ export const SettingsSection: React.FC<{
   children: React.ReactNode;
   className?: string;
   anchor?: string;
-}> = ({ label, icon, note, children, className, anchor }) => {
+  collapsible?: boolean;
+}> = ({ label, icon, note, children, className, anchor, collapsible }) => {
+  const [open, setOpen] = React.useState(false);
+  const expanded = !collapsible || open;
+  const rtl = useRtlRows();
+  const { colors } = useAppTheme();
   const inBento = useContext(InSettingsBento);
   const body = (
     <View className={`mt-6 ${inBento ? '' : 'mx-4'} ${className ?? ''}`}>
-      <SectionLabel label={label} icon={icon} />
-      <SectionCard>{children}</SectionCard>
+      {collapsible ? (
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          accessibilityState={{ expanded }}
+          onPress={() => setOpen(value => !value)}
+          className={`min-h-12 ${rtl ? 'flex-row-reverse' : 'flex-row'} items-center gap-2`}
+        >
+          <View className="flex-1">
+            <SectionLabel label={label} icon={icon} />
+          </View>
+          <View style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}>
+            <Icon name="ChevronDown" size={18} color={colors.neutrals[400]} />
+          </View>
+        </TouchableOpacity>
+      ) : (
+        <SectionLabel label={label} icon={icon} />
+      )}
+      {expanded && <SectionCard>{children}</SectionCard>}
       {/* Small, so it reads as a footnote of the rows above and not as the
           heading of the next section (both are grey and right-aligned in
           Arabic). */}
-      {note ? (
+      {expanded && note ? (
         <Text className="text-theme-neutrals-500 text-xs mt-1.5">{note}</Text>
       ) : null}
     </View>

@@ -407,7 +407,7 @@ const SUPABASE_ROUTED_TYPES = new Set([
 const isNotificationClickable = (notification: NotificationItem): boolean => {
   const type = notification.type as NotificationType;
 
-  if (type === NotificationType.FRACTION_OFFER) return !!fractionOfferTarget(notification.tokenId);
+  if (type === NotificationType.FRACTION_OFFER) return !!fractionOfferTarget(notification.tokenId, notification);
 
   // Bounty rows carry job_number in customReferenceId, which is enough to open
   // the bounty — the uuid the detail screen wants is looked up on tap.
