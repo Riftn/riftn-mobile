@@ -7,6 +7,7 @@
  * sale is held back, so a send never leaves a live listing without the
  * fractions behind it.
  */
+import { FractionPostNumber } from "./FractionPostNumber";
 import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -175,6 +176,7 @@ const SendFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
   return (
     <FractionSheet visible={!!target} onClose={onClose} busy={busy} title={t("fractions.giftTitle", "Send fractions")}>
       <Text style={styles.subtitle} numberOfLines={1}>{target.post.title?.trim() || t("fractions.postNumber", { id: target.tokenId })}</Text>
+      <FractionPostNumber title={target.post.title} tokenId={target.tokenId} />
       <Text style={styles.hint}>{t("fractions.giftHint", "They go straight from your wallet to theirs.")}</Text>
 
       <Text style={styles.label}>{t("fractions.giftTo", "To")}</Text>

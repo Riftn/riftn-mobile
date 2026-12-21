@@ -17,6 +17,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
+import { FractionPostNumber } from "../components/Fractions/FractionPostNumber";
 import { FractionArt } from "../components/Fractions/FractionTile";
 import { useAuthState } from "../context/AuthContext";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
@@ -87,6 +88,7 @@ function EarningRow({ item, role, onOpen }: { item: FractionEarning; role: Fract
       </View>
       <View style={styles.rowMain}>
         <Text style={styles.rowTitle} numberOfLines={1}>{title}</Text>
+        {!item.post?.deleted && <FractionPostNumber title={item.post?.name} tokenId={item.tokenId} />}
         <Text style={styles.rowMeta} numberOfLines={1}>{sourceLabel(t, item.source)} · {who}</Text>
       </View>
       <View style={styles.rowSide}>

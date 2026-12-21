@@ -9,6 +9,7 @@ import { boards, networks, orders, keyOf, display, changeText, dateText, useDisc
 import type { OpenSeaListing } from '../../services/nft-market.service';
 import { useNavigation } from '@react-navigation/native';
 import { ScreenNames } from '../../navigation/ScreenNames';
+import { FractionPostNumber } from '../Fractions/FractionPostNumber';
 import { useMarketListings } from '../../hooks/useFractionMarket';
 import { cdnImage } from '../../libs/cdnImage';
 
@@ -25,7 +26,8 @@ function FractionResults({ search }: { search: string }) {
       onPress={() => navigation.navigate(ScreenNames.FeedDetail, { postId: l.token_id })}>
       <NftArt uri={l.post_image_url ? cdnImage(l.post_image_url, { width: 120 }) : null} width={36} style={s.thumb} />
       <View style={s.flex}>
-        <Text numberOfLines={1} style={s.label}>{l.post_title || `#${l.token_id}`}</Text>
+        <Text numberOfLines={1} style={s.label}>{l.post_title?.trim() || `#${l.token_id}`}</Text>
+        <FractionPostNumber title={l.post_title} tokenId={l.token_id} />
         <Text numberOfLines={1} style={s.sub}>{t('fractions.availableCount', { count: l.quantity - l.filled_quantity, defaultValue: '{{count}} available' })}</Text>
       </View>
     </Pressable>)}
