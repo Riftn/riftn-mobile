@@ -8667,6 +8667,7 @@
     "insufficientOnChain": "Onvoldoende on-chain saldo voor deze token"
   },
   "converter": {
+    "previousAttempt": "Vorige poging",
     "title": "Een video importeren",
     "subtitle": "Plak een link naar een video die je al bezit en we publiceren het als een bericht op je profiel. Zet er zoveel in de wachtrij als je wilt — ze worden achter elkaar op de achtergrond afgespeeld.",
     "placeholder": "Plak een videolink",

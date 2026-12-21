@@ -8530,6 +8530,7 @@
     "insufficientOnChain": "Saldo on-chain insuficiente para este token"
   },
   "converter": {
+    "previousAttempt": "Intento anterior",
     "title": "Importar un vídeo",
     "subtitle": "Pega un enlace a un vídeo que ya posees y lo publicaremos como una publicación en tu perfil. Encola tantos como quieras — se ejecutan uno tras otro en segundo plano.",
     "placeholder": "Pega un enlace de vídeo",
