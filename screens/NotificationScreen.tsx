@@ -62,6 +62,7 @@ import { supabase } from "../services/supabase";
 import { useUser, useAuthState, useAuthActions } from "../context/AuthContext";
 import { useGateToHome } from "../hooks/useGateToHome";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
+import { fractionOfferTarget } from "../libs/fraction-offer-target";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { localizedNotificationContent } from "../libs/notification-content";
 import { formatShortAgo } from "../libs/date.util";
@@ -404,6 +405,8 @@ const SUPABASE_ROUTED_TYPES = new Set([
 
 const isNotificationClickable = (notification: NotificationItem): boolean => {
   const type = notification.type as NotificationType;
+
+  if (type === NotificationType.FRACTION_OFFER) return !!fractionOfferTarget(notification.tokenId);
 
   // Bounty rows carry job_number in customReferenceId, which is enough to open
   // the bounty — the uuid the detail screen wants is looked up on tap.
@@ -1699,6 +1702,11 @@ const NotificationScreen = () => {
 
     // Navigate based on notification type
     switch (type as string) {
+      case NotificationType.FRACTION_OFFER: {
+        const target = fractionOfferTarget(tokenId, notification);
+        if (target) leaveTo(ScreenNames.PostInfo, target);
+        break;
+      }
       case 'game_turn':
         leaveTo(notification.metadata?.game === 'streamwich' ? ScreenNames.StreamWich : ScreenNames.SillyCoin);
         break;

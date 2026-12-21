@@ -231,7 +231,7 @@ function useRealtimeInvalidate(
 
 // ── One post's book ─────────────────────────────────────────────────────────
 
-export function useFractionListings(tokenId: string | undefined) {
+export function useFractionListings(tokenId: string | undefined, fromOffer = false) {
   return useQuery({
     queryKey: fractionKeys.listings(tokenId || ""),
     queryFn: async () => {
@@ -245,7 +245,8 @@ export function useFractionListings(tokenId: string | undefined) {
       return ((data || []) as FractionListing[]).filter(hasAvailableFractions);
     },
     enabled: !!tokenId,
-    staleTime: 30_000,
+    staleTime: fromOffer ? 0 : 30_000,
+    ...(fromOffer && { refetchOnMount: 'always' as const }),
   });
 }
 
@@ -338,6 +339,25 @@ export function useMyListings(address: string) {
     },
     enabled: !!address,
     staleTime: 20_000,
+  });
+}
+
+// Only open bids and bids directed to this viewer belong on the post.
+export function useIncomingFractionOffers(tokenId: string | undefined, viewer: string, offerId?: string) {
+  return useQuery({
+    queryKey: [...fractionKeys.offers(tokenId || ""), viewer, offerId],
+    enabled: !!tokenId && /^0x[0-9a-f]{40}$/i.test(viewer),
+    refetchOnMount: "always",
+    staleTime: 0,
+    queryFn: async () => {
+      let request = supabase.from("fraction_offers").select("*").eq("token_id", tokenId!)
+        .or(`target_seller.is.null,target_seller.ilike.${viewer}`);
+      // Include only the referenced bid outside the pending set, to explain its status.
+      request = offerId ? request.or(`status.eq.pending,id.eq.${offerId}`) : request.eq("status", "pending");
+      const { data, error } = await request.order("price_per_fraction", { ascending: false });
+      if (error) throw error;
+      return ((data || []) as FractionOffer[]).filter(offer => offer.buyer_address.toLowerCase() !== viewer);
+    },
   });
 }
 
