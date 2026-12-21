@@ -327,6 +327,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
         case "videos":
           return (
             <ChartShelf
+              compact
               icon="Play"
               title={t("music.musicVideos")}
               sorts={MUSIC_VIDEO_CHART_SORTS.map(option => ({ value: option.value, label: t(option.key, { defaultValue: option.fallback }) }))}
@@ -343,7 +344,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
               renderSelected={id => {
                 const item = videoChart.find((nft, index) => String(nft.tokenId ?? nft.id ?? index) === id)
                   || videoFound.items.find((nft, index) => String(nft.tokenId ?? nft.id ?? index) === id);
-                return item ? <DeskPost nft={item} store={shelfVisibility} shelfKey="shelf-videos" active={active} /> : null;
+                return item ? <DeskPost nft={item} store={shelfVisibility} shelfKey="shelf-videos" active={active} songSwitch /> : null;
               }}
             />
           );
@@ -357,6 +358,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
         case "audio":
           return (
             <ChartShelf
+              compact
               icon="Disc3"
               title={t("music.audioUploads")}
               count={Math.max(audioTotal, audioUploads.length)}
@@ -624,15 +626,51 @@ function chartDuration(seconds?: number | null): string | undefined {
  * The picked track or music video: the same post card as the feed, minus its
  * bento and action bar, like web's `<VideoCard hideActions />` in the chart.
  */
+/** Song or Video for music videos, kept for the session like a music app's switch. */
+let lastMusicVideoMode: "song" | "video" = "video";
+
 const DeskPost: React.FC<{
   nft: GetNFTsResult;
   store: FeedVisibilityStore;
   shelfKey: string;
   active: boolean;
-}> = ({ nft, store, shelfKey, active }) => {
+  /** Music videos: a small Song / Video switch over the one player (same position, one sound). */
+  songSwitch?: boolean;
+}> = ({ nft, store, shelfKey, active, songSwitch = false }) => {
+  const { t } = useTranslation();
   const { isVisible } = useRowVisibility(store, shelfKey);
   const playing = active && isVisible;
-  return <FeedCard item={nft as unknown as UnifiedFeedItem} desk isVisible={playing} isAutoplayActive={playing} />;
+  const [mode, setMode] = useState(lastMusicVideoMode);
+  const choose = (next: "song" | "video") => { lastMusicVideoMode = next; setMode(next); };
+  const card = <FeedCard item={nft as unknown as UnifiedFeedItem} desk isVisible={playing} isAutoplayActive={playing} songMode={songSwitch && mode === "song"} />;
+  if (!songSwitch) return card;
+  const options = [
+    { value: "song" as const, label: t("music.modeSong", { defaultValue: "Song" }) },
+    { value: "video" as const, label: t("music.modeVideo", { defaultValue: "Video" }) },
+  ];
+  return (
+    <View>
+      <View accessibilityRole="radiogroup" accessibilityLabel={t("music.modeLabel", { defaultValue: "Play as" })} style={styles.modeSwitch}>
+        {options.map(option => {
+          const on = mode === option.value;
+          return (
+            <TouchableOpacity
+              key={option.value}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: on }}
+              onPress={() => choose(option.value)}
+              style={styles.modeOption}
+            >
+              {/* Fill on a child view so the theme's control material leaves it alone. */}
+              {on && <View pointerEvents="none" style={styles.modeOptionOn} />}
+              <Text style={[styles.modeText, !on && styles.modeTextIdle]}>{option.label}</Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+      {card}
+    </View>
+  );
 };
 
 type RadioChartSort = "picks" | "played" | "voted" | "trending";
@@ -702,6 +740,11 @@ const RadioChart: React.FC<{ curated: RadioStation[] }> = ({ curated }) => {
 };
 
 const styles = StyleSheet.create({
+  modeSwitch: { flexDirection: "row", alignSelf: "flex-start", gap: 2, padding: 2, marginBottom: 8, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.08)" },
+  modeOption: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, overflow: "hidden" },
+  modeOptionOn: { ...StyleSheet.absoluteFillObject, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.12)" },
+  modeText: { color: "#fff", fontSize: 12, fontWeight: "600", lineHeight: 16 },
+  modeTextIdle: { opacity: 0.65 },
   listContent: {
     paddingBottom: TAB_BAR_CONTENT_INSET,
   },

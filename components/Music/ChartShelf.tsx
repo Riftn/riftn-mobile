@@ -59,6 +59,7 @@ function ChartShelf<S extends string>({
   onSearchChange,
   moreRows,
   searchingMore = false,
+  compact = false,
 }: {
   icon: IconName;
   title: string;
@@ -79,6 +80,8 @@ function ChartShelf<S extends string>({
   /** Matches from the whole zone, listed after the chart's own matches. */
   moreRows?: ChartShelfRow[];
   searchingMore?: boolean;
+  /** Songs start as a plain list; the player opens above it on a tap. */
+  compact?: boolean;
 }) {
   const { t } = useTranslation();
   const { theme } = useAppTheme();
@@ -87,6 +90,10 @@ function ChartShelf<S extends string>({
   const scrollGuard = useHorizontalScrollGuard();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const listRef = useRef<ScrollView>(null);
+  // Compact charts open the player on the first tap and keep it mounted
+  // after it folds away, so a playing song carries on.
+  const [opened, setOpened] = useState(!compact);
+  const [everOpened, setEverOpened] = useState(!compact);
   const query = search.trim().toLocaleLowerCase();
   const matches = query
     ? rows.filter(row => `${row.title} ${row.subtitle ?? ""}`.toLocaleLowerCase().includes(query))
@@ -100,6 +107,13 @@ function ChartShelf<S extends string>({
   const selected = listRows.find(row => row.id === selectedId) || listRows[0];
   const selectedIndex = selected ? listRows.indexOf(selected) : -1;
   const chartRank = (row: ChartShelfRow) => rows.indexOf(row);
+  const pick = (id: string) => {
+    if (!compact) { setSelectedId(id); return; }
+    if (opened && id === selected?.id) { setOpened(false); return; }
+    setSelectedId(id);
+    setOpened(true);
+    setEverOpened(true);
+  };
   const next = () => {
     if (listRows.length > 1) setSelectedId(listRows[(selectedIndex + 1) % listRows.length].id);
   };
@@ -182,18 +196,18 @@ function ChartShelf<S extends string>({
         </View>
       ) : (
         <View style={styles.body}>
-          {renderSelected(selected.id, { next })}
+          {everOpened && <View style={!opened && styles.folded}>{renderSelected(selected.id, { next })}</View>}
           <ListFade>
             <ScrollView ref={listRef} nestedScrollEnabled showsVerticalScrollIndicator={false} contentContainerStyle={styles.listContent}>
               {listRows.map(row => {
-                const current = row.id === selected.id;
+                const current = (!compact || opened) && row.id === selected.id;
                 const index = chartRank(row);
                 return (
                   <TouchableOpacity
                     key={row.id}
                     accessibilityRole="button"
-                    accessibilityState={{ selected: current }}
-                    onPress={() => setSelectedId(row.id)}
+                    accessibilityState={compact ? { expanded: current } : { selected: current }}
+                    onPress={() => pick(row.id)}
                     style={styles.row}
                   >
                     {/* On a child view: a neutral fill on the button itself would be
@@ -240,6 +254,7 @@ const ListFade: React.FC<{ children: React.ReactNode }> = ({ children }) => Plat
 
 // Web's `[data-listening-desk]` rules (audio-studio.css) at phone width.
 const styles = StyleSheet.create({
+  folded: { display: "none" },
   // `space-y-10` between charts plus the desk's own 24pt bottom padding.
   section: { paddingBottom: 24, marginBottom: 40 },
   // shadcn Input: h-10, rounded-md, pl-3, text-base, mb-3.

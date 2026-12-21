@@ -27,7 +27,9 @@ import {
   Pressable,
   ActivityIndicator,
   StyleSheet,
+  Linking,
 } from 'react-native';
+import { TERMS_OF_SERVICE_LINK } from '../config/links';
 import SmartImage from "../components/common/SmartImage";
 import * as Clipboard from 'expo-clipboard';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -120,7 +122,6 @@ function ConverterSession() {
   /** Which intake is showing: a link from another platform, or a podcast feed. */
   const [intake, setIntake] = useState<'link' | 'podcast'>('link');
   const [url, setUrl] = useSurfaceDraft("screens/ConverterScreen.tsx:url", '');
-  const [ownershipConfirmed, setOwnershipConfirmed] = useState(false);
   /** What the creator picked, or null while they have not. Null means "follow
    * the link" — a SoundCloud paste should not need a tap to say audio, and a
    * Pinterest one should not need a tap to say pictures. */
@@ -319,9 +320,8 @@ function ConverterSession() {
     }
   }, [t, setUrl]);
 
-  /** Sends one link. `ownershipConfirmed` is always true here: the primary
-   * path gates on the checkbox, and "Try again" re-runs a link whose
-   * attestation was made when it was first queued. */
+  /** Sends one link. `ownershipConfirmed` is sent as true: there is no rights
+   * tick any more, and imports fall under the copyright policy shown below. */
   const queueImport = useCallback(
     async (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270 }, retryId?: string) => {
       if (!mounted.current || submittingRef.current) return;
@@ -401,15 +401,11 @@ function ConverterSession() {
       toastError(t('converter.errorUnsupported', { sources: converterSourceList() }));
       return;
     }
-    if (!ownershipConfirmed) {
-      toastError(t('converter.errorNeedRights'));
-      return;
-    }
     // One paste gets reviewed before it posts. "Try again" on a failed tile
     // does not: that link was reviewed once already, and reopening the sheet to
     // retype the same thing is a worse retry than none.
     openReview(url.trim());
-  }, [mediaKind, openReview, ownershipConfirmed, t, url]);
+  }, [mediaKind, openReview, t, url]);
 
   const handleDismiss = useCallback(
     (jobId: string) => {
@@ -694,40 +690,22 @@ function ConverterSession() {
           ))}
         </View>
 
-        {/* The whole row toggles, not just the box — a 20px tap target for a
-            required attestation is the kind of thing people miss twice and
-            then give up on. It stays ticked between imports on purpose: the
-            attestation is re-made by pressing Import with it visibly ticked,
-            and a screen that invites you to queue several should not make you
-            re-tick it for every one. */}
-        <Pressable
-          onPress={() => setOwnershipConfirmed(v => !v)}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: ownershipConfirmed }}
-          className="flex-row items-start gap-2"
-        >
-          <View
-            className="w-5 h-5 rounded items-center justify-center"
-            // hsla so System Light's grey pass leaves it alone: the same black
-            // box with a white tick in every theme, as on the website.
-            style={{
-              backgroundColor: ownershipConfirmed ? 'hsla(0,0%,0%,1)' : 'hsla(0,0%,100%,1)',
-              borderWidth: 2.5,
-              borderColor: 'hsla(0,0%,0%,1)',
-            }}
-          >
-            {ownershipConfirmed && <Icon name="Check" size={12} color="hsla(0,0%,100%,1)" />}
-          </View>
-          <Text className="flex-1 text-theme-neutrals-400 text-sm">{t('converter.ownership')}</Text>
-        </Pressable>
+        {/* No rights tick (owner 2026-12-21): imports are covered by the
+            copyright policy and its takedown route instead. */}
+        <Text className="text-theme-neutrals-500 text-xs">
+          {t('converter.copyrightNote')}{' '}
+          <Text className="text-theme-neutrals-300 font-semibold" onPress={() => void Linking.openURL(TERMS_OF_SERVICE_LINK)}>
+            {t('converter.copyrightLink')}
+          </Text>
+        </Text>
 
         <Pressable
           onPress={handleSubmit}
-          disabled={submitting || !url.trim() || !ownershipConfirmed}
+          disabled={submitting || !url.trim()}
           className="h-11 rounded-xl flex-row items-center justify-center"
           style={{
             backgroundColor: 'rgba(255,255,255,0.1)',
-            opacity: submitting || !url.trim() || !ownershipConfirmed ? 0.5 : 1,
+            opacity: submitting || !url.trim() ? 0.5 : 1,
           }}
         >
           {submitting && <ActivityIndicator size="small" color="#ffffff" style={{ marginRight: 8 }} />}
