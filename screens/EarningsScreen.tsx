@@ -156,23 +156,34 @@ function bucketLabel(key: string, month: boolean, long = false): string {
   }
 }
 
-/** Net per day or month as bars; the period before, when asked for, as a dashed line. */
+/** The main sources, in the order they stack in the day chart. */
+const CHART_SOURCES: EarningSource[] = ["tips", "fractionSales", "fractionShares", "affiliate", "ppv"];
+
+/**
+ * Earned per day or month as bars, each bar stacked by source (tips, fraction
+ * sales, fraction holdings, affiliate, pay-per-view, then everything else), with
+ * the legend under it. The period before, when asked for, is a dashed line.
+ */
 function Chart({ data, previous }: { data: EarningsSummary; previous: EarningsSummary | null }) {
   const { t } = useTranslation();
-  const max = Math.max(0, ...data.buckets.map((b) => b.net), ...(previous?.buckets.map((b) => b.net) ?? []));
+  const max = Math.max(0, ...data.buckets.map((b) => b.gross), ...(previous?.buckets.map((b) => b.gross) ?? []));
   if (max <= 0) return <Text style={styles.emptyLine}>{t("earnings.chartEmpty", { defaultValue: "Nothing earned in this range yet." })}</Text>;
   const month = data.granularity === "month";
   // Lined up bucket by bucket; the two ranges are the same length.
   const prev = previous && previous.granularity === data.granularity ? previous.buckets.slice(-data.buckets.length) : null;
+  const split = (b: EarningsSummary["buckets"][number]) => {
+    const main = CHART_SOURCES.map((src) => b.sources?.[src] ?? 0);
+    return [...main, Math.max(0, b.gross - main.reduce((sum, v) => sum + v, 0))];
+  };
   return (
     <TrendChart
       kind="bars"
       height={CHART_HEIGHT}
-      label={month ? t("earnings.byMonth") : t("earnings.byDay")}
+      label={month ? t("earnings.byMonthSources", { defaultValue: "Earned per month, by source" }) : t("earnings.byDaySources", { defaultValue: "Earned per day, by source" })}
       format={money}
-      parts={[t("earnings.net")]}
-      points={data.buckets.map((b) => ({ tick: bucketLabel(b.key, month), title: bucketLabel(b.key, month, true), values: [b.net] }))}
-      previous={prev ? prev.map((b) => b.net) : null}
+      parts={[...CHART_SOURCES.map((src) => sourceLabel(t, src)), t("earnings.otherSources", { defaultValue: "Other" })]}
+      points={data.buckets.map((b) => ({ tick: bucketLabel(b.key, month), title: bucketLabel(b.key, month, true), values: split(b) }))}
+      previous={prev ? prev.map((b) => b.gross) : null}
       previousTitles={prev ? prev.map((b) => bucketLabel(b.key, month, true)) : undefined}
     />
   );
@@ -247,14 +258,14 @@ function Overview({ data, previous, compare, onCompare, onSource, onWallet }: {
           </Pressable>
         </View>
       </PageSection>
+      <PageSection title={t("earnings.whereFrom", { defaultValue: "Where it came from" })}>
+        <SourceMix data={data} onPick={onSource} />
+      </PageSection>
       <PageSection
-        title={data.granularity === "month" ? t("earnings.byMonth", { defaultValue: "Net per month" }) : t("earnings.byDay", { defaultValue: "Net per day" })}
+        title={data.granularity === "month" ? t("earnings.byMonthSources", { defaultValue: "Earned per month, by source" }) : t("earnings.byDaySources", { defaultValue: "Earned per day, by source" })}
         action={data.previousRange ? <CompareToggle on={compare} onChange={onCompare} /> : undefined}
       >
         <Chart data={data} previous={compare ? previous : null} />
-      </PageSection>
-      <PageSection title={t("earnings.whereFrom", { defaultValue: "Where it came from" })}>
-        <SourceMix data={data} onPick={onSource} />
       </PageSection>
     </>
   );

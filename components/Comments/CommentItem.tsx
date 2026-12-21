@@ -211,6 +211,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
   const [tipBurst, setTipBurst] = useState(0);
   const [videoOpen, setVideoOpen] = useState(false);
   const [viewing, setViewing] = useState<string[] | null>(null);
+  const [viewingAt, setViewingAt] = useState(0);
   useEffect(() => {
     const key = commentTipKey(comment.id);
     return subscribePostTipped((id) => { if (id === key) setTipBurst((n) => n + 1); });
@@ -966,9 +967,33 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
             />
           )}
 
-          {comment.imageUrl ? (
+          {comment.photoUrls && comment.photoUrls.length > 1 ? (
+            // Several photos sent together: one even grid of square tiles,
+            // two across for 2 or 4, three across otherwise.
+            <View
+              testID="comment-photo-grid"
+              style={[PHOTO_GRID, { width: comment.photoUrls.length === 2 || comment.photoUrls.length === 4 ? PHOTO_GRID_TWO : PHOTO_GRID_THREE }]}
+            >
+              {comment.photoUrls.map((url, index) => {
+                const size = comment.photoUrls!.length === 2 || comment.photoUrls!.length === 4 ? PHOTO_TILE_TWO : PHOTO_TILE_THREE;
+                const resolved = resolveMediaUrl(url);
+                return (
+                  <Pressable
+                    key={`${url}-${index}`}
+                    onPress={() => { setViewingAt(index); setViewing(comment.photoUrls!.map((one) => resolveMediaUrl(one))); }}
+                    onLongPress={handleLongPress}
+                    accessibilityRole="imagebutton"
+                    accessibilityLabel={t("dm.photo")}
+                    style={[PHOTO_TILE, { width: size, height: size }, isMinimal && MINIMAL_UNFILLED]}
+                  >
+                    <SmartImage source={{ uri: resolved }} recyclingKey={resolved} style={{ width: "100%", height: "100%" }} contentFit="cover" />
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : comment.imageUrl ? (
             <Pressable
-              onPress={() => setViewing([resolveMediaUrl(comment.imageUrl!)])}
+              onPress={() => { setViewingAt(0); setViewing([resolveMediaUrl(comment.imageUrl!)]); }}
               onLongPress={handleLongPress}
               accessibilityRole="imagebutton"
               accessibilityLabel={t("dm.photo")}
@@ -998,7 +1023,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
               />
             </Pressable>
           ) : null}
-          <ImageViewerModal images={viewing} onClose={() => setViewing(null)} allowDownload />
+          <ImageViewerModal images={viewing} initialIndex={viewingAt} onClose={() => { setViewing(null); setViewingAt(0); }} allowDownload />
 
           {comment.videoUrl ? (
             <>
@@ -1203,6 +1228,15 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
     </Pressable>
   );
 };
+
+/** Several photos in one comment: square tiles, 4pt apart, 260pt wide at most. */
+const PHOTO_GAP = 4;
+const PHOTO_TILE_TWO = 128;
+const PHOTO_TILE_THREE = 84;
+const PHOTO_GRID_TWO = PHOTO_TILE_TWO * 2 + PHOTO_GAP;
+const PHOTO_GRID_THREE = PHOTO_TILE_THREE * 3 + PHOTO_GAP * 2;
+const PHOTO_GRID = { marginTop: 6, flexDirection: "row" as const, flexWrap: "wrap" as const, gap: PHOTO_GAP };
+const PHOTO_TILE = { borderRadius: 8, overflow: "hidden" as const, backgroundColor: "rgba(255,255,255,0.04)" };
 
 export const CommentItem = memo(CommentItemComponent);
 export default CommentItem;

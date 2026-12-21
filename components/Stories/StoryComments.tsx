@@ -193,7 +193,7 @@ export default function StoryComments({ item, signedIn, bottom, onClose, onOpenP
           </View>
           </>
         ) : (
-          <Text style={styles.empty}>{t("stories.commentsOff", { defaultValue: "Comments are off for this moment" })}</Text>
+          <Text style={styles.empty}>{t("stories.commentsOff", { defaultValue: "Comments are off for this story" })}</Text>
         )}
       </View>
     </KeyboardAvoidingView>

@@ -34,7 +34,7 @@ import { isStreamLive } from "../../libs/live-status";
 import { buildCdnPath, getAvatarUrl, getBadgeHoverOpticalStyle, getBadgeUrlFor, storedAvatarSources } from "../../libs/misc";
 import BadgeArtwork from "../common/BadgeArtwork";
 import AccountBadge from "../common/AccountBadge";
-import { liveThumbnailFor } from "../../libs/live-ingest";
+import { hlsUrlFor, liveThumbnailFor } from "../../libs/live-ingest";
 import { useAppTheme } from "../../context/ThemeContext";
 import { compactCount } from "../Music/CinematicMusic";
 import { watchingNow } from "../../libs/viewers.util";
@@ -66,6 +66,8 @@ export interface LiveNowItem {
   views?: number;
   /** Staking badge art when the row carried the account (streams); Stages look it up by wallet. */
   badge?: number;
+  /** HLS of an on-air stream, for playing it in the Moments viewer. */
+  playbackUrl?: string | null;
 }
 
 const handleOf = (item: LiveNowItem) => personHandle(item, personName(item));
@@ -146,6 +148,7 @@ export function useLiveNowItems(onBeforeOpen?: () => void, publicHome = false) {
         displayName: account?.displayName ?? null,
         badge: account && !account.hideBadgeAndBalance ? getBadgeUrlFor(account) : undefined,
         views: row.postViews,
+        playbackUrl: hlsUrlFor(row),
       });
     });
 

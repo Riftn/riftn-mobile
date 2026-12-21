@@ -1,5 +1,5 @@
 {
-  "composerKit": {"hours": "Часове", "days": "Дни", "discardMoment": "Да се откаже ли този момент?"},
+  "composerKit": {"hours": "Часове", "days": "Дни", "discardMoment": "Да отхвърля ли тази история?"},
   "chatBubble": {
     "title": "Цвят на балончето",
     "allTitle": "Цвят на балончето за всички чатове",

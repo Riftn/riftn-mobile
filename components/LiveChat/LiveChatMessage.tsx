@@ -357,7 +357,7 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
             {!!badgeImg && (
               <BadgeArtwork source={badgeImg} style={badgeStyle} contentFit="contain" />
             )}
-            {!isAssistant ? <ChatPetBadge address={message.senderAddress} size={Math.round(16 * textScale)} /> : null}
+            {!isAssistant ? <ChatPetBadge address={message.senderAddress} fontSize={nameSize} lineHeight={nameLine} /> : null}
           </View>
           {message.isPinned && (
             <View className="flex-row items-center bg-white/10 rounded px-1.5 py-0.5 gap-0.5">

@@ -1,5 +1,5 @@
 {
-  "composerKit": {"hours": "시간", "days": "일", "discardMoment": "이 모먼트를 삭제할까요?"},
+  "composerKit": {"hours": "시간", "days": "일", "discardMoment": "이 스토리를 삭제할까요?"},
   "chatBubble": {
     "title": "말풍선 색상",
     "allTitle": "모든 채팅의 말풍선 색상",

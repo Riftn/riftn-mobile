@@ -1,5 +1,5 @@
 {
-  "composerKit": {"hours": "Години", "days": "Дні", "discardMoment": "Скасувати цей момент?"},
+  "composerKit": {"hours": "Години", "days": "Дні", "discardMoment": "Відхилити цю історію?"},
   "chatBubble": {
     "title": "Колір бульбашки",
     "allTitle": "Колір бульбашки для всіх чатів",

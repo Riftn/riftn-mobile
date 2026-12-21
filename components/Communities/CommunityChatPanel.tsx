@@ -325,7 +325,7 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
           {!!badgeImg && (
             <BadgeArtwork source={badgeImg} style={[getBadgeOpticalStyle(badgeImg, 13), { marginLeft: 0 }]} contentFit="contain" />
           )}
-          <ChatPetBadge address={message.wallet_address} size={Math.round(15 * textScale)} />
+          <ChatPetBadge address={message.wallet_address} fontSize={13} marginLeft={0} />
           {!!message.pinned_at && <Icon name="Pin" size={10} color="#A1A1AA" />}
           <Text className="text-white/60 text-xs">
             {formatClock(new Date(message.created_at))}

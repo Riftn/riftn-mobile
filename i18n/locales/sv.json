@@ -1,5 +1,5 @@
 {
-  "composerKit": {"hours": "Timmar", "days": "Dagar", "discardMoment": "Släng det här ögonblicket?"},
+  "composerKit": {"hours": "Timmar", "days": "Dagar", "discardMoment": "Slänga den här händelsen?"},
   "chatBubble": {
     "title": "Bubbelfärg",
     "allTitle": "Bubbelfärg för alla chattar",

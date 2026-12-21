@@ -1,5 +1,5 @@
 {
-  "composerKit": {"hours": "કલાક", "days": "દિવસ", "discardMoment": "આ ક્ષણ રદ કરીએ?"},
+  "composerKit": {"hours": "કલાક", "days": "દિવસ", "discardMoment": "શું આ સ્ટોરી કાઢી નાખવી છે?"},
   "chatBubble": {
     "title": "બબલનો રંગ",
     "allTitle": "બધી ચેટ માટે બબલનો રંગ",

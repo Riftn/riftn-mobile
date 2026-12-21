@@ -86,7 +86,7 @@ import {
 } from "react-native";
 import useKeyboard from "../hooks/useKeyboard";
 import { knownVideoAspect, rememberVideoAspect } from "../hooks/useMediaAspect";
-import Reanimated, { cancelAnimation, FadeIn, FadeOut, ZoomIn, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
+import Reanimated, { cancelAnimation, FadeIn, FadeOut, SlideInLeft, SlideInRight, ZoomIn, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import type { GestureType, NativeGesture } from "react-native-gesture-handler";
 import { useRoute, useNavigation, useIsFocused } from "@react-navigation/native";
@@ -393,7 +393,8 @@ interface ActionButtonProps {
 /** A liked heart is red on every theme. */
 const LIKED_HEART = "#FF2D55";
 /** Scroller's right-hand rail icons: large enough to spot at a glance over any video. */
-const SCROLLER_RAIL_ICON = 31;
+// Scroller rail: smaller icons, packed closer (owner OK 12-21, Requests bf4f0e14).
+const SCROLLER_RAIL_ICON = 25;
 
 const ActionButton: React.FC<ActionButtonProps> = ({
   side,
@@ -3464,12 +3465,12 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
             pointerEvents={scrubbing || autoHidden ? "none" : "box-none"}
             style={[styles.actionBar, {
               bottom: stackBottom, right: railRight,
-              gap: railGap ?? Math.min(15, Math.max(2, (itemHeight - stackBottom - (scroller && photoSongUrl ? 44 : 0) - (onFeedMenu ? 400 : 460)) / 8)),
+              gap: railGap ?? (scroller ? 4 : Math.min(15, Math.max(2, (itemHeight - stackBottom - (onFeedMenu ? 400 : 460)) / 8))),
             }, scrubbing && { opacity: 0 }]}>
             <View style={{ alignItems: "center", marginBottom: 10 }}>
               <Pressable onPress={handleUserPress} onLongPress={onFeedMenu} delayLongPress={400} accessibilityRole="button" accessibilityLabel={displayName}
-                style={{ borderRadius: scroller ? 25 : 22, borderWidth: 2, borderColor: "#fff", overflow: "hidden" }}>
-                <Avatar uri={avatarUrl} name={displayName} animate={isActive} size={scroller ? 46 : 38} />
+                style={{ borderRadius: 22, borderWidth: 2, borderColor: "#fff", overflow: "hidden" }}>
+                <Avatar uri={avatarUrl} name={displayName} animate={isActive} size={scroller ? 40 : 38} />
               </Pressable>
             </View>
             {actionButtons}
@@ -3586,80 +3587,135 @@ type HomeMode = {
   refresh: (seenIds: string[]) => void;
   /** Posts a refresh moved past, kept out of this visit's Home feed. */
   skipIds: ReadonlySet<string>;
+  /** The viewer tells Home when a live room is on screen (the header steps aside). */
+  onLiveSlide: (live: boolean) => void;
+  /** The current post's options, held by the viewer for the header's long presses. */
+  postOptions: React.MutableRefObject<(() => void) | null>;
 };
 
-/** Base size of the Scroller top tabs. Long labels shrink all three together, never one alone. */
+/** Size of the Scroller top tabs. */
 const HOME_TAB_FONT = 17;
+const HOLD_MS = 450;
 
-function HomeCategories({ home, openOptions, activityOpen, toggleActivity }: {
-  home: HomeMode; openOptions: () => void; activityOpen: boolean; toggleActivity: () => void;
+/**
+ * One sideways row: LIVE, Following, For You, then the post types. The whole
+ * row scrolls and the picked tab glides to the middle. Activity opens only on
+ * a second tap of Following, or a press and hold on it.
+ */
+function HomeCategories({ home, activityOpen, toggleActivity }: {
+  home: HomeMode; activityOpen: boolean; toggleActivity: () => void;
 }) {
   const { t } = useCopy();
   const { requireAuth } = useAuthActions();
   const rail = useRef<ScrollView>(null);
   const [rowWidth, setRowWidth] = useState(0);
-  const [sizes, setSizes] = useState<Record<string, number>>({});
-  const following = t("filters.following");
-  const forYou = t("filters.forYou", "For You");
-  const middle = homeTypes.slice(1).map(([type, key]) => [type, t(key)] as const);
-  const labels = [following, forYou, ...middle.map(([, label]) => label)];
-  const measured = labels.every(label => sizes[label] != null);
-  const widest = Math.max(0, ...middle.map(([, label]) => sizes[label] ?? 0));
-  const natural = (sizes[following] ?? 0) + (sizes[forYou] ?? 0) + widest;
-  const scale = measured && rowWidth && natural ? Math.max(0.72, Math.min(1, (rowWidth - 16) / natural)) : 1;
-  const fontSize = Math.floor(HOME_TAB_FONT * scale);
-  const width = measured ? Math.max(44, Math.ceil(widest * fontSize / HOME_TAB_FONT) + 4) : 78;
-  const page = Math.max(0, homeTypes.slice(1).findIndex(([type]) => type === home.postType));
-  const align = () => {
-    if (width) rail.current?.scrollTo({ x: page * width, animated: false });
-  };
-  const tab = (label: string, selected: boolean, press: () => void, paged = false) => (
-    <Pressable key={label} accessibilityRole="tab" accessibilityState={{ selected }}
-      onPress={press} onLongPress={openOptions} delayLongPress={400}
-      style={[railStyles.tab, paged ? { width } : railStyles.edge]}>
-      <Text numberOfLines={1} style={[railStyles.label, { fontSize }, selected && railStyles.current]}>{label}</Text>
-      {selected && label === following
-        ? <Text numberOfLines={1} style={railStyles.activity}>{t("nav.activity", "Activity")} {activityOpen ? "−" : "+"}</Text>
-        : selected && <View pointerEvents="none" style={railStyles.line} />}
+  const spots = useRef<Record<string, { x: number; width: number }>>({});
+  const current = home.following ? "following" : home.postType;
+  const placed = useRef(false);
+  const center = useCallback(() => {
+    const spot = spots.current[current];
+    if (!spot || !rowWidth) return;
+    rail.current?.scrollTo({ x: Math.max(0, spot.x + spot.width / 2 - rowWidth / 2), animated: placed.current });
+    placed.current = true;
+  }, [current, rowWidth]);
+  useEffect(center, [center]);
+  const tab = (key: string, label: string, selected: boolean, press: () => void, hold?: () => void) => (
+    <Pressable key={key} accessibilityRole="tab"
+      accessibilityState={{ selected, expanded: key === "following" && selected ? activityOpen : undefined }}
+      accessibilityHint={key === "following" ? t("nav.activity", "Activity") : undefined}
+      onPress={press} onLongPress={hold ?? home.openMenu} delayLongPress={hold ? HOLD_MS : 400}
+      onLayout={e => {
+        const { x, width } = e.nativeEvent.layout;
+        spots.current[key] = { x, width };
+        if (key === current) center();
+      }}
+      style={railStyles.tab}>
+      <Text numberOfLines={1} style={[railStyles.label, selected && railStyles.current]}>{label}</Text>
+      {selected && <View pointerEvents="none" style={railStyles.line} />}
     </Pressable>
   );
+  const openFollowing = () => requireAuth(() => home.setFollowing(true));
   return (
     <View style={railStyles.row} onLayout={e => setRowWidth(e.nativeEvent.layout.width)}>
-      <View pointerEvents="none" style={railStyles.measure} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-        {labels.map(label => (
-          <Text key={label} style={[railStyles.label, railStyles.current, railStyles.measured]}
-            onLayout={e => {
-              const next = Math.ceil(e.nativeEvent.layout.width);
-              setSizes(current => current[label] === next ? current : { ...current, [label]: next });
-            }}>{label}</Text>
-        ))}
-      </View>
-      {tab(following, home.following, home.following ? toggleActivity : () => requireAuth(() => home.setFollowing(true)))}
-      <ScrollView ref={rail} horizontal pagingEnabled disableIntervalMomentum
-        showsHorizontalScrollIndicator={false} style={[railStyles.track, { width }]}
-        onLayout={align} onContentSizeChange={align}>
-        {middle.map(([type, label]) =>
-          tab(label, !home.following && home.postType === type, () => home.selectType(type), true))}
+      <ScrollView ref={rail} horizontal showsHorizontalScrollIndicator={false}
+        contentContainerStyle={[railStyles.track, { minWidth: rowWidth }]}>
+        <Pressable onPress={home.openLive} onLongPress={home.openMenu} accessibilityRole="button"
+          accessibilityLabel={t("liveShorts.live")} style={railStyles.live}>
+          <View style={railStyles.liveBadge}>
+            <Text style={railStyles.liveText}>{t("liveShorts.live")}</Text>
+          </View>
+        </Pressable>
+        {tab("following", t("filters.following"), home.following,
+          home.following ? toggleActivity : openFollowing,
+          () => requireAuth(() => { if (!home.following) home.setFollowing(true); toggleActivity(); }))}
+        {tab("all", t("filters.forYou", "For You"), !home.following && home.postType === "all", () => home.setFollowing(false))}
+        {homeTypes.slice(1).map(([type, key]) =>
+          tab(type, t(key), !home.following && home.postType === type, () => home.selectType(type)))}
       </ScrollView>
-      {tab(forYou, !home.following && home.postType === "all", () => home.setFollowing(false))}
     </View>
   );
 }
 
+/**
+ * The Scroller Home header. It sits above the feed, outside the viewer, so a
+ * tab switch never rebuilds it: only the slides underneath change.
+ */
+export function ScrollerHomeHeader({ home, hidden }: { home: HomeMode; hidden: boolean }) {
+  const { t } = useCopy();
+  const navigation = useNavigation<any>();
+  const { isLight } = useAppTheme();
+  const [activityOpen, setActivityOpen] = useState(false);
+  useEffect(() => {
+    if (!home.following) setActivityOpen(false);
+  }, [home.following]);
+  const toggleActivity = useCallback(() => setActivityOpen(open => !open), []);
+  const openOptions = () => home.postOptions.current?.();
+  if (hidden) return null;
+  return (
+    <>
+      {home.following && activityOpen && (
+        <View style={{ position: "absolute", top: EDGE + 92, left: 10, right: 10, paddingHorizontal: 6,
+          zIndex: 24, borderRadius: 16, backgroundColor: isLight ? "#fffffff0" : "#101014df" }}>
+          <StoryShelf />
+        </View>
+      )}
+      <View className="dark-surface" style={railStyles.bar} pointerEvents="box-none">
+        <View style={railStyles.header} pointerEvents="box-none">
+          <View style={railStyles.toolbar} pointerEvents="box-none">
+            <Pressable onPress={home.openMenu} onLongPress={openOptions} accessibilityRole="button"
+              accessibilityLabel={t("quickActions.title")} style={railStyles.shortcut}>
+              <Icon name="Settings" size={20} color="#fff" />
+            </Pressable>
+            <Image source={require("../assets/web-icons/dehub-mark.png")} contentFit="contain"
+              accessibilityLabel="Riftn" style={{ width: 22, height: 22 }} pointerEvents="none" />
+            <Pressable onLongPress={openOptions} delayLongPress={400} onPress={() => navigation.navigate(ScreenNames.Explore)}
+              accessibilityRole="button" accessibilityLabel={t("nav.explore")} style={railStyles.shortcut}>
+              <Icon name="Search" size={20} color="#fff" />
+            </Pressable>
+          </View>
+          <View style={railStyles.feeds} pointerEvents="box-none">
+            <HomeCategories home={home} activityOpen={activityOpen} toggleActivity={toggleActivity} />
+          </View>
+        </View>
+      </View>
+    </>
+  );
+}
+
 const railStyles = StyleSheet.create({
+  bar: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 25, paddingTop: EDGE, paddingHorizontal: EDGE, paddingBottom: 10, flexDirection: "row" },
   header: { flex: 1, minWidth: 0 },
   toolbar: { flexDirection: "row", height: 44, alignItems: "center", justifyContent: "space-between" },
   shortcut: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   feeds: { flexDirection: "row", height: 44, width: "100%", maxWidth: 440, alignSelf: "center", alignItems: "center" },
-  row: { flex: 1, minWidth: 0, marginHorizontal: 8, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
-  track: { flexGrow: 0, flexShrink: 0, height: 44 },
+  row: { flex: 1, minWidth: 0, height: 44 },
+  track: { alignItems: "center", justifyContent: "center", gap: 18, paddingHorizontal: 8 },
   tab: { alignItems: "center", justifyContent: "center", height: 44 },
-  edge: { flexShrink: 1, maxWidth: "38%" },
-  activity: { fontSize: 11, lineHeight: 15, paddingHorizontal: 6, color: "#fff", backgroundColor: "#0008", borderRadius: 8, overflow: "hidden" },
+  live: { minWidth: 40, height: 44, alignItems: "center", justifyContent: "center" },
+  liveBadge: { borderColor: "#fff", borderWidth: 2, borderRadius: 6, paddingHorizontal: 3, paddingVertical: 2, backgroundColor: "#0003" },
+  liveText: { ...TEXT_SHADOW, fontSize: 10, fontWeight: "900", color: "#fff" },
   label: { ...TEXT_SHADOW, fontSize: HOME_TAB_FONT, fontWeight: "500", color: "rgba(255,255,255,0.68)" },
   current: { fontWeight: "700", color: "#fff" },
-  measure: { position: "absolute", left: 0, top: 0, width: 1000, opacity: 0 },
-  measured: { alignSelf: "flex-start" },
   line: { position: "absolute", bottom: 2, width: 26, height: 2, borderRadius: 1, backgroundColor: "#fff" },
 });
 
@@ -3695,8 +3751,36 @@ export function ScrollerHome() {
     setFriends(next);
     setPanel(null);
   }, []);
-  const mode = useMemo(() => ({ following: friends, setFollowing, postType, openMenu, setPanel, openLive, selectType, refresh, skipIds }),
+  const [liveSlide, setLiveSlide] = useState(false);
+  const postOptions = useRef<(() => void) | null>(null);
+  const mode = useMemo(() => ({ following: friends, setFollowing, postType, openMenu, setPanel, openLive, selectType, refresh, skipIds, onLiveSlide: setLiveSlide, postOptions }),
     [friends, setFollowing, postType, openMenu, openLive, selectType, refresh, skipIds]);
+  // Tabs in row order: Following, For You, then the post types. A new tab's
+  // slides come in from the side it sits on; a sideways flick on the slides
+  // moves one tab over.
+  const at = friends ? 0 : 1 + homeTypes.findIndex(([type]) => type === postType);
+  const lastAt = useRef(at);
+  const enterFrom = at === lastAt.current ? null : at > lastAt.current ? "right" : "left";
+  useEffect(() => { lastAt.current = at; }, [at]);
+  const goTo = useCallback((to: number) => {
+    if (to === 0) { requireAuth(() => setFollowing(true)); return; }
+    selectType(homeTypes[to - 1][0]);
+  }, [requireAuth, setFollowing, selectType]);
+  const { height: screenHeight } = useWindowDimensions();
+  // The bottom band holds the timeline and caption: a drag there scrubs.
+  const flickFloor = screenHeight - 170;
+  const flick = useMemo(() => Gesture.Pan()
+    .onTouchesDown((e, manager) => {
+      if (e.allTouches[0] && e.allTouches[0].absoluteY > flickFloor) manager.fail();
+    })
+    .activeOffsetX([-28, 28])
+    .failOffsetY([-14, 14])
+    .onEnd(e => {
+      if (Math.abs(e.translationX) < 64 && Math.abs(e.velocityX) < 600) return;
+      const to = at + (e.translationX < 0 ? 1 : -1);
+      if (to < 0 || to > homeTypes.length - 1) return;
+      runOnJS(goTo)(to);
+    }), [at, goTo, flickFloor]);
   const focused = useIsFocused();
   const parentActive = useFeedSurfaceActive();
   const requested = route.params?.feedTab;
@@ -3735,9 +3819,17 @@ export function ScrollerHome() {
   ) : null;
   return (
     <FeedPlaybackActiveContext.Provider value={focused && parentActive && panel !== "filters"}>
-      {liveOpen ? <ScrollerLive onClose={closeLive} active={focused && parentActive} /> :
-        <ShortsViewerScreen key={String(friends) + postType + round} home={mode}
-          panel={focused ? panel : null} filters={filters} />}
+      {liveOpen ? <ScrollerLive onClose={closeLive} active={focused && parentActive} /> : (
+        <View style={{ flex: 1 }}>
+          <GestureDetector gesture={flick}>
+            <Reanimated.View key={String(friends) + postType + round} style={{ flex: 1 }}
+              entering={enterFrom === "right" ? SlideInRight.duration(280) : enterFrom === "left" ? SlideInLeft.duration(280) : undefined}>
+              <ShortsViewerScreen home={mode} panel={focused ? panel : null} filters={filters} />
+            </Reanimated.View>
+          </GestureDetector>
+          <ScrollerHomeHeader home={mode} hidden={liveSlide} />
+        </View>
+      )}
     </FeedPlaybackActiveContext.Provider>
   );
 }
@@ -3765,12 +3857,8 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   panel?: ScrollerPanel;
   filters?: React.ReactNode;
 }) => {
-  const { theme, isLight: activityLight } = useAppTheme();
+  const { theme } = useAppTheme();
   const [position, setPosition] = useState<"side" | "bottom" | null>(savedShortsLayout);
-  const [activityOpen, setActivityOpen] = useState(false);
-  useEffect(() => {
-    if (!home?.following) setActivityOpen(false);
-  }, [home?.following]);
   const [immersiveSide, setImmersiveSide] = useState(true);
   const preferSide = theme === "immersive" ? immersiveSide : position ? position === "side" : theme === "scroller";
   useEffect(() => {
@@ -4030,6 +4118,12 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
     if (home) home.setPanel(null);
     else setStandaloneOptions(false);
   }, [home]);
+  useEffect(() => {
+    if (!home) return;
+    const held = home.postOptions;
+    held.current = openOptions;
+    return () => { if (held.current === openOptions) held.current = null; };
+  }, [home, openOptions]);
   const [showBoost, setShowBoost] = useState(false);
   // Clearing a short's chrome — by the
   // swipe-down — is reported up so the top bar goes with it.
@@ -4652,6 +4746,9 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   const hasPost = !!activeItem && !isLiveSlide(activeItem) && activeItem.contentRating !== "mature" && !activeWarning;
   const scrollerVideo = !!home && showOptionsMenu && hasPost && isReelVideo(activeItem) && !reelStillOf(activeItem);
   const videoControls = !!activeItem && !isLiveSlide(activeItem) && isReelVideo(activeItem) && !reelStillOf(activeItem);
+  const liveOnScreen = !!activeItem && isLiveSlide(activeItem);
+  const reportLive = home?.onLiveSlide;
+  useEffect(() => { reportLive?.(liveOnScreen); }, [reportLive, liveOnScreen]);
   const leaveInlineRoom = useCallback(() => {
     const current = activeIndexRef.current;
     const target = current + 1 < itemsRef.current.length ? current + 1 : Math.max(0, current - 1);
@@ -4938,37 +5035,8 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           </View>
         )}
 
-        {home?.following && activityOpen && !isLiveSlide(activeItem) && (
-          <View style={{ position: "absolute", top: EDGE + 92, left: 10, right: 10, paddingHorizontal: 6,
-            zIndex: 24, borderRadius: 16, backgroundColor: activityLight ? "#fffffff0" : "#101014df" }}>
-            <StoryShelf />
-          </View>
-        )}
         <View className="dark-surface" style={[styles.topBar, { paddingTop: (home ? 0 : mediaInsets.top) + EDGE }]} pointerEvents="box-none">
-          {home ? (!isLiveSlide(activeItem) && <View style={railStyles.header} pointerEvents="box-none">
-            <View style={railStyles.toolbar} pointerEvents="box-none">
-              <Pressable onPress={home.openMenu} onLongPress={openOptions} accessibilityRole="button"
-                accessibilityLabel={t("quickActions.title")} style={railStyles.shortcut}>
-                <Icon name="Settings" size={20} color="#fff" />
-              </Pressable>
-              <Image source={require("../assets/web-icons/dehub-mark.png")} contentFit="contain"
-                accessibilityLabel="Riftn" style={{ width: 22, height: 22 }} pointerEvents="none" />
-              <Pressable onLongPress={openOptions} delayLongPress={400} onPress={() => navigation.navigate(ScreenNames.Explore)}
-                accessibilityRole="button" accessibilityLabel={t("nav.explore")} style={railStyles.shortcut}>
-                <Icon name="Search" size={20} color="#fff" />
-              </Pressable>
-            </View>
-            <View style={railStyles.feeds} pointerEvents="box-none">
-            <Pressable onPress={home.openLive} onLongPress={home.openMenu} accessibilityRole="button"
-              accessibilityLabel={t("liveShorts.live")} style={{ minWidth: 40, height: 44, alignItems: "center", justifyContent: "center" }}>
-              <View style={{ borderColor: "#fff", borderWidth: 2, borderRadius: 6, paddingHorizontal: 3, paddingVertical: 2, backgroundColor: "#0003" }}>
-                <Text style={{ ...TEXT_SHADOW, fontSize: 10, fontWeight: "900", color: "#fff" }}>{t("liveShorts.live")}</Text>
-              </View>
-            </Pressable>
-            <HomeCategories home={home} openOptions={openOptions} activityOpen={activityOpen}
-              toggleActivity={() => setActivityOpen(open => !open)} />
-            </View>
-          </View>) : <ChromeTouchTarget>
+          {home ? null : <ChromeTouchTarget>
             <Pressable onPress={handleBack} hitSlop={CHROME_HIT_SLOP} style={[styles.backButton, activeWatch && styles.watchControl]} accessibilityLabel={activeWatch ? t("common.close") : t("profile.back")}>
               <Icon name={activeWatch ? "X" : "ArrowLeft"} size={24} color="#fff" />
             </Pressable>
@@ -5398,7 +5466,7 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   scrollerCaption: { marginBottom: 0, gap: 7 },
-  scrollerCount: { color: "#fff", fontSize: 13, fontWeight: "600", fontVariant: ["tabular-nums"] },
+  scrollerCount: { color: "#fff", fontSize: 12, fontWeight: "600", fontVariant: ["tabular-nums"] },
   captionBlock: {
     // Web's `mb-3`, both between the creator row and the caption and between
     // the caption and the action row. It is a gap rather than a margin on
@@ -5487,7 +5555,7 @@ const styles = StyleSheet.create({
   actionCell: {
     width: 52, minHeight: 44, alignItems: "center", justifyContent: "center", gap: 2,
   },
-  scrollerCell: { width: 58, minHeight: 52, gap: 3 },
+  scrollerCell: { width: 50, minHeight: 44, gap: 2 },
   // Equal touch targets under the caption.
   actionRow: { flexDirection: "row", alignItems: "stretch", marginTop: 12 },
   actionRowCell: {

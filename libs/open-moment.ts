@@ -27,7 +27,7 @@ export async function openMomentById(id: unknown, me?: string | null, { openComm
     }], 0, true, { openComments });
     return true;
   } catch {
-    toastError(i18n.t('stories.originalUnavailable', { defaultValue: 'The original moment is no longer available.' }));
+    toastError(i18n.t('stories.originalUnavailable', { defaultValue: 'The original story is no longer available.' }));
     return false;
   }
 }

@@ -1,5 +1,5 @@
 {
-  "composerKit": {"hours": "Stunden", "days": "Tage", "discardMoment": "Diesen Moment verwerfen?"},
+  "composerKit": {"hours": "Stunden", "days": "Tage", "discardMoment": "Diese Story verwerfen?"},
   "chatBubble": {
     "title": "Blasenfarbe",
     "allTitle": "Blasenfarbe für alle Chats",

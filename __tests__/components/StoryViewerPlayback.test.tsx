@@ -114,7 +114,7 @@ it('waits for the photo to load and honours its selected duration while the menu
   expect(onClose).not.toHaveBeenCalled();
   load();
   act(() => jest.advanceTimersByTime(20_000));
-  fireEvent.press(viewer.getByLabelText('Moment options'));
+  fireEvent.press(viewer.getByLabelText('Story options'));
   act(() => jest.advanceTimersByTime(40_000));
   expect(onClose).not.toHaveBeenCalled();
   fireEvent.press(viewer.getByText('Cancel'));
@@ -129,8 +129,8 @@ it('gives the next photo its full duration after the current photo is deleted', 
   const { viewer, onClose, load, dispose } = mount([30_000, 10_000]);
   load();
   act(() => jest.advanceTimersByTime(8_000));
-  fireEvent.press(viewer.getByLabelText('Moment options'));
-  fireEvent.press(viewer.getByText('Delete moment'));
+  fireEvent.press(viewer.getByLabelText('Story options'));
+  fireEvent.press(viewer.getByText('Delete story'));
   await act(async () => { fireEvent.press(viewer.getByText('Delete')); });
   expect(deleteStory).toHaveBeenCalledWith('moment-0');
   expect(viewer.UNSAFE_getByType(Image).props.source.uri).toBe('https://example.com/1.jpg');

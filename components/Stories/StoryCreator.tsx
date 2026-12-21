@@ -96,7 +96,7 @@ export default function StoryCreator({ onClose, remixSource, postTokenId, postIm
     retry: false,
   });
   const remixLabel = remixSource
-    ? t("stories.remixing", { name: remixSource.name, defaultValue: "Remixing {{name}}'s moment" })
+    ? t("stories.remixing", { name: remixSource.name, defaultValue: "Remixing {{name}}'s story" })
     : filter ? t("madeFilters.using", { name: filter.name, defaultValue: "Using the {{name}} filter" }) : undefined;
 
   // "Share to Moment": start in the editor with the post already in it.
@@ -109,9 +109,9 @@ export default function StoryCreator({ onClose, remixSource, postTokenId, postIm
         if (!alive) return;
         const reason = err instanceof PostMomentError ? err.reason : "load";
         toastError(reason === "gated"
-          ? t("stories.postNotPublic", { defaultValue: "Only public posts can be shared to a Moment." })
+          ? t("stories.postNotPublic", { defaultValue: "Only public posts can be shared to a Story." })
           : reason === "kind"
-            ? t("stories.postNotMedia", { defaultValue: "Only photo and video posts can be shared to a Moment." })
+            ? t("stories.postNotMedia", { defaultValue: "Only photo and video posts can be shared to a Story." })
             : t("stories.pickFailed", { defaultValue: "Couldn't open that. Try another." }));
         onClose();
       });
@@ -182,7 +182,7 @@ export default function StoryCreator({ onClose, remixSource, postTokenId, postIm
         )}
         <ConfirmModal
           visible={confirmDiscard}
-          title={t("composerKit.discardMoment", { defaultValue: "Discard this moment?" })}
+          title={t("composerKit.discardMoment", { defaultValue: "Discard this story?" })}
           confirmText={t("painting.discard", { defaultValue: "Discard" })}
           cancelText={t("profile.ownerQueue.keepEditing", { defaultValue: "Keep editing" })}
           confirmKind="danger"
@@ -531,7 +531,7 @@ function Editor({ picked: original, onBack, onClose, showClose = true, remixSour
       onClose();
     } catch (e: any) {
       setBusy(false);
-      toastError(e?.message || t("stories.shareFailed", { defaultValue: "Your moment didn't go up. Tap your tile to try again." }));
+      toastError(e?.message || t("stories.shareFailed", { defaultValue: "Your story didn't go up. Tap your tile to try again." }));
     }
   };
 

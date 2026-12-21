@@ -7,6 +7,8 @@ import { useKidsModeLock } from "../../hooks/useKidsModeLock";
 import { liveStreamsQuery, liveStreamRows } from "../../hooks/useLiveStreams";
 import { getEvents } from "../../services/events.service";
 import { extractReplayUrl } from "../../libs/live-replay";
+import { buildCdnPath } from "../../libs/misc";
+import { liveThumbnailFor } from "../../libs/live-ingest";
 import { getNFTs } from "../../services/nft.service";
 import { collect } from "../../services/collect.service";
 import { ScreenNames } from "../../navigation/ScreenNames";
@@ -49,14 +51,17 @@ export function useExtraActivity(viewer: string, enabled: boolean) {
     if (!stage.scheduled_at || stage.status !== "scheduled") continue;
     const wallet = stage.host_wallet_address;
     rows.push({ kind: "scheduledStage", id: stage.id, wallet, name: stage.host_username || wallet,
-      avatar: stage.host_avatar, at: stage.scheduled_at, open: () => navigation.navigate(ScreenNames.Stages, { scheduledId: stage.id }) });
+      avatar: stage.host_avatar, at: stage.scheduled_at, title: stage.title, open: () => navigation.navigate(ScreenNames.Stages, { scheduledId: stage.id }) });
   }
   for (const stream of streams) {
     const id = stream._id || stream.streamId;
     const account = stream.account || stream.streamer;
     const wallet = stream.address || account?.address;
     if (!id || !wallet || !visible(stream)) continue;
-    const identity = { id, wallet, name: account?.displayName || account?.username || wallet, avatar: account?.avatarImageUrl };
+    const thumb = (stream as { thumbnail?: string; thumbnailUrl?: string }).thumbnail || (stream as { thumbnailUrl?: string }).thumbnailUrl;
+    const identity = { id, wallet, name: account?.displayName || account?.username || wallet, avatar: account?.avatarImageUrl,
+      cover: thumb ? (thumb.startsWith("http") ? thumb : buildCdnPath(thumb) ?? null) : liveThumbnailFor(stream as never) ?? null,
+      title: (stream as { title?: string }).title ?? null };
     const at = stream.scheduledFor || stream.scheduledAt;
     if (at && stream.status?.toLowerCase() === "scheduled" && stream.tokenId != null) {
       rows.push({ ...identity, kind: "scheduledLive", at, open: () => navigation.navigate(ScreenNames.PostResolver, { tokenId: String(stream.tokenId) }) });
@@ -72,17 +77,17 @@ export function useExtraActivity(viewer: string, enabled: boolean) {
     if (!id || event.verb !== "minted") continue;
     const actor = event.actor;
     rows.push({ kind: "mint", id, wallet: actor.address, name: actor.displayName || actor.username || actor.address,
-      avatar: actor.avatarImageUrl, at: event.at, open: () => navigation.navigate(ScreenNames.PostInfo, { tokenId: id }) });
+      avatar: actor.avatarImageUrl, at: event.at, cover: event.item.image, title: event.item.name, open: () => navigation.navigate(ScreenNames.PostInfo, { tokenId: id }) });
   }
   for (const event of events.data || []) {
     if (event.is_private || event.community_id || !event.event_number) continue;
     const wallet = event.creator_wallet_address;
     rows.push({ kind: "event", id: event.id, wallet, name: event.creator_username || wallet, avatar: event.creator_avatar,
-      at: event.starts_at, open: () => navigation.navigate(ScreenNames.Events, { eventNumber: String(event.event_number) }) });
+      at: event.starts_at, cover: event.cover_image_url, title: event.title, open: () => navigation.navigate(ScreenNames.Events, { eventNumber: String(event.event_number) }) });
   }
   const post = official.data?.find(p => p.minter?.toLowerCase() === RIFTN_ACCOUNT && p.tokenId != null && visible(p));
   if (post) rows.push({ kind: "post", id: String(post.tokenId), wallet: RIFTN_ACCOUNT, name: "Riftn",
     avatar: post.minterAvatarUrl || post.minterUser?.avatarImageUrl || post.creator?.avatarImageUrl,
-    at: post.createdAt, open: () => navigation.navigate(ScreenNames.PostResolver, { tokenId: String(post.tokenId) }) });
+    at: post.createdAt, cover: (post as { imageUrl?: string }).imageUrl || null, title: (post as { title?: string }).title || (post as { description?: string }).description || null, open: () => navigation.navigate(ScreenNames.PostResolver, { tokenId: String(post.tokenId) }) });
   return rankActivity(rows, Date.now());
 }

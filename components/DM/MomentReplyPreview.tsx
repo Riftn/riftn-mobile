@@ -45,7 +45,7 @@ export default function MomentReplyPreview({ id, shared = false, mention = false
     if (request.current !== token) return;
     request.current = null;
     if (!result.isSuccess || !result.data.author || !visible(result.data.item)) {
-      toastError(t('stories.originalUnavailable', { defaultValue: 'The original moment is no longer available.' }));
+      toastError(t('stories.originalUnavailable', { defaultValue: 'The original story is no longer available.' }));
       return;
     }
     const { author, item } = result.data;
@@ -59,11 +59,11 @@ export default function MomentReplyPreview({ id, shared = false, mention = false
       </View>
       <View className="flex-shrink">
         <Text className="text-xs text-theme-neutrals-400">{mention
-          ? t('stories.mentionedYou', { defaultValue: 'Mentioned you in their moment' })
-          : t('stories.watchOriginal', { defaultValue: 'Watch original moment' })}</Text>
+          ? t('stories.mentionedYou', { defaultValue: 'Mentioned you in their story' })
+          : t('stories.watchOriginal', { defaultValue: 'Watch original story' })}</Text>
         {current?.author && <Text numberOfLines={1} className="text-sm font-semibold text-theme-neutrals-100">{nameOf(current.author)}</Text>}
         {mention && query.isFetched && !current && (
-          <Text className="text-xs text-theme-neutrals-400">{t('stories.originalUnavailable', { defaultValue: 'The original moment is no longer available.' })}</Text>
+          <Text className="text-xs text-theme-neutrals-400">{t('stories.originalUnavailable', { defaultValue: 'The original story is no longer available.' })}</Text>
         )}
       </View>
       <Icon name="ChevronRight" size={14} color="#999" />
