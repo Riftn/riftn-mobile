@@ -338,6 +338,7 @@ export default function JackpotScreen() {
   const enter = useEnterJackpot();
   const clock = useCountdown(data?.drawAt, data?.offset ?? 0);
   const scrollRef = useRef<ScrollView>(null);
+  const scrollToConfirmation = useRef(false);
   const treeY = useRef(0);
   const winner = drawn ? data?.result?.winner : undefined;
   const tree = useJackpotTree(allPeople.data?.people ?? [], me, winner);
@@ -396,7 +397,11 @@ export default function JackpotScreen() {
     if (!user) return <KitButton label={tx("signIn")} onPress={() => requireAuth(() => undefined)} />;
     if (data.you?.reason === "KIDS") return <Text style={styles.body}>{tx("kids")}</Text>;
     if (data.you?.reason) return <Text style={styles.body}>{tx("notEligible")}</Text>;
-    return <KitButton label={tx("enter")} onPress={() => setConfirming(true)} gradient={["#C8323A", "#E0565B"]} />;
+    if (confirming) return null;
+    return <KitButton label={tx("enter")} onPress={() => {
+      scrollToConfirmation.current = true;
+      setConfirming(true);
+    }} gradient={["#C8323A", "#E0565B"]} />;
   };
 
   const winnerName = data?.result ? personName(data.result.winner) : undefined;
@@ -504,24 +509,30 @@ export default function JackpotScreen() {
           </View>
         </KeepDarkScope>
 
-        {confirming && data ? (
-          <PageSection title={tx("confirmTitle")}>
-            <Text className="text-theme-neutrals-300" style={styles.sectionBody}>{tx("confirmBody")}</Text>
-            <Text className="text-theme-neutrals-100" style={[styles.sectionBody, { fontWeight: "600", marginTop: 10 }]}>
-              {tx("yourBalance")}: {formatTokens(balance, lang)} <DhbCoin size={14} label="" />
-            </Text>
-            {!enough ? (
-              <Text className="text-theme-neutrals-100" style={[styles.sectionBody, { marginTop: 6 }]}>{tx("notEnough", { amount: `${entryText} ${tokensWord()}` })}</Text>
-            ) : null}
-            <View style={{ flexDirection: "row", gap: 8, marginTop: 14 }}>
-              <KitButton variant="quiet" label={tx("cancel")} onPress={() => setConfirming(false)} style={{ flex: 1 }} />
-              {enough ? (
-                <KitButton label={enter.isPending ? tx("entering") : tx("pay")} disabled={enter.isPending} onPress={doEnter} style={{ flex: 1 }} />
-              ) : (
-                <KitButton label={tx("getTokens")} onPress={() => navigation.navigate(ScreenNames.Dpay, { initialTab: "wallet" })} style={{ flex: 1 }} />
-              )}
-            </View>
-          </PageSection>
+        {confirming && open && data && !data.you?.entered ? (
+          <View onLayout={e => {
+            if (!scrollToConfirmation.current) return;
+            scrollToConfirmation.current = false;
+            scrollRef.current?.scrollTo({ y: Math.max(0, e.nativeEvent.layout.y - 12), animated: false });
+          }}>
+            <PageSection title={tx("confirmTitle")}>
+              <Text className="text-theme-neutrals-300" style={styles.sectionBody}>{tx("confirmBody")}</Text>
+              <Text className="text-theme-neutrals-100" style={[styles.sectionBody, { fontWeight: "600", marginTop: 10 }]}>
+                {tx("yourBalance")}: {formatTokens(balance, lang)} <DhbCoin size={14} label="" />
+              </Text>
+              {!enough ? (
+                <Text className="text-theme-neutrals-100" style={[styles.sectionBody, { marginTop: 6 }]}>{tx("notEnough", { amount: `${entryText} ${tokensWord()}` })}</Text>
+              ) : null}
+              <View style={{ flexDirection: "row", gap: 8, marginTop: 14 }}>
+                <KitButton variant="quiet" label={tx("cancel")} onPress={() => setConfirming(false)} style={{ flex: 1 }} />
+                {enough ? (
+                  <KitButton label={enter.isPending ? tx("entering") : tx("pay")} disabled={enter.isPending} onPress={doEnter} style={{ flex: 1 }} />
+                ) : (
+                  <KitButton label={tx("getTokens")} onPress={() => navigation.navigate(ScreenNames.Dpay, { initialTab: "wallet" })} style={{ flex: 1 }} />
+                )}
+              </View>
+            </PageSection>
+          </View>
         ) : null}
 
         {data?.nfts ? (
