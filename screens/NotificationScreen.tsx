@@ -62,7 +62,9 @@ import { supabase } from "../services/supabase";
 import { useUser, useAuthState, useAuthActions } from "../context/AuthContext";
 import { useGateToHome } from "../hooks/useGateToHome";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
+import { fractionOfferTarget } from "../libs/fraction-offer-target";
 import { ScreenNames } from "../navigation/ScreenNames";
+import { acceptedFollowRows, recordAcceptedFollow, useAcceptedFollows } from '../libs/accepted-follow-requests';
 import { localizedNotificationContent } from "../libs/notification-content";
 import { formatShortAgo } from "../libs/date.util";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
@@ -404,6 +406,8 @@ const SUPABASE_ROUTED_TYPES = new Set([
 
 const isNotificationClickable = (notification: NotificationItem): boolean => {
   const type = notification.type as NotificationType;
+
+  if (type === NotificationType.FRACTION_OFFER) return !!fractionOfferTarget(notification.tokenId);
 
   // Bounty rows carry job_number in customReferenceId, which is enough to open
   // the bounty — the uuid the detail screen wants is looked up on tap.
@@ -1699,6 +1703,11 @@ const NotificationScreen = () => {
 
     // Navigate based on notification type
     switch (type as string) {
+      case NotificationType.FRACTION_OFFER: {
+        const target = fractionOfferTarget(tokenId, notification);
+        if (target) leaveTo(ScreenNames.PostInfo, target);
+        break;
+      }
       case 'game_turn':
         leaveTo(notification.metadata?.game === 'streamwich' ? ScreenNames.StreamWich : ScreenNames.SillyCoin);
         break;
@@ -2057,18 +2066,19 @@ const NotificationScreen = () => {
     });
   }, []);
 
+  const accepted = useAcceptedFollows(walletAddress);
   const filteredNotifications = useMemo(() => {
     const visible = dismissedIds.size
       ? notifications.filter((n) => !dismissedIds.has(n._id))
       : notifications;
-    const deduped = hideDuplicateReplyMentions(visible);
+    const deduped = hideDuplicateReplyMentions(acceptedFollowRows(visible, accepted));
     const unique = searchQuery
       ? deduped.filter((n) => notificationMatches(n, searchQuery, localizedNotificationContent(n, t, i18n.language) ?? undefined))
       : deduped;
     if (selectedFilter === 'all') return byFeedGroup(unique);
     const allowedTypes = FILTER_TYPE_MAP[selectedFilter];
     return byFeedGroup(unique.filter((n) => allowedTypes.includes(n.type as NotificationType)));
-  }, [notifications, selectedFilter, dismissedIds, searchQuery, t, i18n.language]);
+  }, [notifications, selectedFilter, dismissedIds, accepted, searchQuery, t, i18n.language]);
 
   // Both badge sources — the tabs and the app icon — count what is still on
   // screen, so a cleared row stops being counted the moment it goes.
@@ -2532,31 +2542,40 @@ const NotificationScreen = () => {
     }
   }, [t]);
 
+  /** Per-row mark as read — the row's own button, not the header's mark-all. */
+  const handleMarkRead = useCallback((notification: NotificationItem) => {
+    if (notification.read) return;
+    setNotifications((prev) =>
+      prev.map((n) => (n._id === notification._id ? { ...n, read: true } : n))
+    );
+    setCountsSource((prev) =>
+      prev.map((n) => (n._id === notification._id ? { ...n, read: true } : n))
+    );
+    markCachedRead([notification._id]);
+    markAsReadAsync(notification._id);
+  }, [markAsReadAsync, markCachedRead]);
+
+  const accepting = useRef(new Set<string>());
   const handleAcceptFollowRequest = useCallback(async (notification: NotificationItem) => {
     const followId = notification.metadata?.followId;
-    if (!followId) {
-      log.warn("Missing followId in notification metadata");
-      return;
-    }
-    // Optimistic: remove from list
-    setNotifications((prev) => prev.filter((n) => n._id !== notification._id));
+    const wallet = walletAddressRef.current;
+    if (!wallet || !followId || accepting.current.has(followId)) return;
+    accepting.current.add(followId);
     try {
       await acceptFollowRequest(followId);
-      // Increment follower count
-      const currentCount = user?.followers || 0;
-      patchUser?.({ followers: currentCount + 1 });
+      recordAcceptedFollow(wallet, followId);
+      if (walletAddressRef.current !== wallet) return;
+      patchUser?.({ followers: (user?.followers || 0) + 1 });
+      handleMarkRead(notification);
     } catch (e) {
       log.error("acceptFollowRequest error", e);
-      // Revert
-      setNotifications((prev) => {
-        const exists = prev.some((n) => n._id === notification._id);
-        if (exists) return prev;
-        return [notification, ...prev];
-      });
+    } finally {
+      accepting.current.delete(followId);
     }
-  }, [patchUser, user?.followers]);
+  }, [patchUser, user?.followers, handleMarkRead]);
 
   const handleRejectFollowRequest = useCallback(async (notification: NotificationItem) => {
+    if (notification.metadata?.followId && accepting.current.has(notification.metadata.followId)) return;
     const followId = notification.metadata?.followId;
     if (!followId) {
       log.warn("Missing followId in notification metadata");
@@ -2576,19 +2595,6 @@ const NotificationScreen = () => {
       });
     }
   }, []);
-
-  /** Per-row mark as read — the row's own button, not the header's mark-all. */
-  const handleMarkRead = useCallback((notification: NotificationItem) => {
-    if (notification.read) return;
-    setNotifications((prev) =>
-      prev.map((n) => (n._id === notification._id ? { ...n, read: true } : n))
-    );
-    setCountsSource((prev) =>
-      prev.map((n) => (n._id === notification._id ? { ...n, read: true } : n))
-    );
-    markCachedRead([notification._id]);
-    markAsReadAsync(notification._id);
-  }, [markAsReadAsync, markCachedRead]);
 
   /**
    * A single-row dismissal is remembered locally and marked read on the server.

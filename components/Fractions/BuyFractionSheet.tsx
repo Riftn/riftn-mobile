@@ -16,7 +16,8 @@ import { DhbCoin } from "../common/DhbCoin";
 import SellerTrustBadge from "./SellerTrustBadge";
 import { FractionSheet, Note, Panel, PanelRow, PrimaryButton, QuantityPicker, sheetStyles } from "./SheetParts";
 import { fmt } from "./fractionFormat";
-import { useFractionPurchase, type FractionQuote } from "../../hooks/useFractionCheckout";
+import { useFractionPurchaseGuard } from "../../hooks/useFractionPurchaseGuard";
+import { useFractionPurchase } from "../../hooks/useFractionCheckout";
 import {
   TOTAL_FRACTIONS,
   useFractionWallet,
@@ -39,22 +40,22 @@ const BuyFractionSheet: React.FC<Props> = ({ listing, onClose, onSignIn, onMakeO
   const { t } = useTranslation();
   const wallet = useFractionWallet();
   const [quantity, setQuantity] = useState(1);
-  const [quote, setQuote] = useState<FractionQuote | null>(null);
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const { getQuote, buy, claim } = useFractionPurchase();
   const { data: sellerStats } = useSellerStats(listing?.seller_address);
   const { data: prices } = useTokenPrices();
   const dhbUsd = prices?.DHB ?? 0;
 
-  const available = listing ? listing.quantity - listing.filled_quantity : 0;
+  const { available, checking, quote, setQuote, canSubmit, submit } =
+    useFractionPurchaseGuard(listing, wallet, quantity);
+  const busy = checking || buy.isPending || claim.isPending;
   const isMine = !!wallet && wallet === listing?.seller_address.toLowerCase();
   // A price-0 listing is a giveaway: Claim, and the owner approves it.
   const free = Number(listing?.price_per_fraction) === 0;
 
   useEffect(() => {
     if (!listing) return;
-    setQuantity(Math.max(1, available));
-    setQuote(null);
+    setQuantity(Math.max(1, listing.quantity - listing.filled_quantity));
     setQuoteError(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listing?.id]);
@@ -88,21 +89,24 @@ const BuyFractionSheet: React.FC<Props> = ({ listing, onClose, onSignIn, onMakeO
     // getQuote is a fresh mutation object each render; keying on the inputs is
     // what stops this re-firing forever.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [listing?.id, quantity, available, wallet, isMine]);
+  }, [listing?.id, listing?.price_per_fraction, quantity, available, wallet, isMine]);
+
+  useEffect(() => {
+    if (available > 0 && quantity > available) setQuantity(available);
+  }, [available, quantity, setQuantity]);
 
   if (!listing) return null;
 
   const sharePct = (quantity / TOTAL_FRACTIONS) * 100;
   const total = quote?.dhbAmount ?? quantity * listing.price_per_fraction;
-  const busy = buy.isPending || claim.isPending;
 
   const handleBuy = async () => {
+    if (busy || isMine || !available) return;
     if (!wallet) return onSignIn();
-    if (!quote) return;
-    const result = free
-      ? await claim.mutateAsync({ listingId: listing.id, quantity }).catch(() => null)
-      : await buy.mutateAsync(quote).catch(() => null);
-    if (result) onClose();
+    const done = await submit(q => free
+      ? claim.mutateAsync({ listingId: listing.id, quantity })
+      : buy.mutateAsync(q)).catch(() => false);
+    if (done) onClose();
   };
 
   const label = busy
@@ -153,7 +157,7 @@ const BuyFractionSheet: React.FC<Props> = ({ listing, onClose, onSignIn, onMakeO
           setQuote(null);
           setQuantity(n);
         }}
-        disabled={isMine || busy}
+        disabled={isMine || busy || !available}
       />
 
       <Panel>
@@ -205,14 +209,14 @@ const BuyFractionSheet: React.FC<Props> = ({ listing, onClose, onSignIn, onMakeO
         icon={free ? "Gift" : "ShoppingCart"}
         onPress={handleBuy}
         loading={busy}
-        disabled={isMine || available === 0 || (!!wallet && (!quote || quote.paymentsFrozen))}
+        disabled={isMine || busy || !available || (!!wallet && !canSubmit)}
       />
       {!isMine && !free && (
         <PrimaryButton
           secondary
           icon="HandCoins"
           label={t("fractions.makeAnOfferAction")}
-          disabled={busy}
+          disabled={busy || !available}
           onPress={() => (wallet ? onMakeOffer(listing) : onSignIn())}
         />
       )}
