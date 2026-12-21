@@ -1771,6 +1771,8 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         }
       }
 
+      // Delivery can finish after a drag, a reply jump or a screen change.
+      const epoch = scrollEpoch.current;
       if (content) {
         // Text message — attach tipAmount so the queue pays tip on-chain
         // and includes tipTxHash in the sendMessage event
@@ -1789,7 +1791,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         if (!(await dispatchStandaloneTip())) return false;
       }
 
-      scrollToBottom();
+      if (epoch === scrollEpoch.current) scrollToBottom();
       setReplyTo.complete(replyTo, null);
       setTipAmount(0);
       return true;
@@ -1818,6 +1820,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
       }
       if (planBlocks("gif", tipAmount)) return false;
 
+      const epoch = scrollEpoch.current;
       const sentId = dmSendQueue.sendGif({
         conversationId: currentConvId || "temp",
         userId: userId || "me",
@@ -1830,7 +1833,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
       });
       if (!(await dmSendQueue.waitForDelivery(sentId))) return false;
 
-      scrollToBottom();
+      if (epoch === scrollEpoch.current) scrollToBottom();
       setReplyTo.complete(replyTo, null);
       setTipAmount(0);
       return true;
@@ -1846,6 +1849,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
       }
       if (planBlocks(attachment.type === "video" ? "video" : attachment.type === "audio" ? "audio" : "image", tipAmount)) return false;
 
+      const epoch = scrollEpoch.current;
       const sentId = dmSendQueue.sendMedia({
         conversationId: currentConvId || "temp",
         userId: userId || "me",
@@ -1869,7 +1873,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
       });
       if (!(await dmSendQueue.waitForDelivery(sentId))) return false;
 
-      scrollToBottom();
+      if (epoch === scrollEpoch.current) scrollToBottom();
       setReplyTo.complete(replyTo, null);
       setTipAmount(0);
       return true;
@@ -1885,6 +1889,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
       }
       if (planBlocks("image", tipAmount)) return false;
 
+      const epoch = scrollEpoch.current;
       const sentId = dmSendQueue.sendPhotos({
         conversationId: currentConvId || "temp",
         userId: userId || "me",
@@ -1896,7 +1901,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
       });
       // Retry belongs to the failed message in the thread.
       await dmSendQueue.waitForDelivery(sentId);
-      scrollToBottom();
+      if (epoch === scrollEpoch.current) scrollToBottom();
       setReplyTo.complete(replyTo, null);
       return true;
     },
