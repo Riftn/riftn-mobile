@@ -65,3 +65,38 @@ export function formatBehind(seconds: number): string {
 export function behindFromOffset(offset: number, baseline: number | null): number {
   return Math.max(0, offset - Math.max(0, Math.min(baseline ?? offset, offset)));
 }
+
+type SnapListener = (snap: TimeshiftSnap | null) => void;
+
+function startPoll(player: LiveTimeshift) {
+  const listeners = new Set<SnapListener>();
+  let current = player.snapshot();
+  const timer = setInterval(() => {
+    const next = player.snapshot();
+    if (current === next) return;
+    if (current && next && current.paused === next.paused &&
+      Math.round(current.behind) === Math.round(next.behind)) return;
+    current = next;
+    listeners.forEach(notify => notify(next));
+  }, 500);
+  return { listeners, timer, read: () => current };
+}
+
+const polls = new WeakMap<LiveTimeshift, ReturnType<typeof startPoll>>();
+
+/** One clock per player, owned by whichever controls are still mounted. */
+export function subscribeTimeshift(player: LiveTimeshift, listener: SnapListener) {
+  let poll = polls.get(player);
+  if (!poll) {
+    poll = startPoll(player);
+    polls.set(player, poll);
+  }
+  poll.listeners.add(listener);
+  listener(poll.read());
+  return () => {
+    if (poll.listeners.delete(listener) && !poll.listeners.size) {
+      clearInterval(poll.timer);
+      polls.delete(player);
+    }
+  };
+}

@@ -7,6 +7,7 @@ import React, { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import MaskedView from "@react-native-masked-view/masked-view";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from "react-native-reanimated";
+import SwipeToReply from "../Chat/SwipeToReply";
 import { View, Text, FlatList, Pressable, TouchableOpacity } from "react-native";
 import { ReactionArrivalScope, ReactionGlyph, RollingCount, useReactionHost } from "../ChatReactions/ReactionArrival";
 import { Image } from "expo-image";
@@ -95,6 +96,7 @@ interface LiveViewerChatProps {
    * and the moderators they appointed.
    */
   onHold?: (activity: ChatActivity, translate?: TranslateToggle, layout?: ChatHoldLayout) => void;
+  onReply?: (activity: ChatActivity) => void;
   activities: ChatActivity[];
   /** A line is held: the list must not scroll while it slides up under the finger. */
   holding?: boolean;
@@ -470,7 +472,7 @@ const FlightLand = memo(function FlightLand({ flight, children }: { flight: Flig
   );
 });
 
-const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, holding = false, myAddress, onShowReactors, highlightId = null, fillPanel, fade = true, overlayHeight = 220 }) => {
+const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onReply, holding = false, myAddress, onShowReactors, highlightId = null, fillPanel, fade = true, overlayHeight = 220 }) => {
   const listRef = useRef<FlatList<ChatActivity> | null>(null);
   const { showUserProfile } = useUserProfileSheet();
 
@@ -535,9 +537,12 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, hol
     ({ item }: { item: ChatActivity }) => {
       const mine = !!myAddress && String(item.user?.address || item.address || "").toLowerCase() === myAddress;
       const plain = <ChatBubble a={item} onUserPress={handleUserPress} onHold={onHold} onShowReactors={mine ? onShowReactors : undefined} me={myAddress} />;
-      const bubble = highlightId && item.id === highlightId
+      const highlighted = highlightId && item.id === highlightId
         ? <View style={{ backgroundColor: "rgba(255,213,74,0.22)", borderRadius: 10, borderLeftWidth: 3, borderLeftColor: "rgba(255,213,74,0.9)" }}>{plain}</View>
         : plain;
+      const bubble = onReply && item.status === StreamActivityType.MESSAGE && item.id && !item.optimistic
+        ? <SwipeToReply onReply={onReply} payload={item} enabled={!holding}>{highlighted}</SwipeToReply>
+        : highlighted;
       const key = keyExtractor(item);
       if (seen.current!.has(key)) return bubble;
       let flight = flights.current.get(key);
@@ -548,7 +553,7 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, hol
       if (flight) return <FlightLand flight={flight}>{bubble}</FlightLand>;
       return <LandIn glow={item.status === StreamActivityType.TIP}>{bubble}</LandIn>;
     },
-    [handleUserPress, onHold, keyExtractor, myAddress, onShowReactors, highlightId]
+    [handleUserPress, onHold, onReply, holding, keyExtractor, myAddress, onShowReactors, highlightId]
   );
 
   // Bring the linked line into view.

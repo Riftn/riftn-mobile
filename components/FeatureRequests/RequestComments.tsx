@@ -81,7 +81,7 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
   const openSignIn = useOpenSignIn();
   const { showUserProfile } = useUserProfileSheet();
   const { data, isLoading, isError, isFetching, refetch } = useFeatureRequestThread(featureId, isPrivate);
-  const { submit, edit, remove, react } = useFeatureThreadActions(featureId, { title: featureTitle, authorAddress });
+  const { submit, edit, remove, react } = useFeatureThreadActions(featureId, { title: featureTitle, authorAddress, isPrivate });
   // `react` and the mutation objects are new on every render. Handlers built
   // on them changed with every typed letter, so every comment row (memoised)
   // re-rendered per keystroke; these keep the handlers stable.

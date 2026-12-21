@@ -153,7 +153,7 @@ export default function MineView({ initialPart, onSignIn, onOpenPost, onOpenNft,
       seen.add(String(p.tokenId));
       out.push({
         key: `p:${p.chainId}:${p.tokenId}`,
-        name: p.title || t("fractions.postNumber", { id: p.tokenId }),
+        name: p.title?.trim() || t("fractions.postNumber", { id: p.tokenId }),
         image: p.imageUrl,
         postTokenId: String(p.tokenId),
         chainId: p.chainId,

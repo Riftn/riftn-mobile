@@ -99,8 +99,8 @@ const TradeRow: React.FC<{ trade: CardTrade; canAct: boolean }> = ({ trade, canA
           <Text style={styles.sub} numberOfLines={1}>{status}</Text>
           <Text style={styles.sub} numberOfLines={1}>
             {t("cards.giveGet", {
-              give: mineCard.title || t("fractions.postNumber", { id: mineCard.tokenId }),
-              get: theirCard.title || t("fractions.postNumber", { id: theirCard.tokenId }),
+              give: mineCard.title?.trim() || t("fractions.postNumber", { id: mineCard.tokenId }),
+              get: theirCard.title?.trim() || t("fractions.postNumber", { id: theirCard.tokenId }),
               defaultValue: "{{give}} for {{get}}",
             })}
           </Text>

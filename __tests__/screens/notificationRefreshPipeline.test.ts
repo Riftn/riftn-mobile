@@ -201,3 +201,21 @@ it('reconciles an API page again when custom rows land after mark all', async ()
     expect(update).toHaveBeenLastCalledWith([incoming, { ...old, read: true }]);
   }
 });
+
+it('refreshes All when a mounted notification drawer regains focus', () => {
+  const start = source.indexOf('  useFocusEffect(', source.indexOf('  const hasFetchedRef ='));
+  const focus = source.slice(start, source.indexOf('  const isFirstFilterRender', start));
+  let selected = 'likes';
+  const refresh = jest.fn(() => selected);
+  const onFocus = runInNewContext(focus, {
+    useCallback: (fn: unknown) => fn, useFocusEffect: (fn: unknown) => fn,
+    hasFetchedRef: { current: true }, fetchNotificationsRef: { current: refresh },
+    setSelectedFilter: (filter: string) => { selected = filter; },
+  });
+  const blur = onFocus();
+  expect(refresh).toHaveLastReturnedWith('likes');
+  blur();
+  expect(refresh).toHaveBeenCalledTimes(1);
+  onFocus();
+  expect(refresh).toHaveLastReturnedWith('all');
+});

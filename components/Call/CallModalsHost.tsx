@@ -1,4 +1,6 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
+import { AccessibilityInfo } from "react-native";
+import { useTranslation } from "react-i18next";
 import { useNavigation, type NavigationProp } from "@react-navigation/native";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import type { RootStackParamList } from "../../navigation/types";
@@ -29,7 +31,17 @@ function DirectCallScreen() {
 }
 
 export default function CallModalsHost() {
-  const { currentCall, callSummary } = useCall();
+  const { currentCall, callSummary, isCallActive, isReconnecting } = useCall();
+  const { t } = useTranslation();
+  // Announce once across stage changes, without reading the ticking clock.
+  const wasReconnecting = useRef(false);
+  useEffect(() => {
+    if (isCallActive && isReconnecting !== wasReconnecting.current) {
+      AccessibilityInfo.announceForAccessibility(t(isReconnecting ? "calls.reconnecting" : "calls.connected"));
+    }
+    wasReconnecting.current = isCallActive && isReconnecting;
+  }, [isCallActive, isReconnecting, t]);
+
   if (!currentCall) {
     if (!callSummary) return null;
     const Ended = require('./CallEndedScreen').default;

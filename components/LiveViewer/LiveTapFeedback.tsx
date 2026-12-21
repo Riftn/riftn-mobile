@@ -1,7 +1,7 @@
 /**
  * What a tap on a live picture shows, now that it has no pause or skip
  * buttons: a bare Play mark while paused, and a soft "-10s" / "+10s" count on
- * the side a double tap jumped. The live mark polls the player itself, so the
+ * the side a double tap jumped. The live mark shares the timeline poll, so the
  * viewer screen never re-renders for it.
  */
 import React, { memo, useEffect, useRef } from "react";

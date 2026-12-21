@@ -1,3 +1,4 @@
+import { notifyBuildMentions } from '../libs/build-mentions';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Feature Requests data layer
@@ -770,6 +771,20 @@ export function useSubmitFeatureRequest() {
           );
         } catch (thrown) {
           result = { data: null, error: thrown };
+        }
+        const saved = result.data as { id?: string } | null;
+        if (!result.error && saved?.id) {
+          // A duplicate or a recovered network response isn't a new submission.
+          void notifyBuildMentions({
+            featureRequestId: saved.id,
+            isPrivate,
+            featureTitle: row.title,
+            // The default heading is the first 100 characters and can cut a handle in half.
+            content: row.description.startsWith(row.title) ? row.description : row.title + '\n' + row.description,
+            actorAddress: row.author_wallet_address,
+            actorUsername: row.author_username,
+            actorAvatar: row.author_avatar,
+          });
         }
         if (result.error && isNetworkFailure(result.error)) {
           const landed = await findLandedRequest(addr, row.title, row.description);

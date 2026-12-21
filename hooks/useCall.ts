@@ -203,7 +203,9 @@ export function useCall(): UseCallReturn {
   const [isMinimized, setMinimized] = useState(false);
   const [callSummary, setCallSummary] = useState<CallSummary | null>(null);
   const [peerReached, setPeerReached] = useState(false);
-  const [isReconnecting, setIsReconnecting] = useState(false);
+  const [localReconnecting, setLocalReconnecting] = useState(false);
+  const [peerReconnecting, setPeerReconnecting] = useState(false);
+  const isReconnecting = localReconnecting || peerReconnecting;
   /** The engine is in the channel, so the caller's waiting tone can play through it. */
   const [channelJoined, setChannelJoined] = useState(false);
   /** Call credentials asked for while the phone rings, so answering skips that round trip. */
@@ -330,7 +332,7 @@ export function useCall(): UseCallReturn {
     setPeerScreenUid(null); setPeerScreenOn(false); setGroupScreen(null);
     setIsIncoming(false); setIsConnecting(false); setMinimized(false);
     setIsCameraOff(true);
-    setPeerReached(false); setIsReconnecting(false); setChannelJoined(false);
+    setPeerReached(false); setLocalReconnecting(false); setPeerReconnecting(false); setChannelJoined(false);
     tokenPrefetchRef.current = null;
     setGroupParticipants([]); setSelfSpeaking(false); setGroupCamerasFull(false);
     camerasFullRef.current = false; startCameraOffRef.current = false; camOnRef.current = false; groupPresenceRef.current = null;
@@ -689,7 +691,7 @@ export function useCall(): UseCallReturn {
             return;
           }
           // Back after a network drop: the call carries on.
-          if (media?.peerLostTimer) { clearTimeout(media.peerLostTimer); media.peerLostTimer = null; setIsReconnecting(false); }
+          if (media?.peerLostTimer) { clearTimeout(media.peerLostTimer); media.peerLostTimer = null; setPeerReconnecting(false); }
           setRemoteUid(uid);
           markLive();
         },
@@ -722,7 +724,7 @@ export function useCall(): UseCallReturn {
           // Dropped (1) is their network, not a hang-up: give them time to come
           // back before ending. A hang-up also arrives as an "ended" ping.
           if (Number(reason) === 1 && media && !media.closed && startedAtRef.current != null) {
-            setIsReconnecting(true);
+            setPeerReconnecting(true);
             if (media.peerLostTimer) clearTimeout(media.peerLostTimer);
             const owned = media;
             owned.peerLostTimer = setTimeout(() => {
@@ -792,7 +794,7 @@ export function useCall(): UseCallReturn {
       handler.onConnectionStateChanged = (_connection, state) => {
         if (!current() || !media || media.closed) return;
         const code = Number(state);
-        setIsReconnecting(code === 4);
+        if (code === 4 || code === 3) setLocalReconnecting(code === 4);
         if (code === 5) { log.warn("Call connection failed"); void endCall(); }
       };
       media = { engine, handler, closed: false, remotes: new Map(), releasePresence: null, cameraPublished: call.call_type === "video" };
@@ -973,6 +975,7 @@ export function useCall(): UseCallReturn {
     publishCall(null);
     dismissCallSummary();
     joiningRef.current = false;
+    setLocalReconnecting(false); setPeerReconnecting(false);
     startedAtRef.current = null;
     setCallStartedAt(null); setRemoteUid(null); setIsCallActive(false);
     setPeerScreenUid(null); setPeerScreenOn(false); setGroupScreen(null);
