@@ -1,3 +1,4 @@
+import { useHomePostFilter } from "../../hooks/useHomePostFilter";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Image } from "expo-image";
@@ -223,10 +224,11 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
   });
 
   // Offset paging repeats rows across the page boundary; keep the first copy.
-  const items = useMemo<UnifiedFeedItem[]>(
-    () => flattenFeedPages<UnifiedFeedItem>(data?.pages ?? [], () => false),
-    [data],
-  );
+  const publicPost = useHomePostFilter();
+  const items = useMemo(() => {
+    const rows = flattenFeedPages<UnifiedFeedItem>(data?.pages ?? [], () => false);
+    return mergedParams.followingOnly ? rows : rows.filter(publicPost);
+  }, [data, mergedParams.followingOnly, publicPost]);
 
   // Cards whose media can't load report themselves here so we drop them from the
   // grid — a broken/missing upload shouldn't render as a dead grey cell.

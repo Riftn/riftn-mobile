@@ -5,7 +5,7 @@ jest.mock("../../libs/dao-treasury", () => ({
 jest.mock("../../config/web3.constants", () => ({ STREAM_COLLECTION_CONTRACT_ADDRESSES: { 8453: "0xcontract" } }));
 
 import { rpc } from "../../libs/dao-treasury";
-import { fractionOwnership } from "../../libs/fractionOwnership";
+import { compareFractionOwners, fractionDistribution, fractionOwnership } from "../../libs/fractionOwnership";
 import { getTokenHolders } from "../../libs/token-holders";
 
 const word = (n: bigint | number) => BigInt(n).toString(16).padStart(64, "0");
@@ -115,4 +115,31 @@ describe("fractionOwnership", () => {
     expect(ownership(1000, 505, 495).holders.map(h => h.percentage)).toEqual([50.5, 49.5]);
     expect(ownership(6, 1, 1, 1, 1, 1, 1).holders.reduce((sum, h) => sum + h.percentage, 0)).toBeCloseTo(100);
   });
+});
+
+it("orders owners by balance, then displayed name and finally address", () => {
+  const owners = [
+    { address: "b", balance: 2, name: "Zoe" },
+    { address: "d", balance: 2, name: "amy" },
+    { address: "a", balance: 1, name: "Abe" },
+    { address: "c", balance: 2, name: "amy" },
+    { address: "e", balance: 3, name: "Zoe" },
+  ];
+  expect(owners.sort(compareFractionOwners).map(row => row.address)).toEqual(["e", "c", "d", "b", "a"]);
+});
+
+it("leaves unreported supply visible and uses the same order for segments and owners", () => {
+  const { holders } = fractionOwnership([
+    { address: "b", balance: 100 },
+    { address: "c", balance: 500 },
+    { address: "a", balance: 100 },
+  ], 1000);
+  const owners = holders.map(h => ({ ...h, name: h.address }));
+  const rows = fractionDistribution(owners, 1000);
+  expect(rows.map(r => [r.address, r.width, r.percentage])).toEqual([
+    ["c", "50%", 50], ["a", "10%", 10], ["b", "10%", 10],
+  ]);
+  expect(new Set(rows.map(r => r.color)).size).toBe(3);
+  expect(owners[0].address).toBe("b");
+  expect(fractionDistribution([], 1000)).toEqual([]);
 });

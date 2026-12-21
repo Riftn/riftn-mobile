@@ -130,7 +130,6 @@ function RangeSummary({ daily, postedAt, range, custom, onCustom, part }: {
     </View>
   ) : null;
   if (part === "earnings") {
-    if (!DIGITAL_PURCHASES_ENABLED) return null;
     return (
       <StatsCard title={title} aside={t("postStats.rangeTotals")}>
         {picker}
@@ -251,7 +250,13 @@ function HowCounted({ opens = false }: { opens?: boolean }) {
   );
 }
 
-export default function PostStatsSection({ tokenId, views, post, part = "all", range = "30" }: {
+// Post data is cached by token. A placeholder or a previous viewer's
+// isOwner flag alone must never unlock the iOS earnings breakdown.
+export function canReadCreatorEarnings(viewer: string, minter: string, isPlaceholder: boolean) {
+  return !isPlaceholder && !!viewer && viewer.toLowerCase() === minter.toLowerCase();
+}
+
+export default function PostStatsSection({ tokenId, views, post, part = "all", range = "30", canReadEarnings = DIGITAL_PURCHASES_ENABLED }: {
   tokenId: string | number;
   /** Title and picture for the Overview's post preview. */
   post?: { title?: string | null; imageUrl?: string | null };
@@ -259,6 +264,8 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
   views?: number;
   /** Which Post Info tab this is drawn on; "all" stacks every card. */
   part?: StatsPart;
+  /** Read-only access to the creator's Earnings tab, independent of checkout. */
+  canReadEarnings?: boolean;
   /** Date range for the per-day numbers. */
   range?: StatsRange;
 }) {
@@ -269,6 +276,7 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
   const best = useQuery({ queryKey: ["post-stats-best-times"], queryFn: getBestTimes, staleTime: 10 * 60_000, retry: false, enabled: part === "all" || part === "audience" });
   const show = (...parts: StatsPart[]) => part === "all" || parts.includes(part);
 
+  if (part === "earnings" && !canReadEarnings) return null;
   if (isLoading) return <ActivityIndicator color="#8B8D90" style={{ paddingVertical: 24 }} />;
   if (isError || !data) return null;
 
@@ -301,7 +309,7 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
       {part === "overview" ? <AtAGlance data={data} views={views} post={post} /> : null}
 
       {part === "earnings" && data.earnings ? (
-        DIGITAL_PURCHASES_ENABLED ? <EarningsDashboard earnings={data.earnings} range={rangeForDays(range)} people={reach.people} /> : null
+        <EarningsDashboard earnings={data.earnings} range={rangeForDays(range)} people={reach.people} />
       ) : data.daily && (part === "overview" || part === "earnings") ? (
         <RangeSummary
           daily={data.daily}

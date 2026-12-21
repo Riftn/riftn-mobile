@@ -258,6 +258,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           <KitButton variant="quiet" label={t('wallet.copyAddress')} onPress={() => { copyToClipboard(peerAddress); toastSuccess(t('wallet.addressCopied')); }} />
         </View>
         <Text style={s.muted}>{t('wallet.peer.transfer', { defaultValue: 'If Peer pays a different wallet you control, send the USDC from there to this address on Base. Verify the full address before sending. Buying USDC does not buy Riftn tokens.' })}</Text>
+        <Text style={s.muted}>{t('wallet.peerCardEligibility', { defaultValue: 'Check each Peer offer to see whether you can pay by debit or credit card.' })}</Text>
         <View style={s.actions}>
           {PEER_METHODS.map(([name, path]) => (
             <View key={path} style={{ flexBasis: '46%', flexGrow: 1 }}>

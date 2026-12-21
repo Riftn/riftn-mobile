@@ -4,7 +4,7 @@ describe("inline video picture", () => {
   it.each([390, 767])("fills the phone card during loading and playback at %i", width => {
     for (const aspect of [undefined, 9 / 16, 2]) {
       expect(feedVideoFit(width, false, aspect, 360, 440)).toBe("cover");
-      expect(feedVideoFit(width, true, aspect, 360, 440, true)).toBe("cover");
+      expect(feedVideoFit(width, true, aspect, 360, 440, true)).toBe(aspect === 2 ? "contain" : "cover");
       expect(feedVideoFit(width, true, aspect, 360, 440)).toBe("contain");
     }
   });
@@ -51,13 +51,31 @@ describe("inline post lower edge", () => {
     for (const aspect of [9 / 16, 16 / 9, 2.4]) {
       const idle = feedVideoHeights(width, aspect, 440, strip, false);
       const playing = feedVideoHeights(width, aspect, 440, strip, true);
-      expect(idle.frameHeight).toBe(playing.frameHeight);
+      expect(idle.frameHeight).toBe(aspect < 1 ? playing.frameHeight : Math.min(width / aspect, 440));
       expect(idle.pictureHeight).toBe(idle.frameHeight);
       expect(idle.pictureBottom).toBe(0);
       expect(playing.pictureHeight).toBeCloseTo(Math.min(width / aspect, 440 - strip));
       expect(playing.pictureBottom).toBe(strip);
-      const box = feedVideoBox(aspect, width, playing.pictureHeight, "cover")!;
+      const fit = feedVideoFit(390, true, aspect, width, playing.pictureHeight, true);
+      const box = feedVideoBox(aspect, width, playing.pictureHeight, fit)!;
       expect(box.top + box.height).toBeGreaterThanOrEqual(playing.pictureHeight - 0.001);
+    }
+  });
+
+  it.each([[348, 47], [318, 79]])("keeps every edge of a square or wide clip at %i points", (width, strip) => {
+    for (const aspect of [1, 4 / 3, 16 / 9, 2.4]) {
+      for (const cap of [440, 220]) {
+        for (const visible of [false, true]) {
+          const { pictureHeight, pictureBottom, frameHeight } = feedVideoHeights(width, aspect, cap, strip, visible);
+          const fit = feedVideoFit(390, true, aspect, width, pictureHeight, true);
+          const box = feedVideoBox(aspect, width, pictureHeight, fit)!;
+          expect(box.left).toBeGreaterThanOrEqual(-0.001);
+          expect(box.top).toBeCloseTo(0);
+          expect(box.height).toBeCloseTo(frameHeight - pictureBottom);
+          expect(pictureBottom).toBe(visible ? strip : 0);
+          expect(frameHeight).toBeLessThanOrEqual(cap);
+        }
+      }
     }
   });
 

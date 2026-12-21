@@ -166,6 +166,7 @@
     "publicOnly": "External streams must be public and start immediately. Turn off scheduling and access restrictions."
   },
   "tokenStore": {
+    "cardEligibility": "Check your store’s payment settings to see if your debit or credit card is accepted.",
     "configError": "Couldn’t check Token availability.",
     "title": "Buy Tokens",
     "balance": "Balance: {{amount}}",
@@ -3956,6 +3957,7 @@
     "tryAgain": "Try Again"
   },
   "wallet": {
+    "peerCardEligibility": "Check each Peer offer to see whether you can pay by debit or credit card.",
     "peer": {
       "error": "Could not open Peer. Try again.",
       "title": "Buy USDC with Peer",
@@ -8786,6 +8788,9 @@
     }
   },
   "earnings": {
+    "grossBySource": "Gross earnings by source",
+    "paymentsBySource": "Payments by source",
+    "unavailable": "Unavailable",
     "filter24h": "24h",
     "filter7d": "7d",
     "filter30d": "30d",
@@ -15044,6 +15049,12 @@
     "watchlist": "Watchlist"
   },
   "fractions": {
+    "noticeExpired": "This offer expired.",
+    "noticeFailed": "Could not verify the offer. Try again later.",
+    "noticeUnavailable": "The original offer is no longer available.",
+    "noticeUnknown": "This notification does not identify a specific offer. Only current offers are shown.",
+    "noticeWithdrawn": "This offer was withdrawn.",
+    "notifiedOffer": "Offer from notification",
     "feed": {
       "tipped": "tipped",
       "sentTokens": "sent tokens to",

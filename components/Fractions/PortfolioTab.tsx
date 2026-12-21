@@ -23,6 +23,7 @@ import { useNavigation } from "@react-navigation/native";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import FractionPositionGrid from "./FractionPositionGrid";
 import { toastError, toastSuccess } from "../../libs/toast";
+import { hasDeletedPosition } from "../../libs/fractionPostStatus";
 import { useFractionPortfolio, livePositions, readFractionBalance, type PortfolioPosition } from "../../hooks/useFractionPortfolio";
 import { useOfferResponse } from "../../hooks/useFractionCheckout";
 import {
@@ -135,7 +136,7 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
   const wallet = useFractionWallet();
-  const portfolio = useFractionPortfolio(wallet);
+  const portfolio = useFractionPortfolio(wallet, { refreshOnMount: part === "owned" });
   const listings = useMyListings(wallet);
   const offers = useMyOffers(wallet);
   const openTrades = useOpenTrades(wallet);
@@ -158,6 +159,9 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
   // portfolio leaves them out entirely.
   const allPositions = portfolio.data || [];
   const positions = livePositions(allPositions);
+  const receivedOffers = (offers.data?.received ?? []).filter(
+    (o) => !closeDeadOffers.has(o.id) && !hasDeletedPosition(allPositions, o),
+  );
   const totalHeld = positions.reduce((sum, p) => sum + p.balance, 0);
   const showOwned = part !== "listed";
   const showListed = part !== "owned";
@@ -308,10 +312,10 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
         </PageSection>
       )}
 
-      {showOwned && !!offers.data?.received.filter((o) => !closeDeadOffers.has(o.id)).length && (
+      {showOwned && !!receivedOffers.length && (
         <PageSection title={t("fractions.offersForYourFractions")}>
           <View style={styles.section}>
-          {offers.data.received.filter((o) => !closeDeadOffers.has(o.id)).map((o) => (
+          {receivedOffers.map((o) => (
             <OrderRow
               key={o.id}
               title={t("fractions.postNumber", { id: o.token_id })}

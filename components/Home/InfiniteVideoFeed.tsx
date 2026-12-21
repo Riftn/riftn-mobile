@@ -1,3 +1,4 @@
+import { useHomePostFilter } from "../../hooks/useHomePostFilter";
 import { spaceHomeAuthors } from "./spaceHomeAuthors";
 import { MenuViewport } from "../Chat/MenuViewport";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
@@ -746,7 +747,12 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [tombstonesReady, deletedVersion, dislikedVersion],
   );
-  const rawItems = useMemo(() => readPages(data?.pages ?? []), [readPages, data?.pages]);
+  const publicPost = useHomePostFilter();
+  const cachedItems = useMemo(() => readPages(data?.pages ?? []), [readPages, data?.pages]);
+  const rawItems = useMemo(
+    () => params?.followingOnly ? cachedItems : cachedItems.filter(publicPost),
+    [cachedItems, params?.followingOnly, publicPost],
+  );
 
   // Warm link previews for the visible feed after the current interaction.
   // Cached pager tabs can retain rows without fetching their optional previews.
@@ -810,6 +816,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
       // first choice and /live is the fallback for a row that lacks one.
       const stream = (item as any).stream ?? streamRow;
       if (stream) {
+        if (!params?.followingOnly && !publicPost(stream)) continue;
         // Hide a stream that never aired, not one that has ended. /live lists
         // only LIVE/PAUSED/SCHEDULED/OFFLINE, so keying the strand rule on
         // "absent from /live" dropped every finished broadcast: a stream that
@@ -838,7 +845,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
       }
     }
     return out;
-  }, [watchedFiltered, liveStreams]);
+  }, [watchedFiltered, liveStreams, params?.followingOnly, publicPost]);
 
   // Tiered home-feed visibility, matching web's HomeFeed. Posting is unlimited,
   // profiles show everything, and followers keep seeing all of it — but the
@@ -904,13 +911,13 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
       queuedBoostQueries
         .map((q, i) => {
           const post = (q.data as any)?.result;
-          return post
+          return post && publicPost(post)
             ? ({ ...post, __boosted: true, __listKey: `boost-${queuedBoostIds[i]}` } as FeedItem)
             : null;
         })
         .filter(Boolean) as FeedItem[],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [queuedSignature, queuedBoostIds],
+    [queuedSignature, queuedBoostIds, publicPost],
   );
 
   // `showBoostSlot` gates the READ as well as the render. All three feed types
@@ -935,7 +942,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // which re-rendered the boosted card each time.
   const boostedRow = useMemo<FeedItem | null>(() => {
     const post = (boostedPost as any)?.result;
-    if (!boostedTokenId || !post) return null;
+    if (!boostedTokenId || !post || !publicPost(post)) return null;
     return {
       ...post,
       // Read by FeedCard to draw the "Boosted" label. Paid placement at the
@@ -945,7 +952,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
       __boosted: true,
       __listKey: `boost-${boostedTokenId}-${boostSlot?.bookingId ?? ""}`,
     } as FeedItem;
-  }, [boostedTokenId, boostedPost, boostSlot?.bookingId]);
+  }, [boostedTokenId, boostedPost, boostSlot?.bookingId, publicPost]);
 
   const rankedItems = useMemo<FeedItem[]>(() => {
     // Nothing to prepend, so leave the list exactly as it was. Filtering the
@@ -1166,7 +1173,12 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   const error = queryError ? (queryError as Error).message || t("copy.3d2301d732a7", { defaultValue: "Failed to load" }) : null;
 
   // The rows the list is handed (see rowsForList).
+  // An inactive pager can retain a previous account's grid or Following rows.
+  const visibility = params?.followingOnly ? null : publicPost;
+  const previousVisibility = useRef(visibility);
+  if (previousVisibility.current !== visibility) listRowsRef.current = NO_ROWS;
   const rows = rowsForList(listRowsRef.current, listData, active, laidOut);
+  previousVisibility.current = visibility;
   listRowsRef.current = rows;
   // Mirrors the early returns below: the skeleton and the error screen
   // unmount the list, and the next one may mount off screen.
