@@ -1,7 +1,8 @@
 import React from "react";
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
+import { inlineChannelStats } from "../../libs/immersiveLayout";
 import ProfileReveal from "./ProfileReveal";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { formatCount } from "../../libs/format-count";
@@ -25,6 +26,8 @@ type Props = {
 export default function MediaProfileSummary(props: Props) {
   const { t } = useTranslation();
   const { scroller, avatar, identity, actions, bio, following, followers, likes, expanded, toggle } = props;
+  const { width, fontScale } = useWindowDimensions();
+  const wide = inlineChannelStats(width, fontScale);
   const pins = React.useContext(ProfilePins);
   const reduced = useReducedMotion();
   // Only a collapsed profile needs clearance for the floating header buttons.
@@ -72,8 +75,11 @@ export default function MediaProfileSummary(props: Props) {
         </>
       ) : (
         <>
-          <View style={styles.channel}>{avatar}<View style={styles.info}>{identity}</View></View>
-          {counts}
+          <View style={styles.channel}>
+            {avatar}
+            <View style={styles.info}>{identity}{wide && counts}</View>
+          </View>
+          {!wide && counts}
           {actions}
           {bio}
           {more}

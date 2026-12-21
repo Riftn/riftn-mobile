@@ -14,7 +14,7 @@ it("lets Home take a post while it is the host, and falls back to navigation oth
   expect(host).toHaveBeenCalledWith("12", undefined);
 });
 
-it("opens text, image and audio posts in place on Home and keeps video on its own page, as a bento", () => {
+it("keeps non-video posts on Home and gives Immersive watch pages their own navigation", () => {
   const card = read("components/Home/FeedCard.tsx");
   expect(card).toContain("if (!isVideo && openPostInFeedHost(tokenId)) return;");
   const home = read("screens/HomeScreen.tsx");
@@ -23,11 +23,13 @@ it("opens text, image and audio posts in place on Home and keeps video on its ow
   expect(home).toContain("useSwipeBackAction(closeFeedPost, !!feedPost && !feedProfileVisible);");
   expect(home).toContain("entering={FadeInUp.duration(220)");
   const detail = read("screens/FeedDetailScreen.tsx");
-  // Every post opens as its feed bento, video too, at the feed's first-card spot.
-  expect(detail).toContain("{item && stage ? (");
+  expect(detail).toContain("const watchPage = island && stage && !embedded && !!item &&");
+  expect(detail).toContain("opensWatchPage(themeName, resolveContentType(item), storedVideoAspect(item.videoInfo))");
+  expect(detail).toContain("{item && watchPage ? (");
+  expect(detail).toContain("onBack={watchBack}");
+  expect(detail).toContain(") : item && stage ? (");
   expect(detail).toContain("paddingHorizontal: FEED_SIDE, paddingTop: FEED_TOP");
-  // Every post page keeps the logo bar and pill, video too: no floating back icon.
-  expect(detail).toContain("{embedded ? null : <PostFeedNav");
+  expect(detail).toContain("{embedded || watchPage ? null : <PostFeedNav");
   expect(detail).not.toContain("<PostStageBackIcon");
 });
 

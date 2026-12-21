@@ -182,7 +182,9 @@ function formatDuration(totalSeconds: number): string {
 const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, isVisible = false, onPress, onUnavailable, width, frame }) => {
   const tokenId = item.tokenId ?? item.id;
   const mediaKey = String(tokenId);
-  const { isMinimal } = useAppTheme();
+  const { isMinimal, theme, skin } = useAppTheme();
+  const immersive = theme === "immersive" && !skin;
+  const label = immersive && styles.mediaLabel;
   const gridSize = useShortsCardSize();
   const CARD_WIDTH = frame?.width ?? width ?? gridSize.width;
   const CARD_HEIGHT = frame?.height ?? (width ? width * (16 / 9) : gridSize.height);
@@ -272,7 +274,7 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
       {width != null && (
         <View style={styles.topInfo} pointerEvents="none">
           <Avatar uri={avatarUri} size={20} name={displayName} />
-          <Text style={[styles.username, { flexShrink: 1 }]} numberOfLines={1}>{displayName}</Text>
+          <Text style={[styles.username, label, { flexShrink: 1 }]} numberOfLines={1}>{displayName}</Text>
           {badgeImage ? (
             <BadgeArtwork source={badgeImage} style={getBadgeHoverOpticalStyle(badgeImage, 10, 0, 11)} contentFit="contain" />
           ) : null}
@@ -281,9 +283,9 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
 
       {wide ? (
         <>
-          <View style={[styles.bottomInfo, { right: 48 }]} pointerEvents="none">
+          <View style={[styles.bottomInfo, { right: immersive ? 68 : 48 }]} pointerEvents="none">
             {frame?.hero && !!item.name && (
-              <Text style={styles.wideTitle} numberOfLines={1}>{item.name}</Text>
+              <Text style={[styles.wideTitle, immersive && { fontSize: 14, lineHeight: 18 }]} numberOfLines={1}>{item.name}</Text>
             )}
             {/* The creator, as on the tall tiles beside it. */}
             <View style={styles.metadataRow}>
@@ -293,17 +295,17 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
                 contentFit="cover"
               />
               <View style={styles.creatorInfo}>
-                {!!username && <Text style={styles.username} numberOfLines={1}>@{username}</Text>}
+                {!!username && <Text style={[styles.username, label]} numberOfLines={1}>@{username}</Text>}
                 <View style={styles.stat}>
-                  <Icon name="Eye" size={9} strokeWidth={1.6} color="#EDEDED" />
-                  <Text style={styles.statText} numberOfLines={1}>{formatCompactNumber(views)}</Text>
+                  <Icon name="Eye" size={immersive ? 11 : 9} strokeWidth={1.6} color="#EDEDED" />
+                  <Text style={[styles.statText, label]} numberOfLines={1}>{formatCompactNumber(views)}</Text>
                 </View>
               </View>
             </View>
           </View>
           {(item.videoDuration ?? 0) > 0 && (
             <View style={styles.durationChip} pointerEvents="none">
-              <Text style={styles.durationText}>{formatDuration(item.videoDuration ?? 0)}</Text>
+              <Text style={[styles.durationText, label]}>{formatDuration(item.videoDuration ?? 0)}</Text>
             </View>
           )}
         </>
@@ -320,15 +322,15 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
           />
           )}
           <View style={styles.creatorInfo}>
-            {width == null && <Text style={styles.username}>@{username}</Text>}
+            {width == null && <Text style={[styles.username, label]}>@{username}</Text>}
             <View style={styles.statsRow}>
               <View style={styles.stat}>
-                <Icon name="Eye" size={9} strokeWidth={1.6} color="#EDEDED" />
-                <Text style={styles.statText}>{formatCompactNumber(views)}</Text>
+                <Icon name="Eye" size={immersive ? 11 : 9} strokeWidth={1.6} color="#EDEDED" />
+                <Text style={[styles.statText, label]}>{formatCompactNumber(views)}</Text>
               </View>
               <View style={styles.stat}>
-                <PostLikeIcon size={9} strokeWidth={1.6} color="#EDEDED" />
-                <Text style={styles.statText}>{formatCompactNumber(likes)}</Text>
+                <PostLikeIcon size={immersive ? 11 : 9} strokeWidth={1.6} color="#EDEDED" />
+                <Text style={[styles.statText, label]}>{formatCompactNumber(likes)}</Text>
               </View>
             </View>
           </View>
@@ -416,6 +418,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     rowGap: 4,
   },
+  mediaLabel: { fontSize: 12, lineHeight: 15, textShadowColor: "#000", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
   username: {
     color: "#FFFFFF",
     fontSize: 10,

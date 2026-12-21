@@ -1,3 +1,4 @@
+import { useAppTheme } from "../../context/ThemeContext";
 import SkeletonBlock from '../Feed/SkeletonBlock';
 import { glowLine } from "../ui/glow";
 /**
@@ -78,6 +79,8 @@ function ChartShelf<S extends string>({
   searchingMore?: boolean;
 }) {
   const { t } = useTranslation();
+  const { theme } = useAppTheme();
+  const searchLabel = t("common.search", { defaultValue: "Search" });
   const searchField = useSearchFieldMaterial();
   const scrollGuard = useHorizontalScrollGuard();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -146,7 +149,7 @@ function ChartShelf<S extends string>({
             onChangeText={onSearchChange}
             onFocus={searchField.onFocus}
             onBlur={searchField.onBlur}
-            placeholder={t("common.search", { defaultValue: "Search" })}
+            placeholder={theme === "immersive" ? `${searchLabel} · ${title}` : searchLabel}
             placeholderTextColor="rgba(255,255,255,.5)"
             accessibilityLabel={`${t("common.search", { defaultValue: "Search" })}: ${title}`}
             style={[styles.searchInput, SEARCH_INPUT_CLEAR]}
