@@ -1,0 +1,101 @@
+import type { TFunction } from 'i18next';
+import type { ShelfEntry, StoryAuthor, StoryItem } from '../../services/stories.service';
+import { activityLabel, type ActivityKind } from './activity';
+
+/**
+ * Activity that plays inside the Moments viewer (owner 2026-12-21): a live,
+ * stage, lobby, replay, mint, event or post gets its own page in the viewer
+ * instead of opening a new screen, with one button to go further.
+ */
+export interface ActivityAction {
+  label: string;
+  icon: 'play' | 'mic' | 'game' | 'go';
+  run: () => void;
+}
+
+export interface ActivityPlay {
+  kind: ActivityKind;
+  /** Keys for "Hide", the same ones the row's menu hides. */
+  hideIds: string[];
+  title?: string | null;
+  detail?: string | null;
+  /** On-air stream: played muted-or-not right in the page. */
+  live?: { streamId: string; urls: string[] };
+  main: ActivityAction;
+  second?: ActivityAction;
+}
+
+export const ACTIVITY_ID = 'activity:';
+const LONG = new Set<ActivityKind>(['stream', 'stage', 'lobby', 'replay']);
+
+export function activityItem(author: StoryAuthor, key: string, at: string | null | undefined, cover: string | null | undefined, play: ActivityPlay): StoryItem {
+  return {
+    id: ACTIVITY_ID + key,
+    address: author.address,
+    type: 'photo',
+    status: 'ready',
+    mediaUrl: cover || null,
+    posterUrl: cover || null,
+    overlayUrl: null,
+    width: null,
+    height: null,
+    durationMs: LONG.has(play.kind) ? 15_000 : 6_000,
+    muted: true,
+    caption: null,
+    mentions: [],
+    song: null,
+    audience: 'everyone',
+    allowReplies: false,
+    createdAt: at || new Date().toISOString(),
+    expiresAt: '9999-12-31T00:00:00.000Z',
+    viewed: false,
+    liked: false,
+    activity: play,
+  };
+}
+
+export const isActivityItem = (item: StoryItem | undefined): boolean => !!item?.activity;
+
+/** "Hide live", "Hide game"... the menu word follows what is on screen. */
+export function hideLabel(kind: ActivityKind, t: TFunction): string {
+  switch (kind) {
+    case 'moment': return t('stories.activity.hideStory', { defaultValue: 'Hide story' });
+    case 'stream': case 'scheduledLive': return t('stories.activity.hideLive', { defaultValue: 'Hide live' });
+    case 'stage': case 'scheduledStage': return t('stories.play.hideStage', { defaultValue: 'Hide stage' });
+    case 'lobby': return t('stories.play.hideGame', { defaultValue: 'Hide game' });
+    case 'replay': return t('stories.play.hideReplay', { defaultValue: 'Hide replay' });
+    case 'mint': return t('stories.play.hideMint', { defaultValue: 'Hide mint' });
+    case 'event': return t('stories.play.hideEvent', { defaultValue: 'Hide event' });
+    case 'post': return t('stories.play.hidePost', { defaultValue: 'Hide post' });
+  }
+}
+
+/** The chip under the name: the same word and colour as the row. */
+export function playLabel(kind: ActivityKind, t: TFunction): string {
+  return kind === 'moment' ? t('stories.momentTag', { defaultValue: 'MOMENT' }) : activityLabel(kind, t);
+}
+
+/** One person, many things: live first, then lobby, Moments, the rest, then what is coming up. */
+const ORDER: ActivityKind[] = ['stream', 'stage', 'lobby', 'moment', 'replay', 'mint', 'post', 'scheduledLive', 'scheduledStage', 'event'];
+const CAP: Partial<Record<ActivityKind, number>> = { replay: 3, mint: 3 };
+
+export function groupFor(author: StoryAuthor, stories: StoryItem[], activity: StoryItem[], base?: ShelfEntry): ShelfEntry {
+  const count: Partial<Record<ActivityKind, number>> = {};
+  const kept = activity.filter(item => {
+    const kind = item.activity!.kind;
+    count[kind] = (count[kind] ?? 0) + 1;
+    return count[kind]! <= (CAP[kind] ?? 99);
+  });
+  const rank = (item: StoryItem) => ORDER.indexOf(item.activity?.kind ?? 'moment');
+  const items = [...kept.filter(i => rank(i) < ORDER.indexOf('moment')), ...stories, ...kept.filter(i => rank(i) > ORDER.indexOf('moment'))]
+    .sort((a, b) => rank(a) - rank(b));
+  return {
+    author,
+    own: base?.own ?? false,
+    following: base?.following ?? false,
+    seen: base ? base.seen && kept.length === 0 : false,
+    latestAt: base?.latestAt ?? null,
+    closeFriends: base?.closeFriends,
+    items,
+  };
+}

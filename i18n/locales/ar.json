@@ -838,6 +838,7 @@
     "privateReply": "أرسل ردًا خاصًا…",
     "replySent": "تم إرسال الرد",
     "sendPrivateReply": "إرسال رد خاص",
+    "play": {"joinStage": "انضم إلى المسرح", "joinLive": "انضم إلى البث", "joinGame": "انضم إلى اللعبة", "watchReplay": "شاهد الإعادة", "goToPost": "اذهب إلى المنشور", "goToEvent": "اذهب إلى الفعالية", "collect": "اقتنِ", "openStage": "افتح المسرح", "hideStage": "إخفاء المسرح", "hideGame": "إخفاء اللعبة", "hideReplay": "إخفاء الإعادة", "hideMint": "إخفاء السك", "hideEvent": "إخفاء الفعالية", "hidePost": "إخفاء المنشور"},
     "activity": {
       "creatorBlocked": "تم حظر المنشئ",
       "creatorMuted": "تم كتم المنشئ",

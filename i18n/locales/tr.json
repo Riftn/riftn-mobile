@@ -1693,6 +1693,7 @@
     "privateReply": "Özel bir yanıt gönder…",
     "replySent": "Yanıt gönderildi",
     "sendPrivateReply": "Özel bir yanıt gönder",
+    "play": {"joinStage": "Sahneye katıl", "joinLive": "Canlıya katıl", "joinGame": "Oyuna katıl", "watchReplay": "Tekrarı izle", "goToPost": "Gönderiye git", "goToEvent": "Etkinliğe git", "collect": "Koleksiyona ekle", "openStage": "Sahneyi aç", "hideStage": "Sahneyi gizle", "hideGame": "Oyunu gizle", "hideReplay": "Tekrarı gizle", "hideMint": "Mint’i gizle", "hideEvent": "Etkinliği gizle", "hidePost": "Gönderiyi gizle"},
     "activity": {
       "creatorBlocked": "İçerik üreticisi engellendi",
       "creatorMuted": "İçerik üreticisi sessize alındı",

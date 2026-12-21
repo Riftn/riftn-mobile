@@ -17,8 +17,8 @@ import { useHorizontalSectionGuard, usePagerGestureRef } from "../../context/Pag
 import { useAppTheme } from "../../context/ThemeContext";
 import { useHomeMatureAllowed } from "../../hooks/useHomePostFilter";
 import { useLiveNowItems, LiveFace, type LiveNowItem } from "../Home/LiveNowBar";
-import { getStoryShelf, type ShelfEntry } from "../../services/stories.service";
-import { openStoryCreator, openStoryViewer, storiesState, type PendingMoment } from "../../store/stories.store";
+import { getStoryShelf, type ShelfEntry, type StoryAuthor, type StoryItem } from "../../services/stories.service";
+import { closeStoryViewer, openStoryCreator, openStoryViewer, storiesState, type PendingMoment } from "../../store/stories.store";
 import { avatarOf, nameOf, playable } from "./story-utils";
 import { useBadgeAccount } from "../../hooks/useAccountBadge";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
@@ -27,7 +27,8 @@ import { useCreateBackground } from "../../libs/today-bar";
 import { storage } from "../../libs/storage";
 import { formatCount } from "../../libs/format-count";
 import { personHandle } from "../../libs/person-name";
-import { activityLabel, colors, detailOf, elapsed, type ActivityKind } from "./activity";
+import { activityLabel, colors, detailOf, elapsed, type ActivityKind, type Extra } from "./activity";
+import { activityItem, groupFor, type ActivityPlay } from "./activity-play";
 import { useExtraActivity } from "./useExtraActivity";
 import { useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
 import { ActivityShelfMenu, type ActivityTarget } from "./ActivityShelfMenu";
@@ -206,6 +207,66 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const moreOne = more.filter(row => firstFor(row.wallet));
   const upCount = holding || isLoading ? 0 : (showMe ? 1 : 0) + liveOne.length + lobbyOne.length + shownOthers.length + moreOne.length;
   const single = upCount === 1;
+  // Every tile plays in the Moments viewer (owner 2026-12-21): one page per
+  // thing, one person after another in row order, and a button to go further.
+  // Pages opened from it go on top, so Back shows the viewer again.
+  const livePlay = (item: LiveNowItem): ActivityPlay => item.kind === "stage" ? {
+    kind: "stage", hideIds: [liveKey(item)], title: item.title,
+    detail: item.count ? t("stories.spot.listening", { n: item.count, defaultValue: "{{n}} listening" }) : null,
+    main: { label: t("stories.play.joinStage", { defaultValue: "Join stage" }), icon: "mic", run: () => { closeStoryViewer(); openLive(item); } },
+  } : {
+    kind: "stream", hideIds: [liveKey(item)], title: item.title,
+    detail: item.count ? t("stories.spot.watching", { n: item.count, defaultValue: "{{n}} watching" }) : null,
+    live: item.playbackUrl ? { streamId: item.id, urls: [item.playbackUrl] } : undefined,
+    main: { label: t("stories.play.joinLive", { defaultValue: "Join live" }), icon: "play", run: () => openLive(item) },
+  };
+  const extraPlay = (row: Extra): ActivityPlay => {
+    const go = (label: string, icon: "play" | "go" = "go") => ({ label, icon, run: row.open });
+    const main = row.kind === "replay" ? go(t("stories.play.watchReplay", { defaultValue: "Watch replay" }), "play")
+      : row.kind === "mint" ? go(t("stories.play.collect", { defaultValue: "Collect" }))
+      : row.kind === "event" ? go(t("stories.play.goToEvent", { defaultValue: "Go to event" }))
+      : row.kind === "scheduledStage" ? { label: t("stories.play.openStage", { defaultValue: "Open stage" }), icon: "go" as const, run: () => { closeStoryViewer(); row.open(); } }
+      : go(t("stories.play.goToPost", { defaultValue: "Go to post" }));
+    return { kind: row.kind, hideIds: [row.kind + ":" + row.id], title: row.title, detail: detailOf(row), main };
+  };
+  const authorOf = (address: string, name: string | null | undefined, avatar: string | null | undefined, username?: string | null): StoryAuthor =>
+    ({ address: address.toLowerCase(), username: username ?? null, displayName: name ?? null, avatarImageUrl: avatar ?? null });
+  const people = new Map<string, { author: StoryAuthor; stories: StoryItem[]; activity: StoryItem[]; base?: ShelfEntry }>();
+  const person = (author: StoryAuthor) => {
+    const key = author.address.toLowerCase();
+    if (!people.has(key)) people.set(key, { author, stories: [], activity: [] });
+    return people.get(key)!;
+  };
+  if (showMe && ownWatchable) Object.assign(person(ownWatchable.author), { stories: ownWatchable.items, base: ownWatchable });
+  for (const entry of storiesEnabled ? others : []) Object.assign(person(entry.author), { stories: entry.items, base: entry });
+  for (const item of eligibleLive) {
+    if (!item.wallet) continue;
+    const author = authorOf(item.wallet, item.displayName || item.username, item.avatar, item.username);
+    person(author).activity.push(activityItem(author, liveKey(item), null, item.cover, livePlay(item)));
+  }
+  for (const room of lobbies) {
+    const author = authorOf(room.hostAddress, room.host.replace(/^@/, ""), room.hostAvatar);
+    person(author).activity.push(activityItem(author, "lobby:" + room.code, null, null, {
+      kind: "lobby", hideIds: ["lobby:" + room.code], title: "Chartopia", detail: room.players + "/" + room.max,
+      main: { label: t("stories.play.joinGame", { defaultValue: "Join game" }), icon: "game", run: () => { closeStoryViewer(); select(room.code); } },
+    }));
+  }
+  for (const row of more) {
+    const author = authorOf(row.wallet, row.name, row.avatar);
+    person(author).activity.push(activityItem(author, row.kind + ":" + row.id, row.at, row.cover, extraPlay(row)));
+  }
+  const rowOrder = [
+    ...(showMe && me ? [me] : []),
+    ...shownOthers.map(entry => entry.author.address), ...liveOne.map(item => item.wallet),
+    ...lobbyOne.map(room => room.hostAddress), ...moreOne.map(row => row.wallet),
+  ].map(address => address.toLowerCase());
+  const playlist = rowOrder.map(address => people.get(address)).filter(Boolean)
+    .map(p => groupFor(p!.author, p!.stories, p!.activity, p!.base)).filter(entry => entry.items.length > 0);
+  const openPlaylist = (address: string | null | undefined, fallback: () => void) => {
+    const index = playlist.findIndex(entry => entry.author.address === (address || "").toLowerCase());
+    if (index < 0) return fallback();
+    openStoryViewer(playlist, index);
+  };
   const shelfFace = !expanded && upCount > 6 ? { size: BUSY_FACE, radius: BUSY_FACE / 2 } : { size: FACE_SIZE, radius: FACE_RADIUS };
 
   return (
@@ -220,22 +281,22 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
             name={personHandle(own?.author) || personHandle(user) || t("stories.you", { defaultValue: "You" })}
             entry={ownWatchable}
             processing={!!own?.items.some((i) => i.status === "processing")}
-            onOpen={() => ownWatchable && openEntry(ownWatchable)}
+            onOpen={() => ownWatchable && openPlaylist(ownWatchable.author.address, () => openEntry(ownWatchable))}
             onMenu={ownWatchable && !pending ? () => openStoryMenu(ownWatchable) : openBarMenu}
             onAdd={add}
           />
         ) : null}
         {holding || (storiesEnabled && isLoading) ? [0, 1, 2].map((index) => <LoadingPill key={`loading-${index}`} />) : null}
         {shownOthers.map((entry) => (
-          <PersonTile key={entry.author.address} entry={entry} single={single} onOpen={() => openEntry(entry)} onMenu={() => openStoryMenu(entry)} />
+          <PersonTile key={entry.author.address} entry={entry} single={single} onOpen={() => openPlaylist(entry.author.address, () => openEntry(entry))} onMenu={() => openStoryMenu(entry)} />
         ))}
         {liveOne.map((item) => (
-          <LiveTile key={liveKey(item)} item={item} single={single} onOpen={() => openLive(item)}
+          <LiveTile key={liveKey(item)} item={item} single={single} onOpen={() => openPlaylist(item.wallet, () => openLive(item))}
             onMenu={() => setMenu({ target: { kind: item.kind, ids: [liveKey(item)], creator: item.wallet, open: () => openLive(item) } })} />
         ))}
         {lobbyOne.map(room => (
           <Pill key={room.code} single={single} label={`${room.host}, Chartopia, ${room.players}/${room.max}`}
-            onPress={() => select(room.code)} onMenu={() => setMenu({ target: { kind: "activity", ids: ["lobby:" + room.code], creator: room.hostAddress, open: () => select(room.code) } })}>
+            onPress={() => openPlaylist(room.hostAddress, () => select(room.code))} onMenu={() => setMenu({ target: { kind: "activity", ids: ["lobby:" + room.code], creator: room.hostAddress, open: () => select(room.code) } })}>
             <PillFace live kind="lobby">
               <View>
                 <Avatar uri={room.hostAvatar ? getAvatarUrl(room.hostAvatar, 96) ?? null : null} size={shelfFace.size} radius={shelfFace.radius} name={room.host} />
@@ -247,7 +308,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
           </Pill>
         ))}
         {moreOne.map(row => (
-          <Pill key={row.kind + ":" + row.id} label={[row.name, activityLabel(row.kind, t), detailOf(row)].join(", ")} onPress={row.open}
+          <Pill key={row.kind + ":" + row.id} label={[row.name, activityLabel(row.kind, t), detailOf(row)].join(", ")} onPress={() => openPlaylist(row.wallet, row.open)}
             onMenu={() => setMenu({ target: { kind: "activity", ids: [row.kind + ":" + row.id], creator: row.wallet, open: row.open } })}>
             <PillFace kind={row.kind}>
               <Avatar uri={row.avatar ? getAvatarUrl(row.avatar, 96) ?? null : null} size={shelfFace.size} radius={shelfFace.radius} name={row.name} />

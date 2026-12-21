@@ -838,6 +838,7 @@
     "privateReply": "Envía una respuesta privada…",
     "replySent": "Respuesta enviada",
     "sendPrivateReply": "Enviar una respuesta privada",
+    "play": {"joinStage": "Unirse al escenario", "joinLive": "Unirse al directo", "joinGame": "Unirse a la partida", "watchReplay": "Ver repetición", "goToPost": "Ir a la publicación", "goToEvent": "Ir al evento", "collect": "Coleccionar", "openStage": "Abrir escenario", "hideStage": "Ocultar escenario", "hideGame": "Ocultar partida", "hideReplay": "Ocultar repetición", "hideMint": "Ocultar mint", "hideEvent": "Ocultar evento", "hidePost": "Ocultar publicación"},
     "activity": {
       "creatorBlocked": "Creador bloqueado",
       "creatorMuted": "Creador silenciado",

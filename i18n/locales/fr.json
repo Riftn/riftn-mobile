@@ -838,6 +838,7 @@
     "privateReply": "Envoyez une réponse privée…",
     "replySent": "Réponse envoyée",
     "sendPrivateReply": "Envoyer une réponse privée",
+    "play": {"joinStage": "Rejoindre le stage", "joinLive": "Rejoindre le live", "joinGame": "Rejoindre la partie", "watchReplay": "Voir le replay", "goToPost": "Voir la publication", "goToEvent": "Voir l’événement", "collect": "Collectionner", "openStage": "Ouvrir le stage", "hideStage": "Masquer le stage", "hideGame": "Masquer la partie", "hideReplay": "Masquer le replay", "hideMint": "Masquer le mint", "hideEvent": "Masquer l’événement", "hidePost": "Masquer la publication"},
     "activity": {
       "creatorBlocked": "Créateur bloqué",
       "creatorMuted": "Créateur mis en sourdine",

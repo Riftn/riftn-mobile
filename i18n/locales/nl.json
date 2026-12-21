@@ -838,6 +838,7 @@
     "privateReply": "Stuur een privéantwoord…",
     "replySent": "Antwoord verzonden",
     "sendPrivateReply": "Een privéantwoord sturen",
+    "play": {"joinStage": "Stage joinen", "joinLive": "Live joinen", "joinGame": "Meedoen met spel", "watchReplay": "Replay kijken", "goToPost": "Naar post", "goToEvent": "Naar event", "collect": "Verzamelen", "openStage": "Stage openen", "hideStage": "Stage verbergen", "hideGame": "Spel verbergen", "hideReplay": "Replay verbergen", "hideMint": "Mint verbergen", "hideEvent": "Event verbergen", "hidePost": "Post verbergen"},
     "activity": {
       "creatorBlocked": "Maker geblokkeerd",
       "creatorMuted": "Maker gedempt",

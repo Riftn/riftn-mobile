@@ -42,6 +42,9 @@ export interface Extra {
   at: string;
   detail?: string;
   open: () => void;
+  /** Picture and title for its page in the Moments viewer. */
+  cover?: string | null;
+  title?: string | null;
 }
 
 const order = ["scheduledStage", "scheduledLive", "replay", "mint", "event", "post"];

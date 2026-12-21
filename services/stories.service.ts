@@ -87,6 +87,8 @@ export interface StoryItem {
   replyCount?: number;
   error?: string | null;
   expired?: boolean;
+  /** Not a Moment: a live, stage, lobby, replay, mint, event or post shown in the viewer. */
+  activity?: import("../components/Stories/activity-play").ActivityPlay;
 }
 
 export interface ShelfEntry {

@@ -925,6 +925,7 @@
     "replySent": "Reply sent",
     "sendPrivateReply": "Send a private reply",
     "you": "You",
+    "play": {"joinStage": "Join stage", "joinLive": "Join live", "joinGame": "Join game", "watchReplay": "Watch replay", "goToPost": "Go to post", "goToEvent": "Go to event", "collect": "Collect", "openStage": "Open stage", "hideStage": "Hide stage", "hideGame": "Hide game", "hideReplay": "Hide replay", "hideMint": "Hide mint", "hideEvent": "Hide event", "hidePost": "Hide post"},
     "activity": {
       "creatorBlocked": "Creator blocked",
       "creatorMuted": "Creator muted",
