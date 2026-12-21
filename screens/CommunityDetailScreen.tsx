@@ -150,10 +150,6 @@ const CommunityDetailScreen: React.FC = () => {
   // The chat tab has its own message box at the bottom: the app-wide bar
   // would sit on top of it (and its Send button), so it stands down there.
   useRegisterOwnTabBar(tab === "chat");
-  // A chat notification tapped while this community is already open.
-  useEffect(() => {
-    if (route.params?.tab === "chat") setTab("chat");
-  }, [route.params?.tab]);
   // The official Riftn community's chat is Public Chat: its Chat tab (or a
   // link to it) opens the public room instead of a second, separate chat.
   const isPublicChat = isPublicChatCommunity(community?.id);
@@ -179,10 +175,15 @@ const CommunityDetailScreen: React.FC = () => {
   const abilities = getCommunityAbilities(community, membership);
   const holderGate = holderGateOf(community);
   const kind = communityKindOf(community);
-  // Groups and channels open on their chat, unless a link asked for a tab.
+  // A new link can reuse this screen. Leaving Chat restores the Create bar.
+  const askedTab = route.params?.tab;
   useEffect(() => {
-    if (kind !== "community" && !route.params?.tab && !route.params?.manage) setTab("chat");
-  }, [kind, route.params?.tab, route.params?.manage]);
+    if (askedTab === "chat" || askedTab === "posts") {
+      setTab(askedTab);
+    } else if (!askedTab && !route.params?.manage) {
+      setTab(kind === "community" ? "posts" : "chat");
+    }
+  }, [slug, kind, askedTab, route.params?.manage]);
   // A join request notification: open Manage on Members, where it waits.
   const manageParam = route.params?.manage;
   useEffect(() => {
