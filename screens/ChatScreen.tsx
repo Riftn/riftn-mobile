@@ -2567,18 +2567,15 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         ? <ChatDayPill iso={item.createdAt} />
         : null;
       const unreadMarker = unreadAnchor?.id === item._id ? <UnreadMarker count={unreadAnchor.count} /> : null;
-      // A deleted line has no message actions. Opened photos keep their own pill.
+      // A deleted line simply disappears, for you and for everyone (no
+      // "Message deleted" marker); only its day pill or unread line stays when
+      // it carried one. Opened photos keep their own pill.
       if (item.isDeleted && !item.destruct?.marker) {
+        if (!dayPill && !unreadMarker) return null;
         return (
           <View>
             {dayPill}
             {unreadMarker}
-            <Text
-              className="mx-3 my-1 rounded-xl border border-white/10 px-4 py-2 text-sm italic text-theme-neutrals-400"
-              style={{ alignSelf: mine ? "flex-end" : "flex-start" }}
-            >
-              {t("dm.messageDeleted")}
-            </Text>
           </View>
         );
       }
