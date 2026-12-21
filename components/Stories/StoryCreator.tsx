@@ -24,6 +24,8 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
+import { DrawerBlurSource, LocalBlurTarget } from "../ui/FrostedBackdrop";
+import SheetGlass, { GLASS_PANEL_CLEAR } from "../ui/SheetGlass";
 import Slider from "@react-native-community/slider";
 import { Image } from "expo-image";
 import { useVideoPlayer, VideoView } from "expo-video";
@@ -78,6 +80,7 @@ const MAX_MENTIONS = 10;
 /** `postTokenId`: shared from one of your posts. A video one plays from the CDN and the server cuts it. */
 type Picked = { kind: "photo" | "video"; uri: string; mimeType: string; width: number; height: number; duration: number; postTokenId?: number; details?: PostMomentDetails };
 
+const PhotoStudio = optionalSkia(() => (require("../Upload/PhotoStudio") as typeof import("../Upload/PhotoStudio")).default);
 const compose = optionalSkia(() => require("./story-compose") as typeof import("./story-compose"));
 const PhotoPreview = optionalSkia(() => (require("./StoryPhotoPreview") as typeof import("./StoryPhotoPreview")).default);
 const FilterLayer = optionalSkia(() => (require("./MadeFilterLayer") as typeof import("./MadeFilterLayer")).default);
@@ -307,7 +310,7 @@ function CameraStart({ onClose, remixLabel, onPick, onPhoto }: {
   );
 }
 
-function Editor({ picked, onBack, onClose, showClose = true, remixSourceId, remixLabel, customLifetime, customAudience, customPhotoDuration, initialFilter }: {
+function Editor({ picked: original, onBack, onClose, showClose = true, remixSourceId, remixLabel, customLifetime, customAudience, customPhotoDuration, initialFilter }: {
   picked: Picked;
   initialFilter?: MadeFilter;
   onBack: () => void;
@@ -327,6 +330,9 @@ function Editor({ picked, onBack, onClose, showClose = true, remixSourceId, remi
   // The 9:16 stage, as large as fits between the top and bottom bars.
   const stageH = Math.min(winH - insets.top - insets.bottom - 96, (winW * 16) / 9);
   const stageW = (stageH * 9) / 16;
+  const [cropping, setCropping] = useState(false);
+  const [edit, setEdit] = useState<import("../Upload/PhotoStudio").StudioResult>();
+  const picked = edit ? { ...original, uri: edit.uri, mimeType: edit.mimeType, width: edit.width, height: edit.height } : original;
   // A shared post shows as a card. One tap on it makes it fill the Moment; another shrinks it back.
   const postKind = picked.details?.kind ?? (picked.kind === "video" ? "video" : "photo");
   const [postFill, setPostFill] = useState(false);
@@ -339,6 +345,7 @@ function Editor({ picked, onBack, onClose, showClose = true, remixSourceId, remi
   const [mediaFrame, setMediaFrame] = useState<{ x: number; y: number } | null>(null);
 
   const [layers, setLayers] = useState<TextLayer[]>([]);
+  const stageRef = useRef<View>(null);
   const [editing, setEditing] = useState<TextLayer | null>(null);
   const [mentionTarget, setMentionTarget] = useState<{ layer?: TextLayer } | null>(null);
   const [muted, setMuted] = useState(false);
@@ -548,7 +555,7 @@ function Editor({ picked, onBack, onClose, showClose = true, remixSourceId, remi
 
   return (
     <View style={{ flex: 1, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 10 }}>
-      <View style={[styles.stage, { width: stageW, height: stageH }]}>
+      <LocalBlurTarget ref={stageRef} style={[styles.stage, { width: stageW, height: stageH }]}>
         {picked.details ? (
           <>
             {postKind === "text" ? preview : null}
@@ -610,6 +617,24 @@ function Editor({ picked, onBack, onClose, showClose = true, remixSourceId, remi
           <View style={{ flex: 1 }}>
             {remixLabel ? <Text style={styles.remixLabel} numberOfLines={1}>{remixLabel}</Text> : null}
           </View>
+          {PhotoStudio && isPhoto && picked.postTokenId == null && picked.mimeType !== "image/gif" && (
+            <TouchableOpacity className="dark-surface" onPress={() => setCropping(true)} style={[styles.iconBtn, styles.darkGlass, { marginRight: 10 }]}
+              accessibilityRole="button" accessibilityLabel={t("upload.studio.crop", { defaultValue: "Crop" })}>
+              <Icon name="Crop" size={20} color="#fff" />
+            </TouchableOpacity>
+          )}
+          {cropping && PhotoStudio && (
+            <PhotoStudio
+              photos={[{ baseUri: original.uri, mimeType: original.mimeType, edits: edit?.edits }]}
+              startIndex={0}
+              startTab="crop"
+              onClose={() => setCropping(false)}
+              onDone={([result]) => {
+                if (result) setEdit(result);
+                setCropping(false);
+              }}
+            />
+          )}
           <View style={styles.tools}>
             <TouchableOpacity className="dark-surface"
               onPress={() => {
@@ -654,7 +679,7 @@ function Editor({ picked, onBack, onClose, showClose = true, remixSourceId, remi
             ) : null}
           </View>
         </View>
-      </View>
+      </LocalBlurTarget>
 
       <View style={styles.bottomBar}>
         <TouchableOpacity onPress={() => setAudienceOpen(true)} style={[styles.chip, styles.darkGlass]}>
@@ -846,6 +871,7 @@ function Editor({ picked, onBack, onClose, showClose = true, remixSourceId, remi
 
       {editing ? (
         <TextSheet
+          stageRef={stageRef}
           layer={editing}
           onChange={setEditing}
           onDone={commitText}
@@ -1008,12 +1034,14 @@ function textStyle(layer: TextLayer, fontSize: number) {
 }
 
 function TextSheet({
+  stageRef,
   layer,
   onChange,
   onDone,
   stageW,
   bottom,
 }: {
+  stageRef: React.RefObject<View | null>;
   layer: TextLayer;
   onChange: (l: TextLayer) => void;
   onDone: () => void;
@@ -1038,7 +1066,11 @@ function TextSheet({
             style={[textStyle(layer, layer.size * stageW), { minWidth: 120, maxWidth: stageW, transform: [{ rotate: `${layer.rotation ?? 0}deg` }] }]}
           />
         </View>
-        <Pressable onPress={() => {}} style={[styles.textTools, { paddingBottom: bottom + 10 }]}>
+        <Pressable onPress={() => {}} style={[styles.textTools, GLASS_PANEL_CLEAR, { paddingBottom: bottom + 10 }]}>
+          <DrawerBlurSource value={stageRef}>
+            <SheetGlass />
+          </DrawerBlurSource>
+          <View pointerEvents="none" style={styles.textToolShade} />
           <View style={styles.swatches}>
             {COLORS.map((c) => (
               <TouchableOpacity
@@ -1080,7 +1112,7 @@ function TextSheet({
               {captionFonts.map(id => (
                 <TouchableOpacity
                   key={id} accessible accessibilityRole="radio" accessibilityState={{ checked: font === id }}
-                  style={[styles.fontOption, font === id && styles.chipOn]}
+                  style={[styles.fontOption, font === id && styles.darkGlass]}
                   onPress={() => { onChange({ ...layer, font: id }); setFontsOpen(false); }}
                 >
                   <Text style={[styles.chipText, captionFontStyle(id)]}>{t(`stories.captionStyles.${id}`, { defaultValue: CAPTION_FONTS[id].label })}</Text>
@@ -1094,7 +1126,7 @@ function TextSheet({
               <Text style={styles.chipText}>{t("articles.textSize", { defaultValue: "Text size" })}</Text>
               <Slider style={{ flex: 1 }} minimumValue={0.045} maximumValue={0.14} step={0.005} value={layer.size}
                 accessibilityLabel={t("articles.textSize", { defaultValue: "Text size" })}
-                minimumTrackTintColor="#fff" maximumTrackTintColor="#777" thumbTintColor="#fff"
+                minimumTrackTintColor="#fff" maximumTrackTintColor="#ddd" thumbTintColor="#fff"
                 onValueChange={size => onChange({ ...layer, size })} />
             </View>
           )}
@@ -1163,6 +1195,7 @@ const styles = StyleSheet.create({
   textBack: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)" },
   lifetimeOverlay: { ...StyleSheet.absoluteFillObject, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.42)" },
   mentionInput: { minHeight: 44, borderRadius: 22, paddingHorizontal: 16, color: "#fff", backgroundColor: "rgba(255,255,255,0.1)" },
+  textToolShade: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.25)" },
   textTools: { paddingHorizontal: 14, paddingTop: 12, gap: 10, backgroundColor: "#16161A", borderTopLeftRadius: 22, borderTopRightRadius: 22, borderTopWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.18)" },
   swatches: { flexDirection: "row", gap: 8 },
   swatch: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: "rgba(255,255,255,0.4)" },

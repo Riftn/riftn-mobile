@@ -8446,6 +8446,8 @@
     }
   },
   "reactionInfo": {
+    "hidePreview": "Ocultar vista previa",
+    "previewLikes": "Ver los Me gusta de usuarios con insignias grandes",
     "title": "Reacciones",
     "privateTitle": "Las reacciones son privadas",
     "privateDescription": "Solo el autor de la publicación puede ver esta lista.",

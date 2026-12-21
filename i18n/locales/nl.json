@@ -8583,6 +8583,8 @@
     }
   },
   "reactionInfo": {
+    "hidePreview": "Voorbeeld verbergen",
+    "previewLikes": "Likes van gebruikers met grote badges bekijken",
     "title": "Reacties",
     "privateTitle": "Reacties zijn privé",
     "privateDescription": "Alleen de auteur van het bericht kan deze lijst bekijken.",

@@ -701,7 +701,17 @@ export default function PostInfoScreen() {
 
         {/* Who reacted - only the author gets person rows. On the first tab
             too, so the likes are there the moment Info opens. */}
-        {isOwner && onTab("overview", "audience") && tokenId != null && <PostReactorsSection tokenId={tokenId} />}
+        {isOwner && onTab("overview", "audience") && tokenId != null && (
+          <PostReactorsSection
+            tokenId={tokenId}
+            photoUrl={
+              viewer && viewer === post.minter?.toLowerCase() &&
+              ["image", "feed-images"].includes(post.postType ?? "")
+                ? fractionImageFor(post, 400)
+                : undefined
+            }
+          />
+        )}
 
         {isPPV && canReadEarnings && onTab("earnings") && (
           <Section title={t("postInfo.payPerView")}>

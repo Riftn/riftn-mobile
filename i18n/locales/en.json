@@ -8638,6 +8638,8 @@
     }
   },
   "reactionInfo": {
+    "hidePreview": "Hide preview",
+    "previewLikes": "Preview large-badge likes",
     "title": "Reactions",
     "privateTitle": "Reactions are private",
     "privateDescription": "Only the post author can view this list.",
