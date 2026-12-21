@@ -26,6 +26,7 @@ jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime')
 jest.mock('react-native', () => ({
   View: 'View', Text: 'Text', TouchableOpacity: 'TouchableOpacity', TextInput: 'TextInput', ActivityIndicator: 'ActivityIndicator',
   StyleSheet: { create: (style: unknown) => style, flatten: (style: unknown) => Array.isArray(style) ? Object.assign({}, ...style) : style, absoluteFillObject: {} },
+  AppState: { addEventListener: jest.fn() },
   FlatList: mockFlatList,
 }));
 jest.mock('@react-navigation/native', () => ({
@@ -63,6 +64,24 @@ it('sends the bounty link directly and waits for delivery without opening chat',
     conversationId: 'conversation', content: 'iPad tester\nhttps://dehub.io/bounty/14',
   }));
   expect(mockDelivery).toHaveBeenCalledWith('pending-message');
+});
+
+it('keeps the caption when collapsed and includes it when sharing', () => {
+  const view = render(<ShareToDmSheet visible onClose={jest.fn()} tokenId={42} />);
+  const draft = 'Look at this';
+  expect(view.queryByPlaceholderText('dm.addCaption')).toBeNull();
+  fireEvent.press(view.getByText('dm.addCaption'));
+  fireEvent.changeText(view.getByPlaceholderText('dm.addCaption'), draft);
+  fireEvent.press(view.getByText('dm.addCaption'));
+  expect(view.queryByPlaceholderText('dm.addCaption')).toBeNull();
+  expect(view.getByPlaceholderText('dm.newDrawer.placeholder')).toBeTruthy();
+  fireEvent.press(view.getByText(draft));
+  expect(view.getByDisplayValue(draft)).toBeTruthy();
+  fireEvent.press(view.getByText('dm.addCaption'));
+  fireEvent.press(view.getByTestId('share-dm-public-chat'));
+  expect(mockNavigate).toHaveBeenCalledWith(ScreenNames.LiveChat, {
+    sharedText: draft + '\nhttps://dehub.io/app/post/42',
+  });
 });
 
 it('sends a post directly and prevents a double tap from sending twice', async () => {
