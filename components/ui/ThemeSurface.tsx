@@ -10,7 +10,7 @@ import ChromeSurface from './ChromeSurface';
  */
 export default function ThemeSurface({ radius = 0, material = true }: { radius?: number; material?: boolean }) {
   const { colors, skin, theme } = useAppTheme();
-  if (theme === 'scroller' && material) {
+  if ((theme === 'scroller' || theme === 'immersive') && material) {
     return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.card, borderRadius: radius }]} />;
   }
   // A frosted theme (Winter) keeps its flush bars in the cards' frost instead

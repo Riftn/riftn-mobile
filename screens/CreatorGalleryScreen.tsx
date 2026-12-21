@@ -34,7 +34,10 @@ import { RouteBusyMark } from '../context/RouteBusyContext';
 // Chat's glass card (components/DM/ChatCard), so the gallery reads as part of Chat in every theme.
 // Written dark; System Light turns the greys around as it renders.
 function GalleryCard({ children, radius = 18, style }: { children: React.ReactNode; radius?: number; style?: object }) {
-  const { skin, isMinimal, isLight } = useAppTheme();
+  const { skin, isMinimal, isLight, theme, colors } = useAppTheme();
+  if (theme === 'immersive') {
+    return <View style={[{ borderRadius: radius, overflow: 'hidden', backgroundColor: colors.card }, style]}>{children}</View>;
+  }
   const fill = isMinimal ? '#000000' : skin ? glassTint(String(skin.barFill.backgroundColor ?? 'rgb(24,24,27)'), 0.62) : 'rgba(24,24,27,0.78)';
   return <View style={[{ borderRadius: radius, overflow: 'hidden' }, style]}>
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: fill }]} />
