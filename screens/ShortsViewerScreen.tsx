@@ -1,3 +1,4 @@
+import { useHomePostFilter } from "../hooks/useHomePostFilter";
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import { canShareToMoment } from "../components/Stories/post-moment";
 import StoryShelf from "../components/Stories/StoryShelf";
@@ -3782,7 +3783,10 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   // so the first loadMore fetches page 1 (the full first page of shorts).
   const isFromFeed = initialItems.length <= 1;
 
-  const [items, setItems] = useState<UnifiedFeedItem[]>(initialItems);
+  const publicPost = useHomePostFilter();
+  const [loadedItems, setItems] = useState<UnifiedFeedItem[]>(initialItems);
+  const items = useMemo(() => home && !home.following ? loadedItems.filter(publicPost) : loadedItems,
+    [loadedItems, home, publicPost]);
   const itemsRef = useRef(items);
   itemsRef.current = items;
   const [activeIndex, setActiveIndex] = useState(initialIndex);
@@ -4234,7 +4238,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           setNoMoreShorts(true);
           break;
         }
-        if (unique.length) break;
+        if (unique.length && (!home || home.following || unique.some(publicPost))) break;
       }
       setPage(nextPage);
     } catch (_err) {
@@ -4246,7 +4250,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       fetchingRef.current = false;
       setInitialLoading(false);
     }
-  }, [page, feedParams, home]);
+  }, [page, feedParams, home, publicPost]);
 
   // Ask by position too, not only from onEndReached: that fires once per
   // content size, so a failed or empty page left the viewer stuck at the end.
