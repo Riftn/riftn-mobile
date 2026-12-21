@@ -19,12 +19,20 @@ function unwrap<T>(body: T | { result: T }): T {
 export const TWITCH_REDIRECT = 'dehub://twitch-connected';
 export const twitchMirror = {
   async status(): Promise<TwitchMirrorStatus> {
-    return unwrap(await apiClient.fetch<TwitchMirrorStatus | { result: TwitchMirrorStatus }>('/live/twitch'));
+    const status = unwrap(await apiClient.fetch<TwitchMirrorStatus | { result: TwitchMirrorStatus }>('/live/twitch'));
+    if (typeof status?.available !== 'boolean' || typeof status.connected !== 'boolean' ||
+        (status.connected && (typeof status.enabled !== 'boolean' || typeof status.live !== 'boolean' ||
+          typeof status.state !== 'string' || !status.state.trim()))) {
+      throw new Error('Invalid Twitch mirror status');
+    }
+    return status;
   },
   async connect(): Promise<string> {
-    return unwrap(await apiClient.fetch<{ url: string } | { result: { url: string } }>('/live/twitch/connect', {
+    const response = unwrap(await apiClient.fetch<{ url: string } | { result: { url: string } }>('/live/twitch/connect', {
       method: 'POST', body: { mobile: true },
-    })).url;
+    }));
+    if (typeof response?.url !== 'string' || !response.url.trim()) throw new Error('Missing Twitch authorization URL');
+    return response.url;
   },
   async enable(enabled: boolean): Promise<TwitchMirrorStatus> {
     return unwrap(await apiClient.fetch<TwitchMirrorStatus | { result: TwitchMirrorStatus }>('/live/twitch', { method: 'PATCH', body: { enabled } }));

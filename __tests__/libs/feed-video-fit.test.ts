@@ -1,4 +1,4 @@
-import { feedVideoBox, feedVideoFit } from "../../libs/feed-video-fit";
+import { feedVideoBox, feedVideoFit, feedVideoHeights } from "../../libs/feed-video-fit";
 
 describe("inline video picture", () => {
   it.each([390, 767])("fills the phone card during loading and playback at %i", width => {
@@ -43,5 +43,26 @@ describe("inline video picture", () => {
     expect(feedVideoFit(390, true, 9 / 16, 360, 440)).toBe("contain");
     expect(feedVideoFit(1200, true, 1.78, 720, 405)).toBe("cover");
     expect(feedVideoBox(Infinity, 720, 405, "contain")).toBeNull();
+  });
+});
+
+describe("inline post lower edge", () => {
+  it.each([[348, 47], [318, 79]])("fills a %i point card until the strip mounts", (width, strip) => {
+    for (const aspect of [9 / 16, 16 / 9, 2.4]) {
+      const idle = feedVideoHeights(width, aspect, 440, strip, false);
+      const playing = feedVideoHeights(width, aspect, 440, strip, true);
+      expect(idle.frameHeight).toBe(playing.frameHeight);
+      expect(idle.pictureHeight).toBe(idle.frameHeight);
+      expect(idle.pictureBottom).toBe(0);
+      expect(playing.pictureHeight).toBeCloseTo(Math.min(width / aspect, 440 - strip));
+      expect(playing.pictureBottom).toBe(strip);
+      const box = feedVideoBox(aspect, width, playing.pictureHeight, "cover")!;
+      expect(box.top + box.height).toBeGreaterThanOrEqual(playing.pictureHeight - 0.001);
+    }
+  });
+
+  it("keeps the aspect-sized tablet column and a gated card without controls", () => {
+    expect(feedVideoHeights(600, 2, null, 47, true)).toEqual({ frameHeight: 300, pictureHeight: 253, pictureBottom: 47 });
+    expect(feedVideoHeights(348, 0.5, 440, 0, true)).toEqual({ frameHeight: 440, pictureHeight: 440, pictureBottom: 0 });
   });
 });

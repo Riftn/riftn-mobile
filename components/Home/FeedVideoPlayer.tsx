@@ -46,7 +46,7 @@ import { GestureDetector } from "react-native-gesture-handler";
 import { useScrubGesture } from "../../hooks/useScrubGesture";
 import { VideoScrubZone, VideoScrubButton, VIDEO_CONTROL_STRIP_HEIGHT } from "./VideoScrubZone";
 import StoryboardPreview from "../VideoPlayerCore/StoryboardPreview";
-import { feedVideoBox, feedVideoFit } from "../../libs/feed-video-fit";
+import { feedVideoBox, feedVideoFit, feedVideoHeights } from "../../libs/feed-video-fit";
 import { toStoryboard } from "../../libs/storyboard";
 import { ACTIVE_FEED_BUFFER_OPTIONS } from "../../libs/videoBuffering";
 import { flushVideoPlayIntent } from "../../libs/video-start";
@@ -126,7 +126,7 @@ const playbackLog = createLogger("FeedVideoPlayer");
  * Tall footage crops inside a full-width frame; fullscreen keeps the whole clip. */
 const INLINE_MAX_SCREEN = 0.55;
 const controlStripHeight = (width: number) => VIDEO_CONTROL_STRIP_HEIGHT + (width < 320 ? 32 : 0);
-const postPageMaxHeightFor = (screenHeight: number, _boxWidth: number) =>
+const postPageMaxHeightFor = (screenHeight: number) =>
   screenHeight * INLINE_MAX_SCREEN;
 
 /**
@@ -142,14 +142,11 @@ const mediaBoxWidth = (
   _strip = false,
   lineGain = 0,
 ) => {
-  // The post page runs its media edge to edge, whatever the theme. A post in
-  // Thin line mode (libs/feedSeparator) has no bento inset to sit inside.
+  // Full post players run edge to edge. Inline cards supply their measured width.
+  // A post in Thin line mode (libs/feedSeparator) has no bento inset to sit inside.
   const fullWidth = isMinimal || postPage ? win.width : cardWidthFor(win.width) + lineGain;
   return fullWidth;
 };
-
-const mediaBoxHeight = (win: { width: number; height: number }, width: number, aspect: number, postPage: boolean, strip: boolean) =>
-  Math.min(width / aspect + (strip ? controlStripHeight(width) : 0), postPageMaxHeightFor(win.height, width));
 
 /** Whether this device can pop a video out. Not every platform build of
  *  expo-video carries the check, so a missing one reads as "no". */
@@ -165,7 +162,7 @@ interface FeedVideoPlayerProps {
   thumbnail: string;
   /** A music video: shown as "Listening on Riftn" on the viewer's profile while it plays with sound. */
   listen?: { title: string; artist: string; artwork?: string };
-  /** Measured portrait column on a wide tablet feed; poster and player share it. */
+  /** The poster and player share the measured width of their column. */
   inlineWidth?: number;
   /** Post page uses the available width while keeping the inline height cap. */
   postPage?: boolean;
@@ -723,8 +720,10 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   const parsedStoryboard = useMemo(() => toStoryboard(storyboard), [storyboard]);
   const seekStoryboard = previewArmed || scrubbing ? parsedStoryboard : undefined;
   const compactStrip = splitControls && frameWidth < 320;
-  const frameHeight = inlineWidth ? inlineWidth / mediaAspect : mediaBoxHeight(windowSize, frameWidth, mediaAspect, postPage, splitControls);
-  const pictureHeight = frameHeight - (splitControls ? stripHeight : 0);
+  const { frameHeight, pictureHeight, pictureBottom } = feedVideoHeights(
+    frameWidth, mediaAspect, inlineWidth && !inlinePostCard ? null : postPageMaxHeightFor(windowSize.height),
+    splitControls ? stripHeight : 0, !inlinePostCard || (!isProcessing && !isFailed),
+  );
   const posterFit = feedVideoFit(windowSize.width, postPage, posterAspect, frameWidth, pictureHeight, inlinePostCard);
   const videoFit = feedVideoFit(windowSize.width, postPage, measuredAspect, frameWidth, pictureHeight, inlinePostCard);
   // Size the native view from the upright picture. A coded landscape track
@@ -1640,7 +1639,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
         // showing the previous card's thumbnail.
         <SmartImage
           source={{ uri: thumbnail }}
-          style={[styles.thumbnail, splitControls && [styles.stripPicture, { bottom: stripHeight }], pictureRound]}
+          style={[styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }], pictureRound]}
           contentFit={posterFit}
           blurRadius={isPPVLocked ? 20 : undefined}
           recyclingKey={isPPVLocked ? `locked:${thumbnail}` : thumbnail}
@@ -1653,7 +1652,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
       ))}
 
       {canPlay && isVisible && sourceRequested && ownsVideo && player && (
-        <View ref={videoFrameRef} collapsable={false} pointerEvents="none" style={pictureBox || pictureRound ? [styles.thumbnail, splitControls && [styles.stripPicture, { bottom: stripHeight }], styles.videoClip, pictureRound] : StyleSheet.absoluteFill}>
+        <View ref={videoFrameRef} collapsable={false} pointerEvents="none" style={pictureBox || pictureRound ? [styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }], styles.videoClip, pictureRound] : StyleSheet.absoluteFill}>
         <PersistentVideoView
           ref={videoViewRef}
           player={player}
@@ -1671,7 +1670,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
           // normal view hierarchy, so it respects z-order and clipping.
           surfaceType="textureView"
           onFirstFrameRender={() => { setFirstFrameRendered(true); recovery.progress(); }}
-          style={[pictureBox ?? (pictureRound ? StyleSheet.absoluteFill : [styles.thumbnail, splitControls && [styles.stripPicture, { bottom: stripHeight }]]), { opacity: firstFrameRendered && (hideControls
+          style={[pictureBox ?? (pictureRound ? StyleSheet.absoluteFill : [styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }]]), { opacity: firstFrameRendered && (hideControls
             ? (hasStartedAutoplay && videoReady)
             : (isPlaying || hasStartedAutoplay)
           ) ? 1 : 0 }]}
@@ -2541,8 +2540,11 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "toke
     const splitControls = !hideControls && !feedPreview;
     const frameWidth = inlineWidth ?? mediaBoxWidth(windowSize, isMinimal, mediaAspect, postPage, splitControls, lineGain);
     const stripHeight = controlStripHeight(frameWidth);
-    const frameHeight = inlineWidth ? inlineWidth / mediaAspect : mediaBoxHeight(windowSize, frameWidth, mediaAspect, postPage, splitControls);
-    const posterFit = feedVideoFit(windowSize.width, postPage, posterAspect, frameWidth, frameHeight - (splitControls ? stripHeight : 0), inlinePostCard);
+    const { frameHeight, pictureHeight, pictureBottom } = feedVideoHeights(
+      frameWidth, mediaAspect, inlineWidth && !inlinePostCard ? null : postPageMaxHeightFor(windowSize.height),
+      splitControls ? stripHeight : 0, !inlinePostCard || active,
+    );
+    const posterFit = feedVideoFit(windowSize.width, postPage, posterAspect, frameWidth, pictureHeight, inlinePostCard);
     const mediaTap = useTapOnlyPress(() => onPress());
     return (
       <View
@@ -2563,7 +2565,7 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "toke
         {thumbnail ? (
           <SmartImage
             source={{ uri: thumbnail }}
-            style={[styles.thumbnail, splitControls && [styles.stripPicture, { bottom: stripHeight }], postPage && !isMinimal && isLight && PAGE_PICTURE_ROUND]}
+            style={[styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }], postPage && !isMinimal && isLight && PAGE_PICTURE_ROUND]}
             contentFit={posterFit}
             blurRadius={isPPVLocked ? 20 : undefined}
             recyclingKey={isPPVLocked ? `locked:${thumbnail}` : thumbnail}
@@ -2683,6 +2685,11 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
     setWanted(true);
   }, [setWanted]);
 
+  // The phone post sits inside feed gutters and themed card padding. Measure
+  // outside the poster/player switch so both use the same usable width.
+  const [cardWidth, setCardWidth] = useState<number>();
+  const inlineWidth = props.inlinePostCard ? cardWidth : props.inlineWidth;
+
   // Keyed on the post, so the player, its view recorder, speed and progress
   // are never carried onto another one. It is only mounted for about two cards
   // at a time, so a fresh one per post costs nothing while scrolling.
@@ -2694,6 +2701,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
     <FeedVideoPlayerActive
       key={onLadder ? `${postKey}:hls` : postKey}
       {...props}
+      inlineWidth={inlineWidth}
       transcodingStatus={transcodingStatus}
       onPpvPreviewPress={previewEnabled ? openPreview : undefined}
       isVisible={visible}
@@ -2712,7 +2720,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
   const poster = (
     <FeedVideoPoster
       isPPVLocked={props.isPPVLocked}
-      inlineWidth={props.inlineWidth}
+      inlineWidth={inlineWidth}
       tokenId={props.tokenId}
       storedAspect={props.storedAspect}
       storedAspectShown={props.storedAspectShown}
@@ -2732,9 +2740,16 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
       {activePlayer}
     </FeedVideoPoster>
   );
+  const content = props.postPage && activePlayer ? activePlayer : poster;
   return (
     <>
-      {props.postPage && activePlayer ? activePlayer : poster}
+      {props.inlinePostCard ? (
+        <View style={{ width: "100%" }} onLayout={({ nativeEvent: { layout } }) => {
+          if (layout.width > 0) setCardWidth(layout.width);
+        }}>
+          {content}
+        </View>
+      ) : content}
       {previewEnabled && (
         <PpvPreviewSheet tokenId={postKey} signedIn={props.isSignedIn} open={previewOpen} onClose={closePreview} />
       )}

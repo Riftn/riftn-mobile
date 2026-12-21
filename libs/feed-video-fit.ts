@@ -8,6 +8,15 @@ export function feedVideoFit(windowWidth: number, postPage: boolean | undefined,
     ? "cover" : "contain";
 }
 
+/** Keep the outer card stable while the poster gives way to the player.
+ * Only a visible transport strip takes space away from the picture.
+ * A null cap keeps the existing aspect-sized tablet and music columns. */
+export function feedVideoHeights(width: number, aspect: number, cap: number | null, stripHeight: number, stripVisible: boolean) {
+  const frameHeight = cap === null ? width / aspect : Math.min(width / aspect + stripHeight, cap);
+  const pictureBottom = stripVisible ? stripHeight : 0;
+  return { frameHeight, pictureHeight: frameHeight - pictureBottom, pictureBottom };
+}
+
 /** Size the native surface from the upright display ratio before it rotates. */
 export function feedVideoBox(ratio: number | null | undefined, frameWidth: number, height: number, fit: "contain" | "cover") {
   if (!ratio || !Number.isFinite(ratio) || ratio <= 0 || !(frameWidth > 0) || !(height > 0)) return null;

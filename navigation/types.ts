@@ -278,7 +278,7 @@ export type AppStackParamList = {
   [ScreenNames.Feedback]: { source?: 'converter' | 'migration' } | undefined;
   [ScreenNames.Planned]: undefined;
   /** tab 'chat' opens straight on the chat, where a chat notification lands. */
-  [ScreenNames.CommunityDetail]: { slug: string; tab?: 'chat'; manage?: 'members' };
+  [ScreenNames.CommunityDetail]: { slug: string; tab?: 'chat' | 'posts'; manage?: 'members' };
   [ScreenNames.CommunityInvite]: { code: string };
   [ScreenNames.Converter]: undefined;
   [ScreenNames.Migrate]: undefined;
