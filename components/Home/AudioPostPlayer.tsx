@@ -654,14 +654,14 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
   const [currentTime, setCurrentTime] = useState(0);
   const [totalDuration, setTotalDuration] = useState(duration);
   const [hue, setHue] = useState(() => studio ? 0 : getCachedHue());
-  // Every card starts on Bars; a pick sticks for this card.
+  // Use Vinyl unless the listener saved a valid style for this post.
   const styleKey = `audio-style-${tokenId ?? audioUrl}`;
   const readStyle = (): VisualizerStyle => {
     try {
       const saved = storage.getString(styleKey);
       if (VISUALIZER_STYLES.some(item => item.value === saved)) return saved as VisualizerStyle;
     } catch { /* Session-only preferences. */ }
-    return 'bars';
+    return 'vinyl';
   };
   const [vizStyle, setVizStyle] = useState<VisualizerStyle>(readStyle);
   useEffect(() => { setVizStyle(readStyle()); }, [styleKey, studio]);

@@ -7392,7 +7392,7 @@
     "bannerReserved": "@{{handle}} is a Riftn route, so nobody can hold it or sell it.",
     "loadFailed": "Could not load the marketplace",
     "noSearchResults": "No handles for sale match that",
-    "examplesOnly": "Examples only · @orbitfox · @mintwave",
+    "examplesHeading": "Examples only",
     "noListings": "No handles are for sale yet",
     "askingPrice": "Asking price",
     "priceHint": "≈ ${{usd}} · paid straight to the seller, Riftn takes no cut",

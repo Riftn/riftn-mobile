@@ -5,10 +5,9 @@ import { ppvTokenLabel } from '../../libs/token-label';
  * scrolling page. NFTs & Fractions shows Fractions, NFTs and Drops;
  * Marketplace shows Accounts, Usernames and Stores.
  *
- * Each part gets the same fixed space, one sideways row of square tiles, so a
- * busy market never pushes the next part down and nothing moves when the data
- * lands: the loading tiles, the real tiles and the empty message all take
- * exactly that space. "See all" opens the part's full view. The header's tab
+ * Loading, empty and populated rows share a fixed tile height. Username
+ * examples wrap below the row when fewer than five handles are listed.
+ * "See all" opens the part's full view. The header's tab
  * bar follows the scroll, and a tab tap scrolls to its part (`scrollTo`).
  */
 import React, { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
@@ -46,6 +45,7 @@ import {
 } from "../../hooks/useFractionMarket";
 import { useFractionPortfolio, livePositions } from "../../hooks/useFractionPortfolio";
 import { ACTIVITY_ROW_H, ActivityRow as ActivityFeedRow, ActivityRowSkeleton, useMarketActivity } from "./ActivityFeed";
+import { UsernameExamples } from '../Usernames/UsernameExamples';
 import { useBrowseUsernames } from "../../hooks/useUsernameMarket";
 import type { UsernameListing } from "../../services/username-market.service";
 import BuyUsernameSheet from "../Usernames/BuyUsernameSheet";
@@ -405,7 +405,8 @@ const UsernamesRow = memo(function UsernamesRow({ onSignIn }: { onSignIn: () => 
   const { t } = useTranslation();
   const { isSignedIn, needsUsername } = useAuthState();
   // Same query (and cache) as the full Browse view's first load.
-  const { data, isLoading, isSuccess, isPlaceholderData } = useBrowseUsernames({ search: "", sort: "newest" });
+  const query = useBrowseUsernames({ search: "", sort: "newest" });
+  const { data, isLoading, isError } = query;
   const [selected, setSelected] = useState<UsernameListing | null>(null);
   const rows = (data?.listings ?? []).slice(0, ROW_MAX);
   return (
@@ -413,15 +414,7 @@ const UsernamesRow = memo(function UsernamesRow({ onSignIn }: { onSignIn: () => 
       {isLoading ? (
         <RowFrame loading />
       ) : !rows.length ? (
-        <RowFrame
-          icon="AtSign"
-          text={t("usernames.noListings")}
-          action={isSuccess && !isPlaceholderData && data.total === 0 && (
-            <Text className="text-theme-neutrals-400" style={styles.emptyText}>
-              {t("usernames.examplesOnly", { defaultValue: "Examples only · @orbitfox · @mintwave" })}
-            </Text>
-          )}
-        />
+        <RowFrame icon="AtSign" text={isError ? t("usernames.loadFailed") : t("usernames.noListings")} />
       ) : (
         <Row>
           {rows.map((l) => (
@@ -444,6 +437,7 @@ const UsernamesRow = memo(function UsernamesRow({ onSignIn }: { onSignIn: () => 
           ))}
         </Row>
       )}
+      <UsernameExamples query={query} />
       <BuyUsernameSheet
         listing={selected}
         visible={!!selected}
