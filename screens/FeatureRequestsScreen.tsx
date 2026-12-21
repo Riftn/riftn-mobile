@@ -51,6 +51,7 @@ import {
 } from "react-native";
 import { ClientSource } from "./ClientSource";
 import { BuildActivity } from './BuildActivity';
+import ShareToDmSheet from "../components/DM/ShareToDmSheet";
 import { shareWithRef } from "../libs/shareRef";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { DeHubLoader } from "../components/DeHubLoader";
@@ -509,11 +510,13 @@ const FeatureCard: React.FC<{
     ]);
   }, [feature, t, deleteMutation, statusMutation, canSetStatus, isAuthor, isAuthed, setEditDescription, setEditTitle]);
 
-  const onShare = useCallback(() => {
-    void shareWithRef({
-      message: `${feature.title}\nhttps://riftn.com/build?feature=${feature.id}`,
-    });
-  }, [feature.id, feature.title]);
+  const [shareOpen, setShareOpen] = useState(false);
+  const shareUrl = feature.is_private === false && !privacyMutation.isPending
+    ? `https://riftn.com/build?feature=${encodeURIComponent(feature.id)}`
+    : null;
+  const systemShare = () => {
+    if (shareUrl) void shareWithRef({ message: `${feature.title}\n${shareUrl}` });
+  };
 
   return (
     <View style={[styles.card, skin?.card, isMinimal && styles.minimalCard]}>
@@ -771,7 +774,10 @@ const FeatureCard: React.FC<{
               active={myVote === -1}
               onPress={() => onVote(-1)}
             />
-            <ActionButton icon="Share2" label={t("postOptions.share")} onPress={onShare} />
+            {shareUrl && (
+              <ActionButton icon="Share2" label={t("postOptions.share")}
+                onPress={isAuthed ? () => setShareOpen(true) : systemShare} />
+            )}
             <ActionButton
               icon="MessageSquare"
               label={t("postInfo.comments")}
@@ -788,6 +794,11 @@ const FeatureCard: React.FC<{
             />
           </View>
         </View>
+      )}
+
+      {shareOpen && isAuthed && shareUrl && (
+        <ShareToDmSheet visible url={shareUrl} onClose={() => setShareOpen(false)}
+          onSystemShare={systemShare} />
       )}
 
       {showComments && !editing && (

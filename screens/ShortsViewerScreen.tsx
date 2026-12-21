@@ -3221,7 +3221,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
         </View>
       </Animated.View>
       {hasPlaybackRow && isActive && ownsVideo && Number(tokenId) > 0 && !pipPlayer && (
-        <ShortSubtitles key={String(tokenId)} tokenId={tokenId} progress={progress} duration={getClipDuration}
+        <ShortSubtitles key={String(tokenId)} tokenId={tokenId} player={player} progress={progress} duration={getClipDuration}
           enabled={!!subtitleControls?.enabled} onControls={setSubtitleControls}
           bottomOffset={chromeVisible ? stackBottom + (preferSide ? 110 : 160) : 26} />
       )}
