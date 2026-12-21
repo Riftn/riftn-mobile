@@ -1,3 +1,5 @@
+import { useReactionJump } from "../hooks/useReactionJump";
+import { isAuthorBlocked, useBlockedAuthorsVersion } from "../libs/blocked-authors";
 import * as DocumentPicker from "expo-document-picker";
 import { isAllowedAttachment } from "../libs/attachments";
 import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
@@ -230,6 +232,7 @@ const LiveChatScreen: React.FC = () => {
   // End the list above the composer so covered rows never count as read.
   const [composerHeight, setComposerHeight] = useState(80);
 
+  const [readingChat, setReadingChat] = useState(false);
   // Tell the alert engine the room is on screen. It drops its own connection
   // while this is true: there is nothing to announce to someone already
   // reading, and a second socket into the room this screen holds is waste.
@@ -237,12 +240,14 @@ const LiveChatScreen: React.FC = () => {
     useCallback(() => {
       const sync = () => {
         const reading = AppState.currentState === "active";
+        setReadingChat(reading);
         setPublicChatOpen(reading);
       };
       sync();
       const subscription = AppState.addEventListener("change", sync);
       return () => {
         subscription.remove();
+        setReadingChat(false);
         setPublicChatOpen(false);
       };
     }, []),
@@ -634,9 +639,33 @@ const LiveChatScreen: React.FC = () => {
   }, [pings, markPingsSeen, jumpToMessage, indexOfMessage]);
   const highlightAndScrollRef = useRef<(id: string) => void>(() => {});
 
+  const blockedVersion = useBlockedAuthorsVersion();
+  const reactionPosition = useCallback((id: string) => {
+    const range = visibleRangeRef.current;
+    if (!range) return 'unknown';
+    const index = indexOfMessage(id);
+    // This list is inverted, with the most recent line at index zero.
+    if (index < 0) return hasNewer ? 'unknown' : 'above';
+    if (index > range.max) return 'above';
+    return index < range.min ? 'below' : 'visible';
+  }, [hasNewer, indexOfMessage]);
+  const reaction = useReactionJump(myAddress, roomId,
+    readingChat && landed && !joining && !isBanned && !whalesOn && !searchOpen && room?.roomId === roomId,
+    hiddenLines, reactionPosition, isAuthorBlocked);
+  useEffect(() => {
+    if (!reaction.index || joining || room?.roomId !== roomId) return;
+    for (const m of messages) {
+      if (!m.roomId || m.roomId === roomId)
+        reaction.index.observe(m._id, m.senderAddress || m.sender?.address || '', m.reactions, m.isDeleted || !!m.deletedAt);
+    }
+    reaction.refresh();
+  }, [messages, roomId, room?.roomId, joining, blockedVersion, reaction.index, reaction.refresh]);
+  const refreshReactions = useRef(reaction.refresh);
+  refreshReactions.current = reaction.refresh;
   const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: Array<{ index: number | null; item?: any }> }) => {
     const idx = viewableItems.map((v) => v.index).filter((i): i is number => typeof i === "number");
     visibleRangeRef.current = idx.length ? { min: Math.min(...idx), max: Math.max(...idx) } : null;
+    refreshReactions.current();
     markPingsSeen(
       viewableItems
         .map((v) => v.item)
@@ -1540,6 +1569,32 @@ const LiveChatScreen: React.FC = () => {
             </Animated.View>
           );
         })()}
+
+        {reaction.id && (
+          <Animated.View style={[{ position: "absolute", left: 16, bottom: composerHeight + 12,
+            flexDirection: "row", backgroundColor: "white", borderRadius: 24 }, composerRideStyle]}>
+            <TouchableOpacity accessibilityRole="button" style={{ padding: 14 }} onPress={() => {
+              const epoch = ++scrollEpoch.current;
+              void reaction.jump(
+                (id, accept) => jumpToMessage(id, row => epoch === scrollEpoch.current &&
+                  (!row.roomId || row.roomId === roomId) && !row.isDeleted && !row.deletedAt &&
+                  accept(row.senderAddress || row.sender?.address || '', row.reactions)),
+                id => { if (epoch === scrollEpoch.current) setPendingFocus(id); },
+                () => { if (epoch === scrollEpoch.current) toastError(t("chatSearch.gone")); },
+              );
+            }}>
+              <Text style={{ color: "black", fontWeight: "600" }}>↑ {t("liveRecap.reactions")}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" style={{ padding: 14, borderLeftWidth: 1, borderLeftColor: "#ddd" }}
+              onPress={() => {
+                reaction.latest();
+                if (hasNewer) void goToLatest();
+                else scrollToBottom();
+              }}>
+              <Text style={{ color: "black", fontWeight: "600" }}>{t("filters.latest")} ↓</Text>
+            </TouchableOpacity>
+          </Animated.View>
+        )}
 
         {pings.length > 0 && !searchOpen ? (
           <Animated.View style={[{ position: "absolute", right: 16, bottom: composerHeight + 68 }, composerRideStyle]}>
