@@ -220,7 +220,7 @@ export default function PillHeader({
               <View style={styles.titleBox}>
                 {/* One line only: a page's subtitle is read out, not drawn. */}
                 <View style={styles.titleLine} accessibilityHint={subtitle || undefined}>
-                  <Text numberOfLines={1} accessibilityRole="header" style={[styles.title, { color: ink }]}>
+                  <Text numberOfLines={1} accessibilityRole="header" style={[styles.title, theme === "immersive" && !skin && { fontSize: 16, lineHeight: 20 }, { color: ink }]}>
                     {title}
                   </Text>
                   {titleBadge ?? null}

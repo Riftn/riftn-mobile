@@ -1,3 +1,4 @@
+import { immersiveTabOffset } from "../../libs/immersiveTabs";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
 import { Image } from "expo-image";
@@ -33,9 +34,10 @@ export default function PillTabs<T extends string>({
   onChange: (id: T) => void;
   beforeTabs?: React.ReactNode;
 }) {
-  const { theme, skin } = useAppTheme();
-  const on = skin ? skin.tabIconActive : "#FFFFFF";
-  const off = skin ? skin.tabIcon : "#808089";
+  const { theme, skin, isLight } = useAppTheme();
+  const immersive = theme === "immersive" && !skin;
+  const on = skin ? skin.tabIconActive : immersive && isLight ? "#161618" : "#FFFFFF";
+  const off = skin ? skin.tabIcon : immersive ? (isLight ? "#404040" : "#D4D4D4") : "#808089";
   const iconOnly = tabs.every((tab) => tab.icon != null);
 
   const boxes = useRef(new Map<string, Box>());
@@ -62,8 +64,8 @@ export default function PillTabs<T extends string>({
     placed.current = true;
     setReady(true);
     // Leave a glimpse of the previous tab only when the selected one still fits.
-    const inset = Math.min(48, Math.max(0, viewportWidth.current - box.w));
-    scrollRef.current?.scrollTo({ x: Math.max(0, beforeWidth.current + box.x - inset), animated: animate });
+    const offset = immersiveTabOffset(beforeWidth.current, box.x, box.w, viewportWidth.current);
+    scrollRef.current?.scrollTo({ x: offset, animated: animate });
   }, [value, x, w]);
 
   useEffect(() => { place(true); }, [place]);
@@ -90,14 +92,19 @@ export default function PillTabs<T extends string>({
       accessibilityRole="tablist"
     >
       {beforeTabs ? (
-        <View style={styles.before} onLayout={(e) => { beforeWidth.current = e.nativeEvent.layout.width; }}>
+        <View style={styles.before} onLayout={(e) => {
+          beforeWidth.current = e.nativeEvent.layout.width;
+          if (immersive) place(false);
+        }}>
           {beforeTabs}
         </View>
       ) : null}
       <View style={styles.tabs}>
         {ready ? (
           <Reanimated.View pointerEvents="none" style={[styles.indicator, indicator]}>
-            <FeedPillIndicator />
+            {immersive ? (
+              <View style={[StyleSheet.absoluteFill, { borderRadius: 9, backgroundColor: isLight ? "#E5E5E5" : "#383838" }]} />
+            ) : <FeedPillIndicator />}
           </Reanimated.View>
         ) : null}
         {tabs.map((tab) => {
@@ -109,6 +116,7 @@ export default function PillTabs<T extends string>({
               key={tab.id}
               onPress={() => onChange(tab.id)}
               onLayout={(e) => onTabLayout(tab.id, e)}
+              hitSlop={immersive ? { top: 4, bottom: 4 } : undefined}
               accessibilityRole="tab"
               accessibilityLabel={tab.label || undefined}
               accessibilityState={{ selected: active }}
