@@ -282,10 +282,10 @@ function ShelfScroll({ single, createIndex, showCreate, paused, children }: Reac
 function usePillColors() {
   const { isLight, skin, accent } = useAppTheme();
   return useMemo(() => {
-    const acc = skin && accent ? `rgba(${accent[0]},${accent[1]},${accent[2]},1)` : null;
+    const acc = skin && accent ? `rgba(${accent[0]},${accent[1]},${accent[2]},0.65)` : null;
     return isLight
-      ? { ink: "hsla(240,8%,7%,1)", sub: "hsla(240,8%,4%,0.56)", line: "hsla(240,8%,4%,0.1)", fill: "transparent", ring: "hsla(240,8%,7%,1)", gap: "hsla(0,0%,100%,1)", wash: "hsla(240,5%,50%,0.2)" }
-      : { ink: "hsla(0,0%,100%,1)", sub: "rgba(255,255,255,0.6)", line: skin ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.14)", fill: skin ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.05)", ring: acc ?? "hsla(0,0%,100%,1)", gap: skin ? "rgba(20,16,32,0.9)" : "hsla(240,6%,5%,1)", wash: "rgba(127,127,135,0.25)" };
+      ? { ink: "hsla(240,8%,7%,1)", sub: "hsla(240,8%,4%,0.56)", line: "hsla(240,8%,4%,0.08)", fill: "transparent", ring: "hsla(240,8%,7%,0.45)", gap: "hsla(0,0%,100%,1)", wash: "hsla(240,5%,50%,0.2)" }
+      : { ink: "hsla(0,0%,100%,1)", sub: "rgba(255,255,255,0.6)", line: skin ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.09)", fill: skin ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.03)", ring: acc ?? "hsla(0,0%,100%,0.5)", gap: skin ? "rgba(20,16,32,0.9)" : "hsla(240,6%,5%,1)", wash: "rgba(127,127,135,0.25)" };
   }, [isLight, skin, accent]);
 }
 
@@ -296,10 +296,10 @@ const FACE_INSET = (PILL_H - FACE_SIZE) / 2;
 const PILL_RADIUS = FACE_RADIUS + FACE_INSET;
 
 function CreateTile({ index, paused }: { index: number; paused: boolean }) {
-  const { ink, ring } = usePillColors();
+  const { ink, line, fill } = usePillColors();
   return (
     <StoryCreateTile height={PILL_H} keyStyle={styles.createKey} index={index} paused={paused}>
-      <View style={[styles.createKey, { borderColor: index >= 0 ? "rgba(255,255,255,0.2)" : ring }]}>
+      <View style={[styles.createKey, index >= 0 ? { borderColor: "rgba(255,255,255,0.12)" } : { borderColor: line, backgroundColor: fill }]}>
         <Icon name="Plus" size={18} color={index >= 0 ? "hsla(0,0%,100%,1)" : ink} strokeWidth={2} />
       </View>
     </StoryCreateTile>
@@ -513,8 +513,7 @@ function PersonTile({ entry, single, onOpen, onMenu }: { entry: ShelfEntry; sing
 const styles = StyleSheet.create({
   wrap: { marginTop: 6, marginBottom: 8, flexGrow: 0 },
   thinLineGap: { marginBottom: 0 },
-  // Same size as the ringed faces in the pills, like the web row (Requests c6031b59).
-  createKey: { width: FACE_SIZE + 7, height: FACE_SIZE + 7, borderRadius: FACE_RADIUS + 3.5, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  createKey: { width: PILL_H, height: PILL_H, borderRadius: PILL_RADIUS, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   row: { flexGrow: 1, gap: 6, paddingVertical: 2, alignItems: "center" },
   singleRow: { width: "100%" },
   avatarButton: { width: 46, height: PILL_H, alignItems: "center", justifyContent: "center" },
