@@ -11,6 +11,7 @@
  * When the keys are not at hand the reply is refused rather than sent in the
  * clear, and the caller keeps the draft.
  */
+import { replyPeer } from './reply-peer';
 import { apiClient } from './api.client';
 import { getAuthUser, getAuthToken, tokenAddress } from './auth.utils';
 import { getConversation } from '../services/dm/dm.api';
@@ -51,13 +52,8 @@ export async function sendQuickReply(input: {
   if (lower(input.recipient) !== me) throw new UnsafeReplyTargetError('Another account');
 
   const conversation = await getConversation(input.conversationId);
-  const members = conversation.participants.map(p => lower(p.participant?.address));
-  if (conversation._id !== input.conversationId || conversation.conversationType !== 'dm'
-    || members.length !== 2 || !members.includes(me)) {
-    throw new UnsafeReplyTargetError('Invalid direct conversation');
-  }
-  const peer = members.find(address => address && address !== me);
-  if (!peer || (input.actorAddress && lower(input.actorAddress) !== peer)) throw new UnsafeReplyTargetError('No one to reply to');
+  const peer = replyPeer(conversation, input.conversationId, me, input.actorAddress)?.address;
+  if (!peer) throw new UnsafeReplyTargetError('Invalid direct conversation');
 
   let content = text;
   if (await chatWantsEncryption(input.conversationId, peer)) {

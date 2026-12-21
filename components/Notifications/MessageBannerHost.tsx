@@ -33,6 +33,7 @@ import { MOTION, SNAP_SPRING } from "../../theme/motion";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useAuthState, useUser } from "../../context/AuthContext";
 import { ScreenNames } from "../../navigation/ScreenNames";
+import { replyPeer } from "../../libs/reply-peer";
 import { setMessageBannerListener, type MessageBanner } from "../../libs/message-banner";
 import { isConversationOpen } from "../../libs/activeChat";
 import { getAvatarUrl } from "../../libs/misc";
@@ -144,23 +145,20 @@ export default function MessageBannerHost() {
   // The other person's picture, once per chat.
   const conversationId = banner?.conversationId;
   const group = !!banner?.group;
+  const actorAddress = banner?.actorAddress;
   useEffect(() => {
-    if (!conversationId || group) return;
+    setPeer(null);
+    if (!conversationId || group || !account) return;
     let live = true;
     void (async () => {
       try {
         const { getConversation } = require("../../services/dm/dm.api") as typeof import("../../services/dm/dm.api");
-        const { getAuthUser } = require("../../libs/auth.utils") as typeof import("../../libs/auth.utils");
-        const [conversation, me] = await Promise.all([getConversation(conversationId), getAuthUser<{ address?: string; walletAddress?: string }>()]);
-        const mine = String(me?.address || me?.walletAddress || "").toLowerCase();
-        const other: any = conversation.participants
-          .map((p: any) => p?.participant)
-          .find((p: any) => p?.address && String(p.address).toLowerCase() !== mine);
-        if (live && other) setPeer({ avatar: other.avatarImageUrl, name: other.displayName || other.username });
+        const conversation = await getConversation(conversationId);
+        if (live) setPeer(replyPeer(conversation, conversationId, account, actorAddress));
       } catch { /* the card reads fine without a picture */ }
     })();
     return () => { live = false; };
-  }, [conversationId, group]);
+  }, [conversationId, group, account, actorAddress]);
 
   const openChat = useCallback(() => {
     const current = bannerRef.current;
@@ -197,7 +195,8 @@ export default function MessageBannerHost() {
       armTimer(1200);
     } catch (error: any) {
       setSendState("idle");
-      toastError(error?.message || t("quickReply.failedTitle", { defaultValue: "Your reply wasn't sent" }));
+      const message = error instanceof TypeError || error?.unsafeTarget ? null : error?.message;
+      toastError(message || t("quickReply.failedTitle", { defaultValue: "Your reply wasn't sent" }));
     } finally {
       sending.current = false;
     }

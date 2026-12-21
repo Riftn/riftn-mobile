@@ -37,6 +37,16 @@ export function formatCount(value: number | string | null | undefined): string {
   return sign + String(abs);
 }
 
+/** Affiliate view counts stay exact. App language keys such as zh_tw are not Intl tags. */
+export function formatAffiliateViews(count: number, language?: string): string {
+  const locale = language?.replace(/_/g, '-') || 'en';
+  try {
+    return count.toLocaleString([locale, 'en']); // exact-number
+  } catch {
+    return count.toLocaleString('en'); // exact-number
+  }
+}
+
 /** Placeholders in translated copy that hold a counter. {{count}} covers plurals. */
 export const COUNTER_PLACEHOLDERS = new Set([
   'count', 'views', 'likes', 'listens', 'listeners', 'followers', 'following', 'attended',

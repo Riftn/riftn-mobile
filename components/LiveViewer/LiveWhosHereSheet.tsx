@@ -12,7 +12,8 @@
  */
 import React, { memo, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { I18nManager, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatDistance } from "date-fns";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
@@ -79,12 +80,16 @@ const Row: React.FC<{
  * is on screen: the player re-renders on every chat line, and with this inline
  * the closed sheet rebuilt all of it each time.
  */
-function WhosHereBody({ audience, loading, onOpen }: {
+function WhosHereBody({ audience, loading, onOpen, onClose }: {
+  onClose: () => void;
   audience: LiveAudience | undefined;
   loading: boolean;
   onOpen: (identifier: string) => void;
 }) {
   const { t } = useTranslation();
+  const { left, right } = useSafeAreaInsets();
+  const start = I18nManager.isRTL ? right : left;
+  const end = I18nManager.isRTL ? left : right;
   const { skin, theme, accent } = useAppTheme();
   const boxed = !!skin;
   const radius = skin?.square ? 0 : 14;
@@ -109,7 +114,7 @@ function WhosHereBody({ audience, loading, onOpen }: {
         <View style={styles.grab} />
       </View>
       <View style={styles.body} testID="live-whos-here-sheet">
-        <View style={styles.head}>
+        <View style={[styles.head, { paddingStart: start + 16, paddingEnd: end + 6 }]}>
           <Text style={styles.title}>{t("liveViewer.whosHere")}</Text>
           <View style={styles.watching}>
             <Icon name="Eye" size={14} color={MUTED} />
@@ -117,6 +122,14 @@ function WhosHereBody({ audience, loading, onOpen }: {
               {t("liveViewer.watchingCount", { count: audience?.watching ?? 0, formatted: formatCompactNumber(audience?.watching ?? 0) })}
             </Text>
           </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("common.close", { defaultValue: "Close" })}
+            onPress={onClose}
+            style={styles.close}
+          >
+            <Icon name="X" size={20} color={TEXT} />
+          </Pressable>
         </View>
 
         {host
@@ -231,7 +244,7 @@ function LiveWhosHereSheetComponent({ visible, onClose, onOpenProfile, audience,
 
   return (
     <GlassModal visible={visible} onClose={onClose} onDismiss={finishDismiss} presentation="bottom" scrollable dragFromContent maxHeight="82%" blurIntensity={50}>
-      <WhosHereBody audience={audience} loading={loading} onOpen={open} />
+      <WhosHereBody audience={audience} loading={loading} onOpen={open} onClose={onClose} />
     </GlassModal>
   );
 }
@@ -240,10 +253,11 @@ const styles = StyleSheet.create({
   grabWrap: { alignItems: "center", paddingTop: 10, paddingBottom: 2 },
   grab: { width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.22)" },
   body: { paddingBottom: 18 },
-  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10 },
-  title: { color: TEXT, fontSize: 16, fontWeight: "800" },
-  watching: { flexDirection: "row", alignItems: "center", gap: 5 },
-  watchingText: { color: MUTED, fontSize: 13, fontWeight: "600" },
+  head: { flexDirection: "row", alignItems: "center", gap: 8 },
+  close: { width: 44, height: 44, alignItems: "center", justifyContent: "center", opacity: 0.7 },
+  title: { flex: 1, color: TEXT, fontSize: 16, fontWeight: "800" },
+  watching: { maxWidth: "50%", flexDirection: "row", alignItems: "center", gap: 5 },
+  watchingText: { flexShrink: 1, color: MUTED, fontSize: 13, fontWeight: "600" },
   bento: { marginHorizontal: 12, marginBottom: 10, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: LINE },
   flat: { paddingHorizontal: 16, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.16)" },
   label: { color: MUTED, fontSize: 11, fontWeight: "800", letterSpacing: 0.8, textTransform: "uppercase", marginBottom: 4 },
