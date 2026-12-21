@@ -10268,6 +10268,9 @@
     }
   },
   "earnings": {
+    "grossBySource": "Qezenca giştî li gorî çavkaniyê",
+    "paymentsBySource": "Dravdan li gorî çavkaniyê",
+    "unavailable": "Ne berdest e",
     "title": "Qezencên",
     "filter24h": "24s",
     "filter7d": "7 roj",
@@ -15835,6 +15838,12 @@
     "libraryFavoriteRemove": "Ji bijarteyan rake"
   },
   "fractions": {
+    "noticeExpired": "Dema vê pêşniyarê bi dawî bû.",
+    "noticeFailed": "Pêşniyar nehat piştrastkirin. Paşê dîsa biceribîne.",
+    "noticeUnavailable": "Pêşniyara destpêkê êdî ne berdest e.",
+    "noticeUnknown": "Ev hişyarî pêşniyareke diyarkirî nîşan nade. Tenê pêşniyarên heyî tên nîşandan.",
+    "noticeWithdrawn": "Ev pêşniyar hat vekişandin.",
+    "notifiedOffer": "Pêşniyara di hişyariyê de",
     "title": "Perçe",
     "perUpload": "1000 ji bo her barkirinê",
     "tabBrowse": "Bigere",

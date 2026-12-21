@@ -8731,6 +8731,9 @@
     }
   },
   "earnings": {
+    "grossBySource": "Bruto-inkomsten per bron",
+    "paymentsBySource": "Betalingen per bron",
+    "unavailable": "Niet beschikbaar",
     "filter24h": "24u",
     "filter7d": "7d",
     "filter30d": "30d",
@@ -14563,6 +14566,12 @@
     "watchlist": "Volglijst"
   },
   "fractions": {
+    "noticeExpired": "Dit aanbod is verlopen.",
+    "noticeFailed": "Het aanbod kon niet worden gecontroleerd. Probeer het later opnieuw.",
+    "noticeUnavailable": "Het oorspronkelijke aanbod is niet meer beschikbaar.",
+    "noticeUnknown": "Deze melding verwijst niet naar een specifiek aanbod. Alleen actuele aanbiedingen worden getoond.",
+    "noticeWithdrawn": "Dit aanbod is ingetrokken.",
+    "notifiedOffer": "Aanbod uit de melding",
     "feed": {
       "tipped": "gaf een fooi aan",
       "sentTokens": "stuurde tokens naar",

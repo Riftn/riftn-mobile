@@ -8688,6 +8688,9 @@
     "tileSourceKind": "{{source}} · {{kind}}"
   },
   "earnings": {
+    "grossBySource": "按来源划分的总收入",
+    "paymentsBySource": "按来源划分的付款笔数",
+    "unavailable": "暂无数据",
     "filter24h": "24小时",
     "filter7d": "7天",
     "filter30d": "30天",
@@ -14074,6 +14077,12 @@
     "audioExportMp3": "MP3 · 128 kbps"
   },
   "fractions": {
+    "noticeExpired": "此出价已过期。",
+    "noticeFailed": "无法核实此出价。请稍后重试。",
+    "noticeUnavailable": "原出价已不可用。",
+    "noticeUnknown": "此通知未指明具体出价。仅显示当前有效的出价。",
+    "noticeWithdrawn": "此出价已撤回。",
+    "notifiedOffer": "通知中的出价",
     "title": "碎片",
     "perUpload": "每次上传 1000 份",
     "tabBrowse": "浏览",

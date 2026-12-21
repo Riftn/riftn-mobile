@@ -8598,6 +8598,9 @@
     }
   },
   "earnings": {
+    "grossBySource": "Revenus bruts par source",
+    "paymentsBySource": "Paiements par source",
+    "unavailable": "Indisponible",
     "filter24h": "24h",
     "filter7d": "7j",
     "filter30d": "30j",
@@ -14366,6 +14369,12 @@
     "watchlist": "Liste de suivi"
   },
   "fractions": {
+    "noticeExpired": "Cette offre a expiré.",
+    "noticeFailed": "Impossible de vérifier l’offre. Réessayez plus tard.",
+    "noticeUnavailable": "L’offre initiale n’est plus disponible.",
+    "noticeUnknown": "Cette notification ne précise pas de quelle offre il s’agit. Seules les offres en cours sont affichées.",
+    "noticeWithdrawn": "Cette offre a été retirée.",
+    "notifiedOffer": "Offre de la notification",
     "feed": {
       "tipped": "a donné un pourboire à",
       "sentTokens": "a envoyé des jetons à",

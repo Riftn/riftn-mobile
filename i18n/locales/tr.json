@@ -9452,6 +9452,9 @@
     }
   },
   "earnings": {
+    "grossBySource": "Kaynağa göre brüt kazanç",
+    "paymentsBySource": "Kaynağa göre ödemeler",
+    "unavailable": "Kullanılamıyor",
     "filter24h": "24s",
     "filter7d": "7g",
     "filter30d": "30g",
@@ -15226,6 +15229,12 @@
     "watchlist": "Takip listesi"
   },
   "fractions": {
+    "noticeExpired": "Bu teklifin süresi doldu.",
+    "noticeFailed": "Teklif doğrulanamadı. Daha sonra tekrar deneyin.",
+    "noticeUnavailable": "İlk teklif artık mevcut değil.",
+    "noticeUnknown": "Bu bildirim belirli bir teklifi belirtmiyor. Yalnızca güncel teklifler gösteriliyor.",
+    "noticeWithdrawn": "Bu teklif geri çekildi.",
+    "notifiedOffer": "Bildirimdeki teklif",
     "feed": {
       "tipped": "bahşiş gönderdi:",
       "sentTokens": "token gönderdi:",

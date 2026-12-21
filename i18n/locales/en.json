@@ -8786,6 +8786,9 @@
     }
   },
   "earnings": {
+    "grossBySource": "Gross earnings by source",
+    "paymentsBySource": "Payments by source",
+    "unavailable": "Unavailable",
     "filter24h": "24h",
     "filter7d": "7d",
     "filter30d": "30d",
@@ -15044,6 +15047,12 @@
     "watchlist": "Watchlist"
   },
   "fractions": {
+    "noticeExpired": "This offer expired.",
+    "noticeFailed": "Could not verify the offer. Try again later.",
+    "noticeUnavailable": "The original offer is no longer available.",
+    "noticeUnknown": "This notification does not identify a specific offer. Only current offers are shown.",
+    "noticeWithdrawn": "This offer was withdrawn.",
+    "notifiedOffer": "Offer from notification",
     "feed": {
       "tipped": "tipped",
       "sentTokens": "sent tokens to",

@@ -8621,6 +8621,9 @@
     }
   },
   "earnings": {
+    "grossBySource": "إجمالي الأرباح حسب المصدر",
+    "paymentsBySource": "المدفوعات حسب المصدر",
+    "unavailable": "غير متاح",
     "filter24h": "24 س",
     "filter7d": "7 أيام",
     "filter30d": "30 يومًا",
@@ -14392,6 +14395,12 @@
     "watchlist": "قائمة المتابعة"
   },
   "fractions": {
+    "noticeExpired": "انتهت صلاحية هذا العرض.",
+    "noticeFailed": "تعذّر التحقق من العرض. حاول مرة أخرى لاحقًا.",
+    "noticeUnavailable": "لم يعد العرض الأصلي متاحًا.",
+    "noticeUnknown": "لا يحدد هذا الإشعار عرضًا بعينه. تظهر العروض الحالية فقط.",
+    "noticeWithdrawn": "تم سحب هذا العرض.",
+    "notifiedOffer": "العرض الوارد في الإشعار",
     "feed": {
       "tipped": "أرسل إكرامية إلى",
       "sentTokens": "أرسل رموزًا إلى",
