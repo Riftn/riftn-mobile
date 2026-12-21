@@ -15,8 +15,7 @@ import Avatar from "../common/Avatar";
 import { useUser, useAuthActions } from "../../context/AuthContext";
 import { useHorizontalSectionGuard, usePagerGestureRef } from "../../context/PagerGestureContext";
 import { useAppTheme } from "../../context/ThemeContext";
-import { MATURE_CONTENT_ENABLED } from "../../config/storefront";
-import { useKidsModeLock } from "../../hooks/useKidsModeLock";
+import { useHomeMatureAllowed } from "../../hooks/useHomePostFilter";
 import { useLiveNowItems, LiveFace, type LiveNowItem } from "../Home/LiveNowBar";
 import { getStoryShelf, type ShelfEntry } from "../../services/stories.service";
 import { openStoryCreator, openStoryViewer, storiesState, type PendingMoment } from "../../store/stories.store";
@@ -89,9 +88,8 @@ function useStoryShelf(me: string, liveHosts: string, canSeeMature: boolean, ena
 function useShelfState() {
   const user = useUser();
   const me = (user?.walletAddress || user?.address || "").toLowerCase();
-  const { items: live, open: openLive, loading: liveLoading } = useLiveNowItems();
-  const kidsMode = useKidsModeLock();
-  const canSeeMature = MATURE_CONTENT_ENABLED && user?.showMatureContent === true && !kidsMode;
+  const { items: live, open: openLive, loading: liveLoading } = useLiveNowItems(undefined, true);
+  const canSeeMature = useHomeMatureAllowed();
   const rooms = useGameLobbies();
   const liveHosts = [...new Set(live.map(item => (item.wallet || "").toLowerCase()).filter(Boolean).concat(rooms.map(room => room.hostAddress.toLowerCase())))].sort().slice(0, 100).join(",");
   const { storiesEnabled, storiesSettingLoading } = useStoriesEnabled();

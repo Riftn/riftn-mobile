@@ -1,3 +1,4 @@
+import { recordAcceptedFollow } from '../libs/accepted-follow-requests';
 import { IS_APP_STORE_BUILD } from '../config/storefront';
 import { CC_LICENSE_NAMES, DEFAULT_LICENSE_KEY, POST_LICENSES, getDefaultLicense, type PostLicense } from '../libs/post-license';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -497,6 +498,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     setProcessingId(reqId);
     try {
       await acceptFollowRequest(reqId);
+      recordAcceptedFollow(userAddressKey, reqId);
       setRequests(prev => prev.filter(r => r.requestId !== reqId));
       patchUser((prev: any) => ({ pendingFollowRequests: Math.max(0, (prev?.pendingFollowRequests || 1) - 1) }));
     } catch (e) {
@@ -504,7 +506,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     } finally {
       setProcessingId(null);
     }
-  }, [patchUser]);
+  }, [patchUser, userAddressKey]);
 
   const handleRejectOne = useCallback(async (reqId: string) => {
     setProcessingId(reqId);

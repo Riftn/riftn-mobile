@@ -1,3 +1,4 @@
+import { useHomePostFilter } from "../../hooks/useHomePostFilter";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { LiveDot } from "../common/LiveDot";
 import SkeletonBlock from '../Feed/SkeletonBlock';
@@ -311,14 +312,15 @@ const CinematicLive: React.FC<CinematicLiveProps> = ({
   });
 
   const fallbackGame = t("live.justChatting");
+  const publicPost = useHomePostFilter();
   const streams = useMemo<Stream[]>(() => {
     const rows: LiveStreamEntity[] = Array.isArray(data)
       ? data
       : Array.isArray((data as any)?.result)
         ? (data as any).result
         : [];
-    return sortLiveThenReplays(rows).map((row, i) => toStream(row, i, fallbackGame));
-  }, [data, fallbackGame]);
+    return sortLiveThenReplays(rows.filter(publicPost)).map((row, i) => toStream(row, i, fallbackGame));
+  }, [data, fallbackGame, publicPost]);
 
   // One ring per creator who is on air right now.
   const liveCreators = useMemo(() => {

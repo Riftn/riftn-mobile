@@ -274,6 +274,7 @@
     "publicOnly": "Externe streams moeten openbaar zijn en direct starten. Schakel planning en toegangsbeperkingen uit."
   },
   "tokenStore": {
+    "cardEligibility": "Controleer in de betaalinstellingen van je appstore of je betaalpas of creditcard wordt geaccepteerd.",
     "configError": "Beschikbaarheid van Tokens kon niet worden gecontroleerd.",
     "title": "Tokens kopen",
     "balance": "Saldo: {{amount}}",
@@ -3968,6 +3969,7 @@
     "transferDhb": "Tokens overmaken"
   },
   "wallet": {
+    "peerCardEligibility": "Bekijk per aanbieding op Peer of je met een betaalpas of creditcard kunt betalen.",
     "peer": {
       "address": "Je Riftn-adres op Base",
       "balance": "USDC-saldo op Base",
@@ -8731,6 +8733,9 @@
     }
   },
   "earnings": {
+    "grossBySource": "Bruto-inkomsten per bron",
+    "paymentsBySource": "Betalingen per bron",
+    "unavailable": "Niet beschikbaar",
     "filter24h": "24u",
     "filter7d": "7d",
     "filter30d": "30d",
@@ -14563,6 +14568,12 @@
     "watchlist": "Volglijst"
   },
   "fractions": {
+    "noticeExpired": "Dit aanbod is verlopen.",
+    "noticeFailed": "Het aanbod kon niet worden gecontroleerd. Probeer het later opnieuw.",
+    "noticeUnavailable": "Het oorspronkelijke aanbod is niet meer beschikbaar.",
+    "noticeUnknown": "Deze melding verwijst niet naar een specifiek aanbod. Alleen actuele aanbiedingen worden getoond.",
+    "noticeWithdrawn": "Dit aanbod is ingetrokken.",
+    "notifiedOffer": "Aanbod uit de melding",
     "feed": {
       "tipped": "gaf een fooi aan",
       "sentTokens": "stuurde tokens naar",

@@ -87,6 +87,23 @@ describe('hooks/useDrafts', () => {
     expect(result.current.drafts[0].bodyText).toBe('hello');
   });
 
+  it('preserves image types in URI order when reopening a local draft', async () => {
+    const images = {
+      imageUris: ['content://media/1', 'content://media/2', 'content://media/3'],
+      imageMimeTypes: ['image/heic', 'image/png', 'image/gif'],
+    };
+    const composer = renderHook(() => useDrafts(ADDRESS));
+    await waitFor(() => expect(composer.result.current.loading).toBe(false));
+    await act(async () => {
+      await composer.result.current.saveDraft({ ...newDraft('photos'), ...images });
+    });
+    composer.unmount();
+
+    const reopened = renderHook(() => useDrafts(ADDRESS));
+    await waitFor(() => expect(reopened.result.current.loading).toBe(false));
+    expect(reopened.result.current.drafts[0]).toMatchObject(images);
+  });
+
   it('saves locally and stamps the server row id onto the draft', async () => {
     const { result } = renderHook(() => useDrafts(ADDRESS));
     await waitFor(() => expect(result.current.loading).toBe(false));

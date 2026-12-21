@@ -58,6 +58,8 @@ export interface Draft {
   socialImageUri?: string | null;
   categories: string[];
   imageUris: string[];
+  /** Local files may have extensionless URIs. Older drafts only saved the URIs. */
+  imageMimeTypes?: string[];
   videoUri: string | null;
   audio?: import("./useUploadPost").PickedAudio | null;
   videoTrim?: import("../components/Upload/VideoTrimSheet").VideoTrim | null;

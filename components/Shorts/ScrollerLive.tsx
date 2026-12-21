@@ -1,3 +1,4 @@
+import { useHomePostFilter } from '../../hooks/useHomePostFilter';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Animated, BackHandler, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
@@ -54,7 +55,8 @@ export default function ScrollerLive({ active, onClose }: { active: boolean; onC
   const offset = useRef(0);
   const query = useQuery({ ...liveStreamsQuery, enabled: active, refetchOnMount: "always", refetchInterval: active ? 60_000 : false });
   const blockedVersion = useBlockedAuthorsVersion();
-  const rooms = useMemo(() => swipeRooms(liveStreamRows(query.data), isAuthorBlocked), [query.data, blockedVersion]);
+  const publicPost = useHomePostFilter();
+  const rooms = useMemo(() => swipeRooms(liveStreamRows(query.data).filter(publicPost), isAuthorBlocked), [query.data, blockedVersion, publicPost]);
   const list = useRef<FlatList<Room>>(null);
   const intro = Math.min(height / 2, rooms.length ? 112 : 44);
   const openSetup = () => requireAuth(() => navigation.navigate(ScreenNames.Upload, { live: true }));
