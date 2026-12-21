@@ -59,6 +59,7 @@ export const IslandCapsule = memo(function IslandCapsule({
   activeIndex,
   menuOpen,
   onSelectFeed,
+  onShortsFilters,
   onLogoPress,
   onAvatarPress,
   pullMotion,
@@ -66,6 +67,7 @@ export const IslandCapsule = memo(function IslandCapsule({
   activeIndex: number;
   menuOpen: boolean;
   onSelectFeed?: (index: number) => void;
+  onShortsFilters?: () => void;
   /** Old feed-menu toggle; the mark no longer opens a menu. */
   onToggleMenu?: () => void;
   /** The mark: Home, or on Home back to the top with a fresh feed. */
@@ -103,6 +105,17 @@ export const IslandCapsule = memo(function IslandCapsule({
     const x = positions.current[activeIndex];
     if (x != null) rail.current?.scrollTo({ x: Math.max(0, x - screenWidth / 3), animated: true });
   }, [activeIndex, screenWidth]);
+  if (onSelectFeed && onShortsFilters) {
+    return <View style={styles.actions} pointerEvents="box-none">
+      <Pressable onPress={() => onSelectFeed(0)} style={styles.action} accessibilityRole="button" accessibilityLabel={t("common.back")}>
+        <Icon name="ArrowLeft" size={22} color={colors.foreground} />
+      </Pressable>
+      <View style={{ flex: 1 }} pointerEvents="none" />
+      <Pressable onPress={onShortsFilters} style={styles.action} accessibilityRole="button" accessibilityLabel={t("filters.filters")}>
+        <Icon name="SlidersHorizontal" size={22} color={colors.foreground} />
+      </Pressable>
+    </View>;
+  }
   if (onSelectFeed) {
     return (
       <View style={[styles.phoneHeader, { backgroundColor: colors.background }]}>
@@ -267,13 +280,13 @@ export const IslandFeedMenu = memo(function IslandFeedMenu({
 
 const styles = StyleSheet.create({
   phoneHeader: { height: PHONE_FEED_HEIGHT, zIndex: 2 },
-  actions: { height: 50, flexDirection: "row", alignItems: "center", paddingLeft: 15, paddingRight: 4 },
+  actions: { height: 50, flexDirection: "row", alignItems: "center", paddingLeft: 12, paddingRight: 8 },
   brand: { width: 96, height: 44, justifyContent: "center" },
   action: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   unreadDot: { position: "absolute", right: 9, top: 8, width: 9, height: 9, borderRadius: 5, backgroundColor: "#f22" },
-  topics: { alignItems: "center", paddingHorizontal: 8, gap: 4 },
+  topics: { alignItems: "center", paddingHorizontal: 12, gap: 8 },
   topic: { height: 44, justifyContent: "center" },
-  topicText: { fontSize: 14, fontWeight: "600", color: "#f5f5f5", paddingHorizontal: 8, paddingVertical: 7, backgroundColor: "#272727", borderRadius: 8, overflow: "hidden" },
+  topicText: { fontSize: 14, fontWeight: "600", color: "#f5f5f5", paddingHorizontal: 12, paddingVertical: 7, backgroundColor: "#272727", borderRadius: 8, overflow: "hidden" },
   selectedTopic: { backgroundColor: "#f5f5f5", color: "#101010" },
   wrap: {
     height: ISLAND_BAR_HEIGHT,
