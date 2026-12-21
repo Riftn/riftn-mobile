@@ -617,6 +617,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
 }) => {
   const { t } = useTranslation();
   const { theme, skin, accent, isLight } = useAppTheme();
+  const immersive = theme === 'immersive' && !skin;
   const studio = theme === 'system' || !!skin;
   /** Lyrics over the animation, toggled beside the pop-out button. */
   const [showLyrics, setShowLyrics] = useState(false);
@@ -1412,7 +1413,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
   );
 
   const renderBottomChrome = () => (
-    <View pointerEvents="box-none" style={styles.bottomChrome}>
+    <View pointerEvents="box-none" style={[styles.bottomChrome, immersive && styles.stackedChrome]}>
       <VideoScrubZone
         enabled={shownDuration > 0}
         opacity={controlsOpacity}
@@ -1479,7 +1480,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
       </View>
       </VideoScrubZone>
       {/* Keep preset scrolling outside the seek gesture, above its empty slot. */}
-      <View style={styles.stylePicker}>
+      <View style={[styles.stylePicker, immersive && styles.presetRow]}>
         <StylePicker style={vizStyle} onStyleChange={handleStyleChange} />
       </View>
     </View>
@@ -1663,6 +1664,8 @@ const styles = StyleSheet.create({
     paddingBottom: 0,
     gap: 0,
   },
+  stackedChrome: { height: 48 + CONTROL_SIZE + 8, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.54)" },
+  presetRow: { bottom: 52, left: 8, right: 8 },
   stylePicker: {
     position: "absolute",
     bottom: 14,

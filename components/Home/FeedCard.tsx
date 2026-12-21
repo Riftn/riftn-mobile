@@ -1241,7 +1241,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const openPost = useCallback((toViewer: boolean) => {
     if (scrubBoundary.claimed.value) return;
     if (disablePress) return;
-    if (toViewer && !watchPage && isVideo && !isLive && videoViewerReady) {
+    if (toViewer && isVideo && !isLive && videoViewerReady) {
       handleVideoViewerPress();
       return;
     }
@@ -1264,11 +1264,11 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       navigation.navigate(ScreenNames.FeedDetail, { postId: String(tokenId) });
     }
   }, [
-    disablePress, watchPage, isLive, isVideo, videoViewerReady, handleVideoViewerPress, openLive, item, tokenId, postVideoUrl, audioSource,
+    disablePress, isLive, isVideo, videoViewerReady, handleVideoViewerPress, openLive, item, tokenId, postVideoUrl, audioSource,
     navigation, hideUserProfile, onBeforeNavigate, soundtrack, scrubBoundary.claimed, profileFeed,
   ]);
 
-  const handleCardPress = useCallback(() => openPost(true), [openPost]);
+  const handleCardPress = useCallback(() => openPost(!watchPage), [openPost, watchPage]);
   // Filled by the caption: a cut-off caption spends the first tap opening the
   // rest of its text, and only the next one leaves for the post.
   const captionTapExpand = useRef<(() => boolean) | null>(null);
