@@ -67,6 +67,7 @@ const SWATCHES: Record<AppThemeName, Swatch> = {
   winter: winterSwatch,
   war: { page: '#060a09', image: require('../../assets/theme-previews/war.webp'), bento: 'rgba(14,20,18,0.82)', border: 'rgba(79,227,224,0.4)', line: 'rgba(214,208,190,0.9)', faint: 'rgba(79,227,224,0.3)', accent: '#4fe3e0', square: true },
   scroller: { edge: true, page: '#000000', bento: '#1c1c1e', border: '#333333', line: '#ffffff', faint: '#888888', accent: '#c1ff39' },
+  'immersive-light': { page: '#ffffff', bento: '#f4f4f6', border: '#e2e2e6', line: '#171717', faint: '#717171', accent: '#171717', flat: true, edge: true },
   'scroller-light': { edge: true, page: '#ffffff', bento: '#f1f1f3', border: '#e2e2e6', line: '#0b0b0d', faint: '#a1a1aa', accent: '#c1ff39' },
   osaka: { page: '#0a0812', image: require('../../assets/theme-previews/osaka.webp'), bento: 'rgba(17,14,28,0.8)', border: 'rgba(255,111,181,0.28)', line: 'rgba(236,233,245,0.9)', faint: 'rgba(176,170,196,0.35)', accent: '#ff6fb5' },
   island: { page: '#1a2a4a', image: require('../../assets/theme-previews/island.webp'), bento: 'rgba(220,245,255,0.16)', border: 'rgba(255,255,255,0.4)', line: 'rgba(255,255,255,0.9)', faint: 'rgba(255,255,255,0.4)', accent: '#ff7a8a' },
@@ -138,6 +139,7 @@ export const ThemeSample: React.FC<{
 }> = ({ value, label, active, ring, onPress, width = CARD_W, height = CARD_H }) => {
   const { t } = useTranslation();
   const { themeHues } = useAppTheme();
+  const immersive = value === 'immersive' || value === 'immersive-light';
   const previewLabel = t('welcome.preview', { defaultValue: 'Preview' });
   const base = SWATCHES[value];
   const s = value === 'scroller' || value === 'scroller-light' ? { ...base, accent: scrollerColor(themeHues.scroller).hex } : base;
@@ -199,9 +201,9 @@ export const ThemeSample: React.FC<{
           <View
             style={{
               height: 12,
-              ...(value === 'immersive' ? { marginHorizontal: -7 } : {}),
-              borderRadius: value === 'immersive' ? 0 : s.square ? 0 : 6,
-              backgroundColor: s.flat && value !== 'immersive' ? 'transparent' : s.bento,
+              ...(immersive ? { marginHorizontal: -7 } : {}),
+              borderRadius: immersive ? 0 : s.square ? 0 : 6,
+              backgroundColor: s.flat && !immersive ? 'transparent' : s.bento,
               borderWidth: 1,
               borderColor: s.border,
               flexDirection: 'row',
@@ -217,7 +219,7 @@ export const ThemeSample: React.FC<{
               />
             ))}
           </View>
-          {value === 'immersive' && (
+          {immersive && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 6 }}>
               {[0, 1, 2, 3].map(i => (
                 <View key={i} style={{ flex: 1, height: i ? 2 : 6, borderRadius: 3, backgroundColor: i ? s.faint : s.line }} />
@@ -230,8 +232,8 @@ export const ThemeSample: React.FC<{
           <View
             style={{
               height: 14,
-              marginHorizontal: value === 'immersive' ? -7 : 10,
-              borderRadius: s.square || value === 'immersive' ? 0 : 7,
+              marginHorizontal: immersive ? -7 : 10,
+              borderRadius: s.square || immersive ? 0 : 7,
               backgroundColor: s.flat ? 'transparent' : s.bento,
               borderWidth: 1,
               borderColor: s.border,

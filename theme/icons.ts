@@ -44,7 +44,7 @@ export function themeIconUrl(theme: string, key: string): string | undefined {
   }
   if (theme === 'scroller-light' || theme === 'minimal-light' || ((theme === 'scroller' || theme === 'minimal') && isLightTone())) theme = 'light';
   if (theme === 'scroller') theme = 'minimal';
-  if (theme === 'immersive' || theme === 'system-light') theme = 'system';
+  if (theme === 'immersive' || theme === 'immersive-light' || theme === 'system-light') theme = 'system';
   key = ICON_ALIASES[key] ?? key;
   if (!PUBLISHED_KEYS.has(key)) return undefined;
   if (theme === 'glass') return `${WEBSITE_LINK}/theme-icons/glass/${key}.svg?v=${THEME_ICON_REVISION}`;

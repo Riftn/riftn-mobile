@@ -14,5 +14,5 @@ export function avatarRadius(size: number): number {
 
 // Scroller Light shares Scroller's layout but keeps the standard avatar corners.
 export function profileAvatarRadius(choice: AppThemeName, size: number): number {
-  return choice === "scroller" || choice === "immersive" ? size / 2 : avatarRadius(size);
+  return choice === "scroller" || choice === "immersive" || choice === "immersive-light" ? size / 2 : avatarRadius(size);
 }

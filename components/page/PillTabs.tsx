@@ -34,10 +34,10 @@ export default function PillTabs<T extends string>({
   onChange: (id: T) => void;
   beforeTabs?: React.ReactNode;
 }) {
-  const { theme, skin, isLight } = useAppTheme();
+  const { theme, skin } = useAppTheme();
   const immersive = theme === "immersive" && !skin;
-  const on = skin ? skin.tabIconActive : immersive && isLight ? "#161618" : "#FFFFFF";
-  const off = skin ? skin.tabIcon : immersive ? (isLight ? "#404040" : "#D4D4D4") : "#808089";
+  const on = skin ? skin.tabIconActive : "#FFFFFF";
+  const off = skin ? skin.tabIcon : immersive ? "#D4D4D4" : "#808089";
   const iconOnly = !immersive && tabs.every((tab) => tab.icon != null);
 
   const boxes = useRef(new Map<string, Box>());
@@ -103,7 +103,7 @@ export default function PillTabs<T extends string>({
         {ready ? (
           <Reanimated.View pointerEvents="none" style={[styles.indicator, indicator]}>
             {immersive ? (
-              <View style={[StyleSheet.absoluteFill, { borderRadius: 9, backgroundColor: isLight ? "#E5E5E5" : "#383838" }]} />
+              <View style={[StyleSheet.absoluteFill, { borderRadius: 9, backgroundColor: "#383838" }]} />
             ) : <FeedPillIndicator />}
           </Reanimated.View>
         ) : null}

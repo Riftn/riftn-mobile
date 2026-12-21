@@ -42,7 +42,7 @@ describe('mobile app themes', () => {
   it('gives every canvas theme a solid page colour and a skin, and system and minimal none', () => {
     for (const name of APP_THEMES) {
       const skin = getThemeSkin(name);
-      if (name === 'system' || name === 'system-light' || name === 'colourful' || name === 'immersive' || name === 'minimal' || name === 'minimal-light') {
+      if (name === 'system' || name === 'system-light' || name === 'colourful' || name === 'immersive' || name === 'immersive-light' || name === 'minimal' || name === 'minimal-light') {
         expect(skin).toBeNull();
         continue;
       }
