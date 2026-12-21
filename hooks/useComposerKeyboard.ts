@@ -156,13 +156,11 @@ export function useComposerKeyboard(viewportHeight: number = 0, options: Compose
       clearTimers();
       timers.current = SETTLE_MS.map((ms) => setTimeout(measure, ms));
       // Samsung Keyboard changes height after it opens (its toolbar and
-      // suggestion strip come and go as you type) and Android sends no event
-      // for it, so the box sat half under the taller keys. The iPhone keyboard
-      // does the same when its suggestion strip arrives after the keys (the
-      // live chat box ended up behind it). Keep checking the keyboard's latest
-      // frame for as long as it is up.
+      // suggestion strip come and go as you type) and Android sends no event.
+      // iOS sends frame changes, but metrics() still holds the last didShow.
+      // Keep measuring the composer without restoring that older frame.
       const poll = setInterval(() => {
-        const latest = typeof Keyboard.metrics === "function" ? Keyboard.metrics() : undefined;
+        const latest = Platform.OS !== "ios" && typeof Keyboard.metrics === "function" ? Keyboard.metrics() : undefined;
         if (latest && latest.height > 0 && keyboardTop.current != null) keyboardTop.current = readTop(latest);
         measure();
       }, KEEP_MEASURING_MS);
@@ -172,6 +170,7 @@ export function useComposerKeyboard(viewportHeight: number = 0, options: Compose
     const settled = (event: KeyboardEvent) => {
       if (keyboardTop.current == null || !(event.endCoordinates?.height > 0)) return;
       keyboardTop.current = readTop(event.endCoordinates);
+      fallback.current = event.endCoordinates.height;
       measure();
     };
     const hide = () => {
@@ -184,7 +183,11 @@ export function useComposerKeyboard(viewportHeight: number = 0, options: Compose
     const shown = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow", show);
     const hidden = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide", hide);
     const frames = Platform.OS === "ios"
-      ? [Keyboard.addListener("keyboardDidShow", settled), Keyboard.addListener("keyboardDidChangeFrame", settled)]
+      ? [
+          Keyboard.addListener("keyboardDidShow", settled),
+          Keyboard.addListener("keyboardWillChangeFrame", settled),
+          Keyboard.addListener("keyboardDidChangeFrame", settled),
+        ]
       : [];
     // Focus can pass from search to the composer without another show event.
     const current = Keyboard.metrics?.();

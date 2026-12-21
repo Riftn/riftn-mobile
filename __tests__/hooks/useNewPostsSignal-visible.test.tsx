@@ -8,7 +8,7 @@ const mockClient = { getQueryData: () => [] };
 const mockMerge = jest.fn();
 const mockFetch = jest.fn(async (..._args: any[]) => mockData);
 jest.mock('@tanstack/react-query', () => ({
-  useQuery: (options: any) => { mockOptions = options; return { data: mockData }; },
+  useQuery: (options: any) => { mockOptions = options; return { data: mockData, isFetchedAfterMount: true }; },
   useQueryClient: () => mockClient,
 }));
 jest.mock('../../services/feed.unified.service', () => ({ getUnifiedFeedSignal: (...args: any[]) => mockFetch(...args) }));
@@ -19,7 +19,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   Object.defineProperty(AppState, 'currentState', { configurable: true, value: 'active', writable: true });
   jest.spyOn(AppState, 'addEventListener').mockReturnValue({ remove: jest.fn() });
-  mockData = { result: [{ tokenId: 30, createdAt: '2026-05-02' }],
+  mockData = { poll: { generation: 0, startedAt: 123 }, result: [{ tokenId: 30, createdAt: '2026-05-02' }],
     visibleResult: [{ tokenId: 1, totalViews: 99, createdAt: '2026-05-03' }] };
 });
 afterEach(() => { cleanup(); jest.restoreAllMocks(); });
@@ -36,7 +36,7 @@ it('reads fresh native viewability at poll time and defers both counter sets unt
   expect(mockFetch).toHaveBeenCalledWith({ limit: 20 }, [2]);
   scrolling.current = false;
   act(() => result.current.flushLiveCounts());
-  expect(mockMerge).toHaveBeenCalledWith(mockClient, [...mockData.result, ...mockData.visibleResult]);
+  expect(mockMerge).toHaveBeenCalledWith(mockClient, [...mockData.result, ...mockData.visibleResult], mockData.poll);
   act(() => result.current.flushLiveCounts());
   expect(mockMerge).toHaveBeenCalledTimes(1);
 });

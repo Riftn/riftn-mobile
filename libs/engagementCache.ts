@@ -54,6 +54,7 @@ export type EngagementPatch = Partial<EngagementFields>;
 interface Entry {
   patch: Readonly<EngagementPatch>;
   timestamp: number;
+  reactionSettledAt?: number;
 }
 
 /**
@@ -122,7 +123,11 @@ export function applyEngagement(key: string, patch: EngagementPatch): void {
   const merged = { ...(existing?.patch ?? {}), ...patch };
   // Delete before set so insertion order tracks recency for the cap above.
   store.delete(key);
-  store.set(key, { patch: Object.freeze(merged), timestamp: Date.now() });
+  store.set(key, {
+    patch: Object.freeze(merged),
+    timestamp: Date.now(),
+    reactionSettledAt: patch.myReaction === undefined ? existing?.reactionSettledAt : undefined,
+  });
   prune();
   emit();
 }
@@ -133,6 +138,27 @@ export function applyEngagement(key: string, patch: EngagementPatch): void {
  */
 export function revertEngagement(key: string, patch: EngagementPatch): void {
   applyEngagement(key, patch);
+  if (patch.myReaction !== undefined) markReactionSettled(key);
+}
+
+export function markReactionSettled(key: string): void {
+  const entry = store.get(key);
+  if (entry) entry.reactionSettledAt = Date.now();
+}
+
+/** Drop only the completed vote. Saves and reposts have independent lifetimes. */
+export function acceptPolledReaction(key: string, startedAt: number): boolean {
+  const entry = store.get(key);
+  if (!entry || entry.patch.myReaction === undefined || Date.now() - entry.timestamp > ENGAGEMENT_TTL_MS) return true;
+  if (entry.reactionSettledAt === undefined || entry.reactionSettledAt >= startedAt) return false;
+  const patch = { ...entry.patch };
+  for (const field of ["isLiked", "isDisliked", "myReaction", "likeCount", "dislikeCount", "reactionCounts"] as const) {
+    delete patch[field];
+  }
+  if (Object.keys(patch).length) store.set(key, { ...entry, patch: Object.freeze(patch) });
+  else store.delete(key);
+  emit();
+  return true;
 }
 
 let generation = 0;

@@ -4,15 +4,8 @@
  * Every post a wallet holds fractions of, with the live on-chain balance for
  * each. Native port of web's `use-fraction-portfolio.ts`.
  *
- * Nothing indexes "which token ids does this wallet hold" — the collection is
- * ERC-1155 and nothing enumerates a holder's positions — so the candidate set
- * is assembled from the places a position can come from: posts you uploaded
- * (you were minted all 1000), posts traded or listed, and gifts received.
- * One balanceOf per candidate gives the real number, and zeroes drop out.
- *
- * This replaced the profile tab's old arithmetic over trade rows, which summed
- * bought minus sold and so showed a creator none of the 1000 they were minted,
- * and kept showing a position after the fractions had moved on-chain.
+ * Uploads, trades, listings, gifts and the owner's wallet identify possible
+ * holdings. Only the balance on the matching chain establishes ownership.
  */
 
 import { ethers } from "ethers";
@@ -21,6 +14,9 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../services/supabase";
 import { ethersService } from "../services/ethers.service";
 import { getMyPosts, getNotifications, type NotificationItem } from "../services/user.service";
+import { nftMarket, type CollectedPage } from "../services/nft-market.service";
+import { collect } from "../services/collect.service";
+import { ownershipKind } from "../libs/ownership-kind";
 import { getNFTs } from "../services/nft.service";
 import { fractionImageFor } from "../libs/fractionThumb";
 import { STREAM_COLLECTION_CONTRACT_ADDRESSES } from "../config/web3.constants";
@@ -231,9 +227,68 @@ async function receivedGifts(wallet: string) {
   return gifts;
 }
 
+// Direct transfers can leave no trade or inbox record. Only use the owner's
+// indexed wallet to discover IDs. Never copy wallet metadata or balances.
+async function addWalletFractions(wallet: string, candidates: Map<string, Candidate>) {
+  const contracts: Readonly<Record<number, string>> = STREAM_COLLECTION_CONTRACT_ADDRESSES;
+  const found = new Map<string, Set<number>>();
+  const first = await nftMarket.collected(wallet).catch(() => null);
+  if (!first || first.hidden) return;
+
+  function addPage(page: CollectedPage, chain?: number) {
+    for (const item of page.items ?? []) {
+      const { tokenId, chainId } = item;
+      if (!Number.isSafeInteger(chainId) || (chain != null && chainId !== chain)) continue;
+      const contract = contracts[chainId];
+      if (!contract || item.contract?.toLowerCase() !== contract.toLowerCase()) continue;
+      if (item.standard !== "erc1155" || item.riftnPost !== true || !/^[1-9]\d*$/.test(tokenId)) continue;
+      if (candidates.has(positionKey(tokenId, chainId))) continue;
+      const chains = found.get(tokenId) ?? new Set<number>();
+      chains.add(chainId);
+      found.set(tokenId, chains);
+    }
+  }
+
+  addPage(first);
+  for (const [chain, cursor] of Object.entries(first.more ?? {})) {
+    const chainId = Number(chain);
+    if (!contracts[chainId]) continue;
+    const visited = new Set<string>();
+    let next = cursor;
+    while (next && !visited.has(next)) {
+      visited.add(next);
+      const page = await nftMarket.collected(wallet, chainId, next).catch(() => null);
+      if (!page) break;
+      if (page.hidden) return;
+      addPage(page, chainId);
+      next = page.more?.[chain];
+    }
+  }
+
+  // The editions endpoint accepts at most 100 token IDs per read.
+  const ids = [...found.keys()];
+  for (let i = 0; i < ids.length; i += 100) {
+    const batch = ids.slice(i, i + 100);
+    const editions = await collect.editions(batch).catch(() => null);
+    for (const tokenId of batch) {
+      const edition = editions?.items?.[tokenId];
+      if (!edition?.minted || !edition.chainId || ownershipKind(null, edition) !== "fraction") continue;
+      if (!found.get(tokenId)?.has(edition.chainId)) continue;
+      candidates.set(positionKey(tokenId, edition.chainId), {
+        tokenId,
+        chainId: edition.chainId,
+        isCreator: edition.creator?.toLowerCase() === wallet,
+        title: null,
+        imageUrl: null,
+        postType: null,
+      });
+    }
+  }
+}
+
 export function useFractionPortfolio(
   address: string | null | undefined,
-  options: { enabled?: boolean; refreshOnMount?: boolean } = {},
+  options: { enabled?: boolean; refreshOnMount?: boolean; includeWallet?: boolean } = {},
 ) {
   const key = (address || "").toLowerCase();
   const wallet = useFractionWallet();
@@ -241,9 +296,9 @@ export function useFractionPortfolio(
   // your OWN portfolio — reading it on someone else's profile would file your
   // uploads under their name.
   const isSelf = !!key && key === wallet;
-
+  const includeWallet = isSelf && options.includeWallet === true && /^0x[0-9a-f]{40}$/.test(key);
   return useQuery({
-    queryKey: ["fraction-portfolio", key, isSelf],
+    queryKey: includeWallet ? ["fraction-portfolio", key, isSelf, "owned"] : ["fraction-portfolio", key, isSelf],
     queryFn: async (): Promise<PortfolioPosition[]> => {
       const candidates = new Map<string, Candidate>();
 
@@ -306,9 +361,6 @@ export function useFractionPortfolio(
         }
       }
 
-      // Keep the existing error state when both market reads fail and no gift is known.
-      if (trades.error && ownListings.error && !gifts.length) throw trades.error;
-
       // Listings carry the post snapshot, so a bought-into position gets a
       // title and thumbnail without a /feed call.
       const snapshots = new Map<string, { title: string | null; imageUrl: string | null; type: string | null }>();
@@ -334,6 +386,9 @@ export function useFractionPortfolio(
         });
       }
 
+      const knownCount = candidates.size;
+      if (includeWallet) await addWalletFractions(key, candidates);
+      if (trades.error && ownListings.error && !gifts.length && candidates.size === knownCount) throw trades.error;
       return resolveBalances(Array.from(candidates.values()), key);
     },
     enabled: !!key && options.enabled !== false,

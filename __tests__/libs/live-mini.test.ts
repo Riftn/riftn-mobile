@@ -52,6 +52,13 @@ describe('live mini', () => {
     expect(getLiveMini()?.float).toBe(true);
   });
 
+  it('keeps a paused, silent handoff quiet across mode changes', () => {
+    openLiveMini({ ...base, streamId: 's1', paused: true, muted: true });
+    setLiveMiniMode('listen');
+    setLiveMiniMode('video');
+    expect(getLiveMini()).toMatchObject({ paused: true, muted: true });
+  });
+
   it('hands the decoder back to the same live without pausing or muting it', () => {
     const player = { pause: jest.fn(), muted: false };
     openLiveMini({ ...base, streamId: 's1' });

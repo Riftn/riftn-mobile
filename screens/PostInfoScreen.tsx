@@ -31,7 +31,9 @@ import WholeSaleBanner from "../components/Fractions/WholeSaleBanner";
 import MakeOfferSheet, { type OfferTarget } from "../components/Fractions/MakeOfferSheet";
 import { fmt } from "../components/Fractions/fractionFormat";
 import { fractionImageFor } from "../libs/fractionThumb";
-import { deletePost, getNFT, getPpvSalesCount, togglePostVisibility } from "../services/nft.service";
+import { publicTipNames } from "../libs/public-tip-names";
+import { isAuthorBlocked, useBlockedAuthorsVersion } from "../libs/blocked-authors";
+import { deletePost, getTipWall, getNFT, getPpvSalesCount, togglePostVisibility } from "../services/nft.service";
 import ConfirmModal from "../components/common/ConfirmModal";
 import { markPostDeleted } from "../libs/deleted-posts-store";
 import { supabase } from "../services/supabase";
@@ -223,12 +225,26 @@ export default function PostInfoScreen() {
   const { data: recordedTips = 0 } = useQuery({
     queryKey: ["post-tips", tokenId],
     queryFn: async () => {
-      const { data, error } = await supabase.from("tip_records").select("amount").eq("token_id", tokenId);
+      const { data, error } = await supabase.from("tip_records").select("amount").eq("token_id", tokenId).is("comment_id", null);
       return error || !data ? 0 : data.reduce((sum: number, r: any) => sum + Number(r.amount), 0);
     },
     enabled: !!tokenId && (!fromOffer || !!post),
     staleTime: 120_000,
   });
+
+  const tipViewer = user?.address || user?.walletAddress;
+  const showTipNames = DIGITAL_PURCHASES_ENABLED && !!tokenId && !!tipViewer && !!post && !isOwner &&
+    !fromOffer && !isPlaceholderData && !isError && !post.commentsDisabled && !post.minterUser?.hideBadgeAndBalance;
+  const tipMessages = useQuery({
+    queryKey: ["tip-wall", tokenId, tipViewer ?? ""],
+    queryFn: () => getTipWall(tokenId, tipViewer),
+    enabled: showTipNames,
+    staleTime: 30_000,
+    retry: false,
+  });
+  useBlockedAuthorsVersion();
+  const tipNames = showTipNames && tipMessages.isSuccess && !tipMessages.isPlaceholderData
+    ? publicTipNames(tipMessages.data, isAuthorBlocked) : [];
 
   const asks = useFractionListings(isMinted && postFractions ? tokenId : undefined, fromOffer);
   const listings = (fromOffer ? verifiedRows(asks) : asks.data) ?? [];
@@ -696,6 +712,7 @@ export default function PostInfoScreen() {
                 <Stat icon="Coins" value={postTips.toLocaleString()} label={t("postInfo.tipsOnPost")} wide />
               )}
             </View>
+            {tipNames.length > 0 && <Text style={styles.muted}>{t("tip.wallLabel")} · {tipNames.join(", ")}</Text>}
           </Section>
         )}
 

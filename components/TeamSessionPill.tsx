@@ -5,23 +5,39 @@
  */
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Platform, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from './ui/Icon';
 import { navigationRef } from '../App';
 import { ScreenNames } from '../navigation/ScreenNames';
+import { tabBarPillTop } from '../navigation/tabBarLayout';
+import { useBottomEdgeFree } from '../libs/bottomEdgeFree';
+import { useKeyboardLift } from '../hooks/useKeyboardLayout';
 import { useAuthActions, useUser } from '../context/AuthContext';
 import { switchBackFromTeam, useLiveTeamSession } from '../libs/team-session';
 
 export default function TeamSessionPill() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const { lift } = useKeyboardLift();
+  const edgeLift = useBottomEdgeFree() ? insets.bottom : 0;
   const user = useUser();
   const { switchToProfile, openAddProfile } = useAuthActions();
   const session = useLiveTeamSession(user?.address ?? user?.walletAddress ?? null);
   const [busy, setBusy] = useState(false);
   if (!session || !user) return null;
   const owner = session.ownerUsername || user.username || '';
+
+  // Android Home lifts the whole dock, including its gesture padding.
+  const navTop = edgeLift + tabBarPillTop(insets.bottom, Platform.OS);
+  const keyboardTop = edgeLift + lift;
+  const visibleHeight = height - insets.top - insets.bottom - lift;
+  const bottom = Math.max(
+    insets.bottom + 84,
+    navTop + 8,
+    keyboardTop + Math.min(84, Math.max(8, visibleHeight - 56)),
+  );
 
   const back = async () => {
     if (busy) return;
@@ -39,7 +55,7 @@ export default function TeamSessionPill() {
   };
 
   return (
-    <View pointerEvents="box-none" style={[styles.wrap, { bottom: insets.bottom + 84 }]}>
+    <View pointerEvents="box-none" style={[styles.wrap, { bottom }]}>
       <View style={styles.pill} testID="team-session-pill">
         <Icon name="Users" size={16} color="#D4D4D8" />
         <TouchableOpacity onPress={openTeam} activeOpacity={0.7} accessibilityRole="button" style={styles.labelHit}>

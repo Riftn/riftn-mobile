@@ -75,6 +75,18 @@ describe('live tap gestures', () => {
     expect(jump).not.toHaveBeenCalled();
   });
 
+  it.each([[20, 50], [280, 900]])('cancels the pending tap at x=%i when an outside tap at y=%i takes over', (x, y) => {
+    const like = jest.fn();
+    const { tap, toggle, jump, onOutside } = setup(like);
+    tap(x);
+    tap(150, y);
+    act(() => { jest.advanceTimersByTime(LIVE_DOUBLE_TAP_MS + 10); });
+    expect(onOutside).toHaveBeenCalledTimes(1);
+    expect(toggle).not.toHaveBeenCalled();
+    expect(jump).not.toHaveBeenCalled();
+    expect(like).not.toHaveBeenCalled();
+  });
+
   it('a double tap on a side jumps, and more taps keep jumping', () => {
     const { toggle, jump, tap, hook } = setup();
     tap(20); tap(20);

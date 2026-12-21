@@ -26,6 +26,7 @@ export interface LiveMini {
   params: Record<string, any>;
   mode: LiveMiniMode;
   muted?: boolean;
+  paused?: boolean;
   /** Go straight to the phone's floating window once the picture is up. */
   float: boolean;
   /** The audience seat handed over by the viewer, if any. */

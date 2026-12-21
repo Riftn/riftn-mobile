@@ -52,6 +52,11 @@ import { toastError, toastSuccess } from "../libs/toast";
 import Svg, { Path } from "react-native-svg";
 import qrcode from "qrcode-generator";
 import { saveToLibrary } from "../libs/assistantMedia";
+import { DEFAULT_PASS, PASS_KEY, PASS_STYLES, passStyle, withPass, type PassStyle } from "../libs/guestPass";
+import { BACKGROUNDS, BACKGROUND_KEY, backgroundId, type Background } from "../libs/guestPass";
+import { saveAccountPrefs } from "../libs/feed-interests";
+import { withWalletHeader } from "../libs/supabase-wallet-client";
+import { supabase } from "../services/supabase";
 import { appLocale } from "../libs/date.util";
 import {
   AFFILIATE_L1_COMMISSION_PCT,
@@ -103,10 +108,10 @@ function formatReferralDate(iso: string | null): string | null {
   }
 }
 
-function InviteQr({ code }: { code: string }) {
+function InviteQr({ code, design, background }: { code: string; design: PassStyle; background: Background }) {
   const qr = useMemo(() => {
     const symbols = qrcode(0, "M");
-    symbols.addData(`https://riftn.com/r/${code}`);
+    symbols.addData(withPass(`https://riftn.com/r/${code}`, design, background));
     symbols.make();
     const size = symbols.getModuleCount();
     let path = "";
@@ -116,7 +121,7 @@ function InviteQr({ code }: { code: string }) {
       }
     }
     return { path, size: size + 8 };
-  }, [code]);
+  }, [code, design, background]);
   return (
     <View style={styles.qr}>
       <Svg width="100%" height="100%" viewBox={`0 0 ${qr.size} ${qr.size}`}>
@@ -258,6 +263,37 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
   const scrollRef = useRef<ScrollView>(null);
   const editorY = useRef(0);
   const [format, setFormat] = useState<InviteLayout>("wide");
+  const [design, setDesign] = useState<PassStyle>(DEFAULT_PASS);
+  const [background, setBackground] = useState<Background>("cover");
+  const [showArt, setShowArt] = useState(true);
+  const edits = useRef({ [PASS_KEY]: 0, [BACKGROUND_KEY]: 0 });
+  useEffect(() => {
+    if (!wallet) return;
+    const address = wallet.toLowerCase();
+    let active = true;
+    const restore = async () => {
+      const { data, error } = await withWalletHeader(
+        supabase.from("user_display_preferences").select("preferences").eq("wallet_address", address).maybeSingle(),
+        address,
+      );
+      if (!active || error) return;
+      const prefs = (data as { preferences?: Record<string, unknown> } | null)?.preferences;
+      if (!edits.current[PASS_KEY]) setDesign(passStyle(prefs?.[PASS_KEY]));
+      if (!edits.current[BACKGROUND_KEY]) setBackground(backgroundId(prefs?.[BACKGROUND_KEY]));
+    };
+    void restore().catch(() => undefined);
+    return () => { active = false; };
+  }, [wallet]);
+  const choosePass = (key: typeof PASS_KEY | typeof BACKGROUND_KEY, value: PassStyle | Background) => {
+    setShowQr(false);
+    setShowPreview(false);
+    if (key === PASS_KEY) setDesign(passStyle(value));
+    else setBackground(backgroundId(value));
+    const edit = ++edits.current[key];
+    if (wallet) void saveAccountPrefs(wallet, { [key]: value }).catch(() => {
+      if (edits.current[key] === edit) toastError(t("affiliate.pageSaveFailed"));
+    });
+  };
   const [showQr, setShowQr] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [showEarnings, setShowEarnings] = useState(false);
@@ -319,9 +355,9 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
   }, [tab]);
 
   const inviteName = displayName || stats?.shareName;
-  const inviteLink = stats?.code ? buildInviteLink(stats.code, inviteName, user) : "";
+  const inviteLink = stats?.code ? withPass(buildInviteLink(stats.code, inviteName, user), design, background) : "";
   const revision = inviteProfileTag(inviteName, user) + "-" + imgVersion;
-  const imageUrl = stats?.code ? getAffiliateShareImageUrl(stats.code, format, revision) : "";
+  const imageUrl = stats?.code ? withPass(getAffiliateShareImageUrl(stats.code, format, revision), design, background) : "";
   const imgFailed = !!imageUrl && failedImage === imageUrl;
   const imgLoaded = imgFailed || (!!imageUrl && loadedImage === imageUrl);
   const formats = [
@@ -408,7 +444,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
     <View className="dark-surface" style={styles.preview}>
       <Text style={styles.previewLabel}>{t("affiliate.livePreview")}</Text>
       {stats?.code && (
-        <Image key={stats.code} source={{ uri: getAffiliateShareImageUrl(stats.code, "welcome", revision) }}
+        <Image key={stats.code} source={{ uri: withPass(getAffiliateShareImageUrl(stats.code, "welcome", revision), design, background) }}
           style={styles.welcomeImage} contentFit="contain" cachePolicy="none" />
       )}
       <Text style={styles.previewHeadline}>{landing.headline || DEFAULT_AFFILIATE_LANDING.headline}</Text>
@@ -485,7 +521,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
               {stats?.code && (!imgFailed || showQr) ? (
                 <Pressable style={StyleSheet.absoluteFill} onPress={() => setShowQr((value) => !value)}
                   accessibilityRole="button" accessibilityLabel={showQr ? t("common.close") : t("twoFactor.showQr")}>
-                  {showQr && <InviteQr code={stats.code} />}
+                  {showQr && <InviteQr code={stats.code} design={design} background={background} />}
                 </Pressable>
               ) : null}
             </View>
@@ -494,6 +530,41 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
             <SkeletonBlock style={styles.linkSkeleton} />
           ) : stats?.code ? (
             <>
+              <View style={styles.formatRow}>
+                {[true, false].map(art => (
+                  <Pressable key={String(art)} accessibilityRole="button" accessibilityState={{ selected: showArt === art }}
+                    onPress={() => setShowArt(art)} style={[styles.passTab, showArt === art && styles.activeFormat]}>
+                    <Text style={styles.secondaryBtnText}>{art ? t("stories.backdrop") : t("poster.style")}</Text>
+                    <Text style={styles.passLabel}>{art ? BACKGROUNDS.find(item => item.id === background)?.name : PASS_STYLES.find(item => item.id === design)?.name}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              <ScrollView key={String(showArt)} horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
+                contentContainerStyle={styles.passChoices}>
+                {showArt ? BACKGROUNDS.map(({ id, name, icon }) => (
+                  <Pressable key={id} accessibilityRole="button" accessibilityLabel={name}
+                    accessibilityState={{ selected: background === id }} onPress={() => choosePass(BACKGROUND_KEY, id)}
+                    style={[styles.passOption, background === id && styles.chosenPass]}>
+                    <View style={styles.passArt}>
+                      <Svg width={32} height={32} viewBox="0 0 32 32">
+                        <Path d={icon} stroke="#fff" strokeWidth={1.5} fill="none" />
+                      </Svg>
+                    </View>
+                    <Text style={styles.passLabel}>{background === id ? "✓ " : ""}{name}</Text>
+                  </Pressable>
+                )) : PASS_STYLES.map(({ id, name, motif, dark }) => (
+                  <Pressable key={id} accessibilityRole="button" accessibilityLabel={name}
+                    accessibilityState={{ selected: design === id }} onPress={() => choosePass(PASS_KEY, id)}
+                    style={[styles.passOption, design === id && styles.chosenPass]}>
+                    <View style={[styles.passArt, { backgroundColor: dark ? "#000" : "#e5e5e5" }]}>
+                      <Svg width={80} height={32} viewBox="0 0 80 32">
+                        <Path d={motif} stroke={dark ? "#fff" : "#000"} strokeWidth={1.25} fill="none" />
+                      </Svg>
+                    </View>
+                    <Text style={styles.passLabel}>{design === id ? "✓ " : ""}{name}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
               <View style={styles.formatRow}>
                 {formats.map(([value, label]) => (
                   <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: format === value && !showQr && !showPreview }}
@@ -905,6 +976,12 @@ const styles = StyleSheet.create({
   headerActions: { flexDirection: "row", alignItems: "center" },
   smallAction: { minHeight: 42, justifyContent: "center", paddingHorizontal: 10, borderRadius: 22 },
   activeFormat: { backgroundColor: "rgba(255,255,255,0.12)" },
+  passChoices: { gap: 8, paddingVertical: 10 },
+  passTab: { flex: 1, alignItems: "center", paddingVertical: 9, borderRadius: 12 },
+  passOption: { width: 114, borderWidth: 1, borderColor: "#3d3d3d", borderRadius: 12, padding: 6 },
+  chosenPass: { backgroundColor: "#242424", borderColor: "#fff" },
+  passArt: { borderRadius: 6, overflow: "hidden", alignItems: "center" },
+  passLabel: { textAlign: "center", fontSize: 11, fontWeight: "600", color: "#fff", marginTop: 6 },
   formatRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", flexWrap: "wrap", marginVertical: 4 },
   shortLink: { textAlign: "center", color: "#D4D4D8", fontSize: 14, fontWeight: "500", paddingVertical: 8 },
   earnings: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.15)", marginTop: 16, paddingTop: 12 },

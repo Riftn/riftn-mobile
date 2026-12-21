@@ -11852,6 +11852,7 @@
     "tokenAmount": "{{amount}} jeton"
   },
   "goLive": {
+    "selectDevice": "Kamerayı veya mikrofonu aç",
     "streamKey": "Yayın anahtarı",
     "ingestUrl": "Ingest adresi",
     "encoderPermanentHint": "Bu anahtar asla değişmez. Kodlayıcınızı bir kez ayarlayın — bir dahaki sefere buradan Başlat'a basmanız yeterlidir ve Riftn sizin için gönderiyi oluşturur.",
@@ -21250,6 +21251,7 @@
   "msgDelete": {
     "chatTitle": "Bu sohbet silinsin mi?",
     "chatBodyBoth": "Yalnızca sohbetlerinden sil ya da ikiniz için tüm mesajları sil. Bu işlem geri alınamaz.",
+    "chatBodyBothUndo": "Yalnızca sohbetlerinden sil ya da ikiniz için tüm mesajları sil. Geri almak için 5 saniyen var.",
     "chatBodyMe": "Yalnızca senin sohbetlerinden kaldırılır. Diğerleri görmeye devam eder.",
     "title": "Mesaj silinsin mi?",
     "titleMany": "{{count}} mesaj silinsin mi?",

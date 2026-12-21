@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useMemo } from "react";
 import { proxy, subscribe, useSnapshot } from "valtio";
+import { cancelPendingDeletes } from "../libs/undoable-delete";
 import type {
   ID,
   DmConversation,
@@ -94,6 +95,7 @@ let lastListed: Set<string> | null = null;
 export const setDmCacheKey = (key: string | null): void => {
   const next = key ? `${DM_CACHE_PREFIX}:${key}` : null;
   if (next !== ACTIVE_STORAGE_KEY) {
+    cancelPendingDeletes();
     if (persistTimer) clearTimeout(persistTimer);
     if (hydrated) void persist();
     hydrated = false;

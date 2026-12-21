@@ -118,6 +118,7 @@ const BadgeDelegationSection: React.FC = () => {
     <SettingsSection
       label={t('settings.badgeDelegation')}
       icon="Award"
+      collapsible
       note={
         data.ownTier
           ? t('settings.badgeDelegationNoteAny')

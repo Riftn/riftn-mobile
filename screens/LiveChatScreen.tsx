@@ -651,7 +651,7 @@ const LiveChatScreen: React.FC = () => {
   }, [hasNewer, indexOfMessage]);
   const reaction = useReactionJump(myAddress, roomId,
     readingChat && landed && !joining && !isBanned && !whalesOn && !searchOpen && room?.roomId === roomId,
-    hiddenLines, reactionPosition, isAuthorBlocked);
+    hiddenLines, reactionPosition, connected, id => indexOfMessage(id) >= 0, isAuthorBlocked);
   useEffect(() => {
     if (!reaction.index || joining || room?.roomId !== roomId) return;
     for (const m of messages) {

@@ -10994,6 +10994,7 @@
     "tokenAmount": "{{amount}} tokens"
   },
   "goLive": {
+    "selectDevice": "Activa la cámara o el micrófono",
     "streamKey": "Clave de retransmisión",
     "ingestUrl": "URL de ingesta",
     "encoderPermanentHint": "Esta clave nunca cambia. Configure su codificador una vez: la próxima vez solo presione Iniciar allí y Riftn creará la publicación para usted.",
@@ -20386,6 +20387,7 @@
   "msgDelete": {
     "chatTitle": "¿Eliminar este chat?",
     "chatBodyBoth": "Bórralo solo de tus chats o borra todos los mensajes para los dos. No se puede deshacer.",
+    "chatBodyBothUndo": "Bórralo solo de tus chats o borra todos los mensajes para los dos. Tienes 5 segundos para deshacerlo.",
     "chatBodyMe": "Se quitará solo de tus chats. Los demás lo seguirán viendo.",
     "title": "¿Eliminar mensaje?",
     "titleMany": "¿Eliminar {{count}} mensajes?",

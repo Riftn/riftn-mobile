@@ -99,7 +99,7 @@ export default function MineView({ initialPart, onSignIn, onOpenPost, onOpenNft,
   const wallet = useFractionWallet();
   const [part, setPart] = useState<MinePart>(initialPart ?? "owned");
 
-  const portfolio = useFractionPortfolio(wallet, { enabled: !!wallet });
+  const portfolio = useFractionPortfolio(wallet, { enabled: !!wallet && part !== "owned" });
   const fractionListings = useMyListings(wallet);
   // Same key as the market's maker, so both share one list.
   const creations = useQuery({

@@ -1498,7 +1498,6 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           const truth = settledReaction(res, reaction);
           const target = truth === undefined ? next : truth;
           const confirmed = countsAt(applied, target);
-          cacheConfirmedReaction(queryClient, engagementKey, confirmed, generation);
           if (applied !== voteWeight || target !== next) {
             applyEngagement(engagementKey, confirmed);
             if (target !== next) {
@@ -1507,6 +1506,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               else if (!targetNegative && nextNegative) restoreDislikedPost(tokenId);
             }
           }
+          cacheConfirmedReaction(queryClient, engagementKey, confirmed, generation);
         })
         .catch(rollback)
         .finally(() => {
