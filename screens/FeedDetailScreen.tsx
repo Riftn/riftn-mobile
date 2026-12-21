@@ -1238,6 +1238,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
     const comments = orderedComments;
     const rootOf = new Map<string, string>();
     const totalPerRoot = new Map<string, number>();
+    const tipRoots = new Set<string>();
     let currentRoot = "";
 
     comments.forEach((c) => {
@@ -1245,6 +1246,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
       if (c.depth === 0) {
         currentRoot = id;
         rootOf.set(id, id);
+        if ((c.tip?.amount ?? 0) > 0) tipRoots.add(id);
         return;
       }
       rootOf.set(id, currentRoot);
@@ -1266,9 +1268,13 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
       threadCreator,
       REPLIES_SHOWN_COLLAPSED,
     );
+    // Post tips are top-level messages. Keep them alongside the linked
+    // thread without opening other comments or their replies.
     const visible = comments.filter((c) => {
       const root = c.depth === 0 ? String(c.id) : rootOf.get(String(c.id)) ?? "";
-      if (focusOnly && root !== focusRoot) return false;
+      if (focusOnly && root !== focusRoot) {
+        return tipRoots.has(root) && (c.depth === 0 || expandedThreads.has(root));
+      }
       if (c.depth === 0) return true;
       if (expandedThreads.has(root)) return true;
       // Arriving from a notification means the reply itself is the destination.
@@ -1309,7 +1315,8 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
       const nextIsSameThread = !!next && next.depth > 0 && (rootOf.get(String(next.id)) ?? "") === root;
       const total = totalPerRoot.get(root) ?? 0;
       const isExpanded = expandedThreads.has(root);
-      const hidden = isExpanded ? 0 : Math.max(0, total - (preview.get(root)?.size ?? 0));
+      const shown = focusOnly && root !== focusRoot ? 0 : (preview.get(root)?.size ?? 0);
+      const hidden = isExpanded ? 0 : Math.max(0, total - shown);
       // The toggle belongs at the end of what is on screen, so it reads as the
       // continuation of the thread rather than as a note on its first line.
       const ownsToggle = !nextIsSameThread && total > 0 && (hidden > 0 || isExpanded);

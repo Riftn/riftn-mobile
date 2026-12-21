@@ -49,9 +49,18 @@ beforeEach(() => { mockPrefs.postHeart = true; });
 it('casts Love on a plain tap by default — the heart is the base reaction', () => {
   const handlers = props();
   const view = render(<FeedActionBar {...handlers} />);
-  expect(view.UNSAFE_getAllByType('HeartIcon' as any)).toHaveLength(1);
+  const heart = view.UNSAFE_getByType('HeartIcon' as any);
+  expect(heart.parent?.props.style?.transform).toBeUndefined();
   fireEvent.press(view.getByLabelText(/Love.*hold to react/));
   expect(handlers.onReact).toHaveBeenCalledWith('love');
+  view.unmount();
+});
+
+it('matches the filled heart to the outline inside the same post icon slot', () => {
+  const view = render(<FeedActionBar {...props()} liked myReaction="love" />);
+  const heart = view.UNSAFE_getByType('HeartIcon' as any);
+  expect(heart.props.size).toBe(23.76);
+  expect(heart.parent?.props.style.transform).toEqual([{ scale: 1.1 }]);
   view.unmount();
 });
 

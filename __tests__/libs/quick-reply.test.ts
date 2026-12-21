@@ -10,6 +10,8 @@ jest.mock('../../services/dm/dm.api', () => ({ getConversation: (id: string) => 
 jest.mock('../../libs/dm-e2ee/encrypt-choice', () => ({ chatWantsEncryption: (...a: any[]) => mockWantsEncryption(...a) }));
 jest.mock('../../libs/dm-e2ee/keys', () => ({ encryptForPeer: (...a: any[]) => mockEncrypt(...a) }));
 
+import type { DmConversation } from '../../services/dm/dm.types';
+import { replyPeer } from '../../libs/reply-peer';
 import { needsChat, sendQuickReply } from '../../libs/quick-reply';
 
 const ME = '0xme';
@@ -81,4 +83,33 @@ describe('quick reply', () => {
     mockPost.mockResolvedValueOnce({ result: { dmId: 'c2', status: 'sent' } });
     await expect(sendQuickReply(input)).rejects.toThrow();
   });
+});
+
+it.each([
+  null,
+  { _id: 'c1', conversationType: 'dm' },
+  { _id: 'c1', conversationType: 'dm', participants: {} },
+  { _id: 'c1', conversationType: 'dm', participants: [null, { participant: { address: ME } }] },
+  { _id: 'old', conversationType: 'dm', participants: [null, null] },
+])('rejects missing or stale reply targets before preparing a message (%#)', async conversation => {
+  mockConversation.mockResolvedValueOnce(conversation);
+  const input = { recipient: ME, actorAddress: BOB, conversationId: 'c1', text: 'hi' };
+  await expect(sendQuickReply(input)).rejects.toMatchObject({ unsafeTarget: true });
+  expect(mockWantsEncryption).not.toHaveBeenCalled();
+  expect(mockPost).not.toHaveBeenCalled();
+  await expect(sendQuickReply(input)).resolves.toMatchObject({ status: 'sent' });
+  expect(mockPost).toHaveBeenCalledTimes(1);
+});
+
+it('ignores malformed preview fields and refuses a stale banner peer', () => {
+  const thread = {
+    _id: 'c1', conversationType: 'dm',
+    participants: [
+      { participant: { address: ME } },
+      { participant: { address: BOB, avatarImageUrl: {}, displayName: {}, username: 'Bob' } },
+    ],
+  } as unknown as DmConversation;
+  expect(replyPeer(thread, 'c1', ME, BOB)).toEqual({ address: BOB, name: 'Bob', avatar: undefined });
+  expect(replyPeer(thread, 'c1', ME, 'other')).toBeNull();
+  expect(replyPeer(thread, 'old', ME, BOB)).toBeNull();
 });
