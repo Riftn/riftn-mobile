@@ -8,3 +8,10 @@ export function shortsEntryState(selected: boolean, launched: boolean, ready: bo
   const launch = selected && !launched && ready;
   return { launch, launched: selected && (launched || launch) };
 }
+
+// Six actions share the space between the creator and scrubber. Preserve the
+// existing compact controls if the available height cannot fit full circles.
+export function immersiveRailGap(available: number) {
+  const spare = available - 144 - 6 * 66;
+  return spare < 0 ? null : Math.min(12, Math.floor(spare / 5));
+}
