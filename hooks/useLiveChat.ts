@@ -19,6 +19,7 @@ import type {
   LiveChatRoomJoinedPayload,
 } from "../services/livechat.service";
 import { getLiveChatMessages, getLiveChatOnlineCount, LIVE_CHAT_PAGE_SIZE as CHAT_PAGE_SIZE, loadInitialLiveChatMessages } from "../services/livechat.service";
+import { globalReactions } from "../libs/global-chat-reactions";
 import { normalizeMsg } from "../libs/livechat-normalize";
 import { readRecentChat, writeRecentChat } from "../libs/livechat-cache";
 
@@ -116,7 +117,7 @@ export interface UseLiveChatReturn {
    */
   hasNewer: boolean;
   /** Show the room around one message. False when the message is gone. */
-  jumpToMessage: (messageId: string) => Promise<boolean>;
+  jumpToMessage: (messageId: string, accept?: (row: LiveChatMessageData) => boolean) => Promise<boolean>;
   loadNewerMessages: () => Promise<void>;
   backToLatest: () => Promise<void>;
   reconnect: () => void;
@@ -372,6 +373,7 @@ export const useLiveChat = (
       });
 
       socket.on(EVENTS.MESSAGE_DELETED, ({ messageId }: { messageId: string }) => {
+        if (!roomId && !cancelled) globalReactions(myAddressRef.current, 'global')?.forget(messageId);
         setMessages((prev) => prev.filter((m) => m._id !== messageId));
       });
 
@@ -382,6 +384,7 @@ export const useLiveChat = (
         messageId: string;
         reactions: Record<string, string[]>;
       }) => {
+        if (!roomId && !cancelled) globalReactions(myAddressRef.current, 'global')?.reaction(messageId, reactions);
         pendingReactionsRef.current.delete(messageId);
         setMessages((prev) =>
           prev.map((m) => (m._id === messageId ? { ...m, reactions } : m))
@@ -769,12 +772,14 @@ export const useLiveChat = (
     }
   }, []);
 
-  const jumpToMessage = useCallback(async (messageId: string): Promise<boolean> => {
-    if (messagesRef.current.some((m) => m._id === messageId)) return true;
+  const jumpToMessage = useCallback(async (messageId: string, accept?: (row: LiveChatMessageData) => boolean): Promise<boolean> => {
+    const existing = messagesRef.current.find(m => m._id === messageId);
+    if (existing) return accept?.(existing) ?? true;
     try {
       const res = await getLiveChatMessages({ around: messageId, limit: CHAT_AROUND_SIZE, roomId: roomIdRef.current });
       const rows = (res.messages || []).map(normalizeMsg).reverse();
-      if (!rows.some((m) => m._id === messageId)) return false;
+      const target = rows.find(m => m._id === messageId);
+      if (!target || (accept && !accept(target))) return false;
       olderPagesRef.current += 1;
       setReadingHistory(res.hasNewer === true);
       setMessages(rows);

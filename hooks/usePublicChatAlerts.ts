@@ -29,6 +29,7 @@
  * @module hooks/usePublicChatAlerts
  */
 
+import { globalReactions } from '../libs/global-chat-reactions';
 import { useCallback, useEffect, useRef } from 'react';
 import { publicChatUnread } from './usePublicChatUnread';
 import { AppState } from 'react-native';
@@ -193,14 +194,19 @@ export function usePublicChatAlerts() {
         log.debug('Connect error:', err.message);
       });
 
+      const index = globalReactions(me, 'global');
+      socket.on('livechat:reactionUpdated', ({ messageId, reactions }) => index?.reaction(messageId, reactions));
+      socket.on('livechat:messageDeleted', ({ messageId }) => index?.forget(messageId));
       const track = (raw: LiveChatMessageData) => {
         if (!raw) return false;
         const from = (raw.sender?.address || raw.senderAddress || '').toLowerCase();
         // The API names the message `id`; `_id` only exists on lines that
         // went through normalizeMsg. Reading `_id` alone counted nothing,
         // so the badge never lit and no alert ever fired.
+        const id = raw._id || (raw as { id?: string }).id || '';
+        if (!raw.roomId || raw.roomId === 'global') index?.observe(id, from, raw.reactions, raw.isDeleted || !!raw.deletedAt);
         return publicChatUnread.record(me, {
-          id: raw._id || (raw as { id?: string }).id || '',
+          id,
           createdAt: raw.createdAt,
           sender: from,
           excluded: raw.isDeleted || raw.messageType === 'system' || isAssistantAddress(from),
