@@ -2,6 +2,7 @@ import { useHomePostFilter } from '../../hooks/useHomePostFilter';
 import { spaceMusicArtists } from "../Home/spaceMusicArtists";
 import { MenuViewport } from "../Chat/MenuViewport";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
+import { createFeedVisibilityStore, useRowVisibility, type FeedVisibilityStore } from "../../libs/feedVisibility";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../../hooks/useSearchFieldMaterial';
 /**
@@ -35,6 +36,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   ActivityIndicator,
   FlatList,
+  Platform,
   StyleSheet,
   Text,
   TextInput,
@@ -161,20 +163,17 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
   const [videoChartSort, setVideoChartSort] = useState<MusicVideoChartSort>('views');
   const [audioSearch, setAudioSearch] = useState("");
   const [videoSearch, setVideoSearch] = useState("");
-  const [visibleIds, setVisibleIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [shelfVisibility] = useState(() => createFeedVisibilityStore(active, Platform.OS === "android"));
+  useEffect(() => {
+    shelfVisibility.setLive(active);
+    return () => shelfVisibility.setLive(false);
+  }, [active, shelfVisibility]);
   const viewabilityConfig = useRef({ viewAreaCoveragePercentThreshold: 10, minimumViewTime: 150 }).current;
   const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: Array<{ key: string }> }) => {
-    // Only the two chart shelves read this, to play their picked post while it
-    // is on screen. Everything else is left out and an unchanged answer keeps
-    // the same set, so a row scrolling past on Videos or Radio no longer
-    // re-renders the whole page and every row on it.
-    setVisibleIds(previous => {
-      const next = new Set<string>();
-      for (const item of viewableItems) if (PLAYING_SHELF_KEYS.has(item.key)) next.add(item.key);
-      if (next.size !== previous.size) return next;
-      for (const key of next) if (!previous.has(key)) return next;
-      return previous;
-    });
+    // Only the selected players need to hear about a shelf crossing the viewport.
+    const next = new Set<string>();
+    for (const item of viewableItems) if (PLAYING_SHELF_KEYS.has(item.key)) next.add(item.key);
+    shelfVisibility.update(next, null);
   }).current;
   const [genre, setGenre] = useState<RadioGenreId>("top");
   const [search, setSearch] = useSurfaceDraft("components/Music/MusicFeed.tsx:search", "");
@@ -342,7 +341,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
               renderSelected={id => {
                 const item = videoChart.find((nft, index) => String(nft.tokenId ?? nft.id ?? index) === id)
                   || videoFound.items.find((nft, index) => String(nft.tokenId ?? nft.id ?? index) === id);
-                return item ? <DeskPost nft={item} isVisible={active && visibleIds.has("shelf-videos")} /> : null;
+                return item ? <DeskPost nft={item} store={shelfVisibility} shelfKey="shelf-videos" active={active} /> : null;
               }}
             />
           );
@@ -376,7 +375,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
               renderSelected={id => {
                 const item = audioUploads.find((nft, index) => String(nft.tokenId ?? nft.id ?? index) === id)
                   || audioFound.items.find((nft, index) => String(nft.tokenId ?? nft.id ?? index) === id);
-                return item ? <DeskPost nft={item} isVisible={active && visibleIds.has("shelf-audio")} /> : null;
+                return item ? <DeskPost nft={item} store={shelfVisibility} shelfKey="shelf-audio" active={active} /> : null;
               }}
             />
           );
@@ -384,7 +383,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
           return <StagesChart />;
       }
     },
-    [curatedStations, audioUploads, audioTotal, loadingAudio, active, visibleIds, chartSort, videoChart, loadingVideoChart, videoChartSort, t,
+    [curatedStations, audioUploads, audioTotal, loadingAudio, active, shelfVisibility, chartSort, videoChart, loadingVideoChart, videoChartSort, t,
       audioSearch, audioFound, videoSearch, videoFound, audioRow, videoRow],
   );
 
@@ -623,9 +622,16 @@ function chartDuration(seconds?: number | null): string | undefined {
  * The picked track or music video: the same post card as the feed, minus its
  * bento and action bar, like web's `<VideoCard hideActions />` in the chart.
  */
-const DeskPost: React.FC<{ nft: GetNFTsResult; isVisible: boolean }> = ({ nft, isVisible }) => (
-  <FeedCard item={nft as unknown as UnifiedFeedItem} desk isVisible={isVisible} isAutoplayActive={isVisible} />
-);
+const DeskPost: React.FC<{
+  nft: GetNFTsResult;
+  store: FeedVisibilityStore;
+  shelfKey: string;
+  active: boolean;
+}> = ({ nft, store, shelfKey, active }) => {
+  const { isVisible } = useRowVisibility(store, shelfKey);
+  const playing = active && isVisible;
+  return <FeedCard item={nft as unknown as UnifiedFeedItem} desk isVisible={playing} isAutoplayActive={playing} />;
+};
 
 type RadioChartSort = "picks" | "played" | "voted" | "trending";
 
