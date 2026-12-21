@@ -18,7 +18,7 @@ import { saveMessageFile, saveMessageImage } from "../../libs/saveMessageMedia";
 import { saveToLibrary } from "../../libs/assistantMedia";
 import { copyMessageMedia } from "../../libs/copyMessageMedia";
 import { isPrivatePhoto } from "../../libs/dm-destruct";
-import { canTranslateDm, getDmTranslation, toggleDmTranslation, translateOwnDm } from "../../libs/dm-translation-store";
+import { canTranslateDm, dmLineInReaderLanguage, getDmTranslation, toggleDmTranslation, translateOwnDm } from "../../libs/dm-translation-store";
 import { openTranslateTo } from "./TranslateToHost";
 import { stripBold } from "../../libs/bold-markup";
 import { localizeDmCallPreview } from "../../libs/callNote";
@@ -298,7 +298,8 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
           void translateOwnDm(id, content);
         },
       });
-    } else if (!isMine && !unsent && message._id && canTranslateDm(message.content)) {
+    } else if (!isMine && !unsent && message._id && canTranslateDm(message.content)
+      && (getDmTranslation(message._id)?.status === "shown" || !dmLineInReaderLanguage(message.content))) {
       const shown = getDmTranslation(message._id)?.status === "shown";
       rows.push({
         icon: shown ? "RotateCcw" : "Languages",

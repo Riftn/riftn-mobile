@@ -2221,15 +2221,14 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
                     disabled={posting || mediaPosting || !(inputText.trim() || attachedVisual)}
                     accessibilityRole="button"
                     accessibilityLabel={t("comments.postComment")}
-                    style={[
-                      bareTool,
-                      { marginLeft: 4, backgroundColor: inputText.trim() || attachedVisual ? "#F9FBFF" : "rgba(255,255,255,0.1)" },
-                    ]}
+                    // A plain arrow like the tools beside it: bright once
+                    // there is something to send, dim until then.
+                    style={bareTool}
                   >
                     {posting || mediaPosting ? (
-                      <ActivityIndicator size="small" color="#010305" />
+                      <ActivityIndicator size="small" color="#F9FBFF" />
                     ) : (
-                      <Icon name="Send" size={17} color={inputText.trim() || attachedVisual ? "#010305" : "#6F7174"} />
+                      <Icon name="Send" size={19} color={inputText.trim() || attachedVisual ? "#F9FBFF" : "#52525B"} />
                     )}
                   </Pressable>
                 </Animated.View>
