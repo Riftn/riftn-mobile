@@ -328,13 +328,17 @@ interface OptionRowProps {
   color?: string;
   filled?: boolean;
   loading?: boolean;
+  expanded?: boolean;
+  checked?: boolean;
   onPress: () => void;
 }
 
 const OptionRow: React.FC<OptionRowProps> = memo(
-  ({ icon, label, sublabel, color = "#E5E7EB", filled, loading, onPress }) => (
+  ({ icon, label, sublabel, color = "#E5E7EB", filled, loading, expanded, checked, onPress }) => (
     <TouchableOpacity
       onPress={onPress}
+      accessibilityRole={checked !== undefined ? "radio" : expanded !== undefined ? "button" : undefined}
+      accessibilityState={expanded !== undefined || checked !== undefined ? { expanded, checked } : undefined}
       disabled={loading}
       activeOpacity={0.7}
       className="mx-3 flex-row items-center rounded-xl px-3 py-3.5 active:bg-white/10"
@@ -357,6 +361,40 @@ const OptionRow: React.FC<OptionRowProps> = memo(
     </TouchableOpacity>
   )
 );
+
+function LiveQualityRow({ pick, select }: NonNullable<PostOptionsMenuProps["lighterVideo"]>) {
+  const { t } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
+  const labels = {
+    auto: t("liveQuality.auto", { defaultValue: "Auto" }),
+    light: t("liveQuality.saver", { defaultValue: "Data saver" }),
+    source: t("liveQuality.source", { defaultValue: "Highest quality" }),
+  };
+
+  return (
+    <>
+      <OptionRow
+        icon="Gauge"
+        label={t("music.quality", { defaultValue: "Quality" })}
+        sublabel={labels[pick]}
+        expanded={expanded}
+        onPress={() => setExpanded(value => !value)}
+      />
+      {expanded && (["auto", "light", "source"] as const).map(quality => (
+        <OptionRow
+          key={quality}
+          icon={pick === quality ? "Check" : "Circle"}
+          label={labels[quality]}
+          checked={pick === quality}
+          onPress={() => {
+            select(quality);
+            setExpanded(false);
+          }}
+        />
+      ))}
+    </>
+  );
+}
 
 /** The action bar's actions, at the top of the menu. Each one closes it. */
 const QuickBlock: React.FC<{ quick: QuickActions; onClose: () => void }> = memo(({ quick, onClose }) => {
@@ -1130,16 +1168,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
               onPress={chatOverlay.onToggle}
             />
           ) : null}
-          {lighterVideo && (["auto", "source", "light"] as const).map((quality) => (
-            <OptionRow
-              key={quality}
-              icon={lighterVideo.pick === quality ? "Check" : "Gauge"}
-              label={quality === "auto" ? t("liveQuality.auto", { defaultValue: "Auto" })
-                : quality === "source" ? t("liveQuality.source", { defaultValue: "Highest quality" })
-                  : t("liveQuality.saver", { defaultValue: "Data saver" })}
-              onPress={() => lighterVideo.select(quality)}
-            />
-          ))}
+          {lighterVideo && <LiveQualityRow {...lighterVideo} />}
           {!scroller && player ? <PlayerRowsBlock player={player} onClose={onClose} /> : null}
           {quick ? <QuickBlock quick={quick} onClose={onClose} /> : null}
           {/* Bookmark / pin / post info — first, as in the web drawer. A host
