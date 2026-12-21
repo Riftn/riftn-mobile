@@ -16,7 +16,8 @@ export function immersiveRailGap(available: number) {
   return spare < 0 ? null : Math.min(12, Math.floor(spare / 5));
 }
 
-// A 52pt cell places its centre 62pt from the right edge on a portrait phone.
+// The rail hugs the right edge: a 52pt cell 12pt in puts its centre 38pt
+// from the edge on a portrait phone (36pt left a wide empty strip outside it).
 export function immersiveRailRight(safeRight: number) {
-  return Math.max(36, safeRight);
+  return Math.max(12, safeRight);
 }
