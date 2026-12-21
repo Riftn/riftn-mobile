@@ -328,7 +328,7 @@ export type AppStackParamList = {
   [ScreenNames.MiniApp]: { slug: string; from?: string; url?: string; query?: string };
   [ScreenNames.MiniAppDev]: { url: string; name?: string };
   [ScreenNames.Events]: { eventNumber?: string; fromProfile?: boolean } | undefined;
-  [ScreenNames.Stages]: undefined;
+  [ScreenNames.Stages]: { scheduledId?: string } | undefined;
   /** `space` paints the page at once; the row is still re-read by `spaceId`. */
   [ScreenNames.StageRecording]: { spaceId: string; startSeconds?: number; space?: AudioSpace };
   [ScreenNames.Careers]: undefined;

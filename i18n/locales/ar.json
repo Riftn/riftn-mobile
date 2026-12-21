@@ -847,6 +847,7 @@
       "join": "انضمام",
       "liveHidden": "تم إخفاء البث المباشر",
       "options": "خيارات النشاط",
+      "replay": "إعادة",
       "showBar": "إظهار شريط النشاط",
       "storyHidden": "تم إخفاء اللحظة",
       "watchLive": "شاهد البث",
@@ -7697,6 +7698,7 @@
     "coopInviteText": "قاتل بجانبي في {{title}} على Riftn"
   },
   "arcade": {
+    "lobbyLabel": "ردهة اللعب",
     "manageGames": "إدارة ألعابي",
     "pricePerStart": "رصيد RIFT داخل التطبيق لكل جولة",
     "voice": {

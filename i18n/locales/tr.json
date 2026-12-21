@@ -1702,6 +1702,7 @@
       "join": "Katıl",
       "liveHidden": "Canlı yayın gizlendi",
       "options": "Etkinlik seçenekleri",
+      "replay": "Tekrar",
       "showBar": "Etkinlik çubuğunu göster",
       "storyHidden": "An gizlendi",
       "watchLive": "Canlı yayını izle",
@@ -8531,6 +8532,7 @@
     "coopInviteText": "{{title}} oyununda Riftn'de yanımda savaş"
   },
   "arcade": {
+    "lobbyLabel": "Lobi",
     "manageGames": "Oyunlarımı yönet",
     "pricePerStart": "Oyun başına uygulama içi RIFT",
     "voice": {
