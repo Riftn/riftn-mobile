@@ -14,6 +14,7 @@
  *
  * Mirrors dehubweb's `src/features/post/lib/stream-info.ts`.
  */
+import { nftGateCopies, nftGateLabel } from "./nft-gate";
 import { supportedTokens, streamInfoKeys } from "../config/constants";
 import { isSolanaChain, findSolanaToken } from "../config/solana.constants";
 import type { MonetizationState } from "../components/Upload/MonetizationPanel";
@@ -55,7 +56,11 @@ export function validateMonetization(
       return _translateCopy("copy.5780d87b77f8", { defaultValue: "Bounty: reward per person must be a valid positive number." });
     }
   }
-  if (m.tokenGatedEnabled) {
+  if (m.tokenGatedEnabled && m.tokenGateData.nftTokenId) {
+    if (!m.tokenGateData.nftChainId || !/^0x[0-9a-fA-F]{40}$/.test(m.tokenGateData.contractAddress || "")) {
+      return _translateCopy("copy.75f65d2210fe", { defaultValue: "That post isn't minted as an NFT yet" });
+    }
+  } else if (m.tokenGatedEnabled) {
     if (!parsePositiveNumber(m.tokenGateData.minAmount)) {
       return _translateCopy("copy.55863f701a6d", { defaultValue: "Token Gated: minimum token amount must be a valid positive number." });
     }
@@ -113,7 +118,16 @@ export function buildStreamInfo(
     info[streamInfoKeys.addBountyChainId] = evmChainId;
   }
 
-  if (m.tokenGatedEnabled) {
+  if (m.tokenGatedEnabled && m.tokenGateData.nftTokenId) {
+    // Holders of one NFT (or this many of its fractions), on the NFT's own
+    // chain and collection. The server reads balanceOf there at every view.
+    info[streamInfoKeys.isLockContent] = true;
+    info[streamInfoKeys.lockContentAmount] = nftGateCopies(m.tokenGateData.minAmount);
+    info[streamInfoKeys.lockContentNftTokenId] = m.tokenGateData.nftTokenId;
+    info[streamInfoKeys.lockContentTokenSymbol] = nftGateLabel(m.tokenGateData.nftTokenId);
+    info[streamInfoKeys.lockContentContractAddress] = m.tokenGateData.contractAddress;
+    info[streamInfoKeys.lockContentChainIds] = [m.tokenGateData.nftChainId];
+  } else if (m.tokenGatedEnabled) {
     info[streamInfoKeys.isLockContent] = true;
     info[streamInfoKeys.lockContentAmount] = parsePositiveNumber(m.tokenGateData.minAmount);
     if (solana) {

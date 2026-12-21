@@ -23,6 +23,8 @@ import { isDhbHoldingsGate, ownedDhbHoldings } from "../../libs/holdings-gate";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import { toastSuccess } from "../../libs/toast";
 import { ScreenNames } from "../../navigation/ScreenNames";
+import { markNftGateUnlocked, nftGateCollection, nftGateIdOf, readNftGateBalance } from "../../libs/nft-gate";
+import { ethersService } from "../../services/ethers.service";
 
 interface Props {
   visible: boolean;
@@ -52,6 +54,9 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
   );
 
   const displaySymbol = isDhb ? ppvTokenLabel(symbol) : symbol;
+  // Holders of one NFT: verify reads that NFT's balance on its own chain.
+  const nftId = nftGateIdOf(info);
+  const [nftShort, setNftShort] = useState(false);
   const [checking, setChecking] = useState(false);
   const [checked, setChecked] = useState(false);
   const closedRef = useRef(false);
@@ -60,6 +65,7 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
     if (!visible) {
       setChecking(false);
       setChecked(false);
+      setNftShort(false);
       closedRef.current = false;
     }
   }, [visible]);
@@ -81,6 +87,26 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
     }
     setChecking(true);
     setChecked(false);
+    if (nftId) {
+      const wallet: string | undefined = user?.walletAddress || user?.address;
+      const chainId = Number(Array.isArray(info.lockContentChainIds) ? info.lockContentChainIds[0] : info.lockContentChainIds) || 8453;
+      const contract = nftGateCollection(chainId, info.lockContentContractAddress);
+      setNftShort(false);
+      (async () => {
+        const held = wallet && contract
+          ? await readNftGateBalance(ethersService.getProvider(chainId), contract, wallet, nftId)
+          : null;
+        if (held !== null && held >= Math.max(1, Math.ceil(needed))) {
+          markNftGateUnlocked(wallet as string, post?.tokenId);
+        } else {
+          setNftShort(true);
+        }
+      })().finally(() => {
+        setChecking(false);
+        setChecked(true);
+      });
+      return;
+    }
     Promise.resolve(refreshUser())
       .catch(() => {})
       .finally(() => {
@@ -133,7 +159,27 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
           </Text>
         </Pressable>
 
-        {short && (
+        {nftId && nftShort && !checking && (
+          <Text className="text-red-400 text-xs" style={{ textAlign: "center" }}>
+            {t("copy.d936cc7bbca7", { defaultValue: "You don't hold this NFT yet. Get it, or enough of its fractions, to unlock this." })}
+          </Text>
+        )}
+
+        {nftId && (
+          <Pressable
+            onPress={() => {
+              onClose();
+              navigation.navigate(ScreenNames.FeedDetail, { tokenId: nftId });
+            }}
+            className="border border-white/20"
+            style={{ alignItems: "center", paddingVertical: 13, borderRadius: 14 }}
+            accessibilityRole="button"
+          >
+            <Text className="text-white text-sm font-semibold">{t("copy.1cc4d68c38ef", { defaultValue: "View the NFT" })}</Text>
+          </Pressable>
+        )}
+
+        {short && !nftId && (
           <>
             <Text className="text-red-400 text-xs" style={{ textAlign: "center" }}>
               {held !== null

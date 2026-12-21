@@ -53,6 +53,9 @@ interface CacheShape {
   timestamp: number;
 }
 
+/** Boards the API can answer for a day / week / month / year. */
+const LIVE_PERIOD_SORTS = new Set<string>(['sentTips', 'receivedTips', 'followers']);
+
 const CACHE_DURATION = 60 * 1000; // matches the API's one-minute board
 /** sort+period → board. Bounded: six sorts by five periods would otherwise sit in memory forever. */
 const MAX_MEMORY_ENTRIES = 12;
@@ -171,6 +174,26 @@ export async function getLeaderboard(params?: GetLeaderboardParams): Promise<Lea
   }
   const now = Date.now();
   const key = memoryKey(sort, period);
+  // Tips and followers have period boards counted live on the API. The
+  // older sources below stay as the fallback while the API is down.
+  if (period !== 'all' && LIVE_PERIOD_SORTS.has(sort)) {
+    try {
+      const res: any = await apiClient.get(`/leaderboard${objectToGetParams({ sort, period })}`, { isAuthRequired: false });
+      if (res?.success === false) throw new Error(res?.error || 'Failed to fetch leaderboard data');
+      // An API without period boards ignores `period` and answers all-time rows.
+      if ((res?.period ?? res?.data?.period) !== period) throw new Error('API has no live period boards yet');
+      const entries = normaliseEntries(res);
+      if (!Array.isArray(res?.result?.byWalletBalance) && !Array.isArray(res?.data?.result?.byWalletBalance)) {
+        throw new Error('Leaderboard response had no rows');
+      }
+      const data: LeaderboardData = { result: { byWalletBalance: entries }, hasHistoricalData: true };
+      remember(key, data, now);
+      return { success: true, data };
+    } catch (error) {
+      console.warn('[Leaderboard] live period board unavailable, using the daily copy:', error);
+    }
+  }
+
   if (sort === 'followers' && period !== 'all') {
     const { data, error } = await supabase.functions.invoke<LeaderboardData>('follower-rankings', { body: { period } });
     if (data && !error) return { success: true, data };

@@ -6,6 +6,7 @@
 // - Lock-content uses cross-chain aggregated balance (wallet + staked) locally
 // - After on-the-spot PPV payment, caller re-fetches and the hook auto-recomputes
 
+import { isNftGateUnlocked, nftGateIdOf, useNftGateVersion } from "./nft-gate";
 import { useMemo } from "react";
 import { useUser, useProvider } from "../context/AuthContext";
 import {
@@ -58,6 +59,8 @@ export interface StreamInfoShape {
   lockContentTokenSymbol?: string;
   lockContentAmount?: string | number;
   lockContentContractAddress?: string;
+  /** Holders of this NFT id (or lockContentAmount of its fractions) only. */
+  lockContentNftTokenId?: string;
   isPayPerView?: boolean;
   payPerViewTokenSymbol?: string;
   payPerViewAmount?: string | number;
@@ -149,7 +152,15 @@ export const computeStreamAccessInfo = (
   if (info && isHoldGated(info.isLockContent, info.lockContentAmount)) {
     streamStatus.isFree = false;
 
-    if (!userInfo?.balanceData?.length) {
+    if (nftGateIdOf(info)) {
+      // Holders of one NFT: coin balances never count. Open once this device
+      // has read the NFT balance on-chain (Verify & Unlock); the server checks
+      // the same balance before it serves anything.
+      streamStatus.isLockedWithLockContent = !isNftGateUnlocked(
+        userInfo?.walletAddress || userInfo?.address,
+        nftMetadata.tokenId,
+      );
+    } else if (!userInfo?.balanceData?.length) {
       // Not signed in / no balance data → locked
       streamStatus.isLockedWithLockContent = true;
     } else {
@@ -232,6 +243,7 @@ export const useStreamAccessInfo = (
 ): StreamAccessResult => {
   const user = useUser();
   const { chainId } = useProvider();
+  const nftGateVersion = useNftGateVersion();
   return useMemo(() => {
     // Prefer server-provided balanceData (per-chain wallet + staked).
     // Fall back to local tokenBalances if server data is missing.
@@ -261,7 +273,8 @@ export const useStreamAccessInfo = (
       : null;
     const activeChainId = chainId || DEFAULT_CHAIN_ID;
     return computeStreamAccessInfo(nftMetadata, userInfo, activeChainId);
-  }, [nftMetadata, user, chainId]);
+  // nftGateVersion: a Verify & Unlock on an NFT lock re-reads the gate.
+  }, [nftMetadata, user, chainId, nftGateVersion]);
 };
 
 // Backwards compatible export name (components now treat it as a hook)

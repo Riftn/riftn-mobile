@@ -16286,6 +16286,17 @@
     "watch": "Regarder une publicité pour soutenir ce créateur"
   },
   "copy": {
+    "923ae97019ab": "Colle le lien ou le numéro d'une publication",
+    "85a0861a7075": "Publication introuvable",
+    "75f65d2210fe": "Cette publication n'est pas encore frappée en NFT",
+    "bc407a9def6b": "Solde de jetons",
+    "adf7c90284e3": "Détenteurs d'un NFT",
+    "6abe6e978b53": "Seules les personnes qui détiennent ce NFT, ou assez de ses fractions, peuvent voir ceci. C'est vérifié à chaque fois : le vendre ou l'envoyer retire l'accès.",
+    "c949271b11e4": "Lien ou numéro de la publication NFT",
+    "99f5118fdeef": "Recherche…",
+    "4b5b3ec4552e": "Fractions nécessaires",
+    "1cc4d68c38ef": "Voir le NFT",
+    "d936cc7bbca7": "Tu ne détiens pas encore ce NFT. Obtiens-le, ou assez de ses fractions, pour débloquer ceci.",
     "c48cabf53e9c": "ce créateur",
     "removeTickerCard": "Retirer la carte du ticker",
     "0f8fed0dc99b": "Vidéo uniquement",

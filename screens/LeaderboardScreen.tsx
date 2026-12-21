@@ -45,6 +45,7 @@ import { theme } from "../theme";
 import { useUser } from "../context/AuthContext";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { ScreenNames } from "../navigation/ScreenNames";
+import { useLeaderboardLive } from "../hooks/useLeaderboardLive";
 
 // Fixed row height for getItemLayout: py-3.5 (14pt) either side of a 40pt avatar.
 const ROW_HEIGHT = 68;
@@ -328,6 +329,17 @@ const LeaderboardScreen = () => {
   useEffect(() => {
     loadData(DEFAULT_SORT_CATEGORY, "all");
   }, [loadData]);
+
+  // A tip or follow re-reads the board on screen if it is one that moved;
+  // the minute tick re-reads whatever is showing.
+  useLeaderboardLive(
+    useCallback((sorts: string[] | null) => {
+      if (!hasLoadedOnce.current) return;
+      const sort = pendingCategoryRef.current;
+      if (sorts && !sorts.includes(sort)) return;
+      loadData(sort, pendingPeriodRef.current, { isRefresh: true, force: true });
+    }, [loadData])
+  );
 
   // Coming back to the tab re-reads the board; the two-minute memory cache in
   // the service keeps a quick tab flick from hitting the network.
