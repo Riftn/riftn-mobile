@@ -21243,7 +21243,8 @@
   },
   "profileImage": {
     "change": "Değiştir",
-    "view": "Fotoğrafı gör"
+    "view": "Fotoğrafı gör",
+    "viewMoment": "Anı görüntüle"
   },
   "resetWallet": {
     "needsLogin": "Önce bu hesabın e-postası, telefonu veya Google ile giriş yap, sonra tekrar dene.",

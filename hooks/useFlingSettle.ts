@@ -10,6 +10,7 @@ import {
   settleTime,
   useFlingTune,
 } from '../libs/flingSettle';
+import { noteFeedStopped, registerFeedSpeedProbe } from '../libs/scrollActivity';
 
 const IDLE = 0;
 /** The finger is up and the system scroller is gliding. */
@@ -95,6 +96,8 @@ export function useFlingSettle(listRef: RefObject<ScrollHandle | unknown>) {
   const unreported = useSharedValue(0);
   const confirmed = useSharedValue(false);
   const lastWasOurs = useSharedValue(false);
+  /** How fast the list is moving now (dp/s), refreshed every frame of a fling. */
+  const motion = useSharedValue(0);
   const trace = useSharedValue<number[]>([]);
   const traceFrom = useSharedValue(0);
 
@@ -137,10 +140,16 @@ export function useFlingSettle(listRef: RefObject<ScrollHandle | unknown>) {
           scrollTo(scrollRef, 0, y, false);
           note(1, y);
           if (done) phase.value = IDLE;
-        } else if (phase.value === GLIDE && now - eventAt.value > GLIDE_SILENCE_MS) {
+          motion.value = done ? 0 : settleSpeed.value * Math.pow(Math.max(0, left), settlePower.value);
+        } else if ((phase.value === GLIDE || phase.value === LEFT) && now - eventAt.value > GLIDE_SILENCE_MS) {
           phase.value = IDLE;
+        } else if (phase.value === GLIDE || phase.value === LEFT) {
+          // From the last two scroll events; none for a few frames = stopped.
+          const span = (t0.value - t1.value) / 1000;
+          motion.value = samples.value >= 2 && span > 0 && now - t0.value < 100 ? Math.abs(y0.value - y1.value) / span : 0;
         }
-        if (phase.value === GLIDE || phase.value === SETTLE) {
+        if (phase.value === IDLE) motion.value = 0;
+        if (phase.value === GLIDE || phase.value === SETTLE || phase.value === LEFT) {
           requestAnimationFrame(step);
         } else {
           looping.value = false;
@@ -177,7 +186,7 @@ export function useFlingSettle(listRef: RefObject<ScrollHandle | unknown>) {
     const y: number = event.contentOffset.y;
     maxY.value = event.contentSize.height - event.layoutMeasurement.height;
 
-    if (phase.value === GLIDE) {
+    if (phase.value === GLIDE || phase.value === LEFT) {
       const t = frameAt.value;
       if (t <= 0) return;
       eventAt.value = t;
@@ -192,6 +201,8 @@ export function useFlingSettle(listRef: RefObject<ScrollHandle | unknown>) {
       y0.value = y;
       t0.value = t;
       samples.value += 1;
+      // A fling left to the system is only sampled, for its speed.
+      if (phase.value === LEFT) return;
       if (samples.value < 3) return;
       const newer = (t0.value - t1.value) / 1000;
       const older = (t1.value - t2.value) / 1000;
@@ -310,8 +321,17 @@ export function useFlingSettle(listRef: RefObject<ScrollHandle | unknown>) {
   // Reading a shared value from a touch responder waits for the UI thread.
   // Native flings need neither that round trip nor a manual cancellation.
   const cancel = useCallback(() => {
-    if (active && phase.value === SETTLE) phase.value = IDLE;
-  }, [active, phase]);
+    if (active && phase.value === SETTLE) {
+      noteFeedStopped(motion.value);
+      phase.value = IDLE;
+    }
+  }, [active, phase, motion]);
+  // Lets a heart tap tell a feed that is still moving from one that has
+  // slowed to a stop (libs/scrollActivity feedTooFastToTap).
+  useEffect(() => {
+    if (!active) return;
+    return registerFeedSpeedProbe(() => motion.value);
+  }, [active, motion]);
   const isSettling = useCallback(() => active && phase.value === SETTLE, [active, phase]);
 
   return useMemo(

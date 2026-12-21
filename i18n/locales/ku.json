@@ -19592,7 +19592,8 @@
   },
   "profileImage": {
     "change": "Biguherîne",
-    "view": "Wêneyê bibîne"
+    "view": "Wêneyê bibîne",
+    "viewMoment": "Kêliyê bibîne"
   },
   "msgDelete": {
     "title": "Peyamê jê bibî?",

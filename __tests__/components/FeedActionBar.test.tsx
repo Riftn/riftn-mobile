@@ -19,6 +19,7 @@ jest.mock('react-native', () => ({
   Easing: { linear: (v: number) => v },
 }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, options?: { defaultValue?: string; [name: string]: unknown }) => (options?.defaultValue ?? key).replace(/\{\{(\w+)\}\}/g, (token, name) => String(options?.[name] ?? token)) }) }));
+jest.mock('react-native-gesture-handler', () => ({ Pressable: 'NativeTapPressable' }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ isLight: false }) }));
 jest.mock('../../components/Home/ReactionPicker', () => 'ReactionPicker');

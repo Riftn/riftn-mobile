@@ -151,7 +151,7 @@ import {
   toastInfo,
   copyToClipboard,
 } from "../libs";
-import { voteOnNFT, reactToNFT, getNFT } from "../services/nft.service";
+import { getNFT } from "../services/nft.service";
 import { MessageMenuHost, useMessageMenu } from "../components/Chat/MessageMenuHost";
 import ReactionPicker from "../components/Home/ReactionPicker";
 import ShortsTimeLabel from "../components/Shorts/ShortsTimeLabel";
@@ -184,11 +184,13 @@ import { doubleTapReaction, type TapBurstReaction } from "../libs/tap-reaction-l
 import { ReactionEmoji } from "../components/Home/ReactionEmoji";
 import { ThumbNodIf } from "../components/Home/ThumbNod";
 import { cacheConfirmedReaction } from "../libs/liveCounts";
+import { flushQueuedVote, queuedVotes, sendVote, voteLocked, votesInFlight, type ConfirmedVote } from "../libs/voteQueue";
 import {
   engagementGeneration,
   applyEngagement,
   engagementKeyOf,
   isFailedResponse,
+  markReactionSettled,
   revertEngagement,
   useEngagement,
 } from "../libs/engagementCache";
@@ -1720,16 +1722,10 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
    * Counts track POLARITY, so swapping like → love moves neither — only
    * `reactionCounts`. See components/Home/FeedCard.tsx for the full reasoning.
    */
-  const voteInFlightRef = useRef(false);
   const queryClient = useQueryClient();
   const handleReaction = useCallback((reaction: PostReaction) => {
     if (tokenId == null) return;
-    // One vote at a time — same double-tap guard as FeedCard.
-    if (voteInFlightRef.current) return;
     requireAuth(() => {
-      // Auth can defer callbacks; recheck when the authorized action runs.
-      if (voteInFlightRef.current) return;
-      voteInFlightRef.current = true;
       const generation = engagementGeneration();
       const wasLiked = liked;
       const wasDisliked = disliked;
@@ -1768,15 +1764,32 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
         };
       };
 
-      applyEngagement(engagementKey, countsAt(voteWeight));
+      // Every tap shows at once, before anything goes to the server.
+      const optimistic = countsAt(voteWeight);
+      applyEngagement(engagementKey, optimistic);
       // A disliked short leaves this viewer's feeds; undoing it brings it back.
       if (nextNegative && !wasNegative) hideDislikedPost(tokenId);
       else if (wasNegative && !nextNegative) restoreDislikedPost(tokenId);
 
+      // One request at a time per post, shared with the feed cards. A tap made
+      // while one is out is queued, not dropped (libs/voteQueue).
+      if (voteLocked(engagementKey)) {
+        queuedVotes.set(engagementKey, { want: next, fields: optimistic, generation });
+        return;
+      }
+      queuedVotes.delete(engagementKey);
+      const lockedAt = Date.now();
+      votesInFlight.set(engagementKey, lockedAt);
+      let settledHeld: PostReaction | null = next;
+      let settledFields: ConfirmedVote = optimistic;
+      let failed = false;
+
       const rollback = () => {
-        if (generation !== engagementGeneration()) return;
-        if (nextNegative && !wasNegative) restoreDislikedPost(tokenId);
-        else if (wasNegative && !nextNegative) hideDislikedPost(tokenId);
+        if (generation !== engagementGeneration() || votesInFlight.get(engagementKey) !== lockedAt) return;
+        failed = true;
+        queuedVotes.delete(engagementKey);
+        if (wasNegative) hideDislikedPost(tokenId);
+        else restoreDislikedPost(tokenId);
         // Restore only the fields this handler owns, so a concurrent save or
         // repost that succeeded is not undone.
         revertEngagement(engagementKey, {
@@ -1790,16 +1803,13 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
         toastError(t("feedCard.reactionFailed"));
       };
 
-      const request =
-        reaction === "like" || reaction === "dislike"
-          ? voteOnNFT({ streamTokenId: tokenId, vote: reaction === "like", account: userAddress })
-          : reactToNFT({ streamTokenId: tokenId, reaction });
+      const request = sendVote(tokenId, reaction, userAddress);
 
       // A 200 carrying `{ error }` resolves rather than throwing, so `.catch`
       // alone would record a failed vote as successful.
       request
         .then((res: any) => {
-          if (generation !== engagementGeneration()) return;
+          if (generation !== engagementGeneration() || votesInFlight.get(engagementKey) !== lockedAt) return;
           if (isFailedResponse(res)) {
             rollback();
             return;
@@ -1812,12 +1822,24 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
           const truth = settledReaction(res, reaction);
           const target = truth === undefined ? next : truth;
           const confirmed = countsAt(applied, target);
+          settledHeld = target;
+          settledFields = confirmed;
+          // A queued tap owns the heart now: keep its state up.
+          if (queuedVotes.has(engagementKey)) {
+            markReactionSettled(engagementKey);
+            return;
+          }
           if (applied !== voteWeight || target !== next) applyEngagement(engagementKey, confirmed);
           cacheConfirmedReaction(queryClient, engagementKey, confirmed, generation);
         })
         .catch(rollback)
         .finally(() => {
-          voteInFlightRef.current = false;
+          if (votesInFlight.get(engagementKey) !== lockedAt) return;
+          votesInFlight.delete(engagementKey);
+          if (!failed) {
+            flushQueuedVote(engagementKey, tokenId, userAddress, queryClient, settledHeld, settledFields,
+              () => toastError(t("feedCard.reactionFailed")));
+          }
         });
     });
   }, [queryClient, liked, disliked, myReaction, reactionCounts, likeCount, dislikeCount, engagementKey, tokenId, userAddress, requireAuth, voteWeight]);

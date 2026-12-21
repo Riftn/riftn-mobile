@@ -20379,7 +20379,8 @@
   },
   "profileImage": {
     "change": "Cambiar",
-    "view": "Ver foto"
+    "view": "Ver foto",
+    "viewMoment": "Ver momento"
   },
   "resetWallet": {
     "needsLogin": "Primero inicia sesión con el correo, el teléfono o Google de esta cuenta y vuelve a intentarlo.",

@@ -4,6 +4,8 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import React, { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Animated, View, Pressable, Text } from "react-native";
+import { Pressable as NativeTapPressable } from "react-native-gesture-handler";
+import { feedTooFastToTap } from "../../libs/scrollActivity";
 import Icon from "../ui/Icon";
 import { HeartIcon } from "../ui/HeartIcon";
 import { formatCompactNumber } from "../../libs/numbers.util";
@@ -137,6 +139,13 @@ interface AnimatedActionButtonProps {
   /** The icon is your own 👍 / 👎: it nods once every 5 seconds. */
   nod?: "up" | "down";
   accessibilityLabel?: string;
+  /**
+   * Answer a tap the moment the feed has slowed to a stop. A plain Pressable
+   * loses every tap until the list reports its glide fully over, which on
+   * Android is long after it looks still. A tap while the feed is still
+   * moving fast only stops it, as everywhere else in the feed.
+   */
+  tapWhileScrolling?: boolean;
 }
 
 // Memoised: the bar re-renders each time its card scrolls on or off screen
@@ -144,7 +153,7 @@ interface AnimatedActionButtonProps {
 // hands a button is a primitive or a stable callback / memoised node.
 const MINE_COUNT = { fontWeight: "700" as const };
 
-const AnimatedActionButton = memo(function AnimatedActionButton({ onPress, onPressIn, onLongPress, iconName, iconNameActive, active, activeColor, activeFill, activeStrokeWidth, inactiveColor, iconSize = 20, count, countColor, formatCount, glyph, glyphAnimated, glyphPlaying = true, iconNode, nod, accessibilityLabel }: AnimatedActionButtonProps) {
+const AnimatedActionButton = memo(function AnimatedActionButton({ onPress, onPressIn, onLongPress, iconName, iconNameActive, active, activeColor, activeFill, activeStrokeWidth, inactiveColor, iconSize = 20, count, countColor, formatCount, glyph, glyphAnimated, glyphPlaying = true, iconNode, nod, accessibilityLabel, tapWhileScrolling }: AnimatedActionButtonProps) {
   // The skin and the theme colour passes are read while rendering, so a
   // memoised button has to hear a theme switch itself.
   useAppTheme();
@@ -174,6 +183,21 @@ const AnimatedActionButton = memo(function AnimatedActionButton({ onPress, onPre
     onPress();
   }, [onPress, scale]);
 
+  // Read at touch-down: by the time the finger lifts, the tap has already
+  // stopped the feed.
+  const stopTap = useRef(false);
+  const handleNativePressIn = useCallback(() => {
+    stopTap.current = feedTooFastToTap();
+    onPressIn?.();
+  }, [onPressIn]);
+  const handleNativePress = useCallback(() => {
+    if (stopTap.current) {
+      stopTap.current = false;
+      return;
+    }
+    handlePress();
+  }, [handlePress]);
+
   const resolvedIcon = active && iconNameActive ? iconNameActive : iconName;
   const baseColor = inactiveColor || ICON_ACTIVE;
   const resolvedColor = active ? (activeColor || ICON_ACTIVE) : baseColor;
@@ -197,32 +221,8 @@ const AnimatedActionButton = memo(function AnimatedActionButton({ onPress, onPre
     />
   ) : null;
 
-  return (
-    <AnimatedPressable
-      onPress={handlePress}
-      onPressIn={onPressIn}
-      onLongPress={onLongPress ? () => { haptic.press(); onLongPress(); } : undefined}
-      // Matches the web tray's 400ms hold so the gesture feels the same on both.
-      delayLongPress={400}
-      accessibilityRole="button"
-      // The count is folded into the label rather than left as a sibling Text:
-      // once a Pressable carries an accessibilityLabel its children stop being
-      // announced, so "Comments" alone would lose the number entirely.
-      accessibilityLabel={
-        accessibilityLabel !== undefined && count !== undefined
-          ? `${accessibilityLabel}, ${formatShortCount(count)}`
-          : accessibilityLabel
-      }
-      // `active` means reacted / reposted / saved depending on the
-      // button; all three are on-off states the UI only signals with colour.
-      accessibilityState={active === undefined ? undefined : { selected: active }}
-      // Vertical slop takes the 18pt icon to a 44pt tap height (HIG minimum)
-      // without changing layout. Horizontal stays at 6: the row is
-      // justify-between with ~16pt gaps, so wider horizontal slop would make
-      // neighbouring buttons' tap areas overlap and steal each other's taps.
-      hitSlop={{ top: 13 - GLYPH_ROOM, bottom: 13 - GLYPH_ROOM, left: 6, right: 6 }}
-      style={buttonStyle}
-    >
+  const content = (
+    <>
       {iconNode ? iconNode : glyph ? (
         // A fixed box, as on web: the emoji is taller than the icon it
         // replaces, and a row that grew when the lead reaction changed moved
@@ -249,6 +249,55 @@ const AnimatedActionButton = memo(function AnimatedActionButton({ onPress, onPre
           {formatCompactNumber(count)}
         </Text>
       )}
+    </>
+  );
+
+  const label =
+    accessibilityLabel !== undefined && count !== undefined
+      ? `${accessibilityLabel}, ${formatShortCount(count)}`
+      : accessibilityLabel;
+  const hitSlop = { top: 13 - GLYPH_ROOM, bottom: 13 - GLYPH_ROOM, left: 6, right: 6 };
+
+  if (tapWhileScrolling) {
+    return (
+      <NativeTapPressable
+        onPress={handleNativePress}
+        onPressIn={handleNativePressIn}
+        onLongPress={onLongPress ? () => { haptic.press(); onLongPress(); } : undefined}
+        delayLongPress={400}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityState={active === undefined ? undefined : { selected: active }}
+        hitSlop={hitSlop}
+      >
+        <Animated.View style={buttonStyle}>{content}</Animated.View>
+      </NativeTapPressable>
+    );
+  }
+
+  return (
+    <AnimatedPressable
+      onPress={handlePress}
+      onPressIn={onPressIn}
+      onLongPress={onLongPress ? () => { haptic.press(); onLongPress(); } : undefined}
+      // Matches the web tray's 400ms hold so the gesture feels the same on both.
+      delayLongPress={400}
+      accessibilityRole="button"
+      // The count is folded into the label rather than left as a sibling Text:
+      // once a Pressable carries an accessibilityLabel its children stop being
+      // announced, so "Comments" alone would lose the number entirely.
+      accessibilityLabel={label}
+      // `active` means reacted / reposted / saved depending on the
+      // button; all three are on-off states the UI only signals with colour.
+      accessibilityState={active === undefined ? undefined : { selected: active }}
+      // Vertical slop takes the 18pt icon to a 44pt tap height (HIG minimum)
+      // without changing layout. Horizontal stays at 6: the row is
+      // justify-between with ~16pt gaps, so wider horizontal slop would make
+      // neighbouring buttons' tap areas overlap and steal each other's taps.
+      hitSlop={hitSlop}
+      style={buttonStyle}
+    >
+      {content}
     </AnimatedPressable>
   );
 });
@@ -443,6 +492,7 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
         <AnimatedActionButton
           onPress={handleLikePress}
           onLongPress={reactionsEnabled ? openTray : undefined}
+          tapWhileScrolling
           iconName={heartTap ? "Heart" : thumbDown ? "ThumbsDown" : "ThumbsUp"}
           iconNode={heartTap ? (
             // The fill loses the outline's 1.7 units of height (18.3 / 16.6).

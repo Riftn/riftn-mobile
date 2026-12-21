@@ -76,6 +76,8 @@ export async function pasteProfileImage(kind: ProfileImageKind, noImageText: str
 export interface ProfileImageMenuTarget {
   kind: ProfileImageKind;
   layout: HoldLayout | null;
+  /** A tap on a face with a live Moment: only "View Moment" and "View photo". */
+  choose?: boolean;
 }
 
 /** Measure the held picture so the sheet can dim around it, then open. */
@@ -83,14 +85,14 @@ export function useProfileImageMenu() {
   const [target, setTarget] = useState<ProfileImageMenuTarget | null>(null);
   const avatarRef = useRef<View>(null);
   const coverRef = useRef<View>(null);
-  const open = useCallback((kind: ProfileImageKind) => {
+  const open = useCallback((kind: ProfileImageKind, choose?: boolean) => {
     const node = kind === "avatar" ? avatarRef.current : coverRef.current;
     if (!node?.measureInWindow) {
-      setTarget({ kind, layout: null });
+      setTarget({ kind, layout: null, choose });
       return;
     }
     node.measureInWindow((x, y, width, height) => {
-      setTarget({ kind, layout: Number.isFinite(y) && height > 0 ? { x, y, width, height } : null });
+      setTarget({ kind, layout: Number.isFinite(y) && height > 0 ? { x, y, width, height } : null, choose });
     });
   }, []);
   const close = useCallback(() => setTarget(null), []);
@@ -112,9 +114,11 @@ interface ProfileImageMenuProps {
   onRemove?: (kind: ProfileImageKind) => void;
   /** Shown first when a tap on the picture does something else (plays their Moment). */
   onView?: (kind: ProfileImageKind) => void;
+  /** Plays their Moment; offered first when the tap asks Moment or photo. */
+  onMoment?: () => void;
 }
 
-export default function ProfileImageMenu({ target, onClose, canEdit, imageUrl, hasImage, onChange, onPasted, onRemove, onView }: ProfileImageMenuProps) {
+export default function ProfileImageMenu({ target, onClose, canEdit, imageUrl, hasImage, onChange, onPasted, onRemove, onView, onMoment }: ProfileImageMenuProps) {
   const { t } = useTranslation();
   const kind = target?.kind ?? "avatar";
   const url = target ? imageUrl(kind) : undefined;
@@ -130,6 +134,15 @@ export default function ProfileImageMenu({ target, onClose, canEdit, imageUrl, h
   }, [kind, onClose, onPasted, t]);
 
   const tiles: HoldTile[] = [];
+  if (target?.choose) {
+    // Profile tap on a face with a live Moment (owner 12-21, Requests 93920953):
+    // ask, instead of jumping straight into the Moment.
+    if (onMoment) tiles.push({ key: "moment", icon: "Play", label: t("profileImage.viewMoment", { defaultValue: "View Moment" }), prime: true, onPress: () => { onClose(); onMoment(); } });
+    if (onView && url) tiles.push({ key: "view", icon: "Image", label: t("profileImage.view", { defaultValue: "View photo" }), onPress: () => { onClose(); onView(kind); } });
+    return (
+      <HoldSheet visible={tiles.length > 0} layout={target.layout ?? null} onClose={onClose} reactions={null} tiles={tiles} />
+    );
+  }
   if (onView && url) {
     tiles.push({ key: "view", icon: "Image", label: t("profileImage.view", { defaultValue: "View photo" }), prime: !canEdit, onPress: () => { onClose(); onView(kind); } });
   }

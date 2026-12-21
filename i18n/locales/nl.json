@@ -20629,7 +20629,8 @@
   },
   "profileImage": {
     "change": "Wijzigen",
-    "view": "Foto bekijken"
+    "view": "Foto bekijken",
+    "viewMoment": "Moment bekijken"
   },
   "resetWallet": {
     "needsLogin": "Log eerst in met het e-mailadres, telefoonnummer of Google van dit account en probeer het opnieuw.",

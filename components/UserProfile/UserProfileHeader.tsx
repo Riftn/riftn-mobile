@@ -347,7 +347,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
             style={{ borderWidth: 1.5, borderColor: colourful ? "#15123a" : "#18181b", backgroundColor: "#18181b" }}
             live={live}
             liveOrbit
-            onPress={lobby.open ?? (moment ? () => void openMoments() : liveTarget ? () => openLiveTarget(liveTarget) : () => onOpenImage("avatar"))}
+            onPress={lobby.open ?? (moment ? () => imageMenu.open("avatar", true) : liveTarget ? () => openLiveTarget(liveTarget) : () => onOpenImage("avatar"))}
             onLongPress={() => imageMenu.open("avatar")}
           />
           {lobby.details}
@@ -655,6 +655,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
         target={imageMenu.target}
         onClose={imageMenu.close}
         canEdit={false}
+        onMoment={moment ? () => void openMoments() : undefined}
         onView={moment ? (kind) => onOpenImage(kind) : undefined}
         imageUrl={(kind) => {
           const url = kind === "avatar" ? (avatarFullUrl || avatarUrl) : coverUrl;

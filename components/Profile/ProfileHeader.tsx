@@ -381,7 +381,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
               onLongPress={() => imageMenu.open("avatar")}
               onPress={lobby.open ?? (() =>
                 moment
-                  ? void openMoments()
+                  ? imageMenu.open("avatar", true)
                   : openViewer(
                       localAvatarUri || (avatarFullUrl === "default-avatar" ? undefined : avatarFullUrl)
                     ))
@@ -701,6 +701,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
         target={imageMenu.target}
         onClose={imageMenu.close}
         canEdit
+        onMoment={moment ? () => void openMoments() : undefined}
         onView={moment ? (kind) => openViewer(kind === "avatar"
           ? localAvatarUri || (avatarFullUrl !== "default-avatar" ? avatarFullUrl : undefined)
           : localCoverUri || (coverFullUrl !== "default-banner" ? coverFullUrl : undefined)) : undefined}

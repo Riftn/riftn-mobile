@@ -20383,7 +20383,8 @@
   },
   "profileImage": {
     "change": "Changer",
-    "view": "Voir la photo"
+    "view": "Voir la photo",
+    "viewMoment": "Voir le moment"
   },
   "resetWallet": {
     "needsLogin": "Connectez-vous d'abord avec l'e-mail, le téléphone ou le compte Google de ce compte, puis réessayez.",
