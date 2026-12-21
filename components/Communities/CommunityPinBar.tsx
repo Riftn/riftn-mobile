@@ -64,18 +64,18 @@ export function CommunityPinBar({ pins, colors, canUnpin, seenAt, onJump, onUnpi
         </View>
       )}
       <View>
-        <Icon name="Pin" size={13} color={colors.accent} />
+        <Icon name="Pin" size={15} color={colors.mutedForeground} />
         {unread && <View testID="pin-unread" style={[styles.dot, { backgroundColor: colors.accent }]} />}
       </View>
       <Pressable testID="pin-jump" style={styles.body} onPress={() => onJump(pin.id)} accessibilityRole="button">
         {!collapsed && (
-          <Text style={[styles.label, { color: colors.accent }]} numberOfLines={1}>
+          <Text style={[styles.label, { color: colors.mutedForeground }]} numberOfLines={1}>
             {many
               ? t("communities.chatPanel.pinnedCount", { defaultValue: "Pinned message {{n}} of {{total}}", n: at + 1, total: pins.length })
               : t("communities.chatPanel.pinnedMessage", { defaultValue: "Pinned message" })}
           </Text>
         )}
-        <Text style={[styles.preview, { color: colors.mutedForeground }]} numberOfLines={1}>
+        <Text style={[styles.preview, { color: colors.cardForeground }]} numberOfLines={1}>
           <Text style={[styles.name, { color: colors.cardForeground }]}>{pin.sender}</Text>
           {`  ${pin.preview}`}
         </Text>
@@ -111,8 +111,8 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 12,
+    gap: 10,
+    paddingHorizontal: 16,
     paddingVertical: 8,
     borderBottomWidth: StyleSheet.hairlineWidth,
     zIndex: 2,
@@ -122,6 +122,6 @@ const styles = StyleSheet.create({
   dot: { position: "absolute", top: -3, right: -3, width: 7, height: 7, borderRadius: 4 },
   body: { flex: 1, minWidth: 0 },
   label: { fontSize: 11, fontWeight: "700" },
-  preview: { fontSize: 12 },
+  preview: { fontSize: 13, marginTop: 1 },
   name: { fontWeight: "600" },
 });
