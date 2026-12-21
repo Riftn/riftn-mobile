@@ -160,10 +160,13 @@ export function useTranslation(
   // Shown once there is a translation to toggle, or once we know the post is in
   // a language the reader did not pick. `isTranslated` is checked first because
   // auto-translate can get there on a post the backend never labelled.
+  // Text the device can already read as the reader's own language (its script,
+  // or its small words) offers no Translate either, labelled or not.
+  const ownGuess = (!knownLang || knownLang === 'und') && isOwnLanguage(guessedLang, targetLang);
   const shouldShow =
     hasEnoughText &&
     (isTranslated || translatedTexts !== NO_TEXTS ||
-      (!knownLang || knownLang === 'und' || normalizeLanguageCode(knownLang) !== normalizeLanguageCode(targetLang)));
+      (!ownGuess && (!knownLang || knownLang === 'und' || normalizeLanguageCode(knownLang) !== normalizeLanguageCode(targetLang))));
 
   /**
    * @param silent - auto-translation, which the reader did not ask for and must
@@ -229,7 +232,12 @@ export function useTranslation(
         // toast has to happen either way: a reader who scrolls on while the
         // request is out would otherwise be left with a "Translating…" toast
         // that never clears.
-        if (detected && current()) setResolvedLang(detected);
+        const named = !!detected && !['auto', 'und', 'unknown'].includes(normalizeLanguageCode(detected));
+        if (named && current()) setResolvedLang(detected);
+        // Every part came back unchanged (already in the reader's language, or
+        // nothing a translator would change): remember that, so the card stops
+        // offering Translate for it.
+        else if (results.every(([, result]) => result.sameLanguage) && current()) setResolvedLang(targetLang);
         // A language on "Languages I read" stays as written unless asked.
         // Nor is text already in the reader's own language ever reworded.
         if (silent && (isReadLanguage(detected || skipLang) || isOwnLanguage(detected || skipLang, targetLang))) return;

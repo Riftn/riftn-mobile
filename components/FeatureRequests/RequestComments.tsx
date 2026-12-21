@@ -495,15 +495,14 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
               accessibilityRole="button"
               accessibilityLabel={t("comments.postComment")}
               hitSlop={6}
-              // Stays bright while sending so the dark spinner shows; it used to
-              // turn grey with an invisible spinner and looked like the tap
-              // missed, so people kept pressing (Requests 90c35968).
-              style={[styles.sendBtn, { backgroundColor: canSend || busy ? "#F9FBFF" : "rgba(255,255,255,0.1)" }]}
+              // A plain arrow like the tools beside it. The spinner stays bright
+              // while sending so the tap reads as taken (Requests 90c35968).
+              style={styles.sendBtn}
             >
               {busy ? (
-                <ActivityIndicator size="small" color="#010305" />
+                <ActivityIndicator size="small" color="#F9FBFF" />
               ) : (
-                <Icon name={editing ? "Check" : "Send"} size={18} color={canSend ? "#010305" : "#6F7174"} />
+                <Icon name={editing ? "Check" : "Send"} size={19} color={canSend ? "#F9FBFF" : "#52525B"} />
               )}
             </Pressable>
           )}

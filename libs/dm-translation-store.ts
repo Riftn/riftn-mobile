@@ -51,6 +51,11 @@ export function canTranslateDm(content?: string | null): boolean {
   return dmTranslationProse(dmTranslatableText(content)).replace(/[^\p{L}]/gu, '').length >= 2;
 }
 
+/** Plainly already in the reader's own language: the hold menu offers no Translate for it. */
+export function dmLineInReaderLanguage(content?: string | null): boolean {
+  return isOwnLanguage(guessTextLanguage(dmTranslationProse(dmTranslatableText(content))), getUserLanguage());
+}
+
 export function getDmTranslation(id: string): DmTranslation | undefined {
   return entries.get(id);
 }
