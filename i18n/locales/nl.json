@@ -847,6 +847,8 @@
       "join": "Deelnemen",
       "liveHidden": "Livestream verborgen",
       "options": "Activiteitsopties",
+      "expand": "Activiteitsinfo uitklappen",
+      "compact": "Activiteitsinfo inklappen",
       "replay": "Herhaling",
       "showBar": "Activiteitenbalk tonen",
       "storyHidden": "Moment verborgen",
