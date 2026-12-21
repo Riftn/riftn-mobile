@@ -20,4 +20,13 @@ describe('mobile Twitch mirroring API', () => {
     expect(await twitchMirror.disconnect()).toEqual({ connected: false });
     expect(apiClient.fetch).toHaveBeenCalledWith('/live/twitch', { method: 'DELETE' });
   });
+  it('rejects a truthy string instead of treating it as a connected account', async () => {
+    (apiClient.fetch as jest.Mock).mockResolvedValue({ result: { available: true, connected: 'false' } });
+    await expect(twitchMirror.status()).rejects.toThrow('Invalid Twitch mirror status');
+  });
+  it('accepts a disconnected account without relay fields', async () => {
+    const status = { available: true, connected: false };
+    (apiClient.fetch as jest.Mock).mockResolvedValue({ result: status });
+    await expect(twitchMirror.status()).resolves.toEqual(status);
+  });
 });

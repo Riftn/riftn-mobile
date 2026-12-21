@@ -49,7 +49,7 @@ export const DestinationsSection = React.memo(function DestinationsSection({ ena
   const queryClient = useQueryClient();
   const [adding, setAdding] = useState(false);
 
-  const { data: rows = [], isLoading } = useQuery({
+  const { data: rows = [], isLoading, isError } = useQuery({
     queryKey: QUERY_KEY,
     queryFn: listDestinations,
     enabled,
@@ -93,7 +93,9 @@ export const DestinationsSection = React.memo(function DestinationsSection({ ena
         </TouchableOpacity>
       )}
 
-      {isLoading ? null : rows.length === 0 ? (
+      {isLoading ? null : isError ? (
+        <Text accessibilityRole="alert" className="text-red-400 text-sm">{t("common.failedToLoad")}</Text>
+      ) : rows.length === 0 ? (
         adding ? null : <Text className="text-theme-neutrals-500 text-sm">{t("liveStudio.destinations.empty")}</Text>
       ) : (
         rows.map((row) => (

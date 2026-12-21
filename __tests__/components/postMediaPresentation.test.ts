@@ -17,6 +17,14 @@ describe('post media presentation', () => {
     expect(video.match(/feedVideoFit\(windowSize.width, postPage, [^;]+, inlinePostCard\)/g)).toHaveLength(3);
   });
 
+  it('shares the measured card width and reserves the strip only when controls render', () => {
+    const video = readSource('components', 'Home', 'FeedVideoPlayer.tsx');
+    expect(video).toContain('const inlineWidth = props.inlinePostCard ? cardWidth : props.inlineWidth');
+    expect(video.match(/inlineWidth=\{inlineWidth\}/g)).toHaveLength(2);
+    expect(video).toContain('splitControls ? stripHeight : 0, !inlinePostCard || active');
+    expect(video).toContain('splitControls ? stripHeight : 0, !inlinePostCard || (!isProcessing && !isFailed)');
+  });
+
   it('keeps image drawer backing out of static theme styles and hides the covered grid', () => {
     const drawer = readSource('components', 'Home', 'ImageFeedDrawer.tsx');
     const home = readSource('screens', 'HomeScreen.tsx');

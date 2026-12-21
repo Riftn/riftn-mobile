@@ -1,3 +1,4 @@
+import { useVideoRefresh } from '../hooks/useVideoRefresh';
 import { scopeSearchPage, parseAuthorSearch } from '../libs/author-search';
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
@@ -158,6 +159,29 @@ const SEARCH_LOG_TYPE: Record<TabKey, SearchLogType> = {
 };
 
 const PAGE_SIZE = 20;
+
+async function fetchSearchPage(q: string, tab: TabKey, page: number) {
+  const tabConfig = TABS.find((t) => t.key === tab);
+
+  // Build search params based on active tab
+  const type =
+    tab === "all" ? undefined : tab === "accounts" ? "accounts" : "content";
+  const postType: SearchPostType | undefined =
+    tab === "accounts" || tab === "all" ? undefined : tabConfig?.postType;
+
+  const authorSearch = tab === "accounts" ? null : parseAuthorSearch(q);
+  const response = await search({
+    q: authorSearch?.keywords ?? q,
+    page,
+    limit: PAGE_SIZE,
+    type: authorSearch ? "content" : type,
+    postType,
+  });
+
+  if (!response.status) throw new Error('Search request failed');
+  return authorSearch ? scopeSearchPage(response, authorSearch.author) : response;
+}
+
 /** Last trending list per Explore tab + category, so a tab seen before opens without a placeholder. */
 const trendingCache = new Map<string, { rows: UnifiedFeedItem[]; fetchedAt: number }>();
 
@@ -317,6 +341,7 @@ const SearchScreen: React.FC = () => {
   const [accounts, setAccounts] = useState<SearchAccountResult[]>([]);
   const [content, setContent] = useState<SearchContentResult[]>([]);
   const [accountsPagination, setAccountsPagination] = useState<SearchPagination | null>(null);
+  const [videoQuery, setVideoQuery] = useState<string | null>(null);
   const [contentPagination, setContentPagination] = useState<SearchPagination | null>(null);
 
   // Loading
@@ -349,7 +374,16 @@ const SearchScreen: React.FC = () => {
     setLoadingMore(false);
     setRefreshing(false);
   }, []);
-  useEffect(() => { invalidateSearch(); return () => { searchRequests.current.invalidate(); }; }, [userAddress, invalidateSearch]);
+  React.useLayoutEffect(() => {
+    invalidateSearch();
+    if (videoQuery !== null) {
+      setVideoQuery(null);
+      setContent([]);
+      setContentPagination(null);
+      setHasSearched(false);
+    }
+    return () => { searchRequests.current.invalidate(); };
+  }, [userAddress, invalidateSearch]);
 
   useEffect(() => {
     getHistory(userAddress).then(setSearchHistory);
@@ -406,8 +440,8 @@ const SearchScreen: React.FC = () => {
    * the top. Chronological — the default — is the one everybody reads, and it
    * behaves the same either way.
    */
-  const visibleContent = useMemo(() => {
-    let items = content;
+  const filterContent = useCallback((rows: SearchContentResult[]) => {
+    let items = rows;
 
     if (selectedCategory !== "All") {
       const wanted = selectedCategory.toLowerCase();
@@ -444,7 +478,32 @@ const SearchScreen: React.FC = () => {
     }
 
     return [...items].sort((a, b) => value(b) - value(a));
-  }, [content, selectedCategory, filters.dateRange, filters.sortBy]);
+  }, [selectedCategory, filters.dateRange, filters.sortBy]);
+
+  const videoScope = activeTab === "videos" && hasSearched && !loading && videoQuery !== null && videoQuery === searchQuery.trim()
+    ? JSON.stringify([videoQuery, userAddress, selectedCategory, filters])
+    : null;
+  const video = useVideoRefresh<SearchContentResult>(videoScope, {
+    page: contentPagination?.page ?? 1,
+    hasMore: !!contentPagination?.hasMore,
+    items: content,
+  }, async page => {
+    const { content: bucket } = await fetchSearchPage(searchQuery.trim(), "videos", page);
+    return { page: bucket?.pagination.page ?? page, hasMore: !!bucket?.pagination.hasMore, items: bucket?.items ?? [] };
+  }, filterContent);
+  const visibleContent = useMemo(
+    () => filterContent(video.results?.items ?? content),
+    [filterContent, video.results, content],
+  );
+  const videoHasMore = video.results?.hasMore ?? contentPagination?.hasMore;
+  useEffect(() => {
+    if (video.notice === "error") Alert.alert(t("explorePage.searchError"));
+    if (video.notice === "end") Alert.alert(t("search.endOfResults"));
+    if (video.notice === "more") Alert.alert(t("explorePage.noResults"), undefined, [
+      { text: t("common.cancel"), style: "cancel" },
+      { text: t("common.loadMore"), onPress: () => void video.advance() },
+    ]);
+  }, [video.notice, video.advance, t]);
 
   const handleResetFilters = useCallback(() => {
     setFilters(DEFAULT_SEARCH_FILTERS);
@@ -562,6 +621,7 @@ const SearchScreen: React.FC = () => {
       if (page === 1) setLoadingMore(false);
 
       if (page === 1) {
+        setVideoQuery(null);
         setLoading(true);
         if (!append) {
           setAccounts([]);
@@ -572,26 +632,8 @@ const SearchScreen: React.FC = () => {
       }
 
       try {
-        const tabConfig = TABS.find((t) => t.key === tab);
-
-        // Build search params based on active tab
-        const type =
-          tab === "all" ? undefined : tab === "accounts" ? "accounts" : "content";
-        const postType: SearchPostType | undefined =
-          tab === "accounts" || tab === "all" ? undefined : tabConfig?.postType;
-
-        const authorSearch = tab === "accounts" ? null : parseAuthorSearch(q);
-        const response = await search({
-          q: authorSearch?.keywords ?? q,
-          page,
-          limit: PAGE_SIZE,
-          type: authorSearch ? "content" : type,
-          postType,
-        });
-
+        const res = await fetchSearchPage(q, tab, page);
         if (!current()) return;
-        if (!response.status) throw new Error('Search request failed');
-        const res = authorSearch ? scopeSearchPage(response, authorSearch.author) : response;
         if (res.accounts) {
           if (append) {
             setAccounts((prev) => [...prev, ...res.accounts!.items]);
@@ -632,6 +674,7 @@ const SearchScreen: React.FC = () => {
           lastQuery.current = q;
         }
 
+        if (tab === "videos") setVideoQuery(q);
         setHasSearched(true);
       } catch (e) {
         console.error("[SearchScreen] Search error:", e);
@@ -718,8 +761,12 @@ const SearchScreen: React.FC = () => {
   const handleSearch = useCallback(() => {
     if (!searchQuery.trim()) return;
     showHeader();
+    if (videoScope) {
+      if (!loadingMore) void video.advance();
+      return;
+    }
     executeSearch(searchQuery, activeTab, 1);
-  }, [searchQuery, activeTab, executeSearch, showHeader]);
+  }, [searchQuery, activeTab, executeSearch, showHeader, videoScope, loadingMore, video.advance]);
 
   const handleSuggestionClick = useCallback(
     (term: string) => {
@@ -766,6 +813,13 @@ const SearchScreen: React.FC = () => {
 
   const handleLoadMore = useCallback(() => {
     if (loadingMore) return;
+    if (activeTab === "videos") {
+      if (!videoScope || !videoHasMore || video.pending) return;
+      if (video.results) {
+        void video.advance(true);
+        return;
+      }
+    }
 
     if (activeTab === "accounts") {
       if (!accountsPagination?.hasMore) return;
@@ -775,13 +829,17 @@ const SearchScreen: React.FC = () => {
       if (!contentPagination?.hasMore) return;
       executeSearch(searchQuery, activeTab, contentPagination.page + 1, true);
     }
-  }, [loadingMore, activeTab, accountsPagination, contentPagination, searchQuery, executeSearch]);
+  }, [loadingMore, activeTab, accountsPagination, contentPagination, searchQuery, executeSearch, videoScope, videoHasMore, video.results, video.pending, video.advance]);
 
   const handleRefresh = useCallback(() => {
     if (!searchQuery.trim()) return;
+    if (activeTab === "videos") {
+      handleSearch();
+      return;
+    }
     setRefreshing(true);
     executeSearch(searchQuery, activeTab, 1);
-  }, [searchQuery, activeTab, executeSearch]);
+  }, [searchQuery, activeTab, executeSearch, handleSearch]);
 
   const resetSearch = useCallback(() => {
     invalidateSearch();
@@ -910,7 +968,7 @@ const SearchScreen: React.FC = () => {
 
   const scopedSearch = activeTab !== "accounts" && !!parseAuthorSearch(searchQuery);
   const ListFooter = useMemo(() => {
-    if (loadingMore) {
+    if (loadingMore || video.pending === "append") {
       return (
         <View className="py-4">
           <FeedCardSkeleton count={3} />
@@ -918,8 +976,8 @@ const SearchScreen: React.FC = () => {
       );
     }
 
-    const activePagination = activeTab === "accounts" ? accountsPagination : contentPagination;
-    const hasItems = activeTab === "accounts" ? accounts.length > 0 : content.length > 0;
+    const activePagination = activeTab === "accounts" ? accountsPagination : video.results ?? contentPagination;
+    const hasItems = activeTab === "accounts" ? accounts.length > 0 : (video.results?.items.length ?? content.length) > 0;
 
     // A keyword page may be empty after narrowing to this author.
     if (scopedSearch && activePagination?.hasMore) {
@@ -939,7 +997,7 @@ const SearchScreen: React.FC = () => {
     }
 
     return null;
-  }, [loadingMore, activeTab, accountsPagination, contentPagination, accounts.length, content.length, scopedSearch, handleLoadMore, t]);
+  }, [loadingMore, video.results, video.pending, activeTab, accountsPagination, contentPagination, accounts.length, content.length, scopedSearch, handleLoadMore, t]);
 
   const handleCleanListLayout = useCallback((e: LayoutChangeEvent) => {
     cleanListY.current = e.nativeEvent.layout.y;
@@ -1049,7 +1107,7 @@ const SearchScreen: React.FC = () => {
       // "all" or a content tab — horizontal accounts carousel + content list
       const refreshControl = (
         <DeHubRefreshControl
-          refreshing={refreshing}
+          refreshing={refreshing || video.pending === "refresh"}
           onRefresh={handleRefresh}
           tintColor="#fff"
           progressViewOffset={headerHeight}
@@ -1074,7 +1132,7 @@ const SearchScreen: React.FC = () => {
       const showRift = DIGITAL_PURCHASES_ENABLED && activeTab === "all" && isDhbListingQuery(searchQuery);
       const isEmpty = !showRift && visibleContent.length === 0 && accounts.length === 0;
 
-      if (isEmpty && !(scopedSearch && contentPagination?.hasMore)) {
+      if (isEmpty && !(scopedSearch && videoHasMore)) {
         return (
           activeTab === "videos" ? (
             <ScrollView contentContainerStyle={{ flexGrow: 1 }} refreshControl={refreshControl}>
@@ -1095,7 +1153,7 @@ const SearchScreen: React.FC = () => {
           keyExtractor={contentKeyExtractor}
           viewabilityConfig={viewabilityConfig}
           onViewableItemsChanged={onViewableItemsChanged}
-          onEndReached={scopedSearch ? undefined : handleLoadMore}
+          onEndReached={scopedSearch || video.notice ? undefined : handleLoadMore}
           onEndReachedThreshold={0.5}
           ListHeaderComponent={showRift ? <><DhbListingSoon />{AccountsCarousel}</> : AccountsCarousel}
           ListFooterComponent={ListFooter}
@@ -1329,7 +1387,15 @@ const SearchScreen: React.FC = () => {
                   // Emptied with the keyboard: back to Explore, as the old
                   // clear button did.
                   if (!next && hasSearched) resetSearch();
-                  else setSearchQuery(next);
+                  else {
+                    if (activeTab === "videos" && next.trim() !== searchQuery.trim()) {
+                      invalidateSearch();
+                      setVideoQuery(null);
+                      setContent([]);
+                      setContentPagination(null);
+                    }
+                    setSearchQuery(next);
+                  }
                 }}
                 onSubmitEditing={handleSearch}
                 onFocus={() => {
