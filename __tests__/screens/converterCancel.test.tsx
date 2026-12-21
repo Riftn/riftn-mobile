@@ -17,14 +17,15 @@ jest.mock('react-i18next', () => {
 });
 jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({}) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
-jest.mock('@react-native-async-storage/async-storage', () => ({ getItem: async () => null }));
+jest.mock('@react-native-async-storage/async-storage', () => ({ getItem: async () => null, setItem: async () => undefined }));
 jest.mock('expo-clipboard', () => ({}));
 jest.mock('expo-file-system/legacy', () => ({}));
 jest.mock('../../config/env', () => ({}));
 jest.mock('../../libs/auth.utils', () => ({}));
 jest.mock('../../libs/api.client', () => ({ apiClient: { get: jest.fn(), post: jest.fn() } }));
 jest.mock('../../libs', () => ({ toastError: jest.fn(), toastSuccess: jest.fn(), toastInfo: jest.fn() }));
-jest.mock('../../context/AuthContext', () => ({ useAuthState: () => ({ isSignedIn: true }) }));
+let mockAccount = 'first';
+jest.mock('../../context/AuthContext', () => ({ useAuthState: () => ({ isSignedIn: true, user: { address: mockAccount } }) }));
 jest.mock('../../hooks/useSurfaceDraft', () => ({ useSurfaceDraft: () => ['', { complete: jest.fn() }] }));
 jest.mock('../../navigation/ScreenNames', () => ({ ScreenNames: {} }));
 jest.mock('../../components/FeedbackLink', () => 'FeedbackLink');
@@ -46,6 +47,7 @@ const output = () => JSON.stringify(screen.toJSON());
 beforeEach(() => {
   jest.useFakeTimers();
   jest.resetAllMocks();
+  mockAccount = 'first';
   get.mockResolvedValue({ imports: [job] });
 });
 afterEach(() => {
@@ -112,4 +114,75 @@ it('finds an accepted retry after a missed refresh and lets it be cancelled', as
   await act(async () => { jest.advanceTimersByTime(10000); });
   expect(get).toHaveBeenCalledTimes(5);
   expect(toastError).not.toHaveBeenCalled();
+});
+
+const failed = { jobId: 1, state: 'failed', url: 'https://example.invalid/a', failedReason: 'Old error' };
+const retry = () => screen.root.findByProps({ children: 'converter.tryAgain' }).parent!.props;
+
+it('keeps the previous error separate while a delayed retry advances and completes', async () => {
+  get.mockResolvedValue({ imports: [failed] });
+  post.mockResolvedValue({ queued: true, jobId: 2 });
+  await act(async () => { screen = create(<ConverterScreen />); });
+  await act(async () => { retry().onPress(); });
+  expect(output()).not.toContain('converter.tryAgain');
+  expect(output()).toContain('converter.previousAttempt');
+  for (const [state, label] of [['waiting', 'statusQueued'], ['active', 'statusDownloading'], ['completed', 'statusImported']]) {
+    get.mockResolvedValue({ imports: [{ ...failed, jobId: '2', state, failedReason: undefined }, failed] });
+    await act(async () => { jest.advanceTimersByTime(5000); });
+    expect(output()).toContain('converter.' + label);
+    expect(output()).toContain('Old error');
+  }
+  act(() => { screen.root.findAllByProps({ accessibilityLabel: 'converter.dismiss' })[1].props.onPress(); });
+  expect(output()).not.toContain('Old error');
+  expect(output()).toContain('converter.statusImported');
+});
+
+it('locks same-frame taps and ignores acceptance after an account switch', async () => {
+  get.mockResolvedValue({ imports: [failed] });
+  let finish!: () => void;
+  post.mockReturnValue(new Promise(resolve => { finish = () => resolve({ jobId: 2 }); }));
+  await act(async () => { screen = create(<ConverterScreen />); });
+  const press = retry().onPress;
+  act(() => { press(); press(); });
+  expect(post).toHaveBeenCalledTimes(1);
+  expect(retry().disabled).toBe(true);
+  mockAccount = 'second';
+  get.mockResolvedValue({ imports: [] });
+  await act(async () => { screen.update(<ConverterScreen />); });
+  await act(async () => { finish(); });
+  expect(output()).not.toContain('Old error');
+  expect(get).toHaveBeenCalledTimes(2);
+});
+
+it('leaves a rejected retry actionable and shows the error', async () => {
+  get.mockResolvedValue({ imports: [failed] });
+  post.mockRejectedValue(new Error('Rejected'));
+  await act(async () => { screen = create(<ConverterScreen />); });
+  await act(async () => { retry().onPress(); });
+  expect(toastError).toHaveBeenCalled();
+  expect(retry().disabled).toBeFalsy();
+});
+
+it('discards a late history response even when both accounts are signed in', async () => {
+  let finish!: () => void;
+  get.mockReturnValueOnce(new Promise(resolve => { finish = () => resolve({ imports: [failed] }); }));
+  await act(async () => { screen = create(<ConverterScreen />); });
+  mockAccount = 'second';
+  get.mockResolvedValue({ imports: [{ jobId: 1, title: 'Second account', state: 'completed' }] });
+  await act(async () => { screen.update(<ConverterScreen />); });
+  await act(async () => { finish(); });
+  expect(output()).toContain('Second account');
+  expect(output()).not.toContain('Old error');
+  expect(toastError).not.toHaveBeenCalled();
+});
+
+it('keeps a genuine new failure actionable even for the same URL', async () => {
+  get.mockResolvedValueOnce({ imports: [failed] })
+    .mockResolvedValueOnce({ imports: [{ ...failed, jobId: 2, failedReason: 'New error' }, failed] });
+  post.mockResolvedValue({ queued: true, jobId: 2 });
+  await act(async () => { screen = create(<ConverterScreen />); });
+  await act(async () => { retry().onPress(); });
+  expect(toastError).toHaveBeenCalledWith('New error');
+  expect(output()).toContain('New error');
+  expect(retry().disabled).toBeFalsy();
 });
