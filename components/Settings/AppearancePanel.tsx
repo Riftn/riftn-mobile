@@ -52,7 +52,7 @@ import { isFeedSeparator } from '../../libs/feedSeparator';
 import { isShareIconStyle } from '../../libs/shareIconStyle';
 import { POSITIVE_REACTION_LIST, asReaction, isPositiveReaction } from '../../libs/reactions';
 import { isDecember } from '../../libs/christmasIntro';
-import { XmasPillDecor } from '../Christmas/XmasDecor';
+import { ChristmasControls, XmasPillDecor } from '../Christmas/XmasDecor';
 import { isChristmasDecorSeason } from '../../libs/christmasDecor';
 import { MENU_LAYOUTS, MENU_LAYOUT_PREF_KEY, isMenuLayout, type MenuLayout } from '../../libs/menuLayout';
 import { saveAccountPrefs } from '../../libs/feed-interests';
@@ -376,6 +376,7 @@ const AppearancePanel: React.FC = () => {
                 value={prefs.christmasDecor}
                 onValueChange={(v) => setAppPref('christmasDecor', v)}
               />
+              {prefs.christmasDecor && <ChristmasControls ink={pageColors.foreground} />}
             </SettingsAnchor>
             <Divider />
           </>

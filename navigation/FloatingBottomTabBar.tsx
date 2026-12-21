@@ -44,7 +44,7 @@ import Icon from "../components/ui/Icon";
 import { homeTabEvents } from "../libs/eventBus";
 import AssistantNavIcon from '../components/ui/AssistantNavIcon';
 import MessagesTabIcon from '../components/common/MessagesTabIcon';
-import { XmasHat, XmasHomeIcon, XmasPillDecor, useChristmasDecor } from '../components/Christmas/XmasDecor';
+import { XmasGift, XmasHat, XmasHomeIcon, XmasPillDecor, useChristmasDecor } from '../components/Christmas/XmasDecor';
 import type { IconName } from "../components/ui/Icon";
 import { ScreenNames } from "./ScreenNames";
 import { WEBSITE_LINK } from "../config/links";
@@ -345,8 +345,9 @@ const NavButton = memo<{
   const xmas = useChristmasDecor();
   const tint = useNavTint();
   const useMark = navCentre === "riftn" || (navCentre === "theme" && themeChoice === COLOURFUL);
+  const lid = useRef(new NativeAnimated.Value(0)).current;
   const centreGlyph = (color: string) => xmas ? (
-    <Icon name="Gift" size={26} color={color} />
+    <XmasGift color={color} lid={lid} />
   ) : useMark ? (
     <Image source={require("../assets/web-icons/dehub-mark.png")} resizeMode="contain"
       style={{ width: 20, height: 24, tintColor: color }} />
@@ -379,10 +380,18 @@ const NavButton = memo<{
     onPress(routeName);
   }, [onPress, routeName, isCenter, reducedMotion, pop]);
 
+  const openGift = useCallback(() => {
+    if (isCenter && xmas && !reducedMotion) {
+      lid.setValue(1);
+      NativeAnimated.timing(lid, { toValue:0, duration:340, useNativeDriver:true, isInteraction:false }).start();
+    }
+  }, [lid, isCenter, xmas, reducedMotion]);
+
   const handlePressIn = useCallback(() => {
+    openGift();
     NativeAnimated.spring(scale, { toValue: 0.88, damping: 15, stiffness: 300, useNativeDriver: true, isInteraction: false }).start();
     onPressStart?.();
-  }, [scale, onPressStart]);
+  }, [scale, onPressStart, openGift]);
 
   const handlePressOut = useCallback(() => {
     NativeAnimated.spring(scale, { toValue: 1, damping: 15, stiffness: 300, useNativeDriver: true, isInteraction: false }).start();
@@ -406,13 +415,13 @@ const NavButton = memo<{
   if (isCenter && theme === "scroller") {
     const centreFill = isLight && isMonoAccent(colors.accent) ? "#0B0B0D" : colors.accent;
     return (
-      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={handlePress}
+      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={handlePress} onPressIn={xmas ? openGift : undefined}
         style={[styles.centerButton, { width: tabW }]}>
         {/* Drawn as is in both halves: black and white is an ink key on
             Scroller Light, and the plus takes black or white from the key. */}
         <KeepDarkScope>
           <View style={{ backgroundColor: centreFill, width: 46, height: 35, borderRadius: 11, alignItems: "center", justifyContent: "center" }}>
-            <Icon name={xmas ? "Gift" : "Plus"} size={xmas ? 24 : 26} color={onAccent(centreFill)} strokeWidth={2.4} />
+            {xmas ? <XmasGift color={onAccent(centreFill)} lid={lid} /> : <Icon name="Plus" size={26} color={onAccent(centreFill)} strokeWidth={2.4} />}
           </View>
         </KeepDarkScope>
       </Pressable>

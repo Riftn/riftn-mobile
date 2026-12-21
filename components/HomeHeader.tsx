@@ -105,7 +105,7 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({ onLogoPress, onMenuPress, onBac
           ) : (
             <View ref={ownAvatarRef} collapsable={false} style={ownAvatarHidden ? { opacity: 0 } : undefined}>
               <Avatar uri={avatarUrl} size={ICON} name={user?.displayName || user?.username} radius={AVATAR_RADIUS} />
-              {xmas ? <XmasHat box={ICON} ink={colors.foreground} /> : null}
+              {xmas ? <XmasHat avatar box={ICON} ink={colors.foreground} /> : null}
             </View>
           )}
         </TouchableOpacity>}

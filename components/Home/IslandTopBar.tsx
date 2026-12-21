@@ -172,7 +172,7 @@ export const IslandCapsule = memo(function IslandCapsule({
                   name={user?.displayName || user?.username}
                 />
               </View>
-              {xmas ? <XmasHat box={AVATAR_SIZE} /> : null}
+              {xmas ? <XmasHat avatar box={AVATAR_SIZE} /> : null}
             </Pressable>}
             {!isSignedIn && <HeaderAccountButton action="signup" color="#FFFFFF" />}
           </View>
