@@ -39,18 +39,20 @@ export function useFlatPage(): boolean {
 export function useKitColors() {
   const app = useAppTheme() as ReturnType<typeof useAppTheme> & { accent?: Rgb };
   const flat = useFlatPage();
+  const immersive = app.theme === "immersive" && !app.skin;
   const accent = app.accent;
   const themed = !flat && !!accent;
   return {
     flat,
+    immersive,
     scroller: app.theme === "scroller",
     isMinimal: app.isMinimal,
     hairline: app.isMinimal ? MINIMAL_HAIRLINE : HAIRLINE,
-    chipBg: app.theme === "scroller" ? "#262628" : app.isMinimal ? "transparent" : "rgba(255,255,255,0.07)",
-    chipInk: "rgba(255,255,255,0.72)",
-    activeBg: app.skin?.material === 'glass' ? app.skin.stripActive.backgroundColor : themed ? `rgb(${accent![0]},${accent![1]},${accent![2]})` : "#FFFFFF",
+    chipBg: immersive ? (app.isLight ? "#EEEEEE" : "#292929") : app.theme === "scroller" ? "#262628" : app.isMinimal ? "transparent" : "rgba(255,255,255,0.07)",
+    chipInk: immersive ? (app.isLight ? "#171717" : "#F1F1F1") : "rgba(255,255,255,0.72)",
+    activeBg: immersive && app.isLight ? "#171717" : app.skin?.material === 'glass' ? app.skin.stripActive.backgroundColor : themed ? `rgb(${accent![0]},${accent![1]},${accent![2]})` : "#FFFFFF",
     // The brighter accents (hazy, swarms, lavalamp, island) carry white ink, as on web.
-    activeInk: app.skin?.material === 'glass' || themed && BRIGHT_INK_THEMES.has(app.theme) ? "#FFFFFF" : "#0B0B0C",
+    activeInk: (immersive && app.isLight) || app.skin?.material === 'glass' || themed && BRIGHT_INK_THEMES.has(app.theme) ? "#FFFFFF" : "#0B0B0C",
     card: app.colors?.card ?? "#18181B",
     cardMaterial: app.skin?.card,
     primaryMaterial: app.skin?.centre,
@@ -127,6 +129,7 @@ export function PageTabs<T extends string>({
             {/* The inner view keeps theme material separate from the pressable. */}
             <Pressable
               onPress={() => onChange(tab.id)}
+              hitSlop={c.immersive ? { top: 4, bottom: 4 } : undefined}
               accessibilityRole="tab"
               accessibilityLabel={iconOnly ? tab.label : undefined}
               accessibilityState={{ selected: active }}
@@ -136,7 +139,7 @@ export function PageTabs<T extends string>({
                 style={[
                   styles.chip,
                   {
-                    ...(c.scroller ? { minHeight: 40, paddingVertical: 6, borderRadius: 0 } : { height }),
+                    ...(c.immersive ? { minHeight: 36, paddingVertical: 6 } : c.scroller ? { minHeight: 40, paddingVertical: 6, borderRadius: 0 } : { height }),
                     paddingHorizontal: size === "sm" ? 10 : 13,
                     backgroundColor: c.scroller ? "transparent" : active ? c.activeBg : c.chipBg,
                     borderWidth: c.isMinimal && !active ? 1 : 0,
@@ -148,7 +151,7 @@ export function PageTabs<T extends string>({
                 {c.scroller && active && <View pointerEvents="none" style={{ position: "absolute", bottom: 0, left: 8, right: 8, height: 2, backgroundColor: ink }} />}
                 {typeof tab.icon === "string" ? <ThemeIcon icon={tab.icon} size={16} /> : typeof tab.icon === "function" ? tab.icon(ink) : tab.icon ?? null}
                 {iconOnly ? null : (
-                  <Text style={[styles.chipLabel, { fontSize: size === "sm" ? 12 : 13, color: ink }]}>
+                  <Text style={[styles.chipLabel, { fontSize: c.immersive ? 14 : size === "sm" ? 12 : 13, color: ink }]}>
                     {tab.label}
                   </Text>
                 )}
@@ -192,10 +195,10 @@ export function PageSection({
     <View style={flat ? [style as object, frame] : [frame, style as object, c.cardMaterial, frosted && { backgroundColor: 'transparent' }]}>
       {frosted ? <CardFrost radius={Number(c.cardMaterial?.borderRadius ?? 12)} tint={c.cardMaterial?.backgroundColor} /> : null}
       {title || eyebrow || action ? (
-        <View style={[styles.sectionHead, flush && { paddingHorizontal: 16, paddingTop: 16 }]}>
+        <View style={[styles.sectionHead, c.immersive && { flexWrap: "wrap" }, flush && { paddingHorizontal: 16, paddingTop: 16 }]}>
           <View style={{ flexShrink: 1 }}>
-            {eyebrow ? <Text style={styles.eyebrow}>{eyebrow.toUpperCase()}</Text> : null}
-            {title ? <Text numberOfLines={1} className="text-theme-neutrals-100" style={styles.sectionTitle}>{title}</Text> : null}
+            {eyebrow ? <Text style={[styles.eyebrow, c.immersive && { fontSize: 12, color: c.chipInk }]}>{eyebrow.toUpperCase()}</Text> : null}
+            {title ? <Text numberOfLines={c.immersive ? 2 : 1} className="text-theme-neutrals-100" style={[styles.sectionTitle, c.immersive && styles.heading]}>{title}</Text> : null}
           </View>
           {action ?? null}
         </View>
@@ -216,11 +219,12 @@ export function PageEmpty({
   body?: string;
   action?: React.ReactNode;
 }) {
+  const { immersive } = useKitColors();
   return (
     <View style={styles.empty}>
       {typeof icon === "string" ? <ThemeIcon icon={icon} size={56} style={{ marginBottom: 16 }} /> : icon ?? null}
-      <Text className="text-theme-neutrals-100" style={styles.emptyTitle}>{title}</Text>
-      {body ? <Text className="text-theme-neutrals-400" style={styles.emptyBody}>{body}</Text> : null}
+      <Text className="text-theme-neutrals-100" style={[styles.emptyTitle, immersive && styles.heading]}>{title}</Text>
+      {body ? <Text className="text-theme-neutrals-400" style={[styles.emptyBody, immersive && { fontSize: 14, lineHeight: 20 }]}>{body}</Text> : null}
       {action ? <View style={{ marginTop: 20 }}>{action}</View> : null}
     </View>
   );
@@ -263,14 +267,14 @@ export function KitButton({
             ? c.primaryMaterial ?? { backgroundColor: '#FFFFFF' }
             : { backgroundColor: c.chipBg, borderWidth: 1, borderColor: c.hairline },
           !c.flat && (!c.scroller || primary) && c.primaryMaterial,
-          c.scroller && { height: undefined, minHeight: 44, paddingVertical: 9 },
-          fit && { height: undefined, minHeight: c.scroller ? 44 : 42, paddingVertical: 6, paddingHorizontal: 10 },
+          (c.scroller || c.immersive) && { height: undefined, minHeight: 44, paddingVertical: 9 },
+          fit && { height: undefined, minHeight: c.scroller || c.immersive ? 44 : 42, paddingVertical: 6, paddingHorizontal: 10 },
           { borderRadius: c.isMinimal || c.cardMaterial?.borderRadius === 0 ? 0 : 10 },
         ]}
       >
         {gradient && <LinearGradient pointerEvents="none" colors={gradient} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[StyleSheet.absoluteFill, { borderRadius: 10 }]} />}
         {icon ?? null}
-        <Text numberOfLines={fit ? 2 : undefined} style={[styles.buttonLabel, (c.scroller || fit) && { flexShrink: 1, textAlign: "center" }, { color: gradient || (c.scroller && !primary) ? '#FFFFFF' : c.primaryMaterial ? c.primaryInk : primary ? '#0B0B0C' : '#FFFFFF' }]}>{label}</Text>
+        <Text numberOfLines={fit ? 2 : undefined} style={[styles.buttonLabel, (c.scroller || c.immersive || fit) && { flexShrink: 1, textAlign: "center" }, { color: gradient || (c.scroller && !primary) ? '#FFFFFF' : c.primaryMaterial ? c.primaryInk : primary ? '#0B0B0C' : '#FFFFFF' }]}>{label}</Text>
       </View>
     </Pressable>
   );
@@ -283,6 +287,7 @@ const styles = StyleSheet.create({
   iconChip: { justifyContent: "center", minWidth: 44 },
   sectionHead: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 12, marginBottom: 12 },
   eyebrow: { fontSize: 10.5, fontWeight: "600", letterSpacing: 1.4, color: "rgba(255,255,255,0.45)" },
+  heading: { fontSize: 18, lineHeight: 23 },
   sectionTitle: { fontSize: 15, fontWeight: "600" },
   empty: { alignItems: "center", paddingHorizontal: 24, paddingVertical: 56 },
   emptyTitle: { fontSize: 15, fontWeight: "600", textAlign: "center" },

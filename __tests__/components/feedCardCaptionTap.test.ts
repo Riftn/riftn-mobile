@@ -12,7 +12,7 @@ const caption = readFileSync(resolve(__dirname, "../../components/Home/FeedCapti
 describe("tapping a caption in a post card", () => {
   it("only sends a video to the player when the tap was on the picture", () => {
     expect(card).toContain("if (toViewer && isVideo && !isLive && videoViewerReady) {");
-    expect(card).toContain("const handleCardPress = useCallback(() => openPost(true), [openPost]);");
+    expect(card).toContain("const handleCardPress = useCallback(() => openPost(!watchPage), [openPost, watchPage]);");
   });
 
   it("expands a cut-off caption before it opens the post", () => {

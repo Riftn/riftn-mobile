@@ -25,6 +25,7 @@ import StoryboardPreview from '../components/VideoPlayerCore/StoryboardPreview';
 import { takeFullscreenClosedUpright } from '../libs/turned-fullscreen';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { closeInAppVideoMini, finishInAppMiniRestore, getInAppVideoMini, openInAppVideoMini, subscribeInAppVideoMini } from '../libs/in-app-video-mini';
+import { immersiveRailGap } from "../libs/immersiveLayout";
 import { immersiveWatchTop } from '../libs/immersiveWatch';
 import { containedPicture } from '../libs/live-overlay/layout';
 import { videoQuarterTurn } from '../libs/video-display-aspect';
@@ -366,6 +367,7 @@ const SHORTS_LAYOUT = "shorts-button-position";
 
 interface ActionButtonProps {
   side: boolean;
+  circular?: boolean;
   icon: IconName;
   /** Drawn in place of the icon (the optional Distribute share glyph). */
   iconNode?: React.ReactNode;
@@ -394,6 +396,7 @@ const SCROLLER_RAIL_ICON = 31;
 
 const ActionButton: React.FC<ActionButtonProps> = ({
   side,
+  circular,
   icon,
   iconNode,
   glyph,
@@ -463,7 +466,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
       // taps. If that minHeight ever goes, this needs slop instead.
       style={side ? [styles.actionCell, scrollerAction && styles.scrollerCell] : styles.actionRowCell}
     >
-      <Animated.View style={{ transform: [{ scale }] }}>
+      <Animated.View style={[circular && styles.actionCircle, { transform: [{ scale }] }]}>
         {iconNode ? iconNode : glyph ? (
           <ReactionEmoji reaction={glyph} animate={glyphAnimated} playing={glyphPlaying} size={22} textStyle={styles.actionGlyph} />
         ) : (
@@ -689,7 +692,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
   // and tap zones were sized for the launch orientation.
   const { t } = useCopy();
   const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useWindowDimensions();
-  const immersivePhone = appTheme.theme === "immersive" && !onFeedMenu && !noVideo && SCREEN_WIDTH < 640;
+  const immersivePhone = appTheme.theme === "immersive" && item.postType !== "short" && !onFeedMenu && !noVideo && SCREEN_WIDTH < 640;
   const navigation = useNavigation<any>();
   // A still slide or lock card links on to the post page. Hand it this slide's
   // post to paint at once and start its fetch now, like a feed card does,
@@ -2629,7 +2632,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
    */
   useEffect(() => {
     if (
-      scroller || !isActive ||
+      appTheme.theme === "immersive" || scroller || !isActive ||
       !isPlaying ||
       autoHidden ||
       overlaysHidden ||
@@ -2653,7 +2656,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
       clearTimeout(timer);
     };
   }, [
-    scroller, toolsVisible, isActive, isPlaying, autoHidden, overlaysHidden,
+    appTheme.theme, scroller, toolsVisible, isActive, isPlaying, autoHidden, overlaysHidden,
     captionExpanded, showComments, showTipModal, showShareSheet, showShareToDm,
   ]);
 
@@ -2780,6 +2783,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
     onEnd: () => setAdjusting(false),
   });
   // Leave space for the header, creator and scrubber on short screens.
+  const railGap = appTheme.theme === "immersive" ? immersiveRailGap(itemHeight - stackBottom) : null;
   const side = preferSide && itemHeight - stackBottom >= (onFeedMenu ? 400 : 460);
   const caption = (
     <Pressable onPress={() => setCaptionExpanded((p) => !p)} hitSlop={8}>
@@ -2827,7 +2831,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
           )}
         </MessageMenuHost>
         <ActionButton
-          side={side}
+          side={side} circular={side && railGap != null}
           icon={scroller || heartTap ? "Heart" : thumbDown ? "ThumbsDown" : "ThumbsUp"}
           iconNode={scroller || heartTap ? <HeartIcon liked={thumbMine} size={scroller ? (side ? SCROLLER_RAIL_ICON : 25) : 20} color={ICON_COLOR} /> : undefined}
           glyph={thumbGlyph}
@@ -2851,7 +2855,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
   const commentCell = (
     <>
       <ActionButton
-        side={side}
+        side={side} circular={side && railGap != null}
         icon="MessageSquare"
         label={formatCompactNumber(commentCount)}
         onPress={handleComment}
@@ -2864,7 +2868,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
   const shareCell = (
     <>
       <ActionButton
-        side={side}
+        side={side} circular={side && railGap != null}
         icon="Share2"
         iconNode={shareIconStyle === "distribute" ? <DistributeIcon size={scroller && side ? SCROLLER_RAIL_ICON : 20} color={ICON_COLOR} strokeWidth={reposted ? 2.6 : 1.8} /> : undefined}
         active={reposted}
@@ -2880,7 +2884,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
     <>
       {(showPurchaseOffer || TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && (
       <ActionButton
-        side={side}
+        side={side} circular={side && railGap != null}
         icon="Gem"
         label={formatCompactNumber(tipCount)}
         onPress={handleTip}
@@ -2893,7 +2897,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
   );
   const saveCell = (
     <>
-      <ActionButton side={side} icon="Bookmark" label={formatCompactNumber(saveCount)} active={isSaved} onPress={onSave} onLongPress={onFeedMenu} pagerGesture={pagerGesture}
+      <ActionButton side={side} circular={side && railGap != null} icon="Bookmark" label={formatCompactNumber(saveCount)} active={isSaved} onPress={onSave} onLongPress={onFeedMenu} pagerGesture={pagerGesture}
         accessibilityLabel={isSaved ? t("postOptions.removeBookmark", "Remove bookmark") : t("postOptions.bookmark", "Bookmark")} />
     </>
   );
@@ -2902,7 +2906,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
       {/* The view count takes the old three-dot seat; the dots live top
           right. Scroller's home feed keeps its count by the name. */}
       {(side || !onFeedMenu) && (
-        <ActionButton side={side} icon="Eye" label={formatCompactNumber(views)} pagerGesture={pagerGesture}
+        <ActionButton side={side} circular={side && railGap != null} icon="Eye" label={formatCompactNumber(views)} pagerGesture={pagerGesture}
           onPress={() => navigation.navigate(ScreenNames.PostInfo, { tokenId: String(tokenId) })}
           onLongPress={onFeedMenu} accessibilityLabel={t("postInfo.title", "Post info")} />
       )}
@@ -3434,7 +3438,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
             pointerEvents={scrubbing || autoHidden ? "none" : "box-none"}
             style={[styles.actionBar, {
               bottom: stackBottom,
-              gap: Math.min(15, Math.max(2, (itemHeight - stackBottom - (scroller && photoSongUrl ? 44 : 0) - (onFeedMenu ? 400 : 460)) / 8)),
+              gap: railGap ?? Math.min(15, Math.max(2, (itemHeight - stackBottom - (scroller && photoSongUrl ? 44 : 0) - (onFeedMenu ? 400 : 460)) / 8)),
             }, scrubbing && { opacity: 0 }]}>
             <View style={{ alignItems: "center", marginBottom: 10 }}>
               <Pressable onPress={handleUserPress} onLongPress={onFeedMenu} delayLongPress={400} accessibilityRole="button" accessibilityLabel={displayName}
@@ -3741,7 +3745,8 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   useEffect(() => {
     if (!home?.following) setActivityOpen(false);
   }, [home?.following]);
-  const preferSide = position ? position === "side" : theme === "scroller";
+  const [immersiveSide, setImmersiveSide] = useState(true);
+  const preferSide = theme === "immersive" ? immersiveSide : position ? position === "side" : theme === "scroller";
   useEffect(() => {
     let mounted = true;
     void readShortsLayout().then(value => {
@@ -3751,6 +3756,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   }, []);
   const toggleLayout = () => {
     const next = preferSide ? "bottom" : "side";
+    if (theme === "immersive") return setImmersiveSide(!immersiveSide);
     setPosition(next);
     savedShortsLayout = next;
     savedShortsLayoutRead = true;
@@ -5438,6 +5444,7 @@ const styles = StyleSheet.create({
   actionBar: {
     position: "absolute", right: 8, zIndex: 12, alignItems: "center",
   },
+  actionCircle: { width: 48, height: 48, borderRadius: 24, backgroundColor: "rgba(20,20,20,0.82)", alignItems: "center", justifyContent: "center" },
   actionCell: {
     width: 52, minHeight: 44, alignItems: "center", justifyContent: "center", gap: 2,
   },
