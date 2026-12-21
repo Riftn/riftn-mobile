@@ -45,7 +45,7 @@ import {
   type JackpotPerson,
 } from "../libs/jackpot";
 
-const PAGE_URL = `${WEBSITE_LINK}/app/christmasjackpot`;
+const PAGE_URL = `${WEBSITE_LINK}/christmasjackpot`;
 const GOLD = "#F5C86B";
 const MUTED = "rgba(255,255,255,0.72)";
 

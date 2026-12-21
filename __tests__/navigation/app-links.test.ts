@@ -66,7 +66,7 @@ beforeEach(() => {
 });
 
 describe('a link that starts the app', () => {
-  it.each(['christmasjackpot', '/christmasjackpot', '/app/christmasjackpot?ref=invite', '/app/jackpot'])('opens %s on Christmas Jackpot', (path) => {
+  it.each(['christmasjackpot', '/christmasjackpot', '/christmasjackpot?ref=invite', '/app/christmasjackpot?ref=invite', '/app/jackpot'])('opens %s on Christmas Jackpot', (path) => {
     (emitProfileDeepLink as jest.Mock).mockClear();
     expect(appStack(resolve(path))).toEqual(['Root', 'Jackpot']);
     expect(emitProfileDeepLink).not.toHaveBeenCalled();
