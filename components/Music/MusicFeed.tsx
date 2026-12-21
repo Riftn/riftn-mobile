@@ -305,6 +305,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
     const rawThumb = (item as any).thumbnail || item.thumbnailUrl || item.imageUrl || "";
     return {
       id: String(item.tokenId ?? item.id ?? index),
+      artist: item.minter || item.minterUsername || item.mintername,
       title: item.name || (item as any).title || "",
       subtitle: [creator, views ? t("music.viewsCount", { count: views, views: formatCompactNumber(views) }) : ""].filter(Boolean).join(" · "),
       thumb: rawThumb ? getImageUrl(rawThumb, 160) : undefined,
@@ -313,6 +314,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
   }, [t]);
   const audioRow = useCallback((item: GetNFTsResult, index: number): ChartShelfRow => ({
     id: String(item.tokenId ?? item.id ?? index),
+    artist: item.minter || item.minterUsername || item.mintername,
     // Web's mapNFTToVideoItem: a post with no name is titled by its caption's first line.
     title: item.name?.trim() || (item as any).title || (item as any).description?.split("\n")[0] || "",
     subtitle: (item as any).minterDisplayName || (item as any).minterUsername || (item as any).mintername || "",

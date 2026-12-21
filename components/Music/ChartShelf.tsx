@@ -1,3 +1,4 @@
+import { spaceMusicChart } from '../Home/spaceMusicArtists';
 import SkeletonBlock from '../Feed/SkeletonBlock';
 import { glowLine } from "../ui/glow";
 /**
@@ -29,6 +30,7 @@ import { SEARCH_INPUT_CLEAR, useSearchFieldMaterial } from "../../hooks/useSearc
 
 export interface ChartShelfRow {
   id: string;
+  artist?: string;
   title: string;
   subtitle?: string;
   /** Artwork beside the title; rows without one show only the number. */
@@ -83,9 +85,11 @@ function ChartShelf<S extends string>({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const listRef = useRef<ScrollView>(null);
   const query = search.trim().toLocaleLowerCase();
-  const chartMatches = query
+  const matches = query
     ? rows.filter(row => `${row.title} ${row.subtitle ?? ""}`.toLocaleLowerCase().includes(query))
     : rows;
+  // Keep rows in score order for rank labels, and unranked search hits last.
+  const chartMatches = spaceMusicChart(matches, sort);
   const shown = new Set(chartMatches.map(row => row.id));
   const listRows = query && moreRows?.length
     ? [...chartMatches, ...moreRows.filter(row => !shown.has(row.id) && (shown.add(row.id), true))]
