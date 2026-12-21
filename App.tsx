@@ -24,7 +24,7 @@ import { createToastTheme } from "./theme/toastTheme";
 import { LIGHT_PAGE_FILL } from "./theme/colors";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { IsRestoringProvider, QueryClientProvider } from "@tanstack/react-query";
-import { TokenPurchaseRecovery } from "./components/Wallet/BuyTokensSheet";
+import { TokenPurchaseRecovery } from "./components/Wallet/TokenPurchaseRecovery";
 import {
   queryClient,
   restoreQueryCache,
