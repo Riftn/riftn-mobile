@@ -1,4 +1,26 @@
 {
+  "fractionHistory": {
+    "button": "History",
+    "title": "Ownership history",
+    "hint": "Every hand these fractions passed through. Greyed people sold out.",
+    "unavailable": "History isn't available for this post right now.",
+    "count_one": "{{formatted}} fraction",
+    "count_other": "{{formatted}} fractions",
+    "boughtAt": "bought at {{price}} tokens each",
+    "claimedFree": "claimed free",
+    "gift": "gift",
+    "swap": "card swap",
+    "transfer": "transfer",
+    "noRecord": "arrival not recorded",
+    "creator": "Creator",
+    "balanceUnknown": "balance unavailable",
+    "soldOut": "no longer holds any",
+    "holds_one": "holds {{formatted}} ({{pct}}%)",
+    "holds_other": "holds {{formatted}} ({{pct}}%)",
+    "alsoFrom": "also: {{line}}",
+    "untracked_one": "{{formatted}} fraction moved outside Riftn, so we can’t show where it went.",
+    "untracked_other": "{{formatted}} fractions moved outside Riftn, so we can’t show where they went."
+  },
   "ensCard": {"unavailable": "Could not load this name. Try again.", "retry": "Try again", "notFound": "This name is not set up yet.", "copied": "Address copied", "copyAddress": "Copy address", "onRiftn": "On Riftn", "viewProfile": "View profile", "openEns": "Open on ENS", "checked": "Checked on Ethereum"},
   "wholeSale": {"wonToast": "It's yours. The seller has 48h to send the 1,000 fractions.", "bidToast": "Bid placed: {{amount}} tokens", "bidFailed": "Could not place the bid", "cancelled": "Sale cancelled", "cancelFailed": "Could not cancel", "paidToast": "Delivered. The tokens are in your balance.", "notYet": "The buyer holds {{count}} of 1,000 so far.", "checkFailed": "Could not check yet", "statusPaid": "Sold", "statusWon": "Waiting for the seller to send the fractions", "statusExpired": "Ended with no bids", "statusCancelled": "Cancelled", "statusRefunded": "Not delivered, buyer refunded", "endsIn": "Ends in {{time}}", "fixedLine": "Fixed price", "title": "Whole post", "allFractions": "All 1,000 fractions", "topBid": "Top bid", "startPrice": "Starting price", "buyNow": "Buy now", "winner": "Winner", "bidsCount": "{{count}} bids", "yourBid": "Your bid", "minBid": "Minimum {{amount}}", "youLead": "You're the top bid", "placeBid": "Place bid", "buyNowFor": "Buy now · {{amount}}", "cancelSale": "Cancel sale", "sendToWinner": "Send the 1,000 fractions to the winner", "checkDelivery": "I sent them, check now", "winnerNote": "You won. The seller has {{time}} to send the fractions, or your tokens come back.", "howItWorks": "Bids are held from your token balance. If someone outbids you, your tokens come back at once. The seller is paid only when you hold all 1,000 fractions.", "auctionListed": "Auction is live", "fixedListed": "Whole post listed", "listFailed": "Could not list it", "startPriceOptional": "Starting price (leave empty for a fixed price)", "buyNowOptional": "Buy now price (optional)", "fixedPrice": "Price for the whole post", "buyNowAbove": "Buy now must be higher than the starting price.", "duration": "How long", "d1": "24h", "days": "{{count}} days", "sellerNote": "When someone wins, send them all 1,000 fractions within 48h and the tokens land in your balance. No fees.", "startAuction": "Start auction", "listWhole": "List the whole post", "bannerWon": "Whole post sold, waiting for delivery", "bannerAuction": "Whole post up for auction", "bannerFixed": "Whole post for sale", "tokens": "tokens", "tab": "Whole post", "chipAuction": "Auction · whole post", "bidsCount_one": "1 bid"},
   "composerKit": {
@@ -2846,6 +2868,12 @@
     "dmPerMessageFeeLabel": "Per-Message Fee (tokens)",
     "dmPerMessageFeeDesc": "Charge users per message. Set 0 for free.",
     "dmAllDisabledNote": "All DMs are disabled. New DMs are blocked by default.",
+    "whoCanCall": "Who can call me",
+    "whoCanCallDesc": "Choose who can ring you for voice and video calls",
+    "callsEveryone": "Everyone",
+    "callsFollowing": "People I follow",
+    "callsNobody": "Nobody",
+    "callsLimited": "They aren't taking calls from you right now",
     "messageSettings": "Message Settings",
     "directMessageAccess": "Direct Message Access",
     "allowDirectMessages": "Allow Direct Messages",
@@ -4245,6 +4273,7 @@
     "andOthersFollowing": "{{name}} and {{others}} started following you",
     "postMilestone": "🎉 Your post reached a new milestone!",
     "startedStreaming": "{{name}} started streaming",
+    "creatorPosted": "{{name}} posted",
     "likedComment": "{{name}} liked your comment",
     "likedCommentPreview": "{{name}} liked your comment: \"{{preview}}\"",
     "andOthersLikedComment": "{{first}} and {{others}} liked your comment",
@@ -4802,6 +4831,16 @@
     "returnHome": "Return Home"
   },
   "profile": {
+    "bell": {
+      "label": "Post notifications",
+      "all": "All posts and lives",
+      "live": "Lives only",
+      "off": "Off",
+      "allToast": "You'll get every post and live from {{name}}.",
+      "liveToast": "You'll only hear when {{name}} goes live.",
+      "offToast": "Notifications from {{name}} are off.",
+      "failed": "Couldn't change notifications. Try again."
+    },
     "ownerQueue": {
       "scheduledEmpty": "Schedule a post while making it and it waits here until it goes out. Only you can see it.",
       "scheduledEmptyTitle": "Nothing scheduled",
@@ -7318,7 +7357,7 @@
     "disputeTotal": "Total: {{total}} / {{remaining}} {{currency}}",
     "resolveAndPay": "Resolve & pay",
     "resolve": "Resolve",
-    "myBounties": "My Bounties",
+    "myBounties": "Bounty history",
     "historySubtitle": "Every bounty you've posted or worked on, including completed ones.",
     "connectTitle": "Connect your wallet",
     "connectBody": "Connect to see the bounties you've posted or worked on.",
@@ -16892,6 +16931,7 @@
     "openToUnlock": "Open to unlock"
   },
   "copy": {
+    "c48cabf53e9c": "this creator",
     "removeTickerCard": "Remove ticker card",
     "0f8fed0dc99b": "Video only",
     "dce6eb4447ef": "Mix",
@@ -22040,6 +22080,15 @@
     "with": "With this pack"
   },
   "myFiles": {
+    "selectAll": "Select all",
+    "deleteTitleOne": "Delete \"{{name}}\" for good?",
+    "deleteTitleMany": "Delete {{n}} items for good?",
+    "deleteBody": "They are erased from Riftn storage and every backup copy on the network. This cannot be undone.",
+    "deleteBodySize": "They are erased from Riftn storage and every backup copy on the network, and you get {{size}} of space back. This cannot be undone.",
+    "deleteForGood": "Delete for good",
+    "trashInstead": "Move to trash instead",
+    "deletedToast": "Deleted",
+    "deletedToastSize": "Deleted · {{size}} back",
     "addBody": "Up to 2 GB per file. Only you can see it until you share.",
     "addTitle": "Add to My Files",
     "added": "Added",

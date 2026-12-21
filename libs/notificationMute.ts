@@ -30,6 +30,7 @@ const TYPE_KEY: Record<string, NotificationPreferenceKey> = {
   video_milestone: "milestones",
   livestream_start: "livestreamStart",
   signal_flare: "livestreamStart",
+  creator_post: "livestreamStart",
 };
 
 export function notificationMuteKey(type?: string | null): NotificationPreferenceKey | null {

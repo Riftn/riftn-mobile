@@ -1,4 +1,5 @@
 import { profileAvatarRadius } from "../../libs/avatar-shape";
+import ProfileBellButton from "./ProfileBellButton";
 import { PROFILE_AVATAR_SIZE, PROFILE_COVER_HEIGHT, useProfileIdentityLayout } from '../Profile/useProfileCollapse';
 import { useTranslation as _useCopy } from 'react-i18next';
 import BadgeArtwork from "../common/BadgeArtwork";
@@ -360,6 +361,15 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
           {(!isBlocked || !!onOpenOptions) && (
             <View ref={actionsRef} collapsable={false} onLayout={measureIdentity} className="flex-row items-center gap-2 self-start" style={media ? { alignSelf: "flex-start", flexWrap: "wrap", maxWidth: "100%" } : { marginTop: 60, marginRight: cinematicPhone ? -4 : -8 }}>
               {!isBlocked && renderFollowButton()}
+              {!isBlocked && !isOwnProfile && isFollowing && !!address && (
+                <ProfileBellButton
+                  address={address}
+                  name={displayName}
+                  style={[btn, s.iconBtn, isMinimal && s.minimalIconBtn]}
+                  layers={glassLayers}
+                  contentStyle={s.glassBtnContent}
+                />
+              )}
               {!isBlocked && !!onMessage && (
                 <TouchableOpacity
                   onPress={onMessage}

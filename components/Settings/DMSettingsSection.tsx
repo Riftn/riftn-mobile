@@ -10,7 +10,7 @@ import {
   DmAction,
   DmDisableStatus,
 } from "../../services/enums/dm-preferences.enum";
-import { updateDmUserStatus } from "../../services/dm/dm.api";
+import { updateDmUserStatus, updateWhoCanCall, type WhoCanCall } from "../../services/dm/dm.api";
 import { toastError, toastInfo } from "../../libs";
 import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
 import { useRtlRows } from '../../libs/rtl-rows';
@@ -46,6 +46,29 @@ const DMSettingsSection: React.FC = () => {
   const [feeSubmitting, setFeeSubmitting] = useState<boolean>(false);
   const [feeSaved, setFeeSaved] = useState<boolean>(false);
   const { muted: doNotDisturb, disabled: dndDisabled, setMuted: onToggleDnd } = useDmMute();
+
+  // "Who can call me": saved on its own, the DM switches are left alone.
+  const savedCalls: WhoCanCall = (user as any)?.dmSettings?.callsFrom === "following" || (user as any)?.dmSettings?.callsFrom === "nobody"
+    ? (user as any).dmSettings.callsFrom : "everyone";
+  const [callsFrom, setCallsFrom] = useState<WhoCanCall>(savedCalls);
+  const [callsSaving, setCallsSaving] = useState(false);
+  useEffect(() => { if (!callsSaving) setCallsFrom(savedCalls); }, [savedCalls, callsSaving]);
+  const pickCalls = useCallback(async (next: WhoCanCall) => {
+    const address = (((user as any)?.walletAddress || (user as any)?.address || "") as string).toLowerCase();
+    if (!address || next === callsFrom || callsSaving) return;
+    const before = callsFrom;
+    setCallsFrom(next);
+    setCallsSaving(true);
+    try {
+      await updateWhoCanCall(address, next);
+      patchUser((prev: any) => ({ dmSettings: { ...(prev?.dmSettings || {}), callsFrom: next } } as any)).catch(() => {});
+    } catch (e) {
+      setCallsFrom(before);
+      toastError(e, t("settings.failedUpdateDmPrefs"));
+    } finally {
+      setCallsSaving(false);
+    }
+  }, [user, callsFrom, callsSaving, patchUser, t]);
 
   const dmKey = useMemo(() => {
     const disables = JSON.stringify(
@@ -323,6 +346,38 @@ const DMSettingsSection: React.FC = () => {
               </Text>
             </View>
           )}
+        </View>
+        <View className="px-4 py-2" testID="settings-who-can-call">
+          <View className={rtl ? "flex-row-reverse items-center" : "flex-row items-center"}>
+            <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
+              <Icon name="Phone" size={20} color="#8B8D90" />
+            </View>
+            <View className="flex-1">
+              <Text className="text-white text-base leading-5 font-medium">{t("settings.whoCanCall", { defaultValue: "Who can call me" })}</Text>
+              <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
+                {t("settings.whoCanCallDesc", { defaultValue: "Choose who can ring you for voice and video calls" })}
+              </Text>
+            </View>
+          </View>
+          <View className={`${rtl ? "flex-row-reverse mr-8" : "flex-row ml-8"} flex-wrap mt-2`} style={{ gap: 6 }} accessibilityRole="radiogroup">
+            {(["everyone", "following", "nobody"] as const).map((value) => {
+              const on = callsFrom === value;
+              const label = value === "everyone" ? t("settings.callsEveryone", { defaultValue: "Everyone" })
+                : value === "following" ? t("settings.callsFollowing", { defaultValue: "People I follow" })
+                : t("settings.callsNobody", { defaultValue: "Nobody" });
+              return (
+                <Pressable key={value} onPress={() => void pickCalls(value)} disabled={callsSaving}
+                  accessibilityRole="radio" accessibilityState={{ checked: on, disabled: callsSaving }} accessibilityLabel={label}
+                  testID={`who-can-call-${value}`} hitSlop={4}>
+                  <View style={{ minHeight: 34, paddingHorizontal: 12, borderRadius: 10, justifyContent: "center",
+                    borderWidth: 1, borderColor: on ? "hsla(0,0%,100%,0.85)" : "hsla(0,0%,100%,0.16)",
+                    backgroundColor: on ? "hsla(0,0%,100%,0.12)" : "transparent" }}>
+                    <Text style={{ fontSize: 13, fontWeight: on ? "700" : "500", color: on ? "#F4F4F5" : "#A1A1AA" }}>{label}</Text>
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
         <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
           <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>

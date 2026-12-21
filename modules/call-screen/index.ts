@@ -6,6 +6,8 @@
  * so every call here quietly does nothing and OTA updates stay safe on older
  * installs.
  */
+import { Platform } from "react-native";
+
 export type CallScreenAction = {
   action: "answer" | "decline" | "hangup" | "incoming" | "token" | "mute";
   requestId?: string;
@@ -17,6 +19,8 @@ export type CallScreenAction = {
 
 type Native = {
   supported?: boolean;
+  isKeyguardLocked?: () => boolean;
+  setSystemRingtone?: (sessionId: string, video: boolean, ringing: boolean) => Promise<void>;
   getVoipToken: () => Promise<string | null>;
   takePendingActions: () => Promise<CallScreenAction[]>;
   endCall: (sessionId: string) => Promise<void>;
@@ -43,6 +47,24 @@ function native(): Native | null {
 /** True when this binary has the phone call screen. */
 export function callScreenSupported(): boolean {
   return native()?.supported === true;
+}
+
+/** Android can display the activity above the lock screen. Keep the app behind an opaque call screen there. */
+export function needsOpaqueCallScreen(): boolean {
+  if (Platform.OS !== "android" || !callScreenSupported()) return false;
+  try { return native()?.isKeyguardLocked?.() ?? true; } catch { return true; }
+}
+
+export function systemRingtoneSupported(): boolean {
+  return typeof native()?.setSystemRingtone === "function";
+}
+
+/** A silent native ring is a valid result. Only older binaries need the legacy player. */
+export function setSystemRingtone(sessionId: string, video: boolean, ringing: boolean): boolean {
+  const module = native();
+  if (!module?.setSystemRingtone) return false;
+  try { void module.setSystemRingtone(sessionId, video, ringing).catch(() => {}); } catch {}
+  return true;
 }
 
 export async function getVoipToken(): Promise<string | null> {

@@ -37,7 +37,7 @@ import { ReactionArrivalScope } from "../components/ChatReactions/ReactionArriva
 import CreateCommunitySheet from "../components/Communities/CreateCommunitySheet";
 import { getUserCommunities } from "../services/communities.service";
 import { chatsFromMemberships } from "../libs/community-kinds";
-import { useChatPrefs, isPrefMuted, isPrefArchived } from "../hooks/useChatPrefs";
+import { useChatPrefs, isPrefMuted, isPrefArchived, pinnedAt } from "../hooks/useChatPrefs";
 import { PUBLIC_CHAT_PREF_ID, roomChatId } from "../services/dm/dm.api";
 import { useQuery } from "@tanstack/react-query";
 import type { Community } from "../types/community";
@@ -286,11 +286,12 @@ const DirectMessagesInner: React.FC = () => {
       .filter((c) => !isAuthorBlocked(getOtherParticipant(c, myUserId, myAddress)?.address))
       .sort(
         (a, b) =>
+          pinnedAt(chatPrefs.get(b._id)) - pinnedAt(chatPrefs.get(a._id)) ||
           +new Date(b.updatedAt || b.lastMessageAt || 0) -
           +new Date(a.updatedAt || a.lastMessageAt || 0),
       );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversations, query, myUserId, myAddress, pendingDeletes, blockedVersion, requestsMode, archivedDm, showingArchive]);
+  }, [conversations, query, myUserId, myAddress, pendingDeletes, blockedVersion, requestsMode, archivedDm, showingArchive, chatPrefs]);
 
   const convHasUnread = useCallback(
     (c: DmConversation) => (c.unreadCount || 0) > 0 || !!chatPrefs.get(c._id)?.markedUnread || !!chatPrefs.get(c._id)?.reactions,
@@ -304,7 +305,10 @@ const DirectMessagesInner: React.FC = () => {
   const roomSummaries = useRoomChatSummaries(groupChats.map((c) => c.id), isSignedIn ? myAddress : null);
   const publicLastLine = usePublicChatLastLine(!!isSignedIn);
   const shownGroups = useMemo(
-    () => (tabFilter === "unread" ? groupChats.filter((c) => !!chatPrefs.get(roomChatId(c.id))?.markedUnread || !!chatPrefs.get(roomChatId(c.id))?.reactions || (roomSummaries[c.id]?.unread ?? 0) > 0) : groupChats).filter(roomInTab).filter(c => query.trim() || archivedRoom(c) === showingArchive),
+    () => (tabFilter === "unread" ? groupChats.filter((c) => !!chatPrefs.get(roomChatId(c.id))?.markedUnread || !!chatPrefs.get(roomChatId(c.id))?.reactions || (roomSummaries[c.id]?.unread ?? 0) > 0) : groupChats).filter(roomInTab).filter(c => query.trim() || archivedRoom(c) === showingArchive)
+      // Pinned groups and communities go first, newest pin on top.
+      .map((c, i) => ({ c, i, at: pinnedAt(chatPrefs.get(roomChatId(c.id))) }))
+      .sort((a, b) => b.at - a.at || a.i - b.i).map(({ c }) => c),
     [groupChats, tabFilter, chatPrefs, roomInTab, roomSummaries, archivedRoom, showingArchive, query],
   );
   const roomsUnread = groupChats.filter(c => !archivedRoom(c)).reduce((n, c) => n + (roomSummaries[c.id]?.unread ?? 0), 0);
@@ -507,6 +511,15 @@ const DirectMessagesInner: React.FC = () => {
     && bulkRooms.every((c) => !!chatPrefs.get(roomChatId(c.id))?.markedUnread);
 
   const bulkAllArchived = bulkChats.every(archivedDm) && bulkRooms.every(archivedRoom);
+  const bulkAllPinned = bulkCount > 0
+    && bulkChats.every((c) => pinnedAt(chatPrefs.get(c._id)) > 0)
+    && bulkRooms.every((c) => pinnedAt(chatPrefs.get(roomChatId(c.id))) > 0);
+  const bulkTogglePin = () => {
+    const ids = [...bulkChats.map(c => c._id), ...bulkRooms.map(c => roomChatId(c.id))];
+    const pinned = !bulkAllPinned;
+    setBulkIds(null);
+    for (const id of ids) void updateChatPref(id, { pinned });
+  };
   const activeArchiveAccount = useRef(myAddress);
   activeArchiveAccount.current = myAddress;
   const bulkToggleArchive = async () => {
@@ -710,6 +723,7 @@ const DirectMessagesInner: React.FC = () => {
         selecting={picking}
         checked={!!bulkIds?.has(item._id)}
         markedUnread={!!chatPrefs.get(item._id)?.markedUnread}
+        pinned={pinnedAt(chatPrefs.get(item._id)) > 0}
         markedUnreadCount={chatPrefs.get(item._id)?.markedUnreadCount ?? 0}
         reactions={chatPrefs.get(item._id)?.reactions}
       />
@@ -932,6 +946,7 @@ const DirectMessagesInner: React.FC = () => {
             checked={!!bulkIds?.has(roomChatId(c.id))}
             markedUnread={!!chatPrefs.get(roomChatId(c.id))?.markedUnread}
             markedUnreadCount={chatPrefs.get(roomChatId(c.id))?.markedUnreadCount ?? 0}
+            pinned={pinnedAt(chatPrefs.get(roomChatId(c.id))) > 0}
             reactions={chatPrefs.get(roomChatId(c.id))?.reactions}
             summary={roomSummaries[c.id]}
             me={myAddress}
@@ -1232,6 +1247,7 @@ const DirectMessagesInner: React.FC = () => {
             const { conv, user, layout } = held;
             const archived = archivedDm(conv);
             const muted = isPrefMuted(chatPrefs.get(conv._id));
+            const pinned = pinnedAt(chatPrefs.get(conv._id)) > 0;
             return (
               <ConversationContextMenu
                 visible conversation={conv} otherUser={user} layout={layout} onClose={close}
@@ -1242,6 +1258,8 @@ const DirectMessagesInner: React.FC = () => {
                 onAddToTab={conv.isRequest ? undefined : () => setTabActions({ kind: "chat", id: conv._id })}
                 archived={archived}
                 onToggleArchive={conv.isRequest ? undefined : () => void updateChatPref(conv._id, { archived: !archived })}
+                pinned={pinned}
+                onTogglePin={conv.isRequest || archived ? undefined : () => void updateChatPref(conv._id, { pinned: !pinned })}
                 muted={muted}
                 onToggleMute={conv.isRequest ? undefined : () => void updateChatPref(conv._id, { mutedUntil: muted ? null : "forever" })}
                 onToggleFreeAccess={() => void handleCtxToggleFreeAccess(user)}
@@ -1262,6 +1280,8 @@ const DirectMessagesInner: React.FC = () => {
           onToggleUnread={bulkToggleUnread}
           allArchived={bulkAllArchived}
           onToggleArchive={bulkChats.some(c => c.isRequest) || inRequests ? undefined : bulkToggleArchive}
+          allPinned={bulkAllPinned}
+          onTogglePin={bulkChats.some(c => c.isRequest) || inRequests || showingArchive ? undefined : bulkTogglePin}
           onDelete={bulkDelete}
           onReply={bulkReply}
           onCancel={endPicking}

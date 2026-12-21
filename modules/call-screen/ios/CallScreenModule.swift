@@ -7,6 +7,10 @@ public class CallScreenModule: Module {
 
     Constant("supported") { true }
 
+    AsyncFunction("setSystemRingtone") { (sessionId: String, video: Bool, ringing: Bool) in
+      CallCenter.shared.setRinging(sessionId: sessionId, video: video, ringing: ringing)
+    }.runOnQueue(.main)
+
     AsyncFunction("getVoipToken") { () -> String? in
       CallCenter.shared.voipToken
     }.runOnQueue(.main)

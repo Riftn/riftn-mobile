@@ -19,6 +19,8 @@ export enum NotificationType {
   LIVESTREAM_START = 'livestream_start',
   /** Someone you follow spent a Signal Flare to point you at one post */
   SIGNAL_FLARE = 'signal_flare',
+  /** A creator you rang the bell for ("All posts and lives") posted */
+  CREATOR_POST = 'creator_post',
   NEW_MESSAGE = 'new_message',
   VIDEO_REMOVAL = 'video_removal',
   ACCOUNT_WARNING = 'account_warning',
@@ -166,6 +168,8 @@ export const getNotificationIconConfig = (type: NotificationType | string): {
       return { name: 'Trophy', color: '#D4D4D8' };
     case NotificationType.LIVESTREAM_START:
       return { name: 'Radio', color: '#F4F4F5' };
+    case NotificationType.CREATOR_POST:
+      return { name: 'BellRing', color: '#F4F4F5' };
     case NotificationType.NEW_MESSAGE:
       return { name: 'Mail', color: '#F4F4F5' };
     // Grouped community chat ("James + 2 others sent messages in X").

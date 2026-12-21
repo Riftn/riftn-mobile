@@ -21,6 +21,7 @@ import { Image } from "expo-image";
 import { storageImageSource } from "../libs/cdnImage";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
+import { toolCopy } from "../libs/community-tools";
 import ScreenHeader from "../components/ScreenHeader";
 import { useBackPress } from "../hooks/useBackPress";
 import { typingLine, useRoomTypers } from "../libs/community-typing";
@@ -132,6 +133,7 @@ const CommunityDetailScreen: React.FC = () => {
   // Search inside the chat tab: the public chat's search box, reading this
   // community's messages. Picking a result opens the chat on that message.
   const [searchOpen, setSearchOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [catchUpOpen, setCatchUpOpen] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [searchPerson, setSearchPerson] = useState<ChatSearchPerson | null>(null);
@@ -923,6 +925,21 @@ const CommunityDetailScreen: React.FC = () => {
             ) : null}
             {tab === "chat" && isMember && walletAddress ? (
               <TouchableOpacity
+                onPress={() => setToolsOpen(!toolsOpen)}
+                style={{ width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center",
+                  backgroundColor: toolsOpen ? "rgba(255,255,255,0.12)" : "transparent" }}
+                activeOpacity={0.6}
+                hitSlop={4}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: toolsOpen }}
+                accessibilityLabel={toolCopy(i18n.language).tools}
+                testID="community-chat-tools"
+              >
+                <Icon name="Plus" size={19} color="#FFFFFF" />
+              </TouchableOpacity>
+            ) : null}
+            {tab === "chat" && isMember && walletAddress ? (
+              <TouchableOpacity
                 onPress={() => setCatchUpOpen(true)}
                 style={{ width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center" }}
                 activeOpacity={0.6}
@@ -965,6 +982,8 @@ const CommunityDetailScreen: React.FC = () => {
               joining={actionLoading}
               jumpTo={chatJump}
               onLeave={() => { if (navigation.canGoBack()) navigation.goBack(); }}
+              toolsOpen={toolsOpen}
+              onToolsOpenChange={setToolsOpen}
             />
           </View>
         </View>

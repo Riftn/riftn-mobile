@@ -1,4 +1,5 @@
-import { moveChoice } from "../libs/community-choices";
+import { choiceClears, moveChoice } from "../libs/community-choices";
+import { setCommunityReaction } from "../libs/community-reactions";
 /**
  * Community chat data layer
  * =========================
@@ -262,24 +263,32 @@ export function useCommunityChat(
   );
 
   const reactionWrite = useCallback(
-    async (messageId: string, reactions: Record<string, string[]>, fallback: string, report?: { emoji: string; removed: boolean; author?: string }) => {
+    async (messageId: string, reactions: Record<string, string[]>, fallback: string, report: { emoji: string; removed: boolean; author?: string; clear?: string[] }) => {
       if (!walletAddress) return;
       const prev = queryClient.getQueryData<CommunityChatHistory<CommunityChatMessage>>(key);
       updateCommunityChatCache<CommunityChatMessage>(queryClient,key, (old = []) =>
         old.map((m) => (m.id === messageId ? { ...m, reactions } : m)),
       );
 
-      const { error } = await withWalletHeader(
-        supabase
-          .from("community_chat_messages")
-          .update({ reactions } as any)
-          .eq("id", messageId),
-        walletAddress,
+      const { error, reactions: saved } = await setCommunityReaction(
+        messageId, report.emoji, !report.removed, report.clear ?? [], walletAddress,
+        () => withWalletHeader(
+          supabase
+            .from("community_chat_messages")
+            .update({ reactions } as any)
+            .eq("id", messageId),
+          walletAddress,
+        ),
       );
+      if (saved) {
+        updateCommunityChatCache<CommunityChatMessage>(queryClient, key, (old = []) =>
+          old.map((m) => (m.id === messageId ? { ...m, reactions: saved } : m)),
+        );
+      }
       if (error) {
         toastError(communityErrorMessage(error, fallback));
         if (prev) queryClient.setQueryData(key, prev);
-      } else if (report && communityId && report.author && report.author.toLowerCase() !== walletAddress.toLowerCase()) {
+      } else if (communityId && report.author && report.author.toLowerCase() !== walletAddress.toLowerCase()) {
         // The author sees the emoji in their Chat list until they open the chat.
         void reportCommunityChatReaction(communityId, messageId, report.emoji, walletAddress, report.removed);
       }
@@ -303,7 +312,8 @@ export function useCommunityChat(
       const addresses = reactions[emoji] || [];
       if (addresses.some((a) => a.toLowerCase() === walletAddress.toLowerCase())) return;
       reactions[emoji] = [...addresses, walletAddress.toLowerCase()];
-      await reactionWrite(messageId, reactions, _copy("copy.13931898084d", { defaultValue: "Failed to react" }), { emoji, removed: false, author: msg.wallet_address });
+      const clear = msg.message_type === "text" && !msg.edited_at ? choiceClears(msg.content || "", emoji) : [];
+      await reactionWrite(messageId, reactions, _copy("copy.13931898084d", { defaultValue: "Failed to react" }), { emoji, removed: false, author: msg.wallet_address, clear });
     },
     [walletAddress, reactionWrite, _copy],
   );

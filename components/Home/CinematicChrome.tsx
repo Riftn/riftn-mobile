@@ -7,6 +7,7 @@ import ChromeSurface from "../ui/ChromeSurface";
 import Icon, { type IconName } from "../ui/Icon";
 import { getBadgeHoverOpticalStyle as getBadgeOpticalStyle } from "../../libs/misc";
 import { openBadgeShowcase, tierForBadgeImage } from "../../libs/badgeShowcase";
+import { LIGHT_INK } from "../../theme/colors";
 import type { MediaTool } from "./feedBleed";
 
 /** Inset of the chip and buttons from the media's edges. */
@@ -41,6 +42,7 @@ const BARE_ICON = 22;
  * on the picture, with a soft shadow under the text instead of a backdrop.
  */
 export const CinematicAuthorChip = memo(function CinematicAuthorChip({
+  lightRow = false,
   avatarUrl,
   displayName,
   username,
@@ -49,6 +51,7 @@ export const CinematicAuthorChip = memo(function CinematicAuthorChip({
   meta,
   onPress,
 }: {
+  lightRow?: boolean;
   avatarUrl?: string;
   displayName: string;
   username?: string;
@@ -79,7 +82,7 @@ export const CinematicAuthorChip = memo(function CinematicAuthorChip({
       <View style={styles.chipText}>
         <View style={styles.chipNameRow}>
           <View style={styles.chipNameWrap}>
-            <Text style={styles.chipName} numberOfLines={1}>
+            <Text style={[styles.chipName, lightRow ? { color: LIGHT_INK } : styles.overlayName]} numberOfLines={1}>
               {displayName}
             </Text>
           </View>
@@ -99,11 +102,11 @@ export const CinematicAuthorChip = memo(function CinematicAuthorChip({
             </Pressable>
           ) : null}
           <View style={{ marginLeft: 5 }}>
-            <NewMemberChip address={address} overMedia />
+            <NewMemberChip address={address} overMedia={!lightRow} />
           </View>
         </View>
         {meta ? (
-          <Text style={styles.chipMeta} numberOfLines={1}>
+          <Text style={[styles.chipMeta, lightRow ? { color: "hsla(240,5%,32%,1)" } : styles.overlayMeta]} numberOfLines={1}>
             {meta}
           </Text>
         ) : null}
@@ -120,6 +123,7 @@ export const CinematicIconButton = memo(function CinematicIconButton({
   active = false,
   bare = false,
   alignEnd = false,
+  lightRow = false,
 }: {
   icon: IconName;
   onPress?: () => void;
@@ -130,6 +134,7 @@ export const CinematicIconButton = memo(function CinematicIconButton({
   bare?: boolean;
   /** Align bare menu dots with the text edge below the media. */
   alignEnd?: boolean;
+  lightRow?: boolean;
 }) {
   return (
     <Pressable
@@ -141,7 +146,11 @@ export const CinematicIconButton = memo(function CinematicIconButton({
       accessibilityState={onPress ? { expanded: active } : undefined}
       style={[bare ? styles.bareButton : styles.button, alignEnd && { marginRight: -(CINEMATIC_BARE_BUTTON - BARE_ICON) / 2 }]}
     >
-      {({ pressed }) => bare ? (
+      {({ pressed }) => lightRow ? (
+        <View style={[{ opacity: pressed ? 0.6 : 1 }, alignEnd && { left: BARE_ICON * (10 / 24) }]}>
+          <Icon name={icon} size={BARE_ICON} color={LIGHT_INK} />
+        </View>
+      ) : bare ? (
         <View style={[styles.bareIcon, { opacity: pressed ? 0.6 : 1 }, alignEnd && { left: BARE_ICON * (10 / 24) }]}>
           {/* The shadow: a dark, heavier copy of the glyph under it, which
               reads the same on every platform (Android draws no shadow for
@@ -230,8 +239,10 @@ const styles = StyleSheet.create({
   chipText: { marginLeft: 7, flex: 1, minWidth: 0 },
   chipNameRow: { flexDirection: "row", alignItems: "center", minWidth: 0, height: 17 },
   chipNameWrap: { flexShrink: 1, minWidth: 0 },
-  chipName: { flexShrink: 1, color: "#FFFFFF", fontSize: 14, lineHeight: 17, fontWeight: "600", includeFontPadding: false, ...TEXT_SHADOW },
-  chipMeta: { color: "rgba(255,255,255,0.85)", fontSize: 11, lineHeight: 14, includeFontPadding: false, ...TEXT_SHADOW },
+  chipName: { flexShrink: 1, fontSize: 14, lineHeight: 17, fontWeight: "600", includeFontPadding: false },
+  overlayName: { color: "#FFFFFF", ...TEXT_SHADOW },
+  overlayMeta: { color: "rgba(255,255,255,0.85)", ...TEXT_SHADOW },
+  chipMeta: { fontSize: 11, lineHeight: 14, includeFontPadding: false },
   menu: {
     position: "absolute",
     right: CINEMATIC_EDGE,

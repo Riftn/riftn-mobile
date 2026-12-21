@@ -1,4 +1,26 @@
 {
+  "fractionHistory": {
+    "button": "السجل",
+    "title": "سجل الملكية",
+    "hint": "كل الأيدي التي مرت بها هذه الحصص. الرمادي يعني أنه باع كل شيء.",
+    "unavailable": "السجل غير متاح لهذا المنشور الآن.",
+    "count_one": "{{formatted}} حصة",
+    "count_other": "{{formatted}} حصص",
+    "boughtAt": "بسعر {{price}} توكن للحصة",
+    "claimedFree": "مجانًا",
+    "gift": "هدية",
+    "swap": "تبادل بطاقات",
+    "transfer": "تحويل",
+    "noRecord": "الوصول غير مسجل",
+    "creator": "المنشئ",
+    "balanceUnknown": "الرصيد غير متاح",
+    "soldOut": "لم يعد يملك أي حصة",
+    "holds_one": "يملك {{formatted}} ({{pct}}%)",
+    "holds_other": "يملك {{formatted}} ({{pct}}%)",
+    "alsoFrom": "أيضًا: {{line}}",
+    "untracked_one": "انتقلت {{formatted}} حصة خارج Riftn، لذا لا يمكننا عرض وجهتها.",
+    "untracked_other": "انتقلت {{formatted}} حصص خارج Riftn، لذا لا يمكننا عرض وجهتها."
+  },
   "ensCard": {"unavailable": "تعذّر تحميل هذا الاسم. حاول مرة أخرى.", "retry": "حاول مرة أخرى", "notFound": "هذا الاسم غير مُعدّ بعد.", "copied": "تم نسخ العنوان", "copyAddress": "نسخ العنوان", "onRiftn": "على Riftn", "viewProfile": "عرض الملف", "openEns": "فتح على ENS", "checked": "تم التحقق على إيثريوم"},
   "wholeSale": {"wonToast": "أصبح لك. أمام البائع 48 ساعة لإرسال 1,000 جزء.", "bidToast": "تمت المزايدة: {{amount}} توكن", "bidFailed": "تعذرت المزايدة", "cancelled": "أُلغي البيع", "cancelFailed": "تعذر الإلغاء", "paidToast": "تم التسليم. التوكنات في رصيدك.", "notYet": "يملك المشتري {{count}} من 1,000 حتى الآن.", "checkFailed": "تعذر التحقق الآن", "statusPaid": "مُباع", "statusWon": "بانتظار إرسال البائع للأجزاء", "statusExpired": "انتهى بلا مزايدات", "statusCancelled": "ملغى", "statusRefunded": "لم يُسلَّم، أُعيد المبلغ للمشتري", "endsIn": "ينتهي خلال {{time}}", "fixedLine": "سعر ثابت", "title": "المنشور كاملًا", "allFractions": "كل الأجزاء الـ1,000", "topBid": "أعلى مزايدة", "startPrice": "سعر البداية", "buyNow": "اشترِ الآن", "winner": "الفائز", "bidsCount": "{{count}} مزايدات", "yourBid": "مزايدتك", "minBid": "الحد الأدنى {{amount}}", "youLead": "أنت صاحب أعلى مزايدة", "placeBid": "زايد", "buyNowFor": "اشترِ الآن · {{amount}}", "cancelSale": "إلغاء البيع", "sendToWinner": "أرسل الأجزاء الـ1,000 إلى الفائز", "checkDelivery": "أرسلتها، تحقّق الآن", "winnerNote": "فزت. أمام البائع {{time}} لإرسال الأجزاء وإلا تعود توكناتك.", "howItWorks": "تُحجز المزايدات من رصيد توكناتك. إذا زايد أحد أعلى منك تعود توكناتك فورًا. لا يُدفع للبائع إلا عندما تملك كل الأجزاء الـ1,000.", "auctionListed": "المزاد مباشر", "fixedListed": "المنشور كاملًا معروض للبيع", "listFailed": "تعذر العرض", "startPriceOptional": "سعر البداية (اتركه فارغًا لسعر ثابت)", "buyNowOptional": "سعر الشراء الفوري (اختياري)", "fixedPrice": "سعر المنشور كاملًا", "buyNowAbove": "يجب أن يكون سعر الشراء الفوري أعلى من سعر البداية.", "duration": "المدة", "d1": "24 س", "days": "{{count}} أيام", "sellerNote": "عندما يفوز أحد، أرسل له الأجزاء الـ1,000 خلال 48 ساعة لتصل التوكنات إلى رصيدك. بلا رسوم.", "startAuction": "ابدأ المزاد", "listWhole": "اعرض المنشور كاملًا", "bannerWon": "بيع المنشور كاملًا، بانتظار التسليم", "bannerAuction": "المنشور كاملًا في المزاد", "bannerFixed": "المنشور كاملًا للبيع", "tokens": "توكن", "tab": "كاملًا", "chipAuction": "مزاد · المنشور كاملًا", "bidsCount_one": "مزايدة واحدة"},
   "jackpotPage": {
@@ -2608,6 +2630,12 @@
     "dmAllowNewDisabled": "فعّل الرسائل أولًا",
     "dmPerMessageFeeDesc": "احتسب رسومًا على كل رسالة. اضبطها على 0 لتكون مجانية.",
     "dmAllDisabledNote": "جميع الرسائل معطّلة. تُحظر الرسائل الجديدة افتراضيًا.",
+    "whoCanCall": "من يمكنه الاتصال بي",
+    "whoCanCallDesc": "اختر من يمكنه الاتصال بك صوتيًا ومرئيًا",
+    "callsEveryone": "الجميع",
+    "callsFollowing": "الأشخاص الذين أتابعهم",
+    "callsNobody": "لا أحد",
+    "callsLimited": "هذا الشخص لا يستقبل مكالمات منك حاليًا",
     "messageSettings": "إعدادات الرسائل",
     "directMessageAccess": "الوصول للرسائل المباشرة",
     "allowDirectMessages": "السماح بالرسائل المباشرة",
@@ -4070,6 +4098,7 @@
     "andOthersFollowing": "{{name}} و {{others}} بدأوا بمتابعتك",
     "postMilestone": "🎉 منشورك حقق إنجازاً جديداً!",
     "startedStreaming": "{{name}} بدأ البث",
+    "creatorPosted": "نشر {{name}}",
     "likedComment": "{{name}} أعجب بتعليقك",
     "likedCommentPreview": "{{name}} أعجب بتعليقك: \"{{preview}}\"",
     "andOthersLikedComment": "{{first}} و {{others}} أعجبوا بتعليقك",
@@ -4643,6 +4672,16 @@
     "returnHome": "العودة للرئيسية"
   },
   "profile": {
+    "bell": {
+      "label": "إشعارات المنشورات",
+      "all": "كل المنشورات والبث المباشر",
+      "live": "البث المباشر فقط",
+      "off": "إيقاف",
+      "allToast": "ستصلك كل منشورات {{name}} وبثوثه المباشرة.",
+      "liveToast": "سنخبرك فقط عندما يبدأ {{name}} بثًا مباشرًا.",
+      "offToast": "إشعارات {{name}} متوقفة.",
+      "failed": "تعذّر تغيير الإشعارات. حاول مرة أخرى."
+    },
     "tabEmptyToast": "لا يوجد {{tab}} هنا بعد",
     "ownerQueue": {
       "scheduledEmpty": "جدول منشورًا أثناء إنشائه وسينتظر هنا حتى يُنشر. أنت وحدك تراه.",
@@ -7150,7 +7189,7 @@
     "disputeTotal": "الإجمالي: {{total}} / {{remaining}} {{currency}}",
     "resolveAndPay": "سوِّ وادفع",
     "resolve": "سوِّ",
-    "myBounties": "مكافآتي",
+    "myBounties": "سجل المكافآت",
     "historySubtitle": "كل مكافأة نشرتها أو عملت عليها، بما في ذلك المكتملة.",
     "connectTitle": "اربط محفظتك",
     "connectBody": "اربط محفظتك لترى المكافآت التي نشرتها أو عملت عليها.",
@@ -16220,6 +16259,7 @@
     "update": "حدّث الآن"
   },
   "copy": {
+    "c48cabf53e9c": "هذا المبدع",
     "removeTickerCard": "إزالة البطاقة",
     "0f8fed0dc99b": "فيديو فقط",
     "dce6eb4447ef": "مزيج",
@@ -22114,6 +22154,15 @@
     "with": "مع هذه الباقة"
   },
   "myFiles": {
+    "selectAll": "تحديد الكل",
+    "deleteTitleOne": "حذف \"{{name}}\" نهائيًا؟",
+    "deleteTitleMany": "حذف {{n}} عناصر نهائيًا؟",
+    "deleteBody": "تُمحى من تخزين Riftn ومن كل نسخة احتياطية على الشبكة. لا يمكن التراجع.",
+    "deleteBodySize": "تُمحى من تخزين Riftn ومن كل نسخة احتياطية على الشبكة، وتستعيد {{size}} من المساحة. لا يمكن التراجع.",
+    "deleteForGood": "حذف نهائي",
+    "trashInstead": "نقل إلى المهملات",
+    "deletedToast": "تم الحذف",
+    "deletedToastSize": "تم الحذف · عادت {{size}}",
     "addBody": "حتى 2 غيغابايت لكل ملف. لا يراه أحد غيرك حتى تشاركه.",
     "addTitle": "إضافة إلى ملفاتي",
     "added": "أُضيف",

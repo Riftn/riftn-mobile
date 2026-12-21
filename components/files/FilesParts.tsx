@@ -8,7 +8,10 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
+import { Image } from "expo-image";
 import GlassModal from "../ui/GlassModal";
+import Icon from "../ui/Icon";
+import { cachedThumb, canThumb, thumbFor } from "../../libs/driveThumbs";
 import { useKitColors } from "../page/PageKit";
 import { driveErrorCode, fileBadge, type DriveKind } from "../../services/drive.service";
 
@@ -68,11 +71,53 @@ const BADGE_TONE: Record<string, string> = {
   text: "#7DD3FC", archive: "#D4D4D8", program: "#D4D4D8", other: "#D4D4D8",
 };
 
-export function FileBadge({ name, kind, size = 40 }: { name: string; kind: DriveKind | string; size?: number }) {
+/**
+ * The file's type badge. With `thumb`, photos and videos show a small preview
+ * instead (falls back to the badge while loading or if it fails).
+ */
+export function FileBadge({ name, kind, size = 40, thumb, id, bytes, trashedAt }: {
+  name: string;
+  kind: DriveKind | string;
+  size?: number;
+  thumb?: boolean;
+  id?: string;
+  bytes?: number;
+  trashedAt?: string | null;
+}) {
   const c = useKitColors();
+  const able = !!thumb && canThumb({ id, kind, size: bytes, trashedAt });
+  const [uri, setUri] = React.useState<string | null>(() => (able && id ? cachedThumb(id) ?? null : null));
+  const [broken, setBroken] = React.useState(false);
+  React.useEffect(() => {
+    setBroken(false);
+    if (!able || !id) { setUri(null); return; }
+    let live = true;
+    void thumbFor(id, kind).then((u) => { if (live) setUri(u); });
+    return () => { live = false; };
+  }, [able, id, kind]);
+  const show = able && !!uri && !broken;
   return (
     <View style={[styles.badge, { width: size, height: size, backgroundColor: c.chipBg, borderColor: c.hairline }]}>
-      <Text style={[styles.badgeText, { color: BADGE_TONE[kind] || BADGE_TONE.other }]} numberOfLines={1}>{fileBadge(name)}</Text>
+      {show ? (
+        <>
+          <Image
+            source={{ uri: uri!, cacheKey: `drive-thumb-${id}` }}
+            recyclingKey={id}
+            cachePolicy="memory-disk"
+            contentFit="cover"
+            onError={() => setBroken(true)}
+            style={StyleSheet.absoluteFill}
+            accessibilityIgnoresInvertColors
+          />
+          {kind === "video" ? (
+            <View style={styles.badgePlay} pointerEvents="none">
+              <Icon name="Play" size={Math.round(size * 0.36)} color="#FFFFFF" fill="#FFFFFF" />
+            </View>
+          ) : null}
+        </>
+      ) : (
+        <Text style={[styles.badgeText, { color: BADGE_TONE[kind] || BADGE_TONE.other }]} numberOfLines={1}>{fileBadge(name)}</Text>
+      )}
     </View>
   );
 }
@@ -117,7 +162,8 @@ const styles = StyleSheet.create({
   sheet: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24 },
   sheetTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "600" },
   sheetSubtitle: { color: "#A1A1AA", fontSize: 13, lineHeight: 18, marginTop: 4 },
-  badge: { borderRadius: 8, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  badge: { borderRadius: 8, borderWidth: 1, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  badgePlay: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.18)" },
   badgeText: { fontSize: 10, fontWeight: "700", letterSpacing: 0.4 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingVertical: 8 },
   rowIcon: { width: 40, height: 40, borderRadius: 10, alignItems: "center", justifyContent: "center" },

@@ -31,7 +31,7 @@ function DirectCallScreen() {
 }
 
 export default function CallModalsHost() {
-  const { currentCall, callSummary, isCallActive, isReconnecting } = useCall();
+  const { currentCall, isIncoming, callSummary, isCallActive, isReconnecting } = useCall();
   const { t } = useTranslation();
   // Announce once across stage changes, without reading the ticking clock.
   const wasReconnecting = useRef(false);
@@ -49,9 +49,13 @@ export default function CallModalsHost() {
   }
   // Subtitles live as long as the call, minimised or not.
   const Captions = require('./CallCaptions').CallCaptionEngine;
-  if (currentCall.group_id) {
-    const Group = require('./GroupCallModal').default;
-    return <><Captions /><Group /></>;
-  }
-  return <><Captions /><DirectCallScreen /></>;
+  const Screen = currentCall.group_id ? require('./GroupCallModal').default : DirectCallScreen;
+  if (!isIncoming) return <><Captions /><Screen /></>;
+  const { IncomingCallPreview } = require('./CallMiniPlayer') as typeof import('./CallMiniPlayer');
+  return (
+    <>
+      <Captions />
+      <IncomingCallPreview key={currentCall.id}><Screen /></IncomingCallPreview>
+    </>
+  );
 }

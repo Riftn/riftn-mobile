@@ -17,7 +17,7 @@
  * @module libs/public-chat-alerts
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 import { storage } from './storage';
 
@@ -100,24 +100,29 @@ export function setPublicChatAlertsPerHour(value: number) {
   emit();
 }
 
-/**
- * Whether the reader is looking at public chat in the foreground right now.
- *
- * LiveChatScreen owns this — it is the only surface that knows. The alert
- * engine reads it to decide whether to hold a socket at all: with the room on
- * screen there is nothing to announce, and a second connection to the same
- * room would be pure waste.
- */
-let publicChatOpen = false;
+// The call sheet can cover a focused chat page. Both pause alerts, but
+// only the foreground surface may mark visible reactions as seen.
+const readers = new Map<symbol, 'call' | 'page'>();
 
-export function setPublicChatOpen(open: boolean) {
-  if (publicChatOpen === open) return;
-  publicChatOpen = open;
+export function setPublicChatOpen(open: boolean, reader: symbol, inCall = false) {
+  if (open) readers.set(reader, inCall ? 'call' : 'page');
+  else if (!readers.delete(reader)) return;
   emit();
 }
 
 export function isPublicChatOpen(): boolean {
-  return publicChatOpen;
+  return readers.size > 0;
+}
+
+function subscribe(listener: Listener) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+export function usePublicChatReader(reader: symbol) {
+  return useSyncExternalStore(subscribe, () =>
+    readers.has(reader) && (readers.get(reader) === 'call' || !Array.from(readers.values()).includes('call')),
+  );
 }
 
 function useAlertsStore<T>(read: () => T): T {

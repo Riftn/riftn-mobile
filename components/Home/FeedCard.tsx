@@ -79,7 +79,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import ComicDeck from "./ComicDeck";
 import { useMetaGrey } from "../../theme/metaGrey";
 import { PostLicensePill } from "./PostLicensePill";
-import { MINIMAL_HAIRLINE } from "../../theme/colors";
+import { LIGHT_PAGE_FILL, MINIMAL_HAIRLINE } from "../../theme/colors";
 import ArticleCover from "../article/ArticleCover";
 import ArticleReaderBody from "../article/ArticleReaderBody";
 import { articleAccess, articleRestrictions, articleTranslation, openArticleTranslation, takeArticleTranslation } from "../../libs/article-translation";
@@ -3232,6 +3232,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   }
 
   if (cinematicFeed) {
+    const lightRow = isLight && videoHeaderBelow;
     const embeds = (matureGate.isGated || contentWarning.hidden) ? null : (
       <>
         {(item as any).isQuotePost && (
@@ -3348,13 +3349,15 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               pointerEvents="box-none"
               style={[
                 styles.cinematicChrome,
-                chipAtBottom
+                !lightRow && (chipAtBottom
                   ? [styles.cinematicBottom, mediaBarUp && styles.cinematicBottomLifted]
-                  : styles.cinematicTop,
+                  : styles.cinematicTop),
+                lightRow && { backgroundColor: LIGHT_PAGE_FILL },
                 videoHeaderBelow && { position: "relative", left: 0, right: 0, bottom: 0, alignItems: "center", paddingHorizontal: CINEMATIC_TEXT_INSET, paddingTop: 10 },
               ]}
             >
               <CinematicAuthorChip
+                lightRow={lightRow}
                 avatarUrl={avatar}
                 displayName={displayName}
                 username={username}
@@ -3364,12 +3367,13 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                 onPress={handleUserPress}
               />
               <View pointerEvents="box-none" style={videoHeaderBelow || chipAtBottom ? styles.cinematicBareButtons : styles.cinematicButtons}>
-                {isHidden && <CinematicIconButton icon="EyeOff" label={t("settings.hiddenOption")} bare={videoHeaderBelow || chipAtBottom} />}
+                {isHidden && <CinematicIconButton lightRow={lightRow} icon="EyeOff" label={t("settings.hiddenOption")} bare={videoHeaderBelow || chipAtBottom} />}
                 {isOwnerPost && isSignedIn && tokenId != null && (videoHeaderBelow || (contentType !== "video" && contentType !== "short")) && (
-                  <CinematicIconButton icon="Zap" label={t("feedCard.boostPost")} onPress={handleBoostPress} bare={videoHeaderBelow || chipAtBottom} />
+                  <CinematicIconButton lightRow={lightRow} icon="Zap" label={t("feedCard.boostPost")} onPress={handleBoostPress} bare={videoHeaderBelow || chipAtBottom} />
                 )}
                 {mediaTools && mediaTools.length > 0 && (
                   <CinematicIconButton
+                    lightRow={lightRow}
                     icon="Plus"
                     label={t("settings.title")}
                     active={toolsOpen}
@@ -3378,7 +3382,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                   />
                 )}
                 {videoHeaderBelow && (
-                  <CinematicIconButton icon="EllipsisVertical" label={t("player.moreOptions")} onPress={handleOpenOptions} bare alignEnd />
+                  <CinematicIconButton lightRow={lightRow} icon="EllipsisVertical" label={t("player.moreOptions")} onPress={handleOpenOptions} bare alignEnd />
                 )}
               </View>
             </View>
