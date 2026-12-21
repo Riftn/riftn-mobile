@@ -2953,7 +2953,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
           </View>
         ) : !noVideo && backdropSource ? (
           <View style={StyleSheet.absoluteFill} pointerEvents="none">
-            <BlurSafeImage source={backdropSource} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={30} transition={0} />
+            <BlurSafeImage source={backdropSource} autoplay={false} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={30} transition={0} />
             <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.35)" }]} />
           </View>
         ) : null}
@@ -2968,7 +2968,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
           // new one decoded, which read as an extra step in opening a Short.
           directSurface ? null : (
             <Reanimated.View style={pictureKnown ? videoBoxStyle : StyleSheet.absoluteFill} pointerEvents="none">
-              <Image source={thumbnail} style={StyleSheet.absoluteFill} contentFit={pictureKnown ? "cover" : "contain"} transition={0} pointerEvents="none" />
+              <Image source={thumbnail} autoplay={false} style={StyleSheet.absoluteFill} contentFit={pictureKnown ? "cover" : "contain"} transition={0} pointerEvents="none" />
             </Reanimated.View>
           )
         ) : pictureKnown && backdropSource ? null : (
@@ -2996,7 +2996,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
             poster has to sit on top until the first frame is up. */}
         {directSurface && !noVideo && thumbnail && !firstFrameRendered ? (
           <Reanimated.View style={pictureKnown ? videoBoxStyle : StyleSheet.absoluteFill} pointerEvents="none">
-            <Image source={thumbnail} style={StyleSheet.absoluteFill} contentFit={pictureKnown ? "cover" : "contain"} transition={0} pointerEvents="none" />
+            <Image source={thumbnail} autoplay={false} style={StyleSheet.absoluteFill} contentFit={pictureKnown ? "cover" : "contain"} transition={0} pointerEvents="none" />
           </Reanimated.View>
         ) : null}
         </Reanimated.View>
@@ -3013,7 +3013,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
             onOpenPost={openPostPage}
           />
         )}
-        {photoMedia && <ShortsPhotoPager images={photoMedia.imageUrls} galleryKey={String(tokenId)} width={SCREEN_WIDTH} pagerGesture={pagerGesture} counterTop={topChromeBand + 4} />}
+        {photoMedia && <ShortsPhotoPager images={photoMedia.imageUrls} active={isActive} galleryKey={String(tokenId)} width={SCREEN_WIDTH} pagerGesture={pagerGesture} counterTop={topChromeBand + 4} />}
         {showLockCard && (
           <ReelLockCard
             subscribers={subLocked}
@@ -4782,7 +4782,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           this the gap showed as a black screen between the open animation
           and the picture. */}
       {(!hasMeasuredViewport || (openCover && !hasPaged.current)) && initialThumbnail && initialItems[initialIndex] && initialItems[initialIndex].contentRating !== "mature" ? <Image
-        source={{ uri: initialThumbnail }} style={StyleSheet.absoluteFill}
+        source={{ uri: initialThumbnail }} autoplay={false} style={StyleSheet.absoluteFill}
         contentFit="contain" transition={0} pointerEvents="none"
       /> : null}
 
