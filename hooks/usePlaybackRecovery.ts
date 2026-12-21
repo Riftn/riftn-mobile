@@ -1,3 +1,4 @@
+import { useShortFrameWatch } from './useShortFrameWatch';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import type { VideoPlayer } from 'expo-video';
@@ -195,6 +196,18 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
       });
     },
   }), [player, source, live, completion]);
+  // The HLS clock follows audio even when the decoder stops delivering video.
+  // Use the optional iPhone sampler only after playback starts. Wait for its
+  // six missed samples before spending a live retry.
+  useShortFrameWatch(player, live && !!source && !options.livePaused && phase === 'playing', {
+    wanted: () => recovery.wanted && recovery.phase === 'playing' && !recovery.replacing &&
+      !latest.current.livePaused && latest.current.allowed(),
+    onFreeze: (repeated) => {
+      if (!repeated) return;
+      noteLiveStall(source);
+      recovery.fail('video-stalled');
+    },
+  });
   useEffect(() => {
     setPhase('idle');
     // Reads on a player released between closing and reopening a viewer throw;

@@ -86,6 +86,7 @@ export interface WebRTCPublisherProps {
    * appended after the look on the same capture track.
    */
   studio?: StudioChain & { compositing?: boolean };
+  onPreviewReady?: (ready: boolean) => void;
   onConnected?: () => void;
   onError?: (e: any) => void;
   onStats?: (s: PublishStats) => void;
@@ -117,8 +118,11 @@ export interface WebRTCPublisherProps {
 }
 
 // Utility: request runtime permissions via centralized helper
-async function ensureCapturePermissions(): Promise<boolean> {
-  const kinds: PermissionKind[] = ["camera", "microphone"];
+async function ensureCapturePermissions(video: boolean, audio: boolean): Promise<boolean> {
+  const kinds: PermissionKind[] = [];
+  if (video) kinds.push("camera");
+  if (audio) kinds.push("microphone");
+  if (!kinds.length) return false;
   let granted = false;
   await runWithPermissions(kinds, async () => {
     granted = true;
@@ -197,6 +201,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
   cameraOff,
   videoLook = "none",
   studio,
+  onPreviewReady,
   onConnected,
   onError,
   onStats,
@@ -299,6 +304,8 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
   const [reconnecting, setReconnecting] = useState(false);
   const acquiringRef = useRef(false);
   // Read from the AppState listener, which is registered once for the mount.
+  const micMutedRef = useRef(micMuted);
+  micMutedRef.current = micMuted;
   const cameraOffRef = useRef(cameraOff);
   cameraOffRef.current = cameraOff;
   const facingRef = useRef(facing);
@@ -362,7 +369,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
   // switches it to playback only, which silences the mic and lets iOS suspend
   // the app once a screen share takes the creator out of it.
   useEffect(() => {
-    if (!localReady) return;
+    if (!localReady || !streamRef.current?.getAudioTracks().length) return;
     return holdLiveAudioSession();
   }, [localReady]);
 
@@ -390,7 +397,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
         if (!screen || screen.readyState !== "live") return stop();
         screenTrackRef.current = screen;
         screen.addEventListener("ended", stop);
-        const mic = await mediaDevices.getUserMedia({ audio: true, video: false }).catch(() => null);
+        const mic = micMutedRef.current ? null : await mediaDevices.getUserMedia({ audio: true, video: false }).catch(() => null);
         if (cancelled || screen.readyState !== "live") {
           mic?.getTracks().forEach((track: any) => track.stop());
           return stop();
@@ -417,6 +424,11 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
     }
   }, [gameOnly, localReady]);
 
+  useEffect(() => {
+    onPreviewReady?.(localReady);
+    return () => onPreviewReady?.(false);
+  }, [localReady, onPreviewReady]);
+
   // Preview acquisition (single capture)
   useEffect(() => {
     let cancelled = false;
@@ -425,7 +437,8 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
       if (acquiringRef.current) { dbg('acquire() skipped: already acquiring'); return; }
       acquiringRef.current = true;
       dbg('acquire() start', { facing, micMuted, cameraOff, Platform: Platform.OS });
-      const granted = await ensureCapturePermissions();
+      const granted = await ensureCapturePermissions(!cameraOff, !micMuted).catch(() => false);
+      if (cancelled) return;
       if (!granted) {
         const err = new Error(_translateCopy("copy.e00f9d796d44", { defaultValue: "Camera/Microphone permission denied" }));
         dbe('permission denied');
@@ -445,37 +458,32 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
       }
       try {
         const constraints = {
-          video: cameraVideo(facing),
-          audio: true,
+          video: cameraOff ? false : cameraVideo(facing),
+          audio: !micMuted,
         };
         dbg('getUserMedia() try', constraints);
         let ms: any;
         try {
           ms = await mediaDevices.getUserMedia(constraints);
-        } catch {
-          dbg('getUserMedia() fallback {video:true,audio:true}');
-          ms = await mediaDevices.getUserMedia({ video: true, audio: true });
+        } catch (error) {
+          if (cancelled || cameraOff || (error as Error)?.name === "NotAllowedError") throw error;
+          ms = await mediaDevices.getUserMedia({ video: true, audio: !micMuted });
         }
-        if (cancelled) return;
+        if (cancelled) {
+          ms.getTracks().forEach((track: any) => track.stop());
+          return;
+        }
         streamRef.current = ms;
         const v = ms.getVideoTracks?.()[0];
         const a = ms.getAudioTracks?.()[0];
         // Assume we acquired with the requested facing
         currentFacingRef.current = facing;
-        // Important for Android: allow camera session to fully configure before muting/pausing
-        // We'll apply cameraOff/micMuted in dedicated effects once preview is ready
-        if (v) {
-          try {
-            v.enabled = true;
-            dbg('video track acquired', { id: (v as any)?.id, label: (v as any)?.label });
-          } catch {}
-        }
-        if (a) {
-          // Do not apply micMuted here; apply it in effect so late acquisition doesn't override state
-          try {
-            a.enabled = true;
-            dbg('audio track acquired', { id: (a as any)?.id, label: (a as any)?.label });
-          } catch {}
+        if (v) v.enabled = !cameraOffRef.current;
+        if (a) a.enabled = !micMutedRef.current;
+        // An audio-only preview has no picture to attach to RTCView.
+        if (!v && a) {
+          setLocalReady(true);
+          return;
         }
         const url = computeStreamURL(ms);
         if (url) {
@@ -487,6 +495,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
           dbg('preview URL not available yet');
         }
       } catch (e) {
+        if (cancelled) return;
         dbe('acquire() failed', e);
         onErrorRef.current?.(e);
       }
@@ -747,18 +756,17 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
         const aTrack = streamRef.current.getAudioTracks?.()[0];
         if (vTrack) {
           currentVideoTrackRef.current = vTrack;
+          vTrack.enabled = !cameraOffRef.current;
           const vTrans = pc.addTransceiver(vTrack, { direction: "sendonly" });
           videoSenderRef.current = vTrans.sender;
-          // Ensure sender track respects current cameraOff
-          try { vTrack.enabled = !cameraOff; } catch {}
           // Initialize current facing to match prop when starting
           currentFacingRef.current = facing;
           dbg('video sender added', { cameraOff, facing });
         }
         if (aTrack) {
+          aTrack.enabled = !micMutedRef.current;
           const aTrans = pc.addTransceiver(aTrack, { direction: "sendonly" });
           audioSenderRef.current = aTrans.sender;
-          aTrack.enabled = !micMuted;
           dbg('audio sender added', { micMuted });
         }
 
@@ -1098,7 +1106,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
     if (!localReady) return;
     if (gameOnly) return;
     // Do nothing if we already are on the requested facing
-    if (currentFacingRef.current === facing) return;
+    if (cameraOffRef.current || currentFacingRef.current === facing) return;
     // The sender carries the screen; the camera is re-acquired facing the
     // right way when the share stops.
     if (screenTrackRef.current) return;
@@ -1137,7 +1145,10 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
           video: cameraVideo(facing),
         });
         dbg('replaceTrack(): acquired new stream for facing', { facing });
-        if (cancelled) return;
+        if (cancelled || cameraOffRef.current) {
+          s.getTracks().forEach((track: any) => track.stop());
+          return;
+        }
         const newTrack = s.getVideoTracks?.()[0];
         if (!newTrack) return;
         const local: any = streamRef.current;
@@ -1222,7 +1233,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
     let cancelled = false;
     const reacquireCamera = async () => {
       const local: any = streamRef.current;
-      if (!local || replacingTrackRef.current) return;
+      if (cameraOffRef.current || !local || replacingTrackRef.current) return;
       // Sharing the screen sends the app to the background on purpose; the
       // camera comes back when the share stops, not on every return.
       if (screenTrackRef.current || extShareRef.current || shareStartingRef.current) return;

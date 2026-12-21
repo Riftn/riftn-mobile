@@ -2,7 +2,7 @@ import { acceptedFollowRows } from '../../libs/accepted-follow-requests';
 import { createInstance } from 'i18next';
 import en from '../../i18n/locales/en.json';
 import tr from '../../i18n/locales/tr.json';
-import { localizedNotificationContent } from '../../libs/notification-content';
+import { localizedNotificationContent, notificationCelebration } from '../../libs/notification-content';
 
 describe('notification content', () => {
   const translate = (language: string) => {
@@ -27,6 +27,16 @@ describe('notification content', () => {
     expect(acceptedFollowRows([row, server], accepted)).toEqual([server]);
   });
 
+  it('removes only template decorations and keeps user emoji and literal replacement text', () => {
+    const t = translate('en');
+    const title = '🎉 $& {{tier}} 🎉';
+    expect(notificationCelebration(t, 'notifications.custom.featureShipped', { title }))
+      .toBe(`Your request “${title}” shipped`);
+    expect(notificationCelebration(t, 'notifications.postMilestone')).toBe('Your post reached a new milestone!');
+    expect(localizedNotificationContent({ type: 'badge_tier_up', metadata: { tier: 'Whale 🎉' } }, t))
+      .toBe("Congrats! You're now a Whale 🎉");
+  });
+
   it('renders Turkish event wording without altering the actor name', () => {
     const value = localizedNotificationContent({ type: 'like', actorUsername: 'Araf', content: 'Araf liked your post' }, translate('tr'));
     expect(value).toContain('Araf');
@@ -35,7 +45,7 @@ describe('notification content', () => {
   });
   it('joins a grouped like as "name and N others" (Requests debc4c69)', () => {
     expect(localizedNotificationContent({ type: 'like', actor: { displayName: 'main character' } as any, aggregatedCount: 3, latestActorNames: ['fixit', 'hiphopkwame', 'mrmc'] }, translate('en')))
-      .toBe('main character and 2 others reacted to your post');
+      .toBe('main character and 2 others reacted');
   });
   it('preserves comment previews and payment amounts', () => {
     expect(localizedNotificationContent({ type: 'comment_like', actorUsername: 'Araf', commentPreview: 'hello' }, translate('en'))).toContain('"hello"');
@@ -98,7 +108,7 @@ describe('notification content', () => {
   });
   it('does not invent other actors for repeated reactions by one person', () => {
     const value = localizedNotificationContent({ type: 'like', actorUsername: 'Araf', aggregatedCount: 4, latestActorNames: ['Araf'] }, translate('en'));
-    expect(value).toContain('4');
+    expect(value).toBe('Araf reacted to 4 posts');
     expect(value).not.toContain('others');
   });
   it('leaves custom content to its existing renderer', () => {

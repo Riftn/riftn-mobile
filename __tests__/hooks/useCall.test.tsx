@@ -57,7 +57,8 @@ function deferred<T>() { let resolve!: (value: T) => void; const promise = new P
 let handler: {
   onAudioRoutingChanged: (route: number) => void;
   onUserJoined: (...args: unknown[]) => void;
-  onUserOffline: () => void;
+  onUserOffline: (...args: unknown[]) => void;
+  onConnectionStateChanged: (connection: object, state: number) => void;
   onLocalVideoStateChanged: (source: number, state: number) => void;
   onFirstLocalVideoFrame: (source: number) => void;
 };
@@ -485,4 +486,21 @@ it('still treats a remote end before acceptance as a decline', async () => {
   await advance(1500);
   expect(result.current.currentCall).toBeNull();
   expect(result.current.callSummary?.outcome).toBe('declined');
+});
+
+it('waits for both sides to recover before clearing a call interruption', async () => {
+  const { result } = renderHook(() => useCall());
+  await act(async () => { await result.current.startCall('bob'); });
+  act(() => { handler.onUserJoined({}, 42); });
+  const startedAt = result.current.callStartedAt;
+  act(() => { handler.onUserOffline({}, 42, 1); });
+  expect(result.current.isReconnecting).toBe(true);
+  act(() => { handler.onConnectionStateChanged({}, 3); });
+  expect(result.current.isReconnecting).toBe(true);
+  act(() => { handler.onConnectionStateChanged({}, 4); });
+  act(() => { handler.onUserJoined({}, 42); });
+  expect(result.current.isReconnecting).toBe(true);
+  act(() => { handler.onConnectionStateChanged({}, 3); });
+  expect(result.current.isReconnecting).toBe(false);
+  expect(result.current.callStartedAt).toBe(startedAt);
 });

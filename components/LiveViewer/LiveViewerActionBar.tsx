@@ -13,8 +13,7 @@ import { useDraftState } from '../../hooks/useDraftState';
  * controls ate a third of the picture, and the reactions were the only place
  * in the app where an emoji was a button.
  *
- * The five reactions now live behind the one smile circle and open as a strip
- * above the bar, which is where a viewer's thumb already is.
+ * Hold the heart to open the reaction picker above the bar.
  *
  * Chrome comes from components/common/ViewerChrome: zinc-900 fills, white
  * icons, no hue. The like fills white when it is on, exactly as the shorts
@@ -51,6 +50,7 @@ import { haptic } from "../../libs/haptics";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { HeartIcon } from "../ui/HeartIcon";
+import { LIVE_REACTION_OPTIONS } from "../../libs/live-reaction-picker";
 import type { ReactionType } from "../LiveProducer/ReactionOverlay";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import { useComposerKeyboard } from "../../hooks/useComposerKeyboard";
@@ -64,13 +64,6 @@ import {
   EDGE,
   TEXT_SHADOW,
 } from "../common/ViewerChrome";
-
-const REACTION_OPTIONS: { type: ReactionType; emoji: string }[] = [
-  { type: "HEART", emoji: "❤️" },
-  { type: "CELEBRATE", emoji: "🎉" },
-  { type: "LAUGH", emoji: "😂" },
-  { type: "SUPPORT", emoji: "✊" },
-];
 
 const CHAT_MAX_LENGTH = 500;
 
@@ -351,7 +344,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
       {reactionsOpen && isLive ? (
         <Pressable style={styles.reactionStrip} onPress={closeReactions}>
           <ChromeFill glass />
-          {REACTION_OPTIONS.map((opt) => (
+          {LIVE_REACTION_OPTIONS.map((opt) => (
             <Pressable
               key={opt.type}
               onPress={() => handleReact(opt.type)}
@@ -709,7 +702,10 @@ const styles = StyleSheet.create({
     alignSelf: "flex-end",
     flexDirection: "row",
     alignItems: "center",
-    height: BAR_SIZE,
+    flexWrap: "wrap",
+    justifyContent: "center",
+    width: 6 * BAR_SIZE + 10, // six cells plus padding and border
+    maxWidth: "95%",
     borderWidth: 1,
     borderColor: CHROME_HAIRLINE,
     borderRadius: BAR_SIZE / 2,
@@ -733,7 +729,7 @@ const styles = StyleSheet.create({
   },
   unlikeText: { color: "#fff", fontSize: 12, fontWeight: "700", ...TEXT_SHADOW },
   reactionCell: {
-    width: 38,
+    width: BAR_SIZE,
     height: BAR_SIZE,
     alignItems: "center",
     justifyContent: "center",

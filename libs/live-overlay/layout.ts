@@ -56,3 +56,25 @@ export function drawOrder(widgets: OverlayWidget[]): OverlayWidget[] {
     .sort((a, b) => (a.widget.z ?? 0) - (b.widget.z ?? 0) || a.index - b.index)
     .map(({ widget }) => widget);
 }
+
+/** Store only the usual frame fractions so manual sizing and existing layouts still work. */
+export function tipGoalSizes(widget: OverlayWidget | null, portrait: boolean) {
+  if (!widget || widget.kind !== "goal_bar" || widget.settings?.metric === "followers") return [];
+
+  const rect = rectFor(widget, portrait);
+  // Text and track scale with height. Leave room for the title and both amounts.
+  const dimensions = portrait
+    ? [[0.76, 0.075], [0.84, 0.09], [0.92, 0.105], [1, 0.12]]
+    : [[0.6, 0.2], [0.72, 0.24], [0.84, 0.28], [0.96, 0.32]];
+
+  return dimensions.map(([w, h], index) => ({
+    label: ["S", "M", "L", "XL"][index],
+    selected: rect.w === w && rect.h === h,
+    rect: {
+      w,
+      h,
+      x: Math.max(0, Math.min(1 - w, rect.x + (rect.w - w) / 2)),
+      y: Math.max(0, Math.min(1 - h, rect.y + (rect.h - h) / 2)),
+    },
+  }));
+}

@@ -1,24 +1,12 @@
 import { isVerticalFeedLive, toLiveSlide } from "./live-shorts";
-import { isStreamLive, sortLiveThenReplays } from "./live-status";
+import { sortLiveThenReplays } from "./live-status";
 import type { LiveStreamEntity } from "../services/live.service";
 
 /** Public room destinations in the same order as the Live list. The next
  * player loads its own playback URL, access decision and chat membership. */
-/** An ended broadcast whose saved replay is ready to play. */
-function isReadyReplay(row: any): boolean {
-  if (isStreamLive(row)) return false;
-  const recording = row?.recording;
-  return recording?.status === "ready" && typeof recording.url === "string" && /^https:\/\//.test(recording.url);
-}
-
-/**
- * `withReplays`: after the rooms on air come the latest saved replays. Most of
- * the time one person is live, so a viewer that only paged between rooms on
- * air had nothing to swipe to and the swipe looked broken.
- */
-export function swipeRooms(rows: LiveStreamEntity[], blocked: (address?: string) => boolean, { withReplays = false } = {}) {
+export function swipeRooms(rows: LiveStreamEntity[], blocked: (address?: string) => boolean) {
   const seen = new Set<string>();
-  const rooms: { streamId: string; tokenId?: number; isLive: boolean; poster?: string }[] = [];
+  const rooms: { streamId: string; tokenId?: number; isLive: true; poster?: string }[] = [];
   for (const row of sortLiveThenReplays(rows.filter(Boolean))) {
     const id = row?._id ?? row?.streamId;
     if (typeof id !== "string" || !/^[a-f0-9]{24}$/i.test(id) || seen.has(id)) continue;
@@ -33,9 +21,7 @@ export function swipeRooms(rows: LiveStreamEntity[], blocked: (address?: string)
       }
     }
     if (info != null && (typeof info !== "object" || Array.isArray(info))) continue;
-    const replay = withReplays && isReadyReplay(row);
-    if ((!replay && !isVerticalFeedLive({ ...row, streamInfo: info })) ||
-        (replay && row.contentRating && row.contentRating !== "safe") ||
+    if (!isVerticalFeedLive({ ...row, streamInfo: info }) ||
         row.isPPV || row.isLockContent || row.plansDetails?.length ||
         row.isPrivate || row.isUnlisted || (row.visibility && row.visibility !== "public") ||
         info?.isPPV || info?.isLocked || info?.plans?.length || info?.plansDetails?.length ||
@@ -48,7 +34,7 @@ export function swipeRooms(rows: LiveStreamEntity[], blocked: (address?: string)
     } catch {
       poster = undefined;
     }
-    rooms.push({ streamId: id, tokenId: row.tokenId, isLive: !replay, ...(poster ? { poster } : {}) });
+    rooms.push({ streamId: id, tokenId: row.tokenId, isLive: true, ...(poster ? { poster } : {}) });
   }
   return rooms;
 }
