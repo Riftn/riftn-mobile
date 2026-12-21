@@ -40,6 +40,7 @@ import { groupedSelection } from "../../libs/editor/designGroups";
 import { getDesignGuides } from "../../libs/editor/designGuides";
 import { isAnimated, keyTimes, resolveClipAt } from "../../libs/editor/keyframes";
 import { RecDot } from "./MotionPanel";
+import { outroBadgeUrl } from "../../libs/editor/outroBadge";
 import { getMedia, mediaDataUrl, openVideoExport, readMediaChunk } from "../../libs/editor/storage";
 import { validVideoMatte, validVideoMattePageOutput, videoMatteMediaIds, type VideoMattePage, type VideoMattePageSink, type VideoMatteResult, type VideoMatteProgress } from "../../libs/editor/videoMatte";
 import type { AudioToolMode } from "../../libs/editor/audioTools";
@@ -855,7 +856,11 @@ const EditorCanvas = forwardRef<EditorCanvasHandle, Props>(function EditorCanvas
           title,
           out: null,
         });
-        post({ type: "exportVideo", reqId, width, height, bitrate, username, avatarUrl, format, range, snapshot, replaceEnding });
+        void outroBadgeUrl(username).then((badgeUrl) => {
+          // Cancelled or timed out while the badge was looked up.
+          if (!videoReqs.current.has(reqId)) return;
+          post({ type: "exportVideo", reqId, width, height, bitrate, username, avatarUrl, badgeUrl, format, range, snapshot, replaceEnding });
+        });
       }),
     reverseVideo: ({ mediaId, start, end, title }, onProgress) =>
       new Promise((resolve, reject) => {
