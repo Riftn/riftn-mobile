@@ -33,8 +33,8 @@ import { CallRoomChat } from "./CallRoomChat";
  * one solid control; the call carries on for whoever is still in it.
  *
  * Chat (top left, beside minimise) slides the group's own chat up over the
- * lower part of the call; for Public Chat it opens Public Chat with the call
- * minimised. A screen shared from a computer takes the stage, and everyone
+ * lower part of the call. Public voice calls still minimise to open Chat.
+ * A screen shared from a computer takes the stage, and everyone
  * moves to the strip under it.
  */
 const GroupCallModal: React.FC = () => {
@@ -48,7 +48,8 @@ const GroupCallModal: React.FC = () => {
     groupScreen, groupScreenCanvas, groupScreenEpoch,
   } = useCall();
   const navigation = useNavigation<any>();
-  const [chatOpen, setChatOpen] = React.useState(false);
+  const [chatCallId, setChatCallId] = React.useState<string | null>(null);
+  const closeChat = () => setChatCallId(null);
   const [modTarget, setModTarget] = React.useState<number | null>(null);
   // Stable, so the grid's tiles can skip a render when nothing about them changed.
   const openModeration = React.useCallback((participant: GroupParticipant) => setModTarget(participant.uid), []);
@@ -126,18 +127,19 @@ const GroupCallModal: React.FC = () => {
   };
   const layoutLabel = hall ? t("calls.gridView", { defaultValue: "Grid" }) : t("calls.townHall", { defaultValue: "Town hall" });
   const groupId = currentCall.group_id;
-  // Public Chat is a page of its own: open it with the call minimised, like a 1:1 call's chat button.
+  const publicVoiceCall = groupId === PUBLIC_CHAT_CALL_ID && !isVideo;
+  const chatOpen = chatCallId === currentCall.id;
   const openChat = () => {
-    if (groupId === PUBLIC_CHAT_CALL_ID) {
+    if (publicVoiceCall) {
       setMinimized(true);
       navigation.navigate(ScreenNames.LiveChat);
       return;
     }
-    setChatOpen(open => !open);
+    setChatCallId(chatOpen ? null : currentCall.id);
   };
 
   return (
-    <CallStage peer={stagePeer} onRequestClose={chatOpen ? () => setChatOpen(false) : minimize} onCorner={minimize}>
+    <CallStage peer={stagePeer} onRequestClose={chatOpen ? closeChat : minimize} onCorner={minimize}>
       <View style={[styles.top, { paddingTop: insets.top + 18, paddingHorizontal: 116 }]} pointerEvents="none">
         <View style={styles.chip}>
           <Text style={styles.chipName} numberOfLines={1}>{groupName}</Text>
@@ -200,8 +202,8 @@ const GroupCallModal: React.FC = () => {
           <CallControl icon="PhoneOff" label={t("calls.leave", { defaultValue: "Leave" })} onPress={endCall} primary compact={isVideo} />
         </CallDock>
       </CallFoot>
-      {groupId && groupId !== PUBLIC_CHAT_CALL_ID ? (
-        <CallRoomChat open={chatOpen} groupId={groupId} groupName={groupName} onClose={() => setChatOpen(false)} />
+      {!publicVoiceCall ? (
+        <CallRoomChat key={currentCall.id} open={chatOpen} groupId={groupId} groupName={groupName} onClose={closeChat} />
       ) : null}
       {modPerson ? (
         <CallModSheet

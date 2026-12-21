@@ -8,7 +8,7 @@ import { chatListWindow } from "../libs/chatListWindow";
 import LiveChatSearch, { LiveChatSearchPill, chatSearchPerson, rememberChatSearch, useChatSearch, type ChatSearchPerson } from "../components/LiveChat/LiveChatSearch";
 import { copyChatMessageLink, useLinkedMessage } from "../libs/chatMessageLink";
 import { useDraftState } from "../hooks/useDraftState";
-import { FlatList } from "react-native-gesture-handler";
+import { FlatList, GestureHandlerRootView } from "react-native-gesture-handler";
 import SwipeToReply from "../components/Chat/SwipeToReply";
 import { MessageMenuHost, useMessageMenu } from "../components/Chat/MessageMenuHost";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -87,7 +87,7 @@ import type { AppStackParamList } from "../navigation/types";
 import { ShareLinks } from "../navigation/linking.config";
 import { getNFT } from "../services/nft.service";
 import { videoNeedsAccess } from "../libs/video-access";
-import { setPublicChatOpen } from "../libs/public-chat-alerts";
+import { setPublicChatOpen, usePublicChatReader } from "../libs/public-chat-alerts";
 import { hideLineForMe, useHiddenLines } from "../libs/public-chat-hidden";
 import DeleteMessageSheet, { resolveDelete, type DeleteRequest } from "../components/DM/DeleteMessageSheet";
 import { publicChatUnread } from "../hooks/usePublicChatUnread";
@@ -163,11 +163,15 @@ const buildListItems = (
   return items.reverse();
 };
 
-const LiveChatScreen: React.FC = () => {
+type ChatViewProps =
+  | { inCall: true; params?: never }
+  | { inCall?: false; params?: AppStackParamList[ScreenNames.LiveChat] };
+
+function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
   const { t, i18n } = useTranslation();
   const user = useUser();
   const account = user?.walletAddress || user?.address || "";
-  const whale = useWhaleChat(account);
+  const whale = useWhaleChat(inCall ? "" : account);
   const whalesOn = whale.tab === "whales";
   const [whalesSeen, setWhalesSeen] = useState(false);
   useEffect(() => { if (whalesOn) setWhalesSeen(true); }, [whalesOn]);
@@ -186,16 +190,15 @@ const LiveChatScreen: React.FC = () => {
   }, [whale]);
   const { showUserProfile } = useUserProfileSheet();
   const navigation = useNavigation<any>();
-  const route = useRoute<RouteProp<AppStackParamList, ScreenNames.LiveChat>>();
-  const sharedTokenId = route.params?.sharedLiveTokenId;
-  const roomId = route.params?.roomId || 'global';
+  const sharedTokenId = params?.sharedLiveTokenId;
+  const roomId = params?.roomId || 'global';
   const pendingShareId = account && typeof sharedTokenId === "string" && /^[1-9]\d*$/.test(sharedTokenId)
     ? sharedTokenId : undefined;
   const [confirmedShare, setConfirmedShare] = useState<{ tokenId: string; account: string } | null>(null);
   // "Send in a message" -> Public chat: the share sheet hands over the link
   // (caption above it). It lands typed in the composer, not sent, so nothing
   // goes out to the whole room without one more look.
-  const sharedTextParam = route.params?.sharedText;
+  const sharedTextParam = params?.sharedText;
   const sharedText = account && typeof sharedTextParam === "string" && sharedTextParam.trim()
     ? sharedTextParam.trim().slice(0, 500) : undefined;
   const sharedLiveUrl = confirmedShare && pendingShareId === confirmedShare.tokenId && confirmedShare.account === account
@@ -232,25 +235,19 @@ const LiveChatScreen: React.FC = () => {
   // End the list above the composer so covered rows never count as read.
   const [composerHeight, setComposerHeight] = useState(80);
 
-  const [readingChat, setReadingChat] = useState(false);
-  // Tell the alert engine the room is on screen. It drops its own connection
-  // while this is true: there is nothing to announce to someone already
-  // reading, and a second socket into the room this screen holds is waste.
+  const [reader] = useState(() => Symbol());
+  const readingChat = usePublicChatReader(reader);
   useFocusEffect(
     useCallback(() => {
-      const sync = () => {
-        const reading = AppState.currentState === "active";
-        setReadingChat(reading);
-        setPublicChatOpen(reading);
-      };
+      if (roomId !== "global") return;
+      const sync = () => setPublicChatOpen(AppState.currentState === "active", reader, inCall);
       sync();
       const subscription = AppState.addEventListener("change", sync);
       return () => {
         subscription.remove();
-        setReadingChat(false);
-        setPublicChatOpen(false);
+        setPublicChatOpen(false, reader);
       };
-    }, []),
+    }, [reader, roomId, inCall]),
   );
 
   const {
@@ -554,19 +551,20 @@ const LiveChatScreen: React.FC = () => {
   const visibleRangeRef = useRef<{ min: number; max: number } | null>(null);
   reportReadSpotRef.current = () => {
     const range = visibleRangeRef.current;
+    if (isPublicRoom && !readingChat) return;
     if (!range || !readTrackingRef.current || AppState.currentState !== "active") return;
     const list = listItemsRef.current;
     for (let i = range.min; i <= range.max; i++) {
       const item = list[i];
       if (!item || item.type !== "message") continue;
-      publicChatUnread.catchUp(account, Date.parse(item.data.createdAt));
+      if (isPublicRoom) publicChatUnread.catchUp(account, Date.parse(item.data.createdAt));
       readSpot.report(item.data._id, item.data.createdAt);
       return;
     }
   };
   useEffect(() => {
     if (landed) reportReadSpotRef.current();
-  }, [landed]);
+  }, [landed, readingChat]);
 
   const rowPositions = useMemo(() => {
     const below = new Array<number>(listItems.length);
@@ -1225,7 +1223,7 @@ const LiveChatScreen: React.FC = () => {
     return found;
   }, [jumpToMessage]);
 
-  useLinkedMessage("public", !joining && room?.roomId === roomId, focusMessage);
+  useLinkedMessage(inCall ? null : "public", !joining && room?.roomId === roomId, focusMessage);
   const handleContextCopyLink = useCallback((msg: LiveChatMessageData) => {
     copyChatMessageLink({ kind: "public", roomId }, msg._id);
   }, [roomId]);
@@ -1439,7 +1437,7 @@ const LiveChatScreen: React.FC = () => {
 
   return (
     <View className="flex-1 bg-theme-background">
-      <ScreenHeader
+      {!inCall && <ScreenHeader
         appearance={Platform.OS === "android" ? undefined : "flat"}
         title={whalesOn && whale.community ? whale.community.name : t("publicChat.title")}
         subtitle={whalesOn && whale.community
@@ -1447,8 +1445,8 @@ const LiveChatScreen: React.FC = () => {
           : subtitle}
         subtitleLead={!whalesOn && connected && !joining ? <LiveChatLens /> : undefined}
         rightContent={RightHeader}
-      />
-      <WhaleChatTabs whale={whale} />
+      />}
+      {!inCall && <WhaleChatTabs whale={whale} />}
 
       {whale.show && whale.community && (whalesSeen || whalesOn) ? (
         <View testID="whale-chat-pane" style={{ flex: 1, display: whalesOn ? "flex" : "none" }}
@@ -1790,10 +1788,21 @@ const LiveChatScreen: React.FC = () => {
       </WhenOpened>
     </View>
   );
-};
+}
+
+// The call modal lives outside the navigator. Never inherit a topic room,
+// shared text or a pending token share from the screen behind it.
+export function PublicCallChat() {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <LiveChatScreen inCall />
+    </GestureHandlerRootView>
+  );
+}
 
 export default function AccountLiveChatScreen() {
+  const route = useRoute<RouteProp<AppStackParamList, ScreenNames.LiveChat>>();
   const user = useUser();
   const account = (user?.walletAddress || user?.address || "").toLowerCase();
-  return <LiveChatScreen key={account} />;
+  return <LiveChatScreen key={account} params={route.params} />;
 }
