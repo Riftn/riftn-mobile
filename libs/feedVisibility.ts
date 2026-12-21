@@ -124,17 +124,17 @@ export function createFeedVisibilityStore(initialLive = true, deferEntry = false
 }
 
 interface RowAnswer {
-  store: FeedVisibilityStore;
+  store: FeedVisibilityStore | null;
   key: string;
   isVisible: boolean;
   isAutoplay: boolean;
 }
 
-const readRow = (store: FeedVisibilityStore, key: string): RowAnswer => ({
+const readRow = (store: FeedVisibilityStore | null, key: string): RowAnswer => ({
   store,
   key,
-  isVisible: store.isVisible(key),
-  isAutoplay: store.isAutoplay(key),
+  isVisible: store?.isVisible(key) ?? false,
+  isAutoplay: store?.isAutoplay(key) ?? false,
 });
 
 const sameAnswer = (a: RowAnswer, b: RowAnswer) =>
@@ -153,12 +153,13 @@ const sameAnswer = (a: RowAnswer, b: RowAnswer) =>
  * starts with the visibility of the post that held the row before it.
  */
 export function useRowVisibility(
-  store: FeedVisibilityStore,
+  store: FeedVisibilityStore | null,
   key: string,
 ): { isVisible: boolean; isAutoplay: boolean } {
   const [answer, setAnswer] = useState(() => readRow(store, key));
   const current = answer.store === store && answer.key === key ? answer : readRow(store, key);
   useEffect(() => {
+    if (!store) return;
     const sync = () => {
       const next = readRow(store, key);
       startTransition(() => setAnswer((prev) => (sameAnswer(prev, next) ? prev : next)));
