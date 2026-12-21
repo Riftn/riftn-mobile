@@ -21,15 +21,17 @@ import { getAvatarUrl, getBadgeUrlFor, getBadgeHoverOpticalStyle } from "../../l
 import { truncate } from "../../libs/strings.util";
 
 import { formatCount } from '../../libs/format-count';
+import { PhotoLikeBubbles } from "./PhotoLikeBubbles";
+
 const PREVIEW_COUNT = 5;
 const EMOJI = new Map(REACTION_LIST.map((meta) => [meta.key, meta.emoji]));
 
-const PostReactorsSection: React.FC<{ tokenId: number | string }> = ({ tokenId }) => {
+const PostReactorsSection: React.FC<{ tokenId: number | string; photoUrl?: string }> = ({ tokenId, photoUrl }) => {
   const { t } = useTranslation();
   const { showUserProfile } = useUserProfileSheet();
   const [showAll, setShowAll] = useState(false);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isSuccess, isFetching } = useQuery({
     queryKey: ["post-info-reactors", String(tokenId)],
     queryFn: () => getPostLikers({ tokenId, page: 0, limit: PREVIEW_COUNT }),
     staleTime: 30_000,
@@ -48,6 +50,10 @@ const PostReactorsSection: React.FC<{ tokenId: number | string }> = ({ tokenId }
         {t("reactionInfo.title")}
         {totalCount > 0 && <Text style={styles.count}> · {formatCount(totalCount)}</Text>}
       </Text>
+
+      {photoUrl && isSuccess && !isFetching && data?.canViewLikers === true && (
+        <PhotoLikeBubbles key={tokenId} photoUrl={photoUrl} people={people} />
+      )}
 
       {isLoading ? (
         <ActivityIndicator color="#8B8D90" style={{ paddingVertical: 16 }} />

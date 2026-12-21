@@ -513,7 +513,11 @@ const FollowListScreen: React.FC = () => {
       { key: "followers", label: t("follow.followers"), count: counts?.followers },
     ];
     if (isOwner) {
-      base.push({ key: "notFollowingBack", label: t("network.notFollowingBack") });
+      // Friends are mutual follows, so the difference covers every page.
+      const count = typeof counts?.following === "number" && typeof counts.friends === "number"
+        ? Math.max(0, counts.following - counts.friends)
+        : null;
+      base.push({ key: "notFollowingBack", label: t("network.notFollowingBack"), count });
     }
     if (isOwner && isPrivateAccount) {
       base.push({ key: "requests", label: t("follow.requests") });
