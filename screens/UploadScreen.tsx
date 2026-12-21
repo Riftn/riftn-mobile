@@ -3003,7 +3003,7 @@ export default function UploadScreen() {
           web's first PostAccessToggles row. Off by default, so a first
           post needs no wallet at all. */}
       {!isQuoteMode && DIGITAL_PURCHASES_ENABLED && (
-        <TouchableOpacity accessible={false} disabled={mintRequired} onPress={() => handleSetShouldMint(!effectiveShouldMint)} className="flex-row items-center justify-between py-3">
+        <TouchableOpacity accessible={false} disabled={mintRequired} onPress={() => handleSetShouldMint(!effectiveShouldMint)} className="flex-row items-center justify-between min-h-[44px] py-1">
           <View className="flex-row items-center flex-1 mr-3">
             <Icon name="Coins" size={18} color="#fff" />
             <Text className="text-white text-sm ml-3">{t("upload.mintPost")}</Text>
@@ -3025,26 +3025,24 @@ export default function UploadScreen() {
         </TouchableOpacity>
       )}
       {!isQuoteMode && DIGITAL_PURCHASES_ENABLED && effectiveShouldMint && (
-        <MintHomeAllowance style={{ marginLeft: 30, marginTop: -6, marginBottom: 4 }} />
+        <MintHomeAllowance style={{ marginLeft: 30, marginTop: 0, marginBottom: 4 }} />
       )}
 
-      {/* Title is forced on for video/audio/live, toggleable for the
-          rest — same rule as web's PostAccessToggles. Non-video
-          quotes can't carry a title, so the switch hides there. */}
-      {!isQuoteMode && !isLiveMode && !hasVideoOrAudio && (
-        <TouchableOpacity accessible={false} onPress={() => handleToggleTitle(!showTitle)} className="flex-row items-center justify-between py-3">
-          <View className="flex-row items-center">
-            <Icon name="Type" size={18} color="#fff" />
-            <Text className="text-white text-sm ml-3">{t("features.titleLabel")}</Text>
-          </View>
-          <CustomSwitch accessibilityLabel={t("features.titleLabel")}
-            value={showTitle}
-            onValueChange={handleToggleTitle}
+      <View>
+        <View className="flex-row items-center justify-between min-h-[44px] py-1">
+          <TouchableOpacity onPress={openCategoryDrawer} activeOpacity={0.7} className="flex-row items-center flex-1 self-stretch">
+            <Icon name="Tag" size={18} color="#fff" />
+            <Text className="text-white text-sm ml-3">{t("upload.categories")}</Text>
+          </TouchableOpacity>
+          <CustomSwitch
+            accessibilityLabel={t("upload.categories")}
+            value={plainCategories.length > 0}
+            onValueChange={(enabled) => {
+              if (enabled) openCategoryDrawer();
+              else setCategories((prev) => prev.filter((c) => communitySlugs.has(c)));
+            }}
           />
-        </TouchableOpacity>
-      )}
-
-      <View className="py-3">
+        </View>
         {plainCategories.length > 0 && (
           <View className="flex-row flex-wrap gap-2 mb-2">
             {plainCategories.map((c) => (
@@ -3063,19 +3061,23 @@ export default function UploadScreen() {
             ))}
           </View>
         )}
-
-        {categories.length < CATEGORIES_MAX && (
-          <TouchableOpacity
-            onPress={openCategoryDrawer}
-            activeOpacity={0.7}
-            className="flex-row items-center"
-          >
-            <Icon name="Tag" size={18} color="#fff" />
-            <Text className="text-white text-sm ml-3">{t("upload.addCategories")}</Text>
-          </TouchableOpacity>
-        )}
-
       </View>
+
+      {/* Title is forced on for video/audio/live, toggleable for the
+          rest — same rule as web's PostAccessToggles. Non-video
+          quotes can't carry a title, so the switch hides there. */}
+      {!isQuoteMode && !isLiveMode && !hasVideoOrAudio && (
+        <TouchableOpacity accessible={false} onPress={() => handleToggleTitle(!showTitle)} className="flex-row items-center justify-between min-h-[44px] py-1">
+          <View className="flex-row items-center">
+            <Icon name="Type" size={18} color="#fff" />
+            <Text className="text-white text-sm ml-3">{t("features.titleLabel")}</Text>
+          </View>
+          <CustomSwitch accessibilityLabel={t("features.titleLabel")}
+            value={showTitle}
+            onValueChange={handleToggleTitle}
+          />
+        </TouchableOpacity>
+      )}
 
       {/* Community — only for the ones this account belongs to, the
           same condition web puts on its Community switch. Filing a
@@ -3515,6 +3517,7 @@ export default function UploadScreen() {
               />
             )}
             {!articleMode && <GestureDetector gesture={sheet.text}><ComposerBodyInput
+              compact={!isLiveMode && !isStageMode}
               ref={bodyInputRef}
               onFocus={() => { emojiFieldRef.current = "body"; startWriting(); }}
               onBlur={() => {
@@ -4110,7 +4113,7 @@ export default function UploadScreen() {
       {!inlineOptions && (
         <View className="border-t border-white/10">
           <ScrollView
-            style={{ maxHeight: writing && keysUp ? 72 : 180 }}
+            style={{ maxHeight: writing && keysUp ? 104 : 180 }}
             contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 4 }}
             nestedScrollEnabled
             keyboardShouldPersistTaps="handled"

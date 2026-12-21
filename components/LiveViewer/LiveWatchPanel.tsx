@@ -11,6 +11,10 @@ export function livePanelWidth(width: number, picture?: { width: number; height:
   return Math.min(416, Math.max(368, Math.round(width * 0.3)));
 }
 
+export function showLivePanel(width: number, live: boolean, room: string, choice: { room: string; open: boolean } | null) {
+  return width > 0 && (choice?.room === room ? choice.open : !live);
+}
+
 // Contained video is centered between equal bands above and below it.
 // A cover crop and a picture that already fills the height have no bands.
 export function liveChatInset(width: number, height: number, size: { width: number; height: number }, cover: boolean) {

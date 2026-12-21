@@ -1,6 +1,6 @@
 /** Public comments under a moment: everyone who can see it can read them. */
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import Icon from "../ui/Icon";
@@ -22,6 +22,7 @@ export default function StoryComments({ item, signedIn, bottom, onClose, onOpenP
   onCount: (n: number) => void;
 }) {
   const { t } = useTranslation();
+  const { height } = useWindowDimensions();
   const [rows, setRows] = useState<StoryComment[] | null>(null);
   const [next, setNext] = useState<string | null>(null);
   const [count, setCount] = useState(item.commentCount ?? 0);
@@ -128,7 +129,7 @@ export default function StoryComments({ item, signedIn, bottom, onClose, onOpenP
   return (
     <KeyboardAvoidingView style={styles.back} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessible={false} />
-      <View style={[styles.sheet, { paddingBottom: bottom + 12 }]} accessibilityViewIsModal>
+      <View style={[styles.sheet, { marginBottom: bottom + 8 }]} accessibilityViewIsModal>
         <View style={styles.head}>
           <MomentComment size={16} />
           <Text style={styles.title}>{t("stories.comments", { defaultValue: "Comments" })}</Text>
@@ -143,7 +144,7 @@ export default function StoryComments({ item, signedIn, bottom, onClose, onOpenP
         ) : rows.length === 0 ? (
           <Text style={styles.empty}>{t("stories.noCommentsYet", { defaultValue: "No comments yet. Say something everyone can see." })}</Text>
         ) : (
-          <ScrollView style={{ maxHeight: 360 }} keyboardShouldPersistTaps="handled">
+          <ScrollView style={{ maxHeight: Math.min(200, height * 0.22), flexGrow: 0 }} keyboardShouldPersistTaps="handled">
             {rows.map((c) => (
               <View key={c.id}>
                 {line(c, false)}
@@ -200,12 +201,15 @@ export default function StoryComments({ item, signedIn, bottom, onClose, onOpenP
 }
 
 const styles = StyleSheet.create({
-  back: { ...StyleSheet.absoluteFillObject, zIndex: 11, backgroundColor: "hsla(0,0%,0%,0.45)", justifyContent: "flex-end" },
+  back: { ...StyleSheet.absoluteFillObject, zIndex: 11, justifyContent: "flex-end" },
   sheet: {
     backgroundColor: "hsl(240,8%,9%)",
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
-    paddingTop: 14,
+    alignSelf: "center",
+    width: "95%",
+    maxWidth: 480,
+    maxHeight: "90%",
+    borderRadius: 16,
+    paddingVertical: 10,
     paddingHorizontal: 12,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: "hsla(0,0%,100%,0.12)",

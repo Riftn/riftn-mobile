@@ -25,3 +25,22 @@ it("keeps the latest quote words as older updates arrive and accepts a new draft
   view.rerender(field("Other draft"));
   expect(input().props.value).toBe("Other draft");
 });
+
+it("starts compact, grows with wrapped lines and shrinks again without losing Android's spare line", () => {
+  const view = render(<ComposerBodyInput compact placeholder="Post" multiline value="" onChangeText={jest.fn()} />);
+  const input = () => view.getByPlaceholderText("Post");
+  const height = () => Object.assign({}, ...input().props.style).minHeight;
+  const measure = (height: number) =>
+    fireEvent(input(), "contentSizeChange", { nativeEvent: { contentSize: { height } } });
+
+  measure(24);
+  expect(height()).toBe(44);
+  fireEvent.changeText(input(), "A line that wraps");
+  measure(48);
+  expect(height()).toBe(76);
+  fireEvent.changeText(input(), "One");
+  measure(24);
+  expect(height()).toBe(52);
+  fireEvent.changeText(input(), "");
+  expect(height()).toBe(44);
+});

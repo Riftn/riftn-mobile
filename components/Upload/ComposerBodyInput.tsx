@@ -25,16 +25,18 @@ import {
 import { useSpareLine } from "../../hooks/useSpareLine";
 
 type Props = Omit<TextInputProps, "value" | "onChangeText" | "defaultValue"> & {
+  compact?: boolean;
   value: string;
   onChangeText: (text: string) => void;
   ref?: React.Ref<TextInput>;
 };
 
-const ComposerBodyInput = memo(function ComposerBodyInput({ value, onChangeText, onContentSizeChange, style, ...rest }: Props) {
+const ComposerBodyInput = memo(function ComposerBodyInput({ compact = false, value, onChangeText, onContentSizeChange, style, ...rest }: Props) {
   const [text, setText] = useState(value);
   // Changes sent up that the screen has not echoed back yet, oldest first.
   const pending = useRef<string[]>([]);
-  const spareLine = useSpareLine(72);
+  const minHeight = compact ? 44 : 72;
+  const spareLine = useSpareLine(minHeight);
 
   useEffect(() => {
     const at = pending.current.indexOf(value);
@@ -69,7 +71,7 @@ const ComposerBodyInput = memo(function ComposerBodyInput({ value, onChangeText,
     <TextInput
       {...rest}
       underlineColorAndroid="transparent"
-      style={[{ minHeight: 72 }, style, spareLine.style]}
+      style={[{ minHeight }, style, compact && !text ? undefined : spareLine.style]}
       value={text}
       onChangeText={handleChange}
       onContentSizeChange={handleContentSize}
