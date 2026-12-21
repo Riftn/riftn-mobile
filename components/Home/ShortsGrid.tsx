@@ -1,5 +1,6 @@
 import { useHomePostFilter } from "../../hooks/useHomePostFilter";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
+import { shortsEntryState } from "../../libs/immersiveLayout";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
@@ -44,6 +45,7 @@ interface ShortsGridProps {
   params?: Partial<ShortsFeedParams>;
   pageSize?: number;
   /** False when this grid is a hidden (kept-mounted) tab — pauses preview videos. */
+  autoOpen?: boolean;
   active?: boolean;
   gridRef?: React.MutableRefObject<ShortsGridHandle | null>;
   headerInset?: number;
@@ -113,6 +115,7 @@ const AnimatedFlatList = Animated.FlatList as unknown as typeof FlatList;
 const ShortsGrid: React.FC<ShortsGridProps> = ({
   params,
   pageSize = 20,
+  autoOpen = false,
   active = true,
   gridRef,
   headerInset = 0,
@@ -345,6 +348,14 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
       feedParams: { ...current.mergedParams, shuffleSeed: current.shuffleSeed },
     });
   }, [navigation]);
+
+  // Back returns to the grid. Only leaving the tab rearms automatic entry.
+  const launched = useRef(false);
+  useEffect(() => {
+    const entry = shortsEntryState(autoOpen, launched.current, active && focused && shapeItems.length > 0);
+    launched.current = entry.launched;
+    if (entry.launch) handleItemPress(itemKey(shapeItems[0]));
+  }, [autoOpen, active, focused, shapeItems, handleItemPress]);
 
   const indexByIdRef = useRef(indexById);
   indexByIdRef.current = indexById;

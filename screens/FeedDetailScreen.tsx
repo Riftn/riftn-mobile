@@ -15,6 +15,8 @@ import { View, Text, FlatList, Pressable, TextInput, TouchableOpacity, ActivityI
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRoute, useNavigation, useIsFocused, CommonActions } from "@react-navigation/native";
+import { opensWatchPage } from "../libs/immersiveWatch";
+import { storedVideoAspect } from "../libs/video-aspect";
 import PostFeedNav from "../components/Home/PostFeedNav";
 import { FEED_SIDE, FEED_TOP } from "../components/Home/feedLayout";
 import { getNFT, type Comment, likeComment, type LikeCommentResult, dislikeComment, type DislikeCommentResult, reactComment, type ReactCommentResult, postComment, editComment, deleteComment, pinComment, hideReply, postImageComment, postGifComment, postAudioComment, postMediaComment, recordCommentViews, setThreadOrder } from "../services/nft.service";
@@ -1775,7 +1777,13 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   const handleEndReached = useCallback(() => {
     if (autoMorePosts) setMorePostsSignal(n => n + 1);
   }, [autoMorePosts]);
+  const watchPage = island && stage && !embedded && !!item &&
+    opensWatchPage(themeName, resolveContentType(item), storedVideoAspect(item.videoInfo));
   const stageBack = useStageBack();
+  const watchBack = useCallback(() => {
+    if (navigation.canGoBack()) stageBack();
+    else navigation.navigate(ScreenNames.Root, { screen: ScreenNames.Home });
+  }, [navigation, stageBack]);
   const handlePostBack = onEmbeddedClose ?? stageBack;
   const handleStageAnchor = useCallback((y: number) => {
     stageAnchorRef.current = y;
@@ -1835,7 +1843,20 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   const renderHeader = useCallback(() => (
     <View>
       {item && tokenId != null ? <PostCoAuthorInvite tokenId={tokenId} item={item} /> : null}
-      {item && stage ? (
+      {item && watchPage ? (
+        <FeedCard
+          item={item}
+          postPage
+          stage
+          immersive
+          fullContent
+          disablePress
+          prioritizeMedia
+          onBack={watchBack}
+          onStageAnchor={handleStageAnchor}
+          onCommentPress={handleStageComment}
+        />
+      ) : item && stage ? (
         // Every post opens as the same bento it is on the feed, video too,
         // inside the feed's gutter and as far under the pill as the feed's
         // first card (InfiniteVideoFeed's 4pt), as on phone web. The photo
@@ -1961,7 +1982,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
         </View>
       )}
     </View>
-  ), [item, authorThreadEntries, authorThreadTools, renderCommentItem, immersive, stage, loading, privateError, loadError, postUnavailable, fetchData, openCommentSheet, isMinimal, t, renderCommentTabs, handleTabRowLayout, handleStageAnchor, handleStageComment, handlePostBack, commentSort, commentSearchOpen, commentQuery, toggleCommentSearch, comments.length, setCommentQuery, noComments, leanPost, transitionSettled, embedded, tokenId]);
+  ), [item, authorThreadEntries, authorThreadTools, renderCommentItem, immersive, stage, watchPage, watchBack, loading, privateError, loadError, postUnavailable, fetchData, openCommentSheet, isMinimal, t, renderCommentTabs, handleTabRowLayout, handleStageAnchor, handleStageComment, handlePostBack, commentSort, commentSearchOpen, commentQuery, toggleCommentSearch, comments.length, setCommentQuery, noComments, leanPost, transitionSettled, embedded, tokenId]);
 
   // The list is a pure component: it redraws its rows whenever one of its
   // props is a new object. Built inline, the header, footer, empty state and
@@ -2039,7 +2060,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
           are on the feed, Back in the pill's filter slot, whatever opened it
           (a notification, a profile, a link). Inside Home those are Home's
           own, so nothing is drawn here. */}
-      {embedded ? null : <PostFeedNav onBack={handlePostBack} withLogo={stage && !island} />}
+      {embedded || watchPage ? null : <PostFeedNav onBack={handlePostBack} withLogo={stage && !island} />}
       <View style={{ flex: 1 }}>
       <MenuViewport>
       <FrostedContent>

@@ -1465,6 +1465,7 @@ function StandardHomeScreen() {
     if (key === "short") {
       return (
         <ShortsGrid
+          autoOpen={island && index === activeIndex}
           gridRef={shortsGridRef}
           active={isPlaybackActive}
           params={feedParams}

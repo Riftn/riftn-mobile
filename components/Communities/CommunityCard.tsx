@@ -30,7 +30,7 @@ function formatRelativeTime(dateString: string, t: TFunction): string {
 
 const CommunityCard: React.FC<Props> = ({ community, role, onPress, grouped }) => {
   const { t } = useTranslation();
-  const { isMinimal, isLight, themeChoice } = useAppTheme();
+  const { isMinimal, isLight, themeChoice, theme } = useAppTheme();
   const isOwner = role === "owner";
   // The banner fills the full-width row behind the text.
   const { width: rowWidth } = useWindowDimensions();
@@ -82,6 +82,9 @@ const CommunityCard: React.FC<Props> = ({ community, role, onPress, grouped }) =
           <Text style={styles.desc} numberOfLines={1}>
             {t("communities.noDescription")}
           </Text>
+        )}
+        {theme === "immersive" && role && !isOwner && (
+          <Text style={styles.joined}>{t("communities.joined", { defaultValue: "Joined" })}</Text>
         )}
         <Text style={styles.members}>
           {t("communities.memberCount", { count: formatCompactNumber(community.member_count) })}
@@ -165,6 +168,10 @@ const styles = StyleSheet.create({
   },
   ownerText: { color: "#e4e4e7", fontSize: 12, fontWeight: "600" },
   desc: { color: "#fff", fontSize: 12, marginTop: 2 },
+  joined: {
+    alignSelf: "flex-start", marginTop: 4, paddingHorizontal: 8, paddingVertical: 3,
+    backgroundColor: "#103D30", color: "#D1FAE5", borderRadius: 10, fontSize: 12, fontWeight: "600",
+  },
   members: { color: "#fff", fontSize: 12, marginTop: 4 },
 });
 
