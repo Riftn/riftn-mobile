@@ -1573,7 +1573,7 @@ canvas{display:block;width:100%;height:100%;}
     var ending = { contentDuration: contentDuration, rangeStart: range.start, username: outroUsername(m.username), logo: null, artwork: null };
     var portrait = new AbortController();
     portraitController = portrait;
-    var logoReady = loadBrandOutroArtwork(m.avatarUrl, portrait.signal).then(function (artwork) {
+    var logoReady = loadBrandOutroArtwork(m.avatarUrl, portrait.signal, m.badgeUrl).then(function (artwork) {
       ending.artwork = artwork;
       ending.logo = artwork.logo;
     }).finally(function () { if (portraitController === portrait) portraitController = null; });
