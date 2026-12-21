@@ -40,7 +40,7 @@ import CinematicMusic from "../components/Music/CinematicMusic";
 import CinematicLive from "../components/Home/CinematicLive";
 import { CINEMATIC_PHONE_MAX_WIDTH, useCinematicPhone } from "../hooks/useCinematicPhone";
 import HomeHeader from "../components/HomeHeader";
-import { IslandCapsule, PHONE_FEED_HEIGHT, ISLAND_BAR_HEIGHT, ISLAND_CAPSULE_GAP } from "../components/Home/IslandTopBar";
+import { IslandCapsule, PHONE_FEED_HEIGHT, ISLAND_CAPSULE_GAP } from "../components/Home/IslandTopBar";
 import NewPostsBead, { CHIP_GAP, CHIP_HEIGHT, type FeedDrawerFilters } from "../components/Home/NewPostsBead";
 import { useNewPostsBead } from "../libs/new-posts-bead";
 import FeedSearchResults from "../components/Home/FeedSearchResults";
@@ -915,10 +915,10 @@ function StandardHomeScreen() {
   const postSurfaceTop = clipOn && pillTopInHeader > 0
     ? Math.min(headerHeight, pillTopInHeader - 4 + NAV_PILL_RADIUS)
     : headerHeight;
-  const islandHeight = cinematicPhone ? PHONE_FEED_HEIGHT : ISLAND_BAR_HEIGHT;
+  const islandHeight = PHONE_FEED_HEIGHT;
   const feedInset = island ? islandHeight : headerHeight;
-  const mediaGridInset = cinematicPhone ? islandHeight : island ? 0 : headerHeight;
-  const postFeedInset = cinematicPhone ? islandHeight : island ? 0 : headerHeight;
+  const mediaGridInset = feedInset;
+  const postFeedInset = feedInset;
 
   // While words are typed the feed under the pill gives way to a results grid
   // that follows the same filters (libs/feed-search).
@@ -945,7 +945,6 @@ function StandardHomeScreen() {
       />
     </View>
   ) : null;
-  const postFeedFirstRowInset = island && !cinematicPhone ? ISLAND_BAR_HEIGHT + 4 : 0;
   const showNavPill = !island || feedProfileVisible || !!imageFeed || !!feedPost;
   const newPostsBead = useNewPostsBead();
   // The pill's bottom edge. The chip's window starts there, so anything above
@@ -1470,7 +1469,7 @@ function StandardHomeScreen() {
           active={isPlaybackActive}
           params={feedParams}
           pageSize={20}
-          headerInset={mediaGridInset}
+          headerInset={island ? 50 : mediaGridInset}
           onRefresh={handleRefresh}
           onScrollBegin={handleScrollBegin}
           scrollHandler={pageScroll[key]}
@@ -1485,7 +1484,7 @@ function StandardHomeScreen() {
       const { ModerationList } = require("../components/Moderation/ModerationHub") as typeof import("../components/Moderation/ModerationHub");
       return (
         <ModerationList
-          topInset={postFeedInset + postFeedFirstRowInset}
+          topInset={postFeedInset}
           header={feedHeader}
           active={isPlaybackActive}
           scrollHandler={pageScroll[key]}
@@ -1523,7 +1522,6 @@ function StandardHomeScreen() {
         // in small steps while the reader is still a couple of screens away.
         pageSize={10}
         headerInset={postFeedInset}
-        firstRowInset={postFeedFirstRowInset}
         hideNewPosts={islandMenuOpen}
         onRefresh={handleRefresh}
         onScrollBegin={handleScrollBegin}
@@ -1682,7 +1680,8 @@ function StandardHomeScreen() {
         ) : null}
         {island ? (
           <IslandCapsule
-            onSelectFeed={cinematicPhone ? handleIslandSelect : undefined}
+            onSelectFeed={handleIslandSelect}
+            onShortsFilters={activeTabKey === "short" ? handleIslandFilters : undefined}
             activeIndex={activeIndex}
             menuOpen={islandMenuOpen}
             onLogoPress={handleIslandLogo}

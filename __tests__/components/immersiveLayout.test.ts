@@ -1,4 +1,4 @@
-import { inlineChannelStats, immersiveRailGap, shortsEntryState } from "../../libs/immersiveLayout";
+import { inlineChannelStats, immersiveRailGap, immersiveRailRight, shortsEntryState } from "../../libs/immersiveLayout";
 
 it("keeps the channel summary readable across rotation and larger text sizes", () => {
   expect(inlineChannelStats(390, 1)).toBe(false);
@@ -31,4 +31,10 @@ it("keeps the six counted actions clear of the controls on rotation", () => {
   for (let height = 540; height < 850; height++) {
     expect(144 + 6 * 66 + 5 * immersiveRailGap(height)!).toBeLessThanOrEqual(height);
   }
+});
+
+it("places the phone rail inside the safe area with a 78pt pitch when space allows", () => {
+  expect(390 - immersiveRailRight(0) - 52 / 2).toBe(328);
+  expect(immersiveRailRight(48)).toBe(48);
+  expect(48 + 2 + 16 + immersiveRailGap(744)!).toBe(78);
 });
