@@ -46,7 +46,7 @@ import NewPostsBead, { CHIP_GAP, CHIP_HEIGHT, type FeedDrawerFilters } from "../
 import { useNewPostsBead } from "../libs/new-posts-bead";
 import FeedSearchResults from "../components/Home/FeedSearchResults";
 import FeedSearchLens, { LENS_DOCK_SPACE } from "../components/Home/FeedSearchLens";
-import { feedSearchParams, feedSearchTabFor, type FeedSearchTab } from "../libs/feed-search";
+import { feedSearchParams, feedSearchTabFor, homeFeedOrder, type FeedSearchTab, type HomeFeedKey as TabKey } from "../libs/feed-search";
 import FeedNavBar, { NAV_PILL_RADIUS, NAV_PILL_SIDE_INSET, NAV_PILL_TOP_INSET } from "../components/Home/FeedNavBar";
 import { useDrawerActions } from "../context/DrawerContext";
 import { useTabBarHide } from "../context/TabBarHideContext";
@@ -162,14 +162,6 @@ const DEFAULT_FILTERS: FeedFilters = {
 // The six tabs of the nav bar, in pager order. Every one of them is a page in
 // the horizontal pager below, which is what makes a swipe track the finger
 // instead of waiting for a fling to be recognised and then swapping lists.
-// Indexed against FeedNavBar's NAV_ITEMS — the two must stay in the same order,
-// which is also web's FEED_TABS order.
-// Settings > Content can turn Shorts off, which drops its tab (web hides it the
-// same way); the component then works from TAB_ORDER_NO_SHORTS.
-const ALL_TAB_ORDER = ["all", "short", "feed-images", "feed-simple", "feed-audio", "live"] as const;
-type TabKey = (typeof ALL_TAB_ORDER)[number];
-const TAB_ORDER_NO_SHORTS: readonly TabKey[] = ALL_TAB_ORDER.filter((key) => key !== "short");
-
 // Keep the slot and React state, but draw a page only while it intersects the
 // pager viewport. Idle neighbours otherwise retain hundreds of GPU textures
 // throughout vertical scrolling. Progress also reveals both sides of a swipe
@@ -242,7 +234,7 @@ function usePageScrollHandler(
 // The four tabs served by InfiniteVideoFeed (images and shorts have their own
 // grid components). Each gets its own kept-mounted list so switching never
 // re-creates a FlatList.
-const FEED_LIST_TYPES = ["all", "feed-simple", "live"] as const;
+const FEED_LIST_TYPES = ["all", "video", "feed-simple", "live"] as const;
 
 // The Glass Shelf (your day, everyone live, people's 24-hour moments) sits at the
 // top of every list feed. One element for the life of the app so
@@ -284,18 +276,6 @@ const savedFilters = (): FeedFilters => {
     ...(saved.contentAccess ? { contentAccess: saved.contentAccess as FeedFilters["contentAccess"] } : null),
   };
 };
-
-/**
- * Pager slot for a post type. Filter-panel-only types ("video", "article") have no
- * tab of their own, so they render in the Home slot — previously they matched
- * no list at all and left the screen blank.
- */
-/**
- * Post types that narrow the Home slot instead of turning to a tab: the panel's
- * Videos and Articles, and the named filters (Pulse, Motion, Echo).
- */
-const isHomeSlotFilter = (postType: PostTypeOption): boolean =>
-  postType === "article" || postType === "video" || !!namedFeedFor(postType);
 
 const indexForPostType = (postType: PostTypeOption, tabOrder: readonly TabKey[]): number => {
   const i = tabOrder.indexOf(postType as TabKey);
@@ -428,6 +408,7 @@ function StandardHomeScreen() {
   // feedRef effect never re-fires from a new ref identity.
   const feedRefs = useRef<Record<FeedListType, { current: InfiniteVideoFeedHandle | null }>>({
     all: { current: null },
+    video: { current: null },
     "feed-simple": { current: null },
     live: { current: null },
   });
@@ -446,7 +427,9 @@ function StandardHomeScreen() {
   useNavOrderServerSync();
   useHoldLaunchForFeed();
   const { shorts: shortsEnabled } = useAppPrefs();
-  const TAB_ORDER: readonly TabKey[] = shortsEnabled ? ALL_TAB_ORDER : TAB_ORDER_NO_SHORTS;
+  const TAB_ORDER = homeFeedOrder(island, shortsEnabled);
+  const isHomeSlotFilter = useCallback((postType: PostTypeOption) =>
+    postType === "article" || (!island && postType === "video") || !!namedFeedFor(postType), [island]);
   const LAST_INDEX = TAB_ORDER.length - 1;
   const activeIndex = indexForPostType(filters.postType, TAB_ORDER);
   const activeTabKey = TAB_ORDER[activeIndex];
@@ -564,16 +547,17 @@ function StandardHomeScreen() {
   // of their own, so it is the one list whose postType isn't simply its own key.
   const homeSlotPostType = useMemo<FeedPostType | undefined>(
     () =>
-      ALL_TAB_ORDER.includes(filters.postType as TabKey)
+      TAB_ORDER.includes(filters.postType as TabKey) || filters.postType === "short"
         ? (videoHome ? "video" : undefined)
         : ((namedFeedFor(filters.postType)?.apiPostType ?? filters.postType) as FeedPostType),
-    [filters.postType, videoHome],
+    [filters.postType, videoHome, TAB_ORDER],
   );
 
   // Each feed list has a hard-wired postType and its own stable query key.
   const feedListParamsByType = useMemo(() => {
     return {
       all: homeSlotPostType ? { ...feedParams, postType: homeSlotPostType } : feedParams,
+      video: { ...feedParams, postType: "video" as const },
       "feed-simple": { ...feedParams, postType: "feed-simple" as const },
       live: { ...feedParams, postType: "live" as const },
     } satisfies Record<FeedListType, Record<string, any>>;
@@ -591,6 +575,7 @@ function StandardHomeScreen() {
   const headerDriverKey = useSharedValue<string>("");
   const pageScroll: Record<TabKey, ReturnType<typeof useAnimatedScrollHandler>> = {
     all: usePageScrollHandler("all", progress, tabOrderSV, headerDriverKey, driveHeader, rebaseHeader),
+    video: usePageScrollHandler("video", progress, tabOrderSV, headerDriverKey, driveHeader, rebaseHeader),
     short: usePageScrollHandler("short", progress, tabOrderSV, headerDriverKey, driveHeader, rebaseHeader),
     "feed-images": usePageScrollHandler("feed-images", progress, tabOrderSV, headerDriverKey, driveHeader, rebaseHeader),
     "feed-simple": usePageScrollHandler("feed-simple", progress, tabOrderSV, headerDriverKey, driveHeader, rebaseHeader),
@@ -684,10 +669,10 @@ function StandardHomeScreen() {
   );
   const pickSearchFeed = useCallback(
     (tab: FeedSearchTab) => {
-      const key = ({ home: "all", shorts: "short", images: "feed-images", videos: "short", text: "feed-simple", music: "feed-audio" } as const)[tab];
+      const key = ({ home: "all", shorts: "short", images: "feed-images", videos: island ? "video" : "short", text: "feed-simple", music: "feed-audio" } as const)[tab];
       handleNavPostTypeChange(key as PostTypeOption);
     },
-    [handleNavPostTypeChange],
+    [handleNavPostTypeChange, island],
   );
 
   const handleOpenImageFeed = useCallback(
@@ -1135,7 +1120,7 @@ function StandardHomeScreen() {
       ...DEFAULT_FILTERS,
       postType: isHomeSlotFilter(prev.postType) ? "all" : prev.postType,
     }));
-  }, [beginFilterTransition]);
+  }, [beginFilterTransition, isHomeSlotFilter]);
   // A named filter re-runs the Home list in place, so it gets the filter
   // loader there; from another tab it is a page turn to Home like Videos.
   const handleNamedFeedSelect = useCallback((postType: PostTypeOption) => {
@@ -1154,7 +1139,7 @@ function StandardHomeScreen() {
       postType: (preset.postType ?? (isHomeSlotFilter(prev.postType) ? "all" : prev.postType)) as FeedFilters["postType"],
       contentAccess: (preset.contentAccess ?? []) as FeedFilters["contentAccess"],
     }));
-  }, [feedPresets, beginFilterTransition]);
+  }, [feedPresets, beginFilterTransition, isHomeSlotFilter]);
   const filterLineItems = useMemo<FeedFilterLineItem[]>(() => {
     const items: FeedFilterLineItem[] = [];
     const named = namedFeedFor(homeFilterPostType);
@@ -1217,7 +1202,7 @@ function StandardHomeScreen() {
   const feedHeader = useMemo(() => (
     <>
       {showFilterDrawer && <View testID="feed-drawer-room" style={{ height: CHIP_HEIGHT }} />}
-      {island && activeTabKey === "all" ? <ImmersiveActivity>{LIVE_STAGES_HEADER}</ImmersiveActivity> : LIVE_STAGES_HEADER}
+      {island && (activeTabKey === "all" || activeTabKey === "video") ? <ImmersiveActivity>{LIVE_STAGES_HEADER}</ImmersiveActivity> : LIVE_STAGES_HEADER}
     </>
   ), [island, activeTabKey, showFilterDrawer]);
 
@@ -1539,7 +1524,7 @@ function StandardHomeScreen() {
         // arriving at the top of those reads as a bug rather than as a boost.
         showBoostSlot={feedType === "all" && !namedFeedFor(filters.postType)}
         // Home's View row: Posts, List or Grid (libs/feedViewMode).
-        viewModeTab={feedType === "all" ? "home" : undefined}
+        viewModeTab={feedType === "all" ? "home" : feedType === "video" ? "videos" : undefined}
         // Home runs under Android's system buttons (libs/bottomEdgeFree).
         underSystemBar={Platform.OS === "android"}
         headerComponent={feedHeader}
@@ -1557,7 +1542,7 @@ function StandardHomeScreen() {
       onCategoryPress={handleCategoryPress}
       onResetFilters={handleResetFilters}
       showFollowingSort
-      viewModeTab={TAB_ORDER[activeIndex] === "all" ? "home" : undefined}
+      viewModeTab={activeTabKey === "all" ? "home" : activeTabKey === "video" ? "videos" : undefined}
       topSlot={
         <>
         <NamedFeedsRow value={filters.postType} onSelect={handleNamedFeedSelect} />

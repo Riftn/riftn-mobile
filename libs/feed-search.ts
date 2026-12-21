@@ -8,6 +8,19 @@ import type { UnifiedFeedParams } from '../services/feed.unified.service';
 
 export type FeedSearchTab = 'home' | 'shorts' | 'images' | 'videos' | 'text' | 'music';
 
+// Shared by the pager, its tab strip and the search picker. Keep stable
+// references so the pager does not restart gestures on an unrelated render.
+const standard = ['all', 'short', 'feed-images', 'feed-simple', 'feed-audio', 'live'] as const;
+const immersive = ['all', 'short', 'feed-images', 'video', 'feed-audio', 'live', 'feed-simple'] as const;
+export type HomeFeedKey = typeof immersive[number];
+const standardWithoutShorts = standard.filter(key => key !== 'short');
+const immersiveWithoutShorts = immersive.filter(key => key !== 'short');
+
+export function homeFeedOrder(isImmersive: boolean, shorts: boolean): readonly HomeFeedKey[] {
+  if (isImmersive) return shorts ? immersive : immersiveWithoutShorts;
+  return shorts ? standard : standardWithoutShorts;
+}
+
 /** Pager tab key -> search tab. Live keeps its old re-tap. */
 const TAB_BY_KEY: Record<string, FeedSearchTab> = {
   all: 'home',

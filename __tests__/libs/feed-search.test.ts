@@ -1,4 +1,4 @@
-import { feedSearchParams, feedSearchTabFor } from '../../libs/feed-search';
+import { feedSearchParams, feedSearchTabFor, homeFeedOrder } from '../../libs/feed-search';
 
 describe('feed search', () => {
   it('every feed tab but Live searches', () => {
@@ -18,4 +18,17 @@ describe('feed search', () => {
     expect(feedSearchParams('home', base, 'gm').postType).toBe('feed-simple');
     expect(feedSearchParams('music', {}, 'lofi').postType).toBe('feed-audio');
   });
+});
+
+it('keeps the Immersive picker and pager aligned with Videos and Text independently selectable', () => {
+  for (const shorts of [true, false]) {
+    const keys = homeFeedOrder(true, shorts);
+    expect(keys.includes('short')).toBe(shorts);
+    expect(keys.map(feedSearchTabFor).filter(Boolean)).toEqual(
+      ['home', ...(shorts ? ['shorts'] : []), 'images', 'videos', 'music', 'text'],
+    );
+    expect(feedSearchParams('videos', {}, 'show').postType).toBe('video');
+    expect(feedSearchParams('text', {}, 'show').postType).toBe('feed-simple');
+    expect(homeFeedOrder(false, shorts)).not.toContain('video');
+  }
 });
