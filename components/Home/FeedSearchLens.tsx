@@ -9,7 +9,8 @@ import { BlurView } from "expo-blur";
 import Icon, { type IconName } from "../ui/Icon";
 import { androidFrostSupported, useFrostedSource } from "../ui/FrostedBackdrop";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
-import type { FeedSearchTab } from "../../libs/feed-search";
+import { useAppTheme } from "../../context/ThemeContext";
+import { feedSearchTabFor, homeFeedOrder, type FeedSearchTab } from "../../libs/feed-search";
 import { SNAP_SPRING } from "../../theme/motion";
 
 /**
@@ -28,7 +29,6 @@ import { SNAP_SPRING } from "../../theme/motion";
 
 const ICONS: Record<FeedSearchTab, IconName> = { home: "House", shorts: "Shorts", images: "Image", videos: "Video", text: "Quote", music: "Mic" };
 const LABELS: Record<FeedSearchTab, string> = { home: "Home", shorts: "Shorts", images: "Images", videos: "Videos", text: "Text", music: "Music" };
-const ORDER: FeedSearchTab[] = ["home", "shorts", "images", "text", "music"];
 export const LENS_HEIGHT = 52;
 /** Room the results keep free under the docked lens and its caption. */
 export const LENS_DOCK_SPACE = LENS_HEIGHT + 34;
@@ -99,6 +99,8 @@ const FeedSearchLens: React.FC<FeedSearchLensProps> = ({
   const [rimWidth, setRimWidth] = useState(0);
   const { t: _copy } = _useCopy();
   const { shorts: shortsEnabled } = useAppPrefs();
+  const { theme, skin } = useAppTheme();
+  const order = homeFeedOrder(theme === "immersive" && !skin, shortsEnabled);
   const { width, height } = useWindowDimensions();
   const inputRef = useRef<TextInput>(null);
   const [keyboard, setKeyboard] = useState(0);
@@ -267,7 +269,7 @@ const FeedSearchLens: React.FC<FeedSearchLensProps> = ({
         </Text>
         {picking ? (
           <View style={styles.picker}>
-            {ORDER.filter((v) => v !== "shorts" || shortsEnabled).map((v) => (
+            {order.map(feedSearchTabFor).filter((v): v is FeedSearchTab => !!v).map((v) => (
               <Pressable
                 key={v}
                 onPress={() => { setPicking(false); onPickFeed(v); }}

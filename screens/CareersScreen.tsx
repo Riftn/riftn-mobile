@@ -56,7 +56,7 @@ const Tag = ({ icon, label }: { icon: IconName; label: string }) => (
 
 const SectionBlock = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <View style={{ marginBottom: 16 }}>
-    <Text style={styles.sectionTitle}>{title}</Text>
+    <Text accessibilityRole="header" style={styles.sectionTitle}>{title}</Text>
     {children}
   </View>
 );
@@ -108,6 +108,7 @@ const Field = ({
       {required && <Text style={{ color: "#F4F4F5" }}> *</Text>}
     </Text>
     <TextInput
+      accessibilityLabel={required ? `${label} *` : label}
       value={value}
       onChangeText={onChangeText}
       placeholder={placeholder}
@@ -121,11 +122,13 @@ const Field = ({
 );
 
 // Let localized application labels grow past two lines on narrow screens.
-function ApplyButton({ label, icon, onPress }: { label: string; icon: IconName; onPress: () => void }) {
+function ApplyButton({ label, icon, onPress, expanded }: { expanded?: boolean; label: string; icon: IconName; onPress: () => void }) {
   const c = useKitColors();
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ expanded }}
       onPress={onPress}
       style={({ pressed }) => [
         styles.applyBtn,
@@ -150,6 +153,11 @@ export default function CareersScreen() {
   // The KeyboardAvoidingView's frame is measured from its parent, so the
   // ScreenHeader above it is already counted. Only the status-bar inset is added.
   const keyboardOffset = useKeyboardOffset();
+  const [role, setRole] = useState<"bdm" | "ambassador">("bdm");
+  const roles = [
+    { id: "bdm", title: t("careers.bdmTitle"), category: t("careers.bdmCategory"), icon: "Handshake" },
+    { id: "ambassador", title: t("careers.ambassadorTitle"), category: t("careers.ambassadorCategory"), icon: "Megaphone" },
+  ] as const;
   const [formOpen, setFormOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useDraftState<BDMForm>(`form:screens/CareersScreen.tsx:form:${'application'}`, EMPTY_FORM);
@@ -221,49 +229,62 @@ export default function CareersScreen() {
       >
         <Text style={styles.intro}>{t("careers.intro")}</Text>
 
-        {/* ── BDM Role ── */}
+        <View style={styles.choices}>
+          {roles.map(({ id, title, category, icon }) => {
+            const selected = id === role;
+            const ink = selected ? "#09090B" : "#FFFFFF";
+            return (
+              <Pressable
+                key={id}
+                accessibilityRole="button"
+                accessibilityLabel={`${category}, ${title}`}
+                accessibilityState={{ selected }}
+                onPress={() => setRole(id)}
+                style={({ pressed }) => [styles.choice, selected && styles.selectedChoice, pressed && { opacity: 0.85 }]}
+              >
+                <Icon name={icon} size={24} color={ink} />
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.roleCategory, { color: ink }]}>{category}</Text>
+                  <Text style={[styles.choiceTitle, { color: ink }]}>{title}</Text>
+                </View>
+                {selected && <Icon name="CircleCheckBig" size={20} color={ink} />}
+              </Pressable>
+            );
+          })}
+        </View>
+
         <PageSection>
           <View style={styles.roleHead}>
-            <View style={styles.roleHeading}>
-              <Text style={styles.roleTitle}>{t("careers.bdmTitle")}</Text>
-              <Text style={styles.roleCategory}>{t("careers.bdmCategory")}</Text>
-            </View>
+            <Text accessibilityRole="header" style={[styles.roleHeading, styles.roleTitle]}>
+              {role === "bdm" ? t("careers.bdmTitle") : t("careers.ambassadorTitle")}
+            </Text>
             <View style={styles.openBadge}>
               <Text style={styles.openBadgeText}>{t("careers.open")}</Text>
             </View>
           </View>
-
           <View style={styles.tagsRow}>
-            <Tag icon="DollarSign" label={t("careers.negotiableSalaryOTE")} />
+            <Tag icon="DollarSign" label={role === "bdm" ? t("careers.negotiableSalaryOTE") : t("careers.negotiableMonthly")} />
             <Tag icon="Clock" label={t("careers.flexibleHoursTag")} />
             <Tag icon="MapPin" label={t("careers.fullyRemoteTag")} />
           </View>
+          {role === "bdm" ? (
+            <ApplyButton
+              expanded={formOpen}
+              onPress={toggleForm}
+              icon={formOpen ? "ChevronUp" : "Briefcase"}
+              label={formOpen ? t("careers.closeApplication") : t("careers.applyBDM")}
+            />
+          ) : (
+            <ApplyButton
+              onPress={() => navigation.navigate(ScreenNames.Creators)}
+              icon="Users"
+              label={t("careers.applyAmbassador")}
+            />
+          )}
 
-          <SectionBlock title={t("careers.aboutTheRole")}>
-            <Text style={styles.paragraph}>{t("careers.bdmAbout")}</Text>
-          </SectionBlock>
-
-          <SectionBlock title={t("careers.keyResponsibilities")}>
-            <View style={{ gap: 10 }}>{bdmResponsibilities.map((r, i) => <Bullet key={i} {...r} />)}</View>
-          </SectionBlock>
-
-          <SectionBlock title={t("careers.whatWereLooking")}>
-            <View style={{ gap: 10 }}>{bdmRequirements.map((text, i) => <Bullet key={i} icon="CircleCheckBig" text={text} />)}</View>
-          </SectionBlock>
-
-          <SectionBlock title={t("careers.compensation")}>
-            <Text style={styles.paragraph}>{t("careers.bdmComp")}</Text>
-          </SectionBlock>
-
-          <ApplyButton
-            onPress={toggleForm}
-            icon={formOpen ? "ChevronUp" : "Briefcase"}
-            label={formOpen ? t("careers.closeApplication") : t("careers.applyBDM")}
-          />
-
-          {formOpen && (
+          {role === "bdm" && formOpen && (
             <View style={styles.form}>
-              <Text style={styles.formTitle}>{t("careers.yourApplication")}</Text>
+              <Text accessibilityRole="header" style={styles.formTitle}>{t("careers.yourApplication")}</Text>
               <Field label={t("careers.fullName")} required value={form.name} onChangeText={set("name")} placeholder={t("careers.namePlaceholder")} />
               <Field label={t("careers.email")} required value={form.email} onChangeText={set("email")} placeholder={_copy("copy.53e6cdc30765", { defaultValue: "you@example.com" })} keyboardType="email-address" />
               <Field label={t("careers.telegram")} value={form.telegram} onChangeText={set("telegram")} placeholder={_copy("copy.93100fc44c0a", { defaultValue: "@username" })} />
@@ -273,7 +294,14 @@ export default function CareersScreen() {
               <Field label={t("careers.otherSocials")} value={form.other_socials} onChangeText={set("other_socials")} placeholder={t("careers.otherSocialsPlaceholder")} />
               <Field label={t("careers.pastExperience")} value={form.past_experience} onChangeText={set("past_experience")} placeholder={t("careers.pastExperiencePlaceholder")} multiline />
               <Field label={t("careers.whyHireYou")} value={form.why_hire_you} onChangeText={set("why_hire_you")} placeholder={t("careers.whyHireYouPlaceholder")} multiline />
-              <Pressable style={[styles.submitBtn, submitting && { opacity: 0.6 }]} onPress={submit} disabled={submitting}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t("careers.submitApplication")}
+                accessibilityState={{ disabled: submitting, busy: submitting }}
+                style={[styles.submitBtn, submitting && { opacity: 0.6 }]}
+                onPress={submit}
+                disabled={submitting}
+              >
                 {submitting ? (
                   <ActivityIndicator size="small" color="#000000" />
                 ) : (
@@ -285,47 +313,44 @@ export default function CareersScreen() {
               </Pressable>
             </View>
           )}
-        </PageSection>
 
-        {/* ── Brand Ambassador Role ── */}
-        <PageSection>
-          <View style={styles.roleHead}>
-            <View style={styles.roleHeading}>
-              <Text style={styles.roleTitle}>{t("careers.ambassadorTitle")}</Text>
-              <Text style={styles.roleCategory}>{t("careers.ambassadorCategory")}</Text>
-            </View>
-            <View style={styles.openBadge}>
-              <Text style={styles.openBadgeText}>{t("careers.open")}</Text>
-            </View>
-          </View>
+          {role === "bdm" ? (
+            <>
+              <SectionBlock title={t("careers.aboutTheRole")}>
+                <Text style={styles.paragraph}>{t("careers.bdmAbout")}</Text>
+              </SectionBlock>
 
-          <View style={styles.tagsRow}>
-            <Tag icon="DollarSign" label={t("careers.negotiableMonthly")} />
-            <Tag icon="Clock" label={t("careers.flexibleHoursTag")} />
-            <Tag icon="MapPin" label={t("careers.fullyRemoteTag")} />
-          </View>
+              <SectionBlock title={t("careers.keyResponsibilities")}>
+                <View style={{ gap: 10 }}>{bdmResponsibilities.map((r, i) => <Bullet key={i} {...r} />)}</View>
+              </SectionBlock>
 
-          <SectionBlock title={t("careers.aboutTheRole")}>
-            <Text style={styles.paragraph}>{t("careers.ambassadorAbout")}</Text>
-          </SectionBlock>
+              <SectionBlock title={t("careers.whatWereLooking")}>
+                <View style={{ gap: 10 }}>{bdmRequirements.map((text, i) => <Bullet key={i} icon="CircleCheckBig" text={text} />)}</View>
+              </SectionBlock>
 
-          <SectionBlock title={t("careers.keyResponsibilities")}>
-            <View style={{ gap: 10 }}>{ambassadorResponsibilities.map((r, i) => <Bullet key={i} {...r} />)}</View>
-          </SectionBlock>
+              <SectionBlock title={t("careers.compensation")}>
+                <Text style={styles.paragraph}>{t("careers.bdmComp")}</Text>
+              </SectionBlock>
+            </>
+          ) : (
+            <>
+              <SectionBlock title={t("careers.aboutTheRole")}>
+                <Text style={styles.paragraph}>{t("careers.ambassadorAbout")}</Text>
+              </SectionBlock>
 
-          <SectionBlock title={t("careers.whatWereLooking")}>
-            <View style={{ gap: 10 }}>{ambassadorRequirements.map((text, i) => <Bullet key={i} icon="CircleCheckBig" text={text} />)}</View>
-          </SectionBlock>
+              <SectionBlock title={t("careers.keyResponsibilities")}>
+                <View style={{ gap: 10 }}>{ambassadorResponsibilities.map((r, i) => <Bullet key={i} {...r} />)}</View>
+              </SectionBlock>
 
-          <SectionBlock title={t("careers.compensation")}>
-            <Text style={styles.paragraph}>{t("careers.ambassadorComp")}</Text>
-          </SectionBlock>
+              <SectionBlock title={t("careers.whatWereLooking")}>
+                <View style={{ gap: 10 }}>{ambassadorRequirements.map((text, i) => <Bullet key={i} icon="CircleCheckBig" text={text} />)}</View>
+              </SectionBlock>
 
-          <ApplyButton
-            onPress={() => navigation.navigate(ScreenNames.Creators)}
-            icon="Users"
-            label={t("careers.applyAmbassador")}
-          />
+              <SectionBlock title={t("careers.compensation")}>
+                <Text style={styles.paragraph}>{t("careers.ambassadorComp")}</Text>
+              </SectionBlock>
+            </>
+          )}
         </PageSection>
 
         {/* Footer */}
@@ -347,10 +372,17 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   content: { width: "100%", maxWidth: 672, alignSelf: "center", paddingTop: 4 },
   intro: { color: "#D4D4D8", fontSize: 13, lineHeight: 20, marginBottom: 12, paddingHorizontal: 16 },
+  choices: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginHorizontal: 16, marginBottom: 12 },
+  choice: {
+    flexBasis: 256, flexGrow: 1, flexShrink: 1, flexDirection: "row", alignItems: "center",
+    gap: 12, padding: 16, borderRadius: 16, backgroundColor: "#18181B", borderWidth: 1, borderColor: "#52525B",
+  },
+  selectedChoice: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },
+  choiceTitle: { fontSize: 16, fontWeight: "700" },
   roleHeading: { flexGrow: 1, flexBasis: 200, flexShrink: 1 },
   roleHead: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 12, marginBottom: 10 },
-  roleTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
-  roleCategory: { color: "#A1A1AA", fontSize: 12, marginTop: 2 },
+  roleTitle: { color: "#FFFFFF", fontSize: 20, fontWeight: "700" },
+  roleCategory: { opacity: 0.8, fontSize: 12, marginBottom: 4 },
   openBadge: {
     maxWidth: "100%",
     paddingHorizontal: 8,
@@ -360,7 +392,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.20)",
   },
-  openBadgeText: { color: "#F4F4F5", fontSize: 10, fontWeight: "600" },
+  openBadgeText: { color: "#F4F4F5", fontSize: 12, fontWeight: "600" },
   tagsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 18 },
   tag: {
     maxWidth: "100%",
@@ -374,13 +406,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
   },
-  tagText: { flexShrink: 1, color: "#D4D4D8", fontSize: 11 },
-  sectionTitle: { color: "#FFFFFF", fontSize: 13, fontWeight: "600", marginBottom: 10 },
-  paragraph: { color: "#A1A1AA", fontSize: 13, lineHeight: 20 },
+  tagText: { flexShrink: 1, color: "#D4D4D8", fontSize: 12 },
+  sectionTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "600", marginBottom: 10 },
+  paragraph: { color: "#D4D4D8", fontSize: 14, lineHeight: 22 },
   bulletRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  bulletText: { flex: 1, color: "#A1A1AA", fontSize: 13, lineHeight: 19 },
+  bulletText: { flex: 1, color: "#D4D4D8", fontSize: 14, lineHeight: 22 },
   applyBtn: {
-    marginTop: 4,
+    marginBottom: 20,
     minHeight: 44,
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -391,7 +423,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   applyLabel: { flexShrink: 1, textAlign: "center", fontSize: 14, fontWeight: "600" },
-  form: { marginTop: 18, paddingTop: 18, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.08)", gap: 14 },
+  form: { marginBottom: 24, paddingTop: 18, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.08)", gap: 14 },
   formTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   fieldLabel: { color: "#D4D4D8", fontSize: 13 },
   input: {
