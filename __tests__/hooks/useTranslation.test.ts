@@ -314,6 +314,21 @@ describe('hooks/useTranslation', () => {
       expect(result.current.shouldShow).toBe(true);
     });
 
+    it('offers no control on an unlabelled post already in the reader\'s language', () => {
+      mockLanguage = 'en';
+      const { result } = renderHook(() => useTranslation({ content: 'Thanks everyone for the support, this is just the start' }, undefined, false));
+      expect(result.current.shouldShow).toBe(false);
+    });
+
+    it('stops offering the control once the server says the post is already in the reader\'s language', async () => {
+      mockLanguage = 'en';
+      mockTranslate.mockResolvedValue({ translatedText: 'gm frens', sourceLang: 'auto', sameLanguage: true, untranslated: true });
+      const { result } = renderHook(() => useTranslation({ content: 'gm frens' }, undefined, false));
+      expect(result.current.shouldShow).toBe(true);
+      await act(async () => { result.current.handleTranslate(); });
+      await waitFor(() => expect(result.current.shouldShow).toBe(false));
+    });
+
     it('returns to the original on request and stays there', async () => {
       const { result, rerender } = renderHook(() => useTranslation(SPANISH_POST, 'es'));
       await runQueuedWork();
