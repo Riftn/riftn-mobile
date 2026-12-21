@@ -386,6 +386,8 @@ interface FeedCardProps {
    * No action bar, poll or shop board.
    */
   desk?: boolean;
+  /** Music chart "Song" mode for a music video (see FeedVideoPlayer). */
+  songMode?: boolean;
 }
 
 /** Side inset for the text of an immersive post; the media ignores it. */
@@ -554,6 +556,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   stage: stageProp = false,
   onStageAnchor,
   desk = false,
+  songMode = false,
 }) => {
   usePerfProbe("FeedCard");
   const { t: _copy } = _useCopy();
@@ -2291,6 +2294,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       key={postKey}
       thumbnail={thumbnail}
       listen={musicVideoListen}
+      songMode={songMode}
       inlineWidth={tabletVideoWidth}
       postPage={fullContent}
       inlinePostCard={inlinePostCard}

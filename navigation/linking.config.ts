@@ -191,6 +191,17 @@ const RESERVED_PREFIXES = RESERVED_LINK_SEGMENTS;
 /** `@mal` (or `%40mal`, as a URL can carry it) → `mal`. */
 const stripHandleAt = (segment: string): string => segment.replace(/^(?:@|%40)/i, '');
 
+/** riftn.com/<handle>/<title>: two segments, a possible profile handle, then a
+ *  title slug (has a letter, not a number or a known sub-page). */
+export function handlePostLink(segments: string[]): { handle: string; slug: string } | null {
+  if (segments.length !== 2) return null;
+  const handle = decodeURIComponent(stripHandleAt(segments[0]));
+  const slug = segments[1].toLowerCase();
+  if (!/^[a-z0-9_.-]{1,40}$/i.test(handle) || !couldBeProfileSegment(handle.toLowerCase(), RESERVED_PREFIXES)) return null;
+  if (!/^[a-z0-9][a-z0-9-]{0,120}$/.test(slug) || !/[a-z]/.test(slug) || slug === 'live') return null;
+  return { handle, slug };
+}
+
 export const getDeepLinkPrefix = (): string[] => {
   const prefixes = [
     // Custom scheme
@@ -1002,6 +1013,17 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     //
     // dehub.io/@mal is the same profile as dehub.io/mal on web (its canonical
     // is the bare form), so the @ comes off before either test.
+    // A creator's own post address, riftn.com/<handle>/<title>. Opens the post
+    // resolver with the handle, which finds that creator's post with the title
+    // (theirs may carry a number when someone used the title first).
+    const byHandle = handlePostLink(segments);
+    if (byHandle) {
+      const query = [queryString, `by=${encodeURIComponent(byHandle.handle)}`].filter(Boolean).join('&');
+      const newPath = `/app/post/${byHandle.slug}?${query}`;
+      logger.info('Handle post link rewritten', { from: path, to: newPath });
+      return getStateFromPath(newPath, options);
+    }
+
     const profileSegment = segments.length === 1 ? stripHandleAt(segments[0]) : '';
     if (profileSegment && couldBeProfileSegment(profileSegment, RESERVED_PREFIXES)) {
       const username = decodeURIComponent(profileSegment);
@@ -1350,6 +1372,11 @@ export const parseDeepLink = (url: string): { type: string; params: Record<strin
     // the reserved list and the dot rule with getStateFromPath above — this
     // used to exclude 'app' and nothing else, so it reported /arcade as the
     // user @arcade.
+    const byHandle = handlePostLink(pathParts);
+    if (byHandle) {
+      return { type: 'post', params: { tokenId: byHandle.slug, by: byHandle.handle, ...qp } };
+    }
+
     const profileSegment = pathParts.length === 1 ? stripHandleAt(pathParts[0]) : '';
     if (profileSegment && couldBeProfileSegment(profileSegment, RESERVED_PREFIXES)) {
       return { type: 'profile', params: { username: profileSegment } };

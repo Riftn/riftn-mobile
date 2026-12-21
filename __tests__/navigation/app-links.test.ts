@@ -152,6 +152,17 @@ describe('/app routes', () => {
     expect(target(resolve('/app/post/42')).name).not.toBe('FeatureRequests');
   });
 
+  it('opens riftn.com/<handle>/<title> as that creator\'s post', () => {
+    const post = target(resolve('/moggel/Bottomless-Abyss?ref=x'));
+    expect(post.params).toMatchObject({ tokenId: 'bottomless-abyss', by: 'moggel', ref: 'x' });
+    expect(target(resolve('/@moggel/bottomless-abyss')).params).toMatchObject({ by: 'moggel' });
+    expect(target(resolve('/app/post/42')).params?.by).toBeUndefined();
+    const { handlePostLink } = jest.requireActual<typeof import('../../navigation/linking.config')>('../../navigation/linking.config');
+    expect(handlePostLink(['docs', 'terms-of-service'])).toBeNull();
+    expect(handlePostLink(['moggel', 'live'])).toBeNull();
+    expect(handlePostLink(['moggel', '123'])).toBeNull();
+  });
+
   it('opens governance, one proposal at its comment, and SuperPowers', () => {
     expect(target(resolve('/app/governance')).name).toBe('Governance');
     const proposal = target(resolve('/app/governance/p1?comment=c2'));
