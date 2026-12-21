@@ -926,7 +926,7 @@
     "replySent": "Reply sent",
     "sendPrivateReply": "Send a private reply",
     "you": "You",
-    "play": {"joinStage": "Join stage", "joinLive": "Join live", "joinGame": "Join game", "watchReplay": "Watch replay", "goToPost": "Go to post", "goToEvent": "Go to event", "collect": "Collect", "openStage": "Open stage", "hideStage": "Hide stage", "hideGame": "Hide game", "hideReplay": "Hide replay", "hideMint": "Hide mint", "hideEvent": "Hide event", "hidePost": "Hide post"},
+    "play": {"joinStage": "Join stage", "joinLive": "Join live", "joinGame": "Join game", "watchReplay": "Watch replay", "goToPost": "Go to post", "goToEvent": "Go to event", "collect": "Collect", "openStage": "Open stage", "hideStage": "Hide stage", "hideGame": "Hide game", "hideReplay": "Hide replay", "hideMint": "Hide mint", "hideEvent": "Hide event", "hidePost": "Hide post", "live": "LIVE", "story": "Story", "swipeJoin": "Swipe up to join", "swipeWatch": "Swipe up to keep watching", "swipeOpen": "Swipe up to open", "liveNow": "Live now", "lobbyPlayers": "{{players}} of {{max}} players · starts when full", "startsIn": "Starts in", "reminded": "{{n}} reminded", "going": "{{n}} going", "collectPrice": "Collect · {{price}}", "imGoing": "I'm going", "youreGoing": "You're going", "muteCreator": "Mute creator", "blockCreator": "Block creator", "hidden": "Hidden from your activity bar", "remindMe": "Remind me", "reminderSet": "Reminder set"},
     "activity": {
       "creatorBlocked": "Creator blocked",
       "creatorMuted": "Creator muted",

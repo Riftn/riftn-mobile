@@ -1694,7 +1694,7 @@
     "privateReply": "Özel bir yanıt gönder…",
     "replySent": "Yanıt gönderildi",
     "sendPrivateReply": "Özel bir yanıt gönder",
-    "play": {"joinStage": "Sahneye katıl", "joinLive": "Canlıya katıl", "joinGame": "Oyuna katıl", "watchReplay": "Tekrarı izle", "goToPost": "Gönderiye git", "goToEvent": "Etkinliğe git", "collect": "Koleksiyona ekle", "openStage": "Sahneyi aç", "hideStage": "Sahneyi gizle", "hideGame": "Oyunu gizle", "hideReplay": "Tekrarı gizle", "hideMint": "Mint’i gizle", "hideEvent": "Etkinliği gizle", "hidePost": "Gönderiyi gizle"},
+    "play": {"joinStage": "Sahneye katıl", "joinLive": "Canlıya katıl", "joinGame": "Oyuna katıl", "watchReplay": "Tekrarı izle", "goToPost": "Gönderiye git", "goToEvent": "Etkinliğe git", "collect": "Koleksiyona ekle", "openStage": "Sahneyi aç", "hideStage": "Sahneyi gizle", "hideGame": "Oyunu gizle", "hideReplay": "Tekrarı gizle", "hideMint": "Mint’i gizle", "hideEvent": "Etkinliği gizle", "hidePost": "Gönderiyi gizle", "live": "CANLI", "story": "Hikaye", "swipeJoin": "Katılmak için yukarı kaydır", "swipeWatch": "İzlemeye devam etmek için yukarı kaydır", "swipeOpen": "Açmak için yukarı kaydır", "liveNow": "Şu an canlı", "lobbyPlayers": "{{players}}/{{max}} oyuncu · dolunca başlar", "startsIn": "Başlamasına", "reminded": "{{n}} hatırlatma", "going": "{{n}} katılıyor", "collectPrice": "Koleksiyona ekle · {{price}}", "imGoing": "Katılıyorum", "youreGoing": "Katılıyorsun", "muteCreator": "Yaratıcıyı sessize al", "blockCreator": "Yaratıcıyı engelle", "hidden": "Etkinlik çubuğundan gizlendi", "remindMe": "Hatırlat", "reminderSet": "Hatırlatıcı kuruldu"},
     "activity": {
       "creatorBlocked": "İçerik üreticisi engellendi",
       "creatorMuted": "İçerik üreticisi sessize alındı",

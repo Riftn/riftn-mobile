@@ -45,6 +45,18 @@ export interface Extra {
   /** Picture and title for its page in the Moments viewer. */
   cover?: string | null;
   title?: string | null;
+  /** Post behind it, for the heart and "Go to post". */
+  tokenId?: string | null;
+  openPost?: () => void;
+  /** What its page plays or shows (concept 12-21). */
+  replayUrl?: string | null;
+  price?: string | null;
+  place?: string | null;
+  going?: number;
+  /** Paid events can't be joined with one tap. */
+  rsvpOpen?: boolean;
+  text?: string | null;
+  video?: string | null;
 }
 
 const order = ["scheduledStage", "scheduledLive", "replay", "mint", "event", "post"];

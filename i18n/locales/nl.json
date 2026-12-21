@@ -839,7 +839,7 @@
     "privateReply": "Stuur een privéantwoord…",
     "replySent": "Antwoord verzonden",
     "sendPrivateReply": "Een privéantwoord sturen",
-    "play": {"joinStage": "Stage joinen", "joinLive": "Live joinen", "joinGame": "Meedoen met spel", "watchReplay": "Replay kijken", "goToPost": "Naar post", "goToEvent": "Naar event", "collect": "Verzamelen", "openStage": "Stage openen", "hideStage": "Stage verbergen", "hideGame": "Spel verbergen", "hideReplay": "Replay verbergen", "hideMint": "Mint verbergen", "hideEvent": "Event verbergen", "hidePost": "Post verbergen"},
+    "play": {"joinStage": "Stage joinen", "joinLive": "Live joinen", "joinGame": "Meedoen met spel", "watchReplay": "Replay kijken", "goToPost": "Naar post", "goToEvent": "Naar event", "collect": "Verzamelen", "openStage": "Stage openen", "hideStage": "Stage verbergen", "hideGame": "Spel verbergen", "hideReplay": "Replay verbergen", "hideMint": "Mint verbergen", "hideEvent": "Event verbergen", "hidePost": "Post verbergen", "live": "LIVE", "story": "Story", "swipeJoin": "Veeg omhoog om mee te doen", "swipeWatch": "Veeg omhoog om verder te kijken", "swipeOpen": "Veeg omhoog om te openen", "liveNow": "Nu live", "lobbyPlayers": "{{players}} van {{max}} spelers · start als het vol is", "startsIn": "Begint over", "reminded": "{{n}} herinneringen", "going": "{{n}} gaan", "collectPrice": "Verzamelen · {{price}}", "imGoing": "Ik ga", "youreGoing": "Je gaat", "muteCreator": "Maker dempen", "blockCreator": "Maker blokkeren", "hidden": "Verborgen uit je activiteitenbalk", "remindMe": "Herinner me", "reminderSet": "Herinnering staat aan"},
     "activity": {
       "creatorBlocked": "Maker geblokkeerd",
       "creatorMuted": "Maker gedempt",

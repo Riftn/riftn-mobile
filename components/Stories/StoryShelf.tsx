@@ -113,6 +113,9 @@ function useShelfState() {
  * painted. Home mounts this at once, so Moments load alongside the first feed
  * page and are ready when the row is drawn.
  */
+/** Game cover for a lobby page in the viewer (same picture the website uses). */
+const CHARTOPIA_COVER = "https://riftn.com/arcade/chartopia-brand-v1.webp";
+
 export function StoryShelfWarm() {
   useShelfState();
   return null;
@@ -213,21 +216,43 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const livePlay = (item: LiveNowItem): ActivityPlay => item.kind === "stage" ? {
     kind: "stage", hideIds: [liveKey(item)], title: item.title,
     detail: item.count ? t("stories.spot.listening", { n: item.count, defaultValue: "{{n}} listening" }) : null,
+    show: { type: "stage", spaceId: item.id },
     main: { label: t("stories.play.joinStage", { defaultValue: "Join stage" }), icon: "mic", run: () => { closeStoryViewer(); openLive(item); } },
   } : {
     kind: "stream", hideIds: [liveKey(item)], title: item.title,
     detail: item.count ? t("stories.spot.watching", { n: item.count, defaultValue: "{{n}} watching" }) : null,
+    crowd: item.count || null,
     live: item.playbackUrl ? { streamId: item.id, urls: [item.playbackUrl] } : undefined,
+    heart: /^\d+$/.test(item.id) ? item.id : undefined,
     main: { label: t("stories.play.joinLive", { defaultValue: "Join live" }), icon: "play", run: () => openLive(item) },
   };
   const extraPlay = (row: Extra): ActivityPlay => {
-    const go = (label: string, icon: "play" | "go" = "go") => ({ label, icon, run: row.open });
-    const main = row.kind === "replay" ? go(t("stories.play.watchReplay", { defaultValue: "Watch replay" }), "play")
-      : row.kind === "mint" ? go(t("stories.play.collect", { defaultValue: "Collect" }))
-      : row.kind === "event" ? go(t("stories.play.goToEvent", { defaultValue: "Go to event" }))
-      : row.kind === "scheduledStage" ? { label: t("stories.play.openStage", { defaultValue: "Open stage" }), icon: "go" as const, run: () => { closeStoryViewer(); row.open(); } }
-      : go(t("stories.play.goToPost", { defaultValue: "Go to post" }));
-    return { kind: row.kind, hideIds: [row.kind + ":" + row.id], title: row.title, detail: detailOf(row), main };
+    const go = (label: string, icon: "play" | "go" = "go", run: () => void = row.open) => ({ label, icon, run });
+    const toPost = t("stories.play.goToPost", { defaultValue: "Go to post" });
+    const base = { kind: row.kind, hideIds: [row.kind + ":" + row.id], title: row.title, detail: detailOf(row) };
+    switch (row.kind) {
+      case "replay": return { ...base, heart: row.tokenId ?? undefined,
+        show: row.replayUrl ? { type: "replay", url: row.replayUrl } : undefined,
+        main: go(t("stories.play.watchReplay", { defaultValue: "Watch replay" }), "play") };
+      case "mint": return { ...base,
+        show: { type: "mint", postId: row.id, price: row.price },
+        main: go(row.price ? t("stories.play.collectPrice", { price: row.price, defaultValue: "Collect · {{price}}" }) : t("stories.play.collect", { defaultValue: "Collect" })),
+        second: row.openPost ? go(toPost, "go", row.openPost) : undefined };
+      case "event": return { ...base,
+        show: { type: "event", eventId: row.id, place: row.place, going: row.going },
+        toggle: row.rsvpOpen ? { type: "rsvp", eventId: row.id } : undefined,
+        main: go(t("stories.play.goToEvent", { defaultValue: "Go to event" })) };
+      case "scheduledStage": return { ...base,
+        show: { type: "countdown", at: row.at, spaceId: row.id },
+        toggle: { type: "stageReminder", spaceId: row.id },
+        main: go(t("stories.play.openStage", { defaultValue: "Open stage" }), "go", () => { closeStoryViewer(); row.open(); }) };
+      case "scheduledLive": return { ...base,
+        show: { type: "countdown", at: row.at },
+        main: go(toPost) };
+      default: return { ...base, heart: row.tokenId ?? undefined,
+        show: { type: "post", text: row.text, video: row.video },
+        main: go(toPost) };
+    }
   };
   const authorOf = (address: string, name: string | null | undefined, avatar: string | null | undefined, username?: string | null): StoryAuthor =>
     ({ address: address.toLowerCase(), username: username ?? null, displayName: name ?? null, avatarImageUrl: avatar ?? null });
@@ -247,7 +272,8 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   for (const room of lobbies) {
     const author = authorOf(room.hostAddress, room.host.replace(/^@/, ""), room.hostAvatar);
     person(author).activity.push(activityItem(author, "lobby:" + room.code, null, null, {
-      kind: "lobby", hideIds: ["lobby:" + room.code], title: "Chartopia", detail: room.players + "/" + room.max,
+      kind: "lobby", hideIds: ["lobby:" + room.code], title: room.name || null, detail: room.players + "/" + room.max,
+      show: { type: "lobby", game: "Chartopia", players: room.players, max: room.max, cover: CHARTOPIA_COVER },
       main: { label: t("stories.play.joinGame", { defaultValue: "Join game" }), icon: "game", run: () => { closeStoryViewer(); select(room.code); } },
     }));
   }
