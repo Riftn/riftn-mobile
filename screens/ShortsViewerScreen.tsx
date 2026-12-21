@@ -2761,7 +2761,8 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
   // Keep the rail separate so the empty space above a short caption still
   // takes normal media taps and vertical swipes.
   const hasPlaybackRow = !!videoUrl && !noVideo;
-  const playbackInset = onFeedMenu ? 4 : Math.max(EDGE, insets.bottom);
+  // The root safe area or Home's pager already clears navigation.
+  const playbackInset = 0;
   const scrubBottom = hasPlaybackRow ? playbackInset + 44 : onFeedMenu ? 0 : EDGE + (toolsVisible ? TOOLS_HEIGHT : 0);
   const stackBottom = scrubBottom + (videoUrl ? SCRUB_HEIGHT : onFeedMenu ? 14 : 12);
   const [subtitleControls, setSubtitleControls] = useState<CaptionControls | null>(null);
@@ -3327,9 +3328,7 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
             }}
             style={[
               styles.bottomStack,
-              watch && !captionExpanded && itemHeight - watchBottom - stackBottom > 300
-                ? { top: watchBottom + 16, right: EDGE }
-                : { bottom: stackBottom, right: side ? EDGE + 56 : EDGE },
+              { bottom: stackBottom, right: side ? EDGE + 56 : EDGE },
             ]}
           >
             <View style={[styles.captionBlock, onFeedMenu && styles.scrollerCaption]}>
@@ -5323,10 +5322,11 @@ const styles = StyleSheet.create({
   playbackButton: { width: 44, height: 44, justifyContent: "center", alignItems: "center" },
   playbackRate: { color: "#fff", fontSize: 14, fontWeight: "700", fontVariant: ["tabular-nums"] },
   creatorFollow: {
-    backgroundColor: "#fff", borderRadius: 18, paddingHorizontal: 15, minHeight: 34,
+    backgroundColor: "rgba(0,0,0,0.72)", borderRadius: 18, paddingHorizontal: 15, minHeight: 34,
+    borderWidth: 1, borderColor: "rgba(255,255,255,0.65)",
     maxWidth: "38%", justifyContent: "center", alignItems: "center",
   },
-  creatorFollowText: { color: "#111", fontSize: 14, fontWeight: "700" },
+  creatorFollowText: { color: "#fff", fontSize: 14, fontWeight: "700" },
   toolsBar: {
     position: "absolute",
     left: EDGE,

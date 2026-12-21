@@ -81,6 +81,7 @@ import { PostLicensePill } from "./PostLicensePill";
 import { MINIMAL_HAIRLINE } from "../../theme/colors";
 import ArticleCover from "../article/ArticleCover";
 import ArticleReaderBody from "../article/ArticleReaderBody";
+import { articleAccess, articleRestrictions, articleTranslation, openArticleTranslation, takeArticleTranslation } from "../../libs/article-translation";
 import { articleLook, articleReadingMinutes } from "../../libs/article";
 import ContainedFeedImage from "./ContainedFeedImage";
 import { FeedBleedContext, type FeedBleed, type MediaTool } from "./feedBleed";
@@ -1100,15 +1101,35 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     [localCategories, localTitle, displayName, thumbnail],
   );
 
+  const hiddenByStorefront = isPostHiddenByStorefront(DIGITAL_PURCHASES_ENABLED, accessInfo, isBounty, ppvUnlocked, TOKEN_SPENDING_ENABLED);
+  const canReadArticle = (isOwnerPost || (!isLocked && (!streamInfo?.isPayPerView || ppvUnlocked) && !isActuallySubGated));
+  const readerOpen = fullContent || (stageProp && (immersive || flat));
+  const account = isSignedIn ? userAddress : '';
+  const restrictions = localArticleBody ? articleRestrictions(item) : undefined;
+  const access = localArticleBody ? articleAccess(restrictions, edits.visibility ?? item.visibility, localContentRating,
+    !canReadArticle || isActuallyGated || isHidden || hiddenByStorefront || !!menuHost ||
+      matureGate.isGated || rawContentWarning.hidden || (!!restrictions?.paid && !isOwnerPost && !ppvUnlocked),
+    !!(isLocked || isPayPerView || isServerLockedPPV)) : null;
+  const readableBody = readerOpen && access?.readable ? localArticleBody : undefined;
+  const article = useMemo(() => readableBody ? articleTranslation(readableBody) : null, [readableBody]);
+  const accessKey = access?.key;
+  const scope = access ? JSON.stringify([postKey, account, access.key]) : postKey;
   const translationTexts = useMemo(() => ({
-    title: localTitle || '',
-    description: localDescription || '',
+    title: access?.readable === false ? '' : localTitle || '',
+    description: access?.readable === false ? '' : localDescription || '',
+    ...(article?.text && { article: article.text }),
     // The creator's warning line translates with the post, so a reader sees
     // the warning in their own language before deciding to open it.
     spoiler: rawContentWarning.text,
-  }), [localTitle, localDescription, rawContentWarning.text]);
+  }), [localTitle, localDescription, article, access?.readable, rawContentWarning.text]);
   const { isTranslated, translatedTexts, isLoading: translating, handleTranslate, handleShowOriginal, shouldShow: showTranslate, sourceLang: translationSourceLang } =
-    useTranslation(translationTexts, item.detectedLanguage, true, true, postKey);
+    useTranslation(translationTexts, article ? null : item.detectedLanguage, !access, access?.isPublic ?? true, scope);
+  useEffect(() => {
+    if (accessKey && takeArticleTranslation(postKey, account, accessKey, readerOpen) && article) handleTranslate();
+  }, [postKey, account, accessKey, readerOpen, article, handleTranslate]);
+  const articleBody = useMemo(() => isTranslated && article && translatedTexts.article
+    ? article.restore(translatedTexts.article).body : localArticleBody,
+  [isTranslated, article, translatedTexts.article, localArticleBody]);
   const contentWarning = useMemo(() => (
     isTranslated && translatedTexts.spoiler
       ? { ...rawContentWarning, text: translatedTexts.spoiler }
@@ -1253,6 +1274,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     } else if (tokenId != null) {
       // Hand the detail screen this card's post to paint at once, and start
       // its fetch now rather than after the new screen has rendered.
+      if (accessKey) openArticleTranslation(postKey, account, accessKey, isTranslated && !readerOpen);
       seedPostDetail(tokenId, item);
       warmRequest(`nft:${tokenId}`, () => getNFT(tokenId));
       noteProfileFeedOpen(profileFeed, tokenId);
@@ -1263,7 +1285,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     }
   }, [
     disablePress, isLive, isVideo, videoViewerReady, handleVideoViewerPress, openLive, item, tokenId, postVideoUrl, audioSource,
-    navigation, hideUserProfile, onBeforeNavigate, soundtrack, scrubBoundary.claimed, profileFeed,
+    navigation, hideUserProfile, onBeforeNavigate, soundtrack, scrubBoundary.claimed, profileFeed, accessKey, postKey, account, readerOpen, isTranslated,
   ]);
 
   const handleCardPress = useCallback(() => openPost(true), [openPost]);
@@ -2560,7 +2582,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
 
   // Owners and already-entitled viewers can still read their PPV content.
   // Only unavailable purchases and reward entries are omitted on iOS.
-  if (isPostHiddenByStorefront(DIGITAL_PURCHASES_ENABLED, accessInfo, isBounty, ppvUnlocked, TOKEN_SPENDING_ENABLED)) {
+  if (hiddenByStorefront) {
     return null;
   }
 
@@ -3087,8 +3109,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               showCategories={false}
               flagged={item.communityAlertStatus === "pending"}
             />
-            {!!localArticleBody && ((isOwnerPost || (!isLocked && (!streamInfo?.isPayPerView || ppvUnlocked) && !isActuallySubGated)) ? (
-              <View className="mt-4"><ArticleReaderBody body={localArticleBody} look={articleUi} /></View>
+            {!!localArticleBody && (canReadArticle ? (
+              <View className="mt-4"><ArticleReaderBody body={articleBody || localArticleBody} look={articleUi} /></View>
             ) : (
               <View className="mt-3 flex-row">
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: articleUi.line, borderRadius: articleUi.radius ? 999 : 0, paddingHorizontal: 12, paddingVertical: 6 }}>
@@ -3693,8 +3715,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         showCategories={fullContent}
         flagged={item.communityAlertStatus === "pending"}
       />
-      {!!localArticleBody && (fullContent && (isOwnerPost || (!isLocked && (!streamInfo?.isPayPerView || ppvUnlocked) && !isActuallySubGated)) ? (
-        <View className="mx-4 mt-4"><ArticleReaderBody body={localArticleBody} look={articleUi} /></View>
+      {!!localArticleBody && (fullContent && canReadArticle ? (
+        <View className="mx-4 mt-4"><ArticleReaderBody body={articleBody || localArticleBody} look={articleUi} /></View>
       ) : (
         <View className="mx-4 mt-3 flex-row">
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: articleUi.line, borderRadius: articleUi.radius ? 999 : 0, paddingHorizontal: 12, paddingVertical: 6 }}>
