@@ -21,7 +21,7 @@ export default function CommunityChatTools(props: ChatToolsProps) {
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }}
         onPress={action.toggle} style={styles.header}>
         <Text style={styles.label}>{copy.tools} {open ? "−" : "+"}</Text>
-        <Text numberOfLines={1} style={styles.hint}>{!open && action.sprint ? action.sprint : props.draft.length + "/" + CHAT_LIMIT}</Text>
+        <Text numberOfLines={1} style={styles.hint}>{!open && action.sprint ? action.sprint : props.draft.length > CHAT_LIMIT * 0.8 ? props.draft.length + "/" + CHAT_LIMIT : ""}</Text>
       </Pressable>
       {action.join && <Action label={action.session.join} perform={action.join} />}
       {action.localTimes && (
