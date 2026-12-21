@@ -107,7 +107,7 @@ export const IslandCapsule = memo(function IslandCapsule({
   }, [activeIndex, screenWidth]);
   if (onSelectFeed && onShortsFilters) {
     return <View style={styles.actions} pointerEvents="box-none">
-      <Pressable onPress={() => onSelectFeed(0)} style={styles.action} accessibilityRole="button" accessibilityLabel={t("common.back")}>
+      <Pressable onPress={() => onSelectFeed(0)} style={styles.action} accessibilityRole="button" accessibilityLabel={t("common.goBack")}>
         <Icon name="ArrowLeft" size={22} color={colors.foreground} />
       </Pressable>
       <View style={{ flex: 1 }} pointerEvents="none" />
