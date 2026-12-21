@@ -191,7 +191,7 @@ it('shares the Shorts layout choice between the post menu and the visible slides
   expect(viewer).toContain('const immersiveRail = appTheme.theme === "immersive";');
   expect(viewer).toContain('right: side ? (immersiveRail ? railRight + 60 : EDGE + 56) : EDGE');
   expect(viewer).toContain('style={side ? [styles.actionCell, scrollerAction && styles.scrollerCell] : styles.actionRowCell}');
-  expect(viewer).toContain('const SCROLLER_RAIL_ICON = 31;');
+  expect(viewer).toContain('const SCROLLER_RAIL_ICON = 25;');
 });
 
 it('gives Scroller a light half and keeps the light toggle inside a theme', () => {

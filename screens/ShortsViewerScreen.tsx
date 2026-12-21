@@ -393,7 +393,8 @@ interface ActionButtonProps {
 /** A liked heart is red on every theme. */
 const LIKED_HEART = "#FF2D55";
 /** Scroller's right-hand rail icons: large enough to spot at a glance over any video. */
-const SCROLLER_RAIL_ICON = 31;
+// Scroller rail: smaller icons, packed closer (owner OK 12-21, Requests bf4f0e14).
+const SCROLLER_RAIL_ICON = 25;
 
 const ActionButton: React.FC<ActionButtonProps> = ({
   side,
@@ -3464,12 +3465,12 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
             pointerEvents={scrubbing || autoHidden ? "none" : "box-none"}
             style={[styles.actionBar, {
               bottom: stackBottom, right: railRight,
-              gap: railGap ?? Math.min(15, Math.max(2, (itemHeight - stackBottom - (scroller && photoSongUrl ? 44 : 0) - (onFeedMenu ? 400 : 460)) / 8)),
+              gap: railGap ?? (scroller ? 4 : Math.min(15, Math.max(2, (itemHeight - stackBottom - (onFeedMenu ? 400 : 460)) / 8))),
             }, scrubbing && { opacity: 0 }]}>
             <View style={{ alignItems: "center", marginBottom: 10 }}>
               <Pressable onPress={handleUserPress} onLongPress={onFeedMenu} delayLongPress={400} accessibilityRole="button" accessibilityLabel={displayName}
-                style={{ borderRadius: scroller ? 25 : 22, borderWidth: 2, borderColor: "#fff", overflow: "hidden" }}>
-                <Avatar uri={avatarUrl} name={displayName} animate={isActive} size={scroller ? 46 : 38} />
+                style={{ borderRadius: 22, borderWidth: 2, borderColor: "#fff", overflow: "hidden" }}>
+                <Avatar uri={avatarUrl} name={displayName} animate={isActive} size={scroller ? 40 : 38} />
               </Pressable>
             </View>
             {actionButtons}
@@ -5465,7 +5466,7 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   scrollerCaption: { marginBottom: 0, gap: 7 },
-  scrollerCount: { color: "#fff", fontSize: 13, fontWeight: "600", fontVariant: ["tabular-nums"] },
+  scrollerCount: { color: "#fff", fontSize: 12, fontWeight: "600", fontVariant: ["tabular-nums"] },
   captionBlock: {
     // Web's `mb-3`, both between the creator row and the caption and between
     // the caption and the action row. It is a gap rather than a margin on
@@ -5554,7 +5555,7 @@ const styles = StyleSheet.create({
   actionCell: {
     width: 52, minHeight: 44, alignItems: "center", justifyContent: "center", gap: 2,
   },
-  scrollerCell: { width: 58, minHeight: 52, gap: 3 },
+  scrollerCell: { width: 50, minHeight: 44, gap: 2 },
   // Equal touch targets under the caption.
   actionRow: { flexDirection: "row", alignItems: "stretch", marginTop: 12 },
   actionRowCell: {
