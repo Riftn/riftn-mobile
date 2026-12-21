@@ -57,7 +57,7 @@ import { useTipAnimations } from "../../hooks/useTipAnimations";
 import { useReactions } from "../../hooks/useReactions";
 import { useEngagementWeight } from "../../hooks/useEngagementWeight";
 import type { ReactionType } from "../LiveProducer/ReactionOverlay";
-import type { PostReaction } from "../../libs/reactions";
+import { STRIP_TO_POST_REACTION } from "../../libs/live-reaction-picker";
 import { useWebSocket } from "../../context/WebSocketContext";
 import { acquireStreamViewer } from '../../libs/stream-presence';
 import {
@@ -204,14 +204,6 @@ const buildHlsFromPlayback = (
 
 /** Quick reactions on a held chat line, the same six the main live chat offers. */
 const LIVE_HOLD_REACTIONS = ["\u{1F525}", "\u2764\uFE0F", "\u{1F602}", "\u{1F440}", "\u{1F4AF}", "\u{1F64C}"];
-
-/** Strip reactions that have a post reaction of the same meaning. */
-const STRIP_TO_POST_REACTION: Partial<Record<ReactionType, PostReaction>> = {
-  LIKE: "like",
-  HEART: "love",
-  LAUGH: "lol",
-  SUPPORT: "respect",
-};
 
 const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const { onCloseRoom, roomPreview } = props;
@@ -2122,10 +2114,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         }),
     [hideStart, onSwipeDown],
   );
-  // Lives and saved replays page into each other: one person is usually on
-  // air, so lives alone left nothing to swipe to.
   const browseLive = !embedded && isSignedIn && ownerStatus === "viewer" &&
-    ((isLiveEffective && !isEndedEffective && isPlayable) || isPlayingReplay);
+    isLiveEffective && !isEndedEffective && isPlayable;
   const { data: broadcasts } = useQuery({
     ...liveStreamsQuery,
     enabled: browseLive,
@@ -2133,7 +2123,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   });
   const blocksVersion = useBlockedAuthorsVersion();
   const rooms = useMemo(
-    () => swipeRooms(liveStreamRows(broadcasts), isAuthorBlocked, { withReplays: true }),
+    () => swipeRooms(liveStreamRows(broadcasts), isAuthorBlocked),
     [broadcasts, blocksVersion],
   );
   const roomIndex = rooms.findIndex((room) => room.streamId === streamId);
@@ -2238,6 +2228,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // double tap on the left or right of the middle jumps back or forward.
   // Taps above or below the middle still clear or restore the screen.
   const liveTaps = useLiveTapGestures({
+    liveLike: streamId && isPlayable && isLiveEffective && !isPausedEffective && !roomPreview
+      ? { streamId, like: handleLiveLike }
+      : undefined,
     toggle: () => {
       if (!isPlayable) return;
       if (isPlayingReplay) toggleReplay();
@@ -2655,6 +2648,15 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const closeReactors = useCallback(() => setReactorsFor(null), []);
   // The menu owns its selection. A hold must not re-render the video player
   // or rebuild the activity list, even when the audience is changing.
+  const canReply = !!isSignedIn && !!liveChat.connected && !!canChat && !liveChat.isBanned && !muted;
+  const replyToLine = useCallback((activity: ChatActivity) => {
+    if (!activity.id) return;
+    setReplyingTo({
+      id: activity.id,
+      name: activity.user?.displayName || activity.user?.username || activity.meta?.username || "",
+      content: activity.meta?.gifUrl ? "GIF" : String(activity.meta?.content || ""),
+    });
+  }, []);
   const renderLineActions = (held: HeldLine | null, close: () => void) => {
     const afterClose = (next: () => void, delay = 350) => {
       close();
@@ -2671,10 +2673,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     const canInteract = !!isSignedIn && !!heldId && !!liveChat.connected;
     const holdTiles: HoldTile[] = [];
     if (held) {
-      if (canInteract && !!canChat && !liveChat.isBanned && !muted) holdTiles.push({
+      if (canReply && heldId) holdTiles.push({
         key: "reply", icon: "Reply", prime: true, label: t("liveChat.reply"),
         onPress: () => {
-          setReplyingTo({ id: heldId!, name: heldName, content: held.activity.meta?.gifUrl ? "GIF" : heldText });
+          replyToLine(held.activity);
           close();
         },
       });
@@ -2861,7 +2863,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     <>
       {/* On a phone the lane beside the list stays free for picture gestures. */}
       <Animated.View style={[holdLiftStyle, panelWidth ? { flex: 1, minHeight: 0 } : { flexShrink: 1, minHeight: 0, marginRight: liveRoom ? EDGE + 64 : 0 }]} pointerEvents="box-none">
-        <LiveViewerChat fillPanel={!!panelWidth} overlayHeight={chatHeight} activities={chatActivities} onHold={openLineMenu} holding={liftingChat} myAddress={me} onShowReactors={setReactorsFor} highlightId={linkLitId} />
+        <LiveViewerChat fillPanel={!!panelWidth} overlayHeight={chatHeight} activities={chatActivities} onHold={openLineMenu} onReply={canReply && !editingLine ? replyToLine : undefined} holding={liftingChat} myAddress={me} onShowReactors={setReactorsFor} highlightId={linkLitId} />
       </Animated.View>
       <SettingsOptionModal
         visible={!!lineMenu}
@@ -3048,7 +3050,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           <LiveTimeshiftBar timeshift={timeshift} />
         ) : null}
 
-        {swipeHint && !chromeHidden ? (
+        {swipeHint && hasNextRoom && !chromeHidden ? (
           <View pointerEvents="none" testID="live-swipe-hint" style={{ position: "absolute", left: 24, right: 24, top: "40%", alignItems: "center", zIndex: 5 }}>
             <View className="dark-surface" style={{ borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: "rgba(0,0,0,0.65)" }}>
               <Text style={{ color: "#fff", fontSize: 14, fontWeight: "500" }}>{t("live.swipeHint")}</Text>
