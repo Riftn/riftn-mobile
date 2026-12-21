@@ -1,5 +1,5 @@
 {
-  "composerKit": {"hours": "ساعات", "days": "أيام", "discardMoment": "بدك تتجاهل هاللحظة؟"},
+  "composerKit": {"hours": "ساعات", "days": "أيام", "discardMoment": "أحذف هالقصة؟"},
   "chatBubble": {
     "title": "لون الفقاعة",
     "allTitle": "لون الفقاعة لكل المحادثات",

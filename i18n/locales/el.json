@@ -1,5 +1,5 @@
 {
-  "composerKit": {"hours": "Ώρες", "days": "Ημέρες", "discardMoment": "Απόρριψη αυτής της στιγμής;"},
+  "composerKit": {"hours": "Ώρες", "days": "Ημέρες", "discardMoment": "Να απορριφθεί αυτή η ιστορία;"},
   "chatBubble": {
     "title": "Χρώμα φούσκας",
     "allTitle": "Χρώμα φούσκας για όλες τις συνομιλίες",

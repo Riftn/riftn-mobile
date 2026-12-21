@@ -1,5 +1,5 @@
 {
-  "composerKit": {"hours": "ساعت", "days": "روز", "discardMoment": "این لحظه کنار گذاشته شود؟"},
+  "composerKit": {"hours": "ساعت", "days": "روز", "discardMoment": "این داستان حذف شود؟"},
   "chatBubble": {
     "title": "رنگ حباب",
     "allTitle": "رنگ حباب برای همه گفتگوها",

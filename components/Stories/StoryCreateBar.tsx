@@ -151,7 +151,7 @@ function VisibleTodayBar() {
             </Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.iconBtn} activeOpacity={0.85} onPress={() => pick("moment")}
-            accessibilityRole="button" accessibilityLabel={t("stories.ask.moment", { defaultValue: "Moment" })}>
+            accessibilityRole="button" accessibilityLabel={t("stories.ask.moment", { defaultValue: "Story" })}>
             <Icon name="Camera" size={20} color={ink} />
           </TouchableOpacity>
           <TouchableOpacity style={styles.iconBtn} activeOpacity={0.85} onPress={() => pick("live")}

@@ -1,5 +1,5 @@
 {
-  "composerKit": {"hours": "तास", "days": "दिवस", "discardMoment": "हा क्षण रद्द करायचा?"},
+  "composerKit": {"hours": "तास", "days": "दिवस", "discardMoment": "ही स्टोरी टाकून द्यायची?"},
   "chatBubble": {
     "title": "बबलचा रंग",
     "allTitle": "सर्व चॅटसाठी बबलचा रंग",

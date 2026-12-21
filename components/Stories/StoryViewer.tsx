@@ -520,7 +520,7 @@ export default function StoryViewer({
       setSheet(null);
       toastSuccess(t("stories.linkCopied", { defaultValue: "Link copied" }));
     } catch {
-      toastError(t("stories.copyLinkFailed", { defaultValue: "Couldn't copy the moment link." }));
+      toastError(t("stories.copyLinkFailed", { defaultValue: "Couldn't copy the story link." }));
     }
   };
   // Caption + words drawn on the picture, in the viewer's language.
@@ -564,7 +564,7 @@ export default function StoryViewer({
         true,
       );
     } catch {
-      if (originalRequest.current === request) toastError(t("stories.originalUnavailable", { defaultValue: "The original moment is no longer available." }));
+      if (originalRequest.current === request) toastError(t("stories.originalUnavailable", { defaultValue: "The original story is no longer available." }));
     } finally {
       if (originalRequest.current === request) {
         originalRequest.current = null;
@@ -604,7 +604,7 @@ export default function StoryViewer({
     setSending(true);
     const input = replyInput.current;
     try {
-      const outcome = await sendStoryReply(item.id, text, t("stories.repliedTo", { defaultValue: "Replied to your moment" }), me, ws);
+      const outcome = await sendStoryReply(item.id, text, t("stories.repliedTo", { defaultValue: "Replied to your story" }), me, ws);
       if (outcome === "paid-chat") {
         toastError(t("stories.paidChat", { defaultValue: "This person charges for messages. Open the chat to send it." }));
       } else {
@@ -626,7 +626,7 @@ export default function StoryViewer({
     try {
       await deleteStory(item.id);
       void queryClient.invalidateQueries({ queryKey: ["moment-archive", me] });
-      toastSuccess(t("stories.deleted", { defaultValue: "Moment deleted" }));
+      toastSuccess(t("stories.deleted", { defaultValue: "Story deleted" }));
       setSheet(null);
       const rest = entry.items.filter((x) => x.id !== item.id);
       if (!rest.length) return onClose();
@@ -841,7 +841,7 @@ export default function StoryViewer({
               <ShadowedIcon name={muted ? "VolumeX" : "Volume2"} size={19} />
             </Pressable>
           ) : null}
-          <Pressable onPress={() => setSheet("more")} hitSlop={6} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel={t("stories.moreActions", { defaultValue: "Moment options" })} accessibilityState={{ expanded: sheet === "more" }}>
+          <Pressable onPress={() => setSheet("more")} hitSlop={6} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel={t("stories.moreActions", { defaultValue: "Story options" })} accessibilityState={{ expanded: sheet === "more" }}>
             <ShadowedIcon name="EllipsisVertical" size={20} />
           </Pressable>
           <Pressable onPress={onClose} hitSlop={6} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel={t("common.close", { defaultValue: "Close" })}>
@@ -859,7 +859,7 @@ export default function StoryViewer({
           {!item.activity ? (
             <View style={styles.pill}>
               <View style={[styles.tag, { backgroundColor: accent }]}>
-                <Text style={styles.tagText}>{t("stories.momentTag", { defaultValue: "MOMENT" })}</Text>
+                <Text style={styles.tagText}>{t("stories.momentTag", { defaultValue: "STORY" })}</Text>
               </View>
             </View>
           ) : null}
@@ -908,7 +908,7 @@ export default function StoryViewer({
               {item.remixSourceId ? (
                 <TouchableOpacity style={[styles.original, styles.darkGlass]} onPress={() => void openOriginal()} disabled={openingOriginal} accessibilityRole="button">
                   <Icon name="Repeat2" size={16} color="#fff" />
-                  <Text style={styles.originalText} numberOfLines={1}>{t("stories.watchOriginal", { defaultValue: "Watch original moment" })}</Text>
+                  <Text style={styles.originalText} numberOfLines={1}>{t("stories.watchOriginal", { defaultValue: "Watch original story" })}</Text>
                 </TouchableOpacity>
               ) : null}
               {item.caption ? (
@@ -1061,7 +1061,7 @@ export default function StoryViewer({
                 .then((r: any) => {
                   if (r && r.status === false) throw new Error("mute failed");
                   void queryClient.invalidateQueries({ queryKey: ["story-shelf"] });
-                  toastSuccess(t("stories.mutedToast", { defaultValue: "Muted. You won't see their Moments or posts." }));
+                  toastSuccess(t("stories.mutedToast", { defaultValue: "Muted. You won't see their Stories or posts." }));
                   goAuthor(1);
                 })
                 .catch(() => toastError(t("common.tryAgain", { defaultValue: "Try again" })));
@@ -1163,7 +1163,7 @@ function ViewerSheet({
             {onShareToDm && <SheetRow icon="Send" label={t("feedCard.sendInMessage")} onPress={onShareToDm} />}
             {onCopyLink && <SheetRow icon="Link2" label={t("postOptions.copyLink", { defaultValue: "Copy link" })} onPress={onCopyLink} />}
             {onShareOutside && <SheetRow icon="Share2" label={t("stories.share", { defaultValue: "Share" })} onPress={onShareOutside} />}
-            {onRemix && <SheetRow icon="Repeat2" label={t("stories.addToMoment", { defaultValue: "Add to your Moment" })} onPress={onRemix} />}
+            {onRemix && <SheetRow icon="Repeat2" label={t("stories.addToMoment", { defaultValue: "Add to your Story" })} onPress={onRemix} />}
             <SheetRow icon="X" label={t("common.cancel", { defaultValue: "Cancel" })} onPress={onClose} />
           </>
         ) : null}
@@ -1184,7 +1184,7 @@ function ViewerSheet({
             {own ? (
               <>
                 <SheetRow icon="Eye" label={t("stories.whoWatched", { defaultValue: "Who watched" })} onPress={() => onPick("viewers")} />
-                <SheetRow icon="Trash2" label={t("stories.delete", { defaultValue: "Delete moment" })} danger onPress={() => onPick("delete")} />
+                <SheetRow icon="Trash2" label={t("stories.delete", { defaultValue: "Delete story" })} danger onPress={() => onPick("delete")} />
               </>
             ) : (
               <>
@@ -1199,7 +1199,7 @@ function ViewerSheet({
         ) : null}
         {kind === "delete" ? (
           <>
-            <Text style={styles.sheetTitle}>{t("stories.deleteConfirm", { defaultValue: "Delete this moment?" })}</Text>
+            <Text style={styles.sheetTitle}>{t("stories.deleteConfirm", { defaultValue: "Delete this story?" })}</Text>
             <SheetRow icon="Trash2" label={t("common.delete", { defaultValue: "Delete" })} danger onPress={onDelete} />
             <SheetRow icon="X" label={t("common.cancel", { defaultValue: "Cancel" })} onPress={onClose} />
           </>

@@ -1,5 +1,5 @@
 {
-  "composerKit": {"hours": "Сағат", "days": "Күн", "discardMoment": "Бұл сәтті тастау керек пе?"},
+  "composerKit": {"hours": "Сағат", "days": "Күн", "discardMoment": "Бұл оқиғадан бас тартасыз ба?"},
   "chatBubble": {
     "title": "Көпіршік түсі",
     "allTitle": "Барлық чатқа арналған көпіршік түсі",

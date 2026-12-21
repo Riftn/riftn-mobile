@@ -1,5 +1,5 @@
 {
-  "composerKit": {"hours": "Timer", "days": "Dager", "discardMoment": "Forkaste dette øyeblikket?"},
+  "composerKit": {"hours": "Timer", "days": "Dager", "discardMoment": "Vil du forkaste denne historien?"},
   "chatBubble": {
     "title": "Boblefarge",
     "allTitle": "Boblefarge for alle chatter",
