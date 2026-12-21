@@ -847,6 +847,7 @@
       "join": "Unirse",
       "liveHidden": "Directo oculto",
       "options": "Opciones de actividad",
+      "replay": "Repetición",
       "showBar": "Mostrar barra de actividad",
       "storyHidden": "Momento oculto",
       "watchLive": "Ver directo",
@@ -7673,6 +7674,7 @@
     "coopInviteText": "Lucha a mi lado en {{title}} en Riftn"
   },
   "arcade": {
+    "lobbyLabel": "Sala",
     "pricePerStart": "RIFT de la aplicación por partida",
     "manageGames": "Gestionar mis juegos",
     "voice": {

@@ -48,6 +48,7 @@ jest.mock('../../context/PagerGestureContext', () => ({
   useHorizontalSectionGuard: () => null,
 }));
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ isLight: mockIsLight }) }));
+jest.mock('../../components/Stories/useExtraActivity', () => ({ useExtraActivity: () => [] }));
 jest.mock('../../hooks/useGameLobbies', () => ({ useGameLobbies: () => [] }));
 jest.mock('../../components/games/LobbyDetails', () => ({ useLobbyDetails: () => ({ details: null }) }));
 jest.mock('../../hooks/useHomePostFilter', () => ({ useHomeMatureAllowed: () => false }));
@@ -128,17 +129,18 @@ it('hides the Moment cover and keeps separate Live, Story, and Create controls',
   const storyMedia = tree.root.findAll(node => ['opening.jpg', 'poster.jpg'].includes(node.props.source?.uri));
   expect(storyMedia).toHaveLength(0);
   const card = tree.root.findByProps({ accessibilityRole: 'button', accessibilityLabel: '@the_handle' });
-  expect(card.findAll(node => String(node.type) === 'Text').map(node => node.props.children)).toEqual(['@the_handle']);
+  expect(card.findAll(node => String(node.type) === 'Text').map(node => node.props.children)).toContain('@the_handle');
+  expect(card.findByProps({ name: 'Camera', size: 16 })).toBeTruthy();
   tap('@the_handle');
   expect(mockOpenStory).toHaveBeenCalledWith([
     expect.objectContaining({ items: [expect.objectContaining({ id: 'opening', mediaUrl: 'opening.jpg' })] }),
   ], 0);
   const createTile = tree.root.findByType(StoryCreateTile);
   const plus = createTile.findByProps({ name: 'Plus' });
-  expect(tree.root.findByProps({ name: '@the_handle', size: 36 })).toBeTruthy();
+  expect(tree.root.findByProps({ name: '@the_handle', size: 36, radius: 18 })).toBeTruthy();
   expect(createTile.props.height).toBe(52);
   expect(plus.props.size).toBe(18);
-  expect(plus.parent?.props.style).toContainEqual(expect.objectContaining({ width: 52, height: 52, borderRadius: 15, borderWidth: 1 }));
+  expect(plus.parent?.props.style).toContainEqual(expect.objectContaining({ width: 52, height: 52, borderRadius: 26, borderWidth: 1 }));
   expect(mockOpenStory).toHaveBeenCalledTimes(1);
   act(() => tree.unmount());
 });
@@ -208,7 +210,7 @@ it('outlines live and moment pills with no grey fill in light mode', () => {
   mockIsLight = true;
   try {
     act(() => { tree = create(<StoryShelf />); });
-    const pills = tree.root.findAll(node => String(node.type) === 'TouchableOpacity' && Array.isArray(node.props.style) && node.props.style.some(
+    const pills = tree.root.findAll(node => String(node.type) === 'View' && Array.isArray(node.props.style) && node.props.style.some((style: { width?: number } | undefined) => style?.width === 176) && node.props.style.some(
       (style: { borderColor?: string } | undefined) => style?.borderColor === 'hsla(240,8%,4%,0.08)',
     ));
     expect(pills).toHaveLength(2);

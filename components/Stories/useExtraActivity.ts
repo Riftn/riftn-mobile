@@ -1,0 +1,88 @@
+import { useQuery } from "@tanstack/react-query";
+import { rankActivity, RIFTN_ACCOUNT, type Extra } from "./activity";
+import { useNavigation } from "@react-navigation/native";
+import { useStages } from "../../context/StageContext";
+import { useHomePostFilter } from "../../hooks/useHomePostFilter";
+import { useKidsModeLock } from "../../hooks/useKidsModeLock";
+import { liveStreamsQuery, liveStreamRows } from "../../hooks/useLiveStreams";
+import { getEvents } from "../../services/events.service";
+import { extractReplayUrl } from "../../libs/live-replay";
+import { getNFTs } from "../../services/nft.service";
+import { collect } from "../../services/collect.service";
+import { ScreenNames } from "../../navigation/ScreenNames";
+
+interface Stream {
+  _id?: string;
+  streamId?: string;
+  tokenId?: string | number;
+  address?: string;
+  account?: { address?: string; displayName?: string | null; username?: string | null; avatarImageUrl?: string | null };
+  streamer?: Stream["account"];
+  status?: string;
+  scheduledAt?: string;
+  scheduledFor?: string;
+  endedAt?: string;
+  recording?: { durationSec?: number };
+}
+
+export function useExtraActivity(viewer: string, enabled: boolean) {
+  const kids = useKidsModeLock();
+  const visible = useHomePostFilter();
+  const active = enabled && !kids;
+  const navigation = useNavigation<any>();
+  const { scheduledSpaces: spaces } = useStages();
+  const live = useQuery({ ...liveStreamsQuery, enabled: active });
+  const streams: Stream[] = liveStreamRows(live.data);
+  const options = { enabled: active, staleTime: 120_000, retry: false };
+  const market = useQuery({
+    ...options, queryKey: ["shelf-mints", viewer],
+    queryFn: () => collect.activity({ includePayments: false, limit: 40 }),
+  });
+  const official = useQuery({
+    ...options, queryKey: ["shelf-official", viewer],
+    queryFn: async () => (await getNFTs({ minter: RIFTN_ACCOUNT, sortBy: "createdAt", unit: 4 })).result,
+  });
+  const events = useQuery({ ...options, queryKey: ["shelf-events", viewer], queryFn: () => getEvents("upcoming") });
+  const rows: Extra[] = [];
+  if (!active) return rows;
+  for (const stage of spaces) {
+    if (!stage.scheduled_at || stage.status !== "scheduled") continue;
+    const wallet = stage.host_wallet_address;
+    rows.push({ kind: "scheduledStage", id: stage.id, wallet, name: stage.host_username || wallet,
+      avatar: stage.host_avatar, at: stage.scheduled_at, open: () => navigation.navigate(ScreenNames.Stages, { scheduledId: stage.id }) });
+  }
+  for (const stream of streams) {
+    const id = stream._id || stream.streamId;
+    const account = stream.account || stream.streamer;
+    const wallet = stream.address || account?.address;
+    if (!id || !wallet || !visible(stream)) continue;
+    const identity = { id, wallet, name: account?.displayName || account?.username || wallet, avatar: account?.avatarImageUrl };
+    const at = stream.scheduledFor || stream.scheduledAt;
+    if (at && stream.status?.toLowerCase() === "scheduled" && stream.tokenId != null) {
+      rows.push({ ...identity, kind: "scheduledLive", at, open: () => navigation.navigate(ScreenNames.PostResolver, { tokenId: String(stream.tokenId) }) });
+    } else if (stream.endedAt && extractReplayUrl(stream)) {
+      const seconds = Math.floor(stream.recording?.durationSec || 0);
+      rows.push({ ...identity, kind: "replay", at: stream.endedAt,
+        detail: seconds > 0 ? Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0") : undefined,
+        open: () => navigation.navigate(ScreenNames.LiveViewer, { streamId: id, tokenId: stream.tokenId, isLive: false }) });
+    }
+  }
+  for (const event of market.data?.items || []) {
+    const id = event.item.postId;
+    if (!id || event.verb !== "minted") continue;
+    const actor = event.actor;
+    rows.push({ kind: "mint", id, wallet: actor.address, name: actor.displayName || actor.username || actor.address,
+      avatar: actor.avatarImageUrl, at: event.at, open: () => navigation.navigate(ScreenNames.PostInfo, { tokenId: id }) });
+  }
+  for (const event of events.data || []) {
+    if (event.is_private || event.community_id || !event.event_number) continue;
+    const wallet = event.creator_wallet_address;
+    rows.push({ kind: "event", id: event.id, wallet, name: event.creator_username || wallet, avatar: event.creator_avatar,
+      at: event.starts_at, open: () => navigation.navigate(ScreenNames.Events, { eventNumber: String(event.event_number) }) });
+  }
+  const post = official.data?.find(p => p.minter?.toLowerCase() === RIFTN_ACCOUNT && p.tokenId != null && visible(p));
+  if (post) rows.push({ kind: "post", id: String(post.tokenId), wallet: RIFTN_ACCOUNT, name: "Riftn",
+    avatar: post.minterAvatarUrl || post.minterUser?.avatarImageUrl || post.creator?.avatarImageUrl,
+    at: post.createdAt, open: () => navigation.navigate(ScreenNames.PostResolver, { tokenId: String(post.tokenId) }) });
+  return rankActivity(rows, Date.now());
+}

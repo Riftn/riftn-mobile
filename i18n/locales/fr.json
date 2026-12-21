@@ -847,6 +847,7 @@
       "join": "Rejoindre",
       "liveHidden": "Direct masqué",
       "options": "Options d’activité",
+      "replay": "Rediffusion",
       "showBar": "Afficher la barre d’activité",
       "storyHidden": "Moment masqué",
       "watchLive": "Regarder le direct",
@@ -7677,6 +7678,7 @@
     "coopInviteText": "Bats-toi à mes côtés dans {{title}} sur Riftn"
   },
   "arcade": {
+    "lobbyLabel": "Salon",
     "manageGames": "Gérer mes jeux",
     "pricePerStart": "RIFT dans l’application par partie",
     "voice": {

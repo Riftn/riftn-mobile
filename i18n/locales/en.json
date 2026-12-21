@@ -934,6 +934,7 @@
       "join": "Join",
       "liveHidden": "Live hidden",
       "options": "Activity options",
+      "replay": "Replay",
       "showBar": "Show activity bar",
       "storyHidden": "Story hidden",
       "watchLive": "Watch live",
@@ -7865,6 +7866,7 @@
     "coopInviteText": "Fight next to me in {{title}} on Riftn"
   },
   "arcade": {
+    "lobbyLabel": "Lobby",
     "pricePerStart": "In-app RIFT per start",
     "manageGames": "Manage my games",
     "voice": {
