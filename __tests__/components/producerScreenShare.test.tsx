@@ -68,3 +68,26 @@ it('puts screen sharing under More in the slim live row', () => {
   expect(props.onEnd).toHaveBeenCalledTimes(1);
   act(() => tree.unmount());
 });
+
+it('allows both devices off in setup and only offers captured devices on air', () => {
+  const props = { onStart: jest.fn(), onEnd: jest.fn(), micMuted: true, cameraOff: true,
+    onToggleMic: jest.fn(), onToggleCamera: jest.fn(), onFlipCamera: jest.fn(), externalMode: false,
+    onToggleExternal: jest.fn() };
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(<ProducerBottomBar {...props} stage="ready" needsInput startDisabled />); });
+  expect(tree.root.findByProps({ accessibilityLabel: 'live.unmuteMic' })).toBeDefined();
+  expect(tree.root.findByProps({ accessibilityLabel: 'live.cameraOn' })).toBeDefined();
+  act(() => tree.root.findAllByType('TouchableOpacity' as any).at(-1)!.props.onPress());
+  const preview = jest.fn();
+  act(() => { tree.update(<ProducerBottomBar {...props} stage="ready" micMuted={false} onPreview={preview} />); });
+  const button = tree.root.findAllByType('TouchableOpacity' as any).at(-1)!;
+  expect(button.findByType('Text' as any).props.children).toBe('liveStudio.preview');
+  act(() => button.props.onPress());
+  expect(preview).toHaveBeenCalledTimes(1);
+  expect(props.onStart).not.toHaveBeenCalled();
+  act(() => { tree.update(<ProducerBottomBar {...props} stage="live" compact micMuted={false} canToggleCamera={false} />); });
+  const sheet = tree.root.findByType('SettingsOptionModal' as any);
+  expect(sheet.props.options.map((o: { value: string }) => o.value)).toEqual(['mic']);
+  expect(tree.root.findAllByProps({ onPress: props.onFlipCamera })).toHaveLength(0);
+  act(() => tree.unmount());
+});

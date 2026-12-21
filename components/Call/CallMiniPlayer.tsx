@@ -32,7 +32,8 @@ const CallMiniPlayer: React.FC = () => {
 
   const fallback = isRinging
     ? t(peerReached ? "calls.ringing" : "calls.calling")
-    : isReconnecting ? t("calls.reconnecting") : t("calls.connecting");
+    : t("calls.connecting");
+  const warning = isReconnecting && !isRinging ? t("calls.reconnecting") : null;
   // A group call folds to its name.
   const isGroup = !!currentCall?.group_id;
   const name = isGroup ? currentCall?.group_name || peer.name : peer.name;
@@ -44,12 +45,12 @@ const CallMiniPlayer: React.FC = () => {
         style={styles.who}
         onPress={() => setMinimized(false)}
         accessibilityRole="button"
-        accessibilityLabel={t("calls.expand")}
+        accessibilityLabel={warning ? `${warning}, ${t("calls.expand")}` : t("calls.expand")}
       >
         <Avatar uri={isGroup ? null : peer.avatarUrl} size={36} name={name} />
         <View style={styles.text}>
           <Text style={styles.name} numberOfLines={1}>{name}</Text>
-          <Text style={styles.time} numberOfLines={1}><CallDuration fallback={fallback} /></Text>
+          <Text style={styles.time} numberOfLines={1}>{warning ?? <CallDuration fallback={fallback} />}</Text>
         </View>
         {isCallActive ? <CallWave paused={isMuted} height={16} color="#F4F4F5" /> : null}
       </Pressable>

@@ -146,8 +146,16 @@ const LiveProducerScreen: React.FC = () => {
   // Legacy simulated messages removed; real chat handled inside ProducerFloatingChat
   const [startedAt, setStartedAt] = useState<number | null>(null);
   // Unseen chat badge removed (panel itself can manage highlighting later)
-  const [micMuted, setMicMuted] = useState(false);
-  const [cameraOff, setCameraOff] = useState(false);
+  // Only an explicit preview choice may add a device. Live mute and studio
+  // scenes can silence an existing track, never opt into a missing one.
+  const [micEnabled, setMicEnabled] = useState(true);
+  const [cameraEnabled, setCameraEnabled] = useState(!game);
+  const [previewRequested, setPreviewRequested] = useState(false);
+  const [micPaused, setMicMuted] = useState(false);
+  const [cameraPaused, setCameraOff] = useState(false);
+  const micMuted = !micEnabled || micPaused;
+  const cameraOff = !game && (!cameraEnabled || cameraPaused);
+  const [previewReady, setPreviewReady] = useState(false);
   // Sharing the phone's screen instead of the camera (only while live).
   const [screenSharing, setScreenSharing] = useState(false);
   const [gameRequested, setGameRequested] = useState(false);
@@ -1029,9 +1037,11 @@ const LiveProducerScreen: React.FC = () => {
       console.log("[LiveProducer] WebRTCPublisher error escalated:", err);
       publisherFailed?.(typeof err === "string" ? err : err?.message || t("copy.89661a0a6f9d", { defaultValue: "Publisher error" }));
       setPublisherConnected(false);
-      setCameraOff(true);
       if (stage === "live" || stage === "starting") {
+        setCameraOff(true);
         end().catch(() => {});
+      } else {
+        setPreviewRequested(false);
       }
     },
     [publisherFailed, setPublisherConnected, stage, end, t]
@@ -1066,15 +1076,6 @@ const LiveProducerScreen: React.FC = () => {
     setExternalMode(false);
   }, []);
 
-  useEffect(() => {
-    // An encoder stream never touches the camera, so it has nothing to ask for.
-    if (game || !permission || externalMode || !streamChecked) return;
-    if (!permission.granted && permission.canAskAgain) requestPermission();
-    // Keyed on the values, not the object: the re-read below hands back a new
-    // object with the same answer, which must not raise a second prompt.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [permission?.status, permission?.canAskAgain, requestPermission, externalMode, streamChecked, game]);
-
   // The hook only reads the permission on mount, so a grant made in system
   // settings would stay invisible until the screen was reopened.
   useEffect(() => {
@@ -1085,8 +1086,27 @@ const LiveProducerScreen: React.FC = () => {
     return () => sub.remove();
   }, [permission?.granted, getPermission]);
 
-  const toggleMic = useCallback(() => setMicMuted((m) => !m), []);
-  const toggleCamera = useCallback(() => setCameraOff((c) => !c), []);
+  const choosingDevices = !game && !externalMode && (stage === "idle" || stage === "creating" || stage === "ready");
+  const choosingMic = choosingDevices || (!!game && !gameRequested && !externalMode);
+  const toggleMic = useCallback(() => {
+    if (choosingMic && !micPaused) {
+      setPreviewRequested(false);
+      setMicEnabled(value => !value);
+    } else setMicMuted(value => !value);
+  }, [choosingMic, micPaused]);
+  const toggleCamera = useCallback(() => {
+    if (!choosingDevices) {
+      setCameraOff(value => !value);
+      return;
+    }
+    setPreviewRequested(false);
+    setCameraEnabled(value => !value);
+  }, [choosingDevices]);
+  const requestPreview = useCallback(() => {
+    if (!choosingDevices || !streamChecked || (!cameraEnabled && !micEnabled)) return;
+    setPreviewRequested(true);
+    if (cameraEnabled && permission?.status === "undetermined") void requestPermission();
+  }, [choosingDevices, streamChecked, cameraEnabled, micEnabled, permission?.status, requestPermission]);
   const toggleScreenShare = useCallback(() => setScreenSharing((v) => !v), []);
   const handleScreenShareEnded = useCallback(() => setScreenSharing(false), []);
   const canShareScreen = liveScreenShareSupported();
@@ -1112,14 +1132,8 @@ const LiveProducerScreen: React.FC = () => {
     navigation.navigate(ScreenNames.ArcadeGame, { slug: game.slug, onAir: true });
   }, [game, navigation]);
   const toggleExternal = useCallback(() => {
-    setExternalMode((prev) => {
-      const next = !prev;
-      // External software owns the picture and sound; coming back to the
-      // phone camera turns them back on (going live keeps the camera as set).
-      setCameraOff(next);
-      setMicMuted(next);
-      return next;
-    });
+    setPreviewRequested(false);
+    setExternalMode(prev => !prev);
   }, []);
   const lastFlipRef = useRef(0);
   const flipCamera = useCallback(() => {
@@ -1472,10 +1486,16 @@ const LiveProducerScreen: React.FC = () => {
 
   // console.log({stage, streamKeyValue})
 
+  const hasInput = cameraEnabled || micEnabled;
+  const canPreview = previewRequested && hasInput && (!cameraEnabled || permission?.granted);
   const bottomBarProps: React.ComponentProps<typeof ProducerBottomBar> = {
     stage,
     screenOnly: !!game && !externalMode,
     systemMic: !!game && Platform.OS === "ios",
+    canToggleMic: !externalMode && (choosingMic || micEnabled),
+    canToggleCamera: !externalMode && (choosingDevices || cameraEnabled),
+    needsInput: choosingDevices && !hasInput,
+    onPreview: choosingDevices && !previewRequested ? requestPreview : undefined,
     onStart: game && !externalMode ? () => setGameRequested(true) : onStart,
     onEnd: openEndConfirm,
     micMuted,
@@ -1485,9 +1505,10 @@ const LiveProducerScreen: React.FC = () => {
     onFlipCamera: flipCamera,
     externalMode,
     onToggleExternal: toggleExternal,
-    ...(!game && canShareScreen && !externalMode ? { onToggleScreenShare: toggleScreenShare, screenSharing } : null),
-    startDisabled: gameRequested || !streamKeyValue || !streamEntity?.livepeerId,
-    ...(!game && videoLooksSupported && !externalMode
+    ...(cameraEnabled && canShareScreen && !externalMode ? { onToggleScreenShare: toggleScreenShare, screenSharing } : null),
+    startDisabled: gameRequested || !streamKeyValue || !streamEntity?.livepeerId ||
+      (choosingDevices && (!streamChecked || !hasInput || (previewRequested && !previewReady))),
+    ...(cameraEnabled && videoLooksSupported && !externalMode
       ? { onOpenLooks: () => setLooksOpen(true), looksActive: videoLook !== "none" }
       : null),
     ...(!game && studio.supported && !externalMode
@@ -1515,7 +1536,7 @@ const LiveProducerScreen: React.FC = () => {
             <View className="flex-1 items-center justify-center">
               <Text className="text-white/70 text-xs">{t("goLive.openingViewer")}</Text>
             </View>
-          ) : mountPublisher && streamChecked && !externalMode && (!game || gameRequested) ? (
+          ) : mountPublisher && streamChecked && !externalMode && (game ? gameRequested : canPreview) ? (
             <WebRTCPublisher
               streamKey={ingestOverride?.streamKey || streamKey || streamKeyValue || ""}
               playbackId={ingestOverride ? ingestOverride.playbackId : streamEntity?.playbackId}
@@ -1528,7 +1549,8 @@ const LiveProducerScreen: React.FC = () => {
               micMuted={micMuted}
               cameraOff={cameraOff}
               screenSharing={screenSharing}
-              key={game ? "game" : "camera"}
+              key={game ? "game" : `${cameraEnabled}:${micEnabled}`}
+              onPreviewReady={setPreviewReady}
               onGameReady={game ? onStart : undefined}
               onScreenShareEnded={game ? stopGame : handleScreenShareEnded}
               videoLook={videoLook}
@@ -1574,7 +1596,7 @@ const LiveProducerScreen: React.FC = () => {
             <Text className="text-center text-white">{t("live.screenShare.anyApp")}</Text>
           </View>
         ) : null}
-        {streamChecked && !game && !externalMode && !permission?.granted ? (
+        {streamChecked && previewRequested && cameraEnabled && !game && !externalMode && !permission?.granted ? (
           <View className="absolute inset-0 dark-surface bg-black/80 items-center justify-center z-20">
             <Text className="text-zinc-400 mb-3 text-sm">
               {t("goLive.cameraPermissionRequired")}
@@ -1589,6 +1611,9 @@ const LiveProducerScreen: React.FC = () => {
                   ? t("goLive.grantPermission")
                   : t("player.openSettings")}
               </Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={toggleCamera} accessibilityRole="button" className="mt-3 px-5 py-2.5">
+              <Text className="text-white text-sm">{t("live.cameraOffAction")}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={closeFromPermission}
