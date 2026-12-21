@@ -6,6 +6,7 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { QueryClientContext } from '@tanstack/react-query';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { getAvatarUrl } from '../../libs/misc';
 import { openInApp } from '../../libs/links.utils';
@@ -102,19 +103,34 @@ export default function AssistantActionCard({ actionId, initial }: { actionId: s
   // A request that lands after the card is gone must not start the next poll:
   // the cleanup below has already run, so nothing would ever stop that chain.
   const alive = useRef(true);
+  // Bare renders (state gallery, tests) have no query client.
+  const queryClient = useContext(QueryClientContext);
+  const ranHere = useRef(false);
+
+  // Once a card this screen confirmed has finished, the posts and profiles
+  // behind it still hold their old likes and follows. Refetch them so the
+  // hearts fill in, instead of looking like nothing happened.
+  const settle = useCallback((next: AssistantAction | null) => {
+    if (!ranHere.current || next?.status !== 'done') return;
+    ranHere.current = false;
+    if (next.kind === 'react' || next.kind === 'follow' || next.kind === 'unfollow') {
+      void queryClient?.invalidateQueries();
+    }
+  }, [queryClient]);
 
   const load = useCallback(async () => {
     try {
       const next = await getAssistantAction(actionId);
       if (!alive.current) return;
       setAction(next);
+      settle(next);
       setError(null);
       if (next?.status === 'running') poll.current = setTimeout(load, 1200);
     } catch {
       if (!alive.current) return;
       setError(t('assistantCards.loadFailed', { defaultValue: 'This card could not be loaded. Sign in, or ask again.' }));
     }
-  }, [actionId, t]);
+  }, [actionId, t, settle]);
 
   useEffect(() => {
     alive.current = true;
@@ -142,7 +158,9 @@ export default function AssistantActionCard({ actionId, initial }: { actionId: s
         action.id,
         kind === 'request_post' ? { requestPost: true } : kind === 'react' ? { reaction: picked } : {},
       );
+      ranHere.current = true;
       setAction(next);
+      settle(next);
       if (next?.status === 'running' && alive.current) poll.current = setTimeout(load, 1200);
     } catch (e: any) {
       setError(e?.message || t('assistantCards.failed', { defaultValue: 'That did not work. Try again.' }));

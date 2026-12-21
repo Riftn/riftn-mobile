@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { AppState, DeviceEventEmitter } from "react-native";
+import { AppState, DeviceEventEmitter, Platform } from "react-native";
 import type { UseCallReturn } from "./useCall";
 import {
   addCallScreenListener,
@@ -8,6 +8,7 @@ import {
   endNativeCall,
   requestUnlock,
   takePendingCallActions,
+  systemRingtoneSupported,
   type CallScreenAction,
 } from "../modules/call-screen";
 import { refreshPushRegistration } from "../services/push/push.service";
@@ -73,8 +74,10 @@ export function useNativeCallScreen(call: UseCallReturn): void {
     lastRef.current = sessionId && sessionId !== "pending" ? sessionId : undefined;
     // A call that finished: end it on the phone's screen too.
     if (previous && previous !== lastRef.current) endNativeCall(previous);
-    // The app's own ringing screen is up: stop the phone's ring so it doesn't ring twice.
-    if (lastRef.current && inApp) endNativeCall(lastRef.current);
+    // CallKit owns the iPhone ringtone until answer or dismissal.
+    if (lastRef.current && inApp && !(Platform.OS === "ios" && systemRingtoneSupported())) {
+      endNativeCall(lastRef.current);
+    }
   }, [sessionId, inApp]);
 
   // Answered in the app while showing over the lock screen (Android): unlock first.

@@ -511,9 +511,12 @@ interface CommunityChatPanelProps {
   jumpTo?: { id: string; n: number } | null;
   /** Back to where the chat was opened from. "Mark unread from here" goes back too. */
   onLeave?: () => void;
+  /** Chat tools opened from the top bar's + button (group page). */
+  toolsOpen?: boolean;
+  onToolsOpenChange?: (open: boolean) => void;
 }
 
-export function CommunityChatPanel({ active = true, community, membership, isMember, onJoin, joining, jumpTo, onLeave }: CommunityChatPanelProps) {
+export function CommunityChatPanel({ active = true, community, membership, isMember, onJoin, joining, jumpTo, onLeave, toolsOpen, onToolsOpenChange }: CommunityChatPanelProps) {
   const { t, i18n } = useTranslation();
   const appTheme = useAppTheme();
   const [pinsOpen, setPinsOpen] = useState(false);
@@ -1598,6 +1601,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
           <View style={{ flex: 1 }} testID="community-chat-bar">
             {!editing && !sending && !enhancing && (
               <CommunityChatTools key={community.id + ":" + myAddress} room={community.id} language={i18n.language}
+                open={toolsOpen} onOpenChange={onToolsOpenChange}
                 cleanOnSend={cleanOnSend} toggleCleaning={() => setCleanOnSend(!cleanOnSend)}
                 clearReply={() => setReplyTo.complete(replyTo, null)}
                 source={replyTo?.message_type === 'text' && replyTo.content?.trim() ? {

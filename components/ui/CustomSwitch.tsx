@@ -37,7 +37,10 @@ const CustomSwitch: React.FC<CustomSwitchProps> = ({
   const offTrack = pageColors.neutrals[isLight ? 400 : isSystem ? 600 : 800];
   const onTrack = pageColors.accent;
   const onThumb = pageColors.accentForeground;
-  const offThumb = theme === 'scroller' ? '#BABAC2' : isSystem ? onThumb : pageColors.accentSecondary;
+  // Light themes take a white knob on the grey track. Immersive Light and
+  // Minimal Light share System Light's palette, where accentSecondary is the
+  // same grey as the off track, so the knob vanished into it.
+  const offThumb = isLight ? '#FFFFFF' : theme === 'scroller' ? '#BABAC2' : isSystem ? onThumb : pageColors.accentSecondary;
   const progress = useSharedValue(value ? 1 : 0);
 
   useEffect(() => {

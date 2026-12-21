@@ -67,6 +67,7 @@ import { usePostStats } from "../components/Post/stats/PostStatsSheet";
 import { GlowTabs } from "../components/ui/GlowTabs";
 import { setPostStartTime } from "../libs/post-start-time";
 import { fractionDistribution, fractionOwnership } from "../libs/fractionOwnership";
+import FractionHistorySheet from "../components/Fractions/FractionHistorySheet";
 import { getTokenHolders } from "../libs/token-holders";
 import CollectorPanel, { useEditionSupply } from "../components/Collect/CollectorPanel";
 import { ownershipKind } from "../libs/ownership-kind";
@@ -153,6 +154,7 @@ function FractionOwnerRows({ holders, editionSupply, onCopy }: {
 export default function PostInfoScreen() {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<any>();
+  const [historyOpen, setHistoryOpen] = useState(false);
   const route = useRoute<any>();
   const tokenId = String(route.params?.tokenId ?? route.params?.postId ?? "");
   const queryClient = useQueryClient();
@@ -590,8 +592,19 @@ export default function PostInfoScreen() {
         {onTab("ownership") && isMinted && postFractions && DIGITAL_PURCHASES_ENABLED && (
           <Section
             title={t("postInfo.fractionOwnership")}
-            right={<Text style={styles.faint}>{t("postInfo.total", { count: editionSupply })}</Text>}
+            right={
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                <Text style={styles.faint}>{t("postInfo.total", { count: editionSupply })}</Text>
+                <Pressable onPress={() => setHistoryOpen(true)} accessibilityRole="button" testID="fraction-history-button" style={styles.smallButton}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                    <Icon name="Network" size={13} color="#fff" />
+                    <Text style={styles.buttonText}>{t("fractionHistory.button")}</Text>
+                  </View>
+                </Pressable>
+              </View>
+            }
           >
+            <FractionHistorySheet tokenId={tokenId} visible={historyOpen} onClose={() => setHistoryOpen(false)} />
             <WholeSaleBanner tokenId={String(tokenId)} />
             {!!myBalance && myBalance > 0 && (
               <View style={styles.rowBetween}>

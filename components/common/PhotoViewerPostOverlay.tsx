@@ -3,8 +3,9 @@
  * the bottom of the photo viewer (Requests babaeb88). Always on the dark
  * colours: the viewer is a dark room in every theme.
  *
- * Like and Save work in place. Comment, Share, Tip and the profile open on the
- * card underneath, so the viewer closes first; Post info is a page and opens
+ * Like, Save and Comments work in place (comments slide up under the photo,
+ * like Shorts). Share, Tip and the profile open on the card underneath, so
+ * the viewer closes first; Post info is a page and opens
  * over the viewer.
  */
 import React, { memo, useCallback, useRef, useState } from "react";
@@ -62,11 +63,14 @@ function PhotoViewerPostOverlay({
   bottomInset,
   closeViewer,
   pagination,
+  onOpenComments,
 }: {
   post: PhotoViewerPost;
   bottomInset: number;
   closeViewer: () => void;
   pagination?: React.ReactNode;
+  /** Comments open inside the viewer, with the photo moved up above them. */
+  onOpenComments?: () => void;
 }) {
   const user = useUser();
   const signedIn = !!(user?.walletAddress || user?.address);
@@ -145,7 +149,7 @@ function PhotoViewerPostOverlay({
           onReact={post.onReact}
           myReaction={post.myReaction}
           reactionCounts={post.reactionCounts}
-          onComment={thenOnCard(post.onComment)!}
+          onComment={onOpenComments ?? thenOnCard(post.onComment)!}
           onShare={thenOnCard(post.onShare)!}
           onTip={thenOnCard(post.onTip)}
           tokenId={post.tokenId}

@@ -23,7 +23,7 @@ import type { RoomSummary } from "../../hooks/useRoomChatSummaries";
 import { formatCount } from '../../libs/format-count';
 const DEHUB_COIN = require("../../assets/web-icons/dehub-coin.png");
 
-export default function GroupChatRow({ community, onPress, onLongPress, selecting = false, checked = false, markedUnread = false, markedUnreadCount = 0, reactions = null, summary, me = "", notes, onNotePress }: {
+export default function GroupChatRow({ community, onPress, onLongPress, selecting = false, checked = false, markedUnread = false, markedUnreadCount = 0, pinned = false, reactions = null, summary, me = "", notes, onNotePress }: {
   community: Community;
   /** Newest line and unread number (hooks/useRoomChatSummaries). */
   summary?: RoomSummary;
@@ -39,6 +39,8 @@ export default function GroupChatRow({ community, onPress, onLongPress, selectin
   markedUnread?: boolean;
   /** "Mark unread from here": the count from that message (0 = a plain dot). */
   markedUnreadCount?: number;
+  /** Pinned to the top of the Messages list. */
+  pinned?: boolean;
   /** Reactions to your messages here that you haven't seen yet. */
   reactions?: ChatReactionSummary | null;
   /** Notes from members of this group (people you follow), last 24 hours. */
@@ -87,9 +89,10 @@ export default function GroupChatRow({ community, onPress, onLongPress, selectin
           {!!lastAt && (
             <Text testID="room-last-at" className="text-[13px] text-theme-neutrals-500" style={{ marginLeft: "auto", fontVariant: ["tabular-nums"] }}>{lastAt}</Text>
           )}
-          {markedUnread && !reactions && !(unread > 0) && <View style={lastAt ? undefined : { marginLeft: "auto" }}>{markedUnreadCount > 0 ? <UnreadCountChip count={markedUnreadCount} /> : <MarkedUnreadDot />}</View>}
-          {reactions && <View style={lastAt ? undefined : { marginLeft: "auto" }}><ReactionAlertBadge reactions={reactions} rowKey={`room:${community.id}`} /></View>}
-          {unread > 0 && <View style={lastAt || reactions ? undefined : { marginLeft: "auto" }}><UnreadCountChip count={unread} /></View>}
+          {pinned && <View testID="room-pinned" style={[{ transform: [{ rotate: "45deg" }] }, lastAt ? undefined : { marginLeft: "auto" }]}><Icon name="Pin" size={13} color="#808089" /></View>}
+          {markedUnread && !reactions && !(unread > 0) && <View style={lastAt || pinned ? undefined : { marginLeft: "auto" }}>{markedUnreadCount > 0 ? <UnreadCountChip count={markedUnreadCount} /> : <MarkedUnreadDot />}</View>}
+          {reactions && <View style={lastAt || pinned ? undefined : { marginLeft: "auto" }}><ReactionAlertBadge reactions={reactions} rowKey={`room:${community.id}`} /></View>}
+          {unread > 0 && <View style={lastAt || pinned || reactions ? undefined : { marginLeft: "auto" }}><UnreadCountChip count={unread} /></View>}
         </View>
         {reactions ? (
           <Text testID="reaction-alert-line" className="text-white text-[14px] font-bold mt-0.5" numberOfLines={1}>

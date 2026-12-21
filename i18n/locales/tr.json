@@ -1,4 +1,26 @@
 {
+  "fractionHistory": {
+    "button": "Geçmiş",
+    "title": "Sahiplik geçmişi",
+    "hint": "Bu parçaların geçtiği her el. Gri olanlar hepsini sattı.",
+    "unavailable": "Bu gönderinin geçmişi şu an gösterilemiyor.",
+    "count_one": "{{formatted}} parça",
+    "count_other": "{{formatted}} parça",
+    "boughtAt": "tanesi {{price}} tokene alındı",
+    "claimedFree": "ücretsiz alındı",
+    "gift": "hediye",
+    "swap": "kart takası",
+    "transfer": "transfer",
+    "noRecord": "geliş kaydı yok",
+    "creator": "Yaratıcı",
+    "balanceUnknown": "bakiye görünmüyor",
+    "soldOut": "artık hiç yok",
+    "holds_one": "{{formatted}} parça ({{pct}}%)",
+    "holds_other": "{{formatted}} parça ({{pct}}%)",
+    "alsoFrom": "ayrıca: {{line}}",
+    "untracked_one": "{{formatted}} parça Riftn dışında taşındı, nereye gittiğini gösteremiyoruz.",
+    "untracked_other": "{{formatted}} parça Riftn dışında taşındı, nereye gittiklerini gösteremiyoruz."
+  },
   "ensCard": {"unavailable": "Bu ad yüklenemedi. Tekrar dene.", "retry": "Tekrar dene", "notFound": "Bu ad henüz ayarlanmamış.", "copied": "Adres kopyalandı", "copyAddress": "Adresi kopyala", "onRiftn": "Riftn'de", "viewProfile": "Profili gör", "openEns": "ENS'de aç", "checked": "Ethereum'da doğrulandı"},
   "wholeSale": {"wonToast": "Artık senin. Satıcının 1.000 parçayı göndermek için 48 saati var.", "bidToast": "Teklif verildi: {{amount}} token", "bidFailed": "Teklif verilemedi", "cancelled": "Satış iptal edildi", "cancelFailed": "İptal edilemedi", "paidToast": "Teslim edildi. Tokenler bakiyende.", "notYet": "Alıcıda şimdilik 1.000'den {{count}} var.", "checkFailed": "Henüz kontrol edilemedi", "statusPaid": "Satıldı", "statusWon": "Satıcının parçaları göndermesi bekleniyor", "statusExpired": "Teklifsiz bitti", "statusCancelled": "İptal edildi", "statusRefunded": "Teslim edilmedi, alıcıya iade edildi", "endsIn": "{{time}} sonra biter", "fixedLine": "Sabit fiyat", "title": "Gönderinin tamamı", "allFractions": "1.000 parçanın tamamı", "topBid": "En yüksek teklif", "startPrice": "Başlangıç fiyatı", "buyNow": "Hemen al", "winner": "Kazanan", "bidsCount": "{{count}} teklif", "yourBid": "Teklifin", "minBid": "En az {{amount}}", "youLead": "En yüksek teklif sende", "placeBid": "Teklif ver", "buyNowFor": "Hemen al · {{amount}}", "cancelSale": "Satışı iptal et", "sendToWinner": "1.000 parçayı kazanana gönder", "checkDelivery": "Gönderdim, şimdi kontrol et", "winnerNote": "Kazandın. Satıcının parçaları göndermek için {{time}} süresi var, yoksa tokenlerin geri gelir.", "howItWorks": "Teklifler token bakiyenden tutulur. Biri daha yüksek teklif verirse tokenlerin hemen geri gelir. Satıcı ancak 1.000 parçanın hepsi sende olunca ödeme alır.", "auctionListed": "Açık artırma yayında", "fixedListed": "Gönderinin tamamı satışta", "listFailed": "Listelenemedi", "startPriceOptional": "Başlangıç fiyatı (boş = sabit fiyat)", "buyNowOptional": "Hemen al fiyatı (isteğe bağlı)", "fixedPrice": "Gönderinin tamamının fiyatı", "buyNowAbove": "Hemen al fiyatı başlangıç fiyatından yüksek olmalı.", "duration": "Süre", "d1": "24 sa", "days": "{{count}} gün", "sellerNote": "Biri kazanınca 1.000 parçayı 48 saat içinde gönder, tokenler bakiyene geçsin. Komisyon yok.", "startAuction": "Açık artırmayı başlat", "listWhole": "Gönderinin tamamını sat", "bannerWon": "Gönderinin tamamı satıldı, teslim bekleniyor", "bannerAuction": "Gönderinin tamamı açık artırmada", "bannerFixed": "Gönderinin tamamı satışta", "tokens": "token", "tab": "Tamamı", "chipAuction": "Açık artırma · tamamı", "bidsCount_one": "1 teklif"},
   "jackpotPage": {
@@ -3463,6 +3485,12 @@
     "dmAllowNewDisabled": "Önce DM'leri açın",
     "dmPerMessageFeeDesc": "Kullanıcılardan mesaj başına ücret alın. 0 = ücretsiz.",
     "dmAllDisabledNote": "Tüm DM'ler devre dışı. Yeni DM'ler varsayılan olarak engellendi.",
+    "whoCanCall": "Beni kimler arayabilir",
+    "whoCanCallDesc": "Sesli ve görüntülü aramalarda seni kimin arayabileceğini seç",
+    "callsEveryone": "Herkes",
+    "callsFollowing": "Takip ettiklerim",
+    "callsNobody": "Hiç kimse",
+    "callsLimited": "Bu kişi şu anda senden gelen aramaları kabul etmiyor",
     "messageSettings": "Mesaj Ayarları",
     "directMessageAccess": "Direkt Mesaj Erişimi",
     "allowDirectMessages": "Direkt Mesajlara İzin Ver",
@@ -4238,7 +4266,7 @@
     "all": "Tümü",
     "forYou": "Senin İçin",
     "latest": "En Yeni",
-    "following": "Takip Edilenler",
+    "following": "Takipte",
     "subscribed": "Abone Olunanlar",
     "mostViewed": "En Çok İzlenen",
     "mostLiked": "En Çok Beğenilen",
@@ -4925,6 +4953,7 @@
     "andOthersFollowing": "{{name}} ve {{others}} sizi takip etmeye başladı",
     "postMilestone": "🎉 Gönderiniz yeni bir kilometre taşına ulaştı!",
     "startedStreaming": "{{name}} yayına başladı",
+    "creatorPosted": "{{name}} paylaşım yaptı",
     "likedComment": "{{name}} yorumunuzu beğendi",
     "likedCommentPreview": "{{name}} yorumunuzu beğendi: \"{{preview}}\"",
     "andOthersLikedComment": "{{first}} ve {{others}} yorumunuzu beğendi",
@@ -5482,6 +5511,16 @@
     "returnHome": "Ana Sayfaya Dön"
   },
   "profile": {
+    "bell": {
+      "label": "Gönderi bildirimleri",
+      "all": "Tüm gönderiler ve canlılar",
+      "live": "Sadece canlı",
+      "off": "Kapalı",
+      "allToast": "{{name}} kullanıcısının her gönderisi ve canlısı için bildirim alacaksın.",
+      "liveToast": "Sadece {{name}} canlı yayına başlayınca haber alacaksın.",
+      "offToast": "{{name}} bildirimleri kapalı.",
+      "failed": "Bildirimler değiştirilemedi. Tekrar dene."
+    },
     "tabEmptyToast": "Burada henüz {{tab}} yok",
     "ownerQueue": {
       "scheduledEmpty": "Gönderi oluştururken zamanla, yayınlanana kadar burada bekler. Onu yalnızca sen görebilirsin.",
@@ -7984,7 +8023,7 @@
     "disputeTotal": "Toplam: {{total}} / {{remaining}} {{currency}}",
     "resolveAndPay": "Çöz ve öde",
     "resolve": "Çöz",
-    "myBounties": "Ödüllerim",
+    "myBounties": "Ödül geçmişi",
     "historySubtitle": "Tamamlananlar dâhil, yayınladığınız ya da üzerinde çalıştığınız tüm ödüller.",
     "connectTitle": "Cüzdanınızı bağlayın",
     "connectBody": "Yayınladığınız ya da üzerinde çalıştığınız ödülleri görmek için bağlanın.",
@@ -17054,6 +17093,7 @@
     "update": "Şimdi güncelle"
   },
   "copy": {
+    "c48cabf53e9c": "bu içerik üreticisi",
     "removeTickerCard": "Sembol kartını kaldır",
     "0f8fed0dc99b": "Sadece video",
     "dce6eb4447ef": "Miks",
@@ -22912,6 +22952,15 @@
     "with": "Bu paketle"
   },
   "myFiles": {
+    "selectAll": "Tümünü seç",
+    "deleteTitleOne": "\"{{name}}\" kalıcı olarak silinsin mi?",
+    "deleteTitleMany": "{{n}} öğe kalıcı olarak silinsin mi?",
+    "deleteBody": "Riftn depolamasından ve ağdaki tüm yedek kopyalardan silinir. Geri alınamaz.",
+    "deleteBodySize": "Riftn depolamasından ve ağdaki tüm yedek kopyalardan silinir, {{size}} alanın geri gelir. Geri alınamaz.",
+    "deleteForGood": "Kalıcı olarak sil",
+    "trashInstead": "Çöp kutusuna taşı",
+    "deletedToast": "Silindi",
+    "deletedToastSize": "Silindi · {{size}} boşaldı",
     "addBody": "Dosya başına 2 GB'a kadar. Paylaşana kadar yalnızca sen görebilirsin.",
     "addTitle": "Dosyalarım'a ekle",
     "added": "Eklendi",

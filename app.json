@@ -192,6 +192,11 @@
             {
               "scheme": "https",
               "host": "dehub.io",
+              "path": "/assistant"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
               "path": "/connect"
             },
             {

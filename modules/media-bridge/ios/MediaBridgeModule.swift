@@ -28,6 +28,29 @@ public class MediaBridgeModule: Module {
     Name("RiftnMediaBridge")
     Events("onVolumeKey", "onStorefrontChange", "onSharedVideo", "onRiftPurchase", "onTokenPurchase")
 
+    AsyncFunction("muteCameraVideo") { (input: String) async throws -> String in
+      guard let url = URL(string: input), url.isFileURL else { throw URLError(.badURL) }
+      let asset = AVURLAsset(url: url)
+      let composition = AVMutableComposition()
+      guard let source = try await asset.loadTracks(withMediaType: .video).first,
+            let track = composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid)
+      else { throw URLError(.cannotDecodeContentData) }
+      let range = try await source.load(.timeRange)
+      try track.insertTimeRange(range, of: source, at: .zero)
+      track.preferredTransform = try await source.load(.preferredTransform)
+      guard let export = AVAssetExportSession(asset: composition, presetName: AVAssetExportPresetPassthrough)
+      else { throw URLError(.cannotCreateFile) }
+      let output = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).mp4")
+      export.outputURL = output
+      export.outputFileType = .mp4
+      await export.export()
+      guard export.status == .completed else {
+        try? FileManager.default.removeItem(at: output)
+        throw export.error ?? URLError(.cannotCreateFile)
+      }
+      return output.absoluteString
+    }
+
     AsyncFunction("riftPurchaseEnvironment") { () async throws -> String in
       guard #available(iOS 16.0, *), case .verified(let app) = try await AppTransaction.shared else {
         throw RiftPurchaseError.unverified

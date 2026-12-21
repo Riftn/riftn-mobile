@@ -3,7 +3,8 @@ import { Animated, Easing, Pressable, StyleSheet, Text, View, useWindowDimension
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
-import { useUser } from "../../context/AuthContext";
+import { PUBLIC_CHAT_CALL_ID } from "../../libs/groupCall";
+import { useAuthState, useUser } from "../../context/AuthContext";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MOTION } from "../../theme/motion";
 import { CommunityChatPanel } from "../Communities/CommunityChatPanel";
@@ -69,10 +70,20 @@ export function CallRoomChat({ open, groupId, groupName, onClose }: { open: bool
           </Pressable>
         </View>
         <View style={styles.body}>
-          <GroupChat groupId={groupId} />
+          {groupId === PUBLIC_CHAT_CALL_ID ? <PublicVideoChat /> : <GroupChat groupId={groupId} />}
         </View>
     </Animated.View>
   );
+}
+
+// Load the full chat only when the public room sheet opens.
+function PublicVideoChat() {
+  const { isSignedIn } = useAuthState();
+  const user = useUser();
+  const account = (user?.walletAddress || user?.address || "").toLowerCase();
+  if (!isSignedIn || !account) return null;
+  const { PublicCallChat } = require("../../screens/LiveChatScreen") as typeof import("../../screens/LiveChatScreen");
+  return <PublicCallChat key={account} />;
 }
 
 function GroupChat({ groupId }: { groupId: string }) {

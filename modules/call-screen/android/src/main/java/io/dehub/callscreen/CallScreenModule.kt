@@ -1,16 +1,34 @@
 package io.dehub.callscreen
 
+import android.app.KeyguardManager
 import android.content.Context
+import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import java.lang.ref.WeakReference
 
 class CallScreenModule : Module() {
+  private val ring = ForegroundRing()
+
   override fun definition() = ModuleDefinition {
     Name("RiftnCallScreen")
     Events("onCallAction")
 
     Constant("supported") { true }
+
+    Function("isKeyguardLocked") {
+      appContext.reactContext?.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked ?: true
+    }
+
+    AsyncFunction("setSystemRingtone") { id: String, _: Boolean, ringing: Boolean ->
+      if (ringing) {
+        appContext.reactContext?.applicationContext?.let { ring.start(it, id) }
+      } else {
+        ring.stop(id)
+      }
+    }.runOnQueue(Queues.MAIN)
+
+    OnDestroy { ring.stop() }
 
     AsyncFunction("getVoipToken") { null as String? }
 

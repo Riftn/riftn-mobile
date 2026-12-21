@@ -29,7 +29,8 @@ import java.io.File
 object VideoShrink {
   private const val TAG = "RiftnVideoShrink"
 
-  fun start(context: Context?, input: String, shortSide: Int, promise: Promise) {
+  // A null size requests a video-only copy, with no resizing or codec change.
+  fun start(context: Context?, input: String, shortSide: Int?, promise: Promise) {
     if (context == null) {
       promise.reject("ERR_SHRINK", "No context", null)
       return
@@ -39,11 +40,18 @@ object VideoShrink {
     Handler(Looper.getMainLooper()).post {
       try {
         val item = EditedMediaItem.Builder(MediaItem.fromUri(Uri.parse(input)))
-          .setEffects(Effects(emptyList(), listOf(Presentation.createForShortSide(shortSide))))
+          .apply {
+            if (shortSide == null) setRemoveAudio(true)
+            else setEffects(Effects(emptyList(), listOf(Presentation.createForShortSide(shortSide))))
+          }
           .build()
         val transformer = Transformer.Builder(context)
-          .setVideoMimeType(MimeTypes.VIDEO_H264)
-          .setAudioMimeType(MimeTypes.AUDIO_AAC)
+          .apply {
+            if (shortSide != null) {
+              setVideoMimeType(MimeTypes.VIDEO_H264)
+              setAudioMimeType(MimeTypes.AUDIO_AAC)
+            }
+          }
           .addListener(object : Transformer.Listener {
             override fun onCompleted(composition: Composition, exportResult: ExportResult) {
               Log.d(TAG, "done ${out.length()} bytes")

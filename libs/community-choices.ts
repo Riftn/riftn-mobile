@@ -84,6 +84,14 @@ export function moveChoice(reactions: Record<string, string[]>, text: string, em
   return next;
 }
 
+// The other options of a single-choice ballot, so the server can move a vote in one atomic write.
+export function choiceClears(text: string, emoji: string): string[] {
+  if (!text?.startsWith('🗳️ ') || !voteKeys.includes(emoji)) return [];
+  const ballot = parseChoices(text, 'en');
+  if (!ballot?.single || !ballot.rows.some(row => row.key === emoji)) return [];
+  return ballot.rows.map(row => row.key).filter(key => key !== emoji);
+}
+
 // A channel can keep the default member send permission even when only admins post.
 export function canRespondToChoices(canSend: boolean, readOnlyChannel: boolean, address?: string | null) {
   return canSend && !readOnlyChannel && !!address?.trim();

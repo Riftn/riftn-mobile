@@ -495,7 +495,7 @@ const isNotificationClickable = (notification: NotificationItem): boolean => {
   }
   
   // Livestream - need tokenId
-  if (type === NotificationType.LIVESTREAM_START) {
+  if (type === NotificationType.LIVESTREAM_START || type === NotificationType.CREATOR_POST) {
     return !!notification.tokenId;
   }
   
@@ -1904,6 +1904,7 @@ const NotificationScreen = () => {
       // — the obvious place to reuse, since it shares the preference toggle
       // server-side — lands the tap on nothing to watch.
       case 'signal_flare':
+      case 'creator_post':
         if (tokenId) navigateToFeed(tokenId, undefined, postType);
         break;
 

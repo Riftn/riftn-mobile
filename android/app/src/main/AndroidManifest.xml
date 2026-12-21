@@ -112,6 +112,7 @@
         <data android:scheme="https" android:host="dehub.io" android:path="/bridge"/>
         <data android:scheme="https" android:host="dehub.io" android:path="/depin"/>
         <data android:scheme="https" android:host="dehub.io" android:path="/agents"/>
+        <data android:scheme="https" android:host="dehub.io" android:path="/assistant"/>
         <data android:scheme="https" android:host="dehub.io" android:path="/connect"/>
         <data android:scheme="https" android:host="dehub.io" android:pathPrefix="/connect/"/>
         <data android:scheme="https" android:host="dehub.io" android:path="/arcade/kings-gambit/online"/>
