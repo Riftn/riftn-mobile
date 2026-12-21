@@ -3,7 +3,7 @@ export const BRAND_OUTRO_DURATION = 2.2;
 export const BRAND_OUTRO_SETTLED = 1.38;
 
 export type BrandOutroLogo = ReadonlyArray<ReadonlyArray<readonly [number, number]>>;
-export interface BrandOutroArtwork { logo: BrandOutroLogo; avatar?: HTMLCanvasElement }
+export interface BrandOutroArtwork { logo: BrandOutroLogo; avatar?: HTMLCanvasElement; badge?: HTMLCanvasElement }
 
 export function outroUsername(value: unknown): string {
   if (typeof value !== "string") return "";
@@ -16,6 +16,7 @@ export function drawBrandOutro(ctx: CanvasRenderingContext2D | OffscreenCanvasRe
   const phase = (start: number, length: number) => Math.max(0, Math.min(1, (t - start) / length));
   const unit = Math.min(width, height);
   const avatar = artwork?.avatar;
+  const badge = username ? artwork?.badge : undefined;
   const progress = phase(0.08, 0.98);
   const angle = (1 + Math.cos(progress * Math.PI)) * Math.PI;
   const wave = Math.sin(progress * Math.PI);
@@ -34,9 +35,13 @@ export function drawBrandOutro(ctx: CanvasRenderingContext2D | OffscreenCanvasRe
   ctx.imageSmoothingQuality = "high";
   let size = Math.max(11, unit * 0.046);
   ctx.font = "500 " + size + "px DeHubOutro, system-ui, sans-serif";
-  const measured = ctx.measureText(label).width;
-  if (measured > unit * 0.72) {
-    size *= unit * 0.72 / measured;
+  // The holder badge follows the URL at letter height, and the pair is centred together.
+  const badgeEm = badge ? 0.26 + 1.05 * badge.width / badge.height : 0;
+  let line = ctx.measureText(label).width + size * badgeEm;
+  if (line > unit * 0.72) {
+    const fit = unit * 0.72 / line;
+    size *= fit;
+    line *= fit;
     ctx.font = "500 " + size + "px DeHubOutro, system-ui, sans-serif";
   }
   const gap = unit * 0.042;
@@ -93,7 +98,12 @@ export function drawBrandOutro(ctx: CanvasRenderingContext2D | OffscreenCanvasRe
   ctx.fillStyle = "#ffffff";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(label, width / 2, textY + (1 - credit) * size * 0.65);
+  const creditY = textY + (1 - credit) * size * 0.65;
+  ctx.fillText(label, width / 2 - size * badgeEm / 2, creditY);
+  if (badge) {
+    const h = size * 1.05, w = h * badge.width / badge.height;
+    ctx.drawImage(badge, width / 2 + line / 2 - w, creditY - h / 2, w, h);
+  }
   ctx.restore();
 }
 
