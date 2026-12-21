@@ -11,13 +11,14 @@
  */
 import React, { useMemo, useState } from "react";
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import Svg, { Circle, Path } from "react-native-svg";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection, PageTabs, useKitColors } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { FractionArt } from "../components/Fractions/FractionTile";
@@ -112,11 +113,21 @@ function sourceLabel(t: TFunction, s: EarningSource): string {
   }
 }
 
+// App language keys can contain underscores, which Intl rejects.
+function earningsLocale(): string {
+  try {
+    const tag = appLocale()?.trim().replace(/_/g, "-");
+    return tag ? Intl.NumberFormat.supportedLocalesOf(tag)[0] || "en" : "en";
+  } catch {
+    return "en";
+  }
+}
+
 /** Money keeps exact numbers: grouped, at most 2 decimals on screen (the CSV has all 6). */
 function money(n: number): string {
   const v = Number.isFinite(n) ? n : 0;
   try {
-    return v.toLocaleString(appLocale() || "en", { maximumFractionDigits: 2 });
+    return v.toLocaleString(earningsLocale(), { maximumFractionDigits: 2 });
   } catch {
     return String(Math.round(v * 100) / 100);
   }
@@ -124,7 +135,7 @@ function money(n: number): string {
 
 function shortDay(day: string): string {
   try {
-    return new Date(`${day}T12:00:00Z`).toLocaleDateString(appLocale() || "en", { day: "numeric", month: "short", timeZone: "UTC" });
+    return new Date(`${day}T12:00:00Z`).toLocaleDateString(earningsLocale(), { day: "numeric", month: "short", timeZone: "UTC" });
   } catch {
     return day;
   }
@@ -143,8 +154,8 @@ function Tile({ label, value, sub }: { label: string; value: React.ReactNode; su
 
 function bucketLabel(key: string, month: boolean, long = false): string {
   try {
-    if (month) return new Date(`${key}-15T12:00:00Z`).toLocaleDateString(appLocale() || "en", { month: "short", year: long ? "numeric" : undefined, timeZone: "UTC" });
-    return new Date(`${key}T12:00:00Z`).toLocaleDateString(appLocale() || "en", long
+    if (month) return new Date(`${key}-15T12:00:00Z`).toLocaleDateString(earningsLocale(), { month: "short", year: long ? "numeric" : undefined, timeZone: "UTC" });
+    return new Date(`${key}T12:00:00Z`).toLocaleDateString(earningsLocale(), long
       ? { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }
       : { day: "numeric", month: "short", timeZone: "UTC" });
   } catch {
@@ -174,40 +185,109 @@ function Chart({ data, previous }: { data: EarningsSummary; previous: EarningsSu
   );
 }
 
-const SHADES = [1, 0.7, 0.5, 0.35, 0.2];
+const SOURCE_COLORS: Record<EarningSource, string> = {
+  tips: "#38bdf8", fractionSales: "#fbbf24", fractionShares: "#c084fc",
+  affiliate: "#34d399", ppv: "#fb7185", subscriptions: "#818cf8",
+  ads: "#f97316", shop: "#2dd4bf", bounties: "#e879f9", storage: "#a3e635", rewards: "#94a3b8",
+};
+const GROSS_SOURCES: EarningSource[] = ["tips", "fractionSales", "fractionShares", "affiliate", "ppv"];
+const PAYMENT_SOURCES: EarningSource[] = ["tips", "ppv", "subscriptions", "ads", "fractionSales", "affiliate", "shop"];
 
-function SourceMix({ data, onPick }: { data: EarningsSummary; onPick: (s: EarningSource) => void }) {
+// Draw from noon clockwise. A complete circle needs two arcs with distinct endpoints.
+function pieSlice(start: number, share: number) {
+  const point = (turn: number) => {
+    const angle = turn * 2 * Math.PI;
+    return `${50 + 50 * Math.sin(angle)} ${50 - 50 * Math.cos(angle)}`;
+  };
+  return `M50 50 L${point(start)} A50 50 0 0 1 ${point(start + share / 2)} A50 50 0 0 1 ${point(start + share)} Z`;
+}
+
+function SourceMix({ data, metric, onPick }: {
+  data: EarningsSummary;
+  metric: "gross" | "count";
+  onPick: (source: EarningSource) => void;
+}) {
   const { t } = useTranslation();
-  const c = useKitColors();
-  const gross = data.totals.gross;
-  // The four main sources show on every range, at 0 when nothing came in.
-  const always: EarningSource[] = ["tips", "fractionSales", "fractionShares", "ppv"];
-  const zero = { gross: 0, fees: 0, holders: 0, net: 0, pending: 0, count: 0, payers: 0 };
-  const listed = [
-    ...data.sources,
-    ...always.filter(src => !data.sources.some(s => s.source === src)).map(source => ({ ...zero, source })),
-  ];
-  const earned = listed
-    .filter(s => s.gross > 0 || always.includes(s.source))
-    .sort((a, b) => b.gross - a.gross || always.indexOf(a.source) - always.indexOf(b.source));
-  const fraction = (value: number) => gross > 0 ? value / gross : 0;
+  const locale = earningsLocale();
+  const payments = metric === "count";
+  const total = data.totals[metric];
+  const hasTotal = Number.isFinite(total) && total > 0 && (!payments || Number.isSafeInteger(total));
+  const primary = payments ? PAYMENT_SOURCES : GROSS_SOURCES;
+  const measured = (source: EarningSource) => {
+    const value = data.sources.find(row => row.source === source)?.[metric];
+    return value != null && Number.isFinite(value) && (!payments || (Number.isSafeInteger(value) && value >= 0))
+      ? value : undefined;
+  };
+  const display = (amount: number | undefined) => {
+    if (amount == null) return "—";
+    return payments ? amount.toLocaleString(locale) : money(amount);
+  };
+  // Preserve other active sources without attributing their share to the named categories.
+  const extras = data.sources.filter(row => row[metric] > 0 && !primary.includes(row.source)
+    && !(payments && row.source === "fractionShares"));
+  const holdings = measured("fractionShares");
+  const paymentLabel = (amount: number | undefined) => amount == null
+    ? t("earnings.unavailable", { defaultValue: "Unavailable" })
+    : t("earnings.payments", { n: display(amount), defaultValue: "{{n}} payments" });
+  let start = 0;
+  const rows = [...primary, ...extras.map(row => row.source)].map(source => {
+    const fractions = payments && source === "fractionSales";
+    const raw = measured(source);
+    // Both counts must be present to show a combined Fractions figure.
+    const amount = fractions ? (raw != null && holdings != null ? raw + holdings : undefined) : raw;
+    const share = amount != null && amount > 0 && hasTotal ? amount / total : 0;
+    const featured = primary.includes(source);
+    const path = featured && share > 0 && share <= 1 ? pieSlice(start, share) : null;
+    start += share;
+    const label = fractions ? t("fractions.title", { defaultValue: "Fractions" }) : sourceLabel(t, source);
+    const percent = amount == null || amount < 0 || !hasTotal || share > 1 ? ""
+      : share > 0 && share < 0.001 ? "<0.1%" : `${Math.round(share * 1000) / 10}%`;
+    const value = display(amount);
+    const detail = payments || amount == null ? paymentLabel(amount)
+      : t("earnings.grossShort", { amount: value, defaultValue: "{{amount}} gross" });
+    return { source, fractions, label, value, percent, path, color: featured ? SOURCE_COLORS[source] : "#94a3b8",
+      description: [label, detail, percent].filter(Boolean).join(", ") };
+  });
+  const consistent = start <= 1.000001;
   return (
-    <View>
-      <View style={styles.mixBar}>
-        {earned.map((s, i) => (
-          <View key={s.source} style={{ flex: fraction(s.gross), backgroundColor: c.activeBg, opacity: SHADES[Math.min(i, SHADES.length - 1)] }} />
-        ))}
+    <View style={styles.mix}>
+      <View style={styles.pie} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Svg width="100%" height="100%" viewBox="0 0 100 100">
+          <Circle cx={50} cy={50} r={50} fill="#94a3b8" opacity={0.25} />
+          {consistent && rows.map(row => row.path && <Path key={row.source} d={row.path} fill={row.color} />)}
+        </Svg>
       </View>
-      {earned.map((s, i) => (
-        <Pressable key={s.source} onPress={() => onPick(s.source)} style={({ pressed }) => [styles.mixRow, pressed && styles.pressed]} accessibilityRole="button">
-          <View style={styles.mixLead}>
-            <View style={[styles.dot, { backgroundColor: c.activeBg, opacity: SHADES[Math.min(i, SHADES.length - 1)] }]} />
-            <Text style={styles.rowTitle} numberOfLines={1}>{sourceLabel(t, s.source)}</Text>
-            <Text style={styles.rowMeta}>{Math.round((fraction(s.gross)) * 100)}%</Text>
-          </View>
-          <Text style={styles.amountStrong} numberOfLines={1}>{money(s.gross)}</Text>
-        </Pressable>
-      ))}
+      <View style={{ flex: 1 }}>
+        {rows.map(row => {
+          const content = (
+            <View style={styles.mixLine}>
+              <View style={styles.mixLead}>
+                <View style={[styles.dot, { backgroundColor: row.color }]} />
+                <Text style={styles.rowTitle}>{row.label}</Text>
+              </View>
+              <Text style={styles.mixValue}>{row.value} <Text style={styles.rowMeta}>{row.percent}</Text></Text>
+            </View>
+          );
+          return row.fractions ? (
+            <View key={row.source}>
+              <View accessible accessibilityLabel={row.description}>{content}</View>
+              {(["fractionSales", "fractionShares"] as const).map(source => (
+                <Pressable key={source} accessibilityRole="button" accessibilityLabel={`${sourceLabel(t, source)}, ${paymentLabel(measured(source))}`}
+                  onPress={() => onPick(source)}
+                  style={({ pressed }) => [styles.mixRow, styles.mixLine, pressed && styles.pressed]}>
+                  <Text style={styles.rowMeta}>{sourceLabel(t, source)}</Text>
+                  <Text style={styles.mixValue}>{display(measured(source))}</Text>
+                </Pressable>
+              ))}
+            </View>
+          ) : (
+            <Pressable key={row.source} onPress={() => onPick(row.source)} accessibilityRole="button"
+              accessibilityLabel={row.description} style={({ pressed }) => [styles.mixRow, pressed && styles.pressed]}>
+              {content}
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -242,14 +322,17 @@ function Overview({ data, previous, compare, onCompare, onSource, onWallet }: {
           </Pressable>
         </View>
       </PageSection>
+      <PageSection title={t("earnings.grossBySource", { defaultValue: "Gross earnings by source" })}>
+        <SourceMix data={data} metric="gross" onPick={onSource} />
+      </PageSection>
+      <PageSection title={t("earnings.paymentsBySource", { defaultValue: "Payments by source" })}>
+        <SourceMix data={data} metric="count" onPick={onSource} />
+      </PageSection>
       <PageSection
         title={data.granularity === "month" ? t("earnings.byMonth", { defaultValue: "Net per month" }) : t("earnings.byDay", { defaultValue: "Net per day" })}
         action={data.previousRange ? <CompareToggle on={compare} onChange={onCompare} /> : undefined}
       >
         <Chart data={data} previous={compare ? previous : null} />
-      </PageSection>
-      <PageSection title={t("earnings.whereFrom", { defaultValue: "Where it came from" })}>
-        <SourceMix data={data} onPick={onSource} />
       </PageSection>
     </>
   );
@@ -323,7 +406,7 @@ function TxRow({ tx, first }: { tx: EarningsTx; first: boolean }) {
   const what = [tx.post?.name || tx.note, who].filter(Boolean).join(" · ");
   let when = tx.at;
   try {
-    when = new Date(tx.at).toLocaleString(appLocale() || "en", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    when = new Date(tx.at).toLocaleString(earningsLocale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   } catch { /* keep ISO */ }
   const line = (label: string, value: string, strong = false) => (
     <View style={styles.detailLine}>
@@ -581,9 +664,12 @@ const styles = StyleSheet.create({
   chartAxis: { flexDirection: "row", justifyContent: "space-between", marginTop: 6 },
   axisText: { color: MUTED, fontSize: 11.5 },
   emptyLine: { color: MUTED, fontSize: 13, paddingVertical: 8 },
-  mixBar: { flexDirection: "row", height: 8, borderRadius: 4, overflow: "hidden", gap: 2, marginBottom: 8, backgroundColor: "rgba(255,255,255,0.1)" },
-  mixRow: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  mixLead: { flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1 },
+  mix: { flexDirection: "row", alignItems: "center", gap: 12 },
+  pie: { width: "30%", maxWidth: 168, aspectRatio: 1 },
+  mixRow: { minHeight: 44, justifyContent: "center" },
+  mixLine: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8, paddingVertical: 4 },
+  mixLead: { flexDirection: "row", alignItems: "center", gap: 8, maxWidth: "100%" },
+  mixValue: { color: "#FFFFFF", fontSize: 13, fontWeight: "600", marginStart: "auto", maxWidth: "100%" },
   dot: { width: 8, height: 8, borderRadius: 4 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.1)" },
