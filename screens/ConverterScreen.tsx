@@ -48,6 +48,7 @@ import {
   type MediaKind,
 } from '../libs/converter-sources';
 import {
+  cancelConverterImport,
   listConverterImports,
   previewConverterImport,
   queueConverterImport,
@@ -154,6 +155,7 @@ export default function ConverterScreen() {
 
   const statusLabel = useCallback(
     (job: ConverterImport): string => {
+      if (job.state === 'cancelled') return t('cards.statusCancelled');
       if (job.state === 'completed') {
         return job.result?.duplicate ? t('converter.statusAlreadyHere') : t('converter.statusImported');
       }
@@ -175,6 +177,7 @@ export default function ConverterScreen() {
    * with no reason is the state people re-paste a link over. */
   const statusDetail = useCallback(
     (job: ConverterImport): string | null => {
+      if (job.state === 'cancelled') return null;
       if (job.state === 'failed') return job.failedReason || t('converter.detailFailed');
       if (job.rateLimited && isLive(job)) {
         return t('converter.detailRateLimited', {
@@ -190,9 +193,19 @@ export default function ConverterScreen() {
     [t],
   );
 
+  // A slow list request must never replace a newer snapshot or announce stale failures.
+  const nextRequest = useRef(0);
+  const appliedRequest = useRef(0);
+  const [pending, setPending] = useState<{ id: string; remaining: number }[]>([]);
+
   const refresh = useCallback(async () => {
+    const request = ++nextRequest.current;
+    let seen: Set<string> | undefined;
     try {
       const jobs = await listConverterImports();
+      if (request < appliedRequest.current) return;
+      appliedRequest.current = request;
+      seen = new Set(jobs.map(job => String(job.jobId)));
       setImports(jobs);
 
       for (const job of jobs) {
@@ -229,12 +242,24 @@ export default function ConverterScreen() {
     } catch {
       // A missed poll changes nothing — the jobs run on the server, and the
       // next tick picks up where this one left off.
+    } finally {
+      if (request >= appliedRequest.current) {
+        setPending(current => {
+          if (!current.length) return current;
+          return current
+            .filter(job => !seen?.has(job.id) && job.remaining > 1)
+            .map(job => ({ ...job, remaining: job.remaining - 1 }));
+        });
+      }
     }
   }, [t]);
 
   useEffect(() => {
     if (!isSignedIn) return;
     void refresh();
+    return () => {
+      appliedRequest.current = ++nextRequest.current;
+    };
   }, [isSignedIn, refresh]);
 
   // Polls only while something can still change: a queue of finished tiles is
@@ -242,12 +267,31 @@ export default function ConverterScreen() {
   // every five seconds forever. Keyed on the boolean rather than on `imports`,
   // since each poll returns a new array and would tear the interval down every
   // time.
-  const hasLive = imports.some(isLive);
+  const hasLive = pending.length > 0 || imports.some(isLive);
   useEffect(() => {
     if (!isSignedIn || !hasLive) return;
     const id = setInterval(() => void refresh(), 5000);
     return () => clearInterval(id);
   }, [hasLive, isSignedIn, refresh]);
+
+  const cancelling = useRef(new Set<string>());
+  const [pendingCancels, setPendingCancels] = useState(new Set<string>());
+  const handleCancel = useCallback(async (job: ConverterImport) => {
+    const id = String(job.jobId);
+    if (!job.canCancel || !isLive(job) || cancelling.current.has(id)) return;
+    cancelling.current.add(id);
+    setPendingCancels(new Set(cancelling.current));
+    try {
+      await cancelConverterImport(id);
+    } catch (err) {
+      toastError(err, t('wholeSale.cancelFailed'));
+    } finally {
+      // Publishing may have won the race. Only the queue decides the outcome.
+      await refresh();
+      cancelling.current.delete(id);
+      setPendingCancels(new Set(cancelling.current));
+    }
+  }, [refresh, t]);
 
   const handlePaste = useCallback(async () => {
     try {
@@ -269,7 +313,7 @@ export default function ConverterScreen() {
         // server falls back to the source's own default, which is what that
         // job was queued as in the first place. Same for the title — a retry
         // keeps whatever the original import was reviewed as.
-        await queueConverterImport({
+        const { jobId } = await queueConverterImport({
           url: rawUrl,
           ownershipConfirmed: true,
           mediaKind: kind,
@@ -277,6 +321,10 @@ export default function ConverterScreen() {
           description: details?.description || undefined,
           rotation: details?.rotation,
         });
+        // Ignore reads started before acceptance. Allow the immediate read and
+        // three more polls if the new job is missing or the list request fails.
+        appliedRequest.current = ++nextRequest.current;
+        setPending(current => [...current, { id: String(jobId), remaining: 4 }]);
         setUrl.complete(url, '');
         toastInfo(t('converter.toastQueued'));
         await refresh();
@@ -365,7 +413,8 @@ export default function ConverterScreen() {
       const id = String(job.jobId);
       const tokenId = job.result?.createdTokenId;
       const percent = job.state === 'completed' ? 100 : job.percent ?? 0;
-      const done = job.state === 'completed' || job.state === 'failed';
+      const done = job.state === 'completed' || job.state === 'failed' || job.state === 'cancelled';
+      const busy = pendingCancels.has(id);
       const detail = statusDetail(job);
       const thumbnail = thumbnailFor(job);
       const source = sourceLabelFor(job);
@@ -440,7 +489,7 @@ export default function ConverterScreen() {
                 own scrubber would be. Left in place at 100% on a finished
                 import rather than removed, so the tile does not change shape
                 as it lands. */}
-            {job.state !== 'failed' && (
+            {job.state !== 'failed' && job.state !== 'cancelled' && (
               <View
                 className="absolute left-0 right-0 bottom-0 h-1"
                 style={{ backgroundColor: 'rgba(255,255,255,0.15)' }}
@@ -464,6 +513,18 @@ export default function ConverterScreen() {
                 {detail}
               </Text>
             )}
+            {job.canCancel === true && isLive(job) && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ busy, disabled: busy }}
+                disabled={busy}
+                onPress={() => void handleCancel(job)}
+                className="self-start flex-row items-center gap-2 min-h-11"
+              >
+                {busy && <ActivityIndicator size="small" />}
+                <Text className="text-theme-neutrals-50 text-sm underline">{t('common.cancel')}</Text>
+              </Pressable>
+            )}
             {job.state === 'completed' && tokenId && (
               <Pressable
                 onPress={() => navigation.navigate(ScreenNames.FeedDetail, { tokenId: String(tokenId) })}
@@ -486,7 +547,7 @@ export default function ConverterScreen() {
         </View>
       );
     },
-    [handleDismiss, navigation, queueImport, statusDetail, statusLabel, t],
+    [handleCancel, handleDismiss, navigation, pendingCancels, queueImport, statusDetail, statusLabel, t],
   );
 
   const header = (

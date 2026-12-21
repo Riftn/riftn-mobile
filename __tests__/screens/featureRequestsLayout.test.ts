@@ -26,3 +26,17 @@ describe('Build status tabs', () => {
     expect(tabs).toContain('changeTab(tabDef.key)');
   });
 });
+
+describe('Build request sharing', () => {
+  it('only offers sharing for explicitly public requests with settled visibility', () => {
+    expect(board).toContain('feature.is_private === false && !privacyMutation.isPending');
+    expect(board).toMatch(/shareUrl && \(\s*<ActionButton icon="Share2"/);
+    expect(board).toMatch(/shareOpen && isAuthed && shareUrl && \(\s*<ShareToDmSheet visible url=\{shareUrl\}/);
+  });
+
+  it('opens the picker with the Build link and keeps system sharing available', () => {
+    expect(board).toContain('https://riftn.com/build?feature=${encodeURIComponent(feature.id)}');
+    expect(board).toContain('onPress={isAuthed ? () => setShareOpen(true) : systemShare}');
+    expect(board).toContain('onSystemShare={systemShare}');
+  });
+});

@@ -24,7 +24,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageSection } from "../components/page/PageKit";
+import { PageSection, useKitColors } from "../components/page/PageKit";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { supabase } from "../services/supabase";
 import { toastError, toastSuccess } from "../libs";
@@ -120,6 +120,28 @@ const Field = ({
   </View>
 );
 
+// Let localized application labels grow past two lines on narrow screens.
+function ApplyButton({ label, icon, onPress }: { label: string; icon: IconName; onPress: () => void }) {
+  const c = useKitColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.applyBtn,
+        { backgroundColor: c.chipBg, borderColor: c.hairline },
+        !c.flat && !c.scroller && c.primaryMaterial,
+        { borderRadius: c.isMinimal || c.cardMaterial?.borderRadius === 0 ? 0 : 10, opacity: pressed ? 0.85 : 1 },
+      ]}
+    >
+      <Icon name={icon} size={16} color="#FFFFFF" />
+      <Text style={[styles.applyLabel, { color: !c.scroller && c.primaryMaterial ? c.primaryInk : "#FFFFFF" }]}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 export default function CareersScreen() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
@@ -193,7 +215,7 @@ export default function CareersScreen() {
         keyboardVerticalOffset={keyboardOffset}
       >
       <ScrollView
-        contentContainerStyle={{ paddingBottom: insets.bottom + 32, paddingTop: 4 }}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
@@ -202,7 +224,7 @@ export default function CareersScreen() {
         {/* ── BDM Role ── */}
         <PageSection>
           <View style={styles.roleHead}>
-            <View style={{ flex: 1 }}>
+            <View style={styles.roleHeading}>
               <Text style={styles.roleTitle}>{t("careers.bdmTitle")}</Text>
               <Text style={styles.roleCategory}>{t("careers.bdmCategory")}</Text>
             </View>
@@ -233,11 +255,9 @@ export default function CareersScreen() {
             <Text style={styles.paragraph}>{t("careers.bdmComp")}</Text>
           </SectionBlock>
 
-          <KitButton
-            variant="quiet"
-            style={styles.applyBtn}
+          <ApplyButton
             onPress={toggleForm}
-            icon={<Icon name={formOpen ? "ChevronUp" : "Briefcase"} size={16} color="#FFFFFF" />}
+            icon={formOpen ? "ChevronUp" : "Briefcase"}
             label={formOpen ? t("careers.closeApplication") : t("careers.applyBDM")}
           />
 
@@ -270,7 +290,7 @@ export default function CareersScreen() {
         {/* ── Brand Ambassador Role ── */}
         <PageSection>
           <View style={styles.roleHead}>
-            <View style={{ flex: 1 }}>
+            <View style={styles.roleHeading}>
               <Text style={styles.roleTitle}>{t("careers.ambassadorTitle")}</Text>
               <Text style={styles.roleCategory}>{t("careers.ambassadorCategory")}</Text>
             </View>
@@ -301,11 +321,9 @@ export default function CareersScreen() {
             <Text style={styles.paragraph}>{t("careers.ambassadorComp")}</Text>
           </SectionBlock>
 
-          <KitButton
-            variant="quiet"
-            style={styles.applyBtn}
+          <ApplyButton
             onPress={() => navigation.navigate(ScreenNames.Creators)}
-            icon={<Icon name="Users" size={16} color="#FFFFFF" />}
+            icon="Users"
             label={t("careers.applyAmbassador")}
           />
         </PageSection>
@@ -327,11 +345,14 @@ export default function CareersScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
+  content: { width: "100%", maxWidth: 672, alignSelf: "center", paddingTop: 4 },
   intro: { color: "#D4D4D8", fontSize: 13, lineHeight: 20, marginBottom: 12, paddingHorizontal: 16 },
-  roleHead: { flexDirection: "row", alignItems: "flex-start", gap: 12, marginBottom: 10 },
+  roleHeading: { flexGrow: 1, flexBasis: 200, flexShrink: 1 },
+  roleHead: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 12, marginBottom: 10 },
   roleTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
   roleCategory: { color: "#A1A1AA", fontSize: 12, marginTop: 2 },
   openBadge: {
+    maxWidth: "100%",
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 8,
@@ -342,6 +363,7 @@ const styles = StyleSheet.create({
   openBadgeText: { color: "#F4F4F5", fontSize: 10, fontWeight: "600" },
   tagsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 18 },
   tag: {
+    maxWidth: "100%",
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
@@ -352,12 +374,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
   },
-  tagText: { color: "#D4D4D8", fontSize: 11 },
+  tagText: { flexShrink: 1, color: "#D4D4D8", fontSize: 11 },
   sectionTitle: { color: "#FFFFFF", fontSize: 13, fontWeight: "600", marginBottom: 10 },
   paragraph: { color: "#A1A1AA", fontSize: 13, lineHeight: 20 },
   bulletRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   bulletText: { flex: 1, color: "#A1A1AA", fontSize: 13, lineHeight: 19 },
-  applyBtn: { marginTop: 4 },
+  applyBtn: {
+    marginTop: 4,
+    minHeight: 44,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderWidth: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  applyLabel: { flexShrink: 1, textAlign: "center", fontSize: 14, fontWeight: "600" },
   form: { marginTop: 18, paddingTop: 18, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.08)", gap: 14 },
   formTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   fieldLabel: { color: "#D4D4D8", fontSize: 13 },
@@ -377,12 +410,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    height: 48,
+    minHeight: 48,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
     borderRadius: 12,
     backgroundColor: "#FFFFFF",
     marginTop: 4,
   },
-  submitText: { color: "#000000", fontSize: 14, fontWeight: "700" },
+  submitText: { flexShrink: 1, textAlign: "center", color: "#000000", fontSize: 14, fontWeight: "700" },
   footer: { marginTop: 12, alignItems: "center", paddingHorizontal: 16 },
   footerText: { color: "#A1A1AA", fontSize: 12, textAlign: "center" },
   footerLink: { color: "#D4D4D8", textDecorationLine: "underline" },
