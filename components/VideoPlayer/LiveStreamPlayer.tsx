@@ -91,7 +91,7 @@ import CommentLikersSheet from "../Comments/CommentLikersSheet";
 import HoldSheet, { HOLD_LIFT_TIMING, HOLD_SETTLE_TIMING, type HoldTile } from "../ui/HoldSheet";
 import { copyToClipboard } from "../../libs/clipboard.utils";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
-import { appendReaction, capChatRows, confirmChatTip, localRowId, replayReactionRows } from "../../libs/live-chat-moments";
+import { appendReaction, capChatRows, confirmChatTip, tipChatSender, localRowId, replayReactionRows } from "../../libs/live-chat-moments";
 import LiveViewerActionBar from "../LiveViewer/LiveViewerActionBar";
 import LiveViewerPills from "../LiveViewer/LiveViewerPills";
 import LiveViewerStatusOverlay from "../LiveViewer/LiveViewerStatusOverlay";
@@ -879,6 +879,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     const initial: Activity[] = (rawAct as any[])
       .map((it: any) => ({
         status: mapStatus(it?.status),
+        anonymous: it?.anonymous === true || it?.isAnonymous === true,
         address: it?.address as string | undefined,
         createdAt: it?.createdAt
           ? new Date(it.createdAt).getTime()
@@ -1102,15 +1103,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     bind(LivestreamEvents.TipStreamer, (payload: any) => {
       if (String(payload?.gift?.streamId ?? payload?.streamId) !== String(streamId)) return;
       const amt = Number(payload?.gift?.meta?.amount || 0);
-      const username = payload?.gift?.meta?.username || payload?.gift?.meta?.displayName;
-      // Prefer nested user/account ref for rich profile data
-      const tipUserRef = payload?.gift?.user || payload?.gift?.account || payload?.user || undefined;
-      const senderRaw =
-        tipUserRef?.address ||
-        payload?.gift?.meta?.address ||
-        payload?.gift?.address ||
-        "";
-      const sender = String(senderRaw || "").toLowerCase();
+      const { user: tipUserRef, address, anonymous } = tipChatSender(payload);
+      const username = tipUserRef?.displayName || tipUserRef?.username;
+      const sender = String(address || "").toLowerCase();
       const me = String((user?.walletAddress || user?.address || "")).toLowerCase();
       const txHash = String(payload?.gift?.meta?.transactionHash || "").toLowerCase();
       const now = Date.now();
@@ -1139,12 +1134,18 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             )?.i ?? -1;
           if (idx >= 0) {
             const existing = copy[idx];
+            const confirmed = tipChatSender(payload, existing);
             copy[idx] = {
               ...existing,
               optimistic: false,
               createdAt: now,
-              user: tipUserRef || existing.user,
-              meta: { ...(existing.meta || {}), username, amount: amt },
+              user: confirmed.user,
+              address: confirmed.address,
+              meta: {
+                anonymous: confirmed.anonymous, amount: amt,
+                transactionHash: txHash || existing.meta?.transactionHash,
+                message: payload?.gift?.meta?.message ?? existing.meta?.message,
+              },
             } as Activity;
             return copy;
           }
@@ -1155,7 +1156,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
               address: sender,
               createdAt: now,
               user: tipUserRef,
-              meta: { username, amount: amt, transactionHash: txHash, message: payload?.gift?.meta?.message },
+              meta: { anonymous, amount: amt, transactionHash: txHash, message: payload?.gift?.meta?.message },
             } as Activity)
             .slice(-400);
         });
@@ -1169,10 +1170,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         status: StreamActivityType.TIP,
         address: sender,
         user: tipUserRef,
-        meta: { username, amount: amt, transactionHash: txHash, message: payload?.gift?.meta?.message },
+        meta: { anonymous, amount: amt, transactionHash: txHash, message: payload?.gift?.meta?.message },
       });
       // Update gift banner
-      setGiftEvent({ id: `${Date.now()}-${sender}`, displayName: username || sender, avatarUrl: tipUserRef?.avatarImageUrl, amount: amt, message: payload?.gift?.meta?.message });
+      setGiftEvent({ id: `${Date.now()}-${sender}`, displayName: username || "", avatarUrl: tipUserRef?.avatarImageUrl, amount: amt, message: payload?.gift?.meta?.message });
       // Enqueue tip visual effect for other users' gifts
       enqueueFromGift({
         amount: amt,
@@ -1486,10 +1487,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         amount,
         message,
         selectedTier: tierFromAmount(amount).name,
-        username: (user as any)?.username || undefined,
+        username: (user as any)?.displayName || (user as any)?.username || undefined,
       } as any);
       speakTipMessage(message);
-      const username = (user as any)?.username || undefined;
       const address = ((user?.walletAddress || user?.address) as
         | string
         | undefined)?.toLowerCase();
@@ -1500,7 +1500,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         id,
         status: StreamActivityType.TIP,
         address,
-        meta: { username, amount, message, transactionHash: txHash },
+        user: { displayName: (user as any)?.displayName, username: (user as any)?.username },
+        meta: { amount, message, transactionHash: txHash },
         optimistic: true,
       });
     },

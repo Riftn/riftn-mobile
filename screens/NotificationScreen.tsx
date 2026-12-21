@@ -692,15 +692,15 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
   const dotColor = accentFill ?? '#F4F4F5';
   const badgeInk = '#F4F4F5';
   const icon = getMonoIconConfig(item.type);
-  // Every positive reaction arrives as a `like`; show which one it was.
-  // Absent on legacy rows and on aggregated rows whose actors disagreed —
-  // the thumbs-up icon is right for both. The message text needs no special
-  // casing: it comes from the server's pre-rendered `content`, which
-  // already uses the reaction's verb ("Ada loved your post").
-  const reactionGlyph =
-    item.type === 'like' && item.reaction && item.reaction !== 'like'
-      ? reactionMeta(item.reaction).emoji
-      : null;
+  // The sentence can say only “reacted”. Keep the precise reaction in text
+  // even when the icon set has no equivalent and we use the normal like icon.
+  const reaction = item.type === 'like' && item.reaction && item.reaction !== 'like'
+    ? reactionMeta(item.reaction)
+    : undefined;
+  const iconName = reaction?.key === 'love' ? 'Heart'
+    : reaction?.key === 'hot' ? 'Flame'
+    : reaction?.key === 'dislike' ? 'ThumbsDown'
+    : icon.name;
   const avatarUrl = useSocialAvatar(item.actorAddress || item.actor?.address, getAvatarUrl(item.actorAvatar));
   const hasAvatar = !!avatarUrl && avatarUrl !== "default-avatar" &&
     item.type !== NotificationType.VIDEO_MILESTONE &&
@@ -941,7 +941,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
         activeOpacity={selecting || clickable ? 0.7 : 1}
         disabled={selecting && selectionDisabled}
         accessibilityRole={selecting ? "checkbox" : undefined}
-        accessibilityLabel={selecting ? sentence : undefined}
+        accessibilityLabel={selecting ? (reaction ? `${sentence} · ${reaction.label}` : sentence) : undefined}
         accessibilityState={selecting ? { checked: selected, disabled: selectionDisabled } : undefined}
         className={selected ? "rounded-2xl bg-theme-neutrals-800" : undefined}
       >
@@ -992,11 +992,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
                 backgroundColor: `${icon.color}20`,
               }}
             >
-              {reactionGlyph ? (
-                <Text style={{ fontSize: 20, lineHeight: 26 }}>{reactionGlyph}</Text>
-              ) : (
-                <Icon name={icon.name as any} size={22} color={icon.color} />
-              )}
+              <Icon name={iconName as any} size={22} color={icon.color} />
             </View>
           )}
           {/* Type badge overlay for avatar */}
@@ -1016,11 +1012,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
               }}
               className="bg-theme-neutrals-800"
             >
-              {reactionGlyph ? (
-                <Text style={{ fontSize: 12, lineHeight: 15 }}>{reactionGlyph}</Text>
-              ) : (
-                <Icon name={icon.name as any} size={10} color={badgeInk} />
-              )}
+              <Icon name={iconName as any} size={10} color={badgeInk} />
             </View>
           )}
         </TouchableOpacity>
@@ -1034,6 +1026,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
             numberOfLines={3}
           >
             {translateOn && sentenceShown.text !== sentence ? sentenceShown.text : showActorBadge ? <>{sentence.slice(0, actorNameAt)}{actorName}<SmartImage source={actorBadge!} style={getInlineBadgeOpticalStyle(actorBadge!, 14.5, false)} />{sentence.slice(actorNameAt + actorName!.length)}</> : sentence}
+            {reaction && ` · ${reaction.label}`}
             <Text className="text-theme-neutrals-500" style={{ fontSize: 13 }}>
               {' · '}{formatShortAgo(item.updatedAt || item.createdAt)}
             </Text>
@@ -2397,6 +2390,9 @@ const NotificationScreen = () => {
       }
       // Always refresh data in background
       fetchNotificationsRef.current(true);
+      // A pushed screen can leave the drawer mounted. Reset before refocus
+      // so its refresh uses All instead of the previous category.
+      return () => setSelectedFilter('all');
     }, [])
   );
 
@@ -2421,7 +2417,9 @@ const NotificationScreen = () => {
       setLoading(false);
       setNotifications(kept.rows);
       const at = tabFetchedAtRef.current.get(selectedFilter) ?? 0;
-      if (Date.now() - at > TAB_FRESH_MS) fetchNotificationsRef.current(true, { skipCounts: true });
+      if (navigation.isFocused() && Date.now() - at > TAB_FRESH_MS) {
+        fetchNotificationsRef.current(true, { skipCounts: true });
+      }
       return;
     }
     // First visit: the unfiltered rows already loaded that belong to this tab
@@ -2440,8 +2438,8 @@ const NotificationScreen = () => {
     setHasMore(false);
     setLoading(standIn.length === 0);
     setNotifications(standIn);
-    fetchNotificationsRef.current(true, { skipCounts: true });
-  }, [selectedFilter]);
+    if (navigation.isFocused()) fetchNotificationsRef.current(true, { skipCounts: true });
+  }, [selectedFilter, navigation]);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);

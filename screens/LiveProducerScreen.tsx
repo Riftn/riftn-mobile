@@ -63,7 +63,7 @@ import { createHostTipReader } from "../libs/tipTts";
 import { useReactions } from "../hooks/useReactions";
 import { useStreamDetails } from "../hooks/useStreamDetails";
 import GlassModal from "../components/ui/GlassModal";
-import { appendReaction, capChatRows, confirmChatTip, localRowId, replayReactionRows } from "../libs/live-chat-moments";
+import { appendReaction, capChatRows, confirmChatTip, tipChatSender, localRowId, replayReactionRows } from "../libs/live-chat-moments";
 import { LivestreamEvents, StreamActivityType } from "../services/enums/livestream.enum";
 import { toastSuccess, toastError, toastInfo } from "../libs/toast";
 import { closeLiveMini } from "../libs/live-mini";
@@ -449,6 +449,7 @@ const LiveProducerScreen: React.FC = () => {
     const initial = (rawAct as any[])
       .map((it: any) => ({
         status: mapStatus(it?.status),
+        anonymous: it?.anonymous === true || it?.isAnonymous === true,
         address: (it?.address as string | undefined) || (it?.user?.address as string | undefined),
         createdAt: it?.createdAt ? new Date(it.createdAt).getTime() : Date.now(),
         // REST activities carry `account` as the userReferenceProjection
@@ -584,9 +585,8 @@ const LiveProducerScreen: React.FC = () => {
       if (!isNaN(amt) && amt > 0) setTotalTips((t) => t + amt);
       // Also reflect in chat activity
       const gift = payload?.gift;
-      // Prefer nested user/account ref for rich profile data
-      const tipUserRef = gift?.user || gift?.account || payload?.user || undefined;
-      const tipUsername = tipUserRef?.displayName || tipUserRef?.username || gift?.meta?.username || gift?.meta?.displayName;
+      const { user: tipUserRef, address, anonymous } = tipChatSender(payload);
+      const tipUsername = tipUserRef?.displayName || tipUserRef?.username;
       // Enqueue visual effect per tier
       enqueueFromGift({
         amount: gift?.meta?.amount,
@@ -598,10 +598,10 @@ const LiveProducerScreen: React.FC = () => {
       setGiftEvent({ id: `${Date.now()}-${tipUserRef?.address || tipUsername}`, displayName: tipUsername || '', avatarUrl: tipUserRef?.avatarImageUrl, amount: amt, message: gift?.meta?.message });
       addChatActivity({
         status: StreamActivityType.TIP,
-        address: tipUserRef?.address || gift?.meta?.address,
+        address,
         user: tipUserRef,
         meta: {
-          username: tipUsername,
+          anonymous,
           transactionHash: gift?.meta?.transactionHash,
           amount: Number(gift?.meta?.amount) || 0,
         },

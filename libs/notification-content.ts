@@ -1,6 +1,18 @@
 import { formatCount } from "./format-count";
 import { personName } from "../libs/person-name";
 
+// Older language packs include a party popper. Remove it from the template
+// before inserting a title or tier, which may contain the same character.
+export function notificationCelebration(
+  t: (key: string, options?: any) => string,
+  key: string,
+  values: { title?: string; tier?: string; defaultValue?: string } = {},
+): string {
+  const template = t(key, { skipInterpolation: true, defaultValue: values.defaultValue });
+  return template.replace(/^🎉\s*|\s*🎉$/gu, '')
+    .replace(/{{\s*(title|tier)\s*}}/g, (_, field: 'title' | 'tier') => values[field] ?? '');
+}
+
 type NotificationContent = {
   type: string;
   actorUsername?: string;
@@ -121,13 +133,13 @@ export function localizedNotificationContent(
   }
 
   if (item.type === 'video_milestone') {
-    return language.startsWith('en') && item.content ? null : t('notifications.postMilestone');
+    return language.startsWith('en') && item.content ? null : notificationCelebration(t, 'notifications.postMilestone');
   }
   // Climbing a rung has no actor — nobody did it to the reader — so it is
   // answered above the guard below, which exists to hand anything without a
   // name back to the server's own English sentence.
   if (item.type === 'badge_tier_up') {
-    return t('notifications.badgeTierUp', {
+    return notificationCelebration(t, 'notifications.badgeTierUp', {
       tier: item.metadata?.tier || t('notifications.badgeGenericTier'),
     });
   }
