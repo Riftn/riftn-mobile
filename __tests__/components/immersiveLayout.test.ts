@@ -34,7 +34,7 @@ it("keeps the six counted actions clear of the controls on rotation", () => {
 });
 
 it("places the phone rail inside the safe area with a 78pt pitch when space allows", () => {
-  expect(390 - immersiveRailRight(0) - 52 / 2).toBe(328);
+  expect(390 - immersiveRailRight(0) - 52 / 2).toBe(352);
   expect(immersiveRailRight(48)).toBe(48);
   expect(48 + 2 + 16 + immersiveRailGap(744)!).toBe(78);
 });
