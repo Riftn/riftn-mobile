@@ -1,6 +1,6 @@
 import BadgeArtwork from "../common/BadgeArtwork";
 import React from "react";
-import { formatCount } from "../../libs/format-count";
+import { formatAffiliateViews } from "../../libs/format-count";
 import { View, Text, TouchableOpacity, ImageSourcePropType } from "react-native";
 import SmartImage from "../common/SmartImage";
 import { useTranslation } from "react-i18next";
@@ -61,7 +61,8 @@ interface Props {
 }
 
 const LeaderboardRowItem: React.FC<Props> = ({ item, sort, period, onPress }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const linkViews = sort === "affiliates" ? item.linkViews : undefined;
   const medalImage = MEDAL_IMAGES[item.rank];
   const referralBoard = sort === "affiliates" || sort === "ogChallenge";
   const hidden = !referralBoard && isHidden(item);
@@ -86,8 +87,12 @@ const LeaderboardRowItem: React.FC<Props> = ({ item, sort, period, onPress }) =>
     valueText = holders;
     // Two lines so the DHB total never squeezes the name on a phone.
     valueSub = item.ogDhb ? t("leaderboard.tokenAmount", { amount: formatCompactNumber(item.ogDhb) }) : null;
-  } else if (sort === "affiliates" && typeof item.linkViews === "number") {
-    valueText = t("leaderboard.linkViewsCount", { count: item.linkViews, views: formatCount(item.linkViews) });
+  } else if (typeof linkViews === "number") {
+    valueText = t("leaderboard.linkViewsCount", {
+      count: linkViews,
+      views: formatAffiliateViews(linkViews, i18n.language),
+      interpolation: { alwaysFormat: false }, // Keep the counter formatter from shortening views.
+    });
   } else if (sort === "affiliates") {
     const direct = t("leaderboard.directReferrals", { count: item.directReferrals ?? 0 });
     // Tier 2 is only meaningful once someone has it, so it stays off the row
@@ -141,8 +146,8 @@ const LeaderboardRowItem: React.FC<Props> = ({ item, sort, period, onPress }) =>
       </View>
 
       {/* Metric */}
-      <View className="ml-2 items-end">
-        <Text className={`${valueClass} text-sm font-bold`} numberOfLines={1}>
+      <View className="ml-2 items-end" style={linkViews != null ? { maxWidth: "45%" } : undefined}>
+        <Text className={`${valueClass} text-sm font-bold`} numberOfLines={linkViews != null ? undefined : 1}>
           {valueText}
         </Text>
         {valueSub ? (

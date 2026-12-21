@@ -444,7 +444,12 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
           onPress={handleLikePress}
           onLongPress={reactionsEnabled ? openTray : undefined}
           iconName={heartTap ? "Heart" : thumbDown ? "ThumbsDown" : "ThumbsUp"}
-          iconNode={heartTap ? <HeartIcon liked={thumbMine} size={FEED_ICON_SIZE.like} color={grey} /> : undefined}
+          iconNode={heartTap ? (
+            // The fill loses the outline's 1.7 units of height (18.3 / 16.6).
+            <View style={thumbMine ? { transform: [{ scale: 1.1 }] } : undefined}>
+              <HeartIcon liked={thumbMine} size={FEED_ICON_SIZE.like} color={grey} />
+            </View>
+          ) : undefined}
           iconSize={FEED_ICON_SIZE.like}
           glyph={thumbGlyph}
           glyphAnimated={!!thumbGlyph && thumbGlyph === myReaction}

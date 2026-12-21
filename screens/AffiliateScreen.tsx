@@ -73,7 +73,7 @@ import {
   type AffiliateReferralEntry,
   joinedPercent,
 } from "../libs/affiliate";
-import { formatCount } from "../libs/format-count";
+import { formatAffiliateViews, formatCount } from "../libs/format-count";
 import { useAppTheme } from "../context/ThemeContext";
 import { minimalRow } from "../theme/minimal";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
@@ -138,7 +138,8 @@ const StatCard: React.FC<{
   value: string | null;
   hint?: string;
   exact?: number | null;
-}> = ({ icon, label, value, hint, exact }) => {
+  wrapCount?: boolean;
+}> = ({ icon, label, value, hint, exact, wrapCount }) => {
   const { isMinimal } = useAppTheme();
   const [showExact, setShowExact] = useState(false);
   const exactText = exact == null ? null : new Intl.NumberFormat().format(exact); // exact-number
@@ -166,7 +167,7 @@ const StatCard: React.FC<{
           </Text>
         </Pressable>
       ) : (
-        <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+        <Text style={styles.statValue} numberOfLines={wrapCount ? undefined : 1} adjustsFontSizeToFit minimumFontScale={0.7}>
           {value}
         </Text>
       )}
@@ -242,7 +243,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
   // The KeyboardAvoidingView is the outermost element, so only the device
   // inset sits above it; the header is inside and already in its layout.
   const keyboardOffset = useKeyboardOffset();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const user = useUser() as any;
   const { isSignedIn, needsUsername } = useAuthState();
   useGateToHome(isSignedIn && !needsUsername);
@@ -553,15 +554,15 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
           <StatCard
             icon="ExternalLink"
             label={t("affiliate.pageViews")}
-            value={statValue((s) => formatCount(s.totalViews))}
-            exact={stats && !loading ? stats.totalViews ?? 0 : null}
+            value={statValue((s) => formatAffiliateViews(s.totalViews ?? 0, i18n.language))}
+            wrapCount
             hint={statsMissing ? undefined : t("affiliate.inLast30Days", { count: stats?.views30d ?? 0 })}
           />
           <StatCard
             icon="Users"
             label={t("affiliate.uniqueVisitors")}
-            value={statValue((s) => formatCount(s.uniqueVisitors))}
-            exact={stats && !loading ? stats.uniqueVisitors ?? 0 : null}
+            value={statValue((s) => formatAffiliateViews(s.uniqueVisitors ?? 0, i18n.language))}
+            wrapCount
             hint={
               statsMissing
                 ? undefined

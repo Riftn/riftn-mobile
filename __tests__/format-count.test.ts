@@ -1,5 +1,14 @@
-import { formatCount, shortenCounterPlaceholder } from '../libs/format-count';
+import { formatAffiliateViews, formatCount, shortenCounterPlaceholder } from '../libs/format-count';
 import { formatCompactNumber } from '../libs/numbers.util';
+
+describe('formatAffiliateViews', () => {
+  it('keeps exact counts for internal language keys and falls back for invalid tags', () => {
+    expect(formatAffiliateViews(1017, 'zh_tw')).toBe('1,017');
+    expect(formatAffiliateViews(1017, 'de_DE')).toBe('1.017');
+    expect(formatAffiliateViews(1017, 'bad_tag_!')).toBe('1,017');
+    expect(formatAffiliateViews(1017)).toBe('1,017');
+  });
+});
 
 describe('formatCount', () => {
   it('keeps small counts whole', () => {
