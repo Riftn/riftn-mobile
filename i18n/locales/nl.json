@@ -1,4 +1,5 @@
 {
+  "videoSet": {"max": "Tot {{n}} video's in één bericht", "order": "Mensen swipen in deze volgorde door je video's", "addMore": "Voeg tot {{n}} extra video's toe aan dit bericht", "remove": "Deze video verwijderen", "earlier": "Eerder tonen", "later": "Later tonen", "add": "Video", "previous": "Vorige video", "next": "Volgende video", "nOfTotal": "Video {{n}} van {{total}}", "addOne": "Een video toevoegen"},
   "postActivity": {"reposted": "heeft dit opnieuw gedeeld", "reported": "Iemand heeft deze post gemeld", "leftLikes": "liet {{amount}} likes achter", "liked": "vond dit leuk", "reactedWeighted": "reageerde {{emoji}} x{{amount}}", "reacted": "reageerde {{emoji}}"},
   "fractionHistory": {
     "button": "Geschiedenis",

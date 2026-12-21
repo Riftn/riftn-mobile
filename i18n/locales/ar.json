@@ -1,4 +1,5 @@
 {
+  "videoSet": {"max": "حتى {{n}} مقاطع فيديو في منشور واحد", "order": "يتنقل الناس بين مقاطعك بهذا الترتيب", "addMore": "أضف حتى {{n}} مقاطع أخرى لهذا المنشور", "remove": "إزالة هذا الفيديو", "earlier": "عرض في وقت أبكر", "later": "عرض لاحقًا", "add": "فيديو", "previous": "الفيديو السابق", "next": "الفيديو التالي", "nOfTotal": "الفيديو {{n}} من {{total}}", "addOne": "إضافة فيديو"},
   "postActivity": {"reposted": "أعاد نشر هذا", "reported": "أبلغ أحدهم عن هذا المنشور", "leftLikes": "ترك {{amount}} إعجاب", "liked": "أعجبه هذا", "reactedWeighted": "تفاعل بـ {{emoji}} ×{{amount}}", "reacted": "تفاعل بـ {{emoji}}"},
   "fractionHistory": {
     "button": "السجل",

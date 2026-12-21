@@ -1,4 +1,5 @@
 {
+  "videoSet": {"max": "Bir gönderide en fazla {{n}} video", "order": "Videoların bu sırayla kaydırılır", "addMore": "Bu gönderiye {{n}} video daha ekleyebilirsin", "remove": "Bu videoyu kaldır", "earlier": "Daha önce göster", "later": "Daha sonra göster", "add": "Video", "previous": "Önceki video", "next": "Sonraki video", "nOfTotal": "Video {{n}}/{{total}}", "addOne": "Video ekle"},
   "postActivity": {"reposted": "bunu yeniden paylaştı", "reported": "Biri bu gönderiyi bildirdi", "leftLikes": "{{amount}} beğeni bıraktı", "liked": "bunu beğendi", "reactedWeighted": "{{emoji}} ile tepki verdi x{{amount}}", "reacted": "{{emoji}} ile tepki verdi"},
   "fractionHistory": {
     "button": "Geçmiş",

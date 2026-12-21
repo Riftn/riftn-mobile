@@ -17,15 +17,26 @@ import { setAudioModeAsync } from "expo-audio";
  *
  * Nothing here can stop those writers, so while a broadcast holds the session
  * it puts the record category back: straight away, shortly after every app
- * state change (when expo-video pauses its players), and on a slow heartbeat
- * for anything else. Setting the category it already has is a no-op on iOS,
- * and WebRTC restarts its audio unit by itself once recording is allowed again.
+ * state change (when expo-video pauses its players), and whenever the
+ * microphone is seen to have stopped. WebRTC restarts its audio unit by itself
+ * once recording is allowed again.
+ *
+ * It must NOT be put back on a blind timer. The WebRTC sound clock only counts
+ * samples it was given, so every slice of sound lost moves the voice ahead of
+ * the picture for the rest of the broadcast. Two iPhone broadcasts made while
+ * this ran every 2 s lost 0.5% of their sound and ended seconds out of step.
  *
  * Mixes with other apps, so a game or video being shared keeps its own sound.
  * Android has no shared category to lose, so it is left alone there.
  */
-const HEARTBEAT_MS = 2000;
+const CHECK_MS = 1000;
 const AFTER_APP_STATE_MS = [150, 600, 1500, 3000];
+
+/**
+ * A number that grows while the microphone delivers sound, or null when that
+ * cannot be told yet (nothing is being sent).
+ */
+export type MicProgress = () => Promise<number | null>;
 
 let holders = 0;
 let heartbeat: ReturnType<typeof setInterval> | null = null;
@@ -42,6 +53,22 @@ function assertRecording(): void {
   }).catch(() => {});
 }
 
+/** Puts recording back only when the microphone has not moved since the last look. */
+function watchMic(progress?: MicProgress): () => Promise<void> {
+  let last: number | null = null;
+  let looking = false;
+  return async () => {
+    if (looking) return;
+    looking = true;
+    const now = progress ? await progress().catch(() => null) : null;
+    looking = false;
+    if (holders === 0) return;
+    const moved = now !== null && (last === null || now !== last);
+    last = now;
+    if (!moved) assertRecording();
+  };
+}
+
 function clearPending(): void {
   pending.forEach(clearTimeout);
   pending = [];
@@ -52,12 +79,12 @@ function clearPending(): void {
  * holds nest, and the session goes back to plain playback when the last one
  * is released.
  */
-export function holdLiveAudioSession(): () => void {
+export function holdLiveAudioSession(progress?: MicProgress): () => void {
   if (Platform.OS !== "ios") return () => {};
   holders += 1;
   if (holders === 1) {
     assertRecording();
-    heartbeat = setInterval(assertRecording, HEARTBEAT_MS);
+    heartbeat = setInterval(watchMic(progress), CHECK_MS);
     appStateSub = AppState.addEventListener("change", () => {
       clearPending();
       pending = AFTER_APP_STATE_MS.map((ms) => setTimeout(assertRecording, ms));

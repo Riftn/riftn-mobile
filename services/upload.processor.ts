@@ -34,6 +34,10 @@ import { forgetDraftImages, resolveDraftImages } from "./draftImage";
 import { watchPostVideo } from "./post-video-watch";
 import { notePostPublished } from "../libs/review-prompt";
 import { translateCopy as _translateCopy } from '../i18n/copy';
+import { MAX_VIDEO_SET_EXTRAS, videoSetIds } from "../libs/video-set";
+
+/** The slides already made for a job, so a retry of the post itself does not make them again. */
+const videoSlidesFor = new Map<string, number[]>();
 
 // Abort tracking per-job
 const abortFlags: Record<string, { current: boolean }> = {};
@@ -138,6 +142,48 @@ async function resolveDraftVideo(job: UploadJob, abortRef: { current: boolean })
   return job.draftVideoId ?? null;
 }
 
+/**
+ * A video carousel: videos two to four go up before the post as hidden slides
+ * (each through the draft route, so a long clip is never one big request),
+ * then the post names them in `videoSet`. Every slide has its own key, so a
+ * retry after a failure halfway gets back the slides already made.
+ */
+async function uploadVideoSlides(
+  job: UploadJob,
+  abortRef: { current: boolean },
+  onProgress: (frac: number) => void,
+): Promise<number[]> {
+  const extras = isVideoPost(job) ? (job.payload.extraVideos ?? []).slice(0, MAX_VIDEO_SET_EXTRAS) : [];
+  const ids: Array<number | string | undefined> = [];
+  for (const [i, clip] of extras.entries()) {
+    if (abortRef.current) throw new Error("Upload cancelled");
+    const share = (frac: number) => onProgress((i + frac) / (extras.length + 1));
+    const draft = await sendDraftFile(clip, "video", abortRef, (frac) => share(frac * 0.9));
+    if (!draft?.draftId) throw new Error(i18n.t("multiPost.uploadFailed"));
+    const fd = new FormData();
+    fd.append("idempotencyKey", `${job.id}-v${i + 2}`);
+    fd.append("name", job.payload.bodyText.trim());
+    fd.append("description", "");
+    fd.append("chainId", String(job.chainId));
+    fd.append("category", JSON.stringify(job.payload.categories));
+    fd.append("postType", "video");
+    fd.append("draftVideoId", String(draft.draftId));
+    if (clip.thumbnailUri) {
+      // @ts-ignore RN FormData file shape
+      fd.append("files", { uri: clip.thumbnailUri, name: "thumbnail.jpg", type: "image/jpeg" } as any);
+    }
+    fd.append("streamInfo", "{}");
+    fd.append("plans", "[]");
+    fd.append("videoSlide", "true");
+    fd.append("mintOptOut", "true");
+    if (job.walletAddress) fd.append("address", job.walletAddress.toLowerCase());
+    const res = unwrapUploadResponse<any>(await uploadMintFormData(job, fd, "/user_mint", abortRef, () => {}));
+    ids.push(res?.createdTokenId);
+    share(1);
+  }
+  return videoSetIds(ids);
+}
+
 function rebuildFormData(
   job: UploadJob,
   draftVideoId: string | null = null,
@@ -145,6 +191,8 @@ function rebuildFormData(
 ): FormData {
   const { payload, walletAddress } = job;
   const fd = new FormData();
+  const videoSet = videoSlidesFor.get(job.id);
+  if (videoSet?.length) fd.append("videoSet", JSON.stringify(videoSet));
 
   // The job id is allocated once at enqueue and persisted with the job, so it
   // survives a Retry and a rehydrate — which is exactly what makes it the
@@ -382,6 +430,9 @@ async function processJob(job: UploadJob): Promise<void> {
     // (e.g. when the composer's own draft upload died while the server was down).
     const edited = !!(job.payload.videoTrim || job.payload.videoEdits || job.payload.videoOverlayUri)
       || (isVideoPost(job) && !!job.payload.video && await needsResumableUpload(job.payload.video.uri));
+    if (isVideoPost(job) && job.payload.extraVideos?.length && !videoSlidesFor.has(job.id)) {
+      videoSlidesFor.set(job.id, await uploadVideoSlides(job, abortRef, (frac) => onProgress(frac * 0.5)));
+    }
     let draftVideoId = await resolveDraftVideo(job, abortRef);
     if (!draftVideoId && edited) draftVideoId = await uploadEditedDraft();
     if (!ownsUploadJob(job) || abortRef.current) return;

@@ -57,6 +57,8 @@ import { FEED_BUFFER_OPTIONS } from "../libs/videoBuffering";
 import * as FileSystem from "expo-file-system/legacy";
 import * as VideoThumbnails from "expo-video-thumbnails";
 import { captureVideoCoverFrame, withVideoFrameSize } from "../libs/videoCover";
+import ExtraVideosStrip, { type ExtraClip } from "../components/Upload/ExtraVideosStrip";
+import { MAX_VIDEO_SET_EXTRAS, moveExtra } from "../libs/video-set";
 import {
   runWithPermissions,
 } from "../libs/permissions.util";
@@ -603,6 +605,12 @@ export default function UploadScreen() {
   }, []);
   const [fullscreenImageUri, setFullscreenImageUri] = useState<string | null>(null);
   const [pickedVideo, setPickedVideo] = useState<PickedAsset | null>(null);
+  /** Videos two to four of a video carousel (libs/video-set). */
+  const [extraVideos, setExtraVideos] = useState<ExtraClip[]>([]);
+  // No first video (posted, cleared, or a live started): no carousel either.
+  useEffect(() => {
+    if (!pickedVideo) setExtraVideos((prev) => (prev.length ? [] : prev));
+  }, [pickedVideo]);
   // Trim on the picked video (seconds), cut by the server from the draft upload.
   const [videoTrim, setVideoTrim] = useState<VideoTrim | null>(null);
   const [showVideoTrim, setShowVideoTrim] = useState(false);
@@ -1647,6 +1655,7 @@ export default function UploadScreen() {
       categories,
       pickedImages,
       pickedVideo,
+      extraVideos: pickedVideo && !isQuoteMode && !isLiveMode ? extraVideos : undefined,
       videoTrim,
       videoEdits: videoEditsPayload(videoEdits),
       videoOverlayUri: videoEdits?.overlayUri ?? null,
@@ -2719,6 +2728,13 @@ export default function UploadScreen() {
 
 
   const handleRemoveVideo = useCallback(() => {
+    // The next video of a carousel moves up and becomes the post's own.
+    if (extraVideos.length) {
+      const [first, ...rest] = extraVideos;
+      setExtraVideos(rest);
+      void adoptVideoAsset({ uri: first.uri, fileName: first.name, mimeType: first.mimeType, type: "video", width: 0, height: 0 } as PickedAsset);
+      return;
+    }
     coverRevision.current++;
     rawThumbRef.current = null;
     setPickedVideo(null);
@@ -2726,7 +2742,50 @@ export default function UploadScreen() {
     setThumbnailUri(null);
     setCoverUri(null);
     clearSound();
-  }, [clearSound]);
+  }, [clearSound, extraVideos, adoptVideoAsset]);
+
+  /** Videos two to four, picked from the library; each gets a cover frame. */
+  const handleAddExtraVideos = useCallback(async () => {
+    const room = MAX_VIDEO_SET_EXTRAS - extraVideos.length;
+    if (room <= 0) {
+      toastError(t("videoSet.max", { defaultValue: "Up to {{n}} videos in one post", n: MAX_VIDEO_SET_EXTRAS + 1 }));
+      return;
+    }
+    try {
+      await runWithPermissions(["photos"], async () => {
+        const result = await pickWithVideoExport((extra) => ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ["videos"],
+          allowsMultipleSelection: room > 1,
+          selectionLimit: room,
+          quality: 0.8,
+          ...extra,
+        }));
+        if (result.canceled || !result.assets?.length) return;
+        const added: ExtraClip[] = [];
+        for (const asset of result.assets.slice(0, room)) {
+          try {
+            const info = await FileSystem.getInfoAsync(asset.uri);
+            const size = (info as any)?.size as number | undefined;
+            if (size && size > mediaUploadLimitBytes) {
+              toastError(t("upload.videoTooLarge", { tier: postQuota?.tier || "base", limit: mediaUploadLimitLabel }));
+              continue;
+            }
+          } catch {}
+          const frame = await captureVideoCoverFrame(asset.uri).catch(() => null);
+          added.push({
+            uri: asset.uri,
+            name: getFileName(asset.uri, "video.mp4"),
+            mimeType: asset.mimeType || guessMime(asset.uri, "video/mp4"),
+            thumbnailUri: frame?.uri ?? null,
+            duration: asset.duration ? asset.duration / 1000 : undefined,
+          });
+        }
+        if (added.length) setExtraVideos((prev) => [...prev, ...added].slice(0, MAX_VIDEO_SET_EXTRAS));
+      });
+    } catch (err) {
+      console.warn("[UploadScreen] extra video pick failed:", err);
+    }
+  }, [extraVideos.length, mediaUploadLimitBytes, mediaUploadLimitLabel, postQuota?.tier, t]);
 
   /* ── Audio handlers ─────────────────────────────────────────── */
   const handleRemoveAudio = useCallback(async () => {
@@ -3854,6 +3913,15 @@ export default function UploadScreen() {
 
             {!isLiveMode && mediaMode === "video" && pickedVideo && (
               <DraftVideoProgress draftKey={draftVideoKey} />
+            )}
+
+            {!isLiveMode && !isQuoteMode && mediaMode === "video" && pickedVideo && (
+              <ExtraVideosStrip
+                extras={extraVideos}
+                onAdd={() => { void handleAddExtraVideos(); }}
+                onRemove={(i) => setExtraVideos((prev) => prev.filter((_, j) => j !== i))}
+                onMove={(i, step) => setExtraVideos((prev) => moveExtra(prev, i, step))}
+              />
             )}
 
 
