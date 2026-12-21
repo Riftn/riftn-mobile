@@ -534,7 +534,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
                 {[true, false].map(art => (
                   <Pressable key={String(art)} accessibilityRole="button" accessibilityState={{ selected: showArt === art }}
                     onPress={() => setShowArt(art)} style={[styles.passTab, showArt === art && styles.activeFormat]}>
-                    <Text style={styles.secondaryBtnText}>{art ? t("affiliate.background", "Background") : t("affiliate.ticket", "Ticket style")}</Text>
+                    <Text style={styles.secondaryBtnText}>{art ? t("stories.backdrop") : t("poster.style")}</Text>
                     <Text style={styles.passLabel}>{art ? BACKGROUNDS.find(item => item.id === background)?.name : PASS_STYLES.find(item => item.id === design)?.name}</Text>
                   </Pressable>
                 ))}
