@@ -67,7 +67,7 @@ export default function UnlockSheet({ target, onClose, onDone }: { target: Unloc
     <BooksSheet
       visible={!!target}
       onClose={close}
-      title={whole ? tx("buyWhole", { n: formatCount(price) }) : tx("earlyAccess")}
+      title={whole ? tx("buyWhole", { n: formatCount(price) }) : tx(book?.mode === "book" ? "chapterForSale" : "earlyAccess")}
     >
       {book ? (
         <View>
@@ -84,7 +84,7 @@ export default function UnlockSheet({ target, onClose, onDone }: { target: Unloc
           </View>
           {!whole ? (
             <Text style={{ color: BOOK_MUTED, fontSize: 13, lineHeight: 19, marginTop: 12 }}>
-              {target?.freeAt ? tx("lockedEarly", { when: ahead(target.freeAt) }) : tx("lockedEarlyNoFree")}
+              {book?.mode === "book" ? tx("lockedChapterSale") : target?.freeAt ? tx("lockedEarly", { when: ahead(target.freeAt) }) : tx("lockedEarlyNoFree")}
             </Text>
           ) : null}
           {short ? (

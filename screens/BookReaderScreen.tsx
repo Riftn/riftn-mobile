@@ -364,7 +364,7 @@ export default function BookReaderScreen() {
               <Icon name="Lock" size={20} color={ink} />
               <Text style={[styles.lockTitle, { color: ink }]}>{tx("lockedTitle")}</Text>
               <Text style={[styles.small, { color: muted, textAlign: "center", lineHeight: 19, marginTop: 4 }]}>
-                {ch.access === "early" ? (ch.freeAt ? tx("lockedEarly", { when: ahead(ch.freeAt) }) : tx("lockedEarlyNoFree")) : tx("lockedBook")}
+                {ch.access === "early" ? (book.mode === "book" ? tx("lockedChapterSale") : ch.freeAt ? tx("lockedEarly", { when: ahead(ch.freeAt) }) : tx("lockedEarlyNoFree")) : tx("lockedBook")}
               </Text>
               {ch.access === "early" ? (
                 <KitButton

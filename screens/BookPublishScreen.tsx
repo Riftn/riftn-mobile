@@ -12,7 +12,7 @@
  * publishes it.
  */
 import React, { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
@@ -32,8 +32,11 @@ import { toastError, toastSuccess } from "../libs/toast";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import {
-  booksApi, bookErrorText, type Book, type BookInput, type BookMode, type ImportResult, type PickedFile, type SplitChapter,
+  booksApi, bookErrorText, type Book, type BookInput, type BookMode, type BookPerson, type ImportResult, type PickedFile, type SplitChapter,
 } from "../libs/books-api";
+import { FICTION_GENRES, MAX_BOOK_GENRES, NONFICTION_GENRES } from "../libs/book-genres";
+import { personName } from "../libs/person-name";
+import { getAccountSummariesByUsernames } from "../services/user.service";
 import { manuscriptFromBytes, manuscriptFromMarkdown, manuscriptKind, manuscriptTextName, type Manuscript } from "../libs/manuscript-text";
 import { singleChapterManuscript, splitManuscriptText } from "../libs/manuscript-split";
 import {
@@ -41,7 +44,7 @@ import {
   useBookColors, useBooksCopy,
 } from "../components/Books/BookParts";
 
-const GENRES = ["fantasy", "romance", "scifi", "mystery", "thriller", "horror", "literary", "nonfiction", "poetry", "kids"];
+const MAX_FREE_READERS = 200;
 const FREE_AFTER = [0, 1, 2, 3, 5, 7, 14, 30];
 const MAX_BYTES = 15 * 1024 * 1024;
 const FILE_TYPES = [
@@ -81,13 +84,17 @@ interface Draft {
   bookPrice: number | null;
   badgeFree: boolean;
   holdersFree: boolean;
+  /** One-book mode: sell chapters one by one at earlyPrice too. */
+  chapterSale: boolean;
+  /** People the author lets read free. */
+  freeReaders: BookPerson[];
   coverPostId: string;
 }
 
 const EMPTY: Draft = {
   title: "", description: "", genres: [], coverStyle: 0, coverUrl: null, aiWritten: false, ageRating: "all",
   mode: "serial", schedule: "", freeChapters: 5, earlyPrice: 20, freeAfterDays: 3, bookPrice: 600,
-  badgeFree: true, holdersFree: true, coverPostId: "",
+  badgeFree: true, holdersFree: true, chapterSale: false, freeReaders: [], coverPostId: "",
 };
 
 /**
@@ -130,6 +137,8 @@ export default function BookPublishScreen() {
   const c = useBookColors();
   const [step, setStep] = useState<Step>(1);
   const [draft, setDraft] = useState<Draft>(EMPTY);
+  const [readerName, setReaderName] = useState("");
+  const [addingReader, setAddingReader] = useState(false);
   const [chapters, setChapters] = useState<SplitChapter[]>([]);
   const [fileName, setFileName] = useState("");
   const [found, setFound] = useState<{ words: number; images: number } | null>(null);
@@ -155,6 +164,7 @@ export default function BookPublishScreen() {
         title: b.title, description: b.description, genres: b.genres, coverStyle: b.coverStyle, coverUrl: b.coverUrl, aiWritten: b.aiWritten, ageRating: b.ageRating,
         mode: b.mode, schedule: b.schedule, freeChapters: b.freeChapters, earlyPrice: b.earlyPrice, freeAfterDays: b.freeAfterDays,
         bookPrice: b.bookPrice, badgeFree: b.badgeFree, holdersFree: b.holdersFree, coverPostId: b.coverPostId ? String(b.coverPostId) : "",
+        chapterSale: !!b.chapterSale, freeReaders: d.freeReaders ?? [],
       });
     }).catch(() => toastError(tx("errGeneric")));
   }, [editSlug, isSignedIn, navigation, tx]);
@@ -262,6 +272,8 @@ export default function BookPublishScreen() {
     bookPrice: draft.mode === "free" ? null : draft.bookPrice,
     badgeFree: draft.badgeFree,
     holdersFree: draft.holdersFree,
+    chapterSale: draft.mode === "book" && draft.chapterSale,
+    freeReaders: draft.freeReaders.map((p) => p.address),
     coverPostId: postIdOf(draft.coverPostId),
   });
 
@@ -345,6 +357,39 @@ export default function BookPublishScreen() {
         textAlignVertical={opts.multiline ? "top" : "center"}
         style={[booksStyles.input, opts.multiline && { minHeight: 84 }]}
       />
+    </View>
+  );
+
+  const addReader = async () => {
+    const name = readerName.trim().replace(/^@/, "");
+    if (!name || addingReader) return;
+    if (draft.freeReaders.some((p) => p.username?.toLowerCase() === name.toLowerCase())) { setReaderName(""); return; }
+    if (draft.freeReaders.length >= MAX_FREE_READERS) { toastError(tx("readersFull", { n: MAX_FREE_READERS })); return; }
+    setAddingReader(true);
+    try {
+      const found = (await getAccountSummariesByUsernames([name]).catch(() => []))
+        .find((a) => a.address && a.username?.toLowerCase() === name.toLowerCase());
+      if (!found) { toastError(tx("readerNotFound", { name })); return; }
+      const address = found.address.toLowerCase();
+      if (!draft.freeReaders.some((p) => p.address === address)) {
+        set("freeReaders", [...draft.freeReaders, { address, username: found.username ?? name, displayName: found.displayName ?? null, avatar: found.avatarImageUrl ?? null }]);
+      }
+      setReaderName("");
+    } finally {
+      setAddingReader(false);
+    }
+  };
+
+  const genreChips = (list: readonly string[]) => (
+    <View style={styles.wrap}>
+      {list.map((g) => (
+        <BookChip
+          key={g}
+          active={draft.genres.includes(g)}
+          label={genreLabel(tx, g)}
+          onPress={() => set("genres", draft.genres.includes(g) ? draft.genres.filter((x) => x !== g) : [...draft.genres, g].slice(-MAX_BOOK_GENRES))}
+        />
+      ))}
     </View>
   );
 
@@ -439,17 +484,11 @@ export default function BookPublishScreen() {
         {textInput(draft.title, (s) => set("title", s), tx("bookTitlePlaceholder"), { max: 140, label: tx("bookTitle") })}
         <Text style={[booksStyles.label, { marginTop: 12 }]}>{tx("description")}</Text>
         {textInput(draft.description, (s) => set("description", s), tx("descriptionPlaceholder"), { max: 2000, multiline: true, label: tx("description") })}
-        <Text style={[booksStyles.label, { marginTop: 12 }]}>{tx("genres")}</Text>
-        <View style={styles.wrap}>
-          {GENRES.map((g) => (
-            <BookChip
-              key={g}
-              active={draft.genres.includes(g)}
-              label={genreLabel(tx, g)}
-              onPress={() => set("genres", draft.genres.includes(g) ? draft.genres.filter((x) => x !== g) : [...draft.genres, g].slice(0, 3))}
-            />
-          ))}
-        </View>
+        <Text style={[booksStyles.label, { marginTop: 12 }]}>{tx("genres")} <Text style={styles.faint}>· {tx("genresPick", { n: MAX_BOOK_GENRES })}</Text></Text>
+        <Text style={[styles.faint, { marginTop: 8, fontWeight: "600" }]}>{tx("genresFiction")}</Text>
+        {genreChips(FICTION_GENRES)}
+        <Text style={[styles.faint, { marginTop: 8, fontWeight: "600" }]}>{tx("genresNonfiction")}</Text>
+        {genreChips(NONFICTION_GENRES)}
         <Text style={[booksStyles.label, { marginTop: 16 }]}>{tx("cover")}</Text>
         <View style={[styles.wrap, { alignItems: "center" }]}>
           {draft.coverUrl ? <BookCover book={coverPreview} width={72} rounded={6} /> : null}
@@ -533,6 +572,13 @@ export default function BookPublishScreen() {
               <Text style={styles.meta13}>{tx("tokens", { n: "" }).trim()}</Text>
             </>
           ), tx("chapterPriceHint")) : null}
+          {draft.mode === "book" ? row(tx("chapterSale"), <CustomSwitch value={draft.chapterSale} onValueChange={(v) => set("chapterSale", v)} accessibilityLabel={tx("chapterSale")} />, tx("chapterSaleHint")) : null}
+          {draft.mode === "book" && draft.chapterSale ? row(tx("oneChapterPrice"), (
+            <>
+              {num(draft.earlyPrice, (n) => set("earlyPrice", n), 1, 10000)}
+              <Text style={styles.meta13}>{tx("tokens", { n: "" }).trim()}</Text>
+            </>
+          )) : null}
           {draft.mode === "serial" ? (
             <View style={[styles.rowStack, { borderBottomColor: c.hairline }]}>
               <Text style={styles.rowLabel}>{tx("freeAfter")}</Text>
@@ -554,6 +600,49 @@ export default function BookPublishScreen() {
           <Text style={styles.hint}>{tx("whoReadsFreeHint")}</Text>
           {row(tx("badgeHolders"), <CustomSwitch value={draft.badgeFree} onValueChange={(v) => set("badgeFree", v)} accessibilityLabel={tx("badgeHolders")} />)}
           {row(tx("fractionHolders"), <CustomSwitch value={draft.holdersFree} onValueChange={(v) => set("holdersFree", v)} accessibilityLabel={tx("fractionHolders")} />)}
+          <View style={[styles.rowStack, { borderBottomColor: c.hairline }]}>
+            <Text style={styles.rowLabel}>{tx("readersByName")}</Text>
+            <Text style={styles.hint}>{tx("readersByNameHint")}</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 }}>
+              <View style={[bookInputStyle(c.hairline, c.chipBg), { flex: 1, minWidth: 0 }]}>
+                <TextInput
+                  value={readerName}
+                  onChangeText={(s) => setReaderName(s.slice(0, 40))}
+                  placeholder={tx("readersAddPlaceholder")}
+                  placeholderTextColor={BOOK_FAINT}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  returnKeyType="done"
+                  onSubmitEditing={() => { void addReader(); }}
+                  accessibilityLabel={tx("readersByName")}
+                  style={booksStyles.input}
+                />
+              </View>
+              <KitButton fit variant="quiet" label={tx("readersAdd")} disabled={!readerName.trim() || addingReader} onPress={() => { void addReader(); }} />
+            </View>
+            {draft.freeReaders.length ? (
+              <View style={[styles.wrap, { marginTop: 8 }]}>
+                {draft.freeReaders.map((p) => {
+                  const name = personName(p, p.username ? `@${p.username}` : "");
+                  return (
+                    <View key={p.address} style={[styles.readerChip, { backgroundColor: c.chipBg, borderColor: c.hairline }]}>
+                      {p.avatar ? <Image source={{ uri: p.avatar }} style={styles.readerAvatar} /> : <View style={[styles.readerAvatar, { backgroundColor: "hsla(0, 0%, 100%, 0.15)" }]} />}
+                      <Text style={styles.readerName} numberOfLines={1}>{name}</Text>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={tx("readersRemove", { name })}
+                        hitSlop={8}
+                        onPress={() => set("freeReaders", draft.freeReaders.filter((x) => x.address !== p.address))}
+                        style={styles.readerRemove}
+                      >
+                        <Icon name="X" size={14} color={BOOK_MUTED} />
+                      </Pressable>
+                    </View>
+                  );
+                })}
+              </View>
+            ) : null}
+          </View>
         </>
       ) : null}
     </>
@@ -653,6 +742,10 @@ const styles = StyleSheet.create({
   chapNo: { width: 28, color: BOOK_FAINT, fontSize: 13 },
   chapTitle: { color: BOOK_INK, fontSize: 14 },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 6 },
+  readerChip: { flexDirection: "row", alignItems: "center", gap: 6, height: 32, maxWidth: "100%", borderRadius: 16, paddingLeft: 4, paddingRight: 4, borderWidth: StyleSheet.hairlineWidth },
+  readerAvatar: { width: 24, height: 24, borderRadius: 12 },
+  readerName: { color: BOOK_INK, fontSize: 13, flexShrink: 1 },
+  readerRemove: { width: 24, height: 24, alignItems: "center", justifyContent: "center" },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 52, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
   rowStack: { paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   rowLabel: { color: "#D4D4D8", fontSize: 14, flexShrink: 1 },

@@ -154,6 +154,7 @@ export default function BookScreen() {
 
   const chapterSub = (ch: ChapterRow) => {
     if (ch.access === "early") {
+      if (book?.mode === "book") return tx("chapterForSale");
       const d = daysUntil(ch.freeAt);
       return `${tx("earlyAccess")}${ch.freeAt ? ` · ${d <= 0 ? tx("freeSoon") : d === 1 ? tx("freeTomorrow") : tx("freeInDays", { n: d })}` : ""}`;
     }
