@@ -105,6 +105,7 @@ import PictureInPictureButton from "../components/common/PictureInPictureButton"
 import { setPlayerProp } from "../libs/playerProps";
 import { setThemeBackdropVisible } from "../libs/themeBackdrop";
 import { FEED_BUFFER_OPTIONS } from "../libs/videoBuffering";
+import { replaceVideoSource } from "../libs/video-source";
 import { isLeanShortsPhone, noteActiveShort, noteActiveShortStarted, noteActiveShortStuck, useReleasedShortKey } from "../libs/shortsNeighbourGate";
 import { useScrubGesture } from "../hooks/useScrubGesture";
 import { useDataSaver } from "../hooks/useDataSaver";
@@ -1291,7 +1292,22 @@ const ShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scro
     // Not "the app asked it to play": a Short the app forgot to ask is stuck too.
     wanted: () => !pausedByUserRef.current && !scrubbingRef.current && !longPressActiveRef.current && itemNavigation.isFocused(),
     onFreeze: recoverFrozenClock,
-    onStuck: noteActiveShortStuck,
+    onStuck: () => {
+      noteActiveShortStuck();
+      // A Short wanted on screen whose player reports "idle" holds no item at
+      // all (it was emptied while the cell kept its source as loaded), so no
+      // play or retry can ever start it. Give it its source again, once.
+      if (!videoUrl || !ownsPlayerRef.current() || isPictureInPicturePlayer(player)) return;
+      let idle = false;
+      try { idle = player.status === "idle"; } catch { return; }
+      if (!idle) return;
+      replaceVideoSource(player, videoUrl, { immediate: true }).then(() => {
+        if (isActiveRef.current && !pausedByUserRef.current && itemNavigation.isFocused()) playIfActive();
+      }).catch(() => {});
+      require('../libs/errorReporter').reportError('ShortsViewer', ['idle short reattached'], {
+        level: 'info', metadata: { postId: tokenId },
+      });
+    },
     onMove: () => {
       noteActiveShortStarted(tokenId);
       if (recovery.wanted && recovery.phase !== 'playing' && !recovery.replacing) recovery.progress();

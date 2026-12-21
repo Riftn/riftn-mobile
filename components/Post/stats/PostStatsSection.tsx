@@ -493,14 +493,14 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
       ) : null}
 
       {show("earnings") && money.topSupporters.length ? (
-        <StatsCard title={t("postStats.topSupporters")} aside={`${fmt(money.tips)} ${tokenLabel()}`}>
+        <StatsCard title={t("postStats.topSupporters")} aside={`${money.tips.toLocaleString()} ${tokenLabel()}`}>
           {money.topSupporters.map((p) => {
             const name = personName(p);
             return (
               <View key={p.address} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                 <Avatar uri={getAvatarUrl(p.avatarImageUrl)} size={28} name={name} />
                 <Text style={[s.badgeName, { flex: 1, fontSize: 14 }]} numberOfLines={1}>{name}</Text>
-                <Text style={[s.badgeCount, { fontSize: 14, width: undefined }]}>{fmt(p.amount)}</Text>
+                <Text style={[s.badgeCount, { fontSize: 14, width: undefined }]}>{p.amount.toLocaleString()}</Text>
               </View>
             );
           })}

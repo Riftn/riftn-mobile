@@ -893,15 +893,18 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
                     {body}
                   </Text>
                 </View>
+                {/* The key changes when the clamp opens or closes: iOS keeps the
+                    clamped height on a reused Text, which cut the last line of
+                    an opened comment. */}
                 {/* Only a row that is landing glows. A Reanimated style on
                     every comment's text left iOS drawing it on a stale layout:
                     the last line ran off the right edge and the rest vanished. */}
                 {landsNow ? (
-                  <Animated.Text key={bodyWidth} style={[COMMENT_BODY_TEXT, highlightAnimStyle]} numberOfLines={clamped ? COMMENT_CLAMP_LINES : undefined}>
+                  <Animated.Text key={`${bodyWidth}-${clamped ? "c" : "o"}`} style={[COMMENT_BODY_TEXT, highlightAnimStyle]} numberOfLines={clamped ? COMMENT_CLAMP_LINES : undefined}>
                     {body}
                   </Animated.Text>
                 ) : (
-                  <Text key={bodyWidth} style={COMMENT_BODY_TEXT} numberOfLines={clamped ? COMMENT_CLAMP_LINES : undefined}>
+                  <Text key={`${bodyWidth}-${clamped ? "c" : "o"}`} style={COMMENT_BODY_TEXT} numberOfLines={clamped ? COMMENT_CLAMP_LINES : undefined}>
                     {body}
                   </Text>
                 )}
