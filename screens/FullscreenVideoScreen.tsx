@@ -60,6 +60,9 @@ import { ScreenNames } from "../navigation/ScreenNames";
 import { getIsLooping, useMediaLooping, getVolume, setVolume as persistVolume, useMediaVolume, nextPlaybackRate, withFastRates } from '../libs/video-preferences';
 import { applyVideoVolume } from '../libs/dub-mix';
 import { useFeedVolumeResponder } from '../libs/feed-volume-responder';
+import CaptionOverlay from '../components/VideoPlayerCore/CaptionOverlay';
+import DubVolumeSheet from '../components/VideoPlayerCore/DubVolumeSheet';
+import WhenOpened from '../components/ui/WhenOpened';
 import VolumeLevelTrack from '../components/VideoPlayerCore/VolumeLevelTrack';
 import { toStoryboard } from '../libs/storyboard';
 import StoryboardPreview from '../components/VideoPlayerCore/StoryboardPreview';
@@ -227,6 +230,8 @@ const FullscreenVideoScreen = () => {
   useEffect(() => {
     if (!ownsVideo) return;
     player.staysActiveInBackground = true;
+    // Shorts stops its clock when it hands this player to fullscreen.
+    if (!player.timeUpdateEventInterval) player.timeUpdateEventInterval = 0.5;
   }, [player, ownsVideo]);
 
   const isLooping = useMediaLooping();
@@ -431,6 +436,8 @@ const FullscreenVideoScreen = () => {
     }
   }, [player, isMuted, stopPlayback]);
 
+  const [dubAvailable, setDubAvailable] = useState(false);
+  const [dubVolumeOpen, setDubVolumeOpen] = useState(false);
   const volumePanResponder = useFeedVolumeResponder({
     onHoldStart: () => {
       if (controlsTimerRef.current) clearTimeout(controlsTimerRef.current);
@@ -439,6 +446,7 @@ const FullscreenVideoScreen = () => {
     },
     onVolume: applyVolume,
     onTap: handleToggleMute,
+    onHoldRelease: () => { if (dubAvailable) setDubVolumeOpen(true); },
     onEnd: () => {
       setVolumeAdjusting(false);
       resetControlsTimer();
@@ -593,6 +601,18 @@ const FullscreenVideoScreen = () => {
               />
             )}
           </Animated.View>
+          <View pointerEvents="box-none" style={styles.captionLayer}>
+            {ownsVideo && tokenId != null && (
+              <CaptionOverlay
+                tokenId={tokenId}
+                player={player}
+                positionMs={currentTime * 1000}
+                controlsVisible={showControls}
+                bottomOffset={showControls ? 44 : 0}
+                onDubAvailableChange={setDubAvailable}
+              />
+            )}
+          </View>
         </Animated.View>
       </GestureDetector>
 
@@ -657,6 +677,13 @@ const FullscreenVideoScreen = () => {
 
       {/* Siblings of the strip rather than its children, so Android cannot clip them. */}
       {volumeAdjusting && <VolumeLevelTrack level={isMuted ? 0 : volume} style={styles.volumeTrack} />}
+      <WhenOpened open={dubVolumeOpen && dubAvailable}>
+        {() => (
+          <DubVolumeSheet visible={dubVolumeOpen && dubAvailable} onClose={() => setDubVolumeOpen(false)}
+            muted={isMuted || volume === 0} onToggleMute={() => { if (volume === 0) applyVolume(0.8); else handleToggleMute(); }}
+            onUnmute={() => { if (isMuted || volume === 0) applyVolume(volume || 0.8); }} />
+        )}
+      </WhenOpened>
       <StoryboardPreview
         storyboard={storyboard}
         fraction={videoDuration > 0 ? currentTime / videoDuration : 0}
@@ -689,6 +716,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  captionLayer: { ...StyleSheet.absoluteFillObject, bottom: VIDEO_CONTROL_STRIP_HEIGHT },
   splitStrip: { position: 'absolute', left: 0, right: 0, bottom: 0, height: VIDEO_CONTROL_STRIP_HEIGHT, backgroundColor: '#000' },
   splitRow: { height: 44, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   splitGroup: { flexDirection: 'row', alignItems: 'center', gap: 2 },

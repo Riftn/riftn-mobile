@@ -29,6 +29,7 @@ import { useWarmVideoViewer } from "../../navigation/useWarmVideoViewer";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
 import { theme } from "../../theme";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { applyShortOrder, shuffledShortIds, shortsContinuation } from "../../libs/shorts-refresh";
 import { flattenFeedPages } from "../../libs/feed-pages";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_TAB_LINE } from "../../theme/minimal";
@@ -210,15 +211,14 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
         ...mergedParams,
         limit: pageSize,
         page: pageParam.page,
-        shuffleSeed: pageParam.shuffleSeed,
+        shuffleSeed: pageParam.shuffleSeed ?? mergedParams.shuffleSeed,
       }),
-    initialPageParam: { page: 1 } as ShortsPageParam,
+    initialPageParam: { page: 1, shuffleSeed: mergedParams.shuffleSeed } as ShortsPageParam,
     getNextPageParam: (lastPage, allPages, lastPageParam): ShortsPageParam | undefined => {
-      const results = lastPage.result || [];
       if (!lastPage.pagination?.hasMore) return undefined;
       return {
         page: lastPageParam.page + 1,
-        shuffleSeed: allPages[0]?.shuffleSeed ?? lastPageParam.shuffleSeed,
+        shuffleSeed: shortsContinuation(allPages, lastPageParam.shuffleSeed).shuffleSeed,
       };
     },
   });
@@ -247,14 +247,18 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
     [items, unavailableKeys],
   );
 
-  const shapeItems = displayItems;
+  const [refreshOrder, setRefreshOrder] = useState<{ key: string; ids: string[] }>();
+  const orderKey = JSON.stringify(queryKey);
+  const shapeItems = useMemo(() => refreshOrder?.key === orderKey
+    ? applyShortOrder(displayItems, refreshOrder.ids, itemKey)
+    : displayItems, [displayItems, refreshOrder, orderKey]);
   const indexById = useMemo(() => {
     const map = new Map<string, number>();
     shapeItems.forEach((it, i) => map.set(itemKey(it), i));
     return map;
   }, [shapeItems]);
 
-  const shuffleSeed = data?.pages?.[0]?.shuffleSeed;
+  const { initialPage, shuffleSeed } = shortsContinuation(data?.pages ?? [], mergedParams.shuffleSeed);
   const endReached = hasNextPage === false;
 
   // Brick rows: two shorts, a short beside up to three stacked wide clips, or
@@ -284,11 +288,18 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
           ? { ...old, pages: old.pages.slice(0, 1), pageParams: old.pageParams.slice(0, 1) }
           : old,
       );
-      await refetch();
+      // HomeScreen rotates Random's query key. Let that fetch page one
+      // instead of also requesting the old seed.
+      if (mergedParams.sortBy === "random" && mergedParams.shuffleSeed && onRefreshProp) return;
+      const result = await refetch();
+      if (result.isSuccess && mergedParams.sortBy === "createdAt" && !mergedParams.followingOnly) {
+        const first = result.data.pages[0]?.result ?? [];
+        setRefreshOrder({ key: orderKey, ids: shuffledShortIds(first.map(itemKey), shapeItems[0] && itemKey(shapeItems[0])) });
+      }
     } finally {
       setRefreshing(false);
     }
-  }, [refetch, onRefreshProp, queryClient, queryKey]);
+  }, [refetch, onRefreshProp, queryClient, queryKey, mergedParams, orderKey, shapeItems]);
 
   useEffect(() => {
     if (!gridRef) return;
@@ -318,8 +329,8 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
   useWarmVideoViewer(shapeItems.length > 0);
 
   const posterWidth = useShortsCardSize().width;
-  const viewerData = useRef({ shapeItems, mergedParams, shuffleSeed, posterWidth });
-  viewerData.current = { shapeItems, mergedParams, shuffleSeed, posterWidth };
+  const viewerData = useRef({ shapeItems, mergedParams, shuffleSeed, initialPage, posterWidth });
+  viewerData.current = { shapeItems, mergedParams, shuffleSeed, initialPage, posterWidth };
   const handleItemPress = useCallback((key: string) => {
     const current = viewerData.current;
     const tapped = current.shapeItems.find((it) => itemKey(it) === key);
@@ -327,6 +338,7 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
     navigation.navigate(ScreenNames.ShortsViewer, {
       initialItemKey: key,
       initialItems: current.shapeItems,
+      initialPage: current.initialPage,
       // The tile's own poster is already on disk: the viewer paints it on the
       // first frame and the video fades in over it, instead of a black screen.
       initialThumbnail: shortsPosterUri(tapped, current.posterWidth) || undefined,

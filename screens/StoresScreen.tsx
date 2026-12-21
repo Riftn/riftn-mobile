@@ -58,6 +58,11 @@ function money(n: number): string {
   return `$${v.toLocaleString(appLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
+function listingPrice(listing: StoreListing, fromLabel: string): string {
+  const lowest = fromPrice(Number(listing.price), readVariants(listing.variants));
+  return lowest != null ? `${fromLabel} ${money(lowest)}` : money(listing.price);
+}
+
 function firstImage(l: StoreListing): string | null {
   const imgs = l.images;
   if (Array.isArray(imgs) && imgs.length > 0) return imgs[0];
@@ -110,10 +115,7 @@ const ListingCard: React.FC<{ listing: StoreListing; width: number; onPress: () 
           {listing.title}
         </Text>
         <Text style={styles.cardPrice}>
-          {(() => {
-            const lowest = fromPrice(Number(listing.price), readVariants(listing.variants));
-            return lowest != null ? `${t("stores.fromPrice", "From")} ${money(lowest)}` : money(listing.price);
-          })()}
+          {listingPrice(listing, t("stores.fromPrice", "From"))}
         </Text>
         {!!listing.stores?.name && (
           <Text style={styles.cardStore} numberOfLines={1}>
@@ -139,7 +141,9 @@ function ProductPreview({ item, close }: { item: StoreListing; close: () => void
         )}
         <Text className="text-white font-semibold text-xl">{item.title}</Text>
         {!!item.stores?.name && <Text className="text-white/70">{item.stores.name}</Text>}
-        <Text className="text-white font-semibold text-lg">{money(item.price)}</Text>
+        <Text className="text-white font-semibold text-lg">
+          {listingPrice(item, t("stores.fromPrice", "From"))}
+        </Text>
         {!!item.description && <Text className="text-white/90">{item.description}</Text>}
         {!!item.shipping_info && <Text className="text-white/70">{item.shipping_info}</Text>}
         {item.stock_quantity === 0 ? <Text className="text-white/70">{t("stores.soldOut")}</Text> : (

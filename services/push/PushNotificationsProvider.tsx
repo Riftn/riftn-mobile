@@ -33,7 +33,7 @@ import { emitProfileDeepLink } from '../../libs/deeplink.events';
 import { clearForNavigationThen } from '../../libs/clear-for-navigation';
 import { openCustomPush } from '../../libs/custom-notification-route';
 import { readNotificationData as readTapData } from '../../libs/push-tap-data';
-import { androidPushEnabled, pushLaunchAction, recordPushChoice, schedulePushLaunch, type PushPermission } from './permission-prompt';
+import { accountPushEnabled, pushLaunchAction, recordPushChoice, schedulePushLaunch, type PushPermission } from './permission-prompt';
 import { handleReplyResponse, isReplyAction } from './message-reply';
 import { noteNotificationMoment } from '../../libs/review-prompt';
 import { useOnboarding } from '../../context/OnboardingChecklistContext';
@@ -261,9 +261,7 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
   // A plain boolean, not the prefs object: this feeds a useCallback dep array,
   // and an object identity there is how the unread-count render loop started.
   const preferences = (user as any)?.notificationPreferences;
-  const wantsPush = Platform.OS === 'android'
-    ? (isBootLoading ? undefined : androidPushEnabled(preferences))
-    : preferences?.pushEnabled !== false;
+  const wantsPush = isBootLoading ? undefined : accountPushEnabled(preferences);
   
   // Refs for subscriptions
   const notificationListener = useRef<Notifications.Subscription | null>(null);
@@ -287,7 +285,7 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
   // Branded pre-prompt shown ahead of the un-styleable OS permission dialog
   const [promptOwner, setPromptOwner] = useState<string | null>(null);
   const softAskVisible = !!promptOwner && promptOwner === userAddress && isFullySignedIn
-    && (Platform.OS !== 'android' || wantsPush === true);
+    && wantsPush === true;
   const softAskHandledRef = useRef(false);
 
   // patchUser is read through a ref rather than taken as a dependency. It is
@@ -878,7 +876,7 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
       .then(({ granted }) => {
         if (!granted || !isFullySignedInRef.current || userAddressRef.current !== owner) return;
         if (Platform.OS === 'android') setPromptOwner(null);
-        void registerPushTokenRef.current();
+        void registerPushTokenRef.current(false);
       })
       .catch(() => {});
   }, []);
@@ -929,7 +927,7 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
     }
     registeredForRef.current = userAddress ?? null;
 
-    if (Platform.OS === 'android' && wantsPush !== true) setPromptOwner(null);
+    if (wantsPush !== true) setPromptOwner(null);
 
     // Register silently as soon as possible. Only permission prompts need the delay.
     if (isFullySignedIn && userAddress && !hasRegisteredRef.current && !softAskHandledRef.current) {
@@ -1063,7 +1061,7 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
       // The phone's own token changed: drop the cached one so Expo is asked
       // again and the server learns the new route.
       clearPushTokenCache();
-      const expoToken = await registerForPushNotifications();
+      const expoToken = await registerForPushNotifications(false);
       if (expoToken && isValidExpoPushToken(expoToken)) {
         pushTokenRef.current = expoToken;
 

@@ -21,6 +21,7 @@ import { isVideoAccessExpiring, useVideoAccess, videoNeedsAccess } from "../../l
 import React, { memo, useCallback, useRef, useState, useMemo, useEffect, useLayoutEffect } from "react";
 import {
   View,
+  Platform,
   DeviceEventEmitter,
   Text,
   TouchableOpacity,
@@ -96,6 +97,7 @@ import {
   CINEMATIC_BOTTOM_BAND_LOW,
   CINEMATIC_BOTTOM_LIFT,
 } from "./CinematicChrome";
+import PhotoPosition from "./PhotoPosition";
 import FeedImageGallery from "./FeedImageGallery";
 import PostTapSurface from "./PostTapSurface";
 import { ErrorBoundary } from "../ErrorBoundary";
@@ -2553,8 +2555,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             <PhotoTagsOverlay tags={photoTags} onPressUser={showUserProfile} />
           </View>
         ) : rawMedia;
-        if (!soundtrackOnMedia || !media) return bleed(media);
-        return bleed(
+        const framedMedia = !soundtrackOnMedia || !media ? media : (
           <View>
             <View style={[{ overflow: "hidden" }, !edgeMedia && !immersive && { borderRadius: FEED_BENTO_RADIUS }]}>
               <SoundDrift playing={soundPlaying}>{media}</SoundDrift>
@@ -2570,6 +2571,16 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               isLight={isLight}
             />
           </View>
+        );
+        // Keep the indicator outside the photo so tags and audio stay anchored to it.
+        const showPosition = Platform.OS === "ios" && hasMultipleImages && !postPage && !immersive &&
+          !isActuallyGated && !contentWarning.hidden && !matureGate.isGated && postLayout !== "comic";
+        if (!showPosition) return bleed(framedMedia);
+        return (
+          <>
+            {bleed(framedMedia)}
+            <PhotoPosition galleryKey={String(tokenId)} total={galleryImages.length} isLight={isLight} />
+          </>
         );
       }
     }
