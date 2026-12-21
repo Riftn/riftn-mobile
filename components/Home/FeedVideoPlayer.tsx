@@ -162,6 +162,8 @@ interface FeedVideoPlayerProps {
   thumbnail: string;
   /** A music video: shown as "Listening on Riftn" on the viewer's profile while it plays with sound. */
   listen?: { title: string; artist: string; artwork?: string };
+  /** Music chart "Song" mode: the picture hides behind the poster while the sound plays on. */
+  songMode?: boolean;
   /** The poster and player share the measured width of their column. */
   inlineWidth?: number;
   /** Post page uses the available width while keeping the inline height cap. */
@@ -332,6 +334,7 @@ const LOVE_BLOOM = [
 const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   thumbnail,
   listen,
+  songMode = false,
   inlineWidth,
   inlinePostCard = false,
   postPage = false,
@@ -1670,7 +1673,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
           // normal view hierarchy, so it respects z-order and clipping.
           surfaceType="textureView"
           onFirstFrameRender={() => { setFirstFrameRendered(true); recovery.progress(); }}
-          style={[pictureBox ?? (pictureRound ? StyleSheet.absoluteFill : [styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }]]), { opacity: firstFrameRendered && (hideControls
+          style={[pictureBox ?? (pictureRound ? StyleSheet.absoluteFill : [styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }]]), { opacity: !songMode && firstFrameRendered && (hideControls
             ? (hasStartedAutoplay && videoReady)
             : (isPlaying || hasStartedAutoplay)
           ) ? 1 : 0 }]}

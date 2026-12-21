@@ -11,7 +11,7 @@ import { View } from "react-native";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { CommonActions, useRoute, useNavigation } from "@react-navigation/native";
 import { ScreenNames } from "../navigation/ScreenNames";
-import { getNFT, resolveArticleSlug, resolveNewPost } from "../services/nft.service";
+import { getNFT, resolveArticleSlug, resolveHandlePostLink, resolveNewPost } from "../services/nft.service";
 import { canOpenPostVideoViewer, postVideoViewerParams } from "../navigation/postVideoViewerParams";
 import { isReelVideo } from "../libs/profileReel";
 import { quotedPostViewerParams } from "../navigation/quotedPostViewerParams";
@@ -32,6 +32,8 @@ const PostResolverScreen: React.FC = () => {
     route.params?.tokenId ?? route.params?.postId ?? route.params?.id;
   /** dehub.io/newpost/:n — an off-chain post's own slug, resolved via the API. */
   const newPostId: string | undefined = route.params?.newPostId;
+  /** The handle from riftn.com/<handle>/<title>, when the link had one. */
+  const by: string | undefined = route.params?.by;
   /** dehub.io/clip/:n — a posted live clip; opens its Short, or the stream. */
   const clipId: string | undefined = route.params?.clipId;
   const commentId: string | undefined =
@@ -129,7 +131,8 @@ const PostResolverScreen: React.FC = () => {
 
     // An article's readable link, /app/post/<title-slug>: resolve it first.
     if (tokenId && !/^\d+$/.test(tokenId) && !/^[a-f\d]{24}$/i.test(tokenId) && /[a-z]/i.test(tokenId)) {
-      const resolved = await resolveArticleSlug(tokenId);
+      // riftn.com/<handle>/<title> arrives with the handle: that creator's post first.
+      const resolved = (by ? await resolveHandlePostLink(by, tokenId) : null) ?? await resolveArticleSlug(tokenId);
       if (resolved) {
         const target = String(resolved.tokenId);
         const { peekPendingChatLink, setPendingChatLink } = await import('../libs/chatMessageLink');
@@ -153,7 +156,7 @@ const PostResolverScreen: React.FC = () => {
 
     logger.info("Resolving to FeedDetail", { tokenId });
     await openPost(tokenId, commentId);
-  }, [tokenId, newPostId, clipId, commentId, navigation, goHome, t, openPost]);
+  }, [tokenId, newPostId, by, clipId, commentId, navigation, goHome, t, openPost]);
 
   useEffect(() => {
     resolve();

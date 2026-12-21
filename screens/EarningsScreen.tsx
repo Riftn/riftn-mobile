@@ -38,6 +38,8 @@ import {
   getEarnings,
   getEarningsCsv,
   getEarningsTransactions,
+  filterSources,
+  type EarningFilter,
   type EarningSource,
   type EarningsRangeQuery,
   type EarningsSummary,
@@ -45,6 +47,7 @@ import {
   type EarningsTx,
 } from "../services/earnings.service";
 import { personName, personHandle, shortWallet } from "../libs/person-name";
+import Svg, { Circle, G } from "react-native-svg";
 
 type Preset = "today" | "yesterday" | "7" | "30" | "90" | "month" | "year" | "all" | "custom";
 const PRESETS: Preset[] = ["today", "yesterday", "7", "30", "90", "month", "year", "all", "custom"];
@@ -181,8 +184,9 @@ function SourceMix({ data, onPick }: { data: EarningsSummary; onPick: (s: Earnin
   const { t } = useTranslation();
   const c = useKitColors();
   const gross = data.totals.gross;
-  // The four main sources show on every range, at 0 when nothing came in.
-  const always: EarningSource[] = ["tips", "fractionSales", "fractionShares", "ppv"];
+  // The main sources show on every range, at 0 when nothing came in. Affiliate is
+  // always there too, so it can be picked on its own before the first referral pays.
+  const always: EarningSource[] = ["tips", "fractionSales", "fractionShares", "ppv", "affiliate"];
   const zero = { gross: 0, fees: 0, holders: 0, net: 0, pending: 0, count: 0, payers: 0 };
   const listed = [
     ...data.sources,
@@ -389,7 +393,67 @@ function TxRow({ tx, first }: { tx: EarningsTx; first: boolean }) {
   );
 }
 
-function Transactions({ range, tz, source, setSource }: { range: EarningsRangeQuery; tz: string; source: EarningSource | null; setSource: (s: EarningSource | null) => void }) {
+/** The Transactions chips: the six the page is read by, then the rarer ones. */
+const TX_FILTERS: EarningFilter[] = ["tips", "ppv", "subscriptions", "ads", "fractions", "affiliate", "shop", "bounties", "storage", "rewards"];
+const BREAKDOWN: EarningFilter[] = ["tips", "ppv", "subscriptions", "ads", "fractions", "affiliate"];
+/** Distinct hues so the pie reads without the legend; same order as BREAKDOWN, then Other. Same as web. */
+const PIE = ["#60a5fa", "#f472b6", "#a78bfa", "#fbbf24", "#34d399", "#fb923c", "#a1a1aa"];
+
+function filterLabel(t: TFunction, f: EarningFilter): string {
+  return f === "fractions" ? t("earnings.srcFractions", { defaultValue: "Fractions" }) : sourceLabel(t, f);
+}
+
+/** Payment count, then one line per category with a pie on the right (Requests: compact payments chart). */
+function Breakdown({ summary, onPick }: { summary: EarningsSummary; onPick: (f: EarningFilter) => void }) {
+  const { t } = useTranslation();
+  const by = new Map(summary.sources.map((s) => [s.source, s]));
+  const sum = (srcs: readonly EarningSource[]) => srcs.reduce((a, s) => ({ gross: a.gross + (by.get(s)?.gross ?? 0), count: a.count + (by.get(s)?.count ?? 0) }), { gross: 0, count: 0 });
+  const rows: { id: EarningFilter | "other"; gross: number; count: number }[] = BREAKDOWN.map((f) => ({ id: f, ...sum(filterSources(f)!) }));
+  const named = new Set(BREAKDOWN.flatMap((f) => filterSources(f)!));
+  const other = sum(summary.sources.map((s) => s.source).filter((s) => !named.has(s)));
+  if (other.gross > 0 || other.count > 0) rows.push({ id: "other", ...other });
+  const total = rows.reduce((a, r) => a + Math.max(0, r.gross), 0);
+  const payments = rows.reduce((a, r) => a + r.count, 0);
+  const C = 2 * Math.PI * 16;
+  let start = 0;
+  const sales = by.get("fractionSales")?.gross ?? 0;
+  const held = by.get("fractionShares")?.gross ?? 0;
+  return (
+    <View style={{ flexDirection: "row", gap: 16, paddingHorizontal: 16, paddingTop: 16 }} testID="earnings-breakdown">
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={[styles.rowTitle, { marginBottom: 4 }]}>{t("earnings.txCount", { n: formatCount(payments), defaultValue: "{{n}} payments" })}</Text>
+        {rows.map((r, i) => (
+          <Pressable key={r.id} disabled={r.id === "other"} onPress={() => r.id !== "other" && onPick(r.id)} style={{ minHeight: 32, flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: PIE[i] }} />
+            <Text style={{ flex: 1, color: "#FFFFFF", fontSize: 13 }} numberOfLines={1}>
+              {r.id === "other" ? t("earnings.srcOther", { defaultValue: "Other" }) : filterLabel(t, r.id)}
+              <Text style={styles.rowMeta}>{"  "}{formatCount(r.count)}</Text>
+              {r.id === "fractions" && sales > 0 && held > 0 ? (
+                <Text style={[styles.rowMeta, { fontSize: 11 }]}>{"  "}{t("earnings.fractionsSplit", { sales: money(sales), held: money(held), defaultValue: "sales {{sales}} · held {{held}}" })}</Text>
+              ) : null}
+            </Text>
+            <Text style={{ color: "#FFFFFF", fontSize: 13, fontVariant: ["tabular-nums"] }}>{money(r.gross)}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Svg width={96} height={96} viewBox="0 0 42 42" accessibilityLabel={t("earnings.pieLabel", { defaultValue: "Share of earnings by category" })}>
+        <G rotation={-90} origin="21, 21">
+          <Circle cx={21} cy={21} r={16} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth={7} />
+          {total > 0 ? rows.map((r, i) => {
+            const len = (Math.max(0, r.gross) / total) * C;
+            const el = len > 0 ? (
+              <Circle key={r.id} cx={21} cy={21} r={16} fill="none" stroke={PIE[i]} strokeWidth={7} strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-start} />
+            ) : null;
+            start += len;
+            return el;
+          }) : null}
+        </G>
+      </Svg>
+    </View>
+  );
+}
+
+function Transactions({ range, tz, source, setSource, summary }: { range: EarningsRangeQuery; tz: string; source: EarningFilter | null; setSource: (s: EarningFilter | null) => void; summary: EarningsSummary }) {
   const { t } = useTranslation();
   const list = useInfiniteQuery({
     queryKey: ["earnings-tx", range, tz, source],
@@ -402,14 +466,15 @@ function Transactions({ range, tz, source, setSource }: { range: EarningsRangeQu
   const total = list.data?.pages[0]?.total ?? 0;
   return (
     <PageSection flush>
+      {!source ? <Breakdown summary={summary} onPick={setSource} /> : null}
       <PageTabs
         size="sm"
-        value={(source ?? "all") as string}
-        onChange={(id) => setSource(id === "all" ? null : (id as EarningSource))}
-        tabs={[{ id: "all", label: t("earnings.allSourcesShort", { defaultValue: "All" }) }, ...EARNING_SOURCES.map((s) => ({ id: s, label: sourceLabel(t, s) }))]}
+        value={(source === "fractionSales" || source === "fractionShares" ? "fractions" : source ?? "all") as string}
+        onChange={(id) => setSource(id === "all" ? null : (id as EarningFilter))}
+        tabs={[{ id: "all", label: t("earnings.allSourcesShort", { defaultValue: "All" }) }, ...TX_FILTERS.map((f) => ({ id: f, label: filterLabel(t, f) }))]}
         style={{ paddingHorizontal: 16, paddingTop: 16 }}
       />
-      <Text style={[styles.rowMeta, { paddingHorizontal: 16, paddingTop: 8 }]}>{t("earnings.txCount", { n: formatCount(total), defaultValue: "{{n}} payments" })}</Text>
+      {source ? <Text style={[styles.rowMeta, { paddingHorizontal: 16, paddingTop: 8 }]}>{t("earnings.txCount", { n: formatCount(total), defaultValue: "{{n}} payments" })}</Text> : null}
       {list.isLoading ? (
         <View style={styles.center}><DeHubLoader size={40} /></View>
       ) : list.isError ? (
@@ -469,7 +534,7 @@ export default function EarningsScreen() {
   const [tab, setTab] = useState<Tab>("overview");
   const [preset, setPreset] = useState<Preset>("30");
   const [custom, setCustom] = useState({ from: daysAgo(29), to: localDay(new Date()) });
-  const [source, setSource] = useState<EarningSource | null>(null);
+  const [source, setSource] = useState<EarningFilter | null>(null);
   const [exporting, setExporting] = useState(false);
   const [compare, setCompare] = useState(false);
   const range = useMemo(() => presetRange(preset, custom), [preset, custom]);
@@ -542,14 +607,15 @@ export default function EarningsScreen() {
             <DayStepper label={t("earnings.to", { defaultValue: "To" })} value={custom.to} min={custom.from} max={today} onChange={(to) => setCustom((c) => ({ ...c, to }))} />
           </View>
         ) : null}
-        <View style={styles.toolbar}>
-          <Text style={[styles.rowMeta, { flex: 1 }]} numberOfLines={2}>
-            {data?.previousRange
-              ? t("earnings.comparedWith", { from: shortDay(data.previousRange.from), to: shortDay(data.previousRange.to), defaultValue: "Compared with {{from}} – {{to}}" })
-              : data?.range.all ? t("earnings.sinceStart", { defaultValue: "Everything since your first payment" }) : ""}
-          </Text>
-          <KitButton variant="quiet" label={t("earnings.downloadCsv", { defaultValue: "Download CSV" })} disabled={exporting || !data} onPress={exportCsv} />
-        </View>
+        {data?.previousRange || data?.range.all ? (
+          <View style={styles.toolbar}>
+            <Text style={[styles.rowMeta, { flex: 1 }]} numberOfLines={2}>
+              {data?.previousRange
+                ? t("earnings.comparedWith", { from: shortDay(data.previousRange.from), to: shortDay(data.previousRange.to), defaultValue: "Compared with {{from}} – {{to}}" })
+                : t("earnings.sinceStart", { defaultValue: "Everything since your first payment" })}
+            </Text>
+          </View>
+        ) : null}
         {isLoading ? (
           <View style={styles.center}><DeHubLoader size={56} /></View>
         ) : !data ? (
@@ -565,7 +631,7 @@ export default function EarningsScreen() {
         ) : tab === "posts" ? (
           <Posts data={data} onPost={(id) => navigation.navigate(ScreenNames.PostInfo, { tokenId: String(id) })} />
         ) : (
-          <Transactions range={range} tz={tz} source={source} setSource={setSource} />
+          <Transactions range={range} tz={tz} source={source} setSource={setSource} summary={data} />
         )}
         {data?.truncated ? (
           <Text style={[styles.note, { textAlign: "center" }]}>{t("earnings.truncated", { defaultValue: "Showing the latest 20K payments. Pick a shorter range for the rest." })}</Text>
@@ -574,6 +640,13 @@ export default function EarningsScreen() {
           {t("earnings.howCounted", { defaultValue: "Counted from your payment history: transfers, refunds, deposits and staking are not earnings. Amounts are in Tokens; the CSV has every payment to 6 decimals." })}{" "}
           <Text style={styles.link} onPress={() => navigation.navigate(ScreenNames.MyWeek)}>{t("earnings.viewsLink", { defaultValue: "Views and likes: Your week" })}</Text>
         </Text>
+        {/* The spreadsheet export sits under the note that describes it,
+            not above the content where it pushed everything down. */}
+        {data ? (
+          <View style={{ alignSelf: "flex-start" }}>
+            <KitButton variant="quiet" label={t("earnings.downloadCsv", { defaultValue: "Download CSV" })} disabled={exporting} onPress={exportCsv} />
+          </View>
+        ) : null}
       </ScrollView>
     );
   }

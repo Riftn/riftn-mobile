@@ -1238,6 +1238,18 @@ export async function resolveArticleSlug(slug: string): Promise<{ tokenId: numbe
   }
 }
 
+/** riftn.com/<handle>/<title>: that creator's post with the title. */
+export async function resolveHandlePostLink(handle: string, slug: string): Promise<{ tokenId: number; articleSlug: string; handle: string | null } | null> {
+  try {
+    const res = await apiClient.get<any>(`/article/${encodeURIComponent(handle)}/${encodeURIComponent(slug.toLowerCase())}`);
+    const raw = (res as any)?.data ?? res;
+    return raw && typeof raw.tokenId === "number" ? raw : null;
+  } catch (e) {
+    console.warn("[NFTService] resolveHandlePostLink failed", e);
+    return null;
+  }
+}
+
 export async function resolveNewPost(n: number | string): Promise<NewPostResolution | null> {
   try {
     const res = await apiClient.get<any>(`/newpost/${encodeURIComponent(String(n))}`);

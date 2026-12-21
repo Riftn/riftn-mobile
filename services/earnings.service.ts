@@ -10,6 +10,13 @@ export const EARNING_SOURCES = [
 ] as const;
 export type EarningSource = (typeof EARNING_SOURCES)[number];
 
+/** A Transactions filter: one source, or "fractions" = sales and holdings together. Same as web. */
+export type EarningFilter = EarningSource | "fractions";
+export const FRACTION_SOURCES: readonly EarningSource[] = ["fractionSales", "fractionShares"];
+export const filterSources = (f: EarningFilter | null | undefined): readonly EarningSource[] | null =>
+  !f ? null : f === "fractions" ? FRACTION_SOURCES : [f];
+const filterParam = (f: EarningFilter | null | undefined) => filterSources(f)?.join(",") ?? undefined;
+
 export interface EarningsTotals {
   gross: number;
   fees: number;
@@ -102,16 +109,16 @@ export async function getEarnings(range: EarningsRangeQuery, timeZone: string): 
 export async function getEarningsTransactions(
   range: EarningsRangeQuery,
   timeZone: string,
-  filters: { source?: EarningSource | null; offset?: number },
+  filters: { source?: EarningFilter | null; offset?: number },
 ): Promise<EarningsTxPage> {
-  const qs = rangeParams(range, timeZone, { source: filters.source, offset: filters.offset });
+  const qs = rangeParams(range, timeZone, { source: filterParam(filters.source), offset: filters.offset });
   const res = await apiClient.get<{ result: EarningsTxPage }>(`/earnings/transactions?${qs}`, { quiet: true });
   return res.result;
 }
 
 /** The statement as CSV text (same range and source filter). */
-export async function getEarningsCsv(range: EarningsRangeQuery, timeZone: string, source?: EarningSource | null): Promise<string> {
-  const res = await apiClient.get<{ raw?: string } | string>(`/earnings/export?${rangeParams(range, timeZone, { source })}`, { quiet: true });
+export async function getEarningsCsv(range: EarningsRangeQuery, timeZone: string, source?: EarningFilter | null): Promise<string> {
+  const res = await apiClient.get<{ raw?: string } | string>(`/earnings/export?${rangeParams(range, timeZone, { source: filterParam(source) })}`, { quiet: true });
   const text = typeof res === "string" ? res : res?.raw ?? "";
   return text.replace(/^﻿/, "");
 }
