@@ -9388,6 +9388,7 @@
     "insufficientOnChain": "Bu token için zincir üstü bakiye yetersiz"
   },
   "converter": {
+    "previousAttempt": "Önceki deneme",
     "title": "Videoyu İçe Aktar",
     "subtitle": "Zaten sahip olduğunuz bir videonun bağlantısını yapıştırın ve bunu profilinizde bir gönderi olarak yayınlayacağız. İstediğiniz kadar kuyruğa alın — arka planda birer birer çalışırlar.",
     "placeholder": "Video bağlantısını yapıştırın",

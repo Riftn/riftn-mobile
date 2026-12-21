@@ -17,7 +17,7 @@ import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
  * at all once the list is static. There is no server-side record beyond Bull,
  * so the list IS the state.
  */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   View,
@@ -37,7 +37,7 @@ import ScreenHeader from '../components/ScreenHeader';
 import { PageSection, PageTabs } from '../components/page/PageKit';
 import Icon from '../components/ui/Icon';
 import { SignInPrompt } from '../components/auth/SignInGate';
-import { useAuthState } from '../context/AuthContext';
+import { useAuthState, useUser } from '../context/AuthContext';
 import { toastError, toastInfo, toastSuccess } from '../libs';
 import { ScreenNames } from '../navigation/ScreenNames';
 import {
@@ -95,6 +95,22 @@ function sourceLabelFor(job: ConverterImport): string | null {
 }
 
 export default function ConverterScreen() {
+  const { isSignedIn } = useAuthState();
+  const user = useUser();
+  const account = user?.address || user?.walletAddress || user?.id;
+  // Keep history and retry relationships local to this signed-in session.
+  return <ConverterSession key={isSignedIn ? account ?? 'signed-in' : 'guest'} />;
+}
+
+function ConverterSession() {
+  const mounted = useRef(false);
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  const submittingRef = useRef(false);
+  const [previous, setPrevious] = useState<Set<string>>(new Set());
+
   const { t } = useTranslation();
   const { isSignedIn, needsUsername } = useAuthState();
 
@@ -199,11 +215,12 @@ export default function ConverterScreen() {
   const [pending, setPending] = useState<{ id: string; remaining: number }[]>([]);
 
   const refresh = useCallback(async () => {
+    if (!mounted.current) return;
     const request = ++nextRequest.current;
     let seen: Set<string> | undefined;
     try {
       const jobs = await listConverterImports();
-      if (request < appliedRequest.current) return;
+      if (!mounted.current || request < appliedRequest.current) return;
       appliedRequest.current = request;
       seen = new Set(jobs.map(job => String(job.jobId)));
       setImports(jobs);
@@ -243,7 +260,7 @@ export default function ConverterScreen() {
       // A missed poll changes nothing — the jobs run on the server, and the
       // next tick picks up where this one left off.
     } finally {
-      if (request >= appliedRequest.current) {
+      if (mounted.current && request >= appliedRequest.current) {
         setPending(current => {
           if (!current.length) return current;
           return current
@@ -284,7 +301,7 @@ export default function ConverterScreen() {
     try {
       await cancelConverterImport(id);
     } catch (err) {
-      toastError(err, t('wholeSale.cancelFailed'));
+      if (mounted.current) toastError(err, t('wholeSale.cancelFailed'));
     } finally {
       // Publishing may have won the race. Only the queue decides the outcome.
       await refresh();
@@ -306,7 +323,9 @@ export default function ConverterScreen() {
    * path gates on the checkbox, and "Try again" re-runs a link whose
    * attestation was made when it was first queued. */
   const queueImport = useCallback(
-    async (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270 }) => {
+    async (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270 }, retryId?: string) => {
+      if (!mounted.current || submittingRef.current) return;
+      submittingRef.current = true;
       setSubmitting(true);
       try {
         // Omitted rather than guessed when re-running a failed tile: the
@@ -321,17 +340,22 @@ export default function ConverterScreen() {
           description: details?.description || undefined,
           rotation: details?.rotation,
         });
+        if (!mounted.current) return;
+        if (retryId !== undefined && String(jobId) !== retryId) {
+          setPrevious(current => new Set(current).add(retryId));
+        }
         // Ignore reads started before acceptance. Allow the immediate read and
         // three more polls if the new job is missing or the list request fails.
         appliedRequest.current = ++nextRequest.current;
         setPending(current => [...current, { id: String(jobId), remaining: 4 }]);
-        setUrl.complete(url, '');
+        if (retryId === undefined) setUrl.complete(url, '');
         toastInfo(t('converter.toastQueued'));
         await refresh();
       } catch (err) {
-        toastError(err, t('converter.errorQueueFailed'));
+        if (mounted.current) toastError(err, t('converter.errorQueueFailed'));
       } finally {
-        setSubmitting(false);
+        submittingRef.current = false;
+        if (mounted.current) setSubmitting(false);
       }
     },
     [refresh, t, setUrl, url],
@@ -536,18 +560,29 @@ export default function ConverterScreen() {
                 </Text>
               </Pressable>
             )}
-            {job.state === 'failed' && job.url && (
-              <Pressable onPress={() => void queueImport(job.url!, job.mediaKind)} hitSlop={6} className="mt-1.5">
+            {job.state === 'failed' && job.url && (previous.has(id) ? (
+              <Text accessibilityLiveRegion="polite" className="mt-1.5 text-theme-neutrals-50 text-xs">
+                {t('converter.previousAttempt', 'Previous attempt')}
+              </Text>
+            ) : (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ disabled: submitting }}
+                disabled={submitting}
+                onPress={() => void queueImport(job.url!, job.mediaKind, undefined, id)}
+                hitSlop={6}
+                className="mt-1.5"
+              >
                 <Text className="text-theme-neutrals-50 text-xs underline">
                   {t('converter.tryAgain')}
                 </Text>
               </Pressable>
-            )}
+            ))}
           </View>
         </View>
       );
     },
-    [handleCancel, handleDismiss, navigation, pendingCancels, queueImport, statusDetail, statusLabel, t],
+    [handleCancel, handleDismiss, navigation, pendingCancels, previous, queueImport, submitting, statusDetail, statusLabel, t],
   );
 
   const header = (
