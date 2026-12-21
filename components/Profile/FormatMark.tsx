@@ -269,8 +269,9 @@ export function FormatMark({ kind, live, poster }: { kind: FormatKind; live?: bo
   const { t } = useTranslation();
   const [key, label] = LABEL[kind];
   const name = live ? t("profile.gridCard.liveStage", "Live stage") : key ? t(key, label) : label;
+  // Over a picture the mark stays white in every theme.
   return (
-    <View style={styles.mark} pointerEvents="none" accessible accessibilityRole="image" accessibilityLabel={name}>
+    <View className={poster ? undefined : "dark-surface"} style={styles.mark} pointerEvents="none" accessible accessibilityRole="image" accessibilityLabel={name}>
       <FormatGlyph kind={kind} size={16} color={poster ? poster.ink : "#FFFFFF"} halo={poster ? undefined : "#000000"} />
       {live ? <View style={styles.dot} /> : null}
     </View>

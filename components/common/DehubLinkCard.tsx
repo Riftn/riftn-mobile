@@ -40,6 +40,7 @@ import { dehubLinkLabel, type DehubLinkMatch } from '../../libs/dehub-links';
 import { useStages } from '../../context/StageContext';
 import { useUserProfileSheet } from '../../context/UserProfileSheetContext';
 import StageRecordingPlayer from '../Stages/StageRecordingPlayer';
+import GeneratedEventCover from '../Events/GeneratedEventCover';
 import GeneratedStageCover from '../Stages/GeneratedStageCover';
 import { useWorkJob } from '../../hooks/useWork';
 import { appLocale } from "../../libs/date.util";
@@ -90,7 +91,7 @@ interface RowCardProps {
   /** Icon shown when there is no image. */
   fallbackIcon: IconName;
   bannerUri?: string | null;
-  /** Drawn in the banner's place when there is no `bannerUri` (a stage's generated poster). */
+  /** Drawn in the banner's place when there is no `bannerUri` (a stage's or event's generated poster). */
   bannerFallback?: React.ReactNode;
   dimmed?: boolean;
   /**
@@ -433,6 +434,7 @@ const EventCardEmbed: React.FC<{ eventNumber: string; onOpen: () => void; fallba
         .join(' · ')}
       imageUri={data.cover_image_url}
       bannerUri={data.cover_image_url}
+      bannerFallback={<View style={styles.eventCover}><GeneratedEventCover event={data} /></View>}
       fallbackIcon="Calendar"
       onPress={onOpen}
     />
@@ -1297,6 +1299,7 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   banner: { width: '100%', aspectRatio: 16 / 9, backgroundColor: '#000' },
+  eventCover: { width: '100%', aspectRatio: 16 / 9 },
   thumbWrap: {
     width: 48,
     height: 48,

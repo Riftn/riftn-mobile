@@ -20,13 +20,12 @@ import TranslateButton from "../components/ui/TranslateButton";
 import { formatEventRange } from "../libs/date.util";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection, PageTabs, ThemeIcon } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
 import { useUser, useAuthState, useAuthActions } from "../context/AuthContext";
 import { theme } from "../theme";
-import { themeIconUrl } from "../theme/icons";
-import { useAppTheme } from "../context/ThemeContext";
 import { toastInfo, toastError } from "../libs";
 import { DhbCoin } from "../components/common/DhbCoin";
+import GeneratedEventCover from "../components/Events/GeneratedEventCover";
 import { EventPlanner } from "../components/Events/EventPlanner";
 import EventDetailSheet from "../components/Events/EventDetailSheet";
 import EventFormSheet from "../components/Events/EventFormSheet";
@@ -53,14 +52,6 @@ interface EventCardProps {
   onOpen: (event: CommunityEvent) => void;
 }
 
-/** Theme artwork for events, or the plain calendar glyph where a theme has none. */
-function EventTileIcon() {
-  const { theme: appTheme } = useAppTheme();
-  return themeIconUrl(appTheme, "events")
-    ? <ThemeIcon icon="events" size={28} />
-    : <Icon name="CalendarDays" size={22} color={theme.colors.accent} />;
-}
-
 export const EventCard: React.FC<EventCardProps> = ({ event, rsvp, onRsvp, onOpen }) => {
   const showPurchaseOffer = usePurchaseOfferVisible();
   const { t } = useTranslation();
@@ -74,17 +65,13 @@ export const EventCard: React.FC<EventCardProps> = ({ event, rsvp, onRsvp, onOpe
   return (
     <PageSection flush>
       <Pressable onPress={() => onOpen(event)} accessibilityRole="button" accessibilityLabel={event.title}>
-        {!!event.cover_image_url && (
+        {event.cover_image_url ? (
           <Image source={storageImageSource(event.cover_image_url, windowWidth)} style={styles.cover} contentFit="cover" transition={150} />
+        ) : (
+          <GeneratedEventCover event={event} style={styles.cover} />
         )}
 
-        {/* No picture: a compact card with a small themed tile, not an empty box. */}
-        <View style={event.cover_image_url ? styles.cardBody : styles.cardBodyCompact}>
-          {!event.cover_image_url && (
-            <View style={styles.iconTile}>
-              <EventTileIcon />
-            </View>
-          )}
+        <View style={styles.cardBody}>
           <View style={styles.cardText}>
             <Text style={styles.dateText}>{formatEventRange(new Date(event.starts_at), event.ends_at)}</Text>
             <View style={styles.titleRow}>
@@ -335,9 +322,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 64 },
   cover: { width: "100%", height: 150, backgroundColor: "#18181B" },
   cardBody: { padding: 16 },
-  cardBodyCompact: { padding: 16, flexDirection: "row", alignItems: "flex-start", gap: 12 },
   cardText: { flex: 1, minWidth: 0, gap: 6 },
-  iconTile: { width: 48, height: 48, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.06)" },
   dateText: { color: theme.colors.accent, fontSize: 12, fontWeight: "600" },
   eventTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "700", lineHeight: 20 },
   locationRow: { flexDirection: "row", alignItems: "center", gap: 5 },
