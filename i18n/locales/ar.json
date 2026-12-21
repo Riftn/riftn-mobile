@@ -20422,7 +20422,7 @@
   "profileImage": {
     "change": "تغيير",
     "view": "عرض الصورة",
-    "viewMoment": "عرض اللحظة"
+    "viewMoment": "عرض القصة"
   },
   "resetWallet": {
     "needsLogin": "سجّل الدخول أولًا ببريد هذا الحساب أو هاتفه أو Google، ثم حاول مجددًا.",

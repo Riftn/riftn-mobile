@@ -39,7 +39,7 @@ import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
 type Kind = "moment" | "post" | "nft" | "live" | "stage" | "status";
 
 const ALL_OPTIONS: ReadonlyArray<{ kind: Kind; icon: IconName; label: string; hint: string; labelKey?: string; hintKey?: string }> = [
-  { kind: "moment", icon: "Camera", label: "Moment", hint: "Photo or video for 24 hours" },
+  { kind: "moment", icon: "Camera", label: "Story", hint: "Photo or video for 24 hours" },
   { kind: "post", icon: "PenLine", label: "Post", hint: "Words, photos or video on your feed" },
   { kind: "nft", icon: "Gem", label: "Create NFT", hint: "An NFT or fractions, posted only if you want", labelKey: "nftCreate.kindTitle", hintKey: "nftCreate.menuHint" },
   { kind: "live", icon: "Radio", label: "Live", hint: "Go live with video right now" },

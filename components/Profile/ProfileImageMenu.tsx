@@ -137,7 +137,7 @@ export default function ProfileImageMenu({ target, onClose, canEdit, imageUrl, h
   if (target?.choose) {
     // Profile tap on a face with a live Moment (owner 12-21, Requests 93920953):
     // ask, instead of jumping straight into the Moment.
-    if (onMoment) tiles.push({ key: "moment", icon: "Play", label: t("profileImage.viewMoment", { defaultValue: "View Moment" }), prime: true, onPress: () => { onClose(); onMoment(); } });
+    if (onMoment) tiles.push({ key: "moment", icon: "Play", label: t("profileImage.viewMoment", { defaultValue: "View story" }), prime: true, onPress: () => { onClose(); onMoment(); } });
     if (onView && url) tiles.push({ key: "view", icon: "Image", label: t("profileImage.view", { defaultValue: "View photo" }), onPress: () => { onClose(); onView(kind); } });
     return (
       <HoldSheet visible={tiles.length > 0} layout={target.layout ?? null} onClose={onClose} reactions={null} tiles={tiles} />
