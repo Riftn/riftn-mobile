@@ -125,7 +125,7 @@ import { ShareLinks } from "../../navigation/linking.config";
 import { videoNeedsAccess } from "../../libs/video-access";
 import LiveWhosHereSheet from "../LiveViewer/LiveWhosHereSheet";
 import LiveRotateButton from "../LiveViewer/LiveRotateButton";
-import LiveWatchPanel, { liveChatInset, livePanelWidth } from "../LiveViewer/LiveWatchPanel";
+import LiveWatchPanel, { liveChatInset, livePanelWidth, showLivePanel } from "../LiveViewer/LiveWatchPanel";
 import LiveClearedChat from "../LiveViewer/LiveClearedChat";
 import { useLiveAudience } from "../../hooks/useLiveAudience";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -2130,8 +2130,15 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const roomIndex = rooms.findIndex((room) => room.streamId === streamId);
   const [landscape, setLandscape] = useState(false);
   const { width, height } = useWindowDimensions();
-  const panelWidth = livePanelWidth(width, videoSize);
-  const coverPortrait = !panelWidth && !landscape && isLiveEffective && !isEndedEffective &&
+  const availablePanelWidth = livePanelWidth(width, videoSize);
+  const roomKey = String(streamId ?? tokenId ?? "");
+  const [panelChoice, setPanelChoice] = useState<{ room: string; open: boolean } | null>(null);
+  const panelOpen = showLivePanel(availablePanelWidth, liveRoom, roomKey, panelChoice);
+  const togglePanel = () => setPanelChoice({ room: roomKey, open: !panelOpen });
+  // Keep the side panel available on tablets. An on-air room starts over the
+  // picture and has exactly one composer, whichever layout the viewer picks.
+  const panelWidth = liveRoom && !panelOpen ? 0 : availablePanelWidth;
+  const coverPortrait = !availablePanelWidth && !landscape && isLiveEffective && !isEndedEffective &&
     videoSize.width > 0 && videoSize.height > videoSize.width;
   const canSwitch = browseLive && !landscape && rooms.length > 1 && roomIndex >= 0;
   useEffect(() => {
@@ -2208,13 +2215,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     };
   }, [hasNextRoom, chromeHidden]);
 
-  const [closedRoom, setClosedRoom] = useState<string | null>(null);
-  const roomKey = String(streamId ?? tokenId ?? "");
   const [collapsedReplay, setCollapsedReplay] = useState<string | null>(null);
   const replayOverlay = isPlayingReplay && !panelWidth;
   const chatCollapsed = replayOverlay && collapsedReplay === roomKey;
-  const panelOpen = panelWidth > 0 && closedRoom !== roomKey;
-  const togglePanel = () => setClosedRoom(panelOpen ? roomKey : null);
   const pictureInset = panelOpen ? panelWidth : 0;
   const pictureWidth = width - pictureInset;
   // Typing lifts the chat into the middle of the picture, so the paused mark
@@ -2858,7 +2861,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 
   // Give the controls their measured space in the band below a screen share.
   const band = liveChatInset(pictureWidth, viewportHeight || height, videoSize, !!coverPortrait);
-  const chatHeight = videoSize.width > videoSize.height && videoSize.height > 0
+  const chatHeight = !availablePanelWidth && videoSize.width > videoSize.height && videoSize.height > 0
     ? Math.max(keysUp ? 48 : 64, Math.min(244, Math.floor(band - bottomPadding - (barHeight ?? 56) - 6)))
     // Portrait: the chat zone is 42% of the screen tall, the same as the
     // phone web viewer, so more lines show (owner 12-19).
@@ -3109,7 +3112,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   
           {/* Bottom gradient for readability */}
           <LinearGradient
-            colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.85)"]}
+            colors={["rgba(0,0,0,0)", liveRoom ? "rgba(0,0,0,0.60)" : "rgba(0,0,0,0.85)"]}
             style={{ height: 320, position: "absolute", bottom: 0, left: 0, right: 0 }}
             pointerEvents="none"
           />
@@ -3339,7 +3342,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           hideReportContent={isLiveEffective && !/^\d+$/.test(String(streamEntity?.tokenId || tokenId))}
           onClip={isLiveEffective && !isEndedEffective ? startClip : undefined}
           onFloat={canMinimise ? floatLive : undefined}
-          chatPanel={panelWidth ? { visible: panelOpen, onToggle: togglePanel } : undefined}
+          chatPanel={availablePanelWidth ? { visible: panelOpen, onToggle: togglePanel } : undefined}
           chatOverlay={canToggleChatOverlay ? { visible: showChatOverlay, onToggle: () => setShowChatOverlay((visible) => !visible) } : undefined}
           lighterVideo={lightUrl && isLiveEffective && !isEndedEffective
             ? { pick: lightPick, select: setLightChoice }

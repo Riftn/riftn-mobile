@@ -1,7 +1,7 @@
 import React from "react";
 import { act, create } from "react-test-renderer";
 import { Pressable, Text } from "react-native";
-import LiveWatchPanel, { liveChatInset, livePanelWidth } from "../../components/LiveViewer/LiveWatchPanel";
+import LiveWatchPanel, { liveChatInset, livePanelWidth, showLivePanel } from "../../components/LiveViewer/LiveWatchPanel";
 
 jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("react-native", () => ({
@@ -14,7 +14,16 @@ jest.mock("react-native-safe-area-context", () => ({
 }));
 jest.mock("../../components/ui/Icon", () => "Icon");
 
-it("keeps phone chat on the picture and reserves the side panel immediately on wide screens", () => {
+it("opens live chat over the video, keeps replay defaults and scopes tablet choices to a room", () => {
+  const choice = { room: "one", open: true };
+  expect(showLivePanel(0, true, "one", choice)).toBe(false);
+  expect(showLivePanel(384, true, "one", null)).toBe(false);
+  expect(showLivePanel(384, true, "one", choice)).toBe(true);
+  expect(showLivePanel(384, true, "two", choice)).toBe(false);
+  expect(showLivePanel(384, false, "two", null)).toBe(true);
+});
+
+it("keeps phone chat on the picture and offers a side panel on wide screens", () => {
   expect(livePanelWidth(390)).toBe(0);
   expect(livePanelWidth(1023)).toBe(0);
   expect(livePanelWidth(1024)).toBe(368);
