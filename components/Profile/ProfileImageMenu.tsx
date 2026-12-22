@@ -81,7 +81,7 @@ export interface ProfileImageMenuTarget {
 }
 
 /** Measure the held picture so the sheet can dim around it, then open. */
-export function useProfileImageMenu() {
+export function useProfileImageMenu(avatarRadius?: number) {
   const [target, setTarget] = useState<ProfileImageMenuTarget | null>(null);
   const avatarRef = useRef<View>(null);
   const coverRef = useRef<View>(null);
@@ -92,9 +92,9 @@ export function useProfileImageMenu() {
       return;
     }
     node.measureInWindow((x, y, width, height) => {
-      setTarget({ kind, layout: Number.isFinite(y) && height > 0 ? { x, y, width, height } : null, choose });
+      setTarget({ kind, layout: Number.isFinite(y) && height > 0 ? { x, y, width, height, ...(kind === "avatar" ? { radius: avatarRadius ?? width / 2 } : null) } : null, choose });
     });
-  }, []);
+  }, [avatarRadius]);
   const close = useCallback(() => setTarget(null), []);
   return { target, open, close, avatarRef, coverRef };
 }
