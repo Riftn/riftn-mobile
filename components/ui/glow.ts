@@ -1,5 +1,5 @@
 import { Platform, type ViewStyle } from "react-native";
-import { isLightTone, LIGHT_INK } from "../../theme/colors";
+import { getActiveTheme, isLightTone, LIGHT_INK } from "../../theme/colors";
 
 /*
  * Glows that look the same on iPhone, Android and the website.
@@ -12,13 +12,14 @@ import { isLightTone, LIGHT_INK } from "../../theme/colors";
 
 const lineCache = new Map<string, ViewStyle>();
 
-/** A lit line or dot: web's `box-shadow: 0 0 10px c, 0 0 2px c`. */
+/** A lit line or dot: web's `box-shadow: 0 0 10px c, 0 0 2px c`. Scroller's lines are plain, with square ends. */
 export function glowLine(color: string, blur = 10): ViewStyle {
   color = toneOf(color);
-  const key = `${color}|${blur}`;
+  const flat = getActiveTheme() === "scroller";
+  const key = `${color}|${flat ? "flat" : blur}`;
   let s = lineCache.get(key);
   if (!s) {
-    s = { backgroundColor: color, boxShadow: `0px 0px ${blur}px ${color}, 0px 0px 2px ${color}` };
+    s = flat ? { backgroundColor: color, borderRadius: 0 } : { backgroundColor: color, boxShadow: `0px 0px ${blur}px ${color}, 0px 0px 2px ${color}` };
     lineCache.set(key, s);
   }
   return s;

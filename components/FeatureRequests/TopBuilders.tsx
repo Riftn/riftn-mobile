@@ -264,7 +264,10 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation();
   const base = compact ? 3 : SHOWN;
   const [visible, setVisible] = useState(base);
-  const { skin, isMinimal } = useAppTheme();
+  const { skin, isMinimal, theme } = useAppTheme();
+  // Scroller: 8pt corners, and the pick is filled on an inner view because the
+  // theme paints a pressable's own fill.
+  const flat = theme === "scroller" ? skin : null;
   const shippedColor = useShippedColor();
   const [period, setPeriod] = React.useContext(PeriodContext);
   const [openKey, setOpenKey] = useState<string | null>(null);
@@ -282,12 +285,14 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean }) {
           <ThemeIcon icon="trophy" size={20} />
           <Text style={styles.titleText}>{t("features.topBuilders.title", "Top builders")}</Text>
         </View>
-        <View style={styles.seg}>
+        <View style={[styles.seg, flat && { borderRadius: 8 }]}>
           {(["month", "all"] as const).map((p) => (
-            <Pressable key={p} onPress={() => { setPeriod(p); setOpenKey(null); setVisible(base); }} style={[styles.segBtn, period === p && styles.segOn]} accessibilityState={{ selected: period === p }}>
-              <Text style={[styles.segText, period === p && styles.segTextOn]}>
-                {p === "month" ? t("features.topBuilders.month", "This month") : t("features.topBuilders.allTime", "All time")}
-              </Text>
+            <Pressable key={p} onPress={() => { setPeriod(p); setOpenKey(null); setVisible(base); }} style={flat ? null : [styles.segBtn, period === p && styles.segOn]} accessibilityState={{ selected: period === p }}>
+              <View style={flat && [styles.segBtn, { borderRadius: 6 }, period === p && { backgroundColor: flat.centre.backgroundColor }]}>
+                <Text style={[styles.segText, period === p && (flat ? { color: flat.centreIcon } : styles.segTextOn)]}>
+                  {p === "month" ? t("features.topBuilders.month", "This month") : t("features.topBuilders.allTime", "All time")}
+                </Text>
+              </View>
             </Pressable>
           ))}
         </View>

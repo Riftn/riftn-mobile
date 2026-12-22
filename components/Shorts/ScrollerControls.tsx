@@ -91,7 +91,7 @@ export function ScrollerControls({ actions, run, volume, muted, soundOnly, onTog
 
 const styles = StyleSheet.create({
   tabs: { flexDirection: "row", alignItems: "center", gap: 20, paddingHorizontal: 20, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#ffffff24" },
-  tab: { minHeight: 48, flexShrink: 1, justifyContent: "center", borderBottomWidth: 3 },
+  tab: { minHeight: 48, flexShrink: 1, justifyContent: "center", borderBottomWidth: 2 },
   tabText: { color: "#fff", fontSize: 16, fontWeight: "600" },
   dim: { color: "#b6b6bd" },
   close: { marginLeft: "auto", width: 44, height: 44, alignItems: "center", justifyContent: "center" },

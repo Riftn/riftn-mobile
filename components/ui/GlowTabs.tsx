@@ -72,7 +72,7 @@ export function GlowTabButton({ label, on, onPress, disabled, icon, accent }: {
       <View style={TAB}>
         {icon}
         <Text numberOfLines={1} style={{ color: on ? "#FFFFFF" : "#A1A1AA", fontSize: scroller ? 14 : 13, fontWeight: scroller && on ? "700" : "600" }}>{label}</Text>
-        {on && <View pointerEvents="none" style={[BEAM, scroller ? { backgroundColor: skin?.tabIconActive ?? themeAccent, height: 3 } : glowLine(accent ?? themeAccent)]} />}
+        {on && <View pointerEvents="none" style={[BEAM, scroller ? { backgroundColor: skin?.tabIconActive ?? themeAccent, borderRadius: 0 } : glowLine(accent ?? themeAccent)]} />}
       </View>
     </Pressable>
   );
