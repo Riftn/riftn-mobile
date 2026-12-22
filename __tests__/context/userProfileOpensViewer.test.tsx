@@ -84,13 +84,17 @@ it('does not wait for a page, for nothing, or for Back', () => {
   back.done();
 });
 
-it('comes back with the viewer still leaving, not after it', () => {
+it('comes back over the viewer, which only goes once covered', () => {
   const at = open();
   act(() => { at.profile().hideUserProfile(); at.go({ key: 'live', name: ScreenNames.LiveViewer }); });
   expect(at.sheet().wipe).toBe(true);
   act(() => { jest.advanceTimersByTime(2000); });
-  act(() => notifyViewerLeaving('live'));
+  const leave = jest.fn();
+  act(() => { notifyViewerLeaving('live', leave); });
   expect(at.sheet()).toMatchObject({ visible: true, wipe: true, usernameOrAddress: 'member' });
+  expect(leave).not.toHaveBeenCalled();
+  act(() => at.sheet().onOpenComplete());
+  expect(leave).toHaveBeenCalledTimes(1);
   act(() => at.go({ key: 'post', name: ScreenNames.FeedDetail }));
   expect(at.sheet()).toMatchObject({ visible: true, wipe: true, usernameOrAddress: 'member' });
   at.done();
@@ -105,7 +109,8 @@ it('a profile opened inside the replay does not lose the one it was opened from'
   act(() => at.sheet().onDismiss());
   act(() => at.sheet().onCloseComplete());
   expect(at.sheet().visible).toBe(false);
-  act(() => { notifyViewerLeaving('live'); at.go({ key: 'post', name: ScreenNames.FeedDetail }); });
+  act(() => { notifyViewerLeaving('live', () => {}); });
+  act(() => { at.sheet().onOpenComplete(); at.go({ key: 'post', name: ScreenNames.FeedDetail }); });
   expect(at.sheet()).toMatchObject({ visible: true, usernameOrAddress: 'member' });
   // Back from it is the end of the trip.
   act(() => at.sheet().onDismiss());

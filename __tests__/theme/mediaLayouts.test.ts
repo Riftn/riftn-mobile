@@ -88,7 +88,7 @@ it("uses the same media summary on both profile entry points", () => {
   expect(reveal).toContain("height.value < 0 ? undefined : height.value");
   expect(reveal).toContain("withTiming(target");
   expect(reveal).toContain("runOnJS(finishClose)");
-  expect(source("screens/HomeScreen.tsx")).toContain("paddingBottom: free ? insets.bottom : 0");
+  expect(source("screens/HomeScreen.tsx")).toContain('paddingBottom: Platform.OS === "android" ? insets.bottom : 0');
   expect(source("components/Profile/ProfilePinnedBar.tsx")).toContain("!media && <NavPillSurface");
 });
 
