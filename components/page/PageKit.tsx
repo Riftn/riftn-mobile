@@ -1,0 +1,299 @@
+/**
+ * Page kit
+ * ========
+ * The app half of the web's page kit (dehubweb src/components/app/page-kit).
+ * Every screen builds on these so pages match the home feed:
+ *
+ * - ScreenHeader  (components/ScreenHeader) is the floating title island.
+ * - PageTabs      squared 10pt tab chips.
+ * - PageSection   one block of content: a rounded card on the canvas themes,
+ *                 full width between hairlines on System and minimal, like
+ *                 the home feed's posts.
+ * - PageEmpty     the standard empty / error / signed-out state.
+ * - KitButton     the main call to action: white on System, the theme colour
+ *                 on the canvas themes.
+ */
+
+import React from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewProps, type StyleProp, type ViewStyle } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { Image } from "expo-image";
+import { useAppTheme } from "../../context/ThemeContext";
+import { MINIMAL_HAIRLINE } from "../../theme/minimal";
+import { themeIconUrl } from "../../theme/icons";
+import { PageHeaderContext } from './PageHeaderContext';
+import { CardFrost, useCardFrost } from "../theme/CardFrost";
+
+import { formatCount } from '../../libs/format-count';
+type Rgb = [number, number, number];
+
+const HAIRLINE = "rgba(255,255,255,0.08)";
+const BRIGHT_INK_THEMES = new Set<string>(["hazy", "swarms", "lavalamp", "island"]);
+
+/** Keep the established page layouts in both dark themes. */
+export function useFlatPage(): boolean {
+  const { theme, skin, isMinimal } = useAppTheme();
+  return isMinimal || ((theme === "system" || theme === "immersive") && !skin);
+}
+
+export function useKitColors() {
+  const app = useAppTheme() as ReturnType<typeof useAppTheme> & { accent?: Rgb };
+  const flat = useFlatPage();
+  const immersive = app.theme === "immersive" && !app.skin;
+  const accent = app.accent;
+  const themed = !flat && !!accent;
+  return {
+    flat,
+    immersive,
+    scroller: app.theme === "scroller",
+    isMinimal: app.isMinimal,
+    hairline: app.isMinimal ? MINIMAL_HAIRLINE : HAIRLINE,
+    chipBg: immersive ? "#292929" : app.theme === "scroller" ? "#262628" : app.isMinimal ? "transparent" : "rgba(255,255,255,0.07)",
+    chipInk: immersive ? "#F1F1F1" : "rgba(255,255,255,0.72)",
+    activeBg: app.skin?.material === 'glass' ? app.skin.stripActive.backgroundColor : themed ? `rgb(${accent![0]},${accent![1]},${accent![2]})` : "#FFFFFF",
+    // The brighter accents (hazy, swarms, lavalamp, island) carry white ink, as on web.
+    activeInk: app.skin?.material === 'glass' || themed && BRIGHT_INK_THEMES.has(app.theme) ? "#FFFFFF" : "#0B0B0C",
+    card: app.colors?.card ?? "#18181B",
+    cardMaterial: app.skin?.card,
+    primaryMaterial: app.skin?.centre,
+    primaryInk: app.skin?.centreIcon ?? '#0B0B0C',
+  };
+}
+
+/** A theme artwork key (theme/icons.ts), drawn in the active theme's style. */
+export function ThemeIcon({ icon, size = 28, style }: { icon: string; size?: number; style?: StyleProp<ViewStyle> }) {
+  const { theme } = useAppTheme();
+  const uri = themeIconUrl(theme, icon);
+  if (!uri) return null;
+  return <Image source={{ uri }} style={[{ width: size, height: size }, style as object]} contentFit="contain" cachePolicy="disk" />;
+}
+
+export interface PageTab<T extends string = string> {
+  id: T;
+  label: string;
+  /** Theme artwork key, a node, or a node drawn in the chip's ink. */
+  icon?: string | React.ReactNode | ((ink: string) => React.ReactNode);
+  count?: number;
+}
+
+export function PageTabs<T extends string>({
+  tabs,
+  value,
+  onChange,
+  size = "md",
+  style,
+  beforeTabs,
+  iconOnly,
+  scrollRef,
+  scrollProps,
+}: {
+  tabs: PageTab<NoInfer<T>>[];
+  value: T;
+  onChange: (id: NoInfer<T>) => void;
+  size?: "sm" | "md";
+  style?: StyleProp<ViewStyle>;
+  /** Leading controls on the same row, before the category tabs. */
+  beforeTabs?: React.ReactNode;
+  /** Icon chips that share the row's width, like web's Explore island. The
+   *  label is still read out to screen readers. */
+  iconOnly?: boolean;
+  /** The row's scroller, for a screen that pages it with its own arrows. */
+  scrollRef?: React.Ref<ScrollView>;
+  scrollProps?: Pick<ScrollViewProps, "onScroll" | "onLayout" | "onContentSizeChange" | "scrollEventThrottle">;
+}) {
+  const c = useKitColors();
+  const inHeader = React.useContext(PageHeaderContext);
+  const height = size === "sm" ? 30 : 34;
+  if (inHeader) {
+    // Inside a header pill the tabs are drawn like the home feed's. Loaded on
+    // first use so the kit's other pieces stay light.
+    const PillTabs = (require("./PillTabs") as typeof import("./PillTabs")).default;
+    return <PillTabs tabs={tabs} value={value} onChange={onChange} beforeTabs={beforeTabs} />;
+  }
+  return (
+    <ScrollView
+      ref={scrollRef}
+      {...scrollProps}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={inHeader ? { height, flexGrow: 0 } : undefined}
+      contentContainerStyle={[styles.tabsRow, style as object, inHeader ? { paddingHorizontal: 0, paddingVertical: 0, paddingTop: 0, paddingBottom: 0 } : undefined, iconOnly ? { flexGrow: 1 } : undefined]}
+      accessibilityRole="tablist"
+    >
+      {beforeTabs}
+      {tabs.map((tab) => {
+        const active = tab.id === value;
+        const ink = c.scroller ? (active ? "#FFFFFF" : "#A7A7AE") : active ? c.activeInk : c.chipInk;
+        return (
+          <React.Fragment key={tab.id}>
+            {/* The inner view keeps theme material separate from the pressable. */}
+            <Pressable
+              onPress={() => onChange(tab.id)}
+              hitSlop={c.immersive ? { top: 4, bottom: 4 } : undefined}
+              accessibilityRole="tab"
+              accessibilityLabel={iconOnly ? tab.label : undefined}
+              accessibilityState={{ selected: active }}
+              style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1, ...(iconOnly ? { flexGrow: 1 } : null) })}
+            >
+              <View
+                style={[
+                  styles.chip,
+                  {
+                    ...(c.immersive ? { minHeight: 36, paddingVertical: 6 } : c.scroller ? { minHeight: 40, paddingVertical: 6, borderRadius: 0 } : { height }),
+                    paddingHorizontal: size === "sm" ? 10 : 13,
+                    backgroundColor: c.scroller ? "transparent" : active ? c.activeBg : c.chipBg,
+                    borderWidth: c.isMinimal && !active ? 1 : 0,
+                    borderColor: c.hairline,
+                  },
+                  iconOnly && styles.iconChip,
+                ]}
+              >
+                {c.scroller && active && <View pointerEvents="none" style={{ position: "absolute", bottom: 0, left: 8, right: 8, height: 2, backgroundColor: ink }} />}
+                {typeof tab.icon === "string" ? <ThemeIcon icon={tab.icon} size={16} /> : typeof tab.icon === "function" ? tab.icon(ink) : tab.icon ?? null}
+                {iconOnly ? null : (
+                  <Text style={[styles.chipLabel, { fontSize: c.immersive ? 14 : size === "sm" ? 12 : 13, color: ink }]}>
+                    {tab.label}
+                  </Text>
+                )}
+                {typeof tab.count === "number" ? (
+                  <Text style={[styles.chipLabel, { opacity: 0.6, fontSize: 12, color: ink }]}>{formatCount(tab.count)}</Text>
+                ) : null}
+              </View>
+            </Pressable>
+          </React.Fragment>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+export function PageSection({
+  title,
+  eyebrow,
+  action,
+  children,
+  flush,
+  style,
+}: {
+  title?: string;
+  eyebrow?: string;
+  action?: React.ReactNode;
+  children?: React.ReactNode;
+  /** No inner padding (lists that draw their own rows edge to edge). */
+  flush?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const c = useKitColors();
+  // Canvas themes: the blurred wallpaper behind the card, like a feed bento,
+  // instead of its tint over the sharp moving scene.
+  const flat = c.flat || c.scroller;
+  const frosted = useCardFrost() && !flat && !!c.cardMaterial;
+  const frame: ViewStyle = flat
+    ? { backgroundColor: c.scroller ? c.cardMaterial?.backgroundColor ?? c.card : 'transparent', borderRadius: 0, marginHorizontal: 0, marginBottom: 0, borderWidth: 0, borderBottomWidth: 1, borderBottomColor: c.hairline, paddingVertical: flush ? 0 : 18, paddingHorizontal: flush ? 0 : 16 }
+    : { backgroundColor: c.card, borderRadius: 12, marginHorizontal: 8, marginBottom: 10, padding: flush ? 0 : 16, overflow: "hidden" };
+  return (
+    <View style={flat ? [style as object, frame] : [frame, style as object, c.cardMaterial, frosted && { backgroundColor: 'transparent' }]}>
+      {frosted ? <CardFrost radius={Number(c.cardMaterial?.borderRadius ?? 12)} tint={c.cardMaterial?.backgroundColor} /> : null}
+      {title || eyebrow || action ? (
+        <View style={[styles.sectionHead, c.immersive && { flexWrap: "wrap" }, flush && { paddingHorizontal: 16, paddingTop: 16 }]}>
+          <View style={{ flexShrink: 1 }}>
+            {eyebrow ? <Text style={[styles.eyebrow, c.immersive && { fontSize: 12, color: c.chipInk }]}>{eyebrow.toUpperCase()}</Text> : null}
+            {title ? <Text numberOfLines={c.immersive ? 2 : 1} className="text-theme-neutrals-100" style={[styles.sectionTitle, c.immersive && styles.heading]}>{title}</Text> : null}
+          </View>
+          {action ?? null}
+        </View>
+      ) : null}
+      {children}
+    </View>
+  );
+}
+
+export function PageEmpty({
+  icon,
+  title,
+  body,
+  action,
+}: {
+  icon?: string | React.ReactNode;
+  title: string;
+  body?: string;
+  action?: React.ReactNode;
+}) {
+  const { immersive } = useKitColors();
+  return (
+    <View style={styles.empty}>
+      {typeof icon === "string" ? <ThemeIcon icon={icon} size={56} style={{ marginBottom: 16 }} /> : icon ?? null}
+      <Text className="text-theme-neutrals-100" style={[styles.emptyTitle, immersive && styles.heading]}>{title}</Text>
+      {body ? <Text className="text-theme-neutrals-400" style={[styles.emptyBody, immersive && { fontSize: 14, lineHeight: 20 }]}>{body}</Text> : null}
+      {action ? <View style={{ marginTop: 20 }}>{action}</View> : null}
+    </View>
+  );
+}
+
+export function KitButton({
+  label,
+  onPress,
+  variant = "primary",
+  disabled,
+  icon,
+  gradient,
+  style,
+  fit,
+}: {
+  label: string;
+  onPress?: () => void;
+  variant?: "primary" | "quiet";
+  disabled?: boolean;
+  icon?: React.ReactNode;
+  gradient?: readonly [string, string];
+  style?: StyleProp<ViewStyle>;
+  /** Keep a long label inside the button: it shrinks to two lines and the button grows, instead of spilling over its neighbours. */
+  fit?: boolean;
+}) {
+  const c = useKitColors();
+  const primary = variant === "primary";
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled }}
+      style={({ pressed }) => [{ opacity: disabled ? 0.45 : pressed ? 0.85 : 1 }, style as object]}
+    >
+      <View
+        style={[
+          styles.button,
+          primary
+            ? c.primaryMaterial ?? { backgroundColor: '#FFFFFF' }
+            : { backgroundColor: c.chipBg, borderWidth: 1, borderColor: c.hairline },
+          !c.flat && (!c.scroller || primary) && c.primaryMaterial,
+          (c.scroller || c.immersive) && { height: undefined, minHeight: 44, paddingVertical: 9 },
+          fit && { height: undefined, minHeight: c.scroller || c.immersive ? 44 : 42, paddingVertical: 6, paddingHorizontal: 10 },
+          { borderRadius: c.isMinimal || c.cardMaterial?.borderRadius === 0 ? 0 : 10 },
+        ]}
+      >
+        {gradient && <LinearGradient pointerEvents="none" colors={gradient} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[StyleSheet.absoluteFill, { borderRadius: 10 }]} />}
+        {icon ?? null}
+        <Text numberOfLines={fit ? 2 : undefined} style={[styles.buttonLabel, (c.scroller || c.immersive || fit) && { flexShrink: 1, textAlign: "center" }, { color: gradient || (c.scroller && !primary) ? '#FFFFFF' : c.primaryMaterial ? c.primaryInk : primary ? '#0B0B0C' : '#FFFFFF' }]}>{label}</Text>
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  tabsRow: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 6 },
+  chip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 10 },
+  chipLabel: { fontWeight: "600" },
+  iconChip: { justifyContent: "center", minWidth: 44 },
+  sectionHead: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 12, marginBottom: 12 },
+  eyebrow: { fontSize: 10.5, fontWeight: "600", letterSpacing: 1.4, color: "rgba(255,255,255,0.45)" },
+  heading: { fontSize: 18, lineHeight: 23 },
+  sectionTitle: { fontSize: 15, fontWeight: "600" },
+  empty: { alignItems: "center", paddingHorizontal: 24, paddingVertical: 56 },
+  emptyTitle: { fontSize: 15, fontWeight: "600", textAlign: "center" },
+  emptyBody: { fontSize: 13, lineHeight: 19, marginTop: 6, textAlign: "center", maxWidth: 300 },
+  button: { height: 42, borderRadius: 10, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  buttonLabel: { fontSize: 14, fontWeight: "600" },
+});
+
+export { HAIRLINE as PAGE_HAIRLINE };

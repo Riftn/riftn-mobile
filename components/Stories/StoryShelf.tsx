@@ -1,0 +1,747 @@
+/** Live broadcasts and Stories share a horizontal shelf at the top of Home. */
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { Image } from "expo-image";
+import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
+import { useSnapshot } from "valtio";
+
+import { useStoriesEnabled } from "../../hooks/useStoriesEnabled";
+import { useGameLobbies } from "../../hooks/useGameLobbies";
+import { useLobbyDetails } from "../games/LobbyDetails";
+import Icon from "../ui/Icon";
+import Avatar from "../common/Avatar";
+import { useUser, useAuthActions } from "../../context/AuthContext";
+import { useHorizontalSectionGuard, usePagerGestureRef } from "../../context/PagerGestureContext";
+import { useAppTheme } from "../../context/ThemeContext";
+import { useHomeMatureAllowed } from "../../hooks/useHomePostFilter";
+import { useLiveNowItems, LiveFace, type LiveNowItem } from "../Home/LiveNowBar";
+import { getStoryShelf, type ShelfEntry, type StoryAuthor, type StoryItem } from "../../services/stories.service";
+import { closeStoryViewer, openStoryCreator, openStoryViewer, storiesState, type PendingMoment } from "../../store/stories.store";
+import { XmasSnowCap, useXmasPageSnow } from "../Christmas/XmasDecor";
+import { avatarOf, nameOf, playable } from "./story-utils";
+import { useBadgeAccount } from "../../hooks/useAccountBadge";
+import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
+import StoryCreateBar, { StoryCreateTile, useStoryFeedLineMode } from "./StoryCreateBar";
+import { useCreateBackground } from "../../libs/today-bar";
+import { storage } from "../../libs/storage";
+import { formatCount } from "../../libs/format-count";
+import { personHandle } from "../../libs/person-name";
+import { byLatest, activityLabel, colors, detailOf, elapsed, isSoftTag, tagFills, tagWord, timeLeft, type ActivityKind, type Extra } from "./activity";
+import { activityItem, groupFor, type ActivityPlay } from "./activity-play";
+import { useExtraActivity } from "./useExtraActivity";
+import { useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
+import { ActivityShelfMenu, type ActivityTarget } from "./ActivityShelfMenu";
+
+/** What Home's Moments seat held last time, read before the first frame. */
+type ShelfSeat = "row" | "ask" | "none";
+const SHELF_SEAT_KEY = "story-shelf-seat";
+function readShelfSeat(): ShelfSeat {
+  try {
+    const value = storage.getString(SHELF_SEAT_KEY);
+    return value === "ask" || value === "none" ? value : "row";
+  } catch {
+    return "row";
+  }
+}
+function saveShelfSeat(seat: ShelfSeat) {
+  try { storage.set(SHELF_SEAT_KEY, seat); } catch { /* the row is assumed next time */ }
+}
+
+type ShelfData = Awaited<ReturnType<typeof getStoryShelf>> & { askedHosts?: string };
+
+/**
+ * Moments on the shelf, refreshed every minute while Home is up.
+ *
+ * One cache entry per viewer, not one per live list: the live list arrives
+ * after the feed (stages load on mount), and keying on it started a second,
+ * empty request that hid the row and dropped it in late, pushing the first
+ * post down. Live hosts only ask which faces may show as Live tiles, so a new
+ * list refetches in place while the row stays up. The single entry is also
+ * what the saved startup cache holds, so a launch paints the shelf with the
+ * feed from the first frame.
+ */
+function useStoryShelf(me: string, liveHosts: string, canSeeMature: boolean, enabled: boolean) {
+  const hostsRef = useRef(liveHosts);
+  hostsRef.current = liveHosts;
+  const query = useQuery<ShelfData>({
+    queryKey: ["story-shelf", me, canSeeMature],
+    queryFn: async () => {
+      const askedHosts = hostsRef.current;
+      return { ...(await getStoryShelf(!!me, askedHosts)), askedHosts };
+    },
+    enabled,
+    // Signing in or a mature-content switch changes the key: keep the row up
+    // while the new shelf loads, minus a "Your day" that was someone else's.
+    placeholderData: (previous, previousQuery) =>
+      !previous || previousQuery?.queryKey[1] === me ? previous : { ...previous, shelf: previous.shelf.filter((entry) => !entry.own) },
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+  });
+  const { data, isFetching, isPlaceholderData, refetch } = query;
+  useEffect(() => {
+    if (enabled && data && !isFetching && !isPlaceholderData && (data.askedHosts ?? "") !== liveHosts) void refetch?.();
+  }, [enabled, data, isFetching, isPlaceholderData, liveHosts, refetch]);
+  return query;
+}
+
+/** Everything the shelf reads, shared by the row and its early start on Home. */
+function useShelfState() {
+  const user = useUser();
+  const me = (user?.walletAddress || user?.address || "").toLowerCase();
+  const { items: live, open: openLive, loading: liveLoading } = useLiveNowItems(undefined, true);
+  const canSeeMature = useHomeMatureAllowed();
+  const rooms = useGameLobbies();
+  const { hidden } = useActivityShelfPreferences();
+  const extras = useExtraActivity(me, !hidden);
+  const liveHosts = [...new Set(live.map(item => (item.wallet || "").toLowerCase()).filter(Boolean).concat(rooms.map(room => room.hostAddress.toLowerCase()), extras.map(row => row.wallet.toLowerCase())))].slice(0, 100).sort().join(",");
+  const { storiesEnabled, storiesSettingLoading } = useStoriesEnabled();
+  const shelfEnabled = storiesEnabled || !!liveHosts;
+  const { data, isLoading, isPending, isError } = useStoryShelf(me, liveHosts, canSeeMature, shelfEnabled);
+  // Still waiting on the setting or the first shelf (a cold start, or the saved
+  // copy still being restored): the row cannot know its final shape yet.
+  const waiting = storiesSettingLoading || (shelfEnabled && isPending && !data);
+  // Lives arrive a beat after the shelf, and the shelf then checks their hosts
+  // again. Until both are in, an empty row is not an answer yet.
+  const vetting = liveLoading || (!!data && !isError && (data.askedHosts ?? "") !== liveHosts);
+  return { user, me, live, rooms, extras, openLive, canSeeMature, storiesEnabled, data, isLoading, waiting, vetting };
+}
+
+/**
+ * The shelf sits in the feed's first row, which only exists once the feed has
+ * its first page, so on its own it started loading after the feed had already
+ * painted. Home mounts this at once, so Moments load alongside the first feed
+ * page and are ready when the row is drawn.
+ */
+/** Game cover for a lobby page in the viewer (same picture the website uses). */
+const CHARTOPIA_COVER = "https://riftn.com/arcade/chartopia-brand-v1.webp";
+
+export function StoryShelfWarm() {
+  useShelfState();
+  return null;
+}
+
+
+/** More than six things up: the row drops to faces only (rings still show the kind). */
+const AvatarsOnly = React.createContext(false);
+
+function StoryShelf() {
+  const { hidden, dismissed } = useActivityShelfPreferences();
+  return hidden ? <StoryCreateBar /> : <VisibleStoryShelf dismissed={dismissed} />;
+}
+
+const liveKey = (item: LiveNowItem) => `${item.kind}:${item.id}`;
+
+function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
+  const { expanded } = useActivityShelfPreferences();
+  const { t } = useTranslation();
+  const { ink } = usePillColors();
+  const { requireAuth } = useAuthActions();
+  const { user, me, live, rooms, extras, openLive, canSeeMature, storiesEnabled, data, isLoading, waiting, vetting } = useShelfState();
+  const heldSeat = useRef<ShelfSeat>(readShelfSeat());
+  const lobbies = rooms.filter(room => !dismissed.includes("lobby:" + room.code) && data?.liveHosts?.includes(room.hostAddress.toLowerCase()));
+  const more = extras.filter(row => data?.liveHosts?.includes(row.wallet.toLowerCase()) && !dismissed.includes(row.kind + ":" + row.id) && !live.some(item => item.id === row.id));
+  const { select, details } = useLobbyDetails(lobbies);
+  const eligibleLive = live.filter(item => !dismissed.includes(liveKey(item)) && data?.liveHosts?.includes((item.wallet || "").toLowerCase()))
+    .sort(byLatest(Date.now()));
+  const { pending } = useSnapshot(storiesState);
+  const [menu, setMenu] = useState<{ target?: ActivityTarget } | null>();
+  const closeMenu = useCallback(() => setMenu(null), []);
+  const createIndex = useCreateBackground();
+  const openBarMenu = () => setMenu({});
+  const menuElement = menu !== undefined && <ActivityShelfMenu target={menu?.target} visible={!!menu} onClose={closeMenu} />;
+
+  const shelf = useMemo(() => data?.shelf ?? [], [data]);
+  const watchable = useMemo(
+    () => shelf.map((e) => ({ ...e, items: playable(e.items).filter(item => !dismissed.includes(`story:${item.id}`) && (canSeeMature || !item.isMature)) })).filter((e) => e.items.length > 0),
+    [shelf, canSeeMature, dismissed],
+  );
+  const own = shelf.find((e) => e.own) ?? null;
+  const ownWatchable = watchable.find((e) => e.own) ?? null;
+  const others = watchable.filter((e) => !e.own);
+
+  const openEntry = useCallback(
+    (entry: ShelfEntry) => {
+      const index = watchable.findIndex((e) => e.author.address === entry.author.address);
+      if (index >= 0) openStoryViewer(watchable, index);
+    },
+    [watchable],
+  );
+  const add = useCallback(() => requireAuth(() => openStoryCreator()), [requireAuth]);
+  const openStoryMenu = (entry: ShelfEntry) => setMenu({ target: {
+    kind: "story", ids: entry.items.map(item => `story:${item.id}`),
+    open: () => openEntry(entry), creator: entry.own ? undefined : entry.author.address,
+  } });
+
+  const hidden = (!storiesEnabled || (!me && others.length === 0 && !isLoading)) && eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0;
+  // Signed in and nobody has a Moment up (yours included): the ask bar takes
+  // the row's place instead of a lone "Your day" tile.
+  const hasOwnMoment = !!own?.items.some(item => !dismissed.includes(`story:${item.id}`));
+  const bare = storiesEnabled && !!me && !isLoading && !pending && !hasOwnMoment && others.length === 0 && eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0;
+  const seat: ShelfSeat = hidden ? "none" : bare ? "ask" : "row";
+  // Until the setting, the first shelf and the live check are in, keep the
+  // shape already on screen (or Home's last one): row of loading tiles, ask
+  // bar, or nothing, so the feed never moves.
+  const nothingYet = eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && others.length === 0 && !hasOwnMoment;
+  const holding = eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && (waiting || (vetting && nothingYet));
+  if (!holding) heldSeat.current = seat;
+  const lastSeat = heldSeat.current;
+  useEffect(() => {
+    if (!holding) saveShelfSeat(seat);
+  }, [holding, seat]);
+  if (holding ? lastSeat === "none" || (lastSeat === "ask" && !me) : hidden) return null;
+  if (holding ? lastSeat === "ask" : bare) return <StoryCreateBar />;
+
+  const showMe = !!(storiesEnabled && me && (pending || ownWatchable));
+  // On air first, then the rest newest first (owner 2026-12-22).
+  // One tile per person (owner rule): a live or stage first, then a game
+  // lobby, then Moments, then the newest other activity. Your own tile counts
+  // as you, so none of your other activity repeats beside it.
+  const seen = new Set<string>(showMe && me ? [me] : []);
+  const firstFor = (wallet?: string | null) => {
+    const key = (wallet || "").toLowerCase();
+    if (!key) return true;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  };
+  const liveOne = eligibleLive.filter(item => firstFor(item.wallet));
+  const lobbyOne = lobbies.filter(room => firstFor(room.hostAddress));
+  const shownOthers = (storiesEnabled ? others : []).filter(entry => firstFor(entry.author.address));
+  const moreOne = more.filter(row => firstFor(row.wallet));
+  const rest = [
+    ...shownOthers.map(entry => ({ at: entry.latestAt, wallet: entry.author.address, entry, row: null })),
+    ...moreOne.map(row => ({ at: row.at, wallet: row.wallet, entry: null, row })),
+  ].sort(byLatest(Date.now()));
+  const upCount = holding || isLoading ? 0 : (showMe ? 1 : 0) + liveOne.length + lobbyOne.length + shownOthers.length + moreOne.length;
+  const single = upCount === 1;
+  // Every tile plays in the Moments viewer (owner 2026-12-21): one page per
+  // thing, one person after another in row order, and a button to go further.
+  // Pages opened from it go on top, so Back shows the viewer again.
+  const livePlay = (item: LiveNowItem): ActivityPlay => item.kind === "stage" ? {
+    kind: "stage", hideIds: [liveKey(item)], title: item.title,
+    detail: item.count ? t("stories.spot.listening", { n: item.count, defaultValue: "{{n}} listening" }) : null,
+    show: { type: "stage", spaceId: item.id },
+    main: { label: t("stories.play.joinStage", { defaultValue: "Join stage" }), icon: "mic", run: () => { closeStoryViewer(); openLive(item); } },
+  } : {
+    kind: "stream", hideIds: [liveKey(item)], title: item.title,
+    detail: item.count ? t("stories.spot.watching", { n: item.count, defaultValue: "{{n}} watching" }) : null,
+    crowd: item.count || null,
+    live: item.playbackUrl ? { streamId: item.id, urls: [item.playbackUrl] } : undefined,
+    heart: /^\d+$/.test(item.id) ? item.id : undefined,
+    main: { label: t("stories.play.joinLive", { defaultValue: "Join live" }), icon: "play", run: () => openLive(item) },
+  };
+  const extraPlay = (row: Extra): ActivityPlay => {
+    const go = (label: string, icon: "play" | "go" = "go", run: () => void = row.open) => ({ label, icon, run });
+    const toPost = t("stories.play.goToPost", { defaultValue: "Go to post" });
+    const base = { kind: row.kind, hideIds: [row.kind + ":" + row.id], title: row.title, detail: detailOf(row) };
+    switch (row.kind) {
+      case "replay": return { ...base, heart: row.tokenId ?? undefined,
+        show: row.replayUrl ? { type: "replay", url: row.replayUrl } : undefined,
+        main: go(t("stories.play.watchReplay", { defaultValue: "Watch replay" }), "play") };
+      case "mint": return { ...base,
+        show: { type: "mint", postId: row.id, price: row.price },
+        main: go(row.price ? t("stories.play.collectPrice", { price: row.price, defaultValue: "Collect · {{price}}" }) : t("stories.play.collect", { defaultValue: "Collect" })),
+        second: row.openPost ? go(toPost, "go", row.openPost) : undefined };
+      case "event": return { ...base,
+        show: { type: "event", eventId: row.id, place: row.place, going: row.going },
+        toggle: row.rsvpOpen ? { type: "rsvp", eventId: row.id } : undefined,
+        main: go(t("stories.play.goToEvent", { defaultValue: "Go to event" })) };
+      case "scheduledStage": return { ...base,
+        show: { type: "countdown", at: row.at, spaceId: row.id },
+        toggle: { type: "stageReminder", spaceId: row.id },
+        main: go(t("stories.play.openStage", { defaultValue: "Open stage" }), "go", () => { closeStoryViewer(); row.open(); }) };
+      case "scheduledLive": return { ...base,
+        show: { type: "countdown", at: row.at },
+        main: go(toPost) };
+      default: return { ...base, heart: row.tokenId ?? undefined,
+        show: { type: "post", text: row.text, video: row.video },
+        main: go(toPost) };
+    }
+  };
+  const authorOf = (address: string, name: string | null | undefined, avatar: string | null | undefined, username?: string | null): StoryAuthor =>
+    ({ address: address.toLowerCase(), username: username ?? null, displayName: name ?? null, avatarImageUrl: avatar ?? null });
+  const people = new Map<string, { author: StoryAuthor; stories: StoryItem[]; activity: StoryItem[]; base?: ShelfEntry }>();
+  const person = (author: StoryAuthor) => {
+    const key = author.address.toLowerCase();
+    if (!people.has(key)) people.set(key, { author, stories: [], activity: [] });
+    return people.get(key)!;
+  };
+  if (showMe && ownWatchable) Object.assign(person(ownWatchable.author), { stories: ownWatchable.items, base: ownWatchable });
+  for (const entry of storiesEnabled ? others : []) Object.assign(person(entry.author), { stories: entry.items, base: entry });
+  for (const item of eligibleLive) {
+    if (!item.wallet) continue;
+    const author = authorOf(item.wallet, item.displayName || item.username, item.avatar, item.username);
+    person(author).activity.push(activityItem(author, liveKey(item), null, item.cover, livePlay(item)));
+  }
+  for (const room of lobbies) {
+    const author = authorOf(room.hostAddress, room.host.replace(/^@/, ""), room.hostAvatar);
+    person(author).activity.push(activityItem(author, "lobby:" + room.code, null, null, {
+      kind: "lobby", hideIds: ["lobby:" + room.code], title: room.name || null, detail: room.players + "/" + room.max,
+      show: { type: "lobby", game: "Chartopia", players: room.players, max: room.max, cover: CHARTOPIA_COVER },
+      main: { label: t("stories.play.joinGame", { defaultValue: "Join game" }), icon: "game", run: () => { closeStoryViewer(); select(room.code); } },
+    }));
+  }
+  for (const row of more) {
+    const author = authorOf(row.wallet, row.name, row.avatar);
+    person(author).activity.push(activityItem(author, row.kind + ":" + row.id, row.at, row.cover, extraPlay(row)));
+  }
+  const rowOrder = [
+    ...(showMe && me ? [me] : []),
+    ...liveOne.map(item => item.wallet), ...lobbyOne.map(room => room.hostAddress), ...rest.map(item => item.wallet),
+  ].map(address => address.toLowerCase());
+  const playlist = rowOrder.map(address => people.get(address)).filter(Boolean)
+    .map(p => groupFor(p!.author, p!.stories, p!.activity, p!.base)).filter(entry => entry.items.length > 0);
+  const openPlaylist = (address: string | null | undefined, fallback: () => void) => {
+    const index = playlist.findIndex(entry => entry.author.address === (address || "").toLowerCase());
+    if (index < 0) return fallback();
+    openStoryViewer(playlist, index);
+  };
+  const shelfFace = !expanded && upCount > 6 ? { size: BUSY_FACE, radius: BUSY_FACE / 2 } : { size: FACE_SIZE, radius: FACE_RADIUS };
+
+  return (
+    <>
+      <AvatarsOnly.Provider value={!expanded && upCount > 6}>
+      <ShelfScroll single={single} createIndex={createIndex} showCreate={!!((storiesEnabled || holding) && me)} paused={holding || !!menu}>
+        {showMe ? (
+          <MeTile
+            single={single}
+            address={me}
+            pending={pending as PendingMoment | null}
+            avatar={user?.avatarImageUrl ? getAvatarUrl(user.avatarImageUrl, 96) ?? null : avatarOf(own?.author ?? { address: me, username: null, displayName: null, avatarImageUrl: null }, 96)}
+            name={personHandle(own?.author) || personHandle(user) || t("stories.you", { defaultValue: "You" })}
+            entry={ownWatchable}
+            processing={!!own?.items.some((i) => i.status === "processing")}
+            onOpen={() => ownWatchable && openPlaylist(ownWatchable.author.address, () => openEntry(ownWatchable))}
+            onMenu={ownWatchable && !pending ? () => openStoryMenu(ownWatchable) : openBarMenu}
+            onAdd={add}
+          />
+        ) : null}
+        {holding || (storiesEnabled && isLoading) ? [0, 1, 2].map((index) => <LoadingPill key={`loading-${index}`} />) : null}
+        {liveOne.map((item) => (
+          <LiveTile key={liveKey(item)} item={item} single={single} onOpen={() => openPlaylist(item.wallet, () => openLive(item))}
+            onMenu={() => setMenu({ target: { kind: item.kind, ids: [liveKey(item)], creator: item.wallet, open: () => openLive(item) } })} />
+        ))}
+        {lobbyOne.map(room => (
+          <Pill key={room.code} single={single} label={`${room.host}, Chartopia, ${room.players}/${room.max}`}
+            onPress={() => openPlaylist(room.hostAddress, () => select(room.code))} onMenu={() => setMenu({ target: { kind: "activity", ids: ["lobby:" + room.code], creator: room.hostAddress, open: () => select(room.code) } })}>
+            <PillFace kind="lobby">
+              <Avatar uri={room.hostAvatar ? getAvatarUrl(room.hostAvatar, 96) ?? null : null} size={shelfFace.size} radius={shelfFace.radius} name={room.host} />
+            </PillFace>
+            <FaceTag kind="lobby" />
+            <PillText kind="lobby" name={<TileIdentity fallback={room.host} lookup={room.hostAddress} />}
+              line={`${room.players}/${room.max}`} />
+          </Pill>
+        ))}
+        {rest.map(({ entry, row }) => entry ? (
+          <PersonTile key={entry.author.address} entry={entry} single={single} onOpen={() => openPlaylist(entry.author.address, () => openEntry(entry))} onMenu={() => openStoryMenu(entry)} />
+        ) : row && (
+          <Pill key={row.kind + ":" + row.id} label={[row.name, activityLabel(row.kind, t), detailOf(row)].join(", ")} onPress={() => openPlaylist(row.wallet, row.open)}
+            onMenu={() => setMenu({ target: { kind: "activity", ids: [row.kind + ":" + row.id], creator: row.wallet, open: row.open } })}>
+            <PillFace kind={row.kind}>
+              <Avatar uri={row.avatar ? getAvatarUrl(row.avatar, 96) ?? null : null} size={shelfFace.size} radius={shelfFace.radius} name={row.name} />
+            </PillFace>
+            <FaceTag kind={row.kind} />
+            <PillText kind={row.kind} name={<TileIdentity displayName={row.name && row.name.toLowerCase() !== row.wallet.toLowerCase() ? row.name : null} fallback={row.name} lookup={row.wallet} />} line={detailOf(row)} startsAt={countdownOf(row)} />
+          </Pill>
+        ))}
+      </ShelfScroll>
+      </AvatarsOnly.Provider>
+      {details}
+      {menuElement}
+    </>
+  );
+}
+
+// Keep the same live and Moment children when only the Create artwork pauses.
+function ShelfScroll({ single, createIndex, showCreate, paused, children }: React.PropsWithChildren<{
+  single: boolean;
+  createIndex: number;
+  showCreate: boolean;
+  paused: boolean;
+}>) {
+  const thinLine = useStoryFeedLineMode();
+  const busy = React.useContext(AvatarsOnly);
+  const snow = useXmasPageSnow() && !busy;
+  const [createInView, setCreateInView] = useState(true);
+  const pagerRef = usePagerGestureRef();
+  // Keep a swipe in the native scroll view even if the finger drifts below the shelf.
+  const scrollGuard = useMemo(() => pagerRef
+    ? Gesture.Native().shouldCancelWhenOutside(false).blocksExternalGesture(pagerRef)
+    : null, [pagerRef]);
+  // Reserve sideways drags before Android's native scroll view starts moving.
+  const sectionGuard = useHorizontalSectionGuard(Platform.OS === "android" ? scrollGuard : null);
+
+  const shelfScroll = (
+    <ScrollView
+      horizontal
+      nestedScrollEnabled
+      decelerationRate={Platform.OS === "android" ? 0.99 : "normal"}
+      scrollEnabled={!single}
+      onScrollBeginDrag={createIndex >= 0 ? () => setCreateInView(false) : undefined}
+      onScrollEndDrag={createIndex >= 0 ? e => setCreateInView(e.nativeEvent.contentOffset.x < 22) : undefined}
+      onMomentumScrollBegin={createIndex >= 0 ? () => setCreateInView(false) : undefined}
+      onMomentumScrollEnd={createIndex >= 0 ? e => setCreateInView(e.nativeEvent.contentOffset.x < 22) : undefined}
+      directionalLockEnabled
+      bounces={false}
+      overScrollMode="never"
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={[styles.row, single && styles.singleRow, snow && styles.snowRow]}
+      style={[styles.wrap, busy && styles.busyWrap, thinLine && styles.thinLineGap, snow && styles.snowWrap]}
+    >
+      {showCreate ? <CreateTile index={createIndex} paused={paused || (!single && !createInView)} /> : null}
+      {children}
+    </ScrollView>
+  );
+  const shelf = scrollGuard ? <GestureDetector gesture={scrollGuard}>{shelfScroll}</GestureDetector> : shelfScroll;
+  return sectionGuard ? (
+    <GestureDetector gesture={sectionGuard}>
+      <View collapsable={false}>{shelf}</View>
+    </GestureDetector>
+  ) : shelf;
+}
+
+/** Pill colours. Written as hsla so the System Light tone pass leaves them alone. */
+function usePillColors() {
+  const { isLight, skin, accent } = useAppTheme();
+  return useMemo(() => {
+    const acc = skin && accent ? `rgba(${accent[0]},${accent[1]},${accent[2]},0.65)` : null;
+    return isLight
+      ? { ink: "hsla(240,8%,7%,1)", sub: "hsla(240,8%,4%,0.56)", line: "hsla(240,8%,4%,0.08)", fill: "transparent", ring: "hsla(240,8%,7%,0.45)", gap: "hsla(0,0%,100%,1)", wash: "hsla(240,5%,50%,0.2)" }
+      : { ink: "hsla(0,0%,100%,1)", sub: "rgba(255,255,255,0.6)", line: skin ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.09)", fill: skin ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.03)", ring: acc ?? "hsla(0,0%,100%,0.5)", gap: skin ? "rgba(20,16,32,0.9)" : "hsla(240,6%,5%,1)", wash: "rgba(127,127,135,0.25)" };
+  }, [isLight, skin, accent]);
+}
+
+const PILL_H = 52;
+const FACE_SIZE = 36;
+const FACE_RADIUS = FACE_SIZE / 2;
+/** Faces-only row: faces about 20% bigger, in the same row height. */
+const BUSY_FACE = 44;
+/** The face size for the row this tile sits in. */
+function useFace() {
+  const busy = React.useContext(AvatarsOnly);
+  return busy ? { size: BUSY_FACE, radius: BUSY_FACE / 2 } : { size: FACE_SIZE, radius: FACE_RADIUS };
+}
+const FACE_INSET = (PILL_H - FACE_SIZE) / 2;
+const PILL_RADIUS = FACE_RADIUS + FACE_INSET;
+
+function CreateTile({ index, paused }: { index: number; paused: boolean }) {
+  const { ink, line, fill } = usePillColors();
+  return (
+    <StoryCreateTile height={PILL_H} keyStyle={styles.createKey} index={index} paused={paused}>
+      <View style={[styles.createKey, index >= 0 ? { borderColor: "rgba(255,255,255,0.12)" } : { borderColor: line, backgroundColor: fill }]}>
+        <Icon name="Plus" size={18} color={index >= 0 ? "hsla(0,0%,100%,1)" : ink} strokeWidth={2} />
+      </View>
+    </StoryCreateTile>
+  );
+}
+
+function Pill({ label, onPress, onMenu, children }: {
+  label: string;
+  onPress: () => void;
+  onMenu: () => void;
+  single?: boolean;
+  children: React.ReactNode;
+}) {
+  const c = usePillColors();
+  const { t } = useTranslation();
+  const avatarsOnly = React.useContext(AvatarsOnly);
+  const snow = useXmasPageSnow();
+  return (
+    <TouchableOpacity
+      // The fill sits on an inner View: theme button material repaints a filled
+      // pressable with its own corners, and these pills stay fully round.
+      style={avatarsOnly ? styles.avatarButton : styles.pillPress}
+      activeOpacity={0.85}
+      onPress={onPress}
+      onLongPress={onMenu}
+      accessibilityActions={[{ name: "activityOptions", label: t("stories.activity.options", { defaultValue: "Activity options" }) }]}
+      onAccessibilityAction={event => { if (event.nativeEvent.actionName === "activityOptions") onMenu(); }}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+    >
+      {avatarsOnly ? children : <View style={[styles.pill, { borderColor: c.line, backgroundColor: c.fill }]}>{children}</View>}
+      {snow && !avatarsOnly ? <XmasSnowCap radius={PILL_RADIUS} /> : null}
+    </TouchableOpacity>
+  );
+}
+
+/** The face with its ring: none once watched, green for Close Friends. */
+function PillFace({ children, seen, closeFriends, kind }: { children: React.ReactNode; seen?: boolean; closeFriends?: boolean; kind?: ActivityKind }) {
+  const c = usePillColors();
+  const { isLight } = useAppTheme();
+  // One even ring for every kind, in its tag's colour. A pill drops it once watched.
+  const busy = React.useContext(AvatarsOnly);
+  const kindRing = kind ? tagFills[kind][isLight ? 2 : 0] : c.ring;
+  const ring = busy && kind ? kindRing : seen ? "transparent" : closeFriends ? "#22c55e" : kindRing;
+  const face = useFace();
+  return (
+    <View style={[styles.ring, busy && { width: face.size + 8, height: face.size + 8, borderRadius: face.radius + 4, borderWidth: 2 }, { borderColor: ring }, seen && styles.faceSeen]} pointerEvents="none">
+      {children}
+    </View>
+  );
+}
+
+/** Time left until `at`. Ticks each second only in the last minute or two. */
+function useTimeLeft(at?: string) {
+  const [now, setNow] = useState(() => Date.now());
+  const near = !!at && Date.parse(at) - now < 120_000;
+  useEffect(() => {
+    if (!at) return;
+    const id = setInterval(() => setNow(Date.now()), near ? 1000 : 15_000);
+    return () => clearInterval(id);
+  }, [at, near]);
+  return at ? timeLeft(at, now) : "";
+}
+
+/** Scheduled Stages and Lives count down; everything else says its detail. */
+const countdownOf = (row: Extra) => (row.kind.startsWith("scheduled") ? row.at : undefined);
+
+/** Word tag colours: solid is on now or new, soft is later or over. */
+function useTagColors(kind: ActivityKind) {
+  const { isLight } = useAppTheme();
+  const at = isLight ? 2 : 0;
+  return isSoftTag(kind)
+    ? { fill: softFills[kind as keyof typeof softFills][isLight ? 1 : 0], ink: colors[kind][isLight ? 1 : 0] }
+    : { fill: tagFills[kind][at], ink: tagFills[kind][at + 1] };
+}
+/** The kind's fill at 26% over near-black, or 14% over white. */
+const softFills = {
+  scheduledStage: ["hsl(262,50%,18%)", "hsl(263,70%,93%)"], scheduledLive: ["hsl(350,58%,16%)", "hsl(351,68%,93%)"],
+  event: ["hsl(28,63%,18%)", "hsl(24,60%,92%)"], replay: ["hsl(223,4%,25%)", "hsl(220,6%,91%)"],
+};
+
+function PillText({ name, line, kind, busy, startsAt }: { name: React.ReactNode; line?: string; kind: ActivityKind; busy?: boolean; startsAt?: string }) {
+  const c = usePillColors();
+  const { t } = useTranslation();
+  const tag = useTagColors(kind);
+  const avatarsOnly = React.useContext(AvatarsOnly);
+  const left = useTimeLeft(avatarsOnly ? undefined : startsAt);
+  if (avatarsOnly) return null;
+  const detail = left ? t("stories.activity.inTime", { time: left, defaultValue: "in {{time}}" }) : line;
+  return (
+    <View style={styles.text} pointerEvents="none">
+      <View style={styles.nameRow}>
+        {name}
+      </View>
+      <View style={styles.lineRow}>
+        {!busy && (
+          <View style={[styles.tag, { backgroundColor: tag.fill }]}>
+            <Text style={[styles.tagText, { color: tag.ink }]} numberOfLines={1}>{tagWord(kind, t)}</Text>
+          </View>
+        )}
+        {detail ? <Text style={[styles.line, { color: c.sub }]} numberOfLines={1}>{detail}</Text> : null}
+      </View>
+    </View>
+  );
+}
+
+/** Faces only: the same word on the face, scheduled or not. */
+function FaceTag({ kind }: { kind: ActivityKind }) {
+  const c = usePillColors();
+  const { t } = useTranslation();
+  const tag = useTagColors(kind);
+  if (!React.useContext(AvatarsOnly)) return null;
+  return (
+    <View style={styles.faceTagSeat} pointerEvents="none">
+      <View style={[styles.faceTagGap, { backgroundColor: c.gap }]}>
+        <View style={[styles.tag, { backgroundColor: tag.fill }]}>
+          <Text style={[styles.tagText, { color: tag.ink }]} numberOfLines={1}>{tagWord(kind, t)}</Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+function LoadingPill() {
+  const c = usePillColors();
+  return (
+    <View style={[styles.pill, styles.loadingPill, { borderColor: c.line }]}>
+      <View style={[styles.loadingFace, { backgroundColor: c.wash }]} />
+      <View style={styles.loadingBars}>
+        <View style={[styles.loadingBar, { backgroundColor: c.wash }]} />
+        <View style={[styles.loadingBar, styles.loadingBarShort, { backgroundColor: c.wash }]} />
+      </View>
+    </View>
+  );
+}
+
+function MeTile({
+  address,
+  pending,
+  avatar,
+  name,
+  entry,
+  processing,
+  single,
+  onOpen,
+  onAdd,
+  onMenu,
+}: {
+  single: boolean;
+  address: string;
+  pending: PendingMoment | null;
+  avatar: string | null;
+  name: string;
+  entry: ShelfEntry | null;
+  processing: boolean;
+  onOpen: () => void;
+  onAdd: () => void;
+  onMenu: () => void;
+}) {
+  const { t } = useTranslation();
+  const c = usePillColors();
+  const failed = pending?.state === "failed";
+  const avatarsOnly = React.useContext(AvatarsOnly);
+  const face = useFace();
+  const line = failed
+    ? t("stories.tapRetry", { defaultValue: "Tap to retry" })
+    : pending || processing
+      ? t("stories.posting", { defaultValue: "Posting…" })
+      : "";
+  return (
+    <Pill
+      single={single}
+      label={failed ? line : name}
+      onPress={failed ? () => pending?.retry?.() : entry ? onOpen : onAdd}
+      onMenu={onMenu}
+    >
+      <PillFace kind="moment">
+        {failed && !avatarsOnly
+          ? <View style={[styles.retry, { backgroundColor: c.wash }]}><Icon name="RotateCcw" size={16} color={c.ink} /></View>
+          : <Avatar uri={avatar} size={face.size} radius={face.radius} name={name} />}
+      </PillFace>
+      <FaceTag kind="moment" />
+      <PillText kind="moment" busy={!!line} name={<TileIdentity displayName={name} fallback={name} lookup={address} />} line={line || elapsed(entry?.latestAt)} />
+      {pending && !failed && !avatarsOnly ? (
+        <View style={[styles.progressTrack, { backgroundColor: c.wash }]} pointerEvents="none">
+          <View style={[styles.progressFill, { backgroundColor: c.ink, width: `${pending.state === "processing" ? 100 : Math.max(6, Math.round(pending.progress * 100))}%` }]} />
+        </View>
+      ) : null}
+    </Pill>
+  );
+}
+
+function LiveTile({ item, single, onOpen, onMenu }: { item: LiveNowItem; single: boolean; onOpen: () => void; onMenu: () => void }) {
+  const { t } = useTranslation();
+  const face = useFace();
+  const liveLabel = t("stages.live");
+  const line = item.kind === "stage"
+    ? [item.count ? t("stories.play.going", { n: item.count, defaultValue: "{{n}} going" }) : ""]
+    : [
+        item.count ? t("stories.spot.watching", { n: item.count, defaultValue: "{{n}} watching" }) : "",
+        item.views != null ? t("stories.spot.views", { count: item.views, n: formatCount(item.views) }) : "",
+      ];
+  return (
+    <Pill
+      single={single}
+      label={`${item.title}, ${liveLabel}`}
+      onPress={onOpen}
+      onMenu={onMenu}
+    >
+      <PillFace kind={item.kind}>
+        <LiveFace item={item} size={face.size} radius={face.radius} live={false} />
+      </PillFace>
+      <FaceTag kind={item.kind} />
+      <PillText kind={item.kind}
+        name={<TileIdentity displayName={item.displayName} fallback={item.username || item.title} lookup={item.badge == null ? item.wallet : undefined} badge={item.badge} />}
+        line={line.find(Boolean) || undefined}
+      />
+    </Pill>
+  );
+}
+
+/**
+ * One person's badge: the row's own art when it carried one, else looked up by
+ * wallet, so no kind of activity draws a name without its badge.
+ */
+function useTileBadge(lookup?: string, badge?: number) {
+  const account = useBadgeAccount(badge == null ? lookup : undefined);
+  const artwork = badge ?? (account && !account.hideBadgeAndBalance ? getBadgeUrlFor(account) : undefined);
+  return { account, artwork };
+}
+
+function TileIdentity({ displayName, fallback, lookup, badge }: {
+  displayName?: string | null;
+  fallback: string;
+  lookup?: string;
+  badge?: number;
+}) {
+  const { account, artwork } = useTileBadge(lookup, badge);
+  const c = usePillColors();
+  return (
+    <>
+      <Text style={[styles.name, { color: c.ink }]} numberOfLines={1}>
+        {displayName?.trim() || account?.displayName?.trim() || fallback}
+      </Text>
+      {artwork != null && <Image source={artwork} style={styles.identityBadge} contentFit="contain" />}
+    </>
+  );
+}
+
+function PersonTile({ entry, single, onOpen, onMenu }: { entry: ShelfEntry; single: boolean; onOpen: () => void; onMenu: () => void }) {
+  const name = personHandle(entry.author) || nameOf(entry.author);
+  const face = useFace();
+  return (
+    <Pill single={single} label={name} onPress={onOpen} onMenu={onMenu}>
+      <PillFace kind="moment" seen={entry.seen} closeFriends={!!entry.closeFriends && !entry.own}>
+        <Avatar uri={avatarOf(entry.author, 96)} size={face.size} radius={face.radius} name={name} />
+      </PillFace>
+      <FaceTag kind="moment" />
+      <PillText kind="moment" line={elapsed(entry.latestAt)} name={<TileIdentity displayName={name} fallback={name} lookup={entry.author.address} />} />
+    </Pill>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { marginTop: 6, marginBottom: 8, flexGrow: 0 },
+  thinLineGap: { marginBottom: 0 },
+  createKey: { width: PILL_H, height: PILL_H, borderRadius: PILL_RADIUS, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  row: { flexGrow: 1, gap: 6, paddingVertical: 2, alignItems: "center" },
+  // The row scrolls sideways, so it clips: leave the snow on the pills its room,
+  // clear of the lights under the tabs.
+  snowWrap: { marginTop: 4 },
+  snowRow: { paddingTop: 10 },
+  singleRow: { width: "100%" },
+  avatarButton: { width: 52, height: PILL_H, alignItems: "center", justifyContent: "center" },
+  // Bigger faces fill the row, so the space above and below is set evenly here.
+  busyWrap: { marginTop: 9, marginBottom: 9 },
+  pillPress: { flexGrow: 0, width: 176, height: PILL_H, borderRadius: PILL_RADIUS },
+  pill: {
+    flexGrow: 0,
+    width: 176,
+    minWidth: 0,
+    height: PILL_H,
+    borderRadius: PILL_RADIUS,
+    borderWidth: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: FACE_INSET - 3.5 - 1,
+    overflow: "hidden",
+  },
+  ring: { width: FACE_SIZE + 7, height: FACE_SIZE + 7, borderRadius: FACE_RADIUS + 3.5, borderWidth: 1.5, padding: 2, alignItems: "center", justifyContent: "center" },
+  faceSeen: { opacity: 0.8 },
+  text: { flex: 1, minWidth: 0, gap: 3 },
+  lineRow: { flexDirection: "row", alignItems: "center", gap: 5, minWidth: 0 },
+  tag: { flexShrink: 0, height: 15, paddingHorizontal: 5, borderRadius: 7.5, justifyContent: "center" },
+  tagText: { fontSize: 10, lineHeight: 13, fontWeight: "800", includeFontPadding: false },
+  // Inside the row's height, so the scroll view never clips it.
+  faceTagSeat: { position: "absolute", left: -6, right: -6, bottom: -2, alignItems: "center" },
+  faceTagGap: { padding: 2, borderRadius: 9.5 },
+  nameRow: { flexDirection: "row", alignItems: "center", gap: 5, minWidth: 0 },
+  name: { flexShrink: 1, fontSize: 13.5, fontWeight: "700" },
+  line: { flexShrink: 1, fontSize: 11.5, fontWeight: "500" },
+  identityBadge: { width: 14, height: 14, transform: [{ translateY: -0.5 }] },
+  loadingPill: { flexGrow: 0 },
+  loadingFace: { width: FACE_SIZE, height: FACE_SIZE, borderRadius: FACE_RADIUS, marginLeft: 2 },
+  loadingBars: { gap: 6 },
+  loadingBar: { width: 64, height: 8, borderRadius: 4 },
+  loadingBarShort: { width: 44 },
+  progressTrack: { position: "absolute", left: 8, right: 8, bottom: 4, height: 2, borderRadius: 2, overflow: "hidden" },
+  progressFill: { height: 2 },
+  retry: { width: FACE_SIZE, height: FACE_SIZE, borderRadius: FACE_RADIUS, alignItems: "center", justifyContent: "center" },
+});
+
+export default React.memo(StoryShelf);
