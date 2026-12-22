@@ -57,8 +57,11 @@ export function useDeleteFractions() {
   const wallet = useFractionWallet();
   const { provider, account, chainId } = useWeb3Provider();
 
-  /** Throws unless the wallet that signs holds all of them and owes none to a buyer. */
-  const check = async (post: WholePost) => {
+  /**
+   * How many this wallet can delete. Throws unless it is the one that signs, owes
+   * none to a buyer, and holds all of them (any at all when `part` is fine).
+   */
+  const check = async (post: WholePost, part = false): Promise<number> => {
     if (!wallet || !provider || account?.toLowerCase() !== wallet) throw new DeleteFractionsError("wallet");
     if ((Number(chainId) || 8453) !== post.chainId) throw new DeleteFractionsError("chain", post.chainId);
     const [balance, owed] = await Promise.all([
@@ -73,13 +76,14 @@ export function useDeleteFractions() {
         .limit(1),
     ]);
     if (balance === null || owed.error) throw new DeleteFractionsError("unread");
-    if (balance < TOTAL_FRACTIONS) throw new DeleteFractionsError("not-all");
+    if (balance < (part ? 1 : TOTAL_FRACTIONS)) throw new DeleteFractionsError("not-all");
     if (owed.data?.length) throw new DeleteFractionsError("owed");
+    return part ? balance : TOTAL_FRACTIONS;
   };
 
-  /** Take the listings down, then burn every fraction. Resolves once it is on-chain. */
-  const remove = async (post: WholePost) => {
-    await check(post);
+  /** Take the listings down, then burn every fraction (with `part`, every one held here). Resolves once it is on-chain. */
+  const remove = async (post: WholePost, part = false) => {
+    const amount = await check(post, part);
     const query = supabase
       .from("fraction_listings")
       .update({ status: "cancelled" })
@@ -93,7 +97,7 @@ export function useDeleteFractions() {
     await burnNft(
       { provider, account: wallet, chainId: post.chainId },
       { chainId: post.chainId, contract, tokenId: post.tokenId, standard: "erc1155" },
-      BigInt(TOTAL_FRACTIONS),
+      BigInt(amount),
     );
     queryClient.setQueriesData<PortfolioPosition[]>({ queryKey: ["fraction-portfolio", wallet] }, (old) =>
       old?.filter((p) => p.tokenId !== post.tokenId || p.chainId !== post.chainId));
