@@ -26,3 +26,25 @@ export function onProfileCoverEnd(listener: () => void) {
   listeners.add(listener);
   return () => { listeners.delete(listener); };
 }
+
+/**
+ * Android: a viewer opened from a profile is about to go. Told before the
+ * navigator pops it, so the profile comes back in the same render as the pop
+ * and the page under both never shows.
+ */
+const leaving = new Set<(routeKey: string) => void>();
+
+export function notifyViewerLeaving(routeKey: string) {
+  leaving.forEach((listener) => listener(routeKey));
+}
+
+export function onViewerLeaving(listener: (routeKey: string) => void) {
+  leaving.add(listener);
+  return () => { leaving.delete(listener); };
+}
+
+/** Viewers opened from a profile slide away downwards, which the profile's return follows. */
+const fromProfile = new Set<string>();
+export const isViewerFromProfile = (routeKey: string) => fromProfile.has(routeKey);
+export const noteViewerFromProfile = (routeKey: string) => { fromProfile.add(routeKey); };
+export const forgetViewerFromProfile = (routeKey: string) => { fromProfile.delete(routeKey); };

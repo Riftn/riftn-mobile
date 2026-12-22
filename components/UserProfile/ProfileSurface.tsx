@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Modal, Platform, StyleSheet } from "react-native";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Modal, Platform, StyleSheet, useWindowDimensions } from "react-native";
 import { useBackPress } from "../../hooks/useBackPress";
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,6 +8,15 @@ import { useEdgeToEdgeMedia } from "../../libs/edgeToEdgeMedia";
 /** Keep profile motion short enough to follow the tap and the back gesture. */
 export const PROFILE_OPEN_MS = 220;
 export const PROFILE_CLOSE_MS = 120;
+/** Uncovering a viewer that is already in place under the profile. */
+export const PROFILE_WIPE_AWAY_MS = 240;
+/**
+ * Covering a viewer that slides off underneath. That slide is Android's own
+ * 400ms with a slow start; this one starts fast and is always ahead of it, so
+ * the page under both never shows.
+ */
+export const PROFILE_WIPE_BACK_MS = 300;
+const WIPE_HEAD_START = 0.08;
 
 /**
  * Opening grows a little into place and is fully solid well before it stops.
@@ -25,10 +34,16 @@ function useProfileMotion() {
 }
 
 /** Keep Android media in the activity window, where AppState can track focus. */
-export default function ProfileSurface({ visible, held, keepMounted, onClose, onOpenComplete, onCloseComplete, onWindowShown, onNeverShown, children }: {
+export default function ProfileSurface({ visible, held, wipe, keepMounted, onClose, onOpenComplete, onCloseComplete, onWindowShown, onNeverShown, children }: {
   visible: boolean;
   /** Android: closed, but solid until what was opened from it is in place under it. */
   held?: boolean;
+  /**
+   * Android: a full-screen viewer comes or goes under it. The profile is
+   * uncovered from the bottom up, and covers again from the top down as the
+   * viewer slides away. Fading showed both pages through each other.
+   */
+  wipe?: boolean;
   /** Android: stay built while hidden, so the same profile can come straight back. */
   keepMounted?: boolean;
   onClose: () => void;
@@ -45,7 +60,7 @@ export default function ProfileSurface({ visible, held, keepMounted, onClose, on
   if (Platform.OS !== "android") {
     return <IosProfileSurface visible={visible} onClose={onClose} onOpenComplete={onOpenComplete} onCloseComplete={onCloseComplete} onWindowShown={onWindowShown} onNeverShown={onNeverShown}>{children}</IosProfileSurface>;
   }
-  return <AndroidProfileSurface visible={visible} held={held} keepMounted={keepMounted} onClose={onClose} onOpenComplete={onOpenComplete} onCloseComplete={onCloseComplete}>{children}</AndroidProfileSurface>;
+  return <AndroidProfileSurface visible={visible} held={held} wipe={wipe} keepMounted={keepMounted} onClose={onClose} onOpenComplete={onOpenComplete} onCloseComplete={onCloseComplete}>{children}</AndroidProfileSurface>;
 }
 
 /**
@@ -167,9 +182,10 @@ function reportWindowNotShown(attempt: number) {
  * Expand from the centre on the UI thread, keeping the source page behind it.
  * The full-height slide made an ordinary profile feel like a modal sheet.
  */
-function AndroidProfileSurface({ visible, held = false, keepMounted, onClose, onOpenComplete, onCloseComplete, children }: {
+function AndroidProfileSurface({ visible, held = false, wipe = false, keepMounted, onClose, onOpenComplete, onCloseComplete, children }: {
   visible: boolean;
   held?: boolean;
+  wipe?: boolean;
   keepMounted?: boolean;
   onClose: () => void;
   onOpenComplete?: () => void;
@@ -182,10 +198,28 @@ function AndroidProfileSurface({ visible, held = false, keepMounted, onClose, on
   const fromTop = useEdgeToEdgeMedia();
   const [mounted, setMounted] = useState(visible);
   const { progress, grow, style: motion } = useProfileMotion();
+  // How much of the profile shows, from the top down.
+  const shown = useSharedValue(1);
+  const travel = useWindowDimensions().height + insets.top + insets.bottom;
+  const wipeRef = useRef(wipe);
+  wipeRef.current = wipe;
+  const frame = useAnimatedStyle(() => ({ transform: [{ translateY: (shown.value - 1) * travel }] }), [travel]);
+  const still = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - shown.value) * travel }] }), [travel]);
 
-  useEffect(() => {
+  // Before paint: the return belongs in the same frame as the viewer's exit.
+  useLayoutEffect(() => {
     if (visible) {
       setMounted(true);
+      if (wipeRef.current) {
+        progress.value = 1;
+        grow.value = 1;
+        shown.value = WIPE_HEAD_START;
+        shown.value = withTiming(1, { duration: PROFILE_WIPE_BACK_MS, easing: Easing.out(Easing.quad) }, (finished) => {
+          if (finished && onOpenComplete) runOnJS(onOpenComplete)();
+        });
+        return;
+      }
+      shown.value = 1;
       // A close cut short leaves the page in place: it only fades back.
       if (progress.value === 0) grow.value = 0;
       grow.value = withTiming(1, { duration: PROFILE_OPEN_MS, easing: Easing.out(Easing.cubic) });
@@ -195,12 +229,21 @@ function AndroidProfileSurface({ visible, held = false, keepMounted, onClose, on
       return;
     }
     if (held) return;
+    if (wipeRef.current) {
+      shown.value = withTiming(0, { duration: PROFILE_WIPE_AWAY_MS, easing: Easing.out(Easing.cubic) }, (finished) => {
+        if (!finished) return;
+        progress.value = 0;
+        runOnJS(setMounted)(false);
+        if (onCloseComplete) runOnJS(onCloseComplete)();
+      });
+      return;
+    }
     progress.value = withTiming(0, { duration: PROFILE_CLOSE_MS, easing: Easing.in(Easing.quad) }, (finished) => {
       if (!finished) return;
       runOnJS(setMounted)(false);
       if (onCloseComplete) runOnJS(onCloseComplete)();
     });
-  }, [visible, held, progress, grow, onOpenComplete, onCloseComplete]);
+  }, [visible, held, progress, grow, shown, onOpenComplete, onCloseComplete]);
 
   useBackPress(onClose, visible);
 
@@ -214,8 +257,13 @@ function AndroidProfileSurface({ visible, held = false, keepMounted, onClose, on
       style={[StyleSheet.absoluteFill, {
         top: fromTop ? 0 : -insets.top, bottom: -insets.bottom,
         left: -insets.left, right: -insets.right,
-      }, motion]}>
-      {children}
+        overflow: "hidden",
+      }, frame]}>
+      <Animated.View style={[StyleSheet.absoluteFill, still]}>
+        <Animated.View style={[StyleSheet.absoluteFill, motion]}>
+          {children}
+        </Animated.View>
+      </Animated.View>
     </Animated.View>
   );
 }
