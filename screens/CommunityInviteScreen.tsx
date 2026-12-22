@@ -19,6 +19,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { Image } from "expo-image";
+import EntityCover from "../components/covers/EntityCover";
 import { storageImageSource } from "../libs/cdnImage";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -203,7 +204,7 @@ const CommunityInviteScreen: React.FC = () => {
           {preview.banner_url ? (
             <Image source={storageImageSource(preview.banner_url, windowWidth)} style={styles.banner} contentFit="cover" />
           ) : (
-            <View style={[styles.banner, styles.bannerPlaceholder]} />
+            <EntityCover kind="community" source={{ id: code, title: preview.name }} variant="scene" />
           )}
           <View style={styles.avatarOverlay}>
             <View style={styles.avatarBox}>
@@ -260,7 +261,6 @@ const CommunityInviteScreen: React.FC = () => {
 const styles = StyleSheet.create({
   bannerWrap: { height: 140, position: "relative" },
   banner: { width: "100%", height: "100%" },
-  bannerPlaceholder: { backgroundColor: "#1a1d21" },
   avatarOverlay: { position: "absolute", left: 16, bottom: -32 },
   avatarBox: {
     width: 72,

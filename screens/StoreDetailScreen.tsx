@@ -4,6 +4,7 @@
  * Native port of the web StoreDetailPage (/app/stores/:storeId): a store's
  * banner, identity and its active listings.
  */
+import EntityCover from "../components/covers/EntityCover";
 import { appLocale } from "../libs/date.util";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -45,12 +46,15 @@ import { useStoreById, useStoreListings, type StoreListing } from "../hooks/useS
 const GRID_GAP = 10;
 const H_PADDING = 16;
 
-function StoreBanner({ uri, width }: { uri: string; width: number }) {
+function StoreBanner({ store, width }: { store: { id: string; name?: string | null; banner_url?: string | null }; width: number }) {
   const [failedUri, setFailedUri] = useState<string | null>(null);
+  const uri = store.banner_url;
   return (
     <View style={styles.banner}>
-      {failedUri !== uri && (
+      {uri && failedUri !== uri ? (
         <Image source={storageImageSource(uri, width)} style={StyleSheet.absoluteFill} contentFit="cover" onError={() => setFailedUri(uri)} />
+      ) : (
+        <EntityCover kind="store" source={{ id: store.id, title: store.name }} variant="scene" />
       )}
     </View>
   );
@@ -146,9 +150,7 @@ export default function StoreDetailScreen() {
     // The page's gutter is cancelled so the section runs as wide as the kit
     // draws it (full width on System and minimal, an 8pt card elsewhere).
     <PageSection flush style={[styles.headerSection, { marginHorizontal: flat ? -H_PADDING : 8 - H_PADDING }]}>
-      {!!store?.banner_url && (
-        <StoreBanner uri={store.banner_url} width={screenW} />
-      )}
+      {!!store && <StoreBanner store={store} width={screenW} />}
       <View style={styles.identity}>
         <Avatar
           uri={getAvatarUrl(store?.avatar_url, 54)}

@@ -1,3 +1,4 @@
+import EntityCover from '../covers/EntityCover';
 import SkeletonBlock from '../Feed/SkeletonBlock';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
@@ -91,7 +92,7 @@ interface RowCardProps {
   /** Icon shown when there is no image. */
   fallbackIcon: IconName;
   bannerUri?: string | null;
-  /** Drawn in the banner's place when there is no `bannerUri` (a stage's or event's generated poster). */
+  /** Drawn in the banner's place when there is no `bannerUri` (the generated poster). */
   bannerFallback?: React.ReactNode;
   dimmed?: boolean;
   /**
@@ -158,7 +159,7 @@ const RowCard: React.FC<RowCardProps> = ({
       <View style={[styles.row, isMinimal && styles.minimalRow]}>
         {/* With the banner showing the artwork in full, repeating it as a 48px
             square is noise — the thumb only earns its place bannerless. */}
-        {!bannerUri && !bannerFallback && (
+        {!bannerUri && (!bannerFallback || !!imageUri) && (
           <View style={[styles.thumbWrap, isMinimal && styles.minimalThumbWrap]}>
             {imageUri ? (
               <Image source={storageImageSource(imageUri, 48)} style={styles.thumb} contentFit="cover" />
@@ -274,6 +275,7 @@ const CommunityCardEmbed: React.FC<{ slug: string; onOpen: () => void; fallback:
       meta={t("linkCard.members", { compact: formatCompactNumber(data.member_count ?? 0) })}
       imageUri={data.avatar_url}
       bannerUri={data.banner_url}
+      bannerFallback={<View style={styles.drawnCover}><EntityCover kind="community" tag={t('upload.community')} source={{ id: data.id, title: data.name }} /></View>}
       fallbackIcon="Users"
       cta={t('wallet.view')}
       onPress={onOpen}
@@ -331,6 +333,7 @@ const InviteCardEmbed: React.FC<{ code: string; onOpen: () => void; fallback: Re
         .join(' · ')}
       imageUri={data.avatar_url}
       bannerUri={data.banner_url}
+      bannerFallback={<View style={styles.drawnCover}><EntityCover kind="community" tag={t('upload.community')} source={{ id: code, title: data.name }} /></View>}
       fallbackIcon="Ticket"
       cta={t('communities.join')}
       onPress={onOpen}
@@ -356,6 +359,7 @@ const StoreCardEmbed: React.FC<{ storeId: string; onOpen: () => void; fallback: 
       subtitle={data.description || undefined}
       imageUri={data.avatar_url}
       bannerUri={data.banner_url}
+      bannerFallback={<View style={styles.drawnCover}><EntityCover kind="store" tag={t('stores.store')} source={{ id: data.id, title: data.name }} /></View>}
       fallbackIcon="Store"
       onPress={onOpen}
     />
@@ -434,7 +438,7 @@ const EventCardEmbed: React.FC<{ eventNumber: string; onOpen: () => void; fallba
         .join(' · ')}
       imageUri={data.cover_image_url}
       bannerUri={data.cover_image_url}
-      bannerFallback={<View style={styles.eventCover}><GeneratedEventCover event={data} /></View>}
+      bannerFallback={<View style={styles.drawnCover}><GeneratedEventCover event={data} /></View>}
       fallbackIcon="Calendar"
       onPress={onOpen}
     />
@@ -623,6 +627,7 @@ const BountyCardEmbed: React.FC<{ jobKey: string; onOpen: () => void; fallback: 
           : undefined
       }
       bannerUri={job.cover_image_url}
+      bannerFallback={<View style={styles.drawnCover}><EntityCover kind="bounty" tag={t('work.bounty')} source={{ id: job.id, title: job.title, type: job.job_type, kicker: `${budget.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${job.currency}` }} /></View>}
       fallbackIcon="Briefcase"
       dimmed={isClosed}
       onPress={onOpen}
@@ -1299,7 +1304,7 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   banner: { width: '100%', aspectRatio: 16 / 9, backgroundColor: '#000' },
-  eventCover: { width: '100%', aspectRatio: 16 / 9 },
+  drawnCover: { width: '100%', aspectRatio: 16 / 9 },
   thumbWrap: {
     width: 48,
     height: 48,

@@ -10,6 +10,7 @@
  * this app runs ExoPlayer out of memory.
  */
 
+import EntityCover from '../covers/EntityCover';
 import { usePlaybackWait } from '../../hooks/usePlaybackWait';
 import React, { memo, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useFeedPlaybackAllowed, useCallInProgress, visualActivity } from "../../libs/visualActivity";
@@ -21,7 +22,6 @@ import { VideoView } from "expo-video";
 import { NavigationContext } from "@react-navigation/native";
 import LiveBufferRing from "../LiveViewer/LiveBufferRing";
 import SmartImage from "./SmartImage";
-import Icon from "../ui/Icon";
 import { MediaControlIcon as BareIcon } from "./MediaControlGlyph";
 import { sharedLivePlayerHolders, useSharedLivePlayer } from "../../libs/sharedLivePlayer";
 import { pendingLiveSource } from "../../libs/live-source";
@@ -50,8 +50,10 @@ interface Props {
   thumbnail?: string;
   /** True only on the card the feed is autoplaying, and only while visible. */
   active: boolean;
-  /** Shown on the placeholder when there is no poster — the stream's title. */
+  /** The stream's title, on the banner drawn when there is no poster. */
   label?: string;
+  /** Which stream the drawn banner belongs to, when `streamId` is not set (a replay). */
+  coverId?: string;
   /** Opens the live viewer. A tap on the picture is a tap on the post. */
   onPress?: () => void;
 }
@@ -242,7 +244,7 @@ function useScreenFocused(): boolean {
   return focused;
 }
 
-function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, streamId, streamStatus, isOwner, paused, onViewerCount, onStreamAspect, replay, measureCover, onEnded }: Props) {
+function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, streamId, streamStatus, isOwner, paused, onViewerCount, onStreamAspect, replay, measureCover, onEnded, coverId }: Props) {
   const { t } = useTranslation();
   const poster = usablePoster(thumbnail);
   // A viewability tick can hand this slot to a card passing through a fling.
@@ -277,17 +279,8 @@ function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, stre
         />
       ) : (
         // The self-hosted ingest renders no thumbnail, so this is the common
-        // case, not the rare one. With the player no longer mounted on every
-        // card there has to be something behind it, or an inactive live card
-        // is a blank grey slab — which is how "broken image" gets reported.
-        <View style={[StyleSheet.absoluteFill, styles.placeholder]}>
-          <Icon name="Radio" size={32} color="#6F7174" />
-          {!!label && (
-            <Text numberOfLines={2} style={styles.label}>
-              {label}
-            </Text>
-          )}
-        </View>
+        // case, not the rare one: the live gets its own drawn banner.
+        <EntityCover kind="live" source={{ id: coverId || streamId, title: label }} />
       )}
       {/* Only the autoplaying card holds a player. Pausing was not enough: a
           paused ExoPlayer is still allocated, still holds its buffers, and a
@@ -313,18 +306,6 @@ const styles = StyleSheet.create({
   // Same corner and size as the video preview's speaker (FeedVideoPlayer).
   previewMute: { position: 'absolute', top: 6, right: 6, width: 40, height: 40, alignItems: 'center', justifyContent: 'center', zIndex: 20 },
   feedbackText: { color: '#FFFFFF', backgroundColor: 'rgba(0,0,0,0.75)', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10, fontSize: 14 },
-  placeholder: {
-    backgroundColor: "#18181B",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 24,
-  },
-  label: {
-    color: "#8B8D90",
-    fontSize: 12,
-    marginTop: 8,
-    textAlign: "center",
-  },
 });
 
 export default memo(LiveFeedPreviewComponent);
