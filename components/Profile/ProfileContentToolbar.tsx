@@ -75,6 +75,8 @@ interface ProfileContentToolbarProps {
   hasCustomOrder?: boolean;
   /** Own profile: opens the sheet where the creator arranges their posts. */
   onArrange?: () => void;
+  /** Own profile: opens the sheet where the creator ticks posts to delete. */
+  onSelect?: () => void;
 }
 
 const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
@@ -89,6 +91,7 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
   showViewToggle,
   hasCustomOrder = false,
   onArrange,
+  onSelect,
 }) => {
   const { t: _copy } = _useCopy();
   // Translated through `t(key, fallback)` rather than new locale entries: the
@@ -297,6 +300,16 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
             >
               <Text className="text-white/80 text-base">{t("profile.arrangeButton", "Arrange posts")}</Text>
               <Icon name="ArrowUpDown" size={18} color={ink} />
+            </Pressable>
+          )}
+          {onSelect && (
+            <Pressable
+              onPress={() => { setIsSortOpen(false); onSelect(); }}
+              accessibilityRole="button"
+              className="flex-row items-center justify-between rounded-2xl px-4 h-12"
+            >
+              <Text className="text-white/80 text-base">{t("profile.select.button", "Select posts")}</Text>
+              <Icon name="CircleCheck" size={18} color={ink} />
             </Pressable>
           )}
         </View>

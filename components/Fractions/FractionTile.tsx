@@ -62,6 +62,8 @@ interface Props {
   onMore?: () => void;
   /** Set while tiles are being picked: a tick when true, an empty ring when false. */
   selected?: boolean;
+  /** The post was deleted: a grey picture. */
+  gone?: boolean;
   children?: React.ReactNode;
   footer?: React.ReactNode;
 }
@@ -132,6 +134,7 @@ const FractionTile: React.FC<Props> = ({
   onLongPress,
   onMore,
   selected,
+  gone,
   children,
   footer,
 }) => {
@@ -159,7 +162,7 @@ const FractionTile: React.FC<Props> = ({
           {src ? (
             <Image
               source={{ uri: src }}
-              style={StyleSheet.absoluteFill}
+              style={[StyleSheet.absoluteFill, gone && styles.gone]}
               contentFit="cover"
               transition={150}
               onError={() => setFailed(src)}
@@ -256,6 +259,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   tickOn: { backgroundColor: "hsla(0, 0%, 100%, 1)" },
+  gone: { opacity: 0.4 },
   bodyMore: { paddingEnd: 38 },
   moreRow: { height: 0, zIndex: 1 },
   more: { position: "absolute", end: 0, bottom: 4, width: 40, height: 40, alignItems: "center", justifyContent: "center" },

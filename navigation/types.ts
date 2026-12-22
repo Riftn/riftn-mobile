@@ -332,6 +332,8 @@ export type AppStackParamList = {
   /** `space` paints the page at once; the row is still re-read by `spaceId`. */
   [ScreenNames.StageRecording]: { spaceId: string; startSeconds?: number; space?: AudioSpace };
   [ScreenNames.Careers]: undefined;
+  [ScreenNames.CompanyCareers]: { slug: string };
+  [ScreenNames.PostJob]: undefined;
   [ScreenNames.Raffle]: undefined;
   /** With no `filmId` the search hub; with one, that title (`filmType` is `film` or `series`). */
   [ScreenNames.Cinema]: { filmType?: string; filmId?: string } | undefined;

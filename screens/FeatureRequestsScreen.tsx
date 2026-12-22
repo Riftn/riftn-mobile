@@ -61,7 +61,7 @@ import { mixWhileSilent } from "../libs/videoAudioMixing";
 import * as ImagePicker from "expo-image-picker";
 import { captureVideoCover } from "../libs/videoCover";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getAccountSummaries } from "../services/user.service";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import Icon from "../components/ui/Icon";
@@ -111,6 +111,7 @@ import {
   useFeatureRequest,
   useShippedFeatures,
   useInProgressFeatures,
+  useOptionFeatures,
   useNotFeasibleFeatures,
   useFeatureCounts,
   useUserVotes,
@@ -151,7 +152,8 @@ import { personHandle, someone } from "../libs/person-name";
 const TITLE_MAX = 100;
 const DEVICE_MAX = 300;
 
-type PageTab = "requests" | "shipping" | "shipped";
+const NO_ROWS: FeatureRequest[] = [];
+type PageTab = "requests" | "options" | "shipping" | "shipped";
 
 /**
  * The last chip on the Requests tab, after "Other": requests the board owners
@@ -340,7 +342,9 @@ const FeatureCard: React.FC<{
   /** The comment a notification pointed at — ringed in the thread. */
   highlightCommentId?: string | null;
   onHighlightMeasured?: (windowY: number, height: number) => void;
-}> = ({ feature, authorDisplayName, myVote, onVote, isAuthed, defaultCommentsOpen = false, highlightCommentId, onHighlightMeasured }) => {
+  /** On Options anyone may answer, so every card gets the button. */
+  offerPick?: boolean;
+}> = ({ feature, authorDisplayName, myVote, onVote, isAuthed, defaultCommentsOpen = false, highlightCommentId, onHighlightMeasured, offerPick = false }) => {
   const { t } = useTranslation();
   const { isSaved, toggle: toggleSaved } = useSavedFeatureRequests();
   const saved = isSaved(feature.id);
@@ -355,6 +359,9 @@ const FeatureCard: React.FC<{
 
   const myWallet: string = (user?.walletAddress || user?.address || "").toLowerCase();
   const isAuthor = !!myWallet && myWallet === feature.author_wallet_address.toLowerCase();
+  // Choices from @assistant nobody has answered yet: the poster gets a nudge.
+  const { data: optionRows } = useOptionFeatures();
+  const awaitingPick = (offerPick || isAuthor) && !!optionRows?.some((row) => row.id === feature.id);
   // The board's owners can move anyone's request to Queued or Shipped.
   const canSetStatus = isFeatureStatusEditor(myWallet);
   const { data: deviceInfoIds } = useFeatureDeviceInfoIds();
@@ -747,6 +754,8 @@ const FeatureCard: React.FC<{
             earlyAccessUntil={feature.early_access_until}
             isPoster={isAuthor}
             shippedModel={feature.shipped_model}
+            awaitingPick={awaitingPick}
+            onPick={() => setShowComments(true)}
             categoryChip={
               <View style={styles.catBadge}>
                 <Text style={styles.catBadgeText}>{categoryLabel(t, feature.category)}</Text>
@@ -1106,10 +1115,13 @@ function FeatureRequestsBoard() {
   // A real category for the queries: the Not feasible chip filters by status.
   const listCategory: FeatureCategory | "all" = category === NOT_FEASIBLE ? "all" : category;
   // Not feasible only lives on the Requests tab; leaving it falls back to All.
+  const queryClient = useQueryClient();
   const changeTab = useCallback((next: PageTab) => {
     setTab(next);
+    // Requests answered since the last look leave the Options list now.
+    if (next === "options") void queryClient.refetchQueries({ queryKey: ["feature-requests-options"], stale: true });
     if (next !== "requests") setCategory((current) => (current === NOT_FEASIBLE ? "all" : current));
-  }, []);
+  }, [queryClient]);
   const [search, setSearch] = useSurfaceDraft("screens/FeatureRequestsScreen.tsx:search", "");
   const searchField = useSearchFieldMaterial();
   const searchLabel = t("common.search", "Search");
@@ -1165,6 +1177,7 @@ function FeatureRequestsBoard() {
 
   const shipped = useShippedFeatures(authorWallet);
   const inProgress = useInProgressFeatures(authorWallet);
+  const options = useOptionFeatures();
   const notFeasible = useNotFeasibleFeatures(authorWallet);
   const { data: counts } = useFeatureCounts(authorWallet);
   const { data: votes } = useUserVotes();
@@ -1241,15 +1254,23 @@ function FeatureRequestsBoard() {
     return groups;
   }, [privateData, authorWallet]);
   const section = showNotFeasible ? "declined" : tab;
-  const privateRows = privateByStatus[section];
-  const showLinked = !savedOnly && !!focusedRequest && (!linkedSection || linkedSection === section);
+  const privateRows = section === "options" ? NO_ROWS : privateByStatus[section];
+  // Options repeats rows that live on Prompts or Queued, so nothing is pinned there.
+  const showLinked = !savedOnly && section !== "options" && !!focusedRequest && (!linkedSection || linkedSection === section);
   const privateRequests = useMemo(
     // Saved rows already include the private ones that were saved.
     () => savedOnly ? [] : sortRows(privateRows.filter(row => row.id !== focusedRequest?.id && matchesFilters(row))),
     [savedOnly, privateRows, focusedRequest?.id, matchesFilters, sortRows],
   );
+  const optionRows = useMemo(
+    () => (options.data ?? []).filter((row) => !authorWallet || row.author_wallet_address.toLowerCase() === authorWallet.toLowerCase()),
+    [options.data, authorWallet],
+  );
   const rawItems = useMemo(
     () =>
+      section === "options"
+        ? sortRows(optionRows.filter(row => (!savedOnly || savedIds.includes(row.id)) && matchesFilters(row)))
+        :
       savedOnly
         // Unsaving a card takes it off this list straight away.
         ? sortRows((savedRows.data ?? []).filter(row => savedIds.includes(row.id) && promptSection(row.status) === section && matchesFilters(row)))
@@ -1260,7 +1281,7 @@ function FeatureRequestsBoard() {
           : tab === "shipping"
             ? sortRows((inProgress.data ?? []).filter(matchesFilters))
             : requestItems,
-    [savedOnly, savedRows.data, savedIds, section, showNotFeasible, notFeasible.data, tab, shipped.data, inProgress.data, requestItems, matchesFilters, sortRows],
+    [savedOnly, savedRows.data, savedIds, section, optionRows, showNotFeasible, notFeasible.data, tab, shipped.data, inProgress.data, requestItems, matchesFilters, sortRows],
   );
   const items = useMemo(
     () => (showLinked && focusedRequest ? rawItems.filter((f) => f.id !== focusedRequest.id) : rawItems),
@@ -1294,6 +1315,7 @@ function FeatureRequestsBoard() {
     : (rows?.length ?? 0) + privateRows.length;
   const shippedCount = tabCount(shipped.data, privateByStatus.shipped);
   const inProgressCount = tabCount(inProgress.data, privateByStatus.shipping);
+  const optionsCount = tabCount(options.data && optionRows, NO_ROWS);
   const notFeasibleCount = (notFeasible.data?.length ?? 0) + privateByStatus.declined.length;
 
   const handleVote = useCallback(
@@ -1319,16 +1341,17 @@ function FeatureRequestsBoard() {
         myVote={votes?.[item.id]}
         onVote={(v) => handleVote(item, v)}
         isAuthed={isAuthed}
+        offerPick={tab === "options"}
       />
     ),
-    [votes, handleVote, isAuthed, authorDisplayNames],
+    [votes, handleVote, isAuthed, authorDisplayNames, tab],
   );
 
   const keyExtractor = useCallback((f: FeatureRequest) => f.id, []);
 
   const { loading, refreshing, onRefresh, showListError, paged } = featureRequestList(
     section, savedOnly,
-    { requests, shipping: inProgress, shipped, declined: notFeasible, saved: savedRows },
+    { requests, options, shipping: inProgress, shipped, declined: notFeasible, saved: savedRows },
     { loadState, retryLoad }, wallet ? refreshPrivate : undefined,
   );
 
@@ -1378,6 +1401,7 @@ function FeatureRequestsBoard() {
 
   const TABS: { key: PageTab; label: string; icon?: React.ComponentProps<typeof Icon>["name"]; count: number }[] = [
     { key: "requests", label: t("features.prompts", "Prompts"), count: openCount },
+    { key: "options", label: t("features.options"), icon: "CircleHelp", count: optionsCount },
     { key: "shipping", label: t("features.queued", "Queued"), icon: "Loader", count: inProgressCount },
     { key: "shipped", label: t("features.shipped"), icon: "CircleCheck", count: shippedCount },
   ];
@@ -1400,6 +1424,10 @@ function FeatureRequestsBoard() {
       ? isFiltering
         ? noMatchCopy
         : { title: t("features.noShippedYet"), body: t("features.shippedAppearHere") }
+      : tab === "options"
+        ? isFiltering
+          ? noMatchCopy
+          : { title: t("features.optionsEmptyTitle"), body: t("features.optionsEmptyBody") }
       : tab === "shipping"
         ? isFiltering
           ? noMatchCopy
@@ -1769,6 +1797,7 @@ function FeatureRequestsBoard() {
                 return result;
               }} />
             </View>
+            {tab === "options" && items.length > 0 && <Text style={styles.optionsIntro}>{t("features.optionsIntro")}</Text>}
             {tab === "requests" && !isFiltering && !showNotFeasible && <TopBuildersCard compact />}
             {tab === "requests" && !isFiltering && !showNotFeasible && (
               <BuildActivity preview />
@@ -1949,6 +1978,7 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, alignSelf: "stretch", minWidth: 0, color: "#FFFFFF", fontSize: 14, paddingHorizontal: 0 },
 
   // Tab strip — 48pt outer, three 40pt tabs.
+  optionsIntro: { color: "#A1A1AA", fontSize: 13, lineHeight: 18, paddingHorizontal: 4, marginBottom: 12 },
   tabStrip: {
     flexDirection: "row",
     gap: 4,

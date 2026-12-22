@@ -325,6 +325,9 @@ export function useFeatureThreadActions(featureRequestId: string, feature: { tit
   /** Refresh here and tell every other open copy of this thread. */
   const changed = () => {
     pingFeatureComments(featureRequestId);
+    // An answer takes the request off Options, but only on the next look at
+    // that tab: the card must not vanish from under whoever just replied.
+    void queryClient.invalidateQueries({ queryKey: ["feature-requests-options"], refetchType: "none" });
     return refresh();
   };
 

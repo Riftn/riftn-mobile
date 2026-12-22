@@ -57,6 +57,7 @@ import { runOnUISync } from "react-native-worklets";
 import ProfileContentToolbar from "../Profile/ProfileContentToolbar";
 import ProfileBooksRow from "../Books/ProfileBooksRow";
 import ProfileArrangeSheet from "../Profile/ProfileArrangeSheet";
+import ProfileSelectSheet from "../Profile/ProfileSelectSheet";
 import ProfileFilterDrawer from "../Profile/ProfileFilterDrawer";
 import {
   CONTENT_BACKED_TABS,
@@ -273,6 +274,7 @@ const UserProfileBottomContentTabsInner: React.FC<
   // Keyed on address: one sheet instance is reused for every profile opened,
   // so without that the last person's filters would carry over to the next.
   const [arrangeOpen, setArrangeOpen] = useState(false);
+  const [selectOpen, setSelectOpen] = useState(false);
   const [savedOrder, setSavedOrder] = useState<boolean | null>(null);
   useEffect(() => { setSavedOrder(null); }, [address]);
   const customOrder = savedOrder ?? hasCustomOrder;
@@ -280,6 +282,8 @@ const UserProfileBottomContentTabsInner: React.FC<
     useProfileContentFilters(activeTab, address, customOrder);
   const openArrange = useCallback(() => setArrangeOpen(true), []);
   const closeArrange = useCallback(() => setArrangeOpen(false), []);
+  const openSelect = useCallback(() => setSelectOpen(true), []);
+  const closeSelect = useCallback(() => setSelectOpen(false), []);
   const handleOrderSaved = useCallback((custom: boolean) => {
     setSavedOrder(custom);
     toolbar.onSortChange(custom ? "custom" : "newest");
@@ -623,14 +627,15 @@ const UserProfileBottomContentTabsInner: React.FC<
   }, [activeTabShared, listRefFor, tabOffsets]);
   const ContentToolbar = useMemo(() => {
     if (!isFullScreen) return null;
-    return <ProfileContentToolbar {...toolbar} revealSearch={revealSearch} showViewToggle onArrange={isOwnProfile && address ? openArrange : undefined} />;
-  }, [isFullScreen, toolbar, revealSearch, isOwnProfile, address, openArrange]);
+    return <ProfileContentToolbar {...toolbar} revealSearch={revealSearch} showViewToggle onArrange={isOwnProfile && address ? openArrange : undefined} onSelect={isOwnProfile && address ? openSelect : undefined} />;
+  }, [isFullScreen, toolbar, revealSearch, isOwnProfile, address, openArrange, openSelect]);
   const ContentToolbarSheets = isFullScreen && CONTENT_BACKED_TABS.includes(activeTab) ? (
     <>
       <ProfileFilterDrawer {...panel} onClose={toolbar.onFiltersClose} />
       {arrangeOpen && !!address && (
         <ProfileArrangeSheet visible onClose={closeArrange} address={address} hasCustomOrder={customOrder} onSaved={handleOrderSaved} />
       )}
+      {selectOpen && !!address && <ProfileSelectSheet visible onClose={closeSelect} address={address} />}
     </>
   ) : null;
 

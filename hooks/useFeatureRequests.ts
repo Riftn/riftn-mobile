@@ -27,6 +27,7 @@ import { isNetworkFailure } from "../libs/friendly-error";
 import { createLogger } from "../libs/logger";
 import { collectAppDeviceInfo } from "../libs/deviceInfo";
 import { useOptionalThemeName } from "../context/ThemeContext";
+import { waitingOptionsSince, type OptionComment } from "../libs/request-options";
 import i18n from "../i18n";
 import {
   contentTypeForExtension,
@@ -118,6 +119,7 @@ const FEATURE_ROW_KEYS = [
   ["feature-requests"],
   ["feature-requests-shipped"],
   ["feature-requests-in-progress"],
+  ["feature-requests-options"],
   ["feature-requests-not-feasible"],
   ["feature-requests-private"],
   ["feature-request"],
@@ -390,6 +392,34 @@ export function useInProgressFeatures(authorWallet?: string) {
   return useQuery({
     queryKey: ["feature-requests-in-progress", authorWallet],
     queryFn: () => fetchStatusRows(["in_progress"], authorWallet),
+    staleTime: 60_000,
+    gcTime: 5 * 60_000,
+  });
+}
+
+/**
+ * "Options": requests waiting for someone to pick one of the choices
+ * @assistant posted, whichever of Prompts or Queued they sit in. Newest
+ * options first. Same read as web's useOptionFeatures.
+ */
+export function useOptionFeatures() {
+  return useQuery({
+    queryKey: ["feature-requests-options"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("feature_requests")
+        .select("*, comments:feature_request_comments(wallet_address, content, created_at)")
+        .not("status", "in", '("completed","shipped","declined")')
+        .limit(500);
+      if (error) throw error;
+      const waiting: { row: FeatureRequest; since: string }[] = [];
+      for (const { comments, ...row } of (data ?? []) as unknown as (FeatureRequest & { comments: OptionComment[] | null })[]) {
+        const since = waitingOptionsSince(comments ?? []);
+        if (since) waiting.push({ row, since });
+      }
+      waiting.sort((a, b) => Date.parse(b.since) - Date.parse(a.since));
+      return waiting.map(({ row }) => row);
+    },
     staleTime: 60_000,
     gcTime: 5 * 60_000,
   });

@@ -14,11 +14,12 @@
 const mockViewer = "0x" + "a".repeat(40);
 const mockCollected = jest.fn();
 const mockEditions = jest.fn();
+const mockDeletedPosts = jest.fn();
 jest.mock("../../services/nft-market.service", () => ({
   nftMarket: { collected: (...args: any[]) => mockCollected(...args) },
 }));
 jest.mock("../../services/collect.service", () => ({
-  collect: { editions: (...args: any[]) => mockEditions(...args) },
+  collect: { editions: (...args: any[]) => mockEditions(...args), deletedPosts: () => mockDeletedPosts() },
 }));
 
 const mockNotifications = jest.fn();
@@ -88,7 +89,7 @@ jest.mock("../../hooks/useFractionMarket", () => ({
   useFractionWallet: () => mockViewer,
 }));
 
-import { useFractionPortfolio } from "../../hooks/useFractionPortfolio";
+import { livePositions, useFractionPortfolio, wholeDeletedPositions } from "../../hooks/useFractionPortfolio";
 
 const HOLDER = "0xholder";
 const ok = (rows: any[]) => ({ data: rows, error: null });
@@ -112,6 +113,7 @@ const mockFetch = jest.fn();
 beforeEach(() => {
   mockCollected.mockReset();
   mockEditions.mockReset();
+  mockDeletedPosts.mockReset().mockResolvedValue({ items: [] });
   mockFetch.mockReset();
   mockFetch.mockResolvedValue({ status: 200 });
   mockBalanceOf.mockReset();
@@ -136,6 +138,23 @@ describe("useFractionPortfolio", () => {
     expect(mockCollected).toHaveBeenCalledTimes(2);
     expect(mockCollected).toHaveBeenLastCalledWith(mockViewer, 8453, "next");
     expect(mockBalanceOf).toHaveBeenCalledTimes(2);
+  });
+
+  it("offers the fractions of a deleted post only while you hold all of them", async () => {
+    mockCollected.mockResolvedValue({ items: [], more: {} });
+    mockDeletedPosts.mockResolvedValue({ items: [{ tokenId: 60, chainId: 8453, name: "Old one" }, { tokenId: 61, chainId: 8453 }] });
+    mockBalanceOf.mockImplementation(async (_, id) => bn(id === "60" ? 1000 : 400));
+    const result = await queryOptions(mockViewer, true, true).queryFn();
+    expect(livePositions(result)).toEqual([]);
+    expect(wholeDeletedPositions(result)).toMatchObject([{ tokenId: "60", title: "Old one", balance: 1000 }]);
+  });
+
+  it("still lists your fractions when the deleted posts can't be read", async () => {
+    mockCollected.mockResolvedValue({ items: [asset], more: {} });
+    mockEditions.mockResolvedValue({ items: { 42: edition } });
+    mockDeletedPosts.mockRejectedValue(new Error("404"));
+    mockBalanceOf.mockResolvedValue(bn(17));
+    expect(await queryOptions(mockViewer, true, true).queryFn()).toHaveLength(1);
   });
 
   it("excludes unrelated collections, NFTs and unverified editions", async () => {
