@@ -10519,7 +10519,8 @@
     "nobodyYet": "Chưa có ai",
     "rotate": "Xoay màn hình",
     "bannedHere": "Bạn bị cấm trò chuyện trong buổi phát trực tiếp này.",
-    "timedOutHere": "Bạn hiện đang bị tạm khóa khỏi cuộc trò chuyện này."
+    "timedOutHere": "Bạn hiện đang bị tạm khóa khỏi cuộc trò chuyện này.",
+    "showControls": "Hiển thị các điều khiển"
   },
   "search": {
     "endOfResults": "Hết kết quả",

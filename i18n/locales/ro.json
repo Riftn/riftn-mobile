@@ -10444,7 +10444,8 @@
     "nobodyYet": "Nimeni încă",
     "rotate": "Rotiți ecranul",
     "bannedHere": "Ți s-a interzis să discuți pe acest live stream.",
-    "timedOutHere": "Ai fost suspendat temporar din acest chat."
+    "timedOutHere": "Ai fost suspendat temporar din acest chat.",
+    "showControls": "Afișează comenzile"
   },
   "search": {
     "endOfResults": "Sfârșitul rezultatelor",

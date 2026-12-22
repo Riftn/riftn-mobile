@@ -10453,7 +10453,8 @@
     "nobodyYet": "Hakuna mtu bado",
     "rotate": "Zungusha skrini",
     "bannedHere": "Umebakiwa kutumia chat hapa katika live stream hili.",
-    "timedOutHere": "Umezuiwa kwa muda kushiriki kwenye gumzo hili."
+    "timedOutHere": "Umezuiwa kwa muda kushiriki kwenye gumzo hili.",
+    "showControls": "Onyesha vidhibiti"
   },
   "search": {
     "endOfResults": "Mwisho wa matokeo",

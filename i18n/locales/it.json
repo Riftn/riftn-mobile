@@ -10567,7 +10567,8 @@
     "nobodyYet": "Ancora nessuno",
     "rotate": "Ruota schermo",
     "bannedHere": "Ti è vietato chattare in questa diretta.",
-    "timedOutHere": "Per ora sei stato escluso da questa chat."
+    "timedOutHere": "Per ora sei stato escluso da questa chat.",
+    "showControls": "Mostra controlli"
   },
   "search": {
     "endOfResults": "Fine dei risultati",

@@ -10440,7 +10440,8 @@
     "nobodyYet": "Još nitko",
     "rotate": "Rotiraj zaslon",
     "bannedHere": "Zabranjeno ti je chatati u ovom prijenosu uživo.",
-    "timedOutHere": "Trenutačno ste privremeno isključeni iz ovog chata."
+    "timedOutHere": "Trenutačno ste privremeno isključeni iz ovog chata.",
+    "showControls": "Prikaži kontrole"
   },
   "search": {
     "endOfResults": "Kraj rezultata",

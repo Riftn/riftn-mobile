@@ -10424,7 +10424,8 @@
     "nobodyYet": "Kaore ano tetahi",
     "rotate": "Mata hurihuri",
     "bannedHere": "Kua aukatia koe kia kōrero i tēnei roma ora.",
-    "timedOutHere": "Kua aukatia koe i tēnei kōrerorero mō nāianei."
+    "timedOutHere": "Kua aukatia koe i tēnei kōrerorero mō nāianei.",
+    "showControls": "Whakaatu i nga tirotiro"
   },
   "search": {
     "endOfResults": "Mutunga o ngā hua",

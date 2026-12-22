@@ -10472,7 +10472,8 @@
     "nobodyYet": "Wala pang tao",
     "rotate": "I - rotate ang screen",
     "bannedHere": "Bawal kang makipag-chat sa livestream na ito.",
-    "timedOutHere": "Ikaw ay napag-timeout sa pag-uusap sa oras na ito para sa ngayon."
+    "timedOutHere": "Ikaw ay napag-timeout sa pag-uusap sa oras na ito para sa ngayon.",
+    "showControls": "Ipakita ang mga kontrol"
   },
   "search": {
     "endOfResults": "Katapusan ng mga resulta",

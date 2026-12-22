@@ -10423,7 +10423,8 @@
     "nobodyYet": "まだ誰もいません",
     "rotate": "画面を回転",
     "bannedHere": "このライブ配信でチャットすることは禁止されています。",
-    "timedOutHere": "あなたは現在このチャットからタイムアウトされています"
+    "timedOutHere": "あなたは現在このチャットからタイムアウトされています",
+    "showControls": "コントロールを表示"
   },
   "search": {
     "endOfResults": "結果はここまで",

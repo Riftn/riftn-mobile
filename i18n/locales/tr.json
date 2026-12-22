@@ -11522,7 +11522,9 @@
     "hereNow": "Şimdi burada",
     "nobodyYet": "Henüz hiç kimse",
     "rotate": "Ekranı döndür",
-    "chatPlaceholder": "Yaz..."
+    "chatPlaceholder": "Yaz...",
+    "showControls": "Kontrolleri göster",
+    "clearScreen": "Ekranı temizle"
   },
   "search": {
     "open": "Ara",

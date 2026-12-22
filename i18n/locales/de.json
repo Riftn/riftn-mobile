@@ -10506,7 +10506,8 @@
     "nobodyYet": "Noch niemand",
     "rotate": "Bildschirm drehen",
     "bannedHere": "Du darfst in diesem Livestream nicht mehr chatten.",
-    "timedOutHere": "Du bist vorerst von diesem Chat ausgeschlossen."
+    "timedOutHere": "Du bist vorerst von diesem Chat ausgeschlossen.",
+    "showControls": "Steuerelemente anzeigen"
   },
   "search": {
     "endOfResults": "Ende der Ergebnisse",

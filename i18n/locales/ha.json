@@ -10410,7 +10410,8 @@
     "nobodyYet": "Babu wanda har yanzu",
     "rotate": "Juya allon",
     "bannedHere": "An hana ka yin hira a wannan watsa shirye-shiryen kai tsaye.",
-    "timedOutHere": "An dakatar da kai daga wannan tattaunawar na ɗan lokaci."
+    "timedOutHere": "An dakatar da kai daga wannan tattaunawar na ɗan lokaci.",
+    "showControls": "Nuna sarrafawa"
   },
   "search": {
     "endOfResults": "Ƙarshen sakamako",

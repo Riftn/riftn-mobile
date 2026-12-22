@@ -10414,7 +10414,8 @@
     "hereCount": "{{formatted}} here",
     "rotate": "Ekranı fırlat",
     "bannedHere": "Bu canlı yayımda söhbət etmək qadağandır.",
-    "timedOutHere": "Hələlik bu söhbətdə iştirakınız məhdudlaşdırılıb."
+    "timedOutHere": "Hələlik bu söhbətdə iştirakınız məhdudlaşdırılıb.",
+    "showControls": "Kontrolları göstər"
   },
   "search": {
     "endOfResults": "Nəticələrin sonu",

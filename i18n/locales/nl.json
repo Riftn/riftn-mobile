@@ -10801,7 +10801,9 @@
     "rotate": "Scherm roteren",
     "chatPlaceholder": "Typ...",
     "bannedHere": "Je mag niet meer chatten in deze livestream.",
-    "timedOutHere": "Je bent voorlopig uit deze chat verwijderd."
+    "timedOutHere": "Je bent voorlopig uit deze chat verwijderd.",
+    "showControls": "Bediening tonen",
+    "clearScreen": "Scherm leegmaken"
   },
   "search": {
     "endOfResults": "Einde van de resultaten",

@@ -10400,7 +10400,8 @@
     "nobodyYet": "No wan go yet",
     "rotate": "Turn di screen",
     "bannedHere": "Dem don ban you make you no chat for dis live stream.",
-    "timedOutHere": "Dem don time you out for this chat for now."
+    "timedOutHere": "Dem don time you out for this chat for now.",
+    "showControls": "Show controls"
   },
   "search": {
     "endOfResults": "Results don finish",

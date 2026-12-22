@@ -10450,7 +10450,8 @@
     "nobodyYet": "Dar niekas",
     "rotate": "Pasukti ekraną",
     "bannedHere": "Jums uždrausta rašyti į šios tiesioginės transliacijos pokalbį.",
-    "timedOutHere": "Šiuo metu jums neleidžiama dalyvauti šiame pokalbyje."
+    "timedOutHere": "Šiuo metu jums neleidžiama dalyvauti šiame pokalbyje.",
+    "showControls": "Rodyti valdiklius"
   },
   "search": {
     "endOfResults": "Rezultatų pabaiga",

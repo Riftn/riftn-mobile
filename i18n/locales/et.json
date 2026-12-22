@@ -10414,7 +10414,8 @@
     "nobodyYet": "Mitte keegi veel",
     "rotate": "Ekraani pööramine",
     "bannedHere": "Sul on selles otseülekandes vestlemine keelatud.",
-    "timedOutHere": "Sa oled ajutiselt sellest vestlusest välja ajastatud."
+    "timedOutHere": "Sa oled ajutiselt sellest vestlusest välja ajastatud.",
+    "showControls": "Kuva juhtelemendid"
   },
   "search": {
     "endOfResults": "Tulemuste lõpp",

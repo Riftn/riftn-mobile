@@ -10694,7 +10694,9 @@
     "rotate": "تدوير الشاشة",
     "chatPlaceholder": "اكتب...",
     "bannedHere": "أنت ممنوع من الدردشة في هذا البث المباشر.",
-    "timedOutHere": "تم حظرك مؤقتًا من هذه الدردشة الآن."
+    "timedOutHere": "تم حظرك مؤقتًا من هذه الدردشة الآن.",
+    "showControls": "إظهار الأزرار",
+    "clearScreen": "إخلاء الشاشة"
   },
   "search": {
     "endOfResults": "نهاية النتائج",

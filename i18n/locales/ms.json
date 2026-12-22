@@ -10682,7 +10682,8 @@
     "nobodyYet": "Belum ada sesiapa",
     "rotate": "Putar skrin",
     "bannedHere": "Anda dilarang mengirim mesej dalam siaran langsung ini",
-    "timedOutHere": "Anda telah ditangguhkan daripada sembang ini buat masa sekarang"
+    "timedOutHere": "Anda telah ditangguhkan daripada sembang ini buat masa sekarang",
+    "showControls": "Tunjukkan kawalan"
   },
   "search": {
     "endOfResults": "Penghujung hasil",

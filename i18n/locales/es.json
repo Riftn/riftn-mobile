@@ -10664,7 +10664,9 @@
     "rotate": "Girar pantalla",
     "chatPlaceholder": "Escribe...",
     "bannedHere": "Tienes prohibido chatear en esta transmisión en vivo.",
-    "timedOutHere": "Se te ha suspendido temporalmente de este chat."
+    "timedOutHere": "Se te ha suspendido temporalmente de este chat.",
+    "showControls": "Mostrar controles",
+    "clearScreen": "Despejar pantalla"
   },
   "search": {
     "endOfResults": "Fin de los resultados",
