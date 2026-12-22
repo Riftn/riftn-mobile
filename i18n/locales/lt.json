@@ -16818,6 +16818,9 @@
     "cardHint": "Taip jus matys kiti žmonės",
     "followFailed": "Nepavyko pradėti sekti. Bandykite dar kartą."
   },
+  "tokenPayments": {
+    "notEnough": "Nepakanka žetonų. Tai kainuoja {{amount}} žetonus ir jūs turite {{held}}."
+  },
   "appTokens": {
     "title": "Jūsų žetonai",
     "history": "Istorija",

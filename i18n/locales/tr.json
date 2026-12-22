@@ -21021,6 +21021,9 @@
     "done": "İçeridesin",
     "slow": "Ödemen ulaştı ve giriş açılıyor. Bir dakika sonra tekrar dene, iki kez ödeme alınmaz."
   },
+  "tokenPayments": {
+    "notEnough": "Yeterli jeton yok. Bu {{amount}} jetona mal oluyor ve elinde {{held}} var."
+  },
   "appTokens": {
     "reviewTransfer": "Transferi incele",
     "transferComplete": "Transfer tamamlandı",

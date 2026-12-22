@@ -16813,6 +16813,9 @@
     "cardHint": "Näin ihmiset näkevät sinut",
     "followFailed": "Seuraaminen ei onnistunut. Yritä uudelleen."
   },
+  "tokenPayments": {
+    "notEnough": "Rahakkeita ei ole tarpeeksi. Tämä maksaa {{amount}} rahaketta, ja sinulla on {{held}}."
+  },
   "appTokens": {
     "title": "Omat tokenisi",
     "history": "Historia",

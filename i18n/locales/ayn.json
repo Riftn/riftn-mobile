@@ -16807,6 +16807,9 @@
     "cardHint": "كذا الناس بيشوفوك",
     "followFailed": "ما قدرنا نتابع. جرّب مرة ثانية."
   },
+  "tokenPayments": {
+    "notEnough": "ما يكفي من التوكنز. هذا يكلف {{amount}} توكنز وأنت تحمل {{held}}."
+  },
   "appTokens": {
     "title": "توكناتك",
     "history": "السجل",

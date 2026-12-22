@@ -16826,6 +16826,9 @@
     "cardHint": "Hivi ndivyo watu watakavyokuona",
     "followFailed": "Imeshindwa kufuata. Jaribu tena."
   },
+  "tokenPayments": {
+    "notEnough": "Hakuna ishara za kutosha. Hii inagharimu {{amount}} tokeni na unashikilia {{held}}."
+  },
   "appTokens": {
     "title": "Tokeni zako",
     "history": "Historia",

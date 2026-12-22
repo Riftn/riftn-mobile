@@ -16869,6 +16869,9 @@
     "cardHint": "다른 사람에게 이렇게 보입니다",
     "followFailed": "팔로우할 수 없습니다. 다시 시도하세요."
   },
+  "tokenPayments": {
+    "notEnough": "토큰이 부족합니다. 이 비용은 {{amount}} 토큰이며 {{held}} 을 (를) 보유합니다."
+  },
   "appTokens": {
     "title": "내 토큰",
     "history": "기록",

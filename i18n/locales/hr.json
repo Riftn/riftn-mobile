@@ -16808,6 +16808,9 @@
     "cardHint": "Ovako će vas ljudi vidjeti",
     "followFailed": "Nije moguće zapratiti. Pokušajte ponovno."
   },
+  "tokenPayments": {
+    "notEnough": "Nema dovoljno tokena. To košta {{amount}} tokena, a vi imate {{held}}."
+  },
   "appTokens": {
     "title": "Vaši tokeni",
     "history": "Povijest",

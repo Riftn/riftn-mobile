@@ -16808,6 +16808,9 @@
     "cardHint": "هيك رح يشوفك الناس",
     "followFailed": "ما قدرنا نتابع. جرّب كمان مرة."
   },
+  "tokenPayments": {
+    "notEnough": "ما في توكنز كفاية. هاد بيكلف {{amount}} توكنز وانت معك {{held}}."
+  },
   "appTokens": {
     "title": "التوكن تبعك",
     "history": "السجل",

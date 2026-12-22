@@ -11,37 +11,29 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
  * doubles as proof that the route works before the reader is promised messages
  * on it.
  *
- * The deposit is an ordinary DHB transfer to an address the server names. The
- * client never says how much arrived — it hands over the hash and the server
- * reads the amount off the chain. Claiming is safe to repeat and answers
- * `pending` while the receipt catches up, so a dropped response is a retry
- * rather than a second payment.
- *
- * Mirrors web's `SmsNotificationsDialog`. The payment differs: this app pays on
- * the chain the wallet is already signed in for, because switching chains here
- * is a full re-auth and bouncing somebody through sign-in mid-purchase is worse
- * than telling them to switch in Settings first.
+ * The deposit comes out of the Tokens balance. The server reads the amount off
+ * its own receipt, never from the client, and crediting is safe to repeat.
+ * Mirrors web's `SmsNotificationsDialog`.
  */
 
 import { appLocale } from '../../libs/date.util';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { ethers } from 'ethers';
+import { useQueryClient } from '@tanstack/react-query';
 
 import GlassModal from '../ui/GlassModal';
 import Icon from '../ui/Icon';
-import { useOpenedOnce } from '../ui/WhenOpened';
-import { useERC20Contract, useWeb3Provider } from '../../hooks/use-web3';
-import { writeContractAA } from '../../libs/aa.write';
+import { useUser } from '../../context/AuthContext';
+import { APP_TOKENS_QUERY_KEY } from '../../hooks/useAppTokens';
+import { payRiftn, toastTokensShort } from '../../libs/riftn-pay';
 import { toastError, toastSuccess } from '../../libs/toast';
-import { ChainId, DHB_ADDRESSESS } from '../../config/constants';
 import {
   smsNotificationsService,
   type SmsNotificationStatus,
   type SmsQuote,
 } from '../../services/sms-notifications.service';
-import { storefrontSheet } from "../common/StorefrontGate";
+import { tokenSheet } from "../common/StorefrontGate";
 
 interface SmsNotificationsSheetProps {
   visible: boolean;
@@ -50,13 +42,6 @@ interface SmsNotificationsSheetProps {
   /** Re-read the status after anything that changes it. */
   onChanged: () => void;
 }
-
-/** The chains the server credits a deposit on. */
-const PAYABLE_CHAIN_IDS: number[] = [ChainId.BASE_MAINNET, ChainId.BSC_MAINNET];
-
-/** How long to keep asking about a transfer the chain has not shown yet. */
-const CLAIM_ATTEMPTS = 12;
-const CLAIM_GAP_MS = 5_000;
 
 // toLocaleString builds a new Intl.NumberFormat on every call, and this runs
 // for every price on the sheet on each render (closed or open). One per language.
@@ -78,33 +63,19 @@ function SmsNotificationsSheet({
   onChanged,
 }: SmsNotificationsSheetProps) {
   const { t } = useTranslation();
-  const { chainId } = useWeb3Provider();
-
-  const activeChainId = Number(chainId) || ChainId.BASE_MAINNET;
-  const canPayHere = PAYABLE_CHAIN_IDS.includes(activeChainId);
-  // The token contract is only for the deposit button. Notification settings
-  // keeps this sheet mounted closed, so wait for the first open before building
-  // it (an ethers contract and two wallet reads); it is kept from then on.
-  const opened = useOpenedOnce(visible);
-  const tokenContract = useERC20Contract(opened && canPayHere ? DHB_ADDRESSESS[activeChainId] : undefined);
+  const queryClient = useQueryClient();
+  const user = useUser();
+  const wallet = user?.walletAddress || user?.address;
 
   const [phone, setPhone] = useSurfaceDraft("components/Settings/SmsNotificationsSheet.tsx:phone", '');
   const [code, setCode] = useState('');
   const [quote, setQuote] = useState<SmsQuote | null>(null);
   const [busy, setBusy] = useState<'deposit' | 'code' | 'verify' | 'remove' | null>(null);
-  const [stage, setStage] = useState<'idle' | 'paying' | 'confirming'>('idle');
-  const cancelled = useRef(false);
 
   useEffect(() => {
-    cancelled.current = false;
-    if (!visible) {
-      setCode('');
-      setStage('idle');
-      setBusy(null);
-    }
-    return () => {
-      cancelled.current = true;
-    };
+    if (visible) return;
+    setCode('');
+    setBusy(null);
   }, [visible]);
 
   // Priced as the number is typed: the price depends on where the number is,
@@ -130,74 +101,21 @@ function SmsNotificationsSheet({
   }, [phone, visible]);
 
   async function deposit() {
-    if (!status?.depositAddress) return toastError(t('settings.smsUnavailable'));
-    if (!canPayHere) return toastError(t('settings.smsChainUnsupported'));
-    if (!tokenContract) return toastError(t('settings.smsWalletNotReady'));
-    if (!status.chains.some(chain => chain.chainId === activeChainId)) {
-      return toastError(t('settings.smsChainUnsupported'));
-    }
-
-    const amount = status.minDepositDhb;
-    const amountWei = ethers.utils.parseUnits(String(amount), 18);
-
-    // Busy from the tap, not from after the balance read below: that read is a
-    // network call, and until it came back the button showed nothing and a
-    // second tap started a second transfer.
+    if (!status || !wallet) return toastError(t('settings.smsUnavailable'));
     setBusy('deposit');
-
-    // Fail before signing if the balance cannot cover it — the same preflight
-    // the transfer sheet runs. An opaque on-chain revert is a bad payment UX.
     try {
-      const signerAddr = await tokenContract.signer?.getAddress?.();
-      const balance = await tokenContract.balanceOf(signerAddr);
-      if (balance && balance.lt(amountWei)) {
-        setBusy(null);
-        return toastError(t('settings.smsNeedDhb', { dhb: nf(amount) }));
-      }
-    } catch {
-      // Only a real shortfall stops the flow; an unreadable balance is advisory.
-    }
-
-    setStage('paying');
-    try {
-      const res = await writeContractAA(
-        tokenContract,
-        'transfer',
-        [status.depositAddress, amountWei],
-        { context: 'sms-credit-deposit' },
-      );
-
-      let txHash: string = res?.hash ?? '';
-      if (!txHash) {
-        try {
-          const receipt = await res?.wait?.(1);
-          txHash = receipt?.transactionHash ?? '';
-        } catch {
-          // Fall through — with no hash there is nothing to claim against.
-        }
-      }
-      if (!txHash) throw new Error(t('settings.smsDepositNotSent'));
-
-      // Past this line the money has left. Giving up would strand a real
-      // transfer with no credit behind it, so the loop runs to the end and the
-      // hash is surfaced rather than swallowed if it still has not landed.
-      setStage('confirming');
-      for (let attempt = 0; attempt < CLAIM_ATTEMPTS; attempt++) {
-        if (cancelled.current) break;
-        const result = await smsNotificationsService.claimDeposit(txHash, activeChainId);
-        if (!result.pending) {
-          toastSuccess(t('settings.smsUnlocked'));
-          onChanged();
-          return;
-        }
-        await new Promise(resolve => setTimeout(resolve, CLAIM_GAP_MS));
-      }
-      throw new Error(t('settings.smsDepositSlow', { hash: txHash }));
+      // Remembered until it is credited, so pressing again after a lost answer
+      // finishes this top-up instead of paying for another.
+      const payment = await payRiftn({ wallet, purpose: 'sms', item: 'deposit', amount: status.minDepositDhb });
+      await smsNotificationsService.claimDeposit(payment.txHash, payment.chainId);
+      payment.done();
+      toastSuccess(t('settings.smsUnlocked'));
+      void queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
+      onChanged();
     } catch (error: any) {
-      toastError(error?.message || t('settings.smsDepositNotSent'));
+      if (!toastTokensShort(error)) toastError(error, t('settings.smsUnavailable'));
     } finally {
       setBusy(null);
-      setStage('idle');
     }
   }
 
@@ -285,11 +203,7 @@ function SmsNotificationsSheet({
                 <ActivityIndicator color="#000" />
               ) : (
                 <Text className="text-black text-sm font-semibold">
-                  {stage === 'paying'
-                    ? t('settings.smsDepositPaying')
-                    : stage === 'confirming'
-                      ? t('settings.smsDepositConfirming')
-                      : t('settings.smsDepositAction', { dhb: nf(status.minDepositDhb) })}
+                  {t('settings.smsDepositAction', { dhb: nf(status.minDepositDhb) })}
                 </Text>
               )}
             </TouchableOpacity>
@@ -446,4 +360,4 @@ function PriceList({ status }: { status: SmsNotificationStatus }) {
   );
 }
 
-export default storefrontSheet(SmsNotificationsSheet, (p) => ({ visible: p.visible, onClose: p.onClose, path: "/app/settings?highlight=sms-notifications" }));
+export default tokenSheet(SmsNotificationsSheet, (p) => ({ visible: p.visible, onClose: p.onClose, path: "/app/settings?highlight=sms-notifications" }));

@@ -18923,6 +18923,9 @@
     "cardHint": "Kes dê te bi vî awayî bibînin",
     "followFailed": "Nehat şopandin. Dîsa biceribîne."
   },
+  "tokenPayments": {
+    "notEnough": "Token têr nînin. Bihaya vê {{amount}} token e û li ba te {{held}} hene."
+  },
   "appTokens": {
     "title": "Tokenên te",
     "history": "Dîrok",

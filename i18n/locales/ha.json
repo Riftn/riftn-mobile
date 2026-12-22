@@ -16804,6 +16804,9 @@
     "cardHint": "Haka mutane za su gan ka",
     "followFailed": "Ba a iya bi ba. Sake gwadawa."
   },
+  "tokenPayments": {
+    "notEnough": "Ba isasshen alamomi ba. Wannan yana biya {{amount}} alamomi kuma kuna riƙe {{held}}."
+  },
   "appTokens": {
     "title": "Tokens ɗinka",
     "history": "Tarihi",

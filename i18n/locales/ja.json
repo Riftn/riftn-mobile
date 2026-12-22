@@ -16858,6 +16858,9 @@
     "cardHint": "これがあなたの公開プロフィールです",
     "followFailed": "フォローできませんでした。もう一度試してください。"
   },
+  "tokenPayments": {
+    "notEnough": "トークンが足りません。これには{{amount}}トークンが必要で、あなたは{{held}}を所持しています。"
+  },
   "appTokens": {
     "title": "あなたのトークン",
     "history": "履歴",

@@ -16933,6 +16933,9 @@
     "cardHint": "Dit is hoe mense jou sal sien",
     "followFailed": "Kon nie volg nie. Probeer weer."
   },
+  "tokenPayments": {
+    "notEnough": "Nie genoeg tekens nie. Dit kos {{amount}} tokens en jy hou {{held}}."
+  },
   "appTokens": {
     "title": "Jou tokens",
     "history": "Geskiedenis",

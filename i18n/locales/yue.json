@@ -16825,6 +16825,9 @@
     "cardHint": "大家會咁樣見到你",
     "followFailed": "追蹤唔到。再試一次。"
   },
+  "tokenPayments": {
+    "notEnough": "唔夠代幣。呢個需要 {{amount}} 代幣，而你持有 {{held}} 。"
+  },
   "appTokens": {
     "title": "您的代幣",
     "history": "歷史",

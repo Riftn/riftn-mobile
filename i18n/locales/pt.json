@@ -16580,6 +16580,9 @@
     "cardHint": "É assim que as pessoas o verão",
     "followFailed": "Não foi possível seguir. Tente novamente."
   },
+  "tokenPayments": {
+    "notEnough": "Não há tokens suficientes. Isso custa {{amount}} tokens e você tem {{held}}."
+  },
   "appTokens": {
     "title": "tokens no Riftn",
     "rowHint": "Saldo no aplicativo",

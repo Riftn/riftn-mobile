@@ -330,7 +330,7 @@ function AppNavigatorContent() {
         />
         <Stack.Screen
           name={ScreenNames.Migrate}
-          getComponent={() => storefrontRoute(deferredScreen('../screens/MigrateScreen#default', () => require("../screens/MigrateScreen").default), "/migrate-youtube")}
+          getComponent={() => tokenRoute(deferredScreen('../screens/MigrateScreen#default', () => require("../screens/MigrateScreen").default), "/migrate-youtube")}
         />
         <Stack.Screen
           name={ScreenNames.Glossary}

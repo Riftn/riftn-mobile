@@ -16915,6 +16915,9 @@
     "cardHint": "So sehen dich andere",
     "followFailed": "Folgen fehlgeschlagen. Versuch es erneut."
   },
+  "tokenPayments": {
+    "notEnough": "Nicht genug Token. Dies kostet {{amount}} Token und du hältst {{held}}."
+  },
   "appTokens": {
     "title": "Ihre Token",
     "history": "Verlauf",

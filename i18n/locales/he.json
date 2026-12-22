@@ -16837,6 +16837,9 @@
     "cardHint": "כך אנשים יראו אותך",
     "followFailed": "לא ניתן לעקוב. נסה שוב."
   },
+  "tokenPayments": {
+    "notEnough": "אין מספיק אסימונים. זה עולה {{amount}} אסימונים ואתם מחזיקים {{held}}."
+  },
   "appTokens": {
     "title": "האסימונים שלך",
     "history": "היסטוריה",

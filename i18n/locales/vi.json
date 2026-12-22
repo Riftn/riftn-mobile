@@ -16951,6 +16951,9 @@
     "cardHint": "Đây là cách mọi người sẽ thấy bạn",
     "followFailed": "Không theo dõi được. Hãy thử lại."
   },
+  "tokenPayments": {
+    "notEnough": "Không đủ mã thông báo. Chi phí này là {{amount}} mã thông báo và bạn giữ {{held}}."
+  },
   "appTokens": {
     "title": "Token của bạn",
     "history": "Lịch sử",

@@ -20161,6 +20161,9 @@
     "done": "C'est bon, tu es entré",
     "slow": "Ton paiement est arrivé et l'accès s'ouvre. Réessaie dans une minute, tu ne seras pas débité deux fois."
   },
+  "tokenPayments": {
+    "notEnough": "Pas assez de jetons. Cela coûte {{amount}} jetons et vous détenez {{held}}."
+  },
   "appTokens": {
     "reviewTransfer": "Vérifier le transfert",
     "transferComplete": "Transfert terminé",

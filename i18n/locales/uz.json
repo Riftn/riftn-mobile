@@ -16873,6 +16873,9 @@
     "cardHint": "Odamlar sizni shunday ko'radi",
     "followFailed": "Kuzatib bo'lmadi. Qayta urinib ko'ring."
   },
+  "tokenPayments": {
+    "notEnough": "Tokenlar yetarli emas. Buning narxi {{amount}} tokenlar va siz {{held}} tokenlarni ushlab turasiz."
+  },
   "appTokens": {
     "title": "Sizning tokenlaringiz",
     "history": "Tarix",

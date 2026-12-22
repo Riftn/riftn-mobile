@@ -16807,6 +16807,9 @@
     "cardHint": "Kaya ngene wong bakal ndeleng sampeyan",
     "followFailed": "Ora bisa ngetut. Coba maneh."
   },
+  "tokenPayments": {
+    "notEnough": "Ora cukup token. Iki ngentekake {{amount}} token lan sampeyan duwe {{held}}."
+  },
   "appTokens": {
     "title": "Token sampeyan",
     "history": "Riwayat",

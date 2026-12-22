@@ -16563,6 +16563,9 @@
     "cardHint": "लोग तोहके अइसने देखबयँ",
     "followFailed": "फॉलो नी होय पारलक। फेर से आजमावा।"
   },
+  "tokenPayments": {
+    "notEnough": "काफी टोकन नी हे। एकर दाम {{amount}} टोकन हे आउर तोर लगे {{held}} हे।"
+  },
   "appTokens": {
     "title": "Tohare token",
     "noHistory": "hich faaliat nadarad",

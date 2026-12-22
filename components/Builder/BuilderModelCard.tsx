@@ -117,7 +117,6 @@ export default function BuilderModelCard() {
         <SubscriptionCreditsTopUpSheet
           visible={topUpOpen}
           onClose={() => setTopUpOpen(false)}
-          dhbPriceUsd={credits.dhbPriceUsd}
         />
       )}
     </LiquidGlass>

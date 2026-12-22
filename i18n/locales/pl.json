@@ -16918,6 +16918,9 @@
     "cardHint": "Tak zobaczą Cię inni",
     "followFailed": "Nie udało się zaobserwować. Spróbuj ponownie."
   },
+  "tokenPayments": {
+    "notEnough": "Za mało tokenów. Kosztuje to {{amount}} tokenów, a Ty posiadasz {{held}}."
+  },
   "appTokens": {
     "title": "Twoje tokeny",
     "history": "Historia",

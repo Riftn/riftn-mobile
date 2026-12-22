@@ -16818,6 +16818,9 @@
     "cardHint": "Koinei te āhua ka kitea koe e te tangata",
     "followFailed": "Kāore i taea te whai. Whakamātauria anō."
   },
+  "tokenPayments": {
+    "notEnough": "Kāore i rawaka ngā tohu. Ko te utu ko ngā tohu {{amount}}, ā, kei a koe ko {{held}}."
+  },
   "appTokens": {
     "title": "Ō tohu",
     "history": "Hītori",

@@ -10,6 +10,8 @@ const FUNCTION = 'stage-voice-clone';
 export interface VoiceCloneStatus {
   priceDhb: number;
   treasury: string;
+  /** The server takes a payment from the Tokens balance. */
+  tokensReady?: boolean;
   owned: boolean;
   entitled: boolean;
   enabled: boolean;

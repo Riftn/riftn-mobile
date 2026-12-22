@@ -16808,6 +16808,9 @@
     "cardHint": "İnsanlar sizi belə görəcək",
     "followFailed": "İzləmək alınmadı. Yenidən cəhd edin."
   },
+  "tokenPayments": {
+    "notEnough": "Möcüzələr kifayət deyil. Bu, {{amount}} ayələr hesabına başa gəlir və siz {{held}} saxlayırsınız."
+  },
   "appTokens": {
     "title": "Sizin tokenləriniz",
     "history": "Tarixçə",

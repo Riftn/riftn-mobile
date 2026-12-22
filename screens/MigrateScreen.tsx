@@ -47,10 +47,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ScreenHeader from '../components/ScreenHeader';
 import Icon from '../components/ui/Icon';
 import GlassModal from '../components/ui/GlassModal';
-import { useAuthState } from '../context/AuthContext';
+import { useAuthState, useUser } from '../context/AuthContext';
 import { toastError, toastSuccess } from '../libs';
 import { ScreenNames } from '../navigation/ScreenNames';
-import { payPostQuota } from '../services/post-quota-payment';
+import { payRiftn, toastTokensShort } from '../libs/riftn-pay';
 import { DhbCoin } from '../components/common/DhbCoin';
 import {
   getActiveMigrationCharge,
@@ -113,6 +113,7 @@ export default function MigrateScreen() {
   // Guests see the page too, as on web: the list button reads "Sign in to
   // show my videos" and sends them to SignIn (handleList).
   const { isSignedIn } = useAuthState();
+  const user = useUser();
 
   const [stage, setStage] = useState<Stage>('loading');
   const [profileUrl, setProfileUrl] = useSurfaceDraft("screens/MigrateScreen.tsx:profileUrl", '');
@@ -308,23 +309,22 @@ export default function MigrateScreen() {
         // Fully covered by credit — nothing to sign, just settle.
         await settleMigration(q.chargeId, '0x0', 0);
       } else {
-        if (!q.recipient) throw new Error(t('migrate.errNoPayments'));
-        const { txHash, chainId } = await payPostQuota(
-          q.amountDhb,
-          q.recipient,
-          t('migrate.shortfallLabel'),
-        );
-        await settleMigration(q.chargeId, txHash, chainId);
+        const wallet = user?.walletAddress || user?.address;
+        if (!wallet) throw new Error(t('migrate.errPayment'));
+        // Remembered until the charge is settled, so a retry never pays twice.
+        const payment = await payRiftn({ wallet, purpose: 'migration', item: q.chargeId, amount: q.amountDhb });
+        await settleMigration(q.chargeId, payment.txHash, payment.chainId);
+        payment.done();
       }
       const status = await getMigrationChargeStatus(q.chargeId);
       setCharge(status);
       setQuote(null);
       setStage(status.results.some(r => r.status === 'pending') ? 'processing' : 'done');
     } catch (err: any) {
-      toastError(err?.message || t('migrate.errPayment'));
+      if (!toastTokensShort(err)) toastError(err?.message || t('migrate.errPayment'));
       setStage('quoting');
     }
-  }, [quote, t]);
+  }, [quote, t, user]);
 
   /* ---------- the editor sheet ---------- */
 

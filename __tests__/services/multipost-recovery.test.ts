@@ -7,14 +7,14 @@ const mockUpload = jest.fn();
 const mockAccess = jest.fn();
 let mockDigital = true;
 
-jest.mock("../../config/storefront", () => ({ get DIGITAL_PURCHASES_ENABLED() { return mockDigital; } }));
+jest.mock("../../config/storefront", () => ({ get TOKEN_SPENDING_ENABLED() { return mockDigital; } }));
 jest.mock("../../libs/toast", () => ({
   toastLoading: jest.fn(), toastInfo: jest.fn(), toastError: jest.fn(),
   toastSuccess: jest.fn(), toastWarning: jest.fn(), dismissToast: jest.fn(),
 }));
 jest.mock("../../services/ai.service", () => ({ dehubAuthHeaders: async () => ({}) }));
 jest.mock("../../services/supabase", () => ({ supabase: { functions: { invoke: (...args: unknown[]) => mockInvoke(...args) } } }));
-jest.mock("../../services/post-quota-payment", () => ({ payPostQuota: (...args: unknown[]) => mockPay(...args) }));
+jest.mock("../../libs/riftn-pay", () => ({ payRiftn: (...args: unknown[]) => mockPay(...args), toastTokensShort: () => false }));
 jest.mock("../../services/nft.service", () => ({ getNFT: async () => ({ result: { transcodingStatus: "done" } }) }));
 jest.mock("../../libs/video-access", () => ({ fetchVideoAccess: (...args: unknown[]) => mockAccess(...args) }));
 jest.mock("expo-file-system/legacy", () => ({ uploadAsync: (...args: unknown[]) => mockUpload(...args) }));
@@ -25,17 +25,18 @@ beforeEach(() => {
   mockDigital = true;
 });
 
-it("confirms the same top-up after a lost reply without opening the wallet again", async () => {
-  mockInvoke.mockResolvedValueOnce({ data: { dhb: 1, treasury: "treasury" } })
+it("confirms the same top-up after a lost reply without paying again", async () => {
+  mockInvoke.mockResolvedValueOnce({ data: { dhb: 1, tokens: 900 } })
     .mockRejectedValueOnce(Error("offline")).mockResolvedValueOnce({ data: { credits: 10 } });
-  mockPay.mockResolvedValue({ txHash: "paid" });
+  mockPay.mockResolvedValue({ txHash: "paid", done: jest.fn() });
   await expect(buyCredits("ALICE", 10)).rejects.toThrow("offline");
   await expect(buyCredits("alice", 10)).resolves.toBe(10);
   expect(mockPay).toHaveBeenCalledTimes(1);
+  expect(mockPay).toHaveBeenCalledWith(expect.objectContaining({ purpose: "social", amount: 900, ready: true }));
   expect(mockInvoke.mock.calls.map(([, { body }]) => body.action)).toEqual(["quote", "topup", "topup"]);
 });
 
-it("never quotes or sends a new top-up on iOS", async () => {
+it("never quotes or pays while Tokens cannot be spent", async () => {
   mockDigital = false;
   await expect(buyCredits("alice", 1)).rejects.toThrow();
   expect(mockInvoke).not.toHaveBeenCalled();

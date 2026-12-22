@@ -16808,6 +16808,9 @@
     "cardHint": "Nii näevad inimesed sind",
     "followFailed": "Jälgimine ebaõnnestus. Proovi uuesti."
   },
+  "tokenPayments": {
+    "notEnough": "Märke pole piisavalt. See maksab {{amount}} märki ja sul on {{held}}."
+  },
   "appTokens": {
     "title": "Teie märgid",
     "history": "Ajalugu",
