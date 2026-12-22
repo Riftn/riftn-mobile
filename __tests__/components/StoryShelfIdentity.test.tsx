@@ -14,6 +14,7 @@ const mockLive = { id: 'live-room', kind: 'stream', wallet: 'host', title: 'Trai
 let mockIsLight = false;
 let mockThinLine = false;
 let mockExtra = 0;
+let mockRows: unknown[] = [];
 const mockAccount = { hideBadgeAndBalance: false };
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
@@ -34,7 +35,7 @@ jest.mock('expo-image', () => ({ Image: 'Image' }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'Gradient' }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, options?: { defaultValue: string }) => options?.defaultValue || key }) }));
 jest.mock('valtio', () => ({ useSnapshot: () => ({}) }));
-jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({}), useQuery: () => ({ data: { askedHosts: 'host', liveHosts: ['host'], shelf: [{
+jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({}), useQuery: () => ({ data: { askedHosts: 'host', liveHosts: ['host', 'late', 'soon'], shelf: [{
   author: { address: 'creator', username: 'the_handle', displayName: 'River Song' },
   latestAt: new Date().toISOString(),
   items: [{ id: 'opening', status: 'ready', type: 'photo', mediaUrl: 'opening.jpg', posterUrl: 'poster.jpg', createdAt: new Date().toISOString() }],
@@ -49,7 +50,7 @@ jest.mock('../../context/PagerGestureContext', () => ({
   useHorizontalSectionGuard: () => null,
 }));
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ isLight: mockIsLight }) }));
-jest.mock('../../components/Stories/useExtraActivity', () => ({ useExtraActivity: () => [] }));
+jest.mock('../../components/Stories/useExtraActivity', () => ({ useExtraActivity: () => mockRows }));
 jest.mock('../../hooks/useGameLobbies', () => ({ useGameLobbies: () => [] }));
 jest.mock('../../components/games/LobbyDetails', () => ({ useLobbyDetails: () => ({ details: null }) }));
 jest.mock('../../hooks/useHomePostFilter', () => ({ useHomeMatureAllowed: () => false }));
@@ -118,6 +119,23 @@ it('hides pill text only above six activities, keeping Create and live access', 
   }
 });
 
+it('puts what is on air first, then the rest closest to now', () => {
+  const row = (id: string, kind: string, minutes: number) => ({
+    id, kind, wallet: id, name: id, at: new Date(Date.now() + minutes * 60_000).toISOString(), open: jest.fn(),
+  });
+  mockRows = [row('late', 'replay', -600), row('soon', 'scheduledStage', 30)];
+  let tree!: ReactTestRenderer;
+  try {
+    act(() => { tree = create(<StoryShelf />); });
+    const labels = tree.root.findAll(node => typeof node.type === 'string' && node.props.accessibilityRole === 'button')
+      .map(node => String(node.props.accessibilityLabel).split(',')[0]);
+    expect(labels).toEqual(['Trail watch', '@the_handle', 'soon', 'late']);
+  } finally {
+    mockRows = [];
+    act(() => tree?.unmount());
+  }
+});
+
 it('hides the Moment cover and keeps separate Live, Story, and Create controls', () => {
   let tree!: ReactTestRenderer;
   act(() => { tree = create(<StoryShelf />); });
@@ -129,7 +147,7 @@ it('hides the Moment cover and keeps separate Live, Story, and Create controls',
   tap('Trail watch, stages.live');
   expect(mockOpenStory).toHaveBeenLastCalledWith(expect.arrayContaining([
     expect.objectContaining({ items: [expect.objectContaining({ id: 'activity:stream:live-room' })] }),
-  ]), 1);
+  ]), 0);
   const storyMedia = tree.root.findAll(node => ['opening.jpg', 'poster.jpg'].includes(node.props.source?.uri));
   expect(storyMedia).toHaveLength(0);
   const card = tree.root.findByProps({ accessibilityRole: 'button', accessibilityLabel: '@the_handle' });
@@ -137,9 +155,9 @@ it('hides the Moment cover and keeps separate Live, Story, and Create controls',
   expect(card.findAll(node => String(node.type) === 'Text' && node.props.children === 'Story')).toHaveLength(1);
   tap('@the_handle');
   expect(mockOpenStory).toHaveBeenLastCalledWith([
-    expect.objectContaining({ items: [expect.objectContaining({ id: 'opening', mediaUrl: 'opening.jpg' })] }),
     expect.objectContaining({ items: [expect.objectContaining({ id: 'activity:stream:live-room' })] }),
-  ], 0);
+    expect.objectContaining({ items: [expect.objectContaining({ id: 'opening', mediaUrl: 'opening.jpg' })] }),
+  ], 1);
   const createTile = tree.root.findByType(StoryCreateTile);
   const plus = createTile.findByProps({ name: 'Plus' });
   expect(tree.root.findByProps({ name: '@the_handle', size: 36, radius: 18 })).toBeTruthy();
