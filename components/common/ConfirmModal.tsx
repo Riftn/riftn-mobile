@@ -16,6 +16,10 @@ export type ConfirmModalProps = {
   confirmIcon?: IconName;
   error?: string;
   confirmKind?: "primary" | "danger" | "neutral";
+  /** Keeps the confirm button off until something in `children` is answered. */
+  confirmDisabled?: boolean;
+  /** Extra choices between the words and the buttons. */
+  children?: React.ReactNode;
 };
 
 const kindBg: Record<NonNullable<ConfirmModalProps["confirmKind"]>, string> = {
@@ -48,6 +52,8 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
   confirmIcon,
   error,
   confirmKind = "primary",
+  confirmDisabled,
+  children,
 }) => {
   const { t: _copy } = _useCopy();
   return (
@@ -62,6 +68,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
             {error}
           </Text>
         )}
+        {children}
         <View className="flex-row flex-wrap justify-end gap-2 mt-5">
           <TouchableOpacity
             className="min-h-[44px] justify-center px-4 py-2 rounded-xl bg-theme-neutrals-700/70 active:opacity-80 disabled:opacity-60"
@@ -74,14 +81,14 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
           {confirmKind === "danger" ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityState={{ disabled: !!loading, busy: !!loading }}
+              accessibilityState={{ disabled: !!loading || !!confirmDisabled, busy: !!loading }}
               onPress={onConfirm}
-              disabled={!!loading}
+              disabled={!!loading || !!confirmDisabled}
             >
               {({ pressed }) => (
                 <View
                   className="min-h-[44px] flex-row items-center gap-2 px-4 py-2 rounded-xl"
-                  style={{ backgroundColor: pressed || loading ? DANGER_FILL_DEEP : DANGER_FILL }}
+                  style={{ backgroundColor: pressed || loading ? DANGER_FILL_DEEP : DANGER_FILL, opacity: confirmDisabled && !loading ? 0.45 : 1 }}
                 >
                   {loading ? <ActivityIndicator size="small" color={kindContent.danger} /> :
                     confirmIcon && <Icon name={confirmIcon} size={18} color={kindContent.danger} />}
@@ -93,11 +100,11 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
             </Pressable>
           ) : (
             <TouchableOpacity
-              className={`${kindBg[confirmKind]} min-h-[44px] flex-row items-center gap-2 px-4 py-2 rounded-xl active:opacity-80`}
+              className={`${kindBg[confirmKind]} disabled:opacity-60 min-h-[44px] flex-row items-center gap-2 px-4 py-2 rounded-xl active:opacity-80`}
               accessibilityRole="button"
-              accessibilityState={{ disabled: !!loading, busy: !!loading }}
+              accessibilityState={{ disabled: !!loading || !!confirmDisabled, busy: !!loading }}
               onPress={onConfirm}
-              disabled={!!loading}
+              disabled={!!loading || !!confirmDisabled}
             >
               {loading ? <ActivityIndicator size="small" color={kindContent[confirmKind]} /> :
                 confirmIcon && <Icon name={confirmIcon} size={18} color={kindContent[confirmKind]} />}

@@ -6,6 +6,9 @@
  * under Hidden, and leaves your profile's Cards tab too (one shared list).
  * Hold a tile (or pick Select from its menu) to hide or sell several at once.
  *
+ * Posts you deleted while holding all their fractions get a chip of their own,
+ * where the fractions can be deleted too.
+ *
  * The bar for the selection floats above the scroll, so the state lives in
  * `useOwnedFractions` and the page places both parts.
  */
@@ -25,13 +28,16 @@ import { cardKey } from "../../libs/hidden-cards";
 import { filterOwned, type OwnedFilter } from "../../libs/owned-fractions";
 import { getEarningPosts } from "../../services/earnings.service";
 import ThemeSurface from "../ui/ThemeSurface";
+import DeletedFractions from "./DeletedFractions";
 import BulkSellSheet from "./BulkSellSheet";
 import { ActionRow } from "./FractionActionsSheet";
 import FractionPositionGrid from "./FractionPositionGrid";
 import { FractionSheet } from "./SheetParts";
 
-export function useOwnedFractions(wallet: string | null | undefined, positions: PortfolioPosition[]) {
-  const [filter, setFilterState] = useState<OwnedFilter>("all");
+export function useOwnedFractions(wallet: string | null | undefined, positions: PortfolioPosition[], deletedPosts: PortfolioPosition[] = []) {
+  const [chip, setFilterState] = useState<OwnedFilter>("all");
+  // The chip goes away with the last deleted post.
+  const filter = chip === "deleted" && !deletedPosts.length ? "all" : chip;
   /** Null = not selecting. */
   const [picked, setPicked] = useState<Set<string> | null>(null);
   const { hidden, setHidden, saving } = useHiddenCards(wallet);
@@ -65,6 +71,7 @@ export function useOwnedFractions(wallet: string | null | undefined, positions: 
     hiddenCount,
     hasEarning: !!earning,
     shown,
+    deletedPosts,
   };
 }
 type Owned = ReturnType<typeof useOwnedFractions>;
@@ -77,7 +84,7 @@ export function OwnedFractions({ owned, onOpen, onSell, onSend }: {
 }) {
   const { t } = useTranslation();
   const [menu, setMenu] = useState<PortfolioPosition | null>(null);
-  const { filter, picked, hidden, shown } = owned;
+  const { filter, picked, hidden, shown, deletedPosts } = owned;
   const inHidden = filter === "hidden";
   const select = (p: PortfolioPosition) => {
     haptic.press();
@@ -100,9 +107,12 @@ export function OwnedFractions({ owned, onOpen, onSell, onSend }: {
           { id: "music", label: t("fractions.ownMusic", { defaultValue: "Music" }) },
           ...(owned.hasEarning ? [{ id: "earning" as const, label: t("fractions.ownEarning", { defaultValue: "With earnings" }) }] : []),
           { id: "hidden", label: t("fractions.ownHidden", { defaultValue: "Hidden" }), count: owned.hiddenCount || undefined },
+          ...(deletedPosts.length ? [{ id: "deleted" as const, label: t("fractions.delDeleted", { defaultValue: "Deleted posts" }), count: deletedPosts.length }] : []),
         ]}
       />
-      {shown.length === 0 ? (
+      {filter === "deleted" ? (
+        <DeletedFractions positions={deletedPosts} />
+      ) : shown.length === 0 ? (
         <View style={styles.empty}>
           <Text style={styles.emptyText}>
             {inHidden ? t("fractions.ownNoneHidden", { defaultValue: "Nothing hidden" }) : t("fractions.ownNoneMatch", { defaultValue: "None of your fractions here" })}

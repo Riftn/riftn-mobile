@@ -41,6 +41,7 @@ import ProfileTabBar, { type ProfileTabItem } from "./ProfileTabBar";
 import ProfileContentToolbar from "./ProfileContentToolbar";
 import ProfileBooksRow from "../Books/ProfileBooksRow";
 import ProfileArrangeSheet from "./ProfileArrangeSheet";
+import ProfileSelectSheet from "./ProfileSelectSheet";
 import ProfileFilterDrawer from "./ProfileFilterDrawer";
 import {
   CONTENT_BACKED_TABS,
@@ -169,12 +170,15 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
   // The creator's own order of posts. Saving in the arrange sheet flips this
   // at once; the account record catches up on its next refresh.
   const [arrangeOpen, setArrangeOpen] = useState(false);
+  const [selectOpen, setSelectOpen] = useState(false);
   const [savedOrder, setSavedOrder] = useState<boolean | null>(null);
   const hasCustomOrder = savedOrder ?? !!user?.profileOrderAt;
   const { toolbar, panel, contentQuery, homePostType } =
     useProfileContentFilters(activeKey, address, hasCustomOrder);
   const openArrange = useCallback(() => setArrangeOpen(true), []);
   const closeArrange = useCallback(() => setArrangeOpen(false), []);
+  const openSelect = useCallback(() => setSelectOpen(true), []);
+  const closeSelect = useCallback(() => setSelectOpen(false), []);
   const handleOrderSaved = useCallback((custom: boolean) => {
     setSavedOrder(custom);
     toolbar.onSortChange(custom ? "custom" : "newest");
@@ -326,16 +330,16 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
   const contentListHeader = useMemo(() => (
     <View>
       {headerTop}
-      <ProfileContentToolbar {...toolbar} showViewToggle onArrange={address ? openArrange : undefined} />
+      <ProfileContentToolbar {...toolbar} showViewToggle onArrange={address ? openArrange : undefined} onSelect={address ? openSelect : undefined} />
     </View>
-  ), [headerTop, toolbar, address, openArrange]);
+  ), [headerTop, toolbar, address, openArrange, openSelect]);
   const homeListHeader = useMemo(() => (
     <View>
       {headerTop}
-      <ProfileContentToolbar {...toolbar} showViewToggle onArrange={address ? openArrange : undefined} />
+      <ProfileContentToolbar {...toolbar} showViewToggle onArrange={address ? openArrange : undefined} onSelect={address ? openSelect : undefined} />
       <ProfileBooksRow address={address} />
     </View>
-  ), [headerTop, toolbar, address, openArrange]);
+  ), [headerTop, toolbar, address, openArrange, openSelect]);
 
   const renderScene = (key: string, { onAnimatedScroll: workletScroll }: ProfilePaneScrollHandlers) => {
     const listHeader = key === "home" ? homeListHeader : CONTENT_BACKED_TABS.includes(key) ? contentListHeader : plainListHeader;
@@ -392,6 +396,7 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
         {arrangeOpen && !!address && (
           <ProfileArrangeSheet visible onClose={closeArrange} address={address} hasCustomOrder={hasCustomOrder} onSaved={handleOrderSaved} />
         )}
+        {selectOpen && !!address && <ProfileSelectSheet visible onClose={closeSelect} address={address} />}
       </>
     )}
     </ProfilePullFrame>

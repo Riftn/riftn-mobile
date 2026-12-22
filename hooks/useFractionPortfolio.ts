@@ -46,7 +46,12 @@ export function livePositions(positions: PortfolioPosition[]): PortfolioPosition
   return positions.filter((p) => !p.postDeleted);
 }
 
-type Candidate = Omit<PortfolioPosition, "balance" | "percentage" | "postDeleted">;
+/** Posts that are gone while you still hold all 1,000 of their fractions. */
+export function wholeDeletedPositions(positions: PortfolioPosition[]): PortfolioPosition[] {
+  return positions.filter((p) => p.postDeleted && p.balance >= TOTAL_FRACTIONS);
+}
+
+type Candidate = Omit<PortfolioPosition, "balance" | "percentage">;
 
 // Keep balances intact even when the underlying post is gone. The same answer
 // fills in the post type where trades and gifts do not carry one.
@@ -56,6 +61,7 @@ async function markDeletedPosts(positions: PortfolioPosition[]): Promise<void> {
   for (let i = 0; i < positions.length; i += STEP) {
     await Promise.all(
       positions.slice(i, i + STEP).map(async (position) => {
+        if (position.postDeleted) return;
         try {
           const res = await fetch(`${base}/nft_info/${encodeURIComponent(position.tokenId)}`);
           const body = position.postType || !res.ok ? null : res.clone();
@@ -289,6 +295,25 @@ async function addWalletFractions(wallet: string, candidates: Map<string, Candid
   }
 }
 
+// Fractions outlive the post they came from. Your own deleted posts come from
+// the server with the title and picture they had.
+async function addDeletedPosts(candidates: Map<string, Candidate>) {
+  const deleted = await collect.deletedPosts().catch(() => null);
+  for (const post of deleted?.items ?? []) {
+    const tokenId = String(post.tokenId);
+    const chainId = Number(post.chainId) || DEFAULT_FRACTION_CHAIN;
+    candidates.set(positionKey(tokenId, chainId), {
+      tokenId,
+      chainId,
+      title: post.name || null,
+      imageUrl: fractionImageFor(post, 200) || null,
+      postType: post.postType || null,
+      isCreator: true,
+      postDeleted: true,
+    });
+  }
+}
+
 export function useFractionPortfolio(
   address: string | null | undefined,
   options: { enabled?: boolean; refreshOnMount?: boolean; includeWallet?: boolean } = {},
@@ -390,7 +415,10 @@ export function useFractionPortfolio(
       }
 
       const knownCount = candidates.size;
-      if (includeWallet) await addWalletFractions(key, candidates);
+      if (includeWallet) {
+        await addWalletFractions(key, candidates);
+        await addDeletedPosts(candidates);
+      }
       if (trades.error && ownListings.error && !gifts.length && candidates.size === knownCount) throw trades.error;
       return resolveBalances(Array.from(candidates.values()), key);
     },

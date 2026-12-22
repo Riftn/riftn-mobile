@@ -511,6 +511,14 @@ function AppNavigatorContent() {
           name={ScreenNames.Careers}
           getComponent={() => deferredScreen('../screens/CareersScreen#default', () => require("../screens/CareersScreen").default)}
         />
+        <Stack.Screen
+          name={ScreenNames.CompanyCareers}
+          getComponent={() => deferredScreen('../screens/CompanyCareersScreen#default', () => require("../screens/CompanyCareersScreen").default)}
+        />
+        <Stack.Screen
+          name={ScreenNames.PostJob}
+          getComponent={() => deferredScreen('../screens/PostJobScreen#default', () => require("../screens/PostJobScreen").default)}
+        />
         {/* Public: explains prize draws; reads no live draw state. */}
         <Stack.Screen
           name={ScreenNames.Raffle}

@@ -2050,6 +2050,32 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   const [replyingToBefore, replyingToAfter = ""] = t("governance.discussion.replyingTo", {
     name: "\u0000",
   }).split("\u0000");
+  // First line of the box itself, so the target and the text read as one thing.
+  const replyStrip = replyTo || editingComment ? (
+    <View className="flex-row items-center" style={{ minHeight: 20, marginBottom: 6 }} testID="comment-reply-tag">
+      <Icon name="CornerDownLeft" size={14} color="#A6A9AC" />
+      <Text numberOfLines={1} className="flex-1 text-xs text-theme-neutrals-400" style={{ marginLeft: 6 }}>
+        {editingComment ? (
+          t("comments.editingComment")
+        ) : (
+          <>
+            {replyingToBefore}
+            <Text className="font-semibold">{replyToName}</Text>
+            {replyingToAfter}
+          </>
+        )}
+      </Text>
+      <TouchableOpacity
+        onPress={cancelReplyOrEdit}
+        activeOpacity={0.7}
+        hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+        accessibilityRole="button"
+        accessibilityLabel={editingComment ? t("comments.cancelEdit") : t("comments.cancelReply")}
+      >
+        <Icon name="X" size={16} color="#A6A9AC" />
+      </TouchableOpacity>
+    </View>
+  ) : null;
 
   return (
     <View
@@ -2161,33 +2187,9 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
           {stage && (
             <FrostedPill tint={stageGlassTint} borderRadius={skin?.square ? 0 : 12} bordered={false} />
           )}
-          {/* Replying / Editing indicator */}
-          {(replyTo || editingComment) && !recorder.isRecording && (
-            <View
-              className={isMinimal ? "flex-row items-center py-2" : "flex-row items-center py-2 bg-theme-neutrals-800/50"}
-              style={{ paddingHorizontal: COMPOSER.gutter }}
-            >
-              <Text className="flex-1 text-xs text-theme-neutrals-400">
-                {editingComment ? (
-                  t("comments.editingComment")
-                ) : (
-                  <>
-                    {replyingToBefore}
-                    <Text className="font-semibold">{replyToName}</Text>
-                    {replyingToAfter}
-                  </>
-                )}
-              </Text>
-              <TouchableOpacity
-                onPress={cancelReplyOrEdit}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel={editingComment ? t("comments.cancelEdit") : t("comments.cancelReply")}
-              >
-                <Icon name="X" size={18} color={theme.colors.mutedForeground} />
-              </TouchableOpacity>
-            </View>
-          )}
+          {mediaAttachment && !attachedVisual && !recorder.isRecording && replyStrip ? (
+            <View style={{ paddingHorizontal: COMPOSER.gutter + 12, paddingTop: 8 }}>{replyStrip}</View>
+          ) : null}
 
           {/* Mention suggestions */}
           <MentionSuggestions
@@ -2278,6 +2280,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
                   minHeight: COMPOSER.control + 4,
                 }}
               >
+                {replyStrip}
                 <TextInput
                   ref={inputRef}
                   value={inputText}

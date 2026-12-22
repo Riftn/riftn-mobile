@@ -25,7 +25,7 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 import { OwnedFractions, OwnedFractionsBar, useOwnedFractions } from "./OwnedFractions";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { hasDeletedPosition } from "../../libs/fractionPostStatus";
-import { useFractionPortfolio, livePositions, readFractionBalance, type PortfolioPosition } from "../../hooks/useFractionPortfolio";
+import { useFractionPortfolio, livePositions, wholeDeletedPositions, readFractionBalance, type PortfolioPosition } from "../../hooks/useFractionPortfolio";
 import { useOfferResponse } from "../../hooks/useFractionCheckout";
 import {
   useCancelListing,
@@ -149,10 +149,12 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
   const closeDeadOffers = useCloseDeadOffers(wallet, offers.data?.received, reject);
 
   // Fractions of a deleted post stay on-chain, but the post is gone, so the
-  // portfolio leaves them out entirely.
+  // portfolio leaves them out. The ones you hold all of wait under their own
+  // chip, where they can be deleted too.
   const allPositions = useMemo(() => portfolio.data || [], [portfolio.data]);
   const positions = useMemo(() => livePositions(allPositions), [allPositions]);
-  const owned = useOwnedFractions(wallet, positions);
+  const deletedPosts = useMemo(() => wholeDeletedPositions(allPositions), [allPositions]);
+  const owned = useOwnedFractions(wallet, positions, deletedPosts);
 
   if (!wallet) {
     return (
@@ -242,7 +244,7 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
                 <Text style={styles.retryText}>{t("common.retry")}</Text>
               </Pressable>
             </View>
-          ) : positions.length === 0 ? (
+          ) : positions.length + deletedPosts.length === 0 ? (
             <View style={styles.emptyBox}>
               <Icon name="Image" size={30} color="#3F3F46" />
               <Text style={styles.emptyText}>{t("fractions.noneHeldYet")}</Text>
