@@ -8,7 +8,10 @@ import StandaloneTabBar from '../../navigation/StandaloneTabBar';
 
 export interface UserProfileBottomSheetProps {
   visible: boolean;
+  /** Steps aside for a page opened from the profile, which comes back after it. */
   onClose: () => void;
+  /** The person left the profile (Back, swipe, a tab): it stays closed. Falls back to onClose. */
+  onDismiss?: () => void;
   onOpenComplete?: () => void;
   /** The closing page is fully gone, so its content can be dropped. */
   onCloseComplete?: () => void;
@@ -32,7 +35,7 @@ function content() {
 /** Paint and move the light page before evaluating the profile's feed and hooks. */
 export default function UserProfileBottomSheet(props: UserProfileBottomSheetProps) {
   usePerfProbe("ProfileSheet");
-  const { visible, usernameOrAddress, embedded, onClose, onOpenComplete, onCloseComplete, onWindowShown, onNeverShown, parked = false } = props;
+  const { visible, usernameOrAddress, embedded, onClose, onDismiss = onClose, onOpenComplete, onCloseComplete, onWindowShown, onNeverShown, parked = false } = props;
   const [readyIdentifier, setReadyIdentifier] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const visibleRef = useRef(visible);
@@ -77,15 +80,15 @@ export default function UserProfileBottomSheet(props: UserProfileBottomSheetProp
   if (embedded) return Content ? <Content {...props} /> : null;
   const bar = holdBar && (Platform.OS !== 'android' || holdBarLater) ? (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-      <StandaloneTabBar onBeforeNavigate={onClose} />
+      <StandaloneTabBar onBeforeNavigate={onDismiss} />
     </View>
   ) : null;
   return <>
-    <ProfileSurface visible={visible} keepMounted={!!usernameOrAddress} onClose={onClose} onOpenComplete={complete} onCloseComplete={onCloseComplete} onWindowShown={onWindowShown} onNeverShown={onNeverShown}>
+    <ProfileSurface visible={visible} keepMounted={!!usernameOrAddress} onClose={onDismiss} onOpenComplete={complete} onCloseComplete={onCloseComplete} onWindowShown={onWindowShown} onNeverShown={onNeverShown}>
       {/* A parked profile holds no players and runs no ambient motion. */}
       <FeedPlaybackActiveContext.Provider value={!parked}>
         <ProfileSongVisibleContext.Provider value={visible && !parked}>
-          {Content ? <Content {...props} visible={contentVisible} /> : visible || usernameOrAddress ? <RouteLoadingShell profile who={usernameOrAddress} onBack={onClose} /> : null}
+          {Content ? <Content {...props} visible={contentVisible} /> : visible || usernameOrAddress ? <RouteLoadingShell profile who={usernameOrAddress} onBack={onDismiss} /> : null}
         </ProfileSongVisibleContext.Provider>
       </FeedPlaybackActiveContext.Provider>
       {Platform.OS === 'android' ? null : bar}

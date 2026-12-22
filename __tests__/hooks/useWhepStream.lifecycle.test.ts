@@ -98,3 +98,47 @@ it('drops the audience connection during a local broadcast and can listen again 
     release();
   }
 });
+
+describe('leaving the app with a live that floats', () => {
+  const open = async (frames: jest.Mock) => {
+    const live = { ...session(), framesDecoded: frames };
+    subscribe.mockResolvedValue(live);
+    const refused = jest.fn();
+    const viewer = renderHook(() => useWhepStream({ enabled: true, stream: broadcast, canFloat: () => true, onFloatRefused: refused }));
+    await act(async () => {});
+    act(() => viewer.result.current.onPicture({ width: 1280, height: 720 }));
+    return { viewer, refused, live };
+  };
+  const pass = (ms: number) => act(async () => { await jest.advanceTimersByTimeAsync(ms); });
+  beforeEach(() => { jest.useFakeTimers(); });
+  afterEach(() => { jest.useRealTimers(); });
+
+  it('keeps the same picture while the window is up, and lets go once it is closed', async () => {
+    let shown = 0;
+    let moving = true;
+    const { viewer, refused, live } = await open(jest.fn(async () => (moving ? (shown += 10) : shown)));
+    act(() => appStateListener('background'));
+    await pass(20_000);
+    expect(viewer.result.current.stream).toBe(live.stream);
+    // Back in the app: nothing reconnects.
+    await act(async () => appStateListener('active'));
+    expect(viewer.result.current.stream).toBe(live.stream);
+    expect(subscribe).toHaveBeenCalledTimes(1);
+    act(() => appStateListener('background'));
+    await pass(3_000);
+    moving = false;
+    await pass(11_000);
+    expect(viewer.result.current.stream).toBeNull();
+    expect(refused).not.toHaveBeenCalled();
+    viewer.unmount();
+  });
+
+  it('hands the sound over when no window came up', async () => {
+    const { viewer, refused } = await open(jest.fn(async () => 40));
+    act(() => appStateListener('background'));
+    await pass(2_100);
+    expect(refused).toHaveBeenCalledTimes(1);
+    expect(viewer.result.current.stream).toBeNull();
+    viewer.unmount();
+  });
+});

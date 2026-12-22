@@ -1,6 +1,6 @@
 import { ethers } from 'ethers';
 jest.mock('../../config/web3.constants', () => ({ NETWORK_URLS: { 8453: 'base-rpc', 1: 'ethereum-rpc' } }));
-jest.mock('../../config/solana.constants', () => ({ SOLANA_MAINNET_CHAIN_ID: 101, SOLANA_SPL_TOKENS: [], getSolanaRpcUrl: () => 'solana-rpc' }));
+jest.mock('../../config/solana.constants', () => ({ SOLANA_MAINNET_CHAIN_ID: 101, SOLANA_SPL_TOKENS: [{ address: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', symbol: 'USDC', name: 'USD Coin', decimals: 6 }], getSolanaRpcUrl: () => 'solana-rpc' }));
 import { groupWalletTokens, readWalletTokens, walletRpc, type WalletToken } from '../../libs/wallet-tokens';
 
 afterEach(() => { jest.restoreAllMocks(); jest.useRealTimers(); });
@@ -61,4 +61,25 @@ it('groups decimal amounts across chains without mixing raw precisions', () => {
     { ...token, chainId: 1, decimals: 6, balance: null },
   ];
   expect(groupWalletTokens(tokens)[0]).toMatchObject({ amount: 4, unknown: true, tokens });
+});
+
+it('reads the known Solana coins one by one when the node refuses to list them', async () => {
+  const { readWalletTokens: read } = require('../../libs/wallet-tokens');
+  const owner = '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM';
+  const mint = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+  const usdc = { data: { parsed: { info: { mint, tokenAmount: { amount: '1500000', decimals: 6 } } } } };
+  const before = global.fetch;
+  let asked = 0;
+  global.fetch = jest.fn(async (_url: string, init: any) => {
+    const { method } = JSON.parse(init.body);
+    const body = method === 'getBalance' ? { result: { value: 2e9 } }
+      : method === 'getTokenAccountsByOwner' ? { error: { message: 'Indexed requests require a personal token' } }
+      : { result: { value: asked++ ? [null] : [null, usdc] } };
+    return { ok: true, json: async () => body };
+  }) as any;
+  try {
+    const tokens = await read(owner, 101);
+    expect(tokens.find((token: any) => token.symbol === 'SOL')).toMatchObject({ balance: '2.0', incomplete: false });
+    expect(tokens.find((token: any) => token.address === mint)?.balance).toBe('1.5');
+  } finally { global.fetch = before; }
 });

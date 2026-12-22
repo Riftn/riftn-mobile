@@ -1,5 +1,6 @@
 import EntityCover from '../covers/EntityCover';
 import { StoreImport } from "./StoreImport";
+import PrintShopEntry from "./PrintShopSheet";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 /**
  * MyStoreTab
@@ -1005,7 +1006,14 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
       <PagePanel flush>
 
       {subTab === "listings" && activeStore && (
-        <View style={styles.importBox}><StoreImport key={activeStore.id} store={activeStore} listings={storeListings} /></View>
+        <View style={styles.importBox}>
+          <PrintShopEntry
+            key={`print-${activeStore.id}`}
+            storeId={activeStore.id}
+            listingIds={storeListings.filter((l) => l.status !== "deleted").map((l) => l.id)}
+          />
+          <StoreImport key={activeStore.id} store={activeStore} listings={storeListings} />
+        </View>
       )}
       {subTab === "listings" ? (
         storeListings.length === 0 ? (

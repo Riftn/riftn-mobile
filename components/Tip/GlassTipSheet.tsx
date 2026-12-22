@@ -1544,5 +1544,6 @@ export default function GlassTipSheet(props: GlassTipSheetProps) {
       commentId: props.commentId === undefined ? undefined : String(props.commentId),
       name: props.recipientName,
     }}
+    onSent={props.commentId === undefined ? (tokens) => props.onSuccess?.(tokens) : undefined}
   />;
 }

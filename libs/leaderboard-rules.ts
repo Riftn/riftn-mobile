@@ -32,6 +32,7 @@ export interface RankableEntry {
   subscribers?: number;
   directReferrals?: number;
   secondaryReferrals?: number;
+  liveTotal?: number;
   delta?: number;
   hideBadgeAndBalance?: boolean;
   rank?: number;
@@ -61,6 +62,7 @@ export function getEntryValue(
   period: LeaderboardPeriod,
 ): number {
   if (isReferralBoard(sort)) return entry.directReferrals ?? 0;
+  if (sort === 'live') return entry.liveTotal ?? 0;
   if (period !== 'all' && typeof entry.delta === 'number') return entry.delta;
   switch (sort) {
     case 'sentTips':

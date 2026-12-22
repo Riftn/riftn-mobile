@@ -67,3 +67,31 @@ it('iPhone: closing a video waits for its slide, then brings the profile back wi
   act(() => tree.unmount());
   jest.useRealTimers();
 });
+
+it('Back, a swipe or a tab: the profile stays closed when a page opened right after is left', () => {
+  const { nav, go } = fakeNav();
+  let profile!: ReturnType<typeof useUserProfileSheet>;
+  function Page() { profile = useUserProfileSheet(); return null; }
+  let tree!: ReturnType<typeof create>;
+  act(() => {
+    tree = create(
+      <NavigationContainerRefContext.Provider value={nav as any}>
+        <UserProfileSheetProvider><Page /></UserProfileSheetProvider>
+      </NavigationContainerRefContext.Provider>,
+    );
+  });
+  const sheet = () => tree.root.findByType('Profile' as any);
+  act(() => profile.showUserProfile('member'));
+  act(() => sheet().props.onDismiss());
+  expect(sheet().props.visible).toBe(false);
+  act(() => go({ key: 'post', name: 'PostDetail' }));
+  act(() => go({ key: 'home', name: 'Home' }));
+  expect(sheet().props.visible).toBe(false);
+  // A page opened from the profile itself still comes back to it.
+  act(() => profile.showUserProfile('member'));
+  act(() => sheet().props.onClose());
+  act(() => go({ key: 'post', name: 'PostDetail' }));
+  act(() => go({ key: 'home', name: 'Home' }));
+  expect(sheet().props.visible).toBe(true);
+  act(() => tree.unmount());
+});

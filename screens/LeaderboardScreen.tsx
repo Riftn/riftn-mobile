@@ -1,4 +1,5 @@
 import { metrics, explain, scoreText, personal, type Metric, type AudienceFields } from "../libs/audience-board";
+import { rankLive, type LiveMetric } from "../libs/live-board";
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -72,6 +73,8 @@ interface ListHeaderContentProps {
   showRefreshMe: boolean;
   affiliateMetric: AffiliateMetric;
   onAffiliateMetricChange: (metric: AffiliateMetric) => void;
+  liveMetric: LiveMetric;
+  onLiveMetricChange: (metric: LiveMetric) => void;
   metric: Metric;
   chooseMetric: (metric: Metric) => void;
   position: string;
@@ -123,6 +126,8 @@ const ListHeaderContent = React.memo<ListHeaderContentProps>(
     showRefreshMe,
     affiliateMetric,
     onAffiliateMetricChange,
+    liveMetric,
+    onLiveMetricChange,
     metric, chooseMetric, position,
   }) => {
     const { t } = useTranslation();
@@ -139,6 +144,18 @@ const ListHeaderContent = React.memo<ListHeaderContentProps>(
             tabs={[
               { id: "joined", label: t("leaderboard.joined") },
               { id: "views", label: t("leaderboard.linkViews") },
+            ]}
+          />
+        ) : null}
+        {sortCategory === "live" ? (
+          <PageTabs<LiveMetric>
+            size="sm"
+            value={liveMetric}
+            onChange={onLiveMetricChange}
+            style={{ paddingHorizontal: 16, paddingTop: 2 }}
+            tabs={[
+              { id: "longest", label: t("leaderboard.liveLongest") },
+              { id: "total", label: t("leaderboard.liveTotal") },
             ]}
           />
         ) : null}
@@ -224,6 +241,12 @@ const toRow = (u: LeaderboardUser & { directReferrals?: number; secondaryReferra
   badgeBalance: u.badgeBalance,
   badgeLock: u.badgeLock,
   hideBadgeAndBalance: u.hideBadgeAndBalance,
+  liveLongest: u.liveLongest,
+  liveTotal: u.liveTotal,
+  liveStreams: u.liveStreams,
+  liveTitle: u.liveTitle,
+  liveAt: u.liveAt,
+  isLive: u.isLive,
 });
 
 /**
@@ -259,6 +282,7 @@ const LeaderboardScreen = () => {
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
   const [affiliateMetric, setAffiliateMetric] = useState<AffiliateMetric>("joined");
   const affiliateMetricRef = useRef<AffiliateMetric>("joined");
+  const [liveMetric, setLiveMetric] = useState<LiveMetric>("longest");
   const [refreshMeBusy, setRefreshMeBusy] = useState(false);
   const [refreshMeCooldown, setRefreshMeCooldown] = useState(false);
   const hasLoadedOnce = useRef(!!kept);
@@ -400,6 +424,12 @@ const LeaderboardScreen = () => {
     [loadData]
   );
 
+  // Both figures come with the board, so the switch only re-ranks it.
+  const handleLiveMetricChange = useCallback((next: LiveMetric) => {
+    setLiveMetric(next);
+    setSortDirection("desc");
+  }, []);
+
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     loadData(sortCategory, period, { isRefresh: true, force: true });
@@ -448,18 +478,21 @@ const LeaderboardScreen = () => {
   // Search thins the list and the toggle reverses it; neither renumbers —
   // `rank` was assigned once against the whole board.
   const filteredData = useMemo(() => {
+    const board = sortCategory === "live"
+      ? rankLive(data, liveMetric).map((row, i) => ({ ...row, rank: i + 1 }))
+      : data;
     const q = searchQuery.trim().toLowerCase();
     const list = q
-      ? data.filter(
+      ? board.filter(
           (row) =>
             row.username.toLowerCase().includes(q) ||
             row.title?.toLowerCase().includes(q) ||
             row.displayName.toLowerCase().includes(q) ||
             row.account.toLowerCase().includes(q)
         )
-      : data;
+      : board;
     return sortDirection === "desc" ? list : [...list].reverse();
-  }, [data, searchQuery, sortDirection]);
+  }, [data, searchQuery, sortDirection, sortCategory, liveMetric]);
 
   const handlePressRow = useCallback(
     (username: string) => {
@@ -511,10 +544,11 @@ const LeaderboardScreen = () => {
         item={item}
         sort={sortCategory}
         period={period}
+        liveMetric={liveMetric}
         onPress={handlePressRow}
       />
     ),
-    [sortCategory, period, handlePressRow, metric]
+    [sortCategory, period, liveMetric, handlePressRow, metric]
   );
 
   const getItemLayout = useCallback(
@@ -561,12 +595,16 @@ const LeaderboardScreen = () => {
         showRefreshMe={Boolean(authUser) && selectedPill === "holdings"}
         affiliateMetric={affiliateMetric}
         onAffiliateMetricChange={handleAffiliateMetricChange}
+        liveMetric={liveMetric}
+        onLiveMetricChange={handleLiveMetricChange}
       />
     ),
     [
       metric, chooseMetric, position,
       affiliateMetric,
       handleAffiliateMetricChange,
+      liveMetric,
+      handleLiveMetricChange,
       selectedPill,
       handleCategoryChange,
       selectedPeriod,

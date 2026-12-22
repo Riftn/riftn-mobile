@@ -268,7 +268,9 @@ export default function BookReaderScreen() {
   };
 
   const goChapter = (n: number) => navigation.replace(ScreenNames.BookReader, { slug, no: n });
-  const toBook = () => navigation.navigate(ScreenNames.Book, { slug });
+  // popTo, not navigate: navigate stacks a second copy of the book on the
+  // reader, and Back then bounces between the two.
+  const toBook = () => navigation.popTo(ScreenNames.Book, { slug });
 
   const shareChapter = () => {
     const url = BOOK_PAGE_URL(slug, no);

@@ -16,6 +16,7 @@ import {
   updateNotificationPreferences,
 } from "../../services/push/push.service";
 import { toastError } from "../../libs";
+import { useCreatorTipPrefs } from "../../libs/creator-tip-prefs";
 
 interface QuickSettingsSheetProps {
   visible: boolean;
@@ -75,6 +76,8 @@ const QuickSettingsSheet: React.FC<QuickSettingsSheetProps> = ({
   const accentFill = skin ? notificationAccentFill(accent) : FG;
   const accentInk = '#09090B';
   const user = useUser();
+  const account = user as { walletAddress?: string | null; address?: string | null } | null;
+  const tips = useCreatorTipPrefs(account?.walletAddress || account?.address);
   const { patchUser } = useAuthActions();
   const [prefs, setPrefs] = useState<NotificationPreferences>(() => readPrefs(user));
 
@@ -144,6 +147,14 @@ const QuickSettingsSheet: React.FC<QuickSettingsSheetProps> = ({
             <CustomSwitch value={prefs.inApp[row.key] !== false} onValueChange={(v) => toggle(row.key, v)} />
           </View>
         ))}
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 }}>
+          <Icon name="Lightbulb" size={19} color={FG} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 14.5, color: FG }}>{t("creatorTip.setting", "Creator tips")}</Text>
+            <Text style={{ fontSize: 12.5, color: MUTED }}>{t("creatorTip.settingDesc", "One short tip a week from your own numbers")}</Text>
+          </View>
+          <CustomSwitch value={!!tips.prefs && tips.prefs.pace !== "off"} onValueChange={(on) => tips.setPace(on ? "week" : "off")} />
+        </View>
 
         <TouchableOpacity
           onPress={() => { onClose(); onOpenAllSettings(); }}

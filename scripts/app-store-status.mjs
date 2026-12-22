@@ -15,7 +15,7 @@ import { appendFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from
 import { createHash } from 'node:crypto';
 import { basename, join } from 'node:path';
 import { configureRiftTipPack } from './app-store-rift-tip-pack.mjs';
-import { configureTokenPacks, submitTokenPacks } from './app-store-token-packs.mjs';
+import { addTokenPacksToSubmission, configureTokenPacks } from './app-store-token-packs.mjs';
 
 const APP_ID = '6770382811';
 const PROJECT = '@dehubapp/dehubmobile';
@@ -388,7 +388,7 @@ if (submitVersion) {
       if (saved.error) return fail(`review notes: ${saved.error}`);
       say('- review notes set');
     }
-    if (process.env.SUBMIT_TOKEN_PACKS === 'true') await submitTokenPacks({ get, appId: APP_ID, say });
+    const withTokenPacks = process.env.SUBMIT_TOKEN_PACKS === 'true';
 
     // One open submission per platform: reuse it if an earlier try left one.
     const open = await get(`/v1/apps/${APP_ID}/reviewSubmissions?filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=1`);
@@ -401,12 +401,17 @@ if (submitVersion) {
       if (made.error) return fail(`could not open a submission: ${made.error}`);
       submission = made.data;
     }
-    const items = await get(`/v1/reviewSubmissions/${submission.id}/items?limit=10`);
+    const items = await get(`/v1/reviewSubmissions/${submission.id}/items?limit=50&include=appStoreVersion,inAppPurchaseVersion`);
     if (items.error) return fail(items.error);
-    if (buildNumber && items.data.length) {
+    const itemVersion = i => i.relationships?.appStoreVersion?.data?.id;
+    // A stopped Token pack run leaves this version (and some packs) behind;
+    // anything else in the submission is not ours to send.
+    const resumable = withTokenPacks && items.data.every(i =>
+      itemVersion(i) === version.id || i.relationships?.inAppPurchaseVersion?.data?.id);
+    if ((buildNumber || withTokenPacks) && items.data.length && !resumable) {
       return fail('the open submission already contains items');
     }
-    if (!items.data.length) {
+    if (withTokenPacks ? !items.data.some(i => itemVersion(i) === version.id) : !items.data.length) {
       const item = await get('/v1/reviewSubmissionItems', 'POST', {
         data: {
           type: 'reviewSubmissionItems',
@@ -417,6 +422,13 @@ if (submitVersion) {
         },
       });
       if (item.error) return fail(`could not add the version to the submission: ${item.error}`);
+    }
+    if (withTokenPacks) {
+      // Never send the version without its packs: Apple would approve it alone.
+      const packs = await addTokenPacksToSubmission({
+        get, appId: APP_ID, submissionId: submission.id, items: items.data, say,
+      });
+      if (packs.error) return fail(`${packs.error}; nothing was sent to review`);
     }
     const sent = await get(`/v1/reviewSubmissions/${submission.id}`, 'PATCH', {
       data: { type: 'reviewSubmissions', id: submission.id, attributes: { submitted: true } },

@@ -11,7 +11,7 @@ describe("cinematic Music and Live tabs (System theme, phones)", () => {
 
     expect(hook).toContain('theme === "immersive" && !skin && Math.min(width, height) <= CINEMATIC_PHONE_MAX_WIDTH');
     expect(hook).toContain("CINEMATIC_PHONE_MAX_WIDTH = 639");
-    expect(home).toContain("if (cinematicPhone) {\n        return (\n          <CinematicMusic");
+    expect(home).toContain("if (cinematicPhone) {\n        return (\n          <ImmersiveMusic");
     expect(home).toContain('if (feedType === "live" && cinematicPhone) {');
   });
 
@@ -26,10 +26,17 @@ describe("cinematic Music and Live tabs (System theme, phones)", () => {
     expect(streamMatchesGame(undefined, cod)).toBe(false);
   });
 
-  it("sorts the chart by views for Top 50 and by date for New", () => {
-    const music = read("components", "Music", "CinematicMusic.tsx");
-    expect(music).toContain('useMusicChart("views", chip === "top", address)');
-    expect(music).toContain('useMusicChart("createdAt", chip === "new", address)');
-    expect(music).toContain("const heroStation = (isPlaying && currentStation) || radioStations[0];");
+  it("puts the song on the deck and steps through the chart as shown", () => {
+    const music = read("components", "Music", "ImmersiveMusic.tsx");
+    expect(music).toContain('postType: "feed-audio", unit: CHART_SIZE, sortMode: songSort');
+    expect(music).toContain("const song = picked ?? songChart[0];");
+    expect(music).toContain("(index + by + rows.length) % rows.length");
+    // Hidden, not unmounted: a playing song survives the other tabs.
+    expect(music).toContain("<View style={!onSongs && styles.hidden}>");
+  });
+
+  it("draws the record from the same file as web, wherever the hand is tested", () => {
+    const scratch = read("components", "Home", "useVinylScratch.ts");
+    expect(scratch).toContain("vinylDisc(width, height)");
   });
 });

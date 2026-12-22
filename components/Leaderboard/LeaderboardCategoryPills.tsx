@@ -16,6 +16,7 @@ export type SortCategory =
   | "followers"
   | "likes"
   | "subscribers"
+  | "live"
   | "affiliates"
   | "ogChallenge";
 
@@ -37,6 +38,7 @@ const CATEGORIES: CategoryDef[] = [
   { key: "followers", label: "leaderboard.followers", icon: "people-outline" },
   { key: "likes", label: "leaderboard.likes", icon: "heart-outline" },
   { key: "subscribers", label: "leaderboard.subscribers", icon: "star-outline" },
+  { key: "live", label: "leaderboard.live", icon: "radio-outline" },
   { key: "affiliates", label: "leaderboard.affiliates", icon: "share-social-outline" },
   // Invites that brought back original DHB holders (services/og-challenge-leaderboard).
   { key: "ogChallenge", label: "leaderboard.ogChallenge", icon: "trophy-outline" },

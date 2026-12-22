@@ -26,7 +26,7 @@ on:
         type: string
         default: ''
       submit_token_packs:
-        description: Send ready Token packs to review with the submitted version
+        description: Send the Token packs in the same review as the submitted version (stops if any pack cannot go)
         type: boolean
         default: false
       release_if_approved:

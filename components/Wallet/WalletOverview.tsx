@@ -17,11 +17,9 @@ import { DeHubRefreshControl } from '../Feed/DeHubRefreshControl';
 import { useUser } from '../../context/AuthContext';
 import { useWalletTokens } from '../../hooks/useWalletTokens';
 import { useSubscriptionCredits } from '../../hooks/useSubscriptionCredits';
-import { useDexSigner } from '../../hooks/useDexSigner';
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { dhbPosition, dhbBreakdown } from '../../libs/dhb-position';
 import { groupWalletTokens, readWalletTokenMetadata, saveWalletToken, WALLET_CHAINS, type WalletGroup, type WalletToken, type TokenMetadata } from '../../libs/wallet-tokens';
-import { writeContractAA } from '../../libs/aa.write';
 import { copyToClipboard } from '../../libs/clipboard.utils';
 import { toastInfo, toastSuccess } from '../../libs/toast';
 import { ScreenNames } from '../../navigation/ScreenNames';
@@ -29,24 +27,16 @@ import { DIGITAL_PURCHASES_ENABLED, useWebPurchaseLinkAllowed } from '../../conf
 import { openWebPurchase } from '../common/WebPurchaseLink';
 import { FIELD_TEXT } from '../../theme/inputs';
 import TradeSheet from './TradeSheet';
-import ArcSendSheet from './ArcSendSheet';
+import { COIN_ICONS, SendCoinPicker, SendCoinSheet } from './SendCoinSheets';
 import { AppTokenHistorySheet, AppTokenSendSheet } from './AppTokenSheets';
 import RiftTipCreditSheet from '../Tip/RiftTipCreditSheet';
 import BuyTokensSheet from './BuyTokensSheet';
 import { TOKEN_STORE_AVAILABLE } from '../../libs/token-store';
 import { RIFT_TIP_PURCHASES_AVAILABLE, useRiftTipCreditSummary } from '../../hooks/useRiftTipCredits';
 import { useAppTokens, useAppTokensEnabled } from '../../hooks/useAppTokens';
-import AddressInputTools from '../common/AddressInputTools';
 import { tokenLabel, tokensWord } from '../../libs/token-label';
 import CollectedGrid from '../NftMarket/CollectedGrid';
 
-const ICONS: Record<string, any> = {
-  DHB: require('../../assets/web-icons/dehub-coin.png'),
-  ETH: require('../../assets/chains/ethereum-icon.png'),
-  BNB: require('../../assets/chains/bnb-icon.png'),
-  USDC: require('../../assets/tokens/USDC.png'),
-  USDT: require('../../assets/tokens/USDT.png'),
-};
 const format = (value: number) => value > 0 && value < 0.01 ? '<0.01' : value.toLocaleString('en-US', { maximumFractionDigits: 2 });
 const networkName = (chainId: number) => WALLET_CHAINS.find(chain => chain.id === chainId)?.name || String(chainId);
 
@@ -64,7 +54,7 @@ function Action({ label, icon, onPress }: { label: string; icon: IconName; onPre
   </View>;
 }
 function TokenIcon({ symbol }: { symbol: string }) {
-  return ICONS[symbol] ? <Image source={ICONS[symbol]} style={s.tokenIcon} /> : <View style={[s.tokenIcon, s.unknownIcon]}><Text style={s.muted}>{symbol.slice(0, 3)}</Text></View>;
+  return COIN_ICONS[symbol] ? <Image source={COIN_ICONS[symbol]} style={s.tokenIcon} /> : <View style={[s.tokenIcon, s.unknownIcon]}><Text style={s.muted}>{symbol.slice(0, 3)}</Text></View>;
 }
 function AddressQr({ address }: { address: string }) {
   const qr = useMemo(() => {
@@ -125,11 +115,10 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
   };
   const [receiveNetwork, setReceiveNetwork] = useState('evm');
   const [send, setSend] = useState<WalletToken | null>(null);
-  const [sendPicker, setSendPicker] = useState<WalletToken[] | null>(null);
+  const [sendPicker, setSendPicker] = useState<{ coins: WalletToken[]; withTokens: boolean } | null>(null);
   const [trade, setTrade] = useState(false);
   const [importing, setImporting] = useState(false);
   const [breakdown, setBreakdown] = useState(false);
-  const [arc, setArc] = useState<WalletToken | null>(null);
   const groups = useMemo(() => groupWalletTokens(wallet.tokens), [wallet.tokens]);
   const query = search.trim().toLowerCase();
   const visible = groups.filter(item => !(appTokensOn && item.symbol === 'DHB') && `${item.symbol} ${item.name} ${tokenLabel(item.symbol)}`.toLowerCase().includes(query) && (item.amount > 0 || item.unknown || item.tokens.some(token => token.isCustom)));
@@ -142,21 +131,18 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
     (appTokensOn ? appPosition : staked) * (wallet.prices.DHB || 0),
   );
   const receiveAddress = receiveNetwork === 'solana' && wallet.solanaAddress ? wallet.solanaAddress : wallet.address;
-  const funded = wallet.tokens.filter(token => Number(token.balance) > 0);
+  // Everything held on a network. Our own coin moves as in-app Tokens instead.
+  const worth = (token: WalletToken) => Number(token.balance) * (wallet.prices[token.symbol] || 0);
+  const sendable = wallet.tokens.filter(token => !(appTokensOn && token.symbol === 'DHB')).sort((a, b) => worth(b) - worth(a));
 
-  function openSend(tokens: WalletToken[]) {
+  // One coin to choose from needs no question; a coin on several networks does.
+  function openSend(tokens: WalletToken[], withTokens = false) {
     setGroup(null);
-    const options = tokens.filter(token => Number(token.balance) > 0 && token.chainId !== 101);
-    if (!options.length) {
-      toastInfo(tokens.some(token => token.chainId === 101 && Number(token.balance) > 0)
-        ? t('wallet.solanaSendUnavailable', 'Sending on Solana is not available yet') : t('wallet.noTokensToSend'));
-    } else if (options.length > 1) setSendPicker(options);
-    else selectSend(options[0]);
-  }
-  function selectSend(token: WalletToken) {
-    setSendPicker(null);
-    if (token.chainId === 5042 && token.isNative) setArc(token);
-    else setSend(token);
+    const coins = tokens.filter(token => Number(token.balance) > 0);
+    if (withTokens && !coins.length) setAppSend(true);
+    else if (!withTokens && coins.length === 1) setSend(coins[0]);
+    else if (coins.length) setSendPicker({ coins, withTokens });
+    else toastInfo(t('wallet.noTokensToSend'));
   }
 
   return <View style={s.screen}>
@@ -182,7 +168,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
       <View style={s.inset}>
         <View style={s.actions}>
           <Action label={t('wallet.receive')} icon="ArrowDownToLine" onPress={() => setReceive(true)} />
-          <Action label={t('wallet.send')} icon="Send" onPress={() => (appTokensOn ? setAppSend(true) : openSend(funded))} />
+          <Action label={t('wallet.send')} icon="Send" onPress={() => openSend(sendable, appTokensOn)} />
           {/* Tokens are bought with the phone's own store (App Store / Google
               Play). Crypto buying, bridging and trading stay off in the App
               Store build (config/storefront, guideline 3.1.1). */}
@@ -190,7 +176,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
             <Action label={t('wallet.buy')} icon="ShoppingCart" onPress={DIGITAL_PURCHASES_ENABLED ? onBuy : () => setBuyTokens(true)} />
           )}
           {!appTokensOn && RIFT_TIP_PURCHASES_AVAILABLE && (
-            <Action label={t('riftTipCredits.title', { defaultValue: 'Tip credits' })} icon="ShoppingCart" onPress={() => setRiftCreditsOpen(true)} />
+            <Action label={t('tokenStore.title', { defaultValue: 'Buy Tokens' })} icon="ShoppingCart" onPress={() => setRiftCreditsOpen(true)} />
           )}
           {!DIGITAL_PURCHASES_ENABLED && !appTokensOn && !RIFT_TIP_PURCHASES_AVAILABLE && webCheckoutAllowed && (
             <Action label={t('wallet.buy')} icon="ShoppingCart" onPress={() => { openWebPurchase('/app/buy'); }} />
@@ -208,11 +194,10 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
         {peerAddress && <View style={s.sectionGap}>
           <KitButton variant="quiet" label={t('wallet.peer.title', { defaultValue: 'Buy USDC with Peer' }) + ' · Base'} onPress={() => setPeerOwner(peerAddress)} />
         </View>}
-        {DIGITAL_PURCHASES_ENABLED && !!riftCredits && (riftCredits.balance > 0 || riftCredits.received > 0) && (
+        {DIGITAL_PURCHASES_ENABLED && !!riftCredits && riftCredits.balance > 0 && (
           <View style={s.sectionGap}>
-            <Text style={s.label}>{t('riftTipCredits.title', { defaultValue: 'Tip credits' })}</Text>
-            <Text style={s.muted}>{t('riftTipCredits.balance', { defaultValue: '{{amount}} credits available', amount: format(riftCredits.balance) })}</Text>
-            <Text style={s.muted}>{t('riftTipCredits.received', { defaultValue: '{{amount}} credits received as tips', amount: format(riftCredits.received) })}</Text>
+            <Text style={s.label}>{tokensWord()}</Text>
+            <Text style={s.muted}>{t('riftTipCredits.balance', { defaultValue: '{{amount}} Tokens available', amount: format(riftCredits.balance) })}</Text>
           </View>
         )}
         <View style={s.search}>
@@ -296,14 +281,12 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
         </View>
       </View>}
     </GlassModal>
-    <GlassModal visible={!!sendPicker} onClose={() => setSendPicker(null)} presentation="bottom" scrollable>
-      <View style={s.sheet}><Text style={s.title}>{t('wallet.send')} · {t('wallet.chooseNetwork')}</Text>
-        {sendPicker?.map(token => <Pressable key={`${token.chainId}:${token.address}`} onPress={() => selectSend(token)} style={s.tokenRow}><TokenIcon symbol={token.symbol} /><View style={s.tokenName}><Text style={s.label}>{tokenLabel(token.symbol)}</Text><Text style={s.muted}>{networkName(token.chainId)}</Text></View><Text style={s.label}>{format(Number(token.balance))}</Text></Pressable>)}
-      </View>
-    </GlassModal>
-    {send && <SendTokenSheet key={`${send.chainId}:${send.address}`} token={send} owner={wallet.address} onClose={() => setSend(null)} onSent={() => { void wallet.refresh(); }} />}
+    <SendCoinPicker visible={!!sendPicker} onClose={() => setSendPicker(null)} coins={sendPicker?.coins ?? []}
+      tokensBalance={sendPicker?.withTokens ? appTokens?.balance ?? '0' : null}
+      onPick={token => { setSendPicker(null); setSend(token); }}
+      onPickTokens={() => { setSendPicker(null); setAppSend(true); }} />
+    {send && <SendCoinSheet key={`${send.chainId}:${send.address}`} coin={send} evmAddress={wallet.address} solanaAddress={wallet.solanaAddress} onClose={() => setSend(null)} onSent={() => { void wallet.refresh(); }} />}
     <TradeSheet visible={trade} onClose={() => setTrade(false)} address={wallet.address} />
-    <ArcSendSheet open={!!arc} onClose={() => setArc(null)} address={wallet.address} balance={Number(arc?.balance || 0)} onSent={() => { void wallet.refresh(); }} />
     {appTokensOn && <AppTokenSendSheet open={appSend} onClose={() => setAppSend(false)} />}
     {appTokensOn && TOKEN_STORE_AVAILABLE && <BuyTokensSheet open={buyTokens} onClose={() => setBuyTokens(false)} />}
     {RIFT_TIP_PURCHASES_AVAILABLE && riftCreditsOpen && <RiftTipCreditSheet visible onClose={() => setRiftCreditsOpen(false)} />}
@@ -314,53 +297,6 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
     />}
     {importing && <ImportTokenSheet onClose={() => setImporting(false)} onImported={() => { setImporting(false); void wallet.refresh(); }} />}
   </View>;
-}
-
-function SendTokenSheet({ token, owner, onClose, onSent }: { token: WalletToken; owner: string; onClose: () => void; onSent: () => void }) {
-  const { t } = useTranslation();
-  const signer = useDexSigner();
-  const [to, setTo] = useState('');
-  const [amount, setAmount] = useSurfaceDraft(`wallet:send:${token.chainId}:${token.address}`, '');
-  const [busy, setBusy] = useState(false);
-  const [hash, setHash] = useState('');
-  const [error, setError] = useState('');
-  async function submit() {
-    if (busy || hash) return;
-    setError('');
-    if (!ethers.utils.isAddress(to.trim())) { setError(t('wallet.invalidAddress')); return; }
-    let value: ethers.BigNumber;
-    try { value = ethers.utils.parseUnits(amount, token.decimals); if (value.lte(0)) throw new Error(); }
-    catch { setError(t('wallet.invalidAmount')); return; }
-    if (token.balance === null || value.gt(ethers.utils.parseUnits(token.balance, token.decimals))) { setError(t('wallet.insufficientBalance', { symbol: tokenLabel(token.symbol) })); return; }
-    setBusy(true);
-    try {
-      const provider = await signer(token.chainId, t('wallet.notReady'));
-      const web3 = new ethers.providers.Web3Provider(provider as any, 'any');
-      if ((await web3.getSigner().getAddress()).toLowerCase() !== owner.toLowerCase()) throw new Error(t('wallet.connectedWrongWallet', { connected: await web3.getSigner().getAddress(), address: owner }));
-      if (Number(await provider.request({ method: 'eth_chainId' })) !== token.chainId) throw new Error(t('wallet.notReady'));
-      const result = token.isNative
-        ? await web3.getSigner().sendTransaction({ to: to.trim(), value })
-        : await writeContractAA(new ethers.Contract(token.address, ['function transfer(address,uint256) returns(bool)'], web3.getSigner()), 'transfer', [to.trim(), value], { context: 'send' });
-      if (result.hash) setHash(result.hash);
-      const receipt = await result.wait(1);
-      if (receipt?.status != null && Number(receipt.status) === 0) throw new Error(t('wallet.transactionFailed'));
-      toastSuccess(t('wallet.sent', { amount, symbol: tokenLabel(token.symbol) }));
-      setAmount.complete(amount, ''); onSent(); onClose();
-    } catch (err) { setError(err instanceof Error ? err.message : t('wallet.transactionFailed')); }
-    finally { setBusy(false); }
-  }
-  return <GlassModal visible onClose={onClose} presentation="bottom" scrollable dismissible={!busy}>
-    <View style={s.sheet}>
-      <Text style={s.title}>{t('wallet.sendToken', { symbol: tokenLabel(token.symbol) })}</Text>
-      <Text style={s.muted}>{networkName(token.chainId)} · {format(Number(token.balance))} {tokenLabel(token.symbol)}</Text>
-      <TextInput accessibilityLabel={t('wallet.recipientAddress')} placeholder={t('wallet.recipientAddress')} placeholderTextColor="#999" value={to} onChangeText={setTo} autoCapitalize="none" autoCorrect={false} editable={!busy && !hash} style={[s.input, FIELD_TEXT]} />
-      <AddressInputTools onValue={setTo} scan disabled={busy || !!hash} />
-      <TextInput accessibilityLabel={t('wallet.amount')} placeholder={t('wallet.amount')} placeholderTextColor="#999" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" editable={!busy && !hash} style={[s.input, FIELD_TEXT]} />
-      {!!hash && <Text selectable style={s.muted}>{hash}</Text>}
-      {!!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
-      <KitButton label={busy ? t('wallet.sending') : hash ? t('common.done') : t('wallet.sendToken', { symbol: tokenLabel(token.symbol) })} disabled={busy || (!hash && (!to.trim() || !amount))} onPress={hash ? onClose : () => { void submit(); }} />
-    </View>
-  </GlassModal>;
 }
 
 function ImportTokenSheet({ onClose, onImported }: { onClose: () => void; onImported: () => void }) {

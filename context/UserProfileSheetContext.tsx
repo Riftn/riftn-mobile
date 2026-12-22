@@ -211,6 +211,16 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
     }, CLOSE_CLEAR_DELAY_MS);
   }, [clearProfile, nav]);
 
+  // Back, a swipe or a tab in the bar: the person is done with this profile.
+  // Only pages opened out of a profile come back to it. Without this, opening
+  // anything within 1.5s of going back counted as opened from the profile, and
+  // it flashed up again on the next Back (Requests board).
+  const dismissUserProfile = useCallback(() => {
+    hideUserProfile();
+    closingProfileRef.current = null;
+    returnToProfileRef.current = null;
+  }, [hideUserProfile]);
+
   const visibleRef = useRef(visible);
   visibleRef.current = visible;
 
@@ -426,6 +436,7 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
             usernameOrAddress={identifier ?? kept}
             parked={identifier === null && kept !== null}
             onClose={hideUserProfile}
+            onDismiss={dismissUserProfile}
             onOpenComplete={handleProfileBack}
             onCloseComplete={handleCloseComplete}
             onWindowShown={handleWindowShown}

@@ -54,7 +54,6 @@ import { LIVE_GAMES, streamMatchesGame, type LiveGame } from "../../libs/live-ga
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
 import { PHONE_FEED_HEIGHT } from "./IslandTopBar";
-import { compactCount } from "../Music/CinematicMusic";
 import { watchingNow } from "../../libs/viewers.util";
 import type { InfiniteVideoFeedHandle } from "./InfiniteVideoFeed";
 
@@ -112,8 +111,8 @@ function toStream(row: LiveStreamEntity, index: number, fallbackGame: string): S
     avatar: avatarPath ? getAvatarUrl(avatarPath, 62) : undefined,
     title: row.title,
     game: category || fallbackGame,
-    viewers: compactCount(watching ?? (Number(row.postViews ?? row.totalViews) || 0)),
-    likes: likes == null ? "" : compactCount(likes),
+    viewers: formatCount(watching ?? (Number(row.postViews ?? row.totalViews) || 0)),
+    likes: likes == null ? "" : formatCount(likes),
     badge: account?.hideBadgeAndBalance ? null : getBadgeUrlFor(account),
     thumbnail,
     isLive,

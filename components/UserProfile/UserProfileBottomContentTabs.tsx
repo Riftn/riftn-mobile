@@ -82,6 +82,8 @@ interface UserProfileBottomContentTabsProps {
   profileTabsNear?: SharedValue<boolean>;
   address: string;
   onClose: () => void;
+  /** Back in the pinned bar. Falls back to onClose. */
+  onBack?: () => void;
   scrollEnabled: boolean;
   isFullScreen: boolean;
   onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
@@ -182,6 +184,7 @@ const UserProfileBottomContentTabsInner: React.FC<
   profileTabsNear,
   address,
   onClose,
+  onBack = onClose,
   scrollEnabled,
   isFullScreen,
   onScroll,
@@ -888,7 +891,7 @@ const UserProfileBottomContentTabsInner: React.FC<
 
       {isFullScreen && (
         <ProfileStickyOverlay pinned={stickyVisibleShared} height={PROFILE_BAR_HEIGHT}>
-          <ProfilePinnedBar {...pinnedIdentity} onBackPress={onClose}>
+          <ProfilePinnedBar {...pinnedIdentity} onBackPress={onBack}>
             <ProfileTabBar items={tabItems} activeKey={activeTab} onChange={handleTabChange} onEmptyPress={onEmptyTab} railSelection={railSelection} pinned embedded />
           </ProfilePinnedBar>
         </ProfileStickyOverlay>

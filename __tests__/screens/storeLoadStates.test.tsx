@@ -109,6 +109,7 @@ let mockStore: any;
 let mockListings: any;
 let mockMyStores: any;
 const mutation = () => ({ mutate: jest.fn(), mutateAsync: jest.fn(), isPending: false });
+jest.mock('../../hooks/usePrintShop', () => ({ usePrintShop: () => ({ data: undefined }), usePrintShopActions: jest.fn(), usePrintShopProducts: jest.fn(), useListPrintShopProduct: jest.fn() }));
 jest.mock('../../hooks/useStores', () => ({
   useStoreById: () => mockStore,
   useStoreListings: () => mockListings,

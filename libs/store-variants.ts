@@ -8,8 +8,8 @@ export type ListingVariant = { id: string; label: string; price: number | null; 
 
 /** Photos a product can carry in its swipe gallery. */
 export const MAX_LISTING_PHOTOS = 10;
-/** Options a product can carry. */
-export const MAX_LISTING_VARIANTS = 20;
+/** Options a product can carry. A print shop product comes with up to 100. */
+export const MAX_LISTING_VARIANTS = 100;
 
 export function readVariants(raw: unknown): ListingVariant[] {
   if (!Array.isArray(raw)) return [];
