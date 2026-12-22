@@ -1,5 +1,5 @@
 import { confirmTransfer } from "../libs/confirmed-transfer";
-import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
+import { TOKEN_SPENDING_ENABLED } from "../config/storefront";
 import i18n from "i18next";
 import * as FileSystem from "expo-file-system/legacy";
 import { supabase } from "./supabase";
@@ -48,15 +48,19 @@ export const disconnectAccount = (wallet: string | null, accountId: string) => c
 export const startConnect = async (wallet: string | null, platform: string) =>
   (await call<{ authUrl?: string }>(wallet, { action: "connect", platform, redirectUrl: MULTIPOST_REDIRECT })).authUrl ?? null;
 
-/** Pay DHB for `credits` and have them credited. Returns the new balance. */
+/** Pay for `credits` from the Tokens balance and have them credited. Returns the new number of credits. */
 export async function buyCredits(wallet: string | null, credits: number): Promise<number> {
   if (!wallet) throw new Error(i18n.t("multiPost.signIn"));
-  return confirmTransfer(["multipost", wallet.toLowerCase(), credits], async (remember, forgetReverted) => {
-    if (!DIGITAL_PURCHASES_ENABLED) throw new Error(i18n.t("storefront.unavailable"));
-    const quote = await call<{ dhb: number; treasury: string }>(wallet, { action: "quote", credits });
-    const { payPostQuota } = require("./post-quota-payment") as typeof import("./post-quota-payment");
-    const payment = await payPostQuota(quote.dhb, quote.treasury, i18n.t("multiPost.payContext"),
-      ({ txHash }) => remember(txHash), forgetReverted, wallet);
+  return confirmTransfer(["multipost", wallet.toLowerCase(), credits], async (remember) => {
+    if (!TOKEN_SPENDING_ENABLED) throw new Error(i18n.t("storefront.unavailable"));
+    const quote = await call<{ dhb: number; /** Missing until the server takes Tokens. */ tokens?: number }>(wallet, { action: "quote", credits });
+    const { payRiftn } = require("../libs/riftn-pay") as typeof import("../libs/riftn-pay");
+    const payment = await payRiftn({
+      wallet, purpose: "social", item: String(credits), amount: quote.tokens ?? quote.dhb, ready: quote.tokens !== undefined,
+    });
+    remember(payment.txHash);
+    // The receipt is saved now, so the next purchase of the same size gets a new one.
+    payment.done();
     return payment.txHash;
   }, txHash => confirmCredits(wallet, credits, txHash));
 }
@@ -160,7 +164,7 @@ export async function crossPost(input: {
     } catch (err) {
       if (!(err instanceof MultipostError) || err.data?.code !== "INSUFFICIENT_CREDITS") throw err;
       const shortfall = Math.max(1, Number(err.data.needed) - Number(err.data.credits ?? 0));
-      if (DIGITAL_PURCHASES_ENABLED) toastInfo(i18n.t("multiPost.payingToast", { count: shortfall }));
+      if (TOKEN_SPENDING_ENABLED) toastInfo(i18n.t("multiPost.payingToast", { count: shortfall }));
       await buyCredits(input.wallet, shortfall);
       result = await call<PublishResult>(input.wallet, body);
     }
@@ -182,6 +186,8 @@ export async function crossPost(input: {
     }
   } catch (err: any) {
     dismissToast(toastId);
+    const { toastTokensShort } = require("../libs/riftn-pay") as typeof import("../libs/riftn-pay");
+    if (toastTokensShort(err)) return;
     toastError(null, i18n.t("multiPost.failedToast", { error: err?.message ?? String(err) }));
   }
 }

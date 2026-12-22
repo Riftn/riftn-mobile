@@ -16899,6 +16899,9 @@
     "cardHint": "Toy izao no hahitan'ny olona anao",
     "followFailed": "Tsy voaraha. Andramo indray."
   },
+  "tokenPayments": {
+    "notEnough": "Tsy ampy ny famantarana. vidiny {{amount}} tokens ary ianao no mihazona {{held}}."
+  },
   "appTokens": {
     "title": "Ny token anao",
     "history": "Tantara",

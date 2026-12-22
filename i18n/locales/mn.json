@@ -16818,6 +16818,9 @@
     "cardHint": "Хүмүүс таныг ингэж харна",
     "followFailed": "Дагаж чадсангүй. Дахин оролдоно уу."
   },
+  "tokenPayments": {
+    "notEnough": "Энэ нь {{amount}} tokens зардлыг барьж {{held}}."
+  },
   "appTokens": {
     "title": "Таны токенууд",
     "history": "Түүх",

@@ -16847,6 +16847,9 @@
     "cardHint": "Așa te vor vedea oamenii",
     "followFailed": "Nu s-a putut urmări. Încearcă din nou."
   },
+  "tokenPayments": {
+    "notEnough": "Nu ai destule jetoane. Costă {{amount}} jetoane și deții {{held}}."
+  },
   "appTokens": {
     "title": "Tokenurile tale",
     "history": "Istoric",

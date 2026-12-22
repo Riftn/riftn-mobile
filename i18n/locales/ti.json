@@ -16818,6 +16818,9 @@
     "cardHint": "ሰባት ከምዚ ክርእዩኻ እዮም",
     "followFailed": "ክትክተል ኣይከኣለን። እንደገና ፈትን።"
   },
+  "tokenPayments": {
+    "notEnough": "እኹል ምልክታት የብሎምን ። እዚ ዋጋ {{amount}} tokens እዩ እሞ {{held}} ክትሕዝ ኢኻ ።"
+  },
   "appTokens": {
     "title": "ቶክንኩም",
     "history": "ታሪኽ",

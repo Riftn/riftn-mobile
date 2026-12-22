@@ -16855,6 +16855,9 @@
     "cardHint": "别人会这样看到你",
     "followFailed": "无法关注，请重试。"
   },
+  "tokenPayments": {
+    "notEnough": "余额不足。此操作消耗 {{amount}} 个代币，您当前持有 {{held}} 个代币。"
+  },
   "appTokens": {
     "title": "您的代币",
     "history": "历史",

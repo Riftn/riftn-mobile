@@ -16831,6 +16831,9 @@
     "cardHint": "Yile ndlela abantu abazokubona ngayo",
     "followFailed": "Ayikwazanga ukulandela. Zama futhi."
   },
+  "tokenPayments": {
+    "notEnough": "Akwanele amathokheni. Lokhu kubiza amathokheni angu-{{amount}} kanti wena une-{{held}}."
+  },
   "appTokens": {
     "title": "Amathokheni akho",
     "history": "Umlando",

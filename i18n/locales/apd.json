@@ -16808,6 +16808,9 @@
     "cardHint": "كده الناس حيشوفوك",
     "followFailed": "ما قدرنا نتابع. جرّب تاني."
   },
+  "tokenPayments": {
+    "notEnough": "ما كفاية توكنز. دي بتكلف {{amount}} توكنز وانت معاك {{held}}."
+  },
   "appTokens": {
     "title": "التوكنز حقتك",
     "history": "السجل",

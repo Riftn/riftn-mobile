@@ -3,16 +3,12 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, Text, TextInput, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
-import * as ethersImport from 'ethers';
 import { useTranslation } from 'react-i18next';
-import { useWeb3Provider, useERC20Contract } from '../../hooks/use-web3';
 import { useVoiceRecorder } from '../../hooks/useVoiceRecorder';
-import { writeContractAA } from '../../libs/aa.write';
-import { DHB_ADDRESSESS } from '../../config/constants';
-import { PAYMENT_CHAIN_IDS } from '../../hooks/useAiPayment';
+import { payRiftn, toastTokensShort } from '../../libs/riftn-pay';
 import { toastError, toastSuccess } from '../../libs/toast';
 import { fetchVoiceCloneStatus, releaseStageVoice, submitVoiceClone, VoiceCloneError, type VoiceCloneStatus } from '../../services/voiceClone.service';
-import { storefrontSheet } from "../common/StorefrontGate";
+import { tokenSheet } from "../common/StorefrontGate";
 
 type Sample = { uri: string; name: string; mimeType: string };
 
@@ -24,8 +20,6 @@ function VoiceCloneSheetInner({ visible, wallet, onClose, onCloned }: {
   visible: boolean; wallet?: string; onClose: () => void; onCloned: (voiceId: string) => void;
 }) {
   const { t } = useTranslation();
-  const { account, chainId } = useWeb3Provider();
-  const token = useERC20Contract(chainId ? DHB_ADDRESSESS[chainId] : undefined);
   const [status, setStatus] = useState<VoiceCloneStatus | null>(null);
   const [loading, setLoading] = useState(false);
   const [name, setName] = useState('');
@@ -57,37 +51,24 @@ function VoiceCloneSheetInner({ visible, wallet, onClose, onCloned }: {
     } catch { toastError(t('editor.voiceClone.sampleFailed')); }
   };
 
-  const pay = async (current: VoiceCloneStatus) => {
-    if (!account || !token) throw new Error(t('creator.signInToGenerate'));
-    if (!chainId || !PAYMENT_CHAIN_IDS.includes(chainId)) throw new Error(t('paywall.paymentFailed'));
-    const ethers = (ethersImport as unknown as { ethers?: typeof ethersImport }).ethers || ethersImport;
-    const amount = ethers.utils.parseUnits(String(Math.ceil(current.priceDhb)), 18);
-    const tx = await writeContractAA(token, 'transfer', [current.treasury, amount], { context: 'Stage voice' });
-    const hash = String(tx?.hash || '').toLowerCase();
-    try {
-      const receipt = await tx.wait(1);
-      if (receipt && receipt.status !== undefined && receipt.status !== 1) throw new Error(t('paywall.paymentFailed'));
-      return String(receipt?.transactionHash || hash).toLowerCase();
-    } catch (error) {
-      // A dropped connection hides a transfer that did land; the server checks the chain.
-      if (hash) return hash;
-      throw error;
-    }
-  };
-
   const clone = async () => {
     if (!wallet || !status) return;
     if (status.owned) { onCloned(''); onClose(); return; }
     setBusy(true);
     let txHash: string | null = null;
     try {
-      if (!status.entitled && !status.creditedRetry) txHash = await pay(status);
+      const payment = status.entitled || status.creditedRetry ? null : await payRiftn({
+        wallet, purpose: 'voice-clone', item: 'voice', amount: status.priceDhb, ready: status.tokensReady === true,
+      });
+      txHash = payment?.txHash ?? null;
       const result = await submitVoiceClone(wallet, sample, name.trim() || t('editor.voiceClone.defaultName'), txHash);
+      payment?.done();
       if (!status.enabled) await releaseStageVoice(wallet);
       toastSuccess(t('editor.voiceClone.ready', { name: result.name }));
       onCloned(result.voiceId);
       onClose();
     } catch (error) {
+      if (toastTokensShort(error)) return;
       const paid = !!txHash || (error instanceof VoiceCloneError && error.paid);
       toastError(paid ? t('editor.voiceClone.paidFailed') : error instanceof Error && error.message ? error.message : t('editor.voiceClone.failed'));
     } finally { setBusy(false); }
@@ -135,4 +116,4 @@ function VoiceCloneSheetInner({ visible, wallet, onClose, onCloned }: {
     </Modal>;
 }
 
-export const VoiceCloneSheet = storefrontSheet(VoiceCloneSheetInner, (p) => ({ visible: p.visible, onClose: p.onClose, path: "/creator" }));
+export const VoiceCloneSheet = tokenSheet(VoiceCloneSheetInner, (p) => ({ visible: p.visible, onClose: p.onClose, path: "/creator" }));

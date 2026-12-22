@@ -16800,6 +16800,9 @@
     "cardHint": "大家就是迭能看到你个",
     "followFailed": "关注勿了。再试一次。"
   },
+  "tokenPayments": {
+    "notEnough": "勿够token。箇要{{amount}}个token，侬有{{held}}个。"
+  },
   "appTokens": {
     "title": "您的代币",
     "history": "历史",

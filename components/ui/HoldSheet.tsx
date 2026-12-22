@@ -15,11 +15,19 @@ import MessageSurface from "../DM/MessageSurface";
 import MessageActionLayer from "../Chat/MessageActionLayer";
 import Icon, { type IconName } from "./Icon";
 
+// Loaded with the first held picture: comments and chat never need it.
+const HeldShapeDim = (props: React.ComponentProps<typeof import("./HeldShapeDim").default>) => {
+  const Dim = (require("./HeldShapeDim") as typeof import("./HeldShapeDim")).default;
+  return <Dim {...props} />;
+};
+
 export interface HoldLayout {
   x: number;
   y: number;
   width: number;
   height: number;
+  /** Corner radius of a held picture: only its own shape stays bright, not the whole row. */
+  radius?: number;
 }
 
 export interface HoldTile {
@@ -139,7 +147,7 @@ function SlidingHoldSheet(props: HoldSheetProps) {
   if (layout && !(layout.height > 0)) layout = null;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { height: SCREEN_HEIGHT } = useWindowDimensions();
+  const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useWindowDimensions();
   const [sheetH, setSheetH] = useState(0);
   // Where the sheet really sits, from its own layout: the window height can
   // leave out the gesture bar on edge-to-edge Android, which put the sheet's
@@ -219,12 +227,18 @@ function SlidingHoldSheet(props: HoldSheetProps) {
   // Drawn at the row's resting place; overlayStyle slides it with the list.
   const rowTop = layout ? layout.y - (originY ?? 0) : 0;
   const rowH = layout?.height ?? 0;
+  // Past the bottom edge, for windows that leave out the navigation bar.
+  const dimH = SCREEN_HEIGHT + 200;
 
   return (
     <Layer inline={!!inline} closing={!visible} visible={!fullyClosed} rootRef={rootRef} onRootLayout={measureOrigin} onClose={onClose} onDismiss={onDismiss}>
       {/* Dim everything but the held row: one wash above it, one below. */}
       <Pressable style={{ flex: 1 }} onPress={visible ? onClose : undefined} accessibilityRole="button" accessibilityLabel={t("common.close")}>
-        {shown.preview ? null : layout ? (
+        {shown.preview ? null : layout && layout.radius != null ? (
+          <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, top: 0, width: SCREEN_WIDTH, height: dimH }, fadeStyle]}>
+            <HeldShapeDim width={SCREEN_WIDTH} height={dimH} color={dim} box={{ ...layout, y: rowTop, radius: layout.radius }} />
+          </Animated.View>
+        ) : layout ? (
           <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }, overlayStyle]}>
             {/* The washes run past the screen edges so the slide never opens a gap. */}
             <Animated.View

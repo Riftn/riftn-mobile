@@ -16835,6 +16835,9 @@
     "cardHint": "ሰዎች እርስዎን የሚያዩት በዚህ መልኩ ነው",
     "followFailed": "መከተል አልተቻለም። እንደገና ይሞክሩ።"
   },
+  "tokenPayments": {
+    "notEnough": "በቂ ቶከኖች የሉም። ይህ {{amount}} ቶከኖች ያስከፍላል እና እርስዎ {{held}} ይዘዋል።"
+  },
   "appTokens": {
     "title": "የእርስዎ ቶከኖች",
     "history": "ታሪክ",

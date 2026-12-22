@@ -16815,6 +16815,9 @@
     "cardHint": "Adamlar sizi şeýle görer",
     "followFailed": "Yzarlap bolmady. Gaýtadan synanyşyň."
   },
+  "tokenPayments": {
+    "notEnough": "Bu {{amount}}tokens we siz {{held}}saklaň."
+  },
   "appTokens": {
     "title": "Siziň tokenleriňiz",
     "history": "Taryh",

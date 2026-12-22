@@ -16837,6 +16837,9 @@
     "cardHint": "Så här kommer folk att se dig",
     "followFailed": "Kunde inte följa. Försök igen."
   },
+  "tokenPayments": {
+    "notEnough": "Inte tillräckligt med tokens. Detta kostar {{amount}} tokens och du har {{held}}."
+  },
   "appTokens": {
     "title": "Dina tokens",
     "history": "Historik",

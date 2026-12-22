@@ -16875,6 +16875,9 @@
     "cardHint": "Ecco come ti vedranno le persone",
     "followFailed": "Impossibile seguire. Riprova."
   },
+  "tokenPayments": {
+    "notEnough": "Token insufficienti. Questo costa {{amount}} token e possiedi {{held}}."
+  },
   "appTokens": {
     "title": "I tuoi token",
     "history": "Cronologia",

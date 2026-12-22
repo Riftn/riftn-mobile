@@ -16872,6 +16872,9 @@
     "cardHint": "Beginilah orang akan melihat Anda",
     "followFailed": "Tidak dapat mengikuti. Coba lagi."
   },
+  "tokenPayments": {
+    "notEnough": "Token tidak cukup. Ini biaya token {{amount}} dan Anda memegang {{held}}."
+  },
   "appTokens": {
     "title": "Token Anda",
     "history": "Riwayat",

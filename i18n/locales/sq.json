@@ -16818,6 +16818,9 @@
     "cardHint": "Kështu do të të shohin njerëzit",
     "followFailed": "Ndjekja nuk u krye. Provo përsëri."
   },
+  "tokenPayments": {
+    "notEnough": "Nuk mjaftojnë shenjat. Kjo kushton {{amount}} tokens dhe ju mbani {{held}}."
+  },
   "appTokens": {
     "title": "Tokenet tuaja",
     "history": "Historia",

@@ -20348,6 +20348,9 @@
     "done": "You're in",
     "slow": "Your payment is in and the door is opening. Try again in a minute, you won't be charged twice."
   },
+  "tokenPayments": {
+    "notEnough": "Not enough tokens. This costs {{amount}} tokens and you hold {{held}}."
+  },
   "appTokens": {
     "reviewTransfer": "Review transfer",
     "transferComplete": "Transfer complete",

@@ -16818,6 +16818,9 @@
     "cardHint": "Šādi jūs redzēs citi",
     "followFailed": "Neizdevās sekot. Mēģiniet vēlreiz."
   },
+  "tokenPayments": {
+    "notEnough": "Nepietiek marķieru. Tas maksā {{amount}} marķierus, un jūs turat {{held}}."
+  },
   "appTokens": {
     "title": "Jūsu marķieri",
     "history": "Vēsture",

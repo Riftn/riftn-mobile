@@ -16818,6 +16818,9 @@
     "cardHint": "Báyìí ni àwọn èèyàn máa rí ọ",
     "followFailed": "Kò ṣeé ṣe láti tẹ̀lé. Gbìyànjú lẹ́ẹ̀kan sí i."
   },
+  "tokenPayments": {
+    "notEnough": "Kò tó àmi. Èyí ná {{amount}} àmi o sì mú {{held}}."
+  },
   "appTokens": {
     "title": "Awọn token rẹ",
     "history": "Ìtàn",

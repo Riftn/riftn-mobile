@@ -16808,6 +16808,9 @@
     "cardHint": "كذا الناس بيشوفوك",
     "followFailed": "ما قدرنا نتابع. حاول مرة ثانية."
   },
+  "tokenPayments": {
+    "notEnough": "ما فيه توكن كفاية. هذي تكلف {{amount}} توكن وانت عندك {{held}}."
+  },
   "appTokens": {
     "title": "رموزك",
     "history": "السجل",

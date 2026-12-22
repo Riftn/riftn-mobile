@@ -140,7 +140,6 @@ const SubscriptionCreditsPill: React.FC = () => {
         <SubscriptionCreditsTopUpSheet
           visible={topUpOpen}
           onClose={() => setTopUpOpen(false)}
-          dhbPriceUsd={data.dhbPriceUsd}
         />
       )}
     </>

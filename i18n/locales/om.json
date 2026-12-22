@@ -16868,6 +16868,9 @@
     "cardHint": "Namoonni akkanatti si argu",
     "followFailed": "Hordofuu hin dandeenye. Ammas yaali."
   },
+  "tokenPayments": {
+    "notEnough": "Token gahaa miti. Kunis {{amount}} tokens kan kaffalu yoo ta'u ati {{held}} qabatta."
+  },
   "appTokens": {
     "title": "Tookiin keessan",
     "history": "Seenaa",
