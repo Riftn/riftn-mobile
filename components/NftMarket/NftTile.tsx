@@ -151,7 +151,7 @@ const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainI
         </View>
       ) : badge ? <Text style={[styles.badge, styles.badgeRight, compact && styles.badgeSmall]}>{badge}</Text> : null}
       {compact ? (
-        <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.82)"]} style={styles.overlay} pointerEvents="none">
+        <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.82)"]} style={[styles.overlay, onMore && styles.overlayMore]} pointerEvents="none">
           <Text numberOfLines={1} style={styles.overlayName}>{name.trim() || "—"}</Text>
           {price ? (
             <Text numberOfLines={1} style={styles.overlayPrice}>{`${formatPrice(price.amount, price.decimals)} ${ppvTokenLabel(price.symbol)}`}</Text>
@@ -174,7 +174,7 @@ const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainI
     </View>}
     {onMore ? (
       <Pressable onPress={onMore} accessibilityRole="button" accessibilityLabel={t("fractions.ownMore", { name, defaultValue: "More options for {{name}}" })} style={({ pressed }) => [styles.more, pressed && { opacity: 0.6 }]}>
-        <Icon name="MoreVertical" size={16} color="#D4D4D8" />
+        {compact ? <KeepDarkScope><Icon name="MoreVertical" size={16} color="#FFFFFF" /></KeepDarkScope> : <Icon name="MoreVertical" size={16} color="#D4D4D8" />}
       </Pressable>
     ) : null}
   </Pressable>
@@ -222,6 +222,7 @@ const styles = StyleSheet.create({
   },
   dot: { position: "absolute", left: 7, top: 7, width: 8, height: 8, borderRadius: 4, borderWidth: 1.5, borderColor: "rgba(0,0,0,0.4)" },
   overlay: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 8, paddingTop: 22, paddingBottom: 6, gap: 1 },
+  overlayMore: { paddingEnd: 34 },
   overlayName: { color: "#FFFFFF", fontSize: 11.5, fontWeight: "700" },
   overlayPrice: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
   overlayLabel: { color: "rgba(255,255,255,0.7)", fontSize: 10.5 },

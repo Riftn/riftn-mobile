@@ -3,8 +3,8 @@
  * =============
  * Everything of yours on the market (web: components/app/fractions/MyCollection):
  * two big tabs, NFTs and Fractions, each with the same four parts. Owned (what
- * you hold, minus what you hid), Created (what you minted), For sale (your
- * open asks and auctions) and Earnings.
+ * you hold, minus what you hid), Created (what you minted, with the same Hide
+ * from list), For sale (your open asks and auctions) and Earnings.
  *
  * Trades with a clock on them sit above every part, so a delivery window
  * cannot run out while you look at another one.
@@ -19,9 +19,12 @@ import { DeHubRefreshControl } from "../Feed/DeHubRefreshControl";
 import { KitButton, PageEmpty, PageSection, ThemeIcon, useKitColors } from "../page/PageKit";
 import { GlowTabs } from "../ui/GlowTabs";
 import CollectedGrid from "../NftMarket/CollectedGrid";
+import { ChipRow, MarketChip } from "../NftMarket/MarketChips";
 import NftTile from "../NftMarket/NftTile";
 import { FractionEarnings, NftEarnings } from "./CollectionEarnings";
+import { ActionRow } from "./FractionActionsSheet";
 import SettlementRail from "./SettlementRail";
+import { FractionSheet } from "./SheetParts";
 import PortfolioTab from "./PortfolioTab";
 import { collect } from "../../services/collect.service";
 import { nftMarket, listingPostTokenId, type NftTarget } from "../../services/nft-market.service";
@@ -47,7 +50,7 @@ interface GridItem {
 }
 
 /** Two across, the NFT market's own grid. `inset`: its own 16pt gutters (off inside a PageSection, which has them). */
-function Grid({ items, tileWidth, inset = true }: { items: GridItem[]; tileWidth: number; inset?: boolean }) {
+function Grid({ items, tileWidth, inset = true, onMore }: { items: GridItem[]; tileWidth: number; inset?: boolean; onMore?: (item: GridItem) => void }) {
   const rows: (GridItem | null)[][] = [];
   for (let i = 0; i < items.length; i += 2) rows.push([items[i], items[i + 1] ?? null]);
   return (
@@ -67,6 +70,7 @@ function Grid({ items, tileWidth, inset = true }: { items: GridItem[]; tileWidth
                 price={n.price}
                 priceLabel={n.label}
                 dimmed={n.dimmed}
+                onMore={onMore ? () => onMore(n) : undefined}
                 onPress={n.onPress}
               />
             ) : (
@@ -123,7 +127,10 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
   const portfolio = useFractionPortfolio(wallet, { enabled: !!wallet, includeWallet: !!wallet });
   const fractionListings = useMyListings(wallet);
   const collected = useCollectedNfts(wallet, !!wallet);
-  const { hidden } = useHiddenCards(wallet);
+  const { hidden, setHidden } = useHiddenCards(wallet);
+  const [createdHidden, setCreatedHidden] = useState(false);
+  /** The creation whose menu is open. */
+  const [menu, setMenu] = useState<GridItem | null>(null);
   // Same key as the market's maker, so both share one list.
   const creations = useQuery({
     queryKey: ["nft-creations", wallet || null],
@@ -198,6 +205,10 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
     return out;
   }, [creations.data, positions, kind, t, onOpenNft, onOpenMaker, onOpenPost]);
 
+  // What you hid from your list is out of sight here too, and waits under Hidden.
+  const isHidden = (item: GridItem) => hidden.has(cardKey({ chainId: item.chainId, tokenId: item.postTokenId ?? "" }));
+  const createdShown = created.filter((item) => isHidden(item) === createdHidden);
+
   if (!wallet) {
     return (
       <PageEmpty
@@ -243,7 +254,32 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
     refreshed = creations;
     body = (creations.isLoading || (kind === "fractions" && portfolio.isLoading)) && !created.length ? loader
       : creations.isError && !created.length ? failed(creations)
-      : created.length ? <Grid items={created} tileWidth={tile2} /> : (
+      : created.length ? (
+        <View style={styles.created}>
+          <ChipRow inset={16}>
+            <MarketChip label={t("collected.all", { defaultValue: "All" })} on={!createdHidden} onPress={() => setCreatedHidden(false)} />
+            <MarketChip
+              label={t("fractions.ownHidden", { defaultValue: "Hidden" })}
+              count={created.filter(isHidden).length}
+              on={createdHidden}
+              onPress={() => setCreatedHidden(true)}
+              testID="created-hidden"
+            />
+          </ChipRow>
+          {createdShown.length ? <Grid items={createdShown} tileWidth={tile2} onMore={setMenu} /> : (
+            <View style={styles.none}>
+              <Text style={styles.noneText}>
+                {createdHidden ? t("fractions.ownNoneHidden", { defaultValue: "Nothing hidden" }) : t("fractions.ownNoneMatch", { defaultValue: "None of your fractions here" })}
+              </Text>
+              {createdHidden ? (
+                <Text style={styles.noneHint}>
+                  {t("fractions.ownNoneHiddenHint", { defaultValue: "Posts you hide from this list wait here. They leave your profile too, and you still own them." })}
+                </Text>
+              ) : null}
+            </View>
+          )}
+        </View>
+      ) : (
         <PageEmpty
           icon={kind}
           title={t("fractions.mineNoneCreated", { defaultValue: "Nothing minted yet" })}
@@ -345,6 +381,20 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
           {body}
         </ScrollView>
       )}
+      <FractionSheet visible={!!menu} onClose={() => setMenu(null)} title={menu?.name ?? ""}>
+        <ActionRow
+          icon={createdHidden ? "Eye" : "EyeOff"}
+          title={createdHidden ? t("fractions.ownShow", { defaultValue: "Show in list" }) : t("fractions.ownHide", { defaultValue: "Hide from list" })}
+          hint={createdHidden
+            ? t("cards.showOnListHint", { defaultValue: "Visitors see this card on your profile again." })
+            : t("cards.removeFromListHint", { defaultValue: "Hides it from your profile. You still own it." })}
+          onPress={() => {
+            if (menu?.postTokenId) void setHidden({ chainId: menu.chainId, tokenId: menu.postTokenId }, !createdHidden);
+            setMenu(null);
+          }}
+          testID="created-hide"
+        />
+      </FractionSheet>
     </View>
   );
 }
@@ -353,6 +403,10 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   pad: { paddingHorizontal: 16 },
   loader: { alignItems: "center", paddingVertical: 32 },
+  created: { gap: 10 },
+  none: { alignItems: "center", gap: 6, paddingVertical: 28, paddingHorizontal: 20 },
+  noneText: { color: "#D4D4D8", fontSize: 13, textAlign: "center" },
+  noneHint: { color: "#A1A1AA", fontSize: 12, textAlign: "center", lineHeight: 17 },
   grid: { gap: 12 },
   gridRow: { flexDirection: "row", gap: 12 },
   spacer: { flex: 1 },

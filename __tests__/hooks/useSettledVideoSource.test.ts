@@ -27,6 +27,42 @@ describe('settled video preloading', () => {
     expect(player.currentTime).toBe(42);
   });
 
+  it('keeps a shared player loaded when its cell is out of range for one render', async () => {
+    const player = { replaceAsync: jest.fn().mockResolvedValue(undefined) };
+    const session = { loadedSource: 'clip' as string | null, claims: [{}] };
+    const { rerender } = renderHook<void, { source: string | null }>(({ source }) =>
+      useSettledVideoSource(player, source, !!source, jest.fn(), undefined, session),
+      { initialProps: { source: 'clip' as string | null } });
+    rerender({ source: null });
+    act(() => jest.advanceTimersByTime(50));
+    rerender({ source: 'clip' });
+    await act(async () => { jest.advanceTimersByTime(1000); });
+    expect(player.replaceAsync).not.toHaveBeenCalled();
+    rerender({ source: null });
+    await act(async () => { jest.advanceTimersByTime(1000); });
+    expect(player.replaceAsync.mock.calls).toEqual([[null]]);
+  });
+
+  it('never empties a player another surface still shows', async () => {
+    const player = { replaceAsync: jest.fn().mockResolvedValue(undefined) };
+    const session = { loadedSource: 'clip' as string | null, claims: [{}, {}] };
+    renderHook(() => useSettledVideoSource(player, null, false, jest.fn(), undefined, session));
+    await act(async () => { jest.advanceTimersByTime(1000); });
+    expect(player.replaceAsync).not.toHaveBeenCalled();
+  });
+
+  it('loads again when another surface emptied the shared player', async () => {
+    const player = { replaceAsync: jest.fn().mockResolvedValue(undefined) };
+    const session = { loadedSource: 'clip' as string | null, claims: [{}] };
+    const { rerender } = renderHook<void, { active: boolean }>(({ active }) =>
+      useSettledVideoSource(player, 'clip', active, jest.fn(), undefined, session),
+      { initialProps: { active: false } });
+    session.loadedSource = null;
+    rerender({ active: true });
+    await act(async () => {});
+    expect(player.replaceAsync.mock.calls).toEqual([['clip']]);
+  });
+
   it('reports a rejected active source so recovery can reload the unchanged URL', async () => {
     const player = { replaceAsync: jest.fn().mockRejectedValue(new Error('offline')) };
     const error = jest.fn();
