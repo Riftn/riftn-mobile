@@ -3845,6 +3845,22 @@
     "transferDhb": "تحويل الرموز"
   },
   "wallet": {
+    "sendChoose": "ماذا تريد أن ترسل؟",
+    "sendTo": "@اسم المستخدم أو عنوان المحفظة",
+    "sendSelf": "هذه محفظتك أنت.",
+    "sendCantReceive": "لا يمكن لهذا العنوان استلام العملات. تحقق منه مرة أخرى.",
+    "sendNoSolana": "ليس لدى {{name}} عنوان Solana على Riftn. الصق عنوان Solana الخاص به بدلاً من ذلك.",
+    "sendNeedsFee": "اترك القليل من {{symbol}} لرسوم الشبكة.",
+    "sendSolMinimum": "تتطلب Solana وجود 0.00089 SOL على الأقل في كل محفظة. أرسل الكل أو غيّر المبلغ.",
+    "sendNetwork": "الشبكة",
+    "sendRiftnFee": "رسوم Riftn",
+    "sendNoFee": "لا توجد",
+    "sendNetworkFee": "رسوم الشبكة",
+    "sendFeeCovered": "تتحملها Riftn",
+    "sendFeeOwn": "تُدفع من رصيدك من {{symbol}}",
+    "sendFinal": "تحقق من التفاصيل. لا يمكن استرجاع ما تم إرساله.",
+    "sendConfirming": "تم الإرسال. ما زالت الشبكة تؤكده، فلا ترسله مرة أخرى الآن.",
+    "solanaOtherWallet": "هذا الرصيد في محفظة Solana أخرى. اربط تلك المحفظة لإرساله.",
     "peerCardEligibility": "راجع كل عرض على Peer لمعرفة ما إذا كان بإمكانك الدفع ببطاقة الخصم أو الائتمان.",
     "peer": {
       "address": "عنوان Riftn الخاص بك على Base",

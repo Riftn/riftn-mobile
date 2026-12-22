@@ -4020,6 +4020,22 @@
     "tryAgain": "Try Again"
   },
   "wallet": {
+    "sendChoose": "What do you want to send?",
+    "sendTo": "@username or wallet address",
+    "sendSelf": "This is your own wallet.",
+    "sendCantReceive": "This address can’t receive coins. Check it again.",
+    "sendNoSolana": "{{name}} has no Solana address on Riftn. Paste their Solana address instead.",
+    "sendNeedsFee": "Keep a little {{symbol}} for the network fee.",
+    "sendSolMinimum": "Solana needs every wallet to hold at least 0.00089 SOL. Send all of it, or change the amount.",
+    "sendNetwork": "Network",
+    "sendRiftnFee": "Riftn fee",
+    "sendNoFee": "None",
+    "sendNetworkFee": "Network fee",
+    "sendFeeCovered": "Covered by Riftn",
+    "sendFeeOwn": "Paid from your {{symbol}}",
+    "sendFinal": "Check the details. A sent coin can’t be taken back.",
+    "sendConfirming": "Sent. The network is still confirming it, so don’t send it again yet.",
+    "solanaOtherWallet": "This balance is in a different Solana wallet. Connect that wallet to send it.",
     "peerCardEligibility": "Check each Peer offer to see whether you can pay by debit or credit card.",
     "peer": {
       "error": "Could not open Peer. Try again.",

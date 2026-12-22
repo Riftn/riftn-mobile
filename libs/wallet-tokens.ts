@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ethers } from 'ethers';
 import { NETWORK_URLS } from '../config/web3.constants';
 import { getSolanaRpcUrl, SOLANA_MAINNET_CHAIN_ID, SOLANA_SPL_TOKENS } from '../config/solana.constants';
+import { tokenAccountAddress } from './solana-token-account';
 import { translateCopy as _translateCopy } from '../i18n/copy';
 
 export interface WalletToken {
@@ -132,6 +133,15 @@ export async function readWalletTokens(owner: string, chainId: number): Promise<
   return result;
 }
 
+/** Accounts of these coins, grouped by the token program they belong to. */
+async function readKnownSolanaAccounts(owner: string, mints: string[], programs: string[]): Promise<{ account: any }[][]> {
+  return Promise.all(programs.map(async program => {
+    const addresses = mints.slice(0, 100).map(mint => tokenAccountAddress(owner, mint, program));
+    const { value } = await walletRpc(101, 'getMultipleAccounts', [addresses, { encoding: 'jsonParsed' }]);
+    return (value as any[]).flatMap(account => (account ? [{ account }] : []));
+  }));
+}
+
 async function readSolanaTokens(owner: string, custom: TokenMetadata[]): Promise<WalletToken[]> {
   const programs = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'];
   const results = await Promise.allSettled([
@@ -139,6 +149,15 @@ async function readSolanaTokens(owner: string, custom: TokenMetadata[]): Promise
     ...programs.map(programId => walletRpc(101, 'getTokenAccountsByOwner', [owner, { programId }, { encoding: 'jsonParsed' }])),
   ]);
   if (results.every(result => result.status === 'rejected')) throw new Error('Balance unavailable');
+  // Most public nodes refuse to list every coin. The ones we know by name, and
+  // the ones the person added, can still be read one by one.
+  if (results.slice(1).some(result => result.status === 'rejected')) {
+    const mints = [...new Set([...SOLANA_SPL_TOKENS.filter(token => token.symbol !== 'SOL'), ...custom].map(token => token.address))];
+    const known = await readKnownSolanaAccounts(owner, mints, programs).catch(() => null);
+    if (known) results.forEach((result, index) => {
+      if (index > 0 && result.status === 'rejected') results[index] = { status: 'fulfilled', value: { value: known[index - 1] } };
+    });
+  }
   const tokens: WalletToken[] = [];
   const native = results[0];
   tokens.push({ address: '0x0', symbol: 'SOL', name: 'Solana', decimals: 9, chainId: 101, isNative: true,

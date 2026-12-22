@@ -3845,6 +3845,22 @@
     "transferDhb": "Transferir tokens"
   },
   "wallet": {
+    "sendChoose": "¿Qué quieres enviar?",
+    "sendTo": "@usuario o dirección de cartera",
+    "sendSelf": "Esta es tu propia cartera.",
+    "sendCantReceive": "Esta dirección no puede recibir monedas. Revísala.",
+    "sendNoSolana": "{{name}} no tiene una dirección de Solana en Riftn. Pega su dirección de Solana.",
+    "sendNeedsFee": "Deja un poco de {{symbol}} para la comisión de red.",
+    "sendSolMinimum": "Solana exige que cada cartera tenga al menos 0.00089 SOL. Envíalo todo o cambia la cantidad.",
+    "sendNetwork": "Red",
+    "sendRiftnFee": "Comisión de Riftn",
+    "sendNoFee": "Ninguna",
+    "sendNetworkFee": "Comisión de red",
+    "sendFeeCovered": "La paga Riftn",
+    "sendFeeOwn": "Se paga con tu {{symbol}}",
+    "sendFinal": "Revisa los datos. Una moneda enviada no se puede recuperar.",
+    "sendConfirming": "Enviado. La red aún lo está confirmando, así que no lo envíes otra vez todavía.",
+    "solanaOtherWallet": "Este saldo está en otra cartera de Solana. Conecta esa cartera para enviarlo.",
     "peerCardEligibility": "Consulta cada oferta de Peer para ver si puedes pagar con tarjeta de débito o crédito.",
     "peer": {
       "address": "Tu dirección de Riftn en Base",

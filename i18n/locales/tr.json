@@ -4700,6 +4700,22 @@
     "transferDhb": "Token transferi"
   },
   "wallet": {
+    "sendChoose": "Ne göndermek istiyorsun?",
+    "sendTo": "@kullanıcıadı veya cüzdan adresi",
+    "sendSelf": "Bu senin kendi cüzdanın.",
+    "sendCantReceive": "Bu adres coin alamaz. Tekrar kontrol et.",
+    "sendNoSolana": "{{name}} kullanıcısının Riftn’de Solana adresi yok. Bunun yerine Solana adresini yapıştır.",
+    "sendNeedsFee": "Ağ ücreti için biraz {{symbol}} bırak.",
+    "sendSolMinimum": "Solana her cüzdanda en az 0.00089 SOL ister. Hepsini gönder veya tutarı değiştir.",
+    "sendNetwork": "Ağ",
+    "sendRiftnFee": "Riftn ücreti",
+    "sendNoFee": "Yok",
+    "sendNetworkFee": "Ağ ücreti",
+    "sendFeeCovered": "Riftn karşılıyor",
+    "sendFeeOwn": "{{symbol}} bakiyenden ödenir",
+    "sendFinal": "Bilgileri kontrol et. Gönderilen coin geri alınamaz.",
+    "sendConfirming": "Gönderildi. Ağ hâlâ onaylıyor, şimdilik tekrar gönderme.",
+    "solanaOtherWallet": "Bu bakiye başka bir Solana cüzdanında. Göndermek için o cüzdanı bağla.",
     "peerCardEligibility": "Banka kartıyla veya kredi kartıyla ödeme yapıp yapamayacağınızı her Peer teklifinde kontrol edin.",
     "peer": {
       "address": "Base üzerindeki Riftn adresiniz",

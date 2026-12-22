@@ -4032,6 +4032,22 @@
     "transferDhb": "Tokens overmaken"
   },
   "wallet": {
+    "sendChoose": "Wat wil je versturen?",
+    "sendTo": "@gebruikersnaam of walletadres",
+    "sendSelf": "Dit is je eigen wallet.",
+    "sendCantReceive": "Dit adres kan geen munten ontvangen. Controleer het.",
+    "sendNoSolana": "{{name}} heeft geen Solana-adres op Riftn. Plak in plaats daarvan hun Solana-adres.",
+    "sendNeedsFee": "Houd een beetje {{symbol}} over voor de netwerkkosten.",
+    "sendSolMinimum": "Solana vereist minstens 0.00089 SOL in elke wallet. Verstuur alles of wijzig het bedrag.",
+    "sendNetwork": "Netwerk",
+    "sendRiftnFee": "Kosten van Riftn",
+    "sendNoFee": "Geen",
+    "sendNetworkFee": "Netwerkkosten",
+    "sendFeeCovered": "Betaald door Riftn",
+    "sendFeeOwn": "Betaald met je {{symbol}}",
+    "sendFinal": "Controleer de gegevens. Een verstuurde munt krijg je niet terug.",
+    "sendConfirming": "Verstuurd. Het netwerk bevestigt het nog, dus verstuur het nog niet opnieuw.",
+    "solanaOtherWallet": "Dit saldo staat in een andere Solana-wallet. Verbind die wallet om het te versturen.",
     "peerCardEligibility": "Bekijk per aanbieding op Peer of je met een betaalpas of creditcard kunt betalen.",
     "peer": {
       "address": "Je Riftn-adres op Base",
