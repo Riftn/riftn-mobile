@@ -44,6 +44,7 @@ const resolveMediaUrl = (path: string): string => {
 };
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { useAppTheme } from "../../context/ThemeContext";
+import { useMetaGrey } from "../../theme/metaGrey";
 
 // Minimal theme: badge chips keep their outline but lose the fill, and media
 // and voice tiles sit straight on the black with no well behind them.
@@ -208,7 +209,10 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
   const delivery = useReplyDelivery(tokenId, comment.id);
   const isPending = comment.id < 0 || delivery?.status === 'sending' || delivery?.status === 'failed';
   const { showUserProfile } = useUserProfileSheet();
-  const { isMinimal } = useAppTheme();
+  const { isMinimal, theme } = useAppTheme();
+  const metaGrey = useMetaGrey();
+  // The usual grey sinks into the Winter picture behind the row.
+  const iconMuted = theme === "winter" ? metaGrey : ICON_MUTED;
   const currentUser = useUser();
   // Bumps each time this viewer tips this comment, replaying the gem swirl.
   const [tipBurst, setTipBurst] = useState(0);
@@ -1107,7 +1111,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
                       textStyle={{ fontSize: 17, height: 21, width: 26, marginHorizontal: -4, textAlign: "center", textAlignVertical: "center", includeFontPadding: false }}
                     />
                   ) : heartTap ? (
-                    <HeartIcon liked={thumbMine} size={COMMENT_ICON_SIZE.like} color={ICON_MUTED} />
+                    <HeartIcon liked={thumbMine} size={COMMENT_ICON_SIZE.like} color={iconMuted} />
                   ) : thumbMine ? (
                     <ThumbNod down={thumbDown}>
                       <Icon
@@ -1122,7 +1126,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
                     <Icon
                       name={thumbDown ? "ThumbsDown" : "ThumbsUp"}
                       size={COMMENT_ICON_SIZE.like}
-                      color={ICON_MUTED}
+                      color={iconMuted}
                       strokeWidth={1.8}
                     />
                   )}
@@ -1141,7 +1145,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
                 accessibilityLabel={t("communities.reply")}
                 style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
               >
-                <Icon name="MessageSquare" size={COMMENT_ICON_SIZE.comment} color={ICON_MUTED} strokeWidth={1.8} />
+                <Icon name="MessageSquare" size={COMMENT_ICON_SIZE.comment} color={iconMuted} strokeWidth={1.8} />
                 {(comment.replyIds?.length ?? 0) > 0 && (
                   <Text style={{ fontSize: 12, color: "#8B8D90" }}>
                     {comment.replyIds!.length}
@@ -1162,7 +1166,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
                 accessibilityLabel={t("comments.tip")}
                 style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
               >
-                <TipGemIcon tipped={!!viewerTipped || tipBurst > 0} burstKey={tipBurst} counted={(tipTotal ?? 0) > 0} size={COMMENT_ICON_SIZE.tip} color={ICON_MUTED} />
+                <TipGemIcon tipped={!!viewerTipped || tipBurst > 0} burstKey={tipBurst} counted={(tipTotal ?? 0) > 0} size={COMMENT_ICON_SIZE.tip} color={iconMuted} />
                 {(tipTotal ?? 0) > 0 && (
                   <Text style={{ fontSize: 12, color: "#8B8D90" }}>
                     {formatTipTotal(tipTotal!)}
@@ -1177,7 +1181,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
               accessibilityRole="button"
               accessibilityLabel={t("postOptions.share")}
             >
-              <Icon name="Share2" size={COMMENT_ICON_SIZE.share} color={ICON_MUTED} strokeWidth={1.8} />
+              <Icon name="Share2" size={COMMENT_ICON_SIZE.share} color={iconMuted} strokeWidth={1.8} />
             </Pressable>
 
             {/* Views on the comment itself, recorded by the host list when
@@ -1196,8 +1200,8 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
                 accessibilityLabel={t("comments.viewCount", { count: comment.views })}
                 style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
               >
-                <Icon name="Eye" size={COMMENT_ICON_SIZE.like} color={ICON_MUTED} strokeWidth={1.8} />
-                <Text style={{ fontSize: 12, color: ICON_MUTED }}>
+                <Icon name="Eye" size={COMMENT_ICON_SIZE.like} color={iconMuted} strokeWidth={1.8} />
+                <Text style={{ fontSize: 12, color: iconMuted }}>
                   {formatCompactNumber(comment.views!)}
                 </Text>
               </View>

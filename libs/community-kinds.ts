@@ -60,6 +60,11 @@ export function entryStatus(communityId: string, wallet: string | null | undefin
   return rpc<EntryResult>("community_entry_check", { _community_id: communityId }, wallet);
 }
 
+/** Ask the database to look for this wallet's Tokens payment for a group, channel or event. */
+export function confirmTokenEntry(kind: "community" | "event", id: string, wallet: string): Promise<EntryResult> {
+  return rpc<EntryResult>("token_entry_confirm", { p_kind: kind, p_target: id }, wallet);
+}
+
 /** Hand the database the transfer's hash, then wait until it has read it. */
 export async function confirmEntry(
   communityId: string,

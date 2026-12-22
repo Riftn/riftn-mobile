@@ -12291,6 +12291,11 @@
       "party": "Parti Kutlaması",
       "gold3": "Altın Ekran (3s)",
       "gold10": "Altın Ekran (10s)",
+      "champagne": "Şampanya",
+      "supercar": "Süper araba",
+      "smokeOut": "Duman altı",
+      "iceOut": "Buz yağmuru",
+      "nice": "Nice",
       "ultimate": "Nihai Kutlama"
     },
     "tierDesc": {
@@ -12303,6 +12308,11 @@
       "party": "Konfetiler uçar ve bir disko topu iner.",
       "gold3": "Ekran 3 saniye boyunca altına döner ve paralar yağar.",
       "gold10": "Ekran 10 saniye boyunca altına döner ve paralar yağar.",
+      "champagne": "Mantar ekrana fırlar, köpük saçılır ve iki kadeh tokuşur.",
+      "supercar": "Bir süper araba drift atarak girer, ekranı farlarıyla doldurur ve fırlayıp gider.",
+      "smokeOut": "Yeşil duman ekranı kaplar, lazerler içinden geçer ve atıştırmalıklar yağar.",
+      "iceOut": "Ekran buz tutar ve üzerine elmaslar fırlatılır.",
+      "nice": "Neon bir NICE tabelası yanar ve öpücükler tüm ekrana konar.",
       "ultimate": "Her kutlama aynı anda — altın, konfetiler, paralar ve bir kupa."
     },
     "ttsLabel": "Yüksek sesle bir şey söyle",
@@ -20929,6 +20939,19 @@
     "tipTo": "{{name}} adlı kullanıcıya bahşiş ver",
     "title": "Bahşiş kredileri",
     "unavailable": "Bahşiş kredileri şu anda kullanılamıyor."
+  },
+  "tokenHold": {
+    "username": "Kullanıcı adı senin olana kadar tokenların bekletilir. Bir sorun olursa geri alırsın.",
+    "account": "Hesabın tamamını alırsın: kullanıcı adı, gönderiler, takipçiler ve rozetler. Hesap gelene kadar tokenların bekletilir, sonra satıcıya ödenir.",
+    "slow": "Bu normalden uzun sürüyor. Tokenların güvende: işlemi tamamlayacağız ya da geri vereceğiz."
+  },
+  "tokenEntry": {
+    "title": "{{name}} girişi",
+    "fee": "Giriş ücreti",
+    "note": "Bir kez, doğrudan sahibine ödersin. Ayrılıp dönersen yeniden ödemezsin.",
+    "pay": "Öde ve katıl",
+    "done": "İçeridesin",
+    "slow": "Ödemen ulaştı ve giriş açılıyor. Bir dakika sonra tekrar dene, iki kez ödeme alınmaz."
   },
   "appTokens": {
     "reviewTransfer": "Transferi incele",

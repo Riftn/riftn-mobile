@@ -84,6 +84,8 @@ import LiveChatSearch, { rememberChatSearch, useChatSearch, type ChatSearchPerso
 import { searchCommunityChat } from "../services/community-chat-search";
 import { SEARCH_FILTERS } from "../libs/community-search-filters";
 import { publicRoom } from '../libs/community-sessions';
+import TokenEntrySheet from "../components/common/TokenEntrySheet";
+import { useTokenCheckout } from "../hooks/useTokenCheckout";
 import { communityKindOf, confirmEntry, entryPriceOf, entryStatus, isPublicChatCommunity } from "../libs/community-kinds";
 import { useWeb3Provider, useERC20Contract } from "../hooks/use-web3";
 import { writeContractAA } from "../libs/aa.write";
@@ -201,6 +203,8 @@ const CommunityDetailScreen: React.FC = () => {
   const showChat = useCallback(() => setTab("chat"), []);
   useBackPress(showChat, backToChat);
   const entryPrice = entryPriceOf(community);
+  const entryWithTokens = useTokenCheckout(entryPrice, false, "markets").on;
+  const [payingWallet, setPayingWallet] = useState<string | null>(null);
   const { chainId } = useWeb3Provider();
   const dhbMeta = useMemo(
     () => (chainId === 56 || chainId === 8453) ? supportedTokens.find((tk: any) => tk.chainId === chainId && tk.symbol === "DHB") : undefined,
@@ -212,6 +216,10 @@ const CommunityDetailScreen: React.FC = () => {
     if (!community) return false;
     const before = await entryStatus(community.id, wallet).catch(() => null);
     if (before?.status === "paid" || before?.status === "free") return true;
+    if (entryWithTokens) {
+      setPayingWallet(wallet);
+      return false;
+    }
     if (!DIGITAL_PURCHASES_ENABLED) {
       // Paid digital access is bought on the web, and Apple allows pointing
       // there only on the US App Store (3.1.1).
@@ -431,6 +439,19 @@ const CommunityDetailScreen: React.FC = () => {
   const isBanned = isActivelyBanned(membership);
   const isOwner = abilities.isOwner;
 
+  const joinAfterPaying = async (wallet: string) => {
+    if (!community) return;
+    setActionLoading(true);
+    try {
+      await joinCommunity(wallet, community.id);
+      await load();
+    } catch (error) {
+      toastError(communityErrorMessage(error, t("communities.actionFailed")));
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   const handleJoinLeave = () => {
     if (!community) return;
     if (isBanned) {
@@ -463,7 +484,6 @@ const CommunityDetailScreen: React.FC = () => {
           // from the community's privacy, not asked for by the client.
           // Holder groups: the database reads the wallet's balance first, and
           // only a passing read lets the membership row in.
-          if (entryPrice > 0 && !isOwner && !(await payEntry(wallet))) return;
           const gate = holderGateOf(community);
           if (gate) {
             const check = await runHolderCheck(community.id, wallet);
@@ -474,6 +494,8 @@ const CommunityDetailScreen: React.FC = () => {
               return;
             }
           }
+          // Last, so nobody pays for a door the check above keeps shut.
+          if (entryPrice > 0 && !isOwner && !(await payEntry(wallet))) return;
           await joinCommunity(wallet, community.id);
           toastSuccess(
             community.is_private ? t("communities.joinRequestSent") : t("communities.joined"),
@@ -1199,6 +1221,18 @@ const CommunityDetailScreen: React.FC = () => {
           <ChatBubbleColorSheet chatId={roomChatId(community.id)} visible={bubbleColorOpen} onClose={() => setBubbleColorOpen(false)} />
         )}
       </WhenOpened>
+      {entryWithTokens ? (
+        <TokenEntrySheet
+          visible={!!payingWallet}
+          onClose={() => setPayingWallet(null)}
+          kind="community"
+          id={community.id}
+          name={community.name}
+          price={entryPrice}
+          wallet={payingWallet ?? ""}
+          onPaid={() => { if (payingWallet) void joinAfterPaying(payingWallet); }}
+        />
+      ) : null}
       <CommunityShareMenu open={shareOpen} onClose={() => setShareOpen(false)} community={community} wallet={walletAddress} canInvite={abilities.can('add_members')} isMember={isMember} />
     </View>
   );

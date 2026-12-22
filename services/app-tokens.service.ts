@@ -16,6 +16,8 @@ export interface AppTokensConfig {
   adsTopup?: boolean;
   /** Subscriptions and gifted subscriptions are paid from the app balance. */
   subscriptions?: boolean;
+  /** Usernames, accounts and paid groups, channels and events are paid from the app balance. */
+  markets?: boolean;
 }
 
 export interface AppTokenPerson {
@@ -114,6 +116,13 @@ export function tipWithAppTokens(input: {
   selectedTier?: string; message?: string;
 }): Promise<{ ok: true; balance: string; amount: string; to: string; receipt: string }> {
   return apiClient.post("/app-tokens/tip", input);
+}
+
+export type TokenEntryKind = "community" | "event";
+
+/** Pay the one-off price to get into a group, channel or event. A repeat never pays twice. */
+export function payTokenEntry(input: { kind: TokenEntryKind; id: string; expected: string }): Promise<{ ok: true; receipt: string; amount: string; balance: string }> {
+  return apiClient.post("/app-tokens/entry", input);
 }
 
 /**

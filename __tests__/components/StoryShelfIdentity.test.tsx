@@ -15,6 +15,8 @@ let mockIsLight = false;
 let mockThinLine = false;
 let mockExtra = 0;
 let mockRows: unknown[] = [];
+let mockOwnStory = false;
+let mockOnAir = false;
 const mockAccount = { hideBadgeAndBalance: false };
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
@@ -37,7 +39,10 @@ jest.mock('expo-image', () => ({ Image: 'Image' }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'Gradient' }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, options?: { defaultValue: string }) => options?.defaultValue || key }) }));
 jest.mock('valtio', () => ({ useSnapshot: () => ({}) }));
-jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({}), useQuery: () => ({ data: { askedHosts: 'host', liveHosts: ['host', 'late', 'soon'], shelf: [{
+jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({}), useQuery: () => ({ data: { askedHosts: 'host', liveHosts: ['host', 'late', 'soon', 'owner'], shelf: [...(mockOwnStory ? [{
+  own: true, author: { address: 'owner', username: 'owner' }, latestAt: new Date().toISOString(),
+  items: [{ id: 'mine', status: 'ready', type: 'photo', mediaUrl: 'mine.jpg', createdAt: new Date().toISOString() }],
+}] : []), {
   author: { address: 'creator', username: 'the_handle', displayName: 'River Song' },
   latestAt: new Date().toISOString(),
   items: [{ id: 'opening', status: 'ready', type: 'photo', mediaUrl: 'opening.jpg', posterUrl: 'poster.jpg', createdAt: new Date().toISOString() }],
@@ -57,7 +62,7 @@ jest.mock('../../hooks/useGameLobbies', () => ({ useGameLobbies: () => [] }));
 jest.mock('../../components/games/LobbyDetails', () => ({ useLobbyDetails: () => ({ details: null }) }));
 jest.mock('../../hooks/useHomePostFilter', () => ({ useHomeMatureAllowed: () => false }));
 jest.mock('../../hooks/useAccountBadge', () => ({ useBadgeAccount: () => mockAccount }));
-jest.mock('../../components/Home/LiveNowBar', () => ({ LiveFace: 'LiveFace', useLiveNowItems: () => ({ items: [mockLive], open: mockOpenLive }) }));
+jest.mock('../../components/Home/LiveNowBar', () => ({ LiveFace: 'LiveFace', useLiveNowItems: () => ({ items: [mockLive, ...(mockOnAir ? [{ id: '6b2a692a735fe7767824e663', tokenId: 7, kind: 'stream', wallet: 'Owner', title: 'My show', playbackUrl: 'x' }] : [])], open: mockOpenLive }) }));
 jest.mock('../../libs/misc', () => ({ getBadgeUrlFor: () => 42 }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../components/common/Avatar', () => 'Avatar');
@@ -284,6 +289,27 @@ it('offers the look the row does not have, and keeps the choice', () => {
     expect(getActivityShelfPreferences().view).toBe('full');
   } finally {
     act(() => setActivityView('auto'));
+    act(() => tree.unmount());
+  }
+});
+
+it('shows your own live as your tile, with your Moments behind it', () => {
+  mockOwnStory = true;
+  mockOnAir = true;
+  let tree!: ReactTestRenderer;
+  try {
+    act(() => { tree = create(<StoryShelf />); });
+    const live = tree.root.findAll(node => node.props.item?.tokenId === 7 && typeof node.props.onOpen === 'function')[0];
+    expect(live).toBeTruthy();
+    mockOpenStory.mockClear();
+    act(() => live.props.onOpen());
+    const [playlist, index] = mockOpenStory.mock.calls[0];
+    expect(playlist[index].author.address).toBe('owner');
+    expect(playlist[index].items[0].activity).toMatchObject({ heart: '7', live: { tokenId: 7 } });
+    expect(playlist[index].items[1].id).toBe('mine');
+  } finally {
+    mockOwnStory = false;
+    mockOnAir = false;
     act(() => tree.unmount());
   }
 });

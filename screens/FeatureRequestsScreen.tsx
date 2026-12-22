@@ -88,6 +88,7 @@ import { formatCompactNumber } from "../libs";
 import { useUser, useAuthState } from "../context/AuthContext";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { useAppTheme } from "../context/ThemeContext";
+import { useMetaGrey } from "../theme/metaGrey";
 import { useFlatStyles } from "../components/page/openPage";
 import { themePageIcon } from "../theme/pageIcons";
 import ScreenHeader from '../components/ScreenHeader';
@@ -351,7 +352,10 @@ const FeatureCard: React.FC<{
   const { t } = useTranslation();
   const { isSaved, toggle: toggleSaved } = useSavedFeatureRequests();
   const saved = isSaved(feature.id);
-  const { isMinimal, skin, colors } = useAppTheme();
+  const { isMinimal, skin, colors, theme } = useAppTheme();
+  const metaGrey = useMetaGrey();
+  // The usual grey sinks into the Winter picture behind the card.
+  const cardIcon = theme === "winter" ? metaGrey : "#808089";
   const flatCard = useFlatStyles().row;
   const user = useUser() as any;
   const { showUserProfile } = useUserProfileSheet();
@@ -564,7 +568,7 @@ const FeatureCard: React.FC<{
             accessibilityState={{ selected: saved }}
             accessibilityLabel={saved ? t("buildSaved.unsave") : t("buildSaved.save")}
           >
-            <Icon name="Bookmark" size={16} color={saved ? "#E4E4E7" : "#808089"} fill={saved ? "#E4E4E7" : undefined} />
+            <Icon name="Bookmark" size={16} color={saved ? "#E4E4E7" : cardIcon} fill={saved ? "#E4E4E7" : undefined} />
           </Pressable>
         )}
         {(isAuthor || canSetStatus || isAuthed) && !editing && (
@@ -575,7 +579,7 @@ const FeatureCard: React.FC<{
             accessibilityRole="button"
             accessibilityLabel={t("features.requestOptions")}
           >
-            <Icon name="EllipsisVertical" size={16} color="#808089" />
+            <Icon name="EllipsisVertical" size={16} color={cardIcon} />
           </Pressable>
         )}
       </View>

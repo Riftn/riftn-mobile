@@ -18,10 +18,15 @@ import {
 const WEB_LADDER: Array<[string, number, string]> = [
   ["ultimate", 1_000_000, "Ultimate Celebration"],
   ["gold10", 750_000, "Golden Screen (10s)"],
+  ["nice", 690_000, "Nice"],
+  ["iceOut", 600_000, "Ice Out"],
   ["gold3", 500_000, "Golden Screen (3s)"],
+  ["smokeOut", 420_000, "Smoke Out"],
   ["party", 300_000, "Party Celebration"],
+  ["supercar", 250_000, "Supercar"],
   ["spartans", 200_000, "Spartans Army"],
   ["magicRing", 100_000, "Magic Ring"],
+  ["champagne", 75_000, "Champagne"],
   ["crown", 50_000, "Crown"],
   ["bouquet", 25_000, "Bouquet of Flowers"],
   ["chocolate", 10_000, "Box of Chocolate"],
@@ -36,7 +41,12 @@ describe("gift tiers", () => {
   it("puts an amount on the rung it bought", () => {
     expect(tierFromAmount(9_999).key).toBe("heart");
     expect(tierFromAmount(10_000).key).toBe("chocolate");
-    expect(tierFromAmount(499_999).key).toBe("party");
+    expect(tierFromAmount(75_000).key).toBe("champagne");
+    expect(tierFromAmount(250_000).key).toBe("supercar");
+    expect(tierFromAmount(419_999).key).toBe("party");
+    expect(tierFromAmount(499_999).key).toBe("smokeOut");
+    expect(tierFromAmount(600_000).key).toBe("iceOut");
+    expect(tierFromAmount(690_000).key).toBe("nice");
     expect(tierFromAmount(500_000).key).toBe("gold3");
     expect(tierFromAmount(2_000_000).key).toBe("ultimate");
   });

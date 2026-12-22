@@ -27,7 +27,7 @@ import { takeFullscreenClosedUpright } from '../libs/turned-fullscreen';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { closeInAppVideoMini, finishInAppMiniRestore, getInAppVideoMini, openInAppVideoMini, subscribeInAppVideoMini } from '../libs/in-app-video-mini';
 import { immersiveRailGap, immersiveRailRight } from "../libs/immersiveLayout";
-import { immersiveWatchTop } from '../libs/immersiveWatch';
+import { immersiveWatchTop, middleTop } from '../libs/immersiveWatch';
 import { containedPicture } from '../libs/live-overlay/layout';
 import { videoQuarterTurn } from '../libs/video-display-aspect';
 import { startsOnVideoPicture, commitsVideoMinimize, minimizeDrag, draggedPictureRect, pictureBoxTranslate } from '../libs/video-minimize-gesture';
@@ -36,6 +36,7 @@ import { useOwnEdgeSwipe } from '../hooks/useSwipeBack';
 import { commitsDismiss, heldRate, holdSideAt, inSideZone, seekSideAt, HOLD_BASE_RATE, REWIND_TICK_MS, SEEK_JUMP_SECONDS } from '../libs/video-hold-gestures';
 import { isThermallyConstrained } from "../modules/media-bridge";
 import { useShortFrameWatch } from "../hooks/useShortFrameWatch";
+import { noteShortClock, noteShortSeek } from "../libs/shortRestartWatch";
 import { noteShortsViewerOpened, useStuckShortReport } from "../hooks/useStuckShortReport";
 import { usePlaybackRecovery } from '../hooks/usePlaybackRecovery';
 import { markHlsFailed, useHlsFallback } from '../libs/hls-fallback';
@@ -331,6 +332,8 @@ const PAUSE_ZONE_END = 2 / 3;
 /** The player's button row along the bottom, and the scrubber row above it. */
 const TOOLS_HEIGHT = CHROME_SIZE;
 const SCRUB_HEIGHT = 44;
+/** The Scroller feed's line lies on top of the bottom bar; this is the part above it a finger can grab. */
+const BAR_SCRUB_HEIGHT = 28;
 const EDGE_BACK_CLAIM = 20;
 const EDGE_BACK_FAIL_Y = 12;
 // iPhone too: the viewer is a transparent modal, which has no sideways pop
@@ -789,6 +792,11 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
       // (Requests board). An end this soon after the short came up is not
       // one the viewer watched: play it from the start instead.
       const staleEnd = Date.now() - activeSince < STALE_END_MS;
+      if (staleEnd) {
+        // An old end can also arrive once the clip is already running again.
+        // Sending it back to the start then is the restart it should prevent.
+        try { if (player.playing && player.duration > 0 && player.currentTime < player.duration - 1) return; } catch { return; }
+      }
       if (staleEnd || engagedRef.current || Keyboard.isVisible()) {
         try { player.currentTime = 0; player.play(); } catch {}
         return;
@@ -998,8 +1006,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
     'worklet';
     const rect = containedPicture(width, height, iw, ih);
     if (!watch) return rect;
-    return { ...rect, top: Math.min(watchTop, Math.max(0, height - rect.height)) };
-  }, [watch, watchTop]);
+    return { ...rect, top: middleTop(height, rect.height, insets.top) };
+  }, [watch, insets.top]);
   const wideClip = watch || (!noVideo && intrinsicSize.height > 0 && intrinsicSize.width / intrinsicSize.height >= WIDE_CLIP_ASPECT);
   const wideStage = !wideClip ? null
     : watch || scroller || appTheme.theme === 'system' || appTheme.theme === 'minimal' ? 'clean' as const
@@ -1159,7 +1167,9 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
 
   // Keep the playback clock out of layout and Fabric commits while paging.
   const progress = useRef(new Animated.Value(0)).current;
-  const trackWidth = Math.max(1, SCREEN_WIDTH - EDGE * 2);
+  const lineOnBar = scroller && !!onFeedMenu;
+  const scrubHeight = lineOnBar ? BAR_SCRUB_HEIGHT : SCRUB_HEIGHT;
+  const trackWidth = Math.max(1, SCREEN_WIDTH - (lineOnBar ? 0 : EDGE * 2));
   useEffect(() => {
     Animated.timing(progress, {
       toValue: 0, duration: 0, useNativeDriver: true, isInteraction: false,
@@ -1555,7 +1565,15 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
       durationRef.current = part.length;
       // A drag owns the bar until the finger lifts; the clock would otherwise
       // yank it back to wherever playback still is.
-      if (scrubbingRef.current) return;
+      if (scrubbingRef.current) { noteShortSeek(); return; }
+      if (isActive && !photoSongUrl) {
+        const restart = noteShortClock(String(tokenId), player, videoUrl || null, currentTime ?? 0);
+        if (restart) {
+          require('../libs/errorReporter').reportError('ShortsViewer', ['short restarted by itself'], {
+            level: 'info', metadata: { postId: tokenId, ...restart, kind: /\.m3u8/i.test(videoUrl || '') ? 'hls' : 'mp4', status: player.status, owners: videoSession.claims.length },
+          });
+        }
+      }
       // A photo short plays the part of the song its poster picked.
       const jump = photoSongUrl ? soundWindowCorrection(photoSongUrl, currentTime ?? 0) : null;
       if (jump != null) { try { player.currentTime = jump; } catch {} return; }
@@ -1579,7 +1597,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
       try { sub.remove(); } catch { /* The player may already be released. */ }
       try { player.timeUpdateEventInterval = 0; } catch {}
     };
-  }, [isActive, ownsVideo, player, progress, photoSongUrl]);
+  }, [isActive, ownsVideo, player, progress, photoSongUrl, tokenId, videoUrl, videoSession]);
 
   const handleScrubStart = useCallback(() => {
     scrubbingRef.current = true;
@@ -1749,6 +1767,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
     const total = durationRef.current;
     if (!(total > 0)) return;
     const to = Math.max(0, Math.min(total - 0.25, seconds));
+    noteShortSeek();
     try { player.currentTime = clipStartRef.current + to; } catch { return; }
     progress.setValue(to / total);
   }, [player, progress]);
@@ -2135,6 +2154,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
     try {
       const total = durationRef.current || (player as any)?.duration || 0;
       const next = (player.currentTime ?? 0) - clipStartRef.current + side * SEEK_JUMP_SECONDS;
+      noteShortSeek();
       player.currentTime = clipStartRef.current + Math.max(0, total > 0 ? Math.min(total - 0.25, next) : next);
     } catch {}
     setSeekFlash({ side, total: run.total, run: Date.now() });
@@ -2866,7 +2886,10 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
   // The root safe area or Home's pager already clears navigation.
   const playbackInset = 0;
   const scrubBottom = playbackButtons ? playbackInset + 44 : onFeedMenu ? 0 : EDGE + (toolsVisible ? TOOLS_HEIGHT : 0);
-  const stackBottom = scrubBottom + (videoUrl ? SCRUB_HEIGHT : onFeedMenu ? 14 : 12);
+  const stackBottom = scrubBottom + (videoUrl ? scrubHeight : onFeedMenu ? 14 : 12);
+  const watchFullscreenStyle = useAnimatedStyle(() => ({
+    top: Math.min(watchBottom + 6, itemHeight - stackBottom - overlayHeight.value - 48),
+  }), [watchBottom, itemHeight, stackBottom]);
   const [adjusting, setAdjusting] = useState(false);
   const speaker = useFeedVolumeResponder({
     onTap: onToggleSound,
@@ -3156,6 +3179,18 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
           ) : <View />}
         </View>
       )}
+      {/* Right under the picture. A long caption pushes it up over the
+          picture instead of hiding it. */}
+      {watch && isActive && chromeVisible && !showComments && !captionExpanded && !pipPlayer && (
+        <Reanimated.View pointerEvents="box-none" style={[styles.watchFullscreen, watchFullscreenStyle]}>
+          <Pressable accessibilityRole="button" onPress={() => openFullscreen()} style={styles.watchFullscreenTap}>
+            <View style={styles.watchFullscreenPill}>
+              <Icon name="Maximize2" size={16} color="#fff" />
+              <Text style={styles.watchFullscreenLabel}>{t("player.fullscreen")}</Text>
+            </View>
+          </Pressable>
+        </Reanimated.View>
+      )}
 
 
       {tapAnimReaction && (
@@ -3285,17 +3320,17 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
         <KeepDarkScope>
         <GestureDetector gesture={scrubGesture}>
           <View
-            style={styles.scrubHitArea}
+            style={[styles.scrubHitArea, lineOnBar && styles.scrubHitAreaOnBar]}
             onLayout={onScrubTrackLayout}
             {...scrubTouchGuard}
             accessibilityRole="adjustable"
           >
-            <View style={[styles.scrubLine, scrubbing && styles.scrubLineActive]}>
+            <View style={[styles.scrubLine, scrubbing && styles.scrubLineActive, lineOnBar && styles.scrubLineOnBar]}>
               <Animated.View
                 style={[styles.scrubFill, scrubbing && styles.scrubFillActive, scroller && { backgroundColor: appTheme.colors.accent }, scrubFillStyle]}
               />
             </View>
-            <Animated.View style={[styles.scrubThumbSlot, scrubThumbStyle]} pointerEvents="none">
+            <Animated.View style={[styles.scrubThumbSlot, lineOnBar && (scrubbing ? styles.scrubLensSlotOnBar : styles.scrubThumbSlotOnBar), scrubThumbStyle]} pointerEvents="none">
               {scrubbing ? (
                 // The lens: the line under the finger, drawn larger inside glass.
                 <Reanimated.View entering={ZoomIn.duration(160)} style={styles.scrubLens}>
@@ -3324,7 +3359,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
             duration={getClipDuration()}
             trackWidth={trackWidth}
             visible={scrubbing}
-            bottom={SCRUB_HEIGHT / 2 + 24}
+            bottom={lineOnBar ? 48 : SCRUB_HEIGHT / 2 + 24}
             timeOnly
             showTotal
           />
@@ -5494,6 +5529,13 @@ const styles = StyleSheet.create({
   },
   backShade: { position: "absolute", top: 0, left: 0, width: 200, height: 200 },
   backButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  watchFullscreen: { position: "absolute", left: 0, right: 0, alignItems: "center", zIndex: 12 },
+  watchFullscreenTap: { height: 44, justifyContent: "center" },
+  watchFullscreenPill: {
+    flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 8,
+    borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", backgroundColor: "rgba(0,0,0,0.72)",
+  },
+  watchFullscreenLabel: { color: "#fff", fontSize: 14, lineHeight: 18, fontWeight: "600" },
   watchControl: { borderRadius: 22, backgroundColor: "rgba(0,0,0,0.45)" },
   topGradient: {
     position: "absolute",
@@ -5598,6 +5640,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: EDGE,
   },
+  scrubHitAreaOnBar: { height: BAR_SCRUB_HEIGHT, justifyContent: "flex-end", paddingHorizontal: 0 },
+  scrubLineOnBar: { borderRadius: 0 },
+  // The dot sits on the line; the lens floats just above the bar.
+  scrubThumbSlotOnBar: { left: 0, top: undefined, bottom: 0, height: 8 },
+  scrubLensSlotOnBar: { left: 0, top: undefined, bottom: 6, height: 36 },
   scrubLine: {
     height: 3,
     overflow: "hidden",

@@ -234,6 +234,17 @@ export const accountMarketService = {
     return res.result;
   },
 
+  /** Buy from the Tokens balance. The same `key` never buys twice. */
+  async buyWithTokens(input: {
+    listingId: string;
+    price: number;
+    receiveAddress?: string;
+    key: string;
+  }): Promise<AccountClaimResult> {
+    const res = await apiClient.fetch<Envelope<AccountClaimResult>>('/account_market/buy', { method: 'POST', body: input });
+    return res.result;
+  },
+
   async claim(input: {
     listingId: string;
     txHash: string;

@@ -66,7 +66,7 @@ const SellAccountPanel: React.FC<Props> = ({ isAuthed, onSignIn }) => {
   const active = mine?.listings.find((l) => l.status === "active");
   const history = (mine?.listings || []).filter((l) => l.status !== "active");
   // Purchases whose transfer was interrupted after payment — resumable.
-  const stuck = (mine?.bought || []).filter((s) => s.status !== "completed");
+  const stuck = (mine?.bought || []).filter((s) => s.status !== "completed" && s.chainId !== 0); // chain 0 = paid with Tokens: it finishes or refunds itself
 
   // Seed the form from an existing listing so "list" doubles as "edit".
   useEffect(() => {

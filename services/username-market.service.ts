@@ -333,6 +333,12 @@ export const usernameMarketService = {
     return res.result;
   },
 
+  /** Buy from the Tokens balance. The same `key` never buys twice. */
+  async buyWithTokens(input: { listingId: string; quoteId: string; key: string }): Promise<ClaimResult> {
+    const res = await apiClient.fetch<Envelope<ClaimResult>>('/username_market/buy', { method: 'POST', body: input });
+    return res.result;
+  },
+
   async claim(input: {
     listingId: string;
     quoteId: string;

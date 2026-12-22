@@ -11570,6 +11570,11 @@
       "party": "Feestviering",
       "gold3": "Gouden Scherm (3s)",
       "gold10": "Gouden Scherm (10s)",
+      "champagne": "Champagne",
+      "supercar": "Supercar",
+      "smokeOut": "Rookgordijn",
+      "iceOut": "IJsregen",
+      "nice": "Nice",
       "ultimate": "Ultieme viering"
     },
     "tierDesc": {
@@ -11582,6 +11587,11 @@
       "party": "Confetti vliegt en een discobal daalt naar beneden.",
       "gold3": "Het scherm wordt goud en munten regenen 3 seconden lang neer.",
       "gold10": "Het scherm wordt goud en munten regenen 10 seconden lang neer.",
+      "champagne": "De kurk schiet naar het scherm, het schuim spuit en twee glazen klinken.",
+      "supercar": "Een supercar drift binnen, overspoelt het scherm met zijn lichten en schiet weg.",
+      "smokeOut": "Groene rook rolt binnen, lasers snijden erdoor en het regent snacks.",
+      "iceOut": "Het scherm bevriest en er worden diamanten tegenaan gegooid.",
+      "nice": "Een neon NICE-bord licht op en kussen landen over het hele scherm.",
       "ultimate": "Elke viering tegelijk — goud, confetti, munten en een trofee."
     },
     "ttsLabel": "Zeg iets hardop",
@@ -20315,6 +20325,19 @@
     "tipTo": "Geef {{name}} een fooi",
     "title": "Fooicredits",
     "unavailable": "Fooicredits zijn momenteel niet beschikbaar."
+  },
+  "tokenHold": {
+    "username": "Je tokens worden vastgehouden tot de gebruikersnaam van jou is. Gaat er iets mis, dan krijg je ze terug.",
+    "account": "Je krijgt het hele account: gebruikersnaam, posts, volgers en badges. Je tokens worden vastgehouden tot het er is, daarna krijgt de verkoper betaald.",
+    "slow": "Dit duurt langer dan normaal. Je tokens zijn veilig: we ronden het af of je krijgt ze terug."
+  },
+  "tokenEntry": {
+    "title": "Toegang tot {{name}}",
+    "fee": "Toegangsprijs",
+    "note": "Je betaalt één keer, rechtstreeks aan de eigenaar. Ga je weg en kom je terug, dan betaal je niet opnieuw.",
+    "pay": "Betalen en meedoen",
+    "done": "Je bent binnen",
+    "slow": "Je betaling is binnen en de toegang gaat open. Probeer het over een minuut opnieuw, je betaalt niet twee keer."
   },
   "appTokens": {
     "reviewTransfer": "Overdracht controleren",
