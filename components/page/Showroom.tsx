@@ -142,6 +142,14 @@ export function ShowEmpty({ object, title, body, action, small }: { object: Cove
   );
 }
 
+/** Holds the large picture's space while it loads, so the page below stays put. */
+export function ShowHeroWait() {
+  const c = useKitColors();
+  const { height: tall } = useWindowDimensions();
+  const inset = c.scroller || c.immersive ? SHOW_GAP : 0;
+  return <View testID="show-hero-wait" style={{ height: heroHeight(tall), marginHorizontal: inset, borderRadius: inset, backgroundColor: c.chipBg }} />;
+}
+
 /** The smoky brand artwork, in a colour of its own when given one. */
 export function ShowArtwork({ art, tint }: { art: string; tint?: string }) {
   return (

@@ -1,4 +1,12 @@
 import { useSyncExternalStore } from "react";
+import { ScreenNames } from "../navigation/ScreenNames";
+
+/** The screens whose picture runs up behind the status bar. */
+const EDGE_TO_EDGE_ROUTES: readonly string[] = [
+  ScreenNames.ShortsViewer, ScreenNames.StoryViewer, ScreenNames.LiveViewer, ScreenNames.ImageFeed,
+];
+
+export const isEdgeToEdgeRoute = (name: string | undefined) => !!name && EDGE_TO_EDGE_ROUTES.includes(name);
 
 /**
  * Whether a full-bleed media screen (Shorts viewer, image feed) is on top.

@@ -33,7 +33,7 @@ import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { ChipRow, MarketChip } from "../components/NftMarket/MarketChips";
 import { ListingTile, listingPrice } from "../components/Stores/ListingTile";
-import { SHOW_TILE, ShowHeading, ShowShelf } from "../components/page/Showroom";
+import { SHOW_TILE, ShowHeading, ShowHeroWait, ShowShelf } from "../components/page/Showroom";
 import StoreFront from "../components/Stores/StoreFront";
 import MyStoreTab, { type StoreIntent } from "../components/Stores/MyStoreTab";
 import { theme } from "../theme";
@@ -190,6 +190,7 @@ export default function StoresScreen() {
           )}
         </View>
       ) : null}
+      {plain && isLoading ? <View style={styles.bleed}><ShowHeroWait /></View> : null}
       {plain && !isLoading && !isError ? (
         <View style={styles.bleed}>
           <StoreFront

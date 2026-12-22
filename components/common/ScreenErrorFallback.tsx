@@ -10,6 +10,7 @@ import { useAppTheme, useThemeRootStyle } from "../../context/ThemeContext";
 import SwipeBackBoundary from './SwipeBackBoundary';
 import { returnTargetKey, subscribeReturnTrip } from '../../libs/returnTrip';
 import { SheetTopContext } from "../../libs/sheet-top";
+import MediaSteadyPage from "./MediaSteadyPage";
 
 /**
  * What a screen shows when it throws, instead of taking the navigator with it.
@@ -186,7 +187,7 @@ export function withScreenBoundary({ route, navigation, options, children }: Scr
     onBack={!guarded && canPop ? () => navigation.goBack() : undefined}
     allowIOS={photoSurface || editorSurface}
     protectSideways={photoSurface || editorSurface}
->{body}</SwipeBackBoundary>;
+><MediaSteadyPage name={String(route.name)} presentation={(options as any)?.presentation} navigation={navigation}>{body}</MediaSteadyPage></SwipeBackBoundary>;
 }
 
 function TabSwipeBack({ routeKey, navigation, photoSurface, backToHome, homeKey, children }: {

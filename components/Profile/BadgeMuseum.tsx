@@ -28,6 +28,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Stop } from "react-native-svg";
 import GlassModal from "../ui/GlassModal";
+import LateArrival from "../common/LateArrival";
 import Icon, { type IconName } from "../ui/Icon";
 import { useAppTheme, useThemeRootStyle } from "../../context/ThemeContext";
 import { earnedByRarity, useMilestones, type Milestone, type Trophy } from "../../hooks/useMilestones";
@@ -486,6 +487,7 @@ export const BadgeMuseumPanel: FC<BadgeMuseumPanelProps> = ({ address }) => {
   const { width } = useWindowDimensions();
   const [open, setOpen] = useState(false);
   const { data } = useMilestones(address);
+  const [late] = useState(!data);
   const fanBadge = useShownFanBadge(address, data);
   const colourful = useColourful();
 
@@ -500,6 +502,7 @@ export const BadgeMuseumPanel: FC<BadgeMuseumPanelProps> = ({ address }) => {
     // Small phones show three badges, so the title keeps its whole name.
     const size = width < 380 ? 24 : Math.max(22, Math.min(26, Math.floor((width - 270) / 4)));
     return (
+      <LateArrival late={late}>
       <View style={{ marginTop: 16, borderRadius: 16, boxShadow: "0px 0px 22px rgba(139,92,255,0.45)" }}>
         <TouchableOpacity activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={t("badgeMuseum.open")} onPress={() => setOpen(true)} testID="badge-museum-colourful">
           <View style={{ borderRadius: 16, padding: 1, overflow: "hidden" }}>
@@ -533,12 +536,14 @@ export const BadgeMuseumPanel: FC<BadgeMuseumPanelProps> = ({ address }) => {
         </TouchableOpacity>
         {open && <BadgeMuseumSheet address={address} onClose={() => setOpen(false)} />}
       </View>
+      </LateArrival>
     );
   }
   const medalSize = Math.max(22, Math.min(36, Math.floor((width - 224) / (fanBadge ? 5 : 4))));
   const medalSlots = Math.max(0, 4 - trophies.length);
 
   return (
+    <LateArrival late={late}>
     <View style={{ marginTop: 16 }}>
       <TouchableOpacity activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={t("badgeMuseum.open")} onPress={() => setOpen(true)}>
         <View
@@ -574,5 +579,6 @@ export const BadgeMuseumPanel: FC<BadgeMuseumPanelProps> = ({ address }) => {
       </TouchableOpacity>
       {open && <BadgeMuseumSheet address={address} onClose={() => setOpen(false)} />}
     </View>
+    </LateArrival>
   );
 };

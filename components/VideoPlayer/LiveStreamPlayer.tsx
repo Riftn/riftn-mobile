@@ -87,6 +87,7 @@ import { likeLiveStream } from "../../services/live.service";
 import { buildCdnPath, getAvatarUrl, shareProfile } from "../../libs/misc";
 import { withLiveShareRef } from "../../libs/shareRef";
 import LiveViewerHeader from "../LiveViewer/LiveViewerHeader";
+import { liveSeed } from "../../libs/liveSeed";
 import type { TranslateToggle } from "../ui/TranslateButton";
 import { StreamChatRewards } from "../LiveViewer/StreamChatRewards";
 import LiveViewerChat, { colorForUser, type ChatActivity, type ChatHoldLayout } from "../LiveViewer/LiveViewerChat";
@@ -312,8 +313,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   }, [resolvedAccessInfo, isFree]);
 
   // Creator/channel state — seeded from streamEntity.account (no extra fetch needed)
-  const [creatorLoading, setCreatorLoading] = useState<boolean>(true);
-  const [creator, setCreator] = useState<any | null>(null);
+  // The tapped post already names its creator: the header opened on "…" and an
+  // empty circle until the stream had loaded.
+  const [creator, setCreator] = useState<any | null>(() => liveSeed(nftProp).creator);
+  const [creatorLoading, setCreatorLoading] = useState<boolean>(() => !liveSeed(nftProp).creator);
   // Seed from nft prop (passed from feed card) so follow state is correct immediately
   const [isFollowing, setIsFollowing] = useState<boolean>(
     !!((props as any).nft?.isFollowing)
@@ -385,6 +388,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // Derive display fields
   const resolvedTitle = (streamEntity?.title ||
     titleProp ||
+    liveSeed(nftProp).title ||
     t("copy.7975f2a611d0", { defaultValue: "Live Stream" })) as string;
   const resolvedDescription = (streamEntity?.description ||
     descProp ||
@@ -392,7 +396,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const resolvedViews = ((streamEntity?.totalViews as number | undefined) ??
     0) as number; // live viewers might come via socket elsewhere
   const streamTotalTips = ((streamEntity?.totalTips as number | undefined) ??
-    0) as number;
+    liveSeed(nftProp).tips) as number;
   // Gifts that landed while watching (this viewer's and the room's), so the
   // gift pill moves at once instead of on the next stream fetch.
   const [liveTips, setLiveTips] = useState<SentTips>({ added: 0, base: null });

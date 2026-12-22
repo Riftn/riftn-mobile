@@ -24,6 +24,7 @@ jest.mock('react-native', () => {
     },
   };
 });
+jest.mock('../../components/common/LateArrival', () => ({ __esModule: true, default: ({ children }: { children: unknown }) => children }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../../components/FanBadge/FanBadgeEntry', () => ({ FanBadgeEntry: () => null }));
 jest.mock('../../components/FanBadge/FanBadgeArt', () => ({ FanBadgeArt: () => null, FlagArt: () => null }));
