@@ -497,6 +497,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
         <Animated.View style={[styles.clusterClip, clusterStyle]} pointerEvents={typing ? "none" : "box-none"}
           accessibilityElementsHidden={typing} importantForAccessibility={typing ? "no-hide-descendants" : "auto"}>
         <Animated.View style={[styles.cluster, clusterInnerStyle]} pointerEvents="box-none">
+          <View style={styles.touchFloor} collapsable={false} />
           {coStreamAction && (
             <Pressable
               onPress={coStreamAction.onPress}
@@ -599,6 +600,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: CLUSTER_GAP,
   },
+  /**
+   * On Android a press on these see-through keys also reached the picture
+   * behind them, so holding the heart opened the picture's options instead of
+   * the reactions. Only a view with a fill stops a press there, so this one
+   * has the faintest fill there is.
+   */
+  touchFloor: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.01)" },
   /**
    * 48 with a hairline, matching the buttons beside it and the header
    * above it. This row sits on the picture rather than on the bottom

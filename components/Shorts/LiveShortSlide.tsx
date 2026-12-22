@@ -5,7 +5,7 @@
  */
 import { useAppTheme } from "../../context/ThemeContext";
 import { LiveDot } from "../common/LiveDot";
-import React, { memo, useCallback } from "react";
+import React, { memo, useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useNavigation } from "@react-navigation/native";
@@ -14,6 +14,8 @@ import LiveFeedPreview from "../common/LiveFeedPreview";
 import Icon from "../ui/Icon";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import type { LiveSlide } from "../../libs/live-shorts";
+import { useUser } from "../../context/AuthContext";
+import PostOptionsMenu from "../common/PostOptionsMenu";
 
 interface Props {
   slide: LiveSlide;
@@ -40,14 +42,21 @@ function LiveShortSlide({ slide, isActive, height, onFeedMenu }: Props) {
     });
   }, [navigation, slide.streamId, slide.tokenId, slide.replay, slide.thumbnail]);
 
+  // A hold opens the options, as on every other slide: the feed's own drawer
+  // in Scroller, the post's everywhere else.
+  const user = useUser();
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const closeOptions = useCallback(() => setOptionsOpen(false), []);
+  const openOptions = onFeedMenu ?? (slide.tokenId != null ? () => setOptionsOpen(true) : undefined);
+
   return (
     <View className="dark-surface" style={[styles.slide, { height }]}>
       <LiveFeedPreview replay={slide.replay} url={slide.url} thumbnail={slide.thumbnail} active={isActive} label={slide.title} onPress={open} />
       <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0.55)", "transparent"]} style={styles.topShade} />
       <LinearGradient pointerEvents="none" colors={["transparent", "rgba(0,0,0,0.75)"]} style={styles.bottomShade} />
 
-      {onFeedMenu && <Pressable style={StyleSheet.absoluteFill} accessible={false}
-        onLongPress={onFeedMenu} delayLongPress={400} />}
+      {openOptions && <Pressable testID="live-slide-hold" style={StyleSheet.absoluteFill} accessible={false}
+        onPress={open} onLongPress={openOptions} delayLongPress={400} />}
       <View pointerEvents="none" style={styles.badges}>
         <View style={[styles.liveBadge, scroller && { backgroundColor: colors.accent }]}>
           {!scroller && <LiveDot />}
@@ -71,6 +80,21 @@ function LiveShortSlide({ slide, isActive, height, onFeedMenu }: Props) {
           </View>
         </Pressable>
       </View>
+      {optionsOpen && (
+        <PostOptionsMenu
+          visible
+          onClose={closeOptions}
+          tokenId={slide.tokenId}
+          isOwner={!!slide.username && user?.username === slide.username}
+          isHidden={false}
+          creatorDisplayName={slide.displayName}
+          creatorIdentifier={slide.username}
+          // The live list does not say; the room itself knows.
+          isFollowing={false}
+          currentTitle={slide.title}
+          hideEdit
+        />
+      )}
     </View>
   );
 }
