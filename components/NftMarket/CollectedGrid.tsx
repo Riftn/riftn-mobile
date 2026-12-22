@@ -28,11 +28,12 @@ import { COLLECTED_CHAINS, COLLECTED_VISIBILITY_KEY, collectedIsPublic, useColle
 import { useAuthActions, useUser } from "../../context/AuthContext";
 import { AuthService } from "../../services/auth.service";
 import { cardKey } from "../../libs/hidden-cards";
+import { formatCount } from "../../libs/format-count";
 import { toastError } from "../../libs/toast";
 import { supabase } from "../../services/supabase";
 import { withWalletHeader } from "../../libs/supabase-wallet-client";
 import { saveAccountPrefs } from "../../libs/feed-interests";
-import { CHAIN_LABEL, type CollectedNft, type NftTarget, type Signer } from "../../services/nft-market.service";
+import { CHAIN_LABEL, isSpamNft, type CollectedNft, type NftTarget, type Signer } from "../../services/nft-market.service";
 
 /** Chains the in-app sheet trades on; others open where they are listed. */
 const TRADED = new Set([56, 8453, 1, 4663, 137]);
@@ -170,10 +171,15 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
   const openSignIn = useOpenSignIn();
   const linkOut = useWebPurchaseLinkAllowed();
 
-  const items = useMemo(
+  const held = useMemo(
     () => (skip?.size ? q.items.filter((n) => !n.riftnPost || !skip.has(cardKey(n))) : q.items),
     [q.items, skip],
   );
+  // Airdropped spam stays out of the grid until the owner asks to see it: the
+  // flag now and then catches a real collection, so it is never just dropped.
+  const [showSpam, setShowSpam] = useState(false);
+  const spamCount = useMemo(() => held.filter(isSpamNft).length, [held]);
+  const items = useMemo(() => (showSpam ? held : held.filter((n) => !isSpamNft(n))), [held, showSpam]);
   const chainsHeld = COLLECTED_CHAINS.filter((c) => items.some((n) => n.chainId === c));
   const [list, setList] = useState<"all" | "hidden">("all");
   const onHidden = !!manage && list === "hidden";
@@ -421,6 +427,18 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
             variant="quiet"
             disabled={!moreLeft && isFetchingNextPage}
             onPress={showMore}
+          />
+        </View>
+      ) : null}
+
+      {own && spamCount > 0 && !q.isLoading ? (
+        <View style={styles.more}>
+          <KitButton
+            label={showSpam
+              ? t("collected.hideSpam", { defaultValue: "Hide spam NFTs" })
+              : t("collected.showSpam", { value: formatCount(spamCount), defaultValue: "Show {{value}} hidden as spam" })}
+            variant="quiet"
+            onPress={() => setShowSpam((v) => !v)}
           />
         </View>
       ) : null}

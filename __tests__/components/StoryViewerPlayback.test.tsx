@@ -30,10 +30,11 @@ jest.mock('react-native', () => ({
   PanResponder: { create: () => ({ panHandlers: {} }) },
   Animated: {
     View: 'Animated.View',
-    Value: function Value() { return { setValue: () => undefined }; },
+    Value: function Value() { return { setValue: () => undefined, interpolate: () => 0 }; },
     spring: () => ({ start: (done?: () => void) => done?.() }),
     timing: () => ({ start: mockStart, stop: mockStop }),
   },
+  Easing: { bezier: () => (value: number) => value },
   Platform: { OS: 'ios', select: (options: any) => options.ios },
   StyleSheet: { absoluteFill: {}, create: (value: object) => value, flatten: (value: object) => Array.isArray(value) ? Object.assign({}, ...value) : value },
 }));
@@ -60,6 +61,7 @@ jest.mock('../../components/Stories/MomentCaption', () => () => null);
 jest.mock('../../libs/toast', () => ({ toastError: jest.fn(), toastSuccess: jest.fn() }));
 jest.mock('../../libs/misc', () => ({ getAvatarUrl: () => null }));
 jest.mock('../../services/stories.service', () => ({
+  momentStill: (item: { mediaUrl: string } | undefined) => item?.mediaUrl ?? null,
   deleteStory: jest.fn(async () => ({ ok: true })),
   getStoryComments: jest.fn(async () => ({ comments: [], commentCount: 0, allowComments: true, next: null })),
 }));

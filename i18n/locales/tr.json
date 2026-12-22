@@ -263,6 +263,7 @@
     "size": "{{received}} / {{total}} MB"
   },
   "chatBubble": {
+    "light": "Açık",
     "allTitle": "Tüm sohbetler için balon rengi",
     "allHint": "Her sohbette kendi mesajlarını renklendirir. Bir sohbetin kendi rengi yine önceliklidir.",
     "resetTheme": "Tema varsayılanına sıfırla",
@@ -434,6 +435,8 @@
     "kitRow": "Podcast'in mi var? Podcast yayıncısı kitini aç"
   },
   "collected": {
+    "showSpam": "Spam olarak gizlenen {{value}} NFT'yi göster",
+    "hideSpam": "Spam NFT'leri gizle",
     "tab": "Koleksiyon",
     "walletTitle": "NFT'ler",
     "all": "Tümü",

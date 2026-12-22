@@ -834,6 +834,7 @@
     "dayA11y": "{{day}}: {{count}} {{metric}}"
   },
   "chatBubble": {
+    "light": "Vekirî",
     "allTitle": "Rengê bilqê ji bo hemû sohbetan",
     "allHint": "Peyamên te di her sohbetê de reng dike. Rengê taybet ê sohbetekê hîn jî serdest e.",
     "resetTheme": "Vegerîne rengê bingehîn ê temayê",
@@ -19869,6 +19870,8 @@
     "kitRow": "Podcastek te heye? Amûrên podcasteran veke"
   },
   "collected": {
+    "showSpam": "{{value}} yên wekî spam veşartî nîşan bide",
+    "hideSpam": "NFTyên spam veşêre",
     "removeShown": "{{name}} ji berîka xwe derxe",
     "oldestFirst": "Herî kevn pêşî",
     "newestFirst": "Nûtirîn pêşî",

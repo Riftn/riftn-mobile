@@ -263,6 +263,7 @@
     "size": "{{received}} de {{total}} MB"
   },
   "chatBubble": {
+    "light": "Claro",
     "allTitle": "Color de burbuja para todos los chats",
     "allHint": "Colorea tus propios mensajes en todos los chats. El color propio de un chat sigue teniendo prioridad.",
     "resetTheme": "Restablecer al predeterminado del tema",
@@ -434,6 +435,8 @@
     "kitRow": "¿Tienes un pódcast? Abre el kit para podcasters"
   },
   "collected": {
+    "showSpam": "Mostrar {{value}} ocultos como spam",
+    "hideSpam": "Ocultar NFT de spam",
     "tab": "Coleccionados",
     "walletTitle": "NFTs",
     "all": "Todos",

@@ -155,6 +155,7 @@
     "size": "{{received}} of {{total}} MB"
   },
   "chatBubble": {
+    "light": "Light",
     "allTitle": "Bubble colour for all chats",
     "allHint": "Colours your own messages in every chat. A chat's own colour still wins.",
     "resetTheme": "Reset to theme default",
@@ -434,6 +435,8 @@
     "kitRow": "Have a podcast? Open the podcaster kit"
   },
   "collected": {
+    "showSpam": "Show {{value}} hidden as spam",
+    "hideSpam": "Hide spam NFTs",
     "tab": "Collected",
     "walletTitle": "NFTs",
     "all": "All",

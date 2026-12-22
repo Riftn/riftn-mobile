@@ -12,6 +12,7 @@ import {
   ActivityIndicator,
   Animated,
   Dimensions,
+  Easing,
   KeyboardAvoidingView,
   PanResponder,
   Platform,
@@ -64,6 +65,7 @@ import {
   getStoryViewers,
   likeStory,
   markStoryViewed,
+  momentStill,
   reportStory,
   type ShelfEntry,
   type StoryItem,
@@ -430,19 +432,27 @@ export default function StoryViewer({
   }, []);
 
   const previousAuthor = useRef(authorIdx);
-  const [arrivalX] = useState(() => new Animated.Value(0));
+  // Going to the next person turns a cube: the picture you leave is one face,
+  // the page that opens is the next. 0 = just left, 1 = arrived.
+  const [turn] = useState(() => new Animated.Value(1));
+  const [leaving, setLeaving] = useState<{ uri: string | null; direction: number } | null>(null);
+  const lastStill = useRef<string | null>(null);
   useLayoutEffect(() => {
     const direction = Math.sign(authorIdx - previousAuthor.current);
     previousAuthor.current = authorIdx;
     if (!direction || reduceMotion) return;
-    arrivalX.setValue(direction * 24);
-    const arrival = Animated.timing(arrivalX, { toValue: 0, duration: 180, useNativeDriver: true });
-    arrival.start();
+    turn.setValue(0);
+    setLeaving({ uri: lastStill.current, direction });
+    const arrival = Animated.timing(turn, { toValue: 1, duration: 420, easing: Easing.bezier(0.3, 0.7, 0.2, 1), useNativeDriver: true });
+    arrival.start(({ finished }) => { if (finished) setLeaving(null); });
     return () => {
       arrival.stop();
-      arrivalX.setValue(0);
+      turn.setValue(1);
+      setLeaving(null);
     };
-  }, [arrivalX, authorIdx, reduceMotion]);
+  }, [turn, authorIdx, reduceMotion]);
+  // Runs after the turn above has read the one being left.
+  useLayoutEffect(() => { lastStill.current = momentStill(item); }, [item]);
 
   // The Moment follows the finger down while it is dragged to close.
   const dragY = useRef(new Animated.Value(0)).current;
@@ -739,7 +749,12 @@ export default function StoryViewer({
   return (
     <DarkRoomProvider>
       <View className="dark-surface" style={styles.root} {...pan.panHandlers}>
-      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateX: arrivalX }, { translateY: dragY }] }]}>
+      {leaving ? (
+        <Animated.View testID="story-cube-leaving" pointerEvents="none" style={[StyleSheet.absoluteFill, styles.cubeFace, { transform: cubeTurn(turn, width, -leaving.direction, true) }]}>
+          {leaving.uri ? <Image source={{ uri: leaving.uri }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
+        </Animated.View>
+      ) : null}
+      <Animated.View style={[StyleSheet.absoluteFill, leaving ? styles.cubeFace : null, { transform: [{ translateY: dragY }, ...(leaving ? cubeTurn(turn, width, leaving.direction, false) : [])] }]}>
         <View style={styles.mediaFrame} onLayout={({ nativeEvent: { layout: { width, height } } }) => {
           setViewport((previous) => previous.width === width && previous.height === height ? previous : { width, height });
         }}>
@@ -1302,8 +1317,26 @@ function SheetRow({ icon, label, onPress, danger, disabled, loading }: { icon?: 
   );
 }
 
+/**
+ * One face of the cube. `side` is where the face sits when turned away (1 =
+ * right), and it swings on the edge it shares with the other face.
+ */
+function cubeTurn(turn: Animated.Value, width: number, side: number, leaving: boolean) {
+  const away = leaving ? [0, 1] : [1, 0];
+  const at = (value: number) => away.map((k) => k * value);
+  const edge = (side * width) / 2;
+  return [
+    { perspective: Math.max(900, width * 2.5) },
+    { translateX: turn.interpolate({ inputRange: [0, 1], outputRange: at(side * width) }) },
+    { translateX: -edge },
+    { rotateY: turn.interpolate({ inputRange: [0, 1], outputRange: at(side * 90).map((deg) => `${deg}deg`) }) },
+    { translateX: edge },
+  ];
+}
+
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#000" },
+  cubeFace: { backgroundColor: "#000", backfaceVisibility: "hidden", overflow: "hidden" },
   mediaFrame: { ...StyleSheet.absoluteFillObject, overflow: "hidden" },
   center: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
   topShade: { position: "absolute", top: 0, left: 0, right: 0, height: 140 },

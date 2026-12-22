@@ -65,6 +65,15 @@ it('matches the filled heart to the outline inside the same post icon slot', () 
   view.unmount();
 });
 
+it('keeps the heart tap away from the card behind it, which would open the post', () => {
+  const view = render(<FeedActionBar {...props()} />);
+  const claims = view.UNSAFE_getByType('NativeTapPressable' as any).parent;
+  expect(claims?.props.onStartShouldSetResponder()).toBe(true);
+  // Same reach as the button, or its edges would still open the post.
+  expect(claims?.props.hitSlop).toEqual(view.UNSAFE_getByType('NativeTapPressable' as any).props.hitSlop);
+  view.unmount();
+});
+
 describe('with the heart switched off (thumbs opt-out)', () => {
 beforeEach(() => { mockPrefs.postHeart = false; });
 

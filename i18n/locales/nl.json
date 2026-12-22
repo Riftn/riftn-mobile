@@ -263,6 +263,7 @@
     "size": "{{received}} van {{total}} MB"
   },
   "chatBubble": {
+    "light": "Licht",
     "allTitle": "Ballonkleur voor alle chats",
     "allHint": "Kleurt je eigen berichten in elke chat. De eigen kleur van een chat gaat nog steeds voor.",
     "resetTheme": "Terugzetten naar thema-standaard",
@@ -434,6 +435,8 @@
     "kitRow": "Heb je een podcast? Open de podcasterkit"
   },
   "collected": {
+    "showSpam": "Toon {{value}} verborgen als spam",
+    "hideSpam": "Spam-NFT's verbergen",
     "tab": "Verzameld",
     "walletTitle": "NFT's",
     "all": "Alles",
