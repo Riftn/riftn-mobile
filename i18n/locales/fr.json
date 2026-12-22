@@ -10753,6 +10753,7 @@
     "grantedFreeAccess": "Accès gratuit accordé à {{name}}",
     "failedToUpdateFreeAccess": "Échec de la mise à jour de l'accès gratuit",
     "searchComingSoon": "Recherche à venir",
+    "recordingVoice": "enregistre une note vocale…",
     "tapToUnblock": "Tap to unblock.",
     "userFallback": "utilisateur",
     "failedToBlock": "Impossible de bloquer l’utilisateur",

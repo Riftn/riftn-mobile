@@ -10749,6 +10749,7 @@
     "grantedFreeAccess": "Acceso gratuito concedido a {{name}}",
     "failedToUpdateFreeAccess": "Error al actualizar la clave de acceso",
     "searchComingSoon": "Próximamente la búsqueda",
+    "recordingVoice": "está grabando una nota de voz…",
     "tapToUnblock": "Toque para desbloquear.",
     "userFallback": "usuario/usuaria",
     "failedToBlock": "Error al bloquear usuario",

@@ -431,9 +431,10 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
             {!!shownBody && (
               // Keyed by what it shows: on iPhone a line swapped to its translation in
               // place kept the old text frame and drew one long line off the screen.
-              // A fresh Text lays the new words out (and wraps them) from scratch.
+              // A fresh Text lays the new words out (and wraps them) from scratch, and
+              // so does one whose words or size changed after it was first drawn.
               <Text
-                key={isTranslated ? `tr-${(translatedTexts.content || "").length}` : "orig"}
+                key={`${isTranslated ? `tr-${(translatedTexts.content || "").length}` : `orig-${shownBody.length}`}-${bodySize}`}
                 className="text-white/80"
                 style={{ fontSize: bodySize, lineHeight: Math.round(bodySize * 1.42), flexShrink: 1, alignSelf: "stretch" }}
               >
