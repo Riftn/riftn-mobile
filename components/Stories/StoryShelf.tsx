@@ -23,6 +23,7 @@ import { XmasSnowCap, useXmasPageSnow } from "../Christmas/XmasDecor";
 import { avatarOf, nameOf, playable } from "./story-utils";
 import { useBadgeAccount } from "../../hooks/useAccountBadge";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
+import { useFeedViewMode, type FeedViewMode } from "../../libs/feedViewMode";
 import StoryCreateBar, { StoryCreateTile, useStoryFeedLineMode } from "./StoryCreateBar";
 import { useCreateBackground } from "../../libs/today-bar";
 import { storage } from "../../libs/storage";
@@ -364,6 +365,9 @@ function ShelfScroll({ single, createIndex, showCreate, paused, children }: Reac
   paused: boolean;
 }>) {
   const thinLine = useStoryFeedLineMode();
+  const { theme, skin } = useAppTheme();
+  const viewMode = useFeedViewMode("home");
+  const immersive = theme === "immersive" && !skin;
   const busy = React.useContext(AvatarsOnly);
   const snow = useXmasPageSnow() && !busy;
   const [createInView, setCreateInView] = useState(true);
@@ -390,7 +394,8 @@ function ShelfScroll({ single, createIndex, showCreate, paused, children }: Reac
       overScrollMode="never"
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={[styles.row, single && styles.singleRow, snow && styles.snowRow]}
-      style={[styles.wrap, busy && styles.busyWrap, thinLine && styles.thinLineGap, snow && styles.snowWrap]}
+      style={[styles.wrap, busy && styles.busyWrap, thinLine && styles.thinLineGap, snow && styles.snowWrap,
+        immersive && { marginTop: 6, marginBottom: IMMERSIVE_GAP_BELOW[viewMode] }]}
     >
       {showCreate ? <CreateTile index={createIndex} paused={paused || (!single && !createInView)} /> : null}
       {children}
@@ -695,6 +700,10 @@ function PersonTile({ entry, single, onOpen, onMenu }: { entry: ShelfEntry; sing
     </Pill>
   );
 }
+
+// Immersive keeps 14pt above the row and 14pt below it. A post card starts with
+// 20pt of its own space, a list row with 4pt and a grid row with none.
+const IMMERSIVE_GAP_BELOW: Record<FeedViewMode, number> = { posts: -8, list: 8, grid: 12 };
 
 const styles = StyleSheet.create({
   wrap: { marginTop: 6, marginBottom: 8, flexGrow: 0 },
