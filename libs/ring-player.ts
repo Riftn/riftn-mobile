@@ -17,6 +17,7 @@ export interface Ring {
 const VERSION = 1;
 /** A ring that has made no sound after this long is given up on. */
 const SILENT_MS = 5000;
+const KEEP_VIDEO_MAX_BYTES = 40 * 1024 * 1024;
 const drawn = new Map<RingtoneId, Promise<string>>();
 
 /** One of the 12 ringtones as a file. */
@@ -56,6 +57,11 @@ export async function savedRing({ pick, own }: RingtoneState): Promise<Ring | nu
 export async function keepSound(id: string, uri: string, extension: string): Promise<string> {
   const file = `ringtone-${id}.${extension}`;
   if (/^https?:/.test(uri)) {
+    // A big video is not kept whole just for its sound; it rings from its link.
+    if (extension === "mp4") {
+      const size = Number((await fetch(uri, { method: "HEAD" })).headers.get("content-length"));
+      if (!size || size > KEEP_VIDEO_MAX_BYTES) throw new Error("Video too big to keep");
+    }
     const { status } = await FileSystem.downloadAsync(uri, ownPath(file));
     if (status !== 200) {
       await FileSystem.deleteAsync(ownPath(file), { idempotent: true }).catch(() => {});

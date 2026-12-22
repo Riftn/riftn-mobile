@@ -363,6 +363,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   const [headLoaded, setHeadLoaded] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [remoteTypingChat, setRemoteTypingChat] = useState<string | null>(null);
+  const [remoteRecording, setRemoteRecording] = useState(false);
 
   // Picking several messages: hold one, Select, then tap others. null = not picking.
   const [pickedMsgs, setPickedMsgs] = useState<Set<string> | null>(null);
@@ -1529,6 +1530,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     const clear = () => {
       clearTimeout(expiry);
       setRemoteTypingChat(null);
+      setRemoteRecording(false);
     };
     const matchesPeer = (event?: { dmId: string; userId: string }) =>
       event?.dmId === typingChatId && !!event.userId && event.userId !== String(userId);
@@ -1536,6 +1538,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
       if (!matchesPeer(event) || AppState.currentState !== "active") return;
       clearTimeout(expiry);
       setRemoteTypingChat(typingChatId);
+      setRemoteRecording(event?.kind === "voice");
       expiry = setTimeout(clear, 7000);
     });
     const offStop = ws.on(DMSocketEvent.StopTyping, (event) => {
@@ -1971,6 +1974,19 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     setPlayOnce(false);
     voiceRecorder.startRecording();
   }, [voiceRecorder]);
+
+  // A voice note has no keystrokes to report, so it repeats until it ends.
+  const recordingVoice = voiceRecorder.isRecording;
+  useEffect(() => {
+    if (!recordingVoice || !typingChatId) return;
+    const beat = () => ws.emitAuthed(DMSocketEvent.Typing, { dmId: typingChatId, kind: "voice" });
+    beat();
+    const timer = setInterval(beat, 2000);
+    return () => {
+      clearInterval(timer);
+      ws.emitAuthed(DMSocketEvent.StopTyping, { dmId: typingChatId });
+    };
+  }, [recordingVoice, typingChatId, ws]);
 
   // Round video notes: sent as a DM video marked round.
   const handleVideoNoteDone = useCallback(
@@ -2997,7 +3013,9 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               {/* Just above the composer, where Public chat shows who is typing. */}
               {typingChatId && remoteTypingChat === typingChatId ? (
                 <Text numberOfLines={1} accessibilityLiveRegion="polite" className="text-theme-neutrals-400 text-xs px-4 pb-1">
-                  {_copy("copy.30f5934e6249", { defaultValue: "typing…" })}
+                  {remoteRecording
+                    ? t("dm.recordingVoice", { defaultValue: "recording a voice note…" })
+                    : _copy("copy.30f5934e6249", { defaultValue: "typing…" })}
                 </Text>
               ) : null}
               {canSchedule ? <ScheduledStrip items={scheduled.items} onOpen={() => setScheduledVisible(true)} /> : null}

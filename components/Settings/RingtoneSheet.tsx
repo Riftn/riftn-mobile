@@ -225,7 +225,8 @@ function RingtoneMaker({ preview, onSave, initialSource }: { preview: Preview; o
     const extension = song.url.split("?")[0].split(".").pop()?.toLowerCase() ?? "";
     return {
       key: song.key, title: song.title, uri: song.url, song: true,
-      extension: FILE_TYPES.includes(extension) ? extension : "mp3",
+      // A song posted as a video keeps its own ending, or the phone can't open the copy.
+      extension: extension === "mp4" || FILE_TYPES.includes(extension) ? extension : "mp3",
       duration: song.duration || await lengthOf(song.url, signal),
     };
   });
@@ -328,7 +329,7 @@ function SongList({ preview, busy, onPick, onFail }: { preview: Preview; busy: b
   const term = useDebouncedValue(search.trim(), 350);
   const songs = useInfiniteQuery({
     queryKey: ["ringtone-songs", term],
-    queryFn: ({ pageParam }) => fetchRiftn(term, pageParam),
+    queryFn: ({ pageParam }) => fetchRiftn(term, pageParam, true),
     initialPageParam: 1,
     getNextPageParam: page => page.next,
     staleTime: 5 * 60_000,
