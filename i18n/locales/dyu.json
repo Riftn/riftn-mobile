@@ -16799,6 +16799,9 @@
     "cardHint": "Mɔgɔw bɛna i ye cogo min na, o ye nin ye",
     "followFailed": "A ma se ka tugu. A lajɛ tugun."
   },
+  "tokenPayments": {
+    "notEnough": "O be wari di {{amount}} tokens ma ani i be {{held}}."
+  },
   "appTokens": {
     "title": "Awọn tokens rẹ",
     "history": "Tariku",

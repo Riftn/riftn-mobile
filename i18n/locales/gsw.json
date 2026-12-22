@@ -16826,6 +16826,9 @@
     "cardHint": "So gsehnd di d Lüüt",
     "followFailed": "Het nöd chönne gfolgt wärde. Probier s nomol."
   },
+  "tokenPayments": {
+    "notEnough": "Nöd gnueg Tokens. Das chostet {{amount}} Tokens und du hesch {{held}}."
+  },
   "appTokens": {
     "title": "Dini Tokens",
     "history": "Verlauf",

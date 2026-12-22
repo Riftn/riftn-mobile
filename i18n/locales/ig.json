@@ -16807,6 +16807,9 @@
     "cardHint": "Otu a ka ndị mmadụ ga-esi hụ gị",
     "followFailed": "Enweghị ike iso. Nwalee ọzọ."
   },
+  "tokenPayments": {
+    "notEnough": "Ọ bụghị zuru ezu tokens. Nke a na-akwụ ụgwọ {{amount}} tokens na ị jide {{held}}."
+  },
   "appTokens": {
     "title": "Tokens gị",
     "history": "Akụkọ",

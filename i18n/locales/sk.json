@@ -16985,6 +16985,9 @@
     "cardHint": "Takto vás ľudia uvidia",
     "followFailed": "Nepodarilo sa začať sledovať. Skúste znova."
   },
+  "tokenPayments": {
+    "notEnough": "Nedostatok žetónov. Stojí to {{amount}} žetónov a máte {{held}}."
+  },
   "appTokens": {
     "title": "Vaše tokeny",
     "history": "História",

@@ -16816,6 +16816,9 @@
     "cardHint": "ນີ້ແມ່ນວິທີທີ່ຄົນຈະເຫັນທ່ານ",
     "followFailed": "ຕິດຕາມບໍ່ໄດ້. ລອງໃໝ່ອີກຄັ້ງ."
   },
+  "tokenPayments": {
+    "notEnough": "ບໍ່ພຽງພໍ tokens ນີ້ຄ່າໃຊ້ຈ່າຍ {{amount}} tokens ແລະທ່ານຖື {{held}}."
+  },
   "appTokens": {
     "title": "tokens ຂອງທ່ານ",
     "history": "ປະຫວັດ",

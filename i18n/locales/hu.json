@@ -16816,6 +16816,9 @@
     "cardHint": "Így fognak látni az emberek",
     "followFailed": "Nem sikerült követni. Próbáld újra."
   },
+  "tokenPayments": {
+    "notEnough": "Nincs elég token. Ez {{amount}} tokenbe kerül, és {{held}} van a birtokodban."
+  },
   "appTokens": {
     "title": "A te tokeneid",
     "history": "Előzmények",

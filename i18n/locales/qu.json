@@ -16849,6 +16849,9 @@
     "cardHint": "Kay hinatam runakuna rikusunkiku",
     "followFailed": "Mana qatiyta atikurqanchu. Hukmanta kallpachakuy."
   },
+  "tokenPayments": {
+    "notEnough": "Mana suficiente tokenkunachu. Kayqa {{amount}} fichas qullqita qun chaymanta qam {{held}} hap'inki."
+  },
   "appTokens": {
     "title": "Qanpa tokenniykikuna",
     "history": "Kawsasqan",

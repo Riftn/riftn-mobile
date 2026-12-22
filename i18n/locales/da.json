@@ -16807,6 +16807,9 @@
     "cardHint": "Sådan vil folk se dig",
     "followFailed": "Kunne ikke følge. Prøv igen."
   },
+  "tokenPayments": {
+    "notEnough": "Ikke nok poletter. Dette koster {{amount}} poletter, og du har {{held}}."
+  },
   "appTokens": {
     "title": "Dine tokens",
     "history": "Historik",

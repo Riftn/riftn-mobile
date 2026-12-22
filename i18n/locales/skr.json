@@ -16818,6 +16818,9 @@
     "cardHint": "لوک تہاکوں اینویں ݙیکھسن",
     "followFailed": "فالو نئیں تھی سڳیا۔ ولدا کوشش کرو۔"
   },
+  "tokenPayments": {
+    "notEnough": "کافی ٹوکن نہ ہن۔ اِیہہ {{amount}} ٹوکن تے تساں کول {{held}} ہن۔"
+  },
   "appTokens": {
     "title": "توقعات",
     "history": "تاریخ",

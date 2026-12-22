@@ -338,7 +338,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   };
 
   // Hold the picture or banner to copy it.
-  const imageMenu = useProfileImageMenu();
+  const imageMenu = useProfileImageMenu(faceRadius);
 
   // A ring round the photo touches it, so the photo drops its own edge.
   const ringed = colourful || live || !!lobby.open || !!moment;

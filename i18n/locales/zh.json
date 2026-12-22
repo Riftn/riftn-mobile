@@ -16866,6 +16866,9 @@
     "cardHint": "这就是别人看到你的样子",
     "followFailed": "无法关注。请重试。"
   },
+  "tokenPayments": {
+    "notEnough": "代币不足。代币价格为{{amount}} ，您持有{{held}}。"
+  },
   "appTokens": {
     "title": "您的代币",
     "history": "历史",

@@ -6,7 +6,7 @@ import GlassModal from "../ui/GlassModal";
 import CustomSwitch from "../ui/CustomSwitch";
 import Icon from "../ui/Icon";
 import WebPurchaseLink from "../common/WebPurchaseLink";
-import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
+import { TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useSelectedCrossPosts, selectCrossPostAccount } from "../../libs/crosspost-store";
 import { MULTIPOST_PLATFORMS, PLATFORM_NAMES, type SocialAccount } from "../../services/multipost.service";
@@ -158,8 +158,8 @@ export const MultiPostSheetView: React.FC<MultiPostSheetViewProps> = ({
             <Icon name="Coins" size={16} color={colors.foreground} />
             <Text className="text-sm font-medium" style={{ color: colors.foreground }}>{t("multiPost.credits", { count: balance })}</Text>
           </View>
-          {/* Buying credits is a purchase the App Store build leaves out (3.1.1). */}
-          {DIGITAL_PURCHASES_ENABLED ? (
+          {/* Paid in Tokens, so it shows wherever Tokens can be spent. */}
+          {TOKEN_SPENDING_ENABLED ? (
             <>
               <View className="flex-row justify-between items-baseline">
                 <Text className="text-sm" style={{ color: colors.foreground }}>{t("multiPost.topUpTitle")}</Text>

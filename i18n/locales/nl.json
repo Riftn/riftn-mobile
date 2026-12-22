@@ -20407,6 +20407,9 @@
     "done": "Je bent binnen",
     "slow": "Je betaling is binnen en de toegang gaat open. Probeer het over een minuut opnieuw, je betaalt niet twee keer."
   },
+  "tokenPayments": {
+    "notEnough": "Niet genoeg tokens. Dit kost {{amount}} tokens en je houdt {{held}} vast."
+  },
   "appTokens": {
     "reviewTransfer": "Overdracht controleren",
     "transferComplete": "Overdracht voltooid",

@@ -16779,6 +16779,9 @@
     "cardHint": "Na so people go see you",
     "followFailed": "We no fit follow. Try again."
   },
+  "tokenPayments": {
+    "notEnough": "No get enough tokens. Dis one cost {{amount}} tokens and you hold {{held}}."
+  },
   "appTokens": {
     "kindDeposit": "Put Money",
     "notePlaceholder": "Add small note (if you want)",

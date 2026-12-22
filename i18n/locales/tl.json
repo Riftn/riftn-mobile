@@ -17005,6 +17005,9 @@
     "cardHint": "Ganito ka makikita ng mga tao",
     "followFailed": "Hindi ma-follow. Subukan ulit."
   },
+  "tokenPayments": {
+    "notEnough": "Hindi sapat na token. Nagkakahalaga ito ng {{amount}} token at hawak mo ang {{held}}."
+  },
   "appTokens": {
     "title": "Ang iyong mga token",
     "history": "Kasaysayan",

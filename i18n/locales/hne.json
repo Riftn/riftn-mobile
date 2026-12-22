@@ -16849,6 +16849,9 @@
     "cardHint": "मनखे तुमन ला अइसने देखहीं",
     "followFailed": "फॉलो नइ कर सकिस। फेर कोसिस करव।"
   },
+  "tokenPayments": {
+    "notEnough": "पूरा टोकन नइ हे। एमा {{amount}} टोकन लगही अउ तुंहर तीर {{held}} हे।"
+  },
   "appTokens": {
     "title": "आपके टोकन",
     "history": "इतिहास",

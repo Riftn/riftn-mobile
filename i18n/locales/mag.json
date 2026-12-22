@@ -16816,6 +16816,9 @@
     "cardHint": "लोग तोहरा अइसे देखतइ",
     "followFailed": "फॉलो न हो सकल। फेन से कोसिस करऽ।"
   },
+  "tokenPayments": {
+    "notEnough": "पूरा टोकन न हइ। एकरा में {{amount}} टोकन लगतइ आउ तोहरा पास {{held}} हइ।"
+  },
   "appTokens": {
     "title": "आपका टोकन",
     "history": "इतिहास",

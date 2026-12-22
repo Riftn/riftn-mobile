@@ -16813,6 +16813,9 @@
     "cardHint": "Slik vil folk se deg",
     "followFailed": "Kunne ikke følge. Prøv igjen."
   },
+  "tokenPayments": {
+    "notEnough": "Ikke nok tokens. Dette koster {{amount}} tokens, og du har {{held}}."
+  },
   "appTokens": {
     "title": "Dine tokens",
     "history": "Historikk",

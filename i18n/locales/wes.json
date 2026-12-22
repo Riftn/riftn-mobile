@@ -16790,6 +16790,9 @@
     "cardHint": "Na so pipo go see you",
     "followFailed": "E no fit follow. Try again."
   },
+  "tokenPayments": {
+    "notEnough": "No get enough tokens. Dis one cost {{amount}} tokens and you hold {{held}}."
+  },
   "appTokens": {
     "kindDeposit": "Put money",
     "amount": "How much",

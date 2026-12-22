@@ -18,6 +18,8 @@ export interface AppTokensConfig {
   subscriptions?: boolean;
   /** Usernames, accounts and paid groups, channels and events are paid from the app balance. */
   markets?: boolean;
+  /** Texts and channel moves take a Tokens receipt; the web functions say so themselves. */
+  payRiftn?: boolean;
 }
 
 export interface AppTokenPerson {

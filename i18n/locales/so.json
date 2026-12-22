@@ -16816,6 +16816,9 @@
     "cardHint": "Sidan ayay dadku kuu arki doonaan",
     "followFailed": "Lama raaci karin. Isku day mar kale."
   },
+  "tokenPayments": {
+    "notEnough": "Maaha calaamado ku filan. Tani waxay ku kacaysaa {{amount}} calaamadaha oo waxaad haysataa {{held}}."
+  },
   "appTokens": {
     "title": "Token-kaaga",
     "history": "Taariikhda",

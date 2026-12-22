@@ -16798,6 +16798,9 @@
     "cardHint": "Així és com et veurà la gent",
     "followFailed": "No s'ha pogut seguir. Torna-ho a provar."
   },
+  "tokenPayments": {
+    "notEnough": "No hi ha prou fitxes. Això costa {{amount}} fitxes i tens {{held}}."
+  },
   "appTokens": {
     "title": "Els teus tokens",
     "history": "Historial",

@@ -158,6 +158,7 @@ import { getNFT } from "../services/nft.service";
 import { MessageMenuHost, useMessageMenu } from "../components/Chat/MessageMenuHost";
 import ReactionPicker from "../components/Home/ReactionPicker";
 import ShortsTimeLabel from "../components/Shorts/ShortsTimeLabel";
+import { useGlidingLine } from "../components/Shorts/useGlidingLine";
 import CaptionOverlay, { type CaptionControls } from "../components/VideoPlayerCore/CaptionOverlay";
 import ReactionInfoSheet from "../components/Home/ReactionInfoSheet";
 import ShareSheet from "../components/Home/ShareSheet";
@@ -1656,11 +1657,12 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
   // Only the active clock reads the player and publishes a duration.
   const getClipDuration = useCallback(() => durationRef.current, []);
 
+  const line = useGlidingLine(progress, durationRef, scrubbingRef);
   const scrubFillStyle = {
-    transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [-trackWidth, 0] }) }],
+    transform: [{ translateX: line.interpolate({ inputRange: [0, 1], outputRange: [-trackWidth, 0] }) }],
   };
   const scrubThumbStyle = {
-    transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [0, trackWidth] }) }],
+    transform: [{ translateX: line.interpolate({ inputRange: [0, 1], outputRange: [0, trackWidth] }) }],
   };
 
   useEffect(() => {
@@ -3178,7 +3180,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
                 miniHandingOff.value = true;
                 minimizeFromDrag();
               }}>
-              <Icon name="ChevronDown" size={24} color="#fff" />
+              <KeepDarkScope><Icon name="ChevronDown" size={24} color="#fff" /></KeepDarkScope>
             </Pressable>
           ) : <View />}
         </View>
@@ -3188,10 +3190,13 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
       {watch && isActive && chromeVisible && !showComments && !captionExpanded && !pipPlayer && (
         <Reanimated.View pointerEvents="box-none" style={[styles.watchFullscreen, watchFullscreenStyle]}>
           <Pressable accessibilityRole="button" onPress={() => openFullscreen()} style={styles.watchFullscreenTap}>
-            <View style={styles.watchFullscreenPill}>
-              <Icon name="Maximize2" size={16} color="#fff" />
-              <Text style={styles.watchFullscreenLabel}>{t("player.fullscreen")}</Text>
-            </View>
+            {/* Over the video, so the white label stays white on a light tone. */}
+            <KeepDarkScope>
+              <View style={styles.watchFullscreenPill}>
+                <Icon name="Maximize2" size={16} color="#fff" />
+                <Text style={styles.watchFullscreenLabel}>{t("player.fullscreen")}</Text>
+              </View>
+            </KeepDarkScope>
           </Pressable>
         </Reanimated.View>
       )}

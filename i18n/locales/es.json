@@ -20157,6 +20157,9 @@
     "done": "Ya estás dentro",
     "slow": "Tu pago ha llegado y la entrada se está abriendo. Inténtalo en un minuto, no se te cobrará dos veces."
   },
+  "tokenPayments": {
+    "notEnough": "No hay suficientes tokens. Esto cuesta {{amount}} tokens y tienes {{held}}."
+  },
   "appTokens": {
     "reviewTransfer": "Revisar transferencia",
     "transferComplete": "Transferencia completada",

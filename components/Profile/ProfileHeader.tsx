@@ -343,7 +343,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   }, [processAndUpload, t]);
 
   // Hold the picture or banner: Change, Paste, Copy, Delete.
-  const imageMenu = useProfileImageMenu();
+  const imageMenu = useProfileImageMenu(faceRadius);
   // A log-in landing here sends the account's picture into this one.
   const ownAvatarRef = useRef<View>(null);
   const ownAvatarHidden = useOwnAvatarTarget(ownAvatarRef, faceRadius, useIsFocused());
