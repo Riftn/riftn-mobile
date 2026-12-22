@@ -13,14 +13,15 @@ import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
  * as an app called "dev".
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection } from "../components/page/PageKit";
+import { GlowTabs } from "../components/ui/GlowTabs";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { WEBSITE_LINK } from "../config/links";
@@ -42,29 +43,66 @@ import env from "../config/env";
 import { ARCADE_GAMES } from "../config/arcade-games";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 
-function AppRow({ app, onPress }: { app: MiniAppListing; onPress: (slug: string) => void }) {
+type WallApp = {
+  key: string;
+  name: string;
+  blurb: string;
+  art: string | null;
+  /** Full captures fill the cover; a square app icon sits in the middle of a blurred copy of itself. */
+  wide?: boolean;
+  verified?: boolean;
+  open: () => void;
+};
+
+function Cover({ app }: { app: WallApp }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={app.name}
-      onPress={() => onPress(app.slug)}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      onPress={app.open}
+      style={({ pressed }) => [styles.cell, pressed && styles.pressed]}
     >
-      {app.icon_url ? (
-        <Image source={{ uri: app.icon_url }} style={styles.icon} />
-      ) : (
-        <View style={[styles.icon, styles.iconFallback]}>
-          <Icon name="LayoutGrid" size={22} color="#71717A" />
-        </View>
-      )}
-      <View style={styles.rowText}>
+      <View style={styles.cover}>
+        {app.art ? (
+          app.wide ? (
+            <Image source={{ uri: app.art }} style={StyleSheet.absoluteFill} contentFit="cover" />
+          ) : (
+            <>
+              <Image source={{ uri: app.art }} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={40} />
+              <View style={[StyleSheet.absoluteFill, styles.coverDim]} />
+              <Image source={{ uri: app.art }} style={styles.coverIcon} contentFit="cover" />
+            </>
+          )
+        ) : (
+          <Icon name="LayoutGrid" size={32} color="#71717A" />
+        )}
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.coverEdge]} />
+      </View>
+      <View style={styles.caption}>
         <View style={styles.nameLine}>
           <Text numberOfLines={1} style={styles.name}>{app.name}</Text>
-          {app.tier === "verified" ? <Icon name="CircleCheck" size={14} color="#38BDF8" /> : null}
+          {app.verified ? <Icon name="CircleCheck" size={14} color="#38BDF8" /> : null}
         </View>
-        <Text style={styles.subtitle}>{app.subtitle ?? app.domain}</Text>
+        <Text numberOfLines={2} style={styles.subtitle}>{app.blurb}</Text>
       </View>
     </Pressable>
+  );
+}
+
+/** Rows of equal covers: two across on a phone, three on a tablet. */
+function CoverWall({ apps }: { apps: WallApp[] }) {
+  const { width } = useWindowDimensions();
+  const across = width >= 700 ? 3 : 2;
+  const rows = Array.from({ length: Math.ceil(apps.length / across) }, (_, i) => apps.slice(i * across, (i + 1) * across));
+  return (
+    <View style={styles.wall}>
+      {rows.map((row) => (
+        <View key={row[0].key} style={styles.wallRow}>
+          {row.map((app) => <Cover key={app.key} app={app} />)}
+          {Array.from({ length: across - row.length }, (_, i) => <View key={`gap-${i}`} style={styles.cell} />)}
+        </View>
+      ))}
+    </View>
   );
 }
 
@@ -103,10 +141,6 @@ export default function AppsScreen() {
     [t],
   );
   const [category, setCategory] = useState("all");
-  const categories = useMemo(
-    () => [...new Set((apps ?? []).map((a) => a.category).filter((c): c is string => Boolean(c)))].sort(),
-    [apps],
-  );
   const [scores, setScores] = useState<Map<string, AppScore>>(new Map());
   useEffect(() => {
     let live = true;
@@ -117,6 +151,39 @@ export default function AppsScreen() {
       live = false;
     };
   }, []);
+  const builtInApps = useMemo(
+    () => [
+      {
+        slug: "binary-metal",
+        art: `${WEBSITE_LINK}/og/music-binary-metal.jpg`,
+        title: t("binaryMetal.title"),
+        tagline: t("binaryMetal.cardBlurb"),
+        category: "music",
+        search: `${t("binaryMetal.title")} ${t("binaryMetal.cardBlurb")}`.toLowerCase(),
+        open: () => navigation.navigate(ScreenNames.BinaryMetal),
+      },
+      ...ARCADE_GAMES.map((game) => ({
+        slug: game.slug,
+        art: game.art,
+        title: game.title,
+        tagline: game.tagline,
+        category: "games",
+        search: `${game.title} ${game.tagline} ${game.description}`.toLowerCase(),
+        open: () => navigation.navigate(ScreenNames.ArcadeGame, { slug: game.slug }),
+      })),
+    ],
+    [navigation, t],
+  );
+  // The built-in apps answer to search and the category tabs like any other app.
+  const visibleBuiltIn = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return builtInApps.filter((a) => (category === "all" || a.category === category) && (!q || a.search.includes(q)));
+  }, [builtInApps, query, category]);
+  const categories = useMemo(
+    () =>
+      [...new Set([...builtInApps, ...(apps ?? [])].map((a) => a.category).filter((c): c is string => Boolean(c)))].sort(),
+    [apps, builtInApps],
+  );
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     // Ranked by the published nightly score; unscored (new) apps follow by name.
@@ -164,21 +231,19 @@ export default function AppsScreen() {
     (slug: string) => navigation.navigate(ScreenNames.MiniApp, { slug, from: "store" }),
     [navigation],
   );
-  const build = () => openInApp(`${WEBSITE_LINK}/apps/dev`);
-  const builtInApps = [
-    {
-      slug: "binary-metal",
-      art: `${WEBSITE_LINK}/og/music-binary-metal.jpg`,
-      title: t("binaryMetal.title"),
-      tagline: t("binaryMetal.cardBlurb"),
-      open: () => navigation.navigate(ScreenNames.BinaryMetal),
-    },
-    ...ARCADE_GAMES.map((game) => ({
-      ...game,
-      open: () => navigation.navigate(ScreenNames.ArcadeGame, { slug: game.slug }),
-    })),
+  const listed = (app: MiniAppListing): WallApp => ({
+    key: app.id,
+    name: app.name,
+    blurb: app.subtitle ?? app.domain,
+    art: app.icon_url,
+    verified: app.tier === "verified",
+    open: () => open(app.slug),
+  });
+  const wall: WallApp[] = [
+    ...visibleBuiltIn.map((a) => ({ key: a.slug, name: a.title, blurb: a.tagline, art: a.art, wide: true, open: a.open })),
+    ...visible.map(listed),
   ];
-
+  const build = () => openInApp(`${WEBSITE_LINK}/apps/dev`);
   return (
     <View className="bg-theme-background" style={styles.screen}>
       <ScreenHeader
@@ -191,7 +256,7 @@ export default function AppsScreen() {
             hitSlop={6}
             style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
           >
-            <Icon name="Hammer" size={18} color="#FFFFFF" />
+            <Icon name="CodeXml" size={18} color="#FFFFFF" />
           </Pressable>
         }
       />
@@ -200,15 +265,13 @@ export default function AppsScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor="#ffffff" />}
       >
-        <Text style={styles.intro}>{t("miniApps.store.intro")}</Text>
-
         <View style={[styles.search, styles.gutter]}>
-          <Icon name="Search" size={16} color="#71717A" />
+          <Icon name="Search" size={16} color="#A1A1AA" />
           <TextInput
             value={query}
             onChangeText={setQuery}
             placeholder={t("miniApps.store.search")}
-            placeholderTextColor="#71717A"
+            placeholderTextColor="#A1A1AA"
             accessibilityLabel={t("miniApps.store.search")}
             autoCapitalize="none"
             autoCorrect={false}
@@ -217,8 +280,8 @@ export default function AppsScreen() {
         </View>
 
         {categories.length > 0 ? (
-          <PageTabs
-            size="sm"
+          <GlowTabs
+            style={styles.tabs}
             tabs={["all", ...categories].map((c) => ({
               id: c,
               label: c === "all" ? t("miniApps.store.all") : t(`miniApps.category.${c}`),
@@ -266,40 +329,20 @@ export default function AppsScreen() {
           </PageSection>
         ) : null}
 
-        {!query && category === "all" ? (
-          <PageSection eyebrow={t("miniApps.store.fromDehub")}>
-            <View style={styles.list}>
-            {builtInApps.map((game) => (
-              <Pressable
-                key={game.slug}
-                accessibilityRole="button"
-                accessibilityLabel={game.title}
-                onPress={game.open}
-                style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-              >
-                <Image source={{ uri: game.art }} style={styles.icon} />
-                <View style={styles.rowText}>
-                  <Text numberOfLines={1} style={styles.name}>{game.title}</Text>
-                  <Text style={styles.subtitle}>{game.tagline}</Text>
-                </View>
-              </Pressable>
-            ))}
-            </View>
-          </PageSection>
-        ) : null}
-
         {!query && category === "all" && rising.length > 0 ? (
           <PageSection eyebrow={t("miniApps.store.rising")}>
-            <View style={styles.list}>
-              {rising.map((app) => (
-                <AppRow key={`rising-${app.id}`} app={app} onPress={open} />
-              ))}
-            </View>
+            <CoverWall apps={rising.map(listed)} />
           </PageSection>
         ) : null}
 
-        {apps !== null && apps.length > 0 && visible.length === 0 ? (
-          <Text style={[styles.intro, styles.gutter]}>{t("miniApps.store.noMatch")}</Text>
+        {wall.length > 0 ? (
+          <PageSection>
+            <CoverWall apps={wall} />
+          </PageSection>
+        ) : null}
+
+        {apps !== null && wall.length === 0 ? (
+          <Text style={styles.intro}>{t("miniApps.store.noMatch")}</Text>
         ) : null}
 
         {apps === null ? (
@@ -310,21 +353,6 @@ export default function AppsScreen() {
               title={t("common.failedToLoad")}
               action={<KitButton label={t("common.retry")} onPress={retry} />}
             />
-          </PageSection>
-        ) : apps.length === 0 ? (
-          <PageSection>
-            <PageEmpty
-              icon={<View style={{ marginBottom: 12 }}><Icon name="LayoutGrid" size={36} color="#71717A" /></View>}
-              title={t("miniApps.store.emptyTitle")}
-              body={t("miniApps.store.emptyBody")}
-              action={<KitButton label={t("miniApps.store.buildCta")} onPress={build} />}
-            />
-          </PageSection>
-        ) : visible.length > 0 ? (
-          <PageSection>
-            <View style={styles.list}>
-              {visible.map((app) => <AppRow key={app.id} app={app} onPress={open} />)}
-            </View>
           </PageSection>
         ) : null}
       </ScrollView>
@@ -354,6 +382,15 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.85 },
   icon: { width: 52, height: 52, borderRadius: 12 },
+  tabs: { marginHorizontal: 4 },
+  wall: { gap: 20 },
+  wallRow: { flexDirection: "row", gap: 12 },
+  cell: { flex: 1, minWidth: 0 },
+  cover: { aspectRatio: 16 / 9, borderRadius: 16, overflow: "hidden", backgroundColor: "#18181B", alignItems: "center", justifyContent: "center" },
+  coverDim: { backgroundColor: "rgba(0,0,0,0.5)" },
+  coverIcon: { width: 56, height: 56, borderRadius: 14 },
+  coverEdge: { borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },
+  caption: { paddingHorizontal: 4, paddingTop: 10, gap: 2 },
   iconFallback: { backgroundColor: "#27272A", alignItems: "center", justifyContent: "center" },
   rowText: { flex: 1, minWidth: 0, gap: 2 },
   nameLine: { flexDirection: "row", alignItems: "center", gap: 4 },

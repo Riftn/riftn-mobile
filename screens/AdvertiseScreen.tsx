@@ -67,7 +67,7 @@ export default function AdvertiseScreen({ navigation }: AppStackScreenProps<Scre
   };
   const action = <Pressable accessibilityRole="button" disabled={!cap} onPress={start}
     style={[s.action, !cap && { opacity: 0.55 }]}>
-    <Text style={s.actionText}>{copy.manager} ↗</Text>
+    <Text style={s.actionText}>{copy.manager} ↗{"\uFE0E"}</Text>
   </Pressable>;
   const amountField = (compact: boolean) => <View style={[s.money, compact && s.compact]}>
     <Text style={compact ? s.darkMoney : s.amount}>$</Text>
@@ -89,7 +89,7 @@ export default function AdvertiseScreen({ navigation }: AppStackScreenProps<Scre
         <Pressable style={s.brand} accessibilityRole="button" accessibilityLabel={t('common.goBack')} onPress={() => navigation.canGoBack() ? navigation.goBack() : navigation.navigate(ScreenNames.Root)}>
           <Text style={s.title}>‹</Text><Image source={logo} style={s.logo} contentFit="contain" />
         </Pressable>
-        <Pressable disabled={!cap} style={s.nav} onPress={start} accessibilityRole="button"><Text style={s.light}>{t('nav.ads')} ↗</Text></Pressable>
+        <Pressable disabled={!cap} style={s.nav} onPress={start} accessibilityRole="button"><Text style={s.light}>{t('nav.ads')} ↗{"\uFE0E"}</Text></Pressable>
       </View>
       <Text style={s.head}>{t('ads.advertiseTitle')}</Text>
       <View style={s.hero}>
@@ -148,7 +148,7 @@ export default function AdvertiseScreen({ navigation }: AppStackScreenProps<Scre
       </Pressable>
     </View>
     <View style={s.section}>
-      <Pressable accessibilityRole="link" onPress={() => navigation.navigate(ScreenNames.Stats)}><Text style={s.title}>{copy.people} ↗</Text></Pressable>
+      <Pressable accessibilityRole="link" onPress={() => navigation.navigate(ScreenNames.Stats)}><Text style={s.title}>{copy.people} ↗{"\uFE0E"}</Text></Pressable>
       {!stats.isError && stats.data && <View style={s.row}>{stats.data.values.map((n,i) => <View style={s.grow} key={labels[i]}>
         <Text style={s.result} numberOfLines={1} adjustsFontSizeToFit>{n.toLocaleString()}</Text><Text style={s.dim}>{labels[i]}</Text>
       </View>)}</View>}

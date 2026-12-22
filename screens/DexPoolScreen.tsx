@@ -422,7 +422,7 @@ function PoolTerminal({ pool }: { pool: DexPool }) {
       {stat(t('dex.change24'), stats?.change24h != null ? `${stats.change24h >= 0 ? '+' : ''}${stats.change24h.toFixed(2)}%` : '—', (stats?.change24h || 0) >= 0 ? '#20c997' : '#f05b72')}
       {stat(t('dex.totalLiquidity'), stats?.liquidityUsd != null ? `$${formatSize(stats.liquidityUsd)}` : '—')}
       {stat(t('dex.pool.volume24'), stats?.volume24h != null ? `$${formatSize(stats.volume24h)}` : '—')}
-      <TouchableOpacity onPress={() => void Linking.openURL(info.address(pool.token_address))}>{stat(t('dex.network'), `${info.name} ↗`)}</TouchableOpacity>
+      <TouchableOpacity onPress={() => void Linking.openURL(info.address(pool.token_address))}>{stat(t('dex.network'), `${info.name} ↗\uFE0E`)}</TouchableOpacity>
     </ScrollView>
     <View style={s.tabs}>{(['chart', 'book', 'trade'] as const).map((value) => <TouchableOpacity key={value} accessibilityRole="tab" accessibilityState={{ selected: tab === value }} onPress={() => setTab(value)} style={[s.tab, tab === value && s.tabActive]}><Text style={tab === value ? s.white : s.muted}>{t(`dex.tab.${value}`)}</Text></TouchableOpacity>)}</View>
 

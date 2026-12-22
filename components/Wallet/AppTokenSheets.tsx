@@ -279,7 +279,7 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
         {url && (
           <TouchableOpacity accessibilityRole="link" className="min-h-[44px] justify-center"
             onPress={() => { void Linking.openURL(url).catch(() => undefined); }}>
-            <Text className="text-sm text-white underline">{t("postInfo.viewOnExplorer", { explorer: "BscScan" })} ↗</Text>
+            <Text className="text-sm text-white underline">{t("postInfo.viewOnExplorer", { explorer: "BscScan" })} ↗{"\uFE0E"}</Text>
           </TouchableOpacity>
         )}
       </View>

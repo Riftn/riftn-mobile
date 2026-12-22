@@ -87,6 +87,8 @@ export default function PillTabs<T extends string>({
       }}
       horizontal
       showsHorizontalScrollIndicator={false}
+      directionalLockEnabled
+      alwaysBounceVertical={false}
       style={styles.scroll}
       contentContainerStyle={styles.row}
       accessibilityRole="tablist"
