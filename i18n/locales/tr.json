@@ -9625,6 +9625,8 @@
     "newMessage": "{{name}} sana bir mesaj gönderdi"
   },
   "audioPost": {
+    "back15": "15 saniye geri",
+    "forward15": "15 saniye ileri",
     "playAll": "Tümünü çal",
     "playMusic": "Müziği çal",
     "playVideos": "Videoları oynat",

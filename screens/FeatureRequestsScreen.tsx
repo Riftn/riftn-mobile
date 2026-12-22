@@ -1090,6 +1090,10 @@ function FeatureRequestsBoard() {
   // chips and buttons keep their fill.
   const { isMinimal, skin, theme: themeName } = useAppTheme();
   const scroller = themeName === "scroller";
+  // Scroller fills the picked chip, like every other filter row there.
+  const chipOn = scroller && skin ? { backgroundColor: skin.centre.backgroundColor } : styles.chipActive;
+  const chipTextOn = scroller && skin ? { color: skin.centreIcon } : styles.chipTextActive;
+  const savedInk = scroller && skin ? skin.centreIcon : "#FFFFFF";
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const navigation = useNavigation<any>();
@@ -1629,8 +1633,8 @@ function FeatureRequestsBoard() {
               onPress={() => { setPerson(null); setSavedOnly(false); setMineOnly(previous => !previous); }}
               style={styles.mineFilter}
             >
-              <AccentButtonGradient neutral style={[styles.searchFilter, mineOnly && styles.searchFilterActive]}>
-                <Text numberOfLines={1} style={styles.searchFilterText}>
+              <AccentButtonGradient neutral style={[styles.searchFilter, mineOnly && (scroller ? chipOn : styles.searchFilterActive)]}>
+                <Text numberOfLines={1} style={[styles.searchFilterText, scroller && mineOnly && chipTextOn]}>
                   {t("features.myRequests", "My prompts")}
                 </Text>
               </AccentButtonGradient>
@@ -1642,9 +1646,9 @@ function FeatureRequestsBoard() {
             onPress={() => { setPerson(null); setMineOnly(false); setSavedOnly(previous => !previous); }}
             style={styles.savedFilter}
           >
-            <AccentButtonGradient neutral style={[styles.searchFilter, savedOnly && styles.searchFilterActive]}>
-              <Icon name="Bookmark" size={16} color="#FFFFFF" fill={savedOnly ? "#FFFFFF" : undefined} />
-              <Text numberOfLines={1} style={styles.searchFilterText}>
+            <AccentButtonGradient neutral style={[styles.searchFilter, savedOnly && (scroller ? chipOn : styles.searchFilterActive)]}>
+              <Icon name="Bookmark" size={16} color={savedOnly ? savedInk : "#FFFFFF"} fill={savedOnly ? savedInk : undefined} />
+              <Text numberOfLines={1} style={[styles.searchFilterText, scroller && savedOnly && chipTextOn]}>
                 {t("buildSaved.chip")}
               </Text>
             </AccentButtonGradient>
@@ -1704,10 +1708,10 @@ function FeatureRequestsBoard() {
             accessibilityLabel={person ? t("features.clearPerson", "Show everyone") : t("features.byPerson", "By person")}
             accessibilityState={{ selected: !!person }}
             testID="build-by-person"
-            style={[styles.chip, styles.chipRow, styles.personFilter, !!person && styles.chipActive]}
+            style={[styles.chip, styles.chipRow, styles.personFilter, !!person && chipOn]}
           >
-            <Icon name={person ? "X" : "User"} size={13} color={person ? "#FFFFFF" : "#A1A1AA"} />
-            <Text numberOfLines={1} style={[styles.chipText, { flexShrink: 1 }, !!person && styles.chipTextActive]}>
+            <Icon name={person ? "X" : "User"} size={13} color={person ? (scroller && skin ? skin.centreIcon : "#FFFFFF") : "#A1A1AA"} />
+            <Text numberOfLines={1} style={[styles.chipText, { flexShrink: 1 }, !!person && chipTextOn]}>
               {person ? personHandle(person, someone()) : t("features.byPerson", "By person")}
             </Text>
           </Pressable>
@@ -1727,9 +1731,9 @@ function FeatureRequestsBoard() {
                 onPress={() => setSort(s.key)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: sort === s.key }}
-                style={[styles.chip, sort === s.key && styles.chipActive]}
+                style={[styles.chip, sort === s.key && chipOn]}
               >
-                <Text style={[styles.chipText, sort === s.key && styles.chipTextActive]}>
+                <Text style={[styles.chipText, sort === s.key && chipTextOn]}>
                   {t(s.labelKey)}
                 </Text>
               </Pressable>
@@ -1740,9 +1744,9 @@ function FeatureRequestsBoard() {
             onPress={() => setCategory("all")}
             accessibilityRole="button"
             accessibilityState={{ selected: category === "all" }}
-            style={[styles.chip, category === "all" && styles.chipActive]}
+            style={[styles.chip, category === "all" && chipOn]}
           >
-            <Text style={[styles.chipText, category === "all" && styles.chipTextActive]}>
+            <Text style={[styles.chipText, category === "all" && chipTextOn]}>
               {t("features.all")}
             </Text>
           </Pressable>
@@ -1752,9 +1756,9 @@ function FeatureRequestsBoard() {
               onPress={() => setCategory(key)}
               accessibilityRole="button"
               accessibilityState={{ selected: category === key }}
-              style={[styles.chip, category === key && styles.chipActive]}
+              style={[styles.chip, category === key && chipOn]}
             >
-              <Text style={[styles.chipText, category === key && styles.chipTextActive]}>
+              <Text style={[styles.chipText, category === key && chipTextOn]}>
                 {t(CATEGORY_I18N[key])}
               </Text>
             </Pressable>
@@ -1764,9 +1768,9 @@ function FeatureRequestsBoard() {
               onPress={() => setCategory(NOT_FEASIBLE)}
               accessibilityRole="button"
               accessibilityState={{ selected: category === NOT_FEASIBLE }}
-              style={[styles.chip, category === NOT_FEASIBLE && styles.chipActive, styles.chipRow]}
+              style={[styles.chip, category === NOT_FEASIBLE && chipOn, styles.chipRow]}
             >
-              <Text style={[styles.chipText, category === NOT_FEASIBLE && styles.chipTextActive]}>
+              <Text style={[styles.chipText, category === NOT_FEASIBLE && chipTextOn]}>
                 {t("copy.2ab63e6ced90", { defaultValue: "Not feasible" })}
               </Text>
               {notFeasibleCount > 0 && (

@@ -10,7 +10,7 @@ import { openExternalLink } from "../../libs/links.utils";
 const looksLikeEmail = (value: string) => !/^https?:\/\//i.test(value) && /^[^/]*@/.test(value);
 
 /** A bio with its @handles and web addresses tappable, as on web. */
-export default function ProfileBio({ text, centered, numberOfLines }: { text: string; centered?: boolean; numberOfLines?: number }) {
+export default function ProfileBio({ text, centered, compact, numberOfLines }: { text: string; centered?: boolean; compact?: boolean; numberOfLines?: number }) {
   const { showUserProfile } = useUserProfileSheet();
   const parts: React.ReactNode[] = [];
   let key = 0;
@@ -48,7 +48,7 @@ export default function ProfileBio({ text, centered, numberOfLines }: { text: st
   }
   return (
     <Text className="text-white/90" numberOfLines={numberOfLines} ellipsizeMode="tail"
-      style={{ fontSize: 16, lineHeight: 24, textAlign: centered ? "center" : "auto" }}>
+      style={{ fontSize: compact ? 14 : 16, lineHeight: compact ? 20 : 24, textAlign: centered ? "center" : "auto" }}>
       {applyBold(parts)}
     </Text>
   );

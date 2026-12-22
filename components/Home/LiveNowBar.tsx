@@ -346,7 +346,7 @@ function NameWithBadge({ item }: { item: LiveNowItem }) {
       {item.badge != null ? (
         <BadgeArtwork
           source={item.badge}
-          style={[getBadgeHoverOpticalStyle(item.badge, BADGE_SIZE, -1, SUB_LINE), { marginLeft: 3 }]}
+          style={[getBadgeHoverOpticalStyle(item.badge, BADGE_SIZE, 0, SUB_LINE), { marginLeft: 3 }]}
           contentFit="contain"
         />
       ) : item.kind === "stage" ? (
@@ -356,7 +356,7 @@ function NameWithBadge({ item }: { item: LiveNowItem }) {
   );
 }
 
-const BADGE_SIZE = 12;
+const BADGE_SIZE = 11.5;
 const SUB_LINE = 15;
 
 function fanStyle(i: number, count: number) {

@@ -1,4 +1,5 @@
 import { useAppTheme } from "../../context/ThemeContext";
+import { PageTabs } from "../page/PageKit";
 import { spaceMusicChart } from '../Home/spaceMusicArtists';
 import SkeletonBlock from '../Feed/SkeletonBlock';
 import { glowLine } from "../ui/glow";
@@ -136,7 +137,16 @@ function ChartShelf<S extends string>({
     listRef.current?.scrollTo({ y: 0, animated: false });
   }, [sort]);
 
-  const chips = (
+  const chips = theme === "scroller" ? (
+    <PageTabs
+      size="sm"
+      wrap
+      tabs={sorts.map(option => ({ id: option.value, label: option.label }))}
+      value={sort}
+      onChange={onSort}
+      style={styles.pills}
+    />
+  ) : (
     <View style={styles.chips}>
       {sorts.map(option => {
         const current = option.value === sort;
@@ -262,6 +272,7 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, color: "#fff", fontSize: 16, padding: 0 },
   // `[data-audio-chart-sort]`: wraps, gap 2, margin -4 0 14 -10.
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 2, marginTop: -4, marginBottom: 14, marginLeft: FEED_SIDE - 10, marginRight: FEED_SIDE },
+  pills: { gap: 8, marginBottom: 8, paddingHorizontal: FEED_SIDE },
   chip: { paddingHorizontal: 10, paddingTop: 8, paddingBottom: 11 },
   chipIdle: { opacity: 0.6 },
   chipText: { color: "#fff", fontSize: 13, lineHeight: 19, fontWeight: "600" },

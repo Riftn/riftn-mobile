@@ -45,6 +45,9 @@ import { useGrowingTextInput } from "../hooks/useGrowingTextInput";
 import type { MediaAttachment } from "../components/Comments/CommentMediaPreview";
 import { useVoiceRecorder, VoiceNoteRecordingOverlay } from "../components/Comments/VoiceNoteRecorder";
 import type { VoiceNoteResult } from "../components/Comments/VoiceNoteRecorder";
+import { useVoiceReplyLimit } from "../hooks/useVoiceReplyLimit";
+import { useKeepScreenOn } from "../libs/keepAwake";
+import { dropReplyMention } from "../libs/reply-mention";
 import GifPicker from "../components/DM/GifPicker";
 import WhenOpened from "../components/ui/WhenOpened";
 import EmojiSheet from "../components/Upload/EmojiSheet";
@@ -554,10 +557,21 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
 
   const handleVoiceRecordingCancel = useCallback(() => {}, []);
 
+  // By badge: 30 seconds with none, 5 minutes for the top one. Asked for once a
+  // reply is started or the mic is pressed; one that lands mid-take still counts.
+  const [voiceUsed, setVoiceUsed] = useState(false);
+  const voiceLimitMs = useVoiceReplyLimit(voiceUsed || !!replyTo, user?.walletAddress || user?.address);
   const recorder = useVoiceRecorder({
     onRecordingComplete: handleVoiceRecordingComplete,
     onCancel: handleVoiceRecordingCancel,
+    maxDurationMs: voiceLimitMs,
   });
+  useKeepScreenOn(recorder.isRecording, "voice-reply");
+  const handleStartRecording = useCallback(() => {
+    Keyboard.dismiss();
+    setVoiceUsed(true);
+    recorder.startRecording();
+  }, [recorder]);
 
 
 
@@ -2187,9 +2201,6 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
           {stage && (
             <FrostedPill tint={stageGlassTint} borderRadius={skin?.square ? 0 : 12} bordered={false} />
           )}
-          {mediaAttachment && !attachedVisual && !recorder.isRecording && replyStrip ? (
-            <View style={{ paddingHorizontal: COMPOSER.gutter + 12, paddingTop: 8 }}>{replyStrip}</View>
-          ) : null}
 
           {/* Mention suggestions */}
           <MentionSuggestions
@@ -2227,7 +2238,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
               </Text>
             </View>
           ) : recorder.isRecording ? (
-            <VoiceNoteRecordingOverlay recorder={recorder} />
+            <VoiceNoteRecordingOverlay recorder={recorder} limitMs={voiceLimitMs} header={replyStrip} />
           ) : mediaAttachment && !attachedVisual ? (
             <CommentMediaPreview
               media={mediaAttachment}
@@ -2235,6 +2246,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
               onRemove={handleRemoveMedia}
               onSend={handleSendMedia}
               sending={mediaPosting}
+              header={replyStrip}
             />
           ) : (
             /* Same box as the comments sheet: one row while empty, then the
@@ -2344,6 +2356,20 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
                         <Icon name="Paperclip" size={20} color={theme.colors.mutedForeground} />
                       </Pressable>
                     )}
+                    {/* The mention a reply starts with is not typed text, so a
+                        reply can be spoken without clearing the box first. */}
+                    {!editingComment && !attachedVisual && !dropReplyMention(inputText, replyTo?.user?.username || replyTo?.user?.displayName || "user").trim() ? (
+                      <Pressable
+                        onPress={handleStartRecording}
+                        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                        accessibilityRole="button"
+                        accessibilityLabel={t("comments.recordVoice")}
+                        testID="comment-reply-mic"
+                        style={BARE_TOOL}
+                      >
+                        <Icon name="Mic" size={20} color={theme.colors.mutedForeground} />
+                      </Pressable>
+                    ) : null}
                     <View style={{ flex: 1 }} />
                     <Pressable
                       onPress={handleSendPress}
@@ -2376,10 +2402,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
                       <Icon name="Paperclip" size={20} color={theme.colors.mutedForeground} />
                     </Pressable>
                     <Pressable
-                      onPress={() => {
-                        Keyboard.dismiss();
-                        recorder.startRecording();
-                      }}
+                      onPress={handleStartRecording}
                       hitSlop={{ top: 8, bottom: 8, left: 4, right: 8 }}
                       accessibilityRole="button"
                       accessibilityLabel={t("comments.recordVoice")}

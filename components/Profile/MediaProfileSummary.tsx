@@ -1,8 +1,7 @@
 import React from "react";
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
-import { inlineChannelStats } from "../../libs/immersiveLayout";
 import ProfileReveal from "./ProfileReveal";
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { formatCount } from "../../libs/format-count";
@@ -26,12 +25,10 @@ type Props = {
 export default function MediaProfileSummary(props: Props) {
   const { t } = useTranslation();
   const { scroller, avatar, identity, actions, bio, following, followers, likes, expanded, toggle } = props;
-  const { width, fontScale } = useWindowDimensions();
-  const wide = inlineChannelStats(width, fontScale);
   const pins = React.useContext(ProfilePins);
   const reduced = useReducedMotion();
   // Only a collapsed profile needs clearance for the floating header buttons.
-  const inset = scroller && !expanded ? 56 : 16;
+  const inset = !scroller ? 0 : expanded ? 16 : 56;
   const top = useSharedValue(inset);
   React.useLayoutEffect(() => {
     top.value = reduced ? inset : withTiming(inset, {
@@ -41,21 +38,41 @@ export default function MediaProfileSummary(props: Props) {
   }, [top, inset, expanded, reduced]);
   const spacing = useAnimatedStyle(() => ({ paddingTop: top.value }));
   const stat = (label: string, value?: number, onPress?: () => void) => value == null ? null : (
-    <Pressable disabled={!onPress} onPress={onPress} style={[styles.stat, scroller && styles.compactStat]}>
+    <Pressable disabled={!onPress} onPress={onPress} style={styles.stat}>
       <Text style={styles.value}>{formatCount(value)}</Text>
       <Text numberOfLines={1} adjustsFontSizeToFit style={styles.caption}>{label}</Text>
     </Pressable>
   );
+  const line = [
+    { key: "followers", label: t("profile.followers"), value: followers, open: true },
+    { key: "following", label: t("profile.following"), value: following, open: true },
+    { key: "likes", label: t("profile.tabLikes"), value: likes, open: false },
+  ].filter(item => item.value != null);
+  const countsLine = (following != null || followers != null) && (
+    <View style={styles.line}>
+      {line.map((item, index) => {
+        const press = item.open && props.onStatPress ? () => props.onStatPress?.(item.key as "following" | "followers") : undefined;
+        return (
+          <Pressable key={item.key} disabled={!press} onPress={press} hitSlop={{ top: 12, bottom: 12 }}>
+            <Text style={styles.lineText}>
+              {index > 0 && "  ·  "}
+              <Text style={styles.lineValue}>{formatCount(item.value!)}</Text> {item.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
   const counts = (following != null || followers != null) && (
-    <View style={[styles.stats, scroller && styles.compactStats]}>
+    <View style={styles.stats}>
       {stat(t("profile.following"), following, props.onStatPress && (() => props.onStatPress?.("following")))}
       {stat(t("profile.followers"), followers, props.onStatPress && (() => props.onStatPress?.("followers")))}
       {stat(t("profile.tabLikes"), likes)}
     </View>
   );
   const more = (
-    <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={toggle} style={styles.more}>
-      <Text style={styles.caption}>{expanded ? t("copy.4fdd3b6201a2", { defaultValue: "less" }) : t("copy.187897ce0afc", { defaultValue: "more" })}</Text>
+    <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={toggle} hitSlop={8} style={[styles.more, !scroller && styles.channelMore]}>
+      <Text style={[styles.caption, !scroller && styles.channelMoreText]}>{expanded ? t("copy.4fdd3b6201a2", { defaultValue: "less" }) : t("copy.187897ce0afc", { defaultValue: "more" })}</Text>
       <View style={{ transform: [{ rotate: expanded ? "-90deg" : "90deg" }] }}>
         <Icon name="ChevronRight" color="#aaa" size={14} />
       </View>
@@ -75,12 +92,13 @@ export default function MediaProfileSummary(props: Props) {
         </>
       ) : (
         <>
+          {/* The picture hangs over the banner's edge, its buttons beside it. */}
           <View style={styles.channel}>
-            {avatar}
-            <View style={styles.info}>{identity}{wide && counts}</View>
+            <View style={styles.face}>{avatar}</View>
+            <View style={styles.actions}>{actions}</View>
           </View>
-          {!wide && counts}
-          {actions}
+          <View>{identity}</View>
+          {countsLine}
           {bio}
           {more}
         </>
@@ -99,13 +117,17 @@ const styles = StyleSheet.create({
   compact: { paddingBottom: 4, alignItems: "center" },
   bio: { alignSelf: "stretch" },
   centre: { maxWidth: "100%", alignItems: "center" },
-  channel: { flexDirection: "row", alignItems: "center", gap: 16 },
-  info: { flex: 1, minWidth: 0 },
-  stats: { flexDirection: "row", gap: 12, paddingVertical: 4 },
-  compactStats: { justifyContent: "center", gap: 12, paddingVertical: 0 },
-  compactStat: { minWidth: 64 },
-  stat: { alignItems: "center", justifyContent: "center", minHeight: 44, flexShrink: 1, paddingHorizontal: 8 },
+  channel: { flexDirection: "row", alignItems: "flex-end", gap: 12, marginTop: -48 },
+  face: { marginLeft: -4 },
+  actions: { flex: 1, minWidth: 0, alignItems: "flex-end", paddingTop: 56 },
+  line: { flexDirection: "row", flexWrap: "wrap", rowGap: 4 },
+  lineText: { fontSize: 14, lineHeight: 20, color: "#aaa" },
+  lineValue: { fontWeight: "700", color: "#fff" },
+  stats: { flexDirection: "row", justifyContent: "center", gap: 12 },
+  stat: { alignItems: "center", justifyContent: "center", minHeight: 44, minWidth: 64, flexShrink: 1, paddingHorizontal: 8 },
   value: { fontWeight: "700", fontSize: 17, color: "#fff" },
   caption: { fontSize: 13, color: "#aaaab2", marginTop: 1 },
   more: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, minHeight: 44 },
+  channelMore: { alignSelf: "flex-start", minHeight: 32 },
+  channelMoreText: { fontSize: 14, fontWeight: "600", marginTop: 0 },
 });

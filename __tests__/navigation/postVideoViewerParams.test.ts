@@ -1,4 +1,4 @@
-import { canOpenPostVideoViewer, canRevealMatureVideo, postVideoViewerParams } from '../../navigation/postVideoViewerParams';
+import { canOpenPostVideoViewer, canRevealMatureStill, canRevealMatureVideo, postVideoViewerParams } from '../../navigation/postVideoViewerParams';
 
 it.each([
   { postType: 'video' }, { postType: 'short' }, {},
@@ -65,4 +65,14 @@ it.each([
   { transcodingStatus: 'failed' },
 ])('keeps restricted mature posts out of inline playback: %j', flags => {
   expect(canRevealMatureVideo({ postType: 'video', contentRating: 'mature', ...flags })).toBe(false);
+});
+
+it('opens mature photos and words in place, and never paid, private or blocked ones', () => {
+  for (const postType of ['feed-images', 'feed-simple']) {
+    const post = { postType, contentRating: 'mature' };
+    expect(canRevealMatureStill(post)).toBe(true);
+    for (const flags of [{ isLocked: true }, { is_ppv: true }, { visibility: 'followers' }, { blockedYou: true }, { isHidden: true }, { streamInfo: { isPayPerView: true } }]) {
+      expect(canRevealMatureStill({ ...post, ...flags })).toBe(false);
+    }
+  }
 });
