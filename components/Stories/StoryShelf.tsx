@@ -28,6 +28,7 @@ import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import { useFeedViewMode, type FeedViewMode } from "../../libs/feedViewMode";
 import StoryCreateBar, { StoryCreateTile, useStoryFeedLineMode } from "./StoryCreateBar";
 import { useCreateBackground } from "../../libs/today-bar";
+import { markActivityViewed, useViewedActivity } from "../../libs/activity-viewed";
 import { storage } from "../../libs/storage";
 import { formatCount } from "../../libs/format-count";
 import { personHandle } from "../../libs/person-name";
@@ -154,6 +155,11 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const createIndex = useCreateBackground();
   const openBarMenu = () => setMenu({});
   const menuElement = (compact: boolean) => menu !== undefined && <ActivityShelfMenu compact={compact} target={menu?.target} visible={!!menu} onClose={closeMenu} />;
+
+  const viewed = useViewedActivity();
+  const storiesSeen = (entry: ShelfEntry) => entry.items.every(item => item.viewed || viewed.has("story:" + item.id));
+  // Opened straight from the menu, past the viewer.
+  const viewing = (key: string, open: () => void) => () => { markActivityViewed([key]); open(); };
 
   const shelf = useMemo(() => data?.shelf ?? [], [data]);
   const watchable = useMemo(
@@ -292,12 +298,17 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
     const author = authorOf(row.wallet, row.name, row.avatar);
     person(author).activity.push(activityItem(author, row.kind + ":" + row.id, row.at, row.cover, extraPlay(row)));
   }
+  // Each person opens on what their tile shows, then the rest of what they have up.
   const rowOrder = [
-    ...(showMe && me ? [me] : []),
-    ...liveOne.map(item => item.wallet), ...lobbyOne.map(room => room.hostAddress), ...rest.map(item => item.wallet),
-  ].map(address => address.toLowerCase());
-  const playlist = rowOrder.map(address => people.get(address)).filter(Boolean)
-    .map(p => groupFor(p!.author, p!.stories, p!.activity, p!.base)).filter(entry => entry.items.length > 0);
+    ...(showMe && me ? [{ address: me, lead: "moment" }] : []),
+    ...liveOne.map(item => ({ address: item.wallet, lead: liveKey(item) })),
+    ...lobbyOne.map(room => ({ address: room.hostAddress, lead: "lobby:" + room.code })),
+    ...rest.map(({ wallet, row }) => ({ address: wallet, lead: row ? row.kind + ":" + row.id : "moment" })),
+  ];
+  const playlist = rowOrder.flatMap(({ address, lead }) => {
+    const p = people.get(address.toLowerCase());
+    return p ? [groupFor(p.author, p.stories, p.activity, p.base, lead)] : [];
+  }).filter(entry => entry.items.length > 0);
   const openPlaylist = (address: string | null | undefined, fallback: () => void) => {
     const index = playlist.findIndex(entry => entry.author.address === (address || "").toLowerCase());
     if (index < 0) return fallback();
@@ -319,6 +330,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
             avatar={user?.avatarImageUrl ? getAvatarUrl(user.avatarImageUrl, 96) ?? null : avatarOf(own?.author ?? { address: me, username: null, displayName: null, avatarImageUrl: null }, 96)}
             name={personHandle(own?.author) || personHandle(user) || t("stories.you", { defaultValue: "You" })}
             entry={ownWatchable}
+            seen={!pending && !!ownWatchable && storiesSeen(ownWatchable)}
             processing={!!own?.items.some((i) => i.status === "processing")}
             onOpen={() => ownWatchable && openPlaylist(ownWatchable.author.address, () => openEntry(ownWatchable))}
             onMenu={ownWatchable && !pending ? () => openStoryMenu(ownWatchable) : openBarMenu}
@@ -327,13 +339,13 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
         ) : null}
         {holding || (storiesEnabled && isLoading) ? [0, 1, 2].map((index) => <LoadingPill key={`loading-${index}`} />) : null}
         {liveOne.map((item) => (
-          <LiveTile key={liveKey(item)} item={item} single={single} onOpen={() => openPlaylist(item.wallet, () => openLive(item))}
-            onMenu={() => setMenu({ target: { kind: item.kind, ids: [liveKey(item)], creator: item.wallet, open: () => openLive(item) } })} />
+          <LiveTile key={liveKey(item)} item={item} seen={viewed.has(liveKey(item))} single={single} onOpen={() => openPlaylist(item.wallet, viewing(liveKey(item), () => openLive(item)))}
+            onMenu={() => setMenu({ target: { kind: item.kind, ids: [liveKey(item)], creator: item.wallet, open: viewing(liveKey(item), () => openLive(item)) } })} />
         ))}
         {lobbyOne.map(room => (
           <Pill key={room.code} single={single} label={`${room.host}, Chartopia, ${room.players}/${room.max}`}
-            onPress={() => openPlaylist(room.hostAddress, () => select(room.code))} onMenu={() => setMenu({ target: { kind: "activity", ids: ["lobby:" + room.code], creator: room.hostAddress, open: () => select(room.code) } })}>
-            <PillFace kind="lobby">
+            onPress={() => openPlaylist(room.hostAddress, viewing("lobby:" + room.code, () => select(room.code)))} onMenu={() => setMenu({ target: { kind: "activity", ids: ["lobby:" + room.code], creator: room.hostAddress, open: viewing("lobby:" + room.code, () => select(room.code)) } })}>
+            <PillFace kind="lobby" seen={viewed.has("lobby:" + room.code)}>
               <Avatar uri={room.hostAvatar ? getAvatarUrl(room.hostAvatar, 96) ?? null : null} size={shelfFace.size} radius={shelfFace.radius} name={room.host} />
             </PillFace>
             <PillText kind="lobby" name={<TileIdentity fallback={room.host} lookup={room.hostAddress} />}
@@ -341,11 +353,11 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
           </Pill>
         ))}
         {rest.map(({ entry, row }) => entry ? (
-          <PersonTile key={entry.author.address} entry={entry} single={single} onOpen={() => openPlaylist(entry.author.address, () => openEntry(entry))} onMenu={() => openStoryMenu(entry)} />
+          <PersonTile key={entry.author.address} entry={entry} seen={storiesSeen(entry)} single={single} onOpen={() => openPlaylist(entry.author.address, () => openEntry(entry))} onMenu={() => openStoryMenu(entry)} />
         ) : row && (
-          <Pill key={row.kind + ":" + row.id} label={[row.name, activityLabel(row.kind, t), detailOf(row)].join(", ")} onPress={() => openPlaylist(row.wallet, row.open)}
-            onMenu={() => setMenu({ target: { kind: "activity", ids: [row.kind + ":" + row.id], creator: row.wallet, open: row.open } })}>
-            <PillFace kind={row.kind}>
+          <Pill key={row.kind + ":" + row.id} label={[row.name, activityLabel(row.kind, t), detailOf(row)].join(", ")} onPress={() => openPlaylist(row.wallet, viewing(row.kind + ":" + row.id, row.open))}
+            onMenu={() => setMenu({ target: { kind: "activity", ids: [row.kind + ":" + row.id], creator: row.wallet, open: viewing(row.kind + ":" + row.id, row.open) } })}>
+            <PillFace kind={row.kind} seen={viewed.has(row.kind + ":" + row.id)}>
               <Avatar uri={row.avatar ? getAvatarUrl(row.avatar, 96) ?? null : null} size={shelfFace.size} radius={shelfFace.radius} name={row.name} />
             </PillFace>
             <PillText kind={row.kind} name={<TileIdentity displayName={row.name && row.name.toLowerCase() !== row.wallet.toLowerCase() ? row.name : null} fallback={row.name} lookup={row.wallet} />} line={detailOf(row)} startsAt={countdownOf(row)} />
@@ -476,17 +488,17 @@ function Pill({ label, onPress, onMenu, children }: {
   );
 }
 
-/** The face with its ring: green for Close Friends until it's watched, which only fades it a touch. */
+/** The face with its ring: none once viewed, green for Close Friends on full pills. */
 function PillFace({ children, seen, closeFriends, kind }: { children: React.ReactNode; seen?: boolean; closeFriends?: boolean; kind?: ActivityKind }) {
   const c = usePillColors();
   const { isLight } = useAppTheme();
-  // One even ring for every kind, in its tag's colour.
+  // One even ring for every kind, in its tag's colour. Once viewed only the ring goes, the word tag stays.
   const busy = React.useContext(AvatarsOnly);
   const kindRing = kind ? tagFills[kind][isLight ? 2 : 0] : c.ring;
-  const ring = closeFriends && !seen && !busy ? "#22c55e" : kindRing;
+  const ring = seen ? "transparent" : closeFriends && !busy ? "#22c55e" : kindRing;
   const face = useFace();
   const ringed = (
-    <View style={[styles.ring, busy && { width: face.size + 8, height: face.size + 8, borderRadius: face.radius + 4, borderWidth: 2 }, { borderColor: ring }, seen && styles.faceSeen]} pointerEvents="none">
+    <View style={[styles.ring, busy && { width: face.size + 8, height: face.size + 8, borderRadius: face.radius + 4, borderWidth: 2 }, { borderColor: ring }]} pointerEvents="none">
       {children}
     </View>
   );
@@ -609,6 +621,7 @@ function MeTile({
   avatar,
   name,
   entry,
+  seen,
   processing,
   single,
   onOpen,
@@ -621,6 +634,7 @@ function MeTile({
   avatar: string | null;
   name: string;
   entry: ShelfEntry | null;
+  seen: boolean;
   processing: boolean;
   onOpen: () => void;
   onAdd: () => void;
@@ -643,7 +657,7 @@ function MeTile({
       onPress={failed ? () => pending?.retry?.() : entry ? onOpen : onAdd}
       onMenu={onMenu}
     >
-      <PillFace kind="moment">
+      <PillFace kind="moment" seen={seen}>
         {failed && !avatarsOnly
           ? <View style={[styles.retry, { backgroundColor: c.wash }]}><Icon name="RotateCcw" size={16} color={c.ink} /></View>
           : <Avatar uri={avatar} size={face.size} radius={face.radius} name={name} />}
@@ -658,7 +672,7 @@ function MeTile({
   );
 }
 
-function LiveTile({ item, single, onOpen, onMenu }: { item: LiveNowItem; single: boolean; onOpen: () => void; onMenu: () => void }) {
+function LiveTile({ item, seen, single, onOpen, onMenu }: { item: LiveNowItem; seen: boolean; single: boolean; onOpen: () => void; onMenu: () => void }) {
   const { t } = useTranslation();
   const face = useFace();
   const liveLabel = t("stages.live");
@@ -675,7 +689,7 @@ function LiveTile({ item, single, onOpen, onMenu }: { item: LiveNowItem; single:
       onPress={onOpen}
       onMenu={onMenu}
     >
-      <PillFace kind={item.kind}>
+      <PillFace kind={item.kind} seen={seen}>
         <LiveFace item={item} size={face.size} radius={face.radius} live={false} />
       </PillFace>
       <PillText kind={item.kind}
@@ -714,12 +728,12 @@ function TileIdentity({ displayName, fallback, lookup, badge }: {
   );
 }
 
-function PersonTile({ entry, single, onOpen, onMenu }: { entry: ShelfEntry; single: boolean; onOpen: () => void; onMenu: () => void }) {
+function PersonTile({ entry, seen, single, onOpen, onMenu }: { entry: ShelfEntry; seen: boolean; single: boolean; onOpen: () => void; onMenu: () => void }) {
   const name = personHandle(entry.author) || nameOf(entry.author);
   const face = useFace();
   return (
     <Pill single={single} label={name} onPress={onOpen} onMenu={onMenu}>
-      <PillFace kind="moment" seen={entry.seen} closeFriends={!!entry.closeFriends && !entry.own}>
+      <PillFace kind="moment" seen={seen} closeFriends={!!entry.closeFriends && !entry.own}>
         <Avatar uri={avatarOf(entry.author, 96)} size={face.size} radius={face.radius} name={name} />
       </PillFace>
       <PillText kind="moment" line={elapsed(entry.latestAt)} name={<TileIdentity displayName={name} fallback={name} lookup={entry.author.address} />} />
@@ -759,7 +773,6 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   ring: { width: FACE_SIZE + 7, height: FACE_SIZE + 7, borderRadius: FACE_RADIUS + 3.5, borderWidth: 1.5, padding: 2, alignItems: "center", justifyContent: "center" },
-  faceSeen: { opacity: 0.8 },
   text: { flex: 1, minWidth: 0, gap: 3 },
   lineRow: { flexDirection: "row", alignItems: "center", gap: 5, minWidth: 0 },
   tag: { flexShrink: 0, height: 15, paddingHorizontal: 5, borderRadius: 7.5, justifyContent: "center" },

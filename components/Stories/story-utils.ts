@@ -58,7 +58,9 @@ export const playable = (items: StoryItem[]) => items.filter((i) => i.status ===
 
 /** Where to start someone's moments: the first one not watched yet. */
 export function startIndex(entry: ShelfEntry): number {
-  const i = entry.items.findIndex((x) => !x.viewed);
+  // What the tile showed leads. A live, mint or replay in front is where to start.
+  if (entry.items[0]?.activity) return 0;
+  const i = entry.items.findIndex((x) => !x.activity && !x.viewed);
   return i >= 0 ? i : 0;
 }
 

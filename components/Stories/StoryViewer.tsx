@@ -75,7 +75,8 @@ import { avatarOf, momentAge, nameOf, startIndex } from "./story-utils";
 const ActivityPage = React.lazy(() => import("./ActivityPage").then(m => ({ default: m.ActivityPage })));
 const ActivityControls = React.lazy(() => import("./ActivityControls").then(m => ({ default: m.ActivityControls })));
 import type { ActivityFocus } from "./ActivityControls";
-import { hideLabel, playLabel, type ActivityPlay } from "./activity-play";
+import { markActivityViewed } from "../../libs/activity-viewed";
+import { hideLabel, playLabel, viewedKey, type ActivityPlay } from "./activity-play";
 import { colors as activityColors } from "./activity";
 import { setActivityBarHidden, setActivityItemsHidden } from "../../libs/activity-shelf-preferences";
 import StoryComments from "./StoryComments";
@@ -383,6 +384,11 @@ export default function StoryViewer({
       /* ignore */
     }
   }, [song, songUri, item?.id, item?.song]);
+
+  // Its tile in the activity bar loses its ring, for every kind and signed out too.
+  useEffect(() => {
+    if (item && loaded) markActivityViewed([viewedKey(item)]);
+  }, [item, loaded]);
 
   // Counted once it is on screen.
   const viewedRef = useRef(new Set<string>());

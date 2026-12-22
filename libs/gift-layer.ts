@@ -15,3 +15,17 @@ export const GIFT_LAYER_RETRY_MS: readonly number[] = [1200, 4000];
 export function freshGiftJobs(jobs: GiftJob[], now: number): GiftJob[] {
   return jobs.filter((job) => now - job.at <= GIFT_FRESH_MS);
 }
+
+/** A tip has a face of its own when it carries a name, and a wallet is not a name. */
+export const tipperHasName = (username: string | null | undefined): boolean =>
+  !!username && !!username.trim() && !/^0x[0-9a-f]{4}/i.test(username.trim());
+
+/**
+ * What one DHB costs in dollars, the rate a gift paid in USDC or USDT is
+ * sized at. The same figure as DHB_PRELISTING_USD and the API's own peg.
+ */
+export const GIFT_DHB_USD = 0.001;
+
+/** The size of a gift in DHB: a dollar coin buys what its dollars would. */
+export const giftSizeInDhb = (amount: number, paidInDollars: boolean): number =>
+  paidInDollars ? Math.round(amount / GIFT_DHB_USD) : amount;

@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { usePagerGestureRef } from "../../context/PagerGestureContext";
 import { useAppTheme } from "../../context/ThemeContext";
 import { selectCreateBackground, selectTodayBackground, setTodayBarHidden, stepTodayBackground, todayBackgrounds } from "../../libs/today-bar";
-import { setActivityBarHidden } from "../../libs/activity-shelf-preferences";
+import { setActivityBarHidden, useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
 import { useLaunchMotionStarted } from "../../libs/bootReveal";
 import { isLowEndDevice } from "../../libs/deviceTier";
 import { isFeedScrolling, subscribeFeedScrollStart, subscribeFeedSettled } from "../../libs/scrollActivity";
@@ -113,6 +113,7 @@ export function TodayBarPicker({ onClose, index, icon = false }: { onClose: () =
   const select = icon ? selectCreateBackground : selectTodayBackground;
   const title = icon ? t("stories.backdrop", "Background")
     : index < 0 ? t("stories.ask.prompt", "What's on today?") : t("stories.ask.appearance", "Bar background");
+  const { hidden: activityHidden } = useActivityShelfPreferences();
   const insets = useSafeAreaInsets();
   const backdrop = useSheetBackdrop(true);
   return (
@@ -144,10 +145,16 @@ export function TodayBarPicker({ onClose, index, icon = false }: { onClose: () =
             ))}
           </ScrollView>
         )}
-        <Pressable accessibilityRole="button" style={styles.hide} onPress={() => { onClose(); if (icon) setActivityBarHidden(true); else setTodayBarHidden(true); }}>
-          <Icon name="EyeOff" size={18} color={ink} />
-          <Text style={{ color: ink, fontSize: 15 }}>{icon ? t("stories.activity.hideBar", "Hide activity bar") : t("stories.ask.hide", "Hide What’s on today?")}</Text>
+        <Pressable accessibilityRole="button" style={styles.hide} onPress={() => { onClose(); setActivityBarHidden(!activityHidden); }}>
+          <Icon name={activityHidden ? "Eye" : "EyeOff"} size={18} color={ink} />
+          <Text style={{ color: ink, fontSize: 15 }}>{activityHidden ? t("stories.activity.showBar", "Show activity bar") : t("stories.activity.hideBar", "Hide activity bar")}</Text>
         </Pressable>
+        {!icon && (
+          <Pressable accessibilityRole="button" style={styles.hide} onPress={() => { onClose(); setTodayBarHidden(true); }}>
+            <Icon name="EyeOff" size={18} color={ink} />
+            <Text style={{ color: ink, fontSize: 15 }}>{t("stories.ask.hide", "Hide What’s on today?")}</Text>
+          </Pressable>
+        )}
       </View>
     </Modal>
   );

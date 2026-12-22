@@ -59,6 +59,7 @@ import { useUser, useAuthActions } from "../../context/AuthContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { APP_TOKENS_QUERY_KEY, useAppTokens, useAppTokensEnabled } from "../../hooks/useAppTokens";
 import { noteSentGift, sentGiftComing } from "../../libs/sent-gifts";
+import { giftSizeInDhb } from "../../libs/gift-layer";
 import { newAppTokenKey, tipWithAppTokens, toTokenAmount } from "../../services/app-tokens.service";
 import { limitTip, supportedTokens } from "../../config/constants";
 import {
@@ -172,7 +173,11 @@ export interface GlassTipSheetProps {
     /** Where the payment actually went: the wallet's chain and the signing account.
      *  A tip from the Tokens balance has no hash; it hands back the server's
      *  `receipt` instead, with the public message that went with it. */
-    paid?: { chainId?: number; payer?: string; receipt?: string; message?: string },
+    paid?: {
+      chainId?: number; payer?: string; receipt?: string; message?: string;
+      /** The size of the gift in DHB, when it was paid in USDC or USDT. */
+      giftAmount?: number;
+    },
   ) => void;
 }
 
@@ -739,7 +744,13 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
               const bound = txHash ? bindTipMessage(sentMessage.id, txHash).catch(() => null) : Promise.resolve(null);
               void bound.then(() => emitTipMessageSent(tokenId));
             }
-            onSuccess?.(numericAmount, txHash || undefined, { chainId, payer: account ?? undefined });
+            // A live hears of this gift from the chain; this phone has played it already.
+            if (giftTiers && txHash) noteSentGift(txHash);
+            onSuccess?.(numericAmount, txHash || undefined, {
+              chainId,
+              payer: account ?? undefined,
+              giftAmount: giftSizeInDhb(numericAmount, !!directToken),
+            });
             setAmount.complete(amount, "");
             setSelectedPreset(null);
           };

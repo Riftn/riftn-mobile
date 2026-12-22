@@ -34,6 +34,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import SmartImage from "../common/SmartImage";
+import ShopAddressFields, { addressLine, addressReady, EMPTY_ADDRESS } from "./ShopAddressFields";
 import { storageImage } from "../../libs/cdnImage";
 import ShoppingBag from "lucide-react-native/dist/esm/icons/shopping-bag";
 import { X } from "../ui/cut-icons";
@@ -154,7 +155,7 @@ function CheckoutSheetInner({
 
   const [quote, setQuote] = useState<LiveQuote | null>(null);
   const [quoteError, setQuoteError] = useState<string | null>(null);
-  const [shipping, setShipping] = useSurfaceDraft("components/LiveViewer/StreamShopOverlay.tsx:shipping", "", tokenId);
+  const [address, setAddress] = useSurfaceDraft("components/LiveViewer/StreamShopOverlay.tsx:address", EMPTY_ADDRESS, tokenId);
   const [notes, setNotes] = useSurfaceDraft("components/LiveViewer/StreamShopOverlay.tsx:notes", "", tokenId);
   // A transfer that already left the wallet for the quote on screen. While
   // this is set, Buy re-confirms that payment instead of sending another.
@@ -193,7 +194,6 @@ function CheckoutSheetInner({
     let cancelled = false;
     setQuote(null);
     setQuoteError(null);
-    setShipping.initialize("");
     setNotes.initialize("");
     // A new quote is a new purchase; any hash held for the old one is spent.
     setPaidHash(null);
@@ -209,7 +209,7 @@ function CheckoutSheetInner({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, listing?.id, variantId, setNotes, setShipping]);
+  }, [visible, listing?.id, variantId, setNotes]);
 
   if (!listing) return null;
 
@@ -222,7 +222,7 @@ function CheckoutSheetInner({
     (!quote.paymentsFrozen || !!paidHash) &&
     tokensShort === 0 &&
     !isSelf &&
-    (!needsShipping || shipping.trim().length > 0) &&
+    (!needsShipping || addressReady(address)) &&
     !buy.isPending;
 
   const handleBuy = async () => {
@@ -230,7 +230,8 @@ function CheckoutSheetInner({
     try {
       await buy.mutateAsync({
         quote,
-        shippingAddress: shipping.trim() || undefined,
+        shippingAddress: needsShipping ? addressLine(address) : undefined,
+        recipient: needsShipping ? address : undefined,
         notes: notes.trim() || undefined,
         paidTxHash: paidHash ?? undefined,
       });
@@ -335,18 +336,7 @@ function CheckoutSheetInner({
             {!isSelf && quote && !quote.paymentsFrozen ? (
               <>
                 {needsShipping ? (
-                  <View className="mb-3">
-                    <Text className="text-zinc-400 text-xs mb-1.5">{t("liveShop.shippingAddress")}</Text>
-                    <TextInput
-                      value={shipping}
-                      onChangeText={setShipping}
-                      placeholder={t("liveShop.addressPlaceholder")}
-                      placeholderTextColor="#52525b"
-                      multiline
-                      className="bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white text-sm"
-                      style={{ minHeight: 72, textAlignVertical: "top" }}
-                    />
-                  </View>
+                  <ShopAddressFields value={address} onChange={setAddress} />
                 ) : null}
                 <View className="mb-4">
                   <Text className="text-zinc-400 text-xs mb-1.5">{t("liveShop.noteToSeller")}</Text>

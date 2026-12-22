@@ -79,6 +79,9 @@ export function activityItem(author: StoryAuthor, key: string, at: string | null
   };
 }
 
+/** The key a page is remembered by once viewed, the same one the row hides it by. */
+export const viewedKey = (item: StoryItem): string => (item.activity ? item.id.slice(ACTIVITY_ID.length) : "story:" + item.id);
+
 export const isActivityItem = (item: StoryItem | undefined): boolean => !!item?.activity;
 
 /** "Hide live", "Hide game"... the menu word follows what is on screen. */
@@ -104,16 +107,17 @@ export function playLabel(kind: ActivityKind, t: TFunction): string {
 const ORDER: ActivityKind[] = ['stream', 'stage', 'lobby', 'moment', 'replay', 'mint', 'post', 'scheduledLive', 'scheduledStage', 'event'];
 const CAP: Partial<Record<ActivityKind, number>> = { replay: 3, mint: 3 };
 
-export function groupFor(author: StoryAuthor, stories: StoryItem[], activity: StoryItem[], base?: ShelfEntry): ShelfEntry {
+/** `lead` is what the person's tile shows (an activity key, or 'moment'), so that opens first. */
+export function groupFor(author: StoryAuthor, stories: StoryItem[], activity: StoryItem[], base?: ShelfEntry, lead?: string): ShelfEntry {
   const count: Partial<Record<ActivityKind, number>> = {};
-  const kept = activity.filter(item => {
+  const leads = (item: StoryItem) => (item.activity ? item.id === ACTIVITY_ID + lead : lead === 'moment');
+  const kept = [...activity].sort((a, b) => Number(leads(b)) - Number(leads(a))).filter(item => {
     const kind = item.activity!.kind;
     count[kind] = (count[kind] ?? 0) + 1;
     return count[kind]! <= (CAP[kind] ?? 99);
   });
-  const rank = (item: StoryItem) => ORDER.indexOf(item.activity?.kind ?? 'moment');
-  const items = [...kept.filter(i => rank(i) < ORDER.indexOf('moment')), ...stories, ...kept.filter(i => rank(i) > ORDER.indexOf('moment'))]
-    .sort((a, b) => rank(a) - rank(b));
+  const rank = (item: StoryItem) => leads(item) ? -1 : ORDER.indexOf(item.activity?.kind ?? 'moment');
+  const items = [...stories, ...kept].sort((a, b) => rank(a) - rank(b));
   return {
     author,
     own: base?.own ?? false,

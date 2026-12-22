@@ -1,5 +1,6 @@
 import { noteSentGift, onSentGift, onSentGiftComing, playSentGift, sentFromHere, sentGiftComing } from "../libs/sent-gifts";
-import { freshGiftJobs, GIFT_FRESH_MS, GIFT_LAYER_READY_MS, GIFT_LAYER_RETRY_MS } from "../libs/gift-layer";
+import { freshGiftJobs, GIFT_FRESH_MS, GIFT_LAYER_READY_MS, GIFT_LAYER_RETRY_MS, giftSizeInDhb, tipperHasName } from "../libs/gift-layer";
+import { DHB_PRELISTING_USD } from "../libs/subscription-pricing";
 import { hidesTipMessage, playsGift, showsPaidTipsOnly } from "../libs/live-overlay/built-in";
 
 const overlay = (settings: Record<string, unknown>, renderIn: "app" | "video" = "app", alertsPaused = false) => ({
@@ -87,5 +88,30 @@ describe("whether a tip plays its full gift", () => {
     expect(showsPaidTipsOnly(overlay({ confirmedOnly: true }))).toBe(true);
     expect(hidesTipMessage(overlay({ showMessage: false }))).toBe(true);
     expect(hidesTipMessage(undefined)).toBe(false);
+  });
+});
+
+describe("a gift paid in USDC or USDT", () => {
+  it("is known as this phone's own by its transaction", () => {
+    const hash = `0x${"AB".repeat(32)}`;
+    noteSentGift(hash);
+    expect(sentFromHere(hash.toLowerCase())).toBe(true);
+    expect(sentFromHere(`0x${"cd".repeat(32)}`)).toBe(false);
+  });
+
+  it("plays at the size its dollars buy, at the app's own rate", () => {
+    expect(giftSizeInDhb(10, true)).toBe(Math.round(10 / DHB_PRELISTING_USD));
+    expect(giftSizeInDhb(10, true)).toBe(10_000);
+    expect(giftSizeInDhb(0.1, true)).toBe(100);
+    expect(giftSizeInDhb(5000, false)).toBe(5000);
+  });
+});
+
+describe("the face on a tip", () => {
+  it("is the sender's own, by name, and never a wallet", () => {
+    expect(tipperHasName("kai")).toBe(true);
+    expect(tipperHasName("  ")).toBe(false);
+    expect(tipperHasName(undefined)).toBe(false);
+    expect(tipperHasName("0x12ab…9f")).toBe(false);
   });
 });
