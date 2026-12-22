@@ -8904,6 +8904,8 @@
     "newMessage": "{{name}} heeft je een bericht gestuurd"
   },
   "audioPost": {
+    "back15": "15 seconden terug",
+    "forward15": "15 seconden vooruit",
     "playAll": "Alles afspelen",
     "playMusic": "Muziek afspelen",
     "playVideos": "Video's afspelen",

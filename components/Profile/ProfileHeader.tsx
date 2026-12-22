@@ -87,6 +87,9 @@ import { localTimeLine, useProfileLocalTime } from "../../hooks/useProfileLocalT
 
 // Minimal header buttons: no glass slab, just a 1px outline, and a 44pt box so
 // losing the padded pill does not shrink the tap target.
+// The fill sits on an inner layer: on the button itself it would take the
+// shared outlined control look.
+const ROUND_BUTTON = { height: 40, borderRadius: 20, overflow: "hidden" as const };
 const MINIMAL_OUTLINE_BUTTON = {
   height: 44,
   borderWidth: 1,
@@ -100,6 +103,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   const { t } = useTranslation();
   const { theme, themeChoice, isMinimal, colors } = useAppTheme();
   const scroller = theme === "scroller";
+  const immersive = theme === "immersive";
   const media = scroller || theme === "immersive";
   const faceRadius = profileAvatarRadius(themeChoice, PROFILE_AVATAR_SIZE);
   const [expanded, setExpanded] = React.useState(false);
@@ -375,7 +379,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
               name={displayName}
               size={PROFILE_AVATAR_SIZE}
               radius={faceRadius}
-              style={{ borderWidth: 1.5, borderColor: colourful ? "#15123a" : "#18181b", backgroundColor: "#18181b" }}
+              style={immersive ? { borderWidth: 4, borderColor: colors.background, backgroundColor: colors.background } : { borderWidth: 1.5, borderColor: colourful ? "#15123a" : "#18181b", backgroundColor: "#18181b" }}
               live={live}
               liveOrbit
               onLongPress={() => imageMenu.open("avatar")}
@@ -409,25 +413,29 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   const actions = (
     <>
           {isMinimal || media ? (
-            <View ref={actionsRef} collapsable={false} onLayout={measureIdentity} className="flex-row items-center gap-2 self-start" style={media ? { alignSelf: scroller ? "center" : "flex-start", justifyContent: scroller ? "center" : undefined, flexWrap: "wrap", maxWidth: "100%" } : { marginTop: 60, marginRight: cinematicPhone ? -4 : -8 }}>
+            <View ref={actionsRef} collapsable={false} onLayout={measureIdentity} className="flex-row items-center gap-2 self-start" style={media ? { alignSelf: scroller ? "center" : "flex-end", justifyContent: scroller ? "center" : "flex-end", flexWrap: "wrap", maxWidth: "100%" } : { marginTop: 60, marginRight: cinematicPhone ? -4 : -8 }}>
               <TouchableOpacity
                 onPress={() => navigation.navigate(ScreenNames.EditProfile)}
                 accessibilityLabel={t("settings.editProfile")}
                 activeOpacity={0.85}
                 className="px-4 flex-row items-center"
-                style={[media ? { height: 40, backgroundColor: "#252528", borderRadius: 20 } : MINIMAL_OUTLINE_BUTTON, { gap: 6 }]}
+                style={[immersive ? ROUND_BUTTON : media ? { height: 40, backgroundColor: "#252528", borderRadius: 20 } : MINIMAL_OUTLINE_BUTTON]}
               >
-                <MediaActionIcon name="pencil" size={14} color="#fff" />
-                <Text className="text-white font-semibold text-[13px]">{t("screens.editProfile")}</Text>
+                {immersive && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#fff" }]} />}
+                <View className="flex-row items-center" style={{ gap: 6 }}>
+                  <MediaActionIcon name="pencil" size={14} color={immersive ? "#0f0f0f" : "#fff"} />
+                  <Text className="font-semibold text-[13px]" style={{ color: immersive ? "#0f0f0f" : "#fff" }}>{t("screens.editProfile")}</Text>
+                </View>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => setShareDmOpen(true)}
                 accessibilityLabel={t("profileOptions.shareProfile")}
                 activeOpacity={0.85}
                 className="items-center justify-center"
-                style={[media ? { height: 40, backgroundColor: "#252528", borderRadius: 20 } : MINIMAL_OUTLINE_BUTTON, { width: 44 }]}
+                style={[immersive ? ROUND_BUTTON : media ? { height: 40, backgroundColor: "#252528", borderRadius: 20 } : MINIMAL_OUTLINE_BUTTON, { width: immersive ? 40 : 44 }]}
               >
-                <MediaActionIcon name="share-social" size={16} color="#fff" />
+                {immersive && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#27272a" }]} />}
+                <View><MediaActionIcon name="share-social" size={16} color="#fff" /></View>
               </TouchableOpacity>
             </View>
           ) : (
@@ -538,7 +546,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             <View className={media ? undefined : "mt-3"}>
               {/* Your own bio is in your own words: no translate control, as on web. */}
               <ProfileReveal enabled={scroller} open={expanded} resizeOnly>
-                <ProfileBio text={aboutText} centered={scroller} numberOfLines={scroller && !expanded ? 3 : undefined} />
+                <ProfileBio text={aboutText} centered={scroller} compact={immersive} numberOfLines={!media || expanded ? undefined : scroller ? 3 : 2} />
               </ProfileReveal>
             </View>
           )}
@@ -568,7 +576,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           ref={imageMenu.coverRef}
           collapsable={false}
           className={isMinimal || cinematicPhone ? "overflow-hidden" : "rounded-t-xl overflow-hidden"}
-            style={{ height: media ? 108 : PROFILE_COVER_HEIGHT }}
+            style={immersive ? { aspectRatio: 3 } : { height: media ? 108 : PROFILE_COVER_HEIGHT }}
         >
           <Animated.View style={[StyleSheet.absoluteFill, coverHidden]}>
           <SmartImage

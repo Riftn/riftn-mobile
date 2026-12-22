@@ -11,6 +11,7 @@ import { View, TouchableOpacity, ActivityIndicator } from "react-native";
 import SmartImage from "../common/SmartImage";
 import Icon from "../ui/Icon";
 import VoiceNotePlayer from "./VoiceNotePlayer";
+import { COMPOSER } from "./composerLayout";
 import { useTranslation } from "react-i18next";
 import { optionalSkia } from "../../libs/skia";
 import type { StudioResult } from "../Upload/PhotoStudio";
@@ -42,6 +43,8 @@ interface CommentMediaPreviewProps {
   onChange?: (media: MediaAttachment) => void;
   /** Just the tile and its X, for a row of several photos (no band, no send). */
   bare?: boolean;
+  /** Audio only: sits above the player inside the same box, who the reply is to. */
+  header?: React.ReactNode;
 }
 
 const CommentMediaPreviewComponent: React.FC<CommentMediaPreviewProps> = ({
@@ -52,6 +55,7 @@ const CommentMediaPreviewComponent: React.FC<CommentMediaPreviewProps> = ({
   hideSend = false,
   onChange,
   bare = false,
+  header,
 }) => {
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
@@ -60,7 +64,20 @@ const CommentMediaPreviewComponent: React.FC<CommentMediaPreviewProps> = ({
 
   if (media.type === "audio" || media.type === "audiofile") {
     return (
-      <View className="flex-row items-center px-4 py-2 bg-theme-neutrals-800/80">
+      // The same box the recording sat in, so stopping a take only swaps its row.
+      <View
+        style={{
+          margin: COMPOSER.gutter,
+          paddingLeft: 5,
+          paddingRight: 5,
+          borderRadius: 12,
+          borderWidth: 1,
+          borderColor: "rgba(255,255,255,0.08)",
+          backgroundColor: "rgba(255,255,255,0.08)",
+        }}
+      >
+        {header ? <View style={{ paddingTop: 10, paddingHorizontal: 7 }}>{header}</View> : null}
+        <View className="flex-row items-center" style={{ minHeight: 44 }}>
         <TouchableOpacity
           onPress={handleRemove}
           activeOpacity={0.7}
@@ -91,6 +108,7 @@ const CommentMediaPreviewComponent: React.FC<CommentMediaPreviewProps> = ({
         >
           <Icon name="Send" size={16} color="#000" />
         </TouchableOpacity>
+        </View>
       </View>
     );
   }

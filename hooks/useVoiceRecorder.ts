@@ -11,7 +11,7 @@ export interface VoiceNoteResult { uri: string; durationMs: number; mimeType: st
 export interface UseVoiceRecorderOpts {
   onRecordingComplete: (result: VoiceNoteResult) => void;
   onCancel: () => void;
-  /** Longest take before it stops itself. Voice notes keep the 29 second cap. */
+  /** Longest take before it stops itself. Message voice notes keep the 29 second cap; comments pass their badge's. */
   maxDurationMs?: number;
 }
 export interface VoiceRecorderHandle {

@@ -8771,6 +8771,8 @@
     "newMessage": "{{name}} vous a envoyé un message"
   },
   "audioPost": {
+    "back15": "Reculer de 15 secondes",
+    "forward15": "Avancer de 15 secondes",
     "playAll": "Tout lire",
     "playMusic": "Lire la musique",
     "playVideos": "Lire les vidéos",

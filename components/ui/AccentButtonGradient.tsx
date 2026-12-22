@@ -22,6 +22,10 @@ const AccentButtonGradient: React.FC<{
   if (theme === "immersive" && !neutral) {
     return <View style={[style, { borderRadius, overflow: "hidden", backgroundColor: "#383838" }]}>{children}</View>;
   }
+  // Scroller has no glass: its quiet buttons are one flat grey.
+  if (theme === "scroller" && neutral) {
+    return <View style={[{ borderRadius, overflow: "hidden", backgroundColor: "#262628" }, style]}>{children}</View>;
+  }
   if (isMinimal && !neutral) {
     return <View style={[style, { backgroundColor: "#000", borderRadius: 0, borderWidth: 1, borderColor: MINIMAL_HAIRLINE }]}>{children}</View>;
   }

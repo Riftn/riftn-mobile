@@ -12,7 +12,7 @@ export type { VoiceNoteResult, UseVoiceRecorderOpts, VoiceRecorderHandle } from 
  * Tap the mic icon → recording starts immediately.
  * Overlay shows: pulsing red dot + timer + waveform + trash (cancel) + ✓ (stop & send).
  *
- * Max 29 s client-side to prevent server 30 s rejection.
+ * Messages stop at 29 s; comments and replies at the badge's own limit.
  */
 import React, { memo, useEffect } from "react";
 import {
@@ -33,6 +33,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import { PlayOnceToggle } from "../DM/PlayOnce";
+import { COMPOSER } from "./composerLayout";
+import { isLightTone } from "../../theme/colors";
 
 /* ─── Constants ─────────────────────────────────────────────── */
 
@@ -77,12 +79,18 @@ interface VoiceNoteRecordingOverlayProps {
   /** Offers the dashed 1 next to Send: the note plays one time. */
   playOnce?: boolean;
   onTogglePlayOnce?: () => void;
+  /** Shown after the running time, where the limit is not the short default. */
+  limitMs?: number;
+  /** Sits above the bars inside the same box: who the recording replies to. */
+  header?: React.ReactNode;
 }
 
 const OverlayComponent: React.FC<VoiceNoteRecordingOverlayProps> = ({
   recorder,
   playOnce = false,
   onTogglePlayOnce,
+  limitMs,
+  header,
 }) => {
   const { t } = useTranslation();
   const {
@@ -130,11 +138,9 @@ const OverlayComponent: React.FC<VoiceNoteRecordingOverlayProps> = ({
         containerStyle,
         {
           // The Stage Strip recording row: the same glass row as the player.
-          flexDirection: "row",
-          alignItems: "center",
-          marginHorizontal: 10,
-          marginVertical: 6,
-          height: 46,
+          // In a comment box it takes the typing box's exact place.
+          marginHorizontal: limitMs ? COMPOSER.gutter : 10,
+          marginVertical: limitMs ? COMPOSER.gutter : 6,
           paddingLeft: 12,
           paddingRight: 5,
           borderRadius: 12,
@@ -144,15 +150,18 @@ const OverlayComponent: React.FC<VoiceNoteRecordingOverlayProps> = ({
         },
       ]}
     >
+      {header ? <View style={{ paddingTop: 10, paddingRight: 7 }}>{header}</View> : null}
+      <View style={{ flexDirection: "row", alignItems: "center", height: 44 }}>
       <Animated.View
         style={pulseStyle}
         className="w-2.5 h-2.5 rounded-full bg-red-500 mr-2"
       />
       <Text
-        className="text-red-400 mr-2"
-        style={{ fontSize: 12, fontVariant: ["tabular-nums"] }}
+        className="mr-2"
+        style={{ fontSize: 12, fontVariant: ["tabular-nums"], color: isLightTone() ? "#B42318" : "#F87171" }}
       >
         {fmtTime(elapsedMs)}
+        {limitMs ? <Text style={{ color: "#A6A9AC" }}>{` / ${fmtTime(limitMs)}`}</Text> : null}
       </Text>
 
       <RecordingWaveform bars={meterBars} />
@@ -194,6 +203,7 @@ const OverlayComponent: React.FC<VoiceNoteRecordingOverlayProps> = ({
           <Ionicons name="checkmark" size={19} color={"#000000"} />
         )}
       </TouchableOpacity>
+      </View>
     </Animated.View>
   );
 };

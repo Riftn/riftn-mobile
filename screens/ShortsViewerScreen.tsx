@@ -97,6 +97,7 @@ import { reportPostDownload } from "../services/post-stats.service";
 import { galleryIndex } from "../libs/media-presentation";
 import { cdnImageSource } from "../libs/cdnImage";
 import { isShortsPhoto, shortsPhotoMedia } from "../libs/shortsPhotos";
+import { ShortsAudioStage } from "../components/Post/ShortsAudioStage";
 import { ShortsPhotoPager } from "../components/Post/ShortsPhotoPager";
 import { useAppTheme } from "../context/ThemeContext";
 import { LIGHT_PAGE_FILL } from "../theme/colors";
@@ -216,7 +217,7 @@ import { followUser } from "../services/user.service";
 import { useKidsModeLock } from "../hooks/useKidsModeLock";
 import WarningShortSlide from "../components/Shorts/WarningShortSlide";
 import { profileFeedParams } from "../libs/profileFeedOrigin";
-import { canOpenPostVideoViewer, canRevealMatureVideo } from "../navigation/postVideoViewerParams";
+import { canOpenPostVideoViewer, canRevealMatureStill, canRevealMatureVideo } from "../navigation/postVideoViewerParams";
 import type { UnifiedFeedItem } from "../services/feed.unified.service";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -639,7 +640,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, s
   const tokenId = item.tokenId ?? item.id;
   // Profile reel: a post that is not a video or a photo (text, comic, article,
   // a paid post) is a still slide; nothing plays under it.
-  const reelStill = useMemo(() => matureRevealed ? null : reelStillOf(item), [item, matureRevealed]);
+  const reelStill = useMemo(() => matureRevealed && isReelVideo(item) ? null : reelStillOf(item), [item, matureRevealed]);
   const photoMedia = useMemo(() => (reelStill ? undefined : shortsPhotoMedia(item, true)), [item, reelStill]);
   const noVideo = !!photoMedia || !!reelStill;
   // Photo slides sit on a plain theme backdrop: white in System Light, black otherwise.
@@ -1718,6 +1719,20 @@ const OneShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, s
     }
   };
 
+  /** Play or pause a slide's song; a muted one comes on instead of pausing. */
+  const toggleSong = () => {
+    const silent = isMuted || !volume;
+    if (silent) onToggleSound();
+    if (!silent || !isPlaying) togglePlayPauseRef.current();
+  };
+  const seekSong = useCallback((seconds: number) => {
+    const total = durationRef.current;
+    if (!(total > 0)) return;
+    const to = Math.max(0, Math.min(total - 0.25, seconds));
+    try { player.currentTime = to; } catch { return; }
+    progress.setValue(to / total);
+  }, [player, progress]);
+
   /**
    * Cast, switch or toggle off a reaction on the current short.
    *
@@ -2613,6 +2628,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, s
     .runOnJS(true)
     .onStart(() => handleLongPressIn(0)), [handleLongPressIn, pagerGesture]);
 
+  /** Last touch on an audio slide's own controls, so it never also counts as a tap on the slide. */
+  const stageTouchAt = useRef(0);
   const screenGesture = useMemo(() => {
     const mediaHitSlop = { top: chromeLive ? -topChromeBand : 0 };
     const tap = Gesture.Tap()
@@ -2621,7 +2638,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, s
       .simultaneousWithExternalGesture(pagerGesture)
       .runOnJS(true)
       .onEnd((event, success) => {
-        if (success && Date.now() - pinchedAt.current > 350) handleScreenTap(event.x, event.y);
+        if (success && Date.now() - pinchedAt.current > 350 && Date.now() - stageTouchAt.current > 700) handleScreenTap(event.x, event.y);
       });
     // A hold that keeps tracking the finger, so a drag down during it can lock
     // the speed. Moving before the hold lands fails it, leaving swipes alone.
@@ -2968,15 +2985,13 @@ const OneShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, s
       {immersiveRail ? <>{heartCell}{commentCell}{shareCell}{saveCell}{tipCell}{viewsCell}</>
         : side ? <>{heartCell}{commentCell}{shareCell}{tipCell}{saveCell}{viewsCell}</>
         : <>{tipCell}{saveCell}{shareCell}{viewsCell}{commentCell}{heartCell}</>}
-      {scroller && !!photoSongUrl && isActive && (
+      {scroller && !!photoSongUrl && !photoMedia?.audioPost && isActive && (
         <Pressable accessibilityRole="button"
           accessibilityLabel={isMuted || !volume || !isPlaying ? t("audioPost.play") : t("audioPost.pause")}
           style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
           onPress={event => {
             event.stopPropagation();
-            const silent = isMuted || !volume;
-            if (silent) onToggleSound();
-            if (!silent || !isPlaying) togglePlayPauseRef.current();
+            toggleSong();
           }}>
           <PhotoBars playing={isPlaying && !isMuted && volume > 0} accent={appTheme.colors.accent} progress={progress} />
         </Pressable>
@@ -3072,7 +3087,10 @@ const OneShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, s
             onOpenPost={openPostPage}
           />
         )}
-        {photoMedia && <ShortsPhotoPager images={photoMedia.imageUrls} active={isActive} galleryKey={String(tokenId)} width={SCREEN_WIDTH} pagerGesture={pagerGesture} counterTop={topChromeBand + 4} />}
+        {photoMedia?.audioPost && <ShortsAudioStage id={String(tokenId)} cover={photoMedia.thumbnail} artist={displayName} width={SCREEN_WIDTH}
+          top={onFeedMenu ? insets.top + 96 : topChromeBand} bottom={stackBottom} stackHeight={overlayHeight} active={isActive}
+          sounding={isPlaying && !isMuted && volume > 0} progress={progress} getDuration={getClipDuration} onSeek={seekSong} onToggle={toggleSong} touchAt={stageTouchAt} pagerGesture={pagerGesture} />}
+        {photoMedia && !photoMedia.audioPost && <ShortsPhotoPager images={photoMedia.imageUrls} active={isActive} galleryKey={String(tokenId)} width={SCREEN_WIDTH} pagerGesture={pagerGesture} counterTop={topChromeBand + 4} />}
         {showLockCard && (
           <ReelLockCard
             subscribers={subLocked}
@@ -3692,6 +3710,9 @@ export function ScrollerHomeHeader({ home, hidden }: { home: HomeMode; hidden: b
   const navigation = useNavigation<any>();
   const { isLight } = useAppTheme();
   const [activityOpen, setActivityOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const LogoMenu: typeof import("../components/Profile/ScrollerProfileDrawer").default | null =
+    menuOpen ? require("../components/Profile/ScrollerProfileDrawer").default : null;
   useEffect(() => {
     if (!home.following) setActivityOpen(false);
   }, [home.following]);
@@ -3706,18 +3727,23 @@ export function ScrollerHomeHeader({ home, hidden }: { home: HomeMode; hidden: b
           <StoryShelf />
         </View>
       )}
+      {LogoMenu && <LogoMenu onClose={() => setMenuOpen(false)} />}
       <View className="dark-surface" style={railStyles.bar} pointerEvents="box-none">
         <View style={railStyles.header} pointerEvents="box-none">
           <View style={railStyles.toolbar} pointerEvents="box-none">
             <Pressable onPress={home.openMenu} onLongPress={openOptions} accessibilityRole="button"
               accessibilityLabel={t("quickActions.title")} style={railStyles.shortcut}>
-              <Icon name="Settings" size={20} color="#fff" />
+              <View style={railStyles.shade}><Icon name="Settings" size={20} color="#fff" /></View>
             </Pressable>
-            <Image source={require("../assets/web-icons/dehub-mark.png")} contentFit="contain"
-              accessibilityLabel="Riftn" style={{ width: 22, height: 22 }} pointerEvents="none" />
+            <Pressable onPress={() => setMenuOpen(true)} onLongPress={openOptions} delayLongPress={400} accessibilityRole="button"
+              accessibilityLabel={t("profileDrawer.profileMenu")} accessibilityState={{ expanded: menuOpen }} style={railStyles.shortcut}>
+              <View style={railStyles.shade}>
+                <Image source={require("../assets/web-icons/dehub-mark.png")} contentFit="contain" style={{ width: 22, height: 22 }} pointerEvents="none" />
+              </View>
+            </Pressable>
             <Pressable onLongPress={openOptions} delayLongPress={400} onPress={() => navigation.navigate(ScreenNames.Explore)}
               accessibilityRole="button" accessibilityLabel={t("nav.explore")} style={railStyles.shortcut}>
-              <Icon name="Search" size={20} color="#fff" />
+              <View style={railStyles.shade}><Icon name="Search" size={20} color="#fff" /></View>
             </Pressable>
           </View>
           <View style={railStyles.feeds} pointerEvents="box-none">
@@ -3734,6 +3760,14 @@ const railStyles = StyleSheet.create({
   header: { flex: 1, minWidth: 0 },
   toolbar: { flexDirection: "row", height: 44, alignItems: "center", justifyContent: "space-between" },
   shortcut: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  // The tabs' soft shadow, so the white icons hold on a white post. The padding
+  // leaves it room: a filter is clipped to the view it sits on.
+  shade: {
+    padding: 8,
+    ...(Platform.OS === "ios"
+      ? { shadowColor: "#000", shadowOpacity: 0.75, shadowRadius: 2.5, shadowOffset: { width: 0, height: 1 } }
+      : { filter: "drop-shadow(0px 1px 2px rgba(0,0,0,0.8))" }),
+  },
   feeds: { flexDirection: "row", height: 44, width: "100%", maxWidth: 440, alignSelf: "center", alignItems: "center" },
   row: { flex: 1, minWidth: 0, height: 44 },
   track: { alignItems: "center", justifyContent: "center", gap: 18, paddingHorizontal: 8 },
@@ -4802,7 +4836,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
     settlePaging(offset);
   }, [containerHeight, settlePaging]);
 
-  const scrollerSoundtrack = !!home && showOptionsMenu && hasPost && activeItem.postType === "feed-images" && !reelStillOf(activeItem)
+  const scrollerSoundtrack = !!home && showOptionsMenu && hasPost && !reelStillOf(activeItem)
     && !!shortsPhotoMedia(activeItem, true)?.soundtrackUrl;
 
   const postTools = () => (
@@ -4852,7 +4886,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       }
       const postId = item.tokenId ?? item.id;
       const canReveal = MATURE_CONTENT_ENABLED && !kidsMode && postId != null && postId !== "";
-      const inline = canReveal && canRevealMatureVideo(item) && isReelVideo(item)
+      const inline = canReveal && (isReelVideo(item) ? canRevealMatureVideo(item) : canRevealMatureStill(item))
         && !hiddenOverrides[String(postId)] && !isAuthorBlocked(item.minterUser?.address || item.minter || item.owner);
       if (item.contentRating === "mature" && (!inline || revealedMature !== item)) {
         return (
