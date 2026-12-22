@@ -1,6 +1,6 @@
 /**
- * CareersScreen (riftn.com/jobs): every company with open jobs, Riftn first.
- * Each row opens that company's own "Careers at" screen, as on web.
+ * CareersScreen (riftn.com/jobs): Riftn's own jobs in the large picture, then
+ * every company that is hiring. Each opens its own "Careers at" screen, as on web.
  */
 import React from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
@@ -11,30 +11,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageSection } from "../components/page/PageKit";
-import { CompanyLogo, InterviewNote, RIFTN_SLUG, Rows, VerifiedTick, careersStyles } from "../components/careers/CareersParts";
+import { KitButton } from "../components/page/PageKit";
+import { SHOW_TILE_WIDE, ShowHero, ShowHeroButton, ShowHeroText, ShowHeroTitle, ShowLine, ShowShelf, ShowTile } from "../components/page/Showroom";
+import { CompanyCover, CompanyLogo, InterviewNote, RIFTN_SLUG, VerifiedTick, careersStyles } from "../components/careers/CareersParts";
 import { RIFTN_ROLES } from "../components/careers/RiftnRoles";
-import { getCompanies, type Company } from "../services/careers.service";
+import { KeepDarkScope } from "../libs/jsx/tone";
+import { getCompanies } from "../services/careers.service";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
-
-function CompanyRowButton({ company, title, subtitle, onPress }: { company: Company | "riftn"; title: string; subtitle: string; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}, ${subtitle}`} style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}>
-      <View style={[careersStyles.row, { paddingHorizontal: 16, paddingVertical: 12 }]}>
-        <CompanyLogo company={company} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-            <Text numberOfLines={1} style={[careersStyles.title, { flexShrink: 1 }]}>{title}</Text>
-            <VerifiedTick />
-          </View>
-          <Text numberOfLines={1} style={careersStyles.muted}>{subtitle}</Text>
-        </View>
-        <Icon name="ChevronRight" size={20} color="#A1A1AA" />
-      </View>
-    </Pressable>
-  );
-}
 
 export default function CareersScreen() {
   const { t } = useTranslation();
@@ -46,31 +30,56 @@ export default function CareersScreen() {
 
   return (
     <View className="bg-theme-background" style={careersStyles.root}>
-      <ScreenHeader title={t("careers.pageTitle")} subtitle={t("careers.pageSubtitle")} icon="careers" />
-      <ScrollView contentContainerStyle={[careersStyles.content, { paddingBottom: insets.bottom + 32 }]} showsVerticalScrollIndicator={false}>
-        <PageSection flush>
-          <Rows>
-            <CompanyRowButton company="riftn" title={t("careers.title")} subtitle={roles(RIFTN_ROLES)} onPress={() => open(RIFTN_SLUG)} />
+      <ScreenHeader appearance="plain" title={t("careers.pageTitle")} icon="careers"
+        rightContent={isSuccess ? (
+          <Pressable onPress={() => navigation.navigate(ScreenNames.PostJob)} hitSlop={4} accessibilityRole="button" accessibilityLabel={t("careers.postJob")}>
+            <Icon name="Plus" size={22} color="#FFFFFF" />
+          </Pressable>
+        ) : undefined}
+      />
+      <ScrollView contentContainerStyle={{ gap: 20, paddingBottom: insets.bottom + 32 }} showsVerticalScrollIndicator={false}>
+        <ShowHero
+          label={t("careers.workAtRiftn")}
+          slides={[{
+            id: RIFTN_SLUG,
+            cover: <CompanyCover slug={RIFTN_SLUG} />,
+            content: (
+              <>
+                <CompanyLogo company="riftn" />
+                <ShowHeroTitle>{t("careers.workAtRiftn")}</ShowHeroTitle>
+                <ShowHeroText>{`${roles(RIFTN_ROLES)}. ${t("careers.interviewsOnVideo")}`}</ShowHeroText>
+                <ShowHeroButton label={t("careers.seeRoles")} onPress={() => open(RIFTN_SLUG)} />
+              </>
+            ),
+          }]}
+        />
+        {companies.length ? (
+          <ShowShelf title={t("careers.companiesHiring")}>
             {companies.map((company) => (
-              <CompanyRowButton
+              <ShowTile
                 key={company.id}
-                company={company}
-                title={t("careers.careersAt", { company: company.name })}
-                subtitle={`${company.domain} · ${roles(company.openRoles)}`}
+                wide
+                width={SHOW_TILE_WIDE}
+                label={`${company.name}, ${roles(company.openRoles)}`}
                 onPress={() => open(company.slug)}
-              />
+                art={<KeepDarkScope><CompanyCover slug={company.slug} /><View style={{ position: "absolute", left: 12, bottom: 12 }}><CompanyLogo company={company} /></View></KeepDarkScope>}
+              >
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+                  <Text numberOfLines={1} style={[careersStyles.title, { flexShrink: 1 }]}>{company.name}</Text>
+                  <VerifiedTick />
+                </View>
+                <Text numberOfLines={1} style={careersStyles.muted}>{roles(company.openRoles)}</Text>
+              </ShowTile>
             ))}
-          </Rows>
-        </PageSection>
-        <InterviewNote />
+          </ShowShelf>
+        ) : null}
         {/* Only once the server can take a job. */}
-        {isSuccess && (
-          <PageSection>
-            <Text style={careersStyles.title}>{t("careers.hiringTitle")}</Text>
-            <Text style={[careersStyles.muted, { marginTop: 4, marginBottom: 12 }]}>{t("careers.hiringBody")}</Text>
-            <KitButton label={t("careers.postJob")} onPress={() => navigation.navigate(ScreenNames.PostJob)} />
-          </PageSection>
-        )}
+        {isSuccess ? (
+          <ShowLine action={<KitButton variant="quiet" label={t("careers.postJob")} onPress={() => navigation.navigate(ScreenNames.PostJob)} />}>
+            <Text style={careersStyles.title}>{t("careers.hiringLine")}</Text>
+          </ShowLine>
+        ) : null}
+        <InterviewNote />
       </ScrollView>
     </View>
   );

@@ -4,7 +4,7 @@
  * tests, feedback and billing, and stays on once someone turns it on.
  */
 import React, { useCallback, useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -19,8 +19,11 @@ import { adStyles } from "../components/ads/AdsParts";
 import { CampaignSheet } from "../components/ads/CampaignSheet";
 import { NewCampaignSheet } from "../components/ads/NewCampaignSheet";
 import { PromoteSheet } from "../components/ads/PromoteSheet";
-import { KitButton, PageTabs } from "../components/page/PageKit";
+import { KitButton, useKitColors } from "../components/page/PageKit";
 import CustomSwitch from "../components/ui/CustomSwitch";
+import { GlowTabs } from "../components/ui/GlowTabs";
+import Icon from "../components/ui/Icon";
+import { TOKEN_SPENDING_ENABLED } from "../config/storefront";
 import { useAuthState } from "../context/AuthContext";
 import { useAdRevenue, useAdsData } from "../hooks/useAds";
 import { managerRates, useFeedAdRates } from "../hooks/useFeedAdRates";
@@ -87,34 +90,44 @@ export default function AdsScreen({ navigation, route }: AppStackScreenProps<Scr
     { id: "tests", label: t("ads.tabTests") }, { id: "feedback", label: t("ads.tabFeedback") }, { id: "billing", label: t("ads.tabs.billing") },
   ];
 
+  const { scroller } = useKitColors();
+  const modeSwitch = (
+    <>
+      <Text style={adStyles.label}>{t("ads.advanced")}</Text>
+      <CustomSwitch value={advanced} onValueChange={(on) => setMode(on ? "advanced" : "easy")} accessibilityLabel={t("ads.advanced")} />
+    </>
+  );
+
   return (
     <View style={styles.root}>
       <ScreenHeader
+        appearance="plain"
         title={t("nav.ads")}
         icon="ads"
         rightContent={
           <View style={adStyles.inline}>
-            <Text style={adStyles.label}>{t("ads.advanced")}</Text>
-            <CustomSwitch value={advanced} onValueChange={(on) => setMode(on ? "advanced" : "easy")} accessibilityLabel={t("ads.advanced")} />
+            {scroller ? null : modeSwitch}
+            {advanced || TOKEN_SPENDING_ENABLED ? (
+              <Pressable hitSlop={8} accessibilityRole="button" accessibilityLabel={advanced ? t("ads.newCampaign") : t("ads.promotePost")} onPress={() => (advanced ? setCreating(true) : setPromoting(true))}>
+                <Icon name="Plus" size={22} color="#FFFFFF" />
+              </Pressable>
+            ) : null}
           </View>
         }
       />
       <ScrollView
-        contentContainerStyle={{ paddingTop: 6, paddingBottom: insets.bottom + 28 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 28 }}
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor={theme.colors.accent} />}
       >
-        {advanced ? <PageTabs value={tab} onChange={setTab} tabs={tabs} /> : null}
+        {advanced ? <View style={styles.tabs}><GlowTabs value={tab} onChange={setTab} tabs={tabs} /></View> : null}
+        {/* Scroller keeps its title in the middle, so the switch moves down here. */}
+        {scroller ? <View style={[adStyles.between, styles.mode]}>{modeSwitch}</View> : null}
         {unpriced ? <Text style={[adStyles.muted, styles.inset]}>{t("ads.priceUnavailable")}</Text> : null}
         {!advanced ? <AdsEasyView data={data} onOpen={open} onPromote={() => setPromoting(true)} />
           : tab === "feedback" ? <AdDashboard campaign={feedbackFor} select={setFeedbackFor} />
             : tab === "billing" ? <AdsBilling />
-              : (
-                <>
-                  {data.campaigns.length && tab !== "tests" ? <View style={styles.inset}><KitButton label={t("ads.newCampaign")} onPress={() => setCreating(true)} /></View> : null}
-                  <AdsAdvanced level={tab} data={data} onOpen={open} onNew={() => setCreating(true)} />
-                </>
-              )}
+              : <AdsAdvanced level={tab} data={data} onOpen={open} onNew={() => setCreating(true)} />}
         {!advanced || tab === "billing" ? (
           <View style={[styles.inset, { gap: 12 }]}>
             {revenue.data ? <Text style={adStyles.muted}>{t("creatorSupport.revenue", { amount: revenue.data.toFixed(4) })}</Text> : null}
@@ -134,5 +147,7 @@ export default function AdsScreen({ navigation, route }: AppStackScreenProps<Scr
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
-  inset: { paddingHorizontal: 12, paddingVertical: 6 },
+  inset: { paddingHorizontal: 16, paddingVertical: 12 },
+  mode: { paddingHorizontal: 16, paddingBottom: 12 },
+  tabs: { paddingHorizontal: 16, paddingBottom: 6 },
 });

@@ -12,14 +12,19 @@ import { formatCount } from "../../libs/format-count";
 import { saveReport } from "../../libs/saveReport";
 import { toastError, toastSuccess } from "../../libs/toast";
 import PageContentSkeleton from "../common/PageContentSkeleton";
-import { KitButton, PageEmpty, PageSection, useKitColors } from "../page/PageKit";
+import { KitButton, PageSection, useKitColors } from "../page/PageKit";
+import { ShowEmpty, ShowHeroButton } from "../page/Showroom";
+import { ChipRow, MarketChip } from "../NftMarket/MarketChips";
+import { PagePanel } from "../page/TileCard";
 import { AbTestCard } from "./AbTestCard";
-import { AdChoice, AdMoney, AdPicture, AdsFailed, adStyles, usd } from "./AdsParts";
+import { AdMoney, AdPicture, AdsFailed, adStyles, usd } from "./AdsParts";
 import { AdTrend } from "./AdTrend";
 
 export type AdsLevel = "campaigns" | "sets" | "ads" | "tests";
 type Metric = "spend" | "views" | "clicks";
 type Range = "7" | "30" | "all";
+
+const RANGES = [{ id: "7", label: "ads.range7" }, { id: "30", label: "ads.range30" }, { id: "all", label: "ads.rangeAll" }] as const;
 
 const metricOf: Record<Metric, (row: AdDailyStat) => number> = {
   spend: (row) => Number(row.spend_usd), views: (row) => row.impressions, clicks: (row) => row.clicks,
@@ -62,7 +67,7 @@ export function AdsAdvanced({ level, data, onOpen, onNew }: { level: AdsLevel; d
   if (data.isLoading) return <PageContentSkeleton style={{ marginTop: 30 }} />;
   if (data.failed) return <AdsFailed retry={data.retry} />;
   if (!campaigns.length) {
-    return <PageSection><PageEmpty icon="ads" title={t("ads.noCampaigns")} action={<KitButton label={t("ads.newCampaign")} onPress={onNew} />} /></PageSection>;
+    return <ShowEmpty object="megaphone" title={t("ads.noCampaigns")} action={<ShowHeroButton label={t("ads.newCampaign")} onPress={onNew} />} />;
   }
 
   if (level === "tests") {
@@ -71,7 +76,7 @@ export function AdsAdvanced({ level, data, onOpen, onNew }: { level: AdsLevel; d
       return pair ? [{ campaign, pair }] : [];
     });
     if (!abReady || !tests.length) {
-      return <PageSection><PageEmpty icon="ads" title={t("ads.noTests")} body={abReady ? t("ads.noTestsBody") : t("ads.testsSoon")} /></PageSection>;
+      return <ShowEmpty small object="star" title={t("ads.noTests")} body={abReady ? t("ads.noTestsBody") : t("ads.testsSoon")} />;
     }
     return (
       <>
@@ -80,7 +85,7 @@ export function AdsAdvanced({ level, data, onOpen, onNew }: { level: AdsLevel; d
           const views = (id: string) => perDay(rows.filter((row) => row.creative_id === id), 7, metricOf.views);
           const first = views(pair[0].id);
           return (
-            <PageSection key={campaign.id}>
+            <PagePanel key={campaign.id}>
               <AbTestCard showName campaign={campaign} creatives={pair} stats={rows} />
               {abState(campaign, pair).step !== "off" ? (
                 <View style={{ marginTop: 16, gap: 6 }}>
@@ -88,7 +93,7 @@ export function AdsAdvanced({ level, data, onOpen, onNew }: { level: AdsLevel; d
                   <Text style={adStyles.muted}>{t("ads.trendKey")}</Text>
                 </View>
               ) : null}
-            </PageSection>
+            </PagePanel>
           );
         })}
       </>
@@ -118,9 +123,9 @@ export function AdsAdvanced({ level, data, onOpen, onNew }: { level: AdsLevel; d
   const numbers = (sum: AdTotals) => [
     cell(names.spend, <AdMoney value={sum.spend} />), cell(names.views, formatCount(sum.views)), cell(t("ads.ctr"), ctrText(sum)),
   ];
-  const line = (key: string, id: string, title: string, note: string, cells: React.ReactNode, picture?: React.ReactNode) => (
+  const line = (key: string, id: string, title: string, note: string, cells: React.ReactNode, picture: React.ReactNode, first: boolean) => (
     <Pressable key={key} accessibilityRole="button" accessibilityLabel={title} onPress={() => onOpen(id)}>
-      <View style={[styles.line, { borderTopColor: c.hairline }]}>
+      <View style={[styles.line, { borderTopColor: c.hairline }, first && { borderTopWidth: 0 }]}>
         <View style={adStyles.row}>
           {picture}
           <View style={adStyles.half}>
@@ -135,30 +140,35 @@ export function AdsAdvanced({ level, data, onOpen, onNew }: { level: AdsLevel; d
 
   return (
     <>
-      <View style={[adStyles.between, styles.inset, { flexWrap: "wrap" }]}>
-        <AdChoice<Range> segment label={t("ads.period")} value={range} onChange={setRange}
-          options={[{ id: "7", label: t("ads.range7") }, { id: "30", label: t("ads.range30") }, { id: "all", label: t("ads.rangeAll") }]} />
-        <AdChoice segment label={t("ads.showIn")} value={payWith} onChange={setPayWith}
-          options={[{ id: "tokens", label: t("ads.tokensWord") }, { id: "usd", label: "$" }]} />
+      <View style={styles.controls}>
+        <ChipRow label={t("ads.period")}>
+          {RANGES.map(({ id, label }) => <MarketChip key={id} label={t(label)} on={range === id} onPress={() => setRange(id)} />)}
+          <View style={[styles.divider, { backgroundColor: c.hairline }]} />
+          <MarketChip label={t("ads.tokensWord")} on={payWith === "tokens"} onPress={() => setPayWith("tokens")} />
+          <MarketChip label="$" on={payWith === "usd"} onPress={() => setPayWith("usd")} />
+        </ChipRow>
       </View>
-      <View style={[adStyles.pair, styles.inset, { gap: 8 }]}>
-        {(["spend", "views", "clicks"] as const).map((id) => (
-          <Pressable key={id} style={adStyles.half} accessibilityRole="button" accessibilityState={{ selected: metric === id }} onPress={() => setMetric(id)}>
-            <View style={[styles.tile, { borderRadius: c.isMinimal ? 0 : 12, borderColor: metric === id ? "#FFFFFF" : c.hairline }]}>
-              <Text style={styles.small}>{names[id]}</Text>
-              {id === "spend" ? <AdMoney value={totals.spend} size={17} bold /> : <Text style={styles.big}>{formatCount(totals[id])}</Text>}
-            </View>
-          </Pressable>
-        ))}
-      </View>
-      <PageSection>
-        <AdTrend days={points.map((point) => point.day)} values={points.map((point) => point.value)} format={metric === "spend" ? money : formatCount} />
-      </PageSection>
-      <PageSection flush>
-        {level === "ads" ? creatives.map((creative) => line(
+      <PagePanel flush>
+        <View style={{ flexDirection: "row" }}>
+          {(["spend", "views", "clicks"] as const).map((id, index) => (
+            <Pressable key={id} style={adStyles.half} accessibilityRole="button" accessibilityState={{ selected: metric === id }} onPress={() => setMetric(id)}>
+              <View style={[styles.tile, index > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: c.hairline }]}>
+                {metric === id ? <View style={styles.picked} /> : null}
+                <Text style={styles.small}>{names[id]}</Text>
+                {id === "spend" ? <AdMoney value={totals.spend} size={18} bold /> : <Text style={styles.big}>{formatCount(totals[id])}</Text>}
+              </View>
+            </Pressable>
+          ))}
+        </View>
+      </PagePanel>
+      <PagePanel>
+        <AdTrend fill days={points.map((point) => point.day)} values={points.map((point) => point.value)} format={metric === "spend" ? money : formatCount} />
+      </PagePanel>
+      <PagePanel flush>
+        {level === "ads" ? creatives.map((creative, index) => line(
           creative.id, creative.campaign_id, creative.headline, campaigns.find((row) => row.id === creative.campaign_id)?.name ?? "",
-          numbers(adTotals(shown.filter((row) => row.creative_id === creative.id))), <AdPicture creative={creative} />,
-        )) : campaigns.map((campaign) => {
+          numbers(adTotals(shown.filter((row) => row.creative_id === creative.id))), <AdPicture creative={creative} />, index === 0,
+        )) : campaigns.map((campaign, index) => {
           const note = `${t(`ads.statuses.${campaign.status}`)}${campaign.ab_test ? ` · ${t("ads.abTest")}` : ""}`;
           return line(campaign.id, campaign.id, campaign.name, note, level === "campaigns"
             ? numbers(adTotals(shown.filter((row) => row.campaign_id === campaign.id)))
@@ -166,9 +176,9 @@ export function AdsAdvanced({ level, data, onOpen, onNew }: { level: AdsLevel; d
               cell(t("ads.whoSees"), whoSees(t, campaign.targeting)),
               cell(t("ads.dailyCap"), <View><AdMoney value={campaign.daily_budget_usd} /><Text style={styles.small}>{t("ads.perPerson", { amount: campaign.frequency_cap })}</Text></View>),
               cell(t("ads.schedule"), `${adDate(campaign.start_at)}${campaign.end_at ? ` - ${adDate(campaign.end_at)}` : ""}`),
-            ]);
+            ], <AdPicture creative={creatives.find((creative) => creative.campaign_id === campaign.id)} />, index === 0);
         })}
-      </PageSection>
+      </PagePanel>
       <View style={styles.inset}>
         <KitButton variant="quiet" label={t("ads.downloadReport")} disabled={saving || !shown.length} onPress={() => void download()} />
       </View>
@@ -177,10 +187,13 @@ export function AdsAdvanced({ level, data, onOpen, onNew }: { level: AdsLevel; d
 }
 
 const styles = StyleSheet.create({
-  inset: { paddingHorizontal: 12, paddingVertical: 6 },
-  tile: { borderWidth: 1, paddingHorizontal: 10, paddingVertical: 10, gap: 4 },
+  inset: { paddingHorizontal: 16 },
+  controls: { paddingHorizontal: 16, paddingBottom: 12 },
+  divider: { width: 1, height: 20 },
+  picked: { position: "absolute", top: 0, left: 0, right: 0, height: 2, backgroundColor: "#FFFFFF" },
+  tile: { paddingHorizontal: 14, paddingVertical: 12, gap: 4 },
   small: { color: "#D4D4D8", fontSize: 12, lineHeight: 16 },
   value: { color: "#FFFFFF", fontSize: 13, lineHeight: 18, fontWeight: "500" },
-  big: { color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
-  line: { paddingHorizontal: 12, paddingVertical: 12, gap: 10, borderTopWidth: 1 },
+  big: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
+  line: { paddingHorizontal: 14, paddingVertical: 12, gap: 10, borderTopWidth: 1 },
 });

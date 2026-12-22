@@ -25,10 +25,10 @@ export function AdMoney({ value, size = 13, bold }: { value: number | null | und
   return <TokenAmount amount={formatCount(Math.round(Number(value ?? 0) * TOKENS_PER_USD))} size={size} style={style} />;
 }
 
-export function AdPicture({ creative, wide }: { creative?: Pick<AdCreative, "kind" | "media_url" | "thumbnail_url"> | null; wide?: boolean }) {
+export function AdPicture({ creative, wide, fill }: { creative?: Pick<AdCreative, "kind" | "media_url" | "thumbnail_url"> | null; wide?: boolean; fill?: boolean }) {
   const c = useKitColors();
   const uri = creative?.kind === "video" ? creative.thumbnail_url : creative?.media_url;
-  const frame: ViewStyle = { borderRadius: c.isMinimal ? 0 : 10, overflow: "hidden", backgroundColor: c.chipBg, alignItems: "center", justifyContent: "center", ...(wide ? { width: "100%", aspectRatio: 1.6 } : { width: 48, height: 48 }) };
+  const frame: ViewStyle = { borderRadius: c.isMinimal || fill || (wide && !c.scroller) ? 0 : 8, overflow: "hidden", backgroundColor: c.chipBg, alignItems: "center", justifyContent: "center", ...(fill ? StyleSheet.absoluteFillObject : wide ? { width: "100%", aspectRatio: 1.4 } : { width: 48, height: 48 }) };
   return (
     <View style={frame}>
       {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="disk" />

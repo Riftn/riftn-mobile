@@ -61,8 +61,9 @@ export interface ScreenHeaderProps {
   plainBack?: boolean;
   /** Page identity artwork key (theme/icons.ts), drawn in the theme's own style. */
   icon?: string;
-  /** Web's title island, flat conversation chrome, or controls over media. */
-  appearance?: 'island' | 'flat' | 'controls' | 'centered';
+  /** Web's title island, the same row with no box (Stores, Ads, Careers), flat
+   *  conversation chrome, or controls over media. */
+  appearance?: 'island' | 'plain' | 'flat' | 'controls' | 'centered';
   /** Page navigation stays inside the same island as its title. */
   tabs?: React.ReactNode;
   /** Search and filters. On the pill they wait behind a search button and
@@ -258,9 +259,10 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
     );
   }
 
-  if (appearance === 'island') {
+  if (appearance === 'island' || appearance === 'plain') {
     return (
       <PillHeader
+        plain={appearance === 'plain'}
         title={title}
         subtitle={subtitle}
         showBack={!!showBack}

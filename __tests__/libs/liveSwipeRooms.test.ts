@@ -2,7 +2,7 @@ jest.mock("../../libs/live-ingest", () => ({ hlsUrlFor: (r: any) => r.playbackId
 jest.mock("../../libs/misc", () => ({}));
 
 import type { LiveStreamEntity } from "../../services/live.service";
-import { liveSwipeDirection, swipeRooms } from "../../libs/live-swipe-rooms";
+import { liveSwipeDirection, liveSwipeNeighbour, swipeRooms } from "../../libs/live-swipe-rooms";
 
 const row = (id: number, extra = {}) => ({
   _id: String(id).padStart(24, "0"), status: "LIVE", playbackId: "public",
@@ -43,12 +43,24 @@ it("hands the next room its own picture so the swipe lands on a frame, not black
   ]);
 });
 
-it("skips saved replays between broadcasts and leaves a lone live without a neighbour", () => {
+it("carries on from the last live into the replays, newest first, and skips recordings that cannot play", () => {
   const first = row(1, { startedAt: "2026-12-18T18:00:00Z" });
-  const replay = row(2, { status: "ENDED", recording: { status: "ready", url: "https://cdn.example/r.mp4" } });
+  const replay = row(2, { status: "ENDED", startedAt: "2026-12-17T17:00:00Z", recording: { status: "ready", url: "https://cdn.example/r.mp4" } });
   const second = row(3, { startedAt: "2026-12-18T17:00:00Z" });
+  const older = row(4, { status: "ENDED", startedAt: "2026-12-01T17:00:00Z", recording: { status: "ready", url: "https://cdn.example/o.mp4" } });
+  const locked = row(5, { status: "ENDED", isLocked: true, recording: { status: "ready", url: "https://cdn.example/l.mp4" } });
+  const pending = row(6, { status: "ENDED", recording: { status: "pending" } });
   const ids = (rows: LiveStreamEntity[]) => swipeRooms(rows, () => false).map(room => room.streamId);
-  expect(ids([first, replay, second])).toEqual([first._id, second._id]);
-  expect(ids([replay, first])).toEqual([first._id]);
-  expect(ids([replay])).toEqual([]);
+  expect(ids([older, first, replay, locked, second, pending])).toEqual([first._id, second._id, replay._id, older._id]);
+  expect(swipeRooms([replay, first], () => false).map(room => room.isLive)).toEqual([true, false]);
+  expect(ids([replay])).toEqual([replay._id]);
+});
+
+it("stops at either end, and starts at the top from a room that is not on the list", () => {
+  expect(liveSwipeNeighbour(3, 1, 1)).toBe(2);
+  expect(liveSwipeNeighbour(3, 1, -1)).toBe(0);
+  expect(liveSwipeNeighbour(3, 2, 1)).toBeNull();
+  expect(liveSwipeNeighbour(3, 0, -1)).toBeNull();
+  expect(liveSwipeNeighbour(3, -1, 1)).toBe(0);
+  expect(liveSwipeNeighbour(3, -1, -1)).toBeNull();
 });
