@@ -4013,7 +4013,21 @@
     "christmasDecorDesc": "6 Ocak'a kadar bayram simgeleri ve ışıklar",
     "activityPrivacy": "İşlemleri Etkinlik'ten gizle",
     "activityPrivacyHelp": "Geçmiş ve gelecek işlemleri herkese açık Etkinlik akışından gizle. Zincir üstü kayıtlar herkese açık kalır.",
-    "phoneEmailDesc": "Telefonunla ya da e-postanla giriş yapabilmek için bir e-posta ekle."
+    "phoneEmailDesc": "Telefonunla ya da e-postanla giriş yapabilmek için bir e-posta ekle.",
+    "signInWays": {
+      "title": "Giriş yolları",
+      "phone": "Telefon",
+      "phoneDesc": "SMS ile 6 haneli kod",
+      "telegramDesc": "Tek dokunuşla giriş yap",
+      "emailFirst": "Bunu açmak için bir e-posta ekle ve onunla giriş yap",
+      "add": "Ekle",
+      "link": "Bağla",
+      "active": "Etkin",
+      "hint": "Birden fazlasını bağla, SMS gelmese bile her zaman geri girebilirsin.",
+      "phoneAdded": "Artık bu numarayla giriş yapabilirsin",
+      "telegramAdded": "Artık Telegram ile giriş yapabilirsin",
+      "telegramRemoved": "Artık Telegram ile giriş yapılamaz"
+    }
   },
   "common": {
     "all": "Tümü",
@@ -6430,6 +6444,9 @@
     "signInToSee": "Hesabınızdaki akışları görmek için oturum açın."
   },
   "loginModal": {
+    "noText": "SMS gelmedi mi? Başka yoldan gir",
+    "codeByEmail": "Kodu e-postama gönder",
+    "codeByEmailSent": "Bu numaraya bağlı bir e-posta varsa kod yolda. Spam klasörüne de bak.",
     "passkeyLinked": "Geçiş anahtarı kaydedildi. Sonraki girişte biyometriyi kullanın.",
     "passkeySkipped": "Geçiş anahtarı kaydedilmedi. Telefonla girişe devam ediliyor.",
     "phoneCheckFailed": "Kod gönderilemedi. Tekrar deneyin veya başka bir giriş yöntemi kullanın.",
@@ -11190,6 +11207,12 @@
     "editFailed": "Düzenleme kaydedilmedi. Tekrar dene.",
     "messagingUnavailable": "Mesajlaşma mevcut değil",
     "addCaption": "Açıklama ekle…",
+    "playOnce": {
+      "on": "Bir kez oynat: açık",
+      "button": "Bir kez oynat",
+      "voice": "Sesli not",
+      "videoNote": "Video not"
+    },
     "opened": {
       "camera": "Kamera",
       "gallery": "Galeri",
@@ -11198,6 +11221,8 @@
       "videoA11y": "Video, {{time}} açıldı",
       "seenAt": "Görüldü {{time}}",
       "replyCamera": "Kamerayla yanıtla",
+      "quoteVoice": "Sesli not · Açıldı",
+      "quoteVideoNote": "Video not · Açıldı",
       "quotePhoto": "Fotoğraf · Açıldı",
       "quoteVideo": "Video · Açıldı"
     },

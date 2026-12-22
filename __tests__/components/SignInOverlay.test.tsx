@@ -28,6 +28,8 @@ jest.mock('../../components/auth/UsernameRequiredForm', () => ({ UsernameRequire
 jest.mock('../../components/auth/AuthControls', () => ({ AuthButton: 'Button', AuthErrorNotice: 'Error', AuthTextButton: 'TextButton', authColors: {}, authText: {} }));
 jest.mock('../../components/auth/SocialLoginIcons', () => 'SocialLogin');
 jest.mock('../../components/auth/EmailCodeEntry', () => 'EmailCode');
+jest.mock('../../components/auth/PhoneBackups', () => 'PhoneBackups');
+jest.mock('../../services/auth/loginMethods.service', () => ({ loginMethodsEnabled: async () => false }));
 jest.mock('../../components/auth/SignInSavedProfiles', () => 'SavedProfiles');
 jest.mock('../../components/auth/TwoFactorCodeBoxes', () => 'AuthenticatorCode');
 jest.mock('../../components/auth/LoginShortsStack', () => 'LoginShortsStack');

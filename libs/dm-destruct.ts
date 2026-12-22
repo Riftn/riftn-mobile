@@ -50,7 +50,42 @@ export interface DmDestruct {
    */
   marker?: boolean;
   /** What the wiped attachment was, for the Opened marker's icon. */
-  kind?: 'image' | 'video';
+  kind?: SeenOnceKind;
+}
+
+/** A photo, a video, a voice note or a round video note. */
+export type SeenOnceKind = 'image' | 'video' | 'voice' | 'note';
+
+/** What a view-once message holds or held. */
+export function seenOnceKind(message: {
+  msgType?: string;
+  destruct?: DmDestruct | null;
+  encMedia?: { kind: string; opts?: { round?: boolean } | null } | null;
+  mediaUrls?: readonly { type?: string; mimeType?: string }[];
+  mediaOptions?: { round?: boolean } | null;
+}): SeenOnceKind {
+  if (message.destruct?.kind) return message.destruct.kind;
+  const media = message.mediaUrls?.[0];
+  const is = (kind: string) => message.encMedia?.kind === kind || media?.type === kind || !!media?.mimeType?.startsWith(`${kind}/`);
+  if (message.msgType === 'voice' || is('audio')) return 'voice';
+  if (is('video')) return message.mediaOptions?.round || message.encMedia?.opts?.round ? 'note' : 'video';
+  return 'image';
+}
+
+/** "Voice note · Opened" once it was seen or played, "Voice note" before that. */
+export function seenOnceLabel(kind: SeenOnceKind, opened: boolean): string {
+  switch (kind) {
+    case 'voice': return opened ? tx('dm.opened.quoteVoice', 'Voice note · Opened') : tx('dm.playOnce.voice', 'Voice note');
+    case 'note': return opened ? tx('dm.opened.quoteVideoNote', 'Video note · Opened') : tx('dm.playOnce.videoNote', 'Video note');
+    case 'video': return opened ? tx('dm.opened.quoteVideo', 'Video · Opened') : tx('dm.video', 'Video');
+    default: return opened ? tx('dm.opened.quotePhoto', 'Photo · Opened') : tx('dm.photo', 'Photo');
+  }
+}
+
+/** A voice or video note that plays one time: never forwarded or saved. */
+export function isPlayOnceNote(message: Parameters<typeof seenOnceKind>[0]): boolean {
+  const kind = message.destruct?.mode === 'view' ? seenOnceKind(message) : null;
+  return kind === 'voice' || kind === 'note';
 }
 
 /** A view-once or on-open photo/video: the kind that is gone once seen. */

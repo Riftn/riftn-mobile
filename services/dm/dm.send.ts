@@ -25,7 +25,7 @@ import { encodeMediaDescriptor, MAX_ENVELOPE_CHARS, photoMediaKey, type MediaDes
 import { isEncryptedContent } from "../../libs/dm-e2ee/crypto";
 import { prepareMediaDescriptor } from "../../libs/dm-e2ee/media-send";
 import type { DmVideoOptions } from "../../libs/dm-video-options";
-import { destructFromChoice, isPrivatePhoto, isSeenOnce, type DmDestructChoice } from "../../libs/dm-destruct";
+import { destructFromChoice, isPrivatePhoto, isSeenOnce, seenOnceKind, type DmDestructChoice } from "../../libs/dm-destruct";
 import { deleteQuietly, encryptFileToCache, encryptedMediaUrl, openEncryptedMedia, rememberLocalPlaintext } from "../../libs/dm-e2ee/media-files";
 import { peerAddressForConversation } from "../../libs/dm-e2ee/peer";
 import { confirmDmSend, isUnconfirmedSend, type DmSendPayload, type DmSendTransport } from "../../libs/dm-send-confirmation";
@@ -1153,8 +1153,7 @@ class DmSendQueue {
             ? {
                 destruct: {
                   mode: params.replyTo.destruct.mode,
-                  kind: params.replyTo.destruct.kind
-                    ?? (params.replyTo.encMedia?.kind === "video" || params.replyTo.mediaUrls?.[0]?.type === "video" ? "video" : "image"),
+                  kind: seenOnceKind(params.replyTo),
                   openedAt: params.replyTo.destruct.openedAt,
                   marker: params.replyTo.destruct.marker,
                 },
