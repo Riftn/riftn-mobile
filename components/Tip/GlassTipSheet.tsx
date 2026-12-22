@@ -93,7 +93,7 @@ import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import { useOpenedOnce } from "../ui/WhenOpened";
-import { storefrontSheet, tokenSheet } from "../common/StorefrontGate";
+import { tokenSheet } from "../common/StorefrontGate";
 import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD } from "../../config/storefront";
 import RiftTipCreditSheet from "./RiftTipCreditSheet";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
@@ -324,10 +324,9 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   // straight to the creator through the tip contract. The typed amount is
   // then in that token.
   // In-app DHB: while the token contract is paused, tips come out of the
-  // Riftn balance instead of the wallet. Unlock payments (TV, locked DMs)
-  // still need a chain receipt, so they stay on chain.
+  // Riftn balance instead of the wallet, a tip asked for on a TV included.
   const appTokensOn = useAppTokensEnabled();
-  const useApp = appTokensOn && !isSolanaTip && !isLocked;
+  const useApp = appTokensOn && !isSolanaTip;
   const appQuery = useAppTokens(useApp && visible);
   const appAccount = appQuery.data;
   const appBalance = useApp && appAccount ? Math.floor(Number(appAccount.balance) * 100) / 100 : null;
@@ -1520,10 +1519,8 @@ const styles = StyleSheet.create({
 
 const tipGate = (p: GlassTipSheetProps) => ({ visible: p.visible, onClose: p.onClose, path: p.tokenId != null ? `/app/post/${p.tokenId}` : "/app" });
 // Tips are paid from the Tokens balance, so they open wherever Tokens can be
-// spent (on iOS once Tokens are sold through Apple). Locked-amount tips pay on
-// chain and stay off the App Store build.
+// spent (on iOS once Tokens are sold through Apple).
 const StandardTipSheet = tokenSheet(memo(GlassTipSheetComponent), tipGate);
-const LockedTipSheet = storefrontSheet(memo(GlassTipSheetComponent), tipGate);
 
 export default function GlassTipSheet(props: GlassTipSheetProps) {
   // Held back until it is first opened. Post detail, Shorts and the profile
@@ -1532,7 +1529,6 @@ export default function GlassTipSheet(props: GlassTipSheetProps) {
   // and ran all its hooks on every render of the page.
   const opened = useOpenedOnce(props.visible);
   if (!opened) return null;
-  if (props.lockedAmount !== undefined) return <LockedTipSheet {...props} />;
   if (!RIFT_TIP_PURCHASES_AVAILABLE) return <StandardTipSheet {...props} />;
   return <RiftTipCreditSheet
     visible={props.visible}
