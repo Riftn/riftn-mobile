@@ -12,8 +12,9 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * Tab parity with web, in web's order:
  *   profile · appearance · notifications · privacy · content · messages ·
  *   assets · support
- * Web additionally has `skills` and `characters`; neither library exists in
- * this app, so those tabs are not rendered rather than rendered empty.
+ * Web additionally has `skills`; that library does not exist in this app, so
+ * the tab is not rendered rather than rendered empty. Characters live on the
+ * Creator page on both.
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import MultiPostPanel from "../components/Settings/MultiPostPanel";

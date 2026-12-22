@@ -43,8 +43,8 @@ export default function ViralTemplateShowcase({ onPick, compact = false, chip = 
     </Pressable>}
     {!compact && !chip && <View className="px-4">
       <Text className="text-sm text-theme-neutrals-400">{t('viralTemplates.eyebrow', { count: VIRAL_TEMPLATES.length })}</Text>
-      <Text className="mt-2 text-[30px] font-black leading-[33px] text-theme-neutrals-100">{t('viralTemplates.title')}</Text>
-      <Text className="mt-3 text-sm text-theme-neutrals-400">{t('viralTemplates.intro')}</Text>
+      <Text className="text-[18px] font-bold leading-[23px] text-theme-neutrals-100">{t('viralTemplates.title')}</Text>
+      <Text className="mt-1 text-[13px] leading-[18px] text-theme-neutrals-400">{t('viralTemplates.intro')}</Text>
     </View>}
     {!chip && <Pressable accessibilityRole="button" onPress={() => { setLibrary(true); setPreview(null); }} className={compact ? 'min-h-11 justify-center' : 'min-h-11 justify-center px-4 my-3'}>
       <Text className="text-sm font-semibold text-theme-neutrals-100 underline">{t('viralTemplates.browse', { count: VIRAL_TEMPLATES.length })}</Text>
@@ -76,7 +76,7 @@ export default function ViralTemplateShowcase({ onPick, compact = false, chip = 
           <TextInput value={query} onChangeText={setQuery} onFocus={searchField.onFocus} onBlur={searchField.onBlur} style={searchField.surface} placeholder={t('viralTemplates.search')} accessibilityLabel={t('viralTemplates.search')}
             placeholderTextColor="#a1a1aa" className="mx-4 my-2 min-h-12 rounded-xl px-4 text-white" />
           <View><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, padding: 16 }}>{categories.map(item => <Pressable key={item} accessibilityRole="button"
-            accessibilityState={{ selected: category === item }} onPress={() => setCategory(item)} className={`min-h-11 justify-center rounded-full px-4 ${category === item ? 'bg-white' : 'border border-white/20'}`}>
+            accessibilityState={{ selected: category === item }} onPress={() => setCategory(item)} className={`min-h-11 justify-center rounded-xl px-4 ${category === item ? 'bg-white' : 'border border-white/20'}`}>
             <Text style={{ color: category === item ? '#09090b' : '#d4d4d8' }}>{t(`viralTemplates.${item}`)}</Text>
           </Pressable>)}</ScrollView></View>
           <Text className="px-4 pb-3 text-sm text-white/50">{t('viralTemplates.results', { count: results.length })}</Text>
