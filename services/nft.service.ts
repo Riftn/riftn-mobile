@@ -1465,32 +1465,35 @@ export function getPostImageAllowance(tokenId: number | string) {
 export async function addPostImages(tokenId: number | string, images: ReplaceVideoFile[]): Promise<string[]> {
   const formData = new FormData();
   images.forEach(image => formData.append('images', { uri: image.uri, name: image.name || 'image.jpg', type: image.type || 'image/jpeg' } as any));
-  const response = await xhrUploadFormData<{ result: boolean; data: { imageUrls: string[] } }>({
+  // The uploader already hands back the answer's `data`.
+  const response = await xhrUploadFormData<{ imageUrls?: string[] }>({
     endpoint: `/nft/${encodeURIComponent(String(tokenId))}/images`, formData,
   });
-  if (!response.result || !Array.isArray(response.data?.imageUrls)) throw new Error(_translateCopy("copy.0b6b539f3e91", { defaultValue: "Could not add those images" }));
-  return response.data.imageUrls;
+  if (!Array.isArray(response?.imageUrls)) throw new Error(_translateCopy("copy.0b6b539f3e91", { defaultValue: "Could not add those images" }));
+  return response.imageUrls;
 }
 
 export async function replacePostImage(tokenId: number | string, index: number, image: ReplaceVideoFile): Promise<string[]> {
   const formData = new FormData();
   formData.append('image', { uri: image.uri, name: image.name || 'replacement.jpg', type: image.type || 'image/jpeg' } as any);
-  const response = await xhrUploadFormData<{ result: boolean; data: { imageUrls: string[] } }>({
+  // The uploader already hands back the answer's `data`.
+  const response = await xhrUploadFormData<{ imageUrls?: string[] }>({
     endpoint: `/nft/${encodeURIComponent(String(tokenId))}/images/${index}`, formData,
   });
-  if (!response.result || !Array.isArray(response.data?.imageUrls)) throw new Error(_translateCopy("copy.4d8a0bff64c5", { defaultValue: "Could not replace that image" }));
-  return response.data.imageUrls;
+  if (!Array.isArray(response?.imageUrls)) throw new Error(_translateCopy("copy.4d8a0bff64c5", { defaultValue: "Could not replace that image" }));
+  return response.imageUrls;
 }
 
 /** Swap the cover on a video or short. Saves immediately; returns the stored path. */
 export async function replaceVideoCover(tokenId: number | string, image: ReplaceVideoFile): Promise<string> {
   const formData = new FormData();
   formData.append('thumbnail', { uri: image.uri, name: image.name || 'cover.jpg', type: image.type || 'image/jpeg' } as any);
-  const response = await xhrUploadFormData<{ result: boolean; data?: { imageUrl: string }; error?: string }>({
+  // The uploader already hands back the answer's `data`; a refusal throws there.
+  const response = await xhrUploadFormData<{ imageUrl?: string }>({
     endpoint: `/nft/${encodeURIComponent(String(tokenId))}/thumbnail`, formData,
   });
-  if (!response.result || !response.data?.imageUrl) throw new Error(response.error || _translateCopy("copy.787bcf985c06", { defaultValue: "Could not change the cover" }));
-  return response.data.imageUrl;
+  if (!response?.imageUrl) throw new Error(_translateCopy("copy.787bcf985c06", { defaultValue: "Could not change the cover" }));
+  return response.imageUrl;
 }
 
 export interface ReplaceVideoFile {
