@@ -130,7 +130,7 @@ import { ShareLinks } from "../../navigation/linking.config";
 import { videoNeedsAccess } from "../../libs/video-access";
 import LiveWhosHereSheet from "../LiveViewer/LiveWhosHereSheet";
 import LiveRotateButton from "../LiveViewer/LiveRotateButton";
-import LiveWatchPanel, { liveChatInset, livePanelWidth, showLivePanel } from "../LiveViewer/LiveWatchPanel";
+import LiveWatchPanel, { liveChatHeight, liveChatInset, livePanelWidth, showLivePanel } from "../LiveViewer/LiveWatchPanel";
 import { useLiveAudience } from "../../hooks/useLiveAudience";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useLiveChat } from "../../hooks/useLiveChat";
@@ -2956,11 +2956,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 
   // Give the controls their measured space in the band below a screen share.
   const band = liveChatInset(pictureWidth, viewportHeight || height, roomSize, !!coverPortrait);
-  const chatHeight = !availablePanelWidth && roomSize.width > roomSize.height && roomSize.height > 0
-    ? Math.max(keysUp ? 48 : 64, Math.min(244, Math.floor(band - bottomPadding - (barHeight ?? 56) - 6)))
-    // Portrait: the chat zone is 42% of the screen tall, the same as the
-    // phone web viewer, so more lines show (owner 12-19).
-    : keysUp ? 112 : Math.round((viewportHeight || height) * 0.42);
+  const wideRoom = !availablePanelWidth && roomSize.width > roomSize.height && roomSize.height > 0;
+  const chatHeight = liveChatHeight(viewportHeight || height, keysUp,
+    wideRoom ? band - bottomPadding - (barHeight ?? 56) - 6 : null);
   const conversation = (
     <>
       {/* On a phone the lane beside the list stays free for picture gestures. */}

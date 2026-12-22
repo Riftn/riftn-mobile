@@ -1,7 +1,7 @@
 import React from "react";
 import { act, create } from "react-test-renderer";
 import { Pressable, Text } from "react-native";
-import LiveWatchPanel, { liveChatInset, livePanelWidth, showLivePanel } from "../../components/LiveViewer/LiveWatchPanel";
+import LiveWatchPanel, { liveChatHeight, liveChatInset, livePanelWidth, showLivePanel } from "../../components/LiveViewer/LiveWatchPanel";
 
 jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("react-native", () => ({
@@ -46,6 +46,14 @@ it("bounds chat to the centered picture without shortening portrait video or cov
   expect(liveChatInset(896, 800, { width: 720, height: 1280 }, false)).toBe(0);
   expect(liveChatInset(896, 800, wide, true)).toBe(0);
   expect(liveChatInset(896, 800, { width: 0, height: 0 }, false)).toBe(0);
+});
+
+it("lets chat reach over half an upright screen and fill the band under a wide picture", () => {
+  expect(liveChatHeight(800, false, null)).toBe(440);
+  expect(liveChatHeight(800, true, null)).toBe(112);
+  expect(liveChatHeight(800, false, 300.6)).toBe(300);
+  expect(liveChatHeight(800, false, 10)).toBe(64);
+  expect(liveChatHeight(800, true, 10)).toBe(48);
 });
 
 it("keeps options in the outer corner above a letterboxed stream and reopens the same room", () => {
