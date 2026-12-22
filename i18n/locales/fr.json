@@ -11082,6 +11082,7 @@
     "tokenAmount": "{{amount}} jetons"
   },
   "goLive": {
+    "flipFailed": "Impossible de changer de caméra",
     "camera": "Caméra",
     "microphone": "Micro",
     "selectDevice": "Activez la caméra ou le micro",
