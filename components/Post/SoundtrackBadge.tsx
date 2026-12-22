@@ -12,7 +12,7 @@ import { postMediaIsTransferring } from "../../libs/post-media-session";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { requestAudioFocus, releaseAudioFocus } from "../../libs/audioFocus";
 import { configureForDuckedPlayback } from "../../libs/audioSession";
-import { clock, playableSoundUrl, soundCredit, soundWindow, soundWindowCorrection } from "../../libs/soundWindow";
+import { clock, playableSoundUrl, soundCredit, soundPart, soundWindow, soundWindowCorrection } from "../../libs/soundWindow";
 import { directStreamUrl, forgetDirectStream, resolveStreamUrl } from "../../libs/streamDirect";
 
 interface Props {
@@ -44,10 +44,6 @@ const SoundtrackBadge: React.FC<Props> = ({ title, creator, url, isVisible = tru
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const active = useRef(false);
   active.current = isVisible && focused;
-  // The song the listener scrubbed through themselves: it plays in full from
-  // there. Without this the part's guard pulled every seek past its end back
-  // to the start.
-  const wholeSong = useRef<string | null>(null);
 
   const clearLoadingTimeout = useCallback(() => {
     if (timeout.current) clearTimeout(timeout.current);
@@ -99,7 +95,7 @@ const SoundtrackBadge: React.FC<Props> = ({ title, creator, url, isVisible = tru
       if (status.playbackState === "error" || status.playbackState === "failed") { fail(); return; }
       // A post can use one part of the song: start there and loop it.
       if (status.isLoaded) {
-        const jump = soundWindowCorrection(url, status.currentTime ?? 0, wholeSong.current === url);
+        const jump = soundWindowCorrection(url, status.currentTime ?? 0);
         if (jump != null) { void player.seekTo(jump).catch(() => {}); }
       }
       const buffering = !status.isLoaded || status.isBuffering;
@@ -113,10 +109,7 @@ const SoundtrackBadge: React.FC<Props> = ({ title, creator, url, isVisible = tru
     return () => { subscription.remove(); clearLoadingTimeout(); releaseAudioFocus(pause); };
   }, [player, ownsAudio, ownsPlayer, pause, fail, clearLoadingTimeout, url]);
 
-  useEffect(() => {
-    setError(false);
-    wholeSong.current = null;
-  }, [url]);
+  useEffect(() => { setError(false); }, [url]);
 
   useEffect(() => { if (!isVisible || !focused) pause(); }, [isVisible, focused, pause]);
 
@@ -170,13 +163,14 @@ const SoundtrackBadge: React.FC<Props> = ({ title, creator, url, isVisible = tru
     return () => subscription.remove();
   }, [pause]);
 
+  // The clock and the bar run over the post's part of the song, not all of it.
   const [time, setTime] = useState({ current: 0, duration: 0 });
   const readTime = useCallback(() => {
     const audio = session.value;
-    const duration = audio && audio.duration > 0 && Number.isFinite(audio.duration) ? audio.duration : 0;
-    const current = duration ? audio!.currentTime : 0;
+    const { start, length: duration } = soundPart(url, audio?.duration ?? 0);
+    const current = duration ? Math.min(duration, Math.max(0, audio!.currentTime - start)) : 0;
     setTime(prev => prev.current === current && prev.duration === duration ? prev : { current, duration });
-  }, [session]);
+  }, [session, url]);
   useEffect(() => {
     if (!(playing || loading) || variant !== "overlay") return;
     readTime();
@@ -186,10 +180,9 @@ const SoundtrackBadge: React.FC<Props> = ({ title, creator, url, isVisible = tru
   const seek = useCallback((seconds: number) => {
     const audio = session.value;
     if (!audio || !time.duration || !ownsPlayer()) return;
-    wholeSong.current = url;
-    const to = Math.min(time.duration, Math.max(0, seconds));
+    const to = Math.min(time.duration - 0.25, Math.max(0, seconds));
     setTime(prev => ({ ...prev, current: to }));
-    void audio.seekTo(to).catch(() => {});
+    void audio.seekTo(soundPart(url, audio.duration).start + to).catch(() => {});
   }, [session, time.duration, ownsPlayer, url]);
 
   const toggle = useCallback(async () => {
@@ -399,7 +392,7 @@ function useBeat(playing: boolean, period = BEAT_MS) {
 }
 
 /**
- * The song's seek bar, 0 to the whole song. It holds its own touch, so a drag
+ * The song's seek bar, over the part the post plays. It holds its own touch, so a drag
  * along it neither scrolls the feed nor opens the post; the song jumps where
  * the finger lifts.
  */
