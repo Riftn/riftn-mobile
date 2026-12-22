@@ -40,6 +40,8 @@ import { askToEndStage } from "../components/Stages/confirmEndStage";
 import { setStageLevel } from "../libs/stage-level";
 import { noteCrowdReaction } from "../libs/stage-crowd-energy";
 import { ensureAiConsent, hasAiConsent } from "../libs/ai-consent";
+import { personName } from "../libs/person-name";
+import { useStageCaptionPublisher } from "./useStageCaptionPublisher";
 
 /** The "Reconnecting" toast on screen, so the next connection state can clear it. */
 let stageConnectionToast: string | number | null = null;
@@ -1268,6 +1270,9 @@ export function useStages(): UseStagesReturn {
           if (payload.eventType === "INSERT") {
             const r = payload.new as RaiseHandRequest;
             if (r.status === "pending") {
+              // Said out loud too: a host reading the chat or on another page
+              // left a hand up for minutes without seeing it.
+              if (myRoleRef.current === "host") toastInfo(t("stages.handRaisedBy", { name: personName(r) }));
               setHandRequests(prev => prev.some(x => x.id === r.id) ? prev : [...prev, r]);
             }
           } else if (payload.eventType === "UPDATE") {
@@ -2099,6 +2104,9 @@ export function useStages(): UseStagesReturn {
   // One hand write at a time: a second tap during the round trip used to
   // lower the hand it had just raised, so the host saw it flash and vanish.
   const handBusyRef = useRef(false);
+  // And one second to see it: hands went up and down several times a second
+  // because the second tap of a double tap lowered them.
+  const handRaisedAtRef = useRef(0);
 
   const raiseHand = useCallback(async () => {
     const space = currentSpaceRef.current;
@@ -2131,12 +2139,13 @@ export function useStages(): UseStagesReturn {
       toastError(null, t("common.somethingWentWrong"));
       return;
     }
+    handRaisedAtRef.current = Date.now();
     setHasRaisedHand(true);
   }, [userAddress, user, myRole, hasRaisedHand, signed]);
 
   const lowerHand = useCallback(async () => {
     const space = currentSpaceRef.current;
-    if (!space || !userAddress || handBusyRef.current) return;
+    if (!space || !userAddress || handBusyRef.current || Date.now() - handRaisedAtRef.current < 1000) return;
     handBusyRef.current = true;
     try {
       await signed(
@@ -2333,6 +2342,15 @@ export function useStages(): UseStagesReturn {
   // Ordering only. Nothing is added to or removed from the list, so a build
   // that cannot reach the endpoint shows exactly what it showed before.
   const { data: frontRow } = useFrontRow();
+
+  // Here rather than in the room, so a minimised speaker is still subtitled.
+  useStageCaptionPublisher({
+    spaceId: currentSpace?.id ?? null,
+    speaking: isConnected && !isMuted && (myRole === "host" || myRole === "speaker"),
+    wallet: userAddress ?? null,
+    name: user?.displayName || user?.username || "",
+    getEngine: getStageEngine,
+  });
   const orderedLiveSpaces = useMemo(() => {
     const id = frontRow?.stageId;
     if (!id || liveSpaces.length < 2) return liveSpaces;

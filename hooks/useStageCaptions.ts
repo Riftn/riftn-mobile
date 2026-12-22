@@ -2,7 +2,8 @@
  * Live captions in a stage, listener side
  * =======================================
  * Port of web's useStageCaptionFeed (dehubweb hooks/use-stage-captions.ts).
- * Speakers on web stream their mic to speech-to-text and broadcast each line
+ * Speakers stream their mic to speech-to-text (web, and the app through
+ * useStageCaptionPublisher) and broadcast each line
  * on `stage-captions:{spaceId}`; this reads those lines, and the server's
  * translations of them, so an app listener sees the same subtitles a web
  * listener does.
@@ -13,21 +14,15 @@
  *
  * Broadcasts carry no verified sender, so a line is shown only when its wallet
  * is the host's or a speaker's (the room's current roster).
- *
- * The app does not send captions of its own voice: that needs raw mic audio
- * out of the Agora SDK, which this build does not expose.
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import i18n from "i18next";
-import { supabase } from "../services/supabase";
+import { joinCaptionChannel, SOURCE_LANGUAGE } from "../libs/stage-caption-channel";
 
-export const CAPTION_EVENT = "caption";
-export const CAPTION_TRANSLATION_EVENT = "caption-translation";
 const FINAL_TTL_MS = 9000;
 const INTERIM_TTL_MS = 5000;
 const MAX_LINES = 3;
-const SOURCE_LANGUAGE = "source";
 
 /** Same list and codes as web; the server holds the same allowlist. */
 export const CAPTION_LANGUAGES: Array<{ code: string; name: string }> = [
@@ -60,7 +55,10 @@ export interface StageCaptionLine {
 // ── Viewer prefs (show + language), shared by every caption surface ─────────
 const SHOW_KEY = "dehub.stage.captions.show";
 const LANG_KEY = "dehub.stage.captions.lang";
+const SEND_KEY = "dehub.stage.captions.send";
 let show = true;
+let sending = true;
+let sendPicked = false;
 const validLanguage = (value: string | null | undefined): value is string =>
   !!value && CAPTION_LANGUAGES.some((option) => option.code === value);
 const uiLanguage = () => {
@@ -78,10 +76,11 @@ const subscribe = (cb: () => void) => {
     subs.delete(cb);
   };
 };
-AsyncStorage.multiGet([SHOW_KEY, LANG_KEY])
-  .then(([[, s], [, l]]) => {
+AsyncStorage.multiGet([SHOW_KEY, LANG_KEY, SEND_KEY])
+  .then(([[, s], [, l], voice]) => {
     // A choice made while storage is loading wins over the old saved value.
     if (!showPicked && s !== null) show = s === "1";
+    if (!sendPicked && voice?.[1]) sending = voice[1] === "1";
     if (pickedLanguage === undefined) {
       pickedLanguage = l === SOURCE_LANGUAGE ? null : validLanguage(l) ? l : undefined;
       language = pickedLanguage === undefined ? uiLanguage() : pickedLanguage;
@@ -100,6 +99,14 @@ i18n.on?.("languageChanged", () => {
 
 export const useShowCaptions = () => useSyncExternalStore(subscribe, () => show);
 export const useCaptionLanguage = () => useSyncExternalStore(subscribe, () => language);
+/** Whether my own voice is subtitled while I speak. On until switched off, as on web. */
+export const useSendCaptions = () => useSyncExternalStore(subscribe, () => sending);
+export function setSendCaptions(value: boolean) {
+  sendPicked = true;
+  sending = value;
+  AsyncStorage.setItem(SEND_KEY, value ? "1" : "0").catch(() => {});
+  emit();
+}
 export function setShowCaptions(value: boolean) {
   showPicked = true;
   show = value;
@@ -148,18 +155,15 @@ export function useStageCaptionFeed(
   allowedRef.current = new Set(speakerWallets.map((w) => w.toLowerCase()));
   const langRef = useRef(lang);
   langRef.current = lang;
-  const channelRef = useRef<any>(null);
+  const channelRef = useRef<ReturnType<typeof joinCaptionChannel> | null>(null);
 
   useEffect(() => {
     if (!spaceId || !enabled) {
       setLines([]);
       return;
     }
-    const channel = supabase
-      .channel(`stage-captions:${spaceId}`, {
-        config: { presence: { key: `viewer-${Math.random().toString(36).slice(2, 10)}` } },
-      })
-      .on("broadcast", { event: CAPTION_EVENT }, ({ payload }: any) => {
+    const channel = joinCaptionChannel(spaceId, {
+      onCaption: (payload) => {
         if (!payload?.id || typeof payload.text !== "string") return;
         const wallet = String(payload.wallet || "").toLowerCase();
         if (!allowedRef.current.has(wallet)) return;
@@ -174,16 +178,13 @@ export function useStageCaptionFeed(
             at: Date.now(),
           }),
         );
-      })
-      .on("broadcast", { event: CAPTION_TRANSLATION_EVENT }, ({ payload }: any) => {
+      },
+      onTranslation: (payload) => {
         if (!payload?.id || !payload.translations) return;
         setLines((prev) => foldTranslation(prev, payload));
-      })
-      .subscribe((status: string) => {
-        if (status === "SUBSCRIBED") {
-          void channel.track({ lang: langRef.current ?? SOURCE_LANGUAGE }).catch(() => {});
-        }
-      });
+      },
+    });
+    channel.read(langRef.current ?? SOURCE_LANGUAGE);
     channelRef.current = channel;
 
     const sweeper = setInterval(() => {
@@ -197,7 +198,8 @@ export function useStageCaptionFeed(
     return () => {
       clearInterval(sweeper);
       channelRef.current = null;
-      void supabase.removeChannel(channel);
+      channel.read(null);
+      channel.leave();
       setLines([]);
     };
   }, [spaceId, enabled]);
@@ -205,7 +207,7 @@ export function useStageCaptionFeed(
   // Re-publish the language without resubscribing (which would drop captions
   // for the second it takes to rejoin).
   useEffect(() => {
-    channelRef.current?.track({ lang: lang ?? SOURCE_LANGUAGE }).catch?.(() => {});
+    channelRef.current?.read(lang ?? SOURCE_LANGUAGE);
   }, [lang]);
 
   return lines;

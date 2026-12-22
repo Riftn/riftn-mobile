@@ -207,7 +207,13 @@ it('counts a hand already up as raised, and says so when the request never reach
   await act(async () => { await result.current.raiseHand(); });
   expect(result.current.hasRaisedHand).toBe(true);
 
+  // The second tap of a double tap does not take it down again.
   await act(async () => { await result.current.lowerHand(); });
+  expect(result.current.hasRaisedHand).toBe(true);
+
+  const later = jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 2000);
+  await act(async () => { await result.current.lowerHand(); });
+  later.mockRestore();
   mockInsertError = { code: '42501' };
   await act(async () => { await result.current.raiseHand(); });
   expect(result.current.hasRaisedHand).toBe(false);

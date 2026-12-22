@@ -8497,6 +8497,8 @@
     "frontRow": "Voorste rij",
     "share": "Delen",
     "minimize": "Minimaliseren",
+    "handRaisedBy": "{{name}} stak een hand op",
+    "handUpNote": "Je hand is omhoog. De host kan je op het podium halen.",
     "raisedHands": "Opgeheven handen ({{count}})",
     "onStage": "Op het podium",
     "noSpeakers": "Nog geen sprekers",

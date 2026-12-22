@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useKidsMode } from "../../hooks/useKidsMode";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import StageMiniPlayer from "./StageMiniPlayer";
+import { useOwnTabBarCount } from "../../libs/tab-bar-presence";
+import { NO_TAB_BAR } from "../../navigation/tabBarPages";
 
 const tabRoutes = new Set<string>([ScreenNames.Home, ScreenNames.DM, ScreenNames.UploadTab, ScreenNames.AIChat, ScreenNames.Explore]);
 // Their composer ends at the nav bar, so the chip would sit on the send button
@@ -21,17 +23,22 @@ interface NavRef {
 // initialized yet" as an error on every launch.
 const currentRoute = (ref: NavRef) => (ref.isReady?.() === false ? undefined : ref.getCurrentRoute()?.name);
 
-/** Screens pushed above the tab navigator still need a way back to the room. */
+/**
+ * A way back to the room on pages that have no bottom bar. Everywhere else the
+ * bar carries the chip itself; drawn here as well, there were two of them.
+ */
 export default function StageNavFallback({ navigationRef }: { navigationRef: NavRef }) {
   const [route, setRoute] = useState(() => currentRoute(navigationRef));
   const insets = useSafeAreaInsets();
   const { isKidsMode } = useKidsMode();
+  const ownBars = useOwnTabBarCount();
   useEffect(() => {
     const update = () => setRoute(currentRoute(navigationRef));
     update();
     return navigationRef.addListener("state", update);
   }, [navigationRef]);
   if (!route || tabRoutes.has(route) || composerRoutes.has(route) || isKidsMode) return null;
+  if (ownBars > 0 || !NO_TAB_BAR.has(route)) return null;
   // An absolute child ignores the root SafeAreaView's padding, so this is
   // measured from the screen edge and the inset is counted once.
   return (

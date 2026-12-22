@@ -107,11 +107,11 @@ const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const HighlightText: React.FC<{ text: string; query: string }> = ({ text, query }) => {
   const q = query.trim().toLowerCase();
-  if (!q) return <Text className="text-white/90 text-sm leading-relaxed">{text}</Text>;
+  if (!q) return <Text style={{ color: "#E4E4E7" }} className="text-sm leading-relaxed">{text}</Text>;
 
   const parts = text.split(new RegExp(`(${escapeRegExp(query.trim())})`, "gi"));
   return (
-    <Text className="text-white/90 text-sm leading-relaxed">
+    <Text style={{ color: "#E4E4E7" }} className="text-sm leading-relaxed">
       {parts.map((part, i) => {
         const isMatch = part.toLowerCase() === q;
         return (
@@ -194,7 +194,7 @@ const SegmentRow = React.memo(function SegmentRow({
             onPress={() => onSeek(segment.start)}
             className="bg-white/5 border border-white/10 rounded px-1.5 py-0.5"
           >
-            <Text className="text-theme-neutrals-400 text-[10px] font-mono font-medium">
+            <Text style={{ color: "#A6A9AC" }} className="text-[10px] font-mono font-medium">
               {formatTimestamp(segment.start)}
             </Text>
           </TouchableOpacity>
@@ -723,9 +723,9 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
           <View className="flex-row items-center gap-2">
             <Icon name="FileText" size={20} color="#D4D4D8" />
             <View>
-              <Text className="text-white font-bold text-base" numberOfLines={1}>{t("transcript.title")}</Text>
+              <Text style={{ color: "#FFFFFF" }} className="font-bold text-base" numberOfLines={1}>{t("transcript.title")}</Text>
               {space?.title && (
-                <Text className="text-theme-neutrals-400 text-xs" numberOfLines={1}>
+                <Text style={{ color: "#A6A9AC" }} className="text-xs" numberOfLines={1}>
                   {space.title}
                 </Text>
               )}
@@ -757,26 +757,26 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
         {isTranscriptLoading && !transcript ? (
           <View className="flex-1 items-center justify-center py-20 gap-3">
             <DeHubLoader size={56} />
-            <Text className="text-theme-neutrals-400 text-sm">{t("transcript.loading")}</Text>
+            <Text style={{ color: "#A6A9AC" }} className="text-sm">{t("transcript.loading")}</Text>
           </View>
         ) : !space?.recording_url ? (
           <View className="flex-1 items-center justify-center py-20 gap-3">
             <Icon name="FileText" size={40} color="rgba(255,255,255,0.2)" />
-            <Text className="text-theme-neutrals-400 text-sm">{t("transcript.noRecording")}</Text>
+            <Text style={{ color: "#A6A9AC" }} className="text-sm">{t("transcript.noRecording")}</Text>
           </View>
         ) : status === "pending" || status === "processing" ? (
           <View className="flex-1 items-center justify-center py-20 gap-3">
             <DeHubLoader size={56} />
-            <Text className="text-white font-semibold">{t("transcript.generating")}</Text>
-            <Text className="text-theme-neutrals-400 text-xs text-center px-6">
+            <Text style={{ color: "#FFFFFF" }} className="font-semibold">{t("transcript.generating")}</Text>
+            <Text style={{ color: "#A6A9AC" }} className="text-xs text-center px-6">
               {t("transcript.generatingHint")}
             </Text>
           </View>
         ) : status === "failed" ? (
           <View className="flex-1 items-center justify-center py-20 gap-4">
             <Icon name="RefreshCw" size={32} color="#F4F4F5" />
-            <Text className="text-theme-neutrals-400 text-sm">{t("transcript.failed")}</Text>
-            {transcript?.error && <Text className="text-white/80 text-xs px-6 text-center">{transcript.error}</Text>}
+            <Text style={{ color: "#A6A9AC" }} className="text-sm">{t("transcript.failed")}</Text>
+            {transcript?.error && <Text style={{ color: "#E4E4E7" }} className="text-xs px-6 text-center">{transcript.error}</Text>}
             <TouchableOpacity
               onPress={() => handleTranscribe(false, true)}
               disabled={isRequestingTranscribe}
@@ -785,7 +785,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
               {isRequestingTranscribe ? (
                 <ActivityIndicator size="small" color="#fff" />
               ) : (
-                <Text className="text-white text-xs font-semibold">{t("transcript.retry")}</Text>
+                <Text style={{ color: "#FFFFFF" }} className="text-xs font-semibold">{t("transcript.retry")}</Text>
               )}
             </TouchableOpacity>
           </View>
@@ -821,7 +821,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
                   )}
                 </View>
                 {summary ? (
-                  <Text className="text-white/80 text-xs leading-relaxed">{summary}</Text>
+                  <Text style={{ color: "#E4E4E7" }} className="text-xs leading-relaxed">{summary}</Text>
                 ) : null}
                 {chapters.length > 0 ? (
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row gap-2 mt-1">
@@ -834,7 +834,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
                         <Text className="text-purple-300 font-mono text-[10px] mr-1.5">
                           {formatTimestamp(chapter.start)}
                         </Text>
-                        <Text className="text-white text-[11px] font-medium">{chapter.title}</Text>
+                        <Text style={{ color: "#FFFFFF" }} className="text-[11px] font-medium">{chapter.title}</Text>
                       </TouchableOpacity>
                     ))}
                   </ScrollView>
@@ -908,7 +908,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
               </View>
             )}
             {language !== "original" && translation?.status === "failed" && (
-              <Text className="text-xs text-white/80 mb-2 ml-1">{t("transcript.translationFailed")}</Text>
+              <Text style={{ color: "#E4E4E7" }} className="text-xs mb-2 ml-1">{t("transcript.translationFailed")}</Text>
             )}
 
             {/* Transcript scrollable segments list */}
