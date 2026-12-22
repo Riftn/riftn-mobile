@@ -5083,6 +5083,9 @@
     "likesPrivateDesc": "Dit account houdt zijn likes voor zichzelf."
   },
   "tv": {
+    "nowOn": "Nu op {{device}}",
+    "tipNow": "Fooi",
+    "nowOnHint": "Speel iets af op je tv en je kunt ook hier een fooi geven.",
     "sortAZ": "A tot Z",
     "sortMostChannels": "Meeste kanalen",
     "filterThemes": "Thema's",
@@ -19681,7 +19684,7 @@
       "inApp": "In de Riftn-app",
       "inAppHint": "Elke kijker tekent ze bovenop je stream. Werkt vanaf je telefoon, de browser, een capturekaart of OBS, en kost je niets.",
       "inVideo": "In mijn video (OBS)",
-      "inVideoHint": "OBS brandt ze in je beeld, dus ze zijn in je replays en overal waar je stream wordt bekeken.",
+      "inVideoHint": "OBS brandt ze in je beeld, dus ze zijn in je replays en overal waar je stream wordt bekeken. De chat blijft erbuiten: Riftn toont die aan kijkers in volledig scherm en op telefoons.",
       "warnDoubles": "Je OBS overlay is verbonden, maar je widgets zijn ook ingesteld om in de Riftn-app te worden getoond, dus kijkers zien elke alert twee keer.",
       "switchToVideo": "Toon ze in mijn video in plaats daarvan",
       "warnNoObs": "Er is momenteel geen OBS-overlay verbonden. Totdat je de browserbron toevoegt, zien kijkers je widgets niet.",

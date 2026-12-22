@@ -4896,6 +4896,9 @@
     "likesPrivateDesc": "Esta cuenta mantiene sus me gusta en privado."
   },
   "tv": {
+    "nowOn": "Ahora en {{device}}",
+    "tipNow": "Propina",
+    "nowOnHint": "Reproduce algo en tu TV y también podrás dar propina desde aquí.",
     "sortAZ": "De la A a la Z",
     "sortMostChannels": "Más canales",
     "filterThemes": "Temas",
@@ -19431,7 +19434,7 @@
       "inApp": "En la app Riftn",
       "inAppHint": "Cada espectador dibuja sus widgets sobre tu transmisión. Funciona desde tu teléfono, el navegador, una tarjeta de captura o OBS, y no te cuesta nada.",
       "inVideo": "En mi video (OBS)",
-      "inVideoHint": "OBS quema los widgets en tu imagen, así que están en tus repeticiones y en cualquier lugar donde se vea tu transmisión.",
+      "inVideoHint": "OBS quema los widgets en tu imagen, así que están en tus repeticiones y en cualquier lugar donde se vea tu transmisión. El chat queda fuera: Riftn lo muestra a los espectadores en pantalla completa y en el móvil.",
       "warnDoubles": "Tu overlay de OBS está conectado, pero tus widgets también están configurados para mostrar en la app Riftn, así que los espectadores ven cada alerta dos veces.",
       "switchToVideo": "Muestra en mi video en su lugar",
       "warnNoObs": "No hay ninguna superposición de OBS conectada en este momento. Hasta que añadas la fuente del navegador, los espectadores no verán tus widgets.",

@@ -70,6 +70,7 @@ import { LiveListRealtime } from "./hooks/useLiveListRealtime";
 import { DMProvider } from "./context/DMContext";
 import { OnboardingChecklistProvider } from "./context/OnboardingChecklistContext";
 import StoriesHost from "./components/Stories/StoriesHost";
+import SentGiftHost from "./components/Tip/SentGiftHost";
 import { UserProfileSheetProvider } from "./context/UserProfileSheetContext";
 import NewMemberRegistrar from "./components/common/NewMemberRegistrar";
 import ShippedFeatureNotice from "./components/FeatureRequests/ShippedFeatureNotice";
@@ -887,6 +888,7 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
                         <MessageBannerHost />
                         <StagesModalsHost />
                         <StoriesHost />
+                        <SentGiftHost />
                         <StageNavFallback navigationRef={navigationRef} />
                         <StageRecordingMiniPlayer />
                         <RadioMiniPlayer />

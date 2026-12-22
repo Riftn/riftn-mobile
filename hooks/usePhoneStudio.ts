@@ -21,7 +21,7 @@ import {
   setOverlay as nativeSetOverlay,
   type FrameSize,
 } from "../libs/phoneStudio";
-import { bindRoomEvents, roomUser } from "../libs/live-overlay/roomEvents";
+import { bindRoomEvents } from "../libs/live-overlay/roomEvents";
 import {
   DEFAULT_COUNTDOWN_MINUTES,
   SCENES,
@@ -37,8 +37,7 @@ import {
   type SourcePosition,
   type SourceSize,
 } from "../libs/phone-studio/scenes";
-import { WidgetBoard, drawingsKey, type ChatLine } from "../libs/phone-studio/widgets";
-import { StreamActivityType } from "../services/enums/livestream.enum";
+import { WidgetBoard, drawingsKey } from "../libs/phone-studio/widgets";
 
 type Painter = typeof import("../libs/phone-studio/paint");
 
@@ -105,8 +104,6 @@ interface Options {
   startedAt: number | null;
   micMuted: boolean;
   setMicMuted: (muted: boolean) => void;
-  /** The producer's chat log, for the chat box widget. */
-  chatActivities: Array<{ status: any; address?: string; createdAt?: number; meta?: any; user?: any }>;
 }
 
 /**
@@ -115,7 +112,7 @@ interface Options {
  * the native processors through libs/phoneStudio.ts; this hook owns the
  * state, draws the pictures, and decides what goes in the effect chain.
  */
-export function usePhoneStudio({ streamId, enabled, startedAt, micMuted, setMicMuted, chatActivities }: Options) {
+export function usePhoneStudio({ streamId, enabled, startedAt, micMuted, setMicMuted }: Options) {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const { on } = useWebSocketApi();
@@ -183,7 +180,8 @@ export function usePhoneStudio({ streamId, enabled, startedAt, micMuted, setMicM
 
   useEffect(() => {
     board.setOverlay(
-      myOverlay?.widgets ?? streamOverlay?.widgets ?? [],
+      // Viewers' players draw the chat box themselves, so it never goes into the video.
+      (myOverlay?.widgets ?? streamOverlay?.widgets ?? []).filter((w) => w.kind !== "chat_box"),
       streamOverlay?.stats,
       streamOverlay?.controls ?? myOverlay?.controls,
     );
@@ -201,25 +199,6 @@ export function usePhoneStudio({ streamId, enabled, startedAt, micMuted, setMicM
       })),
     );
   }, [board, audience]);
-
-  useEffect(() => {
-    const lines: ChatLine[] = [];
-    for (const [i, a] of chatActivities.slice(-24).entries()) {
-      if (a?.status !== StreamActivityType.MESSAGE) continue;
-      const text = typeof a?.meta?.content === "string" ? a.meta.content.trim() : "";
-      if (!text) continue;
-      lines.push({
-        id: `${a.createdAt ?? 0}-${i}`,
-        text,
-        user: roomUser({
-          address: a.address || a.user?.address,
-          username: a.meta?.username || a.user?.username,
-          displayName: a.meta?.displayName || a.user?.displayName,
-        }),
-      });
-    }
-    board.setChat(lines.slice(-12));
-  }, [board, chatActivities]);
 
   useEffect(() => {
     if (!widgetsInVideo || !streamId) return;

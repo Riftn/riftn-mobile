@@ -14,6 +14,9 @@ export type TipAnimationItem = {
   amount: number;
   message?: string;
   username?: string;
+  /** Who sent it, for their picture on the tip card. */
+  avatarImageUrl?: string;
+  address?: string;
   startedAt: number;
   durationMs: number;
 };
@@ -23,6 +26,8 @@ export type GiftMeta = {
   message?: string;
   username?: string;
   displayName?: string;
+  avatarImageUrl?: string;
+  address?: string;
   selectedTier?: string;
 };
 
@@ -95,7 +100,7 @@ export const useTipAnimations = (opts?: UseTipAnimationsOpts) => {
       const tier = specFromGift(gift).key;
       const amount = Number(gift?.amount || 0);
       const username = gift?.username || gift?.displayName;
-      return enqueue({ tier, amount, message: gift?.message, username });
+      return enqueue({ tier, amount, message: gift?.message, username, avatarImageUrl: gift?.avatarImageUrl, address: gift?.address });
     },
     [enqueue]
   );

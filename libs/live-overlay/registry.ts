@@ -41,13 +41,6 @@ export function isKnownKind(kind: string): kind is OverlayKind {
   return (OVERLAY_KINDS as readonly string[]).includes(kind);
 }
 
-/**
- * Kinds that take over something the app already draws on its own. A stream
- * whose overlay has a tip alert must not also play the built-in celebration,
- * or every gift lands twice.
- */
-export const REPLACES_BUILT_IN_CELEBRATION: readonly OverlayKind[] = ["tip_alert"];
-
 /** What quick controls' "pause alerts" hides. Counters, goals and the chat box keep going. */
 export const ALERT_KINDS: readonly OverlayKind[] = ["tip_alert", "follow_alert", "subscribe_alert", "share_alert", "join_alert", "rule_alert", "spin_wheel"];
 

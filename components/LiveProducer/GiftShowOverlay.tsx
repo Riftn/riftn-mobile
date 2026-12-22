@@ -26,7 +26,11 @@ const MAX_WAITING = 3;
 
 type Job = { key: string; name?: string };
 
-export function GiftShowOverlay({ items }: { items: TipAnimationItem[] }) {
+export function GiftShowOverlay({ items, onIdle }: {
+  items: TipAnimationItem[];
+  /** Nothing left to play, or nothing could be. */
+  onIdle?: () => void;
+}) {
   const reduced = useReducedMotion();
   const insets = useSafeAreaInsets();
   const web = useRef<WebView>(null);
@@ -61,16 +65,19 @@ export function GiftShowOverlay({ items }: { items: TipAnimationItem[] }) {
   const onMessage = useCallback((event: WebViewMessageEvent) => {
     let message: { source?: string; type?: string };
     try { message = JSON.parse(event.nativeEvent.data); } catch { return; }
-    if (message.source !== "gift-show" || message.type !== "ready") return;
+    if (message.source !== "gift-show") return;
+    if (message.type === "idle") return onIdle?.();
+    if (message.type !== "ready") return;
     ready.current = true;
     for (const job of waiting.current.splice(0)) play(job);
-  }, [play]);
+  }, [play, onIdle]);
 
   const fail = useCallback(() => {
     ready.current = false;
     waiting.current = [];
     setBroken(true);
-  }, []);
+    onIdle?.();
+  }, [onIdle]);
 
   // No web view on the web build; the site draws its own.
   if (Platform.OS === "web" || !mounted || broken) return null;

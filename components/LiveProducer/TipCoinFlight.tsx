@@ -29,6 +29,8 @@ import Animated, {
 import type { TipAnimationItem } from "../../hooks/useTipAnimations";
 import { tierByKey } from "../../config/gift-tiers";
 import { COIN_FLIGHT_ENTER_MS, COIN_FLIGHT_LEAVE_MS, coinFlightPlan, coinPose, type CoinFlightPlan } from "../../libs/coin-flight";
+import { getAvatarUrl, getWalletAvatarUrl } from "../../libs/misc";
+import Avatar from "../common/Avatar";
 import { DhbCoin } from "../common/DhbCoin";
 
 /** Left edge to the middle of the coin mark on the card. */
@@ -94,6 +96,14 @@ const Amount = memo(({ amount, big, still }: { amount: number; big: boolean; sti
   );
 });
 
+/** Who sent the tip: their own picture, or the coin for a tip with no name on it. */
+const TipperFace = ({ item }: { item: TipAnimationItem }) => {
+  const uri = item.avatarImageUrl ? getAvatarUrl(item.avatarImageUrl, 32) : null;
+  const fallbackUri = getWalletAvatarUrl(item.address, 32, item.avatarImageUrl);
+  if (!uri && !(item.username && fallbackUri)) return <DhbCoin size={32} label="" style={styles.mark} />;
+  return <Avatar uri={uri} fallbackUri={fallbackUri} size={32} name={item.username} style={styles.mark} />;
+};
+
 const Flight = memo(({ item, slot, still, lift, height, to }: {
   item: TipAnimationItem; slot: number; still: boolean; lift: number; height: number; to: Point;
 }) => {
@@ -132,7 +142,7 @@ const Flight = memo(({ item, slot, still, lift, height, to }: {
         onLayout={onCardLayout}
         style={[styles.card, plan.big && styles.cardBig, { bottom }, cardStyle]}
       >
-        <DhbCoin size={32} label="" style={styles.mark} />
+        <TipperFace item={item} />
         <View style={styles.words}>
           <Text allowFontScaling={false} numberOfLines={1} style={styles.who}>
             {item.username ? `${item.username} · ` : ""}{gift}
