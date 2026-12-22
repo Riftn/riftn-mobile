@@ -9,7 +9,7 @@ jest.mock('react-native-webview', () => ({ WebView: 'WebView' }));
 jest.mock('expo-asset', () => ({ Asset: { fromModule: () => ({ downloadAsync: async () => ({ localUri: 'file://scene.html' }) }) } }));
 jest.mock('expo-file-system/legacy', () => ({ readAsStringAsync: async () => '<html><head></head></html>' }));
 jest.mock('react-native-reanimated', () => ({ useFrameCallback: () => ({ setActive: () => {} }) }));
-jest.mock('../../libs/deviceTier', () => ({ deviceTier: () => 'high' }));
+jest.mock('../../libs/deviceTier', () => ({ deviceTier: () => 'high', sceneMovesOnScroll: () => false }));
 jest.mock('../../components/theme/GlassBackdrop', () => () => null);
 jest.mock('../../components/theme/WinterBackdrop', () => () => null);
 jest.mock('../../libs/backdropFrost', () => {

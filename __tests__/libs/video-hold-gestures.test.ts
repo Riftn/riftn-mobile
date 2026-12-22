@@ -1,4 +1,4 @@
-import { commitsDismiss, heldRate, holdSideAt, seekSideAt } from '../../libs/video-hold-gestures';
+import { commitsDismiss, heldRate, holdSideAt, inSideZone, seekSideAt } from '../../libs/video-hold-gestures';
 
 it('splits holds into rewind, middle and fast forward', () => {
   expect(holdSideAt(40, 400)).toBe('rewind');
@@ -24,4 +24,11 @@ it('leaves past a third or on a fling, and a fling back cancels', () => {
   expect(commitsDismiss(300, 0, 800)).toBe(true);
   expect(commitsDismiss(60, 1200, 800)).toBe(true);
   expect(commitsDismiss(400, -600, 800)).toBe(false);
+});
+
+it('jumps from the sides only in the band above the caption', () => {
+  expect(inSideZone(400, 1000)).toBe(true);
+  expect(inSideZone(570, 1000)).toBe(true);
+  expect(inSideZone(700, 1000)).toBe(false);
+  expect(inSideZone(60, 1000)).toBe(false);
 });

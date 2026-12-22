@@ -33,7 +33,7 @@ import { videoQuarterTurn } from '../libs/video-display-aspect';
 import { startsOnVideoPicture, commitsVideoMinimize, minimizeDrag, draggedPictureRect, pictureBoxTranslate } from '../libs/video-minimize-gesture';
 import { settlesSwipeBack, swipeBackProgress, SWIPE_BACK_SPRING } from '../libs/swipe-back';
 import { useOwnEdgeSwipe } from '../hooks/useSwipeBack';
-import { commitsDismiss, heldRate, holdSideAt, seekSideAt, HOLD_BASE_RATE, REWIND_TICK_MS, SEEK_JUMP_SECONDS } from '../libs/video-hold-gestures';
+import { commitsDismiss, heldRate, holdSideAt, inSideZone, seekSideAt, HOLD_BASE_RATE, REWIND_TICK_MS, SEEK_JUMP_SECONDS } from '../libs/video-hold-gestures';
 import { isThermallyConstrained } from "../modules/media-bridge";
 import { useShortFrameWatch } from "../hooks/useShortFrameWatch";
 import { noteShortsViewerOpened, useStuckShortReport } from "../hooks/useStuckShortReport";
@@ -205,6 +205,7 @@ import { toggleRepost } from "../services/repost.service";
 import { getShortsFeed, getUnifiedFeed } from "../services/feed.unified.service";
 import { createBrainrotSource } from "../libs/brainrotFeed";
 import { shortsFeedFetchers } from "../navigation/warmShortsFeed";
+import { tabPressIntentOf } from "../navigation/tabPressIntent";
 import { postWarmKey, seedPostDetail, warmRequest } from "../libs/navPrefetch";
 import { isContentWarningSeen, markContentWarningSeen } from "../libs/contentWarningSeen";
 import MatureContentGate from "../components/Home/MatureContentGate";
@@ -2240,7 +2241,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, s
         setOverlaysHidden(chromeBefore.overlaysHidden);
         setAutoHidden(chromeBefore.autoHidden);
       }
-      const side = seekSideAt(pageX, SCREEN_WIDTH);
+      // Low on the picture is where a thumb likes, so only the band above it jumps.
+      const side = watch || inSideZone(pageY, itemHeight) ? seekSideAt(pageX, SCREEN_WIDTH) : 0;
       if (side !== 0) {
         jumpBy(side);
         endSeekRunLater();
@@ -2272,10 +2274,10 @@ const OneShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, s
     resetTapSequence();
     showTapReactionAnimation("love", pageX, pageY);
     commitTapReaction("love");
-  }, [commitTapReaction, closeTray, overlaysHidden, autoHidden, resetTapSequence, showTapReactionAnimation, itemHeight, stopHold, jumpBy, endSeekRunLater]);
+  }, [commitTapReaction, closeTray, overlaysHidden, autoHidden, resetTapSequence, showTapReactionAnimation, itemHeight, watch, stopHold, jumpBy, endSeekRunLater]);
 
   // Long press — left rewinds, right speeds up, the middle clears the screen.
-  const handleLongPressIn = useCallback((locationX: number) => {
+  const handleLongPressIn = useCallback((locationX: number, locationY = 0) => {
     // The viewer owns this hold, so the page menu stands down.
     blockQuickActions();
     resetTapSequence();
@@ -2286,7 +2288,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, s
     setOverlaysHidden(false);
     setAutoHidden(false);
     onRevealTools();
-    const side = holdSideAt(locationX, SCREEN_WIDTH);
+    const side = watch || inSideZone(locationY, itemHeight) ? holdSideAt(locationX, SCREEN_WIDTH) : "centre";
 
     if (side === "forward") {
       activeLongPressKindRef.current = "speed";
@@ -2301,7 +2303,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, s
       activeLongPressKindRef.current = "tools";
       onHoldActiveChange(true);
     }
-  }, [onFeedMenu, onRevealTools, resetTapSequence, stopHold, onHoldActiveChange]);
+  }, [onFeedMenu, onRevealTools, resetTapSequence, stopHold, onHoldActiveChange, watch, itemHeight]);
 
   /** Dragging down during a speed hold locks it on, faster the further it goes. */
   const handleHoldMove = useCallback((dragDown: number) => {
@@ -2629,7 +2631,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, s
       .hitSlop(mediaHitSlop)
       .simultaneousWithExternalGesture(pagerGesture)
       .runOnJS(true)
-      .onStart((event) => handleLongPressIn(event.x))
+      .onStart((event) => handleLongPressIn(event.x, event.y))
       .onUpdate((event) => handleHoldMove(event.translationY))
       .onFinalize(() => handleLongPressOut());
     return Gesture.Simultaneous(pinch, Gesture.Race(makeEdgeBack(edgeBackMediaRef), minimizePan, dismissPan, restorePan, hold, tap));
@@ -3614,6 +3616,8 @@ type HomeMode = {
   onLiveSlide: (live: boolean) => void;
   /** The current post's options, held by the viewer for the header's long presses. */
   postOptions: React.MutableRefObject<(() => void) | null>;
+  /** Starts the feed again from its first slide, held by the viewer for the Home button. */
+  reload: React.MutableRefObject<(() => void) | null>;
 };
 
 /** Size of the Scroller top tabs. */
@@ -3776,7 +3780,16 @@ export function ScrollerHome() {
   }, []);
   const [liveSlide, setLiveSlide] = useState(false);
   const postOptions = useRef<(() => void) | null>(null);
-  const mode = useMemo(() => ({ following: friends, setFollowing, postType, openMenu, setPanel, openLive, selectType, refresh, skipIds, onLiveSlide: setLiveSlide, postOptions }),
+  const reload = useRef<(() => void) | null>(null);
+  // Home pressed while already here: put any panel or live list away and start
+  // the feed again with new posts on top.
+  useEffect(() => navigation.addListener("tabPress", (event: unknown) => {
+    if (tabPressIntentOf(event) === "navigate") return;
+    setPanel(null);
+    setLiveOpen(false);
+    reload.current?.();
+  }), [navigation]);
+  const mode = useMemo(() => ({ following: friends, setFollowing, postType, openMenu, setPanel, openLive, selectType, refresh, skipIds, onLiveSlide: setLiveSlide, postOptions, reload }),
     [friends, setFollowing, postType, openMenu, openLive, selectType, refresh, skipIds]);
   // Tabs in row order: Following, For You, then the post types. A new tab's
   // slides come in from the side it sits on; a sideways flick on the slides
@@ -4147,6 +4160,15 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
     held.current = openOptions;
     return () => { if (held.current === openOptions) held.current = null; };
   }, [home, openOptions]);
+  const restartHome = useCallback(() => {
+    home?.refresh(itemsRef.current.slice(0, 10).filter(i => !isLiveSlide(i)).map(i => String(i.tokenId ?? i.id)));
+  }, [home]);
+  useEffect(() => {
+    if (!home) return;
+    const held = home.reload;
+    held.current = restartHome;
+    return () => { if (held.current === restartHome) held.current = null; };
+  }, [home, restartHome]);
   const [showBoost, setShowBoost] = useState(false);
   // Clearing a short's chrome — by the
   // swipe-down — is reported up so the top bar goes with it.
@@ -4978,7 +5000,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           scrollEventThrottle={32}
           refreshControl={home && activeIndex === 0 ? (
             <RefreshControl refreshing={false} tintColor="#fff" colors={["#000"]}
-              onRefresh={() => home.refresh(itemsRef.current.slice(0, 10).filter(i => !isLiveSlide(i)).map(i => String(i.tokenId ?? i.id)))} />
+              onRefresh={restartHome} />
           ) : undefined}
           ListFooterComponent={renderFooter}
           ListEmptyComponent={renderEmpty}
@@ -5420,15 +5442,10 @@ const styles = StyleSheet.create({
     overflow: "visible",
   },
   scrubThumb: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
     backgroundColor: "#fff",
-    shadowColor: "#000",
-    shadowOpacity: 0.5,
-    shadowRadius: 3,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 2,
   },
   scrubLens: {
     width: 62,

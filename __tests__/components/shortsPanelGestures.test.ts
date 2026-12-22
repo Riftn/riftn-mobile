@@ -3,7 +3,7 @@ import { resolve } from 'path';
 import { runInNewContext } from 'vm';
 import ts from 'typescript';
 import { ScreenNames } from '../../navigation/ScreenNames';
-import { seekSideAt } from '../../libs/video-hold-gestures';
+import { inSideZone, seekSideAt } from '../../libs/video-hold-gestures';
 
 const source = readFileSync(resolve(__dirname, '../../screens/ShortsViewerScreen.tsx'), 'utf8');
 
@@ -33,7 +33,7 @@ function viewer(overrides: Record<string, unknown> = {}) {
     tapTimerRef: { current: null }, singleTapToggledPlaybackRef: { current: false },
     togglePlayPauseRef: { current: jest.fn() }, TAP_GESTURE_WINDOW_MS: 260,
     TAP_REACTION_RESOLUTION_MS: 260, setTimeout: () => 1, clearTimeout: jest.fn(),
-    lockedHoldRef: { current: null }, seekRunRef: { current: null }, seekSideAt,
+    lockedHoldRef: { current: null }, seekRunRef: { current: null }, seekSideAt, inSideZone, watch: false,
     stopHold: jest.fn(), jumpBy: jest.fn(), endSeekRunLater: jest.fn(),
     ...overrides,
   };
@@ -195,5 +195,12 @@ describe('Shorts creator taps', () => {
       expect(result.showUserProfile).toHaveBeenCalledWith('creator');
       expect(result.navigation.navigate).not.toHaveBeenCalled();
     }
+  });
+
+  it.each([[350, 400, 1], [350, 700, 0]])('a double tap on the right at %s,%s jumps only in the side band', (x, y, jumps) => {
+    const v = viewer({ tapCountRef: { current: 1 }, continuesTapGesture: () => true });
+    v.handleScreenTap(x, y);
+    expect(v.jumpBy).toHaveBeenCalledTimes(jumps);
+    expect(v.showTapReactionAnimation).toHaveBeenCalledTimes(1 - jumps);
   });
 });
