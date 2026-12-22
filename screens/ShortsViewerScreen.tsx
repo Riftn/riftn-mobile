@@ -217,7 +217,10 @@ import { followUser } from "../services/user.service";
 import { useKidsModeLock } from "../hooks/useKidsModeLock";
 import WarningShortSlide from "../components/Shorts/WarningShortSlide";
 import { profileFeedParams } from "../libs/profileFeedOrigin";
-import { canOpenPostVideoViewer, canRevealMatureStill, canRevealMatureVideo } from "../navigation/postVideoViewerParams";
+import { canOpenPostVideoViewer } from "../navigation/postVideoViewerParams";
+import { useMatureContent } from "../hooks/useMatureContent";
+import { markMatureOpened, openedMature } from "../libs/openedPosts";
+import type { OpenLocked } from "../components/Shorts/ReelLockSlide";
 import type { UnifiedFeedItem } from "../services/feed.unified.service";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -228,7 +231,7 @@ import LiveShortSlide from "../components/Shorts/LiveShortSlide";
 import ScrollerLive, { ScrollerRoom } from "../components/Shorts/ScrollerLive";
 import ReelStillSlide from "../components/Shorts/ReelStillSlide";
 import { feedPostBgEnabled, subscribeFeedPostBg } from "../libs/feed-post-bg-setting";
-import { isReelSlide, isReelVideo, reelStillOf } from "../libs/profileReel";
+import { isReelSlide, isReelVideo, isWithheldPost, reelStillOf } from "../libs/profileReel";
 import { quoteTargetId } from "../libs/quoteComposer";
 import { ShareLinks } from "../navigation/linking.config";
 import { requestAudioFocus, releaseAudioFocus } from "../libs/audioFocus";
@@ -526,7 +529,7 @@ interface ShortItemProps {
   preferSide: boolean;
   scrollerActions?: React.Ref<ScrollerActions>;
   item: UnifiedFeedItem;
-  matureRevealed: boolean;
+  onOpenLocked: OpenLocked;
   /** Lets the pager start this short silently while it is dragged in. */
   registerPeek?: (key: string, peek: ShortPeek | null) => void;
   thumbnailOverride?: string;
@@ -613,7 +616,7 @@ function ShortSubtitles({ progress, duration, enabled, ...props }: {
   return <CaptionOverlay {...props} positionMs={positionMs} hideButton />;
 }
 
-const OneShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, onToggleSound, volume, playbackRate, onCycleSpeed, onVolume, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onSave, toolsVisible, onRevealTools, onFeedMenu, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
+const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, onToggleSound, volume, playbackRate, onCycleSpeed, onVolume, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onSave, toolsVisible, onRevealTools, onFeedMenu, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
   // A hold or pinch stops the pager. If this short goes (swiped past, the list
   // rebuilt) while one is still down, its "let go" never comes, so the pager
   // is freed as it leaves instead of staying stuck until the viewer closes.
@@ -640,7 +643,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, s
   const tokenId = item.tokenId ?? item.id;
   // Profile reel: a post that is not a video or a photo (text, comic, article,
   // a paid post) is a still slide; nothing plays under it.
-  const reelStill = useMemo(() => matureRevealed && isReelVideo(item) ? null : reelStillOf(item), [item, matureRevealed]);
+  const reelStill = useMemo(() => reelStillOf(item), [item]);
   const photoMedia = useMemo(() => (reelStill ? undefined : shortsPhotoMedia(item, true)), [item, reelStill]);
   const noVideo = !!photoMedia || !!reelStill;
   // Photo slides sit on a plain theme backdrop: white in System Light, black otherwise.
@@ -2835,6 +2838,9 @@ const OneShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, s
   // Scroller's home feed has no button row under the timeline (owner pick): speed, sound,
   // subtitles and picture in picture are in its ⋯ menu. Subtitles still run.
   const playbackButtons = hasPlaybackRow && !onFeedMenu;
+  // The Scroller feed plays with a bare line: the dot and the time come back on
+  // a pause, and the lens with its time while a finger is on the line.
+  const cleanProgress = scroller && !!onFeedMenu && !isPausedByUser;
   // The root safe area or Home's pager already clears navigation.
   const playbackInset = 0;
   const scrubBottom = playbackButtons ? playbackInset + 44 : onFeedMenu ? 0 : EDGE + (toolsVisible ? TOOLS_HEIGHT : 0);
@@ -3085,6 +3091,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, s
             bgId={reelBgId}
             showBg={showPostBg}
             onOpenPost={openPostPage}
+            item={item}
+            onOpenLocked={onOpenLocked}
           />
         )}
         {photoMedia?.audioPost && <ShortsAudioStage id={String(tokenId)} cover={photoMedia.thumbnail} artist={displayName} width={SCREEN_WIDTH}
@@ -3276,9 +3284,9 @@ const OneShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, s
                     style={StyleSheet.absoluteFill}
                   />
                 </Reanimated.View>
-              ) : (
-                <View style={styles.scrubThumb} />
-              )}
+              ) : !cleanProgress ? (
+                <Reanimated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(160)} style={styles.scrubThumb} />
+              ) : null}
             </Animated.View>
           </View>
         </GestureDetector>
@@ -3294,8 +3302,9 @@ const OneShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, s
             visible={scrubbing}
             bottom={SCRUB_HEIGHT / 2 + 24}
             timeOnly
+            showTotal
           />
-          {!playbackButtons && videoUrl && !scrubbing && <ShortsTimeLabel progress={progress} getDuration={getClipDuration} />}
+          {!playbackButtons && videoUrl && !scrubbing && !cleanProgress && <ShortsTimeLabel progress={progress} getDuration={getClipDuration} />}
         </View>
       </Animated.View>
       {hasPlaybackRow && isActive && ownsVideo && Number(tokenId) > 0 && !pipPlayer && (
@@ -3461,10 +3470,13 @@ const OneShortItem = React.memo<ShortItemProps>(({ matureRevealed, preferSide, s
               </View>
               </GestureDetector>
                 {canFollow && (
-                  <Pressable accessibilityRole="button" accessibilityLabel={t("follow.follow")}
-                    onPress={followCreator} onLongPress={onFeedMenu} hitSlop={5} style={styles.creatorFollow}>
-                    <Text numberOfLines={1} adjustsFontSizeToFit style={styles.creatorFollowText}>{t("follow.follow")}</Text>
-                  </Pressable>
+                  // Drawn over the video, so light themes must not turn it into dark ink.
+                  <KeepDarkScope>
+                    <Pressable accessibilityRole="button" accessibilityLabel={t("follow.follow")}
+                      onPress={followCreator} onLongPress={onFeedMenu} hitSlop={5} style={styles.creatorFollow}>
+                      <Text numberOfLines={1} adjustsFontSizeToFit style={styles.creatorFollowText}>{t("follow.follow")}</Text>
+                    </Pressable>
+                  </KeepDarkScope>
                 )}
                 {!side && onFeedMenu && <View style={styles.viewCount}>
                     <Icon name="Eye" size={16} color={ICON_COLOR} strokeWidth={1.8} />
@@ -4378,7 +4390,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           const known = new Set(itemsRef.current.map((i) => String(i.tokenId ?? i.id)));
           // The reel takes every kind of post; the Shorts continuation only videos.
           // Older videos carry no postType at all, so a video file counts too.
-          const unique = batch.filter((i) => (feedParams.reel ? isReelSlide(i as any) : isReelVideo(i as any) && i.postType !== "short" && canOpenPostVideoViewer(i as any)) && !known.has(String(i.tokenId ?? i.id)));
+          const unique = batch.filter((i) => (feedParams.reel ? isReelSlide(i as any) : isReelVideo(i as any) && i.postType !== "short" && i.contentRating !== "mature" && canOpenPostVideoViewer(i as any)) && !known.has(String(i.tokenId ?? i.id)));
           if (unique.length) {
             itemsRef.current = [...itemsRef.current, ...unique];
             setItems((prev) => {
@@ -4812,8 +4824,40 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
 
   // Warned clips wait behind their warning until the person opens it; one
   // already opened on a card plays straight away.
-  const [revealedMature, setRevealedMature] = useState<UnifiedFeedItem | null>(null);
-  useEffect(() => { if (kidsMode) setRevealedMature(null); }, [kidsMode]);
+  // Kept by post, not by row: a row fetched again must not go back under its cover.
+  const { showMatureContent } = useMatureContent();
+  const [openMature, setOpenMature] = useState(openedMature);
+  const revealMature = useCallback((id: string) => {
+    markMatureOpened(id);
+    setOpenMature(prev => new Set(prev).add(id));
+  }, []);
+  // Every kind opens right here, a paid one on its lock. Hidden posts and
+  // blocked authors stay covered.
+  const canOpenMature = useCallback((item: UnifiedFeedItem) => {
+    const id = item.tokenId ?? item.id;
+    return MATURE_CONTENT_ENABLED && !kidsMode && id != null && id !== "" && !isWithheldPost(item)
+      && !hiddenOverrides[String(id)] && !isAuthorBlocked(item.minterUser?.address || item.minter || item.owner);
+  }, [kidsMode, hiddenOverrides]);
+  const isMatureCovered = useCallback((item: UnifiedFeedItem) => item.contentRating === "mature"
+    && !(canOpenMature(item) && (showMatureContent || openMature.has(String(item.tokenId ?? item.id)))), [canOpenMature, showMatureContent, openMature]);
+  /** Put a post that was just paid for or verified in its lock's place. */
+  const openLocked = useCallback<OpenLocked>(async (row, how) => {
+    const id = String(row.tokenId ?? row.id);
+    // A payment can land a moment before the post says so.
+    for (let tries = how === "unlocked" ? 3 : 1; tries > 0; tries--) {
+      const payload = await getNFT(id).then(res => (res?.result || res) as any).catch(() => null);
+      if (payload && typeof payload === "object") {
+        setItems(prev => prev.map(it => isLiveSlide(it) || String(it.tokenId ?? it.id) !== id ? it : {
+          ...it, ...payload,
+          minterUsername: payload.minterUsername || payload.mintername || it.minterUsername,
+          ...(how === "unlocked" ? { isUnlocked: true, isLocked: false } : {}),
+        }));
+        return;
+      }
+      if (tries > 1) await new Promise(done => setTimeout(done, 1500));
+    }
+    if (how === "unlocked") toastError(t("common.retry"));
+  }, [t]);
   const [revealedWarnings, setRevealedWarnings] = useState<ReadonlySet<string>>(() => new Set());
   const revealWarning = useCallback((id: string) => {
     markContentWarningSeen(id);
@@ -4822,7 +4866,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
 
   const activeWarning = !!home && showOptionsMenu && !!String(activeItem?.spoilerText ?? "").trim()
     && !revealedWarnings.has(String(activeTokenId)) && !isContentWarningSeen(String(activeTokenId));
-  const hasPost = !!activeItem && !isLiveSlide(activeItem) && activeItem.contentRating !== "mature" && !activeWarning;
+  const hasPost = !!activeItem && !isLiveSlide(activeItem) && !isMatureCovered(activeItem) && !activeWarning;
   const scrollerVideo = !!home && showOptionsMenu && hasPost && isReelVideo(activeItem) && !reelStillOf(activeItem);
   const videoControls = !!activeItem && !isLiveSlide(activeItem) && isReelVideo(activeItem) && !reelStillOf(activeItem);
   const liveOnScreen = !!activeItem && isLiveSlide(activeItem);
@@ -4885,20 +4929,14 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
         return <LiveShortSlide onFeedMenu={home?.openMenu} slide={item} isActive={active} height={containerHeight} />;
       }
       const postId = item.tokenId ?? item.id;
-      const canReveal = MATURE_CONTENT_ENABLED && !kidsMode && postId != null && postId !== "";
-      const inline = canReveal && (isReelVideo(item) ? canRevealMatureVideo(item) : canRevealMatureStill(item))
-        && !hiddenOverrides[String(postId)] && !isAuthorBlocked(item.minterUser?.address || item.minter || item.owner);
-      if (item.contentRating === "mature" && (!inline || revealedMature !== item)) {
+      const inline = canOpenMature(item);
+      if (isMatureCovered(item)) {
         return (
           <View className="dark-surface" style={[styles.matureSlide, { height: containerHeight }]}>
             <MatureContentGate
-              actionLabel={inline ? t("contentWarning.show") : t("reel.openPost")}
-              canReveal={canReveal}
-              onReveal={() => {
-                if (!canReveal) return;
-                if (inline) setRevealedMature(item);
-                else navigation.navigate(ScreenNames.FeedDetail, { postId: String(postId) });
-              }}
+              actionLabel={t("contentWarning.show")}
+              canReveal={inline}
+              onReveal={() => { if (inline) revealMature(String(postId)); }}
             />
           </View>
         );
@@ -4923,7 +4961,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       return (
       <ShortItem
         item={item}
-        matureRevealed={inline && revealedMature === item}
+        onOpenLocked={openLocked}
         registerPeek={registerPeek}
         thumbnailOverride={index === initialIndex ? initialThumbnail : undefined}
         isActive={index === activeIndex}
@@ -4967,7 +5005,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       />
       );
     },
-    [handleCycleSpeed, applyVolume, leaveInlineRoom, toggleSound, preferSide, viewerPlaybackAllowed, home, handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, neighbourBase, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, hiddenOverrides, revealedMature, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
+    [handleCycleSpeed, applyVolume, leaveInlineRoom, toggleSound, preferSide, viewerPlaybackAllowed, home, handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, neighbourBase, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, canOpenMature, isMatureCovered, revealMature, openLocked, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
   );
 
   const keyExtractor = useCallback(
@@ -5141,7 +5179,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
 
         </View>
 
-        {!home && !preferSide && (toolsVisible || paused) && !videoControls && !isLiveSlide(activeItem) && activeItem?.contentRating !== "mature" && <>
+        {!home && !preferSide && (toolsVisible || paused) && !videoControls && !isLiveSlide(activeItem) && !!activeItem && !isMatureCovered(activeItem) && <>
         {toolsVisible && <View className="dark-surface" style={styles.toolsBar} pointerEvents="box-none">
           {/* These two stay on every post so the row never reshuffles
               between slides; where one cannot work it says so. */}

@@ -1,3 +1,4 @@
+import { MATURE_CONTENT_ENABLED } from '../config/storefront';
 import { isHoldGated } from '../libs/content-gate';
 import type { ProfileFeedOrigin } from '../libs/profileFeedOrigin';
 
@@ -27,25 +28,9 @@ type ViewerPost = {
   isHidden?: boolean; isDeleted?: boolean; isRemoved?: boolean;
 };
 
+/** A mature video opens there too: the viewer keeps its cover until it is asked for. */
 export function canOpenPostVideoViewer(post: ViewerPost, gated = false): boolean {
-  return !gated && post.contentRating !== 'mature' && isReadyVideo(post);
-}
-
-/** Only an explicit reveal inside Shorts can play a mature clip. */
-export function canRevealMatureVideo(post: ViewerPost): boolean {
-  return isReadyVideo(post) && isOpenMature(post);
-}
-
-/** The same for a photo, text or article post: it opens on its own slide. */
-export function canRevealMatureStill(post: ViewerPost): boolean {
-  return isPublicPost(post) && isOpenMature(post);
-}
-
-function isOpenMature(post: ViewerPost): boolean {
-  const info = post.streamInfo ?? post.stream?.streamInfo;
-  return post.contentRating === 'mature'
-    && !post.isHidden && !post.isDeleted && !post.isRemoved
-    && !post.isLocked && !post.is_ppv && !post.is_w2e && !post.plans?.length && !info?.isAddBounty;
+  return !gated && (post.contentRating !== 'mature' || (MATURE_CONTENT_ENABLED && !post.isHidden && !post.isDeleted && !post.isRemoved)) && isReadyVideo(post);
 }
 
 function isReadyVideo(post: ViewerPost): boolean {

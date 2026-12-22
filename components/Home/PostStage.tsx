@@ -211,13 +211,9 @@ export const PostStageCreator = memo(function PostStageCreator({
           style={[
             styles.follow,
             { borderRadius: skin?.square ? 0 : 10 },
-            followed ? styles.followOn : styles.followOff,
           ]}
         >
-          {/* The white fill is a plain view under the label: as the button's
-              own fill it is an even neutral, which the theme pass repaints. */}
-          {!followed ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.followFill]} /> : null}
-          <Text style={[styles.followText, { color: followed ? "#F4F4F5" : "#09090B" }]}>
+          <Text style={[styles.followText, followed && styles.followTextOn]}>
             {pending ? t("follow.requested") : following ? t("follow.following") : t("follow.follow")}
           </Text>
         </TouchableOpacity>
@@ -258,9 +254,8 @@ const styles = StyleSheet.create({
   name: { color: "#F9FBFF", fontSize: 15.5, fontWeight: "700", flexShrink: 1 },
   badge: { height: 20, justifyContent: "center" },
   handle: { color: "#A6A9AC", fontSize: 13, marginTop: 1 },
-  follow: { height: 34, paddingHorizontal: 14, alignItems: "center", justifyContent: "center", borderWidth: 1 },
-  followOff: { borderColor: "#FFFFFF", overflow: "hidden" },
-  followFill: { backgroundColor: "#FFFFFF" },
-  followOn: { backgroundColor: "rgba(255,255,255,0.08)", borderColor: "rgba(255,255,255,0.16)" },
-  followText: { fontSize: 14, fontWeight: "700" },
+  // As quiet as the dots beside it: same height, no fill, one thin hairline.
+  follow: { height: 34, paddingHorizontal: 12, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", backgroundColor: "transparent" },
+  followText: { fontSize: 13, fontWeight: "500", color: "#F4F4F5" },
+  followTextOn: { color: "rgba(255,255,255,0.76)" },
 });

@@ -1,4 +1,7 @@
-import { canOpenPostVideoViewer, canRevealMatureStill, canRevealMatureVideo, postVideoViewerParams } from '../../navigation/postVideoViewerParams';
+import { canOpenPostVideoViewer, postVideoViewerParams } from '../../navigation/postVideoViewerParams';
+
+// Jest runs as iOS, whose store build never opens mature posts.
+jest.mock('../../config/storefront', () => ({ ...jest.requireActual('../../config/storefront'), MATURE_CONTENT_ENABLED: true }));
 
 it.each([
   { postType: 'video' }, { postType: 'short' }, {},
@@ -15,7 +18,7 @@ it.each([
   { streamInfo: { isLockContent: true, lockContentAmount: 1 } },
   { stream: { streamInfo: { isPayPerView: true } } },
   { plansDetails: [{}] }, { visibility: 'followers' }, { visibility: 'direct' },
-  { contentRating: 'mature' },
+  { contentRating: 'mature', isHidden: true },
   { isBlocked: true }, { blockedYou: true },
   { transcodingStatus: 'pending' }, { transcodingStatus: 'on' }, { transcodingStatus: 'failed' },
 ])('retains the existing gate/detail path: %j', post => {
@@ -50,29 +53,7 @@ it('continues through the profile tab the video was opened from', () => {
   expect(params.feedParams).toEqual({ profileFeed, fromId: '7' });
 });
 
-it('requires a separate reveal for an otherwise playable mature video', () => {
-  const post = { postType: 'video', contentRating: 'mature' };
-  expect(canOpenPostVideoViewer(post)).toBe(false);
-  expect(canRevealMatureVideo(post)).toBe(true);
-});
-
-it.each([
-  { postType: 'feed-images' }, { postType: 'live' }, { isBlocked: true }, { blockedYou: true },
-  { isHidden: true }, { isLocked: true }, { is_ppv: true }, { plansDetails: [{}] },
-  { streamInfo: { isPayPerView: true } }, { streamInfo: { isAddBounty: true } },
-  { streamInfo: { isLockContent: true, lockContentAmount: 1 } },
-  { visibility: 'followers' }, { visibility: 'direct' }, { transcodingStatus: 'pending' },
-  { transcodingStatus: 'failed' },
-])('keeps restricted mature posts out of inline playback: %j', flags => {
-  expect(canRevealMatureVideo({ postType: 'video', contentRating: 'mature', ...flags })).toBe(false);
-});
-
-it('opens mature photos and words in place, and never paid, private or blocked ones', () => {
-  for (const postType of ['feed-images', 'feed-simple']) {
-    const post = { postType, contentRating: 'mature' };
-    expect(canRevealMatureStill(post)).toBe(true);
-    for (const flags of [{ isLocked: true }, { is_ppv: true }, { visibility: 'followers' }, { blockedYou: true }, { isHidden: true }, { streamInfo: { isPayPerView: true } }]) {
-      expect(canRevealMatureStill({ ...post, ...flags })).toBe(false);
-    }
-  }
+it('opens a mature video in the viewer, which covers it until it is asked for', () => {
+  expect(canOpenPostVideoViewer({ postType: 'video', contentRating: 'mature' })).toBe(true);
+  expect(canOpenPostVideoViewer({ postType: 'video', contentRating: 'mature' }, true)).toBe(false);
 });
