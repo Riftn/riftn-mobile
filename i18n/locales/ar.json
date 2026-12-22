@@ -9514,6 +9514,7 @@
     "liveTiming": {
       "later": "جدولة لوقت لاحق",
       "laterHint": "يتلقى متابعوك تذكيرًا قبل أن تبدأ.",
+      "nowHintMic": "يعمل الميكروفون فقط عند النقر على Go Live.",
       "nowHint": "تعمل الكاميرا فور النقر على Go Live.",
       "nowHintStage": "يُفتح مسرحك فور النقر على ابدأ."
     },
@@ -11107,6 +11108,8 @@
     "tokenAmount": "{{amount}} رموز"
   },
   "goLive": {
+    "camera": "الكاميرا",
+    "microphone": "الميكروفون",
     "selectDevice": "شغّل الكاميرا أو الميكروفون",
     "streamKey": "مفتاح البث",
     "ingestUrl": "رابط الإدخال",

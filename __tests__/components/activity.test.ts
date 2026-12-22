@@ -1,6 +1,6 @@
 import { elapsed, rankActivity, timeLeft, type Extra } from "../../components/Stories/activity";
 
-it("keeps upcoming rooms first and newest confirmed activity ahead of events and the official post", () => {
+it("puts whatever is closest to now first, whatever its kind", () => {
   const now = Date.parse("2026-01-01T12:00:00Z");
   const row = (kind: Extra["kind"], id: string, offset: number): Extra => ({
     kind, id, wallet: "host", name: "Host", at: new Date(now + offset).toISOString(), open: () => undefined,
@@ -11,7 +11,7 @@ it("keeps upcoming rooms first and newest confirmed activity ahead of events and
     row("scheduledStage", "first", 2), row("event", "soon", 6), row("mint", "new", -2),
     row("mint", "old", -12), row("scheduledLive", "started", 0),
   ], now);
-  expect(result.map(item => item.id)).toEqual(["first", "later", "show", "video", "new", "old", "soon", "official"]);
+  expect(result.map(item => item.id)).toEqual(["official", "show", "first", "new", "later", "soon", "old", "video"]);
 });
 
 it("counts down and looks back in one short unit", () => {

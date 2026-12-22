@@ -80,6 +80,7 @@ import { useGateToHome } from "../hooks/useGateToHome";
 import { appLocale } from "../libs/date.util";
 import { translateCopy as _translateCopy } from "../i18n/copy";
 import { personName } from "../libs/person-name";
+import { useAutoStartLive } from "../hooks/useAutoStartLive";
 
 type RouteParams = {
   streamId?: string;
@@ -88,6 +89,11 @@ type RouteParams = {
   streamKey?: string;
   /** The creator chose OBS in the live menu; open on the ingest details. */
   startExternal?: boolean;
+  /** Go on air as soon as the picture is ready, with no second Go Live tap. */
+  autoStart?: boolean;
+  /** Devices picked on the post screen. Unset means on. */
+  cameraOn?: boolean;
+  micOn?: boolean;
   /**
    * Set by useUploadLive for an immediate (non-scheduled) launch: leaving the
    * producer without ever airing discards the freshly minted post instead of
@@ -131,7 +137,7 @@ const LiveProducerScreen: React.FC = () => {
   );
   const allow = isSignedIn && !needsUsername;
   useGateToHome(allow);
-  const { streamId, tokenId, ingestUrl, streamKey, startExternal, discardIfNeverLive, game } =
+  const { streamId, tokenId, ingestUrl, streamKey, startExternal, discardIfNeverLive, game, autoStart, cameraOn = true, micOn = true } =
     (route.params || {}) as RouteParams;
   const {
     on: socketOn,
@@ -148,9 +154,10 @@ const LiveProducerScreen: React.FC = () => {
   // Unseen chat badge removed (panel itself can manage highlighting later)
   // Only an explicit preview choice may add a device. Live mute and studio
   // scenes can silence an existing track, never opt into a missing one.
-  const [micEnabled, setMicEnabled] = useState(true);
-  const [cameraEnabled, setCameraEnabled] = useState(!game);
-  const [previewRequested, setPreviewRequested] = useState(false);
+  const [micEnabled, setMicEnabled] = useState(micOn);
+  const [cameraEnabled, setCameraEnabled] = useState(!game && cameraOn);
+  const [previewRequested, setPreviewRequested] = useState(!!autoStart);
+  const cancelAutoStartRef = useRef<() => void>(() => {});
   const [micPaused, setMicMuted] = useState(false);
   const [cameraPaused, setCameraOff] = useState(false);
   const micMuted = !micEnabled || micPaused;
@@ -195,6 +202,7 @@ const LiveProducerScreen: React.FC = () => {
     setPublisherConnected,
     publisherConnected,
     markLive,
+    streamKey: hydratedKey,
   } = useLive({
     livepeerId: streamEntity?.livepeerId,
     // The self-hosted ingest is invisible to Livepeer, so the hook needs to
@@ -1096,6 +1104,7 @@ const LiveProducerScreen: React.FC = () => {
   const choosingMic = choosingDevices || (!!game && !gameRequested && !externalMode);
   const toggleMic = useCallback(() => {
     if (choosingMic && !micPaused) {
+      cancelAutoStartRef.current();
       setPreviewRequested(false);
       setMicEnabled(value => !value);
     } else setMicMuted(value => !value);
@@ -1105,6 +1114,7 @@ const LiveProducerScreen: React.FC = () => {
       setCameraOff(value => !value);
       return;
     }
+    cancelAutoStartRef.current();
     setPreviewRequested(false);
     setCameraEnabled(value => !value);
   }, [choosingDevices]);
@@ -1494,6 +1504,20 @@ const LiveProducerScreen: React.FC = () => {
 
   const hasInput = cameraEnabled || micEnabled;
   const canPreview = previewRequested && hasInput && (!cameraEnabled || permission?.granted);
+  const startDisabled = gameRequested || !streamKeyValue || !streamEntity?.livepeerId ||
+    (choosingDevices && (!streamChecked || !hasInput || (previewRequested && !previewReady)));
+
+  const cancelAutoStart = useAutoStartLive({
+    enabled: !!autoStart,
+    waiting: choosingDevices,
+    streamChecked,
+    needsCameraPrompt: cameraEnabled && permission?.status === "undetermined",
+    requestCamera: requestPermission,
+    canStart: stage === "ready" && !!hydratedKey && previewReady && !startDisabled,
+    onStart,
+  });
+  cancelAutoStartRef.current = cancelAutoStart;
+
   const bottomBarProps: React.ComponentProps<typeof ProducerBottomBar> = {
     stage,
     screenOnly: !!game && !externalMode,
@@ -1512,8 +1536,7 @@ const LiveProducerScreen: React.FC = () => {
     externalMode,
     onToggleExternal: toggleExternal,
     ...(cameraEnabled && canShareScreen && !externalMode ? { onToggleScreenShare: toggleScreenShare, screenSharing } : null),
-    startDisabled: gameRequested || !streamKeyValue || !streamEntity?.livepeerId ||
-      (choosingDevices && (!streamChecked || !hasInput || (previewRequested && !previewReady))),
+    startDisabled,
     ...(cameraEnabled && videoLooksSupported && !externalMode
       ? { onOpenLooks: () => setLooksOpen(true), looksActive: videoLook !== "none" }
       : null),

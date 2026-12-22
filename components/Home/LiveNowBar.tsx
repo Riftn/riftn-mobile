@@ -57,6 +57,8 @@ export interface LiveNowItem {
    */
   count: string;
   followed: boolean;
+  /** When it went on air, so the shelf can put the newest first. */
+  at?: string | null;
   size: number;
   /** A frame of the broadcast when the stream has one; Stages never do. */
   cover?: string | null;
@@ -109,6 +111,7 @@ export function useLiveNowItems(onBeforeOpen?: () => void, publicHome = false) {
         kind: "stage",
         id: String(space.id),
         title: space.title,
+        at: space.started_at || space.created_at || null,
         wallet: space.host_wallet_address,
         username: space.host_username ?? null,
         avatar: space.host_avatar ?? null,
@@ -138,6 +141,7 @@ export function useLiveNowItems(onBeforeOpen?: () => void, publicHome = false) {
         id,
         tokenId: row.tokenId,
         title: row.title,
+        at: row.startedAt || row.createdAt || null,
         wallet,
         username: account?.username ?? null,
         avatar: avatarPath ? getAvatarUrl(avatarPath, 48) : null,

@@ -42,6 +42,9 @@ export type LiveSettingsState = {
    * it existed restores as a normal broadcast.
    */
   bigEvent?: boolean;
+  /** Devices to go live with, picked on the post screen. Unset means on. */
+  cameraOn?: boolean;
+  micOn?: boolean;
 };
 
 export const INITIAL_LIVE_SETTINGS: LiveSettingsState = {
