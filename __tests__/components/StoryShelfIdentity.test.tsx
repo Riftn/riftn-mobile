@@ -233,7 +233,7 @@ it('outlines live and moment pills with no grey fill in light mode', () => {
   mockIsLight = true;
   try {
     act(() => { tree = create(<StoryShelf />); });
-    const pills = tree.root.findAll(node => String(node.type) === 'View' && Array.isArray(node.props.style) && node.props.style.some((style: { width?: number } | undefined) => style?.width === 182) && node.props.style.some(
+    const pills = tree.root.findAll(node => String(node.type) === 'View' && Array.isArray(node.props.style) && node.props.style.some((style: { width?: number } | undefined) => style?.width === 176) && node.props.style.some(
       (style: { borderColor?: string } | undefined) => style?.borderColor === 'hsla(240,8%,4%,0.08)',
     ));
     expect(pills).toHaveLength(2);
