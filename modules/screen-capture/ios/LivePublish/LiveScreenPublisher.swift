@@ -63,6 +63,11 @@ final class LiveScreenPublisher {
   private var needKeyframe = true
 
   private var lastEncodeAt: CFTimeInterval = 0
+  /// Frames waiting for or in the renderer. ReplayKit owns only a few screen
+  /// buffers: holding on to more of them stalls the game being shared.
+  private let incoming = DispatchSemaphore(value: 2)
+  /// Only read and written on ReplayKit's own video callback.
+  private var lastAcceptedAt: CFTimeInterval = 0
   private var lastCanvasFrame: CVPixelBuffer?
   private var stableOrientation: CGImagePropertyOrientation?
   private var pendingOrientation: (CGImagePropertyOrientation, CFTimeInterval)?
@@ -104,7 +109,15 @@ final class LiveScreenPublisher {
   // MARK: Input
 
   func appendVideo(_ buffer: CVPixelBuffer, orientation: CGImagePropertyOrientation, at time: CFTimeInterval) {
-    queue.async { self.handleVideo(buffer, orientation: orientation, at: time) }
+    // 30 fps is plenty for a phone screen. Extra frames (a game runs at 60 or
+    // 120) are turned away here, before they are queued with their buffer.
+    guard time - lastAcceptedAt >= 1.0 / Double(LiveScreenPublisher.fps) - 0.004 || time < lastAcceptedAt else { return }
+    guard incoming.wait(timeout: .now()) == .success else { return }
+    lastAcceptedAt = time
+    queue.async {
+      defer { self.incoming.signal() }
+      self.handleVideo(buffer, orientation: orientation, at: time)
+    }
   }
 
   func appendAudio(_ sample: CMSampleBuffer, fromMic: Bool) {
@@ -169,12 +182,11 @@ final class LiveScreenPublisher {
 
   private func handleVideo(_ buffer: CVPixelBuffer, orientation: CGImagePropertyOrientation, at time: CFTimeInterval) {
     guard !stopping else { return }
-    // 30 fps is plenty for a phone screen and halves the work at 60 Hz.
-    if time - lastEncodeAt < 1.0 / Double(LiveScreenPublisher.fps) - 0.004 { return }
     sourceSize = (CVPixelBufferGetWidth(buffer), CVPixelBufferGetHeight(buffer))
     followOrientation(orientation, at: time)
     // Until the server takes the stream there is nowhere to send a frame.
     guard let rtmp, rtmp.isLive else { return }
+    guard uplinkHasRoom(rtmp, at: time) else { return }
     guard let frame = renderer.render(buffer, orientation: orientation) else { return }
     lastCanvasFrame = frame
     encode(frame, at: time)
@@ -220,18 +232,19 @@ final class LiveScreenPublisher {
     }
   }
 
+  /// A backed-up uplink: turn the bitrate down early, and skip frames rather
+  /// than queue seconds of video. A frame is skipped before it is drawn or
+  /// encoded, so the next one still follows the last one sent and needs no
+  /// keyframe. Forcing one here put the biggest frame there is on an uplink
+  /// that had only just caught up, which stalled it again.
+  private func uplinkHasRoom(_ rtmp: RtmpPublisher, at time: CFTimeInterval) -> Bool {
+    let second = max(160_000, targetBitrate / 8)  // about a second of video
+    if rtmp.pendingBytes > second / 4 { lowerBitrate(at: time) }
+    return rtmp.pendingBytes <= second / 2
+  }
+
   private func encode(_ frame: CVPixelBuffer, at time: CFTimeInterval) {
     guard let video, let rtmp, rtmp.isLive else { return }
-    // A backed-up uplink: skip frames rather than queue seconds of video, and
-    // turn the bitrate down. The next frame sent is a keyframe so viewers'
-    // decoders are never handed a frame that refers to one that was skipped.
-    let backlog = rtmp.pendingBytes
-    let budget = max(160_000, targetBitrate / 8)  // about a second of video
-    if backlog > budget {
-      needKeyframe = true
-      lowerBitrate(at: time)
-      return
-    }
     lastEncodeAt = time
     let pts = CMTime(seconds: time, preferredTimescale: 90_000)
     video.encode(frame, pts: pts, forceKeyframe: needKeyframe)
@@ -327,7 +340,7 @@ final class LiveScreenPublisher {
     // ReplayKit sends nothing while the screen is still. Repeat the last
     // picture so the stream keeps a steady keyframe rhythm and new viewers
     // get a picture straight away.
-    if let frame = lastCanvasFrame, now - lastEncodeAt > 0.5 { encode(frame, at: now) }
+    if let frame = lastCanvasFrame, now - lastEncodeAt > 0.5, let rtmp, rtmp.isLive, uplinkHasRoom(rtmp, at: now) { encode(frame, at: now) }
     // Win the bitrate back slowly once the uplink has room again.
     if let rtmp, rtmp.isLive, rtmp.pendingBytes < 32_000, now - lastRaise > 6, targetBitrate < LiveScreenPublisher.startBitrate {
       lastRaise = now

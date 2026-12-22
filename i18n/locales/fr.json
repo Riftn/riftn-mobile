@@ -11046,6 +11046,10 @@
     "costsNote": "Payé en tokens Riftn, une fois, avant le début du lot. Les détenteurs de badges paient moins — votre remise est appliquée au devis. Si une vidéo ne peut pas être importée, sa part est recréditée sur votre prochaine migration."
   },
   "calls": {
+    "shareScreen": "Écran",
+    "stopSharing": "Arrêter",
+    "sharingYourScreen": "Vous partagez votre écran",
+    "shareScreenFailed": "Impossible de partager votre écran. Réessayez.",
     "reconnecting": "Reconnexion...",
     "ringing": "Ça sonne...",
     "removedByMod": "Un modérateur t'a retiré de cet appel",

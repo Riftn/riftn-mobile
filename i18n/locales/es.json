@@ -11042,6 +11042,10 @@
     "placeholder": "youtube.com/@you, tiktok.com/@you, vimeo.com/you…"
   },
   "calls": {
+    "shareScreen": "Pantalla",
+    "stopSharing": "Detener",
+    "sharingYourScreen": "Estás compartiendo tu pantalla",
+    "shareScreenFailed": "No se pudo compartir tu pantalla. Inténtalo de nuevo.",
     "reconnecting": "Reconectando...",
     "ringing": "Sonando...",
     "removedByMod": "Un moderador te sacó de esta llamada",

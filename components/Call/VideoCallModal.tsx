@@ -10,6 +10,7 @@ import { CallStage, CallIdentity, CallControl, CallDock, CallFoot } from "./Call
 import { CallCaptionsControl, CallCaptionsOverlay } from "./CallCaptions";
 import type { PeerIdentity } from "./usePeerIdentity";
 import { CallBackgroundPanel, CallFxButton } from "./CallBackgroundPicker";
+import { ScreenShareBar, ScreenShareControl } from "./CallScreenShare";
 import { CallPeerScreen } from "./CallPeerScreen";
 
 // Picked at render, not when this file loads, so opening the app never loads
@@ -117,6 +118,8 @@ const VideoCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
         <CallFxButton open={fxOpen} active={callBackground !== "none"} onToggle={() => setFxOpen(open => !open)} besideMessage={isCallActive} />
       ) : null}
 
+      {/* Before their video is up, your own camera sits top right. */}
+      <ScreenShareBar top={live ? 108 : 58} right={live ? undefined : 108} />
       <CallFoot onHeight={setFootHeight} overVideo={live}>
         {isCallActive ? <CallCaptionsOverlay /> : null}
         {callBackgroundSupported && fxOpen ? (
@@ -149,6 +152,7 @@ const VideoCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
             compact
           />
           <CallControl icon="RefreshCw" label={t("calls.flip")} onPress={switchCamera} compact direct />
+          <ScreenShareControl compact direct />
         </CallDock>
         <CallControl
           icon="PhoneOff"

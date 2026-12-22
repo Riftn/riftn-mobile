@@ -12364,6 +12364,10 @@
     "costsNote": "Bi tokenên Riftn, carekê, berî ku kom dest pê bike tê dayîn. Xwediyên nîşanan kêmtir didin — daxistina te li ser bihayê pêşniyarkirî tê sepandin. Ger vîdyoyek neyê têxistin, para wê ji bo koçkirina te ya din vedigere hesabê te."
   },
   "calls": {
+    "shareScreen": "Dîmender",
+    "stopSharing": "Bisekinîne",
+    "sharingYourScreen": "Tu dîmendera xwe parve dikî",
+    "shareScreenFailed": "Nikare ekranê te parve bike. Dîsa biceribîne.",
     "reconnecting": "Ji nû ve tê girêdan...",
     "ringing": "Lê dixe...",
     "backgroundPhoto": "Wêneya te",

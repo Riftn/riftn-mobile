@@ -3,7 +3,9 @@ package io.dehub.mediabridge
 import android.content.Context
 import android.database.ContentObserver
 import android.media.AudioManager
+import android.os.Build
 import android.os.Handler
+import android.os.PowerManager
 import android.os.Looper
 import android.provider.Settings
 import android.util.Log
@@ -84,6 +86,17 @@ class MediaBridgeModule : Module() {
     Function("takeSharedPhoto") { appContext.reactContext?.let { SharedPhotoImport.take(it) } }
 
     Constant("liveScreenShare") { true }
+
+    // Sharing the whole screen into a call. True from the first build that
+    // carries the call SDK's screen capture library (android/gradle.properties).
+    Constant("callScreenShare") { true }
+
+    // The phone is hot enough that Android is already slowing it down.
+    Function("isThermallyConstrained") {
+      val power = appContext.reactContext?.getSystemService(Context.POWER_SERVICE) as? PowerManager
+      Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && power != null
+        && power.currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE
+    }
 
     // Android shows its own consent dialog from getDisplayMedia; nothing to open here.
     AsyncFunction("showBroadcastPicker") { false }

@@ -11179,6 +11179,10 @@
     "costsNote": "Betaald in Riftn tokens, eenmalig, voordat de batch begint. Badgehouders betalen minder — je korting wordt toegepast op de offerte. Als een video niet kan worden geïmporteerd, wordt het aandeel ervan teruggestort op je volgende migratie."
   },
   "calls": {
+    "shareScreen": "Scherm",
+    "stopSharing": "Stoppen",
+    "sharingYourScreen": "Je deelt je scherm",
+    "shareScreenFailed": "Je scherm delen lukte niet. Probeer het opnieuw.",
     "reconnecting": "Opnieuw verbinden...",
     "ringing": "Gaat over...",
     "removedByMod": "Een moderator heeft je uit dit gesprek gehaald",

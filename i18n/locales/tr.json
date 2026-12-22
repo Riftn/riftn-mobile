@@ -11900,6 +11900,10 @@
     "placeholder": "youtube.com/@you, tiktok.com/@you, vimeo.com/you…"
   },
   "calls": {
+    "shareScreen": "Ekran",
+    "stopSharing": "Durdur",
+    "sharingYourScreen": "Ekranını paylaşıyorsun",
+    "shareScreenFailed": "Ekranın paylaşılamadı. Tekrar dene.",
     "reconnecting": "Yeniden bağlanıyor...",
     "ringing": "Çalıyor...",
     "removedByMod": "Bir moderatör seni bu aramadan çıkardı",

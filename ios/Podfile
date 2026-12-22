@@ -79,8 +79,8 @@ target 'DeHub' do
   # plugins that Agora only loads when a feature asks for them, so the app
   # runs fine without them. Kept: audio beauty (stage voice effects), AI echo
   # cancellation, SoundTouch, the video codec extensions and the core libs.
-  # Viewing a web host's shared screen is ordinary remote video, so the
-  # ReplayKit (local screen capture) extension is unused too.
+  # AgoraReplayKitExtension stays: sharing the whole screen into a call uses
+  # it, in the app and in the broadcast extension.
   # Video segmentation stays: the call background effect (blur, scenes,
   # your photo) runs on it and does nothing without it.
   unused_agora_extensions = %w[
@@ -94,7 +94,6 @@ target 'DeHub' do
     AgoraLipSyncExtension
     AgoraVideoQualityAnalyzerExtension
     AgoraVideoAv1EncoderExtension
-    AgoraReplayKitExtension
   ]
   post_integrate do |installer|
     support = File.join(installer.sandbox.root.to_s, 'Target Support Files')

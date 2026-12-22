@@ -11234,6 +11234,10 @@
     "yourChannelHint": "Paste your channel address — the handle on its own works too."
   },
   "calls": {
+    "shareScreen": "Screen",
+    "stopSharing": "Stop",
+    "sharingYourScreen": "You're sharing your screen",
+    "shareScreenFailed": "Couldn't share your screen. Try again.",
     "reconnecting": "Reconnecting...",
     "ringing": "Ringing...",
     "removedByMod": "A moderator removed you from this call",
