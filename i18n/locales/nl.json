@@ -20163,6 +20163,20 @@
     "codeNote": "We mailen je een code, geen wachtwoord nodig."
   },
   "studioDeck": {
+    "sound": {
+      "tab": "Geluid",
+      "title": "Geluidsmodus",
+      "titleHint": "Kies wat je doet en de niveaus worden voor je ingesteld.",
+      "talking": "Praten",
+      "gaming": "Gamen",
+      "music": "Muziek",
+      "talkingHint": "Je stem vooraan, de rest zacht.",
+      "gamingHint": "Gamegeluid en je stem op vol niveau.",
+      "musicHint": "Muziek begint zachter en blijft in het groen. Harder? Schuif de regelaar omhoog.",
+      "keptInGreen": "Blijft in het groen",
+      "mic": "Microfoon",
+      "whileSharing": "Deze niveaus gelden terwijl je je scherm deelt."
+    },
     "remove": "Verwijderen",
     "background": {
       "title": "Achtergrond",

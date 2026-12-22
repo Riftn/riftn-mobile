@@ -19917,6 +19917,20 @@
     "codeNote": "On t'envoie un code par e-mail, sans mot de passe."
   },
   "studioDeck": {
+    "sound": {
+      "tab": "Son",
+      "title": "Mode sonore",
+      "titleHint": "Choisissez ce que vous faites et les niveaux se règlent tout seuls.",
+      "talking": "Discussion",
+      "gaming": "Jeu",
+      "music": "Musique",
+      "talkingHint": "Votre voix devant, tout le reste en retrait.",
+      "gamingHint": "Le son du jeu et votre voix à plein niveau.",
+      "musicHint": "La musique démarre plus bas et reste dans le vert. Plus fort ? Montez le curseur.",
+      "keptInGreen": "Reste dans le vert",
+      "mic": "Micro",
+      "whileSharing": "Ces niveaux servent pendant le partage de votre écran."
+    },
     "remove": "Retirer",
     "background": {
       "title": "Arrière-plan",

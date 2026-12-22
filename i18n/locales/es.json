@@ -19913,6 +19913,20 @@
     "codeNote": "Te enviamos un código por correo, sin contraseña."
   },
   "studioDeck": {
+    "sound": {
+      "tab": "Sonido",
+      "title": "Modo de sonido",
+      "titleHint": "Elige qué vas a hacer y los niveles se ajustan solos.",
+      "talking": "Charla",
+      "gaming": "Juego",
+      "music": "Música",
+      "talkingHint": "Tu voz delante y todo lo demás bajito.",
+      "gamingHint": "El sonido del juego y tu voz al máximo nivel.",
+      "musicHint": "La música empieza más baja y se queda en verde. ¿La quieres más alta? Sube el control.",
+      "keptInGreen": "Se mantiene en verde",
+      "mic": "Micro",
+      "whileSharing": "Estos niveles se usan mientras compartes la pantalla."
+    },
     "remove": "Quitar",
     "background": {
       "title": "Fondo",

@@ -18708,6 +18708,20 @@
     "showChanges": "Nîşan bide çi guherî"
   },
   "studioDeck": {
+    "sound": {
+      "tab": "Deng",
+      "title": "Moda deng",
+      "titleHint": "Hilbijêre tu çi dikî û ast ji bo te tên danîn.",
+      "talking": "Axaftin",
+      "gaming": "Lîstik",
+      "music": "Muzîk",
+      "talkingHint": "Dengê te li pêş, her tiştê din nizm.",
+      "gamingHint": "Dengê lîstikê û dengê te di asta tam de.",
+      "musicHint": "Muzîk nizmtir dest pê dike û di kesk de dimîne. Bilindtir dixwazî? Şemitokê bilind bike.",
+      "keptInGreen": "Di kesk de tê girtin",
+      "mic": "Mîkrofon",
+      "whileSharing": "Ev ast dema tu ekrana xwe parve dikî tên bikaranîn."
+    },
     "remove": "Rake",
     "background": {
       "title": "Paşxane",

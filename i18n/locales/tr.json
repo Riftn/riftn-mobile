@@ -20777,6 +20777,20 @@
     "codeNote": "E-postana bir kod göndeririz, şifre gerekmez."
   },
   "studioDeck": {
+    "sound": {
+      "tab": "Ses",
+      "title": "Ses modu",
+      "titleHint": "Ne yaptığını seç, seviyeler senin için ayarlansın.",
+      "talking": "Sohbet",
+      "gaming": "Oyun",
+      "music": "Müzik",
+      "talkingHint": "Sesin önde, diğer her şey kısık.",
+      "gamingHint": "Oyun sesi ve sesin tam seviyede.",
+      "musicHint": "Müzik daha kısık başlar ve yeşilde kalır. Daha yüksek mi istiyorsun? Kaydırıcıyı yükselt.",
+      "keptInGreen": "Yeşilde tutuluyor",
+      "mic": "Mikrofon",
+      "whileSharing": "Bu seviyeler ekranını paylaşırken kullanılır."
+    },
     "remove": "Kaldır",
     "background": {
       "title": "Arka plan",

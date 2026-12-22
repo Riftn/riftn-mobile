@@ -15,7 +15,8 @@ import ReplayKit
  * setting `stop` on the ticket.
  *
  *   live-share/ticket.json  app -> extension  { id, url, createdAt, stop }
- *   live-share/status.json  extension -> app  { id, state, reason, mic, appAudio, bitrate, frames, at }
+ *   live-share/sound.json   app -> extension  { app, mic, appCeiling }
+ *   live-share/status.json  extension -> app  { id, state, reason, mic, appAudio, micPeak, appPeak, bitrate, frames, at }
  */
 final class LiveBroadcastSession {
   static let appGroup = "group.io.dehub.mobile.screen-capture"
@@ -29,6 +30,9 @@ final class LiveBroadcastSession {
   private var timer: DispatchSourceTimer?
   private var finished = false
   private var lastStats: LiveScreenPublisher.Stats?
+  private var sound = LiveSoundLevels()
+  /// Loudest peaks since the status was last written.
+  private var peaks: (mic: Float, app: Float) = (0, 0)
   private var state = "connecting"
   private var reason: String?
   /// Called once, with the line iOS shows when the broadcast ends.
@@ -72,11 +76,16 @@ final class LiveBroadcastSession {
 
   func start() {
     writeStatus()
+    readSound()
     publisher.onState = { [weak self] state in
       self?.control.async { self?.publisherChanged(state) }
     }
     publisher.onStats = { [weak self] stats in
-      self?.control.async { self?.lastStats = stats }
+      self?.control.async {
+        guard let self else { return }
+        self.lastStats = stats
+        self.peaks = (max(self.peaks.mic, stats.micPeak), max(self.peaks.app, stats.appPeak))
+      }
     }
     publisher.start()
     let timer = DispatchSource.makeTimerSource(queue: control)
@@ -118,7 +127,17 @@ final class LiveBroadcastSession {
       end(state: "ended", reason: "app", message: "Screen share ended. Your camera is back on the live.")
       return
     }
+    readSound()
     writeStatus()
+  }
+
+  /// The levels picked in the app, before the share or during it.
+  private func readSound() {
+    guard let raw = LiveBroadcastSession.read(folder.appendingPathComponent("sound.json")) else { return }
+    let next = LiveSoundLevels(raw)
+    guard next != sound else { return }
+    sound = next
+    publisher.setSound(next)
   }
 
   private func publisherChanged(_ next: LiveScreenPublisher.State) {
@@ -154,6 +173,9 @@ final class LiveBroadcastSession {
     if let stats = lastStats {
       status["mic"] = stats.micHeard
       status["appAudio"] = stats.appAudioHeard
+      status["micPeak"] = Double(peaks.mic)
+      status["appPeak"] = Double(peaks.app)
+      peaks = (0, 0)
       status["bitrate"] = stats.bitrate
       status["frames"] = stats.framesSent
     }
