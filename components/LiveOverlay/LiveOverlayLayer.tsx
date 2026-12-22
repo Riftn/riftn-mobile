@@ -5,7 +5,7 @@
  * Every Riftn viewer draws the creator's widgets locally from the stream's room
  * events, whatever the stream comes from. When the creator has moved the
  * overlay into their video through OBS (`renderIn: 'video'`) this draws
- * nothing, or every alert would land twice.
+ * only the chat box, which is never burned in, or every alert would land twice.
  *
  * The room itself is joined by LiveStreamPlayer (and re-joined on every core
  * reconnect); this only listens.
@@ -84,15 +84,16 @@ export default function LiveOverlayLayer({ streamId, overlay, videoSize, cover =
 
   const visible = useMemo(
     () =>
-      overlay.renderIn === "app"
-        ? drawOrder(
-            overlay.widgets.filter(
-              (w) => w.enabled && w.kind !== "poll" && isKnownKind(w.kind) &&
-                (showChatOverlay || w.kind !== "chat_box") &&
-                !(overlay.controls?.alertsPaused && isAlertKind(w.kind)),
-            ),
-          )
-        : [],
+      drawOrder(
+        overlay.widgets.filter(
+          (w) => w.enabled && w.kind !== "poll" && isKnownKind(w.kind) &&
+            // The chat box is never burned into the video, so it is always ours to draw.
+            (w.kind === "chat_box" ? showChatOverlay : overlay.renderIn === "app") &&
+            // The player plays the full gift; only a banner alert stands in for it.
+            (w.kind !== "tip_alert" || w.settings?.style === "banner") &&
+            !(overlay.controls?.alertsPaused && isAlertKind(w.kind)),
+        ),
+      ),
     [overlay, showChatOverlay],
   );
 

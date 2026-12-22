@@ -44,6 +44,9 @@ export function coinFlightPlan(amount: number): CoinFlightPlan {
   return { big, coins, stepMs, leadMs, flightMs, holdMs, totalMs: holdMs + COIN_FLIGHT_LEAVE_MS + 50 };
 }
 
+/** How long the card and its coins stay up, for useTipAnimations. */
+export const coinFlightDuration = (amount: number): number => coinFlightPlan(amount).totalMs;
+
 export interface CoinPose {
   x: number;
   y: number;

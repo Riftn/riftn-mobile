@@ -2,8 +2,10 @@ import { useSyncExternalStore } from "react";
 import { storage } from "./storage";
 
 const KEY = "activity-shelf-preferences";
-/** `expanded`: keep full pills however busy the row gets (this device only). */
-type Preferences = { hidden: boolean; statusesHidden: boolean; expanded: boolean; dismissed: string[] };
+/** How the row draws: full pills until it gets busy (auto), or always one look. */
+export type ActivityView = "auto" | "full" | "faces";
+/** All of it is kept on this device only. */
+type Preferences = { hidden: boolean; statusesHidden: boolean; view: ActivityView; dismissed: string[] };
 
 function readPreferences(): Preferences {
   try {
@@ -11,11 +13,12 @@ function readPreferences(): Preferences {
     return {
       hidden: saved?.hidden === true,
       statusesHidden: saved?.statusesHidden === true,
-      expanded: saved?.expanded === true,
+      // `expanded` is how earlier versions saved the full pills choice.
+      view: saved?.view === "full" || saved?.view === "faces" ? saved.view : saved?.expanded === true ? "full" : "auto",
       dismissed: Array.isArray(saved?.dismissed) ? saved.dismissed.filter((id: unknown) => typeof id === "string") : [],
     };
   } catch {
-    return { hidden: false, statusesHidden: false, expanded: false, dismissed: [] };
+    return { hidden: false, statusesHidden: false, view: "auto", dismissed: [] };
   }
 }
 
@@ -49,6 +52,6 @@ export function setActivityItemsHidden(ids: string[], hidden: boolean) {
   save({ ...preferences, dismissed: dismissed.slice(-256) });
 }
 
-export function setActivityExpanded(expanded: boolean) {
-  save({ ...preferences, expanded });
+export function setActivityView(view: ActivityView) {
+  save({ ...preferences, view });
 }

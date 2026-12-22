@@ -373,7 +373,9 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [skin, theme, isLight]);
   setControlMaterial(controlMaterial);
 
-  setActiveTheme(theme, themeChoice);
+  setActiveTheme(theme, themeChoice, picked
+    ? { accent: colors.accent, accentSecondary: colors.accentSecondary, accentForeground: colors.accentForeground }
+    : null);
   setLightTone(isLight);
   // Scroller Light: the bright accent used as text or an icon on the white
   // page is drawn darkened to 7:1 (libs/jsx/tone.js).

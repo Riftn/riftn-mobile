@@ -88,9 +88,9 @@ const GameCard = ({
 
     <View style={styles.cardBody}>
       <Text style={styles.description}>{game.description}</Text>
-      <View style={[styles.playButton, glass && { backgroundColor: 'rgba(220,255,255,.07)', borderWidth: 1, borderColor: 'rgba(220,255,255,.22)', borderRadius: 14 }]}>
+      <View style={[styles.playButton, { backgroundColor: colors.accent }, glass && { backgroundColor: 'rgba(220,255,255,.07)', borderWidth: 1, borderColor: 'rgba(220,255,255,.22)', borderRadius: 14 }]}>
         <Icon name="Play" size={13} color={glass ? '#efffff' : colors.accentForeground} />
-        <Text style={[styles.playLabel, glass && { color: '#efffff' }]}>{game.action}</Text>
+        <Text style={[styles.playLabel, { color: colors.accentForeground }, glass && { color: '#efffff' }]}>{game.action}</Text>
       </View>
       {onPlayOnline ? (
         <Pressable
@@ -152,6 +152,7 @@ const CREATOR_GROUPS = groupArcadeGames([...LINK_GAMES, ...ARCADE_GAMES]);
 const CREATOR_USERNAMES = CREATOR_GROUPS.flatMap((group) => group.username ? [group.username] : []);
 
 const ArcadeScreen = () => {
+  const scroller = useAppTheme().theme === 'scroller';
   const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
@@ -234,6 +235,7 @@ const ArcadeScreen = () => {
         <Text style={styles.intro}>{t("arcade.intro")}</Text>
         {wallet && (
           <PrimaryButton size="sm" neutral title={t("arcade.manageGames", "Manage my games")}
+            style={scroller ? styles.scrollerManage : undefined}
             onPress={() => setManageGames(true)} />
         )}
 
@@ -443,6 +445,7 @@ const styles = StyleSheet.create({
   },
   cardBody: { padding: 14, gap: 12 },
   description: { color: "#A1A1AA", fontSize: 12, lineHeight: 18 },
+  scrollerManage: { alignSelf: "flex-start", marginHorizontal: 12, marginBottom: 12 },
   playButton: {
     flexDirection: "row",
     alignItems: "center",

@@ -34,6 +34,7 @@ import { useNavigation, useRoute, type RouteProp } from "@react-navigation/nativ
 import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
+import { useAppTheme } from "../context/ThemeContext";
 import SellUsernamePanel from "../components/Usernames/SellUsernamePanel";
 import UsernameVaultPanel from "../components/Usernames/UsernameVaultPanel";
 import OffersPanel from "../components/Usernames/OffersPanel";
@@ -230,6 +231,7 @@ export function UsernamesBody({
   onTab: (tab: UsernamesTab) => void;
   initialHandle?: string;
 }) {
+  const scroller = useAppTheme().theme === "scroller";
   const searchMaterial = useSearchFieldMaterial();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -318,7 +320,7 @@ export function UsernamesBody({
     <View style={styles.body}>
       {tab === "browse" ? (
         <>
-          <View style={[styles.searchWrap, searchMaterial.surface]}>
+          <View style={[styles.searchWrap, searchMaterial.surface, scroller && styles.scrollerSearch]}>
             <Icon name="Search" size={15} color="#808089" />
             <TextInput
               value={search}
@@ -498,9 +500,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.08)",
   },
+  scrollerSearch: { marginTop: 12, marginBottom: 2, marginHorizontal: 12, borderRadius: 8 },
   searchInput: { flex: 1, color: "#FFFFFF", fontSize: 14, padding: 0 },
 
-  chipScroll: { flexGrow: 0 },
+  chipScroll: { flexGrow: 0, flexShrink: 0 },
   chipRow: { gap: 8, paddingHorizontal: H_PADDING, paddingVertical: 10, alignItems: "center" },
   chip: {
     paddingHorizontal: 14,

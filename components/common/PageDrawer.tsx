@@ -18,6 +18,7 @@ import { PULL_CANCEL_MS, PULL_RETURN_MS, pullForDrag, pullShouldRefresh, pullSpr
 import { MOTION, SNAP_SPRING } from "../../theme/motion";
 import { useFocusEffect } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useAppTheme } from "../../context/ThemeContext";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import { PinDrawerBlurSource } from "../ui/FrostedBackdrop";
@@ -107,6 +108,8 @@ export const PageDrawerScrollView = forwardRef<ScrollView, ScrollViewProps>(func
 });
 
 function Sheet({ onClose, grab, refresh, children }: PageDrawerProps) {
+  const { theme, skin, isLight } = useAppTheme();
+  const scroller = theme === "scroller";
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const mid = Math.round(height * PART_OPEN_DROP);
@@ -371,7 +374,9 @@ function Sheet({ onClose, grab, refresh, children }: PageDrawerProps) {
         <Animated.View style={[styles.sheet, { height: sheetHeight }, sheetStyle]}>
           {/* The panel can also sample the page independently of the scrim.
               Android keeps the static wash while this long list is open. */}
-          <SheetGlassFill allThemes blur={Platform.OS !== "android" && !typing} style={[StyleSheet.absoluteFill, styles.surface]} />
+          {scroller
+            ? <View style={[StyleSheet.absoluteFill, { backgroundColor: isLight && skin ? skin.page : "#000000" }]} />
+            : <SheetGlassFill allThemes blur={Platform.OS !== "android" && !typing} style={[StyleSheet.absoluteFill, styles.surface]} />}
           <DrawerExpandContext.Provider value={expand}>
             <View style={styles.top} onLayout={(e) => { grabHeight.value = e.nativeEvent.layout.height; }}>
               {grab}

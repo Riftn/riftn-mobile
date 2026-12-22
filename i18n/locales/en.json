@@ -940,7 +940,7 @@
       "liveHidden": "Live hidden",
       "options": "Activity options",
       "expand": "Expand activity info",
-      "compact": "Compact activity info",
+      "compact": "Compact activity bar",
       "replay": "Replay",
       "showBar": "Show activity bar",
       "storyHidden": "Story hidden",
@@ -5071,6 +5071,9 @@
     "unavailable": "Profile not available"
   },
   "tv": {
+    "nowOn": "Now on {{device}}",
+    "tipNow": "Tip",
+    "nowOnHint": "Play something on your TV and you can tip it from here too.",
     "sortAZ": "A to Z",
     "sortMostChannels": "Most channels",
     "filterThemes": "Themes",
@@ -11709,7 +11712,7 @@
       "inApp": "In the Riftn app",
       "inAppHint": "Each viewer's app draws them over your stream. Works from your phone, the browser, a capture card or OBS, and costs you nothing.",
       "inVideo": "In my video (OBS)",
-      "inVideoHint": "OBS burns them into your picture, so they are in your replays and anywhere your stream is watched.",
+      "inVideoHint": "OBS burns them into your picture, so they are in your replays and anywhere your stream is watched. Chat stays out: Riftn shows it to viewers in full screen and on phones.",
       "warnDoubles": "Your OBS overlay is connected, but your widgets are also set to show in the Riftn app, so viewers see every alert twice.",
       "switchToVideo": "Show them in my video instead",
       "warnNoObs": "No OBS overlay is connected right now. Until you add the browser source, viewers won't see your widgets.",

@@ -98,13 +98,14 @@ const renderPullScroll = (props: React.ComponentProps<typeof PullRefreshScrollVi
 const SEARCH_ACTION = { width: 28, height: 28, borderRadius: 6, alignItems: "center", justifyContent: "center" } as const;
 const LIGHT_TOOL = { backgroundColor: "rgba(0,0,0,0.08)" } as const;
 const TOOL = { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.08)" } as const;
+const BARE_TOOL = { backgroundColor: "transparent" } as const;
 const TOOL_HIT = { left: 3, right: 3, top: 4, bottom: 4 } as const;
 
 const DirectMessagesInner: React.FC = () => {
   usePerfProbe("DirectMessages");
   const { t } = useTranslation();
   const { theme, isLight, skin } = useAppTheme();
-  const toolInk = isLight ? "#27272A" : "#D4D4D8";
+  const toolInk = theme === "scroller" ? "#FFFFFF" : isLight ? "#27272A" : "#D4D4D8";
   const titleIconUrl = themeIconUrl(theme, 'messages');
   const searchField = useSearchFieldMaterial();
   const navigation = useNavigation<any>();
@@ -1008,19 +1009,20 @@ const DirectMessagesInner: React.FC = () => {
         <View testID="dm-top-row" style={theme === "winter" && skin
           ? [skin.card, { paddingVertical: 6, marginHorizontal: chatSpacing.inset, marginTop: 4 }]
           : { paddingTop: 4 }}>
-          <View testID="dm-title-row" style={{ flexDirection: "row", alignItems: "center", height: 48, paddingLeft: 16, paddingRight: 12, gap: 6 }}>
-            {titleIconUrl ? (
+          <View testID="dm-title-row" style={{ flexDirection: "row", alignItems: "center", height: 48, paddingLeft: theme === "scroller" ? 96 : 16, paddingRight: theme === "scroller" ? 6 : 12, gap: 6 }}>
+            {/* Scroller: the title in the middle and bare icons, like its other pages. */}
+            {titleIconUrl && theme !== "scroller" ? (
               <Image source={{ uri: titleIconUrl }} style={{ width: 32, height: 32, marginRight: 4, flexShrink: 0 }} contentFit="contain" cachePolicy="disk" accessible={false} />
             ) : null}
-            <Text className="flex-1 text-theme-neutrals-100" style={{ fontSize: 30, fontWeight: "800", letterSpacing: -0.6 }} numberOfLines={1}>
+            <Text className="flex-1 text-theme-neutrals-100" style={theme === "scroller" ? { fontSize: 17, fontWeight: "700", letterSpacing: -0.2, textAlign: "center" } : { fontSize: 30, fontWeight: "800", letterSpacing: -0.6 }} numberOfLines={1}>
               {t("messages.title")}
             </Text>
             <View testID="dm-top-tools" style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 4, paddingHorizontal: 3 }}>
-              <TouchableOpacity testID="dm-tool-menu" onPress={openMenu} style={[TOOL, isLight && LIGHT_TOOL, picking && { backgroundColor: isLight ? "rgba(0,0,0,0.16)" : "rgba(255,255,255,0.16)" }]} hitSlop={TOOL_HIT}
+              <TouchableOpacity testID="dm-tool-menu" onPress={openMenu} style={[TOOL, isLight && LIGHT_TOOL, theme === "scroller" && BARE_TOOL, picking && { backgroundColor: isLight ? "rgba(0,0,0,0.16)" : "rgba(255,255,255,0.16)" }]} hitSlop={TOOL_HIT}
                 accessibilityRole="button" accessibilityLabel={t("chatTabs.menu")}>
                 <Icon name="SlidersHorizontal" size={18} color={toolInk} />
               </TouchableOpacity>
-              <TouchableOpacity testID="dm-tool-new" onPress={openNewDM} style={[TOOL, isLight && LIGHT_TOOL]} hitSlop={TOOL_HIT}
+              <TouchableOpacity testID="dm-tool-new" onPress={openNewDM} style={[TOOL, isLight && LIGHT_TOOL, theme === "scroller" && BARE_TOOL]} hitSlop={TOOL_HIT}
                 accessibilityRole="button" accessibilityLabel={t("dm.newDm")}>
                 <Icon name="Plus" size={18} color={toolInk} />
               </TouchableOpacity>

@@ -6765,6 +6765,9 @@
     "photoSelectionCancelled": "Hilbijartina wêneyê hate betalkirin"
   },
   "tv": {
+    "nowOn": "Niha li ser {{device}}",
+    "tipNow": "Bexşîş",
+    "nowOnHint": "Li ser TV-ya xwe tiştekî lêde û tu dikarî ji vir jî bexşîşê bişînî.",
     "sortAZ": "A heta Z",
     "sortMostChannels": "Herî zêde kanal",
     "filterThemes": "Mijar",

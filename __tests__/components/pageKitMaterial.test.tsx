@@ -53,7 +53,8 @@ it.each(APP_THEMES)('%s header tabs sit in the pill row like the home tabs and k
   act(() => { tree = create(<PageHeaderContext.Provider value><PageTabs<string> value="browse" onChange={change} tabs={tabs} /></PageHeaderContext.Provider>); });
   const strip = tree.root.findByType('ScrollView' as any);
   // The home pill's 36pt row (same as phone web), no chip fills: the glass tile marks the lit tab.
-  expect(flatten(strip.props.style)).toMatchObject({ height: 36 });
+  // Scroller gives the tabs a 44pt row of their own under the title.
+  expect(flatten(strip.props.style)).toMatchObject({ height: theme.startsWith('scroller') ? 44 : 36 });
   const texts = tree.root.findAllByType('Text' as any).map((node) => node.props.children);
   expect(texts).toEqual(['Browse', 'Sell']);
   const chips = tree.root.findAllByType('Pressable' as any);

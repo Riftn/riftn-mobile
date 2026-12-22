@@ -8,6 +8,8 @@ import type { PostTypeOption } from "./FeedFilterPanel";
 import { homeTabEvents } from "../../libs/eventBus";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import HomeHeader from "../HomeHeader";
+import ScreenHeader from "../ScreenHeader";
+import { useAppTheme } from "../../context/ThemeContext";
 import { useDrawerActions } from "../../context/DrawerContext";
 
 /**
@@ -19,6 +21,7 @@ export default function PostFeedNav({ onBack, withLogo = false }: { onBack: () =
   const navigation = useNavigation<any>();
   const { openDrawer } = useDrawerActions();
   const { t } = useTranslation();
+  const scroller = useAppTheme().theme === "scroller";
   const items = useFeedNavItems();
   const [sourceTab] = useState(() => homeTabEvents.visibleTab());
   const activeIndex = Math.max(0, items.findIndex(item => item.postType === sourceTab));
@@ -41,6 +44,14 @@ export default function PostFeedNav({ onBack, withLogo = false }: { onBack: () =
     else openFeed(items[activeIndex].postType);
   }, [navigation, onBack, openFeed, items, activeIndex]);
 
+  // Scroller: a post is a page of its own, with its name over it.
+  if (scroller) {
+    return (
+      <View testID="post-feed-nav">
+        <ScreenHeader title={t("screens.post", "Post")} canGoBack onBackPress={handleBack} />
+      </View>
+    );
+  }
   return (
     <View testID="post-feed-nav">
       {withLogo ? (

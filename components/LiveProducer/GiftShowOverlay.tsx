@@ -2,9 +2,9 @@
  * The animation a tip gift plays over a live: a heart that bursts, a box of
  * chocolates, a marching shield wall, a trophy with fireworks.
  *
- * Every gift has its own. The small ones stay in the bottom third of the
- * picture and the four biggest take the whole screen. The drawing is the same
- * file riftn.com plays, shown here in a see-through layer over the player, so
+ * Every gift has its own. The small ones fill the bottom half, fading out
+ * towards the top, and the four biggest take the whole screen. The drawing is
+ * the same file riftn.com plays, shown here in a see-through layer over the player, so
  * a gift looks the same on the site and in the app. The layer is made the
  * first time a gift lands, never with the screen.
  *
@@ -20,13 +20,17 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { TipAnimationItem } from "../../hooks/useTipAnimations";
 
 /** Bump with the page on riftn.com, so nobody plays a stale copy. */
-export const GIFT_SHOW_PAGE = "https://riftn.com/gift-show/?v=1";
+export const GIFT_SHOW_PAGE = "https://riftn.com/gift-show/?v=2";
 /** The most gifts waiting for the layer to come up. Older ones give way. */
 const MAX_WAITING = 3;
 
 type Job = { key: string; name?: string };
 
-export function GiftShowOverlay({ items }: { items: TipAnimationItem[] }) {
+export function GiftShowOverlay({ items, onIdle }: {
+  items: TipAnimationItem[];
+  /** Nothing left to play, or nothing could be. */
+  onIdle?: () => void;
+}) {
   const reduced = useReducedMotion();
   const insets = useSafeAreaInsets();
   const web = useRef<WebView>(null);
@@ -61,16 +65,19 @@ export function GiftShowOverlay({ items }: { items: TipAnimationItem[] }) {
   const onMessage = useCallback((event: WebViewMessageEvent) => {
     let message: { source?: string; type?: string };
     try { message = JSON.parse(event.nativeEvent.data); } catch { return; }
-    if (message.source !== "gift-show" || message.type !== "ready") return;
+    if (message.source !== "gift-show") return;
+    if (message.type === "idle") return onIdle?.();
+    if (message.type !== "ready") return;
     ready.current = true;
     for (const job of waiting.current.splice(0)) play(job);
-  }, [play]);
+  }, [play, onIdle]);
 
   const fail = useCallback(() => {
     ready.current = false;
     waiting.current = [];
     setBroken(true);
-  }, []);
+    onIdle?.();
+  }, [onIdle]);
 
   // No web view on the web build; the site draws its own.
   if (Platform.OS === "web" || !mounted || broken) return null;

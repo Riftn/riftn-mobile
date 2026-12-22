@@ -5,6 +5,8 @@ import { ReactionArrivalScope } from "../components/ChatReactions/ReactionArriva
 import { usePerfProbe } from "../libs/perfTrace";
 import MessageSearch from "../components/DM/MessageSearch";
 import { setLockedMediaPayer } from "../libs/dmLocked";
+import { payInChat } from "../libs/chat-token-pay";
+import { APP_TOKENS_QUERY_KEY, useAppTokens, useAppTokensEnabled } from "../hooks/useAppTokens";
 import MessageSurface from "../components/DM/MessageSurface";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useDraftState } from "../hooks/useDraftState";
@@ -500,10 +502,15 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     unpinMessage();
   }, [unpinMessage]);
 
-  // DHB balance for display & validation in fee / tip UI
+  // Balance for display & validation in fee / tip UI: the in-app one while
+  // chat payments come out of it, the wallet's otherwise.
+  const appTokens = useAppTokensEnabled();
+  const { data: appAccount } = useAppTokens(appTokens);
   const dhbBalance = useMemo(
-    () => (user as any)?.tokenBalances?.DHB ?? null,
-    [user],
+    () => appTokens
+      ? (appAccount ? Math.floor(Number(appAccount.balance) * 100) / 100 : null)
+      : (user as any)?.tokenBalances?.DHB ?? null,
+    [user, appTokens, appAccount],
   );
 
   // Optimistic messages (global store — survives navigation)
@@ -1602,7 +1609,19 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
 
 
   const payDmFee = useCallback(
-    async (feeAmount: number): Promise<string> => {
+    async (feeAmount: number, ref: string): Promise<string> => {
+      // From the in-app balance: nothing is signed and the receipt stands in
+      // for the transaction hash.
+      if (appTokens) {
+        if (!peer.address) throw new Error("Recipient address unknown");
+        const paid = await payInChat({ ref, to: peer.address, amount: feeAmount });
+        const me = user?.walletAddress || user?.address;
+        if (paid.balance != null) {
+          scheduleQueryClient.setQueryData([APP_TOKENS_QUERY_KEY, me?.toLowerCase() ?? null], (old: any) => (old ? { ...old, balance: paid.balance } : old));
+        }
+        void scheduleQueryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
+        return paid.receipt;
+      }
       if (
         !provider || !account || !chainId ||
         !tokenContract || !controllerContract ||
@@ -1659,7 +1678,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
 
       return txHash;
     },
-    [provider, account, chainId, tokenContract, controllerContract, tokenMeta, tokenAddress, controllerAddress, ethers, peer.address, patchUser],
+    [appTokens, user, scheduleQueryClient, provider, account, chainId, tokenContract, controllerContract, tokenMeta, tokenAddress, controllerAddress, ethers, peer.address, patchUser],
   );
 
   // The queue is a module-level singleton that runs outside React lifecycle.

@@ -2,7 +2,7 @@ import React, { useCallback, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useAuthActions, useUser } from "../../context/AuthContext";
-import { setActivityBarHidden, setActivityExpanded, setActivityItemsHidden, useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
+import { setActivityBarHidden, setActivityItemsHidden, setActivityView, useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { blockUser } from "../../services/block.service";
 import { muteUser } from "../../services/mute.service";
@@ -17,15 +17,17 @@ export type ActivityTarget = {
   creator?: string;
 };
 
-export function ActivityShelfMenu({ visible, target, onClose, bar = "activity", onModerated }: {
+export function ActivityShelfMenu({ visible, target, onClose, bar = "activity", compact = false, onModerated }: {
   visible: boolean;
   target?: ActivityTarget;
   onClose: () => void;
   bar?: "activity" | "status";
+  /** The row is showing faces only right now. */
+  compact?: boolean;
   onModerated?: () => void;
 }) {
   const { t } = useTranslation();
-  const { statusesHidden, expanded } = useActivityShelfPreferences();
+  const { statusesHidden } = useActivityShelfPreferences();
   const restoring = bar === "status" && statusesHidden;
   const { requireAuth } = useAuthActions();
   const user = useUser();
@@ -47,11 +49,11 @@ export function ActivityShelfMenu({ visible, target, onClose, bar = "activity", 
     label: restoring ? t("notes.showStatusBar", { defaultValue: "Show status bar" }) : bar === "status" ? t("notes.hideStatusBar", { defaultValue: "Hide status bar" }) : t("stories.activity.hideBar", { defaultValue: "Hide activity bar" }),
     onPress: run(() => setActivityBarHidden(!restoring, bar)), secondary: true,
   }];
-  // A busy row turns into faces only; this keeps the full pills instead.
+  // Always offers the look the row does not have right now.
   if (bar === "activity") tiles.push({
-    key: "expand", icon: expanded ? "Minimize2" : "Maximize2", secondary: true,
-    label: expanded ? t("stories.activity.compact", { defaultValue: "Compact activity info" }) : t("stories.activity.expand", { defaultValue: "Expand activity info" }),
-    onPress: run(() => setActivityExpanded(!expanded)),
+    key: "expand", icon: compact ? "Maximize2" : "Minimize2", secondary: true,
+    label: compact ? t("stories.activity.expand", { defaultValue: "Expand activity info" }) : t("stories.activity.compact", { defaultValue: "Compact activity bar" }),
+    onPress: run(() => setActivityView(compact ? "full" : "faces")),
   });
 
   if (target) {

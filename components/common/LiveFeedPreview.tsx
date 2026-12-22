@@ -30,6 +30,7 @@ import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
 import { useStreamPresence } from '../../hooks/useStreamPresence';
 import { useLivePaused } from '../../hooks/useLivePaused';
 import { useLiveEnded } from '../../hooks/useLiveEnded';
+import { rememberVideoAspect } from '../../hooks/useMediaAspect';
 
 interface Props {
   replay?: boolean;
@@ -93,19 +94,22 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
   // over, so the stream carries on instead of reconnecting from a spinner.
   const player = useSharedLivePlayer(url, undefined, broadcastPaused)!;
   useEffect(() => {
-    if (!onStreamAspect) return;
+    if (!onStreamAspect && (!streamId || replay)) return;
     let active = true;
     const measure = async (size?: { width: number; height: number }) => {
       if (!size || size.width <= 0 || size.height <= 0) return;
       const ratio = size.width / size.height;
       const rotated = replay && Platform.OS !== 'web' && await videoQuarterTurn(url, size);
-      if (active) onStreamAspect(url, rotated ? 1 / ratio : ratio);
+      if (!active) return;
+      // Opening the live from here lays the room out in this shape at once.
+      if (streamId && !replay) rememberVideoAspect(`live:${streamId}`, ratio);
+      onStreamAspect?.(url, rotated ? 1 / ratio : ratio);
     };
     const source = player.addListener('sourceLoad', ({ availableVideoTracks }) => { void measure(availableVideoTracks[0]?.size); });
     const track = player.addListener('videoTrackChange', ({ videoTrack }) => { void measure(videoTrack?.size); });
     void measure(player.videoTrack?.size ?? player.availableVideoTracks[0]?.size);
     return () => { active = false; source.remove(); track.remove(); };
-  }, [player, url, onStreamAspect, replay]);
+  }, [player, url, onStreamAspect, replay, streamId]);
   const inMini = useSyncExternalStore(subscribeLiveMini, () => liveMiniOwnsPlayer(url));
   const focused = useScreenFocused();
   const playbackAllowed = useFeedPlaybackAllowed();

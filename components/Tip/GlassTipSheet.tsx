@@ -58,6 +58,7 @@ import Icon from "../ui/Icon";
 import { useUser, useAuthActions } from "../../context/AuthContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { APP_TOKENS_QUERY_KEY, useAppTokens, useAppTokensEnabled } from "../../hooks/useAppTokens";
+import { noteSentGift } from "../../libs/sent-gifts";
 import { newAppTokenKey, tipWithAppTokens, toTokenAmount } from "../../services/app-tokens.service";
 import { limitTip, supportedTokens } from "../../config/constants";
 import {
@@ -270,6 +271,11 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   const [phase, setPhase] = useState<
     "idle" | "funding" | "approving" | "sending" | "pending" | "sent" | "error"
   >("idle");
+  // A gift plays the moment it is paid, on the screen this sheet covers.
+  const giftPaid = !!giftTiers && visible && phase === "sent";
+  useEffect(() => {
+    if (giftPaid) closeSheet();
+  }, [giftPaid, closeSheet]);
   // Another token to pay with; it becomes DHB on Base before the tip is sent.
   const [payWith, setPayWith] = useState<TipFundingSource | null>(null);
   const [fundingLabel, setFundingLabel] = useState("");
@@ -484,6 +490,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
         }
         setPhase("sending");
         if (!appTipKey.current) appTipKey.current = newAppTokenKey();
+        if (giftTiers) noteSentGift(appTipKey.current);
         try {
           const res = await tipWithAppTokens({
             tokenId: tokenId > 0 ? String(tokenId) : undefined,

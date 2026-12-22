@@ -215,7 +215,7 @@ it('pairs filters with the centre foreground and uses flat search headers in Scr
   const read = (file: string) => readFileSync(resolve(__dirname, '../..', file), 'utf8');
   expect(read('components/Home/FeedFilterPanel.tsx')).toContain('color: skin.centreIcon');
   expect(read('components/ui/FeedPillSurface.tsx')).toContain('StyleSheet.absoluteFill, skin.strip]');
-  expect(read('components/Search/ExploreCleanList.tsx')).toContain('backgroundColor: scroller.tabIconActive');
+  expect(read('components/Search/ExploreCleanList.tsx')).toContain('active && { backgroundColor: scroller.centre.backgroundColor }');
   for (const color of SCROLLER_COLORS) {
     const skin = tintSkin(getThemeSkin('scroller')!, themeAccent('scroller', { scroller: color.hue }, []));
     expect(skin.centreIcon).not.toBe(skin.centre.backgroundColor);

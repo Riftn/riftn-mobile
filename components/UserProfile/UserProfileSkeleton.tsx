@@ -30,13 +30,13 @@ const UserProfileSkeleton: React.FC<{ seed?: ProfileIdentitySeed | null }> = ({ 
     return (
       <View>
         {!scroller && <SkeletonBlock className="w-full animate-pulse" style={{ height: 108 }} />}
-        <View style={{ flexDirection: scroller ? 'row-reverse' : 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: scroller ? 56 : 16, gap: 16 }}>
+        <View style={{ flexDirection: scroller ? 'column' : 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: scroller ? 56 : 16, gap: scroller ? 10 : 16 }}>
           {hasIdentity ? <Avatar uri={seedAvatar} name={seed?.displayName} size={PROFILE_AVATAR_SIZE} radius={faceRadius} />
             : <SkeletonBlock style={{ width: PROFILE_AVATAR_SIZE, height: PROFILE_AVATAR_SIZE, borderRadius: faceRadius }} />}
-          <View style={{ flex: 1, gap: 12 }}>
-            <SkeletonBlock style={{ width: '70%', height: 22, borderRadius: 4 }} />
-            <SkeletonBlock style={{ width: '50%', height: 14, borderRadius: 4 }} />
-            <SkeletonBlock style={{ width: '100%', height: 28, borderRadius: 6 }} />
+          <View style={scroller ? { alignItems: 'center', alignSelf: 'stretch', gap: 12 } : { flex: 1, gap: 12 }}>
+            <SkeletonBlock style={{ width: scroller ? '40%' : '70%', height: 22, borderRadius: 4 }} />
+            <SkeletonBlock style={{ width: scroller ? '26%' : '50%', height: 14, borderRadius: 4 }} />
+            <SkeletonBlock style={{ width: scroller ? '64%' : '100%', height: 28, borderRadius: 6 }} />
           </View>
         </View>
       </View>
