@@ -2,9 +2,9 @@
  * Who owns the fractions of one post, port of web's lib/api/token-holders.
  *
  * Every post is an ERC-1155 id with 1000 fractions. The addresses come from
- * the creator, everyone who traded it on the market, and the collection's
- * TransferSingle and TransferBatch events over roughly the last two weeks on
- * Base (the same as web), then each address's current balance is read with balanceOf, so a
+ * the chain index's own list of owners, the creator and everyone who traded
+ * it on the market. When that list can't be read, the collection's transfer
+ * events over roughly the last two weeks stand in (the same as web). Then each address's current balance is read with balanceOf, so a
  * seller who has since sold out drops off.
  */
 import { STREAM_COLLECTION_CONTRACT_ADDRESSES } from "../config/web3.constants";
@@ -51,6 +51,32 @@ function movedOf(log: Log, id: bigint): bigint {
 }
 
 /**
+ * Every current owner from the chain index, in one short call. Null when it
+ * can"t be read in full; the caller then falls back to the transfer scan,
+ * which only reaches back about two weeks and missed older owners.
+ */
+export async function getAllOwners(rpcUrl: string, contract: string, tokenId: number | string): Promise<string[] | null> {
+  if (!/\.alchemy\.com\/v2\//.test(rpcUrl)) return null;
+  const base = `${rpcUrl.replace("/v2/", "/nft/v3/")}/getOwnersForNFT?contractAddress=${contract}&tokenId=${tokenId}`;
+  const owners: string[] = [];
+  let pageKey = "";
+  try {
+    for (let page = 0; page < 5; page++) {
+      const res = await fetch(pageKey ? `${base}&pageKey=${encodeURIComponent(pageKey)}` : base);
+      if (!res.ok) return null;
+      const body = await res.json() as { owners?: unknown; pageKey?: string | null };
+      if (!Array.isArray(body.owners)) return null;
+      owners.push(...body.owners.map(String));
+      pageKey = body.pageKey || "";
+      if (!pageKey) return owners;
+    }
+  } catch {
+    // Offline or refused: use the scan.
+  }
+  return null;
+}
+
+/**
  * `known`: addresses that hold or have held it (the creator, everyone who
  * traded it on the market). The transfer scan only reaches back about two
  * weeks, so an older buyer, or the creator whose mint is older, fell off the
@@ -77,9 +103,15 @@ export async function getTokenHolders(
   const block = await rpc<string>(url, "eth_blockNumber", []);
   const latest = BigInt(block);
 
+  const owners = await getAllOwners(url, contract, tokenId);
+  for (const a of owners ?? []) {
+    const addr = a.toLowerCase();
+    if (/^0x[0-9a-f]{40}$/.test(addr) && addr !== ZERO) addresses.add(addr);
+  }
+
   // Best effort: a node that refuses the range still leaves the known list.
   let logs: Log[] = [];
-  try {
+  if (!owners) try {
     const from = latest > RECENT_BLOCKS ? latest - RECENT_BLOCKS : BigInt(0);
     logs = await rpc<Log[]>(url, "eth_getLogs", [
       { address: contract, topics: [[TRANSFER_SINGLE, TRANSFER_BATCH]], fromBlock: `0x${from.toString(16)}`, toBlock: block },
