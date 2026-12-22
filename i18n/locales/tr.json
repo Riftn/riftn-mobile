@@ -1709,6 +1709,8 @@
       "options": "Etkinlik seçenekleri",
       "expand": "Etkinlik bilgisini genişlet",
       "compact": "Etkinlik çubuğunu daralt",
+      "hideTags": "Etiketleri gizle",
+      "showTags": "Etiketleri göster",
       "replay": "Tekrar",
       "showBar": "Etkinlik çubuğunu göster",
       "storyHidden": "An gizlendi",

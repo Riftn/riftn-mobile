@@ -854,6 +854,8 @@
       "options": "Activiteitsopties",
       "expand": "Activiteitsinfo uitklappen",
       "compact": "Activiteitenbalk compact maken",
+      "hideTags": "Labels verbergen",
+      "showTags": "Labels tonen",
       "replay": "Herhaling",
       "showBar": "Activiteitenbalk tonen",
       "storyHidden": "Moment verborgen",

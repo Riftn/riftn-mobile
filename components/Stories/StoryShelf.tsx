@@ -494,6 +494,7 @@ function PillFace({ children, seen, closeFriends, kind }: { children: React.Reac
   const { isLight } = useAppTheme();
   // One even ring for every kind, in its tag's colour. Once viewed only the ring goes, the word tag stays.
   const busy = React.useContext(AvatarsOnly);
+  const { tagsHidden } = useActivityShelfPreferences();
   const kindRing = kind ? tagFills[kind][isLight ? 2 : 0] : c.ring;
   const ring = seen ? "transparent" : closeFriends && !busy ? "#22c55e" : kindRing;
   const face = useFace();
@@ -502,7 +503,7 @@ function PillFace({ children, seen, closeFriends, kind }: { children: React.Reac
       {children}
     </View>
   );
-  return busy && kind ? <TaggedFace kind={kind}>{ringed}</TaggedFace> : ringed;
+  return busy && kind && !tagsHidden ? <TaggedFace kind={kind}>{ringed}</TaggedFace> : ringed;
 }
 
 /** Time left until `at`. Ticks each second only in the last minute or two. */

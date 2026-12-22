@@ -854,6 +854,8 @@
       "options": "Options d’activité",
       "expand": "Développer les infos d'activité",
       "compact": "Réduire la barre d’activité",
+      "hideTags": "Masquer les étiquettes",
+      "showTags": "Afficher les étiquettes",
       "replay": "Rediffusion",
       "showBar": "Afficher la barre d’activité",
       "storyHidden": "Moment masqué",
