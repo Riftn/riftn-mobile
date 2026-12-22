@@ -106,15 +106,20 @@ function useSlidePreview(url: string | null): LinkPreviewData | null {
 }
 
 /** Preview card: the page picture, its site and title, then Open link. */
-function SlideLinkCard({ url, preview }: { url: string; preview: LinkPreviewData }) {
+function SlideLinkCard({ url, preview, pictureHeight }: { url: string; preview: LinkPreviewData; pictureHeight: number }) {
   const { t } = useTranslation();
   const image = preview.image ? outsideImage(preview.image) : undefined;
   const favicon = getLinkPreviewFavicon(url);
   const [broken, setBroken] = useState(false);
   return (
-    <View style={{ gap: 16 }}>
+    <View style={{ gap: 16, flexShrink: 1 }}>
       <Pressable onPress={() => openInApp(url)} style={({ pressed }) => [styles.linkCard, pressed && { opacity: 0.85 }]} accessibilityRole="link">
-        {image && !broken ? <Image source={{ uri: image }} style={{ width: "100%", aspectRatio: 1.91 }} contentFit="cover" onError={() => setBroken(true)} /> : null}
+        {/* The picture gives way first, so the words never run up under the tabs. */}
+        {image && !broken && pictureHeight > 0 ? (
+          <View style={{ height: pictureHeight, flexShrink: 1, minHeight: 0 }}>
+            <Image source={{ uri: image }} style={StyleSheet.absoluteFill} contentFit="cover" onError={() => setBroken(true)} />
+          </View>
+        ) : null}
         <View style={{ paddingHorizontal: 14, paddingTop: 12, paddingBottom: 14 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             {favicon ? <Image source={{ uri: favicon }} style={{ width: 14, height: 14, borderRadius: 3 }} /> : null}
@@ -146,7 +151,7 @@ function quotedPicture(q: Record<string, any>): string | undefined {
 }
 
 /** A quote as a reply chain: the quoted post first, a thread line down to the quoter's words. */
-function QuoteChain({ still, quoted, words }: { still: ReelStill; quoted: Record<string, any>; words: React.ReactNode }) {
+function QuoteChain({ still, quoted, words, short }: { still: ReelStill; quoted: Record<string, any>; words: React.ReactNode; short: boolean }) {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<any>();
   const user = quoted.minterUser || {};
@@ -171,7 +176,7 @@ function QuoteChain({ still, quoted, words }: { still: ReelStill; quoted: Record
             {handle ? `  @${handle}` : ""}{when ? ` · ${formatRelativeTime(when, i18n.language, "narrow")}` : ""}
           </Text>
           {!!text && <Text numberOfLines={4} style={styles.chainText}>{text}</Text>}
-          {picture ? <Image source={{ uri: picture }} style={styles.chainPicture} contentFit="cover" /> : null}
+          {picture && !short ? <Image source={{ uri: picture }} style={styles.chainPicture} contentFit="cover" /> : null}
         </View>
       </Pressable>
       <View style={{ flexDirection: "row", gap: 12 }}>
@@ -193,6 +198,10 @@ interface Props {
   width: number;
   height: number;
   sideRail?: boolean;
+  /** Where the words may start: under the back button, or under the feed tabs. */
+  top?: number;
+  /** What the creator row (and any button row) takes at the bottom. */
+  foot?: number;
   isActive: boolean;
   /** The creator's profile post background (libs/postBackgrounds). */
   bgId?: string | null;
@@ -204,7 +213,7 @@ interface Props {
   onOpenLocked: OpenLocked;
 }
 
-function TextPoster({ still, height, sideRail, isActive, bgId, showBg = true }: Props) {
+function TextPoster({ still, width, height, top = TOP, foot = FOOT, sideRail, isActive, bgId, showBg = true }: Props) {
   const { t } = useTranslation();
   const words = useMemo(() => posterText(still.text || ""), [still.text]);
   const segments = useMemo(() => parseTextToSegments(words), [words]);
@@ -226,7 +235,11 @@ function TextPoster({ still, height, sideRail, isActive, bgId, showBg = true }: 
   const ink = bg ? POST_BG_INK[bg.tone] : POST_BG_INK.dark;
   const size = posterSize(words.length);
   // The words get the middle of the screen; the chrome owns the edges.
-  const maxTextHeight = Math.max(160, height - 330);
+  // 80 is the quote mark above them and the "more" under them.
+  const maxTextHeight = Math.max(160, Math.min(height - 330, height - top - foot - 80));
+  // A small phone has no room for a card's picture as well as its words.
+  const short = height - top - foot < 440;
+  const pictureHeight = short ? 0 : (width - EDGE * 2 - (sideRail ? 56 : 0)) / 1.91;
   const [overflows, setOverflows] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const onTextLayout = (e: LayoutChangeEvent) => {
@@ -259,17 +272,18 @@ function TextPoster({ still, height, sideRail, isActive, bgId, showBg = true }: 
   if (mode !== "poster") {
     return (
       <View style={[StyleSheet.absoluteFill, { backgroundColor: "#000" }]} className="dark-surface">
-        <View style={[styles.posterBody, sideRail && { paddingRight: EDGE + 56 }]}>
+        <View style={[styles.posterBody, { paddingTop: top, paddingBottom: foot }, sideRail && { paddingRight: EDGE + 56 }]}>
           {mode === "quote" && quoted ? (
             <QuoteChain
               still={still}
               quoted={quoted}
-              words={words ? <Text numberOfLines={6} style={styles.cardWords}>{renderSegments(segments)}</Text> : null}
+              short={short}
+              words={words ? <Text numberOfLines={short ? 3 : 6} style={styles.cardWords}>{renderSegments(segments)}</Text> : null}
             />
           ) : mode === "link" && linkUrl && linkPreview ? (
-            <View style={{ gap: 16 }}>
-              {!!linkSegments?.length && <Text numberOfLines={5} style={styles.cardWords}>{renderSegments(linkSegments)}</Text>}
-              <SlideLinkCard url={linkUrl} preview={linkPreview} />
+            <View style={{ gap: 16, flexShrink: 1 }}>
+              {!!linkSegments?.length && <Text numberOfLines={short ? 3 : 5} style={styles.cardWords}>{renderSegments(linkSegments)}</Text>}
+              <SlideLinkCard url={linkUrl} preview={linkPreview} pictureHeight={pictureHeight} />
             </View>
           ) : words ? (
             <Text numberOfLines={3} style={styles.pollIntro}>{renderSegments(segments)}</Text>
@@ -287,7 +301,7 @@ function TextPoster({ still, height, sideRail, isActive, bgId, showBg = true }: 
       ) : (
         <LinearGradient colors={["#2a2152", "#0d0d14", "#0f2a38"]} locations={[0, 0.55, 1]} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
       )}
-      <View style={[styles.posterBody, sideRail && { paddingRight: EDGE + 56 }]}>
+      <View style={[styles.posterBody, { paddingTop: top, paddingBottom: foot }, sideRail && { paddingRight: EDGE + 56 }]}>
         <Text style={[styles.quote, { color: ink.ink }]}>“</Text>
         {/* A long post opens in place the way a short's caption does: "more"
             under it, then the words scroll and "less" closes them. */}
@@ -325,14 +339,14 @@ function ChromePill({ label, onPress, full }: { label: string; onPress: () => vo
   );
 }
 
-function ArticleSlide({ still, width, sideRail, onOpenPost }: Props) {
+function ArticleSlide({ still, width, top = TOP, sideRail, onOpenPost }: Props) {
   const { t } = useTranslation();
   // Cleaned once per article: the body can be long, and the slide re-renders
   // each time it becomes or stops being the one on screen.
   const title = useMemo(() => readable(still.title || ""), [still.title]);
   const text = useMemo(() => readable(still.text || ""), [still.text]);
   return (
-    <View style={[StyleSheet.absoluteFill, styles.article, sideRail && { paddingRight: EDGE + 56 }]}>
+    <View style={[StyleSheet.absoluteFill, styles.article, { paddingTop: top }, sideRail && { paddingRight: EDGE + 56 }]}>
       {still.cover ? <Image source={{ uri: still.cover }} style={{ width: width - EDGE * 2 - (sideRail ? 56 : 0), aspectRatio: 16 / 9, borderRadius: 16, marginBottom: 20 }} contentFit="cover" /> : null}
       <Text style={styles.kicker}>{t("profile.articleShort", "Article")}</Text>
       <Text style={styles.articleTitle}>{title}</Text>
@@ -364,10 +378,14 @@ function ReelStillSlide(props: Props) {
 
 export default memo(ReelStillSlide);
 
+/** Clear of the top row, and of the creator row + action row at the foot. */
+const TOP = 84;
+const FOOT = 170;
+
 const styles = StyleSheet.create({
   // The shorts frame: EDGE sides like the caption, clear of the top row and of
   // the creator row + action row at the foot.
-  posterBody: { flex: 1, justifyContent: "center", paddingHorizontal: EDGE, paddingTop: 84, paddingBottom: 170 },
+  posterBody: { flex: 1, justifyContent: "center", paddingHorizontal: EDGE, paddingTop: TOP, paddingBottom: FOOT },
   quote: { fontSize: 64, lineHeight: 52, opacity: 0.4, fontFamily: "serif", marginBottom: 2 },
   words: { fontWeight: "600", letterSpacing: -0.2 },
   link: { textDecorationLine: "underline" },
@@ -379,7 +397,7 @@ const styles = StyleSheet.create({
   chromePill: { height: CHROME_SIZE, borderRadius: CHROME_RADIUS, paddingHorizontal: 16, alignItems: "center", justifyContent: "center", alignSelf: "flex-start", overflow: "hidden" },
   chromePillFull: { alignSelf: "stretch", height: 52, borderRadius: 10 },
   chromePillText: { color: "#fff", fontSize: 14, fontWeight: "600" },
-  article: { backgroundColor: "#0a0a0d", justifyContent: "center", paddingHorizontal: EDGE, paddingTop: 84, paddingBottom: 170 },
+  article: { backgroundColor: "#0a0a0d", justifyContent: "center", paddingHorizontal: EDGE, paddingTop: TOP, paddingBottom: FOOT },
   kicker: { color: "rgba(255,255,255,0.55)", fontSize: 12, fontWeight: "600", letterSpacing: 1.6, textTransform: "uppercase", marginBottom: 8 },
   articleTitle: { color: "#fff", fontSize: 24, lineHeight: 29, fontWeight: "700" },
   articleText: { color: "rgba(255,255,255,0.75)", fontSize: 15, lineHeight: 22, marginTop: 12 },
@@ -387,7 +405,7 @@ const styles = StyleSheet.create({
   cardWords: { color: "#fff", fontSize: 24, lineHeight: 31, fontWeight: "700", letterSpacing: -0.2 },
   pollIntro: { color: "rgba(255,255,255,0.7)", fontSize: 15, lineHeight: 21, marginBottom: 20 },
   mutedSmall: { color: "rgba(255,255,255,0.65)", fontSize: 13 },
-  linkCard: { borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.16)", overflow: "hidden" },
+  linkCard: { flexShrink: 1, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.16)", overflow: "hidden" },
   linkTitle: { color: "#fff", fontSize: 17, lineHeight: 22, fontWeight: "700", marginTop: 6 },
   chainAvatar: { width: 36, height: 36, borderRadius: 8 },
   chainLine: { flex: 1, width: 2, borderRadius: 1, marginTop: 6, backgroundColor: "rgba(255,255,255,0.25)" },
