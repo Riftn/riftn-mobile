@@ -3,8 +3,8 @@
  * plays for them away from the live's own player.
  *
  * The room hears a tip the moment it is paid, which can be before the sender's
- * own request has answered. The receipt ends with the key, so the room's copy
- * is told apart from a tip the same person sent on another device, which has
+ * own request has answered. The receipt ends with the key (a tip paid on
+ * chain is noted by its transaction), so the room's copy is told apart from a tip the same person sent on another device, which has
  * played nothing here yet and must.
  */
 const keys: string[] = [];
@@ -19,7 +19,7 @@ export function noteSentGift(key: string): void {
 
 export function sentFromHere(receipt: string | undefined): boolean {
   const r = receipt?.toLowerCase();
-  return !!r && keys.some((k) => r.endsWith(`:${k}`));
+  return !!r && keys.some((k) => r === k || r.endsWith(`:${k}`));
 }
 
 export type SentGift = { amount: number; message?: string };

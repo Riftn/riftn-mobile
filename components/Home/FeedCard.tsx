@@ -2750,7 +2750,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           giftTiers={isLive && isCurrentlyLive}
           giftOnStage
           onSuccess={(amount, _txHash, paid) => {
-            if (isLive && isCurrentlyLive) playSentGift({ amount, message: paid?.message });
+            if (isLive && isCurrentlyLive) playSentGift({ amount: paid?.giftAmount ?? amount, message: paid?.message });
           }}
         />
       ) : null}

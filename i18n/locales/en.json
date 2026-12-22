@@ -10516,6 +10516,15 @@
     "shareLive": "Watch {{name}} live on Riftn now! \"{{title}}\"",
     "shareReplay": "Watch {{name}}'s live replay on Riftn"
   },
+  "shopAddress": {
+    "name": "Full Name *",
+    "address1": "Street Address *",
+    "address2": "Apt / Suite / Unit",
+    "city": "City *",
+    "state": "State / Province",
+    "zip": "Postal Code *",
+    "country": "Country *"
+  },
   "liveShop": {
     "title": "Shop this stream",
     "onAir": "On air",

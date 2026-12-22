@@ -153,6 +153,11 @@ export function payFractionTradeWithAppTokens(tradeId: string): Promise<{
   return apiClient.post("/app-tokens/fraction-trade/pay", { tradeId });
 }
 
+/** Where an order goes, field by field. Items made to order need it this way. */
+export interface ShopRecipient {
+  name: string; address1: string; address2: string; city: string; state: string; zip: string; country: string;
+}
+
 /**
  * Buy a Shop item with the app balance. The server prices it the same way the
  * checkout quote does; `tokens` is what the buyer was shown, and a different
@@ -160,7 +165,7 @@ export function payFractionTradeWithAppTokens(tradeId: string): Promise<{
  * `pending` = tokens held, the order is still being written (or handed back).
  */
 export function buyShopItemWithAppTokens(body: {
-  listingId: string; variantId?: string | null; tokenId?: string | null; shippingAddress?: string; notes?: string;
+  listingId: string; variantId?: string | null; tokenId?: string | null; shippingAddress?: string; recipient?: ShopRecipient; notes?: string;
   tokens: number; key: string;
 }): Promise<{ ok: true; state: "paid" | "pending"; orderId?: string; amount: string; balance: string; already?: boolean }> {
   return apiClient.post("/app-tokens/shop/buy", {
