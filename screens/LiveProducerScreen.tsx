@@ -62,6 +62,7 @@ import { useStreamOverlay } from "../hooks/useStreamOverlay";
 import { createHostTipReader } from "../libs/tipTts";
 import { useReactions } from "../hooks/useReactions";
 import { useStreamDetails } from "../hooks/useStreamDetails";
+import { missedResume } from "../libs/live-status";
 import GlassModal from "../components/ui/GlassModal";
 import { appendReaction, capChatRows, confirmChatTip, isAnonymousTip, tipChatSender, localRowId, replayReactionRows } from "../libs/live-chat-moments";
 import { LivestreamEvents, StreamActivityType } from "../services/enums/livestream.enum";
@@ -304,6 +305,23 @@ const LiveProducerScreen: React.FC = () => {
     };
   }, [streamPaused, graceCountdown]);
 
+  // The reconnect that ends a pause can come back before this phone's own
+  // socket does, and then "resumed" is never heard: ask until it is back.
+  const pausedAtRef = useRef<number | null>(null);
+  useEffect(() => {
+    pausedAtRef.current = streamPaused ? Date.now() : null;
+    if (!streamPaused) return;
+    const timer = setInterval(() => refetchStream(true), 10_000);
+    return () => clearInterval(timer);
+    // refetchStream is remade with the language only; the pause drives this.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [streamPaused]);
+  useEffect(() => {
+    if (!missedResume(streamEntity, pausedAtRef.current)) return;
+    setStreamPaused(false);
+    setGraceCountdown(0);
+  }, [streamEntity]);
+
   // Centralized chat activity list for ProducerFloatingChat
   const [chatActivities, setChatActivities] = useState<
     Array<{
@@ -542,9 +560,7 @@ const LiveProducerScreen: React.FC = () => {
     const subs: Array<() => void> = [];
     const make = (evt: LivestreamEvents, handler: (d: any) => void) => {
       console.log("[LiveProducer] socket.on bind", evt);
-      const lifecycle = evt === LivestreamEvents.StartStream || evt === LivestreamEvents.EndStream ||
-        evt === LivestreamEvents.StreamPaused || evt === LivestreamEvents.StreamResumed;
-      const off = socketOn(evt, lifecycle ? inProducerRoom(streamId, handler) : handler) || (() => {});
+      const off = socketOn(evt, inProducerRoom(streamId, handler)) || (() => {});
       subs.push(off);
     };
 
@@ -1049,12 +1065,19 @@ const LiveProducerScreen: React.FC = () => {
   const handlePublisherError = useCallback(
     (err: any) => {
       console.log("[LiveProducer] WebRTCPublisher error escalated:", err);
-      publisherFailed?.(typeof err === "string" ? err : err?.message || t("copy.89661a0a6f9d", { defaultValue: "Publisher error" }));
+      const reason = typeof err === "string" ? err : err?.message || t("copy.89661a0a6f9d", { defaultValue: "Publisher error" });
       setPublisherConnected(false);
-      if (stage === "live" || stage === "starting") {
+      // From here on only a tap goes on air.
+      cancelAutoStartRef.current();
+      if (stage === "starting") {
+        // It never got on air: back to the preview with the reason, so Go Live
+        // can be pressed again. Ending it here threw the whole post away.
+        publisherFailed?.(reason);
+      } else if (stage === "live") {
         setCameraOff(true);
         end().catch(() => {});
       } else {
+        toastError(reason);
         setPreviewRequested(false);
       }
     },

@@ -11215,6 +11215,7 @@
     "tokenAmount": "{{amount}} tokens"
   },
   "goLive": {
+    "flipFailed": "Camera wisselen is niet gelukt",
     "camera": "Camera",
     "microphone": "Microfoon",
     "selectDevice": "Zet je camera of microfoon aan",

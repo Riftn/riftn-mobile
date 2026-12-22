@@ -11078,6 +11078,7 @@
     "tokenAmount": "{{amount}} tokens"
   },
   "goLive": {
+    "flipFailed": "No se pudo cambiar de cámara",
     "camera": "Cámara",
     "microphone": "Micrófono",
     "selectDevice": "Activa la cámara o el micrófono",

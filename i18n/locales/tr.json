@@ -11936,6 +11936,7 @@
     "tokenAmount": "{{amount}} jeton"
   },
   "goLive": {
+    "flipFailed": "Kamera değiştirilemedi",
     "camera": "Kamera",
     "microphone": "Mikrofon",
     "selectDevice": "Kamerayı veya mikrofonu aç",
