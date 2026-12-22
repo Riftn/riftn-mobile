@@ -1,4 +1,5 @@
 import { useHomePostFilter } from "../../hooks/useHomePostFilter";
+import { isPostAuthorMuted, useMutedAuthorsVersion } from "../../libs/muted-authors";
 import { spaceHomeAuthors } from "./spaceHomeAuthors";
 import { MenuViewport } from "../Chat/MenuViewport";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
@@ -748,6 +749,8 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     [tombstonesReady, deletedVersion, dislikedVersion],
   );
   const publicPost = useHomePostFilter();
+  // A boost is fetched on its own, so a mute has to be read here too.
+  const mutedVersion = useMutedAuthorsVersion();
   const cachedItems = useMemo(() => readPages(data?.pages ?? []), [readPages, data?.pages]);
   const rawItems = useMemo(
     () => params?.followingOnly ? cachedItems : cachedItems.filter(publicPost),
@@ -911,13 +914,13 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
       queuedBoostQueries
         .map((q, i) => {
           const post = (q.data as any)?.result;
-          return post && publicPost(post)
+          return post && publicPost(post) && !isPostAuthorMuted(post)
             ? ({ ...post, __boosted: true, __listKey: `boost-${queuedBoostIds[i]}` } as FeedItem)
             : null;
         })
         .filter(Boolean) as FeedItem[],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [queuedSignature, queuedBoostIds, publicPost],
+    [queuedSignature, queuedBoostIds, publicPost, mutedVersion],
   );
 
   // `showBoostSlot` gates the READ as well as the render. All three feed types
@@ -942,7 +945,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // which re-rendered the boosted card each time.
   const boostedRow = useMemo<FeedItem | null>(() => {
     const post = (boostedPost as any)?.result;
-    if (!boostedTokenId || !post || !publicPost(post)) return null;
+    if (!boostedTokenId || !post || !publicPost(post) || isPostAuthorMuted(post)) return null;
     return {
       ...post,
       // Read by FeedCard to draw the "Boosted" label. Paid placement at the
@@ -952,7 +955,8 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
       __boosted: true,
       __listKey: `boost-${boostedTokenId}-${boostSlot?.bookingId ?? ""}`,
     } as FeedItem;
-  }, [boostedTokenId, boostedPost, boostSlot?.bookingId, publicPost]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [boostedTokenId, boostedPost, boostSlot?.bookingId, publicPost, mutedVersion]);
 
   const rankedItems = useMemo<FeedItem[]>(() => {
     // Nothing to prepend, so leave the list exactly as it was. Filtering the

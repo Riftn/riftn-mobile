@@ -126,9 +126,10 @@ function pruneData(data: unknown, key: string): unknown {
  * other lists plain arrays). Only queries that actually change are written,
  * and each keeps its own updatedAt so nothing is marked fresh by this.
  */
-function pruneAuthorFromQueryCache(key: string): void {
+export function pruneAuthorFromQueryCache(key: string, only?: (queryKey: readonly unknown[]) => boolean): void {
   try {
     for (const query of queryClient.getQueryCache().getAll()) {
+      if (only && !only(query.queryKey)) continue;
       const data = query.state.data;
       if (data == null || typeof data !== "object") continue;
       const next = pruneData(data, key);

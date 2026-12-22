@@ -40,6 +40,7 @@ import { getMyScheduledPosts } from "../../services/scheduled.service";
 import ProfileTabBar, { type ProfileTabItem } from "./ProfileTabBar";
 import ProfileContentToolbar from "./ProfileContentToolbar";
 import ProfileBooksRow from "../Books/ProfileBooksRow";
+import { booksRowShown } from "../../libs/profile-cards";
 import ProfileArrangeSheet from "./ProfileArrangeSheet";
 import ProfileSelectSheet from "./ProfileSelectSheet";
 import ProfileFilterDrawer from "./ProfileFilterDrawer";
@@ -333,13 +334,14 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
       <ProfileContentToolbar {...toolbar} showViewToggle onArrange={address ? openArrange : undefined} onSelect={address ? openSelect : undefined} />
     </View>
   ), [headerTop, toolbar, address, openArrange, openSelect]);
+  const showBooks = booksRowShown(user?.customs);
   const homeListHeader = useMemo(() => (
     <View>
       {headerTop}
       <ProfileContentToolbar {...toolbar} showViewToggle onArrange={address ? openArrange : undefined} onSelect={address ? openSelect : undefined} />
-      <ProfileBooksRow address={address} />
+      {showBooks ? <ProfileBooksRow address={address} /> : null}
     </View>
-  ), [headerTop, toolbar, address, openArrange, openSelect]);
+  ), [headerTop, toolbar, address, openArrange, openSelect, showBooks]);
 
   const renderScene = (key: string, { onAnimatedScroll: workletScroll }: ProfilePaneScrollHandlers) => {
     const listHeader = key === "home" ? homeListHeader : CONTENT_BACKED_TABS.includes(key) ? contentListHeader : plainListHeader;

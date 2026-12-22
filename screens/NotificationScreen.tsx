@@ -71,7 +71,8 @@ import { formatShortAgo } from "../libs/date.util";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { seedUserProfileCache } from "../hooks/useUserProfileData";
 import { buildCdnPath, getAvatarUrl, getBadgeUrlFor, getShortsThumbnailUrl, getInlineBadgeOpticalStyle } from "../libs";
-import { toastError, toastSuccess } from "../libs/toast";
+import { clearCutoff } from "../libs/notification-cutoff";
+import { toastError, toastInfo, toastSuccess } from "../libs/toast";
 import { cdnImage } from "../libs/cdnImage";
 import { addDismissedIds, getDismissedIds } from "../libs/notifications.dismissed";
 import { openInApp } from "../libs/links.utils";
@@ -2472,10 +2473,12 @@ const NotificationScreen = () => {
   // deleting just those let the older ones surface straight after (Requests
   // 1618c2ba). Delete then clears the whole history on the server instead.
   const deleteAllMode = allShownSelected && hasMore && selectedFilter === 'all' && !searchQuery;
+  /** Every row this screen holds, for the clear's cutoff. */
+  const heldRows = useCallback(() => [...notificationsRef.current, ...countsSourceRef.current, ...customRowsRef.current], []);
   const requestClearAllFromSelection = () => {
     if (!walletAddress || clearingRef.current) return;
     setClearFailed(false);
-    setClearConfirmation({ wallet: walletAddress, through: Date.now() });
+    setClearConfirmation({ wallet: walletAddress, through: clearCutoff(heldRows()) });
   };
   const deleteSelected = async () => {
     const wallet = walletAddress;
@@ -2501,6 +2504,9 @@ const NotificationScreen = () => {
       }
       if (deleted.size === selectedIds.length) {
         setSelection(null);
+        // Everything on screen went, and the next page slides up into its
+        // place: say so, or the delete reads as having missed some.
+        if (allShownSelected && hasMore) toastInfo(t('notifications.olderLeft'));
       } else {
         setSelection(new Set(selectedIds.filter(id => !deleted.has(id))));
         reportActionError(undefined, t('notifications.deleteSelectedError', 'Some notifications could not be deleted. Try again.'));
@@ -2646,11 +2652,11 @@ const NotificationScreen = () => {
 
   const requestClearAll = useCallback(() => {
     if (!walletAddress || pendingCatchUp.current || pendingConfirmation.current || clearingRef.current) return;
-    pendingConfirmation.current = { wallet: walletAddress, through: Date.now() };
+    pendingConfirmation.current = { wallet: walletAddress, through: clearCutoff(heldRows()) };
     setQuickSettingsOpen(false);
     // iOS presents the confirmation when the settings modal has dismissed.
     if (Platform.OS !== "ios") clearTimer.current = setTimeout(showClearConfirmation, MOTION.close + 30);
-  }, [showClearConfirmation, walletAddress]);
+  }, [heldRows, showClearConfirmation, walletAddress]);
 
   const showCatchUp = useCallback(() => {
     if (!pendingCatchUp.current) return;

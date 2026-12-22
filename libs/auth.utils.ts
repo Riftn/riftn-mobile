@@ -4,6 +4,7 @@ import { clearAllEngagement } from './engagementCache';
 import { clearLinkCopyFloors } from './link-copy-floors';
 import { clearUnlockedTokens } from './unlocked-tokens';
 import { clearBlockedAuthors } from './blocked-authors';
+import { clearMutedAuthors } from './muted-authors';
 import { queryClient } from '../config/queryClient';
 
 /** Readable after the first unlock since boot, so a call can wake a locked phone signed in. */
@@ -294,6 +295,7 @@ export async function clearAuthData(): Promise<void> {
   try { clearUnlockedTokens(); } catch {}
   // And the session's blocked authors: they are this account's blocks.
   try { clearBlockedAuthors(); } catch {}
+  try { clearMutedAuthors(); } catch {}
   // The feed query caches are viewer-shaped (isLiked/isSaved ride in the
   // items), keyed without a viewer, and MMKV-persisted for 24h — clearing here
   // is what stops one account's engagement state painting for the next.

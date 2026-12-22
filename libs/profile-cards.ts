@@ -20,15 +20,27 @@ export function streamerLevelShown(customs: Record<string, unknown> | null | und
   return customs?.[STREAMER_LEVEL_VISIBILITY_KEY] !== "hidden";
 }
 
+/** The writer's books on their profile. Public `customs`, same key on web and the app; absent = shown. */
+export const BOOKS_ROW_VISIBILITY_KEY = "booksRowVisibility";
+
+export function booksRowShown(customs: unknown): boolean {
+  return (customs as Record<string, unknown> | null | undefined)?.[BOOKS_ROW_VISIBILITY_KEY] !== "hidden";
+}
+
 /** Show or hide the streamer level card on your own profile. */
-export function useStreamerLevelVisibility() {
+export const useStreamerLevelVisibility = () => useCardVisibility(STREAMER_LEVEL_VISIBILITY_KEY);
+
+/** Show or hide your books under your profile, for everyone who visits. */
+export const useBooksRowVisibility = () => useCardVisibility(BOOKS_ROW_VISIBILITY_KEY);
+
+function useCardVisibility(key: string) {
   const { t } = useTranslation();
   const user = useUser();
   const { patchUser } = useAuthActions();
   const customs = ((user as any)?.customs ?? {}) as Record<string, string>;
-  const shown = streamerLevelShown(customs);
+  const shown = customs[key] !== "hidden";
   const save = useMutation({
-    mutationKey: ["streamer-level-visibility"],
+    mutationKey: ["profile-card-visibility", key],
     mutationFn: async (show: boolean) => {
       // Merge into the account's latest customs, not this phone's cached copy:
       // writing the cached copy dropped settings saved elsewhere, and a later
@@ -39,7 +51,7 @@ export function useStreamerLevelVisibility() {
         const core = res?.data?.result || res?.result;
         if (core?.customs && typeof core.customs === "object") base = core.customs;
       } catch { /* use the cached copy */ }
-      const merged = { ...base, [STREAMER_LEVEL_VISIBILITY_KEY]: show ? "shown" : "hidden" };
+      const merged = { ...base, [key]: show ? "shown" : "hidden" };
       await patchUser(() => ({ customs: merged } as any)).catch(() => {});
       try {
         await AuthService.updateProfile({ customs: JSON.stringify(merged) });

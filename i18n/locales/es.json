@@ -4067,6 +4067,7 @@
     }
   },
   "notifications": {
+    "olderLeft": "Eliminadas. Aún quedan notificaciones más antiguas. Selecciónalas para eliminarlas también.",
     "moreOptions": "Opciones de notificación",
     "muteThisAccount": "esta cuenta",
     "muteTypeAction": "Silenciar notificaciones de {{type}}",
@@ -22562,6 +22563,8 @@
     "close": "Cerrar"
   },
   "profileCards": {
+    "booksHint": "Tus libros publicados en una fila bajo tu perfil, para todos los que lo visitan.",
+    "books": "Mostrar mis libros",
     "title": "En mi perfil",
     "level": "Mostrar mi nivel de streamer",
     "levelHint": "La tarjeta de nivel con tu XP, racha y cartas coleccionables. Solo tú la ves.",
@@ -22839,6 +22842,7 @@
     "yesterday": "Ayer"
   },
   "books": {
+    "addToLibrary": "Añadir a la biblioteca",
     "addChapter": "Añadir capítulo",
     "addChapterBody": "Pega el capítulo. Los lectores lo reciben ahora o a la hora que elijas.",
     "ageRating": "Clasificación por edad",

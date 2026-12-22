@@ -38,6 +38,7 @@ import { clearAllEngagement } from './engagementCache';
 import { clearLinkCopyFloors } from './link-copy-floors';
 import { clearUnlockedTokens } from './unlocked-tokens';
 import { clearBlockedAuthors } from './blocked-authors';
+import { clearMutedAuthors } from './muted-authors';
 import { queryClient } from '../config/queryClient';
 import { translateCopy as _translateCopy } from '../i18n/copy';
 import {
@@ -708,6 +709,7 @@ export async function stageIncomingIdentity(preserveSupabaseUserId?: string): Pr
     } catch {}
     try {
       clearBlockedAuthors();
+      clearMutedAuthors();
     } catch {}
     try {
       queryClient.clear();
@@ -806,6 +808,7 @@ async function applyStash(session: StoredProfileSession | null): Promise<void> {
   } catch {}
   try {
     clearBlockedAuthors();
+    clearMutedAuthors();
   } catch {}
   try {
     queryClient.clear();

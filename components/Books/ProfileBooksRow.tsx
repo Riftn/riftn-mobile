@@ -33,12 +33,7 @@ export default function ProfileBooksRow({ address }: { address?: string | null }
   return (
     <LateArrival late>
     <View style={styles.wrap}>
-      <View style={styles.head}>
-        <Text numberOfLines={1} style={styles.label}>{tx("profileBooks")}</Text>
-        <Pressable onPress={() => navigation.navigate(ScreenNames.Books)} hitSlop={8} accessibilityRole="button">
-          <Text style={styles.more}>{tx("title")}</Text>
-        </Pressable>
-      </View>
+      <Text numberOfLines={1} style={styles.label}>{tx("profileBooks")}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 12 }}>
         {books.map((b) => (
           <Pressable key={b.id} onPress={() => navigation.navigate(ScreenNames.Book, { slug: b.slug })} accessibilityRole="button" accessibilityLabel={b.title} style={[styles.card, { width: cardWidth }]}>
@@ -57,9 +52,7 @@ export default function ProfileBooksRow({ address }: { address?: string | null }
 
 const styles = StyleSheet.create({
   wrap: { paddingTop: 12, paddingBottom: 8 },
-  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12, marginBottom: 8 },
-  label: { color: BOOK_MUTED, fontSize: 13, fontWeight: "600", flexShrink: 1 },
-  more: { color: BOOK_INK, fontSize: 13, fontWeight: "600", marginLeft: 12 },
+  label: { color: BOOK_MUTED, fontSize: 13, fontWeight: "600", paddingHorizontal: 12, marginBottom: 8 },
   card: { flexDirection: "row", alignItems: "center", gap: 8 },
   details: { flex: 1 },
   title: { color: BOOK_INK, fontSize: 12, lineHeight: 16, fontWeight: "600" },
