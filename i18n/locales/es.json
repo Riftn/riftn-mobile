@@ -10135,6 +10135,8 @@
     "minimumRequired": "Se requiere un mínimo de {{currency}}"
   },
   "subscriptions": {
+    "creatorPaidTokensNote": "El creador recibe su parte al momento. Riftn se queda con una pequeña comisión de plataforma.",
+    "priceChanged": "El precio de este plan acaba de cambiar. Ábrelo de nuevo para ver el nuevo precio.",
     "tokenCheckoutNotReady": "El pago de suscripción de tokens no está listo; inténtalo de nuevo en breve.",
     "switchFailed": "No se pudo cambiar la red de suscripción",
     "connectWallet": "Conecta tu cartera para suscribirte",

@@ -10272,6 +10272,8 @@
     "minimumRequired": "Minimaal {{currency}} vereist"
   },
   "subscriptions": {
+    "creatorPaidTokensNote": "De maker krijgt zijn deel meteen. Riftn houdt een kleine platformvergoeding.",
+    "priceChanged": "De prijs van dit abonnement is net gewijzigd. Open het opnieuw om de nieuwe prijs te zien.",
     "tokenCheckoutNotReady": "De token-abonnement checkout is niet klaar — probeer het binnenkort opnieuw",
     "switchFailed": "Kan abonnementsnetwerk niet wisselen",
     "connectWallet": "Koppel je wallet om te abonneren",

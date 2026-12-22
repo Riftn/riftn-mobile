@@ -10162,6 +10162,8 @@
     "minimumRequired": "الحد الأدنى {{currency}} مطلوب"
   },
   "subscriptions": {
+    "creatorPaidTokensNote": "يحصل صانع المحتوى على حصته فورًا. تحتفظ Riftn برسوم منصة صغيرة.",
+    "priceChanged": "تغيّر سعر هذه الخطة للتو. افتحها مرة أخرى لرؤية السعر الجديد.",
     "tokenCheckoutNotReady": "نافذة دفع الاشتراك بالرموز غير جاهزة - يرجى المحاولة مرة أخرى قريبًا",
     "switchFailed": "تعذّر تبديل شبكة الاشتراك",
     "connectWallet": "اربط محفظتك للاشتراك",
