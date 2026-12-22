@@ -8,6 +8,12 @@ interface StreamState {
   recording?: { status?: string };
 }
 
+/**
+ * How long the server holds a dropped live open for the streamer to come back
+ * (STREAM_GRACE_PERIOD_SECONDS in the API).
+ */
+export const LIVE_GRACE_SECONDS = 5 * 60;
+
 export function hasStreamEnded(stream: unknown): boolean {
   const value = stream as StreamState | null | undefined;
   return ['ENDED', 'INACTIVE'].includes(value?.status?.toUpperCase() ?? '') ||
