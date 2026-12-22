@@ -2,7 +2,7 @@ import React, { memo, useEffect, useRef, useState } from "react";
 import { Pressable, Text, View, type GestureResponderEvent, type StyleProp, type ViewStyle } from "react-native";
 import { doubleTapReaction, showTapBurst, type TapBurstReaction } from "../../libs/tap-reaction-layer";
 import { reactionMeta } from "../../libs/reactions";
-import { TAP_GESTURE_WINDOW_MS, TAP_REACTION_RESOLUTION_MS } from "../../libs/tap-gesture";
+import { TAP_GESTURE_WINDOW_MS, TAP_REACTION_RESOLUTION_MS, castsOnSecondTap } from "../../libs/tap-gesture";
 
 /** A tap anywhere on the media waits a moment for a second one: two taps send your double tap reaction, three love. */
 function PostTapSurface({ children, onPress, onHold, onHoldEnd, holdDelayMs = 450, onReaction, style, resetKey, onPressIntent, accessibilityLabel, immediatePress = false }: {
@@ -98,10 +98,13 @@ function PostTapSurface({ children, onPress, onHold, onHoldEnd, holdDelayMs = 45
           timer.current = setTimeout(() => { reset(); callbacks.current.onPress?.(); }, TAP_GESTURE_WINDOW_MS);
         } else if (count.current === 2) {
           const reaction = doubleTapReaction();
+          const atOnce = castsOnSecondTap(reaction);
           showFeedback(reaction, { x: pageX, y: pageY });
-          timer.current = setTimeout(() => { reset(); callbacks.current.onReaction(reaction); }, TAP_REACTION_RESOLUTION_MS);
+          if (atOnce) callbacks.current.onReaction(reaction);
+          timer.current = setTimeout(() => { reset(); if (!atOnce) callbacks.current.onReaction(reaction); }, TAP_REACTION_RESOLUTION_MS);
         } else {
           reset();
+          if (castsOnSecondTap(doubleTapReaction())) return;
           showFeedback("love", { x: pageX, y: pageY });
           callbacks.current.onReaction("love");
         }

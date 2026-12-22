@@ -76,8 +76,8 @@ describe('text and image post gestures', () => {
     const s = setup(); s.tap();
     act(() => jest.advanceTimersByTime(100)); s.tap();
     expect(s.getByText('❤️')).toBeTruthy();
-    act(() => jest.advanceTimersByTime(360));
     expect(s.react).toHaveBeenCalledWith('love');
+    act(() => jest.advanceTimersByTime(360));
     expect(s.react).toHaveBeenCalledTimes(1);
     expect(s.open).not.toHaveBeenCalled();
   });
@@ -113,9 +113,14 @@ describe('text and image post gestures', () => {
   });
 
   it('cancels a pending reaction when the card unmounts', () => {
-    const s = setup(); s.tap(); s.tap(); s.unmount();
-    act(() => jest.advanceTimersByTime(1000));
-    expect(s.react).not.toHaveBeenCalled();
+    mockPrefs.doubleTapReaction = 'hot';
+    try {
+      const s = setup(); s.tap(); s.tap(); s.unmount();
+      act(() => jest.advanceTimersByTime(1000));
+      expect(s.react).not.toHaveBeenCalled();
+    } finally {
+      mockPrefs.doubleTapReaction = 'love';
+    }
   });
 });
 

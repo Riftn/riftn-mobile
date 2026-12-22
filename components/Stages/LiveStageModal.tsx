@@ -187,7 +187,7 @@ const SpeakerCard = React.memo<SpeakerCardProps>(function SpeakerCard({ particip
         style={{
           width: 64,
           height: 64,
-          borderRadius: 16,
+          borderRadius: 32,
           backgroundColor: "rgba(255,255,255,0.08)",
           alignItems: "center",
           justifyContent: "center",
@@ -203,7 +203,7 @@ const SpeakerCard = React.memo<SpeakerCardProps>(function SpeakerCard({ particip
             app, and covers the no-avatar case in the same breath. */}
         <Avatar
           {...storedAvatarSources(participant.avatar, participant.wallet_address, 64)}
-          size={64}
+          size={64} radius={64 / 2}
           name={participant.username || participant.wallet_address}
         />
         {participant.is_muted && (
@@ -275,7 +275,7 @@ const HandRequestRow = React.memo<HandRequestRowProps>(function HandRequestRow({
         style={{
           width: 36,
           height: 36,
-          borderRadius: 12,
+          borderRadius: 18,
           backgroundColor: "rgba(255,255,255,0.08)",
           alignItems: "center",
           justifyContent: "center",
@@ -284,7 +284,7 @@ const HandRequestRow = React.memo<HandRequestRowProps>(function HandRequestRow({
       >
         <Avatar
           {...storedAvatarSources(request.avatar, request.wallet_address, 36)}
-          size={36}
+          size={36} radius={36 / 2}
           name={request.username || request.wallet_address}
         />
       </View>
@@ -353,7 +353,7 @@ const ListenerCard = React.memo<ListenerCardProps>(function ListenerCard({ parti
       <View>
         <Avatar
           {...storedAvatarSources(participant.avatar, participant.wallet_address, 48)}
-          size={48}
+          size={48} radius={48 / 2}
           name={participant.username || participant.wallet_address}
         />
         <AvatarReaction emoji={reaction} size={22} />
@@ -387,10 +387,14 @@ const HERO_AVATAR = 104;
 const HERO_W = 270;
 const HERO_H = 230;
 
+// Every control in the room is this tall with this corner.
+const STAGE_KEY = 44;
+const STAGE_KEY_RADIUS = 10;
+
 const roundKey = {
-  width: 40,
-  height: 40,
-  borderRadius: 20,
+  width: STAGE_KEY,
+  height: STAGE_KEY,
+  borderRadius: STAGE_KEY_RADIUS,
   backgroundColor: "rgba(255,255,255,0.08)",
   borderWidth: 1,
   borderColor: "rgba(255,255,255,0.1)",
@@ -663,10 +667,10 @@ const LiveStageModal: React.FC = () => {
               flexDirection: "row",
               alignItems: "center",
               gap: 8,
-              height: 40,
-              paddingLeft: 6,
+              height: STAGE_KEY,
+              paddingLeft: 8,
               paddingRight: 12,
-              borderRadius: 20,
+              borderRadius: STAGE_KEY_RADIUS,
               backgroundColor: "rgba(0,0,0,0.35)",
               borderWidth: 1,
               borderColor: "rgba(255,255,255,0.1)",
@@ -674,10 +678,10 @@ const LiveStageModal: React.FC = () => {
           >
             <View style={{ flexDirection: "row" }}>
               {listeners.slice(0, 3).map((p, i) => (
-                <View key={p.wallet_address} style={{ marginLeft: i === 0 ? 0 : -8, borderWidth: 2, borderColor: "#000", borderRadius: 7 }}>
+                <View key={p.wallet_address} style={{ marginLeft: i === 0 ? 0 : -8, borderWidth: 2, borderColor: "#000", borderRadius: 14 }}>
                   <Avatar
                     {...storedAvatarSources(p.avatar, p.wallet_address, 24)}
-                    size={24}
+                    size={24} radius={24 / 2}
                     name={p.username || p.wallet_address}
                   />
                 </View>
@@ -696,7 +700,7 @@ const LiveStageModal: React.FC = () => {
               accessibilityLabel={t("stages.frontRow")}
               style={[roundKey, { opacity: bookFrontRow.isPending ? 0.4 : 1 }]}
             >
-              <Icon name="Crown" size={17} color="rgba(255,255,255,0.85)" />
+              <Icon name="Crown" size={20} color="rgba(255,255,255,0.85)" />
             </TouchableOpacity>
           )}
           <TouchableOpacity onPress={handleShare} hitSlop={4} accessibilityRole="button" accessibilityLabel={t("stages.share")} style={roundKey}>
@@ -796,10 +800,10 @@ const LiveStageModal: React.FC = () => {
                 style={{ width: HERO_W, height: HERO_H, alignItems: "center", justifyContent: "center" }}
               >
                 <StageSynthLoops avatarSize={HERO_AVATAR} width={HERO_W} height={HERO_H} theme={theme} />
-                <View style={{ borderRadius: HERO_AVATAR * 0.2, overflow: "hidden" }}>
+                <View style={{ borderRadius: HERO_AVATAR / 2, overflow: "hidden" }}>
                   <Avatar
                     {...storedAvatarSources(featured.avatar, featured.wallet_address, HERO_AVATAR)}
-                    size={HERO_AVATAR}
+                    size={HERO_AVATAR} radius={HERO_AVATAR / 2}
                     name={featured.username || featured.wallet_address}
                   />
                 </View>
@@ -901,7 +905,7 @@ const LiveStageModal: React.FC = () => {
                   {waitingFaces.map(face => (
                     <View key={face.address} style={{ alignItems: "center", width: "33.33%", marginBottom: 16 }}>
                       <View>
-                        <Avatar {...storedAvatarSources(face.avatarUrl, face.address, 48)} size={48} name={face.username || face.address} />
+                        <Avatar {...storedAvatarSources(face.avatarUrl, face.address, 48)} size={48} radius={48 / 2} name={face.username || face.address} />
                         <View style={{ position: "absolute", bottom: -2, right: -2, width: 18, height: 18, borderRadius: 9, backgroundColor: "#27272A", alignItems: "center", justifyContent: "center" }}>
                           <Icon name="Bell" size={10} color="#D4D4D8" />
                         </View>
@@ -1134,7 +1138,7 @@ const LiveStageModal: React.FC = () => {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}
               decelerationRate="fast"
-              snapToInterval={48}
+              snapToInterval={STAGE_KEY + 8}
             >
               {REACTIONS.map(emoji => (
                 <TouchableOpacity
@@ -1142,9 +1146,9 @@ const LiveStageModal: React.FC = () => {
                   onPress={() => sendReaction(emoji)}
                   hitSlop={4}
                   style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 12,
+                    width: STAGE_KEY,
+                    height: STAGE_KEY,
+                    borderRadius: STAGE_KEY_RADIUS,
                     backgroundColor: "rgba(255,255,255,0.07)",
                     alignItems: "center",
                     justifyContent: "center",
@@ -1194,9 +1198,9 @@ const LiveStageModal: React.FC = () => {
               accessibilityRole="button"
               accessibilityLabel={isMuted ? t("live.unmuteMic") : t("live.muteMic")}
               style={{
-                width: 48,
-                height: 48,
-                borderRadius: 24,
+                width: STAGE_KEY,
+                height: STAGE_KEY,
+                borderRadius: STAGE_KEY_RADIUS,
                 // Both states were the same key with a different glyph, so
                 // nothing at a glance said whether the room could hear you.
                 // Muted is now red, as on web; live keeps the theme's control
@@ -1209,7 +1213,7 @@ const LiveStageModal: React.FC = () => {
                 justifyContent: "center",
               }}
             >
-              <Icon name={isMuted ? "MicOff" : "Mic"} size={22} color="#F4F4F5" />
+              <Icon name={isMuted ? "MicOff" : "Mic"} size={20} color="#F4F4F5" />
             </TouchableOpacity>
           )}
 
@@ -1221,9 +1225,9 @@ const LiveStageModal: React.FC = () => {
                 alignItems: "center",
                 gap: 8,
                 paddingHorizontal: 20,
-                minHeight: 48,
+                minHeight: STAGE_KEY,
                 flexShrink: 1,
-                borderRadius: 24,
+                borderRadius: STAGE_KEY_RADIUS,
                 backgroundColor: "rgba(255,255,255,0.08)",
                 borderWidth: 1,
                 borderColor: "rgba(255,255,255,0.12)",
@@ -1249,9 +1253,9 @@ const LiveStageModal: React.FC = () => {
               accessibilityState={{ selected: hasRaisedHand }}
               accessibilityLabel={hasRaisedHand ? t("stages.lowerHand") : t("stages.raiseHand")}
               style={{
-                width: 48,
-                height: 48,
-                borderRadius: 24,
+                width: STAGE_KEY,
+                height: STAGE_KEY,
+                borderRadius: STAGE_KEY_RADIUS,
                 // Solid key while the hand is up, the same fill as the host's End button.
                 backgroundColor: hasRaisedHand ? "#F4F4F5" : "rgba(255,255,255,0.08)",
                 borderWidth: hasRaisedHand ? 0 : 1,
@@ -1260,7 +1264,7 @@ const LiveStageModal: React.FC = () => {
                 justifyContent: "center",
               }}
             >
-              <Icon name="Hand" size={22} color={hasRaisedHand ? "#09090B" : "rgba(255,255,255,0.7)"} />
+              <Icon name="Hand" size={20} color={hasRaisedHand ? "#09090B" : "rgba(255,255,255,0.7)"} />
             </TouchableOpacity>
           )}
 
@@ -1271,9 +1275,9 @@ const LiveStageModal: React.FC = () => {
               onPress={() => requireAuth(() => setTipOpen(true))}
               accessibilityLabel={t("tip.toCreator", { name: currentSpace.host_username || t("stages.roleHost") })}
               style={{
-                width: 48,
-                height: 48,
-                borderRadius: 24,
+                width: STAGE_KEY,
+                height: STAGE_KEY,
+                borderRadius: STAGE_KEY_RADIUS,
                 backgroundColor: "rgba(255,255,255,0.08)",
                 borderWidth: 1,
                 borderColor: "rgba(255,255,255,0.12)",
@@ -1281,7 +1285,7 @@ const LiveStageModal: React.FC = () => {
                 justifyContent: "center",
               }}
             >
-              <Icon name="Gem" size={22} color="rgba(255,255,255,0.7)" />
+              <Icon name="Gem" size={20} color="rgba(255,255,255,0.7)" />
             </TouchableOpacity>
           )}
 
@@ -1292,9 +1296,9 @@ const LiveStageModal: React.FC = () => {
             accessibilityState={{ expanded: showReactions }}
             accessibilityLabel={t("communities.react")}
             style={{
-              width: 48,
-              height: 48,
-              borderRadius: 24,
+              width: STAGE_KEY,
+              height: STAGE_KEY,
+              borderRadius: STAGE_KEY_RADIUS,
               backgroundColor: showReactions ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.08)",
               borderWidth: 1,
               borderColor: "rgba(255,255,255,0.12)",
@@ -1302,7 +1306,7 @@ const LiveStageModal: React.FC = () => {
               justifyContent: "center",
             }}
           >
-            <Icon name="Heart" size={21} color="rgba(255,255,255,0.85)" />
+            <Icon name="Heart" size={20} color="rgba(255,255,255,0.85)" />
           </TouchableOpacity>
 
           <View style={{ flex: 1, minWidth: 8 }} />
@@ -1321,8 +1325,8 @@ const LiveStageModal: React.FC = () => {
               alignItems: "center",
               gap: 8,
               paddingHorizontal: 18,
-              height: 48,
-              borderRadius: 24,
+              height: STAGE_KEY,
+              borderRadius: STAGE_KEY_RADIUS,
               backgroundColor: "rgba(255,90,90,0.12)",
               borderWidth: 1,
               borderColor: "rgba(255,90,90,0.28)",

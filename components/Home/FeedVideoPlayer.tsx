@@ -108,6 +108,7 @@ import {
   TAP_LIKE_ANIMATION_MS,
   TAP_LOVE_ANIMATION_MS,
   TAP_REACTION_RESOLUTION_MS,
+  castsOnSecondTap,
 } from "../../libs/tap-gesture";
 import { doubleTapReaction, showTapBurst, type TapBurstReaction } from "../../libs/tap-reaction-layer";
 import { reactionMeta } from "../../libs/reactions";
@@ -1230,14 +1231,17 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
       }
       if (surfaceTapCountRef.current === 2) {
         const reaction = doubleTapReaction();
+        const atOnce = castsOnSecondTap(reaction);
         showTapReactionAnimation(reaction, locationX, locationY, pageX, pageY);
+        if (atOnce) onTapReaction(reaction);
         surfaceTapTimerRef.current = setTimeout(() => {
           resetSurfaceTapSequence();
-          onTapReaction(reaction);
+          if (!atOnce) onTapReaction(reaction);
         }, TAP_REACTION_RESOLUTION_MS);
         return;
       }
       resetSurfaceTapSequence();
+      if (castsOnSecondTap(doubleTapReaction())) return;
       showTapReactionAnimation("love", locationX, locationY, pageX, pageY);
       onTapReaction("love");
       return;
@@ -1276,18 +1280,21 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
         surfaceWasPlayingRef.current && !surfaceWasUserStartedRef.current,
       );
       const reaction = doubleTapReaction();
+      const atOnce = castsOnSecondTap(reaction);
       showTapReactionAnimation(reaction, locationX, locationY, pageX, pageY);
+      if (atOnce) onTapReaction(reaction);
       surfaceTapTimerRef.current = setTimeout(() => {
         surfaceTapTimerRef.current = null;
         if (surfaceTapCountRef.current !== 2) return;
         surfaceTapCountRef.current = 0;
         lastSurfaceTapRef.current = 0;
-        onTapReaction(reaction);
+        if (!atOnce) onTapReaction(reaction);
       }, TAP_REACTION_RESOLUTION_MS);
       return;
     }
 
     resetSurfaceTapSequence();
+    if (castsOnSecondTap(doubleTapReaction())) return;
     showTapReactionAnimation("love", locationX, locationY, pageX, pageY);
     onTapReaction("love");
   }, [onOpenViewer, videoUrl, isContentGated, stopPlayback, handleVideoPress, onTapReaction, resetSurfaceTapSequence, showTapReactionAnimation]);

@@ -1,7 +1,7 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import React, { useMemo, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { View, Text, TouchableOpacity, TextInput, FlatList } from "react-native";
+import { View, Text, TouchableOpacity, TextInput, FlatList, type StyleProp, type ViewStyle } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import GlassModal from "./GlassModal";
 import { SheetScrollView } from "./DraggableSheet";
@@ -19,6 +19,8 @@ type Props = {
   disabled?: boolean;
   compact?: boolean;
   darkMenu?: boolean;
+  /** Corner or size tweaks for the closed field, to match the keys beside it. */
+  triggerStyle?: StyleProp<ViewStyle>;
 };
 
 const Dropdown: React.FC<Props> = ({
@@ -30,6 +32,7 @@ const Dropdown: React.FC<Props> = ({
   disabled = false,
   compact = false,
   darkMenu = false,
+  triggerStyle,
 }) => {
   const { t } = useTranslation();
   const { theme, colors } = useAppTheme();
@@ -59,6 +62,7 @@ const Dropdown: React.FC<Props> = ({
         disabled={disabled}
         activeOpacity={0.8}
         onPress={() => setOpen(true)}
+        style={triggerStyle}
         className={`h-11 px-3 rounded-lg bg-theme-neutrals-800 border border-theme-neutrals-700 flex-row items-center justify-between ${
           disabled ? "opacity-60" : ""
         }`}

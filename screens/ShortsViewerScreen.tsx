@@ -246,6 +246,7 @@ import {
   TAP_LIKE_ANIMATION_MS,
   TAP_LOVE_ANIMATION_MS,
   TAP_REACTION_RESOLUTION_MS,
+  castsOnSecondTap,
 } from "../libs/tap-gesture";
 import { MEDIA_TAP_SLOP_PX } from "../libs/media-gesture";
 import GlassModal from "../components/ui/GlassModal";
@@ -2308,16 +2309,18 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
         endSeekRunLater();
         return;
       }
-      // Feedback stays immediate. Only the request waits long enough for a
-      // third tap to upgrade it, so the gesture never feels swallowed.
+      // Feedback stays immediate. Only a reaction a third tap can still
+      // upgrade waits for it, so the gesture never feels swallowed.
       const reaction = doubleTapReaction();
+      const atOnce = castsOnSecondTap(reaction);
       showTapReactionAnimation(reaction, pageX, pageY);
+      if (atOnce) commitTapReaction(reaction);
       tapTimerRef.current = setTimeout(() => {
         tapTimerRef.current = null;
         if (tapCountRef.current !== 2) return;
         tapCountRef.current = 0;
         lastTapRef.current = 0;
-        commitTapReaction(reaction);
+        if (!atOnce) commitTapReaction(reaction);
       }, TAP_REACTION_RESOLUTION_MS);
       return;
     }
@@ -2332,6 +2335,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
     // Tap three cancels the pending Like request and replaces its thumb with a
     // single Love bloom. The animation state is shared, so nothing layers.
     resetTapSequence();
+    if (castsOnSecondTap(doubleTapReaction())) return;
     showTapReactionAnimation("love", pageX, pageY);
     commitTapReaction("love");
   }, [commitTapReaction, closeTray, overlaysHidden, autoHidden, resetTapSequence, showTapReactionAnimation, itemHeight, watch, stopHold, jumpBy, endSeekRunLater]);

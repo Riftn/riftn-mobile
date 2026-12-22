@@ -195,8 +195,8 @@ describe('live stage modal in long languages', () => {
     const controls = between(source, '{/* Controls', '{canSpeak && (');
     expect(controls).toContain('flexWrap: "wrap"');
     const guest = between(source, '{isGuest && (', '{isListenerRole && (');
-    expect(guest).toContain('minHeight: 48');
-    expect(guest).not.toMatch(/\bheight: 48/);
+    expect(guest).toContain('minHeight: STAGE_KEY');
+    expect(guest).not.toMatch(/\bheight: STAGE_KEY/);
     expect(guest).toContain('flexShrink: 1');
     expect(guest).toContain('numberOfLines={2}');
     expect(guest).toContain('textAlign: "center"');
