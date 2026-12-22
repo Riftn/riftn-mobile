@@ -10668,7 +10668,9 @@
     "rotate": "Faire pivoter l'écran",
     "chatPlaceholder": "Écris...",
     "bannedHere": "Tu es banni de ce direct.",
-    "timedOutHere": "Vous êtes temporairement exclu de cette conversation."
+    "timedOutHere": "Vous êtes temporairement exclu de cette conversation.",
+    "showControls": "Afficher les commandes",
+    "clearScreen": "Épurer l’écran"
   },
   "search": {
     "endOfResults": "Fin des résultats",

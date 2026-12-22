@@ -234,6 +234,8 @@ export interface PostOptionsMenuProps {
   onClip?: () => void;
   /** Live streams: hands the live to the phone's floating window. */
   onFloat?: () => void;
+  /** Live streams: hide everything but the picture, or bring it back. */
+  clearScreen?: { cleared: boolean; onToggle: () => void };
   chatPanel?: { visible: boolean; onToggle: () => void };
   chatOverlay?: { visible: boolean; onToggle: () => void };
   /** Live streams: switch between the light (about 480p) copy and the full stream. */
@@ -551,6 +553,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
   canCast = false,
   onClip,
   onFloat,
+  clearScreen,
   chatPanel,
   chatOverlay,
   lighterVideo,
@@ -1157,6 +1160,15 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
             />
           )}
 
+          {clearScreen && (
+            <OptionRow
+              icon={clearScreen.cleared ? "Eye" : "EyeOff"}
+              label={clearScreen.cleared
+                ? t("liveViewer.showControls", { defaultValue: "Show controls" })
+                : t("liveViewer.clearScreen", { defaultValue: "Clear screen" })}
+              onPress={() => { onClose(); clearScreen.onToggle(); }}
+            />
+          )}
           {chatPanel && (
             <OptionSwitchRow
               icon="MessageSquare"

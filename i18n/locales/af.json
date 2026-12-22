@@ -10447,7 +10447,8 @@
     "nobodyYet": "Niemand nog nie",
     "rotate": "Roteer skerm",
     "bannedHere": "Jy is verbied om in hierdie regstreekse uitsending te gesels.",
-    "timedOutHere": "Jy is vir eers uit hierdie klets geskors."
+    "timedOutHere": "Jy is vir eers uit hierdie klets geskors.",
+    "showControls": "Vertoon kontroles"
   },
   "search": {
     "endOfResults": "Einde van resultate",

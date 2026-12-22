@@ -10389,7 +10389,8 @@
     "hereNow": "Here now",
     "nobodyYet": "No one yet",
     "rotate": "Turn di screen",
-    "bannedHere": "Dem don ban you make you no chat for this live stream."
+    "bannedHere": "Dem don ban you make you no chat for this live stream.",
+    "showControls": "Show controls"
   },
   "search": {
     "endOfResults": "Results don finish",

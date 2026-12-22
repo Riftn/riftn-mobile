@@ -10414,7 +10414,8 @@
     "nobodyYet": "Encara no hi ha ningú",
     "rotate": "Gira la pantalla",
     "bannedHere": "T'han prohibit xatejar en aquesta transmissió en directe.",
-    "timedOutHere": "T'han expulsat temporalment d'aquest xat."
+    "timedOutHere": "T'han expulsat temporalment d'aquest xat.",
+    "showControls": "Mostra els controls"
   },
   "search": {
     "endOfResults": "Fi dels resultats",

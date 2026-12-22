@@ -10455,7 +10455,8 @@
     "nobodyYet": "Manaraqmi pipas",
     "rotate": "Pantalla muyuchiy",
     "bannedHere": "Kaypi live stream nisqapi rimanaykipaq hark'asqanki.",
-    "timedOutHere": "Kay rimaymanta kunanqa pacha tukukunki."
+    "timedOutHere": "Kay rimaymanta kunanqa pacha tukukunki.",
+    "showControls": "Controles nisqakunata rikuchiy"
   },
   "search": {
     "endOfResults": "Tarisqakuna tukuy",

@@ -10438,7 +10438,8 @@
     "nobodyYet": "Zatím nikdo",
     "rotate": "Otočit obrazovku",
     "bannedHere": "Máte zakázáno psát do chatu tohoto živého přenosu.",
-    "timedOutHere": "Z tohoto chatu máš teď dočasný zákaz."
+    "timedOutHere": "Z tohoto chatu máš teď dočasný zákaz.",
+    "showControls": "Ovládací prvky"
   },
   "search": {
     "endOfResults": "Konec výsledků",

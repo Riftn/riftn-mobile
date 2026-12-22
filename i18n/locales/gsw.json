@@ -10442,7 +10442,8 @@
     "nobodyYet": "No einisch no kei",
     "rotate": "Bildschirm dräie",
     "bannedHere": "Du bisch vo däm Livestream usgschlosse.",
-    "timedOutHere": "Du bisch vorläufig us dem Chat usgschlosse."
+    "timedOutHere": "Du bisch vorläufig us dem Chat usgschlosse.",
+    "showControls": "Kontrolle zeigen"
   },
   "search": {
     "endOfResults": "Ändi vo de Ergebnis",

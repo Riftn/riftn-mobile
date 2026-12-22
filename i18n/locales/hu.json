@@ -10443,7 +10443,8 @@
     "hereNow": "Itt és most",
     "nobodyYet": "Még senki",
     "rotate": "Képernyő elforgatása",
-    "timedOutHere": "A jelenlegi időszakon át ideiglenesen lezárták a beszélgetést veled."
+    "timedOutHere": "A jelenlegi időszakon át ideiglenesen lezárták a beszélgetést veled.",
+    "showControls": "Vezérlők megjelenítése"
   },
   "search": {
     "endOfResults": "A találatok vége",

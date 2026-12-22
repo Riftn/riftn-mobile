@@ -10421,7 +10421,8 @@
     "watchingCount": "{{formatted}} watching",
     "rotate": "Ekrany aýyrmak",
     "bannedHere": "Bu göni ýaýlymda söhbetdeşlik etmegiň gadagan edildi.",
-    "timedOutHere": "Häzirlikçe bu söhbetde ýazmakdan wagtlaýyn çäklendirildiňiz."
+    "timedOutHere": "Häzirlikçe bu söhbetde ýazmakdan wagtlaýyn çäklendirildiňiz.",
+    "showControls": "Kontrolleri görkez"
   },
   "search": {
     "endOfResults": "Netijeleriň ahyry",

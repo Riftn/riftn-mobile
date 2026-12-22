@@ -10413,7 +10413,8 @@
     "hereNow": "هنا الآن",
     "nobodyYet": "ما في أحد بعد",
     "rotate": "دوّر الشاشة",
-    "timedOutHere": "انتهى وقتك في هذي الدردشة دحين"
+    "timedOutHere": "انتهى وقتك في هذي الدردشة دحين",
+    "showControls": "عرض التحكم"
   },
   "search": {
     "endOfResults": "نهاية النتائج",

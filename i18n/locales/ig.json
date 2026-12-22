@@ -10413,7 +10413,8 @@
     "hereCount": "{{formatted}} nọ ebe a",
     "rotate": "Bugharịa inyogo",
     "bannedHere": "Amachibidoro gị ikwu okwu na mgbasa ozi dị ndụ a.",
-    "timedOutHere": "A machibidoro gị iso na mkparịta ụka a nwa oge."
+    "timedOutHere": "A machibidoro gị iso na mkparịta ụka a nwa oge.",
+    "showControls": "Gaa n'ihu n'ụzọ"
   },
   "search": {
     "endOfResults": "Njedebe nsonaazụ",
