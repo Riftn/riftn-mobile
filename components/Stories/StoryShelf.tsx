@@ -12,7 +12,6 @@ import { useGameLobbies } from "../../hooks/useGameLobbies";
 import { useLobbyDetails } from "../games/LobbyDetails";
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
-import { LiveAvatarOrbit } from "../common/LiveAvatarOrbit";
 import { useUser, useAuthActions } from "../../context/AuthContext";
 import { useHorizontalSectionGuard, usePagerGestureRef } from "../../context/PagerGestureContext";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -326,11 +325,8 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
         {lobbyOne.map(room => (
           <Pill key={room.code} single={single} label={`${room.host}, Chartopia, ${room.players}/${room.max}`}
             onPress={() => openPlaylist(room.hostAddress, () => select(room.code))} onMenu={() => setMenu({ target: { kind: "activity", ids: ["lobby:" + room.code], creator: room.hostAddress, open: () => select(room.code) } })}>
-            <PillFace live kind="lobby">
-              <View>
-                <Avatar uri={room.hostAvatar ? getAvatarUrl(room.hostAvatar, 96) ?? null : null} size={shelfFace.size} radius={shelfFace.radius} name={room.host} />
-                <LiveAvatarOrbit size={shelfFace.size} radius={shelfFace.radius} palette={lobbyOrbit} />
-              </View>
+            <PillFace kind="lobby">
+              <Avatar uri={room.hostAvatar ? getAvatarUrl(room.hostAvatar, 96) ?? null : null} size={shelfFace.size} radius={shelfFace.radius} name={room.host} />
             </PillFace>
             <FaceTag kind="lobby" />
             <PillText kind="lobby" name={<TileIdentity fallback={room.host} lookup={room.hostAddress} />}
@@ -469,26 +465,20 @@ function Pill({ label, onPress, onMenu, children }: {
 }
 
 /** The face with its ring: none once watched, green for Close Friends. */
-function PillFace({ children, seen, closeFriends, live, kind }: { children: React.ReactNode; seen?: boolean; closeFriends?: boolean; live?: boolean; kind?: ActivityKind }) {
+function PillFace({ children, seen, closeFriends, kind }: { children: React.ReactNode; seen?: boolean; closeFriends?: boolean; kind?: ActivityKind }) {
   const c = usePillColors();
   const { isLight } = useAppTheme();
-  // The ring is the activity's colour, like its tag. A pill drops it once watched.
+  // One even ring for every kind, in its tag's colour. A pill drops it once watched.
   const busy = React.useContext(AvatarsOnly);
   const kindRing = kind ? tagFills[kind][isLight ? 2 : 0] : c.ring;
-  const ring = busy && kind ? kindRing : seen || live ? "transparent" : closeFriends ? "#22c55e" : kindRing;
+  const ring = busy && kind ? kindRing : seen ? "transparent" : closeFriends ? "#22c55e" : kindRing;
   const face = useFace();
   return (
-    <View style={[styles.ring, face.size !== FACE_SIZE && { width: face.size + 7, height: face.size + 7, borderRadius: face.radius + 3.5 }, { borderColor: ring }, seen && styles.faceSeen]} pointerEvents="none">
+    <View style={[styles.ring, busy && { width: face.size + 8, height: face.size + 8, borderRadius: face.radius + 4, borderWidth: 2 }, { borderColor: ring }, seen && styles.faceSeen]} pointerEvents="none">
       {children}
     </View>
   );
 }
-
-const orbit = (base: string, trail: string, highlight: string) =>
-  ({ base, trail, highlight, colors: [base, base, trail, highlight, trail, base] });
-/** Moving rings in the tag's own colour, so a stage never reads as a live. */
-const stageOrbit = orbit("#7c3aed", "#a78bfa", "#e4dbff");
-const lobbyOrbit = orbit("#1fc55b", "#4ade80", "#d3fbe0");
 
 /** Time left until `at`. Ticks each second only in the last minute or two. */
 function useTimeLeft(at?: string) {
@@ -647,13 +637,8 @@ function LiveTile({ item, single, onOpen, onMenu }: { item: LiveNowItem; single:
       onPress={onOpen}
       onMenu={onMenu}
     >
-      <PillFace live kind={item.kind}>
-        {item.kind === "stage" ? (
-          <View>
-            <LiveFace item={item} size={face.size} radius={face.radius} live={false} />
-            <LiveAvatarOrbit size={face.size} radius={face.radius} palette={stageOrbit} />
-          </View>
-        ) : <LiveFace item={item} size={face.size} radius={face.radius} liveOrbit />}
+      <PillFace kind={item.kind}>
+        <LiveFace item={item} size={face.size} radius={face.radius} live={false} />
       </PillFace>
       <FaceTag kind={item.kind} />
       <PillText kind={item.kind}

@@ -41,7 +41,7 @@ describe('live card with no cover', () => {
     const preview = readSource('components', 'common', 'LiveFeedPreview.tsx');
     const feedCard = readSource('components', 'Home', 'FeedCard.tsx');
 
-    expect(preview).toContain('{!!label && (');
+    expect(preview).toContain('<EntityCover kind="live"');
     expect(feedCard).toContain('label={liveFallbackLabel}');
     expect(feedCard).toContain('const liveFallbackLabel =');
   });

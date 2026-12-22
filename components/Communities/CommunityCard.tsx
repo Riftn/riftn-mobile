@@ -1,6 +1,7 @@
 import React, { memo } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
+import EntityCover from "../covers/EntityCover";
 import { storageImageSource } from "../../libs/cdnImage";
 import Icon from "../ui/Icon";
 import type { Community } from "../../types/community";
@@ -31,7 +32,7 @@ function formatRelativeTime(dateString: string, t: TFunction): string {
 const CommunityCard: React.FC<Props> = ({ community, role, onPress, grouped }) => {
   const { t } = useTranslation();
   const { isMinimal, isLight, themeChoice, theme } = useAppTheme();
-  const darkCover = theme === "immersive" && isLight && !!community.banner_url;
+  const darkCover = theme === "immersive" && isLight;
   const isOwner = role === "owner";
   // The banner fills the full-width row behind the text.
   const { width: rowWidth } = useWindowDimensions();
@@ -43,16 +44,16 @@ const CommunityCard: React.FC<Props> = ({ community, role, onPress, grouped }) =
       isMinimal && styles.minimalCard,
       themeChoice === "colourful" && (grouped ? styles.group : styles.colourful),
     ]}>
-      {!!community.banner_url && (
-        <>
-          <Image
-            source={storageImageSource(community.banner_url, rowWidth)}
-            style={[styles.bannerBg, darkCover && { opacity: 1 }]}
-            contentFit="cover"
-          />
-          <View style={[styles.bannerScrim, darkCover ? styles.coverShade : isLight && styles.bannerScrimLight]} />
-        </>
+      {community.banner_url ? (
+        <Image
+          source={storageImageSource(community.banner_url, rowWidth)}
+          style={[styles.bannerBg, darkCover && { opacity: 1 }]}
+          contentFit="cover"
+        />
+      ) : (
+        <EntityCover kind="community" source={{ id: community.id, title: community.name }} variant="scene" style={[styles.bannerBg, darkCover && { opacity: 1 }]} />
       )}
+      <View style={[styles.bannerScrim, darkCover ? styles.coverShade : isLight && styles.bannerScrimLight]} />
       <View style={[styles.avatarWrap, themeChoice === "colourful" && styles.avatarRim]}>
         {community.avatar_url ? (
           <Image source={storageImageSource(community.avatar_url, 48)} style={styles.avatar} contentFit="cover" />

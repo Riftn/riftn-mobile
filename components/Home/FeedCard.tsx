@@ -1,3 +1,4 @@
+import EntityCover from "../covers/EntityCover";
 import { TokenText, TokenWord } from "../common/TokenAmount";
 import VideoSetControls, { useVideoSetIndex, withVideoSlide } from "./VideoSetControls";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
@@ -2369,6 +2370,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const liveFallbackLabel =
     title || (isCurrentlyLive ? t("stages.liveNow") : t("feedCard.stream"));
 
+  const liveCoverId = stream?._id || stream?.streamId || stream?.id;
   const liveMediaHeight = cinematicMedia ? Math.round((SCREEN_WIDTH * 9) / 16) : 192;
   const renderLiveThumbnail = () => (
     <Pressable
@@ -2398,6 +2400,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           thumbnail={hasThumb ? thumbnail : undefined}
           active={isVisible && isAutoplayActive && !livePaused}
           label={liveFallbackLabel}
+          coverId={liveCoverId}
           onPress={handleLivePicturePress}
           onEnded={isCurrentlyLive ? onLiveEnded : undefined}
         />
@@ -2417,23 +2420,13 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           onError={() => setFailedLiveThumbnail(thumbnail)}
         />
       ) : (
-        /* Last resort: no cover, no provider poster, nothing on the post.
-           Says what it is rather than rendering as an empty grey slab — a
-           blank box reads as a broken image, which is exactly how this was
-           being reported. */
-        <View className="absolute inset-0 w-full h-full bg-zinc-900 items-center justify-center px-6">
-          <Icon name="Radio" size={32} color="#6F7174" />
-          <Text
-            numberOfLines={2}
-            style={{ color: "#8B8D90", fontSize: 12, marginTop: 8, textAlign: "center" }}
-          >
-            {replayStateLabel ?? liveFallbackLabel}
-          </Text>
-        </View>
+        /* No cover, no provider poster, nothing on the post: the live's own
+           drawn banner, never an empty slab. */
+        <EntityCover kind="live" source={{ id: liveCoverId, title: liveFallbackLabel }} style={StyleSheet.absoluteFill} />
       )}
-      {/* An ended stream with a cover but no replay yet says where the replay
+      {/* An ended stream with no replay yet says where the replay
           stands instead of looking like a broken player. */}
-      {!livePlayableUrl && hasThumb && !!replayStateLabel && (
+      {!livePlayableUrl && !!replayStateLabel && (
         <View pointerEvents="none" accessibilityLabel={replayStateLabel} style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}>
           <Text style={{ color: "#FFFFFF", backgroundColor: "rgba(0,0,0,0.75)", borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10, fontSize: 14 }}>
             {replayStateLabel}
