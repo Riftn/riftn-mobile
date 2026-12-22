@@ -63,7 +63,7 @@ export function playlistMedia(rows: readonly UnifiedFeedItem[], fallbackTitle: s
       });
       continue;
     }
-    if (isReelVideo(item) && canOpenPostVideoViewer(item)) videos.push(raw);
+    if (isReelVideo(item) && item.contentRating !== "mature" && canOpenPostVideoViewer(item)) videos.push(raw);
   }
   return { tracks, videos };
 }
