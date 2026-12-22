@@ -3,7 +3,7 @@ import { act, create } from 'react-test-renderer';
 import { Platform } from 'react-native';
 import MediaSteadyPage from '../../components/common/MediaSteadyPage';
 import { setEdgeToEdgeMedia } from '../../libs/edgeToEdgeMedia';
-import { beginProfileCover, isProfileCovering, isViewerFromProfile, onViewerLeaving } from '../../libs/profileCover';
+import { beginProfileCover, isProfileCovering, onViewerLeaving, viewerCovered } from '../../libs/profileCover';
 import { ScreenNames } from '../../navigation/ScreenNames';
 
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
@@ -15,7 +15,12 @@ const stack = () => {
   return {
     addListener: (type: string, cb: any) => { on[type] = cb; return () => {}; }, setOptions: jest.fn(),
     arrive: () => on.transitionEnd({ data: { closing: false } }),
-    leave: (type: string) => on.beforeRemove({ data: { action: { type } } }),
+    dispatch: jest.fn(),
+    leave: (type: string) => {
+      const event = { data: { action: { type } }, preventDefault: jest.fn() };
+      on.beforeRemove(event);
+      return event.preventDefault.mock.calls.length > 0;
+    },
   };
 };
 const page = (name: string, presentation?: string, navigation = stack()) => {
@@ -55,20 +60,48 @@ it('lets the profile go once the viewer under it has arrived, and gives it its s
   act(() => nav.arrive());
   expect(isProfileCovering()).toBe(false);
   expect(nav.setOptions).toHaveBeenCalledTimes(1);
-  expect(isViewerFromProfile(`${ScreenNames.LiveViewer}-1`)).toBe(true);
   live.done();
-  expect(isViewerFromProfile(`${ScreenNames.LiveViewer}-1`)).toBe(false);
 });
 
-it('says so before a viewer goes back, and not when it is swapped for another page', () => {
+it('a viewer opened from a profile waits for the profile to cover it, then goes', () => {
   const nav = stack();
-  const told = jest.fn();
+  const told = jest.fn(() => true);
   const off = onViewerLeaving(told);
   const live = page(ScreenNames.LiveViewer, 'transparentModal', nav);
-  nav.leave('REPLACE');
+  // Swapped for another page: nothing to come back to.
+  expect(nav.leave('REPLACE')).toBe(false);
   expect(told).not.toHaveBeenCalled();
-  nav.leave('GO_BACK');
+  expect(nav.leave('GO_BACK')).toBe(true);
   expect(told).toHaveBeenCalledWith(`${ScreenNames.LiveViewer}-1`);
+  // A second Back does not start it over.
+  expect(nav.leave('GO_BACK')).toBe(true);
+  expect(told).toHaveBeenCalledTimes(1);
+  expect(nav.dispatch).not.toHaveBeenCalled();
+  viewerCovered();
+  expect(nav.dispatch).toHaveBeenCalledTimes(1);
+  expect(nav.leave('GO_BACK')).toBe(false);
   off();
   live.done();
+});
+
+it('a viewer opened from anywhere else goes at once', () => {
+  const nav = stack();
+  const off = onViewerLeaving(() => false);
+  const live = page(ScreenNames.LiveViewer, 'transparentModal', nav);
+  expect(nav.leave('GO_BACK')).toBe(false);
+  off();
+  live.done();
+});
+
+it('a viewer is never left up when the profile does not report back', () => {
+  jest.useFakeTimers();
+  const nav = stack();
+  const off = onViewerLeaving(() => true);
+  const live = page(ScreenNames.LiveViewer, 'transparentModal', nav);
+  nav.leave('GO_BACK');
+  jest.advanceTimersByTime(1000);
+  expect(nav.dispatch).toHaveBeenCalledTimes(1);
+  off();
+  live.done();
+  jest.useRealTimers();
 });

@@ -3,10 +3,11 @@ import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { isEdgeToEdgeRoute, useEdgeToEdgeMedia } from "../../libs/edgeToEdgeMedia";
-import { endProfileCover, forgetViewerFromProfile, isProfileCovering, noteViewerFromProfile, notifyViewerLeaving, onProfileCoverEnd } from "../../libs/profileCover";
+import { endProfileCover, isProfileCovering, notifyViewerLeaving, onProfileCoverEnd } from "../../libs/profileCover";
 
 type Navigation = {
   addListener: (type: any, listener: (event: any) => void) => () => void;
+  dispatch: (action: any) => void;
   setOptions: (options: object) => void;
 };
 
@@ -32,22 +33,22 @@ export default function MediaSteadyPage({ name, routeKey, presentation, navigati
 
   useEffect(() => {
     if (!viewer || !isProfileCovering()) return;
-    noteViewerFromProfile(routeKey);
     const offArrived = navigation.addListener("transitionEnd", (event) => {
       if (!event?.data?.closing) endProfileCover();
     });
     // Reads the route's options again, so Back slides the viewer away as usual.
     const offEnd = onProfileCoverEnd(() => navigation.setOptions({}));
     return () => { offArrived(); offEnd(); };
-  }, [viewer, navigation, routeKey]);
+  }, [viewer, navigation]);
 
   useEffect(() => {
     if (!viewer || Platform.OS !== "android") return;
-    const off = navigation.addListener("beforeRemove", (event) => {
-      const type = event?.data?.action?.type;
-      if (!event?.defaultPrevented && (type === "GO_BACK" || type === "POP")) notifyViewerLeaving(routeKey);
+    let covered = false;
+    return navigation.addListener("beforeRemove", (event) => {
+      const action = event?.data?.action;
+      if (covered || event?.defaultPrevented || (action?.type !== "GO_BACK" && action?.type !== "POP")) return;
+      if (notifyViewerLeaving(routeKey, () => { covered = true; navigation.dispatch(action); })) event.preventDefault();
     });
-    return () => { off(); forgetViewerFromProfile(routeKey); };
   }, [viewer, navigation, routeKey]);
 
   return <View style={pads ? { flex: 1, paddingTop: top } : FILL}>{children}</View>;

@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useDeferredValue, useRef, useState, useMemo, useEffect } from 'react';
 import { mediaHandoffThumb } from '../libs/mediaHandoffThumb';
-import { beginProfileCover, endProfileCover, onProfileCoverEnd, onViewerLeaving } from '../libs/profileCover';
+import { beginProfileCover, endProfileCover, onProfileCoverEnd, onViewerLeaving, viewerCovered } from '../libs/profileCover';
 import { Image, Platform, StyleSheet, View } from 'react-native';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { NavigationContainerRefContext } from '@react-navigation/core';
@@ -101,7 +101,7 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
   const { theme } = useAppTheme();
   const [visible, setVisible] = useState(false);
   const [openComplete, setOpenComplete] = useState(false);
-  const handleOpenComplete = useCallback(() => setOpenComplete(true), []);
+  const handleOpenComplete = useCallback(() => { setOpenComplete(true); viewerCovered(); }, []);
   // iPhone: whether the profile's window is really up. UIKit can turn it down
   // (a video or photo viewer presented over the app), and covering the page
   // for a window that never came left a blank backdrop that took every tap.
@@ -267,6 +267,8 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
   // anything within 1.5s of going back counted as opened from the profile, and
   // it flashed up again on the next Back (Requests board).
   const dismissUserProfile = useCallback(() => {
+    // Back again while it was still coming over a viewer: that goes too.
+    viewerCovered();
     closeProfile(false);
     closingProfileRef.current = null;
     dropReturn(currentKey());
@@ -334,13 +336,14 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
       }
     });
   }, [nav, openProfile, endHandoff, cancelReturn, returnFor, dropReturn, currentKey]);
-  // Android: told before the viewer is popped, so the profile is back in the
-  // same render and follows its slide.
+  // Android: told before the viewer is popped, which waits for the profile to
+  // be over it.
   useEffect(() => onViewerLeaving((routeKey) => {
     const back = returnsRef.current.find((entry) => entry.openedKey === routeKey);
-    if (!back || visibleRef.current) return;
+    if (!back || visibleRef.current) return false;
     dropReturn(back.routeKey);
     openProfile(back.id, back.opts ?? undefined, true);
+    return true;
   }), [openProfile, dropReturn]);
   useEffect(() => () => {
     if (handoffTimerRef.current) clearTimeout(handoffTimerRef.current);

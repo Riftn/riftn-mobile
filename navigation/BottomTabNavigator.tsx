@@ -1,6 +1,6 @@
 import React, { useCallback, useState, useSyncExternalStore } from "react";
 import { Platform, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import FloatingBottomTabBar from "./FloatingBottomTabBar";
 import { withScreenBoundary } from "../components/common/ScreenErrorFallback";
@@ -32,13 +32,26 @@ function FreeBottomEdge({ navigation }: { navigation: any }) {
   return null;
 }
 
+/**
+ * Home on Android at its full height, whichever tab is open. The tabs are a
+ * strip of system buttons shorter while another tab is, and their height comes
+ * back to the page well after Home is drawn: half a second of a black band
+ * above the bottom bar, with the end of the feed cut off.
+ */
+function FullHeightHome({ children }: { children: React.ReactNode }) {
+  const { height } = useSafeAreaFrame();
+  const { top } = useSafeAreaInsets();
+  return <View style={{ height: height - top }}>{children}</View>;
+}
+
 function withTabScreenBoundary(args: ScreenLayoutArgs<any, any, any, any>) {
   const scene = withScreenBoundary(args);
   if (Platform.OS === 'android') {
     return (
       <AndroidTabScene>
-        {args.route.name === ScreenNames.Home ? <FreeBottomEdge navigation={args.navigation} /> : null}
-        {scene}
+        {args.route.name === ScreenNames.Home
+          ? <><FreeBottomEdge navigation={args.navigation} /><FullHeightHome>{scene}</FullHeightHome></>
+          : scene}
       </AndroidTabScene>
     );
   }

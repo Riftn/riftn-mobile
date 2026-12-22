@@ -23,7 +23,7 @@ import TeamSessionPill from "../components/TeamSessionPill";
 import { navigationRef } from "../App";
 import { noteNavigationAction, notePageBackCancelled, notePageLeaving, notePageShown, onNavigationState, subscribePageEvents, takePeekCancel } from "../libs/returnTrip";
 import { holdThemeBackdrop } from "../libs/themeBackdrop";
-import { isProfileCovering, isViewerFromProfile } from "../libs/profileCover";
+import { isProfileCovering } from "../libs/profileCover";
 import { TabBarHideProvider } from "../context/TabBarHideContext";
 import ChatRouteShell from "../components/DM/ChatRouteShell";
 import CoveredPageFade from "./CoveredPageFade";
@@ -773,12 +773,11 @@ function AppNavigatorContent() {
           // One route per clip opened, so a tile tapped while the last viewer
           // is still leaving opens that tile, not the viewer being closed.
           getId={({ params }) => shortsViewerRouteId(params)}
-          options={({ route }) => ({
+          options={() => ({
             presentation: 'transparentModal',
             contentStyle: { backgroundColor: 'transparent' },
             // Under a profile that is still up: no entrance to see.
-            ...(isProfileCovering() ? { animation: 'none' as const }
-              : isViewerFromProfile(route.key) ? { animation: 'slide_from_bottom' as const } : null),
+            ...(isProfileCovering() ? { animation: 'none' as const } : null),
           })}
           // The viewer already has the tapped clip and poster. Paint that seed
           // during entry instead of replacing loaded media with a route shell.

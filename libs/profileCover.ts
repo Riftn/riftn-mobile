@@ -28,23 +28,39 @@ export function onProfileCoverEnd(listener: () => void) {
 }
 
 /**
- * Android: a viewer opened from a profile is about to go. Told before the
- * navigator pops it, so the profile comes back in the same render as the pop
- * and the page under both never shows.
+ * Android: a viewer opened from a profile is about to go. The profile covers it
+ * first and the viewer is taken away underneath, out of sight. Letting it leave
+ * while the profile came in left the page under both showing: the navigator
+ * drops the viewer before the profile has got to the bottom.
  */
-const leaving = new Set<(routeKey: string) => void>();
+const leaving = new Set<(routeKey: string) => boolean>();
+let takeAway: (() => void) | null = null;
+let takeAwayTimer: ReturnType<typeof setTimeout> | undefined;
+/** Longer than the profile takes to cover the screen, for when it never says so. */
+const COVER_WAIT_MS = 700;
 
-export function notifyViewerLeaving(routeKey: string) {
-  leaving.forEach((listener) => listener(routeKey));
+/** True when a profile is coming over it: `leave` is then called once it has. */
+export function notifyViewerLeaving(routeKey: string, leave: () => void): boolean {
+  // Back pressed again meanwhile: the viewer is already on its way.
+  if (takeAway) return true;
+  let covers = false;
+  leaving.forEach((listener) => { if (listener(routeKey)) covers = true; });
+  if (!covers) return false;
+  takeAway = leave;
+  takeAwayTimer = setTimeout(viewerCovered, COVER_WAIT_MS);
+  return true;
 }
 
-export function onViewerLeaving(listener: (routeKey: string) => void) {
+/** The profile is over the viewer (or is not coming after all). */
+export function viewerCovered() {
+  clearTimeout(takeAwayTimer);
+  const leave = takeAway;
+  takeAway = null;
+  leave?.();
+}
+
+/** The listener answers whether it is bringing a profile back over the viewer. */
+export function onViewerLeaving(listener: (routeKey: string) => boolean) {
   leaving.add(listener);
   return () => { leaving.delete(listener); };
 }
-
-/** Viewers opened from a profile slide away downwards, which the profile's return follows. */
-const fromProfile = new Set<string>();
-export const isViewerFromProfile = (routeKey: string) => fromProfile.has(routeKey);
-export const noteViewerFromProfile = (routeKey: string) => { fromProfile.add(routeKey); };
-export const forgetViewerFromProfile = (routeKey: string) => { fromProfile.delete(routeKey); };
