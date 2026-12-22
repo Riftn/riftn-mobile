@@ -525,6 +525,7 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
             {showEmojiPicker && (
               <View style={styles.emojiSlot}>
                 <LiveChatEmojiButton
+                  style={styles.emojiKey}
                   inputRef={inputRef}
                   onSelect={(emoji) => setText((prev) => (prev + emoji).slice(0, MAX_LEN))}
                 />
@@ -541,7 +542,7 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
               {sending ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <Icon name="Send" size={15} color="#FFFFFF" />
+                <Icon name="Send" size={18} color="#FFFFFF" />
               )}
             </Pressable>
           </>
@@ -661,28 +662,39 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: "rgba(255,255,255,0.06)",
   },
+  // One line tall at rest and the same height as the keys beside it.
   input: {
     flex: 1,
+    minHeight: 44,
     maxHeight: 96,
     color: "#FFFFFF",
     fontSize: 14,
     paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 12,
+    paddingTop: 11,
+    paddingBottom: 11,
+    textAlignVertical: "center",
+    borderRadius: 10,
     backgroundColor: "rgba(255,255,255,0.06)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.08)",
   },
   emojiSlot: {
-    height: 36,
-    justifyContent: "center",
-  },
-  sendBtn: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 12,
+    borderRadius: 10,
+    backgroundColor: "rgba(255,255,255,0.06)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.08)",
+  },
+  emojiKey: { width: 44, height: 44 },
+  sendBtn: {
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 10,
     backgroundColor: "rgba(255,255,255,0.1)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.2)",

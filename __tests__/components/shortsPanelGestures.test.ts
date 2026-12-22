@@ -3,6 +3,7 @@ import { resolve } from 'path';
 import { runInNewContext } from 'vm';
 import ts from 'typescript';
 import { ScreenNames } from '../../navigation/ScreenNames';
+import { castsOnSecondTap } from '../../libs/tap-gesture';
 import { inSideZone, seekSideAt } from '../../libs/video-hold-gestures';
 
 const source = readFileSync(resolve(__dirname, '../../screens/ShortsViewerScreen.tsx'), 'utf8');
@@ -32,7 +33,7 @@ function viewer(overrides: Record<string, unknown> = {}) {
     continuesTapGesture: () => false, lastTapRef: { current: 0 }, tapCountRef: { current: 0 },
     tapTimerRef: { current: null }, singleTapToggledPlaybackRef: { current: false },
     togglePlayPauseRef: { current: jest.fn() }, TAP_GESTURE_WINDOW_MS: 260,
-    TAP_REACTION_RESOLUTION_MS: 260, setTimeout: () => 1, clearTimeout: jest.fn(),
+    TAP_REACTION_RESOLUTION_MS: 260, castsOnSecondTap, setTimeout: () => 1, clearTimeout: jest.fn(),
     lockedHoldRef: { current: null }, seekRunRef: { current: null }, seekSideAt, inSideZone, watch: false,
     stopHold: jest.fn(), jumpBy: jest.fn(), endSeekRunLater: jest.fn(),
     ...overrides,
@@ -113,6 +114,21 @@ describe('shorts panel gestures', () => {
     expect(v.togglePlayPauseRef.current).not.toHaveBeenCalled();
     expect(v.pendingPauseTimerRef.current).toBeNull();
     expect(v.showTapReactionAnimation).toHaveBeenCalledWith('love', 200, 400);
+    // The heart button fills with the tap; a third tap does not cast again.
+    expect(v.commitTapReaction).toHaveBeenCalledTimes(1);
+    expect(v.commitTapReaction).toHaveBeenCalledWith('love');
+    v.tapCountRef.current = 2;
+    v.handleScreenTap(200, 400);
+    expect(v.commitTapReaction).toHaveBeenCalledTimes(1);
+  });
+
+  it('a picked reaction still waits for a third tap to turn it into a love', () => {
+    const v = viewer({ tapCountRef: { current: 1 }, continuesTapGesture: () => true, doubleTapReaction: () => 'hot' });
+    v.handleScreenTap(200, 400);
+    expect(v.commitTapReaction).not.toHaveBeenCalled();
+    v.handleScreenTap(200, 400);
+    expect(v.commitTapReaction).toHaveBeenCalledTimes(1);
+    expect(v.commitTapReaction).toHaveBeenCalledWith('love');
   });
 
   it('a centre tap on a paused short plays at once', () => {
