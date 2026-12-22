@@ -1,8 +1,12 @@
-import { immersiveWatchTop, opensWatchPage } from "../../libs/immersiveWatch";
+import { immersiveWatchTop, middleTop, opensWatchPage } from "../../libs/immersiveWatch";
 
-it("anchors wide pictures directly under the status bar, including zero insets", () => {
-  expect(immersiveWatchTop("immersive", 360, 780, 1920, 1080, 27)).toBe(27);
-  expect(immersiveWatchTop("immersive", 360, 780, 1920, 1080, 0)).toBe(0);
+it("puts wide pictures in the middle of the screen", () => {
+  expect(immersiveWatchTop("immersive", 360, 780, 1920, 1080, 27)).toBe(288.75);
+  expect(immersiveWatchTop("immersive", 360, 780, 1920, 1080, 0)).toBe(288.75);
+  // A frame with little room keeps the picture inside it, below the status bar when that fits.
+  expect(middleTop(220, 200, 27)).toBe(20);
+  expect(middleTop(240, 200, 27)).toBe(27);
+  expect(middleTop(180, 200, 27)).toBe(0);
   expect(immersiveWatchTop("immersive", 360, 780, 1080, 1920, 27)).toBeNull();
   expect(immersiveWatchTop("immersive", 360, 780, 0, 0, 27)).toBeNull();
   expect(immersiveWatchTop("immersive", 780, 360, 1920, 1080, 0)).toBeNull();

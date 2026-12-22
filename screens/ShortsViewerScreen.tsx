@@ -27,7 +27,7 @@ import { takeFullscreenClosedUpright } from '../libs/turned-fullscreen';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { closeInAppVideoMini, finishInAppMiniRestore, getInAppVideoMini, openInAppVideoMini, subscribeInAppVideoMini } from '../libs/in-app-video-mini';
 import { immersiveRailGap, immersiveRailRight } from "../libs/immersiveLayout";
-import { immersiveWatchTop } from '../libs/immersiveWatch';
+import { immersiveWatchTop, middleTop } from '../libs/immersiveWatch';
 import { containedPicture } from '../libs/live-overlay/layout';
 import { videoQuarterTurn } from '../libs/video-display-aspect';
 import { startsOnVideoPicture, commitsVideoMinimize, minimizeDrag, draggedPictureRect, pictureBoxTranslate } from '../libs/video-minimize-gesture';
@@ -998,8 +998,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
     'worklet';
     const rect = containedPicture(width, height, iw, ih);
     if (!watch) return rect;
-    return { ...rect, top: Math.min(watchTop, Math.max(0, height - rect.height)) };
-  }, [watch, watchTop]);
+    return { ...rect, top: middleTop(height, rect.height, insets.top) };
+  }, [watch, insets.top]);
   const wideClip = watch || (!noVideo && intrinsicSize.height > 0 && intrinsicSize.width / intrinsicSize.height >= WIDE_CLIP_ASPECT);
   const wideStage = !wideClip ? null
     : watch || scroller || appTheme.theme === 'system' || appTheme.theme === 'minimal' ? 'clean' as const
@@ -2867,6 +2867,9 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
   const playbackInset = 0;
   const scrubBottom = playbackButtons ? playbackInset + 44 : onFeedMenu ? 0 : EDGE + (toolsVisible ? TOOLS_HEIGHT : 0);
   const stackBottom = scrubBottom + (videoUrl ? SCRUB_HEIGHT : onFeedMenu ? 14 : 12);
+  const watchFullscreenStyle = useAnimatedStyle(() => ({
+    top: Math.min(watchBottom + 6, itemHeight - stackBottom - overlayHeight.value - 48),
+  }), [watchBottom, itemHeight, stackBottom]);
   const [adjusting, setAdjusting] = useState(false);
   const speaker = useFeedVolumeResponder({
     onTap: onToggleSound,
@@ -3155,6 +3158,18 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
             </Pressable>
           ) : <View />}
         </View>
+      )}
+      {/* Right under the picture. A long caption pushes it up over the
+          picture instead of hiding it. */}
+      {watch && isActive && chromeVisible && !showComments && !captionExpanded && !pipPlayer && (
+        <Reanimated.View pointerEvents="box-none" style={[styles.watchFullscreen, watchFullscreenStyle]}>
+          <Pressable accessibilityRole="button" onPress={() => openFullscreen()} style={styles.watchFullscreenTap}>
+            <View style={styles.watchFullscreenPill}>
+              <Icon name="Maximize2" size={16} color="#fff" />
+              <Text style={styles.watchFullscreenLabel}>{t("player.fullscreen")}</Text>
+            </View>
+          </Pressable>
+        </Reanimated.View>
       )}
 
 
@@ -5494,6 +5509,13 @@ const styles = StyleSheet.create({
   },
   backShade: { position: "absolute", top: 0, left: 0, width: 200, height: 200 },
   backButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  watchFullscreen: { position: "absolute", left: 0, right: 0, alignItems: "center", zIndex: 12 },
+  watchFullscreenTap: { height: 44, justifyContent: "center" },
+  watchFullscreenPill: {
+    flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 8,
+    borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", backgroundColor: "rgba(0,0,0,0.72)",
+  },
+  watchFullscreenLabel: { color: "#fff", fontSize: 14, lineHeight: 18, fontWeight: "600" },
   watchControl: { borderRadius: 22, backgroundColor: "rgba(0,0,0,0.45)" },
   topGradient: {
     position: "absolute",
