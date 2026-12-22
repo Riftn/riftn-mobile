@@ -149,6 +149,8 @@ export interface ArcadeGame {
   exitPlacement?: 'left' | 'center';
   /** Enables the Riftn opt-in location bridge in the player WebView. */
   socialPresence?: boolean;
+  /** The game's page opens its own manual on `#manual`; the card links there. */
+  manual?: boolean;
 }
 
 /**
@@ -182,14 +184,15 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
     slug: 'tide-crown',
     creator: ARNOUD,
     title: 'Tide Crown',
-    tagline: 'Rule an island in 15 turns.',
-    description: 'Settle an island of random hexes, found cities and research new ideas, then finish 15 turns with a higher score than Ember, the computer.',
+    tagline: 'Build an island kingdom in 60 rounds.',
+    description: 'Raise cities, train knights and sail to the outer isles. Take on up to four computer rivals, share one screen with three friends, or draw your own map.',
     action: 'Play',
-    art: 'https://riftn.com/arcade/tide-crown.jpg',
-    artAlt: 'Turquoise and coral cities facing each other across the Tide Crown island',
+    art: 'https://riftn.com/arcade/tide-crown-2.jpg',
+    artAlt: 'A castle and a knight on the Tide Crown isles, with a river running past to the sea',
     credit: { name: 'Tide Crown', author: 'arnoud', url: 'https://riftn.com/arcade/tide-crown', licence: 'Proprietary', licenceFile: 'LICENSE-TideCrown' },
     bootTauMs: 200,
     url: 'https://riftn.com/tide-crown-game/index.html',
+    manual: true,
   },
   {
     slug: 'gods-eye',
