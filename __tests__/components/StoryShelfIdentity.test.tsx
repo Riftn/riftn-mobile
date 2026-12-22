@@ -58,7 +58,6 @@ jest.mock('../../components/Home/LiveNowBar', () => ({ LiveFace: 'LiveFace', use
 jest.mock('../../libs/misc', () => ({ getBadgeUrlFor: () => 42 }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../components/common/Avatar', () => 'Avatar');
-jest.mock('../../components/common/LiveAvatarOrbit', () => ({ LiveAvatarOrbit: 'LiveAvatarOrbit' }));
 jest.mock('../../services/stories.service', () => ({}));
 jest.mock('../../store/stories.store', () => ({ openStoryViewer: (...args: unknown[]) => mockOpenStory(...args), openStoryCreator: () => mockOpenCreator(), closeStoryViewer: jest.fn(), storiesState: {} }));
 jest.mock('../../config/storefront', () => ({}));

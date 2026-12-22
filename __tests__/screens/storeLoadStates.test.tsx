@@ -7,6 +7,7 @@ import { readdirSync, readFileSync } from 'fs';
 import { join, resolve } from 'path';
 import { act, create, ReactTestRenderer, ReactTestInstance } from 'react-test-renderer';
 
+jest.mock('../../components/covers/EntityCover', () => ({ __esModule: true, default: 'EntityCover' }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => {
   const R = require('react');

@@ -11,6 +11,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { Image } from "expo-image";
+import EntityCover from "../covers/EntityCover";
 import { storageImageSource } from "../../libs/cdnImage";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -179,17 +180,17 @@ const PinnedCommunities: React.FC<Props> = ({ walletAddress, isOwnProfile, onNav
   const pinCard = (community: Community & { pinId: string }, action?: { label: string; onPress: () => void }) => (
     <TouchableOpacity
       key={community.pinId}
-      className={community.banner_url ? 'dark-surface' : undefined}
+      className="dark-surface"
       style={[styles.pinCard, isMinimal && minimalRow]}
       activeOpacity={0.8}
       onPress={() => { setMoreOpen(false); openCommunity(community.slug); }}
     >
-      {!!community.banner_url && (
-        <>
-          <Image source={storageImageSource(community.banner_url, rowWidth)} style={styles.pinBanner} contentFit="cover" />
-          <View style={styles.pinScrim} />
-        </>
+      {community.banner_url ? (
+        <Image source={storageImageSource(community.banner_url, rowWidth)} style={styles.pinBanner} contentFit="cover" />
+      ) : (
+        <EntityCover kind="community" source={{ id: community.id, title: community.name }} variant="scene" style={styles.pinBanner} />
       )}
+      <View style={styles.pinScrim} />
       <View style={styles.pinAvatar}>
         {community.avatar_url ? (
           <Image source={storageImageSource(community.avatar_url, 48)} style={styles.pinAvatarImg} contentFit="cover" />

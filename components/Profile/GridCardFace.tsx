@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "rea
 import { Image } from "expo-image";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import EntityCover from "../covers/EntityCover";
 import GeneratedEventCover from "../Events/GeneratedEventCover";
 import GeneratedStageCover from "../Stages/GeneratedStageCover";
 import { supabase } from "../../services/supabase";
@@ -321,7 +322,7 @@ const CommunityFace = ({ slug, chip, fallback, palette }: FaceProps & { slug: st
       palette={palette}
       title={data.name}
       sub={t("profile.gridCard.members", { count: data.member_count ?? 0, value: formatCompactNumber(data.member_count ?? 0), defaultValue: "{{value}} members" })}
-      cover={coverImage(data.banner_url || data.avatar_url)}
+      cover={coverImage(data.banner_url || data.avatar_url) ?? <EntityCover kind="community" source={{ id: data.id, title: data.name }} variant="scene" style={StyleSheet.absoluteFill} />}
     />
   );
 };
@@ -338,7 +339,7 @@ const InviteFace = ({ code, chip, fallback, palette }: FaceProps & { code: strin
       palette={palette}
       title={d.name}
       sub={typeof d.member_count === "number" ? t("profile.gridCard.members", { count: d.member_count, value: formatCompactNumber(d.member_count), defaultValue: "{{value}} members" }) : undefined}
-      cover={coverImage(d.banner_url || d.avatar_url)}
+      cover={coverImage(d.banner_url || d.avatar_url) ?? <EntityCover kind="community" source={{ id: code, title: d.name }} variant="scene" style={StyleSheet.absoluteFill} />}
     />
   );
 };
@@ -366,7 +367,7 @@ const StoreFace = ({ storeId, chip, fallback, palette }: FaceProps & { storeId: 
   const { data } = useStoreById(storeId);
   const d: any = data;
   if (!d) return fallback;
-  return <CoverFace kind="shop" chip={chip} palette={palette} title={d.name || t("stores.store", "Store")} cover={coverImage(d.banner_url || d.avatar_url)} />;
+  return <CoverFace kind="shop" chip={chip} palette={palette} title={d.name || t("stores.store", "Store")} cover={coverImage(d.banner_url || d.avatar_url) ?? <EntityCover kind="store" source={{ id: d.id, title: d.name }} variant="scene" style={StyleSheet.absoluteFill} />} />;
 };
 
 const ProfileFace = ({ username, chip, fallback, palette }: FaceProps & { username: string }) => {
