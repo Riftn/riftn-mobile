@@ -8360,6 +8360,8 @@
     "frontRow": "Primera fila",
     "share": "Compartir",
     "minimize": "Minimizar",
+    "handRaisedBy": "{{name}} ha levantado la mano",
+    "handUpNote": "Tienes la mano levantada. El anfitrión puede subirte al escenario.",
     "raisedHands": "Manos levantadas ({{count}})",
     "onStage": "En el escenario",
     "noSpeakers": "Todavía no hay altavoces",

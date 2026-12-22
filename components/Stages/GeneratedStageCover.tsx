@@ -4,7 +4,7 @@ import { translateCopy as _translateCopy } from '../../i18n/copy';
  * ========================================================================
  * Port of web's component of the same name. The art comes from
  * libs/stage-cover (a hash of the stage id), so a stage shows the same poster
- * here as on dehub.io: "Chrome Mic", a Riftn banner with a smoky brand-kit
+ * here as on riftn.com: "Chrome Mic", a Riftn banner with a smoky brand-kit
  * backdrop, the title in chrome with //STATUS above it, and the 3D chrome mic.
  *
  * The pictures are bundled JS assets (assets/stage-cover) and the chrome is
@@ -13,7 +13,7 @@ import { translateCopy as _translateCopy } from '../../i18n/copy';
  * web). The art is a picture and stays dark in every theme: `dark-surface`
  * keeps System Light from re-inking its text.
  *
- * Under 300pt wide the corner tag, the host line and the dehub.io box drop
+ * Under 300pt wide the corner tag, the host line and the site box drop
  * out, which would otherwise be too small to read.
  *
  * @module components/Stages/GeneratedStageCover
@@ -57,8 +57,8 @@ export const STAGE_BACKDROPS: Record<string, number> = {
 };
 const MIC = require("../../assets/stage-cover/mic-480.webp");
 const MIC_RATIO = 720 / 590;
-const WORDMARK = require("../../assets/stage-cover/wordmark-black-web.webp");
-const WORDMARK_RATIO = 1752 / 417;
+const WORDMARK = require("../../assets/web-icons/riftn-wordmark-white.png");
+const WORDMARK_RATIO = 203 / 60;
 
 const SPARKLE_LINE = ["rgba(255,255,255,0)", "rgba(255,255,255,0.9)", "rgba(255,255,255,0)"] as const;
 
@@ -138,7 +138,8 @@ const GeneratedStageCover: React.FC<GeneratedStageCoverProps> = ({ stage, style 
           ))}
 
           <View pointerEvents="none" style={[styles.pill, { left: 4.4 * u, top: 4.2 * u, paddingHorizontal: 1.4 * u, paddingVertical: 0.9 * u, borderRadius: 0.9 * u }]}>
-            <Image source={WORDMARK} contentFit="contain" style={{ height: wordH, width: wordH * WORDMARK_RATIO }} />
+            {/* The white wordmark, inked: "hsla" keeps System Light from turning it. */}
+            <Image source={WORDMARK} contentFit="contain" tintColor="hsla(0,0%,4%,1)" style={{ height: wordH, width: wordH * WORDMARK_RATIO }} />
           </View>
           {!compact && (
             <View pointerEvents="none" style={[styles.bracket, { right: 4.4 * u, top: 4.2 * u, paddingHorizontal: 1.3 * u, paddingVertical: 0.6 * u }]}>
@@ -177,7 +178,7 @@ const GeneratedStageCover: React.FC<GeneratedStageCoverProps> = ({ stage, style 
 
           {!compact && (
             <View pointerEvents="none" style={[styles.site, { left: 4.4 * u, bottom: 4.2 * u, paddingHorizontal: 1.4 * u, paddingVertical: 0.6 * u, borderRadius: 0.5 * u }]}>
-              <Text style={[styles.mono, { fontSize: 1.5 * u, color: "rgba(255,255,255,0.85)" }]}>{"// dehub.io/stages"}</Text>
+              <Text style={[styles.mono, { fontSize: 1.5 * u, color: "rgba(255,255,255,0.85)" }]}>{"// riftn.com/stages"}</Text>
             </View>
           )}
         </>

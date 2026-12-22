@@ -22,6 +22,7 @@ jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../components/common/Avatar', () => 'Avatar');
 jest.mock('../../components/Music/SectionHeader', () => 'SectionHeader');
 jest.mock('../../components/Stages/StageMiniPlayer', () => 'StageMiniPlayer');
+jest.mock('../../libs/tab-bar-presence', () => ({ useOwnTabBarCount: () => 0 }));
 jest.mock('../../components/Stages/StageCoverArt', () => 'StageCoverArt');
 jest.mock('../../context/StageContext', () => ({ useStages: () => mockStage }));
 jest.mock('../../context/PagerGestureContext', () => ({ useHorizontalScrollGuard: () => null }));
@@ -135,8 +136,13 @@ describe('minimised stage chip on pushed screens', () => {
     expect(render('Home')).toBeNull();
   });
 
-  it('shows on other pushed screens, clear of the nav bar', () => {
-    const chip = render('Leaderboard');
+  it('leaves pages with a bottom bar to the chip in that bar', () => {
+    expect(render('Leaderboard')).toBeNull();
+    expect(render('FeatureRequests')).toBeNull();
+  });
+
+  it('shows on pushed screens without a bar, clear of the screen edge', () => {
+    const chip = render('StageRecording');
     expect(chip).not.toBeNull();
     expect(chip.props.style).toMatchObject({ position: 'absolute', right: 16, bottom: 24 + 12 });
   });

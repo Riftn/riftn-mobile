@@ -8364,6 +8364,8 @@
     "frontRow": "Première rangée",
     "share": "Partager",
     "minimize": "Minimiser",
+    "handRaisedBy": "{{name}} a levé la main",
+    "handUpNote": "Votre main est levée. L’hôte peut vous faire monter sur scène.",
     "raisedHands": "Mains levées ({{count}})",
     "onStage": "Sur scène",
     "noSpeakers": "Pas encore de conférenciers",

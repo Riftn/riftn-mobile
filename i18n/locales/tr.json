@@ -9218,6 +9218,8 @@
     "frontRow": "Ön sıra",
     "share": "Paylaş",
     "minimize": "Küçült",
+    "handRaisedBy": "{{name}} elini kaldırdı",
+    "handUpNote": "Elin havada. Sunucu seni sahneye alabilir.",
     "raisedHands": "Kaldırılmış Eller ({{count}})",
     "onStage": "Sahnede",
     "noSpeakers": "Henüz konuşmacı yok",

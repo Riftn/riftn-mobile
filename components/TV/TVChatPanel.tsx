@@ -45,6 +45,8 @@ import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import EmojiSheet from "../Upload/EmojiSheet";
 import LiveChatEmojiButton from "../LiveChat/LiveChatEmojiButton";
 import WhenOpened from "../ui/WhenOpened";
+import LanguageSelectModal from "../Settings/LanguageSelectModal";
+import { useComposeTranslate } from "../../hooks/useComposeTranslate";
 import { InlineEmoji, expandEmojiTokens } from "../common/EmojiText";
 import { ReactionArrivalScope, ReactionGlyph, RollingCount, useReactionHost } from "../ChatReactions/ReactionArrival";
 import { useTranslation as useTextTranslation } from "../../hooks/useTranslation";
@@ -309,6 +311,7 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
   const inputRef = useRef<TextInput>(null);
   const [replyTo, setReplyTo] = useDraftState<TvChatMessage | null>(`tv:${channelId}:reply`, null);
   const [sending, setSending] = useState(false);
+  const translator = useComposeTranslate(text, (value) => setText(value.slice(0, MAX_LEN)), undefined, "chat");
   // Message whose full emoji picker is open.
   const [moreFor, setMoreFor] = useState<TvChatMessage | null>(null);
   // Message being reported. The sheet mounts inside this panel rather than at
@@ -531,6 +534,21 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
                 />
               </View>
             )}
+            {/* Tap: into the picked language. Hold: pick another. */}
+            {!!room && (
+              <Pressable
+                onPress={() => void translator.translate()}
+                onLongPress={translator.openPicker}
+                disabled={translator.busy}
+                style={styles.emojiSlot}
+                accessibilityRole="button"
+                accessibilityLabel={t("common.translate")}
+              >
+                {translator.busy
+                  ? <ActivityIndicator size="small" color="#FFFFFF" />
+                  : <Icon name="Languages" size={20} color={text.trim() ? "#FFFFFF" : "#8B8D90"} />}
+              </Pressable>
+            )}
             <Pressable
               onPress={handleSend}
               disabled={!text.trim() || sending}
@@ -568,6 +586,18 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
           )}
         </MessageMenuHost>
       )}
+      <WhenOpened open={translator.pickerOpen}>
+        {() => (
+          <LanguageSelectModal
+            visible={translator.pickerOpen}
+            onClose={translator.closePicker}
+            onSelect={translator.choose}
+            selected={translator.lang}
+            title={t("common.translate")}
+            subtitle=""
+          />
+        )}
+      </WhenOpened>
       <WhenOpened open={!!moreFor}>
         {() => (
           <EmojiSheet

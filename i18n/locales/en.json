@@ -8552,6 +8552,8 @@
     "frontRow": "Front row",
     "share": "Share",
     "minimize": "Minimize",
+    "handRaisedBy": "{{name}} raised a hand",
+    "handUpNote": "Your hand is up. The host can bring you on stage.",
     "raisedHands": "Raised Hands ({{count}})",
     "onStage": "On Stage",
     "noSpeakers": "No speakers yet",
