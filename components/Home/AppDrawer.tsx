@@ -1007,6 +1007,8 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   };
   const tabsHeader = grouped && menuLayout === "tabs";
   const [searchOpen, setSearchOpen] = useState(false);
+  // Immersive keeps the field open above the tabs, like the Scroller menu.
+  const searchOnTop = themeName === "immersive";
   const bigTiles = grouped && menuLayout !== "sections";
   const bigTileWidth = Math.floor((screenWidth - SHEET_BORDER_X - GRID_PADDING * 2 - GRID_GAP * (BIG_COLUMNS - 1)) / BIG_COLUMNS);
   // The open folder's panel has its own 12px padding and 1px border each side.
@@ -1596,6 +1598,21 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   const tabRows = Math.ceil(longestGroup / BIG_COLUMNS);
   const tabsMinHeight = tabRows * BIG_TILE_HEIGHT + Math.max(0, tabRows - 1) * GRID_GAP;
 
+  const menuTabs = (
+    <MenuTabs
+      tabRefs={tabRefs}
+      ids={tabIds}
+      onReorder={reorderTabs}
+      labels={tabLabels}
+      starFirst={withFavorites}
+      pos={tabPos}
+      onChange={setMenuTab}
+      square={square}
+      surface={searchField.surface}
+      pillTint={colourful ? COLOURFUL_GROUPS[tabIds[tabIndex] as keyof typeof COLOURFUL_GROUPS] : undefined}
+    />
+  );
+
   return (
     <Animated.View
       style={[StyleSheet.absoluteFill, { zIndex: 999 }, handoffStyle]}
@@ -1743,7 +1760,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
           </View>
 
         {/* Keep native input selection and taps outside the sheet's drag gesture. */}
-        {tabsHeader && !searchOpen && !menuQuery ? (
+        {tabsHeader && !searchOnTop && !searchOpen && !menuQuery ? (
           <View style={styles.tabsRow}>
             <TouchableOpacity
               accessibilityRole="button"
@@ -1754,18 +1771,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
             >
               <Icon name="Search" size={18} color="#D4D4D8" />
             </TouchableOpacity>
-            <MenuTabs
-              tabRefs={tabRefs}
-              ids={tabIds}
-              onReorder={reorderTabs}
-              labels={tabLabels}
-              starFirst={withFavorites}
-              pos={tabPos}
-              onChange={setMenuTab}
-              square={square}
-              surface={searchField.surface}
-              pillTint={colourful ? COLOURFUL_GROUPS[tabIds[tabIndex] as keyof typeof COLOURFUL_GROUPS] : undefined}
-            />
+            {menuTabs}
           </View>
         ) : (
           <View style={[styles.searchWrap, square && styles.square, searchField.surface, frostFills ? { borderWidth: 0, backgroundColor: frostFills.idle } : null]}>
@@ -1801,6 +1807,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
             )}
           </View>
         )}
+        {searchOnTop && tabsHeader && !searching && <View style={styles.tabsRow}>{menuTabs}</View>}
 
         <GestureDetector gesture={gridGesture}>
         <Animated.ScrollView
