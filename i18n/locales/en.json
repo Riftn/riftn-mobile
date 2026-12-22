@@ -4817,6 +4817,7 @@
     "tryAgain": "Try Again"
   },
   "music": {
+    "likeSong": "Like this song",
     "modeSong": "Song",
     "modeVideo": "Video",
     "modeLabel": "Play as",

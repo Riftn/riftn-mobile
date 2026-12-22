@@ -54,6 +54,10 @@ export interface Ctx2D {
   strokeRect(x: number, y: number, w: number, h: number): void;
   createLinearGradient(x0: number, y0: number, x1: number, y1: number): Grad;
   createRadialGradient(x0: number, y0: number, r0: number, x1: number, y1: number, r1: number): Grad;
+  /** A sweep round (x, y), clockwise from `start`. Missing on older browsers. */
+  createConicGradient?(start: number, x: number, y: number): Grad;
+  /** Only called with a picture the caller put in the state for this surface. */
+  drawImage?(image: unknown, sx: number, sy: number, sw: number, sh: number, x: number, y: number, w: number, h: number): void;
 }
 
 /* ─── Style list ───────────────────────────────────────────────────────── */
@@ -647,84 +651,225 @@ const P: Record<ExtraStyle, Painter> = {
     c.fillStyle = C.accent(0.9); c.beginPath(); circle(c, cx, cy, 3 + F.kick * 3); c.fill();
   },
   vinyl(c, w, h, F, C, S) {
-    // A real record, centred: black lacquer, fine grooves, a still light sheen
-    // while the disc turns under it, a spinning label, a tonearm riding the
-    // groove, and the music bursting out around the rim.
-    const cx = w / 2, cy = h / 2, R = Math.min(h * 0.37, w * 0.28);
-    const dt = dtOf(F);
-    // Held by a finger (useVinylScratch): the hand turns it, not the motor.
-    S.r = (S.r || 0) + (S.held ? 0 : dt * 3.49); // 33⅓ rpm
+    // A turntable seen from above, lit from the top left: milled deck, strobe
+    // platter, a black pressing whose light stays still while the label turns
+    // under it, and a tonearm that tracks across the side as the song plays.
+    const { cx, cy, r: R } = vinylDisc(w, h);
+    const dt = dtOf(F), day = C.light, m = Math.min(1, R / 90);
+    // 33⅓ rpm, except while a hand holds the record (scratching): then it
+    // turns only as far as the hand moves it.
+    S.r = (S.r || 0) + (S.held ? 0 : dt * 3.49);
     S.k = Math.max(F.kick, (S.k || 0) - dt * 3);
-    const pump = 1 + S.k * 0.025, Rp = R * pump;
-    // Sound ring: spectrum bars bursting from the rim, colour walking round it.
-    const N = 96;
-    c.lineCap = 'round';
-    for (let i = 0; i < N; i++) {
-      const u = i / N, a = u * TAU - Math.PI / 2 + S.r * 0.15;
-      const v = bandAt(F, Math.abs(((u * 2 + 1) % 2) - 1) * 0.85);
-      const r0 = Rp * 1.05, r1 = r0 + R * (0.03 + v * 0.24);
-      c.strokeStyle = C.tint(0.55 + 0.45 * v, 0.35 + 0.65 * v, u * 300);
-      c.lineWidth = Math.max(1, R * 0.022);
-      c.beginPath(); c.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); c.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); c.stroke();
+    const px = (n: number) => Math.max(0.5, R * n);
+    const disc = (x: number, y: number, r: number, fill: unknown) => { c.fillStyle = fill; c.beginPath(); circle(c, x, y, r); c.fill(); };
+    const ring = (x: number, y: number, r: number, stroke: unknown, lw: number) => { c.strokeStyle = stroke; c.lineWidth = lw; c.beginPath(); circle(c, x, y, r); c.stroke(); };
+    const ramp = (g: Grad, stops: readonly (readonly [number, string])[]) => { for (const [o, col] of stops) g.addColorStop(o, col); return g; };
+    // Light running round turned metal or a groove wall. Falls back to a flat
+    // tone where the canvas has no sweep gradient.
+    const sweep = (x: number, y: number, at: number, stops: readonly (readonly [number, number])[], rgb: string, flat: number): unknown => {
+      if (!c.createConicGradient) return `rgba(${rgb},${flat})`;
+      const g = c.createConicGradient(at, x, y);
+      for (const [o, a] of stops) g.addColorStop(o, `rgba(${rgb},${a.toFixed(3)})`);
+      return g;
+    };
+    const soft = (x: number, y: number, r0: number, r1: number, a: number) => {
+      const g = c.createRadialGradient(x, y, r0, x, y, r1);
+      ramp(g, [[0, `rgba(0,0,0,${a})`], [0.35, `rgba(0,0,0,${(a * 0.5).toFixed(3)})`], [0.7, `rgba(0,0,0,${(a * 0.14).toFixed(3)})`], [1, 'rgba(0,0,0,0)']]);
+      disc(x, y, r1, g);
+    };
+
+    // Deck.
+    const dx = cx - R * 1.16, dy = cy - R * 1.12, dw = R * 2.82, dh = R * 2.24, dr = R * 0.11;
+    for (let i = 5; i > 0; i--) {
+      c.fillStyle = `rgba(0,0,0,${day ? 0.028 : 0.07})`;
+      rr(c, dx - R * 0.012 * i, dy + R * 0.01 * i, dw + R * 0.024 * i, dh + R * 0.012 * i, dr + R * 0.012 * i);
     }
-    // Glow behind the disc on the kick.
-    const glow = c.createRadialGradient(cx, cy, Rp * 0.9, cx, cy, Rp * 1.35);
-    glow.addColorStop(0, C.accent(0.28 + 0.4 * S.k)); glow.addColorStop(1, C.accent(0));
-    c.fillStyle = glow; c.beginPath(); circle(c, cx, cy, Rp * 1.35); c.fill();
-    // Disc.
-    const disc = c.createRadialGradient(cx - Rp * 0.2, cy - Rp * 0.25, Rp * 0.1, cx, cy, Rp);
-    disc.addColorStop(0, 'rgba(34,34,38,1)'); disc.addColorStop(0.7, 'rgba(14,14,16,1)'); disc.addColorStop(1, 'rgba(6,6,7,1)');
-    c.fillStyle = disc; c.beginPath(); circle(c, cx, cy, Rp); c.fill();
-    c.strokeStyle = 'rgba(255,255,255,0.18)'; c.lineWidth = 1; c.beginPath(); c.arc(cx, cy, Rp - 0.5, 0, TAU); c.stroke();
-    // Grooves: fine rings, brighter where the music is loud, a gap between tracks.
-    for (let g = 0; g < 46; g++) {
-      const t = g / 45, r = Rp * (0.37 + 0.6 * t);
-      if (Math.abs(t - 0.52) < 0.012 || Math.abs(t - 0.78) < 0.012) continue;
-      const v = bandAt(F, t * 0.9);
-      c.strokeStyle = `rgba(255,255,255,${(0.035 + 0.05 * hash(g) + 0.12 * v).toFixed(3)})`;
-      c.lineWidth = 0.6; c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.stroke();
+    c.fillStyle = ramp(c.createLinearGradient(dx, dy, dx, dy + dh), day
+      ? [[0, 'rgba(255,255,255,1)'], [0.02, 'rgba(236,237,240,1)'], [1, 'rgba(196,198,204,1)']]
+      : [[0, 'rgba(104,106,112,1)'], [0.012, 'rgba(58,60,65,1)'], [1, 'rgba(20,21,24,1)']]);
+    rr(c, dx, dy, dw, dh, dr);
+    c.fillStyle = ramp(c.createLinearGradient(dx, dy, dx + dw, dy + dh), day
+      ? [[0, 'rgba(246,247,249,1)'], [0.45, 'rgba(226,228,232,1)'], [1, 'rgba(204,206,212,1)']]
+      : [[0, 'rgba(50,52,57,1)'], [0.4, 'rgba(35,36,40,1)'], [1, 'rgba(24,25,28,1)']]);
+    const lip = px(0.012);
+    rr(c, dx + lip, dy + lip, dw - lip * 2, dh - lip * 2, dr - lip);
+    // Window light falling across the deck.
+    c.fillStyle = ramp(c.createRadialGradient(dx + dw * 0.2, dy, 0, dx + dw * 0.2, dy, dw * 0.8), [[0, `rgba(255,255,255,${day ? 0.6 : 0.1})`], [1, 'rgba(255,255,255,0)']]);
+    rr(c, dx + lip, dy + lip, dw - lip * 2, dh - lip * 2, dr - lip);
+
+    // Platter: a dark well, a bright turned edge and the strobe dots, which
+    // light with the music.
+    const Rp = R * 1.055;
+    soft(cx + R * 0.02, cy + R * 0.04, Rp * 0.97, Rp * 1.09, day ? 0.42 : 0.8);
+    disc(cx, cy, Rp, ramp(c.createLinearGradient(cx - Rp, cy - Rp, cx + Rp, cy + Rp), [[0, 'rgba(214,216,221,1)'], [0.5, 'rgba(120,122,128,1)'], [1, 'rgba(70,72,77,1)']]));
+    disc(cx, cy, Rp, sweep(cx, cy, 0, [[0, 0], [0.08, 0.34], [0.18, 0], [0.34, 0.05], [0.5, 0], [0.6, 0.75], [0.68, 0.12], [0.84, 0], [1, 0]], '255,255,255', 0));
+    disc(cx, cy, Rp - px(0.008), 'rgba(28,29,32,1)');
+    const dots = 90;
+    for (let i = 0; i < dots; i++) {
+      const u = i / dots, a = u * TAU + S.r, v = bandAt(F, Math.abs(((u * 2 + 1) % 2) - 1) * 0.85);
+      c.fillStyle = C.hue === 0 ? `rgba(255,255,255,${(0.3 + 0.7 * v).toFixed(3)})` : `hsla(${(C.hue + 35) % 360},90%,${(52 + 26 * v).toFixed(1)}%,${(0.45 + 0.55 * v).toFixed(3)})`;
+      c.beginPath(); circle(c, cx + Math.cos(a) * R * 1.029, cy + Math.sin(a) * R * 1.029, px(0.0085)); c.fill();
     }
-    // Sheen: two light wedges that stay put while the record turns, tinted by the slider.
-    for (const [a0, k] of [[-0.95, 1], [Math.PI - 0.95, 0.7]] as const) {
-      for (let j = 0; j < 6; j++) {
-        const spread = 0.1 + j * 0.06;
-        c.fillStyle = C.accent((0.05 - j * 0.007) * k * (1 + S.k));
-        c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, Rp * 0.98, a0 - spread, a0 + spread); c.closePath(); c.fill();
+
+    // Pressing.
+    disc(cx, cy, R * 1.008, 'rgba(0,0,0,0.85)');
+    disc(cx, cy, R, ramp(c.createRadialGradient(cx - R * 0.35, cy - R * 0.45, R * 0.05, cx, cy, R), [[0, 'rgba(30,30,33,1)'], [0.6, 'rgba(17,17,19,1)'], [1, 'rgba(9,9,10,1)']]));
+    if (C.hue !== 0) disc(cx, cy, R, `hsla(${C.hue},70%,34%,0.3)`);
+    // Grooves, batched by brightness so the whole side is a handful of strokes.
+    const rows = Math.max(16, Math.min(84, Math.round(R * 0.5)));
+    const gaps = [0.2, 0.43, 0.61, 0.83];
+    c.lineWidth = Math.max(0.35, (R * 0.58) / rows * 0.42);
+    for (let shade = 0; shade < 5; shade++) {
+      c.beginPath();
+      for (let g = shade; g < rows; g++) {
+        const t = g / (rows - 1);
+        if (Math.floor(hash(g * 1.7) * 5) !== shade || gaps.some(q => Math.abs(q - t) < 0.013)) continue;
+        circle(c, cx, cy, R * (0.4 + 0.555 * t));
       }
+      c.strokeStyle = shade % 2 ? `rgba(0,0,0,${(0.3 + shade * 0.08).toFixed(2)})` : `rgba(255,255,255,${(0.035 + shade * 0.014).toFixed(3)})`;
+      c.stroke();
     }
-    // Spinning bits so the turn reads: a few dust glints and the label.
+    // Track gaps, run-out and rim: smooth vinyl, so they catch the light.
+    c.beginPath(); for (const q of gaps) circle(c, cx, cy, R * (0.4 + 0.555 * q));
+    c.strokeStyle = 'rgba(0,0,0,0.6)'; c.lineWidth = px(0.012); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,0.09)'; c.lineWidth = px(0.004); c.stroke();
+    ring(cx, cy, R * 0.978, 'rgba(0,0,0,0.5)', px(0.02));
+    // The light on the grooves: two narrow fans that stay put, softened where
+    // they fade, with a fainter pair across them.
+    const lift = 1 + S.k * 0.22;
+    const fan = (mid: number, half: number, a: number): [number, number][] => [[mid - half, 0], [mid - half * 0.5, a * 0.2], [mid - half * 0.16, a * 0.78], [mid, a], [mid + half * 0.2, a * 0.68], [mid + half * 0.55, a * 0.17], [mid + half, 0]];
+    const light = [[0, 0] as [number, number], ...fan(0.13, 0.085, 0.3 * lift), ...fan(0.36, 0.06, 0.07), ...fan(0.63, 0.1, 0.46 * lift), ...fan(0.86, 0.06, 0.09), [1, 0] as [number, number]];
+    disc(cx, cy, R * 0.992, sweep(cx, cy, 0, light, '255,255,255', 0.05));
+    // Pressing marks that do turn, so the spin reads on the vinyl itself.
+    disc(cx, cy, R * 0.955, sweep(cx, cy, S.r % TAU, [[0, 0], [0.1, 0.035], [0.17, 0], [0.42, 0], [0.5, 0.045], [0.55, 0], [0.8, 0], [0.88, 0.03], [1, 0]], '255,255,255', 0));
+    disc(cx, cy, R * 0.395, 'rgba(10,10,11,0.62)');
+    ring(cx, cy, R * 0.395, 'rgba(255,255,255,0.1)', px(0.004));
+    ring(cx, cy, R * 0.995, sweep(cx, cy, 0, [[0, 0.08], [0.13, 0.4], [0.3, 0.05], [0.5, 0.12], [0.63, 0.85], [0.78, 0.12], [1, 0.08]], '255,255,255', 0.2), px(0.008));
+
+    // Label: the cover when there is one, else a printed one drawn from the
+    // song's own waveform.
+    const L = R * 0.335;
+    soft(cx, cy, L * 0.96, L * 1.1, 0.7);
     c.save(); c.translate(cx, cy); c.rotate(S.r);
-    for (let d = 0; d < 7; d++) {
-      const a = hash(d + 7) * TAU, r = Rp * (0.42 + 0.52 * hash(d + 19));
-      c.fillStyle = `rgba(255,255,255,${(0.15 + 0.25 * hash(d + 3)).toFixed(2)})`;
-      c.beginPath(); circle(c, Math.cos(a) * r, Math.sin(a) * r, 0.5 + hash(d) * 0.5); c.fill();
+    const art = S.art && c.drawImage ? S.art : null;
+    if (art) {
+      const iw = art.naturalWidth || art.width || 1, ih = art.naturalHeight || art.height || 1, side = Math.min(iw, ih);
+      c.save(); c.beginPath(); circle(c, 0, 0, L); c.clip();
+      c.drawImage!(art, (iw - side) / 2, (ih - side) / 2, side, side, -L, -L, L * 2, L * 2);
+      c.restore();
+    } else {
+      const ink = C.hue === 0 ? 'rgba(24,24,27,1)' : `hsla(${C.hue},60%,14%,1)`;
+      const paper = C.hue === 0 ? 'rgba(236,234,228,1)' : `hsla(${C.hue},72%,68%,1)`;
+      disc(0, 0, L, paper);
+      c.fillStyle = ink; c.beginPath(); c.arc(0, 0, L, 0, Math.PI); c.closePath(); c.fill();
+      const ticks = Math.max(24, Math.round(56 * m));
+      c.lineCap = 'round'; c.lineWidth = Math.max(0.5, L * 0.03);
+      for (let side = 0; side < 2; side++) {
+        c.strokeStyle = side ? ink : paper;
+        c.beginPath();
+        for (let i = 0; i < ticks / 2; i++) {
+          const a = ((i + 0.5) / (ticks / 2) + side) * Math.PI, p = F.peaks.length ? F.peaks[Math.floor(((i + side * ticks / 2) / ticks) * F.peaks.length)] || 0 : 0.4;
+          const r0 = L * 0.5, r1 = L * (0.55 + 0.33 * Math.min(1, p));
+          c.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); c.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
+        }
+        c.stroke();
+      }
+      disc(0, 0, L * 0.3, C.hue === 0 ? 'rgba(236,234,228,1)' : paper);
+      ring(0, 0, L * 0.3, ink, Math.max(0.5, L * 0.018));
     }
-    const L = Rp * 0.34;
-    const lab = c.createRadialGradient(-L * 0.3, -L * 0.3, L * 0.1, 0, 0, L);
-    lab.addColorStop(0, C.tint(0.95, 1, 20)); lab.addColorStop(1, C.tint(0.55, 1, -25));
-    c.fillStyle = lab; c.beginPath(); circle(c, 0, 0, L); c.fill();
-    c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = 1;
-    c.beginPath(); c.arc(0, 0, L * 0.78, 0, TAU); c.stroke();
-    c.fillStyle = 'rgba(0,0,0,0.45)';
-    c.beginPath(); c.arc(0, 0, L * 0.92, -0.9, 0.9); c.arc(0, 0, L * 0.84, 0.9, -0.9, true); c.closePath(); c.fill();
-    for (let m = 0; m < 3; m++) { c.fillRect(-L * 0.55, L * (0.3 + m * 0.11), L * (0.5 + 0.3 * hash(m + 40)), L * 0.05); }
-    c.fillStyle = 'rgba(0,0,0,0.85)'; c.beginPath(); circle(c, 0, 0, L * 0.09); c.fill();
     c.restore();
-    // Tonearm: base, pivot, counterweight, arm and headshell on the groove.
-    const px = cx + R * 1.38, py = cy - R * 0.72;
-    const sx = cx + Rp * 0.6, sy = cy + Rp * 0.42 + F.bass * 1.5;
-    const ang = Math.atan2(sy - py, sx - px), len = Math.hypot(sx - px, sy - py);
-    c.fillStyle = 'rgba(40,40,44,1)'; c.beginPath(); circle(c, px, py, R * 0.17); c.fill();
-    c.strokeStyle = 'rgba(255,255,255,0.22)'; c.lineWidth = 1; c.beginPath(); c.arc(px, py, R * 0.17, 0, TAU); c.stroke();
-    c.save(); c.translate(px, py); c.rotate(ang);
-    c.fillStyle = 'rgba(120,120,128,1)'; rr(c, -R * 0.32, -R * 0.06, R * 0.16, R * 0.12, R * 0.03);
-    const arm = c.createLinearGradient(0, -R * 0.03, 0, R * 0.03);
-    arm.addColorStop(0, 'rgba(250,250,252,1)'); arm.addColorStop(0.5, 'rgba(170,170,178,1)'); arm.addColorStop(1, 'rgba(90,90,96,1)');
-    c.fillStyle = arm; rr(c, -R * 0.16, -R * 0.022, len * 0.92 + R * 0.16, R * 0.044, R * 0.022);
-    c.fillStyle = 'rgba(220,220,226,1)'; rr(c, len * 0.88, -R * 0.06, R * 0.2, R * 0.12, R * 0.025);
-    c.fillStyle = C.accent(0.9); c.beginPath(); circle(c, len, 0, R * 0.022); c.fill();
+    ring(cx, cy, L * 0.985, 'rgba(0,0,0,0.35)', px(0.006));
+    ring(cx, cy, L * 0.44, 'rgba(0,0,0,0.16)', px(0.005));
+    ring(cx, cy, L * 0.445, 'rgba(255,255,255,0.12)', px(0.003));
+    // Paper takes the same window light, softly.
+    disc(cx, cy, L, sweep(cx, cy, 0, [[0, 0], [0.13, 0.12], [0.26, 0], [0.5, 0], [0.63, 0.2], [0.76, 0], [1, 0]], '255,255,255', 0));
+    // Spindle.
+    soft(cx + R * 0.008, cy + R * 0.012, R * 0.018, R * 0.046, 0.75);
+    disc(cx, cy, R * 0.026, ramp(c.createRadialGradient(cx - R * 0.009, cy - R * 0.011, 0, cx, cy, R * 0.026), [[0, 'rgba(255,255,255,1)'], [0.45, 'rgba(186,188,194,1)'], [1, 'rgba(84,86,92,1)']]));
+
+    // Deck controls: start key and lamp, pitch slider.
+    if (R > 34) {
+      const face = day ? 'rgba(214,216,221,1)' : 'rgba(44,46,51,1)', edge = day ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.17)', cut = day ? 'rgba(90,92,100,0.42)' : 'rgba(0,0,0,0.6)';
+      const kx = dx + R * 0.07, ky = dy + dh - R * 0.27, ks = R * 0.2;
+      c.fillStyle = cut; rr(c, kx - px(0.01), ky - px(0.006), ks + px(0.02), ks + px(0.022), R * 0.034);
+      c.fillStyle = edge; rr(c, kx, ky, ks, ks, R * 0.028);
+      c.fillStyle = face; rr(c, kx, ky + px(0.007), ks, ks - px(0.007), R * 0.028);
+      disc(kx + ks * 0.5, ky + ks * 0.5, px(0.02), F.dt > 0 ? C.hue === 0 ? 'rgba(126,232,160,1)' : `hsla(${(C.hue + 35) % 360},90%,66%,1)` : cut);
+      const fx = dx + dw - R * 0.17, fy = cy + R * 0.3, fh = R * 0.66;
+      c.fillStyle = cut; rr(c, fx - R * 0.017, fy, R * 0.034, fh, R * 0.017);
+      c.strokeStyle = day ? 'rgba(40,42,48,0.4)' : 'rgba(255,255,255,0.24)'; c.lineWidth = px(0.005); c.beginPath();
+      for (let i = 0; i <= 8; i++) { const y = fy + (fh * i) / 8, len = i % 4 ? 0.03 : 0.055; c.moveTo(fx - R * 0.055, y); c.lineTo(fx - R * (0.055 + len), y); }
+      c.stroke();
+      c.fillStyle = 'rgba(0,0,0,0.3)'; rr(c, fx - R * 0.07, fy + fh / 2 - R * 0.028, R * 0.15, R * 0.085, R * 0.016);
+      c.fillStyle = ramp(c.createLinearGradient(0, fy + fh / 2 - R * 0.04, 0, fy + fh / 2 + R * 0.04), [[0, 'rgba(238,239,242,1)'], [0.45, 'rgba(150,152,158,1)'], [0.5, 'rgba(60,62,66,1)'], [0.56, 'rgba(206,208,213,1)'], [1, 'rgba(112,114,120,1)']]);
+      rr(c, fx - R * 0.07, fy + fh / 2 - R * 0.04, R * 0.14, R * 0.08, R * 0.014);
+    }
+
+    // Tonearm. The needle sits where the song is: outer groove at the start,
+    // run-out at the end; a song that has not started leaves it on its rest.
+    const ax = cx + R * 1.3, ay = cy - R * 0.7, D = Math.hypot(1.3, 0.7), A = 1.5;
+    const idle = F.progress <= 0 && F.dt === 0;
+    const at = idle ? 1.13 : 0.945 - 0.51 * F.progress;
+    const goal = Math.atan2(0.7, -1.3) - Math.acos(Math.max(-1, Math.min(1, (D * D + A * A - at * at) / (2 * D * A))));
+    S.arm = S.arm === undefined || F.dt === 0 ? goal : S.arm + (goal - S.arm) * Math.min(1, dt * 5);
+    const ang = S.arm + (idle || F.dt === 0 ? 0 : Math.sin(S.r) * 0.0025), up = F.dt === 0 ? 1.7 : 1;
+    // Base.
+    soft(ax + R * 0.02, ay + R * 0.035, R * 0.23, R * 0.31, day ? 0.3 : 0.6);
+    disc(ax, ay, R * 0.245, ramp(c.createLinearGradient(ax - R * 0.2, ay - R * 0.24, ax + R * 0.2, ay + R * 0.24), [[0, 'rgba(210,212,217,1)'], [0.5, 'rgba(104,106,112,1)'], [1, 'rgba(58,60,65,1)']]));
+    disc(ax, ay, R * 0.234, day ? 'rgba(176,178,184,1)' : 'rgba(46,48,53,1)');
+    disc(ax, ay, R * 0.234, sweep(ax, ay, 0, [[0, 0], [0.13, 0.3], [0.26, 0.02], [0.45, 0], [0.62, 0.5], [0.76, 0.03], [1, 0]], '255,255,255', 0.08));
+    ring(ax, ay, R * 0.175, 'rgba(0,0,0,0.4)', px(0.012));
+    ring(ax, ay, R * 0.183, 'rgba(255,255,255,0.16)', px(0.004));
+    // One bent tube, drawn as strokes: shadow, body, then the light along it.
+    const tube = () => {
+      c.beginPath(); c.moveTo(-R * 0.2, 0); c.lineTo(R * 0.42, 0);
+      c.quadraticCurveTo(R * 0.62, 0, R * 0.8, R * 0.055); c.quadraticCurveTo(R * 1.02, R * 0.12, R * 1.2, R * 0.085); c.lineTo(R * 1.33, R * 0.045);
+    };
+    const head = (x0: number, half: number, len: number) => {
+      c.beginPath(); c.moveTo(x0, -half * 0.8); c.lineTo(x0 + len * 0.18, -half); c.lineTo(x0 + len, -half * 0.94); c.lineTo(x0 + len, half * 0.94); c.lineTo(x0 + len * 0.18, half); c.lineTo(x0, half * 0.8); c.closePath();
+    };
+    c.lineCap = 'round';
+    for (let i = 0; i < 3; i++) {
+      c.save(); c.translate(ax + R * 0.022 * up, ay + R * 0.045 * up); c.rotate(ang);
+      c.strokeStyle = `rgba(0,0,0,${0.2 - i * 0.04})`; c.lineWidth = R * (0.05 + i * 0.024); tube(); c.stroke();
+      c.translate(R * 1.31, R * 0.05); c.rotate(-0.28);
+      c.fillStyle = `rgba(0,0,0,${0.2 - i * 0.04})`; head(-R * 0.01 * i, R * (0.055 + 0.01 * i), R * (0.23 + 0.02 * i)); c.fill();
+      c.restore();
+    }
+    c.save(); c.translate(ax, ay); c.rotate(ang);
+    // Counterweight.
+    c.fillStyle = 'rgba(0,0,0,0.3)'; rr(c, -R * 0.45, -R * 0.075, R * 0.24, R * 0.18, R * 0.02);
+    const steel = [[0, 'rgba(74,76,82,1)'], [0.16, 'rgba(176,178,184,1)'], [0.32, 'rgba(250,250,252,1)'], [0.5, 'rgba(158,160,166,1)'], [0.8, 'rgba(70,72,77,1)'], [1, 'rgba(40,41,45,1)']] as const;
+    c.fillStyle = ramp(c.createLinearGradient(0, -R * 0.09, 0, R * 0.09), steel);
+    rr(c, -R * 0.45, -R * 0.09, R * 0.2, R * 0.18, R * 0.018);
+    c.fillStyle = ramp(c.createLinearGradient(0, -R * 0.07, 0, R * 0.07), [[0, 'rgba(22,23,25,1)'], [0.32, 'rgba(98,100,106,1)'], [0.6, 'rgba(36,37,41,1)'], [1, 'rgba(12,12,14,1)']]);
+    rr(c, -R * 0.25, -R * 0.07, R * 0.06, R * 0.14, R * 0.01);
+    if (R > 50) {
+      c.strokeStyle = 'rgba(0,0,0,0.28)'; c.lineWidth = px(0.004); c.beginPath();
+      for (let i = 0; i < 6; i++) { const x = -R * (0.43 - i * 0.012); c.moveTo(x, -R * 0.088); c.lineTo(x, R * 0.088); }
+      c.stroke();
+    }
+    c.strokeStyle = 'rgba(66,68,73,1)'; c.lineWidth = R * 0.056; tube(); c.stroke();
+    c.strokeStyle = 'rgba(168,170,176,1)'; c.lineWidth = R * 0.042; tube(); c.stroke();
+    c.translate(0, -R * 0.007); c.strokeStyle = 'rgba(246,247,250,1)'; c.lineWidth = R * 0.016; tube(); c.stroke(); c.translate(0, R * 0.007);
+    // Headshell and cartridge, turned in toward the groove.
+    c.save(); c.translate(R * 1.31, R * 0.05); c.rotate(-0.28);
+    c.fillStyle = ramp(c.createLinearGradient(0, -R * 0.03, 0, R * 0.03), steel); rr(c, -R * 0.045, -R * 0.034, R * 0.07, R * 0.068, R * 0.01);
+    c.fillStyle = 'rgba(150,152,158,1)'; head(R * 0.012, R * 0.06, R * 0.225); c.fill();
+    c.fillStyle = ramp(c.createLinearGradient(0, -R * 0.06, 0, R * 0.06), [[0, 'rgba(78,80,86,1)'], [0.25, 'rgba(46,47,52,1)'], [1, 'rgba(18,18,20,1)']]);
+    head(R * 0.016, R * 0.055, R * 0.217); c.fill();
+    c.fillStyle = C.hue === 0 ? 'rgba(236,237,240,1)' : `hsla(${(C.hue + 35) % 360},90%,66%,1)`; rr(c, R * 0.16, -R * 0.034, R * 0.055, R * 0.068, R * 0.008);
+    if (R > 50) { disc(R * 0.075, -R * 0.026, R * 0.009, 'rgba(200,202,208,1)'); disc(R * 0.075, R * 0.026, R * 0.009, 'rgba(200,202,208,1)'); }
+    c.strokeStyle = 'rgba(206,208,214,1)'; c.lineWidth = px(0.012); c.beginPath(); c.moveTo(R * 0.1, -R * 0.055); c.quadraticCurveTo(R * 0.13, -R * 0.12, R * 0.19, -R * 0.12); c.stroke();
     c.restore();
-    c.fillStyle = 'rgba(200,200,206,1)'; c.beginPath(); circle(c, px, py, R * 0.07); c.fill();
+    // Gimbal over the pivot.
+    c.fillStyle = 'rgba(0,0,0,0.35)'; rr(c, -R * 0.085, -R * 0.105, R * 0.19, R * 0.24, R * 0.03);
+    c.fillStyle = ramp(c.createLinearGradient(0, -R * 0.115, 0, R * 0.115), [[0, 'rgba(120,122,128,1)'], [0.12, 'rgba(66,68,73,1)'], [1, 'rgba(26,27,30,1)']]);
+    rr(c, -R * 0.09, -R * 0.115, R * 0.18, R * 0.23, R * 0.03);
+    c.restore();
+    disc(ax, ay, R * 0.06, 'rgba(150,152,158,1)');
+    disc(ax, ay, R * 0.06, sweep(ax, ay, 0, [[0, 0], [0.13, 0.55], [0.27, 0], [0.48, 0], [0.63, 0.9], [0.78, 0], [1, 0]], '255,255,255', 0.2));
+    ring(ax, ay, R * 0.06, 'rgba(0,0,0,0.45)', px(0.006));
   },
   /* 5 Spectrum */
   aurora(c, w, h, F, C, S) {
@@ -1349,6 +1494,16 @@ function grid(c: Ctx2D, w: number, h: number, hz: number, F: AudioFrame, C: Pale
   c.beginPath();
   for (let k = -10; k <= 10; k++) { c.moveTo(w / 2, hz); c.lineTo(w / 2 + k * w * 0.12, h); }
   c.strokeStyle = C.ink(0.6, 0.35); c.stroke();
+}
+
+/**
+ * Where the Vinyl style puts its record, in the same pixels as the drawing.
+ * The arm needs room on the right, so the record sits left of centre. Touch
+ * handlers (scratching) use this to know when a hand is on the disc.
+ */
+export function vinylDisc(w: number, h: number) {
+  const r = Math.max(1, Math.min(h * 0.385, w * 0.335));
+  return { cx: w / 2 - r * 0.25, cy: h / 2 - r * 0.012, r };
 }
 
 /**

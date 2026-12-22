@@ -682,7 +682,7 @@ type RadioChartSort = "picks" | "played" | "voted" | "trending";
  * ranked by plays, votes or how fast it is climbing. The picked station
  * plays from its card.
  */
-const RadioChart: React.FC<{ curated: RadioStation[] }> = ({ curated }) => {
+export const RadioChart: React.FC<{ curated: RadioStation[] }> = ({ curated }) => {
   const { t } = useTranslation();
   const [sort, setSort] = useState<RadioChartSort>("picks");
   const { data: top = [], isLoading } = useQuery({

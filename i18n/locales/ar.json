@@ -4658,6 +4658,7 @@
     "encryptionSetupFailed": "فشل إعداد التشفير. يرجى المحاولة مرة أخرى."
   },
   "music": {
+    "likeSong": "أعجبتني هذه الأغنية",
     "modeSong": "أغنية",
     "modeVideo": "فيديو",
     "modeLabel": "تشغيل كـ",

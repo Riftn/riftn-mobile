@@ -36,7 +36,7 @@ import BadgeArtwork from "../common/BadgeArtwork";
 import AccountBadge from "../common/AccountBadge";
 import { hlsUrlFor, liveThumbnailFor } from "../../libs/live-ingest";
 import { useAppTheme } from "../../context/ThemeContext";
-import { compactCount } from "../Music/CinematicMusic";
+import { formatCount } from "../../libs/format-count";
 import { watchingNow } from "../../libs/viewers.util";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { personName, personHandle } from "../../libs/person-name";
@@ -115,7 +115,7 @@ export function useLiveNowItems(onBeforeOpen?: () => void, publicHome = false) {
         wallet: space.host_wallet_address,
         username: space.host_username ?? null,
         avatar: space.host_avatar ?? null,
-        count: compactCount(size),
+        count: formatCount(size),
         followed: isFollowed(space.host_wallet_address),
         size,
       };
@@ -145,7 +145,7 @@ export function useLiveNowItems(onBeforeOpen?: () => void, publicHome = false) {
         wallet,
         username: account?.username ?? null,
         avatar: avatarPath ? getAvatarUrl(avatarPath, 48) : null,
-        count: watching == null ? "" : compactCount(watching),
+        count: watching == null ? "" : formatCount(watching),
         followed: isFollowed(wallet),
         size: watching ?? 0,
         cover,

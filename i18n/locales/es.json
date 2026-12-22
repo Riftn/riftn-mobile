@@ -4642,6 +4642,7 @@
     "tryAgain": "Intentar de nuevo"
   },
   "music": {
+    "likeSong": "Me gusta esta canción",
     "modeSong": "Canción",
     "modeVideo": "Vídeo",
     "modeLabel": "Reproducir como",

@@ -4642,6 +4642,7 @@
     "tryAgain": "Réessayer"
   },
   "music": {
+    "likeSong": "Aimer ce titre",
     "modeSong": "Titre",
     "modeVideo": "Clip",
     "modeLabel": "Écouter en",

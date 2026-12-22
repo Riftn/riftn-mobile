@@ -4829,6 +4829,7 @@
     "encryptionSetupFailed": "Versleutelingsinstelling mislukt. Probeer het opnieuw."
   },
   "music": {
+    "likeSong": "Dit nummer leuk vinden",
     "modeSong": "Nummer",
     "modeVideo": "Video",
     "modeLabel": "Afspelen als",

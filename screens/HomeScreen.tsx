@@ -36,7 +36,7 @@ import HomeImageGrid, { type HomeImageGridHandle } from "../components/Home/Home
 import ImageFeedDrawer, { type ImageFeedDrawerHandle } from "../components/Home/ImageFeedDrawer";
 import ShortsGrid, { type ShortsGridHandle } from "../components/Home/ShortsGrid";
 import MusicFeed, { type MusicFeedHandle } from "../components/Music/MusicFeed";
-import CinematicMusic from "../components/Music/CinematicMusic";
+import ImmersiveMusic from "../components/Music/ImmersiveMusic";
 import CinematicLive from "../components/Home/CinematicLive";
 import { CINEMATIC_PHONE_MAX_WIDTH, useCinematicPhone } from "../hooks/useCinematicPhone";
 import HomeHeader from "../components/HomeHeader";
@@ -1427,10 +1427,10 @@ function StandardHomeScreen() {
     // recordings while web's Music tab carried shelves of videos, radio, audio
     // uploads and live stages.
     if (key === "feed-audio") {
-      // System theme on phones: web's radio hero and chart (CinematicMusic).
+      // Immersive phones: the deck and its song chart (ImmersiveMusic).
       if (cinematicPhone) {
         return (
-          <CinematicMusic
+          <ImmersiveMusic
             active={isPlaybackActive}
             feedRef={musicFeedRef}
             scrollHandler={pageScroll[key]}
