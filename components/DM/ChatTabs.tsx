@@ -8,6 +8,7 @@ import { glowLine } from "../ui/glow";
 import { useChatCardAccent } from "./ChatCard";
 import { CF_CHIP, CF_INK_2, CF_ME, CF_TAB_LINE, CF_TAB_OFF, GradientFill, useColourful } from "./ColourfulChat";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
+import { onAccent } from "../../theme/scrollerColors";
 import { MAX_CHAT_TAB_NAME } from "../../services/dm/dm.api";
 import type { ChatTabView } from "../../hooks/useChatTabs";
 
@@ -85,7 +86,7 @@ export function ChatTabBar({ tabs, active, unread, onSelect, onNew, onManage, on
 }) {
   const { t } = useTranslation();
   const accent = useChatCardAccent();
-  const accentInk = accent === "#FFFFFF" ? "#0b0b0c" : "#fff";
+  const accentInk = onAccent(accent);
   // Settings → Appearance → "Pill tabs in Messages": the open tab is a filled
   // pill (white on dark, black on light), the others a soft grey pill.
   const { messagesPills: pills } = useAppPrefs();

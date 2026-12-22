@@ -38,6 +38,11 @@ export function luminance(hex: string): number {
   return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
 }
 
+/** An accent mixed 62% with white, as web's chat-tabs.css does. #RRGGBB, so onAccent can read it. */
+export function softAccent(rgb: readonly [number, number, number]): string {
+  return `#${rgb.map((c) => Math.round(c * 0.62 + 255 * 0.38).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+}
+
 /** Text and icons on an accent fill: black or white, whichever reads better on it. */
 export function onAccent(hex: string): '#000000' | '#FFFFFF' {
   const l = luminance(hex);
