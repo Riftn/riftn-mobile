@@ -377,6 +377,10 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   // status bar and the home bar itself there.
   const safeInsets = useSafeAreaInsets();
   const ownSafeArea = overBar;
+  // The posts run on under the home indicator; only the comment box keeps
+  // clear of it. Padding the page instead cut the list off in a hard line just
+  // below the box.
+  const homeIndicator = ownSafeArea ? safeInsets.bottom : 0;
 
   const user = useUser();
   const viewerWallet = (user?.address || user?.walletAddress || "").toLowerCase();
@@ -661,8 +665,8 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   const listBottomPadding = useMemo(() => {
     // The docked Stage composer floats with a margin under it.
     const base = stageLayout ? 104 : 88;
-    return base + inputLift + bottomInset;
-  }, [inputLift, stageLayout, bottomInset]);
+    return base + inputLift + bottomInset + homeIndicator;
+  }, [inputLift, stageLayout, bottomInset, homeIndicator]);
 
   // The composer belongs to the post and its comments. Once the reader is down
   // in "More posts" it slides away, and comes back when they scroll up again.
@@ -2056,11 +2060,11 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
     && !mediaAttachment && !recorder.isRecording && !emojiPickerVisible && !gifPickerVisible;
   useEffect(() => {
     Animated.timing(composerSlide, {
-      toValue: hideComposer ? composerHeight + 8 + bottomInset + (ownSafeArea ? safeInsets.bottom : 0) : 0,
+      toValue: hideComposer ? composerHeight + 8 + bottomInset + homeIndicator : 0,
       duration: 220,
       useNativeDriver: true,
     }).start();
-  }, [hideComposer, composerHeight, composerSlide, bottomInset, ownSafeArea, safeInsets.bottom]);
+  }, [hideComposer, composerHeight, composerSlide, bottomInset, homeIndicator]);
 
   const stageGlassTint = isMinimal ? "rgba(0,0,0,0.2)" : "rgba(12,12,14,0.2)";
 
@@ -2098,7 +2102,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   return (
     <View
       className="flex-1 bg-theme-neutrals-900"
-      style={ownSafeArea ? { paddingTop: safeInsets.top, paddingBottom: safeInsets.bottom } : undefined}
+      style={ownSafeArea ? { paddingTop: safeInsets.top } : undefined}
     >
       {/* Phones: every post page keeps the logo bar and the pill where they
           are on the feed, Back in the pill's filter slot, whatever opened it
@@ -2176,7 +2180,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
           collapsable={false}
           // Inside Home the composer sits above the tab bar, until the keyboard
           // (which covers the bar) lifts it.
-          style={{ position: "absolute", left: 0, right: 0, bottom: inputLift > 0 ? 0 : bottomInset, transform: [{ translateY: composerSlide }] }}
+          style={{ position: "absolute", left: 0, right: 0, bottom: (inputLift > 0 ? 0 : bottomInset) + homeIndicator, transform: [{ translateY: composerSlide }] }}
           onLayout={(e) => setComposerHeight(e.nativeEvent.layout.height)}
         >
         <Reanimated.View style={restStyle}>
