@@ -1980,9 +1980,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       muted: isMuted,
       paused: timeshiftState.current.pausedAt != null,
       countsAsViewer: !!isSignedIn && ownerStatus === "viewer",
-      // On iPhone the viewer usually plays WebRTC, and the small window's HLS
-      // copy can take a while (or never) to show a picture: let it keep this one.
-      webrtc: Platform.OS === "ios" && whepOnRef.current ? { playbackId, provider: streamEntity?.provider } : null,
+      // On iPhone the small window's HLS copy can take a while (or never) to
+      // show a picture: let it use WebRTC, from the start if the viewer did.
+      webrtc: Platform.OS === "ios" && !bigEvent ? { playbackId, provider: streamEntity?.provider } : null,
+      webrtcOnScreen: whepOnRef.current,
     };
   };
   const buildMiniRef = useRef(buildMini);

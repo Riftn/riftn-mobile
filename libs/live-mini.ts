@@ -34,11 +34,13 @@ export interface LiveMini {
   /** Counts the viewer as watching (signed in, not the creator). */
   countsAsViewer: boolean;
   /**
-   * Set when the viewer was showing this live over WebRTC (iPhone). The
-   * corner window shows that picture until its own HLS player has one, so it
-   * is never an empty box while a cold HLS copy starts up or is refused.
+   * iPhone: this live over WebRTC. The small window shows it until its own HLS
+   * player runs steadily, and again if that player stops, so it is never an
+   * empty box while a cold HLS copy starts up, stalls or is refused.
    */
   webrtc?: LiveStreamRef | null;
+  /** The viewer was showing it over WebRTC, so the small window starts there. */
+  webrtcOnScreen?: boolean;
 }
 
 let current: LiveMini | null = null;
@@ -95,6 +97,29 @@ export function keepLiveMiniSound(player: VideoPlayer, url: string): () => void 
     try { if (player.playing) player.muted = false; } catch {}
   }, ms));
   return () => timers.forEach(clearTimeout);
+}
+
+/** How often the small window looks at its own player, and how many looks decide. */
+export const STEADY_CHECK_MS = 1000;
+const STEADY_LOOKS = 4;
+
+/**
+ * Whether the small window's HLS player can carry the live by itself. One frame
+ * proves nothing: a slow broadcast shows one and then loads for good. It has to
+ * move on several looks in a row, and stand still as long to lose it again.
+ */
+export function trackSteadyPlayback() {
+  let last: number | null = null;
+  let run = 0;
+  let steady = false;
+  return (time: number, playing: boolean): { steady: boolean; stuck: boolean } => {
+    const moved = playing && last != null && time !== last;
+    last = time;
+    run = moved ? Math.max(1, run + 1) : Math.min(-1, run - 1);
+    if (run >= STEADY_LOOKS) steady = true;
+    else if (run <= -STEADY_LOOKS) steady = false;
+    return { steady, stuck: run <= -STEADY_LOOKS };
+  };
 }
 
 export function setLiveMiniPlayer(url: string, next: VideoPlayer): void {
