@@ -22,6 +22,8 @@ import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
 import { DhbCoin } from "../common/DhbCoin";
 import EventCheckoutSheet from "./EventCheckoutSheet";
+import TokenEntrySheet from "../common/TokenEntrySheet";
+import { useTokenCheckout } from "../../hooks/useTokenCheckout";
 import EventChat from "./EventChat";
 import EventFormSheet from "./EventFormSheet";
 import { useThemeRootStyle } from "../../context/ThemeContext";
@@ -94,6 +96,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
     queryFn: () => getEventRsvps(eventId!),
   });
   const hasFee = (event?.gate_fee ?? 0) > 0;
+  const tokenPay = useTokenCheckout(event?.gate_fee ?? 0, visible && hasFee, "markets");
   const { data: hasPaid = false, isLoading: checkingPaid } = useQuery({
     queryKey: ["event-gate-paid", eventId, me],
     enabled: !!eventId && !!me && hasFee && visible,
@@ -315,7 +318,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                 <View style={styles.cardRow}>
                   <View style={styles.rowGap}>
                     <DhbCoin size={18} />
-                    <Text style={styles.cardTitle}>{t("events.entryFeeCoins", { count: event.gate_fee })}</Text>
+                    <Text style={styles.cardTitle}>{tokenPay.on ? `${t("tokenEntry.fee")} · ${event.gate_fee.toLocaleString(undefined, { maximumFractionDigits: 3 })}` : t("events.entryFeeCoins", { count: event.gate_fee })}</Text>
                   </View>
                   {isCreator ? (
                     <Text style={styles.faint}>{t("events.youAreCreator")}</Text>
@@ -324,14 +327,14 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                       <Icon name="CircleCheck" size={14} color="#4ADE80" />
                       <Text style={styles.okText}>{t("copy.93cb6b12aa06", { defaultValue: " Paid" }).trim()}</Text>
                     </View>
-                  ) : !showPurchaseOffer ? (
+                  ) : !showPurchaseOffer && !tokenPay.on ? (
                     <Text style={styles.faint}>{t("storefront.unavailable")}</Text>
                   ) : (
                     <Pressable
                       style={[styles.primaryBtn, checkingPaid && { opacity: 0.5 }]}
                       disabled={checkingPaid || Boolean(wallet && isPrivateBlocked)}
                       onPress={() => {
-                        if (!DIGITAL_PURCHASES_ENABLED) { openWebPurchase(`/app/events/${event.event_number}`); return; }
+                        if (!DIGITAL_PURCHASES_ENABLED && !tokenPay.on) { openWebPurchase(`/app/events/${event.event_number}`); return; }
                         if (!needAuth()) setShowPay(true);
                       }}
                     >
@@ -552,7 +555,20 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
         <EventFormSheet visible={editing} onClose={() => setEditing(false)} event={event} />
       )}
 
-      {visible && showPay && wallet && DIGITAL_PURCHASES_ENABLED && (
+      {tokenPay.on && wallet ? (
+        <TokenEntrySheet
+          visible={visible && showPay}
+          onClose={() => setShowPay(false)}
+          kind="event"
+          id={event.id}
+          name={event.title}
+          price={event.gate_fee}
+          wallet={wallet}
+          onPaid={() => { void queryClient.invalidateQueries({ queryKey: ["event-gate-paid", event.id] }); }}
+        />
+      ) : null}
+
+      {visible && !tokenPay.on && showPay && wallet && DIGITAL_PURCHASES_ENABLED && (
         <EventCheckoutSheet key={event.id + wallet} event={event} wallet={wallet} onClose={() => setShowPay(false)}
           onPaid={() => {
             queryClient.invalidateQueries({ queryKey: ["event-gate-paid", event.id] });

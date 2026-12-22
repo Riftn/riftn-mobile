@@ -29,6 +29,10 @@ import Icon from "../ui/Icon";
 import { ShareLinks } from "../../navigation/linking.config";
 import { useBuyAccount, useCheckReceiveAddress } from "../../hooks/useAccountMarket";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { useTokenCheckout } from "../../hooks/useTokenCheckout";
+import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
+import { TokenPayRows } from "../Subscription/TokenPayRows";
+import { useTokenTopUp } from "../Wallet/useTokenTopUp";
 import { ChainId } from "../../config/constants";
 import AddressInputTools from "../common/AddressInputTools";
 import { accountSince, compactCount } from "../../screens/AccountsScreen";
@@ -51,9 +55,12 @@ const ADDRESS_SHAPE = /^0x[0-9a-fA-F]{40}$/;
 
 const BuyAccountSheet: React.FC<Props> = ({ listing, visible, onClose, isAuthed, onSignIn }) => {
   const { t } = useTranslation();
-  const { getQuote, buy, stage, activeChainId, canPayHere, myAddress } = useBuyAccount();
-  const checkReceive = useCheckReceiveAddress();
   const [quote, setQuote] = useState<AccountQuote | null>(null);
+  const tokenPay = useTokenCheckout(quote?.priceDhb ?? 0, visible, "markets");
+  const topUp = useTokenTopUp(onClose);
+  const { getQuote, buy, stage, activeChainId, canPayHere: chainOk, myAddress } = useBuyAccount(tokenPay.on);
+  const canPayHere = tokenPay.on || chainOk;
+  const checkReceive = useCheckReceiveAddress();
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [deliverToSelf, setDeliverToSelf] = useState(false);
   const [receiveAddress, setReceiveAddress] = useSurfaceDraft("components/Accounts/BuyAccountSheet.tsx:receiveAddress", "", draftIdentity(listing));
@@ -141,6 +148,7 @@ const BuyAccountSheet: React.FC<Props> = ({ listing, visible, onClose, isAuthed,
 
   const handleBuy = async () => {
     if (!isAuthed) return onSignIn();
+    if (tokenPay.short) return topUp.open();
     if (!quote || !receiveOk) return;
     const result = await buy
       .mutateAsync({ quote, receiveAddress: usingSelf ? undefined : debouncedAddress })
@@ -160,14 +168,16 @@ const BuyAccountSheet: React.FC<Props> = ({ listing, visible, onClose, isAuthed,
     if (stage === "paying") return t("upload.stageConfirming");
     if (stage === "confirming") return t("accounts.confirmingOnChain");
     if (!isAuthed) return t("accounts.signInToBuy");
+    if (tokenPay.short) return t("badgeShowcase.buyTokens");
     return t("accounts.buyAccount", { handle: listing.username });
   };
 
-  const buyDisabled = isOwn || busy || (isAuthed && (!quote || !canPayHere || !receiveOk));
+  const buyDisabled = isOwn || busy || (isAuthed && (!quote || !canPayHere || (!receiveOk && !tokenPay.short)));
 
   return (
+    <>
     <GlassModal
-      visible={visible}
+      visible={visible && !topUp.showing}
       onClose={() => {
         if (!busy) onClose();
       }}
@@ -275,7 +285,15 @@ const BuyAccountSheet: React.FC<Props> = ({ listing, visible, onClose, isAuthed,
 
           {/* Network. Switching is a full re-auth on this app, so this reports
               the chain the buyer is already on rather than offering a picker. */}
-          {isAuthed && (
+          {tokenPay.on && !!quote && !isOwn && (
+            <TokenPayRows
+              cost={quote.priceDhb}
+              balance={tokenPay.balance}
+              style={[styles.panel, styles.payRows]}
+              note={t(tokenPay.short ? "appTokens.errorInsufficient" : "tokenHold.account")}
+            />
+          )}
+          {isAuthed && !tokenPay.on && (
             <View style={styles.networkRow}>
               <Icon name={canPayHere ? "Check" : "TriangleAlert"} size={14} color={canPayHere ? "#F4F4F5" : "#D4D4D8"} />
               <Text style={canPayHere ? styles.networkText : styles.networkWarn}>
@@ -310,13 +328,23 @@ const BuyAccountSheet: React.FC<Props> = ({ listing, visible, onClose, isAuthed,
             </Pressable>
           </View>
 
-          <View style={styles.assuranceRow}>
-            <Icon name="ShieldCheck" size={13} color="#808089" />
-            <Text style={styles.assurance}>{t("accounts.assurance")}</Text>
-          </View>
+          {tokenPay.on ? (
+            !tokenPay.short && !isOwn && DIGITAL_PURCHASES_ENABLED ? (
+              <Pressable accessibilityRole="button" onPress={topUp.open} disabled={busy} style={styles.otherPay}>
+                <Text style={styles.otherPayText}>{t("agents.fee.otherCurrencies")}</Text>
+              </Pressable>
+            ) : null
+          ) : (
+            <View style={styles.assuranceRow}>
+              <Icon name="ShieldCheck" size={13} color="#808089" />
+              <Text style={styles.assurance}>{t("accounts.assurance")}</Text>
+            </View>
+          )}
         </SheetScrollView>
       </View>
     </GlassModal>
+    {topUp.sheet}
+    </>
   );
 };
 
@@ -401,6 +429,9 @@ const styles = StyleSheet.create({
   // white-on-white is the classic miss on this palette.
   buyText: { color: "#09090B", fontSize: 15, fontWeight: "700", flexShrink: 0 },
 
+  payRows: { gap: 10 },
+  otherPay: { minHeight: 44, alignItems: "center", justifyContent: "center" },
+  otherPayText: { color: "#D4D4D8", fontSize: 14, fontWeight: "600" },
   assuranceRow: { flexDirection: "row", alignItems: "flex-start", gap: 7 },
   assurance: { flex: 1, color: "#808089", fontSize: 11, lineHeight: 16 },
 });

@@ -38,6 +38,8 @@ import { useRouteBusy } from '../context/RouteBusyContext';
 const GameCard = ({
   game,
   onPress,
+  onManual,
+  manualLabel,
   onPlayOnline,
   playOnlineLabel,
   onSlow,
@@ -47,6 +49,9 @@ const GameCard = ({
 }: {
   game: ArcadeGame;
   onPress: (slug: string) => void;
+  /** Opens the game on its own manual. */
+  onManual?: () => void;
+  manualLabel?: string;
   onPlayOnline?: () => void;
   playOnlineLabel?: string;
   /** Correspondence play of the same game: days per move against a friend. */
@@ -92,6 +97,18 @@ const GameCard = ({
         <Icon name="Play" size={13} color={glass ? '#efffff' : colors.accentForeground} />
         <Text style={[styles.playLabel, { color: colors.accentForeground }, glass && { color: '#efffff' }]}>{game.action}</Text>
       </View>
+      {onManual ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={onManual}
+          style={({ pressed }) => [pressed && styles.cardPressed]}
+        >
+          <View style={styles.onlineButton}>
+            <Icon name="BookOpen" size={13} color="#FFFFFF" />
+            <Text style={styles.onlineLabel}>{manualLabel}</Text>
+          </View>
+        </Pressable>
+      ) : null}
       {onPlayOnline ? (
         <Pressable
           accessibilityRole="button"
@@ -321,6 +338,8 @@ const ArcadeScreen = () => {
                         <GameCard
                           game={game}
                           onPress={openGame}
+                          onManual={game.manual ? () => navigation.navigate(ScreenNames.ArcadeGame, { slug: game.slug, manual: true }) : undefined}
+                          manualLabel={t("games.chestard.howTitle")}
                           onPlayOnline={game.slug === "kings-gambit" ? openChessOnline : undefined}
                           playOnlineLabel={t("arcade.chessOnline.playOnline")}
                           onSlow={game.slug === "kings-gambit" ? openSlowChess : undefined}

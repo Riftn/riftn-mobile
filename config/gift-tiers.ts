@@ -16,10 +16,15 @@
 export type TipTierKey =
   | "ultimate"
   | "gold10"
+  | "nice"
+  | "iceOut"
   | "gold3"
+  | "smokeOut"
   | "party"
+  | "supercar"
   | "spartans"
   | "magicRing"
+  | "champagne"
   | "crown"
   | "bouquet"
   | "chocolate"
@@ -41,10 +46,15 @@ export interface GiftTierSpec {
 export const GIFT_TIERS: readonly GiftTierSpec[] = [
   { key: "ultimate", min: 1_000_000, name: "Ultimate Celebration", emoji: "🏆", durationMs: 12000 },
   { key: "gold10", min: 750_000, name: "Golden Screen (10s)", emoji: "🪙", durationMs: 10000 },
+  { key: "nice", min: 690_000, name: "Nice", emoji: "💋", durationMs: 8000 },
+  { key: "iceOut", min: 600_000, name: "Ice Out", emoji: "💎", durationMs: 8000 },
   { key: "gold3", min: 500_000, name: "Golden Screen (3s)", emoji: "🪙", durationMs: 3600 },
+  { key: "smokeOut", min: 420_000, name: "Smoke Out", emoji: "💨", durationMs: 8000 },
   { key: "party", min: 300_000, name: "Party Celebration", emoji: "🎉", durationMs: 5000 },
+  { key: "supercar", min: 250_000, name: "Supercar", emoji: "🏎️", durationMs: 7000 },
   { key: "spartans", min: 200_000, name: "Spartans Army", emoji: "🛡️", durationMs: 4500 },
   { key: "magicRing", min: 100_000, name: "Magic Ring", emoji: "💍", durationMs: 3500 },
+  { key: "champagne", min: 75_000, name: "Champagne", emoji: "🍾", durationMs: 6500 },
   { key: "crown", min: 50_000, name: "Crown", emoji: "👑", durationMs: 3200 },
   { key: "bouquet", min: 25_000, name: "Bouquet of Flowers", emoji: "💐", durationMs: 3000 },
   { key: "chocolate", min: 10_000, name: "Box of Chocolate", emoji: "🍫", durationMs: 2800 },

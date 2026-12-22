@@ -248,7 +248,7 @@ const ArcadeGameScreen = () => {
       const named = `${game.url}${game.url.includes('?') ? '&' : '?'}title=${encodeURIComponent(game.title)}`;
       return arenaSeed !== null && !solo ? `${named}&mp=1&seed=${arenaSeed}` : named;
     }
-    if (!game || slug !== 'trenchstar') return game?.url;
+    if (!game || slug !== 'trenchstar') return game?.manual && route.params?.manual ? `${game.url}#manual` : game?.url;
     const query = ['room', 'symbol', 'lobby'].filter(key => typeof route.params?.[key] === 'string')
       .map(key => `${key}=${encodeURIComponent(route.params[key])}`).join('&');
     return `${game.url}${query ? '&' + query : ''}`;

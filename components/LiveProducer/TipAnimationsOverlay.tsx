@@ -372,9 +372,14 @@ const FLOAT_COUNT: Record<TipTierKey, number> = {
   bouquet: 8,
   crown: 9,
   magicRing: 9,
+  champagne: 9,
   spartans: 10,
+  supercar: 10,
   party: 11,
+  smokeOut: 12,
   gold3: 11,
+  iceOut: 14,
+  nice: 14,
   gold10: 14,
   ultimate: 16,
 };
@@ -396,6 +401,11 @@ const TierEffect = memo(({ item }: { item: TipAnimationItem }) => {
     case "gold10":
     case "gold3":
       return <GoldenScreenEffect item={item} />;
+    case "nice":
+    case "iceOut":
+    case "smokeOut":
+    case "supercar":
+    case "champagne":
     case "party":
       return <PartyEffect item={item} />;
     case "spartans":

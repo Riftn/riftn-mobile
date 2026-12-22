@@ -40,6 +40,10 @@ import {
   type UsernameSort,
 } from '../services/username-market.service';
 
+import { APP_TOKENS_QUERY_KEY } from './useAppTokens';
+import { tokenPayErrorKey } from './useTokenCheckout';
+import { buyWithTokens } from '../libs/token-purchase';
+
 const log = createLogger('useUsernameMarket');
 
 /**
@@ -218,7 +222,7 @@ export type BuyStage = 'idle' | 'quoting' | 'paying' | 'confirming';
  * failure while quoting has cost them nothing, and a failure while confirming
  * has already cost them the handle's price.
  */
-export function useBuyUsername() {
+export function useBuyUsername(withTokens = false) {
   const { t: _copy } = _useCopy();
   const qc = useQueryClient();
   const user = useUser() as any;
@@ -249,6 +253,11 @@ export function useBuyUsername() {
     mutationFn: async (quote: UsernameQuote) => {
       if (!quote.quoteId || Date.parse(quote.expiresAt) < Date.now() + 30_000) {
         throw new Error(_copy("copy.afeb474eaf8c", { defaultValue: "Refresh the checkout price before paying." }));
+      }
+      if (withTokens) {
+        setStage('paying');
+        return buyWithTokens(`username:${quote.listingId}`, (key) =>
+          usernameMarketService.buyWithTokens({ listingId: quote.listingId, quoteId: quote.quoteId, key }));
       }
       if (!canPayHere) {
         throw new Error(_copy("copy.613d346e145b", { defaultValue: "Switch to Base or BNB Chain in Settings to buy a handle." }));
@@ -335,6 +344,7 @@ export function useBuyUsername() {
       // the offer that was just paid for certainly did. A stale offers list is
       // what left "Pay and claim" on screen after paying.
       await refreshUser().catch(() => {});
+      qc.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
       qc.invalidateQueries({ queryKey: ['username-holdings'] });
       qc.invalidateQueries({ queryKey: ['username-offers-mine'] });
       qc.invalidateQueries({ queryKey: ['username-market-browse'] });
@@ -344,7 +354,10 @@ export function useBuyUsername() {
     },
     onError: (err) => {
       setStage('idle');
-      toastError(err, _copy("copy.dc1d3da1f19d", { defaultValue: "Could not complete that purchase" }));
+      if (withTokens) qc.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
+      const refused = tokenPayErrorKey(err);
+      if (refused) toastError(null, i18n.t(refused));
+      else toastError(err, _copy("copy.dc1d3da1f19d", { defaultValue: "Could not complete that purchase" }));
     },
   });
 

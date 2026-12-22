@@ -259,7 +259,8 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
   const label = {
     opening: t("appTokens.kindOpening"),
     send: t("appTokens.kindSent", { name: who }),
-    receive: t("appTokens.kindReceived", { name: who }),
+    // Held tokens that came back read as a refund, not as money from a person.
+    receive: entry.purpose?.endsWith("_refund") ? t("appTokens.kindRefund") : t("appTokens.kindReceived", { name: who }),
     spend: t("appTokens.kindSpent"),
     refund: t("appTokens.kindRefund"),
     deposit: t("appTokens.kindDeposit"),

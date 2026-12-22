@@ -19,6 +19,7 @@ import {
 import NavPillSurface, { NAV_PILL_RADIUS } from "../components/ui/NavPillSurface";
 import { LIGHT_BOTTOM_PILL_SHADOW } from "../components/ui/FrostedPill";
 import { glowIcon } from "../components/ui/glow";
+import { RaisedKeyShade, raisedKey } from "../components/ui/RaisedKey";
 import { KeepDarkScope } from "../libs/jsx/tone";
 import { isMonoAccent, onAccent } from "../theme/scrollerColors";
 import Reanimated, {
@@ -411,7 +412,8 @@ const NavButton = memo<{
         {/* Drawn as is in both halves: black and white is an ink key on
             Scroller Light, and the plus takes black or white from the key. */}
         <KeepDarkScope>
-          <View style={{ backgroundColor: centreFill, width: 46, height: 35, borderRadius: 11, alignItems: "center", justifyContent: "center" }}>
+          <View style={[{ backgroundColor: centreFill, width: 46, height: 35, borderRadius: 11, alignItems: "center", justifyContent: "center" }, raisedKey(centreFill)]}>
+            <RaisedKeyShade radius={11} />
             <Icon name={xmas ? "Gift" : "Plus"} size={xmas ? 24 : 26} color={onAccent(centreFill)} strokeWidth={2.4} />
           </View>
         </KeepDarkScope>
@@ -1190,8 +1192,10 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
                         styles.mediaCreate,
                         // As tall as an icon and its label together, edge to edge.
                         scroller && { width: 48, height: 37, borderRadius: 12, top: 1.5, backgroundColor: colors.accent },
+                        scroller && raisedKey(colors.accent),
                         scroller && isLight && { borderWidth: 1, borderColor: "rgba(11, 11, 13, 0.12)" },
                       ]}>
+                        {scroller && <RaisedKeyShade radius={12} />}
                         <Icon name="Plus" size={26} color={scroller ? "#000" : "#fff"} />
                       </View>
                     </KeepDarkScope>
