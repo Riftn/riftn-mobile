@@ -62,6 +62,14 @@ describe("useDeleteFractions", () => {
     expect(mockSteps).toEqual(["unlist", "burn 1000 of 77 from 0xcollection"]);
   });
 
+  it("burns just the ones held when a part is fine", async () => {
+    mockState.balance = 40;
+    await run().remove(post, true);
+    expect(mockSteps).toEqual(["unlist", "burn 40 of 77 from 0xcollection"]);
+    mockState.balance = 0;
+    await expect(run().remove(post, true)).rejects.toMatchObject({ problem: "not-all" });
+  });
+
   it.each([
     ["a buyer is waiting", { owed: [{ id: "x" }] }, "isn’t finished"],
     ["someone else holds some", { balance: 999 }, "no longer hold"],

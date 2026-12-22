@@ -29,6 +29,7 @@ import { filterOwned, type OwnedFilter } from "../../libs/owned-fractions";
 import { getEarningPosts } from "../../services/earnings.service";
 import ThemeSurface from "../ui/ThemeSurface";
 import DeletedFractions from "./DeletedFractions";
+import BulkDeleteSheet from "./BulkDeleteSheet";
 import BulkSellSheet from "./BulkSellSheet";
 import { ActionRow } from "./FractionActionsSheet";
 import FractionPositionGrid from "./FractionPositionGrid";
@@ -159,7 +160,7 @@ export function OwnedFractions({ owned, onOpen, onSell, onSend }: {
           <ActionRow
             icon="Check"
             title={t("fractions.ownSelect", { defaultValue: "Select" })}
-            hint={t("fractions.ownSelectHint", { defaultValue: "Hide or sell several at once" })}
+            hint={t("fractions.ownSelectHint", { defaultValue: "Hide, sell or delete several at once" })}
             onPress={() => {
               if (menu) select(menu);
               setMenu(null);
@@ -191,6 +192,7 @@ const BarButton: React.FC<{ icon: IconName; label: string; onPress: () => void; 
 export function OwnedFractionsBar({ owned, listings, bottom }: { owned: Owned; listings: FractionListing[]; bottom: number }) {
   const { t } = useTranslation();
   const [selling, setSelling] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const { picked, chosen, setPicked } = owned;
   const inHidden = owned.filter === "hidden";
   return (
@@ -213,10 +215,20 @@ export function OwnedFractionsBar({ owned, listings, bottom }: { owned: Owned; l
               }}
             />
             <BarButton icon="Tag" label={t("fractions.sell")} disabled={!chosen.length} onPress={() => setSelling(true)} />
+            <BarButton icon="Trash2" iconOnly label={t("fractions.delFractions", { defaultValue: "Delete fractions" })} disabled={!chosen.length} onPress={() => setRemoving(true)} />
             <BarButton icon="X" iconOnly label={t("fractions.cancel")} onPress={() => setPicked(null)} />
           </View>
         </Animated.View>
       ) : null}
+      <BulkDeleteSheet
+        visible={removing}
+        onClose={() => setRemoving(false)}
+        positions={chosen}
+        onDone={() => {
+          setRemoving(false);
+          setPicked(null);
+        }}
+      />
       <BulkSellSheet
         visible={selling}
         onClose={() => setSelling(false)}
