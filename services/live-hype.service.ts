@@ -98,6 +98,13 @@ export async function confirmSubscriptionGift(giftId: string, hash: string, chai
   return { giftId: String(res?.giftId ?? giftId), status: String(res?.status ?? "granted"), count: Number(res?.count) || 0, granted: Number(res?.granted) || 0 };
 }
 
+/** Pay for a quoted gift from the token balance. A retry never charges twice. */
+export async function payGiftWithTokens(giftId: string): Promise<GiftResult> {
+  const res: any = unwrap(await apiClient.post<any>("/plan/gift/tokens", { giftId }, { isAuthRequired: true }));
+  if (res?.error) throw new Error(String(res.msg || res.message || res.error));
+  return { giftId: String(res?.giftId ?? giftId), status: String(res?.status ?? "granted"), count: Number(res?.count) || 0, granted: Number(res?.granted) || 0 };
+}
+
 interface PendingGiftPayment { giftId: string; hash: string; chainId: number }
 const PENDING_GIFTS_KEY = "dehub.pending-gift-payments.v1";
 

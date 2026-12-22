@@ -186,7 +186,9 @@ export default function TvRequestsScreen() {
           tokenId={Number(active.payload.tokenId ?? 0)}
           recipientName={active.payload.recipientName as string | undefined}
           lockedAmount={Number(active.payload.amount ?? 0)}
-          onSuccess={(amount, txHash) => void onSigned(active, amount, txHash)}
+          // Paid from the token balance there is no transaction, so the
+          // television gets the payment's receipt instead.
+          onSuccess={(amount, txHash, paid) => void onSigned(active, amount, txHash ?? paid?.receipt)}
         />
       )}
 

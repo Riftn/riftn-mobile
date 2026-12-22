@@ -18,7 +18,7 @@ import { isAuthorBlocked, useBlockedAuthorsVersion } from "../../libs/blocked-au
 import { swipeRooms } from "../../libs/live-swipe-rooms";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import { resolveLikeCount } from "../../libs/reactions";
-import { useFeedPlaybackAllowed } from "../../libs/visualActivity";
+import { useLiveRoomAllowed } from "../../libs/visualActivity";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { TAB_BAR_PILL_HEIGHT } from "../../navigation/tabBarLayout";
 import Reanimated, { Easing, FadeIn, FadeInDown } from "react-native-reanimated";
@@ -62,7 +62,7 @@ function GuardedRow({ children }: { children: React.ReactElement }) {
 export function ScrollerRoom({ room, active, height, preview, onClose }: {
   room: Room; active: boolean; height: number; preview?: boolean; onClose: () => void;
 }) {
-  const allowed = useFeedPlaybackAllowed();
+  const allowed = useLiveRoomAllowed();
   // Only the visible room owns a decoder and a chat connection. The first
   // swipe reveals its controls without restarting the stream.
   const playing = useSettledAutoplay(allowed && active, room.streamId, 120);

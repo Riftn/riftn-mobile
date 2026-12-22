@@ -10327,6 +10327,8 @@
     "minimumRequired": "Minimum {{currency}} required"
   },
   "subscriptions": {
+    "creatorPaidTokensNote": "The creator gets their share right away. Riftn keeps a small platform fee.",
+    "priceChanged": "The price of this plan just changed. Open it again to see the new price.",
     "tokenCheckoutNotReady": "The token subscription checkout is not ready — please try again shortly",
     "switchFailed": "Could not switch subscription network",
     "connectWallet": "Connect your wallet to subscribe",
