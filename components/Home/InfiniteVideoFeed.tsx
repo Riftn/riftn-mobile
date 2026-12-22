@@ -199,7 +199,6 @@ const MIN_SCROLLABLE_ROWS = 6;
 // one capped author, or a failing endpoint, from walking every page on mount.
 const MAX_TOP_UP_FETCHES = 3;
 
-const DEFAULT_BANNER = require("../../assets/default-banner.png");
 const DEFAULT_AVATAR = require("../../assets/default-avatar.png");
 
 // The slot opening under the card: the rows below glide down; the card

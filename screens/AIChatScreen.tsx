@@ -162,7 +162,8 @@ import { avatarRadius } from "../libs/avatar-shape";
 const log = createLogger('AIChatScreen');
 const errorCodeOf = (err: unknown) => (err instanceof AIServiceError ? err.errorCode : undefined);
 const AI_AVATAR = require('../assets/web-icons/ai-assistant-avatar.png');
-const DEHUB_LOGO = require('../assets/web-icons/dehub-logo-white.png');
+// The wordmark on its own dark card, so it reads on light themes too.
+const BRAND_CARD = 'https://riftn.com/og-image.png';
 
 const TAB_BAR_HEIGHT = 80;
 const POLL_INTERVAL_MS = 5000;
@@ -1446,7 +1447,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         return;
       }
 
-      /* Logo requests: show the bundled asset rather than paying to redraw it. */
+      /* Logo requests: show the ready-made one rather than paying to redraw it. */
       const wantsBrand = isDeHubBrandedImageRequest(text);
       const wantsLogo = wantsBrand || requiresLogoAsset(text);
       if (wantsLogo && !isCreativeLogoRequest(text)) {
@@ -1455,7 +1456,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
           {
             role: 'assistant',
             content: _copy("copy.4cef372919b2", { defaultValue: "Here's the official Riftn logo!" }),
-            imageUrl: Image.resolveAssetSource(DEHUB_LOGO).uri,
+            imageUrl: BRAND_CARD,
           },
         ]);
         setInput.complete(input, '');

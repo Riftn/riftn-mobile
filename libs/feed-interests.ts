@@ -16,7 +16,9 @@ export const FEED_INTERESTS_PREF = "feedInterests";
 const STORAGE_KEY = "dehub.feedInterests";
 const MAX_INTERESTS = 12;
 
-export type InterestTopic = { id: string; cover?: number };
+/** A bundled picture, or one served by riftn.com. */
+export type InterestCover = number | { uri: string };
+export type InterestTopic = { id: string; cover?: InterestCover };
 
 /** Same list and order as web. Every id is a live category with posts. */
 export const INTEREST_TOPICS: readonly InterestTopic[] = [
@@ -29,7 +31,7 @@ export const INTEREST_TOPICS: readonly InterestTopic[] = [
   { id: "comedy", cover: require("../assets/login-stack/friends.jpg") },
   { id: "film", cover: require("../assets/welcome/film.jpg") },
   { id: "anime", cover: require("../assets/login-stack/693413673891637586.jpg") },
-  { id: "cars", cover: require("../assets/welcome/cars.jpg") },
+  { id: "cars", cover: { uri: "https://riftn.com/media/interest-cars.jpg" } },
   { id: "podcast", cover: require("../assets/login-stack/bass.jpg") },
   { id: "animals" },
   { id: "tech" },
@@ -38,7 +40,7 @@ export const INTEREST_TOPICS: readonly InterestTopic[] = [
   { id: "science" },
 ];
 
-export function topicCover(id: string): number | undefined {
+export function topicCover(id: string): InterestCover | undefined {
   return INTEREST_TOPICS.find((t) => t.id === id)?.cover;
 }
 

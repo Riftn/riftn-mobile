@@ -308,7 +308,7 @@ function buildFinalPrompt(cfg: Omit<PosterConfig, 'finalPrompt'>, userPrompt: st
   }
 
   const linkBits: string[] = [];
-  if (cfg.includeWebsite) linkBits.push('dehub.io');
+  if (cfg.includeWebsite) linkBits.push('riftn.com');
   if (cfg.includeSocials) linkBits.push('x.com/riftn_com', 't.me/riftn_com', 'discord.gg/dehub');
   if (linkBits.length) {
     parts.push(
