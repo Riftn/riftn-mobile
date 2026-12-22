@@ -1,3 +1,4 @@
+import EntityCover from '../covers/EntityCover';
 import { StoreImport } from "./StoreImport";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 /**
@@ -905,17 +906,18 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
     >
       <PageSection>
       {/* Store header */}
-      <View className={activeStore?.banner_url ? 'dark-surface' : undefined} style={[styles.storeHeader, !!activeStore?.banner_url && { backgroundColor: '#0b0b0d' }]}>
-        {!!activeStore?.banner_url && (
+      <View className="dark-surface" style={[styles.storeHeader, { backgroundColor: "#0b0b0d" }]}>
+        {activeStore?.banner_url ? (
           <Image
             source={storageImageSource(activeStore.banner_url, windowWidth)}
             style={StyleSheet.absoluteFill}
             contentFit="cover"
           />
+        ) : (
+          <EntityCover kind="store" source={{ id: activeStore?.id, title: activeStore?.name }} variant="scene" style={StyleSheet.absoluteFill} />
         )}
-        {/* The scrim only exists to keep text readable over a banner photo. Without
-            one it turned into a mid-grey slab under dark text in System Light. */}
-        {!!activeStore?.banner_url && <View style={styles.storeHeaderScrim} />}
+        {/* Keeps the text readable over a photo; the drawn banner is dark already. */}
+        <View style={[styles.storeHeaderScrim, !activeStore?.banner_url && { backgroundColor: "rgba(0,0,0,0.3)" }]} />
         <View style={styles.storeHeaderRow}>
           <Avatar
             uri={storageImage(activeStore?.avatar_url, 48)}

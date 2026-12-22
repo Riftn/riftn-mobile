@@ -5,6 +5,7 @@ import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { CinematicAuthorChip, CinematicIconButton } from "../../components/Home/CinematicChrome";
 import { LIGHT_INK } from "../../theme/colors";
 
+jest.mock("../../components/covers/EntityCover", () => ({ __esModule: true, default: "EntityCover" }));
 jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("react-native-css-interop/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("react-native", () => ({
@@ -51,7 +52,7 @@ it.each([true, false])("keeps the author, handle and custom actions on the same 
   act(() => tree.unmount());
 });
 
-it("keeps a community banner, lock and clock inside a dark media surface only when covered", () => {
+it("keeps a community banner, lock and clock inside a dark media surface, drawn or uploaded", () => {
   const card = (banner_url?: string) => <CommunityCard onPress={() => {}} community={{
     name: "Group", member_count: 7, is_private: true, banner_url, created_at: "2025-01-01",
   } as Community} />;
@@ -65,6 +66,7 @@ it("keeps a community banner, lock and clock inside a dark media surface only wh
     Array.isArray(node.props.style) && node.props.style[1]?.backgroundColor === "rgba(0,0,0,0.65)"
   )).toBe(true);
   act(() => tree.update(card()));
-  expect(button().props.className).toBeUndefined();
+  expect(button().props.className).toBe("dark-surface");
+  expect(tree.root.findAllByType("EntityCover" as any)).toHaveLength(1);
   act(() => tree.unmount());
 });

@@ -1,3 +1,4 @@
+import EntityCover from '../components/covers/EntityCover';
 import { DIGITAL_PURCHASES_ENABLED, iosWebPurchaseLinkAllowed, usePurchaseOfferVisible } from "../config/storefront";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -643,7 +644,7 @@ const CommunityDetailScreen: React.FC = () => {
           {community.banner_url ? (
             <Image source={storageImageSource(community.banner_url, windowWidth)} style={styles.banner} contentFit="cover" />
           ) : (
-            <View style={[styles.banner, styles.bannerPlaceholder]} />
+            <EntityCover kind="community" source={{ id: community.id, title: community.name }} variant="scene" />
           )}
           {canEditBranding && (
             <View style={styles.bannerEditBadge} pointerEvents="none">
@@ -1219,7 +1220,6 @@ const styles = StyleSheet.create({
   },
   bannerWrap: { height: 140, position: "relative" },
   banner: { width: "100%", height: "100%" },
-  bannerPlaceholder: { backgroundColor: theme.colors.neutrals[800] },
   bannerEditBadge: { position: "absolute", right: 12, bottom: 12, width: 30, height: 30, borderRadius: 15, backgroundColor: "rgba(0,0,0,0.55)", alignItems: "center", justifyContent: "center" },
   avatarEditBadge: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.35)", alignItems: "center", justifyContent: "center" },
   avatarOverlay: { position: "absolute", left: 16, bottom: -32 },
