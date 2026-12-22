@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [checks/tv-pr7-6c26d9f644]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6db58624cd02fa09bedcdd87541b56da1affad59
+          persist-credentials: false
+      - name: Verify TV inputs for 6c26d9f6447cb3b551b6a43db2935d0be73e75c5
+        run: test "$(git rev-parse HEAD^{tree})" = "bf6922b898e88862deb3902815c9fbf0937c9c6e"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Nothing in `.env.sample` is secret — every value in it ships inside the
+      # APK anyway — so CI uses it verbatim rather than carrying repo secrets.
+      - name: Use the sample environment
+        run: cp .env.sample .env
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # The 401 suite is the load-bearing one. Without that handling the app
+      # silently stopped working fifteen minutes after sign-in and remote
+      # sign-out did nothing — and neither failure surfaced as an error
+      # anywhere, which is exactly the kind a typecheck cannot see.
+      - name: Test
+        run: npm run test:ci
+
+      # The typecheck alone does not prove the app starts. Metro resolves
+      # imports its own way, and a missing native module or a bad `@env` entry
+      # is invisible to tsc and fatal at launch — on a TV that means a white
+      # screen in someone's living room with no way to read the error. Bundling
+      # is the cheapest thing that catches it.
+      - name: Bundle
+        run: npx expo export --platform android --output-dir dist --dump-assetmap
+        env:
+          EXPO_TV: '1'
+
+      # `prebuild` is where the TV config plugin runs. If it stops applying the
+      # leanback launcher category, the app still builds and installs and simply
+      # never appears on the TV home screen — which looks like a store problem
+      # rather than a build one, so it is asserted here instead.
+      - name: Verify the Android TV manifest
+        run: |
+          npx expo prebuild --platform android --no-install
+          grep -q 'android.intent.category.LEANBACK_LAUNCHER' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:name="android.hardware.touchscreen" android:required="false"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:banner=' android/app/src/main/AndroidManifest.xml
+          # Leanback required = TV-only on Google Play. Without it Play also
+          # offers this landscape TV app to phones.
+          grep -q 'android:name="android.software.leanback" android:required="true"' android/app/src/main/AndroidManifest.xml
+        env:
+          EXPO_TV: '1'
+
+      - name: Verify update configuration and save the Android export
+        run: |
+          grep -q 'expo.modules.updates.ENABLED" android:value="true"' android/app/src/main/AndroidManifest.xml
+          grep -q 'tv-production' android/app/src/main/AndroidManifest.xml
+          grep -q 'u.expo.dev/37df34cf-656d-40cb-a2b7-80a6dbd3dd97' android/app/src/main/AndroidManifest.xml
+          grep -q 'tv-0.4.8' android/app/src/main/res/values/strings.xml
+          EXPO_TV=1 npx expo config --type public --json > dist/expoConfig.json
+          test -s dist/metadata.json
+          test -s dist/assetmap.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tv-android-export
+          path: dist/
+          include-hidden-files: true
+          retention-days: 7
