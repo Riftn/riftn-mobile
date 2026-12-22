@@ -174,6 +174,7 @@ import { useAppTheme, useThemeRootStyle } from "../context/ThemeContext";
 import LinkPreviewCard from "../components/common/LinkPreviewCard";
 import { extractUrlsFromText } from "../libs/link-preview";
 import { PostDictationButton } from "../components/Upload/PostDictationButton";
+import { KeepDarkScope } from "../libs/jsx/tone";
 import { TranslatedDraftNote } from "../components/Upload/TranslatedDraftNote";
 import { rememberTranslateLang, translateDraft, translateLanguageName } from "../libs/post-translate";
 import { ensureAiConsent } from "../libs/ai-consent";
@@ -3086,6 +3087,17 @@ export default function UploadScreen() {
   // Keep the entire live form on one scroll surface above the fixed Go Live row.
   const articleOptionsInline = Platform.OS === "ios" && articleMode;
   const inlineOptions = isLiveMode || articleOptionsInline;
+  const charCounter = (
+    <Text
+      className={`text-xs ${
+        bodyText.length >= DESCRIPTION_MAX
+          ? "text-white/80"
+          : "text-theme-neutrals-500"
+      }`}
+    >
+      {formatCharCount(bodyText.length)}/{formatCharCount(DESCRIPTION_MAX)}
+    </Text>
+  );
   const postOptions = sheet.extrasReady ? (
     <View>
       {/* Mint sits in the list rather than in a card of its own, as
@@ -3471,7 +3483,7 @@ export default function UploadScreen() {
             <View className="mt-3">
               <View
                 accessibilityRole="radiogroup"
-                className="flex-row rounded-2xl border border-white/15 p-1"
+                className="flex-row rounded-xl border border-white/15 p-1"
                 style={{ height: 46, gap: 4, backgroundColor: "rgba(255,255,255,0.04)" }}
               >
                 <TouchableOpacity
@@ -3479,7 +3491,7 @@ export default function UploadScreen() {
                   accessibilityState={{ selected: !composerSchedule }}
                   onPress={() => { if (isLiveMode) setLiveSettings(prev => ({ ...prev, scheduleEnabled: false, scheduledDate: null })); else setScheduledDate(null); }}
                   activeOpacity={0.8}
-                  className="flex-1 flex-row items-center justify-center rounded-xl"
+                  className="flex-1 flex-row items-center justify-center rounded-lg"
                   style={{ gap: 6, backgroundColor: !composerSchedule ? "rgba(255,255,255,0.14)" : "transparent" }}
                 >
                   <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: "#ef4444" }} />
@@ -3491,7 +3503,7 @@ export default function UploadScreen() {
                   accessibilityLabel={composerSchedule ? t("upload.editSchedule") : scheduleTitle}
                   onPress={() => setShowScheduleSheet(true)}
                   activeOpacity={0.8}
-                  className="flex-1 flex-row items-center justify-center rounded-xl"
+                  className="flex-1 flex-row items-center justify-center rounded-lg"
                   style={{ gap: 6, backgroundColor: composerSchedule ? "rgba(245,158,11,0.18)" : "transparent" }}
                 >
                   <Icon name="Calendar" size={14} color={composerSchedule ? "#FBBF24" : "rgba(255,255,255,0.6)"} />
@@ -4185,9 +4197,9 @@ export default function UploadScreen() {
       </GestureDetector>
       {/* Character count sits under the scrolling editor, not inside it, so it
           stays in view however many lines the post runs to. */}
-      <View className="flex-row items-center px-4 py-1">
+      {(!isLiveMode || (translatedDraft && !postInFlight)) && <View className="flex-row items-center px-4 py-1">
         <View className="flex-row items-center mr-auto">
-          {!activeIsUploading && (
+          {!isLiveMode && !isStageMode && !activeIsUploading && (
             <TouchableOpacity
               onPress={formHasContent ? handleDraftButton : () => nav.navigate(ScreenNames.Drafts)}
               className="w-10 h-10 items-center justify-center"
@@ -4224,17 +4236,9 @@ export default function UploadScreen() {
               maxChars={DESCRIPTION_MAX}
             />
           )}
-          <Text
-            className={`text-xs ${
-              bodyText.length >= DESCRIPTION_MAX
-                ? "text-white/80"
-                : "text-theme-neutrals-500"
-            }`}
-          >
-            {formatCharCount(bodyText.length)}/{formatCharCount(DESCRIPTION_MAX)}
-          </Text>
+          {!isLiveMode && charCounter}
         </>}
-      </View>
+      </View>}
       {!inlineOptions && (
         <View className="border-t border-white/10">
           <ScrollView
@@ -4286,10 +4290,8 @@ export default function UploadScreen() {
 
       <View className="h-px bg-white/10" />
 
-      <Animated.View
-        className="flex-row items-center justify-between px-4 py-2"
-        style={toolbarLiftStyle}
-      >
+      <Animated.View style={toolbarLiftStyle}>
+      <View className="flex-row items-center justify-between px-4 py-2" style={{ zIndex: 100 }}>
         {/* Left cluster. Web sets every control on this row in a 36pt square —
             a 20pt glyph inside 8pt of padding — with the squares almost
             touching, so the whole row reads as one strip rather than six loose
@@ -4298,7 +4300,7 @@ export default function UploadScreen() {
         {/* zIndex travels with the cluster: the audio menu opens upward out of
             this row, and on Android a popup that loses its stacking context to
             an intermediate view renders behind the composer. */}
-        <View className="flex-row items-center" style={{ zIndex: 100 }}>
+        <View className="flex-row items-center" style={{ zIndex: 100, marginLeft: -8 }}>
           {/* Camera — leftmost, as on web */}
           {showCameraButton && (
             <TouchableOpacity
@@ -4430,9 +4432,7 @@ export default function UploadScreen() {
               activeOpacity={0.7}
               className="w-9 h-9 rounded-xl items-center justify-center mr-0.5"
               hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-              style={{
-                backgroundColor: isLiveMode ? "rgba(255,255,255,0.2)" : "transparent",
-              }}
+              accessibilityState={{ selected: isLiveMode }}
               accessibilityRole="button"
               accessibilityLabel={isLiveMode ? t("upload.exitLiveMode") : t("upload.liveFeatures")}
             >
@@ -4451,6 +4451,18 @@ export default function UploadScreen() {
           >
             <Icon name="Smile" size={20} color="#fff" />
           </TouchableOpacity>
+          {(isLiveMode || isStageMode) && !activeIsUploading && (
+            <TouchableOpacity
+              onPress={formHasContent ? handleDraftButton : () => nav.navigate(ScreenNames.Drafts)}
+              activeOpacity={0.7}
+              className="w-9 h-9 rounded-xl items-center justify-center mr-0.5"
+              hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+              accessibilityRole="button"
+              accessibilityLabel={t("settings.drafts")}
+            >
+              <Icon name="Save" size={20} color="#fff" />
+            </TouchableOpacity>
+          )}
           {!isLiveMode && (
             <TouchableOpacity
               onPress={() => { setShowAudioMenu(false); setShowPostOptions(true); }}
@@ -4473,25 +4485,21 @@ export default function UploadScreen() {
 
         </View>
 
-        {/* Right cluster — Enhance then Post, the pair web keeps at this end of
-            the bar. Post used to sit up in the header, which put the one
-            control you finish on at the far corner from the row you compose
-            with; web's mobile layout ends the bar with it. */}
-        <View className="flex-row items-center">
+        {/* Right cluster: the tools that act on the whole post. A post ends the
+            row with its own button; live and Stage give theirs a full row below. */}
+        <View className="flex-row items-center" style={{ marginRight: isLiveMode || isStageMode ? -8 : 0 }}>
+          {isLiveMode && <View className="mr-2">{charCounter}</View>}
           {isLiveMode && (
             <TouchableOpacity
               onPress={toggleLiveSettings}
               activeOpacity={0.7}
-              className="w-9 h-9 rounded-xl items-center justify-center mr-2"
+              className="w-9 h-9 rounded-xl items-center justify-center mr-0.5"
               hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
               accessibilityRole="button"
+              accessibilityState={{ expanded: showLiveSettings }}
               accessibilityLabel={t("upload.livestreamSettings")}
             >
-              <Icon
-                name="Settings"
-                size={20}
-                color={showLiveSettings ? "#fff" : "#6F7174"}
-              />
+              <Icon name="Settings" size={20} color="#fff" />
             </TouchableOpacity>
           )}
 
@@ -4499,7 +4507,7 @@ export default function UploadScreen() {
             onPress={() => setShowEnhanceSheet(true)}
             disabled={(!bodyText.trim() && !pickedVideo) || isEnhancing}
             activeOpacity={0.7}
-            className="h-8 px-3 mr-2 rounded-xl flex-row items-center justify-center border border-white/20 bg-white/5"
+            className={`w-9 h-9 rounded-xl items-center justify-center ${isLiveMode || isStageMode ? "" : "mr-0.5"}`}
             hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
             style={{ opacity: (!bodyText.trim() && !pickedVideo) || isEnhancing ? 0.5 : 1 }}
             accessibilityRole="button"
@@ -4508,7 +4516,7 @@ export default function UploadScreen() {
             {isEnhancing ? (
               <ActivityIndicator size="small" color="#fff" />
             ) : (
-              <Icon name="Sparkles" size={14} color="#fff" />
+              <Icon name="Sparkles" size={20} color="#fff" />
             )}
           </TouchableOpacity>
 
@@ -4516,69 +4524,78 @@ export default function UploadScreen() {
             <TouchableOpacity
               onPress={() => setShowPreview(true)}
               activeOpacity={0.7}
-              className="h-8 px-3 mr-2 rounded-xl flex-row items-center justify-center border border-white/20 bg-white/5"
+              className="w-9 h-9 rounded-xl items-center justify-center mr-0.5"
               hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
               accessibilityRole="button"
               accessibilityLabel={t("upload.preview.title")}
             >
-              <Icon name="Eye" size={14} color="#fff" />
+              <Icon name="Eye" size={20} color="#fff" />
             </TouchableOpacity>
           )}
 
+          {!isLiveMode && !isStageMode && (
+            <TouchableOpacity
+              onPress={handlePost}
+              disabled={!postingChainReady || !canPost || postInFlight}
+              activeOpacity={0.8}
+              className="h-9 px-4 ml-1.5 rounded-xl items-center justify-center"
+              // The slop carries the button to a target over 48pt, so the
+              // most-pressed control on the screen isn't a precision tap.
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel={composerSchedule ? t("upload.schedule") : t("aiChat.post")}
+              style={{
+                backgroundColor: canPost
+                  ? (scheduledDate ? '#D4D4D8' : '#fff')
+                  : 'rgba(255,255,255,0.1)',
+              }}
+            >
+              {/* Spins from the tap, not from the queue: the wait that invited a
+                  second tap happens entirely before there is a job to report on. */}
+              {postInFlight ? (
+                <ActivityIndicator size="small" color={canPost ? '#000' : '#6F7174'} />
+              ) : (
+                <Icon name={composerSchedule ? "Calendar" : "Send"} size={16} color={canPost ? '#000' : '#6F7174'} />
+              )}
+            </TouchableOpacity>
+          )}
+        </View>
+      </View>
+
+      {(isLiveMode || isStageMode) && (
+        <View className="px-4 pb-2">
+          {/* Stays tappable while something is missing, so the tap can say what
+              (handleGoLive); it looks dimmed until ready. */}
           <TouchableOpacity
             onPress={handlePost}
-            // Live and Stage stay tappable while missing something, so the tap
-            // can say what (handleGoLive); it still looks dimmed until ready.
-            disabled={(isLiveMode || isStageMode) ? postInFlight : (!postingChainReady || !canPost || postInFlight)}
+            disabled={postInFlight}
             activeOpacity={0.8}
-            className="h-8 px-4 rounded-xl items-center justify-center"
-            // The pill stays 32pt to match web; the slop carries it to a
-            // 48pt target so the most-pressed button on the screen isn't a
-            // precision tap.
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            className="rounded-xl items-center justify-center"
             accessibilityRole="button"
-            accessibilityLabel={composerSchedule ? t("upload.schedule") : (isLiveMode || isStageMode) ? t("upload.goLive") : t("aiChat.post")}
-            style={(isLiveMode || isStageMode) ? {
-              // Live/Stage: the red "Go Live" (amber "Schedule") with its words,
-              // a fixed width so the spinner never collapses it, and dimmed
-              // rather than grey until the form is ready.
-              minWidth: 112,
+            accessibilityLabel={composerSchedule ? t("upload.schedule") : t("upload.goLive")}
+            style={{
+              height: 44,
               borderRadius: 12,
               flexDirection: "row",
-              gap: 6,
+              gap: 8,
               backgroundColor: composerSchedule ? '#F59E0B' : '#DC2626',
               opacity: (isLiveMode ? canGoLive : canPost) ? 1 : 0.7,
-            } : {
-              backgroundColor: canPost
-                ? (scheduledDate ? '#D4D4D8' : '#fff')
-                : 'rgba(255,255,255,0.1)',
             }}
           >
-            {/* Spins from the tap, not from the queue: the wait that invited a
-                second tap happens entirely before there is a job to report on. */}
-            {(isLiveMode || isStageMode) ? (
-              <>
-                {postInFlight ? (
-                  <ActivityIndicator size="small" color={composerSchedule ? '#000' : '#fff'} />
-                ) : (
-                  <Icon name={composerSchedule ? "Calendar" : "Radio"} size={16} color={composerSchedule ? '#000' : '#fff'} />
-                )}
-                <Text className="font-semibold text-sm" style={{ color: composerSchedule ? '#000' : '#fff' }} numberOfLines={1}>
-                  {composerSchedule ? t("upload.schedule") : t("upload.goLive")}
-                </Text>
-              </>
-            ) : postInFlight ? (
-              <ActivityIndicator size="small" color={(isLiveMode ? canGoLive : canPost) ? '#000' : '#6F7174'} />
-            ) : (
-              <Icon
-                name={composerSchedule ? "Calendar" : (isLiveMode || isStageMode) ? "Radio" : "Send"}
-                size={16}
-                color={(isLiveMode ? canGoLive : canPost) ? '#000' : '#6F7174'}
-              />
-            )}
+            {/* White on red in every theme: the light pass would turn the words to ink. */}
+            <KeepDarkScope>
+              {postInFlight ? (
+                <ActivityIndicator size="small" color={composerSchedule ? '#000' : '#fff'} />
+              ) : (
+                <Icon name={composerSchedule ? "Calendar" : "Radio"} size={18} color={composerSchedule ? '#000' : '#fff'} />
+              )}
+              <Text className="font-semibold text-sm" style={{ color: composerSchedule ? '#000' : '#fff' }} numberOfLines={1}>
+                {composerSchedule ? t("upload.schedule") : t("upload.goLive")}
+              </Text>
+            </KeepDarkScope>
           </TouchableOpacity>
         </View>
-
+      )}
       </Animated.View>
 
       {/* The sheets and drawers below are all closed on open; they mount once

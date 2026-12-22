@@ -1192,7 +1192,16 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
                         style={id === MEDIA_PROFILE && hideProfileGlyph ? { opacity: 0 } : undefined}
                       >
                         <Icon name={glyph} size={22} color={ink} fill={selected ? ink : undefined} />
-                        {unread > 0 && <View style={styles.mediaUnread}><Text style={styles.mediaCount}>{unread > 99 ? "99+" : unread}</Text></View>}
+                        {/* Kept out of the light pass, which turned the white digits black on the red. */}
+                        {unread > 0 && (
+                          <View pointerEvents="none" style={styles.mediaUnreadAnchor}>
+                            <KeepDarkScope>
+                              <View testID="media-unread" style={styles.mediaUnread}>
+                                <Text allowFontScaling={false} numberOfLines={1} style={styles.mediaCount}>{unread > 99 ? "99+" : unread}</Text>
+                              </View>
+                            </KeepDarkScope>
+                          </View>
+                        )}
                       </View>
                       <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
                         style={[styles.scrollerLabel, { color: ink, fontWeight: selected ? "700" : "500" }]}>{label}</Text>
@@ -1333,9 +1342,12 @@ const styles = StyleSheet.create({
     backgroundColor: "#000",
   },
   mediaCreate: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#292929", alignItems: "center", justifyContent: "center" },
-  mediaUnread: { position: "absolute", right: -12, top: -3, minWidth: 16, paddingHorizontal: 4, backgroundColor: "#d51b42", borderRadius: 9 },
-  mediaCount: { fontSize: 10, lineHeight: 16, fontWeight: "700", color: "#fff", textAlign: "center" },
-  scrollerLabel: { color: "#b6b6bd", fontWeight: "600", fontSize: 11, lineHeight: 13, marginTop: 3 },
+  // Starts at the icon's corner and grows outwards, so "99+" leaves the icon in
+  // view. The wide anchor gives the digits room to measure (see badgeAnchor).
+  mediaUnreadAnchor: { position: "absolute", left: 13, top: -5, width: 40, alignItems: "flex-start" },
+  mediaUnread: { minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: "#e0142d", alignItems: "center", justifyContent: "center" },
+  mediaCount: { fontSize: 11, lineHeight: 14, fontWeight: "700", color: "#ffffff", textAlign: "center", fontVariant: ["tabular-nums"] },
+  scrollerLabel: { color: "#b6b6bd", fontWeight: "600", fontSize: 11, lineHeight: 14, marginTop: 3 },
   outerWrap: {
     position: "absolute",
     bottom: -TAB_BAR_DROP,

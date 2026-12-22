@@ -27,7 +27,6 @@ import Animated, {
 import { Gesture, GestureDetector, type GestureType } from "react-native-gesture-handler";
 import { PagerGestureProvider } from "../context/PagerGestureContext";
 import InfiniteVideoFeed, { type InfiniteVideoFeedHandle } from "../components/Home/InfiniteVideoFeed";
-import { ImmersiveActivity } from "../components/Home/ImmersiveActivity";
 import { HomeShortcuts } from "../components/Home/AppDrawer";
 import { FrostPage } from "../components/theme/CardFrost";
 import { TodayBarScroll } from "../components/Stories/TodayBar";
@@ -1206,9 +1205,9 @@ function StandardHomeScreen() {
   const feedHeader = useMemo(() => (
     <>
       {showFilterDrawer && <View testID="feed-drawer-room" style={{ height: CHIP_HEIGHT }} />}
-      {island && (activeTabKey === "all" || activeTabKey === "video") ? <ImmersiveActivity>{LIVE_STAGES_HEADER}</ImmersiveActivity> : LIVE_STAGES_HEADER}
+      {LIVE_STAGES_HEADER}
     </>
-  ), [island, activeTabKey, showFilterDrawer]);
+  ), [showFilterDrawer]);
 
   const handleRefresh = useCallback(() => {
     showHeader();
