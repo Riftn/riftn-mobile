@@ -5,20 +5,21 @@ import { tokenLabel } from './token-label';
  * The chat screen owns the wallet (contracts, chain, approvals), so it
  * registers the payer here, the same way it hands the send queue its fee
  * payer. The bubble calls `payForLockedMedia`, which tips the other person in
- * the chat (the sender of the locked photo) and returns the tx hash.
+ * the chat (the sender of the locked photo) and returns the tx hash, or the
+ * receipt when it was paid from the in-app balance.
  */
 import env from "../config/env";
 
-type Payer = (amount: number) => Promise<string>;
+type Payer = (amount: number, ref: string) => Promise<string>;
 let payer: Payer | null = null;
 
 export function setLockedMediaPayer(fn: Payer | null) {
   payer = fn;
 }
 
-export async function payForLockedMedia(amount: number): Promise<string> {
+export async function payForLockedMedia(amount: number, ref: string): Promise<string> {
   if (!payer) throw new Error("Open the chat to pay.");
-  return payer(amount);
+  return payer(amount, ref);
 }
 
 export const lockedMediaKey = (messageId: string) => ["dm-locked", messageId] as const;

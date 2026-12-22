@@ -2,9 +2,9 @@
  * The animation a tip gift plays over a live: a heart that bursts, a box of
  * chocolates, a marching shield wall, a trophy with fireworks.
  *
- * Every gift has its own. The small ones stay in the bottom third of the
- * picture and the four biggest take the whole screen. The drawing is the same
- * file riftn.com plays, shown here in a see-through layer over the player, so
+ * Every gift has its own. The small ones fill the bottom half, fading out
+ * towards the top, and the four biggest take the whole screen. The drawing is
+ * the same file riftn.com plays, shown here in a see-through layer over the player, so
  * a gift looks the same on the site and in the app. The layer is made the
  * first time a gift lands, never with the screen.
  *
@@ -20,7 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { TipAnimationItem } from "../../hooks/useTipAnimations";
 
 /** Bump with the page on riftn.com, so nobody plays a stale copy. */
-export const GIFT_SHOW_PAGE = "https://riftn.com/gift-show/?v=1";
+export const GIFT_SHOW_PAGE = "https://riftn.com/gift-show/?v=2";
 /** The most gifts waiting for the layer to come up. Older ones give way. */
 const MAX_WAITING = 3;
 

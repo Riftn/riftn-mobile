@@ -37,6 +37,7 @@ import UnlockReveal from "../common/UnlockReveal";
 import { nextUnlockRevealKind, type UnlockRevealKind } from "../../libs/unlockReveal";
 import { Image as ExpoImage } from "expo-image";
 import { formatAttachmentSize } from "../../libs/attachments";
+import { refusedByServer, settleChatPayment } from "../../libs/chat-token-pay";
 
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 
@@ -122,9 +123,15 @@ function LockedMediaInner({ message, isMine, width, onImagePress, onVideoPress, 
     setPaying(true);
     setPhase("paying");
     try {
-      const txHash = await payForLockedMedia(dhbNow);
+      const ref = `lock:${message._id}`;
+      const txHash = await payForLockedMedia(dhbNow, ref);
       setPhase("confirming");
-      const res = await unlockLockedMedia(message._id, txHash);
+      const res = await unlockLockedMedia(message._id, txHash).catch((e) => {
+        // Turned down: that payment can't open it. A lost connection keeps it for the next tap.
+        if (refusedByServer(e)) settleChatPayment(ref);
+        throw e;
+      });
+      settleChatPayment(ref);
       // Paid either way: whenever the real file arrives, it opens with a reveal.
       setRevealKind(nextUnlockRevealKind());
       if (res.status === "unlocked") {
