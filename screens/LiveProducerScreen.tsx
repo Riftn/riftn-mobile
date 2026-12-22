@@ -62,7 +62,7 @@ import { useStreamOverlay } from "../hooks/useStreamOverlay";
 import { createHostTipReader } from "../libs/tipTts";
 import { useReactions } from "../hooks/useReactions";
 import { useStreamDetails } from "../hooks/useStreamDetails";
-import { missedResume } from "../libs/live-status";
+import { LIVE_GRACE_SECONDS, missedResume } from "../libs/live-status";
 import GlassModal from "../components/ui/GlassModal";
 import { appendReaction, capChatRows, confirmChatTip, isAnonymousTip, tipChatSender, localRowId, replayReactionRows } from "../libs/live-chat-moments";
 import { LivestreamEvents, StreamActivityType } from "../services/enums/livestream.enum";
@@ -760,7 +760,7 @@ const LiveProducerScreen: React.FC = () => {
     make(LivestreamEvents.StreamPaused, (data: any) => {
       console.log('[producer] stream paused', data);
       setStreamPaused(true);
-      const grace = typeof data?.gracePeriodSeconds === 'number' ? data.gracePeriodSeconds : 90;
+      const grace = typeof data?.gracePeriodSeconds === 'number' ? data.gracePeriodSeconds : LIVE_GRACE_SECONDS;
       setGraceCountdown(grace);
     });
     make(LivestreamEvents.StreamResumed, () => {
@@ -1466,7 +1466,7 @@ const LiveProducerScreen: React.FC = () => {
   ]);
 
   // Network offline detection: show warning but do NOT end the stream.
-  // The backend grace period (90s) handles temporary disconnections.
+  // The backend grace period (LIVE_GRACE_SECONDS) handles temporary disconnections.
   // If the streamer reconnects within the grace window, Livepeer will
   // fire stream.started → backend resumes → viewers see stream.resumed.
   useEffect(() => {

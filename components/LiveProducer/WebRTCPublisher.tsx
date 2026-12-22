@@ -36,6 +36,7 @@ import {
 } from "../../libs/live-ingest";
 import { videoEffectChain, type StudioChain, type VideoLookId } from "./videoLooks";
 import { translateCopy as _translateCopy } from "../../i18n/copy";
+import { LIVE_GRACE_SECONDS } from "../../libs/live-status";
 
 /**
  * How long after a publish is accepted a dead connection still means the media
@@ -351,8 +352,8 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
   const localReadyRef = useRef(localReady);
   localReadyRef.current = localReady;
 
-  // Derived config with defaults — match the backend grace period (90s) so we don't
-  // escalate a disconnect as fatal before the server has had a chance to resume.
+  // How long a broadcast that never got on air may take to connect. One that
+  // was on air keeps trying for LIVE_GRACE_SECONDS, as long as the server does.
   const graceMs = useMemo(() => (typeof disconnectGraceMs === 'number' ? disconnectGraceMs : 90000), [disconnectGraceMs]);
 
   useEffect(() => {
@@ -573,12 +574,12 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
 
   /*
    * The connection of a broadcast that was on air died. The server keeps the
-   * live open (paused) for the same grace, so keep publishing again every few
+   * live open (paused) for LIVE_GRACE_SECONDS, so keep publishing again every few
    * seconds until it takes; only once the grace is spent does it end.
    */
   const reconnectAfterDrop = useCallback(() => {
     const now = Date.now();
-    if (dropDeadlineRef.current == null) dropDeadlineRef.current = now + graceMs;
+    if (dropDeadlineRef.current == null) dropDeadlineRef.current = now + LIVE_GRACE_SECONDS * 1000;
     if (now >= dropDeadlineRef.current) {
       cancelDropRecovery();
       setReconnecting(false);
@@ -604,7 +605,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
       if (dropDeadlineRef.current == null || !activeRef.current) return;
       startPeerRef.current();
     }, RECONNECT_EVERY_MS);
-  }, [graceMs, stopPeer, cancelDropRecovery, dbg]);
+  }, [stopPeer, cancelDropRecovery, dbg]);
   reconnectAfterDropRef.current = reconnectAfterDrop;
 
   // Core: start peer connection and negotiate
