@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 export function ShortsPhotoPager({ images, active, width, pagerGesture, galleryKey = '', counterTop = 100 }: {
   active: boolean;
   images: string[]; width: number; pagerGesture: ReturnType<typeof Gesture.Native>; galleryKey?: string;
-  /** Where the "1 / 6" pill sits: just under the viewer's top buttons (sound + dots top right). */
+  /** Where the "1 / 6" pill sits: just under the viewer's top buttons, or under the feed's row of tabs. */
   counterTop?: number;
 }) {
   const { t } = useTranslation();

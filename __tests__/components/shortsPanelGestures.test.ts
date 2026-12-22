@@ -122,26 +122,27 @@ describe('shorts panel gestures', () => {
   });
 
   it.each([[40, 150], [380, 600], [200, 100], [200, 700]])('a tap outside the centre hides every button without pausing: %s,%s', (x, y) => {
-    const v = viewer({ overlaysHidden: false });
+    const v = viewer({ overlaysHidden: false, setTimeout: (run: () => void) => { run(); return 1; } });
     v.handleScreenTap(x, y);
     expect(v.setOverlaysHidden).toHaveBeenCalledWith(true);
     expect(v.togglePlayPauseRef.current).not.toHaveBeenCalled();
   });
 
   it.each([{ overlaysHidden: true }, { overlaysHidden: false, autoHidden: true }])('the next outside tap brings them back: %o', (state) => {
-    const v = viewer(state);
+    const v = viewer({ ...state, setTimeout: (run: () => void) => { run(); return 1; } });
     v.handleScreenTap(40, 150);
     expect(v.setOverlaysHidden).toHaveBeenCalledWith(false);
     expect(v.setAutoHidden).toHaveBeenCalledWith(false);
     expect(v.togglePlayPauseRef.current).not.toHaveBeenCalled();
   });
 
-  it('a double tap above or below the centre sends the double tap reaction and puts the buttons back', () => {
+  it('a double tap above or below the centre sends the double tap reaction and never moves the buttons', () => {
     let tapped = false;
     const v = viewer({ overlaysHidden: false, continuesTapGesture: () => { const again = tapped; tapped = true; return again; } });
     v.handleScreenTap(200, 150);
     v.handleScreenTap(200, 150);
-    expect(v.setOverlaysHidden).toHaveBeenLastCalledWith(false);
+    expect(v.setOverlaysHidden).not.toHaveBeenCalled();
+    expect(v.pendingPauseTimerRef.current).toBeNull();
     expect(v.showTapReactionAnimation).toHaveBeenCalledWith('love', 200, 150);
   });
 
@@ -150,7 +151,7 @@ describe('shorts panel gestures', () => {
     const v = viewer({ overlaysHidden: false, continuesTapGesture: () => { const again = tapped; tapped = true; return again; } });
     v.handleScreenTap(x, 400);
     v.handleScreenTap(x, 400);
-    expect(v.setOverlaysHidden).toHaveBeenLastCalledWith(false);
+    expect(v.setOverlaysHidden).not.toHaveBeenCalled();
     expect(v.jumpBy).toHaveBeenCalledWith(side);
     expect(v.showTapReactionAnimation).not.toHaveBeenCalled();
   });
