@@ -265,11 +265,11 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
         <View style={s.actions}>
           {PEER_METHODS.map(([name, path]) => (
             <View key={path} style={{ flexBasis: '46%', flexGrow: 1 }}>
-              <KitButton variant="quiet" label={name + ' ↗'} onPress={() => openPeer(path)} />
+              <KitButton variant="quiet" label={name + ' ↗\uFE0E'} onPress={() => openPeer(path)} />
             </View>
           ))}
         </View>
-        <KitButton label={t('wallet.peer.more', { defaultValue: 'All payment methods' }) + ' ↗'} onPress={() => openPeer('')} />
+        <KitButton label={t('wallet.peer.more', { defaultValue: 'All payment methods' }) + ' ↗\uFE0E'} onPress={() => openPeer('')} />
         <Text style={s.label}>{t('wallet.peer.balance', { defaultValue: 'Base USDC balance' })} · {peerUsdc?.balance ?? '—'}</Text>
         <KitButton variant="quiet" label={t('wallet.peer.refresh', { defaultValue: 'Refresh balance' })} onPress={() => { void wallet.refresh(); }} />
         {Number(peerUsdc?.balance) > 0 && <KitButton label={t('wallet.trade')} onPress={() => { setPeerOwner(null); setTrade(true); }} />}

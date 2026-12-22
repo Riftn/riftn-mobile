@@ -116,6 +116,8 @@ export function PageTabs<T extends string>({
       {...scrollProps}
       horizontal
       showsHorizontalScrollIndicator={false}
+      directionalLockEnabled
+      alwaysBounceVertical={false}
       style={inHeader ? { height, flexGrow: 0 } : undefined}
       contentContainerStyle={[styles.tabsRow, style as object, inHeader ? { paddingHorizontal: 0, paddingVertical: 0, paddingTop: 0, paddingBottom: 0 } : undefined, iconOnly ? { flexGrow: 1 } : undefined]}
       accessibilityRole="tablist"

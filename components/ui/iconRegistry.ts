@@ -64,7 +64,6 @@ import ChevronDownIcon from "lucide-react-native/dist/esm/icons/chevron-down";
 import ChevronLeftIcon from "lucide-react-native/dist/esm/icons/chevron-left";
 import ChevronRightIcon from "lucide-react-native/dist/esm/icons/chevron-right";
 import ChevronUpIcon from "lucide-react-native/dist/esm/icons/chevron-up";
-import ChevronsRightIcon from "lucide-react-native/dist/esm/icons/chevrons-right";
 import CircleIcon from "lucide-react-native/dist/esm/icons/circle";
 import CircleAlertIcon from "lucide-react-native/dist/esm/icons/circle-alert";
 import CircleCheckIcon from "lucide-react-native/dist/esm/icons/circle-check";
@@ -79,6 +78,7 @@ import ClipboardPasteIcon from "lucide-react-native/dist/esm/icons/clipboard-pas
 import ClockIcon from "lucide-react-native/dist/esm/icons/clock";
 import CloudIcon from "lucide-react-native/dist/esm/icons/cloud";
 import CloudUploadIcon from "lucide-react-native/dist/esm/icons/cloud-upload";
+import CodeXmlIcon from "lucide-react-native/dist/esm/icons/code-xml";
 import CoinsIcon from "lucide-react-native/dist/esm/icons/coins";
 import CompassIcon from "lucide-react-native/dist/esm/icons/compass";
 import ComponentIcon from "lucide-react-native/dist/esm/icons/component";
@@ -124,9 +124,7 @@ import FolderInputIcon from "lucide-react-native/dist/esm/icons/folder-input";
 import FolderPlusIcon from "lucide-react-native/dist/esm/icons/folder-plus";
 import ForwardIcon from "lucide-react-native/dist/esm/icons/forward";
 import FuelIcon from "lucide-react-native/dist/esm/icons/fuel";
-import FullscreenIcon from "lucide-react-native/dist/esm/icons/fullscreen";
 import FunnelIcon from "lucide-react-native/dist/esm/icons/funnel";
-import GalleryVerticalEndIcon from "lucide-react-native/dist/esm/icons/gallery-vertical-end";
 import Gamepad2Icon from "lucide-react-native/dist/esm/icons/gamepad-2";
 import GaugeIcon from "lucide-react-native/dist/esm/icons/gauge";
 import GemIcon from "lucide-react-native/dist/esm/icons/gem";
@@ -208,7 +206,6 @@ import MonitorPlayIcon from "lucide-react-native/dist/esm/icons/monitor-play";
 import MonitorUpIcon from "lucide-react-native/dist/esm/icons/monitor-up";
 import MoonIcon from "lucide-react-native/dist/esm/icons/moon";
 import MoveIcon from "lucide-react-native/dist/esm/icons/move";
-import MoveRightIcon from "lucide-react-native/dist/esm/icons/move-right";
 import MoveVerticalIcon from "lucide-react-native/dist/esm/icons/move-vertical";
 import MusicIcon from "lucide-react-native/dist/esm/icons/music";
 import Music2Icon from "lucide-react-native/dist/esm/icons/music-2";
@@ -245,11 +242,13 @@ import RadioIcon from "lucide-react-native/dist/esm/icons/radio";
 import ReceiptIcon from "lucide-react-native/dist/esm/icons/receipt";
 import RectangleHorizontalIcon from "lucide-react-native/dist/esm/icons/rectangle-horizontal";
 import RectangleVerticalIcon from "lucide-react-native/dist/esm/icons/rectangle-vertical";
+import RedoIcon from "lucide-react-native/dist/esm/icons/redo";
 import Redo2Icon from "lucide-react-native/dist/esm/icons/redo-2";
 import RefreshCwIcon from "lucide-react-native/dist/esm/icons/refresh-cw";
 import RepeatIcon from "lucide-react-native/dist/esm/icons/repeat";
 import Repeat2Icon from "lucide-react-native/dist/esm/icons/repeat-2";
 import ReplyIcon from "lucide-react-native/dist/esm/icons/reply";
+import RewindIcon from "lucide-react-native/dist/esm/icons/rewind";
 import RocketIcon from "lucide-react-native/dist/esm/icons/rocket";
 import RotateCcwIcon from "lucide-react-native/dist/esm/icons/rotate-ccw";
 import RotateCwIcon from "lucide-react-native/dist/esm/icons/rotate-cw";
@@ -282,6 +281,7 @@ import SlashIcon from "lucide-react-native/dist/esm/icons/slash";
 import SlidersHorizontalIcon from "lucide-react-native/dist/esm/icons/sliders-horizontal";
 import SmartphoneIcon from "lucide-react-native/dist/esm/icons/smartphone";
 import SmileIcon from "lucide-react-native/dist/esm/icons/smile";
+import SmilePlusIcon from "lucide-react-native/dist/esm/icons/smile-plus";
 import SnowflakeIcon from "lucide-react-native/dist/esm/icons/snowflake";
 import SparklesIcon from "lucide-react-native/dist/esm/icons/sparkles";
 import SpellCheckIcon from "lucide-react-native/dist/esm/icons/spell-check";
@@ -305,6 +305,7 @@ import ThumbsDownIcon from "lucide-react-native/dist/esm/icons/thumbs-down";
 import ThumbsUpIcon from "lucide-react-native/dist/esm/icons/thumbs-up";
 import TicketIcon from "lucide-react-native/dist/esm/icons/ticket";
 import TimerIcon from "lucide-react-native/dist/esm/icons/timer";
+import TrashIcon from "lucide-react-native/dist/esm/icons/trash";
 import Trash2Icon from "lucide-react-native/dist/esm/icons/trash-2";
 import TrendingDownIcon from "lucide-react-native/dist/esm/icons/trending-down";
 import TrendingUpIcon from "lucide-react-native/dist/esm/icons/trending-up";
@@ -409,7 +410,6 @@ export const iconRegistry = {
   ChevronLeft: ChevronLeftIcon,
   ChevronRight: ChevronRightIcon,
   ChevronUp: ChevronUpIcon,
-  ChevronsRight: ChevronsRightIcon,
   Circle: CircleIcon,
   CircleAlert: CircleAlertIcon,
   CircleCheck: CircleCheckIcon,
@@ -424,6 +424,7 @@ export const iconRegistry = {
   Clock: ClockIcon,
   Cloud: CloudIcon,
   CloudUpload: CloudUploadIcon,
+  CodeXml: CodeXmlIcon,
   Coins: CoinsIcon,
   Compass: CompassIcon,
   Component: ComponentIcon,
@@ -469,9 +470,7 @@ export const iconRegistry = {
   FolderPlus: FolderPlusIcon,
   Forward: ForwardIcon,
   Fuel: FuelIcon,
-  Fullscreen: FullscreenIcon,
   Funnel: FunnelIcon,
-  GalleryVerticalEnd: GalleryVerticalEndIcon,
   Gamepad2: Gamepad2Icon,
   Gauge: GaugeIcon,
   Gem: GemIcon,
@@ -553,7 +552,6 @@ export const iconRegistry = {
   MonitorUp: MonitorUpIcon,
   Moon: MoonIcon,
   Move: MoveIcon,
-  MoveRight: MoveRightIcon,
   MoveVertical: MoveVerticalIcon,
   Music: MusicIcon,
   Music2: Music2Icon,
@@ -590,11 +588,13 @@ export const iconRegistry = {
   Receipt: ReceiptIcon,
   RectangleHorizontal: RectangleHorizontalIcon,
   RectangleVertical: RectangleVerticalIcon,
+  Redo: RedoIcon,
   Redo2: Redo2Icon,
   RefreshCw: RefreshCwIcon,
   Repeat: RepeatIcon,
   Repeat2: Repeat2Icon,
   Reply: ReplyIcon,
+  Rewind: RewindIcon,
   Rocket: RocketIcon,
   RotateCcw: RotateCcwIcon,
   RotateCw: RotateCwIcon,
@@ -627,6 +627,7 @@ export const iconRegistry = {
   SlidersHorizontal: SlidersHorizontalIcon,
   Smartphone: SmartphoneIcon,
   Smile: SmileIcon,
+  SmilePlus: SmilePlusIcon,
   Snowflake: SnowflakeIcon,
   Sparkles: SparklesIcon,
   SpellCheck: SpellCheckIcon,
@@ -650,6 +651,7 @@ export const iconRegistry = {
   ThumbsUp: ThumbsUpIcon,
   Ticket: TicketIcon,
   Timer: TimerIcon,
+  Trash: TrashIcon,
   Trash2: Trash2Icon,
   TrendingDown: TrendingDownIcon,
   TrendingUp: TrendingUpIcon,
