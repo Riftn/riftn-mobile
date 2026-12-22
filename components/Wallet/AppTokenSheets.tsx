@@ -264,7 +264,9 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
     refund: t("appTokens.kindRefund"),
     deposit: t("appTokens.kindDeposit"),
     adjust: t("appTokens.kindAdjust"),
-    reward: t("appTokens.kindReward", "Storage node reward"),
+    reward: entry.purpose === "depin_reward"
+      ? t("appTokens.kindReward", "Storage node reward")
+      : t("appTokens.kindEarned", "Earned on Riftn"),
     stake: t("appTokens.kindStaked", "Staked"),
     unstake: t("appTokens.kindUnstaked", "Unstaked"),
   }[entry.kind];

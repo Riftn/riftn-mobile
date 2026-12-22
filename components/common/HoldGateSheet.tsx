@@ -4,22 +4,25 @@ import { ppvTokenLabel } from '../../libs/token-label';
  * balances on "Verify & Unlock". Port of web's locked drawer +
  * VerifyUnlockButton.
  *
- * The app decides the gate locally from the signed-in user's balanceData
- * (libs/validators.util), so verifying means refreshing that data and
- * reading the gate again. Falling short offers the DHB top-up.
+ * The app decides the gate locally from the signed-in user's Tokens and
+ * balanceData (libs/validators.util), so verifying means refreshing both and
+ * reading the gate again. Falling short offers to buy Tokens.
  */
 import { openWebPurchase } from "./WebPurchaseLink";
-import { DIGITAL_PURCHASES_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
+import { TOKEN_SPENDING_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
 import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
+import BuyDhbSheet from "../Dpay/BuyDhbSheet";
 import { useThemeRootStyle } from "../../context/ThemeContext";
 import { useAuthActions, useAuthState, useUser } from "../../context/AuthContext";
-import { useStreamAccessInfo } from "../../libs/validators.util";
+import { heldAppTokens, useStreamAccessInfo } from "../../libs/validators.util";
 import { isDhbHoldingsGate, ownedDhbHoldings } from "../../libs/holdings-gate";
+import { APP_TOKENS_QUERY_KEY, useAppTokens } from "../../hooks/useAppTokens";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import { toastSuccess } from "../../libs/toast";
 import { ScreenNames } from "../../navigation/ScreenNames";
@@ -42,6 +45,7 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
   const { isSignedIn } = useAuthState();
   const { requireAuth, refreshUser } = useAuthActions();
   const access = useStreamAccessInfo(post);
+  const queryClient = useQueryClient();
   const locked = !!access?.streamStatus?.isLockedWithLockContent;
 
   const info = post?.streamInfo || {};
@@ -53,12 +57,14 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
     Array.isArray(info.lockContentChainIds) ? info.lockContentChainIds : [info.lockContentChainIds ?? 8453],
   );
 
+  const { data: appTokens } = useAppTokens(visible && isDhb);
   const displaySymbol = isDhb ? ppvTokenLabel(symbol) : symbol;
   // Holders of one NFT: verify reads that NFT's balance on its own chain.
   const nftId = nftGateIdOf(info);
   const [nftShort, setNftShort] = useState(false);
   const [checking, setChecking] = useState(false);
   const [checked, setChecked] = useState(false);
+  const [buyOpen, setBuyOpen] = useState(false);
   const closedRef = useRef(false);
 
   useEffect(() => {
@@ -66,6 +72,7 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
       setChecking(false);
       setChecked(false);
       setNftShort(false);
+      setBuyOpen(false);
       closedRef.current = false;
     }
   }, [visible]);
@@ -107,15 +114,14 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
       });
       return;
     }
-    Promise.resolve(refreshUser())
-      .catch(() => {})
+    Promise.allSettled([refreshUser(), queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] })])
       .finally(() => {
         setChecking(false);
         setChecked(true);
       });
   };
 
-  const held = isDhb ? ownedDhbHoldings(user?.balanceData ?? []) : null;
+  const held = isDhb ? ownedDhbHoldings(user?.balanceData ?? []) + heldAppTokens(appTokens) : null;
   const short = checked && !checking && locked;
 
   return (
@@ -190,21 +196,24 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
                   })
                 : t("postGate.holdShortUnknown", { needed: formatCompactNumber(needed), symbol: displaySymbol })}
             </Text>
-            {isDhb && showPurchaseOffer && (
+            {isDhb && (TOKEN_SPENDING_ENABLED || showPurchaseOffer) && (
               <Pressable
                 onPress={() => {
+                  if (TOKEN_SPENDING_ENABLED) { setBuyOpen(true); return; }
                   onClose();
-                  if (!DIGITAL_PURCHASES_ENABLED) { openWebPurchase("/app/buy"); return; }
-                  navigation.navigate(ScreenNames.Dpay, { initialTab: "buy" });
+                  openWebPurchase("/app/buy");
                 }}
-                style={{ alignSelf: "center", paddingHorizontal: 18, paddingVertical: 9, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.1)" }}
+                style={{ alignSelf: "center", paddingHorizontal: 18, minHeight: 44, justifyContent: "center", borderRadius: 12, backgroundColor: "rgba(255,255,255,0.1)" }}
               >
-                <Text className="text-white text-xs font-semibold">{t("dpay.topUp")}</Text>
+                <Text className="text-white text-xs font-semibold">{t("badgeShowcase.buyTokens")}</Text>
               </Pressable>
             )}
           </>
         )}
       </View>
+      {isDhb && TOKEN_SPENDING_ENABLED && (
+        <BuyDhbSheet visible={visible && buyOpen} onClose={() => setBuyOpen(false)} onDelivered={verify} />
+      )}
     </GlassModal>
   );
 }

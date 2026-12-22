@@ -20090,6 +20090,7 @@
     "kindDeposit": "Dépôt",
     "kindAdjust": "Ajustement par Riftn",
     "kindReward": "Récompense de nœud de stockage",
+    "kindEarned": "Gagné sur Riftn",
     "sendTitle": "Envoyer des jetons",
     "to": "À",
     "toPlaceholder": "@nom ou adresse 0x",

@@ -6,9 +6,12 @@ jest.mock('../../context/AuthContext', () => ({
   useProvider: jest.fn(() => ({ chainId: undefined })),
 }));
 
+jest.mock('../../hooks/useAppTokens', () => ({ useAppTokens: jest.fn(() => ({ data: undefined })) }));
+
 import {
   maxStacked,
   computeStreamAccessInfo,
+  heldAppTokens,
   isOwner,
   getTotalBountyAmount,
   isValidDataForMinting,
@@ -33,6 +36,25 @@ describe('libs/validators.util', () => {
       lockContentContractAddress: '0xD20ab1015f6a2De4a6FdDEbAB270113F689c2F7c', lockContentChainIds: [8453],
     } }, { balanceData: [{ chainId: 56, tokenAddress: '0x680D3113caf77B61b510f332D5Ef4cf5b41A761D', walletBalance: 0, staked: 50000000 }] }, 8453);
     expect(result.streamStatus?.isLockedWithLockContent).toBe(false);
+  });
+
+  it('counts in-app Tokens towards a gate, and only for a Tokens gate', () => {
+    const gate = (extra: object) => ({ streamInfo: { isLockContent: true, lockContentAmount: 1000, ...extra } });
+    const locked = (post: object, appTokens: number, balanceData: any[] = []) =>
+      computeStreamAccessInfo(post, { balanceData, appTokens }, 8453).streamStatus?.isLockedWithLockContent;
+    expect(locked(gate({ lockContentTokenSymbol: 'DHB' }), 1005)).toBe(false);
+    expect(locked(gate({ lockContentTokenSymbol: 'RIFT' }), 1005)).toBe(false);
+    expect(locked(gate({ lockContentTokenSymbol: 'DHB' }), 999)).toBe(true);
+    expect(locked(gate({ lockContentTokenSymbol: 'DHB' }), 600, [
+      { chainId: 56, tokenAddress: '0x680d3113caf77b61b510f332d5ef4cf5b41a761d', walletBalance: 0, staked: 400 },
+    ])).toBe(false);
+    expect(locked(gate({ lockContentTokenSymbol: 'USDC', lockContentChainIds: [8453] }), 5000)).toBe(true);
+  });
+
+  it('adds balance and staked Tokens', () => {
+    expect(heldAppTokens({ balance: '600.5', staked: '400' })).toBe(1000.5);
+    expect(heldAppTokens({ balance: '12' })).toBe(12);
+    expect(heldAppTokens(undefined)).toBe(0);
   });
 
   it('does not use DHB holdings for a different contract using the DHB label', () => {

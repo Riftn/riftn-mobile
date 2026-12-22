@@ -20336,6 +20336,7 @@
     "kindDeposit": "Storting",
     "kindAdjust": "Correctie door Riftn",
     "kindReward": "Beloning voor opslagnode",
+    "kindEarned": "Verdiend op Riftn",
     "sendTitle": "tokens versturen",
     "to": "Aan",
     "toPlaceholder": "@gebruikersnaam of 0x-adres",

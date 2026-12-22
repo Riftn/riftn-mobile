@@ -3,7 +3,8 @@
 // Server-first approach (YouTube / Netflix pattern):
 // - `isOwner` from API → owner always bypasses all locks
 // - `isUnlocked` from API → source of truth for PPV unlock status
-// - Lock-content uses cross-chain aggregated balance (wallet + staked) locally
+// - Lock-content uses the in-app Tokens (balance + staked) plus the cross-chain
+//   aggregated balance (wallet + staked) locally, the same sum the server checks
 // - After on-the-spot PPV payment, caller re-fetches and the hook auto-recomputes
 
 import { isNftGateUnlocked, nftGateIdOf, useNftGateVersion } from "./nft-gate";
@@ -20,6 +21,7 @@ import type { User } from "../context/AuthContext";
 import { streamInfoKeys } from "../config/constants";
 import { isHoldGated, isSubscriberGated } from "./content-gate";
 import { isDhbHoldingsGate, ownedDhbHoldings } from "./holdings-gate";
+import { useAppTokens } from "../hooks/useAppTokens";
 import { translateCopy as _translateCopy } from "../i18n/copy";
 
 export interface UserBalanceEntry {
@@ -34,6 +36,8 @@ export interface UserInfoLite {
   address?: string;
   username?: string;
   balanceData?: UserBalanceEntry[];
+  /** In-app Tokens held, balance plus staked. */
+  appTokens?: number;
   unlocked?: any; // list of unlocked tokenIds (for PPV)
 }
 
@@ -112,6 +116,21 @@ export const maxStacked = (balanceData: any): number => {
   );
 };
 
+/** Whether opening the post depends on how many Tokens the viewer holds. */
+const isTokenHoldGate = (post: NFTMetadataLike | null | undefined): boolean => {
+  const info = post?.streamInfo;
+  return !!info && post?.isOwner !== true && isHoldGated(info.isLockContent, info.lockContentAmount) &&
+    !nftGateIdOf(info) && isDhbHoldingsGate(
+      info.lockContentTokenSymbol || DEFAULT_TOKEN_SYMBOL,
+      info.lockContentContractAddress,
+      toArray(info.lockContentChainIds ?? DEFAULT_CHAIN_ID),
+    );
+};
+
+/** In-app Tokens held, balance plus staked. */
+export const heldAppTokens = (account: { balance: string; staked?: string } | undefined): number =>
+  account ? (Number(account.balance) || 0) + (Number(account.staked) || 0) : 0;
+
 const toArray = <T>(v: T | T[] | undefined): T[] =>
   Array.isArray(v) ? v : v === undefined ? [] : [v];
 
@@ -160,7 +179,7 @@ export const computeStreamAccessInfo = (
         userInfo?.walletAddress || userInfo?.address,
         nftMetadata.tokenId,
       );
-    } else if (!userInfo?.balanceData?.length) {
+    } else if (!userInfo?.balanceData?.length && !userInfo?.appTokens) {
       // Not signed in / no balance data → locked
       streamStatus.isLockedWithLockContent = true;
     } else {
@@ -170,8 +189,8 @@ export const computeStreamAccessInfo = (
       const isDhb = isDhbHoldingsGate(targetSymbol, info.lockContentContractAddress, gateChains);
 
       // Aggregate wallet + staked across ALL chains for the target token
-      let totalBalance = isDhb ? ownedDhbHoldings(userInfo.balanceData) : 0;
-      userInfo.balanceData.forEach((entry) => {
+      let totalBalance = isDhb ? ownedDhbHoldings(userInfo.balanceData) + (userInfo.appTokens || 0) : 0;
+      userInfo.balanceData?.forEach((entry) => {
         if (isDhb || !gateChains.includes(entry.chainId)) return;
         const tokenItem = supportedTokensForLockContent.find(
           (t) =>
@@ -244,6 +263,9 @@ export const useStreamAccessInfo = (
   const user = useUser();
   const { chainId } = useProvider();
   const nftGateVersion = useNftGateVersion();
+  // Asked for only when the post in hand is locked on Tokens held; every card shares one answer.
+  const { data: appTokenAccount } = useAppTokens(isTokenHoldGate(nftMetadata));
+  const appTokens = heldAppTokens(appTokenAccount);
   return useMemo(() => {
     // Prefer server-provided balanceData (per-chain wallet + staked).
     // Fall back to local tokenBalances if server data is missing.
@@ -269,12 +291,13 @@ export const useStreamAccessInfo = (
           username: (user as any)?.username,
           unlocked: (user as any)?.unlocked,
           balanceData,
+          appTokens,
         }
       : null;
     const activeChainId = chainId || DEFAULT_CHAIN_ID;
     return computeStreamAccessInfo(nftMetadata, userInfo, activeChainId);
   // nftGateVersion: a Verify & Unlock on an NFT lock re-reads the gate.
-  }, [nftMetadata, user, chainId, nftGateVersion]);
+  }, [nftMetadata, user, chainId, nftGateVersion, appTokens]);
 };
 
 // Backwards compatible export name (components now treat it as a hook)

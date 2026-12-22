@@ -44,8 +44,7 @@ import { superpowerErrorText } from "../../libs/superpower-error-text";
 import SuperPowerIcon from "./SuperPowerIcon";
 import { appLocale, formatShortAgo } from "../../libs/date.util";
 import BuyDhbSheet from "../Dpay/BuyDhbSheet";
-import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED } from "../../config/storefront";
-import BuyTokensSheet from "../Wallet/BuyTokensSheet";
+import { TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import { localizeSuperPower } from "../../i18n/superpower-copy";
 
 export interface BoostSheetProps {
@@ -402,8 +401,7 @@ export default function BoostSheet({
         )}
       </View>
     </GlassModal>
-    {DIGITAL_PURCHASES_ENABLED && <BuyDhbSheet visible={visible && buyOpen} onClose={() => setBuyOpen(false)} />}
-    {!DIGITAL_PURCHASES_ENABLED && TOKEN_SPENDING_ENABLED && <BuyTokensSheet open={visible && buyOpen} onClose={() => setBuyOpen(false)} />}
+    {TOKEN_SPENDING_ENABLED && <BuyDhbSheet visible={visible && buyOpen} onClose={() => setBuyOpen(false)} />}
     </>
   );
 }

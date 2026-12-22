@@ -20116,6 +20116,7 @@
     "kindDeposit": "إيداع",
     "kindAdjust": "تعديل من Riftn",
     "kindReward": "مكافأة عقدة التخزين",
+    "kindEarned": "أرباح على Riftn",
     "sendTitle": "إرسال Tokens",
     "to": "إلى",
     "toPlaceholder": "@اسم المستخدم أو عنوان 0x",

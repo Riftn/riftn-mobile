@@ -20277,6 +20277,7 @@
     "kindDeposit": "Deposit",
     "kindAdjust": "Adjustment by Riftn",
     "kindReward": "Storage node reward",
+    "kindEarned": "Earned on Riftn",
     "sendTitle": "Send tokens",
     "to": "To",
     "toPlaceholder": "@username or 0x address",

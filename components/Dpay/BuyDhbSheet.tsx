@@ -7,6 +7,13 @@ import DpayTopUpForm from "./DpayTopUpForm";
 import NearIntentBuy from "./NearIntentBuy";
 import TokenLaunchNotify from "../TokenLaunch/TokenLaunchNotify";
 import { DHB_SALES_PAUSED } from "../../libs/dhb-sales";
+import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
+import { useThemeRootStyle } from "../../context/ThemeContext";
+import { useAppTokensEnabled } from "../../hooks/useAppTokens";
+import BuyTokensSheet from "../Wallet/BuyTokensSheet";
+import PeerEstimate from "./PeerEstimate";
+
+/** Buy Tokens without leaving the screen: the same choices as the wallet's Buy tab, Apple's packs in the App Store build. */
 
 export default function BuyDhbSheet({ visible, onClose, onDelivered, initialMethod = "card" }: {
   visible: boolean;
@@ -18,11 +25,21 @@ export default function BuyDhbSheet({ visible, onClose, onDelivered, initialMeth
   const [method, setMethod] = useState<"card" | "crypto">(initialMethod);
   const { t } = useTranslation();
   const delivered = () => { onDelivered?.(); onClose(); };
+  const appTokens = useAppTokensEnabled();
+  const rootStyle = useThemeRootStyle();
+  if (DHB_SALES_PAUSED && appTokens && !DIGITAL_PURCHASES_ENABLED) {
+    return <BuyTokensSheet open={visible} onClose={onClose} onCredited={delivered} />;
+  }
   if (DHB_SALES_PAUSED) {
     return (
       <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="90%" scrollable>
-        <View className="pb-6">
-          <TokenLaunchNotify />
+        <View className="pb-6" style={rootStyle}>
+          {appTokens ? (
+            <>
+              <Text className="px-4 pb-4 pt-2 text-xl font-bold text-white">{t("badgeShowcase.buyTokens")}</Text>
+              {visible && <PeerEstimate appTokens onCredited={delivered} />}
+            </>
+          ) : <TokenLaunchNotify />}
         </View>
       </GlassModal>
     );

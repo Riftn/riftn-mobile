@@ -20950,6 +20950,7 @@
     "kindDeposit": "Yatırma",
     "kindAdjust": "Riftn düzeltmesi",
     "kindReward": "Depolama düğümü ödülü",
+    "kindEarned": "Riftn'de kazanıldı",
     "sendTitle": "token gönder",
     "to": "Alıcı",
     "toPlaceholder": "@kullanıcıadı veya 0x adresi",

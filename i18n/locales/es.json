@@ -20086,6 +20086,7 @@
     "kindDeposit": "Depósito",
     "kindAdjust": "Ajuste de Riftn",
     "kindReward": "Recompensa de nodo de almacenamiento",
+    "kindEarned": "Ganado en Riftn",
     "sendTitle": "Enviar tokens",
     "to": "Para",
     "toPlaceholder": "@usuario o dirección 0x",

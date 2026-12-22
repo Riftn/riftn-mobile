@@ -20,7 +20,7 @@ const packs = [1000, 5000, 10000, 25000, 50000, 100000];
 const gold = '#f4d49c';
 const tokenCoin = require('../../assets/web-icons/dehub-coin.png');
 
-export default function PeerEstimate({ appTokens }: { appTokens: boolean }) {
+export default function PeerEstimate({ appTokens, onCredited }: { appTokens: boolean; onCredited?: () => void }) {
   const { t, i18n } = useTranslation();
   const [tokens, setTokens] = useState(5000);
   const [crypto, setCrypto] = useState(false);
@@ -30,7 +30,7 @@ export default function PeerEstimate({ appTokens }: { appTokens: boolean }) {
   const selected = chosen?.pay && state === 'ready' ? chosen : undefined;
   const price = (amount: number) => formatPay(amount, currency, i18n.language);
   const { data: balance } = useAppTokens(appTokens);
-  const store = useTokenStorePurchase(appTokens && TOKEN_STORE_AVAILABLE);
+  const store = useTokenStorePurchase(appTokens && TOKEN_STORE_AVAILABLE, onCredited);
   const product = store.forSale.find(pack => Number(pack.tokens) === tokens);
   const storeName = TOKEN_STORE === 'apple' ? 'App Store' : 'Google Play';
   const showPacks = !crypto && rates.search === null;
@@ -69,7 +69,7 @@ export default function PeerEstimate({ appTokens }: { appTokens: boolean }) {
               flexDirection: 'row', gap: 6,
               backgroundColor: pressed || tokens === amount ? '#f4d49c12' : 'transparent', borderWidth: 1,
               borderColor: tokens === amount ? gold : '#ffffff29' })}>
-            <Text style={{ fontSize: 17, fontWeight: '600', color: tokens === amount ? gold : '#fff' }}>{amount.toLocaleString()}</Text>
+            <Text style={{ fontSize: 17, fontWeight: '600', color: '#fff' }}>{amount.toLocaleString()}</Text>
             <Image source={tokenCoin} accessibilityIgnoresInvertColors style={{ width: 18, height: 18, flexShrink: 0 }} />
           </Pressable>
         </View>)}

@@ -74,7 +74,7 @@ export function BadgePreview({ owned, pack }: { owned: number; pack: number }) {
   );
 }
 
-export function useTokenStorePurchase(open: boolean) {
+export function useTokenStorePurchase(open: boolean, onCredited?: () => void) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const catalogue = useQuery({
@@ -111,6 +111,7 @@ export function useTokenStorePurchase(open: boolean) {
         if (result.status === "credited") {
           void queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
           toastSuccess(t("tokenStore.added", { defaultValue: "{{amount}} Tokens added", amount: formatCount(result.tokens) }));
+          onCredited?.();
         } else if (result.status === "pending") {
           setMessage(t("tokenStore.pending", { defaultValue: "Waiting for the payment to go through. Your Tokens arrive as soon as it does." }));
         } else if (result.status === "held") {
@@ -136,10 +137,10 @@ export function useTokenStorePurchase(open: boolean) {
  * pack at the store's own local price; the balance updates once the server has
  * checked the store's receipt.
  */
-export default function BuyTokensSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+export default function BuyTokensSheet({ open, onClose, onCredited }: { open: boolean; onClose: () => void; onCredited?: () => void }) {
   const { t } = useTranslation();
   const balance = useAppTokens(open);
-  const { catalogue, forSale, prices, loading, busy, message, buy } = useTokenStorePurchase(open);
+  const { catalogue, forSale, prices, loading, busy, message, buy } = useTokenStorePurchase(open, onCredited);
   const [picked, setPicked] = useState<string | null>(null);
   const selected = forSale.find(pack => pack.productId === picked) ?? forSale.find(pack => Number(pack.tokens) === 5000) ?? forSale[0];
   return (
