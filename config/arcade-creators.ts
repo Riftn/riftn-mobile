@@ -4,6 +4,7 @@ export type ArcadeCreator = 'riftn' | { username: string };
 export const RIFTN_LOGO = 'https://riftn.com/icon-192.png';
 
 export const COCHRANIZ3R = { username: 'c0chraniz3r' } as const;
+export const ARNOUD = { username: 'arnoud' } as const;
 
 type GameAttribution = {
   creator?: ArcadeCreator;
