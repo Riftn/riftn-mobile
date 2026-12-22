@@ -369,9 +369,10 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   const hasAvatar = !!localAvatarUri || avatarFullUrl !== "default-avatar";
   const hasCover = !!localCoverUri || coverFullUrl !== "default-banner";
 
+  // A ring round the photo touches it, so the photo drops its own edge.
+  const ringed = colourful || live || !!lobby.open || !!moment;
   const avatar = (
           <Animated.View ref={imageMenu.avatarRef as any} collapsable={false} style={avatarPop}>
-            <ProfilePullRing size={PROFILE_AVATAR_SIZE} radius={faceRadius} color={colors.accent} />
             <View ref={ownAvatarRef} collapsable={false} style={ownAvatarHidden ? { opacity: 0 } : undefined}>
             {colourful && <ColourfulAvatarRing size={PROFILE_AVATAR_SIZE} radius={faceRadius} />}
             <Avatar
@@ -379,9 +380,9 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
               name={displayName}
               size={PROFILE_AVATAR_SIZE}
               radius={faceRadius}
-              style={immersive ? { borderWidth: 4, borderColor: colors.background, backgroundColor: colors.background } : { borderWidth: 1.5, borderColor: colourful ? "#15123a" : "#18181b", backgroundColor: "#18181b" }}
+              style={ringed ? { borderWidth: 0, backgroundColor: "#18181b" } : immersive ? { borderWidth: 4, borderColor: colors.background, backgroundColor: colors.background } : { borderWidth: 1.5, borderColor: "#18181b", backgroundColor: "#18181b" }}
               live={live}
-              liveOrbit
+              liveOrbit="flush"
               onLongPress={() => imageMenu.open("avatar")}
               onPress={lobby.open ?? (() =>
                 moment
@@ -395,6 +396,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             {lobby.open && <LobbyOrbit size={PROFILE_AVATAR_SIZE} radius={faceRadius} />}
             <MomentAvatarOutline peek={live ? null : moment} radius={faceRadius} orbit={{ size: PROFILE_AVATAR_SIZE }} />
             </View>
+            <ProfilePullRing size={PROFILE_AVATAR_SIZE} radius={faceRadius} color={colors.accent} />
             <TouchableOpacity
               onPress={startChangeAvatar}
               className="absolute right-0 bottom-0 dark-surface bg-black/60 rounded-lg p-1.5 border border-white/20"

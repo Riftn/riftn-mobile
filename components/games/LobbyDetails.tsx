@@ -4,7 +4,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { useGameLobbies, type GameLobby } from "../../hooks/useGameLobbies";
-import { LiveAvatarOrbit } from "../common/LiveAvatarOrbit";
+import { FLUSH_ORBIT, LiveAvatarOrbit } from "../common/LiveAvatarOrbit";
 
 const mint = "#16bd87";
 const palette = {
@@ -13,7 +13,7 @@ const palette = {
 };
 
 export function LobbyOrbit({ size, radius }: { size: number; radius: number }) {
-  return <LiveAvatarOrbit size={size} radius={radius} palette={palette} />;
+  return <LiveAvatarOrbit size={size} radius={radius} palette={palette} {...FLUSH_ORBIT} />;
 }
 
 function LobbyDialog({ room, close, join }: { room: GameLobby; close: () => void; join: (code: string) => void }) {

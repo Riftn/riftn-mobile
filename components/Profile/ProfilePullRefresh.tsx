@@ -159,7 +159,8 @@ export function useProfileCoverHidden() {
 }
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
-const RING_GAP = 6;
+/** Covers the photo's own edge, so the ring touches the picture. */
+const RING_GAP = 1;
 
 /** Theme-colour ring round the profile photo: fills with the pull, runs while reloading, closes when done. */
 export function ProfilePullRing({ size, radius, color }: { size: number; radius: number; color: string }) {
@@ -170,7 +171,7 @@ export function ProfilePullRing({ size, radius, color }: { size: number; radius:
   const spin = useSharedValue(0);
   const fade = useSharedValue(1);
   const box = size + RING_GAP * 2;
-  const r = radius + RING_GAP;
+  const r = radius + RING_GAP - 1.5;
   const length = 4 * (box - 3 - 2 * r) + 2 * Math.PI * r;
   // Starts and stops its own loop on the UI thread; idle costs nothing.
   useAnimatedReaction(() => phase.value, (next, previous) => {
