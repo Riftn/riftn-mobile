@@ -178,14 +178,19 @@ export async function verifyEmailOtp(email: string, token: string): Promise<stri
  * `phone` must be E.164 — the function rejects anything else. PhoneLoginFlow
  * enforces the identical regex before we get here.
  */
-export async function sendPhoneOtp(phone: string, proof: { deviceId: string; turnstileToken: string }): Promise<void> {
+export async function sendPhoneOtp(
+  phone: string,
+  proof: { deviceId: string; turnstileToken: string },
+  /** `email`: to the address linked to that number, for when the text never came. */
+  channel?: 'email',
+): Promise<void> {
   beginAuthTrace('phone');
   log.trace?.('identity-start');
   // These functions answer 200 with { error } rather than a non-2xx, because
   // functions.invoke() only surfaces a body on 2xx. Same check as
   // fetchAgoraToken: the transport error first, then the payload error.
   const { data, error } = await supabase.functions.invoke("request-phone-otp", {
-    body: { phone: phone.trim(), ...proof },
+    body: { phone: phone.trim(), ...proof, ...(channel ? { channel } : {}) },
   });
   if (error) {
     log.warn("sendPhoneOtp:invoke:error", error.message);
@@ -401,27 +406,42 @@ export async function isTelegramLoginAvailable(): Promise<boolean> {
   }
 }
 
-export async function signInWithTelegram(): Promise<string> {
-  beginAuthTrace('telegram');
-  log.trace?.('identity-start');
+async function telegramPageUrl(): Promise<string> {
   const config = await fetchTelegramConfig();
   if (!config.enabled || !config.botId) {
     throw new Error(_translateCopy("copy.433f0fdee240", { defaultValue: "Telegram login is not available right now." }));
   }
 
   const returnTo = `${TELEGRAM_WEB_ORIGIN}/auth/telegram?app=1`;
-  const authUrl =
+  return (
     "https://oauth.telegram.org/auth" +
     `?bot_id=${encodeURIComponent(config.botId)}` +
     `&origin=${encodeURIComponent(TELEGRAM_WEB_ORIGIN)}` +
     `&return_to=${encodeURIComponent(returnTo)}` +
-    "&embed=0&request_access=write";
+    "&embed=0&request_access=write"
+  );
+}
 
-  const result = await openSignInPage(authUrl, TELEGRAM_REDIRECT_URI, "telegram");
+export async function signInWithTelegram(): Promise<string> {
+  beginAuthTrace('telegram');
+  log.trace?.('identity-start');
+  const result = await openSignInPage(await telegramPageUrl(), TELEGRAM_REDIRECT_URI, "telegram");
   if (result.type !== "success" || !result.url) {
     throw new Error("Telegram sign-in was cancelled");
   }
   return sessionFromTelegramRedirect(result.url);
+}
+
+/**
+ * Telegram's signed answer, for adding Telegram to the account that is signed
+ * in. Null when the page was closed. Opened without marking a sign-in as
+ * started: if Android closes the app meanwhile, the answer must be dropped and
+ * not finished as a sign-in to whatever account that Telegram opens.
+ */
+export async function requestTelegramPayload(): Promise<string | null> {
+  const result = await openSignInPageOnce(await telegramPageUrl(), TELEGRAM_REDIRECT_URI, "telegram-link");
+  if (result.type !== "success" || !result.url) return null;
+  return new URLSearchParams(result.url.split("#")[1] || "").get("tgAuthResult");
 }
 
 async function sessionFromTelegramRedirect(url: string): Promise<string> {

@@ -17,7 +17,7 @@ import { ReactionStrip } from "./MessageReactions";
 import { saveMessageFile, saveMessageImage } from "../../libs/saveMessageMedia";
 import { saveToLibrary } from "../../libs/assistantMedia";
 import { copyMessageMedia } from "../../libs/copyMessageMedia";
-import { isPrivatePhoto } from "../../libs/dm-destruct";
+import { isPlayOnceNote, isPrivatePhoto } from "../../libs/dm-destruct";
 import { canTranslateDm, dmLineInReaderLanguage, getDmTranslation, toggleDmTranslation, translateOwnDm } from "../../libs/dm-translation-store";
 import { openTranslateTo } from "./TranslateToHost";
 import { stripBold } from "../../libs/bold-markup";
@@ -176,7 +176,7 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
    * out; the first is a blurred preview, the second opens on tap.
    */
   const downloadable = useMemo(() => {
-    if (!message || message.msgType !== "media" || message.lock || message.encMedia || (isMine && isPrivatePhoto(message))) return null;
+    if (!message || message.msgType !== "media" || message.lock || message.encMedia || (isMine && isPrivatePhoto(message)) || isPlayOnceNote(message)) return null;
     const entry = message.mediaUrls?.[0];
     if (!entry || entry.encrypted || !entry.url) return null;
     const url = resolveMediaUrl(entry.url);
@@ -328,7 +328,7 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
         },
       });
     }
-    if (onForward && !unsent && !isPrivatePhoto(message))
+    if (onForward && !unsent && !isPrivatePhoto(message) && !isPlayOnceNote(message))
       rows.push({ icon: "Forward", label: t("dm.forwardMessage"), onPress: handleForward });
     if (onSaveMessage && !unsent && !isPrivatePhoto(message) && !message.destruct && /^[a-f0-9]{24}$/i.test(String(message._id)))
       rows.push({ icon: "Bookmark", label: t("msgMenu.saveMessage", { defaultValue: "Save message" }), onPress: () => run(onSaveMessage) });

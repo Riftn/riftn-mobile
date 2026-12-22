@@ -22,6 +22,8 @@ import { TwoFactorSignIn, useScreenTwoFactorPrompt } from "../../components/auth
 import { ScreenWalletPicker } from "../../components/auth/WalletRuntimeHost";
 import SignInSavedProfiles from "../../components/auth/SignInSavedProfiles";
 import EmailCodeEntry from "../../components/auth/EmailCodeEntry";
+import PhoneBackups from "../../components/auth/PhoneBackups";
+import { loginMethodsEnabled } from "../../services/auth/loginMethods.service";
 import { UsernameRequiredForm } from "../../components/auth/UsernameRequiredForm";
 import LoginShortsStack from "../../components/auth/LoginShortsStack";
 import WalletSetupScreen, {
@@ -82,6 +84,10 @@ import { noteSignInPageClosed } from "../../libs/signInPage";
  */
 let lastEmailCode: { email: string; resendAt: number } | null = null;
 
+/** One text per minute and a half, and other ways in are offered after half a minute. */
+const PHONE_RESEND_MS = 90_000;
+const PHONE_LATE_MS = 30_000;
+
 const log = createLogger("SignInScreen");
 
 // Target chain for wallet sign-in (Base Mainnet)
@@ -139,6 +145,26 @@ function SignInFlow({ navigation, isFocused, onClose }: {
   const [addPhonePasskey, setAddPhonePasskey] = useState(false);
   const [canLinkPhone, setCanLinkPhone] = useState(false);
   const { check: checkPhone, widget: phoneWidget } = usePhoneCheck();
+  // Another way in when a text does not come: shown half a minute after it was
+  // sent, or at once when it could not be sent.
+  const [emailBackup, setEmailBackup] = useState(false);
+  const [failedPhone, setFailedPhone] = useState("");
+  const [phoneLate, setPhoneLate] = useState(false);
+  const [codeByEmail, setCodeByEmail] = useState(false);
+  useEffect(() => {
+    if (authStep !== "phone-code" && !failedPhone) return;
+    let active = true;
+    void loginMethodsEnabled().then((on) => { if (active) setEmailBackup(on); });
+    return () => { active = false; };
+  }, [authStep, failedPhone]);
+  useEffect(() => {
+    if (authStep !== "phone-code") return;
+    const wait = phoneResendAt - PHONE_RESEND_MS + PHONE_LATE_MS - Date.now();
+    setPhoneLate(wait <= 0);
+    if (wait <= 0) return;
+    const id = setTimeout(() => setPhoneLate(true), wait);
+    return () => clearTimeout(id);
+  }, [authStep, phoneResendAt]);
   useEffect(() => {
     if (authStep !== "phone-code") return;
     let active = true;
@@ -808,6 +834,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
       return;
     }
     setInlineError(null);
+    setFailedPhone("");
     setIsLocalLoading(true);
     setCurrentProvider("phone");
     try {
@@ -818,13 +845,15 @@ function SignInFlow({ navigation, isFocused, onClose }: {
         return;
       }
       await sendPhoneOtp(phone, proof);
-      setPhoneResendAt(Date.now() + 90000);
+      setPhoneResendAt(Date.now() + PHONE_RESEND_MS);
+      setCodeByEmail(false);
       setAddPhonePasskey(false);
       setCodeRevision((value) => value + 1);
       setPendingPhone(phone);
       setAuthStep("phone-code");
     } catch (e: any) {
       log.error("Phone OTP send error", e);
+      setFailedPhone(phone);
       setInlineError(serverAuthText(e?.message, t("auth.sendCodeFailedRetry")));
     } finally {
       if (isMountedRef.current) {
@@ -833,6 +862,36 @@ function SignInFlow({ navigation, isFocused, onClose }: {
       }
     }
   }, [t, checkPhone, pendingPhone, phoneResendAt]);
+
+  const handlePhoneByEmail = useCallback(async () => {
+    const phone = failedPhone || pendingPhone;
+    setInlineError(null);
+    setIsLocalLoading(true);
+    setCurrentProvider("phone-email");
+    try {
+      const proof = await checkPhone();
+      if (!isMountedRef.current) return;
+      if (!proof) {
+        setInlineError(t("loginModal.phoneCheckFailed", "Security check unavailable. Try again or use another sign-in method."));
+        return;
+      }
+      await sendPhoneOtp(phone, proof, "email");
+      setCodeByEmail(true);
+      setFailedPhone("");
+      setAddPhonePasskey(false);
+      setCodeRevision((value) => value + 1);
+      setPendingPhone(phone);
+      setAuthStep("phone-code");
+    } catch (e: any) {
+      log.error("Phone code by email error", e);
+      setInlineError(serverAuthText(e?.message, t("auth.sendCodeFailedRetry")));
+    } finally {
+      if (isMountedRef.current) {
+        setIsLocalLoading(false);
+        setCurrentProvider("");
+      }
+    }
+  }, [t, checkPhone, failedPhone, pendingPhone]);
 
   const handlePhoneCodeSubmit = useCallback(
     async (code: string) => {
@@ -943,6 +1002,14 @@ function SignInFlow({ navigation, isFocused, onClose }: {
               )}
               {authStep === "main" ? (
                 <>
+                {failedPhone && emailBackup ? (
+                  <PhoneBackups
+                    onEmail={() => void handlePhoneByEmail()}
+                    busy={isLocalLoading ? currentProvider : undefined}
+                    disabled={isLoading}
+                    style={{ marginBottom: 20 }}
+                  />
+                ) : null}
                 {/* Accounts still saved on this phone (logging out of one keeps
                     the others), same rows as the sign-in sheet. */}
                 {built ? <SignInSavedProfiles disabled={isLoading} /> : null}
@@ -977,6 +1044,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
                   onFieldExpand={scrollIntoView}
                 />
               ) : (
+                <>
                 <EmailCodeEntry
                   codeRevision={codeRevision}
                   email={pendingPhone}
@@ -984,10 +1052,21 @@ function SignInFlow({ navigation, isFocused, onClose }: {
                   onBack={() => { setInlineError(null); setAuthStep("main"); }}
                   onResend={handleResendPhoneCode}
                   resendAt={phoneResendAt}
-                  loading={isLocalLoading}
-                  disabled={authLoading}
+                  notice={codeByEmail && !inlineError ? t("loginModal.codeByEmailSent") : null}
+                  loading={isLocalLoading && !currentProvider}
+                  disabled={isLoading}
                   onFieldExpand={scrollIntoView}
                 />
+                {phoneLate || codeByEmail ? (
+                  <PhoneBackups
+                    onEmail={emailBackup && !codeByEmail ? () => void handlePhoneByEmail() : undefined}
+                    onTelegram={() => void handleTelegramLogin()}
+                    busy={isLocalLoading ? currentProvider : undefined}
+                    disabled={isLoading}
+                    style={{ marginTop: 16 }}
+                  />
+                ) : null}
+                </>
               )}
             </View>
             {built && <WalletSetupScreen

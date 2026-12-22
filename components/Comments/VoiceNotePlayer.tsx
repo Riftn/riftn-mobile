@@ -23,6 +23,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useIsFocused } from "@react-navigation/native";
+import { PlayOnceMark } from "../DM/PlayOnce";
+import { useOneListen } from "../../hooks/useOneListen";
 import Icon from "../ui/Icon";
 import { requestAudioFocus, releaseAudioFocus } from "../../libs/audioFocus";
 import { stopActivePreview } from "../../libs/previewRegistry";
@@ -94,13 +96,23 @@ interface VoiceNotePlayerProps {
   audioUrl: string;
   duration?: number;
   compact?: boolean;
+  /**
+   * A note that plays one time. "mine" only shows the mark; "theirs" also turns
+   * scrubbing off, and `onPlayed` runs when it ended or was left halfway.
+   */
+  once?: "mine" | "theirs";
+  onPlayed?: () => void;
 }
 
 const VoiceNotePlayerComponent: React.FC<VoiceNotePlayerProps> = ({
   audioUrl,
   duration: durationProp,
   compact = false,
+  once,
+  onPlayed,
 }) => {
+  const sealed = once === "theirs";
+  const listen = useOneListen(sealed, onPlayed);
   const { t: _copy } = _useCopy();
   const { theme, isLight } = useAppTheme();
   // The URL is known at mount, so the source is attached directly — the hook
@@ -141,6 +153,8 @@ const VoiceNotePlayerComponent: React.FC<VoiceNotePlayerProps> = ({
 
   const waveform = useMemo(() => generateWaveform(audioUrl, barCount), [audioUrl, barCount]);
 
+  useEffect(() => { if (isPlaying) listen.started(); }, [isPlaying, listen]);
+
   useEffect(() => {
     if (!isPlaying) { playingClock.value = 0; return; }
     let raf = 0;
@@ -178,10 +192,11 @@ const VoiceNotePlayerComponent: React.FC<VoiceNotePlayerProps> = ({
         progress.value = withTiming(0, { duration: 300 });
         setPositionMs(0);
         releaseAudioFocus(focusStopRef.current);
+        listen.finished();
       }
     });
     return () => sub.remove();
-  }, [player, durationMs, progress]);
+  }, [player, durationMs, progress, listen]);
 
   useEffect(() => {
     if (!isFocused && isPlaying) {
@@ -277,6 +292,7 @@ const VoiceNotePlayerComponent: React.FC<VoiceNotePlayerProps> = ({
   const seekGesture = useMemo(
     () =>
       Gesture.Pan()
+        .enabled(!sealed)
         .activateAfterLongPress(0)
         .minDistance(0)
         .onStart((e) => {
@@ -292,16 +308,16 @@ const VoiceNotePlayerComponent: React.FC<VoiceNotePlayerProps> = ({
           const ratio = waveformWidth.current > 0 ? e.x / waveformWidth.current : 0;
           runOnJS(onSeekEnd)(Math.max(0, Math.min(1, ratio)));
         }),
-    [onSeekStart, onSeekEnd, progress],
+    [onSeekStart, onSeekEnd, progress, sealed],
   );
 
   const tapGesture = useMemo(
     () =>
-      Gesture.Tap().onEnd((e) => {
+      Gesture.Tap().enabled(!sealed).onEnd((e) => {
         const ratio = waveformWidth.current > 0 ? e.x / waveformWidth.current : 0;
         runOnJS(seekTo)(Math.max(0, Math.min(1, ratio)));
       }),
-    [seekTo],
+    [seekTo, sealed],
   );
 
   const composedGesture = useMemo(
@@ -402,7 +418,7 @@ const VoiceNotePlayerComponent: React.FC<VoiceNotePlayerProps> = ({
       <Text style={{ fontSize: 11, color: muted, minWidth: 30, textAlign: 'right', fontVariant: ['tabular-nums'] }}>
         {timeLabel}
       </Text>
-      <TouchableOpacity
+      {once ? <PlayOnceMark size={22} color={ink} /> : <TouchableOpacity
         onPress={cycleRate}
         activeOpacity={0.7}
         accessibilityRole="button"
@@ -421,7 +437,7 @@ const VoiceNotePlayerComponent: React.FC<VoiceNotePlayerProps> = ({
         }}
       >
         <Text style={{ fontSize: 10, fontWeight: '700', color: rate !== 1 ? ink : muted, fontVariant: ['tabular-nums'] }}>{`${rate}x`}</Text>
-      </TouchableOpacity>
+      </TouchableOpacity>}
     </View>
   );
 };

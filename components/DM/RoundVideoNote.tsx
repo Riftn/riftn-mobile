@@ -5,6 +5,8 @@ import { useEvent } from "expo";
 import Svg, { Circle } from "react-native-svg";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
+import { PlayOnceMark, SealedVideoNote } from "./PlayOnce";
+import { useOneListen } from "../../hooks/useOneListen";
 import { shareAudioWhenSilent } from "../../libs/videoAudioMixing";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 
@@ -19,17 +21,43 @@ const fmt = (s: number) => {
  * A round video note in a chat. It loops silently; a tap plays it from the
  * start with sound, a little bigger, with a ring that fills as it plays. Tap
  * again to pause. At the end it goes back to the quiet loop.
+ *
+ * `once` marks a note that plays one time. For the person who got it, it stays
+ * covered until the tap, plays with sound, and is gone at the end or when they
+ * leave halfway (`onPlayed`).
  */
-export const RoundVideoNote: React.FC<{ uri: string; onLongPress?: () => void }> = memo(({ uri, onLongPress }) => {
+interface NoteProps {
+  uri: string;
+  onLongPress?: () => void;
+  once?: "mine" | "theirs";
+  onPlayed?: () => void;
+}
+
+export const RoundVideoNote: React.FC<NoteProps> = memo((props) => {
+  const [open, setOpen] = useState(props.once !== "theirs");
+  if (!open) return <SealedVideoNote onPress={() => setOpen(true)} onLongPress={props.onLongPress} />;
+  return <NotePlayer {...props} />;
+});
+
+/** The note itself, playing. A play-once one starts with sound straight away. */
+export const NotePlayer: React.FC<NoteProps> = ({ uri, onLongPress, once, onPlayed }) => {
+  const sealed = once === "theirs";
+  const listen = useOneListen(sealed, onPlayed);
   const { t } = useTranslation();
   const player = useVideoPlayer(uri, (p) => {
     shareAudioWhenSilent(p);
-    p.muted = true;
-    p.loop = true;
+    p.muted = !sealed;
+    p.loop = !sealed;
     p.timeUpdateEventInterval = 0.2;
     p.play();
   });
-  const [active, setActive] = useState(false);
+  const [active, setActive] = useState(sealed);
+  // Opened by a tap: start now, with sound.
+  useEffect(() => {
+    if (!sealed) return;
+    listen.started();
+    try { player.play(); } catch {}
+  }, [listen, player, sealed]);
   const [progress, setProgress] = useState(0);
   const { status } = useEvent(player, "statusChange", { status: player.status });
   const size = useRef(new Animated.Value(SMALL)).current;
@@ -49,12 +77,13 @@ export const RoundVideoNote: React.FC<{ uri: string; onLongPress?: () => void }>
       if (d > 0) setProgress(Math.min(1, e.currentTime / d));
     });
     const end = player.addListener("playToEnd", () => {
+      if (sealed) { listen.finished(); return; }
       setActive(false);
       setProgress(0);
       try { player.muted = true; player.loop = true; player.currentTime = 0; player.play(); } catch {}
     });
     return () => { time.remove(); end.remove(); };
-  }, [player]);
+  }, [player, sealed, listen]);
 
   const onPress = () => {
     try {
@@ -106,13 +135,14 @@ export const RoundVideoNote: React.FC<{ uri: string; onLongPress?: () => void }>
             <View style={styles.time} pointerEvents="none">
               <Text style={styles.timeText}>{fmt(left)}</Text>
               {!active ? <Icon name="VolumeX" size={11} color="#FFFFFF" /> : null}
+              {once ? <PlayOnceMark size={14} /> : null}
             </View>
           ) : null}
         </Animated.View>
       </Pressable>
     </KeepDarkScope>
   );
-});
+};
 
 const styles = StyleSheet.create({
   circle: {

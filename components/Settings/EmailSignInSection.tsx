@@ -39,7 +39,8 @@ function maskLocal(email: string): string {
   return `${email.slice(0, Math.min(2, at))}***${email.slice(at)}`;
 }
 
-export function EmailSignInSection() {
+/** `bare`: only the rows, for the list that has phone and Telegram around them. */
+export function EmailSignInSection({ bare = false }: { bare?: boolean }) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const rtl = useRtlRows();
@@ -159,8 +160,8 @@ export function EmailSignInSection() {
 
   const emailValid = EMAIL_SHAPE.test(email.trim());
 
-  return (
-    <SettingsSection label={t('settings.signIn', 'Sign-in')} icon="Mail">
+  const rows = (
+    <>
       <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center`}>
         <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
           <Icon name="Mail" size={18} color="#A6A9AC" />
@@ -278,6 +279,12 @@ export function EmailSignInSection() {
           </View>
         </>
       ) : null}
+    </>
+  );
+  if (bare) return rows;
+  return (
+    <SettingsSection label={t('settings.signIn', 'Sign-in')} icon="Mail">
+      {rows}
     </SettingsSection>
   );
 }

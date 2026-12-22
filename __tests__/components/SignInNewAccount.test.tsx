@@ -40,6 +40,7 @@ jest.mock('../../components/auth/UsernameRequiredForm', () => ({ UsernameRequire
 jest.mock('../../components/auth/AuthControls', () => ({ AuthButton: 'Button', AuthErrorNotice: 'Error', authColors: {}, authText: {} }));
 jest.mock('../../components/auth/SocialLoginIcons', () => 'SocialLogin');
 jest.mock('../../components/auth/EmailCodeEntry', () => 'EmailCode');
+jest.mock('../../components/auth/PhoneBackups', () => 'PhoneBackups');
 jest.mock('../../components/auth/SignInSavedProfiles', () => 'SavedProfiles');
 jest.mock('../../components/auth/LoginShortsStack', () => 'LoginShortsStack');
 jest.mock('../../components/auth/WalletSetupScreen', () => 'WalletSetup');

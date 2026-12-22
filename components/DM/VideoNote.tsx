@@ -4,6 +4,7 @@ import { Camera, CameraView } from "expo-camera";
 import Svg, { Circle } from "react-native-svg";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
+import { PlayOnceToggle } from "./PlayOnce";
 import { storage } from "../../libs/storage";
 import { haptic } from "../../libs/haptics";
 import { toastError, toastInfo } from "../../libs/toast";
@@ -183,7 +184,7 @@ export function useVideoNoteRecorder(onDone: (uri: string, durationMs: number) =
 export type VideoNoteRecorder = ReturnType<typeof useVideoNoteRecorder>;
 
 /** The full-screen recorder: the camera in a circle, a ring for the minute, Send / Cancel once locked. */
-export const VideoNoteOverlay: React.FC<{ rec: VideoNoteRecorder }> = ({ rec }) => {
+export const VideoNoteOverlay: React.FC<{ rec: VideoNoteRecorder; playOnce?: boolean; onTogglePlayOnce?: () => void }> = ({ rec, playOnce = false, onTogglePlayOnce }) => {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   if (!rec.active) return null;
@@ -220,6 +221,7 @@ export const VideoNoteOverlay: React.FC<{ rec: VideoNoteRecorder }> = ({ rec }) 
             <Pressable onPress={() => rec.stop(false)} style={({ pressed }) => [styles.quiet, pressed && { opacity: 0.85 }]} accessibilityRole="button">
               <Text style={styles.quietText}>{t("common.cancel", { defaultValue: "Cancel" })}</Text>
             </Pressable>
+            {onTogglePlayOnce ? <PlayOnceToggle on={playOnce} onToggle={onTogglePlayOnce} size={42} radius={10} chip="below" /> : null}
             <Pressable onPress={() => rec.stop(true)} style={({ pressed }) => [styles.primary, pressed && { opacity: 0.85 }]} accessibilityRole="button">
               <Text style={styles.primaryText}>{t("dm.send", { defaultValue: "Send" })}</Text>
             </Pressable>

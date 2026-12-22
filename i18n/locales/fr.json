@@ -3158,7 +3158,21 @@
     "christmasDecorDesc": "Icônes et guirlandes festives jusqu'au 6 janvier",
     "activityPrivacy": "Masquer les transactions de l’Activité",
     "activityPrivacyHelp": "Masquez les transactions passées et futures du fil public Activité. Les enregistrements on-chain restent publics.",
-    "phoneEmailDesc": "Ajoutez un e-mail pour vous connecter avec votre téléphone ou votre e-mail."
+    "phoneEmailDesc": "Ajoutez un e-mail pour vous connecter avec votre téléphone ou votre e-mail.",
+    "signInWays": {
+      "title": "Façons de se connecter",
+      "phone": "Téléphone",
+      "phoneDesc": "Un code à 6 chiffres par SMS",
+      "telegramDesc": "Connexion en un geste",
+      "emailFirst": "Ajoutez un e-mail, puis connectez-vous avec pour activer ceci",
+      "add": "Ajouter",
+      "link": "Associer",
+      "active": "Actif",
+      "hint": "Associez-en plusieurs et vous pourrez toujours vous reconnecter, même si un SMS n'arrive pas.",
+      "phoneAdded": "Vous pouvez maintenant vous connecter avec ce numéro",
+      "telegramAdded": "Vous pouvez maintenant vous connecter avec Telegram",
+      "telegramRemoved": "Telegram ne permet plus de vous connecter"
+    }
   },
   "common": {
     "all": "Tout",
@@ -5575,6 +5589,9 @@
     "signInToSee": "Connectez-vous pour voir les flux sur votre compte."
   },
   "loginModal": {
+    "noText": "Pas de SMS ? Essayez autrement",
+    "codeByEmail": "Envoyer le code à mon e-mail",
+    "codeByEmailSent": "Si un e-mail est associé à ce numéro, le code est en route. Regardez aussi dans les spams.",
     "passkeyLinked": "Clé d’accès enregistrée. Utilisez la biométrie la prochaine fois.",
     "passkeySkipped": "Clé d’accès non enregistrée. La connexion par téléphone continue.",
     "phoneCheckFailed": "Envoi du code impossible. Réessayez ou choisissez un autre mode de connexion.",
@@ -10257,6 +10274,12 @@
     "send": "Envoyer",
     "videoNoteSending": "Envoi de la note vidéo...",
     "videoNoteFailedSend": "Impossible d'envoyer la note vidéo",
+    "playOnce": {
+      "on": "Lecture unique : activée",
+      "button": "Lecture unique",
+      "voice": "Note vocale",
+      "videoNote": "Note vidéo"
+    },
     "opened": {
       "camera": "Appareil photo",
       "gallery": "Galerie",
@@ -10265,6 +10288,8 @@
       "videoA11y": "Vidéo, ouverte {{time}}",
       "seenAt": "Vu {{time}}",
       "replyCamera": "Répondre avec la caméra",
+      "quoteVoice": "Note vocale · Ouverte",
+      "quoteVideoNote": "Note vidéo · Ouverte",
       "quotePhoto": "Photo · Ouverte",
       "quoteVideo": "Vidéo · Ouverte"
     },

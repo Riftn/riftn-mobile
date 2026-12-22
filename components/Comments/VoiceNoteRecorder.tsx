@@ -32,6 +32,7 @@ import Animated, {
   cancelAnimation,
 } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
+import { PlayOnceToggle } from "../DM/PlayOnce";
 
 /* ─── Constants ─────────────────────────────────────────────── */
 
@@ -73,10 +74,15 @@ const RecordingWaveform: React.FC<{ bars: number[] }> = memo(({ bars }) => {
 
 interface VoiceNoteRecordingOverlayProps {
   recorder: VoiceRecorderHandle;
+  /** Offers the dashed 1 next to Send: the note plays one time. */
+  playOnce?: boolean;
+  onTogglePlayOnce?: () => void;
 }
 
 const OverlayComponent: React.FC<VoiceNoteRecordingOverlayProps> = ({
   recorder,
+  playOnce = false,
+  onTogglePlayOnce,
 }) => {
   const { t } = useTranslation();
   const {
@@ -165,6 +171,12 @@ const OverlayComponent: React.FC<VoiceNoteRecordingOverlayProps> = ({
       >
         <Ionicons name="trash-outline" size={17} color={"#F4F4F5"} />
       </TouchableOpacity>
+
+      {onTogglePlayOnce ? (
+        <View style={{ marginLeft: 6 }}>
+          <PlayOnceToggle on={playOnce} onToggle={onTogglePlayOnce} size={34} radius={9} chip="above" />
+        </View>
+      ) : null}
 
       <TouchableOpacity
         onPress={stopRecording}
