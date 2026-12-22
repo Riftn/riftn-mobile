@@ -36,6 +36,7 @@ import { useOwnEdgeSwipe } from '../hooks/useSwipeBack';
 import { commitsDismiss, heldRate, holdSideAt, inSideZone, seekSideAt, HOLD_BASE_RATE, REWIND_TICK_MS, SEEK_JUMP_SECONDS } from '../libs/video-hold-gestures';
 import { isThermallyConstrained } from "../modules/media-bridge";
 import { useShortFrameWatch } from "../hooks/useShortFrameWatch";
+import { noteShortClock, noteShortSeek } from "../libs/shortRestartWatch";
 import { noteShortsViewerOpened, useStuckShortReport } from "../hooks/useStuckShortReport";
 import { usePlaybackRecovery } from '../hooks/usePlaybackRecovery';
 import { markHlsFailed, useHlsFallback } from '../libs/hls-fallback';
@@ -791,6 +792,11 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
       // (Requests board). An end this soon after the short came up is not
       // one the viewer watched: play it from the start instead.
       const staleEnd = Date.now() - activeSince < STALE_END_MS;
+      if (staleEnd) {
+        // An old end can also arrive once the clip is already running again.
+        // Sending it back to the start then is the restart it should prevent.
+        try { if (player.playing && player.duration > 0 && player.currentTime < player.duration - 1) return; } catch { return; }
+      }
       if (staleEnd || engagedRef.current || Keyboard.isVisible()) {
         try { player.currentTime = 0; player.play(); } catch {}
         return;
@@ -1559,7 +1565,15 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
       durationRef.current = part.length;
       // A drag owns the bar until the finger lifts; the clock would otherwise
       // yank it back to wherever playback still is.
-      if (scrubbingRef.current) return;
+      if (scrubbingRef.current) { noteShortSeek(); return; }
+      if (isActive && !photoSongUrl) {
+        const restart = noteShortClock(String(tokenId), player, videoUrl || null, currentTime ?? 0);
+        if (restart) {
+          require('../libs/errorReporter').reportError('ShortsViewer', ['short restarted by itself'], {
+            level: 'info', metadata: { postId: tokenId, ...restart, kind: /\.m3u8/i.test(videoUrl || '') ? 'hls' : 'mp4', status: player.status, owners: videoSession.claims.length },
+          });
+        }
+      }
       // A photo short plays the part of the song its poster picked.
       const jump = photoSongUrl ? soundWindowCorrection(photoSongUrl, currentTime ?? 0) : null;
       if (jump != null) { try { player.currentTime = jump; } catch {} return; }
@@ -1583,7 +1597,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
       try { sub.remove(); } catch { /* The player may already be released. */ }
       try { player.timeUpdateEventInterval = 0; } catch {}
     };
-  }, [isActive, ownsVideo, player, progress, photoSongUrl]);
+  }, [isActive, ownsVideo, player, progress, photoSongUrl, tokenId, videoUrl, videoSession]);
 
   const handleScrubStart = useCallback(() => {
     scrubbingRef.current = true;
@@ -1753,6 +1767,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
     const total = durationRef.current;
     if (!(total > 0)) return;
     const to = Math.max(0, Math.min(total - 0.25, seconds));
+    noteShortSeek();
     try { player.currentTime = clipStartRef.current + to; } catch { return; }
     progress.setValue(to / total);
   }, [player, progress]);
@@ -2139,6 +2154,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
     try {
       const total = durationRef.current || (player as any)?.duration || 0;
       const next = (player.currentTime ?? 0) - clipStartRef.current + side * SEEK_JUMP_SECONDS;
+      noteShortSeek();
       player.currentTime = clipStartRef.current + Math.max(0, total > 0 ? Math.min(total - 0.25, next) : next);
     } catch {}
     setSeekFlash({ side, total: run.total, run: Date.now() });
