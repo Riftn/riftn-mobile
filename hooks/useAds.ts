@@ -91,8 +91,37 @@ export interface AdCampaign {
   targeting: AdTargeting;
   frequency_cap: number;
   cta_url: string | null;
+  /** Two versions share the views, then the winner takes the budget. Absent until the database has it. */
+  ab_test?: boolean;
+  ab_started_at?: string | null;
+  ab_winner_id?: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface AdCreative {
+  id: string;
+  campaign_id: string;
+  wallet_address: string;
+  kind: CreativeKind;
+  media_url: string | null;
+  thumbnail_url: string | null;
+  headline: string;
+  body: string | null;
+  cta_label: string;
+  cta_url: string | null;
+  status: "pending" | "approved" | "rejected";
+  review_note: string | null;
+  created_at: string;
+}
+
+export interface CreativeDraft {
+  campaign_id: string;
+  kind: CreativeKind;
+  media_url: string | null;
+  headline: string;
+  cta_label?: string;
+  cta_url?: string | null;
 }
 
 export interface AdDailyStat {
@@ -110,7 +139,8 @@ export interface AdPayment {
   id: string;
   wallet_address: string;
   tx_hash: string;
-  chain: "Base" | "BNB";
+  /** App = paid from the Riftn balance. */
+  chain: "Base" | "BNB" | "App";
   dhb_amount: number;
   dhb_price_usd: number;
   usd_value: number;
@@ -127,6 +157,7 @@ export interface CampaignDraft {
   targeting: AdTargeting;
   frequency_cap?: number;
   cta_url?: string | null;
+  ab_test?: boolean;
   status?: "draft" | "pending_review";
 }
 
@@ -268,7 +299,8 @@ export function useAdCampaigns() {
   });
 }
 
-export function useCreateCampaign() {
+/** `quiet` = the caller says what happened. */
+export function useCreateCampaign(quiet = false) {
   const { t: _copy } = _useCopy();
   const wallet = useWallet();
   const qc = useQueryClient();
@@ -288,7 +320,7 @@ export function useCreateCampaign() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: keys.campaigns(wallet) });
-      toastSuccess(_copy("copy.5745acb8ad07", { defaultValue: "Campaign created" }));
+      if (!quiet) toastSuccess(_copy("copy.5745acb8ad07", { defaultValue: "Campaign created" }));
     },
     onError: (e: any) => {
       log.error("create campaign failed:", e);
@@ -338,6 +370,84 @@ export function useDeleteCampaign() {
       toastError(e, _copy("copy.5a61153cd198", { defaultValue: "Could not delete campaign" }));
     },
   });
+}
+
+// ── Creatives ───────────────────────────────────────────────────────────────
+
+/** Every ad in these campaigns, oldest first. */
+export function useAllAdCreatives(campaignIds: string[]) {
+  const wallet = useWallet();
+  return useQuery({
+    queryKey: ["ads", "creatives", wallet, campaignIds.join(",")],
+    enabled: !!wallet && campaignIds.length > 0,
+    queryFn: async (): Promise<AdCreative[]> => {
+      const { data, error } = await withWalletHeader(
+        supabase.from("ad_creatives").select("*").in("campaign_id", campaignIds).order("created_at"),
+        wallet,
+      );
+      if (error) throw error;
+      return (data as AdCreative[]) ?? [];
+    },
+  });
+}
+
+export function useCreateCreative() {
+  const wallet = useWallet();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (draft: CreativeDraft) => {
+      if (!wallet) throw new Error(_translateCopy("copy.9af4aa875c03", { defaultValue: "Connect a wallet first" }));
+      const { error } = await withWalletHeader(supabase.from("ad_creatives").insert({ ...draft, wallet_address: wallet }), wallet);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["ads", "creatives"] }),
+    onError: (e: any) => {
+      log.error("create creative failed:", e);
+      toastError(e, _translateCopy("copy.b88218e6f14f", { defaultValue: "Could not create campaign" }));
+    },
+  });
+}
+
+export interface AudienceEstimate { audience: number; byTier: Record<string, number> }
+
+/** How many people a campaign can reach, by badge. */
+export function useAudienceEstimate(targeting: AdTargeting, enabled = true) {
+  return useQuery({
+    queryKey: ["ads", "estimate", JSON.stringify(targeting)],
+    enabled,
+    staleTime: 60_000,
+    queryFn: async (): Promise<AudienceEstimate> => {
+      const { data, error } = await supabase.rpc("ads_estimate_audience", { p_targeting: targeting });
+      if (error) throw error;
+      return (data as AudienceEstimate) ?? { audience: 0, byTier: {} };
+    },
+  });
+}
+
+/** Whether the database can run A/B tests yet. Until then the switch stays out of sight. */
+export function useAbTestsReady(): boolean {
+  const { data } = useQuery({
+    queryKey: ["ads", "ab-ready"],
+    staleTime: 10 * 60_000,
+    retry: false,
+    queryFn: async () => {
+      const { error } = await supabase.from("ad_campaigns").select("ab_test").limit(1);
+      return !error;
+    },
+  });
+  return data === true;
+}
+
+export interface AdsData { campaigns: AdCampaign[]; creatives: AdCreative[]; stats: AdDailyStat[]; isLoading: boolean; failed: boolean; retry: () => void }
+const NONE: never[] = [];
+
+/** Everything Ads Manager draws from: campaigns, their ads and their numbers. */
+export function useAdsData(): AdsData {
+  const { data: campaigns = NONE, isLoading, isLoadingError, refetch } = useAdCampaigns();
+  const ids = campaigns.map((campaign) => campaign.id);
+  const { data: creatives = NONE } = useAllAdCreatives(ids);
+  const { data: stats = NONE } = useAllCampaignStats(ids);
+  return { campaigns, creatives, stats, isLoading, failed: isLoadingError, retry: () => void refetch() };
 }
 
 // ── Stats ───────────────────────────────────────────────────────────────────

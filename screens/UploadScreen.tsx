@@ -45,6 +45,7 @@ import Animated, {
   useAnimatedStyle,
   withTiming,
 } from "react-native-reanimated";
+import VideoSoundButton from "../components/Upload/VideoSoundButton";
 import { canMuteCameraVideo, muteCameraVideo } from "../modules/media-bridge";
 import * as ImagePicker from "expo-image-picker";
 import { pickWithVideoExport } from "../libs/video-pick-export";
@@ -607,6 +608,27 @@ export default function UploadScreen() {
   }, []);
   const [fullscreenImageUri, setFullscreenImageUri] = useState<string | null>(null);
   const [pickedVideo, setPickedVideo] = useState<PickedAsset | null>(null);
+  // The speaker on the video: off makes a copy without the sound on this phone,
+  // and that copy is what gets uploaded. On goes back to the first file.
+  const [silentVideo, setSilentVideo] = useState<{ of: string; uri: string | null } | null>(null);
+  const soundOff = !!pickedVideo && silentVideo?.of === pickedVideo.uri;
+  const silencing = soundOff && !silentVideo?.uri;
+  const postVideoUri = soundOff ? silentVideo?.uri ?? undefined : pickedVideo?.uri;
+  const toggleVideoSound = useCallback(async () => {
+    const uri = pickedVideo?.uri;
+    if (!uri || silencing) return;
+    // The preview plays what will be posted: silent, or with its sound back.
+    setIsMuted(!soundOff);
+    if (soundOff) { setSilentVideo(null); return; }
+    setSilentVideo({ of: uri, uri: null });
+    try {
+      const silent = await muteCameraVideo(uri);
+      setSilentVideo((now) => (now?.of === uri ? { of: uri, uri: silent } : now));
+    } catch {
+      setSilentVideo((now) => (now?.of === uri ? null : now));
+      toastError(t("upload.soundOffFailed", { defaultValue: "Couldn't take the sound off this video" }));
+    }
+  }, [pickedVideo?.uri, silencing, soundOff, t]);
   /** Videos two to four of a video carousel (libs/video-set). */
   const [extraVideos, setExtraVideos] = useState<ExtraClip[]>([]);
   // No first video (posted, cleared, or a live started): no carousel either.
@@ -1014,9 +1036,10 @@ export default function UploadScreen() {
   // live mode (the stream title); otherwise it follows the user's toggle.
   const showTitleInput = showTitle || hasVideoOrAudio || isLiveMode || isStageMode;
   const pollIsValid = pollEnabled && pollQuestion.trim().length > 0 && pollOptions.filter(o => o.trim()).length >= 2;
-  const canPost = isStageMode ? !!titleText.trim() : !isLiveMode && (bodyText.trim().length > 0 || hasMedia || pollIsValid || articleMode) &&
+  // Never post the sound someone just switched off: wait for the silent copy.
+  const canPost = !silencing && (isStageMode ? !!titleText.trim() : !isLiveMode && (bodyText.trim().length > 0 || hasMedia || pollIsValid || articleMode) &&
     (!articleMode || (!!titleText.trim() && bodyText.length <= ARTICLE_SUMMARY_MAX && articleTextLength(articleBody) >= ARTICLE_BODY_MIN
-      && articleImages(articleBody).length <= ARTICLE_IMAGE_MAX && articleUploads === 0 && !hasMedia));
+      && articleImages(articleBody).length <= ARTICLE_IMAGE_MAX && articleUploads === 0 && !hasMedia)));
   const canGoLive = isLiveMode && titleText.trim().length > 0 && !!(liveThumbnailUri || coverUri);
 
   // The post options are rendered unconditionally, as web's PostAccessToggles is.
@@ -1656,7 +1679,9 @@ export default function UploadScreen() {
       socialImageUri: articleMode ? (socialImageUri || articleImageUri) : null,
       categories,
       pickedImages,
-      pickedVideo,
+      pickedVideo: pickedVideo && postVideoUri && postVideoUri !== pickedVideo.uri
+        ? { ...pickedVideo, uri: postVideoUri, fileName: getFileName(postVideoUri, "video.mp4"), mimeType: "video/mp4", fileSize: undefined }
+        : pickedVideo,
       extraVideos: pickedVideo && !isQuoteMode && !isLiveMode ? extraVideos : undefined,
       videoTrim,
       videoEdits: videoEditsPayload(videoEdits),
@@ -1701,7 +1726,7 @@ export default function UploadScreen() {
       // A livestream is always public.
       visibility: visibility !== "public" && !isLiveMode ? visibility : undefined,
     };
-  }, [isQuoteMode, quotedTokenId, quotedPost, route.params?.lyricSong, incomingAudio, allowLyricSongs, canOfferLyrics, bodyText, titleText, showTitle, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, videoTrim, videoEdits, videoDestruct, pickedAudio, audioPoster, thumbnailUri, coverUri, monetization, attachedSound, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, effectivePostChainId, solanaAddress, shouldMint, isMature, isForKids, shopLinks, shopListingIds, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy, license, visibility, crossPostCount, crossPostDestinations, isLiveMode, comicLayout, comicBorder]);
+  }, [isQuoteMode, quotedTokenId, quotedPost, route.params?.lyricSong, incomingAudio, allowLyricSongs, canOfferLyrics, bodyText, titleText, showTitle, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, postVideoUri, videoTrim, videoEdits, videoDestruct, pickedAudio, audioPoster, thumbnailUri, coverUri, monetization, attachedSound, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, effectivePostChainId, solanaAddress, shouldMint, isMature, isForKids, shopLinks, shopListingIds, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy, license, visibility, crossPostCount, crossPostDestinations, isLiveMode, comicLayout, comicBorder]);
 
   const handleTogglePoll = useCallback(() => {
     if (pollEnabled) {
@@ -2132,7 +2157,7 @@ export default function UploadScreen() {
     categories,
     imageUris: pickedImages.map((img) => img.uri),
     imageMimeTypes: pickedImages.map((img) => postImageFile(img).mimeType),
-    videoUri: pickedVideo?.uri ?? null,
+    videoUri: postVideoUri ?? pickedVideo?.uri ?? null,
     videoDuration: pickedVideo?.duration,
     videoWidth: pickedVideo?.width,
     videoHeight: pickedVideo?.height,
@@ -2165,7 +2190,7 @@ export default function UploadScreen() {
     license: licenseChoice ?? undefined,
     imageAlts: pickedImages.map((img) => img.description ?? null),
     videoAlt: pickedVideo?.description ?? null,
-  }), [bodyText, titleText, quotedTokenId, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, pickedAudio, videoTrim, videoEdits, videoDestruct, videoCoverAt, thumbnailUri, coverUri, monetization, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, isMature, isForKids, visibility, contentWarning, quotePolicy, replyPolicy, licenseChoice]);
+  }), [bodyText, titleText, quotedTokenId, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, postVideoUri, pickedAudio, videoTrim, videoEdits, videoDestruct, videoCoverAt, thumbnailUri, coverUri, monetization, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, isMature, isForKids, visibility, contentWarning, quotePolicy, replyPolicy, licenseChoice]);
 
   /** "Draft" button in top bar */
   const handleDraftButton = useCallback(() => {
@@ -2347,7 +2372,7 @@ export default function UploadScreen() {
   // removing the video, or leaving without posting, drops it; once a post has
   // claimed it, cancelling is a no-op.
   const [draftVideoKey, setDraftVideoKey] = useState<string | null>(null);
-  const draftVideoUri = !isLiveMode && !isStageMode ? pickedVideo?.uri : undefined;
+  const draftVideoUri = !isLiveMode && !isStageMode ? postVideoUri : undefined;
   useEffect(() => {
     if (!draftVideoUri) {
       setDraftVideoKey(null);
@@ -2573,7 +2598,6 @@ export default function UploadScreen() {
     });
   }, []);
 
-  const [mutingCapture, setMutingCapture] = useState(false);
   const handleCaptureMedia = useCallback(async () => {
     if (mediaDisabled) return;
     try {
@@ -2598,33 +2622,7 @@ export default function UploadScreen() {
             toastError(t("upload.imagesOrVideo"));
             return;
           }
-          // Adoption can start a draft upload. Choose the file before that happens.
-          if (!canMuteCameraVideo()) {
-            await adoptVideoAsset(asset);
-            return;
-          }
-          const choice = await new Promise<"sound" | "mute" | null>((resolve) => {
-            Alert.alert(t("copy.4bf9a522a0de", { defaultValue: "Video sound" }), undefined, [
-              { text: t("player.soundOn"), onPress: () => resolve("sound") },
-              { text: t("upload.muteVideo"), onPress: () => resolve("mute") },
-              { text: t("common.cancel"), style: "cancel", onPress: () => resolve(null) },
-            ], { cancelable: true, onDismiss: () => resolve(null) });
-          });
-          if (choice === "sound") await adoptVideoAsset(asset);
-          if (choice === "mute") {
-            setMutingCapture(true);
-            try {
-              const uri = await muteCameraVideo(asset.uri);
-              await adoptVideoAsset({
-                uri, type: "video", mimeType: "video/mp4", fileName: getFileName(uri, "video.mp4"),
-                width: asset.width, height: asset.height, duration: asset.duration,
-              });
-            } catch {
-              toastError(t("upload.pillVideoFailed"));
-            } finally {
-              setMutingCapture(false);
-            }
-          }
+          await adoptVideoAsset(asset);
           return;
         }
         await adoptImageAssets([asset]);
@@ -3930,11 +3928,15 @@ export default function UploadScreen() {
                   accessibilityLabel={t("upload.editVideo", { defaultValue: "Edit video" })}
                   label={t("upload.editVideo", { defaultValue: "Edit video" })}
                 />
-                <Pressable onPress={() => setIsMuted((m) => !m)} hitSlop={10} testID="upload-video-sound"
-                  accessibilityRole="button" accessibilityLabel={isMuted ? t("common.unmute") : t("common.mute")}
-                  style={{ position: "absolute", top: 8, right: 8, padding: 2, zIndex: 30 }}>
-                  <MediaControlIcon name={isMuted ? "VolumeX" : "Volume2"} size={20} />
-                </Pressable>
+                {canMuteCameraVideo() ? (
+                  <VideoSoundButton off={soundOff} busy={silencing} onPress={() => { void toggleVideoSound(); }} />
+                ) : (
+                  <Pressable onPress={() => setIsMuted((m) => !m)} hitSlop={10} testID="upload-video-sound"
+                    accessibilityRole="button" accessibilityLabel={isMuted ? t("common.unmute") : t("common.mute")}
+                    style={{ position: "absolute", top: 8, right: 8, padding: 2, zIndex: 30 }}>
+                    <MediaControlIcon name={isMuted ? "VolumeX" : "Volume2"} size={20} />
+                  </Pressable>
+                )}
               </View>
               </View>
             )}
@@ -5141,13 +5143,6 @@ export default function UploadScreen() {
         </View>
       </Modal>
 
-      {mutingCapture && (
-        <Modal transparent visible onRequestClose={() => {}}>
-          <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.6)" }}>
-            <ActivityIndicator size="large" color="#fff" accessibilityLabel={t("upload.muteVideo")} />
-          </View>
-        </Modal>
-      )}
 
       {showVideoTrim && pickedVideo && (() => {
         const dur = pickedVideo.duration ? pickedVideo.duration / 1000 : player.duration || 0;

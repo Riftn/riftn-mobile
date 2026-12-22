@@ -11023,6 +11023,10 @@
     "fixSubmit": "Rastkirinê pêşniyar bike"
   },
   "upload": {
+    "soundOff": "Deng girtî",
+    "soundRemove": "Bê deng parve bike",
+    "soundBack": "Dengî vegerîne",
+    "soundOffFailed": "Dengê vê vîdyoyê nehat rakirin",
     "solanaUnavailable": "Berîka Solana ne berdest e — mifteya berîka te li ser vê amûrê tune ye. Ji bo vegerandina wê dîsa têkeve.",
     "solanaTempUnavailable": "Weşandina li Solana demkî ne berdest e. Li şûna wê Base an BNB biceribîne.",
     "enterTextFirst": "Pêşî hin nivîs binivîse",
