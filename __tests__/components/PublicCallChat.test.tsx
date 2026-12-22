@@ -68,6 +68,7 @@ jest.mock("../../components/DeHubLoader", () => ({ DeHubLoader: () => null }));
 jest.mock("expo-document-picker", () => () => null);
 jest.mock("../../libs/attachments", () => () => null);
 jest.mock("../../components/Chat/SwipeToReply", () => () => null);
+jest.mock("../../components/DM/ChatBubbleColorSheet", () => () => null);
 jest.mock("../../components/ui/Icon", () => () => null);
 jest.mock("../../components/Call/GroupCallButtons", () => () => null);
 jest.mock("../../libs/groupCall", () => () => null);

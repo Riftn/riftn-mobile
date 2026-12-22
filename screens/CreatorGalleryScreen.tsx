@@ -7,6 +7,7 @@ import Icon from '../components/ui/Icon';
 import { useChatCardAccent } from '../components/DM/ChatCard';
 import { useAppTheme } from '../context/ThemeContext';
 import { MINIMAL_HAIRLINE } from '../theme/colors';
+import { onAccent } from '../theme/scrollerColors';
 import { glassTint } from '../theme/skins';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -81,7 +82,7 @@ export default function CreatorGalleryScreen() {
   const wallet = (user?.walletAddress || user?.address || '').toLowerCase();
   const { width } = useWindowDimensions();
   const accent = useChatCardAccent();
-  const accentInk = accent === '#FFFFFF' ? '#0B0B0C' : '#FFFFFF';
+  const accentInk = onAccent(accent);
   const stageWidth = width - 24;
   const qc = useQueryClient();
   const scroll = useRef<ScrollView>(null);

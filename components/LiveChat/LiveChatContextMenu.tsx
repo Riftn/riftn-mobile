@@ -33,6 +33,8 @@ interface LiveChatContextMenuProps {
   onReply?: (msg: LiveChatMessageData) => void;
   onReact?: (messageId: string, emoji: string) => void;
   onEdit?: (msg: LiveChatMessageData) => void;
+  /** Your own messages: pick your bubble colour. */
+  onBubbleColor?: () => void;
   onDelete?: (msg: LiveChatMessageData) => void;
   onPin?: (msg: LiveChatMessageData) => void;
   /** Public Chat moderators: start a debate from this line. */
@@ -71,6 +73,7 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
   onReply,
   onReact,
   onEdit,
+  onBubbleColor,
   onDelete,
   onPin,
   onMoveToDebate,
@@ -193,6 +196,7 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
     tiles.push({ key: "copy-media", icon: "Images", label: t("dm.copyMedia", { defaultValue: "Copy media" }), onPress: () => { onClose(); void copyMessageMedia(mediaUrl, kind); } });
   }
   if (canEdit && onEdit) tiles.push({ key: "edit", icon: "Pencil", label: t("common.edit"), onPress: () => run(() => onEdit(message)) });
+  if (isMe && onBubbleColor) tiles.push({ key: "bubble-color", icon: "Palette", label: t("chatBubble.title"), onPress: () => run(onBubbleColor) });
   if (isModerator && onPin) tiles.push({
     key: "pin",
     icon: message.isPinned ? "PinOff" : "Pin",

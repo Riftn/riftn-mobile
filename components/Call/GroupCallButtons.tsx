@@ -15,8 +15,9 @@ import { formatCount } from "../../libs/format-count";
  * room. A room at its limit shows "Full" instead.
  */
 /** `joinOnly`: just the "Join call" pill while a call is on, nothing
- *  otherwise (Public Chat starts calls from its + menu). */
-const GroupCallButtons: React.FC<{ groupId: string; groupName: string; groupTopic?: string | null; members?: string[]; canStart?: boolean; joinOnly?: boolean }> = ({ groupId, groupName, groupTopic, members = [], canStart = true, joinOnly = false }) => {
+ *  otherwise (Public Chat starts calls from its + menu). `roomOnly`: the video
+ *  room without the two buttons that ring every member (communities). */
+const GroupCallButtons: React.FC<{ groupId: string; groupName: string; groupTopic?: string | null; members?: string[]; canStart?: boolean; joinOnly?: boolean; roomOnly?: boolean }> = ({ groupId, groupName, groupTopic, members = [], canStart = true, joinOnly = false, roomOnly = false }) => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { startGroupCall, joinGroupCall, currentCall } = useCall();
@@ -62,7 +63,7 @@ const GroupCallButtons: React.FC<{ groupId: string; groupName: string; groupTopi
 
   return (
     <View style={styles.row}>
-      {(["audio", "video"] as const).map((callType) => (
+      {!roomOnly && (["audio", "video"] as const).map((callType) => (
         <TouchableOpacity
           key={callType}
           onPress={() => { void open(callType, true); }}

@@ -152,6 +152,7 @@ interface AnimatedActionButtonProps {
 // (isVisible), and only the like button reads that. Every other prop the bar
 // hands a button is a primitive or a stable callback / memoised node.
 const MINE_COUNT = { fontWeight: "700" as const };
+const claimTouch = () => true;
 
 const AnimatedActionButton = memo(function AnimatedActionButton({ onPress, onPressIn, onLongPress, iconName, iconNameActive, active, activeColor, activeFill, activeStrokeWidth, inactiveColor, iconSize = 20, count, countColor, formatCount, glyph, glyphAnimated, glyphPlaying = true, iconNode, nod, accessibilityLabel, tapWhileScrolling }: AnimatedActionButtonProps) {
   // The skin and the theme colour passes are read while rendering, so a
@@ -260,6 +261,10 @@ const AnimatedActionButton = memo(function AnimatedActionButton({ onPress, onPre
 
   if (tapWhileScrolling) {
     return (
+      // The native button does not take the touch away from React Native's own
+      // presses, so on iPhone the card behind it also got the tap and opened
+      // the post in Shorts. This view claims it, over the same tap area.
+      <View onStartShouldSetResponder={claimTouch} hitSlop={hitSlop}>
       <NativeTapPressable
         onPress={handleNativePress}
         onPressIn={handleNativePressIn}
@@ -272,6 +277,7 @@ const AnimatedActionButton = memo(function AnimatedActionButton({ onPress, onPre
       >
         <Animated.View style={buttonStyle}>{content}</Animated.View>
       </NativeTapPressable>
+      </View>
     );
   }
 

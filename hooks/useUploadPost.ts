@@ -135,6 +135,8 @@ export type UploadPayload = {
   replyPolicy?: "followers" | "following" | "mentioned";
   /** How others may reuse it (libs/post-license). Absent means all rights reserved. */
   license?: string;
+  /** A file from My Files the post hands out, free or for tokens. */
+  postFile?: import("../services/post-files.service").PostFileDraft | null;
   /**
    * Who may see it. Absent means everyone; fixed once posted. "self" (Only me)
    * is only sent when making a post: the server keeps it as a direct post
@@ -210,7 +212,7 @@ export function useUploadPost() {
         p.pollData?.question?.trim() &&
         (p.pollData.options.filter(o => o.trim()).length ?? 0) >= 2
       );
-      if (p.articleBody === undefined && p.description.trim().length < 1 && !hasPoll) {
+      if (p.articleBody === undefined && p.description.trim().length < 1 && !hasPoll && !p.postFile) {
         return { valid: false, error: _copy("copy.b2943a0fd48e", { defaultValue: "Write something or add a poll to post." }) };
       }
       if (p.articleBody !== undefined && (!p.bodyText.trim() || !articleTextLength(p.articleBody))) {
@@ -406,6 +408,7 @@ export function useUploadPost() {
         quotePolicy: p.quotePolicy,
         replyPolicy: p.replyPolicy,
         license: p.license,
+        postFile: p.postFile,
         visibility: p.visibility,
       };
 

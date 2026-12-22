@@ -1010,7 +1010,7 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
           <PrintShopEntry
             key={`print-${activeStore.id}`}
             storeId={activeStore.id}
-            listingIds={storeListings.filter((l) => l.status !== "deleted").map((l) => l.id)}
+            listings={storeListings.filter((l) => l.status !== "deleted")}
           />
           <StoreImport key={activeStore.id} store={activeStore} listings={storeListings} />
         </View>

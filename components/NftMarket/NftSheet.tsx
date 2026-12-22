@@ -110,7 +110,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
   const [days, setDays] = useState<number>(30);
   useEffect(() => {
     const straightToOffer = !!collectionOffer && canTrade;
-    setMode(straightToOffer ? "offer" : "none");
+    setMode(straightToOffer ? "offer" : target?.burn ? "burn" : "none");
     setPrice("");
     setCurrencyAddr(NATIVE);
     setDays(30);
@@ -118,7 +118,11 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
     setEndPrice("");
     setWholeCollection(straightToOffer);
     setBurnSure(false);
-  }, [key, collectionOffer, canTrade]);
+  }, [key, collectionOffer, canTrade, target?.burn]);
+  // Nothing left to burn (sold or burned elsewhere): the sheet shows as usual.
+  useEffect(() => {
+    if (mode === "burn" && held.data === 0n) setMode("none");
+  }, [mode, held.data]);
 
   const chainId = target?.chainId ?? 0;
   const standard = ((detail.data?.nft.standard as NftTarget["standard"]) ?? target?.standard ?? "erc721") as "erc721" | "erc1155";
@@ -429,7 +433,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
             <Text style={styles.burnSureText}>{t("nftMarket.burnSure", { defaultValue: "I understand this can’t be undone" })}</Text>
             <CustomSwitch value={burnSure} onValueChange={setBurnSure} disabled={!!busy} accessibilityLabel={t("nftMarket.burnSure", { defaultValue: "I understand this can’t be undone" })} />
           </View>
-          <PrimaryButton icon="Flame" label={t("nftMarket.burn", { defaultValue: "Burn" })} onPress={burn} loading={busy === "burn"} disabled={!burnSure || !!busy} />
+          <PrimaryButton icon="Flame" label={t("nftMarket.burn", { defaultValue: "Burn" })} onPress={burn} loading={busy === "burn"} disabled={!burnSure || !!busy || !!wrongChain} />
           <PrimaryButton secondary label={t("nftMarket.back", { defaultValue: "Back" })} onPress={() => setMode("none")} disabled={!!busy} />
         </View>
       ) : null}

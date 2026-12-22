@@ -9,7 +9,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
  * the theme's bubble.
  */
 
-export const CHAT_BUBBLE_COLORS = ["violet", "blue", "teal", "green", "pink", "orange"] as const;
+export const CHAT_BUBBLE_BASE = ["violet", "blue", "teal", "green", "pink", "orange"] as const;
+export type ChatBubbleBase = (typeof CHAT_BUBBLE_BASE)[number];
+/** The same six in a pale shade. */
+export const CHAT_BUBBLE_LIGHT = ["violet-light", "blue-light", "teal-light", "green-light", "pink-light", "orange-light"] as const;
+export const CHAT_BUBBLE_COLORS = [...CHAT_BUBBLE_BASE, ...CHAT_BUBBLE_LIGHT] as const;
 export type ChatBubbleColor = (typeof CHAT_BUBBLE_COLORS)[number];
 
 export const CHAT_BUBBLE_HEX: Record<ChatBubbleColor, string> = {
@@ -19,6 +23,12 @@ export const CHAT_BUBBLE_HEX: Record<ChatBubbleColor, string> = {
   green: "#15803d",
   pink: "#db2777",
   orange: "#c2410c",
+  "violet-light": "#c4b5fd",
+  "blue-light": "#93c5fd",
+  "teal-light": "#5eead4",
+  "green-light": "#86efac",
+  "pink-light": "#f9a8d4",
+  "orange-light": "#fdba74",
 };
 
 const PREFIX = "riftn.chatBubbleColor.";

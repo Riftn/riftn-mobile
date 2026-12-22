@@ -845,6 +845,7 @@ export default function PostInfoScreen() {
           initialReplyPolicy={post.replyPolicy}
           initialVisibility={(post as any).justMe ? "self" : (post as any).visibility}
           initialShopLinks={post.shopLinks}
+          canReplaceVideo={post.postType === "video" || (post.postType as string) === "short"}
           alwaysShowTitle={post.postType === "feed-audio"}
           onSuccess={(edited) => {
             queryClient.setQueryData(postKey, (old: any) => (old ? { ...old, ...edited } : old));

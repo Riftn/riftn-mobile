@@ -427,6 +427,22 @@ function filterLabel(t: TFunction, f: EarningFilter): string {
   return f === "fractions" ? t("earnings.srcFractions", { defaultValue: "Fractions" }) : sourceLabel(t, f);
 }
 
+/** What one category covers: a line under the chips once it is picked. */
+function filterHint(t: TFunction, f: EarningFilter): string {
+  switch (f) {
+    case "tips": return t("earnings.hintTips", { defaultValue: "Tips people sent on your posts, lives and profile." });
+    case "ppv": return t("earnings.hintPpv", { defaultValue: "People who paid to unlock your pay-per-view posts." });
+    case "subscriptions": return t("earnings.hintSubscriptions", { defaultValue: "People who subscribe to you." });
+    case "ads": return t("earnings.hintAds", { defaultValue: "Your share of the ads shown on your posts." });
+    case "fractions": case "fractionSales": case "fractionShares": return t("earnings.hintFractions", { defaultValue: "Fractions you sold, and your share of what the ones you hold earn." });
+    case "affiliate": return t("earnings.hintAffiliate", { defaultValue: "What you earn from people you invited." });
+    case "shop": return t("earnings.hintShop", { defaultValue: "Orders from your shop." });
+    case "bounties": return t("earnings.hintBounties", { defaultValue: "Bounties you were paid for." });
+    case "storage": return t("earnings.hintStorage", { defaultValue: "Rewards for running a storage node." });
+    default: return t("earnings.hintRewards", { defaultValue: "Other rewards Riftn paid you." });
+  }
+}
+
 /** Filled slice from `from` to `to` (0-1, clockwise from 12) on a 42x42 box. Same as web. */
 function pieSlice(from: number, to: number): string {
   // A full circle has no arc between its two ends, so it stops a hair short.
@@ -551,6 +567,7 @@ function Transactions({ range, tz, source, setSource, summary, onOpen }: { onOpe
         tabs={[{ id: "all", label: t("earnings.allSourcesShort", { defaultValue: "All" }) }, ...TX_FILTERS.map((f) => ({ id: f, label: filterLabel(t, f) }))]}
         style={{ paddingHorizontal: 16, paddingTop: 16 }}
       />
+      {source ? <Text testID="earning-hint" style={[styles.rowMeta, { fontSize: 13, paddingHorizontal: 16, paddingTop: 4 }]}>{filterHint(t, source)}</Text> : null}
       {source ? <Text style={[styles.rowMeta, { paddingHorizontal: 16, paddingTop: 8 }]}>{t("earnings.txCount", { n: formatCount(total), defaultValue: "{{n}} payments" })}</Text> : null}
       {list.isLoading ? (
         <View style={styles.center}><DeHubLoader size={40} /></View>

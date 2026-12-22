@@ -150,6 +150,8 @@ export interface NftTarget {
   image?: string | null;
   postTokenId?: string;
   collectionName?: string | null;
+  /** Opened from "Burn" in an NFT's menu: straight to the burn step. */
+  burn?: boolean;
 }
 
 export interface MarketAlert {
@@ -247,7 +249,12 @@ export interface CollectedNft extends WalletNft {
   riftnPost?: boolean;
   /** When it was minted (ISO), where the chain data has it. */
   mintedAt?: string | null;
+  /** The chain data flags its collection as spam. Only the owner is sent these. */
+  spam?: boolean;
 }
+
+/** Spam to keep out of the grid. A Riftn post is never spam. */
+export const isSpamNft = (n: Pick<CollectedNft, "spam" | "riftnPost">): boolean => !!n.spam && !n.riftnPost;
 
 export interface CollectedPage {
   /** The owner hid their Collected tab (visitors get no items). */

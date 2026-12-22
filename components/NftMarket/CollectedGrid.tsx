@@ -28,11 +28,12 @@ import { COLLECTED_CHAINS, COLLECTED_VISIBILITY_KEY, collectedIsPublic, useColle
 import { useAuthActions, useUser } from "../../context/AuthContext";
 import { AuthService } from "../../services/auth.service";
 import { cardKey } from "../../libs/hidden-cards";
+import { formatCount } from "../../libs/format-count";
 import { toastError } from "../../libs/toast";
 import { supabase } from "../../services/supabase";
 import { withWalletHeader } from "../../libs/supabase-wallet-client";
 import { saveAccountPrefs } from "../../libs/feed-interests";
-import { CHAIN_LABEL, type CollectedNft, type NftTarget, type Signer } from "../../services/nft-market.service";
+import { CHAIN_LABEL, isSpamNft, type CollectedNft, type NftTarget, type Signer } from "../../services/nft-market.service";
 
 /** Chains the in-app sheet trades on; others open where they are listed. */
 const TRADED = new Set([56, 8453, 1, 4663, 137]);
@@ -170,10 +171,15 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
   const openSignIn = useOpenSignIn();
   const linkOut = useWebPurchaseLinkAllowed();
 
-  const items = useMemo(
+  const held = useMemo(
     () => (skip?.size ? q.items.filter((n) => !n.riftnPost || !skip.has(cardKey(n))) : q.items),
     [q.items, skip],
   );
+  // Airdropped spam stays out of the grid until the owner asks to see it: the
+  // flag now and then catches a real collection, so it is never just dropped.
+  const [showSpam, setShowSpam] = useState(false);
+  const spamCount = useMemo(() => held.filter(isSpamNft).length, [held]);
+  const items = useMemo(() => (showSpam ? held : held.filter((n) => !isSpamNft(n))), [held, showSpam]);
   const chainsHeld = COLLECTED_CHAINS.filter((c) => items.some((n) => n.chainId === c));
   const [list, setList] = useState<"all" | "hidden">("all");
   const onHidden = !!manage && list === "hidden";
@@ -272,9 +278,9 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
   const rows: Array<[CollectedNft, CollectedNft | null]> = [];
   for (let i = 0; i < visible.length; i += 2) rows.push([visible[i], visible[i + 1] ?? null]);
 
-  const open = (n: CollectedNft) => {
+  const open = (n: CollectedNft, burn = false) => {
     if (TRADED.has(n.chainId)) {
-      setSheet({ chainId: n.chainId, contract: n.contract, tokenId: n.tokenId, standard: n.standard, name: n.name, image: n.image, collectionName: n.collectionName, postTokenId: n.riftnPost ? n.tokenId : undefined } as NftTarget);
+      setSheet({ chainId: n.chainId, contract: n.contract, tokenId: n.tokenId, standard: n.standard, name: n.name, image: n.image, collectionName: n.collectionName, postTokenId: n.riftnPost ? n.tokenId : undefined, burn } as NftTarget);
     } else {
       void Linking.openURL(`https://opensea.io/assets/${OPENSEA_SLUG[n.chainId] ?? "matic"}/${n.contract}/${n.tokenId}`);
     }
@@ -425,6 +431,18 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
         </View>
       ) : null}
 
+      {own && spamCount > 0 && !q.isLoading ? (
+        <View style={styles.more}>
+          <KitButton
+            label={showSpam
+              ? t("collected.hideSpam", { defaultValue: "Hide spam NFTs" })
+              : t("collected.showSpam", { value: formatCount(spamCount), defaultValue: "Show {{value}} hidden as spam" })}
+            variant="quiet"
+            onPress={() => setShowSpam((v) => !v)}
+          />
+        </View>
+      ) : null}
+
       <FractionSheet visible={!!menu} onClose={() => setMenu(null)} title={menu?.name || `#${menu?.tokenId ?? ""}`}>
         <ActionRow
           icon={onHidden ? "Eye" : "EyeOff"}
@@ -436,6 +454,19 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
           }}
           testID="collected-hide"
         />
+        {menu && signer && TRADED.has(menu.chainId) ? (
+          <ActionRow
+            icon="Flame"
+            title={t("nftMarket.burn", { defaultValue: "Burn" })}
+            hint={t("nftMarket.burnHint", { defaultValue: "Gone for good, nobody can bring it back." })}
+            onPress={() => {
+              const nft = menu;
+              setMenu(null);
+              open(nft, true);
+            }}
+            testID="collected-burn"
+          />
+        ) : null}
       </FractionSheet>
 
       <NftSheet
