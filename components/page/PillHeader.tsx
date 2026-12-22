@@ -17,6 +17,7 @@ import { FEED_PILL_RADIUS, FeedPillBrackets, FeedPillSurface } from "../ui/FeedP
 import { PageHeaderContext } from "./PageHeaderContext";
 import { PILL_ROW_HEIGHT, SCROLLER_ROW_HEIGHT, SCROLLER_TABS_HEIGHT } from "./pillMetrics";
 import { usePillGlide } from "./pillGlide";
+import { useOpenPage } from "./openPage";
 
 /** Same insets as the home feed's pill (FeedNavBar). */
 const SIDE_INSET = 8;
@@ -145,7 +146,9 @@ export default function PillHeader({
   plain,
 }: PillHeaderProps) {
   const { t } = useTranslation();
-  const { theme, skin, isLight } = useAppTheme();
+  const { theme, skin, isLight, pageColors } = useAppTheme();
+  // Dark System: every page has the big title, with its tabs under it.
+  const page = useOpenPage();
   const reducedMotion = useReducedMotion();
   const controlled = drawerOpenProp !== undefined;
   const [drawerOpenState, setDrawerOpen] = useState(false);
@@ -176,19 +179,20 @@ export default function PillHeader({
   const { ref, pillStyle, contentStyle } = usePillGlide();
   const media = theme === "scroller" || theme === "immersive";
   // Scroller and Immersive already draw every page's title without a box.
-  const open = !!plain && !media;
+  const open = (!!plain || page) && !media;
   const iconUrl = open ? undefined : pageIcon;
   // Scroller: back, the title in the middle, actions, then the tabs on their
   // own line. A search page keeps its one line.
   const scroller = theme === "scroller";
   const stacked = scroller && !pillLine;
+  const bare = media || page;
   // Both media layouts use the shared light pass for their header ink.
   const ink = "#FFFFFF";
   const softInk = media || open ? ink : skin ? skin.tabIcon : "#A1A1AA";
-  const corner = media ? 0 : skin ? Number(skin.strip.borderRadius ?? FEED_PILL_RADIUS) : FEED_PILL_RADIUS;
+  const corner = bare ? 0 : skin ? Number(skin.strip.borderRadius ?? FEED_PILL_RADIUS) : FEED_PILL_RADIUS;
   // The light pass turns Scroller's page colour white and the title dark.
   const scrollerFill = isLight && skin ? skin.page : "#000000";
-  const pageFill = media ? { backgroundColor: theme === "scroller" ? scrollerFill : "#0f0f0f" } : null;
+  const pageFill = media ? { backgroundColor: theme === "scroller" ? scrollerFill : "#0f0f0f" } : page ? { backgroundColor: pageColors?.background ?? "#000000" } : null;
   // The open drawer reaches up behind the pill past its rounded bottom
   // corners, so its top corners hide under the pill's curve and the two meet
   // cleanly instead of leaving a notch at each corner.
@@ -201,8 +205,11 @@ export default function PillHeader({
     transform: [{ translateY: (Math.min(1, drawerProgress.value) - 1) * drawerHeight.value }],
   }));
 
+  // On the open page the title keeps its own line and the tabs sit under it.
+  const tabsBelow = page && !pillLine && !!tabs;
+
   return (
-    <Reanimated.View ref={ref as any} style={[styles.wrap, scroller && styles.scrollerWrap, open && styles.openWrap, pageFill, pillStyle]}>
+    <Reanimated.View ref={ref as any} style={[styles.wrap, scroller && styles.scrollerWrap, open && styles.openWrap, page && styles.pageWrap, pageFill, pillStyle]}>
       <View
         testID="page-header-row"
         style={[
@@ -248,7 +255,7 @@ export default function PillHeader({
                 <Image source={{ uri: iconUrl }} style={styles.icon} contentFit="contain" cachePolicy="disk" />
               </View>
             ) : (
-              <View style={styles.leadGap} />
+              <View style={page ? styles.pageLeadGap : styles.leadGap} />
             )}
             {leftContent && !stacked ? <View style={styles.leftContent}>{leftContent}</View> : null}
             {stacked ? (
@@ -270,7 +277,7 @@ export default function PillHeader({
               <View style={styles.line} accessibilityLabel={title}>
                 {pillLine}
               </View>
-            ) : tabs ? (
+            ) : tabs && !tabsBelow ? (
               <View style={styles.tabs} accessibilityLabel={title}>
                 {tabs}
               </View>
@@ -278,7 +285,7 @@ export default function PillHeader({
               <View style={styles.titleBox}>
                 {/* One line only: a page's subtitle is read out, not drawn. */}
                 <View style={styles.titleLine} accessibilityHint={subtitle || undefined}>
-                  <Text numberOfLines={1} accessibilityRole="header" style={[styles.title, theme === "immersive" && !skin && { fontSize: 16, lineHeight: 20 }, open && styles.openTitle, { color: ink }]}>
+                  <Text numberOfLines={1} adjustsFontSizeToFit={page} minimumFontScale={0.8} accessibilityRole="header" style={[styles.title, theme === "immersive" && !skin && { fontSize: 16, lineHeight: 20 }, open && styles.openTitle, page && styles.pageTitle, { color: ink }]}>
                     {title}
                   </Text>
                   {titleBadge ?? null}
@@ -302,13 +309,18 @@ export default function PillHeader({
                     accessibilityLabel={drawerOpen ? t("copy.55656b5e434f", "Close search") : t("common.search", "Search")}
                     accessibilityState={{ expanded: drawerOpen }}
                   >
-                    <Icon name={drawerOpen ? "X" : "Search"} size={scroller ? 21 : 16} color={drawerOpen ? ink : softInk} strokeWidth={1.8} />
+                    <Icon name={drawerOpen ? "X" : "Search"} size={scroller ? 21 : page ? 20 : 16} color={drawerOpen ? ink : softInk} strokeWidth={1.8} />
                   </TouchableOpacity>
                 ) : null}
               </View>
             ) : null}
           </Reanimated.View>
           {stacked && tabs ? <Reanimated.View style={[styles.scrollerTabs, contentStyle]}>{tabs}</Reanimated.View> : null}
+          {tabsBelow ? (
+            <Reanimated.View style={[styles.pageTabs, contentStyle]} accessibilityLabel={title}>
+              {tabs}
+            </Reanimated.View>
+          ) : null}
         </PageHeaderContext.Provider>
       </View>
       {hasDrawer ? (
@@ -327,8 +339,8 @@ export default function PillHeader({
             onLayout={(e) => { drawerHeight.value = e.nativeEvent.layout.height; }}
           >
             <View pointerEvents="none" style={[styles.drawerMaterial, { borderBottomLeftRadius: corner, borderBottomRightRadius: corner }]}>
-              {media ? <View style={[StyleSheet.absoluteFill, pageFill]} /> : <FeedPillSurface />}
-              {!media && <LinearGradient
+              {bare ? <View style={[StyleSheet.absoluteFill, pageFill]} /> : <FeedPillSurface />}
+              {!bare && <LinearGradient
                 colors={isLight && !skin ? ["rgba(0,0,0,0.10)", "rgba(0,0,0,0)"] : ["rgba(0,0,0,0.45)", "rgba(0,0,0,0)"]}
                 style={[styles.drawerShade, { top: DRAWER_TUCK + behind }]}
               />}
@@ -365,6 +377,10 @@ const styles = StyleSheet.create({
   titles: { flexGrow: 1, flexShrink: 1, minWidth: 0, alignItems: "center", paddingHorizontal: 4 },
   scrollerTitle: { flexShrink: 1, fontSize: 17, lineHeight: 21, fontWeight: "700", letterSpacing: -0.2 },
   scrollerSubtitle: { fontSize: 12, lineHeight: 16, color: "#A7A7AE" },
+  pageWrap: { paddingHorizontal: SIDE_INSET },
+  pageLeadGap: { width: 8 },
+  pageTitle: { fontSize: 24, lineHeight: 30 },
+  pageTabs: { height: PILL_ROW_HEIGHT },
   lead: { width: LEAD_SLOT_WIDTH, height: PILL_ROW_HEIGHT, alignItems: "center", justifyContent: "center" },
   leadGap: { width: 12 },
   icon: { width: PILL_LEAD_ICON, height: PILL_LEAD_ICON },

@@ -84,7 +84,7 @@ function ProductPreview({ item, close }: { item: StoreListing; close: () => void
 
 export default function StoresScreen() {
   const { t } = useTranslation();
-  const searchMaterial = useSearchFieldMaterial();
+  const searchMaterial = useSearchFieldMaterial(true);
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
   const { width: screenW } = useWindowDimensions();

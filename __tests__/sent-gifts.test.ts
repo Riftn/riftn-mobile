@@ -1,4 +1,5 @@
-import { noteSentGift, onSentGift, playSentGift, sentFromHere } from "../libs/sent-gifts";
+import { noteSentGift, onSentGift, onSentGiftComing, playSentGift, sentFromHere, sentGiftComing } from "../libs/sent-gifts";
+import { freshGiftJobs, GIFT_FRESH_MS, GIFT_LAYER_READY_MS, GIFT_LAYER_RETRY_MS } from "../libs/gift-layer";
 import { hidesTipMessage, playsGift, showsPaidTipsOnly } from "../libs/live-overlay/built-in";
 
 const overlay = (settings: Record<string, unknown>, renderIn: "app" | "video" = "app", alertsPaused = false) => ({
@@ -28,6 +29,40 @@ describe("tips sent from this phone", () => {
     expect(root).toHaveBeenCalledTimes(1);
     offRoot();
     expect(() => playSentGift({ amount: 1 })).not.toThrow();
+  });
+});
+
+describe("getting the gift layer up", () => {
+  it("warms the stage in front when a live's tip sheet opens", () => {
+    const root = jest.fn();
+    const stories = jest.fn();
+    const offRoot = onSentGiftComing(root);
+    const offStories = onSentGiftComing(stories);
+    sentGiftComing();
+    expect(stories).toHaveBeenCalledTimes(1);
+    expect(root).not.toHaveBeenCalled();
+    offStories();
+    sentGiftComing();
+    expect(root).toHaveBeenCalledTimes(1);
+    offRoot();
+    expect(() => sentGiftComing()).not.toThrow();
+  });
+
+  it("plays a gift that waited a little for the layer, and lets a stale one go", () => {
+    const now = 100_000;
+    const jobs = [
+      { key: "heart", at: now - GIFT_FRESH_MS - 1 },
+      { key: "crown", at: now - 3000 },
+      { key: "ultimate", at: now },
+    ];
+    expect(freshGiftJobs(jobs, now).map((job) => job.key)).toEqual(["crown", "ultimate"]);
+  });
+
+  it("tries again a couple of times, quickly, before it waits for the next gift", () => {
+    expect(GIFT_LAYER_RETRY_MS.length).toBeGreaterThanOrEqual(2);
+    expect(Math.max(...GIFT_LAYER_RETRY_MS)).toBeLessThanOrEqual(5000);
+    // A gift still waiting when the last try gives up has not gone stale unseen.
+    expect(GIFT_LAYER_READY_MS).toBeLessThan(GIFT_FRESH_MS);
   });
 });
 

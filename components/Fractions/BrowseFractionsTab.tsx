@@ -115,7 +115,7 @@ const BrowseFractionsTab: React.FC<Props> = ({ sort, onSort, chains, onChains, o
   const insets = useSafeAreaInsets();
   const wallet = useFractionWallet();
   const [search, setSearch] = useSurfaceDraft("components/Fractions/BrowseFractionsTab.tsx:search", "");
-  const searchMaterial = useSearchFieldMaterial();
+  const searchMaterial = useSearchFieldMaterial(true);
   const debounced = useDebouncedValue(search, 300);
   const { data: listings = NO_LISTINGS, isLoading, isError, refetch, isRefetching } = useMarketListings(sort, debounced, chains);
   const { data: sellerStats = NO_STATS } = useSellerStatsBatch(listings.map((l) => l.seller_address));

@@ -232,7 +232,7 @@ export function UsernamesBody({
   initialHandle?: string;
 }) {
   const scroller = useAppTheme().theme === "scroller";
-  const searchMaterial = useSearchFieldMaterial();
+  const searchMaterial = useSearchFieldMaterial(true);
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();

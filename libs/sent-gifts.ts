@@ -40,3 +40,21 @@ export function onSentGift(play: (gift: SentGift) => void): () => void {
     if (at >= 0) stages.splice(at, 1);
   };
 }
+
+const warmers: (() => void)[] = [];
+
+/**
+ * A gift is about to be sent from the feed or Stories: its tip sheet is open.
+ * The stage in front gets itself ready, so the gift plays the moment it is paid.
+ */
+export function sentGiftComing(): void {
+  warmers[warmers.length - 1]?.();
+}
+
+export function onSentGiftComing(warm: () => void): () => void {
+  warmers.push(warm);
+  return () => {
+    const at = warmers.indexOf(warm);
+    if (at >= 0) warmers.splice(at, 1);
+  };
+}

@@ -5,6 +5,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, TouchableOpacity, TextInput, FlatList, Keyboard } from "react-native";
+import { useFlatStyles } from "../page/openPage";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
@@ -86,6 +87,7 @@ export default function NetworkLists({
   onToast,
 }: Props) {
   const { t } = useTranslation();
+  const { tile } = useFlatStyles();
   const kit = useKitColors();
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
@@ -303,7 +305,7 @@ export default function NetworkLists({
               contentContainerStyle={{ flexGrow: 1 }}
               ListEmptyComponent={
                 <View className="items-center justify-center py-16 px-8">
-                  <ThemePanel className="bg-theme-neutrals-800/30 rounded-2xl p-5 mb-4">
+                  <ThemePanel className="bg-theme-neutrals-800/30 rounded-2xl p-5 mb-4" style={tile}>
                     <Ionicons name="list-outline" size={36} color={MUTED} />
                   </ThemePanel>
                   <Text className="text-white text-[16px] font-semibold text-center mb-1">
@@ -421,7 +423,7 @@ export default function NetworkLists({
               style={{ minHeight: 56 }}
               accessibilityRole="button"
             >
-              <View className="w-9 h-9 rounded-lg bg-theme-neutrals-800/60 items-center justify-center">
+              <View className="w-9 h-9 rounded-lg bg-theme-neutrals-800/60 items-center justify-center" style={tile}>
                 <Ionicons name={group.id === FAVORITES_GROUP_ID ? "heart" : "list-outline"} size={18} color="#fff" />
               </View>
               <View className="flex-1 ml-3">
@@ -443,7 +445,7 @@ export default function NetworkLists({
           )}
           ListEmptyComponent={
             <View className="items-center justify-center py-16 px-8">
-              <ThemePanel className="bg-theme-neutrals-800/30 rounded-2xl p-5 mb-4">
+              <ThemePanel className="bg-theme-neutrals-800/30 rounded-2xl p-5 mb-4" style={tile}>
                 <Ionicons name="list-outline" size={36} color={MUTED} />
               </ThemePanel>
               <Text className="text-white text-[16px] font-semibold text-center mb-1">{t("network.noLists")}</Text>

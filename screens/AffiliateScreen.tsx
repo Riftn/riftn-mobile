@@ -79,7 +79,7 @@ import {
   joinedPercent,
 } from "../libs/affiliate";
 import { formatAffiliateViews, formatCount } from "../libs/format-count";
-import { useAppTheme } from "../context/ThemeContext";
+import { useFlatStyles } from "../components/page/openPage";
 import { minimalRow } from "../theme/minimal";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { personName, someone } from "../libs/person-name";
@@ -145,13 +145,13 @@ const StatCard: React.FC<{
   exact?: number | null;
   wrapCount?: boolean;
 }> = ({ icon, label, value, hint, exact, wrapCount }) => {
-  const { isMinimal } = useAppTheme();
+  const { row } = useFlatStyles();
   const [showExact, setShowExact] = useState(false);
   const exactText = exact == null ? null : new Intl.NumberFormat().format(exact); // exact-number
   const shortened = !!exactText && value !== null && value !== exactText;
   const detail = shortened ? [exactText, hint].filter(Boolean).join(" · ") : hint;
   return (
-    <View style={[styles.statCard, isMinimal && minimalRow]}>
+    <View style={[styles.statCard, row]}>
       <View style={styles.statHead}>
         <Icon name={icon} size={13} color="#A1A1AA" />
         <Text style={styles.statLabel}>{label}</Text>
@@ -201,7 +201,7 @@ const Step: React.FC<{ n: number; title: string; body: string }> = ({ n, title, 
 const AffiliateRow: React.FC<{ entry: AffiliateReferralEntry; profile?: AccountSummary }> = ({ entry, profile }) => {
   const { showUserProfile } = useUserProfileSheet();
   const { t } = useTranslation();
-  const { isMinimal } = useAppTheme();
+  const { row } = useFlatStyles();
 
   const username = profile?.username || null;
   const name = personName({ displayName: profile?.displayName, username });
@@ -209,7 +209,7 @@ const AffiliateRow: React.FC<{ entry: AffiliateReferralEntry; profile?: AccountS
 
   return (
     <Pressable
-      style={[styles.row, isMinimal && styles.minimalListRow]}
+      style={[styles.row, row && styles.minimalListRow]}
       onPress={() => showUserProfile(username || entry.address, { source: "affiliate" })}
     >
       <Avatar
@@ -1100,7 +1100,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   // Referred accounts read as one list: hairline rows, no gaps between them.
-  minimalListRow: { ...minimalRow, marginTop: 0, paddingHorizontal: 0 },
+  minimalListRow: { ...minimalRow, borderRadius: 0, marginTop: 0, paddingHorizontal: 0 },
   rowName: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   rowNameSkeleton: {
     height: 14,

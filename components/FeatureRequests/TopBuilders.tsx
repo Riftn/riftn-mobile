@@ -19,7 +19,7 @@ import Avatar from "../common/Avatar";
 import AccountBadge from "../common/AccountBadge";
 import { ThemeIcon } from "../page/PageKit";
 import { getAvatarUrl } from "../../libs/misc";
-import { minimalFlat } from "../../theme/minimal";
+import { useFlatStyles } from "../page/openPage";
 import Icon from "../ui/Icon";
 import DraggableSheet from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -264,7 +264,8 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation();
   const base = compact ? 3 : SHOWN;
   const [visible, setVisible] = useState(base);
-  const { skin, isMinimal, theme } = useAppTheme();
+  const { skin, theme } = useAppTheme();
+  const { flat: boxless } = useFlatStyles();
   // Scroller: 8pt corners, and the pick is filled on an inner view because the
   // theme paints a pressable's own fill.
   const flat = theme === "scroller" ? skin : null;
@@ -279,7 +280,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean }) {
   const limit = Math.max(base, visible);
 
   return (
-    <ThemePanel style={[styles.card, Platform.OS === "android" && skin?.card, isMinimal && minimalFlat]}>
+    <ThemePanel style={[styles.card, Platform.OS === "android" && skin?.card, boxless]}>
       <View style={styles.head}>
         <View style={styles.title}>
           <ThemeIcon icon="trophy" size={20} />

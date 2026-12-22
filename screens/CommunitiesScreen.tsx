@@ -1,4 +1,5 @@
 import { useAppTheme } from "../context/ThemeContext";
+import { useFlatStyles } from "../components/page/openPage";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../hooks/useSearchFieldMaterial';
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
@@ -51,7 +52,8 @@ const NO_ROWS: Row[] = [];
 const shownFor = (wallet: string): Shown | null => (lastShown && lastShown.wallet === wallet ? lastShown : null);
 
 const CommunitiesScreen: React.FC = () => {
-  const searchMaterial = useSearchFieldMaterial();
+  const searchMaterial = useSearchFieldMaterial(true);
+  const { openRow } = useFlatStyles();
   const { t } = useTranslation();
   const { headerProps, listProps, refreshOffset } = useCollapsibleScreen();
   const navigation = useNavigation<any>();
@@ -261,7 +263,7 @@ const CommunitiesScreen: React.FC = () => {
           listLoading ? (
             <View accessibilityLabel={t("common.loading", "Loading")}>
               {tiles ? <CommunityTilesLoading /> : [0, 1, 2, 3, 4].map((i) => (
-                <View key={i} className="flex-row items-center bg-theme-neutrals-800 rounded-2xl p-3 mb-3" style={{ opacity: 0.6 }}>
+                <View key={i} className="flex-row items-center bg-theme-neutrals-800 rounded-2xl p-3 mb-3" style={[{ opacity: 0.6 }, openRow]}>
                   <View className="bg-theme-neutrals-700 rounded-xl" style={{ width: 52, height: 52 }} />
                   <View className="flex-1 ml-3">
                     <View className="bg-theme-neutrals-700 rounded" style={{ height: 12, width: "55%", marginBottom: 8 }} />

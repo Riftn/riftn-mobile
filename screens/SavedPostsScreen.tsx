@@ -107,7 +107,7 @@ function savedMatches(item: GetNFTsResult, q: string): boolean {
 }
 
 const SavedPostsScreen: React.FC = () => {
-  const searchMaterial = useSearchFieldMaterial();
+  const searchMaterial = useSearchFieldMaterial(true);
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { isMinimal } = useAppTheme();

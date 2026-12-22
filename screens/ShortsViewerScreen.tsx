@@ -226,6 +226,7 @@ import { ScreenNames } from "../navigation/ScreenNames";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getLiveVideos } from "../services/live.service";
 import { interleaveLive, isLiveSlide, isVerticalFeedLive, LIVE_SLIDE_EVERY, LIVE_SLIDE_MAX, toLiveSlide } from "../libs/live-shorts";
+import { pagerAnchor } from "../libs/pagerAnchor";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../libs/blocked-authors";
 import LiveShortSlide from "../components/Shorts/LiveShortSlide";
 import ScrollerLive, { ScrollerRoom } from "../components/Shorts/ScrollerLive";
@@ -524,6 +525,10 @@ const PEEK_START_PT = 8;
 
 /** How long the pager must be still, finger off, before it is put back on a short. */
 const PAGER_RESNAP_QUIET_MS = 220;
+/** A snap already on its way gets longer: a busy phone can pause it mid-page. */
+const PAGER_RESNAP_MOVING_MS = 600;
+/** Pull this far down on the first Scroller post to start the feed again. */
+const PULL_REFRESH_PT = 110;
 
 interface ShortItemProps {
   preferSide: boolean;
@@ -4569,7 +4574,6 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       if (!home && next.length === 0) navigation.goBack();
       return next;
     });
-    setActiveIndex((i) => Math.max(0, i - 1));
   }, [activeTokenId, navigation, home, closeOptions]);
 
   // Blocking someone — from the options menu or from their profile — takes
@@ -4583,7 +4587,6 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
     closeOptions();
     if (!home && next.length === 0) { navigation.goBack(); return; }
     setItems(next);
-    setActiveIndex((i) => Math.min(i, next.length - 1));
   }, [blockedVersion, navigation, home, closeOptions]);
 
   // Android keeps the incoming frame paused. iOS can preview it silently.
@@ -4652,6 +4655,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 60, minimumViewTime: 120 }).current;
 
   const listRef = useRef<FlatList>(null);
+  const pagerOffsetRef = useRef(0);
   /**
    * The pager, as something a gesture relation can actually name.
    *
@@ -4663,6 +4667,21 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
    * as useHorizontalScrollGuard in context/PagerGestureContext.tsx, from the
    * other side of the relation.
    */
+  // Posts leaving the list must not slide another one under the viewer.
+  const anchoredItems = useRef(items);
+  React.useLayoutEffect(() => {
+    const before = anchoredItems.current;
+    anchoredItems.current = items;
+    if (before === items || !before.length || !items.length) return;
+    const index = activeIndexRef.current;
+    const next = pagerAnchor(before, items, index, peekKeyOf);
+    if (next === index) return;
+    activeIndexRef.current = next;
+    setActiveIndex(next);
+    const offset = next * containerHeight;
+    pagerOffsetRef.current = offset;
+    listRef.current?.scrollToOffset({ offset, animated: false });
+  }, [items, containerHeight]);
   const resnapRef = useRef<() => void>(() => {});
   const pagerTouchedRef = useRef(false);
   const pagerGesture = useMemo(() => Gesture.Native()
@@ -4753,7 +4772,6 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
    * instead, and the list stays wherever the finger was: half of one short,
    * half of the next, with no momentum or end event to commit either.
    */
-  const pagerOffsetRef = useRef(0);
   const openingResnapHeight = useRef(0);
   const resnapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const commentsVisibleRef = useRef(commentsVisible);
@@ -4769,7 +4787,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
 
   const resnapPager = useCallback(() => {
     if (resnapTimer.current) clearTimeout(resnapTimer.current);
-    resnapTimer.current = setTimeout(() => {
+    const check = () => {
       resnapTimer.current = null;
       if (pagerTouchedRef.current || commentsVisibleRef.current) return;
       const height = containerHeight;
@@ -4796,7 +4814,13 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       }
       listRef.current?.scrollToOffset({ offset: index * height, animated: true });
       settlePaging(index * height);
-    }, PAGER_RESNAP_QUIET_MS);
+    };
+    // The list's own scroll reports wait behind busy JavaScript, so the first
+    // look can see where the swipe was, not where it is, and drag a landed
+    // page back. Let them in (each one restarts this) before acting.
+    resnapTimer.current = setTimeout(() => {
+      resnapTimer.current = setTimeout(check, 50);
+    }, pagerPhase.current === "momentum" ? PAGER_RESNAP_MOVING_MS : PAGER_RESNAP_QUIET_MS);
   }, [containerHeight, items.length, hasMeasuredViewport, hasPaged, settlePaging]);
   resnapRef.current = resnapPager;
 
@@ -4807,7 +4831,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   const handlePlayToEnd = useCallback((endedId: string) => {
     const active = itemsRef.current[activeIndexRef.current];
     if (!active || String(active.tokenId ?? active.id) !== endedId) return;
-    if (commentsVisibleRef.current || showOptionsMenuRef.current || pagerTouchedRef.current || getIsLooping()) return;
+    if (commentsVisibleRef.current || showOptionsMenuRef.current || pagerTouchedRef.current || pagerPhase.current !== "idle" || getIsLooping()) return;
     const next = activeIndexRef.current + 1;
     const height = containerHeight;
     if (!(height > 0) || next >= itemsRef.current.length) return;
@@ -4819,6 +4843,40 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   useEffect(() => {
     if (!holdActive && !commentsVisible) resnapPager();
   }, [holdActive, commentsVisible, resnapPager]);
+
+  // Pull down on the first Scroller post. Android's own refresh control wraps
+  // the list in another native view, so adding it on the first post and taking
+  // it away on the second rebuilt the whole pager at the top: the first swipe
+  // landed, jumped back and had to be made again. This never touches the list.
+  const pull = useSharedValue(0);
+  const pullRefresh = useMemo(() => Gesture.Pan()
+    .enabled(Platform.OS === "android" && !!home && activeIndex === 0 && !commentsVisible && !holdActive && !showOptionsMenu)
+    .maxPointers(1)
+    // The caption at the bottom has its own swipe down.
+    .onTouchesDown((e, manager) => {
+      'worklet';
+      if (e.allTouches[0] && e.allTouches[0].y > containerHeight * 0.6) manager.fail();
+    })
+    .activeOffsetY(16)
+    .failOffsetY(-8)
+    .failOffsetX([-24, 24])
+    .simultaneousWithExternalGesture(pagerGesture)
+    .onUpdate((e) => {
+      'worklet';
+      pull.value = Math.max(0, e.translationY);
+    })
+    .onEnd((e, success) => {
+      'worklet';
+      if (success && e.translationY > PULL_REFRESH_PT) runOnJS(restartHome)();
+    })
+    .onFinalize(() => {
+      'worklet';
+      pull.value = withTiming(0, { duration: 180 });
+    }), [home, activeIndex, commentsVisible, holdActive, showOptionsMenu, containerHeight, pagerGesture, restartHome, pull]);
+  const pullStyle = useAnimatedStyle(() => {
+    const share = Math.min(1, pull.value / PULL_REFRESH_PT);
+    return { opacity: share, transform: [{ translateY: share * 64 - 44 }, { rotate: `${share * 270}deg` }] };
+  });
 
   const activeVideoRef = useRef<VideoView>(null);
 
@@ -5040,7 +5098,8 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       {/* The Native gesture is what makes the pager nameable in a relation —
           see pagerGesture. It wraps the list without changing how it scrolls. */}
       <MenuViewport>
-      {hasMeasuredViewport && <GestureDetector gesture={pagerGesture}>
+      {hasMeasuredViewport && <GestureDetector gesture={pullRefresh}><View style={{ flex: 1 }} collapsable={false}>
+      <GestureDetector gesture={pagerGesture}>
         <FlatList
           ref={listRef}
           data={items}
@@ -5070,7 +5129,9 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
             if (!pagerTouchedRef.current) resnapPager();
           }}
           scrollEventThrottle={32}
-          refreshControl={home && activeIndex === 0 ? (
+          // Never added or removed while the pager lives: either one rebuilds
+          // every slide in it.
+          refreshControl={home && Platform.OS === "ios" ? (
             <RefreshControl refreshing={false} tintColor="#fff" colors={["#000"]}
               onRefresh={restartHome} />
           ) : undefined}
@@ -5087,7 +5148,11 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           initialNumToRender={3}
           getItemLayout={getItemLayout}
         />
-      </GestureDetector>}
+      </GestureDetector>
+      {home && Platform.OS === "android" && <Reanimated.View pointerEvents="none" style={[styles.pullSpinner, { top: mediaInsets.top + 92 }, pullStyle]}>
+        <Icon name="RefreshCw" size={20} color="#fff" />
+      </Reanimated.View>}
+      </View></GestureDetector>}
       </MenuViewport>
 
       {/* Fixed header overlay – back left, playback chrome right (as on web).
@@ -5374,6 +5439,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "transparent",
+  },
+  pullSpinner: {
+    position: "absolute", alignSelf: "center", width: 40, height: 40, borderRadius: 20, zIndex: 16,
+    backgroundColor: "#1c1c1e", alignItems: "center", justifyContent: "center",
   },
   backShade: { position: "absolute", top: 0, left: 0, width: 200, height: 200 },
   backButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
