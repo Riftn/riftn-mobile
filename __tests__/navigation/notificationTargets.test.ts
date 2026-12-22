@@ -148,6 +148,15 @@ describe("leaving the notifications drawer on iOS", () => {
     // Posts still open over the drawer, so Back returns to the list.
     expect(screen).toContain("navigation.navigate(ScreenNames.FeedDetail, { tokenId, commentId, postType, overDrawer: true });");
   });
+
+  // That post covers the bottom bar on iPhone. Its reply box kept the bar's
+  // room anyway and floated over the comments.
+  it("rests the reply box on the screen edge when the post covers the bottom bar", () => {
+    const post = readSource("screens/FeedDetailScreen.tsx");
+
+    expect(post).toContain('const overBar = !embedded && Platform.OS === "ios" && !!route?.params?.overDrawer;');
+    expect(post).toContain("embedded ? embeddedBottomInset : overBar ? 0 : TAB_BAR_CONTENT_INSET");
+  });
 });
 
 describe("incoming fraction offers", () => {

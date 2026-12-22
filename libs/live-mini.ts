@@ -74,6 +74,29 @@ export function setLiveMiniMode(mode: LiveMiniMode, float = false): void {
   notify();
 }
 
+export function setLiveMiniMuted(muted: boolean): void {
+  if (!current || !!current.muted === muted) return;
+  current = { ...current, muted };
+  notify();
+}
+
+/**
+ * Puts the sound back after a WebRTC picture closes. On iPhone the app has one
+ * audio session, and WebRTC switches it off when its last sound track goes:
+ * the small window's own player then kept its picture and lost its sound.
+ * Setting `muted` makes expo-video claim the session again, also when the
+ * value does not change. The close lands a moment after it is asked for, so
+ * this is done more than once.
+ */
+export const SOUND_BACK_MS = [250, 1000, 2500, 5000];
+export function keepLiveMiniSound(player: VideoPlayer, url: string): () => void {
+  const timers = SOUND_BACK_MS.map(ms => setTimeout(() => {
+    if (!liveMiniOwnsPlayer(url) || current?.muted) return;
+    try { if (player.playing) player.muted = false; } catch {}
+  }, ms));
+  return () => timers.forEach(clearTimeout);
+}
+
 export function setLiveMiniPlayer(url: string, next: VideoPlayer): void {
   if (liveMiniOwnsPlayer(url)) player = next;
 }
