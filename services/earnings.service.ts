@@ -122,3 +122,13 @@ export async function getEarningsCsv(range: EarningsRangeQuery, timeZone: string
   const text = typeof res === "string" ? res : res?.raw ?? "";
   return text.replace(/^﻿/, "");
 }
+
+/** Every post that ever earned you something, best first. Null while the server has no such list. */
+export async function getEarningPosts(): Promise<{ tokenId: number; net: number }[] | null> {
+  try {
+    const res = await apiClient.get<{ result?: { items: { tokenId: number; net: number }[] } }>("/earnings/posts", { quiet: true });
+    return res.result?.items ?? null;
+  } catch {
+    return null;
+  }
+}

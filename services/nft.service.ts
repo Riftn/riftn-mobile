@@ -879,6 +879,11 @@ export async function deleteComment(input: DeleteCommentInput): Promise<DeleteCo
   }
 }
 
+/** Take down somebody else's comment and its replies. Moderators only, checked on the server. */
+export async function modDeleteComment(commentId: number | string): Promise<DeleteCommentResult> {
+  return apiClient.delete<DeleteCommentResult>(`/mod-content/comment/${Number(commentId)}`, { isAuthRequired: true });
+}
+
 // Pin a comment to the top of a post
 export interface PinCommentResult {
   result: boolean;
@@ -1628,6 +1633,11 @@ export async function deletePost(tokenId: number | string): Promise<DeletePostRe
     console.error('[NFTService] deletePost error', e);
     throw e;
   }
+}
+
+/** Take down somebody else's post. Moderators only, checked on the server. */
+export async function modDeletePost(tokenId: number | string): Promise<DeletePostResponse> {
+  return apiClient.delete<DeletePostResponse>(`/mod-content/post/${encodeURIComponent(String(tokenId))}`, { isAuthRequired: true });
 }
 
 export interface ReportContentInput {

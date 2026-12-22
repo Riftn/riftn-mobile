@@ -5,13 +5,14 @@ import { useAuthActions } from "../context/AuthContext";
 import { AuthService } from "../services/auth.service";
 import { getAccountProfile } from "../services/user.service";
 import { toastError, toastSuccess } from "../libs/toast";
-import { cardKey, readHiddenCards, withHiddenCards } from "../libs/hidden-cards";
+import { HiddenListFullError, cardKey, readHiddenCards, withHiddenCards } from "../libs/hidden-cards";
 
+type Card = { chainId: number; tokenId: string };
 const EMPTY: Set<string> = new Set();
 
 /**
  * The cards a profile took off its Cards tab, plus (on your own profile) a
- * way to remove one or bring it back. Twin of riftn-web use-hidden-cards.
+ * way to remove or bring back one or several at once. Twin of riftn-web use-hidden-cards.
  * Saves by merging into a fresh copy of customs so no other setting is lost.
  */
 export function useHiddenCards(address: string | null | undefined) {
@@ -29,19 +30,23 @@ export function useHiddenCards(address: string | null | undefined) {
   const hidden = data ?? EMPTY;
   const [saving, setSaving] = useState(false);
 
-  const setHidden = useCallback(async (card: { chainId: number; tokenId: string }, hide: boolean) => {
-    if (!addr || saving) return;
-    const key = cardKey(card);
+  /** Resolves true once saved. */
+  const setHidden = useCallback(async (cards: Card | Card[], hide: boolean): Promise<boolean> => {
+    if (!addr || saving) return false;
+    const keys = [cards].flat().map(cardKey);
+    const apply = (set: Set<string>) => {
+      const out = new Set(set);
+      for (const key of keys) if (hide) out.add(key); else out.delete(key);
+      return out;
+    };
     const before = hidden;
-    const optimistic = new Set(before);
-    if (hide) optimistic.add(key); else optimistic.delete(key);
+    const optimistic = apply(before);
     queryClient.setQueryData(queryKey, optimistic);
     setSaving(true);
     try {
       const account = await getAccountProfile(addr);
       const customs = account?.customs as Record<string, unknown> | undefined;
-      const next = readHiddenCards(customs);
-      if (hide) next.add(key); else next.delete(key);
+      const next = apply(readHiddenCards(customs));
       const merged = withHiddenCards(customs, next);
       await AuthService.updateProfile({ customs: JSON.stringify(merged) });
       await patchUser({ customs: merged } as any);
@@ -49,9 +54,13 @@ export function useHiddenCards(address: string | null | undefined) {
       toastSuccess(hide
         ? t("cards.removedFromList", { defaultValue: "Removed from your list" })
         : t("cards.backOnList", { defaultValue: "Back on your list" }));
-    } catch {
+      return true;
+    } catch (error) {
       queryClient.setQueryData(queryKey, before);
-      toastError(t("cards.listSaveFailed", { defaultValue: "Could not save that. Try again." }));
+      toastError(error instanceof HiddenListFullError
+        ? t("cards.hiddenListFull", { defaultValue: "Your hidden list is full. Bring some posts back first." })
+        : t("cards.listSaveFailed", { defaultValue: "Could not save that. Try again." }));
+      return false;
     } finally {
       setSaving(false);
     }

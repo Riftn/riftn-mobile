@@ -1,8 +1,7 @@
 import React, { Suspense, lazy, useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Animated, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import Icon from "../ui/Icon";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { ActivityPlay, ActivityShow } from "./activity-play";
@@ -27,40 +26,62 @@ const faceOf = (address: string, avatar?: string | null) =>
  * something coming up counts down, a replay plays, a mint shows the art, an
  * event its cover and who is going, a post its card.
  */
-export function ActivityPage({ play, cover, face, paused, onReady }: {
+/** The first few pages of a visit say that the picture opens; after that it is known. */
+let hinted = 0;
+const HINTS = 3;
+
+export function ActivityPage({ play, cover, face, paused, muted, onReady }: {
   play: ActivityPlay;
   cover: string | null;
   face: string | null;
   paused: boolean;
+  muted: boolean;
   onReady: () => void;
 }) {
   const { t } = useTranslation();
   const tint = colors[play.kind];
   const hint = play.kind === "stream" || play.kind === "stage" || play.kind === "lobby"
-    ? t("stories.play.swipeJoin", { defaultValue: "Swipe up to join" })
-    : play.kind === "replay" ? t("stories.play.swipeWatch", { defaultValue: "Swipe up to keep watching" })
-    : t("stories.play.swipeOpen", { defaultValue: "Swipe up to open" });
+    ? t("stories.do.tapJoin", { defaultValue: "Tap to join" })
+    : play.kind === "replay" ? t("stories.do.tapWatch", { defaultValue: "Tap to keep watching" })
+    : t("stories.do.tapOpen", { defaultValue: "Tap to open" });
   const show = play.show;
+  const [hinting] = useState(() => hinted < HINTS);
   return (
     <View style={[StyleSheet.absoluteFill, styles.root]}>
       {play.live ? (
-        <LiveSlide play={play} cover={cover} paused={paused} onReady={onReady} />
+        <LiveSlide play={play} cover={cover} paused={paused} muted={muted} onReady={onReady} />
       ) : show ? (
-        <ShowSlide show={show} play={play} cover={cover} face={face} paused={paused} tint={tint} onReady={onReady} />
+        <ShowSlide show={show} play={play} cover={cover} face={face} paused={paused} muted={muted} tint={tint} onReady={onReady} />
       ) : (
         <CoverSlide play={play} cover={cover} face={face} tint={tint[0]} onReady={onReady} />
       )}
-      {show?.type === "event" ? null : (
-        <View style={styles.hint} pointerEvents="none">
-          <Icon name="ChevronUp" size={14} color="rgba(255,255,255,0.7)" />
-          <Text style={styles.hintText} numberOfLines={1}>{hint}</Text>
-        </View>
-      )}
+      {hinting ? <TapHint text={hint} low={show?.type === "stage"} /> : null}
     </View>
   );
 }
 
-function LiveSlide({ play, cover, paused, onReady }: { play: ActivityPlay; cover: string | null; paused: boolean; onReady: () => void }) {
+/** Fades in over the picture and out again; nothing stays on it. */
+function TapHint({ text, low }: { text: string; low: boolean }) {
+  const [opacity] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    hinted += 1;
+    const show = Animated.sequence([
+      Animated.delay(500),
+      Animated.timing(opacity, { toValue: 1, duration: 280, useNativeDriver: true }),
+      Animated.delay(1800),
+      Animated.timing(opacity, { toValue: 0, duration: 400, useNativeDriver: true }),
+    ]);
+    show.start();
+    return () => show.stop();
+  }, [opacity]);
+  return (
+    <Animated.View style={[styles.hint, low && { top: "68%" }, { opacity }]} pointerEvents="none">
+      <View style={styles.hintBox}><Text style={styles.hintText} numberOfLines={1}>{text}</Text></View>
+    </Animated.View>
+  );
+}
+
+function LiveSlide({ play, cover, paused, muted, onReady }: { play: ActivityPlay; cover: string | null; paused: boolean; muted: boolean; onReady: () => void }) {
   const { t } = useTranslation();
   useEffect(() => { onReady(); }, [onReady]);
   const live = play.live!;
@@ -71,12 +92,14 @@ function LiveSlide({ play, cover, paused, onReady }: { play: ActivityPlay; cover
     staleTime: 3000,
     retry: false,
   });
-  const lines = (chat.data ?? []).filter(m => m.messageType === "text" && m.content?.trim()).slice(-3);
+  // Newest first from the server; the last three read downwards.
+  const lines = (chat.data ?? []).filter(m => m.messageType === "text" && m.content?.trim()).slice(0, 3).reverse();
   return (
     <>
       <Suspense fallback={cover ? <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}>
-        <LiveFeedPreview url={live.urls[0]} thumbnail={cover ?? undefined} active paused={paused} streamId={live.streamId} />
+        <LiveFeedPreview sound={!muted} url={live.urls[0]} thumbnail={cover ?? undefined} active paused={paused} streamId={live.streamId} />
       </Suspense>
+      <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.35)", "rgba(0,0,0,0.72)"]} style={styles.liveShade} />
       <View style={styles.liveBadges} pointerEvents="none">
         <Text style={[styles.badge, styles.livePill]}>{t("stories.play.live", { defaultValue: "LIVE" })}</Text>
         {play.crowd ? <Text style={[styles.badge, styles.crowd]}>{play.crowd}</Text> : null}
@@ -135,14 +158,14 @@ function Words({ play, detail }: { play: ActivityPlay; detail?: string | null })
   );
 }
 
-function ShowSlide({ show, play, cover, face, paused, tint, onReady }: {
-  show: ActivityShow; play: ActivityPlay; cover: string | null; face: string | null; paused: boolean; tint: string[]; onReady: () => void;
+function ShowSlide({ show, play, cover, face, paused, muted, tint, onReady }: {
+  show: ActivityShow; play: ActivityPlay; cover: string | null; face: string | null; paused: boolean; muted: boolean; tint: string[]; onReady: () => void;
 }) {
   switch (show.type) {
     case "stage": return <StageSlide spaceId={show.spaceId} play={play} tint={tint} onReady={onReady} />;
     case "lobby": return <LobbySlide show={show} play={play} onReady={onReady} />;
     case "countdown": return <CountdownSlide at={show.at} spaceId={show.spaceId} play={play} tint={tint} onReady={onReady} />;
-    case "replay": return <ReplaySlide url={show.url} cover={cover} paused={paused} onReady={onReady} />;
+    case "replay": return <ReplaySlide url={show.url} cover={cover} paused={paused} muted={muted} onReady={onReady} />;
     case "mint": return <MintSlide postId={show.postId} price={show.price} play={play} cover={cover} tint={tint} onReady={onReady} />;
     case "event": return <EventSlide eventId={show.eventId} place={show.place} going={show.going} play={play} cover={cover} onReady={onReady} />;
     case "post": return <PostSlide text={show.text} video={show.video} play={play} cover={cover} face={face} paused={paused} tint={tint} onReady={onReady} />;
@@ -219,11 +242,11 @@ function CountdownSlide({ at, spaceId, play, tint, onReady }: { at: string; spac
   );
 }
 
-function ReplaySlide({ url, cover, paused, onReady }: { url: string; cover: string | null; paused: boolean; onReady: () => void }) {
+function ReplaySlide({ url, cover, paused, muted, onReady }: { url: string; cover: string | null; paused: boolean; muted: boolean; onReady: () => void }) {
   useEffect(() => { onReady(); }, [onReady]);
   return (
     <Suspense fallback={cover ? <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}>
-      <LiveFeedPreview replay url={url} thumbnail={cover ?? undefined} active paused={paused} />
+      <LiveFeedPreview replay sound={!muted} url={url} thumbnail={cover ?? undefined} active paused={paused} />
     </Suspense>
   );
 }
@@ -279,7 +302,7 @@ function PostSlide({ text, video, play, cover, face, paused, tint, onReady }: {
         {video ? (
           <View style={styles.postMedia}>
             <Suspense fallback={null}>
-              <LiveFeedPreview replay url={video} thumbnail={cover ?? undefined} active paused={paused} />
+              <LiveFeedPreview replay sound={false} url={video} thumbnail={cover ?? undefined} active paused={paused} />
             </Suspense>
           </View>
         ) : cover && !broken ? (
@@ -309,12 +332,14 @@ const styles = StyleSheet.create({
   detail: { color: "rgba(255,255,255,0.78)", fontSize: 14, textAlign: "center" },
   detailLeft: { color: "rgba(255,255,255,0.8)", fontSize: 13 },
   small: { color: "rgba(255,255,255,0.7)", fontSize: 13 },
-  hint: { position: "absolute", left: 0, right: 0, bottom: 68, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 },
-  hintText: { color: "rgba(255,255,255,0.7)", fontSize: 12, fontWeight: "600" },
+  hint: { position: "absolute", left: 0, right: 0, top: "48%", alignItems: "center" },
+  hintBox: { backgroundColor: "rgba(0,0,0,0.62)", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
+  hintText: { color: "#fff", fontSize: 14, fontWeight: "600" },
   liveBadges: { position: "absolute", top: 64, left: 12, flexDirection: "row", gap: 6 },
   badge: { height: 22, lineHeight: 22, paddingHorizontal: 8, borderRadius: 6, overflow: "hidden", color: "#fff", fontSize: 11, fontWeight: "700" },
   livePill: { backgroundColor: "#e5343d" },
   crowd: { backgroundColor: "rgba(0,0,0,0.45)" },
+  liveShade: { position: "absolute", left: 0, right: 0, bottom: 0, height: 300 },
   chat: { position: "absolute", left: 12, right: 72, bottom: 92, gap: 6 },
   chatLine: { flexDirection: "row", alignItems: "center", gap: 6 },
   chatFace: { width: 18, height: 18, borderRadius: 9, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.2)" },

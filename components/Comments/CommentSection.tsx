@@ -22,6 +22,7 @@ import Icon from "../ui/Icon";
 import { COMPOSER } from "./composerLayout";
 import { useGrowingTextInput } from "../../hooks/useGrowingTextInput";
 import { useKeyboardSwap } from "../../hooks/useKeyboardSwap";
+import { isContentModerator } from "../../libs/content-moderator";
 import CommentItem from "./CommentItem";
 import type { TranslateToggle } from "../ui/TranslateButton";
 import CommentMenuHost, { useCommentMenu } from "./CommentMenuHost";
@@ -66,6 +67,7 @@ import {
   reactComment,
   editComment,
   deleteComment,
+  modDeleteComment,
   pinComment,
   hideReply,
   postImageComment,
@@ -429,6 +431,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
   /** This thread is the viewer's own post, which is what a pin needs. */
   const isOwnThread =
     !!userAddress && !!threadAuthor && threadAuthor === userAddress.toLowerCase();
+  const canModerate = !isOwnThread && isContentModerator(userAddress);
 
   // Common Ground mode: a creator-side switch kept in Supabase and only
   // honoured when the row's creator is this post's minter (see
@@ -1523,7 +1526,10 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
       return next;
     });
     try {
-      await deleteComment({ commentId });
+      const author = index >= 0 ? list[index].address?.toLowerCase() : undefined;
+      // Somebody else's comment on somebody else's post goes through the moderator route.
+      const asModerator = canModerate && !!author && author !== userAddress?.toLowerCase();
+      await (asModerator ? modDeleteComment(commentId) : deleteComment({ commentId }));
     } catch (e) {
       console.error('Failed to delete comment:', e);
       updateCommentCount(String(tokenId), removed);
@@ -1531,7 +1537,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
       // Revert by reloading
       await loadComments(true);
     }
-  }, [loadComments, tokenId]);
+  }, [canModerate, loadComments, tokenId, userAddress]);
 
   // Context menu action: delete. Asks first — it is permanent, and the server
   // takes every reply under the comment with it, other people's included, so
@@ -1771,6 +1777,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
           onHide={isOwnThread ? handleHideReply : undefined}
           onReport={userAddress ? handleReportComment : undefined}
           onDelete={handleDeleteComment}
+          canModerate={canModerate}
           onLongPress={handleCommentLongPress}
           tokenId={tokenId}
           contentType={contentType}
@@ -1785,6 +1792,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
       </KeywordFilterGate>
     );
   }, [
+    canModerate,
     threadMeta,
     keyboardHandled,
     handleReply,
@@ -2353,6 +2361,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
         onAnchor={canAnchor ? handleContextAnchor : undefined}
         onPin={isOwnThread ? handlePinComment : undefined}
         onHide={isOwnThread ? handleHideReply : undefined}
+        canModerate={canModerate}
         onLike={handleContextLike}
         onDislike={handleContextDislike}
         onShowLikers={setLikersCommentId}

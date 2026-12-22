@@ -6,6 +6,7 @@ import { useFocusEffect, useRoute } from "@react-navigation/native";
 import LiveStreamPlayer from "../components/VideoPlayer/LiveStreamPlayer";
 import { DarkRoomProvider, useAppTheme } from "../context/ThemeContext";
 import { holdDarkRoom } from "../libs/darkRoomOpen";
+import { coverThemeBackdrop } from "../libs/themeBackdrop";
 import { setNavigationBarDarkIcons } from "../modules/system-bars";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -47,6 +48,9 @@ const LiveViewerScreen: React.FC = () => {
   // wallpaper showed in that strip under a live. Paint it black: the room is
   // full screen, nothing of the theme belongs around it (owner 12-19).
   const { bottom: navInset } = useSafeAreaInsets();
+  // The room is opaque black. The theme's live scene kept drawing behind it
+  // for the whole broadcast, unseen, on top of decoding the picture.
+  useFocusEffect(useCallback(() => coverThemeBackdrop(), []));
   // The picture extends behind the status bar. Keep the root strip under
   // the gesture bar dark in System Light, with light icons on Android.
   useFocusEffect(

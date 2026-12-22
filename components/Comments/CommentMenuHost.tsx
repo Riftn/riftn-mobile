@@ -18,7 +18,7 @@ export function useCommentMenu(measureList?: () => void) {
 }
 
 export default function CommentMenuHost({ controller, tokenId, keyboardInset, aboveTabBar, onLift, liftTop,
-  onReply, onEdit, onDelete, onReport, onAnchor, onPin, onHide, onLike, onDislike, onShowLikers,
+  onReply, onEdit, onDelete, onReport, onAnchor, onPin, onHide, canModerate, onLike, onDislike, onShowLikers,
 }: {
   controller: ReturnType<typeof useCommentMenu>;
   tokenId: number | string | undefined;
@@ -33,6 +33,8 @@ export default function CommentMenuHost({ controller, tokenId, keyboardInset, ab
   onAnchor?: Action;
   onPin?: Action;
   onHide?: Action;
+  /** A moderator may delete anybody's comment. */
+  canModerate?: boolean;
   onLike: Action;
   onDislike: Action;
   onShowLikers: (id: number) => void;
@@ -46,7 +48,7 @@ export default function CommentMenuHost({ controller, tokenId, keyboardInset, ab
         const meta = held?.extra;
         const mine = meta?.isOwnComment ?? false;
         // Post owners get the moderation handler. Editing stays author-only.
-        const canDelete = mine || !!onHide;
+        const canDelete = mine || !!onHide || !!canModerate;
         return (
           <CommentContextMenu
             visible={!!held}

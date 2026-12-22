@@ -1696,6 +1696,7 @@
     "replySent": "Yanıt gönderildi",
     "sendPrivateReply": "Özel bir yanıt gönder",
     "play": {"joinStage": "Sahneye katıl", "joinLive": "Canlıya katıl", "joinGame": "Oyuna katıl", "watchReplay": "Tekrarı izle", "goToPost": "Gönderiye git", "goToEvent": "Etkinliğe git", "collect": "Koleksiyona ekle", "openStage": "Sahneyi aç", "hideStage": "Sahneyi gizle", "hideGame": "Oyunu gizle", "hideReplay": "Tekrarı gizle", "hideMint": "Mint’i gizle", "hideEvent": "Etkinliği gizle", "hidePost": "Gönderiyi gizle", "live": "CANLI", "story": "Hikaye", "swipeJoin": "Katılmak için yukarı kaydır", "swipeWatch": "İzlemeye devam etmek için yukarı kaydır", "swipeOpen": "Açmak için yukarı kaydır", "liveNow": "Şu an canlı", "lobbyPlayers": "{{players}}/{{max}} oyuncu · dolunca başlar", "startsIn": "Başlamasına", "reminded": "{{n}} hatırlatma", "going": "{{n}} katılıyor", "collectPrice": "Koleksiyona ekle · {{price}}", "imGoing": "Katılıyorum", "youreGoing": "Katılıyorsun", "muteCreator": "Yaratıcıyı sessize al", "blockCreator": "Yaratıcıyı engelle", "hidden": "Etkinlik çubuğundan gizlendi", "remindMe": "Hatırlat", "reminderSet": "Hatırlatıcı kuruldu"},
+    "do": {"tapJoin": "Katılmak için dokun", "tapWatch": "İzlemeye devam etmek için dokun", "tapOpen": "Açmak için dokun", "sayTo": "{{name}} için bir şey yaz", "send": "Gönder", "gift": "Hediye gönder", "askToSpeak": "Söz iste", "handUp": "El kaldırıldı", "onStage": "Sahnedesin", "takeSeat": "Yerini al", "lobbyFull": "Lobi dolu", "seats": "{{n}} / {{max}}", "slideMoment": "İstediğin ana kaydır", "slideCollect": "Almak için kaydır", "going": "Geliyorum", "maybe": "Belki", "cant": "Gelemem", "beforeStart": "Başlamadan 10 dakika önce", "whenLive": "Yayın başladığında", "comment": "Yorum ekle", "commented": "Yorum paylaşıldı", "commentFailed": "Yorumun gönderilemedi. Tekrar dene."},
     "activity": {
       "inTime": "{{time}} sonra",
       "creatorBlocked": "İçerik üreticisi engellendi",
@@ -4156,6 +4157,10 @@
     "payDirectNoName": "{{chain}} üzerinde {{symbol}} olarak doğrudan içerik üreticisine gönderilir. Takas yok.",
     "payViaBridgeDpay": "Base'e taşındı ve Riftn Pay'e ödendi, tokenlar yaklaşık bir dakikada gelir",
     "tokenAmount": "{{amount}} token"
+  },
+  "modDelete": {
+    "postBody": "Başka birinin gönderisi herkes için kaldırılır ve kendisine haber verilir. Yönetim panelinden geri getirebilirsin.",
+    "storyBody": "Başka birinin hikâyesi herkes için kaldırılır."
   },
   "postOptions": {
     "muteCreator": "İçerik üreticisini sessize al",
@@ -15325,6 +15330,31 @@
     "watchlist": "Takip listesi"
   },
   "fractions": {
+    "ownPhotos": "Fotoğraflar",
+    "ownVideos": "Videolar",
+    "ownMusic": "Müzik",
+    "ownEarning": "Kazandıranlar",
+    "ownHidden": "Gizlenenler",
+    "ownNoneMatch": "Burada hiç parçan yok",
+    "ownNoneHidden": "Gizlenen yok",
+    "ownNoneHiddenHint": "Bu listeden gizlediğin gönderiler burada bekler. Profilinden de kalkar ama hâlâ senindir.",
+    "ownHide": "Listeden gizle",
+    "ownShow": "Listede göster",
+    "ownHideShort": "Gizle",
+    "ownShowShort": "Göster",
+    "ownSelect": "Seç",
+    "ownSelectHint": "Birkaçını birden gizle veya sat",
+    "ownSelected": "{{n}} seçildi",
+    "ownMore": "{{name}} için diğer seçenekler",
+    "bulkTitle": "Birlikte sat",
+    "bulkHint": "Her gönderi ayrı listelenir, hepsi aynı fiyattan.",
+    "bulkShare": "Her birinden ne kadar",
+    "bulkListed": "Zaten satışta",
+    "bulkIfAllSell": "Hepsi satılırsa",
+    "bulkList": "Hepsini satışa koy",
+    "bulkProgress": "{{done}} / {{total}} listeleniyor",
+    "bulkDone": "Satışa konan: {{n}}",
+    "bulkPartial": "{{total}} gönderiden {{done}} tanesi satışta. Kalanlar hâlâ seçili.",
     "noticeExpired": "Bu teklifin süresi doldu.",
     "noticeFailed": "Teklif doğrulanamadı. Daha sonra tekrar deneyin.",
     "noticeUnavailable": "İlk teklif artık mevcut değil.",
@@ -22786,6 +22816,7 @@
     "pickMonth": "Ay seç"
   },
   "cards": {
+    "hiddenListFull": "Gizli listen dolu. Önce bazı gönderileri geri getir.",
     "tab": "Kartlar",
     "rarityNew": "Henüz dolaşımda değil",
     "rarity": {

@@ -1,5 +1,5 @@
-import React, { useRef } from "react";
-import { FlatList, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import React, { useRef, useState } from "react";
+import { FlatList, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -10,6 +10,7 @@ import { groupMenuItems } from "../../libs/menuGroups";
 import { openInApp } from "../../libs/links.utils";
 import { closeProfileSheetForLink } from "../../libs/deeplink.events";
 import { filterNavRows } from "../../libs/navSearch";
+import { SEARCH_INPUT_CLEAR, useSearchFieldMaterial } from "../../hooks/useSearchFieldMaterial";
 import { menuRoute, useAllowedMenuItems } from "../Home/AppDrawer";
 import Icon from "../ui/Icon";
 
@@ -23,10 +24,14 @@ export default function ScrollerProfileDrawer({ onClose }: { onClose: () => void
   const reduce = useReducedMotion();
   const progress = useSharedValue(reduce ? 1 : 0);
   const allowed = useAllowedMenuItems();
-  const rows = filterNavRows(allowed, "", (key, fallback) => t(key, fallback))
+  const [query, setQuery] = useState("");
+  const field = useRef<TextInput>(null);
+  const material = useSearchFieldMaterial();
+  const searching = !!query.trim();
+  const rows = filterNavRows(allowed, query, (key, fallback) => t(key, fallback))
     .filter(row => !row.disabled && (row.screen || row.url));
   const groups = groupMenuItems(rows.filter(row => row.labelKey !== "nav.wallet" && row.labelKey !== "nav.settings"));
-  const sections = [
+  const sections = searching ? [{ id: "results", title: "", items: rows }] : [
     { id: "assets", title: t("settings.assets"), items: rows.filter(row => row.labelKey === "nav.wallet") },
     ...groups.map(group => ({
       id: group.id,
@@ -34,7 +39,7 @@ export default function ScrollerProfileDrawer({ onClose }: { onClose: () => void
       items: group.items,
     })),
   ];
-  sections.splice(3, 0, { id: "settings", title: "", items: rows.filter(row => row.labelKey === "nav.settings") });
+  if (!searching) sections.splice(3, 0, { id: "settings", title: "", items: rows.filter(row => row.labelKey === "nav.settings") });
 
   // Mount one screen of tools for the slide. Keep headings with the first
   // action so they scroll together and never cover a tap target.
@@ -103,13 +108,41 @@ export default function ScrollerProfileDrawer({ onClose }: { onClose: () => void
         </Animated.View>
         <GestureDetector gesture={pan}>
         <Animated.View style={[{ position: "absolute", right: 0, top: 0, bottom: 0, width, backgroundColor: colors.background }, slide]}>
+          <View style={[styles.search, material.surface, { marginTop: insets.top + 12 }]}>
+            <Icon name="Search" size={16} color={secondary} />
+            <TextInput
+              ref={field}
+              value={query}
+              onChangeText={setQuery}
+              onFocus={material.onFocus}
+              onBlur={material.onBlur}
+              placeholder={t("sidebar.searchMenu")}
+              placeholderTextColor={secondary}
+              accessibilityLabel={t("sidebar.searchMenu")}
+              style={[styles.searchInput, SEARCH_INPUT_CLEAR, { color: ink }]}
+              cursorColor={ink}
+              selectionColor={Platform.OS === "ios" ? ink : undefined}
+              returnKeyType="search"
+              autoCorrect={false}
+              autoCapitalize="none"
+            />
+            {query.length > 0 && (
+              <Pressable accessibilityRole="button" accessibilityLabel={t("sidebar.clearSearch")} style={styles.searchClear}
+                onPress={() => { setQuery(""); field.current?.focus(); }}>
+                <Icon name="X" size={15} color={secondary} />
+              </Pressable>
+            )}
+          </View>
           <FlatList
             data={tools}
             initialNumToRender={Math.ceil(height / 48) + 1}
             maxToRenderPerBatch={6}
             windowSize={3}
             showsVerticalScrollIndicator={false}
-            style={{ marginTop: insets.top, marginBottom: insets.bottom }}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            ListEmptyComponent={<Text style={[styles.empty, { color: secondary }]}>{t("sidebar.noMenuMatches")}</Text>}
+            style={{ marginBottom: insets.bottom }}
             contentContainerStyle={{ paddingTop: 12, paddingBottom: 24, paddingHorizontal: 24 }}
             renderItem={({ item: { item, heading, divider } }) => (
               <View style={divider ? [styles.group, { borderTopColor: colors.border }] : undefined}>
@@ -143,6 +176,10 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   scrim: { flex: 1, backgroundColor: "rgba(0,0,0,0.44)" },
   group: { marginTop: 6, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth },
+  search: { minHeight: 42, marginHorizontal: 24, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 9, borderRadius: 8 },
+  searchInput: { flex: 1, fontSize: 15, paddingVertical: 0 },
+  searchClear: { width: 42, height: 42, marginRight: -12, alignItems: "center", justifyContent: "center" },
+  empty: { fontSize: 14, lineHeight: 20, paddingVertical: 12 },
   heading: { fontWeight: "600", fontSize: 13, lineHeight: 19, marginBottom: 3 },
   row: { minHeight: 48, paddingVertical: 9, flexDirection: "row", alignItems: "center", gap: 12 },
   label: { flex: 1, fontSize: 16, fontWeight: "600", lineHeight: 21 },

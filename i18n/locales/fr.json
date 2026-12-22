@@ -841,6 +841,7 @@
     "replySent": "Réponse envoyée",
     "sendPrivateReply": "Envoyer une réponse privée",
     "play": {"joinStage": "Rejoindre le stage", "joinLive": "Rejoindre le live", "joinGame": "Rejoindre la partie", "watchReplay": "Voir le replay", "goToPost": "Voir la publication", "goToEvent": "Voir l’événement", "collect": "Collectionner", "openStage": "Ouvrir le stage", "hideStage": "Masquer le stage", "hideGame": "Masquer la partie", "hideReplay": "Masquer le replay", "hideMint": "Masquer le mint", "hideEvent": "Masquer l’événement", "hidePost": "Masquer la publication", "live": "EN DIRECT", "story": "Story", "swipeJoin": "Glisse vers le haut pour rejoindre", "swipeWatch": "Glisse vers le haut pour continuer", "swipeOpen": "Glisse vers le haut pour ouvrir", "liveNow": "En direct", "lobbyPlayers": "{{players}} sur {{max}} joueurs · démarre quand c’est complet", "startsIn": "Commence dans", "reminded": "{{n}} rappels", "going": "{{n}} participants", "collectPrice": "Collectionner · {{price}}", "imGoing": "J’y vais", "youreGoing": "Tu y vas", "muteCreator": "Masquer le créateur", "blockCreator": "Bloquer le créateur", "hidden": "Masqué de ta barre d’activité", "remindMe": "Me le rappeler", "reminderSet": "Rappel activé"},
+    "do": {"tapJoin": "Touche pour rejoindre", "tapWatch": "Touche pour continuer", "tapOpen": "Touche pour ouvrir", "sayTo": "Dis quelque chose à {{name}}", "send": "Envoyer", "gift": "Envoyer un cadeau", "askToSpeak": "Demander la parole", "handUp": "Main levée", "onStage": "Tu es sur scène", "takeSeat": "Prends une place", "lobbyFull": "Salon complet", "seats": "{{n}} sur {{max}}", "slideMoment": "Glisse vers n’importe quel moment", "slideCollect": "Glisse pour collectionner", "going": "J’y vais", "maybe": "Peut-être", "cant": "Pas dispo", "beforeStart": "10 minutes avant le début", "whenLive": "Au début du live", "comment": "Ajoute un commentaire", "commented": "Commentaire publié", "commentFailed": "Ton commentaire n’a pas été publié. Réessaie."},
     "activity": {
       "inTime": "dans {{time}}",
       "creatorBlocked": "Créateur bloqué",
@@ -3301,6 +3302,10 @@
     "payDirectNoName": "Envoyé directement au créateur en {{symbol}} sur {{chain}}. Sans swap.",
     "payViaBridgeDpay": "Déplacé vers Base et payé à Riftn Pay, les jetons arrivent dans environ une minute",
     "tokenAmount": "{{amount}} jetons"
+  },
+  "modDelete": {
+    "postBody": "Le post de quelqu’un d’autre sera retiré pour tout le monde, et cette personne sera prévenue. Tu peux le rétablir depuis le panneau d’administration.",
+    "storyBody": "La story de quelqu’un d’autre sera retirée pour tout le monde."
   },
   "postOptions": {
     "muteCreator": "Mettre le créateur en sourdine",
@@ -14465,6 +14470,31 @@
     "watchlist": "Liste de suivi"
   },
   "fractions": {
+    "ownPhotos": "Photos",
+    "ownVideos": "Vidéos",
+    "ownMusic": "Musique",
+    "ownEarning": "Avec gains",
+    "ownHidden": "Masqués",
+    "ownNoneMatch": "Aucune de vos fractions ici",
+    "ownNoneHidden": "Rien de masqué",
+    "ownNoneHiddenHint": "Les publications masquées de cette liste attendent ici. Elles quittent aussi votre profil et restent à vous.",
+    "ownHide": "Masquer de la liste",
+    "ownShow": "Afficher dans la liste",
+    "ownHideShort": "Masquer",
+    "ownShowShort": "Afficher",
+    "ownSelect": "Sélectionner",
+    "ownSelectHint": "Masquer ou vendre plusieurs à la fois",
+    "ownSelected": "{{n}} sélectionnées",
+    "ownMore": "Plus d’options pour {{name}}",
+    "bulkTitle": "Vendre ensemble",
+    "bulkHint": "Chaque publication a sa propre annonce, toutes au même prix.",
+    "bulkShare": "Quelle part de chacune",
+    "bulkListed": "Déjà en vente",
+    "bulkIfAllSell": "Si tout se vend",
+    "bulkList": "Tout mettre en vente",
+    "bulkProgress": "Mise en vente {{done}} sur {{total}}",
+    "bulkDone": "Mises en vente : {{n}}",
+    "bulkPartial": "{{done}} sur {{total}} en vente. Les autres restent sélectionnées.",
     "noticeExpired": "Cette offre a expiré.",
     "noticeFailed": "Impossible de vérifier l’offre. Réessayez plus tard.",
     "noticeUnavailable": "L’offre initiale n’est plus disponible.",
@@ -21926,6 +21956,7 @@
     "pickMonth": "Choisis un mois"
   },
   "cards": {
+    "hiddenListFull": "Votre liste masquée est pleine. Rétablissez d’abord des publications.",
     "tab": "Cartes",
     "rarityNew": "Pas encore en circulation",
     "rarity": {

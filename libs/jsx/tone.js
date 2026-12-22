@@ -447,6 +447,35 @@ function isMediaFrame(type, props) {
   return false;
 }
 
+/** Plain boxes only: a navigator or a pager reads its own children. */
+let boxTypes;
+function isBox(type) {
+  if (!boxTypes) {
+    boxTypes = new Set([require("react-native").View, require("react-native").Animated?.View]);
+    try {
+      boxTypes.add(require("react-native-reanimated").default.View);
+    } catch (_) {
+      // Not in this build or test.
+    }
+    boxTypes.delete(undefined);
+  }
+  return boxTypes.has(type);
+}
+
+function hasEmptySlot(children) {
+  if (!Array.isArray(children)) return false;
+  for (let i = 0; i < children.length; i++) {
+    if (children[i] == null || children[i] === false) return true;
+  }
+  return false;
+}
+
+/** Dark over a picture, otherwise whatever is around it. */
+function PictureScope({ over, children }) {
+  const around = React.useContext(KeepDark);
+  return jsxAny(KeepDark.Provider, { value: over || around, children });
+}
+
 /** The type and props an element is created with while System Light is on. */
 function tone(type, props) {
   // An element already wrapped by this pass comes back through it whenever a
@@ -463,8 +492,16 @@ function tone(type, props) {
     // text tile (#F2F2F4) came out near-black under its ink words.
     return [KeepDarkHost, { ...props, __keepType: type }];
   }
-  if (isMediaFrame(type, props)) {
-    props = { ...props, children: jsxAny(KeepDark.Provider, { value: true, children: props.children }) };
+  const over = isMediaFrame(type, props);
+  // A box with an empty slot may hold its picture later, or held it a moment
+  // ago (a poster leaving once its clip plays). It gets the same scope either
+  // way: wrapping it only while the picture was there built everything beside
+  // the picture again each time it came or went, and a video opened from the
+  // feed stopped and started over 2.5 seconds in.
+  if (isBox(type) ? over || hasEmptySlot(props.children) : over) {
+    props = { ...props, children: jsxAny(PictureScope, { over, children: props.children }) };
+  }
+  if (over) {
     // Class colours too (`text-white` over the picture), as `dark-surface`
     // does. Not on a style function: NativeWind would drop that style.
     if (typeof props.style !== "function") {

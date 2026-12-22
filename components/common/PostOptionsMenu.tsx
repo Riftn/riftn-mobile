@@ -39,6 +39,7 @@ import {
   editPost,
   togglePostVisibility,
   deletePost,
+  modDeletePost,
 } from "../../services/nft.service";
 import { followUser, unfollowUser } from "../../services/user.service";
 import { blockUser, unblockUser } from "../../services/block.service";
@@ -72,6 +73,7 @@ const mutedFromMenu = new Set<string>();
 const blockedFromMenu = new Map<string, boolean>();
 const followActionsInFlight = new Set<string>();
 import { useUser, useAuthActions } from "../../context/AuthContext";
+import { isContentModerator } from "../../libs/content-moderator";
 import { toastSuccess, toastError, toastInfo, toastWithAction } from "../../libs";
 import { WEBSITE_LINK } from "../../config";
 import { markPostDeleted } from "../../libs/deleted-posts-store";
@@ -565,6 +567,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
   const showPurchaseOffer = usePurchaseOfferVisible();
   usePerfProbe("PostOptionsMenu");
   const user = useUser();
+  const canModerate = !isOwner && Number(tokenId) > 0 && isContentModerator(user?.walletAddress || user?.address);
   const coAuthors = useCoAuthorState(tokenId, post);
   const viewerAddress = String((user as any)?.walletAddress || (user as any)?.address || "").toLowerCase();
   const isCoAuthor = !!viewerAddress && coAuthors.users.some(u => u.address === viewerAddress);
@@ -768,7 +771,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
     if (tokenId == null) return;
     setDeleteLoading(true);
     try {
-      await deletePost(tokenId);
+      await (canModerate ? modDeletePost(tokenId) : deletePost(tokenId));
       await markPostDeleted(tokenId);
       void queryClient.invalidateQueries({ queryKey: ["fraction-portfolio"] });
       toastSuccess(t("postOptions.postDeleted"));
@@ -784,7 +787,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
     } finally {
       setDeleteLoading(false);
     }
-  }, [tokenId, onDeleteSuccess, onClose, queryClient]);
+  }, [tokenId, canModerate, onDeleteSuccess, onClose, queryClient]);
 
   const handleOpenEdit = useCallback(() => {
     openSubModal(() => setShowEdit(true));
@@ -1555,8 +1558,8 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
             </>
           )}
 
-          {/* Delete — owner only */}
-          {isOwner && (
+          {/* Delete — the owner, or a moderator on somebody else's post */}
+          {(isOwner || canModerate) && (
             <OptionRow
               icon="Trash2"
               label={t("postOptions.deletePost")}
@@ -1608,7 +1611,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
       {deleteOpened && <ConfirmModal
         visible={showDeleteConfirm}
         title={t("postOptions.deleteConfirmTitle")}
-        description={t("postOptions.deleteConfirmDesc")}
+        description={canModerate ? t("modDelete.postBody") : t("postOptions.deleteConfirmDesc")}
         confirmText={t("common.delete")}
         cancelText={t("common.cancel")}
         confirmKind="danger"

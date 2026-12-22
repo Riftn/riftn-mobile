@@ -29,7 +29,7 @@ interface Props {
   onToggleHidden?: (p: TradingCardData, hide: boolean) => void;
 }
 
-const ActionRow: React.FC<{ icon: IconName; title: string; hint: string; onPress: () => void; primary?: boolean; testID?: string }> = ({
+export const ActionRow: React.FC<{ icon: IconName; title: string; hint: string; onPress: () => void; primary?: boolean; testID?: string }> = ({
   icon,
   title,
   hint,

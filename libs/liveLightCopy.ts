@@ -12,7 +12,8 @@
  * couple at a time. The viewer keeps playing the full stream while it starts
  * and swaps over once its playlist answers.
  *
- * Auto requests a copy on a constrained connection or after two stalls.
+ * Auto requests a copy on a constrained connection, on a hot phone or after
+ * two stalls.
  * Source and Data Saver override the automatic decision for this visit.
  */
 
