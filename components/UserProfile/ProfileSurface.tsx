@@ -1,0 +1,202 @@
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Modal, Platform, StyleSheet } from "react-native";
+import { useBackPress } from "../../hooks/useBackPress";
+import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+/** Keep profile motion short enough to follow the tap and the back gesture. */
+export const PROFILE_OPEN_MS = 220;
+export const PROFILE_CLOSE_MS = 180;
+
+/** Keep Android media in the activity window, where AppState can track focus. */
+export default function ProfileSurface({ visible, keepMounted, onClose, onOpenComplete, onCloseComplete, onWindowShown, onNeverShown, children }: {
+  visible: boolean;
+  /** Android: stay built while hidden, so the same profile can come straight back. */
+  keepMounted?: boolean;
+  onClose: () => void;
+  /** The page has finished arriving, so its content can be built. */
+  onOpenComplete?: () => void;
+  /** The page has finished fading away and is no longer drawn. */
+  onCloseComplete?: () => void;
+  /** iPhone: the profile's window is really on screen. */
+  onWindowShown?: () => void;
+  /** iPhone: the window was turned down twice. Defaults to closing the profile. */
+  onNeverShown?: () => void;
+  children: React.ReactNode;
+}) {
+  if (Platform.OS !== "android") {
+    return <IosProfileSurface visible={visible} onClose={onClose} onOpenComplete={onOpenComplete} onCloseComplete={onCloseComplete} onWindowShown={onWindowShown} onNeverShown={onNeverShown}>{children}</IosProfileSurface>;
+  }
+  return <AndroidProfileSurface visible={visible} keepMounted={keepMounted} onClose={onClose} onOpenComplete={onOpenComplete} onCloseComplete={onCloseComplete}>{children}</AndroidProfileSurface>;
+}
+
+/**
+ * iPhone: the same short centre expansion as Android, over the page it opened
+ * from. It used to be the system's full-screen sheet, which slides for about
+ * half a second each way, so going through a few profiles felt slow next to
+ * Android's 220ms.
+ *
+ * Still a Modal, with its own motion switched off, because iPhone presents
+ * some pages (a video, a live, the composer, a comments sheet) above the app's
+ * root view: a page drawn inside that view would open underneath them.
+ */
+function IosProfileSurface({ visible, onClose, onOpenComplete, onCloseComplete, onWindowShown, onNeverShown, children }: {
+  visible: boolean;
+  onClose: () => void;
+  onOpenComplete?: () => void;
+  onCloseComplete?: () => void;
+  onWindowShown?: () => void;
+  onNeverShown?: () => void;
+  children: React.ReactNode;
+}) {
+  const [mounted, setMounted] = useState(visible);
+  const progress = useSharedValue(0);
+  // Which try at putting the window up this is (see the open watch below).
+  const [attempt, setAttempt] = useState(0);
+  const shown = useRef(false);
+  const latest = useRef({ onClose, onCloseComplete, onWindowShown, onNeverShown });
+  latest.current = { onClose, onCloseComplete, onWindowShown, onNeverShown };
+
+  useEffect(() => {
+    if (visible) {
+      setMounted(true);
+      progress.value = withTiming(1, { duration: PROFILE_OPEN_MS, easing: Easing.out(Easing.cubic) }, (finished) => {
+        if (finished && onOpenComplete) runOnJS(onOpenComplete)();
+      });
+      return;
+    }
+    progress.value = withTiming(0, { duration: PROFILE_CLOSE_MS, easing: Easing.in(Easing.quad) }, (finished) => {
+      if (!finished) return;
+      runOnJS(setMounted)(false);
+      if (onCloseComplete) runOnJS(onCloseComplete)();
+    });
+  }, [visible, progress, onOpenComplete, onCloseComplete]);
+
+  // The window has to go once the page has faded, even if the fade's own
+  // "done" never comes back (cut short by another animation, the app set
+  // aside mid-fade). A see-through window left up takes every tap on the
+  // screen: the app looks fine and answers nothing until it is quit.
+  useEffect(() => {
+    if (visible || !mounted) return;
+    const timer = setTimeout(() => {
+      setMounted(false);
+      latest.current.onCloseComplete?.();
+    }, PROFILE_CLOSE_MS + CLOSE_BACKSTOP_MS);
+    return () => clearTimeout(timer);
+  }, [visible, mounted]);
+
+  // The window going up is UIKit's call. When the screen underneath is busy
+  // presenting or dismissing something else, UIKit turns it down without a
+  // word, and React Native never asks again: the profile never shows, while
+  // the page under it stays locked for it, so the app froze until it was
+  // quit (opening a profile from Search, a follow). The window says when it
+  // is up (onShow); without that it is put up once more, and if that fails
+  // too the profile is closed so the page answers again.
+  const windowUp = visible || mounted;
+  useEffect(() => {
+    if (!windowUp) {
+      shown.current = false;
+      setAttempt(0);
+      return;
+    }
+    if (shown.current) return;
+    const timer = setTimeout(() => {
+      if (shown.current) return;
+      reportWindowNotShown(attempt);
+      if (attempt < 1) setAttempt(attempt + 1);
+      else (latest.current.onNeverShown ?? latest.current.onClose)();
+    }, OPEN_WATCH_MS);
+    return () => clearTimeout(timer);
+  }, [windowUp, attempt]);
+  const handleShow = useCallback(() => {
+    shown.current = true;
+    latest.current.onWindowShown?.();
+  }, []);
+
+  const motion = useAnimatedStyle(() => ({
+    opacity: progress.value,
+    transform: [{ translateY: (1 - progress.value) * 16 }, { scale: 0.94 + progress.value * 0.06 }],
+  }));
+
+  // The window goes only once the page has faded out, or Back would cut it off.
+  if (!visible && !mounted) return null;
+  return (
+    <Modal key={attempt} visible transparent animationType="none" presentationStyle="overFullScreen"
+      onRequestClose={onClose} onShow={handleShow} statusBarTranslucent>
+      <Animated.View pointerEvents={visible ? "auto" : "none"} style={[StyleSheet.absoluteFill, motion]}>
+        {children}
+      </Animated.View>
+    </Modal>
+  );
+}
+
+/** Past the fade's own length, the window is taken down anyway. */
+const CLOSE_BACKSTOP_MS = 600;
+/**
+ * How long the window has to come up. It is up within a frame or two when it
+ * works; this leaves room for a slow phone and a busy moment.
+ */
+const OPEN_WATCH_MS = 2_500;
+
+function reportWindowNotShown(attempt: number) {
+  try {
+    require("../../libs/errorReporter").reportError("ProfileSurface", ["profile window never showed"], {
+      level: "info",
+      metadata: { attempt, then: attempt < 1 ? "put up again" : "closed" },
+    });
+  } catch {}
+}
+
+/**
+ * Expand from the centre on the UI thread, keeping the source page behind it.
+ * The full-height slide made an ordinary profile feel like a modal sheet.
+ */
+function AndroidProfileSurface({ visible, keepMounted, onClose, onOpenComplete, onCloseComplete, children }: {
+  visible: boolean;
+  keepMounted?: boolean;
+  onClose: () => void;
+  onOpenComplete?: () => void;
+  onCloseComplete?: () => void;
+  children: React.ReactNode;
+}) {
+  const insets = useSafeAreaInsets();
+  const [mounted, setMounted] = useState(visible);
+  const progress = useSharedValue(visible ? 1 : 0);
+
+  useEffect(() => {
+    if (visible) {
+      setMounted(true);
+      progress.value = withTiming(1, { duration: PROFILE_OPEN_MS, easing: Easing.out(Easing.cubic) }, (finished) => {
+        if (finished && onOpenComplete) runOnJS(onOpenComplete)();
+      });
+      return;
+    }
+    progress.value = withTiming(0, { duration: PROFILE_CLOSE_MS, easing: Easing.in(Easing.quad) }, (finished) => {
+      if (!finished) return;
+      runOnJS(setMounted)(false);
+      if (onCloseComplete) runOnJS(onCloseComplete)();
+    });
+  }, [visible, progress, onOpenComplete, onCloseComplete]);
+
+  useBackPress(onClose, visible);
+
+  const motion = useAnimatedStyle(() => ({
+    opacity: progress.value,
+    transform: [{ translateY: (1 - progress.value) * 16 }, { scale: 0.94 + progress.value * 0.06 }],
+  }));
+
+  // Rendered in the same commit as the tap, not an effect later.
+  if (!visible && !mounted && !keepMounted) return null;
+  return (
+    <Animated.View
+      pointerEvents={visible ? "auto" : "none"}
+      accessibilityElementsHidden={!visible}
+      importantForAccessibility={visible ? "auto" : "no-hide-descendants"}
+      style={[StyleSheet.absoluteFill, {
+        top: -insets.top, bottom: -insets.bottom,
+        left: -insets.left, right: -insets.right,
+      }, motion]}>
+      {children}
+    </Animated.View>
+  );
+}
