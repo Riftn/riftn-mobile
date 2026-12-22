@@ -1182,8 +1182,9 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
   /** The first tap pauses/resumes immediately. If tap two arrives, put that
    *  reversible toggle back before resolving Like/Love. */
   const singleTapToggledPlaybackRef = useRef(false);
-  /** A single-tap pause waits PAUSE_TAP_DELAY_MS so a double tap (a like)
-   *  never pauses the Short at all; tap two cancels it. */
+  /** A single tap's pause, or its hiding of the buttons, waits
+   *  PAUSE_TAP_DELAY_MS so a double tap (a like) never does either; tap two
+   *  cancels it. */
   const pendingPauseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelPendingPause = () => {
     if (!pendingPauseTimerRef.current) return false;
@@ -2221,9 +2222,9 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
       if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
       lastTapRef.current = now;
       tapCountRef.current = 1;
-      // Both actions are reversible, so they happen on finger-up instead of
-      // making a normal tap feel broken for the whole double-tap window. Tap
-      // two below silently reverses this before showing the reaction.
+      // A pause, and hiding or showing the buttons, wait a moment so a second
+      // tap (a like) can cancel them before anything on screen moves. Resuming
+      // is instant, and tap two below silently reverses it.
       if (inPauseZone) {
         // The auto-clear was not asked for, so a pause tap also undoes it.
         if (autoHidden) setAutoHidden(false);
@@ -2243,11 +2244,16 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
         }
       } else {
         singleTapToggledPlaybackRef.current = false;
-        singleTapChromeRef.current = { overlaysHidden, autoHidden };
+        cancelPendingPause();
         const hide = !(overlaysHidden || autoHidden);
-        setOverlaysHidden(hide);
-        setAutoHidden(false);
-        if (hide) setCaptionExpanded(false);
+        pendingPauseTimerRef.current = setTimeout(() => {
+          pendingPauseTimerRef.current = null;
+          // Still in the double-tap window: tap two puts this back.
+          singleTapChromeRef.current = { overlaysHidden, autoHidden };
+          setOverlaysHidden(hide);
+          setAutoHidden(false);
+          if (hide) setCaptionExpanded(false);
+        }, PAUSE_TAP_DELAY_MS);
       }
       tapTimerRef.current = setTimeout(() => {
         tapTimerRef.current = null;
@@ -3116,7 +3122,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
         {photoMedia?.audioPost && <ShortsAudioStage id={String(tokenId)} cover={photoMedia.thumbnail} artist={displayName} width={SCREEN_WIDTH}
           top={onFeedMenu ? insets.top + 96 : topChromeBand} bottom={stackBottom} stackHeight={overlayHeight} active={isActive}
           sounding={isPlaying && !isMuted && volume > 0} progress={progress} getDuration={getClipDuration} onSeek={seekSong} onToggle={toggleSong} touchAt={stageTouchAt} pagerGesture={pagerGesture} />}
-        {photoMedia && !photoMedia.audioPost && <ShortsPhotoPager images={photoMedia.imageUrls} active={isActive} galleryKey={String(tokenId)} width={SCREEN_WIDTH} pagerGesture={pagerGesture} counterTop={topChromeBand + 4} />}
+        {photoMedia && !photoMedia.audioPost && <ShortsPhotoPager images={photoMedia.imageUrls} active={isActive} galleryKey={String(tokenId)} width={SCREEN_WIDTH} pagerGesture={pagerGesture} counterTop={onFeedMenu ? insets.top + 108 : topChromeBand + 4} />}
         {showLockCard && (
           <ReelLockCard
             subscribers={subLocked}
