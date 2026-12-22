@@ -43,9 +43,20 @@ export default function MarketPulse() {
   const c = useKitColors();
   const [period, setPeriod] = useState<PulsePeriod>("7d");
   const [open, setOpen] = useState<PulseKey | null>(null);
-  const { data } = useMarketPulseData();
+  const { data, isLoading } = useMarketPulseData();
   const stats = useMemo(() => (data ? marketPulse(data.trades, data.listings, period) : null), [data, period]);
-  if (!stats) return null;
+  if (!stats) {
+    // The six numbers keep their place while they load, so the list below stays put.
+    if (!isLoading) return null;
+    return (
+      <View style={styles.wrap} testID="market-pulse-loading">
+        <View style={styles.periods}><View style={styles.period} /></View>
+        <View style={styles.grid}>
+          {Array.from({ length: 6 }, (_, i) => <View key={i} style={[styles.card, styles.cardWait]} />)}
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.wrap} testID="market-pulse">
@@ -117,6 +128,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.10)",
   },
+  cardWait: { height: 63 },
   cardOpen: { borderColor: "rgba(255,255,255,0.30)" },
   cardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6 },
   label: { flex: 1, color: "#808089", fontSize: 10, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.4 },

@@ -9,6 +9,7 @@ import { useNavigation } from "@react-navigation/native";
 import { formatCount } from "../../libs/format-count";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { booksApi, type Book } from "../../libs/books-api";
+import LateArrival from "../common/LateArrival";
 import { BOOK_INK, BOOK_MUTED, BookCover, useBooksCopy } from "./BookParts";
 
 export default function ProfileBooksRow({ address }: { address?: string | null }) {
@@ -30,6 +31,7 @@ export default function ProfileBooksRow({ address }: { address?: string | null }
 
   if (!books.length) return null;
   return (
+    <LateArrival late>
     <View style={styles.wrap}>
       <View style={styles.head}>
         <Text numberOfLines={1} style={styles.label}>{tx("profileBooks")}</Text>
@@ -49,6 +51,7 @@ export default function ProfileBooksRow({ address }: { address?: string | null }
         ))}
       </ScrollView>
     </View>
+    </LateArrival>
   );
 }
 

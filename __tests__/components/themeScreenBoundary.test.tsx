@@ -11,6 +11,7 @@ jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ theme: mo
 jest.mock('../../components/ErrorBoundary', () => ({ __esModule: true, default: ({ children }: any) => children }));
 jest.mock('../../libs/crashRecovery', () => ({ restartApp: jest.fn() }));
 jest.mock('../../components/common/SwipeBackBoundary', () => 'SwipeBackBoundary');
+jest.mock('../../components/common/MediaSteadyPage', () => 'MediaSteadyPage');
 jest.mock('@expo/vector-icons/Ionicons', () => () => null);
 // The shared react-native mock has no View; the boundary wraps screens in one.
 (require('react-native') as { View?: unknown }).View ??= 'View';

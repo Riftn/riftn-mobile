@@ -20,8 +20,8 @@ export async function uploadExperienceLogo(uri: string): Promise<string> {
   const gif = /\.gif($|\?)/i.test(uri);
   // @ts-ignore RN FormData file shape
   fd.append('logo', { uri, name: `logo_${Date.now()}.${gif ? 'gif' : 'jpg'}`, type: gif ? 'image/gif' : 'image/jpeg' } as any);
-  const res: any = await xhrUploadFormData<any>({ endpoint: '/profile-experience/logo', formData: fd, abortRef: { current: false } });
-  const key = res?.result;
-  if (!res?.status || typeof key !== 'string') throw new Error(res?.error || 'Upload failed');
+  // The uploader already hands back the answer's `result`, the key itself.
+  const key = await xhrUploadFormData<any>({ endpoint: '/profile-experience/logo', formData: fd, abortRef: { current: false } });
+  if (typeof key !== 'string') throw new Error('Upload failed');
   return key;
 }

@@ -23,6 +23,7 @@ import TeamSessionPill from "../components/TeamSessionPill";
 import { navigationRef } from "../App";
 import { noteNavigationAction, notePageBackCancelled, notePageLeaving, notePageShown, onNavigationState, subscribePageEvents, takePeekCancel } from "../libs/returnTrip";
 import { holdThemeBackdrop } from "../libs/themeBackdrop";
+import { isProfileCovering } from "../libs/profileCover";
 import { TabBarHideProvider } from "../context/TabBarHideContext";
 import ChatRouteShell from "../components/DM/ChatRouteShell";
 import CoveredPageFade from "./CoveredPageFade";
@@ -772,7 +773,12 @@ function AppNavigatorContent() {
           // One route per clip opened, so a tile tapped while the last viewer
           // is still leaving opens that tile, not the viewer being closed.
           getId={({ params }) => shortsViewerRouteId(params)}
-          options={{ presentation: 'transparentModal', contentStyle: { backgroundColor: 'transparent' } }}
+          options={() => ({
+            presentation: 'transparentModal',
+            contentStyle: { backgroundColor: 'transparent' },
+            // Under a profile that is still up: no entrance to see.
+            ...(isProfileCovering() ? { animation: 'none' as const } : null),
+          })}
           // The viewer already has the tapped clip and poster. Paint that seed
           // during entry instead of replacing loaded media with a route shell.
           getComponent={() => require("../screens/ShortsViewerScreen").default}
@@ -846,7 +852,11 @@ function AppNavigatorContent() {
           name={ScreenNames.LiveViewer}
           // Match Shorts. An iOS page sheet exposes the previous screen above
           // rounded corners, even when the video fills its entire container.
-          options={{ presentation: 'transparentModal', contentStyle: { backgroundColor: 'transparent' } }}
+          options={() => ({
+            presentation: 'transparentModal',
+            contentStyle: { backgroundColor: 'transparent' },
+            ...(isProfileCovering() ? { animation: 'none' as const } : null),
+          })}
           getComponent={getLiveViewerScreen}
         />
         <Stack.Screen

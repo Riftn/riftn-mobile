@@ -3,6 +3,7 @@ import { Modal, Platform, StyleSheet } from "react-native";
 import { useBackPress } from "../../hooks/useBackPress";
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useEdgeToEdgeMedia } from "../../libs/edgeToEdgeMedia";
 
 /** Keep profile motion short enough to follow the tap and the back gesture. */
 export const PROFILE_OPEN_MS = 220;
@@ -24,8 +25,10 @@ function useProfileMotion() {
 }
 
 /** Keep Android media in the activity window, where AppState can track focus. */
-export default function ProfileSurface({ visible, keepMounted, onClose, onOpenComplete, onCloseComplete, onWindowShown, onNeverShown, children }: {
+export default function ProfileSurface({ visible, held, keepMounted, onClose, onOpenComplete, onCloseComplete, onWindowShown, onNeverShown, children }: {
   visible: boolean;
+  /** Android: closed, but solid until what was opened from it is in place under it. */
+  held?: boolean;
   /** Android: stay built while hidden, so the same profile can come straight back. */
   keepMounted?: boolean;
   onClose: () => void;
@@ -42,7 +45,7 @@ export default function ProfileSurface({ visible, keepMounted, onClose, onOpenCo
   if (Platform.OS !== "android") {
     return <IosProfileSurface visible={visible} onClose={onClose} onOpenComplete={onOpenComplete} onCloseComplete={onCloseComplete} onWindowShown={onWindowShown} onNeverShown={onNeverShown}>{children}</IosProfileSurface>;
   }
-  return <AndroidProfileSurface visible={visible} keepMounted={keepMounted} onClose={onClose} onOpenComplete={onOpenComplete} onCloseComplete={onCloseComplete}>{children}</AndroidProfileSurface>;
+  return <AndroidProfileSurface visible={visible} held={held} keepMounted={keepMounted} onClose={onClose} onOpenComplete={onOpenComplete} onCloseComplete={onCloseComplete}>{children}</AndroidProfileSurface>;
 }
 
 /**
@@ -164,8 +167,9 @@ function reportWindowNotShown(attempt: number) {
  * Expand from the centre on the UI thread, keeping the source page behind it.
  * The full-height slide made an ordinary profile feel like a modal sheet.
  */
-function AndroidProfileSurface({ visible, keepMounted, onClose, onOpenComplete, onCloseComplete, children }: {
+function AndroidProfileSurface({ visible, held = false, keepMounted, onClose, onOpenComplete, onCloseComplete, children }: {
   visible: boolean;
+  held?: boolean;
   keepMounted?: boolean;
   onClose: () => void;
   onOpenComplete?: () => void;
@@ -173,6 +177,9 @@ function AndroidProfileSurface({ visible, keepMounted, onClose, onOpenComplete, 
   children: React.ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+  // Over a full-bleed viewer the window already starts at the top of the
+  // screen: reaching up again put the profile's bar under the clock.
+  const fromTop = useEdgeToEdgeMedia();
   const [mounted, setMounted] = useState(visible);
   const { progress, grow, style: motion } = useProfileMotion();
 
@@ -187,12 +194,13 @@ function AndroidProfileSurface({ visible, keepMounted, onClose, onOpenComplete, 
       });
       return;
     }
+    if (held) return;
     progress.value = withTiming(0, { duration: PROFILE_CLOSE_MS, easing: Easing.in(Easing.quad) }, (finished) => {
       if (!finished) return;
       runOnJS(setMounted)(false);
       if (onCloseComplete) runOnJS(onCloseComplete)();
     });
-  }, [visible, progress, grow, onOpenComplete, onCloseComplete]);
+  }, [visible, held, progress, grow, onOpenComplete, onCloseComplete]);
 
   useBackPress(onClose, visible);
 
@@ -204,7 +212,7 @@ function AndroidProfileSurface({ visible, keepMounted, onClose, onOpenComplete, 
       accessibilityElementsHidden={!visible}
       importantForAccessibility={visible ? "auto" : "no-hide-descendants"}
       style={[StyleSheet.absoluteFill, {
-        top: -insets.top, bottom: -insets.bottom,
+        top: fromTop ? 0 : -insets.top, bottom: -insets.bottom,
         left: -insets.left, right: -insets.right,
       }, motion]}>
       {children}

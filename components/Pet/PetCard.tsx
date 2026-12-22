@@ -3,7 +3,7 @@
  * stage, how it feels, and how far it is from growing up. On the creator's
  * profile and in Live Studio.
  */
-import React from "react";
+import React, { useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,6 +11,7 @@ import { formatCount } from "../../libs/format-count";
 import { getCreatorPet, saveMyPet, petMoodKey, petPostKey, petRequestKey, PET_STAGES, type StreamPet } from "../../services/stream-pet.service";
 import PetSprite from "./PetSprite";
 import Icon from "../ui/Icon";
+import LateArrival from "../common/LateArrival";
 import { toastError, toastSuccess } from "../../libs/toast";
 
 export function PetCard({ pet, own = false, className, onHide }: { pet: StreamPet; own?: boolean; className?: string; onHide?: () => void }) {
@@ -106,6 +107,11 @@ export default function ProfilePetCard({ address, own, className }: { address?: 
     },
     onError: (error) => toastError(error, t("settings.failedUpdateSetting")),
   });
+  const [late] = useState(!data);
   if (!data) return null;
-  return <PetCard pet={data} own={own} className={className} onHide={own ? () => hide.mutate() : undefined} />;
+  return (
+    <LateArrival late={late}>
+      <PetCard pet={data} own={own} className={className} onHide={own ? () => hide.mutate() : undefined} />
+    </LateArrival>
+  );
 }

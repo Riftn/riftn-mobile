@@ -62,6 +62,20 @@ it('slides Android profiles inside the activity window and handles the back butt
   act(() => tree.unmount());
 });
 
+it('stays solid while what was opened from it arrives, then fades', () => {
+  let tree!: ReturnType<typeof create>;
+  const at = (visible: boolean, held: boolean) => <ProfileSurface visible={visible} held={held} onClose={jest.fn()}>profile</ProfileSurface>;
+  act(() => { tree = create(at(true, false)); });
+  act(() => { finishSlide[finishSlide.length - 1](true); });
+  const fades = finishSlide.length;
+  act(() => { tree.update(at(false, true)); });
+  expect(finishSlide).toHaveLength(fades);
+  expect(tree.root.findByType('AnimatedView' as any).props.pointerEvents).toBe('none');
+  act(() => { tree.update(at(false, false)); });
+  expect(finishSlide).toHaveLength(fades + 1);
+  act(() => tree.unmount());
+});
+
 it('opens iPhone profiles with the same short motion, in a see-through window of their own', () => {
   const previousOS = Platform.OS;
   Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });

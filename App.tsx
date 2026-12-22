@@ -143,7 +143,7 @@ import HalloweenGhostHost from "./components/Halloween/HalloweenGhostHost";
 import { FrostedBackdropProvider } from "./components/ui/FrostedBackdrop";
 import { loadIconFont } from "./libs/iconFont";
 import { watchTransformOrigin } from "./libs/cdnImage";
-import { setEdgeToEdgeMedia as publishEdgeToEdgeMedia, useEdgeToEdgeMedia } from "./libs/edgeToEdgeMedia";
+import { isEdgeToEdgeRoute, setEdgeToEdgeMedia as publishEdgeToEdgeMedia, useEdgeToEdgeMedia } from "./libs/edgeToEdgeMedia";
 import { useBottomEdgeFree } from "./libs/bottomEdgeFree";
 import DarkRoomStrips from "./components/DarkRoomStrips";
 import { FIRST_SCREEN_MAX_WAIT_MS, whenFirstScreenReady } from "./libs/firstScreenReady";
@@ -669,13 +669,7 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
   }), [isLight, navCard, navBorder, navText, navPrimary]);
 
   const syncMediaInsets = useCallback(() => {
-    const name = navigationRef.getCurrentRoute()?.name;
-    publishEdgeToEdgeMedia(
-      name === ScreenNames.ShortsViewer ||
-      name === ScreenNames.StoryViewer ||
-      name === ScreenNames.LiveViewer ||
-      name === ScreenNames.ImageFeed
-    );
+    publishEdgeToEdgeMedia(isEdgeToEdgeRoute(navigationRef.getCurrentRoute()?.name));
   }, []);
 
   // Handle navigation state change with error protection

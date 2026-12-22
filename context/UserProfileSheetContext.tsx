@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useDeferredValue, useRef, useState, useMemo, useEffect } from 'react';
 import { mediaHandoffThumb } from '../libs/mediaHandoffThumb';
+import { beginProfileCover, endProfileCover, onProfileCoverEnd } from '../libs/profileCover';
 import { Image, Platform, StyleSheet, View } from 'react-native';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { NavigationContainerRefContext } from '@react-navigation/core';
@@ -81,6 +82,13 @@ const HANDOFF_RELEASE_MS = 3_500;
  */
 const IOS_RETURN_AFTER_MEDIA_MS = 420;
 const MEDIA_ROUTES: readonly string[] = [ScreenNames.ShortsViewer, ScreenNames.ImageFeed, ScreenNames.ImageViewer];
+/** The same, with lives. A live never turns a profile's window down for good. */
+const VIEWER_ROUTES: readonly string[] = [...MEDIA_ROUTES, ScreenNames.LiveViewer];
+
+/** Android: what the profile stays up for until it has arrived (libs/profileCover). */
+const COVERED_ENTRANCES: readonly string[] = [ScreenNames.LiveViewer, ScreenNames.ShortsViewer];
+/** Longest it stays, if the viewer never says it has arrived. */
+const COVER_BACKSTOP_MS = 600;
 
 /** The viewer's own way out, with room to spare, before the profile goes up. */
 const IOS_PROFILE_AFTER_VIEWER_MS = 650;
@@ -165,7 +173,22 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
   // screen blinked empty for a frame or two. The timer stays as the backstop.
   const CLOSE_CLEAR_DELAY_MS = PROFILE_CLOSE_MS + 400;
 
+  // Android: closed for something opened from it, and still drawn until that
+  // is known to have arrived, or known to be no viewer at all.
+  const [held, setHeld] = useState(false);
+  const coverClaimedRef = useRef(false);
+  useEffect(() => onProfileCoverEnd(() => setHeld(false)), []);
+  useEffect(() => {
+    if (!held) return;
+    // The new route is announced in the same commit as the close. Nothing by
+    // the next frame: the profile just closed, and goes at once.
+    const frame = requestAnimationFrame(() => { if (!coverClaimedRef.current) endProfileCover(); });
+    const backstop = setTimeout(endProfileCover, COVER_BACKSTOP_MS);
+    return () => { cancelAnimationFrame(frame); clearTimeout(backstop); };
+  }, [held]);
+
   const showUserProfile = useCallback((id: string, opts?: ProfileOpenOptions) => {
+    endProfileCover();
     perfMark('profile:open');
     prefetchUserProfile(id);
     if (clearTimerRef.current) {
@@ -191,13 +214,19 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
     feedProfileHostActiveRef.current = active;
   }, []);
   
-  const hideUserProfile = useCallback(() => {
+  const closeProfile = useCallback((hold: boolean) => {
     const open = visibleRef.current ? identifierRef.current : null;
     let routeKey: string | undefined;
     try { routeKey = nav?.isReady() ? nav.getCurrentRoute()?.key : undefined; } catch {}
     closingProfileRef.current = open && routeKey
       ? { id: open, opts: optionsRef.current, routeKey, at: Date.now() }
       : null;
+    const holding = hold && !!closingProfileRef.current && Platform.OS === 'android' && presentationRef.current === 'modal';
+    if (holding) {
+      coverClaimedRef.current = false;
+      beginProfileCover();
+      setHeld(true);
+    }
     setOpenComplete(false);
     setVisible(false);
     // Delay clearing identifier/options until the close animation finishes to prevent flicker
@@ -208,18 +237,19 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
     clearTimerRef.current = setTimeout(() => {
       clearProfile();
       clearTimerRef.current = null;
-    }, CLOSE_CLEAR_DELAY_MS);
+    }, CLOSE_CLEAR_DELAY_MS + (holding ? COVER_BACKSTOP_MS : 0));
   }, [clearProfile, nav]);
+  const hideUserProfile = useCallback(() => closeProfile(true), [closeProfile]);
 
   // Back, a swipe or a tab in the bar: the person is done with this profile.
   // Only pages opened out of a profile come back to it. Without this, opening
   // anything within 1.5s of going back counted as opened from the profile, and
   // it flashed up again on the next Back (Requests board).
   const dismissUserProfile = useCallback(() => {
-    hideUserProfile();
+    closeProfile(false);
     closingProfileRef.current = null;
     returnToProfileRef.current = null;
-  }, [hideUserProfile]);
+  }, [closeProfile]);
 
   const visibleRef = useRef(visible);
   visibleRef.current = visible;
@@ -230,7 +260,9 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
       let key: string | undefined;
       let route: { name?: string; params?: any } | undefined;
       try { route = nav.getCurrentRoute(); key = (route as any)?.key; } catch { return; }
-      const onMedia = !!route?.name && MEDIA_ROUTES.includes(route.name);
+      const onMedia = !!route?.name && VIEWER_ROUTES.includes(route.name);
+      if (route?.name && COVERED_ENTRANCES.includes(route.name)) coverClaimedRef.current = true;
+      else endProfileCover();
       // Left the page again before the profile came back: it stays closed.
       if (returnTimerRef.current && key !== returnToProfileRef.current?.routeKey) cancelReturn();
       const closing = closingProfileRef.current;
@@ -433,6 +465,7 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
         <LinkedPlaylistContext.Provider value={options?.playlistId}>
           <UserProfileBottomSheet
             visible={visible && presentation === 'modal'}
+            held={held}
             covering={covered}
             usernameOrAddress={identifier ?? kept}
             parked={identifier === null && kept !== null}
