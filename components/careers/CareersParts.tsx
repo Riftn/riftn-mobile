@@ -6,7 +6,9 @@ import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
-import { PageSection, useKitColors } from "../page/PageKit";
+import { useKitColors } from "../page/PageKit";
+import { ShowArtwork } from "../page/Showroom";
+import { PagePanel } from "../page/TileCard";
 import { getAvatarUrl } from "../../libs/misc";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import type { Company } from "../../services/careers.service";
@@ -38,6 +40,16 @@ export function CompanyLogo({ company }: { company: Pick<Company, "name" | "avat
   );
 }
 
+const COVER_ART = ["16", "14", "42", "11", "04", "20", "26"] as const;
+const COVER_TINTS = ["#4a35c9", "#9a4a17", "#0e6b57", "#1f5fa8", "#8a2f5f", "#3d4a63", "#8f2230"] as const;
+
+/** Artwork behind a company, always the same one for the same company. */
+export function CompanyCover({ slug }: { slug: string }) {
+  if (slug === RIFTN_SLUG) return <ShowArtwork art="16" />;
+  const seed = [...slug].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 9973, 7);
+  return <ShowArtwork art={COVER_ART[seed % COVER_ART.length]} tint={COVER_TINTS[Math.floor(seed / COVER_ART.length) % COVER_TINTS.length]} />;
+}
+
 export function VerifiedTick() {
   const { t } = useTranslation();
   return (
@@ -51,7 +63,7 @@ export function VerifiedTick() {
 export function InterviewNote({ anywhere = false }: { anywhere?: boolean }) {
   const { t } = useTranslation();
   return (
-    <PageSection>
+    <PagePanel>
       <View style={styles.note}>
         <Icon name={anywhere ? "ShieldCheck" : "Video"} size={20} color="#FFFFFF" />
         <View style={{ flex: 1 }}>
@@ -59,7 +71,7 @@ export function InterviewNote({ anywhere = false }: { anywhere?: boolean }) {
           <Text style={careersStyles.muted}>{t("careers.interviewBody")}</Text>
         </View>
       </View>
-    </PageSection>
+    </PagePanel>
   );
 }
 
@@ -144,7 +156,8 @@ export function Rows({ children, style }: { children: React.ReactNode; style?: S
 
 export const careersStyles = StyleSheet.create({
   root: { flex: 1 },
-  content: { width: "100%", maxWidth: 672, alignSelf: "center", paddingTop: 4 },
+  content: { width: "100%", maxWidth: 672, alignSelf: "center", paddingTop: 8 },
+  islandBtn: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.07)" },
   muted: { color: "#D4D4D8", fontSize: 13, lineHeight: 18 },
   link: { color: "#D4D4D8", fontSize: 13, lineHeight: 18, textDecorationLine: "underline" },
   label: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },

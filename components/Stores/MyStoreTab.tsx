@@ -40,7 +40,12 @@ import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
 import { runWithPermissions } from "../../libs/permissions.util";
 import { toastError, toastSuccess } from "../../libs/toast";
-import { KitButton, PageEmpty, PageSection, PageTabs } from "../page/PageKit";
+import { formatCount } from "../../libs/format-count";
+import { ChipRow, MarketChip } from "../NftMarket/MarketChips";
+import { KitButton, PageEmpty } from "../page/PageKit";
+import { ShowEmpty, ShowHeroButton } from "../page/Showroom";
+import { PagePanel } from "../page/TileCard";
+import { GlowTabs } from "../ui/GlowTabs";
 import {
   useMyStores,
   useMyListings,
@@ -870,12 +875,12 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
   if (stores.length === 0) {
     return (
       <View>
-        <PageEmpty
-          icon="stores"
+        <ShowEmpty
+          object="gift"
           title={t("stores.openYourStore")}
           body={t("stores.openStoreDescription")}
           action={
-            <KitButton
+            <ShowHeroButton
               label={t("stores.createStore")}
               onPress={() => {
                 setEditingStore(null);
@@ -904,7 +909,14 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
       contentContainerStyle={{ paddingBottom: 28 }}
       showsVerticalScrollIndicator={false}
     >
-      <PageSection>
+      <View style={{ paddingHorizontal: 16, paddingTop: 4 }}>
+        <GlowTabs
+          value={subTab}
+          onChange={setSubTab}
+          tabs={TABS.map((tab) => ({ id: tab.key, label: tab.count ? `${tab.label} ${formatCount(tab.count)}` : tab.label }))}
+        />
+      </View>
+      <View style={{ padding: 16, paddingTop: 6 }}>
       {/* Store header */}
       <View className="dark-surface" style={[styles.storeHeader, { backgroundColor: "#0b0b0d" }]}>
         {activeStore?.banner_url ? (
@@ -960,23 +972,13 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
 
       {/* Store switcher when there's more than one */}
       {stores.length > 1 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10, marginHorizontal: -16 }}>
-          <View style={{ flexDirection: "row", gap: 8, paddingHorizontal: 16 }}>
+        <View style={{ marginTop: 10 }}>
+          <ChipRow>
             {stores.map((s) => (
-              <Pressable
-                key={s.id}
-                onPress={() => setSelectedStoreId(s.id)}
-                style={[styles.chip, activeStore?.id === s.id && styles.chipActive]}
-              >
-                <Text
-                  style={[styles.chipText, activeStore?.id === s.id && styles.chipTextActive]}
-                >
-                  {s.name}
-                </Text>
-              </Pressable>
+              <MarketChip key={s.id} label={s.name} on={activeStore?.id === s.id} onPress={() => setSelectedStoreId(s.id)} />
             ))}
-          </View>
-        </ScrollView>
+          </ChipRow>
+        </View>
       )}
 
       {/* Actions */}
@@ -998,26 +1000,16 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
           }}
         />
       </View>
-      </PageSection>
+      </View>
 
-      {/* Sub tabs */}
-      <PageTabs
-        size="sm"
-        value={subTab}
-        onChange={setSubTab}
-        tabs={TABS.map((tab) => ({ id: tab.key, label: tab.label, count: tab.count }))}
-      />
-
-      <PageSection flush>
+      <PagePanel flush>
 
       {subTab === "listings" && activeStore && (
-        <StoreImport key={activeStore.id} store={activeStore} listings={storeListings} />
+        <View style={styles.importBox}><StoreImport key={activeStore.id} store={activeStore} listings={storeListings} /></View>
       )}
       {subTab === "listings" ? (
         storeListings.length === 0 ? (
-          <Text style={[styles.dim, { textAlign: "center", paddingVertical: 30 }]}>
-            {t("stores.noListingsYet")}
-          </Text>
+          <ShowEmpty small object="gift" title={t("stores.noListingsYet")} />
         ) : (
           storeListings.map((l) => {
             const imgs = Array.isArray(l.images) ? l.images : [];
@@ -1051,18 +1043,16 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
           })
         )
       ) : orders.length === 0 ? (
-        <Text style={[styles.dim, { textAlign: "center", paddingVertical: 30 }]}>
-          {subTab === "orders" ? t("stores.noOrdersYet") : t("stores.noPurchasesYet")}
-        </Text>
+        <ShowEmpty small object={subTab === "orders" ? "coin-bag" : "card"} title={subTab === "orders" ? t("stores.noOrdersYet") : t("stores.noPurchasesYet")} />
       ) : (
-        orders.map((o) => {
+        orders.map((o, index) => {
           const imgs = o.store_listings?.images;
           const img = Array.isArray(imgs) && imgs.length > 0 ? imgs[0] : null;
           const canAdvance = subTab === "orders" && o.status !== "completed";
           return (
             <Pressable
               key={o.id}
-              style={rowStyle}
+              style={[rowStyle, index === 0 && { borderTopWidth: 0 }]}
               onPress={canAdvance ? () => advanceOrder(o) : undefined}
               disabled={!canAdvance}
             >
@@ -1086,7 +1076,7 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
           );
         })
       )}
-      </PageSection>
+      </PagePanel>
 
       {/* The two forms are built the first time each is opened, not with the tab. */}
       <WhenOpened open={storeFormOpen}>
@@ -1195,10 +1185,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 11,
     paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "rgba(255,255,255,0.08)",
+    paddingHorizontal: 14,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: "rgba(255,255,255,0.08)",
   },
+  importBox: { paddingHorizontal: 14 },
   rowThumb: {
     width: 44,
     height: 44,

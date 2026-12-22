@@ -116,6 +116,8 @@ export interface PillHeaderProps {
   /** Search and filters. They wait behind a search button in the pill and
    *  slide out as a full-width drawer attached under it. */
   children?: React.ReactNode;
+  /** No box: a larger title and bare icons straight on the page. */
+  plain?: boolean;
 }
 
 /**
@@ -130,7 +132,7 @@ export default function PillHeader({
   showBack,
   onBack,
   backLabel,
-  iconUrl,
+  iconUrl: pageIcon,
   searchLead,
   leftContent,
   titleAccessory,
@@ -140,6 +142,7 @@ export default function PillHeader({
   pillLine,
   drawerOpen: drawerOpenProp,
   children,
+  plain,
 }: PillHeaderProps) {
   const { t } = useTranslation();
   const { theme, skin, isLight } = useAppTheme();
@@ -172,13 +175,16 @@ export default function PillHeader({
   }, [drawerOpen, reducedMotion, drawerProgress]);
   const { ref, pillStyle, contentStyle } = usePillGlide();
   const media = theme === "scroller" || theme === "immersive";
+  // Scroller and Immersive already draw every page's title without a box.
+  const open = !!plain && !media;
+  const iconUrl = open ? undefined : pageIcon;
   // Scroller: back, the title in the middle, actions, then the tabs on their
   // own line. A search page keeps its one line.
   const scroller = theme === "scroller";
   const stacked = scroller && !pillLine;
   // Both media layouts use the shared light pass for their header ink.
   const ink = "#FFFFFF";
-  const softInk = media ? ink : skin ? skin.tabIcon : "#A1A1AA";
+  const softInk = media || open ? ink : skin ? skin.tabIcon : "#A1A1AA";
   const corner = media ? 0 : skin ? Number(skin.strip.borderRadius ?? FEED_PILL_RADIUS) : FEED_PILL_RADIUS;
   // The light pass turns Scroller's page colour white and the title dark.
   const scrollerFill = isLight && skin ? skin.page : "#000000";
@@ -196,17 +202,17 @@ export default function PillHeader({
   }));
 
   return (
-    <Reanimated.View ref={ref as any} style={[styles.wrap, scroller && styles.scrollerWrap, pageFill, pillStyle]}>
+    <Reanimated.View ref={ref as any} style={[styles.wrap, scroller && styles.scrollerWrap, open && styles.openWrap, pageFill, pillStyle]}>
       <View
         testID="page-header-row"
         style={[
           styles.pill,
-          media ? { borderRadius: 0 } : skin ? { borderRadius: corner } : isLight ? LIGHT_PILL_SHADOW : null,
+          media || open ? { borderRadius: 0 } : skin ? { borderRadius: corner } : isLight ? LIGHT_PILL_SHADOW : null,
         ]}
       >
-        {!media && <><FeedPillSurface /><FeedPillBrackets /></>}
+        {!open && !media && <><FeedPillSurface /><FeedPillBrackets /></>}
         <PageHeaderContext.Provider value>
-          <Reanimated.View style={[styles.row, scroller && styles.scrollerRow, contentStyle]}>
+          <Reanimated.View style={[styles.row, scroller && styles.scrollerRow, open && styles.openRow, contentStyle]}>
             {stacked ? <View style={styles.side} onLayout={(e) => setLeadWidth(Math.round(e.nativeEvent.layout.width))}>{showBack ? (
               <TouchableOpacity
                 onPress={onBack}
@@ -230,7 +236,7 @@ export default function PillHeader({
                 accessibilityLabel={backLabel}
               >
                 <View style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}>
-                  <Icon name="ArrowLeft" size={media ? 22 : 16} color={softInk} strokeWidth={1.8} />
+                  <Icon name="ArrowLeft" size={media || open ? 22 : 16} color={softInk} strokeWidth={1.8} />
                 </View>
               </TouchableOpacity>
             ) : searchLead ? (
@@ -272,7 +278,7 @@ export default function PillHeader({
               <View style={styles.titleBox}>
                 {/* One line only: a page's subtitle is read out, not drawn. */}
                 <View style={styles.titleLine} accessibilityHint={subtitle || undefined}>
-                  <Text numberOfLines={1} accessibilityRole="header" style={[styles.title, theme === "immersive" && !skin && { fontSize: 16, lineHeight: 20 }, { color: ink }]}>
+                  <Text numberOfLines={1} accessibilityRole="header" style={[styles.title, theme === "immersive" && !skin && { fontSize: 16, lineHeight: 20 }, open && styles.openTitle, { color: ink }]}>
                     {title}
                   </Text>
                   {titleBadge ?? null}
@@ -285,11 +291,11 @@ export default function PillHeader({
                 style={[styles.actions, stacked && styles.side, stacked && styles.sideEnd]}
                 onLayout={stacked ? (e) => setEndWidth(Math.round(e.nativeEvent.layout.width)) : undefined}
               >
-                {rightContent ? asPillActions(rightContent, stacked) : null}
+                {rightContent ? asPillActions(rightContent, stacked || plain) : null}
                 {showSearchButton ? (
                   <TouchableOpacity
                     testID="pill-search-button"
-                    onPress={() => setDrawerOpen((open) => !open)}
+                    onPress={() => setDrawerOpen((shown) => !shown)}
                     style={PILL_ACTION}
                     hitSlop={4}
                     accessibilityRole="button"
@@ -346,6 +352,9 @@ const styles = StyleSheet.create({
   pill: { borderRadius: FEED_PILL_RADIUS, overflow: "hidden", zIndex: 2 },
   row: { flexDirection: "row", alignItems: "center", height: PILL_ROW_HEIGHT },
   scrollerWrap: { paddingHorizontal: 0, paddingTop: 0, paddingBottom: 0 },
+  openWrap: { paddingHorizontal: 4, paddingTop: 4, paddingBottom: 4 },
+  openRow: { height: 44 },
+  openTitle: { fontSize: 18, lineHeight: 24, fontWeight: "700", letterSpacing: -0.4 },
   scrollerRow: { height: SCROLLER_ROW_HEIGHT, paddingHorizontal: 4 },
   scrollerLead: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   scrollerTabs: { height: SCROLLER_TABS_HEIGHT, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(255,255,255,0.14)" },

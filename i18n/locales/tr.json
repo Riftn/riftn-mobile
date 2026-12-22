@@ -5929,6 +5929,10 @@
     "loadFailed": "Piyasa verileri yüklenemedi"
   },
   "ads": {
+    "thisWeek": "Bu hafta",
+    "soFar": "Şimdiye kadar",
+    "heroViews": "Reklamların {{views}} görüntülenme aldı",
+    "yourAds": "Reklamların",
     "abTest": "A/B testi",
     "aboutViews": "Yaklaşık {{from}} ile {{to}} arası görüntülenme",
     "adWords": "Reklamdaki yazı",
@@ -6591,7 +6595,16 @@
     "passkeyFailed": "Parmak iziyle oturum açma başarısız oldu. Lütfen tekrar deneyin.",
     "passkeyBackupHint": "Hesabınız bu cihazın parolası içinde yaşar. Çoğu telefonda Google veya Apple hesabınızla eşitlenir ve Ayarlar'da bir şifre yedeği ekleyebilirsiniz."
   },
+  "show": {
+    "seeAll": "Tümünü gör"
+  },
   "careers": {
+    "workAtRiftn": "Riftn'de çalış",
+    "interviewsOnVideo": "Görüşmeler Riftn videosunda yapılır.",
+    "seeRoles": "Pozisyonları gör",
+    "companiesHiring": "İşe alan şirketler",
+    "hiringLine": "İşe mi alıyorsun? Kendi kariyer sayfanı ücretsiz aç.",
+    "view": "Gör",
     "jobTitle": "İş unvanı",
     "jobTitleExample": "Video editörü",
     "workplace": "Nerede",
@@ -8434,6 +8447,10 @@
     "priceRange": "{{min}} ile {{max}} jeton arasında."
   },
   "stores": {
+    "buyNow": "Şimdi Al",
+    "myStores": "Mağazalarım",
+    "justDropped": "Yeni gelenler",
+    "moreToSee": "Daha fazlası",
     "newFrom": "{{store}} mağazasından yeni",
     "sortBy": "Sırala",
     "optionsCheckoutSoon": "Seçenekli satın alma kısa süre içinde açılıyor. Lütfen biraz sonra tekrar dene.",

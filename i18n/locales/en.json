@@ -5245,6 +5245,10 @@
     "loadFailed": "Couldn't load market data"
   },
   "ads": {
+    "thisWeek": "This week",
+    "soFar": "So far",
+    "heroViews": "Your ads got {{views}} views",
+    "yourAds": "Your ads",
     "abTest": "A/B test",
     "aboutViews": "About {{from}} to {{to}} views",
     "adWords": "Words on the ad",
@@ -5907,7 +5911,16 @@
     "passkeyFailed": "Fingerprint sign-in failed. Please try again.",
     "passkeyBackupHint": "Your account lives in this device's passkey. On most phones it syncs with your Google or Apple account, and you can add a password backup in Settings."
   },
+  "show": {
+    "seeAll": "See all"
+  },
   "careers": {
+    "workAtRiftn": "Work at Riftn",
+    "interviewsOnVideo": "Interviews happen on Riftn video.",
+    "seeRoles": "See roles",
+    "companiesHiring": "Companies hiring",
+    "hiringLine": "Hiring? Get your own Careers page, free.",
+    "view": "View",
     "jobTitle": "Job title",
     "jobTitleExample": "Video editor",
     "workplace": "Where",
@@ -7768,6 +7781,10 @@
     "boughtToVaultToast": "@{{handle}} is now in your usernames"
   },
   "stores": {
+    "buyNow": "Buy Now",
+    "myStores": "My Stores",
+    "justDropped": "Just dropped",
+    "moreToSee": "More to see",
     "newFrom": "New from {{store}}",
     "sortBy": "Sort By",
     "optionsCheckoutSoon": "Buying with options opens shortly. Please try again in a little while.",

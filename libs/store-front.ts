@@ -1,4 +1,4 @@
-/** What the Stores page puts on its big banner. */
+/** What the Stores page puts on its large picture and in its rows. */
 export interface FrontListing {
   id: string;
   store_id: string;
@@ -14,7 +14,7 @@ export const listingPhoto = (listing: Pick<FrontListing, 'images'>): string | un
 
 /**
  * The newest products with a photo that can still be bought. One per store, so
- * nobody fills the banner by listing ten things in a row.
+ * nobody fills the picture by listing ten things in a row.
  */
 export function featuredListings<T extends FrontListing>(newestFirst: readonly T[], max = 5): T[] {
   const stores = new Set<string>();
@@ -26,4 +26,22 @@ export function featuredListings<T extends FrontListing>(newestFirst: readonly T
     featured.push(listing);
   }
   return featured;
+}
+
+export interface ShopListing extends FrontListing {
+  stores?: { name?: string | null } | null;
+}
+
+/** The newest few, then a row for each store with something to browse. One-product stores share the last grid. */
+export function shopRows<T extends ShopListing>(newestFirst: readonly T[], freshMax = 8) {
+  const byStore = new Map<string, T[]>();
+  for (const listing of newestFirst) byStore.set(listing.store_id, [...(byStore.get(listing.store_id) ?? []), listing]);
+  const shops: { id: string; name: string; listings: T[] }[] = [];
+  const rest: T[] = [];
+  for (const [id, listings] of byStore) {
+    const name = listings[0].stores?.name;
+    if (name && listings.length > 1) shops.push({ id, name, listings });
+    else rest.push(...listings);
+  }
+  return { fresh: newestFirst.slice(0, freshMax), shops, rest };
 }

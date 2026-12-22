@@ -5070,6 +5070,10 @@
     "loadFailed": "Impossible de charger les données de marché"
   },
   "ads": {
+    "thisWeek": "Cette semaine",
+    "soFar": "Jusqu'ici",
+    "heroViews": "Vos pubs ont fait {{views}} vues",
+    "yourAds": "Vos publicités",
     "abTest": "Test A/B",
     "aboutViews": "Environ {{from}} à {{to}} vues",
     "adWords": "Texte de la publicité",
@@ -5736,7 +5740,16 @@
     "passkeyFailed": "La connexion par empreinte digitale a échoué. Veuillez réessayer.",
     "passkeyBackupHint": "Votre compte réside dans la clé d'accès de cet appareil. Sur la plupart des téléphones, elle est synchronisée avec votre compte Google ou Apple, et vous pouvez ajouter une sauvegarde de mot de passe dans les Paramètres."
   },
+  "show": {
+    "seeAll": "Tout voir"
+  },
   "careers": {
+    "workAtRiftn": "Travailler chez Riftn",
+    "interviewsOnVideo": "Les entretiens se font en vidéo sur Riftn.",
+    "seeRoles": "Voir les postes",
+    "companiesHiring": "Entreprises qui recrutent",
+    "hiringLine": "Vous recrutez ? Créez votre page Carrières, gratuitement.",
+    "view": "Voir",
     "jobTitle": "Intitulé du poste",
     "jobTitleExample": "Monteur vidéo",
     "workplace": "Lieu",
@@ -7580,6 +7593,10 @@
     "priceRange": "Entre {{min}} et {{max}} jetons."
   },
   "stores": {
+    "buyNow": "Acheter maintenant",
+    "myStores": "Mes magasins",
+    "justDropped": "Vient de sortir",
+    "moreToSee": "À voir aussi",
     "newFrom": "Nouveau chez {{store}}",
     "sortBy": "Trier par",
     "optionsCheckoutSoon": "L'achat avec options arrive très bientôt. Réessaie dans un petit moment.",

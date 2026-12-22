@@ -9,9 +9,11 @@ import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { DeHubLoader } from "../components/DeHubLoader";
-import { KitButton, PageEmpty, PageSection } from "../components/page/PageKit";
+import { KitButton, PageEmpty } from "../components/page/PageKit";
+import { ShowEmpty, ShowHero, ShowHeroText, ShowHeroTitle } from "../components/page/Showroom";
+import { PagePanel } from "../components/page/TileCard";
 import { ApplySheet } from "../components/careers/ApplySheet";
-import { CompanyLogo, InterviewNote, RIFTN_SLUG, Rows, VerifiedTick, careersStyles } from "../components/careers/CareersParts";
+import { CompanyCover, CompanyLogo, InterviewNote, RIFTN_SLUG, Rows, careersStyles } from "../components/careers/CareersParts";
 import { RiftnRoles } from "../components/careers/RiftnRoles";
 import { useAuthState, useUser } from "../context/AuthContext";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
@@ -31,7 +33,7 @@ function JobItem({ job, applied, onApply }: { job: Job; applied: boolean; onAppl
   const long = PREVIEW < job.description.length;
   const [open, setOpen] = useState(false);
   return (
-    <View style={{ paddingHorizontal: 16, paddingVertical: 14, gap: 10 }}>
+    <View style={{ paddingHorizontal: 14, paddingVertical: 14, gap: 10 }}>
       <View style={careersStyles.row}>
         <View style={{ flex: 1, gap: 2 }}>
           <Text accessibilityRole="header" style={careersStyles.title}>{job.title}</Text>
@@ -81,17 +83,17 @@ export default function CompanyCareersScreen() {
   return (
     <View className="bg-theme-background" style={careersStyles.root}>
       <ScreenHeader
+        appearance="plain"
         title={title}
-        subtitle={ours ? t("careers.subtitle") : company?.domain}
         icon="careers"
         rightContent={name ? (
           <Pressable onPress={share} accessibilityRole="button" accessibilityLabel={t("careers.share")} hitSlop={8} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
-            <View style={{ width: 36, height: 36, alignItems: "center", justifyContent: "center" }}><Icon name="Share2" size={18} color="#FFFFFF" /></View>
+            <Icon name="Share2" size={21} color="#FFFFFF" />
           </Pressable>
         ) : undefined}
       />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
-        <ScrollView contentContainerStyle={[careersStyles.content, { paddingBottom: insets.bottom + 32 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[careersStyles.content, !ours && { paddingTop: 0 }, { paddingBottom: insets.bottom + 32 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           {ours && <RiftnRoles />}
           {!ours && isLoading && <View style={{ paddingVertical: 64, alignItems: "center" }}><DeHubLoader size={48} /></View>}
           {!ours && error && !company ? (missing ? (
@@ -101,31 +103,35 @@ export default function CompanyCareersScreen() {
           )) : null}
           {company && (
             <>
-              <PageSection>
-                <View style={careersStyles.row}>
-                  <CompanyLogo company={company} />
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-                      <Text style={[careersStyles.title, { flexShrink: 1 }]}>{company.name}</Text>
-                      <VerifiedTick />
-                    </View>
-                    <Text style={careersStyles.muted}>{t("careers.confirmedDomain", { domain: company.domain })}</Text>
-                    {company.username ? (
-                      <Text accessibilityRole="link" style={[careersStyles.link, { alignSelf: "flex-start" }]} onPress={() => showUserProfile(company.username!)}>@{company.username}</Text>
-                    ) : null}
-                  </View>
-                </View>
-              </PageSection>
+              <View style={{ marginBottom: 12 }}>
+                <ShowHero
+                  label={company.name}
+                  slides={[{
+                    id: company.id,
+                    cover: <CompanyCover slug={company.slug} />,
+                    content: (
+                      <>
+                        <CompanyLogo company={company} />
+                        <ShowHeroTitle>{company.name}</ShowHeroTitle>
+                        <ShowHeroText>{t("careers.confirmedDomain", { domain: company.domain })}</ShowHeroText>
+                        {company.username ? (
+                          <Text accessibilityRole="link" style={[careersStyles.link, { color: "#FFFFFF" }]} onPress={() => showUserProfile(company.username!)}>@{company.username}</Text>
+                        ) : null}
+                      </>
+                    ),
+                  }]}
+                />
+              </View>
               {company.jobs.length ? (
-                <PageSection flush>
+                <PagePanel flush>
                   <Rows>
                     {company.jobs.map((job) => (
                       <JobItem key={job.id} job={job} applied={applied.includes(job.id)} onApply={() => (isSignedIn ? setApplyTo(job) : openSignIn(() => setApplyTo(job)))} />
                     ))}
                   </Rows>
-                </PageSection>
+                </PagePanel>
               ) : (
-                <PageEmpty icon="careers" title={t("careers.noJobs")} body={t("careers.noJobsBody")} />
+                <ShowEmpty small object="suitcase" title={t("careers.noJobs")} body={t("careers.noJobsBody")} />
               )}
             </>
           )}
