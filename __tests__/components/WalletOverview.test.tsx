@@ -20,13 +20,11 @@ jest.mock('../../components/page/PageKit', () => ({
 jest.mock('../../components/Feed/DeHubRefreshControl', () => ({ DeHubRefreshControl: 'RefreshControl' }));
 jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ ownBadgeBalance: 100, balanceData: [] }) }));
 jest.mock('../../hooks/useSubscriptionCredits', () => ({ useSubscriptionCredits: () => ({ data: null }) }));
-jest.mock('../../hooks/useDexSigner', () => ({ useDexSigner: () => jest.fn() }));
 jest.mock('../../hooks/useSurfaceDraft', () => ({ useSurfaceDraft: (_key: string, initial: string) => require('react').useState(initial) }));
-jest.mock('../../libs/aa.write', () => ({ writeContractAA: jest.fn() }));
 jest.mock('../../libs/clipboard.utils', () => ({ copyToClipboard: jest.fn() }));
 jest.mock('../../libs/toast', () => ({ toastInfo: jest.fn(), toastSuccess: jest.fn() }));
 jest.mock('../../components/Wallet/TradeSheet', () => 'TradeSheet');
-jest.mock('../../components/Wallet/ArcSendSheet', () => 'ArcSendSheet');
+jest.mock('../../components/Wallet/SendCoinSheets', () => ({ COIN_ICONS: {}, SendCoinPicker: 'SendCoinPicker', SendCoinSheet: 'SendCoinSheet' }));
 jest.mock('../../components/Wallet/AppTokenSheets', () => ({ AppTokenSendSheet: 'AppTokenSendSheet', AppTokenHistorySheet: 'AppTokenHistorySheet' }));
 const mockAppTokens = { enabled: false, symbol: undefined as string | undefined };
 
@@ -48,7 +46,7 @@ jest.mock('../../config/storefront', () => ({ get DIGITAL_PURCHASES_ENABLED() { 
 jest.mock('../../components/Wallet/BuyTokensSheet', () => ({ __esModule: true, default: () => null }));
 jest.mock('../../libs/token-store', () => ({ TOKEN_STORE_AVAILABLE: false }));
 const mockRefresh = jest.fn();
-const mockWallet = { address: '0x1111111111111111111111111111111111111111', solanaAddress: null, prices: {}, tokens: [], loading: false, refreshing: false, failedChains: [] as Array<{ id: number; name: string }>, refresh: mockRefresh };
+const mockWallet = { address: '0x1111111111111111111111111111111111111111', solanaAddress: null, prices: {} as Record<string, number>, tokens: [] as any[], loading: false, refreshing: false, failedChains: [] as Array<{ id: number; name: string }>, refresh: mockRefresh };
 jest.mock('../../hooks/useWalletTokens', () => ({ useWalletTokens: () => mockWallet }));
 jest.mock('../../hooks/useRiftTipCredits', () => ({
   RIFT_TIP_PURCHASES_AVAILABLE: false,
@@ -59,7 +57,7 @@ import WalletOverview from '../../components/Wallet/WalletOverview';
 import { ScreenNames } from '../../navigation/ScreenNames';
 
 const press = (tree: ReactTestRenderer, label: string) => act(() => tree.root.findAll(node => node.type === 'Pressable' && node.props.accessibilityLabel === label)[0].props.onPress());
-afterEach(() => { jest.clearAllMocks(); mockAppTokens.enabled = false; mockAppTokens.symbol = undefined; mockWallet.failedChains = []; mockStorefront.DIGITAL_PURCHASES_ENABLED = true; });
+afterEach(() => { jest.clearAllMocks(); mockAppTokens.enabled = false; mockAppTokens.symbol = undefined; mockWallet.failedChains = []; mockWallet.tokens = []; mockWallet.prices = {}; mockStorefront.DIGITAL_PURCHASES_ENABLED = true; });
 
 it('offers no buying, staking, bridging or trading in the App Store build', () => {
   mockStorefront.DIGITAL_PURCHASES_ENABLED = false; let tree!: ReactTestRenderer;
@@ -112,13 +110,30 @@ it('offers retry for failed networks without hiding the action buttons', () => {
   act(() => tree.unmount());
 });
 
-it('sends app tokens only, never onchain, once app tokens are on', () => {
+it('goes straight to Tokens when that is all there is to send', () => {
   mockAppTokens.enabled = true; let tree!: ReactTestRenderer;
   act(() => { tree = create(<WalletOverview onBuy={jest.fn()} onStake={jest.fn()} />); });
   expect(tree.root.findAll(node => node.type === 'Pressable' && node.props.accessibilityLabel === 'Tokens, 1,500')).toHaveLength(1);
   press(tree, 'wallet.send');
   expect(tree.root.findByType('AppTokenSendSheet' as any).props.open).toBe(true);
-  expect(tree.root.findAll(node => (node.type as any) === 'SendTokenSheet')).toHaveLength(0);
+  expect(tree.root.findByType('SendCoinPicker' as any).props.visible).toBe(false);
+  act(() => tree.unmount());
+});
+
+it('offers every coin held, Solana included, but never the on-chain copy of our own', () => {
+  mockAppTokens.enabled = true; let tree!: ReactTestRenderer;
+  const held = (symbol: string, chainId: number, balance: string) => ({ address: `${symbol}${chainId}`, symbol, name: symbol, decimals: 6, chainId, balance });
+  const sol = held('SOL', 101, '2'); const usdc = held('USDC', 8453, '50');
+  mockWallet.tokens = [held('DHB', 8453, '900'), usdc, held('USDT', 56, '0'), sol];
+  mockWallet.prices = { SOL: 200, USDC: 1 };
+  act(() => { tree = create(<WalletOverview onBuy={jest.fn()} onStake={jest.fn()} />); });
+  press(tree, 'wallet.send');
+  const picker = () => tree.root.findByType('SendCoinPicker' as any).props;
+  expect(picker()).toMatchObject({ visible: true, tokensBalance: '1500', coins: [sol, usdc] });
+  act(() => picker().onPick(sol));
+  expect(picker().visible).toBe(false);
+  expect(tree.root.findByType('SendCoinSheet' as any).props.coin).toBe(sol);
+  act(() => tree.unmount());
 });
 
 it('hides legacy holdings while showing the app balance', () => {

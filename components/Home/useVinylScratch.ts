@@ -18,6 +18,7 @@ import { useCallback, useMemo, useRef } from "react";
 import type { LayoutChangeEvent } from "react-native";
 import { Gesture } from "react-native-gesture-handler";
 import { runOnJS, useSharedValue } from "react-native-reanimated";
+import { vinylDisc } from "./visualizer-extra";
 
 /** Same as useScrubGesture: sideways travel that claims the touch. */
 const ACTIVATE_PX = 6;
@@ -48,13 +49,15 @@ export const useVinylScratch = ({
   onSeek: (ratio: number) => void;
 }) => {
   const scratch = useRef<VinylScratchState>({ held: false, turn: 0 });
-  const box = useSharedValue({ w: 0, h: 0 });
+  // Where the record is drawn, worked out here so the touch handlers can read it.
+  const box = useSharedValue({ cx: 0, cy: 0, r: 0 });
   const origin = useSharedValue({ x: 0, y: 0, decided: false });
   const ratioRef = useRef(0);
   const lastSeek = useRef(0);
 
   const onLayout = useCallback((e: LayoutChangeEvent) => {
-    box.value = { w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height };
+    const { width, height } = e.nativeEvent.layout;
+    box.value = width && height ? vinylDisc(width, height) : { cx: 0, cy: 0, r: 0 };
   }, [box]);
 
   const begin = useCallback(() => {
@@ -90,11 +93,9 @@ export const useVinylScratch = ({
       .shouldCancelWhenOutside(false)
       .onTouchesDown((event, manager) => {
         const p = event.allTouches[0];
-        const { w, h } = box.value;
-        if (!p || event.numberOfTouches !== 1 || !w || !h) { manager.fail(); return; }
-        // The disc the Vinyl style draws (visualizer-extra), plus its rim.
-        const r = Math.min(h * 0.37, w * 0.28) * 1.1;
-        if (Math.hypot(p.x - w / 2, p.y - h / 2) > r) { manager.fail(); return; }
+        const { cx, cy, r } = box.value;
+        if (!p || event.numberOfTouches !== 1 || !r) { manager.fail(); return; }
+        if (Math.hypot(p.x - cx, p.y - cy) > r) { manager.fail(); return; }
         origin.value = { x: p.absoluteX, y: p.absoluteY, decided: false };
       })
       .onTouchesMove((event, manager) => {
@@ -112,13 +113,13 @@ export const useVinylScratch = ({
         }
       })
       .onStart((e) => {
-        const { w, h } = box.value;
-        last.a = Math.atan2(e.y - h / 2, e.x - w / 2);
+        const { cx, cy } = box.value;
+        last.a = Math.atan2(e.y - cy, e.x - cx);
         runOnJS(begin)();
       })
       .onUpdate((e) => {
-        const { w, h } = box.value;
-        const a = Math.atan2(e.y - h / 2, e.x - w / 2);
+        const { cx, cy } = box.value;
+        const a = Math.atan2(e.y - cy, e.x - cx);
         // Shortest way round, so crossing the 9 o'clock seam is a small step.
         let d = a - last.a;
         if (d > Math.PI) d -= TAU;

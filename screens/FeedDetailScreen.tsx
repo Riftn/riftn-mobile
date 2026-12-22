@@ -63,6 +63,7 @@ import { useKidsMode } from "../hooks/useKidsMode";
 import { useUser, useAuthActions } from "../context/AuthContext";
 import { useKeyboardLift } from "../hooks/useKeyboardLayout";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import { useRestOnTabBar } from "../hooks/useRestOnTabBar";
 import { useSelfLiftingComposer } from "../hooks/useComposerKeyboard";
 import { useMentions } from "../hooks/useMentions";
 import { useCommentTipTotals } from "../hooks/useCommentTipTotals";
@@ -653,6 +654,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   }, []);
 
   const inputLift = kbLift;
+  const restStyle = useRestOnTabBar(bottomInset, { onHome: embedded, lifted: inputLift > 0 });
 
   const listBottomPadding = useMemo(() => {
     // The docked Stage composer floats with a margin under it.
@@ -2175,6 +2177,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
           style={{ position: "absolute", left: 0, right: 0, bottom: inputLift > 0 ? 0 : bottomInset, transform: [{ translateY: composerSlide }] }}
           onLayout={(e) => setComposerHeight(e.nativeEvent.layout.height)}
         >
+        <Reanimated.View style={restStyle}>
         <View
           className={stage ? undefined : "bg-theme-neutrals-900"}
           testID={stage ? "post-stage-composer" : undefined}
@@ -2417,6 +2420,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
             </View>
           )}
         </View>
+        </Reanimated.View>
         </Animated.View>
       )}
 

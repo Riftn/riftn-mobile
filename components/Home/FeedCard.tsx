@@ -122,6 +122,7 @@ import PPVSheet from "../PPV/PPVSheet";
 import FeedGatePreview from "./FeedGatePreview";
 import UnlockReveal from "../common/UnlockReveal";
 import { nextUnlockRevealKind, type UnlockRevealKind } from "../../libs/unlockReveal";
+import type { AudioDeckControls } from "./AudioDeck";
 import FeedAudioContent from "./FeedAudioContent";
 import BountyInfoSheet from "./BountyInfoSheet";
 import AskAISheet from "./AskAISheet";
@@ -382,6 +383,8 @@ interface FeedCardProps {
   desk?: boolean;
   /** Music chart "Song" mode for a music video (see FeedVideoPlayer). */
   songMode?: boolean;
+  /** An audio post drawn as the Music page's deck: the player and nothing else of the card. */
+  audioDeck?: AudioDeckControls;
 }
 
 /** Side inset for the text of an immersive post; the media ignores it. */
@@ -551,6 +554,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   onStageAnchor,
   desk = false,
   songMode = false,
+  audioDeck,
 }) => {
   usePerfProbe("FeedCard");
   const { t: _copy } = _useCopy();
@@ -2529,7 +2533,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         return bleed(renderVideoThumbnail());
       case "audio": {
         const audio = (
-          <FeedAudioContent gated={isActuallyGated} cover={bleed(renderImageContent())}>
+          <FeedAudioContent gated={isActuallyGated} cover={audioDeck && !isActuallyGated ? null : bleed(renderImageContent())}>
             {tokenId != null && !!audioSource && (
               // Keyed on the post: a fresh player per post rather than a
               // reset of its progress, duration, style, mute, lock-screen
@@ -2560,7 +2564,9 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                 postPage={stage}
                 // No cover above it: the player is the media, so it starts at the
                 // same gap under the name row as photos and videos.
-                flushTop={desk || !hasImages}
+                flushTop={desk || !!audioDeck || !hasImages}
+                labelUrl={avatar && avatar !== "default-avatar" ? avatar : undefined}
+                deck={audioDeck && { ...audioDeck, liked, onLike: handleLikePress }}
               />
             )}
           </FeedAudioContent>
@@ -3559,6 +3565,17 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         {sheets}
       </Pressable>
       </GestureDetector>
+    );
+  }
+
+  if (audioDeck) {
+    return (
+      <View>
+        {contentWarning.hidden
+          ? <ContentWarningGate text={contentWarning.text} onReveal={openContentWarning} />
+          : matureGate.isGated ? <MatureContentGate onReveal={matureGate.reveal} /> : renderContent()}
+        {sheets}
+      </View>
     );
   }
 

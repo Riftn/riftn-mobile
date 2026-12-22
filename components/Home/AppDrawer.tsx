@@ -222,7 +222,7 @@ const NAV_ITEMS: DrawerItem[] = [
   { icon: "Megaphone", labelKey: "nav.ads", screen: ScreenNames.Ads, requiresAuth: true, storefrontHidden: true },
   { icon: "Tv", labelKey: "nav.tv", screen: ScreenNames.TV, storefrontHidden: true },
   // Music videos, tracks and radio, next to Live TV as on web. Its own page
-  // (the same MusicFeed / CinematicMusic as Home's Music tab), so Back from it
+  // (the same MusicFeed / ImmersiveMusic as Home's Music tab), so Back from it
   // returns to the menu and Home keeps the feed tab it was on (Requests d76d54ec).
   { icon: "Music", labelKey: "nav.music", screen: ScreenNames.Music },
   { icon: "LayoutGrid", labelKey: "miniApps.store.title", screen: ScreenNames.Apps, storefrontHidden: true },

@@ -77,6 +77,7 @@ import {
   generateBars,
   type VisualizerStyle,
 } from "./AudioVisualizers";
+import AudioDeckView, { type AudioDeckControls } from "./AudioDeck";
 
 /* ─── Constants ─────────────────────────────────────────────── */
 // Matches FeedVideoPlayer's AUTOPLAY_DELAY: how long a card must stay visible
@@ -480,7 +481,7 @@ const STYLE_COLUMNS = 3;
 // The studio card's option buttons are 26x28; the row's 12pt gaps leave room for this.
 const STUDIO_OPTION_SLOP = { top: 8, bottom: 4, left: 6, right: 6 };
 
-const StudioStylePicker: React.FC<StylePickerProps & { ink: string; light: boolean; children: React.ReactNode }> = memo(({ style: activeStyle, onStyleChange, ink, light, children }) => {
+const StudioStylePicker: React.FC<StylePickerProps & { ink: string; light: boolean; pill?: ViewStyle; children: React.ReactNode }> = memo(({ style: activeStyle, onStyleChange, ink, light, pill, children }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const rootStyle = useThemeRootStyle();
@@ -490,8 +491,8 @@ const StudioStylePicker: React.FC<StylePickerProps & { ink: string; light: boole
   const pick = useCallback((v: VisualizerStyle) => { setOpen(false); requestAnimationFrame(() => onStyleChange(v)); }, [onStyleChange]);
   return (
     <View style={{ flexDirection: "row", alignItems: "center" }}>
-      <Pressable className="dark-surface" onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={t("poster.style")} accessibilityState={{ expanded: open }} hitSlop={{ top: 6, bottom: 6 }} style={[pickerStyles.studioPill, light && { backgroundColor: 'rgba(20,30,40,.035)', boxShadow: 'inset 0px 1px 0px #ffffff, inset 0px 0px 0px 1px rgba(20,30,40,.14)' }]}>
-        <Text numberOfLines={1} style={[pickerStyles.studioLabel, { color: ink }]}>{label(activeStyle)}</Text>
+      <Pressable className="dark-surface" onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={t("poster.style")} accessibilityState={{ expanded: open }} hitSlop={{ top: 6, bottom: 6 }} style={[pickerStyles.studioPill, light && { backgroundColor: 'rgba(20,30,40,.035)', boxShadow: 'inset 0px 1px 0px #ffffff, inset 0px 0px 0px 1px rgba(20,30,40,.14)' }, pill]}>
+        <Text numberOfLines={1} style={[pickerStyles.studioLabel, { color: ink }, !!pill && { fontSize: 14, fontWeight: '600' }]}>{label(activeStyle)}</Text>
         <Icon name="ChevronDown" size={13} color={ink} />
       </Pressable>
       {/* One of these per studio card in the feed: not built until opened. */}
@@ -603,6 +604,10 @@ export interface AudioPostPlayerProps {
   postPage?: boolean;
   /** First thing in its card (a Music chart pick): no gap above. */
   flushTop?: boolean;
+  /** The artist's picture, on the record's label when the song has no cover. */
+  labelUrl?: string;
+  /** Draws the Music page's deck instead of a card (see AudioDeck). */
+  deck?: AudioDeckControls;
 }
 
 const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
@@ -620,6 +625,8 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
   firstFeedPost = false,
   postPage = false,
   flushTop = false,
+  labelUrl,
+  deck,
 }) => {
   const { t } = useTranslation();
   const { theme, skin, accent, isLight } = useAppTheme();
@@ -658,7 +665,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
   const [progress, setProgress] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [totalDuration, setTotalDuration] = useState(duration);
-  const [hue, setHue] = useState(() => studio ? 0 : getCachedHue());
+  const [hue, setHue] = useState(() => studio || deck ? 0 : getCachedHue());
   // Use Vinyl unless the listener saved a valid style for this post.
   const styleKey = `audio-style-${tokenId ?? audioUrl}`;
   const readStyle = (): VisualizerStyle => {
@@ -723,6 +730,9 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
   if (isPoppedOut) sharedProgressRef.current = shared.progress;
 
   const shownPlaying = isPoppedOut ? shared.isPlaying : isPlaying;
+  const deckRef = useRef(deck);
+  deckRef.current = deck;
+  useEffect(() => { deckRef.current?.onPlayingChange?.(shownPlaying); }, [shownPlaying]);
   const shownLoading = isPoppedOut ? shared.isLoading : isLoading;
   const shownProgress = isPoppedOut ? shared.progress : progress;
   const shownTime = isPoppedOut ? shared.currentTime : currentTime;
@@ -844,6 +854,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
         stopPositionTracking();
         releaseLockScreen(lockScreenId);
         releaseAudioFocus(focusStopRef.current);
+        deckRef.current?.onNext?.();
       }
     });
   }, [applyPendingSeek, stopPositionTracking, lockScreenId]);
@@ -1162,6 +1173,38 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
   }, [isPoppedOut, shared.isPlaying, seed, adoptPlayer, stopPositionTracking, detachStatusListener, lockScreenId, audioUrl, resolvedTitle, resolvedArtist, artworkUrl, recordListenOnce]);
   popOutRef.current = handlePopOut;
 
+  /* ─── The Music page's deck ───────────────────────────────── */
+  const inView = isVisible && isFocused;
+  // A row tapped in the chart presses the deck's play key. With the deck off
+  // screen the song starts in the corner player, where its keys can be reached.
+  const pressesRef = useRef(0);
+  const presses = deck?.presses ?? 0;
+  useEffect(() => {
+    if (!presses || presses === pressesRef.current || !ownsAudio) return;
+    const timer = setTimeout(() => {
+      pressesRef.current = presses;
+      if (!isPoppedOutRef.current && !isPlayingRef.current && !inView) popOutRef.current();
+      else void playPauseRef.current();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [presses, ownsAudio, inView]);
+  // Back on screen, the deck takes the song back from the corner player. One
+  // popped out by hand stays out until the deck has been scrolled away.
+  const awayRef = useRef(isPoppedOut);
+  const hasDeck = !!deck;
+  useEffect(() => {
+    if (!inView) { awayRef.current = true; return; }
+    if (hasDeck && awayRef.current && isPoppedOut) popOutRef.current();
+    awayRef.current = false;
+  }, [hasDeck, inView, isPoppedOut]);
+  // A song that ends in the corner player still moves the chart on.
+  const cornerPlayingRef = useRef(false);
+  useEffect(() => {
+    const was = cornerPlayingRef.current;
+    cornerPlayingRef.current = isPoppedOut && shared.isPlaying;
+    if (was && isPoppedOut && !shared.isPlaying && shared.progress >= 0.999) deckRef.current?.onNext?.();
+  }, [isPoppedOut, shared.isPlaying, shared.progress]);
+
   /* ─── Seeking ─────────────────────────────────────────────── */
 
   const handleScrubStart = useCallback(() => {
@@ -1368,6 +1411,8 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
   // fullscreen window, not with the phone locked.
   const animateInline = shownPlaying && appForeground && isVisible && isFocused && !isFullscreen;
   const animateFullscreen = shownPlaying && appForeground && isFullscreen;
+  const cover = artworkUrl && !artworkUrl.split('?')[0].endsWith('/placeholder.svg') ? artworkUrl : undefined;
+  const recordLabel = cover || labelUrl;
   const renderVisualizer = (height: number, mode: "inline" | "fullscreen" = "inline") => (
     <ScrubSurface surface={artworkSurface} gesture={artworkGesture} onLayout={vinyl.onLayout}>
       <AudioVisualizer
@@ -1378,6 +1423,8 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
         position={position}
         height={height}
         scratch={vinyl.scratch}
+        labelUrl={recordLabel}
+        paper={mode === "inline" && isLight && (!!deck || (studio && vizStyle === "vinyl"))}
       />
     </ScrubSurface>
   );
@@ -1523,6 +1570,38 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
      in the fullscreen modal it is the whole screen. */
   const renderWindow = (mode: "inline" | "fullscreen") => {
     const height = mode === "inline" ? inlineHeight : fullHeight;
+    if (deck && mode === "inline") {
+      return (
+        <AudioDeckView
+          controls={deck}
+          title={resolvedTitle}
+          seed={seed}
+          position={position}
+          light={isLight}
+          playing={shownPlaying}
+          loading={shownLoading}
+          time={fmtDuration(shownTime)}
+          length={fmtDuration(shownDuration)}
+          renderArt={renderVisualizer}
+          lyrics={showLyrics ? <AudioLyrics tokenId={seed} currentTime={shownTime} /> : null}
+          lyricsOn={showLyrics}
+          onLyrics={() => setShowLyrics(v => !v)}
+          onPlay={handlePlayPause}
+          onPopOut={handlePopOut}
+          onFullscreen={() => setIsFullscreen(true)}
+          volumeButton={{ ...volumeButtonProps, icon: volumeIcon }}
+          volume={volumeOpen ? { level: isEffectivelyMuted ? 0 : volume, label: volumeLabel, onChange: handleVolumeChange } : null}
+          scrubber={
+            <PagerSafe><Slider minimumValue={0} maximumValue={1} value={shownProgress} accessibilityLabel={t('player.progress')} onSlidingStart={handleScrubStart} onValueChange={handleBottomScrub} onSlidingComplete={handleBottomSeek} minimumTrackTintColor="transparent" maximumTrackTintColor="transparent" thumbTintColor="transparent" style={{ height: 44 }} /></PagerSafe>
+          }
+          stylePicker={(ink, pill) => (
+            <StudioStylePicker style={vizStyle} onStyleChange={handleStyleChange} ink={ink} light={isLight} pill={pill}>
+              <StudioHueSlider hue={hue} onHuePreview={setHue} onHueChange={handleHueChange} />
+            </StudioStylePicker>
+          )}
+        />
+      );
+    }
     // Fullscreen is the animation alone, so the studio card only draws inline.
     if (studio && mode === "inline") {
       const material: StudioMaterial = isLight ? 'light' : theme === 'glass' ? 'glass' : 'system';
@@ -1537,18 +1616,20 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
         <Text style={[styles.glassSkip, { color: ink }]}>10</Text>
       </>;
       const optionGlyph = (name: React.ComponentProps<typeof Icon>['name']) => <Icon name={name} size={16} color={ink} strokeWidth={2} />;
+      // The turntable has a silver body on light themes, so it needs no dark window.
+      const paper = isLight && vizStyle === 'vinyl';
       const motionShape = { borderTopLeftRadius: STUDIO_MOTION_RADIUS, borderTopRightRadius: STUDIO_MOTION_RADIUS };
       return (
       <View className="dark-surface" style={[styles.glassWindow, { padding: 10, borderRadius: STUDIO_CARD_RADIUS }, material === 'glass' && { boxShadow: '0px 16px 32px -24px rgba(0,0,0,.6)' }]} onLayout={e => { const width = e.nativeEvent.layout.width; if (width > 0) setGlassWidth(previous => Math.abs(previous - width) < 1 ? previous : width); }}>
         <LinearGradient pointerEvents="none" colors={fill.colors} locations={fill.locations} start={{ x: 0.15, y: 0 }} end={{ x: 0.85, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: STUDIO_CARD_RADIUS }]} />
         <View style={[styles.glassCrown, { flexDirection: 'row', alignItems: 'center', gap: 14 }]}>
-        {artworkUrl && !artworkUrl.split('?')[0].endsWith('/placeholder.svg') && <View style={{ borderRadius: 10, boxShadow: '0px 2px 8px rgba(0,0,0,.27)' }}><Image source={{ uri: artworkUrl }} style={{ width: 54, height: 54, borderRadius: 10 }} /></View>}
+        {cover && <View style={{ borderRadius: 10, boxShadow: '0px 2px 8px rgba(0,0,0,.27)' }}><Image source={{ uri: cover }} style={{ width: 54, height: 54, borderRadius: 10 }} /></View>}
         <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
         <Text numberOfLines={1} style={[styles.glassTitle, { marginRight: 0, color: ink, fontSize: Math.round(Math.max(14, Math.min(21, glassWidth * .038))) }]}>{resolvedTitle}</Text>
         <Text numberOfLines={1} style={[styles.glassArtist, { color: ink }]}>{resolvedArtist}</Text>
         </View>
         </View>
-        <View style={[motionShape, { height: studioVizHeight + STUDIO_BLEED, overflow: 'hidden', backgroundColor: material === 'glass' ? 'rgba(2,20,26,.18)' : '#030405', marginTop: 16, marginBottom: -STUDIO_BLEED }]}>
+        <View style={[motionShape, { height: studioVizHeight + STUDIO_BLEED, overflow: 'hidden', backgroundColor: paper ? 'transparent' : material === 'glass' ? 'rgba(2,20,26,.18)' : '#030405', marginTop: 16, marginBottom: -STUDIO_BLEED }]}>
           {renderVisualizer(animationHeight)}
           {/* The animation stands on the deck's top line; under the deck a
               mirrored, faded copy bleeds its colour into the frosted glass. */}
@@ -1557,13 +1638,13 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
               {/* Held still: a second live copy under a blur re-rendered the
                   blur every frame, which on Android is the GPU's whole budget.
                   Faded and frosted, the held shape reads the same. */}
-              <AudioVisualizer style={vizStyle} seed={seed} isPlaying={false} hue={hue} position={position} height={animationHeight} />
+              <AudioVisualizer style={vizStyle} seed={seed} isPlaying={false} hue={hue} position={position} height={animationHeight} labelUrl={recordLabel} paper={paper} />
             </View>
             {/* Frost: a pale haze at the line that melts into the deck. */}
             <LinearGradient colors={material === 'light' ? ['rgba(245,248,250,.1)', '#e9eef3'] : material === 'glass' ? ['rgba(220,255,255,.05)', 'rgba(0,20,24,.35)'] : ['rgba(255,255,255,.07)', 'rgba(11,13,16,.9)']} style={StyleSheet.absoluteFill} />
           </View>
           {showLyrics && <AudioLyrics tokenId={seed} currentTime={shownTime} top={8} bottom={48} />}
-          <StudioRim shadow={`inset 0px 1px 0px ${STUDIO_EDGE[material]}`} shape={motionShape} />
+          {!paper && <StudioRim shadow={`inset 0px 1px 0px ${STUDIO_EDGE[material]}`} shape={motionShape} />}
         </View>
         <View style={[styles.glassDeck, deckShape, { paddingTop: glassWaveHeight + 28 }, compactGlass && { paddingBottom: 8 }]}>
           <LinearGradient pointerEvents="none" colors={material === 'light' ? ['rgba(245,248,250,.12)', 'rgba(238,243,247,.72)', 'rgba(233,238,243,.95)'] : material === 'glass' ? ['rgba(210,255,255,.05)', 'rgba(2,24,30,.2)', 'rgba(2,24,30,.32)'] : ['rgba(20,24,28,.12)', 'rgba(13,16,19,.6)', 'rgba(9,11,13,.95)', '#060709']} locations={material === 'system' ? [0, .3, .62, 1] : material === 'glass' ? [0, .4, 1] : [0, .35, 1]} style={[StyleSheet.absoluteFill, deckShape]} />
@@ -1631,7 +1712,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
   };
 
   return (
-    <View style={[styles.card, edgeToEdge && styles.cardEdge, studio && { backgroundColor: 'transparent', borderRadius: STUDIO_CARD_RADIUS, overflow: 'visible' }, flushTop && { marginTop: 0 }]}>
+    <View style={[styles.card, edgeToEdge && styles.cardEdge, studio && { backgroundColor: 'transparent', borderRadius: STUDIO_CARD_RADIUS, overflow: 'visible' }, !!deck && { backgroundColor: 'transparent', borderRadius: 0, overflow: 'visible' }, flushTop && { marginTop: 0 }]}>
       {renderWindow("inline")}
 
       {/* An RN <Modal>, mounted here rather than routed to: a

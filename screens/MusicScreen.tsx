@@ -16,7 +16,7 @@ import { useIsFocused } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import ScreenHeader from "../components/ScreenHeader";
 import MusicFeed from "../components/Music/MusicFeed";
-import CinematicMusic from "../components/Music/CinematicMusic";
+import ImmersiveMusic from "../components/Music/ImmersiveMusic";
 import { useCinematicPhone } from "../hooks/useCinematicPhone";
 
 export default function MusicScreen() {
@@ -28,7 +28,7 @@ export default function MusicScreen() {
     <View className="bg-theme-background" style={styles.screen}>
       <ScreenHeader title={t("nav.music")} icon="audio" />
       <View style={styles.screen}>
-        {cinematic ? <CinematicMusic active={focused} /> : <MusicFeed active={focused} />}
+        {cinematic ? <ImmersiveMusic active={focused} /> : <MusicFeed active={focused} />}
       </View>
     </View>
   );

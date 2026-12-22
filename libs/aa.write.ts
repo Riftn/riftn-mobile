@@ -171,6 +171,7 @@ export async function writeBatchAA(
 
     phase = 'receipt';
     const receipt = await bundlerClient.waitForUserOperationReceipt({ hash: userOpHash });
+    phase = 'result';
     if (!receipt?.success) {
       throw new Error(receipt?.reason || "User operation reverted");
     }
@@ -192,7 +193,11 @@ export async function writeBatchAA(
         throw new Error(SELF_FUNDED_GAS_INSUFFICIENT);
       }
     }
-    throw new Error(parseTxError(err, options?.context || "send"));
+    const failure = new Error(parseTxError(err, options?.context || "send"));
+    // Already on its way when the wait gave up: it may still land, so a caller
+    // moving money must not offer to send it again.
+    if (phase === 'receipt') Object.assign(failure, { code: 'TRANSACTION_CONFIRMATION_PENDING' });
+    throw failure;
   }
 }
 

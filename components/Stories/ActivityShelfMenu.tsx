@@ -2,7 +2,7 @@ import React, { useCallback, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useAuthActions, useUser } from "../../context/AuthContext";
-import { setActivityBarHidden, setActivityItemsHidden, setActivityView, useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
+import { setActivityBarHidden, setActivityItemsHidden, setActivityTagsHidden, setActivityView, useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { blockUser } from "../../services/block.service";
 import { muteUser } from "../../services/mute.service";
@@ -27,7 +27,7 @@ export function ActivityShelfMenu({ visible, target, onClose, bar = "activity", 
   onModerated?: () => void;
 }) {
   const { t } = useTranslation();
-  const { statusesHidden } = useActivityShelfPreferences();
+  const { statusesHidden, tagsHidden } = useActivityShelfPreferences();
   const restoring = bar === "status" && statusesHidden;
   const { requireAuth } = useAuthActions();
   const user = useUser();
@@ -54,6 +54,12 @@ export function ActivityShelfMenu({ visible, target, onClose, bar = "activity", 
     key: "expand", icon: compact ? "Maximize2" : "Minimize2", secondary: true,
     label: compact ? t("stories.activity.expand", { defaultValue: "Expand activity info" }) : t("stories.activity.compact", { defaultValue: "Compact activity bar" }),
     onPress: run(() => setActivityView(compact ? "full" : "faces")),
+  });
+  // Only faces wear their tag on the picture; full pills say it in words.
+  if (bar === "activity" && compact) tiles.push({
+    key: "tags", icon: "Tag", secondary: true,
+    label: tagsHidden ? t("stories.activity.showTags", { defaultValue: "Show tags" }) : t("stories.activity.hideTags", { defaultValue: "Hide tags" }),
+    onPress: run(() => setActivityTagsHidden(!tagsHidden)),
   });
 
   if (target) {

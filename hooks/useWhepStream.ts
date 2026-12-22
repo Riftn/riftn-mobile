@@ -61,6 +61,17 @@ const CONNECT_TIMEOUT_MS = 2000;
 export const WHEP_FROZEN_MS = 4000;
 const WHEP_FROZEN_CHECK_MS = 1000;
 
+/**
+ * iPhone: the app left the screen with a live that may float. The system says
+ * nothing to us about its floating window, but only a floating picture keeps
+ * decoding out there. Frames still moving between these two looks means the
+ * window is up; none means it is not, and the caller takes over the sound.
+ */
+export const FLOAT_FIRST_LOOK_MS = 600;
+export const FLOAT_SETTLED_MS = 2000;
+/** Then: this long without a frame and the viewer has closed the window. */
+export const FLOAT_CLOSED_MS = 5000;
+
 interface Options {
   /** A prepared HLS player can take over a slow join without a second load. */
   standbyReady?: () => boolean;
@@ -77,6 +88,10 @@ interface Options {
    * the freeze watch holds off until they are back.
    */
   paused?: boolean;
+  /** iPhone: true when leaving the app should float this picture. Read as the app leaves. */
+  canFloat?: () => boolean;
+  /** No floating window came up: the session is being let go. */
+  onFloatRefused?: () => void;
 }
 
 interface Result {
@@ -102,7 +117,7 @@ interface Result {
 /** Streams that connected and showed no picture once already in this app session. */
 const noPictureBefore = new Set<string>();
 
-export function useWhepStream({ enabled, focused: viewerFocused = true, stream, muted = false, paused = false, standbyReady }: Options): Result {
+export function useWhepStream({ enabled, focused: viewerFocused = true, stream, muted = false, paused = false, standbyReady, canFloat, onFloatRefused }: Options): Result {
   const readyRef = useRef(standbyReady);
   readyRef.current = standbyReady;
   const pausedRef = useRef(paused);
@@ -111,16 +126,59 @@ export function useWhepStream({ enabled, focused: viewerFocused = true, stream, 
     active: Platform.OS !== 'ios' || AppState.currentState !== 'background',
     resumes: 0,
   }));
+  const floatRef = useRef({ canFloat, onFloatRefused });
+  floatRef.current = { canFloat, onFloatRefused };
+  /** The session on screen, once its picture is up. */
+  const liveSessionRef = useRef<WhepSubscription | null>(null);
   useEffect(() => {
     if (Platform.OS !== 'ios') return;
+    let away = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const suspend = () => setForeground((current) => current.active ? { ...current, active: false } : current);
+
+    /** Keeps the session while its frames move, which is while it floats. */
+    const watchFloat = async (session: WhepSubscription) => {
+      const wait = (ms: number) => new Promise<void>((done) => { timer = setTimeout(done, ms); });
+      const gone = () => !away || liveSessionRef.current !== session;
+      await wait(FLOAT_FIRST_LOOK_MS);
+      if (gone()) return;
+      let frames = await session.framesDecoded();
+      await wait(FLOAT_SETTLED_MS - FLOAT_FIRST_LOOK_MS);
+      if (gone()) return;
+      let next = await session.framesDecoded();
+      if (gone()) return;
+      if (next == null || next === frames) {
+        floatRef.current.onFloatRefused?.();
+        suspend();
+        return;
+      }
+      for (;;) {
+        frames = next;
+        await wait(FLOAT_CLOSED_MS);
+        if (gone()) return;
+        next = await session.framesDecoded();
+        if (gone()) return;
+        // The broadcaster's own pause sends no frames either.
+        if ((next == null || next === frames) && !pausedRef.current) { suspend(); return; }
+      }
+    };
+
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'background') {
-        setForeground((current) => current.active ? { ...current, active: false } : current);
+        if (away) return;
+        away = true;
+        const session = liveSessionRef.current;
+        const wanted = !!floatRef.current.canFloat?.();
+        if (session && wanted) { void watchFloat(session); return; }
+        if (wanted) floatRef.current.onFloatRefused?.();
+        suspend();
       } else if (state === 'active') {
+        away = false;
+        clearTimeout(timer);
         setForeground((current) => current.active ? current : { active: true, resumes: current.resumes + 1 });
       }
     });
-    return () => subscription.remove();
+    return () => { away = false; clearTimeout(timer); subscription.remove(); };
   }, []);
 
   // Suspend like a covered viewer. Disabling the endpoint would start HLS instead.
@@ -156,6 +214,7 @@ export function useWhepStream({ enabled, focused: viewerFocused = true, stream, 
       pictured = true;
       clearTimeout(timer);
       forgetWhepSilent(playbackId);
+      liveSessionRef.current = session ?? null;
       setPictureAttempt(attempt);
     };
     pictureRef.current = { attempt, mark };
@@ -174,6 +233,7 @@ export function useWhepStream({ enabled, focused: viewerFocused = true, stream, 
       clearTimeout(headStart);
       clearTimeout(connectTimer);
       controller.abort();
+      if (session && liveSessionRef.current === session) liveSessionRef.current = null;
       void session?.stop();
     };
 

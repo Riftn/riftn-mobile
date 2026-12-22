@@ -24,6 +24,7 @@ import { ProfilePullFrame, useProfilePullRefresh } from "../Profile/ProfilePullR
 const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigateAway?: () => void }> = ({
   visible,
   onClose,
+  onDismiss = onClose,
   onNavigateAway = onClose,
   usernameOrAddress,
   embedded = false,
@@ -168,7 +169,7 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
       handle={profileData?.username}
       cover={coverUrl && coverUrl !== 'default-banner' ? { uri: coverUrl } : defaultBanner}
       canGoBack
-      onBackPress={onClose}
+      onBackPress={onDismiss}
       showFollow={!!profileData && !loading && !isOwnProfile && !isBlocked}
       isFollowing={isFollowing}
       isPending={isFollowRequestPending}
@@ -180,7 +181,7 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
   );
   if (embedded) {
     return (
-      <SwipeBackBoundary onBack={onClose} enabled={visible && !viewerImages} allowIOS protectSideways>
+      <SwipeBackBoundary onBack={onDismiss} enabled={visible && !viewerImages} allowIOS protectSideways>
       <View className="flex-1 bg-theme-neutrals-900">
         <ProfilePullFrame pull={pull} cover={pullCover}>
           <UserProfileSheetContent
@@ -215,6 +216,7 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
           onShare={handleShare}
           onOpenImage={handleOpenImage}
           onClose={onNavigateAway}
+          onBack={onDismiss}
           onStatPress={handleStatPress}
           onEditProfile={handleEditProfile}
           youBlocked={youBlocked}
@@ -245,7 +247,7 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
   return (
       <FrostedBackground>
       <GestureHandlerRootView style={{ flex: 1 }}>
-        <SwipeBackBoundary onBack={onClose} enabled={visible && !viewerImages} allowIOS protectSideways>
+        <SwipeBackBoundary onBack={onDismiss} enabled={visible && !viewerImages} allowIOS protectSideways>
         {/* Its own nav state: a modal sits above the tabs, so the home bar is
             out of sight and this one hides with this profile's scroll. */}
         <TabBarHideProvider>
@@ -290,6 +292,7 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
             onShare={handleShare}
             onOpenImage={handleOpenImage}
             onClose={onNavigateAway}
+            onBack={onDismiss}
             onStatPress={handleStatPress}
             onEditProfile={handleEditProfile}
             youBlocked={youBlocked}
@@ -304,7 +307,7 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
           {profileBar}
           {chat}
           {/* The page runs under the Android keys, so the bar lifts over them. */}
-          <StandaloneTabBar onBeforeNavigate={onClose} overKeys={runsUnderKeys} keysLift={keysLift} />
+          <StandaloneTabBar onBeforeNavigate={onDismiss} overKeys={runsUnderKeys} keysLift={keysLift} />
           </View>
         </View>
         </TabBarHideProvider>

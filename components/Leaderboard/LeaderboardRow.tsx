@@ -1,7 +1,7 @@
 import BadgeArtwork from "../common/BadgeArtwork";
 import React from "react";
 import { formatAffiliateViews } from "../../libs/format-count";
-import { View, Text, TouchableOpacity, ImageSourcePropType } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, ImageSourcePropType } from "react-native";
 import SmartImage from "../common/SmartImage";
 import { useTranslation } from "react-i18next";
 import Avatar from "../common/Avatar";
@@ -10,6 +10,8 @@ import { formatCompactNumber } from "../../libs/numbers.util";
 import { getBadgeHoverOpticalStyle as getBadgeOpticalStyle, getBadgeUrlFor } from "../../libs/misc";
 import { getEntryValue, isHidden } from "../../libs/leaderboard-rules";
 import type { LeaderboardPeriod } from "../../services/leaderboard.service";
+import { liveTime, type LiveMetric } from "../../libs/live-board";
+import { LiveDot } from "../common/LiveDot";
 import type { SortCategory } from "./LeaderboardCategoryPills";
 
 export interface LBRow {
@@ -35,6 +37,13 @@ export interface LBRow {
   badgeBalance?: number;
   badgeLock?: unknown;
   hideBadgeAndBalance?: boolean;
+  /** Live board: seconds of the longest stream, all live time, and how many streams. */
+  liveLongest?: number;
+  liveTotal?: number;
+  liveStreams?: number;
+  liveTitle?: string;
+  liveAt?: string;
+  isLive?: boolean;
 }
 
 // Medal images for the top ten, the same set web draws.
@@ -57,10 +66,12 @@ interface Props {
   item: LBRow;
   sort: SortCategory;
   period: LeaderboardPeriod;
+  /** Live board only: which of its two figures the row shows. */
+  liveMetric?: LiveMetric;
   onPress: (username: string) => void;
 }
 
-const LeaderboardRowItem: React.FC<Props> = ({ item, sort, period, onPress }) => {
+const LeaderboardRowItem: React.FC<Props> = ({ item, sort, period, liveMetric = "longest", onPress }) => {
   const { t, i18n } = useTranslation();
   const linkViews = sort === "affiliates" ? item.linkViews : undefined;
   const medalImage = MEDAL_IMAGES[item.rank];
@@ -76,10 +87,25 @@ const LeaderboardRowItem: React.FC<Props> = ({ item, sort, period, onPress }) =>
   const isDelta = period !== "all" && !referralBoard && typeof item.delta === "number";
   const withUnit = (text: string) => (DHB_SORTS.has(sort) ? t("leaderboard.tokenAmount", { amount: text }) : text);
 
+  let subline = item.username ? `@${item.username}` : "";
+  if (sort === "live") {
+    if (liveMetric === "total") {
+      subline = t("leaderboard.liveStreams", { count: item.liveStreams ?? 0 });
+    } else {
+      const day = item.liveAt
+        ? new Date(item.liveAt).toLocaleDateString(i18n.language, { weekday: "short", day: "numeric", month: "short" })
+        : "";
+      subline = [day, item.liveTitle].filter(Boolean).join(" · ") || subline;
+    }
+  }
+
   let valueText: string;
   let valueSub: string | null = null;
   let valueClass = "text-white";
-  if (hidden) {
+  if (sort === "live") {
+    const { h, m } = liveTime((liveMetric === "longest" ? item.liveLongest : item.liveTotal) ?? 0);
+    valueText = !h ? t("leaderboard.liveMinutes", { m }) : m ? t("leaderboard.liveHours", { h, m }) : t("leaderboard.liveHoursOnly", { h });
+  } else if (hidden) {
     valueText = t("leaderboard.hidden");
     valueClass = "text-theme-neutrals-500";
   } else if (sort === "ogChallenge") {
@@ -136,10 +162,16 @@ const LeaderboardRowItem: React.FC<Props> = ({ item, sort, period, onPress }) =>
             {badgeImage ? (
               <BadgeArtwork source={badgeImage} style={getBadgeOpticalStyle(badgeImage, 14)} contentFit="contain" />
             ) : null}
+            {sort === "live" && item.isLive ? (
+              <View style={styles.onAir}>
+                <LiveDot size={5} />
+                <Text style={styles.onAirText}>{t("leaderboard.live")}</Text>
+              </View>
+            ) : null}
           </View>
-          {item.username ? (
+          {subline ? (
             <Text className="text-theme-neutrals-500 text-xs mt-0.5" numberOfLines={1}>
-              @{item.username}
+              {subline}
             </Text>
           ) : null}
         </View>
@@ -159,5 +191,21 @@ const LeaderboardRowItem: React.FC<Props> = ({ item, sort, period, onPress }) =>
     </TouchableOpacity>
   );
 };
+
+const styles = StyleSheet.create({
+  onAir: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "center",
+    gap: 4,
+    marginLeft: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: 5,
+    backgroundColor: "rgba(0,0,0,0.8)",
+    flexShrink: 0,
+  },
+  onAirText: { color: "hsla(0, 0%, 100%, 1)", fontSize: 10, fontWeight: "700", textTransform: "uppercase" },
+});
 
 export default React.memo(LeaderboardRowItem);

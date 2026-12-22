@@ -147,21 +147,44 @@ export async function configureTokenPacks({ get, appId, mode, say }) {
   }
 }
 
-// New products ride along with the next app version: queue every pack that is
-// ready so App Review sees them with the build.
-export async function submitTokenPacks({ get, appId, say }) {
+// The first in-app purchases must reach App Review together with an app
+// version, so every pack goes into that version's review submission as its own
+// item. Packs already in the submission are left alone, which makes a second
+// run safe. Returns the reason when a pack can't go in.
+export async function addTokenPacksToSubmission({ get, appId, submissionId, items, say }) {
   const products = await get(`/v1/apps/${appId}/inAppPurchasesV2?limit=200`);
-  if (products.error) return say(`- Token packs: ${products.error}`);
-  for (const product of products.data) {
-    if (!PACKS.some(p => p.id === product.attributes.productId)) continue;
-    if (product.attributes.state !== 'READY_TO_SUBMIT') {
-      say(`- ${product.attributes.productId}: ${product.attributes.state}`);
+  if (products.error) return { error: `Token packs: ${products.error}` };
+  const added = new Set(items.map(i => i.relationships?.inAppPurchaseVersion?.data?.id).filter(Boolean));
+  const drafts = [];
+  for (const pack of PACKS) {
+    const product = products.data.find(p => p.attributes.productId === pack.id);
+    if (!product) return { error: `${pack.id} is missing` };
+    if (product.attributes.state === 'APPROVED') {
+      say(`- ${pack.id}: already approved`);
       continue;
     }
-    const sent = await get('/v1/inAppPurchaseSubmissions', 'POST', { data: {
-      type: 'inAppPurchaseSubmissions',
-      relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id: product.id } } },
-    } });
-    say(`- ${product.attributes.productId}: ${sent.error ? `not queued (${sent.error})` : 'queued for review'}`);
+    const versions = await get(`/v2/inAppPurchases/${product.id}/versions`);
+    if (versions.error) return { error: `${pack.id}: ${versions.error}` };
+    if (versions.data.some(v => added.has(v.id))) {
+      say(`- ${pack.id}: already in this submission`);
+      continue;
+    }
+    const draft = versions.data.find(v => v.attributes.state === 'PREPARE_FOR_SUBMISSION');
+    if (product.attributes.state !== 'READY_TO_SUBMIT' || !draft) {
+      return { error: `${pack.id} is ${product.attributes.state}, no draft to send` };
+    }
+    drafts.push({ pack, draft });
   }
+  for (const { pack, draft } of drafts) {
+    const item = await get('/v1/reviewSubmissionItems', 'POST', { data: {
+      type: 'reviewSubmissionItems',
+      relationships: {
+        reviewSubmission: { data: { type: 'reviewSubmissions', id: submissionId } },
+        inAppPurchaseVersion: { data: { type: 'inAppPurchaseVersions', id: draft.id } },
+      },
+    } });
+    if (item.error) return { error: `${pack.id}: ${item.error}` };
+    say(`- ${pack.id}: added to the submission`);
+  }
+  return {};
 }

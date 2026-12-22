@@ -15,16 +15,22 @@
 import {
   BlendMode,
   ClipOp,
+  FilterMode,
+  MipmapMode,
   PaintStyle,
   Skia,
   StrokeCap,
   TileMode,
   type SkCanvas,
+  type SkImage,
   type SkPaint,
   type SkPath,
   type SkShader,
 } from "@shopify/react-native-skia";
 import type { Ctx2D, Grad } from "./visualizer-extra";
+
+/** A picture a painter can draw: its size as plain numbers, as on web. */
+export interface CtxImage { width: number; height: number; image: SkImage }
 
 const TAU = Math.PI * 2;
 const DEG = 180 / Math.PI;
@@ -256,6 +262,21 @@ export class SkiaCtx2D implements Ctx2D {
   createRadialGradient(x0: number, y0: number, r0: number, x1: number, y1: number, r1: number): Grad {
     return new SkGrad((c, p) =>
       Skia.Shader.MakeTwoPointConicalGradient({ x: x0, y: y0 }, r0, { x: x1, y: y1 }, r1, c, p, TileMode.Clamp),
+    );
+  }
+  createConicGradient(start: number, x: number, y: number): Grad {
+    return new SkGrad((c, p) => {
+      const turn = Skia.Matrix();
+      turn.translate(x, y);
+      turn.rotate(start);
+      turn.translate(-x, -y);
+      return Skia.Shader.MakeSweepGradient(x, y, c, p, TileMode.Clamp, turn);
+    });
+  }
+  drawImage(art: unknown, sx: number, sy: number, sw: number, sh: number, x: number, y: number, w: number, h: number) {
+    this.canvas.drawImageRectOptions(
+      (art as CtxImage).image, Skia.XYWHRect(sx, sy, sw, sh), Skia.XYWHRect(x, y, w, h),
+      FilterMode.Linear, MipmapMode.Linear, this.setup("#fff", false),
     );
   }
 }

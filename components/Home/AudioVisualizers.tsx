@@ -59,6 +59,7 @@ import Animated, {
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Defs, LinearGradient as SvgGradient, Path, Stop } from 'react-native-svg';
 import type { SkPicture } from "@shopify/react-native-skia";
+import type { CtxImage } from "./skia-ctx2d";
 import { useAppTheme } from "../../context/ThemeContext";
 import { optionalSkia } from "../../libs/skia";
 import {
@@ -80,8 +81,37 @@ import type { VinylScratchState } from "./useVinylScratch";
 const skia = optionalSkia(() => {
   const s = require("@shopify/react-native-skia") as typeof import("@shopify/react-native-skia");
   const { SkiaCtx2D } = require("./skia-ctx2d") as typeof import("./skia-ctx2d");
-  return { Canvas: s.Canvas, Picture: s.Picture, createPicture: s.createPicture, SkiaCtx2D };
+  return { Canvas: s.Canvas, Picture: s.Picture, createPicture: s.createPicture, SkiaCtx2D, Skia: s.Skia };
 });
+
+/**
+ * The picture on the record's label, decoded once and kept for the next few
+ * cards. Null until it is ready, or when it cannot be read: the record then
+ * wears its printed label.
+ */
+const labelArt = new Map<string, Promise<CtxImage | null>>();
+const LABEL_ART_KEPT = 12;
+function useLabelArt(url?: string): CtxImage | null {
+  const [art, setArt] = useState<{ url: string; image: CtxImage | null } | null>(null);
+  useEffect(() => {
+    if (!skia || !url) return;
+    let alive = true;
+    let load = labelArt.get(url);
+    if (!load) {
+      load = skia.Skia.Data.fromURI(url)
+        .then((data) => {
+          const image = skia.Skia.Image.MakeImageFromEncoded(data);
+          return image ? { width: image.width(), height: image.height(), image } : null;
+        })
+        .catch(() => null);
+      labelArt.set(url, load);
+      if (labelArt.size > LABEL_ART_KEPT) labelArt.delete(labelArt.keys().next().value!);
+    }
+    void load.then((image) => { if (alive) setArt({ url, image }); });
+    return () => { alive = false; };
+  }, [url]);
+  return art && art.url === url ? art.image : null;
+}
 
 /* ─── Style list ────────────────────────────────────────────────────────── */
 
@@ -1651,8 +1681,11 @@ const ExtraVisualizer: React.FC<{
   height: number;
   onLayout?: (e: LayoutChangeEvent) => void;
   scratch?: React.RefObject<VinylScratchState>;
-}> = memo(({ style, seed, isPlaying, hue, position, height, onLayout, scratch }) => {
+  labelUrl?: string;
+  paper?: boolean;
+}> = memo(({ style, seed, isPlaying, hue, position, height, onLayout, scratch, labelUrl, paper = false }) => {
   const { theme } = useAppTheme();
+  const art = useLabelArt(labelUrl);
   const { width, handleLayout } = useBandWidth(onLayout);
   const [picture, setPicture] = useState<SkPicture | null>(null);
   const listenerRef = React.useRef<AudioListener | null>(null);
@@ -1666,13 +1699,14 @@ const ExtraVisualizer: React.FC<{
   useEffect(() => {
     if (!width || !height) return;
     const listener = (listenerRef.current ||= new AudioListener());
-    const palette = makePalette(hue, false, theme);
+    const palette = makePalette(hue, paper, theme);
     const paint = (now: number) => {
       const t = now / 1000;
       const progress = Math.max(0, Math.min(1, position.value || 0));
       if (isPlaying) listener.fromSynth(t, progress, peaks);
       else listener.hold(t, progress, peaks);
       if (!skia) return;
+      stateRef.current.art = art;
       const held = scratch?.current;
       if (held) {
         const S = stateRef.current as { r?: number; held?: boolean };
@@ -1706,7 +1740,7 @@ const ExtraVisualizer: React.FC<{
       alive = false;
       cancelAnimationFrame(raf);
     };
-  }, [isPlaying, width, height, style, hue, theme, peaks, position, scratch]);
+  }, [isPlaying, width, height, style, hue, theme, peaks, position, scratch, art, paper]);
 
   return (
     <View style={{ height, width: "100%" }} onLayout={handleLayout} pointerEvents="none">
@@ -1734,6 +1768,10 @@ export interface AudioVisualizerProps {
   onLayout?: (e: LayoutChangeEvent) => void;
   /** Vinyl only: a finger turning the record (useVinylScratch). */
   scratch?: React.RefObject<VinylScratchState>;
+  /** Vinyl only: the picture on the record's label. */
+  labelUrl?: string;
+  /** Drawn straight on a light page instead of in a dark window. */
+  paper?: boolean;
 }
 
 const LiquidChromeFallback: React.FC<BandProps> = memo(({ isPlaying, hue, height, onLayout }) => {
@@ -1774,7 +1812,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = memo((props) => {
   if (!skia && props.style === 'liquid') return <LiquidChromeFallback {...band} />;
 
   if (isExtraStyle(style)) {
-    return <ExtraVisualizer style={style} seed={seed} isPlaying={isPlaying} hue={hue} position={position} height={height} onLayout={onLayout} scratch={style === "vinyl" ? props.scratch : undefined} />;
+    return <ExtraVisualizer style={style} seed={seed} isPlaying={isPlaying} hue={hue} position={position} height={height} onLayout={onLayout} scratch={style === "vinyl" ? props.scratch : undefined} labelUrl={style === "vinyl" ? props.labelUrl : undefined} paper={props.paper} />;
   }
 
   switch (style) {

@@ -109,6 +109,7 @@ import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, setLightCho
 import { useWhepStream } from "../../hooks/useWhepStream";
 import { closeLiveMini, closeOtherLiveMini, getLiveMini, handBackLiveMiniPlayer, openLiveMini, takeLiveMiniSeat, type LiveMini } from "../../libs/live-mini";
 import LiveWebRtcView from "../LiveViewer/LiveWebRtcView";
+import LiveClearedLine, { newestSpokenLine } from "../LiveViewer/LiveClearedLine";
 import { LiveTimeshiftBar, LiveTimeshiftTag } from "../LiveViewer/LiveTimeshift";
 import { LivePausedMark, LiveSeekFlashMark, ReplayPausedMark } from "../LiveViewer/LiveTapFeedback";
 import { useLiveTapGestures } from "../../hooks/useLiveTapGestures";
@@ -1426,9 +1427,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         // viewer stays in the audience.
         const mini = buildMiniRef.current();
         if (mini && !mini.paused && !isMutedRef.current && !coStreamBrowserRef.current) {
-          if (state === "background" && Platform.OS === "ios" && whepOnRef.current) {
-            openLiveMini({ ...mini, mode: "away", release: null });
-          }
+          // An iPhone live over WebRTC floats by itself; if the system turns
+          // the window down, onFloatRefused keeps the sound going instead.
           return;
         }
         if (didLeaveRef.current) return;
@@ -1916,6 +1916,14 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     stream: { playbackId, provider: streamEntity?.provider },
     muted: playbackMuted,
     paused: isPausedEffective,
+    canFloat: () => {
+      const mini = buildMiniRef.current();
+      return !!mini && !mini.paused && !isMutedRef.current && !coStreamBrowserRef.current;
+    },
+    onFloatRefused: () => {
+      const mini = buildMiniRef.current();
+      if (mini && whepOnRef.current && !mini.paused && !isMutedRef.current) openLiveMini({ ...mini, mode: "away", release: null });
+    },
   });
   // Time to the first picture of this room, whichever transport shows it.
   // The room's id often arrives after the screen has opened; only a swipe to
@@ -2664,6 +2672,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     });
   }, [activities, liveChat.messages, isLiveEffective, isEndedEffective, hiddenLines]);
 
+  // Screen cleared: the newest thing somebody said stays, small, at the foot.
+  const clearedLine = useMemo(() => newestSpokenLine(chatActivities), [chatActivities]);
+
   // The line a held "Reply" answers; shown over the composer until sent or cleared.
   const [replyingTo, setReplyingTo] = useState<{ id: string; name: string; content: string } | null>(null);
   useEffect(() => { setReplyingTo(null); }, [chatRoomId]);
@@ -3042,6 +3053,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           <LiveWebRtcView
             stream={whepLive.stream}
             objectFit={coverPortrait ? "cover" : "contain"}
+            floats={canMinimise && !isMuted}
             onVideoSize={(size) => { whepLive.onPicture(size); onVideoSize(size); }}
           />
         ) : whepLive.pending && !isPausedEffective ? (
@@ -3309,6 +3321,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
               <View collapsable={false} style={StyleSheet.absoluteFill} testID="live-cleared" />
             </GestureDetector>
             {!embedded && <LiveRotateButton onPress={() => setLandscape((v) => !v)} />}
+            {!embedded && clearedLine ? <LiveClearedLine line={clearedLine} /> : null}
           </>
         )}
 

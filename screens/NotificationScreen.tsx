@@ -90,6 +90,7 @@ import ConfirmModal from "../components/common/ConfirmModal";
 import { useOpenedOnce } from "../components/ui/WhenOpened";
 import { MOTION } from "../theme/motion";
 import NotificationSearchLine, { notificationMatches } from "../components/Notifications/NotificationSearchLine";
+import CreatorTipCard from "../components/Notifications/CreatorTipCard";
 import NotificationCatchUp from "../components/Notifications/NotificationCatchUp";
 import PageDrawer, { PageDrawerScrollView } from "../components/common/PageDrawer";
 
@@ -2950,6 +2951,9 @@ const NotificationScreen = () => {
       )}
       {!selection && walletAddress && search === null ? (
         <InviteCodeClaimCard style={{ marginHorizontal: 12, marginBottom: 8 }} />
+      ) : null}
+      {!selection && walletAddress && search === null && selectedFilter === "all" ? (
+        <CreatorTipCard key={`tip-${walletAddress}`} wallet={walletAddress} />
       ) : null}
       {showLoading ? (
         <FlatList
