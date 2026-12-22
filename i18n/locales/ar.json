@@ -10779,6 +10779,7 @@
     "grantedFreeAccess": "منح حق الوصول المجاني إلى {{name}}",
     "failedToUpdateFreeAccess": "تعذر تحديث الوصول المجاني",
     "searchComingSoon": "البحث قريبًا",
+    "recordingVoice": "يسجّل رسالة صوتية…",
     "tapToUnblock": "اضغط لإلغاء الحظر",
     "userFallback": "مستخدم",
     "failedToBlock": "تعذر الحظر",

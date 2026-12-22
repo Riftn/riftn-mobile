@@ -11588,6 +11588,7 @@
     "grantedFreeAccess": "{{name}} için ücretsiz erişim izni verildi",
     "failedToUpdateFreeAccess": "Ücretsiz erişim güncellenemedi",
     "searchComingSoon": "Arama çok yakında",
+    "recordingVoice": "sesli not kaydediyor…",
     "tapToUnblock": "Engeli kaldırmak için dokunun.",
     "userFallback": "kullanıcı",
     "failedToBlock": "Kullanıcı engellenemedi",

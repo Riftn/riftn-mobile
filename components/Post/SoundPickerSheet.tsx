@@ -159,9 +159,32 @@ const toRiftnCandidate = (item: UnifiedFeedItem): SoundCandidate => {
   };
 };
 
-export async function fetchRiftn(q: string, page: number) {
-  const res = await getUnifiedFeed({ postType: "feed-audio", sortBy: "likes", page, limit: 20, search: q || undefined });
-  return { items: (res.result || []).map(toRiftnCandidate), next: res.pagination?.hasMore ? page + 1 : undefined };
+/** A music video longer than this is a show or a set, not a song. */
+const MUSIC_VIDEO_MAX_SECONDS = 15 * 60;
+
+const toMusicVideoCandidate = (item: UnifiedFeedItem): SoundCandidate => ({
+  ...toRiftnCandidate(item),
+  url: `${CDN_BASE}/videos/${item.tokenId}.mp4`,
+  duration: item.videoDuration,
+});
+
+const openToEveryone = (item: UnifiedFeedItem) =>
+  !item.streamInfo?.isPayPerView && !item.streamInfo?.isLockContent && (item.videoDuration ?? 0) <= MUSIC_VIDEO_MAX_SECONDS;
+
+/** Songs on Riftn. `musicVideos` adds the ones posted as videos, open to everyone. */
+export async function fetchRiftn(q: string, page: number, musicVideos = false) {
+  const params = { sortBy: "likes" as const, page, limit: 20, search: q || undefined };
+  const [songs, videos] = await Promise.all([
+    getUnifiedFeed({ ...params, postType: "feed-audio" }),
+    musicVideos ? getUnifiedFeed({ ...params, postType: "video", category: "music" }).catch(() => null) : null,
+  ]);
+  return {
+    items: [
+      ...(songs.result || []).map(toRiftnCandidate),
+      ...(videos?.result || []).filter(openToEveryone).map(toMusicVideoCandidate),
+    ],
+    next: songs.pagination?.hasMore || videos?.pagination?.hasMore ? page + 1 : undefined,
+  };
 }
 
 const trackKey = (item: SoundCandidate) => item.key;

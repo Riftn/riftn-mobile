@@ -10966,6 +10966,7 @@
     "grantedFreeAccess": "Granted free access to {{name}}",
     "failedToUpdateFreeAccess": "Failed to update free access",
     "searchComingSoon": "Search coming soon",
+    "recordingVoice": "recording a voice note…",
     "tapToUnblock": "Tap to unblock",
     "userFallback": "user",
     "failedToBlock": "Failed to block",
