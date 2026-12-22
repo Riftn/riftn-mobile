@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
   Platform,
 } from 'react-native';
+import { useFlatStyles } from '../components/page/openPage';
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { DeHubLoader } from '../components/DeHubLoader';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -69,6 +70,7 @@ const SessionCard = React.memo<{
   revoking: string | null;
 }>(({ session, onRevoke, revoking }) => {
   const { t } = useTranslation();
+  const { openRow, tile } = useFlatStyles();
   const isRevoking = revoking === session.deviceId;
 
   const handleRevoke = useCallback(() => {
@@ -88,12 +90,12 @@ const SessionCard = React.memo<{
 
   return (
     <View
-      className="rounded-xl overflow-hidden mb-3"
-      style={GLASS_SHADOW}
+      className={openRow ? undefined : "rounded-xl overflow-hidden mb-3"}
+      style={openRow ? undefined : GLASS_SHADOW}
     >
-      <ThemePanel className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl px-4 py-3.5">
+      <ThemePanel className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl px-4 py-3.5" style={openRow}>
         <View className="flex-row items-center">
-          <View className="w-10 h-10 rounded-xl bg-theme-neutrals-700/50 items-center justify-center mr-3">
+          <View className="w-10 h-10 rounded-xl bg-theme-neutrals-700/50 items-center justify-center mr-3" style={tile}>
             <Icon name={getPlatformIcon(session.platform)} size={20} color="#9ca3af" />
           </View>
           <View className="flex-1 mr-2">
@@ -122,8 +124,8 @@ const SessionCard = React.memo<{
               className="rounded-xl overflow-hidden"
               style={{ opacity: isRevoking ? 0.5 : 1 }}
             >
-              <View className="px-3 py-2 rounded-xl overflow-hidden" style={GLASS_SHADOW}>
-                <GlassIndicator borderRadius={12} />
+              <View className="px-3 py-2 rounded-xl overflow-hidden" style={openRow ? undefined : GLASS_SHADOW}>
+                {openRow ? null : <GlassIndicator borderRadius={12} />}
                 {isRevoking ? (
                   <ActivityIndicator size="small" color="#F4F4F5" />
                 ) : (
@@ -152,6 +154,7 @@ const SessionCard = React.memo<{
 
 export default function ActiveSessionsScreen() {
   const { t } = useTranslation();
+  const { openRow } = useFlatStyles();
   const { isSignedIn, needsUsername } = useAuthState();
   useGateToHome(isSignedIn && !needsUsername);
 
@@ -269,10 +272,10 @@ export default function ActiveSessionsScreen() {
         disabled={revokingAll}
         activeOpacity={0.7}
         className="mt-2 rounded-xl overflow-hidden"
-        style={[GLASS_SHADOW, { opacity: revokingAll ? 0.5 : 1 }]}
+        style={[openRow ? undefined : GLASS_SHADOW, { opacity: revokingAll ? 0.5 : 1 }]}
       >
-        <ThemePanel className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl px-4 py-3.5 flex-row items-center justify-center">
-          <GlassIndicator borderRadius={16} />
+        <ThemePanel className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl px-4 py-3.5 flex-row items-center justify-center" style={openRow && { ...openRow, borderBottomWidth: 0 }}>
+          {openRow ? null : <GlassIndicator borderRadius={16} />}
           {revokingAll ? (
             <ActivityIndicator size="small" color="#F4F4F5" />
           ) : (
@@ -286,7 +289,7 @@ export default function ActiveSessionsScreen() {
         </ThemePanel>
       </TouchableOpacity>
     );
-  }, [otherCount, handleRevokeAll, revokingAll]);
+  }, [otherCount, handleRevokeAll, revokingAll, openRow]);
 
   return (
     <View className="flex-1 bg-theme-neutrals-900">

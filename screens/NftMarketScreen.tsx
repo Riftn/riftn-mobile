@@ -123,7 +123,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
   const tile2 = Math.ceil((screenW - 32 - 12) / 2);
   const { provider, account, chainId } = useWeb3Provider();
   const canTrade = DIGITAL_PURCHASES_ENABLED;
-  const searchMaterial = useSearchFieldMaterial();
+  const searchMaterial = useSearchFieldMaterial(true);
   const metaGrey = useMetaGrey();
 
   const [tab, setTab] = useState<Tab>(() => {

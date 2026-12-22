@@ -88,6 +88,7 @@ import { formatCompactNumber } from "../libs";
 import { useUser, useAuthState } from "../context/AuthContext";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { useAppTheme } from "../context/ThemeContext";
+import { useFlatStyles } from "../components/page/openPage";
 import { themePageIcon } from "../theme/pageIcons";
 import ScreenHeader from '../components/ScreenHeader';
 import { PageTabs } from '../components/page/PageKit';
@@ -351,6 +352,7 @@ const FeatureCard: React.FC<{
   const { isSaved, toggle: toggleSaved } = useSavedFeatureRequests();
   const saved = isSaved(feature.id);
   const { isMinimal, skin, colors } = useAppTheme();
+  const flatCard = useFlatStyles().row;
   const user = useUser() as any;
   const { showUserProfile } = useUserProfileSheet();
   const [showComments, setShowComments] = useState(defaultCommentsOpen);
@@ -528,7 +530,7 @@ const FeatureCard: React.FC<{
   };
 
   return (
-    <View style={[styles.card, skin?.card, isMinimal && styles.minimalCard]}>
+    <View style={[styles.card, skin?.card, flatCard && styles.minimalCard]}>
       {/* Header — avatar, name, @handle · time, author menu */}
       <View style={styles.cardHead}>
         <Pressable
@@ -1094,6 +1096,7 @@ function FeatureRequestsBoard() {
   const chipOn = scroller && skin ? { backgroundColor: skin.centre.backgroundColor } : styles.chipActive;
   const chipTextOn = scroller && skin ? { color: skin.centreIcon } : styles.chipTextActive;
   const savedInk = scroller && skin ? skin.centreIcon : "#FFFFFF";
+  const { flat } = useFlatStyles();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const navigation = useNavigation<any>();
@@ -1130,7 +1133,7 @@ function FeatureRequestsBoard() {
     if (next !== "requests") setCategory((current) => (current === NOT_FEASIBLE ? "all" : current));
   }, [queryClient]);
   const [search, setSearch] = useSurfaceDraft("screens/FeatureRequestsScreen.tsx:search", "");
-  const searchField = useSearchFieldMaterial();
+  const searchField = useSearchFieldMaterial(true);
   const searchLabel = t("common.search", "Search");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [composerFocus, setComposerFocus] = useState(0);
@@ -1812,10 +1815,10 @@ function FeatureRequestsBoard() {
           renderItem={renderItem}
           // Minimal: rows run edge to edge and butt up — the hairline is the gap.
           contentContainerStyle={{
-            paddingHorizontal: isMinimal ? 0 : 8,
+            paddingHorizontal: flat ? 0 : 8,
             paddingBottom: insets.bottom + 24,
-            paddingTop: isMinimal ? 0 : 8,
-            gap: isMinimal ? 0 : 12,
+            paddingTop: flat ? 0 : 8,
+            gap: flat ? 0 : 12,
           }}
           ListHeaderComponent={<>
             <View style={tab !== "requests" || showNotFeasible ? { display: "none" } : undefined}>
@@ -1866,11 +1869,11 @@ function FeatureRequestsBoard() {
             ) : null
           }
           ListEmptyComponent={(privateRequests.length > 0 || showLinked) && !showListError ? null : loading ? <View style={styles.center}><DeHubLoader size={56} /></View> : showListError ? (
-            <ThemePanel style={[styles.emptyBento, Platform.OS === "android" && skin?.card, isMinimal && minimalFlat]}>
+            <ThemePanel style={[styles.emptyBento, Platform.OS === "android" && skin?.card, flat]}>
               <Text style={styles.emptyTitle}>{t("features.loadFailed")}</Text>
               <PrimaryButton title={t("common.retry")} onPress={onRefresh} style={styles.spacedAction} />
             </ThemePanel>
-          ) : <ThemePanel style={[styles.emptyBento, Platform.OS === "android" && skin?.card, isMinimal && minimalFlat]}>
+          ) : <ThemePanel style={[styles.emptyBento, Platform.OS === "android" && skin?.card, flat]}>
               <Icon name="Lightbulb" size={44} color="#3F3F46" />
               <Text style={styles.emptyTitle}>{emptyCopy.title}</Text>
               {!!emptyCopy.body && <Text style={styles.emptyBody}>{emptyCopy.body}</Text>}
@@ -2083,7 +2086,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.12)",
     padding: 12,
   },
-  minimalCard: { ...minimalRow, paddingHorizontal: 16 },
+  minimalCard: { ...minimalRow, borderRadius: 0, paddingHorizontal: 16 },
   cardHead: { flexDirection: "row", alignItems: "center", gap: 12 },
   cardHeadText: { flex: 1, minWidth: 0 },
   authorName: { fontSize: 14, fontWeight: "600" },

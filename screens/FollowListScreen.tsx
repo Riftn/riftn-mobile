@@ -58,6 +58,7 @@ import AccentButtonGradient from "../components/ui/AccentButtonGradient";
 import GlassModal from "../components/ui/GlassModal";
 import { FIELD_TEXT } from "../theme/inputs";
 import { useAppTheme } from "../context/ThemeContext";
+import { useFlatStyles } from "../components/page/openPage";
 import { MINIMAL_HAIRLINE, MINIMAL_WASH } from "../theme/minimal";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import Icon from "../components/ui/Icon";
@@ -338,9 +339,10 @@ const FollowRequestRow: React.FC<FollowRequestRowProps> = React.memo(
 
 const HiddenFollowersMessage: React.FC<{ username?: string }> = ({ username }) => {
   const { t } = useTranslation();
+  const { tile } = useFlatStyles();
   return (
     <View className="flex-1 items-center justify-center px-8">
-      <ThemePanel className="bg-theme-neutrals-800/50 rounded-2xl p-6 mb-6">
+      <ThemePanel className="bg-theme-neutrals-800/50 rounded-2xl p-6 mb-6" style={tile}>
         <Ionicons name="lock-closed" size={48} color="#A1A1AA" />
       </ThemePanel>
       <Text className="text-white text-xl font-bold text-center mb-2">
@@ -395,7 +397,8 @@ const FollowListScreen: React.FC = () => {
         : false;
   const canViewList = isOwner || (!hideFollowers && !tabHidden);
   const [searchQuery, setSearchQuery] = useSurfaceDraft("screens/FollowListScreen.tsx:searchQuery", "");
-  const searchMaterial = useSearchFieldMaterial();
+  const searchMaterial = useSearchFieldMaterial(true);
+  const { tile } = useFlatStyles();
   const isOfficialAccount = lower(address) === OFFICIAL_ACCOUNT_ADDRESS;
   const [sortOption, setSortOption] = useState<SortOption>(
     isOfficialAccount && activeTab === "followers" ? "oldest" : "recent"
@@ -1453,13 +1456,13 @@ const FollowListScreen: React.FC = () => {
               : t("follow.notFollowingAnyone");
     return (
       <View className="flex-1 items-center justify-center py-16">
-        <ThemePanel className="bg-theme-neutrals-800/30 rounded-2xl p-5 mb-4">
+        <ThemePanel className="bg-theme-neutrals-800/30 rounded-2xl p-5 mb-4" style={tile}>
           <Ionicons name="people-outline" size={40} color="#A1A1AA" />
         </ThemePanel>
         <Text className="text-gray-400 text-base text-center px-8">{message}</Text>
       </View>
     );
-  }, [loading, loadError, fetchData, debouncedSearch, activeTab, listFilter, t]);
+  }, [loading, loadError, fetchData, debouncedSearch, activeTab, listFilter, t, tile]);
 
   // Same name as the menu tile that opens it.
   const headerTitle = isOwner
@@ -1594,7 +1597,7 @@ const FollowListScreen: React.FC = () => {
             }
             ListEmptyComponent={
               <View className="flex-1 items-center justify-center py-16">
-                <ThemePanel className="bg-theme-neutrals-800/30 rounded-2xl p-5 mb-4">
+                <ThemePanel className="bg-theme-neutrals-800/30 rounded-2xl p-5 mb-4" style={tile}>
                   <Icon name="UserPlus" size={40} color="#A1A1AA" />
                 </ThemePanel>
                 <Text className="text-gray-400 text-base text-center px-8">
@@ -1640,6 +1643,7 @@ const FollowListScreen: React.FC = () => {
               className={`h-10 px-3 rounded-xl flex-row items-center ${
                 showSortPicker ? "bg-white" : "bg-theme-neutrals-800/60"
               }`}
+              style={showSortPicker ? undefined : tile}
               activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityLabel={t("network.sort")}

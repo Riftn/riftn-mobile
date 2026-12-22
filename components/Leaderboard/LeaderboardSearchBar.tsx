@@ -16,7 +16,7 @@ interface Props {
 
 const LeaderboardSearchBar: React.FC<Props> = ({ value, onChangeText, onFocus }) => {
   const { t } = useTranslation();
-  const searchField = useSearchFieldMaterial();
+  const searchField = useSearchFieldMaterial(true);
   return (
     <View className="mx-4 mt-3 mb-2 flex-row items-center rounded-xl px-3 py-2.5" style={searchField.surface}>
       <Ionicons name="search" size={16} color={theme.colors.neutrals[400]} style={{ marginRight: 8 }} />

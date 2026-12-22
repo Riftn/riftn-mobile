@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Alert,
 } from "react-native";
+import { useFlatStyles } from "../components/page/openPage";
 import SmartImage from "../components/common/SmartImage";
 import { useSnapshot } from "valtio";
 import Reanimated, {
@@ -71,13 +72,15 @@ const JobItem = memo<{ job: UploadJob }>(({ job }) => {
     );
   }, [job.id, job.status, t]);
 
+  const { openRow, tile } = useFlatStyles();
+
   const handleCancel = useCallback(() => {
     cancelJob(job.id);
   }, [job.id]);
 
   return (
-    <ThemePanel className="bg-theme-neutrals-800 rounded-xl overflow-hidden border border-theme-neutrals-700 mb-3">
-      <View className="flex-row items-center px-4 py-3.5">
+    <ThemePanel className="bg-theme-neutrals-800 rounded-xl overflow-hidden border border-theme-neutrals-700 mb-3" style={openRow}>
+      <View className="flex-row items-center px-4 py-3.5" style={openRow && { paddingHorizontal: 0 }}>
         {job.thumbnailUri ? (
           <SmartImage
             source={{ uri: job.thumbnailUri }}
@@ -86,7 +89,7 @@ const JobItem = memo<{ job: UploadJob }>(({ job }) => {
             contentFit="cover"
           />
         ) : (
-          <View className="w-11 h-11 rounded-xl bg-theme-neutrals-700/50 items-center justify-center mr-3">
+          <View className="w-11 h-11 rounded-xl bg-theme-neutrals-700/50 items-center justify-center mr-3" style={tile}>
             <Icon name="Film" size={20} color="#6b7280" />
           </View>
         )}
@@ -121,6 +124,7 @@ const JobItem = memo<{ job: UploadJob }>(({ job }) => {
               onPress={handleRetry}
               activeOpacity={0.7}
               className="w-8 h-8 rounded-lg bg-white/10 items-center justify-center mr-1.5"
+              style={tile}
               // 32pt squares sitting 6pt apart: vertical slop brings them to
               // 48pt tall, the sideways slop stops short of the neighbour.
               hitSlop={{ top: 8, bottom: 8, left: 3, right: 3 }}
@@ -135,6 +139,7 @@ const JobItem = memo<{ job: UploadJob }>(({ job }) => {
               onPress={handleCancel}
               activeOpacity={0.7}
               className="w-8 h-8 rounded-lg bg-theme-neutrals-700/50 items-center justify-center mr-1.5"
+              style={tile}
               hitSlop={{ top: 8, bottom: 8, left: 3, right: 3 }}
               accessibilityRole="button"
               accessibilityLabel={t("common.cancel")}
@@ -143,7 +148,7 @@ const JobItem = memo<{ job: UploadJob }>(({ job }) => {
             </TouchableOpacity>
           )}
           {isMinting && (
-            <View className="w-8 h-8 rounded-lg bg-theme-neutrals-700/30 items-center justify-center mr-1.5 opacity-40">
+            <View className="w-8 h-8 rounded-lg bg-theme-neutrals-700/30 items-center justify-center mr-1.5 opacity-40" style={tile}>
               <Icon name="Lock" size={13} color="#9ca3af" />
             </View>
           )}
@@ -152,6 +157,7 @@ const JobItem = memo<{ job: UploadJob }>(({ job }) => {
               onPress={handleRemove}
               activeOpacity={0.7}
               className="w-8 h-8 rounded-lg bg-theme-neutrals-700/50 items-center justify-center"
+              style={tile}
               hitSlop={{ top: 8, bottom: 8, left: 3, right: 8 }}
               accessibilityRole="button"
               accessibilityLabel={t("common.delete")}
@@ -176,9 +182,10 @@ const JobItem = memo<{ job: UploadJob }>(({ job }) => {
 
 const EmptyState = memo(() => {
   const { t } = useTranslation();
+  const { tile } = useFlatStyles();
   return (
   <View className="flex-1 items-center justify-center py-20">
-    <View className="w-14 h-14 rounded-xl bg-theme-neutrals-800 items-center justify-center mb-4">
+    <View className="w-14 h-14 rounded-xl bg-theme-neutrals-800 items-center justify-center mb-4" style={tile}>
       <Icon name="Upload" size={24} color="#4b5563" />
     </View>
     <Text className="text-theme-neutrals-500 text-sm font-medium">

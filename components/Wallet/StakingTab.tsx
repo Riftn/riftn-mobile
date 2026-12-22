@@ -42,8 +42,7 @@ const recordStakeEvent = (message: string, attempt: StakeAttempt, outcome?: stri
 import { FIELD_TEXT } from "../../theme/inputs";
 import { appLocale } from "../../libs/date.util";
 import { sanitizeAmountInput } from "../../libs/amount-input";
-import { useAppTheme } from "../../context/ThemeContext";
-import { minimalFlat, minimalRow } from "../../theme/minimal";
+import { useFlatStyles } from "../page/openPage";
 
 const DHB_BASE = "0xD20ab1015f6a2De4a6FdDEbAB270113F689c2F7c";
 // Unified transfer-based staking target (same address on Base + BNB)
@@ -141,9 +140,7 @@ function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boole
   const { t } = useTranslation();
   // Minimal: the section cards dissolve into hairline-separated rows; the
   // mode toggle, amount field and buttons keep their fill.
-  const { isMinimal } = useAppTheme();
-  const mRow = isMinimal ? minimalRow : undefined;
-  const mFlat = isMinimal ? minimalFlat : undefined;
+  const { row: mRow, flat: mFlat, tile, field, chosen } = useFlatStyles();
   const user = useUser() as any;
   // Held in a ref so the fetch below can fall back to the session's own copy of
   // the account without re-running every time anything else on the user (an
@@ -736,7 +733,7 @@ function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boole
             <Text className="text-white/80 font-semibold text-sm">{t("staking.pendingRewards")}</Text>
             <Text className="text-white text-lg font-bold mt-0.5">{fmt(earned)} <DhbCoin size={16} /></Text>
           </View>
-          <View className="bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+          <View className="bg-white/5 border border-white/10 rounded-xl px-3 py-2" style={tile}>
             <Text className="text-white/50 text-[11px]">{t("staking.claimOnWeb")}</Text>
           </View>
         </View>
@@ -744,7 +741,7 @@ function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boole
 
       {/* Stake / Unstake card */}
       <View className="bg-white/5 border border-white/10 rounded-xl p-4 mb-4" style={mRow}>
-        {!withdrawalsOnly && <View className="flex-row bg-white/[0.04] rounded-xl p-1 mb-4">
+        {!withdrawalsOnly && <View className="flex-row bg-white/[0.04] rounded-xl p-1 mb-4" style={tile}>
           {(["stake", "unstake"] as const).map((m) => (
             <TouchableOpacity
               key={m}
@@ -755,6 +752,7 @@ function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boole
               className={`flex-1 py-2 rounded-lg items-center ${
                 mode === m ? "bg-white/15" : ""
               }`}
+              style={mode === m ? chosen : undefined}
             >
               <Text
                 className={`text-sm font-semibold capitalize ${
@@ -773,7 +771,7 @@ function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boole
             : t("staking.unstakeFromBnbDesc")}
         </Text>
 
-        <View className="flex-row items-center bg-white/[0.06] border border-white/10 rounded-xl px-3 mb-3 h-12">
+        <View className="flex-row items-center bg-white/[0.06] border border-white/10 rounded-xl px-3 mb-3 h-12" style={field}>
           <TextInput
             className="flex-1 text-white text-sm"
             placeholder={t("staking.amount")}
@@ -816,6 +814,7 @@ function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boole
           className={`h-12 rounded-xl items-center justify-center flex-row gap-2 ${
             isBusy || !amount ? "bg-white/10" : "bg-white/15 border border-white/20"
           }`}
+          style={tile}
         >
           {isBusy ? (
             <ActivityIndicator size="small" color="#fff" />
@@ -853,6 +852,7 @@ function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boole
         <TouchableOpacity
           onPress={handleCopyStakingAddress}
           className="flex-row items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2"
+          style={field}
         >
           <Text className="flex-1 text-white/60 text-[11px] font-mono">
             {STAKING_ADDRESS.slice(0, 10)}…{STAKING_ADDRESS.slice(-6)}

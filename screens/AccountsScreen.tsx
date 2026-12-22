@@ -208,7 +208,7 @@ export function AccountsBody({ tab, initialHandle = "" }: { tab: AccountsTab; in
   // A shared listing link (dehub.io/accounts?handle=x) lands here with the
   // handle already in the box, the same as web's ?handle= param.
   const [search, setSearch] = useSurfaceDraft("screens/AccountsScreen.tsx:search", () => initialHandle);
-  const searchMaterial = useSearchFieldMaterial();
+  const searchMaterial = useSearchFieldMaterial(true);
   const [band, setBand] = useState<string | null>(null);
   const [selected, setSelected] = useState<AccountListing | null>(null);
 
