@@ -928,6 +928,7 @@
     "sendPrivateReply": "Send a private reply",
     "you": "You",
     "play": {"joinStage": "Join stage", "joinLive": "Join live", "joinGame": "Join game", "watchReplay": "Watch replay", "goToPost": "Go to post", "goToEvent": "Go to event", "collect": "Collect", "openStage": "Open stage", "hideStage": "Hide stage", "hideGame": "Hide game", "hideReplay": "Hide replay", "hideMint": "Hide mint", "hideEvent": "Hide event", "hidePost": "Hide post", "live": "LIVE", "story": "Story", "swipeJoin": "Swipe up to join", "swipeWatch": "Swipe up to keep watching", "swipeOpen": "Swipe up to open", "liveNow": "Live now", "lobbyPlayers": "{{players}} of {{max}} players · starts when full", "startsIn": "Starts in", "reminded": "{{n}} reminded", "going": "{{n}} going", "collectPrice": "Collect · {{price}}", "imGoing": "I'm going", "youreGoing": "You're going", "muteCreator": "Mute creator", "blockCreator": "Block creator", "hidden": "Hidden from your activity bar", "remindMe": "Remind me", "reminderSet": "Reminder set"},
+    "do": {"tapJoin": "Tap to join", "tapWatch": "Tap to keep watching", "tapOpen": "Tap to open", "sayTo": "Say something to {{name}}", "send": "Send", "gift": "Send a gift", "askToSpeak": "Ask to speak", "handUp": "Hand is up", "onStage": "You're on stage", "takeSeat": "Take a seat", "lobbyFull": "Lobby full", "seats": "{{n}} of {{max}}", "slideMoment": "Slide to any moment", "slideCollect": "Slide to collect", "going": "Going", "maybe": "Maybe", "cant": "Can't", "beforeStart": "10 minutes before it starts", "whenLive": "When it goes live", "comment": "Add a comment", "commented": "Comment posted", "commentFailed": "Your comment didn't go up. Try again."},
     "activity": {
       "inTime": "in {{time}}",
       "creatorBlocked": "Creator blocked",
@@ -3476,6 +3477,10 @@
     "payDirectNoName": "Sent straight to the creator in {{symbol}} on {{chain}}. No swap.",
     "payViaBridgeDpay": "Moved to Base and paid to Riftn Pay, tokens arrive in about a minute",
     "tokenAmount": "{{amount}} tokens"
+  },
+  "modDelete": {
+    "postBody": "This removes someone else's post for everyone, and they are told about it. You can bring it back from the admin panel.",
+    "storyBody": "This removes someone else's story for everyone."
   },
   "postOptions": {
     "muteCreator": "Mute creator",
@@ -15143,6 +15148,31 @@
     "watchlist": "Watchlist"
   },
   "fractions": {
+    "ownPhotos": "Photos",
+    "ownVideos": "Videos",
+    "ownMusic": "Music",
+    "ownEarning": "With earnings",
+    "ownHidden": "Hidden",
+    "ownNoneMatch": "None of your fractions here",
+    "ownNoneHidden": "Nothing hidden",
+    "ownNoneHiddenHint": "Posts you hide from this list wait here. They leave your profile too, and you still own them.",
+    "ownHide": "Hide from list",
+    "ownShow": "Show in list",
+    "ownHideShort": "Hide",
+    "ownShowShort": "Show",
+    "ownSelect": "Select",
+    "ownSelectHint": "Hide or sell several at once",
+    "ownSelected": "{{n}} selected",
+    "ownMore": "More options for {{name}}",
+    "bulkTitle": "Sell together",
+    "bulkHint": "Each post gets its own listing, all at the same price.",
+    "bulkShare": "How much of each",
+    "bulkListed": "Already listed",
+    "bulkIfAllSell": "If they all sell",
+    "bulkList": "List them all",
+    "bulkProgress": "Listing {{done}} of {{total}}",
+    "bulkDone": "Listed for sale: {{n}}",
+    "bulkPartial": "Listed {{done}} of {{total}}. The rest are still selected.",
     "noticeExpired": "This offer expired.",
     "noticeFailed": "Could not verify the offer. Try again later.",
     "noticeUnavailable": "The original offer is no longer available.",
@@ -21914,6 +21944,7 @@
     "pickMonth": "Pick a month"
   },
   "cards": {
+    "hiddenListFull": "Your hidden list is full. Bring some posts back first.",
     "tab": "Cards",
     "rarityNew": "Not out yet",
     "rarity": {

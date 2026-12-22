@@ -841,6 +841,7 @@
     "replySent": "Respuesta enviada",
     "sendPrivateReply": "Enviar una respuesta privada",
     "play": {"joinStage": "Unirse al escenario", "joinLive": "Unirse al directo", "joinGame": "Unirse a la partida", "watchReplay": "Ver repetición", "goToPost": "Ir a la publicación", "goToEvent": "Ir al evento", "collect": "Coleccionar", "openStage": "Abrir escenario", "hideStage": "Ocultar escenario", "hideGame": "Ocultar partida", "hideReplay": "Ocultar repetición", "hideMint": "Ocultar mint", "hideEvent": "Ocultar evento", "hidePost": "Ocultar publicación", "live": "EN VIVO", "story": "Historia", "swipeJoin": "Desliza hacia arriba para unirte", "swipeWatch": "Desliza hacia arriba para seguir viendo", "swipeOpen": "Desliza hacia arriba para abrir", "liveNow": "En vivo", "lobbyPlayers": "{{players}} de {{max}} jugadores · empieza cuando esté lleno", "startsIn": "Empieza en", "reminded": "{{n}} recordatorios", "going": "{{n}} asistirán", "collectPrice": "Coleccionar · {{price}}", "imGoing": "Voy a ir", "youreGoing": "Vas a ir", "muteCreator": "Silenciar creador", "blockCreator": "Bloquear creador", "hidden": "Oculto de tu barra de actividad", "remindMe": "Recuérdame", "reminderSet": "Recordatorio activado"},
+    "do": {"tapJoin": "Toca para unirte", "tapWatch": "Toca para seguir viendo", "tapOpen": "Toca para abrir", "sayTo": "Dile algo a {{name}}", "send": "Enviar", "gift": "Enviar un regalo", "askToSpeak": "Pedir la palabra", "handUp": "Mano levantada", "onStage": "Estás en el escenario", "takeSeat": "Toma asiento", "lobbyFull": "Sala llena", "seats": "{{n}} de {{max}}", "slideMoment": "Desliza a cualquier momento", "slideCollect": "Desliza para coleccionar", "going": "Voy", "maybe": "Quizás", "cant": "No puedo", "beforeStart": "10 minutos antes de que empiece", "whenLive": "Cuando empiece el directo", "comment": "Añade un comentario", "commented": "Comentario publicado", "commentFailed": "Tu comentario no se publicó. Inténtalo de nuevo."},
     "activity": {
       "inTime": "en {{time}}",
       "creatorBlocked": "Creador bloqueado",
@@ -3301,6 +3302,10 @@
     "payDirectNoName": "Enviado directamente al creador en {{symbol}} en {{chain}}. Sin swap.",
     "payViaBridgeDpay": "Movido a Base y pagado a Riftn Pay, los tokens llegan en aproximadamente un minuto",
     "tokenAmount": "{{amount}} tokens"
+  },
+  "modDelete": {
+    "postBody": "Se quita para todos la publicación de otra persona, y se le avisa. Puedes recuperarla desde el panel de administración.",
+    "storyBody": "Se quita para todos la historia de otra persona."
   },
   "postOptions": {
     "muteCreator": "Silenciar al creador",
@@ -14461,6 +14466,31 @@
     "watchlist": "Seguimiento"
   },
   "fractions": {
+    "ownPhotos": "Fotos",
+    "ownVideos": "Vídeos",
+    "ownMusic": "Música",
+    "ownEarning": "Con ganancias",
+    "ownHidden": "Ocultos",
+    "ownNoneMatch": "Ninguna de tus fracciones aquí",
+    "ownNoneHidden": "Nada oculto",
+    "ownNoneHiddenHint": "Las publicaciones que ocultes de esta lista esperan aquí. También salen de tu perfil y siguen siendo tuyas.",
+    "ownHide": "Ocultar de la lista",
+    "ownShow": "Mostrar en la lista",
+    "ownHideShort": "Ocultar",
+    "ownShowShort": "Mostrar",
+    "ownSelect": "Seleccionar",
+    "ownSelectHint": "Oculta o vende varias a la vez",
+    "ownSelected": "{{n}} seleccionadas",
+    "ownMore": "Más opciones para {{name}}",
+    "bulkTitle": "Vender juntas",
+    "bulkHint": "Cada publicación tendrá su propia oferta, todas al mismo precio.",
+    "bulkShare": "Cuánto de cada una",
+    "bulkListed": "Ya en venta",
+    "bulkIfAllSell": "Si se venden todas",
+    "bulkList": "Poner todas en venta",
+    "bulkProgress": "Publicando {{done}} de {{total}}",
+    "bulkDone": "Puestas en venta: {{n}}",
+    "bulkPartial": "{{done}} de {{total}} en venta. El resto sigue seleccionado.",
     "noticeExpired": "Esta oferta ha caducado.",
     "noticeFailed": "No se pudo verificar la oferta. Vuelve a intentarlo más tarde.",
     "noticeUnavailable": "La oferta original ya no está disponible.",
@@ -21922,6 +21952,7 @@
     "pickMonth": "Elige un mes"
   },
   "cards": {
+    "hiddenListFull": "Tu lista de ocultos está llena. Recupera algunas publicaciones primero.",
     "tab": "Cartas",
     "rarityNew": "Aún no circula",
     "rarity": {

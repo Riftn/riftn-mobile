@@ -841,6 +841,7 @@
     "replySent": "Antwoord verzonden",
     "sendPrivateReply": "Een privéantwoord sturen",
     "play": {"joinStage": "Stage joinen", "joinLive": "Live joinen", "joinGame": "Meedoen met spel", "watchReplay": "Replay kijken", "goToPost": "Naar post", "goToEvent": "Naar event", "collect": "Verzamelen", "openStage": "Stage openen", "hideStage": "Stage verbergen", "hideGame": "Spel verbergen", "hideReplay": "Replay verbergen", "hideMint": "Mint verbergen", "hideEvent": "Event verbergen", "hidePost": "Post verbergen", "live": "LIVE", "story": "Story", "swipeJoin": "Veeg omhoog om mee te doen", "swipeWatch": "Veeg omhoog om verder te kijken", "swipeOpen": "Veeg omhoog om te openen", "liveNow": "Nu live", "lobbyPlayers": "{{players}} van {{max}} spelers · start als het vol is", "startsIn": "Begint over", "reminded": "{{n}} herinneringen", "going": "{{n}} gaan", "collectPrice": "Verzamelen · {{price}}", "imGoing": "Ik ga", "youreGoing": "Je gaat", "muteCreator": "Maker dempen", "blockCreator": "Maker blokkeren", "hidden": "Verborgen uit je activiteitenbalk", "remindMe": "Herinner me", "reminderSet": "Herinnering staat aan"},
+    "do": {"tapJoin": "Tik om mee te doen", "tapWatch": "Tik om verder te kijken", "tapOpen": "Tik om te openen", "sayTo": "Zeg iets tegen {{name}}", "send": "Versturen", "gift": "Stuur een cadeau", "askToSpeak": "Vraag het woord", "handUp": "Hand is omhoog", "onStage": "Je staat op het podium", "takeSeat": "Neem een plek", "lobbyFull": "Lobby vol", "seats": "{{n}} van {{max}}", "slideMoment": "Schuif naar elk moment", "slideCollect": "Schuif om te verzamelen", "going": "Ik ga", "maybe": "Misschien", "cant": "Kan niet", "beforeStart": "10 minuten voor de start", "whenLive": "Zodra het live gaat", "comment": "Voeg een reactie toe", "commented": "Reactie geplaatst", "commentFailed": "Je reactie is niet geplaatst. Probeer het opnieuw."},
     "activity": {
       "inTime": "over {{time}}",
       "creatorBlocked": "Maker geblokkeerd",
@@ -3488,6 +3489,10 @@
     "payDirectNoName": "Rechtstreeks naar de maker gestuurd in {{symbol}} op {{chain}}. Geen swap.",
     "payViaBridgeDpay": "Verplaatst naar Base en betaald aan Riftn Pay, tokens arriveren in ongeveer een minuut",
     "tokenAmount": "{{amount}} tokens"
+  },
+  "modDelete": {
+    "postBody": "Dit verwijdert het bericht van iemand anders voor iedereen, en diegene krijgt daar bericht van. Je kunt het terugzetten via het beheerpaneel.",
+    "storyBody": "Dit verwijdert het verhaal van iemand anders voor iedereen."
   },
   "postOptions": {
     "muteCreator": "Maker dempen",
@@ -14662,6 +14667,31 @@
     "watchlist": "Volglijst"
   },
   "fractions": {
+    "ownPhotos": "Foto's",
+    "ownVideos": "Video's",
+    "ownMusic": "Muziek",
+    "ownEarning": "Met inkomsten",
+    "ownHidden": "Verborgen",
+    "ownNoneMatch": "Geen van je fracties hier",
+    "ownNoneHidden": "Niets verborgen",
+    "ownNoneHiddenHint": "Posts die je uit deze lijst verbergt staan hier. Ze verdwijnen ook van je profiel en blijven van jou.",
+    "ownHide": "Verbergen uit lijst",
+    "ownShow": "Tonen in lijst",
+    "ownHideShort": "Verbergen",
+    "ownShowShort": "Tonen",
+    "ownSelect": "Selecteren",
+    "ownSelectHint": "Verberg of verkoop er meer tegelijk",
+    "ownSelected": "{{n}} geselecteerd",
+    "ownMore": "Meer opties voor {{name}}",
+    "bulkTitle": "Samen verkopen",
+    "bulkHint": "Elke post krijgt een eigen aanbieding, allemaal voor dezelfde prijs.",
+    "bulkShare": "Hoeveel van elk",
+    "bulkListed": "Al aangeboden",
+    "bulkIfAllSell": "Als alles verkoopt",
+    "bulkList": "Alles aanbieden",
+    "bulkProgress": "Bezig met {{done}} van {{total}}",
+    "bulkDone": "Te koop gezet: {{n}}",
+    "bulkPartial": "{{done}} van {{total}} aangeboden. De rest is nog geselecteerd.",
     "noticeExpired": "Dit aanbod is verlopen.",
     "noticeFailed": "Het aanbod kon niet worden gecontroleerd. Probeer het later opnieuw.",
     "noticeUnavailable": "Het oorspronkelijke aanbod is niet meer beschikbaar.",
@@ -22173,6 +22203,7 @@
     "pickMonth": "Kies een maand"
   },
   "cards": {
+    "hiddenListFull": "Je verborgen lijst is vol. Zet eerst wat posts terug.",
     "tab": "Kaarten",
     "rarityNew": "Nog niet in omloop",
     "rarity": {

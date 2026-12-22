@@ -10,7 +10,7 @@
  * app is one that expires unanswered.
  */
 import { fractionPostNumber } from "../../libs/fractionPostNumber";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, StyleSheet, Pressable, ScrollView, ActivityIndicator } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -22,7 +22,7 @@ import SettlementRail from "./SettlementRail";
 import { KitButton, PageEmpty, PageSection, ThemeIcon } from "../page/PageKit";
 import { useNavigation } from "@react-navigation/native";
 import { ScreenNames } from "../../navigation/ScreenNames";
-import FractionPositionGrid from "./FractionPositionGrid";
+import { OwnedFractions, OwnedFractionsBar, useOwnedFractions } from "./OwnedFractions";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { hasDeletedPosition } from "../../libs/fractionPostStatus";
 import { useFractionPortfolio, livePositions, readFractionBalance, type PortfolioPosition } from "../../hooks/useFractionPortfolio";
@@ -148,6 +148,12 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
   const { accept, reject } = useOfferResponse();
   const closeDeadOffers = useCloseDeadOffers(wallet, offers.data?.received, reject);
 
+  // Fractions of a deleted post stay on-chain, but the post is gone, so the
+  // portfolio leaves them out entirely.
+  const allPositions = useMemo(() => portfolio.data || [], [portfolio.data]);
+  const positions = useMemo(() => livePositions(allPositions), [allPositions]);
+  const owned = useOwnedFractions(wallet, positions);
+
   if (!wallet) {
     return (
       <PageEmpty
@@ -158,10 +164,6 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
     );
   }
 
-  // Fractions of a deleted post stay on-chain, but the post is gone, so the
-  // portfolio leaves them out entirely.
-  const allPositions = portfolio.data || [];
-  const positions = livePositions(allPositions);
   const receivedOffers = (offers.data?.received ?? []).filter(
     (o) => !closeDeadOffers.has(o.id) && !hasDeletedPosition(allPositions, o),
   );
@@ -177,180 +179,180 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
   };
 
   return (
-    <ScrollView
-      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 96 }]}
-      showsVerticalScrollIndicator={false}
-      refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#fff" />}
-    >
-      {header}
-      {/* Owned: open trades go under the wallet and earnings rows, next to
-          the offers you've made, so those two rows always lead. */}
-      {part !== "owned" ? (
-        <View style={styles.rail}>
-          <SettlementRail />
-        </View>
-      ) : null}
-
-      {/* Every share of post earnings paid for the fractions held here. */}
-      {showOwned ? (
-      <View style={styles.rail}>
-        <Pressable
-          onPress={() => navigation.navigate(ScreenNames.FractionEarnings)}
-          style={({ pressed }) => [styles.earnings, pressed && styles.earningsPressed]}
-          accessibilityRole="button"
-        >
-          <ThemeIcon icon="fractions" size={28} />
-          <View style={styles.earningsMain}>
-            <Text style={styles.orderTitle} numberOfLines={1}>{t("fractionEarnings.title", { defaultValue: "Fraction earnings" })}</Text>
-            <Text style={styles.orderMeta} numberOfLines={1}>{t("fractionEarnings.portfolioHint", { defaultValue: "Every share of post earnings paid to you" })}</Text>
-          </View>
-          <Icon name="ChevronRight" size={16} color="#808089" />
-        </Pressable>
-      </View>
-      ) : null}
-
-      {showOwned ? (
-      <PageSection
-        title={t("fractions.yourFractions")}
-        action={
-          totalHeld > 0 ? (
-            <Text style={styles.headingAside}>
-              {totalHeld.toLocaleString()} {t("fractions.acrossPosts", { count: positions.length })}
-            </Text>
-          ) : undefined
-        }
+    <View style={styles.fill}>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 96 }]}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#fff" />}
       >
-        {portfolio.isLoading ? (
-          <View style={styles.loader}>
-            <DeHubLoader size={48} />
+        {header}
+        {/* Owned: open trades go under the wallet and earnings rows, next to
+            the offers you've made, so those two rows always lead. */}
+        {part !== "owned" ? (
+          <View style={styles.rail}>
+            <SettlementRail />
           </View>
-        ) : portfolio.isError && allPositions.length === 0 ? (
-          // A failed lookup is not "you hold nothing". Gated on an empty list so
-          // a failed background refetch keeps the cached holdings on screen.
-          <View style={styles.emptyBox}>
-            <Icon name="WifiOff" size={30} color="#3F3F46" />
-            <Text style={styles.emptyText}>{t("fractions.loadFailed")}</Text>
-            <Pressable
-              onPress={() => portfolio.refetch()}
-              disabled={portfolio.isFetching}
-              style={[styles.retry, portfolio.isFetching && styles.retryBusy]}
-              accessibilityRole="button"
-            >
-              <Text style={styles.retryText}>{t("common.retry")}</Text>
-            </Pressable>
-          </View>
-        ) : positions.length === 0 ? (
-          <View style={styles.emptyBox}>
-            <Icon name="Image" size={30} color="#3F3F46" />
-            <Text style={styles.emptyText}>{t("fractions.noneHeldYet")}</Text>
-            <Text style={styles.emptyHint}>{t("fractions.noneHeldHint")}</Text>
-          </View>
-        ) : (
-          <>
-            {positions.length > 0 && (
-              <FractionPositionGrid positions={positions} onOpen={onOpenPost} onSell={onSell} onSend={onSend} />
-            )}
-          </>
-        )}
-      </PageSection>
-      ) : null}
+        ) : null}
 
-      {showListed && !!listings.data?.length && (
-        <PageSection title={t("fractions.listedForSale")}>
-          <View style={styles.section}>
-          {listings.data.map((l) => (
-            <OrderRow
-              key={l.id}
-              title={l.post_title?.trim() || t("fractions.postNumber", { id: l.token_id })}
-              postNumber={fractionPostNumber(l.post_title, l.token_id)}
-              quantity={l.quantity - l.filled_quantity}
-              price={l.price_per_fraction}
-              actions={[
-                {
-                  label: t("fractions.cancel"),
-                  icon: "X",
-                  pending: cancelListing.isPending && cancelListing.variables?.listingId === l.id,
-                  onPress: () =>
-                    cancelListing
-                      .mutateAsync({ listingId: l.id, tokenId: l.token_id })
-                      .then(() => toastSuccess(t("fractions.listingCancelled")))
-                      .catch((err) => toastError(err, t("fractions.cancelFailed"))),
-                },
-              ]}
-            />
-          ))}
-          </View>
-        </PageSection>
-      )}
-
-      {part === "owned" ? (
+        {/* Every share of post earnings paid for the fractions held here. */}
+        {showOwned ? (
         <View style={styles.rail}>
-          <SettlementRail />
+          <Pressable
+            onPress={() => navigation.navigate(ScreenNames.FractionEarnings)}
+            style={({ pressed }) => [styles.earnings, pressed && styles.earningsPressed]}
+            accessibilityRole="button"
+          >
+            <ThemeIcon icon="fractions" size={28} />
+            <View style={styles.earningsMain}>
+              <Text style={styles.orderTitle} numberOfLines={1}>{t("fractionEarnings.title", { defaultValue: "Fraction earnings" })}</Text>
+              <Text style={styles.orderMeta} numberOfLines={1}>{t("fractionEarnings.portfolioHint", { defaultValue: "Every share of post earnings paid to you" })}</Text>
+            </View>
+            <Icon name="ChevronRight" size={16} color="#808089" />
+          </Pressable>
         </View>
-      ) : null}
+        ) : null}
 
-      {showOwned && !!offers.data?.made.length && (
-        <PageSection title={t("fractions.offersYouMade")}>
-          <View style={styles.section}>
-          {offers.data.made.map((o) => (
-            <OrderRow
-              key={o.id}
-              title={t("fractions.postNumber", { id: o.token_id })}
-              quantity={o.quantity}
-              price={o.price_per_fraction}
-              actions={[
-                {
-                  label: t("fractions.withdraw"),
-                  icon: "X",
-                  pending: cancelOffer.isPending && cancelOffer.variables?.offerId === o.id,
-                  onPress: () =>
-                    cancelOffer
-                      .mutateAsync({ offerId: o.id, tokenId: o.token_id })
-                      .then(() => toastSuccess(t("fractions.offerWithdrawn")))
-                      .catch((err) => toastError(err, t("fractions.withdrawFailed"))),
-                },
-              ]}
-            />
-          ))}
-          </View>
+        {showOwned ? (
+        <PageSection
+          title={t("fractions.yourFractions")}
+          action={
+            totalHeld > 0 ? (
+              <Text style={styles.headingAside}>
+                {totalHeld.toLocaleString()} {t("fractions.acrossPosts", { count: positions.length })}
+              </Text>
+            ) : undefined
+          }
+        >
+          {portfolio.isLoading ? (
+            <View style={styles.loader}>
+              <DeHubLoader size={48} />
+            </View>
+          ) : portfolio.isError && allPositions.length === 0 ? (
+            // A failed lookup is not "you hold nothing". Gated on an empty list so
+            // a failed background refetch keeps the cached holdings on screen.
+            <View style={styles.emptyBox}>
+              <Icon name="WifiOff" size={30} color="#3F3F46" />
+              <Text style={styles.emptyText}>{t("fractions.loadFailed")}</Text>
+              <Pressable
+                onPress={() => portfolio.refetch()}
+                disabled={portfolio.isFetching}
+                style={[styles.retry, portfolio.isFetching && styles.retryBusy]}
+                accessibilityRole="button"
+              >
+                <Text style={styles.retryText}>{t("common.retry")}</Text>
+              </Pressable>
+            </View>
+          ) : positions.length === 0 ? (
+            <View style={styles.emptyBox}>
+              <Icon name="Image" size={30} color="#3F3F46" />
+              <Text style={styles.emptyText}>{t("fractions.noneHeldYet")}</Text>
+              <Text style={styles.emptyHint}>{t("fractions.noneHeldHint")}</Text>
+            </View>
+          ) : (
+            <OwnedFractions owned={owned} onOpen={onOpenPost} onSell={onSell} onSend={onSend} />
+          )}
         </PageSection>
-      )}
+        ) : null}
 
-      {showOwned && !!receivedOffers.length && (
-        <PageSection title={t("fractions.offersForYourFractions")}>
-          <View style={styles.section}>
-          {receivedOffers.map((o) => (
-            <OrderRow
-              key={o.id}
-              title={t("fractions.postNumber", { id: o.token_id })}
-              quantity={o.quantity}
-              price={o.price_per_fraction}
-              actions={[
-                {
-                  label: t("fractions.reject"),
-                  icon: "X",
-                  pending: reject.isPending && reject.variables?.offerId === o.id,
-                  onPress: () => reject.mutate({ offerId: o.id, tokenId: o.token_id }),
-                },
-                {
-                  label: t("fractions.acceptOffer"),
-                  icon: "Send",
-                  primary: true,
-                  pending: accept.isPending && accept.variables?.id === o.id,
-                  onPress: () => accept.mutate(o),
-                },
-              ]}
-            />
-          ))}
+        {showListed && !!listings.data?.length && (
+          <PageSection title={t("fractions.listedForSale")}>
+            <View style={styles.section}>
+            {listings.data.map((l) => (
+              <OrderRow
+                key={l.id}
+                title={l.post_title?.trim() || t("fractions.postNumber", { id: l.token_id })}
+                postNumber={fractionPostNumber(l.post_title, l.token_id)}
+                quantity={l.quantity - l.filled_quantity}
+                price={l.price_per_fraction}
+                actions={[
+                  {
+                    label: t("fractions.cancel"),
+                    icon: "X",
+                    pending: cancelListing.isPending && cancelListing.variables?.listingId === l.id,
+                    onPress: () =>
+                      cancelListing
+                        .mutateAsync({ listingId: l.id, tokenId: l.token_id })
+                        .then(() => toastSuccess(t("fractions.listingCancelled")))
+                        .catch((err) => toastError(err, t("fractions.cancelFailed"))),
+                  },
+                ]}
+              />
+            ))}
+            </View>
+          </PageSection>
+        )}
+
+        {part === "owned" ? (
+          <View style={styles.rail}>
+            <SettlementRail />
           </View>
-        </PageSection>
-      )}
-      {footer}
-    </ScrollView>
+        ) : null}
+
+        {showOwned && !!offers.data?.made.length && (
+          <PageSection title={t("fractions.offersYouMade")}>
+            <View style={styles.section}>
+            {offers.data.made.map((o) => (
+              <OrderRow
+                key={o.id}
+                title={t("fractions.postNumber", { id: o.token_id })}
+                quantity={o.quantity}
+                price={o.price_per_fraction}
+                actions={[
+                  {
+                    label: t("fractions.withdraw"),
+                    icon: "X",
+                    pending: cancelOffer.isPending && cancelOffer.variables?.offerId === o.id,
+                    onPress: () =>
+                      cancelOffer
+                        .mutateAsync({ offerId: o.id, tokenId: o.token_id })
+                        .then(() => toastSuccess(t("fractions.offerWithdrawn")))
+                        .catch((err) => toastError(err, t("fractions.withdrawFailed"))),
+                  },
+                ]}
+              />
+            ))}
+            </View>
+          </PageSection>
+        )}
+
+        {showOwned && !!receivedOffers.length && (
+          <PageSection title={t("fractions.offersForYourFractions")}>
+            <View style={styles.section}>
+            {receivedOffers.map((o) => (
+              <OrderRow
+                key={o.id}
+                title={t("fractions.postNumber", { id: o.token_id })}
+                quantity={o.quantity}
+                price={o.price_per_fraction}
+                actions={[
+                  {
+                    label: t("fractions.reject"),
+                    icon: "X",
+                    pending: reject.isPending && reject.variables?.offerId === o.id,
+                    onPress: () => reject.mutate({ offerId: o.id, tokenId: o.token_id }),
+                  },
+                  {
+                    label: t("fractions.acceptOffer"),
+                    icon: "Send",
+                    primary: true,
+                    pending: accept.isPending && accept.variables?.id === o.id,
+                    onPress: () => accept.mutate(o),
+                  },
+                ]}
+              />
+            ))}
+            </View>
+          </PageSection>
+        )}
+        {footer}
+      </ScrollView>
+      {showOwned ? <OwnedFractionsBar owned={owned} listings={listings.data ?? []} bottom={insets.bottom + 16} /> : null}
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   content: {},
   rail: { paddingHorizontal: 16 },
   section: { gap: 8 },

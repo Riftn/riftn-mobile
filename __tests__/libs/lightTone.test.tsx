@@ -5,7 +5,7 @@ import { act, create } from 'react-test-renderer';
 // The real styling runtime needs a device; what is under test is the pass.
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native-css-interop', () => ({ createInteropElement: jest.requireActual('react').createElement }));
-jest.mock('react-native', () => ({ Text: 'Text', View: 'View', Modal: 'Modal', StyleSheet: { flatten: (s: unknown) => s } }));
+jest.mock('react-native', () => ({ Text: 'Text', View: 'View', Modal: 'Modal', ImageBackground: 'ImageBackground', StyleSheet: { flatten: (s: unknown) => s } }));
 
 const { setLightTone, toneColor, tone, ToneFill, KeepDarkHost } = require('../../libs/jsx/tone');
 
@@ -149,4 +149,24 @@ it('gives neutral buttons in a dark room System glass, and leaves other dark sur
   } finally {
     setControlMaterial(null);
   }
+});
+
+it('keeps what sits beside a picture mounted when the picture comes and goes', () => {
+  setLightTone(true);
+  const { ImageBackground: Cover } = require('react-native');
+  let mounts = 0;
+  const Clip = () => { React.useEffect(() => { mounts++; }, []); return null; };
+  const clip = React.createElement(Clip, { key: 'clip' });
+  const frame = (picture: boolean) => {
+    const [type, props] = tone(View, {
+      children: [picture ? React.createElement(Cover, { key: 'cover', source: {}, style: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 } }) : null, clip],
+    });
+    return React.createElement(type, props);
+  };
+  let tree!: ReturnType<typeof create>;
+  act(() => { tree = create(frame(true)); });
+  act(() => { tree.update(frame(false)); });
+  act(() => { tree.update(frame(true)); });
+  expect(mounts).toBe(1);
+  act(() => tree.unmount());
 });
