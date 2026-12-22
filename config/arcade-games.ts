@@ -1,6 +1,6 @@
 import { translateCopy as _translateCopy } from '../i18n/copy';
 import { IS_APP_STORE_BUILD } from './storefront';
-import { COCHRANIZ3R, type ArcadeCreator } from './arcade-creators';
+import { ARNOUD, COCHRANIZ3R, type ArcadeCreator } from './arcade-creators';
 /**
  * The Arcade registry (native).
  * =============================
@@ -177,6 +177,19 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
     credit: { name: 'Faultline', author: 'c0chraniz3r', url: 'https://git.riftn.com/RiftnApps/web', licence: 'MIT', licenceFile: 'LICENSE' },
     bootTauMs: 200,
     url: 'https://riftn.com/faultline-game/index.html',
+  },
+  {
+    slug: 'tide-crown',
+    creator: ARNOUD,
+    title: 'Tide Crown',
+    tagline: 'Rule an island in 15 turns.',
+    description: 'Settle an island of random hexes, found cities and research new ideas, then finish 15 turns with a higher score than Ember, the computer.',
+    action: 'Play',
+    art: 'https://riftn.com/arcade/tide-crown.jpg',
+    artAlt: 'Turquoise and coral cities facing each other across the Tide Crown island',
+    credit: { name: 'Tide Crown', author: 'arnoud', url: 'https://riftn.com/arcade/tide-crown', licence: 'Proprietary', licenceFile: 'LICENSE-TideCrown' },
+    bootTauMs: 200,
+    url: 'https://riftn.com/tide-crown-game/index.html',
   },
   {
     slug: 'gods-eye',

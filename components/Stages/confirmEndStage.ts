@@ -14,6 +14,18 @@ export function confirmEndStage(t: TFunction, title: string | undefined, onEnd: 
 }
 
 /**
+ * A speaker who leaves gives their seat up, and getting it back means raising
+ * a hand and waiting for the host again, so one stray tap is worth a question.
+ * Listeners lose nothing by leaving and are never asked.
+ */
+export function confirmLeaveAsSpeaker(t: TFunction, onLeave: () => void) {
+  Alert.alert(t("stages.leaveAsSpeakerTitle"), t("stages.leaveAsSpeakerText"), [
+    { text: t("stages.stayOnStage"), style: "cancel" },
+    { text: t("stages.leaveStage"), style: "destructive", onPress: onLeave },
+  ]);
+}
+
+/**
  * The same prompt, answered as a promise: true to end the stage, false to keep
  * it on the air. For a host walking into another room, which cannot happen
  * without their own stage coming down first.

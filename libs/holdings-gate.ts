@@ -4,8 +4,9 @@ export const DHB_HOLDINGS_TOKENS = [
   { chainId: 56, address: '0x680d3113caf77b61b510f332d5ef4cf5b41a761d' },
 ];
 
+/** RIFT is DHB's in-app successor: a gate set in either counts both, as the server does. */
 export function isDhbHoldingsGate(symbol: string, tokenAddress?: string, chainIds: number[] = [8453]): boolean {
-  if (!tokenAddress) return symbol.toUpperCase() === 'DHB';
+  if (!tokenAddress) return ['DHB', 'RIFT'].includes(symbol.toUpperCase());
   return DHB_HOLDINGS_TOKENS.some(token =>
     chainIds.includes(token.chainId) && token.address === tokenAddress.toLowerCase(),
   );

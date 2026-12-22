@@ -37,8 +37,8 @@ import { sendSolanaPayment } from "../../services/solana-payment.service";
 import { isSolanaChain } from "../../config/solana.constants";
 import PPVTopUpStep, { type PPVShortfall } from "./PPVTopUpStep";
 import { useQueryClient } from "@tanstack/react-query";
-import { APP_TOKENS_QUERY_KEY, useAppTokensEnabled } from "../../hooks/useAppTokens";
-import { payPpvWithAppTokens } from "../../services/app-tokens.service";
+import { APP_TOKENS_QUERY_KEY, useAppTokens, useAppTokensEnabled } from "../../hooks/useAppTokens";
+import { getMyAppTokens, payPpvWithAppTokens } from "../../services/app-tokens.service";
 import { isDhbSymbol } from "../../libs/dhb-symbols";
 
 const PPV_CHAIN_NAMES: Record<number, string> = { 8453: "Base", 56: "BNB Chain" };
@@ -100,7 +100,8 @@ const PPVModal: React.FC<PPVModalProps> = ({
   const payFromApp = appTokensOn && !isSolanaPpv && (!tokenSymbol || isDhbSymbol(tokenSymbol));
   const queryClient = useQueryClient();
   const numericAmount = Number(amount) || 0;
-  const userTokenBal = (user?.tokenBalances?.[tokenSymbol] ?? 0) as number;
+  const { data: appTokens } = useAppTokens(actualOpen && payFromApp);
+  const userTokenBal = payFromApp ? Number(appTokens?.balance ?? 0) : (user?.tokenBalances?.[tokenSymbol] ?? 0) as number;
   // Solana balance is enforced on-chain by the transfer itself; the app
   // balance by the server.
   const insufficient = !isSolanaPpv && !payFromApp && numericAmount > userTokenBal;
@@ -180,8 +181,18 @@ const PPVModal: React.FC<PPVModalProps> = ({
             unlocked: Array.from(new Set([...(prev.unlocked || []), idStr])),
           } as any));
         } catch (e: any) {
-          setPhase("error");
           const code = e?.code;
+          // Short of Tokens is a step, not an error: show the gap and sell the rest here.
+          const held = code === "INSUFFICIENT" ? await getMyAppTokens().then((mine) => Number(mine.balance)).catch(() => null) : null;
+          if (held !== null && held < numericAmount) {
+            setPhase("idle");
+            setShortfall({
+              symbol: tokenSymbol, needDhb: numericAmount - held, balanceDhb: held, priceDhb: numericAmount,
+              canTopUpInApp: false, inTokens: true,
+            });
+            return;
+          }
+          setPhase("error");
           setPpvError(
             code === "INSUFFICIENT" ? t("appTokens.errorInsufficient")
               : code === "RATE_LIMIT" ? t("appTokens.errorRateLimit")

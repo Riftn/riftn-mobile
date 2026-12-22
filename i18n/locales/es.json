@@ -8172,6 +8172,9 @@
     "filedOn": "Abierto el {{date}}"
   },
   "stages": {
+    "leaveAsSpeakerTitle": "¿Salir del escenario?",
+    "leaveAsSpeakerText": "Dejas tu asiento de orador. Para volver a hablar levantas la mano y esperas al anfitrión.",
+    "stayOnStage": "Quedarme",
     "reconnecting": "Reconectando con el escenario…",
     "reconnected": "Has vuelto al escenario",
     "connectionLost": "Se perdió la conexión con el escenario. Vuelve a unirte cuando tengas conexión.",
@@ -20083,6 +20086,7 @@
     "kindDeposit": "Depósito",
     "kindAdjust": "Ajuste de Riftn",
     "kindReward": "Recompensa de nodo de almacenamiento",
+    "kindEarned": "Ganado en Riftn",
     "sendTitle": "Enviar tokens",
     "to": "Para",
     "toPlaceholder": "@usuario o dirección 0x",

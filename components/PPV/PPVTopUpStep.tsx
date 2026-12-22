@@ -10,6 +10,9 @@ import { ppvTokenLabel } from '../../libs/token-label';
  * Arc, ETH on Ethereum, USDT on BNB, anything on Base — and one tap turns it
  * into DHB and hands straight back to the unlock. The DHB comes from Riftn Pay
  * first and the Uniswap pool only if DPay cannot fill it (libs/tip-funding).
+ *
+ * A post paid from the in-app balance (`inTokens`) shows the gap and buys Tokens
+ * right here, then sends the unlock.
  */
 
 import { useTranslation } from "react-i18next";
@@ -27,6 +30,7 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 import { formatCompactNumber } from "../../libs";
 import { fundTip, type TipFundingSource } from "../../libs/tip-funding";
 import { fundingErrorText } from "../../libs/tip-funding-error";
+import BuyDhbSheet from "../Dpay/BuyDhbSheet";
 import TipPayWith, { tipStageLabel } from "../Tip/TipPayWith";
 
 /** An unlock that cannot be sent yet because the wallet is short of DHB. */
@@ -45,6 +49,8 @@ export interface PPVShortfall {
    * offers funding routes instead.
    */
   canTopUpInApp: boolean;
+  /** Paid from the in-app Tokens balance: nothing on chain can fill the gap. */
+  inTokens?: boolean;
 }
 
 type Phase = "choose" | "funding" | "error";
@@ -73,6 +79,7 @@ const PPVTopUpStep: React.FC<PPVTopUpStepProps> = ({
   const [payWith, setPayWith] = useState<TipFundingSource | null>(null);
   const [stageText, setStageText] = useState("");
   const [error, setError] = useState("");
+  const [buyOpen, setBuyOpen] = useState(false);
   const inApp = shortfall.canTopUpInApp && !!account && shortfall.symbol === "DHB";
 
   const handleTopUp = useCallback(async () => {
@@ -126,7 +133,17 @@ const PPVTopUpStep: React.FC<PPVTopUpStepProps> = ({
         </View>
       </View>
 
-      {inApp ? (
+      {shortfall.inTokens ? (
+        <View style={styles.buttonRow}>
+          <TouchableOpacity onPress={onCancel} style={styles.closeBtn} activeOpacity={0.7} accessibilityRole="button">
+            <Text style={styles.closeBtnText}>{t("ppv.notNow")}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => setBuyOpen(true)} style={styles.payBtn} activeOpacity={0.7} accessibilityRole="button">
+            <Text style={styles.payBtnText}>{t("badgeShowcase.buyTokens")}</Text>
+          </TouchableOpacity>
+          <BuyDhbSheet visible={buyOpen} onClose={() => setBuyOpen(false)} onDelivered={onFunded} />
+        </View>
+      ) : inApp ? (
         <>
           <Text style={styles.hintText}>
             {t("ppv.payHint", "Pay with anything in your wallet. It becomes tokens and unlocks straight away.")}
@@ -174,7 +191,7 @@ const PPVTopUpStep: React.FC<PPVTopUpStepProps> = ({
         </Text>
       )}
 
-      {phase !== "funding" && (
+      {phase !== "funding" && !shortfall.inTokens && (
         <>
           <TouchableOpacity style={styles.routeBtn} onPress={goToBuy} activeOpacity={0.7}>
             <Icon name="CreditCard" size={18} color="#F9FBFF" />

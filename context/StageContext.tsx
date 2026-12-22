@@ -67,6 +67,15 @@ export const StageProvider: React.FC<PropsWithChildren> = ({ children }) => {
               return;
             }
           }
+          // An announced stage is not a room yet: land on its card, first in
+          // Upcoming, where Remind me and the start time are.
+          if (row?.status === "scheduled" && id) {
+            const { navigationRef } = require("../App");
+            if (navigationRef.isReady()) {
+              navigationRef.navigate(ScreenNames.Stages as never, { scheduledId: id } as never);
+              return;
+            }
+          }
           openModal("browse");
           if (!id) return;
           // A signed-in wallet can hold a seat; anyone else still gets to
