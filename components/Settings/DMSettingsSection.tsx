@@ -6,6 +6,9 @@ import { useDmMute } from "../../libs/dmMute";
 import { useUser, useAuthActions } from "../../context/AuthContext";
 import Icon from "../ui/Icon";
 import CustomSwitch from "../ui/CustomSwitch";
+import CallAccessSheet from "./CallAccessSheet";
+import RingtoneSheet, { useRingtoneName } from "./RingtoneSheet";
+import { SettingsLinkRow } from "./SettingsPrimitives";
 import {
   DmAction,
   DmDisableStatus,
@@ -48,8 +51,10 @@ const DMSettingsSection: React.FC = () => {
   const { muted: doNotDisturb, disabled: dndDisabled, setMuted: onToggleDnd } = useDmMute();
 
   // "Who can call me": saved on its own, the DM switches are left alone.
-  const savedCalls: WhoCanCall = (user as any)?.dmSettings?.callsFrom === "following" || (user as any)?.dmSettings?.callsFrom === "nobody"
-    ? (user as any).dmSettings.callsFrom : "everyone";
+  const callsRule = (user as any)?.dmSettings?.callsFrom;
+  const savedCalls: WhoCanCall = callsRule === "following" || callsRule === "chosen" || callsRule === "nobody" ? callsRule : "everyone";
+  const [sheet, setSheet] = useState<"calls" | "ringtone" | null>(null);
+  const ringtoneName = useRingtoneName();
   const [callsFrom, setCallsFrom] = useState<WhoCanCall>(savedCalls);
   const [callsSaving, setCallsSaving] = useState(false);
   useEffect(() => { if (!callsSaving) setCallsFrom(savedCalls); }, [savedCalls, callsSaving]);
@@ -347,38 +352,23 @@ const DMSettingsSection: React.FC = () => {
             </View>
           )}
         </View>
-        <View className="px-4 py-2" testID="settings-who-can-call">
-          <View className={rtl ? "flex-row-reverse items-center" : "flex-row items-center"}>
-            <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-              <Icon name="Phone" size={20} color="#8B8D90" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-white text-base leading-5 font-medium">{t("settings.whoCanCall", { defaultValue: "Who can call me" })}</Text>
-              <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                {t("settings.whoCanCallDesc", { defaultValue: "Choose who can ring you for voice and video calls" })}
-              </Text>
-            </View>
-          </View>
-          <View className={`${rtl ? "flex-row-reverse mr-8" : "flex-row ml-8"} flex-wrap mt-2`} style={{ gap: 6 }} accessibilityRole="radiogroup">
-            {(["everyone", "following", "nobody"] as const).map((value) => {
-              const on = callsFrom === value;
-              const label = value === "everyone" ? t("settings.callsEveryone", { defaultValue: "Everyone" })
-                : value === "following" ? t("settings.callsFollowing", { defaultValue: "People I follow" })
-                : t("settings.callsNobody", { defaultValue: "Nobody" });
-              return (
-                <Pressable key={value} onPress={() => void pickCalls(value)} disabled={callsSaving}
-                  accessibilityRole="radio" accessibilityState={{ checked: on, disabled: callsSaving }} accessibilityLabel={label}
-                  testID={`who-can-call-${value}`} hitSlop={4}>
-                  <View style={{ minHeight: 34, paddingHorizontal: 12, borderRadius: 10, justifyContent: "center",
-                    borderWidth: 1, borderColor: on ? "hsla(0,0%,100%,0.85)" : "hsla(0,0%,100%,0.16)",
-                    backgroundColor: on ? "hsla(0,0%,100%,0.12)" : "transparent" }}>
-                    <Text style={{ fontSize: 13, fontWeight: on ? "700" : "500", color: on ? "#F4F4F5" : "#A1A1AA" }}>{label}</Text>
-                  </View>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
+        <SettingsLinkRow
+          icon="Phone"
+          label={t("settings.whoCanCall", { defaultValue: "Who can call me" })}
+          description={t("settings.whoCanCallDesc", { defaultValue: "Choose who can ring you for voice and video calls" })}
+          value={callsFrom === "everyone" ? t("settings.callsEveryone", { defaultValue: "Everyone" })
+            : callsFrom === "following" ? t("settings.callsFollowing", { defaultValue: "People I follow" })
+              : callsFrom === "chosen" ? t("callList.heading")
+                : t("settings.callsNobody", { defaultValue: "Nobody" })}
+          onPress={() => setSheet("calls")}
+        />
+        <SettingsLinkRow
+          icon="BellRing"
+          label={t("ringtone.title")}
+          description={t("ringtone.desc")}
+          value={ringtoneName}
+          onPress={() => setSheet("ringtone")}
+        />
         <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
           <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
             <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
@@ -394,6 +384,8 @@ const DMSettingsSection: React.FC = () => {
           <CustomSwitch accessibilityLabel={t('settings.doNotDisturb')} disabled={dndDisabled} value={doNotDisturb} onValueChange={onToggleDnd} />
         </View>
       </View>
+      <CallAccessSheet visible={sheet === "calls"} onClose={() => setSheet(null)} value={callsFrom} onPick={next => void pickCalls(next)} />
+      <RingtoneSheet visible={sheet === "ringtone"} onClose={() => setSheet(null)} />
     </>
   );
 };

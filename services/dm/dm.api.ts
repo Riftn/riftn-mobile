@@ -276,6 +276,20 @@ export interface FreeAccessUser {
   avatarImageUrl?: string;
 }
 
+/** The people who may ring you while "Only people I choose" is on. Only you can read it. */
+export async function getCallList(): Promise<FreeAccessUser[]> {
+  const res = await apiClient.get<{ success?: boolean; data?: FreeAccessUser[] }>("/dm/call-list", { isAuthRequired: true });
+  if (res?.success === false || !Array.isArray(res?.data)) throw new Error("Could not load the call list");
+  return res.data.filter(user => Boolean(user?.address));
+}
+
+export async function changeCallList(address: string, add: boolean): Promise<void> {
+  const result = add
+    ? await apiClient.post<{ success?: boolean }>("/dm/call-list", { userAddress: address }, { isAuthRequired: true })
+    : await apiClient.delete<{ success?: boolean }>("/dm/call-list", { data: { userAddress: address }, isAuthRequired: true } as any);
+  if (result?.success === false) throw new Error("Could not change the call list");
+}
+
 export async function getFreeAccessList(
   creatorAddress: string,
 ): Promise<FreeAccessUser[]> {
@@ -302,7 +316,7 @@ export interface DmUserStatus {
 }
 
 /** Who may ring you for a one-to-one call. */
-export type WhoCanCall = "everyone" | "following" | "nobody";
+export type WhoCanCall = "everyone" | "following" | "chosen" | "nobody";
 
 /** Save only "who can call me"; the DM switches stay as they are. */
 export async function updateWhoCanCall(address: string, callsFrom: WhoCanCall): Promise<unknown> {

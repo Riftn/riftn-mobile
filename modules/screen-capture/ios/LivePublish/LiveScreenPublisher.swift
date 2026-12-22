@@ -33,6 +33,9 @@ final class LiveScreenPublisher {
     var micHeard: Bool
     var appAudioHeard: Bool
     var pendingBytes: Int
+    /// Loudest peak sent since the last sample, 0 to 1.
+    let micPeak: Float
+    let appPeak: Float
   }
 
   static let fps = 30
@@ -122,6 +125,10 @@ final class LiveScreenPublisher {
 
   func appendAudio(_ sample: CMSampleBuffer, fromMic: Bool) {
     queue.async { self.mixer.push(sample, from: fromMic ? .mic : .app) }
+  }
+
+  func setSound(_ levels: LiveSoundLevels) {
+    queue.async { self.mixer.levels = levels }
   }
 
   // MARK: Connection
@@ -351,6 +358,7 @@ final class LiveScreenPublisher {
       bitrate: targetBitrate, framesSent: framesSent,
       micHeard: now - mixer.lastHeard[LiveAudioMixer.Source.mic.rawValue] < 2,
       appAudioHeard: now - mixer.lastHeard[LiveAudioMixer.Source.app.rawValue] < 2,
-      pendingBytes: rtmp?.pendingBytes ?? 0))
+      pendingBytes: rtmp?.pendingBytes ?? 0,
+      micPeak: mixer.takePeak(.mic), appPeak: mixer.takePeak(.app)))
   }
 }

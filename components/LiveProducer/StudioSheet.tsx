@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import CustomSwitch from "../ui/CustomSwitch";
+import SoundPanel from "./SoundPanel";
+import { liveSoundModesSupported } from "../../modules/media-bridge";
 import type { PhoneStudio } from "../../hooks/usePhoneStudio";
 import {
   BACKGROUND_COLORS,
@@ -15,12 +17,16 @@ import {
   SOURCE_SIZES,
 } from "../../libs/phone-studio/scenes";
 
-type Tab = "scenes" | "background" | "sources" | "widgets";
+type Tab = "scenes" | "background" | "sources" | "widgets" | "sound";
 const TABS: Tab[] = ["scenes", "background", "sources", "widgets"];
+/** Only where the build's screen share can mix its own sound. */
+const tabsHere = (): Tab[] => (liveSoundModesSupported() ? [...TABS, "sound"] : TABS);
 
 interface StudioSheetProps {
   visible: boolean;
   studio: PhoneStudio;
+  /** The running screen share, for its level bars. */
+  shareId?: string | null;
   onClose: () => void;
 }
 
@@ -65,7 +71,7 @@ function Label({ children }: { children: React.ReactNode }) {
  *
  * Wording is shared with the web studio's deck (`studioDeck.*`).
  */
-const StudioSheet: React.FC<StudioSheetProps> = ({ visible, studio, onClose }) => {
+const StudioSheet: React.FC<StudioSheetProps> = ({ visible, studio, shareId = null, onClose }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<Tab>("scenes");
@@ -77,7 +83,9 @@ const StudioSheet: React.FC<StudioSheetProps> = ({ visible, studio, onClose }) =
         ? t("studioDeck.background.title")
         : id === "sources"
           ? t("studioDeck.sources.title")
-          : t("studioDeck.widgets.tab");
+          : id === "sound"
+            ? t("studioDeck.sound.tab")
+            : t("studioDeck.widgets.tab");
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -107,14 +115,14 @@ const StudioSheet: React.FC<StudioSheetProps> = ({ visible, studio, onClose }) =
         </View>
 
         <View className="flex-row mb-3 rounded-xl bg-white/5 p-1" accessibilityRole="tablist">
-          {TABS.map((id) => {
+          {tabsHere().map((id) => {
             const selected = id === tab;
             return (
               <TouchableOpacity
                 key={id}
                 onPress={() => setTab(id)}
                 activeOpacity={0.8}
-                className={`flex-1 py-2 rounded-lg items-center ${selected ? "bg-white/15" : ""}`}
+                className={`grow py-2 px-1 rounded-lg items-center ${selected ? "bg-white/15" : ""}`}
                 accessibilityRole="tab"
                 accessibilityState={{ selected }}
               >
@@ -131,6 +139,7 @@ const StudioSheet: React.FC<StudioSheetProps> = ({ visible, studio, onClose }) =
           {tab === "background" ? <BackgroundPanel studio={studio} /> : null}
           {tab === "sources" ? <SourcesPanel studio={studio} /> : null}
           {tab === "widgets" ? <WidgetsPanel studio={studio} /> : null}
+          {tab === "sound" ? <SoundPanel shareId={shareId} /> : null}
         </SheetScrollView>
       </DraggableSheet>
       </GestureHandlerRootView>

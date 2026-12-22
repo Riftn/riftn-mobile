@@ -33,6 +33,8 @@ final class LiveAudioMixer {
   private var converters: [AVAudioConverter?] = Array(repeating: nil, count: Source.allCases.count)
   private var formats: [AudioStreamBasicDescription?] = Array(repeating: nil, count: Source.allCases.count)
   private var limiter = LivePeakLimiter(sampleRate: LiveAudioMixer.sampleRate)
+  private var strips = Source.allCases.map { _ in LiveSoundStrip(sampleRate: LiveAudioMixer.sampleRate) }
+  var levels = LiveSoundLevels()
   private let output = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: sampleRate, channels: 2, interleaved: true)!
   private(set) var lastHeard: [CFTimeInterval] = Array(repeating: 0, count: Source.allCases.count)
 
@@ -72,13 +74,20 @@ final class LiveAudioMixer {
   func pull(frames: Int) -> [Float] {
     var mix = [Float](repeating: 0, count: frames * LiveAudioMixer.channels)
     for index in queues.indices {
+      var part = [Float](repeating: 0, count: mix.count)
+      // Runs on silence too, so the tail of a sound that stopped still goes out.
+      defer {
+        let shared = index == Source.app.rawValue
+        strips[index].process(&part, volume: shared ? levels.app : levels.mic, limit: shared ? levels.appCeiling : nil)
+        for i in mix.indices { mix[i] += part[i] }
+      }
       let queued = (queues[index].count - heads[index]) / LiveAudioMixer.channels
       if !primed[index] {
         if queued >= LiveAudioMixer.primeFrames { primed[index] = true } else { continue }
       }
       let take = min(frames, queued) * LiveAudioMixer.channels
       queues[index].withUnsafeBufferPointer { source in
-        for i in 0..<take { mix[i] += source[heads[index] + i] }
+        for i in 0..<take { part[i] = source[heads[index] + i] }
       }
       heads[index] += take
       if take < frames * LiveAudioMixer.channels { primed[index] = false }
@@ -86,6 +95,9 @@ final class LiveAudioMixer {
     limiter.process(&mix)
     return mix
   }
+
+  /// Loudest peak of a source since this was last asked.
+  func takePeak(_ source: Source) -> Float { strips[source.rawValue].takePeak() }
 
   private static func same(_ a: AudioStreamBasicDescription, _ b: AudioStreamBasicDescription) -> Bool {
     a.mSampleRate == b.mSampleRate && a.mChannelsPerFrame == b.mChannelsPerFrame && a.mFormatFlags == b.mFormatFlags
