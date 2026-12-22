@@ -10322,6 +10322,16 @@
     }
   },
   "earnings": {
+    "hintTips": "Bexşîşên ku ji bo şandî, weşan û profîla te hatine şandin.",
+    "hintPpv": "Kesên ku ji bo vekirina şandiyên te yên bi pere pere dane.",
+    "hintSubscriptions": "Kesên ku aboneyê te ne.",
+    "hintAds": "Para te ji reklamên li ser şandiyên te.",
+    "hintFractions": "Parên ku te firotine, û para te ji qezenca parên ku di destê te de ne.",
+    "hintAffiliate": "Tiştê ku tu ji kesên te vexwendine qezenc dikî.",
+    "hintShop": "Siparîşên ji dikana te.",
+    "hintBounties": "Xelatên karan ên ku ji te re hatine dayîn.",
+    "hintStorage": "Xelatên ji bo xebitandina girêka hilanînê.",
+    "hintRewards": "Xelatên din ên ku Riftn dane te.",
     "grossBySource": "Qezenca giştî li gorî çavkaniyê",
     "paymentsBySource": "Dravdan li gorî çavkaniyê",
     "unavailable": "Ne berdest e",
@@ -17639,6 +17649,7 @@
     "agentTitle": "Tu dixwazî ew biweşîne, deng bide û bersiv bide?",
     "agentBody": "URL-ya li jor tenê ji bo xwendinê ye. Ajanek biafirîne û tu yê URL-ya girêdera xwe ya bi mifteya tê de bistînî — heman gavên sazkirinê, lê wê demê alîkar dikare wekî ajanê te biweşîne, şîrove bike, deng bide û bişopîne.",
     "openSettings": "Mîhengên girêderan ên {{app}} veke",
+    "chatgptAdd": "Di ChatGPT ya webê de Plugins veke, li + bitikîne û Add custom MCP server hilbijêre.",
     "chatgptDevMode": "Di mîhengên girêderan de moda pêşdebiran veke (hişyariya xetereyê ya li wir tê nîşandan bixwîne).",
     "chatgptComposer": "Di menuya \"+\" ya qutiya sohbetê de moda pêşdebiran veke.",
     "chatgptAddSources": "\"Add sources\" hilbijêre, paşê \"Connect more\".",
@@ -18417,6 +18428,7 @@
     "connected": "GitHub girêdayî ye"
   },
   "nftMarket": {
+    "burnHint": "Ji bo her tim diçe, kes nikare vegerîne.",
     "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Minted",

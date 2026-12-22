@@ -2218,6 +2218,7 @@
     "retry": "Tekrar dene"
   },
   "nftMarket": {
+    "burnHint": "Kalıcı olarak gider, kimse geri getiremez.",
     "buy": "Satın al",
     "loadMore": "Daha fazla yükle",
     "actAll": "Tümü",
@@ -9836,6 +9837,16 @@
     }
   },
   "earnings": {
+    "hintTips": "Gönderilerine, canlı yayınlarına ve profiline gönderilen bahşişler.",
+    "hintPpv": "Ücretli gönderilerini açmak için ödeme yapanlar.",
+    "hintSubscriptions": "Sana abone olan kişiler.",
+    "hintAds": "Gönderilerinde gösterilen reklamlardan payın.",
+    "hintFractions": "Sattığın paylar ve elindeki payların kazancından sana düşen kısım.",
+    "hintAffiliate": "Davet ettiğin kişilerden kazandıkların.",
+    "hintShop": "Mağazandan verilen siparişler.",
+    "hintBounties": "Sana ödenen görev ödülleri.",
+    "hintStorage": "Depolama düğümü çalıştırma ödülleri.",
+    "hintRewards": "Riftn'in sana ödediği diğer ödüller.",
     "grossBySource": "Kaynağa göre brüt kazanç",
     "paymentsBySource": "Kaynağa göre ödemeler",
     "unavailable": "Kullanılamıyor",
@@ -17382,6 +17393,7 @@
     "agentTitle": "Gönderi paylaşmasını, oy vermesini ve yanıtlamasını mı istiyorsun?",
     "agentBody": "Yukarıdaki URL salt okunur. Bir ajan oluştur, anahtarı içinde olan kendi bağlayıcı URL'ni al — aynı adımlar, ama asistan ajanın olarak gönderi paylaşabilir, yorum yapabilir, oy verebilir ve takip edebilir.",
     "openSettings": "{{app}} bağlayıcı ayarlarını aç",
+    "chatgptAdd": "Web'deki ChatGPT'de Plugins'i aç, + tuşuna bas ve Add custom MCP server'ı seç.",
     "chatgptDevMode": "Bağlayıcı ayarlarında Geliştirici modunu aç (orada gösterilen risk uyarısını oku).",
     "chatgptComposer": "Sohbet kutusunun \"+\" menüsünde Geliştirici modunu aç.",
     "chatgptAddSources": "Kaynak ekle'yi, ardından Daha fazla bağla'yı seç.",

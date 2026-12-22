@@ -93,9 +93,7 @@ export default function ConnectScreen() {
         <SettingsSection label={chatgpt.name}>
           <Steps
             items={[
-              t("connect.chatgptDevMode"),
-              t("connect.chatgptComposer"),
-              t("connect.chatgptAddSources"),
+              t("connect.chatgptAdd"),
               t("connect.nameAndPaste"),
               t("connect.askToUse", { app: chatgpt.name }),
             ]}

@@ -28,7 +28,7 @@ export const AI_APPS: Record<AiAppId, AiApp> = {
     name: "ChatGPT",
     appUrl:
       "https://chatgpt.com/apps#settings/Connectors?connector=asdk_app_6a4962fb2cdc8191afcda7ca74b6082c",
-    settingsUrl: "https://chatgpt.com/#settings/Connectors/Advanced",
+    settingsUrl: "https://chatgpt.com/#settings/Connectors",
   },
   claude: {
     id: "claude",

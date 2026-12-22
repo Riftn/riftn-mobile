@@ -278,9 +278,9 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
   const rows: Array<[CollectedNft, CollectedNft | null]> = [];
   for (let i = 0; i < visible.length; i += 2) rows.push([visible[i], visible[i + 1] ?? null]);
 
-  const open = (n: CollectedNft) => {
+  const open = (n: CollectedNft, burn = false) => {
     if (TRADED.has(n.chainId)) {
-      setSheet({ chainId: n.chainId, contract: n.contract, tokenId: n.tokenId, standard: n.standard, name: n.name, image: n.image, collectionName: n.collectionName, postTokenId: n.riftnPost ? n.tokenId : undefined } as NftTarget);
+      setSheet({ chainId: n.chainId, contract: n.contract, tokenId: n.tokenId, standard: n.standard, name: n.name, image: n.image, collectionName: n.collectionName, postTokenId: n.riftnPost ? n.tokenId : undefined, burn } as NftTarget);
     } else {
       void Linking.openURL(`https://opensea.io/assets/${OPENSEA_SLUG[n.chainId] ?? "matic"}/${n.contract}/${n.tokenId}`);
     }
@@ -454,6 +454,19 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
           }}
           testID="collected-hide"
         />
+        {menu && signer && TRADED.has(menu.chainId) ? (
+          <ActionRow
+            icon="Flame"
+            title={t("nftMarket.burn", { defaultValue: "Burn" })}
+            hint={t("nftMarket.burnHint", { defaultValue: "Gone for good, nobody can bring it back." })}
+            onPress={() => {
+              const nft = menu;
+              setMenu(null);
+              open(nft, true);
+            }}
+            testID="collected-burn"
+          />
+        ) : null}
       </FractionSheet>
 
       <NftSheet

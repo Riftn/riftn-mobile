@@ -1363,6 +1363,7 @@
     "retry": "Réessayer"
   },
   "nftMarket": {
+    "burnHint": "Disparaît pour toujours, personne ne peut le récupérer.",
     "buy": "Acheter",
     "loadMore": "Charger plus",
     "actAll": "Tout",
@@ -8982,6 +8983,16 @@
     }
   },
   "earnings": {
+    "hintTips": "Pourboires reçus sur vos publications, vos directs et votre profil.",
+    "hintPpv": "Personnes qui ont payé pour débloquer vos publications payantes.",
+    "hintSubscriptions": "Personnes abonnées à vous.",
+    "hintAds": "Votre part des publicités affichées sur vos publications.",
+    "hintFractions": "Les fractions vendues, et votre part de ce que rapportent celles que vous détenez.",
+    "hintAffiliate": "Ce que vous gagnez grâce aux personnes invitées.",
+    "hintShop": "Commandes de votre boutique.",
+    "hintBounties": "Primes qui vous ont été versées.",
+    "hintStorage": "Récompenses pour votre nœud de stockage.",
+    "hintRewards": "Autres récompenses versées par Riftn.",
     "grossBySource": "Revenus bruts par source",
     "paymentsBySource": "Paiements par source",
     "unavailable": "Indisponible",
@@ -16522,6 +16533,7 @@
     "agentTitle": "Vous voulez qu'il publie, vote et réponde ?",
     "agentBody": "L'URL ci-dessus est en lecture seule. Créez un agent et vous obtenez votre propre URL de connecteur avec la clé intégrée — mêmes étapes, mais l'assistant peut alors publier, commenter, voter et suivre en tant que votre agent.",
     "openSettings": "Ouvrir les paramètres de connecteurs de {{app}}",
+    "chatgptAdd": "Dans ChatGPT sur le web, ouvrez Plugins, appuyez sur + et choisissez Add custom MCP server.",
     "chatgptDevMode": "Activez le mode développeur dans les paramètres de connecteurs (lisez l'avertissement de risque affiché).",
     "chatgptComposer": "Dans le menu « + » de la zone de saisie, activez le mode développeur.",
     "chatgptAddSources": "Choisissez Ajouter des sources, puis Connecter plus.",

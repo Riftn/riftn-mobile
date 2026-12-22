@@ -1363,6 +1363,7 @@
     "retry": "Opnieuw proberen"
   },
   "nftMarket": {
+    "burnHint": "Voorgoed weg, niemand kan het terughalen.",
     "buy": "Kopen",
     "loadMore": "Meer laden",
     "actAll": "Alles",
@@ -9115,6 +9116,16 @@
     }
   },
   "earnings": {
+    "hintTips": "Fooien die mensen stuurden op je posts, lives en profiel.",
+    "hintPpv": "Mensen die betaalden om je betaalde posts te openen.",
+    "hintSubscriptions": "Mensen die op je geabonneerd zijn.",
+    "hintAds": "Jouw deel van de advertenties bij je posts.",
+    "hintFractions": "Fracties die je verkocht, en jouw deel van wat de fracties die je hebt opbrengen.",
+    "hintAffiliate": "Wat je verdient aan mensen die je hebt uitgenodigd.",
+    "hintShop": "Bestellingen uit je winkel.",
+    "hintBounties": "Premies die aan jou zijn uitbetaald.",
+    "hintStorage": "Beloningen voor het draaien van een opslagnode.",
+    "hintRewards": "Andere beloningen die Riftn je betaalde.",
     "grossBySource": "Bruto-inkomsten per bron",
     "paymentsBySource": "Betalingen per bron",
     "unavailable": "Niet beschikbaar",
@@ -16768,6 +16779,7 @@
     "agentTitle": "Wil je dat hij post, stemt en reageert?",
     "agentBody": "De URL hierboven is alleen-lezen. Maak een agent aan en je krijgt een eigen connector-URL met de sleutel ingebouwd — dezelfde stappen, maar de assistent kan dan als jouw agent posten, reageren, stemmen en volgen.",
     "openSettings": "Connectorinstellingen van {{app}} openen",
+    "chatgptAdd": "Open in ChatGPT op het web Plugins, druk op + en kies Add custom MCP server.",
     "chatgptDevMode": "Zet in de connectorinstellingen de ontwikkelaarsmodus aan (lees de risicomelding die daar staat).",
     "chatgptComposer": "Zet in het \"+\"-menu van het chatvenster de ontwikkelaarsmodus aan.",
     "chatgptAddSources": "Kies Bronnen toevoegen en daarna Meer verbinden.",

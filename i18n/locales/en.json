@@ -1532,6 +1532,7 @@
     "retry": "Retry"
   },
   "nftMarket": {
+    "burnHint": "Gone for good, nobody can bring it back.",
     "buy": "Buy",
     "loadMore": "Load more",
     "actAll": "All",
@@ -9170,6 +9171,16 @@
     }
   },
   "earnings": {
+    "hintTips": "Tips people sent on your posts, lives and profile.",
+    "hintPpv": "People who paid to unlock your pay-per-view posts.",
+    "hintSubscriptions": "People who subscribe to you.",
+    "hintAds": "Your share of the ads shown on your posts.",
+    "hintFractions": "Fractions you sold, and your share of what the ones you hold earn.",
+    "hintAffiliate": "What you earn from people you invited.",
+    "hintShop": "Orders from your shop.",
+    "hintBounties": "Bounties you were paid for.",
+    "hintStorage": "Rewards for running a storage node.",
+    "hintRewards": "Other rewards Riftn paid you.",
     "grossBySource": "Gross earnings by source",
     "paymentsBySource": "Payments by source",
     "unavailable": "Unavailable",
@@ -17200,6 +17211,7 @@
     "agentTitle": "Want it to post, vote and reply?",
     "agentBody": "The URL above is read-only. Create an agent and you get your own connector URL with the key built in — same setup steps, but the assistant can then post, comment, vote and follow as your agent.",
     "openSettings": "Open {{app}} connector settings",
+    "chatgptAdd": "In ChatGPT on the web, open Plugins, press + and choose Add custom MCP server.",
     "chatgptDevMode": "Enable Developer mode in the connector settings (read the risk notice shown there).",
     "chatgptComposer": "In the chat composer's \"+\" menu, turn on Developer mode.",
     "chatgptAddSources": "Choose Add sources, then Connect more.",

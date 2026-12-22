@@ -35,3 +35,14 @@ it('lets the iPhone field size itself and always scroll, so long comments never 
   expect(result.current.sizeStyle()).not.toHaveProperty('height');
   expect(result.current.scrollEnabled).toBe(true);
 });
+
+it('goes back to one line on iPhone once the comment is sent', () => {
+  Platform.OS = 'ios';
+  const { result, rerender } = renderHook<ReturnType<typeof useGrowingTextInput>, { value: string }>(
+    ({ value }) => useGrowingTextInput(value, 20, 100), { initialProps: { value: 'five lines of text' } },
+  );
+  expect(result.current.sizeStyle()).not.toHaveProperty('height');
+  rerender({ value: '' });
+  expect(result.current.sizeStyle()).toEqual({ minHeight: 20, maxHeight: 100, height: 20 });
+  expect(result.current.sizeStyle(40)).toMatchObject({ height: 40 });
+});

@@ -150,6 +150,8 @@ export interface NftTarget {
   image?: string | null;
   postTokenId?: string;
   collectionName?: string | null;
+  /** Opened from "Burn" in an NFT's menu: straight to the burn step. */
+  burn?: boolean;
 }
 
 export interface MarketAlert {

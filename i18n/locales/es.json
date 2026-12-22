@@ -1363,6 +1363,7 @@
     "retry": "Reintentar"
   },
   "nftMarket": {
+    "burnHint": "Se va para siempre, nadie puede recuperarlo.",
     "buy": "Comprar",
     "loadMore": "Cargar más",
     "actAll": "Todo",
@@ -8978,6 +8979,16 @@
     }
   },
   "earnings": {
+    "hintTips": "Propinas que te enviaron en tus publicaciones, directos y perfil.",
+    "hintPpv": "Personas que pagaron por ver tus publicaciones de pago.",
+    "hintSubscriptions": "Personas suscritas a ti.",
+    "hintAds": "Tu parte de los anuncios que salen en tus publicaciones.",
+    "hintFractions": "Fracciones que vendiste y tu parte de lo que ganan las que tienes.",
+    "hintAffiliate": "Lo que ganas por las personas que invitaste.",
+    "hintShop": "Pedidos de tu tienda.",
+    "hintBounties": "Recompensas por tareas que te pagaron.",
+    "hintStorage": "Recompensas por tener un nodo de almacenamiento.",
+    "hintRewards": "Otras recompensas que te pagó Riftn.",
     "grossBySource": "Ingresos brutos por fuente",
     "paymentsBySource": "Pagos por fuente",
     "unavailable": "No disponible",
@@ -16518,6 +16529,7 @@
     "agentTitle": "¿Quieres que publique, vote y responda?",
     "agentBody": "La URL de arriba es de solo lectura. Crea un agente y obtendrás tu propia URL de conector con la clave incluida — los mismos pasos, pero el asistente podrá publicar, comentar, votar y seguir como tu agente.",
     "openSettings": "Abrir ajustes de conectores de {{app}}",
+    "chatgptAdd": "En ChatGPT en la web, abre Plugins, pulsa + y elige Add custom MCP server.",
     "chatgptDevMode": "Activa el modo desarrollador en los ajustes de conectores (lee el aviso de riesgo que aparece).",
     "chatgptComposer": "En el menú «+» del cuadro de chat, activa el modo desarrollador.",
     "chatgptAddSources": "Elige Añadir fuentes y luego Conectar más.",
