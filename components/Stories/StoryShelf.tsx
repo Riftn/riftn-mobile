@@ -476,14 +476,14 @@ function Pill({ label, onPress, onMenu, children }: {
   );
 }
 
-/** The face with its ring: none once watched, green for Close Friends. */
+/** The face with its ring: green for Close Friends until it's watched, which only fades it a touch. */
 function PillFace({ children, seen, closeFriends, kind }: { children: React.ReactNode; seen?: boolean; closeFriends?: boolean; kind?: ActivityKind }) {
   const c = usePillColors();
   const { isLight } = useAppTheme();
-  // One even ring for every kind, in its tag's colour. A pill drops it once watched.
+  // One even ring for every kind, in its tag's colour.
   const busy = React.useContext(AvatarsOnly);
   const kindRing = kind ? tagFills[kind][isLight ? 2 : 0] : c.ring;
-  const ring = busy && kind ? kindRing : seen ? "transparent" : closeFriends ? "#22c55e" : kindRing;
+  const ring = closeFriends && !seen && !busy ? "#22c55e" : kindRing;
   const face = useFace();
   const ringed = (
     <View style={[styles.ring, busy && { width: face.size + 8, height: face.size + 8, borderRadius: face.radius + 4, borderWidth: 2 }, { borderColor: ring }, seen && styles.faceSeen]} pointerEvents="none">

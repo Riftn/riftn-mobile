@@ -7,6 +7,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { themeIconUrl } from "../../theme/icons";
 import { FEED_PILL_RADIUS, FeedPillIndicator } from "../ui/FeedPillSurface";
 import { PILL_ROW_HEIGHT as ROW_HEIGHT, SCROLLER_TABS_HEIGHT } from "./pillMetrics";
+import { useOpenPage } from "./openPage";
 import type { PageTab } from "./PageKit";
 
 /** Home's indicator: 35pt tall, 95% of its tab. */
@@ -14,6 +15,9 @@ const INDICATOR_HEIGHT = 35;
 const INDICATOR_SIDE_GAP = 0.025;
 /** Home's tab slide (web: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)). */
 const SLIDE = { duration: 400, easing: Easing.bezier(0.16, 1, 0.3, 1) } as const;
+
+/** Space each side of a word tab on the open page; its underline stops there. */
+const OPEN_TAB_PAD = 10;
 
 type Box = { x: number; w: number };
 
@@ -37,10 +41,13 @@ export default function PillTabs<T extends string>({
   const { theme, skin } = useAppTheme();
   const immersive = theme === "immersive" && !skin;
   const scroller = theme === "scroller";
+  const open = useOpenPage();
   const on = scroller ? "#FFFFFF" : skin ? skin.tabIconActive : "#FFFFFF";
-  const off = scroller ? "#A7A7AE" : skin ? skin.tabIcon : immersive ? "#D4D4D4" : "#808089";
+  const off = scroller ? "#A7A7AE" : skin ? skin.tabIcon : immersive ? "#D4D4D4" : open ? "#A1A1AA" : "#808089";
   // Scroller names its tabs: words with one line under the open one.
-  const iconOnly = !immersive && (scroller ? tabs.every((tab) => !tab.label) : tabs.every((tab) => tab.icon != null));
+  const iconOnly = !immersive && (scroller ? tabs.every((tab) => !tab.label) : tabs.every((tab) => tab.icon != null && !(open && tab.label)));
+  // Named tabs are words on the open page, so an icon beside one is dropped.
+  const wordsOnly = open && !iconOnly;
 
   const boxes = useRef(new Map<string, Box>());
   const [ready, setReady] = useState(false);
@@ -54,8 +61,9 @@ export default function PillTabs<T extends string>({
   const place = useCallback((animate: boolean) => {
     const box = boxes.current.get(value);
     if (!box) return;
-    const nx = box.x + box.w * INDICATOR_SIDE_GAP;
-    const nw = box.w * (1 - INDICATOR_SIDE_GAP * 2);
+    const gap = open ? OPEN_TAB_PAD : box.w * INDICATOR_SIDE_GAP;
+    const nx = box.x + gap;
+    const nw = Math.max(0, box.w - gap * 2);
     if (animate && placed.current) {
       x.value = withTiming(nx, SLIDE);
       w.value = withTiming(nw, SLIDE);
@@ -68,7 +76,7 @@ export default function PillTabs<T extends string>({
     // Leave a glimpse of the previous tab only when the selected one still fits.
     const offset = immersiveTabOffset(beforeWidth.current, box.x, box.w, viewportWidth.current);
     scrollRef.current?.scrollTo({ x: offset, animated: animate });
-  }, [value, x, w]);
+  }, [value, x, w, open]);
 
   useEffect(() => { place(true); }, [place]);
 
@@ -108,7 +116,7 @@ export default function PillTabs<T extends string>({
           <Reanimated.View pointerEvents="none" style={[styles.indicator, scroller && styles.scrollerIndicator, indicator]}>
             {scroller ? (
               <View style={[styles.scrollerLine, { backgroundColor: skin?.tabIconActive ?? on }]} />
-            ) : immersive ? (
+            ) : open ? <View style={styles.underline} /> : immersive ? (
               <View style={[StyleSheet.absoluteFill, { borderRadius: 9, backgroundColor: "#383838" }]} />
             ) : <FeedPillIndicator />}
           </Reanimated.View>
@@ -128,12 +136,12 @@ export default function PillTabs<T extends string>({
               accessibilityState={{ selected: active }}
               style={({ pressed }) => [
                 styles.tab,
-                iconOnly ? styles.iconTab : styles.textTab,
+                iconOnly ? styles.iconTab : open ? styles.openTab : styles.textTab,
                 scroller && styles.scrollerTab,
                 { opacity: pressed ? 0.6 : 1 },
               ]}
             >
-              {scroller && !iconOnly ? null : typeof tab.icon === "string" ? (
+              {(scroller && !iconOnly) || (wordsOnly && tab.label) ? null : typeof tab.icon === "string" ? (
                 uri ? <Image source={{ uri }} style={styles.art} contentFit="contain" cachePolicy="disk" /> : null
               ) : typeof tab.icon === "function" ? (
                 tab.icon(ink)
@@ -183,6 +191,8 @@ const styles = StyleSheet.create({
   },
   iconTab: { flexGrow: 1, minWidth: 40, paddingHorizontal: 8 },
   textTab: { flexGrow: 1, paddingHorizontal: 12 },
+  openTab: { paddingHorizontal: OPEN_TAB_PAD, borderRadius: 0 },
+  underline: { position: "absolute", left: 0, right: 0, bottom: 0, height: 2, backgroundColor: "#FFFFFF" },
   art: { width: 18, height: 18 },
   label: { fontSize: 14, letterSpacing: 0.1 },
   count: { fontSize: 12, fontWeight: "700", fontVariant: ["tabular-nums"] },

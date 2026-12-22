@@ -22,6 +22,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_HAIRLINE } from "../../theme/minimal";
 import { themeIconUrl } from "../../theme/icons";
 import { PageHeaderContext } from './PageHeaderContext';
+import { OnPageContext, useOpenPage } from './openPage';
 import { CardFrost, useCardFrost } from "../theme/CardFrost";
 
 import { formatCount } from '../../libs/format-count';
@@ -105,11 +106,15 @@ export function PageTabs<T extends string>({
   wrap?: boolean;
 }) {
   const c = useKitColors();
+  const open = useOpenPage();
   const inHeader = React.useContext(PageHeaderContext);
   const height = size === "sm" ? 30 : 34;
   // Scroller: the page's own tabs are words over a line; a smaller row beside
   // them (sort, dates) is 34pt pills with the open one filled.
   const pills = c.scroller && size === "sm";
+  const chipPad = pills ? 14 : size === "sm" ? 10 : 13;
+  // On the open page the line is exactly as wide as the word.
+  const lineInset = open ? chipPad : 8;
   if (inHeader) {
     // Inside a header pill the tabs are drawn like the home feed's. Loaded on
     // first use so the kit's other pieces stay light.
@@ -121,7 +126,7 @@ export function PageTabs<T extends string>({
       {beforeTabs}
       {tabs.map((tab) => {
         const active = tab.id === value;
-        const ink = pills ? (active ? c.primaryInk : "#FFFFFF") : c.scroller ? (active ? "#FFFFFF" : "#A7A7AE") : active ? c.activeInk : c.chipInk;
+        const ink = open ? (active ? "#FFFFFF" : "#A1A1AA") : pills ? (active ? c.primaryInk : "#FFFFFF") : c.scroller ? (active ? "#FFFFFF" : "#A7A7AE") : active ? c.activeInk : c.chipInk;
         return (
           <React.Fragment key={tab.id}>
             {/* The inner view keeps theme material separate from the pressable. */}
@@ -138,15 +143,15 @@ export function PageTabs<T extends string>({
                   styles.chip,
                   {
                     ...(c.immersive ? { minHeight: 36, paddingVertical: 6 } : pills ? { height: 34, borderRadius: 8 } : c.scroller ? { minHeight: 42, paddingVertical: 6, borderRadius: 0 } : { height }),
-                    paddingHorizontal: pills ? 14 : size === "sm" ? 10 : 13,
-                    backgroundColor: pills ? (active ? (c.primaryMaterial?.backgroundColor ?? "#FFFFFF") : c.chipBg) : c.scroller ? "transparent" : active ? c.activeBg : c.chipBg,
+                    paddingHorizontal: chipPad,
+                    backgroundColor: pills ? (active ? (c.primaryMaterial?.backgroundColor ?? "#FFFFFF") : c.chipBg) : c.scroller || open ? "transparent" : active ? c.activeBg : c.chipBg,
                     borderWidth: c.isMinimal && !active ? 1 : 0,
                     borderColor: c.hairline,
                   },
                   iconOnly && styles.iconChip,
                 ]}
               >
-                {c.scroller && !pills && active && <View pointerEvents="none" style={{ position: "absolute", bottom: 0, left: 8, right: 8, height: 2, backgroundColor: ink }} />}
+                {((c.scroller && !pills) || open) && active && <View pointerEvents="none" style={[styles.chipLine, open && iconOnly ? styles.iconLine : { left: lineInset, right: lineInset }, { backgroundColor: ink }]} />}
                 {typeof tab.icon === "string" ? <ThemeIcon icon={tab.icon} size={16} /> : typeof tab.icon === "function" ? tab.icon(ink) : tab.icon ?? null}
                 {iconOnly ? null : (
                   <Text style={[styles.chipLabel, { fontSize: c.scroller ? (pills ? 14 : 14.5) : c.immersive ? 14 : size === "sm" ? 12 : 13, color: ink }]}>
@@ -218,10 +223,10 @@ export function PageSection({
             {eyebrow ? <Text style={[styles.eyebrow, c.immersive && { fontSize: 12, color: c.chipInk }]}>{eyebrow.toUpperCase()}</Text> : null}
             {title ? <Text numberOfLines={c.immersive ? 2 : 1} className="text-theme-neutrals-100" style={[styles.sectionTitle, c.immersive && styles.heading]}>{title}</Text> : null}
           </View>
-          {action ?? null}
+          <OnPageContext.Provider value>{action ?? null}</OnPageContext.Provider>
         </View>
       ) : null}
-      {children}
+      <OnPageContext.Provider value>{children}</OnPageContext.Provider>
     </View>
   );
 }
@@ -243,7 +248,7 @@ export function PageEmpty({
       {typeof icon === "string" ? <ThemeIcon icon={icon} size={56} style={{ marginBottom: 16 }} /> : icon ?? null}
       <Text className="text-theme-neutrals-100" style={[styles.emptyTitle, immersive && styles.heading]}>{title}</Text>
       {body ? <Text className="text-theme-neutrals-400" style={[styles.emptyBody, immersive && { fontSize: 14, lineHeight: 20 }]}>{body}</Text> : null}
-      {action ? <View style={{ marginTop: 20 }}>{action}</View> : null}
+      {action ? <View style={{ marginTop: 20 }}><OnPageContext.Provider value>{action}</OnPageContext.Provider></View> : null}
     </View>
   );
 }
@@ -270,6 +275,9 @@ export function KitButton({
 }) {
   const c = useKitColors();
   const primary = variant === "primary";
+  const openPage = useOpenPage();
+  // On the open page a button is its word (or icon and word), not a block.
+  const bare = React.useContext(OnPageContext) && openPage && !gradient;
   return (
     <Pressable
       onPress={onPress}
@@ -281,7 +289,7 @@ export function KitButton({
       <View
         style={[
           styles.button,
-          primary
+          bare ? styles.bareButton : primary
             ? c.primaryMaterial ?? { backgroundColor: '#FFFFFF' }
             : { backgroundColor: c.chipBg, borderWidth: 1, borderColor: c.hairline },
           !c.flat && (!c.scroller || primary) && c.primaryMaterial,
@@ -291,8 +299,9 @@ export function KitButton({
         ]}
       >
         {gradient && <LinearGradient pointerEvents="none" colors={gradient} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[StyleSheet.absoluteFill, { borderRadius: 10 }]} />}
-        {icon ?? null}
-        <Text numberOfLines={fit ? 2 : undefined} style={[styles.buttonLabel, (c.scroller || c.immersive || fit) && { flexShrink: 1, textAlign: "center" }, { color: gradient || (c.scroller && !primary) ? '#FFFFFF' : c.primaryMaterial ? c.primaryInk : primary ? '#0B0B0C' : '#FFFFFF' }]}>{label}</Text>
+        {/* Icons come drawn for the solid button, so they take the word's colour here. */}
+        {bare && React.isValidElement<{ color?: string }>(icon) ? React.cloneElement(icon, { color: primary ? '#FFFFFF' : '#A1A1AA' }) : icon ?? null}
+        <Text numberOfLines={fit ? 2 : undefined} style={[styles.buttonLabel, (c.scroller || c.immersive || fit) && { flexShrink: 1, textAlign: "center" }, { color: gradient || (c.scroller && !primary) ? '#FFFFFF' : bare ? (primary ? '#FFFFFF' : '#A1A1AA') : c.primaryMaterial ? c.primaryInk : primary ? '#0B0B0C' : '#FFFFFF' }]}>{label}</Text>
       </View>
     </Pressable>
   );
@@ -303,6 +312,9 @@ const styles = StyleSheet.create({
   chip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 10 },
   chipLabel: { fontWeight: "600" },
   iconChip: { justifyContent: "center", minWidth: 44 },
+  chipLine: { position: "absolute", bottom: 0, height: 2 },
+  // Icon chips stretch across the row, so their line keeps to the icon.
+  iconLine: { left: "50%", width: 20, marginLeft: -10 },
   sectionHead: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 12, marginBottom: 12 },
   eyebrow: { fontSize: 10.5, fontWeight: "600", letterSpacing: 1.4, color: "rgba(255,255,255,0.45)" },
   heading: { fontSize: 18, lineHeight: 23 },
@@ -311,6 +323,7 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 15, fontWeight: "600", textAlign: "center" },
   emptyBody: { fontSize: 13, lineHeight: 19, marginTop: 6, textAlign: "center", maxWidth: 300 },
   button: { height: 42, borderRadius: 10, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  bareButton: { height: undefined, minHeight: 44, paddingHorizontal: 8, backgroundColor: "transparent" },
   buttonLabel: { fontSize: 14, fontWeight: "600" },
 });
 

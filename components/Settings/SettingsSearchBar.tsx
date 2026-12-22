@@ -43,7 +43,7 @@ const SettingsSearchBar: React.FC<{
 }) => {
   const { t } = useTranslation();
   const { skin } = useAppTheme();
-  const searchField = useSearchFieldMaterial();
+  const searchField = useSearchFieldMaterial(true);
   const [query, setQuery] = useSessionText("settings-search");
 
   const results = useMemo(() => searchSettings(query, t), [query, t]);

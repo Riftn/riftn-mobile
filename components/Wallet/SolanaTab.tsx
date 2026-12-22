@@ -26,8 +26,7 @@ import {
   getSolanaMintStatus,
 } from "../../services/solana.service";
 import { toastError, toastSuccess } from "../../libs/toast";
-import { useAppTheme } from "../../context/ThemeContext";
-import { minimalFlat, minimalRow } from "../../theme/minimal";
+import { useFlatStyles } from "../page/openPage";
 
 const SOLSCAN = "https://solscan.io/account/";
 
@@ -46,8 +45,7 @@ const SolanaTab: React.FC = () => {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   // Minimal: section cards dissolve into hairline rows; buttons keep their fill.
-  const { isMinimal } = useAppTheme();
-  const mRow = isMinimal ? minimalRow : undefined;
+  const { row: mRow, flat: mFlat, tile } = useFlatStyles();
   const [address, setAddress] = useState<string | null>(null);
   const [balance, setBalance] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
@@ -134,7 +132,7 @@ const SolanaTab: React.FC = () => {
 
   if (!address) {
     return (
-      <View className="bg-white/5 border border-white/10 rounded-xl p-5" style={isMinimal ? minimalFlat : undefined}>
+      <View className="bg-white/5 border border-white/10 rounded-xl p-5" style={mFlat}>
         <Text className="text-white font-semibold text-base mb-2">
           {t("solana.unavailableTitle")}
         </Text>
@@ -189,6 +187,7 @@ const SolanaTab: React.FC = () => {
           <TouchableOpacity
             onPress={handleCopy}
             className="flex-1 flex-row items-center justify-center gap-2 bg-white/10 border border-white/10 rounded-xl py-3"
+            style={tile}
             accessibilityRole="button"
             accessibilityLabel={t("solana.copyAddressA11y")}
           >
@@ -198,6 +197,7 @@ const SolanaTab: React.FC = () => {
           <TouchableOpacity
             onPress={() => handleExplorer(address)}
             className="flex-1 flex-row items-center justify-center gap-2 bg-white/5 border border-white/10 rounded-xl py-3"
+            style={tile}
             accessibilityRole="button"
             accessibilityLabel={t("postInfo.viewOnExplorer", { explorer: "Solscan" })}
           >
@@ -240,6 +240,7 @@ const SolanaTab: React.FC = () => {
           <TouchableOpacity
             onPress={() => handleExplorer(legacyAddress)}
             className="flex-row items-center justify-center gap-2 bg-white/5 border border-white/10 rounded-xl py-3"
+            style={tile}
             accessibilityRole="button"
             accessibilityLabel={t("solana.legacyViewA11y")}
           >

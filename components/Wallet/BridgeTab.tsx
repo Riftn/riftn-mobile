@@ -23,8 +23,7 @@ import { supabase } from "../../services/supabase";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { FIELD_TEXT } from "../../theme/inputs";
 import { sanitizeAmountInput } from "../../libs/amount-input";
-import { useAppTheme } from "../../context/ThemeContext";
-import { minimalFlat, minimalRow } from "../../theme/minimal";
+import { useFlatStyles } from "../page/openPage";
 import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
 
 interface BridgeTransfer {
@@ -72,9 +71,7 @@ const BridgeTab: React.FC = () => {
   const { t } = useTranslation();
   // Minimal: section cards and transfer rows dissolve into hairline rows; the
   // chain chips, swap button, amount field and bridge button keep their fill.
-  const { isMinimal } = useAppTheme();
-  const mRow = isMinimal ? minimalRow : undefined;
-  const mFlat = isMinimal ? minimalFlat : undefined;
+  const { row: mRow, flat: mFlat, tile, field } = useFlatStyles();
   const user = useUser() as any;
   const walletAddress: string | undefined =
     user?.walletAddress || user?.address;
@@ -251,7 +248,7 @@ const BridgeTab: React.FC = () => {
 
         {/* Direction display */}
         <View className="flex-row items-center gap-3 mb-5">
-          <View className="flex-1 border border-white/10 bg-white/[0.03] rounded-xl p-3 items-center">
+          <View className="flex-1 border border-white/10 bg-white/[0.03] rounded-xl p-3 items-center" style={tile}>
             <Text className="text-white/60 text-xs uppercase tracking-wider mb-1">
               {t("bridge.from")}
             </Text>
@@ -266,6 +263,7 @@ const BridgeTab: React.FC = () => {
               setAmount.complete(amount, "");
             }}
             className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 items-center justify-center"
+            style={tile}
             hitSlop={{ top: 2, bottom: 2, left: 2, right: 2 }}
             accessibilityRole="button"
             accessibilityLabel={t("bridge.swapDirectionA11y")}
@@ -273,7 +271,7 @@ const BridgeTab: React.FC = () => {
             <Ionicons name="swap-vertical-outline" size={18} color="rgba(255,255,255,0.6)" />
           </TouchableOpacity>
 
-          <View className="flex-1 border border-white/10 bg-white/[0.03] rounded-xl p-3 items-center">
+          <View className="flex-1 border border-white/10 bg-white/[0.03] rounded-xl p-3 items-center" style={tile}>
             <Text className="text-white/60 text-xs uppercase tracking-wider mb-1">
               {t("bridge.to")}
             </Text>
@@ -288,7 +286,7 @@ const BridgeTab: React.FC = () => {
         </Text>
 
         {/* Amount input */}
-        <View className="flex-row items-center bg-white/[0.06] border border-white/10 rounded-xl px-3 mb-4 h-12">
+        <View className="flex-row items-center bg-white/[0.06] border border-white/10 rounded-xl px-3 mb-4 h-12" style={field}>
           <TextInput
             className="flex-1 text-white text-sm"
             placeholder="0"
@@ -319,6 +317,7 @@ const BridgeTab: React.FC = () => {
               ? "bg-white/10"
               : "bg-white/15 border border-white/20"
           }`}
+          style={tile}
         >
           {isBridging ? (
             <ActivityIndicator size="small" color="#fff" />
@@ -396,6 +395,7 @@ const BridgeTab: React.FC = () => {
         <TouchableOpacity
           onPress={handleCopyBridgeAddress}
           className="flex-row items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2"
+          style={field}
         >
           <Text className="flex-1 text-white/60 text-[11px] font-mono">
             {BRIDGE_ADDRESS.slice(0, 10)}…{BRIDGE_ADDRESS.slice(-6)}

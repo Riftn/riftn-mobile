@@ -64,7 +64,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
   const moderation = useCommunityModeration(community.id);
 
   const [search, setSearch] = useSurfaceDraft("components/Communities/manage/MembersTab.tsx:search", "", draftIdentity(community));
-  const searchMaterial = useSearchFieldMaterial();
+  const searchMaterial = useSearchFieldMaterial(true);
   const [visibleCount, setVisibleCount] = useState(PAGE);
   const [pendingCount, setPendingCount] = useState(PAGE);
   const [bannedCount, setBannedCount] = useState(PAGE);

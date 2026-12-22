@@ -1910,7 +1910,7 @@ const LiveProducerScreen: React.FC = () => {
           <ReactionOverlay flow={reactionFlow} />
 
           {/* Tip Animations Overlay */}
-          <GiftShowOverlay items={tipEffects} />
+          <GiftShowOverlay items={tipEffects} warm={stage === "live"} />
           <TipCoinFlight items={tipEffects} />
 
           {/* Stream paused overlay with countdown */}

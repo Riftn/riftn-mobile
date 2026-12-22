@@ -9,39 +9,56 @@
  * first time a gift lands, never with the screen.
  *
  * One plays at a time, in the order they arrive. Nothing here takes a tap off
- * the player or the chat, and anyone who asked for less motion gets the tip
- * card alone.
+ * the player or the chat. A gift plays in full for everyone, also on a phone
+ * set to show less motion: with nothing on screen a paid gift reads as broken.
+ *
+ * A live's own screen brings the layer up as it opens, so the first gift does
+ * not wait for it. If the page cannot be reached the layer tries again, and
+ * again when the next gift lands, instead of staying off for the whole live.
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { InteractionManager, Platform, StyleSheet, View } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
-import { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { reportError } from "../../libs/errorReporter";
+import { freshGiftJobs, GIFT_LAYER_RETRY_MS, GIFT_LAYER_READY_MS, type GiftJob } from "../../libs/gift-layer";
 import type { TipAnimationItem } from "../../hooks/useTipAnimations";
 
 /** Bump with the page on riftn.com, so nobody plays a stale copy. */
 export const GIFT_SHOW_PAGE = "https://riftn.com/gift-show/?v=2";
 /** The most gifts waiting for the layer to come up. Older ones give way. */
 const MAX_WAITING = 3;
+/** A live's screen brings the layer up this long after it opens, once the picture has had its start. */
+const WARM_AFTER_MS = 1500;
 
-type Job = { key: string; name?: string };
-
-export function GiftShowOverlay({ items, onIdle }: {
+export function GiftShowOverlay({ items, onIdle, warm = false }: {
   items: TipAnimationItem[];
   /** Nothing left to play, or nothing could be. */
   onIdle?: () => void;
+  /** Bring the layer up now, before the first gift, so that one plays at once. */
+  warm?: boolean;
 }) {
-  const reduced = useReducedMotion();
   const insets = useSafeAreaInsets();
   const web = useRef<WebView>(null);
   const seen = useRef(new Set<string>());
-  const waiting = useRef<Job[]>([]);
+  const waiting = useRef<GiftJob[]>([]);
   const ready = useRef(false);
-  const [mounted, setMounted] = useState(false);
-  const [broken, setBroken] = useState(false);
+  /** Tries since the layer last came up. */
+  const tries = useRef(0);
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [wanted, setWanted] = useState(false);
+  /** Each try is its own web view; a failed one is taken down first. */
+  const [attempt, setAttempt] = useState(0);
+  const [down, setDown] = useState(false);
+  const attemptNow = useRef(attempt);
+  attemptNow.current = attempt;
+  /** The try that last failed: one web view can report the same failure twice. */
+  const failed = useRef(-1);
   const top = insets.top;
+  const idle = useRef(onIdle);
+  idle.current = onIdle;
 
-  const play = useCallback((job: Job) => {
+  const play = useCallback((job: GiftJob) => {
     const opts = { name: job.name, target: { x: 34, y: top + 40 } };
     web.current?.injectJavaScript(
       `window.riftnGift && window.riftnGift(${JSON.stringify(job.key)}, ${JSON.stringify(opts)}); true;`,
@@ -49,41 +66,99 @@ export function GiftShowOverlay({ items, onIdle }: {
   }, [top]);
 
   useEffect(() => {
+    if (!warm || wanted) return;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const work = InteractionManager.runAfterInteractions(() => {
+      timer = setTimeout(() => setWanted(true), WARM_AFTER_MS);
+    });
+    return () => {
+      work.cancel();
+      if (timer) clearTimeout(timer);
+    };
+  }, [warm, wanted]);
+
+  useEffect(() => {
     const fresh = items.filter((item) => !seen.current.has(String(item.id)));
     if (!fresh.length) return;
     for (const item of fresh) seen.current.add(String(item.id));
-    if (reduced || broken) return;
+    if (seen.current.size > 200) seen.current = new Set(items.map((item) => String(item.id)));
+    const now = Date.now();
     for (const item of fresh) {
-      const job = { key: item.tier, name: item.username };
+      const job = { key: item.tier, name: item.username, at: now };
       if (ready.current) play(job);
       else waiting.current.push(job);
     }
     if (waiting.current.length > MAX_WAITING) waiting.current.splice(0, waiting.current.length - MAX_WAITING);
-    if (!mounted) setMounted(true);
-  }, [items, reduced, broken, mounted, play]);
+    if (!wanted) setWanted(true);
+    // The layer gave up earlier: a new gift is a reason to try again.
+    if (down && !retryTimer.current) {
+      tries.current = 0;
+      setDown(false);
+      setAttempt((n) => n + 1);
+    }
+  }, [items, wanted, down, play]);
+
+  const fail = useCallback((reason: string) => {
+    if (failed.current === attemptNow.current) return;
+    failed.current = attemptNow.current;
+    ready.current = false;
+    const count = tries.current;
+    tries.current = count + 1;
+    reportError("GiftShowOverlay", [`gift layer did not come up: ${reason}`], {
+      level: "warn",
+      metadata: { platform: Platform.OS, attempt: count + 1, waiting: waiting.current.length },
+    });
+    setDown(true);
+    if (retryTimer.current) clearTimeout(retryTimer.current);
+    const wait = GIFT_LAYER_RETRY_MS[count];
+    if (wait == null) {
+      // Out of tries for now. The tip card and coins have shown; the next gift tries again.
+      retryTimer.current = null;
+      waiting.current = [];
+      idle.current?.();
+      return;
+    }
+    retryTimer.current = setTimeout(() => {
+      retryTimer.current = null;
+      setDown(false);
+      setAttempt((n) => n + 1);
+    }, wait);
+  }, []);
+
+  // A page that loads but never reports back counts as a failed try.
+  const showing = wanted && !down;
+  useEffect(() => {
+    if (!showing) return;
+    const timer = setTimeout(() => { if (!ready.current) fail("no answer from the page"); }, GIFT_LAYER_READY_MS);
+    return () => clearTimeout(timer);
+  }, [showing, attempt, fail]);
+
+  useEffect(() => () => {
+    if (retryTimer.current) clearTimeout(retryTimer.current);
+  }, []);
 
   const onMessage = useCallback((event: WebViewMessageEvent) => {
     let message: { source?: string; type?: string };
     try { message = JSON.parse(event.nativeEvent.data); } catch { return; }
     if (message.source !== "gift-show") return;
-    if (message.type === "idle") return onIdle?.();
+    if (message.type === "idle") return idle.current?.();
     if (message.type !== "ready") return;
     ready.current = true;
-    for (const job of waiting.current.splice(0)) play(job);
-  }, [play, onIdle]);
+    tries.current = 0;
+    // A gift that waited too long for the layer is let go: its tip card has gone.
+    for (const job of freshGiftJobs(waiting.current.splice(0), Date.now())) play(job);
+  }, [play]);
 
-  const fail = useCallback(() => {
-    ready.current = false;
-    waiting.current = [];
-    setBroken(true);
-    onIdle?.();
-  }, [onIdle]);
+  const onError = useCallback(() => fail("page did not load"), [fail]);
+  const onHttpError = useCallback((event: { nativeEvent?: { statusCode?: number } }) => fail(`page answered ${event?.nativeEvent?.statusCode ?? "an error"}`), [fail]);
+  const onGone = useCallback(() => fail("web view stopped"), [fail]);
 
   // No web view on the web build; the site draws its own.
-  if (Platform.OS === "web" || !mounted || broken) return null;
+  if (Platform.OS === "web" || !showing) return null;
   return (
     <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill}>
       <WebView
+        key={attempt}
         ref={web}
         source={{ uri: GIFT_SHOW_PAGE }}
         originWhitelist={["https://riftn.com"]}
@@ -96,10 +171,10 @@ export function GiftShowOverlay({ items, onIdle }: {
         setSupportMultipleWindows={false}
         androidLayerType="hardware"
         onMessage={onMessage}
-        onError={fail}
-        onHttpError={fail}
-        onContentProcessDidTerminate={fail}
-        onRenderProcessGone={fail}
+        onError={onError}
+        onHttpError={onHttpError}
+        onContentProcessDidTerminate={onGone}
+        onRenderProcessGone={onGone}
         style={styles.web}
         containerStyle={styles.web}
       />

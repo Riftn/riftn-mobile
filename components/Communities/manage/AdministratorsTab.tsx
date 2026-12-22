@@ -43,7 +43,7 @@ export function AdministratorsTab({ community, membership }: Props) {
   );
 
   const [search, setSearch] = useSurfaceDraft("components/Communities/manage/AdministratorsTab.tsx:search", "", draftIdentity(community));
-  const searchMaterial = useSearchFieldMaterial();
+  const searchMaterial = useSearchFieldMaterial(true);
   const [adminLimit, setAdminLimit] = useState(PAGE_SIZE);
   const [editing, setEditing] = useState<CommunityMember | null>(null);
 
