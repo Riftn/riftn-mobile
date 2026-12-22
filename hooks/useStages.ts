@@ -32,6 +32,7 @@ import { storageWalletHeaders } from '../libs/storage-upload';
 import { dehubAuthHeaders } from "../services/ai.service";
 import { withWalletHeader } from "../libs/supabase-wallet-client";
 import { deleteStageRecordings } from "../libs/stage-recording-delete";
+import { largestStoredBytes, strandedRecordingStep } from "../libs/stage-recording-keep";
 import { openStagesHub } from "../libs/openStagesHub";
 import { watchStages, type StageChange } from "../libs/stage-broadcast";
 import { useFrontRow } from './useSuperpowers';
@@ -1977,23 +1978,27 @@ export function useStages(): UseStagesReturn {
               status?: string; recording_url?: string | null; host_wallet_address?: string | null;
             } | null;
             const old = Date.now() - list[list.length - 1].at > STRANDED_RECORDING_MAX_AGE_MS;
-            // Still on the air (its host may yet come back to it), unless the
-            // files have been sitting here for days.
-            if (!row || row.status !== "ended") {
-              if (old) await forget();
-              continue;
+            const ended = !!row && row.status === "ended";
+            const mine = ended && sameWallet(row?.host_wallet_address, userAddress);
+            const filed = !!row?.recording_url;
+            // A recording filed for the stage did not come from these files:
+            // this phone deletes them itself once its own upload is through.
+            // Weigh the two before either is let go.
+            let phoneBytes = 0;
+            let storedBytes: number | null = null;
+            if (mine && filed) {
+              for (const file of list) {
+                const info = await FileSystem.getInfoAsync(file.path);
+                if (info.exists) phoneBytes += info.size ?? 0;
+              }
+              const { data: listed, error: listError } = await supabase.storage
+                .from("stage-recordings")
+                .list(spaceId, { limit: 200 });
+              if (!listError && listed) storedBytes = largestStoredBytes(listed);
             }
-            if (row.recording_url) {
-              await forget();
-              continue;
-            }
-            // Another account on this phone hosted it: theirs to file when
-            // they are next signed in.
-            if (!sameWallet(row.host_wallet_address, userAddress)) {
-              if (old) await forget();
-              continue;
-            }
-            await uploadRecordingRef.current(list[list.length - 1].path, spaceId);
+            const step = strandedRecordingStep({ ended, mine, old, filed, phoneBytes, storedBytes });
+            if (step === "forget") await forget();
+            if (step === "upload") await uploadRecordingRef.current(list[list.length - 1].path, spaceId);
           }
         } catch (err) {
           log.warn("Stranded recording check failed (non-fatal):", err);
