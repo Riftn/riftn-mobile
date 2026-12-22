@@ -53,6 +53,7 @@ import { getAiScrapingPreference, type AiScrapingPreference } from '../libs/ai-s
 import { getShowOnline } from '../libs/online-presence';
 import { getShowLastSeen } from '../libs/last-seen';
 import { getShowListening } from '../libs/now-playing';
+import { AUTO_CHAPTERS_KEY, autoChaptersShown } from '../libs/auto-chapters';
 import GeoBlockingSection from '../components/Settings/GeoBlockingSection';
 import DataPortabilitySection from '../components/Settings/DataPortabilitySection';
 import {
@@ -137,6 +138,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   const [showOnline, setShowOnline] = useState(false);
   const [showLastSeen, setShowLastSeen] = useState(false);
   const [showListening, setShowListening] = useState(true);
+  const [autoChapters, setAutoChapters] = useState(true);
   const [showDislikes, setShowDislikes] = useState(false);
   const [showLikes, setShowLikes] = useState(false);
   const [followLists, setFollowLists] = useState({ followers: true, following: true, counts: true });
@@ -205,6 +207,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     showOnline: getShowOnline(customs),
     showLastSeen: getShowLastSeen(customs),
     showListening: getShowListening(customs),
+    autoChapters: autoChaptersShown(customs),
     showDislikes: dislikesArePublic(customs),
     showLikes: likesArePublic(customs),
     followLists: (() => {
@@ -216,7 +219,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   }), [user, customs]);
 
   const userKey = useMemo(() => {
-    return `${(user as any)?.hideFollowers}|${(user as any)?.isPrivate}|${(user as any)?.hideBadgeAndBalance}|${customs.followVisibility}|${customs.defaultPostVisibility}|${(user as any)?.hideFollowerCounts}|${(user as any)?.showFollowersFollowing}|${(user as any)?.defaultPostVisibility}|${customs.aiScraping}|${customs.showOnline}|${customs.showLastSeen}|${customs.showListening}|${customs.defaultProfileTab}|${customs[DISLIKES_VISIBILITY_KEY]}|${customs[LIKES_VISIBILITY_KEY]}|${customs[FOLLOWERS_LIST_VISIBILITY_KEY]}|${customs[FOLLOWING_LIST_VISIBILITY_KEY]}|${customs[DEFAULT_LICENSE_KEY]}`;
+    return `${(user as any)?.hideFollowers}|${(user as any)?.isPrivate}|${(user as any)?.hideBadgeAndBalance}|${customs.followVisibility}|${customs.defaultPostVisibility}|${(user as any)?.hideFollowerCounts}|${(user as any)?.showFollowersFollowing}|${(user as any)?.defaultPostVisibility}|${customs.aiScraping}|${customs.showOnline}|${customs.showLastSeen}|${customs.showListening}|${customs.defaultProfileTab}|${customs[DISLIKES_VISIBILITY_KEY]}|${customs[LIKES_VISIBILITY_KEY]}|${customs[FOLLOWERS_LIST_VISIBILITY_KEY]}|${customs[FOLLOWING_LIST_VISIBILITY_KEY]}|${customs[DEFAULT_LICENSE_KEY]}|${customs[AUTO_CHAPTERS_KEY]}`;
   }, [user, customs]);
 
   /**
@@ -268,6 +271,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     setShowOnline(initial.showOnline);
     setShowLastSeen(initial.showLastSeen);
     setShowListening(initial.showListening);
+    setAutoChapters(initial.autoChapters);
     setShowDislikes(initial.showDislikes);
     setShowLikes(initial.showLikes);
     setFollowLists(initial.followLists);
@@ -327,6 +331,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
       setShowOnline(initial.showOnline);
       setShowLastSeen(initial.showLastSeen);
       setShowListening(initial.showListening);
+      setAutoChapters(initial.autoChapters);
       setShowDislikes(initial.showDislikes);
       setShowLikes(initial.showLikes);
       setFollowLists(initial.followLists);
@@ -418,6 +423,11 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   const handleToggleShowListening = useCallback((value: boolean) => {
     setShowListening(value);
     saveSetting({}, { showListening: value ? 'on' : 'off' });
+  }, [saveSetting]);
+
+  const handleToggleAutoChapters = useCallback((value: boolean) => {
+    setAutoChapters(value);
+    saveSetting({}, { [AUTO_CHAPTERS_KEY]: value ? 'shown' : 'hidden' });
   }, [saveSetting]);
 
   // Same customs key and values as web: 'public' | 'private' (absent = private).
@@ -647,6 +657,22 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                     </View>
                   </View>
                   <CustomSwitch value={showListening} onValueChange={handleToggleShowListening} disabled={saving} />
+                </View>
+              </SettingsAnchor>
+              <SettingsAnchor id="auto-chapters">
+                <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
+                  <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
+                    <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
+                      <Icon name="ListVideo" size={20} color="#8B8D90" />
+                    </View>
+                    <View className="flex-1">
+                      <Text className="text-white text-base leading-5 font-medium">{t('settings.autoChapters')}</Text>
+                      <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
+                        {t('settings.autoChaptersDesc')}
+                      </Text>
+                    </View>
+                  </View>
+                  <CustomSwitch value={autoChapters} onValueChange={handleToggleAutoChapters} disabled={saving} />
                 </View>
               </SettingsAnchor>
               <SettingsAnchor id="show-likes">

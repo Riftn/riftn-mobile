@@ -3327,6 +3327,8 @@
     "showLastSeenDesc": "Sohbet ettiğin kişiler Riftn'da en son ne zaman olduğunu görür, örneğin \"Son görülme 5 dk. önce\"",
     "showListening": "Ne dinlediğimi göster",
     "showListeningDesc": "Profilin, Riftn'da çaldığın şarkıyı, müzik videosunu veya radyo istasyonunu bir Birlikte dinle düğmesiyle gösterir",
+    "autoChapters": "Videolarımda otomatik bölümler",
+    "autoChaptersDesc": "Konuşma içeren videolarda oynatıcının altında bölümler çıkar. Açıklamaya yazdığın süreler her zaman görünür.",
     "smartReplies": "Önerilen yanıtlar",
     "smartRepliesDesc": "Sohbette dokunabileceğin iki yanıt hazırlar. Önerilerdeki × bunu kapatır.",
     "signIn": "Giriş",
