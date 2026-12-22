@@ -24,7 +24,7 @@ const appleIcon = (color: string) => `<svg viewBox='0 0 24 24' fill='none' xmlns
 
 // Telegram's mark as one path, so it takes the row's tint like Apple
 // rather than bringing its own blue into a monochrome sheet.
-const telegramIcon = (color: string) => `<svg viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'>
+export const telegramIcon = (color: string) => `<svg viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'>
   <path fill='${color}' d='M21.94 4.6 18.63 20.2c-.25 1.1-.9 1.38-1.83.86l-5.05-3.72-2.44 2.35c-.27.27-.5.5-1.02.5l.36-5.14 9.36-8.46c.4-.36-.09-.56-.63-.2L6.01 13.67l-4.98-1.56c-1.08-.34-1.1-1.08.23-1.6l19.47-7.5c.9-.33 1.69.2 1.4 1.6Z'/>
 </svg>`;
 

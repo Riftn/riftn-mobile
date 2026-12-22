@@ -5054,7 +5054,21 @@
     "accountAlertsMuted": "hişyariyan bigire",
     "activityPrivacy": "Danûstandinan ji Çalakiyan veşêre",
     "activityPrivacyHelp": "Danûstandinên berê û yên pêşerojê ji lenceya Çalakiyê ya giştî veşêre. Tomarên li ser zincîrê giştî dimînin.",
-    "phoneEmailDesc": "E-nameyekê zêde bike da ku bi telefona xwe an bi e-nameya xwe têkevî."
+    "phoneEmailDesc": "E-nameyekê zêde bike da ku bi telefona xwe an bi e-nameya xwe têkevî.",
+    "signInWays": {
+      "title": "Awayên têketinê",
+      "phone": "Telefon",
+      "phoneDesc": "Kodeke 6 reqemî bi SMSê",
+      "telegramDesc": "Bi yek tikandinê têkeve",
+      "emailFirst": "Ji bo vekirina vê e-nameyekê lê zêde bike û pê têkeve",
+      "add": "Lê zêde bike",
+      "link": "Girê bide",
+      "active": "Çalak",
+      "hint": "Ji yekê zêdetir girê bide, tu ê her dem karibî vegerî, heta ku SMS neyê jî.",
+      "phoneAdded": "Niha tu dikarî bi vê hejmarê têkevî",
+      "telegramAdded": "Niha tu dikarî bi Telegramê têkevî",
+      "telegramRemoved": "Êdî bi Telegramê têketin nabe"
+    }
   },
   "common": {
     "refresh": "Nû bike",
@@ -5990,6 +6004,7 @@
     "andOthersFollowing": "{{name}} û {{others}} dest bi şopandina te kirin",
     "postMilestone": "🎉 Şandiya te gihîşte qonaxeke nû!",
     "startedStreaming": "{{name}} dest bi weşana zindî kir",
+    "creatorPosted": "{{name}} parve kir",
     "likedComment": "{{name}} şîroveya te eciband",
     "likedCommentPreview": "{{name}} şîroveya te eciband: \"{{preview}}\"",
     "andOthersLikedComment": "{{first}} û {{others}} şîroveya te ecibandin",
@@ -7462,6 +7477,9 @@
     "handlePrompt": "Prompt"
   },
   "loginModal": {
+    "noText": "SMS nehat? Bi awayekî din têkeve",
+    "codeByEmail": "Kodê ji e-nameya min re bişîne",
+    "codeByEmailSent": "Heke e-nameyek bi vê hejmarê ve girêdayî be, kod di rê de ye. Li Spamê jî binêre.",
     "title": "Têkeve / Tomar bibe",
     "continueEmail": "Bi E-nameyê Bidomîne",
     "continueSMS": "Bi SMS-ê Bidomîne",
@@ -11984,6 +12002,12 @@
     "videoNoteFailedSend": "Nota vîdyoyê nehat şandin",
     "translateOut": "Bi zimanê wî/wê bişînin",
     "translateOutOff": "Wek ku dinivîsim bişînin",
+    "playOnce": {
+      "on": "Carekê lêxistin: vekirî",
+      "button": "Carekê lêxistin",
+      "voice": "Nota dengî",
+      "videoNote": "Nota vîdyoyê"
+    },
     "opened": {
       "camera": "Kamera",
       "gallery": "Galerî",
@@ -11992,6 +12016,8 @@
       "videoA11y": "Vîdyo, vekirî {{time}}",
       "seenAt": "Dîtin {{time}}",
       "replyCamera": "Bi kamerayê bersivê bidin",
+      "quoteVoice": "Nota dengî · Vebû",
+      "quoteVideoNote": "Nota vîdyoyê · Vebû",
       "quotePhoto": "Wêne · Vekirî",
       "quoteVideo": "Vîdyo · Vekirî"
     },

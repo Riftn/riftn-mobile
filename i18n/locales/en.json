@@ -3333,7 +3333,21 @@
     "themeColorBrandFailed": "Couldn't read colors from your profile picture",
     "activityPrivacy": "Hide transactions from Activity",
     "activityPrivacyHelp": "Hide past and future transactions from the public Activity feed. On-chain records stay public.",
-    "phoneEmailDesc": "Add an email to sign in with either your phone or your email."
+    "phoneEmailDesc": "Add an email to sign in with either your phone or your email.",
+    "signInWays": {
+      "title": "Ways to sign in",
+      "phone": "Phone",
+      "phoneDesc": "A 6-digit code by text",
+      "telegramDesc": "Sign in with one tap",
+      "emailFirst": "Add an email, then sign in with it to turn this on",
+      "add": "Add",
+      "link": "Link",
+      "active": "Active",
+      "hint": "Link more than one and you can always get back in, even when a text does not arrive.",
+      "phoneAdded": "You can now sign in with this number",
+      "telegramAdded": "You can now sign in with Telegram",
+      "telegramRemoved": "Telegram can no longer sign you in"
+    }
   },
   "common": {
     "all": "All",
@@ -5746,6 +5760,9 @@
     "signInToSee": "Sign in to see the flows on your account."
   },
   "loginModal": {
+    "noText": "No text yet? Get in another way",
+    "codeByEmail": "Send the code to my email",
+    "codeByEmailSent": "If this number has an email linked, the code is on its way there. Check Spam too.",
     "passkeyLinked": "Passkey saved. Use Bio next time.",
     "passkeySkipped": "Passkey not saved. Continuing with phone sign-in.",
     "phoneCheckFailed": "Could not send a code. Try again or use another sign-in method.",
@@ -10460,6 +10477,12 @@
       "sayHi": "Say hi to someone",
       "typeAny": "Type any name or @username"
     },
+    "playOnce": {
+      "on": "Play once: on",
+      "button": "Play once",
+      "voice": "Voice note",
+      "videoNote": "Video note"
+    },
     "opened": {
       "camera": "Camera",
       "gallery": "Gallery",
@@ -10468,6 +10491,8 @@
       "videoA11y": "Video, opened {{time}}",
       "seenAt": "Seen {{time}}",
       "replyCamera": "Reply with the camera",
+      "quoteVoice": "Voice note · Opened",
+      "quoteVideoNote": "Video note · Opened",
       "quotePhoto": "Photo · Opened",
       "quoteVideo": "Video · Opened"
     },

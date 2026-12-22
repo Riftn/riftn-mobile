@@ -3158,7 +3158,21 @@
     "christmasDecorDesc": "Feestelijke iconen en lichtjes tot 6 januari",
     "activityPrivacy": "Transacties verbergen in Activiteit",
     "activityPrivacyHelp": "Verberg eerdere en toekomstige transacties in de openbare Activiteit-feed. Onchain-gegevens blijven openbaar.",
-    "phoneEmailDesc": "Voeg een e-mailadres toe om in te loggen met je telefoon of je e-mail."
+    "phoneEmailDesc": "Voeg een e-mailadres toe om in te loggen met je telefoon of je e-mail.",
+    "signInWays": {
+      "title": "Manieren om in te loggen",
+      "phone": "Telefoon",
+      "phoneDesc": "Een 6-cijferige code per sms",
+      "telegramDesc": "Inloggen met één tik",
+      "emailFirst": "Voeg een e-mailadres toe en log daarmee in om dit aan te zetten",
+      "add": "Toevoegen",
+      "link": "Koppelen",
+      "active": "Actief",
+      "hint": "Koppel er meer dan één en je komt altijd weer binnen, ook als een sms niet aankomt.",
+      "phoneAdded": "Je kunt nu inloggen met dit nummer",
+      "telegramAdded": "Je kunt nu inloggen met Telegram",
+      "telegramRemoved": "Je kunt niet meer inloggen met Telegram"
+    }
   },
   "common": {
     "all": "Alles",
@@ -5758,6 +5772,9 @@
     "signInToSee": "Log in om de flows in je account te bekijken."
   },
   "loginModal": {
+    "noText": "Geen sms? Kom op een andere manier binnen",
+    "codeByEmail": "Stuur de code naar mijn e-mail",
+    "codeByEmailSent": "Als er een e-mailadres aan dit nummer is gekoppeld, is de code onderweg. Kijk ook in je spam.",
     "passkeyLinked": "Toegangssleutel opgeslagen. Gebruik de volgende keer biometrie.",
     "passkeySkipped": "Toegangssleutel niet opgeslagen. Je gaat verder met inloggen via je telefoon.",
     "phoneCheckFailed": "De code kon niet worden verzonden. Probeer het opnieuw of log op een andere manier in.",
@@ -10390,6 +10407,12 @@
     "send": "Versturen",
     "videoNoteSending": "Videobericht versturen...",
     "videoNoteFailedSend": "Het videobericht kon niet worden verstuurd",
+    "playOnce": {
+      "on": "Eén keer afspelen: aan",
+      "button": "Eén keer afspelen",
+      "voice": "Spraakbericht",
+      "videoNote": "Videobericht"
+    },
     "opened": {
       "camera": "Camera",
       "gallery": "Galerij",
@@ -10398,6 +10421,8 @@
       "videoA11y": "Video, geopend {{time}}",
       "seenAt": "Gezien {{time}}",
       "replyCamera": "Antwoord met de camera",
+      "quoteVoice": "Spraakbericht · Geopend",
+      "quoteVideoNote": "Videobericht · Geopend",
       "quotePhoto": "Foto · Geopend",
       "quoteVideo": "Video · Geopend"
     },

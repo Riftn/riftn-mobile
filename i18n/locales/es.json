@@ -3158,7 +3158,21 @@
     "christmasDecorDesc": "Iconos y luces festivos hasta el 6 de enero",
     "activityPrivacy": "Ocultar transacciones de Actividad",
     "activityPrivacyHelp": "Oculta las transacciones pasadas y futuras del feed público de Actividad. Los registros en cadena siguen siendo públicos.",
-    "phoneEmailDesc": "Añade un correo para iniciar sesión con tu teléfono o con tu correo."
+    "phoneEmailDesc": "Añade un correo para iniciar sesión con tu teléfono o con tu correo.",
+    "signInWays": {
+      "title": "Formas de entrar",
+      "phone": "Teléfono",
+      "phoneDesc": "Un código de 6 cifras por SMS",
+      "telegramDesc": "Entra con un toque",
+      "emailFirst": "Añade un correo y entra con él para activar esto",
+      "add": "Añadir",
+      "link": "Vincular",
+      "active": "Activo",
+      "hint": "Vincula más de una y siempre podrás volver a entrar, aunque no llegue el SMS.",
+      "phoneAdded": "Ya puedes entrar con este número",
+      "telegramAdded": "Ya puedes entrar con Telegram",
+      "telegramRemoved": "Ya no puedes entrar con Telegram"
+    }
   },
   "common": {
     "all": "Todos",
@@ -5571,6 +5585,9 @@
     "signInToSee": "Inicia sesión para ver los flujos de tu cuenta."
   },
   "loginModal": {
+    "noText": "¿No llega? Pruébalo de otra forma",
+    "codeByEmail": "Enviar el código a mi correo",
+    "codeByEmailSent": "Si este número tiene un correo vinculado, el código va de camino. Mira también en Spam.",
     "passkeyLinked": "Clave de acceso guardada. Usa la biometría la próxima vez.",
     "passkeySkipped": "No se guardó la clave de acceso. Continuamos con el inicio de sesión por teléfono.",
     "phoneCheckFailed": "No se pudo enviar el código. Inténtalo de nuevo o inicia sesión de otra forma.",
@@ -10253,6 +10270,12 @@
     "send": "Enviar",
     "videoNoteSending": "Enviando videonota...",
     "videoNoteFailedSend": "No se pudo enviar la videonota",
+    "playOnce": {
+      "on": "Reproducir una vez: activado",
+      "button": "Reproducir una vez",
+      "voice": "Nota de voz",
+      "videoNote": "Nota de vídeo"
+    },
     "opened": {
       "camera": "Cámara",
       "gallery": "Galería",
@@ -10261,6 +10284,8 @@
       "videoA11y": "Video, abierto {{time}}",
       "seenAt": "Visto {{time}}",
       "replyCamera": "Responder con la cámara",
+      "quoteVoice": "Nota de voz · Abierta",
+      "quoteVideoNote": "Nota de vídeo · Abierta",
       "quotePhoto": "Foto · Abierta",
       "quoteVideo": "Video · Abierto"
     },

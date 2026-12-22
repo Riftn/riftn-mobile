@@ -74,7 +74,7 @@ import FediverseHandleSection from "../components/Settings/FediverseHandleSectio
 import SignedFollowsSection from "../components/Settings/SignedFollowsSection";
 import ConnectedAppsSection from "../components/Settings/ConnectedAppsSection";
 import OwnAiKeysSection from "../components/Settings/OwnAiKeysSection";
-import EmailSignInSection from "../components/Settings/EmailSignInSection";
+import SignInMethodsSection from "../components/Settings/SignInMethodsSection";
 import StreamKeySection from "../components/Settings/StreamKeySection";
 import { TwitchMirrorSection } from "../components/Settings/TwitchMirrorSection";
 import GettingStartedRow from "../components/Settings/GettingStartedRow";
@@ -352,11 +352,11 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
         </SettingsSection>
       ) : null}
 
-      {/* Between the profile rows and ENS, where web puts it: an email a
-          wallet account can log in with instead of a signature. */}
+      {/* Between the profile rows and ENS, where web puts it: phone, email and
+          Telegram, any of which can open this account. */}
       {isSignedIn ? (
         <SettingsAnchor id="sign-in">
-          <EmailSignInSection />
+          <SignInMethodsSection />
         </SettingsAnchor>
       ) : null}
 

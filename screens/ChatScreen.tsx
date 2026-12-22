@@ -155,7 +155,7 @@ import {
   getPeerPolicy,
 } from "../store/dm.store";
 import { dmSendQueue } from "../services/dm/dm.send";
-import { isPrivatePhoto } from "../libs/dm-destruct";
+import { isPlayOnceNote, isPrivatePhoto } from "../libs/dm-destruct";
 import { ensureDmEncryption, retryDmEncryption, type DmEncryptionStatus } from "../libs/dm-e2ee/setup";
 import { decryptIncoming } from "../libs/dm-e2ee/peer";
 import { onIdentityChange, prepareOutgoing } from "../libs/dm-e2ee/keys";
@@ -1912,6 +1912,12 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     [user, dmDisabled, dmReason, t, planBlocks, tipAmount, currentConvId, userId, address, replyTo, dmFee, scrollToBottom, setReplyTo],
   );
 
+  // The dashed 1 while recording: this note plays one time. Off again for the next one.
+  const [playOnce, setPlayOnce] = useState(false);
+  const playOnceRef = useRef(false);
+  playOnceRef.current = playOnce;
+  const togglePlayOnce = useCallback(() => setPlayOnce((on) => !on), []);
+
   const handleVoiceComplete = useCallback(
     (result: VoiceNoteResult) => {
       if (!user || dmDisabled || !result.uri) return;
@@ -1925,6 +1931,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         mimeType: result.mimeType,
         msgType: "voice",
         voiceDuration: Math.round(result.durationMs / 1000),
+        ...(playOnceRef.current ? { destruct: "view" as const } : {}),
         replyTo,
         dmFee,
       });
@@ -1942,6 +1949,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   });
 
   const onStartVoice = useCallback(() => {
+    setPlayOnce(false);
     voiceRecorder.startRecording();
   }, [voiceRecorder]);
 
@@ -1959,6 +1967,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         mimeType: /\.mov$/i.test(uri) ? "video/quicktime" : "video/mp4",
         msgType: "media",
         mediaOptions: { round: true },
+        ...(playOnceRef.current ? { destruct: "view" as const } : {}),
         replyTo,
         dmFee,
       });
@@ -1984,6 +1993,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         : t("dm.voiceNoteMode", { defaultValue: "Voice note: hold to record" }));
     },
     onHoldStart: () => {
+      setPlayOnce(false);
       noteHold.current = { kind: noteMode, locked: false };
       if (noteMode === "video") void videoNote.begin();
       else { setVoiceHeld(true); void voiceRecorder.startRecording(); }
@@ -2142,7 +2152,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   /** Sends one message on to another chat. Resolves false when it could not go from this phone. */
   const forwardOne = useCallback(
     async (msg: DmMessage, targetConvId: ID): Promise<boolean> => {
-      if (isPrivatePhoto(msg)) return false;
+      if (isPrivatePhoto(msg) || isPlayOnceNote(msg)) return false;
       if (msg.encMedia) {
         try {
           await dmSendQueue.forwardEncryptedMedia({
@@ -2942,7 +2952,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
                 onCancel={() => setPickedMsgs(null)}
               />
             ) : voiceRecorder.isRecording && !noteHold.current ? (
-              <VoiceNoteRecordingOverlay recorder={voiceRecorder} />
+              <VoiceNoteRecordingOverlay recorder={voiceRecorder} playOnce={playOnce} onTogglePlayOnce={togglePlayOnce} />
             ) : dmDisabled ? (
               <View className="px-4 py-3 bg-theme-neutrals-800 border-t border-theme-neutrals-700/50">
                 <Text className="text-theme-neutrals-400 text-xs">
@@ -3013,7 +3023,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
                 // mounted underneath because the press lives on its button.
                 <View style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
                   {voiceHeld ? <View style={{ paddingBottom: 8 }}><NoteHoldHint /></View> : null}
-                  <VoiceNoteRecordingOverlay recorder={voiceRecorder} />
+                  <VoiceNoteRecordingOverlay recorder={voiceRecorder} playOnce={playOnce} onTogglePlayOnce={togglePlayOnce} />
                 </View>
               ) : null}
               </View>
@@ -3021,7 +3031,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
           </View>
         </View>
 
-        <VideoNoteOverlay rec={videoNote} />
+        <VideoNoteOverlay rec={videoNote} playOnce={playOnce} onTogglePlayOnce={togglePlayOnce} />
 
         <WhenOpened open={!!deleteReq}>
           {() => (

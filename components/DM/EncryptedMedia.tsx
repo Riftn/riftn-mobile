@@ -20,6 +20,8 @@ import { useTranslation } from "react-i18next";
 import SmartImage from "../common/SmartImage";
 import DmOpenTimerMedia from "./DmOpenTimerMedia";
 import OpenedMarker from "./OpenedMarker";
+import { SealedVideoNote } from "./PlayOnce";
+import { NotePlayer } from "./RoundVideoNote";
 import { markDmMessageViewed } from "../../services/dm/dm.api";
 import Icon from "../ui/Icon";
 import VoiceNotePlayer from "../Comments/VoiceNotePlayer";
@@ -114,6 +116,8 @@ interface Props {
   destruct?: DmDestruct | null;
   /** The person who got a view-once / on-open photo: answer it with the camera. */
   onCamera?: () => void;
+  /** A play-once voice or video note was played. */
+  onPlayed?: () => void;
 }
 
 const Percent: React.FC<{ progress: number }> = ({ progress }) => (
@@ -130,6 +134,7 @@ const EncryptedMediaComponent: React.FC<Props> = ({
   onLongPress,
   destruct,
   onCamera,
+  onPlayed,
 }) => {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
@@ -141,6 +146,8 @@ const EncryptedMediaComponent: React.FC<Props> = ({
   const auto = (d.kind === "image" && !viewOnce) || d.kind === "audio";
   const { status, uri, progress, start, rebuild } = useDecryptedMedia(url, d, messageId, auto);
   const [viewOnceOpened, setViewOnceOpened] = useState<Date | null>(null);
+  // A play-once video note only starts once it was tapped.
+  const [noteOpen, setNoteOpen] = useState(false);
   const shown = uri;
 
   const maxW = Math.round(windowWidth * 0.75 - 24);
@@ -297,6 +304,13 @@ const EncryptedMediaComponent: React.FC<Props> = ({
     );
   }
 
+  const once = destruct?.mode === "view" ? (isMine ? "mine" as const : "theirs" as const) : undefined;
+  if (d.kind === "video" && d.opts?.round && once && status !== "error") {
+    return shown && noteOpen
+      ? <NotePlayer uri={shown} once={once} onPlayed={onPlayed} onLongPress={onLongPress} />
+      : <SealedVideoNote loading={status === "loading"} onPress={() => { setNoteOpen(true); if (!shown) void start(); }} onLongPress={onLongPress} />;
+  }
+
   if (d.kind === "video") {
     return (
       <DmVideoTile
@@ -324,7 +338,7 @@ const EncryptedMediaComponent: React.FC<Props> = ({
     if (shown) {
       return (
         <View className="px-2 min-w-[200px]">
-          <VoiceNotePlayer audioUrl={shown} duration={d.dur ?? undefined} compact />
+          <VoiceNotePlayer audioUrl={shown} duration={d.dur ?? undefined} compact once={once} onPlayed={onPlayed} />
         </View>
       );
     }

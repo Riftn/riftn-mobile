@@ -718,10 +718,10 @@ const styles = StyleSheet.create({
   avatarButton: { width: 52, height: PILL_H, alignItems: "center", justifyContent: "center" },
   // Bigger faces fill the row, so the space above and below is set evenly here.
   busyWrap: { marginTop: 9, marginBottom: 9 },
-  pillPress: { flexGrow: 0, width: 182, height: PILL_H, borderRadius: PILL_RADIUS },
+  pillPress: { flexGrow: 0, width: 176, height: PILL_H, borderRadius: PILL_RADIUS },
   pill: {
     flexGrow: 0,
-    width: 182,
+    width: 176,
     minWidth: 0,
     height: PILL_H,
     borderRadius: PILL_RADIUS,
@@ -735,8 +735,7 @@ const styles = StyleSheet.create({
   ring: { width: FACE_SIZE + 7, height: FACE_SIZE + 7, borderRadius: FACE_RADIUS + 3.5, borderWidth: 1.5, padding: 2, alignItems: "center", justifyContent: "center" },
   faceSeen: { opacity: 0.8 },
   text: { flex: 1, minWidth: 0, gap: 3 },
-  // The time or count sits at the pill's right edge, as far from the round end as from the bottom.
-  lineRow: { flexDirection: "row", alignItems: "center", gap: 5, minWidth: 0, marginEnd: 16 },
+  lineRow: { flexDirection: "row", alignItems: "center", gap: 5, minWidth: 0 },
   tag: { flexShrink: 0, height: 15, paddingHorizontal: 5, borderRadius: 7.5, justifyContent: "center" },
   tagText: { fontSize: 10, lineHeight: 13, fontWeight: "800", includeFontPadding: false },
   // Inside the row's height, so the scroll view never clips it.
@@ -744,7 +743,7 @@ const styles = StyleSheet.create({
   faceTagGap: { padding: 2, borderRadius: 9.5 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 5, minWidth: 0 },
   name: { flexShrink: 1, fontSize: 13.5, fontWeight: "700" },
-  line: { flexShrink: 1, marginStart: "auto", fontSize: 11.5, fontWeight: "500" },
+  line: { flexShrink: 1, fontSize: 11.5, fontWeight: "500" },
   identityBadge: { width: 14, height: 14, transform: [{ translateY: -0.5 }] },
   loadingPill: { flexGrow: 0 },
   loadingFace: { width: FACE_SIZE, height: FACE_SIZE, borderRadius: FACE_RADIUS, marginLeft: 2 },

@@ -69,12 +69,13 @@ import { haptic } from "../../libs/haptics";
 import { TipGemIcon } from "../Home/TipGemIcon";
 import DmOpenTimerMedia from "./DmOpenTimerMedia";
 import OpenedMarker from "./OpenedMarker";
+import { OpenedNoteLine, PlayOnceMark } from "./PlayOnce";
 import DmUploadVeil from "./DmUploadVeil";
 import EncryptedMedia from "./EncryptedMedia";
 import LockedMedia from "./LockedMedia";
 import DmVideoTile, { useVideoPoster } from "./DmVideoTile";
 import type { DmVideoOptions } from "../../libs/dm-video-options";
-import { isPrivatePhoto, isSeenOnce, type DmDestruct } from "../../libs/dm-destruct";
+import { isPrivatePhoto, isSeenOnce, seenOnceKind, seenOnceLabel, type DmDestruct } from "../../libs/dm-destruct";
 import DmTimeLeft from "./DmTimeLeft";
 import { photoMediaKey } from "../../libs/dm-e2ee/media";
 import { encryptedMediaLabel } from "../../libs/dm-e2ee/media-label";
@@ -353,7 +354,7 @@ interface MessageBubbleProps {
 
 
 const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
-  message,
+  message: received,
   isMine,
   showAvatar = false,
   groupFirst = true,
@@ -374,6 +375,18 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   decrypting = false,
 }) => {
   usePerfProbe("MessageBubble");
+  // A play-once note I just played turns into its "Opened" line at once, before
+  // the server's word that it is gone for both of us.
+  const [notePlayed, setNotePlayed] = useState(false);
+  const message = useMemo<DmMessage>(() => {
+    if (!notePlayed || received.destruct?.marker || !received.destruct) return received;
+    return { ...received, content: "", mediaUrls: [], encMedia: null, isDeleted: true, destruct: { ...received.destruct, kind: seenOnceKind(received), marker: true } } as DmMessage;
+  }, [notePlayed, received]);
+  const once = message.destruct?.mode === "view" && !message.destruct.marker ? (isMine ? "mine" as const : "theirs" as const) : undefined;
+  const onNotePlayed = useCallback(() => {
+    setNotePlayed(true);
+    void markDmMessageViewed(received._id).catch(() => undefined);
+  }, [received._id]);
   const { t: _copy } = _useCopy();
   const navigation = useNavigation<any>();
   const { t } = useTranslation();
@@ -791,6 +804,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
 
   // An opened view-once / on-open photo stays as an "Opened" pill; the person
   // who got it can answer it with the camera.
+  const quotedKind = message.replyTo ? seenOnceKind(message.replyTo as DmMessage) : "image";
   const isMarker = !!message.destruct?.marker;
   const ownPrivatePhoto = isMine && isPrivatePhoto(message);
   const cameraReply = useMemo(
@@ -1068,9 +1082,11 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
             )}
 
             {/* Opened view-once / on-open photo: the pill carries its own time. */}
-            {isMarker && (
+            {isMarker && (message.destruct?.kind === "voice" || message.destruct?.kind === "note") ? (
+              <OpenedNoteLine kind={message.destruct.kind} onLongPress={handleLongPress} />
+            ) : isMarker && (
               <OpenedMarker
-                kind={message.destruct?.kind}
+                kind={message.destruct?.kind === "video" ? "video" : "image"}
                 mine={isMine}
                 openedAt={message.destruct?.openedAt}
                 onCamera={cameraReply}
@@ -1101,19 +1117,15 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                   {isSeenOnce(message.replyTo.destruct) || isPrivatePhoto(message.replyTo) ? (
                     // A view-once / on-open photo is quoted by what it was, never the picture.
                     <View className="flex-row items-center gap-1">
-                      <Icon
-                        name={message.replyTo.destruct?.kind === "video" ? "Video" : "Image"}
-                        size={12}
-                        color={isMine ? "rgba(255,255,255,0.5)" : "#A6A9AC"}
-                      />
+                      {quotedKind === "voice" || quotedKind === "note"
+                        ? <PlayOnceMark size={13} color={isMine ? "rgba(255,255,255,0.5)" : "#A6A9AC"} />
+                        : <Icon
+                          name={quotedKind === "video" ? "Video" : "Image"}
+                          size={12}
+                          color={isMine ? "rgba(255,255,255,0.5)" : "#A6A9AC"}
+                        />}
                       <Text className={`text-[12px] ${isMine ? "text-white/50" : "text-theme-neutrals-400"}`}>
-                        {message.replyTo.destruct?.marker || message.replyTo.destruct?.openedAt
-                          ? message.replyTo.destruct?.kind === "video"
-                            ? t("dm.opened.quoteVideo", "Video · Opened")
-                            : t("dm.opened.quotePhoto", "Photo · Opened")
-                          : message.replyTo.destruct?.kind === "video"
-                            ? t("dm.video", "Video")
-                            : t("dm.photo", "Photo")}
+                        {seenOnceLabel(quotedKind, !!(message.replyTo.destruct?.marker || message.replyTo.destruct?.openedAt))}
                       </Text>
                     </View>
                   ) : message.replyTo.msgType === "voice" ? (
@@ -1238,6 +1250,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                   onVideoPress={handleVideoTap}
                   onLongPress={handleLongPress}
                   onCamera={cameraReply}
+                  onPlayed={onNotePlayed}
                 />}
                 {isUploadFailed && encVisual && (
                   <View className="absolute inset-0 items-center justify-center dark-surface bg-black/50">
@@ -1325,8 +1338,8 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                       </View>
                       <Icon name="Download" size={16} color={isMine ? "#ffffffaa" : "#8B8D90"} />
                     </TouchableOpacity>
-                  ) : item.kind === "video" && message.mediaOptions?.round && !message.destruct ? (
-                    <RoundVideoNote key={idx} uri={item.url} onLongPress={handleLongPress} />
+                  ) : item.kind === "video" && message.mediaOptions?.round && (!message.destruct || once) ? (
+                    <RoundVideoNote key={idx} uri={item.url} once={once} onPlayed={onNotePlayed} onLongPress={handleLongPress} />
                   ) : item.kind === "video" ? (
                     <PlainDmVideo
                       key={idx}
@@ -1397,7 +1410,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
             )}
 
             {/* Voice note */}
-            {isVoice && !encMedia && (() => {
+            {isVoice && !encMedia && !isMarker && (() => {
               const first = message.mediaUrls?.[0];
               // Ciphertext this device cannot open is not playable audio.
               const raw = typeof first === "object" && first?.encrypted ? undefined : first;
@@ -1410,6 +1423,8 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                     audioUrl={voiceUrl}
                     duration={message.voiceDuration ?? undefined}
                     compact
+                    once={once}
+                    onPlayed={onNotePlayed}
                   />
                 </View>
               ) : (
