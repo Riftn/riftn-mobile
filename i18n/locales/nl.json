@@ -8309,6 +8309,23 @@
     "noVoice": "Je apparaat heeft geen stem voor deze taal."
   },
   "stages": {
+    "reconnecting": "Opnieuw verbinden met de stage…",
+    "reconnected": "Je bent terug op de stage",
+    "connectionLost": "Verbinding met de stage verbroken. Doe opnieuw mee zodra je weer online bent.",
+    "micRetry": "Je microfoon kon niet worden geopend. Tik op de hand om het opnieuw te proberen.",
+    "movedToAudience": "De host heeft je teruggezet naar het publiek",
+    "couldNotBringUp": "Het lukte niet om deze persoon naar voren te halen. Misschien is die al weg.",
+    "couldNotDecline": "Het verzoek kon niet worden afgewezen. Probeer het opnieuw.",
+    "couldNotRemoveSpeaker": "De spreker kon niet worden verwijderd. Probeer het opnieuw.",
+    "decline": "Afwijzen",
+    "voiceEffects": {
+      "none": "Normaal",
+      "deep": "Diep",
+      "chipmunk": "Eekhoorn",
+      "robot": "Robot",
+      "echo": "Echo",
+      "radio": "Radio"
+    },
     "crowdEnergy": {
       "onFire": "In vuur en vlam",
       "buzzing": "Bruisend",

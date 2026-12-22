@@ -8364,6 +8364,23 @@
     "filedOn": "Filed {{date}}"
   },
   "stages": {
+    "reconnecting": "Reconnecting to the stage…",
+    "reconnected": "You're back on the stage",
+    "connectionLost": "Lost connection to the stage. Join again when you are back online.",
+    "micRetry": "Couldn't open your microphone. Tap the hand to try again.",
+    "movedToAudience": "The host moved you back to the audience",
+    "couldNotBringUp": "Couldn't bring them up. They may have left the stage.",
+    "couldNotDecline": "Couldn't decline that request. Try again.",
+    "couldNotRemoveSpeaker": "Couldn't remove that speaker. Try again.",
+    "decline": "Decline",
+    "voiceEffects": {
+      "none": "Normal",
+      "deep": "Deep",
+      "chipmunk": "Chipmunk",
+      "robot": "Robot",
+      "echo": "Echo",
+      "radio": "Radio"
+    },
     "crowdEnergy": {
       "onFire": "On fire",
       "buzzing": "Buzzing",

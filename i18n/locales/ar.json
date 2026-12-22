@@ -8199,6 +8199,23 @@
     "filedOn": "فُتحت في {{date}}"
   },
   "stages": {
+    "reconnecting": "جارٍ إعادة الاتصال بالمنصة…",
+    "reconnected": "عدت إلى المنصة",
+    "connectionLost": "انقطع الاتصال بالمنصة. انضم مجدداً عندما يعود اتصالك.",
+    "micRetry": "تعذّر تشغيل الميكروفون. اضغط على اليد للمحاولة مجدداً.",
+    "movedToAudience": "أعادك المضيف إلى الجمهور",
+    "couldNotBringUp": "تعذّر إصعاده للتحدث. ربما غادر المنصة.",
+    "couldNotDecline": "تعذّر رفض هذا الطلب. حاول مجدداً.",
+    "couldNotRemoveSpeaker": "تعذّرت إزالة هذا المتحدث. حاول مجدداً.",
+    "decline": "رفض",
+    "voiceEffects": {
+      "none": "عادي",
+      "deep": "عميق",
+      "chipmunk": "سنجاب",
+      "robot": "روبوت",
+      "echo": "صدى",
+      "radio": "راديو"
+    },
     "crowdEnergy": {
       "onFire": "مشتعل",
       "buzzing": "متحمس",

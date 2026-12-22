@@ -8176,6 +8176,23 @@
     "filedOn": "Ouvert le {{date}}"
   },
   "stages": {
+    "reconnecting": "Reconnexion à la scène…",
+    "reconnected": "Vous êtes de retour sur la scène",
+    "connectionLost": "Connexion à la scène perdue. Rejoignez à nouveau une fois reconnecté.",
+    "micRetry": "Impossible d'ouvrir le micro. Touchez la main pour réessayer.",
+    "movedToAudience": "L'hôte vous a replacé dans le public",
+    "couldNotBringUp": "Impossible de faire monter cette personne. Elle a peut-être quitté la scène.",
+    "couldNotDecline": "Impossible de refuser cette demande. Réessayez.",
+    "couldNotRemoveSpeaker": "Impossible de retirer cet intervenant. Réessayez.",
+    "decline": "Refuser",
+    "voiceEffects": {
+      "none": "Normal",
+      "deep": "Grave",
+      "chipmunk": "Écureuil",
+      "robot": "Robot",
+      "echo": "Écho",
+      "radio": "Radio"
+    },
     "crowdEnergy": {
       "onFire": "En feu",
       "buzzing": "Ça bouge",
