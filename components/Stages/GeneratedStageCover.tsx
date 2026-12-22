@@ -40,8 +40,8 @@ const EXO = "Manrope_700Bold";
 const EXO_MEDIUM = "Manrope_500Medium";
 const CHROME = ["#ffffff", "#ececef", "#8e8e97"] as const;
 
-/** libs/stage-cover's STAGE_COVER_BACKGROUNDS, bundled. */
-const BACKGROUNDS: Record<string, number> = {
+/** libs/cover-art's COVER_BACKGROUNDS, bundled. */
+export const STAGE_BACKDROPS: Record<string, number> = {
   "bg-04": require("../../assets/stage-cover/bg-04.jpg"),
   "bg-07": require("../../assets/stage-cover/bg-07.jpg"),
   "bg-10": require("../../assets/stage-cover/bg-10.jpg"),
@@ -109,7 +109,7 @@ const GeneratedStageCover: React.FC<GeneratedStageCoverProps> = ({ stage, style 
     >
       {W > 0 && (
         <>
-          <Image source={BACKGROUNDS[m.background]} style={StyleSheet.absoluteFill} contentFit="cover" />
+          <Image source={STAGE_BACKDROPS[m.background]} style={StyleSheet.absoluteFill} contentFit="cover" />
           <LinearGradient
             pointerEvents="none"
             colors={["rgba(5,5,6,0.8)", "rgba(5,5,6,0.45)", "rgba(5,5,6,0.3)"]}

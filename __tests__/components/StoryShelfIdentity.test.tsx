@@ -58,6 +58,7 @@ jest.mock('../../components/Home/LiveNowBar', () => ({ LiveFace: 'LiveFace', use
 jest.mock('../../libs/misc', () => ({ getBadgeUrlFor: () => 42 }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../components/common/Avatar', () => 'Avatar');
+jest.mock('../../components/common/LiveAvatarOrbit', () => ({ LiveAvatarOrbit: 'LiveAvatarOrbit' }));
 jest.mock('../../services/stories.service', () => ({}));
 jest.mock('../../store/stories.store', () => ({ openStoryViewer: (...args: unknown[]) => mockOpenStory(...args), openStoryCreator: () => mockOpenCreator(), closeStoryViewer: jest.fn(), storiesState: {} }));
 jest.mock('../../config/storefront', () => ({}));
@@ -134,7 +135,7 @@ it('hides the Moment cover and keeps separate Live, Story, and Create controls',
   expect(storyMedia).toHaveLength(0);
   const card = tree.root.findByProps({ accessibilityRole: 'button', accessibilityLabel: '@the_handle' });
   expect(card.findAll(node => String(node.type) === 'Text').map(node => node.props.children)).toContain('@the_handle');
-  expect(card.findByProps({ name: 'Camera', size: 16 })).toBeTruthy();
+  expect(card.findAll(node => String(node.type) === 'Text' && node.props.children === 'Story')).toHaveLength(1);
   tap('@the_handle');
   expect(mockOpenStory).toHaveBeenLastCalledWith([
     expect.objectContaining({ items: [expect.objectContaining({ id: 'opening', mediaUrl: 'opening.jpg' })] }),

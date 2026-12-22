@@ -2,11 +2,40 @@ import type { TFunction } from "i18next";
 
 export const RIFTN_ACCOUNT = "0x06da979225262715ed57449d0573329a1e685140";
 export type ActivityKind = "moment" | "stage" | "stream" | "lobby" | "scheduledStage" | "scheduledLive" | "replay" | "mint" | "event" | "post";
+/** Words and rings per kind, [on dark, on light]: Stage and Lobby sit far apart.
+ * Greys and whites are hsla so the System Light tone pass leaves them alone. */
 export const colors = {
-  moment: ["#ca9aff", "#7738ac"], stage: ["#66e3ce", "#006e61"], stream: ["#ff8282", "#b62c36"],
-  lobby: ["#ace480", "#407315"], scheduledStage: ["#92cdff", "#18649b"], scheduledLive: ["#92cdff", "#18649b"],
-  replay: ["#c59bff", "#7441ae"], mint: ["#f4c368", "#855600"], event: ["#ffad7e", "#964010"], post: ["#81ebbc", "#116744"],
+  moment: ["#7db4ff", "#1254b8"], stage: ["#b79bff", "#5b21b6"], stream: ["#ff7385", "#b3142c"],
+  lobby: ["#4ade80", "#126b32"], scheduledStage: ["#b79bff", "#5b21b6"], scheduledLive: ["#ff7385", "#b3142c"],
+  replay: ["hsla(220,16%,82%,1)", "hsla(219,10%,32%,1)"], mint: ["#ffd15c", "#7a5200"], event: ["#ffa24d", "#a34508"], post: ["hsla(0,0%,100%,1)", "hsla(240,8%,7%,1)"],
 };
+
+/** The tag's fill and its ink: [fill on dark, ink on dark, fill on light, ink on light]. */
+const STAGE = ["#7c3aed", "hsla(0,0%,100%,1)", "#6d28d9", "hsla(0,0%,100%,1)"];
+const LIVE = ["#e0243f", "hsla(0,0%,100%,1)", "#d31c37", "hsla(0,0%,100%,1)"];
+export const tagFills = {
+  moment: ["#1d6ff0", "hsla(0,0%,100%,1)", "#1463dc", "hsla(0,0%,100%,1)"], stage: STAGE, stream: LIVE,
+  lobby: ["#1fc55b", "hsla(240,14%,5%,1)", "#127a37", "hsla(0,0%,100%,1)"], scheduledStage: STAGE, scheduledLive: LIVE,
+  replay: ["hsla(220,16%,82%,1)", "hsla(240,14%,5%,1)", "hsla(220,9%,37%,1)", "hsla(0,0%,100%,1)"], mint: ["#ffc21a", "hsla(240,14%,5%,1)", "#ffc21a", "hsla(240,14%,5%,1)"],
+  event: ["#ff8a1f", "hsla(240,14%,5%,1)", "#c2540a", "hsla(0,0%,100%,1)"], post: ["hsla(0,0%,100%,1)", "hsla(240,14%,5%,1)", "hsla(240,8%,7%,1)", "hsla(0,0%,100%,1)"],
+};
+
+/** Later or already over: a soft tag instead of a solid one. */
+export const isSoftTag = (kind: ActivityKind) => kind === "event" || kind === "replay" || kind.startsWith("scheduled");
+
+/** The word on the tag. */
+export const tagWord = (kind: ActivityKind, t: TFunction) =>
+  kind === "moment" ? t("stories.play.story", { defaultValue: "Story" }) : activityLabel(kind, t);
+
+/** Time left in one short unit: 2d, 1d, 24h, 59m, then seconds in the last minute. */
+export function timeLeft(at: string, now: number) {
+  const s = Math.max(0, Math.ceil((Date.parse(at) - now) / 1000));
+  if (!Number.isFinite(s)) return "";
+  if (s < 60) return s + "s";
+  if (s < 3600) return Math.floor(s / 60) + "m";
+  // Days hand over to hours at 24h, so it reads 1d, 24h, 23h.
+  return s < 90000 ? Math.floor(s / 3600) + "h" : Math.floor(s / 86400) + "d";
+}
 
 export function activityLabel(kind: ActivityKind, t: TFunction) {
   switch (kind) {
@@ -17,20 +46,22 @@ export function activityLabel(kind: ActivityKind, t: TFunction) {
     case "replay": return t("stories.activity.replay", { defaultValue: "Replay" });
     case "mint": return t("nftPro.kindMint", { defaultValue: "Mint" });
     case "event": return t("profile.gridCard.event", { defaultValue: "Event" });
-    case "post": return t("sidebar.post", { defaultValue: "Post" });
+    case "post": return t("welcome.topic.news", { defaultValue: "News" });
   }
 }
 
+const steps = [
+  [525600, "year", "y"], [43200, "month", "mo"], [10080, "week", "w"], [1440, "day", "d"], [60, "hour", "h"], [1, "minute", "m"],
+] as const;
+
+/** How long ago in one short unit: 59m, 2h, 3d, 1w, 1mo. */
 export function elapsed(at?: string | null) {
   const age = Math.floor((Date.now() - Date.parse(at || "")) / 60000);
   if (!Number.isFinite(age) || age < 0) return "";
-  if (typeof Intl.RelativeTimeFormat !== "function") {
-    return age < 60 ? age + "m" : age < 1440 ? Math.floor(age / 60) + "h" : Math.floor(age / 1440) + "d";
-  }
-  return new Intl.RelativeTimeFormat(undefined, { style: "narrow", numeric: "auto" }).format(
-    age < 60 ? -age : age < 1440 ? -Math.floor(age / 60) : -Math.floor(age / 1440),
-    age < 60 ? "minute" : age < 1440 ? "hour" : "day",
-  );
+  const [size, unit, short] = steps.find(step => age >= step[0]) ?? steps[5];
+  const n = Math.max(1, Math.floor(age / size));
+  if (typeof Intl.RelativeTimeFormat !== "function") return n + short;
+  return new Intl.RelativeTimeFormat(undefined, { style: "narrow" }).format(-n, unit);
 }
 
 export interface Extra {
