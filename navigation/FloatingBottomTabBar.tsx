@@ -38,7 +38,7 @@ import Reanimated, {
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { tabBarDraggedAway } from "../libs/tab-bar-presence";
 import { useBottomEdgeFree } from "../libs/bottomEdgeFree";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import Icon from "../components/ui/Icon";
 import { homeTabEvents } from "../libs/eventBus";
@@ -965,7 +965,13 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   // overKeys: a page that runs under the system keys by itself (a visited
   // profile) lifts the bar the same way, whatever screen is focused.
   // keysLift: the page measured how far below the keys' top it ends.
-  const lift = overKeys && keysLift !== undefined ? keysLift : bottomEdgeFree || overKeys ? insets.bottom : 0;
+  // The tabs' own bar is hung from the top of the screen instead. Going to and
+  // from Home changes the height of the tabs, and that height reaches them a
+  // frame or two after the lift: the bar was drawn a whole button strip too
+  // high in between. Hung from the top, it stands still through it.
+  const frame = useSafeAreaFrame();
+  const hung = Platform.OS === "android" && !noEntrance && !docked;
+  const lift = overKeys && keysLift !== undefined ? keysLift : hung || bottomEdgeFree || overKeys ? insets.bottom : 0;
   // Christmas lights hang under the pill: keep them on the screen.
   const xmasLift = xmas && !edgeBar ? Math.max(0, 14 + TAB_BAR_DROP - bottomPadding - lift) : 0;
   const TAB_BAR_SLIDE = 110 + lift; // distance to push off-screen (matches web's 110%)
@@ -1094,7 +1100,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   const handleStyle = useAnimatedStyle(() => ({ opacity: dragSlide.value * 0.3 }));
 
   return (
-    <>
+    <View pointerEvents="box-none" style={hung ? [styles.hung, { height: frame.height - insets.top }] : StyleSheet.absoluteFill}>
     {/* Only there while the bar is put away, so it never eats taps meant for
         the page. The handle itself sits flush on the screen's bottom edge
         rather than floating above the inset. */}
@@ -1303,7 +1309,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
       </Reanimated.View>
     </Reanimated.View>
     </GestureDetector>
-    </>
+    </View>
   );
 };
 
@@ -1351,6 +1357,7 @@ const styles = StyleSheet.create({
   mediaUnread: { minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: "#e0142d", alignItems: "center", justifyContent: "center" },
   mediaCount: { fontSize: 11, lineHeight: 14, fontWeight: "700", color: "#ffffff", textAlign: "center", fontVariant: ["tabular-nums"] },
   scrollerLabel: { color: "#b6b6bd", fontWeight: "600", fontSize: 11, lineHeight: 14, marginTop: 3 },
+  hung: { position: "absolute", top: 0, left: 0, right: 0 },
   outerWrap: {
     position: "absolute",
     bottom: -TAB_BAR_DROP,

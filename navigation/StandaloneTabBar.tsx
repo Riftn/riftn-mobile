@@ -41,10 +41,12 @@ function armReturnFromPage() {
   armReturnTrip({ kind: "route", name: route.name, params: route.params as Record<string, unknown> | undefined }, route.key);
 }
 
-const StandaloneTabBar: React.FC<{ onBeforeNavigate?: () => void; appWide?: boolean; docked?: boolean; overKeys?: boolean; keysLift?: number }> = ({ onBeforeNavigate, appWide = false, docked = false, overKeys = false, keysLift }) => {
+const StandaloneTabBar: React.FC<{ onBeforeNavigate?: () => void; appWide?: boolean; docked?: boolean; overKeys?: boolean; keysLift?: number; onScreen?: boolean }> = ({ onBeforeNavigate, onScreen = true, appWide = false, docked = false, overKeys = false, keysLift }) => {
   const { isSignedIn, needsUsername } = useAuthState();
   const { requireAuth } = useAuthActions();
-  useRegisterOwnTabBar(!appWide);
+  // A profile kept built after it closed is out of sight: counting its bar kept
+  // the bar of the page underneath away for as long as it was kept.
+  useRegisterOwnTabBar(!appWide && onScreen);
   const isAuthed = isSignedIn && !needsUsername;
 
   const props = useMemo(() => {

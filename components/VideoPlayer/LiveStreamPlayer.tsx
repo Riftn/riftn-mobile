@@ -87,7 +87,7 @@ import { likeLiveStream } from "../../services/live.service";
 import { buildCdnPath, getAvatarUrl, shareProfile } from "../../libs/misc";
 import { withLiveShareRef } from "../../libs/shareRef";
 import LiveViewerHeader from "../LiveViewer/LiveViewerHeader";
-import { liveSeed } from "../../libs/liveSeed";
+import { liveSeed, opensAsReplay } from "../../libs/liveSeed";
 import type { TranslateToggle } from "../ui/TranslateButton";
 import { StreamChatRewards } from "../LiveViewer/StreamChatRewards";
 import LiveViewerChat, { colorForUser, type ChatActivity, type ChatHoldLayout } from "../LiveViewer/LiveViewerChat";
@@ -182,6 +182,8 @@ type LiveStreamPlayerProps = {
   onCloseRoom?: () => void;
   roomPreview?: boolean;
   startWithControlsHidden?: boolean;
+  /** False from a tap on a replay. */
+  isLive?: boolean;
   // Minimal inputs; additional params may be forwarded from route
   tokenId?: string | number;
   streamId?: string;
@@ -2116,17 +2118,21 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   }, []);
   // The timeline at the foot (replay scrubber or live timeshift) sits clear of
   // the home bar swipe (ViewerScrubBar); the room above it moves up with it.
-  const hasTimeline = isPlayable && (isPlayingReplay || (isLiveEffective && !isEndedEffective && !isPausedEffective));
+  // A post that says it is over opens laid out as the replay it will be: the
+  // message box stood low until the stream had loaded, then jumped up.
+  const replayPending = !replayUrl && !isLiveEffective && (streamEntity ? isPlayable && isEndedEffective && (!replayState || replayState.phase === "pending") : opensAsReplay(props));
+  const replayLayout = isPlayingReplay || replayPending;
+  const hasTimeline = replayPending || isPlayable && (isPlayingReplay || (isLiveEffective && !isEndedEffective && !isPausedEffective));
   const timelineGap = hasTimeline ? bottomGestureGap(insets.bottom) : 0;
   // A replay's bar is the tall one (a whole thumb, lifted a little further):
   // the room above it climbs by the same amount.
-  const tallTimeline = hasTimeline && isPlayingReplay;
+  const tallTimeline = hasTimeline && replayLayout;
   const timelineLift = tallTimeline
     ? (timelineGap ? timelineGap + TALL_BAR_EXTRA_LIFT : 0) + TALL_BAR_EXTRA_HEIGHT
     : timelineGap;
   // The clock's row is kept from the start: the chat and the box jumped up
   // when the replay's length arrived.
-  const bottomPadding = EDGE + (isPlayingReplay ? 26 : 10) + timelineLift;
+  const bottomPadding = EDGE + (replayLayout ? 26 : 10) + timelineLift;
   const liveRoom = isLiveEffective && !isEndedEffective && !isPlayingReplay;
   const jumpReplay = useCallback((seconds: number) => {
     if (scrubbingRef.current || replayDurationMs <= 0) return;
@@ -3018,7 +3024,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           blockedReason={liveChat.isBanned ? "banned" : muted ? "timedOut" : null}
           chatEnabled={liveChatEnabled}
           isLive={isLiveEffective}
-          isEnded={isEndedEffective}
+          isEnded={isEndedEffective || (!streamEntity && opensAsReplay(props))}
           isScheduled={isScheduledEffective}
           onSendMessage={handleSendMessage}
           onSendGif={handleSendGif}
@@ -3221,6 +3227,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
                 onUnfollow={handleUnfollow}
                 viewerAddress={(user?.walletAddress || user?.address) as string}
                 startedAt={startedAtDate}
+                startedPending={!streamEntity}
                 isLive={isLiveEffective && !isEndedEffective}
                 isMuted={isMuted}
                 onToggleMute={toggleMute}

@@ -187,7 +187,7 @@ export function withScreenBoundary({ route, navigation, options, children }: Scr
     onBack={!guarded && canPop ? () => navigation.goBack() : undefined}
     allowIOS={photoSurface || editorSurface}
     protectSideways={photoSurface || editorSurface}
-><MediaSteadyPage name={String(route.name)} presentation={(options as any)?.presentation} navigation={navigation}>{body}</MediaSteadyPage></SwipeBackBoundary>;
+><MediaSteadyPage name={String(route.name)} routeKey={route.key} presentation={(options as any)?.presentation} navigation={navigation}>{body}</MediaSteadyPage></SwipeBackBoundary>;
 }
 
 function TabSwipeBack({ routeKey, navigation, photoSurface, backToHome, homeKey, children }: {
