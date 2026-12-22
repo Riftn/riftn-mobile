@@ -1,5 +1,6 @@
 import { profileSearchRows } from '../libs/profile-search';
 import { apiClient } from '../libs/api.client';
+import { queryClient } from '../config/queryClient';
 import { signFollow } from '../libs/follow-graph';
 import { noteUnfollow } from '../libs/non-follower-streak';
 import { breakFollowRun, noteFollow } from '../libs/follow-all-streak';
@@ -701,6 +702,14 @@ export interface FollowResponse {
   wasPending?: boolean;
 }
 
+/** Every Follow button that asks about this person hears of the change at once. */
+function noteFollowStatus(viewer: string, target: string, status: FollowResponse['status']) {
+  queryClient.setQueryData<IsFollowingResult>(['user-follow-status', viewer.toLowerCase(), target.toLowerCase()], {
+    isFollowing: status === 'following',
+    isFollowRequestPending: status === 'pending',
+  });
+}
+
 /**
  * Follow a user (follower -> following). Uses the /request_follow endpoint.
  * Endpoint (POST): /request_follow
@@ -723,6 +732,7 @@ export async function followUser(followerAddress: string, followingAddress: stri
   // Signed by the wallet's follow key in the background (libs/follow-graph).
   if (status === 'following') signFollow('follow', followerAddress, followingAddress);
   if (status === 'following' || status === 'pending') noteFollow();
+  noteFollowStatus(followerAddress, followingAddress, status);
   return {
     status,
     isPrivateAccount: !!(payload?.isPrivateAccount ?? body?.isPrivateAccount),
@@ -766,6 +776,7 @@ export async function unfollowUser(followerAddress: string, followingAddress: st
   if (!wasPending) noteUnfollow(typeof body?.followsYou === 'boolean' ? body.followsYou : undefined);
   if (!wasPending) signFollow('unfollow', followerAddress, followingAddress);
   breakFollowRun();
+  noteFollowStatus(followerAddress, followingAddress, 'unfollowed');
   return {
     status: payload?.status || 'unfollowed',
     isPrivateAccount: !!payload?.isPrivateAccount,
