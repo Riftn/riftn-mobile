@@ -142,7 +142,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const heldSeat = useRef<ShelfSeat>(readShelfSeat());
   const lobbies = rooms.filter(room => !dismissed.includes("lobby:" + room.code) && data?.liveHosts?.includes(room.hostAddress.toLowerCase()));
   const more = extras.filter(row => data?.liveHosts?.includes(row.wallet.toLowerCase()) && !dismissed.includes(row.kind + ":" + row.id) && !live.some(item => item.id === row.id));
-  const { select, details } = useLobbyDetails(lobbies);
+  const { select, join, details } = useLobbyDetails(lobbies);
   const eligibleLive = live.filter(item => !dismissed.includes(liveKey(item)) && data?.liveHosts?.includes((item.wallet || "").toLowerCase()))
     .sort(byLatest(Date.now()));
   const { pending } = useSnapshot(storiesState);
@@ -222,7 +222,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const livePlay = (item: LiveNowItem): ActivityPlay => item.kind === "stage" ? {
     kind: "stage", hideIds: [liveKey(item)], title: item.title,
     detail: item.count ? t("stories.spot.listening", { n: item.count, defaultValue: "{{n}} listening" }) : null,
-    show: { type: "stage", spaceId: item.id },
+    show: { type: "stage", spaceId: item.id }, share: "/stages/" + item.id,
     main: { label: t("stories.play.joinStage", { defaultValue: "Join stage" }), icon: "mic", run: () => { closeStoryViewer(); openLive(item); } },
   } : {
     kind: "stream", hideIds: [liveKey(item)], title: item.title,
@@ -254,9 +254,10 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
         main: go(t("stories.play.openStage", { defaultValue: "Open stage" }), "go", () => { closeStoryViewer(); row.open(); }) };
       case "scheduledLive": return { ...base,
         show: { type: "countdown", at: row.at },
+        toggle: { type: "notifyLive", creator: row.wallet, name: row.name },
         main: go(toPost) };
       default: return { ...base, heart: row.tokenId ?? undefined,
-        show: { type: "post", text: row.text, video: row.video },
+        show: { type: "post", text: row.text, video: row.video }, share: row.tokenId ? "/app/post/" + row.tokenId : undefined,
         main: go(toPost) };
     }
   };
@@ -279,7 +280,8 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
     const author = authorOf(room.hostAddress, room.host.replace(/^@/, ""), room.hostAvatar);
     person(author).activity.push(activityItem(author, "lobby:" + room.code, null, null, {
       kind: "lobby", hideIds: ["lobby:" + room.code], title: room.name || null, detail: room.players + "/" + room.max,
-      show: { type: "lobby", game: "Chartopia", players: room.players, max: room.max, cover: CHARTOPIA_COVER },
+      show: { type: "lobby", game: "Chartopia", players: room.players, max: room.max, cover: CHARTOPIA_COVER,
+        seat: () => { closeStoryViewer(); join(room.code); } },
       main: { label: t("stories.play.joinGame", { defaultValue: "Join game" }), icon: "game", run: () => { closeStoryViewer(); select(room.code); } },
     }));
   }

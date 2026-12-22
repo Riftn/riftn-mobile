@@ -16,8 +16,7 @@ export function LobbyOrbit({ size, radius }: { size: number; radius: number }) {
   return <LiveAvatarOrbit size={size} radius={radius} palette={palette} />;
 }
 
-function LobbyDialog({ room, close }: { room: GameLobby; close: () => void }) {
-  const navigation = useNavigation<any>();
+function LobbyDialog({ room, close, join }: { room: GameLobby; close: () => void; join: (code: string) => void }) {
   const { t } = useTranslation();
   const full = room.players >= room.max;
   return (
@@ -32,7 +31,7 @@ function LobbyDialog({ room, close }: { room: GameLobby; close: () => void }) {
           <Pressable accessibilityRole="button" disabled={full} style={{ backgroundColor: mint, borderRadius: 12, padding: 14 }}
             onPress={() => {
               close();
-              navigation.navigate(ScreenNames.ArcadeGame, { slug: "trenchstar", lobby: room.code });
+              join(room.code);
             }}>
             <Text style={{ textAlign: "center", fontWeight: "600", color: "#071b14" }}>
               {full ? t("teamUp.full") : t("games.spend.join")}
@@ -48,9 +47,11 @@ function LobbyDialog({ room, close }: { room: GameLobby; close: () => void }) {
 }
 
 export function useLobbyDetails(rooms: GameLobby[]) {
+  const navigation = useNavigation<any>();
   const [code, select] = useState<string | null>(null);
+  const join = (lobby: string) => navigation.navigate(ScreenNames.ArcadeGame, { slug: "trenchstar", lobby });
   const room = rooms.find(entry => entry.code === code);
-  return { select, details: room ? <LobbyDialog room={room} close={() => select(null)} /> : null };
+  return { select, join, details: room ? <LobbyDialog room={room} close={() => select(null)} join={join} /> : null };
 }
 
 export function useProfileLobby(address: string | undefined | null, occupied: boolean) {

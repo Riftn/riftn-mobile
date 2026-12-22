@@ -70,7 +70,8 @@ import { getFilter } from "../../services/made-filters.service";
 import { avatarOf, momentAge, nameOf, startIndex } from "./story-utils";
 // Lazy: these read Supabase and the API, which the viewer's own tests never load.
 const ActivityPage = React.lazy(() => import("./ActivityPage").then(m => ({ default: m.ActivityPage })));
-const ActivityToggleButton = React.lazy(() => import("./ActivityToggleButton").then(m => ({ default: m.ActivityToggleButton })));
+const ActivityControls = React.lazy(() => import("./ActivityControls").then(m => ({ default: m.ActivityControls })));
+import type { ActivityFocus } from "./ActivityControls";
 import { hideLabel, playLabel, type ActivityPlay } from "./activity-play";
 import { colors as activityColors } from "./activity";
 import { setActivityBarHidden, setActivityItemsHidden } from "../../libs/activity-shelf-preferences";
@@ -178,6 +179,8 @@ export default function StoryViewer({
   // viewer taps the post in the middle of the screen; that tap also holds
   // the Moment so there is time to press it.
   const [typing, setTyping] = useState(false);
+  // What the reader is doing with an activity's own controls at the foot.
+  const [focus, setFocus] = useState<ActivityFocus>(null);
   const [sheet, setSheet] = useState<Sheet>(openComments ? "comments" : null);
   const [translation, setTranslation] = useState<{ id: string; loading: boolean; error: string | null; result: ImageTranslateResponse | null } | null>(null);
   // The same sound switch as the feed and Shorts: a viewer who turned video
@@ -220,7 +223,9 @@ export default function StoryViewer({
   const markActivityReady = useCallback(() => setLoadedId(item?.id ?? null), [item?.id]);
   const activityRef = useRef<ActivityPlay | undefined>(undefined);
   activityRef.current = item?.activity;
-  const paused = covered || !appForeground || held || typing || sending || sheet !== null || openingOriginal || !loaded;
+  // An activity keeps playing while its own controls are in use; only its clock waits.
+  const still = covered || !appForeground || held || typing || sending || sheet !== null || openingOriginal || !loaded;
+  const paused = still || focus !== null;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
   // Back from the post: the Moment carries on from where it was held.
@@ -271,7 +276,7 @@ export default function StoryViewer({
     setReply("");
     setTyping(false);
     setOpeningOriginal(false);
-    return () => { originalRequest.current = null; };
+    return () => { originalRequest.current = null; setFocus(null); };
   }, [snapshot?.id]);
 
   // Photo clock.
@@ -436,7 +441,7 @@ export default function StoryViewer({
       // is worked out from where the finger is now and how far it has come.
       const canDrag = (g: { moveY: number; dy: number }) => {
         const startY = g.moveY - g.dy;
-        return !sheet && !typing && !openingOriginal
+        return !sheet && !typing && focus !== "typing" && !openingOriginal
           && startY > edgeTop && startY < Dimensions.get("window").height - edgeBottom;
       };
       return PanResponder.create({
@@ -470,7 +475,7 @@ export default function StoryViewer({
         },
       });
     },
-    [onClose, goAuthor, own, sheet, typing, openingOriginal, edgeTop, edgeBottom, dragY, settleDrag],
+    [onClose, goAuthor, own, sheet, typing, focus, openingOriginal, edgeTop, edgeBottom, dragY, settleDrag],
   );
 
   // "Hide live", "Hide story"...: the same hide as the row's menu, and on to the next page.
@@ -724,20 +729,27 @@ export default function StoryViewer({
           setViewport((previous) => previous.width === width && previous.height === height ? previous : { width, height });
         }}>
           {item.activity ? (
-            <React.Suspense fallback={null}><ActivityPage play={item.activity} cover={item.posterUrl} face={avatarOf(entry.author, 112)} paused={paused && loaded} onReady={markActivityReady} /></React.Suspense>
+            <React.Suspense fallback={null}><ActivityPage play={item.activity} cover={item.posterUrl} face={avatarOf(entry.author, 112)} paused={still && loaded} muted={muted} onReady={markActivityReady} /></React.Suspense>
           ) : (linkedPostId == null || linkedKind === "text") && <>{media}{linkedPostId == null ? overlay : null}</>}
           <LinearGradient colors={["rgba(0,0,0,0.7)", "rgba(0,0,0,0)"]} style={[styles.topShade, { height: insets.top + 128 }]} pointerEvents="none" />
-          <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.35)", "rgba(0,0,0,0.72)"]} style={styles.bottomShade} pointerEvents="none" />
+          {/* A live and an event shade themselves, under their own words. */}
+          {item.activity?.live || item.activity?.show?.type === "event" ? null : (
+            <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.35)", "rgba(0,0,0,0.72)"]} style={styles.bottomShade} pointerEvents="none" />
+          )}
           {!loaded ? (
             <View style={styles.center} pointerEvents="none">
               <ActivityIndicator color="#fff" />
             </View>
           ) : null}
 
-          {/* Tap zones: left third back, the rest forward; hold anywhere pauses. */}
+          {/* Tap zones: left third back, the rest forward; hold anywhere pauses. An activity opens from its middle and skips from its edges. */}
           <View style={styles.zones} pointerEvents={sheet || openingOriginal ? "none" : "auto"}>
-            <Pressable style={{ width: width / 3 }} onPress={() => goItem(-1)} onLongPress={() => setHeld(true)} onPressOut={() => setHeld(false)} delayLongPress={180} />
-            <Pressable style={{ flex: 1 }} onPress={() => goItem(1)} onLongPress={() => setHeld(true)} onPressOut={() => setHeld(false)} delayLongPress={180} />
+            <Pressable style={{ width: item.activity ? width * POST_EDGE : width / 3 }} onPress={() => goItem(-1)} onLongPress={() => setHeld(true)} onPressOut={() => setHeld(false)} delayLongPress={180} />
+            {item.activity ? (
+              <Pressable testID="activity-open" style={{ flex: 1 }} onPress={() => activityRef.current?.main.run()} onLongPress={() => setHeld(true)} onPressOut={() => setHeld(false)} delayLongPress={180}
+                accessibilityRole="button" accessibilityLabel={item.activity.main.label} />
+            ) : null}
+            <Pressable style={item.activity ? { width: width * POST_EDGE } : { flex: 1 }} onPress={() => goItem(1)} onLongPress={() => setHeld(true)} onPressOut={() => setHeld(false)} delayLongPress={180} />
           </View>
 
           {linkedPostId != null && cardSide > 0 && (
@@ -842,7 +854,7 @@ export default function StoryViewer({
             </Text>
             )}
           </Pressable>
-          {(item.type === "video" && !item.muted) || item.song ? (
+          {(item.type === "video" && !item.muted) || item.song || item.activity?.live || item.activity?.show?.type === "replay" ? (
             <Pressable onPress={() => setMutedState(!muted)} hitSlop={6} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel={muted ? t("common.unmute", { defaultValue: "Unmute" }) : t("common.mute", { defaultValue: "Mute" })}>
               <ShadowedIcon name={muted ? "VolumeX" : "Volume2"} size={19} />
             </Pressable>
@@ -901,7 +913,7 @@ export default function StoryViewer({
           accessibilityElementsHidden={!!sheet}
           importantForAccessibility={sheet ? "no-hide-descendants" : "auto"}
         >
-          <View style={[styles.bottomInner, { paddingBottom: typing ? 10 : insets.bottom + 20 }]} pointerEvents="box-none">
+          <View style={[styles.bottomInner, { paddingBottom: typing || focus === "typing" ? 10 : insets.bottom + 20 }]} pointerEvents="box-none">
           {item.caption || item.remixSourceId || item.filter ? (
             <View style={styles.captionWrap} pointerEvents="box-none">
               {item.filter ? (
@@ -924,25 +936,10 @@ export default function StoryViewer({
           ) : null}
           {item.activity ? (
             <View style={styles.replyRow}>
-              {item.activity.toggle ? (
-                <React.Suspense fallback={<View style={styles.cta} />}><ActivityToggleButton key={item.id} toggle={item.activity.toggle} /></React.Suspense>
-              ) : (
-                <Pressable onPress={item.activity.main.run} style={({ pressed }) => [styles.cta, pressed && { opacity: 0.85 }]} accessibilityRole="button" accessibilityLabel={item.activity.main.label}>
-                  <Icon name={CTA_ICONS[item.activity.main.icon]} size={18} color="hsla(240,8%,7%,1)" />
-                  <Text style={styles.ctaText} numberOfLines={1}>{item.activity.main.label}</Text>
-                </Pressable>
-              )}
-              {(() => {
-                const second = item.activity.toggle ? item.activity.main : item.activity.second;
-                return second ? (
-                  <Pressable onPress={second.run} style={({ pressed }) => [styles.ctaSecond, pressed && { opacity: 0.85 }]} accessibilityRole="button" accessibilityLabel={second.label}>
-                    <ChromeFill glass radius={10} />
-                    <Text style={styles.ctaSecondText} numberOfLines={1}>{second.label}</Text>
-                    <Icon name={CTA_ICONS[second.icon]} size={16} color="#fff" />
-                  </Pressable>
-                ) : null;
-              })()}
-              {item.activity.heart ? <ActivityHeart key={item.id} tokenId={item.activity.heart} label={t("stories.like", { defaultValue: "Like" })} /> : null}
+              <React.Suspense fallback={<View style={styles.footSpace} />}>
+                <ActivityControls key={item.id} play={item.activity} author={entry.author} face={avatarOf(entry.author, 64)} own={own} accent={accent}
+                  following={entry.following} onFollow={followAuthor} onFocus={setFocus} />
+              </React.Suspense>
             </View>
           ) : (
           <View style={styles.replyRow}>
@@ -1130,25 +1127,6 @@ const REPORT_REASONS = [
   { key: "other", reason: "other", label: "Something else" },
 ];
 
-/** The heart beside an activity's button: likes the post behind it. */
-function ActivityHeart({ tokenId, label }: { tokenId: string; label: string }) {
-  const { requireAuth } = useAuthActions();
-  const [on, setOn] = useState(false);
-  const press = () => requireAuth(() => {
-    const next = !on;
-    setOn(next);
-    import("../../services/nft.service").then(m => m.voteOnNFT({ streamTokenId: tokenId, vote: true }))
-      .then(r => { if (r?.error) setOn(!next); }).catch(() => setOn(!next));
-  });
-  return (
-    <Pressable onPress={press} style={styles.ctaHeart} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }}>
-      <ChromeFill glass radius={10} />
-      <MomentHeart size={22} filled={on} />
-    </Pressable>
-  );
-}
-
-const CTA_ICONS = { play: "Play", mic: "Mic", game: "Gamepad2", go: "ArrowRight" } as const;
 
 function ViewerSheet({
   kind,
@@ -1393,11 +1371,7 @@ const styles = StyleSheet.create({
   songArt: { width: 16, height: 16, borderRadius: 4 },
   repliesOff: { flex: 1, color: "rgba(255,255,255,0.6)", fontSize: 13 },
   replyRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  cta: { flex: 1, height: 44, borderRadius: 10, backgroundColor: "hsla(0,0%,100%,1)", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  ctaText: { color: "hsla(240,8%,7%,1)", fontSize: 14, fontWeight: "700" },
-  ctaSecond: { height: 44, paddingHorizontal: 14, borderRadius: 10, flexDirection: "row", alignItems: "center", gap: 6, overflow: "hidden" },
-  ctaHeart: { width: 44, height: 44, borderRadius: 10, alignItems: "center", justifyContent: "center", overflow: "hidden" },
-  ctaSecondText: { color: "#fff", fontSize: 14, fontWeight: "700" },
+  footSpace: { height: 44 },
   // Fills the field so the text and placeholder sit centred on iPhone too.
   replyInput: { flex: 1, alignSelf: "stretch", height: "100%", color: "#fff", fontSize: 15, paddingTop: 0, paddingBottom: 0, textAlignVertical: "center", includeFontPadding: false },
   replyFocused: { borderColor: "rgba(255,255,255,0.9)" },

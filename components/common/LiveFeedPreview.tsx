@@ -33,6 +33,8 @@ import { useLiveEnded } from '../../hooks/useLiveEnded';
 
 interface Props {
   replay?: boolean;
+  /** Set by a screen with its own sound key: that key decides, and the corner one goes. */
+  sound?: boolean;
   /** Visible, unlocked replay with no cached video dimensions. */
   measureCover?: boolean;
   /** The room said the broadcast is over; the card moves to its replay state. */
@@ -82,7 +84,7 @@ function usablePoster(thumbnail?: string): string | undefined {
  * not the card is the one playing. Keeping it in a child that only exists
  * while `active` is the difference between one player and one per live card.
  */
-function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCount, onStreamAspect, replay }: Pick<Props, 'url' | 'onPress' | 'streamId' | 'streamStatus' | 'isOwner' | 'onViewerCount' | 'onStreamAspect' | 'replay'>) {
+function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCount, onStreamAspect, replay, sound }: Pick<Props, 'sound' | 'url' | 'onPress' | 'streamId' | 'streamStatus' | 'isOwner' | 'onViewerCount' | 'onStreamAspect' | 'replay'>) {
   const [firstFrame, setFirstFrame] = useState(false);
   const [waitingTooLong, setWaitingTooLong] = useState(false);
   const broadcastPaused = useLivePaused(streamId, streamStatus);
@@ -175,6 +177,11 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
       // throws rather than returning, and there is nothing to recover.
     }
   }, [player, focused, url, playbackAllowed, inMini, broadcastPaused]);
+  // After the effect above, which starts every preview silent.
+  useEffect(() => {
+    if (sound === undefined || !focused || inMini) return;
+    try { player.muted = !sound; } catch {}
+  }, [player, sound, focused, url, playbackAllowed, inMini, broadcastPaused]);
 
   return (
     <View style={StyleSheet.absoluteFill}>
@@ -212,7 +219,7 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
         event.stopPropagation();
         onPress?.();
       }} />
-      {focused && !inMini && (
+      {focused && !inMini && sound === undefined && (
         <Pressable testID="live-preview-mute" hitSlop={8} style={styles.previewMute} onPress={(event) => {
           event.stopPropagation();
           toggleSound();
@@ -244,7 +251,7 @@ function useScreenFocused(): boolean {
   return focused;
 }
 
-function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, streamId, streamStatus, isOwner, paused, onViewerCount, onStreamAspect, replay, measureCover, onEnded, coverId }: Props) {
+function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, streamId, streamStatus, isOwner, paused, onViewerCount, onStreamAspect, replay, sound, measureCover, onEnded, coverId }: Props) {
   const { t } = useTranslation();
   const poster = usablePoster(thumbnail);
   // A viewability tick can hand this slot to a card passing through a fling.
@@ -287,7 +294,7 @@ function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, stre
           feed of live posts mounted one per card — which is the shape that
           produced the OutOfMemoryError in ExoPlayerImplInternal. The poster
           below stays put, so an inactive card still shows the stream's frame. */}
-      {settled && !ended && <LivePlayer replay={replay} onStreamAspect={onStreamAspect} key={url} url={url} onPress={onPress} streamId={streamId} streamStatus={streamStatus} isOwner={isOwner} onViewerCount={onViewerCount} />}
+      {settled && !ended && <LivePlayer replay={replay} sound={sound} onStreamAspect={onStreamAspect} key={url} url={url} onPress={onPress} streamId={streamId} streamStatus={streamStatus} isOwner={isOwner} onViewerCount={onViewerCount} />}
       {ended && (
         <Pressable accessibilityRole="button" accessibilityLabel={t('liveViewer.streamEnded')} style={[StyleSheet.absoluteFill, styles.feedback]} onPress={(event) => {
           event.stopPropagation();
