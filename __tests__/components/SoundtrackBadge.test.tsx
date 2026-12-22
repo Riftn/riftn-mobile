@@ -123,3 +123,18 @@ it.each([
   expect(view.getByTestId('photo-live-bars')).toBeTruthy();
   view.unmount();
 });
+
+it("runs its clock over the post's part of the song, not the whole song", async () => {
+  Object.assign(mockPlayer, { duration: 108, currentTime: 40, seekTo: jest.fn(() => Promise.resolve()) });
+  const view = render(<SoundtrackBadge {...props} url="https://example.com/song.mp3#t=33&end=48" variant="overlay" />);
+  await act(async () => press(view));
+  act(() => mockStatus({ isLoaded: true, isBuffering: false, playing: true, currentTime: 40 }));
+  act(() => { jest.advanceTimersByTime(300); });
+  expect(view.getByText('0:07')).toBeTruthy();
+  expect(view.getByText('0:15')).toBeTruthy();
+  expect(view.queryByText('1:48')).toBeNull();
+  const bar = view.getByLabelText('spotify.seek');
+  act(() => bar.props.onAccessibilityAction({ nativeEvent: { actionName: 'increment' } }));
+  expect((mockPlayer as any).seekTo).toHaveBeenLastCalledWith(45);
+  view.unmount();
+});

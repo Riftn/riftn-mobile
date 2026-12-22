@@ -11,7 +11,7 @@ import { useCommentCount } from '../libs/comment-count-store';
 import RemixCredits from "../components/Post/RemixCredits";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useVideoDownload } from "../context/VideoDownloadContext";
-import { soundWindow, soundWindowCorrection } from "../libs/soundWindow";
+import { soundPart, soundWindow, soundWindowCorrection } from "../libs/soundWindow";
 import { useDirectStream } from "../hooks/useDirectStream";
 import { isHoldGated, cheapestSubscriberQuote, formatSubscriberTokens } from "../libs/content-gate";
 import { useStreamAccessInfo } from "../libs/validators.util";
@@ -1166,6 +1166,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
     return () => progress.stopAnimation();
   }, [progress]);
   const durationRef = useRef(0);
+  /** Where the clip begins inside the player: a photo short plays one part of its song. */
+  const clipStartRef = useRef(0);
   const [scrubbing, setScrubbing] = useState(false);
   /** Where the finger is while scrubbing, for the frame preview above it. */
   const [scrubRatio, setScrubRatio] = useState(0);
@@ -1545,14 +1547,17 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
       let total: number;
       try { total = player.duration; } catch { return; }
       if (!Number.isFinite(total) || total <= 0) return;
-      durationRef.current = total;
+      // Its clock and bar run over that part, not the whole song.
+      const part = soundPart(photoSongUrl, total);
+      clipStartRef.current = part.start;
+      durationRef.current = part.length;
       // A drag owns the bar until the finger lifts; the clock would otherwise
       // yank it back to wherever playback still is.
       if (scrubbingRef.current) return;
       // A photo short plays the part of the song its poster picked.
       const jump = photoSongUrl ? soundWindowCorrection(photoSongUrl, currentTime ?? 0) : null;
       if (jump != null) { try { player.currentTime = jump; } catch {} return; }
-      progress.setValue(Math.max(0, Math.min(1, (currentTime ?? 0) / total)));
+      progress.setValue(Math.max(0, Math.min(1, ((currentTime ?? 0) - part.start) / part.length)));
     };
     const sub = player.addListener("timeUpdate", ({ currentTime }: any) => {
       heardAt = Date.now();
@@ -1591,7 +1596,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
     progress.setValue(ratio);
     const total = durationRef.current;
     if (total > 0) {
-      try { player.currentTime = ratio * total; } catch {}
+      try { player.currentTime = clipStartRef.current + ratio * total; } catch {}
     }
     scrubbingRef.current = false;
     setScrubbing(false);
@@ -1742,7 +1747,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
     const total = durationRef.current;
     if (!(total > 0)) return;
     const to = Math.max(0, Math.min(total - 0.25, seconds));
-    try { player.currentTime = to; } catch { return; }
+    try { player.currentTime = clipStartRef.current + to; } catch { return; }
     progress.setValue(to / total);
   }, [player, progress]);
 
@@ -2127,8 +2132,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
     seekRunRef.current = run;
     try {
       const total = durationRef.current || (player as any)?.duration || 0;
-      const next = (player.currentTime ?? 0) + side * SEEK_JUMP_SECONDS;
-      player.currentTime = Math.max(0, total > 0 ? Math.min(total - 0.25, next) : next);
+      const next = (player.currentTime ?? 0) - clipStartRef.current + side * SEEK_JUMP_SECONDS;
+      player.currentTime = clipStartRef.current + Math.max(0, total > 0 ? Math.min(total - 0.25, next) : next);
     } catch {}
     setSeekFlash({ side, total: run.total, run: Date.now() });
     seekFlashOpacity.stopAnimation();

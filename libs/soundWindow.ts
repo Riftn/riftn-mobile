@@ -169,11 +169,9 @@ export function playableSoundUrl(url: string): string {
 /**
  * Where a player at `currentTime` should jump to stay inside the part, or
  * null when it is fine: before the start (a fresh load or a loop back to 0)
- * or past the end. `wholeSong`: the listener scrubbed through the song
- * themselves, so it plays in full and is never pulled back.
+ * or past the end.
  */
-export function soundWindowCorrection(url: string | null | undefined, currentTime: number, wholeSong = false): number | null {
-  if (wholeSong) return null;
+export function soundWindowCorrection(url: string | null | undefined, currentTime: number): number | null {
   const window = soundWindow(url);
   if (!window) return null;
   if (currentTime < window.start - 0.75) return window.start;
@@ -181,12 +179,17 @@ export function soundWindowCorrection(url: string | null | undefined, currentTim
   return null;
 }
 
+/** What a post's clock and bar run over: its part of the song, or all of it. */
+export function soundPart(url: string | null | undefined, duration: number): { start: number; length: number } {
+  if (!(duration > 0) || !Number.isFinite(duration)) return { start: 0, length: 0 };
+  const window = soundWindow(url);
+  const start = window && window.start < duration ? window.start : 0;
+  return { start, length: Math.min(window?.end ?? duration, duration) - start };
+}
+
 /** 0-1 progress through the part (or the whole song). */
 export function soundWindowProgress(url: string | null | undefined, currentTime: number, duration: number): number {
-  const window = soundWindow(url);
-  const start = window?.start ?? 0;
-  const end = window?.end ?? duration;
-  const length = end - start;
+  const { start, length } = soundPart(url, duration);
   return length > 0 ? Math.max(0, Math.min(1, (currentTime - start) / length)) : 0;
 }
 

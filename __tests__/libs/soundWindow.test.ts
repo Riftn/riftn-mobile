@@ -1,5 +1,5 @@
 import { buildSoundtrackTag, parseSoundtrack } from "../../libs/parseSoundtrack";
-import { playableSoundUrl, soundCredit, soundMix, soundWindow, soundWindowCorrection, soundWindowProgress, suggestedSoundStart, withSoundMix, withSoundWindow } from "../../libs/soundWindow";
+import { playableSoundUrl, soundCredit, soundMix, soundPart, soundWindow, soundWindowCorrection, soundWindowProgress, suggestedSoundStart, withSoundMix, withSoundWindow } from "../../libs/soundWindow";
 
 const AUDIUS = "https://api.audius.co/v1/tracks/ZlwB7/stream?app_name=Riftn";
 
@@ -16,10 +16,9 @@ describe("sound window", () => {
     expect(playableSoundUrl(parsed.url)).toBe(AUDIUS);
   });
 
-  it("lets a listener who scrubbed play the whole song", () => {
+  it("brings a player far past the part back to its start", () => {
     const url = withSoundWindow(AUDIUS, { start: 0, end: 30 }, null);
     expect(soundWindowCorrection(url, 600)).toBe(0);
-    expect(soundWindowCorrection(url, 600, true)).toBeNull();
   });
 
   it("keeps a player inside the part", () => {
@@ -30,6 +29,19 @@ describe("sound window", () => {
     expect(soundWindowCorrection(AUDIUS, 0)).toBeNull();
     expect(soundWindowProgress(url, 37.5, 200)).toBeCloseTo(0.5);
     expect(soundWindowProgress(AUDIUS, 50, 200)).toBeCloseTo(0.25);
+  });
+});
+
+describe("sound part", () => {
+  it("measures the part a post plays, and the whole song when there is none", () => {
+    expect(soundPart("https://x/a.wav#t=33&end=48", 108)).toEqual({ start: 33, length: 15 });
+    expect(soundPart("https://x/a.wav#t=33", 108)).toEqual({ start: 33, length: 75 });
+    expect(soundPart("https://x/a.wav", 108)).toEqual({ start: 0, length: 108 });
+  });
+  it("never runs past the end of the file, or before its length is known", () => {
+    expect(soundPart("https://x/a.wav#t=100&end=130", 108)).toEqual({ start: 100, length: 8 });
+    expect(soundPart("https://x/a.wav#t=200&end=230", 108)).toEqual({ start: 0, length: 108 });
+    expect(soundPart("https://x/a.wav#t=33&end=48", NaN)).toEqual({ start: 0, length: 0 });
   });
 });
 
