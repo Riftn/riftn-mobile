@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Animated, FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -11,9 +11,12 @@ import MeshThumbnailQueue from '../components/Assistant/MeshThumbnailQueue';
 import CreatorLibraryManager from '../components/Assistant/CreatorLibraryManager';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import ScreenHeader from '../components/ScreenHeader';
+import { KitButton, PageTabs } from '../components/page/PageKit';
+import { CharactersTab } from '../components/Creator/CharactersTab';
+import { characterCover, characterPrompt, type UserCharacter } from '../services/characters.service';
 import SubscriptionCreditsPill from '../components/SubscriptionCreditsPill';
 import { listCreatorAssets, type CreatorAsset } from '../services/creator.service';
 import { openInApp } from '../libs/links.utils';
@@ -24,11 +27,12 @@ import { useAppTheme } from '../context/ThemeContext';
 import { themeIconUrl } from '../theme/icons';
 import { DIGITAL_PURCHASES_ENABLED } from '../config/storefront';
 import { ScreenNames } from '../navigation/ScreenNames';
-import type { AppStackParamList } from '../navigation/types';
+import type { AppStackParamList, CreatorTab } from '../navigation/types';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
 
 const GAP = 10;
 const PAD = 16;
+const NO_ASSETS: CreatorAsset[] = [];
 
 /** The Start button's colours per theme, the same ones the web page uses. */
 const STAGE_ACCENT: Record<string, { colors: [string, string, ...string[]]; ink: string }> = {
@@ -49,13 +53,17 @@ const STAGE_ACCENT: Record<string, { colors: [string, string, ...string[]]; ink:
 };
 
 /**
- * Creator, laid out like the web page ("Token Stage"): a headline and one big
- * Start button, a tile per medium in the theme's own icon art, the in-app
- * tools, then the library. Each medium opens the native generation studio.
+ * Creator, laid out like the web page: Explore (start, mediums, looks), your
+ * characters, your generations, campaigns and the other tools, one tab each.
+ * Each medium opens the native generation studio.
  */
 export default function CreatorScreen() {
   const { t } = useTranslation();
   const nav = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
+  const route = useRoute<RouteProp<AppStackParamList, ScreenNames.Creator>>();
+  const [tab, setTab] = useState<CreatorTab>(route.params?.tab ?? 'explore');
+  useEffect(() => { if (route.params?.tab) setTab(route.params.tab); }, [route.params?.tab]);
+  const list = useRef<FlatList<CreatorAsset>>(null);
   const user = useUser();
   const appTheme = useAppTheme();
   const themeName: string = appTheme.theme ?? (appTheme.isMinimal ? 'minimal' : 'system');
@@ -93,12 +101,44 @@ export default function CreatorScreen() {
   const islandFade = useRef(new Animated.Value(0)).current;
   const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const next = e.nativeEvent.contentOffset.y > heroBottom.current - 24;
-    if (parkedRef.current === next) return;
+    if (tab !== 'explore' || parkedRef.current === next) return;
     parkedRef.current = next;
     setParked(next);
     Animated.timing(islandFade, { toValue: next ? 1 : 0, duration: 180, useNativeDriver: true }).start();
     if (!next) setMenuOpen(false);
+  }, [islandFade, tab]);
+  const openTab = useCallback((next: CreatorTab) => {
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+    // The floating Create bar belongs to Explore, where the Start button is.
+    parkedRef.current = false;
+    islandFade.setValue(0);
+    setParked(false);
+    setMenuOpen(false);
+    setTab(next);
   }, [islandFade]);
+  const tabs = useMemo(() => [
+    { id: 'explore' as const, label: t('creator.navExplore') },
+    { id: 'characters' as const, label: t('creator.toolCharacters') },
+    { id: 'library' as const, label: t('creator.yourGenerations') },
+    { id: 'campaigns' as const, label: t('creator.navMarketing') },
+    { id: 'tools' as const, label: t('creator.moreTools') },
+  ], [t]);
+  /** Opens a fresh studio draft with the character's picture and looks filled in. */
+  const applyCharacter = useCallback((character: UserCharacter) => {
+    const cover = characterCover(character);
+    const open = (kind: 'image' | 'video') => nav.navigate(ScreenNames.CreatorStudio, {
+      mode: kind, editorDraft: undefined, initialPrompt: undefined, workflow: undefined, clip: undefined, effect: undefined,
+      marketingHandoff: {
+        id: `character-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`, owner: wallet ?? null,
+        draft: { kind, prompt: characterPrompt(character), ...(cover ? { references: [{ url: cover, label: character.name }] } : {}) },
+      },
+    });
+    Alert.alert(character.name, undefined, [
+      { text: t('creator.navImage'), onPress: () => open('image') },
+      { text: t('creator.navVideo'), onPress: () => open('video') },
+      { text: t('common.cancel'), style: 'cancel' },
+    ], { cancelable: true });
+  }, [nav, t, wallet]);
   const menuRows = useMemo(() => [
     { key: 'image', label: t('creator.navImage'), open: () => openStudio('image') },
     { key: 'video', label: t('creator.navVideo'), open: () => openStudio('video') },
@@ -126,6 +166,7 @@ export default function CreatorScreen() {
     { key: 'editor', icon: 'tv', label: t('creator.editor'), note: t('creator.editorNote'), open: () => nav.navigate(ScreenNames.MediaEditor) },
     { key: 'flow', icon: 'command', label: t('creator.flow'), note: t('creator.flowNote'), open: () => nav.navigate(ScreenNames.CreatorFlow) },
     ...(DIGITAL_PURCHASES_ENABLED ? [{ key: 'builder', icon: 'stores', label: t('creator.toolBuilder'), note: t('creator.builderNote'), open: () => nav.navigate(ScreenNames.Builder) }] : []),
+    { key: 'learn', icon: 'features', label: t('creator.learn.title'), note: t('creator.learn.intro'), open: () => nav.navigate(ScreenNames.CreatorLearning) },
   ];
 
   const tile = (item: { key: string; icon: string; label: string; note: string; open: () => void }) => {
@@ -136,39 +177,60 @@ export default function CreatorScreen() {
         accessibilityRole="button"
         accessibilityLabel={item.label}
         onPress={item.open}
-        className="rounded-3xl border border-white/10 bg-theme-neutrals-800 p-4"
-        style={[glass && appTheme.skin?.card, { width: half, minHeight: 136, justifyContent: 'space-between' }]}
+        className="border border-white/10 bg-theme-neutrals-800 p-3.5"
+        style={[glass && appTheme.skin?.card, { width: half, minHeight: 128, borderRadius: 16, gap: 12, justifyContent: 'space-between' }]}
       >
         {iconUrl ? (
-          <SmartImage source={{ uri: iconUrl }} recyclingKey={iconUrl} style={{ width: 48, height: 48 }} contentFit="contain" />
-        ) : <View style={{ width: 48, height: 48 }} />}
+          <SmartImage source={{ uri: iconUrl }} recyclingKey={iconUrl} style={{ width: 40, height: 40 }} contentFit="contain" />
+        ) : <View style={{ width: 40, height: 40 }} />}
         <View>
-          <Text className="text-[17px] font-black text-theme-neutrals-100">{item.label}</Text>
-          <Text className="mt-1 text-[12.5px] text-theme-neutrals-400" numberOfLines={2}>{item.note}</Text>
+          <Text className="text-[15px] font-bold text-theme-neutrals-100">{item.label}</Text>
+          <Text className="mt-1 text-[13px] leading-[18px] text-theme-neutrals-400" numberOfLines={3}>{item.note}</Text>
         </View>
       </Pressable>
     );
   };
 
+  const heading = (text: string) => <Text accessibilityRole="header" className="px-4 pb-3 text-[18px] font-bold text-theme-neutrals-100">{text}</Text>;
+
+  if (tab === 'characters') return <CharactersTab onUse={applyCharacter} />;
+  if (tab === 'campaigns') return (
+    <MarketingWorkspace onPrepare={(draft) => nav.navigate(ScreenNames.CreatorStudio, {
+      mode: draft.kind === 'video' ? 'video' : 'image',
+      editorDraft: undefined, initialPrompt: undefined, workflow: undefined, clip: undefined, effect: undefined,
+      marketingHandoff: { id: `campaign-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`, owner: wallet ?? null, draft },
+    })} />
+  );
+  if (tab === 'tools') return (
+    <View className="flex-row flex-wrap px-4 pt-3" style={{ gap: GAP }}>{tools.map(tile)}</View>
+  );
+  if (tab === 'library') return (
+    <View className="pt-3">
+      {heading(t('creator.yourGenerations'))}
+      <Text className="-mt-2 px-4 pb-3 text-[13px] text-theme-neutrals-400">{t('creator.libraryHint')}</Text>
+      <KitButton style={{ marginHorizontal: PAD, marginBottom: 12 }} variant="quiet" label={t('creator.gallery.browse')} onPress={() => nav.navigate(ScreenNames.CreatorGallery)} />
+      <CreatorLibraryManager wallet={wallet} />
+      {query.isLoading && <PageContentSkeleton />}
+    </View>
+  );
   return (
     <View>
-<Pressable onPress={() => nav.navigate(ScreenNames.CreatorGallery)} accessibilityRole="button" className="mx-4 mt-4 rounded-xl border border-theme-neutrals-600 p-4"><Text className="text-theme-neutrals-100">{t('creator.gallery.browse', { defaultValue: 'Browse generations' })}</Text></Pressable>
-      <View className="items-center px-4 pb-6 pt-8" onLayout={(e) => { heroBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height; }}>
-        <Text className="text-center text-[32px] font-black leading-[34px] text-theme-neutrals-100">{t('creator.heroTitle')}</Text>
-        <Text className="mt-3 text-center text-[14px] text-theme-neutrals-400">{t('creator.heroSubtitle')}</Text>
-        <Pressable accessibilityRole="button" onPress={() => openStudio()} className="mt-6 w-full">
+      <View className="items-center px-4 pb-6 pt-6" onLayout={(e) => { heroBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height; }}>
+        <Text className="text-center text-[32px] font-extrabold leading-[36px] text-theme-neutrals-100">{t('creator.heroTitle')}</Text>
+        <Text className="mt-2 text-center text-[14px] text-theme-neutrals-400">{t('creator.heroSubtitle')}</Text>
+        <Pressable accessibilityRole="button" onPress={() => openStudio()} className="mt-5 w-full">
           <LinearGradient
             colors={stage.colors}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            style={[glass && appTheme.skin?.card, { borderRadius: 22, flexDirection: 'row', alignItems: 'center', padding: 8, gap: 12 }]}
+            style={[glass && appTheme.skin?.card, { borderRadius: 16, flexDirection: 'row', alignItems: 'center', padding: 8, gap: 12 }]}
           >
             <View className="h-12 w-12 items-center justify-center rounded-full" style={{ backgroundColor: 'rgba(0,0,0,0.85)' }}>
               <SmartImage source={require('../assets/web-icons/dehub-coin.png')} style={{ width: 30, height: 30 }} contentFit="contain" />
             </View>
             <View style={{ flex: 1 }}>
-              <Text className="text-[19px] font-black" style={{ color: accentInk }}>{t('creator.startCreating')}</Text>
-              <Text className="mt-0.5 text-[12.5px] font-semibold" style={{ color: accentInk, opacity: 0.75 }}>{t('creator.startCreatingSub')}</Text>
+              <Text className="text-[17px] font-bold" style={{ color: accentInk }}>{t('creator.startCreating')}</Text>
+              <Text className="mt-0.5 text-[13px] font-semibold" style={{ color: accentInk, opacity: 0.75 }}>{t('creator.startCreatingSub')}</Text>
             </View>
             <View className="h-11 w-11 items-center justify-center rounded-full" style={{ backgroundColor: 'rgba(0,0,0,0.14)' }}>
               <Ionicons name="arrow-forward" size={20} color={accentInk} />
@@ -177,29 +239,16 @@ export default function CreatorScreen() {
         </Pressable>
       </View>
 
-      <MotionLibraryShowcase onPick={(clip, workflow) => nav.navigate(ScreenNames.CreatorStudio, { mode: 'video', workflow, clip: clip.id })} onMaboroshi={clip => nav.navigate(ScreenNames.Maboroshi, { clip: clip.id })} />
-      <ViralTemplateShowcase onPick={effect => nav.navigate(ScreenNames.CreatorStudio, { mode: 'video', effect: effect.id })} />
-      <Text className="px-4 pb-3 text-[22px] font-black text-theme-neutrals-100">{t('creator.pickMedium')}</Text>
+      {heading(t('creator.pickMedium'))}
       <View className="flex-row flex-wrap px-4" style={{ gap: GAP }}>{mediums.map(tile)}</View>
-
-      <Text className="px-4 pb-3 pt-7 text-[22px] font-black text-theme-neutrals-100">{t('creator.moreTools')}</Text>
-      <View className="flex-row flex-wrap px-4" style={{ gap: GAP }}>{tools.map(tile)}</View>
-
-      <Pressable accessibilityRole="button" onPress={() => nav.navigate(ScreenNames.CreatorLearning)} className="mx-4 mt-5 self-start rounded-xl border border-theme-neutrals-500 px-4 py-3"><Text className="text-sm text-theme-neutrals-100">{t('creator.learn.title')}</Text></Pressable>
-      <MarketingWorkspace onPrepare={(draft) => nav.navigate(ScreenNames.CreatorStudio, {
-        mode: draft.kind === 'video' ? 'video' : 'image',
-        editorDraft: undefined, initialPrompt: undefined, workflow: undefined, clip: undefined, effect: undefined,
-        marketingHandoff: { id: `campaign-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`, owner: wallet ?? null, draft },
-      })} />
-
-      <Text className="px-4 pb-1 pt-7 text-[22px] font-black text-theme-neutrals-100">{t('creator.yourLibrary')}</Text>
-      <Text className="px-4 pb-3 text-theme-neutrals-400">{t('creator.libraryHint')}</Text>
-      <CreatorLibraryManager wallet={wallet} />
-      {query.isLoading && <PageContentSkeleton />}
+      <View className="pt-4">
+        <MotionLibraryShowcase variant="grid" limit={8} onPick={(clip, workflow) => nav.navigate(ScreenNames.CreatorStudio, { mode: 'video', workflow, clip: clip.id })} onMaboroshi={clip => nav.navigate(ScreenNames.Maboroshi, { clip: clip.id })} />
+      </View>
+      <ViralTemplateShowcase onPick={effect => nav.navigate(ScreenNames.CreatorStudio, { mode: 'video', effect: effect.id })} />
     </View>
   );
 
-  }, [t, themeName, half, nav, openStudio, accentInk, stage, query.isLoading, glass, appTheme.skin, wallet]);
+  }, [t, themeName, half, nav, openStudio, accentInk, stage, query.isLoading, glass, appTheme.skin, wallet, tab, applyCharacter]);
   const renderAsset = useCallback(({ item }: { item: CreatorAsset }) => <CreatorLibraryCard item={item} posterUrl={item.posterUrl ?? previews[item.id]} width={half} />, [half, previews]);
 
   return (
@@ -208,11 +257,14 @@ export default function CreatorScreen() {
       {/* Subscription tokens: the balance AI generation here is paid from. */}
       <ScreenHeader
         title={t('commandCentre.creator')}
+        tabs={<PageTabs value={tab} onChange={openTab} tabs={tabs} />}
         rightContent={DIGITAL_PURCHASES_ENABLED && wallet ? <SubscriptionCreditsPill /> : undefined}
       />
       <View style={{ flex: 1 }}>
       <FlatList
-        data={jobs}
+        ref={list}
+        data={tab === 'library' ? jobs : NO_ASSETS}
+        keyboardShouldPersistTaps="handled"
         onScroll={onScroll}
         scrollEventThrottle={32}
         keyExtractor={(item) => item.id}
@@ -220,10 +272,10 @@ export default function CreatorScreen() {
         ListHeaderComponent={header}
         refreshing={query.isRefetching}
         onRefresh={() => void query.refetch()}
-        onEndReached={() => { if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage(); }}
+        onEndReached={() => { if (tab === 'library' && query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage(); }}
         columnWrapperStyle={{ gap: GAP, paddingHorizontal: PAD }}
         contentContainerStyle={{ paddingBottom: 32, gap: GAP }}
-        ListEmptyComponent={<Text className="px-4 text-theme-neutrals-400">{!wallet ? t('creator.signInToSee') : query.error instanceof Error ? query.error.message : query.isLoading ? '' : t('creator.libraryEmpty')}</Text>}
+        ListEmptyComponent={tab !== 'library' ? null : <Text className="px-4 text-theme-neutrals-400">{!wallet ? t('creator.signInToSee') : query.error instanceof Error ? query.error.message : query.isLoading ? '' : t('creator.libraryEmpty')}</Text>}
         renderItem={renderAsset}
         initialNumToRender={6}
         maxToRenderPerBatch={6}
@@ -308,13 +360,13 @@ const CreatorLibraryCard = memo(function CreatorLibraryCard({ item, posterUrl, w
             accessibilityRole="button"
             accessibilityLabel={t('creator.openGeneration', { prompt: item.prompt || item.modelName })}
             onPress={showOptions}
-            className="overflow-hidden rounded-2xl border border-white/10 bg-theme-neutrals-800"
+            className="overflow-hidden rounded-xl border border-white/10 bg-theme-neutrals-800"
             style={[skin?.material === 'glass' && skin.card, { width: width }]}
           >
             <CreatorMediaPreview kind={item.kind} url={item.url} posterUrl={posterUrl} width={width} height={item.kind === 'audio' ? width * 0.6 : width} />
             <View className="p-3">
               <Text className="text-[13px] text-theme-neutrals-100" numberOfLines={2}>{item.prompt || item.modelName}</Text>
-              <Text className="mt-1 text-[11.5px] text-theme-neutrals-400">{item.kind} · {item.modelName}</Text>
+              <Text className="mt-1 text-[12px] text-theme-neutrals-400">{item.kind} · {item.modelName}</Text>
               {item.transcript && <Text selectable className="mt-2 text-[12px] text-theme-neutrals-100" numberOfLines={4}>{item.transcript}</Text>}
             </View>
           </Pressable>

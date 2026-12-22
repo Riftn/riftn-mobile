@@ -37,8 +37,10 @@ export type AuthStackScreenProps<T extends keyof AuthStackParamList> = Composite
   RootStackScreenProps<keyof RootStackParamList>
 >;
 
+export type CreatorTab = 'explore' | 'characters' | 'library' | 'campaigns' | 'tools';
+
 export type AppStackParamList = {
-  [ScreenNames.Creator]: undefined;
+  [ScreenNames.Creator]: { tab?: CreatorTab } | undefined;
   [ScreenNames.CreatorGallery]: { id?: string; commentId?: string; comment?: string } | undefined;
   [ScreenNames.Maboroshi]: { preset?: string; clip?: string } | undefined;
   [ScreenNames.CreatorRemake]: { preset?: string; clip?: string } | undefined;

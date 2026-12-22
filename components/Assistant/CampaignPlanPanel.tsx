@@ -7,6 +7,7 @@ import { MARKETING_FORMATS, type MarketingBrief } from '../../libs/marketingBrie
 import type { GenerationDraft } from '../../libs/editor/generationDraft';
 import { useUser } from '../../context/AuthContext';
 import { campaignReviewedBatch } from '../../libs/reviewedBatchDrafts';
+import { KitButton } from '../page/PageKit';
 import { ReviewedBatchButton } from '../CreatorFlow/ReviewedBatchButton';
 
 const labels: Record<CampaignVariantField, string> = { title: 'creator.campaignVariantTitle', hook: 'creator.campaignHook', language: 'creator.campaignLanguage', script: 'creator.campaignScript', headline: 'creator.marketing.fields.headline', cta: 'creator.marketing.fields.cta' };
@@ -16,7 +17,7 @@ export function CampaignPlanPanel({ brief, onPrepare }: { brief: MarketingBrief;
   const [saved, setSaved] = useSurfaceDraft<CampaignPlan>('creator.campaignPlan.v1', EMPTY_CAMPAIGN_PLAN, 'campaign');
   const plan = normalizeCampaignPlan(saved);
   const update = (id: string, patch: Partial<CampaignVariant>) => setSaved({ ...plan, variants: plan.variants.map(item => item.id === id ? { ...item, ...patch } : item) });
-  const button = (label: string, onPress: () => void, disabled = false) => <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} className="rounded-xl border border-theme-neutrals-500 px-3 py-3" style={{ opacity: disabled ? 0.4 : 1 }}><Text className="text-sm text-theme-neutrals-100">{label}</Text></Pressable>;
+  const button = (label: string, onPress: () => void, disabled = false) => <KitButton variant="quiet" disabled={disabled} onPress={onPress} label={label} />;
   const field = (label: string, value: string, limit: number, change: (value: string) => void, lines = 2) => <View className="mt-3"><Text className="mb-1 text-sm text-theme-neutrals-100">{label}</Text><TextInput accessibilityLabel={label} value={value} onChangeText={change} multiline maxLength={limit} numberOfLines={lines} textAlignVertical="top" className="min-h-[64px] rounded-xl border border-theme-neutrals-700 p-3 text-sm text-theme-neutrals-100" /></View>;
   return <View className="mt-6 border-t border-theme-neutrals-700 pt-5">
     <Text className="font-semibold text-theme-neutrals-100">{t('creator.campaignPlanTitle')}</Text>
@@ -27,7 +28,7 @@ export function CampaignPlanPanel({ brief, onPrepare }: { brief: MarketingBrief;
       {button(t('creator.campaignAdd'), () => setSaved({ ...plan, variants: [...plan.variants, { id: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`, format: 'square', title: '', hook: '', language: '', headline: '', cta: '', script: '' }] }), plan.variants.length >= CAMPAIGN_VARIANT_LIMIT)}
       {button(t('creator.campaignClear'), () => { setSaved(EMPTY_CAMPAIGN_PLAN); setSaved.clear(); })}
     </View>
-    {plan.variants.map((variant, index) => <View key={variant.id} className="mb-4 rounded-2xl border border-theme-neutrals-700 p-4">
+    {plan.variants.map((variant, index) => <View key={variant.id} className="mb-4 rounded-xl border border-theme-neutrals-700 p-4">
       <Text className="mb-3 font-semibold text-theme-neutrals-100">{index + 1}. {variant.title || t('creator.campaignVariantTitle')}</Text>
       <Text className="mb-2 text-sm text-theme-neutrals-100">{t('creator.campaignFormat')}</Text>
       <View className="flex-row flex-wrap gap-2">{MARKETING_FORMATS.map(format => <Pressable key={format.id} accessibilityRole="button" accessibilityState={{ selected: variant.format === format.id }} onPress={() => update(variant.id, { format: format.id })} className="rounded-xl border border-theme-neutrals-500 px-3 py-2" style={{ opacity: variant.format === format.id ? 1 : 0.5 }}><Text className="text-xs text-theme-neutrals-100">{t(`creator.marketing.formats.${format.id}`)} · {format.aspect}</Text></Pressable>)}</View>
