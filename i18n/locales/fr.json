@@ -20314,6 +20314,8 @@
     "title": "Clip",
     "titleLabel": "Titre du clip",
     "titlePlaceholder": "Donnez un titre à votre clip",
+    "trimEnd": "Fin du clip",
+    "trimStart": "Début du clip",
     "viewShort": "Voir le Short"
   },
   "liveHype": {

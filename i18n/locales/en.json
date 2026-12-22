@@ -20483,6 +20483,8 @@
     "title": "Clip",
     "titleLabel": "Clip title",
     "titlePlaceholder": "Give your clip a title",
+    "trimEnd": "Clip end",
+    "trimStart": "Clip start",
     "viewShort": "View Short"
   },
   "liveHype": {

@@ -113,7 +113,7 @@ import { LiveTimeshiftBar, LiveTimeshiftTag } from "../LiveViewer/LiveTimeshift"
 import { LivePausedMark, LiveSeekFlashMark, ReplayPausedMark } from "../LiveViewer/LiveTapFeedback";
 import { useLiveTapGestures } from "../../hooks/useLiveTapGestures";
 import { SEEK_JUMP_SECONDS } from "../../libs/video-hold-gestures";
-import { behindForRatio, behindFromOffset, snapFor, type LiveControl, type LiveTimeshift, type TimeshiftSnap } from "../../libs/liveTimeshift";
+import { BEHIND_LIVE_SEC, behindForRatio, behindFromOffset, snapFor, type LiveControl, type LiveTimeshift, type TimeshiftSnap } from "../../libs/liveTimeshift";
 import { extractReplayUrl, isPlayableReplayUrl } from "../../libs/live-replay";
 import { replayLabel, useLiveReplay } from "../../hooks/useLiveReplay";
 import PostOptionsMenu from "../common/PostOptionsMenu";
@@ -152,7 +152,7 @@ import RewardsSheet from "../LiveViewer/RewardsSheet";
 import GivePointsSheet, { type GiveTarget } from "../LiveViewer/GivePointsSheet";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getMyStreamPoints, getStreamRewards } from "../../services/live-rewards.service";
-import { captureLiveClip, type LiveClip } from "../../services/live-clips.service";
+import { captureLiveClip, type ClipMoment, type LiveClip } from "../../services/live-clips.service";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import EmojiSheet from "../Upload/EmojiSheet";
@@ -257,6 +257,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const streamIdRef = useRef<string | null>(null);
   const coStreamBrowserRef = useRef(false);
   const [coStreamBrowserOpen, setCoStreamBrowserOpen] = useState(false);
+  // The clip sheet is playing the clip: the stream behind goes quiet meanwhile.
+  const [clipPreviewing, setClipPreviewing] = useState(false);
   const setCoStreamBrowser = useCallback((open: boolean) => {
     coStreamBrowserRef.current = open;
     setCoStreamBrowserOpen(open);
@@ -1818,7 +1820,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // `hideTopControls` and no mute button in the header, a viewer who had
   // ever muted a feed card got a silent stream and nothing to press.
   const [isMuted, setIsMuted] = useState(() => restoredFromMini?.muted ?? embedded);
-  const playbackMuted = isMuted || coStreamBrowserOpen;
+  const playbackMuted = isMuted || coStreamBrowserOpen || clipPreviewing;
 
   // Muting the stream mutes the tip readings with it. They are spoken by the
   // phone's speech engine, so the player's own volume does not reach them; a
@@ -2088,8 +2090,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     if (Number.isFinite(durationMs) && durationMs > 0) setReplayDurationMs(durationMs);
   }, []);
   const handleProgress = useCallback((positionMs: number, durationMs: number) => {
-    if (!Number.isFinite(durationMs) || durationMs <= 0) return;
     replayPositionRef.current = positionMs;
+    if (!Number.isFinite(durationMs) || durationMs <= 0) return;
     setReplayDurationMs(durationMs);
     if (!scrubbingRef.current) progress.value = getProgressRatio(positionMs, durationMs);
   }, [progress]);
@@ -2454,17 +2456,35 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const [liveClip, setLiveClip] = useState<LiveClip | null>(null);
   const [clipStartError, setClipStartError] = useState<string | null>(null);
   const clipBusy = useRef(false);
+  const clipMoment = (): ClipMoment => {
+    if (isPlayingReplay) return { at: Math.round(replayPositionRef.current / 1000) };
+    const behind = timeshift.snapshot()?.behind ?? 0;
+    return behind > BEHIND_LIVE_SEC ? { behind: Math.round(behind) } : {};
+  };
+  const clipMomentRef = useRef(clipMoment);
+  clipMomentRef.current = clipMoment;
+  // A replay waits where the viewer left it while the clip plays in the sheet.
+  const replayPlayingRef = useRef(false);
+  replayPlayingRef.current = isPlayingReplay && replayPlaying;
+  useEffect(() => {
+    if (!clipPreviewing || !replayPlayingRef.current) return;
+    toggleReplayRef.current?.();
+    return () => { if (!replayPlayingRef.current) toggleReplayRef.current?.(); };
+  }, [clipPreviewing]);
   const startClip = useCallback(() => {
     const id = (streamEntity?.tokenId as any) || (tokenId as any);
     if (!id) return;
     requireAuth?.(async () => {
-      if (clipBusy.current) return;
+      if (clipBusy.current) {
+        setClipOpen(true);
+        return;
+      }
       clipBusy.current = true;
       setLiveClip(null);
       setClipStartError(null);
       setClipOpen(true);
       try {
-        setLiveClip(await captureLiveClip(id));
+        setLiveClip(await captureLiveClip(id, clipMomentRef.current()));
       } catch (e) {
         setClipStartError((e as Error)?.message || t("liveClips.failed", { defaultValue: "This clip could not be made." }));
       } finally {
@@ -3383,7 +3403,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           // the title is the post's name. Needs the post id, as the report does.
           hideEdit={!/^\d+$/.test(String(streamEntity?.tokenId || tokenId))}
           hideReportContent={isLiveEffective && !/^\d+$/.test(String(streamEntity?.tokenId || tokenId))}
-          onClip={isLiveEffective && !isEndedEffective ? startClip : undefined}
+          onClip={!external && isPlayable && ((isLiveEffective && !isEndedEffective) || isPlayingReplay) ? startClip : undefined}
           onFloat={canMinimise ? floatLive : undefined}
           clearScreen={{ cleared: chromeHidden, onToggle: () => setChromeHidden((hidden) => !hidden) }}
           chatPanel={availablePanelWidth ? { visible: panelOpen, onToggle: togglePanel } : undefined}
@@ -3441,6 +3461,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         clip={liveClip}
         error={clipStartError}
         onRetry={startClip}
+        onPreviewing={setClipPreviewing}
         wallet={(user?.walletAddress || user?.address || null) as string | null}
       />
 

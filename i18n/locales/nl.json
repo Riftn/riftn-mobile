@@ -20560,6 +20560,8 @@
     "title": "Clip",
     "titleLabel": "Cliptitel",
     "titlePlaceholder": "Geef je clip een titel",
+    "trimEnd": "Einde van clip",
+    "trimStart": "Begin van clip",
     "viewShort": "Short bekijken"
   },
   "liveHype": {

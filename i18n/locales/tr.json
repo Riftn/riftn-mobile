@@ -21174,6 +21174,8 @@
     "title": "Klip",
     "titleLabel": "Klip başlığı",
     "titlePlaceholder": "Klibine bir başlık ver",
+    "trimEnd": "Klip bitişi",
+    "trimStart": "Klip başlangıcı",
     "viewShort": "Short'u görüntüle"
   },
   "liveHype": {

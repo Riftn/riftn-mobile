@@ -20340,6 +20340,8 @@
     "title": "مقطع",
     "titleLabel": "عنوان المقطع",
     "titlePlaceholder": "أعطِ مقطعك عنوانًا",
+    "trimEnd": "نهاية المقطع",
+    "trimStart": "بداية المقطع",
     "viewShort": "عرض الـShort"
   },
   "liveHype": {

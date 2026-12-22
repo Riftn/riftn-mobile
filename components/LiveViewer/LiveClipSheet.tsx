@@ -11,11 +11,12 @@ import { mixWhileSilent } from "../../libs/videoAudioMixing";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import { MediaControlIcon } from "../common/MediaControlGlyph";
 import { copyToClipboard } from "../../libs/clipboard.utils";
 import { toastSuccess } from "../../libs/toast";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import {
-  CLIP_LENGTH_SLACK, CLIP_MAX_S, CLIP_MIN_S, CLIP_WAIT_MS, clampRange, liveClipLink, postLiveClip, renderLiveClip, waitForClip, type LiveClip,
+  CLIP_LENGTH_SLACK, CLIP_MAX_S, CLIP_MIN_S, CLIP_WAIT_MS, clampRange, liveClipLink, postLiveClip, renderLiveClip, resumeLiveClip, waitForClip, type LiveClip,
 } from "../../services/live-clips.service";
 
 interface Props {
@@ -27,6 +28,8 @@ interface Props {
   error?: string | null;
   /** Start the clip over: a fresh grab of the stream. */
   onRetry?: () => void;
+  /** The clip itself is playing in the sheet, so the stream behind should go quiet. */
+  onPreviewing?: (previewing: boolean) => void;
 }
 
 const fmt = (s: number) => {
@@ -42,6 +45,7 @@ const HANDLE = 22;
 function Preview({ uri, loopFrom, loopTo, tall }: { uri: string; loopFrom?: number; loopTo?: number; tall?: boolean }) {
   const range = useRef({ loopFrom, loopTo });
   range.current = { loopFrom, loopTo };
+  const [playing, setPlaying] = useState(true);
   const player = useVideoPlayer(uri, (p) => {
     mixWhileSilent(p);
     p.loop = loopFrom == null;
@@ -57,12 +61,25 @@ function Preview({ uri, loopFrom, loopTo, tall }: { uri: string; loopFrom?: numb
       if (from == null || to == null) return;
       if (currentTime < from - 0.3 || currentTime > to) player.currentTime = from;
     });
-    return () => { ready.remove(); time.remove(); };
+    // The pick usually runs to the last frame, where the video stops by itself.
+    const ended = player.addListener("playToEnd", () => {
+      const { loopFrom: from } = range.current;
+      if (from == null) return;
+      player.currentTime = from;
+      player.play();
+    });
+    const state = player.addListener("playingChange", ({ isPlaying }: { isPlaying: boolean }) => setPlaying(isPlaying));
+    return () => { ready.remove(); time.remove(); ended.remove(); state.remove(); };
   }, [player]);
-  // Dragging a handle shows the frame it is on.
+  // Dragging a handle shows where it is: the start, or the last two seconds.
+  const shown = useRef({ loopFrom, loopTo });
   useEffect(() => {
-    if (loopFrom != null) player.currentTime = loopFrom;
-  }, [loopFrom, player]);
+    const last = shown.current;
+    shown.current = { loopFrom, loopTo };
+    if (loopFrom == null || loopTo == null) return;
+    if (loopTo !== last.loopTo && loopFrom === last.loopFrom) player.currentTime = Math.max(loopFrom, loopTo - 2);
+    else player.currentTime = loopFrom;
+  }, [loopFrom, loopTo, player]);
   return (
     <Pressable onPress={() => (player.playing ? player.pause() : player.play())} className="dark-surface" style={{ borderRadius: 12, overflow: "hidden", backgroundColor: "#000" }}>
       <VideoView
@@ -71,11 +88,16 @@ function Preview({ uri, loopFrom, loopTo, tall }: { uri: string; loopFrom?: numb
         contentFit="contain"
         style={tall ? { width: "60%", aspectRatio: 9 / 16, alignSelf: "center" } : { width: "100%", aspectRatio: 16 / 9 }}
       />
+      {!playing && (
+        <View pointerEvents="none" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, alignItems: "center", justifyContent: "center" }}>
+          <MediaControlIcon name="Play" size={40} />
+        </View>
+      )}
     </Pressable>
   );
 }
 
-function TrimBar({ lo, hi, start, end, onChange }: { lo: number; hi: number; start: number; end: number; onChange: (s: number, e: number, moved: "start" | "end") => void }) {
+function TrimBar({ lo, hi, start, end, labels, onChange }: { lo: number; hi: number; start: number; end: number; labels: { start: string; end: string }; onChange: (s: number, e: number, moved: "start" | "end") => void }) {
   const [width, setWidth] = useState(0);
   const state = useRef({ lo, hi, start, end, width });
   state.current = { lo, hi, start, end, width };
@@ -103,7 +125,7 @@ function TrimBar({ lo, hi, start, end, onChange }: { lo: number; hi: number; sta
 
   return (
     <View onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)} style={{ height: 36, justifyContent: "center", marginHorizontal: HANDLE / 2 }}>
-      <View className="bg-theme-neutrals-800" style={{ height: 8, borderRadius: 4 }} />
+      <View className="bg-theme-neutrals-700" style={{ height: 8, borderRadius: 4 }} />
       {width > 0 && (
         <>
           <View pointerEvents="none" className="bg-theme-neutrals-100" style={{ position: "absolute", height: 8, borderRadius: 4, left: toX(start), width: Math.max(2, toX(end) - toX(start)) }} />
@@ -113,7 +135,7 @@ function TrimBar({ lo, hi, start, end, onChange }: { lo: number; hi: number; sta
               {...pan.panHandlers}
               hitSlop={12}
               accessibilityRole="adjustable"
-              accessibilityLabel={key}
+              accessibilityLabel={labels[key]}
               className="bg-theme-neutrals-900 border-theme-neutrals-100"
               style={{ position: "absolute", left: toX(at) - HANDLE / 2, width: HANDLE, height: HANDLE, borderRadius: HANDLE / 2, borderWidth: 3 }}
             />
@@ -124,7 +146,7 @@ function TrimBar({ lo, hi, start, end, onChange }: { lo: number; hi: number; sta
   );
 }
 
-export default function LiveClipSheet({ clip: initial, visible, onClose, wallet, error: startError, onRetry }: Props) {
+export default function LiveClipSheet({ clip: initial, visible, onClose, wallet, error: startError, onRetry, onPreviewing }: Props) {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const [clip, setClip] = useState<LiveClip | null>(initial);
@@ -166,6 +188,13 @@ export default function LiveClipSheet({ clip: initial, visible, onClose, wallet,
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, clipId, status, attempt]);
+
+  const previewing = visible && (status === "draft" || status === "ready");
+  useEffect(() => {
+    if (!previewing || !onPreviewing) return;
+    onPreviewing(true);
+    return () => onPreviewing(false);
+  }, [previewing, onPreviewing]);
 
   const windowRef = useRef<[number, number]>([0, 0]);
   if (clip) windowRef.current = [clip.windowStart, clip.windowEnd];
@@ -227,7 +256,15 @@ export default function LiveClipSheet({ clip: initial, visible, onClose, wallet,
 
   const retry = () => {
     setError(null);
-    if (clip?.status === "rendering" || (clip?.status === "capturing" && !onRetry)) setAttempt((n) => n + 1);
+    if (clip?.status === "rendering") {
+      // Starts the cut again if the server lost it; waits on if it is still going.
+      void resumeLiveClip(clip.id, start, end, title)
+        .then((next) => {
+          setClip(next);
+          setAttempt((n) => n + 1);
+        })
+        .catch((e: Error) => setError(e.message));
+    } else if (clip?.status === "capturing" && !onRetry) setAttempt((n) => n + 1);
     else onRetry?.();
   };
   const canRetry = !!onRetry || clip?.status === "rendering" || clip?.status === "capturing";
@@ -261,7 +298,8 @@ export default function LiveClipSheet({ clip: initial, visible, onClose, wallet,
       <View style={{ gap: 14 }}>
         <Preview uri={clip.sourceUrl} loopFrom={start} loopTo={end} />
         <View>
-          <TrimBar lo={clip.windowStart} hi={clip.windowEnd} start={start} end={end} onChange={onRange} />
+          <TrimBar lo={clip.windowStart} hi={clip.windowEnd} start={start} end={end} onChange={onRange}
+            labels={{ start: t("liveClips.trimStart", { defaultValue: "Clip start" }), end: t("liveClips.trimEnd", { defaultValue: "Clip end" }) }} />
           <View className="flex-row justify-between">
             <Text className="text-theme-neutrals-400 text-xs">{fmt(start)}</Text>
             <Text className="text-theme-neutrals-100 text-xs font-semibold">
@@ -276,7 +314,7 @@ export default function LiveClipSheet({ clip: initial, visible, onClose, wallet,
           placeholder={t("liveClips.titlePlaceholder", { defaultValue: "Give your clip a title" })}
           placeholderTextColor="#71717A"
           accessibilityLabel={t("liveClips.titleLabel", { defaultValue: "Clip title" })}
-          className="bg-theme-neutrals-800 text-theme-neutrals-100 rounded-xl px-4 py-3 text-[15px]"
+          className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-theme-neutrals-100 rounded-xl px-4 py-3 text-[15px]"
         />
         <View className="flex-row">
           {button(t("liveClips.make", { defaultValue: "Make clip" }), make, length < CLIP_MIN_S - CLIP_LENGTH_SLACK || length > CLIP_MAX_S + CLIP_LENGTH_SLACK)}
