@@ -26,13 +26,11 @@ import { parseTextToSegments } from "../Home/FeedCaption";
 import CashtagSheet from "../Home/CashtagSheet";
 import { openInApp } from "../../libs/links.utils";
 import { openCategoryFeed } from "../../libs/openCategoryFeed";
-import { hasValidTLD } from "../../libs/tlds";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { useNavigation } from "@react-navigation/native";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import PollCard from "../DM/PollCard";
-import { firstExternalUrl } from "../common/LinkPreviewCard";
-import { fetchLinkPreview, getLinkPreviewFavicon, peekLinkPreview, type LinkPreviewData } from "../../libs/link-preview";
+import { extractUrlsFromText, fetchLinkPreview, getLinkPreviewFavicon, peekLinkPreview, type LinkPreviewData } from "../../libs/link-preview";
 import { outsideImage } from "../../libs/outside-image";
 import { buildFeedImageUrls, getAvatarUrl, getImageUrl } from "../../libs/misc";
 import { formatRelativeTime } from "../../i18n/date-locale";
@@ -54,22 +52,19 @@ function readable(text: string): string {
 }
 
 /**
- * The poster's words with their links kept: markdown marks dropped and a bare
- * address written `<address>` so it prints as tappable text, with @names,
- * $tags and #tags left for the caption parser (FeedCaption).
+ * The poster's words with their links kept: markdown marks dropped, an address
+ * never printed (the caption parser shows it as its small link icon), and
+ * @names, $tags, #tags and `[words](https://…)` left for that parser.
  */
 function posterText(text: string): string {
   return text
     .replace(/!\[[^\]]*]\([^)]*\)/g, "")
-    .replace(/\[([^\]]+)]\(([^)\s]+)\)/g, "$1 <$2>")
+    .replace(/<([^\s<>]+\.[^\s<>]+)>/g, "$1")
     .replace(/^\s{0,3}(#{1,6}|>)\s+/gm, "")
     .replace(/(\*\*|__|`|~~)/g, "")
     .replace(/\r/g, "")
     .replace(/\n{3,}/g, "\n\n")
-    .trim()
-    .replace(/(^|[\s(])((?:https?:\/\/)?[\w-]+(?:\.[\w-]+)+(?:\/[^\s<>]*?)?)([.,:;?!)]*)(?=\s|$)/g, (all, lead: string, url: string, tail: string) =>
-      /^(https?:\/\/|www\.)/i.test(url) || hasValidTLD(url) ? `${lead}<${url}>${tail}` : all,
-    );
+    .trim();
 }
 
 /** Short posts read big, long ones settle to a reading size. */
@@ -84,14 +79,22 @@ function posterSize(length: number): { fontSize: number; lineHeight: number } {
 /** Words with one address taken out, for a slide that shows that link as a card. */
 function withoutLink(text: string, url: string): string {
   const bare = url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
-  return text.split(url).join("").split(bare).join("").replace(/<\s*>/g, "").replace(/[ \t]+\n/g, "\n").replace(/[ \t]{2,}/g, " ").trim();
+  return text
+    // `[words](address)` keeps its words.
+    .replace(/\[([^\]]+)]\(([^)\s]+)\)/g, (all, label: string, to: string) => (to === url ? label : all))
+    .split(url).join("").split(bare).join("").replace(/<\s*>/g, "").replace(/[ \t]+\n/g, "\n").replace(/[ \t]{2,}/g, " ").trim();
 }
 
 function hostOf(url: string): string {
   try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; }
 }
 
-/** The link's preview, from this session's cache at once, else fetched. */
+/** The first link in the words whose card the poster did not close, our own links included. */
+function firstLink(text?: string | null, hidden?: string[] | null): string | null {
+  return extractUrlsFromText(text || "").find((url) => !hidden?.includes(url)) ?? null;
+}
+
+/** The link's preview, from this session's cache at once, else its site until it is read. */
 function useSlidePreview(url: string | null): LinkPreviewData | null {
   const [preview, setPreview] = useState<LinkPreviewData | null>(() => (url ? peekLinkPreview(url) : null));
   useEffect(() => {
@@ -102,31 +105,41 @@ function useSlidePreview(url: string | null): LinkPreviewData | null {
     if (!known) void fetchLinkPreview(url).then((data) => { if (!cancelled) setPreview(data); });
     return () => { cancelled = true; };
   }, [url]);
-  return preview && !preview.prediction && (preview.title || preview.image) ? preview : null;
+  if (!url) return null;
+  return preview ?? { url, title: "", description: "", image: null, siteName: hostOf(url) };
 }
 
-/** Preview card: the page picture, its site and title, then Open link. */
+/** The page's share picture, or its site icon and name on a plain tile when it has none. Fills its box. */
+function LinkPicture({ url, image }: { url: string; image?: string | null }) {
+  const src = image ? outsideImage(image) : undefined;
+  const favicon = getLinkPreviewFavicon(url);
+  const [broken, setBroken] = useState<string>();
+  const [noIcon, setNoIcon] = useState(false);
+  if (src && broken !== src) return <Image source={{ uri: src }} style={StyleSheet.absoluteFill} contentFit="cover" onError={() => setBroken(src)} />;
+  return (
+    <View style={[StyleSheet.absoluteFill, styles.center, { gap: 8, backgroundColor: "rgba(255,255,255,0.06)" }]}>
+      {favicon && !noIcon ? <Image source={{ uri: favicon }} style={{ width: 40, height: 40, borderRadius: 10 }} onError={() => setNoIcon(true)} /> : null}
+      <Text numberOfLines={1} style={[styles.linkTitle, { paddingHorizontal: 12 }]}>{hostOf(url)}</Text>
+    </View>
+  );
+}
+
+/** Preview card: the page picture, its site, title and opening words, then Open link. */
 function SlideLinkCard({ url, preview, pictureHeight }: { url: string; preview: LinkPreviewData; pictureHeight: number }) {
   const { t } = useTranslation();
-  const image = preview.image ? outsideImage(preview.image) : undefined;
-  const favicon = getLinkPreviewFavicon(url);
-  const [broken, setBroken] = useState(false);
+  const site = preview.siteName || hostOf(url);
+  const title = preview.title.trim();
   return (
-    <View style={{ gap: 16, flexShrink: 1 }}>
+    <View style={{ gap: 12, flexShrink: 1 }}>
       <Pressable onPress={() => openInApp(url)} style={({ pressed }) => [styles.linkCard, pressed && { opacity: 0.85 }]} accessibilityRole="link">
         {/* The picture gives way first, so the words never run up under the tabs. */}
-        {image && !broken && pictureHeight > 0 ? (
-          <View style={{ height: pictureHeight, flexShrink: 1, minHeight: 0 }}>
-            <Image source={{ uri: image }} style={StyleSheet.absoluteFill} contentFit="cover" onError={() => setBroken(true)} />
-          </View>
-        ) : null}
-        <View style={{ paddingHorizontal: 14, paddingTop: 12, paddingBottom: 14 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            {favicon ? <Image source={{ uri: favicon }} style={{ width: 14, height: 14, borderRadius: 3 }} /> : null}
-            <Text style={styles.mutedSmall}>{preview.siteName || hostOf(url)}</Text>
-          </View>
-          {!!preview.title && <Text numberOfLines={2} style={styles.linkTitle}>{preview.title}</Text>}
-          {!!preview.description && <Text numberOfLines={2} style={[styles.mutedSmall, { marginTop: 4 }]}>{preview.description}</Text>}
+        <View style={{ height: pictureHeight, flexShrink: 1, minHeight: 0, overflow: "hidden" }}>
+          <LinkPicture url={url} image={preview.image} />
+        </View>
+        <View style={{ paddingHorizontal: 12, paddingVertical: 8 }}>
+          <Text numberOfLines={1} style={styles.linkSmall}>{site}</Text>
+          {!!title && title !== site && <Text numberOfLines={1} style={styles.linkTitle}>{title}</Text>}
+          {!!preview.description && <Text numberOfLines={1} style={styles.linkSmall}>{preview.description}</Text>}
         </View>
       </Pressable>
       <ChromePill full label={t("shorts.openLink", { defaultValue: "Open link" })} onPress={() => openInApp(url)} />
@@ -158,8 +171,12 @@ function QuoteChain({ still, quoted, words, short }: { still: ReelStill; quoted:
   const name = user.displayName || user.username || quoted.minterDisplayName || quoted.minterUsername || "";
   const handle = user.username || quoted.minterUsername || "";
   const avatar = getAvatarUrl(user.avatarImageUrl || quoted.minterAvatarUrl || "");
-  const text = readable(String(quoted.description || "").replace(/\[soundtrack:[^\]]*\]/g, "") || quoted.name || quoted.title || "");
+  const said = String(quoted.description || "").replace(/\[soundtrack:[^\]]*\]/g, "") || quoted.name || quoted.title || "";
   const picture = quotedPicture(quoted);
+  // An address is never printed: the page's picture stands in for it.
+  const linkUrl = picture ? null : firstLink(said, quoted.hiddenLinkPreviews);
+  const linkPreview = useSlidePreview(linkUrl);
+  const text = readable(said.replace(/\[([^\]]+)]\(https?:[^)]*\)/g, "$1").replace(/<?https?:\/\/[^\s>]+>?/g, ""));
   const when = quoted.createdAt || quoted.created_at;
   const id = quoted.tokenId ?? quoted.id;
   const authorAvatar = still.authorAvatar ? getAvatarUrl(still.authorAvatar) : "";
@@ -176,6 +193,12 @@ function QuoteChain({ still, quoted, words, short }: { still: ReelStill; quoted:
             {handle ? `  @${handle}` : ""}{when ? ` · ${formatRelativeTime(when, i18n.language, "narrow")}` : ""}
           </Text>
           {!!text && <Text numberOfLines={4} style={styles.chainText}>{text}</Text>}
+          {linkUrl && linkPreview ? (
+            <View style={[styles.linkCard, { marginTop: 10, borderRadius: 10 }]}>
+              {!short && <View style={{ aspectRatio: 2 }}><LinkPicture url={linkUrl} image={linkPreview.image} /></View>}
+              <Text numberOfLines={1} style={[styles.linkTitle, { paddingHorizontal: 12, paddingVertical: 8 }]}>{linkPreview.title || linkPreview.siteName}</Text>
+            </View>
+          ) : null}
           {picture && !short ? <Image source={{ uri: picture }} style={styles.chainPicture} contentFit="cover" /> : null}
         </View>
       </Pressable>
@@ -220,7 +243,7 @@ function TextPoster({ still, width, height, top = TOP, foot = FOOT, sideRail, is
   const { showUserProfile } = useUserProfileSheet();
   const [cashtag, setCashtag] = useState<string | null>(null);
   const quoted = still.quoted;
-  const linkUrl = quoted ? null : firstExternalUrl(still.text, still.hiddenLinks);
+  const linkUrl = quoted ? null : firstLink(still.text, still.hiddenLinks);
   const linkPreview = useSlidePreview(linkUrl);
   const [hasPoll, setHasPoll] = useState(false);
   const onPollState = useCallback((has: boolean) => setHasPoll(has), []);
@@ -237,9 +260,9 @@ function TextPoster({ still, width, height, top = TOP, foot = FOOT, sideRail, is
   // The words get the middle of the screen; the chrome owns the edges.
   // 80 is the quote mark above them and the "more" under them.
   const maxTextHeight = Math.max(160, Math.min(height - 330, height - top - foot - 80));
-  // A small phone has no room for a card's picture as well as its words.
+  // A small phone gives long words fewer lines, and a quote no picture.
   const short = height - top - foot < 440;
-  const pictureHeight = short ? 0 : (width - EDGE * 2 - (sideRail ? 56 : 0)) / 1.91;
+  const pictureHeight = (width - EDGE * 2 - (sideRail ? 56 : 0)) / 1.91;
   const [overflows, setOverflows] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const onTextLayout = (e: LayoutChangeEvent) => {
@@ -347,9 +370,9 @@ function ArticleSlide({ still, width, top = TOP, sideRail, onOpenPost }: Props) 
   const text = useMemo(() => readable(still.text || ""), [still.text]);
   return (
     <View style={[StyleSheet.absoluteFill, styles.article, { paddingTop: top }, sideRail && { paddingRight: EDGE + 56 }]}>
-      {still.cover ? <Image source={{ uri: still.cover }} style={{ width: width - EDGE * 2 - (sideRail ? 56 : 0), aspectRatio: 16 / 9, borderRadius: 16, marginBottom: 20 }} contentFit="cover" /> : null}
+      {still.cover ? <Image source={{ uri: still.cover }} style={{ height: ((width - EDGE * 2 - (sideRail ? 56 : 0)) * 9) / 16, flexShrink: 1, minHeight: 0, borderRadius: 16, marginBottom: 20 }} contentFit="cover" /> : null}
       <Text style={styles.kicker}>{t("profile.articleShort", "Article")}</Text>
-      <Text style={styles.articleTitle}>{title}</Text>
+      <Text numberOfLines={3} style={styles.articleTitle}>{title}</Text>
       <Text numberOfLines={4} style={styles.articleText}>{text}</Text>
       <View style={{ marginTop: 20, alignSelf: "flex-start" }}>
         <ChromePill label={t("reel.readArticle", "Read article")} onPress={onOpenPost} />
@@ -395,7 +418,7 @@ const styles = StyleSheet.create({
   more: { alignSelf: "flex-start", marginTop: 4 },
   moreText: { fontSize: 12, opacity: 0.6, ...TEXT_SHADOW },
   chromePill: { height: CHROME_SIZE, borderRadius: CHROME_RADIUS, paddingHorizontal: 16, alignItems: "center", justifyContent: "center", alignSelf: "flex-start", overflow: "hidden" },
-  chromePillFull: { alignSelf: "stretch", height: 52, borderRadius: 10 },
+  chromePillFull: { alignSelf: "stretch", height: 44, borderRadius: 10 },
   chromePillText: { color: "#fff", fontSize: 14, fontWeight: "600" },
   article: { backgroundColor: "#0a0a0d", justifyContent: "center", paddingHorizontal: EDGE, paddingTop: TOP, paddingBottom: FOOT },
   kicker: { color: "rgba(255,255,255,0.55)", fontSize: 12, fontWeight: "600", letterSpacing: 1.6, textTransform: "uppercase", marginBottom: 8 },
@@ -404,9 +427,9 @@ const styles = StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center" },
   cardWords: { color: "#fff", fontSize: 24, lineHeight: 31, fontWeight: "700", letterSpacing: -0.2 },
   pollIntro: { color: "rgba(255,255,255,0.7)", fontSize: 15, lineHeight: 21, marginBottom: 20 },
-  mutedSmall: { color: "rgba(255,255,255,0.65)", fontSize: 13 },
   linkCard: { flexShrink: 1, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.16)", overflow: "hidden" },
-  linkTitle: { color: "#fff", fontSize: 17, lineHeight: 22, fontWeight: "700", marginTop: 6 },
+  linkTitle: { color: "#fff", fontSize: 14, lineHeight: 19, fontWeight: "600" },
+  linkSmall: { color: "rgba(255,255,255,0.65)", fontSize: 12, lineHeight: 17 },
   chainAvatar: { width: 36, height: 36, borderRadius: 8 },
   chainLine: { flex: 1, width: 2, borderRadius: 1, marginTop: 6, backgroundColor: "rgba(255,255,255,0.25)" },
   chainMeta: { color: "rgba(255,255,255,0.65)", fontSize: 13 },
