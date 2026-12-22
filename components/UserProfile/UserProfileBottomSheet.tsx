@@ -1,6 +1,6 @@
 import { usePerfProbe } from "../../libs/perfTrace";
 import React, { memo, useCallback, useDeferredValue, useEffect, useRef, useState, type ComponentType } from 'react';
-import ProfileSurface, { PROFILE_OPEN_MS } from './ProfileSurface';
+import ProfileSurface, { PROFILE_OPEN_MS, PROFILE_WIPE_BACK_MS } from './ProfileSurface';
 import { Platform, StyleSheet, View } from 'react-native';
 import { FeedPlaybackActiveContext, ProfileSongVisibleContext } from '../../libs/visualActivity';
 import RouteLoadingShell from '../../navigation/RouteLoadingShell';
@@ -61,12 +61,12 @@ export default function UserProfileBottomSheet(props: UserProfileBottomSheetProp
     if (!visible || embedded) return;
     // Covers an interrupted/missing native event and replacing an already-open
     // profile. Closing before this fires cancels the deferred mount.
-    timer.current = setTimeout(complete, PROFILE_OPEN_MS + 100);
+    timer.current = setTimeout(complete, wipe ? PROFILE_WIPE_BACK_MS + 200 : PROFILE_OPEN_MS + 100);
     return () => {
       if (timer.current) clearTimeout(timer.current);
       timer.current = null;
     };
-  }, [visible, embedded, usernameOrAddress, complete]);
+  }, [visible, embedded, wipe, usernameOrAddress, complete]);
 
   const ready = !!usernameOrAddress && (embedded || readyIdentifier === usernameOrAddress);
   // The page follows `visible` one render later. Closing re-rendered the whole

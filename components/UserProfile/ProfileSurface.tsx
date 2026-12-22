@@ -10,13 +10,8 @@ export const PROFILE_OPEN_MS = 220;
 export const PROFILE_CLOSE_MS = 120;
 /** Uncovering a viewer that is already in place under the profile. */
 export const PROFILE_WIPE_AWAY_MS = 240;
-/**
- * Covering a viewer that slides off underneath. That slide is Android's own
- * 400ms with a slow start; this one starts fast and is always ahead of it, so
- * the page under both never shows.
- */
-export const PROFILE_WIPE_BACK_MS = 300;
-const WIPE_HEAD_START = 0.08;
+/** Covering it again. The viewer only goes once this is done (libs/profileCover). */
+export const PROFILE_WIPE_BACK_MS = 260;
 
 /**
  * Opening grows a little into place and is fully solid well before it stops.
@@ -40,8 +35,8 @@ export default function ProfileSurface({ visible, held, wipe, keepMounted, onClo
   held?: boolean;
   /**
    * Android: a full-screen viewer comes or goes under it. The profile is
-   * uncovered from the bottom up, and covers again from the top down as the
-   * viewer slides away. Fading showed both pages through each other.
+   * uncovered from the bottom up, and covers it again from the top down
+   * before the viewer goes. Fading showed both pages through each other.
    */
   wipe?: boolean;
   /** Android: stay built while hidden, so the same profile can come straight back. */
@@ -206,14 +201,14 @@ function AndroidProfileSurface({ visible, held = false, wipe = false, keepMounte
   const frame = useAnimatedStyle(() => ({ transform: [{ translateY: (shown.value - 1) * travel }] }), [travel]);
   const still = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - shown.value) * travel }] }), [travel]);
 
-  // Before paint: the return belongs in the same frame as the viewer's exit.
+  // Before paint, so the first frame of a return is not the whole profile.
   useLayoutEffect(() => {
     if (visible) {
       setMounted(true);
       if (wipeRef.current) {
         progress.value = 1;
         grow.value = 1;
-        shown.value = WIPE_HEAD_START;
+        shown.value = 0;
         shown.value = withTiming(1, { duration: PROFILE_WIPE_BACK_MS, easing: Easing.out(Easing.quad) }, (finished) => {
           if (finished && onOpenComplete) runOnJS(onOpenComplete)();
         });

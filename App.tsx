@@ -13,7 +13,7 @@ import {
   StackActions,
   createNavigationContainerRef,
 } from "@react-navigation/native";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { initialSafeAreaMetrics } from "./libs/initialSafeAreaMetrics";
 import KeyboardPanView from "./components/common/KeyboardPanView";
 import QuickActionsHost from "./components/common/QuickActionsHost";
@@ -572,30 +572,36 @@ const REVEAL_FAILSAFE_MS = 5000 + FIRST_SCREEN_MAX_WAIT_MS;
 const REVEAL_SETTLE_MS = 120;
 // Long enough that a slow network boot is not reported as a stall.
 const BOOT_STALL_MS = 15000;
-// Shared arrays, so the safe-area view is not handed a new `edges` prop on
-// every render of the gate.
-type SafeEdges = React.ComponentProps<typeof SafeAreaView>["edges"];
-const SAFE_EDGES_ALL: SafeEdges = ["top", "left", "right", "bottom"];
-const SAFE_EDGES_MEDIA: SafeEdges = ["left", "right", "bottom"];
-// Home on Android: the page runs under the system buttons (libs/bottomEdgeFree).
-const SAFE_EDGES_OPEN_BOTTOM: SafeEdges = ["top", "left", "right"];
-const SAFE_EDGES_MEDIA_OPEN_BOTTOM: SafeEdges = ["left", "right"];
+// Shared, so the view is not handed a new `edges` prop on every render.
+const MEDIA_EDGES: React.ComponentProps<typeof SafeAreaView>["edges"] = ["left", "right", "bottom"];
 
 /**
  * The window's safe-area frame. It reads the full-bleed flag itself, so opening
  * or closing a Short, live room or image feed re-renders this frame only,
  * not the gate and every navigator under it.
+ *
+ * On Android, plain padding: there SafeAreaView applies a change of edges a
+ * few frames late, while everything that makes up for it (the pages'
+ * own padding, the bottom bar, an open profile) moves at once.
  */
 function MediaSafeArea({ children }: { children: React.ReactNode }) {
   const edgeToEdgeMedia = useEdgeToEdgeMedia();
   const bottomFree = useBottomEdgeFree();
-  const edges = edgeToEdgeMedia
-    ? (bottomFree ? SAFE_EDGES_MEDIA_OPEN_BOTTOM : SAFE_EDGES_MEDIA)
-    : (bottomFree ? SAFE_EDGES_OPEN_BOTTOM : SAFE_EDGES_ALL);
+  const insets = useSafeAreaInsets();
+  if (Platform.OS !== "android") {
+    return <SafeAreaView className="flex-1" edges={edgeToEdgeMedia ? MEDIA_EDGES : undefined}>{children}</SafeAreaView>;
+  }
   return (
-    <SafeAreaView className="flex-1" edges={edges}>
+    <View style={{
+      flex: 1,
+      paddingTop: edgeToEdgeMedia ? 0 : insets.top,
+      paddingLeft: insets.left,
+      paddingRight: insets.right,
+      // Home on Android: the page runs under the system buttons (libs/bottomEdgeFree).
+      paddingBottom: bottomFree ? 0 : insets.bottom,
+    }}>
       {children}
-    </SafeAreaView>
+    </View>
   );
 }
 
