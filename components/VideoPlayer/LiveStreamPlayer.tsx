@@ -74,7 +74,7 @@ import { liveStreamRows, liveStreamsQuery } from "../../hooks/useLiveStreams";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../../libs/blocked-authors";
 import { isLiveCapture, liveFrameSize } from "../../libs/live-frame-size";
 import { knownVideoAspect, rememberVideoAspect } from "../../hooks/useMediaAspect";
-import { liveSwipeDirection, swipeRooms } from "../../libs/live-swipe-rooms";
+import { liveSwipeDirection, liveSwipeNeighbour, swipeRooms } from "../../libs/live-swipe-rooms";
 import { prefetchLiveStream } from "../../libs/live-stream-prefetch";
 import { Image as ExpoImage } from "expo-image";
 import { useStreamDetails } from "../../hooks/useStreamDetails";
@@ -2138,8 +2138,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     if (Keyboard.isVisible()) Keyboard.dismiss();
     else setChromeHidden(true);
   }, []);
-  // A replay has no rooms to browse: a swipe down on the picture closes it,
-  // the way a photo or a Short closes.
+  // With nothing else to browse, a swipe down on a replay closes it, the way
+  // a photo or a Short closes.
   const closeReplay = useCallback(() => {
     if (!navigation.isFocused()) return;
     if (navigation.canGoBack()) navigation.goBack();
@@ -2200,8 +2200,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         }),
     [hideStart, onSwipeDown],
   );
-  const browseLive = !embedded && isSignedIn && ownerStatus === "viewer" &&
-    isLiveEffective && !isEndedEffective && isPlayable;
+  // Lives and replays, signed in or not. Only your own broadcast on air stays put.
+  const browseLive = !embedded && !!streamId && (isLiveEffective ? ownerStatus !== "owner" : isEndedEffective || isPlayingReplay);
   const { data: broadcasts } = useQuery({
     ...liveStreamsQuery,
     enabled: browseLive,
@@ -2225,7 +2225,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const panelWidth = liveRoom && !panelOpen ? 0 : availablePanelWidth;
   const coverPortrait = !availablePanelWidth && !landscape && isLiveEffective && !isEndedEffective &&
     roomSize.width > 0 && roomSize.height > roomSize.width;
-  const canSwitch = browseLive && !landscape && rooms.length > 1 && roomIndex >= 0;
+  const canSwitch = browseLive && !landscape && rooms.some((room) => room.streamId !== streamId);
   useEffect(() => {
     // The native modal's own downward drag otherwise competes with Previous.
     if (!embedded) navigation.setOptions({ gestureEnabled: !canSwitch });
@@ -2242,18 +2242,18 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     }
   }, [canSwitch, roomIndex, rooms, streamId]);
   const switching = useRef(false);
-  // No live above or below: the picture gives a short bounce instead of wrapping round.
+  // Nothing above or below: the picture gives a short bounce instead of wrapping round.
   const edgeBounce = useSharedValue(0);
   const edgeBounceStyle = useAnimatedStyle(() => ({ transform: [{ translateY: edgeBounce.value }] }));
   const switchRoom = useCallback((direction: 1 | -1) => {
     if (!canSwitch || switching.current || !navigation.isFocused() || Keyboard.isVisible()) return;
-    const index = roomIndex + direction;
-    // Pulling down on the first live (nothing above it) closes the viewer.
-    if (index < 0 && direction === -1) {
+    const index = liveSwipeNeighbour(rooms.length, roomIndex, direction);
+    // Pulling down on the first one (nothing above it) closes the viewer.
+    if (index === null && direction === -1) {
       closeReplay();
       return;
     }
-    if (index < 0 || index >= rooms.length) {
+    if (index === null) {
       edgeBounce.value = withSequence(
         withTiming(direction * -28, { duration: 120 }),
         withSpring(0, { damping: 14, stiffness: 220 }),
@@ -2953,7 +2953,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const conversation = (
     <>
       {/* On a phone the lane beside the list stays free for picture gestures. */}
-      <Animated.View style={[holdLiftStyle, panelWidth ? { flex: 1, minHeight: 0 } : { flexShrink: 1, minHeight: 0, marginRight: liveRoom ? EDGE + 64 : 0 }]} pointerEvents="box-none">
+      <Animated.View style={[holdLiftStyle, panelWidth ? { flex: 1, minHeight: 0 } : { flexShrink: 1, minHeight: 0, marginRight: liveRoom || canSwitch ? EDGE + 64 : 0 }]} pointerEvents="box-none">
         <LiveViewerChat fillPanel={!!panelWidth} overlayHeight={chatHeight} activities={chatActivities} onHold={openLineMenu} onReply={canReply && !editingLine ? replyToLine : undefined} holding={liftingChat} myAddress={me} onShowReactors={setReactorsFor} highlightId={linkLitId} />
       </Animated.View>
       <SettingsOptionModal
