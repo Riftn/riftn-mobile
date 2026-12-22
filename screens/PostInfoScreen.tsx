@@ -594,7 +594,6 @@ export default function PostInfoScreen() {
             title={t("postInfo.fractionOwnership")}
             right={
               <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                <Text style={styles.faint}>{t("postInfo.total", { count: editionSupply })}</Text>
                 <Pressable onPress={() => setHistoryOpen(true)} accessibilityRole="button" testID="fraction-history-button" style={styles.smallButton}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                     <Icon name="Network" size={13} color="#fff" />
@@ -678,8 +677,8 @@ export default function PostInfoScreen() {
                 <Text style={styles.value}>
                   {holders.length > 0 ? (
                     <>
-                      {coverage < 100 && "≥ "}{t("postInfo.owner", { count: holders.length })}
-                      {coverage < 100 && ` · ${coverage}%`}
+                      {/* The count is only shown when every fraction is accounted for. */}
+                      {coverage < 100 ? `${coverage}%` : t("postInfo.owner", { count: holders.length })}
                     </>
                   ) : t("postInfo.unavailable")}
                 </Text>

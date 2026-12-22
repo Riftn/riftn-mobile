@@ -183,11 +183,11 @@ export function FractionEarnings({ me, onOpenPost }: { me: string; onOpenPost: (
 
   return (
     <View style={styles.wrap} testID="fraction-earnings">
-      <Text style={styles.hint}>
-        {since
-          ? t("fractions.earnKeptSince", { date: new Date(since).toLocaleDateString(appLocale() || "en", { day: "numeric", month: "long", year: "numeric" }), defaultValue: "Kept since {{date}}" })
-          : t("fractions.earnKept", { defaultValue: "Kept so far" })}
-      </Text>
+      {since ? (
+        <Text style={styles.hint}>
+          {t("fractions.earnSince", { date: new Date(since).toLocaleDateString(appLocale() || "en", { day: "numeric", month: "long", year: "numeric" }), defaultValue: "Since {{date}}" })}
+        </Text>
+      ) : null}
       <View style={styles.kept}>
         <Tokens big value={kept < 0 ? `−${money(-kept)}` : money(kept)} />
       </View>

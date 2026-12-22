@@ -106,7 +106,7 @@ describe('post page on phones', () => {
 
   it('drops the floating margin when the iOS keyboard lifts the post composer', () => {
     const dock = detail.split('testID={stage ? "post-stage-composer" : undefined}')[1];
-    expect(dock).toContain('marginBottom: Platform.OS === "ios" && inputLift > 0 ? inputLift : inputLift + 8');
+    expect(dock).toContain('marginBottom: Platform.OS === "ios" && inputLift > 0 ? inputLift : inputLift + (restingGap > 0 ? 0 : 8)');
   });
 
   it('swaps the boxed tab strip for a comments header and pins a mini player instead', () => {

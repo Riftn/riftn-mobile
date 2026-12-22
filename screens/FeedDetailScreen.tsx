@@ -381,6 +381,9 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   // clear of it. Padding the page instead cut the list off in a hard line just
   // below the box.
   const homeIndicator = ownSafeArea ? safeInsets.bottom : 0;
+  // At rest the box sits just over the home indicator's own line rather than
+  // over the whole safe area, which left a wide empty band under it.
+  const restingGap = homeIndicator > 0 ? Math.max(homeIndicator - 14, 8) : 0;
 
   const user = useUser();
   const viewerWallet = (user?.address || user?.walletAddress || "").toLowerCase();
@@ -2180,9 +2183,19 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
           collapsable={false}
           // Inside Home the composer sits above the tab bar, until the keyboard
           // (which covers the bar) lifts it.
-          style={{ position: "absolute", left: 0, right: 0, bottom: (inputLift > 0 ? 0 : bottomInset) + homeIndicator, transform: [{ translateY: composerSlide }] }}
+          style={{ position: "absolute", left: 0, right: 0, bottom: inputLift > 0 ? homeIndicator : bottomInset + restingGap, transform: [{ translateY: composerSlide }] }}
           onLayout={(e) => setComposerHeight(e.nativeEvent.layout.height)}
         >
+        {/* The band under the box is page colour, so no post shows there. It
+            starts behind the box to fill in under the rounded corners. */}
+        {stage && restingGap > 0 && inputLift === 0 && (
+          <View
+            pointerEvents="none"
+            className="bg-theme-neutrals-900"
+            testID="post-composer-floor"
+            style={{ position: "absolute", left: 0, right: 0, top: Math.max(composerHeight - 14, 0), bottom: -restingGap }}
+          />
+        )}
         <Reanimated.View style={restStyle}>
         <View
           className={stage ? undefined : "bg-theme-neutrals-900"}
@@ -2193,7 +2206,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
                 position: "relative",
                 zIndex: 1,
                 // On iOS the lift already ends at the keyboard edge.
-                marginBottom: Platform.OS === "ios" && inputLift > 0 ? inputLift : inputLift + 8,
+                marginBottom: Platform.OS === "ios" && inputLift > 0 ? inputLift : inputLift + (restingGap > 0 ? 0 : 8),
                 marginTop: 4,
                 marginHorizontal: 10,
                 borderRadius: skin?.square ? 0 : 12,
