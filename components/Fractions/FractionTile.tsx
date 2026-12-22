@@ -57,6 +57,11 @@ interface Props {
   /** A free giveaway listing. */
   showFree?: boolean;
   onPress: () => void;
+  onLongPress?: () => void;
+  /** A ⋯ beside the title. */
+  onMore?: () => void;
+  /** Set while tiles are being picked: a tick when true, an empty ring when false. */
+  selected?: boolean;
   children?: React.ReactNode;
   footer?: React.ReactNode;
 }
@@ -124,6 +129,9 @@ const FractionTile: React.FC<Props> = ({
   showYours,
   showFree,
   onPress,
+  onLongPress,
+  onMore,
+  selected,
   children,
   footer,
 }) => {
@@ -139,8 +147,14 @@ const FractionTile: React.FC<Props> = ({
   const postNumber = fractionPostNumber(heading, tokenId);
   const name = heading || t("fractions.postNumber", { id: tokenId });
   return (
-    <View style={styles.card}>
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={postNumber ? `${name}, ${postNumber}` : name}>
+    <View style={[styles.card, selected && styles.cardSelected]}>
+      <Pressable
+        onPress={onPress}
+        onLongPress={onLongPress}
+        accessibilityRole={selected === undefined ? "button" : "checkbox"}
+        accessibilityState={selected === undefined ? undefined : { checked: selected }}
+        accessibilityLabel={postNumber ? `${name}, ${postNumber}` : name}
+      >
         <View style={styles.thumb}>
           {src ? (
             <Image
@@ -184,8 +198,13 @@ const FractionTile: React.FC<Props> = ({
               <Text style={styles.chipText}>{t("fractions.freeBadge")}</Text>
             </View>
           )}
+          {selected !== undefined && (
+            <View style={[styles.tick, selected && styles.tickOn]}>
+              {selected && <Icon name="Check" size={14} color="hsla(240, 6%, 5%, 1)" />}
+            </View>
+          )}
         </View>
-        <View style={styles.body}>
+        <View style={[styles.body, !!onMore && styles.bodyMore]}>
           <Text style={styles.title} numberOfLines={1}>
             {name}
           </Text>
@@ -193,6 +212,21 @@ const FractionTile: React.FC<Props> = ({
           {children}
         </View>
       </Pressable>
+      {onMore ? (
+        // Zero tall and right under the text, so the ⋯ sits beside it.
+        <View style={styles.moreRow}>
+          <Pressable
+            onPress={onMore}
+            hitSlop={{ top: 6, bottom: 2 }}
+            accessibilityRole="button"
+            accessibilityLabel={t("fractions.ownMore", { name, defaultValue: "More options for {{name}}" })}
+            style={styles.more}
+            testID="fraction-more"
+          >
+            <Icon name="EllipsisVertical" size={16} color="#D4D4D8" />
+          </Pressable>
+        </View>
+      ) : null}
       {footer}
     </View>
   );
@@ -207,6 +241,24 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.10)",
   },
+  cardSelected: { borderColor: "#FFFFFF" },
+  tick: {
+    position: "absolute",
+    right: 8,
+    bottom: 8,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: "hsla(0, 0%, 100%, 1)",
+    backgroundColor: "rgba(0,0,0,0.4)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  tickOn: { backgroundColor: "hsla(0, 0%, 100%, 1)" },
+  bodyMore: { paddingEnd: 38 },
+  moreRow: { height: 0, zIndex: 1 },
+  more: { position: "absolute", end: 0, bottom: 4, width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   thumb: {
     aspectRatio: 1,
     backgroundColor: "rgba(255,255,255,0.04)",
@@ -241,16 +293,17 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     gap: 2,
   },
+  // hsla: these sit on the picture, so System Light must not flip them.
   chip: {
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 5,
-    backgroundColor: "rgba(0,0,0,0.7)",
+    backgroundColor: "hsla(0, 0%, 0%, 0.7)",
   },
   chipRight: { position: "absolute", top: 8, right: 8 },
-  chipYours: { paddingHorizontal: 4, marginStart: "auto", maxWidth: "100%", backgroundColor: "rgba(255,255,255,0.9)" },
-  chipText: { color: "rgba(255,255,255,0.9)", fontSize: 10, fontWeight: "700", flexShrink: 0 },
-  chipYoursText: { textAlign: "center", color: "#09090B" },
+  chipYours: { paddingHorizontal: 4, marginStart: "auto", maxWidth: "100%", backgroundColor: "hsla(0, 0%, 100%, 0.9)" },
+  chipText: { color: "hsla(0, 0%, 100%, 0.9)", fontSize: 10, fontWeight: "700", flexShrink: 0 },
+  chipYoursText: { textAlign: "center", color: "hsla(240, 10%, 4%, 1)" },
   body: { padding: 10, gap: 3 },
   postNumber: { color: "#A1A1AA", fontSize: 12 },
   title: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },

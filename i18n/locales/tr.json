@@ -4158,6 +4158,10 @@
     "payViaBridgeDpay": "Base'e taşındı ve Riftn Pay'e ödendi, tokenlar yaklaşık bir dakikada gelir",
     "tokenAmount": "{{amount}} token"
   },
+  "modDelete": {
+    "postBody": "Başka birinin gönderisi herkes için kaldırılır ve kendisine haber verilir. Yönetim panelinden geri getirebilirsin.",
+    "storyBody": "Başka birinin hikâyesi herkes için kaldırılır."
+  },
   "postOptions": {
     "muteCreator": "İçerik üreticisini sessize al",
     "copyImage": "Görseli kopyala",
@@ -15326,6 +15330,31 @@
     "watchlist": "Takip listesi"
   },
   "fractions": {
+    "ownPhotos": "Fotoğraflar",
+    "ownVideos": "Videolar",
+    "ownMusic": "Müzik",
+    "ownEarning": "Kazandıranlar",
+    "ownHidden": "Gizlenenler",
+    "ownNoneMatch": "Burada hiç parçan yok",
+    "ownNoneHidden": "Gizlenen yok",
+    "ownNoneHiddenHint": "Bu listeden gizlediğin gönderiler burada bekler. Profilinden de kalkar ama hâlâ senindir.",
+    "ownHide": "Listeden gizle",
+    "ownShow": "Listede göster",
+    "ownHideShort": "Gizle",
+    "ownShowShort": "Göster",
+    "ownSelect": "Seç",
+    "ownSelectHint": "Birkaçını birden gizle veya sat",
+    "ownSelected": "{{n}} seçildi",
+    "ownMore": "{{name}} için diğer seçenekler",
+    "bulkTitle": "Birlikte sat",
+    "bulkHint": "Her gönderi ayrı listelenir, hepsi aynı fiyattan.",
+    "bulkShare": "Her birinden ne kadar",
+    "bulkListed": "Zaten satışta",
+    "bulkIfAllSell": "Hepsi satılırsa",
+    "bulkList": "Hepsini satışa koy",
+    "bulkProgress": "{{done}} / {{total}} listeleniyor",
+    "bulkDone": "Satışa konan: {{n}}",
+    "bulkPartial": "{{total}} gönderiden {{done}} tanesi satışta. Kalanlar hâlâ seçili.",
     "noticeExpired": "Bu teklifin süresi doldu.",
     "noticeFailed": "Teklif doğrulanamadı. Daha sonra tekrar deneyin.",
     "noticeUnavailable": "İlk teklif artık mevcut değil.",
@@ -22787,6 +22816,7 @@
     "pickMonth": "Ay seç"
   },
   "cards": {
+    "hiddenListFull": "Gizli listen dolu. Önce bazı gönderileri geri getir.",
     "tab": "Kartlar",
     "rarityNew": "Henüz dolaşımda değil",
     "rarity": {

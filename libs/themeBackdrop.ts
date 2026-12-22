@@ -7,6 +7,7 @@
  * it off here while that screen is focused.
  */
 let visible = true;
+let covers = 0;
 const listeners = new Set<() => void>();
 const HOLD_MS = 1500;
 let held = false;
@@ -16,6 +17,20 @@ export function setThemeBackdropVisible(next: boolean): void {
   if (next === visible) return;
   visible = next;
   notify();
+}
+
+/**
+ * An opaque screen in front of the scene. Counted, so a screen that closes
+ * late cannot wake the scene under the one that opened over it.
+ */
+export function coverThemeBackdrop(): () => void {
+  if (++covers === 1) notify();
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    if (--covers === 0) notify();
+  };
 }
 
 function notify(): void {
@@ -30,10 +45,10 @@ function notify(): void {
 
 // Holding the scene freezes its artwork. Its existing pixels are still on
 // screen, so frosted cards must stay aligned throughout the gesture.
-export function isBackdropOnScreen(): boolean { return visible; }
+export function isBackdropOnScreen(): boolean { return visible && !covers; }
 
 export function isThemeBackdropVisible(): boolean {
-  return visible && !held;
+  return visible && !covers && !held;
 }
 
 /**

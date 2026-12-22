@@ -3303,6 +3303,10 @@
     "payViaBridgeDpay": "تم النقل إلى Base والدفع إلى Riftn Pay، تصل الرموز في حوالي دقيقة",
     "tokenAmount": "{{amount}} رموز"
   },
+  "modDelete": {
+    "postBody": "سيؤدي هذا إلى إزالة منشور شخص آخر لدى الجميع، وسيتم إبلاغه بذلك. يمكنك استعادته من لوحة الإدارة.",
+    "storyBody": "سيؤدي هذا إلى إزالة قصة شخص آخر لدى الجميع."
+  },
   "postOptions": {
     "muteCreator": "كتم المنشئ",
     "copyImage": "نسخ الصورة",
@@ -14492,6 +14496,31 @@
     "watchlist": "قائمة المتابعة"
   },
   "fractions": {
+    "ownPhotos": "الصور",
+    "ownVideos": "الفيديوهات",
+    "ownMusic": "الموسيقى",
+    "ownEarning": "ذات أرباح",
+    "ownHidden": "المخفية",
+    "ownNoneMatch": "لا توجد حصص لك هنا",
+    "ownNoneHidden": "لا شيء مخفي",
+    "ownNoneHiddenHint": "المنشورات التي تخفيها من هذه القائمة تنتظر هنا. تختفي من ملفك أيضًا وتبقى ملكك.",
+    "ownHide": "إخفاء من القائمة",
+    "ownShow": "إظهار في القائمة",
+    "ownHideShort": "إخفاء",
+    "ownShowShort": "إظهار",
+    "ownSelect": "تحديد",
+    "ownSelectHint": "إخفاء أو بيع عدة منشورات معًا",
+    "ownSelected": "تم تحديد {{n}}",
+    "ownMore": "خيارات أخرى لـ {{name}}",
+    "bulkTitle": "البيع معًا",
+    "bulkHint": "لكل منشور عرضه الخاص، وكلها بالسعر نفسه.",
+    "bulkShare": "كم من كل واحد",
+    "bulkListed": "معروض بالفعل",
+    "bulkIfAllSell": "إذا بيعت كلها",
+    "bulkList": "عرضها كلها للبيع",
+    "bulkProgress": "جارٍ عرض {{done}} من {{total}}",
+    "bulkDone": "المعروض للبيع: {{n}}",
+    "bulkPartial": "تم عرض {{done}} من {{total}}. الباقي ما زال محددًا.",
     "noticeExpired": "انتهت صلاحية هذا العرض.",
     "noticeFailed": "تعذّر التحقق من العرض. حاول مرة أخرى لاحقًا.",
     "noticeUnavailable": "لم يعد العرض الأصلي متاحًا.",
@@ -21977,6 +22006,7 @@
     "pickMonth": "اختر شهرًا"
   },
   "cards": {
+    "hiddenListFull": "قائمتك المخفية ممتلئة. أعد بعض المنشورات أولًا.",
     "tab": "البطاقات",
     "rarityNew": "لم تُتداول بعد",
     "rarity": {

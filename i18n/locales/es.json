@@ -3303,6 +3303,10 @@
     "payViaBridgeDpay": "Movido a Base y pagado a Riftn Pay, los tokens llegan en aproximadamente un minuto",
     "tokenAmount": "{{amount}} tokens"
   },
+  "modDelete": {
+    "postBody": "Se quita para todos la publicación de otra persona, y se le avisa. Puedes recuperarla desde el panel de administración.",
+    "storyBody": "Se quita para todos la historia de otra persona."
+  },
   "postOptions": {
     "muteCreator": "Silenciar al creador",
     "copyImage": "Copiar imagen",
@@ -14462,6 +14466,31 @@
     "watchlist": "Seguimiento"
   },
   "fractions": {
+    "ownPhotos": "Fotos",
+    "ownVideos": "Vídeos",
+    "ownMusic": "Música",
+    "ownEarning": "Con ganancias",
+    "ownHidden": "Ocultos",
+    "ownNoneMatch": "Ninguna de tus fracciones aquí",
+    "ownNoneHidden": "Nada oculto",
+    "ownNoneHiddenHint": "Las publicaciones que ocultes de esta lista esperan aquí. También salen de tu perfil y siguen siendo tuyas.",
+    "ownHide": "Ocultar de la lista",
+    "ownShow": "Mostrar en la lista",
+    "ownHideShort": "Ocultar",
+    "ownShowShort": "Mostrar",
+    "ownSelect": "Seleccionar",
+    "ownSelectHint": "Oculta o vende varias a la vez",
+    "ownSelected": "{{n}} seleccionadas",
+    "ownMore": "Más opciones para {{name}}",
+    "bulkTitle": "Vender juntas",
+    "bulkHint": "Cada publicación tendrá su propia oferta, todas al mismo precio.",
+    "bulkShare": "Cuánto de cada una",
+    "bulkListed": "Ya en venta",
+    "bulkIfAllSell": "Si se venden todas",
+    "bulkList": "Poner todas en venta",
+    "bulkProgress": "Publicando {{done}} de {{total}}",
+    "bulkDone": "Puestas en venta: {{n}}",
+    "bulkPartial": "{{done}} de {{total}} en venta. El resto sigue seleccionado.",
     "noticeExpired": "Esta oferta ha caducado.",
     "noticeFailed": "No se pudo verificar la oferta. Vuelve a intentarlo más tarde.",
     "noticeUnavailable": "La oferta original ya no está disponible.",
@@ -21923,6 +21952,7 @@
     "pickMonth": "Elige un mes"
   },
   "cards": {
+    "hiddenListFull": "Tu lista de ocultos está llena. Recupera algunas publicaciones primero.",
     "tab": "Cartas",
     "rarityNew": "Aún no circula",
     "rarity": {

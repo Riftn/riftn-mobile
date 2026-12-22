@@ -3490,6 +3490,10 @@
     "payViaBridgeDpay": "Verplaatst naar Base en betaald aan Riftn Pay, tokens arriveren in ongeveer een minuut",
     "tokenAmount": "{{amount}} tokens"
   },
+  "modDelete": {
+    "postBody": "Dit verwijdert het bericht van iemand anders voor iedereen, en diegene krijgt daar bericht van. Je kunt het terugzetten via het beheerpaneel.",
+    "storyBody": "Dit verwijdert het verhaal van iemand anders voor iedereen."
+  },
   "postOptions": {
     "muteCreator": "Maker dempen",
     "copyImage": "Afbeelding kopiëren",
@@ -14663,6 +14667,31 @@
     "watchlist": "Volglijst"
   },
   "fractions": {
+    "ownPhotos": "Foto's",
+    "ownVideos": "Video's",
+    "ownMusic": "Muziek",
+    "ownEarning": "Met inkomsten",
+    "ownHidden": "Verborgen",
+    "ownNoneMatch": "Geen van je fracties hier",
+    "ownNoneHidden": "Niets verborgen",
+    "ownNoneHiddenHint": "Posts die je uit deze lijst verbergt staan hier. Ze verdwijnen ook van je profiel en blijven van jou.",
+    "ownHide": "Verbergen uit lijst",
+    "ownShow": "Tonen in lijst",
+    "ownHideShort": "Verbergen",
+    "ownShowShort": "Tonen",
+    "ownSelect": "Selecteren",
+    "ownSelectHint": "Verberg of verkoop er meer tegelijk",
+    "ownSelected": "{{n}} geselecteerd",
+    "ownMore": "Meer opties voor {{name}}",
+    "bulkTitle": "Samen verkopen",
+    "bulkHint": "Elke post krijgt een eigen aanbieding, allemaal voor dezelfde prijs.",
+    "bulkShare": "Hoeveel van elk",
+    "bulkListed": "Al aangeboden",
+    "bulkIfAllSell": "Als alles verkoopt",
+    "bulkList": "Alles aanbieden",
+    "bulkProgress": "Bezig met {{done}} van {{total}}",
+    "bulkDone": "Te koop gezet: {{n}}",
+    "bulkPartial": "{{done}} van {{total}} aangeboden. De rest is nog geselecteerd.",
     "noticeExpired": "Dit aanbod is verlopen.",
     "noticeFailed": "Het aanbod kon niet worden gecontroleerd. Probeer het later opnieuw.",
     "noticeUnavailable": "Het oorspronkelijke aanbod is niet meer beschikbaar.",
@@ -22174,6 +22203,7 @@
     "pickMonth": "Kies een maand"
   },
   "cards": {
+    "hiddenListFull": "Je verborgen lijst is vol. Zet eerst wat posts terug.",
     "tab": "Kaarten",
     "rarityNew": "Nog niet in omloop",
     "rarity": {

@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import { isThermallyConstrained } from '../modules/media-bridge';
 import { onWeakConnection, stallCounter } from './liveLightCopy';
+
+const HEAT_CHECK_MS = 15_000;
+
+/** A slow link, or a phone hot enough that the system is already slowing it. */
+async function needsLight(): Promise<boolean> {
+  return isThermallyConstrained() || onWeakConnection();
+}
 
 /** Only count distinct interruptions. A settling seek can emit a second wait. */
 export function qualitySession(now = Date.now) {
@@ -38,11 +46,21 @@ export function useAutoLight(url: string | null | undefined, onLight: boolean, p
     setRequested(null);
     if (!url) return;
     let cancelled = false;
-    void Promise.resolve(onWeakConnection()).then((weak) => {
+    void needsLight().then((weak) => {
       if (weak && !cancelled) setRequested(url);
     });
     return () => { cancelled = true; };
   }, [url]);
+
+  // A 1080p60 broadcast is most of the work a phone does while watching. Once
+  // it runs hot, the lighter picture lets it cool instead of stuttering.
+  useEffect(() => {
+    if (!url || requested === url) return;
+    const timer = setInterval(() => {
+      if (isPlaying.current() && isThermallyConstrained()) setRequested(url);
+    }, HEAT_CHECK_MS);
+    return () => clearInterval(timer);
+  }, [url, requested]);
 
   useEffect(() => {
     if (!url || !onLight || requested !== url) return;
@@ -51,7 +69,7 @@ export function useAutoLight(url: string | null | undefined, onLight: boolean, p
     const timer = setInterval(async () => {
       if (checking || !session.current.sample(isPlaying.current())) return;
       checking = true;
-      const weak = await onWeakConnection();
+      const weak = await needsLight();
       if (!cancelled && !weak && isPlaying.current()) {
         session.current.upgraded();
         setRequested(null);

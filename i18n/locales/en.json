@@ -3478,6 +3478,10 @@
     "payViaBridgeDpay": "Moved to Base and paid to Riftn Pay, tokens arrive in about a minute",
     "tokenAmount": "{{amount}} tokens"
   },
+  "modDelete": {
+    "postBody": "This removes someone else's post for everyone, and they are told about it. You can bring it back from the admin panel.",
+    "storyBody": "This removes someone else's story for everyone."
+  },
   "postOptions": {
     "muteCreator": "Mute creator",
     "copyImage": "Copy image",
@@ -15144,6 +15148,31 @@
     "watchlist": "Watchlist"
   },
   "fractions": {
+    "ownPhotos": "Photos",
+    "ownVideos": "Videos",
+    "ownMusic": "Music",
+    "ownEarning": "With earnings",
+    "ownHidden": "Hidden",
+    "ownNoneMatch": "None of your fractions here",
+    "ownNoneHidden": "Nothing hidden",
+    "ownNoneHiddenHint": "Posts you hide from this list wait here. They leave your profile too, and you still own them.",
+    "ownHide": "Hide from list",
+    "ownShow": "Show in list",
+    "ownHideShort": "Hide",
+    "ownShowShort": "Show",
+    "ownSelect": "Select",
+    "ownSelectHint": "Hide or sell several at once",
+    "ownSelected": "{{n}} selected",
+    "ownMore": "More options for {{name}}",
+    "bulkTitle": "Sell together",
+    "bulkHint": "Each post gets its own listing, all at the same price.",
+    "bulkShare": "How much of each",
+    "bulkListed": "Already listed",
+    "bulkIfAllSell": "If they all sell",
+    "bulkList": "List them all",
+    "bulkProgress": "Listing {{done}} of {{total}}",
+    "bulkDone": "Listed for sale: {{n}}",
+    "bulkPartial": "Listed {{done}} of {{total}}. The rest are still selected.",
     "noticeExpired": "This offer expired.",
     "noticeFailed": "Could not verify the offer. Try again later.",
     "noticeUnavailable": "The original offer is no longer available.",
@@ -21915,6 +21944,7 @@
     "pickMonth": "Pick a month"
   },
   "cards": {
+    "hiddenListFull": "Your hidden list is full. Bring some posts back first.",
     "tab": "Cards",
     "rarityNew": "Not out yet",
     "rarity": {

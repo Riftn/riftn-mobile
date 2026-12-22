@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import FractionTile from "./FractionTile";
 import { padGrid } from "./fractionFormat";
+import { cardKey } from "../../libs/hidden-cards";
 import type { PortfolioPosition } from "../../hooks/useFractionPortfolio";
 
 interface TileProps {
@@ -19,11 +20,19 @@ interface TileProps {
   onSell?: (position: PortfolioPosition) => void;
   /** Omitted on someone else's profile — you can only send your own. */
   onSend?: (position: PortfolioPosition) => void;
+  /** The ⋯ beside the title. */
+  onMore?: (position: PortfolioPosition) => void;
+  /** Hold a tile to start selecting. */
+  onHold?: (position: PortfolioPosition) => void;
+  /** The tiles picked so far; null or left out = not selecting. */
+  picked?: Set<string> | null;
+  onToggle?: (position: PortfolioPosition) => void;
 }
 
-export const PositionTile: React.FC<TileProps> = ({ position: p, onOpen, onSell, onSend }) => {
+export const PositionTile: React.FC<TileProps> = ({ position: p, onOpen, onSell, onSend, onMore, onHold, picked, onToggle }) => {
   const { t } = useTranslation();
   if (!p) return <View style={styles.spacer} />;
+  const selecting = !!picked;
   return (
     <FractionTile
       tokenId={p.tokenId}
@@ -32,10 +41,13 @@ export const PositionTile: React.FC<TileProps> = ({ position: p, onOpen, onSell,
       postType={p.postType}
       units={p.balance}
       showYours={p.isCreator}
-      onPress={() => onOpen(p.tokenId)}
+      onPress={() => (selecting ? onToggle?.(p) : onOpen(p.tokenId))}
+      onLongPress={onHold && !selecting ? () => onHold(p) : undefined}
+      onMore={onMore && !selecting ? () => onMore(p) : undefined}
+      selected={selecting ? picked.has(cardKey(p)) : undefined}
       footer={
         onSell || onSend ? (
-          <View style={styles.actions}>
+          <View style={[styles.actions, selecting && styles.off]} pointerEvents={selecting ? "none" : "auto"}>
             {onSell && (
               <Pressable
                 onPress={() => onSell(p)}
@@ -68,14 +80,11 @@ export const PositionTile: React.FC<TileProps> = ({ position: p, onOpen, onSell,
   );
 };
 
-interface GridProps {
+interface GridProps extends Omit<TileProps, "position"> {
   positions: PortfolioPosition[];
-  onOpen: (tokenId: string) => void;
-  onSell?: (position: PortfolioPosition) => void;
-  onSend?: (position: PortfolioPosition) => void;
 }
 
-const FractionPositionGrid: React.FC<GridProps> = ({ positions, onOpen, onSell, onSend }) => {
+const FractionPositionGrid: React.FC<GridProps> = ({ positions, ...tile }) => {
   const cells = padGrid(positions);
   const rows: (PortfolioPosition | null)[][] = [];
   for (let i = 0; i < cells.length; i += 2) rows.push(cells.slice(i, i + 2));
@@ -84,7 +93,7 @@ const FractionPositionGrid: React.FC<GridProps> = ({ positions, onOpen, onSell, 
       {rows.map((row, r) => (
         <View key={r} style={styles.row}>
           {row.map((p, c) => (
-            <PositionTile key={p ? `${p.chainId}-${p.tokenId}` : `spacer-${c}`} position={p} onOpen={onOpen} onSell={onSell} onSend={onSend} />
+            <PositionTile key={p ? `${p.chainId}-${p.tokenId}` : `spacer-${c}`} position={p} {...tile} />
           ))}
         </View>
       ))}
@@ -96,6 +105,7 @@ const styles = StyleSheet.create({
   grid: { gap: 12 },
   row: { flexDirection: "row", gap: 12 },
   spacer: { flex: 1 },
+  off: { opacity: 0.4 },
   pct: { color: "#A1A1AA", fontSize: 11.5 },
   actions: { flexDirection: "row", gap: 6, marginHorizontal: 10, marginBottom: 10 },
   sell: {

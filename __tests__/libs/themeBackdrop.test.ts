@@ -1,4 +1,4 @@
-import { isBackdropOnScreen, holdThemeBackdrop, isThemeBackdropVisible, setThemeBackdropVisible, subscribeThemeBackdrop } from "../../libs/themeBackdrop";
+import { coverThemeBackdrop, isBackdropOnScreen, holdThemeBackdrop, isThemeBackdropVisible, setThemeBackdropVisible, subscribeThemeBackdrop } from "../../libs/themeBackdrop";
 
 describe("theme backdrop hold", () => {
   beforeEach(() => jest.useFakeTimers());
@@ -37,4 +37,15 @@ describe("theme backdrop hold", () => {
     jest.advanceTimersByTime(650);
     expect(isThemeBackdropVisible()).toBe(true);
   });
+});
+
+it("stays paused behind an opaque screen until the last one leaves", () => {
+  setThemeBackdropVisible(true);
+  const first = coverThemeBackdrop();
+  const second = coverThemeBackdrop();
+  first();
+  first();
+  expect(isThemeBackdropVisible()).toBe(false);
+  second();
+  expect(isThemeBackdropVisible()).toBe(true);
 });

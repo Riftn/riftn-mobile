@@ -175,6 +175,11 @@ export function deleteStory(id: string): Promise<{ ok: boolean }> {
   return apiClient.delete(`/stories/${enc(id)}`);
 }
 
+/** Take down somebody else's story. Moderators only, checked on the server. */
+export function modDeleteStory(id: string): Promise<{ ok: boolean }> {
+  return apiClient.delete(`/mod-content/story/${enc(id)}`);
+}
+
 export function markStoryViewed(id: string): Promise<unknown> {
   return apiClient.post(`/stories/${enc(id)}/view`, {}, { quiet: true });
 }

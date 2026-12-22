@@ -53,10 +53,12 @@ import { getPictureInPicturePlayer } from "../../libs/pictureInPicture";
 import { stopActivePreview } from "../../libs/previewRegistry";
 import { visualActivity } from "../../libs/visualActivity";
 import { toastError, toastSuccess } from "../../libs/toast";
+import { isContentModerator } from "../../libs/content-moderator";
 import { muteUser } from "../../services/mute.service";
 import { followUser, unfollowUser } from "../../services/user.service";
 import {
   deleteStory,
+  modDeleteStory,
   getStory,
   getStoryViewers,
   likeStory,
@@ -635,7 +637,7 @@ export default function StoryViewer({
 
   const remove = async () => {
     try {
-      await deleteStory(item.id);
+      await (own ? deleteStory(item.id) : modDeleteStory(item.id));
       void queryClient.invalidateQueries({ queryKey: ["moment-archive", me] });
       toastSuccess(t("stories.deleted", { defaultValue: "Story deleted" }));
       setSheet(null);
@@ -1067,6 +1069,7 @@ export default function StoryViewer({
             audience={audience}
             viewsLabel={viewsLabel}
             own={own}
+            canModerate={!own && isContentModerator(me)}
             onClose={() => setSheet(null)}
             onPick={setSheet}
             onDelete={remove}
@@ -1138,6 +1141,7 @@ function ViewerSheet({
   audience,
   viewsLabel,
   own,
+  canModerate,
   onClose,
   onPick,
   onDelete,
@@ -1162,6 +1166,7 @@ function ViewerSheet({
   audience: UseInfiniteQueryResult<InfiniteData<Awaited<ReturnType<typeof getStoryViewers>>>>;
   viewsLabel: string;
   own: boolean;
+  canModerate: boolean;
   onClose: () => void;
   onPick: (s: Sheet) => void;
   onDelete: () => void;
@@ -1220,6 +1225,7 @@ function ViewerSheet({
                 {onUnfollow ? <SheetRow icon="UserMinus" label={t("stories.unfollow", { defaultValue: "Unfollow" })} onPress={onUnfollow} /> : null}
                 {onMute ? <SheetRow icon="VolumeX" label={t("stories.muteAccount", { defaultValue: "Mute" })} onPress={onMute} /> : null}
                 <SheetRow icon="Flag" label={t("stories.report", { defaultValue: "Report" })} danger onPress={() => onPick("report")} />
+                {canModerate ? <SheetRow icon="Trash2" label={t("stories.delete", { defaultValue: "Delete story" })} danger onPress={() => onPick("delete")} /> : null}
               </>
             )}
             <SheetRow icon="X" label={t("common.cancel", { defaultValue: "Cancel" })} onPress={onClose} />
@@ -1228,6 +1234,7 @@ function ViewerSheet({
         {kind === "delete" ? (
           <>
             <Text style={styles.sheetTitle}>{t("stories.deleteConfirm", { defaultValue: "Delete this story?" })}</Text>
+            {canModerate ? <Text style={styles.empty}>{t("modDelete.storyBody")}</Text> : null}
             <SheetRow icon="Trash2" label={t("common.delete", { defaultValue: "Delete" })} danger onPress={onDelete} />
             <SheetRow icon="X" label={t("common.cancel", { defaultValue: "Cancel" })} onPress={onClose} />
           </>
