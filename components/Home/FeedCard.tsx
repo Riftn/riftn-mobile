@@ -3613,6 +3613,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         skin.card,
         { paddingTop: 12, paddingHorizontal: 12, paddingBottom: 12, marginVertical: 6 },
         frosted && { backgroundColor: 'transparent' },
+        // Scroller's post page: the post lies straight on the page.
+        postPage && theme === 'scroller' && { backgroundColor: 'transparent', borderWidth: 0, paddingHorizontal: 4, paddingTop: 4, marginVertical: 0 },
       ] : {
         // System keeps only the thin outline; in System Light it is a thin
         // grey line (white on white made the card edge disappear).

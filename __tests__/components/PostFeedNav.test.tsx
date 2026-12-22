@@ -24,6 +24,9 @@ jest.mock("../../components/Home/FeedNavBar", () => ({
 const mockOpenDrawer = jest.fn();
 jest.mock("../../components/HomeHeader", () => ({ __esModule: true, default: "HomeHeader" }));
 jest.mock("../../context/DrawerContext", () => ({ useDrawerActions: () => ({ openDrawer: mockOpenDrawer }) }));
+jest.mock("../../components/ScreenHeader", () => ({ __esModule: true, default: "ScreenHeader" }));
+let mockTheme = "system";
+jest.mock("../../context/ThemeContext", () => ({ useAppTheme: () => ({ theme: mockTheme }) }));
 import PostFeedNav from "../../components/Home/PostFeedNav";
 
 const render = () => {
@@ -37,6 +40,20 @@ beforeEach(() => {
   mockNavigate.mockClear();
   mockCanGoBack.mockReturnValue(true);
   mockSourceTab = "video";
+  mockTheme = "system";
+});
+
+it("gives the post its own titled header under Scroller", () => {
+  mockTheme = "scroller";
+  const onBack = jest.fn();
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(<PostFeedNav onBack={onBack} withLogo />); });
+  expect(tree.root.findAllByType("FeedNavBar" as any)).toHaveLength(0);
+  const header = tree.root.findByType("ScreenHeader" as any);
+  expect(header.props.title).toBe("screens.post");
+  act(() => header.props.onBackPress());
+  expect(onBack).toHaveBeenCalledTimes(1);
+  act(() => tree.unmount());
 });
 
 it("keeps the full feed pill with the source tab selected and Back in the filter slot", () => {

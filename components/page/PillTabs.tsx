@@ -6,7 +6,7 @@ import Reanimated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from
 import { useAppTheme } from "../../context/ThemeContext";
 import { themeIconUrl } from "../../theme/icons";
 import { FEED_PILL_RADIUS, FeedPillIndicator } from "../ui/FeedPillSurface";
-import { PILL_ROW_HEIGHT as ROW_HEIGHT } from "./pillMetrics";
+import { PILL_ROW_HEIGHT as ROW_HEIGHT, SCROLLER_TABS_HEIGHT } from "./pillMetrics";
 import type { PageTab } from "./PageKit";
 
 /** Home's indicator: 35pt tall, 95% of its tab. */
@@ -36,9 +36,11 @@ export default function PillTabs<T extends string>({
 }) {
   const { theme, skin } = useAppTheme();
   const immersive = theme === "immersive" && !skin;
-  const on = skin ? skin.tabIconActive : "#FFFFFF";
-  const off = skin ? skin.tabIcon : immersive ? "#D4D4D4" : "#808089";
-  const iconOnly = !immersive && tabs.every((tab) => tab.icon != null);
+  const scroller = theme === "scroller";
+  const on = scroller ? "#FFFFFF" : skin ? skin.tabIconActive : "#FFFFFF";
+  const off = scroller ? "#A7A7AE" : skin ? skin.tabIcon : immersive ? "#D4D4D4" : "#808089";
+  // Scroller names its tabs: words with one line under the open one.
+  const iconOnly = !immersive && (scroller ? tabs.every((tab) => !tab.label) : tabs.every((tab) => tab.icon != null));
 
   const boxes = useRef(new Map<string, Box>());
   const [ready, setReady] = useState(false);
@@ -89,7 +91,7 @@ export default function PillTabs<T extends string>({
       showsHorizontalScrollIndicator={false}
       directionalLockEnabled
       alwaysBounceVertical={false}
-      style={styles.scroll}
+      style={[styles.scroll, scroller && styles.scrollerHeight]}
       contentContainerStyle={styles.row}
       accessibilityRole="tablist"
     >
@@ -101,10 +103,12 @@ export default function PillTabs<T extends string>({
           {beforeTabs}
         </View>
       ) : null}
-      <View style={styles.tabs}>
+      <View style={[styles.tabs, scroller && styles.scrollerHeight]}>
         {ready ? (
-          <Reanimated.View pointerEvents="none" style={[styles.indicator, indicator]}>
-            {immersive ? (
+          <Reanimated.View pointerEvents="none" style={[styles.indicator, scroller && styles.scrollerIndicator, indicator]}>
+            {scroller ? (
+              <View style={[styles.scrollerLine, { backgroundColor: skin?.tabIconActive ?? on }]} />
+            ) : immersive ? (
               <View style={[StyleSheet.absoluteFill, { borderRadius: 9, backgroundColor: "#383838" }]} />
             ) : <FeedPillIndicator />}
           </Reanimated.View>
@@ -125,10 +129,11 @@ export default function PillTabs<T extends string>({
               style={({ pressed }) => [
                 styles.tab,
                 iconOnly ? styles.iconTab : styles.textTab,
+                scroller && styles.scrollerTab,
                 { opacity: pressed ? 0.6 : 1 },
               ]}
             >
-              {typeof tab.icon === "string" ? (
+              {scroller && !iconOnly ? null : typeof tab.icon === "string" ? (
                 uri ? <Image source={{ uri }} style={styles.art} contentFit="contain" cachePolicy="disk" /> : null
               ) : typeof tab.icon === "function" ? (
                 tab.icon(ink)
@@ -136,7 +141,7 @@ export default function PillTabs<T extends string>({
                 tab.icon ?? null
               )}
               {iconOnly ? null : (
-                <Text numberOfLines={1} style={[styles.label, { color: ink, fontWeight: "600" }]}>
+                <Text numberOfLines={1} style={[styles.label, scroller && styles.scrollerLabel, { color: ink, fontWeight: scroller && active ? "700" : "600" }]}>
                   {tab.label}
                 </Text>
               )}
@@ -163,6 +168,11 @@ const styles = StyleSheet.create({
     height: INDICATOR_HEIGHT,
     borderRadius: FEED_PILL_RADIUS,
   },
+  scrollerHeight: { height: SCROLLER_TABS_HEIGHT },
+  scrollerIndicator: { top: SCROLLER_TABS_HEIGHT - 2, height: 2, borderRadius: 0 },
+  scrollerLine: { flex: 1 },
+  scrollerTab: { height: SCROLLER_TABS_HEIGHT, paddingHorizontal: 14, borderRadius: 0 },
+  scrollerLabel: { fontSize: 14.5 },
   tab: {
     height: ROW_HEIGHT,
     flexDirection: "row",

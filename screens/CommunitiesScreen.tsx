@@ -19,6 +19,7 @@ import { CollapsibleHeader } from "../components/common/CollapsibleHeader";
 import { useCollapsibleScreen } from "../hooks/useCollapsibleScreen";
 import { useGroupDirectory, type GroupSort } from "../hooks/useGroupDirectory";
 import CommunityCard from "../components/Communities/CommunityCard";
+import { CommunityTile, CommunityTilesLoading } from "../components/Communities/CommunityTile";
 import CreateCommunitySheet from "../components/Communities/CreateCommunitySheet";
 import Icon from "../components/ui/Icon";
 import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
@@ -45,7 +46,7 @@ type Shown = {
 };
 let lastShown: Shown | null = null;
 
-type Row = Community & { _section?: string; _role?: string };
+type Row = Community & { _section?: string; _role?: string; _beside?: Row };
 const NO_ROWS: Row[] = [];
 const shownFor = (wallet: string): Shown | null => (lastShown && lastShown.wallet === wallet ? lastShown : null);
 
@@ -62,7 +63,8 @@ const CommunitiesScreen: React.FC = () => {
   const [search, setSearch] = useSurfaceDraft("screens/CommunitiesScreen.tsx:search", "");
   const [section, setSection] = useState<"communities" | "groups">("communities");
   const [groupSort, setGroupSort] = useState<GroupSort>("trending");
-  const colourful = useAppTheme().themeChoice === "colourful";
+  const appTheme = useAppTheme();
+  const colourful = appTheme.themeChoice === "colourful";
   const showGroups = section === "groups";
   const { groups, favorites, toggle, directory } = useGroupDirectory(showGroups, walletAddress, groupSort, search);
   const [sortMode, setSortMode] = useState<SortMode>("top");
@@ -169,7 +171,19 @@ const CommunitiesScreen: React.FC = () => {
   // The page's first frame holds no rows, so the slide in starts at the tap:
   // a list kept from the last visit is drawn straight after, while it runs.
   const communities = useDeferredValue(flatData, NO_ROWS);
-  const rows: Row[] = showGroups ? groups : communities;
+  const listed: Row[] = showGroups ? groups : communities;
+  // Scroller draws communities as tiles, two to a row, each section on its own.
+  const tiles = !showGroups && appTheme.theme === "scroller";
+  const rows = useMemo<Row[]>(() => {
+    if (!tiles) return listed;
+    const out: Row[] = [];
+    for (const row of listed) {
+      const last = out[out.length - 1];
+      if (last && !last._beside && last._section === row._section) out[out.length - 1] = { ...last, _beside: row };
+      else out.push(row);
+    }
+    return out;
+  }, [tiles, listed]);
   const filling = !showGroups && rows.length === 0 && flatData.length > 0;
   const listLoading = showGroups ? directory.isLoading : loading || filling;
   const listError = showGroups ? directory.isError : loadError;
@@ -216,7 +230,7 @@ const CommunitiesScreen: React.FC = () => {
     <View className="flex-1 bg-theme-neutrals-900">
       <Animated.FlatList
         key={section}
-        {...listProps({ paddingHorizontal: 16 })}
+        {...listProps({ paddingHorizontal: tiles ? 8 : 16 })}
         data={rows}
         keyExtractor={(item) => item.id}
         initialNumToRender={8}
@@ -246,7 +260,7 @@ const CommunitiesScreen: React.FC = () => {
           // tabs) with card shapes where the communities will land.
           listLoading ? (
             <View accessibilityLabel={t("common.loading", "Loading")}>
-              {[0, 1, 2, 3, 4].map((i) => (
+              {tiles ? <CommunityTilesLoading /> : [0, 1, 2, 3, 4].map((i) => (
                 <View key={i} className="flex-row items-center bg-theme-neutrals-800 rounded-2xl p-3 mb-3" style={{ opacity: 0.6 }}>
                   <View className="bg-theme-neutrals-700 rounded-xl" style={{ width: 52, height: 52 }} />
                   <View className="flex-1 ml-3">
@@ -316,11 +330,21 @@ const CommunitiesScreen: React.FC = () => {
                   {item._section}
                 </Text>
               )}
-              <CommunityCard
-                community={item}
-                role={item._role}
-                onPress={() => openCommunity(item.slug)}
-              />
+              {tiles ? (
+                <View style={{ flexDirection: "row", gap: 8, marginBottom: 16 }}>
+                  {[item, item._beside].map((one, side) => (
+                    <View key={side} style={{ flex: 1, minWidth: 0 }}>
+                      {one ? <CommunityTile community={one} role={one._role} onPress={() => openCommunity(one.slug)} /> : null}
+                    </View>
+                  ))}
+                </View>
+              ) : (
+                <CommunityCard
+                  community={item}
+                  role={item._role}
+                  onPress={() => openCommunity(item.slug)}
+                />
+              )}
             </View>
           );
         }}

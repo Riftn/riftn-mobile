@@ -107,6 +107,9 @@ export function PageTabs<T extends string>({
   const c = useKitColors();
   const inHeader = React.useContext(PageHeaderContext);
   const height = size === "sm" ? 30 : 34;
+  // Scroller: the page's own tabs are words over a line; a smaller row beside
+  // them (sort, dates) is 34pt pills with the open one filled.
+  const pills = c.scroller && size === "sm";
   if (inHeader) {
     // Inside a header pill the tabs are drawn like the home feed's. Loaded on
     // first use so the kit's other pieces stay light.
@@ -118,7 +121,7 @@ export function PageTabs<T extends string>({
       {beforeTabs}
       {tabs.map((tab) => {
         const active = tab.id === value;
-        const ink = c.scroller ? (active ? "#FFFFFF" : "#A7A7AE") : active ? c.activeInk : c.chipInk;
+        const ink = pills ? (active ? c.primaryInk : "#FFFFFF") : c.scroller ? (active ? "#FFFFFF" : "#A7A7AE") : active ? c.activeInk : c.chipInk;
         return (
           <React.Fragment key={tab.id}>
             {/* The inner view keeps theme material separate from the pressable. */}
@@ -134,19 +137,19 @@ export function PageTabs<T extends string>({
                 style={[
                   styles.chip,
                   {
-                    ...(c.immersive ? { minHeight: 36, paddingVertical: 6 } : c.scroller ? { minHeight: 40, paddingVertical: 6, borderRadius: 0 } : { height }),
-                    paddingHorizontal: size === "sm" ? 10 : 13,
-                    backgroundColor: c.scroller ? "transparent" : active ? c.activeBg : c.chipBg,
+                    ...(c.immersive ? { minHeight: 36, paddingVertical: 6 } : pills ? { height: 34, borderRadius: 8 } : c.scroller ? { minHeight: 42, paddingVertical: 6, borderRadius: 0 } : { height }),
+                    paddingHorizontal: pills ? 14 : size === "sm" ? 10 : 13,
+                    backgroundColor: pills ? (active ? (c.primaryMaterial?.backgroundColor ?? "#FFFFFF") : c.chipBg) : c.scroller ? "transparent" : active ? c.activeBg : c.chipBg,
                     borderWidth: c.isMinimal && !active ? 1 : 0,
                     borderColor: c.hairline,
                   },
                   iconOnly && styles.iconChip,
                 ]}
               >
-                {c.scroller && active && <View pointerEvents="none" style={{ position: "absolute", bottom: 0, left: 8, right: 8, height: 2, backgroundColor: ink }} />}
+                {c.scroller && !pills && active && <View pointerEvents="none" style={{ position: "absolute", bottom: 0, left: 8, right: 8, height: 2, backgroundColor: ink }} />}
                 {typeof tab.icon === "string" ? <ThemeIcon icon={tab.icon} size={16} /> : typeof tab.icon === "function" ? tab.icon(ink) : tab.icon ?? null}
                 {iconOnly ? null : (
-                  <Text style={[styles.chipLabel, { fontSize: c.immersive ? 14 : size === "sm" ? 12 : 13, color: ink }]}>
+                  <Text style={[styles.chipLabel, { fontSize: c.scroller ? (pills ? 14 : 14.5) : c.immersive ? 14 : size === "sm" ? 12 : 13, color: ink }]}>
                     {tab.label}
                   </Text>
                 )}
@@ -199,13 +202,15 @@ export function PageSection({
   const c = useKitColors();
   // Canvas themes: the blurred wallpaper behind the card, like a feed bento,
   // instead of its tint over the sharp moving scene.
-  const flat = c.flat || c.scroller;
+  const flat = c.flat;
   const frosted = useCardFrost() && !flat && !!c.cardMaterial;
   const frame: ViewStyle = flat
-    ? { backgroundColor: c.scroller ? c.cardMaterial?.backgroundColor ?? c.card : 'transparent', borderRadius: 0, marginHorizontal: 0, marginBottom: 0, borderWidth: 0, borderBottomWidth: 1, borderBottomColor: c.hairline, paddingVertical: flush ? 0 : 18, paddingHorizontal: flush ? 0 : 16 }
+    ? { backgroundColor: 'transparent', borderRadius: 0, marginHorizontal: 0, marginBottom: 0, borderWidth: 0, borderBottomWidth: 1, borderBottomColor: c.hairline, paddingVertical: flush ? 0 : 18, paddingHorizontal: flush ? 0 : 16 }
     : { backgroundColor: c.card, borderRadius: 12, marginHorizontal: 8, marginBottom: 10, padding: flush ? 0 : 16, overflow: "hidden" };
+  // Scroller: a plain rounded card, 12pt from the sides and from the next one.
+  const scrollerCard: ViewStyle | false = c.scroller && { borderRadius: 16, marginHorizontal: 12, marginBottom: 12, padding: flush ? 0 : 14 };
   return (
-    <View style={flat ? [style as object, frame] : [frame, style as object, c.cardMaterial, frosted && { backgroundColor: 'transparent' }]}>
+    <View style={flat ? [style as object, frame] : [frame, style as object, c.cardMaterial, frosted && { backgroundColor: 'transparent' }, scrollerCard]}>
       {frosted ? <CardFrost radius={Number(c.cardMaterial?.borderRadius ?? 12)} tint={c.cardMaterial?.backgroundColor} /> : null}
       {title || eyebrow || action ? (
         <View style={[styles.sectionHead, c.immersive && { flexWrap: "wrap" }, flush && { paddingHorizontal: 16, paddingTop: 16 }]}>
@@ -282,7 +287,7 @@ export function KitButton({
           !c.flat && (!c.scroller || primary) && c.primaryMaterial,
           (c.scroller || c.immersive) && { height: undefined, minHeight: 44, paddingVertical: 9 },
           fit && { height: undefined, minHeight: c.scroller || c.immersive ? 44 : 42, paddingVertical: 6, paddingHorizontal: 10 },
-          { borderRadius: c.isMinimal || c.cardMaterial?.borderRadius === 0 ? 0 : 10 },
+          { borderRadius: c.scroller ? 22 : c.isMinimal || c.cardMaterial?.borderRadius === 0 ? 0 : 10 },
         ]}
       >
         {gradient && <LinearGradient pointerEvents="none" colors={gradient} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[StyleSheet.absoluteFill, { borderRadius: 10 }]} />}

@@ -1426,8 +1426,9 @@ function tabStoreFor(wallet: string | null): TabStore {
 const NotificationScreen = () => {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
-  const { isMinimal, skin: toolbarSkin } = useAppTheme();
-  const toolbarInk = toolbarSkin?.tabIconActive ?? '#E4E4E7';
+  const { isMinimal, skin: toolbarSkin, theme: themeName } = useAppTheme();
+  const scroller = themeName === 'scroller';
+  const toolbarInk = scroller ? '#FFFFFF' : toolbarSkin?.tabIconActive ?? '#E4E4E7';
   const insets = useSafeAreaInsets();
   const { patchUser } = useAuthActions();
   const user = useUser();
@@ -2845,6 +2846,51 @@ const NotificationScreen = () => {
   // refreshes it and a pull on the header closes it (Requests board: pulling
   // to refresh used to close the drawer instead).
   const drawerRefresh = useMemo(() => ({ refreshing, onRefresh }), [refreshing, onRefresh]);
+  const toolbar = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', ...(scroller ? null : { borderRightWidth: 1, borderRightColor: '#ffffff24', marginRight: 3 }) }}>
+      <TouchableOpacity
+        onPress={() => {
+          setQuickSettingsMounted(true);
+          setQuickSettingsOpen(true);
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={t('notifications.settings')}
+        style={toolbarButton}
+        hitSlop={{ top: 4, bottom: 4 }}
+      >
+        <Icon name="SlidersHorizontal" size={17} color={toolbarInk} />
+      </TouchableOpacity>
+      <TouchableOpacity
+        onPress={() => setSearch('')}
+        accessibilityRole="button"
+        accessibilityLabel={t("notifications.searchPlaceholder", "Search notifications")}
+        style={toolbarButton}
+        hitSlop={{ top: 4, bottom: 4 }}
+      >
+        <Icon name="Search" size={17} color={toolbarInk} />
+      </TouchableOpacity>
+      <TouchableOpacity
+        onPress={handleMarkAllRead}
+        disabled={!hasUnread}
+        accessibilityRole="button"
+        accessibilityLabel={t('notifications.markAllRead')}
+        accessibilityState={{ disabled: !hasUnread }}
+        style={[toolbarButton, { opacity: hasUnread ? 1 : 0.45 }]}
+        hitSlop={{ top: 4, bottom: 4 }}
+      >
+        <Icon name="CheckCheck" size={17} color={toolbarInk} />
+      </TouchableOpacity>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={t('notifications.select', 'Select')}
+        disabled={!selectableIds.length}
+        style={[toolbarButton, { opacity: selectableIds.length ? 1 : 0.45 }]}
+        onPress={() => setSelection(new Set())}
+      >
+        <Icon name="LayoutList" size={17} color={toolbarInk} />
+      </TouchableOpacity>
+    </View>
+  );
   return (
     <PageDrawer
       onClose={closeDrawer}
@@ -2854,6 +2900,8 @@ const NotificationScreen = () => {
           icon="notifications"
           onBackPress={closeDrawer}
           title={t("notifications.title")}
+          // Scroller has a title row of its own, so the tools sit beside it.
+          rightContent={scroller && !selection && search === null ? toolbar : undefined}
           pillLine={search !== null && !selection ? (
             <NotificationSearchLine
               value={search}
@@ -2888,49 +2936,7 @@ const NotificationScreen = () => {
               counts={tabCounts}
               activityCounts={tabActivityCounts}
               actions={
-                <View style={{ flexDirection: 'row', alignItems: 'center', borderRightWidth: 1, borderRightColor: '#ffffff24', marginRight: 3 }}>
-                  <TouchableOpacity
-                    onPress={() => {
-                      setQuickSettingsMounted(true);
-                      setQuickSettingsOpen(true);
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('notifications.settings')}
-                    style={toolbarButton}
-                    hitSlop={{ top: 4, bottom: 4 }}
-                  >
-                    <Icon name="SlidersHorizontal" size={17} color={toolbarInk} />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => setSearch('')}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("notifications.searchPlaceholder", "Search notifications")}
-                    style={toolbarButton}
-                    hitSlop={{ top: 4, bottom: 4 }}
-                  >
-                    <Icon name="Search" size={17} color={toolbarInk} />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={handleMarkAllRead}
-                    disabled={!hasUnread}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('notifications.markAllRead')}
-                    accessibilityState={{ disabled: !hasUnread }}
-                    style={[toolbarButton, { opacity: hasUnread ? 1 : 0.45 }]}
-                    hitSlop={{ top: 4, bottom: 4 }}
-                  >
-                    <Icon name="CheckCheck" size={17} color={toolbarInk} />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    accessibilityRole="button"
-                    accessibilityLabel={t('notifications.select', 'Select')}
-                    disabled={!selectableIds.length}
-                    style={[toolbarButton, { opacity: selectableIds.length ? 1 : 0.45 }]}
-                    onPress={() => setSelection(new Set())}
-                  >
-                    <Icon name="LayoutList" size={17} color={toolbarInk} />
-                  </TouchableOpacity>
-                </View>
+                scroller ? null : toolbar
               }
             />
           )}

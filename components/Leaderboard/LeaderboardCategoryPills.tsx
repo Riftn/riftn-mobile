@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { I18nManager, Pressable, ScrollView, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { I18nManager, Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -60,6 +60,7 @@ const LeaderboardCategoryPills: React.FC<Props> = ({ active, onSelect }) => {
   const { t } = useTranslation();
   const { theme, colors } = useAppTheme();
   const flat = useFlatPage();
+  const plain = theme === "scroller";
   const activeInk = !flat && BRIGHT_INK_THEMES.has(theme) ? "#FFFFFF" : "#0B0B0C";
 
   // Reorder so the active category is always first.
@@ -135,11 +136,12 @@ const LeaderboardCategoryPills: React.FC<Props> = ({ active, onSelect }) => {
       onChange={handleChange}
       scrollRef={scroller}
       scrollProps={{ onScroll, onLayout, onContentSizeChange, scrollEventThrottle: 32 }}
-      style={{ paddingHorizontal: 16, paddingTop: 10 }}
+      style={plain ? styles.plain : { paddingHorizontal: 16, paddingTop: 10 }}
       tabs={ordered.map((cat) => ({
         id: cat.key,
         label: t(cat.label),
-        icon: (
+        // Scroller's tabs are words only.
+        icon: plain ? undefined : (
           <Ionicons
             name={cat.icon}
             size={14}
@@ -148,10 +150,14 @@ const LeaderboardCategoryPills: React.FC<Props> = ({ active, onSelect }) => {
         ),
       }))}
     />
-    {edges.start && chevron(-1)}
-    {edges.end && chevron(1)}
+    {!plain && edges.start && chevron(-1)}
+    {!plain && edges.end && chevron(1)}
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  plain: { paddingHorizontal: 4, paddingTop: 0 },
+});
 
 export default React.memo(LeaderboardCategoryPills);

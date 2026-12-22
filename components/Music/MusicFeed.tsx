@@ -53,6 +53,7 @@ import Icon, { type IconName } from "../ui/Icon";
 import CompactVideoCard from "../Home/CompactVideoCard";
 import FeedCard from "../Home/FeedCard";
 import GlassIndicator from "../ui/GlassIndicator";
+import { useAppTheme } from "../../context/ThemeContext";
 import RadioStationCard from "./RadioStationCard";
 import { RadioFavoritesRow } from "./RadioFavorites";
 import { FEED_SIDE } from "../Home/feedLayout";
@@ -145,6 +146,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
   onRefresh,
   feedRef,
 }) => {
+  const scroller = useAppTheme().theme === "scroller";
   const scrollLifecycle = useFeedScrollLifecycle(onScrollBegin, onScrollEnd, active);
   const { t } = useTranslation();
   const listRef = useRef<FlatList<any> | null>(null);
@@ -451,25 +453,25 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
           keyExtractor={(t) => t.value}
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.subTabRow}
+          contentContainerStyle={[styles.subTabRow, scroller && styles.scrollerTabRow]}
           renderItem={({ item }) => {
             const active = tab === item.value;
             return (
               <TouchableOpacity
                 onPress={() => setTab(item.value)}
-                style={styles.subTab}
+                style={[styles.subTab, scroller && styles.scrollerTab]}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: active }}
                 accessibilityLabel={t(item.label)}
               >
                 {/* Web: one GlassIndicator under the picked tab, the rest bare text. */}
-                {active && <GlassIndicator borderRadius={8} />}
-                <Icon
+                {active && (scroller ? <View pointerEvents="none" style={styles.scrollerTabLine} /> : <GlassIndicator borderRadius={8} />)}
+                {scroller ? null : <Icon
                   name={item.icon}
                   size={14}
                   color={active ? "#FFFFFF" : SUB_TAB_IDLE}
-                />
-                <Text style={[styles.subTabText, active && styles.subTabTextOn]}>
+                />}
+                <Text style={[styles.subTabText, scroller && styles.scrollerTabText, active && styles.subTabTextOn]}>
                   {t(item.label)}
                 </Text>
               </TouchableOpacity>
@@ -774,6 +776,10 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     fontWeight: "500",
   },
+  scrollerTabRow: { gap: 0, paddingLeft: 0, paddingRight: 0, paddingVertical: 0, marginBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(255,255,255,0.14)", minWidth: "100%" },
+  scrollerTab: { height: 44, paddingHorizontal: 14, paddingVertical: 0, borderRadius: 0 },
+  scrollerTabText: { fontSize: 14.5, lineHeight: 19, fontWeight: "600", color: "#A7A7AE" },
+  scrollerTabLine: { position: "absolute", left: 0, right: 0, bottom: 0, height: 2, backgroundColor: "#FFFFFF" },
   subTabTextOn: {
     color: "#FFFFFF",
   },

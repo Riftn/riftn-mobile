@@ -319,6 +319,8 @@ const palettes: Record<AppThemeName, ThemeColors> = {
 
 let activeTheme: AppThemeName = 'system';
 let activeChoice: AppThemeName = 'system';
+/** The accent picked for Scroller (white until someone picks a colour). */
+let activeAccent: Partial<ThemeColors> | null = null;
 
 export function isAppThemeName(value: unknown): value is AppThemeName {
   return typeof value === 'string' && (APP_THEMES as readonly string[]).includes(value);
@@ -328,10 +330,16 @@ export function getThemeColors(name: AppThemeName): ThemeColors {
   return palettes[name];
 }
 
-/** `name` is the theme the app runs; `choice` the saved pick (System Light runs as System). */
-export function setActiveTheme(name: AppThemeName, choice: AppThemeName = name): void {
+/** `name` is the theme the app runs; `choice` the saved pick (System Light runs
+ *  as System); `accent` replaces the palette's accent with the one picked. */
+export function setActiveTheme(
+  name: AppThemeName,
+  choice: AppThemeName = name,
+  accent: Pick<ThemeColors, 'accent' | 'accentSecondary' | 'accentForeground'> | null = null,
+): void {
   activeTheme = name;
   activeChoice = choice;
+  activeAccent = accent;
 }
 
 /** Whether the saved pick is System Light, for leaf components outside React context. */
@@ -355,7 +363,7 @@ export function getActiveTheme(): AppThemeName {
  * are driven by the matching CSS variables in global.css.
  */
 export const colors = new Proxy(systemColors, {
-  get: (_target, property) => Reflect.get(activeChoice === COLOURFUL ? colourfulColors : activeChoice === MINIMAL_LIGHT || activeChoice === IMMERSIVE_LIGHT ? systemColors : palettes[activeTheme], property),
+  get: (_target, property) => (activeAccent && property in activeAccent) ? Reflect.get(activeAccent, property) : Reflect.get(activeChoice === COLOURFUL ? colourfulColors : activeChoice === MINIMAL_LIGHT || activeChoice === IMMERSIVE_LIGHT ? systemColors : palettes[activeTheme], property),
 }) as ThemeColors;
 
 /**

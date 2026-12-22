@@ -20,6 +20,7 @@ import TranslateButton from "../components/ui/TranslateButton";
 import { formatEventRange } from "../libs/date.util";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
+import { useAppTheme } from "../context/ThemeContext";
 import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
 import { useUser, useAuthState, useAuthActions } from "../context/AuthContext";
 import { theme } from "../theme";
@@ -139,6 +140,7 @@ export const EventCard: React.FC<EventCardProps> = ({ event, rsvp, onRsvp, onOpe
 };
 
 export default function EventsScreen() {
+  const scroller = useAppTheme().theme === "scroller";
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const user = useUser() as { walletAddress?: string; address?: string } | null;
@@ -293,7 +295,7 @@ export default function EventsScreen() {
             ? <EventPlanner key={isSignedIn ? wallet ?? "member" : "guest"} events={events} /> : null}
           keyExtractor={keyExtractor}
           renderItem={renderItem}
-          contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: 4 }}
+          contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: scroller ? 12 : 4 }}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <DeHubRefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={theme.colors.accent} />

@@ -409,13 +409,13 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   const actions = (
     <>
           {isMinimal || media ? (
-            <View ref={actionsRef} collapsable={false} onLayout={measureIdentity} className="flex-row items-center gap-2 self-start" style={media ? { alignSelf: "flex-start", flexWrap: "wrap", maxWidth: "100%" } : { marginTop: 60, marginRight: cinematicPhone ? -4 : -8 }}>
+            <View ref={actionsRef} collapsable={false} onLayout={measureIdentity} className="flex-row items-center gap-2 self-start" style={media ? { alignSelf: scroller ? "center" : "flex-start", justifyContent: scroller ? "center" : undefined, flexWrap: "wrap", maxWidth: "100%" } : { marginTop: 60, marginRight: cinematicPhone ? -4 : -8 }}>
               <TouchableOpacity
                 onPress={() => navigation.navigate(ScreenNames.EditProfile)}
                 accessibilityLabel={t("settings.editProfile")}
                 activeOpacity={0.85}
                 className="px-4 flex-row items-center"
-                style={[media ? { height: 40, backgroundColor: "#252528", borderRadius: scroller ? 9 : 20 } : MINIMAL_OUTLINE_BUTTON, { gap: 6 }]}
+                style={[media ? { height: 40, backgroundColor: "#252528", borderRadius: 20 } : MINIMAL_OUTLINE_BUTTON, { gap: 6 }]}
               >
                 <MediaActionIcon name="pencil" size={14} color="#fff" />
                 <Text className="text-white font-semibold text-[13px]">{t("screens.editProfile")}</Text>
@@ -425,7 +425,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
                 accessibilityLabel={t("profileOptions.shareProfile")}
                 activeOpacity={0.85}
                 className="items-center justify-center"
-                style={[media ? { height: 40, backgroundColor: "#252528", borderRadius: scroller ? 9 : 20 } : MINIMAL_OUTLINE_BUTTON, { width: 44 }]}
+                style={[media ? { height: 40, backgroundColor: "#252528", borderRadius: 20 } : MINIMAL_OUTLINE_BUTTON, { width: 44 }]}
               >
                 <MediaActionIcon name="share-social" size={16} color="#fff" />
               </TouchableOpacity>
@@ -511,8 +511,8 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   );
   const identity = (
     <>
-          <View className="flex-row flex-wrap items-end gap-x-1.5">
-            <Text ref={identityRef} onLayout={measureIdentity} className="text-white font-bold" numberOfLines={2} style={{ flexShrink: 1, fontSize: scroller ? 27 : 24, lineHeight: scroller ? 32 : 30, textAlign: "left" }}>
+          <View className="flex-row flex-wrap items-end gap-x-1.5" style={scroller ? { justifyContent: "center" } : undefined}>
+            <Text ref={identityRef} onLayout={measureIdentity} className="text-white font-bold" numberOfLines={2} style={{ flexShrink: 1, fontSize: scroller ? 22 : 24, lineHeight: scroller ? 28 : 30, textAlign: scroller ? "center" : "left" }}>
               {displayName}
             </Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 7, maxWidth: "100%" }}>
@@ -521,7 +521,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           </View>
 
           {/* Username + wallet address */}
-          <View className="flex-row items-center mt-0.5 gap-2 flex-wrap">
+          <View className="flex-row items-center mt-0.5 gap-2 flex-wrap" style={scroller ? { justifyContent: "center" } : undefined}>
               {badgeLayout.under.map(nameBadge)}
             {!!username && (
               <TouchableOpacity onPress={() => copyToClipboard(username)} activeOpacity={0.7} style={{ flexShrink: 1, maxWidth: "100%" }}>
@@ -538,7 +538,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             <View className={media ? undefined : "mt-3"}>
               {/* Your own bio is in your own words: no translate control, as on web. */}
               <ProfileReveal enabled={scroller} open={expanded} resizeOnly>
-                <ProfileBio text={aboutText} numberOfLines={scroller && !expanded ? 3 : undefined} />
+                <ProfileBio text={aboutText} centered={scroller} numberOfLines={scroller && !expanded ? 3 : undefined} />
               </ProfileReveal>
             </View>
           )}

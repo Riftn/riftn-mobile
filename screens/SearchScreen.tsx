@@ -23,6 +23,7 @@ import {
   FlatList,
   Alert,
   type LayoutChangeEvent,
+  useWindowDimensions,
 } from "react-native";
 import { useBackPress } from "../hooks/useBackPress";
 
@@ -61,7 +62,7 @@ import { useIsFocusedLazy } from "../hooks/useIsFocusedLazy";
 import { useQueryClient } from '@tanstack/react-query';
 import ScreenHeader from "../components/ScreenHeader";
 import { PILL_ROW_HEIGHT } from "../components/page/pillMetrics";
-import { PageTabs } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
 import SwipeableRow from "../components/common/SwipeableRow";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { useCollapsibleHeader } from "../hooks/useCollapsibleHeader";
@@ -79,6 +80,8 @@ import { useUserProfileSheet } from '../context/UserProfileSheetContext';
 import { usePerfProbe } from '../libs/perfTrace';
 import DeferredTextInput from "../components/ui/DeferredTextInput";
 import ExploreCleanList, { ExploreCategoryWords } from "../components/Search/ExploreCleanList";
+import HeldPostMenu, { useHeldPostMenu } from "../components/Home/HeldPostMenu";
+import { ScrollerTileRow, ScrollerWallLoading, useOpenTile, useScrollerWall, wallRowKey, wallRows } from "../components/Search/ScrollerWall";
 import { DhbListingSoon } from "../components/Home/DhbListingSoon";
 import { isDhbListingQuery } from "../libs/dhb-listing";
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
@@ -184,6 +187,10 @@ async function fetchSearchPage(q: string, tab: TabKey, page: number) {
 
 /** Last trending list per Explore tab + category, so a tab seen before opens without a placeholder. */
 const trendingCache = new Map<string, { rows: UnifiedFeedItem[]; fetchedAt: number }>();
+
+/** Scroller's Explore: rows of the wall above the lists, and of the week's posts in them. */
+const WALL_LEAD_ROWS = 4;
+const WALL_WEEK_ROWS = 2;
 
 /** Tabs shown on the default explore screen (no accounts) */
 const EXPLORE_TABS = TABS.filter((t) => t.key !== "accounts");
@@ -966,6 +973,30 @@ const SearchScreen: React.FC = () => {
     );
   }, [activeTab, accounts, handleFollowChange, handleTabChange]);
 
+  // Scroller: posts are a two-column wall. With no topic picked the discovery
+  // lists sit after its first rows, as on phone web.
+  const { width: screenWidth } = useWindowDimensions();
+  const { menu: tileMenu, hold: holdTile } = useHeldPostMenu();
+  const openTile = useOpenTile();
+  const wall = useScrollerWall(!!scroller && !hasSearched, browseCategory,
+    activeTab === "all" ? "all" : (TABS.find((tab) => tab.key === activeTab)?.postType as FeedPostType) ?? "all");
+  const wallItems = useMemo(() => wallRows(wall.items), [wall.items]);
+  const weekRows = useMemo(() => wallRows(trendingVideos), [trendingVideos]);
+  const resultRows = useMemo(() => (scroller ? wallRows(visibleContent.map(toFeedItem)) : []), [scroller, visibleContent]);
+  const renderTileRow = useCallback(({ item }: { item: UnifiedFeedItem[] }) => (
+    <ScrollerTileRow items={item} screenWidth={screenWidth} onOpen={openTile} onHold={holdTile} />
+  ), [screenWidth, openTile, holdTile]);
+  const wallLead = useMemo(() => {
+    if (!scroller) return null;
+    if (wall.loading) return <ScrollerWallLoading screenWidth={screenWidth} />;
+    if (wall.failed) {
+      return <PageEmpty title={t("common.failedToLoad")} action={<KitButton label={t("common.retry")} onPress={() => void wall.retry()} />} />;
+    }
+    return browseCategory ? null : wallItems.slice(0, WALL_LEAD_ROWS).map((row) => (
+      <ScrollerTileRow key={wallRowKey(row)} items={row} screenWidth={screenWidth} onOpen={openTile} onHold={holdTile} />
+    ));
+  }, [scroller, wall.loading, wall.failed, wall.retry, browseCategory, wallItems, screenWidth, openTile, holdTile, t]);
+
   const scopedSearch = activeTab !== "accounts" && !!parseAuthorSearch(searchQuery);
   const ListFooter = useMemo(() => {
     if (loadingMore || video.pending === "append") {
@@ -1022,6 +1053,7 @@ const SearchScreen: React.FC = () => {
       value={browseCategory}
       onChange={pickBrowseCategory}
     />
+    {wallLead}
     {!browseCategory && (
       <View onLayout={handleCleanListLayout}>
         <ExploreCleanList
@@ -1041,8 +1073,13 @@ const SearchScreen: React.FC = () => {
         {activeTab === "live" ? <View /> : <TrendSortWords value={earnedSort} onChange={setTrendSort} />}
       </ExploreSection>
     )}
+    {scroller && !browseCategory && (hasTrending
+      ? weekRows.slice(0, WALL_WEEK_ROWS).map((row) => (
+        <ScrollerTileRow key={wallRowKey(row)} items={row} screenWidth={screenWidth} onOpen={openTile} onHold={holdTile} />
+      ))
+      : !trendingLoading && activeTab !== "live" && earnedRows ? <EarnedEmpty sort={earnedSort} /> : null)}
     </>
-  ), [categories, browseCategory, pickBrowseCategory, searchHistory, handleSuggestionClick, handleRemoveHistory, handleClearHistory, handleExploreTopic, handleCleanListLayout, handleNewMembersLayout, hasTrending, trendingLoading, activeTab, earnedSort, t]);
+  ), [categories, browseCategory, pickBrowseCategory, searchHistory, handleSuggestionClick, handleRemoveHistory, handleClearHistory, handleExploreTopic, handleCleanListLayout, handleNewMembersLayout, hasTrending, trendingLoading, activeTab, earnedSort, earnedRows, wallLead, scroller, weekRows, screenWidth, openTile, holdTile, t]);
 
   const renderContent = () => {
     // Loading
@@ -1142,6 +1179,37 @@ const SearchScreen: React.FC = () => {
         );
       }
 
+      const shared = {
+        onEndReached: scopedSearch || video.notice ? undefined : handleLoadMore,
+        onEndReachedThreshold: 0.5,
+        ListHeaderComponent: showRift ? <><DhbListingSoon />{AccountsCarousel}</> : AccountsCarousel,
+        ListFooterComponent: ListFooter,
+        ...panelEvents,
+        onScroll: scrollHandler,
+        scrollEventThrottle: 16,
+        scrollIndicatorInsets: { top: headerHeight },
+        refreshControl,
+        showsVerticalScrollIndicator: false,
+        contentContainerStyle: { paddingHorizontal: 0, paddingTop: headerHeight + 8, paddingBottom: insets.bottom + 80 },
+      };
+      if (scroller) {
+        return (
+          <Animated.FlatList
+            key="tiles"
+            data={resultRows}
+            renderItem={renderTileRow}
+            keyExtractor={wallRowKey}
+            initialNumToRender={4}
+            maxToRenderPerBatch={3}
+            windowSize={7}
+            ListEmptyComponent={
+              <Text className="py-6 text-center text-theme-neutrals-500 text-xs">{t("search.noContentResults")}</Text>
+            }
+            {...shared}
+          />
+        );
+      }
+
       return (
         <Animated.FlatList
           data={visibleContent}
@@ -1153,10 +1221,6 @@ const SearchScreen: React.FC = () => {
           keyExtractor={contentKeyExtractor}
           viewabilityConfig={viewabilityConfig}
           onViewableItemsChanged={onViewableItemsChanged}
-          onEndReached={scopedSearch || video.notice ? undefined : handleLoadMore}
-          onEndReachedThreshold={0.5}
-          ListHeaderComponent={showRift ? <><DhbListingSoon />{AccountsCarousel}</> : AccountsCarousel}
-          ListFooterComponent={ListFooter}
           ListEmptyComponent={
             accounts.length > 0 ? (
               <View className="py-6">
@@ -1166,13 +1230,7 @@ const SearchScreen: React.FC = () => {
               </View>
             ) : null
           }
-          {...panelEvents}
-          onScroll={scrollHandler}
-          scrollEventThrottle={16}
-          scrollIndicatorInsets={{ top: headerHeight }}
-          refreshControl={refreshControl}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 0, paddingTop: headerHeight + 8, paddingBottom: insets.bottom + 80 }}
+          {...shared}
         />
       );
     }
@@ -1299,17 +1357,45 @@ const SearchScreen: React.FC = () => {
     }
 
     // Not typing / not focused → new members, then trending
+    const idle = {
+      ref: idleListRef,
+      onTouchStart: () => {
+        if (!settleTimer.current) return;
+        clearInterval(settleTimer.current);
+        settleTimer.current = null;
+        navigation.setParams({ section: undefined });
+      },
+      keyboardDismissMode: "on-drag",
+      keyboardShouldPersistTaps: "handled",
+      style: { flex: 1 },
+      showsVerticalScrollIndicator: false,
+      ...panelEvents,
+      onScroll: scrollHandler,
+      scrollEventThrottle: 16,
+      scrollIndicatorInsets: { top: headerHeight },
+      contentContainerStyle: { paddingTop: headerHeight, paddingBottom: insets.bottom + 80 },
+      ListHeaderComponent: idleHeader,
+    } as const;
+    if (scroller) {
+      return (
+        <Animated.FlatList
+          key="wall"
+          {...idle}
+          data={browseCategory ? wallItems : wallItems.slice(WALL_LEAD_ROWS)}
+          renderItem={renderTileRow}
+          keyExtractor={wallRowKey}
+          initialNumToRender={browseCategory ? 4 : 1}
+          maxToRenderPerBatch={3}
+          windowSize={7}
+          onEndReached={wall.loadMore}
+          onEndReachedThreshold={1}
+          ListEmptyComponent={browseCategory && !wall.loading && !wall.failed ? <PageEmpty title={t("explorePage.noResults")} /> : null}
+        />
+      );
+    }
     return (
       <Animated.FlatList
-        ref={idleListRef}
-        onTouchStart={() => {
-          if (!settleTimer.current) return;
-          clearInterval(settleTimer.current);
-          settleTimer.current = null;
-          navigation.setParams({ section: undefined });
-        }}
-        keyboardDismissMode="on-drag"
-        keyboardShouldPersistTaps="handled"
+        {...idle}
         data={trendingLoading ? [] : trendingVideos}
         renderItem={renderTrendingItem}
         keyExtractor={trendingKeyExtractor}
@@ -1319,14 +1405,6 @@ const SearchScreen: React.FC = () => {
         maxToRenderPerBatch={1}
         windowSize={7}
         removeClippedSubviews={false}
-        style={{ flex: 1 }}
-        showsVerticalScrollIndicator={false}
-        {...panelEvents}
-        onScroll={scrollHandler}
-        scrollEventThrottle={16}
-        scrollIndicatorInsets={{ top: headerHeight }}
-        contentContainerStyle={{ paddingTop: headerHeight, paddingBottom: insets.bottom + 80 }}
-        ListHeaderComponent={idleHeader}
         ListEmptyComponent={trendingLoading ? (
           <View className="px-2 pt-2">
             <FeedCardSkeleton count={3} />
@@ -1486,6 +1564,7 @@ const SearchScreen: React.FC = () => {
         </ScreenHeader>
       </View>
       <DeHubRefreshMark refreshing={refreshing} topInset={headerHeight} />
+      {scroller ? <HeldPostMenu menu={tileMenu} /> : null}
     </View>
   );
 };
