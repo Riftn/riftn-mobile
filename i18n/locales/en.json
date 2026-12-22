@@ -20267,6 +20267,19 @@
     "title": "Tip credits",
     "unavailable": "Tip credits are currently unavailable."
   },
+  "tokenHold": {
+    "username": "Your tokens are held until the username is yours. If anything goes wrong, you get them back.",
+    "account": "You get the whole account: username, posts, followers and badges. Your tokens are held until it arrives, then the seller is paid.",
+    "slow": "This is taking longer than usual. Your tokens are safe: we'll finish it, or give them back."
+  },
+  "tokenEntry": {
+    "title": "Entry to {{name}}",
+    "fee": "Entry fee",
+    "note": "You pay once, straight to the owner. If you leave and come back, you don't pay again.",
+    "pay": "Pay and join",
+    "done": "You're in",
+    "slow": "Your payment is in and the door is opening. Try again in a minute, you won't be charged twice."
+  },
   "appTokens": {
     "reviewTransfer": "Review transfer",
     "transferComplete": "Transfer complete",

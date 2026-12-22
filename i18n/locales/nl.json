@@ -20326,6 +20326,19 @@
     "title": "Fooicredits",
     "unavailable": "Fooicredits zijn momenteel niet beschikbaar."
   },
+  "tokenHold": {
+    "username": "Je tokens worden vastgehouden tot de gebruikersnaam van jou is. Gaat er iets mis, dan krijg je ze terug.",
+    "account": "Je krijgt het hele account: gebruikersnaam, posts, volgers en badges. Je tokens worden vastgehouden tot het er is, daarna krijgt de verkoper betaald.",
+    "slow": "Dit duurt langer dan normaal. Je tokens zijn veilig: we ronden het af of je krijgt ze terug."
+  },
+  "tokenEntry": {
+    "title": "Toegang tot {{name}}",
+    "fee": "Toegangsprijs",
+    "note": "Je betaalt één keer, rechtstreeks aan de eigenaar. Ga je weg en kom je terug, dan betaal je niet opnieuw.",
+    "pay": "Betalen en meedoen",
+    "done": "Je bent binnen",
+    "slow": "Je betaling is binnen en de toegang gaat open. Probeer het over een minuut opnieuw, je betaalt niet twee keer."
+  },
   "appTokens": {
     "reviewTransfer": "Overdracht controleren",
     "transferComplete": "Overdracht voltooid",

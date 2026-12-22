@@ -20076,6 +20076,19 @@
     "title": "Créditos de propinas",
     "unavailable": "Por el momento, los créditos de propinas no están disponibles."
   },
+  "tokenHold": {
+    "username": "Tus tokens quedan retenidos hasta que el nombre de usuario sea tuyo. Si algo sale mal, los recuperas.",
+    "account": "Recibes la cuenta completa: nombre de usuario, publicaciones, seguidores e insignias. Tus tokens quedan retenidos hasta que llegue y entonces se paga al vendedor.",
+    "slow": "Está tardando más de lo normal. Tus tokens están a salvo: lo terminaremos o te los devolveremos."
+  },
+  "tokenEntry": {
+    "title": "Entrada a {{name}}",
+    "fee": "Precio de entrada",
+    "note": "Pagas una vez, directamente al dueño. Si sales y vuelves, no pagas de nuevo.",
+    "pay": "Pagar y unirse",
+    "done": "Ya estás dentro",
+    "slow": "Tu pago ha llegado y la entrada se está abriendo. Inténtalo en un minuto, no se te cobrará dos veces."
+  },
   "appTokens": {
     "reviewTransfer": "Revisar transferencia",
     "transferComplete": "Transferencia completada",

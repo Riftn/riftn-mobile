@@ -20940,6 +20940,19 @@
     "title": "Bahşiş kredileri",
     "unavailable": "Bahşiş kredileri şu anda kullanılamıyor."
   },
+  "tokenHold": {
+    "username": "Kullanıcı adı senin olana kadar tokenların bekletilir. Bir sorun olursa geri alırsın.",
+    "account": "Hesabın tamamını alırsın: kullanıcı adı, gönderiler, takipçiler ve rozetler. Hesap gelene kadar tokenların bekletilir, sonra satıcıya ödenir.",
+    "slow": "Bu normalden uzun sürüyor. Tokenların güvende: işlemi tamamlayacağız ya da geri vereceğiz."
+  },
+  "tokenEntry": {
+    "title": "{{name}} girişi",
+    "fee": "Giriş ücreti",
+    "note": "Bir kez, doğrudan sahibine ödersin. Ayrılıp dönersen yeniden ödemezsin.",
+    "pay": "Öde ve katıl",
+    "done": "İçeridesin",
+    "slow": "Ödemen ulaştı ve giriş açılıyor. Bir dakika sonra tekrar dene, iki kez ödeme alınmaz."
+  },
   "appTokens": {
     "reviewTransfer": "Transferi incele",
     "transferComplete": "Transfer tamamlandı",

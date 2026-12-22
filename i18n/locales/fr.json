@@ -20080,6 +20080,19 @@
     "title": "Crédits de pourboire",
     "unavailable": "Les crédits de pourboire sont actuellement indisponibles."
   },
+  "tokenHold": {
+    "username": "Tes tokens sont retenus jusqu'à ce que le nom d'utilisateur soit à toi. En cas de problème, tu les récupères.",
+    "account": "Tu reçois le compte entier : nom d'utilisateur, publications, abonnés et badges. Tes tokens sont retenus jusqu'à son arrivée, puis le vendeur est payé.",
+    "slow": "C'est plus long que d'habitude. Tes tokens sont en sécurité : on termine, ou on te les rend."
+  },
+  "tokenEntry": {
+    "title": "Entrée pour {{name}}",
+    "fee": "Prix d'entrée",
+    "note": "Tu paies une seule fois, directement au propriétaire. Si tu pars et reviens, tu ne repaies pas.",
+    "pay": "Payer et rejoindre",
+    "done": "C'est bon, tu es entré",
+    "slow": "Ton paiement est arrivé et l'accès s'ouvre. Réessaie dans une minute, tu ne seras pas débité deux fois."
+  },
   "appTokens": {
     "reviewTransfer": "Vérifier le transfert",
     "transferComplete": "Transfert terminé",
