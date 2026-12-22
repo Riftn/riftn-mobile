@@ -1,12 +1,12 @@
 import React, { createContext, useCallback, useContext, useDeferredValue, useRef, useState, useMemo, useEffect } from 'react';
 import { mediaHandoffThumb } from '../libs/mediaHandoffThumb';
-import { beginProfileCover, endProfileCover, onProfileCoverEnd } from '../libs/profileCover';
+import { beginProfileCover, endProfileCover, onProfileCoverEnd, onViewerLeaving } from '../libs/profileCover';
 import { Image, Platform, StyleSheet, View } from 'react-native';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { NavigationContainerRefContext } from '@react-navigation/core';
 import { FeedPlaybackActiveContext } from '../libs/visualActivity';
 import UserProfileBottomSheet from '../components/UserProfile/UserProfileBottomSheet';
-import { PROFILE_CLOSE_MS } from '../components/UserProfile/ProfileSurface';
+import { PROFILE_CLOSE_MS, PROFILE_WIPE_AWAY_MS } from '../components/UserProfile/ProfileSurface';
 import { setProfileDeepLinkHandler, setProfileSheetCloser } from '../libs/deeplink.events';
 import { useAppTheme } from './ThemeContext';
 import { prefetchUserProfile } from '../hooks/useUserProfileData';
@@ -59,6 +59,10 @@ const KEEP_PROFILE_MS = 45_000;
 const OPENED_FROM_PROFILE_MS = 1500;
 
 type ProfileReturn = { id: string; opts: ProfileOpenOptions | null; routeKey: string | undefined; at: number };
+/** A profile to come back to once what was opened from it closes. */
+type PendingReturn = ProfileReturn & { openedKey: string; media: boolean };
+/** Deep enough for any real trip; the oldest goes first. */
+const MAX_RETURNS = 12;
 
 /**
  * iPhone: a video opened from a profile is its own window over the app, and
@@ -134,10 +138,20 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
     if (afterMs <= 0) { setHandoff(null); return; }
     handoffTimerRef.current = setTimeout(() => { handoffTimerRef.current = null; setHandoff(null); }, afterMs);
   }, []);
-  const returnToProfileRef = useRef<ProfileReturn | null>(null);
+  // One per page that has a profile waiting, not only the last: a profile
+  // opened inside a replay forgot the profile that replay was opened from.
+  const returnsRef = useRef<PendingReturn[]>([]);
+  const returnFor = useCallback((routeKey: string | undefined) =>
+    returnsRef.current.find((entry) => entry.routeKey === routeKey), []);
+  /** Forgets the profile waiting on a page, and any opened further on from it. */
+  const dropReturn = useCallback((routeKey: string | undefined) => {
+    const at = returnsRef.current.findIndex((entry) => entry.routeKey === routeKey);
+    if (at >= 0) returnsRef.current.length = at;
+  }, []);
+  const currentKey = useCallback((): string | undefined => {
+    try { return nav?.isReady() ? nav.getCurrentRoute()?.key : undefined; } catch { return undefined; }
+  }, [nav]);
   const returnTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // The page left for the profile was a video or photo window.
-  const returnFromMediaRef = useRef(false);
   const cancelReturn = useCallback(() => {
     if (returnTimerRef.current) clearTimeout(returnTimerRef.current);
     returnTimerRef.current = null;
@@ -177,6 +191,8 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
   // is known to have arrived, or known to be no viewer at all.
   const [held, setHeld] = useState(false);
   const coverClaimedRef = useRef(false);
+  // A viewer is coming or going under the profile: see ProfileSurface.
+  const [wipe, setWipe] = useState(false);
   useEffect(() => onProfileCoverEnd(() => setHeld(false)), []);
   useEffect(() => {
     if (!held) return;
@@ -187,8 +203,9 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
     return () => { cancelAnimationFrame(frame); clearTimeout(backstop); };
   }, [held]);
 
-  const showUserProfile = useCallback((id: string, opts?: ProfileOpenOptions) => {
+  const openProfile = useCallback((id: string, opts: ProfileOpenOptions | undefined, overViewer: boolean) => {
     endProfileCover();
+    setWipe(overViewer);
     perfMark('profile:open');
     prefetchUserProfile(id);
     if (clearTimerRef.current) {
@@ -196,7 +213,6 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
       clearTimerRef.current = null;
     }
     closingProfileRef.current = null;
-    returnToProfileRef.current = null;
     if (returnTimerRef.current) clearTimeout(returnTimerRef.current);
     returnTimerRef.current = null;
     // Set all state together to prevent flicker
@@ -209,6 +225,10 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
     );
     setVisible(true);
   }, [theme, dropKept]);
+  const showUserProfile = useCallback((id: string, opts?: ProfileOpenOptions) => {
+    dropReturn(currentKey());
+    openProfile(id, opts, false);
+  }, [openProfile, dropReturn, currentKey]);
 
   const setFeedProfileHostActive = useCallback((active: boolean) => {
     feedProfileHostActiveRef.current = active;
@@ -227,6 +247,7 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
       beginProfileCover();
       setHeld(true);
     }
+    setWipe(false);
     setOpenComplete(false);
     setVisible(false);
     // Delay clearing identifier/options until the close animation finishes to prevent flicker
@@ -237,7 +258,7 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
     clearTimerRef.current = setTimeout(() => {
       clearProfile();
       clearTimerRef.current = null;
-    }, CLOSE_CLEAR_DELAY_MS + (holding ? COVER_BACKSTOP_MS : 0));
+    }, CLOSE_CLEAR_DELAY_MS + (holding ? COVER_BACKSTOP_MS + PROFILE_WIPE_AWAY_MS : 0));
   }, [clearProfile, nav]);
   const hideUserProfile = useCallback(() => closeProfile(true), [closeProfile]);
 
@@ -248,8 +269,8 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
   const dismissUserProfile = useCallback(() => {
     closeProfile(false);
     closingProfileRef.current = null;
-    returnToProfileRef.current = null;
-  }, [closeProfile]);
+    dropReturn(currentKey());
+  }, [closeProfile, dropReturn, currentKey]);
 
   const visibleRef = useRef(visible);
   visibleRef.current = visible;
@@ -261,17 +282,20 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
       let route: { name?: string; params?: any } | undefined;
       try { route = nav.getCurrentRoute(); key = (route as any)?.key; } catch { return; }
       const onMedia = !!route?.name && VIEWER_ROUTES.includes(route.name);
-      if (route?.name && COVERED_ENTRANCES.includes(route.name)) coverClaimedRef.current = true;
+      if (route?.name && COVERED_ENTRANCES.includes(route.name)) {
+        if (closingProfileRef.current && Platform.OS === 'android') setWipe(true);
+        coverClaimedRef.current = true;
+      }
       else endProfileCover();
       // Left the page again before the profile came back: it stays closed.
-      if (returnTimerRef.current && key !== returnToProfileRef.current?.routeKey) cancelReturn();
+      if (returnTimerRef.current && !returnFor(key)) cancelReturn();
       const closing = closingProfileRef.current;
       if (closing) {
         closingProfileRef.current = null;
         // Something was opened from the profile: come back to it.
         if (key && key !== closing.routeKey && Date.now() - closing.at < OPENED_FROM_PROFILE_MS) {
-          returnToProfileRef.current = closing;
-          returnFromMediaRef.current = onMedia;
+          dropReturn(closing.routeKey);
+          returnsRef.current = [...returnsRef.current, { ...closing, openedKey: key, media: onMedia }].slice(-MAX_RETURNS);
           // Photos too: a post opened from a profile over Public Chat showed
           // the chat for a moment on the way in and out (Requests board).
           if (Platform.OS === 'ios' && onMedia) {
@@ -284,28 +308,40 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
       }
       // The video has gone. Back on the page it came from, the stage waits for
       // the profile to come back over it; anywhere else it goes at once.
-      if (!onMedia) endHandoff(returnToProfileRef.current && key === returnToProfileRef.current.routeKey ? HANDOFF_RELEASE_MS : 0);
-      const back = returnToProfileRef.current;
-      if (back && key === back.routeKey && !visibleRef.current) {
-        if (Platform.OS === 'ios' && returnFromMediaRef.current) {
+      if (!onMedia) endHandoff(returnFor(key) ? HANDOFF_RELEASE_MS : 0);
+      const back = returnFor(key);
+      if (!back) {
+        // On a tab with nothing open over it: whatever waited on another page
+        // was left behind, not gone back to.
+        try { if (nav.getRootState?.()?.index === 0) returnsRef.current = []; } catch {}
+        return;
+      }
+      if (!visibleRef.current) {
+        if (Platform.OS === 'ios' && back.media) {
           if (returnTimerRef.current) return;
           returnTimerRef.current = setTimeout(() => {
             returnTimerRef.current = null;
-            const pending = returnToProfileRef.current;
-            if (!pending || visibleRef.current) return;
-            let now: string | undefined;
-            try { now = nav.getCurrentRoute()?.key; } catch {}
-            if (now !== pending.routeKey) { endHandoff(); return; }
-            returnToProfileRef.current = null;
-            showUserProfile(pending.id, pending.opts ?? undefined);
+            if (visibleRef.current) return;
+            const pending = returnFor(currentKey());
+            if (pending !== back) { endHandoff(); return; }
+            dropReturn(back.routeKey);
+            openProfile(back.id, back.opts ?? undefined, false);
           }, IOS_RETURN_AFTER_MEDIA_MS);
           return;
         }
-        returnToProfileRef.current = null;
-        showUserProfile(back.id, back.opts ?? undefined);
+        dropReturn(back.routeKey);
+        openProfile(back.id, back.opts ?? undefined, false);
       }
     });
-  }, [nav, showUserProfile, endHandoff, cancelReturn]);
+  }, [nav, openProfile, endHandoff, cancelReturn, returnFor, dropReturn, currentKey]);
+  // Android: told before the viewer is popped, so the profile is back in the
+  // same render and follows its slide.
+  useEffect(() => onViewerLeaving((routeKey) => {
+    const back = returnsRef.current.find((entry) => entry.openedKey === routeKey);
+    if (!back || visibleRef.current) return;
+    dropReturn(back.routeKey);
+    openProfile(back.id, back.opts ?? undefined, true);
+  }), [openProfile, dropReturn]);
   useEffect(() => () => {
     if (handoffTimerRef.current) clearTimeout(handoffTimerRef.current);
     if (returnTimerRef.current) clearTimeout(returnTimerRef.current);
@@ -466,6 +502,7 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
           <UserProfileBottomSheet
             visible={visible && presentation === 'modal'}
             held={held}
+            wipe={wipe}
             covering={covered}
             usernameOrAddress={identifier ?? kept}
             parked={identifier === null && kept !== null}

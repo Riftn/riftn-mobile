@@ -2,7 +2,7 @@ import React from 'react';
 import { act, create } from 'react-test-renderer';
 import { NavigationContainerRefContext } from '@react-navigation/core';
 import { UserProfileSheetProvider, useUserProfileSheet } from '../../context/UserProfileSheetContext';
-import { endProfileCover, isProfileCovering } from '../../libs/profileCover';
+import { endProfileCover, isProfileCovering, notifyViewerLeaving } from '../../libs/profileCover';
 import { ScreenNames } from '../../navigation/ScreenNames';
 
 jest.mock('dehub-jsx/jsx-runtime', () => require('react/jsx-runtime'));
@@ -16,7 +16,7 @@ jest.mock('../../components/UserProfile/UserProfileBottomSheet', () => {
   const element = require('react').createElement;
   return function Profile(props: object) { return element('Profile', props); };
 });
-jest.mock('../../components/UserProfile/ProfileSurface', () => ({ PROFILE_CLOSE_MS: 120 }));
+jest.mock('../../components/UserProfile/ProfileSurface', () => ({ PROFILE_CLOSE_MS: 120, PROFILE_WIPE_AWAY_MS: 240 }));
 jest.mock('../../libs/deeplink.events', () => ({ setProfileDeepLinkHandler: jest.fn(), setProfileSheetCloser: jest.fn() }));
 jest.mock('../../libs/visualActivity', () => ({ FeedPlaybackActiveContext: require('react').createContext(true) }));
 jest.mock('../../libs/profile-presentation', () => ({ resolveProfilePresentation: () => 'modal' }));
@@ -82,4 +82,35 @@ it('does not wait for a page, for nothing, or for Back', () => {
   expect(back.sheet().held).toBe(false);
   expect(isProfileCovering()).toBe(false);
   back.done();
+});
+
+it('comes back with the viewer still leaving, not after it', () => {
+  const at = open();
+  act(() => { at.profile().hideUserProfile(); at.go({ key: 'live', name: ScreenNames.LiveViewer }); });
+  expect(at.sheet().wipe).toBe(true);
+  act(() => { jest.advanceTimersByTime(2000); });
+  act(() => notifyViewerLeaving('live'));
+  expect(at.sheet()).toMatchObject({ visible: true, wipe: true, usernameOrAddress: 'member' });
+  act(() => at.go({ key: 'post', name: ScreenNames.FeedDetail }));
+  expect(at.sheet()).toMatchObject({ visible: true, wipe: true, usernameOrAddress: 'member' });
+  at.done();
+});
+
+it('a profile opened inside the replay does not lose the one it was opened from', () => {
+  const at = open();
+  act(() => { at.profile().hideUserProfile(); at.go({ key: 'live', name: ScreenNames.LiveViewer }); });
+  act(() => { jest.advanceTimersByTime(2000); });
+  act(() => at.profile().showUserProfile('viewer'));
+  expect(at.sheet().usernameOrAddress).toBe('viewer');
+  act(() => at.sheet().onDismiss());
+  act(() => at.sheet().onCloseComplete());
+  expect(at.sheet().visible).toBe(false);
+  act(() => { notifyViewerLeaving('live'); at.go({ key: 'post', name: ScreenNames.FeedDetail }); });
+  expect(at.sheet()).toMatchObject({ visible: true, usernameOrAddress: 'member' });
+  // Back from it is the end of the trip.
+  act(() => at.sheet().onDismiss());
+  act(() => at.go({ key: 'home', name: 'Home' }));
+  act(() => at.go({ key: 'post', name: ScreenNames.FeedDetail }));
+  expect(at.sheet().visible).toBe(false);
+  at.done();
 });

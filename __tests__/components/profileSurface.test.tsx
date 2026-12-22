@@ -24,7 +24,7 @@ jest.mock('react-native-reanimated', () => ({
   default: { View: 'AnimatedView' },
   Easing: { out: (f: unknown) => f, in: (f: unknown) => f, cubic: 'cubic', quad: 'quad' },
   runOnJS: (fn: (...args: unknown[]) => void) => fn,
-  useSharedValue: (value: number) => ({ value }),
+  useSharedValue: (value: number) => require('react').useRef({ value }).current,
   useAnimatedStyle: (fn: () => object) => fn(),
   withTiming: (value: number, _config: unknown, done?: (finished: boolean) => void) => {
     if (done) finishSlide.push(done);
@@ -73,6 +73,25 @@ it('stays solid while what was opened from it arrives, then fades', () => {
   expect(tree.root.findByType('AnimatedView' as any).props.pointerEvents).toBe('none');
   act(() => { tree.update(at(false, false)); });
   expect(finishSlide).toHaveLength(fades + 1);
+  act(() => tree.unmount());
+});
+
+it('is uncovered and covers again without ever fading over a viewer', () => {
+  let tree!: ReturnType<typeof create>;
+  const done = jest.fn();
+  const back = jest.fn();
+  const at = (visible: boolean, held: boolean) => <ProfileSurface visible={visible} held={held} wipe onClose={jest.fn()} onOpenComplete={back} onCloseComplete={done}>profile</ProfileSurface>;
+  act(() => { tree = create(at(true, false)); });
+  act(() => { finishSlide[finishSlide.length - 1](true); });
+  expect(back).toHaveBeenCalledTimes(1);
+  const opacity = () => tree.root.findAllByType('AnimatedView' as any)[2].props.style[1].opacity;
+  act(() => { tree.update(at(false, true)); });
+  act(() => { tree.update(at(false, false)); });
+  expect(opacity()).toBe(1);
+  expect(tree.root.findAllByType('AnimatedView' as any)[0].props.style[1].overflow).toBe('hidden');
+  act(() => { finishSlide[finishSlide.length - 1](true); });
+  expect(done).toHaveBeenCalledTimes(1);
+  expect(tree.root.findAllByType('AnimatedView' as any)).toHaveLength(0);
   act(() => tree.unmount());
 });
 

@@ -3,7 +3,7 @@ import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { isEdgeToEdgeRoute, useEdgeToEdgeMedia } from "../../libs/edgeToEdgeMedia";
-import { endProfileCover, isProfileCovering, onProfileCoverEnd } from "../../libs/profileCover";
+import { endProfileCover, forgetViewerFromProfile, isProfileCovering, noteViewerFromProfile, notifyViewerLeaving, onProfileCoverEnd } from "../../libs/profileCover";
 
 type Navigation = {
   addListener: (type: any, listener: (event: any) => void) => () => void;
@@ -16,8 +16,9 @@ type Navigation = {
  * up by the height of the status bar, header under the clock. The tabs already
  * pad themselves back down; this does the same for the pages of the stack.
  */
-export default function MediaSteadyPage({ name, presentation, navigation, children }: {
+export default function MediaSteadyPage({ name, routeKey, presentation, navigation, children }: {
   name: string;
+  routeKey: string;
   presentation?: string;
   navigation: Navigation;
   children: ReactNode;
@@ -31,13 +32,23 @@ export default function MediaSteadyPage({ name, presentation, navigation, childr
 
   useEffect(() => {
     if (!viewer || !isProfileCovering()) return;
+    noteViewerFromProfile(routeKey);
     const offArrived = navigation.addListener("transitionEnd", (event) => {
       if (!event?.data?.closing) endProfileCover();
     });
     // Reads the route's options again, so Back slides the viewer away as usual.
     const offEnd = onProfileCoverEnd(() => navigation.setOptions({}));
     return () => { offArrived(); offEnd(); };
-  }, [viewer, navigation]);
+  }, [viewer, navigation, routeKey]);
+
+  useEffect(() => {
+    if (!viewer || Platform.OS !== "android") return;
+    const off = navigation.addListener("beforeRemove", (event) => {
+      const type = event?.data?.action?.type;
+      if (!event?.defaultPrevented && (type === "GO_BACK" || type === "POP")) notifyViewerLeaving(routeKey);
+    });
+    return () => { off(); forgetViewerFromProfile(routeKey); };
+  }, [viewer, navigation, routeKey]);
 
   return <View style={pads ? { flex: 1, paddingTop: top } : FILL}>{children}</View>;
 }

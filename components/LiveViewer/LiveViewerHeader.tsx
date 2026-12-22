@@ -51,6 +51,8 @@ interface LiveViewerHeaderProps {
   viewerAddress?: string;
   /** When the broadcast started, for "Started 12 minutes ago". */
   startedAt?: Date | null;
+  /** The start time is still on its way: its line is kept, so the name never moves. */
+  startedPending?: boolean;
   /** Sends the live ripple out from behind the face. */
   isLive?: boolean;
   fallbackMinter?: string | number;
@@ -72,6 +74,7 @@ const LiveViewerHeader: React.FC<LiveViewerHeaderProps> = ({
   onUnfollow,
   viewerAddress,
   startedAt,
+  startedPending,
   isLive,
   fallbackMinter,
   onOptionsPress,
@@ -201,7 +204,7 @@ const LiveViewerHeader: React.FC<LiveViewerHeaderProps> = ({
             <Text style={styles.meta} numberOfLines={1}>
               {startedLabel}
             </Text>
-          ) : null}
+          ) : startedPending ? <Text style={styles.meta}>{" "}</Text> : null}
         </Pressable>
       </View>
 

@@ -307,7 +307,7 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
           {profileBar}
           {chat}
           {/* The page runs under the Android keys, so the bar lifts over them. */}
-          <StandaloneTabBar onBeforeNavigate={onDismiss} overKeys={runsUnderKeys} keysLift={keysLift} />
+          <StandaloneTabBar onBeforeNavigate={onDismiss} onScreen={visible} overKeys={runsUnderKeys} keysLift={keysLift} />
           </View>
         </View>
         </TabBarHideProvider>

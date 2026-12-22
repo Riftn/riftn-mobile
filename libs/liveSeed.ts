@@ -28,3 +28,13 @@ export function liveSeed(nft: any): LiveSeed {
     tips: Number.isFinite(tips) && tips > 0 ? tips : 0,
   };
 }
+
+/**
+ * Whether what was tapped is over and will play as a replay. Only when the tap
+ * says so itself: a live that has not loaded yet must not open as "ended".
+ */
+export function opensAsReplay(params: { isLive?: unknown; nft?: any }): boolean {
+  if (params.isLive !== false) return false;
+  const info = params.nft?.streamInfo;
+  return !(info?.isLockContent || info?.isPayPerView);
+}
