@@ -72,7 +72,9 @@ import {
   keepLiveMiniSound,
   setLiveMiniPlayer,
   setLiveMiniSeat,
+  STEADY_CHECK_MS,
   subscribeLiveMini,
+  trackSteadyPlayback,
   type LiveMini,
 } from "../../libs/live-mini";
 
@@ -121,6 +123,35 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
   const wantsPlayback = useRef(!entry.paused);
   const [viewerPaused, setViewerPaused] = useState(!!entry.paused);
 
+  // iPhone: the live over WebRTC carries picture and sound until this window's
+  // own HLS player runs steadily, and takes over again if that one stops.
+  const [steady, setSteady] = useState(false);
+  const [stuck, setStuck] = useState(false);
+  const canBridge = Platform.OS === "ios" && !!entry.webrtc && entry.mode !== "away";
+  useEffect(() => {
+    if (!canBridge) return;
+    const look = trackSteadyPlayback();
+    const timer = setInterval(() => {
+      try {
+        const now = look(player.currentTime, player.playing);
+        setSteady(now.steady);
+        setStuck(now.stuck);
+      } catch { /* Released with the window. */ }
+    }, STEADY_CHECK_MS);
+    return () => clearInterval(timer);
+  }, [canBridge, player]);
+  const [bridgePictured, setBridgePictured] = useState(false);
+  const whep = useWhepStream({
+    // The listen bar has no picture to start one with, so it only keeps one.
+    enabled: canBridge && !steady && !viewerPaused && !paused && !ended && !inCall &&
+      (!!entry.webrtcOnScreen || stuck || bridgePictured) && (entry.mode === "video" || bridgePictured),
+    stream: entry.webrtc,
+    muted: !!entry.muted,
+  });
+  useEffect(() => setBridgePictured(whep.hasPicture), [whep.hasPicture]);
+  /** One sound at a time: this player is silent while WebRTC carries it. */
+  const silent = !!entry.muted || whep.hasPicture;
+
   // One sound at a time: another player starting closes this one.
   useEffect(() => {
     setLiveMiniPlayer(entry.url, player);
@@ -141,13 +172,13 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entry.url, player]);
 
-  // The sound button, and the sound coming back once the viewer's WebRTC
-  // picture has closed behind this window.
+  // The sound button, and the sound coming back once a WebRTC picture has
+  // closed: closing it switches the phone's sound off with it.
   useEffect(() => {
-    try { player.muted = !!entry.muted; } catch {}
-    if (Platform.OS !== "ios" || entry.muted || !playing) return;
+    try { player.muted = silent; } catch {}
+    if (Platform.OS !== "ios" || silent || !playing) return;
     return keepLiveMiniSound(player, entry.url);
-  }, [player, entry.url, entry.muted, playing]);
+  }, [player, entry.url, silent, playing]);
 
   // A call takes the sound; the live waits paused until you play it again.
   useEffect(() => {
@@ -269,7 +300,7 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
   const togglePlay = useCallback(() => {
     if (paused || ended) return;
     try {
-      if (player.playing) {
+      if (player.playing || whep.hasPicture) {
         wantsPlayback.current = false;
         setViewerPaused(true);
         player.pause();
@@ -283,7 +314,8 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
       player.replace(source);
       player.play();
     } catch {}
-  }, [player, source, paused, ended]);
+  }, [player, source, paused, ended, whep.hasPicture]);
+  const running = playing || whep.hasPicture;
 
   const restore = useCallback(() => {
     navigation.navigate(ScreenNames.LiveViewer, entry.params);
@@ -291,11 +323,11 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
 
   if (entry.mode === "away") return null;
   return entry.mode === "video" ? (
-    <CornerWindow entry={entry} player={player} playing={playing} ready={ready} aspect={aspect}
-      allowBridge={!viewerPaused && !paused && !ended && !inCall}
+    <CornerWindow entry={entry} player={player} playing={running} ready={ready} aspect={aspect}
+      whep={whep}
       onTogglePlay={togglePlay} onRestore={restore} />
   ) : (
-    <ListenBar entry={entry} playing={playing} onTogglePlay={togglePlay} onRestore={restore} />
+    <ListenBar entry={entry} playing={running} onTogglePlay={togglePlay} onRestore={restore} />
   );
 }
 
@@ -306,8 +338,8 @@ type Props = {
   onRestore: () => void;
 };
 
-function CornerWindow({ entry, player, playing, ready, aspect, allowBridge, onTogglePlay, onRestore }: Props & {
-  allowBridge: boolean;
+function CornerWindow({ entry, player, playing, ready, aspect, whep, onTogglePlay, onRestore }: Props & {
+  whep: ReturnType<typeof useWhepStream>;
   player: VideoPlayer;
   ready: boolean;
   aspect: number;
@@ -318,24 +350,6 @@ function CornerWindow({ entry, player, playing, ready, aspect, allowBridge, onTo
   const viewRef = useRef<VideoView>(null);
   const [firstFrame, setFirstFrame] = useState(false);
   const pipSupported = isPictureInPictureSupported();
-  // iPhone: the viewer's WebRTC picture carries on here until this window's
-  // own HLS player shows one. A cold HLS copy can take many seconds, and one
-  // AVPlayer refuses never comes, which left the window empty.
-  const whep = useWhepStream({
-    enabled: allowBridge && Platform.OS === "ios" && !!entry.webrtc && !firstFrame,
-    stream: entry.webrtc,
-    // The HLS player carries the sound once it plays; never both at once.
-    muted: !allowBridge || !!entry.muted || playing,
-  });
-  const bridging = !!whep.stream && !firstFrame;
-  // The bridge closing switches the phone's sound off with it.
-  const bridged = useRef(false);
-  useEffect(() => {
-    if (whep.stream) { bridged.current = true; return; }
-    if (!bridged.current) return;
-    bridged.current = false;
-    return keepLiveMiniSound(player, entry.url);
-  }, [whep.stream, player, entry.url]);
   const [bounds, setBounds] = useState<{ width: number; height: number } | null>(null);
 
   const portrait = aspect < 1;
@@ -467,7 +481,7 @@ function CornerWindow({ entry, player, playing, ready, aspect, allowBridge, onTo
                 onPictureInPictureStart={() => setPictureInPicturePlayer(player)}
                 onPictureInPictureStop={releasePiP}
               />
-              {bridging && whep.stream ? (
+              {whep.stream ? (
                 <View style={StyleSheet.absoluteFill} pointerEvents="none">
                   <LiveWebRtcView stream={whep.stream} objectFit="cover" onVideoSize={whep.onPicture} />
                 </View>

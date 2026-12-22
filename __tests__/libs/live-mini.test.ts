@@ -1,5 +1,5 @@
 import type { VideoPlayer } from 'expo-video';
-import { closeLiveMini, closeOtherLiveMini, getLiveMini, handBackLiveMiniPlayer, keepLiveMiniSound, liveMiniOwnsPlayer, openLiveMini, setLiveMiniMode, setLiveMiniMuted, setLiveMiniPlayer, setLiveMiniSeat, takeLiveMiniSeat } from '../../libs/live-mini';
+import { closeLiveMini, closeOtherLiveMini, getLiveMini, handBackLiveMiniPlayer, keepLiveMiniSound, liveMiniOwnsPlayer, openLiveMini, setLiveMiniMode, setLiveMiniMuted, setLiveMiniPlayer, setLiveMiniSeat, takeLiveMiniSeat, trackSteadyPlayback } from '../../libs/live-mini';
 
 const base = { url: 'https://x/a.m3u8', title: 'Live', host: '@a', params: {}, mode: 'video' as const, countsAsViewer: true };
 
@@ -67,6 +67,20 @@ describe('live mini', () => {
     expect(set).not.toHaveBeenCalled();
     stop();
     jest.useRealTimers();
+  });
+
+  it('trusts its own player only after it keeps moving, and drops it when it stands still', () => {
+    const look = trackSteadyPlayback();
+    // One frame and then loading for good, as on a slow broadcast.
+    expect([look(0, false), look(1, true), look(1, false), look(1, false), look(1, false), look(1, false)].at(-1))
+      .toEqual({ steady: false, stuck: true });
+    expect([2, 3, 4].map((time) => look(time, true).steady)).toEqual([false, false, false]);
+    expect(look(5, true)).toEqual({ steady: true, stuck: false });
+    // A short hiccup changes nothing, a long one does.
+    expect(look(5, true).steady).toBe(true);
+    expect(look(6, true).steady).toBe(true);
+    expect([6, 6, 6].map((time) => look(time, true).steady)).toEqual([true, true, true]);
+    expect(look(6, false)).toEqual({ steady: false, stuck: true });
   });
 
   it('keeps a paused, silent handoff quiet across mode changes', () => {
