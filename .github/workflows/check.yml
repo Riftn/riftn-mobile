@@ -1,0 +1,21 @@
+name: Phone check frames
+on:
+  push:
+    branches: [checks/phone-check-frames]
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: swiftc check.swift -o check
+      - run: ./check old 0x4AAAAAAG4CCHp1lPZgZ8iK
+      - run: ./check new 0x4AAAAAAG4CCHp1lPZgZ8iK
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone-check-frames
+          path: '*.png'
+          retention-days: 3
