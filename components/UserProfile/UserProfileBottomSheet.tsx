@@ -12,6 +12,8 @@ export interface UserProfileBottomSheetProps {
   /** The page under the profile is out of the way, so nothing can show through it. */
   covering?: boolean;
   /** Steps aside for a page opened from the profile, which comes back after it. */
+  /** Android: closed, but drawn until what was opened from it is in place under it. */
+  held?: boolean;
   onClose: () => void;
   /** The person left the profile (Back, swipe, a tab): it stays closed. Falls back to onClose. */
   onDismiss?: () => void;
@@ -38,7 +40,7 @@ function content() {
 /** Paint and move the light page before evaluating the profile's feed and hooks. */
 export default function UserProfileBottomSheet(props: UserProfileBottomSheetProps) {
   usePerfProbe("ProfileSheet");
-  const { visible, usernameOrAddress, embedded, onClose, onDismiss = onClose, onOpenComplete, onCloseComplete, onWindowShown, onNeverShown, parked = false, covering = false } = props;
+  const { visible, held, usernameOrAddress, embedded, onClose, onDismiss = onClose, onOpenComplete, onCloseComplete, onWindowShown, onNeverShown, parked = false, covering = false } = props;
   const [readyIdentifier, setReadyIdentifier] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const visibleRef = useRef(visible);
@@ -87,7 +89,7 @@ export default function UserProfileBottomSheet(props: UserProfileBottomSheetProp
     </View>
   ) : null;
   return <>
-    <ProfileSurface visible={visible} keepMounted={!!usernameOrAddress} onClose={onDismiss} onOpenComplete={complete} onCloseComplete={onCloseComplete} onWindowShown={onWindowShown} onNeverShown={onNeverShown}>
+    <ProfileSurface visible={visible} held={held} keepMounted={!!usernameOrAddress} onClose={onDismiss} onOpenComplete={complete} onCloseComplete={onCloseComplete} onWindowShown={onWindowShown} onNeverShown={onNeverShown}>
       {/* Until the page under it is out of the way, and from the moment it is
           back, the profile is solid: a canvas theme's page is see-through. */}
       <PageBacking solid={!covering} />

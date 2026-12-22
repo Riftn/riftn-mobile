@@ -3,6 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
+import LateArrival from "../common/LateArrival";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useOpenPage } from "../page/openPage";
 import { getUnifiedFeed } from "../../services/feed.unified.service";
@@ -23,8 +24,13 @@ export default function CreatorTipCard({ wallet }: { wallet: string }) {
       return pickCreatorTip((res?.result ?? []) as TipPost[], Date.now());
     },
   });
+  const [late] = useState(!tip);
   if (!due || !tip) return null;
-  return <CreatorTipView tip={tip} onClose={close} onPace={(pace) => { setPace(pace); close(); }} />;
+  return (
+    <LateArrival late={late}>
+      <CreatorTipView tip={tip} onClose={close} onPace={(pace) => { setPace(pace); close(); }} />
+    </LateArrival>
+  );
 }
 
 function Chip({ label, onPress, expanded }: { label: string; onPress: () => void; expanded?: boolean }) {
