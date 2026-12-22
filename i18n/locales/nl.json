@@ -10461,6 +10461,15 @@
     "replayNone": "Geen opname beschikbaar",
     "replayFailed": "Opname niet beschikbaar"
   },
+  "shopAddress": {
+    "name": "Volledige naam *",
+    "address1": "Adres *",
+    "address2": "Appartement / suite / unit",
+    "city": "Plaats *",
+    "state": "Staat / Provincie",
+    "zip": "Postcode *",
+    "country": "Land *"
+  },
   "liveShop": {
     "title": "Shop in deze stream",
     "onAir": "In de uitzending",

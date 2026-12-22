@@ -29,7 +29,7 @@ import { dehubAuthHeaders } from "../services/ai.service";
 import { toastError, toastSuccess } from "../libs/toast";
 import { createLogger } from "../libs/logger";
 import { APP_TOKENS_QUERY_KEY } from "./useAppTokens";
-import { buyShopItemWithAppTokens, getAppTokensConfig } from "../services/app-tokens.service";
+import { buyShopItemWithAppTokens, getAppTokensConfig, type ShopRecipient } from "../services/app-tokens.service";
 
 const log = createLogger("useStreamShopping");
 
@@ -352,6 +352,7 @@ export function useLiveCheckout(
     mutationFn: async (params: {
       quote: LiveQuote;
       shippingAddress?: string;
+      recipient?: ShopRecipient;
       notes?: string;
       /**
        * A transfer that already went out for this quote. Present only on a
@@ -361,7 +362,7 @@ export function useLiveCheckout(
        */
       paidTxHash?: string;
     }) => {
-      const { quote, shippingAddress, notes, paidTxHash } = params;
+      const { quote, shippingAddress, recipient, notes, paidTxHash } = params;
 
       if (quote.payWithTokens && !paidTxHash) {
         const paid = await buyShopItemWithAppTokens({
@@ -369,6 +370,7 @@ export function useLiveCheckout(
           variantId: quote.variantId,
           tokenId: key,
           shippingAddress,
+          recipient,
           notes,
           tokens: quote.dhbAmount,
           key: orderKey(),

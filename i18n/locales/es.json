@@ -10324,6 +10324,15 @@
     "replayNone": "No hay grabación disponible",
     "replayFailed": "Grabación no disponible"
   },
+  "shopAddress": {
+    "name": "Nombre completo *",
+    "address1": "Dirección *",
+    "address2": "Piso / Puerta",
+    "city": "Ciudad *",
+    "state": "Provincia / Estado",
+    "zip": "Código postal *",
+    "country": "País *"
+  },
   "liveShop": {
     "title": "Compra en esta emisión",
     "onAir": "En emisión",

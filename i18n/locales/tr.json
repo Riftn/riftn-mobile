@@ -11182,6 +11182,15 @@
     "replayNone": "Kayıt yok",
     "replayFailed": "Kayıt kullanılamıyor"
   },
+  "shopAddress": {
+    "name": "Ad Soyad *",
+    "address1": "Adres *",
+    "address2": "Daire / Kat",
+    "city": "Şehir *",
+    "state": "İl / Bölge",
+    "zip": "Posta Kodu *",
+    "country": "Ülke *"
+  },
   "liveShop": {
     "title": "Bu yayından alışveriş yapın",
     "onAir": "Yayında",

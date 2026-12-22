@@ -10328,6 +10328,15 @@
     "replayNone": "Aucun enregistrement disponible",
     "replayFailed": "Enregistrement indisponible"
   },
+  "shopAddress": {
+    "name": "Nom complet *",
+    "address1": "Adresse postale *",
+    "address2": "Appartement / Suite / Unité",
+    "city": "Ville *",
+    "state": "État / Province",
+    "zip": "Code postal *",
+    "country": "Pays *"
+  },
   "liveShop": {
     "title": "Achetez dans ce direct",
     "onAir": "À l'antenne",
