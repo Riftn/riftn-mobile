@@ -331,6 +331,8 @@ const PAUSE_ZONE_END = 2 / 3;
 /** The player's button row along the bottom, and the scrubber row above it. */
 const TOOLS_HEIGHT = CHROME_SIZE;
 const SCRUB_HEIGHT = 44;
+/** The Scroller feed's line lies on top of the bottom bar; this is the part above it a finger can grab. */
+const BAR_SCRUB_HEIGHT = 28;
 const EDGE_BACK_CLAIM = 20;
 const EDGE_BACK_FAIL_Y = 12;
 // iPhone too: the viewer is a transparent modal, which has no sideways pop
@@ -1159,7 +1161,9 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
 
   // Keep the playback clock out of layout and Fabric commits while paging.
   const progress = useRef(new Animated.Value(0)).current;
-  const trackWidth = Math.max(1, SCREEN_WIDTH - EDGE * 2);
+  const lineOnBar = scroller && !!onFeedMenu;
+  const scrubHeight = lineOnBar ? BAR_SCRUB_HEIGHT : SCRUB_HEIGHT;
+  const trackWidth = Math.max(1, SCREEN_WIDTH - (lineOnBar ? 0 : EDGE * 2));
   useEffect(() => {
     Animated.timing(progress, {
       toValue: 0, duration: 0, useNativeDriver: true, isInteraction: false,
@@ -2866,7 +2870,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
   // The root safe area or Home's pager already clears navigation.
   const playbackInset = 0;
   const scrubBottom = playbackButtons ? playbackInset + 44 : onFeedMenu ? 0 : EDGE + (toolsVisible ? TOOLS_HEIGHT : 0);
-  const stackBottom = scrubBottom + (videoUrl ? SCRUB_HEIGHT : onFeedMenu ? 14 : 12);
+  const stackBottom = scrubBottom + (videoUrl ? scrubHeight : onFeedMenu ? 14 : 12);
   const watchFullscreenStyle = useAnimatedStyle(() => ({
     top: Math.min(watchBottom + 6, itemHeight - stackBottom - overlayHeight.value - 48),
   }), [watchBottom, itemHeight, stackBottom]);
@@ -3300,17 +3304,17 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
         <KeepDarkScope>
         <GestureDetector gesture={scrubGesture}>
           <View
-            style={styles.scrubHitArea}
+            style={[styles.scrubHitArea, lineOnBar && styles.scrubHitAreaOnBar]}
             onLayout={onScrubTrackLayout}
             {...scrubTouchGuard}
             accessibilityRole="adjustable"
           >
-            <View style={[styles.scrubLine, scrubbing && styles.scrubLineActive]}>
+            <View style={[styles.scrubLine, scrubbing && styles.scrubLineActive, lineOnBar && styles.scrubLineOnBar]}>
               <Animated.View
                 style={[styles.scrubFill, scrubbing && styles.scrubFillActive, scroller && { backgroundColor: appTheme.colors.accent }, scrubFillStyle]}
               />
             </View>
-            <Animated.View style={[styles.scrubThumbSlot, scrubThumbStyle]} pointerEvents="none">
+            <Animated.View style={[styles.scrubThumbSlot, lineOnBar && (scrubbing ? styles.scrubLensSlotOnBar : styles.scrubThumbSlotOnBar), scrubThumbStyle]} pointerEvents="none">
               {scrubbing ? (
                 // The lens: the line under the finger, drawn larger inside glass.
                 <Reanimated.View entering={ZoomIn.duration(160)} style={styles.scrubLens}>
@@ -3339,7 +3343,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
             duration={getClipDuration()}
             trackWidth={trackWidth}
             visible={scrubbing}
-            bottom={SCRUB_HEIGHT / 2 + 24}
+            bottom={lineOnBar ? 48 : SCRUB_HEIGHT / 2 + 24}
             timeOnly
             showTotal
           />
@@ -5620,6 +5624,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: EDGE,
   },
+  scrubHitAreaOnBar: { height: BAR_SCRUB_HEIGHT, justifyContent: "flex-end", paddingHorizontal: 0 },
+  scrubLineOnBar: { borderRadius: 0 },
+  // The dot sits on the line; the lens floats just above the bar.
+  scrubThumbSlotOnBar: { left: 0, top: undefined, bottom: 0, height: 8 },
+  scrubLensSlotOnBar: { left: 0, top: undefined, bottom: 6, height: 36 },
   scrubLine: {
     height: 3,
     overflow: "hidden",
