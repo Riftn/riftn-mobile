@@ -4721,6 +4721,7 @@
   "messages": {
     "unreadMarkerOne": "1 mensaje sin leer",
     "unreadMarkerMany": "{{value}} mensajes sin leer",
+    "jumpToReaction": "Ir a la nueva reacción",
     "jumpToUnread": "Ir al primer mensaje sin leer",
     "jumpToLatest": "Ir al mensaje más reciente",
     "smartRepliesOff": "Respuestas sugeridas desactivadas",

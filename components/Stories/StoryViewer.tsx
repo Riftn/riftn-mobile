@@ -38,6 +38,7 @@ import { useNavigation } from "@react-navigation/native";
 import { type InfiniteData, type UseInfiniteQueryResult, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import Icon from "../ui/Icon";
+import { personName } from "../../libs/person-name";
 import Avatar from "../common/Avatar";
 import { SharedMomentCard, clampMomentRatio, sharedCardWidth } from "./SharedMomentCard";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
@@ -113,9 +114,10 @@ const TICK_MS = 50;
 const POST_EDGE = 0.18;
 
 // Loaded on first use: it brings the sheet's gesture stack.
+const GlassTipSheet = React.lazy(() => import("../Tip/GlassTipSheet"));
 const ImageTranslationSheet = React.lazy(() => import("../common/ImageTranslationSheet"));
 
-type Sheet = null | "more" | "viewers" | "comments" | "report" | "delete" | "share" | "share-dm" | "translate";
+type Sheet = null | "more" | "viewers" | "comments" | "report" | "delete" | "share" | "share-dm" | "translate" | "tip";
 
 export default function StoryViewer({
   entries,
@@ -195,6 +197,8 @@ export default function StoryViewer({
   const [typing, setTyping] = useState(false);
   // What the reader is doing with an activity's own controls at the foot.
   const [focus, setFocus] = useState<ActivityFocus>(null);
+  // The tip window stays mounted after its first use, so closing it can animate.
+  const [tipUsed, setTipUsed] = useState(false);
   const [sheet, setSheet] = useState<Sheet>(openComments ? "comments" : null);
   const [translation, setTranslation] = useState<{ id: string; loading: boolean; error: string | null; result: ImageTranslateResponse | null } | null>(null);
   // The same sound switch as the feed and Shorts: a viewer who turned video
@@ -1013,6 +1017,12 @@ export default function StoryViewer({
                 <Text style={styles.repliesOff} numberOfLines={1}>{t("stories.repliesOff", { defaultValue: "Replies are off" })}</Text>
               </View>
             )}
+            {/* Makes room for the words while a reply is being typed. */}
+            {!own && !typing && !reply && !sending ? (
+              <Pressable onPress={() => requireAuth(() => { setTipUsed(true); setSheet("tip"); })} style={styles.key} accessibilityRole="button" accessibilityLabel={t("comments.tip", { defaultValue: "Tip" })}>
+                <Icon name="Gem" size={22} color="#fff" />
+              </Pressable>
+            ) : null}
             {!own ? (
               <Pressable onPress={toggleLike} style={styles.key} accessibilityRole="button" accessibilityLabel={t("stories.like", { defaultValue: "Like" })} accessibilityState={{ selected: isLiked }}>
                 <MomentHeart size={22} filled={isLiked} />
@@ -1052,6 +1062,12 @@ export default function StoryViewer({
           <FloatHearts bursts={bursts} right={own ? 12 : 116} bottom={insets.bottom + 64} />
         </KeyboardAvoidingView>
 
+        {!own && tipUsed ? (
+          <React.Suspense fallback={null}>
+            <GlassTipSheet key={entry.author.address} visible={sheet === "tip"} onClose={() => setSheet(null)}
+              toAddress={entry.author.address} recipientName={personName(entry.author)} tipContext="user" />
+          </React.Suspense>
+        ) : null}
         {sheet === "share-dm" && (
           <ShareToDmSheet visible url={momentUrl} onClose={() => setSheet("share")} />
         )}
@@ -1078,7 +1094,7 @@ export default function StoryViewer({
           />
           </React.Suspense>
         ) : null}
-        {sheet && sheet !== "share-dm" && sheet !== "comments" && sheet !== "translate" ? (
+        {sheet && sheet !== "share-dm" && sheet !== "comments" && sheet !== "translate" && sheet !== "tip" ? (
           <ViewerSheet
             kind={sheet}
             activityOnly={!!item.activity}
@@ -1180,7 +1196,7 @@ function ViewerSheet({
   onReport,
   bottom,
 }: {
-  kind: Exclude<Sheet, null | "share-dm" | "translate">;
+  kind: Exclude<Sheet, null | "share-dm" | "translate" | "tip">;
   activityOnly?: boolean;
   onHideBar?: () => void;
   onBlock?: () => void;
