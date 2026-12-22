@@ -1,5 +1,5 @@
 import type { VideoPlayer } from 'expo-video';
-import { closeLiveMini, closeOtherLiveMini, getLiveMini, handBackLiveMiniPlayer, liveMiniOwnsPlayer, openLiveMini, setLiveMiniMode, setLiveMiniPlayer, setLiveMiniSeat, takeLiveMiniSeat } from '../../libs/live-mini';
+import { closeLiveMini, closeOtherLiveMini, getLiveMini, handBackLiveMiniPlayer, keepLiveMiniSound, liveMiniOwnsPlayer, openLiveMini, setLiveMiniMode, setLiveMiniMuted, setLiveMiniPlayer, setLiveMiniSeat, takeLiveMiniSeat } from '../../libs/live-mini';
 
 const base = { url: 'https://x/a.m3u8', title: 'Live', host: '@a', params: {}, mode: 'video' as const, countsAsViewer: true };
 
@@ -50,6 +50,23 @@ describe('live mini', () => {
     expect(getLiveMini()?.mode).toBe('listen');
     setLiveMiniMode('video', true);
     expect(getLiveMini()?.float).toBe(true);
+  });
+
+  it('claims the sound again after the WebRTC picture closes, unless it was muted', () => {
+    jest.useFakeTimers();
+    const set = jest.fn();
+    const player = { playing: true, get muted() { return false; }, set muted(value: boolean) { set(value); }, pause: jest.fn() } as unknown as VideoPlayer;
+    openLiveMini({ ...base, streamId: 's1' });
+    const stop = keepLiveMiniSound(player, base.url);
+    jest.advanceTimersByTime(300);
+    expect(set).toHaveBeenCalledWith(false);
+    set.mockClear();
+    setLiveMiniMuted(true);
+    expect(getLiveMini()?.muted).toBe(true);
+    jest.advanceTimersByTime(1000);
+    expect(set).not.toHaveBeenCalled();
+    stop();
+    jest.useRealTimers();
   });
 
   it('keeps a paused, silent handoff quiet across mode changes', () => {

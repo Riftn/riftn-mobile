@@ -68,6 +68,8 @@ import {
   getLiveMini,
   getLiveMiniVersion,
   setLiveMiniMode,
+  setLiveMiniMuted,
+  keepLiveMiniSound,
   setLiveMiniPlayer,
   setLiveMiniSeat,
   subscribeLiveMini,
@@ -138,6 +140,14 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
     // These are the incoming playback settings for this URL.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entry.url, player]);
+
+  // The sound button, and the sound coming back once the viewer's WebRTC
+  // picture has closed behind this window.
+  useEffect(() => {
+    try { player.muted = !!entry.muted; } catch {}
+    if (Platform.OS !== "ios" || entry.muted || !playing) return;
+    return keepLiveMiniSound(player, entry.url);
+  }, [player, entry.url, entry.muted, playing]);
 
   // A call takes the sound; the live waits paused until you play it again.
   useEffect(() => {
@@ -318,6 +328,14 @@ function CornerWindow({ entry, player, playing, ready, aspect, allowBridge, onTo
     muted: !allowBridge || !!entry.muted || playing,
   });
   const bridging = !!whep.stream && !firstFrame;
+  // The bridge closing switches the phone's sound off with it.
+  const bridged = useRef(false);
+  useEffect(() => {
+    if (whep.stream) { bridged.current = true; return; }
+    if (!bridged.current) return;
+    bridged.current = false;
+    return keepLiveMiniSound(player, entry.url);
+  }, [whep.stream, player, entry.url]);
   const [bounds, setBounds] = useState<{ width: number; height: number } | null>(null);
 
   const portrait = aspect < 1;
@@ -464,6 +482,11 @@ function CornerWindow({ entry, player, playing, ready, aspect, allowBridge, onTo
               <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0.5)", "transparent"]} style={styles.topShade} />
               <LinearGradient pointerEvents="none" colors={["transparent", "rgba(0,0,0,0.6)"]} style={styles.bottomShade} />
 
+              <Pressable testID="live-mini-sound" onPress={() => setLiveMiniMuted(!entry.muted)} hitSlop={4} style={[styles.control, styles.sound]}
+                accessibilityRole="button" accessibilityLabel={t(entry.muted ? "common.unmute" : "common.mute")}>
+                <Icon name={entry.muted ? "VolumeX" : "Volume2"} size={16} color="#FFFFFF" />
+              </Pressable>
+
               <View style={styles.liveTag} pointerEvents="none">
                 <LiveDot />
                 <Text style={styles.liveText}>{t("live.liveBadge")}</Text>
@@ -541,6 +564,11 @@ function ListenBar({ entry, playing, onTogglePlay, onRestore }: Props) {
         accessibilityRole="button" accessibilityLabel={t("liveViewer.showPicture", { defaultValue: "Show picture" })}>
         <Icon name="Video" size={16} color="#FFFFFF" />
       </Pressable>
+      <Pressable testID="live-listen-sound" onPress={() => setLiveMiniMuted(!entry.muted)} hitSlop={6}
+        style={[styles.barBtn, glass && GLASS_PLAYBACK_CONTROL]}
+        accessibilityRole="button" accessibilityLabel={t(entry.muted ? "common.unmute" : "common.mute")}>
+        <Icon name={entry.muted ? "VolumeX" : "Volume2"} size={16} color="#FFFFFF" />
+      </Pressable>
       <Pressable onPress={onTogglePlay} hitSlop={6}
         style={[styles.barBtn, glass && GLASS_PLAYBACK_CONTROL]}
         accessibilityRole="button" accessibilityLabel={t(playing ? "audioPost.pause" : "audioPost.play")}>
@@ -589,6 +617,8 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.5)",
   },
   close: { position: "absolute", top: 4, right: 4 },
+  // Under the close button: the bottom row is full on an upright live.
+  sound: { position: "absolute", top: 40, right: 4 },
   bottomRow: {
     position: "absolute",
     left: 4,
