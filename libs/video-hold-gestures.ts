@@ -22,6 +22,18 @@ export function seekSideAt(x: number, width: number): -1 | 0 | 1 {
   return 0;
 }
 
+/**
+ * The band of the picture, top to bottom, where the sides jump and speed up.
+ * Under it a thumb reaching up to like landed on fast forward instead.
+ */
+const SIDE_ZONE_TOP = 0.15;
+const SIDE_ZONE_BOTTOM = 0.58;
+
+export function inSideZone(y: number, height: number): boolean {
+  'worklet';
+  return height <= 0 || (y >= height * SIDE_ZONE_TOP && y <= height * SIDE_ZONE_BOTTOM);
+}
+
 export const SEEK_JUMP_SECONDS = 10;
 export const HOLD_BASE_RATE = 2;
 export const HOLD_MAX_RATE = 4;

@@ -12,6 +12,8 @@ export type ActivityTarget = {
   kind: "story" | "stage" | "stream" | "status" | "activity";
   ids: string[];
   open: () => void;
+  /** Your own story: one tap already plays it, so the menu offers a new one. */
+  add?: () => void;
   creator?: string;
 };
 
@@ -66,7 +68,11 @@ export function ActivityShelfMenu({ visible, target, onClose, bar = "activity", 
           actionLabel: t("common.undo", { defaultValue: "Undo" }), onActionPress: () => setActivityItemsHidden(target.ids, false),
         });
       }),
-    }, {
+    }, target.add ? {
+      key: "add", icon: "Plus", secondary: true,
+      label: t("stories.addMoment", { defaultValue: "Add a story" }),
+      onPress: run(target.add),
+    } : {
       key: "open", icon: status ? "MessageCircle" : stage ? "Mic" : "Play", secondary: true,
       label: other ? t("moderationPage.open", { defaultValue: "Open" }) : status ? t("notes.viewStatus", { defaultValue: "View status" }) : stage ? t("stories.activity.join", { defaultValue: "Join" }) : story ? t("stories.activity.watchStory", { defaultValue: "Watch story" }) : t("stories.activity.watchLive", { defaultValue: "Watch live" }),
       onPress: run(target.open),

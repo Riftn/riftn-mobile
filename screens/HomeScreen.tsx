@@ -95,6 +95,7 @@ import { pagerPageIntersectsViewport } from "../libs/pagerVisibility";
 import { useAppTheme } from "../context/ThemeContext";
 import { FrostedBackground, FrostedContent } from "../components/ui/FrostedBackdrop";
 import { holdThemeBackdrop } from "../libs/themeBackdrop";
+import { sceneMovesOnScroll } from "../libs/deviceTier";
 import { useAuthActions, useAuthState } from "../context/AuthContext";
 import { useFollowTag } from "../components/Home/FollowTagBar";
 import { FeedPresetsRow, NamedFeedsRow, type FeedFilterLineItem } from "../components/Home/FeedFilterLine";
@@ -1083,7 +1084,7 @@ function StandardHomeScreen() {
     setFilterPanelVisible(false);
     // Moving the feed puts the capsule's menu away.
     setIslandMenuOpen(false);
-    holdThemeBackdrop();
+    if (!sceneMovesOnScroll()) holdThemeBackdrop();
   }, []);
 
   const handleCategorySelect = useCallback((category: string) => {
