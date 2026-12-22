@@ -10856,7 +10856,9 @@
     "mostActive": "Most active",
     "hereNow": "Here now",
     "nobodyYet": "No one yet",
-    "rotate": "Rotate screen"
+    "rotate": "Rotate screen",
+    "showControls": "Show controls",
+    "clearScreen": "Clear screen"
   },
   "search": {
     "open": "Search",

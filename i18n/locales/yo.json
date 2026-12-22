@@ -10424,7 +10424,8 @@
     "nobodyYet": "Kò sí ẹnìkan tó tíì",
     "rotate": "Yipada iboju",
     "bannedHere": "O ti di fún ọ láti bá àwọn ènìyàn sọ̀rọ̀ nínú ìgbóhùnsáfẹ́fẹ́ yìí.",
-    "timedOutHere": "O ti kọjá àkókò tí a yàn fún ọ nínú ìbánisọ̀rọ̀ yìí fún ìgbà díẹ̀."
+    "timedOutHere": "O ti kọjá àkókò tí a yàn fún ọ nínú ìbánisọ̀rọ̀ yìí fún ìgbà díẹ̀.",
+    "showControls": "Fi àwọn ìdarí hàn"
   },
   "search": {
     "endOfResults": "Òpin àwọn èsì",

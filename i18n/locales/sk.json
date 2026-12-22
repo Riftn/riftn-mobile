@@ -10530,7 +10530,8 @@
     "nobodyYet": "Zatiaľ nikto",
     "rotate": "Otočiť obrazovku",
     "bannedHere": "Ste ste zakázaní na chatovaní v tomto živom streamu.",
-    "timedOutHere": "Steľový časový limit pre tento chat bol pre vás dočasne nastavený."
+    "timedOutHere": "Steľový časový limit pre tento chat bol pre vás dočasne nastavený.",
+    "showControls": "Zobraziť ovládacie prvky"
   },
   "search": {
     "endOfResults": "Koniec výsledkov",

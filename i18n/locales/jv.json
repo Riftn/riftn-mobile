@@ -10413,7 +10413,8 @@
     "nobodyYet": "Durung ana sapa-sapa",
     "rotate": "Putar layar",
     "bannedHere": "Sampeyan dilarang ngobrol ing siaran langsung iki.",
-    "timedOutHere": "Sampeyan lagi ora bisa melu obrolan iki kanggo sementara."
+    "timedOutHere": "Sampeyan lagi ora bisa melu obrolan iki kanggo sementara.",
+    "showControls": "Kanggo ngeliat kontrol"
   },
   "search": {
     "endOfResults": "Pungkasan asil",

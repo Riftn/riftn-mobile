@@ -10424,7 +10424,8 @@
     "nobodyYet": "還沒有人",
     "rotate": "旋轉螢幕",
     "bannedHere": "你被禁止在這個直播間聊天。",
-    "timedOutHere": "你當前暫時無法繼續此聊天。"
+    "timedOutHere": "你當前暫時無法繼續此聊天。",
+    "showControls": "顯示控制元件"
   },
   "search": {
     "endOfResults": "結果到底了",

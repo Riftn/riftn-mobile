@@ -10493,7 +10493,8 @@
     "nobodyYet": "Jeszcze nikt",
     "rotate": "Obróć ekran",
     "bannedHere": "Jesteś zablokowany w czacie podczas tego live streamu.",
-    "timedOutHere": "Na razie masz przerwę od tego czatu."
+    "timedOutHere": "Na razie masz przerwę od tego czatu.",
+    "showControls": "Pokaż elementy sterujące"
   },
   "search": {
     "endOfResults": "Koniec wyników",

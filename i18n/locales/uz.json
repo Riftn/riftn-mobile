@@ -10442,7 +10442,8 @@
     "nobodyYet": "Hali hech kim",
     "rotate": "Ekranni aylantirish",
     "bannedHere": "Sizga ushbu jonli efirda chatda yozish taqiqlangan.",
-    "timedOutHere": "Hozircha bu chatdan vaqtincha chetlatildingiz."
+    "timedOutHere": "Hozircha bu chatdan vaqtincha chetlatildingiz.",
+    "showControls": "Boshqaruv elementlarini ko&#39;rsatish"
   },
   "search": {
     "endOfResults": "Natijalar tugadi",

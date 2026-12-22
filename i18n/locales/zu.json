@@ -10437,7 +10437,8 @@
     "nobodyYet": "Akekho okwamanje",
     "rotate": "Jikelezisa isikrini",
     "bannedHere": "Uvinjelwe ukuxoxa kulolu sasazo olubukhoma.",
-    "timedOutHere": "Uvinjelwe okwesikhashana kule ngxoxo."
+    "timedOutHere": "Uvinjelwe okwesikhashana kule ngxoxo.",
+    "showControls": "Bonisa izilawuli"
   },
   "search": {
     "endOfResults": "Ukuphela kwemiphumela",

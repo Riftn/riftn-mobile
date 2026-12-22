@@ -126,7 +126,6 @@ import { videoNeedsAccess } from "../../libs/video-access";
 import LiveWhosHereSheet from "../LiveViewer/LiveWhosHereSheet";
 import LiveRotateButton from "../LiveViewer/LiveRotateButton";
 import LiveWatchPanel, { liveChatInset, livePanelWidth, showLivePanel } from "../LiveViewer/LiveWatchPanel";
-import LiveClearedChat from "../LiveViewer/LiveClearedChat";
 import { useLiveAudience } from "../../hooks/useLiveAudience";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useLiveChat } from "../../hooks/useLiveChat";
@@ -2041,6 +2040,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
    * room to browse, a swipe on the picture can also clear or restore them.
    */
   const [chromeHidden, setChromeHidden] = useState(props.startWithControlsHidden === true);
+  const [showOptionsMenu, setShowOptionsMenu] = useState(false);
   const liveTimeshiftTag = useMemo(() => <LiveTimeshiftTag timeshift={timeshift} />, [timeshift]);
   const chromeOpacity = useSharedValue(chromeHidden ? 0 : 1);
   useEffect(() => {
@@ -2216,9 +2216,6 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     };
   }, [hasNextRoom, chromeHidden]);
 
-  const [collapsedReplay, setCollapsedReplay] = useState<string | null>(null);
-  const replayOverlay = isPlayingReplay && !panelWidth;
-  const chatCollapsed = replayOverlay && collapsedReplay === roomKey;
   const pictureInset = panelOpen ? panelWidth : 0;
   const pictureWidth = width - pictureInset;
   // Typing lifts the chat into the middle of the picture, so the paused mark
@@ -2280,8 +2277,19 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       "worklet";
       if (success) runOnJS(onPictureTap)(e.absoluteX, e.absoluteY);
     }), [onPictureTap]);
+  // Holding the picture opens the options drawer, where Clear screen lives.
+  const onPictureHold = useCallback(() => {
+    if (Keyboard.isVisible()) return Keyboard.dismiss();
+    if (Date.now() - lastHeartAt.current < HEART_SAFE_MS) return;
+    setShowOptionsMenu(true);
+  }, []);
+  const makePictureHold = useCallback(() => Gesture.LongPress().minDuration(400).maxDistance(10)
+    .onStart(() => {
+      "worklet";
+      runOnJS(onPictureHold)();
+    }), [onPictureHold]);
   const pictureGesture = useMemo(() => {
-    const tap = makePictureTap();
+    const tap = Gesture.Race(makePictureHold(), makePictureTap());
     if (embedded) return Gesture.Race(tap);
     // A single live closes on a pull down too, the same as the first of several.
     if (!canSwitch) return addEdgeClose(isPlayingReplay || !landscape ? Gesture.Race(makeReplayClosePan(), tap) : Gesture.Race(tap));
@@ -2294,8 +2302,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         if (success && direction) runOnJS(switchRoom)(direction);
       });
     return addEdgeClose(Gesture.Race(pan, tap));
-  }, [embedded, canSwitch, makePictureTap, switchRoom, isPlayingReplay, makeReplayClosePan, landscape, addEdgeClose]);
-  const hideGesture = useMemo(() => addEdgeClose(Gesture.Race(hidePan, makePictureTap())), [hidePan, makePictureTap, addEdgeClose]);
+  }, [embedded, canSwitch, makePictureTap, makePictureHold, switchRoom, isPlayingReplay, makeReplayClosePan, landscape, addEdgeClose]);
+  const hideGesture = useMemo(() => addEdgeClose(Gesture.Race(hidePan, makePictureHold(), makePictureTap())), [hidePan, makePictureTap, makePictureHold, addEdgeClose]);
 
   // Rotate, only while cleared. The binary already ships expo-screen-orientation
   // (the old immersive mode used it); a failed lock just leaves the layout as is.
@@ -2337,9 +2345,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         "worklet";
         if (e.translationY < -LIVE_HIDE_SWIPE) runOnJS(show)();
       });
-    const tap = makePictureTap();
+    const tap = Gesture.Race(makePictureHold(), makePictureTap());
     return addEdgeClose(isPlayingReplay ? Gesture.Race(swipeUp, makeReplayClosePan(), tap) : Gesture.Race(swipeUp, tap));
-  }, [isPlayingReplay, makeReplayClosePan, makePictureTap, addEdgeClose]);
+  }, [isPlayingReplay, makeReplayClosePan, makePictureTap, makePictureHold, addEdgeClose]);
 
   // Who's here: host, top tippers, most active, and everyone watching.
   const [audienceOpen, setAudienceOpen] = useState(false);
@@ -2357,7 +2365,6 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   );
 
   // Gift modal state
-  const [showOptionsMenu, setShowOptionsMenu] = useState(false);
   const [giftSubsOpen, setGiftSubsOpen] = useState(false);
   const giftCreatorAddress = String((streamEntity?.address as string) || (creator as any)?.walletAddress || (creator as any)?.address || "").toLowerCase();
   // Clip this moment: the sheet lives outside the options menu, which unmounts on select.
@@ -2870,23 +2877,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const conversation = (
     <>
       {/* On a phone the lane beside the list stays free for picture gestures. */}
-      {!chatCollapsed && (
-        <Animated.View style={[holdLiftStyle, panelWidth ? { flex: 1, minHeight: 0 } : { flexShrink: 1, minHeight: 0, marginRight: liveRoom ? EDGE + 64 : 0 }]} pointerEvents="box-none">
-          <LiveViewerChat fillPanel={!!panelWidth} overlayHeight={chatHeight} activities={chatActivities} onHold={openLineMenu} onReply={canReply && !editingLine ? replyToLine : undefined} holding={liftingChat} myAddress={me} onShowReactors={setReactorsFor} highlightId={linkLitId} />
-        </Animated.View>
-      )}
-      {replayOverlay && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: !chatCollapsed }}
-          onPress={() => setCollapsedReplay(chatCollapsed ? null : roomKey)}
-          className="mb-1 min-h-11 self-start justify-center rounded-full bg-black/70 px-3"
-        >
-          <Text className="text-sm font-medium text-white">
-            {chatCollapsed ? t("liveViewer.showChat") : t("liveViewer.hideChat")}
-          </Text>
-        </Pressable>
-      )}
+      <Animated.View style={[holdLiftStyle, panelWidth ? { flex: 1, minHeight: 0 } : { flexShrink: 1, minHeight: 0, marginRight: liveRoom ? EDGE + 64 : 0 }]} pointerEvents="box-none">
+        <LiveViewerChat fillPanel={!!panelWidth} overlayHeight={chatHeight} activities={chatActivities} onHold={openLineMenu} onReply={canReply && !editingLine ? replyToLine : undefined} holding={liftingChat} myAddress={me} onShowReactors={setReactorsFor} highlightId={linkLitId} />
+      </Animated.View>
       <SettingsOptionModal
         visible={!!lineMenu}
         onClose={() => setLineMenu(null)}
@@ -3239,12 +3232,6 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             <GestureDetector gesture={embedded || canSwitch ? pictureGesture : restoreGesture}>
               <View collapsable={false} style={StyleSheet.absoluteFill} testID="live-cleared" />
             </GestureDetector>
-            {!panelWidth && <LiveClearedChat
-              activities={chatActivities}
-              myAddress={me}
-              landscape={landscape}
-              onSay={() => setChromeHidden(false)}
-            />}
             {!embedded && <LiveRotateButton onPress={() => setLandscape((v) => !v)} />}
           </>
         )}
@@ -3343,6 +3330,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           hideReportContent={isLiveEffective && !/^\d+$/.test(String(streamEntity?.tokenId || tokenId))}
           onClip={isLiveEffective && !isEndedEffective ? startClip : undefined}
           onFloat={canMinimise ? floatLive : undefined}
+          clearScreen={{ cleared: chromeHidden, onToggle: () => setChromeHidden((hidden) => !hidden) }}
           chatPanel={availablePanelWidth ? { visible: panelOpen, onToggle: togglePanel } : undefined}
           chatOverlay={canToggleChatOverlay ? { visible: showChatOverlay, onToggle: () => setShowChatOverlay((visible) => !visible) } : undefined}
           lighterVideo={lightUrl && isLiveEffective && !isEndedEffective

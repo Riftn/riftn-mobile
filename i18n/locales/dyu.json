@@ -10405,7 +10405,8 @@
     "watchingCount": "{{formatted}} watching",
     "rotate": "Sɛnɛkɛyɔrɔ",
     "bannedHere": "I ka bali ka kuma niɲɛta kɔnɔ nin live stream kɔnɔ.",
-    "timedOutHere": "I bɛ ɲini ka kɛɲɛ ka taa ɲɛfɛ ka bɔ nin kuma ɲɔgɔnna sisan fɔlɔ."
+    "timedOutHere": "I bɛ ɲini ka kɛɲɛ ka taa ɲɛfɛ ka bɔ nin kuma ɲɔgɔnna sisan fɔlɔ.",
+    "showControls": "K'a yira ko a ka ɲi ka koo dɔw kɛ"
   },
   "search": {
     "endOfResults": "Jaabiw laban",

@@ -12196,7 +12196,8 @@
     "showChat": "Nîşanî chatê bide",
     "hideChat": "Chatê veşêre",
     "saySomething": "Tiştekî bêje...",
-    "chatPlaceholder": "Binivîse..."
+    "chatPlaceholder": "Binivîse...",
+    "showControls": "Kontrolan nîşan bide"
   },
   "search": {
     "endOfResults": "Dawiya encaman",

@@ -10459,7 +10459,8 @@
     "nobodyYet": "Ninguém ainda",
     "rotate": "Rodar ecrã",
     "bannedHere": "Você está banido de conversar nesta transmissão ao vivo.",
-    "timedOutHere": "Você foi temporariamente impedido de participar deste chat."
+    "timedOutHere": "Você foi temporariamente impedido de participar deste chat.",
+    "showControls": "Mostrar controlos"
   },
   "search": {
     "endOfResults": "Fim dos resultados",

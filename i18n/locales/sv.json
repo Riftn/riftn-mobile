@@ -10448,7 +10448,8 @@
     "nobodyYet": "Ingen ännu",
     "rotate": "Rotera skärm",
     "bannedHere": "Du är bannlyst från att chatta i den här direktsändningen.",
-    "timedOutHere": "Du har blivit tidsbegränsad från detta samtal för tillfället."
+    "timedOutHere": "Du har blivit tidsbegränsad från detta samtal för tillfället.",
+    "showControls": "Visa kontroller"
   },
   "search": {
     "endOfResults": "Slut på resultaten",

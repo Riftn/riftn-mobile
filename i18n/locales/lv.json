@@ -10424,7 +10424,8 @@
     "nobodyYet": "Vēl neviens",
     "rotate": "Pagriezt ekrānu",
     "bannedHere": "Jums ir aizliegts tērzēt šajā tiešraidē.",
-    "timedOutHere": "Pagaidām jums ir liegta piekļuve šai tērzēšanai."
+    "timedOutHere": "Pagaidām jums ir liegta piekļuve šai tērzēšanai.",
+    "showControls": "Rādīt vadīklas"
   },
   "search": {
     "endOfResults": "Rezultātu beigas",

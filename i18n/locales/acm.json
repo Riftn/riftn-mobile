@@ -10409,7 +10409,8 @@
     "nobodyYet": "ماكو أحد بعد",
     "rotate": "دوّر الشاشة",
     "bannedHere": "إنت ممنوع تحچي بهالبث المباشر.",
-    "timedOutHere": "إنت ممنوع من هالدردشة هسه."
+    "timedOutHere": "إنت ممنوع من هالدردشة هسه.",
+    "showControls": "عرض التحكم"
   },
   "search": {
     "endOfResults": "نهاية النتائج",

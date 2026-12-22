@@ -10437,7 +10437,8 @@
     "nobodyYet": "Ammatti namni tokkollee hin jiru",
     "rotate": "Iskiriinii naannessi",
     "bannedHere": "Tamsaasa kallattiin kana keessatti haasa'uu irraa dhorkamteetta.",
-    "timedOutHere": "Ammaaf yeroo muraasaaf haasawa kana irraa yeroo xumurtee jirta."
+    "timedOutHere": "Ammaaf yeroo muraasaaf haasawa kana irraa yeroo xumurtee jirta.",
+    "showControls": "Kontoroola agarsiisi"
   },
   "search": {
     "endOfResults": "Dhuma bu'aawwanii",

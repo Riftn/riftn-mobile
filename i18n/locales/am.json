@@ -10442,7 +10442,8 @@
     "nobodyYet": "እስካሁን ማንም የለም",
     "rotate": "ስክሪን ያሽከርክሩ",
     "bannedHere": "አዎት እንደሚበልጠን እንደ አዎትም አስተዋጽና እንደሚጠፋት አይችልም",
-    "timedOutHere": "ለአሁኑ ከዚህ ውይይት ተቋርጠሃል።"
+    "timedOutHere": "ለአሁኑ ከዚህ ውይይት ተቋርጠሃል።",
+    "showControls": "መቆጣጠሪያዎች አሳይ"
   },
   "search": {
     "endOfResults": "የውጤቶቹ መጨረሻ",

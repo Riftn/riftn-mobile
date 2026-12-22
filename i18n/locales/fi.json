@@ -10414,7 +10414,8 @@
     "nobodyYet": "Ei vielä ketään",
     "rotate": "Kierrä näyttöä",
     "bannedHere": "Sinut on estetty keskustelemasta tässä suoratoistolähetyksessä.",
-    "timedOutHere": "Olet nyt väliaikaisesti estetty tästä keskustelusta."
+    "timedOutHere": "Olet nyt väliaikaisesti estetty tästä keskustelusta.",
+    "showControls": "Näytä ohjaimet"
   },
   "search": {
     "endOfResults": "Tulosten loppu",

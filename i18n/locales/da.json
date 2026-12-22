@@ -10418,7 +10418,8 @@
     "nobodyYet": "Ingen endnu",
     "rotate": "Rotér skærm",
     "bannedHere": "Du er forbudt fra at chatte i denne live-stream.",
-    "timedOutHere": "Du er midlertidigt udelukket fra denne chat."
+    "timedOutHere": "Du er midlertidigt udelukket fra denne chat.",
+    "showControls": "Vis kontroller"
   },
   "search": {
     "endOfResults": "Slut på resultater",

@@ -10429,7 +10429,8 @@
     "startedAgo": "Nanomboka {{time}}",
     "rotate": "Efijery",
     "bannedHere": "Voarara tsy hiresaka amin’ity fandefasana mivantana ity ianao.",
-    "timedOutHere": "Tsy afaka mandray anjara amin’ity chat ity ianao amin’izao fotoana izao."
+    "timedOutHere": "Tsy afaka mandray anjara amin’ity chat ity ianao amin’izao fotoana izao.",
+    "showControls": "Maneho ireo mpibaiko"
   },
   "search": {
     "endOfResults": "Faran'ny valiny",
