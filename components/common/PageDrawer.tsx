@@ -103,6 +103,9 @@ export const PageDrawerScrollView = forwardRef<ScrollView, ScrollViewProps>(func
       motion={list}
       scrollEnabled={list.scrollEnabled && props.scrollEnabled !== false}
       refreshControl={undefined}
+      // A field inside a row (a reply under a notification) comes up above
+      // the iPhone keyboard instead of staying hidden behind it.
+      automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
     />
   );
 });
@@ -149,8 +152,13 @@ function Sheet({ onClose, grab, refresh, children }: PageDrawerProps) {
   // Typing in the drawer (a reply under a notification): the page under it
   // re-lays out on every keyboard frame change (the bar, the feed's keyboard
   // ride), and on iPhone the live blur showed each pass as a flicker through
-  // the sheet. While the keyboard is up the sheet goes near solid instead.
+  // the sheet. While the keyboard is up the sheet goes near solid instead, and
+  // a plain page colour covers the feed in the strip above it.
   const [typing, setTyping] = useState(false);
+  const cover = useSharedValue(0);
+  useEffect(() => {
+    cover.value = withTiming(typing ? 1 : 0, { duration: MOTION.backdropIn });
+  }, [typing, cover]);
   useEffect(() => {
     if (Platform.OS !== "ios") return;
     const show = Keyboard.addListener("keyboardWillShow", () => setTyping(true));
@@ -363,11 +371,14 @@ function Sheet({ onClose, grab, refresh, children }: PageDrawerProps) {
     transform: [{ translateY: translateY.value }],
   }));
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdrop.value }));
+  const coverStyle = useAnimatedStyle(() => ({ opacity: cover.value }));
+  const pageColor = isLight && skin ? skin.page : "#000000";
   const listPullStyle = useAnimatedStyle(() => ({ transform: [{ translateY: pull.value }] }));
   return (
     <View style={styles.root} pointerEvents="box-none">
       <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
         <SheetBackdrop backdrop={blur} />
+        <Animated.View testID="drawer-typing-cover" pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: pageColor }, coverStyle]} />
         <Pressable style={{ flex: 1 }} onPress={close} accessibilityRole="button" />
       </Animated.View>
       <GestureDetector gesture={pan}>
@@ -375,7 +386,7 @@ function Sheet({ onClose, grab, refresh, children }: PageDrawerProps) {
           {/* The panel can also sample the page independently of the scrim.
               Android keeps the static wash while this long list is open. */}
           {scroller
-            ? <View style={[StyleSheet.absoluteFill, { backgroundColor: isLight && skin ? skin.page : "#000000" }]} />
+            ? <View style={[StyleSheet.absoluteFill, { backgroundColor: pageColor }]} />
             : <SheetGlassFill allThemes blur={Platform.OS !== "android" && !typing} style={[StyleSheet.absoluteFill, styles.surface]} />}
           <DrawerExpandContext.Provider value={expand}>
             <View style={styles.top} onLayout={(e) => { grabHeight.value = e.nativeEvent.layout.height; }}>

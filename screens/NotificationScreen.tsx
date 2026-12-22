@@ -3010,6 +3010,8 @@ const NotificationScreen = () => {
           contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
           // Pull to refresh comes from the drawer (see PageDrawer `refresh`).
           renderScrollComponent={PageDrawerScrollView}
+          // Replying in a row: the first tap on send sends, not just closes the keyboard.
+          keyboardShouldPersistTaps="handled"
           onEndReached={onLoadMore}
           onViewableItemsChanged={trackVisibleRows}
                 drawDistance={250}
