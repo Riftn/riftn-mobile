@@ -1557,45 +1557,37 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
           // Same control as DMs: up to the unread line until it has been seen,
           // then down to the newest, with the unread lines still below.
           const up = !!unreadAnchor && !unreadMarkerSeen && unreadMarkerAbove;
-          const show = landed && (up || !atBottom);
+          // Resting on the newest line there is nothing below, so the same
+          // button points up at a line of yours with a new reaction.
+          const toReaction = !up && atBottom && !!reaction.id;
+          const show = landed && (up || !atBottom || toReaction);
+          const jumpToReaction = () => {
+            const epoch = ++scrollEpoch.current;
+            void reaction.jump(
+              (id, accept) => jumpToMessage(id, row => epoch === scrollEpoch.current &&
+                (!row.roomId || row.roomId === roomId) && !row.isDeleted && !row.deletedAt &&
+                accept(row.senderAddress || row.sender?.address || '', row.reactions)),
+              id => { if (epoch === scrollEpoch.current) setPendingFocus(id); },
+              () => { if (epoch === scrollEpoch.current) toastError(t("chatSearch.gone")); },
+            );
+          };
           return (
             <Animated.View pointerEvents="box-none" style={[{ position: "absolute", right: 16, bottom: composerHeight + 12 }, composerRideStyle]}>
               <ThreadJumpButton
                 show={show}
-                up={up}
+                up={up || toReaction}
+                reaction={toReaction}
                 counter={jumpCount}
                 hideCount={atBottom}
-                onPress={up ? scrollToUnreadMarker : () => (hasNewer ? void goToLatest() : scrollToBottom())}
+                onPress={up ? scrollToUnreadMarker : toReaction ? jumpToReaction : () => {
+                  reaction.cancel();
+                  if (hasNewer) void goToLatest();
+                  else scrollToBottom();
+                }}
               />
             </Animated.View>
           );
         })()}
-
-        {reaction.id && (
-          <Animated.View style={[{ position: "absolute", left: 16, bottom: composerHeight + 12,
-            flexDirection: "row", backgroundColor: "white", borderRadius: 24 }, composerRideStyle]}>
-            <TouchableOpacity accessibilityRole="button" style={{ padding: 14 }} onPress={() => {
-              const epoch = ++scrollEpoch.current;
-              void reaction.jump(
-                (id, accept) => jumpToMessage(id, row => epoch === scrollEpoch.current &&
-                  (!row.roomId || row.roomId === roomId) && !row.isDeleted && !row.deletedAt &&
-                  accept(row.senderAddress || row.sender?.address || '', row.reactions)),
-                id => { if (epoch === scrollEpoch.current) setPendingFocus(id); },
-                () => { if (epoch === scrollEpoch.current) toastError(t("chatSearch.gone")); },
-              );
-            }}>
-              <Text style={{ color: "black", fontWeight: "600" }}>↑ {t("liveRecap.reactions")}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity accessibilityRole="button" style={{ padding: 14, borderLeftWidth: 1, borderLeftColor: "#ddd" }}
-              onPress={() => {
-                reaction.latest();
-                if (hasNewer) void goToLatest();
-                else scrollToBottom();
-              }}>
-              <Text style={{ color: "black", fontWeight: "600" }}>{t("filters.latest")} ↓</Text>
-            </TouchableOpacity>
-          </Animated.View>
-        )}
 
         {pings.length > 0 && !searchOpen ? (
           <Animated.View style={[{ position: "absolute", right: 16, bottom: composerHeight + 68 }, composerRideStyle]}>

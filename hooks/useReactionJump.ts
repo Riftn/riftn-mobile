@@ -62,10 +62,8 @@ export function useReactionJump(
   current.current = { id, index, hidden, excluded };
   const request = useRef(0);
   useEffect(() => () => { request.current++; }, [index]);
-  function latest() {
-    request.current++;
-    if (id) index?.seen(id);
-  }
+  /** Heading to the newest line drops a jump still loading; the reaction stays unseen. */
+  const cancel = useCallback(() => { request.current++; }, []);
   async function jump(
     open: (id: string, accept: (sender: string, reactions: unknown) => boolean) => Promise<boolean>,
     focus: (id: string) => void,
@@ -84,5 +82,5 @@ export function useReactionJump(
       gone();
     }
   }
-  return { index, id, refresh, latest, jump };
+  return { index, id, refresh, cancel, jump };
 }

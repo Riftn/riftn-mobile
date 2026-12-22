@@ -63,7 +63,13 @@ jest.mock("../../components/Chat/MessageMenuHost", () => ({ MessageMenuHost: () 
 jest.mock("../../components/LiveChat/LiveChatSearch", () => ({ useChatSearch: () => ({ results: [] }) }));
 jest.mock("../../components/LiveChat/WhaleChat", () => ({ useWhaleChat: () => ({ tab: "public" }), WhaleChatButton: () => null, WhaleChatTabs: () => null }));
 jest.mock("../../components/ChatReactions/ReactionArrival", () => ({ ReactionArrivalScope: "View" }));
-jest.mock("../../components/DM/UnreadJump", () => ({ ThreadJumpButton: () => null }));
+jest.mock("../../components/DM/UnreadJump", () => {
+  const { Text } = require("react-native");
+  return {
+    ThreadJumpButton: ({ show, up, reaction, onPress }: { show: boolean; up: boolean; reaction?: boolean; onPress: () => void }) =>
+      show ? <Text onPress={onPress}>{reaction ? "jump:reaction" : up ? "jump:unread" : "jump:latest"}</Text> : null,
+  };
+});
 jest.mock("../../components/DeHubLoader", () => ({ DeHubLoader: () => null }));
 jest.mock("expo-document-picker", () => () => null);
 jest.mock("../../libs/attachments", () => () => null);
@@ -125,7 +131,7 @@ it("jumps to a new Global Chat reaction and back to Latest without a route", asy
   const recent = { ...old, _id: "recent", senderAddress: "other" };
   const chat = {
     messages: [old, recent], room: { roomId: "global" }, typingUsers: [], connected: true,
-    jumpToMessage: mockJump, hasNewer: true, backToLatest: mockLatest,
+    jumpToMessage: mockJump, hasNewer: false, backToLatest: mockLatest,
   };
   mockLiveChat.mockReturnValue(chat);
   const view = render(<PublicCallChat />);
@@ -134,14 +140,14 @@ it("jumps to a new Global Chat reaction and back to Latest without a route", asy
   fireEvent(list, "viewableItemsChanged", { viewableItems: [{ index: 0 }] });
   expect(mockRoute).not.toHaveBeenCalled();
   expect(mockLiveChat).toHaveBeenCalledWith(undefined);
-  expect(view.queryByText(/liveRecap.reactions/)).toBeNull();
+  expect(view.queryByText("jump:reaction")).toBeNull();
 
   const reacted = { ...old, reactions: { heart: ["other"] } };
   mockLiveChat.mockReturnValue({ ...chat, messages: [reacted, recent] });
   view.rerender(<PublicCallChat />);
-  expect(view.getByText(/liveRecap.reactions/)).toBeTruthy();
+  expect(view.getByText("jump:reaction")).toBeTruthy();
   foreground(false);
-  expect(view.queryByText(/liveRecap.reactions/)).toBeNull();
+  expect(view.queryByText("jump:reaction")).toBeNull();
   foreground(true);
   mockJump.mockImplementation(async (id, accept) => {
     expect(id).toBe("old");
@@ -149,10 +155,15 @@ it("jumps to a new Global Chat reaction and back to Latest without a route", asy
     expect(accept({ ...reacted, isDeleted: true })).toBe(false);
     return accept(reacted);
   });
-  await act(async () => { fireEvent.press(view.getByText(/liveRecap.reactions/)); });
+  await act(async () => { fireEvent.press(view.getByText("jump:reaction")); });
   act(() => { jest.advanceTimersByTime(250); });
   expect(mockScroll).toHaveBeenCalledWith(expect.objectContaining({ index: 1 }));
-  await act(async () => { fireEvent.press(view.getByText(/filters.latest/)); });
+  // The jump landed on an older page: the same button now goes down.
+  fireEvent(list, "viewableItemsChanged", { viewableItems: [{ index: 1 }] });
+  mockLiveChat.mockReturnValue({ ...chat, messages: [reacted, recent], hasNewer: true });
+  view.rerender(<PublicCallChat />);
+  expect(view.queryByText("jump:reaction")).toBeNull();
+  await act(async () => { fireEvent.press(view.getByText("jump:latest")); });
   expect(mockLatest).toHaveBeenCalledTimes(1);
   expect(globalReactions("me", "global")?.snapshot()[0].pending).toEqual([]);
   view.unmount();
@@ -176,8 +187,8 @@ it("keeps a reaction pending when its row is only visible on the covered page", 
   fireEvent(call.getByTestId("messages"), "viewableItemsChanged", { viewableItems: [{ index: 0 }] });
   mockLiveChat.mockReturnValue({ ...chat, messages: [{ ...mine, reactions: { heart: ["other"] } }, last] });
   call.rerender(<PublicCallChat />);
-  expect(call.getByText(/liveRecap.reactions/)).toBeTruthy();
-  expect(page.queryByText(/liveRecap.reactions/)).toBeNull();
+  expect(call.getByText("jump:reaction")).toBeTruthy();
+  expect(page.queryByText("jump:reaction")).toBeNull();
   call.unmount();
   expect(isPublicChatOpen()).toBe(true);
   expect(globalReactions("me", "global")?.snapshot().find(row => row.id === "covered")?.pending).toEqual([]);
