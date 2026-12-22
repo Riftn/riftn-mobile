@@ -61,7 +61,7 @@ import { storefrontSheet } from "../common/StorefrontGate";
 import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import { useQueryClient } from "@tanstack/react-query";
 import { APP_TOKENS_QUERY_KEY, useAppTokensEnabled } from "../../hooks/useAppTokens";
-import { payPpvWithAppTokens } from "../../services/app-tokens.service";
+import { getMyAppTokens, payPpvWithAppTokens } from "../../services/app-tokens.service";
 import { isDhbSymbol } from "../../libs/dhb-symbols";
 
 const PPV_CHAIN_NAMES: Record<number, string> = { 8453: "Base", 56: "BNB Chain" };
@@ -220,8 +220,18 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
             unlocked: Array.from(new Set([...(prev.unlocked || []), idStr])),
           } as any));
         } catch (e: any) {
-          setPhase("error");
           const code = e?.code;
+          // Short of Tokens is a step, not an error: show the gap and sell the rest here.
+          const held = code === "INSUFFICIENT" ? await getMyAppTokens().then((mine) => Number(mine.balance)).catch(() => null) : null;
+          if (held !== null && held < numericAmount) {
+            setPhase("idle");
+            setShortfall({
+              symbol: tokenSymbol, needDhb: numericAmount - held, balanceDhb: held, priceDhb: numericAmount,
+              canTopUpInApp: false, inTokens: true,
+            });
+            return;
+          }
+          setPhase("error");
           setPpvError(
             code === "INSUFFICIENT" ? t("appTokens.errorInsufficient")
               : code === "RATE_LIMIT" ? t("appTokens.errorRateLimit")

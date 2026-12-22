@@ -45,7 +45,7 @@ import StageScreenShare from "./StageScreenShare";
 import { useBookBoost, useSuperpowers } from "../../hooks/useSuperpowers";
 import { toastError, toastSuccess } from "../../libs";
 import { useTranslation } from "react-i18next";
-import { confirmEndStage } from "./confirmEndStage";
+import { confirmEndStage, confirmLeaveAsSpeaker } from "./confirmEndStage";
 import { useStageReminderFaces } from "../../hooks/useStageReminder";
 import { useAppTheme } from '../../context/ThemeContext';
 import GlassBackdrop from '../theme/GlassBackdrop';
@@ -1308,7 +1308,13 @@ const LiveStageModal: React.FC = () => {
           <View style={{ flex: 1, minWidth: 8 }} />
 
           <TouchableOpacity
-            onPress={isHostRole ? () => confirmEndStage(t, spaceTitle, endSpace) : leaveSpace}
+            onPress={
+              isHostRole
+                ? () => confirmEndStage(t, spaceTitle, endSpace)
+                : isSpeakerRole
+                  ? () => confirmLeaveAsSpeaker(t, () => { void leaveSpace(); })
+                  : leaveSpace
+            }
             accessibilityRole="button"
             style={{
               flexDirection: "row",
