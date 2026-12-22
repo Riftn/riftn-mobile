@@ -2748,6 +2748,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           tipContext="content"
           paymentChainId={chainId}
           giftTiers={isLive && isCurrentlyLive}
+          giftOnStage
           onSuccess={(amount, _txHash, paid) => {
             if (isLive && isCurrentlyLive) playSentGift({ amount, message: paid?.message });
           }}

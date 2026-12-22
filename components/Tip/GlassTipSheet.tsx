@@ -58,7 +58,7 @@ import Icon from "../ui/Icon";
 import { useUser, useAuthActions } from "../../context/AuthContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { APP_TOKENS_QUERY_KEY, useAppTokens, useAppTokensEnabled } from "../../hooks/useAppTokens";
-import { noteSentGift } from "../../libs/sent-gifts";
+import { noteSentGift, sentGiftComing } from "../../libs/sent-gifts";
 import { newAppTokenKey, tipWithAppTokens, toTokenAmount } from "../../services/app-tokens.service";
 import { limitTip, supportedTokens } from "../../config/constants";
 import {
@@ -159,6 +159,8 @@ export interface GlassTipSheetProps {
    * celebration with its icon, so the viewer sees what each amount plays.
    */
   giftTiers?: boolean;
+  /** That gift plays over the whole app, not on a player under this sheet (the feed, Stories). */
+  giftOnStage?: boolean;
   /**
    * `txHash` is present on the EVM (DHB) path only. The Solana path submits
    * through the backend and does not hand a signature back, so callers that
@@ -208,6 +210,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   commentId,
   lockedAmount,
   giftTiers = false,
+  giftOnStage = false,
   onSuccess,
 }) => {
   const insets = useSafeAreaInsets();
@@ -271,6 +274,10 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   const [phase, setPhase] = useState<
     "idle" | "funding" | "approving" | "sending" | "pending" | "sent" | "error"
   >("idle");
+  // Sent from the feed or Stories, the gift plays over the whole app: that stage gets ready now.
+  useEffect(() => {
+    if (visible && giftTiers && giftOnStage) sentGiftComing();
+  }, [visible, giftTiers, giftOnStage]);
   // A gift plays the moment it is paid, on the screen this sheet covers.
   const giftPaid = !!giftTiers && visible && phase === "sent";
   useEffect(() => {

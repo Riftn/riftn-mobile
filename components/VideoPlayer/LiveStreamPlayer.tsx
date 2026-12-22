@@ -3336,7 +3336,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         ) : null}
 
         {/* The gift a tip plays: see playGift for when a creator's overlay stands in. */}
-        <GiftShowOverlay items={tipEffects} />
+        <GiftShowOverlay items={tipEffects} warm={isLiveEffective} />
         <TipCoinFlight items={tipEffects} />
 
         {/* Status overlays: paused/ended/scheduled/offline/loading */}

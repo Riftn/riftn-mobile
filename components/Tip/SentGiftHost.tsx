@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useUser } from "../../context/AuthContext";
 import { useTipAnimations } from "../../hooks/useTipAnimations";
 import { coinFlightDuration } from "../../libs/coin-flight";
-import { onSentGift } from "../../libs/sent-gifts";
+import { onSentGift, onSentGiftComing } from "../../libs/sent-gifts";
 import { GiftShowOverlay } from "../LiveProducer/GiftShowOverlay";
 import TipCoinFlight from "../LiveProducer/TipCoinFlight";
 
@@ -37,6 +37,9 @@ export function SentGiftHost() {
     setShowing((n) => n + 1);
   }), [enqueueFromGift]);
 
+  // A live's tip sheet opened: bring the stage up now, so the gift is not kept waiting for it.
+  useEffect(() => onSentGiftComing(() => setShowing((n) => n + 1)), []);
+
   useEffect(() => {
     if (!showing) return;
     const timer = setTimeout(() => setShowing(0), LONGEST_MS);
@@ -47,7 +50,7 @@ export function SentGiftHost() {
   if (!showing && !items.length) return null;
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.stage]}>
-      <GiftShowOverlay items={items} onIdle={done} />
+      <GiftShowOverlay items={items} onIdle={done} warm />
       <TipCoinFlight items={items} lift={insets.bottom + 88} />
     </View>
   );
