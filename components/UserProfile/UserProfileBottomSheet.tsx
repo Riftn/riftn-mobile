@@ -85,7 +85,7 @@ export default function UserProfileBottomSheet(props: UserProfileBottomSheetProp
       {/* A parked profile holds no players and runs no ambient motion. */}
       <FeedPlaybackActiveContext.Provider value={!parked}>
         <ProfileSongVisibleContext.Provider value={visible && !parked}>
-          {Content ? <Content {...props} visible={contentVisible} /> : visible || usernameOrAddress ? <RouteLoadingShell profile onBack={onClose} /> : null}
+          {Content ? <Content {...props} visible={contentVisible} /> : visible || usernameOrAddress ? <RouteLoadingShell profile who={usernameOrAddress} onBack={onClose} /> : null}
         </ProfileSongVisibleContext.Provider>
       </FeedPlaybackActiveContext.Provider>
       {Platform.OS === 'android' ? null : bar}

@@ -12,11 +12,13 @@
  * The menu calls this screen Market. Four tabs, as on web (Request 01a530f5):
  *   - NFTs (no `tab`, or `tab: "nfts"`): the NFT market, its own sections in
  *     `view` (Browse, Create, Earn, Yours, Rankings, Activity).
- *   - Fractions (`tab: "fractions"`): every fraction listing.
- *   - Mine (`tab: "mine"`, part in `sub`): owned, created, for sale, on auction.
+ *   - Fractions (`tab: "fractions"`): every fraction listing, with the same
+ *     kind of sections in `view` (Browse, Create, Sell, My orders, Activity).
+ *   - My collection (`tab: "mine"`, `kind` nfts or fractions, part in `sub`):
+ *     owned, created, for sale, earnings.
  *   - Activity (`tab: "activity"`): the whole market tape. The drawer has no
  *     Activity row.
- * Old links keep working: `browse` opens Fractions, `portfolio` opens Mine,
+ * Old links keep working: `browse` opens Fractions, `portfolio` opens My collection,
  * `collect` and `marketplace` open NFTs, `drops` opens the weekly drop under
  * Fractions. Accounts and usernames have their own screens and drawer rows, so
  * `tab: "accounts" | "usernames"` opens those.
@@ -32,8 +34,8 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import BrowseFractionsTab from "../components/Fractions/BrowseFractionsTab";
-import MineView, { asMinePart } from "../components/Fractions/MineView";
+import FractionsMarket from "../components/Fractions/FractionsMarket";
+import MyCollection from "../components/Fractions/MyCollection";
 import ActivityTab from "../components/Fractions/ActivityTab";
 import DropsTab from "../components/Collect/DropsTab";
 import type { NftTarget } from "../services/nft-market.service";
@@ -47,6 +49,7 @@ import { theme } from "../theme";
 import { PageTabs } from "../components/page/PageKit";
 import { NftMarketView } from "./NftMarketScreen";
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
+import type { PortfolioPosition } from "../hooks/useFractionPortfolio";
 import {
   DEFAULT_FRACTION_CHAIN,
   useFractionWallet,
@@ -73,7 +76,7 @@ const OLD_TABS: Record<string, View_> = {
 const GROUP_TABS: { key: Group; icon: string; labelKey: string; fallback: string }[] = [
   { key: "nfts", icon: "nfts", labelKey: "nftMarket.shortTitle", fallback: "NFTs" },
   { key: "fractions", icon: "fractions", labelKey: "fractions.title", fallback: "Fractions" },
-  { key: "mine", icon: "wallet", labelKey: "fractions.tabMine", fallback: "Mine" },
+  { key: "mine", icon: "wallet", labelKey: "fractions.tabCollection", fallback: "My collection" },
   { key: "activity", icon: "stats", labelKey: "fractions.tabActivity", fallback: "Activity" },
 ];
 /** The App Store build keeps the NFT market only, view only (guideline 3.1.1). */
@@ -84,7 +87,7 @@ const viewOf = (asked: unknown): View_ => {
   if (Object.prototype.hasOwnProperty.call(OLD_TABS, asked)) return OLD_TABS[asked];
   return Object.prototype.hasOwnProperty.call(GROUP_OF, asked) ? (asked as View_) : "nfts";
 };
-const NFT_PARAMS = { view: undefined, chain: undefined, contract: undefined, token: undefined };
+const NFT_PARAMS = { kind: undefined, view: undefined, chain: undefined, contract: undefined, token: undefined };
 
 export default function FractionsScreen() {
   const { t } = useTranslation();
@@ -134,13 +137,6 @@ export default function FractionsScreen() {
     setView("nfts");
     setNftKey((k) => k + 1);
   };
-  // Mine's "NFTs in your wallet": the market's Yours view.
-  const openWallet = () => {
-    navigation.setParams({ tab: "nfts", scope: undefined, view: "mine", make: undefined });
-    setNftOpen(undefined);
-    setView("nfts");
-    setNftKey((k) => k + 1);
-  };
   const startFraction = () => startMaker("fraction");
   const startNft = () => startMaker("nft");
   const [buying, setBuying] = useState<FractionListing | null>(null);
@@ -149,7 +145,7 @@ export default function FractionsScreen() {
   const [offering, setOffering] = useState<OfferTarget | null>(null);
   const { data: openTrades } = useOpenTrades(wallet);
 
-  // Anything with a clock on it gets a count on the Mine tab, so a delivery
+  // Anything with a clock on it gets a count on the My collection tab, so a delivery
   // window cannot quietly run out while the user is on a different tab.
   const needsAction = (openTrades?.toDeliver.length || 0) + (openTrades?.toPay.length || 0);
 
@@ -158,6 +154,14 @@ export default function FractionsScreen() {
     navigation.navigate(ScreenNames.SignIn);
   };
   const openPost = (tokenId: string) => navigation.navigate(ScreenNames.FeedDetail, { postId: tokenId });
+
+  const targetOf = (p: PortfolioPosition) => ({
+    tokenId: p.tokenId,
+    chainId: p.chainId,
+    post: { title: p.title || undefined, imageUrl: p.imageUrl || undefined, type: p.postType || undefined },
+  });
+  const sell = (p: PortfolioPosition) => setSelling(targetOf(p));
+  const send = (p: PortfolioPosition) => setSending(targetOf(p));
 
   const share = () => {
     const url = view === "nfts" ? ShareLinks.nfts() : ShareLinks.fractions();
@@ -209,37 +213,24 @@ export default function FractionsScreen() {
         ) : view === "drops" ? (
           <DropsTab signedIn={!!wallet} onOpenPost={openPost} />
         ) : view === "fractions" ? (
-          <BrowseFractionsTab onOpenListing={setBuying} />
+          <FractionsMarket
+            initialView={route.params?.view}
+            onOpenListing={setBuying}
+            onOpenNft={openNft}
+            onOpenPost={openPost}
+            onSignIn={signIn}
+            onSell={sell}
+            onSend={send}
+          />
         ) : view === "mine" ? (
-          <MineView
-            initialPart={asMinePart(route.params?.sub)}
+          <MyCollection
+            params={route.params}
             onSignIn={signIn}
             onOpenPost={openPost}
             onOpenNft={openNft}
-            onOpenWallet={openWallet}
-            onOpenMaker={() => startMaker()}
-            onSell={(p) =>
-              setSelling({
-                tokenId: p.tokenId,
-                chainId: p.chainId,
-                post: {
-                  title: p.title || undefined,
-                  imageUrl: p.imageUrl || undefined,
-                  type: p.postType || undefined,
-                },
-              })
-            }
-            onSend={(p) =>
-              setSending({
-                tokenId: p.tokenId,
-                chainId: p.chainId,
-                post: {
-                  title: p.title || undefined,
-                  imageUrl: p.imageUrl || undefined,
-                  type: p.postType || undefined,
-                },
-              })
-            }
+            onOpenMaker={(kind) => startMaker(kind === "fractions" ? "fraction" : "nft")}
+            onSell={sell}
+            onSend={send}
           />
         ) : (
           <ActivityTab

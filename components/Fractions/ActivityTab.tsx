@@ -2,7 +2,7 @@
  * Everything happening on the market as a social feed (see ActivityFeed),
  * under the market pulse: six plain numbers about real sales (MarketPulse).
  */
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, FlatList } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -10,11 +10,13 @@ import MarketPulse from "./MarketPulse";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KitButton, PageEmpty, useKitColors } from "../page/PageKit";
 import { DeHubRefreshControl } from "../Feed/DeHubRefreshControl";
-import { ActivityRow, ActivityRowSkeleton, useMarketActivity } from "./ActivityFeed";
+import { ActivityRow, ActivityRowSkeleton, MARKET_ACTIVITY_PAGE, useMarketActivity } from "./ActivityFeed";
 import type { MarketActivityEvent } from "../../services/collect.service";
 import type { NftTarget } from "../../services/nft-market.service";
 
 interface Props {
+  /** Narrows the feed to one market, without the market pulse on top (Fractions > Activity). */
+  only?: "fractions";
   includePayments: boolean;
   onOpenPost: (tokenId: string) => void;
   onOpenNft?: (n: NftTarget) => void;
@@ -29,12 +31,23 @@ function Separator() {
   return <View style={{ height: StyleSheet.hairlineWidth, marginLeft: 68, marginRight: 16, backgroundColor: c.hairline }} />;
 }
 
-const ActivityTab: React.FC<Props> = ({ includePayments, onOpenPost, onOpenNft }) => {
+const ActivityTab: React.FC<Props> = ({ only, includePayments, onOpenPost, onOpenNft }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const feed = useMarketActivity(includePayments);
-  const events = useMemo(() => feed.data?.pages.flatMap((p) => p.items) ?? NO_EVENTS, [feed.data]);
+  const events = useMemo(() => {
+    const all = feed.data?.pages.flatMap((p) => p.items) ?? NO_EVENTS;
+    return only ? all.filter((e) => e.market === only) : all;
+  }, [feed.data, only]);
+  // One list carries both markets, so keep reading until a narrowed one has
+  // something to show. Six pages is far enough back to stop looking.
+  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = feed;
+  const pages = feed.data?.pages.length ?? 0;
+  const looking = !!only && events.length < MARKET_ACTIVITY_PAGE / 2 && !!hasNextPage && !isFetchNextPageError && pages < 6;
+  useEffect(() => {
+    if (looking && !isFetchingNextPage) void fetchNextPage();
+  }, [looking, isFetchingNextPage, fetchNextPage]);
   const [pulling, setPulling] = useState(false);
   const onRefresh = async () => {
     setPulling(true);
@@ -49,7 +62,7 @@ const ActivityTab: React.FC<Props> = ({ includePayments, onOpenPost, onOpenNft }
     </View>
   ), [onOpenPost, onOpenNft]);
 
-  const header = <MarketPulse />;
+  const header = only ? null : <MarketPulse />;
 
   return (
     <FlatList
@@ -75,7 +88,7 @@ const ActivityTab: React.FC<Props> = ({ includePayments, onOpenPost, onOpenNft }
       // Only shown while the list is empty, so a failed refetch never hides
       // rows that are already cached.
       ListEmptyComponent={
-        feed.isLoading ? (
+        feed.isLoading || looking ? (
           <View style={styles.rowWrap} testID="activity-loading">
             {Array.from({ length: 8 }, (_, i) => <ActivityRowSkeleton key={i} index={i} />)}
           </View>
