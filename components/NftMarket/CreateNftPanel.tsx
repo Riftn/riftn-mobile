@@ -17,6 +17,7 @@ import * as ImagePicker from "expo-image-picker";
 import * as Crypto from "expo-crypto";
 import Icon from "../ui/Icon";
 import { KitButton, PageEmpty, ThemeIcon, useKitColors } from "../page/PageKit";
+import { CardFrost, useCardFrost } from "../theme/CardFrost";
 import NftTile, { NftArt } from "./NftTile";
 import { describeCost } from "../common/MintChainSheet";
 import { useMintExistingPost } from "../../hooks/useMintExistingPost";
@@ -80,6 +81,10 @@ function Chip({ label, on, onPress, disabled }: { label: string; on: boolean; on
 export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomInset = 120, onEarn, preview }: Props) {
   const { t } = useTranslation();
   const kit = useKitColors();
+  // Scenery themes (Winter, Osaka...): the form's boxes sit on the blurred
+  // picture, like every other card, so the snow never runs through the words.
+  const frosted = useCardFrost() && !kit.flat && !!kit.cardMaterial;
+  const frost = (radius: number) => (frosted ? <CardFrost radius={radius} tint={kit.cardMaterial?.backgroundColor} /> : null);
   const { width } = useWindowDimensions();
   const tileSize = Math.floor((width - 32 - 16) / 3);
   const me = useWalletAddress()?.toLowerCase() ?? null;
@@ -375,7 +380,7 @@ export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomI
           <View style={styles.rowValue}>
             {value}
             <View style={{ transform: [{ rotate: open ? "90deg" : "0deg" }] }}>
-              <Icon name="ChevronRight" size={16} color="rgba(255,255,255,0.35)" />
+              <Icon name="ChevronRight" size={16} color="rgba(255,255,255,0.6)" />
             </View>
           </View>
         </Pressable>
@@ -418,7 +423,8 @@ export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomI
         {backLink}
         <Text style={styles.title}>{t("nftCreate.kindTitle", { defaultValue: "Create NFT" })}</Text>
         <View>
-          <View style={[styles.group, { borderColor: kit.hairline }]}>
+          <View style={[styles.group, { borderColor: kit.hairline }, frosted && { backgroundColor: "transparent" }]}>
+            {frost(18)}
             {choice("nft", "nfts", t("nftCreate.kindNft", { defaultValue: "Normal NFT" }), t("nftCreate.kindNftHint", { defaultValue: "1 of 1, or as many copies as you like" }))}
             {choice("fraction", "fractions", t("nftCreate.kindFraction", { defaultValue: "Fraction" }), t("nftCreate.kindFractionHint", { defaultValue: "Split into 1K pieces people can buy and sell" }), !onEarn)}
             {onEarn ? choice("earn", "nfts", t("earnNft.kind", { defaultValue: "Earned NFT" }), t("earnNft.kindHint", { defaultValue: "Free for people who join your group, like a post or buy a product" }), true) : null}
@@ -526,9 +532,11 @@ export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomI
             editable={!busy}
             accessibilityLabel={t("nftCreate.name", { defaultValue: "Title" })}
             placeholder={t("nftCreate.namePlaceholder", { defaultValue: "Name your NFT" })}
-            placeholderTextColor="rgba(255,255,255,0.3)"
+            placeholderTextColor="rgba(255,255,255,0.6)"
             style={styles.title}
           />
+          <View style={styles.textBoxFrame}>
+          {frost(12)}
           <TextInput
             value={description}
             onChangeText={(v) => setDescription(v.slice(0, 2000))}
@@ -536,10 +544,11 @@ export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomI
             multiline
             accessibilityLabel={t("nftCreate.text", { defaultValue: "Text" })}
             placeholder={t("nftCreate.writeSomething", { defaultValue: "Write something" })}
-            placeholderTextColor="rgba(255,255,255,0.4)"
+            placeholderTextColor="rgba(255,255,255,0.7)"
             textAlignVertical="top"
-            style={[styles.description, styles.textBox, { borderColor: kit.hairline }]}
+            style={[styles.description, styles.textBox, { borderColor: kit.hairline }, frosted && { backgroundColor: "transparent" }]}
           />
+          </View>
           {text ? (
             <View style={styles.pictureRow}>
               <KitButton
@@ -570,7 +579,8 @@ export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomI
       />
 
       <View>
-        <View style={[styles.group, { borderColor: kit.hairline }]}>
+        <View style={[styles.group, { borderColor: kit.hairline }, frosted && { backgroundColor: "transparent" }]}>
+          {frost(18)}
           {kind === "fraction" ? (
             <View style={[styles.row, styles.rowDivider]} testID="nft-create-row-copies">
               <Text style={styles.rowLabel} numberOfLines={1}>{t("nftCreate.piecesRow", { defaultValue: "Pieces" })}</Text>
@@ -666,17 +676,18 @@ const styles = StyleSheet.create({
   title: { color: "#FFFFFF", fontSize: 24, fontWeight: "700", letterSpacing: -0.3, paddingHorizontal: 4, paddingVertical: 0 },
   description: { color: "rgba(255,255,255,0.7)", fontSize: 15, paddingHorizontal: 4, paddingTop: 4, paddingBottom: 0 },
   // Post-sized writing box: room for a few lines, like the post composer.
-  textBox: { minHeight: 160, maxHeight: 320, fontSize: 16, lineHeight: 22, color: "rgba(255,255,255,0.9)", marginTop: 10, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 12, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, backgroundColor: "rgba(255,255,255,0.04)" },
+  textBox: { minHeight: 160, maxHeight: 320, fontSize: 16, lineHeight: 22, color: "rgba(255,255,255,0.9)", paddingHorizontal: 12, paddingTop: 12, paddingBottom: 12, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, backgroundColor: "rgba(255,255,255,0.04)" },
+  textBoxFrame: { marginTop: 10, borderRadius: 12, overflow: "hidden" },
   pictureRow: { flexDirection: "row", marginTop: 10 },
   group: { borderRadius: 18, borderWidth: 1, backgroundColor: "rgba(255,255,255,0.05)", overflow: "hidden" },
   row: { height: 52, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, gap: 12 },
   rowDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(255,255,255,0.10)" },
   rowLabel: { color: "#FFFFFF", fontSize: 15, flexShrink: 1 },
   rowValue: { flexDirection: "row", alignItems: "center", gap: 6 },
-  rowValueText: { color: "rgba(255,255,255,0.55)", fontSize: 15 },
+  rowValueText: { color: "rgba(255,255,255,0.85)", fontSize: 15 },
   rowChainIcon: { width: 16, height: 16, borderRadius: 4 },
   rowBody: { paddingHorizontal: 12, paddingBottom: 12 },
-  note: { color: "rgba(255,255,255,0.4)", fontSize: 12, marginTop: 10, paddingHorizontal: 4 },
+  note: { color: "rgba(255,255,255,0.8)", fontSize: 12, marginTop: 10, paddingHorizontal: 4 },
   change: { position: "absolute", right: 12, top: 12, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "rgba(0,0,0,0.5)" },
   changeText: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
   tile: { width: "100%", aspectRatio: 1, borderRadius: 16, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.05)" },
@@ -701,7 +712,7 @@ const styles = StyleSheet.create({
   chainRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 8, paddingVertical: 8, borderRadius: 12 },
   chainIcon: { width: 24, height: 24, borderRadius: 6 },
   chainName: { flexShrink: 0, color: "#FFFFFF", fontSize: 14, fontWeight: "500" },
-  chainCost: { flex: 1, minWidth: 0, textAlign: "right", color: "rgba(255,255,255,0.55)", fontSize: 12 },
+  chainCost: { flex: 1, minWidth: 0, textAlign: "right", color: "rgba(255,255,255,0.8)", fontSize: 12 },
   costPrimary: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   costSkeleton: { height: 14, width: 64, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.1)" },
 });
