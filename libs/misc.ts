@@ -1,7 +1,7 @@
 import { RIFTN_GOLD_BADGE } from './riftnGoldBadge';
 import env from "../config/env";
 import { LIGHT_BADGE_IMAGES } from "./light-badge-artwork";
-import { badgeHoverArt, badgeTierScale } from "./badgeHoverArt";
+import { badgeHoverArt } from "./badgeHoverArt";
 import { Image, Platform } from "react-native";
 import { ASSISTANT_ADDRESS, isAssistantAddress } from "./assistant";
 import { shareWithRef } from "./shareRef";
@@ -692,19 +692,19 @@ for (const name of Object.keys(BADGE_IMAGES)) {
 }
 const badgeTierOf = (source: number): string | undefined => BADGE_TIER_BY_SOURCE.get(source);
 
-// Optical resting line of each still: the lowest row still carrying a quarter
-// of the artwork's widest opaque span (alpha > 128). Thin tips below it (claw
-// points, tails, the shield's lower corner) overshoot the baseline the way
-// round and pointed letters do, so the body reads as resting on the text.
-const BADGE_SIT: Record<string, number> = {
-  "Crab": 114, "Ghost Lobster": 108, "Piranha": 112, "Giant Tortoise": 112, "King Cobra": 117, "Octopus": 118,
-  "Crocodile": 115, "Dolphin": 117, "Tiger Shark": 113, "Killer Whale": 118, "Great White Shark": 114,
-  "Blue Whale": 115, "Megalodon": 114,
+// The rows each still visibly starts and ends on, measured one by one: the
+// first and last rows at least an eighth as wide as the artwork, so a lone
+// whisker or claw point does not count. Beside a name the last row sits on the
+// name's baseline and the distance between the two is the same for every tier,
+// so badges line up along the bottom and read as one size. Keep the posters'
+// rows aligned with `badgeInk` on the web.
+const BADGE_INK: Record<string, readonly [number, number]> = {
+  "Crab": [16, 116], "Ghost Lobster": [14, 111], "Piranha": [12, 118], "Giant Tortoise": [18, 113],
+  "King Cobra": [8, 119], "Octopus": [15, 120], "Crocodile": [16, 117], "Dolphin": [13, 118],
+  "Tiger Shark": [17, 117], "Killer Whale": [18, 119], "Great White Shark": [15, 118],
+  "Blue Whale": [13, 117], "Megalodon": [17, 115],
 };
-
-// The gold seal ends in a thin point, so it rests on the same quarter-width
-// line as the tiers: the lowest row a quarter as wide as the seal.
-const GOLD_SIT = 117;
+const GOLD_INK = [4, 119] as const;
 
 // At compact sizes the source artwork's narrowest transparent edge is less
 // than one rendered point. Keep a full point of protected internal space so
@@ -726,21 +726,22 @@ export function getBadgeOpticalStyle(
   verticalOffset = 0,
   textLineHeight = size * 1.4,
   artworkBounds?: { left: number; top: number; right: number; bottom: number },
-  artworkSit?: number,
+  artworkInk?: readonly [number, number],
   placement: "baseline" | "center" = "baseline",
 ) {
   const tier = badgeTierOf(source);
   const gold = source === RIFTN_GOLD_BADGE;
   const optics = gold ? { left: 1, top: 1, right: 127, bottom: 123 } : artworkBounds ?? (tier ? BADGE_OPTICS[tier] : undefined);
   const bounds = optics ?? { left: 0, top: 0, right: 128, bottom: 128 };
-  // The row that rests on the baseline: the tier's body, not a dangling tip.
-  const sit = gold ? GOLD_SIT : artworkSit ?? (!artworkBounds && tier ? BADGE_SIT[tier] : undefined) ?? bounds.bottom;
+  const [inkTop, inkBottom] = (gold ? GOLD_INK : artworkInk ?? (!artworkBounds && tier ? BADGE_INK[tier] : undefined)) ?? [bounds.top, bounds.bottom];
   // Manrope uses a 0.72em cap height; inline artwork is 1.27x it (+10%, +10%
   // on 2026-11-04, +5% on 2026-11-05). The baseline maths below uses the same
-  // bounds, so every tier lands its resting line on the name's baseline.
-  const tierScale = badgeTierScale[gold ? 'Megalodon' : tier ?? ''] ?? 1;
-  const visibleHeight = placement === "center" ? size : size * tierScale * 0.72 * BADGE_CAP_SCALE;
-  const renderedSize = visibleHeight * 128 / (bounds.bottom - bounds.top);
+  // bounds, so every tier lands its last visible row on the name's baseline.
+  // Beside a name the visible rows fill that height; in a centred row of
+  // badges the whole silhouette does.
+  const renderedSize = placement === "center"
+    ? size * 128 / (bounds.bottom - bounds.top)
+    : size * 0.72 * BADGE_CAP_SCALE * 128 / (inkBottom - inkTop);
   const outerSize = renderedSize + BADGE_ARTWORK_GUTTER * 2;
   // Web sits the visible check on the text baseline. Native centres the
   // font's ascent+descent block inside whatever line box the Text has, so the
@@ -753,7 +754,7 @@ export function getBadgeOpticalStyle(
   const artworkBottomBelowCentre =
     -outerSize / 2 +
     BADGE_ARTWORK_GUTTER +
-    renderedSize * sit / 128;
+    renderedSize * inkBottom / 128;
   // In a row of badges, center the visible bounds, including any tips.
   const translateY = placement === "baseline"
     ? baselineBelowCentre - artworkBottomBelowCentre
@@ -774,23 +775,23 @@ export function getBadgeOpticalStyle(
 
 /**
  * A badge placed inline inside a <Text> run. Native text lays an inline view's
- * bottom edge on the baseline, so move the artwork until the tier's resting
- * line meets that edge, instead of centring it on the line box.
+ * bottom edge on the baseline, so move the artwork until the tier's last
+ * visible row meets that edge, instead of centring it on the line box.
  */
 export function getInlineBadgeOpticalStyle(source: number, size: number, drawsPoster = true) {
   const tier = badgeTierOf(source);
   // BadgeArtwork draws the hover poster; a plain image draws the original still.
   const art = !drawsPoster || tier === "Killer Whale" ? undefined : badgeHoverArt(tier);
   const bounds = source === RIFTN_GOLD_BADGE ? { left: 1, top: 1, right: 127, bottom: 123 } : art?.posterBounds ?? (tier ? BADGE_OPTICS[tier] : undefined) ?? { left: 0, top: 0, right: 128, bottom: 128 };
-  const sit = art?.posterSit ?? (tier ? BADGE_SIT[tier] : undefined) ?? bounds.bottom;
-  const style = getBadgeOpticalStyle(source, size, 0, size, art?.posterBounds, art?.posterSit);
+  const inkBottom = (source === RIFTN_GOLD_BADGE ? GOLD_INK : art?.posterInk ?? (tier ? BADGE_INK[tier] : undefined))?.[1] ?? bounds.bottom;
+  const style = getBadgeOpticalStyle(source, size, 0, size, art?.posterBounds, art?.posterInk);
   const rendered = style.height - 2 * style.padding;
   return {
     ...style,
     marginTop: 0,
     marginBottom: 0,
     alignSelf: undefined,
-    transform: [{ translateY: style.height - style.padding - rendered * sit / 128 }],
+    transform: [{ translateY: style.height - style.padding - rendered * inkBottom / 128 }],
   };
 }
 
@@ -798,7 +799,7 @@ export function getInlineBadgeOpticalStyle(source: number, size: number, drawsPo
 export function getProfileBadgeStyle(source: number, height = PROFILE_BADGE_SIZE, lineHeight = 30) {
   const tier = badgeTierOf(source);
   const art = tier === "Killer Whale" ? undefined : badgeHoverArt(tier);
-  return getBadgeOpticalStyle(source, height, 0, lineHeight, art?.posterBounds, art?.posterSit, "center");
+  return getBadgeOpticalStyle(source, height, 0, lineHeight, art?.posterBounds, art?.posterInk, "center");
 }
 
 export function getBadgeHoverOpticalStyle(
@@ -809,7 +810,7 @@ export function getBadgeHoverOpticalStyle(
 ) {
   const tier = badgeTierOf(source);
   const art = tier === "Killer Whale" ? undefined : badgeHoverArt(tier);
-  return getBadgeOpticalStyle(source, size, verticalOffset, textLineHeight, art?.posterBounds, art?.posterSit);
+  return getBadgeOpticalStyle(source, size, verticalOffset, textLineHeight, art?.posterBounds, art?.posterInk);
 }
 
 // JPEG, not PNG. These are the placeholder cover strips behind a profile: they

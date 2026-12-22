@@ -531,29 +531,29 @@ describe('libs/misc', () => {
     });
 
     // Bounds measured from the shipped PNGs at alpha > 16.
-    // Last columns: the resting row and the optical scale for each tier.
+    // Last columns: the first and last rows each tier visibly covers.
     it.each([
-      ["Crab", 9, 16, 120, 118, 114, 1],
-      ["Ghost Lobster", 16, 14, 112, 111, 108, 1],
-      ["Piranha", 7, 11, 120, 119, 112, 1],
-      ["Giant Tortoise", 8, 16, 119, 114, 112, 1],
-      ["King Cobra", 15, 8, 111, 119, 117, 1],
-      ["Octopus", 10, 14, 118, 120, 118, 1],
-      ["Crocodile", 8, 12, 121, 117, 115, 1],
-      ["Dolphin", 15, 12, 111, 120, 117, 1],
-      ["Tiger Shark", 8, 15, 120, 120, 113, 1.08],
-      ["Killer Whale", 19, 17, 109, 121, 118, 1.14],
-      ["Great White Shark", 8, 13, 121, 120, 114, 1.04],
-      ["Blue Whale", 7, 13, 119, 121, 115, 1.035],
-      ["Megalodon", 11, 15, 117, 117, 114, 1.069],
-    ])('fits %s to its tier height and rests it on the name baseline', (tier, left, top, right, bottom, sit, scale) => {
+      ["Crab", 9, 16, 120, 118, 16, 116],
+      ["Ghost Lobster", 16, 14, 112, 111, 14, 111],
+      ["Piranha", 7, 11, 120, 119, 12, 118],
+      ["Giant Tortoise", 8, 16, 119, 114, 18, 113],
+      ["King Cobra", 15, 8, 111, 119, 8, 119],
+      ["Octopus", 10, 14, 118, 120, 15, 120],
+      ["Crocodile", 8, 12, 121, 117, 16, 117],
+      ["Dolphin", 15, 12, 111, 120, 13, 118],
+      ["Tiger Shark", 8, 15, 120, 120, 17, 117],
+      ["Killer Whale", 19, 17, 109, 121, 18, 119],
+      ["Great White Shark", 8, 13, 121, 120, 15, 118],
+      ["Blue Whale", 7, 13, 119, 121, 13, 117],
+      ["Megalodon", 11, 15, 117, 117, 17, 115],
+    ])('draws %s at the shared height with its last row on the name baseline', (tier, left, _top, _right, _bottom, inkTop, inkBottom) => {
       const source = badgeImageFor(String(tier));
       expect(source).toBeDefined();
       const style = getBadgeOpticalStyle(source!, 16, 0, 20);
       const pixels = style.height - 2 * style.padding;
-      expect(pixels * (Number(bottom) - Number(top)) / 128).toBeCloseTo(16 * 0.72 * BADGE_CAP_SCALE * Number(scale));
-      const restingLine = -style.height / 2 + style.padding + pixels * Number(sit) / 128 + style.transform[0].translateY;
-      expect(restingLine).toBeCloseTo(16 * 0.383);
+      expect(pixels * (Number(inkBottom) - Number(inkTop)) / 128).toBeCloseTo(16 * 0.72 * BADGE_CAP_SCALE);
+      const lastRow = -style.height / 2 + style.padding + pixels * Number(inkBottom) / 128 + style.transform[0].translateY;
+      expect(lastRow).toBeCloseTo(16 * 0.383);
       expect(style.marginLeft + style.padding + pixels * Number(left) / 128).toBeCloseTo(3);
       expect(style.height + style.marginTop + style.marginBottom).toBeLessThanOrEqual(20);
     });
