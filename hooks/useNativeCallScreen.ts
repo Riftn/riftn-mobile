@@ -11,6 +11,7 @@ import {
   systemRingtoneSupported,
   type CallScreenAction,
 } from "../modules/call-screen";
+import { ringsLikePhone } from "../libs/ringtone-choice";
 import { refreshPushRegistration } from "../services/push/push.service";
 
 /**
@@ -74,8 +75,8 @@ export function useNativeCallScreen(call: UseCallReturn): void {
     lastRef.current = sessionId && sessionId !== "pending" ? sessionId : undefined;
     // A call that finished: end it on the phone's screen too.
     if (previous && previous !== lastRef.current) endNativeCall(previous);
-    // CallKit owns the iPhone ringtone until answer or dismissal.
-    if (lastRef.current && inApp && !(Platform.OS === "ios" && systemRingtoneSupported())) {
+    // CallKit owns the iPhone ringtone until answer or dismissal, unless the app rings a picked one.
+    if (lastRef.current && inApp && !(Platform.OS === "ios" && systemRingtoneSupported() && ringsLikePhone())) {
       endNativeCall(lastRef.current);
     }
   }, [sessionId, inApp]);
