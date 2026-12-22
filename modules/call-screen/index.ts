@@ -17,9 +17,13 @@ export type CallScreenAction = {
   token?: string;
 };
 
+/** How the phone itself would ring right now. */
+export type RingerMode = "normal" | "vibrate" | "silent";
+
 type Native = {
   supported?: boolean;
   isKeyguardLocked?: () => boolean;
+  ringerMode?: () => RingerMode;
   setSystemRingtone?: (sessionId: string, video: boolean, ringing: boolean) => Promise<void>;
   getVoipToken: () => Promise<string | null>;
   takePendingActions: () => Promise<CallScreenAction[]>;
@@ -57,6 +61,11 @@ export function needsOpaqueCallScreen(): boolean {
 
 export function systemRingtoneSupported(): boolean {
   return typeof native()?.setSystemRingtone === "function";
+}
+
+/** "normal" on iPhone and on builds that can't tell. */
+export function ringerMode(): RingerMode {
+  try { return native()?.ringerMode?.() ?? "normal"; } catch { return "normal"; }
 }
 
 /** A silent native ring is a valid result. Only older binaries need the legacy player. */

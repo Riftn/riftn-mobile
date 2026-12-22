@@ -113,7 +113,7 @@ async function fetchOutside(source: "audius" | "commons", q: string, offset: num
 }
 
 /** Stable bar heights per song, so the same song always draws the same wave. */
-function waveFor(seed: string, count: number): number[] {
+export function waveFor(seed: string, count: number): number[] {
   let h = 2166136261;
   for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
   return Array.from({ length: count }, (_, i) => {
@@ -159,7 +159,7 @@ const toRiftnCandidate = (item: UnifiedFeedItem): SoundCandidate => {
   };
 };
 
-async function fetchRiftn(q: string, page: number) {
+export async function fetchRiftn(q: string, page: number) {
   const res = await getUnifiedFeed({ postType: "feed-audio", sortBy: "likes", page, limit: 20, search: q || undefined });
   return { items: (res.result || []).map(toRiftnCandidate), next: res.pagination?.hasMore ? page + 1 : undefined };
 }

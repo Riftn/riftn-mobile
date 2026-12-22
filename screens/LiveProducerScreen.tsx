@@ -399,6 +399,7 @@ const LiveProducerScreen: React.FC = () => {
   // The phone studio: scenes, background, an image or logo, widgets in the
   // video. Off while streaming from an encoder, where there is no camera.
   const [studioOpen, setStudioOpen] = useState(false);
+  const [shareId, setShareId] = useState<string | null>(null);
   const studio = usePhoneStudio({
     streamId,
     enabled: !externalMode && !game,
@@ -1602,6 +1603,7 @@ const LiveProducerScreen: React.FC = () => {
               micMuted={micMuted}
               cameraOff={cameraOff}
               screenSharing={screenSharing}
+              onExtensionShare={setShareId}
               key={game ? "game" : `${cameraEnabled}:${micEnabled}`}
               onPreviewReady={setPreviewReady}
               onGameReady={game ? onStart : undefined}
@@ -2024,7 +2026,7 @@ const LiveProducerScreen: React.FC = () => {
 
         {/* The phone studio, only where this binary has it. */}
         {studio.supported ? (
-          <StudioSheet visible={studioOpen} studio={studio} onClose={() => setStudioOpen(false)} />
+          <StudioSheet visible={studioOpen} studio={studio} shareId={shareId} onClose={() => setStudioOpen(false)} />
         ) : null}
       </View>
     </Pressable>

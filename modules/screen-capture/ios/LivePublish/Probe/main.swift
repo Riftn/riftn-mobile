@@ -78,6 +78,24 @@ if CommandLine.arguments.count > 1, CommandLine.arguments[1] == "--selftest" {
   var afterPeak = [Float](repeating: 0.5, count: 1_440)
   limiter.process(&afterPeak)
   check(afterPeak[0] > 0.4 && afterPeak[0] < 0.41 && afterPeak.last == 0.5, "limiter recovers between beats")
+  // Music mode: a full-scale beat never leaves the green, and unchanged
+  // sound comes out as it went in, a few milliseconds later.
+  var music = LiveSoundStrip(sampleRate: LiveAudioMixer.sampleRate)
+  var loudest: Float = 0
+  for packet in 0..<100 {
+    var beat = (0..<2048).map { index -> Float in
+      let t = Double(packet * 1024 + index / 2) / 48_000
+      return Float(sin(2 * .pi * 50 * t) * exp(-6 * t.truncatingRemainder(dividingBy: 0.5)))
+    }
+    music.process(&beat, volume: 0.45, limit: 0.3)
+    if packet > 0 { loudest = max(loudest, beat.map { abs($0) }.max() ?? 0) }
+  }
+  check(loudest > 0.25 && loudest <= 0.3001, "music is held in the green: \(loudest)")
+  var plain = LiveSoundStrip(sampleRate: LiveAudioMixer.sampleRate)
+  let ramp = (0..<2048).map { Float($0) / 4096 }
+  var passed = ramp
+  plain.process(&passed, volume: 1, limit: nil)
+  check(Array(passed[478...]) == Array(ramp[..<1570]), "unchanged sound passes through")
   print("SELFTEST OK")
   exit(0)
 }

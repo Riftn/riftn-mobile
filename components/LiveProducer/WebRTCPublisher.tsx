@@ -112,6 +112,8 @@ export interface WebRTCPublisherProps {
   screenSharing?: boolean;
   /** Game launches have no camera stream. Start only after system consent. */
   onGameReady?: () => void;
+  /** The id of a share the broadcast extension is sending, or null. */
+  onExtensionShare?: (id: string | null) => void;
   /** The share stopped on its own (Control Center, the system dialog, or a refusal). */
   onScreenShareEnded?: () => void;
   debug?: boolean;
@@ -211,6 +213,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
   screenSharing = false,
   onGameReady,
   onScreenShareEnded,
+  onExtensionShare,
   debug = false,
   disconnectGraceMs,
 }) => {
@@ -1566,6 +1569,15 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
     }, 800);
     return () => clearInterval(id);
   }, [extShareOn, handOffToExtension, gameOnly, t]);
+
+  const onExtensionShareRef = useRef(onExtensionShare);
+  onExtensionShareRef.current = onExtensionShare;
+  const extShareLive = extShare?.phase === "live";
+  useEffect(() => {
+    if (!extShareLive) return;
+    onExtensionShareRef.current?.(extShareRef.current?.id ?? null);
+    return () => onExtensionShareRef.current?.(null);
+  }, [extShareLive]);
 
   useEffect(() => {
     if (!shareNotice) return;

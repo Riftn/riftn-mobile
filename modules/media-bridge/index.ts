@@ -22,6 +22,8 @@ type Bridge = {
   callScreenShare?: boolean;
   prepareCallScreenShare?: () => boolean;
   clearCallScreenShare?: () => void;
+  liveSoundModes?: boolean;
+  setLiveSound?: (levels: Record<string, number>) => boolean;
   liveBroadcastStatus?: (id: string) => Record<string, unknown> | null;
   stopLiveBroadcast?: (id: string) => void;
   memoryFootprintMB?: () => number | null;
@@ -156,6 +158,9 @@ export interface LiveBroadcastStatus {
   /** The mic is on in the share (its sound is arriving). */
   mic?: boolean;
   appAudio?: boolean;
+  /** Loudest peak of each sound since the last look, 0 to 1. */
+  micPeak?: number;
+  appPeak?: number;
   bitrate?: number;
   frames?: number;
   /** Seconds since 1970 when the extension last wrote it. */
@@ -178,6 +183,8 @@ export function liveBroadcastStatus(id: string): LiveBroadcastStatus | null {
       reason: typeof raw?.reason === "string" ? raw.reason : undefined,
       mic: raw?.mic === true,
       appAudio: raw?.appAudio === true,
+      micPeak: typeof raw?.micPeak === "number" ? raw.micPeak : undefined,
+      appPeak: typeof raw?.appPeak === "number" ? raw.appPeak : undefined,
       bitrate: typeof raw?.bitrate === "number" ? raw.bitrate : undefined,
       frames: typeof raw?.frames === "number" ? raw.frames : undefined,
       at: typeof raw?.at === "number" ? raw.at : undefined,
@@ -185,6 +192,16 @@ export function liveBroadcastStatus(id: string): LiveBroadcastStatus | null {
   } catch {
     return null;
   }
+}
+
+/** True when this build's screen share can mix its sound (Talking, Gaming, Music). */
+export function liveSoundModesSupported(): boolean {
+  return Platform.OS === "ios" && bridge()?.liveSoundModes === true && typeof bridge()?.setLiveSound === "function";
+}
+
+/** Levels for the screen share, kept for the next one too. No `appCeiling` means no limit. */
+export function setLiveSound(levels: { app: number; mic: number; appCeiling?: number }): void {
+  try { bridge()?.setLiveSound?.(levels); } catch {}
 }
 
 /** Asks the extension to end this share. */

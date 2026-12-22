@@ -1,7 +1,9 @@
 package io.dehub.callscreen
 
 import android.app.KeyguardManager
+import android.app.NotificationManager
 import android.content.Context
+import android.media.AudioManager
 import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -18,6 +20,22 @@ class CallScreenModule : Module() {
 
     Function("isKeyguardLocked") {
       appContext.reactContext?.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked ?: true
+    }
+
+    // The app plays picked ringtones itself, so it asks how loud the phone may be.
+    Function("ringerMode") {
+      val context = appContext.reactContext
+      val audio = context?.getSystemService(AudioManager::class.java)
+      val filter = context?.getSystemService(NotificationManager::class.java)?.currentInterruptionFilter
+      when {
+        audio == null -> "normal"
+        audio.ringerMode == AudioManager.RINGER_MODE_SILENT -> "silent"
+        filter != null && filter != NotificationManager.INTERRUPTION_FILTER_ALL &&
+          filter != NotificationManager.INTERRUPTION_FILTER_UNKNOWN -> "silent"
+        audio.ringerMode == AudioManager.RINGER_MODE_VIBRATE ||
+          audio.getStreamVolume(AudioManager.STREAM_RING) == 0 -> "vibrate"
+        else -> "normal"
+      }
     }
 
     AsyncFunction("setSystemRingtone") { id: String, _: Boolean, ringing: Boolean ->

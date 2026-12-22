@@ -143,6 +143,8 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
 
   // Messages
   { tab: 'messages', anchor: 'dm-access', label: 'Direct Message Access', labelKey: 'settings.directMessageAccess', keywords: 'who can message fee do not disturb dnd allow dms' },
+  { tab: 'messages', anchor: 'dm-access', label: 'Who can call me', labelKey: 'settings.whoCanCall', keywords: 'call calls calling voice video ring block chosen people list allow nobody' },
+  { tab: 'messages', anchor: 'dm-access', label: 'Ringtone', labelKey: 'ringtone.title', keywords: 'ring tone sound call melody song music upload vibrate incoming' },
   { tab: 'messages', anchor: 'free-dm-access', label: 'Free DM Access List', labelKey: 'screens.freeDmAccessList', keywords: 'bypass fee list free add remove username' },
   { tab: 'messages', anchor: 'message-preferences', label: 'Show status bar', labelKey: 'notes.showStatusBar', keywords: 'restore hidden statuses' },
   { tab: 'messages', anchor: 'message-preferences', label: 'Suggested replies', labelKey: 'settings.smartReplies', keywords: 'ai smart reply drafts orb suggestions' },

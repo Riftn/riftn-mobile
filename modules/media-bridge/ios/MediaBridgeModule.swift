@@ -203,6 +203,15 @@ public class MediaBridgeModule: Module {
       return id
     }
 
+    // This build's extension mixes the shared sound and the mic at the levels
+    // picked in the studio (Talking, Gaming, Music) and meters both.
+    Constant("liveSoundModes") { LiveShareFiles.folder() != nil }
+
+    Function("setLiveSound") { (levels: [String: Double]) -> Bool in
+      guard let folder = LiveShareFiles.folder() else { return false }
+      return LiveShareFiles.write(levels, to: folder.appendingPathComponent("sound.json"))
+    }
+
     Function("liveBroadcastStatus") { (id: String) -> [String: Any]? in
       guard let folder = LiveShareFiles.folder(),
         let status = LiveShareFiles.read(folder.appendingPathComponent("status.json")),
