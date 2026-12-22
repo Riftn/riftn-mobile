@@ -90,15 +90,25 @@ export interface Extra {
   video?: string | null;
 }
 
-const order = ["scheduledStage", "scheduledLive", "replay", "mint", "event", "post"];
+/** Row order: whatever is closest to now, so "5m ago" and "in 10m" both beat yesterday. */
+export function byLatest(now: number) {
+  const gap = (row: { at?: string | null }) => {
+    const at = Date.parse(row.at || "");
+    return Number.isFinite(at) ? Math.abs(now - at) : Infinity;
+  };
+  return (a: { at?: string | null }, b: { at?: string | null }) => {
+    const x = gap(a), y = gap(b);
+    return x === y ? 0 : x - y;
+  };
+}
+
 export function rankActivity(rows: Extra[], now: number) {
   const seen = new Set<string>();
   const upcoming = (row: Extra) => row.kind === "event" || row.kind.startsWith("scheduled");
   return rows.filter(row => {
     const at = Date.parse(row.at);
     return row.wallet && row.id && (upcoming(row) ? at > now : at <= now);
-  }).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)
-    || (upcoming(a) ? 1 : -1) * (Date.parse(a.at) - Date.parse(b.at)))
+  }).sort(byLatest(now))
     .filter(row => {
       const key = row.kind + ":" + row.id;
       if (seen.has(key)) return false;

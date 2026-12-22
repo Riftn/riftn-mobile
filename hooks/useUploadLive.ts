@@ -35,6 +35,7 @@ import { toastError, toastSuccess } from "../libs/toast";
 import { attachShopListings } from "../libs/attach-shop-listings";
 import { defaultChainId as DEFAULT_CHAIN_ID } from "../config/constants";
 import type { LiveSettingsState } from "../components/Upload/LiveSettingsPanel";
+import { picksLiveDevices } from "../libs/live-devices";
 import {
   liveUploadErrorMessage,
   type LiveUploadStage,
@@ -127,6 +128,10 @@ export function useUploadLive() {
     // Thumbnail required
     if (!p.thumbnailUri && !p.coverUri) {
       return { valid: false, error: _copy("copy.21026705cfc3", { defaultValue: "A thumbnail is required for livestreams." }) };
+    }
+
+    if (picksLiveDevices(p.settings, p.game) && p.settings.cameraOn === false && p.settings.micOn === false) {
+      return { valid: false, error: _copy("goLive.selectDevice") };
     }
 
     if (p.settings.externalHls !== undefined) {
@@ -413,6 +418,11 @@ export function useUploadLive() {
                   game: p.game,
                   // Picked in the live menu, before any of this ran.
                   startExternal: !!p.settings.useEncoder,
+                  // Go Live means live: the devices were picked on the post
+                  // screen, so the producer goes on air by itself.
+                  autoStart: picksLiveDevices(p.settings, p.game),
+                  cameraOn: p.settings.cameraOn !== false,
+                  micOn: p.settings.micOn !== false,
                   // A producer left without ever airing should take its dead
                   // post with it — but only for an immediate launch. A
                   // scheduled stream legitimately exists before it starts.
