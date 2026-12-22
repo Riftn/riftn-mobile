@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import SmartImage from "./SmartImage";
 import LiveRipple from "./LiveRipple";
-import { LiveAvatarOrbit } from "./LiveAvatarOrbit";
+import { FLUSH_ORBIT, LiveAvatarOrbit } from "./LiveAvatarOrbit";
 import { isLightToneOn, KeepDark } from "../../libs/jsx/tone";
 import { avatarRadius } from "../../libs/avatar-shape";
 
@@ -33,8 +33,8 @@ interface AvatarProps {
   name?: string;
   /** On air right now: show the surface's live avatar effect. */
   live?: boolean;
-  /** Use a highlight that follows the avatar edge. */
-  liveOrbit?: boolean;
+  /** Use a highlight that follows the avatar edge; "flush" touches the photo. */
+  liveOrbit?: boolean | "flush";
   /** An animated avatar (GIF/WebP) plays; false holds its first frame. */
   animate?: boolean;
 }
@@ -188,7 +188,7 @@ const Avatar: React.FC<AvatarProps> = ({
     liveOrbit ? (
       <View className={!onPress ? className : undefined}>
         {content}
-        <LiveAvatarOrbit size={size} radius={radius} />
+        <LiveAvatarOrbit size={size} radius={radius} {...(liveOrbit === "flush" ? FLUSH_ORBIT : null)} />
       </View>
     ) : (
       <LiveRipple size={size} radius={radius} className={!onPress ? className : undefined}>

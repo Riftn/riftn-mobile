@@ -52,8 +52,8 @@ export function useOpenMoments(address: string | null | undefined) {
   }, [address, t, viewer]);
 }
 
-/** Profile ring: outer edge 7 from the photo, 3 thick, so a 4 gap shows between. */
-const MOMENT_ORBIT_OUTSET = 7;
+/** Profile ring: 3 thick and flush with the photo; half a point of overlap hides the seam. */
+const MOMENT_ORBIT_OUTSET = 2.5;
 const MOMENT_ORBIT_STROKE = 3;
 
 /** Close Friends Moments: green rim until watched. */
@@ -70,7 +70,7 @@ export function MomentAvatarOutline({ peek, radius, orbit }: {
   if (!peek) return null;
   if (orbit && peek.state !== "seen") {
     const palette = peek.closeFriends ? MOMENT_ORBIT_GREEN : isLight ? MOMENT_ORBIT_INK : MOMENT_ORBIT_WHITE;
-    // A clear gap between photo and ring, and a bolder line than the live one.
+    // Touches the photo, with a bolder line than the live one.
     return <LiveAvatarOrbit size={orbit.size} radius={radius} palette={palette} outset={MOMENT_ORBIT_OUTSET} stroke={MOMENT_ORBIT_STROKE} />;
   }
   const color = peek.state === "seen"

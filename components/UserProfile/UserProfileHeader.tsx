@@ -340,6 +340,8 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   // Hold the picture or banner to copy it.
   const imageMenu = useProfileImageMenu();
 
+  // A ring round the photo touches it, so the photo drops its own edge.
+  const ringed = colourful || live || !!lobby.open || !!moment;
   const avatar = (
           <Animated.View ref={imageMenu.avatarRef as any} collapsable={false} style={avatarPop}>
           {colourful && <ColourfulAvatarRing size={PROFILE_AVATAR_SIZE} radius={faceRadius} />}
@@ -348,9 +350,9 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
             name={displayName}
             size={PROFILE_AVATAR_SIZE}
             radius={faceRadius}
-            style={immersive ? { borderWidth: 4, borderColor: colors.background, backgroundColor: colors.background } : { borderWidth: 1.5, borderColor: colourful ? "#15123a" : "#18181b", backgroundColor: "#18181b" }}
+            style={ringed ? { borderWidth: 0, backgroundColor: "#18181b" } : immersive ? { borderWidth: 4, borderColor: colors.background, backgroundColor: colors.background } : { borderWidth: 1.5, borderColor: "#18181b", backgroundColor: "#18181b" }}
             live={live}
-            liveOrbit
+            liveOrbit="flush"
             onPress={lobby.open ?? (moment ? () => imageMenu.open("avatar", true) : liveTarget ? () => openLiveTarget(liveTarget) : () => onOpenImage("avatar"))}
             onLongPress={() => imageMenu.open("avatar")}
           />
