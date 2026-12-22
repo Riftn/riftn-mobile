@@ -304,6 +304,8 @@ const clock = (seconds: number) => {
   return h ? `${h}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${rest}` : `${Math.floor(s / 60)}:${rest}`;
 };
 
+const DOT = 12;
+
 /** The replay's own timeline: slide to any moment of it. */
 function ReplayControl({ url, onFocus }: { url: string; onFocus: OnFocus }) {
   const { t } = useTranslation();
@@ -370,12 +372,11 @@ function ReplayControl({ url, onFocus }: { url: string; onFocus: OnFocus }) {
         accessibilityValue={{ text: clock(at) }} accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
         onAccessibilityAction={e => step(e.nativeEvent.actionName === "increment" ? 15 : -15)}>
         <View pointerEvents="none" style={styles.rail}><View style={[styles.railDone, { width: `${part * 100}%` }]} /></View>
-        <View pointerEvents="none" style={[styles.playhead, { start: Math.max(0, part * (width - 4)) }]} />
+        <View pointerEvents="none" style={[styles.playhead, { start: Math.max(0, part * (width - DOT)) }]} />
       </View>
-      <View style={styles.line}>
-        <Text style={styles.lineText}>{clock(at)}</Text>
-        <Text style={styles.lineTitle}>{t("stories.do.slideMoment", { defaultValue: "Slide to any moment" })}</Text>
-        <Text style={styles.lineText}>{pos.of ? clock(pos.of) : ""}</Text>
+      <View style={[styles.line, styles.scrubTimes]} pointerEvents="none">
+        <Text style={styles.scrubTime}>{clock(at)}</Text>
+        <Text style={styles.scrubTime}>{pos.of ? clock(pos.of) : ""}</Text>
       </View>
     </View>
   );
@@ -544,9 +545,12 @@ const styles = StyleSheet.create({
   seatNext: { borderWidth: 0, backgroundColor: WHITE },
   scrub: { flex: 1 },
   track: { height: 44, justifyContent: "center" },
-  rail: { height: 6, borderRadius: 3, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.36)" },
+  rail: { height: 3, borderRadius: 1.5, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.36)" },
   railDone: { height: "100%", backgroundColor: WHITE },
-  playhead: { position: "absolute", top: 9, bottom: 9, width: 4, borderRadius: 2, backgroundColor: WHITE },
+  playhead: { position: "absolute", top: (44 - DOT) / 2, width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: WHITE },
+  // The thin line keeps its 44pt touch height; the times tuck up under it.
+  scrubTimes: { marginTop: -12 },
+  scrubTime: { color: "rgba(255,255,255,0.84)", fontSize: 11, lineHeight: 14, fontVariant: ["tabular-nums"], ...SHADOW },
   slide: { flex: 1, height: 52, borderRadius: 12, overflow: "hidden", justifyContent: "center", borderWidth: 1, borderColor: CHROME_HAIRLINE },
   slideFill: { position: "absolute", top: 0, bottom: 0, start: 0, backgroundColor: "rgba(255,209,92,0.45)" },
   slideText: { color: "#fff", fontSize: 15, fontWeight: "600", textAlign: "center", paddingStart: 56, paddingEnd: 12 },

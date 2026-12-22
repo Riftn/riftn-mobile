@@ -53,6 +53,7 @@ import PictureInPictureButton from '../common/PictureInPictureButton';
 import CenterControls from './CenterControls';
 import { ButtonLoader } from '../DeHubLoader';
 import LiveBufferRing from '../LiveViewer/LiveBufferRing';
+import FirstFramePoster from './FirstFramePoster';
 import ProgressBar from './ProgressBar';
 import SeekOverlay from './SeekOverlay';
 import CaptionOverlay from './CaptionOverlay';
@@ -96,6 +97,8 @@ interface VideoPlayerCoreProps {
   muted?: boolean;
   liveMode?: boolean;
   suppressLoadingFeedback?: boolean;
+  /** Shown over the empty player until the video's first frame. */
+  poster?: string | null;
   hideControls?: boolean;
   externalControlsVisible?: boolean;
   togglePlayRef?: React.Ref<() => void>;
@@ -148,6 +151,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
   muted,
   liveMode = false,
   suppressLoadingFeedback = false,
+  poster,
   hideControls = false,
   externalControlsVisible,
   togglePlayRef,
@@ -1013,6 +1017,11 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
           onPictureInPictureStop={handlePiPStop}
         />
       )}
+
+      {poster ? (
+        <FirstFramePoster key={sourceUrl ?? ''} uri={poster} player={player}
+          shown={firstFrameSource !== sourceUrl || !sourceUrl} />
+      ) : null}
 
       {/* Keep buffering visible when live or replay controls are hidden. */}
       {soundOnly && (

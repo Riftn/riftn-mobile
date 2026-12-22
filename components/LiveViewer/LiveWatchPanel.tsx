@@ -22,6 +22,16 @@ export function liveChatInset(width: number, height: number, size: { width: numb
   return Math.max(0, (height - width * size.height / size.width) / 2);
 }
 
+/**
+ * How tall the chat over the picture may grow. Beside a wide picture it fills
+ * the band below (`bandSpace`), right up to the picture's edge. An upright one
+ * gives it 55% of the screen, the same as the phone web viewer.
+ */
+export function liveChatHeight(screen: number, typing: boolean, bandSpace: number | null) {
+  if (bandSpace != null) return Math.max(typing ? 48 : 64, Math.floor(bandSpace));
+  return typing ? 112 : Math.round(screen * 0.55);
+}
+
 interface Props {
   width: number;
   verticalInset: number;

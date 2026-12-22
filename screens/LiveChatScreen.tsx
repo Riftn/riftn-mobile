@@ -53,6 +53,8 @@ import CatchUpSheet, { runCatchUp } from "../components/Communities/CatchUpSheet
 import { isCatchUpCommand, type CatchUpPeriod } from "../libs/community-recap";
 import LiveChatInput from "../components/LiveChat/LiveChatInput";
 import LiveChatContextMenu from "../components/LiveChat/LiveChatContextMenu";
+import ChatBubbleColorSheet from "../components/DM/ChatBubbleColorSheet";
+import { PUBLIC_CHAT_BUBBLE_ID } from "../libs/chat-bubble-color";
 import type { TranslateToggle } from "../components/ui/TranslateButton";
 import type { MessageLayout } from "../components/LiveChat/LiveChatContextMenu";
 import PinnedMessagesBar from "../components/LiveChat/PinnedMessagesBar";
@@ -295,6 +297,7 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
   const [replyingTo, setReplyingTo] = useDraftState<LiveChatMessageData | null>("public:reply", null);
   const [showGifPicker, setShowGifPicker] = useState(false);
   const [showCatchUp, setShowCatchUp] = useState(false);
+  const [bubbleOpen, setBubbleOpen] = useState(false);
   const requestRecap = useCallback((choice: { period: CatchUpPeriod } | { text: string }) => {
     if (!account) return;
     void runCatchUp({ communityId: "global", walletAddress: account, t, lang: i18n.language, navigation, ...choice });
@@ -1718,6 +1721,7 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
         }}
       </WhenOpened>
 
+      {bubbleOpen ? <ChatBubbleColorSheet chatId={PUBLIC_CHAT_BUBBLE_ID} visible onClose={() => setBubbleOpen(false)} /> : null}
       {!whalesOn && (
         <MessageMenuHost key={roomId} menu={messageMenu}
           onVisibilityChange={Platform.OS === "android" ? undefined : setLiftingList}>
@@ -1734,6 +1738,7 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
               onReply={handleReply}
               onReact={handleSelectReaction}
               onEdit={handleContextEdit}
+              onBubbleColor={() => setBubbleOpen(true)}
               onDelete={handleContextDelete}
               onPin={handleContextPin}
               onMoveToDebate={roomId === "global" ? handleContextMoveToDebate : undefined}

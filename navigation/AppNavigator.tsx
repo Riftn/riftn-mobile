@@ -26,6 +26,7 @@ import { holdThemeBackdrop } from "../libs/themeBackdrop";
 import { TabBarHideProvider } from "../context/TabBarHideContext";
 import ChatRouteShell from "../components/DM/ChatRouteShell";
 import CoveredPageFade from "./CoveredPageFade";
+import PushedPageBacking from "./PushedPageBacking";
 import StoryViewerRoute from "../components/Stories/StoryViewerRoute";
 
 /**
@@ -133,12 +134,15 @@ const UPLOAD_OPTIONS = Platform.OS === 'android'
     };
 
 /**
- * Every page of the main stack. On iPhone it also fades out while a pushed
- * page covers it on a canvas theme (see CoveredPageFade); sheets and modals
- * keep withSolidScreenBoundary and never fade.
+ * Every page of the main stack. On a canvas theme the page under a moving one
+ * must not show through it: on iPhone the covered page fades out
+ * (CoveredPageFade), on Android the moving page is solid until it has arrived
+ * (PushedPageBacking). Sheets and modals keep withSolidScreenBoundary.
  */
 const withPageLayout: typeof withScreenBoundary = (args) => Platform.OS === "ios"
   ? <CoveredPageFade navigation={args.navigation}>{withScreenBoundary(args)}</CoveredPageFade>
+  : Platform.OS === "android"
+  ? <PushedPageBacking navigation={args.navigation} first={args.navigation.getState().routes[0]?.key === args.route.key}>{withScreenBoundary(args)}</PushedPageBacking>
   : withScreenBoundary(args);
 
 /**

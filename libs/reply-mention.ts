@@ -12,3 +12,13 @@ export function dropReplyMention(text: string, name: string | null | undefined):
   if (rest && !/^\s/.test(rest)) return text;
   return rest.replace(/^\s+/, "");
 }
+
+/** The "@name " a reply box opens with, so who you answer stays visible while you type. */
+export function replyMention(name: string | null | undefined): string {
+  return name ? `@${name} ` : "";
+}
+
+/** Nothing to send yet: blank, or only the name the box opened with. */
+export function replyIsEmpty(text: string, name: string | null | undefined): boolean {
+  return !dropReplyMention(text.trim(), name).trim();
+}

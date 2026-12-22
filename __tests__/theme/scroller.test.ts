@@ -1,4 +1,4 @@
-import { SCROLLER_COLORS, isMonoAccent, onAccent, scrollerColor } from '../../theme/scrollerColors';
+import { SCROLLER_COLORS, isMonoAccent, luminance, onAccent, scrollerColor, softAccent } from '../../theme/scrollerColors';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { isBuildingTheme } from '../../theme/buildingTheme';
@@ -28,6 +28,16 @@ it('keeps the saved theme registry compatible and excludes preview themes from s
   expect(read('components/Settings/AppearancePanel.tsx')).toContain('<ThemePicker appearance />');
   expect(read('components/Settings/ThemePicker.tsx')).toContain('appearance ? APP_THEMES : setupThemes');
   expect(read('components/Settings/ThemePicker.tsx')).toContain('isBuildingTheme(value) &&');
+});
+
+it('keeps the Messages tab count readable on every theme accent', () => {
+  expect(softAccent([255, 255, 255])).toBe('#FFFFFF');
+  expect(onAccent(softAccent([255, 255, 255]))).toBe('#000000');
+  for (const theme of APP_THEMES) {
+    const fill = softAccent(themeAccent(theme, {}, []));
+    const [a, b] = [luminance(fill), luminance(onAccent(fill))];
+    expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(4.5);
+  }
 });
 
 it('preserves black ink on lime controls through the runtime colour pass', () => {

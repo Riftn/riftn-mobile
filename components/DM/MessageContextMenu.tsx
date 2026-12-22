@@ -39,6 +39,8 @@ interface MessageContextMenuProps {
   onClose: () => void;
   onReply?: () => void;
   onEdit?: () => void;
+  /** Your own messages: pick this chat's bubble colour. */
+  onBubbleColor?: () => void;
   onForward?: () => void;
   /** "Save message": puts this message in Saved messages. */
   onSaveMessage?: () => void;
@@ -128,6 +130,7 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
   onClose,
   onReply,
   onEdit,
+  onBubbleColor,
   onForward,
   onSaveMessage,
   onMarkUnread,
@@ -342,6 +345,8 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
     }
     if (downloadable && !unsent)
       rows.push({ icon: "Download", label: t("dm.download", { defaultValue: "Download" }), onPress: handleDownload });
+    if (isMine && onBubbleColor && !unsent)
+      rows.push({ icon: "Palette", label: t("chatBubble.title"), onPress: () => run(onBubbleColor) });
     if ((isMine || canDeleteAny) && onDelete && !unsent)
       rows.push({ icon: "Trash2", label: t("common.delete"), onPress: handleDelete, destructive: true });
     if (onSelect && !unsent && message._id)
@@ -388,6 +393,7 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
     onSelect,
     onTranslate,
     onEdit,
+    onBubbleColor,
     onPin,
     onUnpin,
     onDelete,

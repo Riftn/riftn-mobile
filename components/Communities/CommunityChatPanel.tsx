@@ -514,9 +514,11 @@ interface CommunityChatPanelProps {
   /** Chat tools opened from the top bar's + button (group page). */
   toolsOpen?: boolean;
   onToolsOpenChange?: (open: boolean) => void;
+  /** Opens this chat's bubble colour picker, from the menu of your own message. */
+  onBubbleColor?: () => void;
 }
 
-export function CommunityChatPanel({ active = true, community, membership, isMember, onJoin, joining, jumpTo, onLeave, toolsOpen, onToolsOpenChange }: CommunityChatPanelProps) {
+export function CommunityChatPanel({ active = true, community, membership, isMember, onJoin, joining, jumpTo, onLeave, toolsOpen, onToolsOpenChange, onBubbleColor }: CommunityChatPanelProps) {
   const { t, i18n } = useTranslation();
   const appTheme = useAppTheme();
   const [pinsOpen, setPinsOpen] = useState(false);
@@ -1974,6 +1976,21 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                     <Text style={styles.sheetRowText}>
                       {t("common.edit", { defaultValue: "Edit" })}
                     </Text>
+                  </Pressable>
+                )}
+
+                {sheetIsMine && onBubbleColor && (
+                  <Pressable
+                    style={styles.sheetRow}
+                    onPress={() => {
+                      close();
+                      // iOS will not open a sheet while the menu is still closing.
+                      if (Platform.OS === "android") onBubbleColor();
+                      else setTimeout(onBubbleColor, 350);
+                    }}
+                  >
+                    <Icon name="Palette" size={16} color="#FFFFFF" />
+                    <Text style={styles.sheetRowText}>{t("chatBubble.title")}</Text>
                   </Pressable>
                 )}
 

@@ -2,6 +2,7 @@ import React, { memo } from "react";
 import { StyleSheet, View } from "react-native";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_HAIRLINE } from "../../theme/colors";
+import { softAccent } from "../../theme/scrollerColors";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
 import { avatarRadius } from "../../libs/avatar-shape";
 import { ColourfulChatCard, useColourful } from "./ColourfulChat";
@@ -27,10 +28,7 @@ export const CHAT_ROW_MIN_HEIGHT = 76;
 export function useChatCardAccent(): string {
   const { accent, skin, isLight, isMinimal } = useAppTheme();
   if (isLight || isMinimal || !skin) return "#FFFFFF";
-  const [r, g, b] = accent;
-  // Same as web: the theme colour mixed 62% with white.
-  const mix = (c: number) => Math.round(c * 0.62 + 255 * 0.38);
-  return `rgb(${mix(r)},${mix(g)},${mix(b)})`;
+  return softAccent(accent);
 }
 
 function ChatCardComponent({

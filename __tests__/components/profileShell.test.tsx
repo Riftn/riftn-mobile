@@ -6,6 +6,7 @@ jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime')
 jest.mock('../../navigation/RouteLoadingShell', () => 'LoadingShell');
 jest.mock('../../navigation/StandaloneTabBar', () => 'StandaloneTabBar');
 jest.mock('react-native', () => ({ View: 'View', Platform: { OS: 'ios' }, StyleSheet: { absoluteFill: {} } }));
+jest.mock('../../components/theme/PageBacking', () => 'PageBacking');
 jest.mock('../../components/UserProfile/ProfileSurface', () => ({
   __esModule: true, PROFILE_OPEN_MS: 220,
   default: (props: any) => require('react').createElement('ProfileSurface', props, props.children),
@@ -76,5 +77,23 @@ it('disables profile music as soon as dismissal starts, before parking', () => {
   expect(songVisible()).toBe(false);
   act(() => { tree.update(sheet(true)); });
   expect(songVisible()).toBe(true);
+  act(() => tree.unmount());
+});
+
+it('stays solid until the page under it is out of the way, and from the moment it is back', () => {
+  const close = jest.fn();
+  let tree!: ReturnType<typeof create>;
+  const sheet = (visible: boolean, covering: boolean) =>
+    <UserProfileBottomSheet visible={visible} covering={covering} usernameOrAddress="member" onClose={close} />;
+  const solid = () => tree.root.findByType('PageBacking' as any).props.solid;
+  act(() => { tree = create(sheet(true, false)); });
+  expect(solid()).toBe(true);
+  act(() => tree.root.findByType('ProfileSurface' as any).props.onOpenComplete());
+  // The real page is up, the feed is not aside yet.
+  expect(solid()).toBe(true);
+  act(() => { tree.update(sheet(true, true)); });
+  expect(solid()).toBe(false);
+  act(() => { tree.update(sheet(false, false)); });
+  expect(solid()).toBe(true);
   act(() => tree.unmount());
 });

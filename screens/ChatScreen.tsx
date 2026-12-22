@@ -3075,6 +3075,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               onClose={close}
               onReply={() => handleSwipeToReply(held.message)}
               onEdit={() => setEditingMessage(held.message)}
+              onBubbleColor={currentConvId ? () => setBubbleColorOpen(true) : undefined}
               onForward={() => { setForwardMessage(held.message); setForwardVisible(true); }}
               onSaveMessage={currentConvId && address ? () => {
                 setSaveTarget({ conversationId: String(currentConvId), messageId: String(held.message._id) });

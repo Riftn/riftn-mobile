@@ -1,3 +1,4 @@
+import { filePart } from "./post-files.service";
 import { completeDraftReceipt } from "../libs/draft-receipt";
 import { consumePublishedDraft } from "../hooks/useDrafts";
 import { useCallback, useEffect, useRef } from "react";
@@ -363,6 +364,10 @@ function rebuildFormData(
   if (payload.replyPolicy) {
     fd.append("replyPolicy", payload.replyPolicy);
   }
+
+  // The file on a text or photo post; the server checks it is yours.
+  const file = filePart(payload.postFile, payload.postType);
+  if (file) fd.append("postFile", file);
 
   // How others may reuse it. Only sent for a Creative Commons license.
   if (payload.license && payload.license !== "all-rights-reserved") {

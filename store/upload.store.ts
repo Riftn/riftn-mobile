@@ -110,6 +110,8 @@ export interface SerializedUploadPayload {
   replyPolicy?: "followers" | "following" | "mentioned";
   /** How others may reuse it (libs/post-license). Absent means all rights reserved. */
   license?: string;
+  /** A file from My Files the post hands out, free or for tokens. */
+  postFile?: import("../services/post-files.service").PostFileDraft | null;
   /** Who may see it. Absent means everyone. */
   visibility?: "followers" | "direct" | "self";
 }

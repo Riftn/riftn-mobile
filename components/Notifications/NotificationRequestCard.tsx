@@ -25,6 +25,7 @@ import { loadRequest, loadRequestComment, REQUEST_COMMENT_ACTIONABLE } from "../
 import type { NotificationItem } from "../../services/user.service";
 
 import { formatCount } from '../../libs/format-count';
+import { replyIsEmpty, replyMention } from "../../libs/reply-mention";
 const MUTED = "#8B8D90";
 
 type Row = NotificationItem & { customReferenceId?: string; customReferenceTitle?: string; customCommentId?: string };
@@ -91,6 +92,8 @@ function NotificationRequestCardBase({ item, onOpen, onEngaged, translate = fals
   const [replyOpen, setReplyOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const inputRef = useRef<TextInput>(null);
+  const caret = useRef(0);
+  caret.current = draft.length;
   const grow = useGrowingTextInput(draft, 22, 120);
 
   // The list recycles rows: a row reused for another notification starts fresh.
@@ -110,7 +113,12 @@ function NotificationRequestCardBase({ item, onOpen, onEngaged, translate = fals
   }, [comment]);
   useEffect(() => {
     if (replyOpen) {
-      const id = setTimeout(() => inputRef.current?.focus(), 60);
+      const id = setTimeout(() => {
+        const input = inputRef.current;
+        input?.focus();
+        // Type after the name, not in front of it.
+        input?.setSelection?.(caret.current, caret.current);
+      }, 60);
       return () => clearTimeout(id);
     }
   }, [replyOpen]);
@@ -177,7 +185,7 @@ function NotificationRequestCardBase({ item, onOpen, onEngaged, translate = fals
 
   const send = async () => {
     const body = draft.trim();
-    if (!body || actions.submit.isPending) return;
+    if (replyIsEmpty(body, replyTo) || actions.submit.isPending) return;
     try {
       await actions.submit.mutateAsync({
         content: replyTo && !body.startsWith("@") ? `@${replyTo} ${body}` : body,
@@ -234,7 +242,7 @@ function NotificationRequestCardBase({ item, onOpen, onEngaged, translate = fals
         <View style={{ flexDirection: "row", alignItems: "center", marginTop: 6, marginLeft: -8 }}>
           {canReply && (
             <Pressable
-              onPress={() => { engaged(); setReplyOpen((v) => !v); }}
+              onPress={() => { engaged(); if (!replyOpen && !draft) setDraft(replyMention(replyTo)); setReplyOpen((v) => !v); }}
               hitSlop={{ top: 8, bottom: 8 }}
               accessibilityRole="button"
               accessibilityLabel={t("communities.reply")}
@@ -306,12 +314,12 @@ function NotificationRequestCardBase({ item, onOpen, onEngaged, translate = fals
           />
           <Pressable
             onPress={send}
-            disabled={!draft.trim() || sending}
+            disabled={replyIsEmpty(draft, replyTo) || sending}
             accessibilityRole="button"
             accessibilityLabel={t("tip.send")}
             className={skin ? undefined : "bg-theme-accent"}
             style={[
-              { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", opacity: !draft.trim() || sending ? 0.4 : 1 },
+              { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", opacity: replyIsEmpty(draft, replyTo) || sending ? 0.4 : 1 },
               skin ? { backgroundColor: activeInk } : null,
             ]}
           >

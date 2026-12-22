@@ -952,8 +952,8 @@ const CommunityDetailScreen: React.FC = () => {
                 <Icon name={CATCH_UP_ICON} size={18} color="#FFFFFF" />
               </TouchableOpacity>
             ) : null}
-            {isMember && kind === "group" ? (
-              <GroupCallButtons groupId={community.id} groupName={community.name} groupTopic={community.description} members={members.map((m) => m.wallet_address)} canStart={abilities.isOwner || abilities.isAdmin || abilities.can("start_calls")} />
+            {isMember && !isPublicChat && (kind === "group" || (kind === "community" && tab === "chat")) ? (
+              <GroupCallButtons roomOnly={kind !== "group"} groupId={community.id} groupName={community.name} groupTopic={community.description} members={members.map((m) => m.wallet_address)} canStart={abilities.isOwner || abilities.isAdmin || abilities.can("start_calls")} />
             ) : null}
           </View>
         ) : undefined}
@@ -985,6 +985,7 @@ const CommunityDetailScreen: React.FC = () => {
               onLeave={() => { if (navigation.canGoBack()) navigation.goBack(); }}
               toolsOpen={toolsOpen}
               onToolsOpenChange={setToolsOpen}
+              onBubbleColor={() => setBubbleColorOpen(true)}
             />
           </View>
         </View>

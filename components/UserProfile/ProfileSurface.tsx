@@ -6,7 +6,22 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 /** Keep profile motion short enough to follow the tap and the back gesture. */
 export const PROFILE_OPEN_MS = 220;
-export const PROFILE_CLOSE_MS = 180;
+export const PROFILE_CLOSE_MS = 120;
+
+/**
+ * Opening grows a little into place and is fully solid well before it stops.
+ * Closing only fades, in place: a page that shrank over the one coming back
+ * drew a second, smaller copy of every bar and button next to the real ones.
+ */
+function useProfileMotion() {
+  const progress = useSharedValue(0);
+  const grow = useSharedValue(0);
+  const style = useAnimatedStyle(() => ({
+    opacity: Math.min(1, progress.value * 1.5),
+    transform: [{ translateY: (1 - grow.value) * 16 }, { scale: 0.94 + grow.value * 0.06 }],
+  }));
+  return { progress, grow, style };
+}
 
 /** Keep Android media in the activity window, where AppState can track focus. */
 export default function ProfileSurface({ visible, keepMounted, onClose, onOpenComplete, onCloseComplete, onWindowShown, onNeverShown, children }: {
@@ -50,7 +65,7 @@ function IosProfileSurface({ visible, onClose, onOpenComplete, onCloseComplete, 
   children: React.ReactNode;
 }) {
   const [mounted, setMounted] = useState(visible);
-  const progress = useSharedValue(0);
+  const { progress, grow, style: motion } = useProfileMotion();
   // Which try at putting the window up this is (see the open watch below).
   const [attempt, setAttempt] = useState(0);
   const shown = useRef(false);
@@ -60,6 +75,9 @@ function IosProfileSurface({ visible, onClose, onOpenComplete, onCloseComplete, 
   useEffect(() => {
     if (visible) {
       setMounted(true);
+      // A close cut short leaves the page in place: it only fades back.
+      if (progress.value === 0) grow.value = 0;
+      grow.value = withTiming(1, { duration: PROFILE_OPEN_MS, easing: Easing.out(Easing.cubic) });
       progress.value = withTiming(1, { duration: PROFILE_OPEN_MS, easing: Easing.out(Easing.cubic) }, (finished) => {
         if (finished && onOpenComplete) runOnJS(onOpenComplete)();
       });
@@ -70,7 +88,7 @@ function IosProfileSurface({ visible, onClose, onOpenComplete, onCloseComplete, 
       runOnJS(setMounted)(false);
       if (onCloseComplete) runOnJS(onCloseComplete)();
     });
-  }, [visible, progress, onOpenComplete, onCloseComplete]);
+  }, [visible, progress, grow, onOpenComplete, onCloseComplete]);
 
   // The window has to go once the page has faded, even if the fade's own
   // "done" never comes back (cut short by another animation, the app set
@@ -112,11 +130,6 @@ function IosProfileSurface({ visible, onClose, onOpenComplete, onCloseComplete, 
     shown.current = true;
     latest.current.onWindowShown?.();
   }, []);
-
-  const motion = useAnimatedStyle(() => ({
-    opacity: progress.value,
-    transform: [{ translateY: (1 - progress.value) * 16 }, { scale: 0.94 + progress.value * 0.06 }],
-  }));
 
   // The window goes only once the page has faded out, or Back would cut it off.
   if (!visible && !mounted) return null;
@@ -161,11 +174,14 @@ function AndroidProfileSurface({ visible, keepMounted, onClose, onOpenComplete, 
 }) {
   const insets = useSafeAreaInsets();
   const [mounted, setMounted] = useState(visible);
-  const progress = useSharedValue(visible ? 1 : 0);
+  const { progress, grow, style: motion } = useProfileMotion();
 
   useEffect(() => {
     if (visible) {
       setMounted(true);
+      // A close cut short leaves the page in place: it only fades back.
+      if (progress.value === 0) grow.value = 0;
+      grow.value = withTiming(1, { duration: PROFILE_OPEN_MS, easing: Easing.out(Easing.cubic) });
       progress.value = withTiming(1, { duration: PROFILE_OPEN_MS, easing: Easing.out(Easing.cubic) }, (finished) => {
         if (finished && onOpenComplete) runOnJS(onOpenComplete)();
       });
@@ -176,14 +192,9 @@ function AndroidProfileSurface({ visible, keepMounted, onClose, onOpenComplete, 
       runOnJS(setMounted)(false);
       if (onCloseComplete) runOnJS(onCloseComplete)();
     });
-  }, [visible, progress, onOpenComplete, onCloseComplete]);
+  }, [visible, progress, grow, onOpenComplete, onCloseComplete]);
 
   useBackPress(onClose, visible);
-
-  const motion = useAnimatedStyle(() => ({
-    opacity: progress.value,
-    transform: [{ translateY: (1 - progress.value) * 16 }, { scale: 0.94 + progress.value * 0.06 }],
-  }));
 
   // Rendered in the same commit as the tap, not an effect later.
   if (!visible && !mounted && !keepMounted) return null;

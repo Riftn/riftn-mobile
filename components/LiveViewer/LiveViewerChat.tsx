@@ -7,6 +7,7 @@ import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "
 import MaskedView from "@react-native-masked-view/masked-view";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from "react-native-reanimated";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import SwipeToReply from "../Chat/SwipeToReply";
 import { View, Text, FlatList, Pressable, TouchableOpacity } from "react-native";
 import { ReactionArrivalScope, ReactionGlyph, RollingCount, useReactionHost } from "../ChatReactions/ReactionArrival";
@@ -87,7 +88,7 @@ export interface ChatHoldLayout { x: number; y: number; width: number; height: n
 
 interface LiveViewerChatProps {
   fillPanel?: boolean;
-  /** Lines fade out across the top 40% as they rise. */
+  /** Lines fade out across the top 15% as they rise. */
   fade?: boolean;
   overlayHeight?: number;
   /**
@@ -583,7 +584,20 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [highlightId]);
 
+  // A drag that starts on the chat scrolls the chat, never the page. On Android
+  // the gaps, avatars and the space beside a short line are see-through to
+  // gestures, so those drags reached the picture's own swipe to the next live;
+  // and a nested list hands its leftover movement to the pager around it. As a
+  // gesture of its own the list takes the whole drag. A chat with nothing to
+  // scroll stays out of the way.
+  const scrollable = !!fillPanel || (linesHeight != null && !short);
+  const scrollGesture = useMemo(
+    () => Gesture.Native().enabled(scrollable).disallowInterruption(true),
+    [scrollable],
+  );
+
   const list = (
+    <GestureDetector gesture={scrollGesture}>
       <FlatList
         ref={listRef}
         data={reversed}
@@ -596,15 +610,13 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
         windowSize={5}
         removeClippedSubviews={false}
         inverted
-        // The rooms scroll vertically around this list; without this Android
-        // hands every chat drag to the room list instead.
-        nestedScrollEnabled
         onScrollToIndexFailed={() => {}}
         onContentSizeChange={fillPanel ? undefined : (_width, lines) => setLinesHeight(Math.min(1000, Math.ceil(lines)))}
         keyboardShouldPersistTaps="handled"
         scrollEnabled={!holding}
         showsVerticalScrollIndicator={false}
       />
+    </GestureDetector>
   );
   return (
     <ReactionArrivalScope style={fillPanel ? { flex: 1, minHeight: 0 } : { height: short ? linesHeight : overlayHeight, flexShrink: 1, minHeight: 0 }} pointerEvents="box-none">
@@ -612,7 +624,7 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
         <MaskedView
           pointerEvents="box-none"
           style={{ flex: 1 }}
-          maskElement={<LinearGradient style={{ flex: 1 }} colors={fade && !short ? ["transparent", "#000", "#000"] : ["#000", "#000", "#000"]} locations={[0, 0.4, 1]} />}
+          maskElement={<LinearGradient style={{ flex: 1 }} colors={fade && !short ? ["transparent", "#000", "#000"] : ["#000", "#000", "#000"]} locations={[0, 0.15, 1]} />}
         >
           {list}
         </MaskedView>

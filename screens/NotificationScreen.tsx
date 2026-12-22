@@ -1477,6 +1477,10 @@ const NotificationScreen = () => {
   const [clearConfirmation, setClearConfirmation] = useState<{ wallet: string; through: number } | null>(null);
   const clearConfirmationVisible = !!clearConfirmation && clearConfirmation.wallet === walletAddress;
   const clearConfirmationMounted = useOpenedOnce(clearConfirmationVisible);
+  // "Catch me up" opens from the settings sheet, once that sheet has gone.
+  const [catchUpOpen, setCatchUpOpen] = useState(false);
+  const catchUpMounted = useOpenedOnce(catchUpOpen);
+  const pendingCatchUp = useRef(false);
   const [clearingAll, setClearingAll] = useState(false);
   const [clearFailed, setClearFailed] = useState(false);
   const pendingConfirmation = useRef<{ wallet: string; through: number } | null>(null);
@@ -2641,12 +2645,31 @@ const NotificationScreen = () => {
   }, []);
 
   const requestClearAll = useCallback(() => {
-    if (!walletAddress || pendingConfirmation.current || clearingRef.current) return;
+    if (!walletAddress || pendingCatchUp.current || pendingConfirmation.current || clearingRef.current) return;
     pendingConfirmation.current = { wallet: walletAddress, through: Date.now() };
     setQuickSettingsOpen(false);
     // iOS presents the confirmation when the settings modal has dismissed.
     if (Platform.OS !== "ios") clearTimer.current = setTimeout(showClearConfirmation, MOTION.close + 30);
   }, [showClearConfirmation, walletAddress]);
+
+  const showCatchUp = useCallback(() => {
+    if (!pendingCatchUp.current) return;
+    pendingCatchUp.current = false;
+    void ensureAiConsent().then((allowed) => { if (allowed) setCatchUpOpen(true); });
+  }, []);
+
+  const requestCatchUp = useCallback(() => {
+    if (pendingCatchUp.current || pendingConfirmation.current) return;
+    pendingCatchUp.current = true;
+    setQuickSettingsOpen(false);
+    if (Platform.OS !== "ios") clearTimer.current = setTimeout(showCatchUp, MOTION.close + 30);
+  }, [showCatchUp]);
+
+  // iOS can only present the next sheet once the settings one has dismissed.
+  const handleSettingsDismiss = useCallback(() => {
+    showClearConfirmation();
+    showCatchUp();
+  }, [showCatchUp, showClearConfirmation]);
 
   const handleClearAll = useCallback(async () => {
     if (!clearConfirmation || clearConfirmation.wallet !== walletAddressRef.current || clearingRef.current) return;
@@ -2949,10 +2972,6 @@ const NotificationScreen = () => {
       }
     >
       
-      {!selection && walletAddress && (
-        <NotificationCatchUp key={walletAddress} wallet={walletAddress} dismissedIds={dismissedIds}
-          onOpenNotification={handleNotificationPress} onRefresh={onRefresh} />
-      )}
       {!selection && walletAddress && search === null ? (
         <InviteCodeClaimCard style={{ marginHorizontal: 12, marginBottom: 8 }} />
       ) : null}
@@ -3007,12 +3026,22 @@ const NotificationScreen = () => {
       {quickSettingsMounted ? <QuickSettingsSheet
         visible={quickSettingsOpen}
         onClose={() => setQuickSettingsOpen(false)}
-        onDismiss={showClearConfirmation}
+        onDismiss={handleSettingsDismiss}
         hasUnread={hasUnread}
         canClear={Boolean(walletAddress && !clearingAll && (notifications.length || countsSource.length))}
+        onCatchUp={walletAddress ? requestCatchUp : undefined}
         onMarkAllRead={handleMarkAllRead}
         onClearAll={requestClearAll}
         onOpenAllSettings={() => navigation.navigate(ScreenNames.NotificationSettings)}
+      /> : null}
+      {catchUpMounted && walletAddress ? <NotificationCatchUp
+        key={walletAddress}
+        wallet={walletAddress}
+        open={catchUpOpen}
+        onOpenChange={setCatchUpOpen}
+        dismissedIds={dismissedIds}
+        onOpenNotification={handleNotificationPress}
+        onRefresh={onRefresh}
       /> : null}
       {clearConfirmationMounted && <ConfirmModal
         visible={clearConfirmationVisible}

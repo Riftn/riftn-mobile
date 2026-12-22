@@ -24,6 +24,8 @@ interface QuickSettingsSheetProps {
   onDismiss: () => void;
   hasUnread: boolean;
   canClear: boolean;
+  /** Left out while signed out. */
+  onCatchUp?: () => void;
   onMarkAllRead: () => void;
   onClearAll: () => void;
   onOpenAllSettings: () => void;
@@ -55,8 +57,8 @@ function readPrefs(user: unknown): NotificationPreferences {
 }
 
 /**
- * The notifications page's settings sheet, matching web's: mark all read,
- * clear all, and the per-type switches, which save to the same account
+ * The notifications page's settings sheet, matching web's: catch me up, mark
+ * all read, clear all, and the per-type switches, which save to the same account
  * preferences as Settings > Notifications. The full screen is one tap away.
  */
 const QuickSettingsSheet: React.FC<QuickSettingsSheetProps> = ({
@@ -65,6 +67,7 @@ const QuickSettingsSheet: React.FC<QuickSettingsSheetProps> = ({
   onDismiss,
   hasUnread,
   canClear,
+  onCatchUp,
   onMarkAllRead,
   onClearAll,
   onOpenAllSettings,
@@ -111,6 +114,20 @@ const QuickSettingsSheet: React.FC<QuickSettingsSheetProps> = ({
         <Text style={{ fontSize: 17, fontWeight: "600", color: FG, marginBottom: 12 }}>
           {t("notifications.settings")}
         </Text>
+
+        {onCatchUp ? (
+          <TouchableOpacity
+            onPress={onCatchUp}
+            accessibilityRole="button"
+            style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44, marginBottom: 10 }}
+          >
+            <Icon name="Sparkles" size={19} color={FG} />
+            <Text style={{ flex: 1, fontSize: 14.5, color: FG }}>
+              {t("notifications.catchUp.title", { defaultValue: "Catch me up" })}
+            </Text>
+            <View style={{ opacity: 0.5 }}><Icon name="ChevronRight" size={18} color={FG} /></View>
+          </TouchableOpacity>
+        ) : null}
 
         <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 14 }}>
           <TouchableOpacity
