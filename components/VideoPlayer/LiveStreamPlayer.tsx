@@ -2119,7 +2119,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const timelineLift = tallTimeline
     ? (timelineGap ? timelineGap + TALL_BAR_EXTRA_LIFT : 0) + TALL_BAR_EXTRA_HEIGHT
     : timelineGap;
-  const bottomPadding = EDGE + (isPlayingReplay && replayDurationMs > 0 ? 26 : 10) + timelineLift;
+  // The clock's row is kept from the start: the chat and the box jumped up
+  // when the replay's length arrived.
+  const bottomPadding = EDGE + (isPlayingReplay ? 26 : 10) + timelineLift;
   const liveRoom = isLiveEffective && !isEndedEffective && !isPlayingReplay;
   const jumpReplay = useCallback((seconds: number) => {
     if (scrubbingRef.current || replayDurationMs <= 0) return;
@@ -3091,6 +3093,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             /* A replay is a finished file: it gets a scrubber, a live stream does not. */
             isLive={!isPlayingReplay}
             suppressLoadingFeedback={isPausedEffective}
+            poster={isPlayingReplay ? loadingPoster : undefined}
             fullscreen
             hideTopControls
             muted={playbackMuted}

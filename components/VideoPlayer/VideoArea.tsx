@@ -46,6 +46,8 @@ export interface VideoAreaProps {
   onPlaybackTrouble?: () => void;
   isLive?: boolean;
   suppressLoadingFeedback?: boolean;
+  /** See VideoPlayerCore. */
+  poster?: string | null;
   onPPVSuccess?: () => void;
   /** When true, video fills the entire container instead of using 16:9 aspect ratio */
   fullscreen?: boolean;
@@ -75,6 +77,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
   onPlaybackTrouble,
   isLive,
   suppressLoadingFeedback,
+  poster,
   onPPVSuccess,
   fullscreen,
   hideTopControls,
@@ -443,6 +446,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
         autoplay={!(isLive && liveStart?.paused)}
         liveMode={!!isLive}
         suppressLoadingFeedback={suppressLoadingFeedback}
+        poster={poster}
         hideTopControls={hideTopControls}
         hideControls={!!replayControls || (fullscreen && !!isLive)}
         externalControlsVisible={replayControls?.visible}

@@ -45,9 +45,12 @@ it('keeps the previous page behind profile transitions without unmounting it', (
   act(() => tree.root.findByType('Profile' as any).props.onOpenComplete());
   expect(tree.root.findByType('UnderlyingPage' as any).props.active).toBe(false);
   expect(coveredPage().props.style.transform).toEqual([{ translateX: 100000 }]);
+  // The profile is told in the same render, so it is never see-through over the page.
+  expect(tree.root.findByType('Profile' as any).props.covering).toBe(true);
   expect(coveredPage().props.pointerEvents).toBe('none');
   expect(coveredPage().props.importantForAccessibility).toBe('no-hide-descendants');
   act(() => profile.hideUserProfile());
+  expect(tree.root.findByType('Profile' as any).props.covering).toBe(false);
   expect(tree.root.findByType('UnderlyingPage' as any).props.active).toBe(false);
   expect(coveredPage().props.style.transform).toBeUndefined();
   expect(coveredPage().props.pointerEvents).toBe('none');

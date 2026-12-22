@@ -12,12 +12,14 @@ import LiveBufferRing from "./LiveBufferRing";
 
 interface Props {
   uri?: string | null;
+  /** Takes over from one already on screen: no fade in, and the player draws the loader. */
+  still?: boolean;
 }
 
-const LiveLoadingPoster: React.FC<Props> = ({ uri }) => {
+const LiveLoadingPoster: React.FC<Props> = ({ uri, still = false }) => {
   const [failed, setFailed] = useState(false);
   const showPicture = !!uri && !failed;
-  const showLoader = usePlaybackWait(true, uri || "poster");
+  const showLoader = usePlaybackWait(!still, uri || "poster");
   return (
     <View style={styles.fill} pointerEvents="none">
       {showPicture ? (
@@ -26,7 +28,7 @@ const LiveLoadingPoster: React.FC<Props> = ({ uri }) => {
             source={{ uri }}
             style={StyleSheet.absoluteFill}
             contentFit="cover"
-            transition={120}
+            transition={still ? 0 : 120}
             cachePolicy="memory-disk"
             onError={() => setFailed(true)}
           />

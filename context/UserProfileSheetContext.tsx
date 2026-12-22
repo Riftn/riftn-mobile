@@ -433,6 +433,7 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
         <LinkedPlaylistContext.Provider value={options?.playlistId}>
           <UserProfileBottomSheet
             visible={visible && presentation === 'modal'}
+            covering={covered}
             usernameOrAddress={identifier ?? kept}
             parked={identifier === null && kept !== null}
             onClose={hideUserProfile}
