@@ -140,6 +140,9 @@ import DraftVideoProgress from "../components/Upload/DraftVideoProgress";
 import { startDraftVideo, cancelDraftVideo } from "../services/draftVideo";
 import { startDraftImage } from "../services/draftImage";
 import ChoiceRow from "../components/Upload/ChoiceRow";
+import PostFileField from "../components/Upload/PostFileField";
+import PostFilePicker from "../components/Upload/PostFilePicker";
+import type { PostFileDraft } from "../services/post-files.service";
 import { CC_LICENSE_NAMES, getDefaultLicense, parsePostLicense, type CcLicense, type PostLicense } from "../libs/post-license";
 import type { StudioResult, StudioTab } from "../components/Upload/PhotoStudio";
 import type { StudioEdits } from "../components/Upload/studioPaint";
@@ -736,6 +739,9 @@ export default function UploadScreen() {
   const [showLiveSettings, setShowLiveSettings] = useState(false);
   const [liveThumbnailUri, setLiveThumbnailUri] = useState<string | null>(null);
 
+  /** A file from My Files the post hands out, free or for tokens. */
+  const [postFile, setPostFile] = useDraftState<PostFileDraft | null>(draftScope + ":postFile", null);
+  const [filePickerOpen, setFilePickerOpen] = useState(false);
   const [pollEnabled, setPollEnabled] = useDraftState(draftScope + ":pollEnabled", false);
   const [pollQuestion, setPollQuestion] = useDraftState(draftScope + ":pollQuestion", "");
   const [pollOptions, setPollOptions] = useDraftState(draftScope + ":pollOptions", ["", ""]);
@@ -1036,8 +1042,11 @@ export default function UploadScreen() {
   // live mode (the stream title); otherwise it follows the user's toggle.
   const showTitleInput = showTitle || hasVideoOrAudio || isLiveMode || isStageMode;
   const pollIsValid = pollEnabled && pollQuestion.trim().length > 0 && pollOptions.filter(o => o.trim()).length >= 2;
+  // A file goes on a text or photo post of your own.
+  const takesFile = !isQuoteMode && !isLiveMode && !isStageMode && !articleMode && !comicMode && !hasVideoOrAudio && !isAudioRecording;
+  const fileOn = takesFile && !!postFile;
   // Never post the sound someone just switched off: wait for the silent copy.
-  const canPost = !silencing && (isStageMode ? !!titleText.trim() : !isLiveMode && (bodyText.trim().length > 0 || hasMedia || pollIsValid || articleMode) &&
+  const canPost = !silencing && (isStageMode ? !!titleText.trim() : !isLiveMode && (bodyText.trim().length > 0 || hasMedia || pollIsValid || fileOn || articleMode) &&
     (!articleMode || (!!titleText.trim() && bodyText.length <= ARTICLE_SUMMARY_MAX && articleTextLength(articleBody) >= ARTICLE_BODY_MIN
       && articleImages(articleBody).length <= ARTICLE_IMAGE_MAX && articleUploads === 0 && !hasMedia)));
   const canGoLive = isLiveMode && titleText.trim().length > 0 && !!(liveThumbnailUri || coverUri);
@@ -1078,12 +1087,13 @@ export default function UploadScreen() {
       minterUser: authUser,
       createdAt: new Date().toISOString(),
       views: 0,
+      postFile: fileOn && postFile ? { ...postFile, price: Number(postFile.price) || 0 } : undefined,
     } as any;
-  }, [bodyText, titleText, pickedImages, pickedVideo, videoPoster, authUser, isQuoteMode, quotedTokenId, quotedPost]);
+  }, [bodyText, titleText, pickedImages, pickedVideo, videoPoster, authUser, isQuoteMode, quotedTokenId, quotedPost, fileOn, postFile]);
   // Camera only ever starts a fresh capture, so it goes as soon as media exists.
   const showCameraButton = !isLiveMode && !hasMedia && !isAudioRecording;
   // audio button disabled when: any media is selected (but not during recording — that's the audio button's own mode)
-  const audioDisabled = hasMedia;
+  const audioDisabled = hasMedia || fileOn;
   // Live stays offered while the draft is still something a stream can carry:
   // web keeps it up with an image attached, because there the image is the
   // stream's cover. A video or an audio clip is a post, not a preview.
@@ -1210,6 +1220,7 @@ export default function UploadScreen() {
     if (incomingDraft.contentWarning !== undefined) setContentWarning(incomingDraft.contentWarning);
     if (incomingDraft.quotePolicy) setQuotePolicy(incomingDraft.quotePolicy);
     if (incomingDraft.replyPolicy) setReplyPolicy(incomingDraft.replyPolicy);
+    if (incomingDraft.postFile) setPostFile.initialize(incomingDraft.postFile);
     if (incomingDraft.license) setLicense(parsePostLicense(incomingDraft.license));
 
     // Restore the prepared file type alongside each local URI.
@@ -1243,19 +1254,19 @@ export default function UploadScreen() {
     // and remote. It is consumed when the composer actually produces
     // something from it — a queued post or a re-saved draft.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setArticleBody, setArticleMode, setBodyText, setCategories, setMonetization, setPollDurationHours, setPollEnabled, setPollIsMultiple, setPollOptions, setPollQuestion, setShowTitle, setTitleText]);
+  }, [setArticleBody, setArticleMode, setBodyText, setCategories, setMonetization, setPollDurationHours, setPollEnabled, setPollIsMultiple, setPollOptions, setPollQuestion, setPostFile, setShowTitle, setTitleText]);
 
   const captureActiveDraft = useCallback(() => {
     const account = authUser?.walletAddress || authUser?.address;
     const receipt: Record<string, string> = {};
-    const values = { bodyText, titleText, showTitle, articleMode, articleBody, categories, monetization, pollEnabled, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, shopLinks };
+    const values = { bodyText, titleText, showTitle, articleMode, articleBody, categories, monetization, pollEnabled, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, shopLinks, postFile };
     for (const [field, value] of Object.entries(values)) {
       const key = accountDraftKey(account, `${draftScope}:${field}`);
       const expected = JSON.stringify({ value });
       if (key && readDraft(key) === expected) receipt[key] = expected;
     }
     return receipt;
-  }, [draftScope, authUser?.walletAddress, authUser?.address, bodyText, titleText, showTitle, articleMode, articleBody, categories, monetization, pollEnabled, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, shopLinks]);
+  }, [draftScope, authUser?.walletAddress, authUser?.address, bodyText, titleText, showTitle, articleMode, articleBody, categories, monetization, pollEnabled, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, shopLinks, postFile]);
 
   const clearActiveDraft = useCallback(() => {
     setBodyText.complete(bodyText, bodyText);
@@ -1265,13 +1276,14 @@ export default function UploadScreen() {
     setArticleBody.complete(articleBody, articleBody);
     setCategories.complete(categories, categories);
     setMonetization.complete(monetization, monetization);
+    setPostFile.complete(postFile, postFile);
     setPollEnabled.complete(pollEnabled, pollEnabled);
     setPollQuestion.complete(pollQuestion, pollQuestion);
     setPollOptions.complete(pollOptions, pollOptions);
     setPollDurationHours.complete(pollDurationHours, pollDurationHours);
     setPollIsMultiple.complete(pollIsMultiple, pollIsMultiple);
     setShopLinks.complete(shopLinks, shopLinks);
-  }, [bodyText, titleText, showTitle, articleMode, articleBody, categories, monetization, pollEnabled, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, shopLinks, setBodyText, setTitleText, setShowTitle, setArticleMode, setArticleBody, setCategories, setMonetization, setPollEnabled, setPollQuestion, setPollOptions, setPollDurationHours, setPollIsMultiple, setShopLinks]);
+  }, [bodyText, titleText, showTitle, articleMode, articleBody, categories, monetization, pollEnabled, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, shopLinks, postFile, setPostFile, setBodyText, setTitleText, setShowTitle, setArticleMode, setArticleBody, setCategories, setMonetization, setPollEnabled, setPollQuestion, setPollOptions, setPollDurationHours, setPollIsMultiple, setShopLinks]);
 
   /** Delete the restored draft once the composer has produced something from it. */
   const consumeRestoredDraft = useCallback(() => {
@@ -1309,8 +1321,9 @@ export default function UploadScreen() {
       !!pickedAudio ||
       !!liveThumbnailUri ||
       isLiveMode ||
+      !!postFile ||
       pollEnabled,
-    [bodyText, titleText, categories, pickedImages, pickedVideo, pickedAudio, liveThumbnailUri, isLiveMode, pollEnabled],
+    [bodyText, titleText, categories, pickedImages, pickedVideo, pickedAudio, liveThumbnailUri, isLiveMode, postFile, pollEnabled],
   );
 
   // A post being written with more than three words is saved to Drafts on
@@ -1526,7 +1539,7 @@ export default function UploadScreen() {
   /** "One post each": minutes between the photos' posts, or null for one post with them all. */
   const [dripGap, setDripGap] = useState<number | null>(null);
   // Photos that could each become their own post (not a comic, quote, Live or article).
-  const dripCount = !effectiveShouldMint && !monetization.bountyEnabled && !comicLayout && !isLiveMode && !isStageMode && !articleMode && !isQuoteMode && !pickedVideo && !pickedAudio ? pickedImages.length : 0;
+  const dripCount = !effectiveShouldMint && !fileOn && !monetization.bountyEnabled && !comicLayout && !isLiveMode && !isStageMode && !articleMode && !isQuoteMode && !pickedVideo && !pickedAudio ? pickedImages.length : 0;
   const dripActive = !!dripGap && dripCount > 1;
   // The saved "Space my posts" gap, for the chip and the landing.
   const spacing = usePostSpacing(!isLiveMode && !isStageMode);
@@ -1713,6 +1726,7 @@ export default function UploadScreen() {
       // publish it to everyone there.
       crossPostAccountIds: crossPostCount ? crossPostDestinations : [],
       mediaDescriptions: mediaDescriptionsOf(pickedVideo, pickedImages),
+      postFile: fileOn ? postFile : undefined,
       layout: comicLayout,
       mediaCaptions: comicLayout && pickedImages.some(img => img.caption?.trim()) ? pickedImages.map(img => img.caption?.trim() || "") : undefined,
       comicBorder: comicLayout ? comicBorder ?? undefined : undefined,
@@ -1726,7 +1740,7 @@ export default function UploadScreen() {
       // A livestream is always public.
       visibility: visibility !== "public" && !isLiveMode ? visibility : undefined,
     };
-  }, [isQuoteMode, quotedTokenId, quotedPost, route.params?.lyricSong, incomingAudio, allowLyricSongs, canOfferLyrics, bodyText, titleText, showTitle, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, postVideoUri, videoTrim, videoEdits, videoDestruct, pickedAudio, audioPoster, thumbnailUri, coverUri, monetization, attachedSound, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, effectivePostChainId, solanaAddress, shouldMint, isMature, isForKids, shopLinks, shopListingIds, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy, license, visibility, crossPostCount, crossPostDestinations, isLiveMode, comicLayout, comicBorder]);
+  }, [isQuoteMode, quotedTokenId, quotedPost, route.params?.lyricSong, incomingAudio, allowLyricSongs, canOfferLyrics, bodyText, titleText, showTitle, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, postVideoUri, videoTrim, videoEdits, videoDestruct, pickedAudio, audioPoster, thumbnailUri, coverUri, monetization, attachedSound, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, effectivePostChainId, solanaAddress, shouldMint, isMature, isForKids, shopLinks, shopListingIds, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy, license, visibility, crossPostCount, crossPostDestinations, isLiveMode, comicLayout, comicBorder, fileOn, postFile]);
 
   const handleTogglePoll = useCallback(() => {
     if (pollEnabled) {
@@ -2188,9 +2202,10 @@ export default function UploadScreen() {
     quotePolicy,
     replyPolicy,
     license: licenseChoice ?? undefined,
+    postFile,
     imageAlts: pickedImages.map((img) => img.description ?? null),
     videoAlt: pickedVideo?.description ?? null,
-  }), [bodyText, titleText, quotedTokenId, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, postVideoUri, pickedAudio, videoTrim, videoEdits, videoDestruct, videoCoverAt, thumbnailUri, coverUri, monetization, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, isMature, isForKids, visibility, contentWarning, quotePolicy, replyPolicy, licenseChoice]);
+  }), [bodyText, titleText, quotedTokenId, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, postVideoUri, pickedAudio, videoTrim, videoEdits, videoDestruct, videoCoverAt, thumbnailUri, coverUri, monetization, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, isMature, isForKids, visibility, contentWarning, quotePolicy, replyPolicy, licenseChoice, postFile]);
 
   /** "Draft" button in top bar */
   const handleDraftButton = useCallback(() => {
@@ -2345,6 +2360,7 @@ export default function UploadScreen() {
   /** Size-checks a video asset and adopts it as the post's media. */
   const adoptVideoAsset = useCallback(
     async (asset: PickedAsset): Promise<boolean> => {
+      if (postFile) { toastError(t("postFile.textOrPhoto")); return false; }
       try {
         const info = await FileSystem.getInfoAsync(asset.uri);
         const size = (info as any)?.size as number | undefined;
@@ -3752,6 +3768,10 @@ export default function UploadScreen() {
               </View>
             )}
 
+            {fileOn && postFile ? (
+              <PostFileField file={postFile} onChange={setPostFile} hasCover={pickedImages.length > 0} onAddCover={() => { void handlePickMoreImages(); }} />
+            ) : null}
+
             {!isLiveMode && !isQuoteMode && mediaMode === "images" && !attachedSound && pickedImages.length > 0 && (
               <TouchableOpacity
                 onPress={() => setShowSoundPicker(true)}
@@ -3860,6 +3880,11 @@ export default function UploadScreen() {
                           </Text>
                         </TouchableOpacity>
                       )}
+                      {fileOn && idx === 0 && (
+                        <View className="absolute bottom-2 left-2 px-2 rounded-lg dark-surface bg-black/70" style={{ paddingVertical: 3 }} pointerEvents="none">
+                          <Text style={{ color: "#fff", fontSize: 12, fontWeight: "600" }}>{t("postFile.cover")}</Text>
+                        </View>
+                      )}
                       {pickedImages.length > 1 && (
                         <PhotoOrderHandle index={idx} count={pickedImages.length} slotWidth={tileW + 8}
                           onMove={movePhoto} onDrag={onPhotoDrag} />
@@ -3868,16 +3893,16 @@ export default function UploadScreen() {
                   </View>
                   );
                 })}
-                {pickedImages.length < imageLimit && (
+                {(fileOn || pickedImages.length < imageLimit) && (
                   <TouchableOpacity
-                    onPress={handlePickMoreImages}
+                    onPress={fileOn ? () => { void handleChangeImage(0); } : handlePickMoreImages}
                     style={{ width: 96, height: PHOTO_TILE_H }}
                     className="rounded-xl border border-dashed border-theme-neutrals-700 bg-theme-neutrals-800 items-center justify-center"
                     accessibilityRole="button"
                   >
-                    <Icon name="Plus" size={26} color="#6F7174" />
-                    <Text className="text-theme-neutrals-500 text-xs mt-1">
-                      {t("dao.addMore")}
+                    <Icon name={fileOn ? "Image" : "Plus"} size={26} color="#6F7174" />
+                    <Text className="text-theme-neutrals-500 text-xs mt-1 text-center">
+                      {fileOn ? t("postFile.changeCover") : t("dao.addMore")}
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -4471,7 +4496,7 @@ export default function UploadScreen() {
               activeOpacity={0.7}
               className="w-9 h-9 rounded-xl items-center justify-center mr-0.5"
               hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-              style={{ backgroundColor: pollEnabled || comicMode || contentWarning !== null || crossPostCount > 0 ? "rgba(255,255,255,0.2)" : "transparent" }}
+              style={{ backgroundColor: pollEnabled || fileOn || comicMode || contentWarning !== null || crossPostCount > 0 ? "rgba(255,255,255,0.2)" : "transparent" }}
               accessibilityRole="button"
               accessibilityLabel={t("player.moreOptions")}
               accessibilityState={{ expanded: showPostOptions }}
@@ -4665,11 +4690,33 @@ export default function UploadScreen() {
         )}
       </WhenOpened>
 
+      {filePickerOpen ? (
+        <PostFilePicker
+          onClose={() => setFilePickerOpen(false)}
+          onPick={(file) => {
+            setFilePickerOpen(false);
+            // Another file keeps the price already typed.
+            setPostFile((was) => ({ ...file, price: was?.price ?? "" }));
+          }}
+        />
+      ) : null}
       <WhenOpened open={showPostOptions}>
         {() => (
           <GlassModal visible={showPostOptions} onClose={() => setShowPostOptions(false)} presentation="bottom" scrollable>
             <View className="px-4 pt-2 pb-4" style={{ gap: 8 }}>
               <Text className="text-base font-semibold mb-2" style={{ color: themeColors.foreground }}>{t("player.moreOptions")}</Text>
+              {takesFile && (
+                <TouchableOpacity
+                  onPress={() => { setShowPostOptions(false); setFilePickerOpen(true); }}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: !!postFile }}
+                  className="flex-row items-center px-4 py-3 rounded-xl"
+                  style={{ backgroundColor: postFile ? "rgba(255,255,255,0.15)" : "transparent" }}
+                >
+                  <Icon name="File" size={20} color={themeColors.foreground} />
+                  <Text className="flex-1 ml-3 text-sm" style={{ color: themeColors.foreground }}>{postFile ? t("postFile.change") : t("postFile.option")}</Text>
+                </TouchableOpacity>
+              )}
               {showPollButton && (
                 <TouchableOpacity
                   onPress={() => { setShowPostOptions(false); handleTogglePoll(); }}
@@ -4684,7 +4731,7 @@ export default function UploadScreen() {
                 </TouchableOpacity>
               )}
               {/* Comic lives here, under Polls, rather than as a top tab. */}
-              {!isLiveMode && !isStageMode && !articleMode && !pickedVideo && !pickedAudio && !pollEnabled && (
+              {!isLiveMode && !isStageMode && !articleMode && !pickedVideo && !pickedAudio && !pollEnabled && !fileOn && (
                 <TouchableOpacity
                   onPress={() => {
                     setShowPostOptions(false);

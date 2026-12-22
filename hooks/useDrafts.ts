@@ -87,6 +87,8 @@ export interface Draft {
   quotePolicy?: "public" | "followers" | "nobody";
   /** The license picked for this post; absent follows the account default. */
   license?: string;
+  /** The file the post hands out; same shape as the website's drafts. */
+  postFile?: import("../services/post-files.service").PostFileDraft | null;
   replyPolicy?: "public" | "followers" | "following" | "mentioned";
   /** Alt text per image, in `imageUris` order, and for the video. */
   imageAlts?: (string | null)[];
@@ -174,6 +176,7 @@ const fromRow = (row: any): Draft => ({
   quotedTokenId: row.metadata?.payload?.quotedTokenId,
   quotePolicy: row.metadata?.payload?.quotePolicy,
   license: row.metadata?.payload?.license,
+  postFile: row.metadata?.payload?.postFile ?? null,
   replyPolicy: row.metadata?.payload?.replyPolicy,
   createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
   remoteId: row.id,
@@ -245,6 +248,7 @@ const pushRemote = async (draft: Draft, address?: string): Promise<string | null
               quotePolicy: draft.quotePolicy ?? "public",
               replyPolicy: draft.replyPolicy ?? "public",
               ...(draft.license ? { license: draft.license } : {}),
+              ...(draft.postFile ? { postFile: draft.postFile } : {}),
             },
             source: "mobile",
           },

@@ -103,9 +103,12 @@ export function dismissUpload(key: string) {
   pump();
 }
 
-export function queueUploads(files: UploadSource[], folderId: string | null, maxBytes = 2 * 1024 ** 3) {
+/** Hands back each file's key, so a caller can follow just its own. */
+export function queueUploads(files: UploadSource[], folderId: string | null, maxBytes = 2 * 1024 ** 3): string[] {
+  const keys: string[] = [];
   for (const file of files) {
     const key = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    keys.push(key);
     sources.set(key, file);
     jobs = [...jobs, {
       key,
@@ -119,6 +122,7 @@ export function queueUploads(files: UploadSource[], folderId: string | null, max
   }
   emit();
   pump();
+  return keys;
 }
 
 export function retryUpload(key: string) {

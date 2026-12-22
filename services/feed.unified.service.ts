@@ -119,6 +119,8 @@ export interface UnifiedFeedItem {
   quotePolicy?: "public" | "followers" | "nobody";
   /** Creative Commons license id (libs/post-license); absent means all rights reserved. */
   license?: string;
+  /** The file the post hands out, free or for tokens. */
+  postFile?: import("./post-files.service").PostFile | null;
   /** People who saved its photo, each once. Shown next to the views once anyone has. */
   downloads?: number;
   /** A quote whose quoted author took their post back out of it. */

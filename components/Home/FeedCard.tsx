@@ -166,6 +166,7 @@ import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { useCoAuthorState } from "../../libs/coAuthors";
 import PollCard from "../DM/PollCard";
 import QuizCard from "../Quiz/QuizCard";
+import PostFileCard from "../PostFile/PostFileCard";
 import QuizEditorSheet from "../Quiz/QuizEditorSheet";
 import PhotoTagsOverlay from "../PhotoTags/PhotoTagsOverlay";
 import PhotoTagSheet from "../PhotoTags/PhotoTagSheet";
@@ -1114,6 +1115,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
 
   const hiddenByStorefront = isPostHiddenByStorefront(DIGITAL_PURCHASES_ENABLED, accessInfo, isBounty, ppvUnlocked, TOKEN_SPENDING_ENABLED);
   const canReadArticle = (isOwnerPost || (!isLocked && (!streamInfo?.isPayPerView || ppvUnlocked) && !isActuallySubGated));
+  // A post still behind a paywall sells the post, not the file on it; the server refuses it too.
+  const postFile = item.postFile && !isLive && (isOwnerPost || (canReadArticle && !hiddenByStorefront)) ? item.postFile : null;
   const readerOpen = fullContent || (stageProp && (immersive || flat));
   const account = isSignedIn ? userAddress : '';
   const restrictions = localArticleBody ? articleRestrictions(item) : undefined;
@@ -3059,6 +3062,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               {remixCredits}
               <LinkPreviewCard key={postKey} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} />
               <AssetRefCards refs={assetRefs} />
+              {postFile && <PostFileCard key={`file-${postKey}`} tokenId={tokenId} file={postFile} isOwnPost={!!isOwnerPost} />}
               {tokenId != null && <PollCard key={postKey} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} />}
               {tokenId != null && hasQuiz && <QuizCard key={`quiz-${postKey}`} tokenId={Number(tokenId)} />}
               <ShopBoard key={postKey} tokenId={tokenId} links={localShopLinks ?? (item as any).shopLinks} listingCount={localShopListingCount ?? (item as any).shopListingCount} />
@@ -3180,6 +3184,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             <AssetRefCards refs={assetRefs} />
           </>
         )}
+        {postFile && <PostFileCard key={`file-${postKey}`} tokenId={tokenId} file={postFile} isOwnPost={!!isOwnerPost} />}
         {tokenId != null && !isLive && (
           <PollCard key={postKey} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} />
         )}
@@ -3540,6 +3545,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             </>
           ) : null}
           {embeds}
+          {postFile && <PostFileCard key={`file-${postKey}`} tokenId={tokenId} file={postFile} isOwnPost={!!isOwnerPost} />}
           {tokenId != null && !isLive && (
             <PollCard key={postKey} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} />
           )}
@@ -3822,6 +3828,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           on the post. Each holds per-post state of its own (a vote, a fetched
           preview, an open board), and they are small enough that a fresh one
           per post is simpler than resetting each. */}
+      {postFile && !desk && <PostFileCard key={`file-${postKey}`} tokenId={tokenId} file={postFile} isOwnPost={!!isOwnerPost} />}
       {tokenId != null && !isLive && !desk && (
         <PollCard key={postKey} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} />
       )}
