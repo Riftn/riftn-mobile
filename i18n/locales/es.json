@@ -9487,6 +9487,7 @@
     "liveTiming": {
       "later": "Programar para más tarde",
       "laterHint": "Tus seguidores reciben un aviso antes de empezar.",
+      "nowHintMic": "Solo se enciende tu micrófono al tocar Go Live.",
       "nowHint": "Tu cámara se enciende en cuanto tocas Go Live.",
       "nowHintStage": "Tu escenario se abre en cuanto tocas Empezar."
     },
@@ -11077,6 +11078,8 @@
     "tokenAmount": "{{amount}} tokens"
   },
   "goLive": {
+    "camera": "Cámara",
+    "microphone": "Micrófono",
     "selectDevice": "Activa la cámara o el micrófono",
     "streamKey": "Clave de retransmisión",
     "ingestUrl": "URL de ingesta",

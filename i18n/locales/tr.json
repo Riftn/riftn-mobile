@@ -10345,6 +10345,7 @@
     "liveTiming": {
       "later": "Daha sonraya planla",
       "laterHint": "Takipçilerin başlamadan önce bir hatırlatma alır.",
+      "nowHintMic": "Go Live'a dokunduğunda yalnızca mikrofonun açılır.",
       "nowHint": "Go Live'a dokunduğun anda kameran açılır.",
       "nowHintStage": "Başlat'a dokunduğun anda sahnen açılır."
     },
@@ -11935,6 +11936,8 @@
     "tokenAmount": "{{amount}} jeton"
   },
   "goLive": {
+    "camera": "Kamera",
+    "microphone": "Mikrofon",
     "selectDevice": "Kamerayı veya mikrofonu aç",
     "streamKey": "Yayın anahtarı",
     "ingestUrl": "Ingest adresi",

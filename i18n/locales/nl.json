@@ -9624,6 +9624,7 @@
     "liveTiming": {
       "later": "Plannen voor later",
       "laterHint": "Volgers krijgen een herinnering voordat je begint.",
+      "nowHintMic": "Alleen je microfoon gaat aan als je op Go Live tikt.",
       "nowHint": "Je camera gaat aan zodra je op Go Live tikt.",
       "nowHintStage": "Je stage opent zodra je op Start tikt."
     },
@@ -11214,6 +11215,8 @@
     "tokenAmount": "{{amount}} tokens"
   },
   "goLive": {
+    "camera": "Camera",
+    "microphone": "Microfoon",
     "selectDevice": "Zet je camera of microfoon aan",
     "streamKey": "Stream-sleutel",
     "ingestUrl": "Ingest-URL",

@@ -165,9 +165,10 @@ describe('Go Live without camera permission', () => {
     expect(source).toContain('mountPublisher && streamChecked && !externalMode && (game ? gameRequested : canPreview) ? (');
   });
 
-  it('keeps capture opt-in through preview, permission refusal and fallback', () => {
-    expect(source).toContain('[cameraEnabled, setCameraEnabled] = useState(!game)');
-    expect(source).toContain('[micEnabled, setMicEnabled] = useState(true)');
+  it('captures only picked devices, through the post screen, preview, permission refusal and fallback', () => {
+    expect(source).toContain('[cameraEnabled, setCameraEnabled] = useState(!game && cameraOn)');
+    expect(source).toContain('[micEnabled, setMicEnabled] = useState(micOn)');
+    expect(source).toContain('[previewRequested, setPreviewRequested] = useState(!!autoStart)');
     expect(source).toContain('previewRequested && hasInput && (!cameraEnabled || permission?.granted)');
     expect(overlay).toContain('onPress={toggleCamera}');
     const publisher = readSource('components', 'LiveProducer', 'WebRTCPublisher.tsx');

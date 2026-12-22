@@ -108,6 +108,7 @@ import CustomSwitch from "../components/ui/CustomSwitch";
 import LiveSettingsPanel from "../components/Upload/LiveSettingsPanel";
 import type { LiveSettingsState } from "../components/Upload/LiveSettingsPanel";
 import { INITIAL_LIVE_SETTINGS } from "../components/Upload/LiveSettingsPanel";
+import { picksLiveDevices } from "../libs/live-devices";
 import ConfirmUploadModal from "../components/Upload/ConfirmUploadModal";
 import { useUploadPost } from "../hooks/useUploadPost";
 import { useUploadLive } from "../hooks/useUploadLive";
@@ -3508,8 +3509,35 @@ export default function UploadScreen() {
                     ? t("upload.liveTiming.nowHintStage", { defaultValue: "Your stage opens as soon as you tap Start." })
                     : liveGame && !liveSettings.useEncoder
                       ? t("live.screenShare.anyApp")
-                      : t("upload.liveTiming.nowHint", { defaultValue: "Your camera comes on as soon as you tap Go Live." })}
+                      : liveSettings.cameraOn === false
+                        ? liveSettings.micOn === false ? t("goLive.selectDevice") : t("upload.liveTiming.nowHintMic")
+                        : t("upload.liveTiming.nowHint", { defaultValue: "Your camera comes on as soon as you tap Go Live." })}
               </Text>
+              {isLiveMode && picksLiveDevices({ ...liveSettings, scheduleEnabled: false }, liveGame) && (
+                // Dimmed, not removed, once a time is picked, so nothing below
+                // moves. A scheduled live asks for its devices when it starts.
+                <View className="flex-row mt-2" style={{ gap: 8, opacity: composerSchedule ? 0.45 : 1 }}>
+                  {([
+                    { key: "cameraOn", icon: "Video", label: t("goLive.camera") },
+                    { key: "micOn", icon: "Mic", label: t("goLive.microphone") },
+                  ] as const).map(({ key, icon, label }) => (
+                    <View
+                      key={key}
+                      className="flex-row items-center rounded-xl border border-white/15 px-3"
+                      style={{ flexGrow: 1, flexShrink: 1, height: 46, gap: 8, backgroundColor: "rgba(255,255,255,0.04)" }}
+                    >
+                      <Icon name={icon} size={16} color="#fff" />
+                      <Text className="text-white text-xs font-medium" numberOfLines={1} style={{ flexShrink: 1, marginRight: "auto" }}>{label}</Text>
+                      <CustomSwitch
+                        accessibilityLabel={label}
+                        value={liveSettings[key] !== false}
+                        disabled={!!composerSchedule}
+                        onValueChange={on => setLiveSettings(prev => ({ ...prev, [key]: on }))}
+                      />
+                    </View>
+                  ))}
+                </View>
+              )}
             </View>
           )}
 

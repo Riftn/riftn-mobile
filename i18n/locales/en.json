@@ -9679,6 +9679,7 @@
     "liveTiming": {
       "later": "Schedule for later",
       "laterHint": "Followers get a reminder before you start.",
+      "nowHintMic": "Only your mic comes on when you tap Go Live.",
       "nowHint": "Your camera comes on as soon as you tap Go Live.",
       "nowHintStage": "Your stage opens as soon as you tap Start."
     },
@@ -11759,6 +11760,8 @@
     "tokenAmount": "{{amount}} tokens"
   },
   "goLive": {
+    "camera": "Camera",
+    "microphone": "Microphone",
     "selectDevice": "Turn on camera or mic",
     "streamKey": "Stream Key",
     "ingestUrl": "Ingest URL",
