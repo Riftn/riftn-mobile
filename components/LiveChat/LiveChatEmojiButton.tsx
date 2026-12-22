@@ -1,5 +1,5 @@
 import React, { useState, type RefObject } from "react";
-import { Pressable, StyleSheet, type TextInput } from "react-native";
+import { Pressable, StyleSheet, type StyleProp, type TextInput, type ViewStyle } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useKeyboardSwap } from "../../hooks/useKeyboardSwap";
 import Icon from "../ui/Icon";
@@ -9,9 +9,11 @@ import EmojiSheet from "../Upload/EmojiSheet";
 interface Props {
   inputRef: RefObject<TextInput | null>;
   onSelect: (emoji: string) => void;
+  /** Sizes the key to the row it sits in. */
+  style?: StyleProp<ViewStyle>;
 }
 
-export default function LiveChatEmojiButton({ inputRef, onSelect }: Props) {
+export default function LiveChatEmojiButton({ inputRef, onSelect, style }: Props) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const keyboard = useKeyboardSwap(inputRef);
@@ -24,7 +26,7 @@ export default function LiveChatEmojiButton({ inputRef, onSelect }: Props) {
         accessibilityLabel={t("comments.addEmoji")}
         accessibilityState={{ expanded: open }}
         hitSlop={6}
-        style={styles.button}
+        style={[styles.button, style]}
       >
         <Icon name="Smile" size={19} color="#fff" />
       </Pressable>

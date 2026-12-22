@@ -50,16 +50,18 @@ const StageCaptions: React.FC<{ spaceId: string; speakerWallets: string[] }> = (
             flexShrink: 1,
             alignItems: "center",
             gap: 6,
-            paddingHorizontal: 10,
-            height: 30,
+            paddingHorizontal: 12,
+            // Same key as the language picker beside it and every other
+            // control in the room; on and off differ by ink, not by fill.
+            height: 44,
             borderRadius: 10,
-            // Coloured, not grey: the theme pass repaints neutral fills, and
-            // on/off must still look different.
-            backgroundColor: show ? "rgba(236,242,255,0.95)" : "rgba(255,255,255,0.06)",
+            backgroundColor: "rgba(255,255,255,0.08)",
+            borderWidth: 1,
+            borderColor: show ? "rgba(255,255,255,0.35)" : "rgba(255,255,255,0.12)",
           }}
         >
-          <Icon name="Captions" size={15} color={show ? "#09090B" : "rgba(255,255,255,0.7)"} />
-          <Text style={{ color: show ? "#09090B" : "rgba(255,255,255,0.7)", fontSize: 12, fontWeight: "600", flexShrink: 1 }} numberOfLines={1}>
+          <Icon name="Captions" size={20} color={show ? "#FFFFFF" : "rgba(255,255,255,0.55)"} />
+          <Text style={{ color: show ? "#FFFFFF" : "rgba(255,255,255,0.55)", fontSize: 13, fontWeight: "600", flexShrink: 1 }} numberOfLines={1}>
             {active && show ? t("stages.subtitlesIn", { language: active.name }) : t("stages.subtitles")}
           </Text>
         </TouchableOpacity>
@@ -67,6 +69,8 @@ const StageCaptions: React.FC<{ spaceId: string; speakerWallets: string[] }> = (
           <View style={{ marginLeft: "auto", width: 150, maxWidth: "100%" }}>
             <Dropdown
               darkMenu
+              compact
+              triggerStyle={{ borderRadius: 10 }}
               options={options}
               value={language ?? AS_SPOKEN}
               onChange={(v) => setCaptionLanguage(v === AS_SPOKEN ? null : v)}
