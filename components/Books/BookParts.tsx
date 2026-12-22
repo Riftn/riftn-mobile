@@ -6,7 +6,7 @@
  * Written dark like the rest of the app; System Light's tone pass flips the
  * greys. Covers and quote cards keep their own colours (KeepDarkScope).
  */
-import React from "react";
+import React, { useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { useTranslation } from "react-i18next";
 import { LinearGradient } from "expo-linear-gradient";
@@ -16,6 +16,7 @@ import { SheetScrollView } from "../ui/DraggableSheet";
 import { useKitColors } from "../page/PageKit";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { BOOKS_COPY, type BooksCopyKey } from "../../libs/books-copy";
+import { storedAvatarSources } from "../../libs/misc";
 import type { Book, BookPerson } from "../../libs/books-api";
 
 export function useBooksCopy() {
@@ -185,8 +186,13 @@ export function PersonDot({ person, size = 18, ring }: { person: BookPerson; siz
   const letter = (person.displayName || person.username || "?").replace(/^@/, "").charAt(0).toUpperCase();
   const hue = parseInt(person.address.slice(2, 8) || "0", 16) % 360;
   const frame: ViewStyle = { width: size, height: size, borderRadius: size / 2, overflow: "hidden", ...(ring ? { borderWidth: 2, borderColor: "#000000" } : null) };
-  if (person.avatar) {
-    return <Image source={{ uri: person.avatar }} style={frame as object} contentFit="cover" cachePolicy="disk" />;
+  // The API answers a stored path ("avatars/0x….jpg"), not a link. A picture
+  // that will not load ends on the letter, never on an empty gap.
+  const [failed, setFailed] = useState<string[]>([]);
+  const stored = person.avatar ? storedAvatarSources(person.avatar, person.address, size) : null;
+  const uri = [stored?.uri, stored?.fallbackUri].find((url) => !!url && !failed.includes(url));
+  if (uri) {
+    return <Image source={{ uri }} onError={() => setFailed((list) => [...list, uri])} style={frame as object} contentFit="cover" cachePolicy="disk" />;
   }
   return (
     <View style={[frame, { alignItems: "center", justifyContent: "center", backgroundColor: `hsla(${hue}, 62%, 48%, 1)` }]}>

@@ -228,6 +228,7 @@ import { getLiveVideos } from "../services/live.service";
 import { interleaveLive, isLiveSlide, isVerticalFeedLive, LIVE_SLIDE_EVERY, LIVE_SLIDE_MAX, toLiveSlide } from "../libs/live-shorts";
 import { pagerAnchor } from "../libs/pagerAnchor";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../libs/blocked-authors";
+import { isPostAuthorMuted, useMutedAuthorsVersion } from "../libs/muted-authors";
 import LiveShortSlide from "../components/Shorts/LiveShortSlide";
 import ScrollerLive, { ScrollerRoom } from "../components/Shorts/ScrollerLive";
 import ReelStillSlide from "../components/Shorts/ReelStillSlide";
@@ -4612,6 +4613,23 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
     if (!home && next.length === 0) { navigation.goBack(); return; }
     setItems(next);
   }, [blockedVersion, navigation, home, closeOptions]);
+
+  // A mute does the same on the feeds, but not on the creator's own shorts or
+  // a list the viewer asked for: a mute never hides those.
+  const mutedVersion = useMutedAuthorsVersion();
+  const muteApplies = !feedParams.minter && !feedParams.profileFeed && !feedParams.search && !feedParams.playlist;
+  const muteSeen = useRef(mutedVersion);
+  useEffect(() => {
+    if (muteSeen.current === mutedVersion) return;
+    muteSeen.current = mutedVersion;
+    if (!muteApplies) return;
+    const prev = itemsRef.current;
+    const next = prev.filter((it) => isLiveSlide(it) || !isPostAuthorMuted(it));
+    if (next.length === prev.length) return;
+    closeOptions();
+    if (!home && next.length === 0) { navigation.goBack(); return; }
+    setItems(next);
+  }, [mutedVersion, muteApplies, navigation, home, closeOptions]);
 
   // Android keeps the incoming frame paused. iOS can preview it silently.
   // Only the committed page takes audio focus.

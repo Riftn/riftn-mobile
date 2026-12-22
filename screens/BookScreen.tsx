@@ -209,7 +209,7 @@ export default function BookScreen() {
             icon={<Icon name={data?.inLibrary ? "BellRing" : "Bell"} size={16} color={BOOK_INK} />}
             label={data?.inLibrary
               ? (book.mode === "serial" ? tx("gettingChapters") : tx("inLibrary"))
-              : book.mode === "serial" ? tx("getNewChapters") : tx("inLibrary")}
+              : book.mode === "serial" ? tx("getNewChapters") : tx("addToLibrary")}
             onPress={follow}
           />
         ) : null}
@@ -458,7 +458,7 @@ const styles = StyleSheet.create({
   chapHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12, paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth },
   h2: { color: BOOK_INK, fontSize: 17, fontWeight: "600" },
   chapRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
-  chapNo: { width: 28, textAlign: "center", fontSize: 13, fontWeight: "600" },
+  chapNo: { width: 24, fontSize: 13, fontWeight: "600" },
   chapTitle: { color: BOOK_INK, fontSize: 15 },
   bigNumber: { color: BOOK_INK, fontSize: 26, fontWeight: "700", marginTop: 4 },
   bars: { flexDirection: "row", alignItems: "flex-end", gap: 3, height: 56, marginTop: 12 },

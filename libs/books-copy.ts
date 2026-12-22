@@ -136,6 +136,7 @@ export const BOOKS_COPY = {
   editBook: 'Edit book',
   draft: 'Draft',
   publishNow: 'Publish',
+  addToLibrary: 'Add to library',
   inLibrary: 'In your library',
   removeFromLibrary: 'Remove from library',
   exportHighlights: 'Export highlights',

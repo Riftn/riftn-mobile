@@ -4254,6 +4254,7 @@
     }
   },
   "notifications": {
+    "olderLeft": "Verwijderd. Er zijn nog oudere meldingen over. Selecteer ze om ze ook te verwijderen.",
     "moreOptions": "Meldingsopties",
     "muteThisAccount": "dit account",
     "muteTypeAction": "Meldingen over {{type}} dempen",
@@ -22813,6 +22814,8 @@
     "close": "Sluiten"
   },
   "profileCards": {
+    "booksHint": "Je gepubliceerde boeken op een rij onder je profiel, voor iedereen die langskomt.",
+    "books": "Mijn boeken tonen",
     "title": "Op mijn profiel",
     "level": "Mijn streamerniveau tonen",
     "levelHint": "De niveaukaart met je XP, reeks en verzamelkaarten. Alleen jij ziet hem.",
@@ -23090,6 +23093,7 @@
     "yesterday": "Gisteren"
   },
   "books": {
+    "addToLibrary": "Toevoegen aan bibliotheek",
     "addChapter": "Hoofdstuk toevoegen",
     "addChapterBody": "Plak het hoofdstuk. Lezers krijgen het nu, of op het tijdstip dat je kiest.",
     "ageRating": "Leeftijdsclassificatie",

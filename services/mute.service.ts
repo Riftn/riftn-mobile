@@ -1,4 +1,5 @@
 import { apiClient } from '../libs/api.client';
+import { setAuthorMuted } from '../libs/muted-authors';
 
 /**
  * Muting — the quiet counterpart to `block.service`.
@@ -57,13 +58,19 @@ export interface MuteStatus {
   youMuted: boolean;
 }
 
-/** Mute a user by wallet address. Idempotent. */
-export const muteUser = (address: string): Promise<MuteUserResponse> =>
-  apiClient.post<MuteUserResponse>('/mute', { address });
+/** Mute a user by wallet address. Idempotent. Their posts leave the feeds on screen at once. */
+export const muteUser = async (address: string): Promise<MuteUserResponse> => {
+  const res = await apiClient.post<MuteUserResponse>('/mute', { address });
+  setAuthorMuted(res?.muted?.address || address, true);
+  return res;
+};
 
 /** Unmute a user by wallet address. */
-export const unmuteUser = (address: string): Promise<UnmuteUserResponse> =>
-  apiClient.delete<UnmuteUserResponse>(`/mute/${encodeURIComponent(address)}`);
+export const unmuteUser = async (address: string): Promise<UnmuteUserResponse> => {
+  const res = await apiClient.delete<UnmuteUserResponse>(`/mute/${encodeURIComponent(address)}`);
+  setAuthorMuted(res?.address || address, false);
+  return res;
+};
 
 /** Paginated list of accounts you have muted. */
 export const getMuteList = (page = 1, limit = 20): Promise<MuteListResponse> =>
