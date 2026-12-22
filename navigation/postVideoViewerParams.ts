@@ -33,20 +33,33 @@ export function canOpenPostVideoViewer(post: ViewerPost, gated = false): boolean
 
 /** Only an explicit reveal inside Shorts can play a mature clip. */
 export function canRevealMatureVideo(post: ViewerPost): boolean {
+  return isReadyVideo(post) && isOpenMature(post);
+}
+
+/** The same for a photo, text or article post: it opens on its own slide. */
+export function canRevealMatureStill(post: ViewerPost): boolean {
+  return isPublicPost(post) && isOpenMature(post);
+}
+
+function isOpenMature(post: ViewerPost): boolean {
   const info = post.streamInfo ?? post.stream?.streamInfo;
-  return post.contentRating === 'mature' && isReadyVideo(post)
+  return post.contentRating === 'mature'
     && !post.isHidden && !post.isDeleted && !post.isRemoved
     && !post.isLocked && !post.is_ppv && !post.is_w2e && !post.plans?.length && !info?.isAddBounty;
 }
 
 function isReadyVideo(post: ViewerPost): boolean {
-  const info = post.streamInfo ?? post.stream?.streamInfo ?? {};
-  if (post.postType === 'live' || info.isLive || post.streamKey) return false;
   if (post.postType && post.postType !== 'video' && post.postType !== 'short') return false;
   // A content warning no longer sends the video to the post page: the shorts
   // viewer shows the warning on the clip itself (WarningShortSlide).
+  return isPublicPost(post) && !['pending', 'on', 'failed'].includes(post.transcodingStatus ?? '');
+}
+
+/** Not on air, blocked, private, paid or held. */
+function isPublicPost(post: ViewerPost): boolean {
+  const info = post.streamInfo ?? post.stream?.streamInfo ?? {};
+  if (post.postType === 'live' || info.isLive || post.streamKey) return false;
   if (post.isBlocked || post.blockedYou) return false;
   if (post.visibility && post.visibility !== 'public') return false;
-  if (post.plansDetails?.length || info.isPayPerView || isHoldGated(info.isLockContent, info.lockAmount ?? info.lockContentAmount)) return false;
-  return !['pending', 'on', 'failed'].includes(post.transcodingStatus ?? '');
+  return !(post.plansDetails?.length || info.isPayPerView || isHoldGated(info.isLockContent, info.lockAmount ?? info.lockContentAmount));
 }

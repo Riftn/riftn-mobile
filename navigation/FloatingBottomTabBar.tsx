@@ -221,6 +221,7 @@ const CENTER_TAB = TABS.find((tab) => tab.isCenter);
 // secondary destinations without rewriting it when switching themes.
 const MEDIA_HOME = navOrderId("nav.home");
 const MEDIA_SEARCH = navOrderId("nav.explore");
+const MEDIA_ALERTS = navOrderId("nav.notifications");
 const MEDIA_MESSAGES = navOrderId("nav.messages");
 const MEDIA_PROFILE = navOrderId("nav.profile");
 const CREATE_ID = "create";
@@ -770,12 +771,13 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   const barSlots = useMemo(() => {
     const out = [...barReorder.order];
     if (edgeBar) {
-      const first = [MEDIA_HOME, MEDIA_SEARCH, CREATE_ID, MEDIA_MESSAGES, MEDIA_PROFILE];
+      // Scroller has Explore at its top right, so the bar carries notifications.
+      const first = [MEDIA_HOME, scroller ? MEDIA_ALERTS : MEDIA_SEARCH, CREATE_ID, MEDIA_MESSAGES, MEDIA_PROFILE];
       return [...first, ...out.filter(id => !first.includes(id))];
     }
     if (!isKidsMode && CENTER_TAB) out.splice(Math.min(CREATE_SLOT, out.length), 0, CREATE_ID);
     return out;
-  }, [barReorder.order, isKidsMode, edgeBar]);
+  }, [barReorder.order, isKidsMode, edgeBar, scroller]);
   // Public Chat unread shows on the envelope only while Public Chat has no icon
   // of its own on screen; once it sits in the pill it carries its own count.
   const publicChatOnBar = useMemo(() => {
@@ -1154,21 +1156,23 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
           {barSlots.map((id, index) => {
             if (edgeBar && index < 5) {
               const create = id === CREATE_ID;
+              const alerts = id === MEDIA_ALERTS ? barById.get(id)?.item : undefined;
               const shortsKey = id === MEDIA_SEARCH && showShorts;
               const route = id === MEDIA_HOME || shortsKey ? ScreenNames.Home : id === MEDIA_SEARCH ? ScreenNames.Explore
                 : id === MEDIA_PROFILE ? ScreenNames.ProfileTab : create ? ScreenNames.UploadTab : ScreenNames.DM;
-              const selected = focusedRouteName === route && (route !== ScreenNames.Home || !!shortsKey === !!onShorts);
+              const selected = !alerts && focusedRouteName === route && (route !== ScreenNames.Home || !!shortsKey === !!onShorts);
               const label = shortsKey ? _copyNav("copy.3c784a16cf27", { defaultValue: "Shorts" })
-                : t(id === MEDIA_HOME ? "nav.home" : id === MEDIA_SEARCH ? "nav.explore" : id === MEDIA_MESSAGES ? "nav.messages" : create ? "nav.create" : "nav.profile");
-              const glyph: IconName = id === MEDIA_HOME ? "House" : shortsKey ? "Shorts" : id === MEDIA_SEARCH ? "Search"
+                : t(alerts ? alerts.labelKey : id === MEDIA_HOME ? "nav.home" : id === MEDIA_SEARCH ? "nav.explore" : id === MEDIA_MESSAGES ? "nav.messages" : create ? "nav.create" : "nav.profile");
+              const glyph: IconName = alerts ? "Bell" : id === MEDIA_HOME ? "House" : shortsKey ? "Shorts" : id === MEDIA_SEARCH ? "Search"
                 : id === MEDIA_MESSAGES ? "MessageEnvelope" : "User";
-              const unread = id === MEDIA_MESSAGES && isAuthed ? messagesUnread : 0;
+              const unread = !isAuthed ? 0 : alerts ? user?.notificationCount ?? 0 : id === MEDIA_MESSAGES ? messagesUnread : 0;
               const ink = selected ? "#ffffff" : "#b6b6bd";
               return (
                 <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected }}
                   accessibilityLabel={unread ? _copyNav("copy.79cea90fab21", { defaultValue: "{{value1}}, {{value2}} unread", value1: label, value2: unread }) : label}
                   style={[styles.tabButton, { width: tabW }]}
                   onPress={() => {
+                    if (alerts) { handleScrollItemPress(alerts); return; }
                     haptic.select();
                     if (shortsKey || (id === MEDIA_HOME && onShorts)) {
                       navigation.navigate(ScreenNames.Home, { feedTab: shortsKey ? "short" : "all" });

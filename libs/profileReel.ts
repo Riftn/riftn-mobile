@@ -6,6 +6,7 @@
  * and everything else is a "still" slide (a text poster, a comic deck, an
  * article cover, or a lock for a paid post) drawn by ReelStillSlide.
  */
+import { audioPostUrl } from "./shortsPhotos";
 import { canOpenPostVideoViewer } from "../navigation/postVideoViewerParams";
 import { isHoldGated } from "./content-gate";
 import { isStreamLive } from "./live-status";
@@ -90,6 +91,7 @@ export function reelStillOf(row: Row | null | undefined): ReelStill | null {
   }
   if (type === "live") return null;
   if (isLockedFor(row)) return { kind: "locked", cover: undefined };
+  if (audioPostUrl(row)) return null; // plays like a video (ShortsAudioStage)
   const text = String(row.description || "").replace(/\[soundtrack:[^\]]*\]/g, "").trim();
   const title = String(row.name || row.title || "").trim();
   if (row.articleBody) {
@@ -128,6 +130,7 @@ export function isReelSlide(row: Row): boolean {
   // of the reel onto the old post page.
   if (row.postType === "feed-images" || isReelVideo(row)) return true;
   if (row.postType === "live" || row.streamKey) return false;
+  if (audioPostUrl(row)) return true;
   if (isReelVideo(row) || row.postType === "feed-images") return true;
   return !!reelStillOf(row);
 }

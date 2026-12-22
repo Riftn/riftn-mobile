@@ -8767,6 +8767,8 @@
     "newMessage": "{{name}} te ha enviado un mensaje"
   },
   "audioPost": {
+    "back15": "Retroceder 15 segundos",
+    "forward15": "Avanzar 15 segundos",
     "playAll": "Reproducir todo",
     "playMusic": "Reproducir música",
     "playVideos": "Reproducir vídeos",
