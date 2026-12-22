@@ -30,6 +30,7 @@ import ProfileEmptyState from "./ProfileEmptyState";
 import { gridTileKind } from "./ProfileGridTile";
 import { openPostBgPicker } from "./PostBgPicker";
 import Icon from "../ui/Icon";
+import { isPostDeletedSync, useDeletedPostsVersion } from "../../libs/deleted-posts-store";
 import { isTabListFresh, readTabList, writeTabList } from "../../libs/tab-list-cache";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { ProfileFeedOriginContext, useProvidedProfileFeed } from "../../libs/profileFeedOrigin";
@@ -238,9 +239,11 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
 
   useEffect(() => { warmInitialReplyPosts(replies); }, [replies]);
 
+  // Posts deleted elsewhere this session, such as from Select posts, leave at once.
+  const deletedVersion = useDeletedPostsVersion();
   const merged = useMemo<ProfilePostRow[]>(() => {
     const rows: ProfilePostRow[] = [
-      ...posts.map((post) => ({
+      ...posts.filter((post) => !isPostDeletedSync(post.tokenId ?? "")).map((post) => ({
         kind: "post" as const,
         key: `post-${post.tokenId ?? post.id}`,
         createdAt: post.createdAt || "",
@@ -258,7 +261,8 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
     const timed = rows.map((row) => ({ row, at: new Date(row.createdAt).getTime() }));
     timed.sort((first, second) => second.at - first.at);
     return timed.map((entry) => entry.row);
-  }, [posts, replies]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [posts, replies, deletedVersion]);
 
   const rowKeyExtractor = useCallback((row: ProfilePostRow) => row.key, []);
   const rowItemType = useCallback((row: ProfilePostRow) => (row.kind === "reply" ? "reply" : cardType(row.item)), []);

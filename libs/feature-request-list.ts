@@ -1,6 +1,6 @@
 import type { promptSection } from './feature-prompt';
 
-type Section = ReturnType<typeof promptSection>;
+type Section = ReturnType<typeof promptSection> | 'options';
 type List = {
   isLoading: boolean;
   isRefetching: boolean;
@@ -16,7 +16,8 @@ export function featureRequestList(
   storage: { loadState: 'loading' | 'ready' | 'error'; retryLoad: () => void },
   refreshPrivate?: () => unknown,
 ) {
-  const active = savedOnly ? lists.saved : lists[section];
+  // Options is one short list; Saved only narrows it.
+  const active = savedOnly && section !== 'options' ? lists.saved : lists[section];
   return {
     loading: active.isLoading || (savedOnly && storage.loadState === 'loading'),
     refreshing: active.isRefetching,

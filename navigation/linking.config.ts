@@ -266,6 +266,11 @@ export const DeepLinkPaths = {
   COMMUNITY_INVITE: 'app/communities/join/:code',
   COMMUNITY: 'app/communities/:slug',
 
+  // Careers — riftn.com/jobs, /jobs/post and one company at /careers/:slug
+  CAREERS: 'app/jobs',
+  POST_JOB: 'app/jobs/post',
+  COMPANY_CAREERS: 'app/careers/:slug',
+
   // Commerce — dehub.io/app/stores/:storeId (+ ?listing=<id> for one item)
   STORE: 'app/stores/:storeId',
 
@@ -568,6 +573,9 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           },
 
           [ScreenNames.Creators]: DeepLinkPaths.CREATORS,
+          [ScreenNames.Careers]: DeepLinkPaths.CAREERS,
+          [ScreenNames.PostJob]: DeepLinkPaths.POST_JOB,
+          [ScreenNames.CompanyCareers]: { path: DeepLinkPaths.COMPANY_CAREERS, parse: { slug: (slug: string) => slug } },
 
           [ScreenNames.Pack]: {
             path: DeepLinkPaths.PACK,
@@ -878,7 +886,7 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     const APP_PREFIXED = new Set([
       'post', 'notifications', 'leaderboard', 'messages', 'assistant', 'communities',
       ...(DIGITAL_PURCHASES_ENABLED || segments.length === 1 ? ['stores'] : []), 'events', 'fractions', 'agents', 'bridge', 'launchpad',
-      'governance', 'books', 'book',
+      'governance', 'books', 'book', 'jobs', 'careers',
     ]);
     // riftn.com/chat is web's full-screen Messages. The app's Messages is
     // already full screen, so the link lands there.
@@ -1158,6 +1166,8 @@ export const ShareLinks = {
   leaderboard: () => `${SHARE_BASE}/app/leaderboard`,
   /** Messages */
   messages: () => `${SHARE_BASE}/app/messages`,
+  /** A company's jobs, at the short address web shows and copies. */
+  careers: (slug: string) => `${SHARE_BASE}/careers/${encodeURIComponent(slug)}`,
   /** Community — dehub.io/app/communities/:slug */
   community: (slug: string) => `${SHARE_BASE}/app/communities/${encodeURIComponent(slug)}`,
   /** Community invite — dehub.io/app/communities/join/:code */

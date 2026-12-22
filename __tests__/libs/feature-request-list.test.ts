@@ -3,7 +3,7 @@ import { featureRequestList } from '../../libs/feature-request-list';
 it('uses only saved rows for loading, retry and refresh in every section', () => {
   const board = { isLoading: false, isRefetching: false, isError: false, isLoadingError: false, refetch: jest.fn() };
   const saved = { ...board, refetch: jest.fn() };
-  const lists = { requests: board, shipping: board, shipped: board, declined: board, saved };
+  const lists = { requests: board, options: board, shipping: board, shipped: board, declined: board, saved };
   const retryLoad = jest.fn();
   const refreshPrivate = jest.fn();
   const view = (loadState: 'loading' | 'ready' | 'error') =>

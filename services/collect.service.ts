@@ -6,6 +6,15 @@ import env from "../config/env";
 import { apiClient } from "../libs/api.client";
 import { getAuthToken } from "../libs/auth.utils";
 
+export interface DeletedPost {
+  tokenId: number;
+  chainId: number;
+  name?: string | null;
+  imageUrl?: string | null;
+  imageUrls?: string[] | null;
+  postType?: string | null;
+}
+
 export interface RoyaltySplit { address: string; bps: number }
 
 export interface EditionInfo {
@@ -198,6 +207,8 @@ export const collect = {
   /** "Post it to your feed?" after making an NFT: the same NFT, shown as a post. */
   postCreation: (tokenId: number) =>
     apiClient.fetch<{ tokenId: number; posted: boolean }>(`/collect/creations/${tokenId}/post`, { ...authed, method: "POST", body: {} }),
+  /** Your deleted posts that still have minted fractions. */
+  deletedPosts: () => apiClient.fetch<{ items: DeletedPost[] }>("/collect/deleted-posts", authed),
   editions: (tokenIds: (string | number)[]) =>
     apiClient.fetch<{ items: Record<string, EditionInfo> }>("/collect/editions", {
       ...open,

@@ -56,20 +56,28 @@ function rowOf(item: UnifiedFeedItem): ArrangeRow | null {
   return { tokenId, title: plain(any.title || any.name || any.description), image };
 }
 
+interface LoadRowsOptions {
+  /** How many posts to load at most. */
+  limit?: number;
+  /** Called with everything loaded so far after each page. */
+  onPage?: (rows: ArrangeRow[]) => void;
+}
+
 /** The creator's posts in the order the profile shows them now. */
-export async function loadArrangeRows(address: string): Promise<ArrangeRow[]> {
+export async function loadArrangeRows(address: string, { limit = Math.min(LOAD_LIMIT, PROFILE_ORDER_MAX), onPage }: LoadRowsOptions = {}): Promise<ArrangeRow[]> {
   const rows: ArrangeRow[] = [];
   const seen = new Set<number>();
-  for (let page = 1; rows.length < LOAD_LIMIT; page += 1) {
+  for (let page = 1; rows.length < limit; page += 1) {
     const res = await getUnifiedFeed({ minter: address, sortBy: "custom", page, limit: PAGE_SIZE, status: "all" } as any);
     const items = res?.result || [];
     for (const item of items) {
       const row = rowOf(item);
       if (row && !seen.has(row.tokenId)) { seen.add(row.tokenId); rows.push(row); }
     }
+    onPage?.(rows.slice(0, limit));
     if (items.length < PAGE_SIZE) break;
   }
-  return rows.slice(0, Math.min(LOAD_LIMIT, PROFILE_ORDER_MAX));
+  return rows.slice(0, limit);
 }
 
 interface ProfileArrangeSheetProps {

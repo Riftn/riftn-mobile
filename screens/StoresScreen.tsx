@@ -32,12 +32,11 @@ import Icon from "../components/ui/Icon";
 import { podProviderLabel } from "../libs/pod-providers";
 import { fromPrice, readVariants } from "../libs/store-variants";
 import ScreenHeader from "../components/ScreenHeader";
+import StoreFront from "../components/Stores/StoreFront";
 import MyStoreTab, { type StoreIntent } from "../components/Stores/MyStoreTab";
 import { theme } from "../theme";
 import { useAuthState } from "../context/AuthContext";
-import { useAppTheme } from "../context/ThemeContext";
-import { minimalFlat } from "../theme/minimal";
-import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs, ThemeIcon, useKitColors } from "../components/page/PageKit";
 import { ScreenNames } from "../navigation/ScreenNames";
 import {
   useMyStores,
@@ -50,7 +49,7 @@ import {
 const browseOnly = !DIGITAL_PURCHASES_ENABLED;
 const categories = STORE_CATEGORIES.filter(({ value }) =>
   !browseOnly || (value !== "digital" && value !== "service"));
-const GRID_GAP = 10;
+const GRID_GAP = 12;
 const H_PADDING = 16;
 
 function money(n: number): string {
@@ -75,43 +74,41 @@ const ListingCard: React.FC<{ listing: StoreListing; width: number; onPress: () 
   onPress,
 }) => {
   const { t } = useTranslation();
-  const { isMinimal } = useAppTheme();
   const img = firstImage(listing);
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const soldOut = listing.stock_quantity === 0;
 
-  // Minimal: the tile's box goes; the thumbnail and text are the card.
   return (
-    <Pressable style={[styles.card, { width }, isMinimal && minimalFlat]} onPress={onPress}>
+    <Pressable style={{ width }} onPress={onPress}>
       <View style={[styles.thumbWrap, { height: width }]}>
         {img && img !== failedImage ? (
           <Image source={storageImageSource(img, width)} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} onError={() => setFailedImage(img)} />
         ) : (
           <View style={styles.thumbFallback}>
-            <Icon name="Package" size={26} color="#3F3F46" />
+            <ThemeIcon icon="stores" size={48} />
           </View>
         )}
         {listing.is_digital && (
-          <View style={styles.digitalPill}>
+          <View className="dark-surface" style={styles.digitalPill}>
             <Text style={styles.digitalText}>{t("stores.digital")}</Text>
           </View>
         )}
         {!!listing.external_url && (
-          <View style={styles.podPill}>
+          <View className="dark-surface" style={styles.podPill}>
             <Text style={styles.podText} numberOfLines={1}>
               {podProviderLabel(listing.pod_provider) ?? t("stores.podBadge")}
             </Text>
           </View>
         )}
         {soldOut && (
-          <View style={styles.soldOverlay}>
+          <View className="dark-surface" style={styles.soldOverlay}>
             <Text style={styles.soldText}>{t("stores.soldOut")}</Text>
           </View>
         )}
       </View>
 
-      <View style={{ padding: 9 }}>
-        <Text style={styles.cardTitle} numberOfLines={2}>
+      <View style={styles.cardWords}>
+        <Text style={styles.cardTitle} numberOfLines={1}>
           {listing.title}
         </Text>
         <Text style={styles.cardPrice}>
@@ -187,6 +184,8 @@ export default function StoresScreen() {
   }, [isAuthed, navigation]);
   const [category, setCategory] = useState<string>("all");
   const [sort, setSort] = useState<string>("newest");
+  const [sortOpen, setSortOpen] = useState(false);
+  const kit = useKitColors();
   // Not debounced — web's BrowseTab passes `search` straight to the query and
   // relies on keepPreviousData to avoid a skeleton flash. Same here.
   const [search, setSearch] = useSurfaceDraft("screens/StoresScreen.tsx:search", "");
@@ -214,6 +213,36 @@ export default function StoresScreen() {
       navigation.navigate(ScreenNames.ListingDetail, { listingId: listing.id, listing });
     },
     [navigation],
+  );
+
+  const openStore = useCallback(
+    (storeId: string) => navigation.navigate(ScreenNames.StoreDetail, { storeId }),
+    [navigation],
+  );
+  // The shop front is the plain page: a search or a filter goes straight to its results.
+  const showFront = category === "all" && sort === "newest" && !search;
+  const listHeader = (
+    <>
+      {showFront && (
+        <StoreFront listings={listings} width={screenW} onOpen={openListing} onOpenStore={browseOnly ? undefined : openStore} />
+      )}
+      <View style={styles.filterRow}>
+        <View style={{ flex: 1 }}>
+          <PageTabs
+            value={category}
+            onChange={setCategory}
+            tabs={categories.map((c) => ({ id: c.value as string, label: t(`stores.categories.${c.value}`) }))}
+            style={styles.tabs}
+          />
+        </View>
+        <Pressable onPress={() => setSortOpen(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("stores.sortBy", "Sort by")}>
+          <View style={[styles.sortBtn, { backgroundColor: kit.chipBg, borderColor: kit.hairline }]}>
+            <Icon name="SlidersHorizontal" size={16} color="#fff" />
+            {sort !== "newest" && <View style={styles.sortDot} />}
+          </View>
+        </Pressable>
+      </View>
+    </>
   );
 
   return (
@@ -272,40 +301,6 @@ export default function StoresScreen() {
             )}
           </View>
 
-          {/* flexGrow: 0, as AccountsScreen's chipScroll: RN gives horizontal
-              scrollers flexGrow 1, so the strip would otherwise take height
-              from the listings. The chips carry a fixed height (styles.chip). */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.chipScroll}
-            contentContainerStyle={styles.chipRow}
-          >
-            {categories.map((c) => (
-              <Pressable
-                key={c.value}
-                onPress={() => setCategory(c.value)}
-                style={[styles.chip, category === c.value && styles.chipActive]}
-              >
-                <Text style={[styles.chipText, category === c.value && styles.chipTextActive]}>
-                  {t(`stores.categories.${c.value}`)}
-                </Text>
-              </Pressable>
-            ))}
-            <View style={styles.chipDivider} />
-            {STORE_SORTS.map((s) => (
-              <Pressable
-                key={s.value}
-                onPress={() => setSort(s.value)}
-                style={[styles.chip, sort === s.value && styles.chipActive]}
-              >
-                <Text style={[styles.chipText, sort === s.value && styles.chipTextActive]}>
-                  {t(`stores.sorts.${s.value}`)}
-                </Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-
           {isLoading ? (
             <View style={styles.center}>
               <DeHubLoader size={56} />
@@ -319,6 +314,7 @@ export default function StoresScreen() {
           ) : (
             <FlatList
               data={listings}
+              ListHeaderComponent={listHeader}
               ListFooterComponent={hasNextPage ? <KitButton label={t("explorePage.loadMore")} disabled={isFetching} onPress={() => fetchNextPage()} /> : null}
               keyExtractor={(l) => l.id}
               numColumns={2}
@@ -329,7 +325,7 @@ export default function StoresScreen() {
               contentContainerStyle={{
                 paddingHorizontal: H_PADDING,
                 paddingBottom: insets.bottom + 24,
-                gap: GRID_GAP,
+                gap: 18,
               }}
               showsVerticalScrollIndicator={false}
               refreshControl={
@@ -355,6 +351,21 @@ export default function StoresScreen() {
           intent={intent}
         />
       )}
+      <GlassModal visible={sortOpen} onClose={() => setSortOpen(false)} presentation="bottom" dragFromContent>
+        <Text style={styles.sheetTitle}>{t("stores.sortBy", "Sort by")}</Text>
+        {STORE_SORTS.map((s) => (
+          <Pressable
+            key={s.value}
+            onPress={() => { setSort(s.value); setSortOpen(false); }}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: sort === s.value }}
+            style={styles.createRow}
+          >
+            <Text style={[styles.createTitle, { flex: 1 }]}>{t(`stores.sorts.${s.value}`)}</Text>
+            {sort === s.value && <Icon name="Check" size={18} color="#fff" />}
+          </Pressable>
+        ))}
+      </GlassModal>
       {!browseOnly && (
         <GlassModal visible={plusOpen} onClose={() => setPlusOpen(false)} presentation="bottom" dragFromContent>
           <Text style={styles.sheetTitle}>{t("stores.create", "Create")}</Text>
@@ -417,38 +428,12 @@ const styles = StyleSheet.create({
   },
   searchInput: { flex: 1, color: "#FFFFFF", fontSize: 14, padding: 0 },
 
-  chipScroll: { flexGrow: 0, flexShrink: 0 },
-  chipRow: { gap: 8, paddingHorizontal: H_PADDING, paddingVertical: 10, alignItems: "center" },
-  chip: {
-    paddingHorizontal: 14,
-    // A fixed height, not vertical padding: text-only chips in a centred
-    // horizontal ScrollView were measured into the strip's leftover height on
-    // Android and rendered with their labels cut through the middle.
-    height: 30,
-    justifyContent: "center",
-    borderRadius: 8,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-  },
-  chipActive: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },
-  chipText: { color: "#A1A1AA", fontSize: 12, lineHeight: 16, fontWeight: "600" },
-  chipTextActive: { color: "#000000" },
-  chipDivider: {
-    width: 1,
-    height: 18,
-    backgroundColor: "rgba(255,255,255,0.14)",
-    marginHorizontal: 2,
-  },
+  filterRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingTop: 12 },
+  tabs: { paddingHorizontal: 0, paddingTop: 0, paddingBottom: 0 },
+  sortBtn: { width: 36, height: 36, borderRadius: 10, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  sortDot: { position: "absolute", top: 6, right: 6, width: 6, height: 6, borderRadius: 3, backgroundColor: "#FFFFFF" },
 
-  card: {
-    borderRadius: 10,
-    backgroundColor: "rgba(255,255,255,0.04)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-    overflow: "hidden",
-  },
-  thumbWrap: { width: "100%", backgroundColor: "#0A0A0A" },
+  thumbWrap: { width: "100%", borderRadius: 12, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.07)" },
   thumbFallback: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
   digitalPill: {
     position: "absolute",
@@ -456,7 +441,7 @@ const styles = StyleSheet.create({
     left: 7,
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 999,
+    borderRadius: 8,
     backgroundColor: "rgba(0,0,0,0.65)",
   },
   digitalText: { color: "#E4E4E7", fontSize: 12, fontWeight: "700" },
@@ -467,7 +452,7 @@ const styles = StyleSheet.create({
     maxWidth: "70%",
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 999,
+    borderRadius: 8,
     backgroundColor: "rgba(0,0,0,0.65)",
   },
   podText: { color: "#E4E4E7", fontSize: 12, fontWeight: "700" },
@@ -479,9 +464,10 @@ const styles = StyleSheet.create({
   },
   soldText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
 
-  cardTitle: { color: "#FFFFFF", fontSize: 13, fontWeight: "600", lineHeight: 17 },
-  cardPrice: { color: "#FFFFFF", fontSize: 14, fontWeight: "700", marginTop: 5 },
-  cardStore: { color: "#A1A1AA", fontSize: 12, marginTop: 2 },
+  cardWords: { gap: 2, paddingHorizontal: 2, paddingTop: 8 },
+  cardTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", lineHeight: 19 },
+  cardPrice: { color: "#FFFFFF", fontSize: 13, fontWeight: "600", lineHeight: 18 },
+  cardStore: { color: "#A1A1AA", fontSize: 12, lineHeight: 17 },
 
   orderRow: {
     flexDirection: "row",

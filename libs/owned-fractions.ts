@@ -4,7 +4,7 @@
  */
 import { cardKey } from './hidden-cards';
 
-export type OwnedFilter = 'all' | 'photos' | 'videos' | 'music' | 'earning' | 'hidden';
+export type OwnedFilter = 'all' | 'photos' | 'videos' | 'music' | 'earning' | 'hidden' | 'deleted';
 
 interface Owned {
   tokenId: string;

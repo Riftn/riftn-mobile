@@ -12,7 +12,8 @@ import { resolve } from "node:path";
 const read = (path: string) => readFileSync(resolve(__dirname, "../..", path), "utf8");
 
 const SCREENS = [
-  "screens/CareersScreen.tsx",
+  "screens/CompanyCareersScreen.tsx",
+  "screens/PostJobScreen.tsx",
   "screens/CreatorsScreen.tsx",
   "screens/EditProfileScreen.tsx",
 ];

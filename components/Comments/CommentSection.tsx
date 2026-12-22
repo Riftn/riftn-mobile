@@ -1858,6 +1858,29 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
   // Calculate bottom padding for list to account for input
   const listBottomPadding = composerHeight + 12 + inputLift;
 
+  // Who the reply goes to (or that this is an edit): the first line of the box
+  // itself, so the target and the text read as one thing.
+  const replyStrip = replyingTo || editingComment ? (
+    <View className="flex-row items-center" style={{ minHeight: 20, marginBottom: 6 }} testID="comment-reply-tag">
+      <Icon name="CornerDownLeft" size={14} color="#A6A9AC" />
+      <Text numberOfLines={1} style={{ flex: 1, fontSize: 12, color: "#A6A9AC", marginLeft: 6 }}>
+        {editingComment
+          ? t("comments.editingComment")
+          : t("governance.discussion.replyingTo", {
+              name: `@${replyingTo?.user?.displayName || replyingTo?.user?.username || t("dm.userFallback")}`,
+            })}
+      </Text>
+      <Pressable
+        onPress={cancelReplyOrEdit}
+        hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+        accessibilityRole="button"
+        accessibilityLabel={editingComment ? t("comments.cancelEdit") : t("comments.cancelReply")}
+      >
+        <Icon name="X" size={16} color="#A6A9AC" />
+      </Pressable>
+    </View>
+  ) : null;
+
   return (
     <View style={{ flex: 1 }}>
 
@@ -1879,7 +1902,8 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
             try { listRef.current?.scrollToOffset({ offset: Math.max(0, index * averageItemLength - 120), animated: true }); } catch {}
           }}
           keyExtractor={keyExtractor}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: listBottomPadding }}
+          // Full height, so the empty message sits in the middle of the space.
+          contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 16, paddingBottom: listBottomPadding }}
           keyboardShouldPersistTaps="handled"
           refreshControl={
             <DeHubRefreshControl
@@ -1966,29 +1990,9 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
           marginBottom: inputLift,
         }}
       >
-        {(replyingTo || editingComment) && !recorder.isRecording && (
-          <View
-            className="flex-row items-center py-2"
-            style={{ backgroundColor: isMinimal ? "transparent" : "rgba(255,255,255,0.04)", paddingHorizontal: COMPOSER.gutter }}
-          >
-            <Icon name="CornerDownLeft" size={14} color="#6F7174" />
-            <Text style={{ flex: 1, fontSize: 12, color: "#A6A9AC", marginLeft: 6 }}>
-              {editingComment
-                ? t("comments.editingComment")
-                : t("governance.discussion.replyingTo", {
-                    name: `@${replyingTo?.user?.displayName || replyingTo?.user?.username || t("dm.userFallback")}`,
-                  })}
-            </Text>
-            <Pressable
-              onPress={cancelReplyOrEdit}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              accessibilityRole="button"
-              accessibilityLabel={editingComment ? t("comments.cancelEdit") : t("comments.cancelReply")}
-            >
-              <Icon name="X" size={16} color="#6F7174" />
-            </Pressable>
-          </View>
-        )}
+        {mediaAttachment && !attachedVisual && !recorder.isRecording && replyStrip ? (
+          <View style={{ paddingHorizontal: COMPOSER.gutter + 12, paddingTop: 8 }}>{replyStrip}</View>
+        ) : null}
 
         {/* Who may reply, when the author narrowed it. Said up front, so a
             refused reply is never the first anybody hears of it. */}
@@ -2162,6 +2166,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
                 minHeight: COMPOSER.control + 4,
               }}
             >
+              {replyStrip}
               <TextInput
                 ref={inputRef}
                 value={inputText}

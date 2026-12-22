@@ -29,7 +29,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import AssistantNavIcon from "../ui/AssistantNavIcon";
 import CastToTvRow from "./CastToTvRow";
 import GlassModal from "../ui/GlassModal";
-import ConfirmModal from "./ConfirmModal";
+import DeletePostConfirm from "./DeletePostConfirm";
 import ConfirmBlockModal from "./ConfirmBlockModal";
 import EditPostModal from "./EditPostModal";
 import CreatePollSheet from "../DM/CreatePollSheet";
@@ -38,8 +38,6 @@ import ReportModal from "./ReportModal";
 import {
   editPost,
   togglePostVisibility,
-  deletePost,
-  modDeletePost,
 } from "../../services/nft.service";
 import { followUser, unfollowUser } from "../../services/user.service";
 import { blockUser, unblockUser } from "../../services/block.service";
@@ -76,7 +74,6 @@ import { useUser, useAuthActions } from "../../context/AuthContext";
 import { isContentModerator } from "../../libs/content-moderator";
 import { toastSuccess, toastError, toastInfo, toastWithAction } from "../../libs";
 import { WEBSITE_LINK } from "../../config";
-import { markPostDeleted } from "../../libs/deleted-posts-store";
 import { useMintExistingPost } from "../../hooks/useMintExistingPost";
 import MintChainSheet from "./MintChainSheet";
 import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
@@ -698,7 +695,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
       toastError(t("comic.convertFailed", { defaultValue: "Couldn't change the layout" }));
     }
   }, [tokenId, currentLayout, onLayoutChange, onClose]);
-  const [deleteLoading, setDeleteLoading] = useState(false);
   const [blockLoading, setBlockLoading] = useState(false);
 
   const handleFollowToggle = useCallback(() => {
@@ -767,28 +763,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
   }, [tokenId, isHidden, onVisibilityChange, onClose]);
 
   const queryClient = useQueryClient();
-  const handleDeleteConfirm = useCallback(async () => {
-    if (tokenId == null) return;
-    setDeleteLoading(true);
-    try {
-      await (canModerate ? modDeletePost(tokenId) : deletePost(tokenId));
-      await markPostDeleted(tokenId);
-      void queryClient.invalidateQueries({ queryKey: ["fraction-portfolio"] });
-      toastSuccess(t("postOptions.postDeleted"));
-      setShowDeleteConfirm(false);
-      onDeleteSuccess?.();
-      onClose();
-    } catch (e) {
-      console.error("[PostOptionsMenu] delete error", e);
-      // People who bought fractions earn from the post for as long as they hold.
-      toastError((e as { code?: string })?.code === "FRACTION_HOLDERS"
-        ? t("postOptions.deleteBlockedHolders")
-        : t("postOptions.postDeleteFailed"));
-    } finally {
-      setDeleteLoading(false);
-    }
-  }, [tokenId, canModerate, onDeleteSuccess, onClose, queryClient]);
-
   const handleOpenEdit = useCallback(() => {
     openSubModal(() => setShowEdit(true));
   }, [openSubModal]);
@@ -1608,15 +1582,15 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
       )}
 
       {/* Delete confirmation */}
-      {deleteOpened && <ConfirmModal
+      {deleteOpened && <DeletePostConfirm
         visible={showDeleteConfirm}
-        title={t("postOptions.deleteConfirmTitle")}
-        description={canModerate ? t("modDelete.postBody") : t("postOptions.deleteConfirmDesc")}
-        confirmText={t("common.delete")}
-        cancelText={t("common.cancel")}
-        confirmKind="danger"
-        loading={deleteLoading}
-        onConfirm={handleDeleteConfirm}
+        tokenId={tokenId}
+        moderator={canModerate}
+        onDeleted={() => {
+          setShowDeleteConfirm(false);
+          onDeleteSuccess?.();
+          onClose();
+        }}
         onCancel={() => { setShowDeleteConfirm(false); closeAll(); }}
       />}
 

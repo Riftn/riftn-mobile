@@ -28,7 +28,7 @@ const ROUTE_SEGMENTS = [
   "auth", "bounty", "bridge", "builder", "cinema", "clip", "communities", "compare", "connect", "converter",
   "creator", "creators",
   "delete-account", "depin", "docs", "editor", "events", "explore", "features", "feedback", "filter", "filters",
-  "dao", "governance", "guide", "guides", "jobs", "launchpad", "leaderboard",
+  "careers", "dao", "governance", "guide", "guides", "jobs", "launchpad", "leaderboard",
   "maintenance", "mcp", "mobile-preview", "music", "newpost", "packs", "posts", "premium", "pricing", "prompt", "r",
   "radio", "raffle", "shorts", "stage", "stages", "stake", "stats", "top-100", "tv",
   "nfts", "usernames", "videos", "work", "yt-dlp", "books", "book", "christmasjackpot", "moderation",

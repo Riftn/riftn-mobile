@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   Easing,
   cancelAnimation,
@@ -50,6 +50,8 @@ export default function RequestStatusRow({
   earlyAccessUntil,
   isPoster = false,
   shippedModel,
+  awaitingPick = false,
+  onPick,
 }: {
   status: FeatureStatus;
   note: string;
@@ -59,6 +61,9 @@ export default function RequestStatusRow({
   isPoster?: boolean;
   /** Model that built it, shown on Shipped rows beside a brain icon. */
   shippedModel?: string | null;
+  /** One of the options in the replies still has to be chosen. */
+  awaitingPick?: boolean;
+  onPick?: () => void;
 }) {
   const { t } = useTranslation();
   const { skin, accent } = useAppTheme();
@@ -76,6 +81,14 @@ export default function RequestStatusRow({
             <Icon name="Brain" size={12} color={modelTint} strokeWidth={2.2} />
             <Text style={s.modelText} numberOfLines={1}>{model}</Text>
           </View>
+        )}
+        {awaitingPick && (
+          <Pressable onPress={onPick} hitSlop={10} accessibilityRole="button" testID="request-awaiting-pick">
+            <View style={s.pick}>
+              <View style={[s.dot, { backgroundColor: modelTint }]} />
+              <Text style={s.flatText}>{isPoster ? t("features.waitingForPick") : t("features.pickAnOption")}</Text>
+            </View>
+          </Pressable>
         )}
         {status === "declined" && (
           <View style={s.flat}>
@@ -210,6 +223,7 @@ const s = StyleSheet.create({
   flat: { flexDirection: "row", alignItems: "center", gap: 6 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: MUTED },
   flatText: { color: INK, fontSize: 11, fontWeight: "600" },
+  pick: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 24, paddingHorizontal: 8, borderRadius: 8, borderWidth: 1, borderColor: LINE },
   model: { flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 1 },
   modelText: { color: INK, fontSize: 10, fontWeight: "600", flexShrink: 1 },
   note: { color: MUTED, fontSize: 12, lineHeight: 17 },

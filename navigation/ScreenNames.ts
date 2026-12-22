@@ -134,6 +134,8 @@ export enum ScreenNames {
   MiniAppDev = 'MiniAppDev',
   Events = 'Events',
   Careers = 'Careers',
+  CompanyCareers = 'CompanyCareers',
+  PostJob = 'PostJob',
   // Prize draws explainer — dehub.io/raffle.
   Raffle = 'Raffle',
   // Where to watch any film or series — dehub.io/cinema[/film|series/:id].
