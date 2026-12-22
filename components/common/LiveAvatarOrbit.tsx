@@ -19,6 +19,8 @@ const skia = optionalSkia(() => require("@shopify/react-native-skia") as typeof 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 const OUTSET = 3.5;
 const STROKE = 1.5;
+/** Profile headers: the ring touches the photo; half a point of overlap hides the seam. */
+export const FLUSH_ORBIT = { outset: 1.5, stroke: 2 };
 const BASE = "#e7354a";
 // Match the web orbit's conic gradient, starting at the top of the avatar.
 const COLORS = [BASE, BASE, "#ff4e61", "#ff9aa3", "#ff576a", BASE];
