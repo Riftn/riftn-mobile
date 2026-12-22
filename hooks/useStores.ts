@@ -104,7 +104,7 @@ export interface StoreReview {
   created_at: string;
 }
 
-function useWallet(): string | null {
+export function useWallet(): string | null {
   const user = useUser() as any;
   return (user?.walletAddress || user?.address || null) as string | null;
 }
