@@ -4,9 +4,15 @@ import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import ScreenBones, { HEADER_ONLY_BONES, isBareRoute, screenBonesFor } from '../components/skeleton/ScreenBones';
-import SkeletonBlock from '../components/Feed/SkeletonBlock';
 import { useAppTheme } from '../context/ThemeContext';
 import { LIGHT_PAGE_FILL } from '../theme/colors';
+
+/** Required here so the other pages' shells do not load the profile's modules. */
+function ProfileOpening({ who }: { who?: string | null }) {
+  const Skeleton = require('../components/UserProfile/UserProfileSkeleton').default as typeof import('../components/UserProfile/UserProfileSkeleton').default;
+  const { getProfileIdentitySeed } = require('../hooks/useUserProfileData') as typeof import('../hooks/useUserProfileData');
+  return <Skeleton seed={getProfileIdentitySeed(who)} />;
+}
 
 /**
  * What a page shows while it opens, before its own code has run: the page's
@@ -14,13 +20,16 @@ import { LIGHT_PAGE_FILL } from '../theme/colors';
  * shell has the shape of the page that replaces it. A page with no measured
  * layout gets only the top bar every page shares, and a page that opens on a
  * player, a camera or a game gets the bare page: shapes the page will not
- * have are a second layout to watch change. A profile keeps its own sketch.
+ * have are a second layout to watch change. A profile opens on the placeholder
+ * its page goes on to show, with the photo and name already known.
  *
  * Native-stack can animate this before evaluating the destination module.
  */
-export default function RouteLoadingShell({ onBack, profile = false, route }: {
+export default function RouteLoadingShell({ onBack, profile = false, who, route }: {
   onBack?: () => void;
   profile?: boolean;
+  /** The profile being opened: its photo and name show at once when a card already loaded them. */
+  who?: string | null;
   route?: { name?: string };
 }) {
   const navigation = useNavigation();
@@ -37,17 +46,8 @@ export default function RouteLoadingShell({ onBack, profile = false, route }: {
   return (
     <View testID="route-loading-shell" style={{ flex: 1, paddingTop: insets.top, backgroundColor: fill }}>
       {bones ? <ScreenBones entry={bones} /> : bare ? null : (
-        <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flex: 1 }}>
-          <View style={{ height: 64, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <SkeletonBlock style={{ width: 36, height: 36, borderRadius: 18 }} />
-            <SkeletonBlock style={{ width: 132, height: 16 }} />
-          </View>
-          <View style={{ paddingHorizontal: 16, paddingTop: 8, gap: 14 }}>
-            <SkeletonBlock style={{ height: 140, borderRadius: 12 }} />
-            <SkeletonBlock style={{ height: 14, width: '84%' }} />
-            <SkeletonBlock style={{ height: 14, width: '58%' }} />
-            <SkeletonBlock style={{ height: 14, width: '72%' }} />
-          </View>
+        <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flex: 1, padding: 8 }}>
+          <ProfileOpening who={who} />
         </View>
       )}
       {/* Back works from the first frame, where the page's own arrow lands. */}

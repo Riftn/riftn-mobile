@@ -13,6 +13,9 @@ import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View, useWindo
 import { useTranslation } from "react-i18next";
 import NftTile from "./NftTile";
 import NftSheet from "./NftSheet";
+import { ChipRow, MarketChip } from "./MarketChips";
+import { ActionRow } from "../Fractions/FractionActionsSheet";
+import { FractionSheet } from "../Fractions/SheetParts";
 import { GlowTabs } from "../ui/GlowTabs";
 import CustomSwitch from "../ui/CustomSwitch";
 import { KitButton, PageEmpty, PageTabs } from "../page/PageKit";
@@ -24,6 +27,7 @@ import { DIGITAL_PURCHASES_ENABLED, useWebPurchaseLinkAllowed } from "../../conf
 import { COLLECTED_CHAINS, COLLECTED_VISIBILITY_KEY, collectedIsPublic, useCollectedNfts } from "../../hooks/useCollectedNfts";
 import { useAuthActions, useUser } from "../../context/AuthContext";
 import { AuthService } from "../../services/auth.service";
+import { cardKey } from "../../libs/hidden-cards";
 import { toastError } from "../../libs/toast";
 import { supabase } from "../../services/supabase";
 import { withWalletHeader } from "../../libs/supabase-wallet-client";
@@ -138,7 +142,7 @@ function oldestMintedFirst(items: CollectedNft[]): CollectedNft[] {
   return [...timed, ...untimed];
 }
 
-export default function CollectedGrid({ address, own, showSwitch, quickRemove, horizontalInset = 0 }: {
+export default function CollectedGrid({ address, own, showSwitch, quickRemove, manage, skip, horizontalInset = 0 }: {
   address: string;
   /** The signed-in person is looking at their own wallet. */
   own: boolean;
@@ -146,6 +150,10 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, h
   showSwitch?: boolean;
   /** An X on every shown NFT, outside the editor too, to take it off the list in one tap. */
   quickRemove?: boolean;
+  /** My collection: All / Hidden chips on top and a menu on each NFT to hide it or bring it back. */
+  manage?: boolean;
+  /** Leaves these out, as `chainId:tokenId` of Riftn posts (the ones held as fractions). */
+  skip?: Set<string>;
   /** Padding the parent already puts on each side, for the tile size. */
   horizontalInset?: number;
 }) {
@@ -162,8 +170,16 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, h
   const openSignIn = useOpenSignIn();
   const linkOut = useWebPurchaseLinkAllowed();
 
-  const chainsHeld = COLLECTED_CHAINS.filter((c) => q.items.some((n) => n.chainId === c));
-  const storageKey = own && showSwitch ? `wallet-hidden-nfts:${address.toLowerCase()}` : "";
+  const items = useMemo(
+    () => (skip?.size ? q.items.filter((n) => !n.riftnPost || !skip.has(cardKey(n))) : q.items),
+    [q.items, skip],
+  );
+  const chainsHeld = COLLECTED_CHAINS.filter((c) => items.some((n) => n.chainId === c));
+  const [list, setList] = useState<"all" | "hidden">("all");
+  const onHidden = !!manage && list === "hidden";
+  /** The NFT whose menu is open. */
+  const [menu, setMenu] = useState<CollectedNft | null>(null);
+  const storageKey = own && (showSwitch || manage) ? `wallet-hidden-nfts:${address.toLowerCase()}` : "";
   const user = useUser() as any;
   const me = ((user?.walletAddress || user?.address || "") as string).toLowerCase();
   const [editing, setEditing] = useState(false);
@@ -231,13 +247,13 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, h
     saveHidden(ids);
   };
   const order: NftSort = canEdit ? sort : "newest";
-  const sorted = useMemo(() => (order === "oldest" ? oldestMintedFirst : newestMintedFirst)(q.items), [q.items, order]);
+  const sorted = useMemo(() => (order === "oldest" ? oldestMintedFirst : newestMintedFirst)(items), [items, order]);
   const selected = chain === "all" ? sorted : sorted.filter((n) => String(n.chainId) === chain);
-  const shown = editing || !canEdit ? selected : selected.filter(n => !hidden.has(assetId(n)));
+  const shown = editing || !canEdit ? selected : selected.filter(n => hidden.has(assetId(n)) === onHidden);
 
   // Preview is always whole rows: COLUMNS x PREVIEW_ROWS, then a row block per "Show more".
   const [blocks, setBlocks] = useState(1);
-  useEffect(() => { setBlocks(1); }, [chain, address]);
+  useEffect(() => { setBlocks(1); }, [chain, address, list]);
   const limit = COLUMNS * PREVIEW_ROWS * blocks;
   const visible = editing ? shown : shown.slice(0, limit);
   const moreLeft = !editing && shown.length > limit;
@@ -277,13 +293,25 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, h
   return (
     <View style={styles.wrap} testID="collected-nfts">
       {own && showSwitch ? <HideSwitch /> : null}
-      {canEdit && q.items.length > 0 ? (
+      {manage && canEdit ? (
+        <ChipRow inset={horizontalInset}>
+          <MarketChip label={t("collected.all", { defaultValue: "All" })} on={!onHidden} onPress={() => setList("all")} />
+          <MarketChip
+            label={t("fractions.ownHidden", { defaultValue: "Hidden" })}
+            count={items.filter((n) => hidden.has(assetId(n))).length}
+            on={onHidden}
+            onPress={() => setList("hidden")}
+            testID="collected-hidden"
+          />
+        </ChipRow>
+      ) : null}
+      {canEdit && !manage && items.length > 0 ? (
         <View style={styles.switchRow}>
           <Text style={styles.switchText}><Text style={styles.muted}>{t("wallet.title")}</Text></Text>
           <KitButton variant="quiet" label={editing ? t("common.done") : t("common.edit")} onPress={() => setEditing(!editing)} />
         </View>
       ) : null}
-      {chainsHeld.length > 1 ? (
+      {chainsHeld.length > 1 && !manage ? (
         <GlowTabs
           value={chain}
           onChange={setChain}
@@ -294,7 +322,7 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, h
           ]}
         />
       ) : null}
-      {editing && canEdit && q.items.length > 1 ? (
+      {editing && canEdit && items.length > 1 ? (
         <PageTabs<NftSort>
           size="sm"
           value={sort}
@@ -314,6 +342,11 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, h
           title={t("collected.error", { defaultValue: "Could not read NFTs right now" })}
           action={<KitButton label={t("common.retry")} variant="quiet" onPress={() => { void q.refetch(); }} />}
         />
+      ) : onHidden && !shown.length && !hasNextPage ? (
+        <View style={styles.none}>
+          <Text style={styles.noneTitle}>{t("fractions.ownNoneHidden", { defaultValue: "Nothing hidden" })}</Text>
+          <Text style={[styles.muted, styles.noneText]}>{t("fractions.noneHiddenNftHint", { defaultValue: "NFTs you hide from this list wait here. You still own them." })}</Text>
+        </View>
       ) : shown.length === 0 && selected.length > 0 ? null : shown.length === 0 ? (
         <PageEmpty
           icon="nfts"
@@ -341,6 +374,7 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, h
                 chainId={n.chainId}
                 badge={!removable && n.standard === "erc1155" && n.balance !== "1" ? `×${n.balance}` : null}
                 dimmed={off}
+                onMore={manage && canEdit ? () => setMenu(n) : undefined}
                 onPress={() => editable ? toggle(id) : open(n)}
               />
               {removable ? (
@@ -391,6 +425,19 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, h
         </View>
       ) : null}
 
+      <FractionSheet visible={!!menu} onClose={() => setMenu(null)} title={menu?.name || `#${menu?.tokenId ?? ""}`}>
+        <ActionRow
+          icon={onHidden ? "Eye" : "EyeOff"}
+          title={onHidden ? t("fractions.ownShow", { defaultValue: "Show in list" }) : t("fractions.ownHide", { defaultValue: "Hide from list" })}
+          hint={menu ? menu.collectionName ?? CHAIN_LABEL[menu.chainId] ?? "" : ""}
+          onPress={() => {
+            if (menu) toggle(assetId(menu));
+            setMenu(null);
+          }}
+          testID="collected-hide"
+        />
+      </FractionSheet>
+
       <NftSheet
         target={sheet}
         onClose={() => setSheet(null)}
@@ -416,6 +463,9 @@ const styles = StyleSheet.create({
   notice: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   noticeText: { flex: 1 },
   more: { alignItems: "center", paddingTop: 2 },
+  none: { alignItems: "center", gap: 6, paddingVertical: 28, paddingHorizontal: 20 },
+  noneTitle: { color: "#D4D4D8", fontSize: 13 },
+  noneText: { textAlign: "center" },
   removeHit: { position: "absolute", top: 0, right: 0, width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   removeBadge: {
     width: 24,

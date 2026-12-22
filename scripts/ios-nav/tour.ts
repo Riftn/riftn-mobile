@@ -427,7 +427,7 @@ async function runBones(): Promise<void> {
     const name = names[page];
     index += 1;
     if (!name || (!signedIn && ACCOUNT_PAGES.has(page))) continue;
-    nav.navigate(name);
+    nav.navigate(name, PAGE_PARAMS[page]);
     await sleep(4200);
     const current = nav.getCurrentRoute() as { name: string; key?: string } | undefined;
     if (current?.name === name) {
@@ -452,8 +452,21 @@ async function runBones(): Promise<void> {
   console.error("[perf-tour] done");
 }
 
+/** What a page has to be handed before it opens: public samples for the shell and layout tours. */
+const PAGE_PARAMS: Record<string, object> = {
+  Book: { slug: "pride-and-prejudice" },
+  PlayCoin: { symbol: "NOOM" },
+  CommunityDetail: { slug: "dehub-debates" },
+  StoreDetail: { storeId: "9d16ede8-d57c-4df1-9d5c-0441faff7ab8" },
+  Pack: { slug: "riftn-reactions" },
+  PostInfo: { tokenId: "8092" },
+  RemixList: { tokenId: "8092", kind: "duet" },
+};
+
 /** Pages the shell tour opens on top of the page tour's list. */
 const SHELL_EXTRA_PAGES = [
+  "Books", "Book", "BookPublish", "MyFiles", "Music", "PlayCoins", "PlayCoin", "MyWeek", "FractionEarnings", "Debates",
+  "Moderation", "Jackpot", "NftMarketPro", "CommunityDetail", "Stores", "StoreDetail", "Advertise", "Pack", "RemixList",
   "CreatorFlow", "LaunchpadCreate", "WorkPost", "WorkHistory", "WorkDisputes", "LiveStudio", "TvRequests",
   "SignInTv", "Prompt", "ConnectGuide", "FollowList", "PostInfo", "Feed",
 ] as const;
@@ -484,7 +497,7 @@ async function runShells(): Promise<void> {
     if (!name || (!signedIn && ACCOUNT_PAGES.has(page))) continue;
     const label = `${String(index).padStart(2, "0")}-${page}`;
     hold.__holdRouteShell = true;
-    nav.navigate(name);
+    nav.navigate(name, PAGE_PARAMS[page]);
     await sleep(1100);
     const reached = nav.getCurrentRoute()?.name === name;
     if (reached) await shot(`${label}-1shell`);

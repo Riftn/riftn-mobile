@@ -19,9 +19,7 @@ import { DhbCoin } from "../common/DhbCoin";
 import { DeHubLoader } from "../DeHubLoader";
 import { DeHubRefreshControl } from "../Feed/DeHubRefreshControl";
 import SettlementRail from "./SettlementRail";
-import { KitButton, PageEmpty, PageSection, ThemeIcon } from "../page/PageKit";
-import { useNavigation } from "@react-navigation/native";
-import { ScreenNames } from "../../navigation/ScreenNames";
+import { KitButton, PageEmpty, PageSection } from "../page/PageKit";
 import { OwnedFractions, OwnedFractionsBar, useOwnedFractions } from "./OwnedFractions";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { hasDeletedPosition } from "../../libs/fractionPostStatus";
@@ -43,15 +41,11 @@ interface Props {
   onSend: (position: PortfolioPosition) => void;
   onOpenPost: (tokenId: string) => void;
   /**
-   * The Market's Mine tab shows this in pieces: 'owned' is what you hold (and
-   * offers on it), 'listed' only your open asks. The settlement rail stays on
-   * top of both.
+   * Shown in pieces. My collection: 'owned' is what you hold (and offers on
+   * it), 'listed' your open asks. Fractions: 'sell' is what you hold, to pick
+   * something to sell; 'orders' your asks and every open offer.
    */
-  part?: "all" | "owned" | "listed";
-  /** Rendered at the top of the scroll, above the rail. */
-  header?: React.ReactNode;
-  /** Rendered at the end of the scroll. */
-  footer?: React.ReactNode;
+  part: "owned" | "sell" | "listed" | "orders";
 }
 
 const ORDER_BTN_SLOP = { top: 8, bottom: 8 };
@@ -134,12 +128,12 @@ function useCloseDeadOffers(
   return closed;
 }
 
-const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, part = "all", header, footer }) => {
+const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, part }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const navigation = useNavigation<any>();
   const wallet = useFractionWallet();
-  const portfolio = useFractionPortfolio(wallet, { refreshOnMount: part === "owned", includeWallet: part === "owned" });
+  const held = part === "owned" || part === "sell";
+  const portfolio = useFractionPortfolio(wallet, { refreshOnMount: held, includeWallet: held });
   const listings = useMyListings(wallet);
   const offers = useMyOffers(wallet);
   const openTrades = useOpenTrades(wallet);
@@ -170,8 +164,9 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
     (o) => !closeDeadOffers.has(o.id) && !hasDeletedPosition(allPositions, o),
   );
   const totalHeld = positions.reduce((sum, p) => sum + p.balance, 0);
-  const showOwned = part !== "listed";
-  const showListed = part !== "owned";
+  const showListed = part === "listed" || part === "orders";
+  const showOffers = part === "owned" || part === "orders";
+  const noOrders = !listings.data?.length && !offers.data?.made.length && !receivedOffers.length;
   const refreshing = portfolio.isRefetching;
   const refresh = () => {
     portfolio.refetch();
@@ -187,34 +182,11 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#fff" />}
       >
-        {header}
-        {/* Owned: open trades go under the wallet and earnings rows, next to
-            the offers you've made, so those two rows always lead. */}
-        {part !== "owned" ? (
-          <View style={styles.rail}>
-            <SettlementRail />
-          </View>
-        ) : null}
-
-        {/* Every share of post earnings paid for the fractions held here. */}
-        {showOwned ? (
         <View style={styles.rail}>
-          <Pressable
-            onPress={() => navigation.navigate(ScreenNames.FractionEarnings)}
-            style={({ pressed }) => [styles.earnings, pressed && styles.earningsPressed]}
-            accessibilityRole="button"
-          >
-            <ThemeIcon icon="fractions" size={28} />
-            <View style={styles.earningsMain}>
-              <Text style={styles.orderTitle} numberOfLines={1}>{t("fractionEarnings.title", { defaultValue: "Fraction earnings" })}</Text>
-              <Text style={styles.orderMeta} numberOfLines={1}>{t("fractionEarnings.portfolioHint", { defaultValue: "Every share of post earnings paid to you" })}</Text>
-            </View>
-            <Icon name="ChevronRight" size={16} color="#808089" />
-          </Pressable>
+          <SettlementRail />
         </View>
-        ) : null}
 
-        {showOwned ? (
+        {held ? (
         <PageSection
           title={t("fractions.yourFractions")}
           action={
@@ -284,13 +256,7 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
           </PageSection>
         )}
 
-        {part === "owned" ? (
-          <View style={styles.rail}>
-            <SettlementRail />
-          </View>
-        ) : null}
-
-        {showOwned && !!offers.data?.made.length && (
+        {showOffers && !!offers.data?.made.length && (
           <PageSection title={t("fractions.offersYouMade")}>
             <View style={styles.section}>
             {offers.data.made.map((o) => (
@@ -317,7 +283,7 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
           </PageSection>
         )}
 
-        {showOwned && !!receivedOffers.length && (
+        {showOffers && !!receivedOffers.length && (
           <PageSection title={t("fractions.offersForYourFractions")}>
             <View style={styles.section}>
             {receivedOffers.map((o) => (
@@ -346,9 +312,11 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
             </View>
           </PageSection>
         )}
-        {footer}
+        {part === "orders" && noOrders && !listings.isLoading && !offers.isLoading ? (
+          <PageEmpty icon="stores" title={t("fractions.noOpenOrders", { defaultValue: "No open listings or offers" })} />
+        ) : null}
       </ScrollView>
-      {showOwned ? <OwnedFractionsBar owned={owned} listings={listings.data ?? []} bottom={insets.bottom + 16} /> : null}
+      {held ? <OwnedFractionsBar owned={owned} listings={listings.data ?? []} bottom={insets.bottom + 16} /> : null}
     </View>
   );
 };
@@ -377,19 +345,6 @@ const styles = StyleSheet.create({
   retryBusy: { opacity: 0.5 },
   retryText: { color: "#F4F4F5", fontSize: 13, fontWeight: "600" },
 
-  earnings: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    marginTop: 12,
-    padding: 12,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-  },
-  earningsPressed: { opacity: 0.85 },
-  earningsMain: { flex: 1, minWidth: 0, gap: 2 },
   order: {
     flexDirection: "row",
     alignItems: "center",

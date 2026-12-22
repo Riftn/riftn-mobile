@@ -15,7 +15,8 @@ final class LiveFrameRenderer {
   static let longSide = 1280
   static let shortSideCap = 720
 
-  private let context = CIContext(options: [.cacheIntermediates: false])
+  // Low priority: the game on screen gets the graphics chip first.
+  private let context = CIContext(options: [.cacheIntermediates: false, .priorityRequestLow: true])
   private var pool: CVPixelBufferPool?
   private(set) var canvas: (width: Int, height: Int) = (0, 0)
   private let black = CIImage(color: CIColor(red: 0, green: 0, blue: 0))

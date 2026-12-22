@@ -11,7 +11,7 @@ def configure_screen_capture_targets(ios_directory)
   embed.dst_subfolder_spec = '13'
   definitions = [
     ['DeHubCaptureSetup', 'io.dehub.mobile.screen-capture-setup', 'BroadcastSetup', ['CaptureLedger.swift', 'BroadcastSetup/CaptureSetupViewController.swift']],
-    ['DeHubCaptureUpload', 'io.dehub.mobile.screen-capture-upload', 'BroadcastUpload', ['CaptureLedger.swift', 'Shared/CaptureGeometry.swift', 'Shared/CaptureMovieWriter.swift', 'BroadcastUpload/CaptureSampleHandler.swift', 'BroadcastUpload/LiveShareUploader.swift', 'BroadcastUpload/LiveBroadcastSession.swift', 'LivePublish/Amf0.swift', 'LivePublish/RtmpPublisher.swift', 'LivePublish/LiveVideoEncoder.swift', 'LivePublish/LiveFrameRenderer.swift', 'LivePublish/LiveAudioPipeline.swift', 'LivePublish/LiveScreenPublisher.swift']],
+    ['DeHubCaptureUpload', 'io.dehub.mobile.screen-capture-upload', 'BroadcastUpload', ['CaptureLedger.swift', 'Shared/CaptureGeometry.swift', 'Shared/CaptureMovieWriter.swift', 'BroadcastUpload/CaptureSampleHandler.swift', 'BroadcastUpload/LiveShareUploader.swift', 'BroadcastUpload/CallScreenShare.swift', 'BroadcastUpload/LiveBroadcastSession.swift', 'LivePublish/Amf0.swift', 'LivePublish/RtmpPublisher.swift', 'LivePublish/LiveVideoEncoder.swift', 'LivePublish/LiveFrameRenderer.swift', 'LivePublish/LiveAudioPipeline.swift', 'LivePublish/LiveScreenPublisher.swift']],
     ['DeHubPhotoShare', 'io.dehub.mobile.photo-share', 'PhotoShare', ['SharedPhotoImport.swift', 'PhotoShare/PhotoShareViewController.swift'], 'media-bridge']
   ]
   # The photo share extension needs the recording App Group on its App ID, which
@@ -41,6 +41,14 @@ def configure_screen_capture_targets(ios_directory)
       settings['MARKETING_VERSION'] = version == '$(MARKETING_VERSION)' ? app_configuration.build_settings.fetch('MARKETING_VERSION') : version
       settings['INFOPLIST_FILE'] = "#{module_path}/#{folder}/Info.plist"
       settings['CODE_SIGN_ENTITLEMENTS'] = '../modules/screen-capture/ios/Capture.entitlements'
+      if name == 'DeHubCaptureUpload'
+        # The call SDK's broadcast library, embedded once in the app and only
+        # linked here. Weak, so a build without the pod still runs.
+        library = '$(SRCROOT)/Pods/AgoraRtcEngine_Special_iOS/AgoraReplayKitExtension.xcframework'
+        settings['FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*]'] = ['$(inherited)', "#{library}/ios-arm64_armv7"]
+        settings['FRAMEWORK_SEARCH_PATHS[sdk=iphonesimulator*]'] = ['$(inherited)', "#{library}/ios-arm64_x86_64-simulator"]
+        settings['OTHER_LDFLAGS'] = ['$(inherited)', '-weak_framework', 'AgoraReplayKitExtension']
+      end
       settings['LD_RUNPATH_SEARCH_PATHS'] = ['$(inherited)', '@executable_path/Frameworks', '@executable_path/../../Frameworks']
     end
     sources.each do |source|

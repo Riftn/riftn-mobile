@@ -43,9 +43,15 @@ jest.mock('react-native-agora', () => ({
   BackgroundBlurDegree: { BlurDegreeHigh: 3 },
   SegModelType: { SegModelAi: 1 },
   VideoSourceType: { VideoSourceRemote: 9, VideoSourceCamera: 0, VideoSourceCameraPrimary: 0 },
-  LocalVideoStreamState: { LocalVideoStreamStateCapturing: 1 },
+  LocalVideoStreamState: { LocalVideoStreamStateStopped: 0, LocalVideoStreamStateCapturing: 1, LocalVideoStreamStateEncoding: 2, LocalVideoStreamStateFailed: 3 },
+  LocalVideoStreamReason: { LocalVideoStreamReasonDeviceNoPermission: 2, LocalVideoStreamReasonScreenCaptureNoPermission: 22 },
+  VideoContentHint: { ContentHintDetails: 2 },
   RenderModeType: { RenderModeFit: 1, RenderModeHidden: 2 },
   ChannelProfileType: { ChannelProfileCommunication: 0 }, ClientRoleType: { ClientRoleBroadcaster: 1 },
+}));
+jest.mock('../../modules/media-bridge', () => ({
+  callScreenShareSupported: jest.fn(() => false), prepareCallScreenShare: jest.fn(() => true),
+  clearCallScreenShare: jest.fn(), showBroadcastPicker: jest.fn(async () => true),
 }));
 import * as backgrounds from '../../libs/callBackground';
 import { useCall } from '../../hooks/useCall';
@@ -59,7 +65,7 @@ let handler: {
   onUserJoined: (...args: unknown[]) => void;
   onUserOffline: (...args: unknown[]) => void;
   onConnectionStateChanged: (connection: object, state: number) => void;
-  onLocalVideoStateChanged: (source: number, state: number) => void;
+  onLocalVideoStateChanged: (source: number, state: number, reason?: number) => void;
   onFirstLocalVideoFrame: (source: number) => void;
 };
 let engine: Record<string, jest.Mock>;
@@ -504,4 +510,54 @@ it('waits for both sides to recover before clearing a call interruption', async 
   act(() => { handler.onConnectionStateChanged({}, 3); });
   expect(result.current.isReconnecting).toBe(false);
   expect(result.current.callStartedAt).toBe(startedAt);
+});
+
+describe('sharing the phone screen into a call', () => {
+  const bridge = jest.requireMock('../../modules/media-bridge');
+  const share = async () => {
+    engine.startScreenCapture = jest.fn(() => 0); engine.stopScreenCapture = jest.fn(() => 0);
+    engine.joinChannelEx = jest.fn(() => 0); engine.leaveChannelEx = jest.fn(() => 0);
+    engine.updateChannelMediaOptionsEx = jest.fn(() => 0);
+    bridge.callScreenShareSupported.mockReturnValue(true);
+    const { result } = renderHook(useCall);
+    await act(async () => { await result.current.startCall('bob'); });
+    act(() => { handler.onUserJoined({}, 42); });
+    await act(async () => { await result.current.toggleScreenShare(); });
+    return result;
+  };
+
+  it('enters the room only once the phone is really capturing, and stops without leaving it', async () => {
+    const result = await share();
+    expect(engine.startScreenCapture).toHaveBeenCalledWith(expect.objectContaining({ captureVideo: true, captureAudio: false }));
+    expect(engine.joinChannelEx).not.toHaveBeenCalled();
+    act(() => { handler.onLocalVideoStateChanged(2, 1, 0); });
+    expect(engine.joinChannelEx).toHaveBeenCalledWith('token', expect.objectContaining({ channelId: 'dm-call-call-1' }),
+      expect.objectContaining({ publishScreenCaptureVideo: true, publishMicrophoneTrack: false, autoSubscribeAudio: false }));
+    expect(result.current.isSharingScreen).toBe(true);
+
+    await act(async () => { await result.current.toggleScreenShare(); });
+    expect(engine.stopScreenCapture).toHaveBeenCalled();
+    expect(result.current.isSharingScreen).toBe(false);
+    expect(engine.leaveChannelEx).not.toHaveBeenCalled();
+    expect(result.current.isCallActive).toBe(true);
+    await act(async () => { await result.current.endCall(); });
+    expect(engine.leaveChannelEx).toHaveBeenCalledTimes(1);
+  });
+
+  it('never mistakes the screen for the call: its lost connection does not hang up', async () => {
+    const result = await share();
+    act(() => { handler.onLocalVideoStateChanged(2, 1, 0); });
+    const localUid = engine.joinChannelEx.mock.calls[0][1].localUid;
+    await act(async () => { handler.onConnectionStateChanged({ localUid }, 5); handler.onUserOffline({ localUid }, 42, 0); });
+    expect(result.current.isCallActive).toBe(true);
+    expect(result.current.isSharingScreen).toBe(true);
+  });
+
+  it('says nothing when you change your mind in the system dialog', async () => {
+    const result = await share();
+    act(() => { handler.onLocalVideoStateChanged(2, 3, 22); });
+    expect(result.current.isSharingScreen).toBe(false);
+    expect(jest.requireMock('../../libs/toast').toastError).not.toHaveBeenCalled();
+    expect(engine.joinChannelEx).not.toHaveBeenCalled();
+  });
 });

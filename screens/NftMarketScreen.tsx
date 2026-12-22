@@ -28,8 +28,10 @@ import NftTile, { NftArt, formatPrice } from "../components/NftMarket/NftTile";
 import { useQueryClient } from "@tanstack/react-query";
 import { toastError, toastInfo, toastSuccess } from "../libs/toast";
 import { Discovery } from "../components/NftMarket/Discovery";
+import { ChainChips, ChipRow, MarketChip } from "../components/NftMarket/MarketChips";
 import { BoardRow } from "../components/NftMarket/MarketBoard";
 import { assetKey, orderByPrice, quote, useMarketBook } from "../libs/market/useMarketBook";
+import { chainPicked, newestFirst, onChains } from "../libs/market/on-chains";
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from "../hooks/useSearchFieldMaterial";
 import { useMetaGrey } from "../theme/metaGrey";
 import { ethers } from "ethers";
@@ -45,9 +47,9 @@ import { shareWithRef } from "../libs/shareRef";
 import { theme } from "../theme";
 import { useWeb3Provider } from "../hooks/use-web3";
 import { DIGITAL_PURCHASES_ENABLED, useWebPurchaseLinkAllowed } from "../config/storefront";
-import { CHAIN_LABEL, MARKET_CHAINS, OPENSEA_CHAINS, WrongChainError, buyOpenSea, fillListings, listingPostTokenId, nftMarket, type MarketCollection, type OpenSeaListing, type MarketOrder, type ShowcaseNft, type NftTarget, type Signer } from "../services/nft-market.service";
+import { CHAIN_LABEL, OPENSEA_CHAINS, WrongChainError, buyOpenSea, fillListings, listingPostTokenId, nftMarket, type MarketCollection, type OpenSeaListing, type MarketOrder, type ShowcaseNft, type NftTarget, type Signer } from "../services/nft-market.service";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
-import { GlowTabButton, GlowTabs } from "../components/ui/GlowTabs";
+import { GlowTabs } from "../components/ui/GlowTabs";
 
 type Tab = "rankings" | "browse" | "create" | "earn" | "mine" | "activity";
 type ActivityKind = "all" | "sale" | "listing" | "offer";
@@ -62,8 +64,6 @@ function ago(iso: string | null | undefined): string {
   if (s < 86400 * 30) return `${Math.floor(s / 86400)}d`;
   return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
-type ChainFilter = "all" | (typeof MARKET_CHAINS)[number];
-
 /** The one card that stands for Riftn Posts on every chain. */
 const DEHUB_ALL = "dehub:all";
 
@@ -146,13 +146,13 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
     // Once, on arrival.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [chain, setChain] = useState<ChainFilter>("all");
+  // Any number of chains; none picked means all of them.
+  const [chains, setChains] = useState<number[]>([]);
+  const chainKey = chains.join(",");
   const [sort, setSort] = useState<"newest" | "price_asc" | "price_desc">("newest");
   // Collections first: pick one from the trending row to see only its NFTs.
   const [coll, setColl] = useState<MarketCollection | null>(null);
   const [collOffer, setCollOffer] = useState<NftTarget | null>(null);
-  // Chains and sort sit behind one button so the top stays slim.
-  const [showFilters, setShowFilters] = useState(false);
   const [dehubOnly, setDehubOnly] = useState(false);
   const [open, setOpen] = useState<NftTarget | null>(() => {
     if (initialOpen) return initialOpen;
@@ -169,32 +169,38 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
   const focused = useIsFocused();
   const me = signer?.account ?? "";
   const listings = useInfiniteQuery({
-    queryKey: ["nft-market", "browse-pages", chain, sort, coll?.chainId, coll?.contract, dehubOnly, me],
-    queryFn: ({ pageParam }) => nftMarket.orders({
-      kind: "listing",
-      status: "active",
-      chainId: coll ? coll.chainId : chain === "all" ? undefined : chain,
-      contract: coll?.contract,
-      dehub: dehubOnly ? "true" : undefined,
-      sort,
-      limit: 24,
-      offset: pageParam,
-    }),
+    queryKey: ["nft-market", "browse-pages", chainKey, sort, coll?.chainId, coll?.contract, dehubOnly, me],
+    queryFn: async ({ pageParam }) => {
+      const pages = await onChains(coll ? [coll.chainId] : chains, (chainId) => nftMarket.orders({
+        kind: "listing",
+        status: "active",
+        chainId,
+        contract: coll?.contract,
+        dehub: dehubOnly ? "true" : undefined,
+        sort,
+        limit: 24,
+        offset: pageParam,
+      }));
+      return { items: pages.flatMap((p) => p.items), hasMore: pages.some((p) => p.hasMore) };
+    },
     initialPageParam: 0,
     getNextPageParam: (last, pages) => last.hasMore && pages.length * 24 <= 5000 ? pages.length * 24 : undefined,
     enabled: focused && tab === "browse",
     refetchInterval: 45000,
   });
   const collections = useQuery({
-    queryKey: ["nft-market", "collections", chain],
-    queryFn: () => nftMarket.collections({ chainId: chain === "all" ? undefined : chain, limit: 12 }),
+    queryKey: ["nft-market", "collections", chainKey],
+    queryFn: async () => ({ items: (await onChains(chains, (chainId) => nftMarket.collections({ chainId, limit: 12 }))).flatMap((p) => p.items) }),
     enabled: tab === "browse",
     staleTime: 30_000,
   });
   // Minted Riftn posts, listed or not, so the market never looks empty.
   const showcase = useQuery({
-    queryKey: ["nft-market", "showcase", chain],
-    queryFn: () => nftMarket.showcase({ chainId: chain === "all" ? undefined : chain, limit: 30 }),
+    queryKey: ["nft-market", "showcase", chainKey],
+    queryFn: async () => {
+      const parts = await onChains(chains, (chainId) => nftMarket.showcase({ chainId, limit: 30 }));
+      return { items: parts.flatMap((p) => p.items), collections: parts.flatMap((p) => p.collections ?? []) };
+    },
     enabled: tab === "browse",
     staleTime: 60_000,
   });
@@ -253,9 +259,11 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
   const titleOf = (name: string | null | undefined, tokenId: string) => name?.trim() || `#${tokenId}`;
   const listedItems = useMemo(() => {
     const items = listings.data?.pages.flatMap(p => p.items) ?? [];
-    return sort === "newest" ? items : orderByPrice(items, sort === "price_desc");
-  }, [listings.data, sort]);
-  const book = useMarketBook(listedItems, coll, chain, dehubOnly, focused && tab === "browse", me);
+    if (sort !== "newest") return orderByPrice(items, sort === "price_desc");
+    // Several chains answer one by one: put them back in one order.
+    return chains.length > 1 ? newestFirst(items) : items;
+  }, [listings.data, sort, chains.length]);
+  const book = useMarketBook(listedItems, coll, chains.length === 1 ? chains[0] : "all", dehubOnly, focused && tab === "browse", me);
   const gridMints = showcaseItems.filter(n => book.matches(n.name, n.contract, "#" + n.tokenId));
   const storageKey = "riftn:market:saved:" + (me || "guest");
   const [watch, setWatch] = useState<{ key: string; ids: string[] }>({ key: "", ids: [] });
@@ -283,19 +291,19 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
 
   // A chain change can hide the picked collection; drop it then.
   useEffect(() => {
-    if (coll && chain !== "all" && coll.chainId !== chain) setColl(null);
-  }, [chain, coll]);
+    if (coll && !chainPicked(chains, coll.chainId)) setColl(null);
+  }, [chains, coll]);
   // Activity: sales, new listings and offers on one tape, newest first.
   const [activityKind, setActivityKind] = useState<ActivityKind>("all");
   const activity = useQuery({
-    queryKey: ["nft-market", "activity", chain],
+    queryKey: ["nft-market", "activity", chainKey],
     queryFn: async () => {
-      const chainId = chain === "all" ? undefined : chain;
-      const [sold, listed, offered] = await Promise.all([
+      const parts = await onChains(chains, (chainId) => Promise.all([
         nftMarket.orders({ status: "filled", chainId, limit: 40 }),
         nftMarket.orders({ kind: "listing", chainId, limit: 40 }),
         nftMarket.orders({ kind: "offer", chainId, limit: 40 }).catch(() => ({ items: [] as MarketOrder[], hasMore: false })),
-      ]);
+      ]));
+      const [sold, listed, offered] = [0, 1, 2].map((i) => ({ items: parts.flatMap((p) => p[i].items) }));
       const rows = [
         ...sold.items.map((o) => ({ type: "sale" as const, at: o.filledAt ?? o.createdAt, o })),
         ...listed.items.map((o) => ({ type: "listing" as const, at: o.createdAt, o })),
@@ -319,7 +327,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
   useEffect(() => {
     setCartMode(false);
     setCart([]);
-  }, [me, coll, chain, dehubOnly, tab]);
+  }, [me, coll, chainKey, dehubOnly, tab]);
   const cartFits = (o: MarketOrder) =>
     o.maker.toLowerCase() !== me && (!cart.length || (o.chainId === cart[0].chainId && o.currency === cart[0].currency));
   const toggleCart = (o: MarketOrder) => {
@@ -400,7 +408,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
   }, [bestOffers.data]);
 
   // OpenSea's best listings on their top collections, buyable here.
-  const osChains: number[] = chain === "all" ? [...OPENSEA_CHAINS] : (OPENSEA_CHAINS as readonly number[]).includes(chain as number) ? [chain as number] : [];
+  const osChains = OPENSEA_CHAINS.filter((c) => chainPicked(chains, c));
   const openSea = useQuery({
     queryKey: ["nft-market", "opensea", osChains.join(",")],
     queryFn: async () => (await Promise.all(osChains.map((c) => nftMarket.openSea(c).then((r) => r.items, () => [] as OpenSeaListing[])))).flat(),
@@ -454,20 +462,6 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
     openSignIn();
   };
 
-  const chips = (
-    <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={styles.chipRow}>
-      {(["all", ...MARKET_CHAINS] as ChainFilter[]).map((c) => (
-        <Chip key={String(c)} label={c === "all" ? t("nftMarket.allChains", { defaultValue: "All chains" }) : CHAIN_LABEL[c]} active={chain === c} onPress={() => setChain(c)} />
-      ))}
-      {tab === "browse" ? (
-        <>
-          <View style={styles.divider} />
-          <Chip label={t("nftMarket.dehubPostsName", { defaultValue: "Riftn Posts" })} active={dehubOnly} onPress={() => { setColl(null); setDehubOnly((v) => !v); }} />
-        </>
-      ) : null}
-    </ScrollView>
-  );
-
   const loading = <View style={styles.center}><DeHubLoader size={56} /></View>;
 
   // Browse: the same layout as the Fractions grid. Search, sort chips, the
@@ -489,7 +483,6 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
   }, [rows]);
   const browseHeader = (
     <View style={styles.headerStack}>
-      {showFilters ? chips : null}
       <View style={[styles.searchWrap, searchMaterial.surface]}>
         <Icon name="Search" size={15} color={metaGrey} />
         <TextInput
@@ -510,16 +503,22 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
           </Pressable>
         ) : null}
       </View>
-      <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={[styles.chipRow, { paddingTop: 0 }]}>
+      <ChipRow>
         {(["newest", "price_asc", "price_desc"] as const).map((v) => (
-          <Chip
+          <MarketChip
             key={v}
             label={t(v === "newest" ? "fractions.sortNewest" : v === "price_asc" ? "fractions.sortCheapest" : "fractions.sortPriciest")}
-            active={sort === v}
+            on={sort === v}
             onPress={() => setSort(v)}
           />
         ))}
-      </ScrollView>
+        <MarketChip
+          label={t("nftMarket.dehubPostsName", { defaultValue: "Riftn Posts" })}
+          on={dehubOnly}
+          onPress={() => { setColl(null); setDehubOnly((v) => !v); }}
+        />
+      </ChipRow>
+      <ChainChips value={chains} onChange={setChains} />
       {floor ? (
         <Text style={[styles.floorLine, { color: metaGrey }]}>
           {t("fractions.listingsFloor", { count: rows.length })} <Text style={styles.floorValue}>{floor}</Text>
@@ -561,7 +560,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
     ) : null;
 
   const [previewCount, setPreviewCount] = useState(24);
-  useEffect(() => { setPreviewCount(24); }, [chain]);
+  useEffect(() => { setPreviewCount(24); }, [chainKey]);
   const osItems = showExtras && !dehubOnly && !book.search.trim() && !coll && !cartMode ? (openSea.data ?? []).slice(0, previewCount) : [];
   const openSeaFooter = osItems.length ? (
     <View style={styles.showcase}>
@@ -650,11 +649,10 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
       data={activity.isLoading || activity.isError ? [] : activityRows}
       keyExtractor={(r) => `${r.type}:${r.o.orderHash}`}
       ListHeaderComponent={
-        <View>
-          {chips}
-          <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={[styles.chipRow, { paddingTop: 0 }]}>
+        <View style={styles.activityFilters}>
+          <ChipRow>
             {(["all", "sale", "listing", "offer"] as ActivityKind[]).map((k) => (
-              <Chip
+              <MarketChip
                 key={k}
                 label={
                   k === "all" ? t("nftMarket.actAll", { defaultValue: "All" })
@@ -662,11 +660,12 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
                   : k === "listing" ? t("nftMarket.actListings", { defaultValue: "Listings" })
                   : t("nftMarket.actOffers", { defaultValue: "Offers" })
                 }
-                active={activityKind === k}
+                on={activityKind === k}
                 onPress={() => setActivityKind(k)}
               />
             ))}
-          </ScrollView>
+          </ChipRow>
+          <ChainChips value={chains} onChange={setChains} />
         </View>
       }
       contentContainerStyle={[styles.content, { gap: 0, paddingBottom: insets.bottom + 96 }]}
@@ -745,30 +744,12 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
     />
   );
 
-  const islandButtons = (
-    <View style={styles.islandRow}>
-      {tab === "browse" ? (
-        <Pressable
-          onPress={() => setShowFilters((v) => !v)}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityState={{ selected: showFilters }}
-          accessibilityLabel={t("nftMarket.filters", { defaultValue: "Filters" })}
-        >
-          <View style={[styles.islandBtn, (showFilters || chain !== "all" || dehubOnly) && styles.islandBtnOn]}>
-            <Icon name="SlidersHorizontal" size={18} color={theme.colors.accent} />
-          </View>
-        </Pressable>
-      ) : null}
-      {/* Embedded: the Fractions header already has the share button. */}
-      {embedded ? null : (
-        <Pressable onPress={share} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("nftMarket.share", { defaultValue: "Share" })}>
-          <View style={styles.islandBtn}>
-            <Icon name="Share2" size={18} color={theme.colors.accent} />
-          </View>
-        </Pressable>
-      )}
-    </View>
+  const shareButton = (
+    <Pressable onPress={share} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("nftMarket.share", { defaultValue: "Share" })}>
+      <View style={styles.islandBtn}>
+        <Icon name="Share2" size={18} color={theme.colors.accent} />
+      </View>
+    </Pressable>
   );
   const subTabs = <GlowTabs value={tab} onChange={(v) => { setTab(v); if (v !== "earn") setEarnMaking(false); }} tabs={TABS.filter(({ key }) => key !== "create" || canTrade).map(({ key, labelKey, fallback }) => ({ id: key, label: t(labelKey, { defaultValue: fallback }) }))} />;
 
@@ -777,13 +758,12 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
       {embedded ? (
         <View style={styles.embeddedBar}>
           <View style={styles.embeddedTabs}>{subTabs}</View>
-          {islandButtons}
         </View>
       ) : (
         <ScreenHeader
           title={t("nftMarket.shortTitle", { defaultValue: "NFTs" })}
           icon="nfts"
-          rightContent={islandButtons}
+          rightContent={shareButton}
           tabs={subTabs}
         />
       )}
@@ -827,11 +807,6 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
   );
 }
 
-// Picked = the glowing underline (like Messages tabs), never a filled chip.
-const Chip: React.FC<{ label: string; active: boolean; onPress: () => void }> = ({ label, active, onPress }) => (
-  <GlowTabButton label={label} on={active} onPress={onPress} />
-);
-
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   body: { flex: 1 },
@@ -842,6 +817,7 @@ const styles = StyleSheet.create({
   sectionRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 8 },
   sectionHint: { color: "#808089", fontSize: 11.5 },
   headerStack: { gap: 10 },
+  activityFilters: { gap: 10, paddingBottom: 6 },
   searchWrap: {
     flexDirection: "row",
     alignItems: "center",
@@ -862,7 +838,6 @@ const styles = StyleSheet.create({
   statCta: { color: "#FFFFFF", fontSize: 14, fontWeight: "800" },
   statLabel: { color: "#808089", fontSize: 11, marginTop: 3 },
   showcase: { gap: 6, paddingTop: 4 },
-  islandRow: { flexDirection: "row", gap: 6 },
   actRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(255,255,255,0.1)" },
   actArt: { width: 44, height: 44, borderRadius: 8, overflow: "hidden" },
   actMid: { flex: 1, minWidth: 0 },
@@ -878,16 +853,12 @@ const styles = StyleSheet.create({
   cartThumb: { width: 32, height: 32, borderRadius: 8, overflow: "hidden", borderWidth: 2, borderColor: "#18181B" },
   embeddedBar: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 },
   embeddedTabs: { flex: 1, minWidth: 0 },
-  islandBtnOn: { backgroundColor: "rgba(255,255,255,0.18)" },
   collBar: { flexDirection: "row", alignItems: "center", gap: 8, paddingTop: 10, paddingBottom: 2 },
   collTitle: { flex: 1, color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   collCount: { color: "#808089", fontWeight: "400" },
   spacer: { flex: 1 },
   center: { alignItems: "center", justifyContent: "center", paddingVertical: 56 },
   hint: { color: "#808089", fontSize: 12, paddingVertical: 8 },
-  chipScroll: { flexGrow: 0, marginHorizontal: -16 },
-  chipRow: { gap: 0, paddingHorizontal: 4, paddingTop: 6, paddingBottom: 4, alignItems: "center" },
-  divider: { width: 1, height: 18, backgroundColor: "rgba(255,255,255,0.12)" },
   signIn: { paddingHorizontal: 18, height: 40, borderRadius: 10, justifyContent: "center", backgroundColor: "#F4F4F5" },
   signInText: { color: "#09090B", fontWeight: "700", fontSize: 14 },
   islandBtn: {

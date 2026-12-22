@@ -5,6 +5,7 @@ import { CallDuration } from "./CallDuration";
 import { CallStage, CallIdentity, CallControl, CallDock, CallFoot, CallWave } from "./CallChrome";
 import { CallCaptionsControl, CallCaptionsOverlay } from "./CallCaptions";
 import type { PeerIdentity } from "./usePeerIdentity";
+import { ScreenShareBar, ScreenShareControl } from "./CallScreenShare";
 import { CallPeerScreen } from "./CallPeerScreen";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -26,6 +27,7 @@ const VoiceCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
     isMinimized,
     setMinimized,
     peerScreenOn,
+    screenShareAvailable,
   } = useCall();
 
   const { t } = useTranslation();
@@ -68,8 +70,10 @@ const VoiceCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
           {isCallActive ? <CallWave paused={isMuted} /> : null}
         </CallIdentity>
       )}
+      <ScreenShareBar top={peerScreenOn ? 108 : 58} />
       <CallFoot overVideo={peerScreenOn}>
         {isCallActive ? <CallCaptionsOverlay /> : null}
+        {isCallActive && screenShareAvailable ? <CallCaptionsControl variant="chip" /> : null}
         <CallDock direct>
           <CallControl
             icon={isSpeakerOn ? "Volume2" : "Volume1"}
@@ -89,7 +93,8 @@ const VoiceCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
           {isCallActive || isRinging ? (
             <CallControl icon="Video" label={t("calls.camera")} onPress={toggleCamera} direct />
           ) : null}
-          {isCallActive ? <CallCaptionsControl /> : null}
+          <ScreenShareControl direct />
+          {isCallActive && !screenShareAvailable ? <CallCaptionsControl /> : null}
         </CallDock>
         <CallControl
           icon="PhoneOff"

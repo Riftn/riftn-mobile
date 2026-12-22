@@ -12,6 +12,8 @@ export interface AppTokensConfig {
   symbol: string;
   deposits: boolean;
   staking?: boolean;
+  /** The ads balance can be paid from the app balance. */
+  adsTopup?: boolean;
 }
 
 export interface AppTokenPerson {
@@ -198,6 +200,16 @@ export function getAppBountyStatus(tokenId: string | number, signedIn: boolean):
  */
 export function appTokensToAiCredits(tokens: number, key: string): Promise<{ ok: true; tokens: number; usdMicros: number }> {
   return apiClient.post("/subscription-credits/from-app-tokens", { tokens, key });
+}
+
+/**
+ * Add to the ads balance from the app balance: 1,000 tokens = $1. `key` makes a
+ * double tap one payment. `pending` = tokens held, the balance follows shortly.
+ */
+export function topUpAdsWithAppTokens(body: { usd: number; key: string }): Promise<{
+  ok: true; state: "paid" | "pending"; usd: number; amount: string; balance: string; already?: boolean;
+}> {
+  return apiClient.post("/app-tokens/ads/topup", body);
 }
 
 export function toTokenAmount(value: number): string {
