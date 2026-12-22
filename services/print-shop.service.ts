@@ -1,7 +1,10 @@
 import { apiClient } from "../libs/api.client";
 
-/** A seller's own Printful store. Same shapes as riftn-web src/lib/api/dehub/print-shop.ts. */
+/** The shops a seller can connect. Same shapes in riftn-web src/lib/api/dehub/print-shop.ts. */
+export type ShopProvider = "printful" | "printify" | "gelato" | "woocommerce" | "shopify";
+
 export interface PrintShop {
+  provider: ShopProvider;
   connected: boolean;
   /** This account's print shop is set up by the team, not here. */
   managed?: boolean;
@@ -24,18 +27,35 @@ export interface PrintShopProduct {
   id: string;
   title: string;
   images: string[];
-  priceUsd: number;
-  variants: { id: string; label: string; price: number; stock: null }[];
+  /** Null when the shop gave no price we can use: the seller types one. */
+  priceUsd: number | null;
+  suggestedUsd?: number;
+  variants: { id: string; label: string; price: number | null; stock: null }[];
 }
 
-const PATH = "/print-shop";
+const PRINTFUL = "/print-shop";
+const LINKS = "/shop-links";
+const path = (provider: ShopProvider) => (provider === "printful" ? PRINTFUL : `${LINKS}/${provider}`);
 
-export const getPrintShop = (): Promise<PrintShop> => apiClient.get(PATH, { quiet: true });
-export const connectPrintShop = (apiKey: string): Promise<PrintShop> => apiClient.post(PATH, { apiKey }, { timeoutMs: 30_000 });
-export const updatePrintShop = (body: { enabled?: boolean; dailyLimitUsd?: number; perPersonWeekly?: number }): Promise<PrintShop> =>
-  apiClient.patch(PATH, body);
-export const disconnectPrintShop = (): Promise<PrintShop> => apiClient.delete(PATH);
-export const getPrintShopProducts = (offset: number): Promise<{ products: PrintShopRow[]; next: number | null }> =>
-  apiClient.get(`${PATH}/products`, { params: { offset }, timeoutMs: 30_000 });
-export const getPrintShopProduct = (id: string): Promise<PrintShopProduct> =>
-  apiClient.get(`${PATH}/products/${id}`, { timeoutMs: 30_000 });
+const named = async (provider: ShopProvider, call: Promise<Omit<PrintShop, "provider">>): Promise<PrintShop> => ({ ...(await call), provider });
+
+/** Printful first. The others show up once the server knows them. */
+export async function getPrintShops(): Promise<PrintShop[]> {
+  const [printful, others] = await Promise.all([
+    named("printful", apiClient.get(PRINTFUL, { quiet: true })),
+    (apiClient.get(LINKS, { quiet: true }) as Promise<{ shops: PrintShop[] }>).then((r) => r.shops ?? [], () => []),
+  ]);
+  return [printful, ...others];
+}
+
+export const connectPrintShop = (provider: ShopProvider, keys: Record<string, string>) =>
+  named(provider, apiClient.post(path(provider), keys, { timeoutMs: 60_000 }));
+export const updatePrintShop = (provider: ShopProvider, body: { enabled?: boolean; dailyLimitUsd?: number; perPersonWeekly?: number }) =>
+  named(provider, apiClient.patch(path(provider), body));
+export const disconnectPrintShop = (provider: ShopProvider) => named(provider, apiClient.delete(path(provider)));
+export const getPrintShopProducts = (provider: ShopProvider, from: string): Promise<{ products: PrintShopRow[]; next: string | number | null }> =>
+  apiClient.get(`${path(provider)}/products`, {
+    params: provider === "printful" ? { offset: from || "0" } : { cursor: from }, timeoutMs: 45_000,
+  });
+export const getPrintShopProduct = (provider: ShopProvider, id: string): Promise<PrintShopProduct> =>
+  apiClient.get(`${path(provider)}/products/${id}`, { timeoutMs: 60_000 });
