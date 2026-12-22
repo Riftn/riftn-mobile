@@ -8309,6 +8309,9 @@
     "noVoice": "Je apparaat heeft geen stem voor deze taal."
   },
   "stages": {
+    "leaveAsSpeakerTitle": "Het podium verlaten?",
+    "leaveAsSpeakerText": "Je geeft je sprekersplek op. Om weer te spreken steek je je hand op en wacht je op de host.",
+    "stayOnStage": "Blijven",
     "reconnecting": "Opnieuw verbinden met de stage…",
     "reconnected": "Je bent terug op de stage",
     "connectionLost": "Verbinding met de stage verbroken. Doe opnieuw mee zodra je weer online bent.",

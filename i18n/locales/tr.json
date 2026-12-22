@@ -9030,6 +9030,9 @@
     "filedOn": "{{date}} tarihinde açıldı"
   },
   "stages": {
+    "leaveAsSpeakerTitle": "Sahneden ayrılsın mı?",
+    "leaveAsSpeakerText": "Konuşmacı koltuğunu bırakırsın. Yeniden konuşmak için elini kaldırıp sunucuyu beklersin.",
+    "stayOnStage": "Kal",
     "reconnecting": "Sahneye yeniden bağlanılıyor…",
     "reconnected": "Sahneye geri döndün",
     "connectionLost": "Sahne bağlantısı koptu. Tekrar çevrimiçi olduğunda yeniden katıl.",

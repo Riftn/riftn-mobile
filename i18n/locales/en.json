@@ -8364,6 +8364,9 @@
     "filedOn": "Filed {{date}}"
   },
   "stages": {
+    "leaveAsSpeakerTitle": "Leave the stage?",
+    "leaveAsSpeakerText": "You give up your speaker seat. To speak again you raise your hand and wait for the host.",
+    "stayOnStage": "Stay",
     "reconnecting": "Reconnecting to the stage…",
     "reconnected": "You're back on the stage",
     "connectionLost": "Lost connection to the stage. Join again when you are back online.",
