@@ -10139,6 +10139,8 @@
     "minimumRequired": "Minimum de {{currency}} requis"
   },
   "subscriptions": {
+    "creatorPaidTokensNote": "Le créateur reçoit sa part tout de suite. Riftn garde une petite commission de plateforme.",
+    "priceChanged": "Le prix de cette offre vient de changer. Rouvrez-la pour voir le nouveau prix.",
     "tokenCheckoutNotReady": "Le paiement de l'abonnement en jetons n'est pas prêt — veuillez réessayer bientôt",
     "switchFailed": "Impossible de changer le réseau d'abonnement",
     "connectWallet": "Connectez votre portefeuille pour vous abonner",

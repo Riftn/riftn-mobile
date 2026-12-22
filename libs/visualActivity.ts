@@ -41,6 +41,9 @@ export function createVisualActivity() {
     isStoryViewerOpen: () => storyViewerOpen,
     // Native sheets move Android window focus without hiding their owning feed.
     isFeedSurfaceActive: () => foreground && !callBusy,
+    // A live room holds its own options, tip and share sheets. Opening one blurs
+    // the Android window, and closing the room for that took the sheet with it.
+    isLiveRoomAllowed: () => foreground && !callBusy && !publishers && !storyViewerOpen,
     isFeedPlaybackAllowed: () => foreground && focused && settled && !callBusy && !publishers && !storyViewerOpen,
     setStoryViewerOpen: (next: boolean) => {
       if (storyViewerOpen === next) return;
@@ -71,6 +74,12 @@ export const useFeedPlaybackAllowed = () => {
 export const useFeedSurfaceActive = () => {
   const surfaceActive = useContext(FeedPlaybackActiveContext);
   const appActive = useSyncExternalStore(visualActivity.subscribe, visualActivity.isFeedSurfaceActive, () => true);
+  return surfaceActive && appActive;
+};
+/** A live room stays up under its own sheets; everything else that stops a feed still closes it. */
+export const useLiveRoomAllowed = () => {
+  const surfaceActive = useContext(FeedPlaybackActiveContext);
+  const appActive = useSyncExternalStore(visualActivity.subscribe, visualActivity.isLiveRoomAllowed, () => true);
   return surfaceActive && appActive;
 };
 /**

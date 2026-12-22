@@ -291,6 +291,11 @@ export async function buyPlan(
   return unwrap<SubscriptionIntent>(res, "data", "subscription");
 }
 
+/** Pay for the checkout `buyPlan` opened from the token balance. A retry never charges twice. */
+export async function payPlanWithTokens(subId: string): Promise<void> {
+  await apiClient.post("/plan/buy/tokens", { subId }, { isAuthRequired: true });
+}
+
 /** Tell the API a plan is now listed on chain, so it can verify and publish it. */
 export async function confirmPlanPublished(planId: string, chainId: number): Promise<void> {
   await apiClient.post("/plan/webhook/create", { planId, chainId, isSuccess: true });

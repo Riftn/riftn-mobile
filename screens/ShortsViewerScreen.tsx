@@ -636,14 +636,18 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
   const { t: _copy } = _useCopy();
   const feedPlaybackAllowed = useFeedPlaybackAllowed();
   const surfaceActive = useFeedSurfaceActive();
-  // Keep playing under the options menu, and until focus has settled back
-  // after it closes, so dismissing it does not blip a pause either.
+  const [showTipModal, setShowTipModal] = useState(false);
+  const [showShareSheet, setShowShareSheet] = useState(false);
+  const [trayOpen, setTrayOpen] = useState(false);
+  const sheetOpen = optionsMenuOpen || showTipModal || showShareSheet || trayOpen;
+  // Keep playing under the short's own sheets, and until focus has settled back
+  // after one closes, so opening or dismissing it does not blip a pause either.
   const [menuHold, setMenuHold] = useState(false);
   useEffect(() => {
-    if (optionsMenuOpen) setMenuHold(true);
+    if (sheetOpen) setMenuHold(true);
     else if (feedPlaybackAllowed) setMenuHold(false);
-  }, [optionsMenuOpen, feedPlaybackAllowed]);
-  const playbackAllowed = feedPlaybackAllowed || ((optionsMenuOpen || menuHold) && surfaceActive);
+  }, [sheetOpen, feedPlaybackAllowed]);
+  const playbackAllowed = feedPlaybackAllowed || ((sheetOpen || menuHold) && surfaceActive);
   const pipPlayer = React.useSyncExternalStore(subscribePictureInPicture, getPictureInPicturePlayer, getPictureInPicturePlayer);
   const tokenId = item.tokenId ?? item.id;
   // Profile reel: a post that is not a video or a photo (text, comic, article,
@@ -952,6 +956,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
   const restartAutoHide = useRef<(() => void) | null>(null);
   const onTrayVisibility = useCallback((open: boolean) => {
     pickerOpen.current = open;
+    setTrayOpen(open);
     restartAutoHide.current?.();
   }, []);
   useEffect(() => {
@@ -1107,8 +1112,6 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
     onCommentsVisibilityChange(showComments);
     return () => onCommentsVisibilityChange(false);
   }, [isActive, showComments, onCommentsVisibilityChange]);
-  const [showTipModal, setShowTipModal] = useState(false);
-  const [showShareSheet, setShowShareSheet] = useState(false);
   const [showShareToDm, setShowShareToDm] = useState(false);
   const { isSignedIn: viewerSignedIn } = useAuthState();
   const [isPlaying, setIsPlaying] = useState(true);
@@ -4981,12 +4984,12 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   const renderItem = useCallback(
     ({ item, index }: { item: UnifiedFeedItem; index: number }) => {
       if (isLiveSlide(item)) {
-        const active = viewerPlaybackAllowed && index === activeIndex;
+        // The room decides for itself when to close, so its own sheets can open over it.
         if (home && !item.replay) {
           return <ScrollerRoom room={{ streamId: item.streamId, tokenId: item.tokenId, poster: item.thumbnail }}
-            active={active} height={containerHeight} onClose={leaveInlineRoom} />;
+            active={index === activeIndex} height={containerHeight} onClose={leaveInlineRoom} />;
         }
-        return <LiveShortSlide onFeedMenu={home?.openMenu} slide={item} isActive={active} height={containerHeight} />;
+        return <LiveShortSlide onFeedMenu={home?.openMenu} slide={item} isActive={viewerPlaybackAllowed && index === activeIndex} height={containerHeight} />;
       }
       const postId = item.tokenId ?? item.id;
       const inline = canOpenMature(item);

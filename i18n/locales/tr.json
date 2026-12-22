@@ -10993,6 +10993,8 @@
     "minimumRequired": "Minimum {{currency}} gerekli"
   },
   "subscriptions": {
+    "creatorPaidTokensNote": "İçerik üretici payını hemen alır. Riftn küçük bir platform ücreti alır.",
+    "priceChanged": "Bu planın fiyatı az önce değişti. Yeni fiyatı görmek için yeniden aç.",
     "tokenCheckoutNotReady": "Jeton aboneliği ödeme işlemi hazır değil — lütfen kısa süre sonra tekrar deneyin",
     "switchFailed": "Abonelik ağı değiştirilemedi",
     "connectWallet": "Abone olmak için cüzdanınızı bağlayın",

@@ -1,14 +1,23 @@
 /**
  * Gift subscriptions from a live: one of the creator's plans for a named
  * person, or for N people picked at random from the stream's chat. The app
- * side of web's GiftSubsDrawer, with the same three legs: the API fixes the
- * recipients and the price, the wallet sends the DHB, the API reads the
- * transfer off the chain and only then grants them.
+ * side of web's GiftSubsDrawer: the API fixes the recipients and the price,
+ * takes it from the token balance and grants them in one call. Where that is
+ * off, the wallet pays and the API reads the transfer before granting.
  */
 import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useNavigation } from "@react-navigation/native";
+import { useQueryClient } from "@tanstack/react-query";
 import { ethers } from "ethers";
+import { ScreenNames } from "../../navigation/ScreenNames";
+import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
+import { APP_TOKENS_QUERY_KEY } from "../../hooks/useAppTokens";
+import { tokenPayErrorKey, useTokenCheckout } from "../../hooks/useTokenCheckout";
+import { DHB_PRELISTING_USD, dhbForUsd } from "../../libs/subscription-pricing";
+import { TokenPayRows } from "../Subscription/TokenPayRows";
+import BuyTokensSheet from "../Wallet/BuyTokensSheet";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
 import { useCreatorPlans } from "../../hooks/useCreatorPlans";
@@ -22,12 +31,13 @@ import { planPrice, type SubscriptionPlan } from "../../services/subscription.se
 import {
   clearPendingGift,
   confirmSubscriptionGift,
+  payGiftWithTokens,
   quoteSubscriptionGift,
   reconcilePendingGifts,
   rememberPendingGift,
   type GiftResult,
 } from "../../services/live-hype.service";
-import { storefrontSheet } from "../common/StorefrontGate";
+import { tokenSheet } from "../common/StorefrontGate";
 
 const COUNTS = [1, 5, 10, 20, 50, 100] as const;
 type Stage = "idle" | "preparing" | "wallet" | "confirming" | "recording";
@@ -62,6 +72,18 @@ function GiftSubsSheet({ visible, onClose, creatorAddress, creatorName, streamId
 
   const unit = plan ? planPrice(plan) ?? 0 : 0;
   const n = mode === "random" ? count : 1;
+  const cost = dhbForUsd(unit * n, DHB_PRELISTING_USD) ?? 0;
+  const tokenPay = useTokenCheckout(cost, visible);
+  const queryClient = useQueryClient();
+  const navigation = useNavigation<any>();
+  const [buyOpen, setBuyOpen] = useState(false);
+  // Android opens the wallet's Buy tab, which takes any currency; the App
+  // Store build sells tokens through Apple only, then comes back to the gift.
+  const buyTokens = () => {
+    if (!DIGITAL_PURCHASES_ENABLED) return setBuyOpen(true);
+    onClose();
+    navigation.navigate(ScreenNames.Dpay, { initialTab: "buy" });
+  };
   const busy = stage !== "idle";
   const canSend = !!plan && !busy && (mode === "random" ? !!streamId : recipient.trim().length > 1);
 
@@ -74,11 +96,18 @@ function GiftSubsSheet({ visible, onClose, creatorAddress, creatorName, streamId
         planKey(plan),
         mode === "random" ? { count, streamId: streamId || "" } : { recipient: recipient.trim().replace(/^@/, "") },
       );
-      if (!quote.giftId || !quote.dhbToken || !quote.treasuryAddress || !quote.dhbAmountWei) {
+      if (!quote.giftId || (!tokenPay.on && (!quote.dhbToken || !quote.treasuryAddress || !quote.dhbAmountWei))) {
         throw new Error(t("liveHype.gift.notReady", { defaultValue: "Gifting is not available for this plan yet" }));
       }
       if (quote.mode === "random" && quote.count < quote.requested) {
         toastInfo(t("liveHype.gift.fewer", { count: quote.count }));
+      }
+      if (tokenPay.on) {
+        setStage("recording");
+        result = await payGiftWithTokens(quote.giftId);
+        toastSuccess(t("liveHype.gift.done", { count: result.granted || result.count || n }));
+        onClose();
+        return;
       }
       if (chainId !== quote.chainId) await switchChain(quote.chainId);
       if (!provider) throw new Error(t("subscriptions.connectWallet"));
@@ -103,9 +132,12 @@ function GiftSubsSheet({ visible, onClose, creatorAddress, creatorName, streamId
       toastSuccess(t("liveHype.gift.done", { count: result?.granted || result?.count || n }));
       onClose();
     } catch (e: any) {
-      toastError(null, e?.message && !e?.code ? e.message : parseTxError(e, "send"));
+      const refused = tokenPayErrorKey(e);
+      if (refused) toastError(null, t(refused));
+      else toastError(null, e?.message && !e?.code ? e.message : parseTxError(e, "send"));
     } finally {
       setStage("idle");
+      void queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
     }
   });
 
@@ -113,7 +145,8 @@ function GiftSubsSheet({ visible, onClose, creatorAddress, creatorName, streamId
     `rounded-xl border ${selected ? "border-theme-neutrals-100 bg-theme-neutrals-700" : "border-theme-neutrals-800 bg-theme-neutrals-800"}`;
 
   return (
-    <GlassModal scrollable visible={visible} onClose={() => { if (!busy) onClose(); }} presentation="bottom" maxHeight="85%" blurIntensity={30}>
+    <>
+    <GlassModal scrollable visible={visible && !buyOpen} onClose={() => { if (!busy) onClose(); }} presentation="bottom" maxHeight="85%" blurIntensity={30}>
       <View className="px-4 pt-2 pb-6" style={{ gap: 14 }}>
         <View className="flex-row items-center justify-center py-2" style={{ gap: 8 }}>
           <Icon name="Gift" size={18} color="#E4E4E7" />
@@ -196,18 +229,28 @@ function GiftSubsSheet({ visible, onClose, creatorAddress, creatorName, streamId
               </View>
             )}
 
+            {tokenPay.on ? <TokenPayRows cost={cost} balance={tokenPay.balance} /> : null}
+
             <TouchableOpacity
-              onPress={send}
-              disabled={!canSend}
+              onPress={tokenPay.short ? buyTokens : send}
+              disabled={tokenPay.short ? busy : !canSend}
               className="rounded-xl bg-theme-neutrals-100 py-3.5 flex-row items-center justify-center"
-              style={{ gap: 8, opacity: canSend || busy ? 1 : 0.5 }}
+              style={{ gap: 8, opacity: canSend || busy || tokenPay.short ? 1 : 0.5 }}
             >
-              {busy ? <ActivityIndicator color="#18181B" /> : <Icon name="Gift" size={16} color="#18181B" />}
+              {busy ? <ActivityIndicator color="#18181B" /> : <Icon name={tokenPay.short ? "ShoppingCart" : "Gift"} size={16} color="#18181B" />}
               <Text className="text-theme-neutrals-900 font-semibold text-[15px]">
-                {busy ? t(`liveHype.gift.stage.${stage}`) : t("liveHype.gift.send", { count: n, price: (unit * n).toFixed(2) })}
+                {busy ? t(`liveHype.gift.stage.${stage}`) : tokenPay.short ? t("badgeShowcase.buyTokens") : t("liveHype.gift.send", { count: n, price: (unit * n).toFixed(2) })}
               </Text>
             </TouchableOpacity>
-            <Text className="text-theme-neutrals-500 text-[11px]">{t("liveHype.gift.payHint")}</Text>
+            {!tokenPay.on ? (
+              <Text className="text-theme-neutrals-500 text-[11px]">{t("liveHype.gift.payHint")}</Text>
+            ) : tokenPay.short ? (
+              <Text className="text-theme-neutrals-400 text-xs">{t("appTokens.errorInsufficient")}</Text>
+            ) : DIGITAL_PURCHASES_ENABLED ? (
+              <TouchableOpacity onPress={buyTokens} disabled={busy} accessibilityRole="button" className="items-center justify-center" style={{ minHeight: 44 }}>
+                <Text style={styles.otherPay}>{t("agents.fee.otherCurrencies")}</Text>
+              </TouchableOpacity>
+            ) : null}
           </>
         )}
 
@@ -216,13 +259,16 @@ function GiftSubsSheet({ visible, onClose, creatorAddress, creatorName, streamId
         </TouchableOpacity>
       </View>
     </GlassModal>
+    {buyOpen ? <BuyTokensSheet open onClose={() => setBuyOpen(false)} /> : null}
+    </>
   );
 }
 
 // Selection is drawn on a child: a Touchable's own fill is repainted as the
 // theme's control material, which made the picked plan look like the rest.
 const styles = StyleSheet.create({
+  otherPay: { color: "#D4D4D8", fontSize: 14, fontWeight: "600" },
   ring: { ...StyleSheet.absoluteFillObject, borderRadius: 12, borderWidth: 2, borderColor: "#F4F4F5" },
 });
 
-export default storefrontSheet(GiftSubsSheet, (p: Props) => ({ visible: p.visible, onClose: p.onClose, path: "/app/stages" }));
+export default tokenSheet(GiftSubsSheet, (p: Props) => ({ visible: p.visible, onClose: p.onClose, path: "/app/stages" }));
