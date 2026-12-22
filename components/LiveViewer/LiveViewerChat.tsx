@@ -3,7 +3,7 @@ import { formatCount } from '../../libs/format-count';
 import { outsideImage } from "../../libs/outside-image";
 import { translateCopy as _translateCopy } from "../../i18n/copy";
 import { DhbCoin } from "../common/DhbCoin";
-import React, { memo, useCallback, useEffect, useMemo, useRef } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MaskedView from "@react-native-masked-view/masked-view";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from "react-native-reanimated";
@@ -475,6 +475,10 @@ const FlightLand = memo(function FlightLand({ flight, children }: { flight: Flig
 
 const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onReply, holding = false, myAddress, onShowReactors, highlightId = null, fillPanel, fade = true, overlayHeight = 220 }) => {
   const listRef = useRef<FlatList<ChatActivity> | null>(null);
+  // A short chat is only as tall as its lines: the empty space above them
+  // belongs to the picture, so a swipe there moves to the next live.
+  const [linesHeight, setLinesHeight] = useState<number | null>(null);
+  const short = linesHeight != null && linesHeight < overlayHeight;
   const { showUserProfile } = useUserProfileSheet();
 
   const handleUserPress = useCallback(
@@ -596,18 +600,19 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
         // hands every chat drag to the room list instead.
         nestedScrollEnabled
         onScrollToIndexFailed={() => {}}
+        onContentSizeChange={fillPanel ? undefined : (_width, lines) => setLinesHeight(Math.min(1000, Math.ceil(lines)))}
         keyboardShouldPersistTaps="handled"
         scrollEnabled={!holding}
         showsVerticalScrollIndicator={false}
       />
   );
   return (
-    <ReactionArrivalScope style={fillPanel ? { flex: 1, minHeight: 0 } : { height: overlayHeight, flexShrink: 1, minHeight: 0 }} pointerEvents="box-none">
+    <ReactionArrivalScope style={fillPanel ? { flex: 1, minHeight: 0 } : { height: short ? linesHeight : overlayHeight, flexShrink: 1, minHeight: 0 }} pointerEvents="box-none">
       {fillPanel ? list : (
         <MaskedView
           pointerEvents="box-none"
           style={{ flex: 1 }}
-          maskElement={<LinearGradient style={{ flex: 1 }} colors={fade ? ["transparent", "#000", "#000"] : ["#000", "#000", "#000"]} locations={[0, 0.4, 1]} />}
+          maskElement={<LinearGradient style={{ flex: 1 }} colors={fade && !short ? ["transparent", "#000", "#000"] : ["#000", "#000", "#000"]} locations={[0, 0.4, 1]} />}
         >
           {list}
         </MaskedView>

@@ -34,7 +34,7 @@ export function isVerticalFeedLive(row: any): boolean {
   return !!row && isStreamLive(row) && isOpenStream(row) && !!hlsUrlFor(row);
 }
 
-function isOpenStream(row: any): boolean {
+export function isOpenStream(row: any): boolean {
   const info = row.streamInfo || {};
   if (row.isPayPerView || info.isPayPerView || row.isLocked || info.isLockContent) return false;
   if (Array.isArray(row.plans) && row.plans.length) return false;

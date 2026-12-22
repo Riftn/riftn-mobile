@@ -5086,6 +5086,10 @@
     "loadFailed": "تعذّر تحميل بيانات السوق"
   },
   "ads": {
+    "thisWeek": "هذا الأسبوع",
+    "soFar": "حتى الآن",
+    "heroViews": "حصلت إعلاناتك على {{views}} مشاهدة",
+    "yourAds": "إعلاناتك",
     "abTest": "اختبار A/B",
     "aboutViews": "حوالي {{from}} إلى {{to}} مشاهدة",
     "adWords": "النص على الإعلان",
@@ -5752,7 +5756,16 @@
     "passkeyFailed": "فشل تسجيل الدخول بالبصمة. يرجى المحاولة مرة أخرى.",
     "passkeyBackupHint": "حسابك موجود في مفتاح المرور الخاص بهذا الجهاز. على معظم الهواتف، تتم مزامنته مع حسابك على Google أو Apple، ويمكنك إضافة نسخة احتياطية لكلمة المرور في الإعدادات."
   },
+  "show": {
+    "seeAll": "عرض الكل"
+  },
   "careers": {
+    "workAtRiftn": "اعمل في Riftn",
+    "interviewsOnVideo": "تتم المقابلات عبر فيديو Riftn.",
+    "seeRoles": "عرض الوظائف",
+    "companiesHiring": "شركات توظّف الآن",
+    "hiringLine": "توظّف؟ احصل على صفحة وظائف خاصة بك مجانًا.",
+    "view": "عرض",
     "jobTitle": "المسمى الوظيفي",
     "jobTitleExample": "محرر فيديو",
     "workplace": "مكان العمل",
@@ -7600,6 +7613,10 @@
     "priceRange": "بين {{min}} و {{max}} رموز."
   },
   "stores": {
+    "buyNow": "اشترِ الآن",
+    "myStores": "متاجري",
+    "justDropped": "وصل حديثًا",
+    "moreToSee": "المزيد لتراه",
     "newFrom": "جديد من {{store}}",
     "sortBy": "ترتيب حسب",
     "optionsCheckoutSoon": "سيتاح الشراء مع الخيارات قريبًا. يُرجى المحاولة مرة أخرى بعد قليل.",
@@ -20340,6 +20357,8 @@
     "title": "مقطع",
     "titleLabel": "عنوان المقطع",
     "titlePlaceholder": "أعطِ مقطعك عنوانًا",
+    "trimEnd": "نهاية المقطع",
+    "trimStart": "بداية المقطع",
     "viewShort": "عرض الـShort"
   },
   "liveHype": {

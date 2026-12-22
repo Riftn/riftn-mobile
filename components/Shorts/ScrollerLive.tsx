@@ -93,7 +93,11 @@ export default function ScrollerLive({ active, onClose }: { active: boolean; onC
   const query = useQuery({ ...liveStreamsQuery, enabled: active, refetchOnMount: "always", refetchInterval: active ? 60_000 : false });
   const blockedVersion = useBlockedAuthorsVersion();
   const publicPost = useHomePostFilter();
-  const rooms = useMemo(() => swipeRooms(liveStreamRows(query.data).filter(publicPost), isAuthorBlocked), [query.data, blockedVersion, publicPost]);
+  // On air first, then the latest replays. With nobody on air the empty screen lists the replays itself.
+  const rooms = useMemo(() => {
+    const all = swipeRooms(liveStreamRows(query.data).filter(publicPost), isAuthorBlocked);
+    return all[0]?.isLive ? all : [];
+  }, [query.data, blockedVersion, publicPost]);
   const replays = useMemo(() => rooms.length ? [] : recentReplays(liveStreamRows(query.data).filter(publicPost), isAuthorBlocked),
     [rooms.length, query.data, blockedVersion, publicPost]);
   const openReplay = (r: Replay) => navigation.navigate(ScreenNames.LiveViewer, {

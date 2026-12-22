@@ -1,12 +1,14 @@
-import { isVerticalFeedLive, toLiveSlide } from "./live-shorts";
-import { sortLiveThenReplays } from "./live-status";
+import { extractReplayUrl } from "./live-replay";
+import { isOpenStream, isVerticalFeedLive, toLiveSlide } from "./live-shorts";
+import { isStreamLive, sortLiveThenReplays } from "./live-status";
 import type { LiveStreamEntity } from "../services/live.service";
 
-/** Public room destinations in the same order as the Live list. The next
- * player loads its own playback URL, access decision and chat membership. */
+/** Public room destinations in the same order as the Live list: on air first,
+ * then the latest replays, so there is always something below. The next player
+ * loads its own playback URL, access decision and chat membership. */
 export function swipeRooms(rows: LiveStreamEntity[], blocked: (address?: string) => boolean) {
   const seen = new Set<string>();
-  const rooms: { streamId: string; tokenId?: number; isLive: true; poster?: string }[] = [];
+  const rooms: { streamId: string; tokenId?: number; isLive: boolean; poster?: string }[] = [];
   for (const row of sortLiveThenReplays(rows.filter(Boolean))) {
     const id = row?._id ?? row?.streamId;
     if (typeof id !== "string" || !/^[a-f0-9]{24}$/i.test(id) || seen.has(id)) continue;
@@ -21,7 +23,9 @@ export function swipeRooms(rows: LiveStreamEntity[], blocked: (address?: string)
       }
     }
     if (info != null && (typeof info !== "object" || Array.isArray(info))) continue;
-    if (!isVerticalFeedLive({ ...row, streamInfo: info }) ||
+    const live = isStreamLive(row);
+    const open = { ...row, streamInfo: info };
+    if (!(live ? isVerticalFeedLive(open) : isOpenStream(open) && extractReplayUrl(row)) ||
         row.isPPV || row.isLockContent || row.plansDetails?.length ||
         row.isPrivate || row.isUnlisted || (row.visibility && row.visibility !== "public") ||
         info?.isPPV || info?.isLocked || info?.plans?.length || info?.plansDetails?.length ||
@@ -34,9 +38,18 @@ export function swipeRooms(rows: LiveStreamEntity[], blocked: (address?: string)
     } catch {
       poster = undefined;
     }
-    rooms.push({ streamId: id, tokenId: row.tokenId, isLive: true, ...(poster ? { poster } : {}) });
+    rooms.push({ streamId: id, tokenId: row.tokenId, isLive: live, ...(poster ? { poster } : {}) });
   }
   return rooms;
+}
+
+/**
+ * Where a swipe lands: the row's index, or null at either end. A room that is
+ * not on the list itself (locked, unlisted) sits above the first one.
+ */
+export function liveSwipeNeighbour(count: number, index: number, direction: 1 | -1): number | null {
+  const next = index + direction;
+  return next >= 0 && next < count ? next : null;
 }
 
 export function liveSwipeDirection(dx: number, dy: number): 1 | -1 | null {

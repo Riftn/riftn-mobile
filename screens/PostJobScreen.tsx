@@ -116,7 +116,7 @@ export default function PostJobScreen() {
 
   return (
     <View className="bg-theme-background" style={careersStyles.root}>
-      <ScreenHeader title={t("careers.postJob")} subtitle={theCompany?.name} icon="careers" />
+      <ScreenHeader appearance="plain" title={t("careers.postJob")} subtitle={theCompany?.name} icon="careers" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
         <ScrollView ref={scroll} contentContainerStyle={[careersStyles.content, { paddingBottom: insets.bottom + 32 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           {!isSignedIn && (

@@ -6,11 +6,11 @@ import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../hooks/useSearchFi
 /**
  * StoresScreen
  * ============
- * Native port of the web StoresPage (/app/stores): Browse and My Store, same as
- * web's two tabs. Same Supabase marketplace tables — see hooks/useStores.ts.
+ * Native port of the web StoresPage (/app/stores): the shop front, with My
+ * Store behind the bag button. Same Supabase marketplace tables — see
+ * hooks/useStores.ts.
  */
-import { appLocale } from "../libs/date.util";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -25,19 +25,20 @@ import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubR
 import { DeHubLoader } from "../components/DeHubLoader";
 import { Image } from "expo-image";
 import { storageImageSource } from "../libs/cdnImage";
+import { listingPhoto, shopRows } from "../libs/store-front";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
-import { podProviderLabel } from "../libs/pod-providers";
-import { fromPrice, readVariants } from "../libs/store-variants";
 import ScreenHeader from "../components/ScreenHeader";
-import { useAppTheme } from "../context/ThemeContext";
+import { ChipRow, MarketChip } from "../components/NftMarket/MarketChips";
+import { ListingTile, listingPrice } from "../components/Stores/ListingTile";
+import { SHOW_TILE, ShowHeading, ShowShelf } from "../components/page/Showroom";
 import StoreFront from "../components/Stores/StoreFront";
 import MyStoreTab, { type StoreIntent } from "../components/Stores/MyStoreTab";
 import { theme } from "../theme";
 import { useAuthState } from "../context/AuthContext";
-import { KitButton, PageEmpty, PageTabs, ThemeIcon, useKitColors } from "../components/page/PageKit";
+import { KitButton, PageEmpty, useKitColors } from "../components/page/PageKit";
 import { ScreenNames } from "../navigation/ScreenNames";
 import {
   useMyStores,
@@ -53,82 +54,10 @@ const categories = STORE_CATEGORIES.filter(({ value }) =>
 const GRID_GAP = 12;
 const H_PADDING = 16;
 
-function money(n: number): string {
-  const v = Number(n) || 0;
-  return `$${v.toLocaleString(appLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
-
-function listingPrice(listing: StoreListing, fromLabel: string): string {
-  const lowest = fromPrice(Number(listing.price), readVariants(listing.variants));
-  return lowest != null ? `${fromLabel} ${money(lowest)}` : money(listing.price);
-}
-
-function firstImage(l: StoreListing): string | null {
-  const imgs = l.images;
-  if (Array.isArray(imgs) && imgs.length > 0) return imgs[0];
-  return null;
-}
-
-const ListingCard: React.FC<{ listing: StoreListing; width: number; onPress: () => void }> = ({
-  listing,
-  width,
-  onPress,
-}) => {
-  const { t } = useTranslation();
-  const img = firstImage(listing);
-  const [failedImage, setFailedImage] = useState<string | null>(null);
-  const soldOut = listing.stock_quantity === 0;
-
-  return (
-    <Pressable style={{ width }} onPress={onPress}>
-      <View style={[styles.thumbWrap, { height: width }]}>
-        {img && img !== failedImage ? (
-          <Image source={storageImageSource(img, width)} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} onError={() => setFailedImage(img)} />
-        ) : (
-          <View style={styles.thumbFallback}>
-            <ThemeIcon icon="stores" size={48} />
-          </View>
-        )}
-        {listing.is_digital && (
-          <View className="dark-surface" style={styles.digitalPill}>
-            <Text style={styles.digitalText}>{t("stores.digital")}</Text>
-          </View>
-        )}
-        {!!listing.external_url && (
-          <View className="dark-surface" style={styles.podPill}>
-            <Text style={styles.podText} numberOfLines={1}>
-              {podProviderLabel(listing.pod_provider) ?? t("stores.podBadge")}
-            </Text>
-          </View>
-        )}
-        {soldOut && (
-          <View className="dark-surface" style={styles.soldOverlay}>
-            <Text style={styles.soldText}>{t("stores.soldOut")}</Text>
-          </View>
-        )}
-      </View>
-
-      <View style={styles.cardWords}>
-        <Text style={styles.cardTitle} numberOfLines={1}>
-          {listing.title}
-        </Text>
-        <Text style={styles.cardPrice}>
-          {listingPrice(listing, t("stores.fromPrice", "From"))}
-        </Text>
-        {!!listing.stores?.name && (
-          <Text style={styles.cardStore} numberOfLines={1}>
-            {listing.stores.name}
-          </Text>
-        )}
-      </View>
-    </Pressable>
-  );
-};
-
 /** App Store catalog. Details stay in the catalog, outside the payment routes. */
 function ProductPreview({ item, close }: { item: StoreListing; close: () => void }) {
   const { t } = useTranslation();
-  const image = firstImage(item);
+  const image = listingPhoto(item);
   const { height } = useWindowDimensions();
   return (
     <GlassModal visible onClose={close} presentation="bottom">
@@ -154,7 +83,6 @@ function ProductPreview({ item, close }: { item: StoreListing; close: () => void
 }
 
 export default function StoresScreen() {
-  const scroller = useAppTheme().theme === "scroller";
   const { t } = useTranslation();
   const searchMaterial = useSearchFieldMaterial();
   const insets = useSafeAreaInsets();
@@ -163,8 +91,7 @@ export default function StoresScreen() {
   const { isSignedIn, needsUsername } = useAuthState();
   const isAuthed = isSignedIn && !needsUsername;
 
-  // Web's StoresPage has exactly these two tabs; orders/purchases live inside
-  // My Store as sub-tabs, same as web's MyStoreTab.
+  // Orders and purchases live inside My Store as sub-tabs, as on web.
   const [tab, setTab] = useState<"browse" | "my-store">("browse");
   const [preview, setPreview] = useState<StoreListing | null>(null);
   // The + opens one sheet for both jobs; My Store does the work.
@@ -187,6 +114,7 @@ export default function StoresScreen() {
   const [category, setCategory] = useState<string>("all");
   const [sort, setSort] = useState<string>("newest");
   const [sortOpen, setSortOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
   const kit = useKitColors();
   // Not debounced — web's BrowseTab passes `search` straight to the query and
   // relies on keepPreviousData to avoid a skeleton flash. Same here.
@@ -221,21 +149,65 @@ export default function StoresScreen() {
     (storeId: string) => navigation.navigate(ScreenNames.StoreDetail, { storeId }),
     [navigation],
   );
-  // The shop front is the plain page: a search or a filter goes straight to its results.
-  const showFront = category === "all" && sort === "newest" && !search;
+  const selling = !browseOnly && tab === "my-store";
+  // The large picture and the rows belong to the shop front, not to a search.
+  const rows = useMemo(() => shopRows(listings), [listings]);
+  const plain = category === "all" && sort === "newest" && !search.trim();
+  const front = plain && listings.length > 0;
+  const shelves = front && rows.shops.length > 0;
+  const tile = (listing: StoreListing) => (
+    <ListingTile key={listing.id} showStore listing={listing} width={SHOW_TILE} onPress={() => openListing(listing)} />
+  );
+  const toggleSearch = () => {
+    if (searching && search) setSearch.complete(search, "");
+    setSearching(!searching);
+  };
   const listHeader = (
-    <>
-      {showFront && (
-        <StoreFront listings={listings} width={screenW} onOpen={openListing} onOpenStore={browseOnly ? undefined : openStore} />
-      )}
-      <View style={styles.filterRow}>
-        <View style={{ flex: 1 }}>
-          <PageTabs
-            value={category}
-            onChange={setCategory}
-            tabs={categories.map((c) => ({ id: c.value as string, label: t(`stores.categories.${c.value}`) }))}
-            style={styles.tabs}
+    <View style={styles.header}>
+      {searching ? (
+        <View style={[styles.searchWrap, searchMaterial.surface, kit.scroller && { borderRadius: 8 }]}>
+          <Icon name="Search" size={15} color="#808089" />
+          <TextInput
+            autoFocus
+            value={search}
+            onChangeText={setSearch}
+            placeholder={t("stores.searchPlaceholder")}
+            placeholderTextColor="#8B8D90"
+            style={[styles.searchInput, SEARCH_INPUT_CLEAR]}
+            onFocus={searchMaterial.onFocus}
+            onBlur={searchMaterial.onBlur}
+            returnKeyType="search"
           />
+          {search.length > 0 && (
+            <Pressable
+              onPress={() => setSearch.complete(search, "")}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={t("sidebar.clearSearch")}
+            >
+              <Icon name="X" size={15} color="#808089" />
+            </Pressable>
+          )}
+        </View>
+      ) : null}
+      {plain && !isLoading && !isError ? (
+        <View style={styles.bleed}>
+          <StoreFront
+            listings={listings}
+            width={screenW}
+            onOpen={openListing}
+            buttonLabel={browseOnly ? t("careers.view") : t("stores.buyNow")}
+            onOpenStore={browseOnly ? undefined : () => (isAuthed ? startCreate("store") : navigation.navigate(ScreenNames.SignIn))}
+          />
+        </View>
+      ) : null}
+      <View style={styles.filters}>
+        <View style={{ flex: 1 }}>
+          <ChipRow inset={0}>
+            {categories.map(({ value }) => (
+              <MarketChip key={value} label={t(`stores.categories.${value}`)} on={category === value} onPress={() => setCategory(value)} />
+            ))}
+          </ChipRow>
         </View>
         <Pressable onPress={() => setSortOpen(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("stores.sortBy", "Sort by")}>
           <View style={[styles.sortBtn, { backgroundColor: kit.chipBg, borderColor: kit.hairline }]}>
@@ -244,108 +216,93 @@ export default function StoresScreen() {
           </View>
         </Pressable>
       </View>
-    </>
+      {shelves ? (
+        <>
+          <View style={styles.bleed}><ShowShelf title={t("stores.justDropped")}>{rows.fresh.map(tile)}</ShowShelf></View>
+          {rows.shops.map((shop) => (
+            <View key={shop.id} style={styles.bleed}>
+              <ShowShelf title={shop.name} onAll={browseOnly ? undefined : () => openStore(shop.id)}>{shop.listings.map(tile)}</ShowShelf>
+            </View>
+          ))}
+          {rows.rest.length > 0 ? <ShowHeading>{t("stores.moreToSee")}</ShowHeading> : null}
+        </>
+      ) : null}
+    </View>
   );
 
   return (
     <View style={styles.root}>
       <ScreenHeader
-        title={t("screens.stores")}
-        subtitle={browseOnly ? t("stores.physicalCatalog", "Browse physical products") : t("stores.subtitle")}
+        appearance="plain"
+        title={selling ? (myStores.length > 1 ? t("stores.myStores") : t("stores.myStore")) : t("screens.stores")}
         icon="stores"
-        rightContent={browseOnly ? undefined : (
-          <Pressable
-            onPress={onPlus}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={t("stores.plusLabel", "Open a store or add a product")}
-          >
-            <View style={styles.islandBtn}>
-              <Icon name="Plus" size={18} color={theme.colors.accent} />
-            </View>
-          </Pressable>
-        )}
-        tabs={browseOnly ? undefined : (
-          <PageTabs
-            value={tab}
-            onChange={setTab}
-            tabs={[
-              { id: "browse", label: t("stores.browse"), icon: "stores" },
-              { id: "my-store", label: t("stores.myStore"), icon: "profile" },
-            ]}
-          />
-        )}
-      />
-
-      {browseOnly || tab === "browse" ? (
-        <>
-          <View style={[styles.searchWrap, searchMaterial.surface, scroller && styles.scrollerSearch]}>
-            <Icon name="Search" size={15} color="#808089" />
-            <TextInput
-              value={search}
-              onChangeText={setSearch}
-              placeholder={t("stores.searchPlaceholder")}
-              placeholderTextColor="#8B8D90"
-              style={[styles.searchInput, SEARCH_INPUT_CLEAR]}
-              onFocus={searchMaterial.onFocus}
-              onBlur={searchMaterial.onBlur}
-              returnKeyType="search"
-            />
-            {search.length > 0 && (
-              <Pressable
-                onPress={() => setSearch.complete(search, "")}
-                hitSlop={8}
-                accessibilityRole="button"
-                accessibilityLabel={t("sidebar.clearSearch")}
-              >
-                <Icon name="X" size={15} color="#808089" />
+        onBackPress={selling ? () => setTab("browse") : undefined}
+        rightContent={
+          <View style={styles.actions}>
+            {selling ? null : (
+              <Pressable onPress={toggleSearch} hitSlop={4} accessibilityRole="button" accessibilityLabel={t("common.search")} accessibilityState={{ expanded: searching }}>
+                <Icon name={searching ? "X" : "Search"} size={21} color="#FFFFFF" />
+              </Pressable>
+            )}
+            {selling || browseOnly ? null : (
+              <Pressable onPress={() => setTab("my-store")} hitSlop={4} accessibilityRole="button" accessibilityLabel={t("stores.myStore")}>
+                <Icon name="ShoppingBag" size={21} color="#FFFFFF" />
+              </Pressable>
+            )}
+            {browseOnly ? null : (
+              <Pressable onPress={onPlus} hitSlop={4} accessibilityRole="button" accessibilityLabel={t("stores.plusLabel", "Open a store or add a product")}>
+                <Icon name="Plus" size={22} color="#FFFFFF" />
               </Pressable>
             )}
           </View>
+        }
+      />
 
-          {isLoading ? (
-            <View style={styles.center}>
-              <DeHubLoader size={56} />
-            </View>
-          ) : isError ? (
-            <PageEmpty
-              icon="stores"
-              title={t("stores.loadFailed")}
-              action={<KitButton label={t("common.retry")} onPress={() => refetch()} />}
-            />
-          ) : (
-            <FlatList
-              data={listings}
-              ListHeaderComponent={listHeader}
-              ListFooterComponent={hasNextPage ? <KitButton label={t("explorePage.loadMore")} disabled={isFetching} onPress={() => fetchNextPage()} /> : null}
-              keyExtractor={(l) => l.id}
-              numColumns={2}
-              columnWrapperStyle={{ gap: GRID_GAP }}
-              renderItem={({ item }) => (
-                <ListingCard listing={item} width={cardWidth} onPress={() => openListing(item)} />
-              )}
-              contentContainerStyle={{
-                paddingHorizontal: H_PADDING,
-                paddingBottom: insets.bottom + 24,
-                gap: 18,
-              }}
-              showsVerticalScrollIndicator={false}
-              refreshControl={
-                <DeHubRefreshControl
-                  refreshing={isRefetching}
-                  onRefresh={refetch}
-                  tintColor={theme.colors.accent}
-                />
-              }
-              ListEmptyComponent={
-                <PageEmpty
-                  icon="stores"
-                  title={search ? t("stores.noSearchResults") : t("stores.noListings")}
-                />
-              }
-            />
+      {!selling ? (
+        <FlatList
+          data={shelves ? rows.rest : listings}
+          ListHeaderComponent={listHeader}
+          ListFooterComponent={hasNextPage ? <KitButton label={t("explorePage.loadMore")} disabled={isFetching} onPress={() => fetchNextPage()} /> : null}
+          keyExtractor={(l) => l.id}
+          numColumns={2}
+          columnWrapperStyle={{ gap: GRID_GAP }}
+          keyboardShouldPersistTaps="handled"
+          renderItem={({ item }) => (
+            <ListingTile showStore listing={item} width={cardWidth} onPress={() => openListing(item)} />
           )}
-        </>
+          contentContainerStyle={{
+            paddingHorizontal: H_PADDING,
+            paddingBottom: insets.bottom + 24,
+            gap: 16,
+          }}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <DeHubRefreshControl
+              refreshing={isRefetching}
+              onRefresh={refetch}
+              tintColor={theme.colors.accent}
+            />
+          }
+          ListEmptyComponent={
+            shelves ? null : isLoading ? (
+              <View style={styles.center}>
+                <DeHubLoader size={56} />
+              </View>
+            ) : isError ? (
+              <PageEmpty
+                icon="stores"
+                title={t("stores.loadFailed")}
+                action={<KitButton label={t("common.retry")} onPress={() => refetch()} />}
+              />
+            ) : plain && !browseOnly ? null : (
+              // The large picture already says it when there is nothing at all.
+              <PageEmpty
+                icon="stores"
+                title={search ? t("stores.noSearchResults") : t("stores.noListings")}
+              />
+            )
+          }
+        />
       ) : (
         <MyStoreTab
           isAuthed={isAuthed}
@@ -402,106 +359,25 @@ export default function StoresScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
 
-  tabsWrap: { marginBottom: 8, flexGrow: 0 },
-  islandBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.07)",
-  },
+  actions: { flexDirection: "row", alignItems: "center" },
   sheetTitle: { color: "#fff", fontSize: 17, fontWeight: "700", paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 },
   createRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 14 },
   createTitle: { color: "#fff", fontSize: 15, fontWeight: "600" },
   createHint: { color: "rgba(255,255,255,0.55)", fontSize: 12, marginTop: 2 },
 
+  header: { gap: 20 },
+  bleed: { marginHorizontal: -H_PADDING },
+  filters: { flexDirection: "row", alignItems: "center", gap: 8 },
   searchWrap: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    marginHorizontal: H_PADDING,
     paddingHorizontal: 12,
     paddingVertical: 9,
     borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
   },
-  scrollerSearch: { marginTop: 12, marginHorizontal: 12, borderRadius: 8 },
   searchInput: { flex: 1, color: "#FFFFFF", fontSize: 14, padding: 0 },
-
-  filterRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingTop: 12 },
-  tabs: { paddingHorizontal: 0, paddingTop: 0, paddingBottom: 0 },
   sortBtn: { width: 36, height: 36, borderRadius: 10, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   sortDot: { position: "absolute", top: 6, right: 6, width: 6, height: 6, borderRadius: 3, backgroundColor: "#FFFFFF" },
-
-  thumbWrap: { width: "100%", borderRadius: 12, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.07)" },
-  thumbFallback: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
-  digitalPill: {
-    position: "absolute",
-    top: 7,
-    left: 7,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 8,
-    backgroundColor: "rgba(0,0,0,0.65)",
-  },
-  digitalText: { color: "#E4E4E7", fontSize: 12, fontWeight: "700" },
-  podPill: {
-    position: "absolute",
-    top: 7,
-    right: 7,
-    maxWidth: "70%",
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 8,
-    backgroundColor: "rgba(0,0,0,0.65)",
-  },
-  podText: { color: "#E4E4E7", fontSize: 12, fontWeight: "700" },
-  soldOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(0,0,0,0.6)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  soldText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
-
-  cardWords: { gap: 2, paddingHorizontal: 2, paddingTop: 8 },
-  cardTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", lineHeight: 19 },
-  cardPrice: { color: "#FFFFFF", fontSize: 13, fontWeight: "600", lineHeight: 18 },
-  cardStore: { color: "#A1A1AA", fontSize: 12, lineHeight: 17 },
-
-  orderRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 11,
-    padding: 10,
-    borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.04)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-  },
-  orderThumb: {
-    width: 46,
-    height: 46,
-    borderRadius: 10,
-    overflow: "hidden",
-    backgroundColor: "#0A0A0A",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  orderTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
-  orderMeta: { color: "#A1A1AA", fontSize: 12, marginTop: 3, textTransform: "capitalize" },
-
-  center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 64 },
-  emptyText: { color: "#A1A1AA", fontSize: 13, marginTop: 12, textAlign: "center" },
-  retryBtn: {
-    marginTop: 14,
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-    borderRadius: 12,
-    backgroundColor: "#27272A",
-  },
-  retryText: { color: "#FAFAFA", fontSize: 13, fontWeight: "600" },
+  center: { alignItems: "center", justifyContent: "center", paddingVertical: 64 },
 });

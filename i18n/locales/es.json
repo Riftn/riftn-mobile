@@ -5070,6 +5070,10 @@
     "loadFailed": "No se pudieron cargar los datos de mercado"
   },
   "ads": {
+    "thisWeek": "Esta semana",
+    "soFar": "Hasta ahora",
+    "heroViews": "Tus anuncios lograron {{views}} vistas",
+    "yourAds": "Tus anuncios",
     "abTest": "Prueba A/B",
     "aboutViews": "Entre {{from}} y {{to}} visualizaciones",
     "adWords": "Texto del anuncio",
@@ -5732,7 +5736,16 @@
     "passkeyFailed": "Fallo al iniciar sesión con huella dactilar. Inténtalo de nuevo.",
     "passkeyBackupHint": "Tu cuenta reside en la clave de acceso de este dispositivo. En la mayoría de los teléfonos se sincroniza con tu cuenta de Google o Apple, y puedes añadir una copia de seguridad de contraseña en Configuración."
   },
+  "show": {
+    "seeAll": "Ver todo"
+  },
   "careers": {
+    "workAtRiftn": "Trabaja en Riftn",
+    "interviewsOnVideo": "Las entrevistas son por video de Riftn.",
+    "seeRoles": "Ver puestos",
+    "companiesHiring": "Empresas que contratan",
+    "hiringLine": "¿Contratas? Ten tu propia página de empleo, gratis.",
+    "view": "Ver",
     "jobTitle": "Puesto",
     "jobTitleExample": "Editor de vídeo",
     "workplace": "Dónde",
@@ -7576,6 +7589,10 @@
     "priceRange": "Entre {{min}} y {{max}} tokens."
   },
   "stores": {
+    "buyNow": "Comprar ahora",
+    "myStores": "Mis tiendas",
+    "justDropped": "Recién llegado",
+    "moreToSee": "Más para ver",
     "newFrom": "Nuevo de {{store}}",
     "sortBy": "Ordenar por",
     "optionsCheckoutSoon": "La compra con opciones estará disponible en breve. Vuelve a intentarlo dentro de un rato.",
@@ -20310,6 +20327,8 @@
     "title": "Clip",
     "titleLabel": "Título del clip",
     "titlePlaceholder": "Ponle un título a tu clip",
+    "trimEnd": "Final del clip",
+    "trimStart": "Inicio del clip",
     "viewShort": "Ver Short"
   },
   "liveHype": {

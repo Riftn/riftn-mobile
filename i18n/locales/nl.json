@@ -5257,6 +5257,10 @@
     "loadFailed": "Kon marktgegevens niet laden"
   },
   "ads": {
+    "thisWeek": "Deze week",
+    "soFar": "Tot nu toe",
+    "heroViews": "Je advertenties kregen {{views}} weergaven",
+    "yourAds": "Je advertenties",
     "abTest": "A/B-test",
     "aboutViews": "Ongeveer {{from}} tot {{to}} weergaven",
     "adWords": "Tekst op de advertentie",
@@ -5919,7 +5923,16 @@
     "passkeyFailed": "Inloggen met vingerafdruk mislukt. Probeer het opnieuw.",
     "passkeyBackupHint": "Je account staat in de passkey van dit apparaat. Op de meeste telefoons synchroniseert deze met je Google- of Apple-account, en je kunt een back-upwachtwoord toevoegen in Instellingen."
   },
+  "show": {
+    "seeAll": "Alles bekijken"
+  },
   "careers": {
+    "workAtRiftn": "Werken bij Riftn",
+    "interviewsOnVideo": "Gesprekken gaan via Riftn-video.",
+    "seeRoles": "Bekijk functies",
+    "companiesHiring": "Bedrijven met vacatures",
+    "hiringLine": "Zoek je mensen? Krijg gratis je eigen vacaturepagina.",
+    "view": "Bekijken",
     "jobTitle": "Functie",
     "jobTitleExample": "Video-editor",
     "workplace": "Waar",
@@ -7762,6 +7775,10 @@
     "priceRange": "Tussen {{min}} en {{max}} tokens."
   },
   "stores": {
+    "buyNow": "Koop nu",
+    "myStores": "Mijn winkels",
+    "justDropped": "Net binnen",
+    "moreToSee": "Meer om te zien",
     "newFrom": "Nieuw van {{store}}",
     "sortBy": "Sorteren op",
     "optionsCheckoutSoon": "Kopen met opties komt er zo aan. Probeer het over een poosje opnieuw.",
@@ -20560,6 +20577,8 @@
     "title": "Clip",
     "titleLabel": "Cliptitel",
     "titlePlaceholder": "Geef je clip een titel",
+    "trimEnd": "Einde van clip",
+    "trimStart": "Begin van clip",
     "viewShort": "Short bekijken"
   },
   "liveHype": {

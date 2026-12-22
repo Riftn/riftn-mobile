@@ -8,6 +8,18 @@ import { join, resolve } from 'path';
 import { act, create, ReactTestRenderer, ReactTestInstance } from 'react-test-renderer';
 
 jest.mock('../../components/covers/EntityCover', () => ({ __esModule: true, default: 'EntityCover' }));
+// The large picture animates and carries bundled artwork; only its words matter here.
+jest.mock('../../components/page/Showroom', () => ({
+  SHOW_TILE: 158,
+  ShowArtwork: 'ShowArtwork',
+  ShowEmpty: ({ title, action }: any) => [jest.requireActual('react').createElement('Text', { key: 'title' }, title), action ?? null],
+  ShowHero: ({ slides }: any) => slides[0].content,
+  ShowHeroButton: 'ShowHeroButton',
+  ShowHeroText: 'Text',
+  ShowHeroTitle: 'Text',
+  ShowShelf: 'ShowShelf',
+  ShowTile: 'ShowTile',
+}));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => {
   const R = require('react');
