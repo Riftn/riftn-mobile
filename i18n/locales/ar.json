@@ -4733,6 +4733,7 @@
   "messages": {
     "unreadMarkerOne": "رسالة واحدة غير مقروءة",
     "unreadMarkerMany": "{{value}} رسائل غير مقروءة",
+    "jumpToReaction": "الانتقال إلى التفاعل الجديد",
     "jumpToUnread": "الانتقال إلى أول رسالة غير مقروءة",
     "jumpToLatest": "الانتقال إلى أحدث رسالة",
     "smartRepliesOff": "تم إيقاف الردود المقترحة",

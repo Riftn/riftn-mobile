@@ -1,10 +1,12 @@
 import React, { memo, useEffect, useRef, useSyncExternalStore } from "react";
 import { Pressable, Text, TouchableOpacity, View } from "react-native";
-import Animated, { LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, ZoomIn, ZoomOut } from "react-native-reanimated";
 import type { createUnreadJumpCount } from "../../libs/unreadJumpCount";
 import { formatCount } from "../../libs/format-count";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
+import Svg, { Path } from "react-native-svg";
+import { HEART_PATH } from "../ui/HeartIcon";
 import { useAppTheme } from "../../context/ThemeContext";
 
 // Solid fills, written as hsla() so the System Light colour pass leaves them
@@ -50,17 +52,21 @@ export const UnreadMarker = memo(function UnreadMarker({ count }: { count: numbe
  * until you've reached it, then down to the newest line). No count = just the
  * circle. It stays mounted and glides in and out on a spring (fade, lift,
  * scale) when `show` flips, instead of popping, and dips softly when pressed.
+ * `reaction` pins a small heart on it: the tap goes up to a line of yours that
+ * someone reacted to.
  */
 export const UnreadJumpButton = memo(function UnreadJumpButton({
   count,
   up,
   onPress,
   show = true,
+  reaction = false,
 }: {
   count: number;
   up: boolean;
   onPress: () => void;
   show?: boolean;
+  reaction?: boolean;
 }) {
   const { t } = useTranslation();
   const { isLight } = useAppTheme();
@@ -87,7 +93,9 @@ export const UnreadJumpButton = memo(function UnreadJumpButton({
       { scale: (0.86 + 0.14 * shown.value) * press.value },
     ],
   }));
-  const label = up
+  const label = reaction
+    ? t("messages.jumpToReaction", { defaultValue: "Jump to new reaction" })
+    : up
     ? t("messages.jumpToUnread", { defaultValue: "Jump to first unread message" })
     : t("messages.jumpToLatest", { defaultValue: "Jump to latest message" });
   return (
@@ -131,6 +139,18 @@ export const UnreadJumpButton = memo(function UnreadJumpButton({
               <Icon name="ArrowDown" size={16} color={c.ink} />
             </Animated.View>
           </View>
+          {reaction ? (
+            <Animated.View
+              entering={reduce ? undefined : ZoomIn.duration(180)}
+              exiting={reduce ? undefined : ZoomOut.duration(160)}
+              pointerEvents="none"
+              style={{ position: "absolute", top: -5, right: -5 }}
+            >
+              <Svg width={18} height={18} viewBox="0 0 24 24">
+                <Path d={HEART_PATH} fill="#FF2D55" />
+              </Svg>
+            </Animated.View>
+          ) : null}
         </Animated.View>
       </Pressable>
     </Animated.View>

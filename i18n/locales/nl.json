@@ -4908,6 +4908,7 @@
   "messages": {
     "unreadMarkerOne": "1 ongelezen bericht",
     "unreadMarkerMany": "{{value}} ongelezen berichten",
+    "jumpToReaction": "Naar nieuwe reactie",
     "jumpToUnread": "Naar eerste ongelezen bericht",
     "jumpToLatest": "Naar nieuwste bericht",
     "smartRepliesOff": "Voorgestelde antwoorden uitgezet",

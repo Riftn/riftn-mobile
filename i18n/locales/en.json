@@ -4896,6 +4896,7 @@
   "messages": {
     "unreadMarkerOne": "1 unread message",
     "unreadMarkerMany": "{{value}} unread messages",
+    "jumpToReaction": "Jump to new reaction",
     "jumpToUnread": "Jump to first unread message",
     "jumpToLatest": "Jump to latest message",
     "smartRepliesOff": "Suggested replies turned off",
