@@ -7,11 +7,20 @@ import {
 import { newAppTokenKey } from "../../services/app-tokens.service";
 import GlassModal from "../ui/GlassModal";
 import { KitButton } from "../page/PageKit";
+import { tokensWord } from "../../libs/token-label";
 
-export default function RiftTipCreditSheet({ visible, onClose, target }: {
+/**
+ * The tip sheet of an iPhone build from before Token packs. What it sells
+ * and spends is kept in its own balance on the server, but there is one
+ * currency: every tip sent from here is paid on as Tokens, so this sheet says
+ * Tokens like every other one.
+ */
+export default function RiftTipCreditSheet({ visible, onClose, target, onSent }: {
   visible: boolean;
   onClose: () => void;
   target?: { to: string; tokenId?: number; commentId?: string; name?: string };
+  /** The tip went through, in Tokens. */
+  onSent?: (tokens: number) => void;
 }) {
   const { t } = useTranslation();
   const wallet = useRiftTipCredits(visible);
@@ -62,6 +71,7 @@ export default function RiftTipCreditSheet({ visible, onClose, target }: {
       attempt.current = null;
       setAmount("");
       setMessage(t("riftTipCredits.sent", { defaultValue: "Tip sent." }));
+      onSent?.(credits);
       await wallet.refetch();
     });
   }
@@ -72,20 +82,17 @@ export default function RiftTipCreditSheet({ visible, onClose, target }: {
         <Text className="text-xl font-bold text-white">
           {target?.name
             ? t("riftTipCredits.tipTo", { defaultValue: "Tip {{name}}", name: target.name })
-            : t("riftTipCredits.title", { defaultValue: "Tip credits" })}
+            : tokensWord()}
         </Text>
         {!wallet.signedIn ? (
-          <Text className="text-white/70">{t("riftTipCredits.signIn", { defaultValue: "Sign in to use tip credits." })}</Text>
+          <Text className="text-white/70">{t("riftTipCredits.signIn", { defaultValue: "Sign in to send a tip." })}</Text>
         ) : data ? (
           <>
             <Text className="text-white/80">
-              {t("riftTipCredits.balance", { defaultValue: "{{amount}} credits available", amount: data.balance.toLocaleString() })}
+              {t("riftTipCredits.balance", { defaultValue: "{{amount}} Tokens available", amount: data.balance.toLocaleString() })}
             </Text>
-            {!target && <Text className="text-white/70">
-              {t("riftTipCredits.received", { defaultValue: "{{amount}} credits received as tips", amount: data.received.toLocaleString() })}
-            </Text>}
             <Text className="text-sm text-white/70">
-              {t("riftTipCredits.terms", { defaultValue: "Tip credits stay in Riftn. Purchased credits do not expire and cannot be withdrawn or converted into tokens." })}
+              {t("tokenStore.terms", { defaultValue: "Tokens are for use inside Riftn: tips, unlocks, the shop and more. They are not cryptocurrency, do not expire and can’t be cashed out." })}
             </Text>
             {target && <>
               <TextInput
@@ -102,7 +109,7 @@ export default function RiftTipCreditSheet({ visible, onClose, target }: {
               <KitButton label={t("riftTipCredits.send", { defaultValue: "Send tip" })} disabled={!canTip || busy} onPress={tip} />
             </>}
             {price.data && <KitButton disabled={busy} onPress={buy} label={t("riftTipCredits.buy", {
-              defaultValue: "Buy {{amount}} credits · {{price}}",
+              defaultValue: "Buy {{amount}} Tokens · {{price}}",
               amount: data.pack.credits.toLocaleString(), price: price.data,
             })} />}
             {!price.data && (price.isError || price.isSuccess) && (
@@ -114,7 +121,7 @@ export default function RiftTipCreditSheet({ visible, onClose, target }: {
         ) : (
           <Text className="text-white/70">
             {wallet.isError || wallet.environmentFailed
-              ? t("riftTipCredits.unavailable", { defaultValue: "Tip credits are currently unavailable." })
+              ? t("tokenStore.unavailable", { defaultValue: "Tokens can’t be bought right now. Try again later." })
               : t("common.loading", { defaultValue: "Loading…" })}
           </Text>
         )}

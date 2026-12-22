@@ -190,7 +190,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
             <Action label={t('wallet.buy')} icon="ShoppingCart" onPress={DIGITAL_PURCHASES_ENABLED ? onBuy : () => setBuyTokens(true)} />
           )}
           {!appTokensOn && RIFT_TIP_PURCHASES_AVAILABLE && (
-            <Action label={t('riftTipCredits.title', { defaultValue: 'Tip credits' })} icon="ShoppingCart" onPress={() => setRiftCreditsOpen(true)} />
+            <Action label={t('tokenStore.title', { defaultValue: 'Buy Tokens' })} icon="ShoppingCart" onPress={() => setRiftCreditsOpen(true)} />
           )}
           {!DIGITAL_PURCHASES_ENABLED && !appTokensOn && !RIFT_TIP_PURCHASES_AVAILABLE && webCheckoutAllowed && (
             <Action label={t('wallet.buy')} icon="ShoppingCart" onPress={() => { openWebPurchase('/app/buy'); }} />
@@ -208,11 +208,10 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
         {peerAddress && <View style={s.sectionGap}>
           <KitButton variant="quiet" label={t('wallet.peer.title', { defaultValue: 'Buy USDC with Peer' }) + ' · Base'} onPress={() => setPeerOwner(peerAddress)} />
         </View>}
-        {DIGITAL_PURCHASES_ENABLED && !!riftCredits && (riftCredits.balance > 0 || riftCredits.received > 0) && (
+        {DIGITAL_PURCHASES_ENABLED && !!riftCredits && riftCredits.balance > 0 && (
           <View style={s.sectionGap}>
-            <Text style={s.label}>{t('riftTipCredits.title', { defaultValue: 'Tip credits' })}</Text>
-            <Text style={s.muted}>{t('riftTipCredits.balance', { defaultValue: '{{amount}} credits available', amount: format(riftCredits.balance) })}</Text>
-            <Text style={s.muted}>{t('riftTipCredits.received', { defaultValue: '{{amount}} credits received as tips', amount: format(riftCredits.received) })}</Text>
+            <Text style={s.label}>{tokensWord()}</Text>
+            <Text style={s.muted}>{t('riftTipCredits.balance', { defaultValue: '{{amount}} Tokens available', amount: format(riftCredits.balance) })}</Text>
           </View>
         )}
         <View style={s.search}>
