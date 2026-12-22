@@ -1708,7 +1708,7 @@
       "liveHidden": "Canlı yayın gizlendi",
       "options": "Etkinlik seçenekleri",
       "expand": "Etkinlik bilgisini genişlet",
-      "compact": "Etkinlik bilgisini daralt",
+      "compact": "Etkinlik çubuğunu daralt",
       "replay": "Tekrar",
       "showBar": "Etkinlik çubuğunu göster",
       "storyHidden": "An gizlendi",
@@ -5755,6 +5755,9 @@
     }
   },
   "tv": {
+    "nowOn": "Şu anda {{device}} üzerinde",
+    "tipNow": "Bahşiş ver",
+    "nowOnHint": "TV'nde bir şey oynat, buradan da bahşiş verebilirsin.",
     "sortAZ": "A'dan Z'ye",
     "sortMostChannels": "En çok kanal",
     "filterThemes": "Temalar",
@@ -20295,7 +20298,7 @@
       "inApp": "Riftn uygulamasında",
       "inAppHint": "Her izleyicinin uygulaması onları akışınızın üzerine çeker. Telefonunuzdan, tarayıcınızdan, bir yakalama kartından veya OBS'den çalışır ve size hiçbir maliyeti yoktur.",
       "inVideo": "Videomda (OBS)",
-      "inVideoHint": "OBS bunları resminize yakar, böylece tekrarlarınızdadırlar ve akışınızın izlendiği her yerdedirler.",
+      "inVideoHint": "OBS bunları resminize yakar, böylece tekrarlarınızdadırlar ve akışınızın izlendiği her yerdedirler. Sohbet videoya girmez: Riftn onu izleyicilere tam ekranda ve telefonlarda gösterir.",
       "warnDoubles": "OBS yer paylaşımınız bağlandı, ancak widget'larınız Riftn uygulamasında da gösterilecek şekilde ayarlandı, böylece izleyiciler her uyarıyı iki kez görüyor.",
       "switchToVideo": "Bunun yerine onları videomda göster",
       "warnNoObs": "Şu anda OBS bindirmesi bağlı değil. Tarayıcı kaynağını ekleyene kadar görüntüleyenler widget'larınızı görmez.",

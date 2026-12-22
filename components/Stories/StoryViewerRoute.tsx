@@ -12,6 +12,7 @@ import { closeStoryViewer, storiesState } from "../../store/stories.store";
 import type { ShelfEntry } from "../../services/stories.service";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { visualActivity } from "../../libs/visualActivity";
+import SentGiftHost from "../Tip/SentGiftHost";
 import StoryViewer from "./StoryViewer";
 
 /**
@@ -43,6 +44,7 @@ export default function StoryViewerRoute() {
 
   if (!shown) return null;
   return (
+    <>
     <StoryViewer
       key={`${shown.entries[shown.index]?.items[0]?.id}-${shown.standalone}-${shown.resumeItem}-${shown.openComments}`}
       entries={shown.entries as ShelfEntry[]}
@@ -53,5 +55,7 @@ export default function StoryViewerRoute() {
       onOpenProfile={openProfile}
       onClose={closeStoryViewer}
     />
+    {focused ? <SentGiftHost /> : null}
+    </>
   );
 }

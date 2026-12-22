@@ -52,7 +52,7 @@ function plainText(text?: string): string {
     .trim();
 }
 
-function faceOf(item: UnifiedFeedItem, fallbackTitle: string, thumbnailWidth: number): Face {
+export function faceOf(item: UnifiedFeedItem, fallbackTitle: string, thumbnailWidth: number): Face {
   const it = item as any;
   const type = resolveContentType(item);
   const stream = it.stream;

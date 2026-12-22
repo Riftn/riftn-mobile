@@ -18,6 +18,7 @@ jest.mock("../../store/stories.store", () => ({
 jest.mock("../../libs/visualActivity", () => ({ visualActivity: { setStoryViewerOpen: jest.fn() } }));
 jest.mock("../../context/UserProfileSheetContext", () => ({ useUserProfileSheet: () => ({ showUserProfile: mockShow }) }));
 jest.mock("../../components/Stories/StoryViewer", () => () => null);
+jest.mock("../../components/Tip/SentGiftHost", () => () => null);
 
 beforeEach(() => {
   jest.useFakeTimers();

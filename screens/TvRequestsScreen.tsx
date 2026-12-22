@@ -23,6 +23,7 @@ import {
   secondsRemaining,
   type TvRequest,
 } from '../services/tvRequest.service';
+import NowOnTvCard from '../components/TV/NowOnTvCard';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
 
 /**
@@ -53,6 +54,7 @@ export default function TvRequestsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [active, setActive] = useState<TvRequest | null>(null);
   const [resolving, setResolving] = useState<string | null>(null);
+  const [onTv, setOnTv] = useState(false);
 
   const load = useCallback(async () => {
     const rows = await getPendingTvRequests();
@@ -141,8 +143,9 @@ export default function TvRequestsScreen() {
             tintColor="#9ca3af"
           />
         }
+        ListHeaderComponent={<NowOnTvCard onChange={setOnTv} />}
         ListEmptyComponent={
-          loading ? (
+          onTv ? null : loading ? (
             <View className="flex-1 items-center justify-center py-24">
               <PageContentSkeleton />
             </View>
@@ -151,7 +154,8 @@ export default function TvRequestsScreen() {
               <Icon name="Tv" size={40} color="#383A3D" />
               <Text className="text-white text-base font-semibold mt-4">{t('tv.nothingWaiting')}</Text>
               <Text className="text-theme-neutrals-500 text-sm mt-2 text-center">
-                {t('tv.nothingWaitingBody')}
+                {t('tv.nothingWaitingBody')}{' '}
+                {t('tv.nowOnHint', { defaultValue: 'Play something on your TV and you can tip it from here too.' })}
               </Text>
             </View>
           )

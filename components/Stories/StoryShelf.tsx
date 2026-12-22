@@ -3,6 +3,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { Image } from "expo-image";
+import MaskedView from "@react-native-masked-view/masked-view";
+import Svg, { Path } from "react-native-svg";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { useSnapshot } from "valtio";
@@ -135,7 +137,7 @@ function StoryShelf() {
 const liveKey = (item: LiveNowItem) => `${item.kind}:${item.id}`;
 
 function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
-  const { expanded } = useActivityShelfPreferences();
+  const { view } = useActivityShelfPreferences();
   const { t } = useTranslation();
   const { ink } = usePillColors();
   const { requireAuth } = useAuthActions();
@@ -151,7 +153,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const closeMenu = useCallback(() => setMenu(null), []);
   const createIndex = useCreateBackground();
   const openBarMenu = () => setMenu({});
-  const menuElement = menu !== undefined && <ActivityShelfMenu target={menu?.target} visible={!!menu} onClose={closeMenu} />;
+  const menuElement = (compact: boolean) => menu !== undefined && <ActivityShelfMenu compact={compact} target={menu?.target} visible={!!menu} onClose={closeMenu} />;
 
   const shelf = useMemo(() => data?.shelf ?? [], [data]);
   const watchable = useMemo(
@@ -301,11 +303,13 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
     if (index < 0) return fallback();
     openStoryViewer(playlist, index);
   };
-  const shelfFace = !expanded && upCount > 6 ? { size: BUSY_FACE, radius: BUSY_FACE / 2 } : { size: FACE_SIZE, radius: FACE_RADIUS };
+  // Faces only when busy, unless the row's menu fixed one look.
+  const avatarsOnly = view === "faces" || (view === "auto" && upCount > 6);
+  const shelfFace = avatarsOnly ? { size: BUSY_FACE, radius: BUSY_FACE / 2 } : { size: FACE_SIZE, radius: FACE_RADIUS };
 
   return (
     <>
-      <AvatarsOnly.Provider value={!expanded && upCount > 6}>
+      <AvatarsOnly.Provider value={avatarsOnly}>
       <ShelfScroll single={single} createIndex={createIndex} showCreate={!!((storiesEnabled || holding) && me)} paused={holding || !!menu}>
         {showMe ? (
           <MeTile
@@ -332,7 +336,6 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
             <PillFace kind="lobby">
               <Avatar uri={room.hostAvatar ? getAvatarUrl(room.hostAvatar, 96) ?? null : null} size={shelfFace.size} radius={shelfFace.radius} name={room.host} />
             </PillFace>
-            <FaceTag kind="lobby" />
             <PillText kind="lobby" name={<TileIdentity fallback={room.host} lookup={room.hostAddress} />}
               line={`${room.players}/${room.max}`} />
           </Pill>
@@ -345,14 +348,13 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
             <PillFace kind={row.kind}>
               <Avatar uri={row.avatar ? getAvatarUrl(row.avatar, 96) ?? null : null} size={shelfFace.size} radius={shelfFace.radius} name={row.name} />
             </PillFace>
-            <FaceTag kind={row.kind} />
             <PillText kind={row.kind} name={<TileIdentity displayName={row.name && row.name.toLowerCase() !== row.wallet.toLowerCase() ? row.name : null} fallback={row.name} lookup={row.wallet} />} line={detailOf(row)} startsAt={countdownOf(row)} />
           </Pill>
         ))}
       </ShelfScroll>
       </AvatarsOnly.Provider>
       {details}
-      {menuElement}
+      {menuElement(avatarsOnly)}
     </>
   );
 }
@@ -415,8 +417,8 @@ function usePillColors() {
   return useMemo(() => {
     const acc = skin && accent ? `rgba(${accent[0]},${accent[1]},${accent[2]},0.65)` : null;
     return isLight
-      ? { ink: "hsla(240,8%,7%,1)", sub: "hsla(240,8%,4%,0.56)", line: "hsla(240,8%,4%,0.08)", fill: "transparent", ring: "hsla(240,8%,7%,0.45)", gap: "hsla(0,0%,100%,1)", wash: "hsla(240,5%,50%,0.2)" }
-      : { ink: "hsla(0,0%,100%,1)", sub: "rgba(255,255,255,0.6)", line: skin ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.09)", fill: skin ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.03)", ring: acc ?? "hsla(0,0%,100%,0.5)", gap: skin ? "rgba(20,16,32,0.9)" : "hsla(240,6%,5%,1)", wash: "rgba(127,127,135,0.25)" };
+      ? { ink: "hsla(240,8%,7%,1)", sub: "hsla(240,8%,4%,0.56)", line: "hsla(240,8%,4%,0.08)", fill: "transparent", ring: "hsla(240,8%,7%,0.45)", wash: "hsla(240,5%,50%,0.2)" }
+      : { ink: "hsla(0,0%,100%,1)", sub: "rgba(255,255,255,0.6)", line: skin ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.09)", fill: skin ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.03)", ring: acc ?? "hsla(0,0%,100%,0.5)", wash: "rgba(127,127,135,0.25)" };
   }, [isLight, skin, accent]);
 }
 
@@ -483,11 +485,12 @@ function PillFace({ children, seen, closeFriends, kind }: { children: React.Reac
   const kindRing = kind ? tagFills[kind][isLight ? 2 : 0] : c.ring;
   const ring = busy && kind ? kindRing : seen ? "transparent" : closeFriends ? "#22c55e" : kindRing;
   const face = useFace();
-  return (
+  const ringed = (
     <View style={[styles.ring, busy && { width: face.size + 8, height: face.size + 8, borderRadius: face.radius + 4, borderWidth: 2 }, { borderColor: ring }, seen && styles.faceSeen]} pointerEvents="none">
       {children}
     </View>
   );
+  return busy && kind ? <TaggedFace kind={kind}>{ringed}</TaggedFace> : ringed;
 }
 
 /** Time left until `at`. Ticks each second only in the last minute or two. */
@@ -544,17 +547,42 @@ function PillText({ name, line, kind, busy, startsAt }: { name: React.ReactNode;
   );
 }
 
-/** Faces only: the same word on the face, scheduled or not. */
-function FaceTag({ kind }: { kind: ActivityKind }) {
-  const c = usePillColors();
+/** Tag widths by word, so a face is cut to the right size from its first frame. */
+const tagWidths = new Map<string, number>();
+const TAG_GAP = 2;
+/** The tile's square with a rounded slot for the tag taken out of its bottom edge. */
+function tagCutout(tagWidth: number) {
+  const r = 7.5 + TAG_GAP;
+  const top = PILL_H - 15 - TAG_GAP;
+  const left = (PILL_H - tagWidth) / 2 - TAG_GAP;
+  const right = PILL_H - left;
+  return `M0 0H${PILL_H}V${PILL_H}H0ZM${left + r} ${top}H${right - r}A${r} ${r} 0 0 1 ${right - r} ${top + 2 * r}H${left + r}A${r} ${r} 0 0 1 ${left + r} ${top}Z`;
+}
+
+/** Faces only: the same word on the face, scheduled or not. The face and its
+    ring are cut out around the tag, so the theme shows between them. */
+function TaggedFace({ kind, children }: { kind: ActivityKind; children: React.ReactElement }) {
   const { t } = useTranslation();
   const tag = useTagColors(kind);
-  if (!React.useContext(AvatarsOnly)) return null;
+  const word = tagWord(kind, t);
+  const [, redraw] = useState(0);
+  const width = tagWidths.get(word) ?? 10 + word.length * 6;
   return (
-    <View style={styles.faceTagSeat} pointerEvents="none">
-      <View style={[styles.faceTagGap, { backgroundColor: c.gap }]}>
-        <View style={[styles.tag, { backgroundColor: tag.fill }]}>
-          <Text style={[styles.tagText, { color: tag.ink }]} numberOfLines={1}>{tagWord(kind, t)}</Text>
+    <View style={styles.tagged} pointerEvents="none">
+      <MaskedView style={styles.tagged} maskElement={<Svg width={PILL_H} height={PILL_H}><Path d={tagCutout(width)} fill="#000" fillRule="evenodd" /></Svg>}>
+        {children}
+      </MaskedView>
+      <View style={styles.faceTagSeat}>
+        <View
+          style={[styles.tag, { backgroundColor: tag.fill }]}
+          onLayout={event => {
+            const measured = event.nativeEvent.layout.width;
+            if (Math.abs((tagWidths.get(word) ?? 0) - measured) < 0.5) return;
+            tagWidths.set(word, measured);
+            redraw(n => n + 1);
+          }}
+        >
+          <Text style={[styles.tagText, { color: tag.ink }]} numberOfLines={1}>{word}</Text>
         </View>
       </View>
     </View>
@@ -563,6 +591,7 @@ function FaceTag({ kind }: { kind: ActivityKind }) {
 
 function LoadingPill() {
   const c = usePillColors();
+  if (React.useContext(AvatarsOnly)) return <View style={styles.avatarButton}><View style={[styles.loadingFace, styles.loadingBusyFace, { backgroundColor: c.wash }]} /></View>;
   return (
     <View style={[styles.pill, styles.loadingPill, { borderColor: c.line }]}>
       <View style={[styles.loadingFace, { backgroundColor: c.wash }]} />
@@ -619,7 +648,6 @@ function MeTile({
           ? <View style={[styles.retry, { backgroundColor: c.wash }]}><Icon name="RotateCcw" size={16} color={c.ink} /></View>
           : <Avatar uri={avatar} size={face.size} radius={face.radius} name={name} />}
       </PillFace>
-      <FaceTag kind="moment" />
       <PillText kind="moment" busy={!!line} name={<TileIdentity displayName={name} fallback={name} lookup={address} />} line={line || elapsed(entry?.latestAt)} />
       {pending && !failed && !avatarsOnly ? (
         <View style={[styles.progressTrack, { backgroundColor: c.wash }]} pointerEvents="none">
@@ -650,7 +678,6 @@ function LiveTile({ item, single, onOpen, onMenu }: { item: LiveNowItem; single:
       <PillFace kind={item.kind}>
         <LiveFace item={item} size={face.size} radius={face.radius} live={false} />
       </PillFace>
-      <FaceTag kind={item.kind} />
       <PillText kind={item.kind}
         name={<TileIdentity displayName={item.displayName} fallback={item.username || item.title} lookup={item.badge == null ? item.wallet : undefined} badge={item.badge} />}
         line={line.find(Boolean) || undefined}
@@ -695,7 +722,6 @@ function PersonTile({ entry, single, onOpen, onMenu }: { entry: ShelfEntry; sing
       <PillFace kind="moment" seen={entry.seen} closeFriends={!!entry.closeFriends && !entry.own}>
         <Avatar uri={avatarOf(entry.author, 96)} size={face.size} radius={face.radius} name={name} />
       </PillFace>
-      <FaceTag kind="moment" />
       <PillText kind="moment" line={elapsed(entry.latestAt)} name={<TileIdentity displayName={name} fallback={name} lookup={entry.author.address} />} />
     </Pill>
   );
@@ -739,14 +765,15 @@ const styles = StyleSheet.create({
   tag: { flexShrink: 0, height: 15, paddingHorizontal: 5, borderRadius: 7.5, justifyContent: "center" },
   tagText: { fontSize: 10, lineHeight: 13, fontWeight: "800", includeFontPadding: false },
   // Inside the row's height, so the scroll view never clips it.
-  faceTagSeat: { position: "absolute", left: -6, right: -6, bottom: -2, alignItems: "center" },
-  faceTagGap: { padding: 2, borderRadius: 9.5 },
+  faceTagSeat: { position: "absolute", left: -6, right: -6, bottom: 0, alignItems: "center" },
+  tagged: { width: PILL_H, height: PILL_H, alignItems: "center", justifyContent: "center" },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 5, minWidth: 0 },
   name: { flexShrink: 1, fontSize: 13.5, fontWeight: "700" },
   line: { flexShrink: 1, fontSize: 11.5, fontWeight: "500" },
   identityBadge: { width: 14, height: 14, transform: [{ translateY: -0.5 }] },
   loadingPill: { flexGrow: 0 },
   loadingFace: { width: FACE_SIZE, height: FACE_SIZE, borderRadius: FACE_RADIUS, marginLeft: 2 },
+  loadingBusyFace: { width: BUSY_FACE, height: BUSY_FACE, borderRadius: BUSY_FACE / 2, marginLeft: 0 },
   loadingBars: { gap: 6 },
   loadingBar: { width: 64, height: 8, borderRadius: 4 },
   loadingBarShort: { width: 44 },

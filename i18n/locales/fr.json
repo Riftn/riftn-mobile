@@ -853,7 +853,7 @@
       "liveHidden": "Direct masqué",
       "options": "Options d’activité",
       "expand": "Développer les infos d'activité",
-      "compact": "Réduire les infos d'activité",
+      "compact": "Réduire la barre d’activité",
       "replay": "Rediffusion",
       "showBar": "Afficher la barre d’activité",
       "storyHidden": "Moment masqué",
@@ -4896,6 +4896,9 @@
     "likesPrivateDesc": "Ce compte garde ses j'aime pour lui."
   },
   "tv": {
+    "nowOn": "En ce moment sur {{device}}",
+    "tipNow": "Pourboire",
+    "nowOnHint": "Lance une vidéo sur ta TV et tu pourras aussi donner un pourboire d’ici.",
     "sortAZ": "De A à Z",
     "sortMostChannels": "Le plus de chaînes",
     "filterThemes": "Thèmes",
@@ -19435,7 +19438,7 @@
       "inApp": "Dans l’appli Riftn",
       "inAppHint": "Chaque spectateur dessine les widgets par-dessus votre stream. Fonctionne depuis votre téléphone, le navigateur, une carte de capture ou OBS, et ne vous coûte rien.",
       "inVideo": "Dans ma vidéo (OBS)",
-      "inVideoHint": "OBS intègre les widgets dans votre image, donc ils sont dans vos replays et partout où votre stream est regardé.",
+      "inVideoHint": "OBS intègre les widgets dans votre image, donc ils sont dans vos replays et partout où votre stream est regardé. Le chat n'y est pas : Riftn l'affiche aux spectateurs en plein écran et sur téléphone.",
       "warnDoubles": "Votre superposition OBS est connectée, mais vos widgets sont aussi configurés pour s’afficher dans l’appli Riftn, donc les spectateurs voient chaque alerte deux fois.",
       "switchToVideo": "Affichons-les plutôt dans ma vidéo.",
       "warnNoObs": "Aucune superposition OBS n'est connectée en ce moment. Tant que vous n'ajoutez pas la source du navigateur, les internautes ne verront pas vos widgets.",

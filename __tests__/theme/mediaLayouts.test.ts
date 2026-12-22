@@ -34,7 +34,7 @@ it("keeps Scroller tools on the permitted menu routes and page sections flat", (
   expect(picker).toContain("width: '20%', minWidth: 44, height: 44");
   expect(picker).toContain("marginVertical: 16, padding: 16");
   expect(source("components/Profile/ScrollerMenuButton.tsx")).toContain('className="dark-surface"');
-  expect(source("components/page/PageKit.tsx")).toContain("const flat = c.flat || c.scroller;");
+  expect(source("components/page/PageKit.tsx")).toContain("const scrollerCard: ViewStyle | false = c.scroller &&");
 });
 
 it("uses the same media summary on both profile entry points", () => {
@@ -53,13 +53,13 @@ it("uses the same media summary on both profile entry points", () => {
   expect(skeleton).toContain("borderRadius: faceRadius");
   expect(source("components/Profile/ProfilePinnedBar.tsx")).toContain("profileAvatarRadius(themeChoice, 32)");
   for (const size of [96, 32]) {
-    expect(profileAvatarRadius("scroller-light", size)).toBe(Math.round(size * 0.2));
+    expect(profileAvatarRadius("scroller-light", size)).toBe(size / 2);
     expect(profileAvatarRadius("scroller", size)).toBe(size / 2);
     expect(profileAvatarRadius("immersive", size)).toBe(size / 2);
   }
   expect(source("components/Communities/PinnedCommunities.tsx")).toContain("!media && renderHeader");
   const summary = source("components/Profile/MediaProfileSummary.tsx");
-  expect(summary).toContain("{identity}{counts}");
+  expect(summary).toMatch(/\{avatar\}\s*<View style=\{styles\.centre\}>\{identity\}<\/View>\s*\{counts\}\s*\{actions\}/);
   expect(summary).toContain("scroller && !expanded ? 56 : 16");
   expect(summary).toContain("paddingTop: top.value");
   const rail = source("components/Profile/ProfileTabBar.tsx");
@@ -69,7 +69,7 @@ it("uses the same media summary on both profile entry points", () => {
   for (const page of ["Profile/ProfileTabs", "UserProfile/UserProfileBottomContentTabs"]) {
     expect(source(`components/${page}.tsx`)).toContain("railSelection={railSelection}");
   }
-  expect(summary.split(") : (")[0]).toMatch(/\{bio\}\s*\{more\}/);
+  expect(summary.split(") : (")[0]).toMatch(/\{bio\}<\/View>\s*\{more\}/);
   expect(source("components/Shorts/ShortsTimeLabel.tsx")).toContain("left: 0");
   const shorts = source("screens/ShortsViewerScreen.tsx");
   expect(shorts).toMatch(/styles\.creatorRow[\s\S]+canFollow && \([\s\S]+styles\.creatorFollowText/);

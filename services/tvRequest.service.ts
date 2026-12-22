@@ -97,3 +97,34 @@ export function secondsRemaining(request: TvRequest): number {
   const ms = Date.parse(request.expiresAt) - Date.now();
   return Number.isFinite(ms) ? Math.max(0, Math.floor(ms / 1000)) : 0;
 }
+
+/** A post one of this account's televisions is showing right now. */
+export interface TvNowPlaying {
+  id: string;
+  deviceName: string;
+  tokenId: number;
+  title: string;
+  /** Read from the post by the server, never sent by the television. */
+  creatorAddress: string;
+  creatorName: string | null;
+}
+
+/** What this account's televisions are showing. Empty when none is playing. */
+export async function getTvNowPlaying(): Promise<TvNowPlaying[]> {
+  try {
+    const res = await apiClient.get<{ playing?: TvNowPlaying[] }>("/tv/now", { isAuthRequired: true });
+    return Array.isArray(res?.playing) ? res.playing : [];
+  } catch (e) {
+    log.warn("getTvNowPlaying failed", e);
+    return [];
+  }
+}
+
+/** The tip already went through; this only lets the television say so. */
+export async function tellTvAboutTip(id: string, amount: number, recipientName?: string | null): Promise<void> {
+  try {
+    await apiClient.post(`/tv/now/${encodeURIComponent(id)}/tipped`, { amount, recipientName }, { isAuthRequired: true });
+  } catch (e) {
+    log.warn("tellTvAboutTip failed", e);
+  }
+}

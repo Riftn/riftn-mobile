@@ -17,6 +17,7 @@ import { postComment, voteOnNFT } from "../../services/nft.service";
 import type { LiveChatMessageData, SendMessagePayload } from "../../services/livechat.service";
 import { sharedLivePlayer } from "../../libs/sharedLivePlayer";
 import { personName } from "../../libs/person-name";
+import { playSentGift } from "../../libs/sent-gifts";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { WEBSITE_LINK } from "../../config/links";
 
@@ -224,7 +225,8 @@ function LiveControl({ play, streamId, author, own, accent, onFocus }: { play: A
       {tipUsed ? (
         <Suspense fallback={null}>
           <GlassTipSheet visible={tipping} onClose={() => { setTipping(false); onFocus(null); }} toAddress={author.address}
-            tokenId={play.heart ? Number(play.heart) : undefined} recipientName={name} tipContext={play.heart ? "content" : "user"} giftTiers />
+            tokenId={play.heart ? Number(play.heart) : undefined} recipientName={name} tipContext={play.heart ? "content" : "user"} giftTiers
+            onSuccess={(amount, _txHash, paid) => playSentGift({ amount, message: paid?.message })} />
         </Suspense>
       ) : null}
     </>

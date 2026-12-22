@@ -71,16 +71,28 @@ const CategoryWord = memo(function CategoryWord({ id, name, active, onChange }: 
   const scroller = theme === "scroller" && skin;
   // Written dark: Scroller Light's colour pass turns these to ink on white.
   const ink = "#FFFFFF";
-  const muted = "#A1A1AA";
+  // Scroller: 34pt pills, the open one filled, over the wall of posts.
+  if (scroller) {
+    return (
+      <Pressable onPress={() => onChange(id)} hitSlop={PILL_HIT_SLOP} accessibilityRole="tab" accessibilityState={{ selected: active }}
+        style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
+        <View style={[styles.pill, active && { backgroundColor: scroller.centre.backgroundColor }]}>
+          <Text style={[styles.pillText, { color: active ? scroller.centreIcon : ink }]}>
+            {id === null ? name : <TopicWord name={name} />}
+          </Text>
+        </View>
+      </Pressable>
+    );
+  }
   return (
     <Pressable onPress={() => onChange(id)} style={styles.word} hitSlop={WORD_HIT_SLOP} accessibilityRole="tab" accessibilityState={{ selected: active }}>
       <Text
         className={active ? "text-white" : "text-theme-neutrals-500"}
-        style={[active ? styles.wordTextOn : styles.wordText, scroller ? { color: active ? ink : muted } : null]}
+        style={active ? styles.wordTextOn : styles.wordText}
       >
         {id === null ? name : <TopicWord name={name} />}
       </Text>
-      {active ? <View className="bg-white" style={[styles.underline, scroller ? { backgroundColor: scroller.tabIconActive } : null]} /> : null}
+      {active ? <View className="bg-white" style={styles.underline} /> : null}
     </Pressable>
   );
 });
@@ -88,6 +100,7 @@ const CategoryWord = memo(function CategoryWord({ id, name, active, onChange }: 
 const categoryWordKey = (item: CategoryWordItem) => item.id ?? "for-you";
 // The words are 36pt tall and 20pt apart: reach a little past the text
 // without two neighbours overlapping.
+const PILL_HIT_SLOP = { top: 5, bottom: 5 } as const;
 const WORD_HIT_SLOP = { top: 4, bottom: 4, left: 8, right: 8 } as const;
 
 /**
@@ -107,7 +120,8 @@ export const ExploreCategoryWords = memo(function ExploreCategoryWords({
   onChange: (category: string | null) => void;
 }) {
   const { t } = useTranslation();
-  const forYou = t("filters.forYou", { defaultValue: "For You" });
+  const pills = useAppTheme().theme === "scroller";
+  const forYou = pills ? t("explore.all") : t("filters.forYou", { defaultValue: "For You" });
   const items = useMemo<CategoryWordItem[]>(
     () => [{ id: null, name: forYou }, ...categories.map((c) => ({ id: c, name: c }))],
     [categories, forYou],
@@ -126,12 +140,12 @@ export const ExploreCategoryWords = memo(function ExploreCategoryWords({
         keyExtractor={categoryWordKey}
         renderItem={renderItem}
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.words}
+        contentContainerStyle={pills ? styles.pills : styles.words}
         initialNumToRender={10}
         maxToRenderPerBatch={12}
         windowSize={5}
       />
-      <View className="bg-theme-neutrals-800" style={styles.wordsHairline} />
+      {pills ? null : <View className="bg-theme-neutrals-800" style={styles.wordsHairline} />}
     </View>
   );
 });
@@ -355,6 +369,9 @@ function ExploreCleanList({
 
 const styles = StyleSheet.create({
   wordsWrap: { marginHorizontal: EXPLORE_GUTTER },
+  pills: { paddingHorizontal: 8, paddingTop: 4, paddingBottom: 12, gap: 6 },
+  pill: { height: 34, paddingHorizontal: 13, borderRadius: 8, justifyContent: "center" },
+  pillText: { fontSize: 14, fontWeight: "600" },
   words: { gap: 20, paddingRight: 8 },
   word: { paddingTop: 6, paddingBottom: 10 },
   wordText: { fontSize: 15, fontWeight: "500" },

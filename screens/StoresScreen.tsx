@@ -32,6 +32,7 @@ import Icon from "../components/ui/Icon";
 import { podProviderLabel } from "../libs/pod-providers";
 import { fromPrice, readVariants } from "../libs/store-variants";
 import ScreenHeader from "../components/ScreenHeader";
+import { useAppTheme } from "../context/ThemeContext";
 import StoreFront from "../components/Stores/StoreFront";
 import MyStoreTab, { type StoreIntent } from "../components/Stores/MyStoreTab";
 import { theme } from "../theme";
@@ -153,6 +154,7 @@ function ProductPreview({ item, close }: { item: StoreListing; close: () => void
 }
 
 export default function StoresScreen() {
+  const scroller = useAppTheme().theme === "scroller";
   const { t } = useTranslation();
   const searchMaterial = useSearchFieldMaterial();
   const insets = useSafeAreaInsets();
@@ -277,7 +279,7 @@ export default function StoresScreen() {
 
       {browseOnly || tab === "browse" ? (
         <>
-          <View style={[styles.searchWrap, searchMaterial.surface]}>
+          <View style={[styles.searchWrap, searchMaterial.surface, scroller && styles.scrollerSearch]}>
             <Icon name="Search" size={15} color="#808089" />
             <TextInput
               value={search}
@@ -426,6 +428,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.08)",
   },
+  scrollerSearch: { marginTop: 12, marginHorizontal: 12, borderRadius: 8 },
   searchInput: { flex: 1, color: "#FFFFFF", fontSize: 14, padding: 0 },
 
   filterRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingTop: 12 },

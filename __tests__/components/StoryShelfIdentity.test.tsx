@@ -5,7 +5,7 @@ import StoryCreateBar, { StoryCreateTile } from '../../components/Stories/StoryC
 import StoryShelf from '../../components/Stories/StoryShelf';
 import { ActivityShelfMenu } from '../../components/Stories/ActivityShelfMenu';
 import HoldSheet from '../../components/ui/HoldSheet';
-import { getActivityShelfPreferences, setActivityBarHidden, setActivityItemsHidden } from '../../libs/activity-shelf-preferences';
+import { getActivityShelfPreferences, setActivityBarHidden, setActivityItemsHidden, setActivityView } from '../../libs/activity-shelf-preferences';
 
 const mockOpenLive = jest.fn();
 const mockOpenStory = jest.fn();
@@ -31,6 +31,8 @@ jest.mock('../../components/Stories/StoryCreateBar', () => ({
 }));
 jest.mock('../../components/Christmas/XmasDecor', () => ({ XmasSnowCap: () => null, useXmasPageSnow: () => false }));
 jest.mock('react-native-gesture-handler', () => ({ GestureDetector: 'GestureDetector' }));
+jest.mock('@react-native-masked-view/masked-view', () => 'MaskedView');
+jest.mock('react-native-svg', () => ({ __esModule: true, default: 'Svg', Path: 'Path' }));
 jest.mock('expo-image', () => ({ Image: 'Image' }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'Gradient' }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, options?: { defaultValue: string }) => options?.defaultValue || key }) }));
@@ -186,7 +188,7 @@ it('offers the activity actions on long press and hides only the selected story'
     expect(mockOpenLive).toHaveBeenCalledWith(mockLive);
     act(() => pill('@the_handle').props.onLongPress());
     expect(tree.root.findByType(HoldSheet).props.tiles.map((tile: { label: string }) => tile.label)).toEqual([
-      'Hide activity bar', 'Expand activity info', 'Hide story', 'Watch story', 'Mute creator', 'Block creator',
+      'Hide activity bar', 'Compact activity bar', 'Hide story', 'Watch story', 'Mute creator', 'Block creator',
     ]);
     select('hide-item');
     expect(tree.root.findAllByProps({ accessibilityLabel: '@the_handle' })).toHaveLength(0);
@@ -255,4 +257,33 @@ it('shows no time chip on moment tiles; the time lives inside the moment', () =>
     && flatten(node.props.style).borderColor === 'rgba(255,255,255,0.55)');
   expect(rims).toHaveLength(0);
   act(() => tree.unmount());
+});
+
+it('offers the look the row does not have, and keeps the choice', () => {
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(<StoryShelf />); });
+  const faces = () => tree.root.findAll(node => (node.type as unknown) === 'MaskedView').length;
+  const tile = () => {
+    if (!tree.root.findAllByType(ActivityShelfMenu).length) {
+      act(() => tree.root.findAll(node => (node.type as unknown) === 'TouchableOpacity' && !!node.props.onLongPress)[0].props.onLongPress());
+    }
+    return tree.root.findByType(HoldSheet).props.tiles.find((item: { key: string }) => item.key === 'expand');
+  };
+  const pick = () => {
+    act(() => tile().onPress());
+    act(() => tree.root.findByType(HoldSheet).props.onDismiss());
+  };
+  try {
+    expect(faces()).toBe(0);
+    expect(tile().label).toBe('Compact activity bar');
+    pick();
+    expect(faces()).toBeGreaterThan(0);
+    expect(tile().label).toBe('Expand activity info');
+    pick();
+    expect(faces()).toBe(0);
+    expect(getActivityShelfPreferences().view).toBe('full');
+  } finally {
+    act(() => setActivityView('auto'));
+    act(() => tree.unmount());
+  }
 });

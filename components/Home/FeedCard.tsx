@@ -116,6 +116,7 @@ import { markBigEventLive } from "../../libs/sharedLivePlayer";
 import { replayDurationSec } from "../../libs/live-replay";
 import { replayLabel, useLiveReplay } from "../../hooks/useLiveReplay";
 import GlassTipSheet from "../Tip/GlassTipSheet";
+import { playSentGift } from "../../libs/sent-gifts";
 import { useSentTipTotal } from "../../hooks/useSentTipTotal";
 import PPVSheet from "../PPV/PPVSheet";
 import FeedGatePreview from "./FeedGatePreview";
@@ -146,6 +147,7 @@ import { useTranslation } from "../../hooks/useTranslation";
 import { useTranslation as useCopy } from "react-i18next";
 import { useImageTranslation } from "../../hooks/useImageTranslation";
 import { useKeyedState } from "../../hooks/useItemState";
+import { liveFrameSize } from "../../libs/live-frame-size";
 import { clampAspect, knownVideoAspect, rememberVideoAspect, THIN_MIN_RATIO, useMediaAspect } from "../../hooks/useMediaAspect";
 import { CINEMATIC_PHONE_MAX_WIDTH } from "../../hooks/useCinematicPhone";
 import { useFeedFrameAspect } from "../../hooks/useFeedFrameAspect";
@@ -929,10 +931,14 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     if (url === replayKey) rememberVideoAspect(url, ratio);
     setStreamSize(previous => previous?.url === url && previous.ratio === ratio ? previous : { url, ratio });
   }, [replayKey]);
+  // A live card takes the shape of the broadcast's last captured frame, so it
+  // does not grow under the reader once the preview starts playing.
+  const liveFrame = isCurrentlyLive ? liveFrameSize((stream as any)?._id, stream, { width: 0, height: 0 }) : null;
+  const liveFrameRatio = liveFrame?.width ? liveFrame.width / liveFrame.height : null;
   // Cache the real recording shape for reuse without resizing a replay
   // under the reader. A broadcast can still rotate while it is on air.
   const streamRatio = streamSize && streamSize.url === livePlayableUrl
-    ? streamSize.ratio : replayKey ? knownVideoAspect(replayKey) : null;
+    ? streamSize.ratio : replayKey ? knownVideoAspect(replayKey) : liveFrameRatio;
   const measuredStreamAspect = streamRatio == null ? null : clampAspect(streamRatio, THIN_MIN_RATIO);
   const streamAspect = useFeedFrameAspect(`${replayKey ? "replay" : "live"}:${tokenId ?? livePlayableUrl}`,
     measuredStreamAspect ?? posterAspect, isVisible, !!livePlayableUrl && !fullContent && !immersive, measuredStreamAspect, !!replayKey);
@@ -2740,6 +2746,9 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           tipContext="content"
           paymentChainId={chainId}
           giftTiers={isLive && isCurrentlyLive}
+          onSuccess={(amount, _txHash, paid) => {
+            if (isLive && isCurrentlyLive) playSentGift({ amount, message: paid?.message });
+          }}
         />
       ) : null}
 
@@ -3604,6 +3613,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         skin.card,
         { paddingTop: 12, paddingHorizontal: 12, paddingBottom: 12, marginVertical: 6 },
         frosted && { backgroundColor: 'transparent' },
+        // Scroller's post page: the post lies straight on the page.
+        postPage && theme === 'scroller' && { backgroundColor: 'transparent', borderWidth: 0, paddingHorizontal: 4, paddingTop: 4, marginVertical: 0 },
       ] : {
         // System keeps only the thin outline; in System Light it is a thin
         // grey line (white on white made the card edge disappear).

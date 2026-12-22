@@ -65,12 +65,12 @@ export default function MediaProfileSummary(props: Props) {
     <Animated.View style={[styles.root, scroller && styles.compact, spacing]}>
       {scroller ? (
         <>
-          <View style={styles.channel}>
-            <View style={styles.info}>{identity}{counts}</View>
-            {avatar}
-          </View>
+          {/* Everything on one centre line: face, name, counts, buttons, bio. */}
+          {avatar}
+          <View style={styles.centre}>{identity}</View>
+          {counts}
           {actions}
-          {bio}
+          <View style={styles.bio}>{bio}</View>
           {more}
         </>
       ) : (
@@ -96,12 +96,14 @@ export default function MediaProfileSummary(props: Props) {
 
 const styles = StyleSheet.create({
   root: { paddingHorizontal: 16, paddingTop: 16, gap: 8 },
-  compact: { paddingBottom: 4 },
+  compact: { paddingBottom: 4, alignItems: "center" },
+  bio: { alignSelf: "stretch" },
+  centre: { maxWidth: "100%", alignItems: "center" },
   channel: { flexDirection: "row", alignItems: "center", gap: 16 },
   info: { flex: 1, minWidth: 0 },
   stats: { flexDirection: "row", gap: 12, paddingVertical: 4 },
-  compactStats: { marginTop: 6, justifyContent: "space-between", gap: 6 },
-  compactStat: { minWidth: 0, paddingHorizontal: 0, alignItems: "flex-start" },
+  compactStats: { justifyContent: "center", gap: 12, paddingVertical: 0 },
+  compactStat: { minWidth: 64 },
   stat: { alignItems: "center", justifyContent: "center", minHeight: 44, flexShrink: 1, paddingHorizontal: 8 },
   value: { fontWeight: "700", fontSize: 17, color: "#fff" },
   caption: { fontSize: 13, color: "#aaaab2", marginTop: 1 },

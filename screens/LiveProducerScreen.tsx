@@ -405,7 +405,6 @@ const LiveProducerScreen: React.FC = () => {
     startedAt,
     micMuted,
     setMicMuted,
-    chatActivities: mergedChatActivities,
   });
 
     // Keep a small rolling memory of recent optimistic messages to dedupe server echoes
@@ -630,6 +629,8 @@ const LiveProducerScreen: React.FC = () => {
         amount: gift?.meta?.amount,
         message: gift?.meta?.message,
         username: tipUsername,
+        avatarImageUrl: tipUserRef?.avatarImageUrl,
+        address,
         selectedTier: gift?.meta?.selectedTier,
       } as any);
       // Update gift banner

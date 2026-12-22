@@ -51,7 +51,8 @@ interface WsRef {
 }
 
 
-type FeePayer = (feeAmount: number) => Promise<string>;
+/** `ref` names the line being paid for, so a retry never pays for it twice. */
+type FeePayer = (feeAmount: number, ref: string) => Promise<string>;
 
 
 type ConversationResolver = () => Promise<ID>;
@@ -703,19 +704,19 @@ class DmSendQueue {
       if (!this.feePayer) throw new Error("Wallet not connected");
       const amount = job.tipAmount!;
       log.debug("paying combined tip+fee:", amount, "DHB");
-      const hash = await withTimeout(this.feePayer(amount), FEE_PAYMENT_TIMEOUT, "fee+tip payment");
+      const hash = await withTimeout(this.feePayer(amount, job.tempId), FEE_PAYMENT_TIMEOUT, "fee+tip payment");
       log.debug("combined tip+fee paid, hash:", hash);
       txHash = hash;
       tipTxHash = hash;
     } else if (feeRequired && job.kind !== "tip") {
       if (!this.feePayer) throw new Error("Wallet not connected");
       log.debug("paying fee:", job.dmFee!.fee, "DHB");
-      txHash = await withTimeout(this.feePayer(job.dmFee!.fee), FEE_PAYMENT_TIMEOUT, "fee payment");
+      txHash = await withTimeout(this.feePayer(job.dmFee!.fee, job.tempId), FEE_PAYMENT_TIMEOUT, "fee payment");
       log.debug("fee paid, txHash:", txHash);
     } else if (hasTip) {
       if (!this.feePayer) throw new Error("Wallet not connected");
       log.debug("paying attached tip:", job.tipAmount, "DHB");
-      tipTxHash = await withTimeout(this.feePayer(job.tipAmount!), FEE_PAYMENT_TIMEOUT, "tip payment");
+      tipTxHash = await withTimeout(this.feePayer(job.tipAmount!, job.tempId), FEE_PAYMENT_TIMEOUT, "tip payment");
       log.debug("tip paid, tipTxHash:", tipTxHash);
     }
 
@@ -820,7 +821,7 @@ class DmSendQueue {
     if (!this.feePayer) throw new Error("Wallet not connected");
 
     log.debug("paying tip:", job.tipAmount, "DHB");
-    const txHash = await withTimeout(this.feePayer(job.tipAmount), FEE_PAYMENT_TIMEOUT, "tip payment");
+    const txHash = await withTimeout(this.feePayer(job.tipAmount, job.tempId), FEE_PAYMENT_TIMEOUT, "tip payment");
     log.debug("tip paid, txHash:", txHash);
 
     const token = supportedTokens.find((t) => t.symbol === "DHB");

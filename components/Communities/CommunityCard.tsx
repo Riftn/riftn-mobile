@@ -19,7 +19,7 @@ interface Props {
   onPress: () => void;
 }
 
-function formatRelativeTime(dateString: string, t: TFunction): string {
+export function formatRelativeTime(dateString: string, t: TFunction): string {
   const diffDays = Math.floor((Date.now() - new Date(dateString).getTime()) / 86400000);
   if (diffDays < 1) return t("communities.time.today");
   if (diffDays === 1) return t("communities.time.yesterday");

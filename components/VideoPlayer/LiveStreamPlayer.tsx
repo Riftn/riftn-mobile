@@ -45,16 +45,17 @@ import ReactionOverlay from "../LiveProducer/ReactionOverlay";
 import TipCoinFlight from "../LiveProducer/TipCoinFlight";
 import GiftShowOverlay from "../LiveProducer/GiftShowOverlay";
 import { bumpLiveLikes, setLiveLikes as setLiveTapTotal, useLiveLikes } from "../../libs/live-like-count";
-import { coinFlightPlan } from "../../libs/coin-flight";
+import { coinFlightDuration } from "../../libs/coin-flight";
 import LiveOverlayLayer from "../LiveOverlay/LiveOverlayLayer";
 import ReplayOverlayLayer from "../LiveOverlay/ReplayOverlayLayer";
 import { useStreamOverlay } from "../../hooks/useStreamOverlay";
-import { REPLACES_BUILT_IN_CELEBRATION } from "../../libs/live-overlay/registry";
+import { hidesTipMessage, playsGift, showsPaidTipsOnly } from "../../libs/live-overlay/built-in";
+import { sentFromHere } from "../../libs/sent-gifts";
 import GiftModal, { recordGiftWithRetry } from "../Tip/GiftModal";
 import { openMessageReport } from "../common/MessageReportHost";
 import StreamShopOverlay from "../LiveViewer/StreamShopOverlay";
 import ShopBoard from "../common/ShopBoard";
-import { useTipAnimations } from "../../hooks/useTipAnimations";
+import { useTipAnimations, type GiftMeta } from "../../hooks/useTipAnimations";
 import { useReactions } from "../../hooks/useReactions";
 import { useEngagementWeight } from "../../hooks/useEngagementWeight";
 import type { ReactionType } from "../LiveProducer/ReactionOverlay";
@@ -71,6 +72,8 @@ import { SettingsOptionModal } from "../Settings/SettingsPrimitives";
 import { addStreamModerator, banFromStreams, getStreamBot, timeOutInStream } from "../../services/livechat.service";
 import { liveStreamRows, liveStreamsQuery } from "../../hooks/useLiveStreams";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../../libs/blocked-authors";
+import { isLiveCapture, liveFrameSize } from "../../libs/live-frame-size";
+import { knownVideoAspect, rememberVideoAspect } from "../../hooks/useMediaAspect";
 import { liveSwipeDirection, swipeRooms } from "../../libs/live-swipe-rooms";
 import { prefetchLiveStream } from "../../libs/live-stream-prefetch";
 import { Image as ExpoImage } from "expo-image";
@@ -160,7 +163,6 @@ import { tipTotalWithSent, type SentTips } from "../../libs/tip-events";
 
 /** Swipe-to-clear distances, the shorts viewer's numbers. */
 /** A tip stays for as long as its coins take to reach the streamer. */
-const coinFlightDuration = (amount: number) => coinFlightPlan(amount).totalMs;
 const LIVE_DRAG_CLAIM = 16;
 /** The strip at the left edge an iPhone back swipe starts in, and how far it must go. */
 const LIVE_EDGE_WIDTH = 28;
@@ -513,6 +515,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         optimistic: a.optimistic === true,
       };
       setActivities((prev: Activity[]) => {
+        // The room can hear a gift before its sender's own request answers.
+        const tx = next.optimistic && next.status === StreamActivityType.TIP
+          ? String(next.meta?.transactionHash || "").toLowerCase() : "";
+        if (tx && prev.some((a) => String(a.meta?.transactionHash || "").toLowerCase() === tx)) return prev;
         return capChatRows(prev.concat(next));
       });
     },
@@ -648,20 +654,24 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   }, [isLiveEffective, clearReactions]);
 
   /**
-   * The creator's overlay. A creator who placed their own tip alert gets theirs
-   * instead of the built-in celebration — whether this screen draws it or their
-   * OBS has already burned it into the picture — never both.
+   * The creator's overlay. A tip plays its full gift here whatever alert the
+   * creator set up; only a banner alert this screen draws stands in for it.
    */
   // A replay draws the overlay too, from the stream's own log (ReplayOverlayLayer).
   const { data: streamOverlay } = useStreamOverlay(streamId, isLiveEffective || !!extractReplayUrl(streamEntity));
   const [showChatOverlay, setShowChatOverlay] = useState(true);
   const canToggleChatOverlay = isLiveEffective && !!streamId && !!streamOverlay &&
-    streamOverlay.version > 0 && streamOverlay.renderIn === "app" &&
+    streamOverlay.version > 0 &&
     streamOverlay.widgets.some((widget) => widget.enabled && widget.kind === "chat_box");
-  // Paused alerts silence the built-in celebration too.
-  const overlayOwnsCelebration = !!streamOverlay?.controls?.alertsPaused || !!streamOverlay?.widgets.some(
-    (w) => w.enabled && (REPLACES_BUILT_IN_CELEBRATION as readonly string[]).includes(w.kind),
-  );
+  // A ref: the room handlers below are bound once per stream.
+  const streamOverlayRef = useRef(streamOverlay);
+  streamOverlayRef.current = streamOverlay;
+  const playGift = useCallback((gift: GiftMeta & { amount: number }, own = false) => {
+    const overlay = streamOverlayRef.current;
+    if (!playsGift(overlay, gift.amount, own)) return;
+    enqueueFromGift(!own && hidesTipMessage(overlay) ? { ...gift, message: undefined } : gift);
+  }, [enqueueFromGift]);
+  const unpaidGiftsRef = useRef(new Map<string, GiftMeta>());
   // The creator stopped read-aloud for everyone (quick controls). A ref: the
   // room handlers below are bound once per stream.
   const readAloudMutedRef = useRef(false);
@@ -670,8 +680,49 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // land on the picture and not in the letterbox around it.
   const [videoSize, setVideoSize] = useState({ width: 0, height: 0 });
   const onVideoSize = useCallback((size: { width: number; height: number }) => {
+    if (streamId) rememberVideoAspect(`live:${streamId}`, size.width / size.height);
     setVideoSize((prev) => (prev.width === size.width && prev.height === size.height ? prev : size));
-  }, []);
+  }, [streamId]);
+  // The picture behind the loader while the live connects: the card the
+  // viewer tapped, else the stream's own cover, else the provider's latest
+  // frame for a running broadcast.
+  const loadingPoster = useMemo(() => {
+    if (posterProp) return posterProp;
+    const raw: string | undefined = (streamEntity as any)?.thumbnail || (streamEntity as any)?.thumbnailUrl;
+    if (raw) return raw.startsWith("http") ? raw : buildCdnPath(raw) ?? null;
+    return streamEntity ? liveThumbnailFor(streamEntity as any) : null;
+  }, [posterProp, streamEntity]);
+
+  // Some players (seen on an Android tablet) never report the picture's size,
+  // and the creator's widgets then spread over the whole screen instead of the
+  // picture. The stream's own frame has the same shape: use it until the
+  // player speaks. The room is laid out from it too, so it does not open wide
+  // and then turn tall (or drop the chat) once the video arrives.
+  const [posterSize, setPosterSize] = useState({ width: 0, height: 0 });
+  // The tapped card can hand over the post's cover. The stream's own capture,
+  // when it has one, is the picture with the broadcast's shape.
+  const capture = (streamEntity as any)?.thumbnail as string | undefined;
+  const shapeUrl = isLiveCapture(capture) ? (capture!.startsWith("http") ? capture! : buildCdnPath(capture!) ?? null) : loadingPoster;
+  useEffect(() => {
+    setPosterSize({ width: 0, height: 0 });
+    if (!shapeUrl) return;
+    let live = true;
+    RNImage.getSize(shapeUrl, (width, height) => {
+      if (!live || !(width > 0 && height > 0)) return;
+      // A new capture lands every half minute: keep the shape across them.
+      if (streamId && isLiveCapture(shapeUrl) && !knownVideoAspect(`live:${streamId}`)) {
+        rememberVideoAspect(`live:${streamId}`, width / height);
+      }
+      setPosterSize({ width, height });
+    }, () => {});
+    return () => { live = false; };
+  }, [shapeUrl, streamId]);
+  const measuredVideo = videoSize.width > 0 && videoSize.height > 0;
+  const overlayVideoSize = measuredVideo ? videoSize : posterSize;
+  const roomSize = useMemo(
+    () => measuredVideo ? videoSize : liveFrameSize(streamId, streamEntity, posterSize, shapeUrl),
+    [measuredVideo, videoSize, streamId, streamEntity, posterSize, shapeUrl],
+  );
   // Effective playback URL, only when playable.
   //
   // The HLS ladder is dead the moment ingest stops, so an ended stream played
@@ -1120,11 +1171,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       const now = Date.now();
       // Our own gift coming back round. Its celebration and its read-out
       // already played at submit time (onGiftOptimistic), so here it only
-      // confirms the optimistic activity row. Matched on the tx hash first:
-      // the wallet compare misses when the row carries one address form and
-      // the session another, and the miss was a paid-for celebration
-      // playing twice and the tip listed twice in the activity log.
-      const mine = (txHash && ownGiftHashesRef.current.has(txHash)) || (!!me && !!sender && sender === me);
+      // confirms the optimistic activity row. Matched on what this phone
+      // sent, never on the wallet: a tip the same person sent from another
+      // device has played nothing here yet.
+      const mine = !!txHash && (ownGiftHashesRef.current.has(txHash) || sentFromHere(txHash));
       if (mine) {
         setActivities((prev) => {
           const copy = prev.slice();
@@ -1183,13 +1233,20 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       });
       // Update gift banner
       setGiftEvent({ id: `${Date.now()}-${sender}`, displayName: username || "", avatarUrl: tipUserRef?.avatarImageUrl, amount: amt, message: payload?.gift?.meta?.message });
-      // Enqueue tip visual effect for other users' gifts
-      enqueueFromGift({
+      const shown = {
         amount: amt,
         message: payload?.gift?.meta?.message,
         username,
+        avatarImageUrl: tipUserRef?.avatarImageUrl,
+        address,
         selectedTier: payload?.gift?.meta?.selectedTier,
-      } as any);
+      };
+      // Some creators only want tips shown once they are paid.
+      if (txHash && showsPaidTipsOnly(streamOverlayRef.current)) {
+        const held = unpaidGiftsRef.current;
+        held.set(txHash, shown);
+        if (held.size > 50) held.delete(held.keys().next().value as string);
+      } else playGift(shown);
     });
     // Read the sender's line out over the stream once the chain has paid the
     // tip. Reading it off the unpaid broadcast let anyone with a well-formed
@@ -1201,9 +1258,14 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       if (!(Number(payload?.paidAmount) > 0)) return;
       setActivities(prev => confirmChatTip(prev, payload));
       const txHash = String(payload?.transactionHash || "").toLowerCase();
-      const sender = String(payload?.address || "").toLowerCase();
-      const me = String((user?.walletAddress || user?.address || "")).toLowerCase();
-      if ((txHash && ownGiftHashesRef.current.has(txHash)) || (!!me && sender === me) || readAloudMutedRef.current) return;
+      const held = unpaidGiftsRef.current.get(txHash);
+      if (held) {
+        unpaidGiftsRef.current.delete(txHash);
+        // The paid amount, not the claim, and the gift that amount buys.
+        playGift({ ...held, amount: Number(payload.paidAmount), selectedTier: undefined });
+      }
+      if (txHash && (ownGiftHashesRef.current.has(txHash) || sentFromHere(txHash))) return;
+      if (readAloudMutedRef.current) return;
       speakTipMessage(typeof payload?.message === "string" ? payload.message : undefined);
     });
     // Reaction events from other viewers. The viewer's own thumb is played on
@@ -1492,12 +1554,14 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       // The celebration the viewer just paid for plays now, on submission —
       // not when the backend has recorded it and echoed it back seconds
       // later. Their line is read out on the same beat, once.
-      enqueueFromGift({
+      playGift({
         amount,
         message,
         selectedTier: tierFromAmount(amount).name,
         username: (user as any)?.displayName || (user as any)?.username || undefined,
-      } as any);
+        avatarImageUrl: user?.avatarImageUrl || undefined,
+        address: user?.walletAddress || user?.address || undefined,
+      }, true);
       speakTipMessage(message);
       const address = ((user?.walletAddress || user?.address) as
         | string
@@ -1509,12 +1573,12 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         id,
         status: StreamActivityType.TIP,
         address,
-        user: { displayName: (user as any)?.displayName, username: (user as any)?.username },
+        user: { displayName: (user as any)?.displayName, username: (user as any)?.username, avatarImageUrl: user?.avatarImageUrl },
         meta: { amount, message, transactionHash: txHash },
         optimistic: true,
       });
     },
-    [user, addActivity, enqueueFromGift, addLiveTip]
+    [user, addActivity, playGift, addLiveTip]
   );
 
   // Send a reaction via socket
@@ -2149,7 +2213,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const roomIndex = rooms.findIndex((room) => room.streamId === streamId);
   const [landscape, setLandscape] = useState(false);
   const { width, height } = useWindowDimensions();
-  const availablePanelWidth = livePanelWidth(width, videoSize);
+  const availablePanelWidth = livePanelWidth(width, roomSize);
   const roomKey = String(streamId ?? tokenId ?? "");
   const [panelChoice, setPanelChoice] = useState<{ room: string; open: boolean } | null>(null);
   const panelOpen = showLivePanel(availablePanelWidth, liveRoom, roomKey, panelChoice);
@@ -2158,7 +2222,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // picture and has exactly one composer, whichever layout the viewer picks.
   const panelWidth = liveRoom && !panelOpen ? 0 : availablePanelWidth;
   const coverPortrait = !availablePanelWidth && !landscape && isLiveEffective && !isEndedEffective &&
-    videoSize.width > 0 && videoSize.height > videoSize.width;
+    roomSize.width > 0 && roomSize.height > roomSize.width;
   const canSwitch = browseLive && !landscape && rooms.length > 1 && roomIndex >= 0;
   useEffect(() => {
     // The native modal's own downward drag otherwise competes with Previous.
@@ -2846,32 +2910,6 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   }, [lineMenu, postTokenId, t]);
 
 
-  // The picture behind the loader while the live connects: the card the
-  // viewer tapped, else the stream's own cover, else the provider's latest
-  // frame for a running broadcast.
-  const loadingPoster = useMemo(() => {
-    if (posterProp) return posterProp;
-    const raw: string | undefined = (streamEntity as any)?.thumbnail || (streamEntity as any)?.thumbnailUrl;
-    if (raw) return raw.startsWith("http") ? raw : buildCdnPath(raw) ?? null;
-    return streamEntity ? liveThumbnailFor(streamEntity as any) : null;
-  }, [posterProp, streamEntity]);
-
-  // Some players (seen on an Android tablet) never report the picture's size,
-  // and the creator's widgets then spread over the whole screen instead of the
-  // picture. The stream's own frame has the same shape: use it until the
-  // player speaks.
-  const [posterSize, setPosterSize] = useState({ width: 0, height: 0 });
-  useEffect(() => {
-    setPosterSize({ width: 0, height: 0 });
-    if (!loadingPoster) return;
-    let live = true;
-    RNImage.getSize(loadingPoster, (width, height) => {
-      if (live && width > 0 && height > 0) setPosterSize({ width, height });
-    }, () => {});
-    return () => { live = false; };
-  }, [loadingPoster]);
-  const overlayVideoSize = videoSize.width > 0 && videoSize.height > 0 ? videoSize : posterSize;
-
   // Determine status overlay type
   const overlayStatus = useMemo(() => {
     // No answer yet, or every read so far failed: still connecting, never Offline.
@@ -2886,8 +2924,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   }, [streamEntity, isPausedEffective, isLiveEffective, isEndedEffective, isPlayingReplay, isScheduledEffective, isOfflineEffective, offlineConfirmed]);
 
   // Give the controls their measured space in the band below a screen share.
-  const band = liveChatInset(pictureWidth, viewportHeight || height, videoSize, !!coverPortrait);
-  const chatHeight = !availablePanelWidth && videoSize.width > videoSize.height && videoSize.height > 0
+  const band = liveChatInset(pictureWidth, viewportHeight || height, roomSize, !!coverPortrait);
+  const chatHeight = !availablePanelWidth && roomSize.width > roomSize.height && roomSize.height > 0
     ? Math.max(keysUp ? 48 : 64, Math.min(244, Math.floor(band - bottomPadding - (barHeight ?? 56) - 6)))
     // Portrait: the chat zone is 42% of the screen tall, the same as the
     // phone web viewer, so more lines show (owner 12-19).
@@ -3277,10 +3315,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           <ReplayOverlayLayer streamId={streamId} overlay={streamOverlay} videoSize={overlayVideoSize} positionRef={replayPositionRef} />
         ) : null}
 
-        {/* Tip Animations Overlay — the built-in one, unless the creator's
-            overlay has its own tip alert. */}
-        {!overlayOwnsCelebration && <GiftShowOverlay items={tipEffects} />}
-        {!overlayOwnsCelebration && <TipCoinFlight items={tipEffects} />}
+        {/* The gift a tip plays: see playGift for when a creator's overlay stands in. */}
+        <GiftShowOverlay items={tipEffects} />
+        <TipCoinFlight items={tipEffects} />
 
         {/* Status overlays: paused/ended/scheduled/offline/loading */}
         <LiveViewerStatusOverlay

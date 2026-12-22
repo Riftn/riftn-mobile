@@ -267,7 +267,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
       <View style={[StyleSheet.absoluteFill, s.glassOverlay]} />
     </>
   );
-  const btn = media ? [s.glassBtn, { backgroundColor: "#27272a", borderRadius: scroller ? 9 : 20 }] : isMinimal ? [s.glassBtn, s.minimalBtn] : [s.glassBtn, skin?.centre];
+  const btn = media ? [s.glassBtn, { backgroundColor: "#27272a", borderRadius: 20 }] : isMinimal ? [s.glassBtn, s.minimalBtn] : [s.glassBtn, skin?.centre];
 
   const followingItem = stats?.find((s) => s.key === "following");
   const followersItem = stats?.find((s) => s.key === "followers");
@@ -301,7 +301,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
         disabled={disabled}
         accessibilityState={{ disabled, busy: followLoading }}
         activeOpacity={0.7}
-        style={[btn, media && !isFollowing && !isFollowRequestPending && { backgroundColor: scroller ? "#e12d55" : "#c82020" }, gradientFollow && s.cfFollow, disabled && { opacity: followLoading ? 0.6 : 0.4 }]}
+        style={[btn, media && !isFollowing && !isFollowRequestPending && { backgroundColor: scroller ? colors.accent : "#c82020" }, gradientFollow && s.cfFollow, disabled && { opacity: followLoading ? 0.6 : 0.4 }]}
       >
         {gradientFollow ? <GradientFill colors={CF_FOLLOW} style={{ borderRadius: BTN_RADIUS }} /> : glassLayers}
         <View style={s.glassBtnContent}>
@@ -322,8 +322,8 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
             </>
           ) : (
             <>
-              <Icon name="UserPlus" size={14} color="#fff" />
-              <Text style={s.glassBtnLabel}>
+              <Icon name="UserPlus" size={14} color={scroller ? colors.accentForeground : "#fff"} />
+              <Text style={[s.glassBtnLabel, scroller && { color: colors.accentForeground }]}>
                 {followsYou ? _copy("copy.fd3fdb5a65ea", { defaultValue: "Follow Back" }) : _copy("copy.641d1ef657bd", { defaultValue: "Follow" })}
               </Text>
             </>
@@ -359,7 +359,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   const actions = (
     <>
           {(!isBlocked || !!onOpenOptions) && (
-            <View ref={actionsRef} collapsable={false} onLayout={measureIdentity} className="flex-row items-center gap-2 self-start" style={media ? { alignSelf: "flex-start", flexWrap: "wrap", maxWidth: "100%" } : { marginTop: 60, marginRight: cinematicPhone ? -4 : -8 }}>
+            <View ref={actionsRef} collapsable={false} onLayout={measureIdentity} className="flex-row items-center gap-2 self-start" style={media ? { alignSelf: scroller ? "center" : "flex-start", justifyContent: scroller ? "center" : undefined, flexWrap: "wrap", maxWidth: "100%" } : { marginTop: 60, marginRight: cinematicPhone ? -4 : -8 }}>
               {!isBlocked && renderFollowButton()}
               {!isBlocked && !isOwnProfile && isFollowing && !!address && (
                 <ProfileBellButton
@@ -444,8 +444,8 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   );
   const identity = (
     <>
-          <View className="flex-row flex-wrap items-end gap-x-1.5">
-            <Text ref={identityRef} onLayout={measureIdentity} className="text-white font-bold" numberOfLines={2} style={{ flexShrink: 1, fontSize: scroller ? 27 : 24, lineHeight: scroller ? 32 : 30, textAlign: "left" }}>{displayName}</Text>
+          <View className="flex-row flex-wrap items-end gap-x-1.5" style={scroller ? { justifyContent: "center" } : undefined}>
+            <Text ref={identityRef} onLayout={measureIdentity} className="text-white font-bold" numberOfLines={2} style={{ flexShrink: 1, fontSize: scroller ? 22 : 24, lineHeight: scroller ? 28 : 30, textAlign: scroller ? "center" : "left" }}>{displayName}</Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 7, maxWidth: "100%" }}>
               {badgeLayout.beside.map(nameBadge)}
             </View>
@@ -470,7 +470,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
           {!!displayBio && (
             <View className={media ? undefined : "mt-3"}>
               <ProfileReveal enabled={scroller} open={expanded} resizeOnly>
-                <ProfileBio text={displayBio} numberOfLines={scroller && !expanded ? 3 : undefined} />
+                <ProfileBio text={displayBio} centered={scroller} numberOfLines={scroller && !expanded ? 3 : undefined} />
               </ProfileReveal>
             </View>
           )}
@@ -532,7 +532,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
         )}
         <View className="mt-2">
           {media ? (
-            <View className="flex-row items-center mt-0.5 gap-2 flex-wrap">
+            <View className="flex-row items-center mt-0.5 gap-2 flex-wrap" style={scroller ? { justifyContent: "center" } : undefined}>
               {identityDetails}
             </View>
           ) : identity}

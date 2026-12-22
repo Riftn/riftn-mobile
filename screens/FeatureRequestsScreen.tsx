@@ -89,6 +89,8 @@ import { useUser, useAuthState } from "../context/AuthContext";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { useAppTheme } from "../context/ThemeContext";
 import { themePageIcon } from "../theme/pageIcons";
+import ScreenHeader from '../components/ScreenHeader';
+import { PageTabs } from '../components/page/PageKit';
 import NavPillSurface from '../components/ui/NavPillSurface';
 import {
   MINIMAL_TAB_TEXT,
@@ -1087,6 +1089,7 @@ function FeatureRequestsBoard() {
   // groups, the Requests/Shipping/Shipped strip becomes file tabs. Search,
   // chips and buttons keep their fill.
   const { isMinimal, skin, theme: themeName } = useAppTheme();
+  const scroller = themeName === "scroller";
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const navigation = useNavigation<any>();
@@ -1441,13 +1444,110 @@ function FeatureRequestsBoard() {
 
   // The root SafeAreaView above the navigator already pays the status bar
   // inset; paying it again here pushed the header down a second band.
+  const officeModal = (
+    <>
+        {office && <NightOfficeModal visible onRequestClose={closeOffice} animationType="slide">
+          <View style={{flex:1, backgroundColor:"#080e23",paddingTop:insets.top,paddingBottom:insets.bottom}}>
+            {!officeReady && <Pressable accessibilityRole="button" onPress={closeOffice} style={{padding:12}}>
+              <Text style={{color:"#fff"}}>{t("hq.return","Back to Build")}</Text>
+            </Pressable>}
+            <NightOffice ref={officeView} source={{uri:"https://riftn.com/build?hq=app"}}
+              style={{flex:1,backgroundColor:"#080e23"}} startInLoadingState
+              overScrollMode="never" bounces={false} scrollEnabled={true} allowsBackForwardNavigationGestures={false}
+              onError={() => setOfficeReady(false)}
+              renderLoading={() => <View style={[StyleSheet.absoluteFill, {backgroundColor:"#080e23",justifyContent:"center",alignItems:"center"}]}>
+                <ActivityIndicator color="#90eaff" size="large" />
+                <Text style={{color:"white",marginTop:16,fontWeight:"600",letterSpacing:3}}>{t("hq.short", "HQ")}</Text>
+              </View>}
+              originWhitelist={["https://riftn.com"]}
+              onShouldStartLoadWithRequest={({url}) => url === "https://riftn.com/build?hq=app" || url === "about:blank"}
+              onMessage={({nativeEvent:{url,data}}) => {
+                if (!url.startsWith("https://riftn.com/build?") || typeof data !== "string") return;
+                if (data === "hq:walk") { setOfficeReady(true); stopReading(); setRecipient(""); return; }
+                if (data.startsWith("{") && data.length < 3500 && requestId.current) {
+                  try {
+                    const event = JSON.parse(data);
+                    if (event?.type !== "hq:reply" || event.requestId !== requestId.current ||
+                        event.desk !== recipient || typeof event.text !== "string") return;
+                    requestId.current = "";
+                    if (!deskSpeechAvailable) return;
+                    const voice: typeof DeskSpeechModule = require("expo-speech");
+                    const token = ++readingToken.current;
+                    const finish = () => {
+                      if (token !== readingToken.current) return;
+                      speaking.current = null;
+                      setReading(false);
+                    };
+                    speaking.current = voice;
+                    setReading(true);
+                    voice.speak(event.text.slice(0,420), { onDone: finish, onError: finish, onStopped: finish });
+                  } catch { stopReading(); }
+                  return;
+                }
+                if (data === "hq:exit") { closeOffice(); return; }
+                if (!/^hq:draft:(Echo|Mira|Kai|Juno|Atlas)$/.test(data)) return;
+                stopReading();
+                setRecipient(data.slice(9));
+              }} />
+            {!!recipient && <View style={{padding:14, gap:10}}>
+              <Text style={{color:"#aff"}}>{recipient}</Text>
+              <TextInput value={officeText} onChangeText={setOfficeText} maxLength={DESC_MAX}
+                placeholder={t("hq.prompt","Describe a change for the team…")} placeholderTextColor="#adbcca"
+                style={{color:"#fff", fontSize:16, padding:10, backgroundColor:"#142636",borderRadius:12}} />
+              <View style={{flexDirection:"row",flexWrap:"wrap",justifyContent:"space-between",alignItems:"center"}}>
+                <HoldToTalkButton wallet={user ? (user.walletAddress || user.address)?.toLowerCase() : undefined}
+                  beforeStart={() => { stopReading(); if (isAuthed) return false; closeOffice(); openSignIn(); return true; }}
+                  disabled={officeText.length >= DESC_MAX}
+                  onText={text => setOfficeText(prev => (prev + " " + text).trim().slice(0, DESC_MAX))} />
+                <Pressable style={{padding:10}} onPress={() => {
+                  stopReading();
+                  if (reading) return;
+                  requestId.current = String(Date.now());
+                  officeView.current?.postMessage(JSON.stringify({
+                    type:"hq:ask", desk:recipient, requestId:requestId.current, question:officeText.slice(0,1500),
+                  }));
+                }}>
+                  <Text style={{color:"#aff"}}>{reading ? t("assistantCards.confirmStop") : t("notifications.catchUp.ask")}</Text>
+                </Pressable>
+                <Pressable disabled={!officeText.trim()} style={{padding:10}} onPress={() => {
+                  if (!receiveDraft.current?.(recipient + " · " + officeText.trim())) {
+                    toastWarning(t("hq.busy","Check the length of your Build draft and try again."));
+                    return;
+                  }
+                  closeOffice();
+                  openSheet();
+                }}>
+                  <Text style={{color:officeText.trim() ? "#aff" : "#aaa"}}>{t("hq.review","Review in Build")}</Text>
+                </Pressable>
+              </View>
+            </View>}
+          </View>
+        </NightOfficeModal>}
+    </>
+  );
   return (
-    <View className="bg-theme-background" style={[styles.root, { paddingTop: 6 }]}>
+    <View className="bg-theme-background" style={[styles.root, { paddingTop: scroller ? 0 : 6 }]}>
+      {/* Scroller: the shared title row and underlined tabs. */}
+      {scroller && <>
+        <ScreenHeader
+          title={t("features.promptPageTitle", "Build")}
+          rightContent={<>
+            <Pressable onPress={() => setOffice(true)} style={styles.scrollerAction} accessibilityRole="button" accessibilityLabel={t("hq.enter", "Enter HQ")}>
+              <Text style={styles.scrollerActionText}>{t("hq.short", "HQ")}</Text>
+            </Pressable>
+            <Pressable onPress={openSheet} style={styles.scrollerAction} accessibilityRole="button" accessibilityLabel={t("features.submitDrawerTitle")}>
+              <Icon name="Plus" size={22} color="#FFFFFF" />
+            </Pressable>
+          </>}
+          tabs={<PageTabs value={tab} onChange={changeTab} tabs={TABS.map(({ key, label, count }) => ({ id: key, label, count: count > 0 ? count : undefined }))} />}
+        />
+        {officeModal}
+      </>}
       {/* Back sits above the bento, not inside it. Web's app shell carries the
           back affordance in its own chrome; folding it into the title row here
           cost ~40pt and left "Feature Requests" one device width from
           truncating. */}
-      {canPop && (
+      {canPop && !scroller && (
         <Pressable
           onPress={() => navigation.goBack()}
           hitSlop={10}
@@ -1460,9 +1560,9 @@ function FeatureRequestsBoard() {
       )}
 
       {/* Header bento — the whole page header on web at this width. */}
-      <View style={[styles.bento, { backgroundColor: 'transparent', overflow: 'hidden' }]}>
-        <NavPillSurface borderRadius={16} />
-        <View style={styles.bentoTop}>
+      <View style={[styles.bento, { backgroundColor: 'transparent', overflow: 'hidden' }, scroller && styles.scrollerBento]}>
+        {!scroller && <NavPillSurface borderRadius={16} />}
+        {!scroller && <View style={styles.bentoTop}>
           {iconFailed ? (
             <View style={styles.headerIconFallback}>
               <Icon name="Lightbulb" size={26} color="#FAFAFA" />
@@ -1483,83 +1583,7 @@ function FeatureRequestsBoard() {
           </View>
           <PrimaryButton neutral size="sm" title={t("hq.short", "HQ")} accessibilityLabel={t("hq.enter", "Enter HQ")}
             onPress={() => setOffice(true)} style={styles.headerAddBtn} />
-          {office && <NightOfficeModal visible onRequestClose={closeOffice} animationType="slide">
-            <View style={{flex:1, backgroundColor:"#080e23",paddingTop:insets.top,paddingBottom:insets.bottom}}>
-              {!officeReady && <Pressable accessibilityRole="button" onPress={closeOffice} style={{padding:12}}>
-                <Text style={{color:"#fff"}}>{t("hq.return","Back to Build")}</Text>
-              </Pressable>}
-              <NightOffice ref={officeView} source={{uri:"https://riftn.com/build?hq=app"}}
-                style={{flex:1,backgroundColor:"#080e23"}} startInLoadingState
-                overScrollMode="never" bounces={false} scrollEnabled={true} allowsBackForwardNavigationGestures={false}
-                onError={() => setOfficeReady(false)}
-                renderLoading={() => <View style={[StyleSheet.absoluteFill, {backgroundColor:"#080e23",justifyContent:"center",alignItems:"center"}]}>
-                  <ActivityIndicator color="#90eaff" size="large" />
-                  <Text style={{color:"white",marginTop:16,fontWeight:"600",letterSpacing:3}}>{t("hq.short", "HQ")}</Text>
-                </View>}
-                originWhitelist={["https://riftn.com"]}
-                onShouldStartLoadWithRequest={({url}) => url === "https://riftn.com/build?hq=app" || url === "about:blank"}
-                onMessage={({nativeEvent:{url,data}}) => {
-                  if (!url.startsWith("https://riftn.com/build?") || typeof data !== "string") return;
-                  if (data === "hq:walk") { setOfficeReady(true); stopReading(); setRecipient(""); return; }
-                  if (data.startsWith("{") && data.length < 3500 && requestId.current) {
-                    try {
-                      const event = JSON.parse(data);
-                      if (event?.type !== "hq:reply" || event.requestId !== requestId.current ||
-                          event.desk !== recipient || typeof event.text !== "string") return;
-                      requestId.current = "";
-                      if (!deskSpeechAvailable) return;
-                      const voice: typeof DeskSpeechModule = require("expo-speech");
-                      const token = ++readingToken.current;
-                      const finish = () => {
-                        if (token !== readingToken.current) return;
-                        speaking.current = null;
-                        setReading(false);
-                      };
-                      speaking.current = voice;
-                      setReading(true);
-                      voice.speak(event.text.slice(0,420), { onDone: finish, onError: finish, onStopped: finish });
-                    } catch { stopReading(); }
-                    return;
-                  }
-                  if (data === "hq:exit") { closeOffice(); return; }
-                  if (!/^hq:draft:(Echo|Mira|Kai|Juno|Atlas)$/.test(data)) return;
-                  stopReading();
-                  setRecipient(data.slice(9));
-                }} />
-              {!!recipient && <View style={{padding:14, gap:10}}>
-                <Text style={{color:"#aff"}}>{recipient}</Text>
-                <TextInput value={officeText} onChangeText={setOfficeText} maxLength={DESC_MAX}
-                  placeholder={t("hq.prompt","Describe a change for the team…")} placeholderTextColor="#adbcca"
-                  style={{color:"#fff", fontSize:16, padding:10, backgroundColor:"#142636",borderRadius:12}} />
-                <View style={{flexDirection:"row",flexWrap:"wrap",justifyContent:"space-between",alignItems:"center"}}>
-                  <HoldToTalkButton wallet={user ? (user.walletAddress || user.address)?.toLowerCase() : undefined}
-                    beforeStart={() => { stopReading(); if (isAuthed) return false; closeOffice(); openSignIn(); return true; }}
-                    disabled={officeText.length >= DESC_MAX}
-                    onText={text => setOfficeText(prev => (prev + " " + text).trim().slice(0, DESC_MAX))} />
-                  <Pressable style={{padding:10}} onPress={() => {
-                    stopReading();
-                    if (reading) return;
-                    requestId.current = String(Date.now());
-                    officeView.current?.postMessage(JSON.stringify({
-                      type:"hq:ask", desk:recipient, requestId:requestId.current, question:officeText.slice(0,1500),
-                    }));
-                  }}>
-                    <Text style={{color:"#aff"}}>{reading ? t("assistantCards.confirmStop") : t("notifications.catchUp.ask")}</Text>
-                  </Pressable>
-                  <Pressable disabled={!officeText.trim()} style={{padding:10}} onPress={() => {
-                    if (!receiveDraft.current?.(recipient + " · " + officeText.trim())) {
-                      toastWarning(t("hq.busy","Check the length of your Build draft and try again."));
-                      return;
-                    }
-                    closeOffice();
-                    openSheet();
-                  }}>
-                    <Text style={{color:officeText.trim() ? "#aff" : "#aaa"}}>{t("hq.review","Review in Build")}</Text>
-                  </Pressable>
-                </View>
-              </View>}
-            </View>
-          </NightOfficeModal>}
+          {officeModal}
           <PrimaryButton
             size="icon"
             title={t("features.submitDrawerTitle")}
@@ -1568,7 +1592,7 @@ function FeatureRequestsBoard() {
             hitSlop={8}
             style={styles.headerAddBtn}
           />
-        </View>
+        </View>}
 
         {/* Search */}
         <View style={styles.searchRow}>
@@ -1629,7 +1653,7 @@ function FeatureRequestsBoard() {
 
         {/* Keep the row style static. An active-only class becomes a style
             callback that can lose its layout in the light theme. */}
-        <View style={[styles.tabStrip, isMinimal && styles.minimalTabStrip]}>
+        {!scroller && <View style={[styles.tabStrip, isMinimal && styles.minimalTabStrip]}>
           {TABS.map((tabDef) => {
             const active = tab === tabDef.key;
             const idleColor = isMinimal ? MINIMAL_TAB_TEXT : "#808089";
@@ -1670,7 +1694,7 @@ function FeatureRequestsBoard() {
               </TouchableOpacity>
             );
           })}
-        </View>
+        </View>}
 
         {/* Keep the author filter reachable when the sort/category strip scrolls. */}
         <View style={styles.bentoFooter}>
@@ -1935,6 +1959,9 @@ const styles = StyleSheet.create({
   },
   // Edge to edge; the 16pt padding is what keeps the header off the screen edge.
   minimalBento: { ...minimalRow, marginHorizontal: 0 },
+  scrollerBento: { borderRadius: 0, marginHorizontal: 0, marginTop: 0, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 8 },
+  scrollerAction: { minWidth: 36, height: 36, alignItems: "center", justifyContent: "center" },
+  scrollerActionText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
   bentoTop: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 16 },
   backRow: {
     width: 40,

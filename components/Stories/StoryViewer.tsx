@@ -56,6 +56,7 @@ import { toastError, toastSuccess } from "../../libs/toast";
 import { isContentModerator } from "../../libs/content-moderator";
 import { muteUser } from "../../services/mute.service";
 import { followUser, unfollowUser } from "../../services/user.service";
+import { useSearchFollowStates } from "../../hooks/useSearchFollowState";
 import {
   deleteStory,
   modDeleteStory,
@@ -172,6 +173,14 @@ export default function StoryViewer({
     if (archiveOwnerChanged || (customAudience && (!me || delivery.isError))) onClose();
   }, [archiveOwnerChanged, customAudience, me, delivery.isError, onClose]);
   const own = !!entry && (entry.own || entry.author.address.toLowerCase() === me);
+  // Activity rows do not say who you follow, so ask, one person ahead each way.
+  // Until the answer is in, Follow stays hidden instead of flashing.
+  const followStates = useSearchFollowStates(me, [authorIdx, authorIdx + 1, authorIdx - 1]
+    .map((index) => list[index]?.author.address).filter((address): address is string => !!address && address.toLowerCase() !== me));
+  const followState = entry ? followStates[entry.author.address.toLowerCase()] : undefined;
+  const [justFollowed, setJustFollowed] = useState<string | null>(null);
+  const following = !!me && !!entry && (justFollowed === entry.author.address || (followState?.isFollowing ?? entry.following));
+  const canFollow = !own && !following && (!me || (!!followState && !followState.isFollowRequestPending));
 
   const [progress, setProgress] = useState(0);
   const [loadedId, setLoadedId] = useState<string | null>(null);
@@ -589,13 +598,11 @@ export default function StoryViewer({
   const followAuthor = () =>
     requireAuth(() => {
       const address = entry.author.address;
-      setList((l) => l.map((e) => (e.author.address === address ? { ...e, following: true } : e)));
+      setJustFollowed(address);
       followUser(me, address)
         .then(() => { void queryClient.invalidateQueries({ queryKey: ["story-shelf"] }); })
-        .catch(() => {
-          setList((l) => l.map((e) => (e.author.address === address ? { ...e, following: false } : e)));
-          toastError(t("common.tryAgain", { defaultValue: "Try again" }));
-        });
+        .catch(() => toastError(t("common.tryAgain", { defaultValue: "Try again" })))
+        .finally(() => setJustFollowed((current) => (current === address ? null : current)));
     });
 
   const toggleLike = () =>
@@ -817,7 +824,7 @@ export default function StoryViewer({
         <View style={[styles.head, { top: insets.top + 14 }]} pointerEvents="box-none">
           <View style={styles.faceSlot}>
             <Avatar uri={avatarOf(entry.author, 36)} size={36} name={entry.author.username || entry.author.address} onPress={() => onOpenProfile(entry.author.address)} />
-            {!own && !entry.following ? (
+            {canFollow ? (
               <Pressable
                 onPress={followAuthor}
                 hitSlop={10}
@@ -826,14 +833,9 @@ export default function StoryViewer({
                 accessibilityRole="button"
                 accessibilityLabel={t("follow.follow", { defaultValue: "Follow" })}
               >
-                <LinearGradient
-                  pointerEvents="none"
-                  colors={["rgba(255,255,255,0.32)", "rgba(255,255,255,0.06)", "rgba(255,255,255,0.16)"]}
-                  locations={[0, 0.55, 1]}
-                  style={StyleSheet.absoluteFill}
-                />
-                <View pointerEvents="none" style={styles.followSheen} />
-                <Icon name="Plus" size={12} color="#fff" />
+                <View pointerEvents="none" style={styles.followFill}>
+                  <Icon name="Plus" size={13} color="#fff" strokeWidth={3.5} />
+                </View>
               </Pressable>
             ) : null}
           </View>
@@ -940,7 +942,7 @@ export default function StoryViewer({
             <View style={styles.replyRow}>
               <React.Suspense fallback={<View style={styles.footSpace} />}>
                 <ActivityControls key={item.id} play={item.activity} author={entry.author} face={avatarOf(entry.author, 64)} own={own} accent={accent}
-                  following={entry.following} onFollow={followAuthor} onFocus={setFocus} />
+                  following={following} onFollow={followAuthor} onFocus={setFocus} />
               </React.Suspense>
             </View>
           ) : (
@@ -1092,7 +1094,7 @@ export default function StoryViewer({
                 })
                 .catch(() => toastError(t("common.tryAgain", { defaultValue: "Try again" })));
             } : undefined}
-            onUnfollow={me && entry.following ? () => {
+            onUnfollow={me && following ? () => {
               setSheet(null);
               const address = entry.author.address;
               void unfollowUser(me, address)
@@ -1327,17 +1329,11 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: -6,
     bottom: -6,
-    width: 20,
-    height: 20,
-    borderRadius: 7,
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
-    backgroundColor: "#27272A",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.5)",
+    width: 22,
+    height: 22,
   },
-  followSheen: { position: "absolute", top: 0, left: 2, right: 2, height: 1, backgroundColor: "rgba(255,255,255,0.6)" },
+  // On its own layer: theme button material repaints a filled pressable.
+  followFill: { width: 22, height: 22, alignItems: "center", justifyContent: "center", borderRadius: 11, backgroundColor: "#E51950", borderWidth: 1.5, borderColor: "hsla(0,0%,100%,1)" },
   who: { flex: 1, minWidth: 0, minHeight: 44, justifyContent: "center" },
   whoName: { color: "#fff", fontSize: 14, fontWeight: "800", ...TEXT_SHADOW },
   whoSub: { color: "rgba(255,255,255,0.8)", fontSize: 11, fontWeight: "600", marginTop: 1, ...TEXT_SHADOW },

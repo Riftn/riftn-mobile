@@ -46,7 +46,7 @@ const PrimaryButton: React.FC<PrimaryButtonProps> = ({
     >
       <AccentButtonGradient
         style={[styles.fill, size === "sm" && styles.fillSmall, iconOnly && styles.fillIcon, size === "iconRegular" && styles.fillRegularIcon, large && styles.fillLarge, compact && (iconOnly ? styles.fillCompactIcon : styles.fillCompact)]}
-        borderRadius={scroller ? 6 : large ? 16 : 12}
+        borderRadius={scroller ? 22 : large ? 16 : 12}
         neutral={neutral}
       >
         {loading ? <ActivityIndicator size="small" color={foreground} /> : icon && <Icon name={icon} size={16} color={foreground} />}
@@ -61,7 +61,7 @@ const PrimaryButton: React.FC<PrimaryButtonProps> = ({
 };
 
 const styles = StyleSheet.create({
-  scroller: { borderRadius: 6, borderWidth: 0 },
+  scroller: { borderRadius: 22, borderWidth: 0 },
   fill: {
     height: 40,
     paddingHorizontal: 16,

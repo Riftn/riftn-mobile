@@ -64,6 +64,8 @@ jest.mock('../../services/stories.service', () => ({
   getStoryComments: jest.fn(async () => ({ comments: [], commentCount: 0, allowComments: true, next: null })),
 }));
 jest.mock('../../store/stories.store', () => ({}));
+let mockFollow: Record<string, { isFollowing: boolean; isFollowRequestPending?: boolean }> = {};
+jest.mock('../../hooks/useSearchFollowState', () => ({ useSearchFollowStates: () => mockFollow }));
 const mockOwnEdgeSwipe = jest.fn();
 jest.mock('../../hooks/useSwipeBack', () => ({ useOwnEdgeSwipe: () => mockOwnEdgeSwipe() }));
 
@@ -189,4 +191,19 @@ it('animates only author changes and stops immediately when motion is reduced', 
   tap(0);
   expect(mockStart).toHaveBeenCalledTimes(1);
   dispose();
+});
+
+it('offers Follow only to people you are known not to follow', () => {
+  const shown = (state?: { isFollowing: boolean; isFollowRequestPending?: boolean }) => {
+    mockFollow = state ? { friend: state } : {};
+    const { viewer } = mount([5000], 'friend') as unknown as { viewer: ReturnType<typeof render> };
+    const found = viewer.queryByLabelText('Follow') !== null;
+    viewer.unmount();
+    return found;
+  };
+  expect(shown()).toBe(false);
+  expect(shown({ isFollowing: true })).toBe(false);
+  expect(shown({ isFollowing: false, isFollowRequestPending: true })).toBe(false);
+  expect(shown({ isFollowing: false })).toBe(true);
+  mockFollow = {};
 });

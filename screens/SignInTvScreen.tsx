@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import ScreenHeader from '../components/ScreenHeader';
+import NowOnTvCard from '../components/TV/NowOnTvCard';
 import Icon from '../components/ui/Icon';
 import GlassIndicator, { GLASS_SHADOW } from '../components/ui/GlassIndicator';
 import { toastError, toastSuccess } from '../libs';
@@ -231,6 +232,7 @@ export default function SignInTvScreen() {
             <Text className="text-theme-neutrals-500 text-sm mt-2 text-center px-8">
               {t('tv.pairDoneBody')}
             </Text>
+            <View className="self-stretch mt-8"><NowOnTvCard /></View>
           </View>
         )}
       </ScrollView>

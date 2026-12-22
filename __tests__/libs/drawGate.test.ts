@@ -54,7 +54,7 @@ describe("pages that keep what they built", () => {
 
   it("gives Explore's list one header while the search box is typed in", () => {
     const search = readSource("screens/SearchScreen.tsx");
-    expect(search).toContain("ListHeaderComponent={idleHeader}");
+    expect(search).toContain("ListHeaderComponent: idleHeader,");
     expect(readSource("components/Search/ExploreCleanList.tsx")).toContain("export default memo(ExploreCleanList);");
   });
 

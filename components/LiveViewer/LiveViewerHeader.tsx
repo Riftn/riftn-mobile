@@ -23,7 +23,6 @@ import { useTranslation } from "react-i18next";
 import Avatar from "../common/Avatar";
 import { formatDistance } from "date-fns";
 import Icon from "../ui/Icon";
-import { LinearGradient } from "expo-linear-gradient";
 import { CHROME_HIT_SLOP, EDGE, TEXT_SHADOW } from "../common/ViewerChrome";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import { useNavigation } from "@react-navigation/native";
@@ -177,16 +176,10 @@ const LiveViewerHeader: React.FC<LiveViewerHeaderProps> = ({
               accessibilityRole="button"
               accessibilityLabel={t("follow.follow", { defaultValue: "Follow" })}
             >
-              {/* Solid chrome glass: an opaque fill under a sheen and a rim,
-                  so the picture never shows through. */}
-              <LinearGradient
-                pointerEvents="none"
-                colors={["rgba(255,255,255,0.32)", "rgba(255,255,255,0.06)", "rgba(255,255,255,0.16)"]}
-                locations={[0, 0.55, 1]}
-                style={StyleSheet.absoluteFill}
-              />
-              <View pointerEvents="none" style={styles.followSheen} />
-              <Icon name="Plus" size={12} color="#fff" />
+              {/* Solid, so the picture never shows through. */}
+              <View pointerEvents="none" style={styles.followFill}>
+                <Icon name="Plus" size={13} color="#fff" strokeWidth={3.5} />
+              </View>
             </Pressable>
           ) : null}
         </View>
@@ -337,29 +330,19 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: -6,
     bottom: -6,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: 22,
+    height: 22,
+  },
+  // On its own layer: theme button material repaints a filled pressable.
+  followFill: {
+    width: 22,
+    height: 22,
     alignItems: "center",
     justifyContent: "center",
-    overflow: "hidden",
+    borderRadius: 11,
     backgroundColor: "#E51950",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.5)",
-    shadowColor: "#000",
-    shadowOpacity: 0.55,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 3,
-  },
-  /** The bright top edge of the glass. */
-  followSheen: {
-    position: "absolute",
-    top: 0,
-    left: 2,
-    right: 2,
-    height: 1,
-    backgroundColor: "rgba(255,255,255,0.6)",
+    borderWidth: 1.5,
+    borderColor: "hsla(0,0%,100%,1)",
   },
   pending: {
     opacity: 0.6,

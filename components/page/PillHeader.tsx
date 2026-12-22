@@ -15,7 +15,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { LIGHT_PILL_SHADOW } from "../ui/FrostedPill";
 import { FEED_PILL_RADIUS, FeedPillBrackets, FeedPillSurface } from "../ui/FeedPillSurface";
 import { PageHeaderContext } from "./PageHeaderContext";
-import { PILL_ROW_HEIGHT } from "./pillMetrics";
+import { PILL_ROW_HEIGHT, SCROLLER_ROW_HEIGHT, SCROLLER_TABS_HEIGHT } from "./pillMetrics";
 import { usePillGlide } from "./pillGlide";
 
 /** Same insets as the home feed's pill (FeedNavBar). */
@@ -56,12 +56,16 @@ const PILL_ACTION = {
  * lose their fill so they read as the pill's own buttons (web's IslandAction
  * does the same). Anything without a press handler is drawn as the page made it.
  */
-function asPillActions(node: React.ReactNode): React.ReactNode {
+function asPillActions(node: React.ReactNode, bare = false): React.ReactNode {
   return React.Children.map(node, (child) => {
     if (!React.isValidElement(child)) return child;
     const el = child as React.ReactElement<any>;
     if (el.type === React.Fragment || el.type === View) {
-      return React.cloneElement(el, undefined, asPillActions(el.props.children));
+      return React.cloneElement(el, undefined, asPillActions(el.props.children, bare));
+    }
+    // Scroller's row is bare icons: look inside a page's own button group too.
+    if (bare && typeof el.props.onPress !== "function" && el.props.style && React.isValidElement(React.Children.toArray(el.props.children)[0])) {
+      return React.cloneElement(el, undefined, asPillActions(el.props.children, bare));
     }
     // Any button the page made (a touchable with onPress): keep its press,
     // drop its square fill. Styling wrappers can change the element type, so
@@ -74,9 +78,21 @@ function asPillActions(node: React.ReactNode): React.ReactNode {
         style: typeof style === "function"
           ? (state: unknown) => [style(state), PILL_ACTION]
           : [style, PILL_ACTION],
-      });
+      }, ...(bare && typeof el.props.children !== "function" ? [bareSquares(el.props.children)] : []));
     }
     return el;
+  });
+}
+
+/** The square a page drew inside its button, without its fill and edge. */
+function bareSquares(node: React.ReactNode): React.ReactNode {
+  return React.Children.map(node, (child) => {
+    if (!React.isValidElement(child)) return child;
+    const el = child as React.ReactElement<any>;
+    const size = Number(StyleSheet.flatten(el.props.style)?.width);
+    return size >= 28 && size <= 44
+      ? React.cloneElement(el, { style: [el.props.style, { backgroundColor: "transparent", borderWidth: 0 }] })
+      : el;
   });
 }
 
@@ -137,6 +153,10 @@ export default function PillHeader({
   if (drawerOpen && !built) setBuilt(true);
   const hasDrawer = !!children;
   const showSearchButton = hasDrawer && !controlled;
+  // Scroller's title is centred between the two sides. Close guesses first, so
+  // it does not step sideways once they are measured.
+  const [leadWidth, setLeadWidth] = useState(showBack ? 44 : 12);
+  const [endWidth, setEndWidth] = useState((showSearchButton ? 38 : 2) + (rightContent ? 36 : 0));
 
   const drawerHeight = useSharedValue(0);
   const drawerProgress = useSharedValue(drawerOpen ? 1 : 0);
@@ -152,6 +172,10 @@ export default function PillHeader({
   }, [drawerOpen, reducedMotion, drawerProgress]);
   const { ref, pillStyle, contentStyle } = usePillGlide();
   const media = theme === "scroller" || theme === "immersive";
+  // Scroller: back, the title in the middle, actions, then the tabs on their
+  // own line. A search page keeps its one line.
+  const scroller = theme === "scroller";
+  const stacked = scroller && !pillLine;
   // Both media layouts use the shared light pass for their header ink.
   const ink = "#FFFFFF";
   const softInk = media ? ink : skin ? skin.tabIcon : "#A1A1AA";
@@ -172,7 +196,7 @@ export default function PillHeader({
   }));
 
   return (
-    <Reanimated.View ref={ref as any} style={[styles.wrap, pageFill, pillStyle]}>
+    <Reanimated.View ref={ref as any} style={[styles.wrap, scroller && styles.scrollerWrap, pageFill, pillStyle]}>
       <View
         testID="page-header-row"
         style={[
@@ -182,8 +206,22 @@ export default function PillHeader({
       >
         {!media && <><FeedPillSurface /><FeedPillBrackets /></>}
         <PageHeaderContext.Provider value>
-          <Reanimated.View style={[styles.row, contentStyle]}>
-            {showBack ? (
+          <Reanimated.View style={[styles.row, scroller && styles.scrollerRow, contentStyle]}>
+            {stacked ? <View style={styles.side} onLayout={(e) => setLeadWidth(Math.round(e.nativeEvent.layout.width))}>{showBack ? (
+              <TouchableOpacity
+                onPress={onBack}
+                style={styles.scrollerLead}
+                hitSlop={{ top: 4, bottom: 4, left: 8, right: 4 }}
+                accessibilityRole="button"
+                accessibilityLabel={backLabel}
+              >
+                <View style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}>
+                  <Icon name="ArrowLeft" size={22} color={softInk} strokeWidth={1.8} />
+                </View>
+              </TouchableOpacity>
+            ) : <View style={styles.leadGap} />}
+              {leftContent ? <View style={styles.leftContent}>{leftContent}</View> : null}
+            </View> : showBack ? (
               <TouchableOpacity
                 onPress={onBack}
                 style={styles.lead}
@@ -206,8 +244,23 @@ export default function PillHeader({
             ) : (
               <View style={styles.leadGap} />
             )}
-            {leftContent ? <View style={styles.leftContent}>{leftContent}</View> : null}
-            {pillLine ? (
+            {leftContent && !stacked ? <View style={styles.leftContent}>{leftContent}</View> : null}
+            {stacked ? (
+              <View style={styles.middle}>
+                {/* The narrower side is made up here, so the title sits in the
+                    middle of the screen; a long title takes this room first. */}
+                <View style={[styles.balance, { width: Math.max(0, endWidth - leadWidth) }]} />
+                <View style={styles.titles}>
+                  <View style={styles.titleLine}>
+                    <Text numberOfLines={1} accessibilityRole="header" style={[styles.scrollerTitle, { color: ink }]}>{title}</Text>
+                    {titleBadge ?? null}
+                    {titleAccessory ? <View style={{ marginLeft: 6 }}>{titleAccessory}</View> : null}
+                  </View>
+                  {subtitle ? <Text numberOfLines={1} style={styles.scrollerSubtitle}>{subtitle}</Text> : null}
+                </View>
+                <View style={[styles.balance, { width: Math.max(0, leadWidth - endWidth) }]} />
+              </View>
+            ) : pillLine ? (
               <View style={styles.line} accessibilityLabel={title}>
                 {pillLine}
               </View>
@@ -227,9 +280,12 @@ export default function PillHeader({
                 </View>
               </View>
             )}
-            {rightContent || showSearchButton ? (
-              <View style={styles.actions}>
-                {rightContent ? asPillActions(rightContent) : null}
+            {rightContent || showSearchButton || stacked ? (
+              <View
+                style={[styles.actions, stacked && styles.side, stacked && styles.sideEnd]}
+                onLayout={stacked ? (e) => setEndWidth(Math.round(e.nativeEvent.layout.width)) : undefined}
+              >
+                {rightContent ? asPillActions(rightContent, stacked) : null}
                 {showSearchButton ? (
                   <TouchableOpacity
                     testID="pill-search-button"
@@ -240,12 +296,13 @@ export default function PillHeader({
                     accessibilityLabel={drawerOpen ? t("copy.55656b5e434f", "Close search") : t("common.search", "Search")}
                     accessibilityState={{ expanded: drawerOpen }}
                   >
-                    <Icon name={drawerOpen ? "X" : "Search"} size={16} color={drawerOpen ? ink : softInk} strokeWidth={1.8} />
+                    <Icon name={drawerOpen ? "X" : "Search"} size={scroller ? 21 : 16} color={drawerOpen ? ink : softInk} strokeWidth={1.8} />
                   </TouchableOpacity>
                 ) : null}
               </View>
             ) : null}
           </Reanimated.View>
+          {stacked && tabs ? <Reanimated.View style={[styles.scrollerTabs, contentStyle]}>{tabs}</Reanimated.View> : null}
         </PageHeaderContext.Provider>
       </View>
       {hasDrawer ? (
@@ -288,6 +345,17 @@ const styles = StyleSheet.create({
   wrap: { paddingHorizontal: SIDE_INSET, paddingTop: TOP_INSET, paddingBottom: 6, zIndex: 20 },
   pill: { borderRadius: FEED_PILL_RADIUS, overflow: "hidden", zIndex: 2 },
   row: { flexDirection: "row", alignItems: "center", height: PILL_ROW_HEIGHT },
+  scrollerWrap: { paddingHorizontal: 0, paddingTop: 0, paddingBottom: 0 },
+  scrollerRow: { height: SCROLLER_ROW_HEIGHT, paddingHorizontal: 4 },
+  scrollerLead: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  scrollerTabs: { height: SCROLLER_TABS_HEIGHT, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(255,255,255,0.14)" },
+  side: { flexShrink: 0, flexDirection: "row", alignItems: "center" },
+  sideEnd: { justifyContent: "flex-end", marginLeft: 0, gap: 4 },
+  middle: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", justifyContent: "center" },
+  balance: { flexShrink: 1000 },
+  titles: { flexGrow: 1, flexShrink: 1, minWidth: 0, alignItems: "center", paddingHorizontal: 4 },
+  scrollerTitle: { flexShrink: 1, fontSize: 17, lineHeight: 21, fontWeight: "700", letterSpacing: -0.2 },
+  scrollerSubtitle: { fontSize: 12, lineHeight: 16, color: "#A7A7AE" },
   lead: { width: LEAD_SLOT_WIDTH, height: PILL_ROW_HEIGHT, alignItems: "center", justifyContent: "center" },
   leadGap: { width: 12 },
   icon: { width: PILL_LEAD_ICON, height: PILL_LEAD_ICON },
