@@ -3478,7 +3478,15 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             recipientName={(streamEntity as any)?.user?.displayName || (streamEntity as any)?.user?.username || undefined}
             tipContext={((streamEntity?.tokenId as number) || (tokenId as number)) ? "content" : "user"}
             giftTiers
-            onSuccess={(amount, _txHash, paid) => {
+            onSuccess={(amount, txHash, paid) => {
+              // A gift paid on chain (USDC, USDT): play it here at the size
+              // its dollars buy. The room hears of it from the chain.
+              if (!paid?.receipt && txHash) {
+                try {
+                  onGiftOptimistic({ amount: paid?.giftAmount ?? amount, txHash });
+                } catch {}
+                return;
+              }
               // A Tokens gift: play it here and record it on the stream with
               // the tip's receipt, so the rest of the room sees it too.
               const receipt = paid?.receipt;
