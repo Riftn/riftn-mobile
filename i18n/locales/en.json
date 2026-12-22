@@ -11760,6 +11760,7 @@
     "tokenAmount": "{{amount}} tokens"
   },
   "goLive": {
+    "flipFailed": "Could not switch the camera",
     "camera": "Camera",
     "microphone": "Microphone",
     "selectDevice": "Turn on camera or mic",

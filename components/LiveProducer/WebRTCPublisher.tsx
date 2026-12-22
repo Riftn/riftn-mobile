@@ -8,6 +8,7 @@ import React, {
 } from "react";
 import { AppState, View, Platform, Text } from "react-native";
 import { reportError } from "../../libs/errorReporter";
+import { toastError } from "../../libs/toast";
 import { useTranslation } from "react-i18next";
 import { mediaDevices, RTCPeerConnection, RTCView } from "react-native-webrtc";
 import {
@@ -1213,8 +1214,12 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
         const url = computeStreamURL(local);
         if (url) { setLocalURL(url); dbg('replaceTrack(): updated preview URL'); }
       } catch (e) {
+        // The camera that was on is still sending: a flip that failed must
+        // not end the live.
+        if (cancelled) return;
         dbe('replaceTrack() failed', e);
-        onErrorRef.current?.(e);
+        reportError('LiveCameraFlip', ['camera flip failed', e], { level: 'warn', metadata: { platform: Platform.OS } });
+        toastError(_translateCopy("goLive.flipFailed", { defaultValue: "Could not switch the camera" }));
       } finally {
         replacingTrackRef.current = false;
       }

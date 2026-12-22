@@ -23,6 +23,20 @@ export function isStreamLive(stream: unknown, fallback = false): boolean {
   return value?.isActive === true || fallback;
 }
 
+/** How old "paused" must be before a plain LIVE answer may clear it. */
+const PAUSE_SETTLE_MS = 8_000;
+
+/**
+ * "Back on" is said once, over the socket. A phone whose own connection was
+ * down at that moment never hears it and stays on "paused" for the rest of the
+ * live, so the stream's own answer clears it too. Not straight after the
+ * pause: that answer may have been on its way since before it.
+ */
+export function missedResume(stream: unknown, pausedAt: number | null, now = Date.now()): boolean {
+  const status = (stream as StreamState | null | undefined)?.status?.toUpperCase();
+  return pausedAt != null && status === 'LIVE' && now - pausedAt >= PAUSE_SETTLE_MS;
+}
+
 /** On-air broadcasts by newest start, followed by the latest replays. */
 export function sortLiveThenReplays<T extends StreamState>(rows: T[]): T[] {
   const onAir = (row: T) => (isStreamLive(row) ? 0 : 1);

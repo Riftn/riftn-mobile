@@ -11108,6 +11108,7 @@
     "tokenAmount": "{{amount}} رموز"
   },
   "goLive": {
+    "flipFailed": "تعذر تبديل الكاميرا",
     "camera": "الكاميرا",
     "microphone": "الميكروفون",
     "selectDevice": "شغّل الكاميرا أو الميكروفون",

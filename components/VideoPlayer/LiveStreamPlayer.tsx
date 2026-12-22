@@ -1,7 +1,8 @@
 import { externalPlaylist } from "../../libs/external-playlist";
 import { updateStreamSettings } from "../../services/live.service";
 import { MessageMenuHost, useMessageMenu } from "../Chat/MessageMenuHost";
-import { hasStreamEnded, OFFLINE_CONFIRM_MS } from '../../libs/live-status';
+import { hasStreamEnded, missedResume, OFFLINE_CONFIRM_MS } from '../../libs/live-status';
+import { inProducerRoom } from '../../libs/live-producer';
 import { IOS_TOKEN_STORE, usePurchaseOfferVisible } from "../../config/storefront";
 import GlassTipSheet from "../Tip/GlassTipSheet";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
@@ -621,6 +622,23 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     };
   }, [streamPaused, graceCountdown]);
 
+  // Back on air without this phone hearing it (its own connection was down).
+  const pausedAtRef = useRef<number | null>(null);
+  useEffect(() => {
+    pausedAtRef.current = isPausedEffective ? pausedAtRef.current ?? Date.now() : null;
+  }, [isPausedEffective]);
+  useEffect(() => {
+    if (!missedResume(streamEntity, pausedAtRef.current)) return;
+    setStreamPaused(false);
+    setSocketStatus("LIVE");
+    setGraceCountdown(0);
+  }, [streamEntity]);
+  useEffect(() => {
+    if (!isPausedEffective) return;
+    const timer = setInterval(() => refetchStream(true), 10_000);
+    return () => clearInterval(timer);
+  }, [isPausedEffective, refetchStream]);
+
   // During a publisher pause the room stays open while its media is detached.
   const isLiveEffective =
     !isEndedStatus && (socketStatus === "LIVE" || isPausedEffective || (isLiveStatus && socketStatus !== "ENDED"));
@@ -957,7 +975,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     if (!streamId) return;
     const subs: Array<() => void> = [];
     const bind = (evt: LivestreamEvents, handler: (d: any) => void) => {
-      const off = socketOn(evt, handler) || (() => {});
+      const off = socketOn(evt, inProducerRoom(streamId, handler)) || (() => {});
       subs.push(off);
     };
     bind(LivestreamEvents.SendMessage, (payload: any) => {
