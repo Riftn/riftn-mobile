@@ -37,6 +37,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { PageTabs } from "../components/page/PageKit";
+import { useOpenPage } from "../components/page/openPage";
 import { 
   getNotifications, 
   markNotificationAsRead, 
@@ -1429,6 +1430,7 @@ const NotificationScreen = () => {
   const queryClient = useQueryClient();
   const { isMinimal, skin: toolbarSkin, theme: themeName } = useAppTheme();
   const scroller = themeName === 'scroller';
+  const openPage = useOpenPage();
   const toolbarInk = scroller ? '#FFFFFF' : toolbarSkin?.tabIconActive ?? '#E4E4E7';
   const insets = useSafeAreaInsets();
   const { patchUser } = useAuthActions();
@@ -2847,8 +2849,10 @@ const NotificationScreen = () => {
   // refreshes it and a pull on the header closes it (Requests board: pulling
   // to refresh used to close the drawer instead).
   const drawerRefresh = useMemo(() => ({ refreshing, onRefresh }), [refreshing, onRefresh]);
+  // The line sits midway between the last icon and the edge of the first tab;
+  // on the open page the tab brings 10pt of that space itself.
   const toolbar = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', ...(scroller ? null : { borderRightWidth: 1, borderRightColor: '#ffffff24', marginRight: 3 }) }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', ...(scroller ? null : { borderRightWidth: 1, borderRightColor: '#ffffff24', marginRight: openPage ? 3 : 11 }) }}>
       <TouchableOpacity
         onPress={() => {
           setQuickSettingsMounted(true);
