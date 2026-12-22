@@ -374,6 +374,8 @@ const LOVE_BLOOM = [
 ] as const;
 
 const SHORTS_LAYOUT = "shorts-button-position";
+/** Immersive opens with the buttons on the side, so it keeps a choice of its own. */
+const IMMERSIVE_SHORTS_LAYOUT = "shorts-button-position-immersive";
 
 interface ActionButtonProps {
   side: boolean;
@@ -3941,8 +3943,14 @@ function readShortsLayout(): Promise<"side" | "bottom" | null> {
     return savedShortsLayout;
   }, () => null);
 }
+let savedImmersiveSide: boolean | null = null;
+function readImmersiveSide(): Promise<boolean> {
+  if (savedImmersiveSide !== null) return Promise.resolve(savedImmersiveSide);
+  return AsyncStorage.getItem(IMMERSIVE_SHORTS_LAYOUT).then(value => (savedImmersiveSide ??= value !== "bottom"), () => true);
+}
 // Warm it before the first Short is opened.
 void readShortsLayout();
+void readImmersiveSide();
 
 const ShortsViewerScreen = ({ home, panel, filters }: {
   home?: HomeMode;
@@ -3951,18 +3959,24 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
 }) => {
   const { theme } = useAppTheme();
   const [position, setPosition] = useState<"side" | "bottom" | null>(savedShortsLayout);
-  const [immersiveSide, setImmersiveSide] = useState(true);
+  const [immersiveSide, setImmersiveSide] = useState(savedImmersiveSide ?? true);
   const preferSide = theme === "immersive" ? immersiveSide : position ? position === "side" : theme === "scroller";
   useEffect(() => {
     let mounted = true;
     void readShortsLayout().then(value => {
       if (mounted && value) setPosition(current => current ?? value);
     });
+    void readImmersiveSide().then(value => { if (mounted) setImmersiveSide(value); });
     return () => { mounted = false; };
   }, []);
   const toggleLayout = () => {
     const next = preferSide ? "bottom" : "side";
-    if (theme === "immersive") return setImmersiveSide(!immersiveSide);
+    if (theme === "immersive") {
+      savedImmersiveSide = !immersiveSide;
+      setImmersiveSide(savedImmersiveSide);
+      void AsyncStorage.setItem(IMMERSIVE_SHORTS_LAYOUT, next).catch(() => {});
+      return;
+    }
     setPosition(next);
     savedShortsLayout = next;
     savedShortsLayoutRead = true;

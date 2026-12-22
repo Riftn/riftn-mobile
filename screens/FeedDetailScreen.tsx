@@ -339,10 +339,6 @@ export function FeedDetailEmbedded({ tokenId, onClose, bottomInset }: { tokenId:
 
 function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embeddedBottomInset = 0 }: EmbeddedProps = {}) {
   const embedded = embeddedTokenId != null;
-  // A pushed post page has the app-wide bottom bar floating over it, so the
-  // comment box and the list's end sit above the bar the same way they do
-  // inside Home. (The bar stands down while the keyboard is up.)
-  const bottomInset = embedded ? embeddedBottomInset : TAB_BAR_CONTENT_INSET;
   const { t } = useTranslation();
   const { isMinimal, skin, theme: themeName } = useAppTheme();
   // Immersive draws its feed bar as one capsule; the logo bar is not there to keep.
@@ -350,6 +346,12 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   const { width: windowWidth } = useWindowDimensions();
   const stageLayout = windowWidth < POST_STAGE_MAX_WIDTH;
   const route = useRoute<any>();
+  // A pushed post page has the app-wide bottom bar floating over it, so the
+  // comment box and the list's end sit above the bar the same way they do
+  // inside Home. (The bar stands down while the keyboard is up.) A post opened
+  // over the notifications on iPhone covers that bar, so it keeps no room for it.
+  const overBar = !embedded && Platform.OS === "ios" && !!route?.params?.overDrawer;
+  const bottomInset = embedded ? embeddedBottomInset : overBar ? 0 : TAB_BAR_CONTENT_INSET;
   const navigation = useNavigation<any>();
   
   // Get params - tokenId and optional commentId for highlighting
@@ -374,7 +376,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   // a modal a post that was gone left no way out. The page keeps clear of the
   // status bar and the home bar itself there.
   const safeInsets = useSafeAreaInsets();
-  const ownSafeArea = !embedded && Platform.OS === "ios" && !!route?.params?.overDrawer;
+  const ownSafeArea = overBar;
 
   const user = useUser();
   const viewerWallet = (user?.address || user?.walletAddress || "").toLowerCase();
@@ -2054,11 +2056,11 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
     && !mediaAttachment && !recorder.isRecording && !emojiPickerVisible && !gifPickerVisible;
   useEffect(() => {
     Animated.timing(composerSlide, {
-      toValue: hideComposer ? composerHeight + 8 + bottomInset : 0,
+      toValue: hideComposer ? composerHeight + 8 + bottomInset + (ownSafeArea ? safeInsets.bottom : 0) : 0,
       duration: 220,
       useNativeDriver: true,
     }).start();
-  }, [hideComposer, composerHeight, composerSlide, bottomInset]);
+  }, [hideComposer, composerHeight, composerSlide, bottomInset, ownSafeArea, safeInsets.bottom]);
 
   const stageGlassTint = isMinimal ? "rgba(0,0,0,0.2)" : "rgba(12,12,14,0.2)";
 

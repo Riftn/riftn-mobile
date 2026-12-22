@@ -198,6 +198,9 @@ it('shares the Shorts layout choice between the post menu and the visible slides
   expect(viewer).toContain('shortsLayout={{ side: preferSide, toggle: toggleLayout }}');
   expect(viewer).toContain('preferSide={preferSide}');
   expect(viewer).toContain('AsyncStorage.setItem(SHORTS_LAYOUT, next)');
+  // Immersive keeps its own choice, on the side until the reader changes it.
+  expect(viewer).toContain('AsyncStorage.setItem(IMMERSIVE_SHORTS_LAYOUT, next)');
+  expect(viewer).toContain('useState(savedImmersiveSide ?? true)');
   expect(viewer).toContain('const immersiveRail = appTheme.theme === "immersive";');
   expect(viewer).toContain('right: side ? (immersiveRail ? railRight + 60 : EDGE + 56) : EDGE');
   expect(viewer).toContain('style={side ? [styles.actionCell, scrollerAction && styles.scrollerCell] : styles.actionRowCell}');
