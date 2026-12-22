@@ -8172,6 +8172,23 @@
     "filedOn": "Abierto el {{date}}"
   },
   "stages": {
+    "reconnecting": "Reconectando con el escenario…",
+    "reconnected": "Has vuelto al escenario",
+    "connectionLost": "Se perdió la conexión con el escenario. Vuelve a unirte cuando tengas conexión.",
+    "micRetry": "No se pudo abrir el micrófono. Toca la mano para reintentar.",
+    "movedToAudience": "El anfitrión te devolvió al público",
+    "couldNotBringUp": "No se pudo subir a esta persona. Puede que haya salido del escenario.",
+    "couldNotDecline": "No se pudo rechazar la solicitud. Inténtalo de nuevo.",
+    "couldNotRemoveSpeaker": "No se pudo quitar a ese orador. Inténtalo de nuevo.",
+    "decline": "Rechazar",
+    "voiceEffects": {
+      "none": "Normal",
+      "deep": "Grave",
+      "chipmunk": "Ardilla",
+      "robot": "Robot",
+      "echo": "Eco",
+      "radio": "Radio"
+    },
     "crowdEnergy": {
       "onFire": "En llamas",
       "buzzing": "Animado",
