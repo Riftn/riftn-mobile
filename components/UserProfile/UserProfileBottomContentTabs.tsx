@@ -107,6 +107,8 @@ interface UserProfileBottomContentTabsProps {
   defaultTab?: ProfileDefaultTab;
   /** Grid or list the owner chose for the All tab (`customs.defaultProfileView`). */
   defaultView?: ProfileViewMode;
+  /** The owner keeps their books on their profile (on unless they hid them). */
+  showBooks?: boolean;
   /** Someone else's profile whose owner made their Dislikes tab public. */
   showDislikesTab?: boolean;
   /** Someone else's profile whose owner made their Likes tab public (private by default). */
@@ -202,6 +204,7 @@ const UserProfileBottomContentTabsInner: React.FC<
   pendingTab = null,
   onPendingTabConsumed,
   defaultTab = DEFAULT_PROFILE_TAB,
+  showBooks = true,
   showDislikesTab = false,
   showLikesTab = false,
   showCollectedTab = true,
@@ -670,10 +673,10 @@ const UserProfileBottomContentTabsInner: React.FC<
         <Animated.View style={expandedHeaderStyle} onLayout={handleHeaderLayout}>{profileHeader}</Animated.View>
         {TabBar}
         {ContentToolbar}
-        <ProfileBooksRow address={address} />
+        {showBooks ? <ProfileBooksRow address={address} /> : null}
       </View>
     );
-  }, [profileHeader, handleHeaderLayout, TabBar, ContentToolbar, expandedHeaderStyle, address]);
+  }, [profileHeader, handleHeaderLayout, TabBar, ContentToolbar, expandedHeaderStyle, address, showBooks]);
 
   if (!address) return null;
 

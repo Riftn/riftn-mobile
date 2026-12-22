@@ -4922,6 +4922,7 @@
     }
   },
   "notifications": {
+    "olderLeft": "Silindi. Hâlâ daha eski bildirimler var. Onları da silmek için seçin.",
     "moreOptions": "Bildirim seçenekleri",
     "muteThisAccount": "bu hesap",
     "muteTypeAction": "{{type}} bildirimlerini sessize al",
@@ -23426,6 +23427,8 @@
     "close": "Kapat"
   },
   "profileCards": {
+    "booksHint": "Yayımladığın kitaplar profilinin altında bir sırada, ziyaret eden herkese görünür.",
+    "books": "Kitaplarımı göster",
     "title": "Profilimde",
     "level": "Yayıncı seviyemi göster",
     "levelHint": "XP, seri ve koleksiyon kartlarının olduğu seviye kartı. Sadece sen görürsün.",
@@ -23703,6 +23706,7 @@
     "yesterday": "Dün"
   },
   "books": {
+    "addToLibrary": "Kitaplığa ekle",
     "addChapter": "Bölüm ekle",
     "addChapterBody": "Bölümü yapıştır. Okurlar hemen ya da seçtiğin saatte alır.",
     "ageRating": "Yaş sınırı",
