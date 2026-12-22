@@ -105,20 +105,22 @@ const Dropdown: React.FC<Props> = ({
                 <TouchableOpacity
                   accessibilityRole="button"
                   accessibilityState={{ selected: value === item.value, disabled: !!item.disabled }}
+                  // Colours by value: in a sheet over a sheet on Android the class
+                  // ones came out white on System Light's white.
                   style={scroller ? {
                     minHeight: 48, marginVertical: 2, borderRadius: 12, borderBottomWidth: 0,
                     backgroundColor: item.value === value ? colors.accent + "1F" : "transparent",
-                  } : undefined}
+                  } : { borderBottomColor: "#2A2A2E" }}
                   disabled={!!item.disabled}
                   onPress={() => {
                     if (item.disabled) return;
                     choose(item.value);
                   }}
-                  className={`px-3 py-3 border-b border-theme-neutrals-700 flex-row items-center justify-between ${
+                  className={`px-3 py-3 border-b flex-row items-center justify-between ${
                     item.disabled ? "opacity-50" : ""
                   }`}
                 >
-                  <Text style={scroller ? { flex: 1, marginRight: 8, fontWeight: item.value === value ? "600" : "400" } : undefined} className={item.disabled ? "text-theme-neutrals-500" : "text-white"}>
+                  <Text style={[{ color: item.disabled ? "#8B8D90" : "#FFFFFF" }, scroller ? { flex: 1, marginRight: 8, fontWeight: item.value === value ? "600" : "400" } : null]}>
                     {item.label}
                   </Text>
                   {item.value === value ? (

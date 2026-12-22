@@ -8387,6 +8387,8 @@
     "frontRow": "الصف الأمامي",
     "share": "مشاركة",
     "minimize": "تصغير",
+    "handRaisedBy": "رفع {{name}} يده",
+    "handUpNote": "يدك مرفوعة. يمكن للمضيف دعوتك إلى المنصة.",
     "raisedHands": "ارفع يديك ({{count}})",
     "onStage": "على خشبة المسرح",
     "noSpeakers": "لا يوجد متحدثون حتى الآن",

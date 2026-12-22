@@ -2,8 +2,8 @@
  * StageCaptions
  * =============
  * Subtitles in a live stage: the last few lines the speakers said, in the
- * language this listener picked, above the room's controls. Lines come from
- * web speakers (see hooks/useStageCaptions). A row with the toggle and the
+ * language this listener picked, above the room's controls. A speaker can also
+ * switch off the subtitling of their own voice. A row with the toggle and the
  * language picker sits on top, as on web's StageCaptions.
  */
 import React, { useMemo } from "react";
@@ -14,17 +14,20 @@ import Dropdown from "../ui/Dropdown";
 import {
   CAPTION_LANGUAGES,
   setCaptionLanguage,
+  setSendCaptions,
   setShowCaptions,
   useCaptionLanguage,
+  useSendCaptions,
   useShowCaptions,
   useStageCaptionFeed,
 } from "../../hooks/useStageCaptions";
 
 const AS_SPOKEN = "source";
 
-const StageCaptions: React.FC<{ spaceId: string; speakerWallets: string[] }> = ({ spaceId, speakerWallets }) => {
+const StageCaptions: React.FC<{ spaceId: string; speakerWallets: string[]; canSpeak?: boolean }> = ({ spaceId, speakerWallets, canSpeak = false }) => {
   const { t } = useTranslation();
   const show = useShowCaptions();
+  const sending = useSendCaptions();
   const language = useCaptionLanguage();
   const lines = useStageCaptionFeed(spaceId, speakerWallets, show);
   const options = useMemo(
@@ -62,9 +65,29 @@ const StageCaptions: React.FC<{ spaceId: string; speakerWallets: string[] }> = (
         >
           <Icon name="Captions" size={20} color={show ? "#FFFFFF" : "rgba(255,255,255,0.55)"} />
           <Text style={{ color: show ? "#FFFFFF" : "rgba(255,255,255,0.55)", fontSize: 13, fontWeight: "600", flexShrink: 1 }} numberOfLines={1}>
-            {active && show ? t("stages.subtitlesIn", { language: active.name }) : t("stages.subtitles")}
+            {active && show && !canSpeak ? t("stages.subtitlesIn", { language: active.name }) : t("stages.subtitles")}
           </Text>
         </TouchableOpacity>
+        {canSpeak && (
+          <TouchableOpacity
+            onPress={() => setSendCaptions(!sending)}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: sending }}
+            accessibilityLabel={t("calls.subtitleMyVoice")}
+            style={{
+              width: 44,
+              height: 44,
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: 10,
+              backgroundColor: "rgba(255,255,255,0.08)",
+              borderWidth: 1,
+              borderColor: sending ? "rgba(255,255,255,0.35)" : "rgba(255,255,255,0.12)",
+            }}
+          >
+            <Icon name="AudioLines" size={20} color={sending ? "#FFFFFF" : "rgba(255,255,255,0.55)"} />
+          </TouchableOpacity>
+        )}
         {show && (
           <View style={{ marginLeft: "auto", width: 150, maxWidth: "100%" }}>
             <Dropdown
@@ -103,6 +126,7 @@ export default React.memo(
   StageCaptions,
   (a, b) =>
     a.spaceId === b.spaceId &&
+    a.canSpeak === b.canSpeak &&
     a.speakerWallets.length === b.speakerWallets.length &&
     a.speakerWallets.every((wallet, i) => wallet === b.speakerWallets[i]),
 );

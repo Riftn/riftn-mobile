@@ -6,15 +6,17 @@ import { subscribeTapBursts, type TapBurst } from "../../libs/tap-reaction-layer
 import { TAP_LIKE_ANIMATION_MS, TAP_LOVE_ANIMATION_MS } from "../../libs/tap-gesture";
 
 /** Room the widest burst needs around its centre; taps near an edge slide in. */
-const MARGIN = 72;
-const SIZE = 64;
+const MARGIN = 104;
+const SIZE = 96;
+/** Drawn above the tap, where the finger does not cover it. */
+const LIFT = 40;
 
 const LOVE_BLOOM = [
-  { x: -14, y: -54, size: 14 },
-  { x: -44, y: -30, size: 10 },
-  { x: 38, y: -34, size: 11 },
-  { x: -50, y: 2, size: 8 },
-  { x: 46, y: 4, size: 9 },
+  { x: -21, y: -81, size: 21 },
+  { x: -66, y: -45, size: 15 },
+  { x: 57, y: -51, size: 17 },
+  { x: -75, y: 3, size: 12 },
+  { x: 69, y: 6, size: 14 },
 ] as const;
 
 type Live = TapBurst & { id: number };
@@ -57,7 +59,7 @@ function TapReactionLayer() {
           key={burst.id}
           burst={burst}
           x={keepInside(burst.x, width)}
-          y={keepInside(burst.y, height)}
+          y={keepInside(burst.y - LIFT, height)}
           reduceMotion={reduceMotion}
           onDone={() => setBursts((current) => current.filter((b) => b.id !== burst.id))}
         />
@@ -107,11 +109,11 @@ const BurstView = memo(function BurstView({ burst, x, y, reduceMotion, onDone }:
         }}
       >
         {emoji ? (
-          <ReactionEmoji reaction={burst.reaction} animate size={SIZE} textStyle={{ fontSize: 54, lineHeight: SIZE }} />
+          <ReactionEmoji reaction={burst.reaction} animate size={SIZE} textStyle={{ fontSize: 80, lineHeight: SIZE }} />
         ) : (
           <Icon
             name="Heart"
-            size={love ? 72 : 64}
+            size={love ? 112 : 96}
             color={love ? "#F43F5E" : "#0EA5E9"}
             fill={love ? "#F43F5E" : "#0EA5E9"}
           />

@@ -1092,6 +1092,7 @@ const LiveStageModal: React.FC = () => {
         <StageCaptions
           spaceId={currentSpace.id}
           speakerWallets={[currentSpace.host_wallet_address, ...speakers.map(p => p.wallet_address)]}
+          canSpeak={canSpeak}
         />
         </View>
 
@@ -1178,6 +1179,40 @@ const LiveStageModal: React.FC = () => {
           </>
         )}
 
+        {/* The hand key alone never said it worked: people raised and lowered
+            it a dozen times. This stays for as long as the hand is up. */}
+        {isListenerRole && hasRaisedHand && (
+          <View
+            accessibilityLiveRegion="polite"
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 10,
+              marginHorizontal: 16,
+              marginTop: 10,
+              paddingLeft: 12,
+              paddingRight: 6,
+              minHeight: 48,
+              borderRadius: STAGE_KEY_RADIUS,
+              borderWidth: 1,
+              borderColor: "rgba(255,255,255,0.35)",
+            }}
+          >
+            <Icon name="Hand" size={18} color="#FFFFFF" />
+            <Text style={{ flex: 1, color: "#FFFFFF", fontSize: 13, lineHeight: 18, paddingVertical: 6 }}>
+              {t("stages.handUpNote")}
+            </Text>
+            <TouchableOpacity
+              onPress={lowerHand}
+              hitSlop={6}
+              accessibilityRole="button"
+              style={{ minHeight: 36, justifyContent: "center", paddingHorizontal: 8 }}
+            >
+              <Text style={{ color: "#FFFFFF", fontSize: 13, fontWeight: "700" }}>{t("stages.lowerHand")}</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* Controls. Wraps so a long guest sign-in label drops above Leave
             instead of pushing both buttons off the screen edges. */}
         <View
@@ -1256,15 +1291,22 @@ const LiveStageModal: React.FC = () => {
                 width: STAGE_KEY,
                 height: STAGE_KEY,
                 borderRadius: STAGE_KEY_RADIUS,
-                // Solid key while the hand is up, the same fill as the host's End button.
-                backgroundColor: hasRaisedHand ? "#F4F4F5" : "rgba(255,255,255,0.08)",
+                backgroundColor: "rgba(255,255,255,0.08)",
                 borderWidth: hasRaisedHand ? 0 : 1,
                 borderColor: "rgba(255,255,255,0.12)",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <Icon name="Hand" size={20} color={hasRaisedHand ? "#09090B" : "rgba(255,255,255,0.7)"} />
+              {/* Solid while the hand is up. On a view inside the key: a grey
+                  fill on the key itself is repainted with the theme's control
+                  material, so raised and lowered looked the same. */}
+              {hasRaisedHand && (
+                <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: STAGE_KEY_RADIUS, backgroundColor: "hsla(0,0%,96%,1)" }} />
+              )}
+              <View>
+                <Icon name="Hand" size={20} color={hasRaisedHand ? "hsla(0,0%,4%,1)" : "rgba(255,255,255,0.7)"} />
+              </View>
             </TouchableOpacity>
           )}
 

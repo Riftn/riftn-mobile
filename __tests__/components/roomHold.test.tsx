@@ -15,6 +15,8 @@ const mockRoom = jest.fn(() => ({
   isLoading: false, isHost: false, addReaction: mockAdd, removeReaction: mockRemove,
 }));
 
+jest.mock('../../hooks/useComposeTranslate', () => ({ useComposeTranslate: () => ({ busy: false, lang: 'en', pickerOpen: false }) }));
+jest.mock('../../components/Settings/LanguageSelectModal', () => 'LanguageSelectModal');
 jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("@react-navigation/native", () => ({ NavigationContext: require("react").createContext(null) }));
 jest.mock("react-native", () => ({
