@@ -56,6 +56,19 @@ export function isLowEndDevice(): boolean {
   return deviceTier() !== 'full';
 }
 
+/** 6GB iPhones report about 5.5GB; 4GB ones about 3.7GB. */
+const SCENE_MOVES_BYTES = 5 * GB;
+
+/**
+ * Can this phone keep a live theme scene drawing while a list scrolls? An
+ * iPhone draws the scene in its own process, so one with the memory of a
+ * recent model has the room. Android draws it inside the app's own frame,
+ * where it costs the scroll its smoothness, so there the scene waits.
+ */
+export function sceneMovesOnScroll(): boolean {
+  return Platform.OS === 'ios' && (totalMemory() ?? 0) >= SCENE_MOVES_BYTES;
+}
+
 /** For error rows, so a report can be matched to the lighter app. */
 export function deviceTierTag(): { deviceTier: DeviceTier; totalMemoryGb?: number } {
   const bytes = totalMemory();

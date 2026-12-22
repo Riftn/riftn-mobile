@@ -8,7 +8,7 @@ import { isBackdropOnScreen, isThemeBackdropVisible, subscribeThemeBackdrop } fr
 import { isAmbientHeld, subscribeAmbientHold, isAnyListScrolling, subscribeListsMoving, subscribeListsIdle, isFeedScrolling, subscribeFeedScrollStart, subscribeFeedSettled } from "../../libs/scrollActivity";
 import { createLogger } from "../../libs/logger";
 import { visualActivity } from "../../libs/visualActivity";
-import { deviceTier } from "../../libs/deviceTier";
+import { deviceTier, sceneMovesOnScroll } from "../../libs/deviceTier";
 import GlassBackdrop from './GlassBackdrop';
 import WinterBackdrop from './WinterBackdrop';
 import { useFrameCallback } from "react-native-reanimated";
@@ -18,6 +18,7 @@ import { FROST_SNAPSHOT_SCRIPT } from "../../libs/backdropFrostScript";
 
 const log = createLogger("ThemeBackdrop");
 const sceneHeld = Platform.OS === "android" ? isAmbientHeld : isAnyListScrolling;
+const MOVES_ON_SCROLL = sceneMovesOnScroll();
 
 /**
  * The live background of web's canvas themes, running behind the app.
@@ -134,11 +135,14 @@ const ThemeBackdrop: React.FC = () => {
   // budget: traced on a Galaxy S24+ under Cosmic, the render thread spent
   // ~9ms a frame against 8.3ms at 120Hz, most of it waiting on the GPU. The
   // scene holds its last frame through the fling and resumes on settle.
+  // Recent iPhones have the room, so there it keeps moving (sceneMovesOnScroll)
+  // and only the card frost copy, which repaints every card, waits.
   const stillRef = useRef(false);
   const sync = useCallback(() => {
-    const running = !stillRef.current && visualActivity.isVisualActive() && isThemeBackdropVisible() && !sceneHeld();
+    const moving = sceneHeld();
+    const running = !stillRef.current && visualActivity.isVisualActive() && isThemeBackdropVisible() && (MOVES_ON_SCROLL || !moving);
     webRef.current?.injectJavaScript(
-      `window.dehubBackdrop&&window.dehubBackdrop.pause(${running ? "false" : "true"});true;`,
+      `window.__dehubListMoving=${moving};window.dehubBackdrop&&window.dehubBackdrop.pause(${running ? "false" : "true"});true;`,
     );
   }, []);
 

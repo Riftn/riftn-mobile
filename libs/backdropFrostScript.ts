@@ -113,7 +113,7 @@ export const FROST_SNAPSHOT_SCRIPT = `(function(){
   }
   var raf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = function(cb){
-    return raf(function(t){ cb(t); if (want) { want = false; grab(); } });
+    return raf(function(t){ cb(t); if (want && !window.__dehubListMoving) { want = false; grab(); } });
   };
   window.__dehubFrost = { grab: function(){ want = true; } };
   // First copy soon after the scene's first frames, then a slow refresh while

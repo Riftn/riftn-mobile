@@ -49,7 +49,10 @@ import {
   type EarningsTx,
 } from "../services/earnings.service";
 import { personName, personHandle, shortWallet } from "../libs/person-name";
-import Svg, { Circle, G } from "react-native-svg";
+import Svg, { Circle, Path } from "react-native-svg";
+import Icon from "../components/ui/Icon";
+import { tokensWord } from "../libs/token-label";
+import { earningPostLink } from "../libs/earning-post-link";
 
 type Preset = "today" | "yesterday" | "7" | "30" | "90" | "month" | "year" | "all" | "custom";
 const PRESETS: Preset[] = ["today", "yesterday", "7", "30", "90", "month", "year", "all", "custom"];
@@ -347,10 +350,11 @@ function affiliateMove(t: TFunction, aff: EarningsAffiliate): string {
   }
 }
 
-function TxRow({ tx, first }: { tx: EarningsTx; first: boolean }) {
+function TxRow({ tx, first, onOpen }: { tx: EarningsTx; first: boolean; onOpen: (link: NonNullable<ReturnType<typeof earningPostLink>>) => void }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const aff = tx.affiliate ?? null;
+  const link = earningPostLink(tx);
   const who = tx.from ? personHandle(tx.from, personName(tx.from)) : null;
   const what = aff
     ? [affiliateMove(t, aff), aff.post?.name].filter(Boolean).join(" · ")
@@ -400,6 +404,13 @@ function TxRow({ tx, first }: { tx: EarningsTx; first: boolean }) {
             : null}
           {line(t("earnings.paidTo", { defaultValue: "Paid to" }), tx.paidTo === "wallet" ? t("earnings.paidWallet", { defaultValue: "Your wallet" }) : t("earnings.paidBalance", { defaultValue: "Your Tokens balance" }))}
           {line(t("earnings.reference", { defaultValue: "Reference" }), tx.id)}
+          {link ? (
+            <Pressable onPress={() => onOpen(link)} accessibilityRole="link" hitSlop={6} style={styles.viewPost} testID="earning-view-post">
+              <Text style={[styles.link, { textDecorationLine: "underline" }]}>
+                {link.kind === "post" ? t("earnings.viewPost", { defaultValue: "View post" }) : t("earnings.viewSale", { defaultValue: "View fraction sale" })}
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
     </View>
@@ -416,9 +427,48 @@ function filterLabel(t: TFunction, f: EarningFilter): string {
   return f === "fractions" ? t("earnings.srcFractions", { defaultValue: "Fractions" }) : sourceLabel(t, f);
 }
 
-/** Payment count, then one line per category with a pie on the right (Requests: compact payments chart). */
+/** Filled slice from `from` to `to` (0-1, clockwise from 12) on a 42x42 box. Same as web. */
+function pieSlice(from: number, to: number): string {
+  // A full circle has no arc between its two ends, so it stops a hair short.
+  const end = Math.min(to, from + 0.9999);
+  const at = (f: number) => {
+    const a = 2 * Math.PI * f - Math.PI / 2;
+    return `${(21 + 20 * Math.cos(a)).toFixed(3)} ${(21 + 20 * Math.sin(a)).toFixed(3)}`;
+  };
+  return `M21 21L${at(from)}A20 20 0 ${end - from > 0.5 ? 1 : 0} 1 ${at(end)}Z`;
+}
+
+/** Category, payment count, amount: the two numbers sit in their own left-aligned columns. */
+function BreakdownLine({ label, payments, amount, dot, muted, strong, sub, info }: {
+  label: string;
+  payments: string;
+  amount: string;
+  dot?: string;
+  muted?: boolean;
+  strong?: boolean;
+  /** Indented under the line it belongs to. */
+  sub?: boolean;
+  /** This line opens more detail when pressed. */
+  info?: boolean;
+}) {
+  const text = [styles.bdText, muted && { color: MUTED, fontSize: 12 }, strong && { fontWeight: "700" as const }];
+  return (
+    <View style={[styles.bdLine, sub && { minHeight: 28 }]}>
+      <View style={styles.bdName}>
+        {dot ? <View style={[styles.bdDot, { backgroundColor: dot }]} /> : sub ? <View style={styles.bdDot} /> : null}
+        <Text style={[text, { flexShrink: 1 }]} numberOfLines={sub ? 2 : 1}>{label}</Text>
+        {info ? <Icon name="Info" size={14} color={MUTED} /> : null}
+      </View>
+      <Text style={[text, styles.bdCount]} numberOfLines={1}>{payments}</Text>
+      <Text style={[text, styles.bdAmount]} numberOfLines={1}>{amount}</Text>
+    </View>
+  );
+}
+
+/** One line per category in two left-aligned columns, then a filled pie. Pressing Fractions splits it into sold and held. */
 function Breakdown({ summary, onPick }: { summary: EarningsSummary; onPick: (f: EarningFilter) => void }) {
   const { t } = useTranslation();
+  const [detail, setDetail] = useState(false);
   const by = new Map(summary.sources.map((s) => [s.source, s]));
   const sum = (srcs: readonly EarningSource[]) => srcs.reduce((a, s) => ({ gross: a.gross + (by.get(s)?.gross ?? 0), count: a.count + (by.get(s)?.count ?? 0) }), { gross: 0, count: 0 });
   const rows: { id: EarningFilter | "other"; gross: number; count: number }[] = BREAKDOWN.map((f) => ({ id: f, ...sum(filterSources(f)!) }));
@@ -427,46 +477,58 @@ function Breakdown({ summary, onPick }: { summary: EarningsSummary; onPick: (f: 
   if (other.gross > 0 || other.count > 0) rows.push({ id: "other", ...other });
   const total = rows.reduce((a, r) => a + Math.max(0, r.gross), 0);
   const payments = rows.reduce((a, r) => a + r.count, 0);
-  const C = 2 * Math.PI * 16;
+  const sales = sum(["fractionSales"]);
+  const held = sum(["fractionShares"]);
   let start = 0;
-  const sales = by.get("fractionSales")?.gross ?? 0;
-  const held = by.get("fractionShares")?.gross ?? 0;
+  const slices = rows.map((r) => {
+    const from = start;
+    if (total > 0) start += Math.max(0, r.gross) / total;
+    return { from, to: start };
+  });
   return (
-    <View style={{ flexDirection: "row", gap: 16, paddingHorizontal: 16, paddingTop: 16 }} testID="earnings-breakdown">
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={[styles.rowTitle, { marginBottom: 4 }]}>{t("earnings.txCount", { n: formatCount(payments), defaultValue: "{{n}} payments" })}</Text>
-        {rows.map((r, i) => (
-          <Pressable key={r.id} disabled={r.id === "other"} onPress={() => r.id !== "other" && onPick(r.id)} style={{ minHeight: 32, flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: PIE[i] }} />
-            <Text style={{ flex: 1, color: "#FFFFFF", fontSize: 13 }} numberOfLines={1}>
-              {r.id === "other" ? t("earnings.srcOther", { defaultValue: "Other" }) : filterLabel(t, r.id)}
-              <Text style={styles.rowMeta}>{"  "}{formatCount(r.count)}</Text>
-              {r.id === "fractions" && sales > 0 && held > 0 ? (
-                <Text style={[styles.rowMeta, { fontSize: 11 }]}>{"  "}{t("earnings.fractionsSplit", { sales: money(sales), held: money(held), defaultValue: "sales {{sales}} · held {{held}}" })}</Text>
+    <View style={{ paddingHorizontal: 16, paddingTop: 16, gap: 16 }} testID="earnings-breakdown">
+      <View>
+        <BreakdownLine muted label="" payments={t("earnings.colPayments", { defaultValue: "Payments" })} amount={tokensWord()} />
+        {rows.map((r, i) => {
+          const splits = r.id === "fractions" && r.count > 0;
+          return (
+            <React.Fragment key={r.id}>
+              <Pressable
+                disabled={r.id === "other"}
+                onPress={() => { if (splits) setDetail((v) => !v); else if (r.id !== "other") onPick(r.id); }}
+                accessibilityRole="button"
+                accessibilityState={splits ? { expanded: detail } : undefined}
+              >
+                <BreakdownLine
+                  dot={PIE[i]}
+                  label={r.id === "other" ? t("earnings.srcOther", { defaultValue: "Other" }) : filterLabel(t, r.id)}
+                  payments={formatCount(r.count)}
+                  amount={money(r.gross)}
+                  info={splits}
+                />
+              </Pressable>
+              {splits && detail ? (
+                <View testID="earnings-fractions-detail">
+                  <BreakdownLine sub muted label={sourceLabel(t, "fractionSales")} payments={formatCount(sales.count)} amount={money(sales.gross)} />
+                  <BreakdownLine sub muted label={sourceLabel(t, "fractionShares")} payments={formatCount(held.count)} amount={money(held.gross)} />
+                </View>
               ) : null}
-            </Text>
-            <Text style={{ color: "#FFFFFF", fontSize: 13, fontVariant: ["tabular-nums"] }}>{money(r.gross)}</Text>
-          </Pressable>
-        ))}
+            </React.Fragment>
+          );
+        })}
+        <View style={styles.rowLine}>
+          <BreakdownLine strong label={t("earnings.breakdownTotal", { defaultValue: "Total" })} payments={formatCount(payments)} amount={money(total)} />
+        </View>
       </View>
-      <Svg width={96} height={96} viewBox="0 0 42 42" accessibilityLabel={t("earnings.pieLabel", { defaultValue: "Share of earnings by category" })}>
-        <G rotation={-90} origin="21, 21">
-          <Circle cx={21} cy={21} r={16} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth={7} />
-          {total > 0 ? rows.map((r, i) => {
-            const len = (Math.max(0, r.gross) / total) * C;
-            const el = len > 0 ? (
-              <Circle key={r.id} cx={21} cy={21} r={16} fill="none" stroke={PIE[i]} strokeWidth={7} strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-start} />
-            ) : null;
-            start += len;
-            return el;
-          }) : null}
-        </G>
+      <Svg width={128} height={128} viewBox="0 0 42 42" style={{ alignSelf: "center" }} accessibilityLabel={t("earnings.pieLabel", { defaultValue: "Share of earnings by category" })}>
+        <Circle cx={21} cy={21} r={20} fill="rgba(255,255,255,0.1)" />
+        {slices.map((s, i) => (s.to > s.from ? <Path key={rows[i].id} d={pieSlice(s.from, s.to)} fill={PIE[i]} /> : null))}
       </Svg>
     </View>
   );
 }
 
-function Transactions({ range, tz, source, setSource, summary }: { range: EarningsRangeQuery; tz: string; source: EarningFilter | null; setSource: (s: EarningFilter | null) => void; summary: EarningsSummary }) {
+function Transactions({ range, tz, source, setSource, summary, onOpen }: { onOpen: React.ComponentProps<typeof TxRow>["onOpen"]; range: EarningsRangeQuery; tz: string; source: EarningFilter | null; setSource: (s: EarningFilter | null) => void; summary: EarningsSummary }) {
   const { t } = useTranslation();
   const list = useInfiniteQuery({
     queryKey: ["earnings-tx", range, tz, source],
@@ -482,6 +544,8 @@ function Transactions({ range, tz, source, setSource, summary }: { range: Earnin
       {!source ? <Breakdown summary={summary} onPick={setSource} /> : null}
       <PageTabs
         size="sm"
+        // Every type stays in view: the row wraps instead of scrolling sideways.
+        wrap
         value={(source === "fractionSales" || source === "fractionShares" ? "fractions" : source ?? "all") as string}
         onChange={(id) => setSource(id === "all" ? null : (id as EarningFilter))}
         tabs={[{ id: "all", label: t("earnings.allSourcesShort", { defaultValue: "All" }) }, ...TX_FILTERS.map((f) => ({ id: f, label: filterLabel(t, f) }))]}
@@ -493,7 +557,7 @@ function Transactions({ range, tz, source, setSource, summary }: { range: Earnin
       ) : list.isError ? (
         <View style={{ padding: 16 }}><KitButton variant="quiet" label={t("common.retry", { defaultValue: "Retry" })} onPress={() => list.refetch()} /></View>
       ) : items.length ? (
-        <View style={{ marginTop: 4 }}>{items.map((tx, i) => <TxRow key={tx.id} tx={tx} first={i === 0} />)}</View>
+        <View style={{ marginTop: 4 }}>{items.map((tx, i) => <TxRow key={tx.id} tx={tx} first={i === 0} onOpen={onOpen} />)}</View>
       ) : (
         <Text style={[styles.emptyLine, { padding: 16 }]}>{t("earnings.txEmpty", { defaultValue: "No payments match." })}</Text>
       )}
@@ -653,7 +717,11 @@ export default function EarningsScreen() {
         ) : tab === "posts" ? (
           <Posts data={data} onPost={(id) => navigation.navigate(ScreenNames.PostInfo, { tokenId: String(id) })} />
         ) : (
-          <Transactions range={range} tz={tz} source={source} setSource={setSource} summary={data} />
+          <Transactions range={range} tz={tz} source={source} setSource={setSource} summary={data}
+            onOpen={(link) => (link.kind === "post"
+              ? navigation.navigate(ScreenNames.FeedDetail, { postId: String(link.tokenId) })
+              : navigation.navigate(ScreenNames.PostInfo, { tokenId: String(link.tokenId), tab: "ownership" }))}
+          />
         )}
         {data?.truncated ? (
           <Text style={[styles.note, { textAlign: "center" }]}>{t("earnings.truncated", { defaultValue: "Showing the latest 20K payments. Pick a shorter range for the rest." })}</Text>
@@ -666,7 +734,9 @@ export default function EarningsScreen() {
             not above the content where it pushed everything down. */}
         {data ? (
           <View style={{ alignSelf: "flex-start" }}>
-            <KitButton variant="quiet" label={t("earnings.downloadCsv", { defaultValue: "Download CSV" })} disabled={exporting} onPress={exportCsv} />
+            <View style={styles.csv}>
+              <KitButton variant="quiet" label={t("earnings.downloadCsv", { defaultValue: "Download CSV" })} disabled={exporting} onPress={exportCsv} />
+            </View>
           </View>
         ) : null}
       </ScrollView>
@@ -724,8 +794,16 @@ const styles = StyleSheet.create({
   details: { paddingHorizontal: 16, paddingBottom: 12, gap: 4 },
   detailLine: { flexDirection: "row", justifyContent: "space-between", gap: 16 },
   detailValue: { color: "#FFFFFF", fontSize: 12.5, flexShrink: 1, textAlign: "right" },
+  viewPost: { alignSelf: "flex-start", minHeight: 32, justifyContent: "center" },
+  bdLine: { minHeight: 36, flexDirection: "row", alignItems: "center", gap: 12 },
+  bdName: { flex: 1.4, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 8 },
+  bdDot: { width: 10, height: 10, borderRadius: 5 },
+  bdText: { color: "#FFFFFF", fontSize: 13, fontVariant: ["tabular-nums"] },
+  bdCount: { flex: 1, textAlign: "left" },
+  bdAmount: { flex: 1.1, textAlign: "left" },
   linkRow: { paddingHorizontal: 16, paddingVertical: 12 },
   link: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
+  csv: { alignItems: "flex-start", paddingHorizontal: 16, paddingTop: 12 },
   note: { color: MUTED, fontSize: 12, lineHeight: 17, paddingHorizontal: 16, paddingTop: 12 },
   pressed: { opacity: 0.85 },
 });

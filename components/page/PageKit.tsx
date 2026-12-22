@@ -86,6 +86,7 @@ export function PageTabs<T extends string>({
   iconOnly,
   scrollRef,
   scrollProps,
+  wrap,
 }: {
   tabs: PageTab<NoInfer<T>>[];
   value: T;
@@ -100,6 +101,8 @@ export function PageTabs<T extends string>({
   /** The row's scroller, for a screen that pages it with its own arrows. */
   scrollRef?: React.Ref<ScrollView>;
   scrollProps?: Pick<ScrollViewProps, "onScroll" | "onLayout" | "onContentSizeChange" | "scrollEventThrottle">;
+  /** Every chip in view: further rows instead of scrolling sideways. */
+  wrap?: boolean;
 }) {
   const c = useKitColors();
   const inHeader = React.useContext(PageHeaderContext);
@@ -110,18 +113,8 @@ export function PageTabs<T extends string>({
     const PillTabs = (require("./PillTabs") as typeof import("./PillTabs")).default;
     return <PillTabs tabs={tabs} value={value} onChange={onChange} beforeTabs={beforeTabs} />;
   }
-  return (
-    <ScrollView
-      ref={scrollRef}
-      {...scrollProps}
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      directionalLockEnabled
-      alwaysBounceVertical={false}
-      style={inHeader ? { height, flexGrow: 0 } : undefined}
-      contentContainerStyle={[styles.tabsRow, style as object, inHeader ? { paddingHorizontal: 0, paddingVertical: 0, paddingTop: 0, paddingBottom: 0 } : undefined, iconOnly ? { flexGrow: 1 } : undefined]}
-      accessibilityRole="tablist"
-    >
+  const chips = (
+    <>
       {beforeTabs}
       {tabs.map((tab) => {
         const active = tab.id === value;
@@ -165,6 +158,24 @@ export function PageTabs<T extends string>({
           </React.Fragment>
         );
       })}
+    </>
+  );
+  if (wrap) {
+    return <View style={[styles.tabsRow, { flexWrap: "wrap" }, style]} accessibilityRole="tablist">{chips}</View>;
+  }
+  return (
+    <ScrollView
+      ref={scrollRef}
+      {...scrollProps}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      directionalLockEnabled
+      alwaysBounceVertical={false}
+      style={inHeader ? { height, flexGrow: 0 } : undefined}
+      contentContainerStyle={[styles.tabsRow, style as object, inHeader ? { paddingHorizontal: 0, paddingVertical: 0, paddingTop: 0, paddingBottom: 0 } : undefined, iconOnly ? { flexGrow: 1 } : undefined]}
+      accessibilityRole="tablist"
+    >
+      {chips}
     </ScrollView>
   );
 }

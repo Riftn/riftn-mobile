@@ -171,7 +171,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const add = useCallback(() => requireAuth(() => openStoryCreator()), [requireAuth]);
   const openStoryMenu = (entry: ShelfEntry) => setMenu({ target: {
     kind: "story", ids: entry.items.map(item => `story:${item.id}`),
-    open: () => openEntry(entry), creator: entry.own ? undefined : entry.author.address,
+    open: () => openEntry(entry), add: entry.own ? add : undefined, creator: entry.own ? undefined : entry.author.address,
   } });
 
   const hidden = (!storiesEnabled || (!me && others.length === 0 && !isLoading)) && eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0;

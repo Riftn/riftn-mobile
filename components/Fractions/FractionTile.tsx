@@ -180,8 +180,8 @@ const FractionTile: React.FC<Props> = ({
             )}
           </View>
           {showFree && !showYours && (
-            <View style={[styles.chip, styles.chipRight, styles.chipFree]}>
-              <Text style={[styles.chipText, styles.chipFreeText]}>{t("fractions.freeBadge")}</Text>
+            <View style={[styles.chip, styles.chipRight]}>
+              <Text style={styles.chipText}>{t("fractions.freeBadge")}</Text>
             </View>
           )}
         </View>
@@ -251,8 +251,6 @@ const styles = StyleSheet.create({
   chipYours: { paddingHorizontal: 4, marginStart: "auto", maxWidth: "100%", backgroundColor: "rgba(255,255,255,0.9)" },
   chipText: { color: "rgba(255,255,255,0.9)", fontSize: 10, fontWeight: "700", flexShrink: 0 },
   chipYoursText: { textAlign: "center", color: "#09090B" },
-  chipFree: { backgroundColor: "hsla(160, 84%, 39%, 0.92)" },
-  chipFreeText: { color: "#FFFFFF" },
   body: { padding: 10, gap: 3 },
   postNumber: { color: "#A1A1AA", fontSize: 12 },
   title: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
