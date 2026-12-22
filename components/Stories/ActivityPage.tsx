@@ -30,8 +30,9 @@ const faceOf = (address: string, avatar?: string | null) =>
 let hinted = 0;
 const HINTS = 3;
 
-export function ActivityPage({ play, cover, face, paused, muted, onReady }: {
+export function ActivityPage({ play, cover, face, own, paused, muted, onReady }: {
   play: ActivityPlay;
+  own?: boolean;
   cover: string | null;
   face: string | null;
   paused: boolean;
@@ -49,7 +50,7 @@ export function ActivityPage({ play, cover, face, paused, muted, onReady }: {
   return (
     <View style={[StyleSheet.absoluteFill, styles.root]}>
       {play.live ? (
-        <LiveSlide play={play} cover={cover} paused={paused} muted={muted} onReady={onReady} />
+        <LiveSlide play={play} own={own} cover={cover} paused={paused} muted={muted} onReady={onReady} />
       ) : show ? (
         <ShowSlide show={show} play={play} cover={cover} face={face} paused={paused} muted={muted} tint={tint} onReady={onReady} />
       ) : (
@@ -81,13 +82,15 @@ function TapHint({ text, low }: { text: string; low: boolean }) {
   );
 }
 
-function LiveSlide({ play, cover, paused, muted, onReady }: { play: ActivityPlay; cover: string | null; paused: boolean; muted: boolean; onReady: () => void }) {
+function LiveSlide({ play, own, cover, paused, muted, onReady }: { play: ActivityPlay; own?: boolean; cover: string | null; paused: boolean; muted: boolean; onReady: () => void }) {
   const { t } = useTranslation();
   useEffect(() => { onReady(); }, [onReady]);
   const live = play.live!;
+  // The room is named after the post. Any other id reads the public chat.
   const chat = useQuery({
     queryKey: ["story-live-chat", live.streamId],
-    queryFn: async () => (await getLiveChatMessages({ roomId: `stream:${live.streamId}`, limit: 8 })).messages,
+    enabled: !!live.tokenId,
+    queryFn: async () => (await getLiveChatMessages({ roomId: `stream:${live.tokenId}`, limit: 8 })).messages,
     refetchInterval: 4000,
     staleTime: 3000,
     retry: false,
@@ -97,7 +100,7 @@ function LiveSlide({ play, cover, paused, muted, onReady }: { play: ActivityPlay
   return (
     <>
       <Suspense fallback={cover ? <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}>
-        <LiveFeedPreview sound={!muted} url={live.urls[0]} thumbnail={cover ?? undefined} active paused={paused} streamId={live.streamId} />
+        <LiveFeedPreview sound={!muted} url={live.urls[0]} thumbnail={cover ?? undefined} active paused={paused} streamId={live.streamId} isOwner={own} />
       </Suspense>
       <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.35)", "rgba(0,0,0,0.72)"]} style={styles.liveShade} />
       <View style={styles.liveBadges} pointerEvents="none">

@@ -47,7 +47,7 @@ export function ActivityControls({ play, author, face, own, accent, following, o
 }) {
   const { t } = useTranslation();
   const show = play.show;
-  if (play.live && play.kind === "stream") return <LiveControl play={play} streamId={play.live.streamId} author={author} own={own} accent={accent} onFocus={onFocus} />;
+  if (play.live?.tokenId && play.kind === "stream") return <LiveControl play={play} streamId={play.live.streamId} tokenId={play.live.tokenId} author={author} own={own} accent={accent} onFocus={onFocus} />;
   switch (show?.type) {
     case "stage": return <StageControl spaceId={show.spaceId} play={play} onFocus={onFocus} />;
     case "lobby": return <LobbyControl show={show} play={play} face={face} />;
@@ -182,8 +182,8 @@ function SayField({ placeholder, accent, onTyping, onSend, children }: {
 type SendLine = (payload: SendMessagePayload) => Promise<boolean>;
 
 /** In the live's chat room, from the first tap on the field. */
-function ChatRoom({ streamId, line }: { streamId: string; line: React.MutableRefObject<SendLine | null> }) {
-  const { sendMessage } = useLiveChat(`stream:${streamId}`, { requireRoom: true });
+function ChatRoom({ tokenId, line }: { tokenId: number; line: React.MutableRefObject<SendLine | null> }) {
+  const { sendMessage } = useLiveChat(`stream:${tokenId}`, { requireRoom: true });
   useEffect(() => {
     line.current = sendMessage;
     return () => { line.current = null; };
@@ -191,7 +191,7 @@ function ChatRoom({ streamId, line }: { streamId: string; line: React.MutableRef
   return null;
 }
 
-function LiveControl({ play, streamId, author, own, accent, onFocus }: { play: ActivityPlay; streamId: string; author: StoryAuthor; own: boolean; accent: string; onFocus: OnFocus }) {
+function LiveControl({ play, streamId, tokenId, author, own, accent, onFocus }: { play: ActivityPlay; streamId: string; tokenId: number; author: StoryAuthor; own: boolean; accent: string; onFocus: OnFocus }) {
   const { t } = useTranslation();
   const user = useUser();
   const { requireAuth } = useAuthActions();
@@ -205,14 +205,14 @@ function LiveControl({ play, streamId, author, own, accent, onFocus }: { play: A
     if (!(await line.current?.({ content, messageType: "text" }))) return false;
     // Straight into the lines floating over the picture; the next read replaces it.
     queryClient.setQueryData<LiveChatMessageData[]>(["story-live-chat", streamId], rows => [{
-      _id: "mine-" + Date.now(), roomId: `stream:${streamId}`, content, messageType: "text", senderAddress: user?.walletAddress || user?.address || "",
+      _id: "mine-" + Date.now(), roomId: `stream:${tokenId}`, content, messageType: "text", senderAddress: user?.walletAddress || user?.address || "",
       sender: { username: user?.username, displayName: user?.displayName, avatarUrl: user?.avatarImageUrl },
     } as unknown as LiveChatMessageData, ...(rows ?? [])]);
     return true;
   };
   return (
     <>
-      {inRoom ? <ChatRoom streamId={streamId} line={line} /> : null}
+      {inRoom ? <ChatRoom tokenId={tokenId} line={line} /> : null}
       <SayField accent={accent} placeholder={t("stories.do.sayTo", { name, defaultValue: "Say something to {{name}}" })}
         onTyping={typing => { if (typing) setInRoom(true); onFocus(typing ? "typing" : null); }} onSend={say}>
         {own ? null : (

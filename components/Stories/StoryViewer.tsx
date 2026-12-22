@@ -759,7 +759,7 @@ export default function StoryViewer({
           setViewport((previous) => previous.width === width && previous.height === height ? previous : { width, height });
         }}>
           {item.activity ? (
-            <React.Suspense fallback={null}><ActivityPage play={item.activity} cover={item.posterUrl} face={avatarOf(entry.author, 112)} paused={still && loaded} muted={muted} onReady={markActivityReady} /></React.Suspense>
+            <React.Suspense fallback={null}><ActivityPage play={item.activity} cover={item.posterUrl} face={avatarOf(entry.author, 112)} own={own} paused={still && loaded} muted={muted || (own && !!item.activity.live)} onReady={markActivityReady} /></React.Suspense>
           ) : (linkedPostId == null || linkedKind === "text") && <>{media}{linkedPostId == null ? overlay : null}</>}
           <LinearGradient colors={["rgba(0,0,0,0.7)", "rgba(0,0,0,0)"]} style={[styles.topShade, { height: insets.top + 128 }]} pointerEvents="none" />
           {/* A live and an event shade themselves, under their own words. */}
@@ -862,7 +862,7 @@ export default function StoryViewer({
           </View>
           <Pressable style={styles.who} accessibilityRole="link" accessibilityLabel={nameOf(entry.author)} onPress={() => onOpenProfile(entry.author.address)}>
             <Text style={styles.whoName} numberOfLines={1}>
-              {own ? t("stories.yourDay", { defaultValue: "Your day" }) : nameOf(entry.author)}
+              {own && !item.activity ? t("stories.yourDay", { defaultValue: "Your day" }) : nameOf(entry.author)}
             </Text>
             {item.activity ? (
               <Text style={styles.whoSub} numberOfLines={1}>
@@ -906,7 +906,7 @@ export default function StoryViewer({
               </View>
             </View>
           ) : null}
-          {own ? (
+          {own && !item.activity ? (
             <Pressable style={styles.pill} onPress={() => setSheet("viewers")} accessibilityRole="button" accessibilityLabel={t("stories.whoWatched", { defaultValue: "Who watched" })}>
               <ShadowedIcon name="Eye" size={14} />
               <Text style={styles.pillText}>{viewsLabel}</Text>
