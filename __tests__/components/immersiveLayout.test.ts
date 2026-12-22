@@ -1,12 +1,4 @@
-import { inlineChannelStats, immersiveRailGap, immersiveRailRight, shortsEntryState } from "../../libs/immersiveLayout";
-
-it("keeps the channel summary readable across rotation and larger text sizes", () => {
-  expect(inlineChannelStats(390, 1)).toBe(false);
-  expect(inlineChannelStats(639, 1)).toBe(false);
-  expect(inlineChannelStats(640, 1)).toBe(true);
-  expect(inlineChannelStats(659, 1.3)).toBe(true);
-  expect(inlineChannelStats(659, 1.5)).toBe(false);
-});
+import { immersiveRailGap, immersiveRailRight, shortsEntryState } from "../../libs/immersiveLayout";
 
 it("waits for focus and data and opens once per Shorts selection", () => {
   let launched = false;

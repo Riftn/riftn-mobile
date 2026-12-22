@@ -180,6 +180,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   const { t } = useI18n();
   const { theme, themeChoice, isMinimal, skin, colors } = useAppTheme();
   const scroller = theme === "scroller";
+  const immersive = theme === "immersive";
   const media = scroller || theme === "immersive";
   const faceRadius = profileAvatarRadius(themeChoice, PROFILE_AVATAR_SIZE);
   const [expanded, setExpanded] = React.useState(false);
@@ -254,7 +255,9 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   // 1px outline (s.minimalBtn), and grows the box to 44pt so the tap target
   // does not shrink with the slab.
   // Colourful: the round actions are indigo glass with a violet rim, not grey.
-  const glassLayers = media ? null : colourful ? (
+  // Immersive paints its round fills on an inner layer: a fill on the button
+  // itself takes the shared outlined control look instead.
+  const glassLayers = immersive ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.roundFill]} /> : media ? null : colourful ? (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.cfGlass]}>
       <GradientFill colors={CF_CARD} down />
     </View>
@@ -267,7 +270,8 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
       <View style={[StyleSheet.absoluteFill, s.glassOverlay]} />
     </>
   );
-  const btn = media ? [s.glassBtn, { backgroundColor: "#27272a", borderRadius: 20 }] : isMinimal ? [s.glassBtn, s.minimalBtn] : [s.glassBtn, skin?.centre];
+  const solidLayer = <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.roundFill, s.solidFill]} />;
+  const btn = immersive ? [s.glassBtn, s.roundBtn] : media ? [s.glassBtn, { backgroundColor: "#27272a", borderRadius: 20 }] : isMinimal ? [s.glassBtn, s.minimalBtn] : [s.glassBtn, skin?.centre];
 
   const followingItem = stats?.find((s) => s.key === "following");
   const followersItem = stats?.find((s) => s.key === "followers");
@@ -280,12 +284,12 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
         <TouchableOpacity
           onPress={onEditProfile}
           activeOpacity={0.7}
-          style={btn}
+          style={[btn, immersive && s.solidKey]}
         >
-          {glassLayers}
+          {immersive ? solidLayer : glassLayers}
           <View style={s.glassBtnContent}>
-            <Icon name="Pencil" size={14} color="#fff" />
-            <Text style={s.glassBtnLabel}>{t("screens.editProfile")}</Text>
+            <Icon name="Pencil" size={14} color={immersive ? KEY_INK : "#fff"} />
+            <Text style={[s.glassBtnLabel, immersive && s.solidKeyLabel]}>{t("screens.editProfile")}</Text>
           </View>
         </TouchableOpacity>
       );
@@ -301,12 +305,12 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
         disabled={disabled}
         accessibilityState={{ disabled, busy: followLoading }}
         activeOpacity={0.7}
-        style={[btn, media && !isFollowing && !isFollowRequestPending && { backgroundColor: scroller ? colors.accent : "#c82020" }, gradientFollow && s.cfFollow, disabled && { opacity: followLoading ? 0.6 : 0.4 }]}
+        style={[btn, media && !isFollowing && !isFollowRequestPending && (scroller ? { backgroundColor: colors.accent } : s.solidKey), gradientFollow && s.cfFollow, disabled && { opacity: followLoading ? 0.6 : 0.4 }]}
       >
-        {gradientFollow ? <GradientFill colors={CF_FOLLOW} style={{ borderRadius: BTN_RADIUS }} /> : glassLayers}
+        {gradientFollow ? <GradientFill colors={CF_FOLLOW} style={{ borderRadius: BTN_RADIUS }} /> : immersive && !isFollowing && !isFollowRequestPending ? solidLayer : glassLayers}
         <View style={s.glassBtnContent}>
           {followLoading ? (
-            <ActivityIndicator size="small" color="#fff" />
+            <ActivityIndicator size="small" color={immersive && !isFollowing && !isFollowRequestPending ? KEY_INK : "#fff"} />
           ) : isFollowRequestPending ? (
             <>
               <Icon name="Clock" size={14} color="#fff" />
@@ -322,8 +326,8 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
             </>
           ) : (
             <>
-              <Icon name="UserPlus" size={14} color={scroller ? colors.accentForeground : "#fff"} />
-              <Text style={[s.glassBtnLabel, scroller && { color: colors.accentForeground }]}>
+              <Icon name="UserPlus" size={14} color={scroller ? colors.accentForeground : immersive ? KEY_INK : "#fff"} />
+              <Text style={[s.glassBtnLabel, scroller && { color: colors.accentForeground }, immersive && s.solidKeyLabel]}>
                 {followsYou ? _copy("copy.fd3fdb5a65ea", { defaultValue: "Follow Back" }) : _copy("copy.641d1ef657bd", { defaultValue: "Follow" })}
               </Text>
             </>
@@ -344,7 +348,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
             name={displayName}
             size={PROFILE_AVATAR_SIZE}
             radius={faceRadius}
-            style={{ borderWidth: 1.5, borderColor: colourful ? "#15123a" : "#18181b", backgroundColor: "#18181b" }}
+            style={immersive ? { borderWidth: 4, borderColor: colors.background, backgroundColor: colors.background } : { borderWidth: 1.5, borderColor: colourful ? "#15123a" : "#18181b", backgroundColor: "#18181b" }}
             live={live}
             liveOrbit
             onPress={lobby.open ?? (moment ? () => imageMenu.open("avatar", true) : liveTarget ? () => openLiveTarget(liveTarget) : () => onOpenImage("avatar"))}
@@ -359,13 +363,13 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   const actions = (
     <>
           {(!isBlocked || !!onOpenOptions) && (
-            <View ref={actionsRef} collapsable={false} onLayout={measureIdentity} className="flex-row items-center gap-2 self-start" style={media ? { alignSelf: scroller ? "center" : "flex-start", justifyContent: scroller ? "center" : undefined, flexWrap: "wrap", maxWidth: "100%" } : { marginTop: 60, marginRight: cinematicPhone ? -4 : -8 }}>
+            <View ref={actionsRef} collapsable={false} onLayout={measureIdentity} className="flex-row items-center gap-2 self-start" style={media ? { alignSelf: scroller ? "center" : "flex-end", justifyContent: scroller ? "center" : "flex-end", flexWrap: "wrap", maxWidth: "100%" } : { marginTop: 60, marginRight: cinematicPhone ? -4 : -8 }}>
               {!isBlocked && renderFollowButton()}
               {!isBlocked && !isOwnProfile && isFollowing && !!address && (
                 <ProfileBellButton
                   address={address}
                   name={displayName}
-                  style={[btn, s.iconBtn, isMinimal && s.minimalIconBtn]}
+                  style={[btn, s.iconBtn, isMinimal && s.minimalIconBtn, immersive && s.roundIconBtn]}
                   layers={glassLayers}
                   contentStyle={s.glassBtnContent}
                 />
@@ -376,7 +380,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
                   activeOpacity={0.7}
                   accessibilityRole="button"
                   accessibilityLabel={t("profile.messageUser")}
-                  style={[btn, s.iconBtn, isMinimal && s.minimalIconBtn]}
+                  style={[btn, s.iconBtn, isMinimal && s.minimalIconBtn, immersive && s.roundIconBtn]}
                 >
                   {glassLayers}
                   <View style={s.glassBtnContent}>
@@ -390,7 +394,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
                   activeOpacity={0.7}
                   accessibilityRole="button"
                   accessibilityLabel={t("accountType.contact")}
-                  style={[btn, s.iconBtn, isMinimal && s.minimalIconBtn]}
+                  style={[btn, s.iconBtn, isMinimal && s.minimalIconBtn, immersive && s.roundIconBtn]}
                 >
                   {glassLayers}
                   <View style={s.glassBtnContent}>
@@ -405,7 +409,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
                   testID="profile-options"
                   accessibilityRole="button"
                   accessibilityLabel={t("profileOptions.a11yLabel")}
-                  style={[btn, s.iconBtn, isMinimal && s.minimalIconBtn]}
+                  style={[btn, s.iconBtn, isMinimal && s.minimalIconBtn, immersive && s.roundIconBtn]}
                 >
                   {glassLayers}
                   <View style={s.glassBtnContent}>
@@ -470,7 +474,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
           {!!displayBio && (
             <View className={media ? undefined : "mt-3"}>
               <ProfileReveal enabled={scroller} open={expanded} resizeOnly>
-                <ProfileBio text={displayBio} centered={scroller} numberOfLines={scroller && !expanded ? 3 : undefined} />
+                <ProfileBio text={displayBio} centered={scroller} compact={immersive} numberOfLines={!media || expanded ? undefined : scroller ? 3 : 2} />
               </ProfileReveal>
             </View>
           )}
@@ -493,7 +497,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
           ref={imageMenu.coverRef}
           collapsable={false}
           className={isMinimal || cinematicPhone ? "overflow-hidden" : "rounded-t-xl overflow-hidden"}
-          style={{ height: media ? 108 : PROFILE_COVER_HEIGHT }}
+          style={immersive ? { aspectRatio: 3 } : { height: media ? 108 : PROFILE_COVER_HEIGHT }}
         >
           {/* coverUrl is the unsized original (the viewer opens it too); expo-image
               decodes it at banner size where ImageBackground decoded every pixel.
@@ -667,7 +671,15 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   );
 };
 
+// Immersive: Follow and Edit Profile are the one solid key of the header.
+const KEY_INK = "#0f0f0f";
 const s = StyleSheet.create({
+  roundBtn: { height: 40, borderRadius: 20 },
+  roundFill: { backgroundColor: "#27272a", borderRadius: 20 },
+  solidFill: { backgroundColor: "#fff" },
+  solidKey: { paddingHorizontal: 18 },
+  roundIconBtn: { width: 40 },
+  solidKeyLabel: { color: KEY_INK, fontSize: 14 },
   glassBtn: {
     height: BTN_H,
     paddingHorizontal: 16,

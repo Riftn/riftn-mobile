@@ -34,6 +34,11 @@ export interface PostQuotaStatus {
    */
   textCharsPerPost?: number;
   /**
+   * Longest voice recording this tier may post as a comment or reply, in
+   * seconds. Optional for an older API. See `libs/voice-reply-limit`.
+   */
+  voiceReplySeconds?: number;
+  /**
    * Today's mints and how many of them reach the home feed. Only reach: a
    * mint past the number still goes through. Optional for an older API.
    */

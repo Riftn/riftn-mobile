@@ -43,7 +43,7 @@ it("uses the same media summary on both profile entry points", () => {
     expect(header).toContain("<MediaProfileSummary");
     expect(header).toContain("open={!scroller || expanded} fixedHeight={108}");
     expect(header).toContain("open={expanded} resizeOnly");
-    expect(header).toContain("numberOfLines={scroller && !expanded ? 3 : undefined}");
+    expect(header).toContain("numberOfLines={!media || expanded ? undefined : scroller ? 3 : 2}");
     expect(header).toContain("open={!media || expanded}");
     expect(header).toContain("profileAvatarRadius(themeChoice, PROFILE_AVATAR_SIZE)");
   }
@@ -60,7 +60,7 @@ it("uses the same media summary on both profile entry points", () => {
   expect(source("components/Communities/PinnedCommunities.tsx")).toContain("!media && renderHeader");
   const summary = source("components/Profile/MediaProfileSummary.tsx");
   expect(summary).toMatch(/\{avatar\}\s*<View style=\{styles\.centre\}>\{identity\}<\/View>\s*\{counts\}\s*\{actions\}/);
-  expect(summary).toContain("scroller && !expanded ? 56 : 16");
+  expect(summary).toContain("!scroller ? 0 : expanded ? 16 : 56");
   expect(summary).toContain("paddingTop: top.value");
   const rail = source("components/Profile/ProfileTabBar.tsx");
   expect(rail).toContain("railSelection.current = { key: item.key, x: offsetRef.current }");

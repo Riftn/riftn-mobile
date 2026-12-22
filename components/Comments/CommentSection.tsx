@@ -40,6 +40,8 @@ import {
 } from "../../libs/comment-draft-cache";
 import { useVoiceRecorder, VoiceNoteRecordingOverlay } from "./VoiceNoteRecorder";
 import type { VoiceNoteResult } from "./VoiceNoteRecorder";
+import { useVoiceReplyLimit } from "../../hooks/useVoiceReplyLimit";
+import { useKeepScreenOn } from "../../libs/keepAwake";
 import GifPicker from "../DM/GifPicker";
 import WhenOpened from "../ui/WhenOpened";
 import EmojiSheet from "../Upload/EmojiSheet";
@@ -361,10 +363,16 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
   }, []);
 
   // Voice recorder hook
+  // By badge: 30 seconds with none, 5 minutes for the top one. Asked for once a
+  // reply is started or the mic is pressed; one that lands mid-take still counts.
+  const [voiceUsed, setVoiceUsed] = useState(false);
+  const voiceLimitMs = useVoiceReplyLimit(voiceUsed || !!replyingTo, user?.walletAddress || user?.address);
   const recorder = useVoiceRecorder({
     onRecordingComplete: handleVoiceRecordingComplete,
     onCancel: handleVoiceRecordingCancel,
+    maxDurationMs: voiceLimitMs,
   });
+  useKeepScreenOn(recorder.isRecording, "voice-reply");
 
   // GIF picker state
   const [gifPickerVisible, setGifPickerVisible] = useState(false);
@@ -924,6 +932,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
 
   const handleStartRecording = useCallback(() => {
     Keyboard.dismiss();
+    setVoiceUsed(true);
     recorder.startRecording();
   }, [recorder]);
 
@@ -1990,9 +1999,6 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
           marginBottom: inputLift,
         }}
       >
-        {mediaAttachment && !attachedVisual && !recorder.isRecording && replyStrip ? (
-          <View style={{ paddingHorizontal: COMPOSER.gutter + 12, paddingTop: 8 }}>{replyStrip}</View>
-        ) : null}
 
         {/* Who may reply, when the author narrowed it. Said up front, so a
             refused reply is never the first anybody hears of it. */}
@@ -2120,7 +2126,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
             </Text>
           </View>
         ) : recorder.isRecording ? (
-          <VoiceNoteRecordingOverlay recorder={recorder} />
+          <VoiceNoteRecordingOverlay recorder={recorder} limitMs={voiceLimitMs} header={replyStrip} />
         ) : mediaAttachment && !attachedVisual ? (
           <CommentMediaPreview
             media={mediaAttachment}
@@ -2128,6 +2134,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
             onRemove={handleRemoveMedia}
             onSend={handleSendMedia}
             sending={mediaPosting}
+            header={replyStrip}
           />
         ) : (
           <View>
@@ -2228,6 +2235,20 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
                       <Icon name="Paperclip" size={20} color="#8B8D90" />
                     </Pressable>
                   )}
+                  {/* The mention a reply starts with is not typed text, so a
+                      reply can be spoken without clearing the box first. */}
+                  {!editingComment && !attachedVisual && !dropReplyMention(inputText, replyingTo?.user?.username || replyingTo?.user?.displayName || "user").trim() ? (
+                    <Pressable
+                      onPress={handleStartRecording}
+                      hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                      accessibilityRole="button"
+                      accessibilityLabel={t("comments.recordVoice")}
+                      testID="comment-reply-mic"
+                      style={bareTool}
+                    >
+                      <Icon name="Mic" size={20} color="#8B8D90" />
+                    </Pressable>
+                  ) : null}
                   <View style={{ flex: 1 }} />
                   {/* Translate stays in the tool row while the box is open, dimmed
                       until there is text, so it can be found before typing
