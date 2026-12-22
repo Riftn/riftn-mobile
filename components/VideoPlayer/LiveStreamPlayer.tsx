@@ -1,7 +1,7 @@
 import { externalPlaylist } from "../../libs/external-playlist";
 import { updateStreamSettings } from "../../services/live.service";
 import { MessageMenuHost, useMessageMenu } from "../Chat/MessageMenuHost";
-import { hasStreamEnded, missedResume, OFFLINE_CONFIRM_MS } from '../../libs/live-status';
+import { hasStreamEnded, LIVE_GRACE_SECONDS, missedResume, OFFLINE_CONFIRM_MS } from '../../libs/live-status';
 import { inProducerRoom } from '../../libs/live-producer';
 import { IOS_TOKEN_STORE, usePurchaseOfferVisible } from "../../config/storefront";
 import GlassTipSheet from "../Tip/GlassTipSheet";
@@ -493,7 +493,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       setStreamPaused(true);
       // Calculate remaining grace from pausedAt if available
       const pausedAt = (streamEntity as any)?.pausedAt;
-      const defaultGrace = 90;
+      const defaultGrace = LIVE_GRACE_SECONDS;
       if (pausedAt) {
         const elapsed = Math.floor((Date.now() - new Date(pausedAt).getTime()) / 1000);
         const remaining = Math.max(0, defaultGrace - elapsed);
@@ -603,7 +603,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     null
   );
   // Grace period countdown for PAUSED state
-  const [gracePeriodSeconds, setGracePeriodSeconds] = useState<number>(90);
+  const [gracePeriodSeconds, setGracePeriodSeconds] = useState<number>(LIVE_GRACE_SECONDS);
   const [graceCountdown, setGraceCountdown] = useState<number>(0);
   const graceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const isPausedEffective = socketStatus === "PAUSED" || (statusEnum === StreamStatus.PAUSED && socketStatus !== "LIVE" && socketStatus !== "ENDED");
@@ -1307,7 +1307,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       if (data?.streamId !== streamId) return;
       setStreamPaused(true);
       setSocketStatus("PAUSED");
-      const grace = typeof data?.gracePeriodSeconds === 'number' ? data.gracePeriodSeconds : 90;
+      const grace = typeof data?.gracePeriodSeconds === 'number' ? data.gracePeriodSeconds : LIVE_GRACE_SECONDS;
       setGracePeriodSeconds(grace);
       setGraceCountdown(grace);
     });
