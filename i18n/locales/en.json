@@ -12116,6 +12116,11 @@
       "party": "Party Celebration",
       "gold3": "Golden Screen (3s)",
       "gold10": "Golden Screen (10s)",
+      "champagne": "Champagne",
+      "supercar": "Supercar",
+      "smokeOut": "Smoke Out",
+      "iceOut": "Ice Out",
+      "nice": "Nice",
       "ultimate": "Ultimate Celebration"
     },
     "tierDesc": {
@@ -12128,6 +12133,11 @@
       "party": "Confetti flies and a disco ball drops in.",
       "gold3": "The screen turns gold and coins rain down for 3 seconds.",
       "gold10": "The screen turns gold and coins rain down for 10 seconds.",
+      "champagne": "The cork flies at the screen, foam sprays and two glasses clink.",
+      "supercar": "A supercar drifts in, floods the screen with its lights and launches off.",
+      "smokeOut": "Green smoke rolls in, lasers cut through it and snacks rain down.",
+      "iceOut": "The screen freezes over and diamonds are thrown at it.",
+      "nice": "A neon NICE sign lights up and kisses land all over the screen.",
       "ultimate": "Every celebration at once — gold, confetti, coins and a trophy."
     },
     "ttsLabel": "Say something out loud",

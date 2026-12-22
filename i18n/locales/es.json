@@ -11433,6 +11433,11 @@
       "party": "Celebración de Fiesta",
       "gold3": "Pantalla Dorada (3s)",
       "gold10": "Pantalla Dorada (10s)",
+      "champagne": "Champán",
+      "supercar": "Superdeportivo",
+      "smokeOut": "Humareda",
+      "iceOut": "Lluvia de hielo",
+      "nice": "Nice",
       "ultimate": "Celebración Definitiva"
     },
     "tierDesc": {
@@ -11445,6 +11450,11 @@
       "party": "El confeti vuela y una bola de discoteca desciende.",
       "gold3": "La pantalla se vuelve dorada y llueven monedas durante 3 segundos.",
       "gold10": "La pantalla se vuelve dorada y llueven monedas durante 10 segundos.",
+      "champagne": "El corcho sale disparado hacia la pantalla, la espuma salpica y dos copas brindan.",
+      "supercar": "Un superdeportivo entra derrapando, inunda la pantalla con sus luces y sale disparado.",
+      "smokeOut": "Entra humo verde, los láseres lo atraviesan y llueven snacks.",
+      "iceOut": "La pantalla se congela y le lanzan diamantes.",
+      "nice": "Se enciende un letrero de neón NICE y los besos cubren la pantalla.",
       "ultimate": "Cada celebración a la vez: oro, confeti, monedas y un trofeo."
     },
     "ttsLabel": "Di algo en voz alta",

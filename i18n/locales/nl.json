@@ -11570,6 +11570,11 @@
       "party": "Feestviering",
       "gold3": "Gouden Scherm (3s)",
       "gold10": "Gouden Scherm (10s)",
+      "champagne": "Champagne",
+      "supercar": "Supercar",
+      "smokeOut": "Rookgordijn",
+      "iceOut": "IJsregen",
+      "nice": "Nice",
       "ultimate": "Ultieme viering"
     },
     "tierDesc": {
@@ -11582,6 +11587,11 @@
       "party": "Confetti vliegt en een discobal daalt naar beneden.",
       "gold3": "Het scherm wordt goud en munten regenen 3 seconden lang neer.",
       "gold10": "Het scherm wordt goud en munten regenen 10 seconden lang neer.",
+      "champagne": "De kurk schiet naar het scherm, het schuim spuit en twee glazen klinken.",
+      "supercar": "Een supercar drift binnen, overspoelt het scherm met zijn lichten en schiet weg.",
+      "smokeOut": "Groene rook rolt binnen, lasers snijden erdoor en het regent snacks.",
+      "iceOut": "Het scherm bevriest en er worden diamanten tegenaan gegooid.",
+      "nice": "Een neon NICE-bord licht op en kussen landen over het hele scherm.",
       "ultimate": "Elke viering tegelijk — goud, confetti, munten en een trofee."
     },
     "ttsLabel": "Zeg iets hardop",

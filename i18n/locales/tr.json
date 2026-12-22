@@ -12291,6 +12291,11 @@
       "party": "Parti Kutlaması",
       "gold3": "Altın Ekran (3s)",
       "gold10": "Altın Ekran (10s)",
+      "champagne": "Şampanya",
+      "supercar": "Süper araba",
+      "smokeOut": "Duman altı",
+      "iceOut": "Buz yağmuru",
+      "nice": "Nice",
       "ultimate": "Nihai Kutlama"
     },
     "tierDesc": {
@@ -12303,6 +12308,11 @@
       "party": "Konfetiler uçar ve bir disko topu iner.",
       "gold3": "Ekran 3 saniye boyunca altına döner ve paralar yağar.",
       "gold10": "Ekran 10 saniye boyunca altına döner ve paralar yağar.",
+      "champagne": "Mantar ekrana fırlar, köpük saçılır ve iki kadeh tokuşur.",
+      "supercar": "Bir süper araba drift atarak girer, ekranı farlarıyla doldurur ve fırlayıp gider.",
+      "smokeOut": "Yeşil duman ekranı kaplar, lazerler içinden geçer ve atıştırmalıklar yağar.",
+      "iceOut": "Ekran buz tutar ve üzerine elmaslar fırlatılır.",
+      "nice": "Neon bir NICE tabelası yanar ve öpücükler tüm ekrana konar.",
       "ultimate": "Her kutlama aynı anda — altın, konfetiler, paralar ve bir kupa."
     },
     "ttsLabel": "Yüksek sesle bir şey söyle",

@@ -11437,6 +11437,11 @@
       "party": "Célébration de fête",
       "gold3": "Écran doré (3s)",
       "gold10": "Écran doré (10s)",
+      "champagne": "Champagne",
+      "supercar": "Supercar",
+      "smokeOut": "Écran de fumée",
+      "iceOut": "Pluie de glace",
+      "nice": "Nice",
       "ultimate": "Célébration ultime"
     },
     "tierDesc": {
@@ -11449,6 +11454,11 @@
       "party": "Des confettis volent et une boule à facettes descend.",
       "gold3": "L'écran devient doré et des pièces pleuvent pendant 3 secondes.",
       "gold10": "L'écran devient doré et des pièces pleuvent pendant 10 secondes.",
+      "champagne": "Le bouchon fonce vers l’écran, la mousse jaillit et deux coupes trinquent.",
+      "supercar": "Une supercar arrive en drift, inonde l’écran de ses phares et repart en trombe.",
+      "smokeOut": "Une fumée verte envahit l’écran, des lasers la traversent et des snacks pleuvent.",
+      "iceOut": "L’écran gèle et des diamants sont lancés dessus.",
+      "nice": "Une enseigne néon NICE s’allume et des baisers couvrent l’écran.",
       "ultimate": "Chaque célébration à la fois — or, confettis, pièces et un trophée."
     },
     "ttsLabel": "Dites quelque chose à haute voix",
