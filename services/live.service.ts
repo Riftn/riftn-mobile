@@ -59,6 +59,8 @@ export interface LiveStreamEntity {
   totalViews?: number;
   /** Views of the associated post. */
   postViews?: number;
+  /** Likes on the associated post. */
+  postLikes?: number;
   likes?: number;
   likesCount?: number;
   likesRecord?: Record<string, boolean>;

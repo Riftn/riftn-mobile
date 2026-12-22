@@ -16,7 +16,8 @@ import { liveStreamRows, liveStreamsQuery } from "../../hooks/useLiveStreams";
 import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../../libs/blocked-authors";
 import { swipeRooms } from "../../libs/live-swipe-rooms";
-import { getAvatarUrl } from "../../libs/misc";
+import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
+import { resolveLikeCount } from "../../libs/reactions";
 import { useFeedPlaybackAllowed } from "../../libs/visualActivity";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { TAB_BAR_PILL_HEIGHT } from "../../navigation/tabBarLayout";
@@ -47,7 +48,8 @@ function recentReplays(rows: any[], blocked: (address?: string) => boolean): Rep
       const thumb = raw ? (raw.startsWith("http") ? raw : buildCdnPath(raw) ?? undefined) : liveThumbnailFor(row) ?? undefined;
       return { id: String(row._id || row.streamId || i), tokenId: row.tokenId, title: row.title || "",
         name: account?.displayName || account?.username || "", thumb,
-        avatar: getAvatarUrl(account?.avatarImageUrl || account?.avatarUrl), views: Number(row.totalViews) || 0 };
+        avatar: getAvatarUrl(account?.avatarImageUrl || account?.avatarUrl), views: Number(row.postViews ?? row.totalViews) || 0,
+        likes: row.postLikes ?? (resolveLikeCount(row) || undefined), badge: account?.hideBadgeAndBalance ? null : getBadgeUrlFor(account) };
     });
 }
 

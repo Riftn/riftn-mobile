@@ -19,6 +19,9 @@ type Bridge = {
   liveBroadcastUpright?: boolean;
   showBroadcastPicker?: (microphone?: boolean) => Promise<boolean>;
   prepareLiveBroadcast?: (url: string) => string | null;
+  callScreenShare?: boolean;
+  prepareCallScreenShare?: () => boolean;
+  clearCallScreenShare?: () => void;
   liveBroadcastStatus?: (id: string) => Record<string, unknown> | null;
   stopLiveBroadcast?: (id: string) => void;
   memoryFootprintMB?: () => number | null;
@@ -214,4 +217,20 @@ export async function shrinkVideo(uri: string, shortSide: number): Promise<strin
   const native = bridge();
   if (!native?.shrinkVideo) throw new Error("Video shrink not in this build");
   return native.shrinkVideo(uri, shortSide);
+}
+
+/** True when this build can share the whole phone screen into a call. */
+export function callScreenShareSupported(): boolean {
+  return bridge()?.callScreenShare === true;
+}
+
+/** iPhone: marks the next system broadcast as this call's. Android asks by itself. */
+export function prepareCallScreenShare(): boolean {
+  if (Platform.OS !== "ios") return true;
+  try { return bridge()?.prepareCallScreenShare?.() === true; } catch { return false; }
+}
+
+export function clearCallScreenShare(): void {
+  if (Platform.OS !== "ios") return;
+  try { bridge()?.clearCallScreenShare?.(); } catch {}
 }

@@ -175,8 +175,28 @@ public class MediaBridgeModule: Module {
     // 1.20.1 did not, and the app marks its shares so the ingest fixes them.
     Constant("liveBroadcastUpright") { true }
 
+    // Sharing the whole screen into a call needs the call SDK's broadcast
+    // library inside this build. Older builds left it out.
+    Constant("callScreenShare") { () -> Bool in
+      guard LiveShareFiles.folder() != nil, let frameworks = Bundle.main.privateFrameworksURL else { return false }
+      return FileManager.default.fileExists(atPath: frameworks.appendingPathComponent("AgoraReplayKitExtension.framework").path)
+    }
+
+    // Tells the extension the next broadcast is for the running call.
+    Function("prepareCallScreenShare") { () -> Bool in
+      guard let folder = LiveShareFiles.folder() else { return false }
+      return LiveShareFiles.write(["createdAt": Date().timeIntervalSince1970], to: folder.appendingPathComponent("call-ticket.json"))
+    }
+
+    // The picker was closed or the call ended: a later live share must not be taken for a call.
+    Function("clearCallScreenShare") {
+      guard let folder = LiveShareFiles.folder() else { return }
+      try? FileManager.default.removeItem(at: folder.appendingPathComponent("call-ticket.json"))
+    }
+
     Function("prepareLiveBroadcast") { (url: String) -> String? in
       guard let folder = LiveShareFiles.folder() else { return nil }
+      try? FileManager.default.removeItem(at: folder.appendingPathComponent("call-ticket.json"))
       let id = UUID().uuidString
       let ticket: [String: Any] = ["id": id, "url": url, "createdAt": Date().timeIntervalSince1970, "stop": false]
       guard LiveShareFiles.write(ticket, to: folder.appendingPathComponent("ticket.json")) else { return nil }

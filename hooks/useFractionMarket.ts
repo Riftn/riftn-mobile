@@ -148,15 +148,14 @@ export type MarketSort = "newest" | "price_asc" | "price_desc" | "quantity_desc"
 
 export const FRACTION_SORTS: { value: MarketSort; labelKey: string }[] = [
   { value: "newest", labelKey: "fractions.sortNewest" },
-  { value: "price_asc", labelKey: "fractions.sortCheapest" },
-  { value: "price_desc", labelKey: "fractions.sortPriciest" },
-  { value: "quantity_desc", labelKey: "fractions.sortBiggestStake" },
+  { value: "price_asc", labelKey: "fractions.sortCheapestEach" },
+  { value: "price_desc", labelKey: "fractions.sortPriciestEach" },
 ];
 
 export const fractionKeys = {
   listings: (tokenId: string) => ["fraction-listings", tokenId] as const,
   offers: (tokenId: string) => ["fraction-offers", tokenId] as const,
-  market: (sort: string, search: string) => ["fraction-market", sort, search] as const,
+  market: (sort: string, search: string, chains = "") => ["fraction-market", sort, search, chains] as const,
   myListings: (address: string) => ["fraction-my-listings", address] as const,
   myOffers: (address: string) => ["fraction-my-offers", address] as const,
   openTrades: (address: string) => ["fraction-open-trades", address] as const,
@@ -270,11 +269,12 @@ export function useFractionListings(tokenId: string | undefined, fromOffer = fal
  * the creator's username, or a bare token id, because "post 5204" is how
  * people refer to these.
  */
-export function useMarketListings(sort: MarketSort = "newest", search = "") {
+export function useMarketListings(sort: MarketSort = "newest", search = "", chains: number[] = []) {
   const query = useQuery({
-    queryKey: fractionKeys.market(sort, search),
+    queryKey: fractionKeys.market(sort, search, chains.join(",")),
     queryFn: async () => {
       let q = supabase.from("fraction_listings").select("*").eq("status", "active");
+      if (chains.length) q = q.in("chain_id", chains);
 
       const term = search.trim().replace(/^@+/, "").replace(/[,()]/g, " ").trim();
       if (term) {

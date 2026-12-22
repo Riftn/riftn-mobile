@@ -21,6 +21,7 @@ import { canvasPageBackground } from '../theme/pageBackground';
 import { isMonoAccent, onAccent, scrollerColor } from '../theme/scrollerColors';
 import { themeAccent, tintSkin, type Rgb } from '../theme/themeColor';
 import { setNavigationBarDarkIcons } from '../modules/system-bars';
+import ThemeCurtain, { isSwitchingTheme, switchBehindCurtain } from '../components/ThemeCurtain';
 import { HALLOWEEN_THEME, isHalloweenDay, msUntilLocalMidnight } from '../libs/halloweenOverride';
 // Plain JS shared with the JSX runtime, which loads before any of this.
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -431,7 +432,8 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const setTheme = useCallback((nextTheme: AppThemeName) => {
     // A pick during Halloween means they want their own look back today.
     if (isHalloweenDay() && !getAppPrefs().halloweenOptOut) setAppPref('halloweenOptOut', true);
-    setAppPref('theme', nextTheme);
+    if (nextTheme === getAppPrefs().theme && !isSwitchingTheme()) return;
+    switchBehindCurtain(() => setAppPref('theme', nextTheme));
   }, []);
 
   const setThemeHue = useCallback((name: string, next: number | null) => {
@@ -458,7 +460,12 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return { ...own, darkRoom };
   }, [colors, pageColors, setTheme, skin, theme, themeChoice, isLight, themeHues, brandColors, setThemeHue, setBrandColors, accent]);
 
-  return <AppThemeContext.Provider value={value}>{children}</AppThemeContext.Provider>;
+  return (
+    <AppThemeContext.Provider value={value}>
+      {children}
+      <ThemeCurtain />
+    </AppThemeContext.Provider>
+  );
 };
 
 /** Theme name where a provider exists, null otherwise (non-throwing). */

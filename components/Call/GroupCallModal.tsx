@@ -22,6 +22,7 @@ import { loadTownHallMode, saveTownHallMode, townHallModeNow, TOWN_HALL_FROM, ty
 import { useNavigation } from "@react-navigation/native";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import type { GroupScreen } from "../../hooks/useCall";
+import { ScreenShareBar, ScreenShareControl } from "./CallScreenShare";
 import { CallRoomChat } from "./CallRoomChat";
 
 /**
@@ -45,7 +46,7 @@ const GroupCallModal: React.FC = () => {
     toggleMute, toggleSpeaker, toggleCamera, switchCamera,
     callBackground, callBackgroundSupported, setCallBackground, readGroupLevels,
     groupModeration, moderateGroupMember,
-    groupScreen, groupScreenCanvas, groupScreenEpoch,
+    groupScreen, groupScreenCanvas, groupScreenEpoch, screenShareAvailable, isSharingScreen,
   } = useCall();
   const navigation = useNavigation<any>();
   const [chatCallId, setChatCallId] = React.useState<string | null>(null);
@@ -106,6 +107,8 @@ const GroupCallModal: React.FC = () => {
   // Town hall for every group call unless the person picked the grid themselves.
   // A shared screen always takes the town hall stage.
   const hall = !!groupScreen || layout === "hall" || (layout === "auto" && count >= TOWN_HALL_FROM);
+  // The "sharing your screen" bar gets its own row above the people.
+  const topInset = insets.top + (isSharingScreen ? 110 : 64);
   const flipLayout = () => {
     const next: TownHallMode = hall ? "grid" : "hall";
     saveTownHallMode(next);
@@ -150,7 +153,7 @@ const GroupCallModal: React.FC = () => {
       {groupScreen ? null : <LayoutButton hall={hall} besideFx={isVideo && callBackgroundSupported} top={insets.top + 12} onPress={flipLayout} label={layoutLabel} />}
       {hall ? (
         <TownHall
-          topInset={insets.top + 64}
+          topInset={topInset}
           bottomInset={0}
           isVideo={isVideo}
           self={{ name: self.name, avatarUrl: self.avatarUrl, camera: isVideo && !isCameraOff, muted: isMuted }}
@@ -162,7 +165,7 @@ const GroupCallModal: React.FC = () => {
         />
       ) : (
         <TileGrid
-          topInset={insets.top + 64}
+          topInset={topInset}
           bottomInset={Math.max(22, insets.bottom + 10) + 124}
           self={{ name: t("calls.you", { defaultValue: "You" }), avatarUrl: self.avatarUrl, video: isVideo && !isCameraOff, muted: isMuted, speaking: selfSpeaking && !isMuted }}
           localCanvas={localCanvas}
@@ -173,12 +176,13 @@ const GroupCallModal: React.FC = () => {
       {isVideo && callBackgroundSupported ? (
         <CallFxButton open={fxOpen} active={callBackground !== "none"} onToggle={() => setFxOpen(open => !open)} />
       ) : null}
+      <ScreenShareBar top={62} />
       <CallFoot>
         <CallCaptionsOverlay />
         {isVideo && callBackgroundSupported && fxOpen ? (
           <CallBackgroundPanel value={callBackground} onPick={setCallBackground} onClose={() => setFxOpen(false)} />
         ) : null}
-        {isVideo ? <CallCaptionsControl variant="chip" /> : null}
+        {isVideo || screenShareAvailable ? <CallCaptionsControl variant="chip" /> : null}
         <CallDock compact={isVideo}>
           {!isVideo ? (
             <CallControl icon={isSpeakerOn ? "Volume2" : "Volume1"} label={t("calls.speaker")} onPress={toggleSpeaker} active={isSpeakerOn} />
@@ -198,7 +202,8 @@ const GroupCallModal: React.FC = () => {
               <CallControl icon="RefreshCw" label={t("calls.flip")} onPress={switchCamera} compact />
             </>
           ) : null}
-          {isVideo ? null : <CallCaptionsControl />}
+          <ScreenShareControl compact={isVideo} />
+          {isVideo || screenShareAvailable ? null : <CallCaptionsControl />}
           <CallControl icon="PhoneOff" label={t("calls.leave", { defaultValue: "Leave" })} onPress={endCall} primary compact={isVideo} />
         </CallDock>
       </CallFoot>

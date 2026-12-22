@@ -5,8 +5,8 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
  * a fraction could only be bought by someone who already knew which post they
  * wanted.
  */
-import React, { memo, useCallback, useMemo, useState } from "react";
-import { View, Text, StyleSheet, Pressable, FlatList, ScrollView, TextInput } from "react-native";
+import React, { memo, useCallback, useMemo } from "react";
+import { View, Text, StyleSheet, Pressable, FlatList, TextInput } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -15,6 +15,7 @@ import { DhbCoin } from "../common/DhbCoin";
 import { DeHubLoader } from "../DeHubLoader";
 import { PageEmpty } from "../page/PageKit";
 import { DeHubRefreshControl } from "../Feed/DeHubRefreshControl";
+import { ChainChips, ChipRow, MarketChip } from "../NftMarket/MarketChips";
 import FractionTile from "./FractionTile";
 import SellerTrustBadge from "./SellerTrustBadge";
 import { fmt, padGrid } from "./fractionFormat";
@@ -34,6 +35,11 @@ import {
 import { PersonName } from "../../components/common/PersonName";
 
 interface Props {
+  sort: MarketSort;
+  onSort: (next: MarketSort) => void;
+  /** Picked chains; none means every chain. */
+  chains: number[];
+  onChains: (next: number[]) => void;
   onOpenListing: (listing: FractionListing) => void;
 }
 
@@ -104,15 +110,14 @@ const ListingTile = memo(function ListingTile({ item, mine, dhbUsd, stats, onOpe
   );
 });
 
-const BrowseFractionsTab: React.FC<Props> = ({ onOpenListing }) => {
+const BrowseFractionsTab: React.FC<Props> = ({ sort, onSort, chains, onChains, onOpenListing }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const wallet = useFractionWallet();
-  const [sort, setSort] = useState<MarketSort>("newest");
   const [search, setSearch] = useSurfaceDraft("components/Fractions/BrowseFractionsTab.tsx:search", "");
   const searchMaterial = useSearchFieldMaterial();
   const debounced = useDebouncedValue(search, 300);
-  const { data: listings = NO_LISTINGS, isLoading, isError, refetch, isRefetching } = useMarketListings(sort, debounced);
+  const { data: listings = NO_LISTINGS, isLoading, isError, refetch, isRefetching } = useMarketListings(sort, debounced, chains);
   const { data: sellerStats = NO_STATS } = useSellerStatsBatch(listings.map((l) => l.seller_address));
   const { data: prices } = useTokenPrices();
   const dhbUsd = prices?.DHB ?? 0;
@@ -166,20 +171,12 @@ const BrowseFractionsTab: React.FC<Props> = ({ onOpenListing }) => {
           </Pressable>
         )}
       </View>
-      {/* flexGrow: 0 is load-bearing — a horizontal ScrollView grows by default
-          and would squash the grid below it. */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={styles.chipRow}>
+      <ChipRow>
         {FRACTION_SORTS.map((s) => (
-          <Pressable
-            key={s.value}
-            onPress={() => setSort(s.value)}
-            style={[styles.chip, sort === s.value && styles.chipActive]}
-            accessibilityRole="button"
-          >
-            <Text style={[styles.chipText, sort === s.value && styles.chipTextActive]}>{t(s.labelKey)}</Text>
-          </Pressable>
+          <MarketChip key={s.value} label={t(s.labelKey)} on={sort === s.value} onPress={() => onSort(s.value)} />
         ))}
-      </ScrollView>
+      </ChipRow>
+      <ChainChips value={chains} onChange={onChains} />
       {floor !== null && (
         <View style={styles.floorRow}>
           <Text style={styles.floor}>{t("fractions.listingsFloor", { count: listings.length })} </Text>
@@ -228,7 +225,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 16, gap: 12 },
   gridRow: { gap: 12 },
   spacer: { flex: 1 },
-  header: { gap: 2 },
+  header: { gap: 10 },
   searchWrap: {
     flexDirection: "row",
     alignItems: "center",
@@ -241,24 +238,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.08)",
   },
   searchInput: { flex: 1, color: "#FFFFFF", fontSize: 14, padding: 0 },
-  chipScroll: { flexGrow: 0, marginHorizontal: -16 },
-  chipRow: { gap: 8, paddingHorizontal: 16, paddingVertical: 10, alignItems: "center" },
-  chip: {
-    paddingHorizontal: 14,
-    // A fixed height, not vertical padding: text-only chips in a centred
-    // horizontal ScrollView were measured into the strip's leftover height on
-    // Android and rendered with their labels cut through the middle.
-    height: 30,
-    justifyContent: "center",
-    borderRadius: 8,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-  },
-  chipActive: { backgroundColor: "rgba(255,255,255,0.16)", borderColor: "rgba(255,255,255,0.5)" },
-  chipText: { color: "#A1A1AA", fontSize: 12, lineHeight: 16, fontWeight: "600", flexShrink: 0 },
-  chipTextActive: { color: "#FFFFFF" },
-  floorRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", paddingBottom: 4 },
+  floorRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap" },
   floor: { color: "#808089", fontSize: 11.5 },
   floorValue: { color: "#D4D4D8", fontSize: 11.5, fontWeight: "600" },
   inline: { flexDirection: "row", alignItems: "center", gap: 4 },

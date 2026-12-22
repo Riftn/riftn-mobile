@@ -38,6 +38,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import Icon from "../ui/Icon";
+import { PostLikeIcon } from "../ui/PostLikeIcon";
+import BadgeArtwork from "../common/BadgeArtwork";
 import ChromeSurface from "../ui/ChromeSurface";
 import StagesCarousel from "../Music/StagesCarousel";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
@@ -46,7 +48,8 @@ import { getLiveVideos, type LiveStreamEntity } from "../../services/live.servic
 import { getTVChannelsByCountry, type TVChannel } from "../../services/liveTv.service";
 import { isStreamLive, sortLiveThenReplays } from "../../libs/live-status";
 import { liveThumbnailFor } from "../../libs/live-ingest";
-import { buildCdnPath, getAvatarUrl } from "../../libs/misc";
+import { buildCdnPath, getAvatarUrl, getBadgeHoverOpticalStyle, getBadgeUrlFor } from "../../libs/misc";
+import { resolveLikeCount } from "../../libs/reactions";
 import { LIVE_GAMES, streamMatchesGame, type LiveGame } from "../../libs/live-games";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
@@ -77,8 +80,12 @@ interface Stream {
   avatar?: string;
   title: string;
   game: string;
-  /** Watching now, ready to show; empty when the live list did not say. */
+  /** Watching now on air, all-time views otherwise; ready to show. */
   viewers: string;
+  /** Likes on the post; empty when the live list did not say. */
+  likes: string;
+  /** The creator's badge picture, when they hold and show one. */
+  badge?: number | null;
   thumbnail: string;
   isLive: boolean;
   isPaused: boolean;
@@ -95,7 +102,9 @@ function toStream(row: LiveStreamEntity, index: number, fallbackGame: string): S
   const avatarPath = account?.avatarImageUrl || account?.avatarUrl;
   const categories = (row as any).categories;
   const category = Array.isArray(categories) ? categories[0] : (row as any).category;
-  const watching = watchingNow(row as { viewerCount?: unknown });
+  const isLive = isStreamLive(row);
+  const likes = row.postLikes ?? (resolveLikeCount(row) || null);
+  const watching = isLive ? watchingNow(row as { viewerCount?: unknown }) : null;
   return {
     id: String(row._id || (row as any).streamId || index),
     tokenId: row.tokenId,
@@ -103,9 +112,11 @@ function toStream(row: LiveStreamEntity, index: number, fallbackGame: string): S
     avatar: avatarPath ? getAvatarUrl(avatarPath, 62) : undefined,
     title: row.title,
     game: category || fallbackGame,
-    viewers: watching == null ? "" : compactCount(watching),
+    viewers: compactCount(watching ?? (Number(row.postViews ?? row.totalViews) || 0)),
+    likes: likes == null ? "" : compactCount(likes),
+    badge: account?.hideBadgeAndBalance ? null : getBadgeUrlFor(account),
     thumbnail,
-    isLive: isStreamLive(row),
+    isLive,
     isPaused: row.status?.toUpperCase() === "PAUSED",
     hasReplay: (row as any).recording?.status === "ready" && !!(row as any).recording?.url,
   };
@@ -189,7 +200,7 @@ const StreamTile: React.FC<{ stream: Stream; width: number; onPress: () => void 
   const hasThumb = !!stream.thumbnail && !thumbFailed;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={{ width }}>
-      <View style={styles.tileMedia}>
+      <View className="dark-surface" style={styles.tileMedia}>
         {hasThumb ? (
           <Image
             source={{ uri: stream.thumbnail }}
@@ -216,15 +227,20 @@ const StreamTile: React.FC<{ stream: Stream; width: number; onPress: () => void 
           <LiveBadge paused={stream.isPaused} style={styles.tileLive} />
         ) : stream.hasReplay ? (
           <View style={[styles.liveBadge, styles.replayBadge, styles.tileLive]}>
+            <Icon name="Play" size={9} color="#FFFFFF" />
             <Text style={styles.liveBadgeText}>{t("stageCover.replay")}</Text>
           </View>
         ) : null}
-        {stream.viewers ? (
-          <View style={styles.viewers}>
-            <Icon name="Eye" size={10} color="#FFFFFF" />
-            <Text style={styles.viewersText}>{formatCount(stream.viewers)}</Text>
-          </View>
-        ) : null}
+        <View style={styles.viewers}>
+          <Icon name="Eye" size={10} color="#FFFFFF" />
+          <Text style={styles.viewersText}>{formatCount(stream.viewers)}</Text>
+          {stream.likes ? (
+            <View style={styles.likes}>
+              <PostLikeIcon size={10} color="#FFFFFF" />
+              <Text style={styles.viewersText}>{formatCount(stream.likes)}</Text>
+            </View>
+          ) : null}
+        </View>
       </View>
       <View style={styles.tileInfo}>
         <Avatar src={stream.avatar} name={stream.streamer} style={styles.tileSmallAvatar} />
@@ -232,9 +248,12 @@ const StreamTile: React.FC<{ stream: Stream; width: number; onPress: () => void 
           <Text style={styles.tileTitle} numberOfLines={1}>
             {stream.title || t("live.isLiveNow", { name: stream.streamer })}
           </Text>
-          <Text style={styles.tileMeta} numberOfLines={1}>
-            {stream.streamer} · {stream.game}
-          </Text>
+          <View style={styles.tileBy}>
+            <Text style={[styles.tileMeta, { flexShrink: 1 }]} numberOfLines={1}>{stream.streamer}</Text>
+            {stream.badge ? (
+              <BadgeArtwork source={stream.badge} style={getBadgeHoverOpticalStyle(stream.badge, 11, 0, 14)} contentFit="contain" />
+            ) : null}
+          </View>
         </View>
       </View>
     </Pressable>
@@ -567,6 +586,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
   },
+  likes: { flexDirection: "row", alignItems: "center", gap: 4, marginLeft: 4 },
+  tileBy: { flexDirection: "row", alignItems: "center", gap: 4 },
   viewersText: { color: "#FFFFFF", fontSize: 10 },
   tileInfo: { marginTop: 6, flexDirection: "row", gap: 6 },
   tileSmallAvatar: { width: 22, height: 22, borderRadius: avatarRadius(22)},

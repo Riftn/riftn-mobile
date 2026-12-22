@@ -11023,6 +11023,10 @@
     "fixSubmit": "Rastkirinê pêşniyar bike"
   },
   "upload": {
+    "soundOff": "Deng girtî",
+    "soundRemove": "Bê deng parve bike",
+    "soundBack": "Dengî vegerîne",
+    "soundOffFailed": "Dengê vê vîdyoyê nehat rakirin",
     "solanaUnavailable": "Berîka Solana ne berdest e — mifteya berîka te li ser vê amûrê tune ye. Ji bo vegerandina wê dîsa têkeve.",
     "solanaTempUnavailable": "Weşandina li Solana demkî ne berdest e. Li şûna wê Base an BNB biceribîne.",
     "enterTextFirst": "Pêşî hin nivîs binivîse",
@@ -12360,6 +12364,10 @@
     "costsNote": "Bi tokenên Riftn, carekê, berî ku kom dest pê bike tê dayîn. Xwediyên nîşanan kêmtir didin — daxistina te li ser bihayê pêşniyarkirî tê sepandin. Ger vîdyoyek neyê têxistin, para wê ji bo koçkirina te ya din vedigere hesabê te."
   },
   "calls": {
+    "shareScreen": "Dîmender",
+    "stopSharing": "Bisekinîne",
+    "sharingYourScreen": "Tu dîmendera xwe parve dikî",
+    "shareScreenFailed": "Nikare ekranê te parve bike. Dîsa biceribîne.",
     "reconnecting": "Ji nû ve tê girêdan...",
     "ringing": "Lê dixe...",
     "backgroundPhoto": "Wêneya te",

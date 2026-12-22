@@ -60,8 +60,11 @@ export function screenBonesFor(routeName: string | undefined): ScreenBonesEntry 
   const entry = BONES[routeName];
   const measured = Array.isArray(entry) && entry[3] ? entry : undefined;
   if (Platform.OS === 'ios') return measured ?? FULL.both[routeName];
+  // Some pages leave parts out on iPhone, so a page measured on Android keeps that layout there.
+  const android = FULL.android[routeName];
+  if (android) return android;
   if (measured && measured[3] !== iosOnlyNotice()) return measured;
-  return FULL.android[routeName] ?? FULL.both[routeName];
+  return FULL.both[routeName];
 }
 
 const parsed = new Map<string, [number, number, number, number, number, string][]>();

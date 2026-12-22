@@ -2,8 +2,8 @@ import { ensureWalletSession } from '../libs/wallet-session';
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { Platform, PermissionsAndroid, AppState, DeviceEventEmitter } from "react-native";
 import createAgoraRtcEngine, {
-  type IRtcEngine, type IRtcEngineEventHandler, type VideoCanvas,
-  VideoSourceType, LocalVideoStreamState, RenderModeType, ChannelProfileType, ClientRoleType, RawAudioFrameOpModeType,
+  type IRtcEngine, type IRtcEngineEx, type IRtcEngineEventHandler, type VideoCanvas,
+  VideoSourceType, LocalVideoStreamState, LocalVideoStreamReason, VideoContentHint, RenderModeType, ChannelProfileType, ClientRoleType, RawAudioFrameOpModeType,
   BackgroundSourceType, BackgroundBlurDegree, SegModelType, FeatureType, type VirtualBackgroundSource,
 } from "react-native-agora";
 import { CALL_BACKGROUNDS, colorNumber, loadCallBackground, loadCallBackgroundPhoto, pathFromUri, saveCallBackground, type CallBackgroundId } from "../libs/callBackground";
@@ -20,7 +20,8 @@ import { moderateCall, NO_CALL_MODERATION, readCallModeration, removedMinutesLef
 import { holdGroupCallPresence, sendGroupCallMod, updateGroupCallPresence, readGroupCallRoster, groupCallLoad, groupCallChannel, groupCallUid, GROUP_CALL_MAX_RING, PUBLIC_CHAT_CALL_ID } from "../libs/groupCall";
 import { startCallRingtone, stopCallRingtone } from "../libs/call-ringtone";
 import { playRingback, ringbackUri } from "../libs/call-ringback";
-import { isCallScreenUid, isScreenUid, screenOwnerUid } from "../libs/callScreenShare";
+import { callScreenUid, isCallScreenUid, isScreenUid, screenOwnerUid } from "../libs/callScreenShare";
+import { callScreenShareSupported, clearCallScreenShare, prepareCallScreenShare, showBroadcastPicker } from "../modules/media-bridge";
 import { toastError, toastInfo, toastWarning } from "../libs/toast";
 import i18n from "i18next";
 
@@ -111,7 +112,12 @@ export interface UseCallReturn {
   callBackgroundSupported: boolean;
   /** Pick a background. `photo` is a file:// uri, for 'photo'. */
   setCallBackground: (id: CallBackgroundId, photo?: string | null) => void;
-  /** The other person is sharing their screen (1:1 calls, shared from a computer). */
+  /** This phone can share its whole screen into the call that is up. */
+  screenShareAvailable: boolean;
+  /** Your phone's screen is going into the call. */
+  isSharingScreen: boolean;
+  toggleScreenShare: () => void;
+  /** The other person is sharing their screen (1:1 calls). */
   peerScreenOn: boolean;
   /** Where their screen draws: fitted, never cropped. */
   peerScreenCanvas: VideoCanvas;
@@ -137,6 +143,7 @@ export interface GroupScreen { uid: number; wallet: string | null }
  * __tests__/libs/agoraLoadsLate.test.ts).
  */
 const CAMERA = 0 as VideoSourceType.VideoSourceCamera;
+const SCREEN = 2 as VideoSourceType.VideoSourceScreen;
 const REMOTE = 9 as VideoSourceType.VideoSourceRemote;
 const HIDDEN = 1 as RenderModeType.RenderModeHidden;
 const FIT = 2 as RenderModeType.RenderModeFit;
@@ -151,6 +158,8 @@ type CallMedia = {
   channelJoining?: boolean;
   /** A voice call turned video receiving on to show a shared screen. */
   screenVideoOn?: boolean;
+  /** Your own screen: a second member of the room, so a screen is told apart from a person. */
+  screen?: { uid: number; channel: string; token: string; state: "starting" | "on" | "off"; joined: boolean };
   /** Screens shared into a group call with a picture right now, oldest first. */
   screens?: number[];
   /** This side sends its camera into the room (a video call, or a voice call someone turned video on in). */
@@ -195,6 +204,7 @@ export function useCall(): UseCallReturn {
   // is keyed on it: a surface attached before the first frame could stay black
   // until the call was minimised and reopened (which remounted it).
   const [remoteVideoEpoch, setRemoteVideoEpoch] = useState(0);
+  const [isSharingScreen, setIsSharingScreen] = useState(false);
   const [peerScreenUid, setPeerScreenUid] = useState<number | null>(null);
   const [peerScreenOn, setPeerScreenOn] = useState(false);
   const [peerScreenEpoch, setPeerScreenEpoch] = useState(0);
@@ -304,6 +314,14 @@ export function useCall(): UseCallReturn {
     media.releasePresence = null;
     media.remotes.clear();
     const engine = media.engine;
+    if (media.screen) {
+      const { uid, channel, joined } = media.screen;
+      clearCallScreenShare();
+      try { engine.stopScreenCapture(); } catch (error) { log.warn("Screen share stop failed", error); }
+      if (joined) {
+        try { (engine as IRtcEngineEx).leaveChannelEx({ channelId: channel, localUid: uid }); } catch (error) { log.warn("Screen share leave failed", error); }
+      }
+    }
     // Each operation is independent: one native failure must not skip release.
     const operations = [
       () => engine.unregisterEventHandler(media.handler),
@@ -330,7 +348,7 @@ export function useCall(): UseCallReturn {
     disposeMedia(media);
     startedAtRef.current = null;
     setCallStartedAt(null); setRemoteUid(null); setIsCallActive(false);
-    setPeerScreenUid(null); setPeerScreenOn(false); setGroupScreen(null);
+    setPeerScreenUid(null); setPeerScreenOn(false); setGroupScreen(null); setIsSharingScreen(false);
     setIsIncoming(false); setIsConnecting(false); setMinimized(false);
     setIsCameraOff(true);
     setPeerReached(false); setLocalReconnecting(false); setPeerReconnecting(false); setChannelJoined(false);
@@ -510,6 +528,8 @@ export function useCall(): UseCallReturn {
     setCallBackgroundSupported(supported);
     if (supported && callBackgroundRef.current?.id !== "none") applyBackground(media);
   }, [applyBackground]);
+  const shareStartingRef = useRef(false);
+  const screenChangedRef = useRef<(media: CallMedia, state: LocalVideoStreamState, reason?: LocalVideoStreamReason) => void>(() => {});
   const joinChannel = useCallback(async (call: CallSession, generation: number, dropIn = false): Promise<boolean> => {
     const current = () => generationRef.current === generation && currentCallRef.current?.id === call.id;
     const groupId = call.group_id || null;
@@ -744,7 +764,8 @@ export function useCall(): UseCallReturn {
         media.backgroundStartup = "ready";
         if (retry) applyBackground(media);
       };
-      handler.onLocalVideoStateChanged = (source, state) => {
+      handler.onLocalVideoStateChanged = (source, state, reason) => {
+        if (source === SCREEN) { if (current() && media && !media.closed) screenChangedRef.current(media, state, reason); return; }
         if (!current() || media?.closed || source !== CAMERA ||
             state !== LocalVideoStreamState.LocalVideoStreamStateCapturing) return;
         // Reattach the direct preview if it mounted before capture started.
@@ -798,6 +819,17 @@ export function useCall(): UseCallReturn {
         if (code === 4 || code === 3) setLocalReconnecting(code === 4);
         if (code === 5) { log.warn("Call connection failed"); void endCall(); }
       };
+      // Your shared screen sits in the room as a second member, and the engine
+      // reports its joins, drops and errors here too. None of them are the call's.
+      for (const name of Object.keys(handler) as (keyof IRtcEngineEventHandler)[]) {
+        const listener = handler[name] as ((...args: unknown[]) => void) | undefined;
+        if (!listener) continue;
+        (handler as Record<string, unknown>)[name] = (...args: unknown[]) => {
+          const uid = (args[0] as { localUid?: number } | null | undefined)?.localUid;
+          if (uid != null && media?.screen && (uid >>> 0) === media.screen.uid) return;
+          listener(...args);
+        };
+      }
       media = { engine, handler, closed: false, remotes: new Map(), releasePresence: null, cameraPublished: call.call_type === "video" };
       mediaRef.current = media;
       const initialized = engine.initialize({ appId: token.appId });
@@ -988,7 +1020,7 @@ export function useCall(): UseCallReturn {
     setLocalReconnecting(false); setPeerReconnecting(false);
     startedAtRef.current = null;
     setCallStartedAt(null); setRemoteUid(null); setIsCallActive(false);
-    setPeerScreenUid(null); setPeerScreenOn(false); setGroupScreen(null);
+    setPeerScreenUid(null); setPeerScreenOn(false); setGroupScreen(null); setIsSharingScreen(false);
     setIsIncoming(false); setIsConnecting(false); setMinimized(false);
     setIsCameraOff(true);
     return () => {
@@ -1338,6 +1370,114 @@ export function useCall(): UseCallReturn {
     setIsCameraOff(!on);
     if (presence) updateGroupCallPresence(presence.groupId, { uid: presence.uid, wallet: presence.wallet, type: presence.type, cam: on });
   }, [publishCall, restoreBackground]);
+  /**
+   * The phone said what happened to the capture: it started (the person agreed
+   * in the system's own dialog), it stopped, or it was refused. Only a running
+   * capture enters the room, so nobody sees an empty screen while you decide.
+   */
+  const screenChanged = useCallback((media: CallMedia, state: LocalVideoStreamState, reason?: LocalVideoStreamReason) => {
+    const screen = media.screen;
+    if (!screen) return;
+    const engine = media.engine as IRtcEngineEx;
+    const connection = { channelId: screen.channel, localUid: screen.uid };
+    if (state === LocalVideoStreamState.LocalVideoStreamStateCapturing || state === LocalVideoStreamState.LocalVideoStreamStateEncoding) {
+      if (screen.state !== "starting") return;
+      screen.state = "on";
+      clearCallScreenShare();
+      try {
+        const result = screen.joined
+          ? engine.updateChannelMediaOptionsEx({ publishScreenCaptureVideo: true }, connection)
+          : engine.joinChannelEx(screen.token, connection, {
+            clientRoleType: ClientRoleType.ClientRoleBroadcaster, publishScreenCaptureVideo: true, publishScreenCaptureAudio: false,
+            publishCameraTrack: false, publishMicrophoneTrack: false, autoSubscribeAudio: false, autoSubscribeVideo: false,
+            enableAudioRecordingOrPlayout: false,
+          });
+        if (result < 0) throw new Error(`Screen share join failed: ${result}`);
+        screen.joined = true;
+        setIsSharingScreen(true);
+      } catch (error) {
+        log.warn("Screen share failed", error);
+        screen.state = "off";
+        try { engine.stopScreenCapture(); } catch {}
+        toastError(i18n.t("calls.shareScreenFailed", "Couldn't share your screen. Try again."));
+      }
+      return;
+    }
+    if (screen.state === "off") return;
+    const wasStarting = screen.state === "starting";
+    const refused = reason === LocalVideoStreamReason.LocalVideoStreamReasonDeviceNoPermission
+      || reason === LocalVideoStreamReason.LocalVideoStreamReasonScreenCaptureNoPermission;
+    // iPhone reports "stopped" while the picker is still open: keep waiting for the tap.
+    if (wasStarting && !refused && state === LocalVideoStreamState.LocalVideoStreamStateStopped) return;
+    screen.state = "off";
+    setIsSharingScreen(false);
+    clearCallScreenShare();
+    if (screen.joined) {
+      // The screen stays in the room without a picture until the call ends:
+      // older apps read a member leaving a 1:1 call as a hang-up.
+      try { engine.updateChannelMediaOptionsEx({ publishScreenCaptureVideo: false }, connection); } catch (error) { log.warn("Screen share stop failed", error); }
+    }
+    if (state === LocalVideoStreamState.LocalVideoStreamStateFailed && !refused) {
+      toastError(i18n.t("calls.shareScreenFailed", "Couldn't share your screen. Try again."));
+    }
+  }, []);
+  screenChangedRef.current = screenChanged;
+  const toggleScreenShare = useCallback(async () => {
+    const media = mediaRef.current;
+    const call = currentCallRef.current;
+    if (!media || media.closed || !call || !userAddress || (!call.group_id && !isSessionId(call.id))) return;
+    if (media.screen?.state === "on") {
+      try { media.engine.stopScreenCapture(); } catch (error) { log.warn("Screen share stop failed", error); }
+      screenChanged(media, LocalVideoStreamState.LocalVideoStreamStateStopped);
+      return;
+    }
+    const failed = (error: unknown) => {
+      log.warn("Screen share failed", error);
+      if (media.screen) media.screen.state = "off";
+      clearCallScreenShare();
+      if (!media.closed) toastError(i18n.t("calls.shareScreenFailed", "Couldn't share your screen. Try again."));
+    };
+    if (shareStartingRef.current) return;
+    if (media.screen?.state === "starting") {
+      // iPhone never says the picker was closed, so a second tap opens it again.
+      if (Platform.OS === "ios") {
+        if (prepareCallScreenShare()) await showBroadcastPicker();
+        return;
+      }
+      try { media.engine.stopScreenCapture(); } catch (error) { log.warn("Screen share restart failed", error); }
+    }
+    shareStartingRef.current = true;
+    try {
+      if (!media.screen) {
+        const channel = call.group_id ? groupCallChannel(call.group_id) : `dm-call-${call.id}`;
+        const uid = callScreenUid(userAddress);
+        const token = await fetchAgoraToken(channel, "publisher", uid, userAddress);
+        if (media.closed || mediaRef.current !== media) return;
+        if (!token?.token) throw new Error("Screen share credentials unavailable");
+        media.screen = { uid, channel, token: token.token, state: "off", joined: false };
+      }
+      const { engine } = media;
+      if (call.group_id && call.call_type !== "video" && !media.screenVideoOn) {
+        // A group voice call runs without video: turn it on, camera still off.
+        media.screenVideoOn = true;
+        engine.enableLocalVideo(false);
+        engine.enableVideo();
+        engine.enableLocalVideo(false);
+      }
+      media.screen.state = "starting";
+      const result = engine.startScreenCapture({
+        captureVideo: true, captureAudio: false,
+        videoParams: { dimensions: { width: 1080, height: 1920 }, frameRate: 15, contentHint: VideoContentHint.ContentHintDetails },
+      });
+      if (result < 0) throw new Error(`Screen capture refused: ${result}`);
+      if (Platform.OS === "ios" && !(prepareCallScreenShare() && await showBroadcastPicker())) throw new Error("Broadcast picker unavailable");
+    } catch (error) {
+      try { media.engine.stopScreenCapture(); } catch {}
+      failed(error);
+    } finally {
+      shareStartingRef.current = false;
+    }
+  }, [userAddress, screenChanged]);
   const switchCamera = useCallback(() => { mediaRef.current?.engine.switchCamera(); }, []);
   const setCallBackground = useCallback((id: CallBackgroundId, photo?: string | null) => {
     const nextPhoto = id === "photo" ? photo ?? loadCallBackgroundPhoto() : null;
@@ -1413,6 +1553,7 @@ export function useCall(): UseCallReturn {
   const setCallVolume = useCallback((volume: number) => {
     try { mediaRef.current?.engine.adjustPlaybackSignalVolume(volume); } catch { /* call already over */ }
   }, []);
+  const screenShareAvailable = isCallActive && callScreenShareSupported();
   const screenShown = peerScreenOn && peerScreenUid != null && isCallActive;
   const groupScreenShown = isCallActive ? groupScreen : null;
   const groupScreenCanvas = useMemo<VideoCanvas>(() => ({
@@ -1429,8 +1570,9 @@ export function useCall(): UseCallReturn {
     callStartedAt, remoteUid, peerAddress, localCanvas: LOCAL_CANVAS, remoteCanvas, localVideoEpoch, remoteVideoEpoch,
     startCall, endCall, acceptCall, rejectCall: endCall, acceptCallById, declineCallById, setNativeMute, toggleMute, toggleSpeaker, toggleCamera,
     switchCamera, setCallMessageHandler, isMinimized, setMinimized,
+    screenShareAvailable, isSharingScreen, toggleScreenShare,
     callBackground, callBackgroundSupported, setCallBackground,
-  }), [screenShown, peerScreenCanvas, peerScreenEpoch, groupScreenShown, groupScreenCanvas, groupScreenEpoch, callBackground, callBackgroundSupported, setCallBackground, captionRoom, captionSpeakers, tapMicrophone, setCallVolume, isGroupCall, groupParticipants, selfSpeaking, groupCamerasFull, startGroupCall, joinGroupCall, readGroupLevels,
+  }), [screenShareAvailable, isSharingScreen, toggleScreenShare, screenShown, peerScreenCanvas, peerScreenEpoch, groupScreenShown, groupScreenCanvas, groupScreenEpoch, callBackground, callBackgroundSupported, setCallBackground, captionRoom, captionSpeakers, tapMicrophone, setCallVolume, isGroupCall, groupParticipants, selfSpeaking, groupCamerasFull, startGroupCall, joinGroupCall, readGroupLevels,
     groupModeration, modMuted, moderateGroupMember,
     isRinging, peerReachedNow, isReconnecting, callSummary, dismissCallSummary, isCallActive, isIncoming, currentCall, isConnecting, isMuted, isSpeakerOn, isCameraOff,
     callStartedAt, remoteUid, peerAddress, remoteCanvas, localVideoEpoch, remoteVideoEpoch, startCall, endCall, acceptCall, acceptCallById, declineCallById,

@@ -6,12 +6,15 @@ import { ppvTokenLabel } from '../../libs/token-label';
 import React, { memo, useState } from "react";
 import { View, Text, Pressable, StyleSheet, type StyleProp, type ImageStyle } from "react-native";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { SmartImage } from "../common/SmartImage";
 import { LinearGradient } from "expo-linear-gradient";
 import { ethers } from "ethers";
 import { ThemeIcon } from "../page/PageKit";
 import { cdnImage } from "../../libs/cdnImage";
+import { CHAIN_DOT } from "../../libs/market/chain-dot";
 import { KeepDarkScope } from "../../libs/jsx/tone";
+import Icon from "../ui/Icon";
 import { CHAIN_LABEL } from "../../services/nft-market.service";
 import { getNFT } from "../../services/nft.service";
 import { fractionImageFor } from "../../libs/fractionThumb";
@@ -52,9 +55,6 @@ export function formatPrice(amount: string, decimals: number): string {
   if (n >= 1) return formats ? formats[1].format(n) : n.toLocaleString(undefined, PRICE_UNITS);
   return formats ? formats[2].format(n) : n.toLocaleString(undefined, PRICE_SMALL);
 }
-
-// One dot per chain so a mixed grid reads at a glance without a label on every tile.
-const CHAIN_DOT: Record<number, string> = { 56: "#F0B90B", 8453: "#0052FF", 1: "#8A92B2", 4663: "#CCFF00", 137: "#8247E5" };
 
 /**
  * `width` is the art's on-screen width in points: our own CDN pictures are
@@ -123,10 +123,14 @@ interface Props {
   selected?: boolean;
   /** Cannot join the cart (other chain or coin, or your own). */
   dimmed?: boolean;
+  /** A ⋮ button in the bottom corner, under the art. */
+  onMore?: () => void;
   onPress: () => void;
 }
 
-const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainId, price, priceLabel, badge, compact, artWidth, selected, dimmed, onPress }) => (
+const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainId, price, priceLabel, badge, compact, artWidth, selected, dimmed, onMore, onPress }) => {
+  const { t } = useTranslation();
+  return (
   <Pressable
     onPress={onPress}
     style={({ pressed }) => [styles.tile, selected && styles.tileSelected, dimmed && { opacity: 0.4 }, pressed && { opacity: 0.85 }]}
@@ -158,7 +162,7 @@ const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainI
       ) : null}
     </View>
     </KeepDarkScope>
-    {compact ? null : <View style={styles.meta}>
+    {compact ? null : <View style={[styles.meta, onMore && styles.metaMore]}>
       {collection ? <Text numberOfLines={1} style={styles.collection}>{collection}</Text> : null}
       <Text numberOfLines={1} style={styles.name}>{name}</Text>
       {price ? (
@@ -168,8 +172,14 @@ const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainI
         </Text>
       ) : null}
     </View>}
+    {onMore ? (
+      <Pressable onPress={onMore} accessibilityRole="button" accessibilityLabel={t("fractions.ownMore", { name, defaultValue: "More options for {{name}}" })} style={({ pressed }) => [styles.more, pressed && { opacity: 0.6 }]}>
+        <Icon name="MoreVertical" size={16} color="#D4D4D8" />
+      </Pressable>
+    ) : null}
   </Pressable>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   tile: { flex: 1, borderRadius: 12, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.05)" },
@@ -216,6 +226,8 @@ const styles = StyleSheet.create({
   overlayPrice: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
   overlayLabel: { color: "rgba(255,255,255,0.7)", fontSize: 10.5 },
   meta: { padding: 10, gap: 2 },
+  metaMore: { paddingRight: 34 },
+  more: { position: "absolute", right: 0, bottom: 0, width: 36, height: 44, alignItems: "center", justifyContent: "center" },
   collection: { color: "#808089", fontSize: 11 },
   name: { color: "#FFFFFF", fontSize: 13.5, fontWeight: "600" },
   price: { color: "#FFFFFF", fontSize: 13, marginTop: 2 },
