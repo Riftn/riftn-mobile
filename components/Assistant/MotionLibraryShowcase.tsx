@@ -8,6 +8,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTranslation } from 'react-i18next';
 import '../../i18n/registerMotionLibrary';
 import SmartImage from '../common/SmartImage';
+import { KitButton } from '../page/PageKit';
 import { useSearchFieldMaterial } from '../../hooks/useSearchFieldMaterial';
 import { loadFeaturedMotionClips, loadMotionCatalog, searchMotionClips, type MotionClip } from '../../libs/motionLibrary';
 
@@ -17,7 +18,7 @@ import { loadFeaturedMotionClips, loadMotionCatalog, searchMotionClips, type Mot
  * (Scroller theme) plays one look full width with a trending row under it.
  * Every variant opens the same preview sheet with Recast / Copy motion.
  */
-export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = false, variant = 'rail', extraChip }: { onPick: (clip: MotionClip, workflow: 'swap' | 'motion') => void; onMaboroshi?: (clip: MotionClip) => void; compact?: boolean; variant?: 'rail' | 'grid' | 'showroom'; extraChip?: ReactNode }) {
+export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = false, variant = 'rail', extraChip, limit = 24 }: { onPick: (clip: MotionClip, workflow: 'swap' | 'motion') => void; onMaboroshi?: (clip: MotionClip) => void; compact?: boolean; variant?: 'rail' | 'grid' | 'showroom'; extraChip?: ReactNode; /** Looks on the page before the full library takes over. */ limit?: number }) {
   const { t } = useTranslation();
   const searchField = useSearchFieldMaterial();
   const { width } = useWindowDimensions();
@@ -58,7 +59,7 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
         <View className="flex-row items-center justify-between px-4 py-2"><Text className="flex-1 text-xl font-bold text-white" numberOfLines={2}>{preview?.name ?? t('motionLibrary.title')}</Text><Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={() => { setLibrary(false); setPreview(null); }} className="h-12 w-12 items-center justify-center"><Ionicons name="close" color="white" size={24} /></Pressable></View>
         {preview ? <ScrollView contentContainerStyle={{ padding: 16 }}><MotionClipPlayer key={preview.id} clip={preview} width={width - 32} />{actions(preview, true)}<Pressable accessibilityRole="button" onPress={() => { setPreview(null); setLibrary(true); }} className="min-h-11 justify-center"><Text className="text-white underline">{t('motionLibrary.back')}</Text></Pressable></ScrollView> : <>
           <TextInput value={query} onChangeText={setQuery} onFocus={searchField.onFocus} onBlur={searchField.onBlur} style={searchField.surface} placeholder={t('motionLibrary.search')} accessibilityLabel={t('motionLibrary.search')} placeholderTextColor="#a1a1aa" className="mx-4 my-2 min-h-12 rounded-xl px-4 text-white" />
-          <View><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, padding: 16 }}>{categories.map(item => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: category === item }} onPress={() => setCategory(item)} className={`min-h-11 justify-center rounded-full px-4 ${item === category ? 'bg-white' : 'border border-white/20'}`}><Text style={{ color: category === item ? '#09090b' : '#d4d4d8' }}>{t(`motionLibrary.category${item}`)}</Text></Pressable>)}</ScrollView></View>
+          <View><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, padding: 16 }}>{categories.map(item => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: category === item }} onPress={() => setCategory(item)} className={`min-h-11 justify-center rounded-xl px-4 ${item === category ? 'bg-white' : 'border border-white/20'}`}><Text style={{ color: category === item ? '#09090b' : '#d4d4d8' }}>{t(`motionLibrary.category${item}`)}</Text></Pressable>)}</ScrollView></View>
           <Text className="px-4 pb-3 text-sm text-white/60">{t('motionLibrary.results', { count: results.length })}</Text>
           <FlatList data={results} numColumns={2} keyExtractor={clip => clip.id} initialNumToRender={12} maxToRenderPerBatch={12} windowSize={5} contentContainerStyle={{ padding: 16, gap: 24 }} columnWrapperStyle={{ gap: 12 }}
             ListEmptyComponent={<Text className="py-8 text-white/60">{t('explorePage.noResults')}</Text>} renderItem={({ item }) => card(item, (width - 44) / 2, true)} />
@@ -67,15 +68,17 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
     </Modal>
   </>;
   const [hero, setHero] = useState(0);
-  const looks = clips.filter(clip => clip.variants.length && (category === 'All' || clip.category === category)).slice(0, 24);
-  const head = (title: string) => <View className="flex-row items-center justify-between px-3 pb-2.5">
+  const looks = clips.filter(clip => clip.variants.length && (category === 'All' || clip.category === category)).slice(0, limit);
+  // The Creator page insets everything by 16, the studio by 12.
+  const inset = limit < 24 ? 16 : 12;
+  const head = (title: string) => <View className="flex-row items-center justify-between pb-2.5" style={{ paddingHorizontal: inset }}>
     <Text accessibilityRole="header" className="text-[17px] font-extrabold text-theme-neutrals-100">{title}</Text>
     <Pressable accessibilityRole="button" onPress={() => setLibrary(true)} hitSlop={8} className="min-h-11 justify-center">
       <Text className="text-[13px] font-bold text-theme-neutrals-400">{clips.length ? t('creator.looksCount', { count: total, formatted: formatCount(total), defaultValue: '{{formatted}} clips' }) : t('common.loading')}</Text>
     </Pressable>
   </View>;
   if (variant === 'grid') {
-    const column = Math.floor((width - 24 - 8) / 2);
+    const column = Math.floor((width - inset * 2 - 8) / 2);
     const tile = (clip: MotionClip, index: number) => {
       const height = Math.round(column * (index % 3 === 0 ? 1.45 : 1.15));
       return <Pressable key={clip.id} accessibilityRole="button" accessibilityLabel={t('motionLibrary.preview', { name: clip.name })} onPress={() => setPreview(clip)} style={{ marginBottom: 8 }}>
@@ -92,8 +95,8 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
     };
     return <View className="pt-3">
       {head(t('creator.startFromLook', { defaultValue: 'Start from a look' }))}
-      {error ? <Pressable accessibilityRole="button" onPress={() => setAttempt(value => value + 1)} className="min-h-11 px-3"><Text className="text-theme-neutrals-100">{t('motionLibrary.failed')} {t('common.retry')}</Text></Pressable> : <>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 6, paddingHorizontal: 12, paddingBottom: 12 }}>
+      {error ? <Pressable accessibilityRole="button" onPress={() => setAttempt(value => value + 1)} className="min-h-11 px-4"><Text className="text-theme-neutrals-100">{t('motionLibrary.failed')} {t('common.retry')}</Text></Pressable> : <>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 6, paddingHorizontal: inset, paddingBottom: 12 }}>
           {extraChip}
           {categories.slice(0, 8).map(item => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: category === item }} onPress={() => setCategory(item)}>
             {/* Fill on an inner View: the app's control repaint skips it. */}
@@ -102,12 +105,13 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
             </View>
           </Pressable>)}
         </ScrollView>
-        <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 12 }}>
+        <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: inset }}>
           {[0, 1].map(side => <View key={side} style={{ width: column }}>
             {!looks.length && [0, 1, 2].map(n => <View key={n} className="bg-theme-neutrals-800" style={{ width: column, height: column * (n === side ? 1.45 : 1.15), borderRadius: 10, marginBottom: 8 }} />)}
             {looks.filter((_, index) => index % 2 === side).map((clip, index) => tile(clip, index * 2 + side))}
           </View>)}
         </View>
+        {limit < 24 && looks.length > 0 && <KitButton style={{ marginHorizontal: inset, marginTop: 4 }} variant="quiet" label={t('motionLibrary.browse', { count: total, formatted: formatCount(total) })} onPress={() => setLibrary(true)} />}
       </>}
       {modal}
     </View>;
