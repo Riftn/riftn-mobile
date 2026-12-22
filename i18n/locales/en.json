@@ -1,4 +1,46 @@
 {
+  "creatorTip": {
+    "title": "Your tip this week",
+    "setting": "Creator tips",
+    "settingDesc": "One short tip a week from your own numbers",
+    "why": "See why",
+    "fewer": "Fewer tips",
+    "monthly": "Once a month",
+    "off": "Turn off tips",
+    "how": "Typical views per post, from your latest posts.",
+    "side": "{{views}} views · {{posts}} posts",
+    "group": {
+      "short": "Videos under 30 seconds",
+      "long": "Longer videos",
+      "photos": "Photos",
+      "videos": "Videos",
+      "morning": "Morning posts",
+      "afternoon": "Afternoon posts",
+      "evening": "Evening posts",
+      "night": "Night posts",
+      "otherTimes": "Other times"
+    },
+    "head": {
+      "short": "Your videos under 30 seconds get {{times}}x the views of longer ones.",
+      "long": "Your videos over 30 seconds get {{times}}x the views of shorter ones.",
+      "photos": "Your photos get {{times}}x the views of your videos.",
+      "videos": "Your videos get {{times}}x the views of your photos.",
+      "morning": "What you post in the morning gets {{times}}x the views.",
+      "afternoon": "What you post in the afternoon gets {{times}}x the views.",
+      "evening": "What you post in the evening gets {{times}}x the views.",
+      "night": "What you post at night gets {{times}}x the views."
+    },
+    "try": {
+      "short": "Try a short cut of your next one.",
+      "long": "Let your next one run a little longer.",
+      "photos": "Post a photo next.",
+      "videos": "Film your next one.",
+      "morning": "Post your next one before noon.",
+      "afternoon": "Post your next one after lunch.",
+      "evening": "Post your next one after dinner.",
+      "night": "Post your next one late."
+    }
+  },
   "videoSet": {"max": "Up to {{n}} videos in one post", "order": "People swipe through your videos in this order", "addMore": "Add up to {{n}} more videos to this post", "remove": "Remove this video", "earlier": "Show earlier", "later": "Show later", "add": "Video", "previous": "Previous video", "next": "Next video", "nOfTotal": "Video {{n}} of {{total}}", "addOne": "Add a video"},
   "postActivity": {"reposted": "reposted this", "reported": "Someone reported this post", "leftLikes": "left {{amount}} likes", "liked": "liked this", "reactedWeighted": "reacted {{emoji}} x{{amount}}", "reacted": "reacted {{emoji}}"},
   "fractionHistory": {
@@ -4459,6 +4501,14 @@
     "ogChallengeTitle": "Bring back the OG holders",
     "ogChallengeBody": "Invite people who still hold tokens. When they join with your invite link and keep their tokens in their Riftn wallet, they count for you here.",
     "ogChallengeCta": "Get your invite link",
+    "live": "Live",
+    "liveLongest": "Longest stream",
+    "liveTotal": "Total hours",
+    "liveMinutes": "{{m}}m",
+    "liveHours": "{{h}}h {{m}}m",
+    "liveHoursOnly": "{{h}}h",
+    "liveStreams_one": "{{count}} stream",
+    "liveStreams_other": "{{count}} streams",
     "directReferrals_one": "{{count}} direct",
     "directReferrals_other": "{{count}} direct",
     "secondaryReferrals_one": "{{count}} secondary",

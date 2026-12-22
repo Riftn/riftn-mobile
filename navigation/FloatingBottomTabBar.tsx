@@ -58,7 +58,7 @@ import { storage } from "../libs/storage";
 import { mirrorDurable, restoreDurable } from "../libs/durable-setting";
 import { bootRevealed } from "../libs/bootReveal";
 import { arrivalPlaying, useOwnAvatarTarget } from "../libs/signInHandoff";
-import { TAB_BAR_DROP, TAB_BAR_PILL_HEIGHT, tabBarBottomPadding } from "./tabBarLayout";
+import { TAB_BAR_DROP, TAB_BAR_PILL_HEIGHT, TAB_BAR_REVEAL_ZONE, tabBarBottomPadding } from "./tabBarLayout";
 import type { TabPressIntent } from "./tabPressIntent";
 import { useTranslation } from "react-i18next";
 import { useAppTheme } from "../context/ThemeContext";
@@ -1101,7 +1101,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
     {draggedAway && (
       <GestureDetector gesture={bringBack}>
         <View
-          style={[styles.revealZone, { bottom: 0, height: insets.bottom + 56 }]}
+          style={[styles.revealZone, { bottom: 0, height: lift + TAB_BAR_REVEAL_ZONE }]}
           accessibilityRole="button"
           accessibilityLabel={_copyNav("copy.3db65f8c2a7d", { defaultValue: "Navigation" })}
         >
@@ -1329,9 +1329,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 0,
     right: 0,
-    // Height is set inline: down to the screen edge, so an upward swipe that
-    // starts below the handle still lands here.
-    height: 56,
+    // Height is set inline, clear of a comment box resting above it.
     alignItems: "center",
     justifyContent: "flex-end",
   },

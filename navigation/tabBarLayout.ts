@@ -18,6 +18,20 @@ export const TAB_BAR_PILL_HEIGHT = 52;
  */
 export const TAB_BAR_CONTENT_INSET = 96;
 
+/** The strip that brings a put-away bar back. Nothing tappable may sit in it. */
+export const TAB_BAR_REVEAL_ZONE = 36;
+
+/**
+ * How far a box resting on the bar comes down once the bar has gone: all the
+ * way when scrolling hid it, to the top of the bring-back strip when the
+ * reader put the bar away by hand.
+ */
+export function restDrop(bottomInset: number, scrolledAway: number, draggedAway: number): number {
+  "worklet";
+  const dragged = Math.max(0, bottomInset - TAB_BAR_REVEAL_ZONE) * draggedAway;
+  return draggedAway > 0 ? dragged : bottomInset * scrolledAway;
+}
+
 /** How far the bar's wrapper hangs below the bottom of the screen area. */
 export const TAB_BAR_DROP = 12;
 

@@ -1,4 +1,46 @@
 {
+  "creatorTip": {
+    "title": "Jouw tip van deze week",
+    "setting": "Tips voor makers",
+    "settingDesc": "Eén korte tip per week uit je eigen cijfers",
+    "why": "Bekijk waarom",
+    "fewer": "Minder tips",
+    "monthly": "Eén keer per maand",
+    "off": "Tips uitzetten",
+    "how": "Gebruikelijke weergaven per post, uit je nieuwste posts.",
+    "side": "{{views}} weergaven · {{posts}} posts",
+    "group": {
+      "short": "Video’s korter dan 30 seconden",
+      "long": "Langere video’s",
+      "photos": "Foto’s",
+      "videos": "Video’s",
+      "morning": "Posts in de ochtend",
+      "afternoon": "Posts in de middag",
+      "evening": "Posts in de avond",
+      "night": "Posts in de nacht",
+      "otherTimes": "Andere tijden"
+    },
+    "head": {
+      "short": "Je video’s korter dan 30 seconden krijgen {{times}} keer zoveel weergaven als langere.",
+      "long": "Je video’s langer dan 30 seconden krijgen {{times}} keer zoveel weergaven als kortere.",
+      "photos": "Je foto’s krijgen {{times}} keer zoveel weergaven als je video’s.",
+      "videos": "Je video’s krijgen {{times}} keer zoveel weergaven als je foto’s.",
+      "morning": "Wat je ’s ochtends post krijgt {{times}} keer zoveel weergaven.",
+      "afternoon": "Wat je ’s middags post krijgt {{times}} keer zoveel weergaven.",
+      "evening": "Wat je ’s avonds post krijgt {{times}} keer zoveel weergaven.",
+      "night": "Wat je ’s nachts post krijgt {{times}} keer zoveel weergaven."
+    },
+    "try": {
+      "short": "Probeer een korte versie van je volgende.",
+      "long": "Laat je volgende iets langer duren.",
+      "photos": "Post hierna een foto.",
+      "videos": "Film je volgende.",
+      "morning": "Post je volgende vóór de middag.",
+      "afternoon": "Post je volgende na de lunch.",
+      "evening": "Post je volgende na het avondeten.",
+      "night": "Post je volgende laat."
+    }
+  },
   "videoSet": {"max": "Tot {{n}} video's in één bericht", "order": "Mensen swipen in deze volgorde door je video's", "addMore": "Voeg tot {{n}} extra video's toe aan dit bericht", "remove": "Deze video verwijderen", "earlier": "Eerder tonen", "later": "Later tonen", "add": "Video", "previous": "Vorige video", "next": "Volgende video", "nOfTotal": "Video {{n}} van {{total}}", "addOne": "Een video toevoegen"},
   "postActivity": {"reposted": "heeft dit opnieuw gedeeld", "reported": "Iemand heeft deze post gemeld", "leftLikes": "liet {{amount}} likes achter", "liked": "vond dit leuk", "reactedWeighted": "reageerde {{emoji}} x{{amount}}", "reacted": "reageerde {{emoji}}"},
   "fractionHistory": {
@@ -4469,6 +4511,14 @@
     "ogChallengeTitle": "Haal de OG-holders terug",
     "ogChallengeBody": "Nodig mensen uit die nog tokens hebben. Als ze via je uitnodigingslink lid worden en hun tokens in hun Riftn-wallet houden, tellen ze hier voor je mee.",
     "ogChallengeCta": "Haal je uitnodigingslink op",
+    "live": "Live",
+    "liveLongest": "Langste stream",
+    "liveTotal": "Totaal uren",
+    "liveMinutes": "{{m}} min",
+    "liveHours": "{{h}} u {{m}} min",
+    "liveHoursOnly": "{{h}} u",
+    "liveStreams_one": "{{count}} stream",
+    "liveStreams_other": "{{count}} streams",
     "directReferrals_one": "{{count}} rechtstreeks",
     "directReferrals_other": "{{count}} rechtstreeks",
     "secondaryReferrals_one": "{{count}} indirect",

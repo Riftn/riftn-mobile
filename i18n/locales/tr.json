@@ -1,4 +1,46 @@
 {
+  "creatorTip": {
+    "title": "Bu haftaki ipucun",
+    "setting": "İçerik üretici ipuçları",
+    "settingDesc": "Haftada bir, kendi sayılarından kısa bir ipucu",
+    "why": "Nedenini gör",
+    "fewer": "Daha az ipucu",
+    "monthly": "Ayda bir",
+    "off": "İpuçlarını kapat",
+    "how": "Son gönderilerine göre, gönderi başına tipik görüntülenme.",
+    "side": "{{views}} görüntülenme · {{posts}} gönderi",
+    "group": {
+      "short": "30 saniyeden kısa videolar",
+      "long": "Daha uzun videolar",
+      "photos": "Fotoğraflar",
+      "videos": "Videolar",
+      "morning": "Sabah gönderileri",
+      "afternoon": "Öğleden sonra gönderileri",
+      "evening": "Akşam gönderileri",
+      "night": "Gece gönderileri",
+      "otherTimes": "Diğer saatler"
+    },
+    "head": {
+      "short": "30 saniyeden kısa videoların, uzunların {{times}} katı görüntüleniyor.",
+      "long": "30 saniyeden uzun videoların, kısaların {{times}} katı görüntüleniyor.",
+      "photos": "Fotoğrafların, videolarının {{times}} katı görüntüleniyor.",
+      "videos": "Videoların, fotoğraflarının {{times}} katı görüntüleniyor.",
+      "morning": "Sabah paylaştıkların, diğer saatlerin {{times}} katı görüntüleniyor.",
+      "afternoon": "Öğleden sonra paylaştıkların, diğer saatlerin {{times}} katı görüntüleniyor.",
+      "evening": "Akşam paylaştıkların, diğer saatlerin {{times}} katı görüntüleniyor.",
+      "night": "Gece paylaştıkların, diğer saatlerin {{times}} katı görüntüleniyor."
+    },
+    "try": {
+      "short": "Sıradakinin kısa bir halini dene.",
+      "long": "Sıradakini biraz daha uzun tut.",
+      "photos": "Sırada bir fotoğraf paylaş.",
+      "videos": "Sıradakini videoya çek.",
+      "morning": "Sıradakini öğleden önce paylaş.",
+      "afternoon": "Sıradakini öğle yemeğinden sonra paylaş.",
+      "evening": "Sıradakini akşam yemeğinden sonra paylaş.",
+      "night": "Sıradakini geç saatte paylaş."
+    }
+  },
   "videoSet": {"max": "Bir gönderide en fazla {{n}} video", "order": "Videoların bu sırayla kaydırılır", "addMore": "Bu gönderiye {{n}} video daha ekleyebilirsin", "remove": "Bu videoyu kaldır", "earlier": "Daha önce göster", "later": "Daha sonra göster", "add": "Video", "previous": "Önceki video", "next": "Sonraki video", "nOfTotal": "Video {{n}}/{{total}}", "addOne": "Video ekle"},
   "postActivity": {"reposted": "bunu yeniden paylaştı", "reported": "Biri bu gönderiyi bildirdi", "leftLikes": "{{amount}} beğeni bıraktı", "liked": "bunu beğendi", "reactedWeighted": "{{emoji}} ile tepki verdi x{{amount}}", "reacted": "{{emoji}} ile tepki verdi"},
   "fractionHistory": {
@@ -5137,6 +5179,14 @@
     "ogChallengeTitle": "OG sahiplerini geri getir",
     "ogChallengeBody": "Hâlâ token tutan kişileri davet et. Davet bağlantınla katılır ve tokenlarını Riftn cüzdanlarında tutarlarsa, burada senin için sayılırlar.",
     "ogChallengeCta": "Davet bağlantını al",
+    "live": "Canlı",
+    "liveLongest": "En uzun yayın",
+    "liveTotal": "Toplam saat",
+    "liveMinutes": "{{m}} dk",
+    "liveHours": "{{h}} sa {{m}} dk",
+    "liveHoursOnly": "{{h}} sa",
+    "liveStreams_one": "{{count}} yayın",
+    "liveStreams_other": "{{count}} yayın",
     "directReferrals_one": "{{count}} doğrudan",
     "directReferrals_other": "{{count}} doğrudan",
     "secondaryReferrals_one": "{{count}} ikinci seviye",

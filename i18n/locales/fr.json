@@ -1,4 +1,46 @@
 {
+  "creatorTip": {
+    "title": "Votre conseil de la semaine",
+    "setting": "Conseils aux créateurs",
+    "settingDesc": "Un petit conseil par semaine, à partir de vos propres chiffres",
+    "why": "Voir pourquoi",
+    "fewer": "Moins de conseils",
+    "monthly": "Une fois par mois",
+    "off": "Désactiver les conseils",
+    "how": "Vues habituelles par publication, d’après vos dernières publications.",
+    "side": "{{views}} vues · {{posts}} publications",
+    "group": {
+      "short": "Vidéos de moins de 30 secondes",
+      "long": "Vidéos plus longues",
+      "photos": "Photos",
+      "videos": "Vidéos",
+      "morning": "Publications du matin",
+      "afternoon": "Publications de l’après-midi",
+      "evening": "Publications du soir",
+      "night": "Publications de la nuit",
+      "otherTimes": "Autres moments"
+    },
+    "head": {
+      "short": "Vos vidéos de moins de 30 secondes font {{times}} fois les vues des longues.",
+      "long": "Vos vidéos de plus de 30 secondes font {{times}} fois les vues des courtes.",
+      "photos": "Vos photos font {{times}} fois les vues de vos vidéos.",
+      "videos": "Vos vidéos font {{times}} fois les vues de vos photos.",
+      "morning": "Ce que vous publiez le matin fait {{times}} fois les vues des autres moments.",
+      "afternoon": "Ce que vous publiez l’après-midi fait {{times}} fois les vues des autres moments.",
+      "evening": "Ce que vous publiez le soir fait {{times}} fois les vues des autres moments.",
+      "night": "Ce que vous publiez la nuit fait {{times}} fois les vues des autres moments."
+    },
+    "try": {
+      "short": "Essayez une version courte de la prochaine.",
+      "long": "Laissez durer la prochaine un peu plus.",
+      "photos": "Publiez une photo la prochaine fois.",
+      "videos": "Filmez la prochaine fois.",
+      "morning": "Publiez la suite avant midi.",
+      "afternoon": "Publiez la suite après le déjeuner.",
+      "evening": "Publiez la suite après le dîner.",
+      "night": "Publiez la suite tard."
+    }
+  },
   "videoSet": {"max": "Jusqu'à {{n}} vidéos dans une publication", "order": "Les gens font défiler tes vidéos dans cet ordre", "addMore": "Ajoute jusqu'à {{n}} vidéos de plus à cette publication", "remove": "Retirer cette vidéo", "earlier": "Afficher plus tôt", "later": "Afficher plus tard", "add": "Vidéo", "previous": "Vidéo précédente", "next": "Vidéo suivante", "nOfTotal": "Vidéo {{n}} sur {{total}}", "addOne": "Ajouter une vidéo"},
   "postActivity": {"reposted": "a republié ceci", "reported": "Quelqu’un a signalé cette publication", "leftLikes": "a laissé {{amount}} j’aime", "liked": "a aimé ceci", "reactedWeighted": "a réagi {{emoji}} x{{amount}}", "reacted": "a réagi {{emoji}}"},
   "fractionHistory": {
@@ -4282,6 +4324,14 @@
     "ogChallengeTitle": "Faites revenir les holders OG",
     "ogChallengeBody": "Invitez les personnes qui détiennent encore des jetons. Si elles rejoignent Riftn via votre lien d’invitation et conservent leurs jetons dans leur portefeuille Riftn, elles compteront pour vous ici.",
     "ogChallengeCta": "Obtenir votre lien d'invitation",
+    "live": "En direct",
+    "liveLongest": "Live le plus long",
+    "liveTotal": "Heures totales",
+    "liveMinutes": "{{m}} min",
+    "liveHours": "{{h}} h {{m}} min",
+    "liveHoursOnly": "{{h}} h",
+    "liveStreams_one": "{{count}} live",
+    "liveStreams_other": "{{count}} lives",
     "directReferrals_one": "{{count}} directs",
     "directReferrals_other": "{{count}} directs",
     "secondaryReferrals_one": "{{count}} secondaires",

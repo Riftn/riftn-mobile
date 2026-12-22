@@ -10,8 +10,8 @@
  */
 
 import { usePlaybackWait } from '../../hooks/usePlaybackWait';
-import React, { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import React, { useMemo, useState } from "react";
+import { Platform, StyleSheet, View } from "react-native";
 import { RTCView, type MediaStream } from "react-native-webrtc";
 import { useKeepScreenOn } from "../../libs/keepAwake";
 import LiveBufferRing from "./LiveBufferRing";
@@ -22,11 +22,19 @@ interface Props {
   objectFit?: "cover" | "contain";
   /** The picture's own size, whenever the native renderer reports one. */
   onVideoSize?: (size: { width: number; height: number }) => void;
+  /** iPhone: leaving the app floats this picture over other apps. */
+  floats?: boolean;
 }
 
-const LiveWebRtcView: React.FC<Props> = ({ stream, objectFit = "contain", onVideoSize }) => {
+const LiveWebRtcView: React.FC<Props> = ({ stream, objectFit = "contain", onVideoSize, floats = false }) => {
   const [renderedStream, setRenderedStream] = useState<MediaStream | null>(null);
   const showLoader = usePlaybackWait(renderedStream !== stream, stream.toURL());
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  // The window takes the picture's own shape; the system caps its size.
+  const floating = useMemo(
+    () => ({ enabled: floats, startAutomatically: true, stopAutomatically: true, ...(size ? { preferredSize: size } : {}) }),
+    [floats, size],
+  );
   // Unlike the HLS player, RTCView does not hold the screen on by itself.
   useKeepScreenOn(true, "live-webrtc-view");
   return (
@@ -35,9 +43,11 @@ const LiveWebRtcView: React.FC<Props> = ({ stream, objectFit = "contain", onVide
       streamURL={stream.toURL()}
       style={StyleSheet.absoluteFill}
       objectFit={objectFit}
+      iosPIP={Platform.OS === 'ios' ? floating : undefined}
       onDimensionsChange={({ nativeEvent: { width, height } }) => {
         if (width > 0 && height > 0) {
           setRenderedStream(stream);
+          setSize((was) => was?.width === width && was.height === height ? was : { width, height });
           onVideoSize?.({ width, height });
         }
       }}

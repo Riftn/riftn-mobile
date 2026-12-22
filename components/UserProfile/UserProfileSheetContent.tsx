@@ -78,6 +78,8 @@ interface UserProfileSheetContentProps {
   onShare: () => void;
   onOpenImage: (type: "avatar" | "cover") => void;
   onClose: () => void;
+  /** Back in the pinned bar. Falls back to onClose. */
+  onBack?: () => void;
   onStatPress?: (key: string) => void;
   onEditProfile?: () => void;
   youBlocked?: boolean;
@@ -124,6 +126,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
   onShare,
   onOpenImage,
   onClose,
+  onBack = onClose,
   onStatPress,
   onEditProfile,
   youBlocked = false,
@@ -510,6 +513,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
         profileTabsNear={collapse?.tabsNear}
         address={profileData.address}
         onClose={onClose}
+        onBack={onBack}
         scrollEnabled={isFullScreen}
         isFullScreen={isFullScreen}
         onScroll={onScroll}

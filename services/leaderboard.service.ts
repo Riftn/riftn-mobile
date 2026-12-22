@@ -10,7 +10,8 @@ export type LeaderboardSortMode =
   | 'receivedTips'
   | 'followers'
   | 'likes'
-  | 'subscribers';
+  | 'subscribers'
+  | 'live';
 export type LeaderboardPeriod = 'day' | 'week' | 'month' | 'year' | 'all';
 
 import type { AudienceFields, Metric } from '../libs/audience-board';
@@ -31,6 +32,13 @@ export interface LeaderboardUser extends AudienceFields {
   /** Change over the selected period; only on period rows. */
   delta?: number;
   hideBadgeAndBalance?: boolean;
+  /** Live board: seconds of the longest stream, all live time, and how many streams. */
+  liveLongest?: number;
+  liveTotal?: number;
+  liveStreams?: number;
+  liveTitle?: string;
+  liveAt?: string;
+  isLive?: boolean;
 }
 
 export interface LeaderboardResult {
@@ -174,6 +182,17 @@ export async function getLeaderboard(params?: GetLeaderboardParams): Promise<Lea
   }
   const now = Date.now();
   const key = memoryKey(sort, period);
+  // Time on air is counted on the API for every period; it has no daily copy.
+  if (sort === 'live') {
+    const kept = sortCaches.get(key);
+    if (!force && kept && now - kept.timestamp < CACHE_DURATION) return { success: true, data: kept.data };
+    const res: any = await apiClient.get(`/leaderboard${objectToGetParams({ sort, period })}`, { isAuthRequired: false });
+    const board = res?.result ? res : res?.data;
+    if (!Array.isArray(board?.result?.byWalletBalance)) return { success: false, error: 'Ranking unavailable' };
+    const data: LeaderboardData = { result: { byWalletBalance: board.result.byWalletBalance }, hasHistoricalData: true };
+    remember(key, data, now);
+    return { success: true, data };
+  }
   // Tips and followers have period boards counted live on the API. The
   // older sources below stay as the fallback while the API is down.
   if (period !== 'all' && LIVE_PERIOD_SORTS.has(sort)) {
