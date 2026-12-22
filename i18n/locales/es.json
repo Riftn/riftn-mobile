@@ -2470,6 +2470,8 @@
     "showLastSeenDesc": "Las personas con las que chateas ven cuándo estuviste en Riftn por última vez, por ejemplo \"Últ. vez hace 5 min\"",
     "showListening": "Mostrar lo que estoy escuchando",
     "showListeningDesc": "Tu perfil muestra la canción, el videoclip o la emisora de radio que reproduces en Riftn, con un botón Escuchar juntos",
+    "autoChapters": "Capítulos automáticos en mis vídeos",
+    "autoChaptersDesc": "Los vídeos con voz muestran capítulos bajo el reproductor. Los tiempos que escribas en el texto siempre se muestran.",
     "smartReplies": "Respuestas sugeridas",
     "smartRepliesDesc": "Redacta dos respuestas que puedes tocar en un chat. La × de las sugerencias lo desactiva.",
     "signIn": "Inicio de sesión",

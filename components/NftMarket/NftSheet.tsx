@@ -527,7 +527,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
         <View style={{ gap: 10 }}>
           <Note text={t("nftMarket.viewOnly", { defaultValue: "Buying and selling NFTs isn't available in this app." })} />
           {linkOut ? (
-            <PrimaryButton secondary label={t("nftMarket.tradeOnWeb", { defaultValue: "Trade on dehub.io" })} icon="ExternalLink" onPress={() => { void Linking.openURL(webUrl); }} />
+            <PrimaryButton secondary label={t("nftMarket.tradeOnWeb", { defaultValue: "Trade on riftn.com" })} icon="ExternalLink" onPress={() => { void Linking.openURL(webUrl); }} />
           ) : null}
         </View>
       ) : null}

@@ -18,7 +18,7 @@ export function MaintenanceScreen({ checking = false, failed = false, onRetry }:
     <SafeAreaView style={styles.shade}>
       <ScrollView contentContainerStyle={styles.content} alwaysBounceVertical={false}>
         <View style={styles.header}>
-          <Image source={require('../assets/web-icons/dehub-logo-white.png')} style={styles.logo} resizeMode="contain" accessibilityLabel={t('maintenance.brand')} />
+          <Image source={require('../assets/login-stack/wordmark.png')} style={styles.logo} resizeMode="contain" accessibilityLabel={t('maintenance.brand')} />
           <Text style={styles.mode}>{t('maintenance.mode')}</Text>
         </View>
         <View style={styles.main}>
@@ -30,7 +30,7 @@ export function MaintenanceScreen({ checking = false, failed = false, onRetry }:
           <Text style={styles.community}>{t('maintenance.community')}</Text>
           <Text accessibilityLiveRegion="polite" style={styles.feedback}>{failed ? t('maintenance.checkFailed') : ''}</Text>
         </View>
-        <View style={styles.footer}><Text style={styles.footerText}>{t('maintenance.ownership')}</Text><Text style={styles.footerText}>dehub.io</Text></View>
+        <View style={styles.footer}><Text style={styles.footerText}>{t('maintenance.ownership')}</Text><Text style={styles.footerText}>riftn.com</Text></View>
       </ScrollView>
     </SafeAreaView>
   </ImageBackground>;
@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
   shade: { flex: 1, backgroundColor: 'rgba(0,0,0,0.72)' },
   content: { flexGrow: 1, padding: 24, width: '100%', maxWidth: 700, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 18 },
-  logo: { width: 92, height: 25 },
+  logo: { width: 92, height: 27 },
   mode: { flexShrink: 1, color: '#BBBBBB', fontSize: 10, letterSpacing: 1, textTransform: 'uppercase', paddingLeft: 18, borderLeftWidth: 1, borderLeftColor: 'rgba(255,255,255,0.14)' },
   main: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 36 },
   clock: { width: 155, height: 164, marginBottom: 28 },

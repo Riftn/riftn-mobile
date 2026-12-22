@@ -214,7 +214,7 @@ export default function ArticleEditor(p: ArticleEditorProps) {
           <View style={{ padding: 12, gap: 3 }}>
             <Text style={{ color: look.ink, fontWeight: '600', fontSize: 14 }} numberOfLines={1}>{p.title.trim() || t('articles.titlePlaceholder')}</Text>
             <Text style={{ color: look.ink3, fontSize: 12 }} numberOfLines={2}>{p.summary.trim()}</Text>
-            <Text style={{ color: look.ink3, fontSize: 11 }}>{_copy("copy.bf640b85d499", { defaultValue: "dehub.io · " })}{t('articles.minRead', { count: minutes })}</Text>
+            <Text style={{ color: look.ink3, fontSize: 11 }}>{_copy("copy.bf640b85d499", { defaultValue: "riftn.com · " })}{t('articles.minRead', { count: minutes })}</Text>
           </View>
         </View>
       </View>

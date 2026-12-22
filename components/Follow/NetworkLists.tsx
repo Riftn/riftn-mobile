@@ -17,6 +17,7 @@ import { formatCount } from "../../libs/format-count";
 import { getFollowList, type FollowListItem } from "../../services/user.service";
 import { FAVORITES_GROUP_ID, MAX_GROUPS, MAX_GROUP_NAME, type FollowGroup } from "../../libs/follow-groups";
 import Avatar from "../common/Avatar";
+import UserBadge from "../common/UserBadge";
 import { getAvatarUrl } from "../../libs/misc";
 import { useKitColors } from "../page/PageKit";
 import ListBroadcastSheet from "./ListBroadcastSheet";
@@ -215,7 +216,10 @@ export default function NetworkLists({
         </View>
         <Avatar uri={getAvatarUrl(item.user.avatarImageUrl)} size={40} name={name} />
         <View className="flex-1">
-          <Text className="text-white text-[14px] font-semibold" numberOfLines={1}>{name}</Text>
+          <View className="flex-row items-center">
+            <Text className="text-white text-[14px] font-semibold flex-shrink" style={{ lineHeight: 20 }} numberOfLines={1}>{name}</Text>
+            <UserBadge user={item.user} size={14} lineHeight={20} />
+          </View>
           {item.user.username ? <Text className="text-theme-neutrals-400 text-[13px]" numberOfLines={1}>@{item.user.username.replace(/^@/, "")}</Text> : null}
         </View>
       </TouchableOpacity>

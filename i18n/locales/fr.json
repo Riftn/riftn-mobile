@@ -2472,6 +2472,8 @@
     "showLastSeenDesc": "Les personnes avec qui tu discutes voient quand tu étais sur Riftn pour la dernière fois, par exemple « Vu il y a 5 min »",
     "showListening": "Montrer ce que j'écoute",
     "showListeningDesc": "Ton profil montre la chanson, le clip ou la station de radio que tu écoutes sur Riftn, avec un bouton Écouter ensemble",
+    "autoChapters": "Chapitres automatiques sur mes vidéos",
+    "autoChaptersDesc": "Les vidéos avec de la parole ont des chapitres sous le lecteur. Les temps que tu écris dans la légende s'affichent toujours.",
     "smartReplies": "Réponses suggérées",
     "smartRepliesDesc": "Rédige deux réponses à toucher dans une discussion. La × sur les suggestions désactive l'option.",
     "signIn": "Connexion",

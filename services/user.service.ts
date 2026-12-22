@@ -32,6 +32,10 @@ export interface FollowListUser {
   receivedTips?: number;
   createdAt?: string;
   isPrivate?: boolean;
+  /** Staked balance and the tier they locked in: together they decide the badge. */
+  badgeBalance?: number;
+  badgeLock?: { tier: string; requirement: number } | null;
+  hideBadgeAndBalance?: boolean;
   /** Viewer relationship, stamped by the API when the request is authenticated. */
   isFollowing?: boolean;
   followsYou?: boolean;
@@ -928,6 +932,9 @@ export interface FollowRequestItem {
     username?: string;
     displayName?: string;
     avatarImageUrl?: string;
+    badgeBalance?: number;
+    badgeLock?: { tier: string; requirement: number } | null;
+    hideBadgeAndBalance?: boolean;
   };
 }
 

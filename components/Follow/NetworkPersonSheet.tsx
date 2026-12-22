@@ -9,6 +9,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import Avatar from "../common/Avatar";
+import UserBadge from "../common/UserBadge";
 import { getAvatarUrl } from "../../libs/misc";
 import { FIELD_TEXT } from "../../theme/inputs";
 import { FAVORITES_GROUP_ID, MAX_GROUPS, MAX_GROUP_NAME, type FollowGroup } from "../../libs/follow-groups";
@@ -127,7 +128,10 @@ export default function NetworkPersonSheet({
           <View className="flex-row items-center px-4 pt-2 pb-3">
             <Avatar uri={getAvatarUrl(user.avatarImageUrl)} size={36} name={name} />
             <View className="flex-1 ml-3">
-              <Text className="text-white font-semibold text-[15px]" numberOfLines={1}>{name}</Text>
+              <View className="flex-row items-center">
+                <Text className="text-white font-semibold text-[15px] flex-shrink" style={{ lineHeight: 20 }} numberOfLines={1}>{name}</Text>
+                <UserBadge user={user} size={15} lineHeight={20} />
+              </View>
               {user.username ? (
                 <Text className="text-theme-neutrals-400 text-[13px]" numberOfLines={1}>@{user.username}</Text>
               ) : null}

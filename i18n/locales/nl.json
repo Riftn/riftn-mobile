@@ -2472,6 +2472,8 @@
     "showLastSeenDesc": "Mensen met wie je chat zien wanneer je voor het laatst op Riftn was, bijvoorbeeld \"Laatst gezien 5 min. geleden\"",
     "showListening": "Laat zien waar ik naar luister",
     "showListeningDesc": "Je profiel toont het nummer, de muziekvideo of het radiostation dat je op Riftn afspeelt, met een knop Luister mee",
+    "autoChapters": "Automatische hoofdstukken bij mijn video's",
+    "autoChaptersDesc": "Video's met spraak krijgen hoofdstukken onder de speler. Tijden die je in het bijschrift zet, blijven altijd zichtbaar.",
     "smartReplies": "Voorgestelde antwoorden",
     "smartRepliesDesc": "Stelt twee antwoorden op die je in een chat kunt aantikken. De × bij de suggesties zet dit uit.",
     "signIn": "Inloggen",
