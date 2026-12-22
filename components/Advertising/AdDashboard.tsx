@@ -75,7 +75,7 @@ export function AdDashboard({ campaign, select, openInbox }: Props) {
       </>}
       <View style={s.row}>
         <Text style={s.heading}>{openInbox ? copy.latest : copy.responses}</Text>
-        {!!openInbox && <Pressable accessibilityRole="button" style={s.button} onPress={openInbox}><Text style={s.text}>{copy.view} ↗</Text></Pressable>}
+        {!!openInbox && <Pressable accessibilityRole="button" style={s.button} onPress={openInbox}><Text style={s.text}>{copy.view} ↗{"\uFE0E"}</Text></Pressable>}
       </View>
       {!notes.length && <Text style={s.muted}>{copy.empty}</Text>}
       {(openInbox ? notes.slice(0,2) : notes).map(n => <View key={n.id} style={s.note}>
