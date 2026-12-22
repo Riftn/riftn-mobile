@@ -2838,6 +2838,9 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
   // Scroller's home feed has no button row under the timeline (owner pick): speed, sound,
   // subtitles and picture in picture are in its ⋯ menu. Subtitles still run.
   const playbackButtons = hasPlaybackRow && !onFeedMenu;
+  // The Scroller feed plays with a bare line: the dot and the time come back on
+  // a pause, and the lens with its time while a finger is on the line.
+  const cleanProgress = scroller && !!onFeedMenu && !isPausedByUser;
   // The root safe area or Home's pager already clears navigation.
   const playbackInset = 0;
   const scrubBottom = playbackButtons ? playbackInset + 44 : onFeedMenu ? 0 : EDGE + (toolsVisible ? TOOLS_HEIGHT : 0);
@@ -3281,9 +3284,9 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
                     style={StyleSheet.absoluteFill}
                   />
                 </Reanimated.View>
-              ) : (
-                <View style={styles.scrubThumb} />
-              )}
+              ) : !cleanProgress ? (
+                <Reanimated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(160)} style={styles.scrubThumb} />
+              ) : null}
             </Animated.View>
           </View>
         </GestureDetector>
@@ -3299,8 +3302,9 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
             visible={scrubbing}
             bottom={SCRUB_HEIGHT / 2 + 24}
             timeOnly
+            showTotal
           />
-          {!playbackButtons && videoUrl && !scrubbing && <ShortsTimeLabel progress={progress} getDuration={getClipDuration} />}
+          {!playbackButtons && videoUrl && !scrubbing && !cleanProgress && <ShortsTimeLabel progress={progress} getDuration={getClipDuration} />}
         </View>
       </Animated.View>
       {hasPlaybackRow && isActive && ownsVideo && Number(tokenId) > 0 && !pipPlayer && (

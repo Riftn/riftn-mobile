@@ -16,6 +16,8 @@ interface StoryboardPreviewProps {
   bottom: number;
   /** With no storyboard to show, float just the time instead of nothing. */
   timeOnly?: boolean;
+  /** Write the clip's length after the time: "0:04 / 0:34". */
+  showTotal?: boolean;
 }
 
 export const formatTime = (seconds: number) => {
@@ -43,7 +45,7 @@ const timeStyle: TextStyle = {
  * The sheet is prefetched as soon as the player has one, so the first scrub
  * shows a frame at once. Renders nothing without a public storyboard.
  */
-function StoryboardPreview({ storyboard, fraction, duration, trackWidth, visible, bottom, timeOnly = false }: StoryboardPreviewProps) {
+function StoryboardPreview({ storyboard, fraction, duration, trackWidth, visible, bottom, timeOnly = false, showTotal = false }: StoryboardPreviewProps) {
   const [failed, setFailed] = useState(false);
   const url = storyboard?.url;
 
@@ -59,9 +61,10 @@ function StoryboardPreview({ storyboard, fraction, duration, trackWidth, visible
 
   const clamped = Math.max(0, Math.min(1, Number.isFinite(fraction) ? fraction : 0));
   const seconds = clamped * duration;
+  const time = showTotal ? `${formatTime(seconds)} / ${formatTime(duration)}` : formatTime(seconds);
   if (!storyboard || failed) {
     if (!timeOnly) return null;
-    const pill = 64;
+    const pill = showTotal ? 120 : 64;
     return (
       <View
         pointerEvents="none"
@@ -69,7 +72,7 @@ function StoryboardPreview({ storyboard, fraction, duration, trackWidth, visible
         importantForAccessibility="no-hide-descendants"
         style={{ position: "absolute", left: Math.max(0, Math.min(trackWidth - pill, clamped * trackWidth - pill / 2)), bottom, width: pill, alignItems: "center" }}
       >
-        <Text style={timeStyle}>{formatTime(seconds)}</Text>
+        <Text style={timeStyle}>{time}</Text>
       </View>
     );
   }
@@ -106,7 +109,7 @@ function StoryboardPreview({ storyboard, fraction, duration, trackWidth, visible
         />
       </View>
       <Text style={[timeStyle, { marginTop: 4 }]}>
-        {formatTime(seconds)}
+        {time}
       </Text>
     </View>
   );
