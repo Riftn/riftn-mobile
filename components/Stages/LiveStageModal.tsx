@@ -56,6 +56,7 @@ import type { TvChatMessage } from "../../hooks/useTvChat";
 
 import { formatCount } from '../../libs/format-count';
 import { personName, personHandle } from "../../libs/person-name";
+import { stageRoomLabel } from "../../i18n/stage-room-copy";
 /**
  * Ceiling for a shared screen inside the sheet. A 16:9 box off the full width
  * is fine held upright, but the same box on a phone turned landscape is taller
@@ -64,7 +65,8 @@ import { personName, personHandle } from "../../libs/person-name";
  */
 const screenShareMaxH = (windowHeight: number) => Math.round(windowHeight * 0.4);
 
-const REACTIONS = ["👍", "👎", "🔥", "💩", "🚀", "🎉", "🥶", "❤️", "👏"];
+// Heart leads: it is the base reaction everywhere else in the app.
+const REACTIONS = ["❤️", "🔥", "👏", "🎉", "🚀", "🥶", "👍", "👎", "💩"];
 
 // ── FloatingEmoji ──────────────────────────────────────────────────────────
 
@@ -253,9 +255,10 @@ const SpeakerCard = React.memo<SpeakerCardProps>(function SpeakerCard({ particip
 interface HandRequestRowProps {
   request: RaiseHandRequest;
   onApprove: (addr: string) => void;
+  onDecline: (addr: string) => void;
 }
 
-const HandRequestRow = React.memo<HandRequestRowProps>(function HandRequestRow({ request, onApprove }) {
+const HandRequestRow = React.memo<HandRequestRowProps>(function HandRequestRow({ request, onApprove, onDecline }) {
   const { t } = useTranslation();
   const name = personName(request);
   return (
@@ -286,12 +289,30 @@ const HandRequestRow = React.memo<HandRequestRowProps>(function HandRequestRow({
         />
       </View>
       <Text style={{ color: "#fff", flex: 1, fontSize: 13 }} numberOfLines={1}>{name}</Text>
+      {/* A hand could only be accepted; one the host did not want stayed in
+          the list for the rest of the stage. */}
+      <TouchableOpacity
+        onPress={() => onDecline(request.wallet_address)}
+        accessibilityRole="button"
+        accessibilityLabel={`${t("stages.decline")} ${name}`}
+        hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
+        style={{
+          paddingHorizontal: 12,
+          paddingVertical: 8,
+          borderRadius: 10,
+          borderWidth: 1,
+          borderColor: "rgba(255,255,255,0.14)",
+        }}
+      >
+        <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 12, fontWeight: "600" }}>{t("stages.decline")}</Text>
+      </TouchableOpacity>
       <TouchableOpacity
         onPress={() => onApprove(request.wallet_address)}
+        hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
         style={{
           paddingHorizontal: 14,
-          paddingVertical: 6,
-          borderRadius: 14,
+          paddingVertical: 8,
+          borderRadius: 10,
           backgroundColor: "rgba(255,255,255,0.15)",
         }}
       >
@@ -304,7 +325,8 @@ const HandRequestRow = React.memo<HandRequestRowProps>(function HandRequestRow({
 // ── ListenerCard ───────────────────────────────────────────────────────────
 
 /** Listeners shown by face; the rest are a count, the way web does it. */
-const LISTENERS_SHOWN = 12;
+// The list scrolls, so it can hold a real crowd; past this the rest is a count.
+const LISTENERS_SHOWN = 60;
 
 interface ListenerCardProps {
   participant: SpaceParticipant;
@@ -397,6 +419,7 @@ const LiveStageModal: React.FC = () => {
     isConnected,
     isRecording,
     activeSpeakerUids,
+    seatWallets,
     floatingReactions,
     voiceEffect,
     ttsVoices,
@@ -408,6 +431,7 @@ const LiveStageModal: React.FC = () => {
     raiseHand,
     lowerHand,
     approveSpeaker,
+    declineHand,
     removeSpeaker,
     inviteSpeaker,
     sendReaction,
@@ -539,18 +563,27 @@ const LiveStageModal: React.FC = () => {
   const inRoom = new Set(participants.map(p => p.wallet_address.toLowerCase()));
   const waitingFaces = reminderFaces.filter(f => !inRoom.has(f.address.toLowerCase()));
 
-  // Who is talking. Agora reports levels by uid, and stages join with uid 0 so
-  // the server hands each client a random one: a remote uid cannot be traced
-  // back to a person. Two cases are certain anyway: uid 0 is this phone, and
-  // when only one other person on stage is unmuted, any remote voice is
-  // theirs (a muted mic sends nothing). Otherwise nobody is lit, rather than
-  // the wrong person.
-  const remoteVoice = activeSpeakerUids.some(uid => uid !== 0);
+  // Who is talking. Voice levels come back per audio seat number. Everyone
+  // announces which seat is theirs, so a loud seat maps to a person. Someone
+  // on an older build announces nothing; for them the old certainty still
+  // holds: when only one other person on stage is unmuted, an unmatched voice
+  // is theirs. Otherwise nobody is lit, rather than the wrong person.
+  const talking = new Set<string>();
+  let unmatchedVoice = false;
+  for (const uid of activeSpeakerUids) {
+    if (uid === 0) continue;
+    const wallet = seatWallets[String(uid)];
+    if (wallet) talking.add(wallet);
+    else unmatchedVoice = true;
+  }
+  const announced = new Set(Object.values(seatWallets));
   const unmutedOthers = speakers.filter(p => !p.is_muted && !sameWallet(p.wallet_address, myWallet));
+  const silentBuilds = unmutedOthers.filter(p => !announced.has(p.wallet_address.toLowerCase()));
   const isSpeaking = (p: SpaceParticipant) =>
     sameWallet(p.wallet_address, myWallet)
       ? !isMuted && activeSpeakerUids.includes(0)
-      : remoteVoice && unmutedOthers.length === 1 && unmutedOthers[0].wallet_address === p.wallet_address;
+      : talking.has(p.wallet_address.toLowerCase()) ||
+        (unmatchedVoice && silentBuilds.length === 1 && silentBuilds[0].wallet_address === p.wallet_address);
 
   return (
     <Modal
@@ -716,7 +749,7 @@ const LiveStageModal: React.FC = () => {
               showsVerticalScrollIndicator={false}
             >
               {handRequests.map(r => (
-                <HandRequestRow key={r.id} request={r} onApprove={approveSpeaker} />
+                <HandRequestRow key={r.id} request={r} onApprove={approveSpeaker} onDecline={declineHand} />
               ))}
             </ScrollView>
           </View>
@@ -728,8 +761,15 @@ const LiveStageModal: React.FC = () => {
           onLayout={revealSpeechInput}
           onContentSizeChange={revealSpeechInput}
           // Listeners: only as tall as the stage, so the chat takes the rest.
-          // Speakers keep their tools here, capped so the chat stays usable.
-          style={canSpeak || showPeople ? { flexGrow: 0, flexShrink: 1, maxHeight: Math.round(windowHeight * 0.5) } : { flexGrow: 0, flexShrink: 0 }}
+          // It still gives way (and scrolls) on a short screen or with the
+          // keyboard up: held rigid, it pushed the Leave and hand keys off the
+          // bottom. Speakers keep their tools here, capped so the chat stays
+          // usable.
+          style={{
+            flexGrow: 0,
+            flexShrink: 1,
+            maxHeight: Math.round(windowHeight * (canSpeak || showPeople ? (isHostRole && handRequests.length > 0 ? 0.34 : 0.42) : 0.5)),
+          }}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 8 }}
           showsVerticalScrollIndicator={false}
@@ -914,7 +954,7 @@ const LiveStageModal: React.FC = () => {
                 >
                   <Text style={{ fontSize: 13 }}>{effect.emoji}</Text>
                   <Text style={{ color: voiceEffect === effect.id ? "#fff" : "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "500" }}>
-                    {effect.name}
+                    {t(`stages.voiceEffects.${effect.id}`)}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -1194,7 +1234,9 @@ const LiveStageModal: React.FC = () => {
                 numberOfLines={2}
                 style={{ color: "rgba(255,255,255,0.85)", fontWeight: "600", fontSize: 14, flexShrink: 1, textAlign: "center" }}
               >
-                {t("stages.signInToJoin")}
+                {/* A signed-in person can land here too (the seat write failed
+                    and they are only listening); "Sign in" told them nothing. */}
+                {myWallet ? stageRoomLabel(t, "join") : t("stages.signInToJoin")}
               </Text>
             </TouchableOpacity>
           )}

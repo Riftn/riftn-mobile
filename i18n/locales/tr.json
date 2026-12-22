@@ -9030,6 +9030,23 @@
     "filedOn": "{{date}} tarihinde açıldı"
   },
   "stages": {
+    "reconnecting": "Sahneye yeniden bağlanılıyor…",
+    "reconnected": "Sahneye geri döndün",
+    "connectionLost": "Sahne bağlantısı koptu. Tekrar çevrimiçi olduğunda yeniden katıl.",
+    "micRetry": "Mikrofon açılamadı. Tekrar denemek için ele dokun.",
+    "movedToAudience": "Sunucu seni dinleyicilere geri aldı",
+    "couldNotBringUp": "Konuşmacı yapılamadı. Sahneden ayrılmış olabilir.",
+    "couldNotDecline": "İstek reddedilemedi. Tekrar dene.",
+    "couldNotRemoveSpeaker": "Konuşmacı kaldırılamadı. Tekrar dene.",
+    "decline": "Reddet",
+    "voiceEffects": {
+      "none": "Normal",
+      "deep": "Kalın",
+      "chipmunk": "Sincap",
+      "robot": "Robot",
+      "echo": "Yankı",
+      "radio": "Radyo"
+    },
     "crowdEnergy": {
       "onFire": "Alev alev",
       "buzzing": "Hareketli",

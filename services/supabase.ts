@@ -62,7 +62,9 @@ export async function fetchAgoraToken(
   role: "publisher" | "subscriber" = "publisher",
   uid: number = 0,
   walletAddress?: string | null,
-): Promise<{ token: string; appId: string; uid: number }> {
+  /** The seat a stage join was given; sent back to keep it across a new pass. */
+  seat?: { uid: number; uidProof?: string } | null,
+): Promise<{ token: string; appId: string; uid: number; uidProof?: string }> {
   const headers: Record<string, string> = {};
   if (role === "publisher" || walletAddress) {
     const authToken = await getAuthToken();
@@ -72,11 +74,11 @@ export async function fetchAgoraToken(
     }
   }
   const { data, error } = await supabase.functions.invoke("agora-token", {
-    body: { channelName, role, uid },
+    body: seat?.uidProof ? { channelName, role, uid: seat.uid, uidProof: seat.uidProof } : { channelName, role, uid },
     ...(Object.keys(headers).length ? { headers } : {}),
   });
   if (error) throw error;
   if (data?.error) throw new Error(data.error);
   if (!data?.appId || !data?.token) throw new Error("Agora credentials not configured");
-  return { token: data.token, appId: data.appId, uid: data.uid ?? uid };
+  return { token: data.token, appId: data.appId, uid: data.uid ?? uid, uidProof: data.uidProof };
 }

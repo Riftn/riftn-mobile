@@ -15,13 +15,16 @@ import createAgoraRtcEngine, {
   RemoteVideoState,
   type RemoteVideoStateReason,
   VideoStreamType,
+  ConnectionStateType,
+  ConnectionChangedReasonType,
+  AudioMixingStateType,
 } from "react-native-agora";
 import { supabase, fetchAgoraToken } from "../services/supabase";
 import { AGORA_APP_ID } from "../config/agora.config";
 import { useAuth } from "../context/AuthContext";
 import { createLogger } from "../libs/logger";
 import i18n, { t } from "i18next";
-import { toastError, toastInfo } from "../libs/toast";
+import { toastError, toastInfo, toastLoading, toastSuccess, dismissToast } from "../libs/toast";
 import { persistableAvatar } from "../libs/misc";
 import env from "../config/env";
 import { getAuthToken } from "../libs/auth.utils";
@@ -36,6 +39,13 @@ import { askToEndStage } from "../components/Stages/confirmEndStage";
 import { setStageLevel } from "../libs/stage-level";
 import { noteCrowdReaction } from "../libs/stage-crowd-energy";
 import { ensureAiConsent, hasAiConsent } from "../libs/ai-consent";
+
+/** The "Reconnecting" toast on screen, so the next connection state can clear it. */
+let stageConnectionToast: string | number | null = null;
+const clearStageConnectionToast = () => {
+  if (stageConnectionToast !== null) dismissToast(stageConnectionToast);
+  stageConnectionToast = null;
+};
 
 const log = createLogger("useStages");
 
@@ -228,6 +238,8 @@ export interface UseStagesReturn {
   isTtsGenerating: boolean;
   isRecording: boolean;
   activeSpeakerUids: number[];
+  /** Audio seat number -> wallet, for the people who have announced theirs. */
+  seatWallets: Record<string, string>;
   /**
    * Agora uid of whoever is sharing a screen into this stage, or null. A web
    * host publishes it; this app only ever watches — see joinStageChannel.
@@ -263,6 +275,8 @@ export interface UseStagesReturn {
   raiseHand: () => Promise<void>;
   lowerHand: () => Promise<void>;
   approveSpeaker: (walletAddress: string) => Promise<void>;
+  /** Turn a raised hand down without bringing the person up. */
+  declineHand: (walletAddress: string) => Promise<void>;
   removeSpeaker: (walletAddress: string) => Promise<void>;
   inviteSpeaker: (walletAddress: string) => Promise<void>;
   sendReaction: (emoji: string) => void;
@@ -411,6 +425,8 @@ export function useStages(): UseStagesReturn {
   const [isRecording, setIsRecording] = useState(false);
   const [activeSpeakerUids, setActiveSpeakerUids] = useState<number[]>([]);
   const [screenShareUid, setScreenShareUid] = useState<number | null>(null);
+  /** Audio seat number -> the person who announced it (see the seats channel). */
+  const [seatWallets, setSeatWallets] = useState<Record<string, string>>({});
   const [transcript, setTranscript] = useState<StageTranscript | null>(null);
   const [isTranscriptLoading, setIsTranscriptLoading] = useState(false);
 
@@ -432,6 +448,16 @@ export function useStages(): UseStagesReturn {
 
   const userAddressRef = useRef<string>("");
   useEffect(() => { userAddressRef.current = userAddress; }, [userAddress]);
+
+  const hasRaisedHandRef = useRef(false);
+  useEffect(() => { hasRaisedHandRef.current = hasRaisedHand; }, [hasRaisedHand]);
+  const participantsRef = useRef<SpaceParticipant[]>([]);
+  useEffect(() => { participantsRef.current = participants; }, [participants]);
+  /** The audio seat this join was given, and the room it is in. A new pass for
+   *  the same seat (taking the mic, a pass about to run out) sends it back. */
+  const seatRef = useRef<{ channel: string; guest: boolean; uid: number; uidProof?: string } | null>(null);
+  /** True between the connection dropping and coming back. */
+  const reconnectingRef = useRef(false);
 
   /**
    * Every stage WRITE goes through this.
@@ -525,7 +551,7 @@ export function useStages(): UseStagesReturn {
           .select(SPACE_COLUMNS)
           .eq("status", "ended")
           .order("ended_at", { ascending: false })
-          .limit(20),
+          .limit(50),
         supabase
           .from("audio_spaces")
           .select(SPACE_COLUMNS)
@@ -588,6 +614,26 @@ export function useStages(): UseStagesReturn {
     }
     return engine;
   }, []);
+
+  /** Swap in a fresh pass for the seat already held. */
+  const renewStagePassRef = useRef<() => Promise<void>>(async () => {});
+  renewStagePassRef.current = async () => {
+    const seat = seatRef.current;
+    if (!seat) return;
+    try {
+      const role = myRoleRef.current;
+      const fresh = await fetchAgoraToken(
+        seat.channel,
+        role === "host" || role === "speaker" ? "publisher" : "subscriber",
+        seat.uid,
+        seat.guest ? null : userAddressRef.current,
+        seat,
+      );
+      getStageEngine().renewToken(fresh.token);
+    } catch (err) {
+      log.warn("Could not renew the stage pass:", err);
+    }
+  };
 
   // ── Event handler ─────────────────────────────────────────────────────────
 
@@ -652,6 +698,44 @@ export function useStages(): UseStagesReturn {
       }
       setStageLevel(loudest / 255);
     },
+    /**
+     * Nothing used to listen for the connection itself, so a dropped network
+     * left the room on screen, silent, with no word on why.
+     */
+    onConnectionStateChanged: (_connection: RtcConnection, state: ConnectionStateType, reason: ConnectionChangedReasonType) => {
+      if (!currentSpaceRef.current) return;
+      if (state === ConnectionStateType.ConnectionStateReconnecting) {
+        reconnectingRef.current = true;
+        clearStageConnectionToast();
+        stageConnectionToast = toastLoading(t("stages.reconnecting"), { duration: 20000 });
+      } else if (state === ConnectionStateType.ConnectionStateConnected) {
+        if (reconnectingRef.current) {
+          reconnectingRef.current = false;
+          clearStageConnectionToast();
+          toastSuccess(t("stages.reconnected"));
+        }
+      } else if (
+        state === ConnectionStateType.ConnectionStateFailed &&
+        reason !== ConnectionChangedReasonType.ConnectionChangedLeaveChannel
+      ) {
+        reconnectingRef.current = false;
+        clearStageConnectionToast();
+        toastError(null, t("stages.connectionLost"));
+        void leaveSpaceRef.current();
+      }
+    },
+    /** A pass lasts a set time; a long stage used to go silent when it ran out. */
+    onTokenPrivilegeWillExpire: () => { void renewStagePassRef.current(); },
+    onRequestToken: () => { void renewStagePassRef.current(); },
+    /** A soundboard clip that plays to its end frees its pad by itself. */
+    onAudioMixingStateChanged: (state: AudioMixingStateType) => {
+      if (
+        state === AudioMixingStateType.AudioMixingStateStopped ||
+        state === AudioMixingStateType.AudioMixingStateFailed
+      ) {
+        setPlayingSoundId(null);
+      }
+    },
   });
 
   // ── Join / leave stage channel ─────────────────────────────────────────────
@@ -704,6 +788,7 @@ export function useStages(): UseStagesReturn {
         log.error("Stage joinChannel refused. Error code:", joined);
         return false;
       }
+      seatRef.current = { channel: channelName, guest, uid: tokenData.uid ?? 0, uidProof: tokenData.uidProof };
       setIsConnected(true);
 
       // Host records the mixed channel audio for later transcription
@@ -758,6 +843,9 @@ export function useStages(): UseStagesReturn {
     } catch (e) {
       log.warn("Stage leave error:", e);
     }
+    seatRef.current = null;
+    reconnectingRef.current = false;
+    clearStageConnectionToast();
     setIsConnected(false);
     setIsMuted(true);
     setVoiceEffect("none");
@@ -779,7 +867,12 @@ export function useStages(): UseStagesReturn {
   /** Upload a finished host recording; every way out of a room hands it here. */
   const uploadRecordingRef = useRef<(recPath: string, spaceId: string) => Promise<void>>(async () => {});
 
+  /** One upgrade at a time: the seat change and a retry tap can overlap. */
+  const upgradeBusyRef = useRef(false);
+
   const upgradeSpeaker = useCallback(async () => {
+    if (upgradeBusyRef.current) return;
+    upgradeBusyRef.current = true;
     const engine = getStageEngine();
     try {
       // Listeners join without asking for the microphone; ask now, when the
@@ -788,9 +881,16 @@ export function useStages(): UseStagesReturn {
         const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
         if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
           log.error("RECORD_AUDIO permission denied on speaker upgrade");
-          toastError(null, t("stages.microphoneDenied"));
+          toastError(null, t("stages.micRetry"));
           return;
         }
+      }
+      // A listener's pass only lets them hear. Speaking needs a new pass for
+      // the same seat, or the room never hears the new speaker.
+      const seat = seatRef.current;
+      if (seat) {
+        const fresh = await fetchAgoraToken(seat.channel, "publisher", seat.uid, userAddressRef.current, seat);
+        engine.renewToken(fresh.token);
       }
       engine.setClientRole(ClientRoleType.ClientRoleBroadcaster);
       engine.updateChannelMediaOptions({
@@ -809,8 +909,38 @@ export function useStages(): UseStagesReturn {
       log.info("Upgraded to speaker");
     } catch (err) {
       log.error("Failed to upgrade to speaker:", err);
+      // Still a listener on this phone: say so, and the hand button retries.
+      toastError(null, t("stages.micRetry"));
+    } finally {
+      upgradeBusyRef.current = false;
     }
   }, []);
+
+  /** The host took the mic back: stop sending audio and sit with the listeners. */
+  const stepDownRef = useRef<() => void>(() => {});
+  const stepDownToListener = useCallback(() => {
+    const engine = getStageEngine();
+    try {
+      engine.muteLocalAudioStream(true);
+      engine.stopAudioMixing();
+      engine.setAudioEffectPreset(AudioEffectPreset.AudioEffectOff);
+      engine.updateChannelMediaOptions({
+        publishMicrophoneTrack: false,
+        publishCameraTrack: false,
+        autoSubscribeAudio: true,
+        autoSubscribeVideo: true,
+      });
+      engine.setClientRole(ClientRoleType.ClientRoleAudience);
+    } catch (err) {
+      log.warn("Failed to step down to listener:", err);
+    }
+    setMyRole("listener");
+    setIsMuted(true);
+    setVoiceEffect("none");
+    setPlayingSoundId(null);
+    toastInfo(t("stages.movedToAudience"));
+  }, []);
+  useEffect(() => { stepDownRef.current = stepDownToListener; }, [stepDownToListener]);
 
   useEffect(() => { upgradeSpeakerRef.current = upgradeSpeaker; }, [upgradeSpeaker]);
 
@@ -1055,10 +1185,14 @@ export function useStages(): UseStagesReturn {
             if (p.left_at) {
               setParticipants(prev => prev.filter(x => x.id !== p.id));
             } else {
-              setParticipants(prev => prev.map(x => x.id === p.id ? p : x));
-              // If current user was just approved as speaker — upgrade Agora role
-              if (sameWallet(p.wallet_address, userAddressRef.current) && p.role === "speaker" && myRoleRef.current === "listener") {
-                upgradeSpeakerRef.current();
+              // Coming back to a room reuses the old seat row, so it arrives as
+              // an update for a row this list no longer holds: add it.
+              setParticipants(prev => prev.some(x => x.id === p.id) ? prev.map(x => x.id === p.id ? p : x) : [...prev, p]);
+              if (sameWallet(p.wallet_address, userAddressRef.current)) {
+                // Approved as a speaker: open the mic path.
+                if (p.role === "speaker" && myRoleRef.current === "listener") upgradeSpeakerRef.current();
+                // Moved back by the host: the mic must close on this phone too.
+                else if (p.role === "listener" && myRoleRef.current === "speaker") stepDownRef.current();
               }
             }
           } else if (payload.eventType === "DELETE") {
@@ -1137,7 +1271,32 @@ export function useStages(): UseStagesReturn {
       .subscribe();
     reactionsChannelRef.current = reactChan;
 
+    // Who holds which audio seat. Voice levels come back per seat number, and
+    // a number says nothing about who it is; everyone in the room announces
+    // theirs here (web does the same), which turns a loud seat into a person.
+    const seatChan = supabase.channel(`stage-seats:${spaceId}`);
+    seatChan
+      .on("presence", { event: "sync" }, () => {
+        const seats: Record<string, string> = {};
+        const state = seatChan.presenceState() as Record<string, { uid?: number; wallet?: string }[]>;
+        for (const entries of Object.values(state)) {
+          for (const entry of entries) {
+            if (entry?.uid && entry?.wallet) seats[String(entry.uid)] = String(entry.wallet).toLowerCase();
+          }
+        }
+        setSeatWallets(seats);
+      })
+      .subscribe((status) => {
+        const seat = seatRef.current;
+        const wallet = userAddressRef.current;
+        if (status === "SUBSCRIBED" && seat?.uid && wallet && !seat.guest) {
+          void seatChan.track({ uid: seat.uid, wallet: wallet.toLowerCase() });
+        }
+      });
+
     return () => {
+      supabase.removeChannel(seatChan);
+      setSeatWallets({});
       supabase.removeChannel(pChan);
       supabase.removeChannel(hChan);
       supabase.removeChannel(sChan);
@@ -1571,6 +1730,16 @@ export function useStages(): UseStagesReturn {
   const leaveSpace = useCallback(async () => {
     const space = currentSpaceRef.current;
     if (space && userAddress) {
+      // A hand left up would sit in the host's list after its owner has gone.
+      if (hasRaisedHandRef.current) {
+        await signed(
+          supabase.from("raise_hand_requests")
+            .update({ status: "rejected", resolved_at: new Date().toISOString() })
+            .eq("space_id", space.id)
+            .eq("wallet_address", userAddress)
+            .eq("status", "pending"),
+        );
+      }
       // Soft delete — preserve history by setting left_at
       await signed(
         supabase.from("space_participants")
@@ -1783,6 +1952,10 @@ export function useStages(): UseStagesReturn {
   const raiseHand = useCallback(async () => {
     const space = currentSpaceRef.current;
     if (!space || !userAddress || myRole !== "listener" || hasRaisedHand || handBusyRef.current) return;
+    // Already given a speaker seat but the mic never opened (permission said
+    // no, or the pass failed): the hand is the way to try again.
+    const mine = participantsRef.current.find(p => sameWallet(p.wallet_address, userAddress));
+    if (mine?.role === "speaker") { void upgradeSpeakerRef.current(); return; }
     handBusyRef.current = true;
     let error: { code?: string } | null = null;
     try {
@@ -1828,61 +2001,76 @@ export function useStages(): UseStagesReturn {
     setHasRaisedHand(false);
   }, [userAddress, signed]);
 
+  /**
+   * Move one person between the speakers and the listeners. False when no
+   * seat moved: they had left, or the write was refused. That used to pass in
+   * silence, so the host saw nothing happen and had no idea why.
+   */
+  const setSeatRole = useCallback(async (spaceId: string, walletAddress: string, role: "speaker" | "listener") => {
+    const { data, error } = await signed(
+      supabase.from("space_participants")
+        .update({ role, is_muted: true })
+        .eq("space_id", spaceId)
+        .eq("wallet_address", walletAddress)
+        .is("left_at", null)
+        .select("id"),
+    );
+    if (error) log.error("Failed to change a stage seat:", error);
+    return !error && !!data?.length;
+  }, [signed]);
+
+  const resolveHand = useCallback(async (spaceId: string, walletAddress: string, status: "approved" | "rejected") => {
+    const { error } = await signed(
+      supabase.from("raise_hand_requests")
+        .update({ status, resolved_at: new Date().toISOString() })
+        .eq("space_id", spaceId)
+        .eq("wallet_address", walletAddress)
+        .eq("status", "pending"),
+    );
+    if (error) log.error("Failed to resolve a raised hand:", error);
+    return !error;
+  }, [signed]);
+
   const approveSpeaker = useCallback(async (walletAddress: string) => {
     const space = currentSpaceRef.current;
     if (!space || myRoleRef.current !== "host") return;
 
-    await signed(
-      supabase.from("raise_hand_requests")
-        .update({ status: "approved", resolved_at: new Date().toISOString() })
-        .eq("space_id", space.id)
-        .eq("wallet_address", walletAddress)
-        .eq("status", "pending"),
-    );
-
-    await signed(
-      supabase.from("space_participants")
-        .update({ role: "speaker", is_muted: true })
-        .eq("space_id", space.id)
-        .eq("wallet_address", walletAddress),
-    );
+    const moved = await setSeatRole(space.id, walletAddress, "speaker");
+    // Clear the request either way: a hand from someone who has left is stale.
+    await resolveHand(space.id, walletAddress, moved ? "approved" : "rejected");
+    if (!moved) toastError(null, t("stages.couldNotBringUp"));
 
     // Recount rather than ±1: the arithmetic assumed the promoted wallet was a
     // listener sitting in the count and moved both figures even when it was
     // not, so a promotion could leave the room reporting a listener it did not
     // have.
     await recountSpace(space.id);
-  }, [signed]);
+  }, [setSeatRole, resolveHand]);
+
+  const declineHand = useCallback(async (walletAddress: string) => {
+    const space = currentSpaceRef.current;
+    if (!space || myRoleRef.current !== "host") return;
+    const done = await resolveHand(space.id, walletAddress, "rejected");
+    if (!done) toastError(null, t("stages.couldNotDecline"));
+  }, [resolveHand]);
 
   const removeSpeaker = useCallback(async (walletAddress: string) => {
     const space = currentSpaceRef.current;
     if (!space || myRoleRef.current !== "host") return;
 
-    await signed(
-      supabase.from("space_participants")
-        .update({ role: "listener", is_muted: true })
-        .eq("space_id", space.id)
-        .eq("wallet_address", walletAddress),
-    );
-
+    const moved = await setSeatRole(space.id, walletAddress, "listener");
+    if (!moved) toastError(null, t("stages.couldNotRemoveSpeaker"));
     await recountSpace(space.id);
-  }, [signed]);
+  }, [setSeatRole]);
 
   const inviteSpeaker = useCallback(async (walletAddress: string) => {
     const space = currentSpaceRef.current;
     if (!space || myRoleRef.current !== "host") return;
 
-    await signed(
-      supabase.from("space_participants")
-        .update({ role: "speaker", is_muted: true })
-        .eq("space_id", space.id)
-        .eq("wallet_address", walletAddress),
-    );
-
+    const moved = await setSeatRole(space.id, walletAddress, "speaker");
+    if (!moved) toastError(null, t("stages.couldNotBringUp"));
     await recountSpace(space.id);
-  }, [signed]);
-
-
+  }, [setSeatRole]);
 
   // ── Transcript fetch ───────────────────────────────────────────────────────
 
@@ -2025,6 +2213,7 @@ export function useStages(): UseStagesReturn {
     isTtsGenerating,
     isRecording,
     activeSpeakerUids,
+    seatWallets,
     screenShareUid,
     transcript,
     isTranscriptLoading,
@@ -2044,6 +2233,7 @@ export function useStages(): UseStagesReturn {
     raiseHand,
     lowerHand,
     approveSpeaker,
+    declineHand,
     removeSpeaker,
     sendReaction,
     dismissFloatingReaction,
