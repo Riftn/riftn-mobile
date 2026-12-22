@@ -193,6 +193,7 @@ import {
   markReactionSettled,
   useEngagement,
 } from "../../libs/engagementCache";
+import { markMatureOpened } from "../../libs/openedPosts";
 import { markTokenUnlocked, useTokenUnlocked } from "../../libs/unlocked-tokens";
 import { secondsToHMMSS } from "../../libs/date.util";
 import { useStreamAccessInfo } from "../../libs/validators.util";
@@ -1242,12 +1243,13 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   useWarmVideoViewer(!watchPage && isVisible && isVideo && videoViewerReady);
   const handleVideoViewerPress = useCallback(() => {
     if (!videoViewerReady || tokenId == null || scrubBoundary.claimed.value) return;
+    if (localContentRating === 'mature') markMatureOpened(tokenId);
     if (postVideoUrl) preparePostMediaNavigation(postVideoUrl, { replayEndingVideo: true });
     if (!profileFeed) warmShortsFeed(isSignedIn);
     onBeforeNavigate?.();
     hideUserProfile();
     navigation.navigate(ScreenNames.ShortsViewer, postVideoViewerParams(item, tokenId, thumbnail, noteProfileFeedOpen(profileFeed, tokenId)));
-  }, [videoViewerReady, tokenId, postVideoUrl, onBeforeNavigate, hideUserProfile, navigation, item, thumbnail, scrubBoundary.claimed, profileFeed, isSignedIn]);
+  }, [videoViewerReady, tokenId, localContentRating, postVideoUrl, onBeforeNavigate, hideUserProfile, navigation, item, thumbnail, scrubBoundary.claimed, profileFeed, isSignedIn]);
 
   const openLive = useCallback(() => {
     const target = isOwnerPost && stream?.provider !== "external" ? ScreenNames.LiveProducer : ScreenNames.LiveViewer;

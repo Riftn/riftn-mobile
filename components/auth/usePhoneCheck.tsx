@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
+import { CHECK, CHECK_ORIGINS, isPhoneCheckUrl } from "../../libs/phone-check-url";
 
-const CHECK = "https://riftn.com/phone-check.html";
 const STORAGE = "riftn.phone.installation";
 export type PhoneProof = { deviceId: string; turnstileToken: string };
 
@@ -50,10 +50,9 @@ export function usePhoneCheck() {
       <WebView
         source={{ uri: CHECK + "#" + siteKey }}
         style={{ backgroundColor: "transparent" }}
-        incognito
         scrollEnabled={false}
-        onShouldStartLoadWithRequest={event => event.url.split("#")[0] === CHECK ||
-          event.url.startsWith("https://challenges.cloudflare.com/")}
+        originWhitelist={CHECK_ORIGINS}
+        onShouldStartLoadWithRequest={event => isPhoneCheckUrl(event.url)}
         onError={() => finish("")}
         onHttpError={() => finish("")}
         onMessage={({ nativeEvent }) => {

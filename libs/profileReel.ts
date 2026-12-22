@@ -7,8 +7,7 @@
  * article cover, or a lock for a paid post) drawn by ReelStillSlide.
  */
 import { audioPostUrl } from "./shortsPhotos";
-import { canOpenPostVideoViewer } from "../navigation/postVideoViewerParams";
-import { isHoldGated } from "./content-gate";
+import { isHoldGated, isSubscriberGated } from "./content-gate";
 import { isStreamLive } from "./live-status";
 import { buildFeedImageUrls } from "./misc";
 
@@ -63,7 +62,12 @@ function isLockedFor(row: Row): boolean {
   if (row.is_ppv || info.isPayPerView) return true;
   if (isHoldGated(info.isLockContent, info.lockAmount ?? info.lockContentAmount)) return true;
   if (row.isLocked) return true;
-  return !!row.plansDetails?.length;
+  return isSubscriberGated(row.plansDetails, false);
+}
+
+/** Blocked, deleted, or hidden by its author: it stays out of view. */
+export function isWithheldPost(row: Row): boolean {
+  return !!(row.isBlocked || row.blockedYou || row.isDeleted || row.isRemoved || (row.isHidden && !row.isOwner));
 }
 
 /** What a text slide carries besides its words: token, quoted post, author, closed link cards. */
@@ -87,7 +91,7 @@ export function reelStillOf(row: Row | null | undefined): ReelStill | null {
   if (!row) return null;
   const type = row.postType;
   if (isReelVideo(row)) {
-    return canOpenPostVideoViewer(row as any) ? null : { kind: "locked", cover: row.thumbnail || row.imageUrl || undefined };
+    return isLockedFor(row) ? { kind: "locked", cover: row.thumbnail || row.imageUrl || undefined } : null;
   }
   if (type === "live") return null;
   if (isLockedFor(row)) return { kind: "locked", cover: undefined };

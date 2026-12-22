@@ -4,8 +4,8 @@
  * A post that is not a video or a photo, as one full-screen slide of the
  * profile reel (libs/profileReel): a text post is a poster of its own words on
  * the creator's post background, a comic is its collector-card deck, an article
- * shows its cover and opening lines, and a paid post shows a lock that opens
- * the post page to unlock it.
+ * shows its cover and opening lines, and a paid post shows a lock that is paid
+ * for or verified right there (ReelLockSlide).
  *
  * The viewer's own chrome (back, like, comments, share, creator row) sits on
  * top, so the content keeps clear of the bottom and right edges.
@@ -20,7 +20,7 @@ import type { ReelStill } from "../../libs/profileReel";
 import { postBgFromStored, postBgFromToken } from "../../libs/postBackgrounds";
 import { POST_BG_INK, PostBgLayer } from "../Profile/PostBackground";
 import ComicDeck from "../Home/ComicDeck";
-import MediaActionIcon from "../ui/MediaActionIcon";
+import ReelLockSlide, { type OpenLocked } from "./ReelLockSlide";
 import { CHROME_RADIUS, CHROME_SIZE, ChromeFill, EDGE, TEXT_SHADOW } from "../common/ViewerChrome";
 import { parseTextToSegments } from "../Home/FeedCaption";
 import CashtagSheet from "../Home/CashtagSheet";
@@ -199,6 +199,9 @@ interface Props {
   /** False on a feed whose reader switched off "Post backgrounds in feeds". */
   showBg?: boolean;
   onOpenPost: () => void;
+  /** The row behind the slide, and what takes a lock's place once it is open. */
+  item: Record<string, any>;
+  onOpenLocked: OpenLocked;
 }
 
 function TextPoster({ still, height, sideRail, isActive, bgId, showBg = true }: Props) {
@@ -341,18 +344,9 @@ function ArticleSlide({ still, width, sideRail, onOpenPost }: Props) {
   );
 }
 
-function LockedSlide({ still, onOpenPost }: Props) {
-  const { t } = useTranslation();
-  return (
-    <View style={[StyleSheet.absoluteFill, styles.center, { backgroundColor: "#0a0a0d" }]}>
-      {still.cover ? <Image source={{ uri: still.cover }} style={[StyleSheet.absoluteFill, { opacity: 0.6 }]} blurRadius={40} contentFit="cover" /> : null}
-      <View style={styles.lockBadge} className="dark-surface"><ChromeFill top radius={16} /><MediaActionIcon name="lock-closed" size={24} color="#fff" /></View>
-      <Text style={styles.lockText}>{t("profile.lockedPost", "Locked post")}</Text>
-      <View style={{ marginTop: 16 }}>
-        <ChromePill label={t("reel.openToUnlock", "Open to unlock")} onPress={onOpenPost} />
-      </View>
-    </View>
-  );
+function LockedSlide({ still, item, isActive, onOpenLocked }: Props) {
+  return <ReelLockSlide item={item} cover={still.cover} isActive={isActive} onOpen={onOpenLocked}
+    action={(label, onPress) => <ChromePill label={label} onPress={onPress} />} />;
 }
 
 function ReelStillSlide(props: Props) {
@@ -400,6 +394,4 @@ const styles = StyleSheet.create({
   chainMeta: { color: "rgba(255,255,255,0.65)", fontSize: 13 },
   chainText: { color: "#fff", fontSize: 15, lineHeight: 21, marginTop: 6 },
   chainPicture: { width: "100%", aspectRatio: 2, borderRadius: 10, marginTop: 10 },
-  lockBadge: { width: 56, height: 56, borderRadius: 16, overflow: "hidden", alignItems: "center", justifyContent: "center", marginBottom: 12 },
-  lockText: { color: "#fff", fontSize: 16, fontWeight: "600" },
 });

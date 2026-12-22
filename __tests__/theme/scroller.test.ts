@@ -145,7 +145,7 @@ it('opens the current post from the picture, caption and action rail while keepi
 
 it('leaves live previews and warnings on filters and keeps video tools off still posts', () => {
   const viewer = readFileSync(resolve(__dirname, '../../screens/ShortsViewerScreen.tsx'), 'utf8');
-  expect(viewer).toContain('!isLiveSlide(activeItem) && activeItem.contentRating !== "mature" && !activeWarning');
+  expect(viewer).toContain('!isLiveSlide(activeItem) && !isMatureCovered(activeItem) && !activeWarning');
   expect(viewer).toContain('showOptionsMenu && !hasPost');
   expect(viewer).toContain('isReelVideo(activeItem) && !reelStillOf(activeItem)');
   expect(viewer).toContain('player={(home ? scrollerVideo');
