@@ -25,6 +25,7 @@ import { useUser, useAuthActions } from "../context/AuthContext";
 import { useDM } from "./useDM";
 import { useNavigation } from "@react-navigation/native";
 import { ScreenNames } from "../navigation/ScreenNames";
+import { tierForBadgeImage } from "../libs/badgeShowcase";
 import { maxStacked } from "../libs/validators.util";
 import { resolveCount } from "../libs/numbers.util";
 import { parseFollowLists } from "../libs/profile-privacy";
@@ -399,8 +400,8 @@ export const useUserProfileData = (
       username: resolveBadgeUsername(data),
       lock: resolveBadgeLock(data),
     };
-    const badge = getBadgeName(stakedDHB, badgeContext);
     const badgeImage = getBadgeUrl(stakedDHB, badgeContext);
+    const badge = getBadgeName(stakedDHB, badgeContext) ?? tierForBadgeImage(badgeImage) ?? undefined;
     const address = data?.address || "";
     const hasUsername = !!data?.username;
     const username = data?.username || address;

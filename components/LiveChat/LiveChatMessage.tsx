@@ -194,13 +194,13 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
   const ownBubble = isMe && (ownBubblePref || !!bubbleHex);
   const isSystem = message.messageType === "system";
   // The @assistant bot posts as a real account, so its reply arrives here like
-  // any other message — it just gets an AI tag instead of a holder badge.
+  // any other message — it wears the gold badge and an AI tag.
   const isAssistant = isAssistantAddress(message.senderAddress);
   const avatarUrl = getAvatarUrl(sender?.avatarUrl || "");
   const displayName = isAssistant
     ? ASSISTANT_USERNAME
     : personName(sender, t("liveChat.anon"));
-  const badgeImg = isAssistant ? null : getBadgeUrlFor(sender);
+  const badgeImg = getBadgeUrlFor(isAssistant ? { username: ASSISTANT_USERNAME } : sender);
   const isMod = sender?.isModerator && !isAssistant;
   // A touch more air between the name and the badge than the app-wide 3pt:
   // at chat size the art read as stuck to the last letter.
