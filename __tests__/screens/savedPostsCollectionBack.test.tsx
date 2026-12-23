@@ -110,6 +110,7 @@ jest.mock('../../libs/swipe-back', () => ({ pageSwipeAllowed: () => true, SWIPE_
 jest.mock('../../services/user.service', () => ({ clearWatchHistory: jest.fn() }));
 jest.mock('../../components/ui/Icon', () => () => null);
 jest.mock('../../components/ui/CustomSwitch', () => () => null);
+jest.mock('../../components/ui/Dropdown', () => 'Dropdown');
 jest.mock('../../libs', () => ({ toastError: jest.fn(), toastSuccess: jest.fn() }));
 jest.mock('../../services/bookmark.service', () => ({
   getFolders: jest.fn(),
@@ -151,7 +152,7 @@ afterEach(() => act(() => tree?.unmount()));
 
 it('leaves an open collection on Android back and refetches the list once', async () => {
   act(() => { tree = create(<SavedPostsScreen />); });
-  pressText(tree, 'savedPosts.collections');
+  pressText(tree, 'bookmarks.folders');
   await flush();
   expect(fetchFolders).toHaveBeenCalledTimes(1);
 
@@ -173,16 +174,31 @@ it('leaves an open collection on Android back and refetches the list once', asyn
 const lists = (tree: ReactTestRenderer) =>
   tree.root.findAll((n) => n.type === 'PostsInfiniteList').map((n) => n.props.variant);
 
-it('requests each publication order and restores save order on All', () => {
+const pick = (tree: ReactTestRenderer, value: string) => {
+  const menu = tree.root.find((n) => n.type === 'Dropdown' && n.props.options.some((o: any) => o.value === value));
+  act(() => { menu.props.onChange(value); });
+};
+
+it('requests each publication order and keeps it with a type picked', () => {
   act(() => { tree = create(<SavedPostsScreen />); });
-  const order = () => tree.root.find((n) => n.type === 'PostsInfiniteList').props.postOrder;
-  pressText(tree, 'profile.sortOldest');
-  expect(order()).toBe('oldest');
-  pressText(tree, 'profile.sortNewest');
-  expect(order()).toBe('newest');
-  pressText(tree, 'bookmarks.all');
-  expect(order()).toBeUndefined();
+  const list = () => tree.root.find((n) => n.type === 'PostsInfiniteList').props;
+  expect(list().postOrder).toBeUndefined();
+  pick(tree, 'oldest');
+  expect(list().postOrder).toBe('oldest');
+  pick(tree, 'music');
+  expect(list().postOrder).toBe('oldest');
+  expect(list().filter({ postType: 'feed-audio' })).toBe(true);
+  expect(list().filter({ postType: 'video' })).toBe(false);
+  pick(tree, 'newest');
+  expect(list().postOrder).toBe('newest');
   act(() => tree.unmount());
+});
+
+it('shows purchases under Paid, without an order menu', () => {
+  act(() => { tree = create(<SavedPostsScreen />); });
+  pick(tree, 'paid');
+  expect(lists(tree)).toEqual(['unlocked']);
+  expect(tree.root.findAll((n) => n.type === 'Dropdown')).toHaveLength(1);
 });
 
 it('opens on saved posts with search and filters, wherever it is opened from', async () => {
@@ -198,14 +214,13 @@ it('opens on saved posts with search and filters, wherever it is opened from', a
   expect(tree.root.findAll((n) => n.type === 'TextInput' && n.props.placeholder === 'bookmarks.searchPlaceholder')).toHaveLength(1);
 });
 
-it('keeps the library tabs: liked, my posts, unlocked and history', async () => {
+it('has liked and history tabs, and history says what it is', () => {
   act(() => { tree = create(<SavedPostsScreen />); });
   pressText(tree, 'bookmarks.liked');
   expect(lists(tree)).toEqual(['liked']);
-  pressText(tree, 'library.myPosts');
-  expect(lists(tree)).toEqual(['myPosts']);
   pressText(tree, 'bookmarks.history');
   expect(lists(tree)).toEqual(['watched']);
+  expect(tree.root.findAll((n) => n.type === 'Text' && n.props.children === 'bookmarks.historyNote')).toHaveLength(1);
 });
 
 it('opens straight on collections when asked', async () => {
@@ -218,7 +233,7 @@ it('opens straight on collections when asked', async () => {
 
 it('does not catch back on a post opened from the collection', async () => {
   act(() => { tree = create(<SavedPostsScreen />); });
-  pressText(tree, 'savedPosts.collections');
+  pressText(tree, 'bookmarks.folders');
   await flush();
   pressText(tree, 'Road trip');
 

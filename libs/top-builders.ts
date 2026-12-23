@@ -50,7 +50,7 @@ function countReplies(comments: BuilderCommentRow[], authors: Map<string, string
 }
 
 /** Team accounts that never appear on the board. */
-const TEAM_ACCOUNTS = new Set([
+export const TEAM_ACCOUNTS = new Set([
   ASSISTANT_ADDRESS,
   '0xec4e2c7417f781b35d830671f013b3b91f29ba64',
   // Historical team activity also uses these identifiers.

@@ -520,6 +520,61 @@
     "untitled": "Publication"
   },
   "debates": {
+    "ideasTitle": "Idées de sujets",
+    "ideasMore": "Voir d’autres",
+    "ideasHint": "Touchez-en une pour remplir le formulaire.",
+    "preview": "Aperçu",
+    "you": "Vous",
+    "openSeat": "Place libre",
+    "howTitle": "Comment se passe un débat",
+    "how1": "Choisissez un sujet et deux camps",
+    "how1Body": "Défendez un camp, modérez ou regardez.",
+    "how2": "Quelqu’un prend l’autre camp",
+    "how2Body": "Touchez son visage pour le défier.",
+    "how3": "Vous montez tous les deux sur un Stage",
+    "how3Body": "Maintenant ou à l’heure choisie. Les auditeurs votent pour le gagnant.",
+    "ideas": {
+      "ai": {
+        "title": "L’IA est-elle plutôt une chance ou une menace ?",
+        "a": "Chance",
+        "b": "Menace"
+      },
+      "phones": {
+        "title": "Faut-il interdire les téléphones à l’école ?",
+        "a": "Interdire",
+        "b": "Autoriser"
+      },
+      "work": {
+        "title": "Télétravail ou bureau ?",
+        "a": "Télétravail",
+        "b": "Bureau"
+      },
+      "crypto": {
+        "title": "La crypto : plutôt monnaie ou placement ?",
+        "a": "Monnaie",
+        "b": "Placement"
+      },
+      "social": {
+        "title": "Les réseaux sociaux nous ont-ils rapprochés ou isolés ?",
+        "a": "Rapprochés",
+        "b": "Isolés"
+      },
+      "city": {
+        "title": "Vivre en ville ou à la campagne ?",
+        "a": "Ville",
+        "b": "Campagne"
+      },
+      "books": {
+        "title": "Livres papier ou numériques ?",
+        "a": "Papier",
+        "b": "Numériques"
+      },
+      "films": {
+        "title": "Les films au cinéma ou à la maison ?",
+        "a": "Cinéma",
+        "b": "Maison"
+      }
+    },
     "title": "Débats",
     "metaTitle": "Débats : trouvez quelqu’un pour défendre l’autre camp | Riftn",
     "metaDescription": "Choisissez un sujet, prenez parti et défiez quelqu’un de l’autre camp dans un débat en direct sur une Scène Riftn. Modérateur, limite de temps et votes du public en option.",
@@ -4056,6 +4111,14 @@
     "hideBalance": "Masquer le solde"
   },
   "bookmarks": {
+    "saved": "Enregistrés",
+    "folders": "Dossiers",
+    "everything": "Tout",
+    "paid": "Payants",
+    "lastSaved": "Derniers enregistrés",
+    "newestPosts": "Publications récentes",
+    "oldestPosts": "Publications anciennes",
+    "historyNote": "Publications que vous avez déjà vues, les plus récentes en premier. Vous seul pouvez voir cette liste.",
     "title": "Vos signets",
     "savedCount": "{{count}} publication sauvegardée",
     "savedCountPlural": "{{count}} publications sauvegardées",
@@ -9371,6 +9434,26 @@
     "displayNameHint": "Votre nom public sur votre profil. Facultatif — laissez-le vide pour utiliser votre nom d'utilisateur."
   },
   "events": {
+    "today": "Aujourd’hui",
+    "yesterday": "Hier",
+    "tomorrow": "Demain",
+    "remindMe": "Me le rappeler",
+    "nextUp": "À venir",
+    "onNow": "En cours",
+    "days": "Jours",
+    "hours": "Heures",
+    "minutes": "Min",
+    "seconds": "Sec",
+    "now": "Maintenant",
+    "wentCount": "{{n}} y étaient",
+    "streamBy": "En direct avec {{name}}",
+    "stageBy": "Stage de {{name}}",
+    "eventBy": "par {{name}}",
+    "watch": "Regarder",
+    "listen": "Écouter",
+    "reminderOn": "Rappel activé",
+    "hostTitle": "Organisez le vôtre",
+    "hostBody": "Une discussion sur un Stage, un live, une soirée à regarder ensemble ou une rencontre.",
     "coverUploadFailed": "Impossible d'importer l'image. Essayez-en une autre ou supprimez-la.",
     "removeCover": "Supprimer l'image",
     "changeCover": "Changer l'image",
@@ -9440,6 +9523,26 @@
     "loadFailed": "Impossible de charger les événements"
   },
   "stats": {
+    "dev": {
+      "shippedTitle": "Demandes livrées",
+      "shippedLast30": "{{n}} ces 30 derniers jours",
+      "shippedChart": "Livrées par jour",
+      "justShipped": "Tout juste livré",
+      "askedBy": "Demandé par {{name}}",
+      "openBuild": "Ouvrir Build",
+      "makers": "Meilleurs apporteurs d’idées",
+      "makersHint": "Idées livrées ces 30 derniers jours",
+      "statusOk": "Tout fonctionne",
+      "statusBad": "Un service ne répond pas",
+      "statusChecking": "Vérification",
+      "site": "Site web",
+      "api": "API",
+      "mcp": "Connexion des agents IA (MCP)",
+      "working": "Fonctionne · {{ms}} ms",
+      "down": "Ne répond pas",
+      "checking": "Vérification",
+      "latestRelease": "Dernière version"
+    },
     "ledger": {
       "allTime": "depuis le début",
       "title": "Registre des revenus",

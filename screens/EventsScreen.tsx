@@ -3,6 +3,8 @@
  * ============
  * Native port of the web EventsPage (/app/events). Lists community events from
  * Supabase with Upcoming / Past / Mine filters and going/interested RSVP.
+ * Upcoming leads with the next event and its countdown, then one list of lives,
+ * Stages and events by day (libs/event-timeline.ts).
  */
 import React, { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { usePurchaseOfferVisible } from "../config/storefront";
@@ -28,8 +30,15 @@ import { toastInfo, toastError } from "../libs";
 import { DhbCoin } from "../components/common/DhbCoin";
 import GeneratedEventCover from "../components/Events/GeneratedEventCover";
 import { EventPlanner } from "../components/Events/EventPlanner";
+import NextEventHero from "../components/Events/NextEventHero";
+import EventTimeline from "../components/Events/EventTimeline";
 import EventDetailSheet from "../components/Events/EventDetailSheet";
 import EventFormSheet from "../components/Events/EventFormSheet";
+import { useStages } from "../context/StageContext";
+import { liveStreamRows, liveStreamsQuery } from "../hooks/useLiveStreams";
+import { buildTimeline, featuredEvent } from "../libs/event-timeline";
+import { isOpenStream, toLiveSlide } from "../libs/live-shorts";
+import { isStreamLive } from "../libs/live-status";
 import {
   getEventByNumber,
   getEvents,
@@ -45,6 +54,10 @@ const FILTERS: { key: EventsFilter; labelKey: string }[] = [
   { key: "past", labelKey: "stages.past" },
   { key: "my", labelKey: "events.mine" },
 ];
+
+/** How often the counts and the list catch up by themselves. */
+const REFRESH_MS = 30_000;
+const NO_EVENTS: CommunityEvent[] = [];
 
 interface EventCardProps {
   event: CommunityEvent;
@@ -170,10 +183,39 @@ export default function EventsScreen() {
     };
   }, [linkedNumber]);
 
-  const { data: events = [], isLoading, isError, refetch, isRefetching } = useQuery({
+  const onUpcoming = filter === "upcoming";
+  const { data: events = NO_EVENTS, isLoading, isError, refetch, isRefetching } = useQuery({
     queryKey: ["events", filter, wallet],
     queryFn: () => getEvents(filter, wallet),
+    refetchInterval: onUpcoming ? REFRESH_MS : false,
   });
+  const { data: past = NO_EVENTS } = useQuery({
+    queryKey: ["events", "past", wallet],
+    queryFn: () => getEvents("past", wallet),
+    enabled: onUpcoming,
+  });
+  const { data: liveRows } = useQuery({ ...liveStreamsQuery, enabled: onUpcoming, refetchInterval: 2 * REFRESH_MS });
+  const { liveSpaces, scheduledSpaces } = useStages();
+  // Events move from "coming" to "on" to "over" while the screen is open.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!onUpcoming) return;
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), REFRESH_MS);
+    return () => clearInterval(id);
+  }, [onUpcoming]);
+  const next = useMemo(() => (onUpcoming ? featuredEvent(events, now) : null), [onUpcoming, events, now]);
+  const groups = useMemo(() => {
+    if (!onUpcoming) return [];
+    const streams = liveStreamRows(liveRows).filter((row) => row?._id && isStreamLive(row)).map((row) => ({ ...toLiveSlide(row), open: isOpenStream(row) }));
+    return buildTimeline({
+      events,
+      // An event whose time came while this screen was open is in the old list
+      // until the next refresh, so finished ones are taken from both.
+      past: [...past, ...events.filter((e) => !past.some((p) => p.id === e.id))],
+      liveStages: liveSpaces, plannedStages: scheduledSpaces, streams, featuredId: next?.id, now,
+    });
+  }, [onUpcoming, events, past, liveRows, liveSpaces, scheduledSpaces, next, now]);
 
   const { data: myRsvps = {} } = useQuery({
     queryKey: ["my-rsvps", wallet],
@@ -249,18 +291,21 @@ export default function EventsScreen() {
     [myRsvps, handleRsvp],
   );
 
-  const emptyLabel = useMemo(() => {
-    if (filter === "my") return t("events.noneCreated");
-    if (filter === "past") return t("events.noPast");
-    return t("events.noUpcoming");
-  }, [filter, t]);
+  const emptyLabel = filter === "my" ? t("events.noneCreated") : t("events.noPast");
+  const create = () => requireAuth(() => setCreateOpen(true));
+  const host = (
+    <PageSection title={next ? t("events.hostTitle") : t("events.noUpcoming")}>
+      <Text className="text-theme-neutrals-400" style={styles.hostBody}>{t("events.hostBody")}</Text>
+      <KitButton variant={next ? "quiet" : "primary"} label={t("events.createEvent")} onPress={create} />
+    </PageSection>
+  );
 
   return (
     <View className="bg-theme-neutrals-900" style={styles.root}>
       <ScreenHeader icon="events" title={t("nav.events")} subtitle={t("events.subtitle")}
         rightContent={
           <Pressable
-            onPress={() => requireAuth(() => setCreateOpen(true))}
+            onPress={create}
             accessibilityRole="button"
             accessibilityLabel={t("events.createEvent")}
             className="items-center justify-center bg-theme-neutrals-800"
@@ -290,9 +335,17 @@ export default function EventsScreen() {
         />
       ) : (
         <FlatList
-          data={events}
-          ListHeaderComponent={filter === "upcoming" && events.length > 0
-            ? <EventPlanner key={isSignedIn ? wallet ?? "member" : "guest"} events={events} /> : null}
+          data={onUpcoming ? NO_EVENTS : events}
+          ListHeaderComponent={onUpcoming ? (
+            <>
+              {next ? (
+                <NextEventHero key={next.id} event={next} rsvp={myRsvps[next.id]} onRsvp={handleRsvp} onOpen={setOpenEvent} onStarted={() => setNow(Date.now())} />
+              ) : host}
+              {events.length > 0 ? <View style={{ marginTop: 10 }}><EventPlanner key={isSignedIn ? wallet ?? "member" : "guest"} events={events} /></View> : null}
+              <EventTimeline groups={groups} now={now} onOpenEvent={setOpenEvent} />
+              {next ? host : null}
+            </>
+          ) : null}
           keyExtractor={keyExtractor}
           renderItem={renderItem}
           contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: scroller ? 12 : 4 }}
@@ -300,9 +353,7 @@ export default function EventsScreen() {
           refreshControl={
             <DeHubRefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={theme.colors.accent} />
           }
-          ListEmptyComponent={
-            <PageEmpty icon="events" title={emptyLabel} />
-          }
+          ListEmptyComponent={onUpcoming ? null : <PageEmpty icon="events" title={emptyLabel} />}
         />
       )}
       <DeHubRefreshMark refreshing={isRefetching} />
@@ -321,6 +372,7 @@ export default function EventsScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  hostBody: { fontSize: 13, lineHeight: 18, marginBottom: 12 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 64 },
   cover: { width: "100%", height: 150, backgroundColor: "#18181B" },
   cardBody: { padding: 16 },
