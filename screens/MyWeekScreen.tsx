@@ -1,20 +1,23 @@
 /**
- * MyWeekScreen ("Earnings" in the menu's Money tab)
+ * MyWeekScreen ("Earnings" in the menu's Money tab on iPhone)
  * ============
- * "Your week", from Money in the menu: tips, likes and views your posts got
- * over the last 7 days, with a bar chart per day and a line against the week
- * before. Same page as riftn.com/app/week, from /api/post-stats/week.
+ * What your posts got over 7, 30 or 90 days against the same days before:
+ * views, likes and tips, with the best posts pinned on the graph, what stood
+ * out, a month calendar and the top posts. Same page as riftn.com/app/week,
+ * from /api/post-stats/activity.
  *
  * The iPhone build shows counts only: no token amounts (App Store 3.1.1), so
  * Money on iPhone has a page that is not about crypto.
  */
 import React, { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
+import type { TFunction } from "i18next";
+import { useNavigation } from "@react-navigation/native";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection, PageTabs, useKitColors } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { useAuthState } from "../context/AuthContext";
@@ -23,28 +26,35 @@ import { IS_APP_STORE_BUILD } from "../config/storefront";
 import { formatCount } from "../libs/format-count";
 import { appLocale } from "../libs/date.util";
 import { theme } from "../theme";
-import { getMyWeek, type WeekDay, type WeekTotals } from "../services/post-stats.service";
+import { getMyActivity, type ActivityMetric, type ActivityPost, type MyActivity } from "../services/post-stats.service";
+import { TrendChart, changeInk } from "../components/charts/TrendChart";
+import { DayRow, EarningsCalendar, StoodOut, TopPosts, chartPins, type HighlightDay } from "../components/Earnings/EarningsHighlights";
+import { changeOf } from "../libs/chart-compare";
+import { monthRange } from "../libs/earnings-insights";
+import { ScreenNames } from "../navigation/ScreenNames";
 import { useRtlRows, RTL_ALIGN } from "../libs/rtl-rows";
 
-type Metric = "views" | "likes" | "tips";
-const METRICS: Metric[] = ["views", "likes", "tips"];
-const CHART_HEIGHT = 140;
+type Span = "7" | "30" | "90";
+const METRICS: ActivityMetric[] = ["views", "likes", "tips"];
 const SHOW_AMOUNTS = !IS_APP_STORE_BUILD;
 
-const EN_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function lastDays(n: number): { from: string; to: string } {
+  const from = new Date();
+  from.setDate(from.getDate() - (n - 1));
+  return { from: localDay(from), to: localDay(new Date()) };
+}
 
-/** "Mon" for a `YYYY-MM-DD` day, in the app's language when the phone can. */
-function weekday(date: string): string {
-  const at = new Date(`${date}T12:00:00Z`);
+function shortDay(day: string, long = false): string {
   try {
-    return at.toLocaleDateString(appLocale() || "en", { weekday: "short", timeZone: "UTC" });
+    return new Date(`${day}T12:00:00Z`).toLocaleDateString(appLocale() || "en", { ...(long ? { weekday: "short" as const } : {}), day: "numeric", month: "short", timeZone: "UTC" });
   } catch {
-    return EN_DAYS[at.getUTCDay()];
+    return day;
   }
 }
 
 /** Written out, not built from a template, so the language packs carry them. */
-function metricLabel(t: (key: string, opts: { defaultValue: string }) => string, metric: Metric): string {
+function metricLabel(t: (key: string, opts: { defaultValue: string }) => string, metric: ActivityMetric): string {
   if (metric === "likes") return t("myWeek.likes", { defaultValue: "Likes" });
   if (metric === "tips") return t("myWeek.tips", { defaultValue: "Tips" });
   return t("myWeek.views", { defaultValue: "Views" });
@@ -68,75 +78,101 @@ function exactAmount(n: number): string {
   }
 }
 
-function Change({ now, before, end = false }: { now: number; before: number; end?: boolean }) {
+/** "▲ 12%", or New when there was nothing before. */
+function Change({ now, before }: { now: number; before: number }) {
   const { t } = useTranslation();
-  let text: string;
+  const end = useRtlRows();
+  const c = changeOf(now, before);
+  const pct = Math.round(c?.pct ?? 0);
+  let text = " ";
   let color = "#A1A1AA";
-  if (before <= 0) {
-    if (now <= 0) return <Text style={styles.change}> </Text>;
-    text = t("myWeek.new", { defaultValue: "New this week" });
-  } else {
-    const pct = Math.round(((now - before) / before) * 100);
-    if (pct === 0) text = t("myWeek.same", { defaultValue: "Same as last week" });
-    else if (pct > 0) {
-      text = `▲ ${t("myWeek.up", { pct: pct > 999 ? "999+" : pct, defaultValue: "{{pct}}% vs last week" })}`;
-      color = "#34D399";
-    } else {
-      text = `▼ ${t("myWeek.down", { pct: Math.abs(pct), defaultValue: "{{pct}}% vs last week" })}`;
-      color = "#F87171";
-    }
+  if (c && c.pct == null) text = now > 0 ? t("earnings.newThisPeriod") : " ";
+  else if (c && !pct) text = t("earnings.same");
+  else if (c) {
+    text = `${pct > 0 ? "▲" : "▼"} ${Math.abs(pct) > 999 ? "999+" : Math.abs(pct)}%`;
+    color = changeInk(pct > 0);
   }
   return <Text style={[styles.change, { color }, end && RTL_ALIGN]} numberOfLines={1}>{text}</Text>;
 }
 
-/* Arabic labels line up on the right of their column by themselves, so the
-   number, the tip note and the weekly change follow them there; otherwise
-   a number sat under the next column's label. */
-function Total({ label, value, sub, now, before }: { label: string; value: string; sub?: string; now: number; before: number }) {
+/** One number that is also the tab for it. */
+function Total({ label, value, sub, now, before, active, onPress }: {
+  label: string; value: string; sub?: string; now: number; before: number; active: boolean; onPress: () => void;
+}) {
   const end = useRtlRows();
+  const faded = !active && { opacity: 0.7 };
   return (
-    <View style={styles.total}>
-      <Text style={[styles.totalLabel, end && RTL_ALIGN]} numberOfLines={1}>{label}</Text>
-      <Text style={[styles.totalValue, end && RTL_ALIGN]} numberOfLines={1}>{value}</Text>
-      {sub ? <Text style={[styles.totalSub, end && RTL_ALIGN]} numberOfLines={1}>{sub}</Text> : null}
-      <Change now={now} before={before} end={end} />
-    </View>
+    <Pressable onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: active }} style={styles.total}>
+      <View style={{ gap: 2, flex: 1 }}>
+        <Text style={[styles.totalLabel, faded, end && RTL_ALIGN]} numberOfLines={1}>{label}</Text>
+        <Text style={[styles.totalValue, faded, end && RTL_ALIGN]} numberOfLines={1}>{value}</Text>
+        <Change now={now} before={before} />
+        {sub ? <Text style={[styles.totalSub, faded, end && RTL_ALIGN]} numberOfLines={1}>{sub}</Text> : null}
+      </View>
+      <View style={[styles.underline, !active && { opacity: 0 }]} />
+    </Pressable>
   );
 }
 
-function Chart({ days, metric }: { days: WeekDay[]; metric: Metric }) {
+function highlightDays(data: MyActivity, metric: ActivityMetric): HighlightDay[] {
+  const posts = new Map(data.posts.map((p) => [p.tokenId, p]));
+  return data.days.map((d) => ({ date: d.date, value: d[metric], post: posts.get(d.top[metric] ?? 0) ?? null }));
+}
+
+/** "Likes: 12 · Tips: 3": what else the post got, next to the number being read. */
+function otherCounts(t: TFunction, p: ActivityPost, metric: ActivityMetric): string {
+  return METRICS.filter((m) => m !== metric && p[m] > 0).map((m) => `${metricLabel(t, m)}: ${formatCount(p[m])}`).join(" · ");
+}
+
+function useActivity(range: { from: string; to: string }, tz: string, enabled = true) {
+  return useQuery({
+    queryKey: ["my-activity", range, tz],
+    queryFn: () => getMyActivity(range, tz),
+    enabled,
+    staleTime: 60_000,
+    placeholderData: keepPreviousData,
+  });
+}
+
+function ActivityDay({ day, metric, tz }: { day: string; metric: ActivityMetric; tz: string }) {
   const { t } = useTranslation();
-  const c = useKitColors();
-  const max = Math.max(1, ...days.map((d) => d[metric]));
-  const label = metricLabel(t, metric);
+  const navigation = useNavigation<any>();
+  const { data, isLoading, refetch } = useActivity({ from: day, to: day }, tz);
+  if (isLoading) return <View style={styles.dayLoading}><DeHubLoader size={32} /></View>;
+  if (!data) return <KitButton variant="quiet" label={t("common.retry", { defaultValue: "Retry" })} onPress={() => void refetch()} />;
   return (
-    <View style={styles.chart}>
-      {days.map((d, i) => {
-        const today = i === days.length - 1;
-        const value = d[metric];
-        const h = value > 0 ? Math.max(4, Math.round((value / max) * CHART_HEIGHT)) : 2;
-        const dayName = today ? t("myWeek.today", { defaultValue: "Today" }) : weekday(d.date);
-        return (
-          <View
-            key={d.date}
-            style={styles.barCol}
-            accessible
-            accessibilityLabel={t("myWeek.dayA11y", { day: dayName, count: formatCount(value), metric: label, defaultValue: "{{day}}: {{count}} {{metric}}" })}
-          >
-            <Text style={styles.barValue} numberOfLines={1}>{value > 0 ? formatCount(value) : ""}</Text>
-            <View style={styles.barTrack}>
-              <View
-                style={[
-                  styles.bar,
-                  { height: h, backgroundColor: today ? c.activeBg : "rgba(255,255,255,0.28)" },
-                ]}
-              />
-            </View>
-            <Text style={[styles.barDay, today && styles.barDayToday]} numberOfLines={1}>{dayName}</Text>
-          </View>
-        );
-      })}
-    </View>
+    <>
+      {data.posts.filter((p) => p[metric] > 0).sort((a, b) => b[metric] - a[metric]).slice(0, 5).map((p) => (
+        <DayRow
+          key={p.tokenId}
+          post={p}
+          title={p.name || t("fractions.postNumber", { id: p.tokenId })}
+          sub={otherCounts(t, p, metric)}
+          value={formatCount(p[metric])}
+          onPress={() => navigation.navigate(ScreenNames.FeedDetail, { postId: String(p.tokenId) })}
+        />
+      ))}
+    </>
+  );
+}
+
+function Calendar({ metric, tz }: { metric: ActivityMetric; tz: string }) {
+  const today = localDay(new Date());
+  const [month, setMonth] = useState(today.slice(0, 7));
+  const { data, isLoading, isError, refetch } = useActivity(monthRange(month, today), tz);
+  return (
+    <EarningsCalendar
+      month={month}
+      onMonth={setMonth}
+      today={today}
+      days={data ? highlightDays(data, metric) : undefined}
+      loading={isLoading}
+      failed={isError}
+      onRetry={() => void refetch()}
+      format={formatCount}
+      formatCell={formatCount}
+      renderDay={(d) => <ActivityDay day={d.date} metric={metric} tz={tz} />}
+    />
   );
 }
 
@@ -145,17 +181,16 @@ export default function MyWeekScreen() {
   const insets = useSafeAreaInsets();
   const { isSignedIn } = useAuthState();
   const openSignIn = useOpenSignIn();
-  const [metric, setMetric] = useState<Metric>("views");
+  const [metric, setMetric] = useState<ActivityMetric>("views");
+  const [span, setSpan] = useState<Span>("30");
+  const navigation = useNavigation<any>();
   const tz = useMemo(deviceTimeZone, []);
 
-  const { data, isLoading, isError, refetch, isRefetching } = useQuery({
-    queryKey: ["my-week", tz],
-    queryFn: () => getMyWeek(tz),
-    enabled: !!isSignedIn,
-    staleTime: 60_000,
-  });
+  const range = useMemo(() => lastDays(Number(span)), [span]);
+  const { data, isLoading, refetch, isRefetching } = useActivity(range, tz, !!isSignedIn);
 
-  const totals: WeekTotals | undefined = data?.totals;
+  const totals = data?.totals;
+  const days = data ? highlightDays(data, metric) : [];
   const quiet = !!totals && totals.views + totals.likes + totals.tips === 0;
   const tipSub = SHOW_AMOUNTS && totals && totals.tipAmount > 0
     ? t("myWeek.tipAmount", { amount: exactAmount(totals.tipAmount), defaultValue: "{{amount}} tokens" })
@@ -172,11 +207,11 @@ export default function MyWeekScreen() {
     );
   } else if (isLoading) {
     body = <View style={styles.center}><DeHubLoader size={56} /></View>;
-  } else if (isError || !data) {
+  } else if (!data) {
     body = (
       <PageEmpty
         icon="stats"
-        title={t("myWeek.loadFailed", { defaultValue: "Couldn't load your week" })}
+        title={t("earningsView.numbersFailed", { defaultValue: "Couldn't load your numbers" })}
         action={<KitButton label={t("common.retry", { defaultValue: "Retry" })} onPress={() => refetch()} />}
       />
     );
@@ -187,25 +222,58 @@ export default function MyWeekScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={theme.colors.accent} />}
       >
+        <PageTabs
+          size="sm"
+          value={span}
+          onChange={setSpan}
+          tabs={[
+            { id: "7" as const, label: t("earnings.last7", { defaultValue: "7 days" }) },
+            { id: "30" as const, label: t("earnings.last30", { defaultValue: "30 days" }) },
+            { id: "90" as const, label: t("earnings.last90", { defaultValue: "90 days" }) },
+          ]}
+          style={{ paddingHorizontal: 16, marginBottom: 8 }}
+        />
         <PageSection>
           <View style={styles.totals}>
-            <Total label={t("myWeek.views", { defaultValue: "Views" })} value={formatCount(data.totals.views)} now={data.totals.views} before={data.lastWeek.views} />
-            <Total label={t("myWeek.likes", { defaultValue: "Likes" })} value={formatCount(data.totals.likes)} now={data.totals.likes} before={data.lastWeek.likes} />
-            <Total label={t("myWeek.tips", { defaultValue: "Tips" })} value={formatCount(data.totals.tips)} sub={tipSub} now={data.totals.tips} before={data.lastWeek.tips} />
+            {METRICS.map((m) => (
+              <Total
+                key={m}
+                label={metricLabel(t, m)}
+                value={formatCount(data.totals[m])}
+                sub={m === "tips" ? tipSub : undefined}
+                now={data.totals[m]}
+                before={data.previous[m]}
+                active={metric === m}
+                onPress={() => setMetric(m)}
+              />
+            ))}
           </View>
+          {data.totals[metric] > 0 ? (
+            <View style={{ marginTop: 12 }}>
+              <TrendChart
+                height={190}
+                label={metricLabel(t, metric)}
+                parts={[metricLabel(t, metric)]}
+                points={days.map((d) => ({ tick: shortDay(d.date), title: shortDay(d.date, true), values: [d.value] }))}
+                previous={data.previous[metric] > 0 ? data.previousDays.map((d) => d[metric]) : null}
+                previousTitles={data.previousDays.map((d) => shortDay(d.date, true))}
+                pins={chartPins(days)}
+              />
+            </View>
+          ) : null}
         </PageSection>
-        <PageSection title={t("myWeek.chartTitle", { defaultValue: "Last 7 days" })}>
-          <PageTabs
-            value={metric}
-            onChange={setMetric}
-            tabs={METRICS.map((m) => ({ id: m, label: metricLabel(t, m) }))}
-            style={{ paddingHorizontal: 0, marginBottom: 12 }}
-          />
-          <Chart days={data.days} metric={metric} />
-        </PageSection>
+        <StoodOut days={days} hours={metric === "views" ? data.viewHours : null} hoursOf="watch" format={formatCount} />
+        <Calendar metric={metric} tz={tz} />
+        <TopPosts
+          title={t("earningsView.topPosts", { defaultValue: "Your top posts" })}
+          posts={[...data.posts].sort((a, b) => b[metric] - a[metric]).map((p) => ({
+            ...p, value: p[metric], onPress: () => navigation.navigate(ScreenNames.PostInfo, { tokenId: String(p.tokenId) }),
+          }))}
+          format={formatCount}
+        />
         {quiet ? (
           <PageEmpty
-            title={t("myWeek.emptyTitle", { defaultValue: "Quiet week so far" })}
+            title={t("earningsView.quiet", { defaultValue: "Quiet so far" })}
             body={t("myWeek.emptyBody", { defaultValue: "Post something and your views, likes and tips show up here." })}
           />
         ) : null}
@@ -217,7 +285,7 @@ export default function MyWeekScreen() {
     <View style={styles.root}>
       <ScreenHeader
         title={t("myWeek.title", { defaultValue: "Earnings" })}
-        subtitle={t("myWeek.subtitle", { defaultValue: "Your week" })}
+        subtitle={t("earningsView.activity", { defaultValue: "Views, likes and tips" })}
         icon="stats"
       />
       {body}
@@ -230,16 +298,11 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 64 },
   totals: { flexDirection: "row", gap: 12 },
-  total: { flex: 1, minWidth: 0, gap: 2 },
+  total: { flex: 1, minWidth: 0 },
+  underline: { height: 2, marginTop: 8, backgroundColor: "#FFFFFF" },
+  dayLoading: { alignItems: "center", paddingVertical: 12 },
   totalLabel: { color: "#A1A1AA", fontSize: 12, fontWeight: "600" },
   totalValue: { color: "#FFFFFF", fontSize: 24, fontWeight: "700", lineHeight: 30 },
   totalSub: { color: "#D4D4D8", fontSize: 12 },
   change: { color: "#A1A1AA", fontSize: 11.5, fontWeight: "600", marginTop: 2 },
-  chart: { flexDirection: "row", alignItems: "flex-end", gap: 6 },
-  barCol: { flex: 1, minWidth: 0, alignItems: "center", gap: 6 },
-  barValue: { color: "#D4D4D8", fontSize: 11, fontWeight: "600", height: 14 },
-  barTrack: { height: CHART_HEIGHT, width: "100%", justifyContent: "flex-end", alignItems: "center" },
-  bar: { width: "70%", maxWidth: 28, borderRadius: 6 },
-  barDay: { color: "#A1A1AA", fontSize: 11.5 },
-  barDayToday: { color: "#FFFFFF", fontWeight: "700" },
 });

@@ -9092,6 +9092,31 @@
       "tooMany": "Importa hasta 20 episodios a la vez."
     }
   },
+  "earningsView": {
+    "stoodOut": "Lo más destacado",
+    "bestDay": "{{day}} fue tu mejor día",
+    "bestDayPost": "Sobre todo por \"{{post}}\"",
+    "bestDayShare": "{{pct}}% de este periodo",
+    "weekend": "Los fines de semana son tus mejores días",
+    "weekday": "{{day}} es tu mejor día de la semana",
+    "above": "{{pct}}% por encima de un día normal",
+    "payHour": "La mayoría paga sobre las {{time}}",
+    "watchHour": "La mayoría te ve sobre las {{time}}",
+    "hourTip": "Publica un poco antes para llegar a ellos",
+    "prevMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "loadFailed": "No se pudo cargar este mes",
+    "emptyMonth": "Todavía no hay nada este mes.",
+    "emptyDay": "Nada en este día.",
+    "activeDays": "Días activos: {{n}} de {{total}}",
+    "streak": "Racha más larga: {{n}}",
+    "topEarned": "Publicaciones que más ganaron",
+    "topPosts": "Tus mejores publicaciones",
+    "breakdown": "Desglose",
+    "activity": "Vistas, me gusta y propinas",
+    "quiet": "Todo tranquilo por ahora",
+    "numbersFailed": "No se pudieron cargar tus números"
+  },
   "earnings": {
     "hintTips": "Propinas que te enviaron en tus publicaciones, directos y perfil.",
     "hintPpv": "Personas que pagaron por ver tus publicaciones de pago.",

@@ -9284,6 +9284,31 @@
       "tooMany": "Import up to 20 episodes at a time."
     }
   },
+  "earningsView": {
+    "stoodOut": "What stood out",
+    "bestDay": "{{day}} was your best day",
+    "bestDayPost": "Mostly from \"{{post}}\"",
+    "bestDayShare": "{{pct}}% of this period",
+    "weekend": "Weekends are your best days",
+    "weekday": "{{day}} is your best day of the week",
+    "above": "{{pct}}% above your usual day",
+    "payHour": "Most people pay around {{time}}",
+    "watchHour": "Most people watch around {{time}}",
+    "hourTip": "Post a little before to catch them",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "loadFailed": "Couldn't load this month",
+    "emptyMonth": "Nothing in this month yet.",
+    "emptyDay": "Nothing on this day.",
+    "activeDays": "Active days: {{n}} of {{total}}",
+    "streak": "Longest streak: {{n}}",
+    "topEarned": "Posts that earned the most",
+    "topPosts": "Your top posts",
+    "breakdown": "Breakdown",
+    "activity": "Views, likes and tips",
+    "quiet": "Quiet so far",
+    "numbersFailed": "Couldn't load your numbers"
+  },
   "earnings": {
     "hintTips": "Tips people sent on your posts, lives and profile.",
     "hintPpv": "People who paid to unlock your pay-per-view posts.",

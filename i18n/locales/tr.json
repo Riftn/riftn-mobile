@@ -9950,6 +9950,31 @@
       "tooMany": "Bir seferde 20 bölüme kadar içe aktarın."
     }
   },
+  "earningsView": {
+    "stoodOut": "Öne çıkanlar",
+    "bestDay": "En iyi günün: {{day}}",
+    "bestDayPost": "Çoğu \"{{post}}\" gönderisinden",
+    "bestDayShare": "Bu dönemin %{{pct}} kadarı",
+    "weekend": "En iyi günlerin hafta sonları",
+    "weekday": "Haftanın en iyi günü: {{day}}",
+    "above": "Normal gününden %{{pct}} fazla",
+    "payHour": "Çoğu kişi {{time}} civarında ödüyor",
+    "watchHour": "Çoğu kişi {{time}} civarında izliyor",
+    "hourTip": "Onları yakalamak için biraz önce paylaş",
+    "prevMonth": "Önceki ay",
+    "nextMonth": "Sonraki ay",
+    "loadFailed": "Bu ay yüklenemedi",
+    "emptyMonth": "Bu ay henüz bir şey yok.",
+    "emptyDay": "Bu günde bir şey yok.",
+    "activeDays": "Aktif gün: {{n}} / {{total}}",
+    "streak": "En uzun seri: {{n}}",
+    "topEarned": "En çok kazandıran gönderiler",
+    "topPosts": "En iyi gönderilerin",
+    "breakdown": "Döküm",
+    "activity": "Görüntüleme, beğeni ve bahşiş",
+    "quiet": "Şimdilik sakin",
+    "numbersFailed": "Sayıların yüklenemedi"
+  },
   "earnings": {
     "hintTips": "Gönderilerine, canlı yayınlarına ve profiline gönderilen bahşişler.",
     "hintPpv": "Ücretli gönderilerini açmak için ödeme yapanlar.",
