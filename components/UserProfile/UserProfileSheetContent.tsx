@@ -44,7 +44,7 @@ import { isReservedUsername } from "../../libs/reserved-usernames";
 import { getDefaultProfileTab } from "../../libs/profile-default-tab";
 import { getProfileViewDefault } from "../../libs/profileViewMode";
 import { dislikesArePublic } from '../../libs/disliked-posts-store';
-import { likesArePublic } from '../../libs/profile-privacy';
+import { likesArePublic, repliesArePublic } from '../../libs/profile-privacy';
 import { booksRowShown } from '../../libs/profile-cards';
 import { collectedIsPublic } from '../../hooks/useCollectedNfts';
 
@@ -537,6 +537,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
         showBooks={booksRowShown((data as any)?.customs)}
         showDislikesTab={dislikesArePublic((data as any)?.customs)}
         showLikesTab={likesArePublic((data as any)?.customs)}
+        showReplies={repliesArePublic((data as any)?.customs)}
         showCollectedTab={collectedIsPublic((data as any)?.customs)}
         likesReceived={likesReceivedOf(data)}
         hasCustomOrder={!!(data as any)?.profileOrderAt}

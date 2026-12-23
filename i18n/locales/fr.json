@@ -3227,6 +3227,8 @@
     "chatCardsDesc": "Chaque chat sur sa propre carte. Désactivez pour une liste simple avec une ligne entre les chats.",
     "showLikes": "Montrer mes j'aime à tout le monde",
     "showLikesDesc": "Ton nom s'affiche quand tu aimes un post ou y réagis, et tout le monde peut ouvrir l'onglet J'aime de ton profil. Désactivé par défaut : toi seul vois ce que tu as aimé.",
+    "showReplies": "Montrer mes réponses sur mon profil",
+    "showRepliesDesc": "Tes réponses et commentaires apparaissent dans l'onglet Publications de ton profil. Désactivé, toi seul peux les y voir. Ils restent visibles sous les posts auxquels tu as répondu.",
     "showFollowersList": "Montrer qui me suit",
     "showFollowersListDesc": "Permet à tout le monde d'ouvrir ta liste d'abonnés. Désactivé, toi seul peux la voir.",
     "showFollowingList": "Montrer qui je suis",

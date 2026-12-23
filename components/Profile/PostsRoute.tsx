@@ -82,6 +82,8 @@ interface PostsRouteProps {
   scrollEnabled?: boolean;
   /** Called right before a card navigates away (e.g. to close an enclosing sheet). */
   onBeforeNavigate?: () => void;
+  /** Off on someone else's profile whose owner keeps their replies private. */
+  showReplies?: boolean;
 }
 
 /** Web-parity Posts tab: text posts merged with comments and replies. */
@@ -92,6 +94,7 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
   listHeader,
   scrollEnabled = true,
   onBeforeNavigate,
+  showReplies = true,
 }) => {
   const { t } = useTranslation();
   const cinematicPhone = useCinematicPhone();
@@ -249,7 +252,7 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
         createdAt: post.createdAt || "",
         item: post,
       })),
-      ...replies.map((reply) => ({
+      ...(showReplies ? replies : []).map((reply) => ({
         kind: "reply" as const,
         key: `reply-${reply.id}-${reply.createdAt}`,
         createdAt: reply.createdAt || "",
@@ -262,7 +265,7 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
     timed.sort((first, second) => second.at - first.at);
     return timed.map((entry) => entry.row);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [posts, replies, deletedVersion]);
+  }, [posts, replies, showReplies, deletedVersion]);
 
   const rowKeyExtractor = useCallback((row: ProfilePostRow) => row.key, []);
   const rowItemType = useCallback((row: ProfilePostRow) => (row.kind === "reply" ? "reply" : cardType(row.item)), []);

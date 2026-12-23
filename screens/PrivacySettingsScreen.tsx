@@ -70,7 +70,7 @@ import AiConsentSection from '../components/Settings/AiConsentSection';
 import { DEFAULT_PROFILE_TAB, PROFILE_DEFAULT_TAB_OPTIONS, parseDefaultProfileTab, type ProfileDefaultTab } from '../libs/profile-default-tab';
 import ProfileCardsSection from '../components/Settings/ProfileCardsSection';
 import { DISLIKES_VISIBILITY_KEY, dislikesArePublic } from '../libs/disliked-posts-store';
-import { FOLLOWERS_LIST_VISIBILITY_KEY, FOLLOWING_LIST_VISIBILITY_KEY, LIKES_VISIBILITY_KEY, followListsUpdate, likesArePublic, parseFollowLists } from '../libs/profile-privacy';
+import { FOLLOWERS_LIST_VISIBILITY_KEY, FOLLOWING_LIST_VISIBILITY_KEY, LIKES_VISIBILITY_KEY, REPLIES_VISIBILITY_KEY, followListsUpdate, likesArePublic, parseFollowLists, repliesArePublic } from '../libs/profile-privacy';
 import { useRtlRows } from '../libs/rtl-rows';
 
 const logger = createLogger('PrivacySettings');
@@ -141,6 +141,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   const [autoChapters, setAutoChapters] = useState(true);
   const [showDislikes, setShowDislikes] = useState(false);
   const [showLikes, setShowLikes] = useState(false);
+  const [showReplies, setShowReplies] = useState(true);
   const [followLists, setFollowLists] = useState({ followers: true, following: true, counts: true });
 
   const [showPublicModal, setShowPublicModal] = useState(false);
@@ -210,6 +211,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     autoChapters: autoChaptersShown(customs),
     showDislikes: dislikesArePublic(customs),
     showLikes: likesArePublic(customs),
+    showReplies: repliesArePublic(customs),
     followLists: (() => {
       const lists = parseFollowLists(customs, (user as any)?.hideFollowers === true);
       return { followers: lists.showFollowersList, following: lists.showFollowingList, counts: lists.showCounts };
@@ -219,7 +221,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   }), [user, customs]);
 
   const userKey = useMemo(() => {
-    return `${(user as any)?.hideFollowers}|${(user as any)?.isPrivate}|${(user as any)?.hideBadgeAndBalance}|${customs.followVisibility}|${customs.defaultPostVisibility}|${(user as any)?.hideFollowerCounts}|${(user as any)?.showFollowersFollowing}|${(user as any)?.defaultPostVisibility}|${customs.aiScraping}|${customs.showOnline}|${customs.showLastSeen}|${customs.showListening}|${customs.defaultProfileTab}|${customs[DISLIKES_VISIBILITY_KEY]}|${customs[LIKES_VISIBILITY_KEY]}|${customs[FOLLOWERS_LIST_VISIBILITY_KEY]}|${customs[FOLLOWING_LIST_VISIBILITY_KEY]}|${customs[DEFAULT_LICENSE_KEY]}|${customs[AUTO_CHAPTERS_KEY]}`;
+    return `${(user as any)?.hideFollowers}|${(user as any)?.isPrivate}|${(user as any)?.hideBadgeAndBalance}|${customs.followVisibility}|${customs.defaultPostVisibility}|${(user as any)?.hideFollowerCounts}|${(user as any)?.showFollowersFollowing}|${(user as any)?.defaultPostVisibility}|${customs.aiScraping}|${customs.showOnline}|${customs.showLastSeen}|${customs.showListening}|${customs.defaultProfileTab}|${customs[DISLIKES_VISIBILITY_KEY]}|${customs[LIKES_VISIBILITY_KEY]}|${customs[REPLIES_VISIBILITY_KEY]}|${customs[FOLLOWERS_LIST_VISIBILITY_KEY]}|${customs[FOLLOWING_LIST_VISIBILITY_KEY]}|${customs[DEFAULT_LICENSE_KEY]}|${customs[AUTO_CHAPTERS_KEY]}`;
   }, [user, customs]);
 
   /**
@@ -274,6 +276,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     setAutoChapters(initial.autoChapters);
     setShowDislikes(initial.showDislikes);
     setShowLikes(initial.showLikes);
+    setShowReplies(initial.showReplies);
     setFollowLists(initial.followLists);
     setDefaultProfileTab(initial.defaultProfileTab);
     if (user && synced) setLoading(false);
@@ -334,6 +337,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
       setAutoChapters(initial.autoChapters);
       setShowDislikes(initial.showDislikes);
       setShowLikes(initial.showLikes);
+      setShowReplies(initial.showReplies);
       setFollowLists(initial.followLists);
       setDefaultProfileTab(initial.defaultProfileTab);
     } finally {
@@ -440,6 +444,12 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   const handleToggleShowLikes = useCallback((value: boolean) => {
     setShowLikes(value);
     saveSetting({}, { [LIKES_VISIBILITY_KEY]: value ? 'public' : 'private' });
+  }, [saveSetting]);
+
+  // Same customs key and values as web: 'public' | 'private' (absent = public).
+  const handleToggleShowReplies = useCallback((value: boolean) => {
+    setShowReplies(value);
+    saveSetting({}, { [REPLIES_VISIBILITY_KEY]: value ? 'public' : 'private' });
   }, [saveSetting]);
 
   // Followers list, following list and the numbers each have their own switch.
@@ -705,6 +715,22 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                     </View>
                   </View>
                   <CustomSwitch value={showDislikes} onValueChange={handleToggleShowDislikes} disabled={saving} />
+                </View>
+              </SettingsAnchor>
+              <SettingsAnchor id="show-replies">
+                <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
+                  <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
+                    <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
+                      <Icon name="Reply" size={20} color="#8B8D90" />
+                    </View>
+                    <View className="flex-1">
+                      <Text className="text-white text-base leading-5 font-medium">{t('settings.showReplies')}</Text>
+                      <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
+                        {t('settings.showRepliesDesc')}
+                      </Text>
+                    </View>
+                  </View>
+                  <CustomSwitch value={showReplies} onValueChange={handleToggleShowReplies} disabled={saving} />
                 </View>
               </SettingsAnchor>
 

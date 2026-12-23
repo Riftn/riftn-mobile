@@ -123,7 +123,14 @@ export function usePhoneStudio({ streamId, enabled, startedAt, micMuted, setMicM
 
   const [scene, setSceneState] = useState<SceneId>("chatting");
   const [sceneStartedAt, setSceneStartedAt] = useState(() => Date.now());
-  const [countdownMinutes, setCountdownMinutes] = useState(saved.countdownMinutes);
+  const [countdownMinutes, setCountdownLength] = useState(saved.countdownMinutes);
+  // A new length counts from now. Counted from when the card went up, a
+  // shorter one could already be over and drop the card on the spot.
+  const setCountdownMinutes = useCallback((minutes: number) => {
+    if (minutes === countdownMinutes) return;
+    setCountdownLength(minutes);
+    setSceneStartedAt(Date.now());
+  }, [countdownMinutes]);
   const [background, setBackgroundState] = useState<BackgroundConfig>(saved.background);
   const [image, setImage] = useState<ImageSourceConfig | null>(saved.image);
   const [frame, setFrame] = useState<FrameSize>(DEFAULT_FRAME);

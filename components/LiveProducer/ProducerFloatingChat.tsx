@@ -2,10 +2,11 @@ import { measureMessageRow } from "../Chat/measureMessageRow";
 import { formatCount } from '../../libs/format-count';
 import { translateCopy as _translateCopy } from "../../i18n/copy";
 import { useMentions } from "../../hooks/useMentions";
+import { createChatRestorer } from "../../libs/chat-restore";
 import MentionSuggestions from "../common/MentionSuggestions";
 import { useDraftState } from '../../hooks/useDraftState';
 import { DhbCoin } from "../common/DhbCoin";
-import React, { memo, useCallback, useMemo, useRef, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   View,
@@ -169,7 +170,10 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
   const [message, setMessage] = useDraftState(draftScope, "");
   // @tagging: typing @ offers people, picking one fills in "@username ".
   const mentions = useMentions(message, setMessage as (t: string) => void, undefined, false);
-  const sending = useRef(false);
+  // Held only until the box has emptied, so a double tap is one line.
+  const handedOver = useRef(false);
+  useEffect(() => { handedOver.current = false; }, [message]);
+  const restore = useRef(createChatRestorer()).current;
   const inputRef = useRef<TextInput>(null);
   const listRef = useRef<FlatList<ProducerChatActivity> | null>(null);
   const { showUserProfile } = useUserProfileSheet();
@@ -216,11 +220,16 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
 
   const handleSend = useCallback(async () => {
     const content = message.trim();
-    if (sending.current || !content || !canSend) return;
-    sending.current = true;
-    try { if (await onSendMessage(content)) setMessage.complete(message, ""); }
-    finally { sending.current = false; }
-  }, [message, canSend, onSendMessage, setMessage]);
+    if (handedOver.current || !content || !canSend) return;
+    handedOver.current = true;
+    // The box empties as the line goes out, like the viewer's. Left until the
+    // server answered, the sent words sat there and Send did nothing.
+    const sent = message;
+    setMessage("");
+    mentions.reset();
+    const delivered = await onSendMessage(content).catch(() => false);
+    if (!delivered) setMessage((current) => restore(current, sent));
+  }, [message, canSend, onSendMessage, setMessage, mentions, restore]);
 
   const renderItem = useCallback(
     ({ item }: { item: ProducerChatActivity }) => (

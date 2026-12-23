@@ -4082,6 +4082,8 @@
     "chatCardsDesc": "Her sohbet kendi kartında. Kapatınca sohbetler arasında çizgi olan sade bir liste olur.",
     "showLikes": "Beğenilerimi herkese göster",
     "showLikesDesc": "Bir gönderiyi beğendiğinde veya tepki verdiğinde adın görünür ve herkes profilindeki Beğeniler sekmesini açabilir. Varsayılan olarak kapalı, yani neyi beğendiğini yalnızca sen görürsün.",
+    "showReplies": "Yanıtlarımı profilimde göster",
+    "showRepliesDesc": "Yanıtların ve yorumların profilindeki Gönderiler sekmesinde listelenir. Kapalıyken onları orada yalnızca sen görebilirsin. Yanıtladığın gönderilerin altında görünmeye devam ederler.",
     "showFollowersList": "Beni kimlerin takip ettiğini göster",
     "showFollowersListDesc": "Herkesin takipçi listeni açmasına izin ver. Kapalıyken yalnızca sen görebilirsin.",
     "showFollowingList": "Kimleri takip ettiğimi göster",

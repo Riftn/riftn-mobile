@@ -1,10 +1,16 @@
-import { followListsUpdate, likesArePublic, parseFollowLists } from '../profile-privacy';
+import { followListsUpdate, likesArePublic, parseFollowLists, repliesArePublic } from '../profile-privacy';
 
 describe('profile privacy', () => {
   it('keeps likes private unless made public', () => {
     expect(likesArePublic(undefined)).toBe(false);
     expect(likesArePublic({})).toBe(false);
     expect(likesArePublic({ likesVisibility: 'public' })).toBe(true);
+  });
+
+  it('shows replies unless made private', () => {
+    expect(repliesArePublic(undefined)).toBe(true);
+    expect(repliesArePublic({})).toBe(true);
+    expect(repliesArePublic({ repliesVisibility: 'private' })).toBe(false);
   });
 
   it('shows both follow lists by default', () => {
