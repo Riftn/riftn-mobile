@@ -25,6 +25,7 @@ const EDIT_AVATAR_PT = 88;
 
 import Avatar from "../components/common/Avatar";
 import Icon from "../components/ui/Icon";
+import { useCoverEditor } from "../components/Profile/useCoverEditor";
 import AccountTypeSection from "../components/Profile/AccountTypeSection";
 import ProfileSongSection from "../components/Profile/ProfileSongSection";
 import ProfileExperienceSection from "../components/Profile/ProfileExperienceSection";
@@ -288,36 +289,14 @@ const EditProfileScreen = () => {
     }
   }, [t]);
 
+  const { pickCover, editor: coverEditor } = useCoverEditor(useCallback((uri: string) => { void handlePasted("cover", uri); }, [handlePasted]));
   const handlePickCover = useCallback(async () => {
     try {
-      setProcessingCover(true);
-      await runWithPermissions(["photos"], async () => {
-        const picked = await openCroppedImagePicker({
-          width: 1800,
-          height: 600,
-          circle: false,
-          quality: 0.9,
-          forceJpg: true,
-          keepGif: true,
-        });
-        if (!picked) return;
-        setRemoveCover(false);
-        setLocalCover(picked);
-        const manip = await resizeAndCompress(picked, {
-          width: 1500,
-          height: 500,
-          compress: 0.85,
-          format: "jpeg",
-        });
-        setLocalCover(manip);
-      });
+      await runWithPermissions(["photos"], pickCover);
     } catch (e) {
       toastError(e, t("settings.coverUpdateFailed"));
-      setLocalCover(null);
-    } finally {
-      setProcessingCover(false);
     }
-  }, []);
+  }, [pickCover, t]);
 
   // A changed username has to be positively cleared before it is sent. The
   // answer is null for the whole debounce window, so it waits for a clear
@@ -808,6 +787,7 @@ const EditProfileScreen = () => {
           else { setLocalCover(null); setRemoveCover(true); }
         }}
       />
+      {coverEditor}
     </View>
   );
 };
