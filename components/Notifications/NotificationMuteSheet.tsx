@@ -18,7 +18,7 @@ import type { KeepTarget, NotificationKeepActions } from "../../hooks/useNotific
 import { KeepOptions, ReminderTimes } from "./NotificationKeepOptions";
 
 /**
- * The ⋯ sheet on a notification: put it aside for later or set a reminder,
+ * The sheet a held notification or its ⋯ opens: put it aside for later or set a reminder,
  * mute this kind of notification, mute notifications from this person, or (on
  * a reply) the reply thread. Mutes are undone from Settings > Notifications.
  */
@@ -39,6 +39,7 @@ export default function NotificationMuteSheet({
   keepTarget,
   keepActions,
   initialView = "options",
+  onSelect,
   onClose,
 }: {
   visible: boolean;
@@ -51,6 +52,8 @@ export default function NotificationMuteSheet({
   keepActions?: NotificationKeepActions;
   /** Remind me on a row opens the sheet on its times. */
   initialView?: "options" | "times";
+  /** Start picking several, with this one picked. */
+  onSelect?: () => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -59,6 +62,7 @@ export default function NotificationMuteSheet({
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [view, setView] = useState(initialView);
+  const [wheel, setWheel] = useState(false);
   const key = notificationMuteKey(type);
   const canMuteActor = isOtherAccount(actorAddress, me);
   const typeLabel = key ? t(`notifications.muteType.${key}`) : "";
@@ -100,14 +104,14 @@ export default function NotificationMuteSheet({
   };
 
   return (
-    <GlassModal visible={visible} onClose={onClose} dismissible={!busy} presentation="bottom" dragFromContent>
+    <GlassModal visible={visible} onClose={onClose} dismissible={!busy} presentation="bottom" dragFromContent={!wheel} opaque>
       <View className="gap-2 p-5" accessibilityViewIsModal>
         {view === "times" && keepTarget && keepActions ? (
           <Animated.View key="times" entering={FadeIn.duration(MOTION.quick)} style={{ gap: 8 }}>
             <Text className="mb-1 text-base font-semibold" style={{ color: "#F4F4F5" }} accessibilityRole="header">
               {t("notifications.remindMe", "Remind me")}
             </Text>
-            <ReminderTimes target={keepTarget} actions={keepActions} onClose={onClose} />
+            <ReminderTimes target={keepTarget} actions={keepActions} onWheel={() => setWheel(true)} onClose={onClose} />
           </Animated.View>
         ) : (
           <View className="gap-2">
@@ -141,6 +145,15 @@ export default function NotificationMuteSheet({
                 icon="Bell"
                 title={t("notifications.threadSettings", "Thread notifications")}
                 onPress={() => { onClose(); onThread(); }}
+                disabled={busy}
+              />
+            )}
+            {onSelect && (
+              <PrimaryButton
+                neutral
+                icon="LayoutList"
+                title={t("notifications.select", "Select")}
+                onPress={() => { onClose(); onSelect(); }}
                 disabled={busy}
               />
             )}

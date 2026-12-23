@@ -7,6 +7,7 @@ import { createSteadyTap } from "../libs/steady-tap";
 import SwipeableRow, { type SwipeAction } from "../components/common/SwipeableRow";
 import { deleteNotificationIds } from "../libs/delete-notifications";
 import { formatCount } from "../libs/format-count";
+import { haptic } from "../libs/haptics";
 import SkeletonBlock from '../components/Feed/SkeletonBlock';
 import { RouteBusyMark } from '../context/RouteBusyContext';
 import { openChatMention } from "../libs/openChatMention";
@@ -964,7 +965,10 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
           // Keep the long-press handler attached until release so Pressability
           // does not send a tap that immediately deselects the first row.
           if (selecting || replying) return;
-          if (onSelect) onSelect(item._id);
+          if (showMuteMenu) {
+            haptic.press();
+            setMuteSheet('options');
+          } else if (onSelect) onSelect(item._id);
           else setTranslateOffer(true);
         }}
         delayLongPress={450}
@@ -1429,6 +1433,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
           initialView={muteSheet}
           keepTarget={{ row: item, keep, label: sentence }}
           keepActions={keepActions}
+          onSelect={onSelect ? () => onSelect(item._id) : undefined}
           type={item.type}
           actorAddress={(item.aggregatedCount ?? 1) <= 1 ? item.actorAddress : null}
           actorName={item.actorUsername}

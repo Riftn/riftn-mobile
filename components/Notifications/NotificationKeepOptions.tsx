@@ -60,9 +60,11 @@ export function KeepOptions({ target, actions, onRemind, onClose }: {
 }
 
 /** The times to pick from, or any other date and time. */
-export function ReminderTimes({ target, actions, onClose }: {
+export function ReminderTimes({ target, actions, onWheel, onClose }: {
   target: KeepTarget;
   actions: NotificationKeepActions;
+  /** The iOS wheels are showing: a pull on them turns them and must not move the sheet. */
+  onWheel: () => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -88,7 +90,11 @@ export function ReminderTimes({ target, actions, onClose }: {
       ))}
       {picking !== "datetime" && (
         <PrimaryButton neutral icon="Calendar" title={t("notifications.remindPick", "Pick a time")}
-          onPress={() => setPicking(Platform.OS === "ios" ? "datetime" : "date")} />
+          onPress={() => {
+            if (Platform.OS !== "ios") { setPicking("date"); return; }
+            onWheel();
+            setPicking("datetime");
+          }} />
       )}
       {!!picking && (
         <DateTimePicker
