@@ -24,14 +24,22 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
  * own stream's key rather than this one.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import Icon from '../ui/Icon';
-import { Divider, SettingsSection } from './SettingsPrimitives';
+import { SettingsAnchor } from './SettingsAnchor';
+import {
+  SettingsButton,
+  SettingsFieldLabel,
+  SettingsFold,
+  SettingsIconButton,
+  SettingsInfoRow,
+} from './SettingsPrimitives';
 import { copyToClipboard } from '../../libs';
 import { toastError, toastSuccess } from '../../libs/toast';
 import { encoderKeyService, type EncoderCredentials } from '../../services/encoder-key.service';
+
+const VALUE = 'flex-1 px-3 py-2.5 rounded-xl bg-theme-neutrals-700/50 text-white text-xs';
 
 export function StreamKeySection() {
   const { t } = useTranslation();
@@ -121,158 +129,104 @@ export function StreamKeySection() {
   const loading = credentials === undefined;
   const unavailable = !loading && (!credentials?.server || !credentials?.streamKey);
 
-  return (
-    <SettingsSection label={t('settings.streamKey.section', 'Stream key')} icon="Radio" anchor="stream-key">
-      <View className="px-4 py-2">
-        <Text className="text-theme-neutrals-400 text-xs leading-5">
-          {t(
-            'settings.streamKey.blurb',
-            'Paste these into OBS, your capture app or your console once. They never change — press Start in your encoder and Riftn creates the live post for you.',
+  const heading = t('settings.streamKey.section', 'Stream key');
+  if (loading || unavailable || !credentials) {
+    return (
+      <SettingsAnchor id="stream-key">
+        <SettingsInfoRow
+          icon="Radio"
+          label={heading}
+          description={loading ? t('common.loading') : t(
+            'settings.streamKey.unavailable',
+            'Streaming from an encoder is not available on your account right now.',
           )}
-        </Text>
+        />
+      </SettingsAnchor>
+    );
+  }
+
+  return (
+    <SettingsFold
+      icon="Radio"
+      label={heading}
+      anchor="stream-key"
+      info={t(
+        'settings.streamKey.blurb',
+        'Paste these into OBS, your capture app or your console once. They never change — press Start in your encoder and Riftn creates the live post for you.',
+      )}
+    >
+      <View>
+        <SettingsFieldLabel label={t('settings.streamKey.server', 'Server')} />
+        <View className="flex-row items-center" style={{ gap: 8 }}>
+          <Text selectable numberOfLines={1} className={VALUE}>
+            {credentials.server}
+          </Text>
+          <SettingsIconButton
+            icon="Copy"
+            label={t('settings.streamKey.copyServer')}
+            onPress={() => copy(credentials.server, t('settings.streamKey.serverCopied', 'Server copied'))}
+          />
+        </View>
       </View>
 
-      {loading ? (
-        <View className="px-4 pb-4">
-          <ActivityIndicator size="small" color="#8B8D90" />
-        </View>
-      ) : null}
-
-      {unavailable ? (
-        <View className="px-4 pb-4">
-          <Text className="text-theme-neutrals-500 text-xs">
-            {t(
-              'settings.streamKey.unavailable',
-              'Streaming from an encoder is not available on your account right now.',
-            )}
+      <View>
+        <SettingsFieldLabel
+          label={t('settings.streamKey.key', 'Stream key')}
+          info={t(
+            'settings.streamKey.keyWarning',
+            'Anyone holding this key can broadcast as you. Never show it on stream.',
+          )}
+        />
+        <View className="flex-row items-center" style={{ gap: 8 }}>
+          <Text selectable={revealed} numberOfLines={1} className={VALUE}>
+            {revealed ? credentials.streamKey : '•'.repeat(24)}
           </Text>
+          <SettingsIconButton
+            icon={revealed ? 'EyeOff' : 'Eye'}
+            label={revealed ? t('settings.streamKey.hide') : t('settings.streamKey.reveal')}
+            onPress={() => setRevealed(v => !v)}
+          />
+          <SettingsIconButton
+            icon="Copy"
+            label={t('settings.streamKey.copyKey')}
+            onPress={() => copy(credentials.streamKey, t('settings.streamKey.keyCopied', 'Stream key copied'))}
+          />
         </View>
-      ) : null}
+      </View>
 
-      {!loading && !unavailable && credentials ? (
-        <>
-          <Divider />
+      <View>
+        <SettingsFieldLabel
+          label={t('settings.streamKey.defaultTitle', 'Default stream title')}
+          info={t(
+            'settings.streamKey.defaultTitleHint',
+            'Used when you go live from an encoder without setting a post up first.',
+          )}
+        />
+        {/* Saves when you leave the field, like the rest of the profile. */}
+        <TextInput
+          value={title}
+          onChangeText={setTitle}
+          onBlur={saveTitle}
+          returnKeyType="done"
+          maxLength={120}
+          editable={!busy}
+          placeholder={t(
+            'settings.streamKey.defaultTitlePlaceholder',
+            'What your encoder streams are called',
+          )}
+          placeholderTextColor="#71717a"
+          className="px-3 py-2.5 rounded-xl bg-theme-neutrals-700/50 text-white text-sm"
+        />
+      </View>
 
-          <View className="px-4 py-2">
-            <Text className="text-white text-base leading-5 font-medium">
-              {t('settings.streamKey.server', 'Server')}
-            </Text>
-            <View className="flex-row items-center mt-2">
-              <Text
-                selectable
-                numberOfLines={1}
-                className="flex-1 mr-2 px-3 py-2.5 rounded-xl bg-theme-neutrals-700/50 text-white text-xs"
-              >
-                {credentials.server}
-              </Text>
-              <TouchableOpacity
-                onPress={() => copy(credentials.server, t('settings.streamKey.serverCopied', 'Server copied'))}
-                activeOpacity={0.7}
-                className="px-3 py-2.5 rounded-xl bg-theme-neutrals-700/60"
-              >
-                <Icon name="Copy" size={13} color="#fff" />
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          <Divider />
-
-          <View className="px-4 py-2">
-            <Text className="text-white text-base leading-5 font-medium">
-              {t('settings.streamKey.key', 'Stream key')}
-            </Text>
-            <View className="flex-row items-center mt-2">
-              <Text
-                selectable={revealed}
-                numberOfLines={1}
-                className="flex-1 mr-2 px-3 py-2.5 rounded-xl bg-theme-neutrals-700/50 text-white text-xs"
-              >
-                {revealed ? credentials.streamKey : '•'.repeat(24)}
-              </Text>
-              <TouchableOpacity
-                onPress={() => setRevealed(v => !v)}
-                activeOpacity={0.7}
-                className="mr-2 px-3 py-2.5 rounded-xl bg-theme-neutrals-700/60"
-              >
-                <Icon name={revealed ? 'EyeOff' : 'Eye'} size={13} color="#fff" />
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => copy(credentials.streamKey, t('settings.streamKey.keyCopied', 'Stream key copied'))}
-                activeOpacity={0.7}
-                className="px-3 py-2.5 rounded-xl bg-theme-neutrals-700/60"
-              >
-                <Icon name="Copy" size={13} color="#fff" />
-              </TouchableOpacity>
-            </View>
-            <Text className="text-theme-neutrals-500 text-xs mt-2">
-              {t(
-                'settings.streamKey.keyWarning',
-                'Anyone holding this key can broadcast as you. Never show it on stream.',
-              )}
-            </Text>
-          </View>
-
-          <Divider />
-
-          <View className="px-4 py-2">
-            <Text className="text-white text-base leading-5 font-medium">
-              {t('settings.streamKey.defaultTitle', 'Default stream title')}
-            </Text>
-            <View className="flex-row items-center mt-2">
-              <TextInput
-                value={title}
-                onChangeText={setTitle}
-                onBlur={saveTitle}
-                maxLength={120}
-                editable={!busy}
-                placeholder={t(
-                  'settings.streamKey.defaultTitlePlaceholder',
-                  'What your encoder streams are called',
-                )}
-                placeholderTextColor="#52525b"
-                className="flex-1 mr-2 px-3 py-2.5 rounded-xl bg-theme-neutrals-700/50 text-white text-sm"
-              />
-              <TouchableOpacity
-                onPress={saveTitle}
-                disabled={busy || title === credentials.defaultTitle}
-                activeOpacity={0.7}
-                className={`px-4 py-2.5 rounded-xl bg-white ${
-                  busy || title === credentials.defaultTitle ? 'opacity-40' : ''
-                }`}
-              >
-                <Text className="text-[#09090B] text-sm font-medium">
-                  {t('common.save', 'Save')}
-                </Text>
-              </TouchableOpacity>
-            </View>
-            <Text className="text-theme-neutrals-500 text-xs mt-2">
-              {t(
-                'settings.streamKey.defaultTitleHint',
-                'Used when you go live from an encoder without setting a post up first.',
-              )}
-            </Text>
-          </View>
-
-          <Divider />
-
-          <View className="px-4 py-2">
-            <TouchableOpacity
-              onPress={rotate}
-              disabled={busy}
-              activeOpacity={0.7}
-              className={`self-start px-4 py-2.5 rounded-xl bg-theme-neutrals-700/60 flex-row items-center ${
-                busy ? 'opacity-40' : ''
-              }`}
-            >
-              <Icon name="RefreshCw" size={13} color="#fff" />
-              <Text className="text-white text-sm font-medium ml-1.5">
-                {t('settings.streamKey.rotate', 'Reset stream key')}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </>
-      ) : null}
-    </SettingsSection>
+      <View className="flex-row">
+        <SettingsButton
+          label={t('settings.streamKey.rotate', 'Reset stream key')}
+          onPress={rotate}
+          busy={busy}
+        />
+      </View>
+    </SettingsFold>
   );
 }
 

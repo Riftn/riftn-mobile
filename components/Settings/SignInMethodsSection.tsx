@@ -9,8 +9,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SvgXml } from 'react-native-svg';
-import Icon from '../ui/Icon';
-import { Divider, SettingsSection } from './SettingsPrimitives';
+import { Divider, SettingsButton, SettingsInfoRow } from './SettingsPrimitives';
 import { EmailSignInSection } from './EmailSignInSection';
 import { telegramIcon } from '../auth/SocialLoginIcons';
 import { usePhoneCheck } from '../auth/usePhoneCheck';
@@ -30,27 +29,6 @@ import {
 
 const TELEGRAM_BRAND = 'Telegram';
 const FIELD = 'w-full px-3 py-2.5 rounded-xl bg-theme-neutrals-700/50 text-white text-sm';
-
-interface RowProps {
-  icon: React.ReactNode;
-  title: string;
-  description: string;
-  children?: React.ReactNode;
-}
-
-function MethodRow({ icon, title, description, children }: RowProps) {
-  const rtl = useRtlRows();
-  return (
-    <View className={`px-4 py-2 ${rtl ? 'flex-row-reverse' : 'flex-row'} items-center`}>
-      <View className={`${rtl ? 'ml-3' : 'mr-3'} w-5 h-5 items-center justify-center`}>{icon}</View>
-      <View className={rtl ? 'flex-1 ml-2' : 'flex-1 mr-2'}>
-        <Text className="text-white text-base leading-5 font-medium">{title}</Text>
-        <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">{description}</Text>
-      </View>
-      {children}
-    </View>
-  );
-}
 
 interface ButtonProps {
   label: string;
@@ -185,18 +163,16 @@ export function SignInMethodsSection() {
   const telegram = methods?.telegram;
 
   return (
-    <SettingsSection label={t('settings.signInWays.title')} icon="Mail" note={t('settings.signInWays.hint')}>
-      <MethodRow
-        icon={<Icon name="Phone" size={18} color="#A6A9AC" />}
-        title={t('settings.signInWays.phone')}
-        description={
-          methods?.phone ?? t(methods ? 'settings.signInWays.phoneDesc' : 'settings.signInWays.emailFirst')
-        }
-      >
-        {methods?.phone ? active : methods && !phoneOpen ? (
-          <MethodButton label={t('settings.signInWays.add')} onPress={() => setPhoneOpen(true)} />
+    <>
+      <SettingsInfoRow
+        icon="Phone"
+        label={t('settings.signInWays.phone')}
+        info={t('settings.signInWays.phoneDesc')}
+        description={methods?.phone ?? (methods ? undefined : t('settings.signInWays.emailFirst'))}
+        right={methods?.phone ? active : methods && !phoneOpen ? (
+          <SettingsButton label={t('settings.signInWays.add')} onPress={() => setPhoneOpen(true)} />
         ) : null}
-      </MethodRow>
+      />
 
       {phoneOpen && !methods?.phone ? (
         <View className="px-4 py-3">
@@ -252,28 +228,24 @@ export function SignInMethodsSection() {
       ) : null}
 
       <Divider />
-      <EmailSignInSection bare />
+      <EmailSignInSection />
       <Divider />
 
-      <MethodRow
-        icon={<SvgXml xml={telegramIcon('currentColor')} color="#A6A9AC" width={18} height={18} />}
-        title={TELEGRAM_BRAND}
-        description={
-          telegram?.name
-            ? `@${telegram.name}`
-            : t(methods ? 'settings.signInWays.telegramDesc' : 'settings.signInWays.emailFirst')
-        }
-      >
-        {!methods ? null : telegram && !telegram.removable ? active : (
-          <MethodButton
+      <SettingsInfoRow
+        icon={<SvgXml xml={telegramIcon('currentColor')} color="#A6A9AC" width={20} height={20} />}
+        label={TELEGRAM_BRAND}
+        info={t('settings.signInWays.telegramDesc')}
+        description={telegram?.name ? `@${telegram.name}` : methods ? undefined : t('settings.signInWays.emailFirst')}
+        right={!methods ? null : telegram && !telegram.removable ? active : (
+          <SettingsButton
             label={t(telegram ? 'settings.emailSignInRemove' : 'settings.signInWays.link')}
             onPress={telegram ? removeTelegram : addTelegram}
             busy={busy === 'telegram'}
             disabled={busy !== null}
           />
         )}
-      </MethodRow>
-    </SettingsSection>
+      />
+    </>
   );
 }
 

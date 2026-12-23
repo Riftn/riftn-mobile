@@ -1,9 +1,9 @@
 import React from 'react';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TwitchMirrorSection } from '../../components/Settings/TwitchMirrorSection';
 import { twitchMirror } from '../../services/twitch-mirror.service';
-import { toastError } from '../../libs/toast';
+import { toastError, toastSuccess } from '../../libs/toast';
 
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
@@ -12,12 +12,23 @@ jest.mock('react-native', () => ({
 }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ address: 'creator' }) }));
-jest.mock('../../libs/toast', () => ({ toastError: jest.fn() }));
-jest.mock('../../components/ui/CustomSwitch', () => 'Switch');
-jest.mock('../../components/Settings/SettingsPrimitives', () => ({ SettingsSection: 'View' }));
+jest.mock('../../libs/toast', () => ({ toastError: jest.fn(), toastSuccess: jest.fn() }));
+jest.mock('../../libs/rtl-rows', () => ({ useRtlRows: () => false }));
+jest.mock('../../components/Settings/SettingsAnchor', () => ({ SettingsAnchor: 'View' }));
+jest.mock('../../components/Settings/SettingsPrimitives', () => {
+  const { createElement: h, Fragment } = jest.requireActual('react');
+  const Row = ({ label, description, right }: any) => h(Fragment, null, h('Text', null, label), h('Text', null, description), right);
+  return {
+    SettingsInfoRow: Row,
+    SettingsToggleRow: ({ value, busy, disabled, onValueChange, ...row }: any) =>
+      h(Fragment, null, h(Row, row), h('Switch', { testID: 'mirror-switch', value, disabled: busy || disabled, onValueChange })),
+    SettingsButton: ({ label, onPress, disabled, busy }: any) =>
+      h('TouchableOpacity', { onPress, disabled: disabled || busy }, h('Text', null, label)),
+  };
+});
 jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: async () => ({ type: 'success' }) }));
 jest.mock('../../services/twitch-mirror.service', () => ({
-  twitchMirror: { status: jest.fn(), connect: jest.fn() },
+  twitchMirror: { status: jest.fn(), connect: jest.fn(), enable: jest.fn() },
 }));
 
 function show() {
@@ -44,4 +55,31 @@ it('removes stale live status after a failed refresh', async () => {
   await screen.findByText('twitchMirror.failed');
   expect(screen.queryByText('twitchMirror.live')).toBeNull();
   expect(screen.queryByText('twitchMirror.open')).toBeNull();
+});
+
+it('says so when the account was linked', async () => {
+  (twitchMirror.status as jest.Mock)
+    .mockResolvedValueOnce({ available: true, connected: false })
+    .mockResolvedValue({ available: true, connected: true, login: 'mal', enabled: false });
+  const screen = show();
+  await waitFor(() => expect(screen.getByText('twitchMirror.connect')).toBeEnabled());
+  fireEvent.press(screen.getByText('twitchMirror.connect'));
+  await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith('twitchMirror.connected'));
+  expect(screen.queryByText('twitchMirror.connect')).toBeNull();
+});
+
+it('is one switch once a channel is linked', async () => {
+  (twitchMirror.status as jest.Mock).mockResolvedValue({ available: true, connected: true, login: 'mal', enabled: false });
+  const screen = show();
+  const control = await screen.findByTestId('mirror-switch');
+  expect(control.props.value).toBe(false);
+  await act(async () => control.props.onValueChange(true));
+  expect(twitchMirror.enable).toHaveBeenCalledWith(true);
+});
+
+it('keeps Connect off, and says why, while Twitch is not set up', async () => {
+  (twitchMirror.status as jest.Mock).mockResolvedValue({ available: false, connected: false });
+  const screen = show();
+  await screen.findByText('twitchMirror.unavailable');
+  expect(screen.getByText('twitchMirror.connect').parent?.props.disabled).toBe(true);
 });

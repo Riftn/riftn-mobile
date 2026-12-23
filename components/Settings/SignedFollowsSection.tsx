@@ -6,9 +6,9 @@
  * libs/efp.
  */
 import React, { useEffect, useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { SettingsSection } from './SettingsPrimitives';
+import { SettingsAnchor } from './SettingsAnchor';
+import { Divider, SettingsToggleRow } from './SettingsPrimitives';
 import { toastError, toastSuccess } from '../../libs/toast';
 import { useUser } from '../../context/AuthContext';
 import { followSigningOn, turnOffFollowSigning, turnOnFollowSigning } from '../../libs/follow-graph';
@@ -69,41 +69,25 @@ export default function SignedFollowsSection() {
   };
 
   return (
-    <SettingsSection label={t('signedFollows.title')} icon="Link2" anchor="signed-follows" note={t('signedFollows.description')}>
-      <View className="px-4 py-3.5">
-        <View className="flex-row items-center" style={{ gap: 8 }}>
-          <Text numberOfLines={1} className="flex-1 text-white text-sm font-medium" testID="signed-follows-state">
-            {on ? t('signedFollows.on') : t('signedFollows.off')}
-          </Text>
-          <TouchableOpacity
-            onPress={() => void toggle()}
-            disabled={busy}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            className="h-9 px-3 rounded-xl justify-center bg-white/5 border border-theme-neutrals-700"
-            style={{ opacity: busy ? 0.5 : 1 }}
-          >
-            <Text className="text-white text-sm font-medium">{on ? t('signedFollows.turnOff') : t('signedFollows.setUp')}</Text>
-          </TouchableOpacity>
-        </View>
-        <View className="flex-row items-center mt-3" style={{ gap: 8 }}>
-          <Text numberOfLines={1} className="flex-1 text-white text-sm font-medium" testID="signed-follows-efp-state">
-            {efpOn ? t('signedFollows.efpOn', { count: efp?.synced ?? 0 }) : t('signedFollows.efpOff')}
-          </Text>
-          <TouchableOpacity
-            onPress={() => void toggleEfp()}
-            disabled={efpBusy}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            className="h-9 px-3 rounded-xl justify-center bg-white/5 border border-theme-neutrals-700"
-            style={{ opacity: efpBusy ? 0.5 : 1 }}
-          >
-            <Text className="text-white text-sm font-medium">{efpOn ? t('signedFollows.efpTurnOff') : t('signedFollows.efpTurnOn')}</Text>
-          </TouchableOpacity>
-        </View>
-        <Text className="text-theme-neutrals-400 text-xs mt-2">{t('signedFollows.efpNote')}</Text>
-        <Text className="text-theme-neutrals-400 text-xs mt-2">{t('signedFollows.hiddenNote')}</Text>
-      </View>
-    </SettingsSection>
+    <SettingsAnchor id="signed-follows">
+      <SettingsToggleRow
+        icon="Link2"
+        label={t('signedFollows.title')}
+        info={[t('signedFollows.description'), t('signedFollows.hiddenNote')]}
+        value={on}
+        busy={busy}
+        onValueChange={() => void toggle()}
+      />
+      <Divider />
+      <SettingsToggleRow
+        icon="Users"
+        label={t('signedFollows.efpOff')}
+        info={t('signedFollows.efpNote')}
+        description={efpOn ? t('signedFollows.efpOn', { count: efp?.synced ?? 0 }) : undefined}
+        value={efpOn}
+        busy={efpBusy}
+        onValueChange={() => void toggleEfp()}
+      />
+    </SettingsAnchor>
   );
 }

@@ -1923,6 +1923,7 @@
     "libraryPrompt": "اعرض أحدث الملفات في مكتبة Riftn Creator الخاصة بي."
   },
   "twitchMirror": {
+    "connected": "تم ربط Twitch",
     "title": "إعادة بث Twitch",
     "intro": "ابث على Twitch كالمعتاد. يمكن أن يظهر بثك تلقائيًا على Riftn دون أدوات بث إضافية.",
     "unavailable": "إعادة بث Twitch غير متاحة بعد.",
@@ -2417,6 +2418,9 @@
     "postCount_other": "{{count}} منشورات"
   },
   "settings": {
+    "groupOnProfile": "يظهر في ملفك الشخصي",
+    "groupStreaming": "البث المباشر",
+    "groupApps": "التطبيقات والأدوات",
     "doubleTapReactionDesc": "انقر مرتين على منشور لإرسال هذا التفاعل. اضغط مطولًا لاختيار تفاعل آخر.",
     "doubleTapReaction": "التفاعل بالنقر المزدوج",
     "cacheCleared": "تم مسح الكاش. حاول مجددًا.",

@@ -17,8 +17,7 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import Icon from '../ui/Icon';
-import { Divider, SettingsSection } from './SettingsPrimitives';
+import { SettingsButton, SettingsInfoRow } from './SettingsPrimitives';
 import { toastError, toastSuccess } from '../../libs/toast';
 import { useUser } from '../../context/AuthContext';
 import {
@@ -28,7 +27,6 @@ import {
   unlinkEmailLogin,
   type EmailLinkStatus,
 } from '../../services/email-link.service';
-import { useRtlRows } from '../../libs/rtl-rows';
 
 const EMAIL_SHAPE = /.+@.+\..+/;
 
@@ -39,11 +37,10 @@ function maskLocal(email: string): string {
   return `${email.slice(0, Math.min(2, at))}***${email.slice(at)}`;
 }
 
-/** `bare`: only the rows, for the list that has phone and Telegram around them. */
-export function EmailSignInSection({ bare = false }: { bare?: boolean }) {
+/** The email row of Ways to sign in, between phone and Telegram. */
+export function EmailSignInSection() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const rtl = useRtlRows();
   const user = useUser();
 
   // `undefined` while the status is still being read, so nothing flashes a
@@ -53,6 +50,7 @@ export function EmailSignInSection({ bare = false }: { bare?: boolean }) {
   const [code, setCode] = useState('');
   const [awaitingCode, setAwaitingCode] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
 
   const alive = useRef(true);
   useEffect(() => {
@@ -142,59 +140,34 @@ export function EmailSignInSection({ bare = false }: { bare?: boolean }) {
   const foreignLogin = !!status && !status.linked && status.canLink === false;
 
   const description = linked
-    ? t('settings.emailSignInLinked', 'Code login is active for {{email}}', {
-        email: status?.email ?? '',
-      })
+    ? status?.email ?? undefined
     : foreignLogin
-      ? status?.email
-        ? t('settings.emailSignInExisting', 'You already sign in with {{email}}', {
-            email: status.email,
-          })
-        : t(
-            'settings.emailSignInExistingUnknown',
-            'This account already signs in without a wallet.',
-          )
-      : status?.source === 'phone'
-        ? t('settings.phoneEmailDesc', 'Add an email to sign in with either your phone or your email.')
-        : t('settings.emailSignInDesc', 'Attach an email address to sign in without your wallet.');
+      ? status?.email ?? t('settings.emailSignInExistingUnknown', 'This account already signs in without a wallet.')
+      : undefined;
 
   const emailValid = EMAIL_SHAPE.test(email.trim());
 
-  const rows = (
+  return (
     <>
-      <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center`}>
-        <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-          <Icon name="Mail" size={18} color="#A6A9AC" />
-        </View>
-        <View className={rtl ? "flex-1 ml-2" : "flex-1 mr-2"}>
-          <Text className="text-white text-base leading-5 font-medium">
-            {t('settings.emailSignIn', 'Sign-in email')}
-          </Text>
-          <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">{description}</Text>
-        </View>
-        {loading ? <ActivityIndicator size="small" color="#8B8D90" /> : null}
-        {linked ? (
-          <TouchableOpacity
-            onPress={remove}
-            disabled={busy}
-            activeOpacity={0.7}
-            className={`px-3 py-2 rounded-xl bg-theme-neutrals-700/60 ${busy ? 'opacity-40' : ''}`}
-          >
-            {busy ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <Text className="text-white text-xs font-medium">
-                {t('settings.emailSignInRemove', 'Remove')}
-              </Text>
-            )}
-          </TouchableOpacity>
+      <SettingsInfoRow
+        icon="Mail"
+        label={t('settings.emailSignIn', 'Sign-in email')}
+        info={status?.source === 'phone'
+          ? t('settings.phoneEmailDesc', 'Add an email to sign in with either your phone or your email.')
+          : t('settings.emailSignInDesc', 'Attach an email address to sign in without your wallet.')}
+        description={description}
+        right={loading ? (
+          <ActivityIndicator size="small" color="#8B8D90" />
+        ) : linked ? (
+          <SettingsButton label={t('settings.emailSignInRemove', 'Remove')} onPress={remove} busy={busy} />
+        ) : !foreignLogin && !open ? (
+          <SettingsButton label={t('settings.signInWays.add')} onPress={() => setOpen(true)} />
         ) : null}
-      </View>
+      />
 
-      {!loading && !linked && !foreignLogin ? (
+      {open && !loading && !linked && !foreignLogin ? (
         <>
-          <Divider />
-          <View className="px-4 py-3">
+          <View className="px-4 pt-1 pb-3">
             {awaitingCode ? (
               <View className="flex-row items-center">
                 <TextInput
@@ -243,6 +216,7 @@ export function EmailSignInSection({ bare = false }: { bare?: boolean }) {
             ) : (
               <View className="flex-row items-center">
                 <TextInput
+                  autoFocus
                   value={email}
                   onChangeText={setEmail}
                   placeholder={_copy("copy.53e6cdc30765", { defaultValue: "you@example.com" })}
@@ -280,12 +254,6 @@ export function EmailSignInSection({ bare = false }: { bare?: boolean }) {
         </>
       ) : null}
     </>
-  );
-  if (bare) return rows;
-  return (
-    <SettingsSection label={t('settings.signIn', 'Sign-in')} icon="Mail">
-      {rows}
-    </SettingsSection>
   );
 }
 

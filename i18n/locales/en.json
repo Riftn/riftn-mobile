@@ -2098,6 +2098,7 @@
     "libraryPrompt": "Show the latest assets in my Riftn Creator library."
   },
   "twitchMirror": {
+    "connected": "Twitch connected",
     "title": "Twitch mirroring",
     "intro": "Stream on Twitch as usual. Your broadcast can appear on Riftn automatically, with no extra streaming tools.",
     "unavailable": "Twitch mirroring is not available yet.",
@@ -2592,6 +2593,9 @@
     "postCount_other": "{{count}} posts"
   },
   "settings": {
+    "groupOnProfile": "Shown on your profile",
+    "groupStreaming": "Live streaming",
+    "groupApps": "Apps and tools",
     "doubleTapReactionDesc": "Double tap a post to send this. Hold to pick another reaction.",
     "doubleTapReaction": "Double tap reaction",
     "cacheCleared": "Cache cleared. Try again.",

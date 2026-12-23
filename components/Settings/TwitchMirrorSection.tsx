@@ -1,18 +1,20 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Linking } from 'react-native';
+import { View, Text, Linking } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import * as WebBrowser from 'expo-web-browser';
 import { useUser } from '../../context/AuthContext';
-import { toastError } from '../../libs/toast';
-import CustomSwitch from '../ui/CustomSwitch';
-import { SettingsSection } from './SettingsPrimitives';
+import { toastError, toastSuccess } from '../../libs/toast';
+import { useRtlRows } from '../../libs/rtl-rows';
+import { SettingsAnchor } from './SettingsAnchor';
+import { SettingsButton, SettingsInfoRow, SettingsToggleRow } from './SettingsPrimitives';
 import { TWITCH_REDIRECT, twitchMirror } from '../../services/twitch-mirror.service';
 
 export function TwitchMirrorSection() {
   const { t } = useTranslation();
   const user = useUser() as any;
   const wallet = user?.walletAddress || user?.address;
+  const rtl = useRtlRows();
   const [busy, setBusy] = useState(false);
   const status = useQuery({ queryKey: ['twitch-mirror', wallet], queryFn: twitchMirror.status, enabled: !!wallet, staleTime: 10_000 });
   // A failed refresh can leave the previous account and live flag in the query cache.
@@ -38,40 +40,45 @@ export function TwitchMirrorSection() {
     }
     // A redirect only tells us the browser returned, not whether Twitch was linked.
     const refreshed = await status.refetch();
-    if (refreshed.isSuccess && !refreshed.data.connected) toastError(null, t('twitchMirror.failed'));
+    if (!refreshed.isSuccess) return;
+    if (refreshed.data.connected) toastSuccess(t('twitchMirror.connected'));
+    else toastError(null, t('twitchMirror.failed'));
   };
-  const button = (label: string, run: () => Promise<unknown>, disabled = false) =>
-    <TouchableOpacity accessibilityRole="button" disabled={busy || disabled} onPress={() => void action(run)}
-      className="rounded-xl border border-theme-neutrals-700 px-3 py-2" style={{ opacity: busy || disabled ? 0.5 : 1 }}>
-      <Text className="text-theme-neutrals-100 text-sm">{label}</Text>
-    </TouchableOpacity>;
+  const state = !data?.connected ? null :
+    data.state === 'error' ? 'twitchMirror.error' :
+    !data.available ? 'twitchMirror.unavailable' :
+    live ? 'twitchMirror.live' :
+    data.state === 'starting' ? 'twitchMirror.starting' : data.enabled ? 'twitchMirror.waiting' : 'twitchMirror.disabled';
+  const description = status.isPending ? t('common.loading') :
+    failed ? t('twitchMirror.failed') :
+    data?.connected ? <>
+      <Text className="text-theme-neutrals-300">{data.displayName || data.login}{'\n'}</Text>
+      {state ? <Text>{t(state)}</Text> : null}
+      {data.lastError ? <Text>{'\n'}{data.lastError}</Text> : null}
+    </> :
+    data?.available ? undefined : t('twitchMirror.unavailable');
+  const row = {
+    icon: 'Twitch' as const,
+    label: t('twitchMirror.title'),
+    info: [t('twitchMirror.intro'), t('twitchMirror.consent')],
+    description,
+  };
 
-  return <SettingsSection label={t('twitchMirror.title')} icon="Twitch" anchor="twitch-mirror">
-    <View className="px-4 py-3 gap-3">
-      <Text className="text-theme-neutrals-400 text-sm">{t('twitchMirror.intro')}</Text>
-      {status.isPending ? <Text className="text-theme-neutrals-400 text-sm">{t('common.loading')}</Text> : failed ?
-        <Text accessibilityRole="alert" className="text-theme-neutrals-400 text-sm">{t('twitchMirror.failed')}</Text> :
-        !data?.available ? <Text className="text-theme-neutrals-400 text-sm">{t('twitchMirror.unavailable')}</Text> : null}
-      {data?.connected ? <>
-        <Text className="text-theme-neutrals-100 text-sm">{data.displayName || data.login}</Text>
-        <View className="flex-row items-center justify-between gap-4">
-          <Text className="text-theme-neutrals-100 text-sm flex-1">{t('twitchMirror.auto')}</Text>
-          <CustomSwitch value={data.enabled} accessibilityLabel={t('twitchMirror.auto')} disabled={busy || (!data.available && !data.enabled)}
-            onValueChange={enabled => void action(() => update(() => twitchMirror.enable(enabled)))} />
-        </View>
-        {(data.available || data.state === 'error') && <Text className="text-theme-neutrals-400 text-sm">{t(data.state === 'error' ? 'twitchMirror.error' : live ? 'twitchMirror.live' :
-          data.state === 'starting' ? 'twitchMirror.starting' : data.enabled ? 'twitchMirror.waiting' : 'twitchMirror.disabled')}</Text>}
-        {data.lastError ? <Text className="text-theme-neutrals-400 text-sm">{data.lastError}</Text> : null}
-        <View className="flex-row flex-wrap gap-2">
-          {data.postUrl && live ? button(t('twitchMirror.open'), () => Linking.openURL(data.postUrl!)) : null}
-          {data.enabled && data.state === 'error' ? button(t('twitchMirror.retry'), () => update(() => twitchMirror.enable(true)), !data.available) : null}
-          {button(t('twitchMirror.disconnect'), () => update(twitchMirror.disconnect))}
-        </View>
-      </> : <>
-        <Text className="text-theme-neutrals-400 text-sm">{t('twitchMirror.consent')}</Text>
-        {button(t('twitchMirror.connect'), connect, !data?.available)}
-      </>}
-      {button(t('twitchMirror.refresh'), () => status.refetch(), status.isFetching)}
-    </View>
-  </SettingsSection>;
+  // One row: Connect while there is no channel, then a switch, with the
+  // channel and its state under the name. Same as web's TwitchMirrorSettings.
+  return <SettingsAnchor id="twitch-mirror">
+    {data?.connected ? <>
+      <SettingsToggleRow {...row} value={data.enabled} busy={busy} disabled={!data.available && !data.enabled}
+        onValueChange={enabled => void action(() => update(() => twitchMirror.enable(enabled)))} />
+      <View className={`${rtl ? 'flex-row-reverse pl-4 pr-12' : 'flex-row pr-4 pl-12'} flex-wrap pt-1 pb-2`} style={{ gap: 8 }}>
+        {data.postUrl && live ? <SettingsButton label={t('twitchMirror.open')} onPress={() => void Linking.openURL(data.postUrl!)} /> : null}
+        {data.enabled && data.state === 'error' ? <SettingsButton label={t('twitchMirror.retry')} disabled={busy || !data.available}
+          onPress={() => void action(() => update(() => twitchMirror.enable(true)))} /> : null}
+        <SettingsButton label={t('twitchMirror.refresh')} disabled={busy || status.isFetching} onPress={() => void status.refetch()} />
+        <SettingsButton label={t('twitchMirror.disconnect')} disabled={busy} onPress={() => void action(() => update(twitchMirror.disconnect))} />
+      </View>
+    </> : <SettingsInfoRow {...row} right={status.isPending ? null : status.isError ?
+      <SettingsButton label={t('twitchMirror.refresh')} disabled={status.isFetching} onPress={() => void status.refetch()} /> :
+      <SettingsButton label={t('twitchMirror.connect')} busy={busy} disabled={!data?.available} onPress={() => void action(connect)} />} />}
+  </SettingsAnchor>;
 }
