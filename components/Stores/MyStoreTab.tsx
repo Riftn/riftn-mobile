@@ -133,7 +133,8 @@ const StoreForm: React.FC<{
   existing?: Store | null;
   onCreated?: (id: string) => void;
   onClose: () => void;
-}> = ({ visible, existing, onCreated, onClose }) => {
+  onDismiss?: () => void;
+}> = ({ visible, existing, onCreated, onClose, onDismiss }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const glassPanel = useDrawerGlass();
@@ -199,7 +200,7 @@ const StoreForm: React.FC<{
   }, [name, description, avatarUrl, bannerUrl, existing, createStore, updateStore, onCreated, onClose, setDescription, setName]);
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose} onDismiss={onDismiss}>
       <View style={styles.backdrop}>
         <KeyboardAvoidingView behavior="padding">
           <View style={[styles.sheet, glassPanel && GLASS_PANEL_CLEAR, { paddingBottom: insets.bottom + 16 }]}>
@@ -728,6 +729,12 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
   const [subTab, setSubTab] = useState<SubTab>("listings");
   const [storeFormOpen, setStoreFormOpen] = useState(false);
   const [editingStore, setEditingStore] = useState<Store | null>(null);
+  const [storeFormGone, setStoreFormGone] = useState(false);
+  const openStoreForm = useCallback((store: Store | null) => {
+    setEditingStore(store);
+    setStoreFormGone(false);
+    setStoreFormOpen(true);
+  }, []);
   const [listingFormOpen, setListingFormOpen] = useState(false);
   const [editingListing, setEditingListing] = useState<StoreListing | null>(null);
   // "Add a product" with no store yet: the store form opens first and the
@@ -753,18 +760,20 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
       return;
     }
     setProductAfterStore(intent.kind === "product");
-    setEditingStore(null);
-    setStoreFormOpen(true);
-  }, [intent, isAuthed, loadingStores, stores.length]);
+    openStoreForm(null);
+  }, [intent, isAuthed, loadingStores, stores.length, openStoreForm]);
 
   useEffect(() => {
     if (!productAfterStore || storeFormOpen || !activeStore) return;
-    setProductAfterStore(false);
-    setEditingListing(null);
-    // Give the store sheet time to finish sliding away (iOS presents one modal at a time).
-    const timer = setTimeout(() => setListingFormOpen(true), 350);
+    // iPhone presents one sheet at a time, so wait until it says the store form
+    // has gone; the longer wait is only for when it never does.
+    const timer = setTimeout(() => {
+      setProductAfterStore(false);
+      setEditingListing(null);
+      setListingFormOpen(true);
+    }, storeFormGone ? 0 : Platform.OS === "ios" ? 1000 : 350);
     return () => clearTimeout(timer);
-  }, [productAfterStore, storeFormOpen, activeStore]);
+  }, [productAfterStore, storeFormOpen, storeFormGone, activeStore]);
 
   const archive = useCallback(
     (id: string) =>
@@ -872,27 +881,55 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
     );
   }
 
+  // The two forms are built the first time each is opened, not with the tab.
+  // They sit in the same place with and without a store: creating the first one
+  // swaps the page under the closing form, and a form that was replaced there
+  // came back as a second sheet over the one still closing.
+  const forms = (
+    <>
+      <WhenOpened open={storeFormOpen}>
+        {() => (
+          <StoreForm
+            visible={storeFormOpen}
+            existing={editingStore}
+            onDismiss={() => setStoreFormGone(true)}
+            onCreated={id => { setSelectedStoreId(id); setSubTab("listings"); }}
+            onClose={() => {
+              setStoreFormOpen(false);
+              setEditingStore(null);
+            }}
+          />
+        )}
+      </WhenOpened>
+      {!!activeStore && (
+        <WhenOpened open={listingFormOpen}>
+          {() => (
+            <ListingForm
+              visible={listingFormOpen}
+              storeId={activeStore.id}
+              editing={editingListing}
+              onClose={() => {
+                setListingFormOpen(false);
+                setEditingListing(null);
+              }}
+            />
+          )}
+        </WhenOpened>
+      )}
+    </>
+  );
+
   // No store yet — web drops straight into the setup flow.
   if (stores.length === 0) {
     return (
-      <View>
+      <View style={{ flex: 1 }}>
         <ShowEmpty
           object="gift"
           title={t("stores.openYourStore")}
           body={t("stores.openStoreDescription")}
-          action={
-            <ShowHeroButton
-              label={t("stores.createStore")}
-              onPress={() => {
-                setEditingStore(null);
-                setStoreFormOpen(true);
-              }}
-            />
-          }
+          action={<ShowHeroButton label={t("stores.createStore")} onPress={() => openStoreForm(null)} />}
         />
-        <WhenOpened open={storeFormOpen}>
-          {() => <StoreForm visible={storeFormOpen} onClose={() => setStoreFormOpen(false)} />}
-        </WhenOpened>
+        {forms}
       </View>
     );
   }
@@ -906,6 +943,7 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
   const orders = subTab === "orders" ? sellerOrders.data ?? [] : buyerOrders.data ?? [];
 
   return (
+    <View style={{ flex: 1 }}>
     <ScrollView
       contentContainerStyle={{ paddingBottom: 28 }}
       showsVerticalScrollIndicator={false}
@@ -957,10 +995,7 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
             </Pressable>
           )}
           <Pressable
-            onPress={() => {
-              setEditingStore(activeStore);
-              setStoreFormOpen(true);
-            }}
+            onPress={() => openStoreForm(activeStore)}
             hitSlop={8}
             style={styles.iconBtn}
             accessibilityRole="button"
@@ -995,10 +1030,7 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
         <KitButton
           variant="quiet"
           label={t("stores.newStore")}
-          onPress={() => {
-            setEditingStore(null);
-            setStoreFormOpen(true);
-          }}
+          onPress={() => openStoreForm(null)}
         />
       </View>
       </View>
@@ -1086,35 +1118,6 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
       )}
       </PagePanel>
 
-      {/* The two forms are built the first time each is opened, not with the tab. */}
-      <WhenOpened open={storeFormOpen}>
-        {() => (
-          <StoreForm
-            visible={storeFormOpen}
-            existing={editingStore}
-            onCreated={id => { setSelectedStoreId(id); setSubTab("listings"); }}
-            onClose={() => {
-              setStoreFormOpen(false);
-              setEditingStore(null);
-            }}
-          />
-        )}
-      </WhenOpened>
-      {!!activeStore && (
-        <WhenOpened open={listingFormOpen}>
-          {() => (
-            <ListingForm
-              visible={listingFormOpen}
-              storeId={activeStore.id}
-              editing={editingListing}
-              onClose={() => {
-                setListingFormOpen(false);
-                setEditingListing(null);
-              }}
-            />
-          )}
-        </WhenOpened>
-      )}
       <Modal
         visible={menuOpen}
         animationType="slide"
@@ -1158,6 +1161,8 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
         </View>
       </Modal>
     </ScrollView>
+    {forms}
+    </View>
   );
 };
 

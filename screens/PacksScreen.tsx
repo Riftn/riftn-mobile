@@ -150,9 +150,9 @@ export default function PacksScreen() {
   const mine = (owned.data ?? []).filter((p) => p.kind === kind);
   const added = (saved.data ?? []).filter((p) => p.kind === kind);
   const limits = status.data?.limits;
-  // The App Store build browses and adds packs but never creates one: creating
-  // is a badge perk, and that build says nothing about badge tiers.
-  const canCreate = !IS_APP_STORE_BUILD && !!limits && mine.length < limits.packs;
+  // Everyone who may create gets the +, on iPhone too. The App Store build only
+  // leaves out the words about badge tiers and how to get one.
+  const canCreate = !!limits && mine.length < limits.packs;
 
   const create = async () => {
     if (!name.trim() || !wallet) return;
@@ -214,7 +214,7 @@ export default function PacksScreen() {
           )
         ) : (
           <>
-            {(!IS_APP_STORE_BUILD || mine.length > 0) && <PageSection
+            {(!IS_APP_STORE_BUILD || mine.length > 0 || canCreate) && <PageSection
               title={t("creatorPacks.yourPacks")}
               action={
                 !IS_APP_STORE_BUILD && limits && limits.packs > 0 ? (

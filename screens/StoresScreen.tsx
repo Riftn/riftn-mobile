@@ -1,4 +1,5 @@
-import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
+import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED } from "../config/storefront";
+import { useAfterSheet } from "../hooks/useAfterSheet";
 import GlassModal from "../components/ui/GlassModal";
 import WebPurchaseLink from "../components/common/WebPurchaseLink";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
@@ -49,6 +50,8 @@ import {
 } from "../hooks/useStores";
 
 const browseOnly = !DIGITAL_PURCHASES_ENABLED;
+/** Running your own store is not a purchase: iPhone sellers get the same tools. */
+const canSell = TOKEN_SPENDING_ENABLED;
 const categories = STORE_CATEGORIES.filter(({ value }) =>
   !browseOnly || (value !== "digital" && value !== "service"));
 const GRID_GAP = 12;
@@ -98,12 +101,15 @@ export default function StoresScreen() {
   const [plusOpen, setPlusOpen] = useState(false);
   const [intent, setIntent] = useState<StoreIntent | null>(null);
   const { data: myStores = [] } = useMyStores();
-  const startCreate = useCallback((kind: StoreIntent["kind"]) => {
-    setPlusOpen(false);
+  const afterPlus = useAfterSheet();
+  const create = useCallback((kind: StoreIntent["kind"]) => {
     setTab("my-store");
-    // Let the sheet slide away first: iOS shows one modal at a time.
-    setTimeout(() => setIntent({ kind, at: Date.now() }), 320);
+    setIntent({ kind, at: Date.now() });
   }, []);
+  const createFromPlus = (kind: StoreIntent["kind"]) => {
+    setPlusOpen(false);
+    afterPlus.run(() => create(kind));
+  };
   const onPlus = useCallback(() => {
     if (!isAuthed) {
       navigation.navigate(ScreenNames.SignIn);
@@ -149,7 +155,7 @@ export default function StoresScreen() {
     (storeId: string) => navigation.navigate(ScreenNames.StoreDetail, { storeId }),
     [navigation],
   );
-  const selling = !browseOnly && tab === "my-store";
+  const selling = canSell && tab === "my-store";
   // The large picture and the rows belong to the shop front, not to a search.
   const rows = useMemo(() => shopRows(listings), [listings]);
   const plain = category === "all" && sort === "newest" && !search.trim();
@@ -198,7 +204,7 @@ export default function StoresScreen() {
             width={screenW}
             onOpen={openListing}
             buttonLabel={browseOnly ? t("careers.view") : t("stores.buyNow")}
-            onOpenStore={browseOnly ? undefined : () => (isAuthed ? startCreate("store") : navigation.navigate(ScreenNames.SignIn))}
+            onOpenStore={!canSell ? undefined : () => (isAuthed ? create("store") : navigation.navigate(ScreenNames.SignIn))}
           />
         </View>
       ) : null}
@@ -245,12 +251,12 @@ export default function StoresScreen() {
                 <Icon name={searching ? "X" : "Search"} size={21} color="#FFFFFF" />
               </Pressable>
             )}
-            {selling || browseOnly ? null : (
+            {selling || !canSell ? null : (
               <Pressable onPress={() => setTab("my-store")} hitSlop={4} accessibilityRole="button" accessibilityLabel={t("stores.myStore")}>
                 <Icon name="ShoppingBag" size={21} color="#FFFFFF" />
               </Pressable>
             )}
-            {browseOnly ? null : (
+            {!canSell ? null : (
               <Pressable onPress={onPlus} hitSlop={4} accessibilityRole="button" accessibilityLabel={t("stores.plusLabel", "Open a store or add a product")}>
                 <Icon name="Plus" size={22} color="#FFFFFF" />
               </Pressable>
@@ -295,7 +301,7 @@ export default function StoresScreen() {
                 title={t("stores.loadFailed")}
                 action={<KitButton label={t("common.retry")} onPress={() => refetch()} />}
               />
-            ) : plain && !browseOnly ? null : (
+            ) : plain && canSell ? null : (
               // The large picture already says it when there is nothing at all.
               <PageEmpty
                 icon="stores"
@@ -326,10 +332,10 @@ export default function StoresScreen() {
           </Pressable>
         ))}
       </GlassModal>
-      {!browseOnly && (
-        <GlassModal visible={plusOpen} onClose={() => setPlusOpen(false)} presentation="bottom" dragFromContent>
+      {canSell && (
+        <GlassModal visible={plusOpen} onClose={() => setPlusOpen(false)} onDismiss={afterPlus.onDismiss} presentation="bottom" dragFromContent>
           <Text style={styles.sheetTitle}>{t("stores.create", "Create")}</Text>
-          <Pressable onPress={() => startCreate("store")} accessibilityRole="button" style={styles.createRow}>
+          <Pressable onPress={() => createFromPlus("store")} accessibilityRole="button" style={styles.createRow}>
             <Icon name="Store" size={20} color="#fff" />
             <View style={{ flex: 1 }}>
               <Text style={styles.createTitle}>{t("stores.openStore", "Open a store")}</Text>
@@ -337,7 +343,7 @@ export default function StoresScreen() {
             </View>
             <Icon name="ChevronRight" size={18} color="rgba(255,255,255,0.4)" />
           </Pressable>
-          <Pressable onPress={() => startCreate("product")} accessibilityRole="button" style={styles.createRow}>
+          <Pressable onPress={() => createFromPlus("product")} accessibilityRole="button" style={styles.createRow}>
             <Icon name="Package" size={20} color="#fff" />
             <View style={{ flex: 1 }}>
               <Text style={styles.createTitle}>{t("stores.addProduct", "Add a product")}</Text>

@@ -111,6 +111,9 @@ let mockMyStores: any;
 const mutation = () => ({ mutate: jest.fn(), mutateAsync: jest.fn(), isPending: false });
 jest.mock('../../hooks/usePrintShop', () => ({ usePrintShops: () => ({ data: undefined }), usePrintShopActions: jest.fn(), usePrintShopProducts: jest.fn(), useListPrintShopProduct: jest.fn() }));
 jest.mock('../../hooks/useStores', () => ({
+  STORE_CATEGORIES: [],
+  STORE_SORTS: [],
+  useBrowseListings: () => ({ data: [], refetch: jest.fn() }),
   useStoreById: () => mockStore,
   useStoreListings: () => mockListings,
   useMyStores: () => mockMyStores,
@@ -125,6 +128,14 @@ jest.mock('../../hooks/useStores', () => ({
   uploadStoreMedia: jest.fn(),
 }));
 
+// An iPhone that sells Token packs: no outside checkout, but its own store.
+jest.mock('../../config/storefront', () => ({ DIGITAL_PURCHASES_ENABLED: false, TOKEN_SPENDING_ENABLED: true }));
+jest.mock('../../components/ui/GlassModal', () => ({ __esModule: true, default: 'GlassModal' }));
+jest.mock('../../components/common/WebPurchaseLink', () => ({ __esModule: true, default: 'WebPurchaseLink' }));
+jest.mock('../../components/NftMarket/MarketChips', () => ({ ChipRow: 'ChipRow', MarketChip: 'MarketChip' }));
+jest.mock('../../hooks/useSearchFieldMaterial', () => ({ SEARCH_INPUT_CLEAR: {}, useSearchFieldMaterial: () => ({}) }));
+
+import StoresScreen from '../../screens/StoresScreen';
 import StoreDetailScreen from '../../screens/StoreDetailScreen';
 import MyStoreTab from '../../components/Stores/MyStoreTab';
 
@@ -228,6 +239,41 @@ describe('my store tab load states', () => {
     mockMyStores = query({ data: [] });
     const tree = tab();
     expect(texts(tree)).toContain('stores.openYourStore');
+  });
+});
+
+describe('opening a store', () => {
+  const forms = (tree: ReactTestRenderer) => tree.root.findAll((n) => n.type === 'Modal' && n.props.visible);
+
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('lets an iPhone seller open a store, after the + sheet has gone', () => {
+    mockMyStores = query({ data: [] });
+    const tree = render(<StoresScreen />);
+    const header = render(tree.root.find((n) => n.type === 'ScreenHeader').props.rightContent);
+    act(() => header.root.find((n) => n.props.accessibilityLabel === 'stores.plusLabel').props.onPress());
+    const plus = tree.root.find((n) => n.type === 'GlassModal' && n.props.visible);
+    act(() => plus.find((n) => n.type === 'Pressable' && textOf(n).includes('stores.openStore')).props.onPress());
+    expect(forms(tree)).toHaveLength(0);
+    act(() => plus.props.onDismiss());
+    expect(forms(tree)).toHaveLength(1);
+  });
+
+  it('keeps one form while the first store arrives, then opens the product form', () => {
+    mockMyStores = query({ data: [] });
+    const tab = <MyStoreTab isAuthed onSignIn={jest.fn()} intent={{ kind: 'product', at: 1 }} />;
+    const tree = render(tab);
+    const [form] = forms(tree);
+    mockMyStores = query({ data: [STORE] });
+    act(() => tree.update(React.cloneElement(tab)));
+    expect(forms(tree)).toEqual([form]);
+    act(() => form.props.onRequestClose());
+    expect(forms(tree)).toHaveLength(0);
+    act(() => { form.props.onDismiss(); });
+    act(() => { jest.advanceTimersByTime(1); });
+    expect(forms(tree)).toHaveLength(1);
+    expect(texts(tree)).toContain('stores.newListing');
   });
 });
 

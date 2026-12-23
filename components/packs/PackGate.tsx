@@ -65,9 +65,9 @@ export function packErrorMessage(err: unknown, t: TFunction, kind: PackKind = "e
       // The App Store build never says what unlocks pack creation.
       return t(IS_APP_STORE_BUILD ? "creatorPacks.errors.generic" : "creatorPacks.errors.noBadge");
     case "PACK_LIMIT":
-      return t("creatorPacks.errors.packLimit");
+      return t(IS_APP_STORE_BUILD ? "creatorPacks.errors.generic" : "creatorPacks.errors.packLimit");
     case "ITEM_LIMIT":
-      return t("creatorPacks.errors.itemLimit");
+      return t(IS_APP_STORE_BUILD ? "creatorPacks.errors.generic" : "creatorPacks.errors.itemLimit");
     case "FILE_TYPE":
       return t("creatorPacks.errors.fileType");
     case "FILE_SIZE":
