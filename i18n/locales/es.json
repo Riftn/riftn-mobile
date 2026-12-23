@@ -23380,5 +23380,11 @@
     "shopifyAddress": "Dirección de la tienda (.myshopify.com)",
     "clientId": "ID de cliente",
     "clientSecret": "Secreto de cliente"
+  },
+  "square": {
+    "title": "Plaza de asambleas",
+    "enter": "Entrar",
+    "entryHint": "Un lugar 3D en vivo. Escucha, o presenta con tu cámara como un holograma gigante.",
+    "here": "{{people}} aquí"
   }
 }
