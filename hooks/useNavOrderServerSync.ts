@@ -9,6 +9,7 @@ import { DEFAULT_MENU_LAYOUT, MENU_LAYOUT_PREF_KEY, isMenuLayout } from "../libs
 import { MENU_GROUP_MOVES_PREF_KEY, sanitiseMenuGroupMoves, writeMenuGroupMoves } from "../libs/menuGroupMoves";
 import { MENU_FAVORITES_PREF_KEY, sanitiseMenuFavorites, writeMenuFavorites } from "../libs/menuFavorites";
 import { RADIO_FAVORITES_PREF_KEY, getRadioFavorites, sanitiseRadioFavorites, writeRadioFavorites } from "../libs/radioFavorites";
+import { SAVED_GIFS_PREF_KEY, getSavedGifs, writeSavedGifs } from "../libs/savedGifs";
 import { MENU_GROUP_ORDER_PREF_KEY, sanitiseMenuGroupOrder, writeMenuGroupOrder } from "../libs/menuGroupOrder";
 import { FEED_VIEW_PREF_KEY, getFeedViewModes, normaliseFeedViewModes, writeFeedViewModes, DEFAULT_FEED_VIEW_MODES } from "../libs/feedViewMode";
 import { NAV_ORDER_PREF_KEYS, sanitiseNavOrder, writeNavOrder, type NavOrderSurface } from "../libs/navOrder";
@@ -55,6 +56,10 @@ export function useNavOrderServerSync(): void {
         const radioFavorites = prefs[RADIO_FAVORITES_PREF_KEY];
         if (Array.isArray(radioFavorites)) writeRadioFavorites(sanitiseRadioFavorites(radioFavorites));
         else if (getRadioFavorites().length) adopt[RADIO_FAVORITES_PREF_KEY] = [...getRadioFavorites()];
+        // GIFs saved from messages and comments.
+        const savedGifs = prefs[SAVED_GIFS_PREF_KEY];
+        if (Array.isArray(savedGifs)) writeSavedGifs(savedGifs, wallet);
+        else if (getSavedGifs(wallet).length) adopt[SAVED_GIFS_PREF_KEY] = [...getSavedGifs(wallet)];
         // Home's view (posts / list / grid), picked on the web or another phone.
         const feedView = prefs[FEED_VIEW_PREF_KEY];
         if (feedView && typeof feedView === "object") writeFeedViewModes(normaliseFeedViewModes(feedView));

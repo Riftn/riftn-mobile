@@ -16533,6 +16533,16 @@
     "sentUnconfirmed": "Tokenên te hatin şandin lê me nekarî dravdanê piştrast bikin. Dîsa pere nede.",
     "transferIncomplete": "Veguhastina tokenê temam nebû. Berî şandiya te ya din a bi pere, dê dîsa ji te were pirsîn."
   },
+  "savedGifs": {
+    "save": "GIF tomar bike",
+    "remove": "GIF a tomarkirî rake",
+    "added": "GIF hat tomarkirin",
+    "removed": "Ji GIFên tomarkirî hat rakirin",
+    "full": "Tu dikarî {{max}} GIF tomar bikî. Pêşî yekê rake.",
+    "tab": "Tomarkirî",
+    "empty": "Hên GIFên tomarkirî tune ne. Li ser GIFekê di peyam an şîroveyekê de bigire, paşê GIF tomar bike hilbijêre.",
+    "attachFailed": "Ew GIF nehat pêvekirin. Dîsa biceribîne."
+  },
   "emojiPicker": {
     "tabGif": "GIF",
     "searchEmoji": "Li emojiyan bigere",

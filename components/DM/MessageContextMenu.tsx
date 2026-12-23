@@ -17,6 +17,7 @@ import { ReactionStrip } from "./MessageReactions";
 import { saveMessageFile, saveMessageImage } from "../../libs/saveMessageMedia";
 import { saveToLibrary } from "../../libs/assistantMedia";
 import { copyMessageMedia } from "../../libs/copyMessageMedia";
+import { useSaveGifAction } from "../../hooks/useSaveGifAction";
 import { isPlayOnceNote, isPrivatePhoto } from "../../libs/dm-destruct";
 import { canTranslateDm, dmLineInReaderLanguage, getDmTranslation, toggleDmTranslation, translateOwnDm } from "../../libs/dm-translation-store";
 import { openTranslateTo } from "./TranslateToHost";
@@ -148,6 +149,7 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
   onMoreEmoji,
 }) => {
   const { t } = useTranslation();
+  const saveGifAction = useSaveGifAction();
   const run = useCallback((action?: () => void) => {
     onClose();
     if (!action) return;
@@ -266,6 +268,8 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
       rows.push({ icon: "Link", label: copyLinkLabel(), onPress: () => { onClose(); onCopyLink(); } });
     if (copyableMedia && !unsent)
       rows.push({ icon: "Images", label: t("dm.copyMedia", { defaultValue: "Copy media" }), onPress: handleCopyMedia });
+    const saveGif = copyableMedia?.kind === "gif" && !unsent && !isPrivatePhoto(message) ? saveGifAction(copyableMedia.url) : null;
+    if (saveGif) rows.push({ ...saveGif, onPress: () => { onClose(); saveGif.onPress(); } });
     // Translate the other person's words, the same as web. Shows the
     // translation in the bubble; held again it offers the original back.
     if (message.original?.content && message._id && !unsent) {

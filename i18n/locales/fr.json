@@ -15701,6 +15701,16 @@
     "sentUnconfirmed": "Vos jetons ont été envoyés, mais nous n'avons pas pu confirmer le paiement. Ne payez plus.",
     "transferIncomplete": "Le transfert de jeton ne s'est pas terminé. Il vous sera demandé à nouveau avant votre prochaine publication payante."
   },
+  "savedGifs": {
+    "save": "Enregistrer le GIF",
+    "remove": "Retirer le GIF enregistré",
+    "added": "GIF enregistré",
+    "removed": "Retiré des GIF enregistrés",
+    "full": "Vous pouvez enregistrer {{max}} GIF. Retirez-en un d'abord.",
+    "tab": "Enregistrés",
+    "empty": "Aucun GIF enregistré. Appuyez longuement sur un GIF dans un message ou un commentaire, puis touchez Enregistrer le GIF.",
+    "attachFailed": "Impossible de joindre ce GIF. Réessayez."
+  },
   "emojiPicker": {
     "tabGif": "GIF",
     "searchEmoji": "Rechercher un emoji",

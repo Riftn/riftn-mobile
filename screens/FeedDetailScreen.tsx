@@ -49,6 +49,7 @@ import { useVoiceReplyLimit } from "../hooks/useVoiceReplyLimit";
 import { useKeepScreenOn } from "../libs/keepAwake";
 import { dropReplyMention } from "../libs/reply-mention";
 import GifPicker from "../components/DM/GifPicker";
+import { gifAttachment } from "../libs/gif-attachment";
 import WhenOpened from "../components/ui/WhenOpened";
 import EmojiSheet from "../components/Upload/EmojiSheet";
 import GlassTipSheet from "../components/Tip/GlassTipSheet";
@@ -594,9 +595,9 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   const handleGifPicked = useCallback((url: string) => {
     setGifPickerVisible(false);
     // Typed text is kept — see handleVoiceRecordingComplete.
-    setMediaAttachment({ type: "gif", url });
+    void gifAttachment(url).then(setMediaAttachment, () => toastError(t("savedGifs.attachFailed")));
     keyboardSwap.restore();
-  }, [keyboardSwap]);
+  }, [keyboardSwap, t]);
 
   const handleCloseGifPicker = useCallback(() => {
     setGifPickerVisible(false);

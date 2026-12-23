@@ -7,6 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTranslation } from 'react-i18next';
 import { PackGrid, PackStrip, StickerPanel, useGifPacks } from '../packs/PackPickerParts';
+import SavedGifsPanel from './SavedGifsPanel';
+import { usePackWallet } from '../packs/PackGate';
 import { useKidsModeLock } from '../../hooks/useKidsModeLock';
 import { DrawerSurface } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
@@ -68,6 +70,8 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
   const requestSeq = useRef(0);
   const [tab, setTab] = useState<'gif' | 'sticker'>('gif');
   const gifPacks = useGifPacks();
+  const wallet = usePackWallet();
+  const [savedOpen, setSavedOpen] = useState(false);
   // Kids Mode: creator packs are unreviewed uploads, the same reason custom
   // emoji are hidden there — GIPHY only, no Stickers tab, no GIF packs.
   const kids = useKidsModeLock();
@@ -108,6 +112,7 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
       setError(null);
       setLoading(false);
       setTab('gif');
+      setSavedOpen(false);
       resetGifPack(null);
     }
   }, [visible, fetchGifs, resetGifPack, setQuery]);
@@ -190,12 +195,15 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
                   kind="gif"
                   packs={gifPacks.packs}
                   active={gifPacks.active}
-                  onChange={gifPacks.setActive}
+                  onChange={(id) => { setSavedOpen(false); gifPacks.setActive(id); }}
+                  saved={wallet ? { active: savedOpen, onPress: () => { gifPacks.setActive(null); setSavedOpen(true); } } : undefined}
                   leading="GIPHY"
                   beforeLeave={onClose}
                 />
               )}
-              {!kids && gifPacks.items ? (
+              {!kids && savedOpen && wallet ? (
+                <SavedGifsPanel wallet={wallet} onSelect={onPick} />
+              ) : !kids && gifPacks.items ? (
                 <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
                   <PackGrid kind="gif" items={gifPacks.items} onSelect={onPick} />
                 </ScrollView>
