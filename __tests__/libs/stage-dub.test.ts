@@ -124,6 +124,18 @@ describe("hearing a stage in your language", () => {
     expect(getStageDub().bill).toMatchObject({ spaceId: "other", owed: 333 });
   });
 
+  it("sends no Tokens for a bill the server can no longer find", async () => {
+    await startStageDub("tr");
+    line(); clip();
+    await minute();
+    stopStageDub();
+    await flush();
+    expect(getStageDub().bill).toMatchObject({ owed: 111 });
+    delete tabs[SPACE];
+    expect(await payStageDubBill()).toBe(false);
+    expect(mockPost).not.toHaveBeenCalled();
+  });
+
   it("pays once, however often the confirmation gets lost", async () => {
     await startStageDub("tr");
     line(); clip();
