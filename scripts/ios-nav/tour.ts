@@ -2897,14 +2897,108 @@ async function runEdges(): Promise<void> {
   console.error(`[perf-tour] edges done: stream ${streamId || "none"}, signed in ${String(signedIn)}`);
 }
 
+/**
+ * Theme switches from Settings with every bottom-bar page open behind it:
+ * how long the screen was locked, when the loading screen lifted, what the
+ * pages behind did after that, and what Back shows.
+ */
+async function runThemeSwitch(): Promise<void> {
+  extra = { startedAt: Date.now(), mode: "themeswitch" };
+  const root = nav.getRootState();
+  if (root?.routes[root.index]?.name !== ScreenNames.App) { nav.navigate(ScreenNames.App); await sleep(1500); }
+  await sleep(12000);
+  const signedIn = await hasSession();
+  extra.signedIn = signedIn;
+  let asks = 0;
+  const ask = async (request: string, waitMs: number) => {
+    asks += 1;
+    await AsyncStorage.setItem(SWIPE_KEY, request.replace("#", String(asks)));
+    await sleep(waitMs);
+  };
+  if (signedIn) {
+    await sleep(14000);
+    await ask("tap:not-now-photo-#:201:802", 6000);
+    await ask("tap:not-now-notifications-#:201:649", 6000);
+  }
+  const curtain = require("../../components/ThemeCurtain") as { switchBehindCurtain(f: () => void): void; isSwitchingTheme(): boolean };
+  const { setAppPref } = require("../../hooks/useAppPrefs") as { setAppPref(k: string, v: unknown): void };
+  const rows: Record<string, unknown>[] = [];
+  extra.switches = rows;
+  for (const name of [ScreenNames.Explore, ...(signedIn ? [ScreenNames.DM, ScreenNames.AIChat] : []), ScreenNames.Home]) { tab(name)(); await sleep(2500); }
+  const openSettings = async () => { nav.navigate(signedIn ? ScreenNames.AccountSettings : ScreenNames.Stats, signedIn ? { initialTab: "appearance" } : undefined); await sleep(3500); };
+  const pick = async (theme: string, watchMs: number) => {
+    const stamps: number[] = [];
+    let alive = true;
+    const loop = () => { if (alive) { stamps.push(now()); setTimeout(loop, 8); } };
+    loop();
+    await sleep(200);
+    const start = now();
+    let lifted = 0;
+    curtain.switchBehindCurtain(() => setAppPref("theme", theme));
+    while (now() - start < 12000) { await sleep(8); if (!curtain.isSwitchingTheme()) { lifted = now(); break; } }
+    await sleep(watchMs);
+    alive = false;
+    let during = 0, after = 0, afterTotal = 0, last = start, done = lifted;
+    for (const t of stamps) {
+      if (t < start) continue;
+      const gap = t - last;
+      if (t <= lifted + 8) during = Math.max(during, gap);
+      else { after = Math.max(after, gap); if (gap > 40) { afterTotal += gap; done = t; } }
+      last = t;
+    }
+    const row = { theme, route: nav.getCurrentRoute()?.name, lockedMs: Math.round(during), liftedMs: Math.round(lifted - start), afterWorstMs: Math.round(after), afterTotalMs: Math.round(afterTotal), quietMs: Math.round(done - start) };
+    rows.push(row);
+    console.error(`[perf-tour] themeswitch ${JSON.stringify(row)}`);
+    await save(false);
+  };
+  for (const theme of ["hazy", "system-light", "osaka", "minimal", "system"]) {
+    await openSettings();
+    await pick(theme, 5000);
+    back()();
+    await sleep(1800);
+    await shot(`home-${theme}`);
+    await sleep(1500);
+    if (theme === "hazy" || theme === "system-light") {
+      for (const name of [ScreenNames.Explore, ...(signedIn ? [ScreenNames.AIChat] : [])]) {
+        tab(name)(); await sleep(1800); await shot(`${name}-${theme}`); await sleep(1200);
+      }
+      tab(ScreenNames.Home)(); await sleep(1500);
+    }
+  }
+  // Straight back the moment the loading screen lifts: pictured at once and a little later.
+  for (const theme of ["system-light", "hazy"]) {
+    await openSettings();
+    await pick(theme, 0);
+    back()();
+    await sleep(350);
+    await shot(`quickback-1-${theme}`);
+    await sleep(900);
+    await shot(`quickback-2-${theme}`);
+    await sleep(3000);
+    await shot(`quickback-3-${theme}`);
+    await sleep(1200);
+  }
+  // Quick picks one after another: only the last look may show anywhere.
+  await openSettings();
+  for (const theme of ["osaka", "system-light", "minimal"]) await pick(theme, 500);
+  back()();
+  await sleep(2500);
+  await shot("home-after-quick-picks");
+  await sleep(1500);
+  extra.finishedAt = Date.now();
+  await save(true);
+  console.error("[perf-tour] themeswitch done");
+}
+
 void (async () => {
   try {
     const mode = await AsyncStorage.getItem(FLAG_KEY);
-    if (mode !== "1" && mode !== "pages" && mode !== "probe" && mode !== "login" && mode !== "touch" && mode !== "shorts" && mode !== "wide" && mode !== "keys" && mode !== "shells" && mode !== "bones" && mode !== "wallet" && mode !== "loginsheet" && mode !== "player" && mode !== "menu" && mode !== "speed" && mode !== "livetheme" && mode !== "reactions" && mode !== "rowreactions" && mode !== "freeze" && mode !== "feedline" && mode !== "moments" && mode !== "sharelink" && mode !== "profiletabs" && mode !== "barsback" && mode !== "blend" && mode !== "livechat" && mode !== "edges" && mode !== "photoclose" && mode !== "tabback") return;
+    if (mode !== "themeswitch" && mode !== "1" && mode !== "pages" && mode !== "probe" && mode !== "login" && mode !== "touch" && mode !== "shorts" && mode !== "wide" && mode !== "keys" && mode !== "shells" && mode !== "bones" && mode !== "wallet" && mode !== "loginsheet" && mode !== "player" && mode !== "menu" && mode !== "speed" && mode !== "livetheme" && mode !== "reactions" && mode !== "rowreactions" && mode !== "freeze" && mode !== "feedline" && mode !== "moments" && mode !== "sharelink" && mode !== "profiletabs" && mode !== "barsback" && mode !== "blend" && mode !== "livechat" && mode !== "edges" && mode !== "photoclose" && mode !== "tabback") return;
     // One walk per launch the script asked for.
     await AsyncStorage.removeItem(FLAG_KEY);
     for (let i = 0; i < 300 && !nav.isReady(); i++) await sleep(200);
-    if (mode === "login") await runLogin();
+    if (mode === "themeswitch") await runThemeSwitch();
+    else if (mode === "login") await runLogin();
     else if (mode === "pages") await runPages();
     else if (mode === "probe") await runProbe();
     else if (mode === "touch") await runTouch();

@@ -683,6 +683,18 @@ if [ "$MODE" = wide ]; then
   exit 0
 fi
 
+if [ "$MODE" = themeswitch ]; then
+  run before ts-warmup "" themeswitch
+  for round in $(seq 1 "$ROUNDS"); do
+    run before "ts-before-$round" "" themeswitch
+    run after "ts-after-$round" "" themeswitch
+  done
+  kill "$LOG_PID" 2>/dev/null
+  grep -E '\[perf-tour\]|\[FatalJS\]|\[UncaughtJS\]' "$OUT/logs/app.log" | cut -c1-600 > "$OUT/logs/tour.txt" || true
+  cat "$OUT/logs/tour.txt"
+  exit 0
+fi
+
 if [ "$MODE" = speed ]; then
   # Chats, typing, search and the busiest switches: main's code and this
   # checkout's, alternating, after one unmeasured run that fills the caches.
