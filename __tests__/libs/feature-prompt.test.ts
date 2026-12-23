@@ -60,3 +60,13 @@ it('routes private prompts to the section for their current status', () => {
   expect(['open', 'under_review', 'planned', 'in_progress', 'completed', 'shipped', 'declined'].map(promptSection))
     .toEqual(['requests', 'requests', 'requests', 'shipping', 'shipped', 'shipped', 'declined']);
 });
+
+describe('a comment just posted', () => {
+  const { postedCommentShift } = require('../../libs/feature-prompt');
+  it('moves the board only as far as it takes to show it', () => {
+    expect(postedCommentShift(300, 80, 800)).toBe(0);
+    expect(postedCommentShift(700, 80, 800)).toBe(70);
+    expect(postedCommentShift(50, 80, 800)).toBe(-80);
+    expect(postedCommentShift(400, 900, 800)).toBe(270);
+  });
+});

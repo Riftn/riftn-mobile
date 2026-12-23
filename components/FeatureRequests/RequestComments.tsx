@@ -41,6 +41,7 @@ import { useSurfaceDraft } from "../../hooks/useSurfaceDraft";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { openMessageReport } from "../common/MessageReportHost";
 import {
+  commentNumber,
   featureLikersLoader,
   useFeatureRequestThread,
   useFeatureThreadActions,
@@ -68,6 +69,8 @@ interface Props {
   highlightCommentId?: string | null;
   /** Where that comment landed on screen, so the list can scroll it into view. */
   onHighlightMeasured?: (windowY: number, height: number) => void;
+  /** Where the comment just posted landed, so the list can show it. */
+  onPostedMeasured?: (windowY: number, height: number) => void;
   /** Private request: only its poster and the team can read the thread. */
   isPrivate?: boolean;
 }
@@ -77,7 +80,7 @@ const MAX_REPLY_LENGTH = 20_000;
 /** Photos one reply can carry; past the first they post as replies under it. */
 const MAX_REPLY_PHOTOS = 6;
 
-const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddress, isAuthed, highlightCommentId, onHighlightMeasured, isPrivate = false }) => {
+const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddress, isAuthed, highlightCommentId, onHighlightMeasured, onPostedMeasured, isPrivate = false }) => {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const openSignIn = useOpenSignIn();
@@ -127,6 +130,8 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
   const mediaRef = useRef<MediaAttachment | null>(null);
   mediaRef.current = media;
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
+  /** The comment just posted, by its number in the thread. */
+  const [postedId, setPostedId] = useState<number | null>(null);
   const [gifOpen, setGifOpen] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [likersFor, setLikersFor] = useState<number | null>(null);
@@ -305,6 +310,7 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
         // the same thread when it was itself a reply), in the order picked.
         const extraParent = parent ?? saved ?? null;
         setExtraPhotos([]);
+        if (saved?.id) setPostedId(commentNumber(saved.id));
         void (async () => {
           for (const photo of extras) {
             await submit.mutateAsync({ content: "", parent: extraParent, media: photo }).catch(() => {});
@@ -328,7 +334,8 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
   // ── Render ────────────────────────────────────────────────────────────────
 
   const renderRow = (comment: Comment, opts: { isReply?: boolean; lineAbove?: boolean; lineBelow?: boolean; toggleRoot?: number; hidden?: number }) => (
-    <FocusAnchor key={comment.id} style={styles.rowWrap} active={highlightNumber === comment.id} onMeasured={onHighlightMeasured}>
+    <FocusAnchor key={comment.id} style={styles.rowWrap} active={highlightNumber === comment.id || postedId === comment.id}
+      onMeasured={postedId === comment.id ? onPostedMeasured : onHighlightMeasured}>
       {opts.lineAbove && <View style={styles.lineAbove} pointerEvents="none" />}
       {opts.lineBelow && <View style={styles.lineBelow} pointerEvents="none" />}
       <CommentItem

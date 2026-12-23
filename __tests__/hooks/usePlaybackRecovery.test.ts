@@ -372,13 +372,58 @@ describe('native playback recovery', () => {
     // Still stuck ten seconds on: reloaded, not left frozen.
     await act(async () => { jest.advanceTimersByTime(10_000); });
     expect(player.replaceAsync).toHaveBeenCalledWith('live');
-    // A pause with seconds banked is someone pausing.
+    // The viewer's own pause stands.
     player.playing = true;
     act(() => events.get('playingChange')?.({ isPlaying: true }));
     act(() => events.get('timeUpdate')?.({ currentTime: 41 }));
     Object.assign(player, { currentTime: 41, bufferedPosition: 44 });
-    player.playing = false;
-    act(() => events.get('playingChange')?.({ isPlaying: false }));
+    const asked = player.play.mock.calls.length;
+    act(() => { result.current.recovery.stop(); player.playing = false; events.get('playingChange')?.({ isPlaying: false }); });
+    act(() => { jest.advanceTimersByTime(1000); });
     expect(result.current.recovery.wanted).toBe(false);
+    expect(player.play).toHaveBeenCalledTimes(asked);
+  });
+
+  it('carries a live on when its sound output goes away, and gives in if something keeps pausing it', async () => {
+    const { player, events } = setup();
+    Object.assign(player, { duration: 0, currentTime: 40, bufferedPosition: 44 });
+    const { result } = renderHook(() => usePlaybackRecovery(player as unknown as VideoPlayer, 'live', { component: 'Test', allowed: () => true, live: true }));
+    await act(async () => result.current.recovery.start());
+    const cut = () => {
+      act(() => { player.playing = true; events.get('playingChange')?.({ isPlaying: true }); });
+      act(() => { player.playing = false; events.get('playingChange')?.({ isPlaying: false }); });
+    };
+    for (let n = 1; n <= 3; n++) {
+      const plays = player.play.mock.calls.length;
+      cut();
+      act(() => { jest.advanceTimersByTime(300); });
+      expect(player.play).toHaveBeenCalledTimes(plays + 1);
+      expect(result.current.recovery.wanted).toBe(true);
+    }
+    cut();
+    expect(result.current.recovery.wanted).toBe(false);
+  });
+
+  it('starts a live again on return when the phone paused it off screen', async () => {
+    const { AppState } = require('react-native');
+    const was = AppState.currentState;
+    const heard: ((state: string) => void)[] = [];
+    const spy = jest.spyOn(AppState, 'addEventListener').mockImplementation(((_: string, fn: (state: string) => void) => {
+      heard.push(fn);
+      return { remove: jest.fn() };
+    }) as never);
+    const { player, events } = setup();
+    Object.assign(player, { duration: 0, currentTime: 40, bufferedPosition: 44 });
+    const { result } = renderHook(() => usePlaybackRecovery(player as unknown as VideoPlayer, 'live', { component: 'Test', allowed: () => true, live: true }));
+    await act(async () => result.current.recovery.start());
+    act(() => { player.playing = true; events.get('playingChange')?.({ isPlaying: true }); });
+    AppState.currentState = 'background';
+    act(() => { player.playing = false; events.get('playingChange')?.({ isPlaying: false }); });
+    expect(result.current.recovery.wanted).toBe(false);
+    AppState.currentState = 'active';
+    await act(async () => heard.forEach((fn) => fn('active')));
+    expect(result.current.recovery.wanted).toBe(true);
+    AppState.currentState = was;
+    spy.mockRestore();
   });
 });
