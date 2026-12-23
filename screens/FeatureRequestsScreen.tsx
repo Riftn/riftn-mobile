@@ -47,6 +47,7 @@ import {
   Platform,
   useWindowDimensions,
   Dimensions,
+  Keyboard,
   type LayoutChangeEvent,
 } from "react-native";
 import { ClientSource } from "./ClientSource";
@@ -81,7 +82,7 @@ import { useComposeTranslate, languageLabel } from "../hooks/useComposeTranslate
 import LanguageSelectModal from "../components/Settings/LanguageSelectModal";
 import type { DraftSetter } from "../hooks/useDraftState";
 import { localFileSize } from "../libs/storage-upload";
-import { requestCommentScroll, featureInputScrollOffset, promptSection, featurePromptFields, FEATURE_PROMPT_MAX_LENGTH as DESC_MAX } from "../libs/feature-prompt";
+import { requestCommentScroll, featureInputScrollOffset, postedCommentShift, promptSection, featurePromptFields, FEATURE_PROMPT_MAX_LENGTH as DESC_MAX } from "../libs/feature-prompt";
 import { optionalSkia } from "../libs/skia";
 import type { StudioEdits } from "../components/Upload/studioPaint";
 import { theme } from "../theme";
@@ -352,9 +353,11 @@ const FeatureCard: React.FC<{
   /** The comment a notification pointed at — ringed in the thread. */
   highlightCommentId?: string | null;
   onHighlightMeasured?: (windowY: number, height: number) => void;
+  /** Where the comment just posted landed, so the list can show it. */
+  onPostedMeasured?: (windowY: number, height: number) => void;
   /** On Options anyone may answer, so every card gets the button. */
   offerPick?: boolean;
-}> = ({ feature, authorDisplayName, myVote, onVote, isAuthed, defaultCommentsOpen = false, highlightCommentId, onHighlightMeasured, offerPick = false }) => {
+}> = ({ feature, authorDisplayName, myVote, onVote, isAuthed, defaultCommentsOpen = false, highlightCommentId, onHighlightMeasured, onPostedMeasured, offerPick = false }) => {
   const { t } = useTranslation();
   const { isSaved, toggle: toggleSaved } = useSavedFeatureRequests();
   const saved = isSaved(feature.id);
@@ -881,6 +884,7 @@ const FeatureCard: React.FC<{
           isPrivate={!!feature.is_private}
           highlightCommentId={highlightCommentId}
           onHighlightMeasured={onHighlightMeasured}
+          onPostedMeasured={onPostedMeasured}
         />
       )}
     </View>
@@ -1232,6 +1236,12 @@ function FeatureRequestsBoard() {
     const target = scrollOffsetRef.current + windowY - Dimensions.get("window").height * 0.35 + height / 2;
     if (target > 0) listRef.current?.scrollToOffset({ offset: target, animated: true });
   }, []);
+  // A comment just posted: move only as far as it takes to show it.
+  const showPostedComment = React.useCallback((windowY: number, height: number) => {
+    const bottom = Dimensions.get("window").height - (Keyboard.metrics()?.height ?? 0);
+    const by = postedCommentShift(windowY, height, bottom);
+    if (by) listRef.current?.scrollToOffset({ offset: Math.max(0, scrollOffsetRef.current + by), animated: true });
+  }, []);
   const [iconFailed, setIconFailed] = useState(false);
 
   // 300ms to match web's useDebouncedValue(searchInput, 300) on FeaturesPage.
@@ -1411,10 +1421,11 @@ function FeatureRequestsBoard() {
         myVote={votes?.[item.id]}
         onVote={(v) => handleVote(item, v)}
         isAuthed={isAuthed}
+        onPostedMeasured={showPostedComment}
         offerPick={tab === "options"}
       />
     ),
-    [votes, handleVote, isAuthed, authorDisplayNames, tab],
+    [votes, handleVote, isAuthed, authorDisplayNames, tab, showPostedComment],
   );
 
   const keyExtractor = useCallback((f: FeatureRequest) => f.id, []);
@@ -1705,9 +1716,11 @@ function FeatureRequestsBoard() {
               style={styles.mineFilter}
             >
               <AccentButtonGradient neutral style={[styles.searchFilter, mineOnly && (scroller ? chipOn : styles.searchFilterActive)]}>
+                <Icon name="User" size={16} color={mineOnly ? savedInk : "#FFFFFF"} fill={mineOnly ? savedInk : undefined} />
                 <Text numberOfLines={1} style={[styles.searchFilterText, scroller && mineOnly && chipTextOn]}>
                   {t("features.myRequests", "My prompts")}
                 </Text>
+                {mineOnly && <View pointerEvents="none" style={[styles.searchFilterLine, { backgroundColor: savedInk }]} />}
               </AccentButtonGradient>
             </Pressable>
           )}
@@ -1722,6 +1735,7 @@ function FeatureRequestsBoard() {
               <Text numberOfLines={1} style={[styles.searchFilterText, scroller && savedOnly && chipTextOn]}>
                 {t("buildSaved.chip")}
               </Text>
+              {savedOnly && <View pointerEvents="none" style={[styles.searchFilterLine, { backgroundColor: savedInk }]} />}
             </AccentButtonGradient>
           </Pressable>
         </View>
@@ -1910,13 +1924,13 @@ function FeatureRequestsBoard() {
                 {privateRequests.map((row) => (
                   <FeatureCard key={row.id} feature={row}
                     authorDisplayName={authorDisplayNames?.[row.author_wallet_address.toLowerCase()]} myVote={votes?.[row.id]}
-                    onVote={v => handleVote(row, v)} isAuthed={isAuthed} />
+                    onVote={v => handleVote(row, v)} isAuthed={isAuthed} onPostedMeasured={showPostedComment} />
                 ))}
               </View>
             )}
             {showLinked && focusedRequest && <FeatureCard feature={focusedRequest}
               authorDisplayName={authorDisplayNames?.[focusedRequest.author_wallet_address.toLowerCase()]} myVote={votes?.[focusedRequest.id]}
-              onVote={v => handleVote(focusedRequest, v)} isAuthed={isAuthed} defaultCommentsOpen={!!focusedCommentId} highlightCommentId={focusedCommentId} onHighlightMeasured={commentScroll.onHighlightMeasured} />}
+              onVote={v => handleVote(focusedRequest, v)} isAuthed={isAuthed} defaultCommentsOpen={!!focusedCommentId} highlightCommentId={focusedCommentId} onHighlightMeasured={commentScroll.onHighlightMeasured} onPostedMeasured={showPostedComment} />}
           </>}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
@@ -2066,6 +2080,7 @@ const styles = StyleSheet.create({
     alignItems: "center", justifyContent: "center",
   },
   searchFilterActive: { backgroundColor: "rgba(255,255,255,0.20)", borderColor: GLASS_BORDER },
+  searchFilterLine: { position: "absolute", left: 10, right: 10, bottom: 4, height: 2, borderRadius: 1 },
   searchFilterText: { color: "#FFFFFF", fontSize: 14, fontWeight: "500", flexShrink: 1 },
   searchWrap: {
     flex: 1,

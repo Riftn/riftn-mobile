@@ -4552,6 +4552,7 @@
     "welcome": "Başlamak için aşağıdaki metin kutusunu veya bu işlem düğmelerini kullanın.",
     "welcomeAlt": "Merhaba! Bana her şeyi sorabilirsiniz, Riftn ile ilgili olsun ya da olmasın, yardımcı olabilirim.",
     "thinking": "Düşünüyor...",
+    "errorPaymentReturned": "Bu hizmet şu anda çalışmıyor ve hata bizden kaynaklanıyor. {{amount}} jetonun harcanmadı. Bir sonraki üretiminde kullanılacak, yani iki kez ödemezsin.",
     "errorGeneric": "Üzgünüm, bir hata oluştu. Lütfen tekrar deneyin.",
     "errorRateLimit": "⏳ Hız sınırına ulaşıldı. Bir süre bekleyip tekrar deneyin.",
     "errorCreditsExhausted": "💳 AI kredileri tükendi. Daha sonra tekrar deneyin.",

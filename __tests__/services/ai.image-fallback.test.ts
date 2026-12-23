@@ -35,3 +35,12 @@ it('preserves real customer payment failures', async () => {
   try { await generateImage({ prompt: 'A church', model: 'gemini-2.5-flash' }); } catch (error) { failure = error; }
   expect(isPaymentRequired(failure)).toBe(true);
 });
+
+it('says the payment was put back when the provider refuses a paid job', async () => {
+  jest.spyOn(global, 'fetch').mockResolvedValue({ ok: false, status: 500,
+    json: async () => ({ error: 'User is locked. Reason: Exhausted balance', code: 'START_FAILED', paymentRestored: true, restoredDhb: 252 }) } as Response);
+  let failure: unknown;
+  try { await generateImage({ prompt: 'A church', model: 'gemini-2.5-flash' }); } catch (error) { failure = error; }
+  expect((failure as Error).message).toMatch(/252/);
+  expect((failure as Error).message).not.toMatch(/locked|Exhausted/);
+});

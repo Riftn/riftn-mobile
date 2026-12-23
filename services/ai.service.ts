@@ -522,10 +522,7 @@ async function edgeFetch<T>(
     const err = data as AIErrorResponse;
     log.error(`${functionName} failed (${res.status}) after ${tTotal}ms:`, err.error);
     if (isImageProviderUnavailable(err.error, err.code)) {
-      throw new AIServiceError(
-        _translateCopy('assistant.errorGeneric', { defaultValue: 'Sorry, I encountered an error. Please try again.' }),
-        503, 'IMAGE_PROVIDER_UNAVAILABLE',
-      );
+      throw providerUnavailable(data);
     }
     throw new AIServiceError(
       err.error || _translateCopy("copy.a2bdedd473a3", { defaultValue: "AI request failed ({{value1}})", value1: res.status }),
@@ -541,12 +538,23 @@ async function edgeFetch<T>(
   }
 
   if (isImageProviderUnavailable(data?.error, data?.code)) {
-    throw new AIServiceError(
-      _translateCopy('assistant.errorGeneric', { defaultValue: 'Sorry, I encountered an error. Please try again.' }),
-      503, 'IMAGE_PROVIDER_UNAVAILABLE',
-    );
+    throw providerUnavailable(data);
   }
   return data as T;
+}
+
+/** The provider is down. When the server put the payment back, say so. */
+function providerUnavailable(body: { paymentRestored?: boolean; restoredDhb?: number } | null | undefined): AIServiceError {
+  const restored = body?.paymentRestored ? Number(body.restoredDhb) || 0 : 0;
+  return new AIServiceError(
+    restored > 0
+      ? _translateCopy('assistant.errorPaymentReturned', {
+        defaultValue: 'This isn’t working right now, and the fault is on our side. Your {{amount}} Tokens were not spent. They go toward your next creation, so you won’t pay twice.',
+        amount: restored.toLocaleString(),
+      })
+      : _translateCopy('assistant.errorGeneric', { defaultValue: 'Sorry, I encountered an error. Please try again.' }),
+    503, 'IMAGE_PROVIDER_UNAVAILABLE',
+  );
 }
 
 function inferErrorCode(status: number): string | undefined {

@@ -3884,6 +3884,7 @@
     "welcome": "Gebruik het tekstveld of deze actieknoppen om te beginnen.",
     "welcomeAlt": "Hoi! Vraag me wat je wilt, of het nu over Riftn gaat of niet, ik kan helpen.",
     "thinking": "Aan het denken...",
+    "errorPaymentReturned": "Dit werkt nu even niet, en dat ligt aan ons. Je {{amount}} tokens zijn niet uitgegeven. Ze tellen mee voor je volgende creatie, dus je betaalt niet twee keer.",
     "errorGeneric": "Sorry, er is een fout opgetreden. Probeer het opnieuw.",
     "errorRateLimit": "⏳ Snelheidslimiet bereikt. Wacht even en probeer het opnieuw.",
     "errorCreditsExhausted": "💳 AI-tegoed op. Probeer het later opnieuw.",
