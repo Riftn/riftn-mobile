@@ -480,7 +480,7 @@ function StandardHomeScreen() {
     showHeader,
     driveWorklet: driveHeader,
     rebaseWorklet: rebaseHeader,
-  } = useCollapsibleHeader({ initialHeight: recalledSize(layoutMemo, "headerHeight", 0) });
+  } = useCollapsibleHeader({ initialHeight: recalledSize(layoutMemo, "headerHeight", 0), held: !!feedPost });
   // Every theme pulls the feed down itself (not the native spinner), so the
   // pill can glow with the pull as the immersive capsule does.
   // Any phone, any theme: useCinematicPhone is Immersive-only.
@@ -706,6 +706,9 @@ function StandardHomeScreen() {
     });
     return () => setFeedPostHost(null);
   }, [isFocused, pageWidth, showHeader, isProfileVisible]);
+  // Again once the post is up: a glide in the last frames before that could
+  // still have sent the header away.
+  useEffect(() => { if (feedPost) showHeader(); }, [feedPost, showHeader]);
   // The edge swipe is the same Back as the pill's arrow and the system back.
   useSwipeBackAction(closeFeedPost, !!feedPost && !feedProfileVisible);
   useBackPress(closeFeedPost, !!feedPost && !feedProfileVisible);

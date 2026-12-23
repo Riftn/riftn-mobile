@@ -293,6 +293,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean }) {
                 <Text style={[styles.segText, period === p && (flat ? { color: flat.centreIcon } : styles.segTextOn)]}>
                   {p === "month" ? t("features.topBuilders.month", "This month") : t("features.topBuilders.allTime", "All time")}
                 </Text>
+                {period === p && <View pointerEvents="none" style={[styles.segLine, { backgroundColor: flat ? flat.centreIcon : "#0B0B0C" }]} />}
               </View>
             </Pressable>
           ))}
@@ -380,6 +381,7 @@ const styles = StyleSheet.create({
   titleText: { color: "#FAFAFA", fontSize: 15, fontWeight: "600" },
   seg: { flexDirection: "row", padding: 2, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.07)" },
   segBtn: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
+  segLine: { position: "absolute", left: 10, right: 10, bottom: 1, height: 2, borderRadius: 1 },
   segOn: { backgroundColor: "#FFFFFF" },
   segText: { color: "#A1A1AA", fontSize: 12 },
   segTextOn: { color: "#0B0B0C" },

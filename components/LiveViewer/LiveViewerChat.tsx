@@ -154,6 +154,9 @@ interface ChatBubbleProps {
   me?: string;
 }
 
+/** Every line keeps its face in this column, so all the words start on one edge. */
+const FACE_COLUMN = { width: 28, marginRight: 6, alignItems: "center" } as const;
+
 const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, onShowReactors, me }) => {
   const { t } = useI18n();
   const displayName = useActivityName(a);
@@ -204,7 +207,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
           disabled={!onHold}
           className="mb-1.5 py-0.5 self-start max-w-[92%] flex-row items-start"
         >
-          <TouchableOpacity onPress={handlePress} onLongPress={onHold ? handleHold : undefined} delayLongPress={300} activeOpacity={0.7} className="mr-1.5 mt-0.5">
+          <TouchableOpacity onPress={handlePress} onLongPress={onHold ? handleHold : undefined} delayLongPress={300} activeOpacity={0.7} className="mt-0.5" style={FACE_COLUMN}>
             <Avatar uri={avatarUrl} size={28} radius={14} name={displayName} />
           </TouchableOpacity>
           <View className="flex-1 flex-shrink">
@@ -268,8 +271,8 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
     case StreamActivityType.JOINED:
       return (
         <View className="mb-1 self-start flex-row items-center">
-          <TouchableOpacity onPress={handlePress} activeOpacity={0.7} className="mr-1">
-            <Avatar uri={avatarUrl} size={14} name={displayName} />
+          <TouchableOpacity onPress={handlePress} activeOpacity={0.7} style={FACE_COLUMN}>
+            <Avatar uri={avatarUrl} size={16} name={displayName} />
           </TouchableOpacity>
           <Text className="text-white/40 text-[11px]">
             👋{" "}
@@ -284,8 +287,8 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
     case StreamActivityType.LEFT:
       return (
         <View className="mb-1 self-start flex-row items-center">
-          <TouchableOpacity onPress={handlePress} activeOpacity={0.7} className="mr-1">
-            <Avatar uri={avatarUrl} size={14} name={displayName} />
+          <TouchableOpacity onPress={handlePress} activeOpacity={0.7} style={FACE_COLUMN}>
+            <Avatar uri={avatarUrl} size={16} name={displayName} />
           </TouchableOpacity>
           <Text className="text-white/40 text-[11px]">
             <Text onPress={handlePress} className="font-medium">
@@ -298,16 +301,21 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
 
     case StreamActivityType.REACTION:
         return (
-          <Text className="text-white/90 text-[12px] mb-1.5" onPress={handlePress}>
-            <Text className="font-semibold">{displayName}</Text>{" "}
-            {t("liveViewer.sentAmount", { amount: `${a.meta?.taps}x ${a.meta?.emoji}` })}
-          </Text>
+          <View className="mb-1.5 self-start max-w-[92%] flex-row items-center">
+            <TouchableOpacity onPress={handlePress} activeOpacity={0.7} style={FACE_COLUMN}>
+              <Avatar uri={avatarUrl} size={16} name={displayName} />
+            </TouchableOpacity>
+            <Text className="text-white/90 text-[12px] flex-shrink" onPress={handlePress}>
+              <Text className="font-semibold">{displayName}</Text>{" "}
+              {t("liveViewer.sentAmount", { amount: `${a.meta?.taps}x ${a.meta?.emoji}` })}
+            </Text>
+          </View>
         );
       case StreamActivityType.TIP: {
       const amt = a.meta?.amount || 0;
       return (
         <View className="mb-1.5 py-0.5 self-start max-w-[85%] flex-row items-start">
-          <TouchableOpacity onPress={handlePress} activeOpacity={0.7} className="mr-1.5 mt-0.5">
+          <TouchableOpacity onPress={handlePress} activeOpacity={0.7} className="mt-0.5" style={FACE_COLUMN}>
             <Avatar uri={avatarUrl} size={20} name={displayName} />
           </TouchableOpacity>
           <View className="flex-1 flex-shrink">
@@ -330,7 +338,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
 
     case StreamActivityType.START:
       return (
-        <View className="mb-1 self-start">
+        <View className="mb-1 self-start" style={{ paddingLeft: FACE_COLUMN.width + FACE_COLUMN.marginRight }}>
           <Text className="text-white/70 text-[11px] font-semibold">
             {t("liveViewer.liveStarted")}
           </Text>
@@ -339,7 +347,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
 
     case StreamActivityType.END:
       return (
-        <View className="mb-1 self-start">
+        <View className="mb-1 self-start" style={{ paddingLeft: FACE_COLUMN.width + FACE_COLUMN.marginRight }}>
           <Text className="text-white/50 text-[11px]">
             {t("liveViewer.streamHasEnded")}
           </Text>
@@ -350,8 +358,10 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
       if (a.meta?.kind === "follow") {
         return (
           <TouchableOpacity onPress={handlePress} className="flex-row items-center self-start mb-1.5 py-0.5">
-            <Avatar uri={avatarUrl} size={20} name={displayName} />
-            <Text className="text-white text-[13px] ml-1.5 flex-shrink">
+            <View style={FACE_COLUMN}>
+              <Avatar uri={avatarUrl} size={20} name={displayName} />
+            </View>
+            <Text className="text-white text-[13px] flex-shrink">
               {t("liveOverlay.newFollower", { name: displayName })}
             </Text>
           </TouchableOpacity>
@@ -361,7 +371,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
       if (a.meta?.kind === "pointsGift") {
         return (
           <View className="mb-1.5 py-0.5 self-start max-w-[85%] flex-row items-center" testID="live-chat-points-gift">
-            <TouchableOpacity onPress={handlePress} activeOpacity={0.7} className="mr-1.5">
+            <TouchableOpacity onPress={handlePress} activeOpacity={0.7} style={FACE_COLUMN}>
               <Avatar uri={avatarUrl} size={20} name={displayName} />
             </TouchableOpacity>
             <PointsIcon size={12} color="rgba(255,255,255,0.8)" />
@@ -378,7 +388,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
       if (a.meta?.kind !== "reward") return null;
       return (
         <View className="mb-1.5 py-0.5 self-start max-w-[85%] flex-row items-start" testID="live-chat-reward">
-          <TouchableOpacity onPress={handlePress} activeOpacity={0.7} className="mr-1.5 mt-0.5">
+          <TouchableOpacity onPress={handlePress} activeOpacity={0.7} className="mt-0.5" style={FACE_COLUMN}>
             <Avatar uri={avatarUrl} size={20} name={displayName} />
           </TouchableOpacity>
           <View className="flex-1 flex-shrink">
