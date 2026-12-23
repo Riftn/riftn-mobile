@@ -86,7 +86,7 @@ import type { PostReaction } from "../libs/reactions";
 import PostDetailContinuation from "../components/Advertising/PostDetailContinuation";
 import { createDrawGate } from "../libs/drawGate";
 import { DarkRoomProvider, useAppTheme } from "../context/ThemeContext";
-import { MINIMAL_TAB_LINE } from "../theme/minimal";
+import { MINIMAL_TAB_LINE, minimalPage } from "../theme/minimal";
 import { peekPostDetailSeed, postWarmKey, takeWarmRequest } from "../libs/navPrefetch";
 import { useTransitionSettled } from "../hooks/useTransitionSettled";
 import CommentsStageHeader from "../components/Comments/CommentsStageHeader";
@@ -341,7 +341,7 @@ export function FeedDetailEmbedded({ tokenId, onClose, bottomInset }: { tokenId:
 function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embeddedBottomInset = 0 }: EmbeddedProps = {}) {
   const embedded = embeddedTokenId != null;
   const { t } = useTranslation();
-  const { isMinimal, skin, theme: themeName } = useAppTheme();
+  const { isMinimal, isLight, skin, theme: themeName } = useAppTheme();
   // Immersive draws its feed bar as one capsule; the logo bar is not there to keep.
   const island = themeName === "immersive" && !skin;
   const { width: windowWidth } = useWindowDimensions();
@@ -2168,7 +2168,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
           className="bg-theme-neutrals-900"
           style={[
             { position: "absolute", top: 0, left: 0, right: 0 },
-            isMinimal ? { backgroundColor: "#000" } : skin ? { backgroundColor: skin.page } : null,
+            isMinimal ? { backgroundColor: minimalPage(isLight) } : skin ? { backgroundColor: skin.page } : null,
           ]}
         >
           {renderCommentTabs()}

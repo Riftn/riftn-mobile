@@ -511,7 +511,7 @@ const ThemedRootView: React.FC<{ children: React.ReactNode }> = ({ children }) =
   // a different component: every switch between System Light and a dark
   // surface (opening a live stream) then rebuilt the whole app under it, and
   // the stream never stayed open.
-  const fill = isMinimal ? "#000" : isLight ? LIGHT_PAGE_FILL : skin ? skin.page : "#010305";
+  const fill = isLight ? LIGHT_PAGE_FILL : isMinimal ? "#000" : skin ? skin.page : "#010305";
   // Kept between renders: a new array reads as new variables to the styling
   // library, and every styled view in the app draws again.
   const style = useMemo(() => [FILL, { backgroundColor: fill }, vars], [fill, vars]);

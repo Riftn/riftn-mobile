@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View,
 } from "react-native";
+import * as Clipboard from "expo-clipboard";
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
@@ -11,10 +12,10 @@ import WhenOpened from "../ui/WhenOpened";
 import { KitButton } from "../page/PageKit";
 import { SHEET_GLASS_BORDER, SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { storageImageSource } from "../../libs/cdnImage";
-import { listingKey, SHOP_INFO } from "../../libs/shop-providers";
+import { groupOf, listingKey, SHOP_GROUPS, SHOP_INFO, shopText } from "../../libs/shop-providers";
 import { stableListingId } from "../../libs/store-listing-id";
 import { toastError, toastSuccess } from "../../libs/toast";
-import { useListPrintShopProduct, usePrintShops, usePrintShopActions, usePrintShopProducts } from "../../hooks/usePrintShop";
+import { useListPrintShopProduct, usePrintShops, usePrintShopActions, usePrintShopProducts, useSiteKey } from "../../hooks/usePrintShop";
 import type { PrintShop, PrintShopRow, ShopProvider } from "../../services/print-shop.service";
 
 /** The seller's listings, to tell what is already in the store and at what price. */
@@ -64,13 +65,14 @@ export default function PrintShopEntry({ storeId, listings }: { storeId: string;
                       </Pressable>
                     ) : null}
                     <Text style={styles.title} numberOfLines={1}>
-                      {!shop ? t("printShop.title") : shop.connected ? t("printShop.manage", { shop: name }) : t("printShop.connect", { shop: name })}
+                      {!shop ? t("printShop.title") : t(shopText(shop.provider, shop.connected ? "manage" : "connect"), { shop: name })}
                     </Text>
                     <Pressable onPress={close} hitSlop={12} accessibilityRole="button" accessibilityLabel={t("common.close")}>
                       <Icon name="X" size={20} color="#A1A1AA" />
                     </Pressable>
                   </View>
-                  <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 18 }}>
+                  {/* A new screen starts at its top. */}
+                  <ScrollView key={`${shop?.provider}-${shop?.connected}`} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 18 }}>
                     {!shop ? (
                       <Shops shops={shops} onPick={setPicked} />
                     ) : (
@@ -103,14 +105,14 @@ function Shops({ shops, onPick }: { shops: PrintShop[]; onPick: (provider: ShopP
   return (
     <>
       <Text style={styles.body}>{t("printShop.pick")}</Text>
-      {[false, true].map((ownStock) => (
-        <View key={String(ownStock)}>
-          <Text style={styles.label}>{ownStock ? t("printShop.ownStock") : t("printShop.printed")}</Text>
-          {shops.filter((s) => SHOP_INFO[s.provider].ownStock === ownStock).map((s, i) => (
+      {SHOP_GROUPS.filter((group) => shops.some((s) => groupOf(s.provider) === group)).map((group) => (
+        <View key={group}>
+          <Text style={styles.label}>{t(`printShop.${group}`)}</Text>
+          {shops.filter((s) => groupOf(s.provider) === group).map((s, i) => (
             <Pressable key={s.provider} onPress={() => onPick(s.provider)} accessibilityRole="button">
               <View style={[styles.shop, i > 0 && styles.divided]}>
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={styles.strong}>{SHOP_INFO[s.provider].name}</Text>
+                  <Text style={styles.strong}>{SHOP_INFO[s.provider].built ? t("printShop.siteOwn") : SHOP_INFO[s.provider].name}</Text>
                   {s.connected && s.storeName ? <Text style={styles.small} numberOfLines={1}>{s.storeName}</Text> : null}
                 </View>
                 {s.connected ? <Text style={styles.small}>{s.enabled === false ? t("printShop.off") : t("printShop.on")}</Text> : null}
@@ -129,11 +131,12 @@ const moneyKey = (provider: ShopProvider) => (SHOP_INFO[provider].ownStock ? "pr
 function Connect({ provider }: { provider: ShopProvider }) {
   const { t } = useTranslation();
   const { connect } = usePrintShopActions(provider);
-  const { name: shop, steps, fields, ownStock } = SHOP_INFO[provider];
+  const { name: shop, steps, fields, ownStock, built } = SHOP_INFO[provider];
+  const site = useSiteKey(!!built);
   const [typed, setTyped] = useState<Record<string, string>>({});
   return (
     <>
-      <Text style={styles.body}>{t(ownStock ? "printShop.bodyOwn" : "printShop.body", { shop })}</Text>
+      <Text style={styles.body}>{ownStock ? t(shopText(provider, "bodyOwn"), { shop }) : t("printShop.body", { shop })}</Text>
       <View style={{ gap: 14 }}>
         {steps.map((step, i) => (
           <View key={step.text} style={{ flexDirection: "row", gap: 12 }}>
@@ -141,6 +144,7 @@ function Connect({ provider }: { provider: ShopProvider }) {
             <View style={{ flex: 1, gap: 6 }}>
               <Text style={styles.text}>{t(`printShop.${step.text}`, { shop })}</Text>
               {step.href ? <LinkText label={t("printShop.openPrintful", { shop })} url={step.href} /> : null}
+              {step.copy ? <CopyButton what={step.copy} text={site.data?.[step.copy]} /> : null}
             </View>
           </View>
         ))}
@@ -155,15 +159,57 @@ function Connect({ provider }: { provider: ShopProvider }) {
         </View>
       ))}
       <Text style={styles.body}>{t(moneyKey(provider), { shop })}</Text>
+      {built ? <Text style={styles.body}>{t("printShop.siteLogins")}</Text> : null}
+      {site.isError ? (
+        <>
+          <Text style={styles.body}>{site.error.message}</Text>
+          <KitButton variant="quiet" label={t("common.retry")} disabled={site.isFetching} onPress={() => void site.refetch()} />
+        </>
+      ) : null}
       {connect.isPending ? (
         <Busy />
       ) : (
         <KitButton
-          label={t("printShop.connect", { shop })} disabled={!fields.every((f) => typed[f.name]?.trim())}
+          label={t(shopText(provider, "submit"), { shop })} disabled={!fields.every((f) => typed[f.name]?.trim())}
           onPress={() => connect.mutate(typed, { onSuccess: () => setTyped({}), onError: (e) => toastError(e) })}
         />
       )}
     </>
+  );
+}
+
+function CopyButton({ what, text }: { what: "guide" | "key"; text?: string }) {
+  const { t } = useTranslation();
+  const copy = async () => {
+    try {
+      await Clipboard.setStringAsync(text!);
+      toastSuccess(what === "key" ? t("printShop.siteKeyCopied") : t("printShop.siteGuideCopied"));
+    } catch (e) {
+      toastError(e as Error);
+    }
+  };
+  return (
+    <KitButton
+      fit variant="quiet" disabled={!text} onPress={() => void copy()} style={{ alignSelf: "flex-start" }}
+      label={what === "key" ? t("printShop.siteCopyKey") : t("printShop.siteCopyGuide")}
+    />
+  );
+}
+
+/** What the site had to prove before it was connected. */
+function SiteChecks() {
+  const { t } = useTranslation();
+  const { data, hasNextPage } = usePrintShopProducts("website");
+  const found = data?.pages.reduce((n, page) => n + page.products.length, 0);
+  return (
+    <View style={{ gap: 8 }}>
+      {[t("printShop.siteYours"), t("printShop.siteFound", { n: found === undefined ? "…" : `${found}${hasNextPage ? "+" : ""}` }), t("printShop.siteTested")].map((line) => (
+        <View key={line} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <Icon name="Check" size={16} color="#FFFFFF" />
+          <Text style={styles.text}>{line}</Text>
+        </View>
+      ))}
+    </View>
   );
 }
 
@@ -172,7 +218,7 @@ const Busy = () => <View style={styles.busy}><ActivityIndicator color="#A1A1AA" 
 function Settings({ shop }: { shop: PrintShop }) {
   const { t } = useTranslation();
   const { update } = usePrintShopActions(shop.provider);
-  const { name, ownStock } = SHOP_INFO[shop.provider];
+  const { name, ownStock, built } = SHOP_INFO[shop.provider];
   const dailyLabel = ownStock ? t("printShop.dailyOwn") : t("printShop.dailyLimit", { shop: name });
   const [daily, setDaily] = useState(String(shop.dailyLimitUsd ?? ""));
   const [weekly, setWeekly] = useState(String(shop.perPersonWeekly ?? ""));
@@ -182,7 +228,7 @@ function Settings({ shop }: { shop: PrintShop }) {
     <>
       <View>
         <Text style={styles.strong} numberOfLines={1}>{t("printShop.connected", { name: shop.storeName })}</Text>
-        <Text style={styles.small}>{t("printShop.tokenEnding", { hint: shop.keyHint })}</Text>
+        <Text style={styles.small}>{t(shopText(shop.provider, "tokenEnding"), { hint: shop.keyHint })}</Text>
       </View>
       <View style={styles.between}>
         <Text style={styles.text}>{t("printShop.takingOrders")}</Text>
@@ -192,6 +238,7 @@ function Settings({ shop }: { shop: PrintShop }) {
           trackColor={{ false: "#3F3F46", true: "#FFFFFF" }} thumbColor={shop.enabled ? "#000000" : "#A1A1AA"}
         />
       </View>
+      {built ? <SiteChecks /> : null}
       <Text style={styles.body}>{t(moneyKey(shop.provider), { shop: name })}</Text>
       <View style={{ flexDirection: "row", gap: 12, alignItems: "flex-end" }}>
         <View style={{ flex: 1 }}>
@@ -226,7 +273,7 @@ function Products({ storeId, provider, listings }: { storeId: string; provider: 
   const rows = useMemo(() => data?.pages.flatMap((page) => page.products) ?? [], [data]);
   return (
     <View style={{ gap: 12 }}>
-      <Text style={styles.strong}>{t("printShop.products", { shop })}</Text>
+      <Text style={styles.strong}>{t(shopText(provider, "products"), { shop })}</Text>
       {isPending ? (
         [0, 1, 2].map((i) => <View key={i} style={styles.bone} />)
       ) : isError ? (
@@ -236,7 +283,7 @@ function Products({ storeId, provider, listings }: { storeId: string; provider: 
         </>
       ) : rows.length === 0 ? (
         <>
-          <Text style={styles.body}>{t("printShop.empty", { shop })}</Text>
+          <Text style={styles.body}>{t(shopText(provider, "empty"), { shop })}</Text>
           {href ? <LinkText label={t("printShop.openPrintful", { shop })} url={href} /> : null}
         </>
       ) : (
@@ -266,7 +313,7 @@ function ProductRow({ row, storeId, provider, listings }: { row: PrintShopRow; s
     onSuccess: ({ ask }) => {
       if (ask !== undefined) return setPrice(String(mine?.price ?? ask ?? ""));
       setPrice(null);
-      toastSuccess(listed ? t("printShop.updated", { shop: SHOP_INFO[provider].name }) : t("printShop.added"));
+      toastSuccess(listed ? t(shopText(provider, "updated"), { shop: SHOP_INFO[provider].name }) : t("printShop.added"));
     },
     onError: (e) => toastError(e),
   });
@@ -305,12 +352,12 @@ function Disconnect({ provider }: { provider: ShopProvider }) {
   return (
     <KitButton
       variant="quiet" label={t("printShop.disconnect")} disabled={disconnect.isPending}
-      onPress={() => Alert.alert(t("printShop.disconnect"), t("printShop.disconnectAsk", { shop }), [
+      onPress={() => Alert.alert(t("printShop.disconnect"), t(shopText(provider, "disconnectAsk"), { shop }), [
         { text: t("common.cancel"), style: "cancel" },
         {
           text: t("printShop.disconnect"), style: "destructive",
           onPress: () => disconnect.mutate(undefined, {
-            onSuccess: () => toastSuccess(t("printShop.disconnected", { shop })),
+            onSuccess: () => toastSuccess(t(shopText(provider, "disconnected"), { shop })),
             onError: (e) => toastError(e),
           }),
         },

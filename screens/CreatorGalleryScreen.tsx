@@ -7,6 +7,7 @@ import Icon from '../components/ui/Icon';
 import { useChatCardAccent } from '../components/DM/ChatCard';
 import { useAppTheme } from '../context/ThemeContext';
 import { MINIMAL_HAIRLINE } from '../theme/colors';
+import { minimalPage } from '../theme/minimal';
 import { onAccent } from '../theme/scrollerColors';
 import { glassTint } from '../theme/skins';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
@@ -39,7 +40,7 @@ function GalleryCard({ children, radius = 18, style }: { children: React.ReactNo
   if (theme === 'immersive') {
     return <View style={[{ borderRadius: radius, overflow: 'hidden', backgroundColor: colors.card }, style]}>{children}</View>;
   }
-  const fill = isMinimal ? '#000000' : skin ? glassTint(String(skin.barFill.backgroundColor ?? 'rgb(24,24,27)'), 0.62) : 'rgba(24,24,27,0.78)';
+  const fill = isMinimal ? minimalPage(isLight) : skin ? glassTint(String(skin.barFill.backgroundColor ?? 'rgb(24,24,27)'), 0.62) : 'rgba(24,24,27,0.78)';
   return <View style={[{ borderRadius: radius, overflow: 'hidden' }, style]}>
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: fill }]} />
     {!isLight && !isMinimal ? <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0.10)', 'rgba(255,255,255,0.02)', 'rgba(255,255,255,0)']} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} /> : null}

@@ -2,6 +2,7 @@ import React from "react";
 import { Image, Platform, StyleSheet, View } from "react-native";
 import { useAppTheme } from "../../context/ThemeContext";
 import { LIGHT_PAGE_FILL, MINIMAL_HAIRLINE } from "../../theme/colors";
+import { minimalPage } from "../../theme/minimal";
 import { GRAIN, glassTint } from "../../theme/skins";
 import HudBrackets from "../theme/HudBrackets";
 import ChromeSurface from "./ChromeSurface";
@@ -47,7 +48,7 @@ export default function NavPillSurface({ borderRadius, opaque = false }: { borde
         <View pointerEvents="none" style={[
           StyleSheet.absoluteFill,
           styles.fill,
-          isMinimal && { backgroundColor: "#000" },
+          isMinimal && { backgroundColor: minimalPage(isLight) },
           skin && skin.barFill,
           { borderRadius: radius },
         ]} />

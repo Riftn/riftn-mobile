@@ -12,12 +12,16 @@ export interface ShopStep {
   /** Under `printShop.` */
   text: string;
   href?: string;
+  /** Something to take to the site: what to tell its builder, or the key. */
+  copy?: "guide" | "key";
 }
 
 export interface ShopInfo {
   name: string;
   /** The seller posts these from their own stock. */
   ownStock: boolean;
+  /** A site the seller made. It has its own words, below. */
+  built?: boolean;
   steps: ShopStep[];
   fields: ShopField[];
   /** Where products are made. WooCommerce lives on the seller's own site. */
@@ -50,7 +54,28 @@ export const SHOP_INFO: Record<ShopProvider, ShopInfo> = {
     steps: [{ text: "shopifyApp", href: "https://dev.shopify.com/dashboard/" }, { text: "shopifyInstall" }, { text: "shopifyPaste" }],
     fields: [{ name: "shop", label: "shopifyAddress" }, { name: "clientId", label: "clientId" }, { name: "clientSecret", label: "clientSecret", secret: true }],
   },
+  website: {
+    name: "Website", ownStock: true, built: true,
+    steps: [{ text: "siteStep1", copy: "guide" }, { text: "siteStep2", copy: "key" }, { text: "siteStep3" }, { text: "siteStep4" }],
+    fields: [{ name: "url", label: "siteAddress" }],
+  },
 };
+
+/** Which heading a shop goes under. */
+export const SHOP_GROUPS = ["printed", "ownStock", "builtByYou"] as const;
+export const groupOf = (provider: ShopProvider): (typeof SHOP_GROUPS)[number] => {
+  const { built, ownStock } = SHOP_INFO[provider];
+  return built ? "builtByYou" : ownStock ? "ownStock" : "printed";
+};
+
+const SITE_WORDS = {
+  connect: "siteConnect", manage: "siteName", bodyOwn: "siteBody", submit: "siteCheck", tokenEnding: "siteKeyEnding", products: "siteProducts",
+  empty: "siteEmpty", updated: "siteUpdated", disconnectAsk: "siteDisconnectAsk", disconnected: "siteDisconnected",
+};
+
+/** The text for a shop. Their own site is not a brand name, so it has its own sentences. */
+export const shopText = (provider: ShopProvider, key: keyof typeof SITE_WORDS) =>
+  `printShop.${SHOP_INFO[provider].built ? SITE_WORDS[key] : key === "submit" ? "connect" : key}`;
 
 /** Printful items keep the id they had before there were other shops. */
 export const listingKey = (provider: ShopProvider, productId: string) =>

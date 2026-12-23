@@ -16,6 +16,7 @@ import GlassIndicator, { GLASS_SHADOW } from "../ui/GlassIndicator";
 import type { PostTypeOption } from "./FeedFilterPanel";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_TAB_LINE } from "../../theme/colors";
+import { minimalPage } from "../../theme/minimal";
 import { GRAIN, glassTint } from "../../theme/skins";
 import FrostedPill, { LIGHT_PILL_SHADOW } from "../ui/FrostedPill";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
@@ -373,12 +374,12 @@ const FeedNavBar: React.FC<FeedNavBarProps> = ({
         // outline, its black fill breaking the line underneath. Edge to edge,
         // no glass, no pill. Same slide as the glass indicator.
         <View
-          style={styles.minimalBar}
+          style={[styles.minimalBar, { backgroundColor: minimalPage(isLight) }]}
           onLayout={handleLayout}
         >
           <View style={styles.minimalBaseline} pointerEvents="none" />
           {containerWidth > 0 && <Reanimated.View
-            style={[styles.minimalTab, indicatorStyle, hiddenUnderSearch]}
+            style={[styles.minimalTab, { backgroundColor: minimalPage(isLight) }, indicatorStyle, hiddenUnderSearch]}
             pointerEvents="none"
           />}
           <View style={[styles.navRow, hiddenUnderSearch]} pointerEvents={search ? "none" : "auto"}>
@@ -605,7 +606,6 @@ const styles = StyleSheet.create({
   },
   pillRow: { height: PILL_ROW_HEIGHT },
   minimalBar: {
-    backgroundColor: "#000",
     position: "relative",
   },
   minimalBaseline: {
@@ -616,14 +616,13 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: MINIMAL_TAB_LINE,
   },
-  // Drawn under the row: black fill hides the baseline beneath the active
+  // Drawn under the row: page fill hides the baseline beneath the active
   // tab, and the outline is on three sides only so the tab opens into the page.
   minimalTab: {
     position: "absolute",
     top: 0,
     left: 0,
     bottom: 0,
-    backgroundColor: "#000",
     borderTopWidth: 1,
     borderLeftWidth: 1,
     borderRightWidth: 1,

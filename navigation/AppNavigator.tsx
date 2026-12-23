@@ -16,6 +16,7 @@ import { DrawerProvider, useDrawer } from "../context/DrawerContext";
 import AppDrawer from "../components/Home/AppDrawer";
 import { useAppTheme } from "../context/ThemeContext";
 import { LIGHT_PAGE_FILL } from "../theme/colors";
+import { minimalPage } from "../theme/minimal";
 import { deferredScreen, preloadDeferredScreen } from "./deferredScreen";
 import { storefrontRoute, tokenRoute } from "../components/common/StorefrontGate";
 import AppWideTabBar from "./AppWideTabBar";
@@ -233,7 +234,7 @@ function AppNavigatorContent() {
     return () => { clearTimeout(timer); task?.cancel(); };
   }, [isAuthed]);
   const { isMinimal, isLight, skin } = useAppTheme();
-  const overDrawerFill = isMinimal ? '#000' : isLight ? LIGHT_PAGE_FILL : skin ? skin.page : '#010305';
+  const overDrawerFill = isMinimal ? minimalPage(isLight) : isLight ? LIGHT_PAGE_FILL : skin ? skin.page : '#010305';
 
   return (
     <TabBarHideProvider>
@@ -271,7 +272,7 @@ function AppNavigatorContent() {
           // pass's own output format, which it never turns around. A canvas
           // theme's live backdrop (ThemeBackdrop at the root) shows through
           // every screen, as on web; each page's own fill is the veil over it.
-          contentStyle: { backgroundColor: isMinimal ? '#000' : skin ? 'transparent' : isLight ? LIGHT_PAGE_FILL : '#010305' },
+          contentStyle: { backgroundColor: isMinimal ? minimalPage(isLight) : skin ? 'transparent' : isLight ? LIGHT_PAGE_FILL : '#010305' },
           // A screen you have navigated away from keeps rendering otherwise —
           // this stack holds sixty-odd of them, so Home -> Profile -> Community
           // -> Post left four live at once, all re-rendering together on every
