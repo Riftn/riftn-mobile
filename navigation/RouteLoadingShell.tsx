@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import ScreenBones, { HEADER_ONLY_BONES, isBareRoute, screenBonesFor } from '../components/skeleton/ScreenBones';
+import { ChatLinesSkeleton } from '../components/LiveChat/ChatLinesSkeleton';
 import { useAppTheme } from '../context/ThemeContext';
 import { LIGHT_PAGE_FILL } from '../theme/colors';
 
@@ -50,6 +51,12 @@ export default function RouteLoadingShell({ onBack, profile = false, who, route 
           <ProfileOpening who={who} />
         </View>
       )}
+      {/* Public Chat goes on to wait on these same lines, above its message box. */}
+      {route?.name === 'LiveChat' ? (
+        <View pointerEvents="none" style={{ position: 'absolute', top: insets.top + 56, left: 0, right: 0, bottom: 0 }}>
+          <ChatLinesSkeleton style={{ bottom: 115 }} />
+        </View>
+      ) : null}
       {/* Back works from the first frame, where the page's own arrow lands. */}
       {canBack ? <Pressable testID="route-loading-back" accessibilityRole="button"
         accessibilityLabel={t('common.goBack')} hitSlop={8}

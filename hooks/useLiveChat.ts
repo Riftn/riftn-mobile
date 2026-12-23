@@ -151,7 +151,8 @@ export const useLiveChat = (
   const { isSignedIn } = useAuthState();
 
   const [connected, setConnected] = useState(false);
-  const [joining, setJoining] = useState(false);
+  // True from the first frame, or the page opens on "not connected" before joining.
+  const [joining, setJoining] = useState(!!isSignedIn);
   const [messages, setMessages] = useState<LiveChatMessageData[]>([]);
   // Simulator check only (scripts/ios-nav/tour.ts creates the set): lets the
   // check change the lines the way socket events would. Never set in the app.

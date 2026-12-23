@@ -30,7 +30,7 @@ import {
   StyleSheet,
 } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import { DeHubLoader } from "../components/DeHubLoader";
+import { ChatLinesSkeleton } from "../components/LiveChat/ChatLinesSkeleton";
 import Icon from "../components/ui/Icon";
 import GroupCallButtons from "../components/Call/GroupCallButtons";
 import { PUBLIC_CHAT_CALL_ID } from "../libs/groupCall";
@@ -128,6 +128,8 @@ const PhotoStudio = optionalSkia(
 );
 /** Longest the list stays hidden waiting for the unread line before it opens at the newest. */
 const REVEAL_CAP_MS = 1800;
+/** The message box's height when it was last measured, so the lines above it start in the right place. */
+let lastComposerHeight = 115;
 
 type ListItem =
   | { type: "message"; data: LiveChatMessageData }
@@ -235,7 +237,7 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
   // instead of disappearing under it.
   const keyboard = useKeyboardRide();
   // End the list above the composer so covered rows never count as read.
-  const [composerHeight, setComposerHeight] = useState(80);
+  const [composerHeight, setComposerHeight] = useState(lastComposerHeight);
 
   const [reader] = useState(() => Symbol());
   const readingChat = usePublicChatReader(reader);
@@ -1410,12 +1412,8 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
   const ListEmpty = useMemo(
     () => (
       <View className="flex-1 items-center justify-center py-20">
-        {joining ? (
-          <>
-            <DeHubLoader size={56} />
-            <Text className="text-white/60 text-sm mt-4">{t("liveChat.joining")}</Text>
-          </>
-        ) : !connected ? (
+        {/* Still joining: the lines' placeholder below covers it. */}
+        {joining ? null : !connected ? (
           <>
             <Icon name="WifiOff" size={48} color="rgba(255,255,255,0.15)" />
             <Text className="text-white/60 text-sm mt-3">{t("settings.notConnected")}</Text>
@@ -1546,11 +1544,11 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
         </ReactionArrivalScope>
         </Animated.View>
 
-        {hasRows && !landed ? (
-          // Same loader as joining, while the list finds where it opens.
-          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}>
-            <DeHubLoader size={56} />
-          </View>
+        {(hasRows ? !landed : joining) ? (
+          // One placeholder from the first frame until the lines show: joining
+          // and then finding where the list opens used to be two loaders in
+          // two places.
+          <ChatLinesSkeleton style={{ bottom: composerHeight }} />
         ) : null}
 
         {(() => {
@@ -1618,7 +1616,7 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
           style={[{ position: "absolute", left: 0, right: 0, bottom: 0, opacity: searchOpen ? 0 : 1 }, composerRideStyle]}
           ref={keyboard.ref}
           collapsable={false}
-          onLayout={(e) => setComposerHeight(e.nativeEvent.layout.height)}
+          onLayout={(e) => { lastComposerHeight = e.nativeEvent.layout.height; setComposerHeight(lastComposerHeight); }}
         >
           {/* Same as the DM composer and web: plain page colour with the
               hairline on top, no rounded frosted box. */}
