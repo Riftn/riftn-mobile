@@ -43,6 +43,7 @@ import { navigationRef } from "../../App";
 import { useQuery } from "@tanstack/react-query";
 import Avatar from "../common/Avatar";
 import { getAvatarUrl } from "../../libs";
+import { isAssistantAddress } from "../../libs/assistant";
 import { fetchBadgeSource } from "../../services/badge-delegation.service";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { WEBSITE_LINK } from "../../config/links";
@@ -178,7 +179,7 @@ export default function BadgeShowcase({ tier, promotedFrom, holder, anchor, onCl
           scale={scale}
           owned={owned}
           promotedTo={intro ? originIndex : null}
-          source={holder && promotedFrom === undefined && api.index === originIndex ? <BadgeSourceLine holder={holder} api={api} /> : null}
+          source={holder && !isAssistantAddress(holder) && promotedFrom === undefined && api.index === originIndex ? <BadgeSourceLine holder={holder} api={api} /> : null}
         />
       )}
     </ShowcaseShell>

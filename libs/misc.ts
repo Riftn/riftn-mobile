@@ -3,7 +3,7 @@ import env from "../config/env";
 import { LIGHT_BADGE_IMAGES } from "./light-badge-artwork";
 import { badgeHoverArt } from "./badgeHoverArt";
 import { Image, Platform } from "react-native";
-import { ASSISTANT_ADDRESS, isAssistantAddress } from "./assistant";
+import { ASSISTANT_ADDRESS, ASSISTANT_USERNAME, isAssistantAddress } from "./assistant";
 import { shareWithRef } from "./shareRef";
 import { cdnImage } from "./cdnImage";
 import { overrideTierNameFor } from "./badgeOverrides";
@@ -642,6 +642,15 @@ export function getBadgeName(
 // Preload badge images (static requires; dynamic requires not supported by Metro)
 
 
+/**
+ * The assistant wears the gold Megalodon as artwork only. It is kept out of
+ * the tier rules, so its votes, views and allowances stay at what it holds.
+ */
+function wearsGoldBadge(holder?: string | null): boolean {
+  const id = holder?.trim().replace(/^@/, '').toLowerCase();
+  return id === ASSISTANT_USERNAME || isAssistantAddress(id);
+}
+
 function holderImage(tier: string, username?: string | null) {
   return tier === 'Megalodon' && username?.trim().replace(/^@/, '').toLowerCase() === 'riftn'
     ? RIFTN_GOLD_BADGE : BADGE_IMAGES[tier];
@@ -845,6 +854,7 @@ export function getBadgeUrl(
   stakingAmount: number | string,
   context?: BadgeContext,
 ): number | undefined {
+  if (wearsGoldBadge(context?.username)) return RIFTN_GOLD_BADGE;
   const badge = getBadgeName(stakingAmount, context);
   return badge ? holderImage(badge, context?.username) : undefined;
 }
