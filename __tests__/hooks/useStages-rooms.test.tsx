@@ -72,7 +72,11 @@ const mockAskToEnd = jest.fn();
 jest.mock('../../components/Stages/confirmEndStage', () => ({ askToEndStage: (...a: unknown[]) => mockAskToEnd(...a) }));
 const mockUpload = jest.fn();
 jest.mock('expo-file-system/legacy', () => ({
+  documentDirectory: 'file:///docs/',
   cacheDirectory: 'file:///cache/',
+  makeDirectoryAsync: jest.fn(async () => {}),
+  readDirectoryAsync: jest.fn(async () => []),
+  moveAsync: jest.fn(async () => {}),
   EncodingType: { Base64: 'base64' },
   writeAsStringAsync: jest.fn(async () => {}),
   getInfoAsync: jest.fn(async () => ({ exists: true, size: 2048 })),
