@@ -17,7 +17,7 @@ import { FEED_PILL_RADIUS, FeedPillBrackets, FeedPillSurface } from "../ui/FeedP
 import { PageHeaderContext } from "./PageHeaderContext";
 import { PILL_ROW_HEIGHT, SCROLLER_ROW_HEIGHT, SCROLLER_TABS_HEIGHT } from "./pillMetrics";
 import { usePillGlide } from "./pillGlide";
-import { useOpenPage } from "./openPage";
+import { useOpenPage, useSolidTop } from "./openPage";
 
 /** Same insets as the home feed's pill (FeedNavBar). */
 const SIDE_INSET = 8;
@@ -149,6 +149,7 @@ export default function PillHeader({
   const { theme, skin, isLight, pageColors } = useAppTheme();
   // Dark System: every page has the big title, with its tabs under it.
   const page = useOpenPage();
+  const solidTop = useSolidTop();
   const reducedMotion = useReducedMotion();
   const controlled = drawerOpenProp !== undefined;
   const [drawerOpenState, setDrawerOpen] = useState(false);
@@ -192,7 +193,7 @@ export default function PillHeader({
   const corner = bare ? 0 : skin ? Number(skin.strip.borderRadius ?? FEED_PILL_RADIUS) : FEED_PILL_RADIUS;
   // The light pass turns Scroller's page colour white and the title dark.
   const scrollerFill = isLight && skin ? skin.page : "#000000";
-  const pageFill = media ? { backgroundColor: theme === "scroller" ? scrollerFill : "#0f0f0f" } : page ? { backgroundColor: pageColors?.background ?? "#000000" } : null;
+  const pageFill = media ? { backgroundColor: theme === "scroller" ? scrollerFill : "#0f0f0f" } : page ? { backgroundColor: pageColors?.background ?? "#000000" } : solidTop ? { backgroundColor: solidTop } : null;
   // The open drawer reaches up behind the pill past its rounded bottom
   // corners, so its top corners hide under the pill's curve and the two meet
   // cleanly instead of leaving a notch at each corner.
