@@ -1990,7 +1990,7 @@ function Workspace({ initial, projectId, pickVideo, importMedia, onClose }: { in
   // No inset padding here or on the toolbar: the root SafeAreaView in App.tsx
   // already keeps this screen clear of the status and navigation bars.
   return (
-    <View className="flex-1 bg-black">
+    <View className="flex-1 bg-theme-background">
       {/* Top bar */}
       <View className="flex-row items-center px-2 py-2" style={{ gap: 4 }}>
         <IconButton icon="ChevronLeft" label={t("common.goBack")} onPress={() => { void close(); }} />
@@ -2066,7 +2066,7 @@ function Workspace({ initial, projectId, pickVideo, importMedia, onClose }: { in
         />
         {videoMatteProgress && (
           <View className="absolute top-3 left-6 right-6 items-center">
-            <View className="flex-row items-center rounded-full bg-black/75 px-4 py-2" style={{ gap: 8 }}>
+            <View className="flex-row items-center rounded-full bg-theme-background/75 px-4 py-2" style={{ gap: 8 }}>
               <DeHubLoader size={18} />
               <Text className="text-white text-xs">{videoMatteProgress.stage === "download" ? t("editor.bgRemove.downloading", { percent: Math.round(videoMatteProgress.fraction * 100) }) : t("editor.videoMatte.frames", { completed: videoMatteProgress.completed, total: videoMatteProgress.total })}</Text>
               <Pressable accessibilityRole="button" onPress={() => videoMatteController.current?.abort()}><Text className="text-white text-xs underline">{t("editor.videoMatte.cancel")}</Text></Pressable>
@@ -2074,14 +2074,14 @@ function Workspace({ initial, projectId, pickVideo, importMedia, onClose }: { in
           </View>
         )}
         {!videoMatteProgress && selected?.kind === "video" && !selected.videoMatte && matchesBackgroundRemovalScope(videoMatteFailure, project.id, selected) && (
-          <View className="absolute top-3 left-6 right-6 rounded-xl bg-black/90 p-3" accessibilityRole="alert" accessibilityLiveRegion="polite">
+          <View className="absolute top-3 left-6 right-6 rounded-xl bg-theme-background/90 p-3" accessibilityRole="alert" accessibilityLiveRegion="polite">
             <Text className="text-white text-xs">{videoMatteFailure?.message}</Text>
             <Pressable accessibilityRole="button" onPress={() => setVideoMatteFailure(null)} className="mt-2 self-end"><Text className="text-white text-xs underline">{t("common.close")}</Text></Pressable>
           </View>
         )}
         {cutting && (
           <View pointerEvents="none" className="absolute top-3 left-6 right-6 items-center">
-            <View className="flex-row items-center rounded-full bg-black/75 px-4 py-2" style={{ gap: 8 }}>
+            <View className="flex-row items-center rounded-full bg-theme-background/75 px-4 py-2" style={{ gap: 8 }}>
               <DeHubLoader size={18} />
               <Text className="text-white text-xs">
                 {cutting.fraction < 1
@@ -2093,7 +2093,7 @@ function Workspace({ initial, projectId, pickVideo, importMedia, onClose }: { in
         )}
         {mediaLoading > 0 && rendering === null && (
           <View pointerEvents="none" className="absolute top-3 left-6 right-6 items-center">
-            <View className="flex-row items-center rounded-full bg-black/75 px-4 py-2" style={{ gap: 8 }}>
+            <View className="flex-row items-center rounded-full bg-theme-background/75 px-4 py-2" style={{ gap: 8 }}>
               <DeHubLoader size={18} />
               <Text className="text-white text-xs">
                 {t("editor.video.loadingMedia")}
@@ -2344,7 +2344,7 @@ function TextPrompt(props: {
             selectTextOnFocus
             returnKeyType={props.multiline ? "default" : "done"}
             onSubmitEditing={props.multiline ? undefined : () => { if (props.onDone(value)) setValue.complete(value, value); }}
-            className="rounded-xl bg-black/40 text-white px-3 py-3"
+            className="rounded-xl bg-theme-background/40 text-white px-3 py-3"
             style={{ minHeight: props.multiline ? 96 : undefined, maxHeight: props.multiline ? 240 : undefined, textAlignVertical: props.multiline ? "top" : "center" }}
           />
           {props.multiline && <View className="flex-row flex-wrap" style={{ gap: 8 }}>{(["upper", "lower", "title"] as const).map(mode => <Pressable key={mode} accessibilityRole="button" onPress={() => applyCase(mode)} className="rounded-lg border border-white/20 px-3 py-2"><Text className="text-white text-xs">{t(`editor.text.case.${mode}`, { defaultValue: ({ upper: "UPPERCASE", lower: "lowercase", title: "Title Case" })[mode] })}</Text></Pressable>)}</View>}

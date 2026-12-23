@@ -77,7 +77,7 @@ export function LinkImportSheet({ visible, onClose, onAdd }: { visible: boolean;
           <Text className="mb-3 text-base font-semibold text-white">{t("editor.linkImport.open")}</Text>
           <TextInput value={url} onChangeText={setUrl} editable={!busy} autoCapitalize="none" autoCorrect={false} keyboardType="url"
             placeholder={t("editor.linkImport.placeholder")} placeholderTextColor="rgba(255,255,255,0.4)" accessibilityLabel={t("editor.linkImport.placeholder")}
-            className="rounded-xl border border-white/15 bg-black/40 px-3 py-3 text-white" onSubmitEditing={() => void start()} />
+            className="rounded-xl border border-white/15 bg-theme-background/40 px-3 py-3 text-white" onSubmitEditing={() => void start()} />
           {check(owned, t("editor.linkImport.rights"), () => setOwned(v => !v))}
           {check(audioOnly, t("editor.linkImport.audioOnly"), () => setAudioOnly(v => !v))}
           <Pressable accessibilityRole="button" disabled={!url.trim() || !owned || busy} onPress={() => void start()}

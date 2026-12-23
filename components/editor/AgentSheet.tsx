@@ -228,7 +228,7 @@ export default function AgentSheet({ visible, entries, busy, onSend, queue = [],
               </View>
             ))}
           </View>}
-          <View className="flex-row items-end rounded-2xl bg-black/40 border border-white/15 px-2 py-2 mb-4 mt-1" style={{ gap: 8 }}>
+          <View className="flex-row items-end rounded-2xl bg-theme-background/40 border border-white/15 px-2 py-2 mb-4 mt-1" style={{ gap: 8 }}>
             <TextInput
               value={draft}
               onChangeText={setDraft}

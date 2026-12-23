@@ -129,7 +129,7 @@ describe('media editor AI sheet', () => {
 describe('media editor screen insets', () => {
   it('leaves the status and nav bar insets to the root SafeAreaView', () => {
     expect(editor).not.toContain('paddingTop: insets.top');
-    expect(editor).toContain('<View className="flex-1 bg-black">');
+    expect(editor).toContain('<View className="flex-1 bg-theme-background">');
     expect(editor).toContain('<View className="bg-theme-neutrals-900 border-t border-white/10">');
   });
 

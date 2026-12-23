@@ -44,7 +44,7 @@ export default function StockMediaPreview({ item, onClose }: { item: StockItem; 
   const { t } = useTranslation();
   const [failed, setFailed] = useState(false);
   const fail = React.useCallback(() => setFailed(true), []);
-  return <View className="rounded-xl border border-white/20 bg-black p-3" style={{ gap: 10 }}>
+  return <View className="rounded-xl border border-white/20 bg-theme-background p-3" style={{ gap: 10 }}>
     <Text className="text-white font-semibold">{item.title}</Text>
     {failed ? <Text className="text-theme-neutrals-400">{t("common.failedToLoad")}</Text> : item.mimeType.startsWith("video/") ? <VideoPreview item={item} onError={fail} />
       : item.mimeType.startsWith("audio/") ? <AudioPreview item={item} />
