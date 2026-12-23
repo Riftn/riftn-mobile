@@ -1,9 +1,11 @@
 /**
  * BookReaderScreen (riftn.com/app/book/<slug>/<no>): the reader.
  *
- * Serif text on a page look of your choice (Night, Paper, Day or the theme),
- * text size and font, your place saved on the phone at once and to your
- * account every few seconds, prev/next and an end-of-chapter card.
+ * Opens as a real book: the cover swings open and you turn paper pages (see
+ * PagedBook), or as one long scroll for people who switch to it. Serif text
+ * on a page look of your choice (Paper, Night, Day or the theme), text size
+ * and font, contents, and your place saved on the phone at once and to your
+ * account every few seconds.
  *
  * Hold a paragraph for its menu: three highlight colours, a note, Ask
  * @assistant (it only sees the book up to this chapter), Translate, a quote
@@ -35,17 +37,22 @@ import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import {
   BOOK_PAGE_URL, booksApi, bookErrorStatus, bookErrorText, highlightsMarkdown,
-  type Book, type ChapterRead, type Highlight, type HighlightColor,
+  type Book, type ChapterRead, type ChapterRow, type Highlight, type HighlightColor,
 } from "../libs/books-api";
 import {
   BOOK_INK, BOOK_MUTED, BookChip, BookCover, BooksSheet, EASY, HeaderButton, SANS, SERIF, bookByline, bookInputStyle, booksStyles,
   paletteOf, useAhead, useBookColors, useBooksCopy,
 } from "../components/Books/BookParts";
+import { PagedBook, type BookPlace, type PaperLook } from "../components/Books/PagedBook";
+import { isRtlBook } from "../libs/book-pages";
+import { useOwnEdgeSwipe } from "../hooks/useSwipeBack";
+import { useAppTheme } from "../context/ThemeContext";
 import UnlockSheet, { type UnlockTarget } from "../components/Books/UnlockSheet";
 
 type Look = "night" | "paper" | "day" | "theme";
 type FontKey = "serif" | "sans" | "easy";
-interface ReaderPrefs { look: Look; size: number; font: FontKey }
+type Turning = "pages" | "scroll";
+interface ReaderPrefs { look: Look; size: number; font: FontKey; mode: Turning }
 interface PageLook { bg: string; ink: string; muted: string; mark: Record<HighlightColor, string> }
 
 const PREFS_KEY = "riftn.books.reader";
@@ -66,18 +73,32 @@ const MAX_SIZE = 26;
 function readPrefs(): ReaderPrefs {
   try {
     const p = JSON.parse(storage.getString(PREFS_KEY) || "{}") as Partial<ReaderPrefs>;
+    // Before pages there was no `mode`, and the look was saved without anyone
+    // choosing it: those readers get the book as a new reader would.
+    const look = p.look && p.look in LOOKS && (p.mode || p.look !== "theme") ? p.look : "paper";
     return {
-      look: p.look && p.look in LOOKS ? p.look : "theme",
+      look,
       size: Math.min(MAX_SIZE, Math.max(MIN_SIZE, Number(p.size) || 19)),
       font: p.font && p.font in FONTS ? p.font : "serif",
+      mode: p.mode === "scroll" ? "scroll" : "pages",
     };
   } catch {
-    return { look: "theme", size: 19, font: "serif" };
+    return { look: "paper", size: 19, font: "serif", mode: "pages" };
   }
 }
 
 function paragraphsOf(body: string): string[] {
-  return body.split(/\n{2,}/).map((p) => p.replace(/\s*\n\s*/g, " ").trim()).filter(Boolean);
+  // The classics mark italics as _this_; on the page that is just noise.
+  return body.split(/\n{2,}/).map((p) => p.replace(/\s*\n\s*/g, " ").replace(/(^|[^\p{L}\p{N}_])_([^_]+)_(?![\p{L}\p{N}_])/gu, "$1$2").trim()).filter(Boolean);
+}
+
+interface SavedPlace { no: number; pct: number; para?: number; at?: number; t?: number }
+
+function readPlace(bookId: string): SavedPlace | null {
+  try {
+    const s = JSON.parse(storage.getString(POS_KEY(bookId)) || "null") as SavedPlace | null;
+    return s && s.no > 0 ? s : null;
+  } catch { return null; }
 }
 
 /** A language's name in the reader's own language where the device knows it. */
@@ -101,7 +122,7 @@ async function translate(text: string, lang: string): Promise<string | null> {
   }
 }
 
-interface Picked { para: number; text: string }
+interface Picked { no: number; para: number; text: string }
 
 export default function BookReaderScreen() {
   const { params } = useRoute<RouteProp<AppStackParamList, ScreenNames.BookReader>>();
@@ -114,7 +135,13 @@ export default function BookReaderScreen() {
   const { isSignedIn } = useAuthState();
   const openSignIn = useOpenSignIn();
   const c = useBookColors();
-  const [data, setData] = useState<ChapterRead | null>(null);
+  const { isLight: light, accent } = useAppTheme();
+  const [chapters, setChapters] = useState<Record<number, ChapterRead>>({});
+  const data = chapters[no] || null;
+  /** Undefined while the last place read is being looked up. */
+  const [start, setStart] = useState<BookPlace | null | undefined>(undefined);
+  const [contents, setContents] = useState<ChapterRow[] | null>(null);
+  const [contentsOpen, setContentsOpen] = useState(false);
   const [missing, setMissing] = useState(false);
   const [prefs, setPrefs] = useState<ReaderPrefs>(readPrefs);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -124,7 +151,8 @@ export default function BookReaderScreen() {
   const [askOpen, setAskOpen] = useState<{ about?: string } | null>(null);
   const [quote, setQuote] = useState<string | null>(null);
   const [snippet, setSnippet] = useState<{ text: string; out: string | null } | null>(null);
-  const [translated, setTranslated] = useState<string[] | null>(null);
+  const [translations, setTranslations] = useState<Record<number, string[]>>({});
+  const translated = translations[no] || null;
   const [showOriginal, setShowOriginal] = useState(false);
   const [translating, setTranslating] = useState(false);
   const [unlock, setUnlock] = useState<UnlockTarget | null>(null);
@@ -133,7 +161,12 @@ export default function BookReaderScreen() {
   const viewportH = useRef(0);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastPct = useRef(0);
-  const restored = useRef(false);
+  const restored = useRef(0);
+  const unsent = useRef<(() => void) | null>(null);
+  const asked = useRef(new Set<number>());
+  const paged = prefs.mode === "pages";
+  // A sideways drag here turns the page; the phone's own edge swipe still goes back.
+  useOwnEdgeSwipe(paged);
 
   const look = LOOKS[prefs.look];
   const markColors = look?.mark || THEME_MARK;
@@ -144,54 +177,119 @@ export default function BookReaderScreen() {
     try { storage.set(PREFS_KEY, JSON.stringify(prefs)); } catch { /* full */ }
   }, [prefs]);
 
-  const load = useCallback(async () => {
+  const fetchChapter = useCallback(async (n: number, quiet = false) => {
+    if (asked.current.has(n)) return;
+    asked.current.add(n);
     try {
-      const d = await booksApi.chapter(slug, no);
-      setData(d);
-      setHighlights(d.highlights || []);
-      setMissing(false);
+      const d = await booksApi.chapter(slug, n);
+      setChapters((all) => ({ ...all, [n]: d }));
+      setHighlights((list) => [...list.filter((h) => h.chapterNo !== n), ...(d.highlights || [])]);
+      if (!quiet) setMissing(false);
     } catch (err) {
+      asked.current.delete(n);
+      if (quiet) return;
       if (bookErrorStatus(err) === 404) setMissing(true);
       else toastError(tx("errGeneric"));
     }
-  }, [slug, no, tx]);
+  }, [slug, tx]);
+
+  /** After an unlock every chapter may read differently, so ask again. */
+  const reload = async () => {
+    asked.current.clear();
+    const d = await booksApi.chapter(slug, no).catch(() => null);
+    if (!d) return;
+    asked.current.add(no);
+    setChapters({ [no]: d });
+    setContents(null);
+  };
+
+  // Another book, or another account: nothing carries over.
+  useEffect(() => {
+    asked.current.clear(); restored.current = 0;
+    setChapters({}); setTranslations({}); setContents(null); setStart(undefined); setHighlights([]);
+  }, [slug, isSignedIn]);
 
   useEffect(() => {
-    setData(null); setTranslated(null); setShowOriginal(false); setPicked(null);
-    restored.current = false; lastPct.current = 0;
-    scrollRef.current?.scrollTo({ y: 0, animated: false });
-    load();
-  }, [load, isSignedIn]);
+    setShowOriginal(false); setPicked(null); setMissing(false);
+    lastPct.current = -1;
+    if (!paged) scrollRef.current?.scrollTo({ y: 0, animated: false });
+    fetchChapter(no);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [no, fetchChapter, isSignedIn]);
 
   const paras = useMemo(() => (data ? paragraphsOf(data.chapter.body) : []), [data]);
-  const book = data?.book;
+  const book = data?.book || Object.values(chapters)[0]?.book;
   const ch = data?.chapter;
   const uiLang = getUserLanguage();
   const bookLang = (book?.language || "en").slice(0, 2);
   const readerLang = (uiLang || "en").slice(0, 2);
   const bookLangName = languageName(bookLang, readerLang);
 
-  // Tell the account a chapter was opened.
-  useEffect(() => {
-    if (!data || data.chapter.locked || !isSignedIn) return;
-    booksApi.progress(data.book.id, no, 0).catch(() => undefined);
-    return () => { if (saveTimer.current) clearTimeout(saveTimer.current); };
-  }, [data, no, isSignedIn]);
+  const paraCache = useRef(new WeakMap<ChapterRead, string[]>());
+  const parasOf = (d: ChapterRead): string[] => {
+    const t = !showOriginal ? translations[d.chapter.no] : undefined;
+    if (t) return t;
+    const kept = paraCache.current.get(d);
+    if (kept) return kept;
+    const list = paragraphsOf(d.chapter.body);
+    paraCache.current.set(d, list);
+    return list;
+  };
 
-  /** Pick up where you left off in this chapter, once the text has a size. */
+  // Where you left off: this phone's own note, or your account's when that is
+  // newer (you read on another device since). Decided once per visit.
+  const bookId = book?.id;
+  useEffect(() => {
+    if (!bookId || start !== undefined) return;
+    const mine = readPlace(bookId);
+    const here = mine && mine.no === no ? { no, pct: mine.pct, para: mine.para ?? -1, at: mine.at ?? 0 } : null;
+    if (!isSignedIn) { setStart(here); return; }
+    let on = true;
+    const settle = (p: BookPlace | null) => { if (on) { on = false; setStart(p); } };
+    const id = setTimeout(() => settle(here), 1500);
+    booksApi.detail(slug).then((d) => {
+      setContents(d.chapters);
+      const p = d.progress;
+      if (p && p.chapterNo === no && p.pct < 1 && new Date(p.updatedAt).getTime() > (mine?.t || 0) + 5000) settle({ no, pct: p.pct * 100, para: -1, at: 0 });
+      else settle(here);
+    }).catch(() => settle(here));
+    return () => { on = false; clearTimeout(id); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bookId, isSignedIn, start === undefined]);
+
+  useEffect(() => {
+    if (!contentsOpen || contents) return;
+    booksApi.detail(slug).then((d) => setContents(d.chapters)).catch(() => toastError(tx("errGeneric")));
+  }, [contentsOpen, contents, slug, tx]);
+
+  const lockedRef = useRef<Record<number, boolean>>({});
+  lockedRef.current = Object.fromEntries(Object.entries(chapters).map(([n, d]) => [n, d.chapter.locked]));
+  const savePlace = useCallback((p: BookPlace) => {
+    if (!bookId) return;
+    const pct = Math.min(100, Math.max(0, Math.round(p.pct)));
+    try { storage.set(POS_KEY(bookId), JSON.stringify({ no: p.no, pct, ...(p.para >= 0 ? { para: p.para, at: p.at } : {}), t: Date.now() })); } catch { /* full */ }
+    if (!isSignedIn || lockedRef.current[p.no]) return;
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    const send = () => { unsent.current = null; booksApi.progress(bookId, p.no, pct).catch(() => undefined); };
+    unsent.current = send;
+    saveTimer.current = setTimeout(send, pct === 100 ? 200 : 1500);
+  }, [bookId, isSignedIn]);
+  // Closing the book straight after a turn still keeps that page.
+  useEffect(() => () => { if (saveTimer.current) clearTimeout(saveTimer.current); unsent.current?.(); }, []);
+
+  /** Scroll mode: pick up where you left off, once the text has a size. */
   const restore = () => {
-    if (!data || restored.current || !article.current.h || !viewportH.current) return;
-    restored.current = true;
-    let pct = 0;
-    try {
-      const s = JSON.parse(storage.getString(POS_KEY(data.book.id)) || "null") as { no?: number; pct?: number } | null;
-      if (s?.no === no) pct = Number(s.pct) || 0;
-    } catch { /* none */ }
+    if (!data || start === undefined || restored.current === no || !article.current.h || !viewportH.current) return;
+    const first = restored.current === 0;
+    restored.current = no;
+    const pct = first && start?.no === no ? start.pct : 0;
+    if (isSignedIn && !data.chapter.locked) booksApi.progress(data.book.id, no, pct).catch(() => undefined);
     if (pct > 2 && pct < 98) {
       const span = Math.max(1, article.current.h - viewportH.current * 0.5);
       scrollRef.current?.scrollTo({ y: article.current.y + span * (pct / 100), animated: false });
     }
   };
+  useEffect(() => { if (!paged) restore(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [start === undefined, paged]);
 
   const onArticleLayout = (e: LayoutChangeEvent) => {
     article.current = { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height };
@@ -199,7 +297,7 @@ export default function BookReaderScreen() {
   };
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (!data || data.chapter.locked || !article.current.h) return;
+    if (!data || data.chapter.locked || !article.current.h || restored.current !== no) return;
     const y = e.nativeEvent.contentOffset.y;
     const span = Math.max(1, article.current.h - viewportH.current * 0.5);
     const pct = Math.round(Math.min(100, Math.max(0, ((y - article.current.y) / span) * 100)));
@@ -207,11 +305,7 @@ export default function BookReaderScreen() {
     // Record completion once without repeatedly postponing the progress save.
     if (pct === lastPct.current || (Math.abs(pct - lastPct.current) < 2 && pct !== 100)) return;
     lastPct.current = pct;
-    try { storage.set(POS_KEY(data.book.id), JSON.stringify({ no, pct })); } catch { /* full */ }
-    if (!isSignedIn) return;
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    const bookId = data.book.id;
-    saveTimer.current = setTimeout(() => { booksApi.progress(bookId, no, pct).catch(() => undefined); }, pct === 100 ? 200 : 2500);
+    savePlace({ no, pct, para: -1, at: 0 });
   };
 
   const needSignIn = (msg: string) => {
@@ -225,7 +319,7 @@ export default function BookReaderScreen() {
     setPicked(null);
     try {
       const h = await booksApi.addHighlight(book.id, {
-        chapterNo: no, para: pick.para, start: 0, end: pick.text.length, text: pick.text.slice(0, 2000), color, note,
+        chapterNo: pick.no, para: pick.para, start: 0, end: pick.text.length, text: pick.text.slice(0, 2000), color, note,
       });
       setHighlights((list) => [...list, h]);
       toastSuccess(tx("saved"));
@@ -253,7 +347,7 @@ export default function BookReaderScreen() {
         if (parts.length === chunk.length) out.push(...parts);
         else out.push(...chunk.map((_, i) => (i === 0 ? parts.join(" ") : "")));
       }
-      setTranslated(out);
+      setTranslations((all) => ({ ...all, [no]: out }));
       setShowOriginal(false);
     } catch { toastError(tx("translateFailed")); } finally { setTranslating(false); }
   };
@@ -267,7 +361,8 @@ export default function BookReaderScreen() {
     setSnippet({ text, out });
   };
 
-  const goChapter = (n: number) => navigation.replace(ScreenNames.BookReader, { slug, no: n });
+  // Same screen, next chapter: the book stays open in your hands.
+  const goChapter = (n: number) => navigation.setParams({ slug, no: n });
   // popTo, not navigate: navigate stacks a second copy of the book on the
   // reader, and Back then bounces between the two.
   const toBook = () => navigation.popTo(ScreenNames.Book, { slug });
@@ -298,30 +393,86 @@ export default function BookReaderScreen() {
   const showTranslated = !!translated && !showOriginal;
   const textStyle = { fontFamily: FONTS[prefs.font], fontSize: prefs.size, lineHeight: Math.round(prefs.size * 1.65), color: ink };
 
-  const renderPara = (text: string, i: number): React.ReactNode => {
-    const marks = showTranslated ? [] : highlights.filter((h) => h.chapterNo === no && h.para === i && h.end > h.start).sort((a, b) => a.start - b.start);
-    if (!marks.length) return text;
+  /** Letters [from, to) of a paragraph, with this reader's highlights in place. */
+  const renderText = (chapterNo: number, i: number, text: string, from: number, to: number, plain = false): React.ReactNode => {
+    const marks = plain ? [] : highlights.filter((h) => h.chapterNo === chapterNo && h.para === i && h.end > from && h.start < to && h.end > h.start).sort((a, b) => a.start - b.start);
+    if (!marks.length) return text.slice(from, to);
     const out: React.ReactNode[] = [];
-    let at = 0;
+    let at = from;
     for (const h of marks) {
       const s = Math.max(at, h.start);
-      const e = Math.min(text.length, h.end);
+      const e = Math.min(to, h.end);
       if (e <= s) continue;
       if (s > at) out.push(text.slice(at, s));
       out.push(
-        <Text key={h.id} onPress={() => setNoteFor({ h })} style={{ backgroundColor: markColors[h.color] }}>
+        // On paper a note is an underline: an extra sign would push the words along.
+        <Text key={h.id} onPress={() => setNoteFor({ h })} style={[{ backgroundColor: markColors[h.color] }, paged && h.note ? { textDecorationLine: "underline" } : null]}>
           {text.slice(s, e)}
-          {h.note ? " ✎" : ""}
+          {h.note && !paged ? " ✎" : ""}
         </Text>,
       );
       at = e;
     }
-    if (at < text.length) out.push(text.slice(at));
+    if (at < to) out.push(text.slice(at, to));
     return out;
   };
+  const renderPara = (text: string, i: number) => renderText(no, i, text, 0, text.length, showTranslated);
 
-  const isLast = !!data && !data.next;
-  const nextLocked = !!data?.next && (data.next.access === "early" || data.next.access === "locked");
+  // The theme's own paper: its tint in the sheet, never see-through.
+  const themePaper: PaperLook = light
+    ? { paper: "#ffffff", ink: "#16161a", muted: "rgba(22,22,26,0.72)", dark: false }
+    : { paper: tintedPaper(accent), ink: "#ecebf0", muted: "rgba(236,235,240,0.66)", dark: true };
+  const paper: PaperLook = look
+    ? { paper: look.bg, ink: look.ink, muted: look.muted, dark: prefs.look === "night" }
+    : themePaper;
+  const cardInk = paged ? paper.ink : ink;
+  const cardMuted = paged ? paper.muted : muted;
+  const askRecap = () => (isSignedIn ? setAskOpen({}) : needSignIn(tx("signInToAsk")));
+
+  const lockCard = ({ book: b, chapter: k }: ChapterRead) => (
+    <View style={[styles.lockCard, { backgroundColor: paged ? inkWash(paper, 0.06) : c.chipBg, borderColor: paged ? inkWash(paper, 0.18) : c.hairline }]}>
+      <Icon name="Lock" size={20} color={cardInk} />
+      <Text style={[styles.lockTitle, { color: cardInk }]}>{tx("lockedTitle")}</Text>
+      <Text style={[styles.small, { color: cardMuted, textAlign: "center", lineHeight: 19, marginTop: 4 }]}>
+        {k.access === "early" ? (b.mode === "book" ? tx("lockedChapterSale") : k.freeAt ? tx("lockedEarly", { when: ahead(k.freeAt) }) : tx("lockedEarlyNoFree")) : tx("lockedBook")}
+      </Text>
+      {k.access === "early" ? (
+        <PageButton
+          paper={paged ? paper : undefined}
+          label={tx("unlockChapter", { n: formatCount(k.price || b.earlyPrice) })}
+          onPress={() => setUnlock({ book: b, chapterNo: k.no, chapterTitle: k.title, freeAt: k.freeAt })}
+          style={{ alignSelf: "stretch", marginTop: 12 }}
+        />
+      ) : null}
+      {b.bookPrice ? (
+        <PageButton
+          paper={paged ? paper : undefined}
+          quiet={k.access === "early"}
+          label={tx("buyWhole", { n: formatCount(b.bookPrice) })}
+          onPress={() => setUnlock({ book: b, chapterNo: 0 })}
+          style={{ alignSelf: "stretch", marginTop: 8 }}
+        />
+      ) : null}
+    </View>
+  );
+
+  const endCard = (d: ChapterRead) => (
+    <EndCard
+      no={d.chapter.no}
+      isLast={!d.next}
+      title={d.book.title}
+      nextTitle={d.next?.title}
+      nextLocked={d.next?.access === "early" || d.next?.access === "locked"}
+      ink={cardInk}
+      muted={cardMuted}
+      paper={paged ? paper : undefined}
+      onNext={() => d.next && goChapter(d.next.no)}
+      onPrev={d.prev && !paged ? () => goChapter(d.prev!.no) : undefined}
+      onBook={toBook}
+      onAsk={askRecap}
+      onShare={shareChapter}
+    />
+  );
   const shown = showTranslated ? translated! : paras;
   const visible = shown;
 
@@ -352,7 +503,7 @@ export default function BookReaderScreen() {
               return (
                 <Text
                   key={i}
-                  onLongPress={showTranslated || ch?.locked ? undefined : () => setPicked({ para: i, text: p })}
+                  onLongPress={showTranslated || ch?.locked ? undefined : () => setPicked({ no, para: i, text: p })}
                   suppressHighlighting
                   style={[textStyle, { marginBottom: Math.round(prefs.size * 0.9), opacity: fade }]}
                 >
@@ -361,57 +512,17 @@ export default function BookReaderScreen() {
               );
             })}
           </View>
-          {ch?.locked && book ? (
-            <View style={[styles.lockCard, { backgroundColor: c.chipBg, borderColor: c.hairline }]}>
-              <Icon name="Lock" size={20} color={ink} />
-              <Text style={[styles.lockTitle, { color: ink }]}>{tx("lockedTitle")}</Text>
-              <Text style={[styles.small, { color: muted, textAlign: "center", lineHeight: 19, marginTop: 4 }]}>
-                {ch.access === "early" ? (book.mode === "book" ? tx("lockedChapterSale") : ch.freeAt ? tx("lockedEarly", { when: ahead(ch.freeAt) }) : tx("lockedEarlyNoFree")) : tx("lockedBook")}
-              </Text>
-              {ch.access === "early" ? (
-                <KitButton
-                  fit
-                  label={tx("unlockChapter", { n: formatCount(ch.price || book.earlyPrice) })}
-                  onPress={() => setUnlock({ book, chapterNo: no, chapterTitle: ch.title, freeAt: ch.freeAt })}
-                  style={{ alignSelf: "stretch", marginTop: 12 }}
-                />
-              ) : null}
-              {book.bookPrice ? (
-                <KitButton
-                  fit
-                  variant={ch.access === "early" ? "quiet" : "primary"}
-                  label={tx("buyWhole", { n: formatCount(book.bookPrice) })}
-                  onPress={() => setUnlock({ book, chapterNo: 0 })}
-                  style={{ alignSelf: "stretch", marginTop: 8 }}
-                />
-              ) : null}
-            </View>
-          ) : (
-            <EndCard
-              no={no}
-              isLast={isLast}
-              title={book?.title || ""}
-              nextTitle={data.next?.title}
-              nextLocked={nextLocked}
-              ink={ink}
-              muted={muted}
-              onNext={() => data.next && goChapter(data.next.no)}
-              onPrev={data.prev ? () => goChapter(data.prev!.no) : undefined}
-              onBook={toBook}
-              onAsk={() => (isSignedIn ? setAskOpen({}) : needSignIn(tx("signInToAsk")))}
-              onShare={shareChapter}
-            />
-          )}
+          {data.chapter.locked ? lockCard(data) : endCard(data)}
         </>
       )}
     </View>
   );
 
   return (
-    <View className="bg-theme-background" style={[styles.root, look ? { backgroundColor: look.bg } : null]}>
+    <View className="bg-theme-background" style={[styles.root, look && !paged ? { backgroundColor: look.bg } : null]}>
       <ScreenHeader
-        title={showTranslated ? `${tx("chapterShort", { n: no })} · ${languageName(readerLang, readerLang)}` : tx("chapterShort", { n: no })}
-        subtitle={book?.title}
+        title={showTranslated ? `${tx("chapterShort", { n: no })} · ${languageName(readerLang, readerLang)}` : paged ? book?.title || tx("title") : tx("chapterShort", { n: no })}
+        subtitle={paged ? undefined : book?.title}
         icon="books"
         onBackPress={toBook}
         rightContent={
@@ -425,10 +536,35 @@ export default function BookReaderScreen() {
                 icon={<Icon name="Globe" size={18} color={BOOK_INK} />}
               />
             ) : null}
+            <HeaderButton label={tx("contents")} onPress={() => setContentsOpen(true)} icon={<Icon name="List" size={18} color={BOOK_INK} />} />
             <HeaderButton label={tx("readingSettings")} onPress={() => setSettingsOpen(true)} icon={<Icon name="Type" size={18} color={BOOK_INK} />} />
           </View>
         }
       />
+      {paged ? (
+        <KeepDarkScope>
+          <PagedBook
+            key={slug}
+            book={book || null}
+            no={no}
+            chapters={chapters}
+            parasOf={parasOf}
+            look={paper}
+            font={FONTS[prefs.font]}
+            size={prefs.size}
+            rtl={isRtlBook(showTranslated ? readerLang : bookLang)}
+            start={start}
+            bottom={insets.bottom}
+            renderText={(n, i, text, from, to) => renderText(n, i, text, from, to, !!translations[n] && !showOriginal)}
+            onHoldPara={(n, para, text) => { if (!(translations[n] && !showOriginal) && !lockedRef.current[n]) setPicked({ no: n, para, text }); }}
+            lockCard={lockCard}
+            endCard={endCard}
+            onPlace={savePlace}
+            onChapter={goChapter}
+            onNeed={(n) => fetchChapter(n, true)}
+          />
+        </KeepDarkScope>
+      ) : (
       <ScrollView
         ref={scrollRef}
         onLayout={(e) => { viewportH.current = e.nativeEvent.layout.height; restore(); }}
@@ -439,6 +575,7 @@ export default function BookReaderScreen() {
       >
         {look ? <KeepDarkScope>{page}</KeepDarkScope> : page}
       </ScrollView>
+      )}
 
       {/* Paragraph menu: highlight, note, ask, translate, quote, copy. */}
       <BooksSheet visible={!!picked} onClose={() => setPicked(null)} title={tx("highlight")}>
@@ -470,17 +607,36 @@ export default function BookReaderScreen() {
       </BooksSheet>
 
       <BooksSheet visible={settingsOpen} onClose={() => setSettingsOpen(false)} title={tx("readingSettings")}>
+        <View style={{ flexDirection: "row", gap: 8, marginBottom: 16 }}>
+          {(["pages", "scroll"] as Turning[]).map((m) => (
+            <BookChip
+              key={m}
+              active={prefs.mode === m}
+              label={tx(m === "pages" ? "pageTurn" : "scroll")}
+              style={{ flex: 1 }}
+              onPress={() => {
+                if (prefs.mode === m) return;
+                const p = bookId ? readPlace(bookId) : null;
+                restored.current = 0;
+                setStart(p && p.no === no ? { no, pct: p.pct, para: p.para ?? -1, at: p.at ?? 0 } : null);
+                setPrefs((v) => ({ ...v, mode: m }));
+              }}
+            />
+          ))}
+        </View>
         <Text style={styles.settingLabel}>{tx("pageLook")}</Text>
         <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
-          {(["night", "paper", "day", "theme"] as Look[]).map((k) => {
+          {(["paper", "night", "day", "theme"] as Look[]).map((k) => {
             const l = LOOKS[k];
             const on = prefs.look === k;
             const label = tx(k === "night" ? "lookNight" : k === "paper" ? "lookPaper" : k === "day" ? "lookDay" : "lookTheme");
             return (
               <Pressable key={k} onPress={() => setPrefs((p) => ({ ...p, look: k }))} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} style={{ flex: 1, alignItems: "center", gap: 4 }}>
                 <KeepDarkScope>
-                  <View style={[styles.lookSwatch, { backgroundColor: l ? l.bg : c.chipBg, borderColor: on ? "#FFFFFF" : c.hairline, borderWidth: on ? 2 : 1 }]}>
-                    <Text style={{ fontFamily: SERIF, fontSize: 17, color: l ? l.ink : "#FFFFFF" }}>{"Aa"}</Text>
+                  <View style={[styles.lookRing, { borderColor: on ? (light ? "#111114" : "#FFFFFF") : "transparent" }]}>
+                    <View style={[styles.lookSwatch, { backgroundColor: l ? l.bg : themePaper.paper, borderColor: light ? "rgba(17,17,20,0.14)" : "rgba(255,255,255,0.14)" }]}>
+                      <Text style={{ fontFamily: SERIF, fontSize: 17, color: l ? l.ink : themePaper.ink }}>{"Aa"}</Text>
+                    </View>
                   </View>
                 </KeepDarkScope>
                 <Text style={styles.small}>{label}</Text>
@@ -511,6 +667,26 @@ export default function BookReaderScreen() {
         {book && isSignedIn && highlights.length ? (
           <KitButton variant="quiet" label={tx("exportHighlights")} onPress={exportHighlights} style={{ marginTop: 20 }} />
         ) : null}
+      </BooksSheet>
+
+      <BooksSheet visible={contentsOpen} onClose={() => setContentsOpen(false)} title={tx("contents")} subtitle={book?.title}>
+        {(contents || []).filter((k) => k.access !== "scheduled" && k.status !== "draft").map((k) => {
+          const on = k.no === no;
+          return (
+            <Pressable key={k.no} onPress={() => { setContentsOpen(false); if (!on) goChapter(k.no); }} accessibilityRole="button" accessibilityState={{ selected: on }}>
+              <View style={[styles.contentsRow, { borderBottomColor: c.hairline }]}>
+                <Text style={[styles.small, { width: 26 }, on ? { color: BOOK_INK, fontWeight: "600" } : null]}>{k.no}</Text>
+                <Text numberOfLines={1} style={{ flex: 1, color: BOOK_INK, fontFamily: SERIF, fontSize: 15, fontWeight: on ? "700" : "400" }}>{k.title}</Text>
+                {on ? <Icon name="Check" size={16} color={BOOK_INK} /> : k.access === "early" || k.access === "locked" ? <Icon name="Lock" size={14} color={BOOK_MUTED} /> : null}
+              </View>
+            </Pressable>
+          );
+        })}
+        {!contents ? [0, 1, 2, 3, 4].map((i) => <View key={i} style={{ height: 20, marginVertical: 12, borderRadius: 4, backgroundColor: c.chipBg }} />) : null}
+        <View style={{ flexDirection: "row", gap: 8, marginTop: 16 }}>
+          <KitButton fit variant="quiet" label={tx("recapSoFar")} onPress={() => { setContentsOpen(false); askRecap(); }} style={{ flex: 1 }} />
+          <KitButton fit variant="quiet" label={tx("share")} onPress={shareChapter} style={{ flex: 1 }} />
+        </View>
       </BooksSheet>
 
       <NoteSheet
@@ -561,8 +737,29 @@ export default function BookReaderScreen() {
 
       {book ? <QuoteSheet text={quote} book={book} slug={slug} no={no} onClose={() => setQuote(null)} /> : null}
 
-      <UnlockSheet target={unlock} onClose={() => setUnlock(null)} onDone={() => { setUnlock(null); load(); }} />
+      <UnlockSheet target={unlock} onClose={() => setUnlock(null)} onDone={() => { setUnlock(null); reload(); }} />
     </View>
+  );
+}
+
+/** Dark paper with a little of the theme's colour in it, like riftn.com. */
+const tintedPaper = (accent: readonly number[]) => {
+  const mix = (base: number, tint: number) => Math.round(base * 0.91 + (Number(tint) || 0) * 0.09);
+  return `rgb(${mix(23, accent[0])},${mix(23, accent[1])},${mix(27, accent[2])})`;
+};
+
+/** The page's own ink, thinned: boxes and hairlines printed on the paper. */
+const inkWash = (paper: PaperLook, alpha: number) => (paper.dark ? `rgba(236,235,240,${alpha})` : `rgba(40,32,24,${alpha})`);
+
+/** A button on the page. On paper it takes the page's ink, elsewhere the theme's key. */
+function PageButton({ paper, quiet, label, onPress, style }: { paper?: PaperLook; quiet?: boolean; label: string; onPress: () => void; style?: object }) {
+  if (!paper) return <KitButton fit variant={quiet ? "quiet" : undefined} label={label} onPress={onPress} style={style} />;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }, style]}>
+      <View style={[styles.pageButton, quiet ? { backgroundColor: inkWash(paper, 0.06), borderColor: inkWash(paper, 0.18) } : { backgroundColor: paper.ink, borderColor: paper.ink }]}>
+        <Text style={{ fontSize: 14, fontWeight: "600", textAlign: "center", color: quiet ? paper.ink : paper.dark ? "#141416" : "#ffffff" }}>{label}</Text>
+      </View>
+    </Pressable>
   );
 }
 
@@ -589,14 +786,14 @@ function SizeButton({ label, small, disabled, onPress, a11y }: { label: string; 
   );
 }
 
-function EndCard({ no, isLast, title, nextTitle, nextLocked, ink, muted, onNext, onPrev, onBook, onAsk, onShare }: {
-  no: number; isLast: boolean; title: string; nextTitle?: string; nextLocked: boolean; ink: string; muted: string;
+function EndCard({ no, isLast, title, nextTitle, nextLocked, ink, muted, paper, onNext, onPrev, onBook, onAsk, onShare }: {
+  no: number; isLast: boolean; title: string; nextTitle?: string; nextLocked: boolean; ink: string; muted: string; paper?: PaperLook;
   onNext: () => void; onPrev?: () => void; onBook: () => void; onAsk: () => void; onShare: () => void;
 }) {
   const tx = useBooksCopy();
   const c = useBookColors();
   return (
-    <View style={[styles.endCard, { borderTopColor: c.hairline }]}>
+    <View style={paper ? null : [styles.endCard, { borderTopColor: c.hairline }]}>
       <Text style={[styles.eyebrow, { color: muted, textAlign: "center" }]}>{isLast ? tx("theEnd") : tx("endOfChapter", { n: no })}</Text>
       {isLast ? <Text style={{ color: ink, fontFamily: SERIF, fontSize: 17, fontWeight: "600", textAlign: "center", marginTop: 4 }}>{tx("finishedBook", { title })}</Text> : null}
       {!isLast ? (
@@ -608,6 +805,13 @@ function EndCard({ no, isLast, title, nextTitle, nextLocked, ink, muted, onNext,
           style={{ marginTop: 16 }}
         />
       ) : null}
+      {paper ? (
+        <View style={[styles.endGrid, { marginTop: 16 }]}>
+          <PageButton paper={paper} quiet style={styles.endCell} label={tx("backToBook")} onPress={onBook} />
+          <PageButton paper={paper} quiet style={styles.endCell} label={tx("share")} onPress={onShare} />
+          <PageButton paper={paper} quiet style={styles.endCell} label={tx("recapSoFar")} onPress={onAsk} />
+        </View>
+      ) : (
       <View style={styles.endGrid}>
         {onPrev ? (
           <KitButton fit variant="quiet" style={styles.endCell} label={tx("prevChapter")} icon={<Icon name="ChevronLeft" size={16} color={BOOK_INK} />} onPress={onPrev} />
@@ -616,6 +820,7 @@ function EndCard({ no, isLast, title, nextTitle, nextLocked, ink, muted, onNext,
         <KitButton fit variant="quiet" style={styles.endCell} label={tx("recapSoFar")} icon={<Icon name="MessageCircle" size={16} color={BOOK_INK} />} onPress={onAsk} />
         <KitButton fit variant="quiet" style={styles.endCell} label={tx("share")} icon={<Icon name="Share2" size={16} color={BOOK_INK} />} onPress={onShare} />
       </View>
+      )}
     </View>
   );
 }
@@ -815,6 +1020,8 @@ const styles = StyleSheet.create({
   small: { color: BOOK_MUTED, fontSize: 13 },
   translatedBar: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 16, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8, borderWidth: StyleSheet.hairlineWidth },
   lockCard: { alignItems: "center", borderRadius: 16, padding: 16, marginTop: 16, borderWidth: StyleSheet.hairlineWidth },
+  contentsRow: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 10, borderBottomWidth: StyleSheet.hairlineWidth },
+  pageButton: { minHeight: 42, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, alignItems: "center", justifyContent: "center", borderWidth: 1 },
   lockTitle: { fontSize: 17, fontWeight: "600", marginTop: 8 },
   endCard: { marginTop: 40, paddingTop: 24, borderTopWidth: StyleSheet.hairlineWidth },
   endGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
@@ -824,6 +1031,7 @@ const styles = StyleSheet.create({
   menuRow: { height: 42, borderRadius: 10, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8, borderWidth: StyleSheet.hairlineWidth },
   settingLabel: { color: "#D4D4D8", fontSize: 13, fontWeight: "600" },
   settingRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 16 },
-  lookSwatch: { height: 48, alignSelf: "stretch", borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  lookRing: { alignSelf: "stretch", borderWidth: 2, borderRadius: 13, padding: 2 },
+  lookSwatch: { height: 44, borderWidth: 1, borderRadius: 9, alignItems: "center", justifyContent: "center" },
   bubble: { maxWidth: "92%", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
 });

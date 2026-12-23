@@ -231,8 +231,10 @@ export const booksApi = {
   importText: (text: string) => authed<ImportResult>('/import', { method: 'POST', body: { text }, timeoutMs: 60_000 }),
   unlock: (id: string, chapterNo: number) => authed<{ unlocked: boolean; already?: boolean; balance?: string }>(`/${id}/unlock`, { method: 'POST', body: { chapterNo } }),
   buy: (id: string) => authed<{ unlocked: boolean; already?: boolean; balance?: string }>(`/${id}/buy`, { method: 'POST' }),
-  progress: (id: string, chapterNo: number, pct: number, inLibrary?: boolean) =>
-    authed<{ ok: boolean }>(`/${id}/progress`, { method: 'PUT', body: { chapterNo, pct, inLibrary } }),
+  /** `percent` is 0 to 100. The server keeps a 0 to 1 share, so a bare percent
+   *  would read as "finished" from the first line on. */
+  progress: (id: string, chapterNo: number, percent: number, inLibrary?: boolean) =>
+    authed<{ ok: boolean }>(`/${id}/progress`, { method: 'PUT', body: { chapterNo, pct: Math.min(1, Math.max(0, percent / 100)), inLibrary } }),
   leaveLibrary: (id: string) => authed<{ ok: boolean }>(`/${id}/library`, { method: 'DELETE' }),
   highlights: (id: string) => authed<{ items: Highlight[] }>(`/${id}/highlights`),
   addHighlight: (id: string, body: { chapterNo: number; para: number; start: number; end: number; text: string; color: HighlightColor; note?: string }) =>

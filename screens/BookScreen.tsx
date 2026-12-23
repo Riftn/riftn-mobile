@@ -80,7 +80,7 @@ export default function BookScreen() {
     const next = !data?.inLibrary;
     setData((d) => (d ? { ...d, inLibrary: next } : d));
     try {
-      if (next) await booksApi.progress(book.id, data?.progress?.chapterNo || 0, data?.progress?.pct || 0, true);
+      if (next) await booksApi.progress(book.id, data?.progress?.chapterNo || 0, (data?.progress?.pct || 0) * 100, true);
       else await booksApi.leaveLibrary(book.id);
     } catch (err) {
       setData((d) => (d ? { ...d, inLibrary: !next } : d));
