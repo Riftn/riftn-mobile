@@ -10,6 +10,7 @@ import {
 import { markHlsFailed } from '../../libs/hls-fallback';
 import { Image } from 'react-native';
 import { ASSISTANT_ADDRESS } from '../../libs/assistant';
+import { RIFTN_GOLD_BADGE } from '../../libs/riftnGoldBadge';
 
 jest.mock('../../config/env', () => ({
   __esModule: true,
@@ -601,6 +602,17 @@ describe('libs/misc', () => {
       const b = getDefaultBanner('bob');
       expect(a).toBeDefined();
       expect(b).toBeDefined();
+    });
+  });
+
+  describe('assistant badge', () => {
+    it('draws the gold badge without giving the account the tier', () => {
+      for (const username of ['assistant', '@Assistant', ASSISTANT_ADDRESS]) {
+        expect(getBadgeUrlFor({ username, badgeBalance: 460 })).toBe(RIFTN_GOLD_BADGE);
+      }
+      expect(getBadgeUrl(0, { username: 'assistant' })).toBe(RIFTN_GOLD_BADGE);
+      expect(getBadgeName(460, { username: 'assistant' })).toBeUndefined();
+      expect(getBadgeUrlFor({ username: 'assistant_fan', badgeBalance: 460 })).toBeUndefined();
     });
   });
 });

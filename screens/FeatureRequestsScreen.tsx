@@ -86,6 +86,7 @@ import { FIELD_TEXT } from "../theme/inputs";
 import { getAvatarUrl } from "../libs/misc";
 import { formatCompactNumber } from "../libs";
 import { useUser, useAuthState } from "../context/AuthContext";
+import { getAuthToken } from "../libs/auth.utils";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { useAppTheme } from "../context/ThemeContext";
 import { useMetaGrey } from "../theme/metaGrey";
@@ -1496,6 +1497,13 @@ function FeatureRequestsBoard() {
                   return;
                 }
                 if (data === "hq:exit") { closeOffice(); return; }
+                // Chat in HQ uses this account. Only the HQ page itself is answered.
+                if (data === "hq:token") {
+                  void (isAuthed ? getAuthToken() : Promise.resolve(null)).then((token) =>
+                    officeView.current?.postMessage(JSON.stringify({ type: "hq:auth", token: token || "" })));
+                  return;
+                }
+                if (data === "hq:signin") { closeOffice(); openSignIn(); return; }
                 if (!/^hq:draft:(Echo|Mira|Kai|Juno|Atlas)$/.test(data)) return;
                 stopReading();
                 setRecipient(data.slice(9));
