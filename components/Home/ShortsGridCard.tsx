@@ -8,8 +8,9 @@ import { shareAudioWhenSilent } from "../../libs/videoAudioMixing";
 import { GRID_PREVIEW_BUFFER_OPTIONS } from "../../libs/videoBuffering";
 import Icon from "../ui/Icon";
 import { PostLikeIcon } from "../ui/PostLikeIcon";
-import { getShortsThumbnailUrl, getPlaybackUrl, getAvatarUrl, buildCdnPath, buildFeedImageUrls, getBadgeUrlFor, getBadgeHoverOpticalStyle } from "../../libs/misc";
-import { markHlsFailed, useHlsFallback } from "../../libs/hls-fallback";
+import { getShortsThumbnailUrl, getAvatarUrl, buildCdnPath, buildFeedImageUrls, getBadgeUrlFor, getBadgeHoverOpticalStyle } from "../../libs/misc";
+import { markHlsFailed } from "../../libs/hls-fallback";
+import { usePlaybackUrl } from "../../hooks/usePlaybackUrl";
 import Avatar from "../common/Avatar";
 import BadgeArtwork from "../common/BadgeArtwork";
 import { formatCompactNumber } from "../../libs/numbers.util";
@@ -208,7 +209,7 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
   // previews/{id}.mp4 path does NOT exist on the CDN, so never fall back to it.
   // Otherwise the post's own playback source, the HLS ladder when it has one.
   // Never resolveCdn: that is the image transform, which cannot serve a video.
-  const playbackUrl = useHlsFallback(() => getPlaybackUrl({ tokenId, hlsUrl: item.hlsUrl }));
+  const playbackUrl = usePlaybackUrl({ tokenId, hlsUrl: item.hlsUrl });
   const previewUrl = useMemo(() => {
     if (item.postType === "feed-images") return undefined;
     const clip = item.previewUrl;

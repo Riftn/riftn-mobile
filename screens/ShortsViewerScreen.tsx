@@ -39,7 +39,8 @@ import { useShortFrameWatch } from "../hooks/useShortFrameWatch";
 import { noteShortClock, noteShortSeek } from "../libs/shortRestartWatch";
 import { noteShortsViewerOpened, useStuckShortReport } from "../hooks/useStuckShortReport";
 import { usePlaybackRecovery } from '../hooks/usePlaybackRecovery';
-import { markHlsFailed, useHlsFallback } from '../libs/hls-fallback';
+import { markHlsFailed } from '../libs/hls-fallback';
+import { usePlaybackUrl } from '../hooks/usePlaybackUrl';
 import { PersistentVideoView } from '../components/common/PersistentVideoView';
 import { isPictureInPicturePlayer, canStartVideo, subscribePictureInPicture, getPictureInPicturePlayer } from '../libs/pictureInPicture';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -141,7 +142,6 @@ import { appliedEngagementWeight } from "../libs/engagement-weight";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import {
   getVideoUrl,
-  getPlaybackUrl,
   getShortsThumbnailUrl,
   resolveThumbnail,
   DEFAULT_BANNER_SENTINEL,
@@ -681,7 +681,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
   const showLockCard = (subLocked || otherLocked) && !shortAccess.data?.url;
   // Otherwise the same string FeedCard plays, so a card opened into the
   // viewer keeps its player: the HLS ladder when the post has one, else the MP4.
-  const playbackUrl = useHlsFallback(() => getPlaybackUrl({ tokenId: (item as any).__playbackTokenId ?? tokenId, hlsUrl: item.hlsUrl }));
+  const playbackUrl = usePlaybackUrl({ tokenId: (item as any).__playbackTokenId ?? tokenId, hlsUrl: item.hlsUrl });
   const photoSongUrl = photoMedia?.soundtrackUrl;
   // A photo short's song loads from its direct link (no redirect hops).
   const photoSongSrc = useDirectStream(photoSongUrl);
@@ -1569,7 +1569,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
       // yank it back to wherever playback still is.
       if (scrubbingRef.current) { noteShortSeek(); return; }
       if (isActive && !photoSongUrl) {
-        const restart = noteShortClock(String(tokenId), player, videoUrl || null, currentTime ?? 0);
+        const restart = noteShortClock(String(tokenId), player, videoUrl || null, currentTime ?? 0, Date.now(), total);
         if (restart) {
           require('../libs/errorReporter').reportError('ShortsViewer', ['short restarted by itself'], {
             level: 'info', metadata: { postId: tokenId, ...restart, kind: /\.m3u8/i.test(videoUrl || '') ? 'hls' : 'mp4', status: player.status, owners: videoSession.claims.length },
@@ -1598,6 +1598,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
       clearInterval(fallback);
       try { sub.remove(); } catch { /* The player may already be released. */ }
       try { player.timeUpdateEventInterval = 0; } catch {}
+      if (!isActiveRef.current) noteShortSeek();
     };
   }, [isActive, ownsVideo, player, progress, photoSongUrl, tokenId, videoUrl, videoSession]);
 

@@ -173,8 +173,8 @@ import PhotoTagSheet from "../PhotoTags/PhotoTagSheet";
 import { removeMyPhotoTag, setPhotoTags, type PhotoTag } from "../../services/photo-tags.service";
 // Direct module imports, not the `libs` barrel — it `export *`s the axios
 // client and auth utils into every card module.
-import { getAvatarUrl, getBadgeUrlFor, getImageUrl, getImageUrlApiSimple, buildFeedImageUrls, getAudioUrl, getVideoUrl, getPlaybackUrl, getShortsThumbnailUrl, resolveThumbnail, DEFAULT_BANNER_SENTINEL } from "../../libs/misc";
-import { useHlsFallback } from "../../libs/hls-fallback";
+import { getAvatarUrl, getBadgeUrlFor, getImageUrl, getImageUrlApiSimple, buildFeedImageUrls, getAudioUrl, getVideoUrl, getShortsThumbnailUrl, resolveThumbnail, DEFAULT_BANNER_SENTINEL } from "../../libs/misc";
+import { usePlaybackUrl } from "../../hooks/usePlaybackUrl";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import { toastError, toastSuccess, toastWithAction } from "../../libs/toast";
 import { copyToClipboard } from "../../libs/clipboard.utils";
@@ -615,7 +615,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // need the file.
   // A video carousel's slide plays its own file; everything else stays the post's.
   const playbackTokenId = (item as any).__playbackTokenId ?? tokenId;
-  const videoPlaybackUrl = useHlsFallback(() => getPlaybackUrl({ tokenId: playbackTokenId, hlsUrl: item.hlsUrl }));
+  const videoPlaybackUrl = usePlaybackUrl({ tokenId: playbackTokenId, hlsUrl: item.hlsUrl });
   const isWatchedVideo = useIsWatchedVideo(contentType === "video" || contentType === "short" ? tokenId : undefined);
   // Which post this card is showing. Everything the card remembers about a
   // post (open sheets, edits, a deletion) is held against this, so none of it
