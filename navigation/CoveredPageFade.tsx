@@ -4,8 +4,11 @@ import { useTransitionProgress } from "react-native-screens";
 import { useAppTheme } from "../context/ThemeContext";
 
 type Listenable = {
-  addListener: (type: "transitionStart", cb: (e: { data?: { closing?: boolean } }) => void) => () => void;
+  addListener: (type: "transitionStart" | "transitionEnd" | "focus" | "blur", cb: (e: { data?: { closing?: boolean } }) => void) => () => void;
 };
+
+/** Longer than any slide; this only matters if the page's "arrived" never comes. */
+const ARRIVE_BACKSTOP_MS = 900;
 
 /**
  * iPhone, canvas themes: the page a push covers fades out under the new one,
@@ -23,6 +26,13 @@ type Listenable = {
  *
  * Only a page that a push has covered once fades back in: until then its
  * progress values are still the defaults, which would read as "hidden".
+ *
+ * A covered page is frozen, and freezing lets go of the values behind the
+ * fade while they say "covered". If it wakes up after the slide has already
+ * finished (a reply just sent keeps the app busy), no later progress comes to
+ * correct them and the page stayed invisible: a blank screen until the app was
+ * restarted. So a page that has arrived always puts them back to "in view".
+ *
  * Sheets and transparent modals never send these events to the page under
  * them, so that page stays as it is.
  */
@@ -42,6 +52,24 @@ export default function CoveredPageFade({ navigation, children }: { navigation: 
   useEffect(() => navigation.addListener("transitionStart", (e) => {
     if (e?.data?.closing) armed.setValue(1);
   }), [navigation, armed]);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const inView = () => {
+      closing.setValue(0);
+      goingForward.setValue(0);
+      progress.setValue(1);
+    };
+    const offs = [
+      navigation.addListener("transitionEnd", (e) => { if (!e?.data?.closing) inView(); }),
+      navigation.addListener("focus", () => {
+        clearTimeout(timer);
+        timer = setTimeout(inView, ARRIVE_BACKSTOP_MS);
+      }),
+      navigation.addListener("blur", () => clearTimeout(timer)),
+    ];
+    return () => { clearTimeout(timer); offs.forEach((off) => off()); };
+  }, [navigation, closing, goingForward, progress]);
 
   const opacity = useMemo(() => {
     // Covered by a push: closing 1, goingForward 1. Gone by 70% of the slide.
