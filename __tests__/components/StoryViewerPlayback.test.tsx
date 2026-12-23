@@ -195,6 +195,37 @@ it('animates only author changes and stops immediately when motion is reduced', 
   dispose();
 });
 
+it('never takes backfaceVisibility off the page while people are flicked through', () => {
+  // The very diff React Native sends to the phone. Android throws on a null here.
+  const { diff } = jest.requireActual('react-native/Libraries/ReactNative/ReactFabricPublicInstance/ReactNativeAttributePayload');
+  const attributes = { style: { backfaceVisibility: true, backgroundColor: true, overflow: true } };
+  const { viewer, dispose } = mount([30_000], 'owner', 'other');
+  act(() => mockReduceMotion(false));
+  const page = () => ({ style: viewer.getByTestId('story-page').props.style });
+  const tap = (side: number) => fireEvent.press(viewer.UNSAFE_getAllByType(Pressable)
+    .filter(node => node.props.delayLongPress === 180)[side]);
+  const settle = () => act(() => mockStart.mock.calls.at(-1)![0]({ finished: true }));
+  const sent: Record<string, unknown>[] = [];
+  let before = page();
+  const step = (run: () => void) => {
+    run();
+    const after = page();
+    sent.push(diff(before, after, attributes) ?? {});
+    before = after;
+  };
+  for (let flick = 0; flick < 20; flick++) {
+    step(() => tap(flick % 2 ? 0 : 1));
+    // Every third flick lands before the turn has finished.
+    if (flick % 3) step(settle);
+  }
+  expect(mockStart).toHaveBeenCalledTimes(20);
+  // The turn really does put its style on and take it off again.
+  expect(sent.some(update => update.backgroundColor === '#000')).toBe(true);
+  expect(sent.some(update => update.backgroundColor === null)).toBe(true);
+  expect(sent.filter(update => update.backfaceVisibility === null)).toEqual([]);
+  dispose();
+});
+
 it('offers Follow only to people you are known not to follow', () => {
   const shown = (state?: { isFollowing: boolean; isFollowRequestPending?: boolean }) => {
     mockFollow = state ? { friend: state } : {};
