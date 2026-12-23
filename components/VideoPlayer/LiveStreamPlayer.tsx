@@ -105,6 +105,7 @@ import LiveEventBanner from "../LiveViewer/LiveEventBanner";
 import type { EventBannerData } from "../LiveViewer/LiveEventBanner";
 import { hlsUrlFor, isBigEvent, liveThumbnailFor } from "../../libs/live-ingest";
 import { useAutoLight } from "../../libs/useAutoLight";
+import { useGuestRoom } from "../../libs/guest-room";
 import { isSharedLiveReady, onLiveStall, isSharedLivePlayerPlaying, markBigEventLive, useSharedLivePlayer } from "../../libs/sharedLivePlayer";
 import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, setLightChoice, waitForLightCopy } from "../../libs/liveLightCopy";
 import { useWhepStream } from "../../hooks/useWhepStream";
@@ -259,14 +260,13 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 
   // Refs for cleanup closures — always read latest values, never stale
   const streamIdRef = useRef<string | null>(null);
-  const coStreamBrowserRef = useRef(false);
-  const [coStreamBrowserOpen, setCoStreamBrowserOpen] = useState(false);
+  // On someone's live as a guest: the host is heard directly there, so this
+  // copy of the broadcast, seconds behind, stops.
+  const onScreen = !!useGuestRoom();
+  const onScreenRef = useRef(onScreen);
+  onScreenRef.current = onScreen;
   // The clip sheet is playing the clip: the stream behind goes quiet meanwhile.
   const [clipPreviewing, setClipPreviewing] = useState(false);
-  const setCoStreamBrowser = useCallback((open: boolean) => {
-    coStreamBrowserRef.current = open;
-    setCoStreamBrowserOpen(open);
-  }, []);
   const isSignedInRef = useRef(isSignedIn);
   useEffect(() => { isSignedInRef.current = isSignedIn; }, [isSignedIn]);
 
@@ -1416,7 +1416,6 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       const sid = streamIdRef.current;
       if (!sid || !navigation.isFocused()) return;
       if (state === "active") {
-        if (coStreamBrowserRef.current) setCoStreamBrowser(false);
         const mini = getLiveMini();
         if (mini?.streamId === sid && mini.mode === "away") closeLiveMini();
         try {
@@ -1428,7 +1427,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         // the player; iPhone hands the sound to the mini player), so the
         // viewer stays in the audience.
         const mini = buildMiniRef.current();
-        if (mini && !mini.paused && !isMutedRef.current && !coStreamBrowserRef.current) {
+        if (mini && !mini.paused && !isMutedRef.current && !onScreenRef.current) {
           // An iPhone live over WebRTC floats by itself; if the system turns
           // the window down, onFloatRefused keeps the sound going instead.
           return;
@@ -1822,7 +1821,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // `hideTopControls` and no mute button in the header, a viewer who had
   // ever muted a feed card got a silent stream and nothing to press.
   const [isMuted, setIsMuted] = useState(() => restoredFromMini?.muted ?? embedded);
-  const playbackMuted = isMuted || coStreamBrowserOpen || clipPreviewing;
+  const playbackMuted = isMuted || onScreen || clipPreviewing;
 
   // Muting the stream mutes the tip readings with it. They are spoken by the
   // phone's speech engine, so the player's own volume does not reach them; a
@@ -1920,7 +1919,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     paused: isPausedEffective,
     canFloat: () => {
       const mini = buildMiniRef.current();
-      return !!mini && !mini.paused && !isMutedRef.current && !coStreamBrowserRef.current;
+      return !!mini && !mini.paused && !isMutedRef.current && !onScreenRef.current;
     },
     onFloatRefused: () => {
       const mini = buildMiniRef.current();
@@ -2775,7 +2774,6 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     username: user?.username,
     enabled: viewerFocused && isLiveEffective && !isEndedEffective && isPlayable && !isStreamOwner,
     onSignIn: () => requireAuth(() => undefined),
-    setBrowserOpen: setCoStreamBrowser,
   });
   // Your name exactly as your own chat line draws it.
   const flyerName: string = (user as any)?.displayName || (user as any)?.username || "";
@@ -3069,7 +3067,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           /* The shared HLS player is loading while WebRTC tries. Only the
              winning transport plays, so the picture cannot start over. */
           <LiveLoadingPoster uri={loadingPoster} />
-        ) : whepLive.suspended ? null : (isLiveEffective || isEndedEffective) && effectiveVideoUrl ? (
+        ) : onScreen || whepLive.suspended ? null : (isLiveEffective || isEndedEffective) && effectiveVideoUrl ? (
           <VideoArea
             isTranscoding={false}
             isLockedOrPPV={!!isLockedOrPPV}

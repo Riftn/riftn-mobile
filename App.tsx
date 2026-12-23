@@ -115,6 +115,7 @@ import ChristmasIntroOnce from "./components/Christmas/ChristmasIntroOnce";
 import { setUploadCacheKey, hydrateUploadStore, clearUploadStore } from "./store/upload.store";
 import { CallProvider } from "./context/CallContext";
 import CallModalsHost from "./components/Call/CallModalsHost";
+import GuestRoomHost from "./components/LiveViewer/GuestRoomHost";
 import CallMiniPlayer from "./components/Call/CallMiniPlayer";
 import { StageProvider } from "./context/StageContext";
 import StagesModalsHost from "./components/Stages/StagesModalsHost";
@@ -882,6 +883,7 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
                         <ShippedFeatureNotice />
                         <OnlinePresenceHost />
                         <ListeningHost />
+                        <GuestRoomHost />
                         <CallModalsHost />
                         <CallMiniPlayer />
                         {/* New messages while the app is open: pull down to reply. */}

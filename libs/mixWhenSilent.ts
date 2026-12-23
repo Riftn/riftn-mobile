@@ -37,7 +37,7 @@ export function somethingAudible(): boolean {
   } catch {}
   try {
     const { visualActivity } = require("./visualActivity") as typeof import("./visualActivity");
-    if (visualActivity.isCallBusy()) return true;
+    if (visualActivity.isCallBusy() || visualActivity.isPublishingLive()) return true;
   } catch {}
   try {
     const { getStageRecordingPlayer } = require("./stage-playback") as typeof import("./stage-playback");

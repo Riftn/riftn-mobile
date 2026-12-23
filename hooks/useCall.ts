@@ -16,6 +16,7 @@ import { formatCallDuration } from "../libs/callDuration";
 import { visualActivity } from "../libs/visualActivity";
 import { revokeAudioFocus } from "../libs/audioFocus";
 import { revokeAllFeedVideo } from "../libs/feedVideoFocus";
+import { endGuestLinkForCall } from "../libs/guest-room";
 import { moderateCall, NO_CALL_MODERATION, readCallModeration, removedMinutesLeft, type CallModAction, type GroupCallModeration } from "../libs/groupCallModeration";
 import { holdGroupCallPresence, sendGroupCallMod, updateGroupCallPresence, readGroupCallRoster, groupCallLoad, groupCallChannel, groupCallUid, GROUP_CALL_MAX_RING, PUBLIC_CHAT_CALL_ID } from "../libs/groupCall";
 import { startCallRingtone, stopCallRingtone } from "../libs/call-ringtone";
@@ -581,6 +582,7 @@ export function useCall(): UseCallReturn {
       }
       if (!current()) return false;
       revokeAllFeedVideo(); revokeAudioFocus();
+      endGuestLinkForCall();
       const engine = createAgoraRtcEngine();
       /** Somebody is on the other end: the call is live and its clock starts. */
       /** Last video state per remote uid, so a recovery from a frozen frame is not treated as a new picture. */

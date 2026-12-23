@@ -112,7 +112,7 @@ interface Props {
   onShare: () => void;
   coStreamAction?: {
     label: string;
-    icon: "Hand" | "X" | "ExternalLink";
+    icon: "Hand" | "X" | "Video";
     busy: boolean;
     onPress: () => void;
   } | null;
