@@ -200,6 +200,8 @@ export interface NotificationItem {
   bountyType?: 'viewer' | 'commentor';
   // Metadata with deep link and external URLs
   metadata?: {
+    /** A tip on a Build request: which one. */
+    requestId?: string;
     /** like: one person's likes over a day, grouped into this row (newest first). */
     likedPosts?: Array<{ tokenId: number; thumbnail?: string; title?: string; postType?: string }>;
     kind?: string;

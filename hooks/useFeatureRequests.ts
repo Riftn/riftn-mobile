@@ -21,6 +21,7 @@ import {
 } from "@tanstack/react-query";
 import { supabase } from "../services/supabase";
 import { useUser } from "../context/AuthContext";
+import { useFocusedInterval } from "./useFocusedInterval";
 import { withWalletHeader } from "../libs/supabase-wallet-client";
 import { toastError, toastSuccess, toastWarning } from "../libs/toast";
 import { isNetworkFailure } from "../libs/friendly-error";
@@ -145,6 +146,35 @@ export function patchFeatureRow(
 }
 
 /** Edits and deletes refresh every list that can hold the row, not only Requests. */
+/** How often an open board looks for new requests. */
+const BOARD_REFRESH_MS = 60_000;
+/** Past this many loaded pages the reader is deep in the list: leave it still. */
+const BOARD_REFRESH_PAGES = 2;
+
+/**
+ * Keeps an open board current. The screen stays mounted once visited, so
+ * coming back to it, or to the app, never asked for new requests again; they
+ * showed up only after a restart.
+ */
+export function useBoardRefresh() {
+  const queryClient = useQueryClient();
+  useFocusedInterval(
+    () => {
+      for (const queryKey of FEATURE_ROW_KEYS) {
+        void queryClient.refetchQueries({
+          queryKey,
+          type: "active",
+          predicate: ({ state }) =>
+            ((state.data as { pages?: unknown[] } | undefined)?.pages?.length ?? 0) <= BOARD_REFRESH_PAGES,
+        });
+      }
+      void queryClient.refetchQueries({ queryKey: ["feature-requests-total-count"], type: "active" });
+    },
+    BOARD_REFRESH_MS,
+    { catchUp: true },
+  );
+}
+
 function invalidateFeatureRows(queryClient: ReturnType<typeof useQueryClient>) {
   for (const queryKey of FEATURE_ROW_KEYS) queryClient.invalidateQueries({ queryKey });
   queryClient.invalidateQueries({ queryKey: ["feature-requests-total-count"] });

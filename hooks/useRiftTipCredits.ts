@@ -93,7 +93,7 @@ export async function buyRiftTipPack(productId: string, accountToken: string) {
 }
 
 export function sendRiftCreditTip(input: {
-  environment: Environment; key: string; credits: number; tokenId?: number; commentId?: string; to?: string;
+  environment: Environment; key: string; credits: number; tokenId?: number; commentId?: string; requestId?: string; to?: string;
 }) {
   return apiClient.post("/rift-tip-credits/tip", input);
 }

@@ -4652,6 +4652,7 @@
     "global": "Global"
   },
   "features": {
+    "tipsProgress": "{{shipped}} of {{needed}} shipped builds. Tips open for you at {{needed}}.",
     "pickAnOption": "Pick an option",
     "options": "Options",
     "optionsIntro": "These builds have options to choose from. Reply with your pick, anyone can answer.",

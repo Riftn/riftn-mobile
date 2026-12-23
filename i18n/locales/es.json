@@ -4477,6 +4477,7 @@
     "global": "Global"
   },
   "features": {
+    "tipsProgress": "{{shipped}} de {{needed}} builds publicados. Las propinas se abren para ti al llegar a {{needed}}.",
     "pickAnOption": "Elige una opción",
     "options": "Opciones",
     "optionsIntro": "Estas ideas tienen opciones para elegir. Responde con tu elección, cualquiera puede hacerlo.",
