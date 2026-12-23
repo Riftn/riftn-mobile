@@ -6,8 +6,8 @@ import { toastWithAction } from "./toast";
 import { appTokensToAiCredits, getAppTokensConfig, getMyAppTokens, newAppTokenKey, toTokenAmount } from "../services/app-tokens.service";
 
 /**
- * Paying Riftn itself from the Tokens balance: texts, multi-posting, voices and
- * channel moves. Mirrors web src/lib/riftn-pay.ts.
+ * Paying Riftn itself from the Tokens balance: texts, multi-posting, voices,
+ * Stages read out in your language and channel moves. Mirrors web src/lib/riftn-pay.ts.
  *
  * The server answers with a receipt, which goes to the feature where a
  * transaction hash used to go (chain 0). The request key is saved before
@@ -16,7 +16,7 @@ import { appTokensToAiCredits, getAppTokensConfig, getMyAppTokens, newAppTokenKe
  * charge.
  */
 
-export type RiftnPayPurpose = "social" | "voice-clone" | "sms" | "migration";
+export type RiftnPayPurpose = "social" | "voice-clone" | "dub" | "sms" | "migration";
 
 /** Where a chain id would go. */
 export const TOKEN_CHAIN_ID = 0;
@@ -114,8 +114,13 @@ export function toastTokensShort(error: unknown): boolean {
   return true;
 }
 
+/** The feature says it was already paid: the saved key must not be offered to the next purchase. */
+export function forgetRiftnPayment(input: { wallet: string; purpose: RiftnPayPurpose; item: string; amount: number }): void {
+  storage.delete(slotKey([input.wallet.toLowerCase(), input.purpose, input.item, Math.ceil(input.amount)]));
+}
+
 /** Android's Buy tab takes any currency; the App Store build sells Tokens from the wallet. */
-function openBuyTokens(): void {
+export function openBuyTokens(): void {
   const { navigationRef } = require("../App");
   const { ScreenNames } = require("../navigation/ScreenNames");
   if (navigationRef.isReady()) navigationRef.navigate(ScreenNames.Dpay, { initialTab: DIGITAL_PURCHASES_ENABLED ? "buy" : "wallet" });
