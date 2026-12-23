@@ -32,6 +32,8 @@ import { formatCount } from "../libs/format-count";
 import { appLocale } from "../libs/date.util";
 import { useRtlRows, RTL_ALIGN } from "../libs/rtl-rows";
 import { theme } from "../theme";
+import { DayRow, EarningsCalendar, StoodOut, TopPosts, chartPins } from "../components/Earnings/EarningsHighlights";
+import { monthRange } from "../libs/earnings-insights";
 import EarningsComparisonCard from "../components/Earnings/EarningsComparisonCard";
 import { CommandSections } from "./CommandCentreScreen";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -233,8 +235,98 @@ function SourceMix({ data, onPick }: { data: EarningsSummary; onPick: (s: Earnin
   );
 }
 
-function Overview({ data, previous, compare, onCompare, onSource, onWallet }: {
+/** Money short enough for a calendar cell; the open day has the exact figure. */
+function cellMoney(n: number): string {
+  if (n >= 1000) return formatCount(n);
+  const digits = n < 1 ? 2 : n < 10 ? 1 : 0;
+  try {
+    return n.toLocaleString(appLocale() || "en", { maximumFractionDigits: digits });
+  } catch {
+    return n.toFixed(digits);
+  }
+}
+
+const bucketPost = (b: EarningsSummary["buckets"][number]) => (b.top?.post && !b.top.post.deleted ? b.top.post : null);
+
+/** Net earned as a line, with the posts behind the best days standing on it. */
+function HeroChart({ data, previous }: { data: EarningsSummary; previous: EarningsSummary | null }) {
+  const { t } = useTranslation();
+  if (data.buckets.length < 3 || !data.buckets.some((b) => b.net > 0)) return null;
+  const month = data.granularity === "month";
+  const prev = previous && previous.granularity === data.granularity ? previous.buckets.slice(-data.buckets.length) : null;
+  const label = t("earnings.netEarned", { defaultValue: "Net earned" });
+  return (
+    <View style={{ marginTop: 10 }}>
+      <TrendChart
+        height={190}
+        label={label}
+        format={money}
+        parts={[label]}
+        points={data.buckets.map((b) => ({ tick: bucketLabel(b.key, month), title: bucketLabel(b.key, month, true), values: [b.net] }))}
+        previous={prev ? prev.map((b) => b.net) : null}
+        previousTitles={prev ? prev.map((b) => bucketLabel(b.key, month, true)) : undefined}
+        pins={chartPins(data.buckets.map((b) => ({ value: b.net, post: bucketPost(b) })))}
+      />
+    </View>
+  );
+}
+
+/** What one day's money came from: a line per source, with the post behind most of it. */
+function EarningsDay({ day, tz }: { day: string; tz: string }) {
+  const { t } = useTranslation();
+  const navigation = useNavigation<any>();
+  const range = { from: day, to: day };
+  const { data, isLoading, refetch } = useQuery({ queryKey: ["earnings", range, tz], queryFn: () => getEarnings(range, tz), staleTime: 60_000 });
+  if (isLoading) return <View style={styles.dayLoading}><DeHubLoader size={32} /></View>;
+  if (!data) return <KitButton variant="quiet" label={t("common.retry", { defaultValue: "Retry" })} onPress={() => void refetch()} />;
+  return (
+    <>
+      {data.sources.filter((s) => s.gross > 0).sort((a, b) => b.net - a.net).map((s) => {
+        const top = data.topContent
+          .filter((c) => (c.sources[s.source] ?? 0) > 0 && c.post && !c.post.deleted)
+          .sort((a, b) => (b.sources[s.source] ?? 0) - (a.sources[s.source] ?? 0))[0]?.post ?? null;
+        return (
+          <DayRow
+            key={s.source}
+            post={top}
+            title={sourceLabel(t, s.source)}
+            sub={[t("earnings.payments", { n: formatCount(s.count), defaultValue: "{{n}} payments" }), top?.name?.trim()].filter(Boolean).join(" · ")}
+            value={money(s.net)}
+            onPress={top ? () => navigation.navigate(ScreenNames.FeedDetail, { postId: String(top.tokenId) }) : undefined}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+/** The month calendar keeps its own month, whatever range the page shows. */
+function Calendar({ tz, since }: { tz: string; since: string | null }) {
+  const today = localDay(new Date());
+  const [month, setMonth] = useState(today.slice(0, 7));
+  const range = monthRange(month, today);
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ["earnings", range, tz], queryFn: () => getEarnings(range, tz), staleTime: 60_000 });
+  return (
+    <EarningsCalendar
+      month={month}
+      onMonth={setMonth}
+      today={today}
+      firstMonth={since?.slice(0, 7)}
+      days={data?.buckets.map((b) => ({ date: b.key, value: b.net, post: bucketPost(b) }))}
+      loading={isLoading}
+      failed={isError}
+      onRetry={() => void refetch()}
+      format={money}
+      formatCell={cellMoney}
+      renderDay={(d) => <EarningsDay day={d.date} tz={tz} />}
+    />
+  );
+}
+
+function Overview({ data, previous, compare, onCompare, onSource, onWallet, onPost, tz }: {
   data: EarningsSummary;
+  tz: string;
+  onPost: (tokenId: number, mine: boolean) => void;
   /** The period before, fetched only while comparing. */
   previous: EarningsSummary | null;
   compare: boolean;
@@ -250,6 +342,26 @@ function Overview({ data, previous, compare, onCompare, onSource, onWallet }: {
         <Text style={styles.tileLabel}>{t("earnings.netEarned", { defaultValue: "Net earned" })}</Text>
         <TokenAmount amount={money(data.totals.net)} size={22} style={styles.hero} numberOfLines={1} />
         <ChartChange now={data.totals.net} before={data.previous?.net} format={money} />
+        <HeroChart data={data} previous={compare ? previous : null} />
+      </PageSection>
+      {data.granularity === "day" ? (
+        <StoodOut
+          days={data.buckets.map((b) => ({ date: b.key, value: b.net, post: bucketPost(b) }))}
+          hours={data.payHours}
+          hoursOf="pay"
+          format={money}
+        />
+      ) : null}
+      <Calendar tz={tz} since={data.lifetime.since} />
+      <TopPosts
+        title={t("earningsView.topEarned", { defaultValue: "Posts that earned the most" })}
+        posts={data.topContent.filter((c) => !c.post?.deleted).map((c) => ({
+          tokenId: c.tokenId, name: c.post?.name, postType: c.post?.postType, value: c.net,
+          onPress: () => onPost(c.tokenId, !!c.post?.mine),
+        }))}
+        format={money}
+      />
+      <PageSection title={t("earningsView.breakdown", { defaultValue: "Breakdown" })}>
         <View style={styles.grid}>
           <Tile label={t("earnings.gross", { defaultValue: "Gross" })} value={money(data.totals.gross)} sub={t("earnings.payments", { n: formatCount(data.totals.count), defaultValue: "{{n}} payments" })} />
           <Tile label={t("earnings.fees", { defaultValue: "Riftn fees" })} value={`${data.totals.fees ? "−" : ""}${money(data.totals.fees)}`} sub={t("earnings.feesSub", { defaultValue: "by your badge tier" })} />
@@ -728,7 +840,9 @@ export default function EarningsScreen() {
             action={<KitButton label={t("common.retry", { defaultValue: "Retry" })} onPress={() => refetch()} />}
           />
         ) : tab === "overview" ? (
-          <Overview data={data} previous={previous.data ?? null} compare={compare} onCompare={setCompare} onSource={openSource} onWallet={() => navigation.navigate(ScreenNames.Dpay, { initialTab: "wallet" })} />
+          <Overview data={data} previous={previous.data ?? null} compare={compare} onCompare={setCompare} onSource={openSource} tz={tz} onPost={(id, mine) => (mine
+            ? navigation.navigate(ScreenNames.PostInfo, { tokenId: String(id) })
+            : navigation.navigate(ScreenNames.FeedDetail, { postId: String(id) }))} onWallet={() => navigation.navigate(ScreenNames.Dpay, { initialTab: "wallet" })} />
         ) : tab === "sources" ? (
           <Sources data={data} onSource={openSource} onFractions={() => navigation.navigate(ScreenNames.FractionEarnings)} />
         ) : tab === "posts" ? (
@@ -777,11 +891,12 @@ export default function EarningsScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   center: { alignItems: "center", justifyContent: "center", paddingVertical: 48 },
+  dayLoading: { alignItems: "center", paddingVertical: 12 },
   customRow: { flexDirection: "row", gap: 12, paddingHorizontal: 16, paddingTop: 8 },
   toolbar: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
   hero: { color: "#FFFFFF", fontSize: 30, fontWeight: "700", lineHeight: 38, marginTop: 2 },
   change: { color: MUTED, fontSize: 12, fontWeight: "600", marginTop: 2 },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   tile: { flexGrow: 1, flexBasis: "45%", minWidth: 0, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.05)", padding: 12, gap: 2 },
   tilePress: { flexGrow: 1, flexBasis: "45%", minWidth: 0, flexDirection: "row" },
   tileLabel: { color: MUTED, fontSize: 12, fontWeight: "600" },

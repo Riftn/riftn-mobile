@@ -45,7 +45,13 @@ export interface EarningsSummary {
   balance: { available: number; staked: number };
   sources: Array<EarningsTotals & { source: EarningSource }>;
   granularity: "day" | "month";
-  buckets: Array<{ key: string; gross: number; net: number; sources: Partial<Record<EarningSource, number>> }>;
+  buckets: Array<{
+    key: string; gross: number; net: number; sources: Partial<Record<EarningSource, number>>;
+    /** The post that earned the most in it. Absent on older servers. */
+    top?: { net: number; post: EarningsPost | null } | null;
+  }>;
+  /** Payments from people per local hour (24). Absent on older servers. */
+  payHours?: number[];
   topContent: Array<{
     tokenId: number; gross: number; fees: number; holders: number; net: number; count: number;
     sources: Partial<Record<EarningSource, number>>; post: EarningsPost | null;

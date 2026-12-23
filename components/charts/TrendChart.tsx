@@ -11,6 +11,7 @@ import Svg, { Defs, Line, LinearGradient, Path, Rect, Stop } from "react-native-
 import { useTranslation } from "react-i18next";
 import { useKitColors } from "../page/PageKit";
 import { formatCount } from "../../libs/format-count";
+import { isLightToneOn } from "../../libs/jsx/tone";
 import { changeOf } from "../../libs/chart-compare";
 
 export interface TrendPoint {
@@ -22,11 +23,17 @@ export interface TrendPoint {
   values: number[];
 }
 
+/** A 40pt picture standing on one point of the line. */
+export interface ChartPin { index: number; node: React.ReactNode }
+
 const INK = "#FFFFFF";
-const UP = "#34D399";
-const DOWN = "#F87171";
+/** Green up, red down; darker on System Light, where the pale ones wash out. */
+export const changeInk = (up: boolean) => (isLightToneOn() ? (up ? "#047857" : "#B91C1C") : up ? "#34D399" : "#F87171");
 const PAD_TOP = 6;
 const PAD_BOTTOM = 2;
+/** Room above the line for a pinned 40pt picture and its stem. */
+const PAD_PINS = 58;
+const PIN = 44;
 const TIP_WIDTH = 168;
 /** Fill strength of each stacked part, solid first. */
 const shade = (k: number) => (k ? (k === 1 ? 0.4 : 0.2) : 1);
@@ -54,7 +61,7 @@ export function ChartChange({ now, before, format = formatCount, size = 12 }: {
   if (Math.abs(c.pct) < 0.05) return <Text style={muted}>{t("earnings.same")}</Text>;
   const up = c.abs > 0;
   return (
-    <Text style={[styles.change, { fontSize: size, color: up ? UP : DOWN }]} numberOfLines={1}>
+    <Text style={[styles.change, { fontSize: size, color: changeInk(up) }]} numberOfLines={1}>
       {up ? "▲" : "▼"} {t("charts.change", { abs: `${up ? "+" : "−"}${format(Math.abs(c.abs))}`, pct: pctText(c.pct) })}
     </Text>
   );
@@ -105,6 +112,7 @@ export function TrendChart({
   fitMin = false,
   kind = "area",
   legend,
+  pins,
 }: {
   points: TrendPoint[];
   /** Names of the stacked parts, same order as each point's `values`. */
@@ -122,6 +130,8 @@ export function TrendChart({
   kind?: "area" | "bars";
   /** Show the legend; on by default when there is more than one line. */
   legend?: boolean;
+  /** Pictures standing on points of the line. */
+  pins?: ChartPin[];
 }) {
   const { t } = useTranslation();
   const gradId = `t${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -133,6 +143,7 @@ export function TrendChart({
   const n = points.length;
   if (!n) return null;
   const bars = kind === "bars";
+  const padTop = pins?.length ? PAD_PINS : PAD_TOP;
   const stacked = points.map((p) => p.values.reduce<number[]>((acc, v, i) => [...acc, (acc[i - 1] ?? 0) + (Number.isFinite(v) ? v : 0)], []));
   const depth = Math.max(1, ...stacked.map((s) => s.length));
   const totals = stacked.map((s) => s[s.length - 1] ?? 0);
@@ -144,7 +155,7 @@ export function TrendChart({
   const w = Math.max(1, width);
   const slot = w / n;
   const X = (i: number) => (bars ? (i + 0.5) * slot : n === 1 ? w / 2 : (i / (n - 1)) * w);
-  const Y = (v: number) => PAD_TOP + (height - PAD_TOP - PAD_BOTTOM) * (1 - (v - lo) / (max - lo));
+  const Y = (v: number) => padTop + (height - padTop - PAD_BOTTOM) * (1 - (v - lo) / (max - lo));
   const line = (vals: number[]) => vals.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(" ");
   const layer = (k: number) => stacked.map((s) => s[Math.min(k, s.length - 1)] ?? 0);
   const area = (k: number) => {
@@ -206,7 +217,7 @@ export function TrendChart({
               </LinearGradient>
             </Defs>
             {[0.25, 0.5, 0.75].map((f) => (
-              <Line key={f} x1={0} x2={w} y1={PAD_TOP + (height - PAD_TOP - PAD_BOTTOM) * f} y2={PAD_TOP + (height - PAD_TOP - PAD_BOTTOM) * f} stroke={INK} strokeOpacity={0.1} strokeWidth={1} />
+              <Line key={f} x1={0} x2={w} y1={padTop + (height - padTop - PAD_BOTTOM) * f} y2={padTop + (height - padTop - PAD_BOTTOM) * f} stroke={INK} strokeOpacity={0.1} strokeWidth={1} />
             ))}
             {bars
               ? stacked.map((s, i) => s.map((top, k) => {
@@ -233,6 +244,20 @@ export function TrendChart({
             {a != null && !bars ? <Line x1={X(a)} x2={X(a)} y1={0} y2={height} stroke={INK} strokeOpacity={0.25} strokeWidth={1} /> : null}
           </Svg>
         ) : null}
+        {width > 0 ? pins?.filter((p) => p.index >= 0 && p.index < n).map((p) => {
+          const x = X(p.index);
+          const top = Y(totals[p.index]);
+          return (
+            <View key={p.index} pointerEvents="none" style={[StyleSheet.absoluteFill, a != null && a !== p.index && { opacity: 0.4 }]}>
+              <View style={[styles.stem, { left: x - 1, top: top - 10 }]} />
+              <View style={[styles.pinDot, { left: x - 4, top: top - 4 }]} />
+              {/* The picture stays inside the chart at both ends; the stem keeps the real spot. */}
+              <View style={[styles.pin, { left: Math.min(Math.max(0, x - PIN / 2), Math.max(0, w - PIN)), top: top - 52 }]}>
+                <View style={styles.pinArt}>{p.node}</View>
+              </View>
+            </View>
+          );
+        }) : null}
         {width > 0 && !bars ? (
           <View pointerEvents="none" style={[styles.dot, { left: X(a ?? peak) - 3, top: Y(totals[a ?? peak]) - 3 }]} />
         ) : null}
@@ -304,6 +329,10 @@ const styles = StyleSheet.create({
   chip: { flexDirection: "row", alignItems: "center", gap: 6, height: 30, paddingHorizontal: 10, borderRadius: 10 },
   chipLabel: { fontSize: 12, fontWeight: "600" },
   dot: { position: "absolute", width: 6, height: 6, borderRadius: 3, backgroundColor: INK },
+  stem: { position: "absolute", width: 2, height: 10, backgroundColor: INK },
+  pinDot: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: INK },
+  pin: { position: "absolute", width: PIN, height: PIN, borderRadius: 10, padding: 2, backgroundColor: INK },
+  pinArt: { flex: 1, borderRadius: 8, overflow: "hidden", backgroundColor: "#18181B" },
   ring: { position: "absolute", width: 6, height: 6, borderRadius: 3, borderWidth: 1, borderColor: INK },
   tip: {
     position: "absolute",

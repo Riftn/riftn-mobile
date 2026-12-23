@@ -9229,6 +9229,31 @@
       "tooMany": "Importeer maximaal 20 afleveringen per keer."
     }
   },
+  "earningsView": {
+    "stoodOut": "Wat opviel",
+    "bestDay": "{{day}} was je beste dag",
+    "bestDayPost": "Vooral door \"{{post}}\"",
+    "bestDayShare": "{{pct}}% van deze periode",
+    "weekend": "In het weekend doe je het het best",
+    "weekday": "{{day}} is je beste dag van de week",
+    "above": "{{pct}}% boven een gewone dag",
+    "payHour": "De meeste mensen betalen rond {{time}}",
+    "watchHour": "De meeste mensen kijken rond {{time}}",
+    "hourTip": "Post iets eerder om ze te bereiken",
+    "prevMonth": "Vorige maand",
+    "nextMonth": "Volgende maand",
+    "loadFailed": "Deze maand kon niet worden geladen",
+    "emptyMonth": "Nog niets in deze maand.",
+    "emptyDay": "Niets op deze dag.",
+    "activeDays": "Actieve dagen: {{n}} van {{total}}",
+    "streak": "Langste reeks: {{n}}",
+    "topEarned": "Posts die het meest verdienden",
+    "topPosts": "Je beste posts",
+    "breakdown": "Verdeling",
+    "activity": "Weergaven, likes en fooien",
+    "quiet": "Nog rustig",
+    "numbersFailed": "Je cijfers konden niet worden geladen"
+  },
   "earnings": {
     "hintTips": "Fooien die mensen stuurden op je posts, lives en profiel.",
     "hintPpv": "Mensen die betaalden om je betaalde posts te openen.",
