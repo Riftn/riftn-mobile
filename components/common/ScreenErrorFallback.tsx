@@ -12,6 +12,7 @@ import { returnTargetKey, subscribeReturnTrip } from '../../libs/returnTrip';
 import { SheetTopContext } from "../../libs/sheet-top";
 import MediaSteadyPage from "./MediaSteadyPage";
 import HeldPagePlaceholder, { HeldPage } from "./HeldPage";
+import { isSwitchingTheme } from "../../libs/themeSwitching";
 import { notePagePresentation, pageCaughtUp, pageCover, waitForCatchUp, type Cover, type PageNavigation } from "../../libs/themeCatchUp";
 
 /**
@@ -111,7 +112,13 @@ interface ScreenErrorBoundaryProps {
  * theme, before anything of the page is drawn in it.
  */
 function useHeldForTheme(look: string, holds: boolean, { navigation, routeKey, presentation }: Pick<ScreenErrorBoundaryProps, "navigation" | "routeKey" | "presentation">): Cover {
-  const [page, setPage] = useState<{ look: string; held: Cover }>({ look, held: "none" });
+  // Between a dark and a light look the colour pass (libs/jsx/tone.js) draws
+  // the views around the pages as other components, so the navigators and every
+  // page in them start again. A page that starts hidden in the middle of a
+  // switch waits like one that was already here.
+  const [page, setPage] = useState<{ look: string; held: Cover }>(() => ({
+    look, held: holds && isSwitchingTheme() ? pageCover(navigation, routeKey) : "none",
+  }));
   let current = page;
   if (page.look !== look) {
     // Still held from the last switch stays held, whatever covers it now.

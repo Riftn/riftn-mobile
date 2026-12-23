@@ -48,7 +48,7 @@ export function pageCover(navigation: PageNavigation | undefined, routeKey: stri
 }
 
 /** Lets the page in view settle, and a person flicking through themes pick another, first. */
-const SETTLE_MS = 400;
+const SETTLE_MS = 1200;
 /** Between two pages, so touches get in. */
 const GAP_MS = 120;
 const RETRY_MS = 1500;

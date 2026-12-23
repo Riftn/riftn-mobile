@@ -2916,9 +2916,8 @@ async function runThemeSwitch(): Promise<void> {
     await sleep(waitMs);
   };
   if (signedIn) {
-    await sleep(14000);
-    await ask("tap:not-now-photo-#:201:802", 6000);
-    await ask("tap:not-now-notifications-#:201:649", 6000);
+    await sleep(6000);
+    await ask("find:notnow#:Not now", 9000);
   }
   const curtain = require("../../components/ThemeCurtain") as { switchBehindCurtain(f: () => void): void; isSwitchingTheme(): boolean };
   const { setAppPref } = require("../../hooks/useAppPrefs") as { setAppPref(k: string, v: unknown): void };
@@ -2951,40 +2950,30 @@ async function runThemeSwitch(): Promise<void> {
     console.error(`[perf-tour] themeswitch ${JSON.stringify(row)}`);
     await save(false);
   };
-  for (const theme of ["hazy", "system-light", "osaka", "minimal", "system"]) {
+  const picture = async (name: string) => { await shot(name); await sleep(9000); };
+  const pictured = (await AsyncStorage.getItem(`${FLAG_KEY}.pictures`)) === "1";
+  for (const theme of ["hazy", "system-light", "osaka", "system"]) {
     await openSettings();
-    await pick(theme, 5000);
+    await pick(theme, 6000);
     back()();
-    await sleep(1800);
-    await shot(`home-${theme}`);
-    await sleep(1500);
-    if (theme === "hazy" || theme === "system-light") {
-      for (const name of [ScreenNames.Explore, ...(signedIn ? [ScreenNames.AIChat] : [])]) {
-        tab(name)(); await sleep(1800); await shot(`${name}-${theme}`); await sleep(1200);
-      }
-      tab(ScreenNames.Home)(); await sleep(1500);
-    }
+    await sleep(2500);
+    if (!pictured) continue;
+    await picture(`home-${theme}`);
+    for (const name of [ScreenNames.Explore, ...(signedIn ? [ScreenNames.AIChat] : [])]) { tab(name)(); await sleep(2500); await picture(`${name}-${theme}`); }
+    tab(ScreenNames.Home)(); await sleep(1500);
   }
-  // Straight back the moment the loading screen lifts: pictured at once and a little later.
   for (const theme of ["system-light", "hazy"]) {
     await openSettings();
     await pick(theme, 0);
     back()();
-    await sleep(350);
-    await shot(`quickback-1-${theme}`);
-    await sleep(900);
-    await shot(`quickback-2-${theme}`);
-    await sleep(3000);
-    await shot(`quickback-3-${theme}`);
-    await sleep(1200);
+    await sleep(4500);
+    if (pictured) await picture(`quickback-${theme}`);
   }
-  // Quick picks one after another: only the last look may show anywhere.
   await openSettings();
-  for (const theme of ["osaka", "system-light", "minimal"]) await pick(theme, 500);
+  for (const theme of ["osaka", "system-light", "minimal"]) await pick(theme, 300);
   back()();
-  await sleep(2500);
-  await shot("home-after-quick-picks");
-  await sleep(1500);
+  await sleep(4000);
+  if (pictured) await picture("home-after-quick-picks");
   extra.finishedAt = Date.now();
   await save(true);
   console.error("[perf-tour] themeswitch done");

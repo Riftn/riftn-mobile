@@ -684,7 +684,13 @@ if [ "$MODE" = wide ]; then
 fi
 
 if [ "$MODE" = themeswitch ]; then
-  run before ts-warmup "" themeswitch
+  if [ "${SHORTS_SWIPES:-}" = pics ]; then
+    storage set dehub.perfTour.pictures 1
+    run after ts-pictures "" themeswitch
+    ROUNDS=0
+  else
+    run before ts-warmup "" themeswitch
+  fi
   for round in $(seq 1 "$ROUNDS"); do
     run before "ts-before-$round" "" themeswitch
     run after "ts-after-$round" "" themeswitch

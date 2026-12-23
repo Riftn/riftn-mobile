@@ -64,7 +64,7 @@ it('builds only the page in view with the switch, then the hidden ones, Back fir
   start();
   pick('hazy');
   expect(drawn).toEqual(['settings:hazy', 'settings built']);
-  act(() => { jest.advanceTimersByTime(420); });
+  act(() => { jest.advanceTimersByTime(1220); });
   expect(built()).toEqual(['settings built', 'home built']);
   act(() => { jest.advanceTimersByTime(140); });
   expect(built()).toEqual(['settings built', 'home built', 'dm built']);
@@ -80,7 +80,7 @@ it('waits while the loading screen is up', () => {
   act(() => { jest.advanceTimersByTime(3000); });
   expect(built()).toEqual(['settings built']);
   setSwitchingTheme(false);
-  act(() => { jest.advanceTimersByTime(420); });
+  act(() => { jest.advanceTimersByTime(1220); });
   expect(built()).toContain('home built');
 });
 
@@ -96,7 +96,7 @@ it('never draws a hidden page in a theme that was only passed through', () => {
   pick('hazy');
   act(() => { jest.advanceTimersByTime(200); });
   pick('osaka');
-  act(() => { jest.advanceTimersByTime(420); });
+  act(() => { jest.advanceTimersByTime(1220); });
   act(() => { jest.advanceTimersByTime(140); });
   expect(drawn.filter((line) => line.startsWith('home:'))).toEqual(['home:osaka']);
   expect(shown()).toContain('dm in osaka');
@@ -106,4 +106,16 @@ it('redraws the page under a sheet with the switch, because it shows', () => {
   start('transparentModal');
   pick('hazy', 'transparentModal');
   expect(built()).toEqual(['home built', 'settings built']);
+});
+
+it('holds the hidden pages too when the switch starts every page again', () => {
+  start();
+  setSwitchingTheme(true);
+  mockTheme = 'system-light';
+  act(() => { tree.update(<React.Fragment key="light">{app()}</React.Fragment>); });
+  expect(built()).toEqual(['settings built']);
+  setSwitchingTheme(false);
+  act(() => { jest.advanceTimersByTime(1220); });
+  act(() => { jest.advanceTimersByTime(140); });
+  expect(built()).toEqual(['settings built', 'home built', 'dm built']);
 });
