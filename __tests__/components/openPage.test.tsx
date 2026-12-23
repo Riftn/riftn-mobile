@@ -15,7 +15,7 @@ jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => mockApp }));
 
 import { KitButton, PageSection, PageTabs } from '../../components/page/PageKit';
-import { useFlatStyles } from '../../components/page/openPage';
+import { useFlatStyles, useSolidTop } from '../../components/page/openPage';
 import { useSearchFieldMaterial } from '../../hooks/useSearchFieldMaterial';
 import { DarkRoom } from '../../libs/jsx/tone';
 
@@ -80,4 +80,19 @@ it('gives a screen its open rows and icon tiles on dark System only', () => {
 it('draws a page search field as a line and leaves a sheet its field', () => {
   expect(read(() => useSearchFieldMaterial(true)).surface).toMatchObject({ backgroundColor: 'transparent', borderBottomWidth: 1 });
   expect(read(() => useSearchFieldMaterial()).surface.backgroundColor).not.toBe('transparent');
+});
+
+it('gives tops that content scrolls under a solid page colour on dark System and System Light only', () => {
+  const pageColors = { background: '#000000' };
+  mockApp = { ...system, pageColors };
+  expect(read(useSolidTop)).toBe('#000000');
+  mockApp = { ...system, themeChoice: 'system-light', isLight: true, pageColors };
+  expect(read(useSolidTop)).toBe('hsla(0,0%,100%,1)');
+  mockRoom = true;
+  expect(read(useSolidTop)).toBeNull();
+  mockRoom = false;
+  for (const change of [{ themeChoice: 'colourful' }, { theme: 'scroller', themeChoice: 'scroller' }, { theme: 'cosmic', themeChoice: 'cosmic', skin: {} }]) {
+    mockApp = { ...system, pageColors, ...change };
+    expect(read(useSolidTop)).toBeNull();
+  }
 });

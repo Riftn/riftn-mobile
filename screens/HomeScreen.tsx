@@ -47,6 +47,7 @@ import { useNewPostsBead } from "../libs/new-posts-bead";
 import FeedSearchResults from "../components/Home/FeedSearchResults";
 import FeedSearchLens, { LENS_DOCK_SPACE } from "../components/Home/FeedSearchLens";
 import { feedSearchParams, feedSearchTabFor, homeFeedOrder, type FeedSearchTab, type HomeFeedKey as TabKey } from "../libs/feed-search";
+import { useSolidTop } from "../components/page/openPage";
 import FeedNavBar, { NAV_PILL_RADIUS, NAV_PILL_SIDE_INSET, NAV_PILL_TOP_INSET } from "../components/Home/FeedNavBar";
 import { useDrawerActions } from "../context/DrawerContext";
 import { useTabBarHide } from "../context/TabBarHideContext";
@@ -356,6 +357,7 @@ function StandardHomeScreen() {
   const { width: pageWidth, height: pageHeight } = useWindowDimensions();
   const isFocused = useIsFocusedLazy();
   const { skin, theme, colors, accent, isLight } = useAppTheme();
+  const solidTop = useSolidTop();
   const { t, i18n } = useTranslation();
   const { isSignedIn } = useAuthState();
   const { requireAuth } = useAuthActions();
@@ -1667,7 +1669,12 @@ function StandardHomeScreen() {
         {theme === "system" && pillTopInHeader > 0 ? (
           <View
             pointerEvents="none"
-            style={{ position: "absolute", top: 0, left: 0, right: 0, height: pillTopInHeader, backgroundColor: colors.background }}
+            // Solid down past the pill where the tabs are plain System, so
+            // posts never show beside or under them.
+            style={[
+              { position: "absolute", top: 0, left: 0, right: 0 },
+              solidTop ? { bottom: 0, backgroundColor: solidTop } : { height: pillTopInHeader, backgroundColor: colors.background },
+            ]}
           />
         ) : null}
         {island ? (

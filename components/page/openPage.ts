@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react";
 import { DarkRoom } from "../../libs/jsx/tone";
 import { useAppTheme } from "../../context/ThemeContext";
+import { LIGHT_PAGE_FILL } from "../../theme/colors";
 import { minimalFlat, minimalRow } from "../../theme/minimal";
 
 /**
@@ -13,6 +14,20 @@ export function useOpenPage(): boolean {
   const { theme, themeChoice, skin, isLight } = useAppTheme();
   const darkRoom = useContext(DarkRoom);
   return theme === "system" && themeChoice === "system" && !skin && !isLight && !darkRoom;
+}
+
+/**
+ * The solid page colour for a top that content scrolls under (a page's pill,
+ * Home's tabs, a pinned profile row), so the words passing below never show
+ * around or through it. Dark System and System Light only: the other themes
+ * draw their own tops.
+ */
+export function useSolidTop(): string | null {
+  const { themeChoice, skin, isLight, pageColors } = useAppTheme();
+  const darkRoom = useContext(DarkRoom);
+  if (skin || darkRoom) return null;
+  if (themeChoice === "system-light") return LIGHT_PAGE_FILL;
+  return themeChoice === "system" && !isLight ? pageColors.background : null;
 }
 
 /** Set by the blocks that sit on the page itself, so sheets keep solid buttons. */
