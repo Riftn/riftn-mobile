@@ -534,7 +534,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
           )}
 
           <TouchableOpacity onPress={handlePickGif} disabled={disabled} style={CONTROL_BOX} className="items-center justify-center" accessibilityRole="button" accessibilityLabel={t("liveChat.attachGif")}><Icon name="Smile" size={20} color={composerIconColor} /></TouchableOpacity>
-          <TouchableOpacity onPress={handlePickImage} disabled={disabled || attachmentBusy} style={CONTROL_BOX} className="items-center justify-center" accessibilityRole="button" accessibilityLabel={t("liveChat.attachPhoto")}><Icon name="Image" size={20} color={composerIconColor} /></TouchableOpacity>
+          <TouchableOpacity onPress={handlePickImage} disabled={disabled || attachmentBusy} style={CONTROL_BOX} className="items-center justify-center" accessibilityRole="button" accessibilityLabel={t("dm.attachPhotoOrVideo")}><Icon name="Image" size={20} color={composerIconColor} /></TouchableOpacity>
           <TouchableOpacity delayLongPress={380} onLongPress={handleStartRecording} onAccessibilityTap={handleStartRecording} disabled={disabled} style={CONTROL_BOX} className="items-center justify-center" accessibilityRole="button" accessibilityLabel={t("liveChat.recordVoice")}><Icon name="Mic" size={20} color={composerIconColor} /></TouchableOpacity>
           <TouchableOpacity
             onPress={() => void translator.translate()}

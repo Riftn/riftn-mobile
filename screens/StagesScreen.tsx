@@ -527,7 +527,7 @@ export default function StagesScreen() {
         case "empty":
           return (
             <PageEmpty
-              icon={<View style={{ marginBottom: 12 }}><Icon name={item.icon} size={40} color="#3F3F46" /></View>}
+              icon={<View style={{ marginBottom: 12 }}><Icon name={item.icon} size={40} color="#A1A1AA" /></View>}
               title={item.title}
               body={item.hint}
               action={

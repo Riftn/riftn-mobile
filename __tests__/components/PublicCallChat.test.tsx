@@ -55,6 +55,7 @@ jest.mock("../../hooks/useFeedScrollLifecycle", () => ({ usePanelScrollEvents: (
 jest.mock("../../hooks/useChatReadPosition", () => ({ useChatReadPosition: () => ({ ready: true, report: jest.fn() }) }));
 jest.mock("../../hooks/useDraftState", () => ({ useDraftState: () => [null, jest.fn()] }));
 jest.mock("../../hooks/usePublicChatUnread", () => ({ publicChatUnread: { catchUp: (...args: unknown[]) => mockCatchUp(...args) } }));
+jest.mock("../../components/DM/DmVideoTile", () => ({ useVideoPoster: () => ({ poster: null, failed: false }) }));
 jest.mock("../../libs/public-chat-hidden", () => ({ useHiddenLines: () => mockHidden }));
 jest.mock("../../libs/blocked-authors", () => ({ isAuthorBlocked: () => false, useBlockedAuthorsVersion: () => 0 }));
 jest.mock("../../libs/notificationMute", () => ({ mutedAccountsKey: () => ["muted"] }));

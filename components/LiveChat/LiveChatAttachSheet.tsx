@@ -99,7 +99,7 @@ const LiveChatAttachSheet: React.FC<LiveChatAttachSheetProps> = ({
 
         <AttachAction
           icon="Image"
-          label={t('liveChat.attachPhoto', 'Photo')}
+          label={t('dm.attachPhotoOrVideo', 'Photo or video')}
           onPress={onPickImage}
         />
         {onPickFile && <AttachAction

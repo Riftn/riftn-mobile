@@ -10,6 +10,7 @@ import { takeAutoTranslateSlot } from './auto-translate-budget';
 import { chatLineMatchesLanguage } from './chat-language-hint';
 import { noteSpeakerLanguage, speakerLanguage } from './chat-speaker-language';
 import { pushRecentTarget } from './translate-targets';
+import { keepsOriginal, noteOriginalFlip } from './dm-original-hold';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /**
@@ -36,6 +37,27 @@ function set(id: string, next: DmTranslation | undefined) {
   if (next) entries.set(id, next);
   else entries.delete(id);
   listeners.get(id)?.forEach((fn) => fn());
+}
+
+// Who wrote a received line in a private chat, for keeping their originals.
+const speakers = new Map<string, string>();
+
+export function rememberDmSpeaker(id: string, speaker: string | null | undefined): void {
+  if (speaker) speakers.set(id, speaker.toLowerCase());
+}
+
+/** The reader flipped a line by hand; the second time, everything this person wrote follows. */
+function flipped(id: string, to: 'original' | 'translation'): void {
+  const who = speakers.get(id);
+  const change = noteOriginalFlip(who, to);
+  if (!change) return;
+  for (const [other, entry] of entries) {
+    if (speakers.get(other) !== who || entry.status === 'loading' || entry.to) continue;
+    set(other, { ...entry, status: change === 'held' ? 'hidden' : 'shown' });
+  }
+  toastSuccess(change === 'held'
+    ? i18n.t('autoTranslate.chatHeld')
+    : i18n.t('autoTranslate.chatReleased'));
 }
 
 export function dmTranslatableText(content?: string | null): string {
@@ -90,8 +112,14 @@ export async function toggleDmTranslation(id: string, content?: string | null): 
   if (current?.status === 'loading') return;
   // A "Translate to…" result: Original puts the line back as written.
   if (current?.to) return set(id, undefined);
-  if (current?.status === 'shown') return set(id, { ...current, status: 'hidden' });
-  if (current?.status === 'hidden') return set(id, { ...current, status: 'shown' });
+  if (current?.status === 'shown') {
+    set(id, { ...current, status: 'hidden' });
+    return flipped(id, 'original');
+  }
+  if (current?.status === 'hidden') {
+    set(id, { ...current, status: 'shown' });
+    return flipped(id, 'translation');
+  }
 
   const text = dmTranslatableText(content);
   if (!dmTranslationProse(text).trim()) return;
@@ -106,6 +134,7 @@ export async function toggleDmTranslation(id: string, content?: string | null): 
       return;
     }
     set(id, { status: 'shown', text: result.translatedText, ...(knownLang(result.sourceLang) && { lang: result.sourceLang }) });
+    flipped(id, 'translation');
   } catch {
     set(id, undefined);
     toastError(i18n.t('copy.b9725da1e57f', { defaultValue: 'Translation failed. Please try again.' }));
@@ -258,8 +287,9 @@ export async function autoTranslateDm(id: string, content?: string | null, speak
     if (entries.has(id)) return;
     const lang = knownLang(result.sourceLang) ? result.sourceLang : undefined;
     if (lang && !isOwnLanguage(lang, getUserLanguage())) noteSpeakerLanguage(speaker, lang);
-    // A language on "Languages I read" is kept ready but not shown.
-    set(id, { status: isReadLanguage(lang) ? 'hidden' : 'shown', text: result.translatedText, ...(lang && { lang }) });
+    // A language on "Languages I read" is kept ready but not shown, and so is
+    // someone whose originals the reader chose to keep meanwhile.
+    set(id, { status: isReadLanguage(lang) || keepsOriginal(speakers.get(id)) ? 'hidden' : 'shown', text: result.translatedText, ...(lang && { lang }) });
   } catch {
     // Quiet: the Translate option in the hold menu is still there.
   }
@@ -315,6 +345,7 @@ export async function translateDmAndAbove(
 /** Tests only. */
 export function __resetDmTranslations() {
   autoTried.clear();
+  speakers.clear();
   entries.clear();
   listeners.clear();
 }

@@ -693,6 +693,8 @@
     "shelfTitle": "Gemaakt met Builder"
   },
   "autoTranslate": {
+    "chatHeld": "Deze berichten blijven in de originele taal. Tik bij twee op Vertalen om terug te gaan.",
+    "chatReleased": "Deze berichten worden weer vertaald.",
     "title": "Automatisch vertalen",
     "desc": "Vertaalt posts, reacties en chats vanzelf naar jouw taal. Staat het uit, tik dan op Vertalen waar je wilt.",
     "nudge": "Je ging twee keer terug naar het origineel. Automatisch vertalen uitzetten?",

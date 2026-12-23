@@ -39,6 +39,13 @@ import { personName } from "../libs/person-name";
 /** Rows older than this are not worth merging into a bell that pages 30 at a time. */
 const CUSTOM_NOTIFICATION_LIMIT = 30;
 
+/** One-tap reactions, read apart from the rows that say something. */
+export const CUSTOM_LIKE_TYPES = [
+  "feature_request_like", "feature_request_comment_like",
+  "generation_like", "generation_comment_like",
+  "governance_like", "governance_comment_like",
+];
+
 export const CUSTOM_ID_PREFIX = "custom_";
 
 export const isCustomNotificationId = (id: string): boolean =>
@@ -317,19 +324,29 @@ export async function fetchCustomNotifications(
 ): Promise<CustomNotificationItem[]> {
   if (!walletAddress) return [];
   try {
-    const query = supabase
+    // Likes come in bursts: dozens on one evening filled the whole page and
+    // every reply and status change dropped off the bell. They get a page of
+    // their own, so they can only push out other likes.
+    const page = (likes: boolean) => {
+      const query = supabase
         .from("custom_notifications")
         .select("*")
         // The header drives RLS; this filter is belt-and-braces alongside it.
-        .eq("recipient_address", walletAddress.toLowerCase())
-        .order("created_at", { ascending: false })
-        .limit(CUSTOM_NOTIFICATION_LIMIT);
-    const { data, error } = await withWalletHeader(
-      unreadOnly ? query.eq("read", false) : query,
-      walletAddress,
-    );
-    if (error) throw error;
-    const rows = (data as CustomNotificationRow[] | null) || [];
+        .eq("recipient_address", walletAddress.toLowerCase());
+      const kind = likes ? query.in("type", CUSTOM_LIKE_TYPES) : query.not("type", "in", `(${CUSTOM_LIKE_TYPES.join(",")})`);
+      return withWalletHeader(
+        (unreadOnly ? kind.eq("read", false) : kind)
+          .order("created_at", { ascending: false })
+          .limit(CUSTOM_NOTIFICATION_LIMIT),
+        walletAddress,
+      );
+    };
+    const answers = await Promise.all([page(false), page(true)]);
+    const failed = answers.find((answer) => answer.error);
+    if (failed) throw failed.error;
+    const rows = answers
+      .flatMap((answer) => (answer.data as CustomNotificationRow[] | null) || [])
+      .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
     await resolveMissingActors(rows);
     return rows.map(toNotificationItem);
   } catch (e) {

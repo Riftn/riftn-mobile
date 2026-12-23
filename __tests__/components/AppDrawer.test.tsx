@@ -162,7 +162,9 @@ it.each([false, true])('opens the Favorites editor only from its pencil (populat
   writeMenuFavorites(populated ? ['nav.profile'] : []);
   const view = render(<AppDrawer visible onClose={jest.fn()} />);
   fireEvent.press(view.getByLabelText('nav.groups.favorites'));
-  expect(view.queryByText('nav.favorites.edit')).toBeNull();
+  // An empty page explains itself; one with icons keeps the bare pencil.
+  expect(!!view.queryByText('nav.favorites.emptyTitle')).toBe(!populated);
+  expect(!!view.queryByText('nav.favorites.edit')).toBe(!populated);
   expect(view.queryByTestId('menu-favorite-toggle-nav.profile')).toBeNull();
   fireEvent.press(view.getByRole('button', { name: 'nav.favorites.edit' }));
   expect(view.getByTestId('menu-favorite-toggle-nav.profile').props.accessibilityState.selected).toBe(populated);
