@@ -28,6 +28,10 @@ describe("earnings insights", () => {
     expect(weekdayInsight(days("2026-12-07", new Array(14).fill(3)))).toBeNull();
   });
 
+  it("does not name a best weekday from a handful of paid days", () => {
+    expect(weekdayInsight(days("2026-12-01", [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 100, 0, 0, 0, 545, 1]))).toBeNull();
+  });
+
   it("finds the busiest hour once there is enough to judge by", () => {
     const hours = new Array(24).fill(0);
     hours[20] = 6;

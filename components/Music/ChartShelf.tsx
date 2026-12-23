@@ -41,8 +41,10 @@ export interface ChartShelfRow {
   trailing?: string;
 }
 
-/** The list scrolls inside this height instead of growing the page (web: 340px under 1100px). */
-const LIST_HEIGHT = 340;
+/** The list scrolls inside this height instead of growing the page (web: 352px under 1100px). */
+const LIST_HEIGHT = 352;
+/** The last bit of the list fades, with the top of the next row still showing. */
+const LIST_FADE = 28;
 
 function ChartShelf<S extends string>({
   icon,
@@ -61,6 +63,7 @@ function ChartShelf<S extends string>({
   moreRows,
   searchingMore = false,
   compact = false,
+  minimise = false,
 }: {
   icon: IconName;
   title: string;
@@ -74,7 +77,7 @@ function ChartShelf<S extends string>({
   /** Artwork shape in the list: 16:9 posters, square logos, or none. */
   thumbs?: "none" | "wide" | "square";
   /** `next` moves the pick one down the chart, wrapping at the end. */
-  renderSelected: (id: string, controls: { next: () => void }) => React.ReactNode;
+  renderSelected: (id: string, controls: { next: () => void; folded: boolean }) => React.ReactNode;
   /** The search text; the chart shows a search box when `onSearchChange` is set. */
   search?: string;
   onSearchChange?: (search: string) => void;
@@ -83,6 +86,8 @@ function ChartShelf<S extends string>({
   searchingMore?: boolean;
   /** Songs start as a plain list; the player opens above it on a tap. */
   compact?: boolean;
+  /** A Minimise button over the open player, for charts whose song moves to the corner player. */
+  minimise?: boolean;
 }) {
   const { t } = useTranslation();
   const { theme } = useAppTheme();
@@ -92,7 +97,7 @@ function ChartShelf<S extends string>({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const listRef = useRef<ScrollView>(null);
   // Compact charts open the player on the first tap and keep it mounted
-  // after it folds away, so a playing song carries on.
+  // after it folds away: a playing song moves to the corner player.
   const [opened, setOpened] = useState(!compact);
   const [everOpened, setEverOpened] = useState(!compact);
   const query = search.trim().toLocaleLowerCase();
@@ -206,7 +211,22 @@ function ChartShelf<S extends string>({
         </View>
       ) : (
         <View style={styles.body}>
-          {everOpened && <View style={!opened && styles.folded}>{renderSelected(selected.id, { next })}</View>}
+          {everOpened && (
+            <View style={!opened && styles.folded}>
+              {minimise && (
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  onPress={() => setOpened(false)}
+                  hitSlop={4}
+                  style={styles.minimise}
+                >
+                  <Icon name="ChevronDown" size={16} color="#fff" />
+                  <Text style={styles.minimiseText}>{t("liveViewer.minimise", { defaultValue: "Minimise" })}</Text>
+                </TouchableOpacity>
+              )}
+              {renderSelected(selected.id, { next, folded: !opened })}
+            </View>
+          )}
           <ListFade>
             <ScrollView ref={listRef} nestedScrollEnabled showsVerticalScrollIndicator={false} contentContainerStyle={styles.listContent}>
               {listRows.map(row => {
@@ -250,13 +270,13 @@ function ChartShelf<S extends string>({
 
 export default ChartShelf;
 
-/** Web fades the last 48pt of the list out instead of cutting it. */
+/** The list fades out at the bottom instead of being cut, as on web. */
 const ListFade: React.FC<{ children: React.ReactNode }> = ({ children }) => Platform.OS === "web" ? (
-  <View style={[styles.list, { maskImage: `linear-gradient(180deg,#000 ${LIST_HEIGHT - 48}px,transparent)` } as any]}>{children}</View>
+  <View style={[styles.list, { maskImage: `linear-gradient(180deg,#000 ${LIST_HEIGHT - LIST_FADE}px,transparent)` } as any]}>{children}</View>
 ) : (
   <MaskedView
     style={styles.list}
-    maskElement={<LinearGradient colors={["#000", "#000", "transparent"]} locations={[0, (LIST_HEIGHT - 48) / LIST_HEIGHT, 1]} style={StyleSheet.absoluteFill} />}
+    maskElement={<LinearGradient colors={["#000", "#000", "transparent"]} locations={[0, (LIST_HEIGHT - LIST_FADE) / LIST_HEIGHT, 1]} style={StyleSheet.absoluteFill} />}
   >
     {children}
   </MaskedView>
@@ -265,8 +285,10 @@ const ListFade: React.FC<{ children: React.ReactNode }> = ({ children }) => Plat
 // Web's `[data-listening-desk]` rules (audio-studio.css) at phone width.
 const styles = StyleSheet.create({
   folded: { display: "none" },
-  // `space-y-10` between charts plus the desk's own 24pt bottom padding.
-  section: { paddingBottom: 24, marginBottom: 40 },
+  minimise: { flexDirection: "row", alignItems: "center", alignSelf: "flex-end", gap: 4, minHeight: 36, marginBottom: 4, paddingHorizontal: 10, opacity: 0.8 },
+  minimiseText: { color: "#fff", fontSize: 13, fontWeight: "600" },
+  // `space-y-7` between charts.
+  section: { marginBottom: 28 },
   // shadcn Input: h-10, rounded-md, pl-3, text-base, mb-3.
   search: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: FEED_SIDE, marginBottom: 12, paddingHorizontal: 12, height: 40, borderRadius: 6 },
   searchInput: { flex: 1, color: "#fff", fontSize: 16, padding: 0 },

@@ -14,10 +14,11 @@
  * @module components/Home/useVinylScratch
  */
 
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { LayoutChangeEvent } from "react-native";
 import { Gesture } from "react-native-gesture-handler";
 import { runOnJS, useSharedValue } from "react-native-reanimated";
+import { dropScratch, readyScratch, scratchBy, stopScratch } from "../../libs/vinyl-scratch-sound";
 import { vinylDisc } from "./visualizer-extra";
 
 /** Same as useScrubGesture: sideways travel that claims the touch. */
@@ -37,6 +38,8 @@ export const useVinylScratch = ({
   enabled,
   durationRef,
   progressRef,
+  playing,
+  volumeRef,
   onStart,
   onPreview,
   onSeek,
@@ -44,6 +47,9 @@ export const useVinylScratch = ({
   enabled: boolean;
   durationRef: { current: number };
   progressRef: { current: number };
+  /** The scratch sounds while the song plays, at the song's volume. */
+  playing: boolean;
+  volumeRef: { current: number };
   onStart: () => void;
   onPreview: (ratio: number) => void;
   onSeek: (ratio: number) => void;
@@ -54,6 +60,15 @@ export const useVinylScratch = ({
   const origin = useSharedValue({ x: 0, y: 0, decided: false });
   const ratioRef = useRef(0);
   const lastSeek = useRef(0);
+
+  const playingRef = useRef(playing);
+  playingRef.current = playing;
+  const audible = enabled && playing;
+  useEffect(() => {
+    if (!audible) return;
+    void readyScratch();
+    return dropScratch;
+  }, [audible]);
 
   const onLayout = useCallback((e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
@@ -68,6 +83,7 @@ export const useVinylScratch = ({
 
   const turnBy = useCallback((delta: number) => {
     scratch.current.turn += delta;
+    if (playingRef.current) scratchBy(delta, volumeRef.current);
     const total = durationRef.current;
     if (!(total > 0)) return;
     const next = Math.max(0, Math.min(1 - 0.05 / total, ratioRef.current + (delta / TAU) * SECONDS_PER_TURN / total));
@@ -78,11 +94,12 @@ export const useVinylScratch = ({
       lastSeek.current = now;
       onSeek(next);
     }
-  }, [durationRef, onPreview, onSeek]);
+  }, [durationRef, volumeRef, onPreview, onSeek]);
 
   const end = useCallback((success: boolean) => {
     if (!scratch.current.held) return;
     scratch.current.held = false;
+    stopScratch();
     if (success) onSeek(ratioRef.current);
   }, [onSeek]);
 
