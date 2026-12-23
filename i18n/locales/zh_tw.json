@@ -3885,7 +3885,7 @@
     "chatCards": "聊天以卡片顯示",
     "chatCardsDesc": "每個聊天單獨一張卡片。關閉後變為帶分隔線的簡潔列表。",
     "showLikes": "向所有人顯示我的點贊",
-    "showLikesDesc": "任何人都可以開啟你主頁上的“點贊”標籤。預設關閉，所以只有你能看到自己點讚了什麼。",
+    "showLikesDesc": "你點讚或回應貼文時會顯示你的名字。任何人都可以開啟你主頁上的“點贊”標籤。預設關閉，所以只有你能看到自己點讚了什麼。",
     "showFollowersList": "顯示誰關注了我",
     "showFollowersListDesc": "允許任何人開啟你的粉絲列表。關閉後只有你能看到。",
     "showFollowingList": "顯示我關注了誰",
@@ -8584,6 +8584,7 @@
     "empty": "尚無反應",
     "emptyDescription": "對此帖子的反應將顯示在此處。",
     "anonymous": "{{count}}個匿名徽章持有人點贊",
+    "privateLikes": "私人點讚：{{total}}",
     "labels": {
       "like": "喜歡",
       "love": "愛",

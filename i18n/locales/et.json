@@ -3980,7 +3980,7 @@
     "chatCardsDesc": "Iga vestlus oma kaardil. Lülita välja, et näha lihtsat nimekirja, kus vestlusi eraldab joon.",
     "contactSupport": "Võta ühendust toega",
     "showLikes": "Näita minu meeldimisi kõigile",
-    "showLikesDesc": "Igaüks saab avada su profiilil vahekaardi Meeldimised. Vaikimisi väljas, nii et ainult sina näed, mis sulle meeldis.",
+    "showLikesDesc": "Su nimi on näha, kui märgid postituse meeldivaks või reageerid sellele. Igaüks saab avada su profiilil vahekaardi Meeldimised. Vaikimisi väljas, nii et ainult sina näed, mis sulle meeldis.",
     "showFollowersList": "Näita, kes mind jälgivad",
     "showFollowersListDesc": "Luba kõigil avada sinu jälgijate nimekiri. Kui see on väljas, näed seda ainult sina.",
     "showFollowingList": "Näita, keda ma jälgin",
@@ -8608,6 +8608,7 @@
     "empty": "Reaktsioone veel ei ole",
     "emptyDescription": "Reaktsioonid sellele postitusele kuvatakse siin.",
     "anonymous": "{{count}} meeldib anonüümsetelt märgiomanikelt",
+    "privateLikes": "Privaatsed meeldimised: {{total}}",
     "labels": {
       "like": "Meeldib",
       "love": "Armastus",

@@ -3974,7 +3974,7 @@
     "chatCardsDesc": "Kei tōna ake kāri ia kōrerorero. Wetohia mō tētahi rārangi māmā me tētahi rārangi i waenga i ngā kōrerorero.",
     "contactSupport": "Whakapā ki te tautoko",
     "showLikes": "Whakaatu aku manako ki te katoa",
-    "showLikesDesc": "Ka taea e te katoa te huaki i te ripa Manako i tō kōtaha. Kua wetohia hei taunoa, nō reira ko koe anake ka kite i ō manako.",
+    "showLikesDesc": "Ka kitea tō ingoa ina manako koe, ina urupare rānei koe ki tētahi pou. Ka taea e te katoa te huaki i te ripa Manako i tō kōtaha. Kua wetohia hei taunoa, nō reira ko koe anake ka kite i ō manako.",
     "showFollowersList": "Whakaatu i te hunga e whai ana i ahau",
     "showFollowersListDesc": "Tukua te katoa ki te huaki i tō rārangi kaiwhai. Ina wetohia, ko koe anake ka kite.",
     "showFollowingList": "Whakaatu i te hunga e whai ana ahau",
@@ -8626,6 +8626,7 @@
     "empty": "Kaore ano kia puta he urupare",
     "emptyDescription": "Ka puta nga urupare ki tenei pou i konei.",
     "anonymous": "{{count}} Aroha mai i nga kaipupuri potae kore ingoa",
+    "privateLikes": "Manako tūmataiti: {{total}}",
     "labels": {
       "like": "Ka rite ki te",
       "love": "Aroha",

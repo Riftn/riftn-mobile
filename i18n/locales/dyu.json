@@ -3958,7 +3958,7 @@
     "chatCards": "Barow kariti la",
     "chatCardsDesc": "Baro kelen kelen bɛɛ bɛ a yɛrɛ ka kariti kan. A datugu ka lisi gansan sɔrɔ ni sira ye baro cɛ la.",
     "showLikes": "Ne ka diyaw yira mɔgɔ bɛɛ la",
-    "showLikesDesc": "Mɔgɔ bɛɛ bɛ se ka Diyaw tab dayɛlɛ i ka profil kan. A datugulen bɛ ka bɔ a daminɛ na, o la i kelen dɔrɔn bɛ se ka i ka diyaw ye.",
+    "showLikesDesc": "I tɔgɔ bɛ ye ni i ye pɔsiti dɔ diya walima ka i jaabi a kan. Mɔgɔ bɛɛ bɛ se ka Diyaw tab dayɛlɛ i ka profil kan. A datugulen bɛ ka bɔ a daminɛ na, o la i kelen dɔrɔn bɛ se ka i ka diyaw ye.",
     "showFollowersList": "Ne tugubagaw yira",
     "showFollowersListDesc": "A to mɔgɔ bɛɛ ka i ka tugubagaw lisi dayɛlɛ. Ni a datugulen don, i kelen dɔrɔn bɛ a ye.",
     "showFollowingList": "Ne bɛ mɔgɔ minnu tugu, olu yira",
@@ -8604,6 +8604,7 @@
     "empty": "Mɔgɔ si ma sɔn ka kuma",
     "emptyDescription": "O barokun ka jaabiliw be sɔrɔ yan.",
     "anonymous": "{{count}} like by anonymous badge holders",
+    "privateLikes": "Diyaw dogolenw: {{total}}",
     "labels": {
       "like": "O cogo la,",
       "love": "Kanuya",

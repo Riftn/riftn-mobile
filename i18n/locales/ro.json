@@ -4006,7 +4006,7 @@
     "chatCardsDesc": "Fiecare chat pe propriul card. Dezactivează pentru o listă simplă, cu o linie între chaturi.",
     "contactSupport": "Contactează asistența",
     "showLikes": "Arată aprecierile mele tuturor",
-    "showLikesDesc": "Oricine poate deschide fila Aprecieri de pe profilul tău. Dezactivat implicit, deci doar tu vezi ce ai apreciat.",
+    "showLikesDesc": "Numele tău apare când apreciezi o postare sau reacționezi la ea. Oricine poate deschide fila Aprecieri de pe profilul tău. Dezactivat implicit, deci doar tu vezi ce ai apreciat.",
     "showFollowersList": "Arată cine mă urmărește",
     "showFollowersListDesc": "Permite oricui să deschidă lista ta de urmăritori. Când e dezactivat, doar tu o poți vedea.",
     "showFollowingList": "Arată pe cine urmăresc",
@@ -8646,6 +8646,7 @@
     "empty": "Nicio reacție încă",
     "emptyDescription": "Reacțiile la această postare vor apărea aici.",
     "anonymous": "{{count}} aprecieri de la deținătorii anonimi de insigne",
+    "privateLikes": "Aprecieri private: {{total}}",
     "labels": {
       "like": "Îmi place",
       "love": "Dragoste",

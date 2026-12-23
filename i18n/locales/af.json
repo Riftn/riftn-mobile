@@ -3981,7 +3981,7 @@
     "chatCardsDesc": "Elke geselsie op sy eie kaart. Skakel af vir 'n gewone lys met 'n lyn tussen geselsies.",
     "contactSupport": "Kontak ondersteuning",
     "showLikes": "Wys my likes aan almal",
-    "showLikesDesc": "Enigiemand kan die Likes-oortjie op jou profiel oopmaak. Verstek af, sodat net jy kan sien waarvan jy gehou het.",
+    "showLikesDesc": "Jou naam wys wanneer jy van 'n plasing hou of daarop reageer. Enigiemand kan die Likes-oortjie op jou profiel oopmaak. Verstek af, sodat net jy kan sien waarvan jy gehou het.",
     "showFollowersList": "Wys wie my volg",
     "showFollowersListDesc": "Laat enigiemand jou volgerslys oopmaak. Wanneer dit af is, kan net jy dit sien.",
     "showFollowingList": "Wys wie ek volg",
@@ -8641,6 +8641,7 @@
     "empty": "Nog geen reaksie",
     "emptyDescription": "Reaksies op hierdie artikel sal hier verskyn.",
     "anonymous": "{{count}} hou van anonieme badgehouers",
+    "privateLikes": "Privaat likes: {{total}}",
     "labels": {
       "like": "Hou van",
       "love": "Liefde",

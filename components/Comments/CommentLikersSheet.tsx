@@ -354,7 +354,7 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
                 <View style={glassStyles.anonymousRow}>
                   <Icon name="EyeOff" size={16} color="#A1A1AA" />
                   <Text style={{ color: "#D4D4D8", fontSize: 13, marginLeft: 8 }}>
-                    {formatCount(anonymousCount)} {anonymousCount === 1 ? _copy("copy.cab2644828bc", { defaultValue: "like" }) : _copy("copy.b0aa8a6c35b4", { defaultValue: "likes" })}{_copy("copy.57383cdc46dd", { defaultValue: " from anonymous badge " })}{anonymousCount === 1 ? _copy("copy.6e45386daeb0", { defaultValue: "holder" }) : _copy("copy.b550c1397de2", { defaultValue: "holders" })}
+                    {t("reactionInfo.privateLikes", { total: formatCount(anonymousCount) })}
                   </Text>
                 </View>
               ) : null}

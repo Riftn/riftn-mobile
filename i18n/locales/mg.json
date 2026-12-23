@@ -3970,7 +3970,7 @@
     "chatCardsDesc": "Samy manana ny karatrany ny chat tsirairay. Vonoy raha te hahazo lisitra tsotra misy tsipika eo anelanelan'ny chat.",
     "contactSupport": "Mifandraisa amin'ny fanohanana",
     "showLikes": "Asehoy amin'ny rehetra ny tiako",
-    "showLikesDesc": "Afaka manokatra ny tabilao Tiana ao amin'ny mombamombanao ny rehetra. Maty raha tsy ovaina, ka ianao irery no mahita izay tianao.",
+    "showLikesDesc": "Miseho ny anaranao rehefa tianao na asianao fanehoan-kevitra ny lahatsoratra iray. Afaka manokatra ny tabilao Tiana ao amin'ny mombamombanao ny rehetra. Maty raha tsy ovaina, ka ianao irery no mahita izay tianao.",
     "showFollowersList": "Asehoy izay manaraka ahy",
     "showFollowersListDesc": "Avelao hanokatra ny lisitry ny mpanaraka anao ny rehetra. Raha maty ity, ianao irery no mahita azy.",
     "showFollowingList": "Asehoy izay arahiko",
@@ -8631,6 +8631,7 @@
     "empty": "Tsy mbola misy fanehoan-kevitra",
     "emptyDescription": "Ny fandraisam-peo ny hafany dia ho hita ato.",
     "anonymous": "{{count}} tiana avy amin'ny 'badge' tsy mitonona anarana",
+    "privateLikes": "Tiana manokana: {{total}}",
     "labels": {
       "like": "Toy ny",
       "love": "Fitiavana",

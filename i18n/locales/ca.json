@@ -3982,7 +3982,7 @@
     "chatCardsDesc": "Cada xat a la seva pròpia targeta. Desactiva-ho per a una llista simple amb una línia entre xats.",
     "contactSupport": "Contacta amb l'assistència",
     "showLikes": "Mostra els meus m'agrada a tothom",
-    "showLikesDesc": "Qualsevol pot obrir la pestanya M'agrada del teu perfil. Desactivat per defecte, així només tu veus què t'ha agradat.",
+    "showLikesDesc": "El teu nom es mostra quan fas m'agrada o reacciones a una publicació. Qualsevol pot obrir la pestanya M'agrada del teu perfil. Desactivat per defecte, així només tu veus què t'ha agradat.",
     "showFollowersList": "Mostra qui em segueix",
     "showFollowersListDesc": "Permet que qualsevol obri la teva llista de seguidors. Quan està desactivat, només tu la pots veure.",
     "showFollowingList": "Mostra a qui segueixo",
@@ -8608,6 +8608,7 @@
     "empty": "Encara no hi ha cap reacció",
     "emptyDescription": "Les reaccions a aquesta publicació apareixeran aquí.",
     "anonymous": "{{count}} m'agrada dels titulars de distintius anònims",
+    "privateLikes": "M'agrada privats: {{total}}",
     "labels": {
       "like": "M'agrada",
       "love": "Amor",

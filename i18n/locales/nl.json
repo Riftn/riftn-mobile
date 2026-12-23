@@ -3224,7 +3224,7 @@
     "chatCards": "Chats als kaarten",
     "chatCardsDesc": "Elke chat op een eigen kaart. Zet uit voor een gewone lijst met een lijn tussen chats.",
     "showLikes": "Mijn likes aan iedereen tonen",
-    "showLikesDesc": "Iedereen kan het tabblad Likes op je profiel openen. Standaard uit, dus alleen jij ziet wat je leuk vond.",
+    "showLikesDesc": "Je naam is te zien als je een post leuk vindt of erop reageert met een emoji, en iedereen kan het tabblad Likes op je profiel openen. Standaard uit, dus alleen jij ziet wat je leuk vond.",
     "showFollowersList": "Tonen wie mij volgt",
     "showFollowersListDesc": "Laat iedereen je volgerslijst openen. Als dit uit staat, kun alleen jij die zien.",
     "showFollowingList": "Tonen wie ik volg",
@@ -9051,6 +9051,7 @@
     "empty": "Nog geen reacties",
     "emptyDescription": "Reacties op dit bericht verschijnen hier.",
     "anonymous": "{{count}} likes van anonieme badgehouders",
+    "privateLikes": "Privélikes: {{total}}",
     "labels": {
       "like": "Vind ik leuk",
       "love": "Liefde",

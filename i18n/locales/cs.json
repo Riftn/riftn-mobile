@@ -4002,7 +4002,7 @@
     "chatCardsDesc": "Každý chat na vlastní kartě. Vypněte pro prostý seznam s čarou mezi chaty.",
     "contactSupport": "Kontaktovat podporu",
     "showLikes": "Ukázat moje lajky všem",
-    "showLikesDesc": "Kdokoli může otevřít kartu Lajky na vašem profilu. Ve výchozím stavu vypnuto, takže jen vy vidíte, co se vám líbilo.",
+    "showLikesDesc": "Když dáte příspěvku lajk nebo na něj zareagujete, zobrazí se vaše jméno. Kdokoli může otevřít kartu Lajky na vašem profilu. Ve výchozím stavu vypnuto, takže jen vy vidíte, co se vám líbilo.",
     "showFollowersList": "Ukázat, kdo mě sleduje",
     "showFollowersListDesc": "Umožnit komukoli otevřít seznam vašich sledujících. Když je to vypnuté, vidíte ho jen vy.",
     "showFollowingList": "Ukázat, koho sleduji",
@@ -8632,6 +8632,7 @@
     "empty": "Zatím žádné reakce",
     "emptyDescription": "Reakce na tento příspěvek se objeví zde.",
     "anonymous": "{{count}} lajky od anonymních držitelů odznaků",
+    "privateLikes": "Soukromé lajky: {{total}}",
     "labels": {
       "like": "Líbí se",
       "love": "Láska",

@@ -3970,7 +3970,7 @@
     "chatCardsDesc": "Saben obrolan ing kertune dhewe. Pateni kanggo dhaftar biasa kanthi garis ing antarane obrolan.",
     "contactSupport": "Hubungi dhukungan",
     "showLikes": "Tuduhake senenganku marang kabeh wong",
-    "showLikesDesc": "Sapa wae bisa mbukak tab Seneng ing profil sampeyan. Gawane mati, dadi mung sampeyan sing bisa ndeleng apa sing sampeyan senengi.",
+    "showLikesDesc": "Jeneng sampeyan katon nalika sampeyan nyenengi utawa menehi reaksi marang kiriman. Sapa wae bisa mbukak tab Seneng ing profil sampeyan. Gawane mati, dadi mung sampeyan sing bisa ndeleng apa sing sampeyan senengi.",
     "showFollowersList": "Tuduhake sapa sing ngikuti aku",
     "showFollowersListDesc": "Idinake sapa wae mbukak dhaftar pengikut sampeyan. Yen iki mati, mung sampeyan sing bisa ndeleng.",
     "showFollowingList": "Tuduhake sapa sing tak ikuti",
@@ -8611,6 +8611,7 @@
     "empty": "Durung ana reaksi",
     "emptyDescription": "Reaksi kanggo kiriman iki bakal katon ing kene.",
     "anonymous": "{{count}} likes saka pemegang badge anonim",
+    "privateLikes": "Seneng pribadi: {{total}}",
     "labels": {
       "like": "Seneng",
       "love": "Tresna",

@@ -3965,7 +3965,7 @@
     "chatCards": "Chats dị ka kaadị",
     "chatCardsDesc": "Chat ọ bụla na kaadị nke ya. Gbanyụọ maka ndepụta nkịtị nwere ahịrị n'etiti chats.",
     "showLikes": "Gosi onye ọ bụla ihe m masịrị",
-    "showLikesDesc": "Onye ọ bụla nwere ike imepe taabụ Likes na profaịlụ gị. Agbanyụrụ ya na mbụ, ka ọ bụ naanị gị na-ahụ ihe masịrị gị.",
+    "showLikesDesc": "Aha gị na-apụta mgbe post masịrị gị ma ọ bụ mgbe i meghachiri omume na ya. Onye ọ bụla nwere ike imepe taabụ Likes na profaịlụ gị. Agbanyụrụ ya na mbụ, ka ọ bụ naanị gị na-ahụ ihe masịrị gị.",
     "showFollowersList": "Gosi ndị na-eso m",
     "showFollowersListDesc": "Kwe ka onye ọ bụla mepee ndepụta ndị na-eso gị. Mgbe agbanyụrụ nke a, ọ bụ naanị gị nwere ike ịhụ ya.",
     "showFollowingList": "Gosi ndị m na-eso",
@@ -8608,6 +8608,7 @@
     "empty": "Enweghị mmeghachi omume ma",
     "emptyDescription": "Mmeghachi omume a post ga-apụta ebe a.",
     "anonymous": "{{count}} mmasị site na-amaghị aha baajị njide",
+    "privateLikes": "Likes nzuzo: {{total}}",
     "labels": {
       "like": "Dị ka",
       "love": "Ịhụnanya",

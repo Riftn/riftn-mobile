@@ -4029,7 +4029,7 @@
     "chatCards": "Chat sebagai kartu",
     "chatCardsDesc": "Setiap chat di kartunya sendiri. Matikan untuk daftar polos dengan garis di antara chat.",
     "showLikes": "Tampilkan suka saya ke semua orang",
-    "showLikesDesc": "Siapa pun bisa membuka tab Suka di profilmu. Mati secara bawaan, jadi hanya kamu yang melihat apa yang kamu sukai.",
+    "showLikesDesc": "Namamu terlihat saat kamu menyukai atau bereaksi pada postingan. Siapa pun bisa membuka tab Suka di profilmu. Mati secara bawaan, jadi hanya kamu yang melihat apa yang kamu sukai.",
     "showFollowersList": "Tampilkan siapa yang mengikuti saya",
     "showFollowersListDesc": "Izinkan siapa pun membuka daftar pengikutmu. Jika mati, hanya kamu yang bisa melihatnya.",
     "showFollowingList": "Tampilkan siapa yang saya ikuti",
@@ -8720,6 +8720,7 @@
     "empty": "Belum ada reaksi",
     "emptyDescription": "Reaksi terhadap postingan ini akan muncul di sini.",
     "anonymous": "{{count}} suka dari pemegang lencana anonim",
+    "privateLikes": "Suka pribadi: {{total}}",
     "labels": {
       "like": "Suka",
       "love": "Cinta",
