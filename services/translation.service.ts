@@ -1,3 +1,4 @@
+import { isSameWording } from '../libs/same-wording';
 import { validArticleLines } from '../libs/article-translation';
 import { NativeModules, Platform } from 'react-native';
 import { createLogger } from '../libs/logger';
@@ -300,12 +301,6 @@ function looksUntranslated(sameLanguage: boolean, detected: string | null, targe
   return !code || code === 'auto' || code === 'und' || code !== normalizeLanguageCode(targetLang);
 }
 
-// A translation that came back as the text it was given did not translate
-// anything. Compared loosely because providers normalise trailing whitespace.
-function isNoOpTranslation(translated: string, original: string): boolean {
-  return translated.trim() === original.trim();
-}
-
 export async function translateText(
   text: string,
   targetLang: string,
@@ -332,7 +327,7 @@ export async function translateText(
   const key = cacheKey(text, purpose ? `${targetLang}::${purpose}-${isPublic ? 'public' : 'private'}` : targetLang);
   const cached = getCached(key, text);
   if (cached) {
-    const cachedSame = matchesTarget(cached.sourceLang) || (cached.sameLanguage ?? isNoOpTranslation(cached.translatedText, text));
+    const cachedSame = matchesTarget(cached.sourceLang) || !!cached.sameLanguage || isSameWording(text, cached.translatedText, targetLang);
     const source = cachedSame ? resolvedSource(cached.sourceLang) : cached.sourceLang;
     const untranslated = looksUntranslated(cachedSame, source, targetLang);
     if (!hasUnexpectedHan(text, cached.translatedText, targetLang) && (!retryUntranslated || !untranslated)) {
@@ -363,7 +358,7 @@ export async function translateText(
   }
 
   const detectedLang = data.detectedLanguage?.language ?? null;
-  const sameLanguage = data.sameLanguage === true || matchesTarget(detectedLang) || isNoOpTranslation(data.translatedText, text);
+  const sameLanguage = data.sameLanguage === true || matchesTarget(detectedLang) || isSameWording(text, data.translatedText, targetLang);
   const translatedText = sameLanguage ? text : data.translatedText;
   const source = sameLanguage ? resolvedSource(detectedLang) : detectedLang;
   const untranslated = data.sameLanguage !== true && looksUntranslated(sameLanguage, source, targetLang);

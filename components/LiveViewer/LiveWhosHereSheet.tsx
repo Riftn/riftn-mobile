@@ -116,10 +116,14 @@ function WhosHereBody({ audience, loading, onOpen, onClose }: {
       <View style={styles.body} testID="live-whos-here-sheet">
         <View style={[styles.head, { paddingStart: start + 16, paddingEnd: end + 6 }]}>
           <Text style={styles.title}>{t("liveViewer.whosHere")}</Text>
-          <View style={styles.watching}>
+          <View
+            accessible
+            accessibilityLabel={t("liveViewer.watchingCount", { count: audience?.watching ?? 0, formatted: formatCompactNumber(audience?.watching ?? 0) }) as string}
+            style={styles.watching}
+          >
             <Icon name="Eye" size={14} color={MUTED} />
             <Text style={styles.watchingText}>
-              {t("liveViewer.watchingCount", { count: audience?.watching ?? 0, formatted: formatCompactNumber(audience?.watching ?? 0) })}
+              {formatCompactNumber(audience?.watching ?? 0)}
             </Text>
           </View>
           <Pressable

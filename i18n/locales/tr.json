@@ -520,6 +520,61 @@
     "untitled": "Gönderi"
   },
   "debates": {
+    "ideasTitle": "Konu fikirleri",
+    "ideasMore": "Başkalarını göster",
+    "ideasHint": "Formu doldurmak için birine dokun.",
+    "preview": "Böyle görünecek",
+    "you": "Sen",
+    "openSeat": "Boş yer",
+    "howTitle": "Münazara nasıl işler",
+    "how1": "Bir konu ve iki taraf seç",
+    "how1Body": "Bir tarafı savun, yönet ya da sadece izle.",
+    "how2": "Biri diğer tarafı alır",
+    "how2Body": "Meydan okumak için yüzüne dokun.",
+    "how3": "İkiniz de bir Stage’e çıkarsınız",
+    "how3Body": "Şimdi ya da seçtiğin saatte. Kimin kazandığını dinleyiciler oylar.",
+    "ideas": {
+      "ai": {
+        "title": "Yapay zekâ daha çok fırsat mı, tehdit mi?",
+        "a": "Fırsat",
+        "b": "Tehdit"
+      },
+      "phones": {
+        "title": "Okullarda telefon yasaklanmalı mı?",
+        "a": "Yasaklansın",
+        "b": "Serbest olsun"
+      },
+      "work": {
+        "title": "Uzaktan çalışma mı, ofis mi?",
+        "a": "Uzaktan",
+        "b": "Ofis"
+      },
+      "crypto": {
+        "title": "Kripto para olarak mı, yatırım olarak mı daha iyi?",
+        "a": "Para",
+        "b": "Yatırım"
+      },
+      "social": {
+        "title": "Sosyal medya bizi yakınlaştırdı mı, yalnızlaştırdı mı?",
+        "a": "Yakınlaştırdı",
+        "b": "Yalnızlaştırdı"
+      },
+      "city": {
+        "title": "Şehir hayatı mı, köy hayatı mı?",
+        "a": "Şehir",
+        "b": "Köy"
+      },
+      "books": {
+        "title": "Basılı kitap mı, e-kitap mı?",
+        "a": "Basılı",
+        "b": "E-kitap"
+      },
+      "films": {
+        "title": "Film sinemada mı, evde mi izlenir?",
+        "a": "Sinema",
+        "b": "Ev"
+      }
+    },
     "title": "Tartışmalar",
     "metaTitle": "Tartışmalar: karşı tarafı savunacak birini bul | Riftn",
     "metaDescription": "Bir konu seç, taraf tut ve karşı taraftan birini Riftn Sahnesi'nde canlı tartışmaya davet et. Moderatör, süre sınırı ve izleyici oyu isteğe bağlı.",
@@ -4911,6 +4966,14 @@
     "hideBalance": "Bakiyeyi gizle"
   },
   "bookmarks": {
+    "saved": "Kaydedilenler",
+    "folders": "Klasörler",
+    "everything": "Tümü",
+    "paid": "Ücretli",
+    "lastSaved": "Son kaydedilenler",
+    "newestPosts": "En yeni gönderiler",
+    "oldestPosts": "En eski gönderiler",
+    "historyNote": "Daha önce gördüğün gönderiler, en yeniler önce. Bu listeyi yalnızca sen görebilirsin.",
     "title": "Yer İmleriniz",
     "savedCount": "{{count}} kayıtlı gönderi",
     "savedCountPlural": "{{count}} kayıtlı gönderi",
@@ -10225,6 +10288,26 @@
     "displayNameHint": "Profilindeki herkese açık adın. İsteğe bağlı — boş bırakırsan kullanıcı adın kullanılır."
   },
   "events": {
+    "today": "Bugün",
+    "yesterday": "Dün",
+    "tomorrow": "Yarın",
+    "remindMe": "Hatırlat",
+    "nextUp": "Sıradaki",
+    "onNow": "Şu an sürüyor",
+    "days": "Gün",
+    "hours": "Saat",
+    "minutes": "Dk",
+    "seconds": "Sn",
+    "now": "Şimdi",
+    "wentCount": "{{n}} kişi katıldı",
+    "streamBy": "{{name}} canlı yayında",
+    "stageBy": "{{name}} Stage’i",
+    "eventBy": "{{name}} düzenliyor",
+    "watch": "İzle",
+    "listen": "Dinle",
+    "reminderOn": "Hatırlatıcı açık",
+    "hostTitle": "Kendi etkinliğini düzenle",
+    "hostBody": "Bir Stage sohbeti, canlı yayın, birlikte izleme ya da buluşma.",
     "coverUploadFailed": "Resim yüklenemedi. Başka birini deneyin veya kaldırın.",
     "removeCover": "Resmi kaldır",
     "changeCover": "Resmi değiştir",
@@ -10294,6 +10377,26 @@
     "loadFailed": "Etkinlikler yüklenemedi"
   },
   "stats": {
+    "dev": {
+      "shippedTitle": "Yayınlanan istekler",
+      "shippedLast30": "Son 30 günde {{n}}",
+      "shippedChart": "Günlük yayınlanan",
+      "justShipped": "Yeni yayınlandı",
+      "askedBy": "İsteyen: {{name}}",
+      "openBuild": "Build’i aç",
+      "makers": "En çok fikir verenler",
+      "makersHint": "Son 30 günde yayınlanan fikirler",
+      "statusOk": "Her şey çalışıyor",
+      "statusBad": "Yanıt vermeyen bir şey var",
+      "statusChecking": "Kontrol ediliyor",
+      "site": "Web sitesi",
+      "api": "API",
+      "mcp": "Yapay zekâ ajan bağlantısı (MCP)",
+      "working": "Çalışıyor · {{ms}} ms",
+      "down": "Yanıt vermiyor",
+      "checking": "Kontrol ediliyor",
+      "latestRelease": "Son sürüm"
+    },
     "ledger": {
       "allTime": "tüm zamanlar",
       "title": "Gelir defteri",

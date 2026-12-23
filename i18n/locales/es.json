@@ -520,6 +520,61 @@
     "untitled": "Publicación"
   },
   "debates": {
+    "ideasTitle": "Ideas de temas",
+    "ideasMore": "Ver otras",
+    "ideasHint": "Toca una para rellenar el formulario.",
+    "preview": "Así se verá",
+    "you": "Tú",
+    "openSeat": "Sitio libre",
+    "howTitle": "Cómo funciona un debate",
+    "how1": "Elige un tema y dos posturas",
+    "how1Body": "Defiende una, modera o solo mira.",
+    "how2": "Alguien toma la otra postura",
+    "how2Body": "Toca su cara para retarle.",
+    "how3": "Subís los dos a un Stage",
+    "how3Body": "Ahora o a la hora que elijas. Los oyentes votan quién ganó.",
+    "ideas": {
+      "ai": {
+        "title": "¿La IA es más una oportunidad o una amenaza?",
+        "a": "Oportunidad",
+        "b": "Amenaza"
+      },
+      "phones": {
+        "title": "¿Deberían prohibirse los móviles en las escuelas?",
+        "a": "Prohibirlos",
+        "b": "Permitirlos"
+      },
+      "work": {
+        "title": "¿Teletrabajo u oficina?",
+        "a": "Teletrabajo",
+        "b": "Oficina"
+      },
+      "crypto": {
+        "title": "¿Las criptos son mejores como dinero o como inversión?",
+        "a": "Dinero",
+        "b": "Inversión"
+      },
+      "social": {
+        "title": "¿Las redes sociales nos han unido o aislado?",
+        "a": "Unido",
+        "b": "Aislado"
+      },
+      "city": {
+        "title": "¿Vida en la ciudad o en el campo?",
+        "a": "Ciudad",
+        "b": "Campo"
+      },
+      "books": {
+        "title": "¿Libros de papel o electrónicos?",
+        "a": "Papel",
+        "b": "Electrónicos"
+      },
+      "films": {
+        "title": "¿Películas en el cine o en casa?",
+        "a": "Cine",
+        "b": "Casa"
+      }
+    },
     "title": "Debates",
     "metaTitle": "Debates: encuentra a alguien que defienda el otro lado | Riftn",
     "metaDescription": "Elige un tema, toma partido y reta a alguien del otro lado a un debate en directo en un Escenario de Riftn. Moderador, límite de tiempo y votos del público opcionales.",
@@ -4056,6 +4111,14 @@
     "hideBalance": "Ocultar saldo"
   },
   "bookmarks": {
+    "saved": "Guardados",
+    "folders": "Carpetas",
+    "everything": "Todo",
+    "paid": "De pago",
+    "lastSaved": "Últimos guardados",
+    "newestPosts": "Publicaciones más recientes",
+    "oldestPosts": "Publicaciones más antiguas",
+    "historyNote": "Publicaciones que ya has visto, las más recientes primero. Solo tú puedes ver esta lista.",
     "title": "Tus Marcadores",
     "savedCount": "{{count}} publicación guardada",
     "savedCountPlural": "{{count}} publicaciones guardadas",
@@ -9367,6 +9430,26 @@
     "displayNameHint": "Tu nombre público en tu perfil. Opcional: déjalo en blanco para usar tu nombre de usuario."
   },
   "events": {
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "tomorrow": "Mañana",
+    "remindMe": "Recuérdame",
+    "nextUp": "Lo próximo",
+    "onNow": "En curso",
+    "days": "Días",
+    "hours": "Horas",
+    "minutes": "Min",
+    "seconds": "Seg",
+    "now": "Ahora",
+    "wentCount": "Fueron {{n}}",
+    "streamBy": "En directo con {{name}}",
+    "stageBy": "Stage de {{name}}",
+    "eventBy": "de {{name}}",
+    "watch": "Ver",
+    "listen": "Escuchar",
+    "reminderOn": "Recordatorio activo",
+    "hostTitle": "Organiza el tuyo",
+    "hostBody": "Una charla en Stage, un directo, una watch party o una quedada.",
     "coverUploadFailed": "No se pudo subir la imagen. Prueba con otra o quítala.",
     "removeCover": "Quitar imagen",
     "changeCover": "Cambiar imagen",
@@ -9436,6 +9519,26 @@
     "loadFailed": "No se pudieron cargar los eventos"
   },
   "stats": {
+    "dev": {
+      "shippedTitle": "Peticiones publicadas",
+      "shippedLast30": "{{n}} en los últimos 30 días",
+      "shippedChart": "Publicadas por día",
+      "justShipped": "Recién publicado",
+      "askedBy": "Lo pidió {{name}}",
+      "openBuild": "Abrir Build",
+      "makers": "Quién aporta más ideas",
+      "makersHint": "Ideas publicadas en los últimos 30 días",
+      "statusOk": "Todo funciona",
+      "statusBad": "Algo no responde",
+      "statusChecking": "Comprobando",
+      "site": "Sitio web",
+      "api": "API",
+      "mcp": "Conexión de agentes de IA (MCP)",
+      "working": "Funciona · {{ms}} ms",
+      "down": "No responde",
+      "checking": "Comprobando",
+      "latestRelease": "Última versión"
+    },
     "ledger": {
       "allTime": "desde el inicio",
       "title": "Libro de ingresos",

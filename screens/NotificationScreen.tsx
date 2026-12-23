@@ -1,6 +1,7 @@
 import ReplyThreadSettings from "../components/Notifications/ReplyThreadSettings";
 import NotificationMuteSheet, { canOpenNotificationMute } from "../components/Notifications/NotificationMuteSheet";
 import PrimaryButton from "../components/ui/PrimaryButton";
+import { createSteadyTap } from "../libs/steady-tap";
 import SwipeableRow, { type SwipeAction } from "../components/common/SwipeableRow";
 import { deleteNotificationIds } from "../libs/delete-notifications";
 import { formatCount } from "../libs/format-count";
@@ -674,21 +675,27 @@ const isGrouped = (item: NotificationItem) => (item.aggregatedCount ?? 1) > 1;
 const isGroupedFollow = (item: NotificationItem) =>
   (item.type as string) === NotificationType.FOLLOWING && isGrouped(item);
 
+/** One finger, one list: what the last touch on a row did. */
+const rowTap = createSteadyTap();
+
 const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
   item,
-  onPress,
+  onPress: openRow,
   onMarkRead,
   onClear,
   onSelect,
   selecting = false,
   selected = false,
   selectionDisabled = false,
-  onOpenProfile,
+  onOpenProfile: openRowProfile,
   onAcceptFollowRequest,
   onRejectFollowRequest,
   groupLabel,
   groupFirst,
 }) => {
+  // Sliding across a row, or stopping the list with a finger, opens nothing.
+  const onPress: typeof openRow = (row) => { if (rowTap.isSteady()) openRow(row); };
+  const onOpenProfile: typeof openRowProfile = (...who) => { if (rowTap.isSteady()) openRowProfile(...who); };
   const { t, i18n } = useTranslation();
   const { isMinimal, skin, accent, colors } = useAppTheme();
   // Unread dot and primary pill: the theme's own colour on the canvas skins,
@@ -933,6 +940,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
       </Text>
     )}
     <Animated.View
+      {...rowTap.touches}
       style={[{ overflow: 'hidden' }, rowStyle]}
       onLayout={(e) => {
         if (!clearingRef.current) measuredHeight.value = e.nativeEvent.layout.height;
@@ -3013,6 +3021,7 @@ const NotificationScreen = () => {
           renderItem={renderItem}
           contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
           renderScrollComponent={renderDrawerScroll}
+          onScroll={rowTap.noteScroll}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           ListEmptyComponent={ListEmpty}
@@ -3028,6 +3037,7 @@ const NotificationScreen = () => {
           contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
           // Pull to refresh comes from the drawer (see PageDrawer `refresh`).
           renderScrollComponent={PageDrawerScrollView}
+          onScroll={rowTap.noteScroll}
           // Replying in a row: the first tap on send sends, not just closes the keyboard.
           keyboardShouldPersistTaps="handled"
           onEndReached={onLoadMore}
