@@ -3984,7 +3984,7 @@
     "chatCardsDesc": "Har bir chat alohida kartochkada. O'chirsangiz, chatlar orasida chiziq bilan oddiy ro'yxat bo'ladi.",
     "contactSupport": "Yordam xizmatiga yozish",
     "showLikes": "Yoqtirganlarimni hammaga ko'rsatish",
-    "showLikesDesc": "Har kim profilingizdagi Yoqtirishlar bo'limini ocha oladi. Standart holatda o'chiq, shuning uchun nimani yoqtirganingizni faqat siz ko'rasiz.",
+    "showLikesDesc": "Postni yoqtirsangiz yoki unga reaksiya bildirsangiz, ismingiz ko'rinadi. Har kim profilingizdagi Yoqtirishlar bo'limini ocha oladi. Standart holatda o'chiq, shuning uchun nimani yoqtirganingizni faqat siz ko'rasiz.",
     "showFollowersList": "Kim meni kuzatishini ko'rsatish",
     "showFollowersListDesc": "Har kimga obunachilaringiz ro'yxatini ochishga ruxsat bering. O'chiq bo'lsa, uni faqat siz ko'rasiz.",
     "showFollowingList": "Men kimni kuzatishimni ko'rsatish",
@@ -8644,6 +8644,7 @@
     "empty": "Hali hech qanday reaksiya yo'q",
     "emptyDescription": "Ushbu postga bo'lgan munosabat shu yerda ko'rsatiladi.",
     "anonymous": "Anonim nishon egalaridan {{count}} layklar",
+    "privateLikes": "Yashirin yoqtirishlar: {{total}}",
     "labels": {
       "like": "Yoqdi",
       "love": "Sevgi",

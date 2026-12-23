@@ -3980,7 +3980,7 @@
     "chatCardsDesc": "Hər söhbət öz kartında. Söhbətlər arasında xətt olan sadə siyahı üçün söndürün.",
     "contactSupport": "Dəstəklə əlaqə",
     "showLikes": "Bəyənmələrimi hamıya göstər",
-    "showLikesDesc": "Hər kəs profilinizdəki Bəyənmələr bölməsini aça bilər. Standart olaraq söndürülüb, belə ki, nəyi bəyəndiyinizi yalnız siz görürsünüz.",
+    "showLikesDesc": "Paylaşımı bəyənəndə və ya ona reaksiya verəndə adınız görünür. Hər kəs profilinizdəki Bəyənmələr bölməsini aça bilər. Standart olaraq söndürülüb, belə ki, nəyi bəyəndiyinizi yalnız siz görürsünüz.",
     "showFollowersList": "Məni kimin izlədiyini göstər",
     "showFollowersListDesc": "Hər kəsə izləyiciləriniz siyahısını açmağa icazə verin. Bu söndürüləndə onu yalnız siz görə bilərsiniz.",
     "showFollowingList": "Kimi izlədiyimi göstər",
@@ -8608,6 +8608,7 @@
     "empty": "Hələ reaksiya yoxdur",
     "emptyDescription": "Bu yazıya reaksiyalar burada görünəcək.",
     "anonymous": "{{count}} anonim nişan sahiblərindən bəyənir",
+    "privateLikes": "Gizli bəyənmələr: {{total}}",
     "labels": {
       "like": "Bəyən",
       "love": "Sevgi",

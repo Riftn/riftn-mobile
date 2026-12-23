@@ -4030,7 +4030,7 @@
     "chatCards": "Cuộc trò chuyện dạng thẻ",
     "chatCardsDesc": "Mỗi cuộc trò chuyện một thẻ. Tắt để có danh sách đơn giản với đường kẻ giữa các cuộc trò chuyện.",
     "showLikes": "Hiển thị lượt thích của tôi cho mọi người",
-    "showLikesDesc": "Ai cũng có thể mở tab Lượt thích trên hồ sơ của bạn. Mặc định tắt, nên chỉ bạn thấy những gì mình đã thích.",
+    "showLikesDesc": "Tên của bạn hiện ra khi bạn thích hoặc bày tỏ cảm xúc về một bài viết. Ai cũng có thể mở tab Lượt thích trên hồ sơ của bạn. Mặc định tắt, nên chỉ bạn thấy những gì mình đã thích.",
     "showFollowersList": "Hiển thị ai theo dõi tôi",
     "showFollowersListDesc": "Cho phép mọi người mở danh sách người theo dõi bạn. Khi tắt, chỉ bạn xem được.",
     "showFollowingList": "Hiển thị tôi theo dõi ai",
@@ -8683,6 +8683,7 @@
     "empty": "Chưa có phản hồi nào",
     "emptyDescription": "Phản hồi cho bài đăng này sẽ xuất hiện ở đây.",
     "anonymous": "{{count}} lượt thích từ những người giữ huy hiệu ẩn danh",
+    "privateLikes": "Lượt thích riêng tư: {{total}}",
     "labels": {
       "like": "Thích",
       "love": "Yêu",

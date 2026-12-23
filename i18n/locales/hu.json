@@ -4008,7 +4008,7 @@
     "chatCardsDesc": "Minden csevegés külön kártyán. Kapcsold ki egy egyszerű listához, vonallal a csevegések között.",
     "contactSupport": "Kapcsolatfelvétel az ügyfélszolgálattal",
     "showLikes": "Kedveléseim megjelenítése mindenkinek",
-    "showLikesDesc": "Bárki megnyithatja a profilod Kedvelések lapját. Alapértelmezetten ki van kapcsolva, így csak te látod, mit kedveltél.",
+    "showLikesDesc": "A neved látszik, amikor kedvelsz egy bejegyzést vagy reagálsz rá. Bárki megnyithatja a profilod Kedvelések lapját. Alapértelmezetten ki van kapcsolva, így csak te látod, mit kedveltél.",
     "showFollowersList": "Követőim megjelenítése",
     "showFollowersListDesc": "Bárki megnyithatja a követőid listáját. Ha ki van kapcsolva, csak te látod.",
     "showFollowingList": "Követettjeim megjelenítése",
@@ -8638,6 +8638,7 @@
     "empty": "Még nincsenek reakciók",
     "emptyDescription": "A bejegyzésre adott reakciók itt jelennek meg.",
     "anonymous": "{{count}} kedveli a névtelen jelvénytulajdonosokat",
+    "privateLikes": "Privát kedvelések: {{total}}",
     "labels": {
       "like": "Tetszik",
       "love": "Szerelem",

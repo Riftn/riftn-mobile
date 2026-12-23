@@ -3903,7 +3903,7 @@
     "chatCards": "Chats como cartões",
     "chatCardsDesc": "Cada chat no seu próprio cartão. Desative para uma lista simples com uma linha entre chats.",
     "showLikes": "Mostrar minhas curtidas para todos",
-    "showLikesDesc": "Qualquer pessoa pode abrir a aba Curtidas do seu perfil. Desativado por padrão, então só você vê o que curtiu.",
+    "showLikesDesc": "Seu nome aparece quando você curte ou reage a uma publicação. Qualquer pessoa pode abrir a aba Curtidas do seu perfil. Desativado por padrão, então só você vê o que curtiu.",
     "showFollowersList": "Mostrar quem me segue",
     "showFollowersListDesc": "Permite que qualquer pessoa abra sua lista de seguidores. Desativado, só você pode vê-la.",
     "showFollowingList": "Mostrar quem eu sigo",
@@ -8621,6 +8621,7 @@
     "empty": "Ainda não há reacções",
     "emptyDescription": "As reações a este post aparecerão aqui.",
     "anonymous": "{{count}} gostos de detentores de emblemas anónimos",
+    "privateLikes": "Curtidas privadas: {{total}}",
     "labels": {
       "like": "Gosto",
       "love": "Amor",

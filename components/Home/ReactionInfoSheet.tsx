@@ -321,7 +321,7 @@ const ReactionInfoSheetComponent: React.FC<ReactionInfoSheetProps> = ({
                 <View style={glassStyles.anonymousRow}>
                   <Icon name="EyeOff" size={16} color="#A1A1AA" />
                   <Text style={{ color: "#D4D4D8", fontSize: 13, marginLeft: 8 }}>
-                    {t("reactionInfo.anonymous", { count: anonymousCount })}
+                    {t("reactionInfo.privateLikes", { total: formatCount(anonymousCount) })}
                   </Text>
                 </View>
               ) : null}

@@ -4028,7 +4028,7 @@
     "chatCardsDesc": "Kila gumzo kwenye kadi yake. Zima ili kupata orodha ya kawaida yenye mstari kati ya gumzo.",
     "contactSupport": "Wasiliana na usaidizi",
     "showLikes": "Onyesha ninachopenda kwa kila mtu",
-    "showLikesDesc": "Yeyote anaweza kufungua kichupo cha Ninazopenda kwenye wasifu wako. Imezimwa kwa chaguo-msingi, kwa hivyo ni wewe tu unayeweza kuona ulichopenda.",
+    "showLikesDesc": "Jina lako huonekana unapopenda chapisho au kutoa mwitikio. Yeyote anaweza kufungua kichupo cha Ninazopenda kwenye wasifu wako. Imezimwa kwa chaguo-msingi, kwa hivyo ni wewe tu unayeweza kuona ulichopenda.",
     "showFollowersList": "Onyesha wanaonifuata",
     "showFollowersListDesc": "Ruhusu yeyote kufungua orodha ya wafuasi wako. Hili likizimwa, ni wewe tu unayeweza kuiona.",
     "showFollowingList": "Onyesha ninaowafuata",
@@ -8655,6 +8655,7 @@
     "empty": "Hakuna majibu bado",
     "emptyDescription": "Majibu kwenye chapisho hili yataonekana hapa.",
     "anonymous": "{{count}} anapenda kutoka kwa wamiliki wa beji wasiojulikana",
+    "privateLikes": "Likes za faragha: {{total}}",
     "labels": {
       "like": "Penda",
       "love": "Upendo",

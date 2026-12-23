@@ -42,7 +42,7 @@ const PostReactorsSection: React.FC<{ tokenId: number | string; photoUrl?: strin
   const people = data?.data ?? [];
   const anonymousCount = data?.anonymousBadgeHolderCount ?? 0;
   const totalCount = data?.weightedTotalCount ?? data?.pagination?.totalCount ?? 0;
-  const hasMore = !!data?.pagination?.hasMore || anonymousCount > 0;
+  const hasMore = people.length > 0 && (!!data?.pagination?.hasMore || anonymousCount > 0);
 
   return (
     <View style={styles.section}>
@@ -85,6 +85,11 @@ const PostReactorsSection: React.FC<{ tokenId: number | string; photoUrl?: strin
               </Pressable>
             );
           })}
+
+          {/* Likes are private unless someone made theirs public: counted here, never named. */}
+          {anonymousCount > 0 && (
+            <Text style={styles.muted}>{t("reactionInfo.privateLikes", { total: formatCount(anonymousCount) })}</Text>
+          )}
 
           {hasMore && (
             <Pressable onPress={() => setShowAll(true)} style={({ pressed }) => [styles.more, pressed && styles.rowPressed]}>

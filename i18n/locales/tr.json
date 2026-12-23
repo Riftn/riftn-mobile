@@ -4079,7 +4079,7 @@
     "chatCards": "Sohbetler kart olarak",
     "chatCardsDesc": "Her sohbet kendi kartında. Kapatınca sohbetler arasında çizgi olan sade bir liste olur.",
     "showLikes": "Beğenilerimi herkese göster",
-    "showLikesDesc": "Herkes profilindeki Beğeniler sekmesini açabilir. Varsayılan olarak kapalı, yani neyi beğendiğini yalnızca sen görürsün.",
+    "showLikesDesc": "Bir gönderiyi beğendiğinde veya tepki verdiğinde adın görünür ve herkes profilindeki Beğeniler sekmesini açabilir. Varsayılan olarak kapalı, yani neyi beğendiğini yalnızca sen görürsün.",
     "showFollowersList": "Beni kimlerin takip ettiğini göster",
     "showFollowersListDesc": "Herkesin takipçi listeni açmasına izin ver. Kapalıyken yalnızca sen görebilirsin.",
     "showFollowingList": "Kimleri takip ettiğimi göster",
@@ -9772,6 +9772,7 @@
     "empty": "Henüz tepki yok",
     "emptyDescription": "Bu gönderiye verilen tepkiler burada görünecek.",
     "anonymous": "Anonim rozet sahiplerinden {{count}} beğeni",
+    "privateLikes": "Gizli beğeniler: {{total}}",
     "labels": {
       "like": "Beğen",
       "love": "Sevgi",

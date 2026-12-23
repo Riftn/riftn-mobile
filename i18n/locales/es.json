@@ -3224,7 +3224,7 @@
     "chatCards": "Chats como tarjetas",
     "chatCardsDesc": "Cada chat en su propia tarjeta. Desactívalo para una lista simple con una línea entre chats.",
     "showLikes": "Mostrar mis me gusta a todos",
-    "showLikesDesc": "Cualquiera puede abrir la pestaña Me gusta de tu perfil. Desactivado por defecto, así que solo tú ves lo que te gustó.",
+    "showLikesDesc": "Tu nombre aparece cuando das me gusta o reaccionas a una publicación, y cualquiera puede abrir la pestaña Me gusta de tu perfil. Desactivado por defecto, así que solo tú ves lo que te gustó.",
     "showFollowersList": "Mostrar quién me sigue",
     "showFollowersListDesc": "Deja que cualquiera abra tu lista de seguidores. Si está desactivado, solo tú puedes verla.",
     "showFollowingList": "Mostrar a quién sigo",
@@ -8914,6 +8914,7 @@
     "empty": "Aún no hay reacciones",
     "emptyDescription": "Las reacciones a esta publicación aparecerán aquí.",
     "anonymous": "{{count}} me gusta de titulares de credenciales anónimos",
+    "privateLikes": "Me gusta privados: {{total}}",
     "labels": {
       "like": "Me gusta",
       "love": "Amor",

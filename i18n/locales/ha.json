@@ -3976,7 +3976,7 @@
     "chatCardsDesc": "Kowace hira a katinta. Kashe don jeri mai sauƙi tare da layi tsakanin hirarraki.",
     "contactSupport": "Tuntuɓi tallafi",
     "showLikes": "Nuna abubuwan da nake so ga kowa",
-    "showLikesDesc": "Kowa zai iya buɗe shafin So a bayanan martabarka. A kashe yake ta asali, don haka kai kaɗai ke ganin abin da ka so.",
+    "showLikesDesc": "Sunanka yana bayyana idan ka so wani rubutu ko ka nuna ra'ayi a kansa. Kowa zai iya buɗe shafin So a bayanan martabarka. A kashe yake ta asali, don haka kai kaɗai ke ganin abin da ka so.",
     "showFollowersList": "Nuna waɗanda ke bina",
     "showFollowersListDesc": "Bari kowa ya buɗe jerin mabiyanka. Idan a kashe yake, kai kaɗai ke iya ganinsa.",
     "showFollowingList": "Nuna waɗanda nake bi",
@@ -8604,6 +8604,7 @@
     "empty": "Babu martani har yanzu",
     "emptyDescription": "Martani ga wannan post zai bayyana a nan.",
     "anonymous": "{{count}} yana son daga masu riƙe da alamar da ba a sani ba",
+    "privateLikes": "So na sirri: {{total}}",
     "labels": {
       "like": "Kamar",
       "love": "Soyayya",

@@ -3224,7 +3224,7 @@
     "chatCards": "Chats en cartes",
     "chatCardsDesc": "Chaque chat sur sa propre carte. Désactivez pour une liste simple avec une ligne entre les chats.",
     "showLikes": "Montrer mes j'aime à tout le monde",
-    "showLikesDesc": "Tout le monde peut ouvrir l'onglet J'aime de ton profil. Désactivé par défaut : toi seul vois ce que tu as aimé.",
+    "showLikesDesc": "Ton nom s'affiche quand tu aimes un post ou y réagis, et tout le monde peut ouvrir l'onglet J'aime de ton profil. Désactivé par défaut : toi seul vois ce que tu as aimé.",
     "showFollowersList": "Montrer qui me suit",
     "showFollowersListDesc": "Permet à tout le monde d'ouvrir ta liste d'abonnés. Désactivé, toi seul peux la voir.",
     "showFollowingList": "Montrer qui je suis",
@@ -8918,6 +8918,7 @@
     "empty": "Aucune réaction pour le moment",
     "emptyDescription": "Les réactions à cet article apparaîtront ici.",
     "anonymous": "{{count}} aime les détenteurs de badges anonymes",
+    "privateLikes": "J'aime privés : {{total}}",
     "labels": {
       "like": "J'aime",
       "love": "Amour",

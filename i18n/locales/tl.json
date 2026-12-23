@@ -4002,7 +4002,7 @@
     "chatCardsDesc": "Bawat chat ay may sariling card. I-off para sa simpleng listahan na may linya sa pagitan ng mga chat.",
     "contactSupport": "Makipag-ugnayan sa suporta",
     "showLikes": "Ipakita ang mga like ko sa lahat",
-    "showLikesDesc": "Mabubuksan ng kahit sino ang Likes tab sa profile mo. Naka-off bilang default, kaya ikaw lang ang makakakita ng mga ni-like mo.",
+    "showLikesDesc": "Lumalabas ang pangalan mo kapag nag-like o nag-react ka sa isang post. Mabubuksan ng kahit sino ang Likes tab sa profile mo. Naka-off bilang default, kaya ikaw lang ang makakakita ng mga ni-like mo.",
     "showFollowersList": "Ipakita kung sino ang nagfo-follow sa akin",
     "showFollowersListDesc": "Hayaang mabuksan ng kahit sino ang listahan ng mga tagasunod mo. Kapag naka-off ito, ikaw lang ang makakakita nito.",
     "showFollowingList": "Ipakita kung sino ang fina-follow ko",
@@ -8674,6 +8674,7 @@
     "empty": "Wala pang reaksyon",
     "emptyDescription": "Ang mga reaksyon sa post na ito ay lilitaw dito.",
     "anonymous": "{{count}} (na) gusto mula sa mga hindi nakikilalang may hawak ng badge",
+    "privateLikes": "Mga pribadong like: {{total}}",
     "labels": {
       "like": "I - like",
       "love": "Pag - ibig",

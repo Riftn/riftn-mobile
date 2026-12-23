@@ -4029,7 +4029,7 @@
     "chatCards": "Chat come schede",
     "chatCardsDesc": "Ogni chat sulla sua scheda. Disattiva per un elenco semplice con una linea tra le chat.",
     "showLikes": "Mostra i miei Mi piace a tutti",
-    "showLikesDesc": "Chiunque può aprire la scheda Mi piace del tuo profilo. Disattivato di default, quindi solo tu vedi cosa ti è piaciuto.",
+    "showLikesDesc": "Il tuo nome appare quando metti Mi piace o reagisci a un post. Chiunque può aprire la scheda Mi piace del tuo profilo. Disattivato di default, quindi solo tu vedi cosa ti è piaciuto.",
     "showFollowersList": "Mostra chi mi segue",
     "showFollowersListDesc": "Permetti a chiunque di aprire la lista dei tuoi follower. Se disattivato, solo tu puoi vederla.",
     "showFollowingList": "Mostra chi seguo",
@@ -8721,6 +8721,7 @@
     "empty": "Ancora nessuna reazione",
     "emptyDescription": "Le reazioni a questo post appariranno qui.",
     "anonymous": "{{count}} Mi piace di possessori di badge anonimi",
+    "privateLikes": "Mi piace privati: {{total}}",
     "labels": {
       "like": "Mi piace",
       "love": "Amore",

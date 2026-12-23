@@ -3974,7 +3974,7 @@
     "chatCardsDesc": "Sapa rimanakuy kikin tarjetanpi. Wisq'ay rimanakuykuna chawpipi siq'iyuq lista kananpaq.",
     "contactSupport": "Soporteman willay",
     "showLikes": "Munasqaykunata llapanman rikuchiy",
-    "showLikesDesc": "Pipas perfilniykipi Munasqakuna tabta kichayta atinqa. Ñawpaqmantaqa wisq'asqa, qamllam ima munasqaykita rikunki.",
+    "showLikesDesc": "Sutiykiqa rikukun huk qillqasqata munaptiyki utaq kutichiptiyki. Pipas perfilniykipi Munasqakuna tabta kichayta atinqa. Ñawpaqmantaqa wisq'asqa, qamllam ima munasqaykita rikunki.",
     "showFollowersList": "Pikuna qatiwasqanta rikuchiy",
     "showFollowersListDesc": "Pipas qatiqniykikunaq listanta kichananpaq saqiy. Wisq'asqa kaptinqa, qamllam rikunki.",
     "showFollowingList": "Pikunata qatisqayta rikuchiy",
@@ -8657,6 +8657,7 @@
     "empty": "Manaraqmi ima reaccionespas kanchu",
     "emptyDescription": "Kay qillqasqamanta reaccionkuna kaypi rikurimunqa.",
     "anonymous": "{{count}} gustasqan mana sutiyuq insigniayuqkunamanta",
+    "privateLikes": "Pakasqa munasqakuna: {{total}}",
     "labels": {
       "like": "Ama hina kaychu",
       "love": "Khuyay",

@@ -4002,7 +4002,7 @@
     "chatCardsDesc": "Setiap sembang pada kadnya sendiri. Matikan untuk senarai biasa dengan garisan antara sembang.",
     "contactSupport": "Hubungi sokongan",
     "showLikes": "Tunjukkan suka saya kepada semua",
-    "showLikesDesc": "Sesiapa boleh membuka tab Suka pada profil anda. Mati secara lalai, jadi hanya anda yang boleh melihat apa yang anda suka.",
+    "showLikesDesc": "Nama anda dipaparkan apabila anda menyukai atau memberi reaksi pada siaran. Sesiapa boleh membuka tab Suka pada profil anda. Mati secara lalai, jadi hanya anda yang boleh melihat apa yang anda suka.",
     "showFollowersList": "Tunjukkan siapa yang mengikuti saya",
     "showFollowersListDesc": "Benarkan sesiapa membuka senarai pengikut anda. Apabila ini dimatikan, hanya anda yang boleh melihatnya.",
     "showFollowingList": "Tunjukkan siapa yang saya ikuti",
@@ -8884,6 +8884,7 @@
     "empty": "Belum ada reaksi",
     "emptyDescription": "Reaksi terhadap hantaran ini akan muncul di sini.",
     "anonymous": "{{count}} suka daripada pemegang lencana tanpa nama",
+    "privateLikes": "Suka peribadi: {{total}}",
     "labels": {
       "like": "Suka",
       "love": "Cinta",

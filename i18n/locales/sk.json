@@ -3990,7 +3990,7 @@
     "chatCardsDesc": "Každý chat na vlastnej karte. Vypnite pre jednoduchý zoznam s čiarou medzi chatmi.",
     "contactSupport": "Kontaktovať podporu",
     "showLikes": "Zobraziť moje páči sa mi všetkým",
-    "showLikesDesc": "Ktokoľvek môže otvoriť kartu Páči sa mi na vašom profile. Predvolene vypnuté, takže len vy vidíte, čo sa vám páčilo.",
+    "showLikesDesc": "Keď označíte príspevok ako Páči sa mi alebo naň zareagujete, zobrazí sa vaše meno. Ktokoľvek môže otvoriť kartu Páči sa mi na vašom profile. Predvolene vypnuté, takže len vy vidíte, čo sa vám páčilo.",
     "showFollowersList": "Zobraziť, kto ma sleduje",
     "showFollowersListDesc": "Umožnite komukoľvek otvoriť zoznam vašich sledujúcich. Keď je to vypnuté, vidíte ho len vy.",
     "showFollowingList": "Zobraziť, koho sledujem",
@@ -8732,6 +8732,7 @@
     "empty": "Zatiaľ žiadne reakcie",
     "emptyDescription": "Reakcie na tento príspevok sa zobrazia tu.",
     "anonymous": "{{count}} lajky od anonymných držiteľov odznakov",
+    "privateLikes": "Súkromné páči sa mi: {{total}}",
     "labels": {
       "like": "Páči sa mi to",
       "love": "Láska",
