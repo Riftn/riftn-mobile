@@ -10,6 +10,8 @@ import { supabase } from "../services/supabase";
 
 export const CAPTION_EVENT = "caption";
 export const CAPTION_TRANSLATION_EVENT = "caption-translation";
+/** Spoken translations travel on their own channel: a clip is far bigger than a line of text. */
+export const DUB_AUDIO_EVENT = "caption-audio";
 export const SOURCE_LANGUAGE = "source";
 
 export interface CaptionReaders {
@@ -17,6 +19,8 @@ export interface CaptionReaders {
   languages: string[];
   /** People reading, this phone left out. */
   others: number;
+  /** Languages somebody is paying to hear, each with the pass that proves it. */
+  paid: Record<string, string>;
 }
 
 interface Listener {
@@ -35,20 +39,22 @@ interface Shared {
 
 const open = new Map<string, Shared>();
 
-export function countReaders(state: Record<string, { lang?: string }[]>, mine: string): CaptionReaders {
+export function countReaders(state: Record<string, { lang?: string; dub?: string }[]>, mine: string): CaptionReaders {
   const languages = new Set<string>();
+  const paid: Record<string, string> = {};
   let others = 0;
   for (const [key, entries] of Object.entries(state)) {
     const langs = entries.map((e) => e.lang).filter((l): l is string => typeof l === "string");
     if (langs.length && key !== mine) others += 1;
     for (const lang of langs) if (lang !== SOURCE_LANGUAGE) languages.add(lang);
+    for (const entry of entries) if (entry.lang && entry.dub) paid[entry.lang] = entry.dub;
   }
-  return { languages: [...languages], others };
+  return { languages: [...languages], others, paid };
 }
 
 function start(spaceId: string): Shared {
   const mine = `viewer-${Math.random().toString(36).slice(2, 10)}`;
-  const shared: Shared = { channel: null, listeners: new Set(), joined: false, lang: null, readers: { languages: [], others: 0 } };
+  const shared: Shared = { channel: null, listeners: new Set(), joined: false, lang: null, readers: { languages: [], others: 0, paid: {} } };
   shared.channel = supabase
     .channel(`stage-captions:${spaceId}`, { config: { presence: { key: mine } } })
     .on("broadcast", { event: CAPTION_EVENT }, ({ payload }: any) => shared.listeners.forEach((l) => l.onCaption?.(payload)))
