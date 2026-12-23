@@ -1,0 +1,183 @@
+name: Verify Riftn bf8ea9cab0ddc6d25299a724356da96e8533cb7e
+on:
+  push:
+    branches: [checks/riftn-bf8ea9cab0ddc6d2]
+permissions:
+  contents: read
+concurrency:
+  group: riftn-mobile-pr-billguard
+  cancel-in-progress: true
+jobs:
+  types:
+    name: TypeScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d41bb9595243c5065e73ec283099a524dbec31b9
+          persist-credentials: false
+      - name: Verify source tree
+        run: test "$(git rev-parse HEAD^{tree})" = 0e89fe7ca94b1d285b669b8177588b37d022295e
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: |
+          npm ci --legacy-peer-deps --no-audit --no-fund
+          node scripts/build-locale-packs.mjs --metadata-only
+      - name: Run types
+        shell: bash
+        run: |
+          npx --no-install tsc --noEmit
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d41bb9595243c5065e73ec283099a524dbec31b9
+          persist-credentials: false
+      - name: Verify source tree
+        run: test "$(git rev-parse HEAD^{tree})" = 0e89fe7ca94b1d285b669b8177588b37d022295e
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: |
+          npm ci --legacy-peer-deps --no-audit --no-fund
+          node scripts/build-locale-packs.mjs --metadata-only
+      - name: Run lint
+        shell: bash
+        run: |
+          npm run lint
+  guards:
+    name: Guardrails
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d41bb9595243c5065e73ec283099a524dbec31b9
+          persist-credentials: false
+      - name: Verify source tree
+        run: test "$(git rev-parse HEAD^{tree})" = 0e89fe7ca94b1d285b669b8177588b37d022295e
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: |
+          npm ci --legacy-peer-deps --no-audit --no-fund
+          node scripts/build-locale-packs.mjs --metadata-only
+      - name: Run guards
+        shell: bash
+        run: |
+          node scripts/check-priority-locales.mjs
+          npm run i18n:coverage
+          npm run i18n:literals
+          npm run i18n:mojibake
+          node --test scripts/security-dependencies.test.cjs scripts/translation-request.test.mjs scripts/i18n-guards.test.mjs scripts/wallet-picker.test.cjs
+          node scripts/check-badge-resource-names.mjs
+          node scripts/check-counters.mjs
+          npm run icons:check
+          node scripts/animation-runtime.test.cjs
+          node scripts/glass-pool-light-check.cjs
+          node scripts/production-routing.mjs
+  coverage:
+    name: Coverage
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d41bb9595243c5065e73ec283099a524dbec31b9
+          persist-credentials: false
+      - name: Verify source tree
+        run: test "$(git rev-parse HEAD^{tree})" = 0e89fe7ca94b1d285b669b8177588b37d022295e
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: |
+          npm ci --legacy-peer-deps --no-audit --no-fund
+          node scripts/build-locale-packs.mjs --metadata-only
+      - name: Collect coverage
+        uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: reports
+      - name: Run coverage
+        shell: bash
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict')
+          const map = require('istanbul-lib-coverage').createCoverageMap({})
+          for (let i = 1; i <= 4; ++i) {
+            const part = require('./reports/shard-' + i + '/coverage-final.json')
+            assert(Object.keys(part).length, 'Missing coverage in shard ' + i)
+            map.merge(part)
+          }
+          const config = require('./jest.config.js')
+          const limits = config.coverageThreshold
+          assert.deepEqual(Object.keys(limits), ['global'])
+          assert.deepEqual(Object.keys(limits.global).sort(), ['branches','functions','lines','statements'])
+          const context = require('istanbul-lib-report').createContext({dir:'coverage', coverageMap:map})
+          for (const report of config.coverageReporters) require('istanbul-reports').create(report).execute(context)
+          const summary = map.getCoverageSummary().toJSON()
+          for (const [key, limit] of Object.entries(limits.global)) {
+            const {pct, total, covered} = summary[key]
+            assert(Number.isFinite(limit) && total > 0 && (limit < 0 ? total-covered <= -limit : pct >= limit),
+              key + ' coverage ' + pct + '% failed threshold ' + limit)
+          }
+          NODE
+  tests:
+    name: Tests ${{ matrix.part }}/4
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d41bb9595243c5065e73ec283099a524dbec31b9
+          persist-credentials: false
+      - name: Verify source tree
+        run: test "$(git rev-parse HEAD^{tree})" = 0e89fe7ca94b1d285b669b8177588b37d022295e
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: |
+          npm ci --legacy-peer-deps --no-audit --no-fund
+          node scripts/build-locale-packs.mjs --metadata-only
+      - name: Run tests
+        shell: bash
+        run: |
+          echo "module.exports = {...require('./jest.config.js'), coverageThreshold: undefined, coverageReporters: ['json']}" > jest.shard.cjs
+          npm run test:ci -- --config=jest.shard.cjs --maxWorkers=2 --shard=${{ matrix.part }}/4
+      - name: Save coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.part }}
+          path: coverage/coverage-final.json
+          if-no-files-found: error
+          retention-days: 1
