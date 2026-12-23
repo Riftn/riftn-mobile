@@ -115,6 +115,7 @@ import { useTranslation as useAutoTranslate } from "../hooks/useTranslation";
 import TranslateButton from "../components/ui/TranslateButton";
 import type { TFunction } from "i18next";
 import {
+  useBoardRefresh,
   useFeatureRequests,
   useFeatureRequest,
   useShippedFeatures,
@@ -1237,6 +1238,7 @@ function FeatureRequestsBoard() {
     return () => clearTimeout(id);
   }, [search]);
 
+  useBoardRefresh();
   const requests = useFeatureRequests(sort, listCategory, debouncedSearch, authorWallet);
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = requests;
 
