@@ -7,8 +7,12 @@
  * A visitor who stops a song that started by itself won't get any more that
  * start by themselves, until they play one on purpose. It stops when the
  * profile closes, the app goes to the background, or anything else plays.
+ *
+ * Every profile tab draws its own copy of the header, song row included. The
+ * song itself plays once, in ProfileSongProvider around the tabs, so changing
+ * tab leaves it running and every copy shows the same play or pause.
  */
-import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AppState, Animated, Easing, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { NavigationContext } from "@react-navigation/native";
@@ -78,9 +82,39 @@ function useSongPlayer(url: string, visible: boolean) {
   return { player, status };
 }
 
+type SongControls = { playing: boolean; toggle: () => void };
+
+const SongHostContext = createContext<SongControls | null>(null);
+
+/** Plays one profile's song above its tabs. Wrap the whole tabbed page in it. */
+export function ProfileSongProvider({ customs, isOwn, children }: { customs?: Record<string, unknown> | null; isOwn?: boolean; children: React.ReactNode }) {
+  const song = useMemo(() => readProfileSong(customs ?? null), [customs]);
+  const [playing, setPlaying] = useState(false);
+  const toggleRef = useRef<() => void>(() => {});
+  const controls = useMemo(() => ({ playing, toggle: () => toggleRef.current() }), [playing]);
+  return (
+    <SongHostContext.Provider value={controls}>
+      {children}
+      {song ? <SongHost key={`${song.url}:${song.start}`} song={song} isOwn={!!isOwn} toggleRef={toggleRef} onPlaying={setPlaying} /> : null}
+    </SongHostContext.Provider>
+  );
+}
+
+function SongHost({ song, isOwn, toggleRef, onPlaying }: { song: Song; isOwn: boolean; toggleRef: React.MutableRefObject<() => void>; onPlaying: (playing: boolean) => void }) {
+  const { playing, toggle } = useSong(song, isOwn, true);
+  useLayoutEffect(() => { toggleRef.current = toggle; });
+  useEffect(() => {
+    onPlaying(playing);
+    return () => onPlaying(false);
+  }, [playing, onPlaying]);
+  return null;
+}
+
 export default function ProfileSongRow({ customs, isOwn }: { customs?: Record<string, unknown> | null; isOwn?: boolean }) {
   const song = useMemo(() => readProfileSong(customs ?? null), [customs]);
+  const host = useContext(SongHostContext);
   if (!song) return null;
+  if (host) return <SongView song={song} playing={host.playing} onPress={host.toggle} />;
   return <SongRow key={`${song.url}:${song.start}`} song={song} isOwn={!!isOwn} />;
 }
 
@@ -109,8 +143,11 @@ function Bars({ color }: { color: string }) {
 }
 
 export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: boolean; /** Edit profile preview: never starts by itself. */ autoStart?: boolean }) {
-  const { t } = useTranslation();
-  const c = useSongInk();
+  const { playing, toggle } = useSong(song, isOwn, autoStart);
+  return <SongView song={song} playing={playing} onPress={toggle} />;
+}
+
+function useSong(song: Song, isOwn: boolean, autoStart: boolean): SongControls {
   const navigation = useContext(NavigationContext);
   const visible = useContext(ProfileSongVisibleContext);
   const { player, status } = useSongPlayer(song.url, visible);
@@ -220,6 +257,12 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
     }
   }, [status.currentTime, status.didJustFinish, playing, song.start, song.end, player, pause]);
 
+  return { playing, toggle: () => (playing ? pause(true) : start(false)) };
+}
+
+function SongView({ song, playing, onPress }: { song: Song; playing: boolean; onPress: () => void }) {
+  const { t } = useTranslation();
+  const c = useSongInk();
   const label = playing
     ? t("profileSong.pause", { defaultValue: "Pause {{title}}", title: song.title })
     : t("profileSong.play", { defaultValue: "Play {{title}}", title: song.title });
@@ -234,7 +277,7 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
         accessibilityLabel={label}
         accessibilityState={{ selected: playing }}
         activeOpacity={0.85}
-        onPress={() => (playing ? pause(true) : start(false))}
+        onPress={onPress}
         style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 12, paddingRight: 6, paddingVertical: 6 }}
       >
         {/* Compact at rest: just the name and a small play button. */}
