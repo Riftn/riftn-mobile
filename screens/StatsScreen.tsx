@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
 import ScreenHeader from "../components/ScreenHeader";
 import { KitButton, PageEmpty, PageSection, PageTabs, ThemeIcon } from "../components/page/PageKit";
+import DeveloperSection from "../components/Stats/DeveloperSection";
 import FinanceSection from "../components/Stats/FinanceSection";
 import TrafficSection from "../components/Stats/TrafficSection";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
@@ -414,14 +415,18 @@ export default function StatsScreen() {
             </View>
           </PageSection>
           </>}
-          {section === "developers" && agents.data ? (
-            <PageSection title={t("stats.agents.title")}>
-              <View style={styles.grid}>
-                <Metric label={t("stats.agents.total")} value={agents.data.total} hint={t("stats.agents.totalHint")} />
-                <Metric label={t("stats.range7d")} value={agents.data.activeWeek} hint={t("stats.agents.activeHint")} />
-                <Metric label={t("stats.range30d")} value={agents.data.activeMonth} hint={t("stats.agents.activeHint")} />
-              </View>
-            </PageSection>
+          {section === "developers" ? (
+            <DeveloperSection>
+              {agents.data ? (
+                <PageSection title={t("stats.agents.title")}>
+                  <View style={styles.grid}>
+                    <Metric label={t("stats.agents.total")} value={agents.data.total} hint={t("stats.agents.totalHint")} />
+                    <Metric label={t("stats.range7d")} value={agents.data.activeWeek} hint={t("stats.agents.activeHint")} />
+                    <Metric label={t("stats.range30d")} value={agents.data.activeMonth} hint={t("stats.agents.activeHint")} />
+                  </View>
+                </PageSection>
+              ) : null}
+            </DeveloperSection>
           ) : null}
           {section === "community" && (
           <PageSection

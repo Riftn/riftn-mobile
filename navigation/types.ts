@@ -246,7 +246,7 @@ export type AppStackParamList = {
   [ScreenNames.Profile]: { tab?: string } | undefined;
   [ScreenNames.Earnings]: { initialTab?: "overview" | "sources" | "posts" | "transactions" | "audience" | "compare" } | undefined;
   /** Menu entries deep-link to a tab: Bookmarks opens "saved". */
-  [ScreenNames.MyLibrary]: { initialTab?: "myPosts" | "liked" | "saved" | "folders" | "unlocked" | "watched" } | undefined;
+  [ScreenNames.MyLibrary]: { initialTab?: "saved" | "folders" | "liked" | "watched" } | undefined;
   [ScreenNames.FullscreenVideo]: {
     /** The source the feed card was playing: the HLS ladder when the post has one. */
     videoUrl: string;

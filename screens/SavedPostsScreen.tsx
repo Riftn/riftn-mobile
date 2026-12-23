@@ -19,7 +19,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   BackHandler,
-  ScrollView,
   I18nManager,
   useWindowDimensions,
   type GestureResponderEvent,
@@ -32,7 +31,6 @@ import { pageSwipeAllowed, SWIPE_BACK_EDGE } from "../libs/swipe-back";
 import { clearWatchHistory } from "../services/user.service";
 import type { AppStackParamList } from "../navigation/types";
 import type { ScreenNames } from "../navigation/ScreenNames";
-import type { IconName } from "../components/ui/Icon";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import ScreenHeader from "../components/ScreenHeader";
@@ -41,6 +39,7 @@ import PostsInfiniteList from "../components/Profile/PostsInfiniteList";
 import { useAuthState } from "../context/AuthContext";
 import { useGateToHome } from "../hooks/useGateToHome";
 import Icon from "../components/ui/Icon";
+import Dropdown from "../components/ui/Dropdown";
 import CustomSwitch from "../components/ui/CustomSwitch";
 import { toastError, toastSuccess } from "../libs";
 import {
@@ -63,32 +62,36 @@ import { loadAllFolderItems } from "../libs/playlistPlay";
 import type { UnifiedFeedItem } from "../services/feed.unified.service";
 
 // One screen for everything you keep: the bar's Bookmarks, the menu and
-// Settings > Saved posts all land here (they used to open two different
-// screens). Same tabs as web's Bookmarks page plus the app's own extras.
-export type LibraryTab = "myPosts" | "liked" | "saved" | "folders" | "unlocked" | "watched";
+// Settings > Saved posts all land here. The same four tabs as web's Bookmarks
+// page (Requests edd96c79); what kind of post and in which order are two small
+// menus on Saved. Your own posts are on your profile.
+export type LibraryTab = "saved" | "folders" | "liked" | "watched";
 
-const LIBRARY_TABS: { key: LibraryTab; labelKey: string; icon: IconName }[] = [
-  { key: "saved", labelKey: "savedPosts.allSaved", icon: "Bookmark" },
-  { key: "folders", labelKey: "savedPosts.collections", icon: "Folder" },
-  { key: "liked", labelKey: "bookmarks.liked", icon: "Heart" },
-  { key: "myPosts", labelKey: "library.myPosts", icon: "LayoutGrid" },
-  { key: "unlocked", labelKey: "library.unlocked", icon: "LockOpen" },
-  { key: "watched", labelKey: "bookmarks.history", icon: "History" },
+const LIBRARY_TABS: { key: LibraryTab; labelKey: string }[] = [
+  { key: "saved", labelKey: "bookmarks.saved" },
+  { key: "folders", labelKey: "bookmarks.folders" },
+  { key: "liked", labelKey: "bookmarks.liked" },
+  { key: "watched", labelKey: "bookmarks.history" },
 ];
 
 const SWIPE_DISTANCE = 50;
 const SWIPE_RATIO = 1.5;
 
 // Date order applies before pagination. Search and media filters narrow loaded posts.
-type SavedKind = "all" | "newest" | "oldest" | "images" | "videos" | "music" | "text";
+type SavedKind = "all" | "images" | "videos" | "music" | "text" | "paid";
+type SavedOrder = "saved" | "newest" | "oldest";
 const SAVED_KINDS: { id: SavedKind; label: string }[] = [
-  { id: "all", label: "bookmarks.all" },
-  { id: "newest", label: "profile.sortNewest" },
-  { id: "oldest", label: "profile.sortOldest" },
+  { id: "all", label: "bookmarks.everything" },
   { id: "images", label: "bookmarks.images" },
   { id: "videos", label: "bookmarks.videos" },
   { id: "music", label: "bookmarks.music" },
   { id: "text", label: "bookmarks.textPosts" },
+  { id: "paid", label: "bookmarks.paid" },
+];
+const SAVED_ORDERS: { id: SavedOrder; label: string }[] = [
+  { id: "saved", label: "bookmarks.lastSaved" },
+  { id: "newest", label: "bookmarks.newestPosts" },
+  { id: "oldest", label: "bookmarks.oldestPosts" },
 ];
 
 function savedKindOf(item: GetNFTsResult): "images" | "videos" | "music" | "text" {
@@ -119,16 +122,19 @@ const SavedPostsScreen: React.FC = () => {
   const [activeTab, setActiveTab] = useState<LibraryTab>(route?.params?.initialTab ?? "saved");
   const [historyKey, setHistoryKey] = useState(0);
   const [savedKind, setSavedKind] = useState<SavedKind>("all");
-  const postOrder = savedKind === "newest" || savedKind === "oldest" ? savedKind : undefined;
+  const [savedOrder, setSavedOrder] = useState<SavedOrder>("saved");
+  // Paid posts come from purchases, which have one order.
+  const paid = savedKind === "paid";
+  const postOrder = paid || savedOrder === "saved" ? undefined : savedOrder;
   const [savedSearch, setSavedSearch] = useState("");
   const savedFilter = useMemo(() => {
     const q = savedSearch.trim().toLowerCase();
-    if (savedKind !== "all" && !postOrder) {
+    if (savedKind !== "all" && savedKind !== "paid") {
       return (item: GetNFTsResult) =>
         savedKindOf(item) === savedKind && (!q || savedMatches(item, q));
     }
     return q ? (item: GetNFTsResult) => savedMatches(item, q) : undefined;
-  }, [savedKind, savedSearch, postOrder]);
+  }, [savedKind, savedSearch]);
   const [selectedFolder, setSelectedFolder] = useState<BookmarkFolder | null>(null);
 
   // Folders list state
@@ -601,7 +607,6 @@ const SavedPostsScreen: React.FC = () => {
             tabs={LIBRARY_TABS.map((tab) => ({
               id: tab.key,
               label: t(tab.labelKey),
-              icon: (ink: string) => <Icon name={tab.icon} size={14} color={ink} />,
             }))}
             style={{ paddingBottom: 10 }}
           />
@@ -633,34 +638,31 @@ const SavedPostsScreen: React.FC = () => {
               </Pressable>
             )}
           </View>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.savedChipScroll}
-            contentContainerStyle={styles.savedChipRow}
-          >
-            {SAVED_KINDS.map((k) => (
-              <Pressable
-                key={k.id}
-                onPress={() => setSavedKind(k.id)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: savedKind === k.id }}
-              >
-                {/* The fill sits on an inner view: a control's own fill is
-                    repainted, which left every chip looking the same. */}
-                <View style={[styles.savedChip, savedKind === k.id && styles.savedChipActive]}>
-                  <Text style={[styles.savedChipText, savedKind === k.id && styles.savedChipTextActive]}>
-                    {t(k.label)}
-                  </Text>
-                </View>
-              </Pressable>
-            ))}
-          </ScrollView>
+          <View style={styles.savedMenus}>
+            <View style={styles.savedMenu}>
+              <Dropdown
+                compact
+                options={SAVED_KINDS.map((k) => ({ value: k.id, label: t(k.label) }))}
+                value={savedKind}
+                onChange={(next) => setSavedKind(next as SavedKind)}
+              />
+            </View>
+            {paid ? null : (
+              <View style={styles.savedMenu}>
+                <Dropdown
+                  compact
+                  options={SAVED_ORDERS.map((o) => ({ value: o.id, label: t(o.label) }))}
+                  value={savedOrder}
+                  onChange={(next) => setSavedOrder(next as SavedOrder)}
+                />
+              </View>
+            )}
+          </View>
           <GestureDetector gesture={tabSwipe}>
             <View ref={listSurface} collapsable={false} style={styles.list} onTouchStart={markSwipeTarget}>
               <PostsInfiniteList
-                key={postOrder ?? "default"}
-                variant="saved"
+                key={paid ? "paid" : postOrder ?? "default"}
+                variant={paid ? "unlocked" : "saved"}
                 bottomPadding={80}
                 filter={savedFilter}
                 postOrder={postOrder}
@@ -676,6 +678,7 @@ const SavedPostsScreen: React.FC = () => {
       ) : activeTab !== "folders" ? (
         <GestureDetector gesture={tabSwipe}>
           <View ref={listSurface} collapsable={false} style={styles.list} onTouchStart={markSwipeTarget}>
+            {activeTab === "watched" && <Text style={styles.historyNote}>{t("bookmarks.historyNote")}</Text>}
             <PostsInfiniteList
               key={activeTab === "watched" ? `watched-${historyKey}` : activeTab}
               variant={activeTab}
@@ -945,20 +948,9 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.08)",
   },
   savedSearchInput: { flex: 1, color: "#FFFFFF", fontSize: 14, padding: 0 },
-  savedChipScroll: { flexGrow: 0, flexShrink: 0 },
-  savedChipRow: { gap: 8, paddingHorizontal: 16, paddingVertical: 10, alignItems: "center" },
-  savedChip: {
-    paddingHorizontal: 14,
-    height: 30,
-    justifyContent: "center",
-    borderRadius: 8,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-  },
-  savedChipActive: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },
-  savedChipText: { color: "#A1A1AA", fontSize: 12, lineHeight: 16, fontWeight: "600" },
-  savedChipTextActive: { color: "#000000" },
+  savedMenus: { flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingVertical: 10 },
+  savedMenu: { flex: 1 },
+  historyNote: { color: "#A1A1AA", fontSize: 13, lineHeight: 18, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10 },
   minimalCreateCard: {
     justifyContent: "flex-start",
     backgroundColor: "transparent",

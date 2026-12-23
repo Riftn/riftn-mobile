@@ -520,6 +520,61 @@
     "untitled": "Bericht"
   },
   "debates": {
+    "ideasTitle": "Ideeën voor onderwerpen",
+    "ideasMore": "Toon andere",
+    "ideasHint": "Tik er een aan om het formulier in te vullen.",
+    "preview": "Zo ziet het eruit",
+    "you": "Jij",
+    "openSeat": "Vrije plek",
+    "howTitle": "Zo werkt een debat",
+    "how1": "Kies een onderwerp en twee kanten",
+    "how1Body": "Verdedig een kant, modereer of kijk alleen.",
+    "how2": "Iemand kiest de andere kant",
+    "how2Body": "Tik op diens gezicht om uit te dagen.",
+    "how3": "Jullie gaan samen een Stage op",
+    "how3Body": "Nu of op een tijd die je kiest. Luisteraars stemmen wie won.",
+    "ideas": {
+      "ai": {
+        "title": "Is AI eerder een kans of een bedreiging?",
+        "a": "Kans",
+        "b": "Bedreiging"
+      },
+      "phones": {
+        "title": "Moeten telefoons op school verboden worden?",
+        "a": "Verbieden",
+        "b": "Toestaan"
+      },
+      "work": {
+        "title": "Thuiswerken of op kantoor?",
+        "a": "Thuis",
+        "b": "Kantoor"
+      },
+      "crypto": {
+        "title": "Is crypto beter als geld of als belegging?",
+        "a": "Geld",
+        "b": "Belegging"
+      },
+      "social": {
+        "title": "Hebben sociale media ons dichterbij of eenzamer gemaakt?",
+        "a": "Dichterbij",
+        "b": "Eenzamer"
+      },
+      "city": {
+        "title": "Leven in de stad of op het platteland?",
+        "a": "Stad",
+        "b": "Platteland"
+      },
+      "books": {
+        "title": "Papieren boeken of e-books?",
+        "a": "Papier",
+        "b": "E-books"
+      },
+      "films": {
+        "title": "Films in de bioscoop of thuis?",
+        "a": "Bioscoop",
+        "b": "Thuis"
+      }
+    },
     "title": "Debatten",
     "metaTitle": "Debatten: vind iemand voor de andere kant | Riftn",
     "metaDescription": "Kies een onderwerp, kies een kant en daag iemand van de andere kant uit voor een live debat op een Riftn Stage. Moderator, tijdslimiet en publieksstemmen zijn optioneel.",
@@ -4243,6 +4298,14 @@
     "hideBalance": "Saldo verbergen"
   },
   "bookmarks": {
+    "saved": "Opgeslagen",
+    "folders": "Mappen",
+    "everything": "Alles",
+    "paid": "Betaald",
+    "lastSaved": "Laatst opgeslagen",
+    "newestPosts": "Nieuwste posts",
+    "oldestPosts": "Oudste posts",
+    "historyNote": "Posts die je al hebt gezien, nieuwste eerst. Alleen jij kunt deze lijst zien.",
     "title": "Jouw bladwijzers",
     "savedCount": "{{count}} opgeslagen bericht",
     "savedCountPlural": "{{count}} opgeslagen berichten",
@@ -9504,6 +9567,26 @@
     "displayNameHint": "Je openbare naam die op je profiel staat. Optioneel — laat leeg om je gebruikersnaam te gebruiken."
   },
   "events": {
+    "today": "Vandaag",
+    "yesterday": "Gisteren",
+    "tomorrow": "Morgen",
+    "remindMe": "Herinner mij",
+    "nextUp": "Hierna",
+    "onNow": "Nu bezig",
+    "days": "Dagen",
+    "hours": "Uren",
+    "minutes": "Min",
+    "seconds": "Sec",
+    "now": "Nu",
+    "wentCount": "{{n}} waren erbij",
+    "streamBy": "Live met {{name}}",
+    "stageBy": "Stage van {{name}}",
+    "eventBy": "door {{name}}",
+    "watch": "Kijken",
+    "listen": "Luisteren",
+    "reminderOn": "Herinnering aan",
+    "hostTitle": "Organiseer er zelf een",
+    "hostBody": "Een gesprek op een Stage, een live, een kijkavond of een meetup.",
     "coverUploadFailed": "De afbeelding kon niet worden geüpload. Probeer een andere of verwijder hem.",
     "removeCover": "Afbeelding verwijderen",
     "changeCover": "Afbeelding wijzigen",
@@ -9573,6 +9656,26 @@
     "loadFailed": "Kon evenementen niet laden"
   },
   "stats": {
+    "dev": {
+      "shippedTitle": "Verzoeken uitgebracht",
+      "shippedLast30": "{{n}} in de laatste 30 dagen",
+      "shippedChart": "Uitgebracht per dag",
+      "justShipped": "Net uitgebracht",
+      "askedBy": "Gevraagd door {{name}}",
+      "openBuild": "Build openen",
+      "makers": "Meeste ideeën",
+      "makersHint": "Ideeën uitgebracht in de laatste 30 dagen",
+      "statusOk": "Alles werkt",
+      "statusBad": "Iets reageert niet",
+      "statusChecking": "Controleren",
+      "site": "Website",
+      "api": "API",
+      "mcp": "Verbinding voor AI-agents (MCP)",
+      "working": "Werkt · {{ms}} ms",
+      "down": "Reageert niet",
+      "checking": "Controleren",
+      "latestRelease": "Laatste release"
+    },
     "ledger": {
       "allTime": "sinds het begin",
       "title": "Inkomstenregister",
