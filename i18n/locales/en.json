@@ -3547,6 +3547,8 @@
     "messageFailed": "Your message could not be added. No tip was sent.",
     "wallLabel": "Tip messages",
     "railTitle": "Tips",
+    "tippers_one": "{{shown}} tipper",
+    "tippers_other": "{{shown}} tippers",
     "railTotal": "{{amount}} tokens",
     "tokensUnit": "tokens",
     "messagePrivateNote": "Only {{name}} sees it, in their notification.",

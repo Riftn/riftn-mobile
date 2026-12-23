@@ -3372,6 +3372,8 @@
     "messageFailed": "تعذّر إضافة رسالتك. لم تُرسل أي إكرامية.",
     "wallLabel": "رسائل الإكراميات",
     "railTitle": "الإكراميات",
+    "tippers_one": "{{shown}} داعم",
+    "tippers_other": "{{shown}} داعمين",
     "railTotal": "{{amount}} Tokens",
     "tokensUnit": "Tokens",
     "messagePrivateNote": "يراها {{name}} فقط في إشعاره.",
