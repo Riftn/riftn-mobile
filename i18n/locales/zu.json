@@ -3980,7 +3980,7 @@
     "chatCardsDesc": "Ingxoxo ngayinye ekhadini layo. Vala ukuze uthole uhlu olulula olunomugqa phakathi kwezingxoxo.",
     "contactSupport": "Xhumana nosizo",
     "showLikes": "Bonisa ukuthanda kwami kuwo wonke umuntu",
-    "showLikesDesc": "Noma ubani angavula ithebhu ye-Likes kuphrofayela yakho. Kuvaliwe ngokuzenzakalelayo, ngakho nguwe kuphela obona okuthandile.",
+    "showLikesDesc": "Igama lakho liyavela uma uthanda okuthunyelwe noma usabela kukho. Noma ubani angavula ithebhu ye-Likes kuphrofayela yakho. Kuvaliwe ngokuzenzakalelayo, ngakho nguwe kuphela obona okuthandile.",
     "showFollowersList": "Bonisa abangilandelayo",
     "showFollowersListDesc": "Vumela noma ubani avule uhlu lwabalandeli bakho. Uma lokhu kuvaliwe, nguwe kuphela ongalubona.",
     "showFollowingList": "Bonisa engibalandelayo",
@@ -8639,6 +8639,7 @@
     "empty": "Akukho ukusabela okwamanje",
     "emptyDescription": "Ukusabela kule phosti kuzovela lapha.",
     "anonymous": "{{count}} likes kusuka kubanikazi bamabheji abangaziwa",
+    "privateLikes": "Ukuthanda okuyimfihlo: {{total}}",
     "labels": {
       "like": "Thanda",
       "love": "Uthando",

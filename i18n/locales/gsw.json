@@ -3969,7 +3969,7 @@
     "chatCardsDesc": "Jede Chat uf sinere eigete Charte. Usschalte für e eifachi Liste mit emne Strich zwüsche de Chats.",
     "contactSupport": "Support kontaktiere",
     "showLikes": "Mini Likes allne zeige",
-    "showLikesDesc": "Jede cha de Likes-Tab uf dim Profil öffne. Standardmässig uus, so gsehsch nur du, was du gliked häsch.",
+    "showLikesDesc": "Din Name wird aazeigt, wenn du en Biitrag likisch oder druf reagiersch. Jede cha de Likes-Tab uf dim Profil öffne. Standardmässig uus, so gsehsch nur du, was du gliked häsch.",
     "showFollowersList": "Zeige, wer mir folgt",
     "showFollowersListDesc": "Jede cha dini Follower-Liste öffne. Wenn das uus isch, gsehsch si nur du.",
     "showFollowingList": "Zeige, wem ich folge",
@@ -8637,6 +8637,7 @@
     "empty": "Nonig kei Reaktione",
     "emptyDescription": "Reaktione zu dem Poscht erschine do.",
     "anonymous": "{{count}} Likes vo anonyme Badge-Inhaber",
+    "privateLikes": "Privati Likes: {{total}}",
     "labels": {
       "like": "Wie",
       "love": "Liebi",

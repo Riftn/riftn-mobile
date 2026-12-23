@@ -3970,7 +3970,7 @@
     "chatCardsDesc": "每个聊天单独一张卡片。关闭后显示为普通列表，聊天之间用一条线隔开。",
     "contactSupport": "联系客服",
     "showLikes": "向所有人展示我的点赞",
-    "showLikesDesc": "任何人都能打开你个人资料上的点赞标签。默认关闭，所以只有你能看到你点赞了什么。",
+    "showLikesDesc": "你点赞或回应帖子时会显示你的名字。任何人都能打开你个人资料上的点赞标签。默认关闭，所以只有你能看到你点赞了什么。",
     "showFollowersList": "展示谁关注了我",
     "showFollowersListDesc": "让任何人都能打开你的粉丝列表。关闭后只有你能看到。",
     "showFollowingList": "展示我关注了谁",
@@ -8608,6 +8608,7 @@
     "empty": "还没有反应",
     "emptyDescription": "对此帖子的反应将显示在这里。",
     "anonymous": "{{count}} 来自匿名徽章持有者的赞",
+    "privateLikes": "私密点赞：{{total}}",
     "labels": {
       "like": "赞",
       "love": "爱",

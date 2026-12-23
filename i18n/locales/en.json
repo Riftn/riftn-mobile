@@ -2706,7 +2706,7 @@
     "showDislikes": "Show my dislikes to everyone",
     "showDislikesDesc": "Anyone can open the Dislikes tab on your profile. When this is off, only you can see it.",
     "showLikes": "Show my likes to everyone",
-    "showLikesDesc": "Anyone can open the Likes tab on your profile. Off by default, so only you can see what you liked.",
+    "showLikesDesc": "Your name shows when you like or react to a post, and anyone can open the Likes tab on your profile. Off by default, so only you can see what you liked.",
     "showFollowersList": "Show who follows me",
     "showFollowersListDesc": "Let anyone open your followers list. When this is off, only you can see it.",
     "showFollowingList": "Show who I follow",
@@ -9106,6 +9106,7 @@
     "empty": "No reactions yet",
     "emptyDescription": "Reactions to this post will appear here.",
     "anonymous": "{{count}} likes from anonymous badge holders",
+    "privateLikes": "Private likes: {{total}}",
     "labels": {
       "like": "Like",
       "love": "Love",

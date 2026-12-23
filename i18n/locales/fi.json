@@ -3982,7 +3982,7 @@
     "chatCardsDesc": "Jokainen keskustelu omalla kortillaan. Poista käytöstä, niin saat pelkän listan, jossa keskustelujen välissä on viiva.",
     "contactSupport": "Ota yhteyttä tukeen",
     "showLikes": "Näytä tykkäykseni kaikille",
-    "showLikesDesc": "Kuka tahansa voi avata profiilisi Tykkäykset-välilehden. Oletuksena pois, joten vain sinä näet, mistä tykkäsit.",
+    "showLikesDesc": "Nimesi näkyy, kun tykkäät julkaisusta tai reagoit siihen. Kuka tahansa voi avata profiilisi Tykkäykset-välilehden. Oletuksena pois, joten vain sinä näet, mistä tykkäsit.",
     "showFollowersList": "Näytä, kuka seuraa minua",
     "showFollowersListDesc": "Anna kenen tahansa avata seuraajalistasi. Kun tämä on pois, vain sinä näet sen.",
     "showFollowingList": "Näytä, ketä seuraan",
@@ -8608,6 +8608,7 @@
     "empty": "Ei vielä reaktioita",
     "emptyDescription": "Reaktiot tähän julkaisuun näkyvät täällä.",
     "anonymous": "{{count}} tykkäystä nimettömiltä merkkien haltijoilta",
+    "privateLikes": "Yksityiset tykkäykset: {{total}}",
     "labels": {
       "like": "Tykkää",
       "love": "Rakkaus",

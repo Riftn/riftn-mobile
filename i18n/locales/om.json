@@ -3974,7 +3974,7 @@
     "chatCardsDesc": "Haasawni tokkoon tokkoon kaardii mataa isaa irratti. Tarree salphaa sarara haasawa gidduu qabuuf cufi.",
     "contactSupport": "Deeggarsa qunnami",
     "showLikes": "Jaalatamoota koo hundaaf agarsiisi",
-    "showLikesDesc": "Namni kamiyyuu kutaa Jaalatamoota piroofaayilii kee irratti banuu danda'a. Durtiin cufaa dha, kanaaf waan jaalatte ati qofatu arga.",
+    "showLikesDesc": "Yeroo maxxansa jaallattu yookaan deebii itti kennitu maqaan kee ni mul'ata. Namni kamiyyuu kutaa Jaalatamoota piroofaayilii kee irratti banuu danda'a. Durtiin cufaa dha, kanaaf waan jaalatte ati qofatu arga.",
     "showFollowersList": "Eenyu akka na hordofu agarsiisi",
     "showFollowersListDesc": "Namni kamiyyuu tarree hordoftoota kee akka banu hayyami. Yeroo kun cufaa ta'u, ati qofatu arga.",
     "showFollowingList": "Eenyu akka ani hordofu agarsiisi",
@@ -8639,6 +8639,7 @@
     "empty": "Ammatti deebii hin arganne",
     "emptyDescription": "Deebiin barreeffama kanaaf kenname asitti ni mul'ata.",
     "anonymous": "{{count}} likes warra baajii maqaan isaanii hin beekamne irraa",
+    "privateLikes": "Jaalatamoota dhuunfaa: {{total}}",
     "labels": {
       "like": "Akka",
       "love": "Jaalala",

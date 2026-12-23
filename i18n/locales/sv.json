@@ -4006,7 +4006,7 @@
     "chatCardsDesc": "Varje chatt på ett eget kort. Stäng av för en enkel lista med en linje mellan chattarna.",
     "contactSupport": "Kontakta supporten",
     "showLikes": "Visa mina gillamarkeringar för alla",
-    "showLikesDesc": "Vem som helst kan öppna fliken Gillar på din profil. Av som standard, så bara du ser vad du har gillat.",
+    "showLikesDesc": "Ditt namn visas när du gillar eller reagerar på ett inlägg. Vem som helst kan öppna fliken Gillar på din profil. Av som standard, så bara du ser vad du har gillat.",
     "showFollowersList": "Visa vilka som följer mig",
     "showFollowersListDesc": "Låt vem som helst öppna din följarlista. När detta är av kan bara du se den.",
     "showFollowingList": "Visa vilka jag följer",
@@ -8650,6 +8650,7 @@
     "empty": "Inga reaktioner ännu",
     "emptyDescription": "Reaktioner på detta inlägg kommer att visas här.",
     "anonymous": "{{count}} gillar från anonyma märkesinnehavare",
+    "privateLikes": "Privata gillamarkeringar: {{total}}",
     "labels": {
       "like": "Gilla",
       "love": "Kärlek",

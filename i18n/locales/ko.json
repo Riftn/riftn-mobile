@@ -4017,7 +4017,7 @@
     "chatCards": "채팅을 카드로",
     "chatCardsDesc": "채팅마다 카드로 표시합니다. 끄면 채팅 사이에 선이 있는 단순한 목록이 됩니다.",
     "showLikes": "내 좋아요를 모두에게 보이기",
-    "showLikesDesc": "누구나 내 프로필의 좋아요 탭을 열 수 있어요. 기본값은 꺼짐이라 내가 좋아요한 게시물은 나만 볼 수 있어요.",
+    "showLikesDesc": "게시물에 좋아요를 누르거나 반응하면 내 이름이 표시돼요. 누구나 내 프로필의 좋아요 탭을 열 수 있어요. 기본값은 꺼짐이라 내가 좋아요한 게시물은 나만 볼 수 있어요.",
     "showFollowersList": "나를 팔로우하는 사람 보이기",
     "showFollowersListDesc": "누구나 내 팔로워 목록을 열 수 있게 해요. 끄면 나만 볼 수 있어요.",
     "showFollowingList": "내가 팔로우하는 사람 보이기",
@@ -8725,6 +8725,7 @@
     "empty": "아직 반응 없음",
     "emptyDescription": "이 게시물에 대한 반응이 여기에 표시됩니다.",
     "anonymous": "익명 배지 소지자의 좋아요 {{count}} 개",
+    "privateLikes": "비공개 좋아요: {{total}}",
     "labels": {
       "like": "좋아요",
       "love": "사랑",
