@@ -4477,6 +4477,7 @@
     "global": "Mondial"
   },
   "features": {
+    "tipsProgress": "{{shipped}} builds livrés sur {{needed}}. Les pourboires s'ouvrent pour toi à {{needed}}.",
     "pickAnOption": "Choisir une option",
     "options": "Options",
     "optionsIntro": "Ces idées ont des options à choisir. Réponds avec ton choix, tout le monde peut répondre.",

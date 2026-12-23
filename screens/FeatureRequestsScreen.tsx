@@ -71,6 +71,9 @@ import CustomSwitch from "../components/ui/CustomSwitch";
 import Avatar from "../components/common/Avatar";
 import { TopBuildersCard, TopBuildersProvider } from "../components/FeatureRequests/TopBuilders";
 import GlassModal from "../components/ui/GlassModal";
+import GlassTipSheet from "../components/Tip/GlassTipSheet";
+import { TipGemIcon } from "../components/Home/TipGemIcon";
+import { useRequestTips } from "../hooks/useRequestTips";
 import BuildPersonPicker from "../components/FeatureRequests/BuildPersonPicker";
 import { runWithPermissions } from "../libs/permissions.util";
 import { toastWarning } from "../libs/toast";
@@ -112,6 +115,7 @@ import { useTranslation as useAutoTranslate } from "../hooks/useTranslation";
 import TranslateButton from "../components/ui/TranslateButton";
 import type { TFunction } from "i18next";
 import {
+  useBoardRefresh,
   useFeatureRequests,
   useFeatureRequest,
   useShippedFeatures,
@@ -362,6 +366,11 @@ const FeatureCard: React.FC<{
   const { showUserProfile } = useUserProfileSheet();
   const [showComments, setShowComments] = useState(defaultCommentsOpen);
   const [editing, setEditing] = useState(false);
+  const { tips, addTip } = useRequestTips(feature.id);
+  const [tipOpen, setTipOpen] = useState(false);
+  // Bumps on each tip sent from here, replaying the gem's swirl.
+  const [tipBurst, setTipBurst] = useState(0);
+  const openSignIn = useOpenSignIn();
 
   const editMutation = useEditFeatureRequest();
   const deleteMutation = useDeleteFeatureRequest();
@@ -525,6 +534,13 @@ const FeatureCard: React.FC<{
       { text: t("common.cancel", "Cancel"), style: "cancel" },
     ]);
   }, [feature, t, deleteMutation, statusMutation, canSetStatus, isAuthor, isAuthed, setEditDescription, setEditTitle]);
+
+  // The poster's own button shows what came in; it has nobody to pay.
+  const handleTip = () => {
+    if (!isAuthed) openSignIn();
+    else if (isAuthor) toastWarning(t("tip.cannotTipSelf", "You can't tip yourself"));
+    else setTipOpen(true);
+  };
 
   const [shareOpen, setShareOpen] = useState(false);
   const shareUrl = feature.is_private === false && !privacyMutation.isPending
@@ -782,9 +798,32 @@ const FeatureCard: React.FC<{
           {/* Board owners only: where it was sent from, to reproduce bugs. */}
           {hasDeviceInfo && <DeviceInfoPanel featureId={feature.id} />}
 
-          {/* Actions — dislike · share · comment · like, spread edge to edge
-              exactly as the feed's FeedActionBar does. */}
+          {/* Below the mark, only the poster sees how far along they are. */}
+          {isAuthor && tips?.shipped !== undefined && tips.shipped < tips.needed && (
+            <Text style={styles.reasonText}>
+              {t("features.tipsProgress", {
+                defaultValue: "{{shipped}} of {{needed}} shipped builds. Tips open for you at {{needed}}.",
+                shipped: tips.shipped,
+                needed: tips.needed,
+              })}
+            </Text>
+          )}
+
+          {/* Actions — tip · dislike · share · comment · like, spread edge to
+              edge exactly as the feed's FeedActionBar does. */}
           <View style={styles.actionRow}>
+            {tips?.open && (
+              <Pressable
+                onPress={handleTip}
+                accessibilityRole="button"
+                accessibilityLabel={`${t("tip.title", "Send Tip")}, ${formatCount(tips.total)}`}
+                hitSlop={{ top: 13, bottom: 13, left: 6, right: 6 }}
+                style={styles.actionBtn}
+              >
+                <TipGemIcon tipped={tips.mine || tipBurst > 0} burstKey={tipBurst} size={18} color="#A1A1AA" counted />
+                <Text style={styles.actionCount}>{formatCompactNumber(tips.total)}</Text>
+              </Pressable>
+            )}
             <ActionButton
               icon="ThumbsDown"
               label={t("comments.dislike")}
@@ -813,6 +852,19 @@ const FeatureCard: React.FC<{
           </View>
         </View>
       )}
+
+      <GlassTipSheet
+        visible={tipOpen}
+        onClose={() => setTipOpen(false)}
+        toAddress={feature.author_wallet_address}
+        recipientName={displayName || handle}
+        tipContext="user"
+        requestId={feature.id}
+        onSuccess={(amount) => {
+          addTip(amount);
+          setTipBurst((n) => n + 1);
+        }}
+      />
 
       {shareOpen && isAuthed && shareUrl && (
         <ShareToDmSheet visible url={shareUrl} onClose={() => setShareOpen(false)}
@@ -1186,6 +1238,7 @@ function FeatureRequestsBoard() {
     return () => clearTimeout(id);
   }, [search]);
 
+  useBoardRefresh();
   const requests = useFeatureRequests(sort, listCategory, debouncedSearch, authorWallet);
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = requests;
 

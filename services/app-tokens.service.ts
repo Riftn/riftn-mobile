@@ -108,16 +108,32 @@ export function sendAppTokens(input: {
 }
 
 /**
- * Tip a post, a comment or a profile from the app balance. The server picks
- * who is paid (post creator, comment author); `to` only counts for a profile
- * tip. Same `key` on a retry, so a tip is never paid twice.
+ * Tip a post, a comment, a Build request or a profile from the app balance.
+ * The server picks who is paid (post creator, comment author, the request's
+ * poster); `to` only counts for a profile tip. Same `key` on a retry, so a tip is never paid twice.
  */
 export function tipWithAppTokens(input: {
-  tokenId?: string; commentId?: string; to?: string; amount: string; key: string;
+  tokenId?: string; commentId?: string; requestId?: string; to?: string; amount: string; key: string;
   /** A live gift: what it plays and the line read out, if the API records it in the room. */
   selectedTier?: string; message?: string;
 }): Promise<{ ok: true; balance: string; amount: string; to: string; receipt: string }> {
   return apiClient.post("/app-tokens/tip", input);
+}
+
+/** One Build request's tips, as the server sees them. */
+export interface RequestTips {
+  /** The poster has enough Shipped builds, and takes tips. */
+  open: boolean;
+  /** Tokens it has received. */
+  total: number;
+  /** The viewer has tipped it. */
+  mine: boolean;
+  /** Only on the viewer's own requests. */
+  shipped?: number;
+}
+
+export function getRequestTips(ids: string[], signedIn: boolean): Promise<{ needed: number; requests: Record<string, RequestTips> }> {
+  return apiClient.fetch("/app-tokens/request-tips", { params: { ids: ids.join(",") }, isAuthRequired: signedIn, quiet: true });
 }
 
 export type TokenEntryKind = "community" | "event";

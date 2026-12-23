@@ -5332,6 +5332,7 @@
     "global": "Küresel"
   },
   "features": {
+    "tipsProgress": "{{needed}} yayınlanan istekten {{shipped}} tamam. Bahşişler {{needed}} olunca senin için açılır.",
     "pickAnOption": "Bir seçenek seç",
     "options": "Seçenekler",
     "optionsIntro": "Bu isteklerde aralarından seçim yapılacak seçenekler var. Seçimini yanıt olarak yaz, herkes yanıtlayabilir.",

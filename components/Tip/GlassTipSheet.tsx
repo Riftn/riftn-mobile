@@ -145,6 +145,8 @@ export interface GlassTipSheetProps {
    *  show its own total. Comment tips always take the EVM DHB path — don't
    *  pass paymentChainId with this. */
   commentId?: number;
+  /** Tipping a Build request: pays its poster, from the Tokens balance. */
+  requestId?: string;
   /**
    * Fix the amount and hide the pickers.
    *
@@ -213,6 +215,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   tipContext = "content",
   paymentChainId,
   commentId,
+  requestId,
   lockedAmount,
   giftTiers = false,
   giftOnStage = false,
@@ -274,7 +277,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
 
   // ── Tip state ────────────────────────────────────────────────────────────
   const isLocked = typeof lockedAmount === "number" && lockedAmount > 0;
-  const [amount, setAmount] = useSurfaceDraft("components/Tip/GlassTipSheet.tsx:amount", isLocked ? String(lockedAmount) : "", `${toAddress}:${tokenId ?? ""}:${commentId ?? ""}`);
+  const [amount, setAmount] = useSurfaceDraft("components/Tip/GlassTipSheet.tsx:amount", isLocked ? String(lockedAmount) : "", `${toAddress}:${requestId ?? tokenId ?? ""}:${commentId ?? ""}`);
   const [selectedPreset, setSelectedPreset] = useState<number | null>(null);
   const [phase, setPhase] = useState<
     "idle" | "funding" | "approving" | "sending" | "pending" | "sent" | "error"
@@ -506,6 +509,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
           const res = await tipWithAppTokens({
             tokenId: tokenId > 0 ? String(tokenId) : undefined,
             commentId: commentId != null ? String(commentId) : undefined,
+            requestId,
             to: toAddress,
             amount: toTokenAmount(numericAmount),
             key: appTipKey.current,
@@ -1517,7 +1521,7 @@ const styles = StyleSheet.create({
   },
 });
 
-const tipGate = (p: GlassTipSheetProps) => ({ visible: p.visible, onClose: p.onClose, path: p.tokenId != null ? `/app/post/${p.tokenId}` : "/app" });
+const tipGate = (p: GlassTipSheetProps) => ({ visible: p.visible, onClose: p.onClose, path: p.requestId ? `/build?feature=${p.requestId}` : p.tokenId != null ? `/app/post/${p.tokenId}` : "/app" });
 // Tips are paid from the Tokens balance, so they open wherever Tokens can be
 // spent (on iOS once Tokens are sold through Apple).
 const StandardTipSheet = tokenSheet(memo(GlassTipSheetComponent), tipGate);
@@ -1538,6 +1542,7 @@ export default function GlassTipSheet(props: GlassTipSheetProps) {
       // A comment is named by its post too: the server finds it by both.
       tokenId: props.tipContext === "user" && props.commentId === undefined ? undefined : props.tokenId,
       commentId: props.commentId === undefined ? undefined : String(props.commentId),
+      requestId: props.requestId,
       name: props.recipientName,
     }}
     onSent={props.commentId === undefined ? (tokens) => props.onSuccess?.(tokens) : undefined}

@@ -13,7 +13,7 @@ import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { KitButton } from "../components/page/PageKit";
 import { SHOW_TILE_WIDE, ShowHero, ShowHeroButton, ShowHeroText, ShowHeroTitle, ShowLine, ShowShelf, ShowTile } from "../components/page/Showroom";
-import { CompanyCover, CompanyLogo, InterviewNote, RIFTN_SLUG, VerifiedTick, careersStyles } from "../components/careers/CareersParts";
+import { CompanyCover, CompanyLogo, InterviewInfo, RIFTN_SLUG, VerifiedTick, careersStyles } from "../components/careers/CareersParts";
 import { RIFTN_ROLES } from "../components/careers/RiftnRoles";
 import { KeepDarkScope } from "../libs/jsx/tone";
 import { getCompanies } from "../services/careers.service";
@@ -48,7 +48,9 @@ export default function CareersScreen() {
                 <CompanyLogo company="riftn" />
                 <ShowHeroTitle>{t("careers.workAtRiftn")}</ShowHeroTitle>
                 <ShowHeroText>{`${roles(RIFTN_ROLES)}. ${t("careers.interviewsOnVideo")}`}</ShowHeroText>
-                <ShowHeroButton label={t("careers.seeRoles")} onPress={() => open(RIFTN_SLUG)} />
+                <InterviewInfo>
+                  <ShowHeroButton label={t("careers.seeRoles")} onPress={() => open(RIFTN_SLUG)} />
+                </InterviewInfo>
               </>
             ),
           }]}
@@ -79,7 +81,6 @@ export default function CareersScreen() {
             <Text style={careersStyles.title}>{t("careers.hiringLine")}</Text>
           </ShowLine>
         ) : null}
-        <InterviewNote />
       </ScrollView>
     </View>
   );
