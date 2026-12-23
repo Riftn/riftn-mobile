@@ -1,6 +1,6 @@
 import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
-import { AppState } from "react-native";
+import { AppState, View } from "react-native";
 import AccountLiveChatScreen, { PublicCallChat } from "../../screens/LiveChatScreen";
 import { isPublicChatOpen, setPublicChatOpen } from "../../libs/public-chat-alerts";
 import { globalReactions } from "../../libs/global-chat-reactions";
@@ -13,6 +13,8 @@ const mockLatest = jest.fn();
 const mockJump = jest.fn();
 const mockLiveChat = jest.fn();
 const mockCatchUp = jest.fn();
+const mockMenu = jest.fn();
+const mockBar = jest.fn();
 const mockHidden = new Set<string>();
 const mockListeners = new Set<() => void>();
 jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
@@ -22,8 +24,10 @@ jest.mock("@react-navigation/native", () => ({
   useFocusEffect: (effect: () => void) => require("react").useEffect(effect, [effect]),
 }));
 jest.mock("react-native", () => ({
-  View: "View", Text: "Text", TouchableOpacity: "TouchableOpacity", Platform: { OS: "ios" },
+  View: "View", Text: "Text", TouchableOpacity: "TouchableOpacity", Pressable: "Pressable", Platform: { OS: "ios" },
   StyleSheet: { create: (s: unknown) => s, flatten: (s: unknown) => s },
+  Keyboard: { dismiss: jest.fn() },
+  BackHandler: { addEventListener: () => ({ remove: jest.fn() }) },
   AppState: { currentState: "active", addEventListener: (_: string, fn: () => void) => {
     mockListeners.add(fn);
     return { remove: () => mockListeners.delete(fn) };
@@ -59,7 +63,7 @@ jest.mock("../../libs/storage", () => ({ storage: { getString: jest.fn(), set: j
 jest.mock("../../libs/chatMessageLink", () => ({ useLinkedMessage: jest.fn() }));
 jest.mock("../../libs/skia", () => ({ optionalSkia: () => null }));
 jest.mock("../../store/dm.store", () => ({ useDmContacts: () => [] }));
-jest.mock("../../components/Chat/MessageMenuHost", () => ({ MessageMenuHost: () => null, useMessageMenu: () => ({}) }));
+jest.mock("../../components/Chat/MessageMenuHost", () => ({ MessageMenuHost: ({ children }: { children: (held: null, close: () => void) => object }) => children(null, () => {}), useMessageMenu: () => ({}) }));
 jest.mock("../../components/LiveChat/LiveChatSearch", () => ({ useChatSearch: () => ({ results: [] }) }));
 jest.mock("../../components/LiveChat/WhaleChat", () => ({ useWhaleChat: () => ({ tab: "public" }), WhaleChatButton: () => null, WhaleChatTabs: () => null }));
 jest.mock("../../components/ChatReactions/ReactionArrival", () => ({ ReactionArrivalScope: "View" }));
@@ -83,7 +87,7 @@ jest.mock("../../components/DM/MessageSurface", () => () => null);
 jest.mock("../../components/ScreenHeader", () => () => null);
 jest.mock("../../components/common/ConfirmModal", () => () => null);
 jest.mock("../../components/LiveChat/LiveChatMessage", () => () => null);
-jest.mock("../../libs/assistant", () => () => null);
+jest.mock("../../libs/assistant", () => ({ isAssistantAddress: () => false }));
 jest.mock("../../components/LiveChat/CommunityMuteNotice", () => () => null);
 jest.mock("../../components/LiveChat/LiveChatLens", () => ({ LiveChatLens: () => null }));
 jest.mock("../../components/LiveChat/ChatTextSizeButton", () => () => null);
@@ -93,7 +97,14 @@ jest.mock("../../libs/whale-chat", () => () => null);
 jest.mock("../../components/Communities/CatchUpSheet", () => () => null);
 jest.mock("../../libs/community-recap", () => () => null);
 jest.mock("../../components/LiveChat/LiveChatInput", () => () => null);
-jest.mock("../../components/LiveChat/LiveChatContextMenu", () => () => null);
+jest.mock("../../components/LiveChat/LiveChatContextMenu", () => ({
+  __esModule: true,
+  default: (props: object) => { mockMenu(props); return null; },
+  canPickLine: (m: { _id: string }) => !m._id.startsWith("temp-"),
+}));
+jest.mock("../../components/DM/MessageSelectBar", () => ({ __esModule: true, default: (props: object) => { mockBar(props); return null; } }));
+jest.mock("../../components/DM/BulkChatBar", () => ({ BulkTick: () => null, CHECKED_FILL: {} }));
+jest.mock("../../libs/clipboard.utils", () => () => null);
 jest.mock("../../components/LiveChat/PinnedMessagesBar", () => () => null);
 jest.mock("../../components/ui/WhenOpened", () => () => null);
 jest.mock("../../services/livechat.service", () => ({
@@ -211,4 +222,28 @@ it("does not register a topic as a Global Chat reader or clear public unread lin
   expect(mockLiveChat).toHaveBeenCalledWith(roomId);
   expect(isPublicChatOpen()).toBe(false);
   expect(mockCatchUp).not.toHaveBeenCalled();
+});
+
+it("picks several lines from Select and leaves when the bar is closed", () => {
+  const line = { _id: "one", roomId: "global", senderAddress: "me", content: "hi", createdAt: "2026-01-01", reactions: {} };
+  const lines = [line, { ...line, _id: "two" }, { ...line, _id: "temp-3" }];
+  mockLiveChat.mockReturnValue({
+    messages: lines, room: { roomId: "global" }, typingUsers: [], staff: [], connected: true,
+    jumpToMessage: mockJump, hasNewer: false, backToLatest: mockLatest,
+  });
+  const view = render(<PublicCallChat />);
+  const row = (id: string) => {
+    const { data, renderItem } = view.getByTestId("messages").props;
+    const index = data.findIndex((item: { data?: { _id: string } }) => item.data?._id === id);
+    return render(<>{renderItem({ item: data[index], index })}<View /></>).queryByTestId("public-pick-row");
+  };
+  expect(row("two")).toBeNull();
+  act(() => mockMenu.mock.lastCall[0].onSelect(line));
+  expect(mockBar.mock.lastCall[0].count).toBe(1);
+  const press = row("two")!.props.onPress;
+  act(() => press());
+  expect(mockBar.mock.lastCall[0].count).toBe(2);
+  expect(row("temp-3")!.props.accessibilityState).toEqual({ checked: false, disabled: true });
+  act(() => mockBar.mock.lastCall[0].onCancel());
+  expect(row("two")).toBeNull();
 });

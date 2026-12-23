@@ -45,6 +45,8 @@ interface LiveChatContextMenuProps {
   onCopyLink?: (msg: LiveChatMessageData) => void;
   /** Send this line to someone's DM as a quote card. */
   onForward?: (msg: LiveChatMessageData) => void;
+  /** Start picking several lines, this one first. */
+  onSelect?: (msg: LiveChatMessageData) => void;
   /** Whether this message's author is on the room's ban list, so a moderator is offered Unban instead. */
   isSenderBanned?: boolean;
   onBan?: (msg: LiveChatMessageData) => void;
@@ -58,6 +60,10 @@ interface LiveChatContextMenuProps {
   /** Public Chat: downvote someone else's line, or take it back. */
   onDownvote?: (msg: LiveChatMessageData) => void;
 }
+
+/** Lines the server has saved, so they can be forwarded and deleted. */
+export const canPickLine = (msg: LiveChatMessageData) =>
+  !msg.isDeleted && msg.messageType !== "system" && /^[0-9a-f]{24}$/i.test(String(msg._id));
 
 const REACTION_EMOJIS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
 
@@ -80,6 +86,7 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
   onSeeMessages,
   onCopyLink,
   onForward,
+  onSelect,
   isSenderBanned,
   onBan,
   onUnban,
@@ -174,6 +181,12 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
     icon: "Forward",
     label: t("dm.forwardMessage"),
     onPress: () => run(() => onForward(message)),
+  });
+  if (onSelect && canPickLine(message)) tiles.push({
+    key: "select",
+    icon: "CircleCheck",
+    label: t("chatBulk.select", { defaultValue: "Select" }),
+    onPress: () => run(() => onSelect(message)),
   });
   if (onSeeMessages && message.senderAddress && message.messageType !== "system") tiles.push({
     key: "their-messages",
