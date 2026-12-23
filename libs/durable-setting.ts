@@ -15,9 +15,13 @@ const PREFIX = "durable:";
 
 /** Keep the AsyncStorage copy of a choice in step with MMKV. */
 export function mirrorDurable(key: string, value: string | boolean): void {
-  AsyncStorage.setItem(PREFIX + key, JSON.stringify(value)).catch(() => {
-    // MMKV still has it for this run.
-  });
+  try {
+    AsyncStorage.setItem(PREFIX + key, JSON.stringify(value)).catch(() => {
+      // MMKV still has it for this run.
+    });
+  } catch {
+    // Same: the choice holds for this run.
+  }
 }
 
 type Kind = "string" | "boolean";

@@ -13,7 +13,7 @@ import { AudioFrame, IAudioFrameObserver, IRtcEngine, RawAudioFrameOpModeType } 
 import { supabase } from "../services/supabase";
 import { getAuthToken } from "../libs/auth.utils";
 import { createLogger } from "../libs/logger";
-import { CAPTION_EVENT, CAPTION_TRANSLATION_EVENT, joinCaptionChannel, type CaptionReaders } from "../libs/stage-caption-channel";
+import { CAPTION_EVENT, CAPTION_TRANSLATION_EVENT, DUB_AUDIO_EVENT, joinCaptionChannel, type CaptionReaders } from "../libs/stage-caption-channel";
 import { hasAiConsent } from "../libs/ai-consent";
 import { useSendCaptions } from "./useStageCaptions";
 
@@ -47,6 +47,13 @@ export function voiceLevel(pcm: Uint8Array): number {
 }
 
 const newLineId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
+/** The parts of a finished line somebody is paying to hear, as the speech service wants them. */
+export function linesToSpeak(translations: Record<string, string>, paid: Record<string, string>) {
+  return Object.entries(paid)
+    .filter(([lang]) => !!translations[lang])
+    .map(([lang, token]) => ({ lang, text: translations[lang], token }));
+}
 
 /** Folds speech-to-text results into lines: rewritten while spoken, closed at a pause. */
 export function createLineBuilder(emit: (id: string, text: string, final: boolean) => void, now: () => number = Date.now) {
@@ -94,7 +101,7 @@ export function useStageCaptionPublisher({ spaceId, speaking, wallet, name, getE
   const sendCaptions = useSendCaptions();
   const [watched, setWatched] = useState(false);
   const linkRef = useRef<ReturnType<typeof joinCaptionChannel> | null>(null);
-  const readersRef = useRef<CaptionReaders>({ languages: [], others: 0 });
+  const readersRef = useRef<CaptionReaders>({ languages: [], others: 0, paid: {} });
   const nameRef = useRef(name);
   nameRef.current = name;
   const getEngineRef = useRef(getEngine);
@@ -130,6 +137,27 @@ export function useStageCaptionPublisher({ spaceId, speaking, wallet, name, getE
     let keepalive: ReturnType<typeof setInterval> | null = null;
     let retry: ReturnType<typeof setTimeout> | null = null;
     const preroll: Uint8Array[] = [];
+    let audio: ReturnType<typeof supabase.channel> | null = null;
+
+    // Without this, a listener paying to hear the room in their language heard
+    // nothing whenever the speaker was on a phone.
+    const speak = async (id: string, translations: Record<string, string>) => {
+      const items = linesToSpeak(translations, readersRef.current.paid);
+      if (!items.length) return;
+      try {
+        const headers = await authHeaders(wallet);
+        if (!headers || disposed) return;
+        const { data, error } = await supabase.functions.invoke("dub-line", { body: { spaceId, lineId: id, items }, headers });
+        if (error || !data?.audio || disposed) return;
+        if (!audio) audio = supabase.channel(`stage-captions:${spaceId}:audio`).subscribe();
+        // One message a language: several clips together could be too big to send.
+        for (const [lang, clip] of Object.entries(data.audio as Record<string, string>)) {
+          void audio.send({ type: "broadcast", event: DUB_AUDIO_EVENT, payload: { id, lang, audio: clip } }).catch(() => {});
+        }
+      } catch {
+        // That sentence is read instead of heard.
+      }
+    };
 
     const translate = async (id: string, text: string) => {
       const languages = readersRef.current.languages;
@@ -145,6 +173,7 @@ export function useStageCaptionPublisher({ spaceId, speaking, wallet, name, getE
         });
         if (error || !data?.translations) return;
         linkRef.current?.send(CAPTION_TRANSLATION_EVENT, { id, translations: data.translations });
+        void speak(id, data.translations);
       } catch {
         // Readers keep the line as it was spoken.
       }
@@ -278,6 +307,7 @@ export function useStageCaptionPublisher({ spaceId, speaking, wallet, name, getE
       } catch {
         // The engine is already down.
       }
+      if (audio) void supabase.removeChannel(audio);
       close();
     };
   }, [active, spaceId, wallet]);

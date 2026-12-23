@@ -16,6 +16,7 @@
  */
 
 import { storage } from './storage';
+import { mirrorDurable, restoreDurable } from './durable-setting';
 import { hasAiConsent, subscribeAiConsent } from './ai-consent';
 
 const AUTO_TRANSLATE_KEY = 'dehub-auto-translate';
@@ -51,8 +52,14 @@ export function setAutoTranslateEnabled(enabled: boolean): void {
   } catch {
     // Storage disabled; the setting just will not persist.
   }
+  mirrorDurable(AUTO_TRANSLATE_KEY, enabled ? 'on' : 'off');
   listeners.forEach((listener) => listener());
 }
+
+// A choice MMKV lost comes back from its copy on launch (see durable-setting).
+export const autoTranslateRestored = restoreDurable(AUTO_TRANSLATE_KEY, 'string', () =>
+  listeners.forEach((listener) => listener()),
+);
 
 // "See original" twice in a row on text that was translated without being
 // asked: the reader probably doesn't want auto-translate. Offer the switch

@@ -5,6 +5,7 @@
  * has it.
  */
 import { storage } from './storage';
+import { mirrorDurable, restoreDurable } from './durable-setting';
 import type { CommentSort } from '../components/Comments/CommentTabRow';
 
 const KEY = 'riftn.commentSort.v1';
@@ -24,4 +25,8 @@ export function saveCommentSort(value: CommentSort): void {
   } catch {
     // Storage unavailable: the pick still applies to this post.
   }
+  mirrorDurable(KEY, value);
 }
+
+// A choice MMKV lost comes back from its copy on launch (see durable-setting).
+export const commentSortRestored = restoreDurable(KEY, 'string', () => {});

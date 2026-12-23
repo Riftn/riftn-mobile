@@ -1,5 +1,6 @@
 import { optionalNativePackage } from "./optionalNative";
 import { storage } from "./storage";
+import { mirrorDurable, restoreDurable } from "./durable-setting";
 
 type HapticsModule = typeof import("expo-haptics");
 
@@ -32,8 +33,14 @@ export function setTapVibrationEnabled(enabled: boolean): void {
   } catch {
     // Storage unavailable; the choice lasts for this run only.
   }
+  mirrorDurable(TAP_VIBRATION_KEY, enabled ? "on" : "off");
   listeners.forEach((listener) => listener());
 }
+
+// A choice MMKV lost comes back from its copy on launch (see durable-setting).
+export const tapVibrationRestored = restoreDurable(TAP_VIBRATION_KEY, "string", () =>
+  listeners.forEach((listener) => listener()),
+);
 
 export function subscribeTapVibration(listener: () => void): () => void {
   listeners.add(listener);
