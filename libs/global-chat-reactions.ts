@@ -107,8 +107,25 @@ export function createReactionIndex(storage: StorageAdapter) {
   };
 }
 
+// Message ids start with their creation time, so they also order lines that
+// are not loaded. Ids in any other shape never compare as newer.
+const messageId = /^[0-9a-f]{24}$/i;
+export function isNewerLine(a: string | undefined, b: string | undefined) {
+  return !!a && !!b && messageId.test(a) && messageId.test(b) && a.toLowerCase() > b.toLowerCase();
+}
+
+/** Where a line outside the loaded stretch sits. */
+export function outsidePosition(id: string, first: string | undefined, last: string | undefined, hasNewer: boolean) {
+  if (!hasNewer || isNewerLine(first, id)) return 'above';
+  return isNewerLine(id, last) ? 'below' : 'unknown';
+}
+
+/**
+ * The nearest line up with a new reaction. `from` is the last line stepped to:
+ * lines older than it wait for their own step even when already on screen.
+ */
 export function aboveTarget(rows: readonly Entry[], hidden: ReadonlySet<string>, excluded: (actor: string) => boolean,
-  position: (id: string) => 'above' | 'visible' | 'below' | 'unknown', seen: (id: string) => void) {
+  position: (id: string) => 'above' | 'visible' | 'below' | 'unknown', seen: (id: string) => void, from?: string | null) {
   let target: string | null = null;
   for (const row of rows) {
     if (!row.pending.length) continue;
@@ -117,8 +134,9 @@ export function aboveTarget(rows: readonly Entry[], hidden: ReadonlySet<string>,
       continue;
     }
     const where = position(row.id);
-    if (where === 'visible') seen(row.id);
-    if (where === 'above' && !target) target = row.id;
+    const waits = !!from && (row.id === from || isNewerLine(from, row.id));
+    if (where === 'visible' && !waits) seen(row.id);
+    else if ((where === 'above' || where === 'visible') && (!target || isNewerLine(row.id, target))) target = row.id;
   }
   return target;
 }

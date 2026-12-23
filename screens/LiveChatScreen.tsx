@@ -1,4 +1,5 @@
 import { useReactionJump } from "../hooks/useReactionJump";
+import { outsidePosition } from "../libs/global-chat-reactions";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../libs/blocked-authors";
 import * as DocumentPicker from "expo-document-picker";
 import { isAllowedAttachment } from "../libs/attachments";
@@ -648,13 +649,16 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
     if (!range) return 'unknown';
     const index = indexOfMessage(id);
     // This list is inverted, with the most recent line at index zero.
-    if (index < 0) return hasNewer ? 'unknown' : 'above';
+    if (index < 0) {
+      const lines = messagesRef.current;
+      return outsidePosition(id, lines[0]?._id, lines[lines.length - 1]?._id, hasNewer);
+    }
     if (index > range.max) return 'above';
     return index < range.min ? 'below' : 'visible';
   }, [hasNewer, indexOfMessage]);
   const reaction = useReactionJump(myAddress, roomId,
     readingChat && landed && !joining && !isBanned && !whalesOn && !searchOpen && room?.roomId === roomId,
-    hiddenLines, reactionPosition, connected, id => indexOfMessage(id) >= 0, isAuthorBlocked);
+    hiddenLines, reactionPosition, connected, id => indexOfMessage(id) >= 0, atBottom, isAuthorBlocked);
   useEffect(() => {
     if (!reaction.index || joining || room?.roomId !== roomId) return;
     for (const m of messages) {
@@ -1556,9 +1560,10 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
           // then down to the newest, with the unread lines still below.
           const up = !!unreadAnchor && !unreadMarkerSeen && unreadMarkerAbove;
           // Resting on the newest line there is nothing below, so the same
-          // button points up at a line of yours with a new reaction.
-          const toReaction = !up && atBottom && !!reaction.id;
-          const show = landed && (up || !atBottom || toReaction);
+          // button points up at a line of yours with a new reaction. Each tap
+          // steps to the next one up; after the last it goes down again.
+          const toReaction = !up && (atBottom || reaction.running) && !!reaction.id;
+          const show = landed && (up || !atBottom || toReaction || reaction.running);
           const jumpToReaction = () => {
             const epoch = ++scrollEpoch.current;
             void reaction.jump(
@@ -1576,7 +1581,7 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
                 up={up || toReaction}
                 reaction={toReaction}
                 counter={jumpCount}
-                hideCount={atBottom}
+                hideCount={atBottom || toReaction}
                 onPress={up ? scrollToUnreadMarker : toReaction ? jumpToReaction : () => {
                   reaction.cancel();
                   if (hasNewer) void goToLatest();

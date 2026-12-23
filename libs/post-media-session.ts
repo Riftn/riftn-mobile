@@ -14,10 +14,16 @@ export interface PostMediaSession<T> {
   listeners: Set<() => void>;
   /** Set on the first claim. Only a session that was held and let go counts as parked. */
   claimed?: boolean;
+  /** Order in which the last screen let go, and whether it was playing at that moment. */
+  releasedAt?: number;
+  releasedPlaying?: boolean;
 }
 
 const sessions = new Map<string, PostMediaSession<any>>();
 const GRACE_MS = 2000;
+const MAX_PARKED = 2;
+let trimTimer: ReturnType<typeof setTimeout> | undefined;
+let releases = 0;
 
 function disposeSession<T>(key: string, session: PostMediaSession<T>) {
   if (session.claims.length) return;
@@ -38,13 +44,21 @@ function disposeSession<T>(key: string, session: PostMediaSession<T>) {
 function scheduleRelease<T>(key: string, session: PostMediaSession<T>) {
   clearTimeout(session.timer);
   session.timer = setTimeout(() => disposeSession(key, session), GRACE_MS);
+  // A list that remounts lets go of every cell and claims them again in the
+  // same pass. Trimming inside that pass released the clip on screen, which
+  // then started over from zero, so wait until the new cells have claimed.
+  trimTimer ??= setTimeout(trimParked, 0);
+}
+
+function trimParked() {
+  trimTimer = undefined;
   // A session created by a render that has not committed yet has no claim so
   // far; evicting it would release a player its screen is about to use.
-  const parked = [...sessions].filter(([, item]) => !item.claims.length && item.value && item.claimed);
-  while (parked.length > 2) {
-    const [oldKey, oldSession] = parked.shift()!;
-    disposeSession(oldKey, oldSession);
-  }
+  const parked = [...sessions]
+    .filter(([, item]) => !item.claims.length && item.value && item.claimed)
+    .sort(([, a], [, b]) =>
+      Number(!!a.releasedPlaying) - Number(!!b.releasedPlaying) || (a.releasedAt ?? 0) - (b.releasedAt ?? 0));
+  for (const [key, session] of parked.slice(0, Math.max(0, parked.length - MAX_PARKED))) disposeSession(key, session);
 }
 
 export function postMediaSession<T>(key: string, dispose: (value: T) => void): PostMediaSession<T> {
@@ -73,6 +87,8 @@ export function claimPostMedia<T>(key: string, session: PostMediaSession<T>, tok
     if (session.priorityOwner === token) session.priorityOwner = undefined;
     session.listeners.forEach(fn => fn());
     if (session.claims.length) return;
+    session.releasedAt = ++releases;
+    try { session.releasedPlaying = !!(session.value as { playing?: boolean } | null)?.playing; } catch { session.releasedPlaying = false; }
     if (!postMediaIsTransferring(session) && !isPictureInPicturePlayer(session.value)) {
       try { (session.value as { pause?: () => void } | null)?.pause?.(); } catch {}
     }

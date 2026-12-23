@@ -1,6 +1,7 @@
 import { normalizeLanguageCode } from './language-code';
 import { applyDateLocale } from './date-locale';
 import manifest from './locale-manifest.json';
+import packUpdates from './pack-updates.json';
 /**
  * i18n Configuration — Mobile (Expo/React Native)
  *
@@ -165,6 +166,9 @@ export const SUPPORTED_LANGUAGES = [
 ];
 
 // Lazy-loaders for all non-English locales
+// An update names packs that were live when it was built (pack-updates.json),
+// not its own version: those may never be hosted.
+const packVersion = packUpdates.base || manifest.version;
 const packOrigin = process.env.EXPO_PUBLIC_LOCALE_PACK_ORIGIN || 'https://riftn.com';
 // Slow routes (China without a VPN) can take well over 8 s for the larger
 // packs; aborting early used to leave the whole app in English.
@@ -182,7 +186,7 @@ function reportPackFailure(lang: string, group: string, stage: string, error: un
     const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
     reportError('LocalePacks', [`locale pack ${stage} failed: ${message}`], {
       level: 'warn',
-      metadata: { lang, group, stage, ms: Date.now() - startedAt, origin: packOrigin, version: manifest.version },
+      metadata: { lang, group, stage, ms: Date.now() - startedAt, origin: packOrigin, version: packVersion },
     });
   } catch { /* Reporting is best effort. */ }
 }
@@ -248,7 +252,6 @@ const markGroupLoaded = (lang: string, group: string) => {
 const offlinePacks = new Set<string>();
 const retryAfter = new Map<string, number>();
 const pendingPacks = new Map<string, Promise<boolean>>();
-const pendingSourceLanguages = new Map<string, Promise<Record<string, unknown>>>();
 
 function parseBundle(value: string | null | undefined): Record<string, unknown> | undefined {
   if (!value) return;
@@ -258,37 +261,38 @@ function parseBundle(value: string | null | undefined): Record<string, unknown> 
   } catch { /* A corrupt entry can be fetched again. */ }
 }
 
-async function loadSourceLanguage(lang: string): Promise<Record<string, unknown>> {
-  const key = `${manifest.version}:${lang}:source`;
-  if (pendingSourceLanguages.has(key)) return pendingSourceLanguages.get(key)!;
-  const pending = (async () => {
-    const cached = parseBundle(await readPackCache(key));
-    if (cached) return cached;
-    // raw.githubusercontent.com is blocked in some countries (China), so the
-    // jsDelivr copy of the same commit goes first.
-    const sources = [
-      `https://cdn.jsdelivr.net/gh/Riftn/riftn-mobile@${manifest.sourceRef}/i18n/locales/${lang}.json`,
-      `https://raw.githubusercontent.com/Riftn/riftn-mobile/${manifest.sourceRef}/i18n/locales/${lang}.json`,
-    ];
-    let lastError: unknown;
-    for (const url of sources) {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), PACK_TIMEOUT_MS);
-      try {
-        const response = await fetch(url, { signal: controller.signal });
-        if (!response.ok) throw new Error(`Language source unavailable (${response.status})`);
-        const data = await response.json();
-        if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid language source');
-        await writePackCache(key, JSON.stringify(data));
-        return data;
-      } catch (error) {
-        lastError = error;
-      } finally { clearTimeout(timeout); }
-    }
-    throw lastError instanceof Error ? lastError : new Error('Language source unavailable');
-  })().finally(() => { pendingSourceLanguages.delete(key); });
-  pendingSourceLanguages.set(key, pending);
-  return pending;
+let newestPacks: Promise<string> | undefined;
+/** The newest pack version riftn.com serves right now. */
+function newestPackVersion(signal: AbortSignal): Promise<string> {
+  newestPacks ??= (async () => {
+    const response = await fetch(`${packOrigin}/locale-packs/mobile/current.json`, { signal });
+    if (!response.ok) throw new Error(`Locale pack list unavailable (${response.status})`);
+    const version = (await response.json())?.versions?.[0];
+    if (typeof version !== 'string' || !/^[a-f0-9]{16}$/.test(version)) throw new Error('Invalid locale pack list');
+    return version;
+  })().catch(error => { newestPacks = undefined; throw error; });
+  return newestPacks;
+}
+
+async function fetchPack(version: string, lang: string, group: string, signal: AbortSignal): Promise<Record<string, unknown>> {
+  const response = await fetch(`${packOrigin}/locale-packs/mobile/${version}/${lang}/${group}.json`, { signal });
+  if (!response.ok) throw new Error(`Locale pack unavailable (${response.status})`);
+  const data = await response.json();
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid locale pack');
+  return data;
+}
+
+/** The strings this update changed since its packs were made, for one group. */
+const updatedStrings = new Map<string, Record<string, unknown>>();
+function packUpdatesFor(lang: string, group: string): Record<string, unknown> | undefined {
+  let changed = updatedStrings.get(lang);
+  if (!changed) {
+    changed = parseBundle((packUpdates.languages as Record<string, string>)[lang]) || {};
+    updatedStrings.set(lang, changed);
+  }
+  const groupsByKey = manifest.groups as Record<string, string>;
+  const own = Object.entries(changed).filter(([key]) => groupsByKey[key] === group);
+  return own.length ? Object.fromEntries(own) : undefined;
 }
 
 function applyPack(lang: string, group: string, key: string, bundle: Record<string, unknown>, current: boolean) {
@@ -301,14 +305,15 @@ function applyPack(lang: string, group: string, key: string, bundle: Record<stri
     offlinePacks.add(key);
   }
   i18n.addResourceBundle(lang, 'translation', bundle, true, current);
+  const updated = packUpdatesFor(lang, group);
+  if (updated) i18n.addResourceBundle(lang, 'translation', updated, true, true);
   fillMissingPluralForms(i18n, lang);
 }
 
 async function restorePack(lang: string, group: string): Promise<boolean> {
-  const key = `${manifest.version}:${lang}:${group}`;
+  const key = `${packVersion}:${lang}:${group}`;
   if (loadedPacks.has(key) || offlinePacks.has(key)) return true;
-  const sourceKey = `${manifest.version}:${lang}:source`;
-  const cached = parseBundle(await readPackCache(key)) || parseBundle(await readPackCache(sourceKey));
+  const cached = parseBundle(await readPackCache(key));
   if (cached) {
     if (!loadedPacks.has(key)) applyPack(lang, group, key, cached, true);
     return true;
@@ -316,7 +321,7 @@ async function restorePack(lang: string, group: string): Promise<boolean> {
   try {
     await migrateLegacyPacks;
     if (loadedPacks.has(key) || offlinePacks.has(key)) return true;
-    for (const previous of [...previousPackKeys(key), ...previousPackKeys(sourceKey)]) {
+    for (const previous of [...previousPackKeys(key), ...previousPackKeys(`${packVersion}:${lang}:source`)]) {
       const bundle = parseBundle(packStore.getString(previous));
       if (!bundle) continue;
       applyPack(lang, group, key, bundle, false);
@@ -329,7 +334,7 @@ async function restorePack(lang: string, group: string): Promise<boolean> {
 async function loadPack(lang: string, group: string): Promise<boolean> {
   if (lang === 'en') return true;
   if (!manifest.languages.includes(lang)) return false;
-  const key = `${manifest.version}:${lang}:${group}`;
+  const key = `${packVersion}:${lang}:${group}`;
   if (loadedPacks.has(key)) return true;
   if ((retryAfter.get(key) || 0) > Date.now()) return offlinePacks.has(key);
   const inFlight = pendingPacks.get(key);
@@ -345,20 +350,22 @@ async function loadPack(lang: string, group: string): Promise<boolean> {
     const startedAt = Date.now();
     try {
       let data: Record<string, unknown>;
+      let from = packVersion;
       try {
-        const response = await fetch(`${packOrigin}/locale-packs/mobile/${manifest.version}/${lang}/${group}.json`, { signal: controller.signal });
-        if (!response.ok) throw new Error(`Locale pack unavailable (${response.status})`);
-        data = await response.json();
-        if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid locale pack');
-        await writePackCache(key, JSON.stringify(data));
+        data = await fetchPack(packVersion, lang, group, controller.signal);
       } catch (error) {
         reportPackFailure(lang, group, 'pack', error, startedAt);
-        data = await loadSourceLanguage(lang);
+        // The website has moved on to newer packs: almost everything in them
+        // is right for this version too.
+        from = await newestPackVersion(controller.signal);
+        if (from === packVersion) throw error;
+        data = await fetchPack(from, lang, group, controller.signal);
       }
+      await writePackCache(`${from}:${lang}:${group}`, JSON.stringify(data));
       applyPack(lang, group, key, data, true);
       return true;
     } catch (error) {
-      reportPackFailure(lang, group, 'source', error, startedAt);
+      reportPackFailure(lang, group, 'newest', error, startedAt);
       retryAfter.set(key, Date.now() + 30_000);
       return offlinePacks.has(key);
     } finally {

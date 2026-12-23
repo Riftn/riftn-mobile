@@ -1,5 +1,5 @@
 jest.mock('../../libs/storage', () => ({ storage: {} }));
-import { aboveTarget, createReactionIndex } from '../../libs/global-chat-reactions';
+import { aboveTarget, createReactionIndex, outsidePosition } from '../../libs/global-chat-reactions';
 
 function fixture() {
   const values = new Map<string, string>();
@@ -128,5 +128,35 @@ describe('Global Chat reaction jumps', () => {
     expect(index.snapshot().some(r => r.id === 'gone')).toBe(false);
     for (const id of ['pending', 'outside', 'wrong', 'hidden', 'absent'])
       expect(index.valid(id, 'me', { heart: ['other'] }, allow)).toBe(true);
+  });
+
+  it('steps up through every reaction, nearest first, including lines sharing a screen', () => {
+    const { index } = fixture();
+    const id = (n: number) => n.toString(16).padStart(24, '0');
+    // Reacted to in a different order than they were written.
+    for (const n of [2, 9, 5, 8]) {
+      index.observe(id(n), 'me', {});
+      index.reaction(id(n), { heart: ['other'] });
+    }
+    let from: string | null = null;
+    const visited: string[] = [];
+    const onScreen = () => (from === id(9) || from === id(8) ? [id(9), id(8)] : from ? [from] : []);
+    const next = () => aboveTarget(index.snapshot(), hidden, allow,
+      line => onScreen().includes(line) ? 'visible' : 'above', index.seen, from);
+    for (let target = next(); target; target = next()) {
+      from = target;
+      visited.push(target);
+      index.seen(target);
+    }
+    expect(visited).toEqual([9, 8, 5, 2].map(id));
+    expect(index.snapshot().every(row => !row.pending.length)).toBe(true);
+  });
+
+  it('places lines outside the loaded stretch by when they were written', () => {
+    const [a, b, c, d] = [1, 2, 3, 4].map(n => String(n).repeat(24));
+    expect(outsidePosition(a, b, c, true)).toBe('above');
+    expect(outsidePosition(d, b, c, true)).toBe('below');
+    expect(outsidePosition(a, b, c, false)).toBe('above');
+    expect(outsidePosition('temp-1', b, c, true)).toBe('unknown');
   });
 });
