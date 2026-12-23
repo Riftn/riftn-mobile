@@ -13,7 +13,7 @@ import { AudioFrame, IAudioFrameObserver, IRtcEngine, RawAudioFrameOpModeType } 
 import { supabase } from "../services/supabase";
 import { getAuthToken } from "../libs/auth.utils";
 import { createLogger } from "../libs/logger";
-import { CAPTION_EVENT, CAPTION_TRANSLATION_EVENT, DUB_AUDIO_EVENT, joinCaptionChannel, type CaptionReaders } from "../libs/stage-caption-channel";
+import { CAPTION_EVENT, CAPTION_TRANSLATION_EVENT, joinCaptionChannel, joinSpokenLines, type CaptionReaders } from "../libs/stage-caption-channel";
 import { hasAiConsent } from "../libs/ai-consent";
 import { useSendCaptions } from "./useStageCaptions";
 
@@ -137,7 +137,7 @@ export function useStageCaptionPublisher({ spaceId, speaking, wallet, name, getE
     let keepalive: ReturnType<typeof setInterval> | null = null;
     let retry: ReturnType<typeof setTimeout> | null = null;
     const preroll: Uint8Array[] = [];
-    let audio: ReturnType<typeof supabase.channel> | null = null;
+    let audio: ReturnType<typeof joinSpokenLines> | null = null;
 
     // Without this, a listener paying to hear the room in their language heard
     // nothing whenever the speaker was on a phone.
@@ -149,10 +149,10 @@ export function useStageCaptionPublisher({ spaceId, speaking, wallet, name, getE
         if (!headers || disposed) return;
         const { data, error } = await supabase.functions.invoke("dub-line", { body: { spaceId, lineId: id, items }, headers });
         if (error || !data?.audio || disposed) return;
-        if (!audio) audio = supabase.channel(`stage-captions:${spaceId}:audio`).subscribe();
+        if (!audio) audio = joinSpokenLines(spaceId);
         // One message a language: several clips together could be too big to send.
         for (const [lang, clip] of Object.entries(data.audio as Record<string, string>)) {
-          void audio.send({ type: "broadcast", event: DUB_AUDIO_EVENT, payload: { id, lang, audio: clip } }).catch(() => {});
+          audio.send({ id, lang, audio: clip });
         }
       } catch {
         // That sentence is read instead of heard.
@@ -307,7 +307,7 @@ export function useStageCaptionPublisher({ spaceId, speaking, wallet, name, getE
       } catch {
         // The engine is already down.
       }
-      if (audio) void supabase.removeChannel(audio);
+      audio?.leave();
       close();
     };
   }, [active, spaceId, wallet]);
