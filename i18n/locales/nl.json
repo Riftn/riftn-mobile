@@ -15947,6 +15947,16 @@
     "sentUnconfirmed": "Je tokens zijn verzonden, maar we konden de betaling niet bevestigen. Betaal niet opnieuw.",
     "transferIncomplete": "De tokenoverdracht is niet voltooid. Je wordt opnieuw gevraagd voordat je je volgende betaalde post plaatst."
   },
+  "savedGifs": {
+    "save": "GIF opslaan",
+    "remove": "Opgeslagen GIF verwijderen",
+    "added": "GIF opgeslagen",
+    "removed": "Verwijderd uit opgeslagen GIF's",
+    "full": "Je kunt {{max}} GIF's opslaan. Verwijder er eerst een.",
+    "tab": "Opgeslagen",
+    "empty": "Nog geen opgeslagen GIF's. Houd een GIF in een bericht of reactie ingedrukt en tik op GIF opslaan.",
+    "attachFailed": "Die GIF kon niet worden toegevoegd. Probeer het opnieuw."
+  },
   "emojiPicker": {
     "tabGif": "Gif",
     "searchEmoji": "Emoji zoeken",

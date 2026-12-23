@@ -13,6 +13,9 @@ import { WEBSITE_LINK } from "../../config";
 import type { TranslateToggle } from "../ui/TranslateButton";
 import HoldSheet, { type HoldReactionChip, type HoldTile } from "../ui/HoldSheet";
 import { reactionMeta, type PostReaction } from "../../libs/reactions";
+import { gifLink } from "../../libs/pasted-gif";
+import { buildCdnPath } from "../../libs/misc";
+import { useSaveGifAction } from "../../hooks/useSaveGifAction";
 import { personName } from "../../libs/person-name";
 
 export interface CommentLayout {
@@ -132,6 +135,7 @@ const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
   liftTop,
 }) => {
   const { t } = useTranslation();
+  const saveGifAction = useSaveGifAction();
   const { isSignedIn } = useAuthState();
   const insets = useSafeAreaInsets();
   // A numeric keyboard lift already shortens the layer. Auto measures its
@@ -179,6 +183,9 @@ const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
   if (onReply) tiles.push({ key: "reply", icon: "Reply", label: t("communities.reply"), prime: true, onPress: () => run(onReply) });
   if (comment.content) tiles.push({ key: "copy", icon: "Copy", label: t("common.copy"), onPress: () => { copyToClipboard(comment.content); onClose(); } });
   tiles.push({ key: "share", icon: "Share2", label: t("postOptions.share"), onPress: () => { void handleShare(); } });
+  const picture = comment.imageUrl;
+  const saveGif = saveGifAction(comment.gifUrl || (picture ? gifLink(/^(https?|file):/.test(picture) ? picture : buildCdnPath(picture) ?? "") : null));
+  if (saveGif) tiles.push({ key: "save-gif", icon: saveGif.icon, label: saveGif.label, onPress: () => { onClose(); saveGif.onPress(); } });
   if (translate) tiles.push({
     key: "translate",
     icon: translate.isTranslated ? "RotateCcw" : "Languages",

@@ -115,6 +115,7 @@ import { ChatReactorsSheet } from "./ChatReactorsSheet";
 import TranslateButton from "../ui/TranslateButton";
 import { canTranslateDm, getDmTranslation, shouldAutoTranslateDm, toggleDmTranslation, translateDmAndAbove, useDmTranslation } from "../../libs/dm-translation-store";
 import { getUserLanguage } from "../../services/translation.service";
+import { useSaveGifAction } from "../../hooks/useSaveGifAction";
 import { pastedGif } from "../../libs/pasted-gif";
 import GifPicker from "../DM/GifPicker";
 import VoiceNotePlayer from "../Comments/VoiceNotePlayer";
@@ -678,6 +679,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   const canPin = abilities.can("pin_messages");
   const canSendMedia = abilities.can("send_media");
   const [gifOpen, setGifOpen] = useState(false);
+  const saveGifAction = useSaveGifAction();
   const inputRef = useRef<TextInput>(null);
   const keyboardSwap = useKeyboardSwap(inputRef);
   const gifPress = useMemo(() => keyboardSwap.pressProps(() => keyboardSwap.swapTo(() => setGifOpen(true))), [keyboardSwap]);
@@ -1813,6 +1815,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
             const sheetIsMine = !!myAddress && sheetFor.wallet_address?.toLowerCase() === myAddress;
             const sheetCanEdit = sheetIsMine && sheetFor.message_type === "text" && !!sheetFor.content;
             const sheetCanDelete = !!sheetFor.id;
+            const saveGif = saveGifAction(sheetFor.message_type === "gif" ? sheetFor.image_url || sheetFor.content : null);
             const actions = (
               <>
                 <ReplyTarget close={close} sender={personName(sheetFor)}
@@ -1935,6 +1938,13 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                     <Text style={styles.sheetRowText}>
                       {t("communities.chatPanel.copyText", { defaultValue: "Copy text" })}
                     </Text>
+                  </Pressable>
+                )}
+
+                {saveGif && (
+                  <Pressable style={styles.sheetRow} onPress={() => { close(); saveGif.onPress(); }}>
+                    <Icon name={saveGif.icon} size={16} color="#FFFFFF" />
+                    <Text style={styles.sheetRowText}>{saveGif.label}</Text>
                   </Pressable>
                 )}
 

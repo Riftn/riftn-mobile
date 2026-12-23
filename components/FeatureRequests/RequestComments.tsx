@@ -26,6 +26,7 @@ import { useCommentAttachPicker } from "../Comments/useCommentAttachPicker";
 import { useDictation } from "./HoldToTalkButton";
 import { useUser } from "../../context/AuthContext";
 import { COMPOSER, composerStyles } from "../Comments/composerLayout";
+import { gifAttachment, isGiphyGif } from "../../libs/gif-attachment";
 import { pastedGif } from "../../libs/pasted-gif";
 import GifPicker from "../DM/GifPicker";
 import WhenOpened from "../ui/WhenOpened";
@@ -133,6 +134,9 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
   /** The comment just posted, by its number in the thread. */
   const [postedId, setPostedId] = useState<number | null>(null);
   const [gifOpen, setGifOpen] = useState(false);
+  const attachGif = (url: string) => {
+    void gifAttachment(url, isGiphyGif).then(setMedia, () => toastError(t("savedGifs.attachFailed")));
+  };
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [likersFor, setLikersFor] = useState<number | null>(null);
   const commentMenu = useCommentMenu();
@@ -487,7 +491,7 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
               value={text}
               onChangeText={(next) => {
                 const gif = editing || media ? null : pastedGif(text, next);
-                if (gif) setMedia({ type: "gif", url: gif });
+                if (gif) attachGif(gif);
                 else mentions.handleChangeText(next);
               }}
               onSelectionChange={mentions.handleSelectionChange}
@@ -604,7 +608,7 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
           <GifPicker
             visible={gifOpen}
             onClose={() => setGifOpen(false)}
-            onPick={(url) => { setGifOpen(false); setMedia({ type: "gif", url }); }}
+            onPick={(url) => { setGifOpen(false); attachGif(url); }}
           />
         )}
       </WhenOpened>

@@ -15697,6 +15697,16 @@
     "sentUnconfirmed": "Se han enviado tus tokens, pero no hemos podido confirmar el pago. No volver a pagar.",
     "transferIncomplete": "La transferencia del token no se ha completado. Se te volverá a preguntar antes de tu próxima publicación de pago."
   },
+  "savedGifs": {
+    "save": "Guardar GIF",
+    "remove": "Quitar GIF guardado",
+    "added": "GIF guardado",
+    "removed": "Quitado de tus GIF guardados",
+    "full": "Puedes guardar {{max}} GIF. Quita uno primero.",
+    "tab": "Guardados",
+    "empty": "Aún no tienes GIF guardados. Mantén pulsado un GIF de un mensaje o comentario y toca Guardar GIF.",
+    "attachFailed": "No se pudo adjuntar ese GIF. Inténtalo de nuevo."
+  },
   "emojiPicker": {
     "tabGif": "GIF",
     "searchEmoji": "Buscar emoji",
