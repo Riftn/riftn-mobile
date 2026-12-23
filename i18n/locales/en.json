@@ -2709,6 +2709,8 @@
     "showDislikesDesc": "Anyone can open the Dislikes tab on your profile. When this is off, only you can see it.",
     "showLikes": "Show my likes to everyone",
     "showLikesDesc": "Your name shows when you like or react to a post, and anyone can open the Likes tab on your profile. Off by default, so only you can see what you liked.",
+    "showReplies": "Show my replies on my profile",
+    "showRepliesDesc": "Your replies and comments are listed in the Posts tab of your profile. When this is off, only you can see them there. They still show under the posts you replied to.",
     "showFollowersList": "Show who follows me",
     "showFollowersListDesc": "Let anyone open your followers list. When this is off, only you can see it.",
     "showFollowingList": "Show who I follow",
