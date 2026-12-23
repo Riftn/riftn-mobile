@@ -14,6 +14,7 @@
  */
 import { playableSoundUrl, soundWindow } from "./soundWindow";
 import { storage } from "./storage";
+import { mirrorDurable, restoreDurable } from "./durable-setting";
 
 export const PROFILE_SONG_KEY = "profileSong";
 
@@ -129,7 +130,10 @@ export function profileSongAutoplayAllowed(): boolean {
 
 export function setProfileSongAutoplayAllowed(allowed: boolean): void {
   try {
-    if (allowed) storage.delete(AUTOPLAY_OFF_KEY);
-    else storage.set(AUTOPLAY_OFF_KEY, "1");
+    storage.set(AUTOPLAY_OFF_KEY, allowed ? "0" : "1");
   } catch { /* storage unavailable */ }
+  mirrorDurable(AUTOPLAY_OFF_KEY, allowed ? "0" : "1");
 }
+
+// A choice MMKV lost comes back from its copy on launch (see durable-setting).
+export const profileSongAutoplayRestored = restoreDurable(AUTOPLAY_OFF_KEY, "string", () => {});

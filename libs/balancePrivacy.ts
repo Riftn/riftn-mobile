@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { storage } from "./storage";
+import { mirrorDurable, restoreDurable } from "./durable-setting";
 
 /**
  * "Hide my balance": the eye on the menu's wallet chip swaps the number for
@@ -13,8 +14,15 @@ let hidden = storage.getBoolean(KEY) ?? false;
 export function setBalanceHidden(next: boolean) {
   hidden = next;
   storage.set(KEY, next);
+  mirrorDurable(KEY, next);
   listeners.forEach((l) => l());
 }
+
+// A choice MMKV lost comes back from its copy on launch (see durable-setting).
+export const balanceHiddenRestored = restoreDurable(KEY, "boolean", () => {
+  hidden = storage.getBoolean(KEY) ?? false;
+  listeners.forEach((l) => l());
+});
 
 function subscribe(l: () => void) {
   listeners.add(l);
