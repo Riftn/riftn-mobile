@@ -113,6 +113,8 @@ interface UserProfileBottomContentTabsProps {
   showDislikesTab?: boolean;
   /** Someone else's profile whose owner made their Likes tab public (private by default). */
   showLikesTab?: boolean;
+  /** The owner keeps their replies on their profile (on unless they made them private). */
+  showReplies?: boolean;
   /** The owner left their Collected tab (NFTs on every chain) on. Absent means shown. */
   showCollectedTab?: boolean;
   /**
@@ -207,6 +209,7 @@ const UserProfileBottomContentTabsInner: React.FC<
   showBooks = true,
   showDislikesTab = false,
   showLikesTab = false,
+  showReplies = true,
   showCollectedTab = true,
   likesReceived,
   hasCustomOrder = false,
@@ -747,6 +750,7 @@ const UserProfileBottomContentTabsInner: React.FC<
               scrollEnabled={scrollEnabled}
               listHeader={isFullScreen ? fullScreenListHeader : undefined}
               onBeforeNavigate={onClose}
+              showReplies={isOwnProfile || showReplies}
             />
           </View>
         );

@@ -2,6 +2,7 @@ import { TOKEN_SPENDING_ENABLED, usePurchaseOfferVisible } from "../../config/st
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useMentions } from "../../hooks/useMentions";
+import { createChatRestorer } from "../../libs/chat-restore";
 import MentionSuggestions from "../common/MentionSuggestions";
 import { useDraftState } from '../../hooks/useDraftState';
 /**
@@ -164,7 +165,12 @@ const LiveViewerActionBar: React.FC<Props> = ({
   const setMessage = (editing ? setEditText : setDraft) as typeof setDraft;
   // @tagging: typing @ offers people, picking one fills in "@username ".
   const mentions = useMentions(message, setMessage as (t: string) => void, undefined, false);
-  const sending = useRef(false);
+  const savingEdit = useRef(false);
+  // Held only until the box has emptied, so a double tap is one line. Waiting
+  // for the server instead froze Send for as long as the last line took.
+  const handedOver = useRef(false);
+  useEffect(() => { handedOver.current = false; }, [message]);
+  const restore = useRef(createChatRestorer()).current;
   const [reactionsOpen, setReactionsOpen] = useState(false);
   const [gifPickerVisible, setGifPickerVisible] = useState(false);
   // While the box is focused the row stays in its typing layout, so the
@@ -217,19 +223,21 @@ const LiveViewerActionBar: React.FC<Props> = ({
 
   const handleSend = useCallback(async () => {
     const content = message.trim();
-    if (sending.current || !content || inputDisabled) return;
+    if (!content || inputDisabled) return;
     if (editing) {
+      if (savingEdit.current) return;
       if (content === editing.content.trim()) { setEditText.clear(); onCancelEdit?.(); return; }
-      sending.current = true;
+      savingEdit.current = true;
       // The words stay in the box until the edit is confirmed.
       let ok = false;
-      try { ok = !!(await onSaveEdit?.(content)); } catch { ok = false; } finally { sending.current = false; }
+      try { ok = !!(await onSaveEdit?.(content)); } catch { ok = false; } finally { savingEdit.current = false; }
       if (!ok || !setEditText.complete(message, "")) return;
       mentions.reset();
       onCancelEdit?.();
       return;
     }
-    sending.current = true;
+    if (handedOver.current) return;
+    handedOver.current = true;
     // Empty the box as the line goes out; waiting for the server's echo left
     // the sent words in it for the whole round trip. A failed send puts them
     // back unless something new has been typed since.
@@ -240,12 +248,9 @@ const LiveViewerActionBar: React.FC<Props> = ({
     }
     setMessage("");
     mentions.reset();
-    try {
-      if (!(await onSendMessage(content))) setMessage((current) => (current.trim() ? current : sent));
-    } catch {
-      setMessage((current) => (current.trim() ? current : sent));
-    } finally { sending.current = false; }
-  }, [message, inputDisabled, onSendMessage, setMessage, mentions, editing, onSaveEdit, onCancelEdit, setEditText, reduceMotion]);
+    const delivered = await onSendMessage(content).catch(() => false);
+    if (!delivered) setMessage((current) => restore(current, sent));
+  }, [message, inputDisabled, onSendMessage, setMessage, mentions, editing, onSaveEdit, onCancelEdit, setEditText, reduceMotion, restore]);
 
   const handleReact = useCallback(
     (type: ReactionType) => {
