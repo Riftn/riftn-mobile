@@ -67,6 +67,15 @@ const OVER_VIDEO: Partial<StagePalette> = {
   dock: "rgba(18,18,22,0.78)",
 };
 
+/** The over-video look for call controls that sit on a picture outside a call. */
+export const OverVideo: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { themeChoice, accent } = useAppTheme();
+  const stage = useMemo<Stage>(() => ({
+    theme: themeChoice, palette: { ...stagePalette(themeChoice, accent), ...OVER_VIDEO, light: false },
+  }), [themeChoice, accent]);
+  return <KeepDarkScope><StageContext.Provider value={stage}>{children}</StageContext.Provider></KeepDarkScope>;
+};
+
 export const CallStage: React.FC<{
   peer: PeerIdentity;
   onRequestClose: () => void;

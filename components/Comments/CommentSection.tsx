@@ -42,6 +42,7 @@ import { useVoiceRecorder, VoiceNoteRecordingOverlay } from "./VoiceNoteRecorder
 import type { VoiceNoteResult } from "./VoiceNoteRecorder";
 import { useVoiceReplyLimit } from "../../hooks/useVoiceReplyLimit";
 import { useKeepScreenOn } from "../../libs/keepAwake";
+import { pastedGif } from "../../libs/pasted-gif";
 import GifPicker from "../DM/GifPicker";
 import WhenOpened from "../ui/WhenOpened";
 import EmojiSheet from "../Upload/EmojiSheet";
@@ -960,6 +961,12 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     setMediaAttachment({ type: "gif", url });
     keyboardSwap.restore();
   }, [keyboardSwap]);
+
+  const handleInputChange = (next: string) => {
+    const gif = pastedGif(inputText, next);
+    if (gif) setMediaAttachment({ type: "gif", url: gif });
+    else mentions.handleChangeText(next);
+  };
 
   const handleCloseGifPicker = useCallback(() => {
     setGifPickerVisible(false);
@@ -2177,7 +2184,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
               <TextInput
                 ref={inputRef}
                 value={inputText}
-                onChangeText={mentions.handleChangeText}
+                onChangeText={handleInputChange}
                 onSelectionChange={mentions.handleSelectionChange}
                 onContentSizeChange={growingInput.onContentSizeChange}
                 scrollEnabled={growingInput.scrollEnabled}

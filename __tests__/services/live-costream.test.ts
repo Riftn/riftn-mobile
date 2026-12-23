@@ -20,9 +20,9 @@ describe("live co-stream controls", () => {
 
   it("offers the guest room to invited and approved viewers", () => {
     expect(liveCoStreamAction(closed, "viewer", { ...seat, status: "invited" }))
-      .toEqual({ kind: "join", roomId: "room" });
+      .toEqual({ kind: "join", roomId: "room", host: "host", seatId: "seat", invited: true });
     expect(liveCoStreamAction(closed, "viewer", { ...seat, status: "accepted" }))
-      .toEqual({ kind: "join", roomId: "room" });
+      .toEqual({ kind: "join", roomId: "room", host: "host", seatId: "seat", invited: false });
     expect(liveCoStreamAction(room, "viewer", { ...seat, status: "accepted", stream_id: "guest-live" })).toBeNull();
   });
 
