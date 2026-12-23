@@ -19,6 +19,7 @@ import { fetchPredictionPreview, forgetPredictionPreview, parsePredictionLink, t
 import { fetchRichPreview, forgetRichPreview, parseRichLink, extractShareUrls, type RichDetails } from './rich-links';
 import { fetchSpotifyOembed, parseSpotifyLink, type SpotifyLink } from './spotify';
 import { completeYouTubePreview, isBareYouTubePreview, parseYouTubeVideoId } from './youtube-preview';
+import { fetchXPreview, isBareXPreview, parseXPostId } from './x-preview';
 
 const log = createLogger('LinkPreview');
 
@@ -145,13 +146,23 @@ async function loadLinkPreview(url: string): Promise<LinkPreviewData | null> {
   const rich = parseRichLink(url);
   if (rich) return fetchRichPreview(rich);
   const cached = previewCache.get(url);
-  // A refresh stores the plain crawl; a bare YouTube one still needs filling in.
-  if (cached && !(parseYouTubeVideoId(url) && isBareYouTubePreview(cached))) return cached;
+  // A refresh stores the plain crawl; a bare YouTube or X one still needs filling in.
+  const xPost = parseXPostId(url);
+  if (cached && !(parseYouTubeVideoId(url) && isBareYouTubePreview(cached)) && !(xPost && isBareXPreview(cached))) return cached;
   const spotify = parseSpotifyLink(url);
   if (spotify) return loadSpotifyPreview(url, spotify);
   const youTube = parseYouTubeVideoId(url);
   if (youTube) return loadYouTubePreview(url, youTube);
+  if (xPost) return loadXPreview(url, xPost);
   return crawlLinkPreview(url, false);
+}
+
+/** X posts: X's own oEmbed first, since its pages give our crawler nothing; the crawl is the fallback. */
+async function loadXPreview(url: string, id: string): Promise<LinkPreviewData | null> {
+  const preview = await fetchXPreview(url, id, decodeHtmlEntities);
+  if (!preview) return crawlLinkPreview(url, false);
+  previewCache.set(url, preview);
+  return preview;
 }
 
 /** YouTube links: our crawler first, YouTube's oEmbed when it reads only the shell page. */
