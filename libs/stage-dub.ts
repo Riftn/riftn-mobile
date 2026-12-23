@@ -248,7 +248,9 @@ export async function payStageDubBill(): Promise<boolean> {
       set({ bill: null });
       return true;
     }
-    if (tab.owedDhb > 0 && tab.owedDhb !== bill.owed) {
+    // Never send Tokens for a bill the server can't find: it could not close it.
+    if (tab.owedDhb <= 0) throw new Error("No open bill");
+    if (tab.owedDhb !== bill.owed) {
       // The last minute landed after the total was shown: they say yes to the new one.
       set({ bill: { ...bill, minutes: tab.minutes, owed: tab.owedDhb } });
       return false;

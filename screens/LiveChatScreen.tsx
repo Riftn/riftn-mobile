@@ -28,6 +28,7 @@ import {
   Keyboard,
   type GestureResponderEvent,
   Platform,
+  Pressable,
   StyleSheet,
 } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -53,7 +54,10 @@ import { whaleSwipe } from "../libs/whale-chat";
 import CatchUpSheet, { runCatchUp } from "../components/Communities/CatchUpSheet";
 import { isCatchUpCommand, type CatchUpPeriod } from "../libs/community-recap";
 import LiveChatInput from "../components/LiveChat/LiveChatInput";
-import LiveChatContextMenu from "../components/LiveChat/LiveChatContextMenu";
+import LiveChatContextMenu, { canPickLine } from "../components/LiveChat/LiveChatContextMenu";
+import MessageSelectBar from "../components/DM/MessageSelectBar";
+import { BulkTick, CHECKED_FILL } from "../components/DM/BulkChatBar";
+import { copyToClipboard } from "../libs/clipboard.utils";
 import ChatBubbleColorSheet from "../components/DM/ChatBubbleColorSheet";
 import { PUBLIC_CHAT_BUBBLE_ID } from "../libs/chat-bubble-color";
 import type { TranslateToggle } from "../components/ui/TranslateButton";
@@ -1250,6 +1254,75 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
     );
   }, [forwardLine, t]);
 
+  // Select, as in private chats: pick several lines, then copy, forward or
+  // delete them together from the bar in the composer's place.
+  const [picked, setPicked] = useState<Set<string> | null>(null);
+  const [forwardPicked, setForwardPicked] = useState(false);
+  const picking = picked !== null;
+  /** Oldest first; the list is newest first. */
+  const pickedLines = useMemo(
+    () => (picked ? messages.filter((m) => picked.has(m._id) && canPickLine(m) && !hiddenLines.has(m._id))
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt)) : []),
+    [picked, messages, hiddenLines],
+  );
+  const startPick = useCallback((msg: LiveChatMessageData) => {
+    Keyboard.dismiss();
+    setPicked(new Set([msg._id]));
+  }, []);
+  const togglePick = useCallback((id: string) => {
+    setPicked((prev) => {
+      const next = new Set(prev ?? []);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }, []);
+  const stopPicking = useCallback(() => setPicked(null), []);
+  useEffect(() => { setPicked(null); }, [roomId, whalesOn, searchOpen]);
+  useEffect(() => {
+    if (!picking) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => { setPicked(null); return true; });
+    return () => sub.remove();
+  }, [picking]);
+  const copyPicked = useCallback(() => {
+    const text = pickedLines.map((m) => (m.content || "").trim()).filter(Boolean).join("\n");
+    if (!text) {
+      toastError(t("msgSelect.nothingToCopy", { defaultValue: "Nothing to copy in the picked messages" }));
+      return;
+    }
+    copyToClipboard(text);
+    toastSuccess(t("msgSelect.copied", { defaultValue: "Copied {{count}} messages", count: pickedLines.length }));
+    setPicked(null);
+  }, [pickedLines, t]);
+  const forwardPickedTo = useCallback(async (conversationId: string) => {
+    setForwardPicked(false);
+    const lines = pickedLines;
+    let ok = 0;
+    // One after another, so they arrive in the order they were said.
+    for (const line of lines) {
+      try { await forwardPublicChatLine({ conversationId, liveMessageId: String(line._id) }); ok += 1; } catch { /* counted below */ }
+    }
+    if (ok === lines.length) {
+      toastSuccess(t("msgSelect.forwarded", { defaultValue: "{{count}} messages forwarded", count: ok }));
+      setPicked(null);
+    } else if (ok) toastError(t("msgSelect.partForwarded", { defaultValue: "Forwarded {{ok}} of {{total}}", ok, total: lines.length }));
+    else toastError(t("publicQuote.failed", { defaultValue: "Could not forward that message" }));
+  }, [pickedLines, t]);
+  const deletePicked = useCallback(() => {
+    const lines = pickedLines;
+    const forEveryone = isModerator || lines.every((m) => !!myAddress && (m.senderAddress || m.sender?.address || "").toLowerCase() === myAddress);
+    setDeleteRequest(resolveDelete({
+      count: lines.length,
+      canDeleteForEveryone: forEveryone,
+      onDelete: (scope) => {
+        for (const line of lines) {
+          if (scope === "everyone" && forEveryone) deleteMessage(line._id);
+          else hideLineForMe(myAddress, line._id);
+        }
+        setPicked(null);
+      },
+    }));
+  }, [pickedLines, isModerator, myAddress, deleteMessage]);
+
   const openOlderHit = useCallback(async () => {
     const next = activeHit + 1;
     if (next < search.results.length) return openHit(next);
@@ -1295,8 +1368,8 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
       }
 
       const msg = item.data;
-      const row = (
-        <SwipeToReply onReply={handleReply} payload={msg} enabled={!msg.isDeleted} onRowTouchEnd={cancelTabSwipe}>
+      const line = (
+        <SwipeToReply onReply={handleReply} payload={msg} enabled={!msg.isDeleted && !picked} onRowTouchEnd={cancelTabSwipe}>
         <LiveChatMessage
           message={msg}
           myAddress={myAddress}
@@ -1311,6 +1384,25 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
         />
         </SwipeToReply>
       );
+      // Picking: the whole line is one tap target with a tick on the left; its
+      // own taps and holds wait until picking ends.
+      const pickable = !!picked && canPickLine(msg);
+      const checked = !!picked?.has(msg._id);
+      const row = picked ? (
+        <Pressable
+          testID="public-pick-row"
+          disabled={!pickable}
+          onPress={() => togglePick(msg._id)}
+          accessibilityRole="checkbox"
+          accessibilityLabel={`${senderName(msg)}: ${msg.content || ""}`}
+          accessibilityState={{ checked, disabled: !pickable }}
+          style={{ flexDirection: "row", alignItems: "center", paddingLeft: 10 }}
+        >
+          {checked && <View pointerEvents="none" style={CHECKED_FILL} />}
+          <View style={{ opacity: pickable ? 1 : 0 }}><BulkTick checked={checked} /></View>
+          <View style={{ flex: 1 }} pointerEvents="none">{line}</View>
+        </Pressable>
+      ) : line;
       if (unreadAnchor?.id !== msg._id) return row;
       return (
         <View>
@@ -1331,6 +1423,8 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
       highlightedId,
       downvoteFor,
       cancelTabSwipe,
+      picked,
+      togglePick,
     ]
   );
 
@@ -1637,7 +1731,16 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
             </View>
           )}
 
-          {communityMuted && communityMute ? (
+          {picking ? (
+            <MessageSelectBar
+              count={pickedLines.length}
+              ownCount={pickedLines.length}
+              onCopy={copyPicked}
+              onForward={() => setForwardPicked(true)}
+              onDelete={deletePicked}
+              onCancel={stopPicking}
+            />
+          ) : communityMuted && communityMute ? (
             <CommunityMuteNotice until={communityMute.until} />
           ) : (
           <LiveChatInput
@@ -1709,6 +1812,18 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
           />
         )}
       </WhenOpened>
+      <WhenOpened open={forwardPicked}>
+        {() => (
+          <ForwardPickerModal
+            visible={forwardPicked}
+            onClose={() => setForwardPicked(false)}
+            onSelect={(id) => { void forwardPickedTo(String(id)); }}
+            conversations={dmContacts}
+            myUserId={((user as any)?._id || (user as any)?.id) as string | undefined}
+            myAddress={myAddress}
+          />
+        )}
+      </WhenOpened>
       <WhenOpened open={!!reactorsFor}>
         {() => {
           const CommentLikersSheet = require("../components/Comments/CommentLikersSheet").default as typeof import("../components/Comments/CommentLikersSheet").default;
@@ -1740,6 +1855,7 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
               onSeeMessages={handleContextSeeMessages}
               onCopyLink={handleContextCopyLink}
               onForward={myAddress ? setForwardLine : undefined}
+              onSelect={myAddress ? startPick : undefined}
               isSenderBanned={!!held?.message.senderAddress && (room?.bannedUsers || []).some(
                 (a) => a?.toLowerCase() === held.message.senderAddress.toLowerCase()
               )}
