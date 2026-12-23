@@ -115,6 +115,7 @@ import { ChatReactorsSheet } from "./ChatReactorsSheet";
 import TranslateButton from "../ui/TranslateButton";
 import { canTranslateDm, getDmTranslation, shouldAutoTranslateDm, toggleDmTranslation, translateDmAndAbove, useDmTranslation } from "../../libs/dm-translation-store";
 import { getUserLanguage } from "../../services/translation.service";
+import { pastedGif } from "../../libs/pasted-gif";
 import GifPicker from "../DM/GifPicker";
 import VoiceNotePlayer from "../Comments/VoiceNotePlayer";
 import ImageViewerModal from "../common/ImageViewerModal";
@@ -1638,6 +1639,8 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
               ref={inputRef}
               value={text}
               onChangeText={(v) => {
+                const gif = canSendMedia && !editing && !sending && cooldown <= 0 ? pastedGif(text, v) : null;
+                if (gif) { setPendingMedia({ scope: mediaScope, type: "gif", url: gif }); return; }
                 if (v.length <= MAX_LEN) mentions.handleChangeText(v);
               }}
               onSelectionChange={mentions.handleSelectionChange}

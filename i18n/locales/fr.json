@@ -1,4 +1,7 @@
 {
+  "chatHold": {
+    "gifCopied": "GIF copié"
+  },
   "callList": {
     "chosen": "Seulement les personnes que je choisis",
     "chosenHelp": "Seules les personnes de ta liste peuvent t'appeler",

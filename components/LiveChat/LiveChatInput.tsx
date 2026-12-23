@@ -13,6 +13,7 @@ import {
   AppState,
 } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
+import { pastedGif } from "../../libs/pasted-gif";
 import SmartImage from "../common/SmartImage";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
@@ -74,6 +75,8 @@ interface LiveChatInputProps {
   slowMode?: boolean;
   slowModeSeconds?: number;
   onGifPress?: () => void;
+  /** Sends a GIF pasted into the box. Resolves false when it did not go out. */
+  onSendGif?: (url: string) => Promise<boolean>;
   /** Opens the photo library. The screen owns the pick, upload and send. */
   onPickFile?: () => void;
   attachmentName?: string;
@@ -105,6 +108,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
   slowMode,
   slowModeSeconds = 5,
   onGifPress,
+  onSendGif,
   onPickFile,
   attachmentName,
   onPickImage,
@@ -223,7 +227,9 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
   const showCounter = remaining <= WARN_THRESHOLD;
   const isOverLimit = remaining < 0;
 
-  const canSubmit = (!!text.trim() || !!attachmentUri) && !attachmentBusy;
+  // A pasted GIF, shown above the box until it is sent.
+  const [gifUrl, setGifUrl] = useState<string | null>(null);
+  const canSubmit = (!!text.trim() || !!attachmentUri || !!gifUrl) && !attachmentBusy;
   const sendDisabled = isBanned || !canSend || !connected || !canSubmit || cooldown || isOverLimit || enhancing;
   const sendInFlight = useRef(false);
   const handleSend = useCallback(async () => {
@@ -233,6 +239,11 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
     // Reserve the send before consent can yield. A keyboard submit and a tap
     // on Send may arrive while that prompt is still open.
     sendInFlight.current = true;
+    if (gifUrl && onSendGif && !editingMessage) {
+      // A GIF has no caption: whatever is typed stays in the box.
+      try { if (await onSendGif(gifUrl)) setGifUrl(null); } finally { sendInFlight.current = false; }
+      return;
+    }
     // Tagging @assistant sends the chat to an AI provider.
     if (mentionsAssistant(trimmed) && !hasAiConsent()) {
       if (!(await ensureAiConsent().catch(() => false))) {
@@ -270,7 +281,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
         setCooldown(false);
       }, (slowModeSeconds || 5) * 1000);
     }
-  }, [text, sendDisabled, onSend, replyingTo, onCancelReply, slowMode, slowModeSeconds, editingMessage, onCancelEdit, setText]);
+  }, [text, gifUrl, onSendGif, sendDisabled, onSend, replyingTo, onCancelReply, slowMode, slowModeSeconds, editingMessage, onCancelEdit, setText]);
 
   /**
    * Appended rather than inserted at the caret: the field is multiline with a
@@ -314,10 +325,12 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
 
   const handleChangeText = useCallback(
     (val: string) => {
+      const gif = onSendGif && !editingMessage ? pastedGif(text, val) : null;
+      if (gif) { setGifUrl(gif); return; }
       mentions.handleChangeText(val);
       if (val.length > 0) onTyping(true);
     },
-    [mentions, onTyping],
+    [mentions, onTyping, onSendGif, editingMessage, text],
   );
 
   const disabled = isBanned || !canSend || !connected;
@@ -407,6 +420,18 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
               {ASSISTANT_USERNAME}{_copy("copy.77af58cd3096", { defaultValue: " will reply in chat" })}</Text>
           </View>
         )}
+
+      {gifUrl && !editingMessage && !recorder.isRecording && !uploadingVoice && (
+        <View className="px-4 pt-2">
+          <View style={styles.photoThumb} className="bg-theme-neutrals-800">
+            <SmartImage source={{ uri: gifUrl }} recyclingKey={gifUrl} style={styles.photoFill} contentFit="cover" />
+            <TouchableOpacity className="dark-surface" style={styles.photoRemove} hitSlop={8} onPress={() => setGifUrl(null)}
+              accessibilityRole="button" accessibilityLabel={t('liveChat.removeAttachment', 'Remove attachment')}>
+              <View style={styles.photoChip}><Icon name="X" size={13} color="#FFFFFF" strokeWidth={2.4} /></View>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
 
       {attachmentUri && !recorder.isRecording && !uploadingVoice && (
         <View className="px-4 pt-2">

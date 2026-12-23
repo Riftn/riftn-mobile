@@ -55,6 +55,8 @@ import { LIVE_REACTION_OPTIONS } from "../../libs/live-reaction-picker";
 import type { ReactionType } from "../LiveProducer/ReactionOverlay";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import { useComposerKeyboard } from "../../hooks/useComposerKeyboard";
+import SmartImage from "../common/SmartImage";
+import { pastedGif } from "../../libs/pasted-gif";
 import GifPicker from "../DM/GifPicker";
 import LiveChatEmojiButton from "../LiveChat/LiveChatEmojiButton";
 import {
@@ -173,6 +175,8 @@ const LiveViewerActionBar: React.FC<Props> = ({
   const restore = useRef(createChatRestorer()).current;
   const [reactionsOpen, setReactionsOpen] = useState(false);
   const [gifPickerVisible, setGifPickerVisible] = useState(false);
+  // A pasted GIF, shown inside the box until it is sent.
+  const [gifUrl, setGifUrl] = useState<string | null>(null);
   // While the box is focused the row stays in its typing layout, so the
   // first letter (and deleting the last one) no longer swaps the buttons in
   // and out and makes the box jump under your thumb.
@@ -222,6 +226,13 @@ const LiveViewerActionBar: React.FC<Props> = ({
                 : t("liveViewer.saySomething", { defaultValue: "Say something…" });
 
   const handleSend = useCallback(async () => {
+    if (gifUrl && !editing) {
+      if (inputDisabled) return;
+      // A GIF has no caption: whatever is typed stays in the box.
+      setGifUrl(null);
+      onSendGif(gifUrl);
+      return;
+    }
     const content = message.trim();
     if (!content || inputDisabled) return;
     if (editing) {
@@ -250,7 +261,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
     mentions.reset();
     const delivered = await onSendMessage(content).catch(() => false);
     if (!delivered) setMessage((current) => restore(current, sent));
-  }, [message, inputDisabled, onSendMessage, setMessage, mentions, editing, onSaveEdit, onCancelEdit, setEditText, reduceMotion, restore]);
+  }, [message, gifUrl, onSendGif, inputDisabled, onSendMessage, setMessage, mentions, editing, onSaveEdit, onCancelEdit, setEditText, reduceMotion, restore]);
 
   const handleReact = useCallback(
     (type: ReactionType) => {
@@ -268,7 +279,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
   const openReactions = useCallback(() => setReactionsOpen(true), []);
   const closeReactions = useCallback(() => setReactionsOpen(false), []);
 
-  const canSubmit = !!message.trim() && !inputDisabled;
+  const canSubmit = (!!message.trim() || (!!gifUrl && !editing)) && !inputDisabled;
   // Only focus counts: a saved draft used to keep the buttons folded away
   // after the keyboard went, with no way to get them back.
   const typing = focused && !inputDisabled;
@@ -438,11 +449,23 @@ const LiveViewerActionBar: React.FC<Props> = ({
                 </Pressable>
               </Animated.View>
             ) : null}
+            {gifUrl && !editing ? (
+              <View style={styles.gifPreview}>
+                <SmartImage source={{ uri: gifUrl }} recyclingKey={gifUrl} style={styles.gifPreviewImage} contentFit="cover" />
+                <Pressable onPress={() => setGifUrl(null)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("liveChat.removeAttachment")}>
+                  <Icon name="X" size={15} color="rgba(255,255,255,0.75)" />
+                </Pressable>
+              </View>
+            ) : null}
             <View style={styles.inputLine}>
               <TextInput
                 ref={inputRef}
                 value={message}
-                onChangeText={mentions.handleChangeText}
+                onChangeText={(next) => {
+                  const gif = editing ? null : pastedGif(message, next);
+                  if (gif) setGifUrl(gif);
+                  else mentions.handleChangeText(next);
+                }}
                 onSelectionChange={mentions.handleSelectionChange}
                 placeholder={placeholderText}
                 placeholderTextColor="rgba(255,255,255,0.45)"
@@ -650,6 +673,8 @@ const styles = StyleSheet.create({
     paddingRight: 6,
     marginBottom: 6,
   },
+  gifPreview: { flexDirection: "row", alignItems: "flex-start", gap: 8, marginBottom: 8 },
+  gifPreviewImage: { width: 96, height: 68, borderRadius: 8 },
   quoteText: { flex: 1, color: "rgba(255,255,255,0.8)", fontSize: 12, ...TEXT_SHADOW },
   input: {
     flex: 1,

@@ -50,6 +50,7 @@ import LockPriceRow from "./LockPriceRow";
 /** Per-kind caps, matching the backend's DM limits. */
 const DM_ATTACH_LIMITS = { image: 10 * 1024 * 1024, video: 50 * 1024 * 1024, audio: 20 * 1024 * 1024 } as const;
 import { fileTooBigMessage, shrinkPickedPhoto } from "../../libs/photo-upload-prep";
+import { pastedGif } from "../../libs/pasted-gif";
 import GifPicker from "./GifPicker";
 import ChatAttachSheet, { type ChatAttachOption } from "./ChatAttachSheet";
 import WhenOpened from "../ui/WhenOpened";
@@ -422,6 +423,15 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
   );
 
   const mentions = useMentions(text, handleTextChange);
+
+  const handleInputChange = (next: string) => {
+    const gif = editingMessage ? null : pastedGif(text, next);
+    if (!gif) { mentions.handleChangeText(next); return; }
+    // The words already typed stay as they are; the GIF goes above them.
+    setMedia(null);
+    setStudio([]);
+    setGifUrl(gif);
+  };
 
   const askAssistant = () => {
     const { start, end } = mentions.selectionRef.current;
@@ -1212,7 +1222,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
               key={editingMessage ? `edit:${editingMessage._id}` : "compose"}
               ref={inputRef}
               value={text}
-              onChangeText={mentions.handleChangeText}
+              onChangeText={handleInputChange}
               onSelectionChange={mentions.handleSelectionChange}
               onFocus={() => { setComposerFocused(true); setTrayOpen(false); refreshClipImage(); }}
               onBlur={() => {
