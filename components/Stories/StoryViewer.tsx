@@ -758,7 +758,7 @@ export default function StoryViewer({
           {leaving.uri ? <Image source={{ uri: leaving.uri }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
         </Animated.View>
       ) : null}
-      <Animated.View style={[StyleSheet.absoluteFill, leaving ? styles.cubeFace : null, { transform: [{ translateY: dragY }, ...(leaving ? cubeTurn(turn, width, leaving.direction, false) : [])] }]}>
+      <Animated.View testID="story-page" style={[StyleSheet.absoluteFill, styles.oneSided, leaving ? styles.cubeFace : null, { transform: [{ translateY: dragY }, ...(leaving ? cubeTurn(turn, width, leaving.direction, false) : [])] }]}>
         <View style={styles.mediaFrame} onLayout={({ nativeEvent: { layout: { width, height } } }) => {
           setViewport((previous) => previous.width === width && previous.height === height ? previous : { width, height });
         }}>
@@ -1353,6 +1353,9 @@ function cubeTurn(turn: Animated.Value, width: number, side: number, leaving: bo
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#000" },
   cubeFace: { backgroundColor: "#000", backfaceVisibility: "hidden", overflow: "hidden" },
+  // The page keeps this between turns: Android crashes when a view that has
+  // backfaceVisibility is told to drop it (its setter does not take null).
+  oneSided: { backfaceVisibility: "hidden" },
   mediaFrame: { ...StyleSheet.absoluteFillObject, overflow: "hidden" },
   center: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
   topShade: { position: "absolute", top: 0, left: 0, right: 0, height: 140 },
