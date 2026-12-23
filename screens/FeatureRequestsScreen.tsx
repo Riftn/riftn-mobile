@@ -1482,7 +1482,8 @@ function FeatureRequestsBoard() {
                     if (event?.type !== "hq:reply" || event.requestId !== requestId.current ||
                         event.desk !== recipient || typeof event.text !== "string") return;
                     requestId.current = "";
-                    if (!deskSpeechAvailable) return;
+                    // HQ already said this one in the robot's own voice.
+                    if (event.spoken === true || !deskSpeechAvailable) return;
                     const voice: typeof DeskSpeechModule = require("expo-speech");
                     const token = ++readingToken.current;
                     const finish = () => {
@@ -1523,7 +1524,7 @@ function FeatureRequestsBoard() {
                   if (reading) return;
                   requestId.current = String(Date.now());
                   officeView.current?.postMessage(JSON.stringify({
-                    type:"hq:ask", desk:recipient, requestId:requestId.current, question:officeText.slice(0,1500),
+                    type:"hq:ask", desk:recipient, requestId:requestId.current, question:officeText.slice(0,1500), live:true,
                   }));
                 }}>
                   <Text style={{color:"#aff"}}>{reading ? t("assistantCards.confirmStop") : t("notifications.catchUp.ask")}</Text>

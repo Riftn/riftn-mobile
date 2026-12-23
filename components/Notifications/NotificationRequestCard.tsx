@@ -41,11 +41,13 @@ interface Props {
   onOpen: (item: NotificationItem) => void;
   /** Marks the row read the first time the reader acts on it. */
   onEngaged?: (item: NotificationItem) => void;
+  /** Tells the row its reply box is open, so the row leaves touches to it. */
+  onReplying?: (open: boolean) => void;
   /** Show the text in the reader's language (row long press → Translate). */
   translate?: boolean;
 }
 
-function NotificationRequestCardBase({ item, onOpen, onEngaged, translate = false }: Props) {
+function NotificationRequestCardBase({ item, onOpen, onEngaged, onReplying, translate = false }: Props) {
   const { t } = useTranslation();
   const { skin, accent } = useAppTheme();
   const user = useUser() as { walletAddress?: string; address?: string } | null;
@@ -122,6 +124,11 @@ function NotificationRequestCardBase({ item, onOpen, onEngaged, translate = fals
       return () => clearTimeout(id);
     }
   }, [replyOpen]);
+  useEffect(() => {
+    if (!replyOpen) return;
+    onReplying?.(true);
+    return () => onReplying?.(false);
+  }, [replyOpen, onReplying]);
 
   const shown = useOnDemandTranslate((isNew ? request?.description : comment?.content)?.trim(), translate);
 
