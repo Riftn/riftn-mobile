@@ -668,10 +668,6 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
    */
   // A replay draws the overlay too, from the stream's own log (ReplayOverlayLayer).
   const { data: streamOverlay } = useStreamOverlay(streamId, isLiveEffective || !!extractReplayUrl(streamEntity));
-  const [showChatOverlay, setShowChatOverlay] = useState(true);
-  const canToggleChatOverlay = isLiveEffective && !!streamId && !!streamOverlay &&
-    streamOverlay.version > 0 &&
-    streamOverlay.widgets.some((widget) => widget.enabled && widget.kind === "chat_box");
   // A ref: the room handlers below are bound once per stream.
   const streamOverlayRef = useRef(streamOverlay);
   streamOverlayRef.current = streamOverlay;
@@ -3352,8 +3348,6 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             videoSize={overlayVideoSize}
             cover={coverPortrait}
             initialViewers={liveViewers ?? 0}
-            chatMessages={liveChat.messages}
-            showChatOverlay={showChatOverlay}
             creator={creator?.walletAddress || creator?.address}
           />
         ) : null}
@@ -3433,7 +3427,6 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           onFloat={canMinimise ? floatLive : undefined}
           clearScreen={{ cleared: chromeHidden, onToggle: () => setChromeHidden((hidden) => !hidden) }}
           chatPanel={availablePanelWidth ? { visible: panelOpen, onToggle: togglePanel } : undefined}
-          chatOverlay={canToggleChatOverlay ? { visible: showChatOverlay, onToggle: () => setShowChatOverlay((visible) => !visible) } : undefined}
           lighterVideo={lightUrl && isLiveEffective && !isEndedEffective
             ? { pick: lightPick, select: setLightChoice }
             : undefined}

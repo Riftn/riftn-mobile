@@ -236,7 +236,6 @@ export interface PostOptionsMenuProps {
   /** Live streams: hide everything but the picture, or bring it back. */
   clearScreen?: { cleared: boolean; onToggle: () => void };
   chatPanel?: { visible: boolean; onToggle: () => void };
-  chatOverlay?: { visible: boolean; onToggle: () => void };
   /** Live streams: switch between the light (about 480p) copy and the full stream. */
   lighterVideo?: {
     pick: "auto" | "source" | "light";
@@ -554,7 +553,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
   onFloat,
   clearScreen,
   chatPanel,
-  chatOverlay,
   lighterVideo,
   onRemix,
   onInfoPress,
@@ -1154,14 +1152,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
               onPress={chatPanel.onToggle}
             />
           )}
-          {chatOverlay ? (
-            <OptionSwitchRow
-              icon="MessageSquare"
-              label={t("liveOverlay.showCreatorChat", { defaultValue: "Show creator’s chat overlay" })}
-              checked={chatOverlay.visible}
-              onPress={chatOverlay.onToggle}
-            />
-          ) : null}
           {lighterVideo && <LiveQualityRow {...lighterVideo} />}
           {!scroller && player ? <PlayerRowsBlock player={player} onClose={onClose} /> : null}
           {quick ? <QuickBlock quick={quick} onClose={onClose} /> : null}
