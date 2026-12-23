@@ -59,6 +59,7 @@ const EVENTS = {
   MESSAGE_DELETED: "livechat:messageDeleted",
   REACTION_UPDATED: "livechat:reactionUpdated",
   DOWNVOTE_UPDATED: "livechat:downvoteUpdated",
+  TIP_UPDATED: "livechat:tipUpdated",
   COMMUNITY_MUTED: "livechat:communityMuted",
   USER_TYPING: "livechat:userTyping",
   USER_JOINED: "livechat:userJoined",
@@ -413,6 +414,14 @@ export const useLiveChat = (
         setMessages((prev) => prev.map((m) => (m._id === messageId
           ? { ...m, downvotes, ...(typeof data?.downvoted === "boolean" && { downvoted: data.downvoted }) }
           : m)));
+      });
+
+      // A line was tipped: its total moves for everyone in the room.
+      socket.on(EVENTS.TIP_UPDATED, (data: { messageId?: string; tips?: number }) => {
+        const messageId = String(data?.messageId || "");
+        const tips = Number(data?.tips);
+        if (!messageId || !(tips > 0)) return;
+        setMessages((prev) => prev.map((m) => (m._id === messageId ? { ...m, tips } : m)));
       });
 
       socket.on(EVENTS.COMMUNITY_MUTED, (data: { until?: string }) => {

@@ -18,7 +18,7 @@ import { tokensWord } from "../../libs/token-label";
 export default function RiftTipCreditSheet({ visible, onClose, target, onSent }: {
   visible: boolean;
   onClose: () => void;
-  target?: { to: string; tokenId?: number; commentId?: string; requestId?: string; name?: string };
+  target?: { to: string; tokenId?: number; commentId?: string; requestId?: string; chatMessageId?: string; name?: string };
   /** The tip went through, in Tokens. */
   onSent?: (tokens: number) => void;
 }) {
@@ -63,11 +63,11 @@ export default function RiftTipCreditSheet({ visible, onClose, target, onSent }:
   function tip() {
     if (!canTip || !target || !wallet.environment) return;
     const environment = wallet.environment;
-    const detail = JSON.stringify([environment, data?.accountToken, target.to, target.tokenId, target.commentId, target.requestId, credits]);
+    const detail = JSON.stringify([environment, data?.accountToken, target.to, target.tokenId, target.commentId, target.requestId, target.chatMessageId, credits]);
     if (attempt.current?.detail !== detail) attempt.current = { detail, key: newAppTokenKey() };
     const key = attempt.current.key;
     void perform(async () => {
-      await sendRiftCreditTip({ environment, key, credits, to: target.to, tokenId: target.tokenId, commentId: target.commentId, requestId: target.requestId });
+      await sendRiftCreditTip({ environment, key, credits, to: target.to, tokenId: target.tokenId, commentId: target.commentId, requestId: target.requestId, chatMessageId: target.chatMessageId });
       attempt.current = null;
       setAmount("");
       setMessage(t("riftTipCredits.sent", { defaultValue: "Tip sent." }));
