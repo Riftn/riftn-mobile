@@ -383,6 +383,26 @@ export async function fetchRequestNotificationPage(
   return rows.map(toNotificationItem);
 }
 
+/** Chosen rows, however old, by their `custom_` ids: the ones put aside for later. */
+export async function fetchCustomNotificationsById(
+  walletAddress: string | null | undefined,
+  ids: readonly string[],
+): Promise<CustomNotificationItem[]> {
+  if (!walletAddress || ids.length === 0) return [];
+  const { data, error } = await withWalletHeader(
+    supabase
+      .from("custom_notifications")
+      .select("*")
+      .eq("recipient_address", walletAddress.toLowerCase())
+      .in("id", ids.map(customRowId)),
+    walletAddress,
+  );
+  if (error) throw error;
+  const rows = (data as CustomNotificationRow[] | null) || [];
+  await resolveMissingActors(rows);
+  return rows.map(toNotificationItem);
+}
+
 /** Mark one Supabase-side notification read. Fire-and-forget, like the API twin. */
 export async function markCustomNotificationRead(
   notificationId: string,
