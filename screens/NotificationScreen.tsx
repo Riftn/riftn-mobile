@@ -1,5 +1,7 @@
 import ReplyThreadSettings from "../components/Notifications/ReplyThreadSettings";
 import NotificationMuteSheet, { canOpenNotificationMute } from "../components/Notifications/NotificationMuteSheet";
+import { ReminderNote } from "../components/Notifications/NotificationKeepOptions";
+import { isInForLater, useNotificationKeeps, type KeptNotification, type NotificationKeepActions } from "../hooks/useNotificationKeeps";
 import PrimaryButton from "../components/ui/PrimaryButton";
 import { createSteadyTap } from "../libs/steady-tap";
 import SwipeableRow, { type SwipeAction } from "../components/common/SwipeableRow";
@@ -33,6 +35,7 @@ import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withTiming,
+  FadeIn,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../components/ui/Icon";
@@ -666,6 +669,11 @@ interface NotificationRowProps {
   groupLabel?: string | null;
   /** The list's first row: its heading sits close under the pill. */
   groupFirst?: boolean;
+  /** This row put aside: kept for later, or with a reminder. */
+  keep?: KeptNotification;
+  keepActions?: NotificationKeepActions;
+  /** Drawn in For later, with Done and Remind me. Clearing it there is Done. */
+  inForLater?: boolean;
 }
 
 /** A row that stands for more than one person (likes, comments, follows...). */
@@ -692,6 +700,9 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
   onRejectFollowRequest,
   groupLabel,
   groupFirst,
+  keep,
+  keepActions,
+  inForLater = false,
 }) => {
   // Sliding across a row, or stopping the list with a finger, opens nothing.
   const onPress: typeof openRow = (row) => { if (rowTap.isSteady()) openRow(row); };
@@ -733,10 +744,10 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
   const threadTarget = isThreadReply && threadPostId != null && threadCommentId != null
     ? { tokenId: threadPostId, commentId: threadCommentId }
     : null;
-  const [muteSheetOpen, setMuteSheetOpen] = useState(false);
+  const [muteSheet, setMuteSheet] = useState<'options' | 'times' | null>(null);
   const currentUser = useUser();
   const viewer = (currentUser?.walletAddress || currentUser?.address || '').toLowerCase();
-  const showMuteMenu = !!threadTarget ||
+  const showMuteMenu = !!keepActions || !!threadTarget ||
     canOpenNotificationMute(item.type, item.actorAddress, viewer);
   const [translateOffer, setTranslateOffer] = useState(false);
   const [translateOn, setTranslateOn] = useState(false);
@@ -808,7 +819,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
   useLayoutEffect(() => {
     boundRow.current = item._id;
     setFollowState('idle');
-    setMuteSheetOpen(false);
+    setMuteSheet(null);
     setThreadSettingsId(undefined);
   }, [item._id]);
   const handleFollowBack = useCallback(async () => {
@@ -1053,7 +1064,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
           </Text>
           {!selecting && showMuteMenu && (
             <TouchableOpacity
-              onPress={() => setMuteSheetOpen(true)}
+              onPress={() => setMuteSheet('options')}
               accessibilityRole="button"
               accessibilityLabel={t("notifications.moreOptions", "Notification options")}
               testID="notification-mute-menu"
@@ -1065,6 +1076,8 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
             </TouchableOpacity>
           )}
           </View>
+
+          <ReminderNote keep={keep} />
 
           {(translateOffer || translateOn) && (
             <TouchableOpacity
@@ -1314,6 +1327,37 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
               </TouchableOpacity>
             </View>
           )}
+
+          {inForLater && (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', marginTop: 10, gap: 8 }}>
+              <TouchableOpacity accessibilityRole="button"
+                onPress={handleClear}
+                activeOpacity={0.85}
+                hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+                testID="notification-keep-done"
+                className={accentFill ? undefined : 'bg-theme-accent'}
+                style={[{ height: 30, flexDirection: 'row', alignItems: 'center', gap: 4, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 10 }, accentFill ? { backgroundColor: accentFill } : null]}
+              >
+                <Icon name="Check" size={13} color={accentInk} />
+                <Text style={{ fontSize: 13, fontWeight: '600', color: accentInk }}>
+                  {t('notifications.keepDone', 'Done')}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button"
+                onPress={() => setMuteSheet('times')}
+                activeOpacity={0.85}
+                hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+                testID="notification-keep-remind"
+                className="border-theme-neutrals-600"
+                style={{ height: 30, flexDirection: 'row', alignItems: 'center', gap: 4, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 10, borderWidth: 1 }}
+              >
+                <Icon name="Clock" size={13} color="#F4F4F5" />
+                <Text className="text-theme-neutrals-100" style={{ fontSize: 13, fontWeight: '600' }}>
+                  {keep?.remindAt ? t('notifications.changeReminder', 'Change reminder') : t('notifications.remindMe', 'Remind me')}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
 
         {/* Thumbnail for content notifications. A source that 404s hides the
@@ -1355,7 +1399,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
           </TouchableOpacity>
         )}
         {/* Clear this one away. Mark-as-read is the unread dot on the left. */}
-        {!selecting && <TouchableOpacity
+        {!selecting && !inForLater && <TouchableOpacity
           onPress={handleClear}
           activeOpacity={0.7}
           hitSlop={{ ...CLEAR_HIT_SLOP, top: 10 }}
@@ -1379,14 +1423,17 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
       </TouchableOpacity>
       </SwipeableRow>
 
-      {muteSheetOpen && (
+      {muteSheet && (
         <NotificationMuteSheet
           visible
+          initialView={muteSheet}
+          keepTarget={{ row: item, keep, label: sentence }}
+          keepActions={keepActions}
           type={item.type}
           actorAddress={(item.aggregatedCount ?? 1) <= 1 ? item.actorAddress : null}
           actorName={item.actorUsername}
           onThread={threadTarget ? () => setThreadSettingsId(item._id) : undefined}
-          onClose={() => setMuteSheetOpen(false)}
+          onClose={() => setMuteSheet(null)}
         />
       )}
       {threadSettingsId === item._id && threadTarget && (
@@ -1464,6 +1511,7 @@ const NotificationScreen = () => {
   const walletAddress = user?.walletAddress || user?.address || null;
   // Read from the fire-and-forget callbacks below, which are deliberately
   // dependency-free so they stay stable across every render of the list.
+  const refreshKeepsRef = useRef<() => void>(() => {});
   const walletAddressRef = useRef<string | null>(walletAddress);
   walletAddressRef.current = walletAddress;
 
@@ -2092,9 +2140,26 @@ const NotificationScreen = () => {
   }, []);
 
   const accepted = useAcceptedFollows(walletAddress);
+  const {
+    keeps, ready: keepsReady, settled: keepsSettled, save: saveKeep, finish: finishKeep,
+    seen: seeReminder, seenAll: seeAllReminders, refresh: refreshKeeps,
+  } = useNotificationKeeps(walletAddress);
+  refreshKeepsRef.current = refreshKeeps;
+  // What was put aside sits above the All list and is left out of it below. On
+  // a type's own tab and in a search it stays where it was, so it can be found.
+  const forLater = useMemo(
+    () => (selectedFilter === 'all' && search === null ? (keeps ?? []).filter(isInForLater) : []),
+    [selectedFilter, search, keeps],
+  );
+  const keepByRow = useMemo(
+    () => new Map((keeps ?? []).flatMap((keep) => keep.ids.map((id) => [id, keep] as const))),
+    [keeps],
+  );
+  const reminderAlerts = (keeps ?? []).filter((keep) => keep.alert).length;
   const filteredNotifications = useMemo(() => {
-    const visible = dismissedIds.size
-      ? notifications.filter((n) => !dismissedIds.has(n._id))
+    const above = new Set(forLater.flatMap((keep) => keep.ids));
+    const visible = dismissedIds.size || above.size
+      ? notifications.filter((n) => !dismissedIds.has(n._id) && !above.has(n._id))
       : notifications;
     const deduped = hideDuplicateReplyMentions(acceptedFollowRows(visible, accepted));
     const unique = searchQuery
@@ -2103,7 +2168,7 @@ const NotificationScreen = () => {
     if (selectedFilter === 'all') return byFeedGroup(unique);
     const allowedTypes = FILTER_TYPE_MAP[selectedFilter];
     return byFeedGroup(unique.filter((n) => allowedTypes.includes(n.type as NotificationType)));
-  }, [notifications, selectedFilter, dismissedIds, accepted, searchQuery, t, i18n.language]);
+  }, [notifications, forLater, selectedFilter, dismissedIds, accepted, searchQuery, t, i18n.language]);
 
   // Both badge sources — the tabs and the app icon — count what is still on
   // screen, so a cleared row stops being counted the moment it goes.
@@ -2118,7 +2183,7 @@ const NotificationScreen = () => {
       reposts: 0, subscriptions: 0, tips: 0, payments: 0, livestreams: 0,
     };
     const unread = visibleCountsSource.filter((n) => !n.read);
-    counts.all = unread.length;
+    counts.all = unread.length + reminderAlerts;
     for (const n of unread) {
       for (const [key, types] of Object.entries(FILTER_TYPE_MAP)) {
         if (key !== 'all' && types.includes(n.type as NotificationType)) {
@@ -2127,7 +2192,7 @@ const NotificationScreen = () => {
       }
     }
     return counts;
-  }, [visibleCountsSource]);
+  }, [visibleCountsSource, reminderAlerts]);
 
   // Rank categories by the unread counts printed on the tabs. Historical read
   // rows must not outrank a category whose visible badge is larger.
@@ -2149,14 +2214,16 @@ const NotificationScreen = () => {
   }, [visibleCountsSource, tabCounts.all]);
 
   // App badge follows the unfiltered snapshot, so selecting a tab no longer
-  // rewrites it with just that tab's unread count.
+  // rewrites it with just that tab's unread count. Reminders that went off
+  // count too, so it waits for them instead of dipping and coming back.
   useEffect(() => {
-    patchUser?.({ notificationCount: visibleCountsSource.filter((n) => !n.read).length });
+    if (!keepsSettled) return;
+    patchUser?.({ notificationCount: visibleCountsSource.filter((n) => !n.read).length + reminderAlerts });
     // patchUser is intentionally not a dependency: it is recreated on every
     // user patch, and depending on it would make this effect re-run its own
     // update forever.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [countsSource]);
+  }, [countsSource, reminderAlerts, keepsSettled]);
 
   // Each fetch takes a generation number; a response only paints if its
   // generation is still the newest. Flicking through tabs fires overlapping
@@ -2177,6 +2244,7 @@ const NotificationScreen = () => {
       if (isRefresh) {
         pendingLiveRefresh.current = false;
         lastRefreshAtRef.current = Date.now();
+        if (!opts?.skipCounts) refreshKeepsRef.current();
       }
       try {
         // A "mark all as read" still being written: asking now would hand
@@ -2382,6 +2450,7 @@ const NotificationScreen = () => {
         tabFetchedAtRef.current.clear();
         if (awayFromTop.current) {
           pendingLiveRefresh.current = true;
+          refreshKeepsRef.current();
           return;
         }
         fetchNotificationsRef.current(true, { live: true });
@@ -2552,6 +2621,7 @@ const NotificationScreen = () => {
   const handleMarkAllRead = useCallback(async () => {
     const wallet = walletAddressRef.current;
     if (!wallet || markAllReadSettled(wallet)) return;
+    seeAllReminders();
     const tabs = tabCacheRef.current;
     const rows = [
       ...countsSourceRef.current, ...notificationsRef.current, ...customRowsRef.current,
@@ -2575,7 +2645,7 @@ const NotificationScreen = () => {
     if (results.some(result => result.status === "rejected")) {
       toastError(t('common.somethingWentWrong', { defaultValue: 'Something went wrong' }));
     }
-  }, [t]);
+  }, [t, seeAllReminders]);
 
   /** Per-row mark as read — the row's own button, not the header's mark-all. */
   const handleMarkRead = useCallback((notification: NotificationItem) => {
@@ -2589,6 +2659,15 @@ const NotificationScreen = () => {
     markCachedRead([notification._id]);
     markAsReadAsync(notification._id);
   }, [markAsReadAsync, markCachedRead]);
+
+  // Put aside means dealt with for now, so its unread dot goes too.
+  const keepActions = useMemo<NotificationKeepActions | undefined>(() => (keepsReady ? {
+    save: (target, set) => {
+      if (!target.keep) handleMarkRead(target.row);
+      return saveKeep(target, set);
+    },
+    finish: finishKeep,
+  } : undefined), [keepsReady, saveKeep, finishKeep, handleMarkRead]);
 
   const accepting = useRef(new Set<string>());
   const handleAcceptFollowRequest = useCallback(async (notification: NotificationItem) => {
@@ -2760,7 +2839,9 @@ const NotificationScreen = () => {
     ({ item, index }: { item: NotificationItem; index: number }) => (
       <NotificationRow
         groupLabel={headingAt(index)}
-        groupFirst={index === 0}
+        groupFirst={index === 0 && !forLater.length}
+        keep={keepByRow.get(item._id)}
+        keepActions={index >= 0 ? keepActions : undefined}
         item={item}
         onPress={handleNotificationPress}
         onMarkRead={handleMarkRead}
@@ -2785,8 +2866,48 @@ const NotificationScreen = () => {
       toggleSelection,
       selection,
       isDeleting,
+      keepByRow,
+      keepActions,
+      forLater.length,
     ]
   );
+
+  // Rows put aside, above the list. A reminder that went off is new again
+  // until it is looked at.
+  const selecting = selection !== null;
+  const ForLater = useMemo(() => forLater.length ? (
+    <View testID="notifications-for-later" pointerEvents={selecting ? 'none' : 'auto'} style={{ opacity: selecting ? 0.45 : 1 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 18, paddingTop: 6, paddingBottom: 4 }}>
+        <Text accessibilityRole="header" className="text-theme-neutrals-100" style={{ fontSize: 13, fontWeight: '600' }}>
+          {t('notifications.forLater', 'For later')}
+        </Text>
+        <Text className="text-theme-neutrals-400" style={{ fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
+          {formatCount(forLater.length)}
+        </Text>
+      </View>
+      {forLater.map((keep) => {
+        const item = { ...keep.rows[0], read: !keep.alert };
+        return (
+          <Animated.View key={keep.id} entering={FadeIn.duration(MOTION.open)}>
+            <NotificationRow
+              item={item}
+              keep={keep}
+              keepActions={keepActions}
+              inForLater
+              // Its own row is read already; only the reminder is looked at.
+              onPress={(row) => { seeReminder(keep.id); handleNotificationPress({ ...row, read: true }); }}
+              onMarkRead={() => seeReminder(keep.id)}
+              onClear={() => void finishKeep(keep.id)}
+              onOpenProfile={openUserProfile}
+              onAcceptFollowRequest={handleAcceptFollowRequest}
+              onRejectFollowRequest={handleRejectFollowRequest}
+            />
+          </Animated.View>
+        );
+      })}
+      <View className="border-theme-neutrals-800" style={{ borderBottomWidth: 1, marginTop: 6, marginHorizontal: 18 }} />
+    </View>
+  ) : null, [forLater, selecting, keepActions, seeReminder, finishKeep, handleNotificationPress, openUserProfile, handleAcceptFollowRequest, handleRejectFollowRequest, t]);
 
   const keyExtractor = useCallback((item: NotificationItem) => item._id, []);
 
@@ -2892,7 +3013,7 @@ const NotificationScreen = () => {
   }, [navigation]);
 
   // Header with mark all read button
-  const hasUnread = filteredNotifications.some((n) => !n.read);
+  const hasUnread = filteredNotifications.some((n) => !n.read) || reminderAlerts > 0;
   const showLoading = loading;
 
   // A drawer over the screen it was opened from, as phone web's bell drawer:
@@ -3049,8 +3170,10 @@ const NotificationScreen = () => {
           // A FlatList here mounted a fresh batch of rows on most frames of a
           // fling and kept nine screens of them alive, so about 1 in 3 frames
           // missed on a Galaxy S24+. FlashList reuses the rows it already has.
+          ListHeaderComponent={ForLater}
           ListFooterComponent={ListFooter}
-          ListEmptyComponent={ListEmpty}
+          // Everything is in For later: no "nothing yet" under it.
+          ListEmptyComponent={forLater.length && !loadError ? null : ListEmpty}
           showsVerticalScrollIndicator={false}
         />
       )}
