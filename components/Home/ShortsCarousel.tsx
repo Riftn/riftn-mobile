@@ -19,7 +19,7 @@ import { useShortsRotation, type ShortsHistoryStore } from '../../hooks/useShort
 import { shortsBatchCount } from '../../libs/shortsRotation';
 import { useHorizontalScrollGuard } from "../../context/PagerGestureContext";
 import { getUnifiedFeed, type UnifiedFeedItem } from "../../services/feed.unified.service";
-import { getPlaybackUrl } from "../../libs/misc";
+import { steadyPlaybackUrl } from "../../hooks/usePlaybackUrl";
 import { preparePostMediaNavigation } from "../../libs/post-media-session";
 import { isShortsPhoto } from "../../libs/shortsPhotos";
 import { runWhenSettled } from "../../libs/run-when-settled";
@@ -176,7 +176,7 @@ const ShortsCarousel: React.FC<{
     if (Platform.OS === "android" && item.postType !== "feed-images") {
       // The viewer can inherit an inline feed player already at the end.
       // Prepare that handoff before the viewer starts listening for completion.
-      const url = getPlaybackUrl({ tokenId: item.tokenId ?? item.id, hlsUrl: item.hlsUrl });
+      const url = steadyPlaybackUrl({ tokenId: item.tokenId ?? item.id, hlsUrl: item.hlsUrl });
       preparePostMediaNavigation(url, { replayEndingVideo: true });
     }
     onViewerOpen();

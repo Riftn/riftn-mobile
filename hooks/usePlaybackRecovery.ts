@@ -165,9 +165,10 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
           keepLiveOffsetAfterReload(player, liveOffset);
         }
         else if (position > 0 && (position < player.duration ||
-          (Platform.OS === 'ios' && latest.current.lateStallHandover && !(player.duration > 0)))) {
-          // An immediately replaced iOS item may still be loading. Expo queues
-          // the seek until the duration and tracks are available.
+          ((Platform.OS === 'android' || latest.current.lateStallHandover) && !(player.duration > 0)))) {
+          // The new item may still be loading, with no length to check against:
+          // always so on Android, where the reload then began the clip again.
+          // Both players hold the seek until the item is ready.
           player.currentTime = position;
         }
       }
