@@ -19,7 +19,7 @@ export default function AssemblyMediaPreview({ clip, project, name, onClose }: {
   const pageHeight = Math.min(height * 0.55, (width - 48) * project.settings.height / project.settings.width);
   return <Modal visible transparent animationType="fade" onRequestClose={onClose}>
     <View className="flex-1 items-center justify-center bg-black/80 p-6">
-      <View className="w-full rounded-xl border border-white/15 bg-black p-3" style={{ gap: 12 }}>
+      <View className="w-full rounded-xl border border-white/15 bg-theme-background p-3" style={{ gap: 12 }}>
         <Text className="text-white text-sm" numberOfLines={2}>{t("editor.shots.preview")} · {name}</Text>
         <View pointerEvents="none" style={{ height: pageHeight }}>
           <EditorCanvas project={preview} time={time} playing={playing} fontCss={NO_FONTS} selectedId={null}

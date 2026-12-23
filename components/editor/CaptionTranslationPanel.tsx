@@ -76,10 +76,10 @@ export default function CaptionTranslationPanel({ project, disabled, onBusyChang
   };
   return <View className="border-t border-white/10 pt-3" style={{ gap: 8 }}>
     <Text className="text-white">{t("editor.captions.targetLanguage", { defaultValue: "Caption language" })}</Text>
-    <Pressable accessibilityRole="button" accessibilityLabel={t("editor.captions.targetLanguage", { defaultValue: "Caption language" })} accessibilityState={{ expanded: languageOpen }} disabled={disabled || !!progress} onPress={() => setLanguageOpen(open => !open)} className="rounded-xl border border-white/10 bg-black px-4 py-3">
+    <Pressable accessibilityRole="button" accessibilityLabel={t("editor.captions.targetLanguage", { defaultValue: "Caption language" })} accessibilityState={{ expanded: languageOpen }} disabled={disabled || !!progress} onPress={() => setLanguageOpen(open => !open)} className="rounded-xl border border-white/10 bg-theme-background px-4 py-3">
       <Text className="text-white">{SUPPORTED_LANGUAGES.find(item => item.code === language)?.nativeName}</Text>
     </Pressable>
-    {languageOpen && <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={{ maxHeight: 220 }} className="rounded-xl border border-white/10 bg-black">
+    {languageOpen && <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={{ maxHeight: 220 }} className="rounded-xl border border-white/10 bg-theme-background">
       {SUPPORTED_LANGUAGES.map(item => <Pressable key={item.code} accessibilityRole="button" accessibilityState={{ selected: item.code === language }} disabled={disabled || !!progress} onPress={() => { setLanguage(item.code); setLanguageOpen(false); }} className="border-b border-white/10 px-4 py-3">
         <Text className="text-white">{item.nativeName} · {item.name}</Text>
       </Pressable>)}

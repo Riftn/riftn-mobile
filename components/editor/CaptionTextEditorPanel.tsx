@@ -17,8 +17,8 @@ export default function CaptionTextEditorPanel({ project, disabled, onApply, onS
       <Text className="text-white">{t("editor.captions.textPanel", { defaultValue: "Edit captions" })} · {editor.captions.length}</Text>
     </Pressable>
     {open && <View style={{ gap: 8 }}>
-      <TextInput accessibilityLabel={t("editor.captions.findText", { defaultValue: "Find in captions" })} placeholder={t("editor.captions.findText", { defaultValue: "Find in captions" })} placeholderTextColor="#777" value={editor.query} maxLength={20000} editable={!editor.blocked} onChangeText={editor.setQuery} className="rounded-xl border border-white/10 bg-black p-3 text-white" />
-      <TextInput accessibilityLabel={t("editor.captions.replaceText", { defaultValue: "Replace with" })} placeholder={t("editor.captions.replaceText", { defaultValue: "Replace with" })} placeholderTextColor="#777" value={editor.replacement} maxLength={20000} editable={!editor.blocked} onChangeText={editor.setReplacement} className="rounded-xl border border-white/10 bg-black p-3 text-white" />
+      <TextInput accessibilityLabel={t("editor.captions.findText", { defaultValue: "Find in captions" })} placeholder={t("editor.captions.findText", { defaultValue: "Find in captions" })} placeholderTextColor="#777" value={editor.query} maxLength={20000} editable={!editor.blocked} onChangeText={editor.setQuery} className="rounded-xl border border-white/10 bg-theme-background p-3 text-white" />
+      <TextInput accessibilityLabel={t("editor.captions.replaceText", { defaultValue: "Replace with" })} placeholder={t("editor.captions.replaceText", { defaultValue: "Replace with" })} placeholderTextColor="#777" value={editor.replacement} maxLength={20000} editable={!editor.blocked} onChangeText={editor.setReplacement} className="rounded-xl border border-white/10 bg-theme-background p-3 text-white" />
       <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: editor.matchCase }} disabled={editor.blocked} onPress={() => editor.setMatchCase(value => !value)} className={button}>
         <Text className="text-white">{editor.matchCase ? "✓ " : "○ "}{t("editor.captions.matchCase", { defaultValue: "Match case" })}</Text>
       </Pressable>
@@ -36,7 +36,7 @@ export default function CaptionTextEditorPanel({ project, disabled, onApply, onS
         <Pressable accessibilityRole="button" disabled={editor.blocked || editor.page + 1 >= editor.pages} onPress={() => editor.setPage(editor.page + 1)} className="px-3 py-3"><Text className="text-white">{t("editor.captions.nextText", { defaultValue: "Next" })}</Text></Pressable>
       </View>}
       {editor.draft && <View className="border-t border-white/10 pt-3" style={{ gap: 8 }}>
-        <TextInput accessibilityLabel={t("editor.captions.captionText", { defaultValue: "Caption text" })} value={editor.draft.text} maxLength={20000} multiline editable={!editor.blocked} onChangeText={editor.edit} className="rounded-xl border border-white/10 bg-black p-3 text-white" style={{ minHeight: 90, textAlignVertical: "top" }} />
+        <TextInput accessibilityLabel={t("editor.captions.captionText", { defaultValue: "Caption text" })} value={editor.draft.text} maxLength={20000} multiline editable={!editor.blocked} onChangeText={editor.edit} className="rounded-xl border border-white/10 bg-theme-background p-3 text-white" style={{ minHeight: 90, textAlignVertical: "top" }} />
         {editor.stale && <Text accessibilityLiveRegion="polite" className="text-theme-neutrals-400">{t("editor.captions.textChanged", { defaultValue: "Captions changed. Reload the line before saving." })}</Text>}
         <View className="flex-row flex-wrap" style={{ gap: 8 }}>
           <Pressable accessibilityRole="button" disabled={!editor.canSave} onPress={editor.save} className={button} style={{ opacity: editor.canSave ? 1 : 0.4 }}><Text className="text-white">{t("editor.captions.saveText", { defaultValue: "Save caption" })}</Text></Pressable>
