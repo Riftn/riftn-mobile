@@ -43,6 +43,7 @@ import { noteCrowdReaction } from "../libs/stage-crowd-energy";
 import { ensureAiConsent, hasAiConsent } from "../libs/ai-consent";
 import { personName } from "../libs/person-name";
 import { useStageCaptionPublisher } from "./useStageCaptionPublisher";
+import { useStageDubRoom } from "./useStageDub";
 
 /** The "Reconnecting" toast on screen, so the next connection state can clear it. */
 let stageConnectionToast: string | number | null = null;
@@ -2161,6 +2162,8 @@ export function useStages(): UseStagesReturn {
     name: user?.displayName || user?.username || "",
     getEngine: getStageEngine,
   });
+  // Here too: hearing a stage in your language goes on while the room is minimised.
+  useStageDubRoom({ spaceId: isConnected ? currentSpace?.id ?? null : null, wallet: userAddress ?? null, getEngine: getStageEngine });
   const orderedLiveSpaces = useMemo(() => {
     const id = frontRow?.stageId;
     if (!id || liveSpaces.length < 2) return liveSpaces;

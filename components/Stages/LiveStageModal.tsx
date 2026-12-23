@@ -27,6 +27,7 @@ import { storageImage } from "../../libs/cdnImage";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import TVChatPanel from "../TV/TVChatPanel";
 import StageCaptions from "./StageCaptions";
+import { StageDubBillSheet } from "./StageDub";
 import StageRadioNowPlaying from "./StageRadioNowPlaying";
 import { LinearGradient } from "expo-linear-gradient";
 import Icon from "../ui/Icon";
@@ -1394,6 +1395,7 @@ const LiveStageModal: React.FC = () => {
           />
         )}
       </WhenOpened>
+      <StageDubBillSheet />
       {dmStageId === currentSpace.id && (
           <ShareToDmSheet visible url={ShareLinks.stage(currentSpace)} postTitle={spaceTitle}
             onClose={() => setDmStageId(null)} />

@@ -34,6 +34,8 @@ interface Shared {
   listeners: Set<Listener>;
   joined: boolean;
   lang: string | null;
+  /** What this phone is paying to hear, with the pass speakers need to read it out. */
+  hearing: { lang: string; pass: string } | null;
   readers: CaptionReaders;
 }
 
@@ -52,9 +54,17 @@ export function countReaders(state: Record<string, { lang?: string; dub?: string
   return { languages: [...languages], others, paid };
 }
 
+/** Speakers match the pass to the language beside it, so a paid language goes out ahead of the one being read. */
+function announce(shared: Shared) {
+  if (!shared.joined) return;
+  const { hearing, lang } = shared;
+  const entry = hearing ? { lang: hearing.lang, dub: hearing.pass } : lang ? { lang } : null;
+  void (entry ? shared.channel.track(entry) : shared.channel.untrack()).catch(() => {});
+}
+
 function start(spaceId: string): Shared {
   const mine = `viewer-${Math.random().toString(36).slice(2, 10)}`;
-  const shared: Shared = { channel: null, listeners: new Set(), joined: false, lang: null, readers: { languages: [], others: 0, paid: {} } };
+  const shared: Shared = { channel: null, listeners: new Set(), joined: false, lang: null, hearing: null, readers: { languages: [], others: 0, paid: {} } };
   shared.channel = supabase
     .channel(`stage-captions:${spaceId}`, { config: { presence: { key: mine } } })
     .on("broadcast", { event: CAPTION_EVENT }, ({ payload }: any) => shared.listeners.forEach((l) => l.onCaption?.(payload)))
@@ -65,7 +75,7 @@ function start(spaceId: string): Shared {
     })
     .subscribe((status: string) => {
       shared.joined = status === "SUBSCRIBED";
-      if (shared.joined && shared.lang) void shared.channel.track({ lang: shared.lang }).catch(() => {});
+      if (shared.lang || shared.hearing) announce(shared);
     });
   return shared;
 }
@@ -85,8 +95,12 @@ export function joinCaptionChannel(spaceId: string, listener: Listener) {
     read(lang: string | null) {
       if (mine.lang === lang) return;
       mine.lang = lang;
-      if (!mine.joined) return;
-      void (lang ? mine.channel.track({ lang }) : mine.channel.untrack()).catch(() => {});
+      announce(mine);
+    },
+    /** Pay to hear this language spoken. Null goes back to reading only. */
+    hear(hearing: { lang: string; pass: string } | null) {
+      mine.hearing = hearing;
+      announce(mine);
     },
     /** To the room, and straight to this phone too: a broadcast never comes back to its sender. */
     send(event: typeof CAPTION_EVENT | typeof CAPTION_TRANSLATION_EVENT, payload: any) {
@@ -96,6 +110,43 @@ export function joinCaptionChannel(spaceId: string, listener: Listener) {
     leave() {
       if (!mine.listeners.delete(listener) || mine.listeners.size) return;
       open.delete(spaceId);
+      void supabase.removeChannel(mine.channel);
+    },
+  };
+}
+
+/** One spoken line, base64 MP3. */
+export interface SpokenLine {
+  id: string;
+  lang: string;
+  audio: string;
+}
+
+const clips = new Map<string, { channel: any; listeners: Set<(line: SpokenLine) => void> }>();
+
+/** The stage's spoken lines, shared the same way: a speaker can send them and hear someone else's at once. */
+export function joinSpokenLines(spaceId: string, onLine: (line: SpokenLine) => void = () => {}) {
+  let shared = clips.get(spaceId);
+  if (!shared) {
+    const listeners = new Set<(line: SpokenLine) => void>();
+    const channel = supabase
+      .channel(`stage-captions:${spaceId}:audio`)
+      .on("broadcast", { event: DUB_AUDIO_EVENT }, ({ payload }: any) => listeners.forEach((l) => l(payload)))
+      .subscribe();
+    shared = { channel, listeners };
+    clips.set(spaceId, shared);
+  }
+  const mine = shared;
+  // Its own function each time, so two callers handing over the same one stay two.
+  const listener = (line: SpokenLine) => onLine(line);
+  mine.listeners.add(listener);
+  return {
+    send(line: SpokenLine) {
+      void mine.channel.send({ type: "broadcast", event: DUB_AUDIO_EVENT, payload: line }).catch(() => {});
+    },
+    leave() {
+      if (!mine.listeners.delete(listener) || mine.listeners.size) return;
+      clips.delete(spaceId);
       void supabase.removeChannel(mine.channel);
     },
   };
