@@ -65,6 +65,8 @@ import type { MessageLayout } from "../components/LiveChat/LiveChatContextMenu";
 import PinnedMessagesBar from "../components/LiveChat/PinnedMessagesBar";
 import { useKeyboardRide } from "../hooks/useKeyboardRide";
 import WhenOpened from "../components/ui/WhenOpened";
+import { useVideoPoster } from "../components/DM/DmVideoTile";
+import { pickWithVideoExport } from "../libs/video-pick-export";
 import { useLiveChat } from "../hooks/useLiveChat";
 import { useUser } from "../context/AuthContext";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
@@ -315,6 +317,8 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
    * the caption the reader had already typed.
    */
   const [attachment, setAttachment] = useState<{ uri: string; url?: string; name?: string; mime?: string } | null>(null);
+  const attachedVideo = attachment?.mime?.startsWith("video/") ? attachment.uri : null;
+  const { poster: attachedPoster } = useVideoPoster(attachedVideo);
   const [attachmentBusy, setAttachmentBusy] = useState(false);
   /** The picked picture is open in the photo editor. */
   const [editingPhoto, setEditingPhoto] = useState(false);
@@ -748,32 +752,36 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
     }
   }, [myAddress, t]);
 
+  /** Check a picked file against what the room takes, then upload it. */
+  const attachFile = useCallback(async ({ uri, name, mimeType, size }: { uri: string; name: string; mimeType?: string; size?: number }) => {
+    const mime = mimeType === "audio/x-m4a" ? "audio/mp4" : mimeType || "application/octet-stream";
+    const video = ["video/quicktime", "video/mp4", "video/webm"].includes(mime);
+    const audio = ["audio/mp4", "audio/webm", "audio/mpeg", "audio/ogg"].includes(mime);
+    if (!video && !audio && !isAllowedAttachment(name)) {
+      toastError(t("liveChat.invalidFile", "Choose a supported video, audio file or document."));
+      return;
+    }
+    const limit = video ? 25 : 10;
+    if (size === 0) {
+      toastError(t("liveChat.fileSize", { defaultValue: "Choose a non-empty file up to {{size}} MB.", size: limit }));
+      return;
+    }
+    if (size && size > limit * 1024 * 1024) {
+      toastError(fileTooBigMessage(limit * 1024 * 1024));
+      return;
+    }
+    await attachUri(uri, { name, mime: video || audio ? mime : "application/octet-stream" });
+  }, [attachUri, t]);
+
   const handlePickFile = useCallback(async () => {
     try {
       const result = await DocumentPicker.getDocumentAsync({ type: "*/*", copyToCacheDirectory: true });
       if (result.canceled) return;
-      const { uri, name, mimeType, size } = result.assets[0];
-      const mime = mimeType === "audio/x-m4a" ? "audio/mp4" : mimeType || "application/octet-stream";
-      const video = ["video/quicktime", "video/mp4", "video/webm"].includes(mime);
-      const audio = ["audio/mp4", "audio/webm", "audio/mpeg", "audio/ogg"].includes(mime);
-      if (!video && !audio && !isAllowedAttachment(name)) {
-        toastError(t("liveChat.invalidFile", "Choose a supported video, audio file or document."));
-        return;
-      }
-      const limit = video ? 25 : 10;
-      if (size === 0) {
-        toastError(t("liveChat.fileSize", { defaultValue: "Choose a non-empty file up to {{size}} MB.", size: limit }));
-        return;
-      }
-      if (size && size > limit * 1024 * 1024) {
-        toastError(fileTooBigMessage(limit * 1024 * 1024));
-        return;
-      }
-      await attachUri(uri, { name, mime: video || audio ? mime : "application/octet-stream" });
+      await attachFile(result.assets[0]);
     } catch {
       toastError(t("liveChat.fileFailed", "Could not upload this attachment."));
     }
-  }, [attachUri, t]);
+  }, [attachFile, t]);
 
   /**
    * Shrink a picture the way post photos are, check it against the upload's
@@ -788,24 +796,33 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
     await attachUri(out.uri, undefined, out.mimeType || "image/jpeg");
   }, [attachUri]);
 
-  /** The same library picker as "Attach images" on Build. */
+  /** The same library picker as a private chat: a photo or a video. */
   const handlePickImage = useCallback(async () => {
     await runWithPermissions(["photos"], async () => {
       try {
-        const pick = await ImagePicker.launchImageLibraryAsync({
-          mediaTypes: ["images"],
+        const pick = await pickWithVideoExport((extra) => ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ["images", "videos"],
           quality: 0.85,
+          ...extra,
+          // 720p: a chat video has to fit in 25 MB.
+          ...(extra.videoExportPreset !== undefined ? { videoExportPreset: ImagePicker.VideoExportPreset.H264_1280x720 } : null),
           // iPhone photos come back as JPEG rather than HEIC.
           preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
-        });
+        }));
         const asset = pick.canceled ? null : pick.assets?.[0];
         if (!asset?.uri) return;
+        if (asset.type === "video") {
+          const name = asset.fileName || asset.uri.split("/").pop() || "video.mp4";
+          const mimeType = asset.mimeType || (/\.mov$/i.test(name) ? "video/quicktime" : "video/mp4");
+          await attachFile({ uri: asset.uri, name, mimeType, size: asset.fileSize ?? undefined });
+          return;
+        }
         await attachPhoto({ uri: asset.uri, width: asset.width, height: asset.height, mimeType: asset.mimeType, fileName: asset.fileName, fileSize: asset.fileSize });
       } catch (e: unknown) {
         console.error("[LiveChat] image picker error", e);
       }
     });
-  }, [attachPhoto]);
+  }, [attachPhoto, attachFile]);
 
   /** A copied screenshot or picture, uploaded the same way as a pick. */
   const handlePasteImage = useCallback(async () => {
@@ -1760,10 +1777,11 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
             slowModeSeconds={room?.slowModeSeconds}
             onGifPress={() => setShowGifPicker(true)}
             onPickFile={handlePickFile}
-            attachmentName={attachment?.name}
+            // A video shows its first frame here, like a photo, once there is one.
+            attachmentName={attachedVideo && attachedPoster ? undefined : attachment?.name}
             onPickImage={handlePickImage}
             onPasteImage={handlePasteImage}
-            attachmentUri={attachment?.uri ?? null}
+            attachmentUri={(attachedVideo && attachedPoster?.uri) || attachment?.uri || null}
             onRemoveAttachment={handleRemoveAttachment}
             onEditAttachment={canEditAttachment ? () => setEditingPhoto(true) : undefined}
             attachmentBusy={attachmentBusy}

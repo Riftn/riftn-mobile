@@ -80,12 +80,13 @@ import DmTimeLeft from "./DmTimeLeft";
 import { photoMediaKey } from "../../libs/dm-e2ee/media";
 import { encryptedMediaLabel } from "../../libs/dm-e2ee/media-label";
 import { dmSendQueue } from "../../services/dm/dm.send";
-import { useDmTranslation, toggleDmTranslation, autoTranslateDm, shouldAutoTranslateDm, primeDmPair, noteDmSpeaker } from "../../libs/dm-translation-store";
+import { useDmTranslation, toggleDmTranslation, autoTranslateDm, shouldAutoTranslateDm, primeDmPair, noteDmSpeaker, rememberDmSpeaker } from "../../libs/dm-translation-store";
 import { speakerLanguage, subscribeSpeakerLanguages } from "../../libs/chat-speaker-language";
 import { languageName } from "../../libs/dm-translate-out";
 import { targetLanguageLabel } from "../../libs/translate-target-label";
 import { useMetaGrey } from "../../theme/metaGrey";
 import { autoTranslateEnabled, subscribeAutoTranslate } from "../../libs/auto-translate-setting";
+import { keepsOriginal, subscribeKeepsOriginal } from "../../libs/dm-original-hold";
 import { queueAutoTranslate } from "../../libs/auto-translate-queue";
 import { getUserLanguage } from "../../services/translation.service";
 import TranslateButton from "../ui/TranslateButton";
@@ -653,10 +654,15 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   useEffect(() => {
     if (learnFromLine) noteDmSpeaker(speaker, message.content, readerLang);
   }, [learnFromLine, speaker, message.content, readerLang]);
+  // Back to the original twice: this person's lines stay as they wrote them.
+  const originalsKept = React.useSyncExternalStore(subscribeKeepsOriginal, () => keepsOriginal(speaker));
   useEffect(() => {
-    if (!learnFromLine || !message._id || !shouldAutoTranslateDm(message.content, readerLang, speaker)) return;
+    if (!isMine && message._id && !sentPair) rememberDmSpeaker(message._id, speaker);
+  }, [isMine, message._id, sentPair, speaker]);
+  useEffect(() => {
+    if (originalsKept || !learnFromLine || !message._id || !shouldAutoTranslateDm(message.content, readerLang, speaker)) return;
     return queueAutoTranslate(() => autoTranslateDm(message._id, message.content, speaker));
-  }, [learnFromLine, message._id, message.content, readerLang, speaker, speakerLang]);
+  }, [learnFromLine, message._id, message.content, readerLang, speaker, speakerLang, originalsKept]);
   const metaGrey = useMetaGrey();
   const pairShown = translation?.status === "shown";
   // The small note under a line sent in their language: which version this is.

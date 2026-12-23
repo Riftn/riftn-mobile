@@ -79,7 +79,8 @@ export default function ProfileBellButton({ address, name, style, layers, conten
           <View style={{ alignItems: "center", paddingTop: 12 }}>
             <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)" }} />
           </View>
-          <Text className="text-white text-lg font-semibold">{t("profile.bell.label")}</Text>
+          {/* Inline white follows light themes; the class stays white on Android's light sheet. */}
+          <Text className="text-lg font-semibold" style={{ color: "#fff" }}>{t("profile.bell.label")}</Text>
           <View style={{ gap: 8 }} accessibilityRole="radiogroup">
             {options.map(({ mode, label }) => {
               const on = mode === bell;
@@ -104,7 +105,7 @@ export default function ProfileBellButton({ address, name, style, layers, conten
                   }}
                 >
                   <Icon name={ICONS[mode]} size={18} color="#fff" />
-                  <Text className="text-white font-medium" style={{ flex: 1 }} numberOfLines={1}>{label}</Text>
+                  <Text className="font-medium" style={{ flex: 1, color: "#fff" }} numberOfLines={1}>{label}</Text>
                   <View style={{ width: 20, alignItems: "center" }}>{on && <Icon name="Check" size={18} color="#fff" />}</View>
                 </Pressable>
               );

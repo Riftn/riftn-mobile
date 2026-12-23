@@ -45,6 +45,7 @@ import { scorePromptAgainstCategories, CategoryWeight } from "../libs/promptFeed
 import { promptFeedEvents } from "../libs/eventBus";
 import { storage } from "../libs/storage";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
+import { useNoPageSwipeWhileTyping } from "../hooks/useNoPageSwipeWhileTyping";
 import { useAppTheme } from "../context/ThemeContext";
 import { MINIMAL_HAIRLINE, minimalRow } from "../theme/minimal";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
@@ -129,6 +130,7 @@ export default function PromptScreen() {
   // and the view measures itself from that parent, so the header is already
   // counted. Adding its height here left a 48pt gap above the keyboard.
   const keyboardOffset = useKeyboardOffset();
+  useNoPageSwipeWhileTyping();
   // Minimal: the suggestion cards become a hairline-ruled list; the composer
   // and buttons keep their fill.
   const { isMinimal } = useAppTheme();

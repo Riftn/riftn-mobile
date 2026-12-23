@@ -1918,8 +1918,29 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                                 {group.items.length > 0 && (dragHere ? dragGrid(true) : (
                                   <View style={styles.grid}>{group.items.map((item) => renderPlain(item, bigTileWidth, true))}</View>
                                 ))}
+                                {group.items.length === 0 ? (
+                                  // Nothing starred yet: say so where the icons go, not a bare pencil over an empty page.
+                                  <TouchableOpacity
+                                    activeOpacity={0.7}
+                                    testID="menu-favorites-empty"
+                                    accessible
+                                    accessibilityRole="button"
+                                    accessibilityLabel={t("nav.favorites.edit", "Edit favorites")}
+                                    accessibilityState={{ expanded: favoritesEditOpen }}
+                                    onPress={() => setFavoritesEditOpen(true)}
+                                    style={[styles.favoritesEmpty, { minHeight: tabsMinHeight }]}
+                                  >
+                                    <Icon name="Star" size={32} color={appTheme.colors.foreground} />
+                                    <Text style={[styles.favoritesEmptyTitle, { color: appTheme.colors.foreground }]}>{t("nav.favorites.emptyTitle", "Add your favorites")}</Text>
+                                    <Text style={[styles.favoritesEmptyHint, { color: appTheme.colors.mutedForeground }]}>{t("nav.favorites.emptyHint")}</Text>
+                                    <View style={styles.favoritesEmptyEdit}>
+                                      <Icon name="Pencil" size={16} color={appTheme.colors.foreground} />
+                                      <Text style={[styles.favoritesEmptyWord, { color: appTheme.colors.foreground }]}>{t("nav.favorites.edit", "Edit favorites")}</Text>
+                                    </View>
+                                  </TouchableOpacity>
+                                ) : (
                                 <TouchableOpacity
-                                  testID={group.items.length === 0 ? "menu-favorites-empty" : "menu-favorites-edit"}
+                                  testID="menu-favorites-edit"
                                   accessible
                                   accessibilityRole="button"
                                   accessibilityLabel={t("nav.favorites.edit", "Edit favorites")}
@@ -1930,6 +1951,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                                 >
                                   <Icon name="Pencil" size={18} color={appTheme.colors.foreground} />
                                 </TouchableOpacity>
+                                )}
                               </View>
                             )
                             : dragHere
@@ -2452,6 +2474,11 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
   },
+  favoritesEmpty: { alignItems: "center", justifyContent: "center", paddingHorizontal: 24, paddingBottom: 24 },
+  favoritesEmptyTitle: { fontSize: 16, fontWeight: "700", marginTop: 12, textAlign: "center" },
+  favoritesEmptyHint: { fontSize: 13, lineHeight: 19, marginTop: 6, textAlign: "center", maxWidth: 300 },
+  favoritesEmptyEdit: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44, marginTop: 8, paddingHorizontal: 12 },
+  favoritesEmptyWord: { fontSize: 14, fontWeight: "600" },
   favoriteRow: { flexDirection: "row", alignItems: "center", paddingVertical: 10, paddingHorizontal: 8 },
   favoriteMark: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   tabButton: {

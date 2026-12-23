@@ -335,6 +335,8 @@ export type AppStackParamList = {
   [ScreenNames.StageRecording]: { spaceId: string; startSeconds?: number; space?: AudioSpace };
   [ScreenNames.Careers]: undefined;
   [ScreenNames.CompanyCareers]: { slug: string };
+  /** `job` is the end of its link: a name, one it had before, or an id. */
+  [ScreenNames.Job]: { slug: string; job: string };
   [ScreenNames.PostJob]: undefined;
   [ScreenNames.Raffle]: undefined;
   /** With no `filmId` the search hub; with one, that title (`filmType` is `film` or `series`). */

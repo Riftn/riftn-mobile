@@ -15,6 +15,7 @@
  * posts follow below it.
  */
 import { LiveDot } from "../common/LiveDot";
+import { KeepDarkScope } from "../../libs/jsx/tone";
 import { useAppTheme } from "../../context/ThemeContext";
 import React, { memo, useCallback, useMemo, useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
@@ -305,10 +306,12 @@ function ExploreCleanList({
                 </Text>
                 <Text className="text-theme-neutrals-500" style={row.sub} numberOfLines={1}>{item.title}</Text>
               </View>
-              <View style={styles.livePill}>
-                <LiveDot size={5} />
-                <Text style={styles.livePillText}>{t("stages.live", { defaultValue: "LIVE" })}</Text>
-              </View>
+              <KeepDarkScope>
+                <View style={styles.livePill}>
+                  <LiveDot size={5} />
+                  <Text style={styles.livePillText}>{t("stages.live", { defaultValue: "LIVE" })}</Text>
+                </View>
+              </KeepDarkScope>
             </Pressable>
           ))}
         </ExploreSection>

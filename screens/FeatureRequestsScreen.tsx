@@ -110,6 +110,7 @@ import { ScreenNames } from "../navigation/ScreenNames";
 import { useCanGoBack } from "../hooks/useCanGoBack";
 import { useSelfLiftingComposer } from "../hooks/useComposerKeyboard";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
+import { useNoPageSwipeWhileTyping } from "../hooks/useNoPageSwipeWhileTyping";
 import { useTranslation } from "react-i18next";
 import { useTranslation as useAutoTranslate } from "../hooks/useTranslation";
 import TranslateButton from "../components/ui/TranslateButton";
@@ -1201,6 +1202,7 @@ function FeatureRequestsBoard() {
   const keyboardOffset = useKeyboardOffset();
   const isIOS = Platform.OS === "ios";
   useSelfLiftingComposer(listContentRef);
+  useNoPageSwipeWhileTyping();
   // The list is still at the top when a notification opens it, so the row's
   // place on screen is its offset: scroll until it sits a third of the way down.
   const scrollOffsetRef = React.useRef(0);

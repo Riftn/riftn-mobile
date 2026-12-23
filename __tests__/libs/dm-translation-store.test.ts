@@ -13,6 +13,7 @@ import {
   __resetDmTranslations,
   canTranslateDm,
   getDmTranslation,
+  rememberDmSpeaker,
   toggleDmTranslation,
   translateDmAndAbove,
   useDmTranslation,
@@ -195,4 +196,25 @@ describe('Translate to…', () => {
     expect(getDmTranslation('t2')).toBeUndefined();
     expect(toastSuccess).toHaveBeenCalled();
   });
+});
+
+it('going back to the original twice keeps that person in the original, translating twice brings it back', async () => {
+  mockTranslate.mockImplementation(async (text: string) => ({ translatedText: `en ${text}`, sourceLang: 'tr', sameLanguage: false }));
+  rememberDmSpeaker('k1', '0xA');
+  rememberDmSpeaker('k2', '0xa');
+  rememberDmSpeaker('other', '0xB');
+  await toggleDmTranslation('k2', 'nasılsın abi');
+  await toggleDmTranslation('other', 'merhaba dostum');
+  await toggleDmTranslation('k1', 'selam reis');
+  await toggleDmTranslation('k1');
+  expect(getDmTranslation('k2')?.status).toBe('shown');
+  await toggleDmTranslation('k1');
+  await toggleDmTranslation('k1');
+  expect(getDmTranslation('k2')?.status).toBe('hidden');
+  expect(getDmTranslation('other')?.status).toBe('shown');
+  await toggleDmTranslation('k1');
+  expect(getDmTranslation('k2')?.status).toBe('hidden');
+  await toggleDmTranslation('k2');
+  expect(getDmTranslation('k1')?.status).toBe('shown');
+  expect(getDmTranslation('k2')?.status).toBe('shown');
 });

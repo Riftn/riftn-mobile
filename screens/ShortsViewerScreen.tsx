@@ -370,13 +370,16 @@ const DISMISS_OUT_MS = 200;
  */
 const AUTO_HIDE_MS = 3000;
 
+/** The double-tap heart, drawn above the finger that made it. */
+const TAP_HEART = 132;
+const TAP_LIFT = 72;
 /** Small, upward-weighted satellites for the Love bloom. */
 const LOVE_BLOOM = [
-  { x: -14, y: -54, size: 14 },
-  { x: -44, y: -30, size: 10 },
-  { x: 38, y: -34, size: 11 },
-  { x: -50, y: 2, size: 8 },
-  { x: 46, y: 4, size: 9 },
+  { x: -26, y: -99, size: 26 },
+  { x: -81, y: -55, size: 18 },
+  { x: 70, y: -62, size: 20 },
+  { x: -92, y: 4, size: 15 },
+  { x: 84, y: 7, size: 17 },
 ] as const;
 
 const SHORTS_LAYOUT = "shorts-button-position";
@@ -2031,7 +2034,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
   ) => {
     if (reduceMotion) return;
     setTapAnimReaction(reaction);
-    setTapAnimPos({ x: x - 32, y: y - 32 });
+    setTapAnimPos({ x: x - TAP_HEART / 2, y: y - TAP_HEART / 2 - TAP_LIFT });
     setTapAnimRun((run) => run + 1);
   }, [reduceMotion]);
 
@@ -3210,16 +3213,16 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
             position: "absolute",
             left: tapAnimPos.x,
             top: tapAnimPos.y,
-            width: 64,
-            height: 64,
+            width: TAP_HEART,
+            height: TAP_HEART,
             zIndex: 100,
           }}
         >
           <Animated.View
             style={{
               position: "absolute",
-              width: 64,
-              height: 64,
+              width: TAP_HEART,
+              height: TAP_HEART,
               alignItems: "center",
               justifyContent: "center",
               opacity: tapAnimProgress.interpolate({
@@ -3246,11 +3249,11 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
             }}
           >
             {tapAnimReaction !== "love" && tapAnimReaction !== "like" ? (
-              <Text style={{ fontSize: 54, lineHeight: 64 }}>{reactionMeta(tapAnimReaction).emoji}</Text>
+              <Text style={{ fontSize: 100, lineHeight: TAP_HEART }}>{reactionMeta(tapAnimReaction).emoji}</Text>
             ) : (
               <Icon
                 name="Heart"
-                size={tapAnimReaction === "love" ? 72 : 64}
+                size={tapAnimReaction === "love" ? TAP_HEART : 116}
                 color={tapAnimReaction === "love" ? "#F43F5E" : "#0EA5E9"}
                 fill={tapAnimReaction === "love" ? "#F43F5E" : "#0EA5E9"}
               />
@@ -3262,8 +3265,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
               key={index}
               style={{
                 position: "absolute",
-                left: 32 - spark.size / 2,
-                top: 32 - spark.size / 2,
+                left: TAP_HEART / 2 - spark.size / 2,
+                top: TAP_HEART / 2 - spark.size / 2,
                 opacity: tapAnimProgress.interpolate({
                   inputRange: [0, 0.16, 0.72, 1],
                   outputRange: [0, 0.9, 0.72, 0],

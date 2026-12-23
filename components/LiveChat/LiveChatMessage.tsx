@@ -36,6 +36,7 @@ import type { LiveChatMessageData, LiveChatUser } from "../../services/livechat.
 import { measureMessageRow, type MessageLayout } from "../Chat/measureMessageRow";
 import { FRAME_INSET } from "../ui/HoldSheet";
 import VoiceNotePlayer from "../Comments/VoiceNotePlayer";
+import LiveChatVideo from "./LiveChatVideo";
 import ImageViewerModal from "../common/ImageViewerModal";
 import { InlineEmoji, expandEmojiTokens } from "../common/EmojiText";
 import { DehubLinkCards, MAX_CARDS_PER_MESSAGE } from "../common/DehubLinkCard";
@@ -484,8 +485,11 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
                 {attachments.map((m, i) => {
                   const path = m.url.split(/[?#]/)[0];
                   const file = isAllowedAttachment(path);
-                  if (path.startsWith(env.SUPABASE_URL + "/storage/v1/object/public/chat-media/") &&
-                    (file || /\.(mp4|mov|webm|mp3|ogg|m4a|weba)$/i.test(path))) {
+                  const ours = path.startsWith(env.SUPABASE_URL + "/storage/v1/object/public/chat-media/");
+                  if (ours && /\.(mp4|mov|webm)$/i.test(path)) {
+                    return <LiveChatVideo key={m.url} uri={path} mine={isMe} messageId={message._id} onLongPress={handleLongPress} />;
+                  }
+                  if (ours && (file || /\.(mp3|ogg|m4a|weba)$/i.test(path))) {
                     return (
                       <Pressable key={i} accessibilityRole="link" onLongPress={handleLongPress}
                         onPress={() => { void Linking.openURL(file ? path + "?download" : path).catch(() => undefined); }}
