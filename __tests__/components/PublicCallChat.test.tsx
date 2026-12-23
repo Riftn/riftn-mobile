@@ -71,6 +71,7 @@ jest.mock("../../components/DM/UnreadJump", () => {
   };
 });
 jest.mock("../../components/DeHubLoader", () => ({ DeHubLoader: () => null }));
+jest.mock("../../components/LiveChat/ChatLinesSkeleton", () => ({ ChatLinesSkeleton: () => null }));
 jest.mock("expo-document-picker", () => () => null);
 jest.mock("../../libs/attachments", () => () => null);
 jest.mock("../../components/Chat/SwipeToReply", () => () => null);

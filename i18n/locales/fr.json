@@ -3372,6 +3372,8 @@
     "messageFailed": "Votre message n'a pas pu être ajouté. Aucun pourboire n'a été envoyé.",
     "wallLabel": "Messages de pourboire",
     "railTitle": "Pourboires",
+    "tippers_one": "{{shown}} personne a donné",
+    "tippers_other": "{{shown}} personnes ont donné",
     "railTotal": "{{amount}} jetons",
     "tokensUnit": "jetons",
     "messagePrivateNote": "Seul {{name}} le voit, dans sa notification.",
