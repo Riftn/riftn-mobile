@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import type { VideoPlayer } from 'expo-video';
 import { createPlaybackRecovery, playbackSourceIdentity, type PlaybackPhase } from '../libs/playback-recovery';
+import { isPictureInPicturePlayer } from '../libs/pictureInPicture';
 import { isOfflineNow, onBackOnline } from '../libs/network-online';
 import { replaceVideoSource } from '../libs/video-source';
 import { pendingLiveSource } from '../libs/live-source';
@@ -71,6 +72,15 @@ const START_HELD_SECONDS = 1;
 const START_WINDOW_MS = 2000;
 const START_REPORT_GAP_MS = 20_000;
 let lastStartReportAt = 0;
+/**
+ * iPhone pauses a player when its sound output goes away: Bluetooth switched
+ * off, the car left behind, headphones pulled. A live has no reason to stop
+ * for that, so it is asked to carry on through the speaker once the output
+ * has settled. A few asks close together mean something else keeps pausing it.
+ */
+const LIVE_RESUME_MS = 300;
+const LIVE_RESUME_WINDOW_MS = 10_000;
+const LIVE_MAX_RESUMES = 3;
 const waitingThroughStalls = new WeakSet<VideoPlayer>();
 const needsStallHandover = (player: VideoPlayer) => Platform.OS === 'ios' && !waitingThroughStalls.has(player);
 function bankedSeconds(player: VideoPlayer): { ahead: number; whole: boolean } {
@@ -307,6 +317,29 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
       }
       lastClock = clock;
     }, 2000) : undefined;
+    let resumeTimer: ReturnType<typeof setTimeout> | undefined;
+    let resumedAt: number[] = [];
+    /** The system paused the live while the app was off screen. */
+    let setAside = false;
+    const resumesLive = () => live && Platform.OS === 'ios' && !isPictureInPicturePlayer(player);
+    const resumeLive = () => {
+      const now = Date.now();
+      resumedAt = resumedAt.filter((at) => now - at < LIVE_RESUME_WINDOW_MS);
+      if (resumedAt.length >= LIVE_MAX_RESUMES) return false;
+      resumedAt.push(now);
+      clearTimeout(resumeTimer);
+      recovery.waiting();
+      resumeTimer = setTimeout(() => {
+        if (!recovery.wanted || recovery.replacing || latest.current.livePaused || !latest.current.allowed()) return;
+        try { if (!player.playing) player.play(); } catch {}
+      }, LIVE_RESUME_MS);
+      return true;
+    };
+    const appState = live ? AppState.addEventListener('change', (state) => {
+      if (state !== 'active' || !setAside) return;
+      setAside = false;
+      if (!recovery.wanted) recovery.start();
+    }) : undefined;
     const subs = [
       player.addListener('playToEnd', () => {
         // The playlist can run out during a reconnect. Only the room can end a live.
@@ -328,7 +361,9 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
       player.addListener('playingChange', ({ isPlaying }) => {
         clearInterval(handover);
         handover = undefined;
+        clearTimeout(resumeTimer);
         if (isPlaying) {
+          setAside = false;
           if (!latest.current.lateStallHandover) waitThroughStalls(player);
           else if (needsStallHandover(player)) {
             const check = () => {
@@ -404,6 +439,10 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
             recovery.waiting();
             return;
           }
+          if (resumesLive()) {
+            if (inFront()) { if (resumeLive()) return; }
+            else setAside = true;
+          }
           recovery.stop();
         }
       }),
@@ -431,6 +470,8 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
     return () => {
       offOnline();
       clearInterval(liveWatch);
+      clearTimeout(resumeTimer);
+      appState?.remove();
       clearInterval(handover);
       endStartWatch();
       watchStart.current = null;

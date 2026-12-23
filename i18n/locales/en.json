@@ -3872,6 +3872,7 @@
     "welcome": "Use the text box below or these action buttons to get started.",
     "welcomeAlt": "Hi! Ask me anything, whether it's Riftn related or not, I can help.",
     "thinking": "Thinking...",
+    "errorPaymentReturned": "This isn’t working right now, and the fault is on our side. Your {{amount}} Tokens were not spent. They go toward your next creation, so you won’t pay twice.",
     "errorGeneric": "Sorry, I encountered an error. Please try again.",
     "errorRateLimit": "⏳ Rate limit reached. Please wait a moment and try again.",
     "errorCreditsExhausted": "💳 AI credits exhausted. Please try again later.",

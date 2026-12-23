@@ -3697,6 +3697,7 @@
     "welcome": "Utilisez la zone de texte ci-dessous ou ces boutons pour commencer.",
     "welcomeAlt": "Salut ! Posez-moi n'importe quelle question, que ce soit lié à Riftn ou non, je peux aider.",
     "thinking": "Réflexion...",
+    "errorPaymentReturned": "Ce service ne fonctionne pas pour le moment, et le problème vient de nous. Vos {{amount}} jetons n’ont pas été dépensés. Ils serviront à votre prochaine création : vous ne paierez pas deux fois.",
     "errorGeneric": "Désolé, une erreur est survenue. Veuillez réessayer.",
     "errorRateLimit": "⏳ Limite atteinte. Veuillez patienter un moment et réessayer.",
     "errorCreditsExhausted": "💳 Crédits IA épuisés. Veuillez réessayer plus tard.",

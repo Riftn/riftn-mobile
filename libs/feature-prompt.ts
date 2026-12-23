@@ -21,6 +21,17 @@ export function featureInputScrollOffset(current: number, viewport: number, y: n
   return Math.max(0, Math.min(top, Math.max(current, bottom - viewport)));
 }
 
+/**
+ * How far the board scrolls to show a comment just posted. Nothing when it is
+ * already clear of the header and of whatever covers the bottom of the screen.
+ */
+export function postedCommentShift(y: number, height: number, bottom: number) {
+  const top = 130;
+  const floor = bottom - 90;
+  if (y < top || height > floor - top) return y - top;
+  return Math.max(0, y + height - floor);
+}
+
 /** Let explicit board commands reach the assistant even when they mention media generation. */
 export function isRequestBoardCommand(text: string): boolean {
   return /\b(?:add|post|submit|file|create|log|raise|draft)\s+(?:(?:a|an|this|my|the)\s+)?(?:new\s+)?(?:(?:feature|bug|improvement)\s+)?(?:request|bug report)\b/i.test(text)
