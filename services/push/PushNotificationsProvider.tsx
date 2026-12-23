@@ -616,6 +616,9 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
           // somebody else, and emitting is how the deep-link path reaches it —
           // it waits for navigation state to settle first, which matters most
           // from a cold start out of a notification tap.
+          //
+          // A tip on a Public Chat line opens the chat on that line.
+          if (openChatMention(navigation.navigate as any, { deepLink: data.deepLink })) break;
           if (tokenId) {
             navigation.navigate(ScreenNames.FeedDetail, { tokenId, commentId });
           } else {

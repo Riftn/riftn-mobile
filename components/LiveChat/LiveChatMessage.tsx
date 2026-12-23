@@ -22,6 +22,7 @@ import Animated, {
   withDelay,
 } from "react-native-reanimated";
 import Icon from "../ui/Icon";
+import LiveChatLineActions from "./LiveChatLineActions";
 import type { TranslateToggle } from "../ui/TranslateButton";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useTranslation as useI18n } from "react-i18next";
@@ -68,6 +69,12 @@ interface LiveChatMessageProps {
   highlighted?: boolean;
   /** Public Chat: downvote this line, or take the downvote back. Never set on your own line. */
   onDownvote?: (messageId: string) => void;
+  /** Reply from the row under the line. */
+  onReply?: (msg: LiveChatMessageData) => void;
+  /** Public Chat: tip whoever wrote this line. Never offered on your own line. */
+  onTip?: (msg: LiveChatMessageData) => void;
+  /** Lines are being picked: the row under the line steps aside. */
+  picking?: boolean;
 }
 
 const REACTION_EMOJIS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
@@ -175,6 +182,9 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
   onLongPress,
   onReplyPress,
   highlighted = false,
+  onReply,
+  onTip,
+  picking = false,
 }) => {
   const { t: _copy } = _useCopy();
   const replyTargetId = message.replyTo?._id || message.replyTo?.id;
@@ -524,6 +534,21 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
             <ImageViewerModal images={viewing} onClose={() => setViewing(null)} allowDownload />
           </>
         )}
+
+        {!message.isDeleted ? (
+          <LiveChatLineActions
+            // Its own per line: a recycled row must not play another line's tip.
+            key={message._id}
+            onReply={onReply ? () => onReply(message) : undefined}
+            onTip={onTip && !isMe ? () => onTip(message) : undefined}
+            tips={message.tips}
+            onTranslate={showTranslate && !!bodyText ? (isTranslated ? handleShowOriginal : handleTranslate) : undefined}
+            translated={isTranslated}
+            onMore={handleLongPress}
+            hidden={picking}
+            textScale={textScale}
+          />
+        ) : null}
 
         {message.movedToDebate?.id ? <MovedToDebateChip debate={message.movedToDebate} textScale={textScale} /> : null}
 
