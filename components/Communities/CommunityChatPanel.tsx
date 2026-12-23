@@ -62,6 +62,7 @@ import {
 } from "react-native";
 import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
 import SmartImage from "../common/SmartImage";
+import { ChatLinesSkeleton } from "../LiveChat/ChatLinesSkeleton";
 import { Image } from "expo-image";
 import { storageImageSource } from "../../libs/cdnImage";
 import { useTranslation } from "react-i18next";
@@ -1428,8 +1429,8 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
         </Pressable>
       ) : null}
       {isLoading ? (
-        <View style={styles.center}>
-          <ActivityIndicator size="small" color="#F4F4F5" />
+        <View style={{ flex: 1 }}>
+          <ChatLinesSkeleton />
         </View>
       ) : (
         <ReactionArrivalScope style={{ flex: 1 }}>

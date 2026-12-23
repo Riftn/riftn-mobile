@@ -3372,6 +3372,8 @@
     "messageFailed": "No se pudo añadir tu mensaje. No se envió ninguna propina.",
     "wallLabel": "Mensajes de propinas",
     "railTitle": "Propinas",
+    "tippers_one": "{{shown}} persona dio propina",
+    "tippers_other": "{{shown}} personas dieron propina",
     "railTotal": "{{amount}} tokens",
     "tokensUnit": "tokens",
     "messagePrivateNote": "Solo {{name}} la ve, en su notificación.",

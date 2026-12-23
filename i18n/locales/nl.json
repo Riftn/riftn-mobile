@@ -3559,6 +3559,8 @@
     "messageFailed": "Je bericht kon niet worden toegevoegd. Er is geen fooi verstuurd.",
     "wallLabel": "Fooiberichten",
     "railTitle": "Fooien",
+    "tippers_one": "{{shown}} fooiengever",
+    "tippers_other": "{{shown}} fooiengevers",
     "railTotal": "{{amount}} tokens",
     "tokensUnit": "tokens",
     "messagePrivateNote": "Alleen {{name}} ziet het, in een melding.",

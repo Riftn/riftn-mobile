@@ -1,18 +1,15 @@
-import React, { memo, useCallback, useEffect, useRef } from "react";
-import { Image, Pressable, ScrollView, Text, View, StyleSheet } from "react-native";
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withSpring,
-  withTiming,
-} from "react-native-reanimated";
+import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { FlatList, Image, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
+import GlassModal from "../ui/GlassModal";
+import Icon from "../ui/Icon";
+import { SheetScrollView } from "../ui/DraggableSheet";
+import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { useTranslation } from "react-i18next";
 import i18n from "../../i18n";
 import { getAvatarUrl } from "../../libs";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import { useAppTheme } from "../../context/ThemeContext";
-import { MINIMAL_HAIRLINE } from "../../theme/minimal";
 import type { Comment } from "../../services/nft.service";
 import { personName } from "../../libs/person-name";
 
@@ -23,7 +20,7 @@ export function tipUnitLabel(symbol?: string): string {
   return isTokens(symbol) ? i18n.t("tip.tokensUnit", "tokens") : String(symbol);
 }
 
-/** "25K" / "250" / "5 USDC": the rail's tag, where space is tight. */
+/** "25K" / "250" / "5 USDC": where space is tight. */
 function shortAmount(amount: number, symbol?: string): string {
   const num = amount >= 1000 ? formatCompactNumber(amount) : amount.toLocaleString(undefined, { maximumFractionDigits: 2 });
   return isTokens(symbol) ? num : `${num} ${symbol}`;
@@ -56,154 +53,170 @@ interface TipWallProps {
   postTotal?: number;
   rows: Comment[];
   openId: number | null;
-  /** A tip message that just posted: its chip drops in and glows. */
+  /** This viewer's tip that just landed: the line glows. */
   landedId: number | null;
   onToggle: (id: number) => void;
 }
 
+const FACES = 5;
+const keyOf = (row: Comment) => String(row.id);
+
+const TipperFace = memo(function TipperFace({ row, size, radius, style }: { row: Comment; size: number; radius: number; style?: ViewStyle }) {
+  const { colors } = useAppTheme();
+  const avatar = getAvatarUrl((row.user as any)?.avatarImageUrl || "");
+  const box = { width: size, height: size, borderRadius: radius };
+  return avatar && avatar !== "default-avatar" ? (
+    <Image source={{ uri: avatar }} style={[box, style as any]} />
+  ) : (
+    <View style={[box, styles.initial, style]}>
+      <Text style={[styles.initialText, { color: colors.foreground }]}>{personName(row.user).slice(0, 1).toUpperCase()}</Text>
+    </View>
+  );
+});
+
+function Total({ amount, symbol }: { amount: number; symbol?: string }) {
+  const { colors } = useAppTheme();
+  return (
+    <View style={styles.total}>
+      <GoldCoin size={16} />
+      <Text style={[styles.totalText, { color: colors.foreground }]}>{shortAmount(amount, symbol)}</Text>
+    </View>
+  );
+}
+
+const TipRow = memo(function TipRow({ row, index, radius, onPick }: { row: Comment; index: number; radius: number; onPick: (row: Comment) => void }) {
+  const { colors } = useAppTheme();
+  const name = personName(row.user);
+  const said = row.content || (row.gifUrl ? "GIF" : "");
+  return (
+    <Pressable
+      onPress={() => onPick(row)}
+      style={styles.row}
+      accessibilityRole="button"
+      accessibilityLabel={`${name}, ${row.tip ? `${fullAmount(Number(row.tip.amount))} ${tipUnitLabel(row.tip.symbol)}` : ""}${said ? `: ${said}` : ""}`}
+    >
+      <Text style={[styles.rank, { color: colors.foreground }]}>{index + 1}</Text>
+      <TipperFace row={row} size={34} radius={radius} />
+      <View style={styles.who}>
+        <Text numberOfLines={1} style={[styles.name, { color: colors.foreground }]}>{name}</Text>
+        {said ? <Text numberOfLines={1} style={[styles.said, { color: colors.foreground }]}>{said}</Text> : null}
+      </View>
+      {row.tip ? <Total amount={Number(row.tip.amount)} symbol={row.tip.symbol} /> : null}
+    </Pressable>
+  );
+});
+
 /**
- * The coin rail: everyone who tipped, biggest first, as one slim row of chips
- * above the thread. Tapping a chip sent with a message lifts its comment to
- * the top of the list; a tip without a message shows the tipper's name.
+ * Tips on a post, as one line above the comments however many people tipped:
+ * the faces of the biggest tippers, how many there are, and the total. A tap
+ * opens the full list, biggest tip first. A tip sent with a message lifts its
+ * comment to the top of the thread; one sent without opens the tipper.
  */
 function TipWall({ postTotal, rows, openId, landedId, onToggle }: TipWallProps) {
   const { t } = useTranslation();
   const { colors, isMinimal, themeChoice } = useAppTheme();
-  const radius = isMinimal ? 0 : themeChoice === "war" || themeChoice === "hacker" ? 4 : 12;
+  const { showUserProfile } = useUserProfileSheet();
+  const { height } = useWindowDimensions();
+  const [listOpen, setListOpen] = useState(false);
+  const radius = isMinimal ? 0 : themeChoice === "war" || themeChoice === "hacker" ? 4 : 8;
+
+  const glow = useSharedValue(0);
+  useEffect(() => {
+    if (landedId == null) return;
+    glow.value = 1;
+    glow.value = withDelay(250, withTiming(0, { duration: 1600 }));
+  }, [landedId, glow]);
+  const glowStyle = useAnimatedStyle(() => ({ opacity: glow.value * 0.14 }));
+
+  const people = useMemo(() => {
+    const seen = new Set<string>();
+    return rows.filter((row) => {
+      const who = String((row as any).address || row.user?.username || row.id).toLowerCase();
+      if (seen.has(who)) return false;
+      seen.add(who);
+      return true;
+    });
+  }, [rows]);
+
+  const pick = useCallback((row: Comment) => {
+    setListOpen(false);
+    // A tip sent without a message has no comment to open: the server gives it
+    // a negative id (see the tip_wall API).
+    const id = Number(row.id);
+    if (id >= 0) { if (openId !== id) onToggle(id); return; }
+    const address = (row as any).address;
+    if (address) showUserProfile(address);
+  }, [onToggle, openId, showUserProfile]);
+
   const messageTotal = rows.reduce((sum, row) => sum + (row.tip && isTokens(row.tip.symbol) ? Number(row.tip.amount) || 0 : 0), 0);
   // The post total includes tips with no message. The wall can be fresher
   // than the post, so use the larger token total without counting tips twice.
   const total = Math.max(Number(postTotal) || 0, messageTotal);
   if (!rows.length && !total) return null;
-  return (
-    <View accessibilityLabel={rows.length ? t("tip.wallLabel") : t("tip.railTitle", "Tips")} style={styles.wrap}>
-      <View style={styles.head}>
-        <GoldCoin size={16} />
-        <Text style={[styles.headTitle, { color: colors.foreground }]}>{t("tip.railTitle", "Tips")}</Text>
-        {total > 0 ? (
-          <Text style={[styles.headTotal, { color: colors.foreground }]}>
-            {t("tip.railTotal", "{{amount}} tokens", { amount: total.toLocaleString() })}
-          </Text>
-        ) : null}
+  const totalView = total > 0 ? <Total amount={total} /> : null;
+  // The total is known before the list of who tipped (or it stays private).
+  if (!rows.length) {
+    return (
+      <View style={styles.line}>
+        <Text style={[styles.count, { color: colors.foreground }]}>{t("tip.railTitle", "Tips")}</Text>
+        {totalView}
       </View>
-      {rows.length > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
-        {rows.map((row, index) => (
-          <TipPill
-            key={row.id}
-            row={row}
-            index={index}
-            radius={radius}
-            open={openId === Number(row.id)}
-            landed={landedId === Number(row.id)}
-            onToggle={onToggle}
-          />
-        ))}
-      </ScrollView>}
-    </View>
+    );
+  }
+
+  const tippers = t("tip.tippers", { count: people.length, shown: formatCompactNumber(people.length) });
+  const landed = people.find((row) => Number(row.id) === landedId);
+  const faces = (landed ? [landed, ...people.filter((row) => row !== landed)] : people).slice(0, FACES);
+  return (
+    <>
+      <Pressable
+        onPress={() => setListOpen(true)}
+        style={styles.line}
+        accessibilityRole="button"
+        accessibilityLabel={total > 0 ? `${tippers}, ${t("tip.railTotal", { amount: total.toLocaleString() })}` : tippers}
+      >
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, backgroundColor: colors.foreground }, glowStyle]} />
+        <View style={styles.faces}>
+          {faces.map((row, i) => <TipperFace key={keyOf(row)} row={row} size={26} radius={radius} style={i ? styles.overlap : undefined} />)}
+        </View>
+        <Text numberOfLines={1} style={[styles.count, { color: colors.foreground }]}>{tippers}</Text>
+        {totalView}
+        <Icon name="ChevronRight" size={16} color="#8B8D90" />
+      </Pressable>
+      <GlassModal visible={listOpen} onClose={() => setListOpen(false)} presentation="bottom" maxHeight="75%" blurIntensity={40}>
+        <View style={styles.sheetHead}>
+          <Text style={[styles.sheetTitle, { color: colors.foreground }]}>{tippers}</Text>
+          {totalView}
+        </View>
+        <FlatList
+          data={rows}
+          keyExtractor={keyOf}
+          renderItem={({ item, index }) => <TipRow row={item} index={index} radius={radius} onPick={pick} />}
+          renderScrollComponent={(props) => <SheetScrollView {...props} />}
+          style={{ flexGrow: 0, maxHeight: height * 0.75 - 110 }}
+          contentContainerStyle={{ paddingBottom: 12 }}
+        />
+      </GlassModal>
+    </>
   );
 }
 
-const PAD = 4;
-
-const TipPill = memo(function TipPill({
-  row, index, radius, open, landed, onToggle,
-}: { row: Comment; index: number; radius: number; open: boolean; landed: boolean; onToggle: (id: number) => void }) {
-  const { colors, isMinimal } = useAppTheme();
-  // Built here so a tap re-renders the two chips that change, not the rail.
-  const rowId = Number(row.id);
-  // A tip sent without a message has no comment to open: the server gives it
-  // a negative id (see the tip_wall API).
-  const silent = rowId < 0;
-  const onPress = useCallback(() => { if (!silent) onToggle(rowId); }, [onToggle, rowId, silent]);
-  const top = index === 0;
-  const inner = Math.max(0, radius - PAD);
-  const glow = useSharedValue(landed ? 1 : 0);
-  const drop = useSharedValue(landed ? 0 : 1);
-  const wasLanded = useRef(false);
-  useEffect(() => {
-    if (!landed || wasLanded.current) return;
-    wasLanded.current = true;
-    drop.value = 0;
-    glow.value = 1;
-    drop.value = withSpring(1, { damping: 14, stiffness: 170 });
-    glow.value = withDelay(250, withTiming(0, { duration: 1600 }));
-  }, [landed, drop, glow]);
-  const anim = useAnimatedStyle(() => ({
-    opacity: Math.min(1, drop.value * 1.5),
-    transform: [{ translateY: (1 - drop.value) * -16 }, { scale: 0.9 + drop.value * 0.1 }],
-    shadowOpacity: glow.value * 0.55,
-    borderColor: open
-      ? "rgba(255,255,255,0.65)"
-      : top
-        ? "rgba(255,255,255,0.30)"
-        : glow.value > 0
-          ? `rgba(255,255,255,${(0.14 + glow.value * 0.5).toFixed(3)})`
-          : (isMinimal ? MINIMAL_HAIRLINE : "rgba(255,255,255,0.13)"),
-  }));
-  const name = personName(row.user);
-  const avatar = getAvatarUrl((row.user as any)?.avatarImageUrl || "");
-  const hasAvatar = !!avatar && avatar !== "default-avatar";
-  return (
-    <Animated.View
-      style={[
-        styles.pill,
-        { borderRadius: radius },
-        isMinimal && { backgroundColor: "#000" },
-        open && { backgroundColor: "rgba(255,255,255,0.12)" },
-        anim,
-      ]}
-    >
-      <Pressable
-        onPress={onPress}
-        style={styles.pillInner}
-        disabled={silent}
-        accessibilityRole={silent ? "text" : "button"}
-        accessibilityState={silent ? undefined : { expanded: open }}
-        accessibilityLabel={`${name}, ${row.tip ? `${fullAmount(Number(row.tip.amount))} ${tipUnitLabel(row.tip.symbol)}` : ""}: ${row.content || ""}`}
-      >
-        {hasAvatar ? (
-          <Image source={{ uri: avatar }} style={[styles.avatar, { borderRadius: inner }]} />
-        ) : (
-          <View style={[styles.avatar, { borderRadius: inner, backgroundColor: "rgba(255,255,255,0.14)" }]}>
-            <Text style={[styles.avatarText, { color: colors.foreground }]}>{name.slice(0, 1).toUpperCase()}</Text>
-          </View>
-        )}
-        {row.tip ? (
-          <View style={styles.tag}>
-            <GoldCoin size={15} />
-            <Text style={[styles.tagText, { color: colors.foreground }]}>
-              {shortAmount(Number(row.tip.amount), row.tip.symbol)}
-            </Text>
-          </View>
-        ) : null}
-        <Text numberOfLines={1} style={[styles.text, { color: colors.foreground }]}>
-          {row.content || (row.gifUrl ? "GIF" : name)}
-        </Text>
-      </Pressable>
-    </Animated.View>
-  );
-});
-
 const styles = StyleSheet.create({
-  wrap: { marginBottom: 6, gap: 8, paddingTop: 8 },
-  head: { flexDirection: "row", alignItems: "center", gap: 6 },
-  headTitle: { fontSize: 12, fontWeight: "700" },
-  headTotal: { marginLeft: "auto", fontSize: 12, fontWeight: "700", opacity: 0.7, fontVariant: ["tabular-nums"] },
-  strip: { paddingVertical: 2, gap: 6 },
-  pill: {
-    maxWidth: 240,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.13)",
-    backgroundColor: "rgba(255,255,255,0.07)",
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 0 },
-  },
-  pillInner: { flexDirection: "row", alignItems: "center", gap: 7, padding: PAD, paddingRight: 10 },
-  avatar: { width: 26, height: 26, alignItems: "center", justifyContent: "center", overflow: "hidden" },
-  avatarText: { fontSize: 11, fontWeight: "700" },
-  tag: { height: 26, flexDirection: "row", alignItems: "center", gap: 4, paddingLeft: 5, paddingRight: 7 },
-  tagText: { fontSize: 12, fontWeight: "700", fontVariant: ["tabular-nums"] },
-  text: { flexShrink: 1, fontSize: 13, opacity: 0.88 },
+  line: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44, marginBottom: 4 },
+  faces: { flexDirection: "row" },
+  overlap: { marginStart: -6 },
+  count: { flexShrink: 1, fontSize: 13, fontWeight: "700" },
+  total: { flexDirection: "row", alignItems: "center", gap: 5, marginStart: "auto" },
+  totalText: { fontSize: 13, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  initial: { alignItems: "center", justifyContent: "center", backgroundColor: "rgba(128,128,128,0.35)" },
+  initialText: { fontSize: 12, fontWeight: "700" },
+  sheetHead: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 },
+  sheetTitle: { fontSize: 16, fontWeight: "700" },
+  row: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 52, paddingHorizontal: 16, paddingVertical: 7 },
+  rank: { minWidth: 18, fontSize: 12, fontWeight: "700", opacity: 0.6, fontVariant: ["tabular-nums"] },
+  who: { flex: 1, minWidth: 0 },
+  name: { fontSize: 14, fontWeight: "600" },
+  said: { fontSize: 12, opacity: 0.7, marginTop: 1 },
   amountChip: {
     flexDirection: "row",
     alignItems: "center",
