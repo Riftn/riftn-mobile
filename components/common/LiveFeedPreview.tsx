@@ -30,7 +30,8 @@ import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
 import { useStreamPresence } from '../../hooks/useStreamPresence';
 import { useLivePaused } from '../../hooks/useLivePaused';
 import { useLiveEnded } from '../../hooks/useLiveEnded';
-import { rememberVideoAspect } from '../../hooks/useMediaAspect';
+import { rememberLiveShape } from '../../libs/live-frame-size';
+import { isRealPicture } from '../../libs/whep-memory';
 
 interface Props {
   replay?: boolean;
@@ -97,12 +98,12 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
     if (!onStreamAspect && (!streamId || replay)) return;
     let active = true;
     const measure = async (size?: { width: number; height: number }) => {
-      if (!size || size.width <= 0 || size.height <= 0) return;
+      if (!size || !isRealPicture(size)) return;
       const ratio = size.width / size.height;
       const rotated = replay && Platform.OS !== 'web' && await videoQuarterTurn(url, size);
       if (!active) return;
       // Opening the live from here lays the room out in this shape at once.
-      if (streamId && !replay) rememberVideoAspect(`live:${streamId}`, ratio);
+      if (streamId && !replay) rememberLiveShape(streamId, ratio);
       onStreamAspect?.(url, rotated ? 1 / ratio : ratio);
     };
     const source = player.addListener('sourceLoad', ({ availableVideoTracks }) => { void measure(availableVideoTracks[0]?.size); });

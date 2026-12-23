@@ -14,10 +14,16 @@ interface Props {
   uri?: string | null;
   /** Takes over from one already on screen: no fade in, and the player draws the loader. */
   still?: boolean;
+  /** How the player will show the live. Unknown: the picture's own shape decides. */
+  fit?: "cover" | "contain";
 }
 
-const LiveLoadingPoster: React.FC<Props> = ({ uri, still = false }) => {
+const LiveLoadingPoster: React.FC<Props> = ({ uri, still = false, fit }) => {
   const [failed, setFailed] = useState(false);
+  // A wide live never fills the screen. Its cover filled it anyway, so every
+  // wide live opened tall and then turned. Drawn once its shape is known.
+  const [ownFit, setOwnFit] = useState<{ uri: string; fit: "cover" | "contain" } | null>(null);
+  const shownFit = fit ?? (ownFit && ownFit.uri === uri ? ownFit.fit : null);
   const showPicture = !!uri && !failed;
   const showLoader = usePlaybackWait(!still, uri || "poster");
   return (
@@ -26,10 +32,11 @@ const LiveLoadingPoster: React.FC<Props> = ({ uri, still = false }) => {
         <>
           <Image
             source={{ uri }}
-            style={StyleSheet.absoluteFill}
-            contentFit="cover"
+            style={[StyleSheet.absoluteFill, !shownFit && styles.unknown]}
+            contentFit={shownFit ?? "contain"}
             transition={still ? 0 : 120}
             cachePolicy="memory-disk"
+            onLoad={({ source }) => { if (uri) setOwnFit({ uri, fit: source.height > source.width ? "cover" : "contain" }); }}
             onError={() => setFailed(true)}
           />
           <View style={[StyleSheet.absoluteFill, styles.dim]} />
@@ -47,6 +54,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  unknown: { opacity: 0 },
   dim: { backgroundColor: "rgba(0,0,0,0.45)" },
 });
 
