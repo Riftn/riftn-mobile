@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import Avatar from '../common/Avatar';
 import Icon from '../ui/Icon';
 import NavPillSurface from '../ui/NavPillSurface';
+import { useSolidTop } from '../page/openPage';
 import { useAppTheme } from '../../context/ThemeContext';
 import { PROFILE_BAR_HEIGHT } from './useProfileCollapse';
 
@@ -27,8 +28,9 @@ export interface ProfilePinnedIdentity {
 
 export default function ProfilePinnedBar({ showIdentity = true, badges, name, handle, avatarUrl, canGoBack = true, onBackPress, showFollow, isFollowing, isPending, followLoading, disableFollow, onFollow, onOpenUnfollow, children }: ProfilePinnedIdentity & { children: React.ReactNode }) {
   const { t } = useTranslation();
-  const { skin, colors, theme, themeChoice } = useAppTheme();
+  const { skin, colors, theme, themeChoice, isLight } = useAppTheme();
   const media = theme === 'scroller' || theme === 'immersive';
+  const solidTop = useSolidTop();
   const { width } = useWindowDimensions();
   const foreground = skin?.barIconActive ?? colors.foreground;
   const followLabel = isPending ? t('follow.requested') : isFollowing ? t('filters.following') : t('follow.follow');
@@ -37,9 +39,9 @@ export default function ProfilePinnedBar({ showIdentity = true, badges, name, ha
   const barRadius = skin && typeof skin.barBorder.borderRadius === 'number' ? skin.barBorder.borderRadius : BAR_RADIUS;
   const followRadius = Math.max(barRadius - BAR_INSET, 0);
   return (
-    <View style={[styles.outer, media && { backgroundColor: colors.background, paddingHorizontal: 0 }]}>
+    <View style={[styles.outer, solidTop ? { backgroundColor: solidTop } : null, media && { backgroundColor: colors.background, paddingHorizontal: 0 }]}>
       <View style={[styles.bar, skin && { borderRadius: skin.barBorder.borderRadius }, media && { borderRadius: 0 }]}>
-        {!media && <NavPillSurface />}
+        {!media && <NavPillSurface opaque={!!solidTop && !isLight} />}
         {canGoBack && <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.goBack')} onPress={onBackPress} style={styles.back}>
           <Icon name="ArrowLeft" size={20} color={foreground} />
         </TouchableOpacity>}
