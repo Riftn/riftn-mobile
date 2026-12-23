@@ -4,7 +4,7 @@ import { BlurView } from "expo-blur";
 import FrostedPill from "./FrostedPill";
 import { useAppTheme } from "../../context/ThemeContext";
 import { GRAIN } from "../../theme/skins";
-import { MINIMAL_HAIRLINE } from "../../theme/minimal";
+import { MINIMAL_HAIRLINE, minimalPage } from "../../theme/minimal";
 import { LinearGradient } from 'expo-linear-gradient';
 
 /** Wash over the blur: dark enough that white text reads on a bright photo. */
@@ -43,9 +43,9 @@ function withAlpha(rgb: Rgb, alpha: number): string {
 /** Shared frost for navigation pills and controls floating over media. */
 export default function ChromeSurface({ radius, tinted = false }: { radius: number; tinted?: boolean }) {
   const accent = useChromeAccent();
-  const { skin, isMinimal } = useAppTheme();
+  const { skin, isMinimal, isLight } = useAppTheme();
   if (isMinimal) {
-    return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#000", borderRadius: 0, borderWidth: 1, borderColor: MINIMAL_HAIRLINE }]} />;
+    return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: minimalPage(isLight), borderRadius: 0, borderWidth: 1, borderColor: MINIMAL_HAIRLINE }]} />;
   }
   if (skin) {
     const corner = skin.square ? 0 : radius;

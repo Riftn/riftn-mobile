@@ -15,7 +15,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../../context/ThemeContext";
-import { MINIMAL_HAIRLINE } from "../../theme/minimal";
+import { MINIMAL_HAIRLINE, minimalPage } from "../../theme/minimal";
 import { useYieldToWalletUnlock } from "../../hooks/useYieldToWalletUnlock";
 import Animated, { cancelAnimation, Easing, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import DraggableSheet, { SheetScrollView } from "./DraggableSheet";
@@ -395,6 +395,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
                   styles.panel,
                   isBottom ? styles.panelDrawer : styles.panelCard,
                   isMinimal && (isBottom ? styles.minimalPanelDrawer : styles.minimalPanelCard),
+                  isMinimal && { backgroundColor: minimalPage(isLight) },
                   glassDrawer && styles.glassPanelDrawer,
                   theme === 'scroller' && (isBottom
                     ? { borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopColor: '#39393D' }
@@ -469,17 +470,15 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
     borderColor: SHEET_GLASS_BORDER,
   },
-  // Minimal: pure black panel, one hairline where it meets the page — all
+  // Minimal: a panel in the page colour, one hairline where it meets the page — all
   // four sides on a floating card, the top edge only on a drawer.
   minimalPanelCard: {
-    backgroundColor: "#000",
     borderColor: MINIMAL_HAIRLINE,
     borderWidth: 1,
     shadowOpacity: 0,
     elevation: 0,
   },
   minimalPanelDrawer: {
-    backgroundColor: "#000",
     borderColor: MINIMAL_HAIRLINE,
     borderTopWidth: 1,
     shadowOpacity: 0,

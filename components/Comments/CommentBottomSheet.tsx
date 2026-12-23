@@ -31,6 +31,7 @@ import {
   minimalTab,
   minimalTabActive,
   minimalTabStrip,
+  minimalPage,
 } from "../../theme/minimal";
 import { SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
@@ -131,7 +132,7 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
-  const { isMinimal, theme, skin } = useAppTheme();
+  const { isMinimal, isLight, theme, skin } = useAppTheme();
   const inline = inlineHeight !== undefined;
   const { height: screenHeight } = useWindowDimensions();
   const splitHeight = splitTopY !== undefined && splitTopY > 0
@@ -308,7 +309,7 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
               list and the "type here" strip read as one drawer. The colour
               pass gives both the same fill in every theme (Light, Minimal and
               the canvas themes); Glass uses its page tone, as the bar does. */}
-          <View pointerEvents="none" style={[StyleSheet.absoluteFill, glassStyles.overlay, isMinimal && glassStyles.minimalOverlay, theme === 'scroller' && { backgroundColor: '#1C1C1E' }, theme === 'glass' && { backgroundColor: skin?.page || '#102d32', borderColor: 'rgba(220,255,255,.18)' }]} />
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, glassStyles.overlay, isMinimal && glassStyles.minimalOverlay, isMinimal && { backgroundColor: minimalPage(isLight) }, theme === 'scroller' && { backgroundColor: '#1C1C1E' }, theme === 'glass' && { backgroundColor: skin?.page || '#102d32', borderColor: 'rgba(220,255,255,.18)' }]} />
 
           {/* The handle and the tab row both start the swipe down — the 24dp
               handle alone was too thin a target. */}
@@ -319,7 +320,7 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
 
               {/* Minimal turns this into a file-tab strip: one baseline across the
                   sheet, the active tab outlined on three sides and breaking it. */}
-              <View style={[glassStyles.tabBar, isMinimal && glassStyles.minimalTabBar]}>
+              <View style={[glassStyles.tabBar, isMinimal && glassStyles.minimalTabBar, isMinimal && { backgroundColor: minimalPage(isLight) }]}>
                 {TAB_CONFIG.map((tab) => {
                   const isActive = activeTab === tab.key;
                   return (
@@ -501,9 +502,8 @@ const glassStyles = StyleSheet.create({
   tabActive: {
     backgroundColor: "rgba(255,255,255,0.08)",
   },
-  // Minimal: pure black body, a single hairline along the top edge.
+  // Minimal: body in the page colour, a single hairline along the top edge.
   minimalOverlay: {
-    backgroundColor: "#000",
     borderTopWidth: 1,
     borderColor: MINIMAL_HAIRLINE,
   },

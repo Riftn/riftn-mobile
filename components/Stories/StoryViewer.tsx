@@ -1098,7 +1098,7 @@ export default function StoryViewer({
           <ViewerSheet
             kind={sheet}
             activityOnly={!!item.activity}
-            hideText={item.activity ? hideLabel(item.activity.kind, t) : !own ? hideLabel("moment", t) : undefined}
+            hideText={item.activity ? hideLabel(item.activity.kind, t, item.activity.show) : !own ? hideLabel("moment", t) : undefined}
             onHideBar={item.activity ? () => { setActivityBarHidden(true); setSheet(null); onClose(); } : undefined}
             onBlock={item.activity && me && !own ? () => {
               const ids = item.activity!.hideIds;

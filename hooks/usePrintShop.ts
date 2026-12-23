@@ -5,7 +5,7 @@ import { listingKey } from "../libs/shop-providers";
 import { stableListingId } from "../libs/store-listing-id";
 import { useWallet } from "./useStores";
 import {
-  connectPrintShop, disconnectPrintShop, getPrintShopProduct, getPrintShopProducts, getPrintShops, updatePrintShop,
+  connectPrintShop, disconnectPrintShop, getPrintShopProduct, getPrintShopProducts, getPrintShops, getSiteKey, updatePrintShop,
   type PrintShop, type ShopProvider,
 } from "../services/print-shop.service";
 
@@ -35,6 +35,14 @@ export function usePrintShopActions(provider: ShopProvider) {
     update: useMutation({ mutationFn: (body: Parameters<typeof updatePrintShop>[1]) => updatePrintShop(provider, body), onSuccess }),
     disconnect: useMutation({ mutationFn: () => disconnectPrintShop(provider), onSuccess }),
   };
+}
+
+/** Asked for once, when the seller opens the screen. Kept out of memory after it. */
+export function useSiteKey(wanted: boolean) {
+  const wallet = useWallet();
+  return useQuery({
+    queryKey: ["site-key", wallet], queryFn: getSiteKey, enabled: wanted && !!wallet, retry: 1, gcTime: 0, staleTime: Infinity,
+  });
 }
 
 export function usePrintShopProducts(provider: ShopProvider) {

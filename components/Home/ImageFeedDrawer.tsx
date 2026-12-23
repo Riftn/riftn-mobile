@@ -63,6 +63,7 @@ const VisibleImageCard = memo(function VisibleImageCard({
   return <FeedCard item={item} isVisible={isVisible} enablePreview immersive={fullscreen} />;
 });
 import { useAppTheme } from "../../context/ThemeContext";
+import { minimalPage } from "../../theme/minimal";
 import { getUnifiedFeed } from "../../services/feed.unified.service";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 
@@ -170,10 +171,10 @@ const ImageFeedDrawer = forwardRef<ImageFeedDrawerHandle, ImageFeedDrawerProps>(
 }, ref) => {
   const scrollLifecycle = useFeedScrollLifecycle(onScrollBegin, onScrollEnd);
   const { t } = useTranslation();
-  const { colors, skin, isMinimal } = useAppTheme();
+  const { colors, skin, isMinimal, isLight } = useAppTheme();
   const sheetBackground = skin
     ? fullscreen ? skin.page : "transparent"
-    : isMinimal ? "#000" : colors.neutrals[900];
+    : isMinimal ? minimalPage(isLight) : colors.neutrals[900];
   const { height: SCREEN_HEIGHT } = useWindowDimensions();
   const [items, setItems] = useState<UnifiedFeedItem[]>(initialItems);
   // Which card is in view lives in a store, not React state: as `useState` it

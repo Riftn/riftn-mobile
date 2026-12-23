@@ -16,7 +16,7 @@ export interface ActivityAction {
 /** What the page itself shows, beyond the picture (concept 12-21). */
 export type ActivityShow =
   | { type: 'stage'; spaceId: string }
-  | { type: 'lobby'; game: string; players: number; max: number; cover: string; /** Straight into the game, past the lobby card. */ seat?: () => void }
+  | { type: 'lobby'; game: string; players: number; max: number; cover: string; /** The words on the button when it is a place, not a game. */ enter?: string; /** Straight into the game, past the lobby card. */ seat?: () => void }
   | { type: 'countdown'; at: string; spaceId?: string }
   | { type: 'replay'; url: string; durationSec?: number }
   | { type: 'mint'; postId: string; price?: string | null }
@@ -85,7 +85,8 @@ export const viewedKey = (item: StoryItem): string => (item.activity ? item.id.s
 export const isActivityItem = (item: StoryItem | undefined): boolean => !!item?.activity;
 
 /** "Hide live", "Hide game"... the menu word follows what is on screen. */
-export function hideLabel(kind: ActivityKind, t: TFunction): string {
+export function hideLabel(kind: ActivityKind, t: TFunction, show?: ActivityShow): string {
+  if (show?.type === 'lobby' && show.enter) return t('notes.hide');
   switch (kind) {
     case 'moment': return t('stories.activity.hideStory', { defaultValue: 'Hide story' });
     case 'stream': case 'scheduledLive': return t('stories.activity.hideLive', { defaultValue: 'Hide live' });

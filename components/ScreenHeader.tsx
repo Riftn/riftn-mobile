@@ -6,7 +6,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { colors } from '../theme/colors';
 import { useAppTheme } from '../context/ThemeContext';
-import { MINIMAL_HAIRLINE } from '../theme/minimal';
+import { MINIMAL_HAIRLINE, minimalPage } from '../theme/minimal';
 import { useCanGoBack } from '../hooks/useCanGoBack';
 import ChromeSurface from './ui/ChromeSurface';
 import NavPillSurface from './ui/NavPillSurface';
@@ -97,7 +97,7 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
 }) => {
   const { t } = useTranslation();
   const navigation = useNavigation();
-  const { isMinimal, theme } = useAppTheme();
+  const { isMinimal, isLight, theme } = useAppTheme();
   const state = navigation.getState?.();
   let activeRoute = state?.routes?.[state.index ?? 0];
   while (activeRoute?.state?.routes) {
@@ -291,7 +291,7 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
         {appearance === 'flat' ? null : appearance === 'island' ? (
           <NavPillSurface borderRadius={ISLAND_RADIUS} />
         ) : isMinimal ? (
-          <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.minimalFrame]} />
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.minimalFrame, { backgroundColor: minimalPage(isLight) }]} />
         ) : (
           <ChromeSurface radius={ISLAND_RADIUS} />
         )}
@@ -401,7 +401,6 @@ const styles = StyleSheet.create({
     borderRadius: ISLAND_RADIUS,
     borderWidth: 1,
     borderColor: MINIMAL_HAIRLINE,
-    backgroundColor: '#000',
   },
   square: {
     width: 36,

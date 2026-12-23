@@ -265,7 +265,9 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
   );
 
   return (
-    <GlassModal visible={visible} onClose={() => !busy && onClose()} presentation="bottom" dragFromContent maxHeight="92%">
+    <GlassModal visible={visible} onClose={() => !busy && onClose()} presentation="bottom" maxHeight="92%"
+      // Turning the iOS wheels must not pull the sheet down with them.
+      dragFromContent={Platform.OS !== "ios" || !picker}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <SheetScrollView style={rootStyle} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <Text style={styles.title}>{editing ? t("events.editEvent") : t("events.createEvent")}</Text>
