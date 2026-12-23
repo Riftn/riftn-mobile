@@ -1,4 +1,7 @@
 {
+  "chatHold": {
+    "gifCopied": "GIF copiado"
+  },
   "callList": {
     "chosen": "Solo quien yo elija",
     "chosenHelp": "Solo las personas de tu lista pueden llamarte",
@@ -11239,9 +11242,26 @@
   "liveViewer": {
     "coStreamAsk": "Pedir unirse",
     "coStreamCancel": "Cancelar solicitud",
-    "coStreamJoin": "Salir en pantalla desde el navegador",
     "coStreamRequested": "Solicitud enviada. Esperando al anfitrión.",
-    "coStreamError": "No se pudo actualizar tu solicitud ni abrir la sala de invitados.",
+    "guestRequestFailed": "No se pudo actualizar tu solicitud. Inténtalo de nuevo.",
+    "guestSeatsOpen": "Hay sitio para invitados",
+    "guestSeatsOpenHint": "Toca la mano para pedir unirte a este directo.",
+    "guestGoOnScreen": "Salir en pantalla",
+    "guestNotNow": "Ahora no",
+    "guestApprovedBy": "{{name}} te deja unirte a su directo",
+    "guestInvitedBy": "{{name}} te invita a su directo",
+    "guestLobbyBody": "Nadie te ve ni te oye hasta que salgas en pantalla.",
+    "guestOnScreen": "Estás en pantalla",
+    "guestYou": "Tú",
+    "guestLeave": "Salir",
+    "guestHostMuted": "El anfitrión te ha silenciado",
+    "guestNoCamera": "Riftn no puede usar tu cámara. Permítelo en los ajustes del teléfono.",
+    "guestNoMic": "Riftn no puede usar tu micrófono. Permítelo en los ajustes del teléfono.",
+    "guestRemoved": "Has salido del directo",
+    "guestLiveEnded": "El directo ha terminado",
+    "guestLost": "Se perdió la conexión con el directo",
+    "guestJoinFailed": "No se pudo entrar al directo. Inténtalo de nuevo.",
+    "guestLeaveStage": "Sal primero de tu sala de audio",
     "backToLive": "Volver al directo",
     "likeHint": "Mantén pulsado para más reacciones",
     "minimise": "Minimizar",

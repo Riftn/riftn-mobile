@@ -26,6 +26,7 @@ import { useCommentAttachPicker } from "../Comments/useCommentAttachPicker";
 import { useDictation } from "./HoldToTalkButton";
 import { useUser } from "../../context/AuthContext";
 import { COMPOSER, composerStyles } from "../Comments/composerLayout";
+import { pastedGif } from "../../libs/pasted-gif";
 import GifPicker from "../DM/GifPicker";
 import WhenOpened from "../ui/WhenOpened";
 import EmojiSheet from "../Upload/EmojiSheet";
@@ -477,7 +478,11 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
             <TextInput
               ref={inputRef}
               value={text}
-              onChangeText={mentions.handleChangeText}
+              onChangeText={(next) => {
+                const gif = editing || media ? null : pastedGif(text, next);
+                if (gif) setMedia({ type: "gif", url: gif });
+                else mentions.handleChangeText(next);
+              }}
               onSelectionChange={mentions.handleSelectionChange}
               onContentSizeChange={growing.onContentSizeChange}
               scrollEnabled={growing.scrollEnabled}

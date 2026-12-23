@@ -911,9 +911,10 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
         },
       };
       if (replyingTo?._id) payload.replyTo = replyingTo._id;
-      if (!(await sendMessage(payload))) return;
+      if (!(await sendMessage(payload))) return false;
       setReplyingTo.complete(replyingTo, null);
       if (epoch === scrollEpoch.current && !atBottom) scrollToBottom();
+      return true;
     },
     [sendMessage, replyingTo, setReplyingTo, atBottom, scrollToBottom, hasNewer, goToLatest]
   );
@@ -1776,6 +1777,7 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
             slowMode={room?.slowMode}
             slowModeSeconds={room?.slowModeSeconds}
             onGifPress={() => setShowGifPicker(true)}
+            onSendGif={handleGifPicked}
             onPickFile={handlePickFile}
             // A video shows its first frame here, like a photo, once there is one.
             attachmentName={attachedVideo && attachedPoster ? undefined : attachment?.name}
