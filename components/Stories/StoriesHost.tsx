@@ -1,0 +1,138 @@
+/**
+ * Where the moments viewer and creator open, over whatever screen is up.
+ * Mounted once near the app root.
+ *
+ * The viewer is a page of the app's stack (ScreenNames.StoryViewer, drawn by
+ * StoryViewerRoute), opened and closed here as the Moments store changes. A
+ * window above the app could not have a page on top of it: a post opened from
+ * a Moment closed the viewer, and Back showed Home before the viewer came up
+ * again. As a page, the post goes over the viewer and Back shows it at once,
+ * on the same Moment. The creator is still a window above the app.
+ */
+import React, { useContext, useEffect, useState } from "react";
+import { Modal, Platform } from "react-native";
+import { CommonActions, NavigationContainerRefContext, StackActions } from "@react-navigation/native";
+import { subscribe, useSnapshot } from "valtio";
+import { closeStoryCreator, closeStoryViewer, requestCloseStoryCreator, storiesState } from "../../store/stories.store";
+import type { MadeFilter } from "../../services/made-filters.service";
+import { ScreenNames } from "../../navigation/ScreenNames";
+import StoryCreator from "./StoryCreator";
+
+/** iPhone: how long the viewer's page takes to leave before a window can go up over the app. */
+const IOS_AFTER_VIEWER_MS = 450;
+
+type NavState = { key?: string; type?: string; index?: number; routes?: { key: string; name: string; state?: NavState }[] };
+
+/** The stack holding the viewer's page and where it is in it, if it is open. */
+export function findStoryRoute(state: NavState | undefined): { stack: NavState; index: number } | null {
+  if (!state?.routes) return null;
+  const index = state.routes.findIndex((route) => route.name === ScreenNames.StoryViewer);
+  if (index >= 0) return { stack: state, index };
+  for (const route of state.routes) {
+    const found = findStoryRoute(route.state);
+    if (found) return found;
+  }
+  return null;
+}
+
+export default function StoriesHost() {
+  const { creator } = useSnapshot(storiesState);
+  const nav = useContext(NavigationContainerRefContext);
+  const [viewerLeftAt, setViewerLeftAt] = useState(0);
+
+  // The viewer's page follows the store, and the store follows the page.
+  useEffect(() => {
+    if (!nav) return;
+    let seen = false;
+    let requested: unknown = null;
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    const sync = () => {
+      if (retry) clearTimeout(retry);
+      retry = null;
+      if (!nav.isReady()) {
+        // Opened before the app's pages are up (a notification at launch).
+        if (storiesState.viewer) retry = setTimeout(sync, 150);
+        return;
+      }
+      const viewer = storiesState.viewer;
+      const found = findStoryRoute(nav.getRootState() as unknown as NavState);
+      if (viewer) {
+        if (found) {
+          seen = true;
+          requested = null;
+          return;
+        }
+        if (seen) {
+          // Its page was left (Back, the Android key, a link clearing the
+          // way): the Moments are closed too.
+          seen = false;
+          setViewerLeftAt(Date.now());
+          closeStoryViewer();
+          return;
+        }
+        if (requested === viewer) return;
+        requested = viewer;
+        (nav.navigate as (name: string) => void)(ScreenNames.StoryViewer);
+        return;
+      }
+      seen = false;
+      requested = null;
+      if (!found?.stack.key || !found.stack.routes) return;
+      setViewerLeftAt(Date.now());
+      const { stack, index } = found;
+      const routes = found.stack.routes;
+      const top = stack.index ?? routes.length - 1;
+      if (index === top) {
+        nav.dispatch({ ...StackActions.pop(), target: stack.key });
+        return;
+      }
+      // Closed from a page on top of it: only the viewer's page goes.
+      const rest = routes.filter((_, i) => i !== index);
+      nav.dispatch({
+        ...CommonActions.reset({ ...(stack as any), routes: rest, index: top > index ? top - 1 : top }),
+        target: stack.key,
+      });
+    };
+    sync();
+    const offStore = subscribe(storiesState, sync);
+    const offNav = nav.addListener("state", sync);
+    return () => {
+      if (retry) clearTimeout(retry);
+      offStore();
+      offNav();
+    };
+  }, [nav]);
+
+  // iPhone turns a window down while the viewer's page is still leaving, so
+  // the creator (opened from a Moment: remix, a filter) waits for it.
+  const [creatorShown, setCreatorShown] = useState(false);
+  useEffect(() => {
+    if (!creator) {
+      setCreatorShown(false);
+      return;
+    }
+    let open = false;
+    try { open = !!nav?.isReady() && !!findStoryRoute(nav.getRootState() as unknown as NavState); } catch {}
+    const wait = Platform.OS !== "ios" ? 0 : open ? IOS_AFTER_VIEWER_MS : Math.max(0, viewerLeftAt + IOS_AFTER_VIEWER_MS - Date.now());
+    if (!wait) {
+      setCreatorShown(true);
+      return;
+    }
+    const timer = setTimeout(() => setCreatorShown(true), wait);
+    return () => clearTimeout(timer);
+  }, [creator, nav, viewerLeftAt]);
+
+  return (
+    <Modal
+      visible={!!creator && creatorShown}
+      animationType={creator && !creator.remixSource && creator.postTokenId == null ? "slide" : "fade"}
+      presentationStyle="fullScreen"
+      statusBarTranslucent
+      onRequestClose={requestCloseStoryCreator}
+    >
+      {creator ? (
+        <StoryCreator onClose={closeStoryCreator} remixSource={creator.remixSource} postTokenId={creator.postTokenId} postImageIndex={creator.postImageIndex} filter={creator.filter as MadeFilter | undefined} />
+      ) : null}
+    </Modal>
+  );
+}
