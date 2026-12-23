@@ -31,7 +31,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
 import CustomSwitch from "../ui/CustomSwitch";
 import { useAppTheme } from "../../context/ThemeContext";
-import { MINIMAL_HAIRLINE } from "../../theme/minimal";
+import { MINIMAL_HAIRLINE, minimalPage } from "../../theme/minimal";
 import {
   getFolders,
   getFolderItems,
@@ -66,7 +66,7 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
   tokenId,
 }) => {
   const { t } = useTranslation();
-  const { isMinimal } = useAppTheme();
+  const { isMinimal, isLight } = useAppTheme();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const sheetHeight = Math.max(0, windowHeight - Math.max(insets.top, 12) - 12);
@@ -331,7 +331,7 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
               },
             ]}
           >
-            <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, styles.overlay, isMinimal && styles.minimalOverlay]} />
+            <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, styles.overlay, isMinimal && styles.minimalOverlay, isMinimal && { backgroundColor: minimalPage(isLight) }]} />
 
             <Animated.View style={styles.handleWrap}>
               <View style={styles.handle} />
@@ -488,9 +488,8 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderColor: SHEET_GLASS_BORDER,
   },
-  // Minimal: pure black body, a single hairline along the top edge.
+  // Minimal: body in the page colour, a single hairline along the top edge.
   minimalOverlay: {
-    backgroundColor: "#000",
     borderColor: MINIMAL_HAIRLINE,
   },
   handleWrap: {

@@ -10,6 +10,15 @@ import { MINIMAL_HAIRLINE, MINIMAL_TAB_LINE, isLightTone, LIGHT_PAGE_FILL } from
 
 export { MINIMAL_HAIRLINE, MINIMAL_TAB_LINE };
 
+/**
+ * Minimal's page: black, or white in its light mode. Pure black is a fill the
+ * light colour pass never turns around (libs/jsx/tone.js keeps it for media),
+ * so a bar, sheet or page written as '#000' stayed black under ink text.
+ */
+export function minimalPage(isLight: boolean): string {
+  return isLight ? LIGHT_PAGE_FILL : '#000';
+}
+
 /** Text inset from the screen edge once cards stop providing one. */
 export const MINIMAL_INSET = 16;
 

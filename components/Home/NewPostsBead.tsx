@@ -6,7 +6,7 @@ import NavPillSurface from "../ui/NavPillSurface";
 import FrostedPill, { LIGHT_PILL_SHADOW } from "../ui/FrostedPill";
 import { GRAIN, glassTint } from "../../theme/skins";
 import { useAppTheme } from "../../context/ThemeContext";
-import { MINIMAL_TAB_LINE } from "../../theme/minimal";
+import { MINIMAL_TAB_LINE, minimalPage } from "../../theme/minimal";
 import { getAvatarUrl } from "../../libs/misc";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import type { NewPostAuthor } from "../../hooks/useNewPostsSignal";
@@ -28,9 +28,9 @@ const MATERIAL_TUCK = 24;
 /** The feed nav pill's own material and rim, layer for layer (FeedNavBar), so
  *  the drawer's border is the pill's border: same colour, width and glass. */
 function ChipMaterial({ radius, islandChrome }: { radius: number; islandChrome: boolean }) {
-  const { isMinimal, skin } = useAppTheme();
+  const { isMinimal, isLight, skin } = useAppTheme();
   if (isMinimal && !islandChrome) {
-    return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#000", borderColor: MINIMAL_TAB_LINE, borderWidth: 1, borderRadius: 0 }]} />;
+    return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: minimalPage(isLight), borderColor: MINIMAL_TAB_LINE, borderWidth: 1, borderRadius: 0 }]} />;
   }
   if (islandChrome || !skin) return <NavPillSurface borderRadius={radius} />;
   return (
@@ -78,7 +78,7 @@ export default function NewPostsBead({ count, authors, islandChrome, onPress, la
   const shape = { borderBottomLeftRadius: corner, borderBottomRightRadius: corner };
   const faces = authors.slice(0, 3);
   const ink = lightFrost ? "#0B0B0D" : skin?.tabIconActive ?? "#FFFFFF";
-  const ring = lightFrost ? "#FFFFFF" : isMinimal ? "#000" : "rgba(24,24,27,0.9)";
+  const ring = lightFrost ? "#FFFFFF" : isMinimal ? minimalPage(isLight) : "rgba(24,24,27,0.9)";
   const showingNew = count > 0 || !filters;
   const hair = lightFrost ? "rgba(0,0,0,0.18)" : "rgba(255,255,255,0.3)";
   const material = (
