@@ -1,0 +1,490 @@
+import { usePerfProbe } from "../../libs/perfTrace";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Modal,
+  TouchableOpacity,
+  View,
+  Platform,
+  StyleSheet,
+  type Animated as RNAnimated,
+  Keyboard,
+  KeyboardAvoidingView,
+  ScrollView,
+  TextInput,
+  useWindowDimensions,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useAppTheme } from "../../context/ThemeContext";
+import { MINIMAL_HAIRLINE } from "../../theme/minimal";
+import { useYieldToWalletUnlock } from "../../hooks/useYieldToWalletUnlock";
+import Animated, { cancelAnimation, Easing, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import DraggableSheet, { SheetScrollView } from "./DraggableSheet";
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import SwipeBackBoundary from '../common/SwipeBackBoundary';
+import SheetGlass from "./SheetGlass";
+import SheetBackdrop, { useSheetBackdrop } from "./SheetBackdrop";
+import { SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
+import { MOTION, SNAP_SPRING } from "../../theme/motion";
+import { useOpenedOnce } from "./WhenOpened";
+import { KeepDark, DarkRoom } from "../../libs/jsx/tone";
+
+export interface GlassModalProps {
+  visible: boolean;
+  onClose: () => void;
+  onDismiss?: () => void;
+  /**
+   * @deprecated Ignored. Every drawer's backdrop blur has the same strength
+   * (SheetBackdrop), whatever the sheet passes.
+   */
+  blurIntensity?: number; // 0-100
+  /** @deprecated Ignored; the backdrop follows the theme. */
+  blurTint?: "dark" | "light" | "default";
+  children: React.ReactNode;
+  presentation?: "center" | "bottom";
+  maxHeight?: number | string;
+  /**
+   * Whether a centered card blurs the page behind it ("full") or only dims
+   * it ("panel", the default). Drawers (`presentation="bottom"`) always blur.
+   */
+  backdropScope?: "full" | "panel";
+  panelHeight?: number | string | RNAnimated.Value;
+  wrapPanel?: boolean;
+  // When false, disable closing via backdrop press and Android back button
+  dismissible?: boolean;
+  /** For static sheet content. Lists keep their own scroll container. */
+  scrollable?: boolean;
+  /**
+   * Hide while the wallet unlock prompt is up so it is not opened behind this
+   * sheet (see useYieldToWalletUnlock). Off only for the unlock sheet itself.
+   */
+  yieldToWalletUnlock?: boolean;
+  /** Floating panels use the same active-theme material as web. */
+  surface?: 'theme' | 'solid';
+  /** Continue the same pull after scrolling back to the top. Also enables
+   * full-panel drag on static content without an internal scroll view. */
+  dragFromContent?: boolean;
+  /** A drawer of rows that must never show the page through it: keeps the
+   *  backdrop blur above the sheet but paints the panel near solid. */
+  opaque?: boolean;
+}
+
+/** Drawers mid slide-out; a newly opened drawer finishes them at once. */
+const exiting = new Set<() => void>();
+
+function CardPanel({ offset, enabled, dragArea, onPullClose, ...props }: React.ComponentProps<typeof DraggableSheet>) {
+  return <Animated.View {...props} />;
+}
+
+/**
+ * A reusable modal with a blurred backdrop.
+ * - Drawers blur the page behind them through SheetBackdrop (see there for
+ *   the per-platform rules and the tinted scrim it falls back to). The Modal's
+ *   own fade carries the blur in and out with the sheet.
+ *
+ * `presentation="bottom"` is a drawer, not a floating card: it spans the full
+ * width and is welded to the bottom edge of the screen, with only its top
+ * corners rounded and only a top hairline. The device's bottom inset is
+ * padding *inside* the panel rather than a gap beneath it — as a gap it left a
+ * strip of the dimmed feed showing under every sheet in the app, and the panel
+ * read as hovering rather than as a drawer.
+ */
+const GlassModal: React.FC<GlassModalProps> = (props) => {
+  const opened = useOpenedOnce(props.visible);
+  return opened ? <MountedGlassModal {...props} /> : null;
+};
+
+const MountedGlassModal: React.FC<GlassModalProps> = ({
+  visible,
+  onClose,
+  onDismiss,
+  children,
+  presentation = "center",
+  maxHeight = "88%",
+  backdropScope = "panel",
+  panelHeight,
+  wrapPanel = true,
+  dismissible = true,
+  scrollable = false,
+  yieldToWalletUnlock = true,
+  surface = 'theme',
+  opaque = false,
+  dragFromContent = false,
+}) => {
+  usePerfProbe("GlassModal");
+  const insets = useSafeAreaInsets();
+  const yielded = useYieldToWalletUnlock(visible, yieldToWalletUnlock);
+  const { isMinimal, isLight, skin, theme } = useAppTheme();
+  // A sheet is its own themed surface. Opened from a `dark-surface` header
+  // (a profile with a community banner) it inherited KeepDark, so its white
+  // text stayed white on the light sheet. Outside dark rooms it starts fresh.
+  const inDarkRoom = React.useContext(DarkRoom);
+  const keepDark = React.useContext(KeepDark);
+  const isBottom = presentation === "bottom";
+  // Android drawers with their own panel slide in and out; everything else
+  // (and iOS, whose stacked modals dismiss together if one lingers) keeps the
+  // Modal's window fade.
+  const slides = isBottom && wrapPanel && Platform.OS === "android";
+  // Drawers in the default dark theme take web's liquid glass; the canvas
+  // themes, Minimal and System Light keep their own sheet material.
+  const glassDrawer = isBottom && !skin && !isMinimal && !isLight && theme !== "immersive";
+  const blurBackdrop = isBottom || backdropScope === "full";
+  // The Modal only renders this while it is up, so nothing samples the page
+  // once it has faded out.
+  const backdrop = useSheetBackdrop(blurBackdrop);
+  const MessageSurface = surface === 'theme' ? require("../DM/MessageSurface").default : null;
+  const { height: windowHeight } = useWindowDimensions();
+  // Drawers start below the screen and slide up once the panel has measured
+  // itself; they slide back down before the window goes away.
+  const translateY = useSharedValue(slides ? windowHeight : 0);
+  const backdropOpacity = useSharedValue(slides ? 0 : 1);
+  const backdropStyle = useAnimatedStyle(() => ({ opacity: backdropOpacity.value }));
+  const panelH = useRef(0);
+  const enterPending = useRef(slides);
+  const phase = useRef<"idle" | "in" | "out">("idle");
+  const scrollRef = useRef<ScrollView>(null);
+  const revealInput = () => {
+    const input = (TextInput as any).State?.currentlyFocusedInput?.();
+    if (input) scrollRef.current?.scrollResponderScrollNativeHandleToKeyboard(input, 24, true);
+  };
+  const slideIn = () => {
+    enterPending.current = false;
+    phase.current = "in";
+    translateY.value = withTiming(0, { duration: MOTION.open, easing: Easing.out(Easing.cubic) });
+    backdropOpacity.value = withTiming(1, { duration: MOTION.backdropIn });
+  };
+  const restoreTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (restoreTimer.current) clearTimeout(restoreTimer.current);
+  }, []);
+  const dragClose = () => {
+    if (!shownRef.current || !dismissible) return;
+    onClose();
+    // A parent can keep the drawer open to confirm a discarded draft.
+    if (restoreTimer.current) clearTimeout(restoreTimer.current);
+    restoreTimer.current = setTimeout(() => {
+      if (shownRef.current) translateY.value = withSpring(0, SNAP_SPRING);
+    }, 48);
+  };
+
+  // While the keyboard is up the panel is lifted clear of it, and the bottom
+  // inset it would otherwise reserve is under the keyboard — keeping it just
+  // parks a dead strip between the sheet and the keys.
+  const [keyboardUp, setKeyboardUp] = useState(false);
+  // Android lift, from the keyboard event alone. KeyboardAvoidingView's
+  // "height" mode re-measures itself against the event on every layout, and
+  // Android hands it the keyboardDidHide event as a *change* whose screenY is
+  // the main window's visible height — short of this edge-to-edge window by
+  // the status and navigation bars. So after the keyboard closed, every sheet
+  // stayed parked that far above the bottom, and on some phones the sheet
+  // bounced between the two heights for as long as it was open (a recovery
+  // sheet recorded on a Xiaomi did this ten times a second).
+  // `endCoordinates.height` is the keyboard above the navigation bar, and the
+  // panel here reaches the physical bottom, so the lift is that plus the bar.
+  const [androidLift, setAndroidLift] = useState(0);
+  const bottomInset = insets.bottom;
+  useEffect(() => {
+    if (!isBottom && !scrollable && Platform.OS === "ios") return;
+    const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+    const show = Keyboard.addListener(showEvent, (event) => {
+      setKeyboardUp(true);
+      if (Platform.OS === "android") {
+        setAndroidLift(Math.max(0, (event?.endCoordinates?.height ?? 0) + bottomInset));
+      }
+      requestAnimationFrame(revealInput);
+    });
+    const hide = Keyboard.addListener(hideEvent, () => {
+      setKeyboardUp(false);
+      setAndroidLift(0);
+    });
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, [isBottom, scrollable, bottomInset]);
+
+  // Android: a field on the screen underneath can still hold the keyboard when
+  // this sheet opens over it (the email-code field behind the account
+  // recovery sheet did). This window takes input focus from it, so it cannot
+  // be typed into any more, but the two windows then trade the keyboard back
+  // and forth. Captured while rendering — before this sheet's own fields mount
+  // and autofocus — and let go once the sheet is up, so a field inside the
+  // sheet is never the one blurred.
+  const shown = visible && !yielded;
+  const shownRef = useRef(shown);
+  shownRef.current = shown;
+  // A drawer stays mounted through its slide out; the Modal goes after it.
+  const [mounted, setMounted] = useState(shown);
+  if (shown && !mounted) setMounted(true);
+  useEffect(() => {
+    if (!slides) {
+      if (!shown) setMounted(false);
+      translateY.value = 0;
+      return;
+    }
+    if (shown) {
+      // A drawer opened from another one: the old one steps out at once
+      // instead of sliding away underneath.
+      exiting.forEach((finish) => finish());
+      // Already measured (re-opened mid slide-out): go straight back up.
+      // Otherwise the panel's first layout starts the slide.
+      if (phase.current === "in") return;
+      if (panelH.current > 0) slideIn();
+      else enterPending.current = true;
+      return;
+    }
+    if (!mounted) return;
+    enterPending.current = false;
+    phase.current = "out";
+    const out = panelH.current || windowHeight;
+    const finish = () => {
+      exiting.delete(finish);
+      if (shownRef.current) return;
+      panelH.current = 0;
+      phase.current = "idle";
+      enterPending.current = true;
+      cancelAnimation(backdropOpacity);
+      backdropOpacity.value = 0;
+      translateY.value = windowHeight;
+      setMounted(false);
+    };
+    exiting.add(finish);
+    backdropOpacity.value = withTiming(0, { duration: MOTION.backdropOut });
+    translateY.value = withTiming(out, {
+      duration: MOTION.close, easing: Easing.out(Easing.quad),
+    }, (done) => {
+      if (done) runOnJS(finish)();
+    });
+    return () => { exiting.delete(finish); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown, slides]);
+  const BackdropFade: React.ComponentType<any> = slides ? Animated.View : View;
+  const onPanelLayout = (e: { nativeEvent: { layout: { height: number } } }) => {
+    if (!slides) return;
+    const h = e.nativeEvent.layout.height;
+    panelH.current = h;
+    if (enterPending.current && shownRef.current) {
+      translateY.value = h;
+      slideIn();
+    }
+  };
+  const wasShown = useRef(false);
+  const inputBehind = useRef<unknown>(null);
+  const inputState = (TextInput as any).State;
+  if (shown && !wasShown.current && Platform.OS === "android") {
+    inputBehind.current = inputState?.currentlyFocusedInput?.() ?? null;
+  }
+  wasShown.current = shown;
+  useEffect(() => {
+    if (!shown || Platform.OS !== "android") return;
+    const behind = inputBehind.current;
+    inputBehind.current = null;
+    if (behind && inputState?.currentlyFocusedInput?.() === behind) {
+      inputState.blurTextInput(behind);
+    }
+  }, [shown, inputState]);
+
+  const Panel = isBottom ? DraggableSheet : CardPanel;
+  const ContentScroll = isBottom ? SheetScrollView : ScrollView;
+  const dragArea = scrollable ? (dragFromContent ? "handoff" : "panel") : (dragFromContent ? "panel" : "header");
+
+  return (
+    <Modal
+      visible={slides ? mounted : shown}
+      transparent
+      // Drawers draw their own slide and backdrop fade (see above); cards
+      // keep the window fade.
+      animationType={slides ? "none" : "fade"}
+      // Prevent Android back button from closing when not dismissible
+      onRequestClose={dismissible ? onClose : () => {}}
+      // Stepping aside for the unlock prompt is not the sheet closing.
+      onDismiss={yielded ? undefined : onDismiss}
+      hardwareAccelerated
+      // Every other sheet in the app sets this; GlassModal was the one that
+      // did not, so on Android its window stopped short of the system bars and
+      // the dim never reached them. A bottom sheet then sat above the gesture
+      // bar AND paid the inset again as padding, which is the double gap that
+      // left a strip of the feed showing under it.
+      statusBarTranslucent
+      navigationBarTranslucent
+    >
+      {/* The insets are spent on the foreground, never on this container, so
+          the dim (and the blur) reach the status bar and the gesture bar
+          instead of stopping short of both. */}
+      <KeepDark.Provider value={inDarkRoom && keepDark}>
+      <GestureHandlerRootView style={styles.container}>
+      <SwipeBackBoundary onBack={dismissible ? onClose : undefined} enabled={visible && !yielded && dismissible}>
+      <View style={styles.container}>
+        {/* Drawers (and "full" cards) blur the page behind them; a centered
+            card keeps the plain dim it always had. A tap anywhere on it still
+            dismisses. */}
+        {blurBackdrop ? (
+          <BackdropFade style={slides ? [StyleSheet.absoluteFill, backdropStyle] : StyleSheet.absoluteFill}>
+          <TouchableOpacity
+            activeOpacity={1}
+            onPress={() => { if (dismissible && shownRef.current) onClose(); }}
+            style={StyleSheet.absoluteFill}
+          >
+            <SheetBackdrop backdrop={backdrop} />
+          </TouchableOpacity>
+          </BackdropFade>
+        ) : Platform.OS === "android" ? (
+          <TouchableOpacity
+            activeOpacity={1}
+            onPress={() => { if (dismissible) onClose(); }}
+            style={StyleSheet.absoluteFill}
+          />
+        ) : (
+          <TouchableOpacity
+            activeOpacity={1}
+            onPress={() => {
+              if (dismissible) onClose();
+            }}
+            style={StyleSheet.absoluteFill}
+          >
+            <View style={{ ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.35)" }} />
+          </TouchableOpacity>
+        )}
+
+        {/* The insets live on this layer, not on the KeyboardAvoidingView:
+            `behavior="padding"` composes its own paddingBottom over whatever
+            style it is handed, so a bottom inset set there is silently dropped.
+            A drawer wants none of it anyway — it owns the bottom edge. */}
+        <View
+          style={[
+            styles.foreground,
+            {
+              paddingTop: insets.top,
+              paddingBottom: isBottom ? 0 : insets.bottom,
+            },
+          ]}
+          pointerEvents="box-none"
+        >
+          {/* Keyboard handling lives here so every GlassModal sheet gets it:
+              Android is edge-to-edge (SDK 54), where the window no longer
+              resizes for the keyboard, so inputs in bottom sheets were
+              covered. iOS keeps KeyboardAvoidingView ("padding"); Android
+              pads by the measured lift above instead (see androidLift). No
+              keyboardVerticalOffset: the modal window starts at the top of
+              the screen and this view's layout y already includes the
+              foreground's top padding, so an offset counts the status bar
+              twice and parks the sheet that far above the keys. */}
+          <KeyboardAvoidingView
+            behavior={Platform.OS === "ios" ? "padding" : undefined}
+            enabled={Platform.OS === "ios"}
+            style={[
+              styles.foregroundWrapper,
+              {
+                justifyContent: isBottom ? "flex-end" : "center",
+                paddingHorizontal: isBottom ? 0 : 16,
+              },
+              // A centered card's foreground already pads the navigation bar.
+              Platform.OS === "android" && androidLift > 0
+                ? { paddingBottom: isBottom ? androidLift : Math.max(0, androidLift - bottomInset) }
+                : null,
+            ]}
+          >
+            {wrapPanel ? (
+              <Panel
+                offset={translateY}
+                enabled={shown && dismissible}
+                dragArea={dragArea}
+                onPullClose={dragClose}
+                onLayout={onPanelLayout}
+                style={[
+                  styles.panel,
+                  isBottom ? styles.panelDrawer : styles.panelCard,
+                  isMinimal && (isBottom ? styles.minimalPanelDrawer : styles.minimalPanelCard),
+                  glassDrawer && styles.glassPanelDrawer,
+                  theme === 'scroller' && (isBottom
+                    ? { borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopColor: '#39393D' }
+                    : { borderRadius: 18, borderColor: '#343438' }),
+                  {
+                    maxHeight: maxHeight as any,
+                    height: panelHeight as any,
+                    paddingBottom: isBottom && !keyboardUp ? insets.bottom : 0,
+                  },
+                ]}
+              >
+                {glassDrawer ? <SheetGlass blur={!opaque} backdropBlurred={!opaque && backdrop.blurred} /> : MessageSurface ? <MessageSurface /> : null}
+                {scrollable ? (
+                  <ContentScroll
+                    ref={scrollRef}
+                    style={{ flexShrink: 1 }}
+                    onLayout={() => { if (keyboardUp) requestAnimationFrame(revealInput); }}
+                    onContentSizeChange={() => { if (keyboardUp) requestAnimationFrame(revealInput); }}
+                    keyboardShouldPersistTaps="handled"
+                    nestedScrollEnabled
+                    bounces={false}
+                    scrollEventThrottle={16}
+                  >
+                    {children}
+                  </ContentScroll>
+                ) : children}
+              </Panel>
+            ) : (
+              children
+            )}
+          </KeyboardAvoidingView>
+        </View>
+      </View>
+      </SwipeBackBoundary>
+      </GestureHandlerRootView>
+      </KeepDark.Provider>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  foreground: {
+    flex: 1,
+  },
+  foregroundWrapper: {
+    flex: 1,
+    alignItems: "center",
+  },
+  panel: {
+    width: "100%",
+    overflow: "hidden",
+    // Opaque: these panels sit over chat/video, and the old 68% fill let
+    // content bleed through behind text.
+    backgroundColor: "#0C0C0E",
+    borderColor: "rgba(255,255,255,0.14)",
+  },
+  panelCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+  },
+  // Welded to the bottom and both sides: the only edge that can show a border
+  // is the top one, and the only corners that can be round are the top two.
+  panelDrawer: {
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    borderTopWidth: 1,
+  },
+  glassPanelDrawer: {
+    backgroundColor: "transparent",
+    borderColor: SHEET_GLASS_BORDER,
+  },
+  // Minimal: pure black panel, one hairline where it meets the page — all
+  // four sides on a floating card, the top edge only on a drawer.
+  minimalPanelCard: {
+    backgroundColor: "#000",
+    borderColor: MINIMAL_HAIRLINE,
+    borderWidth: 1,
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  minimalPanelDrawer: {
+    backgroundColor: "#000",
+    borderColor: MINIMAL_HAIRLINE,
+    borderTopWidth: 1,
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+});
+
+export default GlassModal;
