@@ -1,0 +1,398 @@
+name: Manual mobile update
+
+# Publishes the JS bundle to EAS Update, so a JS-only fix reaches installed
+# apps without a 200 MB APK and a manual release.
+#
+# Explicit releases only. The separately disabled scheduled OTA workflow stays disabled.
+# This route uses the same environment, runtime and bundle preflight guards.
+#
+# READ THIS BEFORE CHANGING THE PUBLISH STEP.
+#
+# On 2026-09-05 this workflow bricked every device that applied its output. The
+# app reads all of its configuration through `@env` (react-native-dotenv), whose
+# babel plugin inlines values AT BUNDLE TIME out of process.env. An EAS *build*
+# is handed those automatically from the project's EAS environment variables; a
+# bare `eas update` on a CI runner is handed nothing, so every value bundled as
+# undefined, `SUPABASE_PUBLISHABLE_KEY || ""` became an empty string, and
+# `createClient(url, "")` threw at module load. The app died before it rendered
+# — no error boundary, no in-app recovery, nothing the user could do but
+# uninstall. Recovery took a roll-back-to-embedded directive.
+#
+# That is why `--environment` below is load-bearing, and why the preflight
+# refuses to publish a bundle that does not contain the config. Neither is
+# optional or tidy-up; they are the whole reason this file can be trusted.
+#
+# Two further limits worth keeping in mind:
+#
+#   - An update only reaches binaries built at the SAME runtimeVersion. Bump it
+#     and every installed app stops receiving updates until a new build ships.
+#     That is the safety contract, not a bug — it is what stops a bundle
+#     reaching a binary without the native module it calls.
+#   - Native changes cannot ride an update. Anything under android/ or ios/, a
+#     new native dependency, a manifest attribute — all of it needs a build. The
+#     summary step below flags when a published commit touched those paths.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: >-
+          EAS update branch(es) to publish to, space separated.
+          Defaults to every channel that has builds in circulation.
+        default: production preview
+        required: false
+      check_only:
+        description: Run the preflight and stop without publishing.
+        type: boolean
+        default: false
+      platform:
+        description: Mobile platform to publish; use android while Apple publication is held.
+        type: choice
+        options: [both, android, ios]
+        default: both
+      source_ref:
+        description: Exact commit SHA for an isolated native-runtime preview; leave blank for the dispatched ref.
+        required: false
+        default: ''
+
+jobs:
+  decide:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.repository == 'Riftn/riftn-mobile' && !github.event.repository.private &&
+       github.event.workflow_run.workflow_id == 319279511 &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.run_attempt == 1 && github.run_attempt == 1 &&
+       github.event.workflow_run.head_repository.id == github.event.repository.id &&
+       contains(github.event.workflow_run.head_commit.message, 'Riftn OTA tree: '))
+    name: Pick the commit to publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+      contents: read
+    outputs:
+      publish: ${{ steps.pick.outputs.publish }}
+      sha: ${{ steps.pick.outputs.sha }}
+      branches: ${{ steps.pick.outputs.branches }}
+      last: ${{ steps.pick.outputs.last }}
+      runtime: ${{ steps.runtime.outputs.runtime }}
+      queue: ${{ steps.runtime.outputs.queue }}
+    steps:
+      - name: Pick
+        id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          INPUT_BRANCH: ${{ github.event.inputs.branch }}
+          INPUT_SOURCE_REF: ${{ github.event.inputs.source_ref }}
+          EVENT: ${{ github.event_name }}
+          DISPATCH_SHA: ${{ github.sha }}
+        run: |
+          LAST="$(gh api "repos/$REPO/git/ref/tags/ota-published-preview" --jq .object.sha 2>/dev/null || true)"
+          echo "last=$LAST" >> "$GITHUB_OUTPUT"
+
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            # A manual dispatch is the release: publish exactly what was asked.
+            if [ -n "$INPUT_SOURCE_REF" ]; then
+              if [[ ! "$INPUT_SOURCE_REF" =~ ^[0-9a-f]{40}$ ]] || [ "$INPUT_BRANCH" != "preview" ]; then
+                echo "::error::An isolated source must be an exact commit SHA published only to preview."
+                exit 1
+              fi
+              DISPATCH_SHA="$(gh api "repos/$REPO/commits/$INPUT_SOURCE_REF" --jq .sha)"
+            fi
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            echo "sha=$DISPATCH_SHA" >> "$GITHUB_OUTPUT"
+            echo "branches=${INPUT_BRANCH:-production preview}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Only a protected, explicitly marked client import can ship automatically.
+          set -euo pipefail
+          SHA="$(jq -er '.workflow_run.head_sha' "$GITHUB_EVENT_PATH")"
+          test "$SHA" = "$DISPATCH_SHA"
+          test "$SHA" = "$(gh api "repos/$REPO/commits/main" --jq .sha)"
+          gh api "repos/$REPO/commits/$SHA" > "$RUNNER_TEMP/release.json"
+          gh api "repos/$REPO/commits/$SHA/pulls" > "$RUNNER_TEMP/merged.json"
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          root = pathlib.Path(os.environ['RUNNER_TEMP'])
+          commit = json.loads((root / 'release.json').read_text())
+          pulls = json.loads((root / 'merged.json').read_text())
+          release = commit['commit']
+          tree = release['tree']['sha']
+          if commit['author']['id'] != 116843671 or len(commit['parents']) != 1:
+              raise SystemExit('Unexpected release author or history')
+          [pr] = [p for p in pulls if p['merge_commit_sha'] == commit['sha'] and p['merged_at']]
+          if (pr['user']['id'] != 116843671 or pr['head']['repo']['id'] != 1310488539
+                  or pr['base']['ref'] != 'main' or not re.fullmatch('public/client-[a-f0-9]{12}', pr['head']['ref'])):
+              raise SystemExit('Expected a reviewed client import')
+          message = release['message'].splitlines()
+          if message.count('Riftn OTA tree: ' + tree) != 1 or not any(re.fullmatch('Riftn revision: [a-f0-9]{40}', line) for line in message):
+              raise SystemExit('Release metadata does not match the tested snapshot')
+          files = commit['files']
+          if not 0 < len(files) < 300 or any(not re.fullmatch(
+                  r'(?:components|config|context|hooks|i18n|libs|navigation|screens|services|store|theme|types)/[\w./@()+ -]+\.(?:tsx?|jsx?|json)',
+                  f['filename']) or f['status'] not in ('added','modified','removed') for f in files):
+              raise SystemExit('Require manual review for changes outside client code')
+          PY
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "branches=production" >> "$GITHUB_OUTPUT"
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
+      - name: Resolve the native update runtime
+        id: runtime
+        if: steps.pick.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SELECTED_SHA: ${{ steps.pick.outputs.sha }}
+          INPUT_SOURCE_REF: ${{ github.event.inputs.source_ref }}
+        run: |
+          runtime_for() {
+            gh api "repos/$REPO/contents/app.json?ref=$1" --jq .content \
+              | base64 --decode | jq -er '.expo.runtimeVersion | select(type == "string")'
+          }
+          RUNTIME="$(runtime_for "$SELECTED_SHA")"
+          MAIN_RUNTIME="$(runtime_for main)"
+          if [[ ! "$RUNTIME" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$ ]]; then
+            echo "::error::The selected commit must declare a fixed, valid update runtime."
+            exit 1
+          fi
+          if [ -n "$INPUT_SOURCE_REF" ] && [ "$RUNTIME" = "$MAIN_RUNTIME" ]; then
+            echo "::error::An isolated source must use a different native runtime from main."
+            exit 1
+          fi
+          echo "runtime=$RUNTIME" >> "$GITHUB_OUTPUT"
+          QUEUE=ota-publish
+          if [ "$RUNTIME" != "$MAIN_RUNTIME" ]; then QUEUE="ota-publish-$RUNTIME"; fi
+          echo "queue=$QUEUE" >> "$GITHUB_OUTPUT"
+          echo "Selected commit $SELECTED_SHA with update runtime $RUNTIME."
+
+  publish:
+    name: Publish JS bundle
+    needs: decide
+    # GitHub replaces an older pending job in the same group even when
+    # cancel-in-progress is false. Separate native runtimes must not replace
+    # each other's repairs; updates for the same runtime remain serialized.
+    concurrency:
+      group: ${{ needs.decide.outputs.queue }}
+      cancel-in-progress: false
+    if: needs.decide.outputs.publish == 'true'
+    permissions:
+      # write only to move the ota-published-preview tag after a publish.
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # Read through env so the steps below can test for it — the secrets
+      # context is not available in an `if:` directly.
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      # Metro's source-map export exceeds Node's default heap on this bundle.
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - name: Require publishing credentials
+        if: env.EXPO_TOKEN == ''
+        run: |
+          echo "::error::Missing Expo publishing credential"
+          exit 1
+
+      - uses: actions/checkout@v4
+        if: env.EXPO_TOKEN != ''
+        with:
+          # The green main commit decide picked, or the dispatched ref.
+          ref: ${{ needs.decide.outputs.sha }}
+          # Full history so the native-change check can diff against the last
+          # published commit, which may be several merges back.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        if: env.EXPO_TOKEN != ''
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        if: env.EXPO_TOKEN != ''
+        run: npm ci --legacy-peer-deps
+
+      - uses: expo/expo-github-action@v8
+        if: env.EXPO_TOKEN != ''
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Verify public delivery before publishing
+        run: node scripts/production-routing.mjs
+
+      - name: Preflight - prove the config lands in a real bundle
+        if: env.EXPO_TOKEN != ''
+        run: |
+          # The outage this guards against was invisible to every check we had:
+          # the publish succeeded, the update server answered 200, and the
+          # bundle it served killed the app on launch. A publish is not verified
+          # by anything the publish itself reports. The only honest test is to
+          # build a bundle the same way the publish will and look inside it.
+          #
+          # production is the strictest environment and a superset of preview,
+          # so one export covers both branches.
+          #
+          # env:list and env:exec take the environment POSITIONALLY on this CLI
+          # and reject --environment / --non-interactive, unlike almost every
+          # other eas subcommand. Print the version and the signatures next to
+          # the calls so the next flag rename is one log read, not one release.
+          eas --version
+          echo "--- eas env:exec ---"; eas env:exec --help || true
+
+          echo "Variables the production environment resolves (values hidden):"
+          eas env:list production | sed -E 's/=.*/= <set>/'
+
+          eas env:exec production \
+            "npx expo export --platform android --output-dir /tmp/otacheck"
+
+          # A correctly configured bundle contains the Supabase host. One built
+          # without env does not, and that is exactly the difference between a
+          # working app and one that throws "supabaseKey is required" before it
+          # renders. Grep for the value's shape; never print the value.
+          if grep -rqs "supabase.co" /tmp/otacheck; then
+            echo "Preflight OK - bundled config is present."
+          else
+            echo "::error::Bundle contains no Supabase host, so the app config did not resolve. Refusing to publish."
+            exit 1
+          fi
+
+      - name: Check the release is still current
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTED_SHA: ${{ needs.decide.outputs.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$TESTED_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$TESTED_SHA"
+
+      - name: Preflight only, nothing published
+        if: env.EXPO_TOKEN != '' && github.event.inputs.check_only == 'true'
+        run: |
+          {
+            echo "### Preflight only"
+            echo
+            echo "Config resolves and lands in a bundle. Nothing was published."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the JS bundle
+        if: env.EXPO_TOKEN != '' && github.event.inputs.check_only != 'true'
+        env:
+          # An app only receives updates published to the channel it was built
+          # on, and eas.json hands out two: `production` builds listen on
+          # production, while `preview` — and `test-apk`, which extends it, the
+          # profile behind the APK people are actually given — listen on
+          # preview. Publishing to production alone meant every installed test
+          # build sat there never seeing an update.
+          UPDATE_BRANCHES: ${{ needs.decide.outputs.branches }}
+          UPDATE_PLATFORM: ${{ github.event.inputs.platform || 'both' }}
+        run: |
+          # Read the subject out of git rather than interpolating it into the
+          # command, so a commit message cannot become shell.
+          MESSAGE="$(git log -1 --pretty=%s)"
+          # Unquoted on purpose: this is a space-separated list, not one branch.
+          case "$UPDATE_PLATFORM" in
+            both) PLATFORMS="android ios" ;;
+            android|ios) PLATFORMS="$UPDATE_PLATFORM" ;;
+            *) echo "::error::Invalid update platform"; exit 1 ;;
+          esac
+          for BRANCH in $UPDATE_BRANCHES; do
+            [[ "$BRANCH" =~ ^[a-zA-Z0-9_.-]+$ ]] || exit 1
+            # Each EAS branch takes the environment of the same name, so a
+            # preview bundle is built with preview config rather than
+            # production's. Without --environment the runner holds no app config
+            # at all and the bundle is a crash on launch — see the header.
+            case "$BRANCH" in
+              production) ENVIRONMENT=production ;;
+              *)          ENVIRONMENT=preview ;;
+            esac
+            # Only the two platforms that ship. app.json still carries a web
+            # block from the Expo template and `--platform all` honours it, so a
+            # publish also bundles for web and dies on the first native-only
+            # import it meets (react-native-agora). The web product is a
+            # separate repo and never receives these updates.
+            for PLATFORM in $PLATFORMS; do
+              echo "Publishing to $BRANCH ($PLATFORM) with $ENVIRONMENT config"
+              eas update --branch "$BRANCH" --platform "$PLATFORM" --environment "$ENVIRONMENT" --message "$MESSAGE" --non-interactive --json > "$RUNNER_TEMP/$BRANCH-$PLATFORM.json"
+              jq -e --arg platform "$PLATFORM" '.[] | select(.platform == $platform) | .id' "$RUNNER_TEMP/$BRANCH-$PLATFORM.json"
+            done
+          done
+
+      - name: Verify the production manifests
+        if: >-
+          github.event.inputs.check_only != 'true' &&
+          contains(format(' {0} ', needs.decide.outputs.branches), ' production ')
+        env:
+          RELEASE_RUNTIME: ${{ needs.decide.outputs.runtime }}
+          RELEASE_PLATFORM: ${{ github.event.inputs.platform || 'both' }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, time, urllib.request
+          runtime = os.environ['RELEASE_RUNTIME']
+          target = os.environ['RELEASE_PLATFORM']
+          project = json.loads(pathlib.Path('app.json').read_text())['expo']['extra']['eas']['projectId']
+          time.sleep(15)
+          for platform in (['android', 'ios'] if target == 'both' else [target]):
+              path = pathlib.Path(os.environ['RUNNER_TEMP']) / f'production-{platform}.json'
+              [expected] = [item['id'] for item in json.loads(path.read_text())
+                            if item['platform'] == platform and item['runtimeVersion'] == runtime]
+              req = urllib.request.Request('https://u.expo.dev/' + project, headers={
+                  'User-Agent': 'Expo/55',
+                  'expo-platform': platform, 'expo-runtime-version': runtime, 'expo-channel-name': 'production',
+                  'expo-protocol-version': '1', 'Accept': 'multipart/mixed,application/expo+json,application/json'})
+              with urllib.request.urlopen(req, timeout=25) as response:
+                  raw = response.read().decode()
+              manifest = json.JSONDecoder().raw_decode(raw[raw.index('{"id":'):])[0]
+              if (manifest['id'] != expected or manifest['runtimeVersion'] != runtime
+                      or manifest['metadata']['branchName'] != 'production'):
+                  raise SystemExit(f'{platform} delivery unconfirmed. Reconcile before retrying.')
+              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as report:
+                  print(f'Verified production {platform} update {expected}', file=report)
+          PY
+
+      - name: Record the published commit
+        if: >-
+          github.ref_name == 'main' && github.event.inputs.source_ref == '' &&
+          env.EXPO_TOKEN != '' && github.event.inputs.check_only != 'true' &&
+          (github.event.inputs.platform == '' || github.event.inputs.platform == 'both') &&
+          contains(format(' {0} ', needs.decide.outputs.branches), ' preview ')
+        run: |
+          # The scheduled run compares main against this tag to decide whether
+          # there is anything new. A failure here only costs a repeat publish.
+          git push --force origin "HEAD:refs/tags/ota-published-preview" \
+            || echo "::warning::Could not move ota-published-preview; the next scheduled run may republish."
+
+      - name: Flag native changes an update cannot carry
+        if: env.EXPO_TOKEN != '' && github.event.inputs.check_only != 'true'
+        env:
+          LAST: ${{ needs.decide.outputs.last }}
+          BRANCHES: ${{ needs.decide.outputs.branches }}
+        run: |
+          # Everything since the previous publish, not only the last merge.
+          BASE="HEAD~1"
+          if [ -n "$LAST" ] && git cat-file -e "$LAST^{commit}" 2>/dev/null; then BASE="$LAST"; fi
+          NATIVE="$(git diff --name-only "$BASE"..HEAD -- android ios app.json package.json || true)"
+          {
+            echo "### OTA published"
+            echo
+            echo "Branch: \`$BRANCHES\`"
+            echo "Commit: \`$(git log -1 --pretty='%h %s')\`"
+            if [ -n "$NATIVE" ]; then
+              echo
+              echo "**Commits in this update touched native config.** An update carries JS only,"
+              echo "so the following need a build before they reach anyone:"
+              echo
+              echo '```'
+              echo "$NATIVE"
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
