@@ -1,4 +1,31 @@
 {
+  "guestPass": {
+    "style": {
+      "black-tie": "Zwarte strik",
+      "steel": "Geborsteld staal",
+      "cut": "Schuine snede",
+      "portal": "Poort",
+      "engraved": "Gegraveerd",
+      "frequency": "Frequentie",
+      "spine": "Rug",
+      "finder": "Zoeker",
+      "box-office": "Kassa",
+      "echo": "Weerklank"
+    },
+    "bg": {
+      "cover": "Mijn omslag",
+      "many": "Wij zijn met velen",
+      "legion": "Het Legioen",
+      "ascii": "ASCII-tv",
+      "rift": "Breuk",
+      "sound": "Vol gas",
+      "vortex": "Waarnemingshorizon",
+      "reactor": "Pulsmotor",
+      "shatterfall": "Glasregen",
+      "warp": "Lichtsnelheid",
+      "phase": "Faseverschuiving"
+    }
+  },
   "chatHold": {
     "gifCopied": "GIF gekopieerd"
   },
@@ -2750,6 +2777,7 @@
     "system": "Systeem",
     "systemLight": "Systeem Licht",
     "colourful": "Kleurrijk",
+    "scroller": "Scroller",
     "immersive": "Meeslepend",
     "minimal": "Minimaal",
     "cosmic": "Kosmische Pixels",

@@ -44,16 +44,20 @@ const CommunityCard: React.FC<Props> = ({ community, role, onPress, grouped }) =
       isMinimal && styles.minimalCard,
       themeChoice === "colourful" && (grouped ? styles.group : styles.colourful),
     ]}>
-      {community.banner_url ? (
-        <Image
-          source={storageImageSource(community.banner_url, rowWidth)}
-          style={[styles.bannerBg, darkCover && { opacity: 1 }]}
-          contentFit="cover"
-        />
-      ) : (
-        <EntityCover kind="community" source={{ id: community.id, title: community.name }} variant="scene" style={[styles.bannerBg, darkCover && { opacity: 1 }]} />
-      )}
-      <View style={[styles.bannerScrim, darkCover ? styles.coverShade : isLight && styles.bannerScrimLight]} />
+      {/* In a box of its own: a picture straight in the card counts as media, and
+          the light themes then keep every word on it white. */}
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        {community.banner_url ? (
+          <Image
+            source={storageImageSource(community.banner_url, rowWidth)}
+            style={[styles.bannerBg, darkCover && { opacity: 1 }]}
+            contentFit="cover"
+          />
+        ) : (
+          <EntityCover kind="community" source={{ id: community.id, title: community.name }} variant="scene" style={[styles.bannerBg, darkCover && { opacity: 1 }]} />
+        )}
+        <View style={[styles.bannerScrim, darkCover ? styles.coverShade : isLight && styles.bannerScrimLight]} />
+      </View>
       <View style={[styles.avatarWrap, themeChoice === "colourful" && styles.avatarRim]}>
         {community.avatar_url ? (
           <Image source={storageImageSource(community.avatar_url, 48)} style={styles.avatar} contentFit="cover" />

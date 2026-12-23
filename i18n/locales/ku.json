@@ -1,4 +1,55 @@
 {
+  "guestPass": {
+    "style": {
+      "black-tie": "Papyona Reş",
+      "steel": "Pola Firçekirî",
+      "cut": "Birîna Xwar",
+      "portal": "Derî",
+      "engraved": "Kolandî",
+      "frequency": "Frekans",
+      "spine": "Pişt",
+      "finder": "Vîzor",
+      "box-office": "Gîşe",
+      "echo": "Deng vedan"
+    },
+    "bg": {
+      "cover": "Wêneyê bergê min",
+      "many": "Em Pir in",
+      "legion": "Lejyon",
+      "ascii": "ASCII TV",
+      "rift": "Şikestin",
+      "sound": "Bi Tevahî Hêz",
+      "vortex": "Asoya Bûyerê",
+      "reactor": "Motora Nebzê",
+      "shatterfall": "Barana Camê",
+      "warp": "Leza Ronahiyê",
+      "phase": "Guherîna Fazê"
+    }
+  },
+  "jackpotPage": {
+    "potLabel": "Xelata Mezin",
+    "menuLabel": "Xelata Mezin"
+  },
+  "books": {
+    "tabSerials": "Rêzefîlm",
+    "tabLibrary": "Pirtûkxaneya Min",
+    "tabClassics": "Klasîkên Belaş",
+    "sample": "Nimûne",
+    "read": "Xwendin",
+    "friendsReading": "Hevalên te dixwînin",
+    "title": "Pirtûk",
+    "navTile": "Pirtûk"
+  },
+  "myFiles": {
+    "uploadFiles": "Pelan Bar Bike",
+    "newFolder": "Peldanka Nû",
+    "folders": "Peldank",
+    "emptyTitle": "Hêj Pel Tune",
+    "addTitle": "Li Pelên Min Zêde Bike",
+    "topLevel": "Pelên Min",
+    "title": "Pelên Min",
+    "navTile": "Pelên Min"
+  },
   "chatHold": {
     "gifCopied": "GIF hat kopîkirin"
   },
@@ -1995,7 +2046,7 @@
     "7ddb44d8a533": "niha",
     "7dddf40a4cf7": "stûdyoyeke tomarkirinê ya pir biçûk",
     "7df7a5aaeb96": "{{value1}} (danûstandin {{value2}})",
-    "7e50e2667b86": "Şandiya nû",
+    "7e50e2667b86": "Posteke Nû",
     "7e9385fecce1": "Berî ku beşdarî parvekirina zindî bibî, vê projeyê li ewrê tomar bike.",
     "7e94ef2e9800": "Daneyên îmzeya mint di bersiva serverê de tune ne",
     "7eac8ea9382b": "Bêserûber, bi enerjî, binerd",
@@ -2686,7 +2737,7 @@
     "f53509ca2768": "Guhertin piştrast bû lê USDC hîn xuya nebûye. Piştî demekê berdewam bike.",
     "f5410e322a88": "Berî wergirtina guhertinên hevpar, tomarkirina ewr a li bendê temam bike. Reşnivîsa te ya herêmî hat parastin.",
     "f5435e9c4db6": "robotek piçûk ku nebatek av dide",
-    "f59ab8d1331b": "Bêsernav",
+    "f59ab8d1331b": "Bê sernav",
     "f5a7643bdaac": "Şopandina bikarhêner bi ser neket",
     "f5b17eee7801": "Du artêşên fîgurên satrancê yên 3D yên peykersazkirî li ser taxteyek ronîkirî di King's Gambit de rû bi rû ne",
     "f5f71428216b": "Daneyên berîkê xera bûne",
@@ -4008,7 +4059,7 @@
     "webOnlyHint": "Vê li riftn.com biqedîne. Di Safari de vedibe."
   },
   "nav": {
-    "jackpot": "Jackpot",
+    "jackpot": "Xelata Mezin",
     "shortcutPicker": {
       "destination": "{{name}} bar bike bo",
       "title": "Kurteriyekê bar bike"
@@ -4046,9 +4097,9 @@
     "staking": "Staking",
     "superpowers": "Hêzên Super",
     "governance": "Rêveberî",
-    "moderation": "Moderation",
+    "moderation": "Çavdêriya Naverokê",
     "dao": "DAO",
-    "careers": "Kar",
+    "careers": "Karûbar",
     "glossary": "Ferheng",
     "create": "Biafirîne",
     "login": "Têkeve / Tomar bibe",
@@ -4253,6 +4304,8 @@
     "postCount_other": "{{count}} şandî"
   },
   "settings": {
+    "whoCanCall": "Kî dikare ji min re telefon bike?",
+    "autoChapters": "Beşên Otomatîk li ser Vîdeoyên Min",
     "groupStreaming": "Weşana zindî",
     "doubleTapReactionDesc": "Du caran li postekê bixe da ku vê bişînî. Bigire da ku reaksiyoneke din hilbijêrî.",
     "doubleTapReaction": "Reaksiyona du caran lêxistin",
@@ -4438,6 +4491,7 @@
     "system": "Pergal",
     "systemLight": "Pergal ronî",
     "colourful": "Colourful",
+    "scroller": "Xişandin",
     "immersive": "Tevlêker",
     "minimal": "Mînîmal",
     "cosmic": "Pîkselên Gerdûnî",
@@ -4683,7 +4737,7 @@
     "socialLinksDesc": "X, Instagram, TikTok, YouTube, Discord, Telegram",
     "yourContent": "Naveroka te",
     "yourVideos": "Vîdyoyên te",
-    "savedPosts": "Şandiyên tomarkirî",
+    "savedPosts": "Postên Tomarkirî",
     "drafts": "Reşnivîs",
     "about": "Derbarê",
     "appVersion": "Guhertoya sepanê",
@@ -5253,7 +5307,7 @@
     "embed": "Bi cih bike",
     "copyEmbedCode": "Koda bicihkirinê kopî bike",
     "embedCodeCopied": "Koda bicihkirinê hat kopîkirin",
-    "options": "Vebijêrk",
+    "options": "Vebijark",
     "sendTip": "Bexşîş Bişîne",
     "queue": "Rêz",
     "watchList": "Lîsteya temaşekirinê",
@@ -5851,6 +5905,11 @@
     "hideBalance": "Balansê veşêre"
   },
   "bookmarks": {
+    "folders": "Peldank",
+    "oldestPosts": "Postên Kevn",
+    "lastSaved": "Tomarkirina Dawî",
+    "everything": "Hemû",
+    "saved": "Tomarkirî",
     "title": "Nîşankiriyên te",
     "savedCount": "{{count}} şandiya tomarkirî",
     "savedCountPlural": "{{count}} şandiyên tomarkirî",
@@ -6268,6 +6327,7 @@
     "global": "Cîhanî"
   },
   "features": {
+    "options": "Vebijark",
     "private": {
       "switchLabel": "Taybet: tenê tu û tîm wê dibînin",
       "makePublic": "Giştî bike",
@@ -7560,6 +7620,13 @@
     "didYouMean": "Mebesta te {{email}} bû?"
   },
   "careers": {
+    "hiringTitle": "Karmend digerin?",
+    "hiringLine": "Karmend digerin? Rûpelên xwe yên Kariyerê belaş bistînin.",
+    "interviewsOnVideo": "Hevpeyvîn li ser Riftn Video pêk tên.",
+    "postJob": "Derbarê karê de daxuyaniyekê belav bike",
+    "seeRoles": "Rolan Bibîne",
+    "workAtRiftn": "Li Riftn bixebite",
+    "pageTitle": "Karûbar",
     "title": "Karên li Riftn",
     "subtitle": "Tevlî tîma ku pêşeroja medyaya civakî ya nenavendî ava dike bibe",
     "intro": "Em li kesên dilşewat digerin ku dixwazin bibin beşek ji pêla bê ya medyaya civakî — ya ku afirîner û civakan dide pêşiyê. Hemû rol bi tevahî ji dûr ve û bi demjimêrên nerm in.",
@@ -9089,7 +9156,7 @@
     "disputesIntroEscrowed": "Fonên di emanetê de di navbera karker û weşanger de parve bike. Banga li ser zincîrê û nûkirina rewşa databasê bi hev re pêk tên.",
     "disputesIntroLedger": "Tomar bike ka her nakokî çawa hat çareserkirin. Tu xelat li ser zincîrê di emanetê de nîne, ji ber vê yekê parvekirina li jêr biryara nivîskî ye — “niha pereyê karker bide” nîşan bike da ku para wî ji berîka xwe wekî beşek ji çareserkirinê bişînî.",
     "noDisputes": "Tu nakokiyên vekirî nînin 🎉",
-    "untitled": "Bêsernav",
+    "untitled": "Bê sernav",
     "openedBy": "vekirî ji aliyê",
     "unreleased": "{{amount}} {{currency}} nehatiye berdan",
     "onchainId": "nasnameya li ser zincîrê: {{id}}",
@@ -9505,7 +9572,7 @@
     "editProfile": "Profîlê biguherîne",
     "likedPosts": "Şandiyên ecibandî",
     "yourPosts": "Şandiyên te",
-    "savedPosts": "Şandiyên tomarkirî",
+    "savedPosts": "Postên Tomarkirî",
     "myLibrary": "Pirtûkxaneya min",
     "repostsQuotes": "Ji nû ve weşandin û jêgirtin",
     "uploads": "Barkirin",
@@ -10497,7 +10564,7 @@
   "savedPosts": {
     "allSaved": "Hemû tomarkirî",
     "collections": "Berhevok",
-    "newCollection": "Berhevoka nû",
+    "newCollection": "Peldanka Nû",
     "editCollection": "Berhevokê biguherîne",
     "editCollectionDetails": "Hûrguliyên berhevokê biguherîne",
     "deleteCollection": "Berhevokê jê bibe",
@@ -11966,7 +12033,7 @@
     "deleteConversationBody": "Ev axaftin dê ji qutiya peyamên te were rakirin.",
     "pollCreate": "Biafirîne",
     "pollQuestion": "Pirs",
-    "pollOptions": "Vebijêrk",
+    "pollOptions": "Vebijark",
     "pollDuration": "Demdirêjî",
     "poll1Day": "1 roj",
     "poll3Days": "3 roj",
@@ -15162,6 +15229,7 @@
     }
   },
   "creator": {
+    "startFromLook": "Ji nihêrînekê dest pê bike",
     "use": "Bikar bîne",
     "navExplore": "Keşf bike",
     "toolCharacters": "Karakter",
@@ -15773,7 +15841,7 @@
     "sending": "Tê şandin",
     "navStudio": "Stûdyo",
     "editor": "Edîtor",
-    "untitled": "Bêsernav",
+    "untitled": "Bê sernav",
     "flow": "Herikîn",
     "libraryHint": "Çêkirinên te yên tomarkirî, bi Afirîner re li ser webê parvekirî ne. Rasterast di sepanê de biafirîne.",
     "signInToSee": "Ji bo dîtina çêkirinên xwe têkeve.",
@@ -19836,7 +19904,7 @@
   },
   "moderationPage": {
     "title": "Moderasyona ne-navendî",
-    "menuLabel": "Moderasyon",
+    "menuLabel": "Çavdêriya Naverokê",
     "metaTitle": "Moderasyona ne-navendî: dengên civakê li ser qedexekirinê û dengên neyînî | Riftn",
     "metaDescription": "Her posta ku civak dengê neyînî lê daye, her rêza Chat-a Giştî ku bi dengê civakê hatiye derxistin û her hesabê qedexekirî bi sedema qedexekirinê bibîne. Endamên qedexekirî dikarin îtiraz bikin û xwediyên nîşanê deng didin.",
     "shareText": "Civak Riftn moderasyon dike. Dengên xwe bibîne û fikra xwe bêje.",
@@ -21760,7 +21828,7 @@
     "notifySetSized": "Te seta qertan a {{name}} temam kir ({{size}} qert)"
   },
   "savedFolders": {
-    "newFolder": "Peldanka nû",
+    "newFolder": "Peldanka Nû",
     "folderName": "Navê peldankê",
     "create": "Biafirîne",
     "rename": "Nav biguherîne",
@@ -21833,6 +21901,7 @@
     "close": "Bigire"
   },
   "profileCards": {
+    "books": "Pirtûkên Min Nîşan Bide",
     "title": "Li ser profîla min",
     "level": "Asta xwe ya streamer nîşan bide",
     "levelHint": "Karta astê ya bi XP, rêze û kartên te yên berhevkirî. Tenê tu dibînî.",

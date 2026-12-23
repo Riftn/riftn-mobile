@@ -440,6 +440,8 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
     loading ? null : stats ? read(stats) : "—";
   const statsMissing = !loading && !stats;
 
+  const bgName = (id: Background) => t(`guestPass.bg.${id}`, { defaultValue: BACKGROUNDS.find(item => item.id === id)?.name });
+  const styleName = (id: PassStyle) => t(`guestPass.style.${id}`, { defaultValue: PASS_STYLES.find(item => item.id === id)?.name });
   const landingPreview = (
     <View className="dark-surface" style={styles.preview}>
       <Text style={styles.previewLabel}>{t("affiliate.livePreview")}</Text>
@@ -535,14 +537,14 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
                   <Pressable key={String(art)} accessibilityRole="button" accessibilityState={{ selected: showArt === art }}
                     onPress={() => setShowArt(art)} style={[styles.passTab, showArt === art && styles.activeFormat]}>
                     <Text style={styles.secondaryBtnText}>{art ? t("stories.backdrop") : t("poster.style")}</Text>
-                    <Text style={styles.passLabel}>{art ? BACKGROUNDS.find(item => item.id === background)?.name : PASS_STYLES.find(item => item.id === design)?.name}</Text>
+                    <Text style={styles.passLabel}>{art ? bgName(background) : styleName(design)}</Text>
                   </Pressable>
                 ))}
               </View>
               <ScrollView key={String(showArt)} horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
                 contentContainerStyle={styles.passChoices}>
-                {showArt ? BACKGROUNDS.map(({ id, name, icon }) => (
-                  <Pressable key={id} accessibilityRole="button" accessibilityLabel={name}
+                {showArt ? BACKGROUNDS.map(({ id, icon }) => (
+                  <Pressable key={id} accessibilityRole="button" accessibilityLabel={bgName(id)}
                     accessibilityState={{ selected: background === id }} onPress={() => choosePass(BACKGROUND_KEY, id)}
                     style={[styles.passOption, background === id && styles.chosenPass]}>
                     <View style={styles.passArt}>
@@ -550,10 +552,10 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
                         <Path d={icon} stroke="#fff" strokeWidth={1.5} fill="none" />
                       </Svg>
                     </View>
-                    <Text style={styles.passLabel}>{background === id ? "✓ " : ""}{name}</Text>
+                    <Text style={styles.passLabel}>{background === id ? "✓ " : ""}{bgName(id)}</Text>
                   </Pressable>
-                )) : PASS_STYLES.map(({ id, name, motif, dark }) => (
-                  <Pressable key={id} accessibilityRole="button" accessibilityLabel={name}
+                )) : PASS_STYLES.map(({ id, motif, dark }) => (
+                  <Pressable key={id} accessibilityRole="button" accessibilityLabel={styleName(id)}
                     accessibilityState={{ selected: design === id }} onPress={() => choosePass(PASS_KEY, id)}
                     style={[styles.passOption, design === id && styles.chosenPass]}>
                     <View style={[styles.passArt, { backgroundColor: dark ? "#000" : "#e5e5e5" }]}>
@@ -561,7 +563,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
                         <Path d={motif} stroke={dark ? "#fff" : "#000"} strokeWidth={1.25} fill="none" />
                       </Svg>
                     </View>
-                    <Text style={styles.passLabel}>{design === id ? "✓ " : ""}{name}</Text>
+                    <Text style={styles.passLabel}>{design === id ? "✓ " : ""}{styleName(id)}</Text>
                   </Pressable>
                 ))}
               </ScrollView>

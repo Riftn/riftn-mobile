@@ -762,8 +762,10 @@ const FeatureCard: React.FC<{
         </View>
       ) : (
         <View style={{ paddingTop: 4, gap: 8 }}>
-          <Text style={styles.cardTitle}><BoldText text={shownTitle} heavy /></Text>
-          {!!feature.description && feature.description !== feature.title && <Text style={styles.cardDesc}><BoldText text={shownDescription} /></Text>}
+          {/* Keyed by which words they show: on iPhone a text swapped to its
+              translation in place keeps the old line breaks and runs off the card. */}
+          <Text key={translation.isTranslated ? `title-${shownTitle.length}` : "title"} style={styles.cardTitle}><BoldText text={shownTitle} heavy /></Text>
+          {!!feature.description && feature.description !== feature.title && <Text key={translation.isTranslated ? `text-${shownDescription.length}` : "text"} style={styles.cardDesc}><BoldText text={shownDescription} /></Text>}
           {translation.shouldShow && (
             <TranslateButton
               showTranslateLabel

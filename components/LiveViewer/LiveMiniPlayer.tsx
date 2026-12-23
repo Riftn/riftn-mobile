@@ -43,6 +43,8 @@ import Icon from "../ui/Icon";
 import LiveWebRtcView from "./LiveWebRtcView";
 import { getLiveStream } from "../../services/live.service";
 import { hasStreamEnded } from "../../libs/live-status";
+import { seenLiveShape } from "../../libs/live-frame-size";
+import { isRealPicture } from "../../libs/whep-memory";
 import { useLiveEnded } from "../../hooks/useLiveEnded";
 import { useLivePaused } from "../../hooks/useLivePaused";
 import { isOfflineNow, onBackOnline } from "../../libs/network-online";
@@ -119,7 +121,7 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
   const player = useSharedLivePlayer(entry.url, source, paused || ended)!;
   const [playing, setPlaying] = useState(() => player.playing);
   const [ready, setReady] = useState(() => player.status === "readyToPlay");
-  const [aspect, setAspect] = useState(9 / 16);
+  const [aspect, setAspect] = useState(() => (entry.streamId ? seenLiveShape(entry.streamId) : null) ?? 9 / 16);
   const wantsPlayback = useRef(!entry.paused);
   const [viewerPaused, setViewerPaused] = useState(!!entry.paused);
 
@@ -149,6 +151,11 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
     muted: !!entry.muted,
   });
   useEffect(() => setBridgePictured(whep.hasPicture), [whep.hasPicture]);
+  const markPicture = whep.onPicture;
+  const onPicture = useCallback((size: { width: number; height: number }) => {
+    markPicture(size);
+    if (isRealPicture(size)) setAspect(size.width / size.height);
+  }, [markPicture]);
   /** One sound at a time: this player is silent while WebRTC carries it. */
   const silent = !!entry.muted || whep.hasPicture;
 
@@ -286,7 +293,7 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
       }),
       player.addListener("videoTrackChange", ({ videoTrack }) => {
         const size = videoTrack?.size;
-        if (size && size.width > 0 && size.height > 0) setAspect(size.width / size.height);
+        if (size && isRealPicture(size)) setAspect(size.width / size.height);
       }),
     ];
     return () => {
@@ -324,7 +331,7 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
   if (entry.mode === "away") return null;
   return entry.mode === "video" ? (
     <CornerWindow entry={entry} player={player} playing={running} ready={ready} aspect={aspect}
-      whep={whep}
+      whep={whep} onPicture={onPicture}
       onTogglePlay={togglePlay} onRestore={restore} />
   ) : (
     <ListenBar entry={entry} playing={running} onTogglePlay={togglePlay} onRestore={restore} />
@@ -338,7 +345,8 @@ type Props = {
   onRestore: () => void;
 };
 
-function CornerWindow({ entry, player, playing, ready, aspect, whep, onTogglePlay, onRestore }: Props & {
+function CornerWindow({ entry, player, playing, ready, aspect, whep, onPicture, onTogglePlay, onRestore }: Props & {
+  onPicture: (size: { width: number; height: number }) => void;
   whep: ReturnType<typeof useWhepStream>;
   player: VideoPlayer;
   ready: boolean;
@@ -483,7 +491,7 @@ function CornerWindow({ entry, player, playing, ready, aspect, whep, onTogglePla
               />
               {whep.stream ? (
                 <View style={StyleSheet.absoluteFill} pointerEvents="none">
-                  <LiveWebRtcView stream={whep.stream} objectFit="cover" onVideoSize={whep.onPicture} />
+                  <LiveWebRtcView stream={whep.stream} objectFit="cover" onVideoSize={onPicture} />
                 </View>
               ) : null}
               {(!ready || !firstFrame) && !whep.hasPicture ? (
