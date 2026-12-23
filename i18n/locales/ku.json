@@ -4253,6 +4253,7 @@
     "postCount_other": "{{count}} şandî"
   },
   "settings": {
+    "groupStreaming": "Weşana zindî",
     "doubleTapReactionDesc": "Du caran li postekê bixe da ku vê bişînî. Bigire da ku reaksiyoneke din hilbijêrî.",
     "doubleTapReaction": "Reaksiyona du caran lêxistin",
     "glass": "Camî",
@@ -6154,6 +6155,7 @@
     "nameAndOthers": "{{name}} û {{others}}"
   },
   "leaderboard": {
+    "live": "Zindî",
     "title": "Tabloyên serketinê",
     "subtitle": "Tabloyên serketinê dê di demek nêzîk de di dema rast de nû bibin.",
     "holdings": "Hebûn",
@@ -6613,6 +6615,9 @@
     "returnHome": "Vegere destpêkê"
   },
   "profile": {
+    "bell": {
+      "live": "Tenê weşanên zindî"
+    },
     "dislikesEmptyOther": "Hîn tiştek nehatiye neecibandin.",
     "dislikesEmptyOwn": "Şandiyên ku tu neecibînî ji herikên te derdikevin û li vir xuya dibin. Neecibandinê vegerîne da ku şandî vegere.",
     "dislikesEmptyTitle": "Hîn neecibandin tune",
@@ -17944,7 +17949,7 @@
     "title": "Studyoya Zindî",
     "subtitle": "Hişyarî û widget ji bo weşanên te",
     "intro": "Her tiştê ku tu li vir zêde dikî, ji bo her temaşevanî di sepana Riftn de li ser weşanên te xuya dibe — çi tu ji telefona xwe, ji gerokê, ji karta girtinê an ji kodkerekê zindî biweşînî.",
-    "open": "Live Studio veke",
+    "open": "Studyoya Zindî veke",
     "settingsLinkTitle": "Hişyarî û widget",
     "settingsLinkBody": "Hişyariyên bexşîşê, armanc û bêtir li ser weşanên te, di Live Studio de tên sazkirin.",
     "preview": "Pêşdîtin",
@@ -20371,6 +20376,11 @@
     "life": "Jiyan"
   },
   "stories": {
+    "play": {
+      "joinLive": "Tevlî weşana zindî bibe",
+      "liveNow": "Niha zindî",
+      "live": "ZINDÎ"
+    },
     "paidChat": "Ev kes ji bo peyaman pere digire. Ji bo şandina peyamê, sohbetê veke.",
     "privateReply": "Bersiveke taybet bişîne…",
     "replySent": "Bersiv hate şandin",
