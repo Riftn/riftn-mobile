@@ -11,7 +11,7 @@ import { useState } from "react";
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
-import CustomSwitch from "../ui/CustomSwitch";
+import { SettingsFieldLabel, SettingsToggleRow } from "../Settings/SettingsPrimitives";
 import SoundPickerSheet from "../Post/SoundPickerSheet";
 import { SongRow } from "./ProfileSongRow";
 import { useUser, useAuthActions } from "../../context/AuthContext";
@@ -60,12 +60,14 @@ export default function ProfileSongSection() {
 
   return (
     <View className="mt-2" testID="edit-profile-song">
-      <Text className="text-neutral-400 text-xs font-medium mb-1.5">{t("profileSong.title", { defaultValue: "Profile song" })}</Text>
-      <Text className="text-neutral-500 text-xs mb-3">{t("profileSong.hint", { defaultValue: "A song under your bio. People tap it to listen." })}</Text>
+      <SettingsFieldLabel
+        label={t("profileSong.title", { defaultValue: "Profile song" })}
+        info={t("profileSong.hint", { defaultValue: "A song under your bio. People tap it to listen." })}
+      />
 
       {song ? (
         <View style={{ gap: 10 }}>
-          <View style={{ marginTop: -12 }}>
+          <View style={{ marginTop: -6 }}>
             <SongRow song={song} isOwn autoStart={false} />
           </View>
           <Text className="text-neutral-500 text-xs">{t("profileSong.part", { defaultValue: "Plays {{part}}", part: profileSongPartLabel(song) })}</Text>
@@ -87,17 +89,13 @@ export default function ProfileSongSection() {
               </View>
             </TouchableOpacity>
           </View>
-          <View className="flex-row items-center gap-4 py-2">
-            <View className="flex-1">
-              <Text className="text-white text-sm">{t("profileSong.autoplay", { defaultValue: "Play when people visit" })}</Text>
-              <Text className="text-neutral-400 text-xs mt-1">
-                {t("profileSong.autoplayHint", { defaultValue: "Fades in softly when someone opens your profile. They can stop it with one tap." })}
-              </Text>
-            </View>
-            <CustomSwitch
-              accessibilityLabel={t("profileSong.autoplay", { defaultValue: "Play when people visit" })}
+          <View className="-mx-4">
+            <SettingsToggleRow
+              icon="Volume2"
+              label={t("profileSong.autoplay", { defaultValue: "Play when people visit" })}
+              info={t("profileSong.autoplayHint", { defaultValue: "Fades in softly when someone opens your profile. They can stop it with one tap." })}
               value={song.autoplay}
-              disabled={saving}
+              busy={saving}
               onValueChange={(on) => void save({ ...song, autoplay: on })}
             />
           </View>

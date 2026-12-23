@@ -9,6 +9,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { toastError } from "../../libs/toast";
 import { AUTO_SAVE_TYPING_MS, useAutoSave } from "../../hooks/useAutoSave";
 import AutoSaveStatus from "../ui/AutoSaveStatus";
+import { SettingsFieldLabel, SettingsInfoRow } from "../Settings/SettingsPrimitives";
 import {
   BUSINESS_CATEGORIES,
   CREATOR_CATEGORIES,
@@ -27,10 +28,11 @@ const TYPES: { id: AccountType; icon: string }[] = [
 
 /**
  * Edit profile > Account type: Personal, Creator or Business, a category under
- * the name, and (Business) a public contact email. Saves on its own, merged
+ * the name, and (Business) a public contact email (`settingsRow`: headed like the other
+ * rows in Settings). Saves on its own, merged
  * into the freshly read `customs` (the API replaces the blob wholesale).
  */
-export default function AccountTypeSection({ showTitle = true }: { showTitle?: boolean } = {}) {
+export default function AccountTypeSection({ settingsRow }: { settingsRow?: boolean } = {}) {
   const { t } = useTranslation();
   const user = useUser();
   const { colors } = useAppTheme();
@@ -85,12 +87,9 @@ export default function AccountTypeSection({ showTitle = true }: { showTitle?: b
     save,
   });
 
-  return (
-    <View className="mt-2" style={{ gap: 10 }}>
-      <View>
-        {showTitle ? <Text style={{ color: colors.foreground, fontSize: 14 }}>{t("accountType.title")}</Text> : null}
-        <Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: showTitle ? 4 : 0 }}>{t("accountType.hint")}</Text>
-      </View>
+  const status = <AutoSaveStatus status={autoSave.status} onRetry={autoSave.retry} align="flex-start" />;
+  const body = (
+    <View className={settingsRow ? "px-4 pt-1 pb-2" : undefined} style={{ gap: 10 }}>
       <View style={{ flexDirection: "row", gap: 8 }} accessibilityRole="radiogroup">
         {TYPES.map(({ id, icon }) => {
           const on = type === id;
@@ -105,8 +104,9 @@ export default function AccountTypeSection({ showTitle = true }: { showTitle?: b
             >
               <View
                 style={{
-                  minHeight: 64,
-                  borderRadius: 12,
+                  minHeight: 44,
+                  flexDirection: "row",
+                  borderRadius: 10,
                   borderWidth: 1,
                   borderColor: on ? colors.foreground : colors.border,
                   backgroundColor: on ? colors.muted : "transparent",
@@ -115,7 +115,7 @@ export default function AccountTypeSection({ showTitle = true }: { showTitle?: b
                   gap: 6,
                 }}
               >
-                <Icon name={icon as any} size={20} color={on ? colors.foreground : colors.mutedForeground} />
+                <Icon name={icon as any} size={16} color={on ? colors.foreground : colors.mutedForeground} />
                 <Text style={{ color: on ? colors.foreground : colors.mutedForeground, fontSize: 13, fontWeight: "500" }}>
                   {t(`accountType.type.${id}`)}
                 </Text>
@@ -142,7 +142,7 @@ export default function AccountTypeSection({ showTitle = true }: { showTitle?: b
                     style={{
                       minHeight: 36,
                       paddingHorizontal: 12,
-                      borderRadius: 18,
+                      borderRadius: 8,
                       borderWidth: 1,
                       borderColor: on ? colors.foreground : colors.border,
                       backgroundColor: on ? colors.muted : "transparent",
@@ -173,7 +173,20 @@ export default function AccountTypeSection({ showTitle = true }: { showTitle?: b
           {!emailOk && <Text style={{ color: "#F87171", fontSize: 12 }}>{t("accountType.badEmail")}</Text>}
         </View>
       )}
-      <AutoSaveStatus status={autoSave.status} onRetry={autoSave.retry} align="flex-start" />
+    </View>
+  );
+  return settingsRow ? (
+    <View>
+      <SettingsInfoRow icon="Briefcase" label={t("accountType.title")} info={t("accountType.hint")} right={status} />
+      {body}
+    </View>
+  ) : (
+    <View className="mt-2">
+      <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+        <SettingsFieldLabel label={t("accountType.title")} info={t("accountType.hint")} />
+        {status}
+      </View>
+      {body}
     </View>
   );
 }

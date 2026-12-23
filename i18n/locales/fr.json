@@ -1923,6 +1923,7 @@
     "libraryPrompt": "Montre les dernières créations de ma bibliothèque Riftn."
   },
   "twitchMirror": {
+    "connected": "Twitch connecté",
     "title": "Rediffusion Twitch",
     "intro": "Diffusez sur Twitch comme d’habitude. Votre direct peut apparaître automatiquement sur Riftn, sans outil supplémentaire.",
     "unavailable": "La rediffusion Twitch n’est pas encore disponible.",
@@ -2417,6 +2418,9 @@
     "postCount_other": "{{count}} publications"
   },
   "settings": {
+    "groupOnProfile": "Affiché sur votre profil",
+    "groupStreaming": "Diffusion en direct",
+    "groupApps": "Applis et outils",
     "doubleTapReactionDesc": "Appuyez deux fois sur une publication pour l'envoyer. Maintenez pour choisir une autre réaction.",
     "doubleTapReaction": "Réaction par double appui",
     "cacheCleared": "Cache vidé. Réessayez.",

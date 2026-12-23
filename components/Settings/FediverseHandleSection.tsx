@@ -9,9 +9,10 @@
  * those get a line saying why instead of an address.
  */
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { SettingsSection } from './SettingsPrimitives';
+import { SettingsAnchor } from './SettingsAnchor';
+import { SettingsButton, SettingsInfoRow } from './SettingsPrimitives';
 import { copyToClipboard } from '../../libs';
 import { toastSuccess } from '../../libs/toast';
 import { useUser } from '../../context/AuthContext';
@@ -28,28 +29,18 @@ export default function FediverseHandleSection() {
   };
 
   return (
-    <SettingsSection label={t('fediverse.title')} icon="Globe" anchor="fediverse" note={t('fediverse.description')}>
-      <View className="px-4 py-3.5">
-        {!username ? (
-          <Text className="text-theme-neutrals-400 text-sm">{t('fediverse.noUsername')}</Text>
-        ) : user?.isPrivate ? (
-          <Text className="text-theme-neutrals-400 text-sm">{t('fediverse.privateNote')}</Text>
-        ) : (
-          <View className="flex-row items-center" style={{ gap: 8 }}>
-            <Text selectable numberOfLines={1} className="flex-1 text-white text-sm font-medium" testID="fediverse-handle">
-              {handle}
-            </Text>
-            <TouchableOpacity
-              onPress={copy}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              className="h-9 px-3 rounded-xl justify-center bg-white/5 border border-theme-neutrals-700"
-            >
-              <Text className="text-white text-sm font-medium">{t('fediverse.copy')}</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </View>
-    </SettingsSection>
+    <SettingsAnchor id="fediverse">
+      <SettingsInfoRow
+        icon="Globe"
+        label={t('fediverse.title')}
+        info={t('fediverse.description')}
+        description={
+          !username ? t('fediverse.noUsername') : user?.isPrivate ? t('fediverse.privateNote') : (
+            <Text selectable testID="fediverse-handle">{handle}</Text>
+          )
+        }
+        right={username && !user?.isPrivate ? <SettingsButton label={t('fediverse.copy')} onPress={copy} /> : null}
+      />
+    </SettingsAnchor>
   );
 }

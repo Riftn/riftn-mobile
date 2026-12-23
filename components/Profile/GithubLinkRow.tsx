@@ -8,18 +8,19 @@ import { useAuth } from "../../context/AuthContext";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { openExternalLink } from "../../libs/links.utils";
 import Icon from "../ui/Icon";
+import { SettingsButton, SettingsInfoRow } from "../Settings/SettingsPrimitives";
 import { GITHUB_SVG_XML } from "../../config/socialIcons";
 import { GITHUB_REDIRECT, githubLink, githubProfileUrl, githubResultFrom } from "../../services/github-link.service";
 
 /**
- * GitHub on Edit profile. No box to type in, unlike the rows above it: the
+ * GitHub on Edit profile and Settings. No box to type in, unlike the rows above it: the
  * account is proven by signing in to GitHub in the in-app browser, so a
  * profile can only ever show a GitHub its owner controls.
  */
 // Tinted once, not on every render.
 const GITHUB_ICON_XML = GITHUB_SVG_XML.replace(/currentColor/g, "#9ca3af");
 
-const GithubLinkRow: React.FC = () => {
+const GithubLinkRow: React.FC<{ settingsRow?: boolean }> = ({ settingsRow }) => {
   const { t } = useTranslation();
   const { user, refreshUser } = useAuth() as any;
   const wallet = user?.walletAddress || user?.address;
@@ -65,6 +66,34 @@ const GithubLinkRow: React.FC = () => {
   const connected = !!(data?.connected && data.login);
   const unavailable = !!data && !data.available;
 
+  // Settings > Profile: a plain row like its neighbours, the reason behind (i).
+  if (settingsRow) {
+    return (
+      <SettingsInfoRow
+        icon={<SvgXml xml={GITHUB_ICON_XML} width={20} height={20} />}
+        label={GITHUB_BRAND}
+        info={t("githubLink.hint")}
+        description={status.isPending ? t("common.loading") : connected ? (
+          <Text
+            accessibilityRole="link"
+            accessibilityLabel={`${t("githubLink.verifiedAria")} @${data!.login}`}
+            onPress={() => openExternalLink(githubProfileUrl(data!.login!))}
+          >
+            @{data!.login} · {t("githubLink.verified")}
+          </Text>
+        ) : unavailable ? t("githubLink.unavailable") : undefined}
+        right={status.isPending ? null : (
+          <SettingsButton
+            label={connected ? t("githubLink.disconnect") : t("githubLink.connect")}
+            busy={busy}
+            disabled={!connected && (unavailable || status.isError)}
+            onPress={() => void (connected ? disconnect() : connect())}
+          />
+        )}
+      />
+    );
+  }
+
   return (
     <View>
       <View className="flex-row items-center bg-theme-neutrals-900 rounded-xl border border-theme-neutrals-700 overflow-hidden">
@@ -103,9 +132,9 @@ const GithubLinkRow: React.FC = () => {
           </TouchableOpacity>
         ) : null}
       </View>
-      {!connected && !status.isPending ? (
+      {unavailable && !connected ? (
         <Text className="text-neutral-500 text-xs mt-2 ml-1">
-          {unavailable ? t("githubLink.unavailable") : t("githubLink.hint")}
+          {t("githubLink.unavailable")}
         </Text>
       ) : null}
     </View>

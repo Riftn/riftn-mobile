@@ -57,6 +57,7 @@ import { openPostBgPicker } from "../components/Profile/PostBgPicker";
 import ProfileImageMenu, { useProfileImageMenu, type ProfileImageKind } from "../components/Profile/ProfileImageMenu";
 import ProfileFieldsEditor, { fieldsKey, hasUnverifiedLink, rowToField, rowsOf, type FieldRow } from "../components/Profile/ProfileFieldsEditor";
 import GithubLinkRow from "../components/Profile/GithubLinkRow";
+import { SettingsFieldLabel, SettingsLinkRow, SettingsToggleRow } from "../components/Settings/SettingsPrimitives";
 import {
   TWITTER_SVG_XML,
   INSTAGRAM_SVG_XML,
@@ -568,7 +569,7 @@ const EditProfileScreen = () => {
                   borderColor="#010305"
                   name={displayName}
                 />
-                <View className="dark-surface absolute bottom-0 right-0 bg-blue-600 rounded-lg p-1.5 border-2 border-[#010305]">
+                <View className="dark-surface absolute bottom-0 right-0 bg-black/70 rounded-lg p-1.5 border border-white/20">
                   {processingAvatar ? (
                     <ActivityIndicator size={14} color="#fff" />
                   ) : (
@@ -658,8 +659,10 @@ const EditProfileScreen = () => {
 
             {/* Profile fields — label/value lines under the bio, links verified by rel="me". */}
             <View className="mt-2" testID="edit-profile-fields">
-              <Text className="text-neutral-400 text-xs font-medium mb-1.5">{t("profileFields.title")}</Text>
-              <Text className="text-neutral-500 text-xs mb-3">{t("profileFields.descriptionPresets", { defaultValue: "Add a website, pronouns or anything else. Links show with your socials." })}</Text>
+              <SettingsFieldLabel
+                label={t("profileFields.title")}
+                info={t("profileFields.descriptionPresets", { defaultValue: "Add a website, pronouns or anything else. Links show with your socials." })}
+              />
               <ProfileFieldsEditor
                 rows={fieldRows}
                 onChange={setFieldRows}
@@ -682,17 +685,11 @@ const EditProfileScreen = () => {
             {/* Experience — jobs with company logos, shown as a strip under the bio; saves on its own. */}
             <ProfileExperienceSection />
 
-            <View className="flex-row items-center gap-4 py-2">
-              <View className="flex-1">
-                <Text className="text-white text-sm">
-                  {t("profile.shareLocalTime", { defaultValue: "Show my local time" })}
-                </Text>
-                <Text className="text-neutral-400 text-xs mt-1">
-                  {t("profile.shareLocalTimeHint", { defaultValue: "Show your timezone and local time on your public profile and in chat." })}
-                </Text>
-              </View>
-              <CustomSwitch
-                accessibilityLabel={t("profile.shareLocalTime", { defaultValue: "Show my local time" })}
+            <View className="-mx-4">
+              <SettingsToggleRow
+                icon="Clock"
+                label={t("profile.shareLocalTime", { defaultValue: "Show my local time" })}
+                info={t("profile.shareLocalTimeHint", { defaultValue: "Show your timezone and local time on your public profile and in chat." })}
                 value={!!selectedTimeZone}
                 disabled={!deviceTimeZone && !selectedTimeZone}
                 onValueChange={enabled => setPublicTimeZone(enabled ? deviceTimeZone || "" : "")}
@@ -703,22 +700,17 @@ const EditProfileScreen = () => {
             <AccountTypeSection />
 
             {/* Backdrop behind your text posts on your profile (also: hold your profile). */}
-            <View className="mt-2">
-              <Text className="text-neutral-400 text-xs font-medium mb-1.5">{t("postBg.title", { defaultValue: "Post background" })}</Text>
-              <TouchableOpacity
+            <View className="-mx-4">
+              <SettingsLinkRow
+                icon="Image"
+                label={t("postBg.title", { defaultValue: "Post background" })}
+                info={t("postBg.editRow", { defaultValue: "Choose a background for your text posts" })}
                 onPress={() => openPostBgPicker()}
-                activeOpacity={0.8}
-                className="flex-row items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3"
-                accessibilityRole="button"
-              >
-                <Text className="text-white text-sm">{t("postBg.editRow", { defaultValue: "Choose a background for your text posts" })}</Text>
-                <Icon name="ChevronRight" size={16} color="#A1A1AA" />
-              </TouchableOpacity>
+              />
             </View>
 
             <View className="mt-2">
-              <Text className="text-neutral-400 text-xs font-medium mb-1.5">{t("settings.socialLinks")}</Text>
-              <Text className="text-neutral-500 text-xs mb-3">{t("settings.socialFollowersHint")}</Text>
+              <SettingsFieldLabel label={t("settings.socialLinks")} info={t("settings.socialFollowersHint")} />
               <View className="gap-3">
                 {socialFields.map((field) => {
                   const hasError = !!socialErrors[field.key];
@@ -757,22 +749,24 @@ const EditProfileScreen = () => {
                           autoCapitalize="none"
                         />
                       </View>
-                      <View className={`flex-row items-center mt-2 ${linked ? "" : "opacity-50"}`}>
-                        <TextInput
-                          className="w-36 bg-theme-neutrals-900 text-white text-sm px-3 py-2 rounded-xl border border-theme-neutrals-700"
-                          placeholderTextColor="#6b7280"
-                          placeholder={t("settings.socialFollowersPlaceholder")}
-                          value={linked ? socialFollowers[field.reach] : ""}
-                          editable={linked}
-                          keyboardType="number-pad"
-                          onChangeText={(val) => setFollowerInput(field.reach, val)}
-                          onFocus={() => scrollIntoView(socialRowRefs.current[field.key] ?? null)}
-                          accessibilityLabel={followersLabel}
-                        />
-                        <Text className="flex-1 text-neutral-400 text-xs ml-3" numberOfLines={2}>
-                          {followersLabel}
-                        </Text>
-                      </View>
+                      {/* A count only means something next to a link. */}
+                      {linked ? (
+                        <View className="flex-row items-center mt-2">
+                          <TextInput
+                            className="w-36 bg-theme-neutrals-900 text-white text-sm px-3 py-2 rounded-xl border border-theme-neutrals-700"
+                            placeholderTextColor="#6b7280"
+                            placeholder={t("settings.socialFollowersPlaceholder")}
+                            value={socialFollowers[field.reach]}
+                            keyboardType="number-pad"
+                            onChangeText={(val) => setFollowerInput(field.reach, val)}
+                            onFocus={() => scrollIntoView(socialRowRefs.current[field.key] ?? null)}
+                            accessibilityLabel={followersLabel}
+                          />
+                          <Text className="flex-1 text-neutral-400 text-xs ml-3" numberOfLines={2}>
+                            {followersLabel}
+                          </Text>
+                        </View>
+                      ) : null}
                       {hasError && (
                         <Text className="text-[10px] text-white/80 mt-1 ml-1">
                           {socialErrors[field.key]}

@@ -7,15 +7,14 @@
  * full museum (earned and locked, with progress) for yourself either way.
  */
 import React, { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Divider, SettingsLinkRow, SettingsSection, SettingsToggleRow } from './SettingsPrimitives';
-import { BadgeMuseumSheet, MedalPodium } from '../Profile/BadgeMuseum';
-import { earnedByRarity, useMilestones } from '../../hooks/useMilestones';
+import { SettingsAnchor } from './SettingsAnchor';
+import { Divider, SettingsLinkRow, SettingsToggleRow } from './SettingsPrimitives';
+import { BadgeMuseumSheet } from '../Profile/BadgeMuseum';
+import { useMilestones } from '../../hooks/useMilestones';
 import { useUser } from '../../context/AuthContext';
 import { AuthService } from '../../services/auth.service';
-import { useAppTheme } from '../../context/ThemeContext';
 import { formatCount } from '../../libs/format-count';
 import { toastError } from '../../libs/toast';
 import { useEarlySupporter } from '../../hooks/useEarlyAccess';
@@ -27,7 +26,6 @@ import BadgeOrderSheet from '../Profile/BadgeOrderSheet';
 export default function BadgeMuseumSection() {
   const { t } = useTranslation();
   const user = useUser();
-  const { colors } = useAppTheme();
   const queryClient = useQueryClient();
   const address = user?.address || user?.walletAddress;
   const { data, isFetching, isError } = useMilestones(address, { refreshOnMount: true });
@@ -55,24 +53,12 @@ export default function BadgeMuseumSection() {
     }
   };
 
-  const earned = data ? earnedByRarity(data.milestones) : [];
-
   return (
-    <SettingsSection label={t('badgeMuseum.title')} icon="Landmark" anchor="badge-museum">
-      <View className="px-4 py-3.5 flex-row items-center" style={{ gap: 12 }}>
-        {/* The section label already says "Badge Museum", so the row leads with the count. */}
-        <Text className="flex-1 text-base leading-5 font-medium" style={{ color: colors.foreground }}>
-          {data
-            ? t('badgeMuseum.summary', { earned: formatCount(data.earned), total: formatCount(data.total) })
-            : t('badgeMuseum.loading')}
-        </Text>
-        {earned.length ? <MedalPodium medals={earned.slice(0, 3)} sizes={[28, 36]} /> : null}
-      </View>
-      <Divider />
+    <SettingsAnchor id="badge-museum">
       <SettingsToggleRow
-        icon="Eye"
-        label={t('badgeMuseum.showSetting')}
-        description={t('badgeMuseum.showSettingHint')}
+        icon="Landmark"
+        label={t('badgeMuseum.title')}
+        info={[t('badgeMuseum.showSetting'), t('badgeMuseum.showSettingHint')]}
         value={data?.hidden === false}
         disabled={disabled}
         busy={busy}
@@ -80,13 +66,20 @@ export default function BadgeMuseumSection() {
       />
       <EarlySupporterRow address={address} username={user?.username ?? null} museumShown={data?.hidden === false} />
       <Divider />
-      <SettingsLinkRow icon="Landmark" label={t('badgeMuseum.viewMine')} onPress={() => setOpen(true)} />
+      <SettingsLinkRow
+        icon="Eye"
+        label={t('badgeMuseum.viewMine')}
+        description={data
+          ? t('badgeMuseum.summary', { earned: formatCount(data.earned), total: formatCount(data.total) })
+          : t('badgeMuseum.loading')}
+        onPress={() => setOpen(true)}
+      />
       <Divider />
       {/* Drag the badges by your name into your own order (Requests 0c38db9c). */}
       <SettingsLinkRow icon="Trophy" label={t('badgeOrder.open')} onPress={() => setOrderOpen(true)} />
       {open ? <BadgeMuseumSheet address={address} onClose={() => setOpen(false)} /> : null}
       {orderOpen ? <BadgeOrderSheet visible onClose={() => setOrderOpen(false)} /> : null}
-    </SettingsSection>
+    </SettingsAnchor>
   );
 }
 
@@ -138,7 +131,7 @@ function EarlySupporterRow({ address, username, museumShown }: { address: string
       <SettingsToggleRow
         icon="Award"
         label={t('badgeMuseum.earlySupporterSetting')}
-        description={t('badgeMuseum.earlySupporterSettingHint')}
+        info={t('badgeMuseum.earlySupporterSettingHint')}
         value={value}
         disabled={saving}
         busy={saving}

@@ -1923,6 +1923,7 @@
     "libraryPrompt": "Toon de nieuwste bestanden in mijn Riftn Creator-bibliotheek."
   },
   "twitchMirror": {
+    "connected": "Twitch gekoppeld",
     "title": "Twitch doorsturen",
     "intro": "Stream op Twitch zoals je gewend bent. Je uitzending kan automatisch op Riftn verschijnen, zonder extra streamingtools.",
     "unavailable": "Twitch doorsturen is nog niet beschikbaar.",
@@ -2417,6 +2418,9 @@
     "postCount_other": "{{count}} berichten"
   },
   "settings": {
+    "groupOnProfile": "Te zien op je profiel",
+    "groupStreaming": "Livestreamen",
+    "groupApps": "Apps en tools",
     "doubleTapReactionDesc": "Tik twee keer op een bericht om deze te sturen. Houd ingedrukt om een andere reactie te kiezen.",
     "doubleTapReaction": "Reactie met dubbeltikken",
     "cacheCleared": "Cache gewist. Probeer het opnieuw.",
