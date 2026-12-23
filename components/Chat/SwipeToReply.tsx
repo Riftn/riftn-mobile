@@ -15,6 +15,9 @@ const MAX = 80;
 /** A flick this fast (pt/s) past FLICK_MIN replies without reaching THRESHOLD. */
 export const FLICK_SPEED = 500;
 export const FLICK_MIN = 30;
+/** Sideways travel that starts a swipe, and the drift up or down it forgives. A thumb moves in an arc: with less room, one swipe in a few was dropped as a scroll. */
+export const SWIPE_START = 10;
+export const SWIPE_DRIFT = 24;
 
 /**
  * Swipe a chat line to reply, like the DM bubbles. iOS reserves rightward
@@ -57,8 +60,8 @@ function SwipeToReply<T>({
       Gesture.Pan()
         .enabled(enabled)
         .maxPointers(1)
-        .activeOffsetX(Platform.OS === "ios" ? -12 : [-12, 12])
-        .failOffsetY([-18, 18])
+        .activeOffsetX(Platform.OS === "ios" ? -SWIPE_START : [-SWIPE_START, SWIPE_START])
+        .failOffsetY([-SWIPE_DRIFT, SWIPE_DRIFT])
         .onStart(() => {
           runOnJS(setArmed)(true);
         })
