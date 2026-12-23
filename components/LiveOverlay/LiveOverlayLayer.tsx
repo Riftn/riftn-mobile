@@ -4,8 +4,11 @@
  *
  * Every Riftn viewer draws the creator's widgets locally from the stream's room
  * events, whatever the stream comes from. When the creator has moved the
- * overlay into their video through OBS (`renderIn: 'video'`) this draws
- * only the chat box, which is never burned in, or every alert would land twice.
+ * overlay into their video through OBS (`renderIn: 'video'`) this draws none of
+ * them, or every alert would land twice.
+ *
+ * The creator's chat box is never drawn here: this player always has the live
+ * chat itself on or beside the picture, and a second copy shows behind it.
  *
  * The room itself is joined by LiveStreamPlayer (and re-joined on every core
  * reconnect); this only listens.
@@ -25,8 +28,7 @@ import { createRuleBus, RuleAudio, RuleBusContext } from "./ruleBus";
 import { PollContext, PollWidget, useStreamPoll } from "./poll";
 import { OverlayCreatorContext, SubathonContext, useStreamSubathon } from "./subathon";
 import { parseRuleFired } from "../../libs/live-overlay/rules";
-import type { LiveChatMessageData } from "../../services/livechat.service";
-import { createOverlayEventBus, OverlayChatContext, OverlayEventContext, roomUser, type OverlayChatLine } from "./overlayEvents";
+import { createOverlayEventBus, OverlayEventContext } from "./overlayEvents";
 import { bindRoomEvents, payloadStreamId } from "../../libs/live-overlay/roomEvents";
 
 interface Props {
@@ -38,9 +40,6 @@ interface Props {
   initialViewers: number;
   /** The creator's address, for widgets that read the creator's own data (points). */
   creator?: string | null;
-  /** The stream chat the player already holds, for a chat box widget. */
-  chatMessages?: LiveChatMessageData[];
-  showChatOverlay?: boolean;
 }
 
 // One shared object, so a widget with no settings keeps the same prop between renders.
@@ -54,28 +53,7 @@ function placed(left: number, top: number, width: number, height: number): { fra
   };
 }
 
-/** Text messages only, newest last, as the chat box shows them. */
-function chatLines(messages: LiveChatMessageData[] | undefined): OverlayChatLine[] {
-  if (!messages?.length) return [];
-  const lines: OverlayChatLine[] = [];
-  for (const m of messages.slice(-24)) {
-    const text = typeof m?.content === "string" ? m.content.trim() : "";
-    if (!text || m.isDeleted || (m.messageType && m.messageType !== "text")) continue;
-    lines.push({
-      id: String(m._id),
-      text,
-      user: roomUser({
-        address: m.sender?.address || m.senderAddress,
-        username: m.sender?.username,
-        displayName: m.sender?.displayName,
-        avatarImageUrl: m.sender?.avatarUrl,
-      }),
-    });
-  }
-  return lines.slice(-12);
-}
-
-export default function LiveOverlayLayer({ streamId, overlay, videoSize, cover = false, initialViewers, chatMessages, creator, showChatOverlay = true }: Props) {
+export default function LiveOverlayLayer({ streamId, overlay, videoSize, cover = false, initialViewers, creator }: Props) {
   const { on } = useWebSocket();
   const queryClient = useQueryClient();
   const bus = useMemo(() => createOverlayEventBus(), []);
@@ -87,14 +65,13 @@ export default function LiveOverlayLayer({ streamId, overlay, videoSize, cover =
       drawOrder(
         overlay.widgets.filter(
           (w) => w.enabled && w.kind !== "poll" && isKnownKind(w.kind) &&
-            // The chat box is never burned into the video, so it is always ours to draw.
-            (w.kind === "chat_box" ? showChatOverlay : overlay.renderIn === "app") &&
+            w.kind !== "chat_box" && overlay.renderIn === "app" &&
             // The player plays the full gift; only a banner alert stands in for it.
             (w.kind !== "tip_alert" || w.settings?.style === "banner") &&
             !(overlay.controls?.alertsPaused && isAlertKind(w.kind)),
         ),
       ),
-    [overlay, showChatOverlay],
+    [overlay],
   );
 
   // A poll is the one thing viewers touch, so it is drawn whatever renderIn
@@ -135,16 +112,13 @@ export default function LiveOverlayLayer({ streamId, overlay, videoSize, cover =
     setFrame((prev) => (prev.width === width && prev.height === height ? prev : { width, height }));
   };
 
-  const hasChatBox = visible.some((w) => w.kind === "chat_box");
-  const chat = useMemo(() => (hasChatBox ? chatLines(chatMessages) : []), [hasChatBox, chatMessages]);
-
   const picture = containedPicture(frame.width, frame.height, videoSize.width, videoSize.height, cover);
   const portrait = isPortraitPicture(videoSize.width, videoSize.height);
   const { left: picLeft, top: picTop, width: picWidth, height: picHeight } = picture;
 
-  // This layer re-renders on every chat message and viewer count the player
-  // gets. Keeping each widget's box and settings the same objects between those
-  // renders lets the memoised widgets sit them out.
+  // This layer re-renders on every viewer count the player gets. Keeping each
+  // widget's box and settings the same objects between those renders lets the
+  // memoised widgets sit them out.
   const placedWidgets = useMemo(() => {
     const pic = { left: picLeft, top: picTop, width: picWidth, height: picHeight };
     return visible.map((widget) => {
@@ -168,35 +142,33 @@ export default function LiveOverlayLayer({ streamId, overlay, videoSize, cover =
     <OverlayEventContext.Provider value={bus}>
     <SubathonContext.Provider value={subathon}>
     <OverlayCreatorContext.Provider value={creator ?? ""}>
-      <OverlayChatContext.Provider value={chat}>
-        <RuleBusContext.Provider value={rules}>
-          {overlay.renderIn === "app" ? <RuleAudio playLive /> : null}
-          <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={onLayout}>
-            {picture.width > 0 &&
-              placedWidgets.map(({ widget, frameStyle, box }) => (
-                <View key={widget.id} style={frameStyle}>
-                  <OverlayWidgetView
-                    kind={widget.kind as OverlayKind}
-                    settings={widget.settings || EMPTY_SETTINGS}
-                    streamId={streamId}
-                    stats={overlay.stats}
-                    initialViewers={initialViewers}
-                    box={box}
-                  />
-                </View>
-              ))}
-          </View>
-          {picture.width > 0 && polls.poll ? (
-            <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
-              <View style={placedPoll.frameStyle}>
-                <PollContext.Provider value={pollState}>
-                  <PollWidget settings={pollWidget.settings || EMPTY_SETTINGS} box={placedPoll.box} />
-                </PollContext.Provider>
+      <RuleBusContext.Provider value={rules}>
+        {overlay.renderIn === "app" ? <RuleAudio playLive /> : null}
+        <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={onLayout}>
+          {picture.width > 0 &&
+            placedWidgets.map(({ widget, frameStyle, box }) => (
+              <View key={widget.id} style={frameStyle}>
+                <OverlayWidgetView
+                  kind={widget.kind as OverlayKind}
+                  settings={widget.settings || EMPTY_SETTINGS}
+                  streamId={streamId}
+                  stats={overlay.stats}
+                  initialViewers={initialViewers}
+                  box={box}
+                />
               </View>
+            ))}
+        </View>
+        {picture.width > 0 && polls.poll ? (
+          <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+            <View style={placedPoll.frameStyle}>
+              <PollContext.Provider value={pollState}>
+                <PollWidget settings={pollWidget.settings || EMPTY_SETTINGS} box={placedPoll.box} />
+              </PollContext.Provider>
             </View>
-          ) : null}
-        </RuleBusContext.Provider>
-      </OverlayChatContext.Provider>
+          </View>
+        ) : null}
+      </RuleBusContext.Provider>
     </OverlayCreatorContext.Provider>
     </SubathonContext.Provider>
     </OverlayEventContext.Provider>
