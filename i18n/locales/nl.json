@@ -266,6 +266,7 @@
   "buildSaved": {"save": "Verzoek opslaan", "unsave": "Verwijderen uit opgeslagen", "chip": "Opgeslagen", "empty": "Nog niets opgeslagen", "emptyHint": "Tik op de bladwijzer bij een verzoek om het hier te bewaren."},
   "feedRepost": {"byName": "{{name}} deelde opnieuw"},
   "hq": {
+    "hereNow": "Nu in HQ",
     "enter": "HQ binnengaan",
     "prompt": "Beschrijf een wijziging voor het team…",
     "review": "Controleren in Build",

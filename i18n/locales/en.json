@@ -158,6 +158,7 @@
   "buildSaved": {"save": "Save request", "unsave": "Remove from saved", "chip": "Saved", "empty": "Nothing saved yet", "emptyHint": "Tap the bookmark on a request to keep it here."},
   "feedRepost": {"byName": "{{name}} reposted"},
   "hq": {
+    "hereNow": "In HQ now",
     "enter": "Enter HQ",
     "prompt": "Describe a change for the team…",
     "review": "Review in Build",

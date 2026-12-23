@@ -266,6 +266,7 @@
   "buildSaved": {"save": "Enregistrer la demande", "unsave": "Retirer des enregistrements", "chip": "Enregistrées", "empty": "Rien d'enregistré pour l'instant", "emptyHint": "Touchez le signet d'une demande pour la garder ici."},
   "feedRepost": {"byName": "{{name}} a republié"},
   "hq": {
+    "hereNow": "Au QG maintenant",
     "enter": "Entrer au QG",
     "prompt": "Décrivez un changement pour l’équipe…",
     "review": "Vérifier dans Build",

@@ -266,6 +266,7 @@
   "buildSaved": {"save": "Guardar solicitud", "unsave": "Quitar de guardados", "chip": "Guardados", "empty": "Aún no hay nada guardado", "emptyHint": "Toca el marcador de una solicitud para guardarla aquí."},
   "feedRepost": {"byName": "{{name}} reposteó"},
   "hq": {
+    "hereNow": "En HQ ahora",
     "enter": "Entrar en la sede",
     "prompt": "Describe un cambio para el equipo…",
     "review": "Revisar en Build",

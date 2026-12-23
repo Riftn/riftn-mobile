@@ -266,6 +266,7 @@
   "buildSaved": {"save": "İsteği kaydet", "unsave": "Kaydedilenlerden kaldır", "chip": "Kaydedilenler", "empty": "Henüz kaydedilen bir şey yok", "emptyHint": "Bir isteği burada tutmak için yer imine dokunun."},
   "feedRepost": {"byName": "{{name}} yeniden paylaştı"},
   "hq": {
+    "hereNow": "Şu an HQ’da",
     "enter": "Merkeze gir",
     "prompt": "Ekip için bir değişiklik tarif edin…",
     "review": "Build içinde incele",

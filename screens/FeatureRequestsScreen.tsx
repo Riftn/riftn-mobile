@@ -1439,6 +1439,7 @@ function FeatureRequestsBoard() {
   );
 
   const [office, setOffice] = useState(false);
+  const [floor, setFloor] = useState("");
   const [officeReady, setOfficeReady] = useState(false);
   const [recipient, setRecipient] = useState("");
   const receiveDraft = React.useRef<((text: string) => boolean) | null>(null);
@@ -1459,6 +1460,7 @@ function FeatureRequestsBoard() {
   const closeOffice = () => {
     stopReading();
     setOffice(false);
+    setFloor("");
     setOfficeReady(false);
     setRecipient("");
     setOfficeText("");
@@ -1469,6 +1471,16 @@ function FeatureRequestsBoard() {
     listRef.current?.scrollToOffset({ offset: 0, animated: !isIOS });
     setComposerFocus(value => value + 1);
   }, [changeTab, isIOS]);
+
+  // Joining someone from the activity bar goes straight to the floor they are on.
+  const hqFloor = route.params?.hqFloor;
+  React.useEffect(() => {
+    if (!hqFloor) return;
+    navigation.setParams({ hqFloor: undefined });
+    if (/^[A-Z0-9]{4,8}$/.test(hqFloor)) setFloor(hqFloor);
+    setOffice(true);
+  }, [hqFloor, navigation]);
+  const officeUrl = "https://riftn.com/build?hq=app" + (floor && `&floor=${floor}`);
 
   const composeRequest = route.params?.composeRequest;
   React.useEffect(() => {
@@ -1531,7 +1543,7 @@ function FeatureRequestsBoard() {
             {!officeReady && <Pressable accessibilityRole="button" onPress={closeOffice} style={{padding:12}}>
               <Text style={{color:"#fff"}}>{t("hq.return","Back to Build")}</Text>
             </Pressable>}
-            <NightOffice ref={officeView} source={{uri:"https://riftn.com/build?hq=app"}}
+            <NightOffice ref={officeView} source={{uri:officeUrl}}
               style={{flex:1,backgroundColor:"#080e23"}} startInLoadingState
               overScrollMode="never" bounces={false} scrollEnabled={true} allowsBackForwardNavigationGestures={false}
               onError={() => setOfficeReady(false)}
@@ -1540,7 +1552,7 @@ function FeatureRequestsBoard() {
                 <Text style={{color:"white",marginTop:16,fontWeight:"600",letterSpacing:3}}>{t("hq.short", "HQ")}</Text>
               </View>}
               originWhitelist={["https://riftn.com"]}
-              onShouldStartLoadWithRequest={({url}) => url === "https://riftn.com/build?hq=app" || url === "about:blank"}
+              onShouldStartLoadWithRequest={({url}) => url === officeUrl || url === "about:blank"}
               onMessage={({nativeEvent:{url,data}}) => {
                 if (!url.startsWith("https://riftn.com/build?") || typeof data !== "string") return;
                 if (data === "hq:walk") { setOfficeReady(true); stopReading(); setRecipient(""); return; }
