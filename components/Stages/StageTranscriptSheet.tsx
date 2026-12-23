@@ -16,6 +16,7 @@ import {
 } from "react-native";
 import { shareWithRef } from "../../libs/shareRef";
 import { supabase } from "../../services/supabase";
+import { withWalletHeader } from "../../libs/supabase-wallet-client";
 import { useAuth } from "../../context/AuthContext";
 import { toastSuccess, toastError, toastInfo } from "../../libs/toast";
 import { copyToClipboard } from "../../libs/clipboard.utils";
@@ -331,7 +332,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
       // Stage and video transcripts share one table now. The columns are
       // aliased back to the names this sheet has always used, so only the
       // query moved.
-      const { data, error } = await supabase
+      const read = () => supabase
         .from("transcripts")
         .select(
           // full_text is left out: nothing here reads it, and it repeats every segment's words.
@@ -340,8 +341,13 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
             "privacy:visibility, attempts, error",
         )
         .eq("source_kind", "stage")
-        .eq("source_ref", stageId)
-        .maybeSingle();
+        .eq("source_ref", stageId);
+      let { data, error } = await read().maybeSingle();
+      // A transcript the host made private shows up only for the host, so ask
+      // again as this wallet. Public ones never wait for a signature.
+      if (!error && !data && walletAddress) {
+        ({ data, error } = await withWalletHeader(read(), walletAddress).maybeSingle());
+      }
 
       if (error) throw error;
       setTranscript(data as StageTranscript | null);
@@ -350,7 +356,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
     } finally {
       setIsTranscriptLoading(false);
     }
-  }, [stageId]);
+  }, [stageId, walletAddress]);
 
   // Load translation cache
   const fetchTranslation = useCallback(async () => {
@@ -648,13 +654,19 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
   // Host operations
   const setPrivacy = async (next: "public" | "members" | "private") => {
     if (!stageId) return;
-    const { error } = await supabase
-      .from("transcripts")
-      .update({ visibility: next })
-      .eq("source_kind", "stage")
-      .eq("source_ref", stageId);
+    // Signed as the host, and checked for a row: a refused write comes back as
+    // no rows and no error.
+    const { data: saved, error } = await withWalletHeader(
+      supabase
+        .from("transcripts")
+        .update({ visibility: next })
+        .eq("source_kind", "stage")
+        .eq("source_ref", stageId)
+        .select("source_ref"),
+      walletAddress,
+    );
 
-    if (error) {
+    if (error || !saved?.length) {
       toastError(error, t("transcript.privacyFailed"));
     } else {
       toastSuccess(
@@ -676,13 +688,17 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
       delete nextOverrides[renamingSpeaker];
     }
 
-    const { error } = await supabase
-      .from("transcripts")
-      .update({ speaker_overrides: nextOverrides as any })
-      .eq("source_kind", "stage")
-      .eq("source_ref", stageId!);
+    const { data: saved, error } = await withWalletHeader(
+      supabase
+        .from("transcripts")
+        .update({ speaker_overrides: nextOverrides as any })
+        .eq("source_kind", "stage")
+        .eq("source_ref", stageId!)
+        .select("source_ref"),
+      walletAddress,
+    );
 
-    if (error) {
+    if (error || !saved?.length) {
       toastError(error, t("transcript.labelFailed"));
     } else {
       toastSuccess(t("transcript.speakerRenamed"));
