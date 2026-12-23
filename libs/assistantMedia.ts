@@ -112,7 +112,7 @@ export async function bundledLogoDataUrl(variant: 'primary' | 'icon' | 'both'): 
   const moduleRef =
     variant === 'icon'
       ? require('../assets/web-icons/dehub-logo-compact.png')
-      : require('../assets/web-icons/dehub-logo-white.png');
+      : require('../assets/login-stack/wordmark.png');
   const asset = Asset.fromModule(moduleRef);
   await asset.downloadAsync();
   const localUri = asset.localUri || asset.uri;

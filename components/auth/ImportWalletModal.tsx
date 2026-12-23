@@ -322,7 +322,7 @@ const ImportWalletModal: React.FC<ImportWalletModalProps> = memo(
           )}
 
           <Text style={[authText.caption, { textAlign: "center", marginTop: 16 }]}>{_copy("copy.cc4b56f61014", { defaultValue: "Learn more at" })}{" "}
-            <Text style={styles.link} onPress={() => openInApp(WEBSITE_LINK)}>{_copy("copy.ca7842e53ac8", { defaultValue: "dehub.io" })}</Text>
+            <Text style={styles.link} onPress={() => openInApp(WEBSITE_LINK)}>{_copy("copy.ca7842e53ac8", { defaultValue: "riftn.com" })}</Text>
           </Text>
         </View>
       </GlassModal>

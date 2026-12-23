@@ -15,7 +15,7 @@ export async function unlockWithSavedPasskey(userId: string): Promise<string> {
   if (error) throw new Error(_translateCopy('copy.a7df07227832', { defaultValue: 'Could not load your saved passkey. Try again.' }));
   const wraps = (data ?? []).filter(w => w.credential_id && w.prf_salt && w.encrypted_seed);
   if (!wraps.length) throw new Error(_translateCopy('copy.810cfe689ae4', { defaultValue: 'No saved passkey backup was found for this wallet.' }));
-  if (!Passkey.isSupported()) throw new Error(_translateCopy('copy.c73083d55dae', { defaultValue: 'Use dehub.io on a device with your saved passkey to recover this wallet.' }));
+  if (!Passkey.isSupported()) throw new Error(_translateCopy('copy.c73083d55dae', { defaultValue: 'Use riftn.com on a device with your saved passkey to recover this wallet.' }));
   const response = await Passkey.get({
     rpId: 'dehub.io',
     challenge: Buffer.from(ExpoCrypto.getRandomBytes(32)).toString('base64')

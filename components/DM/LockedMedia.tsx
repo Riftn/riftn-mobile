@@ -2,7 +2,7 @@
  * A pay-to-unlock photo or video in a DM.
  *
  * The other person sees the server's blurred preview with the price and an
- * Unlock button (on iPhone: "Unlock on dehub.io", since paid digital content
+ * Unlock button (on iPhone: "Unlock on riftn.com", since paid digital content
  * inside an iOS app has to go through Apple). Paying tips the sender; the
  * server checks it and hands back a signed link to the real file. The sender
  * sees their own photo with its price and whether it has been unlocked.
@@ -203,7 +203,7 @@ function LockedMediaInner({ message, isMine, width, onImagePress, onVideoPress, 
                 {pending
                   ? t("dmPaidLock.confirming", "Confirming payment…")
                   : isIos
-                    ? t("dmPaidLock.unlockOnWeb", { defaultValue: "Unlock on dehub.io · {{price}}", price: priceLabel })
+                    ? t("dmPaidLock.unlockOnWeb", { defaultValue: "Unlock on riftn.com · {{price}}", price: priceLabel })
                     : t("dmPaidLock.unlockFor", { defaultValue: "Unlock for {{price}}", price: priceLabel })}
               </Text>
             </Pressable>
@@ -318,7 +318,7 @@ function LockedMediaInner({ message, isMine, width, onImagePress, onVideoPress, 
             {pending
               ? t("dmPaidLock.confirming", "Confirming payment…")
               : isIos
-                ? t("dmPaidLock.unlockOnWeb", { defaultValue: "Unlock on dehub.io · {{price}}", price: priceLabel })
+                ? t("dmPaidLock.unlockOnWeb", { defaultValue: "Unlock on riftn.com · {{price}}", price: priceLabel })
                 : t("dmPaidLock.unlockFor", { defaultValue: "Unlock for {{price}}", price: priceLabel })}
           </Text>
         </Pressable>

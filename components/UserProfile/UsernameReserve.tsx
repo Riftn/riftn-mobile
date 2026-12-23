@@ -107,7 +107,7 @@ export default function UsernameReserve({ username, onSignUp, signedIn, onTaken,
     busy: t("profile.reserve.busy", { defaultValue: "Being reserved" }),
   }[state];
   const body = {
-    avail: t("profile.reserve.availableBody", { defaultValue: "dehub.io/{{name}} is free right now. Reserve it and we hold it for one minute while you sign up.", name }),
+    avail: t("profile.reserve.availableBody", { defaultValue: "riftn.com/{{name}} is free right now. Reserve it and we hold it for one minute while you sign up.", name }),
     held: t("profile.reserve.heldBody", { defaultValue: "Nobody else can take @{{name}} until the timer runs out. Finish sign up to keep it.", name }),
     ended: t("profile.reserve.endedBody", { defaultValue: "Your minute ran out, so @{{name}} is open to everyone again. It is still free.", name }),
     busy: t("profile.reserve.busyBody", { defaultValue: "Someone is signing up as @{{name}} right now. If they do not finish, it frees up when the timer ends.", name }),

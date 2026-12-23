@@ -1,7 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 /**
- * ENS name — prove you hold a `.eth` name and be reachable at dehub.io/<name>
+ * ENS name — prove you hold a `.eth` name and be reachable at riftn.com/<name>
  * ===========================================================================
  * Settings → Profile. Mirrors web's `EnsHandleSettings`
  * (dehubweb src/components/app/settings/EnsHandleSettings.tsx).
@@ -239,7 +239,7 @@ export function EnsHandleSection() {
       t('settings.ensRemoveTitle', 'Remove your ENS name?'),
       t(
         'settings.ensRemoveBody',
-        'dehub.io/{{name}} stops resolving to you. Your username does not change, and you can prove the name again later — but that needs another signature from the wallet that holds it.',
+        'riftn.com/{{name}} stops resolving to you. Your username does not change, and you can prove the name again later — but that needs another signature from the wallet that holds it.',
         { name: link?.name ?? '' },
       ),
       [
@@ -280,12 +280,12 @@ export function EnsHandleSection() {
           </Text>
           <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
             {link
-              ? t('settings.ensLinkedDesc', 'You are also at dehub.io/{{name}}', {
+              ? t('settings.ensLinkedDesc', 'You are also at riftn.com/{{name}}', {
                   name: link.name,
                 })
               : t(
                   'settings.ensHandleDesc',
-                  'Prove you hold a .eth name to also be reachable at dehub.io/yourname.eth. Your username does not change.',
+                  'Prove you hold a .eth name to also be reachable at riftn.com/yourname.eth. Your username does not change.',
                 )}
           </Text>
         </View>

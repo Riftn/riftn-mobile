@@ -272,7 +272,7 @@ const CreateCommunitySheet: React.FC<Props> = ({ kind, visible, walletAddress, o
           )}
 
           {!!baseSlug && !kind && (
-            <Text style={styles.slugPreview}>dehub.net/app/communities/{baseSlug}</Text>
+            <Text style={styles.slugPreview}>riftn.com/app/communities/{baseSlug}</Text>
           )}
 
           <TouchableOpacity

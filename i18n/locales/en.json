@@ -2697,6 +2697,8 @@
     "showLastSeenDesc": "People you chat with see when you were last on Riftn, like \"Last seen 5 min ago\"",
     "showListening": "Show what I'm listening to",
     "showListeningDesc": "Your profile shows the song, music video or radio station you're playing on Riftn, with a Listen along button",
+    "autoChapters": "Automatic chapters on my videos",
+    "autoChaptersDesc": "Videos with speech get chapters under the player. Times you write in the caption always show.",
     "showDislikes": "Show my dislikes to everyone",
     "showDislikesDesc": "Anyone can open the Dislikes tab on your profile. When this is off, only you can see it.",
     "showLikes": "Show my likes to everyone",

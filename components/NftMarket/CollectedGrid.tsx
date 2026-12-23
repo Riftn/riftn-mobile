@@ -25,6 +25,7 @@ import { useWeb3Provider } from "../../hooks/use-web3";
 import { useOpenSignIn } from "../../hooks/useOpenSignIn";
 import { DIGITAL_PURCHASES_ENABLED, useWebPurchaseLinkAllowed } from "../../config/storefront";
 import { COLLECTED_CHAINS, COLLECTED_VISIBILITY_KEY, collectedIsPublic, useCollectedNfts } from "../../hooks/useCollectedNfts";
+import { useFractionPortfolio } from "../../hooks/useFractionPortfolio";
 import { useAuthActions, useUser } from "../../context/AuthContext";
 import { AuthService } from "../../services/auth.service";
 import { cardKey } from "../../libs/hidden-cards";
@@ -175,6 +176,13 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
     () => (skip?.size ? q.items.filter((n) => !n.riftnPost || !skip.has(cardKey(n))) : q.items),
     [q.items, skip],
   );
+  // The wallet keeps whole NFTs and posts held as fractions in one grid; these
+  // chips split it the way NFTs & Fractions does, so both pages give the same numbers.
+  const inWallet = own && !!showSwitch;
+  const { data: positions } = useFractionPortfolio(address, { enabled: inWallet, includeWallet: true });
+  const asFractions = useMemo(() => new Set((positions ?? []).map((p) => cardKey(p))), [positions]);
+  const isFraction = (n: CollectedNft) => n.riftnPost && asFractions.has(cardKey(n));
+  const [kind, setKind] = useState<"all" | "nfts" | "fractions">("all");
   // Airdropped spam stays out of the grid until the owner asks to see it: the
   // flag now and then catches a real collection, so it is never just dropped.
   const [showSpam, setShowSpam] = useState(false);
@@ -254,22 +262,27 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
   };
   const order: NftSort = canEdit ? sort : "newest";
   const sorted = useMemo(() => (order === "oldest" ? oldestMintedFirst : newestMintedFirst)(items), [items, order]);
-  const selected = chain === "all" ? sorted : sorted.filter((n) => String(n.chainId) === chain);
+  const inList = editing || !canEdit ? sorted : sorted.filter((n) => hidden.has(assetId(n)) === onHidden);
+  const fractionCount = inWallet ? inList.filter(isFraction).length : 0;
+  const nftCount = inList.length - fractionCount;
+  const split = inWallet && fractionCount > 0 && nftCount > 0;
+  const ofKind = split && kind !== "all" ? sorted.filter((n) => isFraction(n) === (kind === "fractions")) : sorted;
+  const selected = chain === "all" ? ofKind : ofKind.filter((n) => String(n.chainId) === chain);
   const shown = editing || !canEdit ? selected : selected.filter(n => hidden.has(assetId(n)) === onHidden);
 
   // Preview is always whole rows: COLUMNS x PREVIEW_ROWS, then a row block per "Show more".
   const [blocks, setBlocks] = useState(1);
-  useEffect(() => { setBlocks(1); }, [chain, address, list]);
+  useEffect(() => { setBlocks(1); }, [chain, kind, address, list]);
   const limit = COLUMNS * PREVIEW_ROWS * blocks;
   const visible = editing ? shown : shown.slice(0, limit);
   const moreLeft = !editing && shown.length > limit;
   const { hasNextPage, isFetchingNextPage, isFetchNextPageError, isLoading: firstLoad, fetchNextPage } = q;
   // Pages from the API can be short (or mostly hidden picks): keep reading until the preview is full.
-  // The editor and oldest-first need every page to put them in order.
+  // The editor and oldest-first need every page to put them in order, the wallet to count them.
   useEffect(() => {
     if (firstLoad || !hasNextPage || isFetchingNextPage || isFetchNextPageError) return;
-    if (editing || order === "oldest" || shown.length < limit) void fetchNextPage();
-  }, [firstLoad, hasNextPage, isFetchingNextPage, isFetchNextPageError, editing, order, shown.length, limit, fetchNextPage]);
+    if (editing || order === "oldest" || inWallet || shown.length < limit) void fetchNextPage();
+  }, [firstLoad, hasNextPage, isFetchingNextPage, isFetchNextPageError, editing, order, inWallet, shown.length, limit, fetchNextPage]);
   const showMore = () => {
     if (moreLeft || hasNextPage) setBlocks((b) => b + 1);
   };
@@ -316,6 +329,13 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
           <Text style={styles.switchText}><Text style={styles.muted}>{t("wallet.title")}</Text></Text>
           <KitButton variant="quiet" label={editing ? t("common.done") : t("common.edit")} onPress={() => setEditing(!editing)} />
         </View>
+      ) : null}
+      {split ? (
+        <ChipRow inset={horizontalInset}>
+          <MarketChip label={t("collected.all", { defaultValue: "All" })} count={nftCount + fractionCount} on={kind === "all"} onPress={() => setKind("all")} />
+          <MarketChip label={t("collected.walletTitle", { defaultValue: "NFTs" })} count={nftCount} on={kind === "nfts"} onPress={() => setKind("nfts")} />
+          <MarketChip label={t("fractions.title", { defaultValue: "Fractions" })} count={fractionCount} on={kind === "fractions"} onPress={() => setKind("fractions")} />
+        </ChipRow>
       ) : null}
       {chainsHeld.length > 1 && !manage ? (
         <GlowTabs

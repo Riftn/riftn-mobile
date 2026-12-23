@@ -50,6 +50,7 @@ import { formatCount } from "../libs/format-count";
 import { getAvatarUrl } from "../libs/misc";
 import { truncate } from "../libs/strings.util";
 import Avatar from "../components/common/Avatar";
+import UserBadge from "../components/common/UserBadge";
 import SwipeableRow, { type SwipeAction } from "../components/common/SwipeableRow";
 import ScreenHeader from "../components/ScreenHeader";
 import GlassFollowButton from "../components/ui/GlassFollowButton";
@@ -213,9 +214,12 @@ const FollowUserRow: React.FC<FollowUserRowProps> = React.memo(
 
         {/* Compact: name, then @handle and "Follows you" on one line. */}
         <View className="flex-1 ml-3 mr-2">
-          <Text className="text-white font-semibold text-[15px]" numberOfLines={1}>
-            {displayName}
-          </Text>
+          <View className="flex-row items-center">
+            <Text className="text-white font-semibold text-[15px] flex-shrink" style={{ lineHeight: 20 }} numberOfLines={1}>
+              {displayName}
+            </Text>
+            <UserBadge user={user} size={15} lineHeight={20} />
+          </View>
           <View className="flex-row items-center mt-0.5">
             {isNew && (
               <View
@@ -303,9 +307,12 @@ const FollowRequestRow: React.FC<FollowRequestRowProps> = React.memo(
         </TouchableOpacity>
 
         <TouchableOpacity className="flex-1 ml-3 mr-3" activeOpacity={0.6} onPress={handlePress}>
-          <Text className="text-white font-semibold text-[15px]" numberOfLines={2}>
-            {displayName}
-          </Text>
+          <View className="flex-row items-center">
+            <Text className="text-white font-semibold text-[15px] flex-shrink" style={{ lineHeight: 20 }} numberOfLines={2}>
+              {displayName}
+            </Text>
+            <UserBadge user={item.user} size={15} lineHeight={20} />
+          </View>
           {item.user.username && (
             <Text className="text-theme-neutrals-400 text-[13px] mt-0.5" numberOfLines={1}>
               @{item.user.username}
