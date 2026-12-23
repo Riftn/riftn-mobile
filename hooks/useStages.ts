@@ -28,11 +28,12 @@ import { toastError, toastInfo, toastLoading, toastSuccess, dismissToast } from 
 import { persistableAvatar } from "../libs/misc";
 import env from "../config/env";
 import { getAuthToken } from "../libs/auth.utils";
-import { storageWalletHeaders } from '../libs/storage-upload';
 import { dehubAuthHeaders } from "../services/ai.service";
 import { withWalletHeader } from "../libs/supabase-wallet-client";
 import { deleteStageRecordings } from "../libs/stage-recording-delete";
-import { largestStoredBytes, strandedRecordingStep } from "../libs/stage-recording-keep";
+import {
+  clearSentRecordings, newStageRecordingPath, resendStageRecordings, sendStageRecording,
+} from "../libs/stage-recording-upload";
 import { openStagesHub } from "../libs/openStagesHub";
 import { watchStages, type StageChange } from "../libs/stage-broadcast";
 import { useFrontRow } from './useSuperpowers';
@@ -51,39 +52,6 @@ const clearStageConnectionToast = () => {
 };
 
 const log = createLogger("useStages");
-
-/**
- * Stage recordings are AAC in an ADTS elementary stream — the only compressed
- * shape Agora's recorder can write (`encode: true`; the alternative is raw
- * WAV, which for a half-hour stage is ~100 MB off a phone). It is not an MP4,
- * so the extension and the Content-Type both have to say AAC. Three consumers
- * read them and none of them should have to sniff: `finalize-stage-recording`
- * remuxes the stream into a seekable MP4 and hands it on to the speech
- * service, dehubweb plays the object URL in a plain `<audio>`, and
- * `libs/stage-playback` feeds it to ExoPlayer.
- */
-const RECORDING_EXT = "aac";
-const RECORDING_MIME = "audio/aac";
-const RECORDING_OBJECT = `recording.${RECORDING_EXT}`;
-
-/** A host's recording file on the phone: stage_<stage id>_<started at>.aac */
-const STAGE_RECORDING_FILE = new RegExp(`^stage_([0-9a-f-]{36})_(\\d+)\\.${RECORDING_EXT}$`, "i");
-/** Recording files older than this belong to a stage nobody is coming back to. */
-const STRANDED_RECORDING_MAX_AGE_MS = 48 * 60 * 60 * 1000;
-
-/** Every recording file on the phone for one stage, oldest first. */
-async function stageRecordingFiles(spaceId: string): Promise<string[]> {
-  const dir = FileSystem.cacheDirectory;
-  if (!dir) return [];
-  const found: { path: string; at: number }[] = [];
-  for (const name of await FileSystem.readDirectoryAsync(dir)) {
-    const match = STAGE_RECORDING_FILE.exec(name);
-    if (match && match[1].toLowerCase() === spaceId.toLowerCase()) {
-      found.push({ path: `${dir}${name}`, at: Number(match[2]) });
-    }
-  }
-  return found.sort((a, b) => a.at - b.at).map((file) => file.path);
-}
 
 /** Every column AudioSpace declares; the stage lists never need the rest. */
 const SPACE_COLUMNS =
@@ -838,6 +806,8 @@ export function useStages(): UseStagesReturn {
         // video setup in initStageEngine. Nothing else ever publishes video.
         autoSubscribeVideo: true,
       };
+      // Worked out before the join, so recording starts the moment it is through.
+      const recPath = role === "host" ? await newStageRecordingPath(space.id) : null;
       // The return code is the only word on whether the SDK took the join. It
       // used to be ignored, so a refused join (already in another channel, a
       // bad token) still set isConnected and the room sat there silent.
@@ -850,8 +820,7 @@ export function useStages(): UseStagesReturn {
       setIsConnected(true);
 
       // Host records the mixed channel audio for later transcription
-      if (role === "host") {
-        const recPath = `${FileSystem.cacheDirectory}stage_${space.id}_${Date.now()}.${RECORDING_EXT}`;
+      if (recPath) {
         const rawRecPath = recPath.startsWith("file://")
           ? decodeURIComponent(recPath.substring(7))
           : recPath;
@@ -1833,178 +1802,19 @@ export function useStages(): UseStagesReturn {
 
   // ── Recording upload + transcription ──────────────────────────────────────
 
-  /** Stages whose recording is being uploaded right now, so it is never sent twice. */
-  const uploadingRecordingsRef = useRef(new Set<string>());
-
-  const uploadRecordingFile = useCallback(async (path: string, spaceId: string, objectName: string) => {
-    // Agora writes a raw ADTS AAC elementary stream (startAudioRecording with
-    // encode: true) — there is no MP4 container anywhere in these bytes, and
-    // the SDK offers no option to write one. Name and type the object after
-    // what it actually is: transcribe-stage forwards both on to the speech
-    // service, and dehubweb hands the same URL to a bare <audio> element that
-    // has nothing but the Content-Type to go on.
-    const result = await FileSystem.uploadAsync(
-      `${env.SUPABASE_URL}/storage/v1/object/stage-recordings/${spaceId}/${objectName}`,
-      path,
-      {
-        httpMethod: "POST",
-        uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
-        headers: {
-          ...await storageWalletHeaders(),
-          Authorization: `Bearer ${env.SUPABASE_PUBLISHABLE_KEY}`,
-          apikey: env.SUPABASE_PUBLISHABLE_KEY,
-          "Content-Type": RECORDING_MIME,
-          "x-upsert": "true",
-        },
-      },
-    );
-    log.info(`Upload response status for ${objectName}: ${result.status}`);
-    if (result.status >= 200 && result.status < 300) return true;
-    log.error(`Recording upload to Supabase storage failed with status ${result.status}. Response: ${result.body}`);
-    return false;
-  }, []);
-
   const uploadAndTranscribe = useCallback(async (recPath: string, spaceId: string) => {
-    if (uploadingRecordingsRef.current.has(spaceId)) return;
-    uploadingRecordingsRef.current.add(spaceId);
-    try {
-      log.info("Uploading stage recording:", recPath);
+    await sendStageRecording(recPath, spaceId, userAddress);
+  }, [userAddress]);
 
-      // Wait up to 3 seconds for the Agora SDK to finish writing the file to disk
-      let fileInfo = await FileSystem.getInfoAsync(recPath);
-      let attempts = 0;
-      while ((!fileInfo.exists || fileInfo.size === 0) && attempts < 10) {
-        await new Promise((resolve) => setTimeout(resolve, 300));
-        fileInfo = await FileSystem.getInfoAsync(recPath);
-        attempts++;
-      }
-      log.info("Recording file info before upload:", fileInfo);
-
-      // A host whose app was closed mid-stage comes back with a new recording
-      // file; the ones from before are still on the phone. Every file with
-      // audio in it goes up, oldest first, so the stage is kept whole.
-      let known: string[] = [];
-      try {
-        known = await stageRecordingFiles(spaceId);
-      } catch (listErr) {
-        log.warn("Could not list earlier recording files:", listErr);
-      }
-      const files: string[] = [];
-      for (const path of [...known.filter((p) => p !== recPath), recPath]) {
-        const info = await FileSystem.getInfoAsync(path);
-        if (!info.exists) continue;
-        if (info.size === 0) {
-          await FileSystem.deleteAsync(path, { idempotent: true });
-          continue;
-        }
-        files.push(path);
-      }
-      if (files.length === 0) {
-        log.error("No recording audio on disk for stage:", spaceId);
-        return;
-      }
-
-      // The last file is the recording; the earlier ones sit beside it as
-      // numbered parts and are joined in front of it when it is finalized.
-      const earlier = files.slice(0, -1);
-      for (let i = 0; i < earlier.length; i++) {
-        if (!await uploadRecordingFile(earlier[i], spaceId, `recording.part${i + 1}.${RECORDING_EXT}`)) return;
-      }
-      if (!await uploadRecordingFile(files[files.length - 1], spaceId, RECORDING_OBJECT)) return;
-
-      // Update recording_url in audio_spaces
-      const recordingUrl = `${env.SUPABASE_URL}/storage/v1/object/public/stage-recordings/${spaceId}/${RECORDING_OBJECT}`;
-      const { error: updateErr } = await signed(
-        supabase
-          .from("audio_spaces")
-          .update({ recording_url: recordingUrl })
-          .eq("id", spaceId),
-      );
-      if (updateErr) {
-        log.error("Failed to update space recording_url in database:", updateErr);
-      } else {
-        log.info("Successfully updated recording_url in database");
-      }
-
-      // Finalize, then transcribe. An ADTS stream carries no duration and no
-      // index, so ExoPlayer reports duration 0 and drops every seek — the
-      // scrubber below is dead until this runs. finalize-stage-recording
-      // re-wraps the same AAC frames in an MP4 (no transcode, identical
-      // audio), repoints recording_url at it, and chains into
-      // transcribe-stage itself, including when the remux fails.
-      try {
-        await supabase.functions.invoke("finalize-stage-recording", { body: { stageId: spaceId, timeline: [] } });
-        log.info("Recording finalize + transcription triggered for stage:", spaceId);
-      } catch (finalizeErr) {
-        log.error("Failed to trigger stage finalize:", finalizeErr);
-      }
-
-      // Stored: the copies on the phone can go. A failed upload returns
-      // before this, and the next launch has another go at it.
-      for (const path of files) await FileSystem.deleteAsync(path, { idempotent: true });
-    } catch (err) {
-      log.error("Recording upload failed (non-fatal):", err);
-    } finally {
-      uploadingRecordingsRef.current.delete(spaceId);
-    }
-  }, [signed, uploadRecordingFile]);
-
-  // A recording left on the phone — the app was closed before it could be
-  // uploaded, or the stage was closed while its host was away — is filed the
-  // next time they open the app.
+  // Shortly after the app opens: drop the copies sent over a day ago, then
+  // send whatever an earlier session could not.
   useEffect(() => {
     if (!userAddress) return;
     const timer = setTimeout(() => {
       void (async () => {
         try {
-          const dir = FileSystem.cacheDirectory;
-          if (!dir) return;
-          const bySpace = new Map<string, { path: string; at: number }[]>();
-          for (const name of await FileSystem.readDirectoryAsync(dir)) {
-            const match = STAGE_RECORDING_FILE.exec(name);
-            if (!match) continue;
-            const list = bySpace.get(match[1]) ?? [];
-            list.push({ path: `${dir}${name}`, at: Number(match[2]) });
-            bySpace.set(match[1], list);
-          }
-          for (const [spaceId, list] of bySpace) {
-            if (spaceId === currentSpaceRef.current?.id || uploadingRecordingsRef.current.has(spaceId)) continue;
-            list.sort((a, b) => a.at - b.at);
-            const forget = async () => {
-              for (const file of list) await FileSystem.deleteAsync(file.path, { idempotent: true });
-            };
-            const { data, error } = await supabase
-              .from("audio_spaces")
-              .select("id,status,recording_url,host_wallet_address")
-              .eq("id", spaceId)
-              .maybeSingle();
-            if (error) continue;
-            const row = data as {
-              status?: string; recording_url?: string | null; host_wallet_address?: string | null;
-            } | null;
-            const old = Date.now() - list[list.length - 1].at > STRANDED_RECORDING_MAX_AGE_MS;
-            const ended = !!row && row.status === "ended";
-            const mine = ended && sameWallet(row?.host_wallet_address, userAddress);
-            const filed = !!row?.recording_url;
-            // A recording filed for the stage did not come from these files:
-            // this phone deletes them itself once its own upload is through.
-            // Weigh the two before either is let go.
-            let phoneBytes = 0;
-            let storedBytes: number | null = null;
-            if (mine && filed) {
-              for (const file of list) {
-                const info = await FileSystem.getInfoAsync(file.path);
-                if (info.exists) phoneBytes += info.size ?? 0;
-              }
-              const { data: listed, error: listError } = await supabase.storage
-                .from("stage-recordings")
-                .list(spaceId, { limit: 200 });
-              if (!listError && listed) storedBytes = largestStoredBytes(listed);
-            }
-            const step = strandedRecordingStep({ ended, mine, old, filed, phoneBytes, storedBytes });
-            if (step === "forget") await forget();
-            if (step === "upload") await uploadRecordingRef.current(list[list.length - 1].path, spaceId);
-          }
+          await clearSentRecordings();
+          await resendStageRecordings(userAddress, (id) => id === currentSpaceRef.current?.id.toLowerCase());
         } catch (err) {
           log.warn("Stranded recording check failed (non-fatal):", err);
         }
