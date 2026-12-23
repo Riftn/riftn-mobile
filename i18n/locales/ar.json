@@ -1,4 +1,31 @@
 {
+  "guestPass": {
+    "style": {
+      "black-tie": "ربطة سوداء",
+      "steel": "فولاذ مصقول",
+      "cut": "قطع مائل",
+      "portal": "بوابة",
+      "engraved": "منقوش",
+      "frequency": "تردد",
+      "spine": "كعب الكتاب",
+      "finder": "عدسة التصويب",
+      "box-office": "شباك التذاكر",
+      "echo": "صدى"
+    },
+    "bg": {
+      "cover": "غلافي",
+      "many": "نحن كثيرون",
+      "legion": "الفيلق",
+      "ascii": "تلفاز ASCII",
+      "rift": "كسر",
+      "sound": "أقصى طاقة",
+      "vortex": "أفق الحدث",
+      "reactor": "محرك النبض",
+      "shatterfall": "مطر الزجاج",
+      "warp": "سرعة الضوء",
+      "phase": "تحول الطور"
+    }
+  },
   "chatHold": {
     "gifCopied": "تم نسخ الـ GIF"
   },
@@ -2750,6 +2777,7 @@
     "system": "النظام",
     "systemLight": "النظام فاتح",
     "colourful": "ملوّن",
+    "scroller": "Scroller",
     "immersive": "مُغَطًّى به",
     "minimal": "بسيط",
     "cosmic": "كوسميك بيكسيلز",

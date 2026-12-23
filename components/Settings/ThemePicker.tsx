@@ -8,7 +8,7 @@
  * never read from the active theme, so every sample shows its own theme and
  * not the current one. Keep the palette in step with web's THEME_SWATCHES.
  */
-import { isBuildingTheme, SCROLLER_NAME } from '../../theme/buildingTheme';
+import { isBuildingTheme } from '../../theme/buildingTheme';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Platform,
@@ -339,7 +339,7 @@ const ThemePicker: React.FC<{ appearance?: boolean }> = ({ appearance = false })
           const value = family === key && choices.includes(themeChoice) ? themeChoice : withTone(style, light);
           return (
             <ThemeSample key={value} value={value}
-              label={key === 'system' ? 'Legacy' : key === 'scroller' ? SCROLLER_NAME : t(`settings.${key}`)}
+              label={key === 'system' ? 'Legacy' : t(`settings.${key}`)}
               active={family === key} ring={ring} onPress={() => setTheme(value)} />
           );
         })}

@@ -147,7 +147,7 @@ import { watchTransformOrigin } from "./libs/cdnImage";
 import { isEdgeToEdgeRoute, setEdgeToEdgeMedia as publishEdgeToEdgeMedia, useEdgeToEdgeMedia } from "./libs/edgeToEdgeMedia";
 import { useBottomEdgeFree } from "./libs/bottomEdgeFree";
 import DarkRoomStrips from "./components/DarkRoomStrips";
-import { FIRST_SCREEN_MAX_WAIT_MS, whenFirstScreenReady } from "./libs/firstScreenReady";
+import { FIRST_SCREEN_MAX_WAIT_MS, isFirstScreenReady, whenFirstScreenReady } from "./libs/firstScreenReady";
 import { focusedRouteKey, revealNavChrome } from "./libs/nav-chrome-reveal";
 import { tabBarDraggedAway } from "./libs/tab-bar-presence";
 
@@ -568,8 +568,9 @@ const ThemedToaster: React.FC = () => {
 // A shell that mounts but never reports ready (deep-link edge case, a thrown
 // navigator, a layout pass that never lands) must not hold the curtain forever.
 const REVEAL_FAILSAFE_MS = 5000 + FIRST_SCREEN_MAX_WAIT_MS;
-// After the first screen reports ready: lets the list commit and its first
-// images decode before the cover starts to lift.
+// After a first screen that had to load reports ready: lets the list commit and
+// its first images decode before the cover starts to lift. A screen that was
+// already filled in from saved posts skips this.
 const REVEAL_SETTLE_MS = 120;
 // Long enough that a slow network boot is not reported as a stall.
 const BOOT_STALL_MS = 15000;
@@ -789,10 +790,12 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
     // header-measurement pass without being perceptible.
     const frame = requestAnimationFrame(() => {
       markLaunchPhase('firstScreenWait');
+      const alreadyFilled = isFirstScreenReady();
       void whenFirstScreenReady().then(() => {
         markLaunchPhase('firstScreenReady');
         if (cancelled) return;
         paintFrame = requestAnimationFrame(() => {
+          if (alreadyFilled) { beginReveal(); return; }
           settleTimer = setTimeout(() => {
             if (cancelled) return;
             beginReveal();

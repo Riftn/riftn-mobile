@@ -33,6 +33,11 @@ export function claimFirstScreen(): () => void {
   };
 }
 
+/** True when the claimed screen already has its content, so nothing is left to wait for. */
+export function isFirstScreenReady(): boolean {
+  return claimed && ready;
+}
+
 /** Resolves when the claimed screen is ready, at once when nothing claimed, or after maxMs. */
 export function whenFirstScreenReady(maxMs = FIRST_SCREEN_MAX_WAIT_MS): Promise<void> {
   if (done || !claimed || ready) {

@@ -577,7 +577,7 @@ export function useStages(): UseStagesReturn {
           .from("audio_spaces")
           .select(SPACE_COLUMNS)
           .eq("status", "ended")
-          .order("ended_at", { ascending: false })
+          .order("ended_at", { ascending: false, nullsFirst: false })
           .limit(50),
         supabase
           .from("audio_spaces")
