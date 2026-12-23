@@ -72,12 +72,43 @@ describe('post media sessions', () => {
       session.value = { pause: jest.fn() };
       claimPostMedia(key, session, {})();
     }
+    jest.advanceTimersByTime(0);
     expect(dispose).toHaveBeenCalledTimes(2);
     const abandoned = postMediaSession<any>('video:abandoned', dispose);
     abandoned.value = { pause: jest.fn() };
     jest.advanceTimersByTime(2000);
     expect(abandoned.value).toBeNull();
     expect(dispose).toHaveBeenCalledTimes(5);
+  });
+
+  it('keeps every player when a list remounts and claims them again', () => {
+    const dispose = jest.fn();
+    const cells = Array.from({ length: 6 }, (_, index) => {
+      const key = `video:remount-${index}`;
+      const session = postMediaSession<any>(key, dispose);
+      session.value = { pause: jest.fn(), playing: index === 0 };
+      return { key, session, release: claimPostMedia(key, session, {}) };
+    });
+    cells.forEach(cell => cell.release());
+    const again = cells.map(cell => claimPostMedia(cell.key, cell.session, {}));
+    jest.advanceTimersByTime(2000);
+    expect(dispose).not.toHaveBeenCalled();
+    again.forEach(release => release());
+    jest.advanceTimersByTime(2000);
+  });
+
+  it('lets go of the clip that was playing last', () => {
+    const dispose = jest.fn();
+    const sessions = Array.from({ length: 4 }, (_, index) => {
+      const key = `video:trim-${index}`;
+      const session = postMediaSession<any>(key, dispose);
+      session.value = { pause: jest.fn(), playing: index === 0 };
+      return { session, release: claimPostMedia(key, session, {}) };
+    });
+    sessions.forEach(item => item.release());
+    jest.advanceTimersByTime(0);
+    expect(sessions.map(item => !!item.session.value)).toEqual([true, false, false, true]);
+    jest.advanceTimersByTime(2000);
   });
 
   it('does not evict a player whose screen has not claimed it yet', () => {
