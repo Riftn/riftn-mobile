@@ -20,6 +20,7 @@ import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { jobFacts } from "../libs/careers";
+import { jobEnd } from "../libs/careers-links";
 import { ShareLinks } from "../navigation/linking.config";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
@@ -28,17 +29,17 @@ import { getAppliedJobs, getCompany, type Job } from "../services/careers.servic
 /** Long posts open on a tap, so a screen of jobs stays a list. */
 const PREVIEW = 220;
 
-function JobItem({ job, applied, onApply }: { job: Job; applied: boolean; onApply: () => void }) {
+function JobItem({ job, applied, onOpen, onApply }: { job: Job; onOpen: () => void; applied: boolean; onApply: () => void }) {
   const { t } = useTranslation();
   const long = PREVIEW < job.description.length;
   const [open, setOpen] = useState(false);
   return (
     <View style={{ paddingHorizontal: 14, paddingVertical: 14, gap: 10 }}>
       <View style={careersStyles.row}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text accessibilityRole="header" style={careersStyles.title}>{job.title}</Text>
+        <Pressable onPress={onOpen} accessibilityRole="link" accessibilityLabel={job.title} hitSlop={8} style={({ pressed }) => ({ flex: 1, gap: 2, opacity: pressed ? 0.7 : 1 })}>
+          <Text style={careersStyles.title}>{job.title}</Text>
           <Text style={careersStyles.muted}>{jobFacts(t, job)}</Text>
-        </View>
+        </Pressable>
         <KitButton variant={applied ? "quiet" : "primary"} disabled={applied} label={applied ? t("careers.appliedLabel") : t("careers.apply")} onPress={onApply} />
       </View>
       <Text style={careersStyles.body}>{open || !long ? job.description : `${job.description.slice(0, PREVIEW).trimEnd()}…`}</Text>
@@ -126,7 +127,7 @@ export default function CompanyCareersScreen() {
                 <PagePanel flush>
                   <Rows>
                     {company.jobs.map((job) => (
-                      <JobItem key={job.id} job={job} applied={applied.includes(job.id)} onApply={() => (isSignedIn ? setApplyTo(job) : openSignIn(() => setApplyTo(job)))} />
+                      <JobItem key={job.id} job={job} applied={applied.includes(job.id)} onOpen={() => navigation.navigate(ScreenNames.Job, { slug, job: jobEnd(job) })} onApply={() => (isSignedIn ? setApplyTo(job) : openSignIn(() => setApplyTo(job)))} />
                     ))}
                   </Rows>
                 </PagePanel>

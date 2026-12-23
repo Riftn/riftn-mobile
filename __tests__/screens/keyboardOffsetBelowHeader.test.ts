@@ -13,6 +13,7 @@ const read = (path: string) => readFileSync(resolve(__dirname, "../..", path), "
 
 const SCREENS = [
   "screens/CompanyCareersScreen.tsx",
+  "screens/JobScreen.tsx",
   "screens/PostJobScreen.tsx",
   "screens/CreatorsScreen.tsx",
   "screens/EditProfileScreen.tsx",

@@ -521,6 +521,10 @@ function AppNavigatorContent() {
           getComponent={() => deferredScreen('../screens/CompanyCareersScreen#default', () => require("../screens/CompanyCareersScreen").default)}
         />
         <Stack.Screen
+          name={ScreenNames.Job}
+          getComponent={() => deferredScreen('../screens/JobScreen#default', () => require("../screens/JobScreen").default)}
+        />
+        <Stack.Screen
           name={ScreenNames.PostJob}
           getComponent={() => deferredScreen('../screens/PostJobScreen#default', () => require("../screens/PostJobScreen").default)}
         />

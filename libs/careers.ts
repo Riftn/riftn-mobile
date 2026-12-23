@@ -1,9 +1,11 @@
 /** Shared rules and words for the Careers screens, the same as web's src/lib/careers.ts. */
 import type { TFunction } from 'i18next';
+import { isJobPicture } from './careers-links';
+import { cdnImage } from './cdnImage';
 import type { Employment, JobDraft, Workplace } from '../services/careers.service';
 
 export const EMPTY_JOB: JobDraft = {
-  title: '', location: '', workplace: 'remote', employment: 'full_time', salary: '', description: '', riftnInterview: true,
+  title: '', location: '', workplace: 'remote', employment: 'full_time', salary: '', description: '', riftnInterview: true, imageUrl: '',
 };
 
 /** The first thing to fix, or null when the job can go up. The API checks the same. */
@@ -26,6 +28,11 @@ export const employmentLabel = (t: TFunction, value: Employment): string => ({
   contract: t('careers.contract', 'Contract'),
   internship: t('careers.internship', 'Internship'),
 }[value]);
+
+const CDN = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/';
+/** A job's picture, or null when it has none. */
+export const jobPictureUrl = (key: string | undefined, width: number): string | null =>
+  isJobPicture(key) ? cdnImage(`${CDN}${key}`, { width }) : null;
 
 /** "London · Hybrid · Part time": where first, and never "Remote · Remote". */
 export function jobFacts(t: TFunction, job: Pick<JobDraft, 'location' | 'workplace' | 'employment' | 'salary'>): string {
@@ -51,6 +58,7 @@ export function careersError(t: TFunction, error: unknown): string {
     case 'HAS_COMPANY': return t('careers.errHasCompany', 'This account already posts for another company.');
     case 'TOO_MANY_JOBS': return t('careers.errTooMany', 'You have the most open jobs allowed. Close one first.');
     case 'ALREADY_APPLIED': return t('careers.errApplied', 'You already applied for this job.');
+    case 'BAD_PICTURE': return t('careers.errPicture', 'That picture could not be used. Try another one.');
     case 'JOB_CLOSED': return t('careers.errClosed', 'This job is closed.');
     case 'OWN_JOB': return t('careers.errOwn', "This is your own company's job.");
     default: return t('careers.errGeneric', 'Something went wrong. Please try again.');

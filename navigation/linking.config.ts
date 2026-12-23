@@ -266,10 +266,11 @@ export const DeepLinkPaths = {
   COMMUNITY_INVITE: 'app/communities/join/:code',
   COMMUNITY: 'app/communities/:slug',
 
-  // Careers — riftn.com/jobs, /jobs/post and one company at /careers/:slug
+  // Careers — riftn.com/jobs, /jobs/post, one company at /careers/:slug and its jobs under that
   CAREERS: 'app/jobs',
   POST_JOB: 'app/jobs/post',
   COMPANY_CAREERS: 'app/careers/:slug',
+  JOB: 'app/careers/:slug/:job',
 
   // Commerce — dehub.io/app/stores/:storeId (+ ?listing=<id> for one item)
   STORE: 'app/stores/:storeId',
@@ -576,6 +577,7 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           [ScreenNames.Careers]: DeepLinkPaths.CAREERS,
           [ScreenNames.PostJob]: DeepLinkPaths.POST_JOB,
           [ScreenNames.CompanyCareers]: { path: DeepLinkPaths.COMPANY_CAREERS, parse: { slug: (slug: string) => slug } },
+          [ScreenNames.Job]: DeepLinkPaths.JOB,
 
           [ScreenNames.Pack]: {
             path: DeepLinkPaths.PACK,
@@ -1168,6 +1170,8 @@ export const ShareLinks = {
   messages: () => `${SHARE_BASE}/app/messages`,
   /** A company's jobs, at the short address web shows and copies. */
   careers: (slug: string) => `${SHARE_BASE}/careers/${encodeURIComponent(slug)}`,
+  /** One job, at the short address web shows and copies. */
+  job: (slug: string, job: string) => `${SHARE_BASE}/careers/${encodeURIComponent(slug)}/${encodeURIComponent(job)}`,
   /** Community — dehub.io/app/communities/:slug */
   community: (slug: string) => `${SHARE_BASE}/app/communities/${encodeURIComponent(slug)}`,
   /** Community invite — dehub.io/app/communities/join/:code */

@@ -5899,6 +5899,18 @@
     "seeAll": "عرض الكل"
   },
   "careers": {
+    "picture": "صورة (اختياري)",
+    "addPicture": "إضافة صورة",
+    "pictureUploading": "جارٍ الرفع...",
+    "changePicture": "تغيير الصورة",
+    "removePicture": "إزالة",
+    "pictureHint": "هكذا تظهر الوظيفة عند مشاركة رابطها.",
+    "errPicture": "تعذّر استخدام هذه الصورة. جرّب صورة أخرى.",
+    "jobAt": "{{title}} لدى {{company}}",
+    "jobGone": "هذه الوظيفة مغلقة",
+    "jobGoneBody": "اطّلع على الوظائف الأخرى المتاحة لدى {{company}}.",
+    "allJobs": "عرض كل الوظائف",
+    "jobLink": "الرابط",
     "workAtRiftn": "اعمل في Riftn",
     "interviewsOnVideo": "تتم المقابلات عبر فيديو Riftn.",
     "seeRoles": "عرض الوظائف",

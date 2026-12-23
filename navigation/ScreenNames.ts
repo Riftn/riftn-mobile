@@ -135,6 +135,7 @@ export enum ScreenNames {
   Events = 'Events',
   Careers = 'Careers',
   CompanyCareers = 'CompanyCareers',
+  Job = 'Job',
   PostJob = 'PostJob',
   // Prize draws explainer — dehub.io/raffle.
   Raffle = 'Raffle',

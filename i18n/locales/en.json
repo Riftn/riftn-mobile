@@ -6054,6 +6054,18 @@
     "seeAll": "See all"
   },
   "careers": {
+    "picture": "Picture (optional)",
+    "addPicture": "Add a picture",
+    "pictureUploading": "Uploading...",
+    "changePicture": "Change picture",
+    "removePicture": "Remove",
+    "pictureHint": "This is how the job looks when its link is shared.",
+    "errPicture": "That picture could not be used. Try another one.",
+    "jobAt": "{{title}} at {{company}}",
+    "jobGone": "This job is closed",
+    "jobGoneBody": "See what else is open at {{company}}.",
+    "allJobs": "See all jobs",
+    "jobLink": "Link",
     "workAtRiftn": "Work at Riftn",
     "interviewsOnVideo": "Interviews happen on Riftn video.",
     "seeRoles": "See roles",

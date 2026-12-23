@@ -5879,6 +5879,18 @@
     "seeAll": "Ver todo"
   },
   "careers": {
+    "picture": "Imagen (opcional)",
+    "addPicture": "Añadir una imagen",
+    "pictureUploading": "Subiendo...",
+    "changePicture": "Cambiar imagen",
+    "removePicture": "Quitar",
+    "pictureHint": "Así se ve el empleo cuando se comparte su enlace.",
+    "errPicture": "No se pudo usar esa imagen. Prueba con otra.",
+    "jobAt": "{{title}} en {{company}}",
+    "jobGone": "Este empleo está cerrado",
+    "jobGoneBody": "Mira qué más hay abierto en {{company}}.",
+    "allJobs": "Ver todos los empleos",
+    "jobLink": "Enlace",
     "workAtRiftn": "Trabaja en Riftn",
     "interviewsOnVideo": "Las entrevistas son por video de Riftn.",
     "seeRoles": "Ver puestos",

@@ -1,15 +1,18 @@
 /** A company's own jobs: who applied, change, close or open again. */
 import React, { useState } from "react";
-import { Linking, Text, View } from "react-native";
+import { Linking, Pressable, Share, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import Icon from "../ui/Icon";
 import { KitButton, PageSection, useKitColors } from "../page/PageKit";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { careersError, jobFacts } from "../../libs/careers";
+import { jobEnd } from "../../libs/careers-links";
 import { formatCount } from "../../libs/format-count";
 import { toastError } from "../../libs/toast";
+import { ShareLinks } from "../../navigation/linking.config";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import type { AppStackParamList } from "../../navigation/types";
 import { getApplicants, setJobOpen, type Applicant, type MyJob } from "../../services/careers.service";
@@ -61,7 +64,7 @@ function Applicants({ job, onClose }: { job: MyJob; onClose: () => void }) {
   );
 }
 
-export function MyJobs({ jobs, onEdit }: { jobs: MyJob[]; onEdit: (job: MyJob) => void }) {
+export function MyJobs({ company, jobs, onEdit }: { company: string; jobs: MyJob[]; onEdit: (job: MyJob) => void }) {
   const { t } = useTranslation();
   const c = useKitColors();
   const queryClient = useQueryClient();
@@ -71,6 +74,9 @@ export function MyJobs({ jobs, onEdit }: { jobs: MyJob[]; onEdit: (job: MyJob) =
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["careers"] }),
     onError: (error) => toastError(careersError(t, error)),
   });
+  const share = (job: MyJob) => {
+    Share.share({ message: `${job.title}\n${ShareLinks.job(company, jobEnd(job))}` }).catch(() => undefined);
+  };
   return (
     <>
       <PageSection flush title={t("careers.yourJobs")}>
@@ -81,6 +87,14 @@ export function MyJobs({ jobs, onEdit }: { jobs: MyJob[]; onEdit: (job: MyJob) =
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={careersStyles.title}>{job.title}</Text>
                   <Text style={careersStyles.muted}>{jobFacts(t, job)}</Text>
+                  {job.live && (
+                    <Pressable onPress={() => share(job)} accessibilityRole="button" accessibilityLabel={`${t("careers.share")} ${job.title}`} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+                      <View style={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8 }}>
+                        <Text style={[careersStyles.label, { flexShrink: 1 }]}>{ShareLinks.job(company, jobEnd(job)).replace("https://", "")}</Text>
+                        <Icon name="Share2" size={16} color="#FFFFFF" />
+                      </View>
+                    </Pressable>
+                  )}
                 </View>
                 <View style={{ borderRadius: c.isMinimal ? 0 : 8, paddingHorizontal: 8, paddingVertical: 3, backgroundColor: c.chipBg }}>
                   <Text style={[careersStyles.label, { fontSize: 12 }]}>{job.live ? t("careers.open") : t("careers.closed")}</Text>

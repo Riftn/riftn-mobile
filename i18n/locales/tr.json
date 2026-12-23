@@ -6738,6 +6738,18 @@
     "seeAll": "Tümünü gör"
   },
   "careers": {
+    "picture": "Resim (isteğe bağlı)",
+    "addPicture": "Resim ekle",
+    "pictureUploading": "Yükleniyor...",
+    "changePicture": "Resmi değiştir",
+    "removePicture": "Kaldır",
+    "pictureHint": "Bağlantısı paylaşıldığında iş ilanı böyle görünür.",
+    "errPicture": "Bu resim kullanılamadı. Başka bir tane deneyin.",
+    "jobAt": "{{title}}, {{company}}",
+    "jobGone": "Bu ilan kapandı",
+    "jobGoneBody": "{{company}} şirketindeki diğer açık ilanlara bakın.",
+    "allJobs": "Tüm ilanları gör",
+    "jobLink": "Bağlantı",
     "workAtRiftn": "Riftn'de çalış",
     "interviewsOnVideo": "Görüşmeler Riftn videosunda yapılır.",
     "seeRoles": "Pozisyonları gör",
