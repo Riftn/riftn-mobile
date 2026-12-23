@@ -64,3 +64,14 @@ it('keeps actions outside a transparent row and reveals only the swiped row', ()
   expect(panel().props.accessibilityElementsHidden).toBe(true);
   act(() => tree!.unmount());
 });
+
+it('keeps the row mounted when its last action goes away', () => {
+  const mounts = jest.fn();
+  const Row = () => { React.useEffect(() => { mounts(); }, []); return null; };
+  const read = [{ key: 'read', label: 'Read', icon: 'checkmark-done' as const, color: '#3F3F46', instant: true, onPress: jest.fn() }];
+  let tree: ReturnType<typeof create>;
+  act(() => { tree = create(<SwipeableRow actions={read}><Row /></SwipeableRow>); });
+  act(() => { tree.update(<SwipeableRow actions={[]}><Row /></SwipeableRow>); });
+  expect(mounts).toHaveBeenCalledTimes(1);
+  act(() => tree.unmount());
+});

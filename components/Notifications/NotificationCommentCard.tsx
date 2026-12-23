@@ -51,11 +51,13 @@ interface Props {
   onOpen: (item: NotificationItem) => void;
   /** Marks the row read the first time the reader acts on it. */
   onEngaged?: (item: NotificationItem) => void;
+  /** Tells the row its reply box is open, so the row leaves touches to it. */
+  onReplying?: (open: boolean) => void;
   /** Show the text in the reader's language (row long press → Translate). */
   translate?: boolean;
 }
 
-function NotificationCommentCardBase({ item, viewerAddress, onOpen, onEngaged, translate = false }: Props) {
+function NotificationCommentCardBase({ item, viewerAddress, onOpen, onEngaged, onReplying, translate = false }: Props) {
   const { t } = useTranslation();
   const { skin, accent } = useAppTheme();
   const comment = item.comment!;
@@ -108,6 +110,11 @@ function NotificationCommentCardBase({ item, viewerAddress, onOpen, onEngaged, t
       return () => clearTimeout(id);
     }
   }, [replyOpen]);
+  useEffect(() => {
+    if (!replyOpen) return;
+    onReplying?.(true);
+    return () => onReplying?.(false);
+  }, [replyOpen, onReplying]);
 
   const engaged = useCallback(() => onEngaged?.(item), [onEngaged, item]);
 

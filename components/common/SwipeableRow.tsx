@@ -258,7 +258,12 @@ const SwipeableRow: React.FC<SwipeableRowProps> = ({
     [rowHeight, rowWidth],
   );
 
-  if (!enabled || actions.length === 0) return <>{children}</>;
+  // Once wrapped, a row stays wrapped. Dropping the wrapper when the last action
+  // goes (an unread row turning read) remounted the row under the finger, which
+  // lost an open reply box.
+  const wrapped = useRef(false);
+  if (enabled && actions.length > 0) wrapped.current = true;
+  if (!wrapped.current) return <>{children}</>;
 
   return (
     <Animated.View style={[{ overflow: "hidden" }, rowStyle]} onLayout={onLayout}>

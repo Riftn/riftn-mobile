@@ -918,6 +918,10 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
     onPress: handleMarkRead,
   }], [item.read, selecting, t, handleMarkRead]);
 
+  // A reply box is open in this row. The row takes no touches of its own then:
+  // it caught the press on Send and selected itself (Requests bf813309).
+  const [replying, setReplying] = useState(false);
+
   return (
     <>
     {!!groupLabel && (
@@ -940,13 +944,14 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
         onLongPress={() => {
           // Keep the long-press handler attached until release so Pressability
           // does not send a tap that immediately deselects the first row.
-          if (selecting) return;
+          if (selecting || replying) return;
           if (onSelect) onSelect(item._id);
           else setTranslateOffer(true);
         }}
         delayLongPress={450}
         activeOpacity={selecting || clickable ? 0.7 : 1}
-        disabled={selecting && selectionDisabled}
+        disabled={selecting ? selectionDisabled : replying}
+        accessible={selecting || !replying}
         accessibilityRole={selecting ? "checkbox" : undefined}
         accessibilityLabel={selecting ? (reaction ? `${sentence} · ${reaction.label}` : sentence) : undefined}
         accessibilityState={selecting ? { checked: selected, disabled: selectionDisabled } : undefined}
@@ -1088,6 +1093,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
               item={item}
               onOpen={onPress}
               onEngaged={item.read ? undefined : onMarkRead}
+              onReplying={setReplying}
               translate={translateOn}
             />
           )}
@@ -1099,6 +1105,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
               item={item}
               onOpen={onPress}
               onEngaged={item.read ? undefined : onMarkRead}
+              onReplying={setReplying}
               translate={translateOn}
             />
           )}
