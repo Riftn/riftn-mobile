@@ -4664,6 +4664,7 @@
     "global": "Wereldwijd"
   },
   "features": {
+    "tipsProgress": "{{shipped}} van {{needed}} builds live. Fooien gaan voor je open bij {{needed}}.",
     "pickAnOption": "Kies een optie",
     "options": "Opties",
     "optionsIntro": "Bij deze ideeën kun je kiezen uit opties. Reageer met je keuze, iedereen mag antwoorden.",

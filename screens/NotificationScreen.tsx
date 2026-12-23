@@ -1899,6 +1899,11 @@ const NotificationScreen = () => {
 
       // A tip on a comment carries that comment, like a comment row does.
       case 'tip':
+        // A tip on a Build request opens that request.
+        if (metadata?.requestId) {
+          leaveTo(ScreenNames.FeatureRequests as never, { requestId: String(metadata.requestId) } as never);
+          break;
+        }
         if (tokenId) navigateToFeed(tokenId, commentId, postType);
         break;
 
