@@ -28,4 +28,10 @@ describe('a translation that only tidies the original', () => {
     expect(isSameWording('hola a todos', 'Hola a todos.', 'es')).toBe(true);
     expect(isSameWording('🎉🎉', '🎊', 'en')).toBe(false);
   });
+
+  it('turns down an English translation that came back in another language', () => {
+    expect(isSameWording('GIF forwarding jumps erratically in same chat', 'GIF iletme aynı sohbette düzensiz şekilde atlıyor', 'en')).toBe(true);
+    expect(isSameWording('Merhaba herkese, nasılsınız', 'Hello everyone, how are you', 'en')).toBe(false);
+    expect(isSameWording('Bu akşam İstanbul maçı var', 'The Istanbul match is on tonight', 'en')).toBe(false);
+  });
 });

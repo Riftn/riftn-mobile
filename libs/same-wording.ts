@@ -7,6 +7,8 @@
  * that as a translation rewrites the author in their own language.
  */
 
+import { chatLineLanguage } from './chat-language-hint';
+
 /** English readers: this share of the words kept means it was English already. */
 const KEPT_WORDS = 0.7;
 /** Little words an English tidy-up adds or drops. */
@@ -24,6 +26,12 @@ function words(value: string): string[] {
 
 export function isSameWording(original: string, translated: string, targetLang: string): boolean {
   if (original.trim() === translated.trim()) return true;
+  // Asked for English and answered in another language: the author's own words
+  // are the better thing to show.
+  if (/^en\b/i.test(targetLang)) {
+    const came = chatLineLanguage(translated);
+    if (came && came !== 'en') return true;
+  }
   const before = words(original);
   const after = words(translated);
   if (!before.length || !after.length) return false;

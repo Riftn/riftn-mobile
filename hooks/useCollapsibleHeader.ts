@@ -33,7 +33,7 @@ const COOLDOWN_MS = ANIM_DURATION;
  *   back for it. Clamped to the measured height, so an over-large value just
  *   gives the default behaviour back.
  */
-export const useCollapsibleHeader = ({ collapseHeight, initialHeight = 0 }: { collapseHeight?: number; /** The height measured on an earlier run, so the first render already has it. */ initialHeight?: number } = {}) => {
+export const useCollapsibleHeader = ({ collapseHeight, initialHeight = 0, held = false }: { collapseHeight?: number; /** Keeps the header in place, whatever the list behind it does. */ held?: boolean; /** The height measured on an earlier run, so the first render already has it. */ initialHeight?: number } = {}) => {
   const translateY = useSharedValue(0);
   const scrollOffset = useSharedValue(0);
   const headerHeightSV = useSharedValue(initialHeight);
@@ -60,6 +60,14 @@ export const useCollapsibleHeader = ({ collapseHeight, initialHeight = 0 }: { co
     collapseHeightRef.current = limit;
     collapseHeightSV.value = limit;
   }, [collapseHeight, collapseHeightSV]);
+
+  // Something opened over the list (Home's post page) sits under this header.
+  // The list can still be gliding from the flick before the tap, and it used
+  // to take the header away from the page on top of it.
+  const heldSV = useSharedValue(held);
+  const heldRef = useRef(held);
+  heldRef.current = held;
+  useEffect(() => { heldSV.value = held; }, [held, heldSV]);
 
   const headerAnimatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: translateY.value }],
@@ -99,7 +107,7 @@ export const useCollapsibleHeader = ({ collapseHeight, initialHeight = 0 }: { co
       return;
     }
     // A jump back to the top must restore the header before this guard.
-    if (Math.abs(delta) > JUMP_GUARD) { wAccum.value = 0; return; }
+    if (heldSV.value || Math.abs(delta) > JUMP_GUARD) { wAccum.value = 0; return; }
 
     if ((delta > 0 && wAccum.value < 0) || (delta < 0 && wAccum.value > 0)) {
       wAccum.value = 0;
@@ -168,7 +176,7 @@ export const useCollapsibleHeader = ({ collapseHeight, initialHeight = 0 }: { co
         jsAccum.current = 0;
         return;
       }
-      if (Math.abs(delta) > JUMP_GUARD) { jsAccum.current = 0; return; }
+      if (heldRef.current || Math.abs(delta) > JUMP_GUARD) { jsAccum.current = 0; return; }
 
       if ((delta > 0 && jsAccum.current < 0) || (delta < 0 && jsAccum.current > 0)) {
         jsAccum.current = 0;
