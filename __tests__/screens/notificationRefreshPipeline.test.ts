@@ -21,7 +21,7 @@ it('starts all sources together, paints the API page first, folds in custom rows
     selectedFilterRef: { current: 'likes' }, walletAddressRef: { current: 'viewer' },
     apiTypesForFilter: () => ['like'], getNotifications: api, fetchCustomNotifications: custom,
     log: { error: jest.fn() }, listedUnreadRef: { current: new Map() },
-    markAllReadSettled: () => null, applyMarkedAllRead: (_w: unknown, rows: unknown) => rows, takeInflightFirstPage: () => null, mergeFirstPage, customRowsRef: { current: [] }, lastRefreshAtRef: { current: 0 },
+    markAllReadSettled: () => null, applyMarkedAllRead: (_w: unknown, rows: unknown) => rows, takeInflightFirstPage: () => null, mergeFirstPage, customRowsRef: { current: [] }, lastRefreshAtRef: { current: 0 }, refreshKeepsRef: { current: jest.fn() },
     tabFetchedAtRef: { current: new Map() }, rowsFilterRef: { current: 'all' },
   };
   for (const key of ['setLoadError', 'setNotifications', 'setHasMore', 'setCountsSource', 'setRefreshing', 'setLoading', 'setLoadingMore']) scope[key] = jest.fn();
@@ -35,6 +35,7 @@ it('starts all sources together, paints the API page first, folds in custom rows
   expect(scope.setNotifications).toHaveBeenNthCalledWith(1, [{ id: 'list', createdAt: '2026-01-01' }]);
   expect(scope.setNotifications).toHaveBeenNthCalledWith(2, [{ id: 'custom', createdAt: '2026-01-02' }, { id: 'list', createdAt: '2026-01-01' }]);
   expect(scope.lastRefreshAtRef.current).toBeGreaterThan(0);
+  expect(scope.refreshKeepsRef.current).toHaveBeenCalledTimes(1);
   // The rows now on screen are filed under their tab, fresh as of now.
   expect(scope.rowsFilterRef.current).toBe('likes');
   expect(scope.tabFetchedAtRef.current.get('likes')).toBeGreaterThan(0);
@@ -56,7 +57,7 @@ it('an unfiltered refresh reuses the warm-up fetch instead of asking again', asy
     apiTypesForFilter: () => undefined, getNotifications: api, fetchCustomNotifications: custom,
     log: { error: jest.fn() }, listedUnreadRef: { current: new Map() },
     markAllReadSettled: () => null, applyMarkedAllRead: (_w: unknown, rows: unknown) => rows, takeInflightFirstPage: () => Promise.resolve({ api: [{ _id: 'a', createdAt: '2026-01-01' }], custom: [] }),
-    mergeFirstPage, customRowsRef: { current: [] }, lastRefreshAtRef: { current: 0 },
+    mergeFirstPage, customRowsRef: { current: [] }, lastRefreshAtRef: { current: 0 }, refreshKeepsRef: { current: jest.fn() },
     tabFetchedAtRef: { current: new Map() }, rowsFilterRef: { current: 'all' },
   };
   for (const key of ['setLoadError', 'setNotifications', 'setHasMore', 'setCountsSource', 'setRefreshing', 'setLoading', 'setLoadingMore']) scope[key] = jest.fn();
@@ -87,7 +88,7 @@ it('keeps loaded pages visible until their refresh is ready and continues pagina
     apiTypesForFilter: () => undefined, getNotifications: api, fetchCustomNotifications: jest.fn().mockResolvedValue([]),
     log: { error: jest.fn() }, listedUnreadRef: { current: new Map() },
     markAllReadSettled: () => null, applyMarkedAllRead: (_w: unknown, rows: unknown) => rows,
-    takeInflightFirstPage: () => null, mergeFirstPage, customRowsRef: { current: [] }, lastRefreshAtRef: { current: 0 },
+    takeInflightFirstPage: () => null, mergeFirstPage, customRowsRef: { current: [] }, lastRefreshAtRef: { current: 0 }, refreshKeepsRef: { current: jest.fn() },
     tabFetchedAtRef: { current: new Map() }, rowsFilterRef: { current: 'all' },
     setLoadError: jest.fn(), setNotifications: jest.fn(), setHasMore: jest.fn(), setCountsSource: jest.fn(),
     setRefreshing: jest.fn(), setLoading: jest.fn(), setLoadingMore: jest.fn(),
@@ -145,7 +146,7 @@ it('pages Requests by the last wallet-scoped row and rebuilds the loaded window 
     apiTypesForFilter: () => undefined, getNotifications: jest.fn(), fetchCustomNotifications: jest.fn(),
     log: { error: jest.fn() }, listedUnreadRef: { current: new Map() },
     markAllReadSettled: () => null, applyMarkedAllRead: (_wallet: unknown, items: unknown) => items,
-    takeInflightFirstPage: jest.fn(), customRowsRef: { current: [] }, lastRefreshAtRef: { current: 0 },
+    takeInflightFirstPage: jest.fn(), customRowsRef: { current: [] }, lastRefreshAtRef: { current: 0 }, refreshKeepsRef: { current: jest.fn() },
     tabFetchedAtRef: { current: new Map() }, rowsFilterRef: { current: 'all' },
     setNotifications: (next: typeof rows.current | ((previous: typeof rows.current) => typeof rows.current)) => {
       rows.current = typeof next === 'function' ? next(rows.current) : next;
@@ -186,7 +187,7 @@ it('reconciles an API page again when custom rows land after mark all', async ()
     log: { error: jest.fn() }, listedUnreadRef: { current: new Map() },
     markAllReadSettled: () => null, takeInflightFirstPage: () => null, mergeFirstPage,
     applyMarkedAllRead: (_: string, rows: typeof old[]) => rows.map(n => marked && n._id === 'old' ? { ...n, read: true } : n),
-    customRowsRef: { current: [] }, lastRefreshAtRef: { current: 0 },
+    customRowsRef: { current: [] }, lastRefreshAtRef: { current: 0 }, refreshKeepsRef: { current: jest.fn() },
     tabFetchedAtRef: { current: new Map() }, rowsFilterRef: { current: 'all' },
     awayFromTop: { current: false }, pendingLiveRefresh: { current: false },
   };
