@@ -18,6 +18,13 @@ const JUMP_DARK = { fill: "hsla(240,6%,10%,1)", rim: "hsla(0,0%,100%,0.10)", wel
 /** Same short style as every other counter (999, 1.2K, 3.4M), never capped. */
 export const formatUnreadCount = (n: number) => formatCount(Math.max(0, Math.round(n)));
 
+// Sizes in points, not classes: a class size follows the rem, which drew the
+// arrow as an oval and the "@" bubble above it smaller than the arrow.
+const JUMP_SIZE = 44;
+const JUMP_WELL = 36;
+/** What is left round the well, inside the 1pt rim. */
+const JUMP_PAD = (JUMP_SIZE - 2 - JUMP_WELL) / 2;
+
 // Soft glassy spring for the capsule showing / hiding and for the press dip.
 const GLIDE = { damping: 18, stiffness: 220, mass: 0.7 };
 const PRESS = { damping: 14, stiffness: 420, mass: 0.5 };
@@ -115,7 +122,8 @@ export const UnreadJumpButton = memo(function UnreadJumpButton({
           layout={reduce ? undefined : COUNT_SLIDE}
           className="dark-surface"
           style={{
-            height: 44,
+            height: JUMP_SIZE,
+            minWidth: JUMP_SIZE,
             flexDirection: "row",
             alignItems: "center",
             backgroundColor: c.fill,
@@ -134,7 +142,10 @@ export const UnreadJumpButton = memo(function UnreadJumpButton({
               {formatUnreadCount(figure)}
             </Text>
           ) : null}
-          <View className="m-1 h-9 w-9 items-center justify-center rounded-full" style={{ backgroundColor: c.well, borderRadius: 18 }}>
+          <View
+            className="items-center justify-center"
+            style={{ width: JUMP_WELL, height: JUMP_WELL, margin: JUMP_PAD, borderRadius: JUMP_WELL / 2, backgroundColor: c.well }}
+          >
             <Animated.View style={arrowStyle}>
               <Icon name="ArrowDown" size={16} color={c.ink} />
             </Animated.View>
@@ -180,8 +191,10 @@ export const MentionJumpButton = memo(function MentionJumpButton({
       hitSlop={8}
       accessibilityRole="button"
       accessibilityLabel={`${label} (${formatUnreadCount(count)})`}
-      className="dark-surface h-11 w-11 items-center justify-center rounded-full"
+      className="dark-surface items-center justify-center"
       style={{
+        width: JUMP_SIZE,
+        height: JUMP_SIZE,
         backgroundColor: c.fill,
         borderRadius: 22,
         borderWidth: 1,
