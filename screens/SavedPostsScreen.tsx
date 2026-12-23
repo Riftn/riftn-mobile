@@ -389,7 +389,7 @@ const SavedPostsScreen: React.FC = () => {
               }}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
-              <Icon name="MoveVertical" size={20} color="#8B8D90" />
+              <Icon name="EllipsisVertical" size={20} color="#8B8D90" />
             </TouchableOpacity>
           </View>
           <View style={styles.folderTitleRow}>
@@ -440,7 +440,7 @@ const SavedPostsScreen: React.FC = () => {
               className="items-center justify-center bg-theme-neutrals-800 active:opacity-70"
               style={{ width: 36, height: 36, borderRadius: 10 }}
             >
-              <Icon name="MoveVertical" size={18} color="#E5E7EB" />
+              <Icon name="EllipsisVertical" size={18} color="#E5E7EB" />
             </TouchableOpacity>
           }
         />
@@ -643,13 +643,16 @@ const SavedPostsScreen: React.FC = () => {
               <Pressable
                 key={k.id}
                 onPress={() => setSavedKind(k.id)}
-                style={[styles.savedChip, savedKind === k.id && styles.savedChipActive]}
                 accessibilityRole="button"
                 accessibilityState={{ selected: savedKind === k.id }}
               >
-                <Text style={[styles.savedChipText, savedKind === k.id && styles.savedChipTextActive]}>
-                  {t(k.label)}
-                </Text>
+                {/* The fill sits on an inner view: a control's own fill is
+                    repainted, which left every chip looking the same. */}
+                <View style={[styles.savedChip, savedKind === k.id && styles.savedChipActive]}>
+                  <Text style={[styles.savedChipText, savedKind === k.id && styles.savedChipTextActive]}>
+                    {t(k.label)}
+                  </Text>
+                </View>
               </Pressable>
             ))}
           </ScrollView>

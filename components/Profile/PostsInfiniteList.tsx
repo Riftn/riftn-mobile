@@ -22,6 +22,7 @@ import { getFolderItems } from "../../services/bookmark.service";
 import { GetNFTsResponse, GetNFTsResult } from "../../services/nft.service";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
+import useCinematicPhone from "../../hooks/useCinematicPhone";
 
 type PostVariant = "myPosts" | "liked" | "saved" | "unlocked" | "watched" | "folder";
 
@@ -43,6 +44,9 @@ interface PostItem extends GetNFTsResult {}
 
 const DEFAULT_PAGE_SIZE = 20;
 const FOOTER_HEIGHT = 56;
+// A filter can leave a page with less than a screen of posts, and a list that
+// cannot scroll never asks for more. Keep loading until this many match.
+const MIN_FILTERED_ROWS = 6;
 // One function for every card: a new one per row render broke the card's
 // memo, so each row coming into view redrew every card in the window.
 const ignoreCategory = () => {};
@@ -58,6 +62,8 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
   filteredEmptyMessage,
 }) => {
   const { t } = useTranslation();
+  // Immersive posts run edge to edge here like on Home and profiles.
+  const cinematic = useCinematicPhone();
   const [items, setItems] = useState<PostItem[]>([]);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
@@ -143,6 +149,11 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
     loadPage(page + 1);
   }, [hasMore, pageError, items.length, page, loadPage]);
 
+  const searchingMore = !!filter && hasMore && !pageError && !error && items.length > 0 && shownItems.length < MIN_FILTERED_ROWS;
+  useEffect(() => {
+    if (searchingMore) loadPage(page + 1);
+  }, [searchingMore, page, loadPage]);
+
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     setLoading(true);
@@ -162,6 +173,7 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
       return (
         <VisibleFeedCard
           item={item as any}
+          cinematic={cinematic}
           // Without this FeedCard falls back to isVisible=true and every one
           // of the eleven windowed rows attaches its own native player.
           store={visibilityStore}
@@ -170,7 +182,7 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
         />
       );
     },
-    [visibilityStore, keyExtractor]
+    [visibilityStore, keyExtractor, cinematic]
   );
 
   // Nothing under the skeleton, empty or first-page error views. The spinner
@@ -224,7 +236,7 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
   }, [variant, t]);
 
   const ListEmpty = useMemo(() => {
-    if (loading) {
+    if (loading || searchingMore) {
       return (
         <View>
           <FeedCardSkeleton count={4} />
@@ -267,7 +279,7 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
         </Text>
       </View>
     );
-  }, [loading, error, variant, emptyMessage, loadPage, t, items.length, filteredEmptyMessage]);
+  }, [loading, searchingMore, error, variant, emptyMessage, loadPage, t, items.length, filteredEmptyMessage]);
 
   return (
     <View className="flex-1">
