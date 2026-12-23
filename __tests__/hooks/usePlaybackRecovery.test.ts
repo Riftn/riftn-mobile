@@ -28,6 +28,22 @@ describe('native playback recovery', () => {
     act(() => events.get('timeUpdate')?.({ currentTime: 0.25 }));
     expect(result.current.phase).toBe('playing');
   });
+  it('carries on where it was when Android reloads a clip whose length is not known yet', async () => {
+    const { Platform } = require('react-native');
+    const os = Platform.OS;
+    Platform.OS = 'android';
+    try {
+      const { player } = setup();
+      const { result } = renderHook(() => usePlaybackRecovery(player as unknown as VideoPlayer, 'clip', { component: 'Test', allowed: () => true }));
+      await act(async () => result.current.recovery.start());
+      player.currentTime = 8.8;
+      player.replaceAsync.mockImplementationOnce(async () => { player.currentTime = 0; player.duration = 0; });
+      await act(async () => result.current.recovery.fail('timeout'));
+      expect(player.currentTime).toBe(8.8);
+    } finally {
+      Platform.OS = os;
+    }
+  });
   it('cannot restart from a late replacement after the user pauses', async () => {
     const { player } = setup();
     let finish!: () => void;

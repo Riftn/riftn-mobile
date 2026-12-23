@@ -21,4 +21,13 @@ it("stays quiet for a seek, another Short and a later loop", () => {
   expect(noteShortClock("2", a, "y", 0, 2100)).toBeNull();
   for (let t = 0; t < 20; t++) noteShortClock("2", a, "y", t, 2100 + t * 1000);
   expect(noteShortClock("2", a, "y", 0, 23_000)).toBeNull();
+
+});
+
+it('does not take a short clip playing again from its end for a restart', () => {
+  noteShortSeek();
+  const player = {};
+  noteShortClock('9', player, 'a', 0, 0, 7.86);
+  noteShortClock('9', player, 'a', 7.7, 7600, 7.86);
+  expect(noteShortClock('9', player, 'a', 0.1, 7800, 7.86)).toBeNull();
 });

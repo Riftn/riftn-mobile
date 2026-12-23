@@ -20,8 +20,8 @@ import env from "../../config/env"; // kept if needed for other props
 import VideoPreview from "./VideoPreview";
 import { formatDistance } from "date-fns";
 import { secondsToHMMSS } from "../../libs/date.util";
-import { getAvatarUrl, resolveThumbnail, DEFAULT_BANNER_SENTINEL, getImageUrl, getBadgeUrlFor, getPlaybackUrl } from "../../libs/misc";
-import { useHlsFallback } from "../../libs/hls-fallback";
+import { getAvatarUrl, resolveThumbnail, DEFAULT_BANNER_SENTINEL, getImageUrl, getBadgeUrlFor } from "../../libs/misc";
+import { usePlaybackUrl } from "../../hooks/usePlaybackUrl";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { useUser } from "../../context/AuthContext";
 import { useNavigation } from "@react-navigation/native";
@@ -92,7 +92,7 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
   const tokenId = nft.tokenId || (nft as any).stream?.tokenId;
   // The HLS ladder when the post has one; VideoPreview retires it for the MP4
   // if it will not play.
-  const playbackUrl = useHlsFallback(() => getPlaybackUrl({ tokenId, hlsUrl: nft.hlsUrl }));
+  const playbackUrl = usePlaybackUrl({ tokenId, hlsUrl: nft.hlsUrl });
   const stream = nft.stream ?? nft;
   const status: string | undefined = stream.status;
   const isBroadcastActive = isStreamLive(stream, !!streamInfo?.isLive) && status?.toUpperCase() !== "PAUSED";
