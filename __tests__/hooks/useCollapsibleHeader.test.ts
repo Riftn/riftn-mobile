@@ -44,4 +44,16 @@ describe('collapsible header scroll recovery', () => {
     expect(result.current.translateY.value).toBe(0);
     expect(result.current.scrollOffset.value).toBe(0);
   });
+  it.each(['js', 'worklet'])('stays put while a page over the list holds it (%s)', path => {
+    const { result, rerender } = renderHook(({ held }: { held: boolean }) => useCollapsibleHeader({ held }), { initialProps: { held: true } });
+    act(() => result.current.onHeaderLayout({ nativeEvent: { layout: { height: 100 } } } as LayoutChangeEvent));
+    const drive = (y: number) => path === 'js'
+      ? result.current.handleScrollOffset(y, 0)
+      : (result.current.scrollHandler as unknown as { onScroll: (event: { contentOffset: { y: number } }) => void }).onScroll({ contentOffset: { y } });
+    act(() => { for (let y = 20; y <= 600; y += 20) drive(y); });
+    expect(result.current.translateY.value).toBe(0);
+    rerender({ held: false });
+    act(() => { for (let y = 620; y <= 900; y += 20) drive(y); });
+    expect(result.current.translateY.value).toBe(-100);
+  });
 });

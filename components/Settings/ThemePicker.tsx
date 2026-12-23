@@ -87,6 +87,9 @@ export const RING: Partial<Record<AppThemeName, string>> = {
 
 const CARD_W = 112;
 const CARD_H = 164;
+/** The Legacy looks under the three families: the same sample, a step smaller. */
+const LOOK_W = 88;
+const LOOK_H = 128;
 const GAP = 12;
 /** SettingsScrollView's bento padding; the row bleeds through it to the bento edge. */
 const BENTO_PAD = 16;
@@ -227,7 +230,7 @@ export const ThemeSample: React.FC<{
             </View>
           )}
           <MockPost s={s} media />
-          <MockPost s={s} />
+          {height > 140 && <MockPost s={s} />}
           <View style={{ flex: 1 }} />
           <View
             style={{
@@ -282,7 +285,7 @@ function Choice({ label, active, onPress }: { label: string; active: boolean; on
         paddingHorizontal: 14, minHeight: 40, justifyContent: 'center', borderRadius: 22,
         backgroundColor: active ? '#FFFFFF' : 'rgba(255,255,255,0.07)',
       }}>
-      <Text style={{ color: active ? '#101014' : '#A1A1AA', fontWeight: '600', fontSize: 13 }}>{label}</Text>
+      <Text style={{ color: active ? '#101014' : '#A1A1AA', fontWeight: '600', fontSize: 13, textDecorationLine: active ? 'underline' : 'none' }}>{label}</Text>
     </TouchableOpacity>
   );
 }
@@ -344,14 +347,15 @@ const ThemePicker: React.FC<{ appearance?: boolean }> = ({ appearance = false })
       {family === 'system' && (
         <ScrollView horizontal ref={styles} showsHorizontalScrollIndicator={false}
           onLayout={e => setWidth(e.nativeEvent.layout.width)}
-          contentContainerStyle={{ gap: 6, paddingVertical: 6 }}>
+          contentContainerStyle={{ gap: 8, paddingVertical: 6 }}>
           {legacyStyles.filter(value => choices.includes(value)).map(value => (
             <View key={value} onLayout={e => {
               if (value !== base) return;
               const { x, width: size } = e.nativeEvent.layout;
               setPosition({ value, x, size });
             }}>
-              <Choice label={value === 'system' ? t('settings.shareIconClassic', 'Classic') : t(`settings.${value}`)}
+              <ThemeSample value={withTone(value, light)} width={LOOK_W} height={LOOK_H} ring={ring}
+                label={value === 'system' ? t('settings.shareIconClassic', 'Classic') : t(`settings.${value}`)}
                 active={value === base} onPress={() => setTheme(withTone(value, light))} />
             </View>
           ))}
