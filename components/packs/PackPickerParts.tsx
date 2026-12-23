@@ -36,6 +36,7 @@ export function PackStrip({
   active,
   onChange,
   leading,
+  saved,
   beforeLeave,
 }: {
   kind: PackKind;
@@ -44,6 +45,8 @@ export function PackStrip({
   onChange: (id: string | null) => void;
   /** A first chip for the non-pack source (GIPHY), selected when `active` is null. */
   leading?: string;
+  /** The Saved GIFs chip, first in the row. */
+  saved?: { active: boolean; onPress: () => void };
   /** Closes the picker before the packs screen opens. */
   beforeLeave?: () => void;
 }) {
@@ -57,14 +60,28 @@ export function PackStrip({
       contentContainerStyle={{ gap: 4, paddingVertical: 6, alignItems: "center" }}
       style={{ flexGrow: 0 }}
     >
+      {saved && (
+        <Pressable
+          onPress={saved.onPress}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: saved.active }}
+          className={`h-9 px-3 rounded-lg flex-row items-center justify-center ${saved.active ? "bg-white/15" : ""}`}
+          style={{ gap: 5 }}
+        >
+          <Icon name="Bookmark" size={13} color={saved.active ? "#FFFFFF" : "#A1A1AA"} />
+          <Text className="text-[11px] font-semibold" style={{ color: saved.active ? "#FFFFFF" : "#A1A1AA" }}>
+            {t("savedGifs.tab")}
+          </Text>
+        </Pressable>
+      )}
       {leading && (
         <Pressable
           onPress={() => onChange(null)}
           accessibilityRole="tab"
-          accessibilityState={{ selected: active === null }}
-          className={`h-9 px-3 rounded-lg items-center justify-center ${active === null ? "bg-white/15" : ""}`}
+          accessibilityState={{ selected: active === null && !saved?.active }}
+          className={`h-9 px-3 rounded-lg items-center justify-center ${active === null && !saved?.active ? "bg-white/15" : ""}`}
         >
-          <Text className={`text-[11px] font-semibold ${active === null ? "text-white" : "text-theme-neutrals-400"}`}>
+          <Text className={`text-[11px] font-semibold ${active === null && !saved?.active ? "text-white" : "text-theme-neutrals-400"}`}>
             {leading}
           </Text>
         </Pressable>

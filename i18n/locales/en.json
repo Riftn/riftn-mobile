@@ -16379,6 +16379,16 @@
     "sentUnconfirmed": "Your tokens were sent but we could not confirm the payment. Do not pay again.",
     "transferIncomplete": "The token transfer did not complete. You will be asked again before your next paid post."
   },
+  "savedGifs": {
+    "save": "Save GIF",
+    "remove": "Remove saved GIF",
+    "added": "GIF saved",
+    "removed": "Removed from saved GIFs",
+    "full": "You can save {{max}} GIFs. Remove one first.",
+    "tab": "Saved",
+    "empty": "No saved GIFs yet. Hold a GIF in a message or comment, then tap Save GIF.",
+    "attachFailed": "Couldn't attach that GIF. Try again."
+  },
   "emojiPicker": {
     "tabGif": "GIF",
     "searchEmoji": "Search emoji",

@@ -42,6 +42,7 @@ import { useVoiceRecorder, VoiceNoteRecordingOverlay } from "./VoiceNoteRecorder
 import type { VoiceNoteResult } from "./VoiceNoteRecorder";
 import { useVoiceReplyLimit } from "../../hooks/useVoiceReplyLimit";
 import { useKeepScreenOn } from "../../libs/keepAwake";
+import { gifAttachment } from "../../libs/gif-attachment";
 import { pastedGif } from "../../libs/pasted-gif";
 import GifPicker from "../DM/GifPicker";
 import WhenOpened from "../ui/WhenOpened";
@@ -955,16 +956,20 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     requireAuth(async () => openAttachPicker());
   }, [requireAuth, openAttachPicker]);
 
+  const attachGif = useCallback((url: string) => {
+    void gifAttachment(url).then(setMediaAttachment, () => toastError(t("savedGifs.attachFailed")));
+  }, [t]);
+
   const handleGifPicked = useCallback((url: string) => {
     setGifPickerVisible(false);
     // Typed text is kept — see handleVoiceRecordingComplete.
-    setMediaAttachment({ type: "gif", url });
+    attachGif(url);
     keyboardSwap.restore();
-  }, [keyboardSwap]);
+  }, [attachGif, keyboardSwap]);
 
   const handleInputChange = (next: string) => {
     const gif = pastedGif(inputText, next);
-    if (gif) setMediaAttachment({ type: "gif", url: gif });
+    if (gif) attachGif(gif);
     else mentions.handleChangeText(next);
   };
 

@@ -50,6 +50,7 @@ jest.mock("../../libs/date.util", () => ({ formatChatTimeSmart: () => "12:00" })
 jest.mock("../../libs/saveMessageMedia", () => ({}));
 jest.mock("../../libs/assistantMedia", () => ({}));
 jest.mock("../../libs/copyMessageMedia", () => ({}));
+jest.mock("../../hooks/useSaveGifAction", () => ({ useSaveGifAction: () => () => null }));
 jest.mock("../../libs/dm-translation-store", () => ({ canTranslateDm: () => false }));
 jest.mock("../../libs/bold-markup", () => ({ stripBold: (value: string) => value }));
 jest.mock("../../libs/callNote", () => ({ localizeDmCallPreview: () => null }));

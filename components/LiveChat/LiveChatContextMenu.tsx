@@ -10,6 +10,8 @@ import { localTimeLine, useProfileLocalTime } from "../../hooks/useProfileLocalT
 import { copyToClipboard } from "../../libs/clipboard.utils";
 import { canLinkMessage, copyLinkLabel } from "../../libs/chatMessageLink";
 import { copyMessageMedia } from "../../libs/copyMessageMedia";
+import { resolveChatGif } from "../../libs/chat-gif";
+import { useSaveGifAction } from "../../hooks/useSaveGifAction";
 import { buildCdnPath } from "../../libs/misc";
 import type { LiveChatMessageData } from "../../services/livechat.service";
 import EmojiSheet from "../Upload/EmojiSheet";
@@ -96,6 +98,7 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
   onDownvote,
 }) => {
   const { t } = useTranslation();
+  const saveGifAction = useSaveGifAction();
   const authorAddress = message?.senderAddress;
   const { data: authorTimeZone } = useQuery({
     queryKey: ["chat-author-timezone", authorAddress],
@@ -202,11 +205,13 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
   });
   // A photo or GIF can be copied as itself, not just its caption.
   const firstMedia = message.media?.[0];
-  const rawMedia = message.messageType === "gif" ? (message.gif?.url || firstMedia?.url) : message.messageType === "media" ? firstMedia?.url : undefined;
+  const rawMedia = message.messageType === "gif" ? (message.gif?.url || resolveChatGif(message)?.url) : message.messageType === "media" ? firstMedia?.url : undefined;
   const mediaUrl = rawMedia ? (/^https?:/.test(rawMedia) ? rawMedia : buildCdnPath(rawMedia) ?? null) : null;
   if (mediaUrl && /^https?:/.test(mediaUrl)) {
     const kind = message.messageType === "gif" || firstMedia?.type === "gif" || firstMedia?.mimeType === "image/gif" ? "gif" as const : "image" as const;
     tiles.push({ key: "copy-media", icon: "Images", label: t("dm.copyMedia", { defaultValue: "Copy media" }), onPress: () => { onClose(); void copyMessageMedia(mediaUrl, kind); } });
+    const saveGif = kind === "gif" ? saveGifAction(mediaUrl) : null;
+    if (saveGif) tiles.push({ key: "save-gif", icon: saveGif.icon, label: saveGif.label, onPress: () => { onClose(); saveGif.onPress(); } });
   }
   if (canEdit && onEdit) tiles.push({ key: "edit", icon: "Pencil", label: t("common.edit"), onPress: () => run(() => onEdit(message)) });
   if (isMe && onBubbleColor) tiles.push({ key: "bubble-color", icon: "Palette", label: t("chatBubble.title"), onPress: () => run(onBubbleColor) });

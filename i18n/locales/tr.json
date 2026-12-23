@@ -16561,6 +16561,16 @@
     "sentUnconfirmed": "Jetonlarınız gönderildi ancak ödemeyi onaylayamadık. Bir daha ödeme yapmayın.",
     "transferIncomplete": "Token transferi tamamlanmadı. Bir sonraki ücretli gönderinizden önce tekrar sorulacaktır."
   },
+  "savedGifs": {
+    "save": "GIF'i kaydet",
+    "remove": "Kayıtlı GIF'i kaldır",
+    "added": "GIF kaydedildi",
+    "removed": "Kayıtlı GIF'lerden kaldırıldı",
+    "full": "{{max}} GIF kaydedebilirsin. Önce birini kaldır.",
+    "tab": "Kayıtlı",
+    "empty": "Henüz kayıtlı GIF yok. Bir mesajdaki veya yorumdaki GIF'e basılı tut, sonra GIF'i kaydet'e dokun.",
+    "attachFailed": "Bu GIF eklenemedi. Tekrar dene."
+  },
   "emojiPicker": {
     "tabGif": "GIF",
     "searchEmoji": "Emoji ara",
