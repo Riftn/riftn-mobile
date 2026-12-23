@@ -1,18 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
+import { isSwitchingTheme, setSwitchingTheme } from '../libs/themeSwitching';
 
 /**
  * A theme switch happens behind a black screen with the Riftn preloader on it.
- * Changing the look re-renders every mounted screen at once, and in view that
- * read as a freeze followed by a page half in one theme and half in the other.
+ * Changing the look rebuilds the page in view, and doing that in the open read
+ * as a freeze followed by a page half in one theme and half in the other. Pages
+ * hidden behind it are built after the cover lifts (libs/themeCatchUp).
  */
 const FADE_MS = 140;
 /** Long enough to read as a loading screen, not a flicker. */
 const MIN_MS = 650;
 
 type Pending = { change: () => void; turn: number };
-let pending: Pending | null = null;
 let turns = 0;
 let host: ((next: Pending) => void) | null = null;
 
@@ -20,13 +21,13 @@ const frames = () => new Promise<void>((done) => { requestAnimationFrame(() => r
 const wait = (ms: number) => new Promise<void>((done) => { setTimeout(done, ms); });
 
 /** A switch is on its way: another pick, even back to the current look, has to join it. */
-export const isSwitchingTheme = () => pending !== null;
+export { isSwitchingTheme };
 
 /** Covers the screen, runs `change`, and lifts once the new look has painted. Only the last of several quick picks runs. */
 export function switchBehindCurtain(change: () => void): void {
   if (!host) { change(); return; }
-  pending = { change, turn: ++turns };
-  host(pending);
+  setSwitchingTheme(true);
+  host({ change, turn: ++turns });
 }
 
 export default function ThemeCurtain() {
@@ -56,7 +57,7 @@ function Cover({ job, onGone }: { job: Pending; onGone: () => void }) {
       await frames();
       await wait(Math.max(0, MIN_MS - (Date.now() - shownAt.current)));
       if (!live) return;
-      pending = null;
+      setSwitchingTheme(false);
       await fade(0);
       if (live) gone.current();
     })();
