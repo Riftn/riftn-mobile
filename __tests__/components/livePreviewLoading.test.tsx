@@ -5,7 +5,6 @@ import { replayDisplayAspect } from '../../libs/video-display-aspect';
 import { visualActivity } from '../../libs/visualActivity';
 import { setFeedScrolling } from '../../libs/scrollActivity';
 
-jest.mock('../../hooks/useMediaAspect', () => ({ rememberVideoAspect: jest.fn() }));
 jest.mock('../../components/covers/EntityCover', () => ({ __esModule: true, default: () => null }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));

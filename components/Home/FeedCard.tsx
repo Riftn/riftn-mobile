@@ -148,7 +148,7 @@ import { useTranslation } from "../../hooks/useTranslation";
 import { useTranslation as useCopy } from "react-i18next";
 import { useImageTranslation } from "../../hooks/useImageTranslation";
 import { useKeyedState } from "../../hooks/useItemState";
-import { liveFrameSize } from "../../libs/live-frame-size";
+import { liveFrameSize, replayRatio } from "../../libs/live-frame-size";
 import { clampAspect, knownVideoAspect, rememberVideoAspect, THIN_MIN_RATIO, useMediaAspect } from "../../hooks/useMediaAspect";
 import { CINEMATIC_PHONE_MAX_WIDTH } from "../../hooks/useCinematicPhone";
 import { useFeedFrameAspect } from "../../hooks/useFeedFrameAspect";
@@ -944,7 +944,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // Cache the real recording shape for reuse without resizing a replay
   // under the reader. A broadcast can still rotate while it is on air.
   const streamRatio = streamSize && streamSize.url === livePlayableUrl
-    ? streamSize.ratio : replayKey ? knownVideoAspect(replayKey) : liveFrameRatio;
+    ? streamSize.ratio : replayKey ? knownVideoAspect(replayKey) ?? replayRatio(stream) : liveFrameRatio;
   const measuredStreamAspect = streamRatio == null ? null : clampAspect(streamRatio, THIN_MIN_RATIO);
   const streamAspect = useFeedFrameAspect(`${replayKey ? "replay" : "live"}:${tokenId ?? livePlayableUrl}`,
     measuredStreamAspect ?? posterAspect, isVisible, !!livePlayableUrl && !fullContent && !immersive, measuredStreamAspect, !!replayKey);

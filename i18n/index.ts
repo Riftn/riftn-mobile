@@ -197,6 +197,16 @@ function reportPackFailure(lang: string, group: string, stage: string, error: un
 // Keep the last usable copy of each pack until its replacement downloads.
 const packStore = new MMKV({ id: 'locale-packs' });
 const LEGACY_PACK_PREFIX = 'locale-pack:';
+// The chosen language, kept here too because this store answers at once. Read
+// from AsyncStorage alone, the language only started loading ~200 ms into a
+// launch, and the first screen waited for it.
+const LANGUAGE_MIRROR = 'preferred-language';
+const rememberLanguage = (code: string) => {
+  try { packStore.set(LANGUAGE_MIRROR, code); } catch { /* AsyncStorage still has it. */ }
+};
+const rememberedLanguage = (): string | undefined => {
+  try { return packStore.getString(LANGUAGE_MIRROR); } catch { return undefined; }
+};
 // Move packs out of the small shared AsyncStorage database, including the last
 // version so a first launch after updating can still use it offline.
 const migrateLegacyPacks = AsyncStorage.getAllKeys()
@@ -304,7 +314,8 @@ function applyPack(lang: string, group: string, key: string, bundle: Record<stri
   } else {
     offlinePacks.add(key);
   }
-  i18n.addResourceBundle(lang, 'translation', bundle, true, current);
+  // The pack was just parsed for this call, so i18next can keep it as is.
+  i18n.addResourceBundle(lang, 'translation', bundle, true, current, { silent: false, skipCopy: true });
   const updated = packUpdatesFor(lang, group);
   if (updated) i18n.addResourceBundle(lang, 'translation', updated, true, true);
   fillMissingPluralForms(i18n, lang);
@@ -433,6 +444,7 @@ export async function chooseLanguage(code: string): Promise<{ ok: boolean; needs
     const loaded = await loadLanguage(code);
     if (!loaded) return { ok: false, needsReload: false };
     await AsyncStorage.setItem(STORAGE_KEY, code);
+    rememberLanguage(code);
     await i18n.changeLanguage(code);
     settle();
     return { ok: true, needsReload: applyLayoutDirection(code) };
@@ -536,7 +548,11 @@ fillMissingPluralForms(i18n, 'en');
 // Restore the local choice before the first screen mounts.
 (async () => {
   try {
-    const saved = await AsyncStorage.getItem(STORAGE_KEY).catch(() => null);
+    let saved: string | null | undefined = rememberedLanguage();
+    if (!saved) {
+      saved = await AsyncStorage.getItem(STORAGE_KEY).catch(() => null);
+      if (saved && !languageSettled) rememberLanguage(saved);
+    }
     const preferred = normalizeLanguageCode(saved || detectLanguage());
     const target = SUPPORTED_LANGUAGES.some(({ code }) => code === preferred) ? preferred : 'en';
     // No saved copy of the pack (first launch, cleared storage, or an update

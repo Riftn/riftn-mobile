@@ -72,8 +72,8 @@ import { SettingsOptionModal } from "../Settings/SettingsPrimitives";
 import { addStreamModerator, banFromStreams, getStreamBot, timeOutInStream } from "../../services/livechat.service";
 import { liveStreamRows, liveStreamsQuery } from "../../hooks/useLiveStreams";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../../libs/blocked-authors";
-import { isLiveCapture, liveFrameSize } from "../../libs/live-frame-size";
-import { knownVideoAspect, rememberVideoAspect } from "../../hooks/useMediaAspect";
+import { isLiveCapture, liveFrameSize, rememberLiveShape, seenLiveShape } from "../../libs/live-frame-size";
+import { isRealPicture } from "../../libs/whep-memory";
 import { liveSwipeDirection, liveSwipeNeighbour, swipeRooms } from "../../libs/live-swipe-rooms";
 import { prefetchLiveStream } from "../../libs/live-stream-prefetch";
 import { Image as ExpoImage } from "expo-image";
@@ -685,7 +685,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // land on the picture and not in the letterbox around it.
   const [videoSize, setVideoSize] = useState({ width: 0, height: 0 });
   const onVideoSize = useCallback((size: { width: number; height: number }) => {
-    if (streamId) rememberVideoAspect(`live:${streamId}`, size.width / size.height);
+    if (!isRealPicture(size)) return;
+    if (streamId) rememberLiveShape(streamId, size.width / size.height);
     setVideoSize((prev) => (prev.width === size.width && prev.height === size.height ? prev : size));
   }, [streamId]);
   // The picture behind the loader while the live connects: the card the
@@ -715,8 +716,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     RNImage.getSize(shapeUrl, (width, height) => {
       if (!live || !(width > 0 && height > 0)) return;
       // A new capture lands every half minute: keep the shape across them.
-      if (streamId && isLiveCapture(shapeUrl) && !knownVideoAspect(`live:${streamId}`)) {
-        rememberVideoAspect(`live:${streamId}`, width / height);
+      if (streamId && isLiveCapture(shapeUrl) && !seenLiveShape(streamId)) {
+        rememberLiveShape(streamId, width / height);
       }
       setPosterSize({ width, height });
     }, () => {});
@@ -725,8 +726,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const measuredVideo = videoSize.width > 0 && videoSize.height > 0;
   const overlayVideoSize = measuredVideo ? videoSize : posterSize;
   const roomSize = useMemo(
-    () => measuredVideo ? videoSize : liveFrameSize(streamId, streamEntity, posterSize, shapeUrl),
-    [measuredVideo, videoSize, streamId, streamEntity, posterSize, shapeUrl],
+    () => measuredVideo ? videoSize : liveFrameSize(streamId, streamEntity ?? (nftProp as any)?.stream, posterSize, shapeUrl),
+    [measuredVideo, videoSize, streamId, streamEntity, nftProp, posterSize, shapeUrl],
   );
   // Effective playback URL, only when playable.
   //
@@ -3066,7 +3067,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         ) : whepLive.pending && !isPausedEffective ? (
           /* The shared HLS player is loading while WebRTC tries. Only the
              winning transport plays, so the picture cannot start over. */
-          <LiveLoadingPoster uri={loadingPoster} />
+          <LiveLoadingPoster uri={loadingPoster} fit={roomSize.width > 0 ? (coverPortrait ? "cover" : "contain") : undefined} />
         ) : onScreen || whepLive.suspended ? null : (isLiveEffective || isEndedEffective) && effectiveVideoUrl ? (
           <VideoArea
             isTranscoding={false}
@@ -3108,7 +3109,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             onVideoSize={onVideoSize}
           />
         ) : overlayStatus === "loading" ? (
-          <LiveLoadingPoster uri={loadingPoster} />
+          <LiveLoadingPoster uri={loadingPoster} fit={roomSize.width > 0 ? (coverPortrait ? "cover" : "contain") : undefined} />
         ) : (
           <View className="flex-1 dark-surface bg-black" />
         )}

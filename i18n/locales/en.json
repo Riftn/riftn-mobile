@@ -1,4 +1,31 @@
 {
+  "guestPass": {
+    "style": {
+      "black-tie": "Black Tie",
+      "steel": "Brushed Steel",
+      "cut": "Diagonal Cut",
+      "portal": "Portal",
+      "engraved": "Engraved",
+      "frequency": "Frequency",
+      "spine": "Spine",
+      "finder": "Viewfinder",
+      "box-office": "Box Office",
+      "echo": "Echo"
+    },
+    "bg": {
+      "cover": "My cover",
+      "many": "We Are Many",
+      "legion": "The Legion",
+      "ascii": "ASCII TV",
+      "rift": "Fracture",
+      "sound": "Overdrive",
+      "vortex": "Event Horizon",
+      "reactor": "Pulse Engine",
+      "shatterfall": "Shatterfall",
+      "warp": "Warp Speed",
+      "phase": "Phase Shift"
+    }
+  },
   "chatHold": {
     "gifCopied": "GIF copied"
   },
@@ -2987,6 +3014,7 @@
     "system": "System",
     "systemLight": "System Light",
     "colourful": "Colourful",
+    "scroller": "Scroller",
     "immersive": "Immersive",
     "minimal": "Minimal",
     "cosmic": "Cosmic Pixels",

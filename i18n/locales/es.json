@@ -1,4 +1,31 @@
 {
+  "guestPass": {
+    "style": {
+      "black-tie": "Etiqueta",
+      "steel": "Acero cepillado",
+      "cut": "Corte diagonal",
+      "portal": "Portal",
+      "engraved": "Grabado",
+      "frequency": "Frecuencia",
+      "spine": "Lomo",
+      "finder": "Visor",
+      "box-office": "Taquilla",
+      "echo": "Eco"
+    },
+    "bg": {
+      "cover": "Mi portada",
+      "many": "Somos muchos",
+      "legion": "La Legión",
+      "ascii": "TV ASCII",
+      "rift": "Fractura",
+      "sound": "A tope",
+      "vortex": "Horizonte de sucesos",
+      "reactor": "Motor de pulso",
+      "shatterfall": "Lluvia de cristal",
+      "warp": "Velocidad de la luz",
+      "phase": "Cambio de fase"
+    }
+  },
   "chatHold": {
     "gifCopied": "GIF copiado"
   },
@@ -2748,6 +2775,7 @@
     "system": "Sistema",
     "systemLight": "Sistema Claro",
     "colourful": "Colorido",
+    "scroller": "Scroller",
     "immersive": "Inmersivo",
     "minimal": "Minimalista",
     "cosmic": "Píxeles Cósmicos",

@@ -1019,7 +1019,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
       )}
 
       {poster ? (
-        <FirstFramePoster key={sourceUrl ?? ''} uri={poster} player={player}
+        <FirstFramePoster key={sourceUrl ?? ''} uri={poster} player={player} fit={pictureFit}
           shown={firstFrameSource !== sourceUrl || !sourceUrl} />
       ) : null}
 
