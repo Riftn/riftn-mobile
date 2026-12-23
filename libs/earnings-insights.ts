@@ -36,9 +36,9 @@ export interface WeekdayInsight {
   above: number;
 }
 
-/** Needs two full weeks, or one busy Tuesday would be "your best weekday". */
+/** Needs two full weeks and five days with something on them, or one busy Tuesday would be "your best weekday". */
 export function weekdayInsight(days: DayValue[]): WeekdayInsight | null {
-  if (days.length < 14) return null;
+  if (days.length < 14 || activeDays(days).active < 5) return null;
   const sums = new Array<number>(7).fill(0);
   const counts = new Array<number>(7).fill(0);
   for (const d of days) {

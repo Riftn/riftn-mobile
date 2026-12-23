@@ -361,6 +361,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
           return (
             <ChartShelf
               compact
+              minimise
               icon="Disc3"
               title={t("music.audioUploads")}
               count={Math.max(audioTotal, audioUploads.length)}
@@ -378,10 +379,10 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
               searchingMore={audioFound.isSearching}
               loading={loadingAudio}
               emptyText={t("music.noAudioUploads")}
-              renderSelected={id => {
+              renderSelected={(id, { folded }) => {
                 const item = audioUploads.find((nft, index) => String(nft.tokenId ?? nft.id ?? index) === id)
                   || audioFound.items.find((nft, index) => String(nft.tokenId ?? nft.id ?? index) === id);
-                return item ? <DeskPost nft={item} store={shelfVisibility} shelfKey="shelf-audio" active={active} /> : null;
+                return item ? <DeskPost nft={item} store={shelfVisibility} shelfKey="shelf-audio" active={active && !folded} /> : null;
               }}
             />
           );
