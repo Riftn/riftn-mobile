@@ -32,33 +32,54 @@ it('loads a requested translation even when its inline English fallback avoids a
   expect(fetchPack).toHaveBeenCalledTimes(1);
 });
 
-it('loads a committed language source when the CDN has not published its version yet', async () => {
+const BASE = 'aaaaaaaaaaaaaaaa';
+const NEWEST = 'bbbbbbbbbbbbbbbb';
+const mockUpdates = (languages: Record<string, unknown> = {}) => jest.doMock('../../i18n/pack-updates.json', () => ({
+  base: BASE,
+  languages: Object.fromEntries(Object.entries(languages).map(([lang, copy]) => [lang, JSON.stringify(copy)])),
+}));
+
+it('asks for the packs its update names and adds the strings changed since', async () => {
   const storage = require('@react-native-async-storage/async-storage').default;
   await storage.clear();
-  const fetchSource = jest.fn(async (url: string) => url.includes('raw.githubusercontent.com')
-    ? { ok: true, json: async () => ({ common: { sourceProbe: 'Bonjour' } }) }
-    : { ok: false });
-  global.fetch = fetchSource as unknown as typeof fetch;
+  mockUpdates({ fr: { common: { newProbe: 'Nouveau', oldProbe: 'Mis à jour' } } });
+  const fetchPack = jest.fn(async (url: string) => ({
+    ok: true, json: async () => (url.endsWith('/core.json') ? { common: { oldProbe: 'Ancien', keptProbe: 'Gardé' } } : {}),
+  }));
+  global.fetch = fetchPack as unknown as typeof fetch;
   const { default: i18n, loadLanguage } = require('../../i18n');
   expect(await loadLanguage('fr')).toBe(true);
-  expect(i18n.getResource('fr', 'translation', 'common.sourceProbe')).toBe('Bonjour');
-  const requests = fetchSource.mock.calls.map(([url]) => url);
-  // The full source already supplies the background groups after core falls back.
-  expect(requests.filter(url => url.includes('/locale-packs/'))).toEqual([
-    expect.stringMatching(/\/fr\/core\.json$/),
-  ]);
-  expect(requests.filter(url => /raw\.githubusercontent\.com\/Riftn\/riftn-mobile\/[a-f0-9]{40}\/i18n\/locales\/fr.json$/.test(url))).toHaveLength(1);
+  expect(fetchPack.mock.calls[0][0]).toContain(`/locale-packs/mobile/${BASE}/fr/core.json`);
+  expect(i18n.getResource('fr', 'translation', 'common.keptProbe')).toBe('Gardé');
+  expect(i18n.getResource('fr', 'translation', 'common.oldProbe')).toBe('Mis à jour');
+  expect(i18n.getResource('fr', 'translation', 'common.newProbe')).toBe('Nouveau');
 });
 
-it('uses a cached source language on the next launch without a network request', async () => {
+it('falls back to the newest live packs when its own are gone', async () => {
   const storage = require('@react-native-async-storage/async-storage').default;
-  const manifest = require('../../i18n/locale-manifest.json');
   await storage.clear();
-  await storage.setItem(`locale-pack:${manifest.version}:fr:source`, JSON.stringify({ common: { sourceProbe: 'Hors ligne' } }));
-  const fetchSource = jest.fn().mockRejectedValue(new Error('offline'));
-  global.fetch = fetchSource;
+  mockUpdates();
+  const fetchPack = jest.fn(async (url: string) => {
+    if (url.endsWith('/current.json')) return { ok: true, json: async () => ({ versions: [NEWEST] }) };
+    if (url.includes(BASE)) return { ok: false, status: 404 };
+    return { ok: true, json: async () => ({ common: { newestProbe: 'Bonjour' } }) };
+  });
+  global.fetch = fetchPack as unknown as typeof fetch;
   const { default: i18n, loadLanguage } = require('../../i18n');
   expect(await loadLanguage('fr')).toBe(true);
-  expect(i18n.getResource('fr', 'translation', 'common.sourceProbe')).toBe('Hors ligne');
-  expect(fetchSource).not.toHaveBeenCalled();
+  expect(i18n.getResource('fr', 'translation', 'common.newestProbe')).toBe('Bonjour');
+  expect(fetchPack.mock.calls.every(([url]) => url.startsWith('https://riftn.com/locale-packs/mobile/'))).toBe(true);
+});
+
+it('uses a cached pack on the next launch without a network request for it', async () => {
+  const storage = require('@react-native-async-storage/async-storage').default;
+  await storage.clear();
+  await storage.setItem(`locale-pack:${BASE}:de:core`, JSON.stringify({ common: { cachedProbe: 'Offline da' } }));
+  mockUpdates();
+  const fetchPack = jest.fn().mockRejectedValue(new Error('offline'));
+  global.fetch = fetchPack;
+  const { default: i18n, loadLanguage } = require('../../i18n');
+  expect(await loadLanguage('de')).toBe(true);
+  expect(i18n.getResource('de', 'translation', 'common.cachedProbe')).toBe('Offline da');
+  expect(fetchPack).not.toHaveBeenCalled();
 });
