@@ -54,6 +54,7 @@ import {
   RecordedStageCard,
   ScheduledStageCard,
 } from "../components/Stages/StageCards";
+import { SquareDoor } from "../components/Stages/SquareDoor";
 import { StageTranscriptSheet } from "../components/Stages/StageTranscriptSheet";
 import { useAuth } from "../context/AuthContext";
 import { useStages } from "../context/StageContext";
@@ -632,20 +633,25 @@ export default function StagesScreen() {
           keyExtractor={(row) => row.key}
           renderItem={renderItem}
           keyboardShouldPersistTaps="handled"
-          ListHeaderComponent={activeTab === "live" && liveSpaces.length > 0 ? (
-            <View style={styles.filters}>
-              <TextInput value={roomSearch} onChangeText={setRoomSearch} placeholder={stageRoomLabel(t, 'searchRooms')}
-                placeholderTextColor="#A1A1AA" accessibilityLabel={stageRoomLabel(t, 'searchRooms')} style={styles.filterInput} />
-              <View style={styles.topicFilters}>
-                {([null, ...STAGE_TOPICS] as const).map((topic) => (
-                  <TouchableOpacity key={topic ?? "all"} onPress={() => setRoomFilter(topic)}
-                    accessibilityRole="button" accessibilityState={{ selected: roomFilter === topic }}
-                    style={[styles.topicFilter, roomFilter === topic && styles.selectedTopic]}>
-                    <Text style={styles.topicLabel}>{topic ? stageTopicLabel(t, topic) : stageRoomLabel(t, 'topicAll')}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
+          ListHeaderComponent={activeTab === "live" ? (
+            <>
+              <SquareDoor />
+              {liveSpaces.length > 0 && (
+                <View style={styles.filters}>
+                  <TextInput value={roomSearch} onChangeText={setRoomSearch} placeholder={stageRoomLabel(t, 'searchRooms')}
+                    placeholderTextColor="#A1A1AA" accessibilityLabel={stageRoomLabel(t, 'searchRooms')} style={styles.filterInput} />
+                  <View style={styles.topicFilters}>
+                    {([null, ...STAGE_TOPICS] as const).map((topic) => (
+                      <TouchableOpacity key={topic ?? "all"} onPress={() => setRoomFilter(topic)}
+                        accessibilityRole="button" accessibilityState={{ selected: roomFilter === topic }}
+                        style={[styles.topicFilter, roomFilter === topic && styles.selectedTopic]}>
+                        <Text style={styles.topicLabel}>{topic ? stageTopicLabel(t, topic) : stageRoomLabel(t, 'topicAll')}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </View>
+              )}
+            </>
           ) : undefined}
           // No side inset: the page kit frames each stage (a card with its own
           // margin on the canvas themes, a full-width row on System/minimal).

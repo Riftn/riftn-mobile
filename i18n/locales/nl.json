@@ -23631,5 +23631,11 @@
     "shopifyAddress": "Winkeladres (.myshopify.com)",
     "clientId": "Client-ID",
     "clientSecret": "Client secret"
+  },
+  "square": {
+    "title": "Town Hall-plein",
+    "enter": "Ga naar binnen",
+    "entryHint": "Een live 3D-plek. Luister mee, of host met je camera als reusachtig hologram.",
+    "here": "{{people}} hier"
   }
 }
