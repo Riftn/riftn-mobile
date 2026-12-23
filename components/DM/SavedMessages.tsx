@@ -9,6 +9,9 @@ import SwipeBackBoundary from '../common/SwipeBackBoundary';
 import SwipeBackScroll from '../common/SwipeBackScroll';
 import GlassModal from '../ui/GlassModal';
 import Icon, { type IconName } from '../ui/Icon';
+import Avatar from '../common/Avatar';
+import { getAvatarUrl } from '../../libs/misc';
+import { storage } from '../../libs/storage';
 import { SheetScrollView } from '../ui/DraggableSheet';
 import { KitButton } from '../page/PageKit';
 import ScreenHeader, { SCREEN_HEADER_TITLE_FONT_SIZE } from '../ScreenHeader';
@@ -44,6 +47,28 @@ const SECTION_TEXT = { color: '#D4D4D8', fontSize: 12, fontWeight: '600' as cons
 const GRID = { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: 8 };
 /** Three tiles a row on phones: (100% - 2 gaps of 8) / 3. */
 const TILE = { width: '31.5%' as const, aspectRatio: 1 };
+/** The names (and the pinned block) this person folded away, kept on this device. */
+const CLOSED_KEY = 'riftn.savedClosed';
+const readClosed = (): string[] => {
+  try { const v = JSON.parse(storage.getString(CLOSED_KEY) || '[]'); return Array.isArray(v) ? v.map(String) : []; }
+  catch { return []; }
+};
+
+/** Who a block of saved messages is from: photo, bold name, how many. Tap it to fold the block away. */
+function GroupHead({ name, count, open, onToggle, photo, icon }: { name: string; count: number; open: boolean; onToggle: () => void; photo?: string; icon?: IconName }) {
+  return (
+    <TouchableOpacity testID="saved-group" accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={name} onPress={onToggle}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)' }}>
+      {icon ? (
+        <View style={{ width: 28, height: 28, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={18} color={INK} /></View>
+      ) : <Avatar uri={photo ? getAvatarUrl(photo, 28) : undefined} size={28} name={name} />}
+      <Text style={{ color: INK, fontSize: 16, fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>{name}</Text>
+      <Text style={{ color: MUTED, fontSize: 13, flexGrow: 1 }}>{formatCount(count)}</Text>
+      <View style={{ transform: [{ rotate: open ? '0deg' : '-90deg' }] }}><Icon name="ChevronDown" size={18} color={MUTED} /></View>
+    </TouchableOpacity>
+  );
+}
+
 const byName = (a: SavedFolder, b: SavedFolder) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
 
 /** One row of the menu sheet (a saved message's or a folder's). */
@@ -79,6 +104,12 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
   const pins = useMemo(() => new Set(foldersQuery.data?.pins ?? []), [foldersQuery.data]);
   const pinned = list.data?.pages[0]?.pinned ?? [];
   const [sortByDate, setSortByDate] = useState(false);
+  const [closed, setClosed] = useState(readClosed);
+  const toggleClosed = (id: string) => {
+    const next = closed.includes(id) ? closed.filter(c => c !== id) : [...closed, id];
+    setClosed(next);
+    storage.set(CLOSED_KEY, JSON.stringify(next));
+  };
   const sentTime = (item: SavedMessage) =>
     Date.parse(item.message?.createdAt ?? '') || parseInt(item.messageId.slice(0, 8), 16) * 1000 || 0;
   const items = list.data?.pages.flatMap(page => page.items) ?? [];
@@ -198,6 +229,15 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
   const back = () => { if (folderId) go(null); else close(); };
   const groupId = (item: SavedMessage) => item.self ? 'saved' : item.conversationId;
   const chatName = (id: string) => id === 'saved' ? title : chats.find(chat => chat.id === id)?.name || t('dm.conversation', { defaultValue: 'Conversation' });
+
+  /** The other person's photo in a 1:1 chat; group chats keep a letter. */
+  const face = (id: string) => {
+    for (const item of items) {
+      const from = item.message?.sender;
+      if (groupId(item) === id && item.peer && from && typeof from === 'object' && from.address?.toLowerCase() === item.peer.toLowerCase()) return from.avatarImageUrl || undefined;
+    }
+    return undefined;
+  };
 
   const removeSaved = async (item: SavedMessage) => {
     try { await setSavedMessage(item.conversationId, item.messageId, false); await Promise.all([list.refetch(), foldersQuery.refetch()]); }
@@ -357,11 +397,9 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
           )}
           {!!pinned.length && (
             <View testID="saved-pins" style={{ marginTop: 8 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingBottom: 2 }}>
-                <Icon name="Pin" size={14} color="#D4D4D8" />
-                <Text style={SECTION_TEXT}>{t('savedFolders.pinnedMessages', { defaultValue: 'Pinned messages' })}</Text>
-              </View>
-              {pinned.map(line)}
+              <GroupHead name={t('savedFolders.pinnedMessages', { defaultValue: 'Pinned messages' })} icon="Pin" count={pinned.length}
+                open={!closed.includes('pins')} onToggle={() => toggleClosed('pins')} />
+              {!closed.includes('pins') && pinned.map(line)}
             </View>
           )}
           {items.length > 0 && <TouchableOpacity accessibilityRole="button" style={ROW} onPress={() => setSortByDate(v => !v)}>
@@ -369,8 +407,9 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
           </TouchableOpacity>}
           {sortByDate ? [...items].sort((a, b) => sentTime(b) - sentTime(a)).map(line) : Array.from(new Set(items.map(groupId))).map(id =>
             <View key={id} style={{ marginTop: 12 }}>
-              <Text style={{ color: '#D4D4D8', fontSize: 12, fontWeight: '600', paddingBottom: 2 }}>{chatName(id)}</Text>
-              {items.filter(item => groupId(item) === id).map(line)}
+              <GroupHead name={chatName(id)} icon={id === 'saved' ? 'Bookmark' : undefined} photo={face(id)} count={items.filter(item => groupId(item) === id).length}
+                open={!closed.includes(id)} onToggle={() => toggleClosed(id)} />
+              {!closed.includes(id) && items.filter(item => groupId(item) === id).map(line)}
             </View>)}
           {list.hasNextPage && <Text style={{ color: INK, paddingVertical: 8 }} disabled={list.isFetchingNextPage} onPress={() => void list.fetchNextPage()}>{t('common.loadMore', { defaultValue: 'Load more' })}</Text>}
         </ScrollView>

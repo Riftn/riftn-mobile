@@ -158,7 +158,7 @@ export default function SavedMessageLine({ item, pinned = false, onMenu }: {
       )}
       <View style={{ flexShrink: 1, maxWidth: '78%', alignItems: mine ? 'flex-end' : 'flex-start' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4, paddingHorizontal: 4, maxWidth: '100%' }}>
-          <Text style={{ color: '#E4E4E7', fontSize: 12, fontWeight: '600', flexShrink: 1 }} numberOfLines={1}>{name}</Text>
+          <Text style={{ color: INK, fontSize: 14, fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>{name}</Text>
           <Text style={{ color: MUTED, fontSize: 12 }}>{sentAt}</Text>
           {pinned && <Icon name="Pin" size={12} color={MUTED} />}
         </View>
