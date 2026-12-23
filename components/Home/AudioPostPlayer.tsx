@@ -1295,6 +1295,8 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
     enabled: vizStyle === 'vinyl',
     durationRef: totalDurationRef,
     progressRef,
+    playing: shownPlaying,
+    volumeRef,
     onStart: handleScrubStart,
     onPreview: handleBottomScrub,
     onSeek: handleBottomSeek,
