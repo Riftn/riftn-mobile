@@ -42,6 +42,7 @@ import {
   type StudioEdits,
 } from "./studioPaint";
 import { toastError } from "../../libs/toast";
+import { PHOTO_CROP_RATIOS as RATIOS, fitRatio, heldRatio } from "../../libs/photo-crop";
 import KeyboardPanView from "../common/KeyboardPanView";
 
 export type StudioTab = "crop" | "looks" | "adjust" | "draw" | "alt";
@@ -67,6 +68,8 @@ interface Props {
   photos: StudioPhoto[];
   startIndex: number;
   startTab?: StudioTab;
+  /** Keeps every crop at this width / height (a profile cover); the shape chips and edge handles go. */
+  lockRatio?: number;
   onClose: () => void;
   onDone: (results: StudioResult[]) => void;
   /** Alt text per photo; with onDescriptions the editor gets an Alt text tab. */
@@ -99,14 +102,6 @@ type PendingText = { at: Point; value: string; font: StudioFont; bg: boolean; co
 function pendingToItem(p: PendingText, text: string): TextItem {
   return { kind: "text", at: p.at, text, color: p.color, size: p.size, ...(p.font !== "clean" ? { font: p.font } : {}), ...(p.bg ? { bg: true } : {}) };
 }
-const RATIOS: { id: CropRatioId; label: string; value: number | null }[] = [
-  { id: "original", label: "Original", value: null },
-  { id: "free", label: "Free", value: null },
-  { id: "4:5", label: "4:5", value: 4 / 5 },
-  { id: "1:1", label: "1:1", value: 1 },
-  { id: "9:16", label: "9:16", value: 9 / 16 },
-  { id: "16:9", label: "16:9", value: 16 / 9 },
-];
 const ADJUST_ORDER: StudioAdjustKey[] = ["light", "contrast", "warmth", "tint", "colour", "fade", "vignette"];
 const MIN_CROP = 0.08;
 type CropDragKind = "move" | "tl" | "tr" | "bl" | "br" | "t" | "b" | "l" | "r";
@@ -176,7 +171,7 @@ function ToolButton({ icon, on, onPress, label, disabled }: { icon: IconName; on
   );
 }
 
-export default function PhotoStudio({ photos, startIndex, startTab = "looks", onClose, onDone, descriptions, onDescriptions }: Props) {
+export default function PhotoStudio({ photos, startIndex, startTab = "looks", lockRatio, onClose, onDone, descriptions, onDescriptions }: Props) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [index, setIndex] = useState(startIndex);
@@ -295,39 +290,21 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
 
   // ── crop ──
   const turned = image ? turnedSize(image.width(), image.height(), edits.crop.quarter) : { w: 1, h: 1 };
-  const ratioValue = (id: CropRatioId): number | null =>
-    id === "original" ? turned.w / turned.h : RATIOS.find((r) => r.id === id)?.value ?? null;
-
-  /** The biggest centred rect of `ratio` (pixel aspect) inside the turned picture. */
-  const fitRect = (ratio: number | null) => {
-    if (!ratio) return { x: 0, y: 0, w: 1, h: 1 };
-    let w = 1;
-    let h = (turned.w / ratio) / turned.h;
-    if (h > 1) {
-      h = 1;
-      w = (turned.h * ratio) / turned.w;
-    }
-    return { x: (1 - w) / 2, y: (1 - h) / 2, w, h };
-  };
+  // A held shape starts on the biggest crop that fits, once the picture is known.
+  useEffect(() => {
+    if (!image || !lockRatio || photos[index].edits) return;
+    setEdits((e) => ({ ...e, crop: { ...e.crop, rect: fitRatio(lockRatio, turnedSize(image.width(), image.height(), e.crop.quarter)) } }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [image, lockRatio]);
 
   const pickRatio = (id: CropRatioId) =>
-    setEdits((e) => ({ ...e, crop: { ...e.crop, ratio: id, rect: id === "free" ? e.crop.rect : fitRect(ratioValue(id)) } }));
+    setEdits((e) => ({ ...e, crop: { ...e.crop, ratio: id, rect: id === "free" ? e.crop.rect : fitRatio(heldRatio(id, turned), turned) } }));
 
   const rotate = () =>
     setEdits((e) => {
       const quarter = (e.crop.quarter + 1) % 4;
       const tz = image ? turnedSize(image.width(), image.height(), quarter) : turned;
-      const r = e.crop.ratio === "original" ? tz.w / tz.h : RATIOS.find((x) => x.id === e.crop.ratio)?.value ?? null;
-      let rect = { x: 0, y: 0, w: 1, h: 1 };
-      if (r) {
-        let w = 1;
-        let h = (tz.w / r) / tz.h;
-        if (h > 1) {
-          h = 1;
-          w = (tz.h * r) / tz.w;
-        }
-        rect = { x: (1 - w) / 2, y: (1 - h) / 2, w, h };
-      }
+      const rect = fitRatio(heldRatio(e.crop.ratio, tz, lockRatio), tz);
       return { ...e, crop: { ...e.crop, quarter, rect } };
     });
 
@@ -356,7 +333,7 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
         const r0 = d.rect;
         const crop = editsRef.current.crop;
         const tz = turnedRef.current;
-        const ratio = crop.ratio === "free" ? null : crop.ratio === "original" ? tz.w / tz.h : RATIOS.find((x) => x.id === crop.ratio)?.value ?? null;
+        const ratio = heldRatio(crop.ratio, tz, lockRatio);
         let next = { ...r0 };
         if (kind === "move") {
           next.x = clamp(r0.x + dx, 0, 1 - r0.w);
@@ -633,7 +610,7 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
                       <View pointerEvents="none" style={{ position: "absolute", top: "66.66%", left: 0, right: 0, height: 1, backgroundColor: "rgba(255,255,255,0.35)" }} />
                     </View>
                     {/* Edge handles: top and bottom change the height, left and right the width. */}
-                    {(["t", "b", "l", "r"] as const).map((k) => {
+                    {(lockRatio ? [] : ["t", "b", "l", "r"] as const).map((k) => {
                       const across = k === "t" || k === "b";
                       const cx = (k === "l" ? rect.x : k === "r" ? rect.x + rect.w : rect.x + rect.w / 2) * box.w;
                       const cy = (k === "t" ? rect.y : k === "b" ? rect.y + rect.h : rect.y + rect.h / 2) * box.h;
@@ -779,7 +756,7 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
                 </View>
                 <View style={{ flexDirection: "row", alignItems: "center", marginTop: 8 }}>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }}>
-                    {RATIOS.map((r) => (
+                    {(lockRatio ? [] : RATIOS).map((r) => (
                       <Chip key={r.id} label={r.id === "original" ? t("upload.studio.ratioOriginal", { defaultValue: "Original" }) : r.id === "free" ? t("upload.studio.ratioFree", { defaultValue: "Free" }) : r.label} on={edits.crop.ratio === r.id} onPress={() => pickRatio(r.id)} />
                     ))}
                   </ScrollView>
