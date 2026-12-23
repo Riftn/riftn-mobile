@@ -9096,6 +9096,31 @@
       "tooMany": "Importez jusqu'à 20 épisodes à la fois."
     }
   },
+  "earningsView": {
+    "stoodOut": "Ce qui ressort",
+    "bestDay": "{{day}} a été votre meilleur jour",
+    "bestDayPost": "Surtout grâce à « {{post}} »",
+    "bestDayShare": "{{pct}} % de cette période",
+    "weekend": "Les week-ends sont vos meilleurs jours",
+    "weekday": "{{day}} est votre meilleur jour de la semaine",
+    "above": "{{pct}} % au-dessus d'un jour habituel",
+    "payHour": "La plupart paient vers {{time}}",
+    "watchHour": "La plupart regardent vers {{time}}",
+    "hourTip": "Publiez un peu avant pour les toucher",
+    "prevMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "loadFailed": "Impossible de charger ce mois",
+    "emptyMonth": "Rien pour ce mois pour l'instant.",
+    "emptyDay": "Rien ce jour-là.",
+    "activeDays": "Jours actifs : {{n}} sur {{total}}",
+    "streak": "Plus longue série : {{n}}",
+    "topEarned": "Publications qui ont le plus rapporté",
+    "topPosts": "Vos meilleures publications",
+    "breakdown": "Détail",
+    "activity": "Vues, j'aime et pourboires",
+    "quiet": "Calme pour l'instant",
+    "numbersFailed": "Impossible de charger vos chiffres"
+  },
   "earnings": {
     "hintTips": "Pourboires reçus sur vos publications, vos directs et votre profil.",
     "hintPpv": "Personnes qui ont payé pour débloquer vos publications payantes.",
