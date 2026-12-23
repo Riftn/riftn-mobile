@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import UserProfileSkeleton from "./UserProfileSkeleton";
 import type { ProfileIdentitySeed } from "../../hooks/useUserProfileData";
 import UserProfileHeader from "./UserProfileHeader";
+import { ProfileSongProvider } from "../Profile/ProfileSongRow";
 import { ProfileMuteRow } from "./ProfileMuteRow";
 import { BioTagRemoveRow } from "./BioTagRemoveRow";
 import PinnedCommunities from "../Communities/PinnedCommunities";
@@ -498,6 +499,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
    * the FlatList header; in collapsed it sits above the tabs statically.
    */
   return (
+    <ProfileSongProvider customs={data?.customs as Record<string, unknown> | undefined} isOwn={!!isOwnProfile}>
     <ProfilePostBgContext.Provider value={postBg}>
     <ProfilePostBgArtContext.Provider value={/^https?:/.test(avatarUrl || "") ? avatarUrl : null}>
     <ProfileArticleTileContext.Provider value={articleTile}>
@@ -852,6 +854,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
     </ProfileArticleTileContext.Provider>
     </ProfilePostBgArtContext.Provider>
     </ProfilePostBgContext.Provider>
+    </ProfileSongProvider>
   );
 };
 

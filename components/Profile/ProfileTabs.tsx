@@ -39,6 +39,7 @@ import { useDrafts } from "../../hooks/useDrafts";
 import { getMyScheduledPosts } from "../../services/scheduled.service";
 import ProfileTabBar, { type ProfileTabItem } from "./ProfileTabBar";
 import ProfileContentToolbar from "./ProfileContentToolbar";
+import { ProfileSongProvider } from "./ProfileSongRow";
 import ProfileBooksRow from "../Books/ProfileBooksRow";
 import { booksRowShown } from "../../libs/profile-cards";
 import ProfileArrangeSheet from "./ProfileArrangeSheet";
@@ -383,7 +384,7 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
     }
   };
 
-  return <ProfileViewModeContext.Provider value={profileView}><ProfilePostBgContext.Provider value={postBg}><ProfilePostBgArtContext.Provider value={postBgArt}><ProfileArticleTileContext.Provider value={articleTile}><View className="flex-1 bg-theme-neutrals-900">
+  return <ProfileSongProvider customs={user?.customs} isOwn><ProfileViewModeContext.Provider value={profileView}><ProfilePostBgContext.Provider value={postBg}><ProfilePostBgArtContext.Provider value={postBgArt}><ProfileArticleTileContext.Provider value={articleTile}><View className="flex-1 bg-theme-neutrals-900">
     <ProfilePullFrame pull={pull} cover={pullCover}>
     <ProfileScrollViewport {...collapse}>
       {paneKeys.map((key) => (
@@ -410,7 +411,7 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
     <CollapsingProfileHeader {...collapse} name={user?.displayName} handle={user?.username}
       cover={user?.coverImageUrl ? { uri: getCoverUrl(user.coverImageUrl) } : getDefaultBanner(address || '')}
       canGoBack={canGoBack} onBackPress={onBackPress} />
-  </View></ProfileArticleTileContext.Provider></ProfilePostBgArtContext.Provider></ProfilePostBgContext.Provider></ProfileViewModeContext.Provider>;
+  </View></ProfileArticleTileContext.Provider></ProfilePostBgArtContext.Provider></ProfilePostBgContext.Provider></ProfileViewModeContext.Provider></ProfileSongProvider>;
 };
 
 export default ProfileTabs;
