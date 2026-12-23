@@ -23372,5 +23372,11 @@
     "shopifyAddress": "Store address (.myshopify.com)",
     "clientId": "Client ID",
     "clientSecret": "Client secret"
+  },
+  "square": {
+    "title": "Town Hall Square",
+    "enter": "Walk in",
+    "entryHint": "A live 3D place. Listen in, or host from your camera as a giant hologram.",
+    "here": "{{people}} here"
   }
 }

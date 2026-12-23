@@ -24244,5 +24244,11 @@
     "shopifyAddress": "Mağaza adresi (.myshopify.com)",
     "clientId": "İstemci kimliği",
     "clientSecret": "İstemci gizli anahtarı"
+  },
+  "square": {
+    "title": "Halk Meydanı",
+    "enter": "İçeri gir",
+    "entryHint": "Canlı bir 3D mekân. Dinle ya da kameranla dev bir hologram olarak ev sahipliği yap.",
+    "here": "{{people}} kişi burada"
   }
 }
