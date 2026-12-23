@@ -108,12 +108,12 @@ export function sendAppTokens(input: {
 }
 
 /**
- * Tip a post, a comment, a Build request or a profile from the app balance.
- * The server picks who is paid (post creator, comment author, the request's
- * poster); `to` only counts for a profile tip. Same `key` on a retry, so a tip is never paid twice.
+ * Tip a post, a comment, a Build request, a Public Chat line or a profile from
+ * the app balance. The server picks who is paid (post creator, comment author,
+ * the request's poster, the line's writer); `to` only counts for a profile tip. Same `key` on a retry, so a tip is never paid twice.
  */
 export function tipWithAppTokens(input: {
-  tokenId?: string; commentId?: string; requestId?: string; to?: string; amount: string; key: string;
+  tokenId?: string; commentId?: string; requestId?: string; chatMessageId?: string; to?: string; amount: string; key: string;
   /** A live gift: what it plays and the line read out, if the API records it in the room. */
   selectedTier?: string; message?: string;
 }): Promise<{ ok: true; balance: string; amount: string; to: string; receipt: string }> {

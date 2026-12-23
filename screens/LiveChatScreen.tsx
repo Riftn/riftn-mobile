@@ -41,6 +41,7 @@ import MessageSurface from "../components/DM/MessageSurface";
 import ScreenHeader from "../components/ScreenHeader";
 import ConfirmModal from "../components/common/ConfirmModal";
 import LiveChatMessage from "../components/LiveChat/LiveChatMessage";
+import GlassTipSheet from "../components/Tip/GlassTipSheet";
 import { isAssistantAddress } from "../libs/assistant";
 import CommunityMuteNotice from "../components/LiveChat/CommunityMuteNotice";
 import { ReactionArrivalScope } from "../components/ChatReactions/ReactionArrival";
@@ -301,6 +302,19 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
         ? handleDownvote
         : undefined,
     [account, isPublicRoom, staff, handleDownvote],
+  );
+
+  // Tip whoever wrote a Public Chat line. The sheet keeps the line while it closes.
+  const [tipLine, setTipLine] = useState<LiveChatMessageData | null>(null);
+  const [tipOpen, setTipOpen] = useState(false);
+  const handleTip = useCallback((msg: LiveChatMessageData) => {
+    setTipLine(msg);
+    setTipOpen(true);
+  }, []);
+  const tipFor = useCallback(
+    (msg: LiveChatMessageData) =>
+      isPublicRoom && canPickLine(msg) && msg.messageType !== "system" && !isAssistantAddress(msg.senderAddress) ? handleTip : undefined,
+    [isPublicRoom, handleTip],
   );
 
   const [replyingTo, setReplyingTo] = useDraftState<LiveChatMessageData | null>("public:reply", null);
@@ -1399,6 +1413,9 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
           onReplyPress={handleReplyPress}
           highlighted={highlightedId === msg._id}
           onDownvote={downvoteFor(msg)}
+          onReply={handleReply}
+          onTip={tipFor(msg)}
+          picking={!!picked}
         />
         </SwipeToReply>
       );
@@ -1440,6 +1457,7 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
       handleReplyPress,
       highlightedId,
       downvoteFor,
+      tipFor,
       cancelTabSwipe,
       picked,
       togglePick,
@@ -1903,6 +1921,14 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
         />
       ) : null}
 
+      <GlassTipSheet
+        visible={tipOpen}
+        onClose={() => setTipOpen(false)}
+        toAddress={tipLine?.senderAddress ?? ""}
+        recipientName={tipLine ? senderName(tipLine) : undefined}
+        tipContext="user"
+        chatMessageId={tipLine?._id}
+      />
       <DeleteMessageSheet request={deleteRequest} onClose={() => setDeleteRequest(null)} />
       <WhenOpened open={showCatchUp}>
         {() => (

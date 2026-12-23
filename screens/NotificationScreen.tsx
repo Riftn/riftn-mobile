@@ -1912,6 +1912,8 @@ const NotificationScreen = () => {
           leaveTo(ScreenNames.FeatureRequests as never, { requestId: String(metadata.requestId) } as never);
           break;
         }
+        // A tip on a Public Chat line opens the chat on that line.
+        if (openChatMention(leaveTo, { deepLink: metadata?.deepLink })) break;
         if (tokenId) navigateToFeed(tokenId, commentId, postType);
         break;
 

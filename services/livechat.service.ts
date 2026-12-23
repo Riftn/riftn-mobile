@@ -83,6 +83,8 @@ export interface LiveChatMessageData {
   /** Public Chat: how many people downvoted the line, and whether you did. */
   downvotes?: number;
   downvoted?: boolean;
+  /** Public Chat: Tokens the line has been tipped. */
+  tips?: number;
   isPinned?: boolean;
   pinnedBy?: string;
   pinnedAt?: string;
