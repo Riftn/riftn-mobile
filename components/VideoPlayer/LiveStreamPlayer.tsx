@@ -2706,8 +2706,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       // sender included, within the round trip, and a refused send comes back
       // on its error channel instead of vanishing.
       const target = replyingTo;
+      // Off the box with its line, so the next line is not a reply as well.
+      setReplyingTo(null);
       const ok = await liveChat.sendMessage({ content: content.trim(), messageType: "text", ...(target ? { replyTo: target.id } : {}) });
-      if (ok && target) setReplyingTo((current) => (current?.id === target.id ? null : current));
+      if (!ok && target) setReplyingTo((current) => current ?? target);
       return ok;
     },
     [chatRoomId, canChat, liveChat, replyingTo]
