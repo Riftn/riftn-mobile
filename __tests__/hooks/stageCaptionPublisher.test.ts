@@ -2,7 +2,7 @@ jest.mock('../../services/supabase', () => ({ supabase: { channel: jest.fn(), re
 jest.mock('../../libs/auth.utils', () => ({ getAuthToken: jest.fn() }));
 jest.mock('react-native-agora', () => ({ RawAudioFrameOpModeType: { RawAudioFrameOpModeReadOnly: 0 } }));
 
-import { createLineBuilder, voiceLevel } from '../../hooks/useStageCaptionPublisher';
+import { createLineBuilder, linesToSpeak, voiceLevel } from '../../hooks/useStageCaptionPublisher';
 import { countReaders, joinCaptionChannel } from '../../libs/stage-caption-channel';
 import { supabase } from '../../services/supabase';
 
@@ -39,7 +39,14 @@ describe('subtitles from a speaker on the phone', () => {
 
   it('counts only other readers, and the languages they picked', () => {
     expect(countReaders({ me: [{ lang: 'es' }], a: [{ lang: 'tr' }], b: [{ lang: 'source' }], c: [{}] }, 'me'))
-      .toEqual({ languages: ['es', 'tr'], others: 2 });
+      .toEqual({ languages: ['es', 'tr'], others: 2, paid: {} });
+  });
+
+  it('speaks a line only in the languages somebody is paying to hear', () => {
+    const { paid } = countReaders({ a: [{ lang: 'tr', dub: 'pass' }], b: [{ lang: 'es' }], c: [{ lang: 'fr', dub: 'other' }] }, 'me');
+    expect(paid).toEqual({ tr: 'pass', fr: 'other' });
+    expect(linesToSpeak({ tr: 'Merhaba', es: 'Hola' }, paid)).toEqual([{ lang: 'tr', text: 'Merhaba', token: 'pass' }]);
+    expect(linesToSpeak({ es: 'Hola' }, {})).toEqual([]);
   });
 
   it('shares one channel and closes it with the last one out', () => {

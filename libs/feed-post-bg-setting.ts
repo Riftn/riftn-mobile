@@ -10,6 +10,7 @@
  */
 
 import { storage } from './storage';
+import { mirrorDurable, restoreDurable } from './durable-setting';
 
 const KEY = 'riftn.feedPostBg';
 const listeners = new Set<() => void>();
@@ -33,5 +34,11 @@ export function setFeedPostBgEnabled(enabled: boolean): void {
   } catch {
     // Storage unavailable; the choice just will not persist.
   }
+  mirrorDurable(KEY, enabled ? 'on' : 'off');
   listeners.forEach((listener) => listener());
 }
+
+// A choice MMKV lost comes back from its copy on launch (see durable-setting).
+export const feedPostBgRestored = restoreDurable(KEY, 'string', () =>
+  listeners.forEach((listener) => listener()),
+);
