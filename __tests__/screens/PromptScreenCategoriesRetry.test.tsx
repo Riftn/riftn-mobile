@@ -55,6 +55,7 @@ jest.mock('../../services/nft.service', () => ({
 }));
 
 const mockUseKeyboardOffset = jest.fn((_chromeAbove?: number) => 24);
+jest.mock('../../hooks/useNoPageSwipeWhileTyping', () => ({ useNoPageSwipeWhileTyping: () => undefined }));
 jest.mock('../../hooks/useKeyboardLayout', () => ({
   useKeyboardOffset: (...args: [number?]) => mockUseKeyboardOffset(...args),
 }));

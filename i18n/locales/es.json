@@ -693,6 +693,8 @@
     "shelfTitle": "Hecho con Builder"
   },
   "autoTranslate": {
+    "chatHeld": "Dejamos sus mensajes en el idioma original. Toca Traducir en dos para volver.",
+    "chatReleased": "Volvemos a traducir sus mensajes.",
     "title": "Traducción automática",
     "desc": "Traduce publicaciones, comentarios y chats a tu idioma automáticamente. Si está desactivada, toca Traducir en lo que quieras.",
     "nudge": "Volviste al original dos veces. ¿Desactivar la traducción automática?",
@@ -5879,6 +5881,18 @@
     "seeAll": "Ver todo"
   },
   "careers": {
+    "picture": "Imagen (opcional)",
+    "addPicture": "Añadir una imagen",
+    "pictureUploading": "Subiendo...",
+    "changePicture": "Cambiar imagen",
+    "removePicture": "Quitar",
+    "pictureHint": "Así se ve el empleo cuando se comparte su enlace.",
+    "errPicture": "No se pudo usar esa imagen. Prueba con otra.",
+    "jobAt": "{{title}} en {{company}}",
+    "jobGone": "Este empleo está cerrado",
+    "jobGoneBody": "Mira qué más hay abierto en {{company}}.",
+    "allJobs": "Ver todos los empleos",
+    "jobLink": "Enlace",
     "workAtRiftn": "Trabaja en Riftn",
     "interviewsOnVideo": "Las entrevistas son por video de Riftn.",
     "seeRoles": "Ver puestos",

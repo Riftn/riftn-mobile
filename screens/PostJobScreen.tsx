@@ -23,6 +23,7 @@ import { useDraftState } from "../hooks/useDraftState";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { EMPTY_JOB, careersError } from "../libs/careers";
+import { nextJobSlug } from "../libs/careers-links";
 import { toastError, toastSuccess } from "../libs/toast";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
@@ -112,6 +113,11 @@ export default function PostJobScreen() {
   const theCompany = isSignedIn ? mine?.company : null;
   const firstJob = !!theCompany && !!mine && mine.jobs.length === 0;
   const showForm = !!theCompany && (writing || firstJob || !!editing);
+  // An edited job keeps its link until its title changes.
+  const saved = editing && mine?.jobs.find((job) => job.id === editing.id);
+  const slug = editing && saved?.slug && saved.title === editing.title.trim()
+    ? saved.slug
+    : nextJobSlug((editing ?? draft).title, (mine?.jobs ?? []).filter((job) => job.id !== editing?.id));
   const readyToSend = company.name.trim().length >= 2 && /^\S+@\S+\.\S+$/.test(company.email.trim());
 
   return (
@@ -183,6 +189,8 @@ export default function PostJobScreen() {
           {theCompany && mine && showForm && (
             <PageSection>
               <JobForm
+                company={theCompany}
+                slug={slug}
                 job={editing ?? draft}
                 onChange={(job) => (editing ? setEditing({ ...editing, ...job }) : setDraft(job))}
                 onSubmit={() => save.mutate()}
@@ -195,7 +203,7 @@ export default function PostJobScreen() {
           )}
           {theCompany && mine && !showForm && (
             <>
-              <MyJobs jobs={mine.jobs} onEdit={(job) => { setEditing(job); scroll.current?.scrollTo({ y: 0, animated: false }); }} />
+              <MyJobs company={theCompany.slug} jobs={mine.jobs} onEdit={(job) => { setEditing(job); scroll.current?.scrollTo({ y: 0, animated: false }); }} />
               <View style={[careersStyles.actions, { paddingHorizontal: 16, paddingVertical: 12 }]}>
                 <KitButton style={careersStyles.grow} variant="quiet" label={t("careers.seePage")} onPress={() => navigation.navigate(ScreenNames.CompanyCareers, { slug: theCompany.slug })} />
                 <KitButton style={careersStyles.grow} label={t("careers.postAnother")} onPress={() => setWriting(true)} />

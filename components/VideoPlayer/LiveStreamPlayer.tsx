@@ -3195,8 +3195,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         >
           {/* Top gradient for readability */}
           <LinearGradient
-            colors={["rgba(0,0,0,0.7)", "rgba(0,0,0,0)"]}
-            style={{ height: 120 + insets.top, position: "absolute", top: 0, left: 0, right: 0 }}
+            colors={["rgba(0,0,0,0.75)", "rgba(0,0,0,0.55)", "rgba(0,0,0,0)"]}
+            locations={[0, 0.55, 1]}
+            style={{ height: 150 + insets.top, position: "absolute", top: 0, left: 0, right: 0 }}
             pointerEvents="none"
           />
   
@@ -3280,6 +3281,18 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   
               {/* Bottom section: shop + chat + reactions + input */}
               <View pointerEvents="box-none" style={{ paddingBottom: bottomPadding, flexShrink: 1, minHeight: 0 }}>
+                {/* A soft shade exactly as tall as the lines, so chat reads over
+                    a bright or busy picture (a shared screen) and an empty room
+                    leaves the picture alone. */}
+                {!panelWidth && (
+                  <LinearGradient
+                    testID="live-chat-shade"
+                    colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.56)", "rgba(0,0,0,0.56)"]}
+                    locations={[0, 0.16, 1]}
+                    style={{ position: "absolute", top: -44, bottom: 0, left: 0, right: 0 }}
+                    pointerEvents="none"
+                  />
+                )}
                 {/* Whatever the host has put "on air", above the chat so a busy
                     room cannot scroll it away. Renders nothing when the stream
                     has no products attached. */}

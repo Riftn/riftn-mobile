@@ -278,6 +278,7 @@ export function KitButton({
   const openPage = useOpenPage();
   // On the open page a button is its word (or icon and word), not a block.
   const bare = React.useContext(OnPageContext) && openPage && !gradient;
+  const ink = gradient || (c.scroller && !primary) ? '#FFFFFF' : bare ? (primary ? '#FFFFFF' : '#A1A1AA') : c.primaryMaterial ? c.primaryInk : primary ? '#0B0B0C' : '#FFFFFF';
   return (
     <Pressable
       onPress={onPress}
@@ -299,9 +300,9 @@ export function KitButton({
         ]}
       >
         {gradient && <LinearGradient pointerEvents="none" colors={gradient} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[StyleSheet.absoluteFill, { borderRadius: 10 }]} />}
-        {/* Icons come drawn for the solid button, so they take the word's colour here. */}
-        {bare && React.isValidElement<{ color?: string }>(icon) ? React.cloneElement(icon, { color: primary ? '#FFFFFF' : '#A1A1AA' }) : icon ?? null}
-        <Text numberOfLines={fit ? 2 : undefined} style={[styles.buttonLabel, (c.scroller || c.immersive || fit) && { flexShrink: 1, textAlign: "center" }, { color: gradient || (c.scroller && !primary) ? '#FFFFFF' : bare ? (primary ? '#FFFFFF' : '#A1A1AA') : c.primaryMaterial ? c.primaryInk : primary ? '#0B0B0C' : '#FFFFFF' }]}>{label}</Text>
+        {/* Icons come drawn for the solid white button; the word's colour is the one that reads on this theme's. */}
+        {React.isValidElement<{ color?: string }>(icon) ? React.cloneElement(icon, { color: ink }) : icon ?? null}
+        <Text numberOfLines={fit ? 2 : undefined} style={[styles.buttonLabel, (c.scroller || c.immersive || fit) && { flexShrink: 1, textAlign: "center" }, { color: ink }]}>{label}</Text>
       </View>
     </Pressable>
   );

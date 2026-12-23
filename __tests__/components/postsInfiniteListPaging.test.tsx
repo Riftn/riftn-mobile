@@ -41,6 +41,7 @@ jest.mock('../../components/Feed/FeedCardSkeleton', () => () =>
   require('react').createElement('Skeleton'),
 );
 jest.mock('../../components/ui/Icon', () => () => null);
+jest.mock('../../hooks/useCinematicPhone', () => ({ __esModule: true, default: () => false }));
 jest.mock('../../hooks/useFeedCardVisibility', () => ({
   useFeedCardVisibility: () => ({
     viewabilityConfig: {},
@@ -148,4 +149,20 @@ it('puts a Retry row in the footer when a later page fails, and stops reaching t
   expect(fetchSaved).toHaveBeenLastCalledWith({ page: 1, unit: 20 });
   expect(tree.root.findAll((n) => n.type === 'FeedCard')).toHaveLength(25);
   expect(texts(tree)).not.toContain('common.retry');
+});
+
+it('keeps loading while a filter leaves less than a screen of posts, and stops at the end', async () => {
+  fetchSaved
+    .mockResolvedValueOnce(posts(0, 20))
+    .mockResolvedValueOnce(posts(20, 20))
+    .mockResolvedValueOnce(posts(40, 5));
+  const onlyLast = (item: any) => item.id === 'p44';
+  act(() => { tree = create(<PostsInfiniteList variant="saved" filter={onlyLast} filteredEmptyMessage="none" />); });
+  await flush();
+  await flush();
+  await flush();
+
+  expect(fetchSaved).toHaveBeenCalledTimes(3);
+  expect(tree.root.findAll((n) => n.type === 'FeedCard').map((n) => n.props.id)).toEqual(['p44']);
+  expect(texts(tree)).not.toContain('none');
 });
