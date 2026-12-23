@@ -282,11 +282,6 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
 
   const profilePanel = (
     <SettingsScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 40 }}>
-      {isSignedIn ? (
-        <SettingsAnchor id="profiles">
-          <ProfilesSection />
-        </SettingsAnchor>
-      ) : null}
       <SettingsSection
         label={t("settings.profileSettings")}
         icon="User"
@@ -316,83 +311,82 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
         <SettingsLinkRow
           icon="Pencil"
           label={t("settings.editProfile")}
-          description={t("settings.editProfileDesc")}
-          onPress={() => navigation.navigate(ScreenNames.EditProfile)}
-        />
-        <Divider />
-        <SettingsLinkRow
-          icon="Link2"
-          label={t("settings.socialLinks")}
-          description={t("settings.socialLinksDesc")}
+          info={[t("settings.editProfileDesc"), `${t("settings.socialLinks")}: ${t("settings.socialLinksDesc")}`]}
           onPress={() => navigation.navigate(ScreenNames.EditProfile)}
         />
         <Divider />
         <GettingStartedRow />
       </SettingsSection>
 
-      {/* Badge Museum: off by default, so this is its home until it is
-          switched on for the profile. Saves on its own. */}
-      {isSignedIn ? <BadgeMuseumSection /> : null}
-
-      {/* Personal, Creator or Business, right under the Badge Museum as on
-          web Settings. Also on Edit profile; both save the same way. */}
+      {/* What other people see on the profile. Everything here saves on its own. */}
       {isSignedIn ? (
-        <SettingsSection label={t("accountType.title")} icon="Briefcase" anchor="account-type">
-          <View className="px-4 pt-1 pb-1">
-            <AccountTypeSection showTitle={false} />
-          </View>
+        <SettingsSection label={t("settings.groupOnProfile")}>
+          {/* Personal, Creator or Business. Also on Edit profile. */}
+          <SettingsAnchor id="account-type">
+            <AccountTypeSection settingsRow />
+          </SettingsAnchor>
+          <Divider />
+          {/* Proven by signing in to GitHub, never typed. Also on Edit profile. */}
+          <SettingsAnchor id="github-link">
+            <GithubLinkRow settingsRow />
+          </SettingsAnchor>
+          <Divider />
+          <FediverseHandleSection />
+          <Divider />
+          <BadgeMuseumSection />
         </SettingsSection>
       ) : null}
 
-      {/* GitHub, proven by signing in to it (never typed). Also on Edit profile. */}
+      {/* How you get back in. An ENS name is an alias on the profile, proven
+          with the wallet that holds it. */}
       {isSignedIn ? (
-        <SettingsSection label={GITHUB_BRAND} icon="Link2" anchor="github-link">
-          <View className="px-4 py-3">
-            <GithubLinkRow />
-          </View>
-        </SettingsSection>
-      ) : null}
-
-      {/* Between the profile rows and ENS, where web puts it: phone, email and
-          Telegram, any of which can open this account. */}
-      {isSignedIn ? (
-        <SettingsAnchor id="sign-in">
+        <SettingsSection label={t("settings.signInWays.title")} info={t("settings.signInWays.hint")} anchor="sign-in">
           <SignInMethodsSection />
-        </SettingsAnchor>
-      ) : null}
-
-      {/* Under the profile rows, not the wallet ones: a .eth name is an alias
-          on the profile, and every wallet it involves belongs to somebody
-          proving ownership rather than to this account. */}
-      {isSignedIn ? (
-        <SettingsAnchor id="ens">
+          <Divider />
           <EnsHandleSection />
-        </SettingsAnchor>
-      ) : null}
-
-      {/* The @username@dehub.io address Mastodon can follow — another way to
-          reach the same profile, so it sits beside the ENS alias. */}
-      {isSignedIn ? <FediverseHandleSection /> : null}
-      {isSignedIn ? <SignedFollowsSection /> : null}
-      {/* The Mastodon apps signed in to this account, each removable. */}
-      {isSignedIn ? <ConnectedAppsSection /> : null}
-
-      {/* Permanent encoder credentials — set OBS, a capture app or a console
-          up once and never re-key it again. Under the profile rows because it
-          is an account-level credential, not a per-broadcast one. */}
-      {isSignedIn ? <StreamKeySection /> : null}
-      {isSignedIn ? <TwitchMirrorSection /> : null}
-      {isSignedIn ? <OwnAiKeysSection /> : null}
-      {isSignedIn ? (
-        <SettingsSection label={t("liveStudio.settingsLinkTitle")} icon="Radio" anchor="live-studio">
-          <SettingsLinkRow
-            icon="Radio"
-            label={t("liveStudio.open")}
-            description={t("liveStudio.settingsLinkBody")}
-            onPress={() => navigation.navigate(ScreenNames.LiveStudio)}
-          />
         </SettingsSection>
       ) : null}
+
+      {/* Permanent encoder credentials: set OBS, a capture app or a console
+          up once and never re-key it again. */}
+      {isSignedIn ? (
+        <SettingsSection label={t("settings.groupStreaming")}>
+          <StreamKeySection />
+          <Divider />
+          <TwitchMirrorSection />
+          <Divider />
+          <SettingsAnchor id="live-studio">
+            <SettingsLinkRow
+              icon="Bell"
+              label={t("liveStudio.settingsLinkTitle")}
+              info={t("liveStudio.settingsLinkBody")}
+              onPress={() => navigation.navigate(ScreenNames.LiveStudio)}
+            />
+          </SettingsAnchor>
+        </SettingsSection>
+      ) : null}
+
+      <SettingsSection label={t("settings.groupApps")}>
+        {isSignedIn ? (
+          <>
+            <SignedFollowsSection />
+            <Divider />
+            {/* The Mastodon apps signed in to this account, each removable. */}
+            <ConnectedAppsSection />
+            <OwnAiKeysSection />
+          </>
+        ) : null}
+        {/* The Creator studio's way in, now the Assistant header no longer
+            carries a shortcut to it. */}
+        <SettingsAnchor id="creator">
+          <SettingsLinkRow
+            icon="Creator"
+            label={t("commandCentre.creator")}
+            info={t("creator.heroSubtitle")}
+            onPress={() => navigation.navigate(ScreenNames.Creator)}
+          />
+        </SettingsAnchor>
+      </SettingsSection>
 
       <SettingsSection label={t("settings.yourContent")} icon="Film" anchor="your-content">
         <SettingsLinkRow
@@ -414,6 +408,12 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
         />
       </SettingsSection>
 
+      {isSignedIn ? (
+        <SettingsAnchor id="profiles">
+          <ProfilesSection />
+        </SettingsAnchor>
+      ) : null}
+
       {/* On the tab Settings opens on. At the foot of Support, the last tab in
           the strip, App Review did not find it and rejected the app for
           having no account deletion (Guideline 5.1.1(v)). */}
@@ -421,7 +421,8 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
         <SettingsLinkRow
           icon="Pause"
           label={t("accountDeactivation.title")}
-          description={t(deactivatingAccount ? "accountDeactivation.busy" : "accountDeactivation.short")}
+          info={t("accountDeactivation.short")}
+          description={deactivatingAccount ? t("accountDeactivation.busy") : undefined}
           onPress={handleDeactivateAccount}
         />
         <Divider />
@@ -429,24 +430,11 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
           icon="Trash2"
           destructive
           label={t("accountDeletion.title")}
-          description={t(deletingAccount ? "accountDeletion.busy" : "accountDeletion.description")}
+          info={t("accountDeletion.description")}
+          description={deletingAccount ? t("accountDeletion.busy") : undefined}
           onPress={handleDeleteAccount}
         />
       </SettingsSection>
-
-      {/* The Creator studio's way in, now the Assistant header no longer
-          carries a shortcut to it. Last on the tab Settings opens on. */}
-      <SettingsSection label={t("commandCentre.creator")} icon="Creator" anchor="creator">
-        <SettingsLinkRow
-          icon="Creator"
-          label={t("creator.studioTitle")}
-          description={t("creator.heroSubtitle")}
-          onPress={() => navigation.navigate(ScreenNames.Creator)}
-        />
-      </SettingsSection>
-
-      <Text className="text-center text-theme-neutrals-500 text-xs mt-6">{_copy("copy.1f185710f28a", { defaultValue: "Riftn v" })}{APP_VERSION}
-      </Text>
     </SettingsScrollView>
   );
 
@@ -506,7 +494,8 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
         <SettingsLinkRow
           icon="Pause"
           label={t("accountDeactivation.title")}
-          description={t(deactivatingAccount ? "accountDeactivation.busy" : "accountDeactivation.short")}
+          info={t("accountDeactivation.short")}
+          description={deactivatingAccount ? t("accountDeactivation.busy") : undefined}
           onPress={handleDeactivateAccount}
         />
         <Divider />
@@ -514,7 +503,8 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
           icon="Trash2"
           destructive
           label={t("accountDeletion.title")}
-          description={t(deletingAccount ? "accountDeletion.busy" : "accountDeletion.description")}
+          info={t("accountDeletion.description")}
+          description={deletingAccount ? t("accountDeletion.busy") : undefined}
           onPress={handleDeleteAccount}
         />
       </SettingsSection>

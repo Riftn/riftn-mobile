@@ -50,7 +50,8 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon';
-import { Divider, SettingsSection } from './SettingsPrimitives';
+import { SettingsAnchor } from './SettingsAnchor';
+import { SettingsButton, SettingsInfoRow } from './SettingsPrimitives';
 import { copyToClipboard } from '../../libs';
 import { toastError, toastSuccess } from '../../libs/toast';
 import { useAuthActions, useProvider, useUser } from '../../context/AuthContext';
@@ -60,7 +61,6 @@ import {
   type EnsLink,
   type EnsPreview,
 } from '../../services/ens.service';
-import { useRtlRows } from '../../libs/rtl-rows';
 
 const shortAddress = (address: string) =>
   address.length > 12 ? `${address.slice(0, 6)}…${address.slice(-4)}` : address;
@@ -68,7 +68,6 @@ const shortAddress = (address: string) =>
 export function EnsHandleSection() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const rtl = useRtlRows();
   const user = useUser();
   const { patchUser } = useAuthActions();
   const { provider } = useProvider();
@@ -83,6 +82,7 @@ export function EnsHandleSection() {
   const [signature, setSignature] = useState('');
   const [checking, setChecking] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
 
   const alive = useRef(true);
   useEffect(() => {
@@ -269,49 +269,27 @@ export function EnsHandleSection() {
   const loading = link === undefined;
 
   return (
-    <SettingsSection label={t('settings.ensHandle', 'ENS name')} icon="Globe">
-      <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center`}>
-        <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-          <Icon name="Globe" size={18} color="#A6A9AC" />
-        </View>
-        <View className={rtl ? "flex-1 ml-2" : "flex-1 mr-2"}>
-          <Text className="text-white text-base leading-5 font-medium">
-            {link ? link.name : t('settings.ensHandle', 'ENS name')}
-          </Text>
-          <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-            {link
-              ? t('settings.ensLinkedDesc', 'You are also at riftn.com/{{name}}', {
-                  name: link.name,
-                })
-              : t(
-                  'settings.ensHandleDesc',
-                  'Prove you hold a .eth name to also be reachable at riftn.com/yourname.eth. Your username does not change.',
-                )}
-          </Text>
-        </View>
-        {loading ? <ActivityIndicator size="small" color="#8B8D90" /> : null}
-        {link ? (
-          <TouchableOpacity
-            onPress={remove}
-            disabled={busy}
-            activeOpacity={0.7}
-            className={`px-3 py-2 rounded-xl bg-theme-neutrals-700/60 ${busy ? 'opacity-40' : ''}`}
-          >
-            {busy ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <Text className="text-white text-xs font-medium">
-                {t('settings.ensRemove', 'Remove')}
-              </Text>
-            )}
-          </TouchableOpacity>
+    <SettingsAnchor id="ens">
+      <SettingsInfoRow
+        icon="Globe"
+        label={t('settings.ensHandle', 'ENS name')}
+        info={t(
+          'settings.ensHandleDesc',
+          'Prove you hold a .eth name to also be reachable at riftn.com/yourname.eth. Your username does not change.',
+        )}
+        description={link ? t('settings.ensLinkedDesc', 'You are also at riftn.com/{{name}}', { name: link.name }) : undefined}
+        right={loading ? (
+          <ActivityIndicator size="small" color="#8B8D90" />
+        ) : link ? (
+          <SettingsButton label={t('settings.ensRemove', 'Remove')} onPress={remove} busy={busy} />
+        ) : !open ? (
+          <SettingsButton label={t('settings.signInWays.add')} onPress={() => setOpen(true)} />
         ) : null}
-      </View>
+      />
 
-      {!link && !loading ? (
+      {open && !link && !loading ? (
         <>
-          <Divider />
-          <View className="px-4 py-3">
+          <View className="px-4 pt-1 pb-3">
             <View className="flex-row items-center">
               <TextInput
                 value={name}
@@ -477,7 +455,7 @@ export function EnsHandleSection() {
           </View>
         </>
       ) : null}
-    </SettingsSection>
+    </SettingsAnchor>
   );
 }
 

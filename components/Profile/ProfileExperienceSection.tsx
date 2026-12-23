@@ -12,6 +12,7 @@ import { ActivityIndicator, ScrollView, Text, TextInput, TouchableOpacity, View 
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
+import { SettingsFieldLabel } from "../Settings/SettingsPrimitives";
 import CustomSwitch from "../ui/CustomSwitch";
 import PrimaryButton from "../ui/PrimaryButton";
 import AutoSaveStatus from "../ui/AutoSaveStatus";
@@ -95,8 +96,10 @@ export default function ProfileExperienceSection() {
 
   return (
     <View className="mt-2" testID="edit-profile-experience">
-      <Text className="text-neutral-400 text-xs font-medium mb-1.5">{t("experience.title", { defaultValue: "Experience" })}</Text>
-      <Text className="text-neutral-500 text-xs mb-3">{t("experience.hint", { defaultValue: "Where you work or worked. The logos show under your bio." })}</Text>
+      <SettingsFieldLabel
+        label={t("experience.title", { defaultValue: "Experience" })}
+        info={t("experience.hint", { defaultValue: "Where you work or worked. The logos show under your bio." })}
+      />
       <ExperienceList
         list={list}
         disabled={saving}

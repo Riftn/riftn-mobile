@@ -12,8 +12,8 @@
  * `comingSoon` matches web exactly — the control is inert and tapping it
  * toasts instead of writing anything.
  */
-import React, { useContext } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import React, { useContext, useState, useSyncExternalStore } from 'react';
+import { ActivityIndicator, View, Text, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Icon, { type IconName } from '../ui/Icon';
 import CustomSwitch from '../ui/CustomSwitch';
@@ -21,17 +21,127 @@ import GlassModal from '../ui/GlassModal';
 import { useOpenedOnce } from '../ui/WhenOpened';
 import { InSettingsBento, SettingsAnchor } from './SettingsAnchor';
 import { toastInfo } from '../../libs';
+import { getSettingsHighlight, subscribeSettingsHighlight } from '../../libs/settings-search';
 import { useAppTheme, useThemeRootStyle } from '../../context/ThemeContext';
 import { MINIMAL_HAIRLINE } from '../../theme/colors';
 import { useRtlRows, RTL_ALIGN, onwardChevron } from '../../libs/rtl-rows';
+
+/** What an (i) button explains: one paragraph, or several. */
+export type SettingInfo = string | string[];
+
+/**
+ * The (i) beside a setting's name. Rows stay one short line and a control;
+ * whatever needs explaining opens in a small card from here. Web's `SettingInfo`.
+ */
+export const SettingInfoButton: React.FC<{ label: string; info: SettingInfo }> = ({ label, info }) => {
+  const { t } = useTranslation();
+  const { colors } = useAppTheme();
+  const rootStyle = useThemeRootStyle();
+  const [open, setOpen] = useState(false);
+  const openedOnce = useOpenedOnce(open);
+  const rtl = useRtlRows();
+  const lines = Array.isArray(info) ? info : [info];
+  return (
+    <>
+      <TouchableOpacity
+        onPress={() => setOpen(true)}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={`${t('common.moreInfo')}: ${label}`}
+        // 18pt drawn on the title's own line, 44pt to tap.
+        hitSlop={{ top: 14, bottom: 14, left: 8, right: 20 }}
+        style={{ width: 20, height: 20, alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+      >
+        <Icon name="Info" size={18} color={colors.neutrals[400]} />
+      </TouchableOpacity>
+      {openedOnce ? (
+        <GlassModal scrollable visible={open} onClose={() => setOpen(false)} presentation="bottom" maxHeight="60%">
+          <View className="px-5 pt-3 pb-6" style={[rootStyle, { gap: 8 }]}>
+            <Text className="text-base font-semibold" style={[{ color: '#FFFFFF' }, rtl ? RTL_ALIGN : null]}>{label}</Text>
+            {lines.map((line) => (
+              <Text key={line} className="text-sm leading-5" style={[{ color: '#D4D4D8' }, rtl ? RTL_ALIGN : null]}>{line}</Text>
+            ))}
+          </View>
+        </GlassModal>
+      ) : null}
+    </>
+  );
+};
+
+/** The one small button a settings row carries (Connect, Copy, Remove). */
+export const SettingsButton: React.FC<{
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  busy?: boolean;
+}> = ({ label, onPress, disabled, busy }) => {
+  const { colors } = useAppTheme();
+  const off = disabled || busy;
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      disabled={off}
+      activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!off, busy: !!busy }}
+      hitSlop={{ top: 4, bottom: 4 }}
+      className="h-9 px-3 items-center justify-center bg-white/5 border border-theme-neutrals-700"
+      style={{ borderRadius: 10, minWidth: 56, opacity: off ? 0.45 : 1 }}
+    >
+      {busy ? (
+        <ActivityIndicator size="small" color={colors.neutrals[400]} />
+      ) : (
+        <Text numberOfLines={1} className="text-white text-sm font-medium">{label}</Text>
+      )}
+    </TouchableOpacity>
+  );
+};
+
+/** Icon-only twin of SettingsButton, for copy and show beside a field. */
+export const SettingsIconButton: React.FC<{ icon: IconName; label: string; onPress: () => void }> = ({ icon, label, onPress }) => {
+  const { colors } = useAppTheme();
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={4}
+      className="items-center justify-center bg-white/5 border border-theme-neutrals-700"
+      style={{ width: 40, height: 40, borderRadius: 10 }}
+    >
+      <Icon name={icon} size={16} color={colors.foreground} />
+    </TouchableOpacity>
+  );
+};
+
+/** A field's name inside a fold, with its own (i) when it needs one. */
+export const SettingsFieldLabel: React.FC<{ label: string; info?: SettingInfo }> = ({ label, info }) => {
+  const rtl = useRtlRows();
+  return (
+    <View className={`${rtl ? 'flex-row-reverse' : 'flex-row'} items-center mb-1.5`} style={{ gap: 6 }}>
+      <Text className="text-theme-neutrals-400 text-[13px] font-medium flex-shrink">{label}</Text>
+      {info ? <SettingInfoButton label={label} info={info} /> : null}
+    </View>
+  );
+};
 
 /**
  * Web's section heading (`font-medium text-zinc-400 text-sm`). `icon` is
  * accepted so callers need not change, but web's headings carry none.
  */
-export const SectionLabel: React.FC<{ label: string; icon?: IconName }> = ({ label, icon }) => {
+export const SectionLabel: React.FC<{ label: string; icon?: IconName; info?: SettingInfo }> = ({ label, icon, info }) => {
   const { colors } = useAppTheme();
   const inBento = useContext(InSettingsBento);
+  const rtl = useRtlRows();
+  if (inBento && info) {
+    return (
+      <View className={`${rtl ? 'flex-row-reverse' : 'flex-row'} items-center mb-2`} style={{ gap: 6 }}>
+        <Text className="text-theme-neutrals-400 text-sm font-medium flex-shrink">{label}</Text>
+        <SettingInfoButton label={label} info={info} />
+      </View>
+    );
+  }
   if (inBento) {
     return <Text className="text-theme-neutrals-400 text-sm font-medium mb-2">{label}</Text>;
   }
@@ -90,11 +200,13 @@ export const SettingsSection: React.FC<{
   label: string;
   icon?: IconName;
   note?: string;
+  /** Explains the whole group, behind an (i) beside its heading. */
+  info?: SettingInfo;
   children: React.ReactNode;
   className?: string;
   anchor?: string;
   collapsible?: boolean;
-}> = ({ label, icon, note, children, className, anchor, collapsible }) => {
+}> = ({ label, icon, note, info, children, className, anchor, collapsible }) => {
   const [open, setOpen] = React.useState(false);
   const expanded = !collapsible || open;
   const rtl = useRtlRows();
@@ -118,7 +230,7 @@ export const SettingsSection: React.FC<{
           </View>
         </TouchableOpacity>
       ) : (
-        <SectionLabel label={label} icon={icon} />
+        <SectionLabel label={label} icon={icon} info={info} />
       )}
       {expanded && <SectionCard>{children}</SectionCard>}
       {/* Small, so it reads as a footnote of the rows above and not as the
@@ -136,7 +248,10 @@ type BaseRowProps = {
   icon: IconName | React.ReactElement;
   iconColor?: string;
   label: string;
-  description?: string;
+  /** State worth reading at a glance (a handle, a count). Explanations go in `info`. */
+  description?: React.ReactNode;
+  /** The explanation, behind an (i) beside the title. */
+  info?: SettingInfo;
   disabled?: boolean;
   destructive?: boolean;
 };
@@ -146,6 +261,7 @@ const RowShell: React.FC<BaseRowProps & { right?: React.ReactNode }> = ({
   iconColor = '#A6A9AC',
   label,
   description,
+  info,
   disabled,
   destructive,
   right,
@@ -154,21 +270,24 @@ const RowShell: React.FC<BaseRowProps & { right?: React.ReactNode }> = ({
   const inBento = useContext(InSettingsBento);
   const rtl = useRtlRows();
   const resolvedIconColor = iconColor === '#A6A9AC' ? colors.neutrals[500] : iconColor;
-  // Web's grid: icon on the title's line, text column, control centred.
+  // Web's grid: icon on the title's line (one-line rows just centre), text column, control centred.
   // Right-to-left languages flip the row: icon beside the words on the
   // right, the control at the left end (libs/rtl-rows).
   return (
-    <View className={`px-4 ${inBento ? 'py-2' : 'py-3.5'} ${rtl ? 'flex-row-reverse' : 'flex-row'} items-start ${disabled ? 'opacity-40' : ''}`}>
+    <View className={`px-4 ${inBento ? 'min-h-[44px] py-2' : 'py-3.5'} ${rtl ? 'flex-row-reverse' : 'flex-row'} ${description ? 'items-start' : 'items-center'} ${disabled ? 'opacity-40' : ''}`}>
       <View className={`${rtl ? 'ml-3' : 'mr-3'} w-5 h-5 items-center justify-center`}>
         {typeof icon === "string" ? <Icon name={icon} size={20} color={destructive ? colors.foreground : resolvedIconColor} /> : icon}
       </View>
       <View className={`flex-1 ${rtl ? 'ml-2' : 'mr-2'}`}>
-        <Text
-          className={`text-base leading-5 font-medium ${destructive ? 'text-white/80' : 'text-white'}`}
-          style={rtl ? RTL_ALIGN : undefined}
-        >
-          {label}
-        </Text>
+        <View className={`${rtl ? 'flex-row-reverse' : 'flex-row'} items-center`} style={{ gap: 6 }}>
+          <Text
+            className={`flex-shrink text-base leading-5 font-medium ${destructive ? 'text-white/80' : 'text-white'}`}
+            style={rtl ? RTL_ALIGN : undefined}
+          >
+            {label}
+          </Text>
+          {info ? <SettingInfoButton label={label} info={info} /> : null}
+        </View>
         {description ? (
           <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5" style={rtl ? RTL_ALIGN : undefined}>
             {description}
@@ -238,6 +357,51 @@ export const SettingsLinkRow: React.FC<
 export const SettingsInfoRow: React.FC<BaseRowProps & { right?: React.ReactNode }> = (props) => (
   <RowShell {...props} />
 );
+
+/**
+ * A row that opens in place. For the few settings with real fields behind
+ * them (stream key, own keys), so the page stays a list of short rows.
+ * `anchor` opens it when settings search lands on it.
+ */
+export const SettingsFold: React.FC<BaseRowProps & { children: React.ReactNode; anchor?: string }> = ({
+  children,
+  anchor,
+  ...rest
+}) => {
+  const { colors } = useAppTheme();
+  const [open, setOpen] = useState(false);
+  const jumped = useSyncExternalStore(subscribeSettingsHighlight, () => {
+    const hit = getSettingsHighlight();
+    return anchor && hit?.anchor === anchor ? hit.nonce : 0;
+  });
+  const [seen, setSeen] = useState(0);
+  if (jumped && jumped !== seen) {
+    setSeen(jumped);
+    setOpen(true);
+  }
+  const body = (
+    <View>
+      <TouchableOpacity
+        onPress={() => setOpen((v) => !v)}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={rest.label}
+        accessibilityState={{ expanded: open }}
+      >
+        <RowShell
+          {...rest}
+          right={
+            <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}>
+              <Icon name="ChevronDown" size={18} color={colors.neutrals[500]} />
+            </View>
+          }
+        />
+      </TouchableOpacity>
+      {open ? <View className="px-4 pt-2 pb-3" style={{ gap: 16 }}>{children}</View> : null}
+    </View>
+  );
+  return anchor ? <SettingsAnchor id={anchor}>{body}</SettingsAnchor> : body;
+};
 
 /**
  * Switch row. `comingSoon` mirrors web: the switch renders in its default

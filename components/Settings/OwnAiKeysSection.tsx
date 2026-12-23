@@ -10,8 +10,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Divider, SettingsSection } from './SettingsPrimitives';
-import Icon from '../ui/Icon';
+import { SettingsButton, SettingsFold } from './SettingsPrimitives';
 import { toastError, toastSuccess } from '../../libs/toast';
 import {
   listProviderKeys,
@@ -21,8 +20,6 @@ import {
   type ProviderKeyRow,
   type ProviderKeyStatus,
 } from '../../services/provider-keys.service';
-
-const BUTTON = 'h-9 px-3 rounded-xl justify-center bg-white/5 border border-theme-neutrals-700';
 
 // The two links under the key box are one line of 12pt text. They sit 16pt
 // apart and 8pt under the box, so the extra reach stops short of both.
@@ -35,9 +32,6 @@ export default function OwnAiKeysSection() {
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
-  // Folded by default so the provider list doesn't fill Settings; opens on tap.
-  // Someone with a saved key sees their keys straight away.
-  const [open, setOpen] = useState<boolean | null>(null);
 
   const load = useCallback(() => {
     listProviderKeys().then(setRows).catch(() => setRows([]));
@@ -97,44 +91,24 @@ export default function OwnAiKeysSection() {
 
   const saved = rows.filter((row) => row.saved);
   const visible = showAll || saved.length === 0 ? rows : saved;
-  const expanded = open ?? saved.length > 0;
 
   const action = (label: string, onPress: () => void) => (
-    <TouchableOpacity onPress={onPress} disabled={!!busy} activeOpacity={0.7} accessibilityRole="button" className={BUTTON}>
-      <Text className="text-white text-sm font-medium">{label}</Text>
-    </TouchableOpacity>
+    <SettingsButton label={label} onPress={onPress} disabled={!!busy} />
   );
 
   return (
-    <SettingsSection
+    <SettingsFold
       label={t('ownKeys.title', 'Your own AI keys')}
       icon="KeyRound"
       anchor="own-ai-keys"
-      note={t(
+      description={saved.length ? saved.map((row) => row.label).join(', ') : undefined}
+      info={t(
         'ownKeys.description',
         'Add a key from an AI provider and Creator tools run on your account instead. Riftn charges nothing for those jobs. Keys are encrypted and never shown again.',
       )}
     >
-      <TouchableOpacity
-        onPress={() => setOpen(!expanded)}
-        activeOpacity={0.7}
-        accessibilityRole="button"
-        accessibilityState={{ expanded }}
-        testID="own-keys-toggle"
-        className="px-4 py-3 flex-row items-center justify-between"
-      >
-        <Text className="text-white text-sm font-medium">
-          {expanded ? t('ownKeys.hideProviders', 'Hide AI providers') : t('ownKeys.showProviders', 'Show AI providers ({{count}})', { count: rows.length })}
-        </Text>
-        <View style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}>
-          <Icon name="ChevronDown" size={18} color="#A6A9AC" />
-        </View>
-      </TouchableOpacity>
-      {expanded ? <Divider /> : null}
-      {expanded && visible.map((row, index) => (
-        <React.Fragment key={row.id}>
-          {index > 0 ? <Divider /> : null}
-          <View className="px-4 py-3" testID="own-key-row">
+      {visible.map((row) => (
+          <View key={row.id} testID="own-key-row">
             <View className="flex-row flex-wrap items-center" style={{ gap: 8 }}>
               <View className="flex-1" style={{ minWidth: 140 }}>
                 <Text numberOfLines={1} className="text-white text-sm font-medium">
@@ -200,18 +174,12 @@ export default function OwnAiKeysSection() {
               </>
             ) : null}
           </View>
-        </React.Fragment>
       ))}
-      {expanded && saved.length > 0 && saved.length < rows.length ? (
-        <>
-          <Divider />
-          <TouchableOpacity onPress={() => setShowAll((v) => !v)} className="px-4 py-3" accessibilityRole="button">
-            <Text className="text-theme-neutrals-400 text-xs underline">
-              {showAll ? t('ownKeys.showLess', 'Show only my keys') : t('ownKeys.addAnother', 'Add another provider')}
-            </Text>
-          </TouchableOpacity>
-        </>
+      {saved.length > 0 && saved.length < rows.length ? (
+        <View className="flex-row">
+          {action(showAll ? t('ownKeys.showLess', 'Show only my keys') : t('ownKeys.addAnother', 'Add another provider'), () => setShowAll((v) => !v))}
+        </View>
       ) : null}
-    </SettingsSection>
+    </SettingsFold>
   );
 }
