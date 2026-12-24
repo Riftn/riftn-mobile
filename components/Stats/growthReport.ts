@@ -1,0 +1,120 @@
+/**
+ * Community missions
+ * ==================
+ * Each track is a ladder of milestones. The first one not yet reached is the
+ * open mission; the rest of the ladder shows what comes after it. Every rung
+ * already reached is a finished mission, dated from the daily history the
+ * stats endpoint publishes: the exact day when the history shows it being
+ * crossed, or the month of the first recorded day when the history already
+ * starts above it.
+ */
+
+interface HistoryRow {
+  date: string;
+  registered: number;
+  total?: number;
+  activeDaily?: number | null;
+  activeMonthly?: number | null;
+}
+
+interface Snapshot {
+  fetchedAt: string;
+  totals: { registered: number; total?: number };
+  /** The platform's active counts: the same figures the activity tiles and chart show. */
+  active?: { daily: number; monthly: number };
+  history: { days: HistoryRow[] };
+}
+
+export type MissionKey = 'activeDaily' | 'registered' | 'activeMonthly' | 'agents';
+
+const tracks: { key: MissionKey; label: string; period: string; steps: number[] }[] = [
+  { key: 'activeDaily', label: 'Daily active users', period: 'Today so far (UTC)', steps: [100, 200, 250, 300, 500, 750, 1000] },
+  { key: 'registered', label: 'Members', period: 'All members', steps: [2500, 5000, 7500, 10000] },
+  { key: 'activeMonthly', label: 'Monthly active users', period: 'Last 30 days including today', steps: [250, 500, 750, 1000] },
+  { key: 'agents', label: 'Active AI agents', period: 'Agents that used a tool in the last 30 days', steps: [10, 25, 50, 100] },
+];
+
+const valid = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
+
+export interface FinishedMission {
+  key: MissionKey;
+  label: string;
+  target: number;
+  /** `YYYY-MM-DD`, or `YYYY-MM` when `month` is set; null when the track keeps no history. */
+  date: string | null;
+  /** The history already started above this target: the month of its first recorded day. */
+  month: boolean;
+}
+
+export interface Mission {
+  key: MissionKey;
+  label: string;
+  period: string;
+  value: number | null;
+  /** The open mission's target, or the top of the ladder once every rung is reached. */
+  target: number;
+  /** Position of the open mission in the ladder, from 1. */
+  stage: number;
+  percent: number | null;
+  remaining: number | null;
+  done: boolean;
+  steps: { target: number; reached: boolean }[];
+  /** Highest recorded day, for the daily track where today is still partial. */
+  best: { value: number; date: string } | null;
+}
+
+export function missionBoard(data: Snapshot, agents?: { activeMonth: number } | null) {
+  const today = data.fetchedAt.slice(0, 10);
+  const rows = [...data.history.days].sort((a, b) => a.date.localeCompare(b.date));
+  const finished: FinishedMission[] = [];
+
+  const missions: Mission[] = tracks.map(({ key, label, period, steps }) => {
+    // One source per metric: members is the same total the Members card and
+    // chart show, and active users are the same counts as the activity tiles.
+    const current = key === 'registered' ? (data.totals.total ?? data.totals.registered) :
+      key === 'activeDaily' ? data.active?.daily :
+        key === 'activeMonthly' ? data.active?.monthly : agents?.activeMonth;
+    const read = (row: HistoryRow) => key === 'registered' ? (row.total ?? row.registered) :
+      key === 'activeDaily' ? row.activeDaily : key === 'activeMonthly' ? row.activeMonthly : undefined;
+    const value = valid(current) ? current : null;
+    const recorded = rows.filter(row => valid(read(row)));
+
+    const ladder = steps.map(target => {
+      const index = recorded.findIndex(row => (read(row) as number) >= target);
+      if (index >= 0) {
+        const row = recorded[index];
+        return { target, reached: true, date: index === 0 ? row.date.slice(0, 7) : row.date, month: index === 0 };
+      }
+      if (value != null && value >= target) {
+        // Crossed today, past the last snapshot. Agents keep no daily history,
+        // so a rung they already passed has no date to give.
+        return { target, reached: true, date: key === 'agents' ? null : today, month: false };
+      }
+      return { target, reached: false, date: null as string | null, month: false };
+    });
+    for (const step of ladder) {
+      if (step.reached) finished.push({ key, label, target: step.target, date: step.date, month: step.month });
+    }
+
+    const open = ladder.findIndex(step => !step.reached);
+    const done = open < 0;
+    const target = done ? steps[steps.length - 1] : steps[open];
+    let best: Mission['best'] = null;
+    for (const row of recorded) {
+      const n = read(row) as number;
+      if (!best || n > best.value) best = { value: n, date: row.date };
+    }
+    return {
+      key, label, period, value, target, done,
+      stage: done ? steps.length : open + 1,
+      percent: value == null ? null : Math.min(100, Math.floor(value * 1000 / target) / 10),
+      remaining: value == null ? null : Math.max(0, target - value),
+      steps: ladder.map(step => ({ target: step.target, reached: step.reached })),
+      best: key === 'activeDaily' ? best : null,
+    };
+  });
+
+  // Newest first; undated rungs last. `YYYY-MM` sorts with the days of its month.
+  finished.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || b.target - a.target);
+  return { missions, finished };
+}
