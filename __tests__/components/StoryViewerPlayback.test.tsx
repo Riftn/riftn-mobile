@@ -93,7 +93,7 @@ function mount(durations: number[], author = 'owner', nextAuthor?: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
   const onClose = jest.fn();
   const viewer = render(<QueryClientProvider client={client}><StoryViewer entries={entries} index={0} onOpenProfile={jest.fn()} onClose={onClose} /></QueryClientProvider>);
-  const load = () => fireEvent(viewer.UNSAFE_getByType(Image), 'load');
+  const load = () => fireEvent(viewer.UNSAFE_getAllByType(Image).find(image => image.props.onLoad)!, 'load');
   return { viewer, onClose, load, dispose: () => { viewer.unmount(); client.clear(); } };
 }
 
@@ -139,7 +139,7 @@ it('gives the next photo its full duration after the current photo is deleted', 
   fireEvent.press(viewer.getByText('Delete story'));
   await act(async () => { fireEvent.press(viewer.getByText('Delete')); });
   expect(deleteStory).toHaveBeenCalledWith('moment-0');
-  expect(viewer.UNSAFE_getByType(Image).props.source.uri).toBe('https://example.com/1.jpg');
+  expect(viewer.UNSAFE_getAllByType(Image).find(image => image.props.onLoad)!.props.source.uri).toBe('https://example.com/1.jpg');
   load();
   act(() => jest.advanceTimersByTime(9_950));
   expect(onClose).not.toHaveBeenCalled();
@@ -153,7 +153,7 @@ it('sends the composer draft privately and opens public comments separately', as
   const { viewer, dispose } = mount([30_000], 'author');
   let finish: (outcome: 'sent') => void = () => {};
   jest.mocked(sendStoryReply).mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
-  const field = viewer.getByPlaceholderText('Send a private reply…');
+  const field = viewer.getByPlaceholderText('Reply');
   fireEvent.changeText(field, 'Private');
   fireEvent(field, 'submitEditing');
   fireEvent(field, 'submitEditing');
@@ -163,7 +163,7 @@ it('sends the composer draft privately and opens public comments separately', as
   expect(viewer.queryByPlaceholderText(/^Add a comment/)).toBeNull();
 
   await act(async () => { finish('sent'); });
-  expect(viewer.getByPlaceholderText('Send a private reply…').props.value).toBe('');
+  expect(viewer.getByPlaceholderText('Reply').props.value).toBe('');
   await act(async () => { fireEvent.press(viewer.getByLabelText('Comments')); });
   expect(getStoryComments).toHaveBeenCalledTimes(1);
   expect(viewer.getByPlaceholderText(/^Add a comment/)).toBeTruthy();

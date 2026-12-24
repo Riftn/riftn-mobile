@@ -9,7 +9,7 @@
  * translation never carries over to the next one.
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import Icon from "../ui/Icon";
@@ -21,7 +21,7 @@ import { momentTextLooksForeign } from "./story-translate";
 import { TEXT_SHADOW } from "./StoryRoom";
 import { BoldText } from "../../libs/bold-markup";
 
-export default function MomentCaption({ text, publicContent }: { text: string; publicContent: boolean }) {
+export default function MomentCaption({ text, publicContent, style }: { text: string; publicContent: boolean; /** How the words look as the title of a card. */ style?: StyleProp<TextStyle> }) {
   const { t, i18n } = useTranslation();
   const lang = useMemo(() => getUserLanguage(), [i18n.language]);
   const foreign = useMemo(() => momentTextLooksForeign(text, lang), [text, lang]);
@@ -67,9 +67,11 @@ export default function MomentCaption({ text, publicContent }: { text: string; p
 
   return (
     <>
-      <Text style={styles.caption} numberOfLines={3}>
-        <BoldText text={translated ? ready : text} />
-      </Text>
+      <View pointerEvents="none">
+        <Text style={style ?? styles.caption} numberOfLines={style ? 8 : 3}>
+          <BoldText text={translated ? ready : text} />
+        </Text>
+      </View>
       {foreign && !same ? (
         <Pressable
           onPress={() => void onChip()}
@@ -93,7 +95,6 @@ export default function MomentCaption({ text, publicContent }: { text: string; p
 const styles = StyleSheet.create({
   caption: { color: "#fff", fontSize: 15, fontWeight: "600", lineHeight: 20, ...TEXT_SHADOW },
   chip: {
-    marginTop: 6,
     height: 26,
     borderRadius: 13,
     overflow: "hidden",

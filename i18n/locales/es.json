@@ -11405,6 +11405,7 @@
     "guestNotNow": "Ahora no",
     "guestApprovedBy": "{{name}} te deja unirte a su directo",
     "guestInvitedBy": "{{name}} te invita a su directo",
+    "guestBothOff": "Tu micrófono y tu cámara están apagados. Toca para encenderlos.",
     "guestLobbyBody": "Nadie te ve ni te oye hasta que salgas en pantalla.",
     "guestOnScreen": "Estás en pantalla",
     "guestYou": "Tú",

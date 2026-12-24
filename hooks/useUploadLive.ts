@@ -130,7 +130,7 @@ export function useUploadLive() {
       return { valid: false, error: _copy("copy.21026705cfc3", { defaultValue: "A thumbnail is required for livestreams." }) };
     }
 
-    if (picksLiveDevices(p.settings, p.game) && p.settings.cameraOn === false && p.settings.micOn === false) {
+    if (picksLiveDevices(p.settings, p.game) && !p.settings.cameraOn && !p.settings.micOn) {
       return { valid: false, error: _copy("goLive.selectDevice") };
     }
 
@@ -421,8 +421,8 @@ export function useUploadLive() {
                   // Go Live means live: the devices were picked on the post
                   // screen, so the producer goes on air by itself.
                   autoStart: picksLiveDevices(p.settings, p.game),
-                  cameraOn: p.settings.cameraOn !== false,
-                  micOn: p.settings.micOn !== false,
+                  cameraOn: !!p.settings.cameraOn,
+                  micOn: !!p.settings.micOn,
                   // A producer left without ever airing should take its dead
                   // post with it — but only for an immediate launch. A
                   // scheduled stream legitimately exists before it starts.

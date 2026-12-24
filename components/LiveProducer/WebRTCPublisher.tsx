@@ -91,6 +91,8 @@ export interface WebRTCPublisherProps {
   onPreviewReady?: (ready: boolean) => void;
   onConnected?: () => void;
   onError?: (e: any) => void;
+  /** A device turned on during the live would not open. The live carries on. */
+  onDeviceRefused?: (kind: "camera" | "mic") => void;
   onStats?: (s: PublishStats) => void;
   /**
    * Called once, when every route to the self-hosted ingest has failed before
@@ -213,6 +215,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
   screenSharing = false,
   onGameReady,
   onScreenShareEnded,
+  onDeviceRefused,
   onExtensionShare,
   debug = false,
   disconnectGraceMs,
@@ -237,6 +240,14 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
   const gameOnly = !!onGameReady;
   const gameReadyRef = useRef(onGameReady);
   gameReadyRef.current = onGameReady;
+  // What this capture was opened with. The other device can join later.
+  const openedRef = useRef({ camera: false, mic: false });
+  const addingDeviceRef = useRef(false);
+  // One question per tap: a refused device waits to be turned off and on again.
+  const refusedRef = useRef({ camera: false, mic: false });
+  const [deviceEpoch, setDeviceEpoch] = useState(0);
+  const onDeviceRefusedRef = useRef(onDeviceRefused);
+  onDeviceRefusedRef.current = onDeviceRefused;
   const videoSenderRef = useRef<any>(null);
   const audioSenderRef = useRef<any>(null);
   const currentVideoTrackRef = useRef<any>(null);
@@ -418,6 +429,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
           return stop();
         }
         mic?.getAudioTracks().forEach((track: any) => display.addTrack(track));
+        openedRef.current = { camera: true, mic: !micMutedRef.current };
         streamRef.current = display;
         setScreenURL(computeStreamURL(display));
         setSharingScreen(true);
@@ -488,6 +500,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
           ms.getTracks().forEach((track: any) => track.stop());
           return;
         }
+        openedRef.current = { camera: !cameraOff, mic: !micMuted };
         streamRef.current = ms;
         const v = ms.getVideoTracks?.()[0];
         const a = ms.getAudioTracks?.()[0];
@@ -767,11 +780,13 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
         pcRef.current = pc as RTCPeerConnection;
         setConnected(false);
 
-        const vTrack = streamRef.current.getVideoTracks?.()[0];
+        const camera = streamRef.current.getVideoTracks?.()[0];
+        // A shared screen stays what viewers see when the connection is remade.
+        const vTrack = screenTrackRef.current ?? camera;
         const aTrack = streamRef.current.getAudioTracks?.()[0];
         if (vTrack) {
-          currentVideoTrackRef.current = vTrack;
-          vTrack.enabled = !cameraOffRef.current;
+          currentVideoTrackRef.current = camera ?? vTrack;
+          if (vTrack === camera) vTrack.enabled = !cameraOffRef.current;
           const vTrans = pc.addTransceiver(vTrack, { direction: "sendonly" });
           videoSenderRef.current = vTrans.sender;
           // Initialize current facing to match prop when starting
@@ -1061,6 +1076,61 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
       } catch {}
     }
   }, [micMuted, localReady]);
+
+  /*
+   * A camera or microphone that was left off at the start, turned on during
+   * the live. It is only ever opened by the creator's own tap. The connection
+   * has no place for a device it did not start with, so it is made again with
+   * both, the same way a dropped network is.
+   */
+  useEffect(() => {
+    const local: any = streamRef.current;
+    if (cameraOff) refusedRef.current.camera = false;
+    if (micMuted) refusedRef.current.mic = false;
+    if (!localReady || !local || addingDeviceRef.current) return;
+    if (gameOnly && Platform.OS === "ios") return;
+    const kind = !gameOnly && !cameraOff && !openedRef.current.camera && !refusedRef.current.camera ? "camera"
+      : !micMuted && !openedRef.current.mic && !refusedRef.current.mic ? "mic" : null;
+    if (!kind) return;
+    const camera = kind === "camera";
+    addingDeviceRef.current = true;
+    void (async () => {
+      try {
+        if (!(await ensureCapturePermissions(camera, !camera))) throw new Error("permission");
+        const wanted = facingRef.current;
+        const added: any = await mediaDevices.getUserMedia(camera ? { video: cameraVideo(wanted), audio: false } : { audio: true, video: false });
+        const track = added.getTracks()[0];
+        // The live ended while the phone was asking.
+        if (!track || streamRef.current !== local) {
+          track?.stop();
+          return;
+        }
+        local.addTrack(track);
+        openedRef.current = { ...openedRef.current, [kind]: true };
+        if (camera) {
+          currentFacingRef.current = wanted;
+          currentVideoTrackRef.current = track;
+          track.enabled = !cameraOffRef.current;
+          setVideoTrackEpoch((e) => e + 1);
+          const url = computeStreamURL(local);
+          if (url) setLocalURL(url);
+        } else {
+          track.enabled = !micMutedRef.current;
+        }
+        // While the iPhone's own screen broadcast holds the stream, the new
+        // device joins when the app takes it back.
+        if (activeRef.current && !extShareRef.current) reconnectAfterDropRef.current();
+      } catch (e) {
+        dbe('could not add a device', kind, e);
+        refusedRef.current[kind] = true;
+        if (streamRef.current === local) onDeviceRefusedRef.current?.(kind);
+      } finally {
+        addingDeviceRef.current = false;
+        // The other one may have been turned on meanwhile.
+        setDeviceEpoch((n) => n + 1);
+      }
+    })();
+  }, [cameraOff, micMuted, localReady, gameOnly, deviceEpoch]);
 
   // Apply camera toggle and handle reacquire when needed
   useEffect(() => {

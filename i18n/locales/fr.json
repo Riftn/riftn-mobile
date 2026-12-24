@@ -11409,6 +11409,7 @@
     "guestNotNow": "Pas maintenant",
     "guestApprovedBy": "{{name}} te laisse rejoindre son direct",
     "guestInvitedBy": "{{name}} t’invite dans son direct",
+    "guestBothOff": "Ton micro et ta caméra sont coupés. Touche pour les activer.",
     "guestLobbyBody": "Personne ne te voit ni ne t’entend avant que tu passes à l’écran.",
     "guestOnScreen": "Tu es à l’écran",
     "guestYou": "Toi",

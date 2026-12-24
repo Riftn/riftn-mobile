@@ -16,8 +16,10 @@ export const TAG_HEIGHT = 22;
 const BLACK = "hsla(0,0%,0%,1)";
 const WHITE = "hsla(0,0%,100%,1)";
 type Fade = [readonly [string, string, ...string[]], readonly [number, number, ...number[]]];
-const FADES: Record<"picture" | "whole" | "stage", Fade> = {
+const FADES: Record<"picture" | "soft" | "whole" | "stage", Fade> = {
   picture: [["rgba(0,0,0,0)", "rgba(0,0,0,0.72)", "rgba(0,0,0,1)", "rgba(0,0,0,1)"], [0.02, 0.37, 0.59, 1]],
+  /** A Story of its own: the picture stays in sight behind its words. */
+  soft: [["rgba(0,0,0,0)", "rgba(0,0,0,0.72)", "rgba(0,0,0,1)", "rgba(0,0,0,1)"], [0.21, 0.56, 0.84, 1]],
   whole: [["rgba(0,0,0,0)", "rgba(0,0,0,0.82)", "rgba(0,0,0,1)", "rgba(0,0,0,1)"], [0.31, 0.46, 0.56, 1]],
   stage: [["rgba(0,0,0,0)", "rgba(0,0,0,1)", "rgba(0,0,0,1)"], [0.18, 0.5, 1]],
 };
@@ -68,14 +70,14 @@ export function CardWords({ kind, title, size, line, faces, tag, children }: {
   const [broken, setBroken] = useState<string[]>([]);
   const pictures = (faces ?? []).filter((src): src is string => !!src && !broken.includes(src));
   return (
-    <View style={[styles.words, { bottom: insets.bottom + WORDS_BOTTOM }]} pointerEvents="none">
+    <View style={[styles.words, { bottom: insets.bottom + WORDS_BOTTOM }]} pointerEvents="box-none">
       {children}
-      {tag ?? <CardTag kind={kind} />}
+      <View pointerEvents="none">{tag ?? <CardTag kind={kind} />}</View>
       {typeof title === "string"
-        ? title ? <Text style={[styles.title, size === "medium" && styles.titleMedium, size === "text" && styles.titleText]} numberOfLines={size === "text" ? 6 : 3}>{title}</Text> : null
+        ? title ? <View pointerEvents="none"><Text style={[styles.title, size === "medium" && styles.titleMedium, size === "text" && styles.titleText]} numberOfLines={size === "text" ? 6 : 3}>{title}</Text></View> : null
         : title}
       {line ? (
-        <View style={styles.line}>
+        <View style={styles.line} pointerEvents="none">
           {pictures.length ? (
             <View style={styles.faces}>
               {pictures.map(src => <Image key={src} source={{ uri: src }} style={styles.face} contentFit="cover" onError={() => setBroken(gone => [...gone, src])} />)}
@@ -86,6 +88,11 @@ export function CardWords({ kind, title, size, line, faces, tag, children }: {
       ) : null}
     </View>
   );
+}
+
+/** Someone's own words as the title: the longer they are, the smaller. Same steps as web. */
+export function captionSize(text: string) {
+  return text.length <= 40 ? styles.title : text.length <= 90 ? [styles.title, styles.titleMedium] : [styles.title, styles.titleLong];
 }
 
 const styles = StyleSheet.create({
@@ -99,6 +106,7 @@ const styles = StyleSheet.create({
   title: { color: WHITE, fontSize: 32, lineHeight: 37, fontWeight: "800", letterSpacing: -0.6 },
   titleMedium: { fontSize: 27, lineHeight: 32 },
   titleText: { fontSize: 29, lineHeight: 34 },
+  titleLong: { fontSize: 18, lineHeight: 24, fontWeight: "700", letterSpacing: 0 },
   line: { minHeight: 24, flexDirection: "row", alignItems: "center", gap: 8, maxWidth: "100%" },
   lineText: { flexShrink: 1, color: "rgba(255,255,255,0.9)", fontSize: 14, lineHeight: 19, fontWeight: "600", fontVariant: ["tabular-nums"] },
   faces: { flexDirection: "row", gap: 4 },

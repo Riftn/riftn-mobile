@@ -11542,6 +11542,7 @@
     "guestNotNow": "Niet nu",
     "guestApprovedBy": "{{name}} laat je meedoen met de live",
     "guestInvitedBy": "{{name}} nodigt je uit in de live",
+    "guestBothOff": "Je microfoon en camera staan uit. Tik om ze aan te zetten.",
     "guestLobbyBody": "Niemand ziet of hoort je tot je in beeld gaat.",
     "guestOnScreen": "Je bent in beeld",
     "guestYou": "Jij",
