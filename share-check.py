@@ -32,7 +32,11 @@ def say(n):
     shot(n); print(n, texts()[:40], flush=True)
 sp.run('ffmpeg -loglevel error -y -f lavfi -i testsrc=s=800x600:d=1 -frames:v 1 beach.jpg; ffmpeg -loglevel error -y -f lavfi -i mandelbrot=s=800x600 -frames:v 1 pier.jpg; ffmpeg -loglevel error -y -f lavfi -i testsrc=s=480x640:d=3 -pix_fmt yuv420p clip.mp4; printf "%%PDF-1.4 test" > tickets.pdf',shell=True)
 sh('settings put global hide_error_dialogs 1; settings put secure show_first_crash_dialog 0'); sh('wm density 280')
-sp.run(['adb','install','-r','-g',sys.argv[1]],check=True)
+for k in range(6):
+    r=sp.run(['adb','install','--no-streaming','-r','-g',sys.argv[1]],capture_output=True,text=True); print('install',k,r.returncode,(r.stdout+r.stderr)[-300:],flush=True)
+    if r.returncode==0: break
+    time.sleep(20)
+else: sys.exit(1)
 for f in ('beach.jpg','pier.jpg','clip.mp4','tickets.pdf'):
     sp.run(['adb','push',f,'/sdcard/Download/'+f]); sh(f'content call --uri content://media --method scan_file --arg /sdcard/Download/{f}')
 for t in ('image/jpeg','video/mp4','application/pdf','text/plain','audio/mpeg'):
