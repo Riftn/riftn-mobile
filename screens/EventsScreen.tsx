@@ -26,7 +26,7 @@ import { useAppTheme } from "../context/ThemeContext";
 import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
 import { useUser, useAuthState, useAuthActions } from "../context/AuthContext";
 import { theme } from "../theme";
-import { toastInfo, toastError } from "../libs";
+import { toastError } from "../libs";
 import { DhbCoin } from "../components/common/DhbCoin";
 import GeneratedEventCover from "../components/Events/GeneratedEventCover";
 import { EventPlanner } from "../components/Events/EventPlanner";
@@ -265,7 +265,7 @@ export default function EventsScreen() {
   const handleRsvp = useCallback(
     (event: CommunityEvent, status: "going" | "interested") => {
       if (!isSignedIn || !wallet) {
-        toastInfo(t("events.signInToRsvp"));
+        requireAuth(() => rsvpRef.current(event, status));
         return;
       }
       const current = myRsvps[event.id];
@@ -280,8 +280,11 @@ export default function EventsScreen() {
       pendingRsvps.current.add(event.id);
       rsvpMutation.mutate({ eventId: event.id, status: next });
     },
-    [isSignedIn, wallet, myRsvps, rsvpMutation, t],
+    [isSignedIn, wallet, myRsvps, rsvpMutation, requireAuth],
   );
+  // Runs again as the account that just signed in, not the visitor who tapped.
+  const rsvpRef = useRef(handleRsvp);
+  rsvpRef.current = handleRsvp;
 
   const keyExtractor = useCallback((e: CommunityEvent) => e.id, []);
   const renderItem = useCallback(

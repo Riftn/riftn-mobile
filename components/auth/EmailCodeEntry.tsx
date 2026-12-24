@@ -26,6 +26,8 @@ interface EmailCodeEntryProps {
   /** Changes only when a replacement code was actually sent. */
   codeRevision?: number;
   replaceOnPaste?: boolean;
+  /** False while something else on the step still wants an answer: Verify stays the last tap. */
+  checksItself?: boolean;
   /** A plain note under the field, e.g. "we already sent a code". */
   notice?: string | null;
   loading?: boolean;
@@ -41,6 +43,7 @@ const EmailCodeEntry: React.FC<EmailCodeEntryProps> = ({
   resendAt = 0,
   codeRevision = 0,
   replaceOnPaste = false,
+  checksItself = true,
   notice,
   loading,
   disabled,
@@ -68,15 +71,22 @@ const EmailCodeEntry: React.FC<EmailCodeEntryProps> = ({
     return () => clearInterval(id);
   }, [counting]);
 
-  const canSubmit = code.trim().length >= 6 && !loading && !disabled;
-
-  const handleSubmit = () => {
-    if (!canSubmit) return;
+  const handleSubmit = (entered = code) => {
+    if (entered.length < 6 || loading || disabled) return;
     // Whatever comes next (the profile, a wallet sheet, account recovery)
     // covers this field. A keyboard left open for it behind a sheet is
     // fought over by the two windows, and the sheet jumps with every swap.
     Keyboard.dismiss();
-    onSubmit(code.trim());
+    onSubmit(entered);
+  };
+
+  // The sixth digit is the answer: typed, pasted or filled in by the phone,
+  // it is checked without a second tap. After a wrong code the field keeps it,
+  // so only a changed code is sent again.
+  const handleChange = (value: string) => {
+    const next = loginCodeDigits(value, replaceOnPaste ? code : "");
+    setCode(next);
+    if (checksItself && next.length === 6 && next !== code) handleSubmit(next);
   };
 
   return (
@@ -90,7 +100,7 @@ const EmailCodeEntry: React.FC<EmailCodeEntryProps> = ({
           ref={inputRef}
           icon="key"
           value={code}
-          onChangeText={(value) => setCode(loginCodeDigits(value, replaceOnPaste ? code : ""))}
+          onChangeText={handleChange}
           placeholder={t("auth.sixDigitCode")}
           accessibilityLabel={t("auth.verificationCode")}
           editable={!loading && !disabled}
@@ -99,7 +109,7 @@ const EmailCodeEntry: React.FC<EmailCodeEntryProps> = ({
           autoComplete="one-time-code"
           autoFocus
           returnKeyType="go"
-          onSubmitEditing={handleSubmit}
+          onSubmitEditing={() => handleSubmit()}
           style={{ letterSpacing: 4 }}
         />
       </View>
@@ -111,8 +121,8 @@ const EmailCodeEntry: React.FC<EmailCodeEntryProps> = ({
       <AuthButton
         variant="primary"
         label={t("auth.verify")}
-        onPress={handleSubmit}
-        disabled={code.trim().length < 6 || disabled}
+        onPress={() => handleSubmit()}
+        disabled={code.length < 6 || disabled}
         loading={loading}
       />
 

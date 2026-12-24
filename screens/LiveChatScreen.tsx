@@ -70,7 +70,7 @@ import WhenOpened from "../components/ui/WhenOpened";
 import { useVideoPoster } from "../components/DM/DmVideoTile";
 import { pickWithVideoExport } from "../libs/video-pick-export";
 import { useLiveChat } from "../hooks/useLiveChat";
-import { useUser } from "../context/AuthContext";
+import { useAuthActions, useUser } from "../context/AuthContext";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import {
   banUser as banUserApi,
@@ -297,10 +297,11 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
   // Tip whoever wrote a Public Chat line. The sheet keeps the line while it closes.
   const [tipLine, setTipLine] = useState<LiveChatMessageData | null>(null);
   const [tipOpen, setTipOpen] = useState(false);
-  const handleTip = useCallback((msg: LiveChatMessageData) => {
+  const { requireAuth } = useAuthActions();
+  const handleTip = useCallback((msg: LiveChatMessageData) => requireAuth(() => {
     setTipLine(msg);
     setTipOpen(true);
-  }, []);
+  }), [requireAuth]);
   const tipFor = useCallback(
     (msg: LiveChatMessageData) =>
       isPublicRoom && canPickLine(msg) && msg.messageType !== "system" && !isAssistantAddress(msg.senderAddress) ? handleTip : undefined,

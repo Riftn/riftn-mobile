@@ -512,7 +512,7 @@ const ArcadeGameScreen = () => {
           try {
             const token = await getAuthToken();
             const wallet = user?.walletAddress?.toLowerCase();
-            if (!token || !wallet) { reply({ error: t('arcade.signInToPlaceOnGlobe') }); return; }
+            if (!token || !wallet) { reply({ error: t('arcade.signInToPlaceOnGlobe') }); requireAuth(() => undefined); return; }
             if (lifetime.signal.aborted) return;
             const removing = request.type === 'presence-remove-requested';
             const response = await fetch(MAP_PRESENCE_ENDPOINT, {
