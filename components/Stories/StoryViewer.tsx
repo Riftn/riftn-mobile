@@ -29,6 +29,7 @@ import {
 import { Image } from "expo-image";
 import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
+import MaskedView from "@react-native-masked-view/masked-view";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { mixWhileSilent } from "../../libs/videoAudioMixing";
 import { useAudioPlayer } from "expo-audio";
@@ -40,7 +41,7 @@ import { type InfiniteData, type UseInfiniteQueryResult, useInfiniteQuery, useQu
 import Icon from "../ui/Icon";
 import { personName } from "../../libs/person-name";
 import Avatar from "../common/Avatar";
-import { SharedMomentCard, clampMomentRatio, sharedCardWidth } from "./SharedMomentCard";
+import { SharedMomentCard, clampMomentRatio, sharedCardWidth, plainCardWidth, PLAIN_CARD_MIDDLE } from "./SharedMomentCard";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
 import { DarkRoomProvider, useAppTheme } from "../../context/ThemeContext";
 import { useUser, useAuthActions } from "../../context/AuthContext";
@@ -82,14 +83,14 @@ const ActivityControls = React.lazy(() => import("./ActivityControls").then(m =>
 import type { ActivityFocus } from "./ActivityControls";
 import { markActivityViewed } from "../../libs/activity-viewed";
 import { hideLabel, viewedKey, type ActivityPlay } from "./activity-play";
-import { CardMelt, CardWords } from "./CardWords";
+import { captionSize, CardMelt, CardWords } from "./CardWords";
 import { BarGlass, WhiteKey, footStyles } from "./CardFoot";
 import { setActivityBarHidden, setActivityItemsHidden } from "../../libs/activity-shelf-preferences";
 import StoryComments from "./StoryComments";
 import { sendStoryReply } from "./story-reply";
 import MomentCaption from "./MomentCaption";
 import type { ImageTranslateResponse } from "../../services/translation.service";
-import { MomentComment, MomentHeart, MomentShare } from "./MomentIcons";
+import { MomentComment, MomentHeart } from "./MomentIcons";
 import { FloatHearts, TEXT_SHADOW } from "./StoryRoom";
 import { ChromeFill, CHROME_HAIRLINE } from "../common/ViewerChrome";
 import { bottomGestureGap, topGestureGap } from "../../libs/system-edges";
@@ -693,7 +694,11 @@ export default function StoryViewer({
   // Mentions follow the same 9:16 crop as the picture.
   const linkedKind = item.postKind ?? linkedPost.data?.kind ?? (item.type === "video" ? "video" : "photo");
   const cardRatio = clampMomentRatio(ratio, linkedKind);
-  const cardSide = viewport.width > 0 ? sharedCardWidth(viewport.width, viewport.height, cardRatio) : 0;
+  /** Every photo and video Story carries the words of a card, whether it was shared from a post or not. */
+  const words = !item.activity && !(linkedPostId != null && linkedKind === "text");
+  const boxed = words && linkedPostId != null && !item.postFill;
+  const cardSide = viewport.width <= 0 ? 0
+    : boxed ? plainCardWidth(viewport.width, viewport.height, cardRatio) : sharedCardWidth(viewport.width, viewport.height, cardRatio);
   const boxedPhoto = linkedPostId != null && item.type === "photo" && linkedKind !== "text" && !item.postFill;
   const mentionFrameWidth = boxedPhoto
     ? cardSide
@@ -744,7 +749,7 @@ export default function StoryViewer({
       navigation.navigate(ScreenNames.FeedDetail as never, { tokenId, overDrawer: true } as never);
     }
   };
-  const media = item.type === "video" && videoUri ? (
+  const picture = item.type === "video" && videoUri ? (
     <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={mediaFit} nativeControls={false} surfaceType="textureView" />
   ) : (
     <Image
@@ -757,10 +762,36 @@ export default function StoryViewer({
     />
   );
 
-  /** Activity and shared posts end in the same row: a glass bar and a white key. */
-  const cardRow = !!item.activity || linkedPostId != null;
-  /** A post filling the Story carries the same words as every other card. */
-  const linkedWords = linkedPostId != null && item.postFill === true && linkedKind !== "text" && !item.caption;
+  /** Where the Story came from: the filter it wears, the Story it was made from. */
+  const credits = item.filter || item.remixSourceId ? (
+    <>
+      {item.filter ? (
+        <TouchableOpacity style={[styles.original, styles.darkGlass]} onPress={() => tryFilter(item.filter!.id)} accessibilityRole="button"
+          accessibilityLabel={t("madeFilters.tryCredit", { name: item.filter.name, defaultValue: "Filter: {{name}}. Tap to try it" })}>
+          <Icon name="Wand" size={16} color="#fff" />
+          <Text style={styles.originalText} numberOfLines={1}>{t("madeFilters.credit", { name: item.filter.name, defaultValue: "Filter: {{name}}" })}</Text>
+        </TouchableOpacity>
+      ) : null}
+      {item.remixSourceId ? (
+        <TouchableOpacity style={[styles.original, styles.darkGlass]} onPress={() => void openOriginal()} disabled={openingOriginal} accessibilityRole="button">
+          <Icon name="Repeat2" size={16} color="#fff" />
+          <Text style={styles.originalText} numberOfLines={1}>{t("stories.watchOriginal", { defaultValue: "Watch original story" })}</Text>
+        </TouchableOpacity>
+      ) : null}
+    </>
+  ) : null;
+  /** Free height above (and below) a picture shown whole. */
+  const edge = words && !boxed && fit === "contain" ? Math.max(0, (viewport.height - viewport.width / ratio) / 2) : 0;
+  const wordsLine = linkedPostId != null
+    ? [linkedPost.data?.authorName || item.postAuthorName, linkedPost.data?.views
+      ? t("stories.spot.views", { n: formatCount(linkedPost.data.views), defaultValue: "{{n}} views" }) : null].filter(Boolean).join(", ")
+    : item.caption ? nameOf(entry.author) : entry.author.username ? `@${entry.author.username}` : null;
+  // The live video keeps its own surface; a photo fades at its edges.
+  const media = edge > 0 && item.type !== "video" ? (
+    <MaskedView style={StyleSheet.absoluteFill} pointerEvents="none" maskElement={(
+      <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,1)", "rgba(0,0,0,1)", "rgba(0,0,0,0)"]} locations={edgeFade(edge, viewport.height)} style={StyleSheet.absoluteFill} />
+    )}>{picture}</MaskedView>
+  ) : picture;
   const progressPercent = Math.min(100, Math.round(progress * 100));
   const overlay = item.overlayUrl ? <Image source={{ uri: item.overlayUrl }} style={StyleSheet.absoluteFill} contentFit={fit} pointerEvents="none" /> : null;
 
@@ -778,10 +809,18 @@ export default function StoryViewer({
         }}>
           {item.activity ? (
             <React.Suspense fallback={null}><ActivityPage play={item.activity} cover={item.posterUrl} face={avatarOf(entry.author, 112)} own={own} paused={still && loaded} muted={muted || (own && !!item.activity.live)} onReady={markActivityReady} /></React.Suspense>
-          ) : (linkedPostId == null || linkedKind === "text") && <>{media}{linkedPostId == null ? overlay : null}</>}
+          ) : null}
+          {/* Whatever the picture leaves free is its own blur, never a black bar. */}
+          {(boxed || edge > 0) && (item.posterUrl || item.mediaUrl) ? (
+            <View style={StyleSheet.absoluteFill} pointerEvents="none">
+              <Image source={{ uri: item.posterUrl || item.mediaUrl || undefined }} style={styles.around} contentFit="cover" blurRadius={40} />
+              <View style={[StyleSheet.absoluteFill, styles.aroundShade]} />
+            </View>
+          ) : null}
+          {!item.activity && (linkedPostId == null || linkedKind === "text") && <>{media}{linkedPostId == null ? overlay : null}</>}
           <LinearGradient colors={["rgba(0,0,0,0.7)", "rgba(0,0,0,0)"]} style={[styles.topShade, { height: insets.top + 128 }]} pointerEvents="none" />
           {/* A card melts into its own colour, under its own words. */}
-          {item.activity || linkedWords ? null : (
+          {item.activity || words ? null : (
             <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.35)", "rgba(0,0,0,0.72)"]} style={styles.bottomShade} pointerEvents="none" />
           )}
           {!loaded ? (
@@ -808,7 +847,8 @@ export default function StoryViewer({
               ratio={ratio}
               fill={item.postFill === true}
               chipBottom={insets.bottom + 132}
-              chip={!linkedWords}
+              chip={!words}
+              plain={words}
               details={linkedPost.data}
               fallback={{
                 authorName: item.postAuthorName || nameOf(entry.author),
@@ -824,20 +864,22 @@ export default function StoryViewer({
             </SharedMomentCard>
           )}
           {linkedPostId != null && overlay}
-          {linkedWords ? (
-            <>
-              <CardMelt src={item.posterUrl || item.mediaUrl} kind="moment" />
-              <CardWords kind="moment" title={linkedPost.data?.title || linkedPost.data?.description}
-                faces={[linkedPost.data?.avatarUrl]}
-                line={[linkedPost.data?.authorName || item.postAuthorName, linkedPost.data?.views
-                  ? t("stories.spot.views", { n: formatCount(linkedPost.data.views), defaultValue: "{{n}} views" }) : null].filter(Boolean).join(", ")} />
-            </>
+          {words && !boxed ? <CardMelt src={item.posterUrl || item.mediaUrl} kind="moment" fade={linkedPostId == null ? "soft" : "picture"} /> : null}
+          {words ? (
+            <CardWords kind="moment"
+              title={item.caption
+                ? <MomentCaption key={item.id} text={item.caption} publicContent={item.shareable === true} style={captionSize(item.caption)} />
+                : linkedPostId != null ? linkedPost.data?.title || linkedPost.data?.description || (linkedPost.isPending ? undefined : linkedPost.data?.authorName || item.postAuthorName) : nameOf(entry.author)}
+              faces={[linkedPostId != null ? linkedPost.data?.avatarUrl : avatarOf(entry.author, 24)]}
+              line={wordsLine}>
+              {credits}
+            </CardWords>
           ) : null}
           {!sheet && !openingOriginal && item.mentions.length > 0 && mentionFrameWidth > 0 ? (
             <View pointerEvents="box-none" style={{
               position: "absolute",
               left: (viewport.width - mentionFrameWidth) / 2,
-              top: (viewport.height - mentionFrameHeight) / 2,
+              top: viewport.height * (boxedPhoto ? PLAIN_CARD_MIDDLE : 0.5) - mentionFrameHeight / 2,
               width: mentionFrameWidth,
               height: mentionFrameHeight,
             }}>
@@ -931,7 +973,7 @@ export default function StoryViewer({
           style={[styles.status, { top: insets.top + 66 }]}
           contentContainerStyle={styles.statusRow}
         >
-          {!item.activity && !linkedWords ? (
+          {!item.activity && !words ? (
             <View style={styles.pill}>
               <View style={[styles.tag, { backgroundColor: accent }]}>
                 <Text style={styles.tagText}>{t("stories.momentTag", { defaultValue: "STORY" })}</Text>
@@ -970,25 +1012,11 @@ export default function StoryViewer({
           accessibilityElementsHidden={!!sheet}
           importantForAccessibility={sheet ? "no-hide-descendants" : "auto"}
         >
-          <View style={[styles.bottomInner, cardRow && styles.cardInner, { paddingBottom: typing || focus === "typing" ? 10 : insets.bottom + (cardRow ? 16 : 20) }]} pointerEvents="box-none">
-          {item.caption || item.remixSourceId || item.filter ? (
+          <View style={[styles.bottomInner, { paddingBottom: typing || focus === "typing" ? 10 : insets.bottom + 16 }]} pointerEvents="box-none">
+          {!item.activity && !words && (item.caption || credits) ? (
             <View style={styles.captionWrap} pointerEvents="box-none">
-              {item.filter ? (
-                <TouchableOpacity style={[styles.original, styles.darkGlass]} onPress={() => tryFilter(item.filter!.id)} accessibilityRole="button"
-                  accessibilityLabel={t("madeFilters.tryCredit", { name: item.filter.name, defaultValue: "Filter: {{name}}. Tap to try it" })}>
-                  <Icon name="Wand" size={16} color="#fff" />
-                  <Text style={styles.originalText} numberOfLines={1}>{t("madeFilters.credit", { name: item.filter.name, defaultValue: "Filter: {{name}}" })}</Text>
-                </TouchableOpacity>
-              ) : null}
-              {item.remixSourceId ? (
-                <TouchableOpacity style={[styles.original, styles.darkGlass]} onPress={() => void openOriginal()} disabled={openingOriginal} accessibilityRole="button">
-                  <Icon name="Repeat2" size={16} color="#fff" />
-                  <Text style={styles.originalText} numberOfLines={1}>{t("stories.watchOriginal", { defaultValue: "Watch original story" })}</Text>
-                </TouchableOpacity>
-              ) : null}
-              {item.caption ? (
-                <MomentCaption key={item.id} text={item.caption} publicContent={item.shareable === true} />
-              ) : null}
+              {credits}
+              {item.caption ? <MomentCaption key={item.id} text={item.caption} publicContent={item.shareable === true} /> : null}
             </View>
           ) : null}
           {item.activity ? (
@@ -1000,10 +1028,9 @@ export default function StoryViewer({
             </View>
           ) : (
           <View style={styles.replyRow}>
-            <FootBar on={linkedPostId != null} active={typing}>
+            <FootBar active={typing}>
             {own ? (
-              <TouchableOpacity style={linkedPostId != null ? styles.inBar : styles.field} onPress={() => setSheet("viewers")} accessibilityRole="button" accessibilityLabel={t("stories.whoWatched", { defaultValue: "Who watched" })}>
-                {linkedPostId != null ? null : <ChromeFill glass radius={12} />}
+              <TouchableOpacity style={styles.inBar} onPress={() => setSheet("viewers")} accessibilityRole="button" accessibilityLabel={t("stories.whoWatched", { defaultValue: "Who watched" })}>
                 <Icon name="Eye" size={18} color="#fff" />
                 <Text style={styles.statText}>{viewsLabel}</Text>
                 {(item.likeCount ?? 0) > 0 ? (
@@ -1014,13 +1041,11 @@ export default function StoryViewer({
                 ) : null}
               </TouchableOpacity>
             ) : !me ? (
-              <TouchableOpacity style={linkedPostId != null ? styles.inBar : styles.field} onPress={() => requireAuth(() => {})} accessibilityRole="button" accessibilityLabel={t("stories.signInToReply", { defaultValue: "Sign in to reply" })}>
-                {linkedPostId != null ? null : <ChromeFill glass radius={12} />}
-                <Text style={styles.replyPlaceholder}>{linkedPostId != null ? t("stories.do.reply", { defaultValue: "Reply" }) : t("stories.signInToReply", { defaultValue: "Sign in to reply" })}</Text>
+              <TouchableOpacity style={styles.inBar} onPress={() => requireAuth(() => {})} accessibilityRole="button" accessibilityLabel={t("stories.signInToReply", { defaultValue: "Sign in to reply" })}>
+                <Text style={styles.replyPlaceholder}>{t("stories.do.reply", { defaultValue: "Reply" })}</Text>
               </TouchableOpacity>
             ) : item.allowReplies ? (
-              <View style={linkedPostId != null ? styles.inBar : [styles.field, typing && styles.replyFocused]}>
-                {linkedPostId != null ? null : <ChromeFill glass radius={12} />}
+              <View style={styles.inBar}>
                 <TextInput
                   key={item.id}
                   ref={replyInput}
@@ -1029,7 +1054,7 @@ export default function StoryViewer({
                   onChangeText={setReply}
                   onFocus={() => setTyping(true)}
                   onBlur={() => setTyping(false)}
-                  placeholder={linkedPostId != null ? t("stories.do.reply", { defaultValue: "Reply" }) : t("stories.privateReply", { defaultValue: "Send a private reply…" })}
+                  placeholder={t("stories.do.reply", { defaultValue: "Reply" })}
                   accessibilityLabel={t("stories.sendPrivateReply", { defaultValue: "Send a private reply" })}
                   placeholderTextColor="rgba(255,255,255,0.7)"
                   style={styles.replyInput}
@@ -1041,26 +1066,25 @@ export default function StoryViewer({
                 />
               </View>
             ) : (
-              <View style={linkedPostId != null ? styles.inBar : styles.field}>
-                {linkedPostId != null ? null : <ChromeFill glass radius={12} />}
+              <View style={styles.inBar}>
                 <Text style={styles.repliesOff} numberOfLines={1}>{t("stories.repliesOff", { defaultValue: "Replies are off" })}</Text>
               </View>
             )}
             {/* Makes room for the words while a reply is being typed. */}
             {!own && !typing && !reply && !sending ? (
-              <Pressable onPress={() => requireAuth(() => { setTipUsed(true); setSheet("tip"); })} style={linkedPostId != null ? footStyles.barKey : styles.key} accessibilityRole="button" accessibilityLabel={t("comments.tip", { defaultValue: "Tip" })}>
+              <Pressable onPress={() => requireAuth(() => { setTipUsed(true); setSheet("tip"); })} style={footStyles.barKey} accessibilityRole="button" accessibilityLabel={t("comments.tip", { defaultValue: "Tip" })}>
                 <Icon name="Gem" size={22} color="#fff" />
               </Pressable>
             ) : null}
             {!own ? (
-              <Pressable onPress={toggleLike} style={linkedPostId != null ? footStyles.barKey : styles.key} accessibilityRole="button" accessibilityLabel={t("stories.like", { defaultValue: "Like" })} accessibilityState={{ selected: isLiked }}>
+              <Pressable onPress={toggleLike} style={footStyles.barKey} accessibilityRole="button" accessibilityLabel={t("stories.like", { defaultValue: "Like" })} accessibilityState={{ selected: isLiked }}>
                 <MomentHeart size={22} filled={isLiked} />
               </Pressable>
             ) : null}
-            <Pressable onPress={() => setSheet("comments")} style={linkedPostId != null ? footStyles.barKey : styles.key} accessibilityRole="button" accessibilityLabel={t("stories.comments", { defaultValue: "Comments" })}>
+            <Pressable onPress={() => setSheet("comments")} style={footStyles.barKey} accessibilityRole="button" accessibilityLabel={t("stories.comments", { defaultValue: "Comments" })}>
               <MomentComment size={22} />
               {(item.commentCount ?? 0) > 0 ? (
-                <View style={[styles.countBadge, linkedPostId != null && styles.countInBar]} pointerEvents="none">
+                <View style={styles.countBadge} pointerEvents="none">
                   <Text style={styles.countText}>{formatCount(item.commentCount ?? 0)}</Text>
                 </View>
               ) : null}
@@ -1072,7 +1096,6 @@ export default function StoryViewer({
                 disabled={sending || !reply.trim()}
                 style={({ pressed }) => [
                   styles.key,
-                  linkedPostId != null && styles.rowSend,
                   sending ? styles.sendPending : !reply.trim() ? styles.sendDisabled : pressed && styles.sendPressed,
                 ]}
                 accessibilityRole="button"
@@ -1084,11 +1107,11 @@ export default function StoryViewer({
               </Pressable>
             ) : linkedPostId != null ? (
               <WhiteKey word={t("stories.do.open", { defaultValue: "Open" })} onPress={openLinkedPost} />
-            ) : shareable ? (
-              <Pressable onPress={() => setSheet("share")} style={styles.key} accessibilityRole="button" accessibilityLabel={t("stories.share", { defaultValue: "Share" })}>
-                <MomentShare size={22} />
-              </Pressable>
-            ) : null}
+            ) : own && shareable ? (
+              <WhiteKey word={t("stories.share", { defaultValue: "Share" })} onPress={() => setSheet("share")} />
+            ) : (
+              <WhiteKey word={t("nav.profile", { defaultValue: "Profile" })} onPress={openAuthor} />
+            )}
           </View>
           )}
           </View>
@@ -1150,7 +1173,7 @@ export default function StoryViewer({
             onTranslate={() => void translate()}
             onCopyLink={shareable ? copyLink : undefined}
             onShareOutside={shareable ? () => shareOutside() : undefined}
-            onShare={item.activity?.share ? () => shareOutside(WEBSITE_LINK + item.activity!.share!) : linkedPostId != null && shareable ? () => setSheet("share") : undefined}
+            onShare={item.activity?.share ? () => shareOutside(WEBSITE_LINK + item.activity!.share!) : !(own && linkedPostId == null) && shareable ? () => setSheet("share") : undefined}
             onShareToDm={shareable && me ? () => setSheet("share-dm") : undefined}
             authorAddress={entry.author.address}
             onViewProfile={onOpenProfile}
@@ -1392,9 +1415,16 @@ function cubeTurn(turn: Animated.Value, width: number, side: number, leaving: bo
   ];
 }
 
-/** Puts the things to do with a shared post in one glass bar, so its row matches every other card. */
-function FootBar({ on, active, children }: { on: boolean; active: boolean; children: React.ReactNode }) {
-  return on ? <View style={[footStyles.bar, active && footStyles.barOn]}><BarGlass />{children}</View> : <>{children}</>;
+/** A picture shown whole fades into the blur around it instead of ending in a line. */
+function edgeFade(edge: number, height: number): [number, number, number, number] {
+  const at = Math.min(0.5, edge / height);
+  const soft = Math.min(0.5, at + 40 / height);
+  return [at, soft, 1 - soft, 1 - at];
+}
+
+/** What you can do with a Story, in one glass bar, so its row matches every other card. */
+function FootBar({ active, children }: { active: boolean; children: React.ReactNode }) {
+  return <View style={[footStyles.bar, active && footStyles.barOn]}><BarGlass />{children}</View>;
 }
 
 const styles = StyleSheet.create({
@@ -1404,6 +1434,8 @@ const styles = StyleSheet.create({
   // backfaceVisibility is told to drop it (its setter does not take null).
   oneSided: { backfaceVisibility: "hidden" },
   mediaFrame: { ...StyleSheet.absoluteFillObject, overflow: "hidden" },
+  around: { position: "absolute", left: "-15%", top: "-15%", width: "130%", height: "130%" },
+  aroundShade: { backgroundColor: "rgba(0,0,0,0.4)" },
   center: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
   topShade: { position: "absolute", top: 0, left: 0, right: 0, height: 140 },
   bottomShade: { position: "absolute", bottom: 0, left: 0, right: 0, height: 300 },
@@ -1427,7 +1459,7 @@ const styles = StyleSheet.create({
   timingFill: { height: 3, backgroundColor: "#fff" },
   hidden: { opacity: 0 },
   bottom: { position: "absolute", left: 0, right: 0, bottom: 0 },
-  bottomInner: { paddingHorizontal: 12, paddingTop: 8 },
+  bottomInner: { paddingHorizontal: 16, paddingTop: 8 },
   head: { position: "absolute", left: 0, right: 0, minHeight: 48, paddingLeft: 12, paddingRight: 8, flexDirection: "row", alignItems: "center", gap: 4 },
   faceSlot: { marginRight: 6 },
   followBadge: {
@@ -1449,21 +1481,9 @@ const styles = StyleSheet.create({
   pillText: { color: "rgba(255,255,255,0.9)", fontSize: 11, fontWeight: "600", ...TEXT_SHADOW },
   tag: { borderRadius: 5, paddingHorizontal: 6, paddingVertical: 1 },
   tagText: { color: "#0b0b0c", fontSize: 9.5, fontWeight: "900", letterSpacing: 0.6 },
-  field: {
-    flex: 1,
-    height: 44,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    overflow: "hidden",
-    borderWidth: 1,
-    borderColor: CHROME_HAIRLINE,
-  },
   key: {
-    width: 44,
-    height: 44,
+    width: 48,
+    height: 48,
     borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
@@ -1478,20 +1498,17 @@ const styles = StyleSheet.create({
   originalText: { color: "#fff", fontSize: 14 },
   songArt: { width: 16, height: 16, borderRadius: 4 },
   repliesOff: { flex: 1, color: "rgba(255,255,255,0.6)", fontSize: 13 },
-  cardInner: { paddingHorizontal: 16 },
-  /** The words' place inside a shared post's bar. */
+  /** The words' place inside the bar. */
   inBar: { flex: 1, minWidth: 0, alignSelf: "stretch", flexDirection: "row", alignItems: "center", gap: 8 },
-  rowSend: { width: 48, height: 48 },
   replyRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   footSpace: { height: 48 },
   // Fills the field so the text and placeholder sit centred on iPhone too.
   replyInput: { flex: 1, alignSelf: "stretch", height: "100%", color: "#fff", fontSize: 15, paddingTop: 0, paddingBottom: 0, textAlignVertical: "center", includeFontPadding: false },
-  replyFocused: { borderColor: "rgba(255,255,255,0.9)" },
   replyPlaceholder: { color: "rgba(255,255,255,0.8)", fontSize: 14 },
   countBadge: {
     position: "absolute",
-    top: -4,
-    right: -4,
+    top: 3,
+    right: -3,
     minWidth: 18,
     height: 18,
     paddingHorizontal: 5,
@@ -1500,7 +1517,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  countInBar: { top: 3, right: -3 },
   countText: { color: "#0b0b0c", fontSize: 10.5, fontWeight: "800" },
   statText: { color: "#fff", fontSize: 14, fontWeight: "600", marginRight: 6 },
   sheetBack: { ...StyleSheet.absoluteFillObject, zIndex: 10, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "flex-end" },
