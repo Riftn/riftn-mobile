@@ -8,6 +8,7 @@ import IosGlassPill from "../ui/IosGlassPill";
 import { StageGlassSquare, useStageBack } from "./PostStage";
 import { usePostStage } from "../../libs/postStage";
 import { useAppTheme } from "../../context/ThemeContext";
+import { minimalPage } from "../../theme/minimal";
 
 export const MINI_PLAYER_HEIGHT = 60;
 
@@ -27,7 +28,7 @@ interface Props {
  */
 function PostStageMiniPlayerComponent({ tokenId, visible, onPress }: Props) {
   const { t } = useTranslation();
-  const { isMinimal, skin } = useAppTheme();
+  const { isMinimal, isLight, skin } = useAppTheme();
   const media = usePostStage(tokenId);
   const back = useStageBack();
   const shown = useRef(new Animated.Value(visible ? 1 : 0)).current;
@@ -39,7 +40,7 @@ function PostStageMiniPlayerComponent({ tokenId, visible, onPress }: Props) {
   const ios = Platform.OS === "ios";
   // Solid on Android: the page colour of the theme, lifted a touch so the
   // strip reads as a surface over the comments.
-  const solid = isMinimal ? "#000000" : skin ? skin.page : "#141416";
+  const solid = isMinimal ? minimalPage(isLight) : skin ? skin.page : "#141416";
   const border = isMinimal ? "#2C2C2C" : "rgba(255,255,255,0.12)";
   const progress = Math.min(1, Math.max(0, media.progress ?? 0));
 

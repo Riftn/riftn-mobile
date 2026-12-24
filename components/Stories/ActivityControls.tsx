@@ -276,7 +276,7 @@ function LobbyControl({ show, play, face }: { show: Extract<ActivityShow, { type
   const seats = Math.min(MAX_SEATS, Math.max(1, show.max));
   const taken = Math.min(seats, show.players);
   const full = show.players >= show.max;
-  const label = full ? t("stories.do.lobbyFull", { defaultValue: "Lobby full" }) : t("stories.do.takeSeat", { defaultValue: "Take a seat" });
+  const label = full ? t("stories.do.lobbyFull", { defaultValue: "Lobby full" }) : show.enter ?? t("stories.do.takeSeat", { defaultValue: "Take a seat" });
   return (
     <Pressable onPress={show.seat ?? play.main.run} disabled={full} style={({ pressed }) => [styles.column, pressed && styles.pressed]}
       accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: full }}>

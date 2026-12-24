@@ -980,7 +980,7 @@ const PromptComposer: React.FC<{
       const spacer = previous && !/\s$/.test(previous) ? " " : "";
       return (previous + spacer + spoken).slice(0, DESC_MAX);
     });
-    requestAnimationFrame(() => inputRef.current?.focus());
+    // No refocus: the keyboard would come back up over the Post button.
   }, [setDescription]);
 
   const pickMedia = useCallback(async () => {
@@ -1008,6 +1008,7 @@ const PromptComposer: React.FC<{
     if (!valid || submitting) return;
     if (!isSignedIn || needsUsername) { openSignIn(); return; }
     const prompt = description.trim();
+    Keyboard.dismiss();
     try {
       await onSubmit({
         ...featurePromptFields(prompt, title, device),
@@ -1168,7 +1169,7 @@ function FeatureRequestsBoard() {
   // Opened from the menu, a render-time canGoBack() is still false; this
   // follows the stack once the push is saved.
   const canPop = useCanGoBack();
-  const { isSignedIn, needsUsername } = useAuthState();
+  const { isSignedIn, needsUsername, isLoading: isSigningIn } = useAuthState();
   const isAuthed = isSignedIn && !needsUsername;
   const user = useUser();
   const wallet = isAuthed ? (user?.walletAddress || user?.address)?.toLowerCase() : undefined;
@@ -1439,6 +1440,7 @@ function FeatureRequestsBoard() {
   );
 
   const [office, setOffice] = useState(false);
+  const [floor, setFloor] = useState("");
   const [officeReady, setOfficeReady] = useState(false);
   const [recipient, setRecipient] = useState("");
   const receiveDraft = React.useRef<((text: string) => boolean) | null>(null);
@@ -1459,6 +1461,7 @@ function FeatureRequestsBoard() {
   const closeOffice = () => {
     stopReading();
     setOffice(false);
+    setFloor("");
     setOfficeReady(false);
     setRecipient("");
     setOfficeText("");
@@ -1469,6 +1472,20 @@ function FeatureRequestsBoard() {
     listRef.current?.scrollToOffset({ offset: 0, animated: !isIOS });
     setComposerFocus(value => value + 1);
   }, [changeTab, isIOS]);
+
+  // HQ is for people with an account. Signed in goes straight in; anyone else signs in first and lands there.
+  const enterOffice = useCallback(() => openSignIn(() => setOffice(true)), [openSignIn]);
+
+  // Joining someone from the activity bar goes straight to the floor they are on.
+  const hqFloor = route.params?.hqFloor;
+  React.useEffect(() => {
+    // A link can open the app before the saved account is back.
+    if (!hqFloor || isSigningIn) return;
+    navigation.setParams({ hqFloor: undefined });
+    if (/^[A-Z0-9]{4,8}$/.test(hqFloor)) setFloor(hqFloor);
+    enterOffice();
+  }, [hqFloor, navigation, enterOffice, isSigningIn]);
+  const officeUrl = "https://riftn.com/build?hq=app" + (floor && `&floor=${floor}`);
 
   const composeRequest = route.params?.composeRequest;
   React.useEffect(() => {
@@ -1531,7 +1548,7 @@ function FeatureRequestsBoard() {
             {!officeReady && <Pressable accessibilityRole="button" onPress={closeOffice} style={{padding:12}}>
               <Text style={{color:"#fff"}}>{t("hq.return","Back to Build")}</Text>
             </Pressable>}
-            <NightOffice ref={officeView} source={{uri:"https://riftn.com/build?hq=app"}}
+            <NightOffice ref={officeView} source={{uri:officeUrl}}
               style={{flex:1,backgroundColor:"#080e23"}} startInLoadingState
               overScrollMode="never" bounces={false} scrollEnabled={true} allowsBackForwardNavigationGestures={false}
               onError={() => setOfficeReady(false)}
@@ -1540,7 +1557,7 @@ function FeatureRequestsBoard() {
                 <Text style={{color:"white",marginTop:16,fontWeight:"600",letterSpacing:3}}>{t("hq.short", "HQ")}</Text>
               </View>}
               originWhitelist={["https://riftn.com"]}
-              onShouldStartLoadWithRequest={({url}) => url === "https://riftn.com/build?hq=app" || url === "about:blank"}
+              onShouldStartLoadWithRequest={({url}) => url === officeUrl || url === "about:blank"}
               onMessage={({nativeEvent:{url,data}}) => {
                 if (!url.startsWith("https://riftn.com/build?") || typeof data !== "string") return;
                 if (data === "hq:walk") { setOfficeReady(true); stopReading(); setRecipient(""); return; }
@@ -1568,11 +1585,17 @@ function FeatureRequestsBoard() {
                 if (data === "hq:exit") { closeOffice(); return; }
                 // Chat in HQ uses this account. Only the HQ page itself is answered.
                 if (data === "hq:token") {
-                  void (isAuthed ? getAuthToken() : Promise.resolve(null)).then((token) =>
-                    officeView.current?.postMessage(JSON.stringify({ type: "hq:auth", token: token || "" })));
+                  void (isAuthed ? getAuthToken() : Promise.resolve(null)).then((token) => {
+                    // Signed in with no token yet: say nothing, the page asks again.
+                    if (token || !isAuthed) officeView.current?.postMessage(JSON.stringify({ type: "hq:auth", token: token || "" }));
+                  });
                   return;
                 }
-                if (data === "hq:signin") { closeOffice(); openSignIn(); return; }
+                if (data === "hq:signin") {
+                  closeOffice();
+                  if (!isAuthed) { setFloor(floor); enterOffice(); }
+                  return;
+                }
                 if (!/^hq:draft:(Echo|Mira|Kai|Juno|Atlas)$/.test(data)) return;
                 stopReading();
                 setRecipient(data.slice(9));
@@ -1620,7 +1643,7 @@ function FeatureRequestsBoard() {
         <ScreenHeader
           title={t("features.promptPageTitle", "Build")}
           rightContent={<>
-            <Pressable onPress={() => setOffice(true)} style={styles.scrollerAction} accessibilityRole="button" accessibilityLabel={t("hq.enter", "Enter HQ")}>
+            <Pressable onPress={enterOffice} style={styles.scrollerAction} accessibilityRole="button" accessibilityLabel={t("hq.enter", "Enter HQ")}>
               <Text style={styles.scrollerActionText}>{t("hq.short", "HQ")}</Text>
             </Pressable>
             <Pressable onPress={openSheet} style={styles.scrollerAction} accessibilityRole="button" accessibilityLabel={t("features.submitDrawerTitle")}>
@@ -1670,7 +1693,7 @@ function FeatureRequestsBoard() {
             </Text>
           </View>
           <PrimaryButton neutral size="sm" title={t("hq.short", "HQ")} accessibilityLabel={t("hq.enter", "Enter HQ")}
-            onPress={() => setOffice(true)} style={styles.headerAddBtn} />
+            onPress={enterOffice} style={styles.headerAddBtn} />
           {officeModal}
           <PrimaryButton
             size="icon"

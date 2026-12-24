@@ -3,6 +3,7 @@
  * Same API and shapes as riftn-web src/lib/api/dehub/earnings.ts.
  */
 import { apiClient } from "../libs";
+import type { PostKind } from "../libs/earnings-insights";
 
 export const EARNING_SOURCES = [
   "tips", "ppv", "subscriptions", "ads", "fractionSales", "fractionShares",
@@ -137,4 +138,49 @@ export async function getEarningPosts(): Promise<{ tokenId: number; net: number 
   } catch {
     return null;
   }
+}
+
+export interface InsightsSwing {
+  kind: "up" | "down";
+  metric: "earned" | "views";
+  /** The local day it happened; for a dip, its last full day. */
+  date: string;
+  /** Against the usual day: 212 is 212% above, -38 is 38% below. */
+  pct: number;
+  post: EarningsPost | null;
+}
+
+export interface InsightsPerson {
+  address: string;
+  username: string | null;
+  displayName: string | null;
+  avatarImageUrl: string | null;
+  tips: number;
+  fractions: number;
+  unlocks: number;
+  reposts: number;
+  comments: number;
+  likes: number;
+  /** Tokens they brought you in the last 30 days. */
+  earned: number;
+}
+
+export interface EarningsInsights {
+  timeZone: string;
+  days: { works: number; people: number };
+  /** Average earned and viewed per post, per kind of post. */
+  works: Array<{ kind: PostKind; posts: number; earned: number; views: number }>;
+  /** Views per local weekday (Monday first) and 3-hour block. */
+  slots: { grid: number[][]; total: number; best: { day: number; hour: number } | null };
+  alerts: { on: boolean; items: InsightsSwing[]; lastPostAt: string | null };
+  people: InsightsPerson[];
+}
+
+export async function getEarningsInsights(timeZone: string): Promise<EarningsInsights> {
+  const res = await apiClient.get<{ result: EarningsInsights }>(`/earnings/insights?tz=${encodeURIComponent(timeZone)}`, { quiet: true });
+  return res.result;
+}
+
+export async function setEarningsAlerts(on: boolean, timeZone: string): Promise<void> {
+  await apiClient.put("/earnings/alerts", { on, tz: timeZone }, { quiet: true });
 }

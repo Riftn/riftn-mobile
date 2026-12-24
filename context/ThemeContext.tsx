@@ -214,8 +214,7 @@ export const COLOURFUL_ROOT_VARS = vars({
   '--color-theme-accent-secondary': '196 189 240',
 });
 
-export const MINIMAL_ROOT_VARS = vars({
-  ...DARK_COLOR_VARS,
+const SQUARE_VARS = {
   '--radius-sm': 0,
   '--radius': 0,
   '--radius-md': 0,
@@ -224,9 +223,24 @@ export const MINIMAL_ROOT_VARS = vars({
   '--radius-2xl': 0,
   '--radius-3xl': 0,
   '--radius-full': 0,
+};
+
+export const MINIMAL_ROOT_VARS = vars({
+  ...DARK_COLOR_VARS,
+  ...SQUARE_VARS,
   '--color-theme-background': '0 0 0',
   '--color-theme-neutrals-900': '0 0 0',
   '--color-zinc-950': '0 0 0',
+});
+
+/**
+ * Minimal in light mode: System Light's values (same iPhone rule as there, see
+ * useThemeRootStyle) with square corners. On Minimal's own pure black every
+ * class-painted page stayed black, because the colour pass keeps pure black.
+ */
+export const MINIMAL_LIGHT_ROOT_VARS = vars({
+  ...(Platform.OS === 'ios' ? SYSTEM_VALUES : SYSTEM_LIGHT_VALUES),
+  ...SQUARE_VARS,
 });
 
 /** "#0A0812" -> "10 8 18", the form the colour variables take. */
@@ -529,7 +543,7 @@ function scrollerLightRootVars(accentHex: string) {
 /** Style for the app's root view: always a set of variables — see SYSTEM_ROOT_VARS. */
 export function useThemeRootStyle() {
   const { isMinimal, isLight, skin, theme, themeChoice } = useAppTheme();
-  if (isMinimal) return MINIMAL_ROOT_VARS;
+  if (isMinimal) return isLight ? MINIMAL_LIGHT_ROOT_VARS : MINIMAL_ROOT_VARS;
   if (themeChoice === COLOURFUL) return COLOURFUL_ROOT_VARS;
   // iPhone runs System Light on the dark values: the colour pass
   // (libs/jsx/tone.js) turns class colours light as React Native draws them,

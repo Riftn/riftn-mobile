@@ -11,12 +11,12 @@ import Icon from "../ui/Icon";
 import { DeHubLoader } from "../DeHubLoader";
 import { PageSection } from "../page/PageKit";
 import { FractionArt } from "../Fractions/FractionTile";
-import type { ChartPin } from "../charts/TrendChart";
+import type { ChartMark, ChartPin } from "../charts/TrendChart";
 import { appLocale } from "../../libs/date.util";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { RTL_ALIGN, useRtlRows } from "../../libs/rtl-rows";
 import {
-  activeDays, bestDay, busiestHour, hasPicture, monthDays, peakIndexes, shiftMonth, weekdayInsight, weekdayOf, type DayValue,
+  activeDays, bestDay, busiestHour, hasPicture, monthDays, peakIndexes, shiftMonth, swingMarks, timesText, weekdayInsight, weekdayOf, type DayValue,
 } from "../../libs/earnings-insights";
 
 export interface HighlightPost { tokenId: number; name?: string | null; postType?: string | null }
@@ -25,7 +25,7 @@ export interface HighlightDay extends DayValue { post?: HighlightPost | null }
 const MUTED = "#A1A1AA";
 const INK = "#FFFFFF";
 
-function dayText(day: string, opts: Intl.DateTimeFormatOptions): string {
+export function dayText(day: string, opts: Intl.DateTimeFormatOptions): string {
   try {
     return new Date(`${day}T12:00:00Z`).toLocaleDateString(appLocale() || "en", { ...opts, timeZone: "UTC" });
   } catch {
@@ -33,8 +33,8 @@ function dayText(day: string, opts: Intl.DateTimeFormatOptions): string {
   }
 }
 /** 2024-01-01 was a Monday. */
-const weekdayName = (w: number, weekday: "narrow" | "short" | "long") => dayText(`2024-01-0${w + 1}`, { weekday });
-function hourText(hour: number): string {
+export const weekdayName = (w: number, weekday: "narrow" | "short" | "long") => dayText(`2024-01-0${w + 1}`, { weekday });
+export function hourText(hour: number): string {
   try {
     return new Date(Date.UTC(2024, 0, 1, hour)).toLocaleTimeString(appLocale() || "en", { hour: "numeric", timeZone: "UTC" }).replace(/\s/g, "\u00a0");
   } catch {
@@ -50,6 +50,34 @@ export function PostPicture({ post }: { post: HighlightPost }) {
 export function chartPins(points: Array<{ value: number; post?: HighlightPost | null }>): ChartPin[] {
   return peakIndexes(points.map((p) => p.value), (i) => !!points[i].post)
     .map((index) => ({ index, node: <PostPicture post={points[index].post!} /> }));
+}
+
+/** Spikes and dips on a per-day graph, each with its reason, and the shaded usual range. */
+export function useSwings(days: HighlightDay[]): { marks: ChartMark[]; usual: readonly [number, number] | null } {
+  const { t } = useTranslation();
+  const { marks, usual } = swingMarks(days.map((d) => d.value));
+  return {
+    usual,
+    marks: marks.map(({ index, up, pct }) => {
+      const post = days[index].post?.name?.trim();
+      const note = up
+        ? t("earningsInsights.spike", { defaultValue: "{{times}} your usual day", times: timesText(pct) })
+        : t("earningsInsights.dip", { defaultValue: "{{pct}}% below your usual day", pct: Math.abs(pct) });
+      return { index, up, note: up && post ? `${note}. ${t("earningsView.bestDayPost", { defaultValue: 'Mostly from "{{post}}"', post })}` : note };
+    }),
+  };
+}
+
+/** The key under a graph with a shaded usual range. */
+export function UsualKey() {
+  const { t } = useTranslation();
+  const rtl = useRtlRows();
+  return (
+    <View style={[styles.usual, rtl && styles.reverse]}>
+      <View style={styles.usualSwatch} />
+      <Text style={styles.sub}>{t("earningsInsights.usualRange", { defaultValue: "Your usual range" })}</Text>
+    </View>
+  );
 }
 
 function Bars({ values, hot }: { values: number[]; hot: number[] }) {
@@ -310,6 +338,8 @@ const styles = StyleSheet.create({
   fact: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
   line: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.1)" },
   lead: { width: 40, height: 40, borderRadius: 8, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.05)" },
+  usual: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 6 },
+  usualSwatch: { width: 16, height: 10, borderRadius: 2, backgroundColor: INK, opacity: 0.15 },
   bars: { width: 84, height: 36, flexDirection: "row", alignItems: "flex-end", gap: 3 },
   bar: { flex: 1, borderRadius: 2, backgroundColor: INK },
   nav: { flexDirection: "row", marginVertical: -12 },

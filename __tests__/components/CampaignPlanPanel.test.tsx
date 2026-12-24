@@ -8,6 +8,7 @@ jest.mock('../../libs/storage', () => ({ storage: { getString: (key: string) => 
 let mockDraftUser: { address: string } | null = { address: 'alice' };
 jest.mock('../../context/AuthContext', () => ({ useUser: () => mockDraftUser }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('../../components/ui/ThemePanel', () => ({ useThemePanelMaterial: () => undefined }));
 jest.mock('../../components/page/PageKit', () => {
   const { Pressable, Text } = require('react-native');
   return { KitButton: ({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) => <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress}><Text>{label}</Text></Pressable> };

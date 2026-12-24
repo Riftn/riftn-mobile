@@ -1,4 +1,4 @@
-import { FLICK_MIN, FLICK_SPEED } from "../Chat/SwipeToReply";
+import { FLICK_MIN, FLICK_SPEED, SWIPE_DRIFT, SWIPE_START } from "../Chat/SwipeToReply";
 import { DmDecryptButton } from "./DmDecryptButton";
 import RoundVideoNote from "./RoundVideoNote";
 import { usePerfProbe } from "../../libs/perfTrace";
@@ -354,6 +354,16 @@ interface MessageBubbleProps {
 }
 
 
+/** The reply arrows, absent until `show` is called for the first time. */
+function SwipeArrowsOnDemand({ show, x, threshold }: { show: React.MutableRefObject<(() => void) | null> } & React.ComponentProps<typeof SwipeReplyArrows>) {
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    show.current = () => setArmed(true);
+    return () => { show.current = null; };
+  }, [show]);
+  return armed ? <SwipeReplyArrows x={x} threshold={threshold} /> : null;
+}
+
 const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   message: received,
   isMine,
@@ -432,7 +442,10 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   const REPLY_THRESHOLD = 60;
   const translateX = useSharedValue(0);
   // Reply arrows are built on the first swipe, not for every bubble on screen.
-  const [swipeArmed, setSwipeArmed] = useState(false);
+  // They keep that switch themselves: held here, the whole bubble was drawn
+  // again in the middle of the swipe.
+  const showArrows = useRef<(() => void) | null>(null);
+  const armSwipe = useCallback(() => showArrows.current?.(), []);
   const noSwipe = useMemo(() => Gesture.Tap(), []);
 
   const replyTarget = useRef({ message, onSwipeToReply });
@@ -449,10 +462,10 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
       // iOS keeps rightward swipes for native back navigation.
       Gesture.Pan()
         .maxPointers(1)
-        .activeOffsetX(Platform.OS === "ios" ? -14 : [-14, 14])
-        .failOffsetY([-15, 15])
+        .activeOffsetX(Platform.OS === "ios" ? -SWIPE_START : [-SWIPE_START, SWIPE_START])
+        .failOffsetY([-SWIPE_DRIFT, SWIPE_DRIFT])
         .onStart(() => {
-          runOnJS(setSwipeArmed)(true);
+          runOnJS(armSwipe)();
         })
         .onUpdate((e) => {
           translateX.value = Math.min(Math.max(e.translationX, -80), 80);
@@ -468,7 +481,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
         .onFinalize(() => {
           translateX.value = withSpring(0, { damping: 20, stiffness: 200 });
         }),
-    [fireSwipeReply],
+    [fireSwipeReply, armSwipe],
   );
 
   const swipeAnimStyle = useAnimatedStyle(() => ({
@@ -1009,7 +1022,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   return (
     <View>
       {/* Reply arrows — sit behind the message */}
-      {swipeArmed ? <SwipeReplyArrows x={translateX} threshold={REPLY_THRESHOLD} /> : null}
+      <SwipeArrowsOnDemand show={showArrows} x={translateX} threshold={REPLY_THRESHOLD} />
 
       <GestureDetector gesture={onSwipeToReply ? panGesture : noSwipe}>
         <Animated.View style={swipeAnimStyle}>

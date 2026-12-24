@@ -13,7 +13,7 @@ import React, { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
@@ -28,7 +28,8 @@ import { appLocale } from "../libs/date.util";
 import { theme } from "../theme";
 import { getMyActivity, type ActivityMetric, type ActivityPost, type MyActivity } from "../services/post-stats.service";
 import { TrendChart, changeInk } from "../components/charts/TrendChart";
-import { DayRow, EarningsCalendar, StoodOut, TopPosts, chartPins, type HighlightDay } from "../components/Earnings/EarningsHighlights";
+import { DayRow, EarningsCalendar, StoodOut, TopPosts, UsualKey, chartPins, useSwings, type HighlightDay } from "../components/Earnings/EarningsHighlights";
+import { InsightsTab } from "../components/Earnings/InsightsTab";
 import { changeOf } from "../libs/chart-compare";
 import { monthRange } from "../libs/earnings-insights";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -182,6 +183,9 @@ export default function MyWeekScreen() {
   const { isSignedIn } = useAuthState();
   const openSignIn = useOpenSignIn();
   const [metric, setMetric] = useState<ActivityMetric>("views");
+  // On iPhone this screen is the menu's Earnings, so Insights sits here too.
+  const route = useRoute<any>();
+  const [tab, setTab] = useState<"overview" | "insights">(IS_APP_STORE_BUILD && route.params?.initialTab === "insights" ? "insights" : "overview");
   const [span, setSpan] = useState<Span>("30");
   const navigation = useNavigation<any>();
   const tz = useMemo(deviceTimeZone, []);
@@ -191,6 +195,7 @@ export default function MyWeekScreen() {
 
   const totals = data?.totals;
   const days = data ? highlightDays(data, metric) : [];
+  const { marks, usual } = useSwings(days);
   const quiet = !!totals && totals.views + totals.likes + totals.tips === 0;
   const tipSub = SHOW_AMOUNTS && totals && totals.tipAmount > 0
     ? t("myWeek.tipAmount", { amount: exactAmount(totals.tipAmount), defaultValue: "{{amount}} tokens" })
@@ -205,6 +210,8 @@ export default function MyWeekScreen() {
         action={<KitButton label={t("myWeek.signInAction", { defaultValue: "Sign in" })} onPress={() => openSignIn()} />}
       />
     );
+  } else if (tab === "insights") {
+    body = <InsightsTab tz={tz} />;
   } else if (isLoading) {
     body = <View style={styles.center}><DeHubLoader size={56} /></View>;
   } else if (!data) {
@@ -258,7 +265,10 @@ export default function MyWeekScreen() {
                 previous={data.previous[metric] > 0 ? data.previousDays.map((d) => d[metric]) : null}
                 previousTitles={data.previousDays.map((d) => shortDay(d.date, true))}
                 pins={chartPins(days)}
+                marks={marks}
+                usual={usual}
               />
+              {usual ? <UsualKey /> : null}
             </View>
           ) : null}
         </PageSection>
@@ -287,6 +297,16 @@ export default function MyWeekScreen() {
         title={t("myWeek.title", { defaultValue: "Earnings" })}
         subtitle={t("earningsView.activity", { defaultValue: "Views, likes and tips" })}
         icon="stats"
+        tabs={isSignedIn && IS_APP_STORE_BUILD ? (
+          <PageTabs
+            value={tab}
+            onChange={setTab}
+            tabs={[
+              { id: "overview" as const, label: t("earnings.tabOverview", { defaultValue: "Overview" }) },
+              { id: "insights" as const, label: t("earningsInsights.tab", { defaultValue: "Insights" }) },
+            ]}
+          />
+        ) : undefined}
       />
       {body}
       <DeHubRefreshMark refreshing={isRefetching} />

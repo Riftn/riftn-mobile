@@ -37,7 +37,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import ThemePicker from "../../components/Settings/ThemePicker";
 import KidsModePad from "../../components/Settings/KidsModePad";
 import PrimaryButton from "../../components/ui/PrimaryButton";
-import { MINIMAL_HAIRLINE } from "../../theme/minimal";
+import { MINIMAL_HAIRLINE, minimalPage } from "../../theme/minimal";
 import Icon from "../../components/ui/Icon";
 import { MATURE_CONTENT_ENABLED } from "../../config/storefront";
 import { setKidsModeLocked } from "../../libs/kids-mode-lock";
@@ -413,9 +413,9 @@ const OptionFrame: React.FC<{
   tall?: boolean;
   children: React.ReactNode;
 }> = ({ active, onPress, label, tall, children }) => {
-  const { skin, isMinimal } = useAppTheme();
+  const { skin, isMinimal, isLight } = useAppTheme();
   const picked = isMinimal
-    ? { backgroundColor: "#000", borderColor: MINIMAL_HAIRLINE }
+    ? { backgroundColor: minimalPage(isLight), borderColor: MINIMAL_HAIRLINE }
     : skin
       ? { backgroundColor: skin.centre.backgroundColor, borderColor: skin.centre.borderColor }
       : { backgroundColor: "rgba(255,255,255,0.14)", borderColor: "rgba(255,255,255,0.30)" };

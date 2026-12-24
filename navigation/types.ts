@@ -244,7 +244,7 @@ export type AppStackParamList = {
    * in a component, `emitProfileDeepLink()` outside one.
    */
   [ScreenNames.Profile]: { tab?: string } | undefined;
-  [ScreenNames.Earnings]: { initialTab?: "overview" | "sources" | "posts" | "transactions" | "audience" | "compare" } | undefined;
+  [ScreenNames.Earnings]: { initialTab?: "overview" | "insights" | "sources" | "posts" | "transactions" | "audience" | "compare" } | undefined;
   /** Menu entries deep-link to a tab: Bookmarks opens "saved". */
   [ScreenNames.MyLibrary]: { initialTab?: "saved" | "folders" | "liked" | "watched" } | undefined;
   [ScreenNames.FullscreenVideo]: {
@@ -311,7 +311,7 @@ export type AppStackParamList = {
   /** The PlayCoins wallet: your play coins, make your own, the most held. */
   [ScreenNames.PlayCoins]: undefined;
   /** Your week: tips, likes and views on your posts over the last 7 days (Money > Earnings). */
-  [ScreenNames.MyWeek]: undefined;
+  [ScreenNames.MyWeek]: { initialTab?: "overview" | "insights" } | undefined;
   [ScreenNames.FractionEarnings]: undefined;
   /** One PlayCoin's game, by symbol. */
   [ScreenNames.PlayCoin]: { symbol: string };
@@ -352,7 +352,7 @@ export type AppStackParamList = {
   [ScreenNames.Affiliate]: { guide?: boolean } | undefined;
   /** `requestId` is a notification's deep link into one request, `commentId`
    *  the comment inside it the row was about. */
-  [ScreenNames.FeatureRequests]: { composeRequest?: boolean | "bug"; requestId?: string; commentId?: string; tab?: "requests" | "shipping" | "shipped" | "git" } | undefined;
+  [ScreenNames.FeatureRequests]: { composeRequest?: boolean | "bug"; requestId?: string; commentId?: string; tab?: "requests" | "shipping" | "shipped" | "git"; hqFloor?: string } | undefined;
   /** `handle` is the shared-listing deep link (`dehub.io/usernames?handle=x`);
    *  `tab` opens a panel directly (an offer notification lands on `offers`). */
   [ScreenNames.Usernames]: { handle?: string; tab?: "browse" | "mine" | "sell" | "offers" } | undefined;

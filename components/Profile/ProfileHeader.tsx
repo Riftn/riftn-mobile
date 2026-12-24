@@ -63,6 +63,7 @@ import { readBadgeLayout, type NameBadgeId } from "../../libs/badgeOrder";
 import { useMilestones } from "../../hooks/useMilestones";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
 import ProfileBio from "./ProfileBio";
+import { useCoverEditor } from "./useCoverEditor";
 import ProfileSongRow from "./ProfileSongRow";
 import ListeningCard from "./ListeningCard";
 import JoinedInfo from "./JoinedInfo";
@@ -322,25 +323,17 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
     }
   }, [processAndUpload, t]);
 
+  const { pickCover, editor: coverEditor } = useCoverEditor(useCallback((uri: string) => {
+    setLocalCoverUri(uri);
+    void processAndUpload("cover", uri);
+  }, [processAndUpload]));
   const startChangeCover = useCallback(async () => {
     try {
-      await runWithPermissions(["photos"], async () => {
-        const pickedUri = await openCroppedImagePicker({
-          width: 1800,
-          height: 600,
-          circle: false,
-          quality: 0.9,
-          forceJpg: true,
-          keepGif: true,
-        });
-        if (!pickedUri) return;
-        setLocalCoverUri(pickedUri);
-        await processAndUpload("cover", pickedUri);
-      });
+      await runWithPermissions(["photos"], pickCover);
     } catch (e) {
       toastError(e, t("profile.couldNotPickImage"));
     }
-  }, [processAndUpload, t]);
+  }, [pickCover, t]);
 
   // Hold the picture or banner: Change, Paste, Copy, Delete.
   const imageMenu = useProfileImageMenu(faceRadius);
@@ -729,6 +722,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
         }}
         onRemove={(kind) => { void removeImage(kind); }}
       />
+      {coverEditor}
     </View>
   );
 };

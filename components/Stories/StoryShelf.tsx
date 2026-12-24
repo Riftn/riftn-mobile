@@ -10,7 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useSnapshot } from "valtio";
 
 import { useStoriesEnabled } from "../../hooks/useStoriesEnabled";
-import { useGameLobbies } from "../../hooks/useGameLobbies";
+import { roomPlace, useGameLobbies } from "../../hooks/useGameLobbies";
 import { useLobbyDetails } from "../games/LobbyDetails";
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
@@ -118,9 +118,6 @@ function useShelfState() {
  * painted. Home mounts this at once, so Moments load alongside the first feed
  * page and are ready when the row is drawn.
  */
-/** Game cover for a lobby page in the viewer (same picture the website uses). */
-const CHARTOPIA_COVER = "https://riftn.com/arcade/chartopia-brand-v1.webp";
-
 export function StoryShelfWarm() {
   useShelfState();
   return null;
@@ -290,11 +287,12 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   }
   for (const room of lobbies) {
     const author = authorOf(room.hostAddress, room.host.replace(/^@/, ""), room.hostAvatar);
+    const place = roomPlace(room), enter = room.hqFloor ? t("hq.enter", "Enter HQ") : undefined;
     person(author).activity.push(activityItem(author, "lobby:" + room.code, null, null, {
-      kind: "lobby", hideIds: ["lobby:" + room.code], title: room.name || null, detail: room.players + "/" + room.max,
-      show: { type: "lobby", game: "Chartopia", players: room.players, max: room.max, cover: CHARTOPIA_COVER,
-        seat: () => { closeStoryViewer(); join(room.code); } },
-      main: { label: t("stories.play.joinGame", { defaultValue: "Join game" }), icon: "game", run: () => { closeStoryViewer(); select(room.code); } },
+      kind: "lobby", hideIds: ["lobby:" + room.code], title: room.hqFloor ? null : room.name || null, detail: room.players + "/" + room.max,
+      show: { type: "lobby", game: place.name, players: room.players, max: room.max, cover: place.cover, enter,
+        seat: () => { closeStoryViewer(); join(room); } },
+      main: { label: enter ?? t("stories.play.joinGame", { defaultValue: "Join game" }), icon: "game", run: () => { closeStoryViewer(); select(room.code); } },
     }));
   }
   for (const row of more) {
@@ -346,7 +344,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
             onMenu={() => setMenu({ target: { kind: item.kind, ids: [liveKey(item)], creator: item.wallet, open: viewing(liveKey(item), () => openLive(item)) } })} />
         ))}
         {lobbyOne.map(room => (
-          <Pill key={room.code} single={single} label={`${room.host}, Chartopia, ${room.players}/${room.max}`}
+          <Pill key={room.code} single={single} label={`${room.host}, ${roomPlace(room).name}, ${room.players}/${room.max}`}
             onPress={() => openPlaylist(room.hostAddress, viewing("lobby:" + room.code, () => select(room.code)))} onMenu={() => setMenu({ target: { kind: "activity", ids: ["lobby:" + room.code], creator: room.hostAddress, open: viewing("lobby:" + room.code, () => select(room.code)) } })}>
             <PillFace kind="lobby" seen={viewed.has("lobby:" + room.code)}>
               <Avatar uri={room.hostAvatar ? getAvatarUrl(room.hostAvatar, 96) ?? null : null} size={shelfFace.size} radius={shelfFace.radius} name={room.host} />

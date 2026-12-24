@@ -78,6 +78,30 @@ export const openImagePicker = async (opts: { quality?: number; maxSide?: number
 };
 
 /**
+ * Picks one photo for the photo editor: a GIF comes back untouched, anything
+ * else as a JPEG (the editor cannot open HEIC) with its longest side at most
+ * `maxSide`.
+ */
+export const openPhotoForEditor = async (maxSide = 3000): Promise<string | null> => {
+  const raw: any = await ImageCropPicker.openPicker({
+    mediaType: "photo",
+    cropping: false,
+    compressImageQuality: 1,
+    forceJpg: false,
+  } as any);
+  const uri: string | undefined = raw?.path || raw?.sourceURL;
+  if (!uri) return null;
+  if (isGifUri(uri)) return uri;
+  const width = Number(raw?.width) || 0;
+  const height = Number(raw?.height) || 0;
+  const resize = Math.max(width, height) > maxSide
+    ? [{ resize: width >= height ? { width: maxSide } : { height: maxSide } }]
+    : [];
+  const jpeg = await ImageManipulator.manipulateAsync(uri, resize, { compress: 0.95, format: ImageManipulator.SaveFormat.JPEG });
+  return jpeg.uri;
+};
+
+/**
  * Side a profile picture is cropped and uploaded at. Big enough that opening
  * it full screen on a phone stays sharp; rows and headers load a small
  * resized copy from the CDN, so this costs nothing there.
