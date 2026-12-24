@@ -7,6 +7,9 @@ import { GLASS_PLAYBACK_CONTROL } from '../../theme/skins';
  * the track with you while you scroll somewhere else — so it waits to be
  * asked, same rule as the stage recording player.
  *
+ * Tapping the song opens the full player with the songs that come next
+ * (`AudioNowPlayingSheet`), over whatever screen is showing.
+ *
  * **Pause and close are two different buttons.** The round control holds the
  * track where it is; the X ends playback and dismisses the panel.
  *
@@ -17,7 +20,7 @@ import { GLASS_PLAYBACK_CONTROL } from '../../theme/skins';
  * @module components/Home/AudioPostMiniPlayer
  */
 
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
@@ -43,6 +46,7 @@ import {
   STATUS_TICK_MS,
 } from "../../libs/audio-post-playback";
 import { formatCount } from "../../libs/format-count";
+import AudioNowPlayingSheet from "./AudioNowPlayingSheet";
 import { ScrubSurface, SeekBar, fmtDuration, useSeekSurface } from "./AudioPostPlayer";
 
 const noop = () => {};
@@ -53,6 +57,13 @@ const AudioPostMiniPlayer: React.FC = () => {
   const { tokenId, track, isPlaying, isLoading, progress, currentTime, duration, queueLength, queuePos, shuffle, crossfade } =
     useAudioPostPlayback();
   const { currentSpace, isConnected } = useStages();
+
+  const [open, setOpen] = useState(false);
+  const closePlayer = useCallback(() => setOpen(false), []);
+  // Stopped from anywhere else, the next song starts with the player closed.
+  useEffect(() => {
+    if (!tokenId) setOpen(false);
+  }, [tokenId]);
 
   // The source card can unmount while the corner player keeps playing.
   const volume = useMediaVolume();
@@ -119,6 +130,13 @@ const AudioPostMiniPlayer: React.FC = () => {
     >
       {theme === 'glass' && <LinearGradient pointerEvents="none" colors={['rgba(225,255,255,.16)', 'transparent']} style={StyleSheet.absoluteFill} />}
       <View style={styles.row}>
+        <TouchableOpacity
+          onPress={() => setOpen(true)}
+          activeOpacity={0.7}
+          style={styles.song}
+          accessibilityRole="button"
+          accessibilityLabel={`${t("stages.nowPlaying")}: ${track.title}`}
+        >
         <View style={styles.art}>
           {track.artworkUrl ? (
             <Image source={{ uri: track.artworkUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
@@ -135,6 +153,7 @@ const AudioPostMiniPlayer: React.FC = () => {
             {`${track.artist}  ·  ${fmtDuration(currentTime)} / ${fmtDuration(duration)}`}
           </Text>
         </View>
+        </TouchableOpacity>
 
         <TouchableOpacity
           onPress={toggleMute}
@@ -221,6 +240,7 @@ const AudioPostMiniPlayer: React.FC = () => {
           </TouchableOpacity>
         </View>
       )}
+      <AudioNowPlayingSheet visible={open} onClose={closePlayer} />
     </View>
   );
 };
@@ -257,6 +277,13 @@ const styles = StyleSheet.create({
     backgroundColor: "#18181B",
     alignItems: "center",
     justifyContent: "center",
+  },
+  song: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
   },
   info: {
     flex: 1,
