@@ -4,6 +4,8 @@ import { useAppTheme } from '../../context/ThemeContext';
 import { LIGHT_PAGE_FILL } from '../../theme/colors';
 import { ScreenNames } from '../../navigation/ScreenNames';
 
+/** Home's top bar, feed tabs and stories: the cards start under them. */
+const HOME_HEADER = 176;
 const never = { then() {} };
 
 /**
@@ -33,8 +35,8 @@ export default function HeldPagePlaceholder({ name, tab }: { name: string; tab: 
     ? require('../Feed/FeedCardSkeleton').default as typeof import('../Feed/FeedCardSkeleton').default
     : null;
   return (
-    <View testID="held-page" style={{ flex: 1, backgroundColor: isLight ? LIGHT_PAGE_FILL : pageColors.background }}>
-      {Cards ? <Cards count={4} cinematic topChromeInset={64} edgeInset={8} /> : null}
+    <View testID="held-page" style={{ flex: 1, overflow: 'hidden', backgroundColor: isLight ? LIGHT_PAGE_FILL : pageColors.background }}>
+      {Cards ? <View style={{ paddingTop: HOME_HEADER, paddingHorizontal: 8 }}><Cards count={4} cinematic edgeInset={8} /></View> : null}
     </View>
   );
 }

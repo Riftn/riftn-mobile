@@ -2952,7 +2952,7 @@ async function runThemeSwitch(): Promise<void> {
   };
   const picture = async (name: string) => { await shot(name); await sleep(9000); };
   const pictured = (await AsyncStorage.getItem(`${FLAG_KEY}.pictures`)) === "1";
-  for (const theme of ["hazy", "system-light", "osaka", "system"]) {
+  for (const theme of ["hazy", "system-light", "osaka", "minimal-light", "system"]) {
     await openSettings();
     await pick(theme, 6000);
     back()();
