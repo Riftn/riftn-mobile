@@ -3961,6 +3961,8 @@
     "hideWatchedDesc": "Zaten oynattığınız videoları akışlarınızın dışında tutun. Varsayılan olarak kapalı.",
     "shortsPhotos": "Shorts'ta müzikli fotoğraflar",
     "shortsPhotosDesc": "Şarkılı fotoğraf gönderilerini Shorts'a karıştır. Sadece video görmek için kapat.",
+    "everyTick": "Her mesajda saat ve tik",
+    "everyTickDesc": "Normalde art arda gelen mesajlarda yalnızca sonuncusunda görünür. Açarsan her birinin altında görürsün.",
     "shortsWhole": "Shorts'ta videonun tamamını göster",
     "shortsWholeDesc": "Telefonda dikey videolar ekranı doldurur ve kenarlar kesilebilir. Görüntünün tamamını yumuşak bir kenarla görmek için aç.",
     "skipSegments": "Sponsorları ve introları atla",
@@ -8567,7 +8569,7 @@
     "subtitle": "Bir ödül yayınla veya birini avla. Riftn jetonları veya USDC ile ödeme yapın.",
     "adminsOnly": "Yalnızca yöneticiler",
     "adminsOnlyBody": "Bu cüzdan hakem listesinde değil. Anlaşmazlıklara hakemlik etmek için uygulama sabitleri dosyasındaki hakem sabitine ekleyin:",
-    "disputesTitle": "İş — Açık Anlaşmazlıklar",
+    "disputesTitle": "Açık anlaşmazlıklar",
     "disputesIntroEscrowed": "Emanetteki fonları çalışan ile ilan sahibi arasında paylaştırın. Zincir üstü çağrı ile veritabanı durumu güncellemesi birlikte gerçekleşir.",
     "disputesIntroLedger": "Her anlaşmazlığın nasıl çözüldüğünü kaydedin. Hiçbir ödül zincir üstünde emanete alınmadığından aşağıdaki paylaşım yazılı karardır — payını kendi cüzdanınızdan göndermek için “çalışana şimdi öde” seçeneğini işaretleyin.",
     "noDisputes": "Açık anlaşmazlık yok",
@@ -9136,7 +9138,7 @@
     "submitTitle": "Bir oyun mu yaptınız?",
     "submitDescription": "İnceleme için oynanabilir bir bağlantı gönderin.",
     "submitAction": "Bir oyun gönder →",
-    "intro": "Doğrudan uygulamanın içinde çalışan oyunlar. Kurulacak bir şey yok, satın alınacak bir şey yok — açık kaynak ve Riftn'ın kendisinden sunuluyor.",
+    "intro": "Doğrudan uygulamada oynayabileceğin oyunlar.",
     "noGameCalled": "Arcade'de <slug>{{slug}}</slug> adında bir oyun yok.",
     "seeWhatIsHere": "Burada ne olduğunu gör",
     "locationNotGranted": "Konum izni verilmedi.",
@@ -13104,6 +13106,11 @@
   },
   "onboarding": {
     "setup": {
+      "welcome": {
+        "body": "Riftn'a hoş geldin. Videolar, canlı yayınlar, sohbetler ve müzik tek yerde.",
+        "start": "Başla",
+        "signIn": "Zaten hesabım var"
+      },
       "continue": "Devam",
       "skip": "Atla",
       "back": "Geri",
@@ -17354,7 +17361,7 @@
     "saveCount_other": "{{count}} eklemeler",
     "by": "{{owner}} tarafından",
     "notFound": "Bu paket mevcut değil veya silinmiş.",
-    "addToPicker": "Seçicime ekle",
+    "addToPicker": "Ekle",
     "removeFromPicker": "Seçicimden kaldır",
     "addedToPicker": "Paket seçicinize eklendi",
     "removedFromPicker": "Paket seçicinizden kaldırıldı",
@@ -17566,7 +17573,7 @@
     "desktopNodesBody": "Sınırlı depolama, bant genişliği denetimleri ve doğrulanmış erişilebilirlik.",
     "baseSettlement": "Base üzerinde ödeme",
     "baseSettlementBody": "Gelirle fonlanan talepler yalnızca operasyonel ve hukuki incelemeden sonra.",
-    "statNodesOnline": "Çevrimiçi düğüm",
+    "statNodesOnline": "Düğümler",
     "statStored": "Depolanan",
     "statVerified": "Doğrulanan",
     "verifiedBytes": "Doğrulanan bayt",
@@ -21295,6 +21302,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "Doğum günün ne zaman?",
+      "birthdaySub": "Gizli kalır ve profilinde asla görünmez.",
       "title": "Riftn'a hoş geldin",
       "sub": "Doğum günün gizli kalır. Bir görünüm seç, istediğin zaman değiştirebilirsin.",
       "birthday": "Doğum tarihi",

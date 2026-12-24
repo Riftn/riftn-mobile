@@ -327,7 +327,7 @@ interface MessageBubbleProps {
   groupFirst?: boolean;
   groupLast?: boolean;
   /** Your last line they have read, with unread ones under it: shows its ticks inside a run too. */
-  readUpToHere?: boolean;
+  showTicks?: boolean;
   onLongPress?: (
     message: DmMessage,
     layout: MessageLayout,
@@ -372,7 +372,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   showAvatar = false,
   groupFirst = true,
   groupLast = true,
-  readUpToHere = false,
+  showTicks = false,
   onLongPress,
   onImagePress,
   onVideoPress,
@@ -1618,7 +1618,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
               // Inside a run only the last line carries the time; a line that
               // is still sending, failed, or paid keeps its row.
               isMarker || (ownPrivatePhoto && message.destruct?.openedAt) ? null
-                : groupLast || readUpToHere || isOpenTimerTile || isPaidMsg || isUploadFailed || (message as OptimisticMessage)._optimistic ? (
+                : groupLast || showTicks || isOpenTimerTile || isPaidMsg || isUploadFailed || (message as OptimisticMessage)._optimistic ? (
                 <View className="px-3 pb-1.5">
                   {renderStatusRow()}
                 </View>

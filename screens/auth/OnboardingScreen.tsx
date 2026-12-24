@@ -1,11 +1,12 @@
 /**
- * First-run setup: language, theme, then who is using the app.
+ * First-run setup: a welcome, then language, theme and who is using the app.
  *
  * Replaces the old three-slide story. It runs straight after the logo
  * animation for anyone who has not been through the auth screens on this
  * device, and every choice applies the moment it is tapped: picking a language
  * re-renders this screen in it, picking a theme repaints the whole app, so the
- * screen itself is the preview. Then it hands over to sign-in.
+ * screen itself is the preview. Then it hands over to sign-in. Someone who
+ * already has an account goes from the welcome straight to sign-in.
  *
  * The audience step (Kids / Everyone / Mature 18+) needs an account to save
  * to, and there is none yet; see libs/onboarding-choices for how it reaches
@@ -13,6 +14,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  BackHandler,
   DevSettings,
   FlatList,
   StyleSheet,
@@ -37,6 +39,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import ThemePicker from "../../components/Settings/ThemePicker";
 import KidsModePad from "../../components/Settings/KidsModePad";
 import PrimaryButton from "../../components/ui/PrimaryButton";
+import LoginShortsStack from "../../components/auth/LoginShortsStack";
 import { MINIMAL_HAIRLINE, minimalPage } from "../../theme/minimal";
 import Icon from "../../components/ui/Icon";
 import { MATURE_CONTENT_ENABLED } from "../../config/storefront";
@@ -45,11 +48,13 @@ import {
   type OnboardingAudience,
   clearPendingKidsPin,
   getSavedSetupStep,
+  markSetupAnswered,
   saveSetupStep,
   setPendingKidsPin,
   setPendingMature,
 } from "../../libs/onboarding-choices";
 import { toastError } from "../../libs/toast";
+import { steadyHeight } from "../../libs/steady-height";
 import { applyOtaUpdateDuringSetup, checkForOtaUpdate } from "../../libs/otaUpdates";
 
 type Nav = StackNavigationProp<AuthStackParamList, typeof ScreenNames.Onboarding>;
@@ -65,7 +70,11 @@ const FIELD = "rgba(255,255,255,0.06)";
 const OnboardingScreen: React.FC = () => {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<Nav>();
-  const { skin, colors } = useAppTheme();
+  const { skin, colors, isLight } = useAppTheme();
+  // The veil keeps white text readable on a canvas; on a light page it only greys the white.
+  const veiled = !!skin && !isLight;
+  // Null until the saved step is read, so a resumed setup never flashes the welcome.
+  const [welcome, setWelcome] = useState<boolean | null>(null);
   const [step, setStep] = useState(0);
   const [needsReload, setNeedsReload] = useState(false);
   const [audience, setAudience] = useState<OnboardingAudience>("everyone");
@@ -74,7 +83,9 @@ const OnboardingScreen: React.FC = () => {
   // Back on the step after the language when a right-to-left switch restarted the app.
   useEffect(() => {
     void getSavedSetupStep().then((saved) => {
-      if (saved > 0 && saved < STEPS) setStep(saved);
+      const resumed = saved > 0 && saved < STEPS;
+      if (resumed) setStep(saved);
+      setWelcome(!resumed);
     });
   }, []);
 
@@ -102,6 +113,7 @@ const OnboardingScreen: React.FC = () => {
     async (choice: OnboardingAudience) => {
       if (choice !== "kids") await clearPendingKidsPin();
       await setPendingMature(choice === "mature");
+      await markSetupAnswered();
       await finish();
     },
     [finish],
@@ -134,10 +146,23 @@ const OnboardingScreen: React.FC = () => {
   }, [step, saveAudience, goToStep]);
 
   const back = useCallback(() => {
-    if (step === 0) return;
+    if (step === 0) {
+      setWelcome(true);
+      return;
+    }
     setStep(step - 1);
     void saveSetupStep(step - 1);
   }, [step]);
+
+  // The phone's own back button walks the steps too, and leaves only from the welcome.
+  useEffect(() => {
+    if (welcome !== false) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      back();
+      return true;
+    });
+    return () => sub.remove();
+  }, [welcome, back]);
 
   const onPickLanguage = useCallback(
     async (code: string) => {
@@ -177,22 +202,32 @@ const OnboardingScreen: React.FC = () => {
           ? t("onboarding.setup.audience.confirmAdult")
           : t("onboarding.setup.continue");
 
+  if (welcome !== false) {
+    return (
+      <View style={[styles.root, { backgroundColor: skin ? undefined : colors.background }]}>
+        {veiled ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.veil]} /> : null}
+        <SafeAreaView edges={["top", "bottom"]} style={styles.safe}>
+          {welcome ? <WelcomeStep onStart={() => setWelcome(false)} onSignIn={() => void finish()} /> : null}
+        </SafeAreaView>
+      </View>
+    );
+  }
+
   return (
     // The page colour is authored dark and System Light turns it white; left
     // unpainted, Android showed black behind dark System Light text.
     <View style={[styles.root, { backgroundColor: skin ? undefined : colors.background }]}>
       {/* A canvas theme's live backdrop shows through this screen (the auth
           stack leaves it see-through), with a veil so text stays readable. */}
-      {skin ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.veil]} /> : null}
+      {veiled ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.veil]} /> : null}
       <SafeAreaView edges={["top", "bottom"]} style={styles.safe}>
         <View style={styles.header}>
           <TouchableOpacity
             onPress={back}
-            disabled={step === 0}
             accessibilityRole="button"
             accessibilityLabel={t("onboarding.setup.back")}
             hitSlop={12}
-            style={[styles.headerButton, { opacity: step === 0 ? 0 : 1 }]}
+            style={styles.headerButton}
           >
             <Icon name="ChevronLeft" size={24} color={INK} />
           </TouchableOpacity>
@@ -246,6 +281,27 @@ const StepTitle: React.FC<{ title: string; subtitle: string }> = ({ title, subti
     <Text style={styles.subtitle}>{subtitle}</Text>
   </View>
 );
+
+// ── Welcome ────────────────────────────────────────────────────────────────
+
+/** The same wall of clips and headline sign-in opens on, with a hello under it. */
+const WelcomeStep: React.FC<{ onStart: () => void; onSignIn: () => void }> = ({ onStart, onSignIn }) => {
+  const { t } = useTranslation();
+  const [height, setHeight] = useState<number>();
+  const [formHeight, setFormHeight] = useState(190);
+  return (
+    <View style={styles.welcome} onLayout={(e) => setHeight(steadyHeight(e.nativeEvent.layout.height))}>
+      <LoginShortsStack viewportHeight={height} reservedHeight={formHeight} />
+      <View style={styles.welcomeForm} onLayout={(e) => setFormHeight(steadyHeight(e.nativeEvent.layout.height))}>
+        <Text style={styles.welcomeBody}>{t("onboarding.setup.welcome.body")}</Text>
+        <PrimaryButton large title={t("onboarding.setup.welcome.start")} onPress={onStart} />
+        <TouchableOpacity onPress={onSignIn} accessibilityRole="button" style={styles.welcomeSignIn}>
+          <Text style={styles.welcomeSignInText}>{t("onboarding.setup.welcome.signIn")}</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+};
 
 // ── Language ───────────────────────────────────────────────────────────────
 
@@ -450,6 +506,12 @@ const styles = StyleSheet.create({
   progressBar: { width: 28, height: 4, borderRadius: 2 },
   skip: { color: MUTED, fontSize: 15, fontWeight: "600" },
   body: { flex: 1 },
+  // The clips count on 24 at each side; the page already gives 20.
+  welcome: { flex: 1, paddingHorizontal: 24 - PAD, justifyContent: "space-between" },
+  welcomeForm: { paddingTop: 12, paddingBottom: 8 },
+  welcomeBody: { color: MUTED, fontSize: 16, lineHeight: 23, textAlign: "center", marginBottom: 20 },
+  welcomeSignIn: { minHeight: 48, marginTop: 6, alignItems: "center", justifyContent: "center" },
+  welcomeSignInText: { color: INK, fontSize: 15, fontWeight: "600" },
   titles: { gap: 6, marginTop: 8, marginBottom: 18 },
   title: { color: INK, fontSize: 30, lineHeight: 36, fontWeight: "700" },
   subtitle: { color: MUTED, fontSize: 15, lineHeight: 21 },

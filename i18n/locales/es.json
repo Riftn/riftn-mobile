@@ -3106,6 +3106,8 @@
     "hideWatchedDesc": "Mantén fuera de tus feeds los videos que ya reprodujiste. Desactivado por defecto.",
     "shortsPhotos": "Fotos con música en Shorts",
     "shortsPhotosDesc": "Mezcla en Shorts las publicaciones de fotos con canción. Desactívalo para ver solo vídeos.",
+    "everyTick": "Hora y tics en cada mensaje",
+    "everyTickDesc": "Normalmente solo los muestra el último mensaje seguido. Actívalo para verlos debajo de cada uno.",
     "shortsWhole": "Mostrar el vídeo entero en Shorts",
     "shortsWholeDesc": "En el móvil, los vídeos verticales llenan la pantalla y los lados pueden quedar cortados. Actívalo para ver la imagen completa con un borde suave alrededor.",
     "skipSegments": "Saltar patrocinadores e intros",
@@ -7709,7 +7711,7 @@
     "subtitle": "Publica una recompensa o busca una. Pagado en tokens Riftn o USDC.",
     "adminsOnly": "Solo administradores",
     "adminsOnlyBody": "Esta cartera no está en la lista de árbitros. Para arbitrar disputas, añádela a la constante de árbitros en el archivo de constantes de la aplicación:",
-    "disputesTitle": "Trabajo — Disputas abiertas",
+    "disputesTitle": "Disputas abiertas",
     "disputesIntroEscrowed": "Reparte los fondos en depósito entre trabajador y publicador. La llamada en cadena y la actualización del estado en la base de datos ocurren a la vez.",
     "disputesIntroLedger": "Registra cómo se resolvió cada disputa. Ninguna recompensa está depositada en la cadena, así que el reparto de abajo es la decisión escrita: marca «pagar ahora al trabajador» para enviar su parte desde tu propia cartera al resolver.",
     "noDisputes": "No hay disputas abiertas",
@@ -8278,7 +8280,7 @@
     "submitTitle": "¿Has hecho un juego?",
     "submitDescription": "Envíanos un enlace reproducible para que lo revisemos.",
     "submitAction": "Enviar un juego →",
-    "intro": "Juegos que funcionan aquí mismo en la app. Nada que instalar, nada que comprar: código abierto y servidos desde el propio Riftn.",
+    "intro": "Juegos para jugar aquí mismo en la app.",
     "noGameCalled": "No hay ningún juego llamado <slug>{{slug}}</slug> en la sala de juegos.",
     "seeWhatIsHere": "Ver lo que hay aquí",
     "locationNotGranted": "No se concedió permiso de ubicación.",
@@ -12246,6 +12248,11 @@
   },
   "onboarding": {
     "setup": {
+      "welcome": {
+        "body": "Te damos la bienvenida a Riftn. Vídeos, directos, chats y música en un solo lugar.",
+        "start": "Empezar",
+        "signIn": "Ya tengo una cuenta"
+      },
       "continue": "Continuar",
       "skip": "Omitir",
       "back": "Atrás",
@@ -16490,7 +16497,7 @@
     "saveCount_other": "{{count}} añadidos",
     "by": "por {{owner}}",
     "notFound": "Este paquete no existe o fue eliminado.",
-    "addToPicker": "Añadir a mi selector",
+    "addToPicker": "Añadir",
     "removeFromPicker": "Eliminar de mi selector",
     "addedToPicker": "Paquete añadido a tu selector",
     "removedFromPicker": "Paquete eliminado de tu selector",
@@ -16702,7 +16709,7 @@
     "desktopNodesBody": "Almacenamiento con tope, controles de ancho de banda y disponibilidad verificada.",
     "baseSettlement": "Liquidación en Base",
     "baseSettlementBody": "Reclamaciones financiadas con ingresos solo tras revisión operativa y legal.",
-    "statNodesOnline": "Nodos en línea",
+    "statNodesOnline": "Nodos",
     "statStored": "Almacenado",
     "statVerified": "Verificado",
     "verifiedBytes": "Bytes verificados",
@@ -20431,6 +20438,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "¿Cuándo es tu cumpleaños?",
+      "birthdaySub": "Es privado y nunca aparece en tu perfil.",
       "title": "Te damos la bienvenida a Riftn",
       "sub": "Tu cumpleaños es privado. Elige un estilo, puedes cambiarlo cuando quieras.",
       "birthday": "Fecha de nacimiento",

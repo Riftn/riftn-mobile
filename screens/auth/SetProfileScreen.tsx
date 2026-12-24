@@ -60,6 +60,7 @@ import LanguageSelectModal from "../../components/Settings/LanguageSelectModal";
 import ThemePicker from "../../components/Settings/ThemePicker";
 import PrimaryButton from "../../components/ui/PrimaryButton";
 import { SUPPORTED_LANGUAGES } from "../../i18n";
+import { hasAnsweredSetup } from "../../libs/onboarding-choices";
 import { useKeyboardOffset } from "../../hooks/useKeyboardLayout";
 import { isLightToneOn } from "../../libs/jsx/tone";
 
@@ -113,6 +114,8 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
     setStepRaw(to);
   }, []);
   const stepIndex = STEPS.indexOf(step);
+  // The setup before sign-in already asked for the language and the look.
+  const [askSetup] = useState(() => !hasAnsweredSetup());
   // Set once the profile is written. From then on Back stops at interests and
   // signing out is no longer offered here.
   const [saved, setSaved] = useState(false);
@@ -414,7 +417,7 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
 
   const name = trimmedDisplayName || (NAME_STEP_INDEX < stepIndex ? username : "");
   const title: Record<Step, string> = {
-    about: t("welcome.about.title", "Welcome to Riftn"),
+    about: askSetup ? t("welcome.about.title", "Welcome to Riftn") : t("welcome.about.birthdayTitle", "When is your birthday?"),
     name: t("welcome.name.title", "Your name"),
     username: t("welcome.username.title", "Your @username"),
     photo: t("welcome.photo.title", "Your photo"),
@@ -423,7 +426,9 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
     done: t("welcome.done.title", { defaultValue: "Looking good, {{name}}", name: name || username }),
   };
   const subtitle: Record<Step, string> = {
-    about: t("welcome.about.sub", "Your birthday stays private. Pick a look, you can change it any time."),
+    about: askSetup
+      ? t("welcome.about.sub", "Your birthday stays private. Pick a look, you can change it any time.")
+      : t("welcome.about.birthdaySub", "It stays private and never shows on your profile."),
     name: t("welcome.name.sub", "This is the name people see on your posts."),
     username: t("welcome.username.sub", "Letters, numbers and underscores. You can change it later."),
     photo: t("welcome.photo.sub", "Optional. People follow faces faster."),
@@ -497,12 +502,14 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
               </TouchableOpacity>
             )}
           </View>
-          <View>
-            <Text style={s.label}>{t("welcome.about.theme", "Your look")}</Text>
-            <View style={{ marginHorizontal: PAD - 16 }}>
-              <ThemePicker />
+          {askSetup && (
+            <View>
+              <Text style={s.label}>{t("welcome.about.theme", "Your look")}</Text>
+              <View style={{ marginHorizontal: PAD - 16 }}>
+                <ThemePicker />
+              </View>
             </View>
-          </View>
+          )}
         </View>
       )}
 
@@ -521,22 +528,24 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
             onSubmitEditing={() => { if (canContinue) void next(); }}
             style={s.input}
           />
-          <View>
-            <Text style={s.label}>{t("settings.language")}</Text>
-            <TouchableOpacity
-              onPress={() => setLanguageOpen(true)}
-              accessibilityRole="button"
-              accessibilityLabel={t("settings.language")}
-              accessibilityValue={{ text: currentLanguage?.nativeName }}
-              style={s.field}
-            >
-              <Ionicons name="globe-outline" size={20} color={muted} />
-              <Text style={[s.fieldText, { fontWeight: "500" }]} numberOfLines={1}>
-                {currentLanguage?.nativeName ?? i18n.language}
-              </Text>
-              <Ionicons name="chevron-down" size={18} color={muted} />
-            </TouchableOpacity>
-          </View>
+          {askSetup && (
+            <View>
+              <Text style={s.label}>{t("settings.language")}</Text>
+              <TouchableOpacity
+                onPress={() => setLanguageOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel={t("settings.language")}
+                accessibilityValue={{ text: currentLanguage?.nativeName }}
+                style={s.field}
+              >
+                <Ionicons name="globe-outline" size={20} color={muted} />
+                <Text style={[s.fieldText, { fontWeight: "500" }]} numberOfLines={1}>
+                  {currentLanguage?.nativeName ?? i18n.language}
+                </Text>
+                <Ionicons name="chevron-down" size={18} color={muted} />
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
       )}
 
@@ -653,7 +662,7 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: skin ? "transparent" : colors.background }}>
       {/* A canvas theme's live backdrop shows through, with a veil so text stays readable. */}
-      {skin ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.35)" }]} /> : null}
+      {skin && !themeIsLight ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.35)" }]} /> : null}
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         keyboardVerticalOffset={keyboardOffset}

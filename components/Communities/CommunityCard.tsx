@@ -7,7 +7,6 @@ import Icon from "../ui/Icon";
 import type { Community } from "../../types/community";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_INSET, minimalRow } from "../../theme/minimal";
 import CommunityDescription from "./CommunityDescription";
@@ -19,16 +18,6 @@ interface Props {
   role?: string;
   grouped?: boolean;
   onPress: () => void;
-}
-
-export function formatRelativeTime(dateString: string, t: TFunction): string {
-  const diffDays = Math.floor((Date.now() - new Date(dateString).getTime()) / 86400000);
-  if (diffDays < 1) return t("communities.time.today");
-  if (diffDays === 1) return t("communities.time.yesterday");
-  if (diffDays < 7) return t("communities.time.days", { count: diffDays });
-  if (diffDays < 30) return t("communities.time.weeks", { count: Math.floor(diffDays / 7) });
-  if (diffDays < 365) return t("communities.time.months", { count: Math.floor(diffDays / 30) });
-  return t("communities.time.years", { count: Math.floor(diffDays / 365) });
 }
 
 const CommunityCard: React.FC<Props> = ({ community, role, onPress, grouped }) => {
@@ -80,20 +69,10 @@ const CommunityCard: React.FC<Props> = ({ community, role, onPress, grouped }) =
               <Text style={styles.ownerText}>{t("communities.owner")}</Text>
             </View>
           )}
-          <View style={[styles.timeBadge, isLight && !darkCover && styles.timeBadgeLight]}>
-            <Icon name="Clock" size={11} color={darkCover ? "#fff" : "#a1a1aa"} />
-            <Text style={styles.timeText} numberOfLines={1}>
-              {formatRelativeTime(community.created_at, t)}
-            </Text>
-          </View>
         </View>
         {community.description ? (
           <CommunityDescription text={community.description} style={styles.desc} singleLine />
-        ) : (
-          <Text style={styles.desc} numberOfLines={1}>
-            {t("communities.noDescription")}
-          </Text>
-        )}
+        ) : null}
         {theme === "immersive" && role && !isOwner && (
           <Text style={styles.joined}>{t("communities.joined", { defaultValue: "Joined" })}</Text>
         )}
@@ -140,23 +119,6 @@ const styles = StyleSheet.create({
   // Other light themes wash the banner with white, not black. Written as hsla so
   // the light colour pass (libs/jsx/tone) leaves it as it is.
   bannerScrimLight: { backgroundColor: "hsla(0,0%,100%,0.55)" },
-  // Last item in the title row, pushed to the right edge. It never shrinks,
-  // so a long name ellipsizes before it instead of running underneath.
-  timeBadge: {
-    marginLeft: "auto",
-    flexShrink: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-    backgroundColor: "rgba(0,0,0,0.5)",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.1)",
-  },
-  timeBadgeLight: { backgroundColor: "hsla(0,0%,100%,0.85)", borderColor: "hsla(0,0%,0%,0.08)" },
-  timeText: { color: "#d4d4d8", fontSize: 12, fontWeight: "600" },
   avatarRim: { boxShadow: "0 0 0 1px rgba(199,154,255,0.32), 0 3px 9px rgba(9,5,33,0.4)" },
   avatarWrap: {
     width: 48,

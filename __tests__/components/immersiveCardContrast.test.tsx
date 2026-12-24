@@ -53,7 +53,7 @@ it.each([true, false])("keeps the author, handle and custom actions on the same 
   act(() => tree.unmount());
 });
 
-it("keeps a community banner, lock and clock inside a dark media surface, drawn or uploaded", () => {
+it("keeps a community banner and lock inside a dark media surface, drawn or uploaded", () => {
   const card = (banner_url?: string) => <CommunityCard onPress={() => {}} community={{
     name: "Group", member_count: 7, is_private: true, banner_url, created_at: "2025-01-01",
   } as Community} />;
@@ -62,7 +62,7 @@ it("keeps a community banner, lock and clock inside a dark media surface, drawn 
   const button = () => tree.root.findByType("TouchableOpacity" as any);
   expect(button().props.className).toBe("dark-surface");
   const icons = tree.root.findAllByType("Icon" as any).map(node => node.props);
-  expect(icons).toEqual(expect.arrayContaining(["Lock", "Clock"].map(name => expect.objectContaining({ name, color: "#fff" }))));
+  expect(icons).toEqual(expect.arrayContaining(["Lock"].map(name => expect.objectContaining({ name, color: "#fff" }))));
   expect(tree.root.findAllByType("View" as any).some(node =>
     Array.isArray(node.props.style) && node.props.style[1]?.backgroundColor === "rgba(0,0,0,0.65)"
   )).toBe(true);

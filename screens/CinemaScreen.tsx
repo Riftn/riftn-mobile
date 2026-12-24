@@ -264,10 +264,6 @@ export default function CinemaScreen() {
   // ── Search hub ──
   const header = (
     <View>
-      <View style={styles.eyebrowRow}>
-        <Icon name="Clapperboard" size={14} color="#71717A" />
-        <Text style={styles.eyebrow}>{t("cinema.title")}</Text>
-      </View>
       <Text style={styles.heroTitle} accessibilityRole="header">
         {t("cinema.heroTitle")}
       </Text>
@@ -365,8 +361,6 @@ export default function CinemaScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   headerBtn: { padding: 6 },
-  eyebrowRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
-  eyebrow: { color: "#71717A", fontSize: 11, fontWeight: "600", letterSpacing: 2, textTransform: "uppercase" },
   heroTitle: { color: "#FFFFFF", fontSize: 32, lineHeight: 36, fontWeight: "700", letterSpacing: -1.2, marginTop: 12 },
   body: { color: "#A1A1AA", fontSize: 15, lineHeight: 23 },
   small: { color: "#71717A", fontSize: 12, lineHeight: 18 },

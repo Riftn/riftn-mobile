@@ -11292,6 +11292,11 @@
     },
     "swipeToStart": "Wischen, um zu starten",
     "setup": {
+      "welcome": {
+        "body": "Willkommen bei Riftn. Videos, Livestreams, Chats und Musik an einem Ort.",
+        "start": "Los geht's",
+        "signIn": "Ich habe schon ein Konto"
+      },
       "continue": "Fortfahren",
       "skip": "Überspringen",
       "back": "Zurück",
@@ -16842,6 +16847,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "Wann hast du Geburtstag?",
+      "birthdaySub": "Das bleibt privat und steht nie in deinem Profil.",
       "title": "Willkommen bei Riftn",
       "day": "Tag",
       "month": "Monat",

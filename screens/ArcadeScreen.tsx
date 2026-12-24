@@ -252,7 +252,7 @@ const ArcadeScreen = () => {
         <Text style={styles.intro}>{t("arcade.intro")}</Text>
         {wallet && (
           <PrimaryButton size="sm" neutral title={t("arcade.manageGames", "Manage my games")}
-            style={scroller ? styles.scrollerManage : undefined}
+            style={styles.manage}
             onPress={() => setManageGames(true)} />
         )}
 
@@ -464,7 +464,7 @@ const styles = StyleSheet.create({
   },
   cardBody: { padding: 14, gap: 12 },
   description: { color: "#A1A1AA", fontSize: 12, lineHeight: 18 },
-  scrollerManage: { alignSelf: "flex-start", marginHorizontal: 12, marginBottom: 12 },
+  manage: { alignSelf: "flex-start", marginHorizontal: 12, marginBottom: 12 },
   playButton: {
     flexDirection: "row",
     alignItems: "center",

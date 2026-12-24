@@ -23,19 +23,23 @@ export type OnboardingAudience = 'kids' | 'everyone' | 'mature';
 const PIN_KEY = 'dhb_pending_kids_pin';
 const MATURE_KEY = '@dhb_pending_mature';
 const STEP_KEY = '@dhb_onboarding_step';
+const ANSWERED_KEY = '@dhb_setup_answered';
 
 /** Synchronous mirrors, so useKidsMode can tell in its effect whether to hold off. */
 let pendingPin: string | null = null;
 let pendingMature = false;
+let setupAnswered = false;
 
 async function hydrate(): Promise<void> {
   try {
-    const [pin, mature] = await Promise.all([
+    const [pin, mature, answered] = await Promise.all([
       SecureStore.getItemAsync(PIN_KEY),
       AsyncStorage.getItem(MATURE_KEY),
+      AsyncStorage.getItem(ANSWERED_KEY),
     ]);
     pendingPin = pin || null;
     pendingMature = mature === '1';
+    setupAnswered = answered === '1';
   } catch {
     // Nothing pending is the safe reading: the account settings stay as they are.
   }
@@ -70,6 +74,19 @@ export async function setPendingMature(on: boolean): Promise<void> {
   pendingMature = on;
   if (on) await AsyncStorage.setItem(MATURE_KEY, '1');
   else await AsyncStorage.removeItem(MATURE_KEY);
+}
+
+/**
+ * True once the language and look questions were answered or skipped on this
+ * device, so the profile steps after sign-in do not ask them a second time.
+ */
+export function hasAnsweredSetup(): boolean {
+  return setupAnswered;
+}
+
+export async function markSetupAnswered(): Promise<void> {
+  setupAnswered = true;
+  await AsyncStorage.setItem(ANSWERED_KEY, '1').catch(() => {});
 }
 
 /**

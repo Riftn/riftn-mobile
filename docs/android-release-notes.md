@@ -1,7 +1,7 @@
-Riftn 1.21.1 for Android
+Riftn 1.21.2 for Android
 
-- Incoming calls keep ringing while the app starts, including when the phone is locked.
-- Tapping Enter in the Christmas Jackpot brings the payment confirmation into view. You can cancel before spending tokens.
-- Wide videos keep their framing when you swipe between Shorts. Animated photos pause in the background.
+- Share straight into Riftn from any app: photos, videos, files, links and text. Pick a chat, a group or a new post.
+- The people you message most show in the top row of your phone's share menu.
+- Share several photos at once.
 
 Download `dehub.apk` below and open it on your Android phone to install the update.

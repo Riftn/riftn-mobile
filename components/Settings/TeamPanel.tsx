@@ -12,7 +12,7 @@ import { searchAccounts } from '../../services/search.service';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Pressable, ActivityIndicator } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Icon from '../ui/Icon';
 import CustomSwitch from '../ui/CustomSwitch';
@@ -760,7 +760,7 @@ const TeamPanel: React.FC<{ preview?: TeamOverview }> = ({ preview }) => {
               {teams.map((team, i) => (
                 <React.Fragment key={team.owner.address}>
                   {i > 0 && <Divider />}
-                  <View className="flex-row items-center p-3">
+                  <Pressable className="flex-row items-center p-3" accessible={false} disabled={!!busy} onPress={() => void open(team.owner.address)}>
                     <Face person={team.owner} />
                     <View className="w-3" />
                     <PersonLine person={team.owner} extra={roleCopy(t, team.role).title} />
@@ -773,7 +773,7 @@ const TeamPanel: React.FC<{ preview?: TeamOverview }> = ({ preview }) => {
                       onPress={() => void open(team.owner.address)}
                       testID={`team-open-${team.owner.username || team.owner.address}`}
                     />
-                  </View>
+                  </Pressable>
                 </React.Fragment>
               ))}
             </SettingsSection>
