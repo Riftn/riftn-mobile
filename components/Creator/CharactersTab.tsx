@@ -7,6 +7,7 @@ import SmartImage from '../common/SmartImage';
 import PageContentSkeleton from '../common/PageContentSkeleton';
 import { KitButton, PageEmpty, PageTabs } from '../page/PageKit';
 import { useUser } from '../../context/AuthContext';
+import { useOpenSignIn } from '../../hooks/useOpenSignIn';
 import { useSearchFieldMaterial } from '../../hooks/useSearchFieldMaterial';
 import { KeepDarkScope } from '../../libs/jsx/tone';
 import { toastError, toastSuccess } from '../../libs/toast';
@@ -26,6 +27,7 @@ export function CharactersTab({ onUse }: { onUse: (character: UserCharacter) => 
   const wallet = (user?.walletAddress || user?.address || '').toLowerCase() || null;
   const searchField = useSearchFieldMaterial();
   const queryClient = useQueryClient();
+  const openSignIn = useOpenSignIn();
   const [filter, setFilter] = useState<'mine' | 'public'>('mine');
   const [search, setSearch] = useState('');
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -47,7 +49,7 @@ export function CharactersTab({ onUse }: { onUse: (character: UserCharacter) => 
   const shown = needle ? inFilter.filter(item => `${item.name} ${item.slug} ${item.description}`.toLowerCase().includes(needle)) : inFilter;
 
   const openForm = (character: UserCharacter | null) => {
-    if (!wallet) { toastError(t('copy.a833fbf7c2c4', { defaultValue: 'Connect your wallet to create characters.' })); return; }
+    if (!wallet) { openSignIn(); return; }
     setEditing(character);
     setSheetOpen(true);
   };

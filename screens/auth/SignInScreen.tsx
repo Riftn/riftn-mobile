@@ -1050,6 +1050,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
                 <EmailCodeEntry
                   codeRevision={codeRevision}
                   email={pendingPhone}
+                  checksItself={!canLinkPhone || addPhonePasskey}
                   onSubmit={handlePhoneCodeSubmit}
                   onBack={() => { setInlineError(null); setAuthStep("main"); }}
                   onResend={handleResendPhoneCode}

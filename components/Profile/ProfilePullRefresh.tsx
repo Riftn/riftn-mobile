@@ -12,6 +12,7 @@ import Svg, { Rect } from 'react-native-svg';
 import { SmartImage } from '../common/SmartImage';
 import { PULL_CANCEL_MS, PULL_RETURN_MS, pullForDrag, pullSpringProgress } from '../../libs/pill-pull-motion';
 import { PROFILE_COVER_HEIGHT } from './useProfileCollapse';
+import { useAppTheme } from '../../context/ThemeContext';
 
 /**
  * Pull down at the top of a profile to reload it (phone web does the same).
@@ -30,6 +31,8 @@ const DONE_MS = 700;
 export interface ProfilePullMotion {
   distance: SharedValue<number>;
   phase: SharedValue<number>;
+  /** A stretched copy stands in for the list's cover while pulling. */
+  stretch?: boolean;
 }
 
 export const ProfilePullContext = createContext<ProfilePullMotion | null>(null);
@@ -124,19 +127,19 @@ const AnimatedLayer = Animated.createAnimatedComponent(View);
  * so it fills the gap down to the cover's moved bottom edge. Two pre-blurred
  * copies, faded by gradient masks, make the blur deepen toward the top.
  */
-export function ProfilePullCover({ motion, source }: { motion: ProfilePullMotion; source: ImageSourcePropType | { uri: string } }) {
+export function ProfilePullCover({ motion, source, height = PROFILE_COVER_HEIGHT }: { motion: ProfilePullMotion; source: ImageSourcePropType | { uri: string }; height?: number }) {
   const { width } = useWindowDimensions();
   const layer = useAnimatedStyle(() => {
     const d = motion.distance.value;
-    return { opacity: d > 0.5 ? 1 : 0, transform: [{ scale: 1 + d / PROFILE_COVER_HEIGHT }] };
-  });
+    return { opacity: d > 0.5 ? 1 : 0, transform: [{ scale: 1 + d / height }] };
+  }, [height]);
   const blur = useAnimatedStyle(() => ({ opacity: Math.min(1, motion.distance.value / PROFILE_PULL_THRESHOLD * 1.25) }));
   const image = (radius?: number) => (
     <SmartImage source={source as any} recyclingKey={`pull-${radius ?? 0}`} blurRadius={radius} contentFit="cover" style={StyleSheet.absoluteFill} />
   );
   return (
-    <View pointerEvents="none" style={[styles.coverClip, { width }]}>
-      <AnimatedLayer style={[styles.cover, { width, transformOrigin: 'top' }, layer]}>
+    <View pointerEvents="none" style={[styles.coverClip, { width, height: height + 200 }]}>
+      <AnimatedLayer style={[styles.cover, { width, height, transformOrigin: 'top' }, layer]}>
         {image()}
         {/* 8% oversize keeps the blurred copies' soft edges off screen. */}
         <AnimatedLayer style={[StyleSheet.absoluteFill, styles.blurOversize, blur]}>
@@ -155,7 +158,8 @@ export function ProfilePullCover({ motion, source }: { motion: ProfilePullMotion
 /** Hides the list's own cover while the stretched copy is showing. */
 export function useProfileCoverHidden() {
   const motion = useProfilePull();
-  return useAnimatedStyle(() => ({ opacity: motion && motion.distance.value > 0.5 ? 0 : 1 }));
+  const stretch = !!motion?.stretch;
+  return useAnimatedStyle(() => ({ opacity: motion && stretch && motion.distance.value > 0.5 ? 0 : 1 }), [motion, stretch]);
 }
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
@@ -220,8 +224,8 @@ export function useProfileAvatarPop() {
 const styles = StyleSheet.create({
   frame: { flex: 1 },
   blurOversize: { transform: [{ scale: 1.08 }] },
-  coverClip: { position: 'absolute', top: 0, left: 0, height: PROFILE_COVER_HEIGHT + 200, overflow: 'hidden' },
-  cover: { position: 'absolute', top: 0, left: 0, height: PROFILE_COVER_HEIGHT },
+  coverClip: { position: 'absolute', top: 0, left: 0, overflow: 'hidden' },
+  cover: { position: 'absolute', top: 0, left: 0 },
 });
 
 /** Wraps a profile list: the pull gesture, the stretched cover behind it and the shift. */
@@ -231,12 +235,19 @@ export function ProfilePullFrame({ pull, cover, children }: {
   children: React.ReactNode;
 }) {
   const shift = useProfilePullShift(pull.motion);
+  const { theme } = useAppTheme();
+  const { width } = useWindowDimensions();
+  // The copy has to be the cover on the page: Immersive draws it three times as
+  // wide as tall, and Scroller folds it away, so there is nothing to stretch.
+  const coverHeight = theme === 'immersive' ? width / 3 : PROFILE_COVER_HEIGHT;
+  const stretch = !!cover && theme !== 'scroller';
+  const motion = useMemo(() => ({ ...pull.motion, stretch }), [pull.motion, stretch]);
   return (
-    <ProfilePullContext.Provider value={pull.motion}>
+    <ProfilePullContext.Provider value={motion}>
       <HomePullRefreshContext.Provider value={pull.listProvider}>
         <GestureDetector gesture={pull.gesture}>
           <View style={styles.frame}>
-            {!!cover && <ProfilePullCover motion={pull.motion} source={cover} />}
+            {stretch && <ProfilePullCover motion={pull.motion} source={cover!} height={coverHeight} />}
             <Animated.View style={[styles.frame, shift]}>{children}</Animated.View>
           </View>
         </GestureDetector>

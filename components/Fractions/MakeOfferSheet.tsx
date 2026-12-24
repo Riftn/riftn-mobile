@@ -14,6 +14,7 @@ import { DhbCoin } from "../common/DhbCoin";
 import { FractionSheet, NumberField, Panel, PanelRow, PrimaryButton, sheetStyles } from "./SheetParts";
 import { fmt } from "./fractionFormat";
 import { toastError, toastSuccess } from "../../libs/toast";
+import { useOpenSignIn } from "../../hooks/useOpenSignIn";
 import { TOTAL_FRACTIONS, useCreateOffer, useFractionWallet } from "../../hooks/useFractionMarket";
 
 export interface OfferTarget {
@@ -32,6 +33,7 @@ interface Props {
 const MakeOfferSheet: React.FC<Props> = ({ target, onClose }) => {
   const { t } = useTranslation();
   const wallet = useFractionWallet();
+  const openSignIn = useOpenSignIn();
   const [quantity, setQuantity] = useState("");
   const [price, setPrice] = useState("");
   const createOffer = useCreateOffer();
@@ -48,7 +50,7 @@ const MakeOfferSheet: React.FC<Props> = ({ target, onClose }) => {
   const isValid = qty > 0 && prc > 0;
 
   const handleSubmit = async () => {
-    if (!wallet) return toastError(null, t("fractions.signInFirst"));
+    if (!wallet) return openSignIn();
     if (target.targetSeller && target.targetSeller.toLowerCase() === wallet) {
       return toastError(null, t("fractions.cannotOfferOwn"));
     }

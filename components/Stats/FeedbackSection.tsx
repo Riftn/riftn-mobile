@@ -10,6 +10,7 @@ import { useUser, useAuthState } from "../../context/AuthContext";
 import { supabase } from "../../services/supabase";
 import { withWalletHeader } from "../../libs/supabase-wallet-client";
 import { toastError, toastSuccess } from "../../libs/toast";
+import { useOpenSignIn } from "../../hooks/useOpenSignIn";
 import { KitButton, PageSection } from "../page/PageKit";
 import Avatar from "../common/Avatar";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
@@ -44,6 +45,7 @@ export default function FeedbackSection({ source }: { source?: 'converter' | 'mi
   const bodyLimit = MAX_LENGTH - prefix.length;
   const user = useUser();
   const { isSignedIn } = useAuthState();
+  const openSignIn = useOpenSignIn();
   const walletAddress = user?.walletAddress || user?.address || null;
 
   const [body, setBody] = useSurfaceDraft("components/Stats/FeedbackSection.tsx:body", "");
@@ -237,15 +239,11 @@ export default function FeedbackSection({ source }: { source?: 'converter' | 'mi
 
             <View style={styles.submitRow}>
               <KitButton
-                disabled={!canSubmit}
-                onPress={handleSubmit}
-                label={t(submitting ? 'stats.feedback.sending' : 'stats.feedback.submit')}
+                disabled={isSignedIn && !canSubmit}
+                onPress={isSignedIn ? handleSubmit : () => openSignIn()}
+                label={isSignedIn ? t(submitting ? 'stats.feedback.sending' : 'stats.feedback.submit') : t("stats.feedback.signedOut", "Sign in to leave feedback")}
               />
-              <Text style={styles.counter}>
-                {!isSignedIn
-                  ? t("stats.feedback.signedOut", "Sign in to leave feedback")
-                  : `${trimmed.length}/${bodyLimit}`}
-              </Text>
+              {isSignedIn ? <Text style={styles.counter}>{`${trimmed.length}/${bodyLimit}`}</Text> : null}
             </View>
           </>
         )}

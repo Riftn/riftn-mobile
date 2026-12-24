@@ -93,6 +93,25 @@ describe("useGlidingLine", () => {
     unmount();
   });
 
+  it("never slides back while a video stutters into life", () => {
+    const { clock, line, unmount } = setup();
+    let before = 0;
+    // Starts, stalls while it loads (the same moment over and over, once a touch behind), then plays.
+    const ticks = [0.05, 0.2, 0.2, 0.2, 0.2, 0.15, 0.2, 0.25, 0.3, 0.55, 0.8, 1.05, 1.3, 1.55, 1.8, 2.05];
+    for (const at of ticks) {
+      for (let t = 0; t < 250; t += 10) {
+        jest.advanceTimersByTime(10);
+        expect(line.read()).toBeGreaterThanOrEqual(before);
+        before = line.read();
+      }
+      act(() => clock.setValue(at / TOTAL));
+      expect(line.read()).toBeGreaterThanOrEqual(before);
+      before = line.read();
+    }
+    expect(Math.abs(before * TOTAL - 2.05)).toBeLessThan(0.3);
+    unmount();
+  });
+
   it("does not stop when the app was busy and the ticks are only late", () => {
     const { clock, line, unmount } = setup();
     for (let i = 1; i <= 12; i++) { jest.advanceTimersByTime(250); act(() => clock.setValue((i * 0.25) / TOTAL)); }

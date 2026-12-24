@@ -14,7 +14,8 @@ import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import ScreenHeader from '../components/ScreenHeader';
-import { KitButton, PageTabs } from '../components/page/PageKit';
+import { KitButton, PageEmpty, PageTabs } from '../components/page/PageKit';
+import { useOpenSignIn } from '../hooks/useOpenSignIn';
 import { CharactersTab } from '../components/Creator/CharactersTab';
 import { characterCover, characterPrompt, type UserCharacter } from '../services/characters.service';
 import SubscriptionCreditsPill from '../components/SubscriptionCreditsPill';
@@ -60,6 +61,7 @@ const STAGE_ACCENT: Record<string, { colors: [string, string, ...string[]]; ink:
 export default function CreatorScreen() {
   const { t } = useTranslation();
   const nav = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
+  const openSignIn = useOpenSignIn();
   const route = useRoute<RouteProp<AppStackParamList, ScreenNames.Creator>>();
   const [tab, setTab] = useState<CreatorTab>(route.params?.tab ?? 'explore');
   useEffect(() => { if (route.params?.tab) setTab(route.params.tab); }, [route.params?.tab]);
@@ -275,7 +277,9 @@ export default function CreatorScreen() {
         onEndReached={() => { if (tab === 'library' && query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage(); }}
         columnWrapperStyle={{ gap: GAP, paddingHorizontal: PAD }}
         contentContainerStyle={{ paddingBottom: 32, gap: GAP }}
-        ListEmptyComponent={tab !== 'library' ? null : <Text className="px-4 text-theme-neutrals-400">{!wallet ? t('creator.signInToSee') : query.error instanceof Error ? query.error.message : query.isLoading ? '' : t('creator.libraryEmpty')}</Text>}
+        ListEmptyComponent={tab !== 'library' ? null : !wallet ? (
+          <PageEmpty icon="creator" title={t('creator.signInToSee')} action={<KitButton label={t('common.signIn')} onPress={() => openSignIn()} />} />
+        ) : <Text className="px-4 text-theme-neutrals-400">{query.error instanceof Error ? query.error.message : query.isLoading ? '' : t('creator.libraryEmpty')}</Text>}
         renderItem={renderAsset}
         initialNumToRender={6}
         maxToRenderPerBatch={6}

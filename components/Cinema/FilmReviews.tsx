@@ -12,6 +12,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
 import { useUser } from "../../context/AuthContext";
 import { toastError, toastSuccess } from "../../libs";
+import { useOpenSignIn } from "../../hooks/useOpenSignIn";
+import { KitButton } from "../page/PageKit";
 import {
   deleteFilmReview,
   fetchFilmReviews,
@@ -66,6 +68,7 @@ export default function FilmReviews({
 }) {
   const { t } = useTranslation();
   const user = useUser();
+  const openSignIn = useOpenSignIn();
   const me = (user?.walletAddress || user?.address || "").toLowerCase() || null;
   const qc = useQueryClient();
   const queryKey = ["film-reviews", objectType, justwatchId] as const;
@@ -202,7 +205,10 @@ export default function FilmReviews({
           )}
         </View>
       ) : (
-        <Text style={[styles.muted, { marginTop: 12 }]}>{t("cinema.signInToReview")}</Text>
+        <View style={{ marginTop: 12, gap: 10, alignItems: "flex-start" }}>
+          <Text style={styles.muted}>{t("cinema.signInToReview")}</Text>
+          <KitButton label={t("common.signIn")} onPress={() => openSignIn()} />
+        </View>
       )}
 
       {others.map((review) => (
