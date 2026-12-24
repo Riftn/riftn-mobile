@@ -2906,7 +2906,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           onDownloadVideo={isVideo && !isLive && !isActuallyGated && !matureGate.isGated
             ? () => { const url = postFileUrl; if (url) void downloadVideo({ url, title: localTitle || "video", username: minterUser?.username || item.minterUsername, postId: tokenId, thumbnail: thumbnail || null, avatarUrl: avatarSource ? cdnImageSource(getAvatarUrl(avatarSource, 0)) : undefined }); }
             : undefined}
-          onRemix={isVideo && !isLive && isPublicPost && !isHidden && !requiresVideoAccess && !isActuallyGated && !matureGate.isGated && !rawContentWarning.hidden && !!postFileUrl && tokenId != null && (!(edits.quotePolicy ?? item.quotePolicy) || (edits.quotePolicy ?? item.quotePolicy) === "public" || !!isOwnerPost)
+          onRemix={isVideo && !isLive && isPublicPost && !isHidden && !requiresVideoAccess && !isActuallyGated && !matureGate.isGated && !rawContentWarning.hidden && !!postFileUrl && tokenId != null
             ? mode => requireAuth(() => navigation.navigate(ScreenNames.VideoRemix, { mode, tokenId, videoUrl: postFileUrl, sourceUrl: shareUrl, title: localTitle || "Remix", creator: minterUser?.username || item.minterUsername || displayName }))
             : undefined}
           canDub={isVideo && !isLive && !isActuallyGated}
