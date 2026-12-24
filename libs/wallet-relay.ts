@@ -1,3 +1,5 @@
+import { AppState } from 'react-native';
+
 type Relay = {
   connected?: boolean;
   restartTransport: () => Promise<void>;
@@ -27,6 +29,39 @@ export async function prepareWalletRelay(provider: any): Promise<void> {
   }
 }
 
+/**
+ * Resolves once the app is in front. A wallet app stays in front after it
+ * approves a connection, and Android blocks opening another app from behind
+ * it: a signature asked for right then never shows, and signing in just loops.
+ */
+export function whenAppActive(): Promise<void> {
+  if (AppState.currentState === 'active') return Promise.resolve();
+  return new Promise(resolve => {
+    const watch = AppState.addEventListener('change', state => {
+      if (state !== 'active') return;
+      watch.remove();
+      resolve();
+    });
+  });
+}
+
+/**
+ * The phone suspends the socket while the wallet app is in front, so its
+ * answer is missed. Reconnecting on the way back collects what was missed.
+ * Returns the stop.
+ */
+export function keepRelayAwake(provider: any, onBack?: () => void): () => void {
+  let away = AppState.currentState === 'background';
+  const watch = AppState.addEventListener('change', state => {
+    if (state === 'background') away = true;
+    if (state !== 'active' || !away) return;
+    away = false;
+    onBack?.();
+    void prepareWalletRelay(provider).catch(() => {});
+  });
+  return () => watch.remove();
+}
+
 export function isWalletRelayPublishError(error: unknown): boolean {
   let current: any = error;
   for (let depth = 0; current && depth < 5; depth++, current = current.cause) {
@@ -37,16 +72,25 @@ export function isWalletRelayPublishError(error: unknown): boolean {
 }
 
 /** A missing wallet response must release the login controls without replaying it. */
-export async function waitForWalletSignature<T>(request: () => Promise<T>): Promise<T> {
+export async function waitForWalletSignature<T>(request: () => Promise<T>, provider?: unknown, limitMs = 120_000): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let sleep = () => {};
   try {
     return await Promise.race([
       request(),
       new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error('Wallet signature timed out')), 120_000);
+        const arm = () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => reject(new Error('Wallet signature timed out')), limitMs);
+        };
+        arm();
+        // Time spent in the wallet app does not count: the answer is only
+        // collected once the person is back.
+        sleep = keepRelayAwake(provider, arm);
       }),
     ]);
   } finally {
+    sleep();
     clearTimeout(timer);
   }
 }

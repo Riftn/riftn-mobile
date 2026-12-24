@@ -1,6 +1,6 @@
 import { getSigningProvider } from "./provider.registry";
 import { fetchWalletChallenge, type WalletProofPurpose } from './wallet-challenge';
-import { prepareWalletRelay, waitForWalletSignature } from './wallet-relay';
+import { prepareWalletRelay, waitForWalletSignature, whenAppActive } from './wallet-relay';
 import { utils } from 'ethers';
 
 export interface StoredSignatureMeta {
@@ -27,13 +27,14 @@ export async function getOrCreateAuthSignature(
   }
 
   let signature: string;
+  await whenAppActive();
   await prepareWalletRelay(injected);
   try {
     try {
       signature = await waitForWalletSignature<string>(() => injected.request({
         method: "personal_sign",
         params: [encodedMessage, address],
-      }));
+      }), injected);
     } catch (error: any) {
       // Changing parameter order only fixes an invalid-params response. A
       // cancellation or broken WalletConnect transport must not prompt twice.
@@ -41,7 +42,7 @@ export async function getOrCreateAuthSignature(
       signature = await waitForWalletSignature<string>(() => injected.request({
         method: "personal_sign",
         params: [address, encodedMessage],
-      }));
+      }), injected);
     }
   } catch (e: any) {
     throw new Error(e?.message || "Signing message failed");
