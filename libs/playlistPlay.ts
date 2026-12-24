@@ -11,7 +11,7 @@
  * neither player has a gate for them.
  */
 
-import { getAudioUrl, getImageUrl } from "./misc";
+import { getAudioUrl, getAvatarUrl, getImageUrl } from "./misc";
 import { isReelVideo } from "./profileReel";
 import { canOpenPostVideoViewer } from "../navigation/postVideoViewerParams";
 import type { AudioPostTrack } from "./audio-post-playback";
@@ -54,12 +54,16 @@ export function playlistMedia(rows: readonly UnifiedFeedItem[], fallbackTitle: s
       const minter = item.minterUser || {};
       const title = String(item.name || item.title || "").trim();
       const art = item.imageUrl || item.thumbnailUrl;
+      // No cover: the artist's picture, as on web. A dead link comes back as a
+      // name, not an address, and leaves the player's own icon.
+      const avatar = getAvatarUrl(minter.avatarImageUrl || item.minterAvatarUrl, 80);
+      const face = avatar.startsWith("http") ? avatar : undefined;
       tracks.push({
         tokenId: id,
         audioUrl: getAudioUrl(item.audioUrl),
         title: title && title.toLowerCase() !== "untitled" ? title : fallbackTitle,
         artist: minter.displayName || minter.username || item.minterDisplayName || item.minterUsername || fallbackArtist,
-        artworkUrl: art ? getImageUrl(art, COVER_WIDTH) : undefined,
+        artworkUrl: art ? getImageUrl(art, COVER_WIDTH) : face,
       });
       continue;
     }
