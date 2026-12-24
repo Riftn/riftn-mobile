@@ -598,10 +598,7 @@ export const RecordedStageCard: React.FC<{
         <View style={[styles.body, isMinimal && m.body, (hasRecording || isMine) && styles.bodyTop, colourful && styles.recordedDetails]}>
           {!colourful && (
             <View style={styles.topRow}>
-              <View style={[styles.chip, isMinimal && m.outline]}>
-                <Icon name="Clock" size={12} color="#D4D4D8" />
-                <Text style={styles.chipText}>{t("stages.ended")}</Text>
-              </View>
+              <Text style={styles.metaText}>{t("stages.ended")}</Text>
               <View style={styles.topActions}>
                 {attendance}
                 <Icon name="ChevronRight" size={16} color="rgba(255,255,255,0.45)" />

@@ -359,9 +359,9 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
   return (
     <View className="border-t border-white/25">
       {editingMessage && !recorder.isRecording && !uploadingVoice && (
-        <View className="flex-row items-center px-4 py-2 bg-white/5 border-l-2 border-amber-500 mx-3 mt-2 rounded-lg">
+        <View className="flex-row items-center px-4 py-2 bg-white/5 mx-3 mt-2 rounded-lg">
           <View className="flex-1 mr-2">
-            <Text className="text-amber-400 text-[11px] font-medium">{t("liveChat.editingMessage")}</Text>
+            <Text className="text-white text-[11px] font-medium">{t("liveChat.editingMessage")}</Text>
             <Text className="text-white/40 text-xs" numberOfLines={1}>
               {editingMessage.content}
             </Text>

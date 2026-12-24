@@ -554,7 +554,7 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
       const mine = !!myAddress && String(item.user?.address || item.address || "").toLowerCase() === myAddress;
       const plain = <ChatBubble a={item} onUserPress={handleUserPress} onHold={onHold} onShowReactors={mine ? onShowReactors : undefined} me={myAddress} />;
       const highlighted = highlightId && item.id === highlightId
-        ? <View style={{ backgroundColor: "rgba(255,213,74,0.22)", borderRadius: 10, borderLeftWidth: 3, borderLeftColor: "rgba(255,213,74,0.9)" }}>{plain}</View>
+        ? <View style={{ backgroundColor: "rgba(255,213,74,0.22)", borderRadius: 10 }}>{plain}</View>
         : plain;
       const bubble = onReply && item.status === StreamActivityType.MESSAGE && item.id && !item.optimistic
         ? <SwipeToReply onReply={onReply} payload={item} enabled={!holding}>{highlighted}</SwipeToReply>

@@ -27,6 +27,7 @@ import {
   savedFoldersKey, sendToSaved, setSavedMessage, useSavedFolders, useSavedMessages,
   type SavedFolder, type SavedFolders, type SavedMessage,
 } from '../../services/dm/saved-messages';
+import PageContentSkeleton from '../common/PageContentSkeleton';
 
 interface Props {
   initialText?: string;
@@ -387,7 +388,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
               </View>
             </View>
           )}
-          {list.isLoading && <Text style={{ color: MUTED, fontSize: 13, paddingVertical: 8 }}>{t('common.loading', { defaultValue: 'Loading…' })}</Text>}
+          {list.isLoading && <PageContentSkeleton section style={{ paddingHorizontal: 0, paddingVertical: 8 }} />}
           {list.isError && <Text style={{ color: INK, paddingVertical: 8 }} onPress={() => void list.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</Text>}
           {empty && (
             <Text style={{ color: MUTED, fontSize: 13, paddingVertical: 24, textAlign: 'center' }}>

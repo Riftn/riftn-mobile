@@ -11,6 +11,7 @@ import {
   MAX_SAVED_FOLDER_NAME, newSavedFolderId, putSavedFolders, savedFolderTree, savedFoldersKey, setSavedMessage, useSavedFolders,
   type SavedFolder, type SavedFolders,
 } from '../../services/dm/saved-messages';
+import PageContentSkeleton from '../common/PageContentSkeleton';
 
 const MUTED = '#A1A1AA';
 /** Written dark: System Light's tone pass turns it to ink. */
@@ -126,7 +127,7 @@ export function SaveToFolderSheet({ address, target, onClose }: {
       </View>
       <SheetScrollView style={{ maxHeight: 460 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }} keyboardShouldPersistTaps="handled">
         {folders.isLoading
-          ? <Text style={{ color: MUTED, fontSize: 13, paddingVertical: 8 }}>{t('common.loading', { defaultValue: 'Loading…' })}</Text>
+          ? <PageContentSkeleton section style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
           : <SavedFolderPickList address={address} folders={folders.data?.folders ?? []} busy={busy} onPick={(id) => void save(id)} />}
       </SheetScrollView>
     </GlassModal>

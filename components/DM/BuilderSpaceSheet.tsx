@@ -18,6 +18,7 @@ import { useUser } from "../../context/AuthContext";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { builderApi, type BuilderProjectSummary } from "../../services/builder.service";
 import { fetchBuildListings, publishToArcade, setBuildOnArcade } from "../../services/builder-arcade.service";
+import PageContentSkeleton from '../common/PageContentSkeleton';
 
 const BUSY = new Set(["queued", "generating", "publishing", "updating"]);
 
@@ -102,7 +103,7 @@ export default function BuilderSpaceSheet({ visible, onClose }: { visible: boole
         {!wallet ? (
           <Text style={dim}>{t("builderSpace.signIn", "Sign in to see your builds.")}</Text>
         ) : builds.isLoading ? (
-          <Text style={dim}>{t("builderSpace.loading", "Loading your builds…")}</Text>
+          <PageContentSkeleton section style={{ paddingHorizontal: 0, paddingTop: 12 }} />
         ) : builds.isError ? (
           <View style={{ gap: 8, alignItems: "flex-start" }}>
             <Text style={dim}>{t("builderSpace.loadError", "Couldn't load your builds.")}</Text>
