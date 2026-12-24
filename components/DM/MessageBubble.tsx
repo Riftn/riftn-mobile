@@ -328,6 +328,8 @@ interface MessageBubbleProps {
   groupLast?: boolean;
   /** Your last line they have read, with unread ones under it: shows its ticks inside a run too. */
   showTicks?: boolean;
+  /** Settings > Messages: time and ticks sit beside the words of every line you send. */
+  ticksBeside?: boolean;
   onLongPress?: (
     message: DmMessage,
     layout: MessageLayout,
@@ -373,6 +375,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   groupFirst = true,
   groupLast = true,
   showTicks = false,
+  ticksBeside = false,
   onLongPress,
   onImagePress,
   onVideoPress,
@@ -932,6 +935,19 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
     </View>
   ), [timeStr, isMine, message.isRead, message.encrypted, message, isUploadFailed, t]);
 
+
+  // Beside the words only when the bubble is nothing but words. Cards, photos and
+  // right-to-left lines (which end on the left) keep their own line under them.
+  const ticksInline = ticksBeside && isMine && hasText && mediaItems.length === 0 && !encMedia && !isVoice && !isMarker
+    && !ownPrivatePhoto && !publicQuote && !momentReply && !sharedLink && !translationStatus && !message.undecryptable
+    && assetRefs.length === 0 && assistantActions.length === 0 && !isPaidMsg && !isUploadFailed
+    && !/https?:\/\/|[\u0590-\u08FF]/i.test(translated ?? assetDisplayText ?? "");
+  // Unbreakable and as wide as the row drawn over it, so the row never covers a word.
+  const ticksRoom = ticksInline ? (
+    <Text style={{ fontSize: 11, color: "transparent" }}>
+      {`\u2002${timeStr.replace(/\s/g, "\u00a0")}${(message as { isEdited?: boolean }).isEdited ? `\u00a0·\u00a0${t("communities.chatPanel.edited", { defaultValue: "edited" })}` : ""}${"\u00a0".repeat((message.encrypted ? 6 : 0) + (message.whenOnline && !message.isRead ? 6 : 0) + 7)}\u2060`}
+    </Text>
+  ) : null;
 
   // Tail corner: the last line of a run keeps the small 2px tail corner, lines
   // inside the run get 6px on that side, and every line after the first gets
@@ -1527,6 +1543,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                       onLongPress={handleLongPress}
                     style={chatTextStyle}
                     fontSize={15 * textScale}
+                    trailing={ticksRoom}
                     />
                   )}
                   {translationStatus}
@@ -1618,7 +1635,11 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
               // Inside a run only the last line carries the time; a line that
               // is still sending, failed, or paid keeps its row.
               isMarker || (ownPrivatePhoto && message.destruct?.openedAt) ? null
-                : groupLast || showTicks || isOpenTimerTile || isPaidMsg || isUploadFailed || (message as OptimisticMessage)._optimistic ? (
+                : ticksInline ? (
+                <View className="pb-2" pointerEvents="none">
+                  <View style={{ position: "absolute", right: 12, bottom: 8 }}>{renderStatusRow()}</View>
+                </View>
+              ) : groupLast || showTicks || isOpenTimerTile || isPaidMsg || isUploadFailed || (message as OptimisticMessage)._optimistic ? (
                 <View className="px-3 pb-1.5">
                   {renderStatusRow()}
                 </View>

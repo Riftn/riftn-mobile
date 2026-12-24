@@ -2664,6 +2664,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
             // Read this far, not further: the ticks show here too, inside a run.
             // Settings > Messages can ask for them under every sent message.
             showTicks={mine && (everyTick || !!item.isRead && !!newer && isMine(newer) && !newer.isRead)}
+            ticksBeside={mine && everyTick}
             onLongPress={onLongPressMessage}
             onVideoPress={openVideo}
             localMediaUri={(item as OptimisticMessage)?._localMediaUri}

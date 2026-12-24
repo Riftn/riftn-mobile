@@ -44,6 +44,8 @@ export function createVisualActivity() {
     // A live room holds its own options, tip and share sheets. Opening one blurs
     // the Android window, and closing the room for that took the sheet with it.
     isLiveRoomAllowed: () => foreground && !callBusy && !publishers && !storyViewerOpen,
+    // What a Stories page plays itself: the open viewer only holds back the feed behind it.
+    isStoryPlaybackAllowed: () => foreground && focused && settled && !callBusy && !publishers,
     isFeedPlaybackAllowed: () => foreground && focused && settled && !callBusy && !publishers && !storyViewerOpen,
     setStoryViewerOpen: (next: boolean) => {
       if (storyViewerOpen === next) return;
@@ -66,9 +68,9 @@ export const visualActivity = createVisualActivity();
 // A profile can slide out and stay mounted without its navigation route blurring.
 export const ProfileSongVisibleContext = createContext(true);
 export const FeedPlaybackActiveContext = createContext(true);
-export const useFeedPlaybackAllowed = () => {
+export const useFeedPlaybackAllowed = (inStory = false) => {
   const surfaceActive = useContext(FeedPlaybackActiveContext);
-  const appActive = useSyncExternalStore(visualActivity.subscribe, visualActivity.isFeedPlaybackAllowed, () => true);
+  const appActive = useSyncExternalStore(visualActivity.subscribe, inStory ? visualActivity.isStoryPlaybackAllowed : visualActivity.isFeedPlaybackAllowed, () => true);
   return surfaceActive && appActive;
 };
 export const useFeedSurfaceActive = () => {

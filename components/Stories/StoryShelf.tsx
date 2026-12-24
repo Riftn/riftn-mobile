@@ -36,6 +36,8 @@ import { byLatest, activityLabel, colors, detailOf, elapsed, isSoftTag, RIFTN_AC
 import { activityItem, groupFor, type ActivityPlay } from "./activity-play";
 import { useExtraActivity } from "./useExtraActivity";
 import { useShelfJackpot } from "./useShelfJackpot";
+import { useShelfTv } from "./useShelfTv";
+import { TV_FACE, TV_SCENE, tvKey, tvPath } from "../../libs/shelf-tv";
 import { JACKPOT_FACE, JACKPOT_KEY, JACKPOT_PATH } from "../../libs/jackpot-shelf";
 import { tokenLabel } from "../../libs/token-label";
 import { useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
@@ -103,6 +105,7 @@ function useShelfState() {
   const { hidden } = useActivityShelfPreferences();
   const extras = useExtraActivity(me, !hidden);
   const { jackpot, openJackpot } = useShelfJackpot(!hidden);
+  const { tv, openTv } = useShelfTv(!hidden);
   const liveHosts = [...new Set(live.map(item => (item.wallet || "").toLowerCase()).filter(Boolean).concat(rooms.map(room => room.hostAddress.toLowerCase()), extras.map(row => row.wallet.toLowerCase())))].slice(0, 100).sort().join(",");
   const { storiesEnabled, storiesSettingLoading } = useStoriesEnabled();
   const shelfEnabled = storiesEnabled || !!liveHosts;
@@ -113,7 +116,7 @@ function useShelfState() {
   // Lives arrive a beat after the shelf, and the shelf then checks their hosts
   // again. Until both are in, an empty row is not an answer yet.
   const vetting = liveLoading || (!!data && !isError && (data.askedHosts ?? "") !== liveHosts);
-  return { user, me, live, rooms, extras, jackpot, openJackpot, openLive, canSeeMature, storiesEnabled, data, isLoading, waiting, vetting };
+  return { user, me, live, rooms, extras, jackpot, openJackpot, tv, openTv, openLive, canSeeMature, storiesEnabled, data, isLoading, waiting, vetting };
 }
 
 /**
@@ -143,11 +146,12 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const { t, i18n } = useTranslation();
   const { ink } = usePillColors();
   const { requireAuth } = useAuthActions();
-  const { user, me, live, rooms, extras, jackpot: jackpotUp, openJackpot, openLive, canSeeMature, storiesEnabled, data, isLoading, waiting, vetting } = useShelfState();
+  const { user, me, live, rooms, extras, jackpot: jackpotUp, openJackpot, tv: tvUp, openTv, openLive, canSeeMature, storiesEnabled, data, isLoading, waiting, vetting } = useShelfState();
   const heldSeat = useRef<ShelfSeat>(readShelfSeat());
   const lobbies = rooms.filter(room => !dismissed.includes("lobby:" + room.code) && data?.liveHosts?.includes(room.hostAddress.toLowerCase()));
   const more = extras.filter(row => data?.liveHosts?.includes(row.wallet.toLowerCase()) && !dismissed.includes(row.kind + ":" + row.id) && !live.some(item => item.id === row.id));
   const jackpot = jackpotUp && !dismissed.includes(JACKPOT_KEY) ? jackpotUp : null;
+  const tv = tvUp && !dismissed.includes(tvKey(tvUp.id)) ? tvUp : null;
   const { select, join, details } = useLobbyDetails(lobbies);
   const eligibleLive = live.filter(item => !dismissed.includes(liveKey(item)) && data?.liveHosts?.includes((item.wallet || "").toLowerCase()))
     .sort(byLatest(Date.now()));
@@ -185,11 +189,11 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
     open: () => openEntry(entry), add: entry.own ? add : undefined, creator: entry.own ? undefined : entry.author.address,
   } });
 
-  const hidden = (!storiesEnabled || (!me && others.length === 0 && !isLoading)) && eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && !jackpot;
+  const hidden = (!storiesEnabled || (!me && others.length === 0 && !isLoading)) && eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && !jackpot && !tv;
   // Signed in and nobody has a Moment up (yours included): the ask bar takes
   // the row's place instead of a lone "Your day" tile.
   const hasOwnMoment = !!own?.items.some(item => !dismissed.includes(`story:${item.id}`));
-  const bare = storiesEnabled && !!me && !isLoading && !pending && !hasOwnMoment && others.length === 0 && eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && !jackpot;
+  const bare = storiesEnabled && !!me && !isLoading && !pending && !hasOwnMoment && others.length === 0 && eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && !jackpot && !tv;
   const seat: ShelfSeat = hidden ? "none" : bare ? "ask" : "row";
   // Until the setting, the first shelf and the live check are in, keep the
   // shape already on screen (or Home's last one): row of loading tiles, ask
@@ -228,7 +232,11 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
     ...shownOthers.map(entry => ({ at: entry.latestAt, wallet: entry.author.address, entry, row: null })),
     ...moreOne.map(row => ({ at: row.at, wallet: row.wallet, entry: null, row })),
   ].sort(byLatest(Date.now()));
-  const upCount = holding || isLoading ? 0 : (showMe ? 1 : 0) + liveOne.length + lobbyOne.length + (jackpot ? 1 : 0) + shownOthers.length + moreOne.length;
+  // Replays close the row, with live TV just before them (owner 2026-12-24).
+  const isReplay = ({ row }: (typeof rest)[number]) => row?.kind === "replay";
+  const beforeTv = rest.filter(one => !isReplay(one));
+  const replays = rest.filter(isReplay);
+  const upCount = holding || isLoading ? 0 : (showMe ? 1 : 0) + liveOne.length + lobbyOne.length + (jackpot ? 1 : 0) + (tv ? 1 : 0) + shownOthers.length + moreOne.length;
   const single = upCount === 1;
   // Every tile plays in the Moments viewer (owner 2026-12-21): one page per
   // thing, one person after another in row order, and a button to go further.
@@ -290,6 +298,16 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
       main: { label: t("stories.play.seeJackpot", { defaultValue: "See the jackpot" }), icon: "go", run: openJackpot },
     })] };
   };
+  // The TV channel most people are watching, with the number it shows itself.
+  const tvId = tv ? tvKey(tv.id) : "";
+  const tvLine = tv?.watching ? t("stories.spot.watching", { n: formatCount(tv.watching), defaultValue: "{{n}} watching" }) : onNow;
+  const tvEntry = (channel: NonNullable<typeof tv>): ShelfEntry => {
+    const author: StoryAuthor = { address: tvId, username: null, displayName: channel.name, avatarImageUrl: null };
+    return { author, own: false, following: false, seen: false, latestAt: null, items: [activityItem(author, tvId, null, TV_SCENE, {
+      kind: "tv", hideIds: [tvId], title: channel.name, detail: tvLine, when: onNow, show: { type: "tv", url: channel.streamUrl }, house: { face: TV_FACE }, share: tvPath(channel.id),
+      main: { label: t("stories.activity.watch", { defaultValue: "Watch" }), icon: "play", run: openTv },
+    })] };
+  };
   const people = new Map<string, { author: StoryAuthor; stories: StoryItem[]; activity: StoryItem[]; base?: ShelfEntry }>();
   const person = (author: StoryAuthor) => {
     const key = author.address.toLowerCase();
@@ -318,15 +336,19 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
     person(author).activity.push(activityItem(author, row.kind + ":" + row.id, row.at, row.cover, extraPlay(row)));
   }
   // Each person opens on what their tile shows, then the rest of what they have up.
+  const leadOf = ({ wallet, row }: (typeof rest)[number]) => ({ address: wallet, lead: row ? row.kind + ":" + row.id : "moment" });
   const rowOrder = [
     ...(showMe && me ? [{ address: me, lead: "moment" }] : []),
     ...liveOne.map(item => ({ address: item.wallet, lead: liveKey(item) })),
     ...lobbyOne.map(room => ({ address: room.hostAddress, lead: "lobby:" + room.code })),
     ...(jackpot ? [{ address: JACKPOT_KEY, lead: jackpotKey }] : []),
-    ...rest.map(({ wallet, row }) => ({ address: wallet, lead: row ? row.kind + ":" + row.id : "moment" })),
+    ...beforeTv.map(leadOf),
+    ...(tv ? [{ address: tvId, lead: tvId }] : []),
+    ...replays.map(leadOf),
   ];
   const playlist = rowOrder.flatMap(({ address, lead }) => {
     if (address === JACKPOT_KEY) return [jackpotEntry()];
+    if (tv && address === tvId) return [tvEntry(tv)];
     const p = people.get(address.toLowerCase());
     return p ? [groupFor(p.author, p.stories, p.activity, p.base, lead)] : [];
   }).filter(entry => entry.items.length > 0);
@@ -339,6 +361,18 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   // Faces only when busy, unless the row's menu fixed one look.
   const avatarsOnly = view === "faces" || (view === "auto" && upCount > 6);
   const shelfFace = avatarsOnly ? { size: BUSY_FACE, radius: BUSY_FACE / 2 } : { size: FACE_SIZE, radius: FACE_RADIUS };
+
+  const restTile = ({ entry, row }: (typeof rest)[number]) => entry ? (
+    <PersonTile key={entry.author.address} entry={entry} seen={storiesSeen(entry)} single={single} onOpen={() => openPlaylist(entry.author.address, () => openEntry(entry))} onMenu={() => openStoryMenu(entry)} />
+  ) : row && (
+    <Pill key={row.kind + ":" + row.id} label={[row.name, activityLabel(row.kind, t), detailOf(row)].join(", ")} onPress={() => openPlaylist(row.wallet, viewing(row.kind + ":" + row.id, row.open))}
+      onMenu={() => setMenu({ target: { kind: "activity", ids: [row.kind + ":" + row.id], creator: row.wallet, open: viewing(row.kind + ":" + row.id, row.open) } })}>
+      <PillFace kind={row.kind} seen={viewed.has(row.kind + ":" + row.id)}>
+        <Avatar uri={row.avatar ? getAvatarUrl(row.avatar, 96) ?? null : null} size={shelfFace.size} radius={shelfFace.radius} name={row.name} />
+      </PillFace>
+      <PillText kind={row.kind} name={<TileIdentity displayName={row.name && row.name.toLowerCase() !== row.wallet.toLowerCase() ? row.name : null} fallback={row.name} lookup={row.wallet} />} line={detailOf(row)} startsAt={countdownOf(row)} />
+    </Pill>
+  );
 
   return (
     <>
@@ -384,17 +418,17 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
               startsAt={jackpot.phase === "open" ? jackpot.drawAt : undefined} line={jackpot.phase === "won" ? amount : t("events.now", { defaultValue: "Now" })} />
           </Pill>
         ) : null}
-        {rest.map(({ entry, row }) => entry ? (
-          <PersonTile key={entry.author.address} entry={entry} seen={storiesSeen(entry)} single={single} onOpen={() => openPlaylist(entry.author.address, () => openEntry(entry))} onMenu={() => openStoryMenu(entry)} />
-        ) : row && (
-          <Pill key={row.kind + ":" + row.id} label={[row.name, activityLabel(row.kind, t), detailOf(row)].join(", ")} onPress={() => openPlaylist(row.wallet, viewing(row.kind + ":" + row.id, row.open))}
-            onMenu={() => setMenu({ target: { kind: "activity", ids: [row.kind + ":" + row.id], creator: row.wallet, open: viewing(row.kind + ":" + row.id, row.open) } })}>
-            <PillFace kind={row.kind} seen={viewed.has(row.kind + ":" + row.id)}>
-              <Avatar uri={row.avatar ? getAvatarUrl(row.avatar, 96) ?? null : null} size={shelfFace.size} radius={shelfFace.radius} name={row.name} />
+        {beforeTv.map(restTile)}
+        {tv ? (
+          <Pill single={single} label={`${tv.name}, ${tagWord("tv", t)}, ${tvLine}`} onPress={() => openPlaylist(tvId, viewing(tvId, openTv))}
+            onMenu={() => setMenu({ target: { kind: "activity", ids: [tvId], open: viewing(tvId, openTv) } })}>
+            <PillFace kind="tv" seen={viewed.has(tvId)}>
+              <Avatar uri={TV_FACE} size={shelfFace.size} radius={shelfFace.radius} name={tagWord("tv", t)} />
             </PillFace>
-            <PillText kind={row.kind} name={<TileIdentity displayName={row.name && row.name.toLowerCase() !== row.wallet.toLowerCase() ? row.name : null} fallback={row.name} lookup={row.wallet} />} line={detailOf(row)} startsAt={countdownOf(row)} />
+            <PillText kind="tv" name={<TileIdentity fallback={tv.name} />} line={tvLine} />
           </Pill>
-        ))}
+        ) : null}
+        {replays.map(restTile)}
       </ShelfScroll>
       </AvatarsOnly.Provider>
       {details}

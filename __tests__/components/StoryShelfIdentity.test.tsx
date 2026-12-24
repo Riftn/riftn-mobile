@@ -16,6 +16,7 @@ let mockThinLine = false;
 let mockExtra = 0;
 let mockRows: unknown[] = [];
 let mockJackpot: unknown = null;
+let mockTv: unknown = null;
 let mockOwnStory = false;
 let mockOnAir = false;
 const mockAccount = { hideBadgeAndBalance: false };
@@ -60,6 +61,7 @@ jest.mock('../../context/PagerGestureContext', () => ({
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ isLight: mockIsLight }) }));
 jest.mock('../../components/Stories/useExtraActivity', () => ({ useExtraActivity: () => mockRows }));
 jest.mock('../../components/Stories/useShelfJackpot', () => ({ useShelfJackpot: () => ({ jackpot: mockJackpot, openJackpot: jest.fn() }) }));
+jest.mock('../../components/Stories/useShelfTv', () => ({ useShelfTv: () => ({ tv: mockTv, openTv: jest.fn() }) }));
 jest.mock('../../hooks/useGameLobbies', () => ({ useGameLobbies: () => [] }));
 jest.mock('../../components/games/LobbyDetails', () => ({ useLobbyDetails: () => ({ details: null }) }));
 jest.mock('../../hooks/useHomePostFilter', () => ({ useHomeMatureAllowed: () => false }));
@@ -332,5 +334,31 @@ it('shows the jackpot tile with the prize, then with who won', () => {
     expect(words()).toContain('Lucky');
   } finally {
     mockJackpot = null;
+  }
+});
+
+it('puts live TV after everything else and before the replays, with who is watching', () => {
+  mockRows = [
+    { id: 'r1', kind: 'replay', wallet: 'late', name: 'Rae', at: new Date(Date.now() - 60_000).toISOString(), open: jest.fn() },
+    { id: 'm1', kind: 'mint', wallet: 'soon', name: 'Otto', at: new Date(Date.now() - 36e5).toISOString(), open: jest.fn() },
+  ];
+  mockTv = { id: 'ch-1', name: 'Botflix TV', streamUrl: 'https://x/tv.m3u8', watching: 1200 };
+  let tree!: ReactTestRenderer;
+  try {
+    act(() => { tree = create(<StoryShelf />); });
+    const labels = tree.root.findAll(node => typeof node.props.label === 'string' && typeof node.props.onPress === 'function' && node.props.onMenu).map(node => node.props.label.split(',')[0]);
+    const order = labels.filter((label, i) => labels.indexOf(label) === i);
+    expect(order.slice(-3)).toEqual(['Otto', 'Botflix TV', 'Rae']);
+    expect(JSON.stringify(tree.toJSON())).toContain('watching');
+    const tile = tree.root.findAll(node => String(node.props.label).startsWith('Botflix TV') && node.props.onPress)[0];
+    mockOpenStory.mockClear();
+    act(() => tile.props.onPress());
+    const [playlist, index] = mockOpenStory.mock.calls[0];
+    expect(playlist[index].items[0].activity).toMatchObject({ kind: 'tv', show: { type: 'tv', url: 'https://x/tv.m3u8' } });
+    expect(playlist[index + 1].items[0].activity.kind).toBe('replay');
+  } finally {
+    mockRows = [];
+    mockTv = null;
+    act(() => tree.unmount());
   }
 });

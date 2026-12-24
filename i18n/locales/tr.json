@@ -3962,7 +3962,7 @@
     "shortsPhotos": "Shorts'ta müzikli fotoğraflar",
     "shortsPhotosDesc": "Şarkılı fotoğraf gönderilerini Shorts'a karıştır. Sadece video görmek için kapat.",
     "everyTick": "Her mesajda saat ve tik",
-    "everyTickDesc": "Normalde art arda gelen mesajlarda yalnızca sonuncusunda görünür. Açarsan her birinin altında görürsün.",
+    "everyTickDesc": "Normalde art arda gelen mesajlarda yalnızca sonuncusunda görünür. Açarsan her birinin yanında görürsün.",
     "shortsWhole": "Shorts'ta videonun tamamını göster",
     "shortsWholeDesc": "Telefonda dikey videolar ekranı doldurur ve kenarlar kesilebilir. Görüntünün tamamını yumuşak bir kenarla görmek için aç.",
     "skipSegments": "Sponsorları ve introları atla",
@@ -24761,5 +24761,20 @@
     "enter": "İçeri gir",
     "entryHint": "Canlı bir 3D mekân. Dinle ya da kameranla dev bir hologram olarak ev sahipliği yap.",
     "here": "{{people}} kişi burada"
+  },
+  "postShot": {
+    "post": "Gönderinin ekran görüntüsü",
+    "comment": "Yorumun ekran görüntüsü",
+    "short": "Ekran görüntüsü",
+    "postAlt": "Gönderinin görseli",
+    "commentAlt": "Yorumun görseli",
+    "showPost": "Asıl gönderiyi göster",
+    "saveToPhotos": "Fotoğraflara kaydet",
+    "shareFailed": "Paylaşım ekranı açılamadı",
+    "quoteGone": "Bu gönderi artık mevcut değil",
+    "restricted": "Bu gönderi herkese açık değil, bu yüzden görsele dönüştürülemez.",
+    "photoFailed": "Bu gönderideki bir fotoğraf yüklenmedi, bu yüzden görsel oluşturulmadı. Bağlantını kontrol edip tekrar dene.",
+    "tooLong": "Bu gönderi tek bir görsele sığmayacak kadar uzun.",
+    "failed": "Görsel oluşturulamadı. Tekrar dene."
   }
 }

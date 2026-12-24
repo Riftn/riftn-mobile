@@ -1,14 +1,14 @@
 import type { TFunction } from "i18next";
 
 export const RIFTN_ACCOUNT = "0x06da979225262715ed57449d0573329a1e685140";
-export type ActivityKind = "moment" | "stage" | "stream" | "lobby" | "scheduledStage" | "scheduledLive" | "replay" | "mint" | "event" | "post" | "jackpot";
+export type ActivityKind = "moment" | "stage" | "stream" | "lobby" | "scheduledStage" | "scheduledLive" | "replay" | "mint" | "event" | "post" | "jackpot" | "tv";
 /** Words and rings per kind, [on dark, on light]: Stage and Lobby sit far apart.
  * Greys and whites are hsla so the System Light tone pass leaves them alone. */
 export const colors = {
   moment: ["#7db4ff", "#1254b8"], stage: ["#b79bff", "#5b21b6"], stream: ["#ff7385", "#b3142c"],
   lobby: ["#4ade80", "#126b32"], scheduledStage: ["#b79bff", "#5b21b6"], scheduledLive: ["#ff7385", "#b3142c"],
   replay: ["hsla(220,16%,82%,1)", "hsla(219,10%,32%,1)"], mint: ["#ffd15c", "#7a5200"], event: ["#ffa24d", "#a34508"], post: ["hsla(0,0%,100%,1)", "hsla(240,8%,7%,1)"],
-  jackpot: ["#f6dc9a", "#8f1024"],
+  jackpot: ["#f6dc9a", "#8f1024"], tv: ["#2fd9ec", "#0b6375"],
 };
 
 /** The tag's fill and its ink: [fill on dark, ink on dark, fill on light, ink on light]. */
@@ -19,7 +19,7 @@ export const tagFills = {
   lobby: ["#1fc55b", "hsla(240,14%,5%,1)", "#127a37", "hsla(0,0%,100%,1)"], scheduledStage: STAGE, scheduledLive: LIVE,
   replay: ["hsla(220,16%,82%,1)", "hsla(240,14%,5%,1)", "hsla(220,9%,37%,1)", "hsla(0,0%,100%,1)"], mint: ["#ffc21a", "hsla(240,14%,5%,1)", "#ffc21a", "hsla(240,14%,5%,1)"],
   event: ["#ff8a1f", "hsla(240,14%,5%,1)", "#c2540a", "hsla(0,0%,100%,1)"], post: ["hsla(0,0%,100%,1)", "hsla(240,14%,5%,1)", "hsla(240,8%,7%,1)", "hsla(0,0%,100%,1)"],
-  jackpot: ["#f6dc9a", "#5a0d18", "#8f1024", "#ffe7b0"],
+  jackpot: ["#f6dc9a", "#5a0d18", "#8f1024", "#ffe7b0"], tv: ["#19cbe0", "hsla(240,14%,5%,1)", "#0b6e82", "hsla(0,0%,100%,1)"],
 };
 
 /** Later or already over: a soft tag instead of a solid one. */
@@ -49,6 +49,7 @@ export function activityLabel(kind: ActivityKind, t: TFunction) {
     case "mint": return t("nftPro.kindMint", { defaultValue: "Mint" });
     case "event": return t("profile.gridCard.event", { defaultValue: "Event" });
     case "jackpot": return t("nav.jackpot", { defaultValue: "Jackpot" });
+    case "tv": return t("tv.title", { defaultValue: "TV" });
     case "post": return t("welcome.topic.news", { defaultValue: "News" });
   }
 }
@@ -68,7 +69,7 @@ export function elapsed(at?: string | null) {
 }
 
 export interface Extra {
-  kind: Exclude<ActivityKind, "moment" | "stage" | "stream" | "lobby" | "jackpot">;
+  kind: Exclude<ActivityKind, "moment" | "stage" | "stream" | "lobby" | "jackpot" | "tv">;
   id: string;
   wallet: string;
   name: string;

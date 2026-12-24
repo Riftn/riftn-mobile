@@ -43,7 +43,7 @@ import PictureInPictureButton from "../components/common/PictureInPictureButton"
 import { MediaControlIcon } from "../components/common/MediaControlGlyph";
 import { FULLSCREEN_BUFFER_OPTIONS } from "../libs/videoBuffering";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useIsFocused, useNavigation } from "@react-navigation/native";
+import { useIsFocused, useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
 import Icon from "../components/ui/Icon";
 import { openExternalLink } from "../libs/links.utils";
@@ -634,6 +634,17 @@ export default function TVScreen() {
     setPinned(picked);
     setCurrentId(picked.id);
   }, []);
+  // Opened on one channel (the activity bar, a shared riftn.com/tv?c= link).
+  const linked = useRoute<RouteProp<{ TV: { c?: string } | undefined }, "TV">>().params?.c;
+  const { data: linkedChannel } = useQuery({
+    queryKey: ["tv-channel", linked],
+    queryFn: async () => (await getTVChannelsByCountry(TV_FILTER_STARRED, 1, [linked!]))[0] ?? null,
+    enabled: !!linked,
+    staleTime: 5 * 60_000,
+  });
+  useEffect(() => {
+    if (linkedChannel) onSearchPick(linkedChannel);
+  }, [linkedChannel, onSearchPick]);
   const onFilter = useCallback((filter: string) => {
     setCountry(filter);
     setPinned(null);

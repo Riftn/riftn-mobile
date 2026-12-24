@@ -174,3 +174,13 @@ export function isSubscriberGated(
   if (plans.some((p) => p.alreadySubscribed)) return false;
   return plans.some(isSubscriberPlanBuyable);
 }
+
+/** Paid, held, subscriber-only and followers-only posts can't go on a public moment or into a picture. */
+export function isGatedPost(post: any): boolean {
+  const info = (post?.streamInfo || {}) as Record<string, unknown>;
+  const amount = Number(info.lockAmount ?? info.lockContentAmount);
+  return !!info.isPayPerView
+    || (!!info.isLockContent && Number.isFinite(amount) && amount > 0)
+    || (Array.isArray(post?.plans) && post.plans.length > 0)
+    || (!!post?.visibility && post.visibility !== "public");
+}

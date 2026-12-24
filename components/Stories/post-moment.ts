@@ -10,6 +10,9 @@ import { hasStreamEnded, isStreamLive } from "../../libs/live-status";
 import { WEBSITE_LINK } from "../../config/links";
 import { resolveViewCount } from "../../libs/numbers.util";
 import { resolveLikeCount } from "../../libs/reactions";
+import { isGatedPost } from "../../libs/content-gate";
+
+export { isGatedPost };
 
 export interface PostMomentMedia {
   kind: "photo" | "video";
@@ -93,16 +96,6 @@ export class PostMomentError extends Error {
 
 const PHOTO_TYPES = new Set(["feed-images", "image"]);
 const VIDEO_TYPES = new Set(["video", "short"]);
-
-/** Paid, held, subscriber-only and followers-only posts can't go on a public moment. */
-export function isGatedPost(post: any): boolean {
-  const info = (post?.streamInfo || {}) as Record<string, unknown>;
-  const amount = Number(info.lockAmount ?? info.lockContentAmount);
-  return !!info.isPayPerView
-    || (!!info.isLockContent && Number.isFinite(amount) && amount > 0)
-    || (Array.isArray(post?.plans) && post.plans.length > 0)
-    || (!!post?.visibility && post.visibility !== "public");
-}
 
 /** Whether a public post's menu should offer "Share to Moment". */
 export function canShareToMoment(post: any): boolean {

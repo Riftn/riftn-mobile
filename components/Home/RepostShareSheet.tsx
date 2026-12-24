@@ -12,6 +12,7 @@ import { copyToClipboard } from "../../libs/clipboard.utils";
 import { toastSuccess } from "../../libs/toast";
 import { postEmbedCode } from "../../libs/embed-code";
 import { reportPostEvent } from "../../services/post-stats.service";
+import { usePostShotStep } from "../PostShot/usePostShotStep";
 
 import { formatCount } from '../../libs/format-count';
 const TEXT = "#F4F4F5";
@@ -49,6 +50,8 @@ export interface RepostShareSheetProps {
   onViewReposts?: () => void;
   /** The post to offer embed code for; omit to leave the Embed target out. */
   embedTokenId?: string | number;
+  /** The post to offer "Screenshot" for; omit to leave the target out. */
+  screenshotTokenId?: string | number;
 }
 
 /** Share targets that take a link in their URL; each falls back to its web page. */
@@ -100,8 +103,10 @@ function RepostShareSheetComponent({
   onViewQuotes,
   onViewReposts,
   embedTokenId,
+  screenshotTokenId,
 }: RepostShareSheetProps) {
   const { t } = useTranslation();
+  const shot = usePostShotStep(visible, onClose, screenshotTokenId);
   const { skin } = useAppTheme();
   const radius = skin?.square ? 0 : 12;
 
@@ -134,7 +139,8 @@ function RepostShareSheetComponent({
   }, [later, shareUrl, shareText, reportShare, liveShare, canRepost]);
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" scrollable maxHeight="80%" blurIntensity={50}>
+    <>
+    <GlassModal visible={shot.menuVisible} onClose={onClose} onDismiss={shot.onMenuDismiss} presentation="bottom" scrollable maxHeight="80%" blurIntensity={50}>
       <View style={styles.grabWrap}>
         <View style={styles.grab} />
       </View>
@@ -187,6 +193,9 @@ function RepostShareSheetComponent({
               onClose();
             }}
           />
+          {screenshotTokenId != null && (
+            <ShareTarget icon="Camera" label={t("postShot.short")} radius={radius} onPress={shot.start} />
+          )}
           <ShareTarget glyph="𝕏" label={BRAND_X} radius={radius} onPress={() => openTarget("x")} />
           <ShareTarget icon="Send" label={t("careers.telegram")} radius={radius} onPress={() => openTarget("telegram")} />
           <ShareTarget icon="MessageCircle" label={BRAND_WHATSAPP} radius={radius} onPress={() => openTarget("whatsapp")} />
@@ -235,6 +244,8 @@ function RepostShareSheetComponent({
         )}
       </View>
     </GlassModal>
+    {shot.sheet}
+    </>
   );
 }
 
@@ -258,8 +269,9 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
     paddingHorizontal: 2,
   },
-  targets: { flexDirection: "row", gap: 6 },
-  target: { flex: 1, alignItems: "center", gap: 6 },
+  // Four to a row, so no name is cut short.
+  targets: { flexDirection: "row", flexWrap: "wrap", rowGap: 12 },
+  target: { width: "25%", alignItems: "center", gap: 6 },
   targetIcon: {
     width: 48,
     height: 48,

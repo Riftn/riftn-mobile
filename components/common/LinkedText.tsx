@@ -18,6 +18,8 @@ interface LinkedTextProps {
   onLongPress?: () => void;
   /** Point size of the paragraph, so image emoji match the text around them. */
   fontSize?: number;
+  /** Runs on after the last word, e.g. the room a chat bubble keeps for its time. */
+  trailing?: React.ReactNode;
   /** Inline overrides, e.g. the reader's chat text size. */
   style?: StyleProp<TextStyle>;
 }
@@ -30,7 +32,7 @@ interface LinkedTextProps {
  * reader nothing to judge before opening it and nothing to copy. There is no
  * hover on a phone, so a tooltip is not a substitute.
  */
-const LinkedText: React.FC<LinkedTextProps> = ({ text, className, onLongPress, fontSize, style }) => {
+const LinkedText: React.FC<LinkedTextProps> = ({ text, className, onLongPress, fontSize, style, trailing }) => {
   const handlePress = useCallback((url: string) => {
     void openExternalLink(url);
   }, []);
@@ -66,6 +68,7 @@ const LinkedText: React.FC<LinkedTextProps> = ({ text, className, onLongPress, f
   return (
     <Text className={className} style={style}>
       {content}
+      {trailing}
     </Text>
   );
 };

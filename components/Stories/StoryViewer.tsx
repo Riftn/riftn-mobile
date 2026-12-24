@@ -953,7 +953,7 @@ export default function StoryViewer({
             </Text>
             )}
           </Pressable>
-          {(item.type === "video" && !item.muted) || item.song || item.activity?.live || item.activity?.show?.type === "replay" ? (
+          {(item.type === "video" && !item.muted) || item.song || item.activity?.live || item.activity?.show?.type === "replay" || item.activity?.show?.type === "tv" ? (
             <Pressable onPress={() => setMutedState(!muted)} hitSlop={6} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel={muted ? t("common.unmute", { defaultValue: "Unmute" }) : t("common.mute", { defaultValue: "Mute" })}>
               <ShadowedIcon name={muted ? "VolumeX" : "Volume2"} size={19} />
             </Pressable>
