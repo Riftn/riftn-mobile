@@ -1,9 +1,8 @@
 {
   "winterDefault": {
-    "title": "Gouttes d'hiver est activé",
-    "body": "Riftn change de look pour l'hiver. Modifiez-le à tout moment dans les Paramètres.",
-    "turnOff": "Désactiver",
-    "invite": "C'est Noël ! On se met dans l'ambiance ?"
+    "title": "Riftn change de look pour Noël",
+    "body": "Gouttes d'hiver est activé. Modifiez-le à tout moment dans les Paramètres.",
+    "turnOff": "Désactiver"
   },
   "guestPass": {
     "style": {

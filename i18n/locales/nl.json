@@ -1,9 +1,8 @@
 {
   "winterDefault": {
-    "title": "Winterdruppels staat aan",
-    "body": "Riftn heeft een nieuwe look voor de winter. Wijzig dit wanneer je wilt in Instellingen.",
-    "turnOff": "Uitzetten",
-    "invite": "Het is Kerstmis! In feeststemming?"
+    "title": "Riftn heeft een nieuwe look voor Kerstmis",
+    "body": "Winterdruppels staat aan. Wijzig dit wanneer je wilt in Instellingen.",
+    "turnOff": "Uitzetten"
   },
   "guestPass": {
     "style": {

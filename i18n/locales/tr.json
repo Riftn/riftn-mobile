@@ -1,9 +1,8 @@
 {
   "winterDefault": {
-    "title": "Kış modu açık",
-    "body": "Riftn kışa özel yeni bir görünüme kavuştu. İstediğin zaman Ayarlar’dan değiştirebilirsin.",
-    "turnOff": "Kapat",
-    "invite": "Noel geldi! Şenlenelim mi?"
+    "title": "Riftn Noel için yeni bir görünüme kavuştu",
+    "body": "Kış modu açık. İstediğin zaman Ayarlar’dan değiştirebilirsin.",
+    "turnOff": "Kapat"
   },
   "guestPass": {
     "style": {
