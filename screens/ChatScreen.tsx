@@ -206,6 +206,7 @@ export type ChatScreenProps = {
       title?: string;
       /** Pre-filled text for the message input (e.g. shared post URL) */
       sharedText?: string;
+      sharedIn?: string;
       /** Sent on open, once — the Builder lander's request to @assistant. */
       autoSendText?: string;
       /** Opened from the New message drawer: the message box takes the caret at once. */
@@ -3059,6 +3060,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
                 onPollPress={currentConvId ? () => setPollSheetVisible(true) : undefined}
                 onNotePress={() => setNotesVisible(true)}
                 initialText={route?.params?.sharedText}
+                sharedIn={route?.params?.sharedIn}
                 autoFocus={!!route?.params?.focusComposer}
                 thread={smartReplyThread}
                 peerName={peerLabel}

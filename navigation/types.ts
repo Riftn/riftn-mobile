@@ -180,6 +180,8 @@ export type AppStackParamList = {
     title?: string;
     /** Sent on open, once — the Builder lander's request to @assistant. */
     autoSendText?: string;
+    /** Something shared from another app, waiting in the box (libs/shared-in). */
+    sharedIn?: string;
   };
   [ScreenNames.Search]: {
     query?: string;
@@ -226,7 +228,7 @@ export type AppStackParamList = {
     repostCount?: number;
     quoteCount?: number;
   };
-  [ScreenNames.LiveChat]: { sharedLiveTokenId?: string; sharedText?: string; roomId?: string } | undefined;
+  [ScreenNames.LiveChat]: { sharedLiveTokenId?: string; sharedText?: string; sharedIn?: string; roomId?: string } | undefined;
   [ScreenNames.LiveChatInfo]: {
     room?: import('../services/livechat.service').LiveChatRoom;
     isModerator?: boolean;
@@ -280,7 +282,7 @@ export type AppStackParamList = {
   [ScreenNames.Feedback]: { source?: 'converter' | 'migration' } | undefined;
   [ScreenNames.Planned]: undefined;
   /** tab 'chat' opens straight on the chat, where a chat notification lands. */
-  [ScreenNames.CommunityDetail]: { slug: string; tab?: 'chat' | 'posts'; manage?: 'members' };
+  [ScreenNames.CommunityDetail]: { slug: string; tab?: 'chat' | 'posts'; manage?: 'members'; sharedIn?: string };
   [ScreenNames.CommunityInvite]: { code: string };
   [ScreenNames.Converter]: undefined;
   [ScreenNames.Migrate]: undefined;

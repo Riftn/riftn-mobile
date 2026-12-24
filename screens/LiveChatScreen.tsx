@@ -84,7 +84,8 @@ import { optionalSkia } from "../libs/skia";
 import { fileTooBigMessage, shrinkPickedPhoto } from "../libs/photo-upload-prep";
 import { clipboardImageFile } from "../libs/clipboard-image";
 import { runWithPermissions } from "../libs/permissions.util";
-import { toastError, toastSuccess } from "../libs/toast";
+import { toastError, toastInfo, toastSuccess } from "../libs/toast";
+import { takeShare } from "../libs/shared-in";
 import ForwardPickerModal from "../components/DM/ForwardPickerModal";
 import { forwardPublicChatLine } from "../services/dm/dm.api";
 import { useDmContacts } from "../store/dm.store";
@@ -850,6 +851,19 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
       console.error("[LiveChat] paste image error", e);
     }
   }, [attachPhoto]);
+
+  // Shared from another app: the first file waits in the box, the words come
+  // in as sharedText. This room takes one file per message.
+  const sharedInParam = account ? params?.sharedIn : undefined;
+  useEffect(() => {
+    const share = takeShare(sharedInParam);
+    const file = share?.files[0];
+    if (!share || !file) return;
+    void (file.kind === "image"
+      ? attachPhoto({ uri: file.uri, mimeType: file.mimeType, fileName: file.name, fileSize: file.size })
+      : attachFile(file));
+    if (share.files.length > 1) toastInfo(t("shareIn.onlyFirst"));
+  }, [sharedInParam, attachPhoto, attachFile, t]);
 
   const handleRemoveAttachment = useCallback(() => {
     attachmentToken.current += 1;

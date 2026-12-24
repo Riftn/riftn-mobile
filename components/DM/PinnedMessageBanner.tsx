@@ -33,14 +33,14 @@ const PinnedMessageBanner: React.FC<PinnedMessageBannerProps> = ({
       <TouchableOpacity
         onPress={onPress}
         activeOpacity={0.8}
-        className="flex-row items-center px-3 py-2 bg-blue-500/10 border-b border-blue-500/20"
+        className="flex-row items-center px-3 py-2 bg-white/5 border-b border-white/10"
       >
         <Icon name="Pin" size={14} color="#D4D4D8" />
         <View className="flex-1 ml-2 min-w-0">
-          <Text className="text-blue-400 text-[11px] font-semibold uppercase">
+          <Text className="text-white text-[11px] font-semibold">
             {t("dm.pinnedMessage")}
           </Text>
-          <Text className="text-blue-100/70 text-xs mt-0.5" numberOfLines={1}>
+          <Text className="text-white/70 text-xs mt-0.5" numberOfLines={1}>
             {preview}
           </Text>
         </View>

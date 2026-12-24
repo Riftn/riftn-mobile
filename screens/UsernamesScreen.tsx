@@ -98,6 +98,12 @@ const UsernameCard: React.FC<{
   // the balance AND the grandfathered lock together, so a holder does not wear
   // a lower badge here than on their own profile if the payload ever grows one.
   const badgeImg = getBadgeUrlFor(seller as any);
+  const facts = [
+    t("usernames.chars", { count: listing.length }),
+    listing.isNumeric && t("usernames.numbersOnly"),
+  ].filter(Boolean);
+  // A seller who goes by the name on sale would only repeat it.
+  const showSeller = (seller.displayName || "").toLowerCase() !== listing.username.toLowerCase();
 
   return (
     <PageSection flush>
@@ -111,22 +117,9 @@ const UsernameCard: React.FC<{
           {listing.username}
         </Text>
 
-        <View style={styles.chipWrap}>
-          <View style={styles.metaChip}>
-            <Icon name="Ruler" size={10} color="#D4D4D8" />
-            <Text style={styles.metaChipText}>
-              {t("usernames.chars", { count: listing.length })}
-            </Text>
-          </View>
-          {listing.isNumeric && (
-            <View style={styles.metaChip}>
-              <Icon name="Hash" size={10} color="#D4D4D8" />
-              <Text style={styles.metaChipText}>{t("usernames.numbersOnly")}</Text>
-            </View>
-          )}
-        </View>
+        <Text style={styles.facts}>{facts.join(" · ")}</Text>
 
-        <View style={styles.sellerRow}>
+        {showSeller && <View style={styles.sellerRow}>
           <Avatar
             uri={getAvatarUrl(seller.avatarUrl, 14)}
             size={14}
@@ -140,7 +133,7 @@ const UsernameCard: React.FC<{
           {!!badgeImg && (
             <BadgeArtwork source={badgeImg} style={getBadgeHoverOpticalStyle(badgeImg, 11)} contentFit="contain" />
           )}
-        </View>
+        </View>}
 
         {!!listing.description && (
           <Text style={styles.cardDesc} numberOfLines={1}>
@@ -561,17 +554,7 @@ const styles = StyleSheet.create({
   cardPriceCol: { flexShrink: 0, alignItems: "flex-end" },
   handle: { color: "#FFFFFF", fontWeight: "700", flexShrink: 0 },
   at: { color: "#808089" },
-  chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: 5 },
-  metaChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 5,
-    backgroundColor: "rgba(255,255,255,0.10)",
-  },
-  metaChipText: { color: "#D4D4D8", fontSize: 9.5, fontWeight: "600", flexShrink: 0 },
+  facts: { color: "#D4D4D8", fontSize: 12, lineHeight: 17 },
   cardDesc: { color: "#A1A1AA", fontSize: 11, lineHeight: 15 },
 
   cardPrice: { color: "#FFFFFF", fontSize: 17, fontWeight: "700", flexShrink: 0 },

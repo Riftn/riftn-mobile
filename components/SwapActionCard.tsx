@@ -105,7 +105,7 @@ export default function SwapActionCard({ action }: { action: AssistantSwapAction
       const provider = await signer(BASE, t('dex.unlockWallet'));
       const hash = await runSwap(quote, provider, wallet);
       setTxHash(hash); setStatus('success');
-      toastSuccess(t('copy.9c71e7639046', { defaultValue: 'Swap successful!' }));
+      toastSuccess(t('copy.9c71e7639046', { defaultValue: 'Swap done' }));
     } catch (e) {
       setError(dexActionError(e, t('dex.prepareFailed'))); setStatus('error');
     }
@@ -145,7 +145,7 @@ export default function SwapActionCard({ action }: { action: AssistantSwapAction
       {!!error && <Text style={s.error}>{error}</Text>}
 
       {status === 'success' ? (
-        <Text style={s.success}>{t('copy.9c71e7639046', { defaultValue: 'Swap successful!' })}{txHash ? `  ${txHash.slice(0, 10)}…` : ''}</Text>
+        <Text style={s.success}>{t('copy.9c71e7639046', { defaultValue: 'Swap done' })}{txHash ? `  ${txHash.slice(0, 10)}…` : ''}</Text>
       ) : (
         <View style={s.row}>
           {status === 'quoted' && (

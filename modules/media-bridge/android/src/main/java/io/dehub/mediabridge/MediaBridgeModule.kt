@@ -82,8 +82,18 @@ class MediaBridgeModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("RiftnMediaBridge")
-    Events("onVolumeKey", "onSharedPhoto")
-    Function("takeSharedPhoto") { appContext.reactContext?.let { SharedPhotoImport.take(it) } }
+    Events("onVolumeKey", "onShared")
+
+    // The phone's share menu: what came in, and which chats it may offer.
+    Function("takeShared") { appContext.reactContext?.let { SharedInbox.take(it) } }
+    Function("discardShared") { id: String -> appContext.reactContext?.let { SharedInbox.discard(it, id) } }
+    Function("publishShareTargets") { targets: List<Map<String, Any?>> ->
+      appContext.reactContext?.applicationContext?.let { ShareTargets.publish(it, targets) }
+    }
+    Function("shareTargetUsed") { target: Map<String, Any?> ->
+      appContext.reactContext?.applicationContext?.let { ShareTargets.used(it, target) }
+    }
+    Function("clearShareTargets") { appContext.reactContext?.applicationContext?.let { ShareTargets.clear(it) } }
 
     Constant("liveScreenShare") { true }
 
@@ -122,12 +132,12 @@ class MediaBridgeModule : Module() {
     }
 
     OnCreate {
-      SharedPhotoImport.listener = { sendEvent("onSharedPhoto", emptyMap<String, Any>()) }
+      SharedInbox.listener = { sendEvent("onShared", emptyMap<String, Any>()) }
       startWatching()
     }
     OnStartObserving { startWatching() }
     OnDestroy {
-      SharedPhotoImport.listener = null
+      SharedInbox.listener = null
       stopWatching()
     }
   }

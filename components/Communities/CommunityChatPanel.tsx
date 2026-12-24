@@ -124,6 +124,10 @@ import { useVoiceRecorder, VoiceNoteRecordingOverlay } from "../Comments/VoiceNo
 import type { VoiceNoteResult } from "../Comments/VoiceNoteRecorder";
 import { uploadLiveChatImage } from "../../services/livechat.service";
 import { toastError, toastInfo } from "../../libs/toast";
+import { takeShare } from "../../libs/shared-in";
+import { groupShareTarget } from "../../libs/share-targets";
+import { shareTargetUsed } from "../../modules/media-bridge";
+import { shrinkPickedPhoto, type PickedPhoto } from "../../libs/photo-upload-prep";
 import { useNoteHold, useNoteMode, useVideoNoteRecorder, VideoNoteOverlay, NoteHoldHint, type NoteGesture } from "../DM/VideoNote";
 import RoundVideoNote from "../DM/RoundVideoNote";
 import { askAiAdmin, getCommunityMemberRow } from "../../services/communities.service";
@@ -519,9 +523,11 @@ interface CommunityChatPanelProps {
   onToolsOpenChange?: (open: boolean) => void;
   /** Opens this chat's bubble colour picker, from the menu of your own message. */
   onBubbleColor?: () => void;
+  /** Photos and words shared from another app, waiting in the box (libs/shared-in). */
+  sharedIn?: string;
 }
 
-export function CommunityChatPanel({ active = true, community, membership, isMember, onJoin, joining, jumpTo, onLeave, toolsOpen, onToolsOpenChange, onBubbleColor }: CommunityChatPanelProps) {
+export function CommunityChatPanel({ active = true, community, membership, isMember, onJoin, joining, jumpTo, onLeave, toolsOpen, onToolsOpenChange, onBubbleColor, sharedIn }: CommunityChatPanelProps) {
   const { t, i18n } = useTranslation();
   const appTheme = useAppTheme();
   const [pinsOpen, setPinsOpen] = useState(false);
@@ -1027,6 +1033,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
         }
       } else {
         await sendMessage(body, replyTo?.id);
+        if (myAddress) shareTargetUsed(groupShareTarget(community, String(myAddress).toLowerCase()));
         if (setText.complete(text, "")) {
           mentions.reset();
           setReplyTo.complete(replyTo, null);
@@ -1065,7 +1072,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
 
   const mediaScope = JSON.stringify([community.id, myAddress]);
   type Selection = { scope: string } & (
-    | { type: "image"; asset: ImagePicker.ImagePickerAsset }
+    | { type: "image"; asset: PickedPhoto; rest?: PickedPhoto[] }
     | { type: "gif"; url: string }
   );
   const [selection, setPendingMedia] = useState<Selection | null>(null);
@@ -1125,6 +1132,31 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     });
   }, [myAddress, mediaScope, t]);
 
+  // Shared from another app: photos and words wait here until Send.
+  useEffect(() => {
+    if (!isMember || !myAddress) return;
+    const share = takeShare(sharedIn);
+    if (!share) return;
+    if (share.text) {
+      const words = share.text;
+      setText((prev) => (prev.trim() ? `${prev.trimEnd()}\n${words}` : words).slice(0, MAX_LEN));
+    }
+    const photos = share.files.filter((f) => f.kind === "image");
+    if (!photos.length) return;
+    void (async () => {
+      const ready: PickedPhoto[] = [];
+      for (const f of photos) {
+        const out = await shrinkPickedPhoto<PickedPhoto>({ uri: f.uri, mimeType: f.mimeType, fileName: f.name, fileSize: f.size });
+        if (out.fileSize && out.fileSize > PHOTO_MAX_BYTES) {
+          toastError(t("communities.chatPanel.photoTooLarge", { defaultValue: "Image must be less than 10MB" }));
+          continue;
+        }
+        ready.push(out);
+      }
+      if (ready.length) setPendingMedia({ scope: mediaScope, type: "image", asset: ready[0], rest: ready.slice(1) });
+    })();
+  }, [sharedIn, isMember, myAddress, mediaScope, setText, t]);
+
   const sendPendingMedia = async (item: Selection) => {
     if (mediaSending.current || sending || cooldown > 0 || !canSend || !canSendMedia ||
         !myAddress || editing || item.scope !== mediaScope || text.length > MAX_LEN) return;
@@ -1141,6 +1173,21 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
         const { url } = await uploadLiveChatImage(asset.uri, mime, name, myAddress);
         if (!await sendMedia("image", url, caption)) return;
         if (caption) setText.complete(text, "");
+        // Several shared photos go one after another; whatever is left after a
+        // failure (or a slow mode wait) stays in the box for the next Send.
+        let rest = item.rest ?? [];
+        while (rest.length) {
+          const left: Selection = { ...item, asset: rest[0], rest: rest.slice(1) };
+          setPendingMedia(left);
+          if (slowModeApplies) return;
+          const next = rest[0];
+          const nextMime = next.mimeType && /^image\/(jpeg|png|gif|webp)$/i.test(next.mimeType) ? next.mimeType : "image/jpeg";
+          const nextName = next.fileName || next.uri.split("/").pop() || `photo-${Date.now()}.jpg`;
+          const up = await uploadLiveChatImage(next.uri, nextMime, nextName, myAddress);
+          if (!await sendMedia("image", up.url)) return;
+          rest = rest.slice(1);
+        }
+        if (item.rest?.length) { setPendingMedia(null); return; }
       }
       setPendingMedia(current => current === item ? null : current);
     } catch (e: any) {
@@ -1644,6 +1691,9 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                   contentFit="contain"
                   accessibilityLabel={pendingMedia.type === "image" ? t("liveChat.attachPhoto") : "GIF"}
                 />
+                {pendingMedia.type === "image" && pendingMedia.rest?.length ? (
+                  <Text style={styles.moreMedia}>{`+${pendingMedia.rest.length}`}</Text>
+                ) : null}
                 <Pressable
                   onPress={() => setPendingMedia(null)}
                   disabled={sending}
@@ -2249,6 +2299,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  moreMedia: { marginLeft: 10, fontSize: 14, fontWeight: "600", color: "#E4E4E7" },
   cooldownText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
 
   noticeRow: {
