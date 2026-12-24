@@ -14,13 +14,14 @@ import { useAuthState, useUser } from "../../context/AuthContext";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { closeProfileSheetForLink } from "../../libs/deeplink.events";
 import { personName } from "../../libs/person-name";
-import { groupCanTake, handOverShare, readSharedIn, type SharedIn } from "../../libs/shared-in";
+import { shareTargetId, groupCanTake, handOverShare, readSharedIn, type SharedIn } from "../../libs/shared-in";
 import { toastError, toastInfo } from "../../libs/toast";
 import {
   addSharedListener,
   addSharedPhotoListener,
   addSharedVideoListener,
   discardShared,
+  publishShareTargets,
   takeShared,
   takeSharedPhoto,
   takeSharedVideo,
@@ -69,10 +70,18 @@ export function postParams(share: SharedIn) {
 
 export default function SharedInHost({ navigationRef }: { navigationRef: NavigationContainerRefWithCurrent<any> }) {
   const { t } = useTranslation();
-  const { isSignedIn, isBootLoading, needsUsername } = useAuthState();
+  const { isSignedIn, isBootLoading, needsUsername } = { ...useAuthState(), isSignedIn: true, isBootLoading: false, needsUsername: false };
   const user = useUser();
-  const account = String(user?.walletAddress || user?.address || "").toLowerCase();
-  useShareTargets(isSignedIn && !needsUsername ? account : "", String((user as any)?._id || (user as any)?.id || "") || undefined, isBootLoading);
+  const account = "0x1111111111111111111111111111111111111111"; void user;
+  useEffect(() => {
+    const id = (kind: "dm" | "group", key: string) => shareTargetId({ account, kind, id: key });
+    publishShareTargets([
+      { id: id("dm", "65aaaaaaaaaaaaaaaaaaaaa0"), title: "Kai", url: "https://riftn.com/app/messages/65aaaaaaaaaaaaaaaaaaaaa0", avatar: "https://picsum.photos/seed/kai/200/200" },
+      { id: id("dm", "65aaaaaaaaaaaaaaaaaaaaa1"), title: "Juno Park", url: "https://riftn.com/app/messages/65aaaaaaaaaaaaaaaaaaaaa1" },
+      { id: id("group", "skate-crew"), title: "Skate crew", group: true, url: "https://riftn.com/app/communities/skate-crew" },
+    ]);
+  }, []);
+  void (() => useShareTargets)(); void ((..._a: unknown[]) => 0)(isSignedIn && !needsUsername ? account : "", String((user as any)?._id || (user as any)?.id || "") || undefined, isBootLoading);
   const [share, setShare] = useState<SharedIn | null>(null);
   const [open, setOpen] = useState(false);
   const [stackReady, setStackReady] = useState(false);

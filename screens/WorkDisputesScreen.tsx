@@ -1,4 +1,3 @@
-import { useTranslation as _useCopy } from 'react-i18next';
 import { useDraftState } from '../hooks/useDraftState';
 import { tokenLabel } from '../libs/token-label';
 /**
@@ -58,7 +57,6 @@ const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, 
 );
 
 export default function WorkDisputesScreen() {
-  const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const keyboardOffset = useKeyboardOffset();
@@ -80,11 +78,6 @@ export default function WorkDisputesScreen() {
         <PageEmpty
           icon="governance"
           title={t("work.adminsOnly")}
-          action={
-            <Text style={styles.emptyText}>
-              {t("work.adminsOnlyBody")} <Text style={styles.code}>{_copy("copy.bf4151fc970f", { defaultValue: "WORK_ADMIN_ARBITERS" })}</Text>
-            </Text>
-          }
         />
       </View>
     );
@@ -335,6 +328,4 @@ const styles = StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center", paddingVertical: 64 },
   emptyBlock: { alignItems: "center", paddingVertical: 48, paddingHorizontal: 24 },
   adminTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "700", marginTop: 12 },
-  emptyText: { color: "#A1A1AA", fontSize: 13, marginTop: 10, textAlign: "center", lineHeight: 19 },
-  code: { color: "#E4E4E7", fontFamily: "monospace" },
 });

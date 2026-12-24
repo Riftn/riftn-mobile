@@ -15,7 +15,7 @@ export default function FeedbackScreen() {
     <KeyboardAvoidingView className="flex-1 bg-theme-neutrals-1000" behavior="padding" keyboardVerticalOffset={keyboardOffset}>
       <ScreenHeader title={t('stats.feedback.title', 'Feedback')} icon="messages" />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 4, paddingBottom: 40 }}>
-        <FeedbackSection source={source === 'converter' || source === 'migration' ? source : undefined} />
+        <FeedbackSection titled={false} source={source === 'converter' || source === 'migration' ? source : undefined} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

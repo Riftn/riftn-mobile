@@ -722,9 +722,7 @@ const FeatureCard: React.FC<{
               <Icon name="Lock" size={16} color="#A1A1AA" />
               <View style={{ flex: 1 }}>
                 <Text style={styles.privateTitle}>{t("features.private.switch", "Private")}</Text>
-                <Text style={styles.promptCount}>{editPrivate
-                  ? t("features.private.hint", "Only you and the team will see it. Make it public on Build whenever you want.")
-                  : t("features.private.switchLabel", "Private: only you and the team see it")}</Text>
+                <Text style={styles.promptCount}>{t("features.private.hint", "Only you and the team will see it. Make it public on Build whenever you want.")}</Text>
               </View>
             </View>
           )}
@@ -1109,9 +1107,7 @@ const PromptComposer: React.FC<{
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.privateTitle}>{t("features.private.switch", "Private")}</Text>
-          <Text style={styles.promptCount}>{isPrivate
-            ? t("features.private.hint", "Only you and the team will see it. Make it public on Build whenever you want.")
-            : t("features.private.switchLabel", "Private: only you and the team see it")}</Text>
+          <Text style={styles.promptCount}>{t("features.private.hint", "Only you and the team will see it. Make it public on Build whenever you want.")}</Text>
         </View>
       </View>
       <Text style={[styles.promptCount, { marginBottom: 8 }]}>{t("features.deviceInfoNote", "Device info is attached to help us fix bugs.")}</Text>

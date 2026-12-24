@@ -32,7 +32,7 @@ const MessagesPanel: React.FC<{ onOpenFreeAccessList: () => void }> = ({
   // The x on the suggestion tray switches this off, which is the only way
   // most people will ever meet this row - so it has to be findable after.
   const { statusesHidden } = useActivityShelfPreferences();
-  const smartReplies = useAppPrefs().smartReplies;
+  const { smartReplies, everyTick } = useAppPrefs();
 
   return (
     <SettingsScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 40 }}>
@@ -54,7 +54,6 @@ const MessagesPanel: React.FC<{ onOpenFreeAccessList: () => void }> = ({
       <SettingsSection
         label={t('settings.freeAccessList')}
         icon="Gift"
-        note={t('settings.freeAccessListDesc')}
         anchor="free-dm-access"
       >
         <SettingsLinkRow
@@ -87,6 +86,14 @@ const MessagesPanel: React.FC<{ onOpenFreeAccessList: () => void }> = ({
             if (v && !(await ensureAiConsent())) return;
             setAppPref('smartReplies', v);
           }}
+        />
+        <Divider />
+        <SettingsToggleRow
+          icon="CheckCheck"
+          label={t('settings.everyTick', 'Time and ticks on every message')}
+          description={t('settings.everyTickDesc', 'Usually only the last message in a row shows them. Turn on to see them under each one.')}
+          value={everyTick}
+          onValueChange={(v) => setAppPref('everyTick', v)}
         />
         <Divider />
         <SettingsInfoRow

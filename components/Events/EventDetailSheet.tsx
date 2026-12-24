@@ -252,7 +252,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
 
   return (
     <>
-      <GlassModal visible={visible} onClose={menuBack.onRequestClose} presentation="bottom" maxHeight="92%">
+      <GlassModal visible={visible && !editing} onClose={menuBack.onRequestClose} presentation="bottom" maxHeight="92%">
         <MenuViewport backRef={menuBack.backRef}>
         <ScrollView style={rootStyle} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 28 }}>
           <Pressable disabled={!event.cover_image_url} onPress={() => setShowFull(true)}>

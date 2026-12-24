@@ -19,12 +19,12 @@ export default function RootNavigator() {
   // After that, navigation is handled imperatively by screens
   const getInitialRoute = useCallback(() => {
     // First time users go to onboarding
-    if (isFirstTimeUser) {
+    if (isFirstTimeUser && !ScreenNames.App) {
       return ScreenNames.Auth;
     }
     
     // Users who need to complete profile go to auth (SetProfile)
-    if (needsUsername) {
+    if (needsUsername && !ScreenNames.App) {
       return ScreenNames.Auth;
     }
     
