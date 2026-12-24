@@ -19,6 +19,7 @@ import { useUser } from "../../context/AuthContext";
 import { formatTokens, useJackpotStatus } from "../../libs/jackpot";
 import { storedAvatarSources } from "../../libs/misc";
 import { personName } from "../../libs/person-name";
+import { MAKER_ROOM } from "./JackpotMaker";
 import { GlassBauble, useCountdown } from "./JackpotParts";
 
 const SCENE = require("../../assets/jackpot-winter.png");
@@ -87,7 +88,7 @@ export default function JackpotSlide({ onReady }: { onReady: () => void }) {
           <Image source={SCENE} style={StyleSheet.absoluteFill} contentFit="cover" onLoad={onReady} onError={onReady} />
           <LinearGradient pointerEvents="none" colors={["rgba(10,38,115,1)", "rgba(10,38,115,0)"]} style={styles.sky} />
           <StarGlow />
-          {(data?.recent ?? []).slice(0, SPOTS.length).map((p, i) => (
+          {(data?.recent ?? []).slice(0, box.height < 720 ? SPOTS.length - 1 : SPOTS.length).map((p, i) => (
             <Hanging key={p.address} index={i}>
               <Avatar {...storedAvatarSources(p.avatar, p.address, 48)} size={BAUBLE} radius={BAUBLE / 2} name={personName(p).replace("@", "")} />
               <GlassBauble gold={false} index={i} />
@@ -99,7 +100,7 @@ export default function JackpotSlide({ onReady }: { onReady: () => void }) {
       <LinearGradient pointerEvents="none" colors={["rgba(7,20,46,0.5)", "rgba(7,20,46,0)", "rgba(7,20,46,0)", "rgba(20,6,14,0.72)", "rgba(20,6,11,1)", "rgba(20,6,11,1)"]}
         locations={[0, 0.14, 0.38, 0.58, 0.76, 1]} style={StyleSheet.absoluteFill} />
       {data ? (
-        <View style={[styles.words, { bottom: insets.bottom + 88 }]} pointerEvents="none">
+        <View style={[styles.words, { bottom: insets.bottom + 78 + MAKER_ROOM }]} pointerEvents="none">
           {winner ? (
             <>
               <View style={styles.winner}>
