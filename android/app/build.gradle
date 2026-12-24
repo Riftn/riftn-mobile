@@ -190,7 +190,7 @@ android {
         abi {
             enable !isBundleBuild && providers.gradleProperty('dehub.generateProfiles').orNull != 'true'
             reset()
-            include "armeabi-v7a", "arm64-v8a"
+            include "x86_64"
             universalApk false
         }
     }

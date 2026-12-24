@@ -60,10 +60,14 @@ def series(n):
     for k in range(4): shot(f'{n}-{k}'); time.sleep(2)
     print(n, texts()[:30], flush=True)
     open(f'out/{n}-top.txt','w').write(sh(f'dumpsys activity {P} | grep -E "Screen|Fragment|ReactModal" | cut -c1-200 | head -80'))
-link('a'); say('A0-picker'); print('tap', tap('^Public Chat')); series('A-public')
-files(['beach.jpg'],'B-direct',r'Juno Park'); series('B-direct-after')
-link('b'); say('C0-picker'); print('tap', tap('^New post')); series('C-post')
-files(['beach.jpg','pier.jpg'],'D-group',r'Skate crew'); series('D-group-after')
-sh('am force-stop '+P); files(['tickets.pdf'],'E-pdf-cold',r'Juno Park'); time.sleep(20); series('E-pdf-cold-after')
-files(['clip.mp4'],'F-video',r'Kai'); series('F-video-after')
+part=sys.argv[2]
+if part=='room':
+    link('a'); say('A0-picker'); print('tap', tap('^Public Chat')); series('A-public')
+    link('b'); say('C0-picker'); print('tap', tap('^New post')); series('C-post')
+if part=='people':
+    files(['beach.jpg'],'B-direct',r'Juno Park'); series('B-direct-after')
+    files(['beach.jpg','pier.jpg'],'D-group',r'Skate crew'); series('D-group-after')
+if part=='files':
+    sh('am force-stop '+P); files(['tickets.pdf'],'E-pdf-cold',r'Juno Park'); time.sleep(15); series('E-pdf-cold-after')
+    files(['clip.mp4'],'F-video',r'Kai'); series('F-video-after')
 dump(); print('\n'.join(l for l in log().splitlines() if 'FATAL' in l or 'ANR in' in l or 'ReactNativeJS' in l)[-9000:]); os._exit(0)
