@@ -1,24 +1,16 @@
-name: Android external links
-
-on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'modules/play-external-links/**'
-      - 'android/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/android-external-links.yml'
-
+name: Share picture compile
+on: push
+permissions:
+  contents: read
 concurrency:
-  group: android-external-links-${{ github.ref }}
+  group: android-app-compile-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   compile:
-    name: Compile Play external links
+    name: Compile app Kotlin
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,8 +26,8 @@ jobs:
         with:
           packages: platform-tools
           log-accepted-android-sdk-licenses: false
-      - name: Compile the release billing bridge
+      - name: Compile the app module
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew :play-external-links:compileReleaseKotlin --no-daemon -PreactNativeArchitectures=arm64-v8a
+          ./gradlew :app:compileReleaseKotlin --no-daemon -PreactNativeArchitectures=arm64-v8a
