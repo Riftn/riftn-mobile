@@ -1,0 +1,23 @@
+name: Share menu compile check
+on:
+  push:
+    branches: [checks/share-menu-ios]
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Type check
+        run: |
+          cd modules/media-bridge/ios
+          SDK="$(xcrun --sdk iphonesimulator --show-sdk-path)"
+          swiftc -typecheck -swift-version 5 -sdk "$SDK" -target arm64-apple-ios15.1-simulator SharedInbox.swift ShareTargets.swift
+      - name: Build the extension
+        run: |
+          gem list -i xcodeproj || sudo gem install xcodeproj
+          ruby scripts/configure-screen-capture-targets.rb
+          xcodebuild -project ios/DeHub.xcodeproj -target DeHubPhotoShare -configuration Release -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS=arm64 SYMROOT="$RUNNER_TEMP/out" build | tail -60
+          test -x "$RUNNER_TEMP/out/Release-iphonesimulator/DeHubPhotoShare.appex/DeHubPhotoShare"
