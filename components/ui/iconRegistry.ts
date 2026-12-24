@@ -340,6 +340,7 @@ import VoteIcon from "lucide-react-native/dist/esm/icons/vote";
 import WalletIcon from "lucide-react-native/dist/esm/icons/wallet";
 import WandIcon from "lucide-react-native/dist/esm/icons/wand";
 import WandSparklesIcon from "lucide-react-native/dist/esm/icons/wand-sparkles";
+import WatchIcon from "lucide-react-native/dist/esm/icons/watch";
 import WavesIcon from "lucide-react-native/dist/esm/icons/waves";
 import WifiOffIcon from "lucide-react-native/dist/esm/icons/wifi-off";
 import WrenchIcon from "lucide-react-native/dist/esm/icons/wrench";
@@ -686,6 +687,7 @@ export const iconRegistry = {
   Wallet: WalletIcon,
   Wand: WandIcon,
   WandSparkles: WandSparklesIcon,
+  Watch: WatchIcon,
   Waves: WavesIcon,
   WifiOff: WifiOffIcon,
   Wrench: WrenchIcon,

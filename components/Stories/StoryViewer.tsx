@@ -81,8 +81,9 @@ const ActivityPage = React.lazy(() => import("./ActivityPage").then(m => ({ defa
 const ActivityControls = React.lazy(() => import("./ActivityControls").then(m => ({ default: m.ActivityControls })));
 import type { ActivityFocus } from "./ActivityControls";
 import { markActivityViewed } from "../../libs/activity-viewed";
-import { hideLabel, playLabel, viewedKey, type ActivityPlay } from "./activity-play";
-import { colors as activityColors } from "./activity";
+import { hideLabel, viewedKey, type ActivityPlay } from "./activity-play";
+import { CardMelt, CardWords } from "./CardWords";
+import { BarGlass, WhiteKey, footStyles } from "./CardFoot";
 import { setActivityBarHidden, setActivityItemsHidden } from "../../libs/activity-shelf-preferences";
 import StoryComments from "./StoryComments";
 import { sendStoryReply } from "./story-reply";
@@ -586,10 +587,10 @@ export default function StoryViewer({
         : cur));
     }
   };
-  const shareOutside = () => {
-    void Share.share(Platform.OS === "ios" ? { url: momentUrl } : { message: momentUrl })
+  const shareOutside = (url = momentUrl) => {
+    void Share.share(Platform.OS === "ios" ? { url } : { message: url })
       .then(() => setSheet(null))
-      .catch(() => { void copyLink(); });
+      .catch(() => { if (url === momentUrl) void copyLink(); });
   };
 
   const openOriginal = async () => {
@@ -715,6 +716,9 @@ export default function StoryViewer({
       if (rel <= POST_EDGE) return goItem(-1);
       if (rel >= 1 - POST_EDGE) return goItem(1);
     }
+    openLinkedPost();
+  };
+  const openLinkedPost = () => {
     if (item.postTokenId == null) return;
     const details = linkedPost.data;
     const author = details?.authorAddress || item.postAuthorAddress || (item.postAuthorName ? undefined : entry.author.address);
@@ -753,6 +757,10 @@ export default function StoryViewer({
     />
   );
 
+  /** Activity and shared posts end in the same row: a glass bar and a white key. */
+  const cardRow = !!item.activity || linkedPostId != null;
+  /** A post filling the Story carries the same words as every other card. */
+  const linkedWords = linkedPostId != null && item.postFill === true && linkedKind !== "text" && !item.caption;
   const progressPercent = Math.min(100, Math.round(progress * 100));
   const overlay = item.overlayUrl ? <Image source={{ uri: item.overlayUrl }} style={StyleSheet.absoluteFill} contentFit={fit} pointerEvents="none" /> : null;
 
@@ -772,8 +780,8 @@ export default function StoryViewer({
             <React.Suspense fallback={null}><ActivityPage play={item.activity} cover={item.posterUrl} face={avatarOf(entry.author, 112)} own={own} paused={still && loaded} muted={muted || (own && !!item.activity.live)} onReady={markActivityReady} /></React.Suspense>
           ) : (linkedPostId == null || linkedKind === "text") && <>{media}{linkedPostId == null ? overlay : null}</>}
           <LinearGradient colors={["rgba(0,0,0,0.7)", "rgba(0,0,0,0)"]} style={[styles.topShade, { height: insets.top + 128 }]} pointerEvents="none" />
-          {/* A live, an event and the jackpot shade themselves, under their own words. */}
-          {item.activity?.live || item.activity?.show?.type === "event" || item.activity?.show?.type === "jackpot" ? null : (
+          {/* A card melts into its own colour, under its own words. */}
+          {item.activity || linkedWords ? null : (
             <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.35)", "rgba(0,0,0,0.72)"]} style={styles.bottomShade} pointerEvents="none" />
           )}
           {!loaded ? (
@@ -800,6 +808,7 @@ export default function StoryViewer({
               ratio={ratio}
               fill={item.postFill === true}
               chipBottom={insets.bottom + 132}
+              chip={!linkedWords}
               details={linkedPost.data}
               fallback={{
                 authorName: item.postAuthorName || nameOf(entry.author),
@@ -815,6 +824,15 @@ export default function StoryViewer({
             </SharedMomentCard>
           )}
           {linkedPostId != null && overlay}
+          {linkedWords ? (
+            <>
+              <CardMelt src={item.posterUrl || item.mediaUrl} kind="moment" />
+              <CardWords kind="moment" title={linkedPost.data?.title || linkedPost.data?.description}
+                faces={[linkedPost.data?.avatarUrl]}
+                line={[linkedPost.data?.authorName || item.postAuthorName, linkedPost.data?.views
+                  ? t("stories.spot.views", { n: formatCount(linkedPost.data.views), defaultValue: "{{n}} views" }) : null].filter(Boolean).join(", ")} />
+            </>
+          ) : null}
           {!sheet && !openingOriginal && item.mentions.length > 0 && mentionFrameWidth > 0 ? (
             <View pointerEvents="box-none" style={{
               position: "absolute",
@@ -852,7 +870,7 @@ export default function StoryViewer({
 
         {/* Over the tap areas, so it opens their profile and not the jackpot. */}
         {item.activity?.show?.type === "jackpot" ? (
-          <React.Suspense fallback={null}><JackpotMaker bottom={insets.bottom + 78} onOpen={onOpenProfile} /></React.Suspense>
+          <React.Suspense fallback={null}><JackpotMaker bottom={insets.bottom} onOpen={onOpenProfile} /></React.Suspense>
         ) : null}
 
         {/* Who posted it, straight on the picture like the live player: the
@@ -881,8 +899,7 @@ export default function StoryViewer({
             </Text>
             {item.activity ? (
               <Text style={styles.whoSub} numberOfLines={1}>
-                <Text style={{ color: activityColors[item.activity.kind][0], fontWeight: "700" }}>{playLabel(item.activity.kind, t)}</Text>
-                {item.activity.detail ? ` · ${item.activity.detail}` : ""}
+                {item.activity.when ?? item.activity.detail}
               </Text>
             ) : (
             <Text style={styles.whoSub} numberOfLines={1}>
@@ -914,7 +931,7 @@ export default function StoryViewer({
           style={[styles.status, { top: insets.top + 66 }]}
           contentContainerStyle={styles.statusRow}
         >
-          {!item.activity ? (
+          {!item.activity && !linkedWords ? (
             <View style={styles.pill}>
               <View style={[styles.tag, { backgroundColor: accent }]}>
                 <Text style={styles.tagText}>{t("stories.momentTag", { defaultValue: "STORY" })}</Text>
@@ -953,7 +970,7 @@ export default function StoryViewer({
           accessibilityElementsHidden={!!sheet}
           importantForAccessibility={sheet ? "no-hide-descendants" : "auto"}
         >
-          <View style={[styles.bottomInner, { paddingBottom: typing || focus === "typing" ? 10 : insets.bottom + 20 }]} pointerEvents="box-none">
+          <View style={[styles.bottomInner, cardRow && styles.cardInner, { paddingBottom: typing || focus === "typing" ? 10 : insets.bottom + (cardRow ? 16 : 20) }]} pointerEvents="box-none">
           {item.caption || item.remixSourceId || item.filter ? (
             <View style={styles.captionWrap} pointerEvents="box-none">
               {item.filter ? (
@@ -983,9 +1000,10 @@ export default function StoryViewer({
             </View>
           ) : (
           <View style={styles.replyRow}>
+            <FootBar on={linkedPostId != null} active={typing}>
             {own ? (
-              <TouchableOpacity style={styles.field} onPress={() => setSheet("viewers")} accessibilityRole="button" accessibilityLabel={t("stories.whoWatched", { defaultValue: "Who watched" })}>
-                <ChromeFill glass radius={12} />
+              <TouchableOpacity style={linkedPostId != null ? styles.inBar : styles.field} onPress={() => setSheet("viewers")} accessibilityRole="button" accessibilityLabel={t("stories.whoWatched", { defaultValue: "Who watched" })}>
+                {linkedPostId != null ? null : <ChromeFill glass radius={12} />}
                 <Icon name="Eye" size={18} color="#fff" />
                 <Text style={styles.statText}>{viewsLabel}</Text>
                 {(item.likeCount ?? 0) > 0 ? (
@@ -996,13 +1014,13 @@ export default function StoryViewer({
                 ) : null}
               </TouchableOpacity>
             ) : !me ? (
-              <TouchableOpacity style={styles.field} onPress={() => requireAuth(() => {})}>
-                <ChromeFill glass radius={12} />
-                <Text style={styles.replyPlaceholder}>{t("stories.signInToReply", { defaultValue: "Sign in to reply" })}</Text>
+              <TouchableOpacity style={linkedPostId != null ? styles.inBar : styles.field} onPress={() => requireAuth(() => {})} accessibilityRole="button" accessibilityLabel={t("stories.signInToReply", { defaultValue: "Sign in to reply" })}>
+                {linkedPostId != null ? null : <ChromeFill glass radius={12} />}
+                <Text style={styles.replyPlaceholder}>{linkedPostId != null ? t("stories.do.reply", { defaultValue: "Reply" }) : t("stories.signInToReply", { defaultValue: "Sign in to reply" })}</Text>
               </TouchableOpacity>
             ) : item.allowReplies ? (
-              <View style={[styles.field, typing && styles.replyFocused]}>
-                <ChromeFill glass radius={12} />
+              <View style={linkedPostId != null ? styles.inBar : [styles.field, typing && styles.replyFocused]}>
+                {linkedPostId != null ? null : <ChromeFill glass radius={12} />}
                 <TextInput
                   key={item.id}
                   ref={replyInput}
@@ -1011,7 +1029,7 @@ export default function StoryViewer({
                   onChangeText={setReply}
                   onFocus={() => setTyping(true)}
                   onBlur={() => setTyping(false)}
-                  placeholder={t("stories.privateReply", { defaultValue: "Send a private reply…" })}
+                  placeholder={linkedPostId != null ? t("stories.do.reply", { defaultValue: "Reply" }) : t("stories.privateReply", { defaultValue: "Send a private reply…" })}
                   accessibilityLabel={t("stories.sendPrivateReply", { defaultValue: "Send a private reply" })}
                   placeholderTextColor="rgba(255,255,255,0.7)"
                   style={styles.replyInput}
@@ -1023,36 +1041,38 @@ export default function StoryViewer({
                 />
               </View>
             ) : (
-              <View style={styles.field}>
-                <ChromeFill glass radius={12} />
+              <View style={linkedPostId != null ? styles.inBar : styles.field}>
+                {linkedPostId != null ? null : <ChromeFill glass radius={12} />}
                 <Text style={styles.repliesOff} numberOfLines={1}>{t("stories.repliesOff", { defaultValue: "Replies are off" })}</Text>
               </View>
             )}
             {/* Makes room for the words while a reply is being typed. */}
             {!own && !typing && !reply && !sending ? (
-              <Pressable onPress={() => requireAuth(() => { setTipUsed(true); setSheet("tip"); })} style={styles.key} accessibilityRole="button" accessibilityLabel={t("comments.tip", { defaultValue: "Tip" })}>
+              <Pressable onPress={() => requireAuth(() => { setTipUsed(true); setSheet("tip"); })} style={linkedPostId != null ? footStyles.barKey : styles.key} accessibilityRole="button" accessibilityLabel={t("comments.tip", { defaultValue: "Tip" })}>
                 <Icon name="Gem" size={22} color="#fff" />
               </Pressable>
             ) : null}
             {!own ? (
-              <Pressable onPress={toggleLike} style={styles.key} accessibilityRole="button" accessibilityLabel={t("stories.like", { defaultValue: "Like" })} accessibilityState={{ selected: isLiked }}>
+              <Pressable onPress={toggleLike} style={linkedPostId != null ? footStyles.barKey : styles.key} accessibilityRole="button" accessibilityLabel={t("stories.like", { defaultValue: "Like" })} accessibilityState={{ selected: isLiked }}>
                 <MomentHeart size={22} filled={isLiked} />
               </Pressable>
             ) : null}
-            <Pressable onPress={() => setSheet("comments")} style={styles.key} accessibilityRole="button" accessibilityLabel={t("stories.comments", { defaultValue: "Comments" })}>
+            <Pressable onPress={() => setSheet("comments")} style={linkedPostId != null ? footStyles.barKey : styles.key} accessibilityRole="button" accessibilityLabel={t("stories.comments", { defaultValue: "Comments" })}>
               <MomentComment size={22} />
               {(item.commentCount ?? 0) > 0 ? (
-                <View style={styles.countBadge} pointerEvents="none">
+                <View style={[styles.countBadge, linkedPostId != null && styles.countInBar]} pointerEvents="none">
                   <Text style={styles.countText}>{formatCount(item.commentCount ?? 0)}</Text>
                 </View>
               ) : null}
             </Pressable>
+            </FootBar>
             {!own && me && item.allowReplies && (typing || reply || sending) ? (
               <Pressable
                 onPress={() => void sendReply()}
                 disabled={sending || !reply.trim()}
                 style={({ pressed }) => [
                   styles.key,
+                  linkedPostId != null && styles.rowSend,
                   sending ? styles.sendPending : !reply.trim() ? styles.sendDisabled : pressed && styles.sendPressed,
                 ]}
                 accessibilityRole="button"
@@ -1062,6 +1082,8 @@ export default function StoryViewer({
                 <View pointerEvents="none" style={[styles.sendFill, { backgroundColor: accent }]} />
                 <View pointerEvents="none">{sending ? <ActivityIndicator color="#0b0b0c" /> : <Icon name="Send" size={20} color="#0b0b0c" />}</View>
               </Pressable>
+            ) : linkedPostId != null ? (
+              <WhiteKey word={t("stories.do.open", { defaultValue: "Open" })} onPress={openLinkedPost} />
             ) : shareable ? (
               <Pressable onPress={() => setSheet("share")} style={styles.key} accessibilityRole="button" accessibilityLabel={t("stories.share", { defaultValue: "Share" })}>
                 <MomentShare size={22} />
@@ -1127,7 +1149,8 @@ export default function StoryViewer({
             onRemix={shareable ? remix : undefined}
             onTranslate={() => void translate()}
             onCopyLink={shareable ? copyLink : undefined}
-            onShareOutside={shareable ? shareOutside : undefined}
+            onShareOutside={shareable ? () => shareOutside() : undefined}
+            onShare={item.activity?.share ? () => shareOutside(WEBSITE_LINK + item.activity!.share!) : linkedPostId != null && shareable ? () => setSheet("share") : undefined}
             onShareToDm={shareable && me ? () => setSheet("share-dm") : undefined}
             authorAddress={entry.author.address}
             onViewProfile={onOpenProfile}
@@ -1202,6 +1225,7 @@ function ViewerSheet({
   onCopyLink,
   onShareOutside,
   onShareToDm,
+  onShare,
   onViewProfile,
   onMute,
   onUnfollow,
@@ -1228,6 +1252,8 @@ function ViewerSheet({
   onCopyLink?: () => void;
   onShareOutside?: () => void;
   onShareToDm?: () => void;
+  /** Share, for pages whose foot has no share key. */
+  onShare?: () => void;
   authorAddress: string;
   onViewProfile: (address: string) => void;
   onMute?: () => void;
@@ -1253,6 +1279,7 @@ function ViewerSheet({
         ) : null}
         {kind === "more" && activityOnly ? (
           <>
+            {onShare ? <SheetRow icon="Share2" label={t("stories.share", { defaultValue: "Share" })} onPress={onShare} /> : null}
             {hideText && onHide ? <SheetRow icon="EyeOff" label={hideText} onPress={onHide} /> : null}
             {!own && !house ? <SheetRow icon="User" label={t("stories.viewProfile", { defaultValue: "View profile" })} onPress={() => onViewProfile(authorAddress)} /> : null}
             {onHideBar ? <SheetRow icon="EyeOff" label={t("stories.activity.hideBar", { defaultValue: "Hide activity bar" })} onPress={onHideBar} /> : null}
@@ -1264,6 +1291,7 @@ function ViewerSheet({
         {kind === "more" && !activityOnly ? (
           <>
             {hideText && onHide ? <SheetRow icon="EyeOff" label={hideText} onPress={onHide} /> : null}
+            {onShare ? <SheetRow icon="Share2" label={t("stories.share", { defaultValue: "Share" })} onPress={onShare} /> : null}
             {onRemix ? <SheetRow icon="Repeat2" label={t("remix.title", { defaultValue: "Remix" })} onPress={onRemix} /> : null}
             <SheetRow icon="Languages" label={t("stories.translate", { defaultValue: "Translate" })} onPress={onTranslate} />
             {onCopyLink ? <SheetRow icon="Link2" label={t("postOptions.copyLink", { defaultValue: "Copy link" })} onPress={onCopyLink} /> : null}
@@ -1364,6 +1392,11 @@ function cubeTurn(turn: Animated.Value, width: number, side: number, leaving: bo
   ];
 }
 
+/** Puts the things to do with a shared post in one glass bar, so its row matches every other card. */
+function FootBar({ on, active, children }: { on: boolean; active: boolean; children: React.ReactNode }) {
+  return on ? <View style={[footStyles.bar, active && footStyles.barOn]}><BarGlass />{children}</View> : <>{children}</>;
+}
+
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#000" },
   cubeFace: { backgroundColor: "#000", backfaceVisibility: "hidden", overflow: "hidden" },
@@ -1445,8 +1478,12 @@ const styles = StyleSheet.create({
   originalText: { color: "#fff", fontSize: 14 },
   songArt: { width: 16, height: 16, borderRadius: 4 },
   repliesOff: { flex: 1, color: "rgba(255,255,255,0.6)", fontSize: 13 },
+  cardInner: { paddingHorizontal: 16 },
+  /** The words' place inside a shared post's bar. */
+  inBar: { flex: 1, minWidth: 0, alignSelf: "stretch", flexDirection: "row", alignItems: "center", gap: 8 },
+  rowSend: { width: 48, height: 48 },
   replyRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  footSpace: { height: 44 },
+  footSpace: { height: 48 },
   // Fills the field so the text and placeholder sit centred on iPhone too.
   replyInput: { flex: 1, alignSelf: "stretch", height: "100%", color: "#fff", fontSize: 15, paddingTop: 0, paddingBottom: 0, textAlignVertical: "center", includeFontPadding: false },
   replyFocused: { borderColor: "rgba(255,255,255,0.9)" },
@@ -1463,6 +1500,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  countInBar: { top: 3, right: -3 },
   countText: { color: "#0b0b0c", fontSize: 10.5, fontWeight: "800" },
   statText: { color: "#fff", fontSize: 14, fontWeight: "600", marginRight: 6 },
   sheetBack: { ...StyleSheet.absoluteFillObject, zIndex: 10, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "flex-end" },

@@ -85,6 +85,10 @@ export interface Extra {
   /** What its page plays or shows (concept 12-21). */
   replayUrl?: string | null;
   price?: string | null;
+  chain?: string | null;
+  views?: number | null;
+  /** Its page on riftn.com, for Share. */
+  path?: string;
   place?: string | null;
   going?: number;
   /** Paid events can't be joined with one tap. */

@@ -7,6 +7,7 @@ import React, { memo, useState } from "react";
 import { View, Text, Pressable, StyleSheet, type StyleProp, type ImageStyle } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import type { ImageProps } from "expo-image";
 import { SmartImage } from "../common/SmartImage";
 import { LinearGradient } from "expo-linear-gradient";
 import { ethers } from "ethers";
@@ -66,7 +67,8 @@ export const NftArt: React.FC<{
   postTokenId?: string;
   style?: StyleProp<ImageStyle>;
   width?: number;
-}> = ({ uri, postTokenId, style, width }) => {
+  onLoad?: ImageProps["onLoad"];
+}> = ({ uri, postTokenId, style, width, onLoad }) => {
   const [failedPrimary, setFailedPrimary] = useState<string>();
   const [failedFallback, setFailedFallback] = useState<string>();
   // Older listings can contain the literal URL generated for an undefined cover.
@@ -101,6 +103,7 @@ export const NftArt: React.FC<{
       cachePolicy="disk"
       recyclingKey={source}
       transition={150}
+      onLoad={onLoad}
       onError={() => (needsPost ? setFailedFallback : setFailedPrimary)(source)}
     />
   );

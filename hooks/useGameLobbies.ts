@@ -18,10 +18,10 @@ export type GameLobby = {
 };
 
 /** What a room is called and its picture, the same ones the website uses. */
-export function roomPlace({ hqFloor }: GameLobby) {
+export function roomPlace({ hqFloor, code }: GameLobby) {
   return hqFloor
-    ? { name: 'Riftn HQ', cover: 'https://riftn.com/hq/cover-v1.webp' }
-    : { name: 'Chartopia', cover: 'https://riftn.com/arcade/chartopia-brand-v1.webp' };
+    ? { name: 'Riftn HQ', cover: 'https://riftn.com/hq/cover-v1.webp', path: `/build?hq=1&floor=${hqFloor}` }
+    : { name: 'Chartopia', cover: 'https://riftn.com/arcade/chartopia-brand-v1.webp', path: `/arcade/trenchstar?lobby=${code}` };
 }
 
 const empty: GameLobby[] = [];
