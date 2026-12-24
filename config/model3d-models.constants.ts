@@ -11,13 +11,8 @@ import { translateCopy as _translateCopy } from '../i18n/copy';
  * request body lives in the generate-3d edge function, not here.
  *
  * ── On `baseCostUsd` ─────────────────────────────────────────────────────────
- * fal.ai does not publish a per-generation price on the 3D model pages the way
- * it does for video, so these are deliberately CONSERVATIVE (rounded up)
- * estimates. They set what a creator is charged, at the shared 20% markup, so
- * erring high means the platform is never underwater on a generation. Reconcile
- * them against a real fal.ai invoice after the first week of traffic and adjust
- * — a number that is too high is a pricing decision, a number that is too low
- * is a loss on every mesh.
+ * What the provider bills at the settings sent, read off its price pages on
+ * 24 Dec 2026, before the 25% margin. Mirrors MODEL3D_COST_USD on the server.
  */
 
 export type Model3dMode = 'text-to-3d' | 'image-to-3d';
@@ -29,7 +24,7 @@ export interface Model3dModel {
   supports: Model3dMode[];
   tier: 'premium' | 'standard' | 'fast';
   emoji: string;
-  /** Base cost in USD before markup. See the note above — estimated, not published. */
+  /** Base cost in USD before markup. See the note above — the provider rate. */
   baseCostUsd: number;
   /** Surcharge applied when standard textures are requested. */
   texturedMultiplier?: number;
@@ -77,9 +72,10 @@ export const MODEL3D_MODELS: Record<string, Model3dModel> = {
     supports: ['text-to-3d', 'image-to-3d'],
     tier: 'premium',
     emoji: '🗿',
-    baseCostUsd: 0.2,
+    baseCostUsd: 0.25,
+    texturedMultiplier: 1.4,
     // Tripo bills HD texturing above standard; untextured is the base rate.
-    hdMultiplier: 1.5,
+    hdMultiplier: 1.8,
     supportsTexture: true,
     supportsPbr: true,
     supportsFaceLimit: true,
@@ -102,7 +98,7 @@ export const MODEL3D_MODELS: Record<string, Model3dModel> = {
     supports: ['image-to-3d'],
     tier: 'standard',
     emoji: '🌏',
-    baseCostUsd: 0.06,
+    baseCostUsd: 0.16,
     texturedMultiplier: 3,
     supportsTexture: true,
     supportsSeed: true,
@@ -122,9 +118,7 @@ export const MODEL3D_MODELS: Record<string, Model3dModel> = {
     supports: ['image-to-3d'],
     tier: 'fast',
     emoji: '⚡',
-    baseCostUsd: 0.08,
-    // Larger texture maps cost more compute time on the same endpoint.
-    hdMultiplier: 1.4,
+    baseCostUsd: 0.02,
     supportsTexture: true,
     supportsSeed: true,
     maxReferenceImages: 1,
@@ -143,9 +137,7 @@ export const MODEL3D_MODELS: Record<string, Model3dModel> = {
     supports: ['text-to-3d', 'image-to-3d'],
     tier: 'premium',
     emoji: '💎',
-    baseCostUsd: 0.45,
-    // HD maps onto Rodin's `quality: 'high'`, which bills above `medium`.
-    hdMultiplier: 1.6,
+    baseCostUsd: 0.4,
     supportsTexture: true,
     supportsPbr: true,
     // Rodin is the only one here whose endpoint takes prompt and image together.

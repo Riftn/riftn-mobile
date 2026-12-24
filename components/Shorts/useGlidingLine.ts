@@ -11,6 +11,10 @@ const STEER_MS = 1200;
 const RUN_MS = 20_000;
 /** The clock ticks every 250 ms while playing: this long without one is a pause. */
 const QUIET_MS = 420;
+/** Steps back this small are the player repeating itself, not a seek. */
+const REPEAT_SECONDS = 0.5;
+/** A pause noticed this late means the app was busy: its ticks are still in the queue. */
+const LATE_MS = 100;
 
 /**
  * The playback line of a short. The clock ticks four times a second, and a
@@ -51,6 +55,9 @@ export function useGlidingLine(
       const total = durationRef.current;
       const step = (value - last) * total;
       const gap = now - heardAt;
+      // Slow phones send the same moment twice, or one slightly behind. Landing
+      // on it pulled the line back and let it run again, seen as a flicker.
+      if (run && !heldRef.current && total > 0 && step <= 0 && step > -REPEAT_SECONDS && value > 0) return;
       last = value;
       heardAt = now;
       clearTimeout(quiet);
@@ -58,10 +65,14 @@ export function useGlidingLine(
         land(value);
         return;
       }
-      quiet = setTimeout(() => {
+      const settle = () => {
         rest = where(Date.now());
         run = null;
         line.stopAnimation();
+      };
+      quiet = setTimeout(() => {
+        if (Date.now() - now > QUIET_MS + LATE_MS) quiet = setTimeout(settle, LATE_MS);
+        else settle();
       }, QUIET_MS);
       // Ticks land early or late, so the speed settles over several of them.
       if (gap > 150 && gap < QUIET_MS) speed += (Math.min(4, Math.max(0.25, (step / gap) * 1000)) - speed) * 0.2;

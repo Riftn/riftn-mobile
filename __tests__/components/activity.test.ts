@@ -23,3 +23,12 @@ it("counts down and looks back in one short unit", () => {
   expect([0, 59, 60, 1440, 10080, 43200].map(ago)).toEqual(["1m ago", "59m ago", "1h ago", "1d ago", "1w ago", "1mo ago"]);
   clock.mockRestore();
 });
+
+it("lets a replay go a day after its live ended, and keeps older mints", () => {
+  const now = Date.parse("2026-01-03T12:00:00Z");
+  const row = (kind: Extra["kind"], id: string, hoursAgo: number): Extra => ({
+    kind, id, wallet: "host", name: "Host", at: new Date(now - hoursAgo * 3_600_000).toISOString(), open: () => undefined,
+  });
+  const result = rankActivity([row("replay", "today", 23), row("replay", "older", 25), row("mint", "mint", 48)], now);
+  expect(result.map(item => item.id)).toEqual(["today", "mint"]);
+});

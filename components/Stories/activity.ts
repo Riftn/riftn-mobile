@@ -105,12 +105,15 @@ export function byLatest(now: number) {
   };
 }
 
+/** A replay leaves the row a day after its live ended, like a Moment does. */
+const REPLAY_MS = 24 * 60 * 60 * 1000;
+
 export function rankActivity(rows: Extra[], now: number) {
   const seen = new Set<string>();
   const upcoming = (row: Extra) => row.kind === "event" || row.kind.startsWith("scheduled");
   return rows.filter(row => {
     const at = Date.parse(row.at);
-    return row.wallet && row.id && (upcoming(row) ? at > now : at <= now);
+    return row.wallet && row.id && (upcoming(row) ? at > now : at <= now) && (row.kind !== "replay" || now - at < REPLAY_MS);
   }).sort(byLatest(now))
     .filter(row => {
       const key = row.kind + ":" + row.id;

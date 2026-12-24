@@ -11,7 +11,7 @@ it('keeps source duration separate from the fixed new footage and prepares only 
     expect(settings.referenceAssets).toEqual([source]);
     expect(creatorInputIssue(settings, false)).toBeNull();
     expect(creatorVideoOptions(settings)).toMatchObject({ duration: '4s', aspectRatio: '9:16', videoUrls: [source.uri] });
-    expect(videoCostUsd(VIDEO_MODELS[model], 4)).toBeCloseTo(0.324);
+    expect(videoCostUsd(VIDEO_MODELS[model], 4)).toBeCloseTo(0.36);
     expect(creatorInputIssue({ ...settings, referenceAssets: [] }, false)).toBe('creator.extensionNeedsClip');
     expect(creatorInputIssue(settings, true)).toBe('creator.referenceTooMany');
     expect(creatorInputIssue({ ...settings, referenceAssets: [{ ...source, seconds: 31 }] }, false)).toBe('creator.referenceClipLength');

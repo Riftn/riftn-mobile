@@ -7,6 +7,7 @@ import Icon from "../ui/Icon";
 import GlassModal from "../ui/GlassModal";
 import CustomSwitch from "../ui/CustomSwitch";
 import { SheetScrollView } from "../ui/DraggableSheet";
+import { useAppTheme } from "../../context/ThemeContext";
 import { TokenAmount } from "../common/TokenAmount";
 import { KitButton, PageEmpty, PageSection, useKitColors } from "../page/PageKit";
 import { TOKENS_PER_USD } from "../../libs/adsManager";
@@ -68,13 +69,20 @@ export function AdChoice<T extends string | number>({ value, onChange, options, 
   );
 }
 
-export function AdField({ label, ...input }: TextInputProps & { label: string }) {
+/** Why something is stopping you. */
+export function AdError({ text }: { text?: string | false }) {
+  const { isLight } = useAppTheme();
+  return text ? <Text accessibilityRole="alert" style={{ fontSize: 13, lineHeight: 18, color: isLight ? "#991B1B" : "#FCA5A5" }}>{text}</Text> : null;
+}
+
+export function AdField({ label, error, ...input }: TextInputProps & { label: string; /** Why this field is stopping you. */ error?: string | false }) {
   const c = useKitColors();
   return (
     <View style={{ gap: 6, flexGrow: 1, flexShrink: 1 }}>
       <Text style={adStyles.label}>{label}</Text>
       <TextInput placeholderTextColor="#A1A1AA" accessibilityLabel={label} {...input}
-        style={[styles.input, { borderRadius: c.isMinimal ? 0 : 10, backgroundColor: c.chipBg, borderColor: c.hairline }]} />
+        style={[styles.input, { borderRadius: c.isMinimal ? 0 : 10, backgroundColor: c.chipBg, borderColor: error ? "#F87171" : c.hairline }]} />
+      <AdError text={error} />
     </View>
   );
 }

@@ -25,14 +25,14 @@ import { CREATOR_FAL_IMAGE_MODELS, CREATOR_FAL_VIDEO_MODELS } from './creator-fa
  */
 export const DHB_USD_PEG = 0.001;
 
-/** Markup web applies for display. The server applies its own. */
-export const AI_MARKUP = 0.2;
+/** A 25% margin: price = cost / 0.75. The server applies its own. */
+export const AI_MARKUP = 1 / 3;
 
 export const withMarkup = (baseCostUsd: number): number => baseCostUsd * (1 + AI_MARKUP);
 
 /** Indicative DHB price at the peg, rounded up like the server does. */
 export const indicativeDhb = (baseCostUsd: number, quantity = 1): number =>
-  Math.ceil((withMarkup(baseCostUsd) * quantity) / DHB_USD_PEG);
+  Math.ceil(Number(((withMarkup(baseCostUsd) * quantity) / DHB_USD_PEG).toFixed(6)));
 
 /** Shared formatting so every price reads the same as web's. */
 export function formatDhb(amount: number): string {
@@ -104,7 +104,7 @@ export const IMAGE_MODELS: Record<string, ImageModel> = {
     get description() { return _translateCopy("copy.f4af9ded2e84", { defaultValue: "Fast, balanced quality" }); },
     emoji: '⚡',
     tier: 'fast',
-    baseCostUsd: 0.02,
+    baseCostUsd: 0.067,
   },
   'gemini-3.1-flash-image': {
     id: 'gemini-3.1-flash-image',
@@ -112,7 +112,7 @@ export const IMAGE_MODELS: Record<string, ImageModel> = {
     get description() { return _translateCopy("copy.7a403d743104", { defaultValue: "Fast brand image generation" }); },
     emoji: '🍌',
     tier: 'fast',
-    baseCostUsd: 0.01,
+    baseCostUsd: 0.067,
   },
   'gemini-3-pro-image': {
     id: 'gemini-3-pro-image',
@@ -120,7 +120,7 @@ export const IMAGE_MODELS: Record<string, ImageModel> = {
     get description() { return _translateCopy("copy.cdb1f3a5c747", { defaultValue: "Latest, highest quality" }); },
     emoji: '✨',
     tier: 'premium',
-    baseCostUsd: 0.08,
+    baseCostUsd: 0.134,
   },
   'grok-2-image': {
     id: 'grok-2-image',
@@ -128,7 +128,7 @@ export const IMAGE_MODELS: Record<string, ImageModel> = {
     get description() { return _translateCopy("copy.e7f08f1acc2a", { defaultValue: "xAI image generation" }); },
     emoji: '🔮',
     tier: 'premium',
-    baseCostUsd: 0.06,
+    baseCostUsd: 0.07,
   },
   'nano-banana-pro': {
     id: 'nano-banana-pro',
@@ -136,7 +136,7 @@ export const IMAGE_MODELS: Record<string, ImageModel> = {
     get description() { return _translateCopy("copy.674c9031cb7a", { defaultValue: "Best-in-class text and diagrams" }); },
     emoji: '🍌',
     tier: 'premium',
-    baseCostUsd: 0.09,
+    baseCostUsd: 0.15,
   },
   'nano-banana-2': {
     id: 'nano-banana-2',
@@ -144,7 +144,7 @@ export const IMAGE_MODELS: Record<string, ImageModel> = {
     get description() { return _translateCopy("copy.6e8213cac3d3", { defaultValue: "Fast, photoreal, very versatile" }); },
     emoji: '🍌',
     tier: 'standard',
-    baseCostUsd: 0.06,
+    baseCostUsd: 0.12,
   },
   'seedream-v4.5': {
     id: 'seedream-v4.5',
@@ -152,7 +152,7 @@ export const IMAGE_MODELS: Record<string, ImageModel> = {
     get description() { return _translateCopy("copy.85cad149b522", { defaultValue: "Precise control and transformations" }); },
     emoji: '🌊',
     tier: 'standard',
-    baseCostUsd: 0.0325,
+    baseCostUsd: 0.04,
   },
   'flux-2-pro': {
     id: 'flux-2-pro',
@@ -160,7 +160,7 @@ export const IMAGE_MODELS: Record<string, ImageModel> = {
     get description() { return _translateCopy("copy.a52e8253b78b", { defaultValue: "Exceptional prompt adherence" }); },
     emoji: '⚡',
     tier: 'standard',
-    baseCostUsd: 0.025,
+    baseCostUsd: 0.045,
   },
   'flux-kontext-max': {
     id: 'flux-kontext-max',
@@ -220,7 +220,7 @@ export const IMAGE_MODELS: Record<string, ImageModel> = {
     get description() { return _translateCopy("copy.fc6ec390be63", { defaultValue: "Cheapest solid all-rounder" }); },
     emoji: '🪶',
     tier: 'fast',
-    baseCostUsd: 0.02,
+    baseCostUsd: 0.03,
   },
   'grok-imagine': {
     id: 'grok-imagine',
@@ -228,7 +228,7 @@ export const IMAGE_MODELS: Record<string, ImageModel> = {
     get description() { return _translateCopy("copy.0459220de3f8", { defaultValue: "Expressive, high-contrast, bold" }); },
     emoji: '🔮',
     tier: 'fast',
-    baseCostUsd: 0.02,
+    baseCostUsd: 0.022,
   },
 };
 
@@ -264,6 +264,8 @@ export interface VideoModel {
   referenceMode?: 'edit' | 'motion' | 'extend';
   maxSourceDuration?: number;
   defaultDuration?: number;
+  /** The only lengths the provider renders; a request in between is snapped down. */
+  allowedDurations?: number[];
   maxDuration?: number;
 }
 
@@ -283,8 +285,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     get description() { return _translateCopy("copy.b8c339f21031", { defaultValue: "ByteDance flagship — 30s takes, best prompt adherence" }); },
     emoji: '🌊',
     tier: 'premium',
-    baseCostUsd: 1.575,
-    perSecondCostUsd: 0.315,
+    baseCostUsd: 2.365,
+    perSecondCostUsd: 0.473,
     supports: ['text-to-video', 'image-to-video'],
     hasAudio: true,
     defaultDuration: 5,
@@ -296,10 +298,12 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     get description() { return _translateCopy("copy.8e831aaaa051", { defaultValue: "Google flagship, ultra-realistic with audio" }); },
     emoji: '🎥',
     tier: 'premium',
-    baseCostUsd: 1.275,
+    baseCostUsd: 1.6,
+    perSecondCostUsd: 0.4,
     supports: ['text-to-video', 'image-to-video'],
     hasAudio: true,
     defaultDuration: 4,
+    allowedDurations: [4, 6, 8],
     maxDuration: 8,
   },
   'kling-2.6-pro': {
@@ -310,7 +314,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     get description() { return _translateCopy("copy.4bddb1751509", { defaultValue: "Top-tier cinematic with native audio" }); },
     emoji: '🎬',
     tier: 'premium',
-    baseCostUsd: 1.1,
+    baseCostUsd: 0.7,
+    perSecondCostUsd: 0.14,
     supports: ['text-to-video', 'image-to-video'],
     hasAudio: true,
     defaultDuration: 5,
@@ -341,8 +346,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     get description() { return _translateCopy("copy.c5a1d3b9268d", { defaultValue: "Latest ByteDance model, superior quality & audio" }); },
     emoji: '🌊',
     tier: 'premium',
-    baseCostUsd: 0.825,
-    perSecondCostUsd: 0.165,
+    baseCostUsd: 1.517,
+    perSecondCostUsd: 0.3034,
     supports: ['text-to-video', 'image-to-video'],
     hasAudio: true,
     defaultDuration: 5,
@@ -355,8 +360,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     get description() { return _translateCopy("copy.e2741c299499", { defaultValue: "Multi-shot, audio sync, long takes" }); },
     emoji: '🎞️',
     tier: 'premium',
-    baseCostUsd: 0.675,
-    perSecondCostUsd: 0.135,
+    baseCostUsd: 0.84,
+    perSecondCostUsd: 0.168,
     supports: ['text-to-video', 'image-to-video'],
     hasAudio: true,
     defaultDuration: 5,
@@ -368,7 +373,7 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     get description() { return _translateCopy("copy.897e18877075", { defaultValue: "Photorealistic, dreamy aesthetic (720p)" }); },
     emoji: '✨',
     tier: 'premium',
-    baseCostUsd: 0.65,
+    baseCostUsd: 0.9,
     supports: ['text-to-video'],
   },
   'seedance-1.5-pro': {
@@ -379,7 +384,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     get description() { return _translateCopy("copy.ee76a220959c", { defaultValue: "ByteDance cinematic with native audio" }); },
     emoji: '🌊',
     tier: 'premium',
-    baseCostUsd: 0.65,
+    baseCostUsd: 0.6,
+    perSecondCostUsd: 0.12,
     supports: ['text-to-video', 'image-to-video'],
     hasAudio: true,
     defaultDuration: 5,
@@ -391,8 +397,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     get description() { return _translateCopy("copy.cc65f4a45ebf", { defaultValue: "Character-consistent with synced audio" }); },
     emoji: '🎭',
     tier: 'premium',
-    baseCostUsd: 0.525,
-    perSecondCostUsd: 0.105,
+    baseCostUsd: 0.75,
+    perSecondCostUsd: 0.15,
     supports: ['image-to-video'],
     hasAudio: true,
     defaultDuration: 5,
@@ -405,6 +411,7 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     emoji: '🚀',
     tier: 'premium',
     baseCostUsd: 0.5,
+    perSecondCostUsd: 0.05,
     supports: ['image-to-video'],
     defaultDuration: 10,
     maxDuration: 10,
@@ -416,8 +423,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     get description() { return _translateCopy("copy.b50840a8facb", { defaultValue: "Same model, lighter render tier" }); },
     emoji: '🎬',
     tier: 'standard',
-    baseCostUsd: 0.5,
-    perSecondCostUsd: 0.1,
+    baseCostUsd: 0.63,
+    perSecondCostUsd: 0.126,
     supports: ['text-to-video', 'image-to-video'],
     hasAudio: true,
     defaultDuration: 5,
@@ -430,8 +437,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     get description() { return _translateCopy("copy.a525541f3e90", { defaultValue: "Open-weight, stylised and experimental" }); },
     emoji: '🌈',
     tier: 'standard',
-    baseCostUsd: 0.5,
-    perSecondCostUsd: 0.1,
+    baseCostUsd: 0.75,
+    perSecondCostUsd: 0.15,
     supports: ['text-to-video', 'image-to-video'],
     defaultDuration: 5,
     maxDuration: 10,
@@ -457,13 +464,15 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
   'veo-3.1-fast': {
     id: 'veo-3.1-fast',
     name: 'Veo 3.1 Fast',
-    get description() { return _translateCopy("copy.d593de2ed999", { defaultValue: "Veo look, a quarter of the price" }); },
+    get description() { return _translateCopy("copy.6e8213cac3d3", { defaultValue: "Fast, photoreal, very versatile" }); },
     emoji: '⚡',
     tier: 'standard',
-    baseCostUsd: 0.325,
+    baseCostUsd: 0.6,
+    perSecondCostUsd: 0.15,
     supports: ['text-to-video', 'image-to-video'],
     hasAudio: true,
     defaultDuration: 4,
+    allowedDurations: [4, 6, 8],
     maxDuration: 8,
   },
   'minimax-video': {
@@ -472,7 +481,7 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     get description() { return _translateCopy("copy.f508a0cf129e", { defaultValue: "Fast generation, great quality" }); },
     emoji: '⚡',
     tier: 'standard',
-    baseCostUsd: 0.22,
+    baseCostUsd: 0.5,
     supports: ['text-to-video', 'image-to-video'],
   },
   'kling-2.5-turbo': {
@@ -482,8 +491,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     get description() { return _translateCopy("copy.ea5e0b780f7b", { defaultValue: "Fluid motion and tight prompt precision, no audio" }); },
     emoji: '🌪️',
     tier: 'standard',
-    baseCostUsd: 0.21,
-    perSecondCostUsd: 0.042,
+    baseCostUsd: 0.35,
+    perSecondCostUsd: 0.07,
     supports: ['text-to-video', 'image-to-video'],
     defaultDuration: 5,
     maxDuration: 10,
@@ -494,7 +503,8 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     get description() { return _translateCopy("copy.18ecea8f32e4", { defaultValue: "Dreamy Luma aesthetic, budget tier" }); },
     emoji: '✨',
     tier: 'fast',
-    baseCostUsd: 0.2,
+    baseCostUsd: 0.4,
+    perSecondCostUsd: 0.08,
     supports: ['text-to-video', 'image-to-video'],
     defaultDuration: 5,
     maxDuration: 9,
@@ -506,7 +516,7 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     get description() { return _translateCopy("copy.b19b2e83cbb1", { defaultValue: "Stylised and anime-leaning motion" }); },
     emoji: '🎨',
     tier: 'standard',
-    baseCostUsd: 0.2,
+    baseCostUsd: 0.4,
     supports: ['text-to-video', 'image-to-video'],
     defaultDuration: 5,
     maxDuration: 8,
@@ -553,11 +563,15 @@ export const videoSupportsImage = (model: VideoModel): boolean =>
  * Indicative USD for a run. Per-second models scale with duration, matching
  * web's `getVideoCostUsd` — a flat figure would understate a 30s Seedance by 6×.
  */
-export const videoCostUsd = (model: VideoModel, durationSeconds?: number): number => {
-  if (model.perSecondCostUsd && durationSeconds) {
-    return withMarkup(model.perSecondCostUsd * durationSeconds);
-  }
-  return withMarkup(model.baseCostUsd);
+export const videoCostUsd = (model: VideoModel, durationSeconds?: number): number =>
+  withMarkup(videoBaseCostUsd(model, durationSeconds));
+
+/** The provider's rate for a run, before the margin. */
+export const videoBaseCostUsd = (model: VideoModel, durationSeconds?: number): number => {
+  if (!model.perSecondCostUsd || !durationSeconds) return model.baseCostUsd;
+  const lengths = model.allowedDurations;
+  const seconds = lengths ? Math.max(lengths[0], ...lengths.filter((length) => length <= durationSeconds)) : durationSeconds;
+  return model.perSecondCostUsd * seconds;
 };
 
 /* ── fal.ai tools ────────────────────────────────────────────────────────── */
@@ -592,7 +606,7 @@ export const AI_TOOL_MODELS: Record<string, AiToolModel> = {
     emoji: '🎵',
     category: 'music',
     tier: 'premium',
-    baseCostUsd: 0.165,
+    baseCostUsd: 0.03,
   },
   'ace-step': {
     id: 'ace-step',
