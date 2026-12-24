@@ -12252,6 +12252,11 @@
   },
   "onboarding": {
     "setup": {
+      "welcome": {
+        "body": "Bienvenue sur Riftn. Vidéos, lives, discussions et musique au même endroit.",
+        "start": "Commencer",
+        "signIn": "J'ai déjà un compte"
+      },
       "continue": "Continuer",
       "skip": "Passer",
       "back": "Retour",
@@ -20437,6 +20442,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "Quelle est ta date de naissance ?",
+      "birthdaySub": "Elle reste privée et n'apparaît jamais sur ton profil.",
       "title": "Bienvenue sur Riftn",
       "sub": "Ta date de naissance reste privée. Choisis un style, tu pourras le changer à tout moment.",
       "birthday": "Date de naissance",

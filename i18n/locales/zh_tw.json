@@ -11210,6 +11210,11 @@
     },
     "swipeToStart": "滑動開始",
     "setup": {
+      "welcome": {
+        "body": "歡迎來到 Riftn。影片、直播、聊天和音樂，盡在一處。",
+        "start": "開始",
+        "signIn": "我已有帳號"
+      },
       "continue": "繼續",
       "skip": "跳過",
       "back": "回到",
@@ -16792,6 +16797,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "你的生日是哪一天？",
+      "birthdaySub": "生日會保密，絕不會顯示在你的個人檔案中。",
       "title": "歡迎來到 Riftn",
       "day": "日",
       "month": "月",

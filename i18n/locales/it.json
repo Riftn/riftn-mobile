@@ -11353,6 +11353,11 @@
     },
     "swipeToStart": "Scorri per iniziare",
     "setup": {
+      "welcome": {
+        "body": "Benvenuto in Riftn. Video, dirette, chat e musica in un unico posto.",
+        "start": "Inizia",
+        "signIn": "Ho già un account"
+      },
       "continue": "Continua",
       "skip": "Salta",
       "back": "Indietro",
@@ -16802,6 +16807,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "Quando è il tuo compleanno?",
+      "birthdaySub": "Resta privato e non compare mai sul tuo profilo.",
       "title": "Benvenuto in Riftn",
       "day": "Giorno",
       "month": "Mese",

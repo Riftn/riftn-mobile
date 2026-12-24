@@ -41,6 +41,7 @@ type Bridge = {
   isThermallyConstrained?: () => boolean;
   muteCameraVideo?: (uri: string) => Promise<string>;
   shrinkVideo?: (uri: string, shortSide: number) => Promise<string>;
+  sharePicture?: (uri: string) => boolean;
   takeSharedPhoto?: () => SharedPhoto | null;
   takeSharedVideo?: () => SharedVideo | null;
   discardSharedVideo?: (id: string) => void;
@@ -69,6 +70,16 @@ function bridge(): Bridge | null {
 
 export function canMuteCameraVideo(): boolean {
   return typeof bridge()?.muteCameraVideo === "function";
+}
+
+/** Whether this Android build can hand a picture to the phone's share screen. */
+export function canSharePicture(): boolean {
+  return Platform.OS === "android" && typeof bridge()?.sharePicture === "function";
+}
+
+/** Opens Android's share screen with a PNG. Takes a content:// address; false when it did not open. */
+export function sharePicture(uri: string): boolean {
+  return bridge()?.sharePicture?.(uri) ?? false;
 }
 
 /** Never fall back to the recording when a silent export was requested. */

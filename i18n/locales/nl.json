@@ -12385,6 +12385,11 @@
   },
   "onboarding": {
     "setup": {
+      "welcome": {
+        "body": "Welkom bij Riftn. Video's, lives, chats en muziek op één plek.",
+        "start": "Aan de slag",
+        "signIn": "Ik heb al een account"
+      },
       "continue": "Doorgaan",
       "skip": "Overslaan",
       "back": "Terug",
@@ -20683,6 +20688,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "Wanneer ben je jarig?",
+      "birthdaySub": "Dit blijft privé en staat nooit op je profiel.",
       "title": "Welkom bij Riftn",
       "sub": "Je verjaardag blijft privé. Kies een look, je kunt hem altijd wijzigen.",
       "birthday": "Geboortedatum",

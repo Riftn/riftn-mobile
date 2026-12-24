@@ -11230,6 +11230,11 @@
     },
     "swipeToStart": "Glisează pentru a începe",
     "setup": {
+      "welcome": {
+        "body": "Bine ai venit pe Riftn. Videoclipuri, transmisiuni live, chaturi și muzică într-un singur loc.",
+        "start": "Începe",
+        "signIn": "Am deja un cont"
+      },
       "continue": "Continuare",
       "skip": "Ignoră",
       "back": "Înapoi",
@@ -16774,6 +16779,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "Când este ziua ta?",
+      "birthdaySub": "Rămâne privată și nu apare niciodată pe profil.",
       "title": "Bine ai venit pe Riftn",
       "day": "Zi",
       "month": "Luna",

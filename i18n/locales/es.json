@@ -12248,6 +12248,11 @@
   },
   "onboarding": {
     "setup": {
+      "welcome": {
+        "body": "Te damos la bienvenida a Riftn. Vídeos, directos, chats y música en un solo lugar.",
+        "start": "Empezar",
+        "signIn": "Ya tengo una cuenta"
+      },
       "continue": "Continuar",
       "skip": "Omitir",
       "back": "Atrás",
@@ -20433,6 +20438,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "¿Cuándo es tu cumpleaños?",
+      "birthdaySub": "Es privado y nunca aparece en tu perfil.",
       "title": "Te damos la bienvenida a Riftn",
       "sub": "Tu cumpleaños es privado. Elige un estilo, puedes cambiarlo cuando quieras.",
       "birthday": "Fecha de nacimiento",

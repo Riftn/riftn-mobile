@@ -11234,6 +11234,11 @@
     },
     "swipeToStart": "Svep för att starta",
     "setup": {
+      "welcome": {
+        "body": "Välkommen till Riftn. Videor, livesändningar, chattar och musik på ett ställe.",
+        "start": "Kom igång",
+        "signIn": "Jag har redan ett konto"
+      },
       "continue": "Fortsätt",
       "skip": "Hoppa över",
       "back": "Bakåt",
@@ -16764,6 +16769,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "När fyller du år?",
+      "birthdaySub": "Det är privat och visas aldrig på din profil.",
       "title": "Välkommen till Riftn",
       "day": "Dag",
       "month": "Månad",

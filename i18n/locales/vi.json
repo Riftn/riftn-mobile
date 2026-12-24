@@ -11305,6 +11305,11 @@
     },
     "swipeToStart": "Vuốt để bắt đầu",
     "setup": {
+      "welcome": {
+        "body": "Chào mừng bạn đến với Riftn. Video, phát trực tiếp, trò chuyện và âm nhạc ở cùng một nơi.",
+        "start": "Bắt đầu",
+        "signIn": "Tôi đã có tài khoản"
+      },
       "continue": "Tiếp tục",
       "skip": "Bỏ qua",
       "back": "Quay lại",
@@ -16878,6 +16883,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "Sinh nhật của bạn là ngày nào?",
+      "birthdaySub": "Thông tin này được giữ riêng tư và không hiện trên hồ sơ.",
       "title": "Chào mừng bạn đến với Riftn",
       "day": "Ngày",
       "month": "Tháng",
