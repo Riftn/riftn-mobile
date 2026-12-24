@@ -121,6 +121,7 @@ import { extractReplayUrl, isPlayableReplayUrl } from "../../libs/live-replay";
 import { replayLabel, useLiveReplay } from "../../hooks/useLiveReplay";
 import PostOptionsMenu from "../common/PostOptionsMenu";
 import { canShareToMoment } from "../Stories/post-moment";
+import { canScreenshotPost } from "../../libs/post-shot";
 import { openPostMoment } from "../../store/stories.store";
 import ShareSheet from "../Home/ShareSheet";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
@@ -3468,6 +3469,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           canQuote={quoteId != null}
           canRepost={sharePublic}
           onCopyLink={handleCopyLink}
+          screenshotTokenId={isFree && canScreenshotPost({ ...streamEntity, ...sharePost, tokenId: sharePostId, visibility: shareVisibility }) ? sharePostId : undefined}
           onSendToDm={sharePublic ? () => requireAuth(() => setShowShareToDm(true)) : undefined}
           onShareToPublicChat={canShareToPublicChat && sharePostId > 0
             ? () => requireAuth(() => navigation.navigate(ScreenNames.LiveChat, { sharedLiveTokenId: String(sharePostId) }))

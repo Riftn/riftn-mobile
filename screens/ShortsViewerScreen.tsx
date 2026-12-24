@@ -2,6 +2,7 @@ import { useHomePostFilter } from "../hooks/useHomePostFilter";
 import VideoSetControls, { useVideoSetIndex, withVideoSlide } from "../components/Home/VideoSetControls";
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import { canShareToMoment } from "../components/Stories/post-moment";
+import { canScreenshotPost } from "../libs/post-shot";
 import StoryShelf from "../components/Stories/StoryShelf";
 import { openPostMoment } from "../store/stories.store";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../hooks/useRiftTipCredits";
@@ -3619,6 +3620,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
           canQuote={quoteId != null}
           canRepost={isPublicShort}
           onCopyLink={handleCopyLink}
+          screenshotTokenId={!subLocked && !otherLocked && canScreenshotPost({ ...item, tokenId }) ? tokenId : undefined}
           // As on a feed post: send this short straight into a conversation.
           onSendToDm={viewerSignedIn && isPublicShort ? () => setShowShareToDm(true) : undefined}
           // Same first row as the ⋯ menu: put this short on a Moment.

@@ -3107,7 +3107,7 @@
     "shortsPhotos": "Fotos con música en Shorts",
     "shortsPhotosDesc": "Mezcla en Shorts las publicaciones de fotos con canción. Desactívalo para ver solo vídeos.",
     "everyTick": "Hora y tics en cada mensaje",
-    "everyTickDesc": "Normalmente solo los muestra el último mensaje seguido. Actívalo para verlos debajo de cada uno.",
+    "everyTickDesc": "Normalmente solo los muestra el último mensaje seguido. Actívalo para verlos junto a cada uno.",
     "shortsWhole": "Mostrar el vídeo entero en Shorts",
     "shortsWholeDesc": "En el móvil, los vídeos verticales llenan la pantalla y los lados pueden quedar cortados. Actívalo para ver la imagen completa con un borde suave alrededor.",
     "skipSegments": "Saltar patrocinadores e intros",
@@ -23897,5 +23897,20 @@
     "enter": "Entrar",
     "entryHint": "Un lugar 3D en vivo. Escucha, o presenta con tu cámara como un holograma gigante.",
     "here": "{{people}} aquí"
+  },
+  "postShot": {
+    "post": "Captura de la publicación",
+    "comment": "Captura del comentario",
+    "short": "Captura",
+    "postAlt": "Imagen de la publicación",
+    "commentAlt": "Imagen del comentario",
+    "showPost": "Mostrar la publicación original",
+    "saveToPhotos": "Guardar en Fotos",
+    "shareFailed": "No se pudo abrir la pantalla de compartir",
+    "quoteGone": "Esta publicación ya no está disponible",
+    "restricted": "Esta publicación no está abierta a todos, así que no se puede convertir en imagen.",
+    "photoFailed": "Una foto de esta publicación no se cargó, así que no se creó la imagen. Comprueba tu conexión e inténtalo de nuevo.",
+    "tooLong": "Esta publicación es demasiado larga para caber en una imagen.",
+    "failed": "No se pudo crear la imagen. Inténtalo de nuevo."
   }
 }

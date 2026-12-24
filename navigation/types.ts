@@ -382,7 +382,8 @@ export type AppStackParamList = {
   [ScreenNames.Advertise]: undefined;
   [ScreenNames.Ads]: { budget?: string; audience?: string; cpm?: string } | undefined;
   [ScreenNames.Prompt]: undefined;
-  [ScreenNames.TV]: undefined;
+  /** `c`: the channel to open on, like riftn.com/tv?c=. */
+  [ScreenNames.TV]: { c?: string } | undefined;
   [ScreenNames.Work]: undefined;
   /** `job` seeds the detail screen from the browse list so it paints instantly. */
   [ScreenNames.WorkJobDetail]: {

@@ -1,8 +1,11 @@
 package io.dehub.mediabridge
 
+import android.content.ClipData
 import android.content.Context
+import android.content.Intent
 import android.database.ContentObserver
 import android.media.AudioManager
+import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.PowerManager
@@ -83,6 +86,25 @@ class MediaBridgeModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("RiftnMediaBridge")
     Events("onVolumeKey", "onShared")
+
+    // React Native's own share screen only takes text on Android. This one takes
+    // a PNG, as a content:// address the receiving app is allowed to read.
+    Function("sharePicture") { uri: String ->
+      val activity = appContext.currentActivity
+      if (activity == null) {
+        false
+      } else {
+        val picture = Uri.parse(uri)
+        val send = Intent(Intent.ACTION_SEND).apply {
+          type = "image/png"
+          putExtra(Intent.EXTRA_STREAM, picture)
+          clipData = ClipData.newRawUri(null, picture)
+          addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        activity.startActivity(Intent.createChooser(send, null))
+        true
+      }
+    }
 
     // The phone's share menu: what came in, and which chats it may offer.
     Function("takeShared") { appContext.reactContext?.let { SharedInbox.take(it) } }

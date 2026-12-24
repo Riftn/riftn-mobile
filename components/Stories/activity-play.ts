@@ -22,6 +22,7 @@ export type ActivityShow =
   | { type: 'mint'; postId: string; price?: string | null; chain?: string | null }
   | { type: 'event'; eventId: string; at?: string; place?: string | null; going?: number }
   | { type: 'jackpot' }
+  | { type: 'tv'; url: string }
   | { type: 'post'; text?: string | null; video?: string | null; views?: number | null };
 
 /** An answer given in place at the foot of the page: it reads its own state. */
@@ -54,7 +55,7 @@ export interface ActivityPlay {
 }
 
 export const ACTIVITY_ID = 'activity:';
-const LONG = new Set<ActivityKind>(['stream', 'stage', 'lobby', 'replay', 'jackpot']);
+const LONG = new Set<ActivityKind>(['stream', 'stage', 'lobby', 'replay', 'jackpot', 'tv']);
 
 export function activityItem(author: StoryAuthor, key: string, at: string | null | undefined, cover: string | null | undefined, play: ActivityPlay): StoryItem {
   return {
@@ -98,7 +99,7 @@ export function hideLabel(kind: ActivityKind, t: TFunction, show?: ActivityShow)
     case 'replay': return t('stories.play.hideReplay', { defaultValue: 'Hide replay' });
     case 'mint': return t('stories.play.hideMint', { defaultValue: 'Hide mint' });
     case 'event': return t('stories.play.hideEvent', { defaultValue: 'Hide event' });
-    case 'jackpot': return t('notes.hide', { defaultValue: 'Hide' });
+    case 'jackpot': case 'tv': return t('notes.hide', { defaultValue: 'Hide' });
     case 'post': return t('stories.play.hidePost', { defaultValue: 'Hide post' });
   }
 }
@@ -107,7 +108,7 @@ export function hideLabel(kind: ActivityKind, t: TFunction, show?: ActivityShow)
 export function openWord(kind: ActivityKind, t: TFunction): string {
   switch (kind) {
     case 'stream': case 'stage': case 'lobby': return t('stories.activity.join', { defaultValue: 'Join' });
-    case 'replay': return t('stories.activity.watch', { defaultValue: 'Watch' });
+    case 'replay': case 'tv': return t('stories.activity.watch', { defaultValue: 'Watch' });
     case 'mint': return t('stories.play.collect', { defaultValue: 'Collect' });
     default: return t('stories.do.open', { defaultValue: 'Open' });
   }
