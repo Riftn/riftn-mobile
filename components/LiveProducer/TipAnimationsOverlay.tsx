@@ -194,7 +194,7 @@ const GoldenScreenEffect = memo(({ item }: { item: TipAnimationItem }) => {
     <Animated.View pointerEvents="none" className="absolute inset-0" style={hold}>
       <View className="absolute inset-0 bg-amber-300/35" />
       <Animated.View className="absolute inset-0 bg-yellow-400/35" style={siren} />
-      <Rain glyphs={COINS} count={item.tier === "gold3" ? 14 : 20} durationMs={item.durationMs} />
+      <Rain glyphs={COINS} count={20} durationMs={item.durationMs} />
     </Animated.View>
   );
 });
@@ -377,7 +377,7 @@ const FLOAT_COUNT: Record<TipTierKey, number> = {
   supercar: 10,
   party: 11,
   smokeOut: 12,
-  gold3: 11,
+  moon: 12,
   iceOut: 14,
   nice: 14,
   gold10: 14,
@@ -399,8 +399,8 @@ const TierEffect = memo(({ item }: { item: TipAnimationItem }) => {
         </>
       );
     case "gold10":
-    case "gold3":
       return <GoldenScreenEffect item={item} />;
+    case "moon":
     case "nice":
     case "iceOut":
     case "smokeOut":
