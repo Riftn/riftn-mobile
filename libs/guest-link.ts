@@ -86,7 +86,13 @@ export async function joinGuestLink({ roomId, wallet, mic, camera, onChange, onP
   let left = false;
   const emit = () => { if (!left) onChange({ connected, mic: wants.mic, camera: wants.camera, people: new Map(people) }); };
 
-  const sendMic = () => { engine.muteLocalAudioStream(!wants.mic || hostMuted); };
+  // The microphone itself opens on the first tap: opening it while it is off
+  // would light the phone's recording dot, or ask for a permission nobody needs.
+  let micOpen = false;
+  const sendMic = () => {
+    if (wants.mic && !micOpen) { micOpen = true; engine.enableLocalAudio(true); }
+    engine.muteLocalAudioStream(!wants.mic || hostMuted);
+  };
   const sendCamera = () => {
     if (wants.camera) {
       engine.enableLocalVideo(true);
@@ -101,7 +107,7 @@ export async function joinGuestLink({ roomId, wallet, mic, camera, onChange, onP
   };
   const failed = (kind: DeviceProblem) => {
     if (left) return;
-    if (kind === "microphone") { wants.mic = false; sendMic(); } else { wants.camera = false; sendCamera(); }
+    if (kind === "microphone") { wants.mic = false; micOpen = false; sendMic(); } else { wants.camera = false; sendCamera(); }
     emit();
     onProblem(kind);
   };
@@ -159,7 +165,7 @@ export async function joinGuestLink({ roomId, wallet, mic, camera, onChange, onP
     engine.setClientRole(ClientRoleType.ClientRoleBroadcaster);
     engine.setAudioScenario(AudioScenarioType.AudioScenarioDefault);
     engine.enableAudio();
-    engine.enableLocalAudio(true);
+    engine.enableLocalAudio(false);
     engine.enableVideo();
     // The phone is held out in front, not at an ear.
     engine.setDefaultAudioRouteToSpeakerphone(true);

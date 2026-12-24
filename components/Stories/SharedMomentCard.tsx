@@ -26,6 +26,11 @@ export function sharedCardWidth(stageW: number, stageH: number, ratio: number): 
   return Math.max(Math.min(widest, 220), Math.min(widest, (stageH * SHARED_MOMENT_CARD_MAX_HEIGHT - SHARED_MOMENT_CARD_CHROME) * ratio));
 }
 
+/** With its words under it, only the media stays in the card: smaller, and a little above the middle. */
+export const PLAIN_CARD_MIDDLE = 0.41;
+export const plainCardWidth = (stageW: number, stageH: number, ratio: number) =>
+  Math.min(stageW * SHARED_MOMENT_CARD_FRACTION, stageH * 0.56 * ratio);
+
 /**
  * A post quoted in a Moment: creator on top, the media at its real shape,
  * two lines of the post's words and its counts underneath. Text posts show
@@ -34,7 +39,7 @@ export function sharedCardWidth(stageW: number, stageH: number, ratio: number): 
  */
 export function SharedMomentCard({
   stageW, stageH, kind = "photo", ratio, fill, children, details, fallback, pending,
-  onPress, onHold, onRelease, chipBottom = 140, chip = true, accessibilityLabel, onMediaFrame,
+  onPress, onHold, onRelease, chipBottom = 140, chip = true, plain, accessibilityLabel, onMediaFrame,
 }: {
   stageW: number;
   stageH: number;
@@ -52,6 +57,8 @@ export function SharedMomentCard({
   chipBottom?: number;
   /** Filled: false when the page says who made it itself. */
   chip?: boolean;
+  /** The page says whose post it is and what it is about, so the card is the media alone. */
+  plain?: boolean;
   accessibilityLabel?: string;
   /** Where the media sits on the stage (card mode), for editing layers over it. */
   onMediaFrame?: (frame: { x: number; y: number; width: number; height: number }) => void;
@@ -105,6 +112,16 @@ export function SharedMomentCard({
     );
   }
 
+  if (plain && !isText) {
+    const side = plainCardWidth(stageW, stageH, r);
+    return (
+      <View style={[styles.card, styles.plain, { width: side, height: side / r, left: (stageW - side) / 2, top: stageH * PLAIN_CARD_MIDDLE - side / r / 2 }]}>
+        <View style={StyleSheet.absoluteFill} pointerEvents="none">{children}</View>
+        {press}
+      </View>
+    );
+  }
+
   const body = isText ? (
     <Text style={[styles.body, fill && styles.bodyFill]} numberOfLines={fill ? 14 : 9}>
       {words || (pending ? "" : t("stories.postDetailsUnavailable", { defaultValue: "Post details unavailable" }))}
@@ -137,6 +154,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth * 2, borderColor: "rgba(255,255,255,0.14)",
     shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 24, shadowOffset: { width: 0, height: 14 }, elevation: 12,
   },
+  plain: { position: "absolute", borderRadius: 16 },
   textFill: { justifyContent: "center", paddingHorizontal: "10%" },
   head: { flexDirection: "row", alignItems: "center", gap: 9, paddingHorizontal: 12, paddingVertical: 10 },
   chipWrap: { position: "absolute", left: 12, right: 12, flexDirection: "row" },

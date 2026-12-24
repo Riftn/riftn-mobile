@@ -3539,8 +3539,8 @@ export default function UploadScreen() {
                     ? t("upload.liveTiming.nowHintStage", { defaultValue: "Your stage opens as soon as you tap Start." })
                     : liveGame && !liveSettings.useEncoder
                       ? t("live.screenShare.anyApp")
-                      : liveSettings.cameraOn === false
-                        ? liveSettings.micOn === false ? t("goLive.selectDevice") : t("upload.liveTiming.nowHintMic")
+                      : !liveSettings.cameraOn
+                        ? liveSettings.micOn ? t("upload.liveTiming.nowHintMic") : t("goLive.selectDevice")
                         : t("upload.liveTiming.nowHint", { defaultValue: "Your camera comes on as soon as you tap Go Live." })}
               </Text>
               {isLiveMode && picksLiveDevices({ ...liveSettings, scheduleEnabled: false }, liveGame) && (
@@ -3560,7 +3560,7 @@ export default function UploadScreen() {
                       <Text className="text-white text-xs font-medium" numberOfLines={1} style={{ flexShrink: 1, marginRight: "auto" }}>{label}</Text>
                       <CustomSwitch
                         accessibilityLabel={label}
-                        value={liveSettings[key] !== false}
+                        value={!!liveSettings[key]}
                         disabled={!!composerSchedule}
                         onValueChange={on => setLiveSettings(prev => ({ ...prev, [key]: on }))}
                       />

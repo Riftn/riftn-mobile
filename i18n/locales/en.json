@@ -11597,6 +11597,7 @@
     "guestNotNow": "Not now",
     "guestApprovedBy": "{{name}} let you join their live",
     "guestInvitedBy": "{{name}} invited you onto their live",
+    "guestBothOff": "Your mic and camera are off. Tap to turn them on.",
     "guestLobbyBody": "Nobody can see or hear you until you go on screen.",
     "guestOnScreen": "You’re on screen",
     "guestYou": "You",
