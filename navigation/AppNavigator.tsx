@@ -455,6 +455,12 @@ function AppNavigatorContent() {
           name={ScreenNames.BinaryMetal}
           getComponent={() => deferredScreen('../screens/BinaryMetalScreen#default', () => require("../screens/BinaryMetalScreen").default)}
         />
+        {/* Your year on Riftn, private to you. */}
+        <Stack.Screen
+          name={ScreenNames.WrapUp}
+          getComponent={() => deferredScreen('../screens/WrapUpScreen#default', () => require("../screens/WrapUpScreen").default)}
+          options={{ animation: 'fade', contentStyle: { backgroundColor: '#000' } }}
+        />
         {/* Gratitude pen pals: take turns saying what you are grateful for. */}
         <Stack.Screen
           name={ScreenNames.Gratitude}

@@ -15,6 +15,7 @@ import { handlePerfTraceLink } from '../libs/perfTrace';
 import { handleScrollTuneLink } from '../libs/scrollTuneLink';
 import { handleEarlyDockLink } from '../libs/earlyDock';
 import { isSharedInLink } from '../libs/shared-in';
+import { isWrapUpPath } from '../libs/year-wrap';
 
 const logger = createLogger('DeepLink');
 
@@ -371,6 +372,9 @@ export const DeepLinkPaths = {
   ARCADE_CHESTARD: 'arcade/chestard',
   ARCADE_SPLURGE: 'arcade/splurge',
   MUSIC_BINARY_METAL: 'music/binary-metal',
+  // Your own year, riftn.com/<you>/2026wrapup. Declared under a fixed first
+  // segment; getStateFromPath rewrites the real address onto it.
+  WRAP_UP: 'app/wrap-up/:name',
   // Mini apps. The dev runner before the player, which would otherwise read
   // "dev" as a slug and drop the /run.
   MINI_APP_DEV: 'apps/dev/run',
@@ -632,6 +636,7 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           [ScreenNames.Chestard]: DeepLinkPaths.ARCADE_CHESTARD,
           [ScreenNames.Splurge]: DeepLinkPaths.ARCADE_SPLURGE,
           [ScreenNames.BinaryMetal]: DeepLinkPaths.MUSIC_BINARY_METAL,
+          [ScreenNames.WrapUp]: DeepLinkPaths.WRAP_UP,
 
           [ScreenNames.Gratitude]: {
             path: DeepLinkPaths.ARCADE_GRATITUDE,
@@ -1027,6 +1032,9 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     // A creator's own post address, riftn.com/<handle>/<title>. Opens the post
     // resolver with the handle, which finds that creator's post with the title
     // (theirs may carry a number when someone used the title first).
+    // riftn.com/<you>/2026wrapup would read as one of your posts.
+    if (isWrapUpPath(segments)) return getStateFromPath(`/app/wrap-up/${segments[0]}`, options);
+
     const byHandle = handlePostLink(segments);
     if (byHandle) {
       const query = [queryString, `by=${encodeURIComponent(byHandle.handle)}`].filter(Boolean).join('&');
@@ -1387,6 +1395,8 @@ export const parseDeepLink = (url: string): { type: string; params: Record<strin
     // the reserved list and the dot rule with getStateFromPath above — this
     // used to exclude 'app' and nothing else, so it reported /arcade as the
     // user @arcade.
+    if (isWrapUpPath(pathParts)) return { type: 'wrap-up', params: { name: stripHandleAt(pathParts[0]) } };
+
     const byHandle = handlePostLink(pathParts);
     if (byHandle) {
       return { type: 'post', params: { tokenId: byHandle.slug, by: byHandle.handle, ...qp } };

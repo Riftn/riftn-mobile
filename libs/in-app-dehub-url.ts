@@ -1,4 +1,5 @@
 import { parseDehubLink } from './dehub-links';
+import { wrapUpAppLink } from './year-wrap';
 
 /**
  * A Riftn page the app has its own screen for, as a dehub:// link, or null.
@@ -13,6 +14,8 @@ export function inAppDehubUrl(rawUrl: string): string | null {
   if (match?.kind === 'proposal') return `dehub://app/governance/${match.proposalId}`;
   const own = rawUrl.match(/^(?:https?:\/\/)?(?:www\.)?(?:dehub\.io|riftn\.com)\/(app(?:[/?#].*)?)$/i);
   if (own) return `dehub://${own[1]}`;
+  const wrapUp = wrapUpAppLink(rawUrl);
+  if (wrapUp) return wrapUp;
   // A post's top-level share links (/newpost/3, /posts/1): the router has a
   // screen for both, so they open the post instead of the website.
   const post = rawUrl.match(/^(?:https?:\/\/)?(?:www\.)?(?:dehub\.io|riftn\.com)\/((?:newpost|posts)\/\d+(?:[/?#].*)?)$/i);

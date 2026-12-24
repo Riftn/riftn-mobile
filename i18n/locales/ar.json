@@ -2214,6 +2214,7 @@
     "statusOwed": "مستحق",
     "portfolioHint": "كل حصة من أرباح المنشورات دُفعت لك"
   },
+  "wrapUp": {"button": "ملخص {{year}}", "title": "عامك {{year}}", "postText": "عامي {{year}} على Riftn", "signIn": "سجّل الدخول لترى عامك {{year}}", "loadFailed": "تعذّر تحميل عامك", "pictureFailed": "تعذّر إنشاء صورتك. حاول مرة أخرى.", "linkCopied": "تم نسخ الرابط"},
   "myWeek": {
     "title": "الأرباح",
     "subtitle": "أسبوعك",

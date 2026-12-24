@@ -61,6 +61,8 @@ import { showEarlySupporterBadge } from "../../libs/earlySupporterPref";
 import { BadgeMuseumPanel } from "./BadgeMuseum";
 import { CategoryBadge } from "./ProfileNameBadges";
 import { readBadgeLayout, type NameBadgeId } from "../../libs/badgeOrder";
+import Icon from "../ui/Icon";
+import { WRAP_YEAR, wrapUpInSeason } from "../../libs/year-wrap";
 import { useMilestones } from "../../hooks/useMilestones";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
 import ProfileBio from "./ProfileBio";
@@ -406,21 +408,39 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             )}
           </Animated.View>
   );
+  // Yours alone, and in season only. Beside it Edit keeps just its pencil, so the row fits.
+  const wrapUp = wrapUpInSeason() ? t("wrapUp.button", { year: WRAP_YEAR, defaultValue: "{{year}} wrap up" }) : null;
+  const openWrapUp = () => navigation.navigate(ScreenNames.WrapUp);
   const actions = (
     <>
           {isMinimal || media ? (
             <View ref={actionsRef} collapsable={false} onLayout={measureIdentity} className="flex-row items-center gap-2 self-start" style={media ? { alignSelf: scroller ? "center" : "flex-end", justifyContent: scroller ? "center" : "flex-end", flexWrap: "wrap", maxWidth: "100%" } : { marginTop: 60, marginRight: cinematicPhone ? -4 : -8 }}>
+              {wrapUp && (
+                <TouchableOpacity
+                  onPress={openWrapUp}
+                  accessibilityRole="button"
+                  activeOpacity={0.85}
+                  className="px-4 flex-row items-center"
+                  style={[immersive ? ROUND_BUTTON : media ? { height: 40, backgroundColor: "#252528", borderRadius: 20 } : MINIMAL_OUTLINE_BUTTON]}
+                >
+                  {immersive && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#27272a" }]} />}
+                  <View className="flex-row items-center" style={{ gap: 6 }}>
+                    <Icon name="Trophy" size={15} color="#fff" />
+                    <Text className="font-semibold text-[13px]" style={{ color: "#fff" }}>{wrapUp}</Text>
+                  </View>
+                </TouchableOpacity>
+              )}
               <TouchableOpacity
                 onPress={() => navigation.navigate(ScreenNames.EditProfile)}
                 accessibilityLabel={t("settings.editProfile")}
                 activeOpacity={0.85}
-                className="px-4 flex-row items-center"
-                style={[immersive ? ROUND_BUTTON : media ? { height: 40, backgroundColor: "#252528", borderRadius: 20 } : MINIMAL_OUTLINE_BUTTON]}
+                className={wrapUp ? "items-center justify-center" : "px-4 flex-row items-center"}
+                style={[immersive ? ROUND_BUTTON : media ? { height: 40, backgroundColor: "#252528", borderRadius: 20 } : MINIMAL_OUTLINE_BUTTON, !!wrapUp && { width: immersive ? 40 : 44 }]}
               >
                 {immersive && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#fff" }]} />}
                 <View className="flex-row items-center" style={{ gap: 6 }}>
                   <MediaActionIcon name="pencil" size={14} color={immersive ? "#0f0f0f" : "#fff"} />
-                  <Text className="font-semibold text-[13px]" style={{ color: immersive ? "#0f0f0f" : "#fff" }}>{t("screens.editProfile")}</Text>
+                  {!wrapUp && <Text className="font-semibold text-[13px]" style={{ color: immersive ? "#0f0f0f" : "#fff" }}>{t("screens.editProfile")}</Text>}
                 </View>
               </TouchableOpacity>
               <TouchableOpacity
@@ -436,16 +456,30 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             </View>
           ) : (
           <View ref={actionsRef} collapsable={false} onLayout={measureIdentity} className="flex-row items-center gap-2 self-start" style={{ marginTop: 60, marginRight: cinematicPhone ? -4 : -8 }}>
+            {wrapUp && (
+              <LiquidGlass className="rounded-xl" intensity={40} noBlur>
+                <TouchableOpacity
+                  onPress={openWrapUp}
+                  accessibilityRole="button"
+                  activeOpacity={0.85}
+                  className="px-4 flex-row items-center"
+                  style={{ height: 36, gap: 6 }}
+                >
+                  <Icon name="Trophy" size={15} color="#fff" />
+                  <Text className="text-white font-semibold text-[13px]">{wrapUp}</Text>
+                </TouchableOpacity>
+              </LiquidGlass>
+            )}
             <LiquidGlass className="rounded-xl" intensity={40} noBlur>
               <TouchableOpacity
                 onPress={() => navigation.navigate(ScreenNames.EditProfile)}
                 accessibilityLabel={t("settings.editProfile")}
                 activeOpacity={0.85}
-                className="px-4 flex-row items-center"
-                style={{ height: 36, gap: 6 }}
+                className={wrapUp ? "items-center justify-center" : "px-4 flex-row items-center"}
+                style={wrapUp ? { height: 36, width: 36 } : { height: 36, gap: 6 }}
               >
-                <MediaActionIcon name="pencil" size={14} color="#fff" />
-                <Text className="text-white font-semibold text-[13px]">{t("screens.editProfile")}</Text>
+                <MediaActionIcon name="pencil" size={wrapUp ? 16 : 14} color="#fff" />
+                {!wrapUp && <Text className="text-white font-semibold text-[13px]">{t("screens.editProfile")}</Text>}
               </TouchableOpacity>
             </LiquidGlass>
             <TouchableOpacity

@@ -2214,6 +2214,7 @@
     "statusOwed": "Pendiente",
     "portfolioHint": "Cada parte de ganancias de publicaciones que te pagaron"
   },
+  "wrapUp": {"button": "Resumen {{year}}", "title": "Tu {{year}}", "postText": "Mi {{year}} en Riftn", "signIn": "Inicia sesión para ver tu {{year}}", "loadFailed": "No se pudo cargar tu año", "pictureFailed": "No se pudo crear tu imagen. Inténtalo de nuevo.", "linkCopied": "Enlace copiado"},
   "myWeek": {
     "title": "Ganancias",
     "subtitle": "Tu semana",
