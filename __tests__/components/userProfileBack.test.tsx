@@ -22,6 +22,8 @@ jest.mock('../../components/common/SwipeBackBoundary', () => 'SwipeBackBoundary'
 jest.mock('../../components/ui/FrostedBackdrop', () => ({ FrostedBackground: 'FrostedBackground' }));
 jest.mock('../../components/UserProfile/UnfollowSheet', () => 'UnfollowSheet');
 jest.mock('../../components/common/ImageViewerModal', () => 'ImageViewerModal');
+jest.mock('../../context/AuthContext', () => ({ useAuthState: () => ({ isSignedIn: false }) }));
+jest.mock('../../services/premium.service', () => ({ countProfileVisit: jest.fn() }));
 jest.mock('../../context/TabBarHideContext', () => ({ TabBarHideProvider: 'TabBarHideProvider' }));
 jest.mock('../../navigation/StandaloneTabBar', () => 'StandaloneTabBar');
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ theme: 'osaka' }) }));

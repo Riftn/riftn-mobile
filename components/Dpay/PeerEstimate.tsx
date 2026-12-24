@@ -42,7 +42,7 @@ export default function PeerEstimate({ appTokens, onCredited }: { appTokens: boo
         borderWidth: 1, borderColor: picked ? '#f4d49c80' : 'transparent', opacity: pay ? 1 : 0.72 })}>
       <BuyIcon method={platform} size={38} />
       <View className="flex-1">
-        <Text className="text-base font-semibold text-white">{platforms[platform]}</Text>
+        <Text className="text-base font-semibold" style={{ color: '#fff' }}>{platforms[platform]}</Text>
         <Text className="mt-1 text-xs text-zinc-300">{!pay ? t('packPay.noOffer') :
           deposit ? t('packPay.deposit') : proof ? t('packPay.proof') : t('packPay.auto')}</Text>
       </View>
@@ -59,7 +59,7 @@ export default function PeerEstimate({ appTokens, onCredited }: { appTokens: boo
     {showPacks && appTokens && balance && <BadgePreview
       owned={Number(balance.balance) + Number(balance.staked || 0)} pack={tokens} />}
     {showPacks && <View>
-      <Text className="mb-2 text-base font-semibold text-white">{t('tokenPacks.choose')}</Text>
+      <Text className="mb-2 text-base font-semibold" style={{ color: '#fff' }}>{t('tokenPacks.choose')}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4, rowGap: 8 }}>
         {packs.map(amount => <View key={amount} style={{ width: '33.33%', paddingHorizontal: 4 }}>
           <Pressable accessibilityRole="button" accessibilityState={{ selected: amount === tokens, disabled: !!store.busy }}
@@ -79,9 +79,9 @@ export default function PeerEstimate({ appTokens, onCredited }: { appTokens: boo
       <View className="flex-row items-center justify-between gap-3">
         <Pressable accessibilityRole="button" onPress={() => { setCrypto(false); rates.close(); }} className="min-h-11 flex-row items-center gap-2">
           <ArrowLeft color="#fff" size={18} />
-          <Text className="font-semibold text-white">{t('tokenPacks.payWith')}</Text>
+          <Text className="font-semibold" style={{ color: '#fff' }}>{t('tokenPacks.payWith')}</Text>
         </Pressable>
-        <Text className="flex-shrink font-semibold text-white">{crypto ? t('peerBuy.near') :
+        <Text className="flex-shrink font-semibold" style={{ color: '#fff' }}>{crypto ? t('peerBuy.near') :
           t('packPay.pack', { amount: tokens.toLocaleString() })}</Text>
       </View>}
     {crypto && <>
@@ -95,7 +95,7 @@ export default function PeerEstimate({ appTokens, onCredited }: { appTokens: boo
           <View className="flex-1" accessibilityLiveRegion="polite">
             <Text className="mb-1 text-sm text-zinc-300">{t('packPay.estimate')}</Text>
             {selected?.pay ? <Text style={{ fontSize: 32, fontWeight: '600', color: '#fff', fontVariant: ['tabular-nums'] }}>{price(selected.pay)}</Text> :
-              <Text className="font-semibold text-white">{state === 'loading' ? t('peerBuy.loading') :
+              <Text className="font-semibold" style={{ color: '#fff' }}>{state === 'loading' ? t('peerBuy.loading') :
                 state === 'error' ? t('peerBuy.error') : state === 'expired' ? t('peerBuy.expired') :
                 state === 'empty' ? t('packPay.empty') : t('packPay.pick')}</Text>}
           </View>
@@ -109,7 +109,7 @@ export default function PeerEstimate({ appTokens, onCredited }: { appTokens: boo
           {!!other.length && <Pressable accessibilityRole="button" accessibilityState={{ expanded: showOther }}
             className="min-h-11 flex-row items-center justify-between" onPress={() => rates.setShowOther(!showOther)}>
             <Text className="text-zinc-300">{t('packPay.other', { total: other.length })}</Text>
-            <Text className="text-xl text-white">{showOther ? '−' : '+'}</Text>
+            <Text className="text-xl" style={{ color: '#fff' }}>{showOther ? '−' : '+'}</Text>
           </Pressable>}
           {showOther && other.map(method)}
         </View>}
@@ -128,9 +128,9 @@ export default function PeerEstimate({ appTokens, onCredited }: { appTokens: boo
           label={store.busy ? t('peerBuy.loading') : [t('packPay.store', { name: storeName }), store.prices.data?.[product.productId]].filter(Boolean).join('  ')} /> : <Text className="text-zinc-300">{t('packPay.noOffer')}</Text>}
       {!product && !store.loading && <Pressable accessibilityRole="button" className="min-h-11 items-center justify-center"
         onPress={() => { void store.catalogue.refetch(); if (store.catalogue.data?.packs.length) void store.prices.refetch(); }}>
-        <Text className="font-semibold text-white">{t('common.retry')}</Text>
+        <Text className="font-semibold" style={{ color: '#fff' }}>{t('common.retry')}</Text>
       </Pressable>}
-      {!!store.message && <Text accessibilityLiveRegion="polite" className="text-white">{store.message}</Text>}
+      {!!store.message && <Text accessibilityLiveRegion="polite" style={{ color: '#fff' }}>{store.message}</Text>}
     </>}
     <PeerCheckout />
   </View>;

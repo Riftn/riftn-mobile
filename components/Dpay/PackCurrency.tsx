@@ -35,20 +35,20 @@ export function PackCurrency({ rates }: { rates: ReturnType<typeof usePackRates>
       <View className="flex-row items-center gap-3">
         <View className="min-h-12 flex-1 flex-row items-center gap-2 rounded-xl bg-white/10 px-3">
           <Search size={17} color="#a1a1aa" />
-          <TextInput autoFocus autoCorrect={false} autoCapitalize="none" maxLength={50} className="min-h-12 flex-1 text-white"
+          <TextInput autoFocus autoCorrect={false} autoCapitalize="none" maxLength={50} className="min-h-12 flex-1" style={{ color: '#fff' }}
             value={search} onChangeText={setSearch} placeholderTextColor="#a1a1aa" accessibilityLabel={t('packPay.search')}
             placeholder={t('packPay.search')} returnKeyType="search" onSubmitEditing={() => {
               if (results.length === 1) change(results[0].code);
             }} />
         </View>
         <Pressable accessibilityRole="button" onPress={() => setSearch(null)} className="min-h-11 justify-center">
-          <Text className="text-sm text-white">{t('peerBuy.cancel')}</Text>
+          <Text className="text-sm" style={{ color: '#fff' }}>{t('peerBuy.cancel')}</Text>
         </Pressable>
       </View>
       <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={{ maxHeight: 256 }} key={search}>
         {results.map(({ code, name }) => <Pressable accessibilityRole="button" key={code} accessibilityState={{ selected: code === currency }}
           className="min-h-12 flex-row items-center gap-3 border-b border-white/10 px-2" onPress={() => change(code)}>
-          <Text className="w-11 font-semibold text-white">{code}</Text>
+          <Text className="w-11 font-semibold" style={{ color: '#fff' }}>{code}</Text>
           <Text className="flex-1 text-zinc-300">{name}</Text>
           {currency === code && <Check size={17} color={active} />}
         </Pressable>)}

@@ -24,6 +24,7 @@ import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import { PinDrawerBlurSource } from "../ui/FrostedBackdrop";
 import { SHEET_GLASS_BORDER, SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { topGestureGap } from "../../libs/system-edges";
+import { useSwipeBackAction } from "../../hooks/useSwipeBack";
 
 /** Share of the screen the sheet sits lowered by when part open. */
 const PART_OPEN_DROP = 0.2;
@@ -181,6 +182,9 @@ function Sheet({ onClose, grab, refresh, children }: PageDrawerProps) {
       if (done) runOnJS(onClose)();
     });
   }, [backdrop, translateY, closing, height, onClose]);
+
+  // A swipe back slides the sheet away, as a pull down does.
+  useSwipeBackAction(close);
 
   const expand = useCallback(() => {
     if (closing.value || expanded.value) return;

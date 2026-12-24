@@ -1,3 +1,5 @@
+import { useAuthState } from "../../context/AuthContext";
+import { countProfileVisit } from "../../services/premium.service";
 import type { ProfileAsk } from "./useProfileChat";
 import { usePerfProbe } from "../../libs/perfTrace";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -106,6 +108,15 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
     handleShare,
     handleMessage,
   } = useUserProfileData(showing, usernameOrAddress);
+
+  // A profile someone stays on for a moment counts as a visit; a swipe past does not.
+  const { isSignedIn } = useAuthState();
+  const visitedAddress = profileData?.address;
+  useEffect(() => {
+    if (!visible || !isSignedIn || isOwnProfile || !visitedAddress) return;
+    const timer = setTimeout(() => countProfileVisit(visitedAddress), 1500);
+    return () => clearTimeout(timer);
+  }, [visible, isSignedIn, isOwnProfile, visitedAddress]);
 
 
   // Pull down at the top to reload the header, counts and every tab's posts.

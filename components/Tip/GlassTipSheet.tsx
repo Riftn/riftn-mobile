@@ -91,6 +91,7 @@ import { emitPostTipped, commentTipKey, emitTipMessageSent } from "../../libs/ti
 import { registerTipMessage, bindTipMessage, cancelTipMessage, TIP_MESSAGE_MAX_LENGTH } from "../../services/nft.service";
 import CreatorSupportAd from './CreatorSupportAd';
 import { DIRECT_QUICK_AMOUNTS, MIN_DIRECT_TIP, directTipToken } from "../../libs/direct-tip-tokens";
+import { tipKeyColumns, tipKeysAcross } from "../../libs/tipKeyColumns";
 import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
@@ -250,6 +251,8 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const { height: screenHeight } = useWindowDimensions();
+  // How wide the rows of options are, to know how many show at once.
+  const [rowWidth, setRowWidth] = useState(0);
   // Tall enough for two rows of gifts on a short phone, so no step has to scroll.
   const SHEET_MAX_HEIGHT = screenHeight * 0.8;
   const giftTileWidth = screenHeight < 700 ? 136 : 160;
@@ -1022,6 +1025,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
           onPress={() => pickAmount(preset)}
           style={[styles.amountKey, isSelected && styles.amountKeyOn]}
         >
+          <Image source={coinImage} style={styles.amountKeyCoin} resizeMode="contain" />
           <Text style={styles.amountKeyText}>{formatCompactNumber(preset)}</Text>
           <Text style={styles.amountKeyUnit} numberOfLines={1}>{unitWord}</Text>
         </TouchableOpacity>
@@ -1134,8 +1138,9 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                           keyboardShouldPersistTaps="handled"
                           style={styles.rowBleed}
                           contentContainerStyle={styles.sideRows}
+                          onLayout={(event) => setRowWidth(event.nativeEvent.layout.width)}
                         >
-                          {pairsOf(showGifts ? giftTiles : amountKeys).map((pair, column) => (
+                          {(showGifts ? pairsOf(giftTiles) : tipKeyColumns(amountKeys, tipKeysAcross(rowWidth, 112, 8, 20))).map((pair, column) => (
                             <View key={column} style={styles.sideColumn}>{pair}</View>
                           ))}
                         </ScrollView>
@@ -1704,9 +1709,10 @@ const styles = StyleSheet.create({
     width: 112,
     height: 88,
     borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 8,
+    alignItems: "flex-start",
+    paddingLeft: 12,
+    paddingTop: 10,
+    overflow: "hidden",
     backgroundColor: "rgba(255,255,255,0.06)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.10)",
@@ -1717,6 +1723,19 @@ const styles = StyleSheet.create({
   },
   amountKeyOther: {
     backgroundColor: "transparent",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingLeft: 8,
+    paddingRight: 8,
+    paddingTop: 0,
+  },
+  // The coin being sent, in the key's corner and cut by it.
+  amountKeyCoin: {
+    position: "absolute",
+    right: -16,
+    bottom: -16,
+    width: 56,
+    height: 56,
   },
   amountKeyText: {
     color: "#F9FBFF",
@@ -1728,6 +1747,7 @@ const styles = StyleSheet.create({
     color: "#A6A9AC",
     fontSize: 11,
     lineHeight: 16,
+    maxWidth: 64,
   },
   otherArt: {
     backgroundColor: "transparent",

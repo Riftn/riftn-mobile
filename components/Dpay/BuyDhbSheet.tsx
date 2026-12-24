@@ -36,7 +36,7 @@ export default function BuyDhbSheet({ visible, onClose, onDelivered, initialMeth
         <View className="pb-6" style={rootStyle}>
           {appTokens ? (
             <>
-              <Text className="px-4 pb-4 pt-2 text-xl font-bold text-white">{t("badgeShowcase.buyTokens")}</Text>
+              <Text className="px-4 pb-4 pt-2 text-xl font-bold" style={{ color: '#fff' }}>{t("badgeShowcase.buyTokens")}</Text>
               {visible && <PeerEstimate appTokens onCredited={delivered} />}
             </>
           ) : <TokenLaunchNotify />}
@@ -47,20 +47,20 @@ export default function BuyDhbSheet({ visible, onClose, onDelivered, initialMeth
   return (
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="90%" scrollable>
       <View className="p-5">
-        <Text className="text-white text-2xl font-bold mb-1">{t("superpowers.getDhb")}</Text>
+        <Text className="text-2xl font-bold mb-1" style={{ color: '#fff' }}>{t("superpowers.getDhb")}</Text>
         <Text className="text-white/60 text-xs mb-4">{t("superpowers.holdToUnlock")}</Text>
         <View className="flex-row gap-2 mb-4">
           {(["card", "crypto"] as const).map(option => (
             <TouchableOpacity key={option} onPress={() => setMethod(option)}
               className={`flex-1 h-11 rounded-xl border items-center justify-center ${method === option ? "bg-white/20 border-white/40" : "bg-white/5 border-white/10"}`}>
-              <Text className="text-white font-semibold">{option === "card" ? _copy("copy.be3702e3f1af", { defaultValue: "Card" }) : _copy("copy.df12b8f89b61", { defaultValue: "Crypto" })}</Text>
+              <Text className="font-semibold" style={{ color: '#fff' }}>{option === "card" ? _copy("copy.be3702e3f1af", { defaultValue: "Card" }) : _copy("copy.df12b8f89b61", { defaultValue: "Crypto" })}</Text>
             </TouchableOpacity>
           ))}
         </View>
         {method === "card" ? <DpayTopUpForm embedded onDelivered={delivered} /> :
           <NearIntentBuy active initialDhbAmount={1} onDelivered={delivered} />}
         <TouchableOpacity onPress={onClose} className="h-11 mt-4 rounded-xl bg-white/10 items-center justify-center">
-          <Text className="text-white font-semibold">{t("profile.back")}</Text>
+          <Text className="font-semibold" style={{ color: '#fff' }}>{t("profile.back")}</Text>
         </TouchableOpacity>
       </View>
     </GlassModal>
