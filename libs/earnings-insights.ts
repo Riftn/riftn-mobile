@@ -160,3 +160,13 @@ export function kindMultiples(kinds: Array<{ kind: PostKind; value: number }>): 
     rows: [...kinds].sort((a, b) => b.value - a.value).map((k) => ({ kind: k.kind, times: k.value / base.value, share: k.value / top })),
   };
 }
+
+/** The side of a face on the supporter wall: 40 to 104, by how much of the top amount they tipped. */
+export function faceSize(amount: number, top: number): number {
+  return Math.round(40 + 64 * Math.sqrt(top > 0 ? Math.min(1, Math.max(0, amount / top)) : 0));
+}
+
+/** The top person stands between the next two, the rest follow in order. */
+export function wallOrder<T>(people: T[]): T[] {
+  return people.length > 1 ? [people[1], people[0], ...people.slice(2)] : people;
+}

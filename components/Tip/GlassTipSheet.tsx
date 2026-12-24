@@ -170,7 +170,7 @@ export interface GlassTipSheetProps {
    * celebration with its icon, so the viewer sees what each amount plays.
    */
   giftTiers?: boolean;
-  /** That gift plays over the whole app, not on a player under this sheet (the feed, Stories). */
+  /** That gift plays away from a live's own screen: on its video in the feed, or over the whole app (Stories). */
   giftOnStage?: boolean;
   /**
    * `txHash` is present on the EVM (DHB) path only. The Solana path submits
@@ -291,10 +291,10 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   const [phase, setPhase] = useState<
     "idle" | "funding" | "approving" | "sending" | "pending" | "sent" | "error"
   >("idle");
-  // Sent from the feed or Stories, the gift plays over the whole app: that stage gets ready now.
+  // Sent from the feed or Stories, the gift plays on that live's video, or over the whole app where there is none: that place gets ready now.
   useEffect(() => {
-    if (visible && giftTiers && giftOnStage) sentGiftComing();
-  }, [visible, giftTiers, giftOnStage]);
+    if (visible && giftTiers && giftOnStage) sentGiftComing(toAddress);
+  }, [visible, giftTiers, giftOnStage, toAddress]);
   // A gift plays the moment it is paid, on the screen this sheet covers.
   const giftPaid = !!giftTiers && visible && phase === "sent";
   useEffect(() => {

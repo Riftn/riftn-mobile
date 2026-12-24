@@ -1,4 +1,4 @@
-import React, { FC, ReactNode, useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import React, { FC, ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Dimensions, View, Text, Pressable, Platform, type LayoutChangeEvent } from "react-native";
 import { useIsFocused, useNavigation, type ScreenLayoutArgs } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -11,6 +11,9 @@ import SwipeBackBoundary from './SwipeBackBoundary';
 import { returnTargetKey, subscribeReturnTrip } from '../../libs/returnTrip';
 import { SheetTopContext } from "../../libs/sheet-top";
 import MediaSteadyPage from "./MediaSteadyPage";
+import HeldPagePlaceholder, { HeldPage } from "./HeldPage";
+import { isSwitchingTheme } from "../../libs/themeSwitching";
+import { notePagePresentation, pageCaughtUp, pageCover, waitForCatchUp, type Cover, type PageNavigation } from "../../libs/themeCatchUp";
 
 /**
  * What a screen shows when it throws, instead of taking the navigator with it.
@@ -97,11 +100,53 @@ const FILL = { flex: 1 } as const;
 interface ScreenErrorBoundaryProps {
   name: string;
   children: ReactNode;
+  /** Where the page sits, so one hidden behind another can wait out a theme switch. */
+  navigation?: PageNavigation;
+  routeKey?: string;
+  presentation?: string;
+}
+
+/**
+ * Whether this page is sitting out a theme switch because another page hides
+ * it (libs/themeCatchUp). Decided in the same render that brings the new
+ * theme, before anything of the page is drawn in it.
+ */
+function useHeldForTheme(look: string, holds: boolean, { navigation, routeKey, presentation }: Pick<ScreenErrorBoundaryProps, "navigation" | "routeKey" | "presentation">): Cover {
+  // Between a dark and a light look the colour pass (libs/jsx/tone.js) draws
+  // the views around the pages as other components, so the navigators and every
+  // page in them start again. A page that starts hidden in the middle of a
+  // switch waits like one that was already here.
+  const [page, setPage] = useState<{ look: string; held: Cover }>(() => ({
+    look, held: holds && isSwitchingTheme() ? pageCover(navigation, routeKey) : "none",
+  }));
+  let current = page;
+  if (page.look !== look) {
+    // Still held from the last switch stays held, whatever covers it now.
+    current = { look, held: page.held !== "none" || !holds ? page.held : pageCover(navigation, routeKey) };
+    setPage(current);
+  }
+  const { held } = current;
+  const waited = useRef(false);
+  useEffect(() => (routeKey ? notePagePresentation(routeKey, presentation) : undefined), [routeKey, presentation]);
+  useEffect(() => {
+    if (held === "none") {
+      if (waited.current) pageCaughtUp();
+      waited.current = false;
+      return;
+    }
+    waited.current = true;
+    const turn = waitForCatchUp(held, () => setPage((was) => ({ ...was, held: "none" })));
+    // Someone on the way back to it: build it now.
+    const off = navigation?.addListener("focus", turn.now);
+    return () => { off?.(); turn.leave(); };
+  }, [held, navigation]);
+  return held;
 }
 
 /** One boundary per screen, named so the log row says which screen fell over. */
-export const ScreenErrorBoundary: FC<ScreenErrorBoundaryProps> = ({ name, children }) => {
-  const { theme, isLight } = useAppTheme();
+export const ScreenErrorBoundary: FC<ScreenErrorBoundaryProps> = ({ name, children, navigation, routeKey, presentation }) => {
+  const { theme, themeChoice, isLight } = useAppTheme();
+  const held = useHeldForTheme(themeChoice, name !== ScreenNames.Root, { navigation, routeKey, presentation });
   // The theme's colour variables again, on every screen. The root view carries
   // them too, but on iPhone the screens did not pick them up: System Light
   // showed a black page with white text under light icons. Same keys in every
@@ -115,6 +160,7 @@ export const ScreenErrorBoundary: FC<ScreenErrorBoundaryProps> = ({ name, childr
   // alone) before anything could move.
   const style = useMemo(() => (Platform.OS === "ios" ? [FILL, themeVars] : FILL), [themeVars]);
   return (
+    <HeldPage held={held !== "none"} placeholder={held !== "none" ? <HeldPagePlaceholder name={name} tab={navigation?.getState()?.type === "tab"} /> : null}>
     <ErrorBoundary
       // Repaint screen content without replacing native navigation route keys.
       // Root owns the tab navigator; each tab has its own themed boundary.
@@ -129,6 +175,7 @@ export const ScreenErrorBoundary: FC<ScreenErrorBoundaryProps> = ({ name, childr
           platforms, so light values were turned around a second time. */}
       <View style={style}>{children}</View>
     </ErrorBoundary>
+    </HeldPage>
   );
 };
 
@@ -169,9 +216,14 @@ export function withScreenBoundary({ route, navigation, options, children }: Scr
   // The Editor turns the iPhone stack swipe off (it would drop unsaved work);
   // its own guarded close takes the edge swipe instead, as on Android.
   const editorSurface = route.name === ScreenNames.MediaEditor;
+  const page = (
+    <ScreenErrorBoundary name={String(route.name)} navigation={navigation as unknown as PageNavigation} routeKey={route.key} presentation={(options as any)?.presentation}>
+      {children}
+    </ScreenErrorBoundary>
+  );
   const body = Platform.OS === "ios" && !Platform.isPad && IOS_SHEETS.has((options as any)?.presentation)
-    ? <SheetFrame><ScreenErrorBoundary name={String(route.name)}>{children}</ScreenErrorBoundary></SheetFrame>
-    : <ScreenErrorBoundary name={String(route.name)}>{children}</ScreenErrorBoundary>;
+    ? <SheetFrame>{page}</SheetFrame>
+    : page;
   // A tab has no stack to swipe back through, except one the menu or the nav
   // bar over Settings just opened: Back there returns to where it came from.
   if (state.type === 'tab') {

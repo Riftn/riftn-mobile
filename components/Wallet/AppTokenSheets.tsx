@@ -1,4 +1,5 @@
 import { TokenText, TokenWord } from "../common/TokenAmount";
+import { someone } from "../../libs/person-name";
 import { tokenSlot, tokensWord } from "../../libs/token-label";
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, Image, ScrollView, Linking, Keyboard } from "react-native";
@@ -28,6 +29,7 @@ const fmt = (amount: string | number) =>
 
 function personName(p?: AppTokenPerson) {
   if (!p) return "";
+  if (!p.address) return someone();
   return p.username ? `@${p.username}` : `${p.address.slice(0, 6)}…${p.address.slice(-4)}`;
 }
 

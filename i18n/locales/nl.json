@@ -3312,6 +3312,8 @@
     "chatTextSizeDesc": "Grotere of kleinere berichten in elke chat. Bovenop de tekstgrootte van je telefoon.",
     "chatCards": "Chats als kaarten",
     "chatCardsDesc": "Elke chat op een eigen kaart. Zet uit voor een gewone lijst met een lijn tussen chats.",
+    "showTipName": "Mijn naam tonen als ik fooi geef",
+    "showTipNameDesc": "Mensen die je fooi geeft, zien van wie die komt. Zet je dit uit, dan zien ze \"Iemand\" bij hun verdiensten, in de melding en in hun saldogeschiedenis. Een fooi met een bericht of tijdens een live toont nog steeds je naam.",
     "showLikes": "Mijn likes aan iedereen tonen",
     "showLikesDesc": "Je naam is te zien als je een post leuk vindt of erop reageert met een emoji, en iedereen kan het tabblad Likes op je profiel openen. Standaard uit, dus alleen jij ziet wat je leuk vond.",
     "showReplies": "Mijn reacties op mijn profiel tonen",
@@ -9367,6 +9369,24 @@
       "badFeed": "Die link ziet er niet uit als een podcastfeed.",
       "tooMany": "Importeer maximaal 20 afleveringen per keer."
     }
+  },
+  "supporters": {
+    "tab": "Supporters",
+    "top": "Top",
+    "topTipper": "Je grootste tipgever, laatste 30 dagen",
+    "tally": "Fooien: {{n}} · {{amount}} tokens",
+    "tips": "Fooien: {{n}}",
+    "latest": "Laatste fooien",
+    "seeAll": "Alles bekijken",
+    "onPost": "Bij \"{{post}}\" · {{when}}",
+    "topSupporter": "Grootste supporter",
+    "nameless": "Wil liever niet genoemd worden",
+    "tip": "Fooi",
+    "people": "Mensen: {{n}}",
+    "hint": "Een grotere foto betekent meer fooi. Tik er een aan om die te zien.",
+    "empty": "Niemand gaf fooi in deze periode. Wie je fooi geeft, zie je hier.",
+    "loadFailed": "Je supporters laden lukt niet",
+    "onlyYou": "Alleen jij ziet deze pagina."
   },
   "earningsInsights": {
     "tab": "Inzichten",

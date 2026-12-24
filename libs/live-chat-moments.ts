@@ -76,6 +76,32 @@ export function tipChatSender(event: any, previous?: Row & { user?: any }) {
   };
 }
 
+/**
+ * A gift the room announced for `streamId`, as a player away from the live's own
+ * screen draws it (its card in the feed). Nothing for another live's gift, for
+ * one with no amount, or for one this phone sent: that one is already playing.
+ */
+export function roomGiftFor(event: any, streamId: string, sentFromHere: (receipt: string) => boolean) {
+  if (String(event?.gift?.streamId ?? event?.streamId) !== String(streamId)) return null;
+  const meta = event?.gift?.meta;
+  const amount = Number(meta?.amount || 0);
+  if (!(amount > 0)) return null;
+  const receipt = String(meta?.transactionHash || "").toLowerCase();
+  if (sentFromHere(receipt)) return null;
+  const { user, address } = tipChatSender(event);
+  return {
+    receipt,
+    gift: {
+      amount,
+      message: meta?.message as string | undefined,
+      username: (user?.displayName || user?.username) as string | undefined,
+      avatarImageUrl: user?.avatarImageUrl as string | undefined,
+      address: address as string | undefined,
+      selectedTier: meta?.selectedTier as string | undefined,
+    },
+  };
+}
+
 export function confirmChatTip<T extends Row>(rows: T[], event: any, now = Date.now()) {
   const hash = String(event.transactionHash || "").toLowerCase();
   const amount = Number(event.paidAmount);

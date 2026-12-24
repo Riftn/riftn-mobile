@@ -3312,6 +3312,8 @@
     "chatTextSizeDesc": "Messages plus grands ou plus petits dans tous les chats. S'ajoute à la taille du texte de votre téléphone.",
     "chatCards": "Chats en cartes",
     "chatCardsDesc": "Chaque chat sur sa propre carte. Désactivez pour une liste simple avec une ligne entre les chats.",
+    "showTipName": "Montrer mon nom quand je donne un pourboire",
+    "showTipNameDesc": "Les personnes à qui tu donnes voient de qui ça vient. Si tu désactives, elles voient « Quelqu'un » dans leurs gains, dans la notification et dans leur historique de solde. Un pourboire envoyé avec un message ou pendant un live montre toujours ton nom.",
     "showLikes": "Montrer mes j'aime à tout le monde",
     "showLikesDesc": "Ton nom s'affiche quand tu aimes un post ou y réagis, et tout le monde peut ouvrir l'onglet J'aime de ton profil. Désactivé par défaut : toi seul vois ce que tu as aimé.",
     "showReplies": "Montrer mes réponses sur mon profil",
@@ -9234,6 +9236,24 @@
       "badFeed": "Ce lien ne ressemble pas à un flux de podcast.",
       "tooMany": "Importez jusqu'à 20 épisodes à la fois."
     }
+  },
+  "supporters": {
+    "tab": "Soutiens",
+    "top": "Top",
+    "topTipper": "Ton plus grand donateur, 30 derniers jours",
+    "tally": "Pourboires : {{n}} · {{amount}} tokens",
+    "tips": "Pourboires : {{n}}",
+    "latest": "Derniers pourboires",
+    "seeAll": "Tout voir",
+    "onPost": "Sur « {{post}} » · {{when}}",
+    "topSupporter": "Premier soutien",
+    "nameless": "Préfère ne pas être nommé",
+    "tip": "Pourboire",
+    "people": "Personnes : {{n}}",
+    "hint": "Plus la photo est grande, plus il y a de pourboires. Touches-en une pour voir les siens.",
+    "empty": "Personne n'a donné de pourboire sur cette période. Ceux qui t'en donnent apparaissent ici.",
+    "loadFailed": "Impossible de charger tes soutiens",
+    "onlyYou": "Toi seul peux voir cette page."
   },
   "earningsInsights": {
     "tab": "Conseils",
