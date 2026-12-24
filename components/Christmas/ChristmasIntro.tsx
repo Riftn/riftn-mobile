@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { BackHandler, Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import Animated, {
   Easing,
   runOnJS,
@@ -14,8 +13,6 @@ import { useTranslation } from "react-i18next";
 import { bootRevealed } from "../../libs/bootReveal";
 import { getAppPrefs } from "../../hooks/useAppPrefs";
 import { christmasIntroDue, christmasIntroPlan } from "../../libs/christmasIntro";
-import { IS_APP_STORE_BUILD } from "../../config/storefront";
-import { riftnMoveIntroShownThisOpen } from "../common/RiftnMoveIntro";
 import { claimChristmasIntroOnce } from "./christmasSeen";
 
 const PLAY_MS = 4500;
@@ -104,9 +101,6 @@ export default function ChristmasIntro() {
       const prefs = getAppPrefs();
       const now = new Date();
       if (!prefs.animations || !christmasIntroDue(now, prefs.christmasIntro)) return;
-      // The once-per-install DeHub to Riftn jump owns this open when it plays.
-      const moveSeen = IS_APP_STORE_BUILD ? "1" : await AsyncStorage.getItem("riftn.moveIntro.v1.seen").catch(() => "1");
-      if (cancelled || riftnMoveIntroShownThisOpen() || moveSeen !== "1") return;
       if (!(await claimChristmasIntroOnce()) || cancelled) return;
       shownThisOpen = true;
       setVisible(true);

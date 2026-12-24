@@ -29,8 +29,6 @@ jest.mock("../../libs/bootReveal", () => ({ bootRevealed: true }));
 jest.mock("../../hooks/useAppPrefs", () => ({
   getAppPrefs: () => ({ animations: true, christmasIntro: true }),
 }));
-jest.mock("../../config/storefront", () => ({ IS_APP_STORE_BUILD: true }));
-jest.mock("../common/RiftnMoveIntro", () => ({ riftnMoveIntroShownThisOpen: () => false }));
 jest.mock("./christmasSeen", () => ({ claimChristmasIntroOnce: async () => true }));
 jest.mock("./christmasDocument", () => ({ christmasDocument: () => "<canvas/>" }));
 

@@ -49,7 +49,7 @@ function VideoRemixForAccount() {
   const sourceAvailable = async () => {
     const { result } = await getNFT(params.tokenId);
     return !!result && !videoNeedsAccess(result) && !result.isHidden && !result.deleted && !result.streamInfo?.isLive && result.status !== "live" &&
-      !String(result.contentRating || "").includes("mature") && !result.spoilerText && (!result.quotePolicy || result.quotePolicy === "public" || result.isOwner === true);
+      !String(result.contentRating || "").includes("mature") && !result.spoilerText;
   };
   const saveFailed = (text: string) => {
     setError(text);

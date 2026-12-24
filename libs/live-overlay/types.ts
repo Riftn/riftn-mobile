@@ -49,6 +49,8 @@ export interface PublicOverlay {
   /** Quick controls. Missing from an older API: read as all off. */
   controls?: OverlayControls;
   subathon?: OverlaySubathon | null;
+  /** The vertical view. Turned off, the stream stays out of Shorts. */
+  verticalCrop?: { enabled: boolean } | null;
 }
 
 /**

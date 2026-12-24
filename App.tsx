@@ -110,7 +110,6 @@ import TapReactionLayer from "./components/Home/TapReactionLayer";
 
 import UploadRuntimeHost from "./components/Upload/UploadRuntimeHost";
 import PostLandingOverlay from "./components/Upload/PostLandingOverlay";
-import RiftnMoveIntro from "./components/common/RiftnMoveIntro";
 import ChristmasIntroOnce from "./components/Christmas/ChristmasIntroOnce";
 import { setUploadCacheKey, hydrateUploadStore, clearUploadStore } from "./store/upload.store";
 import { CallProvider } from "./context/CallContext";
@@ -928,8 +927,6 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
       {coverMounted && (
         <MagneticDockCover reveal={revealStarted} enabled={dockLaunch} early={early} onComplete={() => { markLaunchMotionStarted(); setCoverMounted(false); }} />
       )}
-      {/* Once per install: the jump from DeHub to Riftn, after the preloader lifts. */}
-      <RiftnMoveIntro />
       {/* December: a short snowy intro as the preloader lifts (off in Settings). */}
       <ChristmasIntroOnce />
     </>
