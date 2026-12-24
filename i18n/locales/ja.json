@@ -11209,6 +11209,11 @@
     },
     "swipeToStart": "スワイプして開始",
     "setup": {
+      "welcome": {
+        "body": "Riftnへようこそ。動画、ライブ、チャット、音楽をひとつの場所で。",
+        "start": "はじめる",
+        "signIn": "アカウントを持っています"
+      },
       "continue": "はい",
       "skip": "スキップ",
       "back": "戻る",
@@ -16785,6 +16790,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "誕生日はいつですか？",
+      "birthdaySub": "非公開のまま、プロフィールには表示されません。",
       "title": "Riftnへようこそ",
       "day": "日",
       "month": "月",

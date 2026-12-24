@@ -13106,6 +13106,11 @@
   },
   "onboarding": {
     "setup": {
+      "welcome": {
+        "body": "Riftn'a hoş geldin. Videolar, canlı yayınlar, sohbetler ve müzik tek yerde.",
+        "start": "Başla",
+        "signIn": "Zaten hesabım var"
+      },
       "continue": "Devam",
       "skip": "Atla",
       "back": "Geri",
@@ -21297,6 +21302,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "Doğum günün ne zaman?",
+      "birthdaySub": "Gizli kalır ve profilinde asla görünmez.",
       "title": "Riftn'a hoş geldin",
       "sub": "Doğum günün gizli kalır. Bir görünüm seç, istediğin zaman değiştirebilirsin.",
       "birthday": "Doğum tarihi",

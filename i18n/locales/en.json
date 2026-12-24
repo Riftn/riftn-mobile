@@ -12930,6 +12930,11 @@
   },
   "onboarding": {
     "setup": {
+      "welcome": {
+        "body": "Welcome to Riftn. Videos, lives, chats and music in one place.",
+        "start": "Get started",
+        "signIn": "I already have an account"
+      },
       "continue": "Continue",
       "skip": "Skip",
       "back": "Back",
@@ -20624,6 +20629,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "When is your birthday?",
+      "birthdaySub": "It stays private and never shows on your profile.",
       "title": "Welcome to Riftn",
       "sub": "Your birthday stays private. Pick a look, you can change it any time.",
       "birthday": "Date of birth",

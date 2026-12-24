@@ -11211,6 +11211,11 @@
     },
     "swipeToStart": "滑动开始",
     "setup": {
+      "welcome": {
+        "body": "欢迎来到 Riftn。视频、直播、聊天和音乐，尽在一处。",
+        "start": "开始",
+        "signIn": "我已有账号"
+      },
       "continue": "继续",
       "skip": "跳过",
       "back": "回到",
@@ -16793,6 +16798,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "你的生日是哪天？",
+      "birthdaySub": "生日会保密，绝不会显示在你的个人资料中。",
       "title": "欢迎来到 Riftn",
       "day": "日",
       "month": "月",

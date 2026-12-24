@@ -11350,6 +11350,11 @@
     },
     "swipeToStart": "Geser untuk memulai",
     "setup": {
+      "welcome": {
+        "body": "Selamat datang di Riftn. Video, siaran langsung, obrolan, dan musik di satu tempat.",
+        "start": "Mulai",
+        "signIn": "Saya sudah punya akun"
+      },
       "continue": "Lanjutkan",
       "skip": "Lewati",
       "back": "Kembali",
@@ -16799,6 +16804,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "Kapan ulang tahunmu?",
+      "birthdaySub": "Ini tetap pribadi dan tidak pernah tampil di profilmu.",
       "title": "Selamat datang di Riftn",
       "day": "Hari",
       "month": "Bulan",
