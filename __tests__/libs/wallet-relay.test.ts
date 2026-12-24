@@ -1,4 +1,4 @@
-import { prepareWalletRelay, isWalletRelayPublishError } from '../../libs/wallet-relay';
+import { prepareWalletRelay, isWalletRelayPublishError, waitForWalletSignature, whenAppActive } from '../../libs/wallet-relay';
 
 describe('wallet relay readiness', () => {
   afterEach(() => jest.useRealTimers());
@@ -48,5 +48,46 @@ describe('wallet relay readiness', () => {
     expect(isWalletRelayPublishError({ cause: new Error('Failed to publish payload, please try again. id:1 tag:1108') })).toBe(true);
     expect(isWalletRelayPublishError({ code: 4001, message: 'Failed to publish payload' })).toBe(false);
     expect(isWalletRelayPublishError(new TypeError('Network request failed'))).toBe(false);
+  });
+});
+
+describe('coming back from the wallet app', () => {
+  const { AppState } = require('react-native');
+  const listeners = new Set<(state: string) => void>();
+  const go = (state: string) => { AppState.currentState = state; [...listeners].forEach(fn => fn(state)); };
+  beforeEach(() => {
+    listeners.clear();
+    AppState.addEventListener.mockImplementation((_: string, fn: (state: string) => void) => {
+      listeners.add(fn);
+      return { remove: () => listeners.delete(fn) };
+    });
+  });
+  afterEach(() => { AppState.currentState = 'active'; jest.useRealTimers(); });
+
+  it('holds a request until the app is in front', async () => {
+    go('background');
+    const ready = jest.fn();
+    const waiting = whenAppActive().then(ready);
+    await Promise.resolve();
+    expect(ready).not.toHaveBeenCalled();
+    go('active');
+    await waiting;
+    expect(ready).toHaveBeenCalledTimes(1);
+    expect(listeners.size).toBe(0);
+  });
+
+  it('reconnects to collect the answer and does not count the time away', async () => {
+    jest.useFakeTimers();
+    const relay = { connected: true, restartTransport: jest.fn().mockResolvedValue(undefined) };
+    let answer!: (value: string) => void;
+    const signed = waitForWalletSignature(() => new Promise<string>(resolve => { answer = resolve; }), { client: { core: { relayer: relay } } }, 1000);
+    go('background');
+    jest.advanceTimersByTime(900);
+    go('active');
+    expect(relay.restartTransport).toHaveBeenCalledTimes(1);
+    jest.advanceTimersByTime(900);
+    answer('0xsigned');
+    await expect(signed).resolves.toBe('0xsigned');
+    expect(listeners.size).toBe(0);
   });
 });

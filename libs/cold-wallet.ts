@@ -9,12 +9,15 @@
 import { Linking } from 'react-native';
 import { ethers } from 'ethers';
 import { Buffer } from 'buffer';
+import { keepRelayAwake, prepareWalletRelay, waitForWalletSignature, whenAppActive } from './wallet-relay';
 import { readWalletTokens, walletRpc, type WalletToken } from './wallet-tokens';
 
 const BASE_CHAIN_ID = 8453;
 const BASE_HEX = '0x2105';
 /** With no link after this long the pairing service can't be reached. */
 const PAIR_LINK_MS = 40_000;
+/** Hardware wallets take a while to read a message out and sign it. */
+const SIGN_MS = 5 * 60_000;
 
 export interface OutsideProvider {
   request: (args: { method: string; params?: unknown[] }) => Promise<any>;
@@ -23,6 +26,14 @@ export interface OutsideProvider {
 const toHex = (text: string) => `0x${Buffer.from(text, 'utf8').toString('hex')}`;
 
 let session: any = null;
+
+/** Bring the linked wallet app forward: requests wait inside it. */
+export function openOutsideWallet(): boolean {
+  const redirect = session?.session?.peer?.metadata?.redirect;
+  const link = redirect?.native || redirect?.universal;
+  if (link) void Linking.openURL(link).catch(() => {});
+  return !!link;
+}
 
 /** `onLink` gets the pairing link: to open in a wallet app, or show as a QR code. */
 export async function connectOutsideWallet(onLink: (uri: string) => void): Promise<OutsideProvider> {
@@ -42,18 +53,22 @@ export async function connectOutsideWallet(onLink: (uri: string) => void): Promi
   const noLink = new Promise<never>((_, reject) => { stuck = setTimeout(() => reject(new Error('no-link')), PAIR_LINK_MS); });
   const linked = new Promise<void>(resolve => mine.on('display_uri', (uri: string) => { clearTimeout(stuck); onLink(uri); resolve(); }));
   const paired = mine.connect();
-  await Promise.race([linked, paired, noLink]).finally(() => clearTimeout(stuck));
-  await paired;
+  const sleep = keepRelayAwake(mine);
+  try {
+    await Promise.race([linked, paired, noLink]).finally(() => clearTimeout(stuck));
+    await paired;
+  } finally { sleep(); }
   return {
-    request: args => {
-      const answer = mine.request(args);
-      // Bring the wallet app forward: the request waits inside it.
-      if (/^(personal_sign|eth_sendTransaction)$/.test(args.method)) {
-        const redirect = mine.session?.peer?.metadata?.redirect;
-        const link = redirect?.native || redirect?.universal;
-        if (link) void Linking.openURL(link).catch(() => {});
-      }
-      return answer;
+    request: async args => {
+      if (!/^(personal_sign|eth_sendTransaction)$/.test(args.method)) return mine.request(args);
+      await whenAppActive();
+      await prepareWalletRelay(mine);
+      // Leave for the wallet only once the request is on its way to it.
+      mine.signer?.client?.once?.('session_request_sent', openOutsideWallet);
+      if (args.method === 'personal_sign') return waitForWalletSignature(() => mine.request(args), mine, SIGN_MS);
+      // A payment never times out here: it may still go through.
+      const sleep = keepRelayAwake(mine);
+      return mine.request(args).finally(sleep);
     },
   };
 }
