@@ -8,9 +8,10 @@ import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } fr
 import { useNavigation } from "@react-navigation/native";
 import { formatCount } from "../../libs/format-count";
 import { ScreenNames } from "../../navigation/ScreenNames";
-import { booksApi, type Book } from "../../libs/books-api";
+import { BOOK_COVER_URL, BOOK_PAGE_URL, booksApi, type Book } from "../../libs/books-api";
 import LateArrival from "../common/LateArrival";
 import { BOOK_INK, BOOK_MUTED, BookCover, useBooksCopy } from "./BookParts";
+import { holdPage } from "../../libs/item-menu";
 
 export default function ProfileBooksRow({ address }: { address?: string | null }) {
   const { width } = useWindowDimensions();
@@ -36,7 +37,9 @@ export default function ProfileBooksRow({ address }: { address?: string | null }
       <Text numberOfLines={1} style={styles.label}>{tx("profileBooks")}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 12 }}>
         {books.map((b) => (
-          <Pressable key={b.id} onPress={() => navigation.navigate(ScreenNames.Book, { slug: b.slug })} accessibilityRole="button" accessibilityLabel={b.title} style={[styles.card, { width: cardWidth }]}>
+          <Pressable key={b.id} onPress={() => navigation.navigate(ScreenNames.Book, { slug: b.slug })}
+            onLongPress={() => holdPage({ title: b.title, sub: b.byline, image: BOOK_COVER_URL(b.slug), url: BOOK_PAGE_URL(b.slug), open: () => navigation.navigate(ScreenNames.Book, { slug: b.slug }) })}
+            accessibilityRole="button" accessibilityLabel={b.title} style={[styles.card, { width: cardWidth }]}>
             <BookCover book={b} width={44} rounded={5} />
             <View style={styles.details}>
               <Text numberOfLines={2} style={styles.title}>{b.title}</Text>

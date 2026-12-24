@@ -15,6 +15,8 @@ import { storageImageSource } from "../../libs/cdnImage";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import type { Community } from "../../types/community";
+import { ShareLinks } from "../../navigation/linking.config";
+import { holdPage } from "../../libs/item-menu";
 
 export const CommunityTile = memo(function CommunityTile({ community, role, onPress }: {
   community: Community;
@@ -23,7 +25,9 @@ export const CommunityTile = memo(function CommunityTile({ community, role, onPr
 }) {
   const { t } = useTranslation();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={community.name} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+    <Pressable onPress={onPress}
+      onLongPress={() => holdPage({ title: community.name, sub: community.description, image: community.avatar_url, url: ShareLinks.community(community.slug), open: onPress })}
+      accessibilityRole="button" accessibilityLabel={community.name} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
       <View style={styles.cover}>
         {community.banner_url
           ? <Image source={storageImageSource(community.banner_url, 200)} style={StyleSheet.absoluteFill} contentFit="cover" />

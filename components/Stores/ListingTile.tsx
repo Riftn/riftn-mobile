@@ -14,6 +14,8 @@ import { useMetaGrey } from "../../theme/metaGrey";
 import { ThemeIcon } from "../page/PageKit";
 import { ShowTile } from "../page/Showroom";
 import { TileBadge, tileStyles } from "../page/TileCard";
+import { ShareLinks } from "../../navigation/linking.config";
+import { holdPage } from "../../libs/item-menu";
 
 const money = (value: number) =>
   `$${(Number(value) || 0).toLocaleString(appLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -34,6 +36,7 @@ export function ListingTile({ listing, width, onPress, showStore }: { listing: S
       label={`${listing.title}, ${price}`}
       width={width}
       onPress={onPress}
+      onLongPress={() => holdPage({ title: listing.title, sub: listing.stores?.name || price, image: photo, url: ShareLinks.listing(listing.store_id, listing.id), open: onPress })}
       art={
         <>
           {photo && photo !== broken ? (

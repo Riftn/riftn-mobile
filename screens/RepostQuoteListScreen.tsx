@@ -9,7 +9,8 @@ import {
   FlatList,
   TouchableOpacity,
   ActivityIndicator,
-} from "react-native";
+} from "react-native";
+
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { DeHubLoader } from "../components/DeHubLoader";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -29,6 +30,7 @@ import FeedCard from "../components/Home/FeedCard";
 import { useFeedCardVisibility } from "../hooks/useFeedCardVisibility";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { parseFollowLists } from "../libs/profile-privacy";
+import { holdPerson } from "../libs/item-menu";
 
 
 type RouteParams = {
@@ -70,6 +72,7 @@ const RepostUserRow: React.FC<RepostUserRowProps> = React.memo(
     return (
       <TouchableOpacity
         onPress={handlePress}
+        onLongPress={() => holdPerson(item, handlePress)}
         className="flex-row items-center px-4 py-3"
         activeOpacity={0.6}
       >

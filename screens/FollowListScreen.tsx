@@ -67,6 +67,7 @@ import { FollowBackAllButton, FollowBackAllSheet, type FollowBackAllStage } from
 import { playFollowBackChime, preloadFollowBackChime } from "../libs/follow-back-chime";
 import { haptic } from "../libs/haptics";
 import { toastError, toastInfo, toastWithAction } from "../libs/toast";
+import { holdPerson } from "../libs/item-menu";
 
 type RouteParams = {
   FollowList: {
@@ -201,7 +202,7 @@ const FollowUserRow: React.FC<FollowUserRowProps> = React.memo(
       <SwipeableRow actions={swipeActions} backgroundClassName="bg-theme-background">
       <TouchableOpacity
         onPress={handlePress}
-        onLongPress={onLongPress ? handleLongPress : undefined}
+        onLongPress={onLongPress ? handleLongPress : () => holdPerson(user, handlePress)}
         delayLongPress={350}
         activeOpacity={0.6}
         className="flex-row items-center pl-4 pr-2 py-2.5"

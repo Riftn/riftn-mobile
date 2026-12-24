@@ -11,6 +11,8 @@ import type { TFunction } from "i18next";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_INSET, minimalRow } from "../../theme/minimal";
 import CommunityDescription from "./CommunityDescription";
+import { ShareLinks } from "../../navigation/linking.config";
+import { holdPage } from "../../libs/item-menu";
 
 interface Props {
   community: Community;
@@ -38,7 +40,9 @@ const CommunityCard: React.FC<Props> = ({ community, role, onPress, grouped }) =
   const { width: rowWidth } = useWindowDimensions();
 
   return (
-    <TouchableOpacity className={darkCover ? "dark-surface" : undefined} onPress={onPress} activeOpacity={0.75} style={[
+    <TouchableOpacity className={darkCover ? "dark-surface" : undefined} onPress={onPress}
+      onLongPress={() => holdPage({ title: community.name, sub: community.description, image: community.avatar_url, url: ShareLinks.community(community.slug), open: onPress })}
+      activeOpacity={0.75} style={[
       styles.card,
       darkCover && { backgroundColor: "#101010" },
       isMinimal && styles.minimalCard,

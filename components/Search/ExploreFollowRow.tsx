@@ -18,6 +18,7 @@ export default function ExploreFollowRow({
   pending,
   hideFollow,
   onOpen,
+  onHold,
   onFollow,
 }: {
   avatarUri?: string | null;
@@ -28,10 +29,11 @@ export default function ExploreFollowRow({
   pending?: boolean;
   hideFollow?: boolean;
   onOpen: () => void;
+  onHold?: () => void;
   onFollow: () => void;
 }) {
   return (
-    <Pressable onPress={onOpen} style={row.row}>
+    <Pressable onPress={onOpen} onLongPress={onHold} style={row.row}>
       <Avatar uri={avatarUri} size={40} name={name} />
       <View style={row.flex}>
         <Text className="text-white" style={row.name} numberOfLines={1}>{name}</Text>

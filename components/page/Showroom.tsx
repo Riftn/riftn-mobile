@@ -194,18 +194,19 @@ export function ShowLine({ children, action }: { children: React.ReactNode; acti
 }
 
 /** A picture with its words under it and no box around them. */
-export function ShowTile({ label, width, wide, art, onPress, children }: {
+export function ShowTile({ label, width, wide, art, onPress, onLongPress, children }: {
   label: string;
   width: number;
   wide?: boolean;
   art: React.ReactNode;
   onPress: () => void;
+  onLongPress?: () => void;
   children: React.ReactNode;
 }) {
   const c = useKitColors();
   const frame: ViewStyle = { width: "100%", aspectRatio: wide ? 1.6 : 1, borderRadius: c.isMinimal ? 0 : 12, overflow: "hidden", backgroundColor: c.chipBg };
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => ({ width, opacity: pressed ? 0.85 : 1 })}>
+    <Pressable onPress={onPress} onLongPress={onLongPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => ({ width, opacity: pressed ? 0.85 : 1 })}>
       <View style={frame}>{art}</View>
       <View style={styles.tileWords}>{children}</View>
     </Pressable>

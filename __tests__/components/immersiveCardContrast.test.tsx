@@ -28,6 +28,7 @@ jest.mock("../../components/ui/ChromeSurface", () => "ChromeSurface");
 jest.mock("../../components/ui/Icon", () => "Icon");
 jest.mock("../../libs/misc", () => ({}));
 jest.mock("../../libs/badgeShowcase", () => ({}));
+jest.mock("../../navigation/linking.config", () => ({ ShareLinks: {} }));
 
 it.each([true, false])("keeps the author, handle and custom actions on the same tone (light row %s)", lightRow => {
   let tree!: ReactTestRenderer;

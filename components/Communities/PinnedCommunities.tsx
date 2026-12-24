@@ -40,6 +40,8 @@ import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import useCinematicPhone from "../../hooks/useCinematicPhone";
 import CommunityDescription from "./CommunityDescription";
 import { useRouteBusy } from "../../context/RouteBusyContext";
+import { ShareLinks } from "../../navigation/linking.config";
+import { holdPage } from "../../libs/item-menu";
 
 const MAX_PINS = 3;
 
@@ -184,6 +186,7 @@ const PinnedCommunities: React.FC<Props> = ({ walletAddress, isOwnProfile, onNav
       style={[styles.pinCard, isMinimal && minimalRow]}
       activeOpacity={0.8}
       onPress={() => { setMoreOpen(false); openCommunity(community.slug); }}
+      onLongPress={() => holdPage({ title: community.name, sub: community.description, image: community.avatar_url, url: ShareLinks.community(community.slug), open: () => { setMoreOpen(false); openCommunity(community.slug); } })}
     >
       {community.banner_url ? (
         <Image source={storageImageSource(community.banner_url, rowWidth)} style={styles.pinBanner} contentFit="cover" />

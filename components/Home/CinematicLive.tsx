@@ -59,6 +59,8 @@ import type { InfiniteVideoFeedHandle } from "./InfiniteVideoFeed";
 
 import { formatCount } from '../../libs/format-count';
 import { avatarRadius } from "../../libs/avatar-shape";
+import { ShareLinks } from "../../navigation/linking.config";
+import { holdPage } from "../../libs/item-menu";
 const AnimatedFlatList = Animated.FlatList as unknown as typeof FlatList;
 
 /** Same request, and so the same cache entry, as useLiveStreams. */
@@ -193,12 +195,17 @@ const GameCover: React.FC<{
   );
 };
 
+const holdStream = (stream: Stream, open: () => void) => {
+  if (stream.tokenId == null) return;
+  holdPage({ title: stream.title, sub: stream.streamer, image: stream.thumbnail, url: ShareLinks.post(stream.tokenId), open });
+};
+
 const StreamTile: React.FC<{ stream: Stream; width: number; onPress: () => void }> = ({ stream, width, onPress }) => {
   const { t } = useTranslation();
   const [thumbFailed, setThumbFailed] = useState(false);
   const hasThumb = !!stream.thumbnail && !thumbFailed;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={{ width }}>
+    <Pressable onPress={onPress} onLongPress={() => holdStream(stream, onPress)} accessibilityRole="button" style={{ width }}>
       <View className="dark-surface" style={styles.tileMedia}>
         {hasThumb ? (
           <Image
@@ -404,7 +411,7 @@ const CinematicLive: React.FC<CinematicLiveProps> = ({
         <GuardedRow>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.creators}>
             {liveCreators.map((s) => (
-              <Pressable key={s.id} onPress={() => openStream(s)} accessibilityRole="button" style={styles.creator}>
+              <Pressable key={s.id} onPress={() => openStream(s)} onLongPress={() => holdStream(s, () => openStream(s))} accessibilityRole="button" style={styles.creator}>
                 <LinearGradient
                   colors={["#EF4444", "#F97316"]}
                   start={{ x: 0, y: 0 }}

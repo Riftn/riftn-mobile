@@ -22,6 +22,7 @@ import { truncate } from "../../libs/strings.util";
 
 import { formatCount } from '../../libs/format-count';
 import { PhotoLikeBubbles } from "./PhotoLikeBubbles";
+import { holdPerson } from "../../libs/item-menu";
 
 const PREVIEW_COUNT = 5;
 const EMOJI = new Map(REACTION_LIST.map((meta) => [meta.key, meta.emoji]));
@@ -69,6 +70,7 @@ const PostReactorsSection: React.FC<{ tokenId: number | string; photoUrl?: strin
               <Pressable
                 key={person.address}
                 onPress={() => showUserProfile(person.username || person.address)}
+                onLongPress={() => holdPerson(person, () => showUserProfile(person.username || person.address))}
                 style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
               >
                 <SocialAvatar address={person.address} uri={getAvatarUrl(person.avatarImageUrl)} size={36} name={displayName} />

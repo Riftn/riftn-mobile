@@ -41,6 +41,7 @@ import { copyToClipboard } from "../../libs/clipboard.utils";
 import { toastError, toastInfo, toastSuccess } from "../../libs/toast";
 import { ShareLinks } from "../../navigation/linking.config";
 import { getAccountSummaries } from "../../services/user.service";
+import { holdPerson } from "../../libs/item-menu";
 import {
   deleteEvent,
   getEventRsvps,
@@ -390,7 +391,8 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                 </View>
                 {pendingList.map((r: EventRsvp) => (
                   <View key={r.id} style={[styles.cardRow, { paddingVertical: 6 }]}>
-                    <Pressable style={[styles.rowGap, { flex: 1 }]} onPress={() => showUserProfile(r.wallet_address, { source: "event" })}>
+                    <Pressable style={[styles.rowGap, { flex: 1 }]} onPress={() => showUserProfile(r.wallet_address, { source: "event" })}
+                      onLongPress={() => holdPerson({ address: r.wallet_address }, () => showUserProfile(r.wallet_address, { source: "event" }))}>
                       <Avatar size={26} name={r.wallet_address.slice(2, 4)} />
                       <Text style={styles.meta}>{short(r.wallet_address)}</Text>
                     </Pressable>
@@ -473,6 +475,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                             key={addr}
                             style={[styles.rowGap, { paddingVertical: 6 }]}
                             onPress={() => showUserProfile(p?.username || addr, { source: "event" })}
+                            onLongPress={() => holdPerson({ ...p, address: addr }, () => showUserProfile(p?.username || addr, { source: "event" }))}
                           >
                             <Avatar uri={p?.avatarImageUrl ? getAvatarUrl(p.avatarImageUrl, 30) : undefined} name={name} size={30} />
                             <View style={{ flex: 1 }}>
@@ -509,6 +512,10 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
               <Pressable
                 style={[styles.rowGap, { flex: 1 }]}
                 onPress={() => showUserProfile(event.creator_username || event.creator_wallet_address, { source: "event" })}
+                onLongPress={() => holdPerson(
+                  { address: event.creator_wallet_address, username: event.creator_username, avatarImageUrl: event.creator_avatar },
+                  () => showUserProfile(event.creator_username || event.creator_wallet_address, { source: "event" }),
+                )}
               >
                 <Avatar uri={event.creator_avatar ? getAvatarUrl(event.creator_avatar, 24) : undefined} name={creatorName} size={24} />
                 <Text style={styles.faint} numberOfLines={1}>

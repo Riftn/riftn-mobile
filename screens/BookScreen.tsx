@@ -27,6 +27,7 @@ import {
   authorName, bookByline, bookInputStyle, booksStyles, genreLabel, useAhead, useBookColors, useBooksCopy,
 } from "../components/Books/BookParts";
 import UnlockSheet, { type UnlockTarget } from "../components/Books/UnlockSheet";
+import { holdPerson } from "../libs/item-menu";
 
 function daysUntil(iso: string | null): number {
   if (!iso) return 0;
@@ -171,6 +172,7 @@ export default function BookScreen() {
       <Text style={styles.title}>{book.title}</Text>
       <Pressable
         onPress={() => !book.classic && showUserProfile(book.author.username || book.author.address)}
+        onLongPress={() => !book.classic && holdPerson(book.author, () => showUserProfile(book.author.username || book.author.address))}
         accessibilityRole="button"
         style={styles.byRow}
       >
