@@ -91,6 +91,8 @@ export interface AudioPostPlaybackState {
   queueLength: number;
   /** Where in the playlist the current track sits, 0-based. */
   queuePos: number;
+  /** The playlist in play order; empty when a single post was popped out. */
+  tracks: AudioPostTrack[];
   shuffle: boolean;
   /** Seconds of overlap between playlist tracks; 0 is off. */
   crossfade: number;
@@ -111,6 +113,7 @@ const IDLE: AudioPostPlaybackState = {
   volume: 1,
   queueLength: 0,
   queuePos: 0,
+  tracks: [],
   shuffle: false,
   crossfade: 0,
 };
@@ -308,7 +311,7 @@ export function popOutAudioPost(handover: AudioPostHandover) {
   // it is the playlist's current track.
   if (state.tokenId !== handover.track.tokenId && queue.length) {
     clearQueue();
-    publish({ queueLength: 0, queuePos: 0, shuffle: false });
+    publish({ queueLength: 0, queuePos: 0, tracks: IDLE.tracks, shuffle: false });
   }
   startTrack(handover);
 }
@@ -498,6 +501,8 @@ function clearQueue() {
   pos = 0;
 }
 
+const inPlayOrder = () => order.map((i) => queue[i]);
+
 function shuffled(list: number[]): number[] {
   const out = [...list];
   for (let i = out.length - 1; i > 0; i--) {
@@ -542,7 +547,7 @@ export function playAudioQueue(
   } else {
     order = ids;
   }
-  publish({ shuffle: !!opts.shuffle });
+  publish({ shuffle: !!opts.shuffle, tracks: inPlayOrder() });
   cancelCrossfade();
   // Start from a clean slot so a track that was popped out is not resumed.
   if (state.tokenId && player) {
@@ -570,6 +575,27 @@ export function skipAudioQueue(dir: 1 | -1) {
   playPos(next);
 }
 
+/** Jump to a track of the playlist by its place in the play order. */
+export function playAudioQueueAt(at: number) {
+  if (at === pos && state.isPlaying) return;
+  playPos(at);
+}
+
+/**
+ * Give a song playing on its own the songs that come after it. It keeps
+ * playing where it is; a playlist that is already going is left alone.
+ */
+export function queueAfterAudioPost(tracks: AudioPostTrack[]) {
+  const current = state.track;
+  if (queue.length > 1 || !player || !current) return;
+  const next = tracks.filter((t) => !!t.audioUrl && t.tokenId !== current.tokenId);
+  if (!next.length) return;
+  queue = [current, ...next];
+  order = queue.map((_, i) => i);
+  pos = 0;
+  publish({ queueLength: queue.length, queuePos: 0, tracks: inPlayOrder(), shuffle: false });
+}
+
 /** Shuffle what is left of the playlist, or put it back in order. */
 export function toggleAudioQueueShuffle() {
   if (!queue.length) return;
@@ -581,7 +607,7 @@ export function toggleAudioQueueShuffle() {
     order = queue.map((_, i) => i);
     pos = current;
   }
-  publish({ shuffle: !state.shuffle, queuePos: pos });
+  publish({ shuffle: !state.shuffle, queuePos: pos, tracks: inPlayOrder() });
 }
 
 /** Seconds of overlap between playlist tracks; 0 turns it off. Remembered. */

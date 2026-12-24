@@ -3,7 +3,9 @@ import { claimLockScreen, releaseLockScreen } from "../../libs/lockScreen";
 import {
   getAudioPostPlaybackState,
   playAudioQueue,
+  playAudioQueueAt,
   popOutAudioPost,
+  queueAfterAudioPost,
   setAudioCrossfade,
   setAudioPostVolume,
   skipAudioQueue,
@@ -335,5 +337,31 @@ describe("libs/audio-post-playback", () => {
       popOutAudioPost({ track, player: fakePlayer() as any, volume: 1 });
       expect(getAudioPostPlaybackState()).toMatchObject({ tokenId: "42", queueLength: 0 });
     });
+  });
+
+  it("gives a song playing on its own the songs after it, without touching the song", async () => {
+    const card = fakePlayer();
+    mockCreateAudioPlayer.mockImplementation(() => fakePlayer({ currentTime: 0 }));
+    popOutAudioPost({ track, player: card as any, volume: 1 });
+    await flush();
+    const song = (id: string) => ({ ...track, tokenId: id, audioUrl: `https://cdn.example/${id}.mp3` });
+    queueAfterAudioPost([song("7"), song("42"), song("8")]);
+    expect(getAudioPostPlaybackState().tracks.map((t) => t.tokenId)).toEqual(["42", "7", "8"]);
+    expect(getAudioPostPlaybackState()).toMatchObject({ tokenId: "42", queuePos: 0, queueLength: 3, isPlaying: true });
+    expect(card.play).toHaveBeenCalledTimes(1);
+    expect(card.pause).not.toHaveBeenCalled();
+
+    card.tick({ didJustFinish: true, currentTime: 100 });
+    await flush();
+    expect(getAudioPostPlaybackState()).toMatchObject({ tokenId: "7", queuePos: 1 });
+    playAudioQueueAt(2);
+    await flush();
+    expect(getAudioPostPlaybackState()).toMatchObject({ tokenId: "8", queuePos: 2 });
+
+    // A playlist that is already going keeps its own order.
+    queueAfterAudioPost([song("9")]);
+    expect(getAudioPostPlaybackState().tracks.map((t) => t.tokenId)).toEqual(["42", "7", "8"]);
+    stopAudioPost();
+    expect(getAudioPostPlaybackState().tracks).toEqual([]);
   });
 });
