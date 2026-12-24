@@ -7,6 +7,7 @@ import {
   completeNativeMute,
   endNativeCall,
   requestUnlock,
+  setEarScreenOff,
   takePendingCallActions,
   systemRingtoneSupported,
   type CallScreenAction,
@@ -86,4 +87,14 @@ export function useNativeCallScreen(call: UseCallReturn): void {
   useEffect(() => {
     if (connecting) requestUnlock();
   }, [connecting]);
+
+  // Voice calls on the earpiece: the screen goes off at the ear. Never on
+  // video, on speaker, or while a call is still ringing here unanswered.
+  const atEar = !!call.currentCall && call.currentCall.call_type !== "video" && !call.isIncoming && !call.isSpeakerOn
+    && (call.isCallActive || call.isConnecting);
+  useEffect(() => {
+    if (!atEar) return;
+    setEarScreenOff(true);
+    return () => setEarScreenOff(false);
+  }, [atEar]);
 }

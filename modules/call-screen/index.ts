@@ -31,6 +31,7 @@ type Native = {
   completeDecline?: (workId: string, success: boolean) => Promise<void>;
   completeMute?: (requestId: string, applied: boolean) => Promise<void>;
   requestUnlock: () => Promise<void>;
+  setEarScreenOff?: (on: boolean) => Promise<void>;
   addListener: (event: "onCallAction", fn: (e: CallScreenAction) => void) => { remove: () => void };
 };
 
@@ -92,6 +93,11 @@ export function endNativeCall(sessionId: string): void {
 /** Android: ask to unlock after answering over the lock screen. */
 export function requestUnlock(): void {
   try { void native()?.requestUnlock()?.catch(() => {}); } catch {}
+}
+
+/** While on, the screen goes dark when the phone is at your ear and lights up again when you take it away. */
+export function setEarScreenOff(on: boolean): void {
+  try { void native()?.setEarScreenOff?.(on)?.catch(() => {}); } catch {}
 }
 
 export function addCallScreenListener(fn: (action: CallScreenAction) => void): () => void {

@@ -12,6 +12,7 @@ jest.mock('react-native', () => ({
 }));
 const mockEnd = jest.fn();
 const mockUnlock = jest.fn();
+const mockEar = jest.fn();
 
 jest.mock('../../modules/call-screen', () => ({
   completeNativeMute: (id: string, applied: boolean) => mockCompleteMute(id, applied),
@@ -21,6 +22,7 @@ jest.mock('../../modules/call-screen', () => ({
   takePendingCallActions: () => Promise.resolve(mockPending.splice(0)),
   endNativeCall: (id: string) => mockEnd(id),
   requestUnlock: () => mockUnlock(),
+  setEarScreenOff: (on: boolean) => mockEar(on),
 }));
 jest.mock('../../services/push/push.service', () => ({ refreshPushRegistration: jest.fn(() => Promise.resolve(true)) }));
 
@@ -43,6 +45,21 @@ const flush = () => act(async () => { await Promise.resolve(); });
 
 describe('useNativeCallScreen', () => {
   beforeEach(() => { mockEnd.mockClear(); mockUnlock.mockClear(); });
+
+  it('turns the screen off at the ear only in a voice call that is not on speaker', () => {
+    const voice = { currentCall: { id: 's1', call_type: 'audio' }, isCallActive: true, isSpeakerOn: false };
+    const { rerender, unmount } = renderHook(({ call }: { call: any }) => useNativeCallScreen(call), { initialProps: { call: fakeCall({ ...voice, isCallActive: false, isIncoming: true }) } });
+    expect(mockEar).not.toHaveBeenCalled();
+    rerender({ call: fakeCall(voice) });
+    expect(mockEar.mock.calls).toEqual([[true]]);
+    rerender({ call: fakeCall({ ...voice, isSpeakerOn: true }) });
+    expect(mockEar.mock.calls).toEqual([[true], [false]]);
+    rerender({ call: fakeCall({ ...voice, currentCall: { id: 's2', call_type: 'video' } }) });
+    expect(mockEar).toHaveBeenCalledTimes(2);
+    rerender({ call: fakeCall(voice) });
+    unmount();
+    expect(mockEar.mock.calls).toEqual([[true], [false], [true], [false]]);
+  });
 
   it('answers and declines from the phone call screen', async () => {
     const call = fakeCall();

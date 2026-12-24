@@ -1,4 +1,5 @@
 import ExpoModulesCore
+import UIKit
 
 public class CallScreenModule: Module {
   public func definition() -> ModuleDefinition {
@@ -26,6 +27,14 @@ public class CallScreenModule: Module {
     AsyncFunction("completeMute") { (requestId: String, applied: Bool) in
       CallCenter.shared.completeMute(requestId, applied: applied)
     }.runOnQueue(.main)
+
+    AsyncFunction("setEarScreenOff") { (on: Bool) in
+      UIDevice.current.isProximityMonitoringEnabled = on
+    }.runOnQueue(.main)
+
+    OnDestroy {
+      DispatchQueue.main.async { UIDevice.current.isProximityMonitoringEnabled = false }
+    }
 
     // Android only.
     AsyncFunction("requestUnlock") {}
