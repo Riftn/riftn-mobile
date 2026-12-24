@@ -75,6 +75,7 @@ import { openFilterInCreator, openStoryCreator, openStoryViewer } from "../../st
 import { getFilter } from "../../services/made-filters.service";
 import { avatarOf, momentAge, nameOf, startIndex } from "./story-utils";
 // Lazy: these read Supabase and the API, which the viewer's own tests never load.
+const JackpotMaker = React.lazy(() => import("../Jackpot/JackpotMaker"));
 const ActivityPage = React.lazy(() => import("./ActivityPage").then(m => ({ default: m.ActivityPage })));
 const ActivityControls = React.lazy(() => import("./ActivityControls").then(m => ({ default: m.ActivityControls })));
 import type { ActivityFocus } from "./ActivityControls";
@@ -848,11 +849,16 @@ export default function StoryViewer({
           ))}
         </View>
 
+        {/* Over the tap areas, so it opens their profile and not the jackpot. */}
+        {item.activity?.show?.type === "jackpot" ? (
+          <React.Suspense fallback={null}><JackpotMaker bottom={insets.bottom + 78} onOpen={onOpenProfile} /></React.Suspense>
+        ) : null}
+
         {/* Who posted it, straight on the picture like the live player: the
             face with Follow as a small glass +, name and age, then bare icons. */}
         <View style={[styles.head, { top: insets.top + 14 }]} pointerEvents="box-none">
           <View style={styles.faceSlot}>
-            <Avatar uri={house ? house.face : avatarOf(entry.author, 36)} size={36} name={entry.author.username || entry.author.address} onPress={openAuthor} />
+            <Avatar uri={house ? house.face : avatarOf(entry.author, 36)} size={36} radius={house ? 18 : undefined} name={entry.author.username || entry.author.address} onPress={openAuthor} />
             {canFollow ? (
               <Pressable
                 onPress={followAuthor}

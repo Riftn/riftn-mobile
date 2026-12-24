@@ -6,7 +6,7 @@ import type { JackpotPerson, JackpotProof } from './jackpot';
 
 export const JACKPOT_PATH = '/christmasjackpot';
 export const JACKPOT_KEY = 'jackpot:xmas-2026';
-export const JACKPOT_FACE = 'https://riftn.com/jackpot/face-v1.webp';
+export const JACKPOT_FACE = 'https://riftn.com/jackpot/face-v2.webp';
 /** Everyone pays the same, so the pot is this times the players. */
 const ENTRY = 1000;
 const DAY = 86_400_000;
