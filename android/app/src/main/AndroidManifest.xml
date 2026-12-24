@@ -1,0 +1,141 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+  <uses-permission android:name="android.permission.BLUETOOTH"/>
+  <uses-permission android:name="android.permission.CAMERA"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+  <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
+  <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+  <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
+  <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
+  <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+  <uses-permission android:name="android.permission.VIBRATE"/>
+  <uses-permission android:name="android.permission.WAKE_LOCK"/>
+  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" tools:replace="android:maxSdkVersion"/>
+  <queries>
+    <package android:name="com.wallet.crypto.trustapp"/>
+    <package android:name="io.metamask"/>
+    <package android:name="me.rainbow"/>
+    <package android:name="io.zerion.android"/>
+    <package android:name="io.gnosis.safe"/>
+    <package android:name="com.uniswap.mobile"/>
+    <package android:name="io.safepal.wallet"/>
+  </queries>
+  <!-- usesCleartextTraffic is for the radio directory only: radio-browser lists
+       ~50,000 third-party stations and 60% of the top-voted ones still stream
+       over plain HTTP, so without this the Radio tab would silently fail on
+       most of what it shows. Everything the app itself talks to is HTTPS and
+       stays that way; this permits, it does not downgrade. Kept in sync with
+       expo-build-properties in app.json so a prebuild does not drop it. -->
+  <!-- largeHeap: the process holds React Native, Hermes, the image cache and
+       one or more ExoPlayer buffers at once, and Play Console had it dying of
+       java.lang.OutOfMemoryError inside ExoPlayerImplInternal.shouldContinueLoading
+       on a stock ~256 MB heap. libs/videoBuffering is the real fix — this is the
+       margin behind it, and it is what every media app of this shape carries. -->
+  <!-- allowNativeHeapPointerTagging=false: Xiaomi Android 14 phones abort in
+       free() with "pointer tag truncated" (four tombstones, September 2026).
+       Off, libc neither sets nor checks the tag, so the free proceeds. No
+       runtime cost. Mirrored by libs/android.pointer-tagging.js for prebuild. -->
+  <application android:name=".MainApplication" android:largeHeap="true" android:allowNativeHeapPointerTagging="false" android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:allowBackup="false" android:theme="@style/AppTheme" android:supportsRtl="true" android:usesCleartextTraffic="true" android:networkSecurityConfig="@xml/network_security_config" android:enableOnBackInvokedCallback="false" android:requestLegacyExternalStorage="true" android:fullBackupContent="@xml/secure_store_backup_rules" android:dataExtractionRules="@xml/secure_store_data_extraction_rules">
+    <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="default"/>
+    <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/notification_icon_color"/>
+    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/notification_icon"/>
+    <meta-data android:name="expo.modules.notifications.default_notification_color" android:resource="@color/notification_icon_color"/>
+    <meta-data android:name="expo.modules.notifications.default_notification_icon" android:resource="@drawable/notification_icon"/>
+    <meta-data android:name="expo.modules.updates.ENABLED" android:value="true"/>
+    <meta-data android:name="expo.modules.updates.EXPO_UPDATES_CHECK_ON_LAUNCH" android:value="ALWAYS"/>
+    <meta-data android:name="expo.modules.updates.EXPO_UPDATES_LAUNCH_WAIT_MS" android:value="0"/>
+    <!-- The two that were missing. Without a URL the three above are inert:
+         updates are "enabled" and checked on every launch, against nothing.
+         android/ is committed here, so `expo prebuild` never regenerates this
+         file and app.json alone reaches nothing — these must be edited by hand
+         and kept in step with app.json and ios/DeHub/Supporting/Expo.plist.
+         __tests__/ota/updatesConfig.test.ts asserts all three agree.
+         EXPO_RUNTIME_VERSION is a native-compatibility contract: bump it in all
+         three places whenever native code changes, or an OTA update will be
+         served to a binary that lacks the modules it expects. -->
+    <meta-data android:name="expo.modules.updates.EXPO_UPDATE_URL" android:value="https://u.expo.dev/734211bf-5261-4dce-9e61-2bfc51c339b9"/>
+    <meta-data android:name="expo.modules.updates.EXPO_RUNTIME_VERSION" android:value="sdk55-screen-capture-1"/>
+    <service android:name="expo.modules.video.playbackService.ExpoVideoPlaybackService" android:exported="false" android:foregroundServiceType="mediaPlayback">
+      <intent-filter>
+        <action android:name="androidx.media3.session.MediaSessionService"/>
+      </intent-filter>
+    </service>
+    <service android:name="expo.modules.audio.service.AudioControlsService" android:exported="false" android:foregroundServiceType="mediaPlayback">
+      <intent-filter>
+        <action android:name="androidx.media3.session.MediaSessionService"/>
+      </intent-filter>
+    </service>
+    <activity android:name=".MainActivity" android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:theme="@style/Theme.App.SplashScreen" android:exported="true" android:screenOrientation="portrait" android:supportsPictureInPicture="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="dehub"/>
+        <data android:scheme="exp+dehub"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.SEND"/>
+        <action android:name="android.intent.action.SEND_MULTIPLE"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="*/*"/>
+      </intent-filter>
+      <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
+      <intent-filter android:autoVerify="true" data-generated="true">
+        <action android:name="android.intent.action.VIEW"/>
+        <data android:scheme="https" android:host="riftn.com"/>
+        <data android:scheme="https" android:host="dehub.io" android:path="/app"/>
+        <data android:scheme="https" android:host="dehub.io" android:pathPrefix="/app/"/>
+        <data android:scheme="https" android:host="dehub.io" android:pathPrefix="/newpost/"/>
+        <data android:scheme="https" android:host="dehub.io" android:pathPrefix="/stage/"/>
+        <data android:scheme="https" android:host="dehub.io" android:path="/stages"/>
+        <data android:scheme="https" android:host="dehub.io" android:pathPrefix="/stages/"/>
+        <data android:scheme="https" android:host="dehub.io" android:path="/packs"/>
+        <data android:scheme="https" android:host="dehub.io" android:pathPrefix="/packs/"/>
+        <data android:scheme="https" android:host="dehub.io" android:path="/creator/flow"/>
+        <data android:scheme="https" android:host="dehub.io" android:pathPrefix="/creator/flow/"/>
+        <data android:scheme="https" android:host="dehub.io" android:path="/raffle"/>
+        <data android:scheme="https" android:host="dehub.io" android:path="/cinema"/>
+        <data android:scheme="https" android:host="dehub.io" android:pathPrefix="/cinema/"/>
+        <data android:scheme="https" android:host="dehub.io" android:path="/creators"/>
+        <data android:scheme="https" android:host="dehub.io" android:path="/builder"/>
+        <data android:scheme="https" android:host="dehub.io" android:pathPrefix="/builder/"/>
+        <data android:scheme="https" android:host="dehub.io" android:path="/launchpad"/>
+        <data android:scheme="https" android:host="dehub.io" android:pathPrefix="/launchpad/"/>
+        <data android:scheme="https" android:host="dehub.io" android:path="/bridge"/>
+        <data android:scheme="https" android:host="dehub.io" android:path="/depin"/>
+        <data android:scheme="https" android:host="dehub.io" android:path="/agents"/>
+        <data android:scheme="https" android:host="dehub.io" android:path="/assistant"/>
+        <data android:scheme="https" android:host="dehub.io" android:path="/connect"/>
+        <data android:scheme="https" android:host="dehub.io" android:pathPrefix="/connect/"/>
+        <data android:scheme="https" android:host="dehub.io" android:path="/arcade/kings-gambit/online"/>
+        <data android:scheme="https" android:host="dehub.io" android:path="/premium"/>
+        <data android:scheme="https" android:host="dehub.io" android:path="/pricing"/>
+        <data android:scheme="https" android:host="dehub.io" android:path="/work/history"/>
+        <data android:scheme="https" android:host="dehub.io" android:path="/work/disputes"/>
+        <data android:scheme="https" android:host="dehub.io" android:path="/apps"/>
+        <data android:scheme="https" android:host="dehub.io" android:pathPrefix="/apps/"/>
+        <data android:scheme="https" android:host="dehub.io" android:pathPrefix="/post/"/>
+        <data android:scheme="https" android:host="dehub.io" android:pathPrefix="/posts/"/>
+        <data android:scheme="https" android:host="dehub.io" android:pathPrefix="/bounty/"/>
+        <data android:scheme="https" android:host="dehub.io" android:pathPrefix="/communities/"/>
+        <data android:scheme="https" android:host="dehub.io" android:pathPrefix="/stores/"/>
+        <data android:scheme="https" android:host="dehub.io" android:pathPrefix="/events/"/>
+        <data android:scheme="https" android:host="dehub.io" android:pathPrefix="/@"/>
+        <data android:scheme="https" android:host="dehub.io" android:pathPattern="/.*\\.eth"/>
+        <data android:scheme="https" android:host="dehub.io" android:pathPrefix="/r/"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>
