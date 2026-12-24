@@ -1505,6 +1505,9 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
       ws.on(DMSocketEvent.Error, (err: any) => {
         // A refusal while a reaction is still unconfirmed takes it back off the line.
         if (currentConvId && dmActions.hasLocalReactions(currentConvId)) dmActions.undoLocalReactions(currentConvId);
+        // The socket was opened with a sign-in that had just run out; it opens
+        // again with the new one. Nothing was sent, so there is nothing to say.
+        if (/^unauthori[sz]ed$/i.test(String(err?.msg ?? "").trim())) return;
         const msg: string = err?.msg || t("copy.2fb0459cd6fb", { defaultValue: "Message failed" });
         if (/disturb|dnd|can't receive|disabled/i.test(msg)) {
           setDmDisabled(true);
@@ -2655,6 +2658,8 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
             mineColor={mineColor}
             groupFirst={!joins(older, item)}
             groupLast={!joins(item, newer)}
+            // Read this far, not further: the ticks show here too, inside a run.
+            readUpToHere={mine && !!item.isRead && !!newer && isMine(newer) && !newer.isRead}
             onLongPress={onLongPressMessage}
             onVideoPress={openVideo}
             localMediaUri={(item as OptimisticMessage)?._localMediaUri}
@@ -3011,13 +3016,18 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               <View>
               <View style={voiceRecorder.isRecording ? { opacity: 0 } : undefined}>
               {/* Just above the composer, where Public chat shows who is typing. */}
-              {typingChatId && remoteTypingChat === typingChatId ? (
-                <Text numberOfLines={1} accessibilityLiveRegion="polite" className="text-theme-neutrals-400 text-xs px-4 pb-1">
-                  {remoteRecording
-                    ? t("dm.recordingVoice", { defaultValue: "recording a voice note…" })
-                    : _copy("copy.30f5934e6249", { defaultValue: "typing…" })}
-                </Text>
-              ) : null}
+              {/* The line comes and goes inside a box that is always there:
+                  added beside the composer itself, it moved the field in the
+                  native tree and iPhone put the keyboard away mid-word. */}
+              <View collapsable={false}>
+                {typingChatId && remoteTypingChat === typingChatId ? (
+                  <Text numberOfLines={1} accessibilityLiveRegion="polite" className="text-theme-neutrals-400 text-xs px-4 pb-1">
+                    {remoteRecording
+                      ? t("dm.recordingVoice", { defaultValue: "recording a voice note…" })
+                      : _copy("copy.30f5934e6249", { defaultValue: "typing…" })}
+                  </Text>
+                ) : null}
+              </View>
               {canSchedule ? <ScheduledStrip items={scheduled.items} onOpen={() => setScheduledVisible(true)} /> : null}
               <ChatInputBar
                 noteGesture={noteGesture}
