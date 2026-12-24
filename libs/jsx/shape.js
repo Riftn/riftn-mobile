@@ -102,6 +102,11 @@ function isVeiled() {
   return classes && surface !== page;
 }
 
+/** The solid page colour floating surfaces take, or null when the theme leaves fills alone. */
+function surfaceColour() {
+  return surface;
+}
+
 /** Minimal's pass on or off. Kept for the callers that predate the other themes. */
 function setSquaring(on) {
   setThemePass(!!on, on ? "#000" : null);
@@ -239,4 +244,4 @@ function routeProps(props) {
   return { ...props, cssInterop: false };
 }
 
-module.exports = { setSquaring, setThemePass, isSquaring, isVeiled, isPageFill, squareStyle, squareProps, routeProps, SQUARE };
+module.exports = { setSquaring, setThemePass, isSquaring, isVeiled, isPageFill, surfaceColour, squareStyle, squareProps, routeProps, SQUARE };
