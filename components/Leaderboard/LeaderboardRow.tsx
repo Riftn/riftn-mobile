@@ -41,6 +41,7 @@ export interface LBRow {
   /** Live board: seconds of the longest stream, all live time, and how many streams. */
   liveLongest?: number;
   liveTotal?: number;
+  linkedWallets?: number;
   liveStreams?: number;
   liveTitle?: string;
   liveAt?: string;
@@ -89,6 +90,9 @@ const LeaderboardRowItem: React.FC<Props> = ({ item, sort, period, liveMetric = 
   const withUnit = (text: string) => (DHB_SORTS.has(sort) ? t("leaderboard.tokenAmount", { amount: text }) : text);
 
   let subline = item.username ? `@${item.username}` : "";
+  if (sort === "holdings" && !referralBoard && item.linkedWallets) {
+    subline = [subline, t("leaderboard.linkedWallets", { count: item.linkedWallets })].filter(Boolean).join(" · ");
+  }
   if (sort === "live") {
     if (liveMetric === "total") {
       subline = t("leaderboard.liveStreams", { count: item.liveStreams ?? 0 });

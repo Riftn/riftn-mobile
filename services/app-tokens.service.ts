@@ -116,6 +116,8 @@ export function tipWithAppTokens(input: {
   tokenId?: string; commentId?: string; requestId?: string; chatMessageId?: string; to?: string; amount: string; key: string;
   /** A live gift: what it plays and the line read out, if the API records it in the room. */
   selectedTier?: string; message?: string;
+  /** The sender's own recording of that line, from uploadTipVoice. */
+  voice?: string;
 }): Promise<{ ok: true; balance: string; amount: string; to: string; receipt: string }> {
   return apiClient.post("/app-tokens/tip", input);
 }

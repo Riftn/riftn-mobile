@@ -29,7 +29,30 @@ jest.mock("expo-speech", () => ({
   VoiceQuality: { Enhanced: "Enhanced" },
 }), { virtual: true });
 
+// A stand-in for the clip player: it reports playing, then the end, unless
+// the test says the clip will not load.
+const mockClips: { url: string; removed: boolean }[] = [];
+const mockClipState = { loads: true };
+jest.mock("expo-audio", () => ({
+  createAudioPlayer: jest.fn((source: { uri: string }) => {
+    const clip = { url: source.uri, removed: false };
+    mockClips.push(clip);
+    let listener: ((status: { playing?: boolean; didJustFinish?: boolean }) => void) | undefined;
+    return {
+      addListener: (_event: string, fn: typeof listener) => { listener = fn; return { remove: () => { listener = undefined; } }; },
+      play: () => {
+        if (!mockClipState.loads) throw new Error("unsupported");
+        listener?.({ playing: true });
+        listener?.({ didJustFinish: true });
+      },
+      pause: () => undefined,
+      remove: () => { clip.removed = true; },
+    };
+  }),
+}), { virtual: true });
+
 const flush = () => new Promise((r) => setTimeout(r, 0));
+const CLIP = "tip-voice/0123456789abcdef01234567-1766556000000-0123456789abcdef.m4a";
 
 describe("sanitiseTtsText", () => {
   it("keeps an ordinary message intact", () => {
@@ -91,6 +114,8 @@ describe("speakTipMessage", () => {
   const speak = Speech.speak as jest.Mock;
   beforeEach(() => {
     speak.mockClear();
+    mockClips.length = 0;
+    mockClipState.loads = true;
     setTipTtsEnabled(true);
     (i18n as { language?: string }).language = "en";
   });
@@ -130,6 +155,61 @@ describe("speakTipMessage", () => {
     await flush();
     expect(speak).toHaveBeenCalledTimes(1);
     expect(speak.mock.calls[0][0]).toBe("Hi Mike");
+    host.stop();
+  });
+
+  it("plays the sender's own recording in place of the reading", async () => {
+    speakTipMessage("typed as well", CLIP);
+    await flush();
+    await flush();
+    expect(mockClips).toHaveLength(1);
+    expect(mockClips[0].url).toBe(`https://dehubcdn.ams3.cdn.digitaloceanspaces.com/${CLIP}`);
+    expect(mockClips[0].removed).toBe(true);
+    expect(speak).not.toHaveBeenCalled();
+  });
+
+  it("plays a recording that came with no typed line", async () => {
+    speakTipMessage(undefined, CLIP);
+    await flush();
+    expect(mockClips).toHaveLength(1);
+    expect(speak).not.toHaveBeenCalled();
+  });
+
+  it("reads the typed line when the recording will not play", async () => {
+    mockClipState.loads = false;
+    speakTipMessage("read me instead", CLIP);
+    await flush();
+    await flush();
+    await flush();
+    expect(mockClips).toHaveLength(1);
+    expect(speak).toHaveBeenCalledTimes(1);
+    expect(speak.mock.calls[0][0]).toBe("read me instead");
+  });
+
+  it("never plays a recording from anywhere but our own clip store", async () => {
+    speakTipMessage(undefined, "https://evil.example/clip.m4a");
+    speakTipMessage(undefined, "tip-voice/../../other/file.m4a");
+    await flush();
+    expect(mockClips).toHaveLength(0);
+    expect(speak).not.toHaveBeenCalled();
+  });
+
+  it("keeps a recording quiet while readings are switched off", async () => {
+    setTipTtsEnabled(false);
+    speakTipMessage("quiet", CLIP);
+    await flush();
+    expect(mockClips).toHaveLength(0);
+  });
+
+  it("plays a paid gift's recording once on a host", async () => {
+    setTipTtsEnabled(false);
+    const host = createHostTipReader();
+    host.confirmed({ paidAmount: 0, voice: CLIP });
+    host.confirmed({ paidAmount: 500, transactionHash: "0xdef", voice: CLIP });
+    host.confirmed({ paidAmount: 500, transactionHash: "0xDEF", voice: CLIP });
+    await flush();
+    expect(mockClips).toHaveLength(1);
+    expect(speak).not.toHaveBeenCalled();
     host.stop();
   });
 

@@ -14,10 +14,15 @@
  * rules have to agree across the two, because both ends read the SAME
  * broadcast: a message one platform trims and the other does not is one the
  * room hears differently.
+ *
+ * A sender can record the line themselves. Their clip then takes the reading's
+ * place in the same queue, under the same switches, and the typed words are
+ * only spoken if the clip will not play.
  */
 import i18n from "i18next";
 import type * as SpeechModule from "expo-speech";
 import { findVoice, speechAvailable } from "../hooks/useVoiceDub";
+import { tipVoiceUrl } from "./tipVoice";
 
 /** Matches dehubweb's MAX_TTS_CHARS. Roughly 15 seconds of speech. */
 export const MAX_TTS_CHARS = 200;
@@ -90,7 +95,8 @@ try {
   Speech = null;
 }
 
-type Line = { text: string; host?: symbol };
+/** `clip` is the sender's own recording: it plays in place of the reading of `text`. */
+type Line = { text: string; clip?: string; host?: symbol };
 const queue: Line[] = [];
 let current: Line | undefined;
 let draining = false;
@@ -112,10 +118,59 @@ export function isTipTtsEnabled(): boolean {
 export function stopTipTts(): void {
   current = undefined;
   queue.length = 0;
-  if (cutCurrent) {
-    void Speech?.stop();
-    cutCurrent();
+  cutCurrent?.();
+}
+
+/** A recorded clip is capped at 15 seconds; a little more for a slow network. */
+const CLIP_TIMEOUT_MS = 20_000;
+/** A clip that has not begun by now is not going to: read the line instead. */
+const CLIP_START_MS = 5_000;
+
+/**
+ * Play the sender's own recording. Answers false when it could not start, so
+ * the line can still be read instead; true once it played or was cut short.
+ */
+function playClip(url: string): Promise<boolean> {
+  let create: typeof import("expo-audio").createAudioPlayer | undefined;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    create = require("expo-audio").createAudioPlayer;
+  } catch {
+    create = undefined;
   }
+  if (typeof create !== "function") return Promise.resolve(false);
+  const createPlayer = create;
+  return new Promise((resolve) => {
+    let started = false;
+    let settled = false;
+    let player: ReturnType<typeof createPlayer> | null = null;
+    let listener: { remove: () => void } | null = null;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const finish = (played: boolean) => {
+      if (settled) return;
+      settled = true;
+      timers.forEach(clearTimeout);
+      try { listener?.remove(); } catch {}
+      try { player?.pause(); } catch {}
+      try { player?.remove(); } catch {}
+      if (cutCurrent === cut) cutCurrent = null;
+      resolve(played);
+    };
+    const cut = () => finish(true);
+    cutCurrent = cut;
+    timers.push(setTimeout(() => { if (!started) finish(false); }, CLIP_START_MS));
+    timers.push(setTimeout(() => finish(started), CLIP_TIMEOUT_MS));
+    try {
+      player = createPlayer({ uri: url });
+      listener = player.addListener("playbackStatusUpdate", (status) => {
+        if (status?.playing) started = true;
+        if (status?.didJustFinish) finish(true);
+      });
+      player.play();
+    } catch {
+      finish(false);
+    }
+  });
 }
 
 function speakLine(text: string, language: string, voice: string | undefined): Promise<void> {
@@ -124,10 +179,14 @@ function speakLine(text: string, language: string, voice: string | undefined): P
     const done = () => {
       if (timer !== null) clearTimeout(timer);
       timer = null;
-      if (cutCurrent === done) cutCurrent = null;
+      if (cutCurrent === cut) cutCurrent = null;
       resolve();
     };
-    cutCurrent = done;
+    const cut = () => {
+      void Speech?.stop().catch(() => undefined);
+      done();
+    };
+    cutCurrent = cut;
     // An engine that never reports the end must not silence every tip behind it.
     timer = setTimeout(done, LINE_TIMEOUT_MS);
     Speech?.speak(text, {
@@ -147,11 +206,13 @@ async function drain(): Promise<void> {
   try {
     while (queue.length > 0) {
       const line = queue.shift();
-      if (!line || !Speech) break;
+      if (!line) break;
       if (!line.host && !enabled) continue;
       current = line;
       const { text } = line;
       try {
+        if (line.clip && (await playClip(line.clip))) continue;
+        if (!text || !Speech || current !== line) continue;
         const lang = tipVoiceLang(text, i18n.language);
         const voice = await findVoice(lang);
         // null: the phone has no voice for this language at all.
@@ -168,16 +229,18 @@ async function drain(): Promise<void> {
 }
 
 /**
- * Read a tip message out over the stream.
+ * Read a tip message out over the stream, or play the sender's own recording
+ * of it when the gift came with one.
  *
- * Safe to call for every gift: one with no message, or nothing left after
- * sanitising, is simply not queued.
+ * Safe to call for every gift: one with no message and no recording, or
+ * nothing left after sanitising, is simply not queued.
  */
-export function speakTipMessage(message: string | undefined | null): void {
-  if (!enabled || !Speech) return;
-  const text = sanitiseTtsText(message);
-  if (!text) return;
-  enqueueLine({ text });
+export function speakTipMessage(message: string | undefined | null, voice?: string | null): void {
+  if (!enabled) return;
+  const text = Speech ? sanitiseTtsText(message) : "";
+  const clip = tipVoiceUrl(voice);
+  if (!text && !clip) return;
+  enqueueLine({ text, clip });
 }
 
 function enqueueLine(line: Line) {
@@ -193,11 +256,7 @@ function cancelLines(host: symbol | undefined) {
   }
   if (!current || current.host !== host) return;
   current = undefined;
-  if (cutCurrent) {
-    const done = cutCurrent;
-    void Speech?.stop().catch(() => undefined);
-    done();
-  }
+  cutCurrent?.();
 }
 
 /** One reader per broadcast. Only the payment confirmation may feed it. */
@@ -206,11 +265,12 @@ export function createHostTipReader() {
   const recent = new Set<string>();
   return {
     stop: () => cancelLines(host),
-    confirmed(payment: { paidAmount?: unknown; transactionHash?: unknown; message?: unknown }) {
+    confirmed(payment: { paidAmount?: unknown; transactionHash?: unknown; message?: unknown; voice?: unknown }) {
       const amount = Number(payment?.paidAmount);
-      if (!Number.isFinite(amount) || amount <= 0 || typeof payment?.message !== "string") return;
-      const text = sanitiseTtsText(payment.message);
-      if (!text) return;
+      if (!Number.isFinite(amount) || amount <= 0) return;
+      const text = Speech && typeof payment?.message === "string" ? sanitiseTtsText(payment.message) : "";
+      const clip = tipVoiceUrl(payment?.voice);
+      if (!text && !clip) return;
       const hash = typeof payment.transactionHash === "string" ? payment.transactionHash.trim().toLowerCase() : "";
       if (hash) {
         if (recent.has(hash)) return;
@@ -220,7 +280,7 @@ export function createHostTipReader() {
           if (!first.done) recent.delete(first.value);
         }
       }
-      enqueueLine({ text, host });
+      enqueueLine({ text, clip, host });
     },
   };
 }
