@@ -643,7 +643,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
   }, [reportHoldActive]);
   useEffect(() => () => { if (holdReported.current) reportHoldActive(false); }, [reportHoldActive]);
   const showPurchaseOffer = usePurchaseOfferVisible();
-  const { shareIconStyle, postHeart } = useAppPrefs();
+  const { shareIconStyle, postHeart, shortsWhole } = useAppPrefs();
   const { t: _copy } = _useCopy();
   const feedPlaybackAllowed = useFeedPlaybackAllowed();
   const surfaceActive = useFeedSurfaceActive();
@@ -1091,11 +1091,11 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
     const shown = Math.min(splitHeight, Math.max(0, splitHeight - commentsSlide.value));
     const frameHeight = Math.max(0, itemHeight - (shown > 0 ? keyboardOffset : 0) - shown);
     // At rest an upright clip fills the whole screen edge to edge (cropped,
-    // never letterboxed); wide clips keep their stage, and the comments split
+    // never letterboxed) unless Settings asks for the whole video; wide clips keep their stage, and the comments split
     // and the mini player drag show the whole picture again.
     const rest = shown <= 0 && miniDragY.value <= 0 && !miniHandingOff.value;
     const iw = intrinsicSize.width, ih = intrinsicSize.height;
-    const fill = !watch && !scroller && rest && iw > 0 && ih > 0 && iw / ih < WIDE_CLIP_ASPECT;
+    const fill = !shortsWhole && !watch && !scroller && rest && iw > 0 && ih > 0 && iw / ih < WIDE_CLIP_ASPECT;
     const coverScale = fill ? Math.max(SCREEN_WIDTH / iw, frameHeight / ih) : 0;
     const picture = fill
       ? { width: iw * coverScale, height: ih * coverScale, left: (SCREEN_WIDTH - iw * coverScale) / 2, top: (frameHeight - ih * coverScale) / 2 }
@@ -1110,7 +1110,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ onOpenLocked, preferSide, scr
       borderRadius: card ? CLEAN_STAGE_RADIUS / fit : 0,
       transform: [{ translateX: pinchX.value }, { translateY: pinchY.value }, { scale: fit * pinchScale.value }],
     };
-  }, [SCREEN_WIDTH, itemHeight, splitHeight, keyboardOffset, intrinsicSize, cleanStage, scroller, viewerPicture, watch]);
+  }, [SCREEN_WIDTH, itemHeight, splitHeight, keyboardOffset, intrinsicSize, cleanStage, scroller, viewerPicture, watch, shortsWhole]);
   const pictureKnown = intrinsicSize.width > 0 && intrinsicSize.height > 0;
   // A tiny poster is enough to blur, and cheap to decode for every row.
   const backdropSource = item.postType === 'short' ? getShortsThumbnailUrl(tokenId, 120) : thumbnail;

@@ -3104,6 +3104,8 @@
     "hideWatchedDesc": "Gardez hors de vos flux les vidéos déjà lues. Désactivé par défaut.",
     "shortsPhotos": "Photos avec musique dans Shorts",
     "shortsPhotosDesc": "Mélange les publications photo avec une chanson dans Shorts. Désactive pour ne voir que des vidéos.",
+    "shortsWhole": "Afficher la vidéo entière dans Shorts",
+    "shortsWholeDesc": "Sur téléphone, les vidéos verticales remplissent l'écran et les côtés peuvent être coupés. Active pour voir l'image complète avec un bord doux autour.",
     "skipSegments": "Passer les sponsors et les intros",
     "skipSegmentsDesc": "Sautez les passages que d'autres spectateurs ont signalés comme sponsors, intros ou outros. Chaque saut peut être annulé. Désactivé par défaut.",
     "profiles": "Profils",
