@@ -1,4 +1,4 @@
-import { activeDays, bestDay, busiestHour, hasPicture, kindMultiples, monthDays, monthRange, peakIndexes, shiftMonth, swingMarks, timesText, weekdayInsight, weekdayOf } from "../../libs/earnings-insights";
+import { activeDays, bestDay, busiestHour, hasPicture, kindMultiples, monthDays, monthRange, peakIndexes, shiftMonth, faceSize, swingMarks, wallOrder, timesText, weekdayInsight, weekdayOf } from "../../libs/earnings-insights";
 
 const days = (from: string, values: number[]) => values.map((value, i) => {
   const d = new Date(`${from}T12:00:00Z`);
@@ -98,5 +98,12 @@ describe("spikes, dips and what works", () => {
 
   it("writes a percent as times", () => {
     expect([212, 100, 1900, 99999].map(timesText)).toEqual(["3.1x", "2x", "20x", "99x+"]);
+  });
+
+  it("sizes a face by its share of the top amount and puts the top one between the next two", () => {
+    expect([100, 25, 0].map((n) => faceSize(n, 100))).toEqual([104, 72, 40]);
+    expect(faceSize(0, 0)).toBe(40);
+    expect(wallOrder([1, 2, 3, 4])).toEqual([2, 1, 3, 4]);
+    expect(wallOrder([1])).toEqual([1]);
   });
 });

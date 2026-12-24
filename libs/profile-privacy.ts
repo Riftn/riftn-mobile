@@ -11,7 +11,14 @@ export const LIKES_VISIBILITY_KEY = 'likesVisibility';
 /** 'public' | 'private'. Absent means public: replies show on the profile unless the owner hides them. */
 export const REPLIES_VISIBILITY_KEY = 'repliesVisibility';
 
+/** 'public' | 'hidden'. Hidden shows the tipper as "Someone" to the people they tip. Absent means public. */
+export const TIP_NAME_VISIBILITY_KEY = 'tipNameVisibility';
+
 type Customs = Record<string, unknown> | null | undefined;
+
+export function tipNameShown(customs: Customs): boolean {
+  return customs?.[TIP_NAME_VISIBILITY_KEY] !== 'hidden';
+}
 
 export function repliesArePublic(customs: Customs): boolean {
   return customs?.[REPLIES_VISIBILITY_KEY] !== 'private';

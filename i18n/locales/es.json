@@ -3312,6 +3312,8 @@
     "chatTextSizeDesc": "Mensajes más grandes o más pequeños en todos los chats. Se suma al tamaño de texto de tu teléfono.",
     "chatCards": "Chats como tarjetas",
     "chatCardsDesc": "Cada chat en su propia tarjeta. Desactívalo para una lista simple con una línea entre chats.",
+    "showTipName": "Mostrar mi nombre al dar propina",
+    "showTipNameDesc": "Las personas a las que das propina ven de quién viene. Si lo desactivas, verán \"Alguien\" en sus ganancias, en la notificación y en su historial de saldo. Una propina con mensaje o durante un directo sigue mostrando tu nombre.",
     "showLikes": "Mostrar mis me gusta a todos",
     "showLikesDesc": "Tu nombre aparece cuando das me gusta o reaccionas a una publicación, y cualquiera puede abrir la pestaña Me gusta de tu perfil. Desactivado por defecto, así que solo tú ves lo que te gustó.",
     "showReplies": "Mostrar mis respuestas en mi perfil",
@@ -9230,6 +9232,24 @@
       "badFeed": "Ese enlace no parece un feed de podcast.",
       "tooMany": "Importa hasta 20 episodios a la vez."
     }
+  },
+  "supporters": {
+    "tab": "Apoyos",
+    "top": "Top",
+    "topTipper": "Quien más te dio propina, últimos 30 días",
+    "tally": "Propinas: {{n}} · {{amount}} tokens",
+    "tips": "Propinas: {{n}}",
+    "latest": "Últimas propinas",
+    "seeAll": "Ver todas",
+    "onPost": "En \"{{post}}\" · {{when}}",
+    "topSupporter": "Quien más apoya",
+    "nameless": "Prefiere no dar su nombre",
+    "tip": "Propina",
+    "people": "Personas: {{n}}",
+    "hint": "Una foto más grande significa más propinas. Toca una para ver las suyas.",
+    "empty": "Nadie dio propina en este tiempo. Quien te dé propina aparecerá aquí.",
+    "loadFailed": "No se pudo cargar quién te apoya",
+    "onlyYou": "Solo tú puedes ver esta página."
   },
   "earningsInsights": {
     "tab": "Consejos",

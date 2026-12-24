@@ -184,3 +184,43 @@ export async function getEarningsInsights(timeZone: string): Promise<EarningsIns
 export async function setEarningsAlerts(on: boolean, timeZone: string): Promise<void> {
   await apiClient.put("/earnings/alerts", { on, tz: timeZone }, { quiet: true });
 }
+
+export type SupportersRange = "7" | "30" | "all";
+
+export interface TipPerson {
+  address: string;
+  username: string | null;
+  displayName: string | null;
+  avatarImageUrl: string | null;
+}
+
+export interface TipRow {
+  id: string;
+  at: string;
+  /** Tokens. */
+  amount: number;
+  post: EarningsPost | null;
+}
+
+export interface Tipper {
+  id: string;
+  /** Null for somebody who tips without their name. */
+  person: TipPerson | null;
+  tips: number;
+  amount: number;
+  /** Their newest tips, at most 5. */
+  recent: TipRow[];
+}
+
+export interface Supporters {
+  days: number | null;
+  /** Everyone who tipped, also past the end of `people`. */
+  total: number;
+  people: Tipper[];
+  latest: Array<TipRow & { person: TipPerson | null }>;
+}
+
+export async function getSupporters(days: SupportersRange): Promise<Supporters> {
+  const res = await apiClient.get<{ result: Supporters }>(`/earnings/supporters?days=${days}`, { quiet: true });
+  return res.result;
+}

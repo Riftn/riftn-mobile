@@ -30,6 +30,7 @@ import { getMyActivity, type ActivityMetric, type ActivityPost, type MyActivity 
 import { TrendChart, changeInk } from "../components/charts/TrendChart";
 import { DayRow, EarningsCalendar, StoodOut, TopPosts, UsualKey, chartPins, useSwings, type HighlightDay } from "../components/Earnings/EarningsHighlights";
 import { InsightsTab } from "../components/Earnings/InsightsTab";
+import { SupportersTab, TippersOverview } from "../components/Earnings/Supporters";
 import { changeOf } from "../libs/chart-compare";
 import { monthRange } from "../libs/earnings-insights";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -183,9 +184,9 @@ export default function MyWeekScreen() {
   const { isSignedIn } = useAuthState();
   const openSignIn = useOpenSignIn();
   const [metric, setMetric] = useState<ActivityMetric>("views");
-  // On iPhone this screen is the menu's Earnings, so Insights sits here too.
+  // On iPhone this screen is the menu's Earnings, so Supporters and Insights sit here too.
   const route = useRoute<any>();
-  const [tab, setTab] = useState<"overview" | "insights">(IS_APP_STORE_BUILD && route.params?.initialTab === "insights" ? "insights" : "overview");
+  const [tab, setTab] = useState<"overview" | "supporters" | "insights">(IS_APP_STORE_BUILD ? route.params?.initialTab ?? "overview" : "overview");
   const [span, setSpan] = useState<Span>("30");
   const navigation = useNavigation<any>();
   const tz = useMemo(deviceTimeZone, []);
@@ -210,6 +211,8 @@ export default function MyWeekScreen() {
         action={<KitButton label={t("myWeek.signInAction", { defaultValue: "Sign in" })} onPress={() => openSignIn()} />}
       />
     );
+  } else if (tab === "supporters") {
+    body = <SupportersTab />;
   } else if (tab === "insights") {
     body = <InsightsTab tz={tz} />;
   } else if (isLoading) {
@@ -272,6 +275,7 @@ export default function MyWeekScreen() {
             </View>
           ) : null}
         </PageSection>
+        {IS_APP_STORE_BUILD ? <TippersOverview onAll={() => setTab("supporters")} /> : null}
         <StoodOut days={days} hours={metric === "views" ? data.viewHours : null} hoursOf="watch" format={formatCount} />
         <Calendar metric={metric} tz={tz} />
         <TopPosts
@@ -303,6 +307,7 @@ export default function MyWeekScreen() {
             onChange={setTab}
             tabs={[
               { id: "overview" as const, label: t("earnings.tabOverview", { defaultValue: "Overview" }) },
+              { id: "supporters" as const, label: t("supporters.tab", { defaultValue: "Supporters" }) },
               { id: "insights" as const, label: t("earningsInsights.tab", { defaultValue: "Insights" }) },
             ]}
           />

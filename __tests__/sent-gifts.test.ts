@@ -1,7 +1,8 @@
-import { noteSentGift, onSentGift, onSentGiftComing, playSentGift, sentFromHere, sentGiftComing } from "../libs/sent-gifts";
+import { noteSentGift, onSentGift, onSentGiftComing, openLiveVideoStage, playSentGift, sentFromHere, sentGiftComing } from "../libs/sent-gifts";
 import { freshGiftJobs, GIFT_FRESH_MS, GIFT_LAYER_READY_MS, GIFT_LAYER_RETRY_MS, giftSizeInDhb, tipperHasName } from "../libs/gift-layer";
 import { DHB_PRELISTING_USD } from "../libs/subscription-pricing";
 import { hidesTipMessage, playsGift, showsPaidTipsOnly } from "../libs/live-overlay/built-in";
+import { roomGiftFor } from "../libs/live-chat-moments";
 
 const overlay = (settings: Record<string, unknown>, renderIn: "app" | "video" = "app", alertsPaused = false) => ({
   renderIn,
@@ -30,6 +31,79 @@ describe("tips sent from this phone", () => {
     expect(root).toHaveBeenCalledTimes(1);
     offRoot();
     expect(() => playSentGift({ amount: 1 })).not.toThrow();
+  });
+});
+
+describe("a gift sent from a live's card in the feed", () => {
+  const video = (shown: () => boolean) => ({ play: jest.fn(), warm: jest.fn(), shown });
+
+  it("plays on that creator's video, not over the whole app", () => {
+    const app = jest.fn();
+    const offApp = onSentGift(app);
+    const card = video(() => true);
+    const leave = openLiveVideoStage("0xCreator", card);
+    playSentGift({ amount: 10000 }, "0xcreator");
+    expect(card.play).toHaveBeenCalledWith({ amount: 10000 });
+    expect(app).not.toHaveBeenCalled();
+    // Another creator's live on screen is not the place for it.
+    playSentGift({ amount: 2000 }, "0xsomeoneelse");
+    expect(app).toHaveBeenCalledTimes(1);
+    expect(card.play).toHaveBeenCalledTimes(1);
+    leave();
+    playSentGift({ amount: 3000 }, "0xcreator");
+    expect(app).toHaveBeenCalledTimes(2);
+    offApp();
+  });
+
+  it("falls back to the whole app when the video has left the screen", () => {
+    const app = jest.fn();
+    const offApp = onSentGift(app);
+    let onScreen = false;
+    const card = video(() => onScreen);
+    const leave = openLiveVideoStage("0xcreator", card);
+    playSentGift({ amount: 1000 }, "0xcreator");
+    expect(app).toHaveBeenCalledTimes(1);
+    onScreen = true;
+    playSentGift({ amount: 1000 }, "0xcreator");
+    expect(card.play).toHaveBeenCalledTimes(1);
+    leave();
+    offApp();
+  });
+
+  it("gets the video's layer ready when its tip sheet opens, not the whole app's", () => {
+    const app = jest.fn();
+    const offApp = onSentGiftComing(app);
+    const card = video(() => true);
+    const leave = openLiveVideoStage("0xcreator", card);
+    sentGiftComing("0xCREATOR");
+    expect(card.warm).toHaveBeenCalledTimes(1);
+    expect(app).not.toHaveBeenCalled();
+    leave();
+    sentGiftComing("0xcreator");
+    expect(app).toHaveBeenCalledTimes(1);
+    offApp();
+  });
+});
+
+describe("the room's gifts on a live's video in the feed", () => {
+  const event = (over: Record<string, unknown> = {}) => ({
+    streamId: "s1",
+    gift: { meta: { amount: 10000, message: "gg", selectedTier: "Box of Chocolate", transactionHash: "app:send:0xBB:M-OTHER-1", ...over } },
+    user: { username: "mal", displayName: "Mal", avatarImageUrl: "https://cdn/mal.jpg", address: "0xbb" },
+  });
+
+  it("draws another viewer's gift with their name and picture", () => {
+    expect(roomGiftFor(event(), "s1", sentFromHere)).toEqual({
+      receipt: "app:send:0xbb:m-other-1",
+      gift: { amount: 10000, message: "gg", username: "Mal", avatarImageUrl: "https://cdn/mal.jpg", address: "0xbb", selectedTier: "Box of Chocolate" },
+    });
+  });
+
+  it("leaves out another live's gift, an empty one, and the one this phone sent", () => {
+    expect(roomGiftFor(event(), "s2", sentFromHere)).toBeNull();
+    expect(roomGiftFor(event({ amount: 0 }), "s1", sentFromHere)).toBeNull();
+    noteSentGift("m-mine-7");
+    expect(roomGiftFor(event({ transactionHash: "app:send:0xbb:m-mine-7" }), "s1", sentFromHere)).toBeNull();
   });
 });
 
