@@ -92,10 +92,10 @@ export const giftTiers = GIFT_TIERS;
 /** English fallbacks for the picker's one-liners. Translations live in i18n. */
 const TIER_DESCRIPTION: Record<(typeof giftTiers)[number]["key"], string> = {
   ultimate: "Every celebration at once — gold, confetti, coins and a trophy.",
-  gold10: "The screen turns gold and coins rain down for 10 seconds.",
+  gold10: "The screen turns gold and coins rain down.",
   nice: "A neon NICE sign lights up and kisses land all over the screen.",
   iceOut: "The screen freezes over and diamonds are thrown at it.",
-  gold3: "The screen turns gold and coins rain down for 3 seconds.",
+  moon: "A rocket lifts off, flies through the stars and lands on the moon.",
   smokeOut: "Green smoke rolls in, lasers cut through it and snacks rain down.",
   party: "Confetti flies and a disco ball drops in.",
   supercar: "A supercar drifts in, floods the screen with its lights and launches off.",
