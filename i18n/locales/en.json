@@ -2389,6 +2389,7 @@
     "statusOwed": "Owed",
     "portfolioHint": "Every share of post earnings paid to you"
   },
+  "wrapUp": {"button": "{{year}} wrap up", "title": "Your {{year}}", "postText": "My {{year}} on Riftn", "signIn": "Sign in to see your {{year}}", "loadFailed": "Couldn't load your year", "pictureFailed": "Couldn't make your picture. Try again.", "linkCopied": "Link copied"},
   "myWeek": {
     "title": "Earnings",
     "subtitle": "Your week",

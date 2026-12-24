@@ -24,9 +24,17 @@ export interface StoryRemixSource {
   name: string;
 }
 
+/** A picture made in the app (a page of the wrap up), ready to go out as a story. */
+export interface StoryPhoto {
+  uri: string;
+  mimeType: string;
+  width: number;
+  height: number;
+}
+
 interface StoriesState {
   viewer: { entries: ShelfEntry[]; index: number; resumeItem?: number; standalone: boolean; openComments: boolean } | null;
-  creator: { remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number; filter?: MadeFilter } | null;
+  creator: { remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number; filter?: MadeFilter; photo?: StoryPhoto } | null;
   pending: PendingMoment | null;
 }
 
@@ -59,6 +67,12 @@ export function openFilterInCreator(filter: MadeFilter) {
 export function openPostMoment(postTokenId: number, postImageIndex = galleryIndex(String(postTokenId))) {
   closeStoryViewer();
   storiesState.creator = { postTokenId, postImageIndex };
+}
+
+/** The creator opens with this picture already in it. */
+export function openPhotoMoment(photo: StoryPhoto) {
+  closeStoryViewer();
+  storiesState.creator = { photo };
 }
 
 export function closeStoryCreator() {

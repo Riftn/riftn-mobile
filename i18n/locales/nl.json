@@ -2214,6 +2214,7 @@
     "statusOwed": "Openstaand",
     "portfolioHint": "Elk aandeel in postverdiensten dat jij kreeg"
   },
+  "wrapUp": {"button": "Jouw {{year}}", "title": "Jouw {{year}}", "postText": "Mijn {{year}} op Riftn", "signIn": "Log in om jouw {{year}} te zien", "loadFailed": "Je jaar kon niet laden", "pictureFailed": "Je afbeelding maken lukte niet. Probeer opnieuw.", "linkCopied": "Link gekopieerd"},
   "myWeek": {
     "title": "Inkomsten",
     "subtitle": "Jouw week",

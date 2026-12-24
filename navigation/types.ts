@@ -57,6 +57,8 @@ export type AppStackParamList = {
   [ScreenNames.VideoRemix]: { mode: 'green-screen' | 'collab' | 'sound' | 'cut'; tokenId: string | number; videoUrl: string; sourceUrl: string; title: string; creator?: string };
   [ScreenNames.Root]: NavigatorScreenParams<BottomTabParamList> | undefined;
   [ScreenNames.BinaryMetal]: { text?: string; style?: string } | undefined;
+  /** Always the signed-in person's own; the name is only what the link said. */
+  [ScreenNames.WrapUp]: { name?: string } | undefined;
   [ScreenNames.Upload]: {
     tab?: 'feed' | undefined;
     draft?: import('../hooks/useDrafts').Draft;

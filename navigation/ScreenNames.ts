@@ -128,6 +128,7 @@ export enum ScreenNames {
   Chestard = 'Chestard',
   Splurge = 'Splurge',
   BinaryMetal = 'BinaryMetal',
+  WrapUp = 'WrapUp',
   Apps = 'Apps',
   MiniApp = 'MiniApp',
   /** Same component as MiniApp, in developer mode: any URL, clearly marked. */

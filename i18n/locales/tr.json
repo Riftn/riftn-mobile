@@ -3069,6 +3069,7 @@
     "statusOwed": "Borç",
     "portfolioHint": "Sana ödenen her gönderi kazancı payı"
   },
+  "wrapUp": {"button": "{{year}} özeti", "title": "{{year}} yılın", "postText": "Riftn'de {{year}} yılım", "signIn": "{{year}} yılını görmek için giriş yap", "loadFailed": "Yılın yüklenemedi", "pictureFailed": "Resmin hazırlanamadı. Tekrar dene.", "linkCopied": "Bağlantı kopyalandı"},
   "myWeek": {
     "title": "Kazançlar",
     "subtitle": "Haftan",

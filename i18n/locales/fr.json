@@ -2214,6 +2214,7 @@
     "statusOwed": "Dû",
     "portfolioHint": "Chaque part des gains des posts qui vous a été versée"
   },
+  "wrapUp": {"button": "Bilan {{year}}", "title": "Ton {{year}}", "postText": "Mon {{year}} sur Riftn", "signIn": "Connecte-toi pour voir ton {{year}}", "loadFailed": "Impossible de charger ton année", "pictureFailed": "Impossible de créer ton image. Réessaie.", "linkCopied": "Lien copié"},
   "myWeek": {
     "title": "Gains",
     "subtitle": "Ta semaine",

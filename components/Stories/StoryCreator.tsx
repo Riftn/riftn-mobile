@@ -49,7 +49,7 @@ import { toastError, toastInfo, toastSuccess } from "../../libs/toast";
 import { formatCount } from "../../libs/format-count";
 import { mentionSearch, type MentionUser } from "../../services/mention.service";
 import { getCloseFriends, getStoryShelf, setCloseFriends as saveCloseFriends, STORY_LIFETIMES, type StoryAudience, type StoryLifetime } from "../../services/stories.service";
-import { setCreatorBackGuard, type StoryRemixSource } from "../../store/stories.store";
+import { setCreatorBackGuard, type StoryPhoto, type StoryRemixSource } from "../../store/stories.store";
 import { CAPTION_FONTS, captionFonts, captionFontStyle } from "./caption-fonts";
 import { shareMoment } from "./story-upload";
 import { loadPostMoment, PostMomentError, type PostMomentDetails } from "./post-moment";
@@ -85,10 +85,10 @@ const compose = optionalSkia(() => require("./story-compose") as typeof import("
 const PhotoPreview = optionalSkia(() => (require("./StoryPhotoPreview") as typeof import("./StoryPhotoPreview")).default);
 const FilterLayer = optionalSkia(() => (require("./MadeFilterLayer") as typeof import("./MadeFilterLayer")).default);
 
-export default function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex, filter }: { onClose: () => void; remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number; filter?: MadeFilter }) {
+export default function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex, filter, photo }: { onClose: () => void; remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number; filter?: MadeFilter; photo?: StoryPhoto }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const [picked, setPicked] = useState<Picked | null>(null);
+  const [picked, setPicked] = useState<Picked | null>(() => (photo ? { kind: "photo", duration: 0, ...photo } : null));
   const { data: storyCapabilities } = useQuery({
     queryKey: ["story-posting-capabilities"],
     queryFn: async () => getStoryShelf(false, "").then(({ supportsCustomAudience, supportsCustomLifetime, supportsPhotoDuration }) => ({ supportsCustomAudience, supportsCustomLifetime, supportsPhotoDuration })),
@@ -155,9 +155,9 @@ export default function StoryCreator({ onClose, remixSource, postTokenId, postIm
     [t],
   );
 
-  // Shared from a post: the post is the whole draft, so Back (and the system
+  // Shared from a post or the wrap up: that is the whole draft, so Back (and the system
   // back) asks before throwing the moment away instead of closing outright.
-  const fromPost = picked?.postTokenId != null;
+  const fromPost = picked?.postTokenId != null || !!photo;
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   React.useEffect(() => {
     if (!fromPost) return;
