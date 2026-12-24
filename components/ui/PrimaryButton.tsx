@@ -45,6 +45,7 @@ const PrimaryButton: React.FC<PrimaryButtonProps> = ({
       style={scroller || (compact && !iconOnly) ? [compact && { flexShrink: 1, minWidth: 0 }, scroller && styles.scroller, style] : style}
     >
       <AccentButtonGradient
+        inked
         style={[styles.fill, size === "sm" && styles.fillSmall, iconOnly && styles.fillIcon, size === "iconRegular" && styles.fillRegularIcon, large && styles.fillLarge, compact && (iconOnly ? styles.fillCompactIcon : styles.fillCompact)]}
         borderRadius={scroller ? 22 : large ? 16 : 12}
         neutral={neutral}
