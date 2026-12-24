@@ -4,6 +4,7 @@ import Svg, { Circle } from "react-native-svg";
 import { AccessibilityInfo } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import IosGlassPill from "../ui/IosGlassPill";
+import { isLightToneOn } from "../../libs/jsx/tone";
 import { useIsFocused } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { createAudioPlayer } from "expo-audio";
@@ -26,9 +27,11 @@ interface Props {
   onPlayingChange?: (playing: boolean) => void;
   /** A video's song plays with the video itself: the badge only credits it. */
   withVideo?: boolean;
+  /** Sits on the page, not on a photo: the name takes the page's ink on light themes. */
+  onPage?: boolean;
 }
 
-const SoundtrackBadge: React.FC<Props> = ({ title, creator, url, isVisible = true, variant = "inline", isLight = false, onPlayingChange, withVideo = false }) => {
+const SoundtrackBadge: React.FC<Props> = ({ title, creator, url, isVisible = true, variant = "inline", isLight = false, onPlayingChange, withVideo = false, onPage = false }) => {
   const { t } = useTranslation();
   const focused = useIsFocused();
   const { session, ownsPlayer, active: ownsAudio } = usePostAudioSession(url);
@@ -301,7 +304,7 @@ const SoundtrackBadge: React.FC<Props> = ({ title, creator, url, isVisible = tru
       {playing ? <SoundEq /> : error ? <Ionicons name="refresh" size={14} color="#fff" />
         : loading ? <ActivityIndicator size="small" color="#fff" />
         : <Ionicons name="musical-note" size={14} color="#fff" />}
-      <Text style={styles.capsuleTitle} numberOfLines={1}>{name}</Text>
+      <Text style={[styles.capsuleTitle, onPage && isLightToneOn() && styles.capsuleTitleOnPage]} numberOfLines={1}>{name}</Text>
       {playing ? <Ionicons name="pause" size={13} color="#fff" /> : !error && !loading ? <Ionicons name="play" size={13} color="#fff" /> : null}
     </TouchableOpacity>
   );
@@ -537,6 +540,8 @@ const styles = StyleSheet.create({
   chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, maxWidth: "60%", alignSelf: "flex-start" },
   chipText: { color: "#fff", fontSize: 10, flexShrink: 1 },
   capsuleTitle: { color: "#fff", fontSize: 12, fontWeight: "600", flexShrink: 1, textShadowColor: "rgba(0,0,0,0.35)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
+  // Shadowed white text is left alone on light themes, so the ink is set here.
+  capsuleTitleOnPage: { color: "hsla(240,15%,5%,1)", textShadowRadius: 0 },
   corner: { position: "absolute", bottom: 6, right: 6, left: 6, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 8 },
   hit: { width: 52, height: 52, alignItems: "center", justifyContent: "center" },
   face: { width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(16,16,19,0.76)", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 2 },

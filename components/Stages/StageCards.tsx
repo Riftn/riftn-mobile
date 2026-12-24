@@ -48,6 +48,7 @@ import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import type { AudioSpace } from "../../hooks/useStages";
 import { appLocale } from "../../libs/date.util";
 import { useAppTheme } from "../../context/ThemeContext";
+import { isLightToneOn } from "../../libs/jsx/tone";
 import { ColourfulRoomFrame } from "./ColourfulRoomFrame";
 import { MINIMAL_HAIRLINE, MINIMAL_INSET, MINIMAL_WASH } from "../../theme/minimal";
 import { KitButton, PageSection } from "../page/PageKit";
@@ -331,10 +332,12 @@ export const LiveStageCard: React.FC<{
     </View>
   );
 
+  // Pale pink on a pale pink chip could not be read on the light themes.
+  const lightPage = isLightToneOn();
   const liveBadge = (
     <View style={[styles.liveChip, isRadio && styles.radioChip, colourful && styles.roomBadge, colourful && isRadio && styles.roomRadioBadge]}>
       <View style={[styles.liveDot, isRadio && styles.radioDot, colourful && styles.roomDot]} />
-      <Text style={[styles.liveChipText, isRadio && styles.radioText, colourful && styles.roomBadgeText]}>
+      <Text style={[styles.liveChipText, isRadio && styles.radioText, lightPage && (isRadio ? styles.radioTextLight : styles.liveChipTextLight), colourful && styles.roomBadgeText]}>
         {isRadio ? stageRoomLabel(t, 'liveRadio') : t("stages.live")}
       </Text>
     </View>
@@ -837,6 +840,8 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
   },
   radioText: { color: "#7DD3FC" },
+  liveChipTextLight: { color: "#BE123C" },
+  radioTextLight: { color: "#0369A1" },
   stageFlag: { fontSize: 11, fontWeight: "600", color: "#D4D4D8", backgroundColor: "rgba(255,255,255,0.10)",
     paddingHorizontal: 5, paddingVertical: 2, borderRadius: 4 },
   stageLocked: { color: "#FDE68A", backgroundColor: "rgba(245,158,11,0.15)" },

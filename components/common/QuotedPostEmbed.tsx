@@ -304,7 +304,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
 
           {!!soundtrack && !gated && !soundtrackOnMedia && (
             <View className="mt-2">
-              <SoundtrackBadge title={soundtrack.title} creator={soundtrack.creator} url={soundtrack.url} />
+              <SoundtrackBadge onPage title={soundtrack.title} creator={soundtrack.creator} url={soundtrack.url} />
             </View>
           )}
 
