@@ -6535,7 +6535,7 @@
     "categories": "カテゴリ",
     "copied": "コピーしました",
     "notMinted": "鋳造されていません",
-    "mintDetailsLater": "投稿がオンチェーンになると、トランザクション、所有権、端数の詳細が表示されます。",
+    "mintDetailsLater": "ミントされると、トランザクション、所有権、端数の詳細が表示されます。",
     "tipsOnPost": "この投稿への投げ銭",
     "notFound": "投稿が見つかりません",
     "visibilityUpdated": "公開設定が更新されました",

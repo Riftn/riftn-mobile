@@ -94,16 +94,21 @@ function AddAd({ campaign, onDone }: { campaign: AdCampaign; onDone: () => void 
   const { pick, uploading } = useAdPicture(setPicture);
   const create = useCreateCreative();
   const url = link.trim();
-  const ready = !!headline.trim() && (!url || /^https?:\/\/\S+\.\S+/i.test(url)) && !uploading && !create.isPending;
+  const [tried, setTried] = useState(false);
+  const badLink = !!url && !/^https?:\/\/\S+\.\S+/i.test(url);
+  const add = () => {
+    if (!headline.trim() || badLink) { setTried(true); return; }
+    create.mutate({
+      campaign_id: campaign.id, kind: picture ? "image" : "text", media_url: picture, headline: headline.trim(), cta_url: url || null,
+    }, { onSuccess: onDone });
+  };
   return (
     <View style={adStyles.form}>
       {picture ? <AdPicture creative={{ kind: "image", media_url: picture, thumbnail_url: null }} wide /> : null}
       <KitButton variant="quiet" label={uploading ? t("common.loading") : picture ? t("ads.changePicture") : t("ads.addPicture")} disabled={uploading} onPress={pick} />
-      <AdField label={t("ads.adWords")} value={headline} maxLength={90} onChangeText={setHeadline} />
-      <AdField label={t("ads.adLink")} value={link} placeholder="https://" autoCapitalize="none" keyboardType="url" onChangeText={setLink} />
-      <KitButton label={t("ads.addAd")} disabled={!ready} onPress={() => create.mutate({
-        campaign_id: campaign.id, kind: picture ? "image" : "text", media_url: picture, headline: headline.trim(), cta_url: url || null,
-      }, { onSuccess: onDone })} />
+      <AdField label={t("ads.adWords")} value={headline} maxLength={90} onChangeText={setHeadline} error={tried && !headline.trim() && t("ads.needHeadline")} />
+      <AdField label={t("ads.adLink")} value={link} placeholder="https://" autoCapitalize="none" keyboardType="url" onChangeText={setLink} error={tried && badLink && t("ads.badLink")} />
+      <KitButton label={t("ads.addAd")} disabled={uploading || create.isPending} onPress={add} />
     </View>
   );
 }

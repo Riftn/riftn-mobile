@@ -27,6 +27,7 @@ import { Animated } from "react-native";
 import { useGlidingLine } from "../../components/Shorts/useGlidingLine";
 
 const TOTAL = 15;
+const QUIET = 420;
 const setup = () => {
   const clock = new Animated.Value(0);
   const held = { current: false };
@@ -73,6 +74,35 @@ describe("useGlidingLine", () => {
     jest.advanceTimersByTime(5000);
     expect(line.read()).toBe(rested);
     expect(rested * TOTAL).toBeLessThan(1.5);
+    unmount();
+  });
+
+  it("keeps flowing when a slow phone repeats a tick or sends one slightly behind", () => {
+    const { clock, line, unmount } = setup();
+    let before = 0;
+    for (let i = 1; i <= 24; i++) {
+      jest.advanceTimersByTime(250);
+      act(() => clock.setValue((i * 0.25) / TOTAL));
+      if (i % 3 === 0) act(() => clock.setValue((i * 0.25) / TOTAL));
+      if (i % 5 === 0) act(() => clock.setValue((i * 0.25 - 0.1) / TOTAL));
+      expect(line.read()).toBeGreaterThanOrEqual(before);
+      before = line.read();
+    }
+    expect(Math.abs(before * TOTAL - 6)).toBeLessThan(0.25);
+    expect(mockStarts.length).toBeLessThan(5);
+    unmount();
+  });
+
+  it("does not stop when the app was busy and the ticks are only late", () => {
+    const { clock, line, unmount } = setup();
+    for (let i = 1; i <= 12; i++) { jest.advanceTimersByTime(250); act(() => clock.setValue((i * 0.25) / TOTAL)); }
+    const starts = mockStarts.length;
+    // The app is stuck for 0.7 s: the pause check and the tick are both overdue when it comes back.
+    jest.setSystemTime(Date.now() + 700);
+    jest.advanceTimersByTime(QUIET);
+    act(() => clock.setValue(4.12 / TOTAL));
+    expect(mockStarts.length).toBe(starts);
+    expect(Math.abs(line.read() * TOTAL - 4.12)).toBeLessThan(0.3);
     unmount();
   });
 

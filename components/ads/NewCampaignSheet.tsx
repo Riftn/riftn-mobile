@@ -14,7 +14,7 @@ import { formatCount } from "../../libs/format-count";
 import { getCategoriesCached } from "../../services/nft.service";
 import { KitButton, useKitColors } from "../page/PageKit";
 import { languageName } from "./AdsAdvanced";
-import { AdChoice, AdField, AdSheet, AdSwitchRow, adStyles, usd } from "./AdsParts";
+import { AdChoice, AdError, AdField, AdSheet, AdSwitchRow, adStyles, usd } from "./AdsParts";
 
 const OBJECTIVES = ["awareness", "traffic", "engagement"] as const;
 const LANGUAGES = ["en", "es", "pt", "fr", "de", "ru", "hi", "zh", "ja", "ko", "ar", "tr", "id", "vi", "th"];
@@ -71,12 +71,20 @@ export function NewCampaignSheet({ visible, onClose, onCreated, plan }: { visibl
   const priceChanged = !!plan && tiers.includes(plan.tier) && (prices.isError ||
     prices.data?.find((row) => row.name === plan.tier)?.cpmUsd !== plan.cpm);
   const range = viewRange(Number(total) || 0, audience.data?.byTier ?? {}, prices.data ?? []);
-  const valid = !priceChanged && name.trim().length > 0 && Number(daily) >= 1 && Number(total) >= Number(daily);
+  /** Save was pressed with something missing, so say what. */
+  const [tried, setTried] = useState(false);
+  const missing = {
+    name: name.trim() ? "" : t("ads.needName"),
+    daily: Number(daily) >= 1 ? "" : t("ads.needDaily"),
+    total: Number(total) >= Math.max(1, Number(daily)) ? "" : t("ads.totalAtLeastDaily"),
+  };
+  const incomplete = !!(missing.name || missing.daily || missing.total);
   const [today, setToday] = useState(() => Date.now());
   useEffect(() => { if (visible) setToday(Date.now()); }, [visible]);
   const dayName = (ahead: number) => new Date(today + ahead * 86_400_000).toLocaleDateString(appLocale(), { weekday: "short", day: "numeric" });
 
   const submit = async () => {
+    if (incomplete) { setTried(true); return; }
     if (!account.data) {
       try { await ensureAccount.mutateAsync(undefined); } catch { return; }
     }
@@ -90,6 +98,7 @@ export function NewCampaignSheet({ visible, onClose, onCreated, plan }: { visibl
     }, {
       onSuccess: (campaign) => {
         setName.complete(name, ""); setDaily.complete(daily, ""); setTotal.complete(total, "");
+        setTried(false);
         setTiers([]); setLanguages([]); setCategories([]); setCreatorSupport(false); setStartIn(0);
         onCreated(campaign.id);
       },
@@ -99,14 +108,14 @@ export function NewCampaignSheet({ visible, onClose, onCreated, plan }: { visibl
   return (
     <AdSheet visible={visible} onClose={onClose} locked={busy} title={t("ads.newCampaign")}>
       <View style={adStyles.form}>
-        <AdField label={t("ads.campaignName")} value={name} placeholder={t("ads.campaignNamePlaceholder")} onChangeText={setName} />
+        <AdField label={t("ads.campaignName")} value={name} onChangeText={setName} error={tried && missing.name} />
         <View style={{ gap: 6 }}>
           <Text style={adStyles.label}>{t("ads.objective")}</Text>
           <AdChoice label={t("ads.objective")} value={objective} onChange={setObjective} options={OBJECTIVES.map((id) => ({ id, label: t(`ads.objectives.${id}`) }))} />
         </View>
         <View style={adStyles.pair}>
-          <AdField label={t("ads.dailyBudget")} value={daily} placeholder="25" keyboardType="decimal-pad" onChangeText={(value) => setDaily(sanitizeAmountInput(value, 2))} />
-          <AdField label={t("ads.totalBudget")} value={total} placeholder="500" keyboardType="decimal-pad" onChangeText={(value) => setTotal(sanitizeAmountInput(value, 2))} />
+          <AdField label={t("ads.dailyBudget")} value={daily} keyboardType="decimal-pad" onChangeText={(value) => setDaily(sanitizeAmountInput(value, 2))} error={tried && missing.daily} />
+          <AdField label={t("ads.totalBudget")} value={total} keyboardType="decimal-pad" onChangeText={(value) => setTotal(sanitizeAmountInput(value, 2))} error={tried && missing.total} />
         </View>
         <View style={{ gap: 6 }}>
           <Text style={adStyles.label}>{t("ads.startOn")}</Text>
@@ -137,7 +146,8 @@ export function NewCampaignSheet({ visible, onClose, onCreated, plan }: { visibl
           <Text style={adStyles.muted}>{t("ads.blendedCpm")}: {usd(cpm)}</Text>
           {priceChanged ? <Text style={adStyles.muted}>{t("ads.priceUnavailable")}</Text> : null}
         </View>
-        <KitButton label={t("ads.saveDraft")} disabled={!valid || busy} onPress={() => void submit()} />
+        <AdError text={tried && (missing.name || missing.daily || missing.total)} />
+        <KitButton label={t("ads.saveDraft")} disabled={priceChanged || busy} onPress={() => void submit()} />
       </View>
     </AdSheet>
   );

@@ -10,5 +10,5 @@
     "scale_monthly": { "displayPriceUsd": 215, "monthlyAllowanceDhb": 175000, "periodMonths": 1 },
     "scale_annual": { "displayPriceUsd": 150, "monthlyAllowanceDhb": 120000, "periodMonths": 12 }
   },
-  "examplePricesDhb": { "nanoBananaPro": 108, "veoFast": 423, "veo": 1658 }
+  "examplePricesDhb": { "nanoBananaPro": 200, "veoFast": 1600, "veo": 4267 }
 }
