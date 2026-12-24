@@ -35,6 +35,8 @@ export interface LeaderboardUser extends AudienceFields {
   /** Live board: seconds of the longest stream, all live time, and how many streams. */
   liveLongest?: number;
   liveTotal?: number;
+  /** Outside wallets counted in `total`, when there are any. */
+  linkedWallets?: number;
   liveStreams?: number;
   liveTitle?: string;
   liveAt?: string;

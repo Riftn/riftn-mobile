@@ -242,6 +242,7 @@ const toRow = (u: LeaderboardUser & { directReferrals?: number; secondaryReferra
   badgeBalance: u.badgeBalance,
   badgeLock: u.badgeLock,
   hideBadgeAndBalance: u.hideBadgeAndBalance,
+  linkedWallets: u.linkedWallets,
   liveLongest: u.liveLongest,
   liveTotal: u.liveTotal,
   liveStreams: u.liveStreams,
