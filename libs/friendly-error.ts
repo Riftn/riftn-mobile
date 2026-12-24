@@ -27,6 +27,9 @@ const NETWORK_NAMES = new Set(['AbortError', 'TimeoutError', 'NetworkError']);
 const RUNTIME_ERROR =
   /^(?:uncaught\s+)?(?:TypeError|ReferenceError|SyntaxError|RangeError|EvalError|URIError)\b|undefined is not (?:an object|a function)|null is not an object|cannot read propert(?:y|ies) of|is not a function|is not defined\b|unexpected token/i;
 
+/** A refusal in one bare word, which every server sends when the sign-in has run out. */
+const SIGNED_OUT = /^(?:(?:401|error)[:\s]+)?unauthori[sz]ed[.!]?$/i;
+
 /** "Error: x", "TypeError: x", "[Error: x]": the label a runtime prefixes onto a message. */
 const ERROR_LABEL = /^\s*\[?\s*(?:uncaught\s+)?(?:[A-Z][A-Za-z]*)?Error\s*:\s*/;
 
@@ -71,6 +74,9 @@ export function friendlyErrorText(message: string): string {
   if (NETWORK_MESSAGE.test(message)) return networkFriendlyText();
   if (RUNTIME_ERROR.test(message)) return genericFailureText();
   const trimmed = message.trim();
+  if (SIGNED_OUT.test(trimmed)) {
+    return translateCopy('copy.94f5e55e39ef', { defaultValue: 'Session expired. Please sign in again.' });
+  }
   if (!ERROR_LABEL.test(trimmed)) return message;
   // "[Error: x]" is how a thrown error prints when stringified whole.
   const bare = /^\[.*\]$/.test(trimmed) ? trimmed.slice(1, -1) : trimmed;

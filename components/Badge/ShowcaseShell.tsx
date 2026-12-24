@@ -885,7 +885,9 @@ export default function ShowcaseShell({
 
           {/* The badge in flight, and the stand-in if WebGL is unavailable. */}
           <Animated.View pointerEvents="none" style={[styles.flyer, { width: frameSize, height: frameSize }, flyerStyle]}>
-            {glFailed ? fallbackArt : originArt}
+            {/* Not before it has its real size: iPhone decodes a picture for the
+                box it first gets, and a 1px one flew across as a blur. */}
+            {frameSize > 1 ? (glFailed ? fallbackArt : originArt) : null}
           </Animated.View>
 
           {/* The promotion. Catches taps while it plays, so a tap skips to the
