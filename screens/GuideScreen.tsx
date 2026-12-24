@@ -15,6 +15,7 @@ import type { TFunction } from "i18next";
 import Icon, { type IconName } from "../components/ui/Icon";
 import { GlossaryContent } from "./GlossaryScreen";
 import ScreenHeader from "../components/ScreenHeader";
+import ThemePanel from "../components/ui/ThemePanel";
 import { useRoute } from "@react-navigation/native";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -160,7 +161,7 @@ export default function GuideScreen() {
       <ScreenHeader title={t("nav.guide")} subtitle={t("screens.guideSubtitle")} />
 
       {/* Search */}
-      <View style={styles.searchWrap}>
+      <ThemePanel style={styles.searchWrap}>
         <Icon name="Search" size={16} color="#808089" />
         <TextInput
           value={query}
@@ -170,7 +171,7 @@ export default function GuideScreen() {
           style={styles.searchInput}
           autoCorrect={false}
         />
-      </View>
+      </ThemePanel>
 
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: insets.bottom + 24, paddingTop: 8, gap: 8 }}
@@ -181,7 +182,7 @@ export default function GuideScreen() {
           filtered.map((section) => {
             const isOpen = expanded.has(section.id) || tokens.length > 0;
             return (
-              <View key={section.id} style={styles.section}>
+              <ThemePanel key={section.id} style={styles.section}>
                 <Pressable
                   style={styles.sectionHeader}
                   onPress={() => toggle(section.id)}
@@ -221,7 +222,7 @@ export default function GuideScreen() {
                     )}
                   </View>
                 )}
-              </View>
+              </ThemePanel>
             );
           })
         ) : (

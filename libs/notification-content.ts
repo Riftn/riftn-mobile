@@ -1,4 +1,5 @@
 import { formatCount } from "./format-count";
+import { timesText } from "./earnings-insights";
 import { personName } from "../libs/person-name";
 
 // Older language packs include a party popper. Remove it from the template
@@ -125,6 +126,23 @@ function fractionSaleContent(
   return text === item.content ? null : text;
 }
 
+/** A spike or dip in earnings or views, for somebody who asked to be told. Null (the server's English) when a field is missing. */
+function earningsAlertContent(item: NotificationContent, t: (key: string, options?: any) => string, language: string): string | null {
+  const { swing, metric, pct, date } = item.metadata ?? {};
+  if (typeof pct !== 'number' || typeof date !== 'string') return null;
+  const earned = metric === 'earned';
+  if (swing === 'down') {
+    const below = { pct: Math.abs(pct) };
+    return earned
+      ? t('earningsInsights.pushDownEarned', { defaultValue: 'Your earnings are {{pct}}% below your usual over the last 3 days', ...below })
+      : t('earningsInsights.pushDownViews', { defaultValue: 'Your views are {{pct}}% below your usual over the last 3 days', ...below });
+  }
+  const up = { times: timesText(pct), day: new Date(`${date}T12:00:00Z`).toLocaleDateString(language, { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' }) };
+  return earned
+    ? t('earningsInsights.pushUpEarned', { defaultValue: 'You earned {{times}} your usual day on {{day}}', ...up })
+    : t('earningsInsights.pushUpViews', { defaultValue: 'Your posts got {{times}} your usual views on {{day}}', ...up });
+}
+
 /** Translate event wording at render time; leave names and custom messages intact. */
 export function localizedNotificationContent(
   item: NotificationContent,
@@ -140,6 +158,8 @@ export function localizedNotificationContent(
     const invites = t('teamAccess.invitesHeading', { defaultValue: 'Invites for you' });
     return sender ? `${title} · ${invites} · @${sender}` : `${title} · ${invites}`;
   }
+
+  if (item.type === 'system' && item.metadata?.kind === 'earnings_alert') return earningsAlertContent(item, t, language);
 
   if (item.type === 'video_milestone') {
     return language.startsWith('en') && item.content

@@ -73,8 +73,10 @@ function SupportVideo({ ad, wallet, onMessage }: { ad: SupportAd; wallet: string
   </View>;
 }
 
-function CreatorSupportAd({ postId, wallet }: { postId: number; wallet: string }) {
+/** `quiet`: starts as one line under the pay button and opens into the ad when pressed. */
+function CreatorSupportAd({ postId, wallet, quiet = false }: { postId: number; wallet: string; quiet?: boolean }) {
   const { t } = useTranslation();
+  const [open, setOpen] = useState(!quiet);
   const [ad, setAd] = useState<SupportAd | null>(null);
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
@@ -90,7 +92,10 @@ function CreatorSupportAd({ postId, wallet }: { postId: number; wallet: string }
     } catch (error) { setMessage(error instanceof Error ? error.message : t('creatorSupport.loadError')); }
     finally { setLoading(false); }
   };
-  return <View style={{ gap: 8, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', marginBottom: 16 }}>
+  if (!open) return <Pressable accessibilityRole="button" hitSlop={6} onPress={() => { setOpen(true); void start(); }} style={{ minHeight: 40, justifyContent: 'center' }}>
+    <Text style={{ color: '#F9FBFF', fontSize: 13, fontWeight: '600', textAlign: 'center' }}>{t('tip.watchAd', 'Watch an ad instead, free')}</Text>
+  </Pressable>;
+  return <View style={{ gap: 8, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', marginTop: quiet ? 8 : 0, marginBottom: quiet ? 0 : 16 }}>
     <Pressable accessibilityRole="button" accessibilityLabel={t('creatorSupport.watch')} disabled={loading || !!ad} onPress={start} style={{ padding: 12, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.08)' }}>
       <Text style={{ color: '#fff', textAlign: 'center', fontWeight: '600' }}>{loading ? t('creatorSupport.loading') : t('creatorSupport.watch')}</Text>
     </Pressable>
