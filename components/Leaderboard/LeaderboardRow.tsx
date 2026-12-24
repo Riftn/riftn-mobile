@@ -13,6 +13,7 @@ import type { LeaderboardPeriod } from "../../services/leaderboard.service";
 import { liveTime, type LiveMetric } from "../../libs/live-board";
 import { LiveDot } from "../common/LiveDot";
 import type { SortCategory } from "./LeaderboardCategoryPills";
+import { holdPerson } from "../../libs/item-menu";
 
 export interface LBRow {
   rank: number;
@@ -137,6 +138,10 @@ const LeaderboardRowItem: React.FC<Props> = ({ item, sort, period, liveMetric = 
   return (
     <TouchableOpacity
       onPress={() => onPress(item.username || item.account)}
+      onLongPress={() => holdPerson(
+        { address: item.account, username: item.username, displayName: item.displayName, avatarImageUrl: item.avatarUrl },
+        () => onPress(item.username || item.account),
+      )}
       activeOpacity={0.7}
       className="flex-row items-center px-4 py-3.5"
     >

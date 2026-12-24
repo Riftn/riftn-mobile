@@ -25,6 +25,7 @@ import { storedAvatarSources } from "../../libs/misc";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
+import { holdPerson } from "../../libs/item-menu";
 import {
   DEFAULT_RULES,
   personName,
@@ -87,6 +88,7 @@ function PersonLine({ person, meta }: { person: ModerationPerson; meta?: string 
   return (
     <Pressable
       onPress={() => showUserProfile(person.username || person.address)}
+      onLongPress={() => holdPerson(person, () => showUserProfile(person.username || person.address))}
       accessibilityRole="button"
       accessibilityLabel={name}
       style={({ pressed }) => [styles.person, { opacity: pressed ? 0.85 : 1 }]}

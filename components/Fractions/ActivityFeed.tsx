@@ -28,6 +28,7 @@ import {
 } from "../../services/collect.service";
 import type { NftTarget } from "../../services/nft-market.service";
 import { personName } from "../../libs/person-name";
+import { holdPerson } from "../../libs/item-menu";
 
 const COIN = require("../../assets/web-icons/dehub-coin.png");
 
@@ -151,7 +152,7 @@ export const ActivityRow = memo(function ActivityRow({ event: e, onOpenPost, onO
 
   return (
     <View style={styles.row} testID="activity-row">
-      <Pressable onPress={() => openPerson(e.actor)} hitSlop={4} accessibilityRole="button" accessibilityLabel={nameOf(e.actor)} style={({ pressed }) => pressed && { opacity: 0.85 }}>
+      <Pressable onPress={() => openPerson(e.actor)} onLongPress={() => holdPerson(e.actor, () => openPerson(e.actor))} hitSlop={4} accessibilityRole="button" accessibilityLabel={nameOf(e.actor)} style={({ pressed }) => pressed && { opacity: 0.85 }}>
         <Avatar uri={getAvatarUrl(e.actor.avatarImageUrl ?? undefined)} size={40} name={nameOf(e.actor)} />
       </Pressable>
       <View style={styles.body}>

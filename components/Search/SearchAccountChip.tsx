@@ -15,6 +15,7 @@ import { reportActionError } from "../../libs/error-feedback";
 import type { SearchAccountResult } from "../../services/search.service";
 import { parseFollowLists } from "../../libs/profile-privacy";
 import { useAppTheme } from "../../context/ThemeContext";
+import { holdPerson } from "../../libs/item-menu";
 
 interface SearchAccountChipProps {
   account: SearchAccountResult;
@@ -70,6 +71,7 @@ const SearchAccountChip: FC<SearchAccountChipProps> = ({ account, onFollowChange
     <TouchableOpacity
       activeOpacity={0.8}
       onPress={handlePress}
+      onLongPress={() => holdPerson(account, handlePress)}
       className="w-[150px] items-center rounded-xl py-3.5 px-3 mr-2.5"
       style={skin?.material === 'glass' ? skin.card : { backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}
     >

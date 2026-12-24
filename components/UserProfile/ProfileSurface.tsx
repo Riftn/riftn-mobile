@@ -4,6 +4,7 @@ import { useBackPress } from "../../hooks/useBackPress";
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useEdgeToEdgeMedia } from "../../libs/edgeToEdgeMedia";
+import ItemMenuHost from "../common/ItemMenuHost";
 
 /** Keep profile motion short enough to follow the tap and the back gesture. */
 export const PROFILE_OPEN_MS = 220;
@@ -152,6 +153,7 @@ function IosProfileSurface({ visible, onClose, onOpenComplete, onCloseComplete, 
       <Animated.View pointerEvents={visible ? "auto" : "none"} style={[StyleSheet.absoluteFill, motion]}>
         {children}
       </Animated.View>
+      <ItemMenuHost nested active={visible} />
     </Modal>
   );
 }

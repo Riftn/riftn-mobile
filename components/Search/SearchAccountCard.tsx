@@ -15,6 +15,7 @@ import { reportActionError } from "../../libs/error-feedback";
 import type { SearchAccountResult } from "../../services/search.service";
 import { parseFollowLists } from "../../libs/profile-privacy";
 import type { FollowState } from "./SearchAccountChip";
+import { holdPerson } from "../../libs/item-menu";
 
 interface SearchAccountCardProps {
   account: SearchAccountResult;
@@ -83,6 +84,7 @@ const SearchAccountCard: FC<SearchAccountCardProps> = ({ account, onFollowChange
     <TouchableOpacity
       activeOpacity={0.8}
       onPress={handlePress}
+      onLongPress={() => holdPerson(account, handlePress)}
       className="py-3 flex-row items-center border-b border-theme-neutrals-800"
     >
       <Avatar uri={displayAvatar} size={48} name={displayName} />

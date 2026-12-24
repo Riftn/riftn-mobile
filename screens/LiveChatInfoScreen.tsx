@@ -10,7 +10,8 @@ import {
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
-} from "react-native";
+} from "react-native";
+
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { DeHubLoader } from "../components/DeHubLoader";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -32,6 +33,7 @@ import { IS_APP_STORE_BUILD } from "../config/storefront";
 import { PersonName } from "../components/common/PersonName";
 
 import { formatCount } from '../libs/format-count';
+import { holdPerson } from "../libs/item-menu";
 /* ─── Types ─────────────────────────────────────────────────── */
 
 interface RouteParams {
@@ -77,6 +79,7 @@ const UserRow: React.FC<{
   return (
     <TouchableOpacity
       onPress={onPress}
+      onLongPress={onPress ? () => holdPerson({ ...user, avatarImageUrl: user.avatarUrl }, onPress) : undefined}
       activeOpacity={onPress ? 0.6 : 1}
       className="flex-row items-center px-4 py-3 gap-3"
     >

@@ -27,6 +27,7 @@ import { SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
 import { MOTION, SNAP_SPRING } from "../../theme/motion";
 import { useOpenedOnce } from "./WhenOpened";
 import { KeepDark, DarkRoom } from "../../libs/jsx/tone";
+import ItemMenuHost from "../common/ItemMenuHost";
 
 export interface GlassModalProps {
   visible: boolean;
@@ -430,6 +431,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
         </View>
       </View>
       </SwipeBackBoundary>
+      <ItemMenuHost nested active={visible} />
       </GestureHandlerRootView>
       </KeepDark.Provider>
     </Modal>

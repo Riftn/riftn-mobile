@@ -9,6 +9,7 @@ import { getAvatarUrl } from "../../libs/misc";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { coAuthorName, type CoAuthorUser } from "../../libs/coAuthors";
+import { holdPerson } from "../../libs/item-menu";
 
 export function coAuthorAvatar(user: CoAuthorUser, size: number): string | undefined {
   const url = user.avatarImageUrl ? getAvatarUrl(user.avatarImageUrl, size) : undefined;
@@ -52,6 +53,7 @@ export function CoAuthorNames({ users, fontSize, lineHeight }: { users: CoAuthor
       <Text style={{ color: "#A6A9AC", fontSize: 14, lineHeight, includeFontPadding: false, marginRight: 4 }}>&amp;</Text>
       <Pressable
         onPress={() => showUserProfile(first.username || first.address)}
+        onLongPress={() => holdPerson(first, () => showUserProfile(first.username || first.address))}
         hitSlop={{ top: 6, bottom: 6, left: 4, right: 8 }}
         style={{ flexShrink: 1, minWidth: 0 }}
         accessibilityRole="link"

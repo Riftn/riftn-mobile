@@ -24,6 +24,8 @@ import { personHandle, someone } from "../../libs/person-name";
 import { getEventRsvps, type CommunityEvent, type RsvpStatus } from "../../services/events.service";
 import { getAccountSummaries, type AccountSummary } from "../../services/user.service";
 import GeneratedEventCover from "./GeneratedEventCover";
+import { ShareLinks } from "../../navigation/linking.config";
+import { holdPage } from "../../libs/item-menu";
 
 const FACES = 5;
 
@@ -74,7 +76,9 @@ export default function NextEventHero({ event, rsvp, onRsvp, onOpen, onStarted }
   return (
     <PageSection flush>
       <KeepDarkScope>
-        <Pressable onPress={() => onOpen(event)} accessibilityRole="button" accessibilityLabel={title}>
+        <Pressable onPress={() => onOpen(event)}
+          onLongPress={() => holdPage({ title, image: event.cover_image_url, url: ShareLinks.event(event.event_number), open: () => onOpen(event) })}
+          accessibilityRole="button" accessibilityLabel={title}>
           <View style={styles.picture}>
             {event.cover_image_url
               ? <Image source={storageImageSource(event.cover_image_url, width)} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />

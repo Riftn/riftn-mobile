@@ -47,6 +47,7 @@ import { useUser } from "../context/AuthContext";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { useLeaderboardLive } from "../hooks/useLeaderboardLive";
+import { holdPerson } from "../libs/item-menu";
 
 // Fixed row height for getItemLayout: py-3.5 (14pt) either side of a 40pt avatar.
 const ROW_HEIGHT = 68;
@@ -524,7 +525,11 @@ const LeaderboardScreen = () => {
           if (item.streamId && item.tokenId != null) {
             void Linking.openURL("https://riftn.com/app/post/" + item.tokenId).catch(() => handlePressRow(item.username));
           } else handlePressRow(item.username);
-        }}>
+        }}
+        onLongPress={() => holdPerson(
+          { address: item.account, username: item.username, displayName: item.displayName, avatarImageUrl: item.avatarUrl },
+          () => handlePressRow(item.username),
+        )}>
         <Text className="w-10 text-theme-neutrals-400">{item.rank}</Text>
         {!!(item.thumbnail || item.avatarUrl) && <Image source={{uri: item.thumbnail || item.avatarUrl}}
           style={{width: item.thumbnail ? 56 : 38, height: 38, borderRadius: item.thumbnail ? 8 : 19, marginRight: 10}} />}

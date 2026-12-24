@@ -32,6 +32,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { ExploreSection } from "../Search/ExploreSection";
 import ExploreFollowRow from "../Search/ExploreFollowRow";
 import { personHandle } from "../../libs/person-name";
+import { holdPerson } from "../../libs/item-menu";
 
 /** Rows shown before See all in Explore's clean list. */
 const ROWS_COLLAPSED = 4;
@@ -170,7 +171,8 @@ const NewMembersRail: FC<{ layout?: "rail" | "rows" }> = ({ layout = "rail" }) =
               className={isMinimal ? "w-28 items-center px-2 py-3" : "w-28 items-center rounded-2xl bg-theme-neutrals-800 px-2 py-3"}
               style={skin?.material === 'glass' ? skin.card : undefined}
             >
-              <TouchableOpacity activeOpacity={0.8} onPress={() => openProfile(member)}>
+              <TouchableOpacity activeOpacity={0.8} onPress={() => openProfile(member)}
+                onLongPress={() => holdPerson({ ...member, avatarImageUrl: member.avatarUrl }, () => openProfile(member))}>
                 <Avatar uri={member.avatarUrl} size={56} name={member.displayName} />
               </TouchableOpacity>
               <Text

@@ -83,6 +83,7 @@ import { useFlatStyles } from "../components/page/openPage";
 import { minimalRow } from "../theme/minimal";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { personName, someone } from "../libs/person-name";
+import { holdPerson } from "../libs/item-menu";
 
 const AFFILIATES_PAGE_SIZE = 12;
 
@@ -211,6 +212,7 @@ const AffiliateRow: React.FC<{ entry: AffiliateReferralEntry; profile?: AccountS
     <Pressable
       style={[styles.row, row && styles.minimalListRow]}
       onPress={() => showUserProfile(username || entry.address, { source: "affiliate" })}
+      onLongPress={() => holdPerson({ ...profile, address: entry.address }, () => showUserProfile(username || entry.address, { source: "affiliate" }))}
     >
       <Avatar
         uri={getAvatarUrl(profile?.avatarImageUrl)}

@@ -35,6 +35,7 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 import { getEarningsInsights, setEarningsAlerts, type EarningsInsights, type InsightsPerson, type InsightsSwing } from "../../services/earnings.service";
 import { theme } from "../../theme";
 import { PostPicture, dayText, hourText, weekdayName } from "./EarningsHighlights";
+import { holdPerson } from "../../libs/item-menu";
 
 const MUTED = "#A1A1AA";
 const INK = "#FFFFFF";
@@ -233,7 +234,7 @@ function People({ people }: { people: InsightsPerson[] }) {
             first={i === 0}
             lead={<Avatar uri={getAvatarUrl(p.avatarImageUrl)} name={name} size={40} onPress={open} />}
             title={(
-              <Pressable onPress={open} accessibilityRole="link">
+              <Pressable onPress={open} onLongPress={() => holdPerson({ ...p, username }, open)} accessibilityRole="link">
                 <Text style={[styles.title, rtl && RTL_ALIGN]} numberOfLines={1}>{name}</Text>
               </Pressable>
             )}

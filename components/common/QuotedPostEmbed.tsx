@@ -25,6 +25,8 @@ import SoundtrackBadge from "../Post/SoundtrackBadge";
 import { closeCutSoundtrackTag, parseSoundtrack, stripSoundtrackTag } from "../../libs/parseSoundtrack";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_TAB_LINE } from "../../theme/minimal";
+import { ShareLinks } from "../../navigation/linking.config";
+import { holdPage } from "../../libs/item-menu";
 
 // Minimal theme: a quote is not a box. It keeps no border or fill and is
 // marked instead by a 2pt rule down its left edge, the way web draws it.
@@ -270,6 +272,10 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
     return (
       <TouchableOpacity
         onPress={handlePress}
+        onLongPress={() => holdPage({
+          title: displayName, sub: text, image: gated ? null : thumbnailUrl,
+          url: ShareLinks.post(quotedPost.tokenId ?? quotedPost.id ?? quotedTokenId), open: handlePress,
+        })}
         activeOpacity={0.7}
         className={isMinimal ? MINIMAL_QUOTE_CLASS : "mt-3 rounded-2xl border border-theme-neutrals-700 overflow-hidden"}
         style={isMinimal ? MINIMAL_QUOTE_STYLE : skin?.material === 'glass' ? skin.card : undefined}

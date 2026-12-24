@@ -35,6 +35,7 @@ import { personName } from "../libs/person-name";
 import { shareWithRef } from "../libs/shareRef";
 import { toastError, toastSuccess } from "../libs/toast";
 import { tokensWord } from "../libs/token-label";
+import { holdPerson } from "../libs/item-menu";
 import {
   formatChance,
   formatTokens,
@@ -539,7 +540,7 @@ export default function JackpotScreen() {
           </View>
           {q && !people.isLoading && !list.length ? <Text className="text-theme-neutrals-400" style={styles.sectionBody}>{tx("noMatch")}</Text> : null}
           {list.slice(0, shownCount).map((p) => (
-            <Pressable key={p.address} accessibilityRole="link" accessibilityLabel={personName(p)} onPress={() => openPerson(p)} style={styles.personRow}>
+            <Pressable key={p.address} accessibilityRole="link" accessibilityLabel={personName(p)} onPress={() => openPerson(p)} onLongPress={() => holdPerson({ ...p, avatarImageUrl: p.avatar }, () => openPerson(p))} style={styles.personRow}>
               <Avatar {...storedAvatarSources(p.avatar, p.address, 36)} size={36} radius={18} name={personName(p).replace("@", "")} />
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text numberOfLines={1} className="text-theme-neutrals-100" style={{ fontSize: 14, fontWeight: "600" }}>{personName(p)}</Text>
