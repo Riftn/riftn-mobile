@@ -65,6 +65,7 @@ import {
 import { useNewMemberSelf } from '../hooks/useNewMembers';
 import WalletDeviceUnlockRow from '../components/Settings/WalletDeviceUnlockRow';
 import TwoFactorSettingsRow from '../components/Settings/TwoFactorSettingsRow';
+import ColdWalletRow from '../components/Settings/ColdWalletRow';
 import RemixPermissionsSection from '../components/Settings/RemixPermissionsSection';
 import AiConsentSection from '../components/Settings/AiConsentSection';
 import { DEFAULT_PROFILE_TAB, PROFILE_DEFAULT_TAB_OPTIONS, parseDefaultProfileTab, type ProfileDefaultTab } from '../libs/profile-default-tab';
@@ -1054,6 +1055,8 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
           anchor="account-security"
         >
           <TwoFactorSettingsRow />
+          <Divider />
+          <ColdWalletRow />
           <Divider />
           <WalletDeviceUnlockRow />
           <Divider />
