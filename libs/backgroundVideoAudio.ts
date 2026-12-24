@@ -82,6 +82,25 @@ function syncSession() {
   }, RELEASE_AFTER_MS);
 }
 
+/**
+ * Hand everything back at once, for a call that is starting. Waiting out the
+ * holds above would change the iPhone's audio session a few seconds into it.
+ */
+export function dropVideoSoundNow(): void {
+  for (const [player, timer] of [...nowPlayingOff]) {
+    clearTimeout(timer);
+    nowPlayingOff.delete(player);
+    try {
+      if (!isAudible(player) && player.showNowPlayingNotification) player.showNowPlayingNotification = false;
+    } catch {
+      // Released meanwhile: nothing left to switch off.
+    }
+  }
+  if (releaseTimer) { clearTimeout(releaseTimer); releaseTimer = null; }
+  for (const player of [...audible]) if (!isAudible(player)) audible.delete(player);
+  if (!audible.size) sessionHeld = false;
+}
+
 function isAudible(player: VideoPlayer): boolean {
   try {
     return player.playing && !player.muted && (player.volume ?? 1) > 0;

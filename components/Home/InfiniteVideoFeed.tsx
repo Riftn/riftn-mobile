@@ -90,6 +90,7 @@ import { shortsBatchIndex } from '../../libs/shortsRotation';
 import { useInfiniteQuery, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getNFT } from "../../services/nft.service";
 import { useBoostQueue } from "../../hooks/useSuperpowers";
+import { useBoostHold } from "../../hooks/useBoostHold";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_TAB_LINE } from "../../theme/minimal";
 import { subscribe as subscribeStore, useSnapshot } from "valtio";
@@ -893,7 +894,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // Boosts queue in the order they were booked: the oldest holds the top
   // row, each later one sits three posts below the one before, and when the
   // oldest ends everything moves up. A newer boost never pushes an older one out.
-  const { data: boostQueue } = useBoostQueue(showBoostSlot && active && isFocused && surfaceActive);
+  const { data: boostQueue, isLoading: boostQueueLoading } = useBoostQueue(showBoostSlot && active && isFocused && surfaceActive);
   const boostSlot = showBoostSlot ? boostQueue?.[0] : undefined;
   const queuedBoostIds = useMemo(
     () => (showBoostSlot ? (boostQueue ?? []).slice(1).map(b => String(b.tokenId)) : []),
@@ -928,7 +929,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // written into that cache and render it. Gating only the fetch is not enough.
   const boostedTokenId = showBoostSlot ? boostSlot?.tokenId : undefined;
 
-  const { data: boostedPost } = useQuery({
+  const { data: boostedPost, isLoading: boostedPostLoading } = useQuery({
     // String key, matching BoostSheet's. Keyed on the raw number, the two
     // caches could never share and boosting from the sheet immediately refetched
     // a payload the sheet had just warmed.
@@ -938,6 +939,10 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     staleTime: 5 * 60 * 1000,
     retry: false,
   });
+
+  // The first posts wait a moment for the boosted one, so it is there with them
+  // instead of dropping in on top and pushing the feed down.
+  const holdForBoost = useBoostHold(cappedItems.length > 0, boostQueueLoading || boostedPostLoading);
 
   // The top boost's row, built once per post and booking. Rebuilt inside
   // rankedItems it was a new object on every page append and count patch,
@@ -1185,7 +1190,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   listRowsRef.current = rows;
   // Mirrors the early returns below: the skeleton and the error screen
   // unmount the list, and the next one may mount off screen.
-  const listMounted = cappedItems.length > 0 || (!initialLoading && !error);
+  const listMounted = !holdForBoost && (cappedItems.length > 0 || (!initialLoading && !error));
   useEffect(() => {
     if (listMounted) return;
     listRowsRef.current = NO_ROWS;
@@ -1621,7 +1626,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // measuring `feedItems` let a boost mask a completely failed feed — the
   // viewer got the paid post and "No more content", with no error and no
   // retry, which turns an outage into a page that is only an advert.
-  if (initialLoading && cappedItems.length === 0) {
+  if (holdForBoost || (initialLoading && cappedItems.length === 0)) {
     return (
       // Minimal: no side padding, so the skeleton rows span the screen the
       // way minimal FeedCards do once they step out over the list gutter.

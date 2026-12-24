@@ -1,6 +1,6 @@
 /** Live broadcasts and Stories share a horizontal shelf at the top of Home. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Linking, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { Image } from "expo-image";
 import MaskedView from "@react-native-masked-view/masked-view";
@@ -10,7 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useSnapshot } from "valtio";
 
 import { useStoriesEnabled } from "../../hooks/useStoriesEnabled";
-import { roomPlace, useGameLobbies } from "../../hooks/useGameLobbies";
+import { roomPlace, useGameLobbies, useGameLobbiesLoading } from "../../hooks/useGameLobbies";
 import { useLobbyDetails } from "../games/LobbyDetails";
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
@@ -19,6 +19,8 @@ import { useHorizontalSectionGuard, usePagerGestureRef } from "../../context/Pag
 import { useAppTheme } from "../../context/ThemeContext";
 import { useHomeMatureAllowed } from "../../hooks/useHomePostFilter";
 import { useLiveNowItems, LiveFace, type LiveNowItem } from "../Home/LiveNowBar";
+import { expectedRowLook, rememberRowLook, rowOwner, savedActivityRow, saveActivityRow, useSteadyRow, type ActivityRow, type RowLook, type ShelfData } from "../../libs/activity-first-paint";
+import { useFacesReady } from "./useFacesReady";
 import { getStoryShelf, type ShelfEntry, type StoryAuthor, type StoryItem } from "../../services/stories.service";
 import { closeStoryViewer, openStoryCreator, openStoryViewer, storiesState, type PendingMoment } from "../../store/stories.store";
 import { XmasSnowCap, useXmasPageSnow } from "../Christmas/XmasDecor";
@@ -57,8 +59,6 @@ function readShelfSeat(): ShelfSeat {
 function saveShelfSeat(seat: ShelfSeat) {
   try { storage.set(SHELF_SEAT_KEY, seat); } catch { /* the row is assumed next time */ }
 }
-
-type ShelfData = Awaited<ReturnType<typeof getStoryShelf>> & { askedHosts?: string };
 
 /**
  * Moments on the shelf, refreshed every minute while Home is up.
@@ -103,20 +103,23 @@ function useShelfState() {
   const canSeeMature = useHomeMatureAllowed();
   const rooms = useGameLobbies();
   const { hidden } = useActivityShelfPreferences();
-  const extras = useExtraActivity(me, !hidden);
-  const { jackpot, openJackpot } = useShelfJackpot(!hidden);
-  const { tv, openTv } = useShelfTv(!hidden);
+  const roomsLoading = useGameLobbiesLoading();
+  const { rows: extras, loading: extrasLoading } = useExtraActivity(me, !hidden);
+  const { jackpot, openJackpot, loading: jackpotLoading } = useShelfJackpot(!hidden);
+  const { tv, openTv, loading: tvLoading } = useShelfTv(!hidden);
   const liveHosts = [...new Set(live.map(item => (item.wallet || "").toLowerCase()).filter(Boolean).concat(rooms.map(room => room.hostAddress.toLowerCase()), extras.map(row => row.wallet.toLowerCase())))].slice(0, 100).sort().join(",");
   const { storiesEnabled, storiesSettingLoading } = useStoriesEnabled();
   const shelfEnabled = storiesEnabled || !!liveHosts;
-  const { data, isLoading, isPending, isError } = useStoryShelf(me, liveHosts, canSeeMature, shelfEnabled);
+  const { data, isPending, isFetching, isError } = useStoryShelf(me, liveHosts, canSeeMature, shelfEnabled);
   // Still waiting on the setting or the first shelf (a cold start, or the saved
   // copy still being restored): the row cannot know its final shape yet.
   const waiting = storiesSettingLoading || (shelfEnabled && isPending && !data);
-  // Lives arrive a beat after the shelf, and the shelf then checks their hosts
-  // again. Until both are in, an empty row is not an answer yet.
-  const vetting = liveLoading || (!!data && !isError && (data.askedHosts ?? "") !== liveHosts);
-  return { user, me, live, rooms, extras, jackpot, openJackpot, tv, openTv, openLive, canSeeMature, storiesEnabled, data, isLoading, waiting, vetting };
+  // The shelf checks the hosts of everything else once they are all in, so
+  // the row is complete when that check is back.
+  const vetting = !!data && !isError && (data.askedHosts ?? "") !== liveHosts;
+  const ready = !waiting && !isFetching && !vetting && !liveLoading && !roomsLoading && !extrasLoading && !jackpotLoading && !tvLoading;
+  const now: ActivityRow = { live, rooms, extras, jackpot, tv, storiesEnabled, data };
+  return { user, me, now, ready, openJackpot, openTv, openLive, canSeeMature };
 }
 
 /**
@@ -139,6 +142,8 @@ function StoryShelf() {
   return hidden ? <StoryCreateBar /> : <VisibleStoryShelf dismissed={dismissed} />;
 }
 
+const EMPTY_ROW: ActivityRow = { live: [], rooms: [], extras: [], jackpot: null, tv: null, storiesEnabled: false };
+
 const liveKey = (item: LiveNowItem) => `${item.kind}:${item.id}`;
 
 function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
@@ -146,7 +151,18 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const { t, i18n } = useTranslation();
   const { ink } = usePillColors();
   const { requireAuth } = useAuthActions();
-  const { user, me, live, rooms, extras, jackpot: jackpotUp, openJackpot, tv: tvUp, openTv, openLive, canSeeMature, storiesEnabled, data, isLoading, waiting, vetting } = useShelfState();
+  const { user, me, now, ready, openJackpot, openTv, openLive, canSeeMature } = useShelfState();
+  const owner = rowOwner(me, canSeeMature);
+  const saved = useMemo(() => savedActivityRow(owner), [owner]);
+  const facesReady = useFacesReady(now, ready);
+  const row = useSteadyRow(now, ready && facesReady, owner, saved);
+  const holding = !row;
+  const { live, rooms, extras: rows, jackpot: jackpotUp, tv: tvUp, storiesEnabled, data } = row ?? EMPTY_ROW;
+  // A row from last time can't carry its links, so a tap uses today's.
+  const extras = rows.map(one => typeof one.open === "function" ? one : { ...one, open: () => {
+    const same = now.extras.find(({ kind, id }) => kind === one.kind && id === one.id);
+    if (same) same.open(); else if (one.path) void Linking.openURL("https://riftn.com" + one.path).catch(() => {});
+  } });
   const heldSeat = useRef<ShelfSeat>(readShelfSeat());
   const lobbies = rooms.filter(room => !dismissed.includes("lobby:" + room.code) && data?.liveHosts?.includes(room.hostAddress.toLowerCase()));
   const more = extras.filter(row => data?.liveHosts?.includes(row.wallet.toLowerCase()) && !dismissed.includes(row.kind + ":" + row.id) && !live.some(item => item.id === row.id));
@@ -189,22 +205,34 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
     open: () => openEntry(entry), add: entry.own ? add : undefined, creator: entry.own ? undefined : entry.author.address,
   } });
 
-  const hidden = (!storiesEnabled || (!me && others.length === 0 && !isLoading)) && eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && !jackpot && !tv;
+  const hidden = (!storiesEnabled || (!me && others.length === 0)) && eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && !jackpot && !tv;
   // Signed in and nobody has a Moment up (yours included): the ask bar takes
   // the row's place instead of a lone "Your day" tile.
   const hasOwnMoment = !!own?.items.some(item => !dismissed.includes(`story:${item.id}`));
-  const bare = storiesEnabled && !!me && !isLoading && !pending && !hasOwnMoment && others.length === 0 && eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && !jackpot && !tv;
+  const bare = storiesEnabled && !!me && !pending && !hasOwnMoment && others.length === 0 && eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && !jackpot && !tv;
   const seat: ShelfSeat = hidden ? "none" : bare ? "ask" : "row";
-  // Until the setting, the first shelf and the live check are in, keep the
-  // shape already on screen (or Home's last one): row of loading tiles, ask
-  // bar, or nothing, so the feed never moves.
-  const nothingYet = eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && others.length === 0 && !hasOwnMoment;
-  const holding = eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && (waiting || (vetting && nothingYet));
+  // Until every list is in, keep the shape already on screen (or Home's last
+  // one): row of loading tiles, ask bar, or nothing, so the feed never moves.
   if (!holding) heldSeat.current = seat;
   const lastSeat = heldSeat.current;
   useEffect(() => {
     if (!holding) saveShelfSeat(seat);
   }, [holding, seat]);
+  // The next launch starts from this row, or from empty seats that match it.
+  const look = useRef<RowLook | null>(null);
+  const complete = ready && !!row;
+  const keep = useRef<ActivityRow | null>(null);
+  keep.current = complete && row ? { ...row, live: eligibleLive, rooms: lobbies, extras: more.slice(0, 40) } : null;
+  const contents = [complete, owner, seat, storiesEnabled, data?.shelf.length, jackpot?.phase, tv?.id, ...eligibleLive.map(liveKey), ...lobbies.map(room => room.code), ...more.map(one => one.id)].join();
+  useEffect(() => {
+    if (!complete) return;
+    const id = setTimeout(() => {
+      if (keep.current) saveActivityRow(owner, keep.current);
+      if (look.current) rememberRowLook(look.current);
+    }, 1000);
+    return () => clearTimeout(id);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `contents` changes when anything in the row does
+  }, [contents]);
   if (holding ? lastSeat === "none" || (lastSeat === "ask" && !me) : hidden) return null;
   if (holding ? lastSeat === "ask" : bare) return <StoryCreateBar />;
 
@@ -236,7 +264,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const isReplay = ({ row }: (typeof rest)[number]) => row?.kind === "replay";
   const beforeTv = rest.filter(one => !isReplay(one));
   const replays = rest.filter(isReplay);
-  const upCount = holding || isLoading ? 0 : (showMe ? 1 : 0) + liveOne.length + lobbyOne.length + (jackpot ? 1 : 0) + (tv ? 1 : 0) + shownOthers.length + moreOne.length;
+  const upCount = (showMe ? 1 : 0) + liveOne.length + lobbyOne.length + (jackpot ? 1 : 0) + (tv ? 1 : 0) + shownOthers.length + moreOne.length;
   const single = upCount === 1;
   // Every tile plays in the Moments viewer (owner 2026-12-21): one page per
   // thing, one person after another in row order, and a button to go further.
@@ -358,8 +386,10 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
     if (index < 0) return fallback();
     openStoryViewer(playlist, index);
   };
+  const seats = expectedRowLook();
   // Faces only when busy, unless the row's menu fixed one look.
-  const avatarsOnly = view === "faces" || (view === "auto" && upCount > 6);
+  const avatarsOnly = view === "faces" || (view === "auto" && (holding ? seats.faces : upCount > 6));
+  if (!holding) look.current = { faces: avatarsOnly, count: upCount };
   const shelfFace = avatarsOnly ? { size: BUSY_FACE, radius: BUSY_FACE / 2 } : { size: FACE_SIZE, radius: FACE_RADIUS };
 
   const restTile = ({ entry, row }: (typeof rest)[number]) => entry ? (
@@ -393,7 +423,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
             onAdd={add}
           />
         ) : null}
-        {holding || (storiesEnabled && isLoading) ? [0, 1, 2].map((index) => <LoadingPill key={`loading-${index}`} />) : null}
+        {holding ? Array.from({ length: seats.count }, (_, index) => <LoadingPill key={`loading-${index}`} />) : null}
         {liveOne.map((item) => (
           <LiveTile key={liveKey(item)} item={item} seen={item.kind === "stage" && viewed.has(liveKey(item))} single={single} onOpen={() => openPlaylist(item.wallet, viewing(liveKey(item), () => openLive(item)))}
             onMenu={() => setMenu({ target: { kind: item.kind, ids: [liveKey(item)], creator: item.wallet, open: viewing(liveKey(item), () => openLive(item)) } })} />

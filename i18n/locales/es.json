@@ -16883,6 +16883,7 @@
     "switch": "Cambiar de plan",
     "welcome": "{{plan}} está activo",
     "changeSaved": "Tu plan cambiará",
+    "alreadyFree": "Tu insignia de staking ya te da {{plan}} gratis. Si pagas, sumas {{amount}} Tokens de IA cada mes.",
     "renewNote": "Se renueva cada 30 días con tu saldo de Tokens. Cancela cuando quieras.",
     "upgradeNote": "Ya se han descontado los días sin usar de tu plan actual. Hoy empieza un mes nuevo.",
     "startsLater": "Conservas tu plan actual hasta el {{date}} y luego empieza este.",

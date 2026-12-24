@@ -32,5 +32,5 @@ export function useShelfTv(enabled: boolean) {
     if (DIGITAL_PURCHASES_ENABLED) navigation.navigate(ScreenNames.TV, { c: id });
     else void Linking.openURL("https://botflix.tv").catch(() => {});
   }, [navigation, id]);
-  return { tv, openTv };
+  return { tv, openTv, loading: enabled && !kids && !tv };
 }

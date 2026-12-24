@@ -17133,6 +17133,7 @@
     "switch": "Van plan wisselen",
     "welcome": "{{plan}} staat aan",
     "changeSaved": "Je plan gaat wijzigen",
+    "alreadyFree": "Je staking-badge geeft je {{plan}} al gratis. Betalen voegt elke maand {{amount}} AI-Tokens toe.",
     "renewNote": "Verlengt elke 30 dagen uit je Token-saldo. Altijd opzegbaar.",
     "upgradeNote": "De ongebruikte dagen van je huidige plan zijn er al af. Vandaag start een nieuwe maand.",
     "startsLater": "Je houdt je huidige plan tot {{date}}, daarna gaat dit plan in.",

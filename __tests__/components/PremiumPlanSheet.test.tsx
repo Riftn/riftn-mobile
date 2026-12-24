@@ -54,4 +54,12 @@ describe('buying Premium in the app', () => {
     fireEvent.press(screen.getByText('premiumPlan.switch'));
     expect(mockSubscribe).toHaveBeenCalledWith('extra');
   });
+
+  it('says what paying adds when a badge already gives the plan', () => {
+    mockMe = { prices, paid: null, plan: 'family', source: 'staking' };
+    const screen = render(<PremiumPlanSheet plan="extra" onClose={jest.fn()} />);
+    screen.getByText('4990 premiumPlan.alreadyFree premiumPlan.renewNote');
+    screen.rerender(<PremiumPlanSheet plan="xl" onClose={jest.fn()} />);
+    expect(screen.queryByText(/alreadyFree/)).toBeNull();
+  });
 });

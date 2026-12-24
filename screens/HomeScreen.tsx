@@ -91,7 +91,7 @@ import { homeHeaderY, homePillBottom } from "../libs/homeChromeMetrics";
 import UserProfileBottomSheet from "../components/UserProfile/UserProfileBottomSheet";
 import GettingStartedCard from "../components/Onboarding/GettingStartedCard";
 import ReviewPromptCard from "../components/Home/ReviewPromptCard";
-import StoreUpdateCard from "../components/Home/StoreUpdateCard";
+import StoreUpdateToast from "../components/Home/StoreUpdateToast";
 import { pagerPageIntersectsViewport } from "../libs/pagerVisibility";
 import { useAppTheme } from "../context/ThemeContext";
 import { FrostedBackground, FrostedContent } from "../components/ui/FrostedBackdrop";
@@ -1844,8 +1844,8 @@ function StandardHomeScreen() {
       <GettingStartedCard />
       {/* "Enjoying Riftn?" Shows rarely (see libs/review-prompt), never with the card above. */}
       <ReviewPromptCard />
-      {/* "Update available" when the store has a newer build; the review card steps aside for it. */}
-      <StoreUpdateCard />
+      {/* "Update available" when the store has a newer build; the review card waits until it is gone. */}
+      <StoreUpdateToast />
     </View>
   );
 }

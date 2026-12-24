@@ -32,7 +32,7 @@ const ReviewPromptCard: React.FC = () => {
   const onboarding = useOnboarding();
   const onboardingUp = !!onboarding && (onboarding.loading || onboarding.shouldOffer || (onboarding.active && !!onboarding.progress));
   const [visible, setVisible] = useState(false);
-  // The store-update card takes this spot while it is up; never both at once.
+  // Never ask for a rating while the store-update toast is up.
   const updateUp = !!useStoreUpdate(false);
 
   useActiveScreenEffect(() => {

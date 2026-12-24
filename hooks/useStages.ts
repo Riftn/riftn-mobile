@@ -1,5 +1,5 @@
 import { stageRoomLabel } from '../i18n/stage-room-copy';
-import { useState, useRef, useCallback, useEffect, useMemo } from "react";
+import { useState, useRef, useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { newStageChannelName } from "../libs/stage-radio-show";
 import { AppState, Platform, PermissionsAndroid } from "react-native";
 import * as FileSystem from "expo-file-system/legacy";
@@ -207,6 +207,22 @@ export interface StageTranscript {
   created_at: string;
 }
 
+
+// The first read of the stage lists has finished, whether or not it worked.
+let stagesAsked = false;
+const askedListeners = new Set<() => void>();
+function markStagesAsked() {
+  if (stagesAsked) return;
+  stagesAsked = true;
+  askedListeners.forEach((notify) => notify());
+}
+function subscribeAsked(notify: () => void) {
+  askedListeners.add(notify);
+  return () => { askedListeners.delete(notify); };
+}
+
+/** True until the live and upcoming stages have been read once. */
+export const useStagesLoading = () => useSyncExternalStore(subscribeAsked, () => !stagesAsked);
 
 export interface UseStagesReturn {
   liveSpaces: AudioSpace[];
@@ -596,6 +612,8 @@ export function useStages(): UseStagesReturn {
       setScheduledSpaces((scheduled.data as unknown as AudioSpace[]) || []);
     } catch (err) {
       log.error("Error fetching stages:", err);
+    } finally {
+      markStagesAsked();
     }
   }, []);
 

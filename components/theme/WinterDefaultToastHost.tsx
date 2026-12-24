@@ -4,7 +4,7 @@ import i18n from "i18next";
 import { toast } from "sonner-native";
 import { useAppTheme } from "../../context/ThemeContext";
 import { isDefaultTheme, WINTER_NOTICE_KEY } from "../../hooks/useAppPrefs";
-import { toastInfo } from "../../libs/toast";
+import { holdForNotice, toastInfo } from "../../libs/toast";
 import { bootRevealed } from "../../libs/bootReveal";
 import { christmasIntroStartedAt } from "../Christmas/christmasSeen";
 import { isChristmasDecorSeason } from "../../libs/christmasDecor";
@@ -43,6 +43,7 @@ export default function WinterDefaultToastHost() {
       const seen = await AsyncStorage.getItem(WINTER_NOTICE_KEY).catch(() => "1");
       if (stopped || seen !== null || (themeChoice === "winter" && !isDefaultTheme())) return;
       AsyncStorage.setItem(WINTER_NOTICE_KEY, "1").catch(() => {});
+      holdForNotice(STAY_MS);
       if (themeChoice !== "winter") {
         showFestiveInviteToast(themeChoice, setTheme);
         return;

@@ -17747,6 +17747,7 @@
     "switch": "Planı değiştir",
     "welcome": "{{plan}} açıldı",
     "changeSaved": "Planın değişecek",
+    "alreadyFree": "Staking rozetin sana {{plan}} planını zaten ücretsiz veriyor. Ödersen her ay {{amount}} AI Token eklenir.",
     "renewNote": "Her 30 günde bir Token bakiyenden yenilenir. İstediğin zaman iptal et.",
     "upgradeNote": "Mevcut planının kullanılmayan günleri düşüldü. Bugün yeni bir ay başlar.",
     "startsLater": "{{date}} tarihine kadar mevcut planın sürer, sonra bu başlar.",

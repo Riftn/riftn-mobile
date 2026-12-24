@@ -39,6 +39,7 @@ import {
   type TeamUpSettings,
   fetchSuperpowerStatus,
   fetchSuperpowerTiers,
+  type QueuedBoost,
   type SuperPowerKey,
   type SuperPowerStatus,
 } from '../services/superpower.service';
@@ -97,11 +98,15 @@ export function useBoostSlot(enabled = true) {
   });
 }
 
+const stillRunning = (boosts: QueuedBoost[]) => boosts.filter(boost => !(Date.parse(boost.endsAt) <= Date.now()));
+
 /** Every live boost, oldest first — the home feed's boost queue. */
 export function useBoostQueue(enabled = true) {
   return useQuery({
     queryKey: SUPERPOWERS_QUEUE_KEY,
     queryFn: fetchBoostQueue,
+    // The saved copy from the last visit can hold one that has ended since.
+    select: stillRunning,
     enabled,
     staleTime: 60 * 1000,
     refetchInterval: enabled ? 60 * 1000 : false,
