@@ -1,7 +1,7 @@
 import { SCROLLER_COLORS, isMonoAccent, luminance, onAccent, scrollerColor, softAccent } from '../../theme/scrollerColors';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
-import { isBuildingTheme } from '../../theme/buildingTheme';
+import { isBuildingTheme, isSetupTheme } from '../../theme/buildingTheme';
 import { APP_THEMES, LIGHT_PAIRS, effectiveTheme, isLightChoice } from '../../theme/colors';
 import { getThemeSkin } from '../../theme/skins';
 import { themeAccent, tintSkin } from '../../theme/themeColor';
@@ -12,18 +12,19 @@ it('keeps Minimal layout when light mode is enabled', () => {
   expect(isLightChoice('minimal')).toBe(false);
 });
 
-it('keeps the saved theme registry compatible and excludes preview themes from setup', () => {
+it('keeps the saved theme registry compatible and offers every family in setup', () => {
   expect(APP_THEMES.slice(-4)).toEqual(['scroller', 'scroller-light', 'immersive', 'immersive-light']);
-  const choices = APP_THEMES.filter(value => !isBuildingTheme(value));
+  const choices = APP_THEMES.filter(isSetupTheme);
   expect(choices).toContain('system');
-  expect(choices).not.toContain('scroller');
-  expect(choices).not.toContain('scroller-light');
-  expect(choices).not.toContain('immersive');
-  expect(choices).not.toContain('immersive-light');
+  expect(choices).toContain('scroller');
+  expect(isBuildingTheme('scroller')).toBe(true);
+  expect(choices).toContain('scroller-light');
+  expect(choices).toContain('immersive');
+  expect(choices).toContain('immersive-light');
   expect(choices).not.toContain('colourful');
   const read = (file: string) => readFileSync(resolve(__dirname, '../..', file), 'utf8');
   expect(read('screens/auth/OnboardingScreen.tsx')).toContain('<ThemePicker />');
-  expect(read('components/Settings/ThemePicker.tsx')).toContain('!isBuildingTheme(value)');
+  expect(read('components/Settings/ThemePicker.tsx')).toContain('APP_THEMES.filter(isSetupTheme)');
   expect(read('screens/auth/SetProfileScreen.tsx')).toContain('<ThemePicker />');
   expect(read('components/Settings/AppearancePanel.tsx')).toContain('<ThemePicker appearance />');
   expect(read('components/Settings/ThemePicker.tsx')).toContain('appearance ? APP_THEMES : setupThemes');

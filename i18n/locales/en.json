@@ -3351,6 +3351,8 @@
     "hideWatchedDesc": "Keep videos you have already played out of your feeds. Off by default.",
     "shortsPhotos": "Photos with music in Shorts",
     "shortsPhotosDesc": "Mix photo posts that have a song into Shorts. Turn off to see only videos.",
+    "everyTick": "Time and ticks on every message",
+    "everyTickDesc": "Usually only the last message in a row shows them. Turn on to see them under each one.",
     "shortsWhole": "Show the whole video in Shorts",
     "shortsWholeDesc": "On phones, tall videos fill the screen and the sides can get cut off. Turn on to see the full picture with a soft edge around it.",
     "blurMoments": "Blur Story previews",
@@ -7901,7 +7903,7 @@
     "jobLoadFailed": "Couldn't load this bounty",
     "adminsOnly": "Admins only",
     "adminsOnlyBody": "This wallet isn't on the arbiter list. To arbitrate disputes, add it to the arbiter constant in the app constants file:",
-    "disputesTitle": "Work — Open Disputes",
+    "disputesTitle": "Open disputes",
     "disputesIntroEscrowed": "Split the escrowed funds between worker and poster. The on-chain call and the database state update happen together.",
     "disputesIntroLedger": "Record how each dispute was settled. No bounty is escrowed on-chain, so the split below is the written decision — tick “pay the worker now” to send their share from your own wallet as part of resolving.",
     "noDisputes": "No open disputes",
@@ -8470,7 +8472,7 @@
     "submitTitle": "Made a game?",
     "submitDescription": "Send us a playable link for review.",
     "submitAction": "Submit a game →",
-    "intro": "Games that run right here in the app. Nothing to install, nothing to buy — open source, and served from Riftn itself.",
+    "intro": "Games you can play right here in the app.",
     "noGameCalled": "There is no game called <slug>{{slug}}</slug> in the arcade.",
     "seeWhatIsHere": "See what is here",
     "locationNotGranted": "Location permission was not granted.",
@@ -12928,6 +12930,11 @@
   },
   "onboarding": {
     "setup": {
+      "welcome": {
+        "body": "Welcome to Riftn. Videos, lives, chats and music in one place.",
+        "start": "Get started",
+        "signIn": "I already have an account"
+      },
       "continue": "Continue",
       "skip": "Skip",
       "back": "Back",
@@ -17172,7 +17179,7 @@
     "saveCount_other": "{{count}} adds",
     "by": "by {{owner}}",
     "notFound": "This pack doesn't exist or was deleted.",
-    "addToPicker": "Add to my picker",
+    "addToPicker": "Add",
     "removeFromPicker": "Remove from my picker",
     "addedToPicker": "Pack added to your picker",
     "removedFromPicker": "Pack removed from your picker",
@@ -17384,7 +17391,7 @@
     "desktopNodesBody": "Capped storage, bandwidth controls and verified availability.",
     "baseSettlement": "Base settlement",
     "baseSettlementBody": "Revenue-funded claims only after operational and legal review.",
-    "statNodesOnline": "Nodes online",
+    "statNodesOnline": "Nodes",
     "statStored": "Stored",
     "statVerified": "Verified",
     "verifiedBytes": "Verified bytes",
@@ -20622,6 +20629,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "When is your birthday?",
+      "birthdaySub": "It stays private and never shows on your profile.",
       "title": "Welcome to Riftn",
       "sub": "Your birthday stays private. Pick a look, you can change it any time.",
       "birthday": "Date of birth",

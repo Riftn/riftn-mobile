@@ -3106,6 +3106,8 @@
     "hideWatchedDesc": "Houd video's die je al hebt afgespeeld uit je feeds. Standaard uit.",
     "shortsPhotos": "Foto's met muziek in Shorts",
     "shortsPhotosDesc": "Meng fotoberichten met een nummer in Shorts. Zet uit om alleen video's te zien.",
+    "everyTick": "Tijd en vinkjes bij elk bericht",
+    "everyTickDesc": "Normaal staan ze alleen bij het laatste bericht van een reeks. Zet aan om ze onder elk bericht te zien.",
     "shortsWhole": "De hele video tonen in Shorts",
     "shortsWholeDesc": "Op telefoons vullen staande video's het scherm en kunnen de zijkanten wegvallen. Zet aan om het hele beeld te zien met een zachte rand eromheen.",
     "skipSegments": "Sponsors en intro's overslaan",
@@ -7895,7 +7897,7 @@
     "subtitle": "Plaats een bounty of jaag er een na. Betaald in Riftn tokens of USDC.",
     "adminsOnly": "Alleen beheerders",
     "adminsOnlyBody": "Deze portemonnee staat niet op de arbitragelijst. Voeg deze toe aan de arbitrage-constante in het app constants-bestand om geschillen te kunnen arbitreren:",
-    "disputesTitle": "Werk — Open geschillen",
+    "disputesTitle": "Open geschillen",
     "disputesIntroEscrowed": "Verdeel de in escrow geplaatste middelen tussen werknemer en poster. De on-chain oproep en de databasestatusupdate gebeuren tegelijk.",
     "disputesIntroLedger": "Noteer hoe elk geschil is opgelost. Geen bounty is on-chain in escrow geplaatst, dus de onderstaande verdeling is de schriftelijke beslissing — vink \"betaal de werknemer nu\" aan om hun aandeel vanuit uw eigen portemonnee te verzenden als onderdeel van de oplossing.",
     "noDisputes": "Geen openstaande geschillen",
@@ -8464,7 +8466,7 @@
     "submitTitle": "Een spel gemaakt?",
     "submitDescription": "Stuur ons een speelbare link ter beoordeling.",
     "submitAction": "Een spel indienen →",
-    "intro": "Games die hier direct in de app draaien. Niets te installeren, niets te kopen — opensource en geserveerd vanaf Riftn zelf.",
+    "intro": "Spellen die je hier in de app speelt.",
     "noGameCalled": "Er is geen spel genaamd <slug>{{slug}}</slug> in de arcade.",
     "seeWhatIsHere": "Kijk wat hier is",
     "locationNotGranted": "Locatietoestemming is niet verleend.",
@@ -12383,6 +12385,11 @@
   },
   "onboarding": {
     "setup": {
+      "welcome": {
+        "body": "Welkom bij Riftn. Video's, lives, chats en muziek op één plek.",
+        "start": "Aan de slag",
+        "signIn": "Ik heb al een account"
+      },
       "continue": "Doorgaan",
       "skip": "Overslaan",
       "back": "Terug",
@@ -16740,7 +16747,7 @@
     "saveCount_other": "{{count}} toevoegingen",
     "by": "door {{owner}}",
     "notFound": "Dit pakket bestaat niet of is verwijderd.",
-    "addToPicker": "Toevoegen aan mijn picker",
+    "addToPicker": "Toevoegen",
     "removeFromPicker": "Verwijderen uit mijn picker",
     "addedToPicker": "Pakket toegevoegd aan je picker",
     "removedFromPicker": "Pakket verwijderd uit je picker",
@@ -16967,7 +16974,7 @@
     "origin": "Riftn-oorsprong",
     "offlineNode": "Offline knooppunt",
     "viewer": "Viewer",
-    "statNodesOnline": "Knooppunten online",
+    "statNodesOnline": "Nodes",
     "appSignInBlurb": "Log in om je knooppuntgrootboek te bekijken: wat je hebt opgeslagen, wat is geverifieerd en wat je deze periode hebt verdiend.",
     "appNodeBody": "Het knooppunt wordt uitgevoerd in een browsertabblad, niet in deze app. Open DePin op het web, meld je aan met dit account en meld je aan. Uw grootboek wordt hier weergegeven.",
     "openOnWeb": "Open DePin op het web",
@@ -20681,6 +20688,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "Wanneer ben je jarig?",
+      "birthdaySub": "Dit blijft privé en staat nooit op je profiel.",
       "title": "Welkom bij Riftn",
       "sub": "Je verjaardag blijft privé. Kies een look, je kunt hem altijd wijzigen.",
       "birthday": "Geboortedatum",

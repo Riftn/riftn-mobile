@@ -11347,6 +11347,11 @@
     },
     "swipeToStart": "시작하려면 스와이프하세요.",
     "setup": {
+      "welcome": {
+        "body": "Riftn에 오신 것을 환영합니다. 동영상, 라이브, 채팅, 음악을 한곳에서.",
+        "start": "시작하기",
+        "signIn": "이미 계정이 있어요"
+      },
       "continue": "계속하기",
       "skip": "넘기기",
       "back": "뒤로",
@@ -16796,6 +16801,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "생일이 언제인가요?",
+      "birthdaySub": "비공개로 유지되며 프로필에 표시되지 않습니다.",
       "title": "Riftn에 오신 것을 환영합니다",
       "day": "일",
       "month": "월",

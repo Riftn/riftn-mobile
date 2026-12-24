@@ -376,7 +376,7 @@ export default function PostInfoScreen() {
       <View style={styles.root}>
         <ScreenHeader title={t("postInfo.title")} />
         <View style={styles.center}>
-          <PageContentSkeleton />
+          <PageContentSkeleton section />
           <Text style={styles.heading}>{t("postInfo.uploadProcessing")}</Text>
           <Text style={[styles.muted, styles.centerText]}>{t("postInfo.processingDesc")}</Text>
           <Text style={[styles.faint, styles.centerText]}>{t("postInfo.processingNote")}</Text>

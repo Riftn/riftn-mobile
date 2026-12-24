@@ -11245,6 +11245,11 @@
     },
     "swipeToStart": "Deslize para começar",
     "setup": {
+      "welcome": {
+        "body": "Bem-vindo ao Riftn. Vídeos, lives, conversas e música em um só lugar.",
+        "start": "Começar",
+        "signIn": "Já tenho uma conta"
+      },
       "continue": "Continuar",
       "skip": "Pular",
       "back": "Voltar",
@@ -16507,6 +16512,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "Quando é o seu aniversário?",
+      "birthdaySub": "Fica privado e nunca aparece no seu perfil.",
       "title": "Bem-vindo ao Riftn",
       "sub": "Seu aniversário fica privado. Escolha um visual, você pode mudar a qualquer momento.",
       "birthday": "Data de nascimento",

@@ -3106,6 +3106,8 @@
     "hideWatchedDesc": "Gardez hors de vos flux les vidéos déjà lues. Désactivé par défaut.",
     "shortsPhotos": "Photos avec musique dans Shorts",
     "shortsPhotosDesc": "Mélange les publications photo avec une chanson dans Shorts. Désactive pour ne voir que des vidéos.",
+    "everyTick": "Heure et coches sur chaque message",
+    "everyTickDesc": "D'habitude, seul le dernier message d'une série les affiche. Active pour les voir sous chacun.",
     "shortsWhole": "Afficher la vidéo entière dans Shorts",
     "shortsWholeDesc": "Sur téléphone, les vidéos verticales remplissent l'écran et les côtés peuvent être coupés. Active pour voir l'image complète avec un bord doux autour.",
     "skipSegments": "Passer les sponsors et les intros",
@@ -7713,7 +7715,7 @@
     "subtitle": "Publiez une prime ou chassez-en une. Payé en jetons Riftn ou USDC.",
     "adminsOnly": "Réservé aux administrateurs",
     "adminsOnlyBody": "Ce portefeuille ne figure pas sur la liste des arbitres. Pour arbitrer des litiges, ajoutez-le à la constante d'arbitres dans le fichier de constantes de l'application :",
-    "disputesTitle": "Travail — Litiges ouverts",
+    "disputesTitle": "Litiges en cours",
     "disputesIntroEscrowed": "Répartissez les fonds sous séquestre entre la personne qui a travaillé et celle qui a publié. L'appel on-chain et la mise à jour en base se font ensemble.",
     "disputesIntroLedger": "Consignez la façon dont chaque litige a été réglé. Aucune prime n'est sous séquestre on-chain : la répartition ci-dessous est donc la décision écrite — cochez « payer la personne maintenant » pour envoyer sa part depuis votre propre portefeuille au moment de trancher.",
     "noDisputes": "Aucun litige en cours",
@@ -8282,7 +8284,7 @@
     "submitTitle": "Vous avez créé un jeu ?",
     "submitDescription": "Envoyez-nous un lien jouable pour examen.",
     "submitAction": "Soumettre un jeu →",
-    "intro": "Des jeux qui tournent directement dans l'app. Rien à installer, rien à acheter — open source, et servis par Riftn lui-même.",
+    "intro": "Des jeux à jouer ici même dans l’appli.",
     "noGameCalled": "Il n'y a pas de jeu appelé <slug>{{slug}}</slug> dans l'arcade.",
     "seeWhatIsHere": "Voir ce qu'il y a ici",
     "locationNotGranted": "L'autorisation de localisation n'a pas été accordée.",
@@ -12250,6 +12252,11 @@
   },
   "onboarding": {
     "setup": {
+      "welcome": {
+        "body": "Bienvenue sur Riftn. Vidéos, lives, discussions et musique au même endroit.",
+        "start": "Commencer",
+        "signIn": "J'ai déjà un compte"
+      },
       "continue": "Continuer",
       "skip": "Passer",
       "back": "Retour",
@@ -16494,7 +16501,7 @@
     "saveCount_other": "{{count}} ajouts",
     "by": "par {{owner}}",
     "notFound": "Ce pack n'existe pas ou a été supprimé.",
-    "addToPicker": "Ajouter à mon sélecteur",
+    "addToPicker": "Ajouter",
     "removeFromPicker": "Retirer de mon sélecteur",
     "addedToPicker": "Pack ajouté à votre sélecteur",
     "removedFromPicker": "Pack retiré de votre sélecteur",
@@ -16706,7 +16713,7 @@
     "desktopNodesBody": "Stockage plafonné, contrôles de bande passante et disponibilité vérifiée.",
     "baseSettlement": "Règlement sur Base",
     "baseSettlementBody": "Réclamations financées par les revenus uniquement après examen opérationnel et juridique.",
-    "statNodesOnline": "Nœuds en ligne",
+    "statNodesOnline": "Nœuds",
     "statStored": "Stocké",
     "statVerified": "Vérifié",
     "verifiedBytes": "Octets vérifiés",
@@ -20435,6 +20442,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "Quelle est ta date de naissance ?",
+      "birthdaySub": "Elle reste privée et n'apparaît jamais sur ton profil.",
       "title": "Bienvenue sur Riftn",
       "sub": "Ta date de naissance reste privée. Choisis un style, tu pourras le changer à tout moment.",
       "birthday": "Date de naissance",

@@ -63,15 +63,6 @@ export default function NoInternetScreen({ onRetry }: NoInternetScreenProps) {
             {copy.noInternetBody}
           </Text>
 
-          <ThemePanel className="bg-theme-neutrals-800 rounded-lg p-4 mb-8 w-full max-w-sm">
-            <View className="flex-row items-center justify-center">
-              <View className="w-3 h-3 bg-white rounded-full mr-3" />
-              <Text className="text-theme-neutrals-200 text-sm shrink text-center">
-                {copy.noInternetStatus}
-              </Text>
-            </View>
-          </ThemePanel>
-
           <View className="w-full max-w-sm mb-4">
             <PrimaryButton title={copy.tryAgain} onPress={() => { void retry(); }} icon="RefreshCw" large loading={retrying} />
           </View>

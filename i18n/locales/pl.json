@@ -11279,6 +11279,11 @@
     },
     "swipeToStart": "Przesuń, aby rozpocząć",
     "setup": {
+      "welcome": {
+        "body": "Witamy w Riftn. Filmy, transmisje, czaty i muzyka w jednym miejscu.",
+        "start": "Zaczynamy",
+        "signIn": "Mam już konto"
+      },
       "continue": "Kontynuuj",
       "skip": "Pomiń",
       "back": "Wstecz",
@@ -16845,6 +16850,8 @@
   },
   "welcome": {
     "about": {
+      "birthdayTitle": "Kiedy masz urodziny?",
+      "birthdaySub": "Data pozostaje prywatna i nigdy nie pojawia się na profilu.",
       "title": "Witamy w Riftn",
       "day": "Dzień",
       "month": "Miesiąc",

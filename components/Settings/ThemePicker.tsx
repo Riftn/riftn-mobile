@@ -8,7 +8,7 @@
  * never read from the active theme, so every sample shows its own theme and
  * not the current one. Keep the palette in step with web's THEME_SWATCHES.
  */
-import { isBuildingTheme } from '../../theme/buildingTheme';
+import { isBuildingTheme, isSetupTheme } from '../../theme/buildingTheme';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Platform,
@@ -16,6 +16,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  useWindowDimensions,
   type ViewStyle,
 } from 'react-native';
 import { Image } from 'expo-image';
@@ -263,7 +264,7 @@ export const ThemeSample: React.FC<{
   );
 };
 
-const setupThemes = APP_THEMES.filter(value => !isBuildingTheme(value));
+const setupThemes = APP_THEMES.filter(isSetupTheme);
 const families: AppThemeName[] = ['scroller', 'system', 'immersive'];
 const legacyStyles: AppThemeName[] = [
   'system', 'minimal', 'war', 'osaka', 'island', 'jungle', 'glass', 'winter',
@@ -308,6 +309,9 @@ const ThemePicker: React.FC<{ appearance?: boolean }> = ({ appearance = false })
   const choices: readonly AppThemeName[] = appearance ? APP_THEMES : setupThemes;
   const { t } = useTranslation();
   const { theme, themeChoice, setTheme, colors } = useAppTheme();
+  const { width: screen } = useWindowDimensions();
+  // Setup pads 20 a side; the three families share what is left, so none hides past the edge.
+  const card = appearance ? CARD_W : Math.min(CARD_W, Math.floor((screen - 40 - GAP * 2) / 3));
   const ring = theme === 'scroller' ? colors.accent : RING[theme] ?? '#ffffff';
   const base = baseChoice(themeChoice);
   const family = base === 'immersive' || base === 'scroller' ? base : 'system';
@@ -340,7 +344,7 @@ const ThemePicker: React.FC<{ appearance?: boolean }> = ({ appearance = false })
           return (
             <ThemeSample key={value} value={value}
               label={key === 'system' ? 'Legacy' : t(`settings.${key}`)}
-              active={family === key} ring={ring} onPress={() => setTheme(value)} />
+              width={card} active={family === key} ring={ring} onPress={() => setTheme(value)} />
           );
         })}
       </ScrollView>
