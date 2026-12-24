@@ -76,6 +76,8 @@ import LinkPreviewCard from "../common/LinkPreviewCard";
 import { findDehubLinks, stripDehubLinkMatches } from "../../libs/dehub-links";
 import { AssetRefCards, MAX_ASSET_CARDS_PER_MESSAGE } from "../common/AssetRefCard";
 import { findAssetRefs, stripAssetRefs } from "../../libs/asset-refs";
+import PrivateLiveCover from "./PrivateLiveCover";
+import { isPrivateLiveShut } from "../../services/private-live.service";
 import SmartImage from "../common/SmartImage";
 import { useAppTheme } from "../../context/ThemeContext";
 import { XmasSnowCap, useXmasPageSnow } from "../Christmas/XmasDecor";
@@ -2461,6 +2463,9 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             {replayStateLabel}
           </Text>
         </View>
+      )}
+      {isPrivateLiveShut((stream as any)?.privateLive) && (
+        <PrivateLiveCover view={(stream as any).privateLive} cover={hasThumb ? thumbnail : undefined} ended={!isCurrentlyLive} />
       )}
       {status && (chipOverMedia ? (
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, { top: mediaBand - 8, left: CINEMATIC_EDGE - 8 }]}>

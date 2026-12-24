@@ -100,6 +100,9 @@ import { appendReaction, capChatRows, confirmChatTip, isAnonymousTip, tipChatSen
 import LiveViewerActionBar from "../LiveViewer/LiveViewerActionBar";
 import LiveViewerPills from "../LiveViewer/LiveViewerPills";
 import LiveViewerStatusOverlay from "../LiveViewer/LiveViewerStatusOverlay";
+import PrivateLiveWatch from "../LiveViewer/PrivateLiveWatch";
+import type { LiveStreamEntity } from "../../services/live.service";
+import { isPrivateLiveShut } from "../../services/private-live.service";
 import LiveLoadingPoster from "../LiveViewer/LiveLoadingPoster";
 import LiveEventBanner from "../LiveViewer/LiveEventBanner";
 import type { EventBannerData } from "../LiveViewer/LiveEventBanner";
@@ -182,6 +185,8 @@ const LIVE_HIDE_SWIPE = 40;
 type LiveStreamPlayerProps = {
   /** The parent pager owns the room, vertical gestures and dismissal. */
   onCloseRoom?: () => void;
+  /** A private live that is not open to this viewer, or stopped being. */
+  onShut?: (stream: LiveStreamEntity) => void;
   roomPreview?: boolean;
   startWithControlsHidden?: boolean;
   /** False from a tap on a replay. */
@@ -281,6 +286,13 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     resolvedStreamId || undefined,
     false
   );
+
+  // Never from the read-ahead copy alone: it can predate the streamer's yes.
+  const { onShut } = props;
+  useEffect(() => {
+    if (streamEntity && !streamLoading && isPrivateLiveShut(streamEntity.privateLive)) onShut?.(streamEntity);
+  }, [streamEntity, streamLoading, onShut]);
+  const refreshDoor = useCallback(() => refetchStream(true), [refetchStream]);
 
   const accessInput = useMemo(() => {
     if (streamEntity) {
@@ -3373,6 +3385,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         {/* The gift a tip plays: see playGift for when a creator's overlay stands in. */}
         <GiftShowOverlay items={tipEffects} warm={isLiveEffective} />
         <TipCoinFlight items={tipEffects} />
+
+        {streamEntity?.privateLive?.status === "accepted" && streamId ? (
+          <PrivateLiveWatch streamId={streamId} onShownOut={refreshDoor} />
+        ) : null}
 
         {/* Status overlays: paused/ended/scheduled/offline/loading */}
         <LiveViewerStatusOverlay

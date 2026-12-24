@@ -23,6 +23,10 @@ import CustomSwitch from "../ui/CustomSwitch";
 
 
 export type LiveSettingsState = {
+  /** Only the people the streamer lets in can watch. Decided here, never changed on air. */
+  isPrivate?: boolean;
+  /** Ask each of them for a short note with their request. */
+  askJoinNote?: boolean;
   enableChat: boolean;
   scheduleEnabled: boolean;
   scheduledDate: Date | null;
@@ -186,6 +190,31 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
 
   return (
     <View className="border-t border-theme-neutrals-700 mx-4 pt-2 pb-1">
+      {/* A stream from the creator's own server is open to everyone. */}
+      {state.externalHls === undefined && (
+        <View className="flex-row items-center justify-between py-3">
+          <View className="flex-row items-center flex-1 pr-3">
+            <MediaActionIcon name="lock-closed-outline" size={20} color="#fff" />
+            <View className="ml-3 flex-1">
+              <Text className="text-white text-sm">{t("privateLive.switch", { defaultValue: "Private live" })}</Text>
+              <Text className="text-theme-neutrals-400 text-xs mt-0.5">
+                {t("privateLive.switchHint", { defaultValue: "People wait until you let them in" })}
+              </Text>
+            </View>
+          </View>
+          <CustomSwitch value={!!state.isPrivate} onValueChange={(val) => onChange({ ...state, isPrivate: val })} />
+        </View>
+      )}
+      {state.externalHls === undefined && state.isPrivate && (
+        <View className="flex-row items-center justify-between py-3">
+          <View className="flex-row items-center flex-1 pr-3">
+            <MediaActionIcon name="chatbubble-ellipses-outline" size={20} color="#fff" />
+            <Text className="text-white text-sm ml-3 flex-1">{t("privateLive.noteSwitch", { defaultValue: "Ask for a short note" })}</Text>
+          </View>
+          <CustomSwitch value={!!state.askJoinNote} onValueChange={(val) => onChange({ ...state, askJoinNote: val })} />
+        </View>
+      )}
+
       <View className="flex-row items-center justify-between py-3">
         <View className="flex-row items-center">
           <MediaActionIcon name="chatbubble-outline" size={20} color="#fff" />

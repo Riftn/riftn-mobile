@@ -11,6 +11,7 @@ const artwork = {
   "musical-notes": "Music", play: "Play", pause: "Pause",
   "chevron-forward": "ChevronRight", "chevron-down": "ChevronRight",
   "stats-chart-outline": "BarChart3", "lock-closed": "Lock",
+  "lock-closed-outline": "Lock", "chatbubble-ellipses-outline": "MessageCircle",
   "chatbubble-outline": "MessageCircle", "people-outline": "Users",
   calendar: "Calendar", "calendar-outline": "Calendar", "diamond-outline": "Gem",
   "videocam-off-outline": "VideoOff",
