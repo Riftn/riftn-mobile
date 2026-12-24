@@ -2,7 +2,8 @@
   "winterDefault": {
     "title": "Gotas de Invierno está activado",
     "body": "Riftn estrena look de invierno. Cámbialo cuando quieras en Ajustes.",
-    "turnOff": "Desactivar"
+    "turnOff": "Desactivar",
+    "invite": "¡Es Navidad! ¿Te pones festivo?"
   },
   "guestPass": {
     "style": {

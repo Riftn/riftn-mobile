@@ -168,6 +168,9 @@ export interface AppPrefs {
 /** What a phone that never picked a theme wears once its preferences load. */
 export const DEFAULT_THEME: AppThemeName = 'winter';
 
+/** Set once the Winter Drops notice or the festive invite has shown (components/theme/WinterDefaultToastHost). */
+export const WINTER_NOTICE_KEY = 'dehub.winterNotice';
+
 /** Same defaults web falls back to when a key is absent. */
 export const DEFAULT_APP_PREFS: AppPrefs = {
   // Only until storage answers, behind the launch cover; then DEFAULT_THEME.
@@ -281,6 +284,8 @@ function init() {
       const theme: AppThemeName = wanted !== null && claimMinimalLaunch(bootRevealed) ? wanted : 'system';
       if (wantsThemed && theme === 'system') {
         AsyncStorage.setItem(KEYS.theme, 'system').catch(() => { /* best effort */ });
+        // Winter did not come up on this phone, so never invite it back.
+        if (wanted === 'winter') AsyncStorage.setItem(WINTER_NOTICE_KEY, '1').catch(() => { /* best effort */ });
       }
       themeIsDefault = stored === null && theme === DEFAULT_THEME;
       cache = {
