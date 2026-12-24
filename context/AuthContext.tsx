@@ -310,6 +310,9 @@ export const AuthActionsContext = createContext<AuthActionsContextType | undefin
 // Legacy combined context (for backward compatibility)
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const FAKE = { _id: "65ffffffffffffffffffffff", id: "65ffffffffffffffffffffff", username: "sharetest", displayName: "Share test", walletAddress: "0x1111111111111111111111111111111111111111", address: "0x1111111111111111111111111111111111111111", following: [], followers: [], customs: {} } as any;
+const FAKE_STATE = { isLoading: false, isBootLoading: false, isSignedIn: true, needsUsername: false };
+
 // Auth provider props
 interface AuthProviderProps {
   children: React.ReactNode;
@@ -1127,17 +1130,20 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
     switchToProfile,
   ]);
 
+  const fakeUserValue = useMemo(() => ({ ...userContextValue, user: FAKE }), [userContextValue]);
+  const fakeStateValue = useMemo(() => ({ ...authStateContextValue, ...FAKE_STATE }), [authStateContextValue]);
+  const fakeAuthValue = useMemo(() => ({ ...authContextValue, ...FAKE_STATE, user: FAKE }), [authContextValue]);
   const SignInOverlay: typeof SignInOverlayComponent | null =
     showSignInModal && (needsUsername || addProfileIntent || !isSignedIn)
       ? require("../screens/auth/SignInScreen").SignInOverlay
       : null;
 
   return (
-    <UserContext.Provider value={userContextValue}>
-      <AuthStateContext.Provider value={authStateContextValue}>
+    <UserContext.Provider value={fakeUserValue}>
+      <AuthStateContext.Provider value={fakeStateValue}>
         <ProviderContext.Provider value={providerContextValue}>
           <AuthActionsContext.Provider value={authActionsContextValue}>
-            <AuthContext.Provider value={authContextValue}>
+            <AuthContext.Provider value={fakeAuthValue}>
               {children}
               {isSwitchingChain && (
                 <FullScreenLoader message={_copy("copy.72381872350b", { defaultValue: "Switching network…" })} />

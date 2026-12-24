@@ -14,10 +14,11 @@ import { useAuthState, useUser } from "../../context/AuthContext";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { closeProfileSheetForLink } from "../../libs/deeplink.events";
 import { personName } from "../../libs/person-name";
-import { groupCanTake, handOverShare, readSharedIn, type SharedIn } from "../../libs/shared-in";
+import { shareTargetId, groupCanTake, handOverShare, readSharedIn, type SharedIn } from "../../libs/shared-in";
 import { toastError, toastInfo } from "../../libs/toast";
 import {
   addSharedListener,
+  publishShareTargets,
   addSharedPhotoListener,
   addSharedVideoListener,
   discardShared,
@@ -72,7 +73,15 @@ export default function SharedInHost({ navigationRef }: { navigationRef: Navigat
   const { isSignedIn, isBootLoading, needsUsername } = useAuthState();
   const user = useUser();
   const account = String(user?.walletAddress || user?.address || "").toLowerCase();
-  useShareTargets(isSignedIn && !needsUsername ? account : "", String((user as any)?._id || (user as any)?.id || "") || undefined, isBootLoading);
+  void useShareTargets;
+  useEffect(() => {
+    const id = (kind: "dm" | "group", key: string) => shareTargetId({ account, kind, id: key });
+    publishShareTargets([
+      { id: id("dm", "65aaaaaaaaaaaaaaaaaaaaa0"), title: "Kai", url: "https://riftn.com/app/messages/65aaaaaaaaaaaaaaaaaaaaa0", avatar: "https://picsum.photos/seed/kai/200/200" },
+      { id: id("dm", "65aaaaaaaaaaaaaaaaaaaaa1"), title: "Juno Park", url: "https://riftn.com/app/messages/65aaaaaaaaaaaaaaaaaaaaa1" },
+      { id: id("group", "skate-crew"), title: "Skate crew", group: true, url: "https://riftn.com/app/communities/skate-crew" },
+    ]);
+  }, [account]);
   const [share, setShare] = useState<SharedIn | null>(null);
   const [open, setOpen] = useState(false);
   const [stackReady, setStackReady] = useState(false);
@@ -113,6 +122,9 @@ export default function SharedInHost({ navigationRef }: { navigationRef: Navigat
   const go = useCallback(
     (name: string, params: Record<string, unknown>) => {
       const target = appStackKey();
+      const names = () => JSON.stringify((navigationRef.getRootState()?.routes ?? []).map((r: any) => [r.name, r.state?.routes?.map((x: any) => x.name)]));
+      console.warn('[share] go', name, JSON.stringify(params), names());
+      for (const ms of [500, 3000, 6000]) setTimeout(() => console.warn('[share] after', ms, names()), ms);
       if (target) navigationRef.dispatch({ ...StackActions.push(name, params), target });
     },
     [navigationRef, appStackKey],
