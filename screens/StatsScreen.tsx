@@ -28,6 +28,7 @@ import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DayStepper } from "../components/Post/stats/ReachSources";
 import { TrendChart } from "../components/charts/TrendChart";
 import { shiftDay, type DayWindow } from "../libs/chart-compare";
+import { MissionCountdown, MissionFill } from "../components/Stats/MissionMotion";
 import { missionBoard, type Mission, type MissionKey } from "../components/Stats/growthReport";
 import { useAppTheme } from "../context/ThemeContext";
 import { glowLine } from "../components/ui/glow";
@@ -171,8 +172,9 @@ const MISSION_ICONS: Record<MissionKey, string> = {
 /**
  * One open mission as its own raised card: theme icon tile, title, the
  * percent, and the bar to the next rung. The whole ladder sits under it.
+ * The figures always show their real value; only the bar moves.
  */
-function MissionCard({ mission }: { mission: Mission }) {
+function MissionCard({ mission, order }: { mission: Mission; order: number }) {
   const { t } = useTranslation();
   const { colors, accent, isLight } = useAppTheme();
   const formatDate = useMissionDate();
@@ -207,7 +209,8 @@ function MissionCard({ mission }: { mission: Mission }) {
             <View style={[styles.track, styles.missionTrack, { backgroundColor: isLight ? colors.muted : `rgba(${accent[0]},${accent[1]},${accent[2]},0.16)` }]}
               accessibilityRole="progressbar" accessibilityLabel={title}
               accessibilityValue={{ min: 0, max: mission.target, now: Math.min(mission.target, mission.value) }}>
-              <View style={[styles.fill, styles.missionFill, { width: `${percent}%` }, isLight ? { backgroundColor: colors.foreground } : glowLine(accentColor, 8)]} />
+              <MissionFill percent={percent} order={order}
+                style={[styles.fill, styles.missionFill, isLight ? { backgroundColor: colors.foreground } : glowLine(accentColor, 8)]} />
             </View>
             <View style={styles.missionFoot}>
               <Text style={[styles.barCount, ink, { flex: 1 }]}>
@@ -215,6 +218,7 @@ function MissionCard({ mission }: { mission: Mission }) {
               </Text>
               <Text style={[styles.barPercent, ink]}>{formatCount(mission.value)} / {formatCount(mission.target)}</Text>
             </View>
+            {!mission.done ? <MissionCountdown mission={mission.key} /> : null}
           </>
         )}
       </View>
@@ -279,7 +283,7 @@ function GrowthOverview({ stats, agents }: { stats: UserStats; agents?: { active
           }} />
         </View>
       </PageSection>
-      {missions.map(mission => <MissionCard key={mission.key} mission={mission} />)}
+      {missions.map((mission, order) => <MissionCard key={mission.key} mission={mission} order={order} />)}
       <PageSection title={t("insights.finishedTitle")}>
         <Text style={[styles.caption, muted]}>{t("insights.finishedNote")}</Text>
         {finished.length === 0 ? <Text style={[styles.caption, muted, styles.gapTop]}>{t("insights.finishedEmpty")}</Text> : finished.map((item, index) => (
