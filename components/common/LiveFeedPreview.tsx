@@ -35,6 +35,8 @@ import { isRealPicture } from '../../libs/whep-memory';
 
 interface Props {
   replay?: boolean;
+  /** Drawn by the Stories viewer, whose being open stops every other preview. */
+  inStory?: boolean;
   /** Set by a screen with its own sound key: that key decides, and the corner one goes. */
   sound?: boolean;
   /** Visible, unlocked replay with no cached video dimensions. */
@@ -86,7 +88,7 @@ function usablePoster(thumbnail?: string): string | undefined {
  * not the card is the one playing. Keeping it in a child that only exists
  * while `active` is the difference between one player and one per live card.
  */
-function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCount, onStreamAspect, replay, sound }: Pick<Props, 'sound' | 'url' | 'onPress' | 'streamId' | 'streamStatus' | 'isOwner' | 'onViewerCount' | 'onStreamAspect' | 'replay'>) {
+function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCount, onStreamAspect, replay, sound, inStory }: Pick<Props, 'inStory' | 'sound' | 'url' | 'onPress' | 'streamId' | 'streamStatus' | 'isOwner' | 'onViewerCount' | 'onStreamAspect' | 'replay'>) {
   const [firstFrame, setFirstFrame] = useState(false);
   const [waitingTooLong, setWaitingTooLong] = useState(false);
   const broadcastPaused = useLivePaused(streamId, streamStatus);
@@ -113,18 +115,19 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
   }, [player, url, onStreamAspect, replay, streamId]);
   const inMini = useSyncExternalStore(subscribeLiveMini, () => liveMiniOwnsPlayer(url));
   const focused = useScreenFocused();
-  const playbackAllowed = useFeedPlaybackAllowed();
+  const playbackAllowed = useFeedPlaybackAllowed(inStory);
+  const allowedNow = inStory ? visualActivity.isStoryPlaybackAllowed : visualActivity.isFeedPlaybackAllowed;
   const callInProgress = useCallInProgress();
   useEffect(() => {
     const sync = () => {
-      if (visualActivity.isCallBusy() || (!visualActivity.isFeedPlaybackAllowed() && !liveMiniOwnsPlayer(url) && sharedLivePlayerHolders(url) <= 1)) {
+      if (visualActivity.isCallBusy() || (!allowedNow() && !liveMiniOwnsPlayer(url) && sharedLivePlayerHolders(url) <= 1)) {
         try { player.pause(); } catch {}
       }
     };
     const subscription = player.addListener("playingChange", sync);
     sync();
     return () => subscription.remove();
-  }, [player, playbackAllowed, callInProgress, url]);
+  }, [player, playbackAllowed, allowedNow, callInProgress, url]);
   const { status } = useEvent(player, 'statusChange', { status: player.status });
   const { isPlaying } = useEvent(player, "playingChange", { isPlaying: player.playing });
   useStreamPresence(isOwner ? undefined : streamId, !inMini && focused && playbackAllowed && isPlaying && firstFrame && status !== 'error', onViewerCount);
@@ -172,7 +175,7 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
       if (restoring) {
         let cancelled = false;
         void restoring.then(() => {
-          if (!cancelled && !visualActivity.isCallBusy() && visualActivity.isFeedPlaybackAllowed() && !liveMiniOwnsPlayer(url)) player.play();
+          if (!cancelled && !visualActivity.isCallBusy() && allowedNow() && !liveMiniOwnsPlayer(url)) player.play();
         }).catch(() => {});
         return () => { cancelled = true; };
       }
@@ -181,7 +184,7 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
       // The player is released with the view; a play() on a torn-down one
       // throws rather than returning, and there is nothing to recover.
     }
-  }, [player, focused, url, playbackAllowed, inMini, broadcastPaused]);
+  }, [player, focused, url, playbackAllowed, allowedNow, inMini, broadcastPaused]);
   // After the effect above, which starts every preview silent.
   useEffect(() => {
     if (sound === undefined || !focused || inMini) return;
@@ -256,7 +259,7 @@ function useScreenFocused(): boolean {
   return focused;
 }
 
-function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, streamId, streamStatus, isOwner, paused, onViewerCount, onStreamAspect, replay, sound, measureCover, onEnded, coverId }: Props) {
+function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, streamId, streamStatus, isOwner, paused, onViewerCount, onStreamAspect, replay, sound, measureCover, onEnded, coverId, inStory }: Props) {
   const { t } = useTranslation();
   const poster = usablePoster(thumbnail);
   // A viewability tick can hand this slot to a card passing through a fling.
@@ -299,7 +302,7 @@ function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, stre
           feed of live posts mounted one per card — which is the shape that
           produced the OutOfMemoryError in ExoPlayerImplInternal. The poster
           below stays put, so an inactive card still shows the stream's frame. */}
-      {settled && !ended && <LivePlayer replay={replay} sound={sound} onStreamAspect={onStreamAspect} key={url} url={url} onPress={onPress} streamId={streamId} streamStatus={streamStatus} isOwner={isOwner} onViewerCount={onViewerCount} />}
+      {settled && !ended && <LivePlayer inStory={inStory} replay={replay} sound={sound} onStreamAspect={onStreamAspect} key={url} url={url} onPress={onPress} streamId={streamId} streamStatus={streamStatus} isOwner={isOwner} onViewerCount={onViewerCount} />}
       {ended && (
         <Pressable accessibilityRole="button" accessibilityLabel={t('liveViewer.streamEnded')} style={[StyleSheet.absoluteFill, styles.feedback]} onPress={(event) => {
           event.stopPropagation();

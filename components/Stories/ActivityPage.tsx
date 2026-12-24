@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import type { ActivityPlay, ActivityShow } from "./activity-play";
 import { colors, timeLeft } from "./activity";
+import { useTopTv } from "./useShelfTv";
 import { CardMelt, CardWords } from "./CardWords";
 import { storedAvatarSources } from "../../libs/misc";
 import { supabase } from "../../services/supabase";
@@ -78,7 +79,7 @@ function LiveSlide({ play, own, cover, paused, muted, onReady }: { play: Activit
   return (
     <>
       <Suspense fallback={cover ? <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}>
-        <LiveFeedPreview sound={!muted} url={live.urls[0]} thumbnail={cover ?? undefined} active paused={paused} streamId={live.streamId} isOwner={own} />
+        <LiveFeedPreview inStory sound={!muted} url={live.urls[0]} thumbnail={cover ?? undefined} active paused={paused} streamId={live.streamId} isOwner={own} />
       </Suspense>
       <CardMelt src={cover} kind={play.kind} />
       <CardWords kind={play.kind} title={play.title} line={play.detail}>
@@ -133,6 +134,7 @@ function ShowSlide({ show, play, cover, face, paused, muted, onReady }: {
     case "mint": return <MintSlide postId={show.postId} chain={show.chain} play={play} cover={cover} onReady={onReady} />;
     case "event": return <EventSlide eventId={show.eventId} at={show.at} place={show.place} going={show.going} play={play} cover={cover} onReady={onReady} />;
     case "jackpot": return <Suspense fallback={null}><JackpotSlide onReady={onReady} /></Suspense>;
+    case "tv": return <TvSlide url={show.url} play={play} cover={cover} paused={paused} muted={muted} onReady={onReady} />;
     case "post": return <PostSlide text={show.text} video={show.video} views={show.views} play={play} cover={cover} face={face} paused={paused} onReady={onReady} />;
   }
 }
@@ -240,7 +242,7 @@ function ReplaySlide({ url, views, play, cover, paused, muted, onReady }: { url:
   return (
     <>
       <Suspense fallback={cover ? <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}>
-        <LiveFeedPreview replay sound={!muted} url={url} thumbnail={cover ?? undefined} active paused={paused} />
+        <LiveFeedPreview inStory replay sound={!muted} url={url} thumbnail={cover ?? undefined} active paused={paused} />
       </Suspense>
       <CardMelt src={cover} kind={play.kind} />
       <CardWords kind={play.kind} title={play.title} line={viewsLine(views, t) ?? play.detail} />
@@ -254,6 +256,31 @@ function Blur({ src }: { src: string }) {
     <>
       <Image source={{ uri: src }} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={34} />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.3)" }]} />
+    </>
+  );
+}
+
+/** The channel itself plays, its whole wide picture over its own colours. */
+function TvSlide({ url, play, cover, paused, muted, onReady }: { url: string; play: ActivityPlay; cover: string | null; paused: boolean; muted: boolean; onReady: () => void }) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  useEffect(() => { onReady(); }, [onReady]);
+  // The channel shows its own number in the picture, so this one keeps up with it.
+  const tv = useTopTv(true);
+  const watching = tv?.streamUrl === url && tv.watching;
+  const line = watching ? t("stories.spot.watching", { n: formatCount(watching), defaultValue: "{{n}} watching" }) : play.detail;
+  return (
+    <>
+      {cover ? <Blur src={cover} /> : null}
+      <View style={[styles.whole, { top: insets.top + 66, bottom: "30%", justifyContent: "center" }]}>
+        <View style={styles.tv}>
+          <Suspense fallback={cover ? <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}>
+            <LiveFeedPreview inStory sound={!muted} url={url} thumbnail={cover ?? undefined} active paused={paused} />
+          </Suspense>
+        </View>
+      </View>
+      <CardMelt src={cover} kind={play.kind} fade="whole" />
+      <CardWords kind={play.kind} title={play.title} line={line} />
     </>
   );
 }
@@ -335,7 +362,7 @@ function PostSlide({ text, video, views, play, cover, face, paused, onReady }: {
     <>
       {video ? (
         <Suspense fallback={null}>
-          <LiveFeedPreview replay sound={false} url={video} thumbnail={cover ?? undefined} active paused={paused} />
+          <LiveFeedPreview inStory replay sound={false} url={video} thumbnail={cover ?? undefined} active paused={paused} />
         </Suspense>
       ) : picture ? (
         <Image source={{ uri: picture }} style={StyleSheet.absoluteFill} contentFit="cover" onLoad={onReady} onError={() => setBroken(true)} />
@@ -352,6 +379,7 @@ function PostSlide({ text, video, views, play, cover, face, paused, onReady }: {
 }
 
 const styles = StyleSheet.create({
+  tv: { width: "100%", aspectRatio: 16 / 9, overflow: "hidden", backgroundColor: BLACK },
   root: { backgroundColor: BLACK, overflow: "hidden" },
   faceArea: { ...StyleSheet.absoluteFillObject, bottom: "36%", alignItems: "center", justifyContent: "center" },
   face: { width: 128, height: 128, borderRadius: 26, backgroundColor: "rgba(255,255,255,0.12)" },

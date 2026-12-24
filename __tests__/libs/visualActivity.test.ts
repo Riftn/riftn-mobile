@@ -38,3 +38,13 @@ it('handles Android call shade blur/focus and iOS inactive/active without restar
   stop(); expect(remove).toHaveBeenCalledTimes(3);
   Object.defineProperty(Platform, 'OS', { configurable: true, value: previousOS });
 });
+
+it('lets a Stories page play its own live, replay or channel while the feed behind it waits', () => {
+  const activity = createVisualActivity();
+  activity.setStoryViewerOpen(true);
+  expect(activity.isFeedPlaybackAllowed()).toBe(false);
+  expect(activity.isStoryPlaybackAllowed()).toBe(true);
+  activity.setCall(true, false); jest.advanceTimersByTime(250);
+  expect(activity.isStoryPlaybackAllowed()).toBe(false);
+  activity.dispose();
+});
