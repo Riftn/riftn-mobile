@@ -326,10 +326,6 @@ interface MessageBubbleProps {
    */
   groupFirst?: boolean;
   groupLast?: boolean;
-  /** Your last line they have read, with unread ones under it: shows its ticks inside a run too. */
-  showTicks?: boolean;
-  /** Settings > Messages: time and ticks sit beside the words of every line you send. */
-  ticksBeside?: boolean;
   onLongPress?: (
     message: DmMessage,
     layout: MessageLayout,
@@ -374,8 +370,6 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   showAvatar = false,
   groupFirst = true,
   groupLast = true,
-  showTicks = false,
-  ticksBeside = false,
   onLongPress,
   onImagePress,
   onVideoPress,
@@ -938,7 +932,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
 
   // Beside the words only when the bubble is nothing but words. Cards, photos and
   // right-to-left lines (which end on the left) keep their own line under them.
-  const ticksInline = ticksBeside && isMine && hasText && mediaItems.length === 0 && !encMedia && !isVoice && !isMarker
+  const ticksInline = isMine && hasText && mediaItems.length === 0 && !encMedia && !isVoice && !isMarker
     && !ownPrivatePhoto && !publicQuote && !momentReply && !sharedLink && !translationStatus && !message.undecryptable
     && assetRefs.length === 0 && assistantActions.length === 0 && !isPaidMsg && !isUploadFailed
     && !/https?:\/\/|[\u0590-\u08FF]/i.test(translated ?? assetDisplayText ?? "");
@@ -1639,7 +1633,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                 <View className="pb-2" pointerEvents="none">
                   <View style={{ position: "absolute", right: 12, bottom: 8 }}>{renderStatusRow()}</View>
                 </View>
-              ) : groupLast || showTicks || isOpenTimerTile || isPaidMsg || isUploadFailed || (message as OptimisticMessage)._optimistic ? (
+              ) : groupLast || isMine || isOpenTimerTile || isPaidMsg || isUploadFailed || (message as OptimisticMessage)._optimistic ? (
                 <View className="px-3 pb-1.5">
                   {renderStatusRow()}
                 </View>

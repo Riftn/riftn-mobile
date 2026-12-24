@@ -5,6 +5,7 @@ import StoryCreateBar, { StoryCreateTile } from '../../components/Stories/StoryC
 import StoryShelf from '../../components/Stories/StoryShelf';
 import { ActivityShelfMenu } from '../../components/Stories/ActivityShelfMenu';
 import HoldSheet from '../../components/ui/HoldSheet';
+import { markActivityViewed } from '../../libs/activity-viewed';
 import { getActivityShelfPreferences, setActivityBarHidden, setActivityItemsHidden, setActivityView } from '../../libs/activity-shelf-preferences';
 
 const mockOpenLive = jest.fn();
@@ -361,4 +362,15 @@ it('puts live TV after everything else and before the replays, with who is watch
     mockTv = null;
     act(() => tree.unmount());
   }
+});
+
+it('keeps the ring on a live after it was watched, for as long as it is on', () => {
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(<StoryShelf />); });
+  const seen = (kind: string) => tree.root.findAll(node => typeof node.type === 'function' && node.type.name === 'PillFace' && node.props.kind === kind).map(node => node.props.seen);
+  expect(seen('moment')).toContain(false);
+  act(() => markActivityViewed(['stream:live-room', 'story:opening']));
+  expect(seen('stream')).toEqual([false]);
+  expect(seen('moment')).not.toContain(false);
+  act(() => tree.unmount());
 });

@@ -9,7 +9,6 @@ import { payInChat } from "../libs/chat-token-pay";
 import { APP_TOKENS_QUERY_KEY, useAppTokens, useAppTokensEnabled } from "../hooks/useAppTokens";
 import MessageSurface from "../components/DM/MessageSurface";
 import { useTranslation as _useCopy } from 'react-i18next';
-import { useAppPrefs } from "../hooks/useAppPrefs";
 import { useDraftState } from "../hooks/useDraftState";
 import { useAppTheme } from "../context/ThemeContext";
 import React, {
@@ -473,7 +472,6 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     if (existing?._id) navigation.setParams({ conversationId: existing._id } as any);
   }, [convId, targetAddress, conversations, address, navigation]);
   const bubbleColor = useChatBubbleColor(currentConvId ? String(currentConvId) : null);
-  const { everyTick } = useAppPrefs();
   const mineColor = bubbleColor ? CHAT_BUBBLE_HEX[bubbleColor] : null;
   const isChatFocused = useIsFocused();
   // A push for this chat stays quiet while it is on screen (push.service).
@@ -2661,10 +2659,6 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
             mineColor={mineColor}
             groupFirst={!joins(older, item)}
             groupLast={!joins(item, newer)}
-            // Read this far, not further: the ticks show here too, inside a run.
-            // Settings > Messages can ask for them under every sent message.
-            showTicks={mine && (everyTick || !!item.isRead && !!newer && isMine(newer) && !newer.isRead)}
-            ticksBeside={mine && everyTick}
             onLongPress={onLongPressMessage}
             onVideoPress={openVideo}
             localMediaUri={(item as OptimisticMessage)?._localMediaUri}
@@ -2710,7 +2704,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         </View>
       );
     },
-    [t, isMine, mineColor, messageList, onLongPressMessage, handleSwipeToReply, handleCameraReply, handleReplyPress, openVideo, peer.address, highlightedId, undecryptableRuns, expandUnreadable, retryEncryption, e2eeRetrying, address, toggleReaction, unreadAnchor, picking, pickedMsgs, togglePick, everyTick],
+    [t, isMine, mineColor, messageList, onLongPressMessage, handleSwipeToReply, handleCameraReply, handleReplyPress, openVideo, peer.address, highlightedId, undecryptableRuns, expandUnreadable, retryEncryption, e2eeRetrying, address, toggleReaction, unreadAnchor, picking, pickedMsgs, togglePick],
   );
 
   // The temp id a line was drawn under stays its key after the send lands.
