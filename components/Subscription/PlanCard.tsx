@@ -16,6 +16,7 @@ import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from "rea
 import { LinearGradient } from "expo-linear-gradient";
 import Icon from "../ui/Icon";
 import GlassModal from "../ui/GlassModal";
+import { useKitColors } from "../page/PageKit";
 import AccentButtonGradient from "../ui/AccentButtonGradient";
 import type { SubscriptionPlan } from "../../services/subscription.service";
 import {
@@ -260,9 +261,10 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
     : Number(price || 0) * DHB_PRELISTING_USD;
   const totalDhbEstimate = dhbEstimate;
 
+  const kit = useKitColors();
   return (
     <>
-      <View style={s.card}>
+      <View style={[s.card, { backgroundColor: kit.card }]}>
         <LinearGradient
           colors={GLASS_GRADIENT}
           start={{ x: 0, y: 0 }}
