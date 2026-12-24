@@ -120,7 +120,11 @@ public class MediaBridgeModule: Module {
       }
     }
 
-    Function("takeSharedPhoto") { SharedPhotoImport.take() }
+    // The share menu: what came in, and the chats iPhone may offer in it.
+    Function("takeShared") { SharedInbox.take() }
+    Function("discardShared") { (id: String) in SharedInbox.discard(id) }
+    Function("shareTargetUsed") { (target: [String: Any]) in ShareTargets.used(target) }
+    Function("clearShareTargets") { ShareTargets.clear() }
 
     Function("takeSharedVideo") { SharedVideoImport.take() }
     Function("discardSharedVideo") { (id: String) in SharedVideoImport.discard(id) }

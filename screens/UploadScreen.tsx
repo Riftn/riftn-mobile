@@ -2465,16 +2465,20 @@ export default function UploadScreen() {
 
   const adoptedSharedPhoto = useRef<string | undefined>(undefined);
   useEffect(() => {
-    const image = incomingImages?.[0];
-    if (!sharedPhotoId || !image || adoptedSharedPhoto.current === sharedPhotoId) return;
+    if (!sharedPhotoId || !incomingImages?.length || adoptedSharedPhoto.current === sharedPhotoId) return;
     adoptedSharedPhoto.current = sharedPhotoId;
-    Image.getSize(
-      image.uri,
-      (width, height) => {
-        void adoptImageAssets([{ ...image, width, height, type: "image", assetId: undefined }]);
-      },
-      () => toastError(t("reactionInfo.fileError")),
-    );
+    // In the order they were picked, whichever is measured first.
+    void Promise.all(incomingImages.map((image) => new Promise<PickedAsset | null>((resolve) => {
+      Image.getSize(
+        image.uri,
+        (width, height) => resolve({ ...image, width, height, type: "image", assetId: undefined }),
+        () => resolve(null),
+      );
+    }))).then((images) => {
+      const readable = images.filter((image): image is PickedAsset => !!image);
+      if (readable.length < images.length) toastError(t("reactionInfo.fileError"));
+      if (readable.length) void adoptImageAssets(readable);
+    });
   }, [adoptImageAssets, incomingImages, sharedPhotoId]);
 
   /** "Add more" tile on the image grid — already in image mode, so images only. */

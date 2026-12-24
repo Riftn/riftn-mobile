@@ -51,6 +51,7 @@ import LockPriceRow from "./LockPriceRow";
 const DM_ATTACH_LIMITS = { image: 10 * 1024 * 1024, video: 50 * 1024 * 1024, audio: 20 * 1024 * 1024 } as const;
 import { fileTooBigMessage, shrinkPickedPhoto } from "../../libs/photo-upload-prep";
 import { pastedGif } from "../../libs/pasted-gif";
+import { takeShare } from "../../libs/shared-in";
 import GifPicker from "./GifPicker";
 import ChatAttachSheet, { type ChatAttachOption } from "./ChatAttachSheet";
 import WhenOpened from "../ui/WhenOpened";
@@ -152,6 +153,8 @@ interface ChatInputBarProps {
   onNotePress?: () => void;
   /** Pre-fill the text input on mount (e.g. shared post URL). */
   initialText?: string;
+  /** Something shared from another app: its files and words wait in the box, unsent. */
+  sharedIn?: string;
   /** Take the caret as soon as the box can be typed in (chat opened from New message). */
   autoFocus?: boolean;
   /**
@@ -235,6 +238,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
   onPollPress,
   onNotePress,
   initialText,
+  sharedIn,
   autoFocus = false,
   thread,
   peerName,
@@ -715,59 +719,92 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
     }
   }, [addToStudio]);
 
+  /** A file from the phone as an attachment, or null (with a toast) when a chat can't take it. */
+  const readFile = useCallback(async (asset: { uri: string; name?: string; mimeType?: string; size?: number }): Promise<ChatMediaAttachment | null> => {
+    const mime = asset.mimeType || "";
+    const top = mime.split("/")[0];
+    const size = asset.size ?? 0;
+    if (top === "image" || top === "video" || top === "audio") {
+      const cap = DM_ATTACH_LIMITS[top];
+      // A HEIC photo is redrawn whatever its size: most phones can't show one.
+      const redraw = top === "image" && mime !== "image/gif" && (size > cap || /hei[cf]/i.test(mime));
+      if (redraw) {
+        const small = await shrinkPickedPhoto({ uri: asset.uri, mimeType: mime, fileName: asset.name, fileSize: size, width: 0, height: 0 });
+        if (small.uri !== asset.uri && small.fileSize && small.fileSize <= cap) {
+          return { type: "image", uri: small.uri, mimeType: small.mimeType || "image/jpeg", width: small.width || undefined, height: small.height || undefined, size: small.fileSize };
+        }
+      }
+      if (size > cap) {
+        toastError(fileTooBigMessage(cap));
+        return null;
+      }
+      if (top === "audio") return { type: top, uri: asset.uri, mimeType: mime, name: asset.name || undefined, size };
+      let thumb: string | undefined;
+      if (top === "video") {
+        try {
+          thumb = (await VideoThumbnails.getThumbnailAsync(asset.uri, { time: 500 })).uri;
+        } catch {
+          /* ignore */
+        }
+      }
+      return { type: top, uri: asset.uri, mimeType: mime, name: asset.name || undefined, size, thumbnailUri: thumb };
+    }
+    const picked = { uri: asset.uri, name: asset.name || "file", mimeType: mime || "application/octet-stream", size };
+    const check = validateAttachment(picked);
+    if (!check.ok) {
+      toastError(check.error!);
+      return null;
+    }
+    return { type: "file", ...picked };
+  }, []);
+
   /** Any file on the phone: audio, video, a photo or a document. */
   const handlePickAnyFile = useCallback(async () => {
     try {
       const result = await DocumentPicker.getDocumentAsync({ type: "*/*", copyToCacheDirectory: true });
       if (result.canceled || !result.assets?.[0]) return;
-      const asset = result.assets[0];
-      const mime = asset.mimeType || "";
-      const top = mime.split("/")[0];
-      const size = asset.size ?? 0;
-      if (top === "image" || top === "video" || top === "audio") {
-        const cap = DM_ATTACH_LIMITS[top];
-        if (size > cap && top === "image" && mime !== "image/gif") {
-          const small = await shrinkPickedPhoto({ uri: asset.uri, mimeType: mime, fileName: asset.name, fileSize: size, width: 0, height: 0 });
-          if (small.uri !== asset.uri && small.fileSize && small.fileSize <= cap) {
-            addToStudio([{ type: "image", uri: small.uri, mimeType: small.mimeType || "image/jpeg", width: small.width || undefined, height: small.height || undefined, size: small.fileSize }]);
-            return;
-          }
-        }
-        if (size > cap) {
-          toastError(fileTooBigMessage(cap));
-          return;
-        }
-        let thumb: string | undefined;
-        if (top === "video") {
-          try {
-            thumb = (await VideoThumbnails.getThumbnailAsync(asset.uri, { time: 500 })).uri;
-          } catch {
-            /* ignore */
-          }
-        }
-        if (top === "audio") {
-          setGifUrl(null);
-          setStudio([]);
-          setMedia({ type: top, uri: asset.uri, mimeType: mime, name: asset.name || undefined, size });
-          return;
-        }
-        addToStudio([{ type: top, uri: asset.uri, mimeType: mime, name: asset.name || undefined, size, thumbnailUri: thumb }]);
-        return;
-      }
-      const picked = { uri: asset.uri, name: asset.name || "file", mimeType: mime || "application/octet-stream", size };
-      const check = validateAttachment(picked);
-      if (!check.ok) {
-        toastError(check.error!);
+      const file = await readFile(result.assets[0]);
+      if (!file) return;
+      if (file.type === "image" || file.type === "video") {
+        addToStudio([file]);
         return;
       }
       setGifUrl(null);
       setStudio([]);
-      setMedia({ type: "file", uri: picked.uri, mimeType: picked.mimeType, name: picked.name, size: picked.size });
+      setMedia(file);
     } catch (e) {
       console.error("[ChatInputBar] file picker error", e);
       toastError(t("dm.attachFailed"));
     }
-  }, [addToStudio]);
+  }, [addToStudio, readFile, t]);
+
+  // Shared from another app into this chat: everything lands in the box, ready
+  // to look over, and nothing goes out until Send.
+  useEffect(() => {
+    const share = takeShare(sharedIn);
+    if (!share) return;
+    if (share.text) {
+      const words = share.text;
+      setOrdinaryText((prev) => (prev.trim() ? `${prev.trimEnd()}\n${words}` : words));
+    }
+    void (async () => {
+      const files: ChatMediaAttachment[] = [];
+      for (const file of share.files) {
+        const read = await readFile(file).catch(() => null);
+        if (read) files.push(read);
+      }
+      const pictures = files.filter((f) => f.type === "image" || f.type === "video");
+      setGifUrl(null);
+      if (pictures.length) {
+        setMedia(null);
+        setStudio((prev) => [...prev, ...pictures]);
+      } else if (files[0]) {
+        setStudio([]);
+        setMedia(files[0]);
+      }
+      if (files.length > (pictures.length || 1)) toastInfo(t("shareIn.onlyFirst"));
+    })();
+  }, [sharedIn, readFile, setOrdinaryText, t]);
 
 
   const handleGifPicked = useCallback((url: string) => {

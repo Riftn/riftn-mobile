@@ -87,6 +87,11 @@ const AccountCard: React.FC<{
   // a lower badge here than on their own profile.
   const badgeImg = getBadgeUrlFor(seller as any);
   const since = accountSince(seller.accountCreatedAt);
+  const facts = [
+    t("accounts.followersCount", { compact: compactCount(seller.followers) }),
+    Number(seller.uploads) > 0 && t("accounts.uploadsCount", { compact: compactCount(seller.uploads) }),
+    !!since && t("accounts.since", { year: since }),
+  ].filter(Boolean);
 
   return (
     <PageSection flush>
@@ -113,26 +118,7 @@ const AccountCard: React.FC<{
           )}
         </View>
 
-        <View style={styles.chipWrap}>
-          <View style={styles.metaChip}>
-            <Icon name="Users" size={10} color="#D4D4D8" />
-            <Text style={styles.metaChipText}>
-              {t("accounts.followersCount", { compact: compactCount(seller.followers) })}
-            </Text>
-          </View>
-          <View style={styles.metaChip}>
-            <Icon name="Upload" size={10} color="#D4D4D8" />
-            <Text style={styles.metaChipText}>
-              {t("accounts.uploadsCount", { compact: compactCount(seller.uploads) })}
-            </Text>
-          </View>
-          {!!since && (
-            <View style={styles.metaChip}>
-              <Icon name="CalendarClock" size={10} color="#D4D4D8" />
-              <Text style={styles.metaChipText}>{t("accounts.since", { year: since })}</Text>
-            </View>
-          )}
-        </View>
+        <Text style={styles.facts}>{facts.join(" · ")}</Text>
 
         {!!listing.description && (
           <Text style={styles.cardDesc} numberOfLines={1}>
@@ -427,17 +413,7 @@ const styles = StyleSheet.create({
   handle: { color: "#FFFFFF", fontSize: 17, fontWeight: "700", flexShrink: 1 },
   at: { color: "#808089" },
   badge: { width: 17, height: 17 },
-  chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: 5 },
-  metaChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 5,
-    backgroundColor: "rgba(255,255,255,0.10)",
-  },
-  metaChipText: { color: "#D4D4D8", fontSize: 9.5, fontWeight: "600", flexShrink: 0 },
+  facts: { color: "#D4D4D8", fontSize: 12, lineHeight: 17 },
   cardDesc: { color: "#A1A1AA", fontSize: 11, lineHeight: 15 },
 
   cardPrice: { color: "#FFFFFF", fontSize: 17, fontWeight: "700", flexShrink: 0 },

@@ -56,7 +56,7 @@ on:
       - .github/workflows/ios-simulator-check.yml
       - scripts/ios-simulator-walk.sh
       - modules/media-bridge/ios/PhotoShare/**
-      - modules/media-bridge/ios/SharedPhotoImport.swift
+      - modules/media-bridge/ios/SharedInbox.swift
 
 permissions:
   contents: read

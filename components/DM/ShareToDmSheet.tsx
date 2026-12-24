@@ -39,6 +39,7 @@ import { useChatPrefs } from "../../hooks/useChatPrefs";
 import { chatsFromMemberships, communityKindOf } from "../../libs/community-kinds";
 import type { Community } from "../../types/community";
 import { personName } from "../../libs/person-name";
+import { groupCanTake, postCanTake, type SharedIn, type SharedInKind } from "../../libs/shared-in";
 
 /** Someone found by name who may not be in the inbox yet. */
 type Person = {
@@ -50,13 +51,31 @@ type Person = {
   dmSettings?: unknown;
   dmSetting?: unknown;
 };
+/** Where something shared from another app should go. */
+export type SharePick =
+  | { to: "post" }
+  | { to: "public" }
+  | { to: "group"; slug: string }
+  | { to: "chat"; conversationId: string }
+  | { to: "person"; address: string; person: Person };
+
+const KIND_ICON: Record<SharedInKind, React.ComponentProps<typeof Ionicons>["name"]> = {
+  image: "image-outline",
+  video: "videocam-outline",
+  audio: "musical-notes-outline",
+  file: "document-outline",
+};
+
 type Row =
+  | { kind: "newPost" }
   | { kind: "publicChat" }
   | { kind: "conv"; conv: DmConversation }
   | { kind: "header" }
   | { kind: "groupsHeader" }
   | { kind: "group"; group: Community }
   | { kind: "person"; person: Person };
+
+const NO_GROUPS: Community[] = [];
 
 const addrOf = (u: Person | undefined | null) => String(u?.walletAddress || u?.address || "").toLowerCase();
 
@@ -71,7 +90,34 @@ type ShareToDmSheetProps = {
   onClose: () => void;
   postTitle?: string;
   onSystemShare?: () => void;
-} & ({ tokenId: number | string; url?: never } | { url: string; tokenId?: never });
+} & (
+  | { tokenId: number | string; url?: never; incoming?: never; onPick?: never }
+  | { url: string; tokenId?: never; incoming?: never; onPick?: never }
+  /** Shared from another app: rows only choose the place, nothing is sent here. */
+  | { incoming: SharedIn; onPick: (pick: SharePick) => void; url?: never; tokenId?: never }
+);
+
+/** What is about to be shared: the pictures, or the first file's name, or the words. */
+function IncomingPreview({ share }: { share: SharedIn }) {
+  const pictures = share.files.filter((f) => f.kind === "image").slice(0, 4);
+  const file = share.files.find((f) => f.kind !== "image");
+  const more = share.files.length - pictures.length;
+  const label = share.text || (pictures.length ? "" : file?.name);
+  return (
+    <View className="mx-4 mb-3 flex-row items-center" style={{ gap: 8, minHeight: 48 }} testID="share-in-preview">
+      {pictures.map((f) => (
+        <SmartImage key={f.uri} source={{ uri: f.uri }} style={{ width: 48, height: 48, borderRadius: 8 }} contentFit="cover" />
+      ))}
+      {!pictures.length ? <Ionicons name={file ? KIND_ICON[file.kind] : "link-outline"} size={20} color="#D4D4D8" /> : null}
+      {label ? (
+        <Text className="flex-1 text-theme-neutrals-100 text-sm" numberOfLines={2} style={{ minWidth: 0 }}>{label}</Text>
+      ) : null}
+      {(pictures.length ? more : share.files.length - 1) > 0 ? (
+        <Text className="text-theme-neutrals-400 text-sm">{`+${pictures.length ? more : share.files.length - 1}`}</Text>
+      ) : null}
+    </View>
+  );
+}
 
 const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
   visible,
@@ -80,6 +126,8 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
   url,
   postTitle,
   onSystemShare,
+  incoming,
+  onPick,
 }) => {
   const navigation = useNavigation<any>();
   const { t } = useTranslation();
@@ -88,6 +136,8 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
   const sendingRef = useRef(false);
   const [sendingId, setSendingId] = useState<string | null>(null);
   const [sentIds, setSentIds] = useState<Set<string>>(() => new Set());
+  // A paper plane promises a message went; picking a place only opens it.
+  const rowIcon = incoming ? "chevron-forward" : "send-outline";
   const [captionOpen, setCaptionOpen] = useState(false);
   useEffect(() => {
     if (visible) {
@@ -97,7 +147,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
   }, [visible, tokenId, url]);
   const conversations = useDmContacts();
   const [search, setSearch] = useSurfaceDraft("components/DM/ShareToDmSheet.tsx:search", "");
-  const [caption, setCaption] = useSurfaceDraft("components/DM/ShareToDmSheet.tsx:caption", "", String(url ?? tokenId));
+  const [caption, setCaption] = useSurfaceDraft("components/DM/ShareToDmSheet.tsx:caption", "", String(url ?? tokenId ?? incoming?.id));
   const searchMaterial = useSearchFieldMaterial();
 
   const myUserId = (user as any)?._id || (user as any)?.id;
@@ -160,18 +210,22 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
   useEffect(() => { if (visible) debouncedSearch(search); }, [search, visible, debouncedSearch]);
 
   const publicChatName = t("publicChat.title");
+  const newPostName = t("shareIn.newPost");
+  const showNewPost = !!incoming && postCanTake(incoming) && (!search.trim() || newPostName.toLowerCase().includes(search.trim().toLowerCase()));
+  const groupsShown = !incoming || groupCanTake(incoming) ? groups : NO_GROUPS;
   const showPublicChat = !search.trim() || publicChatName.toLowerCase().includes(search.trim().toLowerCase());
 
   const rows = useMemo<Row[]>(() => {
     const out: Row[] = [];
     // Public chat sits first: it opens the room with the link typed in the
     // composer, and the sender posts it from there.
+    if (showNewPost) out.push({ kind: "newPost" });
     if (showPublicChat) out.push({ kind: "publicChat" });
-    if (groups.length) {
+    if (groupsShown.length) {
       out.push({ kind: "groupsHeader" });
-      for (const group of groups) out.push({ kind: "group", group });
+      for (const group of groupsShown) out.push({ kind: "group", group });
     }
-    if ((groups.length || showPublicChat) && filtered.length) out.push({ kind: "header" });
+    if ((groupsShown.length || showPublicChat || showNewPost) && filtered.length) out.push({ kind: "header" });
     for (const conv of filtered) out.push({ kind: "conv", conv });
     if (!search.trim()) return out;
     const me = String(myAddress || "").toLowerCase();
@@ -189,19 +243,21 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
       for (const person of extra.slice(0, 20)) out.push({ kind: "person", person });
     }
     return out;
-  }, [showPublicChat, groups, filtered, people, search, myUserId, myAddress]);
+  }, [showNewPost, showPublicChat, groupsShown, filtered, people, search, myUserId, myAddress]);
 
   const handlePublicChat = useCallback(() => {
+    if (onPick) return onPick({ to: "public" });
     const postUrl = url ?? `${WEBSITE_LINK || ""}/app/post/${tokenId}`;
     const message = caption.trim() || postTitle;
     onClose();
     navigation.navigate(ScreenNames.LiveChat as never, {
       sharedText: message ? `${message}\n${postUrl}` : postUrl,
     } as never);
-  }, [url, tokenId, caption, postTitle, onClose, navigation]);
+  }, [url, tokenId, caption, postTitle, onClose, navigation, onPick]);
 
   const handleSelect = useCallback(
     async (conv: DmConversation) => {
+      if (onPick) return onPick({ to: "chat", conversationId: conv._id });
       if (sendingRef.current || sentIds.has(conv._id)) return;
       sendingRef.current = true;
       setSendingId(conv._id);
@@ -243,11 +299,12 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
         setSendingId(null);
       }
     },
-    [navigation, tokenId, url, postTitle, caption, onClose, t, sentIds, myUserId, myAddress, ws],
+    [navigation, tokenId, url, postTitle, caption, onClose, t, sentIds, myUserId, myAddress, ws, onPick],
   );
 
   const handleGroup = useCallback(
     async (group: Community) => {
+      if (onPick) return onPick({ to: "group", slug: group.slug });
       const key = `g:${group.id}`;
       if (sendingRef.current || sentIds.has(key) || !myAddress) return;
       sendingRef.current = true;
@@ -277,7 +334,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
         setSendingId(null);
       }
     },
-    [sentIds, myAddress, myUserId, url, tokenId, caption, postTitle, user, t],
+    [sentIds, myAddress, myUserId, url, tokenId, caption, postTitle, user, t, onPick],
   );
 
   const renderGroup = useCallback(
@@ -303,12 +360,12 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
           {sendingId === key ? (
             <ActivityIndicator size="small" color="#D4D4D8" />
           ) : (
-            <Ionicons name={sentIds.has(key) ? "checkmark" : "send-outline"} size={18} color="#D4D4D8" />
+            <Ionicons name={sentIds.has(key) ? "checkmark" : rowIcon} size={18} color="#D4D4D8" />
           )}
         </TouchableOpacity>
       );
     },
-    [handleGroup, sendingId, sentIds, t],
+    [handleGroup, sendingId, sentIds, rowIcon, t],
   );
 
   const handlePerson = useCallback(
@@ -326,6 +383,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
         handleSelect(existing);
         return;
       }
+      if (onPick) return onPick({ to: "person", address: addr, person });
       // No chat with them yet: open a new one with the post ready to send.
       const postUrl = url ?? `${WEBSITE_LINK || ""}/app/post/${tokenId}`;
       const message = caption.trim() || postTitle;
@@ -337,7 +395,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
         sharedText: message ? `${message}\n${postUrl}` : postUrl,
       } as never);
     },
-    [conversations, handleSelect, url, tokenId, caption, postTitle, onClose, navigation, t],
+    [conversations, handleSelect, url, tokenId, caption, postTitle, onClose, navigation, t, onPick],
   );
 
   const renderPerson = useCallback(
@@ -367,11 +425,11 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
               <Text className="text-theme-neutrals-500 text-[12px]" numberOfLines={1}>@{person.username}</Text>
             ) : null}
           </View>
-          <Ionicons name="send-outline" size={18} color="#D4D4D8" />
+          <Ionicons name={rowIcon} size={18} color="#D4D4D8" />
         </TouchableOpacity>
       );
     },
-    [handlePerson, sendingId],
+    [handlePerson, sendingId, rowIcon],
   );
 
   const renderConversation = useCallback(
@@ -409,12 +467,12 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
           {sendingId === item._id ? (
             <ActivityIndicator size="small" color="#D4D4D8" />
           ) : (
-            <Ionicons name={sentIds.has(item._id) ? "checkmark" : "send-outline"} size={18} color="#D4D4D8" />
+            <Ionicons name={sentIds.has(item._id) ? "checkmark" : rowIcon} size={18} color="#D4D4D8" />
           )}
         </TouchableOpacity>
       );
     },
-    [myUserId, myAddress, handleSelect, t, sendingId, sentIds],
+    [myUserId, myAddress, handleSelect, t, sendingId, sentIds, rowIcon],
   );
 
   const renderRow = useCallback(
@@ -431,6 +489,27 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
           <Text className="text-theme-neutrals-500 text-[12px] font-semibold uppercase px-4 pt-1 pb-1">
             {t("dm.shareGroups")}
           </Text>
+        );
+      }
+      if (item.kind === "newPost") {
+        return (
+          <TouchableOpacity
+            onPress={() => onPick?.({ to: "post" })}
+            activeOpacity={0.7}
+            className="flex-row items-center px-4 py-3 gap-3"
+            accessibilityRole="button"
+            accessibilityLabel={newPostName}
+            testID="share-in-new-post"
+          >
+            <View className="w-10 h-10 rounded-full items-center justify-center bg-theme-neutrals-800">
+              <Ionicons name="create-outline" size={20} color="#D4D4D8" />
+            </View>
+            <View className="flex-1" style={{ minWidth: 0 }}>
+              <Text className="text-[15px] text-white font-medium" numberOfLines={1}>{newPostName}</Text>
+              <Text className="text-[12px] text-theme-neutrals-400" numberOfLines={1}>{t("shareIn.newPostHint")}</Text>
+            </View>
+            <Ionicons name={rowIcon} size={18} color="#D4D4D8" />
+          </TouchableOpacity>
         );
       }
       if (item.kind === "publicChat") {
@@ -459,14 +538,14 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
       if (item.kind === "person") return renderPerson(item.person);
       return renderConversation(item.conv);
     },
-    [renderPerson, renderConversation, renderGroup, handlePublicChat, publicChatName, sendingId, t],
+    [renderPerson, renderConversation, renderGroup, handlePublicChat, publicChatName, newPostName, onPick, rowIcon, sendingId, t],
   );
 
   return (
     <GlassModal surface="theme" visible={visible} onClose={onClose} presentation="bottom" dragFromContent>
       <View className="pb-6">
         <View className="flex-row items-center justify-between px-4 pt-1 pb-3">
-          <Text className="text-lg font-semibold text-white">{t("dm.sendToDm")}</Text>
+          <Text className="text-lg font-semibold text-white">{t(incoming ? "shareIn.title" : "dm.sendToDm")}</Text>
           <TouchableOpacity
             onPress={onClose}
             className="w-11 h-11 items-center justify-center -mr-2"
@@ -483,7 +562,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
             <Text className="ml-2 text-theme-neutrals-100">{t("feedCard.moreShare")}</Text>
           </TouchableOpacity>
         )}
-        <TouchableOpacity
+        {incoming ? <IncomingPreview share={incoming} /> : <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel={t("dm.addCaption")}
           accessibilityState={{ expanded: captionOpen }}
@@ -496,7 +575,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
           <Text numberOfLines={1} className="flex-1 text-theme-neutrals-100 text-sm">
             {captionOpen ? t("dm.addCaption") : caption.trim() || t("dm.addCaption")}
           </Text>
-        </TouchableOpacity>
+        </TouchableOpacity>}
         {captionOpen && (
           <View className="mx-4 mb-3 bg-theme-neutrals-800 rounded-xl px-3 py-2">
             <TextInput

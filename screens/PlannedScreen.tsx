@@ -16,6 +16,7 @@ import { getUserScheduledLives } from "../services/live.service";
 import { deletePost } from "../services/nft.service";
 import { getMyScheduledPosts, moveScheduledLive, moveScheduledPost } from "../services/scheduled.service";
 import { supabase } from "../services/supabase";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 
 interface PlannedItem {
   key: string;
@@ -205,7 +206,7 @@ export default function PlannedScreen() {
         {!wallet ? (
           <PageEmpty icon="events" title={t("planned.signIn", { defaultValue: "Sign in to see what you have planned" })} />
         ) : loading ? (
-          <PageEmpty icon="events" title={t("planned.loading", { defaultValue: "Loading…" })} />
+          <PageContentSkeleton section style={{ paddingVertical: 12 }} />
         ) : !days.length ? (
           <PageEmpty
             icon="events"

@@ -12,6 +12,17 @@ export type VolumeKeyDirection = "up" | "down";
 type SharedPhoto = { kind: "photo"; id: string; uri: string; mimeType?: string } | { kind: "error" };
 type SharedVideo = { kind: "video"; id: string; uri: string; fileName: string; mimeType?: string } | { kind: "error" };
 type NativeSubscription = { remove: () => void };
+type SharedItems = {
+  id: string;
+  text?: string;
+  subject?: string;
+  files?: { uri: string; name?: string; mimeType?: string; size?: number }[];
+  /** Id of the chat tapped in the phone's share menu (see ShareTarget). */
+  target?: string;
+  error?: boolean;
+};
+/** A chat the phone may offer in its share menu. */
+export type ShareTarget = { id: string; title: string; avatar?: string; group?: boolean; /** Opens the chat from the app icon (Android). */ url?: string };
 
 type Bridge = {
   liveScreenShare?: boolean;
@@ -33,8 +44,13 @@ type Bridge = {
   takeSharedPhoto?: () => SharedPhoto | null;
   takeSharedVideo?: () => SharedVideo | null;
   discardSharedVideo?: (id: string) => void;
+  discardShared?: (id: string) => void;
+  takeShared?: () => SharedItems | null;
+  publishShareTargets?: (targets: ShareTarget[]) => void;
+  shareTargetUsed?: (target: ShareTarget) => void;
+  clearShareTargets?: () => void;
   addListener(event: "onVolumeKey", fn: (e: { direction?: string }) => void): NativeSubscription;
-  addListener(event: "onSharedVideo" | "onSharedPhoto", fn: () => void): NativeSubscription;
+  addListener(event: "onSharedVideo" | "onSharedPhoto" | "onShared", fn: () => void): NativeSubscription;
 };
 
 let cached: Bridge | null | undefined;
@@ -77,14 +93,54 @@ export function takeSharedVideo(): SharedVideo | null {
   return bridge()?.takeSharedVideo?.() ?? null;
 }
 
-export function discardSharedVideo(id: string): void {
-  bridge()?.discardSharedVideo?.(id);
+/** The person closed the picker: the copies made for this share can go. */
+export function discardShared(id: string): void {
+  const native = bridge();
+  try {
+    native?.discardShared?.(id);
+    native?.discardSharedVideo?.(id);
+  } catch {}
 }
 
 export function addSharedVideoListener(listener: () => void): NativeSubscription | undefined {
   const native = bridge();
   if (typeof native?.takeSharedVideo !== "function") return undefined;
   return native.addListener("onSharedVideo", listener);
+}
+
+/**
+ * Photos, videos, files, text and links from the phone's share menu. Builds
+ * before 1.22.0 only have takeSharedPhoto (Android, one photo) and
+ * takeSharedVideo (iPhone, a video opened from Files).
+ */
+export function takeShared(): SharedItems | null {
+  try { return bridge()?.takeShared?.() ?? null; } catch { return null; }
+}
+
+export function addSharedListener(listener: () => void): NativeSubscription | undefined {
+  const native = bridge();
+  if (typeof native?.takeShared !== "function") return undefined;
+  return native.addListener("onShared", listener);
+}
+
+/** True when this build can put your chats in the phone's share menu. */
+export function shareTargetsSupported(): boolean {
+  return typeof bridge()?.clearShareTargets === "function";
+}
+
+/** Android: the recent chats, most recent first. iPhone learns them from shareTargetUsed. */
+export function publishShareTargets(targets: ShareTarget[]): void {
+  try { bridge()?.publishShareTargets?.(targets); } catch {}
+}
+
+/** You wrote in this chat, so the phone can rank it higher. */
+export function shareTargetUsed(target: ShareTarget): void {
+  try { bridge()?.shareTargetUsed?.(target); } catch {}
+}
+
+/** Signed out or switched account: the phone must forget the old account's chats. */
+export function clearShareTargets(): void {
+  try { bridge()?.clearShareTargets?.(); } catch {}
 }
 
 export function addVolumeKeyListener(fn: (direction: VolumeKeyDirection) => void): () => void {

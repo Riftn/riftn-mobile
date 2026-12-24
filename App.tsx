@@ -10,7 +10,6 @@ import {
   DarkTheme as RNDarkTheme,
   DefaultTheme as RNLightTheme,
   NavigationState,
-  StackActions,
   createNavigationContainerRef,
 } from "@react-navigation/native";
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -40,7 +39,6 @@ import InAppVideoMiniPlayerHost from './components/common/InAppVideoMiniPlayer';
 import LiveMiniPlayerHost from './components/LiveViewer/LiveMiniPlayer';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Alert,
   AppState,
   StatusBar,
   Platform,
@@ -84,8 +82,7 @@ import { PushNotificationsProvider } from "./services/push";
 import { linkingConfig } from "./navigation/linking.config";
 import { loadMutedState } from "./libs/videoMutedState";
 import { useVolumeUpUnmuteRoot } from "./libs/volumeKeyUnmute";
-import { addSharedPhotoListener, addSharedVideoListener, discardSharedVideo, takeSharedPhoto, takeSharedVideo } from "./modules/media-bridge";
-import { toastError } from "./libs/toast";
+import SharedInHost from "./components/Share/SharedInHost";
 import { warmVideoPreferences } from "./libs/video-preferences";
 import { loadHueState } from "./libs/audioHueState";
 import { useNavigationPersistence } from "./hooks/useNavigationPersistence";
@@ -162,97 +159,6 @@ armPerfTraceForLaunch();
 
 
 export const navigationRef = createNavigationContainerRef();
-
-function useSharedMediaImport(enabled: boolean) {
-  useEffect(() => {
-    if (!enabled) return;
-    let active = true;
-    let presenting = false;
-    let previousStack: string | undefined;
-    let previousRoute: ReturnType<typeof navigationRef.getCurrentRoute>;
-
-    function appStackKey() {
-      if (!navigationRef.isReady()) return undefined;
-      const root = navigationRef.getRootState();
-      const app = root?.routes[root.index];
-      return app?.name === ScreenNames.App ? app.state?.key : undefined;
-    }
-
-    function importMedia() {
-      if (!active || presenting || AppState.currentState !== "active") return;
-      const target = appStackKey();
-      if (!target) return;
-      const current = navigationRef.getCurrentRoute();
-      if (!(current?.params as { sharedPhotoId?: string } | undefined)?.sharedPhotoId) {
-        const photo = takeSharedPhoto();
-        if (photo?.kind === "error") {
-          toastError(i18n.t("reactionInfo.fileError"));
-          return;
-        }
-        if (photo) {
-          const { id, uri, mimeType } = photo;
-          navigationRef.dispatch({
-            ...StackActions.push(ScreenNames.Upload, {
-              sharedPhotoId: id,
-              images: [{ uri, mimeType, width: 0, height: 0 }],
-            }),
-            target,
-          });
-          return;
-        }
-      }
-      const pending = takeSharedVideo();
-      if (!pending) return;
-      if (pending.kind === "error") {
-        toastError(i18n.t("reactionInfo.fileError"));
-        return;
-      }
-
-      presenting = true;
-      Alert.alert(i18n.t("converter.title"), pending.fileName, [
-        {
-          text: i18n.t("common.cancel"), style: "cancel", onPress: () => {
-            presenting = false;
-            discardSharedVideo(pending.id);
-            importMedia();
-          },
-        },
-        {
-          text: i18n.t("converter.import"), onPress: () => {
-            presenting = false;
-            if (!active || appStackKey() !== target) {
-              discardSharedVideo(pending.id);
-              return;
-            }
-            const { id, uri, fileName, mimeType } = pending;
-            const video = { uri, fileName, mimeType, width: 0, height: 0 };
-            navigationRef.dispatch({ ...StackActions.push(ScreenNames.Upload, { sharedVideoId: id, video }), target });
-          },
-        },
-      ]);
-    }
-
-    const received = addSharedVideoListener(importMedia);
-    const photoReceived = addSharedPhotoListener(importMedia);
-    const foreground = AppState.addEventListener("change", importMedia);
-    const navigated = navigationRef.addListener("state", () => {
-      const stack = appStackKey();
-      const route = navigationRef.getCurrentRoute();
-      const needsCheck = stack !== previousStack || (previousRoute?.name === ScreenNames.Upload && route?.key !== previousRoute.key);
-      previousStack = stack;
-      previousRoute = route;
-      if (needsCheck) importMedia();
-    });
-    importMedia();
-    return () => {
-      active = false;
-      received?.remove();
-      photoReceived?.remove();
-      foreground.remove();
-      navigated();
-    };
-  }, [enabled]);
-}
 
 // Hold the native splash until BootGate lifts the curtain (see beginReveal
 // there): hiding any earlier trades the splash for whatever the JS thread
@@ -740,7 +646,6 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
   // hides underneath our still-opaque cover. The mark then docks in the
   // measured, focused header while the feed appears around it.
   const [navReady, setNavReady] = useState(false);
-  useSharedMediaImport(navReady && isAuthenticated);
   const [coverMounted, setCoverMounted] = useState(true);
   const [revealStarted, setRevealStarted] = useState(false);
   const revealingRef = useRef(false);
@@ -896,6 +801,7 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
                         <CallMiniPlayer />
                         {/* New messages while the app is open: pull down to reply. */}
                         <MessageBannerHost />
+                        <SharedInHost navigationRef={navigationRef} />
                         <StagesModalsHost />
                         <StoriesHost />
                         <SentGiftHost />
