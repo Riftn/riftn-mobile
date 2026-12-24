@@ -1272,7 +1272,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       }
       if (txHash && (ownGiftHashesRef.current.has(txHash) || sentFromHere(txHash))) return;
       if (readAloudMutedRef.current) return;
-      speakTipMessage(typeof payload?.message === "string" ? payload.message : undefined);
+      speakTipMessage(typeof payload?.message === "string" ? payload.message : undefined, typeof payload?.voice === "string" ? payload.voice : undefined);
     });
     // Reaction events from other viewers. The viewer's own thumb is played on
     // tap (handleLiveLike) the same beat a tipper gets their celebration, so
@@ -1552,7 +1552,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 
   // Optimistic gift echo: called on on-chain gift success
   const onGiftOptimistic = useCallback(
-    ({ amount, message, txHash }: { amount: number; message?: string; txHash?: string }) => {
+    ({ amount, message, voice, txHash }: { amount: number; message?: string; voice?: string; txHash?: string }) => {
       if (txHash) ownGiftHashesRef.current.add(String(txHash).toLowerCase());
       addLiveTip(amount);
       // The celebration the viewer just paid for plays now, on submission —
@@ -1566,7 +1566,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         avatarImageUrl: user?.avatarImageUrl || undefined,
         address: user?.walletAddress || user?.address || undefined,
       }, true);
-      speakTipMessage(message);
+      speakTipMessage(message, voice);
       const address = ((user?.walletAddress || user?.address) as
         | string
         | undefined)?.toLowerCase();
@@ -3525,13 +3525,14 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
               const receipt = paid?.receipt;
               if (!receipt) return;
               try {
-                onGiftOptimistic({ amount, message: paid?.message, txHash: receipt });
+                onGiftOptimistic({ amount, message: paid?.message, voice: paid?.voice, txHash: receipt });
               } catch {}
               if (!streamId) return;
               recordGiftWithRetry(String(streamId), {
                 address: String(user?.walletAddress || user?.address || "").toLowerCase(),
                 amount,
                 message: paid?.message,
+                voice: paid?.voice,
                 recipient: ((streamEntity?.address as string) || (minterProp as string) || "") as string,
                 selectedTier: tierFromAmount(amount).name,
                 tokenAddress: "app-dhb",

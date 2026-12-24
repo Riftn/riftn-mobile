@@ -41,8 +41,8 @@ const PHONE_WALLETS = [
   { name: 'SafePal', link: 'https://link.safepal.io/wc?uri=' },
 ];
 
-const shortAddress = (address: string) => `${address.slice(0, 6)}…${address.slice(-4)}`;
-const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
+export const shortAddress = (address: string) => `${address.slice(0, 6)}…${address.slice(-4)}`;
+export const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
 /** Six digits come from the authenticator app; anything longer is a backup code. */
 const twoFactorFrom = (typed: string): TwoFactorProof => {
   const code = typed.trim();
@@ -54,7 +54,7 @@ const coinName = (coin: ColdCoin) => (coin.symbol === 'DHB' ? 'RIFT' : coin.symb
 const coinAmount = (coin: ColdCoin) => (coin.balance === null ? '–' : Number(coin.balance).toLocaleString(undefined, { maximumFractionDigits: 6 }));
 
 /** A line for the person, whichever wallet or server said no. */
-function useProblemText() {
+export function useProblemText() {
   const { t } = useTranslation();
   return (error: any): string => {
     const server: Record<string, string> = {
@@ -65,6 +65,14 @@ function useProblemText() {
       CHALLENGE_EXPIRED: t('coldWallet.expired', 'This request expired. Start again.'),
       INVALID_SIGNATURE: t('coldWallet.badSignature', 'That signature is not from this wallet. Sign the exact message and try again.'),
       WALLET_TAKEN: t('coldWallet.taken', 'That wallet is already linked to a Riftn account.'),
+      WALLET_COOLING: t('linkedWallets.cooling', 'That wallet was linked to another profile less than 30 days ago.'),
+      ALREADY_LINKED: t('linkedWallets.already', 'That wallet is already linked here.'),
+      HAS_ACCOUNT: t('linkedWallets.refusedAccount', 'That wallet has its own Riftn account, so its tokens already count there. You can send them to this account in the app.'),
+      ALREADY_COPIED: t('linkedWallets.refusedCopied', 'The tokens in that wallet are already in Riftn, so they can’t count again.'),
+      NOT_ALLOWED: t('linkedWallets.refusedWallet', 'That wallet can’t be linked.'),
+      NO_TOKENS: t('linkedWallets.noTokens', 'There are no Riftn tokens in that wallet, so it has nothing to add.'),
+      TOO_MANY: t('linkedWallets.tooMany', 'You can link up to 3 wallets.'),
+      CANT_READ: t('linkedWallets.cantRead', 'We couldn’t check that wallet. Try again in a minute.'),
       RECOVERY_REFUSED: t('coldWallet.refused', 'That wallet and code don’t match a recovery set up for this account.'),
       RECOVERY_TOO_NEW: t('coldWallet.tooNew', 'Recovery was turned on less than 7 days ago, so it can’t be used yet.'),
       RECOVERY_OPEN: t('coldWallet.alreadyOpen', 'A recovery is already running.'),
@@ -88,13 +96,13 @@ function useProblemText() {
 /** Red that stays readable on a pale sheet. */
 const useRed = () => ({ color: useAppTheme().isLight ? 'hsla(0,74%,36%,1)' : '#fca5a5' });
 
-const Body = ({ children }: { children: React.ReactNode }) => <Text style={s.body}>{children}</Text>;
-const Small = ({ children }: { children: React.ReactNode }) => <Text style={s.muted}>{children}</Text>;
-const Problem = ({ children }: { children: string }) => {
+export const Body = ({ children }: { children: React.ReactNode }) => <Text style={s.body}>{children}</Text>;
+export const Small = ({ children }: { children: React.ReactNode }) => <Text style={s.muted}>{children}</Text>;
+export const Problem = ({ children }: { children: string }) => {
   const red = useRed();
   return children ? <Text accessibilityRole="alert" style={[s.error, red]}>{children}</Text> : null;
 };
-const Quiet = ({ label, onPress, disabled, danger }: { label: string; onPress: () => void; disabled?: boolean; danger?: boolean }) => {
+export const Quiet = ({ label, onPress, disabled, danger }: { label: string; onPress: () => void; disabled?: boolean; danger?: boolean }) => {
   const red = useRed();
   return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={s.quiet}><Text style={[s.link, danger && red]}>{label}</Text></Pressable>;
 };
@@ -213,8 +221,8 @@ function WalletPicker({ onProvider, onOffline }: {
 }
 
 /** Gets the outside wallet to sign the server's message, online or carried over. */
-function OutsideWalletProof({ purpose, username, onProof }: {
-  purpose: 'link' | 'recover';
+export function OutsideWalletProof({ purpose, username, onProof }: {
+  purpose: 'link' | 'recover' | 'count';
   username?: string;
   /** Throws when the server refuses; the reason is shown here. */
   onProof: (proof: ColdWalletProof) => Promise<void>;
@@ -540,7 +548,7 @@ export default function ColdWalletRow() {
   );
 }
 
-function Danger({ label, busy, onPress }: { label: string; busy: boolean; onPress: () => void }) {
+export function Danger({ label, busy, onPress }: { label: string; busy: boolean; onPress: () => void }) {
   const red = useRed();
   return (
     <Pressable accessibilityRole="button" disabled={busy} onPress={onPress}>

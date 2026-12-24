@@ -53,6 +53,7 @@ import { getAiScrapingPreference, type AiScrapingPreference } from '../libs/ai-s
 import { getShowOnline } from '../libs/online-presence';
 import { getShowLastSeen } from '../libs/last-seen';
 import { getShowListening } from '../libs/now-playing';
+import { TV_TIPS_CUSTOMS_KEY, tvTipsOn } from '../libs/tv-tips';
 import { AUTO_CHAPTERS_KEY, autoChaptersShown } from '../libs/auto-chapters';
 import GeoBlockingSection from '../components/Settings/GeoBlockingSection';
 import DataPortabilitySection from '../components/Settings/DataPortabilitySection';
@@ -66,6 +67,7 @@ import { useNewMemberSelf } from '../hooks/useNewMembers';
 import WalletDeviceUnlockRow from '../components/Settings/WalletDeviceUnlockRow';
 import TwoFactorSettingsRow from '../components/Settings/TwoFactorSettingsRow';
 import ColdWalletRow from '../components/Settings/ColdWalletRow';
+import LinkedWalletsRow from '../components/Settings/LinkedWalletsRow';
 import RemixPermissionsSection from '../components/Settings/RemixPermissionsSection';
 import AiConsentSection from '../components/Settings/AiConsentSection';
 import { DEFAULT_PROFILE_TAB, PROFILE_DEFAULT_TAB_OPTIONS, parseDefaultProfileTab, type ProfileDefaultTab } from '../libs/profile-default-tab';
@@ -139,6 +141,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   const [showOnline, setShowOnline] = useState(false);
   const [showLastSeen, setShowLastSeen] = useState(false);
   const [showListening, setShowListening] = useState(true);
+  const [tvTips, setTvTips] = useState(true);
   const [autoChapters, setAutoChapters] = useState(true);
   const [showDislikes, setShowDislikes] = useState(false);
   const [showTipName, setShowTipName] = useState(true);
@@ -210,6 +213,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     showOnline: getShowOnline(customs),
     showLastSeen: getShowLastSeen(customs),
     showListening: getShowListening(customs),
+    tvTips: tvTipsOn(customs),
     autoChapters: autoChaptersShown(customs),
     showDislikes: dislikesArePublic(customs),
     showTipName: tipNameShown(customs),
@@ -224,7 +228,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   }), [user, customs]);
 
   const userKey = useMemo(() => {
-    return `${(user as any)?.hideFollowers}|${(user as any)?.isPrivate}|${(user as any)?.hideBadgeAndBalance}|${customs.followVisibility}|${customs.defaultPostVisibility}|${(user as any)?.hideFollowerCounts}|${(user as any)?.showFollowersFollowing}|${(user as any)?.defaultPostVisibility}|${customs.aiScraping}|${customs.showOnline}|${customs.showLastSeen}|${customs.showListening}|${customs.defaultProfileTab}|${customs[DISLIKES_VISIBILITY_KEY]}|${customs[LIKES_VISIBILITY_KEY]}|${customs[TIP_NAME_VISIBILITY_KEY]}|${customs[REPLIES_VISIBILITY_KEY]}|${customs[FOLLOWERS_LIST_VISIBILITY_KEY]}|${customs[FOLLOWING_LIST_VISIBILITY_KEY]}|${customs[DEFAULT_LICENSE_KEY]}|${customs[AUTO_CHAPTERS_KEY]}`;
+    return `${(user as any)?.hideFollowers}|${(user as any)?.isPrivate}|${(user as any)?.hideBadgeAndBalance}|${customs.followVisibility}|${customs.defaultPostVisibility}|${(user as any)?.hideFollowerCounts}|${(user as any)?.showFollowersFollowing}|${(user as any)?.defaultPostVisibility}|${customs.aiScraping}|${customs.showOnline}|${customs.showLastSeen}|${customs.showListening}|${customs.defaultProfileTab}|${customs[DISLIKES_VISIBILITY_KEY]}|${customs[LIKES_VISIBILITY_KEY]}|${customs[TIP_NAME_VISIBILITY_KEY]}|${customs[REPLIES_VISIBILITY_KEY]}|${customs[FOLLOWERS_LIST_VISIBILITY_KEY]}|${customs[FOLLOWING_LIST_VISIBILITY_KEY]}|${customs[DEFAULT_LICENSE_KEY]}|${customs[AUTO_CHAPTERS_KEY]}|${customs[TV_TIPS_CUSTOMS_KEY]}`;
   }, [user, customs]);
 
   /**
@@ -276,6 +280,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     setShowOnline(initial.showOnline);
     setShowLastSeen(initial.showLastSeen);
     setShowListening(initial.showListening);
+    setTvTips(initial.tvTips);
     setAutoChapters(initial.autoChapters);
     setShowDislikes(initial.showDislikes);
     setShowTipName(initial.showTipName);
@@ -338,6 +343,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
       setShowOnline(initial.showOnline);
       setShowLastSeen(initial.showLastSeen);
       setShowListening(initial.showListening);
+      setTvTips(initial.tvTips);
       setAutoChapters(initial.autoChapters);
       setShowDislikes(initial.showDislikes);
       setShowTipName(initial.showTipName);
@@ -432,6 +438,12 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   const handleToggleShowListening = useCallback((value: boolean) => {
     setShowListening(value);
     saveSetting({}, { showListening: value ? 'on' : 'off' });
+  }, [saveSetting]);
+
+  // Same customs key and values as web (lib/tv-tips): absent/'on' = straight from the TV, 'off' = ask here.
+  const handleToggleTvTips = useCallback((value: boolean) => {
+    setTvTips(value);
+    saveSetting({}, { [TV_TIPS_CUSTOMS_KEY]: value ? 'on' : 'off' });
   }, [saveSetting]);
 
   const handleToggleAutoChapters = useCallback((value: boolean) => {
@@ -1058,6 +1070,8 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
           <Divider />
           <ColdWalletRow />
           <Divider />
+          <LinkedWalletsRow />
+          <Divider />
           <WalletDeviceUnlockRow />
           <Divider />
           <SettingsLinkRow
@@ -1089,6 +1103,17 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
             description={t('settings.tvRequestsDesc')}
             onPress={() => navigation?.navigate(ScreenNames.TvRequests)}
           />
+          <Divider />
+          <SettingsAnchor id="tv-tips">
+            <SettingsToggleRow
+              icon="Tv"
+              label={t('settings.tvTips')}
+              description={t('settings.tvTipsDesc')}
+              value={tvTips}
+              onValueChange={handleToggleTvTips}
+              disabled={saving}
+            />
+          </SettingsAnchor>
           <Divider />
           <SettingsLinkRow
             icon="EyeOff"

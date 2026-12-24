@@ -105,6 +105,8 @@ import AccountBadge from "../common/AccountBadge";
 import BuyDhbSheet from "../Dpay/BuyDhbSheet";
 import { tokensWord } from "../../libs/token-label";
 import { GIFT_TIERS, tierFromAmount } from "../../config/gift-tiers";
+import TipVoiceNote from "./TipVoiceNote";
+import { TIP_VOICE_SECONDS, uploadTipVoice, type TipVoiceClip } from "../../libs/tipVoice";
 
 /** The live gift ladder, cheapest first: what each amount plays on stream. */
 const GIFT_LADDER = [...GIFT_TIERS].sort((a, b) => a.min - b.min);
@@ -199,6 +201,8 @@ export interface GlassTipSheetProps {
      *  `receipt` instead, with the public message that went with it. */
     paid?: {
       chainId?: number; payer?: string; receipt?: string; message?: string;
+      /** The sender's own recording of that message, when they made one. */
+      voice?: string;
       /** The size of the gift in DHB, when it was paid in USDC or USDT. */
       giftAmount?: number;
     },
@@ -329,6 +333,10 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   // the server posts it only once the tip confirms.
   const [message, setMessage] = useSurfaceDraft("components/Tip/GlassTipSheet.tsx:message", "", `${toAddress}:${tokenId ?? ""}`);
   const [messagePrivate, setMessagePrivate] = useState(false);
+  // A live gift's line can be said in the sender's own voice instead of typed.
+  const [giftVoice, setGiftVoice] = useState<TipVoiceClip | null>(null);
+  const sentVoice = useRef<{ uri: string; key: string } | null>(null);
+  const [voiceRecording, setVoiceRecording] = useState(false);
   const tipMessage = useRef<{ id: string; submitted: boolean } | null>(null);
   const pendingConfirmation = useRef<{ hash?: string; amount: number; confirm: () => Promise<void> } | null>(null);
 
@@ -418,6 +426,9 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   const canMessage = commentId == null && tokenId > 0 && !isSolanaTip && !isLocked;
   const messageText = canMessage ? message.trim() : "";
   const messageTooLong = Math.max(messageText.length, TIP_MESSAGE_MAX_LENGTH) !== TIP_MESSAGE_MAX_LENGTH;
+  // The room hears the recording, so it only goes with a public line on a Tokens gift.
+  const voiceOffered = !!giftTiers && useApp && canMessage && !messagePrivate;
+  const voiceClip = voiceOffered ? giftVoice : null;
   const disableSend =
     messageTooLong || isBusy || privacyChecking || recipientPrivate || numericAmount <= 0 || overLimit || isSelf || belowDirectMin
     || (directBalance != null && numericAmount > directBalance)
@@ -452,6 +463,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
     setPhase(pending ? 'pending' : 'idle');
     setTipError(pending ? t('staking.pendingSubmitted', { amount: pending.amount.toLocaleString() }) + '\n' + (pending.hash ?? '') : null);
     setLastAmount(null);
+    setGiftVoice(null);
   }, [isLocked, lockedAmount, t, setAmount]);
 
   // ── Quick amount press ───────────────────────────────────────────────────
@@ -568,6 +580,21 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
           return;
         }
         setPhase("sending");
+        // The recording is stored first: a gift is never paid for a clip that did not arrive.
+        let voice: string | undefined;
+        if (voiceClip) {
+          try {
+            if (sentVoice.current?.uri !== voiceClip.uri) {
+              sentVoice.current = { uri: voiceClip.uri, key: await uploadTipVoice(voiceClip) };
+            }
+            voice = sentVoice.current.key;
+          } catch {
+            setPhase("error");
+            haptic.error();
+            setTipError(t("liveGift.voiceFailed", "Your recording was not sent. Try again, or remove it."));
+            return;
+          }
+        }
         if (!appTipKey.current) appTipKey.current = newAppTokenKey();
         if (giftTiers) noteSentGift(appTipKey.current);
         try {
@@ -583,6 +610,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
             ...(giftTiers ? {
               selectedTier: tierFromAmount(numericAmount).name,
               ...(messageText && !messagePrivate ? { message: messageText.slice(0, 200) } : {}),
+              ...(voice ? { voice } : {}),
             } : {}),
           });
           appTipKey.current = null;
@@ -607,7 +635,10 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
           onSuccess?.(numericAmount, undefined, {
             receipt: res.receipt,
             message: sentMessage && !messagePrivate ? messageText || undefined : undefined,
+            voice,
           });
+          sentVoice.current = null;
+          setGiftVoice(null);
           setAmount.complete(amount, "");
           setSelectedPreset(null);
         } catch (e: any) {
@@ -863,7 +894,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
     payWith,
     canPayWithOther,
     directToken,
-    messageText, messagePrivate, message, setMessage,
+    messageText, messagePrivate, message, setMessage, voiceClip,
     useApp, user, queryClient,
     t, setAmount, amount]);
 
@@ -1259,18 +1290,26 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                             </Text>
                           ) : null}
                         </View>
+                        {voiceOffered ? (
+                          <TipVoiceNote clip={giftVoice} onClip={setGiftVoice} maxSeconds={TIP_VOICE_SECONDS} disabled={isBusy} onRecording={setVoiceRecording} />
+                        ) : null}
                       </View>
-                      <View style={[styles.stageEnd, { opacity: messageTooLong ? 0.45 : 1 }]}>
+                      {voiceClip ? (
+                        <Text style={styles.voiceHint} numberOfLines={2}>
+                          {t("liveGift.voiceHint", "Everyone watching hears your recording instead of the read-aloud voice.")}
+                        </Text>
+                      ) : null}
+                      <View style={[styles.stageEnd, { opacity: messageTooLong || voiceRecording ? 0.45 : 1 }]}>
                         <LinearGradient colors={ACCENT_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.sendGradient}>
                           <TouchableOpacity
                             testID="tip-next"
                             onPress={() => goStage("confirm")}
-                            disabled={messageTooLong}
+                            disabled={messageTooLong || voiceRecording}
                             activeOpacity={0.7}
                             style={styles.sendBtn}
                           >
                             <Text style={styles.sendBtnText} numberOfLines={1}>
-                              {messageText.trim() ? t("common.next", "Next") : t("tip.skipNote", "Skip")}
+                              {messageText.trim() || voiceClip ? t("common.next", "Next") : t("tip.skipNote", "Skip")}
                             </Text>
                           </TouchableOpacity>
                         </LinearGradient>
@@ -1296,6 +1335,19 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                           <Text style={styles.unitText}>{unitWord}</Text>
                         </View>
                         {playsLine}
+                        {voiceClip ? (
+                          <TouchableOpacity
+                            testID="tip-voice-shown"
+                            accessibilityRole="button"
+                            onPress={isBusy ? undefined : backStage}
+                            activeOpacity={0.7}
+                            style={styles.noteShown}
+                          >
+                            <Icon name="Mic" size={14} color="#F9FBFF" />
+                            <Text style={styles.noteShownText} numberOfLines={1}>{t("liveGift.voiceNote", "Your voice")}</Text>
+                            <Text style={styles.noteShownEdit}>{t("common.edit", "Edit")}</Text>
+                          </TouchableOpacity>
+                        ) : null}
                         {canMessage && messageText.trim() ? (
                           <TouchableOpacity
                             testID="tip-note-shown"
@@ -1729,6 +1781,13 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     padding: 0,
     textAlignVertical: "top",
+  },
+  voiceHint: {
+    marginTop: 8,
+    color: "rgba(249,251,255,0.7)",
+    fontSize: 12,
+    lineHeight: 16,
+    textAlign: "center",
   },
   noteFoot: {
     flexDirection: "row",
