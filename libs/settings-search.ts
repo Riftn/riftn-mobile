@@ -155,7 +155,6 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'messages', anchor: 'free-dm-access', label: 'Free DM Access List', labelKey: 'screens.freeDmAccessList', keywords: 'bypass fee list free add remove username' },
   { tab: 'messages', anchor: 'message-preferences', label: 'Show status bar', labelKey: 'notes.showStatusBar', keywords: 'restore hidden statuses' },
   { tab: 'messages', anchor: 'message-preferences', label: 'Suggested replies', labelKey: 'settings.smartReplies', keywords: 'ai smart reply drafts orb suggestions' },
-  { tab: 'messages', anchor: 'message-preferences', label: 'Time and ticks on every message', labelKey: 'settings.everyTick', keywords: 'read receipt seen sent check marks chat dm' },
   { tab: 'messages', anchor: 'message-preferences', label: 'Preferences', labelKey: 'settings.preferences', keywords: 'encryption' },
   { tab: 'team', anchor: 'team', label: 'Team', labelKey: 'teamAccess.title', keywords: 'team members helpers manager assistant staff admin editor contributor roles permissions share account delegate access invite agency social media manager' },
 

@@ -395,7 +395,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
         ) : null}
         {holding || (storiesEnabled && isLoading) ? [0, 1, 2].map((index) => <LoadingPill key={`loading-${index}`} />) : null}
         {liveOne.map((item) => (
-          <LiveTile key={liveKey(item)} item={item} seen={viewed.has(liveKey(item))} single={single} onOpen={() => openPlaylist(item.wallet, viewing(liveKey(item), () => openLive(item)))}
+          <LiveTile key={liveKey(item)} item={item} seen={item.kind === "stage" && viewed.has(liveKey(item))} single={single} onOpen={() => openPlaylist(item.wallet, viewing(liveKey(item), () => openLive(item)))}
             onMenu={() => setMenu({ target: { kind: item.kind, ids: [liveKey(item)], creator: item.wallet, open: viewing(liveKey(item), () => openLive(item)) } })} />
         ))}
         {lobbyOne.map(room => (
