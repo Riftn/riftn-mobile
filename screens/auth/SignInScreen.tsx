@@ -975,8 +975,9 @@ function SignInFlow({ navigation, isFocused, onClose }: {
                 setLoginViewportHeight(steadyHeight(event.nativeEvent.layout.height));
               }
             }}
-            contentContainerStyle={{ flexGrow: 1 }}
-            className="px-6"
+            // LoginShortsStack counts on exactly 24 here. `px-6` is 21 on a phone
+            // (a rem is 14), which left the clips 3 off centre.
+            contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24 }}
           >
             <View style={{ marginBottom: 20 }}>
               <LoginShortsStack active={isFocused && !showLoader} viewportHeight={loginViewportHeight} reservedHeight={loginFormHeight + 20} />

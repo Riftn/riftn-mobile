@@ -17,13 +17,17 @@ const AccentButtonGradient: React.FC<{
   borderRadius?: number;
   /** Fixed brand surfaces such as maintenance use System's monochrome material. */
   neutral?: boolean;
-}> = ({ children, style, borderRadius = 12, neutral = false }) => {
+  /** The caller paints its label in `skin.centreIcon`, so it can sit on Scroller's solid key. */
+  inked?: boolean;
+}> = ({ children, style, borderRadius = 12, neutral = false, inked = false }) => {
   const { skin, isMinimal, isLight, theme } = useAppTheme();
   if (theme === "immersive" && !neutral) {
     return <View style={[style, { borderRadius, overflow: "hidden", backgroundColor: "#383838" }]}>{children}</View>;
   }
-  // Scroller has no glass: its quiet buttons are one flat grey.
-  if (theme === "scroller" && neutral) {
+  // Scroller has no glass: its quiet buttons are one flat grey. Its solid key
+  // is white (black in the light mode), so a caller with a fixed white label
+  // would draw a blank bar on it: only callers that ink their own label get it.
+  if (theme === "scroller" && (neutral || !inked)) {
     return <View style={[{ borderRadius, overflow: "hidden", backgroundColor: "#262628" }, style]}>{children}</View>;
   }
   if (isMinimal && !neutral) {
