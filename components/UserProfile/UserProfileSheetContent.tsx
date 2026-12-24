@@ -238,8 +238,8 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
 
   const handleMenuTip = useCallback(() => {
     if (paymentsHidden) return;
-    closeMenuThen(() => setShowTip(true));
-  }, [closeMenuThen, paymentsHidden]);
+    closeMenuThen(() => requireAuth(() => setShowTip(true)));
+  }, [closeMenuThen, paymentsHidden, requireAuth]);
 
   const handleAskAi = useCallback((prompt: ProfileAsk) => {
     if (!onAskAi) return;

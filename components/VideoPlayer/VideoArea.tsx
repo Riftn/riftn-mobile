@@ -211,10 +211,10 @@ const VideoArea: React.FC<VideoAreaProps> = ({
         </Text>
         <TouchableOpacity
           onPress={handleSignIn}
-          className="mt-4 bg-white/10 border border-white/20 rounded-xl px-5 py-2"
+          className="mt-4 min-h-[44px] items-center justify-center bg-white/10 border border-white/20 rounded-[10px] px-5"
           activeOpacity={0.85}
         >
-          <Text className="text-white text-xs font-semibold">
+          <Text className="text-white text-sm font-semibold">
             {t("common.signIn")}
           </Text>
         </TouchableOpacity>
@@ -234,10 +234,10 @@ const VideoArea: React.FC<VideoAreaProps> = ({
         </Text>
         <TouchableOpacity
           onPress={handleSignIn}
-          className="mt-4 bg-white/10 border border-white/20 rounded-xl px-5 py-2"
+          className="mt-4 min-h-[44px] items-center justify-center bg-white/10 border border-white/20 rounded-[10px] px-5"
           activeOpacity={0.85}
         >
-          <Text className="text-white text-xs font-semibold">
+          <Text className="text-white text-sm font-semibold">
             {t("common.signIn")}
           </Text>
         </TouchableOpacity>
@@ -291,12 +291,12 @@ const VideoArea: React.FC<VideoAreaProps> = ({
           </Text>
           <TouchableOpacity
             onPress={verifying ? undefined : verifyHoldings}
-            className="mt-4 bg-white/15 border border-white/25 rounded-xl px-5 py-2 flex-row items-center"
+            className="mt-4 min-h-[44px] bg-white/15 border border-white/25 rounded-[10px] px-5 flex-row items-center"
             style={{ gap: 6, opacity: verifying ? 0.6 : 1 }}
             activeOpacity={0.85}
           >
             {verifying && <ActivityIndicator size="small" color="#fff" />}
-            <Text className="text-white text-xs font-semibold">
+            <Text className="text-white text-sm font-semibold">
               {verifying
                 ? t("copy.48201f5584e2", { defaultValue: "Checking your balance…" })
                 : t("copy.ff701a069af2", { defaultValue: "Verify & Unlock" })}
@@ -305,10 +305,10 @@ const VideoArea: React.FC<VideoAreaProps> = ({
           {showPurchaseOffer && (
           <TouchableOpacity
             onPress={() => (DIGITAL_PURCHASES_ENABLED ? handleTopUp(neededAmt, neededSymbol) : openWebPurchase("/app/buy"))}
-            className="mt-2 bg-white/10 border border-white/20 rounded-xl px-5 py-2"
+            className="mt-2 min-h-[44px] items-center justify-center bg-white/10 border border-white/20 rounded-[10px] px-5"
             activeOpacity={0.85}
           >
-            <Text className="text-white text-xs font-semibold">
+            <Text className="text-white text-sm font-semibold">
               {t("dpay.topUp")}
             </Text>
           </TouchableOpacity>
@@ -351,10 +351,10 @@ const VideoArea: React.FC<VideoAreaProps> = ({
             </Text>
             <TouchableOpacity
               onPress={goToSettings}
-              className="mt-4 bg-white/10 border border-white/20 rounded-xl px-5 py-2"
+              className="mt-4 min-h-[44px] items-center justify-center bg-white/10 border border-white/20 rounded-[10px] px-5"
               activeOpacity={0.85}
             >
-              <Text className="text-white text-xs font-semibold">{t("player.openSettings")}</Text>
+              <Text className="text-white text-sm font-semibold">{t("player.openSettings")}</Text>
             </TouchableOpacity>
           </View>
         );
@@ -383,7 +383,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
                 activeOpacity={0.85}
               >
                 <Ionicons name="pricetag-outline" size={16} color="#fff" />
-                <Text className="text-white text-xs font-semibold">
+                <Text className="text-white text-sm font-semibold">
                   {t("walletSetup.unlock")}
                 </Text>
               </TouchableOpacity>
@@ -412,10 +412,10 @@ const VideoArea: React.FC<VideoAreaProps> = ({
           {minterAddress ? (
             <TouchableOpacity
               onPress={() => showUserProfile(minterAddress, { source: 'subscriber-gate' })}
-              className="mt-4 bg-white/10 border border-white/20 rounded-xl px-5 py-2"
+              className="mt-4 min-h-[44px] items-center justify-center bg-white/10 border border-white/20 rounded-[10px] px-5"
               activeOpacity={0.85}
             >
-              <Text className="text-white text-xs font-semibold">{t("player.viewPlans")}</Text>
+              <Text className="text-white text-sm font-semibold">{t("player.viewPlans")}</Text>
             </TouchableOpacity>
           ) : null}
         </View>

@@ -56,7 +56,7 @@ it.each(['012345', '٠١٢٣٤٥', '۰۱۲۳۴۵'])('submits the six digits of %
   act(() => tree.unmount());
 });
 
-it.each(['65', '654321'])('submits a pasted email code in place of %s', (previous) => {
+it.each(['65', '654321'])('checks a pasted email code by itself in place of %s', (previous) => {
   const submit = jest.fn();
   let tree!: ReturnType<typeof create>;
   act(() => {
@@ -64,7 +64,23 @@ it.each(['65', '654321'])('submits a pasted email code in place of %s', (previou
   });
   const field = () => tree.root.findByType('Field' as any);
   act(() => field().props.onChangeText(previous));
+  submit.mockClear();
   act(() => field().props.onChangeText(field().props.value + '012 345'));
+  expect(submit.mock.calls).toEqual([['012345']]);
+  // The same six digits again are not a new answer.
+  act(() => field().props.onChangeText('012345'));
+  expect(submit).toHaveBeenCalledTimes(1);
+  act(() => tree.unmount());
+});
+
+it('waits for Verify while the passkey offer is still open', () => {
+  const submit = jest.fn();
+  let tree!: ReturnType<typeof create>;
+  act(() => {
+    tree = create(<EmailCodeEntry checksItself={false} email="+14155552671" onSubmit={submit} onBack={jest.fn()} onResend={jest.fn()} />);
+  });
+  const field = () => tree.root.findByType('Field' as any);
+  act(() => field().props.onChangeText('012345'));
   expect(submit).not.toHaveBeenCalled();
   act(() => field().props.onSubmitEditing());
   expect(submit.mock.calls).toEqual([['012345']]);
@@ -82,6 +98,7 @@ it('keeps the code on a limited email resend and clears it after replacement', (
   expect(tree.root.findByProps({ label: 'auth.resendCodeIn' }).props.disabled).toBe(true);
   act(() => tree.update(<EmailCodeEntry {...props} codeRevision={1} />));
   expect(field().props.value).toBe('');
+  props.onSubmit.mockClear();
   act(() => field().props.onSubmitEditing());
   expect(props.onSubmit).not.toHaveBeenCalled();
   act(() => tree.unmount());

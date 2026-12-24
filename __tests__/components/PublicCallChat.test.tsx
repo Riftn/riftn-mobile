@@ -47,7 +47,7 @@ jest.mock("react-native-reanimated", () => ({
   __esModule: true, default: { View: "View" }, useSharedValue: (value: number) => ({ value }), useAnimatedStyle: () => ({}),
 }));
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }) }));
-jest.mock("../../context/AuthContext", () => ({ useUser: () => ({ walletAddress: "Me" }) }));
+jest.mock("../../context/AuthContext", () => ({ useAuthActions: () => ({ requireAuth: (run: () => void) => run() }), useUser: () => ({ walletAddress: "Me" }) }));
 jest.mock("../../context/UserProfileSheetContext", () => ({ useUserProfileSheet: () => ({}) }));
 jest.mock("../../hooks/useLiveChat", () => ({ useLiveChat: (room?: string) => mockLiveChat(room) }));
 jest.mock("../../components/Tip/GlassTipSheet", () => () => null);

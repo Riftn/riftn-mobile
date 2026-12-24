@@ -499,6 +499,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
 
   // Tip-a-comment state + per-comment totals from tip_records
   const [tipComment, setTipComment] = useState<Comment | null>(null);
+  const openTipComment = useCallback((target: Comment) => requireAuth(() => setTipComment(target)), [requireAuth]);
   // Author-only who-liked list, opened from an own comment's like button.
   const [likersCommentId, setLikersCommentId] = useState<number | null>(null);
   // Every comment tip on this post, in one query, plus the five best-tipped
@@ -1515,7 +1516,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
             isReply={isReply}
             onUserPress={handleUserPress}
             onReply={handleReplyPress}
-            onTip={setTipComment}
+            onTip={openTipComment}
             tipTotal={tipTotals[Number(c.id)]}
             viewerTipped={!!viewerWallet && !!tipTippers[Number(c.id)]?.includes(viewerWallet)}
             onLike={handleLikeComment}
