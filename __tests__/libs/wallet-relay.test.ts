@@ -22,6 +22,29 @@ describe('wallet relay readiness', () => {
     expect(relay.transportOpen).toHaveBeenCalledTimes(1);
   });
 
+  const working = (request: jest.Mock) => ({
+    connected: true, request, subscriber: { topics: ['a'] }, handleBatchMessageEvents: jest.fn().mockResolvedValue(undefined),
+    restartTransport: jest.fn().mockResolvedValue(undefined),
+  });
+
+  it('keeps a socket that answers, and collects what was waiting', async () => {
+    const relay = working(jest.fn().mockResolvedValue({ messages: [{ topic: 'a' }] }));
+    await prepareWalletRelay({ client: { core: { relayer: relay } } });
+    expect(relay.request).toHaveBeenCalledWith({ method: 'irn_batchFetchMessages', params: { topics: ['a'] } });
+    expect(relay.handleBatchMessageEvents).toHaveBeenCalledWith([{ topic: 'a' }]);
+    expect(relay.restartTransport).not.toHaveBeenCalled();
+  });
+
+  it('replaces a socket that says nothing', async () => {
+    jest.useFakeTimers();
+    const relay = working(jest.fn(() => new Promise(() => {})));
+    const ready = prepareWalletRelay({ client: { core: { relayer: relay } } });
+    await jest.advanceTimersByTimeAsync(4_000);
+    await ready;
+    expect(relay.restartTransport).toHaveBeenCalledTimes(1);
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
   it('leaves injected and local providers alone', async () => {
     const request = jest.fn();
     await prepareWalletRelay({ request });
@@ -84,6 +107,7 @@ describe('coming back from the wallet app', () => {
     go('background');
     jest.advanceTimersByTime(900);
     go('active');
+    await Promise.resolve();
     expect(relay.restartTransport).toHaveBeenCalledTimes(1);
     jest.advanceTimersByTime(900);
     answer('0xsigned');

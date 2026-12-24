@@ -4,13 +4,46 @@ type Relay = {
   connected?: boolean;
   restartTransport: () => Promise<void>;
   transportOpen?: () => Promise<void>;
+  request?: (call: { method: string; params: unknown }) => Promise<{ messages?: unknown[] } | undefined>;
+  subscriber?: { topics?: string[] };
+  handleBatchMessageEvents?: (messages: unknown[]) => Promise<void>;
 };
 
-/** Refresh a persisted WalletConnect socket before a request opens another app. */
+/** How long a working connection gets to answer. */
+const PROBE_MS = 4_000;
+
+/** Asks the relay for waiting messages. An answer means the socket still works. */
+async function relayAnswers(relay: Relay): Promise<boolean> {
+  const topics = relay.subscriber?.topics;
+  if (!relay.connected || !relay.request || !topics?.length) return false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const waiting = await Promise.race([
+      relay.request({ method: 'irn_batchFetchMessages', params: { topics } }),
+      new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('Wallet relay is silent')), PROBE_MS); }),
+    ]);
+    if (waiting?.messages?.length) await relay.handleBatchMessageEvents?.(waiting.messages);
+    return true;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Make sure the WalletConnect socket works before a request opens another app.
+ *
+ * A socket that works is left alone. Replacing it takes a few seconds to
+ * finish closing the old one, and the phone goes to the wallet app before
+ * that: the relay then hands the wallet's answer to the old socket and it is
+ * lost, so a signature given in the wallet never arrives here.
+ */
 export async function prepareWalletRelay(provider: any): Promise<void> {
   const relay: Relay | undefined = provider?.signer?.client?.core?.relayer
     ?? provider?.client?.core?.relayer;
   if (typeof relay?.restartTransport !== 'function') return;
+  if (await relayAnswers(relay)) return;
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     await Promise.race([
