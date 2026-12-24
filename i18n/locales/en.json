@@ -2793,6 +2793,8 @@
     "autoChaptersDesc": "Videos with speech get chapters under the player. Times you write in the caption always show.",
     "showDislikes": "Show my dislikes to everyone",
     "showDislikesDesc": "Anyone can open the Dislikes tab on your profile. When this is off, only you can see it.",
+    "showTipName": "Show my name when I tip",
+    "showTipNameDesc": "People you tip see who it came from. Turn this off and they see \"Someone\" on their Earnings, in the notification and in their balance history. A tip you send with a message or during a live still shows your name.",
     "showLikes": "Show my likes to everyone",
     "showLikesDesc": "Your name shows when you like or react to a post, and anyone can open the Likes tab on your profile. Off by default, so only you can see what you liked.",
     "showReplies": "Show my replies on my profile",
@@ -9422,6 +9424,24 @@
       "badFeed": "That link does not look like a podcast feed.",
       "tooMany": "Import up to 20 episodes at a time."
     }
+  },
+  "supporters": {
+    "tab": "Supporters",
+    "top": "Top",
+    "topTipper": "Your top tipper, last 30 days",
+    "tally": "Tips: {{n}} · {{amount}} tokens",
+    "tips": "Tips: {{n}}",
+    "latest": "Latest tips",
+    "seeAll": "See all",
+    "onPost": "On \"{{post}}\" · {{when}}",
+    "topSupporter": "Top supporter",
+    "nameless": "Prefers not to be named",
+    "tip": "Tip",
+    "people": "People: {{n}}",
+    "hint": "A bigger picture means more tips. Tap one to see theirs.",
+    "empty": "Nobody tipped in this time. People who tip you show up here.",
+    "loadFailed": "Couldn't load your supporters",
+    "onlyYou": "Only you can see this page."
   },
   "earningsInsights": {
     "tab": "Insights",

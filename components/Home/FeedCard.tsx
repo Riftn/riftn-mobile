@@ -105,6 +105,7 @@ import FeedImageGallery from "./FeedImageGallery";
 import PostTapSurface from "./PostTapSurface";
 import { ErrorBoundary } from "../ErrorBoundary";
 import LiveFeedPreview from "../common/LiveFeedPreview";
+import LiveVideoGifts from "../common/LiveVideoGifts";
 import LiveFeedReactionFlow, { type SelfReaction } from "../LiveProducer/LiveFeedReactionFlow";
 import { useWebSocketApi } from "../../context/WebSocketContext";
 import { liveReactionType } from "../../libs/live-reaction-flow";
@@ -2439,6 +2440,16 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
            drawn banner, never an empty slab. */
         <EntityCover kind="live" source={{ id: liveCoverId, title: liveFallbackLabel }} style={StyleSheet.absoluteFill} />
       )}
+      {/* Gifts play on the picture: the room's, and one sent from this card. */}
+      {isCurrentlyLive && livePlayableUrl && !isActuallyGated && liveReactionStreamId ? (
+        <LiveVideoGifts
+          key={String(liveReactionStreamId)}
+          streamId={String(liveReactionStreamId)}
+          creator={minterAddress}
+          inView={!!isVisible}
+          watching={!!isVisible && isAutoplayActive && !livePaused}
+        />
+      ) : null}
       {/* An ended stream with no replay yet says where the replay
           stands instead of looking like a broken player. */}
       {!livePlayableUrl && !!replayStateLabel && (
@@ -2759,7 +2770,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           giftTiers={isLive && isCurrentlyLive}
           giftOnStage
           onSuccess={(amount, _txHash, paid) => {
-            if (isLive && isCurrentlyLive) playSentGift({ amount: paid?.giftAmount ?? amount, message: paid?.message });
+            if (isLive && isCurrentlyLive) playSentGift({ amount: paid?.giftAmount ?? amount, message: paid?.message }, minterAddress);
           }}
         />
       ) : null}

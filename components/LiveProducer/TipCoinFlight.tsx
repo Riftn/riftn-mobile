@@ -101,7 +101,7 @@ const Amount = memo(({ amount, big, still }: { amount: number; big: boolean; sti
  * Who sent the tip: their own picture, or their letter when they have none.
  * The coin is only for a tip with no name on it.
  */
-const TipperFace = ({ item }: { item: TipAnimationItem }) => {
+export const TipperFace = ({ item }: { item: TipAnimationItem }) => {
   const uri = item.avatarImageUrl ? getAvatarUrl(item.avatarImageUrl, 32) : null;
   const fallbackUri = getWalletAvatarUrl(item.address, 32, item.avatarImageUrl);
   if (!uri && !tipperHasName(item.username)) return <DhbCoin size={32} label="" style={styles.mark} />;

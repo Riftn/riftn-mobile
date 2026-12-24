@@ -244,7 +244,7 @@ export type AppStackParamList = {
    * in a component, `emitProfileDeepLink()` outside one.
    */
   [ScreenNames.Profile]: { tab?: string } | undefined;
-  [ScreenNames.Earnings]: { initialTab?: "overview" | "insights" | "sources" | "posts" | "transactions" | "audience" | "compare" } | undefined;
+  [ScreenNames.Earnings]: { initialTab?: "overview" | "supporters" | "insights" | "sources" | "posts" | "transactions" | "audience" | "compare" } | undefined;
   /** Menu entries deep-link to a tab: Bookmarks opens "saved". */
   [ScreenNames.MyLibrary]: { initialTab?: "saved" | "folders" | "liked" | "watched" } | undefined;
   [ScreenNames.FullscreenVideo]: {
@@ -311,7 +311,7 @@ export type AppStackParamList = {
   /** The PlayCoins wallet: your play coins, make your own, the most held. */
   [ScreenNames.PlayCoins]: undefined;
   /** Your week: tips, likes and views on your posts over the last 7 days (Money > Earnings). */
-  [ScreenNames.MyWeek]: { initialTab?: "overview" | "insights" } | undefined;
+  [ScreenNames.MyWeek]: { initialTab?: "overview" | "supporters" | "insights" } | undefined;
   [ScreenNames.FractionEarnings]: undefined;
   /** One PlayCoin's game, by symbol. */
   [ScreenNames.PlayCoin]: { symbol: string };

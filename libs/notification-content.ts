@@ -183,7 +183,9 @@ export function localizedNotificationContent(
       : t('notifications.badgeTierLost');
   }
   if (item.type === 'community_chat') return communityChatSentence(item, t);
-  const name = item.actor?.displayName || item.actorUsername || item.actor?.username || item.latestActorNames?.[0] || item.actorAddress;
+  const name = item.actor?.displayName || item.actorUsername || item.actor?.username || item.latestActorNames?.[0] || item.actorAddress
+    // Somebody who tips without their name.
+    || (item.type === 'tip' ? t('digest.someone', { defaultValue: 'Someone' }) : '');
   if (!name) return fractionSaleContent(item, t);
   const count = item.aggregatedCount ?? 1;
   const multipleActors = count > 1 && (item.type === 'following' || new Set(item.latestActorNames).size > 1);

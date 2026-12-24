@@ -35,6 +35,7 @@ import { theme } from "../theme";
 import { DayRow, EarningsCalendar, StoodOut, TopPosts, UsualKey, chartPins, useSwings } from "../components/Earnings/EarningsHighlights";
 import { monthRange } from "../libs/earnings-insights";
 import { InsightsTab } from "../components/Earnings/InsightsTab";
+import { SupportersTab, TippersOverview } from "../components/Earnings/Supporters";
 import EarningsComparisonCard from "../components/Earnings/EarningsComparisonCard";
 import { CommandSections } from "./CommandCentreScreen";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -59,7 +60,7 @@ import { earningPostLink } from "../libs/earning-post-link";
 
 type Preset = "today" | "yesterday" | "7" | "30" | "90" | "month" | "year" | "all" | "custom";
 const PRESETS: Preset[] = ["today", "yesterday", "7", "30", "90", "month", "year", "all", "custom"];
-type Tab = "overview" | "insights" | "sources" | "posts" | "transactions" | "audience" | "compare";
+type Tab = "overview" | "supporters" | "insights" | "sources" | "posts" | "transactions" | "audience" | "compare";
 const CHART_HEIGHT = 140;
 const MUTED = "#A1A1AA";
 
@@ -349,6 +350,7 @@ function Overview({ data, previous, compare, onCompare, onSource, onWallet, onPo
         <ChartChange now={data.totals.net} before={data.previous?.net} format={money} />
         <HeroChart data={data} previous={compare ? previous : null} />
       </PageSection>
+      <TippersOverview onAll={() => onSource("tips")} />
       {data.granularity === "day" ? (
         <StoodOut
           days={data.buckets.map((b) => ({ date: b.key, value: b.net, post: bucketPost(b) }))}
@@ -788,6 +790,7 @@ export default function EarningsScreen() {
 
   const tabs = [
     { id: "overview" as const, label: t("earnings.tabOverview", { defaultValue: "Overview" }) },
+    { id: "supporters" as const, label: t("supporters.tab", { defaultValue: "Supporters" }) },
     { id: "insights" as const, label: t("earningsInsights.tab", { defaultValue: "Insights" }) },
     { id: "sources" as const, label: t("earnings.tabSources", { defaultValue: "Sources" }) },
     { id: "posts" as const, label: t("earnings.tabPosts", { defaultValue: "Posts" }) },
@@ -808,6 +811,8 @@ export default function EarningsScreen() {
     );
   } else if (tab === "audience") {
     body = <Audience tz={tz} enabled={!!isSignedIn} />;
+  } else if (tab === "supporters") {
+    body = <SupportersTab />;
   } else if (tab === "insights") {
     body = <InsightsTab tz={tz} />;
   } else if (tab === "compare") {
