@@ -310,8 +310,8 @@ export const AuthActionsContext = createContext<AuthActionsContextType | undefin
 // Legacy combined context (for backward compatibility)
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const FAKE = { _id: "65ffffffffffffffffffffff", id: "65ffffffffffffffffffffff", username: "sharetest", displayName: "Share test", walletAddress: "0x1111111111111111111111111111111111111111", address: "0x1111111111111111111111111111111111111111", following: [], followers: [], customs: {} } as any;
-const FAKE_STATE = { isLoading: false, isBootLoading: false, isSignedIn: true, needsUsername: false };
+const FAKE = { _id: "65ffffffffffffffffffffff", id: "65ffffffffffffffffffffff", username: "sharetest", displayName: "Share test", avatarImageUrl: "avatars/test.jpg", walletAddress: "0x1111111111111111111111111111111111111111", address: "0x1111111111111111111111111111111111111111", following: [], followers: [], customs: {} } as any;
+const FAKE_STATE = { isLoading: false, isBootLoading: false, isSignedIn: true, needsUsername: false, isFirstTimeUser: false };
 
 // Auth provider props
 interface AuthProviderProps {
