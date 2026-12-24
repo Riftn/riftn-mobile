@@ -21,6 +21,7 @@ import { playSentGift } from "../../libs/sent-gifts";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { WEBSITE_LINK } from "../../config/links";
 
+const JackpotControl = lazy(() => import("../Jackpot/JackpotControl"));
 const GlassTipSheet = lazy(() => import("../Tip/GlassTipSheet"));
 
 // hsla, not hex: System Light flips neutral hex colours.
@@ -53,6 +54,7 @@ export function ActivityControls({ play, author, face, own, accent, following, o
     case "lobby": return <LobbyControl show={show} play={play} face={face} />;
     case "replay": return <ReplayControl url={show.url} onFocus={onFocus} />;
     case "mint": return <MintControl price={show.price} onDone={play.main.run} onFocus={onFocus} />;
+    case "jackpot": return <><Suspense fallback={<View style={styles.fill} />}><JackpotControl onPress={play.main.run} fallback={play.main.label} /></Suspense>{play.share ? <ShareKey path={play.share} /> : null}</>;
     case "post": if (play.heart) return <PostControl tokenId={play.heart} share={play.share} accent={accent} onFocus={onFocus} />;
   }
   if (play.toggle?.type === "rsvp") return <EventControl eventId={play.toggle.eventId} />;
@@ -526,6 +528,7 @@ function PostControl({ tokenId, share, accent, onFocus }: { tokenId: string; sha
 const SHADOW = { textShadowColor: "rgba(0,0,0,0.6)", textShadowRadius: 3, textShadowOffset: { width: 0, height: 0 } };
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   field: { flex: 1, height: 44, borderRadius: 12, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 10, overflow: "hidden", borderWidth: 1, borderColor: CHROME_HAIRLINE },
   fieldOn: { borderColor: "rgba(255,255,255,0.8)" },
   fieldText: { flex: 1, color: "#fff", fontSize: 15, fontWeight: "600" },

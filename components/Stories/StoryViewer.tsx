@@ -185,7 +185,8 @@ export default function StoryViewer({
   const followState = entry ? followStates[entry.author.address.toLowerCase()] : undefined;
   const [justFollowed, setJustFollowed] = useState<string | null>(null);
   const following = !!me && !!entry && (justFollowed === entry.author.address || (followState?.isFollowing ?? entry.following));
-  const canFollow = !own && !following && (!me || (!!followState && !followState.isFollowRequestPending));
+  const house = entry?.items[itemIdx]?.activity?.house;
+  const canFollow = !own && !house && !following && (!me || (!!followState && !followState.isFollowRequestPending));
 
   const [progress, setProgress] = useState(0);
   const [loadedId, setLoadedId] = useState<string | null>(null);
@@ -615,6 +616,9 @@ export default function StoryViewer({
     }
   };
 
+  // A person's face opens their profile, Riftn's own page opens itself.
+  const openAuthor = () => (house ? item.activity!.main.run() : onOpenProfile(entry.author.address));
+
   const followAuthor = () =>
     requireAuth(() => {
       const address = entry.author.address;
@@ -766,8 +770,8 @@ export default function StoryViewer({
             <React.Suspense fallback={null}><ActivityPage play={item.activity} cover={item.posterUrl} face={avatarOf(entry.author, 112)} own={own} paused={still && loaded} muted={muted || (own && !!item.activity.live)} onReady={markActivityReady} /></React.Suspense>
           ) : (linkedPostId == null || linkedKind === "text") && <>{media}{linkedPostId == null ? overlay : null}</>}
           <LinearGradient colors={["rgba(0,0,0,0.7)", "rgba(0,0,0,0)"]} style={[styles.topShade, { height: insets.top + 128 }]} pointerEvents="none" />
-          {/* A live and an event shade themselves, under their own words. */}
-          {item.activity?.live || item.activity?.show?.type === "event" ? null : (
+          {/* A live, an event and the jackpot shade themselves, under their own words. */}
+          {item.activity?.live || item.activity?.show?.type === "event" || item.activity?.show?.type === "jackpot" ? null : (
             <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.35)", "rgba(0,0,0,0.72)"]} style={styles.bottomShade} pointerEvents="none" />
           )}
           {!loaded ? (
@@ -848,7 +852,7 @@ export default function StoryViewer({
             face with Follow as a small glass +, name and age, then bare icons. */}
         <View style={[styles.head, { top: insets.top + 14 }]} pointerEvents="box-none">
           <View style={styles.faceSlot}>
-            <Avatar uri={avatarOf(entry.author, 36)} size={36} name={entry.author.username || entry.author.address} onPress={() => onOpenProfile(entry.author.address)} />
+            <Avatar uri={house ? house.face : avatarOf(entry.author, 36)} size={36} name={entry.author.username || entry.author.address} onPress={openAuthor} />
             {canFollow ? (
               <Pressable
                 onPress={followAuthor}
@@ -864,7 +868,7 @@ export default function StoryViewer({
               </Pressable>
             ) : null}
           </View>
-          <Pressable style={styles.who} accessibilityRole="link" accessibilityLabel={nameOf(entry.author)} onPress={() => onOpenProfile(entry.author.address)}>
+          <Pressable style={styles.who} accessibilityRole="link" accessibilityLabel={nameOf(entry.author)} onPress={openAuthor}>
             <Text style={styles.whoName} numberOfLines={1}>
               {own && !item.activity ? t("stories.yourDay", { defaultValue: "Your day" }) : nameOf(entry.author)}
             </Text>
@@ -1100,7 +1104,8 @@ export default function StoryViewer({
             activityOnly={!!item.activity}
             hideText={item.activity ? hideLabel(item.activity.kind, t, item.activity.show) : !own ? hideLabel("moment", t) : undefined}
             onHideBar={item.activity ? () => { setActivityBarHidden(true); setSheet(null); onClose(); } : undefined}
-            onBlock={item.activity && me && !own ? () => {
+            house={!!house}
+            onBlock={item.activity && me && !own && !house ? () => {
               const ids = item.activity!.hideIds;
               void import("../../services/block.service").then(m => m.blockUser(entry.author.address)).then(() => hideCurrent(ids)).catch(() => toastError(t("common.somethingWentWrong", { defaultValue: "Something went wrong" })));
             } : undefined}
@@ -1119,7 +1124,7 @@ export default function StoryViewer({
             onShareToDm={shareable && me ? () => setSheet("share-dm") : undefined}
             authorAddress={entry.author.address}
             onViewProfile={onOpenProfile}
-            onMute={me ? () => {
+            onMute={me && !house ? () => {
               setSheet(null);
               const address = entry.author.address;
               void muteUser(address)
@@ -1175,6 +1180,7 @@ function ViewerSheet({
   activityOnly,
   onHideBar,
   onBlock,
+  house,
   hideText,
   onHide,
   audience,
@@ -1200,6 +1206,7 @@ function ViewerSheet({
   activityOnly?: boolean;
   onHideBar?: () => void;
   onBlock?: () => void;
+  house?: boolean;
   hideText?: string;
   onHide?: () => void;
   audience: UseInfiniteQueryResult<InfiniteData<Awaited<ReturnType<typeof getStoryViewers>>>>;
@@ -1240,7 +1247,7 @@ function ViewerSheet({
         {kind === "more" && activityOnly ? (
           <>
             {hideText && onHide ? <SheetRow icon="EyeOff" label={hideText} onPress={onHide} /> : null}
-            {!own ? <SheetRow icon="User" label={t("stories.viewProfile", { defaultValue: "View profile" })} onPress={() => onViewProfile(authorAddress)} /> : null}
+            {!own && !house ? <SheetRow icon="User" label={t("stories.viewProfile", { defaultValue: "View profile" })} onPress={() => onViewProfile(authorAddress)} /> : null}
             {onHideBar ? <SheetRow icon="EyeOff" label={t("stories.activity.hideBar", { defaultValue: "Hide activity bar" })} onPress={onHideBar} /> : null}
             {!own && onMute ? <SheetRow icon="VolumeX" label={t("stories.play.muteCreator", { defaultValue: "Mute creator" })} onPress={onMute} /> : null}
             {!own && onBlock ? <SheetRow icon="Ban" label={t("stories.play.blockCreator", { defaultValue: "Block creator" })} danger onPress={onBlock} /> : null}
