@@ -41,7 +41,7 @@ export const AVAILABLE_ARRIVAL_LOOKS: readonly ArrivalLook[] = HAS_SKIA
 export const ARRIVAL_INTRO_MS: Record<ArrivalLook, number> = {
   trace: 300,
   tune: 280,
-  rift: 1100,
+  rift: 900,
   deck: 600,
   glass: 450,
 };

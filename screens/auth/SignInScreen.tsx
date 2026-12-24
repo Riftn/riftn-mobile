@@ -16,7 +16,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuthState, useAuthActions } from "../../context/AuthContext";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { ChainId } from "../../config/constants";
-import { SignInWaitVeil } from "../../components/auth/SignInHandoff";
+import { SignInWaitVeil, warmRift } from "../../components/auth/SignInHandoff";
 import SocialLoginIcons from "../../components/auth/SocialLoginIcons";
 import { TwoFactorSignIn, useScreenTwoFactorPrompt } from "../../components/auth/TwoFactorPromptHost";
 import { ScreenWalletPicker } from "../../components/auth/WalletRuntimeHost";
@@ -151,6 +151,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
   const [failedPhone, setFailedPhone] = useState("");
   const [phoneLate, setPhoneLate] = useState(false);
   const [codeByEmail, setCodeByEmail] = useState(false);
+  useEffect(warmRift, []);
   useEffect(() => {
     if (authStep !== "phone-code" && !failedPhone) return;
     let active = true;
