@@ -1,0 +1,189 @@
+/**
+ * The next event, big, at the top of Events: its picture, a countdown that
+ * ticks, who is going, and Going / Interested right there. Same as web's
+ * NextEventHero.
+ */
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
+import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
+import Avatar from "../common/Avatar";
+import Icon from "../ui/Icon";
+import TranslateButton from "../ui/TranslateButton";
+import { KitButton, PageSection, useKitColors } from "../page/PageKit";
+import { useTranslation as useAutoTranslate } from "../../hooks/useTranslation";
+import { KeepDarkScope } from "../../libs/jsx/tone";
+import { storageImageSource } from "../../libs/cdnImage";
+import { formatEventRange } from "../../libs/date.util";
+import { placeName, timeLeft } from "../../libs/event-timeline";
+import { formatCount } from "../../libs/format-count";
+import { storedAvatarSources } from "../../libs/misc";
+import { personHandle, someone } from "../../libs/person-name";
+import { getEventRsvps, type CommunityEvent, type RsvpStatus } from "../../services/events.service";
+import { getAccountSummaries, type AccountSummary } from "../../services/user.service";
+import GeneratedEventCover from "./GeneratedEventCover";
+import { ShareLinks } from "../../navigation/linking.config";
+import { holdPage } from "../../libs/item-menu";
+
+const FACES = 5;
+
+function useEventFaces(eventId: string) {
+  return useQuery({
+    // Under the guest list's key, so an RSVP refreshes both.
+    queryKey: ["event-rsvps", eventId, "faces"],
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const rows = (await getEventRsvps(eventId)).filter((row) => ["going", "approved", "interested"].includes(row.status));
+      const first = rows
+        .sort((a, b) => Number(b.status !== "interested") - Number(a.status !== "interested"))
+        // A few spare, for accounts that turn out to be banned.
+        .slice(0, FACES * 2)
+        .map((row) => row.wallet_address.toLowerCase());
+      const accounts = await getAccountSummaries(first).catch(() => [] as AccountSummary[]);
+      const byAddress = new Map(accounts.map((account) => [account.address.toLowerCase(), account] as const));
+      return first
+        .filter((address) => !byAddress.get(address)?.isBanned)
+        .slice(0, FACES)
+        .map((address) => ({ address, username: byAddress.get(address)?.username ?? null, avatar: byAddress.get(address)?.avatarImageUrl ?? null }));
+    },
+  });
+}
+
+export default function NextEventHero({ event, rsvp, onRsvp, onOpen, onStarted }: {
+  event: CommunityEvent;
+  rsvp?: RsvpStatus;
+  onRsvp: (event: CommunityEvent, status: "going" | "interested") => void;
+  onOpen: (event: CommunityEvent) => void;
+  /** The countdown reached zero. */
+  onStarted: () => void;
+}) {
+  const { t } = useTranslation();
+  const c = useKitColors();
+  const { width } = useWindowDimensions();
+  const { data: faces = [] } = useEventFaces(event.id);
+  const titleTexts = useMemo(() => ({ title: event.title || "" }), [event.title]);
+  const translation = useAutoTranslate(titleTexts, undefined, true, true, event.id, { showSuccessToast: false });
+  const title = (translation.isTranslated && translation.translatedTexts.title) || event.title;
+
+  const starts = Date.parse(event.starts_at);
+  const [started, setStarted] = useState(() => starts <= Date.now());
+  // Paid events are joined from their own sheet, where the fee is explained.
+  const paid = (event.gate_fee ?? 0) > 0;
+  const mine = rsvp === "approved" ? "going" : rsvp;
+
+  return (
+    <PageSection flush>
+      <KeepDarkScope>
+        <Pressable onPress={() => onOpen(event)}
+          onLongPress={() => holdPage({ title, image: event.cover_image_url, url: ShareLinks.event(event.event_number), open: () => onOpen(event) })}
+          accessibilityRole="button" accessibilityLabel={title}>
+          <View style={styles.picture}>
+            {event.cover_image_url
+              ? <Image source={storageImageSource(event.cover_image_url, width)} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+              : <GeneratedEventCover event={event} variant="art" style={StyleSheet.absoluteFill} />}
+            <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.3)", "rgba(0,0,0,0.86)"]} locations={[0.2, 0.55, 1]} style={StyleSheet.absoluteFill} />
+            <View style={styles.words}>
+              <Text style={styles.when}>
+                {started ? t("events.onNow") : t("events.nextUp")} · {formatEventRange(new Date(starts), null)}
+              </Text>
+              <Text numberOfLines={2} style={styles.title}>{title}</Text>
+              {event.location ? (
+                <View style={styles.place}>
+                  <Icon name="MapPin" size={13} color="#FFFFFF" />
+                  <Text numberOfLines={1} style={[styles.when, { flexShrink: 1, fontWeight: "400" }]}>{placeName(event.location)}</Text>
+                </View>
+              ) : null}
+            </View>
+          </View>
+        </Pressable>
+      </KeepDarkScope>
+      <View style={styles.body}>
+        {translation.shouldShow && translation.isTranslated ? (
+          <TranslateButton
+            inline
+            isTranslated
+            isLoading={translation.isLoading}
+            detectedLanguage={translation.sourceLang}
+            textLang={translation.textLang}
+            onTranslate={translation.handleTranslate}
+            onShowOriginal={translation.handleShowOriginal}
+          />
+        ) : null}
+        {started ? null : <Countdown until={starts} onDone={() => { setStarted(true); onStarted(); }} />}
+        <View style={styles.people}>
+          {faces.length ? (
+            <View style={{ flexDirection: "row" }}>
+              {faces.map((face, i) => (
+                <View key={face.address} style={{ marginLeft: i ? -4 : 0, zIndex: faces.length - i }}>
+                  <Avatar {...storedAvatarSources(face.avatar, face.address, 28)} size={28} name={personHandle(face, someone()).replace("@", "")} />
+                </View>
+              ))}
+            </View>
+          ) : null}
+          <Text className="text-theme-neutrals-400" style={[styles.small, { flexShrink: 1 }]}>
+            {t("events.goingCount", { count: event.going_count || 0 }).replace(String(event.going_count), formatCount(event.going_count))}
+            {" · "}
+            {t("events.interestedCount", { count: event.interested_count || 0 }).replace(String(event.interested_count), formatCount(event.interested_count))}
+          </Text>
+        </View>
+        {paid ? (
+          <KitButton label={t("events.details")} onPress={() => onOpen(event)} />
+        ) : (
+          <View style={styles.answers}>
+            {(["going", "interested"] as const).map((status) => (
+              <KitButton key={status} style={{ flex: 1 }} variant={mine === status ? "primary" : "quiet"} label={t(`events.${status}`)}
+                icon={mine === status ? <Icon name="Check" size={15} color={c.primaryMaterial ? c.primaryInk : "#0B0B0C"} /> : undefined}
+                onPress={() => onRsvp(event, status)} />
+            ))}
+          </View>
+        )}
+      </View>
+    </PageSection>
+  );
+}
+
+/** Its own component, so the tick redraws four numbers and nothing else. */
+function Countdown({ until, onDone }: { until: number; onDone: () => void }) {
+  const { t } = useTranslation();
+  const c = useKitColors();
+  const [now, setNow] = useState(() => Date.now());
+  const done = useRef(onDone);
+  useEffect(() => { done.current = onDone; });
+  useEffect(() => {
+    const id = setInterval(() => {
+      setNow(Date.now());
+      if (Date.now() >= until) { clearInterval(id); done.current(); }
+    }, 1000);
+    return () => clearInterval(id);
+  }, [until]);
+  const left = timeLeft(until, now);
+  const parts: [number, string][] = [
+    [left.days, t("events.days")], [left.hours, t("events.hours")], [left.minutes, t("events.minutes")], [left.seconds, t("events.seconds")],
+  ];
+  return (
+    <View accessibilityRole="timer" style={styles.answers}>
+      {parts.map(([value, label]) => (
+        <View key={label} style={[styles.part, { borderColor: c.hairline }]}>
+          <Text className="text-theme-neutrals-100" style={styles.number}>{value}</Text>
+          <Text className="text-theme-neutrals-400" style={styles.small}>{label}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  picture: { height: 224, overflow: "hidden", backgroundColor: "#18181B" },
+  words: { position: "absolute", left: 16, right: 16, bottom: 16 },
+  when: { color: "#FFFFFF", fontSize: 12, lineHeight: 16, fontWeight: "600" },
+  title: { color: "#FFFFFF", fontSize: 20, lineHeight: 25, fontWeight: "700", marginTop: 4 },
+  place: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 6 },
+  body: { padding: 16, gap: 12 },
+  people: { minHeight: 28, flexDirection: "row", alignItems: "center", gap: 12 },
+  answers: { flexDirection: "row", gap: 8 },
+  part: { flex: 1, alignItems: "center", borderRadius: 10, borderWidth: 1, paddingVertical: 8 },
+  number: { fontSize: 22, lineHeight: 27, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  small: { fontSize: 12, lineHeight: 16 },
+});
