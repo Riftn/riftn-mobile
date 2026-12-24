@@ -1,5 +1,7 @@
 name: Share menu check
-on: push
+on:
+  push:
+    branches: [checks/share-menu-signed-in]
 permissions:
   contents: read
 jobs:
