@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 import type { ShelfEntry, StoryAuthor, StoryItem } from '../../services/stories.service';
-import { activityLabel, type ActivityKind } from './activity';
+import type { ActivityKind } from './activity';
 
 /**
  * Activity that plays inside the Moments viewer (owner 2026-12-21): a live,
@@ -18,11 +18,11 @@ export type ActivityShow =
   | { type: 'stage'; spaceId: string }
   | { type: 'lobby'; game: string; players: number; max: number; cover: string; /** The words on the button when it is a place, not a game. */ enter?: string; /** Straight into the game, past the lobby card. */ seat?: () => void }
   | { type: 'countdown'; at: string; spaceId?: string }
-  | { type: 'replay'; url: string; durationSec?: number }
-  | { type: 'mint'; postId: string; price?: string | null }
-  | { type: 'event'; eventId: string; place?: string | null; going?: number }
+  | { type: 'replay'; url: string; views?: number | null }
+  | { type: 'mint'; postId: string; price?: string | null; chain?: string | null }
+  | { type: 'event'; eventId: string; at?: string; place?: string | null; going?: number }
   | { type: 'jackpot' }
-  | { type: 'post'; text?: string | null; video?: string | null };
+  | { type: 'post'; text?: string | null; video?: string | null; views?: number | null };
 
 /** An answer given in place at the foot of the page: it reads its own state. */
 export type ActivityToggle =
@@ -36,8 +36,8 @@ export interface ActivityPlay {
   hideIds: string[];
   title?: string | null;
   detail?: string | null;
-  /** Short viewer count on a live's badge ("1.2K"). */
-  crowd?: string | null;
+  /** Under the name at the top: since when, or how long until. */
+  when?: string | null;
   /** On-air stream: played muted-or-not right in the page. */
   live?: { streamId: string; urls: string[]; tokenId?: number };
   show?: ActivityShow;
@@ -49,7 +49,7 @@ export interface ActivityPlay {
   second?: ActivityAction;
   /** Post id behind it: a heart at the foot likes the post. */
   heart?: string;
-  /** Link to the page itself, for a share key at the foot. */
+  /** Link to the page itself, for Share in the menu. */
   share?: string;
 }
 
@@ -103,9 +103,14 @@ export function hideLabel(kind: ActivityKind, t: TFunction, show?: ActivityShow)
   }
 }
 
-/** The chip under the name: the same word and colour as the row. */
-export function playLabel(kind: ActivityKind, t: TFunction): string {
-  return kind === 'moment' ? t('stories.momentTag', { defaultValue: 'MOMENT' }) : activityLabel(kind, t);
+/** The one word on the white key at the foot; the full label is read out. */
+export function openWord(kind: ActivityKind, t: TFunction): string {
+  switch (kind) {
+    case 'stream': case 'stage': case 'lobby': return t('stories.activity.join', { defaultValue: 'Join' });
+    case 'replay': return t('stories.activity.watch', { defaultValue: 'Watch' });
+    case 'mint': return t('stories.play.collect', { defaultValue: 'Collect' });
+    default: return t('stories.do.open', { defaultValue: 'Open' });
+  }
 }
 
 /** One person, many things: live first, then lobby, Moments, the rest, then what is coming up. */

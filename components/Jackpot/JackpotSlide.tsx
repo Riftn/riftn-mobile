@@ -1,6 +1,6 @@
 /**
  * The Christmas Jackpot inside the Stories viewer: the tree with the newest
- * players hanging on it, the whole prize, and the clock down to the draw. The
+ * players hanging on it, the whole prize, and the time left to the draw. The
  * draw lands here live, so whoever is watching at midnight sees who won. Same
  * as web src/components/app/jackpot/JackpotSlide.tsx.
  */
@@ -13,13 +13,15 @@ import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Avatar from "../common/Avatar";
-import { DhbCoin } from "../common/DhbCoin";
+import { CardWords, TAG_HEIGHT } from "../Stories/CardWords";
+import { timeLeft } from "../Stories/activity";
 import { XmasFlakes } from "../Christmas/XmasDecor";
 import { useUser } from "../../context/AuthContext";
 import { formatTokens, useJackpotStatus } from "../../libs/jackpot";
 import { storedAvatarSources } from "../../libs/misc";
 import { personName } from "../../libs/person-name";
-import { MAKER_ROOM } from "./JackpotMaker";
+import { tokenLabel } from "../../libs/token-label";
+import { PRIZE_HEIGHT } from "./JackpotMaker";
 import { GlassBauble, useCountdown } from "./JackpotParts";
 
 const SCENE = require("../../assets/jackpot-winter.png");
@@ -71,14 +73,12 @@ export default function JackpotSlide({ onReady }: { onReady: () => void }) {
 
   const winner = data?.result?.winner;
   const drawing = !!data && !winner && (data.status === "locked" || (data.status === "open" && clock.left <= 0));
-  const cells = [
-    ...(clock.days > 0 ? [[clock.days, t("jackpotPage.days", { defaultValue: "Days" })] as const] : []),
-    [clock.hours, t("jackpotPage.hours", { defaultValue: "Hours" })] as const,
-    [clock.minutes, t("jackpotPage.minutes", { defaultValue: "Min" })] as const,
-    [clock.seconds, t("jackpotPage.seconds", { defaultValue: "Sec" })] as const,
-  ];
   const prize = data ? formatTokens(data.result?.prize ?? data.pot, i18n.language) : "";
-  const size = Math.min(66, ((box.width - 24) * 1.3) / Math.max(1, prize.length));
+  const size = Math.min(60, (box.width - 32) / Math.max(1, prize.length) * 1.15);
+  const line = winner ? t("jackpotPage.theyWon", { amount: `${prize} ${tokenLabel()}`, defaultValue: "won {{amount}}" })
+    : drawing ? t("jackpotPage.drawing", { defaultValue: "Drawing the winner…" })
+    : data?.status === "open" ? `${t("jackpotPage.drawIn", { defaultValue: "Draw in" })} ${timeLeft(data.drawAt, Date.parse(data.drawAt) - clock.left)}`
+    : t("jackpotPage.closed", { defaultValue: "Entries are closed" });
   const height = box.height * 0.8;
   const width = height * SCENE_RATIO;
   return (
@@ -100,40 +100,24 @@ export default function JackpotSlide({ onReady }: { onReady: () => void }) {
       <LinearGradient pointerEvents="none" colors={["rgba(7,20,46,0.5)", "rgba(7,20,46,0)", "rgba(7,20,46,0)", "rgba(20,6,14,0.72)", "rgba(20,6,11,1)", "rgba(20,6,11,1)"]}
         locations={[0, 0.14, 0.38, 0.58, 0.76, 1]} style={StyleSheet.absoluteFill} />
       {data ? (
-        <View style={[styles.words, { bottom: insets.bottom + 78 + MAKER_ROOM }]} pointerEvents="none">
+        // The word tag and who made it are drawn by JackpotMaker, over the tap areas.
+        <CardWords kind="jackpot" tag={<View style={styles.tagRoom} />} line={line}
+          title={winner ? <View style={styles.prize}><Text style={styles.name} numberOfLines={1} adjustsFontSizeToFit>{personName(winner)}</Text></View> : (
+            <View style={styles.prize}>
+              <MaskedView maskElement={<Text style={[styles.amount, { fontSize: size, lineHeight: size * 1.2 }]}>{prize}</Text>}>
+                <LinearGradient colors={["#fff8dc", "#f8d57e", "#d9962f"]} locations={[0.15, 0.5, 0.9]}>
+                  <Text style={[styles.amount, styles.unseen, { fontSize: size, lineHeight: size * 1.2 }]}>{prize}</Text>
+                </LinearGradient>
+              </MaskedView>
+              <Text style={styles.unit}>{tokenLabel()}</Text>
+            </View>
+          )}>
           {winner ? (
-            <>
-              <View style={styles.winner}>
-                <Avatar {...storedAvatarSources(winner.avatar, winner.address, 96)} size={84} radius={42} name={personName(winner).replace("@", "")} />
-              </View>
-              <Text style={styles.label}>{t("jackpotPage.winnerTitle", { defaultValue: "We have a Christmas winner!" })}</Text>
-              <Text style={styles.name} numberOfLines={1}>{personName(winner)}</Text>
-            </>
-          ) : <Text style={styles.label}>{t("jackpotPage.eyebrow", { defaultValue: "One night. One winner." })}</Text>}
-          <View style={styles.prize}>
-            <MaskedView maskElement={<Text style={[styles.amount, { fontSize: size, lineHeight: size * 1.2 }]}>{prize}</Text>}>
-              <LinearGradient colors={["#fff8dc", "#f8d57e", "#d9962f"]} locations={[0.15, 0.5, 0.9]}>
-                <Text style={[styles.amount, styles.unseen, { fontSize: size, lineHeight: size * 1.2 }]}>{prize}</Text>
-              </LinearGradient>
-            </MaskedView>
-            <DhbCoin size={size * 0.62} />
-          </View>
-          {drawing ? <Text style={[styles.line, styles.drawing]} accessibilityLiveRegion="polite">{t("jackpotPage.drawing", { defaultValue: "Drawing the winner…" })}</Text>
-            : !winner && data.status === "open" ? (
-              <>
-                <Text style={styles.small}>{t("jackpotPage.drawIn", { defaultValue: "Draw in" })}</Text>
-                <View style={styles.clock} accessibilityRole="timer">
-                  {cells.map(([value, label]) => (
-                    <View key={label} style={styles.cell}>
-                      <Text style={styles.digits}>{String(value).padStart(2, "0")}</Text>
-                      <Text style={styles.unit}>{label}</Text>
-                    </View>
-                  ))}
-                </View>
-              </>
-            ) : null}
-          {winner ? <Text style={styles.line}>{t("jackpotPage.merry", { defaultValue: "Merry Christmas!" })}</Text> : null}
-        </View>
+            <View style={styles.winner}>
+              <Avatar {...storedAvatarSources(winner.avatar, winner.address, 96)} size={84} radius={17} name={personName(winner).replace("@", "")} />
+            </View>
+          ) : null}
+        </CardWords>
       ) : null}
     </View>
   );
@@ -144,18 +128,11 @@ const styles = StyleSheet.create({
   sky: { position: "absolute", left: 0, right: 0, top: 0, height: "9%" },
   star: { position: "absolute", left: "50%", top: "8%", width: 60, height: 60, marginLeft: -30, marginTop: -30, borderRadius: 30, backgroundColor: "rgba(255,226,140,0.28)", boxShadow: "0 0 44px 22px rgba(255,214,110,0.4)" },
   bauble: { position: "absolute", width: BAUBLE, height: BAUBLE, marginLeft: -BAUBLE / 2, marginTop: -BAUBLE / 2, transformOrigin: "50% -30%" },
-  words: { position: "absolute", left: 12, right: 12, alignItems: "center" },
-  label: { color: "#f6dc9a", fontSize: 14, fontWeight: "600", textAlign: "center" },
-  winner: { padding: 3, borderRadius: 45, backgroundColor: "#f3c969", marginBottom: 12 },
-  name: { maxWidth: "100%", color: WHITE, fontSize: 24, fontWeight: "700", lineHeight: 30, marginTop: 2 },
-  prize: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 2, marginBottom: 12 },
+  tagRoom: { height: TAG_HEIGHT },
+  winner: { padding: 3, borderRadius: 20, backgroundColor: "#f3c969" },
+  prize: { height: PRIZE_HEIGHT, maxWidth: "100%", flexDirection: "row", alignItems: "flex-end", gap: 10 },
+  name: { color: WHITE, fontSize: 32, lineHeight: 44, fontWeight: "800", letterSpacing: -0.6 },
   amount: { fontWeight: "800", letterSpacing: -1.5, fontVariant: ["tabular-nums"], writingDirection: "ltr" },
   unseen: { opacity: 0 },
-  small: { color: "rgba(255,255,255,0.8)", fontSize: 13, fontWeight: "600" },
-  clock: { flexDirection: "row", gap: 8, width: "100%", maxWidth: 340, marginTop: 8 },
-  cell: { flex: 1, alignItems: "center", gap: 3, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: "rgba(246,220,154,0.28)", backgroundColor: "rgba(255,255,255,0.09)" },
-  digits: { color: WHITE, fontSize: 32, lineHeight: 36, fontWeight: "700", fontVariant: ["tabular-nums"] },
-  unit: { color: "rgba(255,255,255,0.8)", fontSize: 12, fontWeight: "600" },
-  line: { color: WHITE, fontSize: 16, fontWeight: "600" },
-  drawing: { paddingVertical: 14 },
+  unit: { color: "#f6dc9a", fontSize: 18, lineHeight: 24, fontWeight: "700", marginBottom: 12 },
 });

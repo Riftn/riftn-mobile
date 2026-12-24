@@ -340,6 +340,7 @@ export const iconGlyphs: Partial<Record<string, string>> = {
   Wallet: "\ue204",
   Wand: "\ue246",
   WandSparkles: "\ue35b",
+  Watch: "\ue1ad",
   Waves: "\ue283",
   WifiOff: "\ue1af",
   Wrench: "\ue1b1",

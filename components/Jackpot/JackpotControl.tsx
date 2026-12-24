@@ -1,33 +1,32 @@
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
+import { BarGlass, WHITE, WhiteKey, footStyles } from "../Stories/CardFoot";
 import { useUser } from "../../context/AuthContext";
-import { useJackpotStatus } from "../../libs/jackpot";
+import { formatTokens, useJackpotStatus } from "../../libs/jackpot";
+import { tokenLabel } from "../../libs/token-label";
 
-// hsla, not hex: System Light flips neutral hex colours.
-const INK = "hsla(240,8%,7%,1)";
-
-/** The key under the jackpot in the Stories viewer: enter while you can, look once you are in or it is drawn. */
-export default function JackpotControl({ onPress, fallback }: { onPress: () => void; fallback: string }) {
-  const { t } = useTranslation();
+/** The foot under the jackpot in the Stories viewer: what an entry costs, or that you are in, beside the key that opens it. */
+export default function JackpotControl({ onPress, label }: { onPress: () => void; label: string }) {
+  const { t, i18n } = useTranslation();
   const { data } = useJackpotStatus(!!useUser());
-  const running = data?.status === "open" && Date.parse(data.drawAt) > Date.now() + data.offset;
-  const label = running && data.you?.entered ? `${t("jackpotPage.youreIn", { defaultValue: "You're in" })} · ${fallback}`
-    : running && !data.you?.reason ? t("jackpotPage.enter", { defaultValue: "Enter the jackpot" }) : fallback;
+  const open = data?.status === "open" && Date.parse(data.drawAt) > Date.now() + data.offset;
+  const enter = open && !data.you?.entered && !data.you?.reason;
+  const said = data?.you?.entered ? t("jackpotPage.youreIn", { defaultValue: "You're in" })
+    : open ? `${formatTokens(data.entry, i18n.language)} ${tokenLabel()}`
+    : data?.result ? t("jackpotPage.merry", { defaultValue: "Merry Christmas!" })
+    : data ? t("jackpotPage.closed", { defaultValue: "Entries are closed" }) : "";
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [styles.key, pressed && styles.pressed]}>
-      <View pointerEvents="none" style={styles.fill} />
-      <Text style={styles.text} numberOfLines={1}>{label}</Text>
-      <View pointerEvents="none"><Icon name="ArrowRight" size={18} color={INK} /></View>
-    </Pressable>
+    <>
+      <View style={footStyles.bar}>
+        <BarGlass />
+        {data?.you?.entered ? <Icon name="Check" size={20} color={WHITE} />
+          : open ? <Text style={footStyles.barQuiet}>{t("jackpotPage.entryLabel", { defaultValue: "Entry" })}</Text> : null}
+        <Text style={footStyles.barText} numberOfLines={1}>{said}</Text>
+      </View>
+      <WhiteKey onPress={onPress} label={enter ? t("jackpotPage.enter", { defaultValue: "Enter the jackpot" }) : label}
+        word={enter ? t("stories.do.enter", { defaultValue: "Enter" }) : t("stories.do.open", { defaultValue: "Open" })} />
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  key: { flex: 1, height: 44, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  // On an inner View: theme button material repaints a filled pressable.
-  fill: { ...StyleSheet.absoluteFillObject, borderRadius: 12, backgroundColor: "hsla(0,0%,100%,1)" },
-  pressed: { opacity: 0.85 },
-  text: { flexShrink: 1, color: INK, fontSize: 15, fontWeight: "700" },
-});
