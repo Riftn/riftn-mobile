@@ -17,6 +17,7 @@ import { gifLink } from "../../libs/pasted-gif";
 import { buildCdnPath } from "../../libs/misc";
 import { useSaveGifAction } from "../../hooks/useSaveGifAction";
 import { personName } from "../../libs/person-name";
+import { canScreenshotComment } from "../../libs/post-shot";
 
 export interface CommentLayout {
   x: number;
@@ -145,6 +146,13 @@ const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
   const [threadTarget, setThreadTarget] = useState<ReplyThreadTarget | null>(null);
   const threadSettings = threadTarget && <ReplyThreadSettings target={threadTarget} onClose={() => setThreadTarget(null)} />;
 
+  // The preview outlives the held comment: the target stays while it slides away.
+  const [shot, setShot] = useState<{ tokenId: number | string; commentId: number | string; open: boolean } | null>(null);
+  const PostShotSheet = shot ? (require("../PostShot/PostShotSheet") as typeof import("../PostShot/PostShotSheet")).default : null;
+  const shotSheet = shot && PostShotSheet && (
+    <PostShotSheet visible={shot.open} tokenId={shot.tokenId} commentId={shot.commentId} onClose={() => setShot({ ...shot, open: false })} />
+  );
+
   // Only the native sheet needs time to finish dismissing.
   const run = useCallback((fn?: () => void, delay = 150) => {
     onClose();
@@ -170,6 +178,7 @@ const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
     <>
       <HoldSheet inline={Platform.OS === "android"} keyboardInset={keyboardInset} visible={false} layout={null} onClose={onClose} reactions={null} tiles={[]} onLift={onLift} />
       {threadSettings}
+      {shotSheet}
     </>
   );
 
@@ -183,6 +192,12 @@ const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
   if (onReply) tiles.push({ key: "reply", icon: "Reply", label: t("communities.reply"), prime: true, onPress: () => run(onReply) });
   if (comment.content) tiles.push({ key: "copy", icon: "Copy", label: t("common.copy"), onPress: () => { copyToClipboard(comment.content); onClose(); } });
   tiles.push({ key: "share", icon: "Share2", label: t("postOptions.share"), onPress: () => { void handleShare(); } });
+  if (tokenId != null && canScreenshotComment(tokenId, comment.id)) tiles.push({
+    key: "screenshot",
+    icon: "Camera",
+    label: t("postShot.short"),
+    onPress: () => run(() => setShot({ tokenId, commentId: comment.id, open: true }), 350),
+  });
   const picture = comment.imageUrl;
   const saveGif = saveGifAction(comment.gifUrl || (picture ? gifLink(/^(https?|file):/.test(picture) ? picture : buildCdnPath(picture) ?? "") : null));
   if (saveGif) tiles.push({ key: "save-gif", icon: saveGif.icon, label: saveGif.label, onPress: () => { onClose(); saveGif.onPress(); } });
@@ -245,6 +260,7 @@ const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
         liftTop={liftTop}
       />
       {threadSettings}
+      {shotSheet}
     </>
   );
 };

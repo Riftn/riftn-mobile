@@ -3,7 +3,7 @@
  *
  * Mirrors the web ActionBar's Share drawer: a single Share button opens this
  * sheet, which consolidates Send-in-DM, Repost/Undo, Quote, Copy Link and
- * Share-as-Image (replacing the old inline repost button + RepostPopover).
+ * Screenshot post (replacing the old inline repost button + RepostPopover).
  */
 import React, { memo, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,6 +17,7 @@ import { copyToClipboard } from "../../libs/clipboard.utils";
 import { toastSuccess } from "../../libs/toast";
 import { postEmbedCode } from "../../libs/embed-code";
 import { MomentAdd } from "../Stories/MomentIcons";
+import { usePostShotStep } from "../PostShot/usePostShotStep";
 
 // Brand name, the same in every language.
 const BRAND_WHATSAPP = "WhatsApp";
@@ -75,8 +76,8 @@ interface ShareSheetProps {
   onSendToDm?: () => void;
   /** Opens the Public Chat composer with a public stream's link. */
   onShareToPublicChat?: () => void;
-  /** Share as image — only shown when supported for this post. */
-  onShareAsImage?: () => void | Promise<void>;
+  /** The post to offer "Screenshot post" for; omit to leave the row out. */
+  screenshotTokenId?: string | number;
   onShareToMoment?: () => void;
   /** The post to offer embed code for; omit to leave the row out. */
   embedTokenId?: string | number;
@@ -99,14 +100,14 @@ const ShareSheetComponent: React.FC<ShareSheetProps> = ({
   onCopyLink,
   onSendToDm,
   onShareToPublicChat,
-  onShareAsImage,
+  screenshotTokenId,
   onShareToMoment,
   embedTokenId,
   onShareLink,
   shareUrl,
 }) => {
   const { t } = useTranslation();
-  const [sharingImage, setSharingImage] = useState(false);
+  const shot = usePostShotStep(visible, onClose, screenshotTokenId);
   const [closingForMoment, setClosingForMoment] = useState(false);
   const pendingMoment = useRef<(() => void) | null>(null);
   const dismissalTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -124,24 +125,12 @@ const ShareSheetComponent: React.FC<ShareSheetProps> = ({
     open();
   };
 
-  const handleShareAsImage = async () => {
-    if (!onShareAsImage || sharingImage) return;
-    setSharingImage(true);
-    onClose();
-    // Wait for the sheet to close before capturing the card.
-    await new Promise((r) => setTimeout(r, 350));
-    try {
-      await onShareAsImage();
-    } finally {
-      setSharingImage(false);
-    }
-  };
-
   return (
+    <>
     <GlassModal
-      visible={visible && !closingForMoment}
+      visible={shot.menuVisible && !closingForMoment}
       onClose={onClose}
-      onDismiss={openMomentAfterDismissal}
+      onDismiss={() => { openMomentAfterDismissal(); shot.onMenuDismiss(); }}
       presentation="bottom"
       scrollable
       maxHeight="70%"
@@ -191,14 +180,6 @@ const ShareSheetComponent: React.FC<ShareSheetProps> = ({
         />
         )}
 
-        {!!onShareAsImage && (
-          <ShareRow
-            icon="ImageDown"
-            label={sharingImage ? t("feedCard.capturing") : t("feedCard.shareAsImage")}
-            loading={sharingImage}
-            onPress={handleShareAsImage}
-          />
-        )}
         {!!onShareToMoment && (
           <ShareRow
             icon="moment-add"
@@ -245,6 +226,10 @@ const ShareSheetComponent: React.FC<ShareSheetProps> = ({
           }}
         />
 
+        {screenshotTokenId != null && (
+          <ShareRow icon="Camera" label={t("postShot.post")} onPress={shot.start} />
+        )}
+
         {!!shareUrl && (
           <ShareRow
             icon="MessageCircle"
@@ -290,6 +275,8 @@ const ShareSheetComponent: React.FC<ShareSheetProps> = ({
 
       </View>
     </GlassModal>
+    {shot.sheet}
+    </>
   );
 };
 

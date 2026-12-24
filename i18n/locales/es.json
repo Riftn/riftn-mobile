@@ -23897,5 +23897,20 @@
     "enter": "Entrar",
     "entryHint": "Un lugar 3D en vivo. Escucha, o presenta con tu cámara como un holograma gigante.",
     "here": "{{people}} aquí"
+  },
+  "postShot": {
+    "post": "Captura de la publicación",
+    "comment": "Captura del comentario",
+    "short": "Captura",
+    "postAlt": "Imagen de la publicación",
+    "commentAlt": "Imagen del comentario",
+    "showPost": "Mostrar la publicación original",
+    "saveToPhotos": "Guardar en Fotos",
+    "shareFailed": "No se pudo abrir la pantalla de compartir",
+    "quoteGone": "Esta publicación ya no está disponible",
+    "restricted": "Esta publicación no está abierta a todos, así que no se puede convertir en imagen.",
+    "photoFailed": "Una foto de esta publicación no se cargó, así que no se creó la imagen. Comprueba tu conexión e inténtalo de nuevo.",
+    "tooLong": "Esta publicación es demasiado larga para caber en una imagen.",
+    "failed": "No se pudo crear la imagen. Inténtalo de nuevo."
   }
 }

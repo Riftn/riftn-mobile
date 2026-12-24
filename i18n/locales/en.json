@@ -23889,5 +23889,20 @@
     "enter": "Walk in",
     "entryHint": "A live 3D place. Listen in, or host from your camera as a giant hologram.",
     "here": "{{people}} here"
+  },
+  "postShot": {
+    "post": "Screenshot post",
+    "comment": "Screenshot comment",
+    "short": "Screenshot",
+    "postAlt": "Picture of the post",
+    "commentAlt": "Picture of the comment",
+    "showPost": "Show the original post",
+    "saveToPhotos": "Save to photos",
+    "shareFailed": "Couldn't open the share screen",
+    "quoteGone": "This post is no longer available",
+    "restricted": "This post isn't open to everyone, so it can't be made into a picture.",
+    "photoFailed": "A photo in this post didn't load, so the picture wasn't made. Check your connection and try again.",
+    "tooLong": "This post is too long to fit in one picture.",
+    "failed": "Couldn't make the picture. Try again."
   }
 }

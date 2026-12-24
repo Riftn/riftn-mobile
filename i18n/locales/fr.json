@@ -23901,5 +23901,20 @@
     "enter": "Entrer",
     "entryHint": "Un lieu 3D en direct. Écoutez, ou animez avec votre caméra en hologramme géant.",
     "here": "{{people}} ici"
+  },
+  "postShot": {
+    "post": "Capturer la publication",
+    "comment": "Capturer le commentaire",
+    "short": "Capture",
+    "postAlt": "Image de la publication",
+    "commentAlt": "Image du commentaire",
+    "showPost": "Afficher la publication d'origine",
+    "saveToPhotos": "Enregistrer dans Photos",
+    "shareFailed": "Impossible d'ouvrir l'écran de partage",
+    "quoteGone": "Cette publication n'est plus disponible",
+    "restricted": "Cette publication n'est pas ouverte à tous, elle ne peut donc pas devenir une image.",
+    "photoFailed": "Une photo de cette publication ne s'est pas chargée, l'image n'a donc pas été créée. Vérifiez votre connexion et réessayez.",
+    "tooLong": "Cette publication est trop longue pour tenir dans une seule image.",
+    "failed": "Impossible de créer l'image. Réessayez."
   }
 }

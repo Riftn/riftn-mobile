@@ -24148,5 +24148,20 @@
     "enter": "Ga naar binnen",
     "entryHint": "Een live 3D-plek. Luister mee, of host met je camera als reusachtig hologram.",
     "here": "{{people}} hier"
+  },
+  "postShot": {
+    "post": "Bericht als afbeelding",
+    "comment": "Reactie als afbeelding",
+    "short": "Afbeelding",
+    "postAlt": "Afbeelding van het bericht",
+    "commentAlt": "Afbeelding van de reactie",
+    "showPost": "Oorspronkelijk bericht tonen",
+    "saveToPhotos": "Opslaan in Foto's",
+    "shareFailed": "Kan het deelscherm niet openen",
+    "quoteGone": "Dit bericht is niet meer beschikbaar",
+    "restricted": "Dit bericht is niet voor iedereen zichtbaar en kan dus geen afbeelding worden.",
+    "photoFailed": "Een foto in dit bericht is niet geladen, dus de afbeelding is niet gemaakt. Controleer je verbinding en probeer het opnieuw.",
+    "tooLong": "Dit bericht is te lang voor één afbeelding.",
+    "failed": "Kan de afbeelding niet maken. Probeer het opnieuw."
   }
 }

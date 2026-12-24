@@ -184,7 +184,7 @@ import {
   useLinkCopyFloor,
   useTrackPostLinkCopy,
 } from "../../libs/link-copy-count";
-import { sharePostAsImage } from "../../libs/shareImage";
+import { canScreenshotPost, setPostShotClosed } from "../../libs/post-shot";
 import { cacheConfirmedReaction } from "../../libs/liveCounts";
 import { flushQueuedVote, queuedVotes, sendVote, voteLocked, votesInFlight, type ConfirmedVote } from "../../libs/voteQueue";
 import {
@@ -1614,11 +1614,14 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     return `${WEBSITE_LINK || ""}/app/post/${tokenId}`;
   }, [item, rawStatus, tokenId]);
 
-  const handleSharePress = useCallback(() => {
-    if (tokenId == null) return;
-    const url = isLive ? withLiveShareRef(shareUrl, isPublicPost) : shareUrl;
-    sharePostAsImage(Number(tokenId), url, localTitle || undefined, isLive ? "live" : item.postType).catch(() => {});
-  }, [tokenId, shareUrl, localTitle, item.postType, isLive, isPublicPost]);
+  // Saved edits count at once: a post just made followers-only loses the option.
+  const canScreenshot = canScreenshotPost({
+    ...item, tokenId, visibility: edits.visibility ?? item.visibility, contentRating: localContentRating,
+    spoilerText: edits.spoilerText ?? (item as any).spoilerText,
+  }) && !isActuallyGated;
+  useEffect(() => {
+    if (tokenId != null) setPostShotClosed(tokenId, !canScreenshot);
+  }, [tokenId, canScreenshot]);
 
   const handleTipPress = useCallback(() => {
     if (!minterAddress) return;
@@ -1688,7 +1691,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   }, [queryClient, tokenId, onCommentPressProp, isLive, userAddress]);
 
   // Open the Share sheet. Ungated so logged-out users can still copy the link /
-  // share as image; repost & quote gate themselves via requireAuth.
+  // screenshot the post; repost & quote gate themselves via requireAuth.
   const handleOpenShare = useCallback(() => {
     if (tokenId == null) return;
     setShowShareSheet(true);
@@ -2965,7 +2968,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             })
             ? () => requireAuth(() => navigation.navigate(ScreenNames.LiveChat, { sharedLiveTokenId: String(tokenId) }))
             : undefined}
-          onShareAsImage={handleSharePress}
+          screenshotTokenId={canScreenshot ? tokenId : undefined}
           // Any public post the ⋯ menu could put on a Moment, not just lives.
           onShareToMoment={isPublicPost && canShareToMoment(item) && /^\d+$/.test(String(tokenId))
             ? () => requireAuth(() => openPostMoment(Number(tokenId)))
@@ -3273,6 +3276,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             onViewQuotes={() => openRepostQuoteList("quotes")}
             onViewReposts={() => openRepostQuoteList("reposts")}
             embedTokenId={isPublicPost ? tokenId : undefined}
+            screenshotTokenId={canScreenshot ? tokenId : undefined}
           />
         )}
       </View>
