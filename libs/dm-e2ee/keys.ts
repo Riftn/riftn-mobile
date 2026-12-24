@@ -233,11 +233,11 @@ async function personalSign(message: string, address: string, live?: any): Promi
   await prepareWalletRelay(provider);
   // Retry argument order only for invalid parameters, never a refused signature.
   try {
-    return await waitForWalletSignature<string>(() => provider.request({ method: "personal_sign", params: [encoded, signer] }));
+    return await waitForWalletSignature<string>(() => provider.request({ method: "personal_sign", params: [encoded, signer] }), provider);
   } catch (e) {
     const error = e as { code?: number; message?: string };
     if (error?.code !== -32602 && !/invalid params|invalid parameters/i.test(error?.message ?? '')) throw e;
-    return await waitForWalletSignature<string>(() => provider.request({ method: "personal_sign", params: [signer, encoded] }));
+    return await waitForWalletSignature<string>(() => provider.request({ method: "personal_sign", params: [signer, encoded] }), provider);
   }
 }
 
