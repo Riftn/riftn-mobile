@@ -1,4 +1,9 @@
 {
+  "winterDefault": {
+    "title": "Winterdruppels staat aan",
+    "body": "Riftn heeft een nieuwe look voor de winter. Wijzig dit wanneer je wilt in Instellingen.",
+    "turnOff": "Uitzetten"
+  },
   "guestPass": {
     "style": {
       "black-tie": "Zwarte strik",

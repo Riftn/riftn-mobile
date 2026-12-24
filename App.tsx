@@ -140,6 +140,7 @@ import VotedOffToastHost from "./components/VotedOff/VotedOffToastHost";
 import PostBgPickerHost from "./components/Profile/PostBgPicker";
 import CoAuthorSheetHost from "./components/common/CoAuthorSheet";
 import ArticleTilePickerHost from "./components/Profile/ArticleTile";
+import WinterDefaultToastHost from "./components/theme/WinterDefaultToastHost";
 import HalloweenGhostHost from "./components/Halloween/HalloweenGhostHost";
 import { FrostedBackdropProvider } from "./components/ui/FrostedBackdrop";
 import { loadIconFont } from "./libs/iconFont";
@@ -440,6 +441,8 @@ export default function App() {
               <ArticleTilePickerHost />
               {/* Halloween 2026 only: once per device while Horror is on. */}
               <HalloweenGhostHost />
+              {/* Once per phone: Winter Drops is the default now, with a way back. */}
+              <WinterDefaultToastHost />
               {/* A tapped badge opens here, above whatever screen it was on. */}
               <BadgeShowcaseHost />
               {/* Report sheet for chat messages, opened from any message menu.
