@@ -95,6 +95,7 @@ import { useRegisterOwnTabBar } from "../libs/tab-bar-presence";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import EarnNftStrip from "../components/Earn/EarnNft";
 import { personName, personHandle } from "../libs/person-name";
+import { holdPerson } from "../libs/item-menu";
 
 const DEHUB_COIN = require("../assets/web-icons/dehub-coin.png");
 
@@ -1046,6 +1047,10 @@ const CommunityDetailScreen: React.FC = () => {
                 onPress={() =>
                   showUserProfile(profile?.username || m.wallet_address, { source: "community-members" })
                 }
+                onLongPress={() => holdPerson(
+                  { ...profile, address: m.wallet_address },
+                  () => showUserProfile(profile?.username || m.wallet_address, { source: "community-members" }),
+                )}
                 className="mx-4 py-3 border-b border-white/5 flex-row items-center justify-between gap-2"
               >
                 <View className="flex-row items-center gap-3 flex-1 min-w-0">

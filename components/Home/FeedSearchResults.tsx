@@ -21,6 +21,7 @@ import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import MusicSearchShelves, { useMusicSearchShelves, type MusicSearchExtras } from "./MusicSearchShelves";
 import { avatarRadius } from "../../libs/avatar-shape";
 import { personName, personHandle } from "../../libs/person-name";
+import { holdPerson } from "../../libs/item-menu";
 
 /**
  * The grid the feed turns into while its pill is a search box, as on web:
@@ -439,8 +440,9 @@ const FeedSearchResultsGrid: React.FC<Props> = ({ tab, query, params, topInset, 
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.people}>
             {accounts.map((a) => {
               const avatar = getAvatarUrl(a.avatarImageUrl, 48);
+              const open = () => { if (a.username) showUserProfile(a.username, { source: "search" } as any); };
               return (
-                <Pressable key={a.address} onPress={() => a.username && showUserProfile(a.username, { source: "search" } as any)} style={styles.person}>
+                <Pressable key={a.address} onPress={open} onLongPress={() => holdPerson(a, open)} style={styles.person}>
                   <View style={[styles.avatar, { borderColor: colors.border }]}>
                     {avatar !== "default-avatar" ? <Image source={{ uri: avatar }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
                   </View>

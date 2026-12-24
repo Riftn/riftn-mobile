@@ -32,6 +32,7 @@ import {
 
 import { formatCount } from '../../libs/format-count';
 import { personName } from "../../libs/person-name";
+import { holdPerson } from "../../libs/item-menu";
 const SHOWN = 8;
 /** Extra rows added per "Show more" tap once the full list is open. */
 const PAGE = 20;
@@ -249,7 +250,7 @@ const Row = memo(function Row({ b, rank, max, open, onToggle }: { b: TopBuilder;
                 cp: b.commentPoints - b.replies * REPLY_POINTS, rp: b.replies * REPLY_POINTS,
               })}
             </Text>
-            <Pressable onPress={() => showUserProfile(b.wallet)} style={styles.profileBtn} hitSlop={6}>
+            <Pressable onPress={() => showUserProfile(b.wallet)} onLongPress={() => holdPerson({ address: b.wallet }, () => showUserProfile(b.wallet))} style={styles.profileBtn} hitSlop={6}>
               <Text style={styles.profileBtnText}>{t("features.topBuilders.viewProfile", "View profile")}</Text>
             </Pressable>
           </View>

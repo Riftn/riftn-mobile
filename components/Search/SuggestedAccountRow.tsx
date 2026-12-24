@@ -8,6 +8,7 @@ import type { SuggestedAccount } from "../../services/user.service";
 import type { FollowState } from "./SearchAccountChip";
 import { followWithRetries } from "../Home/SuggestedAccountCard";
 import ExploreFollowRow from "./ExploreFollowRow";
+import { holdPerson } from "../../libs/item-menu";
 /**
  * The same suggestion on one line, for Explore's clean list: avatar, name,
  * @handle, Follow. Same optimistic follow with quiet retries as the card.
@@ -50,6 +51,7 @@ export function SuggestedAccountRow({
     );
   }, [myAddress, account.address, isOwnAccount, isFollowing, isPending, onFollowChange]);
 
+  const open = () => showUserProfile(account.username || account.address);
   const label = isPending
     ? _copy("follow.requested", { defaultValue: "Requested" })
     : isFollowing
@@ -67,7 +69,8 @@ export function SuggestedAccountRow({
       done={isFollowing || isPending}
       pending={isPending}
       hideFollow={isOwnAccount}
-      onOpen={() => showUserProfile(account.username || account.address)}
+      onOpen={open}
+      onHold={() => holdPerson(account, open)}
       onFollow={follow}
     />
   );

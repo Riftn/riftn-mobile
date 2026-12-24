@@ -58,6 +58,7 @@ import { formatCount } from '../../libs/format-count';
 import { isRadioShow } from '../../libs/stage-radio-show';
 import { supabase } from '../../services/supabase';
 import { personHandle, someone } from "../../libs/person-name";
+import { holdPage, holdPerson } from "../../libs/item-menu";
 /** How long the stage ran, from its own timestamps. Mirrors web's row. */
 export function stageDuration(space: AudioSpace, clock = false): string | null {
   if (!space.started_at || !space.ended_at) return null;
@@ -177,6 +178,7 @@ export const StageReminderFaces: React.FC<{ spaceId: string }> = ({ spaceId }) =
               key={face.address}
               // By address: it cannot drift the way a username can.
               onPress={() => showUserProfile(face.address, { source: "stage-reminders" })}
+              onLongPress={() => holdPerson(face, () => showUserProfile(face.address, { source: "stage-reminders" }))}
               hitSlop={{ top: 8, bottom: 8 }}
               activeOpacity={0.7}
               style={[styles.face, i > 0 && styles.faceOverlap, { zIndex: faces.length - i }]}
@@ -578,7 +580,9 @@ export const RecordedStageCard: React.FC<{
 
   return (
     <PageSection flush>
-      <TouchableOpacity style={colourful && styles.recordedRow} onPress={openStage} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={space.title}>
+      <TouchableOpacity style={colourful && styles.recordedRow} onPress={openStage}
+        onLongPress={() => holdPage({ title: space.title, image: space.cover_image_url, url: ShareLinks.stage(space), open: openStage })}
+        activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={space.title}>
         <View style={colourful && styles.recordedArtwork}>
           <StageCoverArt uri={space.cover_image_url} title={space.title} stage={space} />
           {showCoverTime && duration && (

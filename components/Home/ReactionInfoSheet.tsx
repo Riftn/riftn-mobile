@@ -60,6 +60,8 @@ import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 
 import { formatCount } from '../../libs/format-count';
+import ItemMenuHost from "../common/ItemMenuHost";
+import { holdPerson } from "../../libs/item-menu";
 const SHEET_FRACTION = 0.7;
 const PAGE_LIMIT = 50;
 
@@ -88,6 +90,7 @@ const PersonRow: React.FC<{ item: LikerUser; onPress: (address: string) => void 
     return (
       <Pressable
         onPress={handlePress}
+        onLongPress={() => holdPerson(item, handlePress)}
         style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 10 }}
       >
         <SocialAvatar address={item.address} uri={getAvatarUrl(item.avatarImageUrl)} size={38} name={displayName} />
@@ -341,6 +344,7 @@ const ReactionInfoSheetComponent: React.FC<ReactionInfoSheetProps> = ({
             />
           )}
         </DraggableSheet>
+      <ItemMenuHost nested active={visible && !sheetHidden} />
       </GestureHandlerRootView>
     </Modal>
   );

@@ -24,6 +24,8 @@ import { personHandle, someone } from "../../libs/person-name";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import type { CommunityEvent } from "../../services/events.service";
 import GeneratedEventCover from "./GeneratedEventCover";
+import { ShareLinks } from "../../navigation/linking.config";
+import { holdPage } from "../../libs/item-menu";
 
 export type TimelineLive = LiveSlide & { open: boolean };
 type Item = TimelineItem<CommunityEvent, AudioSpace, TimelineLive>;
@@ -46,6 +48,7 @@ export default function EventTimeline({ groups, now, onOpenEvent }: {
         <Row key={item.key} first={first} title={live.title} detail={t("events.streamBy", { name: personHandle(live, live.displayName || someone()) })}
           // Locked and mature lives are listed, but their picture stays on their own page.
           lead={<Picture uri={live.open ? live.thumbnail : null} icon="Radio" />} end={<End label={t("events.watch")} />}
+          image={live.open ? live.thumbnail : null} url={live.tokenId != null ? ShareLinks.post(live.tokenId) : undefined}
           onPress={() => navigation.navigate(ScreenNames.LiveViewer, {
             streamId: live.streamId, isLive: true,
             ...(live.tokenId != null ? { tokenId: live.tokenId } : {}),
@@ -59,6 +62,7 @@ export default function EventTimeline({ groups, now, onOpenEvent }: {
         <Row key={item.key} first={first} title={item.stage.title} detail={item.live ? by : `${clock(item.at)} · ${by}`}
           lead={<Picture uri={item.stage.cover_image_url} icon="Mic" />}
           end={item.live ? <End label={t("events.listen")} /> : <Remind stageId={item.stage.id} />}
+          image={item.stage.cover_image_url} url={ShareLinks.stage(item.stage)}
           onPress={() => emitStageDeepLink({ id: item.stage.id })} />
       );
     }
@@ -96,7 +100,7 @@ function EventRow({ event, past, time, first, onPress }: { event: CommunityEvent
     ? past ? t("events.wentCount", { n: formatCount(event.going_count) }) : t("events.goingCount", { count: event.going_count })
     : null;
   return (
-    <Row first={first} locked={event.is_private} onPress={onPress}
+    <Row first={first} locked={event.is_private} onPress={onPress} image={event.cover_image_url} url={ShareLinks.event(event.event_number)}
       title={(translation.isTranslated && translation.translatedTexts.title) || event.title}
       detail={[time, event.creator_username ? t("events.eventBy", { name: personHandle({ username: event.creator_username }, someone()) }) : null, people].filter(Boolean).join(" · ")}
       lead={event.cover_image_url
@@ -106,12 +110,14 @@ function EventRow({ event, past, time, first, onPress }: { event: CommunityEvent
   );
 }
 
-function Row({ lead, title, detail, end, first, locked, onPress }: {
+function Row({ lead, title, detail, end, first, locked, onPress, image, url }: {
   lead: React.ReactNode; title: string; detail: string; end: React.ReactNode; first: boolean; locked?: boolean; onPress: () => void;
+  image?: string | null; url?: string;
 }) {
   const c = useKitColors();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}, ${detail}`} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+    <Pressable onPress={onPress} onLongPress={url ? () => holdPage({ title, sub: detail, image, url, open: onPress }) : undefined}
+      accessibilityRole="button" accessibilityLabel={`${title}, ${detail}`} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
       <View style={[styles.row, !first && { marginTop: 12, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.hairline }]}>
         {lead}
         <View style={{ flex: 1, minWidth: 0 }}>

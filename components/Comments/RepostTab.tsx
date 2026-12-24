@@ -49,6 +49,7 @@ const RepostUserRow: React.FC<RepostUserRowProps> = memo(({ item, onPress }) => 
   return (
     <Pressable
       onPress={handlePress}
+      onLongPress={() => holdPerson(item, handlePress)}
       style={({ pressed }) => [
         { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12 },
         pressed && { opacity: 0.7 },
@@ -223,6 +224,7 @@ const RepostTabComponent: React.FC<RepostTabProps> = ({ tokenId }) => {
 };
 
 import { StyleSheet } from "react-native";
+import { holdPerson } from "../../libs/item-menu";
 
 export const RepostTab = memo(RepostTabComponent);
 export default RepostTab;

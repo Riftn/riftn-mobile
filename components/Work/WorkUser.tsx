@@ -16,6 +16,7 @@ import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { useWorkProfile, workProfileAvatar, workProfileName } from "../../hooks/useWorkProfiles";
 import { useUserReviews } from '../../hooks/useWork';
 import { useTranslation } from 'react-i18next';
+import { holdPerson } from "../../libs/item-menu";
 
 export const shortAddr = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
@@ -42,6 +43,7 @@ export default function WorkUser({
   return (
     <Pressable
       onPress={() => showUserProfile(address)}
+      onLongPress={() => holdPerson({ ...profile, address }, () => showUserProfile(address))}
       style={[styles.wrap, style]}
       hitSlop={6}
     >

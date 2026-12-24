@@ -151,6 +151,7 @@ import DarkRoomStrips from "./components/DarkRoomStrips";
 import { FIRST_SCREEN_MAX_WAIT_MS, isFirstScreenReady, whenFirstScreenReady } from "./libs/firstScreenReady";
 import { focusedRouteKey, revealNavChrome } from "./libs/nav-chrome-reveal";
 import { tabBarDraggedAway } from "./libs/tab-bar-presence";
+import ItemMenuHost from "./components/common/ItemMenuHost";
 
 const logger = createLogger("App");
 
@@ -452,6 +453,8 @@ export default function App() {
               <TranslateToHost />
               {/* A .eth name tapped in any chat, DM or comment opens its card here. */}
               <EnsCardHost />
+              {/* Press and hold on a person, community, event, stage, book, shop or live. */}
+              <ItemMenuHost />
               {/* BNB is the starting chain unless the wallet already holds Base tokens. */}
               <DefaultChainSync />
               {/* Pushes arrive in the language the app is showing. */}

@@ -38,6 +38,7 @@ import type { FollowState } from "../Search/SearchAccountChip";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MONO_TEXT } from "../../theme/skins";
 import { parseFollowLists } from "../../libs/profile-privacy";
+import { holdPerson } from "../../libs/item-menu";
 
 export const COVER_CARD_WIDTH = 232;
 const COVER_H = 76;
@@ -256,7 +257,7 @@ const SuggestedAccountCardComponent: FC<SuggestedAccountCardProps> = ({
   const textMono = mono ? MONO_TEXT : undefined;
 
   return (
-    <TouchableOpacity activeOpacity={0.85} onPress={handlePress} style={cardStyle}>
+    <TouchableOpacity activeOpacity={0.85} onPress={handlePress} onLongPress={() => holdPerson(account, handlePress)} style={cardStyle}>
       <View style={quietStyle}>
       {/* The banner is a picture: dark-surface keeps System Light's tone pass
           off it and off the X chip that sits on it. */}

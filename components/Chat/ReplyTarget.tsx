@@ -11,12 +11,12 @@ export default function ReplyTarget({ sender, text, image, close }: Target & { c
     <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 10 }}>
       {image ? <SmartImage source={{ uri: image }} recyclingKey={image} style={{ width: 44, height: 44, borderRadius: 10 }} contentFit="cover" /> : null}
       <View style={{ flex: 1 }}>
-        <Text numberOfLines={1} className="text-theme-neutrals-100 font-semibold">{sender || t("dm.user")}</Text>
-        <Text numberOfLines={1} className="text-theme-neutrals-400">{text?.trim() || t("dm.mediaEmoji")}</Text>
+        <Text numberOfLines={1} style={{ color: "#F4F4F5", fontWeight: "600" }}>{sender || t("dm.user")}</Text>
+        <Text numberOfLines={1} style={{ color: "rgba(244,244,245,0.7)" }}>{text?.trim() || t("dm.mediaEmoji")}</Text>
       </View>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.close")} onPress={close}
         style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-        <Text className="text-theme-neutrals-100 text-xl">×</Text>
+        <Text style={{ color: "#F4F4F5", fontSize: 20 }}>×</Text>
       </TouchableOpacity>
     </View>
   );

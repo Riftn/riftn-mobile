@@ -16,13 +16,14 @@ import { useAuthState } from "../context/AuthContext";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { formatCount } from "../libs/format-count";
 import { ScreenNames } from "../navigation/ScreenNames";
-import { booksApi, type Book, type BooksHome, type FeedChapter, type ShelfItem } from "../libs/books-api";
+import { BOOK_COVER_URL, BOOK_PAGE_URL, booksApi, type Book, type BooksHome, type FeedChapter, type ShelfItem } from "../libs/books-api";
 import {
   BOOK_INK, BOOK_MUTED, BookCover, SERIF, HeaderButton, PeopleStack, ProgressBar, RowButton, bookByline, bookInputStyle, leftText,
   useAgo, useBookColors, useBooksCopy, type BooksTx,
 } from "../components/Books/BookParts";
 import ChapterCard from "../components/Books/ChapterCard";
 import UnlockSheet, { type UnlockTarget } from "../components/Books/UnlockSheet";
+import { holdPage } from "../libs/item-menu";
 
 type Tab = "foryou" | "library" | "serials" | "classics";
 
@@ -91,6 +92,7 @@ export default function BooksScreen() {
   };
 
   const openBook = (b: Book) => navigation.navigate(ScreenNames.Book, { slug: b.slug });
+  const holdBook = (b: Book) => holdPage({ title: b.title, sub: b.byline, image: BOOK_COVER_URL(b.slug), url: BOOK_PAGE_URL(b.slug), open: () => openBook(b) });
   const readBook = (b: Book, no = 1) => navigation.navigate(ScreenNames.BookReader, { slug: b.slug, no });
   const publish = () => (isSignedIn ? navigation.navigate(ScreenNames.BookPublish) : openSignIn(() => navigation.navigate(ScreenNames.BookPublish)));
 
@@ -105,7 +107,7 @@ export default function BooksScreen() {
     <View style={[styles.section, { marginTop: 16 }]}>
       <Text style={styles.sectionLabel}>{current ? tx("continueReading") : tx("startReading")}</Text>
       <View style={{ flexDirection: "row", gap: 16 }}>
-        <Pressable onPress={() => openBook(heroBook)} accessibilityRole="button" accessibilityLabel={heroBook.title}>
+        <Pressable onPress={() => openBook(heroBook)} onLongPress={() => holdBook(heroBook)} accessibilityRole="button" accessibilityLabel={heroBook.title}>
           <BookCover book={heroBook} width={100} />
         </Pressable>
         <View style={{ flex: 1, minWidth: 0, justifyContent: "center" }}>
@@ -151,7 +153,7 @@ export default function BooksScreen() {
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 12 }} style={{ marginHorizontal: -12 }}>
         {books.map((b) => (
-          <Pressable key={b.id} onPress={() => openBook(b)} accessibilityRole="button" style={{ width: 84 }}>
+          <Pressable key={b.id} onPress={() => openBook(b)} onLongPress={() => holdBook(b)} accessibilityRole="button" style={{ width: 84 }}>
             <BookCover book={b} width={84} />
             <Text numberOfLines={2} style={[styles.coverTitle, { marginTop: 8 }]}>{b.title}</Text>
             <Text numberOfLines={1} style={styles.small}>{priceText(tx, b)}</Text>
@@ -162,7 +164,7 @@ export default function BooksScreen() {
   ) : null);
 
   const bookRow = (b: Book, sub: string, people?: React.ReactNode, last = false) => (
-    <Pressable key={b.id} onPress={() => openBook(b)} accessibilityRole="button" style={({ pressed }) => [styles.bookRow, { borderBottomColor: c.hairline }, last && { borderBottomWidth: 0, paddingBottom: 0 }, pressed && { opacity: 0.85 }]}>
+    <Pressable key={b.id} onPress={() => openBook(b)} onLongPress={() => holdBook(b)} accessibilityRole="button" style={({ pressed }) => [styles.bookRow, { borderBottomColor: c.hairline }, last && { borderBottomWidth: 0, paddingBottom: 0 }, pressed && { opacity: 0.85 }]}>
       <BookCover book={b} width={44} rounded={6} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={1} style={styles.rowTitle}>{b.title}</Text>

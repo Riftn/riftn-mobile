@@ -7,7 +7,8 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Icon from "../ui/Icon";
 import { formatCount } from "../../libs/format-count";
-import type { FeedChapter } from "../../libs/books-api";
+import { BOOK_COVER_URL, BOOK_PAGE_URL, type FeedChapter } from "../../libs/books-api";
+import { holdPage } from "../../libs/item-menu";
 import {
   BOOK_INK, BOOK_MUTED, BookCover, PersonDot, SERIF, authorName, useAgo, useAhead, useBookColors, useBooksCopy,
 } from "./BookParts";
@@ -21,6 +22,7 @@ export default function ChapterCard({ item, onOpen, onUnlock }: { item: FeedChap
   const locked = chapter.access === "early" || chapter.access === "locked";
   const name = book.byline || authorName(book.author);
   const open = () => onOpen(item);
+  const hold = () => holdPage({ title: chapter.title, sub: book.title, image: BOOK_COVER_URL(book.slug), url: BOOK_PAGE_URL(book.slug, chapter.no), open });
   return (
     <View style={[styles.card, { borderBottomColor: c.hairline }]}>
       <View style={styles.head}>
@@ -32,7 +34,7 @@ export default function ChapterCard({ item, onOpen, onUnlock }: { item: FeedChap
           </Text>
         </View>
       </View>
-      <Pressable onPress={open} accessibilityRole="button" style={({ pressed }) => [styles.bookRow, pressed && { opacity: 0.85 }]}>
+      <Pressable onPress={open} onLongPress={hold} accessibilityRole="button" style={({ pressed }) => [styles.bookRow, pressed && { opacity: 0.85 }]}>
         <BookCover book={book} width={58} rounded={6} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={1} style={styles.meta}>{tx("chapterLabel", { book: book.title, n: chapter.no })}</Text>
@@ -44,7 +46,7 @@ export default function ChapterCard({ item, onOpen, onUnlock }: { item: FeedChap
         </View>
       </Pressable>
       {chapter.firstLines ? (
-        <Pressable onPress={open}>
+        <Pressable onPress={open} onLongPress={hold}>
           <Text numberOfLines={3} style={styles.lines}>{chapter.firstLines}</Text>
         </Pressable>
       ) : null}
