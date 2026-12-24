@@ -1,9 +1,10 @@
 /**
  * The beat between logging in and the logged-in app: the Rift.
  *
- * `SignInWaitVeil` covers the sign-in screen while it waits, and in the middle a
- * slit of light in the shape of the Riftn mark's middle stroke breathes while
- * specks drift into it. No words. If the account lands while the veil is still
+ * `SignInWaitVeil` covers the sign-in screen while it waits. In the middle the
+ * Riftn mark gathers into its middle stroke, which lights as a tear with dust
+ * falling into it (RiftField, drawn with Skia; binaries without Skia get the
+ * plain views below: the mark spins onto a line of light). No words. If the account lands while the veil is still
  * up, the rift tears open into its picture right there.
  *
  * `SignInArrival` sits at the app root. When a log-in lands it opens the same
@@ -49,6 +50,7 @@ import {
 } from '../../libs/signInHandoff';
 import {
   ARRIVAL_INTRO_MS,
+  getArrivalLook,
   CONCEPT_HOLD_MS,
   CONCEPT_NAME_MS,
   isConceptLook as isConceptName,
@@ -72,6 +74,17 @@ function getConceptArrival(): ConceptArrivalComponent | null {
   return conceptArrival;
 }
 
+// The same for the Rift's own light.
+let riftField: typeof import('./RiftField') | null | undefined;
+function getRiftField(): typeof import('./RiftField') | null {
+  if (riftField === undefined) riftField = optionalSkia(() => require('./RiftField') as typeof import('./RiftField'));
+  return riftField;
+}
+/** Load the Rift's drawing while the sign-in screen is up, so the wait starts on its first frame. */
+export function warmRift() {
+  if (getArrivalLook() === 'rift') getRiftField();
+}
+
 const FRAME = 120;
 /** The profile picture's curve (96pt with a 12pt corner), scaled to the frame. */
 const RADIUS = 15;
@@ -84,8 +97,8 @@ const LINE_H = 112;
 const LINE_PATH = 'M0 112L0 6Q0 0 6 0L6 106Q6 112 0 112Z';
 /** The Riftn mark (assets brand-icon.svg on web). */
 const MARK_PATH = 'M868.0 1411.1C865.0 1410.1 850.4 1405.3 835.5 1400.5C805.2 1390.7 783.8 1382.8 771.1 1376.9C717.6 1351.7 677.9 1324.1 639.5 1285.6C609.6 1255.6 590.7 1231.4 568.8 1195.0C551.3 1165.8 533.4 1123.9 523.7 1089.0C515.5 1059.9 511.6 1039.4 508.5 1009.0C507.1 995.1 506.9 967.6 507.2 749.0L507.5 504.5L552.5 504.5C597.0 504.5 597.6 504.5 605.0 506.9C634.6 516.1 654.8 536.7 664.1 567.0L666.4 574.5L667.1 783.0C667.5 910.3 668.2 994.6 668.8 999.5C672.9 1032.5 683.8 1067.8 699.3 1098.5C706.9 1113.5 712.2 1122.1 723.1 1136.9C751.6 1175.7 783.2 1202.4 828.4 1226.0C838.4 1231.2 843.3 1234.6 850.6 1241.2C860.7 1250.5 869.9 1264.7 874.3 1278.0C878.3 1290.1 878.5 1293.7 878.5 1354.0L878.5 1412.5L876.0 1412.7C874.6 1412.9 871.0 1412.1 868.0 1411.1ZM1035.7 1412.3C1035.3 1412.0 1035.0 1385.5 1035.0 1353.6C1035.0 1300.8 1035.2 1294.7 1036.9 1286.4C1040.5 1269.2 1048.7 1254.3 1060.9 1242.7C1068.7 1235.4 1075.0 1231.1 1088.0 1224.2C1136.6 1198.6 1172.6 1165.5 1201.4 1120.1C1225.3 1082.4 1238.4 1044.7 1244.1 997.6C1245.9 982.2 1246.0 972.8 1246.0 780.3C1246.0 585.7 1246.1 578.9 1247.9 571.3C1250.4 561.2 1252.4 555.8 1256.2 549.0C1268.3 527.2 1287.4 512.3 1310.8 506.4C1320.0 504.1 1321.2 504.0 1362.4 504.0C1393.9 504.0 1404.9 504.3 1405.8 505.2C1407.4 506.8 1407.6 962.7 1406.0 988.5C1402.8 1041.2 1392.1 1089.5 1373.0 1137.5C1361.3 1167.0 1335.8 1211.7 1316.3 1237.0C1299.7 1258.6 1293.0 1266.1 1272.6 1286.5C1239.8 1319.1 1206.7 1343.6 1168.0 1363.7C1162.2 1366.8 1155.9 1370.1 1154.0 1371.1C1137.6 1379.8 1121.7 1385.9 1075.6 1401.1C1040.4 1412.7 1037.0 1413.7 1035.7 1412.3ZM883.1 836.6C882.3 835.6 882.0 765.2 882.2 564.9L882.5 294.5L885.5 286.0C892.9 265.5 909.0 250.5 932.5 242.5C944.5 238.4 950.0 238.0 998.1 238.0C1032.9 238.0 1044.9 238.3 1045.8 239.2C1046.7 240.1 1047.0 300.6 1047.0 505.5C1047.0 786.1 1047.1 779.4 1042.6 791.9C1036.3 809.4 1017.8 826.1 997.5 832.8C982.3 837.8 980.0 838.0 930.7 838.0C892.7 838.0 884.0 837.8 883.1 836.6Z';
-/** The mark spins in fast, slows and stops edge-on, which is the line. */
-const INTRO_MS = 1100;
+/** The mark becomes the line. */
+const INTRO_MS = ARRIVAL_INTRO_MS.rift;
 const OPEN_MS = 480;
 /** How long after a sheet's veil closes its log-in may still land. */
 const SHEET_GRACE_MS = 2500;
@@ -262,10 +275,19 @@ const Rift: React.FC<{
   skipIntro?: boolean;
   /** How much of the spin already played (on the sheet's veil): carry on from there. */
   introElapsed?: number;
-}> = ({ picture, name, opened, instantOpen, skipIntro, introElapsed = 0 }) => {
+  /** Stand still: a preview out of view. */
+  paused?: boolean;
+}> = ({ picture, name, opened, instantOpen, skipIntro, introElapsed = 0, paused }) => {
   const from = Math.min(1, Math.max(0, introElapsed / INTRO_MS));
   const noIntro = !!(instantOpen || skipIntro) || from >= 1;
   const colors = useRiftColors();
+  // Read once: which one draws, and where it carries on from, is settled at mount.
+  const field = useRef(getRiftField()).current;
+  const openedFor = useRef(instantOpen ? Date.now() - veilOpenedAt : undefined).current;
+  const elapsed = useRef(noIntro ? field?.RIFT_SETTLED_MS ?? 0 : introElapsed).current;
+  // The picture comes through the tear overexposed and a little large, then settles.
+  const flash = useRef(new Animated.Value(instantOpen ? 0 : 1)).current;
+  const through = useRef(new Animated.Value(instantOpen ? 1 : 1.35)).current;
   // A linear clock, eased below, so a spin that started on the sheet carries on mid-turn.
   const clock = useRef(new Animated.Value(noIntro ? 1 : from)).current;
   const spin = useMemo(() => clock.interpolate({ inputRange: SPIN_IN, outputRange: SPIN_OUT }), [clock]);
@@ -275,12 +297,13 @@ const Rift: React.FC<{
   // app mounts underneath can't make it step); its picture is scaled back.
   const winX = useMemo(() => tear.interpolate({ inputRange: [0, 1], outputRange: [LINE_W / FRAME, 1] }), [tear]);
   const winY = useMemo(() => tear.interpolate({ inputRange: [0, 1], outputRange: [LINE_H / FRAME, 1] }), [tear]);
-  const unX = useMemo(() => Animated.divide(1, winX), [winX]);
-  const unY = useMemo(() => Animated.divide(1, winY), [winY]);
+  const unX = useMemo(() => Animated.divide(through, winX), [through, winX]);
+  const unY = useMemo(() => Animated.divide(through, winY), [through, winY]);
   // When the line shows, from this mount: the spin is 85% done then.
   const lineAt = useRef(noIntro ? 0 : Math.max(0, Math.round(INTRO_MS * (0.85 - from)))).current;
 
   useEffect(() => {
+    if (field) return;
     let loop: Animated.CompositeAnimation | null = null;
     const startBreathing = () => {
       loop = Animated.loop(Animated.sequence([
@@ -294,13 +317,17 @@ const Rift: React.FC<{
     return () => { clock.stopAnimation(); loop?.stop(); };
     // `from` is read once: the spin is not restarted by a later prop.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clock, breathe, noIntro]);
+  }, [clock, breathe, noIntro, field]);
 
   useEffect(() => {
     if (!opened || instantOpen) return;
     const ease = Easing.bezier(0.2, 0.8, 0.2, 1);
-    Animated.timing(tear, { toValue: 1, duration: OPEN_MS, easing: ease, useNativeDriver: true }).start();
-  }, [opened, instantOpen, tear]);
+    Animated.parallel([
+      Animated.timing(tear, { toValue: 1, duration: OPEN_MS, easing: ease, useNativeDriver: true }),
+      Animated.timing(through, { toValue: 1, duration: 620, easing: ease, useNativeDriver: true }),
+      Animated.timing(flash, { toValue: 0, delay: 75, duration: 345, easing: Easing.bezier(0.3, 0, 0.4, 1), useNativeDriver: true }),
+    ]).start();
+  }, [opened, instantOpen, tear, through, flash]);
 
   // Fades are timed on the clock (time), as web's keyframes are; only the turn
   // itself is eased. The logo stays solid until it is nearly edge-on, then
@@ -332,6 +359,12 @@ const Rift: React.FC<{
   );
   return (
     <View style={styles.stage} pointerEvents="none">
+      {field ? (
+        openedFor === undefined || openedFor < 1100
+          ? <field.RiftField colors={colors} opened={opened} elapsed={elapsed} openedFor={openedFor} paused={paused} />
+          : null
+      ) : (
+      <>
       {/* halo */}
       <Animated.View style={[styles.abs, {
         opacity: Animated.multiply(Animated.multiply(lineIn, gone), tear.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0.35, 0] })),
@@ -380,6 +413,8 @@ const Rift: React.FC<{
       ))}
 
       {!noIntro && [2, 1, 0].map(mark)}
+      </>
+      )}
 
       {/* the window the line tears open into */}
       <Animated.View style={[styles.window, {
@@ -401,9 +436,11 @@ const Rift: React.FC<{
             />
           ) : null}
         </Animated.View>
+        <Animated.View style={[styles.picture, { backgroundColor: '#ffffff', opacity: flash }]} />
       </Animated.View>
 
       {/* the line of light */}
+      {field ? null : (
       <Animated.View style={[styles.abs, {
         opacity: Animated.multiply(lineIn, tear.interpolate({ inputRange: [0, 0.35, 1], outputRange: [1, 0, 0] })),
         transform: [
@@ -428,19 +465,20 @@ const Rift: React.FC<{
         </Svg>
         </Glow>
       </Animated.View>
+      )}
     </View>
   );
 };
 
 
-type MarkProps = { picture: string | null; name: string; opened: boolean; instantOpen?: boolean; skipIntro?: boolean; introElapsed?: number };
+type MarkProps = { picture: string | null; name: string; opened: boolean; instantOpen?: boolean; skipIntro?: boolean; introElapsed?: number; paused?: boolean };
 
 /** Trace, Tune in, Deck and Glass drop (ArrivalConcepts), in the theme's colours. */
 const Concept: React.FC<MarkProps & { look: ConceptLook }> = (props) => {
   const colors = useRiftColors();
   const ConceptArrival = getConceptArrival();
   if (!ConceptArrival) return <Rift {...props} />;
-  const { introElapsed: _introElapsed, ...rest } = props;
+  const { introElapsed: _introElapsed, paused: _paused, ...rest } = props;
   return <ConceptArrival {...rest} colors={colors} />;
 };
 
