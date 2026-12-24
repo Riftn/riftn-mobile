@@ -149,7 +149,7 @@ export function FollowBackAllButton({ onPress, finding, working, completed, tota
         testID="follow-back-all"
         style={[s.barTouch, busy && s.barBusy]}
       >
-        <AccentButtonGradient style={s.bar} borderRadius={12} neutral={busy}>
+        <AccentButtonGradient style={s.bar} borderRadius={12} neutral={busy} inked>
           {busy ? (
             <ActivityIndicator size="small" color={ink} />
           ) : (
