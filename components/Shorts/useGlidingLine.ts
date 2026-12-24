@@ -47,8 +47,11 @@ export function useGlidingLine(
       line.setValue(value);
     };
     const flow = (now: number, to: number, ms: number) => {
-      run = { from: where(now), to, at: now, ms };
-      Animated.timing(line, { toValue: to, duration: ms, easing: Easing.linear, useNativeDriver: true, isInteraction: false }).start();
+      const from = where(now);
+      // Ahead of the clock it waits for it: going back would show.
+      const target = Math.max(from, to);
+      run = { from, to: target, at: now, ms };
+      Animated.timing(line, { toValue: target, duration: ms, easing: Easing.linear, useNativeDriver: true, isInteraction: false }).start();
     };
     const id = clock.addListener(({ value }) => {
       const now = Date.now();
@@ -56,8 +59,9 @@ export function useGlidingLine(
       const step = (value - last) * total;
       const gap = now - heardAt;
       // Slow phones send the same moment twice, or one slightly behind. Landing
-      // on it pulled the line back and let it run again, seen as a flicker.
-      if (run && !heldRef.current && total > 0 && step <= 0 && step > -REPEAT_SECONDS && value > 0) return;
+      // on it pulled the line back and let it run again, seen as a flicker. A
+      // video that stalls while it starts does the same with the line at rest.
+      if (!heldRef.current && total > 0 && step <= 0 && step > -REPEAT_SECONDS && value > 0) return;
       last = value;
       heardAt = now;
       clearTimeout(quiet);
