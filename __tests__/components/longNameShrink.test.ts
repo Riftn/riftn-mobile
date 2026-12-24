@@ -62,21 +62,9 @@ describe("long names shrink instead of spilling", () => {
   describe("community card", () => {
     const src = read("components", "Communities", "CommunityCard.tsx");
 
-    it("puts the time badge at the end of the title row instead of floating over it", () => {
-      const titleRow = src.slice(
-        src.indexOf("<View style={styles.titleRow}>"),
-        src.indexOf("<Text style={styles.desc}"),
-      );
-      expect(titleRow).toContain("<View style={[styles.timeBadge, isLight && !darkCover && styles.timeBadgeLight]}>");
-      expect(titleRow).toMatch(/<Text style=\{styles\.timeText\} numberOfLines=\{1\}>/);
-      expect(src.match(/style=\{\[styles\.timeBadge,/g)).toHaveLength(1);
-    });
-
-    it("keeps the badge in the row's flow and gives the reserved right padding back", () => {
-      const badgeStyle = src.slice(src.indexOf("timeBadge: {"), src.indexOf("timeText:"));
-      expect(badgeStyle).toContain('marginLeft: "auto"');
-      expect(badgeStyle).toContain("flexShrink: 0");
-      expect(badgeStyle).not.toMatch(/position:|top:|right:|zIndex:/);
+    it("gives a long name the whole title row, with no age chip on every card", () => {
+      expect(src).toContain("<View style={styles.titleRow}>");
+      expect(src).not.toMatch(/timeBadge|formatRelativeTime|created_at/);
       expect(src).not.toContain("paddingRight: 56");
     });
   });

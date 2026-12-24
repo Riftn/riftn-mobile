@@ -54,7 +54,6 @@ const MessagesPanel: React.FC<{ onOpenFreeAccessList: () => void }> = ({
       <SettingsSection
         label={t('settings.freeAccessList')}
         icon="Gift"
-        note={t('settings.freeAccessListDesc')}
         anchor="free-dm-access"
       >
         <SettingsLinkRow

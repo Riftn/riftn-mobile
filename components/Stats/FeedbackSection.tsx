@@ -38,7 +38,7 @@ function CheckBox({ checked }: { checked: boolean }) {
   );
 }
 
-export default function FeedbackSection({ source }: { source?: 'converter' | 'migration' } = {}) {
+export default function FeedbackSection({ source, titled = true }: { source?: 'converter' | 'migration'; titled?: boolean } = {}) {
   const { t } = useTranslation();
   const contextTitle = source === 'converter' ? t('converter.title') : source === 'migration' ? t('migrate.title') : '';
   const prefix = contextTitle ? `[${contextTitle}]\n` : '';
@@ -168,7 +168,7 @@ export default function FeedbackSection({ source }: { source?: 'converter' | 'mi
 
   return (
     <>
-      <PageSection title={t("stats.feedback.title", "Feedback")} style={styles.card}>
+      <PageSection title={titled ? t("stats.feedback.title", "Feedback") : undefined} style={styles.card}>
         <Text style={styles.intro}>
           {t(
             "stats.feedback.intro",

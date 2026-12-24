@@ -10,9 +10,7 @@ import EntityCover from "../covers/EntityCover";
 import Icon from "../ui/Icon";
 import SkeletonBlock from "../Feed/SkeletonBlock";
 import CommunityDescription from "./CommunityDescription";
-import { formatRelativeTime } from "./CommunityCard";
 import { storageImageSource } from "../../libs/cdnImage";
-import { KeepDarkScope } from "../../libs/jsx/tone";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import type { Community } from "../../types/community";
 import { ShareLinks } from "../../navigation/linking.config";
@@ -32,12 +30,6 @@ export const CommunityTile = memo(function CommunityTile({ community, role, onPr
         {community.banner_url
           ? <Image source={storageImageSource(community.banner_url, 200)} style={StyleSheet.absoluteFill} contentFit="cover" />
           : <EntityCover kind="community" source={{ id: community.id, title: community.name }} variant="scene" style={StyleSheet.absoluteFill} />}
-        <KeepDarkScope>
-          <View style={styles.age}>
-            <Icon name="Clock" size={11} color="#FFFFFF" />
-            <Text style={styles.ageText} numberOfLines={1}>{formatRelativeTime(community.created_at, t)}</Text>
-          </View>
-        </KeepDarkScope>
       </View>
       <View style={styles.line}>
         <View style={styles.face}>
@@ -52,7 +44,7 @@ export const CommunityTile = memo(function CommunityTile({ community, role, onPr
           </View>
           {community.description
             ? <CommunityDescription text={community.description} style={styles.about} singleLine />
-            : <Text style={styles.about} numberOfLines={1}>{t("communities.noDescription")}</Text>}
+            : null}
           <Text style={styles.about} numberOfLines={1}>
             {t("communities.memberCount", { count: formatCompactNumber(community.member_count) })}
             {role === "owner" ? ` · ${t("communities.owner")}` : ""}
@@ -84,8 +76,6 @@ export function CommunityTilesLoading() {
 
 const styles = StyleSheet.create({
   cover: { width: "100%", aspectRatio: 1.6, borderRadius: 8, overflow: "hidden", backgroundColor: "#1F1F22" },
-  age: { position: "absolute", top: 8, right: 8, flexDirection: "row", alignItems: "center", gap: 4, height: 22, paddingHorizontal: 7, borderRadius: 6, backgroundColor: "rgba(0,0,0,0.6)" },
-  ageText: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
   line: { flexDirection: "row", gap: 9, marginTop: 9 },
   face: { width: 32, height: 32, borderRadius: 16, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: "#1F1F22" },
   words: { flex: 1, minWidth: 0 },

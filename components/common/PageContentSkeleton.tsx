@@ -9,7 +9,8 @@ export default function PageContentSkeleton({ style, section = false }: Pick<Vie
   const { t } = useTranslation();
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel={t('common.loading')}
-      style={[{ width: '100%', maxWidth: 560, paddingHorizontal: 16, gap: 16 }, style]}>
+      // Page-level rows start at the top like the real ones, even inside a centred holder.
+      style={[{ width: '100%', maxWidth: 560, paddingHorizontal: 16, gap: 16 }, !section && { marginBottom: 'auto', paddingTop: 16 }, style]}>
       {[0, 1, 2].map(row => (
         <View key={row} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <SkeletonBlock style={{ width: 40, height: 40, borderRadius: 8 }} />

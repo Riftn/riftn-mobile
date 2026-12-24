@@ -140,7 +140,6 @@ export default function RaffleScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Hero */}
-        <Text style={styles.eyebrow}>{t("raffle.eyebrow")}</Text>
         <Text style={styles.heroTitle} accessibilityRole="header">
           {t("raffle.heroTitle")}
         </Text>
@@ -238,15 +237,7 @@ export default function RaffleScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
-  eyebrow: {
-    color: "#A1A1AA",
-    fontSize: 11,
-    fontWeight: "600",
-    letterSpacing: 2,
-    textTransform: "uppercase",
-    marginTop: 12,
-  },
-  heroTitle: { color: "#FFFFFF", fontSize: 36, lineHeight: 38, fontWeight: "700", letterSpacing: -1.5, marginTop: 14 },
+  heroTitle: { color: "#FFFFFF", fontSize: 36, lineHeight: 38, fontWeight: "700", letterSpacing: -1.5, marginTop: 8 },
   heroBody: { color: "#D4D4D8", fontSize: 15, lineHeight: 23, marginTop: 16 },
   ctaRow: { gap: 10, marginTop: 22 },
   primaryBtn: {

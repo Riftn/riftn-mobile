@@ -61,10 +61,6 @@ export default function ConnectGuideScreen() {
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 32 }}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.badge}>
-          <Icon name="Plug" size={13} color="#D4D4D8" />
-          <Text style={styles.badgeText}>{`Riftn × ${app}`}</Text>
-        </View>
         <Text style={styles.title}>{t("connect.guideTitle", { app })}</Text>
         <Text style={styles.subtitle}>{t('accountConnect.intro')}</Text>
         {openButton}
@@ -130,21 +126,7 @@ export default function ConnectGuideScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
-  badge: {
-    marginTop: 8,
-    alignSelf: "flex-start",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "rgba(255,255,255,0.04)",
-  },
-  badgeText: { color: "#FFFFFF", fontSize: 11, fontWeight: "700", letterSpacing: 0.4 },
-  title: { color: "#FFFFFF", fontSize: 26, fontWeight: "700", letterSpacing: -0.4, marginTop: 14 },
+  title: { color: "#FFFFFF", fontSize: 26, fontWeight: "700", letterSpacing: -0.4, marginTop: 8 },
   subtitle: { color: "#A1A1AA", fontSize: 15, lineHeight: 22, marginTop: 8 },
   openBtn: {
     marginTop: 20,
