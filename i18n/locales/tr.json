@@ -1,4 +1,9 @@
 {
+  "winterDefault": {
+    "title": "Kış modu açık",
+    "body": "Riftn kışa özel yeni bir görünüme kavuştu. İstediğin zaman Ayarlar’dan değiştirebilirsin.",
+    "turnOff": "Kapat"
+  },
   "guestPass": {
     "style": {
       "black-tie": "Siyah Papyon",

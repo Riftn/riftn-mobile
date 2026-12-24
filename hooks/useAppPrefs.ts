@@ -165,8 +165,12 @@ export interface AppPrefs {
   christmasDecor: boolean;
 }
 
+/** What a phone that never picked a theme wears once its preferences load. */
+export const DEFAULT_THEME: AppThemeName = 'winter';
+
 /** Same defaults web falls back to when a key is absent. */
 export const DEFAULT_APP_PREFS: AppPrefs = {
+  // Only until storage answers, behind the launch cover; then DEFAULT_THEME.
   theme: 'system',
   // Feed playback waits for scrolling to settle and allocates only the
   // autoplay candidate, with a capped buffer. A saved opt-out still wins.
@@ -239,6 +243,11 @@ function parseNum(raw: string | null, fallback: number): number {
 }
 
 let initialised = false;
+/** True while the theme on screen is the default rather than a pick. */
+let themeIsDefault = false;
+export function isDefaultTheme(): boolean {
+  return themeIsDefault;
+}
 /** True once a posting chain was stored by Settings; then the default never moves it. */
 let postingChainExplicit = false;
 function followDefaultChain() {
@@ -266,12 +275,14 @@ function init() {
       // Minimal first needed it; the canvas themes, which also start a WebView
       // behind the app, get the same net.
       const stored = get('theme');
-      const wanted: AppThemeName | null = isAppThemeName(stored) && stored !== 'system' ? stored : null;
+      const wanted: AppThemeName | null = stored === null ? DEFAULT_THEME
+        : isAppThemeName(stored) && stored !== 'system' ? stored : null;
       const wantsThemed = wanted !== null;
       const theme: AppThemeName = wanted !== null && claimMinimalLaunch(bootRevealed) ? wanted : 'system';
       if (wantsThemed && theme === 'system') {
         AsyncStorage.setItem(KEYS.theme, 'system').catch(() => { /* best effort */ });
       }
+      themeIsDefault = stored === null && theme === DEFAULT_THEME;
       cache = {
         theme,
         autoplay: parseBool(get('autoplay'), DEFAULT_APP_PREFS.autoplay),
@@ -382,6 +393,7 @@ export function getAppPrefs(): AppPrefs {
 export function setAppPref<K extends AppPrefKey>(key: K, value: AppPrefs[K]) {
   init();
   if (key === 'postingChainId') postingChainExplicit = true;
+  if (key === 'theme') themeIsDefault = false;
   cache = { ...cache, [key]: value };
   emit();
   const serialised = value !== null && typeof value === 'object' ? JSON.stringify(value) : String(value);
