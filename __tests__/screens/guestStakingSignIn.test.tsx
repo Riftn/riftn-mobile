@@ -40,11 +40,13 @@ jest.mock('../../components/page/PageKit', () => {
   };
 });
 jest.mock('../../hooks/useKeyboardLayout', () => ({ useKeyboardOffset: (...args: unknown[]) => mockKeyboardOffset(...args) }));
-jest.mock('../../hooks/useWebCheckout', () => ({
-  useWebCheckout: () => ({ canBuy: false, checking: false, opening: null, openCheckout: jest.fn() }),
-}));
+jest.mock('../../hooks/usePremium', () => ({ usePremium: () => ({ me: undefined, onSale: false }) }));
+jest.mock('../../components/Premium/PremiumMembership', () => ({ PremiumMembership: () => null }));
+jest.mock('../../components/Premium/PremiumInsights', () => ({ PremiumInsights: () => null }));
+jest.mock('../../components/Premium/PremiumPlanSheet', () => ({ PremiumPlanSheet: () => null }));
+jest.mock('../../components/common/DhbCoin', () => ({ DhbCoin: () => null }));
 jest.mock('../../context/AuthContext', () => ({ useUser: () => null, useAuthActions: () => ({ requireAuth: mockRequireAuth }), useAuthState: () => ({ isSignedIn: false }) }));
-jest.mock('../../config/storefront', () => ({ DIGITAL_PURCHASES_ENABLED: true }));
+jest.mock('../../config/storefront', () => ({ DIGITAL_PURCHASES_ENABLED: true, TOKEN_SPENDING_ENABLED: true }));
 jest.mock('../../config/links', () => ({ WEBSITE_LINK: 'https://dehub.io' }));
 jest.mock('../../libs/links.utils', () => ({ openInApp: jest.fn() }));
 jest.mock('../../components/Builder/BuilderModelCard', () => 'BuilderModelCard');

@@ -8,6 +8,7 @@ import { useSocialAvatar } from "../../hooks/useSocialAvatar";
 import { useAppTheme } from "../../context/ThemeContext";
 import { View, Text, Pressable } from "react-native";
 import Avatar from "../common/Avatar";
+import { PremiumMark, PremiumName } from "../Premium/PremiumMark";
 import NewMemberChip from "../common/NewMemberChip";
 import Icon from "../ui/Icon";
 import { getBadgeHoverOpticalStyle as getBadgeOpticalStyle } from "../../libs/misc";
@@ -194,7 +195,7 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
             numberOfLines={1}
             ellipsizeMode="tail"
           >
-            {displayName}
+            <PremiumName name={displayName} address={address} weight="600" />
           </Text>
           {badgeImage && (
             <Pressable
@@ -219,6 +220,7 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
               />
             </Pressable>
           )}
+          <PremiumMark address={address} style={{ height: DISPLAY_NAME_LINE_HEIGHT, marginLeft: 5 }} />
           {address && (
             <View
               style={{

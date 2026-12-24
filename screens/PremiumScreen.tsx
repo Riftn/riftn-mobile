@@ -4,11 +4,9 @@
  * Native port of the web Premium page (dehub.io/premium): the Riftn Extra,
  * Family and Extra Large memberships. Copy is the web's premium.* strings.
  *
- * Nothing is bought in the app. Where Google Play allows it (US users, see
- * hooks/useWebCheckout) each plan gets a button that goes through Play's
- * external content links flow to the web checkout. Everywhere else, iOS
- * included, the screen lists what each plan includes and nothing more: no
- * prices and no call to action.
+ * Plans are paid from the Token balance, so they follow the same gate as every
+ * other Token purchase (TOKEN_SPENDING_ENABLED). Where that is off, and until
+ * the server puts Premium on sale, the screen only lists what each plan has.
  */
 import React, { useCallback, useState } from "react";
 import {
@@ -17,7 +15,6 @@ import {
   StyleSheet,
   Pressable,
   ScrollView,
-  ActivityIndicator,
   LayoutAnimation,
   Platform,
   UIManager,
@@ -29,9 +26,15 @@ import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { KitButton, PageSection } from "../components/page/PageKit";
 import { ScreenNames } from "../navigation/ScreenNames";
-import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
-import { useWebCheckout } from "../hooks/useWebCheckout";
+import { PremiumInsights } from "../components/Premium/PremiumInsights";
+import { PremiumMembership } from "../components/Premium/PremiumMembership";
+import { PremiumPlanSheet } from "../components/Premium/PremiumPlanSheet";
+import { DhbCoin } from "../components/common/DhbCoin";
+import { TOKEN_SPENDING_ENABLED } from "../config/storefront";
 import { useAuthActions } from "../context/AuthContext";
+import { usePremium } from "../hooks/usePremium";
+import { PREMIUM_PLANS } from "../libs/premium-plans";
+import type { PremiumPlanId } from "../services/premium.service";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -44,94 +47,52 @@ interface Perk {
 
 const EXTRA_PERKS: Perk[] = [
   { icon: "Shield", key: "adFree" },
-  { icon: "CirclePlay", key: "background" },
-  { icon: "Crown", key: "badge" },
-  { icon: "Palette", key: "themes" },
-  { icon: "Eye", key: "profileInsights" },
-  { icon: "Heart", key: "followerInsights" },
-  { icon: "Lock", key: "sneakPeeks" },
-  { icon: "Zap", key: "boost" },
-  { icon: "MessageSquare", key: "assistantMsgs" },
-  { icon: "Image", key: "aiImages" },
-  { icon: "Video", key: "aiVideo" },
+  { icon: "Crown", key: "mark" },
+  { icon: "Eye", key: "visitors" },
+  { icon: "Heart", key: "engagers" },
+  { icon: "Rocket", key: "boost2w" },
+  { icon: "Sparkles", key: "aiExtra" },
 ];
 
 const FAMILY_PERKS: Perk[] = [
   { icon: "Users", key: "fiveSeats" },
-  { icon: "Zap", key: "perksPerSeat" },
-  { icon: "Shield", key: "oneBill" },
+  { icon: "Zap", key: "eachSeat" },
+  { icon: "Sparkles", key: "aiFamily" },
+  { icon: "Shield", key: "onePayment" },
 ];
 
 const XL_PERKS: Perk[] = [
   { icon: "Users", key: "twentySeats" },
-  { icon: "Zap", key: "maxBoosts" },
-  { icon: "Infinity", key: "skyHighAi" },
-  { icon: "Lock", key: "unlimitedPeeks" },
-  { icon: "Palette", key: "allThemes" },
-  { icon: "Eye", key: "proProfileInsights" },
-  { icon: "Heart", key: "proFollowerInsights" },
+  { icon: "Rocket", key: "boostXl" },
+  { icon: "Eye", key: "insightsXl" },
+  { icon: "Sparkles", key: "aiXl" },
 ];
 
 const DEEP_DIVES: Perk[] = [
   { icon: "Shield", key: "adFree" },
-  { icon: "CirclePlay", key: "background" },
-  { icon: "Sparkles", key: "ai" },
+  { icon: "Eye", key: "people" },
+  { icon: "Sparkles", key: "aiTokens" },
 ];
 
-/** `payInDhb` talks about how to pay, so it only shows where buying does. */
-const FAQ_KEYS = ["whatIsAnAd", "switchPlans", "familySeats", "topTierStaker", "payInDhb"];
-const PAYMENT_FAQ = "payInDhb";
+const FAQ_KEYS = ["whatIsAnAd", "howToPay", "changePlan", "sharing", "badgeHolder"];
+/** Talks about how to pay, so it only shows where buying does. */
+const PAYMENT_FAQ = "howToPay";
 
 interface Tier {
-  priceId: string;
-  /** Product name — not translated, it is what the plan is called. */
-  name: string;
+  id: PremiumPlanId;
   icon: IconName;
-  price: string;
   taglineKey: string;
   freeForKey: string;
   includesKey?: string;
   ctaKey: string;
   perks: Perk[];
   highlight?: boolean;
-  cashback?: boolean;
 }
 
 const TIERS: Tier[] = [
-  {
-    priceId: "dehub_extra_monthly",
-    name: "Riftn Extra",
-    icon: "Crown",
-    price: "$4.99",
-    taglineKey: "premium.extraTagline",
-    freeForKey: "premium.freeForTop7",
-    ctaKey: "premium.getExtra",
-    perks: EXTRA_PERKS,
-  },
-  {
-    priceId: "dehub_family_monthly",
-    name: "Riftn Family",
-    icon: "Users",
-    price: "$11.99",
-    taglineKey: "premium.familyTagline",
-    freeForKey: "premium.freeForTop4",
-    includesKey: "premium.familyIncludes",
-    ctaKey: "premium.getFamily",
-    perks: FAMILY_PERKS,
-    highlight: true,
-  },
-  {
-    priceId: "dehub_xl_monthly",
-    name: "Riftn Extra Large",
-    icon: "Rocket",
-    price: "$50.00",
-    taglineKey: "premium.xlTagline",
-    freeForKey: "premium.freeForTop2",
-    includesKey: "premium.xlIncludes",
-    ctaKey: "premium.getExtraLarge",
-    perks: XL_PERKS,
-    cashback: true,
-  },
+  { id: "extra", icon: "Crown", taglineKey: "premium.extraTagline", freeForKey: "premium.freeForTop7", ctaKey: "premium.getExtra", perks: EXTRA_PERKS },
+  { id: "family", icon: "Users", taglineKey: "premium.familyTagline", freeForKey: "premium.freeForTop4", includesKey: "premium.familyHas", ctaKey: "premium.getFamily", perks: FAMILY_PERKS, highlight: true },
+  { id: "xl", icon: "Rocket", taglineKey: "premium.xlFor", freeForKey: "premium.freeForTop2", includesKey: "premium.xlHas", ctaKey: "premium.getExtraLarge", perks: XL_PERKS },
 ];
 
 /** `adFree` → `premium.diveAdFreeTitle`, the web page's key scheme. */
@@ -176,13 +137,16 @@ export default function PremiumScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
-  const { canBuy, checking, opening, openCheckout } = useWebCheckout();
+  const { me, onSale } = usePremium();
   const { requireAuth } = useAuthActions();
+  const [wanted, setWanted] = useState<PremiumPlanId | null>(null);
 
   // The wallet only exists in the signed-in navigator, so a guest signs in first.
   const openStaking = useCallback(() => {
     requireAuth(() => navigation.navigate(ScreenNames.Dpay, { initialTab: "stake" }));
   }, [navigation, requireAuth]);
+
+  const isCurrent = (plan: PremiumPlanId) => me?.paid?.plan === plan && !me.paid.nextPlan;
 
   return (
     <View style={styles.root}>
@@ -199,8 +163,8 @@ export default function PremiumScreen() {
           </View>
           <Text style={styles.heroTitle}>{t("premium.heroLineOne")}</Text>
           <Text style={[styles.heroTitle, styles.heroTitleDim]}>{t("premium.heroLineTwo")}</Text>
-          <Text style={styles.heroBlurb}>{t("premium.heroBlurb")}</Text>
-          {DIGITAL_PURCHASES_ENABLED && (
+          <Text style={styles.heroBlurb}>{t("premium.heroText")}</Text>
+          {TOKEN_SPENDING_ENABLED && (
             <Text style={styles.heroStaker}>
               {t("premium.alreadyTopStaker")}{" "}
               <Text style={styles.link} onPress={openStaking}>
@@ -210,18 +174,19 @@ export default function PremiumScreen() {
           )}
         </View>
 
-        {checking && (
-          <View style={styles.checking}>
-            <ActivityIndicator size="small" color="#A1A1AA" />
-          </View>
-        )}
+        {me?.plan ? (
+          <>
+            <PremiumMembership me={me} />
+            <PremiumInsights />
+          </>
+        ) : null}
 
         {/* Tiers */}
         {TIERS.map((tier) => (
-          <PageSection key={tier.priceId}>
+          <PageSection key={tier.id}>
             <View style={styles.tierHead}>
               <Icon name={tier.icon} size={16} color="#FFFFFF" />
-              <Text style={styles.tierName}>{tier.name}</Text>
+              <Text style={styles.tierName}>{PREMIUM_PLANS[tier.id].name}</Text>
               {tier.highlight && (
                 <View style={styles.bestValue}>
                   <Text style={styles.bestValueText}>{t("premium.bestValue")}</Text>
@@ -230,23 +195,17 @@ export default function PremiumScreen() {
             </View>
             <Text style={styles.tagline}>{t(tier.taglineKey)}</Text>
 
-            {canBuy && (
-              <View style={styles.priceRow}>
-                <Text style={styles.price}>{tier.price}</Text>
-                <Text style={styles.per}>{t("premium.perMonth")}</Text>
-              </View>
+            {TOKEN_SPENDING_ENABLED && (
+              <>
+                <View style={styles.priceRow}>
+                  <DhbCoin size={26} />
+                  <Text style={styles.price}>{PREMIUM_PLANS[tier.id].tokens.toLocaleString()}</Text>
+                  <Text style={styles.per}>{t("premium.perMonth")}</Text>
+                </View>
+                <Text style={styles.about}>{t("premiumPlan.about", { price: PREMIUM_PLANS[tier.id].usd })}</Text>
+              </>
             )}
             <Text style={styles.freeFor}>{t(tier.freeForKey)}</Text>
-
-            {canBuy && tier.cashback && (
-              <View style={styles.cashback}>
-                <View style={styles.cashbackHead}>
-                  <Icon name="Sparkles" size={11} color="rgba(255,255,255,0.8)" />
-                  <Text style={styles.cashbackTitle}>{t("premium.firstFiftyOnly")}</Text>
-                </View>
-                <Text style={styles.cashbackText}>{t("premium.cashback")}</Text>
-              </View>
-            )}
 
             {tier.includesKey && (
               <View style={styles.includes}>
@@ -260,33 +219,19 @@ export default function PremiumScreen() {
               ))}
             </View>
 
-            {canBuy && (
-              <Pressable
-                style={[styles.cta, tier.highlight && styles.ctaPrimary, !!opening && { opacity: 0.6 }]}
-                onPress={() => openCheckout("premium", tier.priceId)}
-                disabled={!!opening}
-                accessibilityRole="button"
-              >
-                {opening === tier.priceId ? (
-                  <ActivityIndicator size="small" color={tier.highlight ? "#000000" : "#FFFFFF"} />
-                ) : (
-                  <>
-                    <Text style={[styles.ctaText, tier.highlight && styles.ctaTextPrimary]}>{t(tier.ctaKey)}</Text>
-                    <Icon name="ExternalLink" size={13} color={tier.highlight ? "rgba(0,0,0,0.55)" : "rgba(255,255,255,0.5)"} />
-                  </>
-                )}
-              </Pressable>
+            {TOKEN_SPENDING_ENABLED && (
+              <KitButton
+                style={styles.cta}
+                variant={tier.highlight ? "primary" : "quiet"}
+                disabled={!onSale || isCurrent(tier.id)}
+                onPress={() => requireAuth(() => setWanted(tier.id))}
+                label={isCurrent(tier.id) ? t("premiumPlan.current") : onSale ? t(tier.ctaKey) : t("premiumPlan.soon")}
+              />
             )}
           </PageSection>
         ))}
 
-        {/* Before the user leaves the app, say where they are going and why
-            (Play's program terms ask for this on top of its own screen). */}
-        {canBuy ? (
-          <Text style={styles.notice}>{t("premium.checkoutNotice")}</Text>
-        ) : (
-          !checking && <Text style={styles.notice}>{t("premium.notAvailableHere")}</Text>
-        )}
+        <Text style={styles.notice}>{t(TOKEN_SPENDING_ENABLED ? "premium.readyText" : "premium.notAvailableHere")}</Text>
 
         {/* Deep dives */}
         <PageSection>
@@ -305,14 +250,14 @@ export default function PremiumScreen() {
 
         {/* Staker reward — staking is itself a purchase flow, so it follows
             the App Store gate like the wallet does. */}
-        {DIGITAL_PURCHASES_ENABLED && (
+        {TOKEN_SPENDING_ENABLED && (
           <PageSection style={styles.center}>
             <View style={styles.stakerHead}>
               <Icon name="Crown" size={13} color="#A1A1AA" />
               <Text style={styles.stakerKicker}>{t("premium.stakerThankYou")}</Text>
             </View>
             <Text style={styles.stakerTitle}>{t("premium.stakeGetPremium")}</Text>
-            <Text style={styles.stakerBlurb}>{t("premium.stakeBlurb")}</Text>
+            <Text style={styles.stakerBlurb}>{t("premium.stakeText")}</Text>
             <KitButton
               style={styles.stakerCta}
               onPress={openStaking}
@@ -323,7 +268,7 @@ export default function PremiumScreen() {
 
         {/* FAQ */}
         <PageSection title={t("premium.questions")}>
-          {FAQ_KEYS.filter((k) => canBuy || k !== PAYMENT_FAQ).map((k) => (
+          {FAQ_KEYS.filter((k) => TOKEN_SPENDING_ENABLED || k !== PAYMENT_FAQ).map((k) => (
             <FaqItem key={k} k={k} />
           ))}
         </PageSection>
@@ -331,13 +276,14 @@ export default function PremiumScreen() {
         <View style={styles.footer}>
           <Text style={styles.footerText}>{t("premium.footerNote")}</Text>
           <Text style={styles.footerText}>
-            {t("premium.lookingForCreatorPlans")}{" "}
+            {t("premium.lookingForTokens")}{" "}
             <Text style={styles.link} onPress={() => navigation.navigate(ScreenNames.Pricing)}>
-              {t("premium.seeCreatorPricing")}
+              {t("premium.seeTokens")}
             </Text>
           </Text>
         </View>
       </ScrollView>
+      <PremiumPlanSheet plan={wanted} onClose={() => setWanted(null)} />
     </View>
   );
 }
@@ -363,7 +309,6 @@ const styles = StyleSheet.create({
   heroBlurb: { color: "#A1A1AA", fontSize: 14, lineHeight: 21, textAlign: "center", marginTop: 12 },
   heroStaker: { color: "#71717A", fontSize: 12, textAlign: "center", marginTop: 12 },
   link: { color: "#D4D4D8", textDecorationLine: "underline" },
-  checking: { paddingVertical: 8, alignItems: "center" },
   center: { alignItems: "center" },
   stakerCta: { alignSelf: "stretch", marginTop: 18 },
   bestValue: {
@@ -377,21 +322,11 @@ const styles = StyleSheet.create({
   tierHead: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 },
   tierName: { color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
   tagline: { color: "#A1A1AA", fontSize: 13, lineHeight: 19 },
-  priceRow: { flexDirection: "row", alignItems: "baseline", gap: 4, marginTop: 14 },
+  priceRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 14 },
+  about: { color: "#A1A1AA", fontSize: 13, marginTop: 2 },
   price: { color: "#FFFFFF", fontSize: 32, fontWeight: "800" },
   per: { color: "#A1A1AA", fontSize: 13 },
   freeFor: { color: "#71717A", fontSize: 12, marginTop: 6 },
-  cashback: {
-    marginTop: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.25)",
-    backgroundColor: "rgba(255,255,255,0.10)",
-    padding: 10,
-  },
-  cashbackHead: { flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 3 },
-  cashbackTitle: { color: "rgba(255,255,255,0.8)", fontSize: 10, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.5 },
-  cashbackText: { color: "#FFFFFF", fontSize: 12, lineHeight: 17 },
   includes: {
     marginTop: 12,
     borderRadius: 12,
@@ -415,22 +350,7 @@ const styles = StyleSheet.create({
   },
   perkLabel: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
   perkDetail: { color: "#A1A1AA", fontSize: 12, lineHeight: 17, marginTop: 1 },
-  cta: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    alignSelf: "stretch",
-    gap: 8,
-    height: 46,
-    borderRadius: 14,
-    marginTop: 18,
-    backgroundColor: "rgba(255,255,255,0.10)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.15)",
-  },
-  ctaPrimary: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },
-  ctaText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
-  ctaTextPrimary: { color: "#000000" },
+  cta: { alignSelf: "stretch", marginTop: 18 },
   notice: { color: "#71717A", fontSize: 12, lineHeight: 17, textAlign: "center", marginTop: 8, marginBottom: 20, paddingHorizontal: 16 },
   dives: { gap: 22 },
   dive: { gap: 6 },

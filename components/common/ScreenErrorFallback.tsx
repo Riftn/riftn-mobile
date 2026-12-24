@@ -216,6 +216,8 @@ export function withScreenBoundary({ route, navigation, options, children }: Scr
   // The Editor turns the iPhone stack swipe off (it would drop unsaved work);
   // its own guarded close takes the edge swipe instead, as on Android.
   const editorSurface = route.name === ScreenNames.MediaEditor;
+  // Notifications is a sheet over the page, so iPhone gives it no swipe back.
+  const sheetSurface = route.name === ScreenNames.Notifications;
   const page = (
     <ScreenErrorBoundary name={String(route.name)} navigation={navigation as unknown as PageNavigation} routeKey={route.key} presentation={(options as any)?.presentation}>
       {children}
@@ -237,7 +239,7 @@ export function withScreenBoundary({ route, navigation, options, children }: Scr
   return <SwipeBackBoundary
     isFocused={() => navigation.isFocused()}
     onBack={!guarded && canPop ? () => navigation.goBack() : undefined}
-    allowIOS={photoSurface || editorSurface}
+    allowIOS={photoSurface || editorSurface || sheetSurface}
     protectSideways={photoSurface || editorSurface}
 ><MediaSteadyPage name={String(route.name)} routeKey={route.key} presentation={(options as any)?.presentation} navigation={navigation}>{body}</MediaSteadyPage></SwipeBackBoundary>;
 }

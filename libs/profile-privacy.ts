@@ -8,6 +8,9 @@ export const FOLLOWING_LIST_VISIBILITY_KEY = 'followingListVisibility';
 /** 'public' | 'private'. Absent means private: everyone's likes start hidden. */
 export const LIKES_VISIBILITY_KEY = 'likesVisibility';
 
+/** 'public' | 'private'. Absent means private: a visit is counted for the profile's owner but not named. */
+export const VISITS_VISIBILITY_KEY = 'profileVisitsVisibility';
+
 /** 'public' | 'private'. Absent means public: replies show on the profile unless the owner hides them. */
 export const REPLIES_VISIBILITY_KEY = 'repliesVisibility';
 
@@ -22,6 +25,10 @@ export function tipNameShown(customs: Customs): boolean {
 
 export function repliesArePublic(customs: Customs): boolean {
   return customs?.[REPLIES_VISIBILITY_KEY] !== 'private';
+}
+
+export function visitsArePublic(customs: Customs): boolean {
+  return customs?.[VISITS_VISIBILITY_KEY] === 'public';
 }
 
 export function likesArePublic(customs: Customs): boolean {

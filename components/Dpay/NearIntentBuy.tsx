@@ -37,19 +37,19 @@ function PaymentPair({ payAmount, paySymbol, payChain, receiveAmount, editable =
       <View className="flex-row justify-between"><Text className="text-theme-neutrals-400 text-xs">{t('buyCoins.youPay')}</Text><Text className="text-theme-neutrals-400 text-xs">{payChain ? paymentChainName(payChain) : ''}</Text></View>
       <View className="flex-row items-center mt-2">
         {paySymbol && tokenLogos[paySymbol] ? <Image source={tokenLogos[paySymbol]} className="w-9 h-9 rounded-full mr-3" resizeMode="contain" /> : <View className="w-9 h-9 rounded-full bg-white/10 mr-3" />}
-        {editable ? <TextInput value={payAmount || ''} onChangeText={(v) => onPayChange?.(sanitizeAmountInput(v))} keyboardType="decimal-pad" accessibilityLabel={t('buyCoins.youPay')} className="flex-1 text-white text-xl font-semibold p-0" /> : <Text numberOfLines={1} className="flex-1 text-white text-xl font-semibold">{payAmount ? `≈${formatPaymentAmount(payAmount)}` : '—'}</Text>}<Text className="text-white text-sm font-semibold ml-2">{paySymbol || '—'}</Text>
+        {editable ? <TextInput value={payAmount || ''} onChangeText={(v) => onPayChange?.(sanitizeAmountInput(v))} keyboardType="decimal-pad" accessibilityLabel={t('buyCoins.youPay')} className="flex-1 text-xl font-semibold p-0" style={{ color: '#fff' }} /> : <Text numberOfLines={1} className="flex-1 text-xl font-semibold" style={{ color: '#fff' }}>{payAmount ? `≈${formatPaymentAmount(payAmount)}` : '—'}</Text>}<Text className="text-sm font-semibold ml-2" style={{ color: '#fff' }}>{paySymbol || '—'}</Text>
       </View>
     </View>
     <View className="items-center -my-3 z-10"><View className="w-9 h-9 items-center justify-center rounded-xl border border-white/15 bg-theme-neutrals-900"><Icon name="ArrowDown" size={16} color="#ffffff" /></View></View>
     <View className="rounded-2xl border border-white/15 bg-white/[0.07] px-4 py-3.5">
       <View className="flex-row justify-between"><Text className="text-theme-neutrals-400 text-xs">{t('buyCoins.youReceive')}</Text><Text className="text-theme-neutrals-400 text-xs">{paymentChainName('base')}</Text></View>
-      <View className="flex-row items-center mt-2"><Image source={dhbLogo} className="w-9 h-9 rounded-full mr-3" resizeMode="contain" accessibilityLabel={tokenLabel()} />{editable ? <TextInput value={receiveAmount > 0 ? String(receiveAmount) : ''} onChangeText={(v) => onReceiveChange?.(sanitizeAmountInput(v))} keyboardType="decimal-pad" accessibilityLabel={t('buyCoins.youReceive')} className="flex-1 text-white text-xl font-semibold p-0" /> : <Text numberOfLines={1} className="flex-1 text-white text-xl font-semibold">{receiveAmount > 0 ? receiveAmount.toLocaleString(undefined, { maximumFractionDigits: 2 }) : '—'}</Text>}</View>
+      <View className="flex-row items-center mt-2"><Image source={dhbLogo} className="w-9 h-9 rounded-full mr-3" resizeMode="contain" accessibilityLabel={tokenLabel()} />{editable ? <TextInput value={receiveAmount > 0 ? String(receiveAmount) : ''} onChangeText={(v) => onReceiveChange?.(sanitizeAmountInput(v))} keyboardType="decimal-pad" accessibilityLabel={t('buyCoins.youReceive')} className="flex-1 text-xl font-semibold p-0" style={{ color: '#fff' }} /> : <Text numberOfLines={1} className="flex-1 text-xl font-semibold" style={{ color: '#fff' }}>{receiveAmount > 0 ? receiveAmount.toLocaleString(undefined, { maximumFractionDigits: 2 }) : '—'}</Text>}</View>
     </View>
   </View>;
 }
 
 function Action({ label, onPress, disabled = false }: { label: string; onPress: () => void; disabled?: boolean }) {
-  return <TouchableOpacity accessibilityRole="button" disabled={disabled} onPress={onPress} className={`rounded-xl bg-white/10 border border-white/15 px-3 py-3 my-1 ${disabled ? 'opacity-40' : ''}`}><Text className="text-white text-center text-sm">{label}</Text></TouchableOpacity>;
+  return <TouchableOpacity accessibilityRole="button" disabled={disabled} onPress={onPress} className={`rounded-xl bg-white/10 border border-white/15 px-3 py-3 my-1 ${disabled ? 'opacity-40' : ''}`}><Text className="text-center text-sm" style={{ color: '#fff' }}>{label}</Text></TouchableOpacity>;
 }
 
 export default function NearIntentBuy({ active = false, initialDhbAmount = 50000, onDelivered }: { active?: boolean; initialDhbAmount?: number; onDelivered?: () => void } = {}) {
@@ -166,14 +166,14 @@ export default function NearIntentBuy({ active = false, initialDhbAmount = 50000
     catch { toastError(t('nearBuy.copyFailed')); }
   };
   const estimate = <Text className="text-theme-neutrals-400 text-xs my-2">{direct ? t('nearBuy.directTiming') : `${minutes ? t('nearBuy.swapEstimate', { minutes }) : t('nearBuy.estimateUnknown')} ${t('nearBuy.confirmationTime')}`}</Text>;
-  const field = 'bg-theme-neutrals-900 text-white rounded-xl px-3 py-3 mb-2';
+  const field = 'bg-theme-neutrals-900 rounded-xl px-3 py-3 mb-2';
 
   return <View className="bg-theme-neutrals-800 rounded-xl p-4 border border-theme-neutrals-700/60 my-4">
-    <Text className="text-white font-semibold text-lg">{t('nearBuy.title')}</Text>
+    <Text className="font-semibold text-lg" style={{ color: '#fff' }}>{t('nearBuy.title')}</Text>
     <Text className="text-theme-neutrals-400 text-xs mt-1 mb-3">{t('nearBuy.description')}</Text>
     {flow.historyFailed && <><Text className="text-amber-300 text-sm">{t('nearBuy.historyError')}</Text><Action label={t('nearBuy.retry')} onPress={flow.refresh} /></>}
     {purchase ? <View>
-      <View accessibilityLiveRegion="polite" className="mb-3"><Text className="text-white font-semibold">{t(`nearBuy.phase_${phase}`)}</Text><Text className="text-theme-neutrals-400 text-sm mt-1">{t(direct && phase === 'awaiting' ? 'nearBuy.reviewPay' : `nearBuy.detail_${phase}`)}</Text></View>
+      <View accessibilityLiveRegion="polite" className="mb-3"><Text className="font-semibold" style={{ color: '#fff' }}>{t(`nearBuy.phase_${phase}`)}</Text><Text className="text-theme-neutrals-400 text-sm mt-1">{t(direct && phase === 'awaiting' ? 'nearBuy.reviewPay' : `nearBuy.detail_${phase}`)}</Text></View>
       <PaymentPair payAmount={purchase.amountInFormatted} paySymbol={purchase.originSymbol} payChain={purchase.originBlockchain} receiveAmount={Number(purchase.tokenReceived || purchase.estimatedTokensToReceive || 0)} />
       {flow.statusFailed && <Text className="text-amber-300 text-sm">{t('nearBuy.statusError')}</Text>}
       {phase === 'awaiting' && !canSendPayment(purchase, flow.now) && <Text className="text-amber-300 text-sm">{t('nearBuy.statusError')}</Text>}
@@ -184,9 +184,9 @@ export default function NearIntentBuy({ active = false, initialDhbAmount = 50000
       <Text className="text-theme-neutrals-400 text-xs my-1">{t('nearBuy.gasReserve', { amount: (purchase.gasReserveUsd || 0).toFixed(4) })}</Text>
       <Text className="text-theme-neutrals-400 text-xs my-2">{t('nearBuy.deadline', { date: new Date(purchase.expiresAt * 1000).toLocaleString() })}</Text>
       {direct && canSendPayment(purchase, flow.now) && <Action label={busy ? t('nearBuy.loading') : t('nearBuy.pay')} disabled={!!busy} onPress={() => flow.pay(purchase, sendPayment)} />}
-      {!direct && <Text selectable className="bg-theme-neutrals-900 rounded-xl p-3 text-white text-xs">{purchase.depositAddress}</Text>}
+      {!direct && <Text selectable className="bg-theme-neutrals-900 rounded-xl p-3 text-xs" style={{ color: '#fff' }}>{purchase.depositAddress}</Text>}
       {!direct && canSendPayment(purchase, flow.now) && <Action label={t('nearBuy.copyPayment')} onPress={() => copy(purchase.depositAddress)} />}
-      {purchase.depositMemo != null && <View className="border border-amber-400/40 rounded-xl p-3 my-2"><Text className="text-amber-300 text-sm">{t('nearBuy.memoNotice')}</Text><Text selectable className="text-white my-2">{purchase.depositMemo}</Text>{canSendPayment(purchase, flow.now) && <Action label={t('nearBuy.copyMemo')} onPress={() => copy(purchase.depositMemo!)} />}</View>}
+      {purchase.depositMemo != null && <View className="border border-amber-400/40 rounded-xl p-3 my-2"><Text className="text-amber-300 text-sm">{t('nearBuy.memoNotice')}</Text><Text selectable className="my-2" style={{ color: '#fff' }}>{purchase.depositMemo}</Text>{canSendPayment(purchase, flow.now) && <Action label={t('nearBuy.copyMemo')} onPress={() => copy(purchase.depositMemo!)} />}</View>}
       <Text selectable className="text-theme-neutrals-400 text-xs my-2">{t('nearBuy.refundReceipt', { address: purchase.refundTo || '' })}</Text>
       <Text selectable className="text-theme-neutrals-400 text-xs mb-2">{t('nearBuy.destination', { address: purchase.receiverAddress || wallet })}</Text>
       {purchase.tokenSendTxnHash && /^0x[0-9a-fA-F]{64}$/.test(purchase.tokenSendTxnHash) && <Action label={t('nearBuy.viewDelivery')} onPress={() => openInApp(`https://basescan.org/tx/${purchase.tokenSendTxnHash}`)} />}
@@ -194,29 +194,29 @@ export default function NearIntentBuy({ active = false, initialDhbAmount = 50000
       <Action label={t('nearBuy.startAnother')} onPress={() => { flow.setPurchase(null); setAgreed(false); }} />
     </View> : <>
       <Text className="text-theme-neutrals-400 text-xs mb-1">{t('nearBuy.dhbAmount')}</Text>
-      <TextInput value={amountText} onChangeText={(v) => { setPayDraft(null); setAmountText(sanitizeAmountInput(v)); }} editable={busy !== 'create'} keyboardType="decimal-pad" accessibilityLabel={t('nearBuy.dhbAmount')} className={field} />
-      <View className="flex-row flex-wrap gap-2 mb-3">{picker.currencies.map(symbol => <TouchableOpacity key={symbol} accessibilityRole="button" accessibilityState={{ selected: !picker.other && picker.currency === symbol }} disabled={!!busy} onPress={() => { picker.chooseCurrency(symbol); setAgreed(false); }} className={`rounded-xl px-3 py-2 ${!picker.other && picker.currency === symbol ? 'bg-white/20' : 'bg-theme-neutrals-900'}`}><Text className="text-white">{symbol}</Text></TouchableOpacity>)}</View>
+      <TextInput value={amountText} onChangeText={(v) => { setPayDraft(null); setAmountText(sanitizeAmountInput(v)); }} editable={busy !== 'create'} keyboardType="decimal-pad" accessibilityLabel={t('nearBuy.dhbAmount')} className={field} style={{ color: '#fff' }} />
+      <View className="flex-row flex-wrap gap-2 mb-3">{picker.currencies.map(symbol => <TouchableOpacity key={symbol} accessibilityRole="button" accessibilityState={{ selected: !picker.other && picker.currency === symbol }} disabled={!!busy} onPress={() => { picker.chooseCurrency(symbol); setAgreed(false); }} className={`rounded-xl px-3 py-2 ${!picker.other && picker.currency === symbol ? 'bg-white/20' : 'bg-theme-neutrals-900'}`}><Text style={{ color: '#fff' }}>{symbol}</Text></TouchableOpacity>)}</View>
       <Text className="text-theme-neutrals-400 text-xs mb-2">{t(picker.loading ? 'nearBuy.checkingBalances' : picker.hasFunds ? 'nearBuy.walletBalances' : 'nearBuy.noWalletFunds')}</Text>
       <Action label={t('nearBuy.otherCurrencies')} onPress={() => { picker.showOther(); setSearch.complete(search, ''); }} />
-      {picker.other && <TextInput value={search} onChangeText={setSearch} editable={busy !== 'create'} placeholder={t('nearBuy.search')} placeholderTextColor="#71717A" className={field} />}
+      {picker.other && <TextInput value={search} onChangeText={setSearch} editable={busy !== 'create'} placeholder={t('nearBuy.search')} placeholderTextColor="#71717A" className={field} style={{ color: '#fff' }} />}
       <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={{ maxHeight: 200 }}>
-        {rows.map(asset => <TouchableOpacity key={asset.assetId} accessibilityRole="button" accessibilityState={{ selected: asset.assetId === flow.assetId }} disabled={busy === 'create'} onPress={() => { picker.choose(asset); setAgreed(false); }} className={`rounded-lg px-3 py-2 mb-1 ${asset.assetId === flow.assetId ? 'bg-white/20' : 'bg-theme-neutrals-900'}`}><Text className="text-white text-sm">{asset.symbol} · {paymentChainName(asset.blockchain)}</Text><Text className="text-theme-neutrals-400 text-xs">{t(picker.balances[asset.assetId] == null ? 'nearBuy.balanceUnknown' : 'nearBuy.balanceAmount', { amount: picker.balances[asset.assetId], symbol: asset.symbol })}</Text>{picker.other && asset.contractAddress && <Text className="text-theme-neutrals-400 text-[10px]">{asset.contractAddress}</Text>}</TouchableOpacity>)}
+        {rows.map(asset => <TouchableOpacity key={asset.assetId} accessibilityRole="button" accessibilityState={{ selected: asset.assetId === flow.assetId }} disabled={busy === 'create'} onPress={() => { picker.choose(asset); setAgreed(false); }} className={`rounded-lg px-3 py-2 mb-1 ${asset.assetId === flow.assetId ? 'bg-white/20' : 'bg-theme-neutrals-900'}`}><Text className="text-sm" style={{ color: '#fff' }}>{asset.symbol} · {paymentChainName(asset.blockchain)}</Text><Text className="text-theme-neutrals-400 text-xs">{t(picker.balances[asset.assetId] == null ? 'nearBuy.balanceUnknown' : 'nearBuy.balanceAmount', { amount: picker.balances[asset.assetId], symbol: asset.symbol })}</Text>{picker.other && asset.contractAddress && <Text className="text-theme-neutrals-400 text-[10px]">{asset.contractAddress}</Text>}</TouchableOpacity>)}
         {flow.loading && <Text className="text-theme-neutrals-400 text-sm">{t('nearBuy.loading')}</Text>}
         {!flow.loading && !flow.assetsFailed && !rows.length && <Text className="text-theme-neutrals-400 text-sm">{t('nearBuy.noMatches')}</Text>}
       </ScrollView>
       {flow.assetsFailed && <><Text className="text-amber-300 text-sm">{t('nearBuy.tokensError')}</Text><Action label={t('nearBuy.retry')} onPress={flow.refresh} /></>}
       {selected && (picker.other || selected.symbol === picker.currency) && <View className="mt-3">
         {!direct && <><Text className="text-theme-neutrals-400 text-xs mb-1">{t('nearBuy.refundAddress', { chain: paymentChainName(selected.blockchain) })}</Text>
-        <TextInput value={flow.refund} onChangeText={flow.setRefund} editable={busy !== 'create'} autoCapitalize="none" autoCorrect={false} placeholder={t('nearBuy.refundPlaceholder')} placeholderTextColor="#71717A" className={field} />
+        <TextInput value={flow.refund} onChangeText={flow.setRefund} editable={busy !== 'create'} autoCapitalize="none" autoCorrect={false} placeholder={t('nearBuy.refundPlaceholder')} placeholderTextColor="#71717A" className={field} style={{ color: '#fff' }} />
         <Text className="text-theme-neutrals-400 text-xs mb-2">{t('nearBuy.refundHint')}</Text></>}
         <PaymentPair editable onPayChange={changePayAmount} onReceiveChange={changeReceiveAmount} payAmount={payDraft?.text ?? quote?.amountInFormatted} paySymbol={selected.symbol} payChain={selected.blockchain} receiveAmount={quote?.estimatedTokensToReceive || amount} />
         {quote && <View className="my-2"><Text className="text-theme-neutrals-400 text-xs">{t('nearBuy.gasReserve', { amount: (quote.gasReserveUsd || 0).toFixed(4) })}</Text>{estimate}</View>}
-        {quote && <><TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} disabled={busy === 'create'} onPress={() => setAgreed(value => !value)} className="py-2"><Text className="text-white text-xs">{agreed ? '☑' : '☐'} {t('nearBuy.acceptTerms')}</Text></TouchableOpacity><Action label={t('nearBuy.terms')} onPress={() => openInApp(TERMS_OF_SERVICE_LINK)} /></>}
+        {quote && <><TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} disabled={busy === 'create'} onPress={() => setAgreed(value => !value)} className="py-2"><Text className="text-xs" style={{ color: '#fff' }}>{agreed ? '☑' : '☐'} {t('nearBuy.acceptTerms')}</Text></TouchableOpacity><Action label={t('nearBuy.terms')} onPress={() => openInApp(TERMS_OF_SERVICE_LINK)} /></>}
         {needsSolana && <Action label={t(connectingSolana ? 'nearBuy.loading' : 'nearBuy.connectSolana')} disabled={connectingSolana} onPress={connectSolana} />}
         {!needsSolana && <Action label={busy ? t('nearBuy.loading') : quote && DHB_SALES_PAUSED ? t('stores.soldOut') : quote ? t(direct ? 'nearBuy.pay' : 'nearBuy.paymentAction') : t('nearBuy.getQuote')} disabled={flow.loading || flow.historyFailed || !!busy || !validDhbAmount(amount) || (!!quote && (DHB_SALES_PAUSED || !flow.refund.trim() || !agreed))} onPress={begin} />}
       </View>}
     </>}
     {!!flow.error && <Text accessibilityLiveRegion="polite" className="text-red-400 text-sm my-2">{flow.error}</Text>}
-    {flow.history.length > 0 && <View className="border-t border-white/10 pt-3 mt-3"><Text className="text-white text-sm mb-2">{t('nearBuy.history')}</Text><ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={{ maxHeight: 180 }}>{flow.history.map(row => <Action key={row.id} label={`${row.originSymbol || ''} · ${paymentChainName(row.originBlockchain || '')} · ${t(`nearBuy.phase_${purchasePhase(row, flow.now)}`)}${row.createdAt ? ` · ${new Date(row.createdAt).toLocaleString()}` : ''}`} onPress={() => { flow.setPurchase(row); flow.refresh(); }} />)}</ScrollView></View>}
+    {flow.history.length > 0 && <View className="border-t border-white/10 pt-3 mt-3"><Text className="text-sm mb-2" style={{ color: '#fff' }}>{t('nearBuy.history')}</Text><ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={{ maxHeight: 180 }}>{flow.history.map(row => <Action key={row.id} label={`${row.originSymbol || ''} · ${paymentChainName(row.originBlockchain || '')} · ${t(`nearBuy.phase_${purchasePhase(row, flow.now)}`)}${row.createdAt ? ` · ${new Date(row.createdAt).toLocaleString()}` : ''}`} onPress={() => { flow.setPurchase(row); flow.refresh(); }} />)}</ScrollView></View>}
   </View>;
 }

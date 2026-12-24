@@ -73,7 +73,7 @@ import AiConsentSection from '../components/Settings/AiConsentSection';
 import { DEFAULT_PROFILE_TAB, PROFILE_DEFAULT_TAB_OPTIONS, parseDefaultProfileTab, type ProfileDefaultTab } from '../libs/profile-default-tab';
 import ProfileCardsSection from '../components/Settings/ProfileCardsSection';
 import { DISLIKES_VISIBILITY_KEY, dislikesArePublic } from '../libs/disliked-posts-store';
-import { FOLLOWERS_LIST_VISIBILITY_KEY, FOLLOWING_LIST_VISIBILITY_KEY, LIKES_VISIBILITY_KEY, REPLIES_VISIBILITY_KEY, TIP_NAME_VISIBILITY_KEY, followListsUpdate, likesArePublic, parseFollowLists, repliesArePublic, tipNameShown } from '../libs/profile-privacy';
+import { FOLLOWERS_LIST_VISIBILITY_KEY, FOLLOWING_LIST_VISIBILITY_KEY, LIKES_VISIBILITY_KEY, REPLIES_VISIBILITY_KEY, TIP_NAME_VISIBILITY_KEY, VISITS_VISIBILITY_KEY, followListsUpdate, likesArePublic, parseFollowLists, repliesArePublic, tipNameShown, visitsArePublic } from '../libs/profile-privacy';
 import { useRtlRows } from '../libs/rtl-rows';
 
 const logger = createLogger('PrivacySettings');
@@ -146,6 +146,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   const [showDislikes, setShowDislikes] = useState(false);
   const [showTipName, setShowTipName] = useState(true);
   const [showLikes, setShowLikes] = useState(false);
+  const [showVisits, setShowVisits] = useState(false);
   const [showReplies, setShowReplies] = useState(true);
   const [followLists, setFollowLists] = useState({ followers: true, following: true, counts: true });
 
@@ -218,6 +219,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     showDislikes: dislikesArePublic(customs),
     showTipName: tipNameShown(customs),
     showLikes: likesArePublic(customs),
+    showVisits: visitsArePublic(customs),
     showReplies: repliesArePublic(customs),
     followLists: (() => {
       const lists = parseFollowLists(customs, (user as any)?.hideFollowers === true);
@@ -228,7 +230,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   }), [user, customs]);
 
   const userKey = useMemo(() => {
-    return `${(user as any)?.hideFollowers}|${(user as any)?.isPrivate}|${(user as any)?.hideBadgeAndBalance}|${customs.followVisibility}|${customs.defaultPostVisibility}|${(user as any)?.hideFollowerCounts}|${(user as any)?.showFollowersFollowing}|${(user as any)?.defaultPostVisibility}|${customs.aiScraping}|${customs.showOnline}|${customs.showLastSeen}|${customs.showListening}|${customs.defaultProfileTab}|${customs[DISLIKES_VISIBILITY_KEY]}|${customs[LIKES_VISIBILITY_KEY]}|${customs[TIP_NAME_VISIBILITY_KEY]}|${customs[REPLIES_VISIBILITY_KEY]}|${customs[FOLLOWERS_LIST_VISIBILITY_KEY]}|${customs[FOLLOWING_LIST_VISIBILITY_KEY]}|${customs[DEFAULT_LICENSE_KEY]}|${customs[AUTO_CHAPTERS_KEY]}|${customs[TV_TIPS_CUSTOMS_KEY]}`;
+    return `${(user as any)?.hideFollowers}|${(user as any)?.isPrivate}|${(user as any)?.hideBadgeAndBalance}|${customs.followVisibility}|${customs.defaultPostVisibility}|${(user as any)?.hideFollowerCounts}|${(user as any)?.showFollowersFollowing}|${(user as any)?.defaultPostVisibility}|${customs.aiScraping}|${customs.showOnline}|${customs.showLastSeen}|${customs.showListening}|${customs.defaultProfileTab}|${customs[DISLIKES_VISIBILITY_KEY]}|${customs[LIKES_VISIBILITY_KEY]}|${customs[VISITS_VISIBILITY_KEY]}|${customs[TIP_NAME_VISIBILITY_KEY]}|${customs[REPLIES_VISIBILITY_KEY]}|${customs[FOLLOWERS_LIST_VISIBILITY_KEY]}|${customs[FOLLOWING_LIST_VISIBILITY_KEY]}|${customs[DEFAULT_LICENSE_KEY]}|${customs[AUTO_CHAPTERS_KEY]}|${customs[TV_TIPS_CUSTOMS_KEY]}`;
   }, [user, customs]);
 
   /**
@@ -285,6 +287,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     setShowDislikes(initial.showDislikes);
     setShowTipName(initial.showTipName);
     setShowLikes(initial.showLikes);
+    setShowVisits(initial.showVisits);
     setShowReplies(initial.showReplies);
     setFollowLists(initial.followLists);
     setDefaultProfileTab(initial.defaultProfileTab);
@@ -348,6 +351,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
       setShowDislikes(initial.showDislikes);
       setShowTipName(initial.showTipName);
       setShowLikes(initial.showLikes);
+      setShowVisits(initial.showVisits);
       setShowReplies(initial.showReplies);
       setFollowLists(initial.followLists);
       setDefaultProfileTab(initial.defaultProfileTab);
@@ -466,6 +470,11 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   const handleToggleShowLikes = useCallback((value: boolean) => {
     setShowLikes(value);
     saveSetting({}, { [LIKES_VISIBILITY_KEY]: value ? 'public' : 'private' });
+  }, [saveSetting]);
+
+  const handleToggleShowVisits = useCallback((value: boolean) => {
+    setShowVisits(value);
+    saveSetting({}, { [VISITS_VISIBILITY_KEY]: value ? 'public' : 'private' });
   }, [saveSetting]);
 
   // Same customs key and values as web: 'public' | 'private' (absent = public).
@@ -769,6 +778,22 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                     </View>
                   </View>
                   <CustomSwitch value={showReplies} onValueChange={handleToggleShowReplies} disabled={saving} />
+                </View>
+              </SettingsAnchor>
+              <SettingsAnchor id="show-visits">
+                <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
+                  <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
+                    <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
+                      <Icon name="Eye" size={20} color="#8B8D90" />
+                    </View>
+                    <View className="flex-1">
+                      <Text className="text-white text-base leading-5 font-medium">{t('settings.showVisits')}</Text>
+                      <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
+                        {t('settings.showVisitsDesc')}
+                      </Text>
+                    </View>
+                  </View>
+                  <CustomSwitch value={showVisits} onValueChange={handleToggleShowVisits} disabled={saving} />
                 </View>
               </SettingsAnchor>
 

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { act, create } from 'react-test-renderer';
-import { ScreenErrorBoundary } from '../../components/common/ScreenErrorFallback';
+import { ScreenErrorBoundary, withScreenBoundary } from '../../components/common/ScreenErrorFallback';
 import { ScreenNames } from '../../navigation/ScreenNames';
 
 let mockTheme = 'system';
@@ -62,4 +62,15 @@ it('hands the screen the same style object on every render', () => {
   // A new object here makes the styling library redraw every styled view on the screen.
   expect(tree!.root.findByType('View' as never).props.style).toBe(first);
   act(() => { tree!.unmount(); });
+});
+
+it.each([
+  [ScreenNames.Notifications, true],
+  ['Settings', false],
+])('gives %s its own iPhone swipe back only when the stack has none', (name, own) => {
+  const navigation: any = { getState: () => ({ type: 'stack', index: 1, routes: [] }), isFocused: () => true, goBack: jest.fn() };
+  const page: any = withScreenBoundary({ route: { key: 'k', name }, navigation, options: {}, children: <></> } as any);
+  expect(page.props.allowIOS).toBe(own);
+  page.props.onBack();
+  expect(navigation.goBack).toHaveBeenCalledTimes(1);
 });

@@ -24,11 +24,11 @@ describe("feed card badge layout", () => {
     expect(source).toMatch(/height: DISPLAY_NAME_LINE_HEIGHT,\s+marginLeft: 4,/);
   });
 
-  it("locks the identity row and both badge wrappers to the name line height", () => {
+  it("locks the identity row, both badge wrappers and the Premium crown to the name line height", () => {
     expect(source).toContain(
       'alignItems: "center", minWidth: 0, height: DISPLAY_NAME_LINE_HEIGHT',
     );
-    expect(source.match(/height: DISPLAY_NAME_LINE_HEIGHT/g)).toHaveLength(3);
+    expect(source.match(/height: DISPLAY_NAME_LINE_HEIGHT/g)).toHaveLength(4);
     expect(source.match(/justifyContent: "center"/g)).toHaveLength(2);
   });
 

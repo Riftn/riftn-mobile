@@ -123,6 +123,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'privacy', anchor: 'tv-tips', label: 'Tip straight from my TV', labelKey: 'settings.tvTips', keywords: 'tv television tip tips tipping remote daily limit bahşiş televizyon propina televisión pourboire télé fooi تلفاز إكرامية' },
   { tab: 'privacy', anchor: 'show-likes', label: 'Show my likes to everyone', labelKey: 'settings.showLikes', keywords: 'likes liked posts thumbs up hearts profile tab public private hide' },
   { tab: 'privacy', anchor: 'show-replies', label: 'Show my replies on my profile', labelKey: 'settings.showReplies', keywords: 'replies reply comments posts profile tab public private hide' },
+  { tab: 'privacy', anchor: 'show-visits', label: 'Show me in profile visitors', labelKey: 'settings.showVisits', keywords: 'visits visitors premium profile name viewed public private hide' },
   { tab: 'privacy', anchor: 'profile-cards', label: 'Show my streamer level', labelKey: 'profileCards.level', keywords: 'streamer level xp streak cards stream pet profile hide remove yayıncı seviye ilk ışık evcil yavru tok' },
   { tab: 'privacy', anchor: 'profile-cards', label: 'Show my books', labelKey: 'profileCards.books', keywords: 'books book writer author chapters profile row hide show libros livres boeken kitap kitaplar كتب' },
   { tab: 'privacy', anchor: 'show-dislikes', label: 'Show my dislikes to everyone', labelKey: 'settings.showDislikes', keywords: 'dislikes thumbs down disliked posts profile tab public private' },

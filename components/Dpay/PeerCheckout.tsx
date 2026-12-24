@@ -27,7 +27,7 @@ function Checkout({ address, wallet, choice }: Props & { address: string; wallet
   const button = (label: string, action: () => void) => <Pressable disabled={!ready || busy} accessibilityRole="button" onPress={action} className="mt-2 rounded-xl bg-white py-3">
     <Text className="text-center font-semibold text-black">{label}</Text>
   </Pressable>;
-  const line = (value: string) => <Text selectable className="mt-2 text-sm text-white">{value}</Text>;
+  const line = (value: string) => <Text selectable className="mt-2 text-sm" style={{ color: '#fff' }}>{value}</Text>;
   if (!item && !choice && !busy && !error) return null;
   return <View className="mt-4 border-t border-white/10 pt-2">
     {busy && line(t('peerBuy.working'))}

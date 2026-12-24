@@ -10,6 +10,7 @@ import { useLiveTarget } from '../../hooks/useIsUserLive';
 import { openLiveTarget } from '../../libs/openLiveTarget';
 import { MomentAvatarOutline, useFaceMoment, useOpenMoments } from '../../components/Stories/MomentPeek';
 
+jest.mock('../../components/Premium/PremiumMark', () => ({ PremiumMark: () => null, PremiumName: ({ name }: any) => name }));
 jest.mock('../../services/user.service', () => ({ getAccountSummaries: jest.fn().mockResolvedValue([]) }));
 
 let client: QueryClient;
