@@ -3104,6 +3104,8 @@
     "hideWatchedDesc": "Mantén fuera de tus feeds los videos que ya reprodujiste. Desactivado por defecto.",
     "shortsPhotos": "Fotos con música en Shorts",
     "shortsPhotosDesc": "Mezcla en Shorts las publicaciones de fotos con canción. Desactívalo para ver solo vídeos.",
+    "shortsWhole": "Mostrar el vídeo entero en Shorts",
+    "shortsWholeDesc": "En el móvil, los vídeos verticales llenan la pantalla y los lados pueden quedar cortados. Actívalo para ver la imagen completa con un borde suave alrededor.",
     "skipSegments": "Saltar patrocinadores e intros",
     "skipSegmentsDesc": "Salta las partes que otros espectadores marcaron como patrocinios, intros o cierres. Cada salto se puede deshacer. Desactivado por defecto.",
     "profiles": "Perfiles",
