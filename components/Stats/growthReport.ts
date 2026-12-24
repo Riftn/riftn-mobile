@@ -7,6 +7,9 @@
  * stats endpoint publishes: the exact day when the history shows it being
  * crossed, or the month of the first recorded day when the history already
  * starts above it.
+ *
+ * Each track also runs against a clock (UTC): the daily goal until midnight,
+ * the 30-day goals until the month ends, members until the year ends.
  */
 
 interface HistoryRow {
@@ -28,10 +31,10 @@ interface Snapshot {
 export type MissionKey = 'activeDaily' | 'registered' | 'activeMonthly' | 'agents';
 
 const tracks: { key: MissionKey; label: string; period: string; steps: number[] }[] = [
-  { key: 'activeDaily', label: 'Daily active users', period: 'Today so far (UTC)', steps: [100, 200, 250, 300, 500, 750, 1000] },
+  { key: 'activeDaily', label: 'Daily active users', period: 'Today so far', steps: [100, 200, 250, 300, 500, 750, 1000] },
   { key: 'registered', label: 'Members', period: 'All members', steps: [2500, 5000, 7500, 10000] },
-  { key: 'activeMonthly', label: 'Monthly active users', period: 'Last 30 days including today', steps: [250, 500, 750, 1000] },
-  { key: 'agents', label: 'Active AI agents', period: 'Agents that used a tool in the last 30 days', steps: [10, 25, 50, 100] },
+  { key: 'activeMonthly', label: 'Monthly active users', period: 'Last 30 days', steps: [250, 500, 750, 1000] },
+  { key: 'agents', label: 'Active AI agents', period: 'Last 30 days', steps: [10, 25, 50, 100] },
 ];
 
 const valid = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
@@ -117,4 +120,35 @@ export function missionBoard(data: Snapshot, agents?: { activeMonth: number } | 
   // Newest first; undated rungs last. `YYYY-MM` sorts with the days of its month.
   finished.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || b.target - a.target);
   return { missions, finished };
+}
+
+export type MissionClock = 'today' | 'month' | 'year';
+
+const clocks: Record<MissionKey, MissionClock> = {
+  activeDaily: 'today',
+  registered: 'year',
+  activeMonthly: 'month',
+  agents: 'month',
+};
+
+/** The moment a goal's current day, month or year ends, in UTC. */
+export function missionDeadline(key: MissionKey, now: number): { clock: MissionClock; ends: number } {
+  const date = new Date(now);
+  const year = date.getUTCFullYear();
+  const month = date.getUTCMonth();
+  const clock = clocks[key];
+  const ends = clock === 'today' ? Date.UTC(year, month, date.getUTCDate() + 1)
+    : clock === 'month' ? Date.UTC(year, month + 1, 1) : Date.UTC(year + 1, 0, 1);
+  return { clock, ends };
+}
+
+/** Whole days, hours, minutes and seconds between two moments, never negative. */
+export function splitTimeLeft(ends: number, now: number) {
+  const total = Math.max(0, Math.ceil((ends - now) / 1000));
+  return {
+    days: Math.floor(total / 86400),
+    hours: Math.floor(total % 86400 / 3600),
+    minutes: Math.floor(total % 3600 / 60),
+    seconds: total % 60,
+  };
 }
